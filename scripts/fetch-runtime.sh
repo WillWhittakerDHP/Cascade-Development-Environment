@@ -21,6 +21,7 @@ get() {  # get NAME -> $dest/NAME
   if [ -n "$from" ]; then cp "$from/$n" "$dest/$n"; return; fi
   local id
   id="$(gh api "repos/$repo/releases/tags/$tag" --jq ".assets[] | select(.name==\"$n\") | .id" 2>/dev/null || true)"
+  [ -n "$id" ] || id="$(gh api "repos/$repo/releases" --jq ".[] | select(.tag_name==\"$tag\") | .assets[] | select(.name==\"$n\" and .state==\"uploaded\") | .id" 2>/dev/null | head -1 || true)"
   if [ -z "$id" ]; then echo "UNAVAILABLE: release $tag asset $n (missing release, or no authenticated access)" >&2; exit 3; fi
   gh api -H "Accept: application/octet-stream" "repos/$repo/releases/assets/$id" > "$dest/$n.part" || { echo "UNAVAILABLE: download of $n failed" >&2; exit 3; }
   mv "$dest/$n.part" "$dest/$n"
