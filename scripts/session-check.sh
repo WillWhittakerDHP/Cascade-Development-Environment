@@ -13,7 +13,7 @@ def run(*a):
     p = subprocess.run(a, capture_output=True, text=True, env=os.environ); return p.returncode, p.stdout
 z = repo / v["source"]["archive"]
 out["source_archive"] = "ok" if hashlib.sha256(z.read_bytes()).hexdigest() == v["source"]["archive_sha256"] else "MISMATCH"
-st = H / "SETUP_STATUS.json"; out["setup"] = json.loads(st.read_text()) if st.exists() else "no environment setup record"
+st = H / "SETUP_STATUS.json"; out["setup"] = json.loads(st.read_text()) if st.exists() else "no cloud setup record (normal for a local or hand-provisioned session)"
 lab = [sys.executable, "-I", "-B", str(repo / "CascadeLab/bin/cascadelab")]
 rc, _ = run(*lab, "verify-lab"); out["lab_sources"] = "ok" if rc == 0 else "CHANGED (run `cascadelab verify-lab`)"
 nroot = pathlib.Path(os.environ["CASCADELAB_WORK"]) / "N"
@@ -29,7 +29,7 @@ if (nroot / "NATIVE_MANIFEST.sha256").exists():
             else "NOT BOUND to the selected N/toolchain: run scripts/provision-session.sh"
     except Exception as e:  # noqa: BLE001
         out["runtime"] = f"unavailable ({type(e).__name__}): run scripts/provision-session.sh"
-    rc, s = run(*lab, "dir", "check"); out["directory"] = "fresh" if rc == 0 else "stale or missing: `cascadelab dir build`"
+    rc, s = run(*lab, "dir", "check"); out["directory"] = "fresh (index bound to the selected N)" if rc == 0 else "stale or missing: `cascadelab dir build`"
 else:
     out["scratch_N"] = "absent"; todo.append("scripts/provision-session.sh   (≈1–2 min: verified minimal runtime + N)")
 print("CASCADE SESSION CHECK " + json.dumps(out, ensure_ascii=False))

@@ -52,8 +52,9 @@ Use automated GitHub verification for routine builds, tests, integrity checks an
 
 ## Repository navigation (actual layout)
 
-The selected sources, Lab and runtime are named in [`VERSIONS.json`](VERSIONS.json). Read that, not a branch name, to
-know what you are working on.
+The selected sources, Lab and runtime are named in [`VERSIONS.json`](VERSIONS.json) of the branch or commit you were
+given. Your commission names your baseline; when it does not, `VERSIONS.json` is the default, and
+`scripts/session-check.sh` confirms the environment is bound to it.
 
 | Area | Location | Identity / entry |
 | --- | --- | --- |
@@ -76,7 +77,8 @@ archive under `sources/N/` until the Owner decides how the integrated library sh
 . scripts/env.sh && scripts/session-check.sh          # what is ready and bound to VERSIONS.json
 scripts/provision-session.sh                          # only if told: verified minimal runtime → N → directory (~1–2 min)
 L="python3 -I -B CascadeLab/bin/cascadelab"
-$L capabilities | grep -A3 "relational"               # find an instrument (or open CascadeLab/CAPABILITIES.md)
+$L capabilities | grep -B1 -A3 "<purpose word>"      # find an instrument by purpose (construct, vary, search, compare,
+                                                      #  execute, audit, case bank) — or open CascadeLab/CAPABILITIES.md
 $L relational CascadeLab/examples/relational_implication.json --kernel   # a kernel-checked Lean result about N
 $L dir show Organization.Correspondence.cback_graph_iff --source-lines 12  # earlier mathematics, source-bound
 $L lean my_check.lean                                 # your own Lean file against N (axioms checked separately)

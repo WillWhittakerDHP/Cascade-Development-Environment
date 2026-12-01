@@ -250,7 +250,8 @@ def show(name, ixs, source_lines=30, n_root=None):
     for ix, d in hits:
         cites = [c for c in ix.cites if c["token"] == d["name"]][:15]
         out.append({"assembly": _label(ix), **{k: d[k] for k in ("name", "kind", "module", "prop", "typeHash", "type",
-                                                                   "path", "line", "end_line", "doc", "layer", "book")},
+                                                                   "path", "line", "end_line", "doc", "layer")},
+                    "module_book_tag": d.get("book"),
                     "module_role": ix.modules.get(d["module"], {}).get("role"),
                     "book_citations_of_this_name": [f"{c['section']} ({c['file']}:{c['line']})" for c in cites],
                     "source": _source(ix, d, n_root or env.n_root(), source_lines) if source_lines else None})

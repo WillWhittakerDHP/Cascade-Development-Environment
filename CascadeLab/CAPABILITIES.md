@@ -3,6 +3,7 @@
 Every example below is executed by `bin/cascadelab selftest [--lean]` (exit status 0 and the expected
 output substring are both required).  CLI exit codes: 0 ok/agree · 1 disagreement or failing check ·
 2 execution failed or unperformed · 3 bank refusal/sampler failure, stale index · 4 invalid spec, not found.
+Paths in `entry`/`example` are relative to the Lab root (`cd CascadeLab` in the shared repository).
 
 ## [setup] One-command start (N + Lean + Mathlib via CascadeRuntime)
 - entry: `bin/cascadelab up [--bundle DIR] [--network] [--minimal]`
@@ -127,8 +128,8 @@ output substring are both required).  CLI exit codes: 0 ok/agree · 1 disagreeme
 - entry: `bin/cascadelab lean FILE.lean`
 - example: `bin/cascadelab lean tests/fixtures/client_smoke.lean`  → output contains `"exec_class": "ok"`
 - needs: lean
-- inputs: any Lean file importing N modules (kept outside N)
-- outputs: exec class, LAB json lines, errors, axioms
+- inputs: any Lean file importing N modules by name (e.g. `import Organization.Correspondence`, `import Cascade.Sufficiency`), kept outside N
+- outputs: exec class, LAB json lines, errors; axioms per declaration from a separate Lab-controlled check (CL-03)
 - versions: exact N (023f045e…), Lean 4.35.0, Mathlib 56a00585…
 - independent: -
 - bound: timeout
