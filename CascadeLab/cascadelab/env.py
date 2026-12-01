@@ -1,0 +1,269 @@
+"""Locate and verify the exact Cascade source and the Lean toolchain; set up a scratch build.
+
+The shipped N archive is never written to. `setup` extracts it into a scratch work directory,
+verifies all native files against the external manifest, and (optionally) builds it with the
+pinned toolchain. `verify_n` re-checks the scratch copy's native bytes (use before and after runs).
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import zipfile
+from pathlib import Path
+
+from . import (LAB_ID, LEAN_COMMIT, LEAN_VERSION, MATHLIB_REV, N_ARCHIVE, N_ARCHIVE_SHA256,
+               N_MANIFEST_SHA256, N_NATIVE_FILES)
+
+LAB_ROOT = Path(__file__).resolve().parent.parent
+
+
+def sha256_file(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def sha256_bytes(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def work_dir():
+    w = os.environ.get("CASCADELAB_WORK")
+    return Path(w).resolve() if w else (LAB_ROOT / "work")
+
+
+def n_root():
+    """Scratch copy of N (the directory containing NATIVE/ and NATIVE_MANIFEST.sha256)."""
+    r = os.environ.get("CASCADELAB_N")
+    return Path(r).resolve() if r else (work_dir() / "N")
+
+
+def n_lean_dir():
+    return n_root() / "NATIVE" / "LEAN"
+
+
+_LEAN_OK = {}
+
+
+def _is_pinned_lean(d):
+    if d not in _LEAN_OK:
+        try:
+            out = subprocess.run([str(Path(d) / "lean"), "--version"], capture_output=True, text=True, timeout=60).stdout
+            g = subprocess.run([str(Path(d) / "lean"), "--githash"], capture_output=True, text=True, timeout=60).stdout.strip()
+            k = subprocess.run([str(Path(d) / "lake"), "--version"], capture_output=True, text=True, timeout=60).stdout
+            _LEAN_OK[d] = f"version {LEAN_VERSION}," in out and g == LEAN_COMMIT and f"(Lean version {LEAN_VERSION})" in k
+        except Exception:
+            _LEAN_OK[d] = False
+    return _LEAN_OK[d]
+
+
+def runtime_home():
+    h = os.environ.get("CASCADE_RUNTIME_HOME")
+    if not h:
+        h = str(Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "cascade-runtime")
+    return Path(h)
+
+
+def lean_bin_dir():
+    """Directory holding `lean` and `lake` of exactly Lean 4.35.0, or None (any other version is refused).
+    Order: $CASCADELAB_LEAN_BIN (exclusive if set) · PATH · the CascadeRuntime home toolchain."""
+    b = os.environ.get("CASCADELAB_LEAN_BIN")
+    cands = [b] if b else [d for d in os.environ.get("PATH", "").split(os.pathsep) if d] + \
+        [str(runtime_home() / "toolchains" / f"lean-{LEAN_VERSION}-linux" / "bin")]
+    for d in cands:
+        if (Path(d) / "lake").exists() and (Path(d) / "lean").exists() and _is_pinned_lean(d):
+            return Path(d)
+    return None
+
+
+def tool_env():
+    env = dict(os.environ)
+    # N's manifest includes tools/__pycache__/*.pyc; running N's Python tools would rewrite them and
+    # change manifested bytes (observed in CL-01).  NOTE: `python3 -I` ignores PYTHON* variables, so
+    # this variable alone does not protect -I invocations; the Lab also passes `-B` explicitly.
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    b = lean_bin_dir()
+    if b:
+        env["PATH"] = str(b) + os.pathsep + env.get("PATH", "")
+    return env
+
+
+def lean_version():
+    b = lean_bin_dir()
+    if not b:
+        return (f"no Lean {LEAN_VERSION} at commit {LEAN_COMMIT[:12]} with its Lake found (CASCADELAB_LEAN_BIN, PATH or the "
+                "CascadeRuntime home); a candidate with another version, commit or Lake is refused, never used")
+    try:
+        out = subprocess.run([str(b / "lean"), "--version"], capture_output=True, text=True, timeout=60)
+        g = subprocess.run([str(b / "lean"), "--githash"], capture_output=True, text=True, timeout=60).stdout.strip()
+        return out.stdout.strip() + ("" if g == LEAN_COMMIT else f" [COMMIT MISMATCH: {g}]")
+    except Exception as e:  # environment error, not a mathematical fact
+        return f"error: {e}"
+
+
+def verify_archive(path):
+    got = sha256_file(path)
+    return {"path": str(path), "sha256": got, "expected": N_ARCHIVE_SHA256, "ok": got == N_ARCHIVE_SHA256}
+
+
+def verify_n(root=None):
+    """Check every native file of a scratch N copy against NATIVE_MANIFEST.sha256 (byte identity)."""
+    root = Path(root) if root else n_root()
+    man = root / "NATIVE_MANIFEST.sha256"
+    res = {"root": str(root), "manifest": str(man), "ok": False, "checked": 0, "bad": [], "missing": []}
+    if not man.exists():
+        res["error"] = "manifest missing"
+        return res
+    res["manifest_sha256"] = sha256_file(man)
+    if res["manifest_sha256"] != N_MANIFEST_SHA256:
+        res["error"] = "manifest digest differs from the exact N manifest"
+        return res
+    for line in man.read_text().splitlines():
+        if not line.strip():
+            continue
+        digest, rel = line.split(None, 1)
+        rel = rel.lstrip("*").strip()
+        p = root / "NATIVE" / rel
+        if not p.exists():
+            res["missing"].append(rel)
+            continue
+        if sha256_file(p) != digest:
+            res["bad"].append(rel)
+        res["checked"] += 1
+    listed = {ln.split(None, 1)[1].lstrip("*").strip().removeprefix("./") for ln in man.read_text().splitlines() if ln.strip()}
+    res["unlisted"] = unlisted_files(root / "NATIVE", listed)
+    res["ok"] = (not res["bad"] and not res["missing"] and not res["unlisted"] and res["checked"] == N_NATIVE_FILES)
+    return res
+
+
+BUILD_DIRS = ("LEAN/.lake/", "BENCH/.lake/")
+
+
+def unlisted_files(native, listed):
+    """Files under NATIVE/ that the manifest does not list (CL-02 critique I1: an unlisted lakefile.lean or a
+    shadowing module would be loaded by Lake/Lean while the listed bytes still verify).  Build output dirs
+    (`LEAN/.lake/`, `BENCH/.lake/`) are excluded; anything else unlisted fails verification."""
+    out = []
+    native = Path(native)
+    for dp, dns, fns in os.walk(native):
+        rel = Path(dp).relative_to(native).as_posix()
+        if rel in ("LEAN", "BENCH"):
+            dns[:] = [d for d in dns if d != ".lake"]          # build output dirs are not walked
+        for f in fns + [d for d in dns if (Path(dp) / d).is_symlink()]:
+            r = f if rel == "." else f"{rel}/{f}"
+            if r not in listed:
+                out.append(r)
+    return sorted(out)
+
+
+def setup(archive=None, build=False, log=None):
+    """Extract the exact N archive into the scratch root (if absent), verify, optionally build."""
+    archive = Path(archive) if archive else LAB_ROOT / "INPUTS" / N_ARCHIVE
+    report = {"lab": LAB_ID, "archive": verify_archive(archive)}
+    if not report["archive"]["ok"]:
+        report["error"] = "archive digest mismatch; refusing to set up"
+        return report
+    root = n_root()
+    if not (root / "NATIVE_MANIFEST.sha256").exists():
+        root.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(archive) as z:
+            z.extractall(root)
+    report["verify_before_build"] = verify_n(root)
+    report["lean"] = lean_version()
+    if build:
+        if not lean_bin_dir():
+            report["build"] = {"status": "unperformed", "why": "no lean/lake found (set CASCADELAB_LEAN_BIN)"}
+            return report
+        steps = [["lake", "exe", "cache", "get"], ["lake", "build"]]
+        report["build"] = []
+        for cmd in steps:
+            t0 = time.time()
+            p = subprocess.run(cmd, cwd=n_lean_dir(), env=tool_env(), capture_output=True, text=True)
+            report["build"].append({"cmd": cmd, "exit": p.returncode, "secs": round(time.time() - t0, 1),
+                                    "stdout_tail": p.stdout[-2000:], "stderr_tail": p.stderr[-2000:]})
+            if p.returncode != 0:
+                break
+        report["verify_after_build"] = verify_n(root)
+    return report
+
+
+def status():
+    exe = n_lean_dir() / ".lake" / "build" / "bin" / "cascade"
+    return {
+        "lab": LAB_ID,
+        "lab_root": str(LAB_ROOT),
+        "work": str(work_dir()),
+        "n_root": str(n_root()),
+        "n_present": (n_root() / "NATIVE_MANIFEST.sha256").exists(),
+        "n_built_cli": exe.exists(),
+        "lean_bin": str(lean_bin_dir()) if lean_bin_dir() else None,
+        "lean_version": lean_version(),
+        "expected_lean": LEAN_VERSION,
+        "expected_mathlib": MATHLIB_REV,
+        "python": sys.version.split()[0],
+    }
+
+
+def cascade_exe():
+    return n_lean_dir() / ".lake" / "build" / "bin" / "cascade"
+
+
+if __name__ == "__main__":
+    print(json.dumps(status(), indent=1))
+
+
+MANIFEST_EXCLUDE = ("work/", "__pycache__", "MANIFEST.sha256", ".pyc")
+
+
+def lab_files(root=None):
+    root = Path(root) if root else LAB_ROOT
+    out = []
+    for p in sorted(root.rglob("*")):
+        rel = p.relative_to(root).as_posix()
+        if p.is_file() and not any(x in rel for x in MANIFEST_EXCLUDE):
+            out.append(rel)
+    return out
+
+
+def write_lab_manifest(root=None):
+    root = Path(root) if root else LAB_ROOT
+    lines = [f"{sha256_file(root / rel)}  {rel}" for rel in lab_files(root)]
+    (root / "MANIFEST.sha256").write_text("\n".join(lines) + "\n")
+    return len(lines)
+
+
+BANK_ARCHIVE_NAME = "Cascade_Gen9_Case_Bank_Companion.zip"
+PROTECTED_INPUTS = ("INPUTS/Cascade_Gen9_Case_Bank_Companion.zip", "INPUTS/KNOWN_PRIOR_DRAW_METADATA.json",
+                    "docs/logs/bank_LEDGER_real_working_copy.json")   # narratives / exposure records
+
+
+def verify_lab(root=None):
+    root = Path(root) if root else LAB_ROOT
+    man = root / "MANIFEST.sha256"
+    if not man.exists():
+        return {"ok": False, "error": "no MANIFEST.sha256"}
+    want = {}
+    for line in man.read_text().splitlines():
+        if line.strip():
+            d, rel = line.split(None, 1)
+            want[rel.strip()] = d
+    have = set(lab_files(root))
+    # CL-03: the bank companion (narratives) and exposure records may be withheld from broadly shared copies (e.g. the
+    # private repository); its absence is reported, never accepted silently, and a present copy must match.
+    protected_absent = [r for r in PROTECTED_INPUTS if r in want and r not in have]
+    for r in protected_absent:
+        want.pop(r)
+    pyc = sorted(p.relative_to(root).as_posix() for p in root.rglob("*.pyc") if "work/" not in p.relative_to(root).as_posix())
+    changed = [r for r in want if r in have and sha256_file(root / r) != want[r]]
+    missing = [r for r in want if r not in have]
+    extra = sorted(have - set(want))
+    ok = not (changed or missing or extra or pyc)
+    return {"ok": ok, "files": len(want), "changed": changed, "missing": missing, "unlisted": extra, "bytecode": pyc,
+            "protected_inputs_absent": protected_absent,
+            "hint": None if ok else "sources differ from MANIFEST.sha256: if the change is intended, run "
+                                    "python3 -c 'from cascadelab.env import write_lab_manifest; write_lab_manifest()'"}

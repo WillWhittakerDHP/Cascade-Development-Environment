@@ -1,0 +1,17 @@
+book_ii_relations/finite_checks.py rc=0 secs=93.11 lines=19 last=ALL PASS
+book_ii_relations/finite_checks_v2.py rc=124 secs=300.05 lines=0 last=
+book_ii_relations/record_determines_reach.py rc=0 secs=3.25 lines=12 last=ALL PASS
+book_ii_relations/tub_example.py rc=0 secs=0.04 lines=23 last=ALL PASS
+book_iii_state/recorder_probe.py rc=0 secs=0.08 lines=4 last=Two looks permit loss and recurrence; a one-onset history imposes an extra persistence law
+book_iii_state/mt06_finite.py rc=0 secs=1.47 lines=9 last=ALL_EXPECTED
+book_iii_state/mt07_stack.py rc=0 secs=6.36 lines=2 last=ALL_EXPECTED
+book_iii_state/06_BOOTSTRAP_fixtures_FX16_regime.py rc=0 secs=38.75 lines=256 last=All 12 guards classified; none is NOT A GUARD.
+book_iii_state/06_BOOTSTRAP_fixtures_U9C7_fidelity.py rc=0 secs=0.03 lines=135 last=
+book_iii_state/06_BOOTSTRAP_fixtures_U9C8_time_reference.py rc=1 secs=9.99 lines=88 last=FileNotFoundError: [Errno 2] No such file or directory: '/root/cascade/RUN_U9C8.txt'
+
+[exited with code 0]
+
+# Notes (CL-01): run with `timeout 300 python3 -I STARTER` in a disposable directory /tmp/triage, while seven
+# agents shared 2 cores.  finite_checks_v2.py rc=124 = killed at 300 s (its header says ~10 min unloaded):
+# UNPERFORMED here, not failed.  U9C8 rc=1 = hard-coded output path /root/cascade/RUN_U9C8.txt (environment
+# error after 88 lines of output), not a mathematical failure.  Outputs: /tmp/triage/*.out (not shipped).

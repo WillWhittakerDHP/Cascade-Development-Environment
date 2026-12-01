@@ -1,0 +1,1421 @@
+#!/usr/bin/env python3
+"""CascadeLab tests.  `python3 -I tests/run_tests.py` (pure Python), add `--lean` for N-backed tests.
+
+Lean-backed tests need a built scratch N (`bin/cascadelab setup --build`) and Lean 4.35.0 on PATH or
+CASCADELAB_LEAN_BIN.  Without them they are SKIPPED and reported as unperformed — never passed.
+"""
+import copy
+import sys as _sys
+_sys.dont_write_bytecode = True
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+LEAN = "--lean" in sys.argv
+if LEAN:
+    sys.argv.remove("--lean")
+
+from cascadelab import env  # noqa: E402
+from cascadelab.book1 import oracle, schema, scale, transform, compare  # noqa: E402
+from cascadelab.finite import relational as fr, history as h, relations as rel  # noqa: E402
+from cascadelab.bank import workflow as bank  # noqa: E402
+
+FIX = ROOT / "tests" / "fixtures"
+
+
+def lean_ready():
+    return LEAN and env.lean_bin_dir() and env.cascade_exe().exists()
+
+
+def tiny(cands, constraints=(), reports=(), policy=(), laws=()):
+    org = {"n": 3, "sub": [[1, 2], [], []], "mu": [[], [0], [1]], "comp": [], "edges": []}
+    return {"nDesc": len(cands), "cands": cands, "org": org, "reports": list(reports), "policy": list(policy),
+            "constraints": list(constraints), "laws": list(laws)}
+
+
+class OracleSemantics(unittest.TestCase):
+    def test_nondenotation_presupposition(self):
+        inp = tiny([[0, None]])
+        r = oracle.ask(inp, {"presup": ["denotes", 0], "body": ["attrIs", 0, 0, True]})
+        self.assertEqual(r["possible"], ["inapplicable", "no", "yes"])
+        r = oracle.ask(inp, {"body": ["attrIs", 0, 0, True]})
+        self.assertEqual(r["possible"], ["no", "yes"])
+
+    def test_correlation_constraint(self):
+        inp = tiny([[0, 1], [0, 1]], constraints=[["not", ["coref", 0, 1]]])
+        self.assertEqual(oracle.ask(inp, {"body": ["coref", 0, 1]})["outcome"], "determined")
+        self.assertEqual(oracle.ask(inp, {"body": ["coref", 0, 1]})["possible"], ["no"])
+
+    def test_empty_family_is_an_answer(self):
+        inp = tiny([[0]], constraints=["ff"])
+        self.assertEqual(oracle.ask(inp, {"body": "tt"})["outcome"], "noAdmissible")
+
+    def test_which_status_per_description(self):
+        inp = tiny([[0], [1], [None]], constraints=[["attrIs", 0, 0, True]])
+        r = oracle.ask(inp, {"kind": "which", "qual": "tt", "body": ["attrIs", 0, {"v": 0}, True]})
+        self.assertEqual([(e["description"], e["possible"]) for e in r["status"]],
+                         [(0, ["yes"]), (1, ["no", "yes"]), (2, ["no"])])
+
+    def test_validation_classes(self):
+        bad = tiny([[0]]); bad["org"]["sub"][1] = [0]          # cycle 0 -> 1 -> 0
+        self.assertEqual(oracle.ask(bad, {"body": "tt"})["decline"], "malformed")
+        self.assertEqual(oracle.ask(tiny([[0]]), {"body": ["denotes", 5]})["decline"], "outOfScope")
+        self.assertEqual(oracle.ask(tiny([[0]]), {"kind": "which", "qual": "tt", "body": ["denotes", {"v": 1}]})["decline"], "outOfScope")
+
+    def test_cap_is_resource_not_answer(self):
+        doc = scale.emit(scale.local(8, nb=8, cpd=3, ncons=0, seed=5))[0]
+        r = oracle.ask(doc["input"], doc["queries"][0], max_worlds=10)
+        self.assertEqual(r["class"], "resource")
+
+
+class Transforms(unittest.TestCase):
+    def test_oracle_invariance_under_all_transforms(self):
+        for seed in range(6):
+            doc = scale.emit(scale.small_random(seed))[0]
+            base = [oracle.ask(doc["input"], q) for q in doc["queries"]]
+            for t in ("relabel_bearers", "relabel_blobs", "reorder", "permute_descriptions"):
+                d2, info = getattr(transform, t)(doc, seed + 100)
+                for b, q in zip(base, d2["queries"]):
+                    r = oracle.ask(d2["input"], q)
+                    self.assertEqual((b.get("outcome"), b.get("possible")), (r.get("outcome"), r.get("possible")), (seed, t))
+
+    def test_permuted_which_maps_back(self):
+        inp = tiny([[0], [1], [None]], constraints=[["attrIs", 0, 0, True]])
+        doc = {"input": inp, "queries": [{"kind": "which", "qual": "tt", "body": ["attrIs", 0, {"v": 0}, True], "name": "w"}]}
+        d2, info = transform.permute_descriptions(doc, 3)
+        a = oracle.ask(doc["input"], doc["queries"][0])["status"]
+        b = oracle.ask(d2["input"], d2["queries"][0])["status"]
+        back = transform.expected_which_map(info)
+        self.assertEqual(sorted((back[e["description"]], tuple(e["possible"])) for e in b),
+                         sorted((e["description"], tuple(e["possible"])) for e in a))
+
+    def test_explicit_maps(self):  # 0.1.1 (T1 friction F2)
+        doc = scale.emit(scale.small_random(2))[0]
+        bs = transform.bearers(doc)
+        m = {bs[0]: bs[1], bs[1]: bs[0]}
+        d2, info = transform.relabel_bearers(doc, m)
+        self.assertEqual(info["map"][bs[0]], bs[1])
+        for q in doc["queries"]:
+            a, b = oracle.ask(doc["input"], q), oracle.ask(d2["input"], q)
+            self.assertEqual((a.get("outcome"), a.get("possible")), (b.get("outcome"), b.get("possible")))
+        with self.assertRaises(ValueError):
+            transform.relabel_bearers(doc, {bs[0]: bs[1]})          # not injective: rejected
+        with self.assertRaises(ValueError):
+            transform.permute_descriptions(doc, {0: 0, 1: 0})
+
+    def test_adverse_control_nonadmissible_change_is_detected(self):
+        # Swapping two bearers in the candidate lists ONLY (not in mu) is not a relabeling.
+        inp = tiny([[0]], constraints=[])
+        doc = {"input": inp, "queries": [{"body": ["constituent", 1, 0], "name": "c"}]}
+        d2 = copy.deepcopy(doc); d2["input"]["cands"] = [[1]]
+        self.assertNotEqual(oracle.ask(doc["input"], doc["queries"][0])["possible"],
+                            oracle.ask(d2["input"], d2["queries"][0])["possible"])
+
+
+class Schema(unittest.TestCase):
+    def test_legacy_conversion_logs_everything(self):
+        doc = json.loads((FIX / "legacy_c10_budget.json").read_text())
+        out, side, log = schema.convert_legacy(doc)
+        self.assertNotIn("budget", out)
+        self.assertTrue(any(e["field"] == "budget" for e in log))
+        self.assertTrue(side["expect"])
+        self.assertEqual(schema.precheck(out), [])
+        self.assertTrue(schema.precheck(doc))
+        out2, _, log2 = schema.convert_legacy(doc, budget_as_allowance=True)
+        self.assertEqual(out2["allowance"], doc["budget"])
+
+    def test_compare_projection_and_disagreement(self):
+        n = {"class": "answer", "setting": "polar", "answer": {"outcome": "determined", "answer": "yes"}, "route": "x"}
+        o = {"class": "answer", "setting": "polar", "outcome": "underdetermined", "possible": ["no", "yes"]}
+        c = compare.compare(n, o)
+        self.assertEqual(c["status"], "disagree")
+        self.assertIn("route", c["projection"])
+        r = {"class": "refusal", "kind": "allDeclined", "tried": []}
+        self.assertEqual(compare.compare(r, o)["status"], "not_compared")
+
+
+class Relational(unittest.TestCase):
+    def spec(self, opn, cons, body):
+        return {"arity": {"0": [0], "1": [0]}, "const_sort": {"0": 0, "1": 0, "2": 0},
+                "family": {"interval": {"dom": {"0": [0, 1, 2]}, "const": {"0": 0, "1": 1, "2": 2}, "known": {},
+                                        "open": opn, "constraints": cons}},
+                "question": {"presup": "tt", "body": body}}
+
+    def R(self, c, r=0):
+        return ["rel", r, [{"c": c}]]
+
+    def test_implication_example(self):
+        s = json.loads((ROOT / "examples" / "relational_implication.json").read_text())
+        self.assertEqual(fr.field(s)["possible"], ["no"])
+
+    def test_upper_bound_supplied_not_assumed(self):
+        s = self.spec([[0, [0]]], [], self.R(1))     # R(1) not open, not known: known false
+        self.assertEqual(fr.field(s)["possible"], ["no"])
+        s = self.spec([[0, [0]]], [], self.R(0))
+        self.assertEqual(fr.field(s)["possible"], ["no", "yes"])
+
+    def test_nondenoting_constant_makes_atom_false(self):
+        s = self.spec([[0, [0]]], [], ["rel", 0, [{"c": 7}]])
+        self.assertEqual(fr.field(s)["possible"], ["no"])
+        self.assertFalse(fr.well_typed(s))             # c7 has no sort: N would refuse as malformed
+
+    def test_quantifier_over_domain(self):
+        s = self.spec([[0, [0]], [0, [1]], [0, [2]]], [], ["all", 0, 0, ["rel", 0, [{"x": 0}]]])
+        self.assertEqual(fr.field(s)["possible"], ["no", "yes"])
+        self.assertEqual(fr.field(s)["witnesses"]["yes"][0][1], [[0, [0]], [0, [1]], [0, [2]]])
+
+
+class History(unittest.TestCase):
+    def test_methods_agree_exhaustively_small(self):
+        from itertools import product
+        T = list(product((0, 1, None), repeat=2))
+        for mv in product(T, repeat=2):
+            for keys in product((0, 1), repeat=2):
+                S = h.System(2, mv)
+                for o in h.OBS:
+                    self.assertTrue(h.cross_check(S, list(keys), o)["agree"], (mv, keys, o))
+
+    def test_log_does_not_determine_final_key(self):
+        S = h.System(3, [(0, 2, 2)])
+        keys = [0, 0, 1]
+        self.assertTrue(h.key_classes_agree(S, keys, "trace")[0])
+        ok, w = h.key_classes_agree(S, keys, "final_key")
+        self.assertFalse(ok)
+        self.assertEqual(w["word"], [0])
+
+    def test_listed_encoding_shape(self):
+        sp = h.listed_spec_from_runs([[0, 0], [1, 2]], 3, 2, 1)
+        self.assertEqual(fr.field(sp)["possible"], ["no", "yes"])
+
+
+    def test_group_key_and_coarsest_partition(self):  # 0.1.1 — contributed by the T3 Lab-arm investigator (CL-01)
+        # fixture: 0 -a-> 1, 1 -a-> 1, 2 -a-> 2 ; obs [0,1,1]; group {0,2} together: a then obs differs
+        S = h.System(3, [(1, 1, 2)])
+        obs = [0, 1, 0]
+        ok, w = h.key_classes_agree(S, obs, "final_key", group=[0, 1, 0])
+        self.assertFalse(ok); self.assertEqual(w, {"states": [0, 2], "word": [0]})
+        # adverse control: group=None reproduces 0.1.0 behaviour (group by obs itself)
+        self.assertEqual(h.key_classes_agree(S, obs, "final_key"), h.key_classes_agree(S, obs, "final_key", group=obs))
+        self.assertEqual(h.coarsest_partition(S, obs), ([[0], [1], [2]], 1))
+        # independent agreement: refinement blocks == classes of exhaustive word equivalence (|w| <= n^2)
+        from itertools import product
+        T = list(product((0, 1, 2, None), repeat=3))
+        import random
+        rng = random.Random(11)
+        for _ in range(300):
+            S = h.System(3, [rng.choice(T), rng.choice(T)])
+            ob = [rng.randrange(2) for _ in range(3)]
+            blocks, _r = h.coarsest_partition(S, ob)
+            for a in range(3):
+                for b in range(3):
+                    same = any(a in B and b in B for B in blocks)
+                    self.assertEqual(same, h.words_agree(S, ob, a, b, "final_key", 9)[0], (S.moves, ob, a, b))
+
+class Relations(unittest.TestCase):
+    def test_two_closures_agree(self):
+        import random
+        rng = random.Random(1)
+        for _ in range(200):
+            n = rng.randrange(1, 6)
+            R = {(rng.randrange(n), rng.randrange(n)) for _ in range(rng.randrange(0, 8))}
+            self.assertEqual(rel.refl_trans_closure_sets(R, range(n)), rel.refl_trans_closure_bits(R, n))
+
+    def test_determined_by(self):
+        self.assertEqual(rel.determined_by({1: "a", 2: "a"}, {1: 0, 2: 1}), (False, (1, 2)))
+
+
+class Bank(unittest.TestCase):
+    def test_synthetic_workflow(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"
+            bank.init_synthetic(wd)
+            pr = {"prereg_id": "P1", "claim": "synthetic", "scope": "test", "candidate_sha256": "b" * 64,
+                  "counterexample_criterion": "test", "kind": "evaluation", "batch_id": "SYN-B1", "seed": "s1",
+                  "commission": "CL01-TEST", "role": "lead", "participant_id": "lead-1", "purpose": "test",
+                  "rule": {"slots": [{"name": "w", "where": {"domains": ["water"]}}, {"name": "f", "where": {"domains": ["fire"]}}]}}
+            (Path(td) / "p.json").write_text(json.dumps(pr))
+            bank.preregister(wd, Path(td) / "p.json")
+            with self.assertRaises(SystemExit):
+                bank.preregister(wd, Path(td) / "p.json")      # no replacement of a registration
+            r = bank.select(wd, "P1")
+            self.assertEqual(r["exit"], 0, r["stderr"])
+            pr2 = dict(pr, prereg_id="P2", kind="discovery", batch_id="SYN-B2")
+            (Path(td) / "p2.json").write_text(json.dumps(pr2))
+            bank.preregister(wd, Path(td) / "p2.json")
+            with self.assertRaises(SystemExit):
+                bank.select(wd, "P2")                           # discovery refused without label
+            o = bank.open_batch(wd, "SYN-B1")
+            self.assertEqual(o["exit"], 0)
+            self.assertNotIn("Synthetic situation", json.dumps(json.loads((wd / "LEDGER.json").read_text())))
+            self.assertEqual(bank.close_batch(wd, "SYN-B1", "completed")["exit"], 0)
+            st = bank.status(wd)
+            self.assertTrue(st["original_unchanged"] and st["chain_ok"] and st["ok"])
+            # mutation of the frozen original is detected
+            p = wd / "original" / "cases" / "collection.json"
+            p.chmod(0o644); p.write_text(p.read_text() + " ")
+            self.assertFalse(bank.status(wd)["original_unchanged"])
+
+    def test_original_sampler_tests(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"
+            bank.init_synthetic(wd)
+            self.assertEqual(bank.selftest(wd)["exit"], 0)
+
+
+class LabSource(unittest.TestCase):
+    def test_mutation_detection(self):
+        with tempfile.TemporaryDirectory() as td:
+            dst = Path(td) / "lab"
+            shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns("work", "__pycache__", "INPUTS"))
+            env.write_lab_manifest(dst)
+            self.assertTrue(env.verify_lab(dst)["ok"])
+            f = dst / "cascadelab" / "book1" / "oracle.py"
+            f.write_text(f.read_text() + "\n# mutated\n")
+            r = env.verify_lab(dst)
+            self.assertFalse(r["ok"])
+            self.assertIn("cascadelab/book1/oracle.py", r["changed"])
+
+    def test_registry_examples_run(self):
+        from cascadelab.registry import CAPABILITIES
+        for c in CAPABILITIES:
+            if not c.get("example") or (c["needs"] == "lean" and not lean_ready()):
+                continue
+            if c["name"].startswith("Lab source manifest") and not (ROOT / "MANIFEST.sha256").exists():
+                continue
+            p = subprocess.run(c["example"], shell=True, cwd=ROOT, capture_output=True, text=True, env=env.tool_env())
+            self.assertEqual(p.returncode, 0, (c["name"], p.stdout[-500:], p.stderr[-500:]))
+            self.assertIn(c["expect"], p.stdout, (c["name"], p.stdout[-500:], p.stderr[-500:]))
+
+
+class CritiqueRegressions(unittest.TestCase):
+    """One test per CL-01 critic finding (docs/CRITIQUE.md); each failed on 0.1.0."""
+    L = [sys.executable, "-I", str(ROOT / "bin" / "cascadelab")]
+
+    def cli(self, *args, cwd=None):
+        return subprocess.run(self.L + list(args), capture_output=True, text=True, cwd=cwd, env=env.tool_env())
+
+    def prereg(self, td, pid, batch, kind="evaluation", seed="s1", domain="water"):
+        pr = {"prereg_id": pid, "claim": "c", "scope": "s", "candidate_sha256": "b" * 64, "counterexample_criterion": "x",
+              "kind": kind, "batch_id": batch, "seed": seed, "commission": "CL01-TEST", "role": "lead",
+              "participant_id": "lead-1", "purpose": "test",
+              "rule": {"slots": [{"name": "w", "where": {"domains": [domain]}}]}}
+        f = Path(td) / f"{pid}.json"; f.write_text(json.dumps(pr)); return f
+
+    def test_B1_I6_relative_wd_and_exit_propagation(self):
+        with tempfile.TemporaryDirectory() as td:
+            self.assertEqual(self.cli("bank", "init-synthetic", "rel/wd", cwd=td).returncode, 0)
+            st = self.cli("bank", "status", "rel/wd", cwd=td)
+            self.assertEqual(st.returncode, 0, st.stderr)
+            self.assertIn('"validate_exit": 0', st.stdout)
+            self.assertNotEqual(self.cli("bank", "open-batch", "rel/wd", "NO_SUCH", cwd=td).returncode, 0)
+            self.assertNotEqual(self.cli("bank", "close-batch", "rel/wd", "NO_SUCH", "--outcome", "failed", cwd=td).returncode, 0)
+
+    def test_I4_preregistration_tamper_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"; bank.init_synthetic(wd)
+            bank.preregister(wd, self.prereg(td, "P1", "B1"))
+            good = (wd / "LEDGER.json").read_bytes()
+            L = json.loads(good)
+            L["events"][-1]["file_sha256"] = "0" * 64           # v2: a ledger edit breaks the chain -> refused
+            (wd / "LEDGER.json").write_text(json.dumps(L))
+            with self.assertRaises(SystemExit):
+                bank.select(wd, "P1")
+            (wd / "LEDGER.json").write_bytes(good)
+            r = bank.select(wd, "P1")
+            self.assertEqual(json.loads(r["stdout"])["result"]["seed"], "s1")
+            p = wd / "prereg" / "P2.json"
+            bank.preregister(wd, self.prereg(td, "P2", "B2"))
+            p.chmod(0o644); p.write_text(p.read_text().replace('"s1"', '"SHOPPED"'))
+            with self.assertRaises(SystemExit):
+                bank.select(wd, "P2")
+
+    def test_I5_concurrent_selects_both_recorded(self):
+        import threading
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"; bank.init_synthetic(wd, n_cases=24)
+            bank.preregister(wd, self.prereg(td, "PA", "BA"))
+            bank.preregister(wd, self.prereg(td, "PB", "BB", seed="s2"))
+            ts = [threading.Thread(target=bank.select, args=(wd, x)) for x in ("PA", "PB")]
+            [t.start() for t in ts]; [t.join() for t in ts]
+            L = json.loads((wd / "LEDGER.json").read_text())
+            self.assertEqual(sorted(e["batch"] for e in L["events"] if e["event"] == "select"), ["BA", "BB"])
+            d = json.loads((wd / "working" / "collection.json").read_text())
+            fams = [x["family"] for b in d["batches"] for x in b["selected"]]
+            self.assertEqual(len(fams), len(set(fams)))           # the second draw excluded the first's family
+
+    def test_I7_label_in_collection(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"; bank.init_synthetic(wd)
+            bank.preregister(wd, self.prereg(td, "P1", "B1"))
+            bank.select(wd, "P1")
+            self.assertIn("exploratory", (wd / "working" / "collection.json").read_text())
+
+    def test_I2_spec_coercion_rejected(self):
+        s = json.loads((ROOT / "examples" / "relational_implication.json").read_text())
+        for bad in ({"0": "1"}, {"0": 1.5}, {"0": -1}):
+            t = copy.deepcopy(s); t["family"]["interval"]["const"] = bad
+            with self.assertRaises(fr.SpecError):
+                fr.validate_spec(t)
+        t = copy.deepcopy(s); t["const_sort"] = {"0": 0, "00": 0}
+        with self.assertRaises(fr.SpecError):
+            fr.validate_spec(t)
+        with tempfile.TemporaryDirectory() as td:
+            t = copy.deepcopy(s); t["family"]["interval"]["const"] = {"0": "1"}
+            f = Path(td) / "s.json"; f.write_text(json.dumps(t))
+            self.assertEqual(self.cli("relational", str(f), "--no-lean").returncode, 4)
+
+    def test_I1_pairing_by_position(self):
+        from cascadelab.book1.differential import _pair
+        qs = [{"body": "tt"}, {"body": "ff"}]
+        reps = [{"name": "", "class": "answer"}, {"name": "", "class": "refusal"}]
+        self.assertEqual([r["class"] for _, _, r in _pair(reps, qs)], ["answer", "refusal"])
+        self.assertIsNone(_pair(reps[:1], qs)[1][2])             # a missing line is reported, not invented
+
+    def test_M1_bijection_on_all_named_bearers(self):
+        doc = {"input": tiny([[0]]), "queries": [{"name": "e", "body": ["exists", 5]}]}
+        d2, info = transform.relabel_bearers(doc, 3)
+        self.assertEqual(sorted(info["map"]), sorted(set(info["map"].values())))
+        self.assertIn(5, info["map"])
+        a, b = oracle.ask(doc["input"], doc["queries"][0]), oracle.ask(d2["input"], d2["queries"][0])
+        self.assertEqual(a["possible"], b["possible"])
+
+    def test_M9_transform_inapplicable_is_loud(self):
+        doc = {"input": tiny([[0, None]]), "queries": [{"body": ["denotes", 0]}]}
+        doc["input"]["nDesc"] = 3
+        with self.assertRaises(ValueError):
+            transform.permute_descriptions(doc, 1)
+
+    @unittest.skipUnless(lean_ready(), "Lean/N unavailable: UNPERFORMED")
+    def test_B2_relational_failure_exits_nonzero(self):
+        r = self.cli("relational", str(ROOT / "examples" / "relational_implication.json"), "--kernel", "--timeout", "1")
+        self.assertEqual(r.returncode, 2, r.stdout[-400:])
+        self.assertIn('"execution_failed"', r.stdout)
+        self.assertIn('"unperformed"', r.stdout)
+
+    @unittest.skipUnless(lean_ready(), "Lean/N unavailable: UNPERFORMED")
+    def test_I3_python_cap_not_a_disagreement(self):
+        s = {"arity": {"0": [0]}, "const_sort": {"0": 0}, "family": {"interval": {"dom": {"0": list(range(21))},
+             "const": {"0": 0}, "known": {}, "open": [[0, [i]] for i in range(21)], "constraints": []}},
+             "question": {"presup": "tt", "body": ["rel", 0, [{"c": 0}]]}}
+        with tempfile.TemporaryDirectory() as td:
+            f = Path(td) / "big.json"; f.write_text(json.dumps(s))
+            r = self.cli("relational", str(f))
+            self.assertEqual(r.returncode, 0, r.stdout[-400:])
+            self.assertIn('"not_compared"', r.stdout)
+
+    @unittest.skipUnless(lean_ready(), "Lean/N unavailable: UNPERFORMED")
+    def test_B3_M2_failed_transforms_and_reference_mode(self):
+        from cascadelab.book1 import differential
+        short = {"input": tiny([[0, None]]), "queries": [{"name": "a", "body": ["denotes", 0]}]}
+        short["input"]["nDesc"] = 3
+        rep = differential.differential([("short", short)], transforms=[("permute_descriptions", 1)])
+        self.assertIn("transform:inapplicable", rep["summary"])
+        self.assertIn("transform:inapplicable", rep["failing"])  # a requested check that could not run fails the command
+        doc = json.loads((FIX / "book1_small.json").read_text())
+        rep = differential.differential([("small", doc)], modes=("reference",))
+        self.assertEqual(rep["failing"], [], rep["summary"])
+
+
+
+@unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+class CL03Directory(unittest.TestCase):
+    """Source-bound directory: binding, staleness, lookups, later-assembly extension, conflicts, traces."""
+    L = [sys.executable, "-I", str(ROOT / "bin" / "cascadelab")]
+
+    @classmethod
+    def setUpClass(cls):
+        from cascadelab.directory import build, query
+        cls.build, cls.q = build, query
+        d = query.default_indexes()
+        if not d or d[0].name.split("-")[0] != "N":
+            build.build_n()                                   # ≈2 min once per N; reused afterwards
+            d = query.default_indexes()
+        cls.nidx = d[0]
+
+    def cli(self, *args):
+        return subprocess.run(self.L + [str(a) for a in args], capture_output=True, text=True, env=env.tool_env())
+
+    def test_fresh_bound_and_index_md_agrees(self):
+        c = self.q.check(self.nidx)
+        self.assertTrue(c["fresh"], c["problems"])
+        m = json.loads((self.nidx / "META.json").read_text())
+        self.assertTrue(m["index_md_check"]["agrees"], m["index_md_check"]["mismatches"][:3])
+        self.assertEqual(m["coverage"]["declmap_missing_from_trace"], [])
+        self.assertEqual(m["coverage"]["declmap_trace_disagreements"], [])
+        self.assertEqual(m["source"]["archive_sha256"], env.N_ARCHIVE_SHA256 if hasattr(env, "N_ARCHIVE_SHA256") else
+                         __import__("cascadelab").N_ARCHIVE_SHA256)
+
+    def test_stale_or_tampered_index_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            cp = Path(td) / "ix"; shutil.copytree(self.nidx, cp)
+            m = json.loads((cp / "META.json").read_text())
+            m["source"]["native_manifest_sha256"] = "0" * 64
+            (cp / "META.json").write_text(json.dumps(m))
+            self.assertFalse(self.q.check(cp)["fresh"])
+            self.assertEqual(self.cli("dir", "find", "SuffOn", "--index", cp).returncode, 3)
+            r = self.cli("dir", "find", "SuffOn", "--index", cp, "--allow-stale")
+            self.assertEqual(r.returncode, 0); self.assertIn("STALE", r.stdout)
+            cp2 = Path(td) / "ix2"; shutil.copytree(self.nidx, cp2)
+            with open(cp2 / "decls.jsonl", "a") as f:
+                f.write(json.dumps({"name": "Cascade.Invented", "kind": "theorem"}) + "\n")
+            self.assertFalse(self.q.check(cp2)["fresh"])
+
+    def test_wrong_source_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            dst = Path(td) / "N"
+            shutil.copytree(env.n_root(), dst, ignore=shutil.ignore_patterns(".lake"))
+            f = dst / "NATIVE" / "LEAN" / "Cascade" / "Sufficiency.lean"
+            f.write_text(f.read_text().replace("factors through", "factorises through"))
+            c = self.q.check(self.nidx, n_root=dst)
+            self.assertFalse(c["fresh"]); self.assertIn("bytes do not match", " ".join(c["problems"]))
+            with self.assertRaises(SystemExit):
+                self.build.build_n(dst, Path(td) / "out")
+
+    def test_lookups_missing_ambiguous_absent(self):
+        r = json.loads(self.cli("dir", "show", "cback_graph_iff", "--source-lines", "5").stdout)
+        self.assertEqual(r["name"], "Organization.Correspondence.cback_graph_iff")
+        self.assertIn("II §6", " ".join(r["records"][0]["book_citations_of_this_name"]))
+        p = self.cli("dir", "show", "Cascade.Sufficiency.SuffOnRenamed")
+        self.assertEqual(p.returncode, 4); self.assertIn("not found", p.stdout)
+        p = self.cli("dir", "show", "comp")
+        self.assertEqual(p.returncode, 4); self.assertIn("ambiguous", p.stdout)
+        p = self.cli("dir", "find", "zzq-no-such-notion")
+        self.assertEqual(json.loads(p.stdout)["total"], 0)
+        self.assertIn("not evidence of absence", p.stdout)
+        u = json.loads(self.cli("dir", "uses", "Organization.Correspondence.push_comp_eq_of_back_via_graph").stdout)
+        self.assertIn("Organization.Correspondence.cback_graph_iff", u["value_refs"])
+        m = json.loads(self.cli("dir", "module", "Cascade.Sufficiency", "--limit", "3").stdout)
+        self.assertEqual(m["decls_shown"], 3); self.assertIn("not mathematical inheritance", m["note"])
+
+    def test_index_md_mismatch_detected(self):
+        from cascadelab.directory import build
+        native = env.n_root() / "NATIVE"
+        mm = build.manifest_map(env.n_root())
+        dl = build.exec_verified(native / "tools" / "docslib.py", mm["tools/docslib.py"], "x_docslib")
+        gd = build.exec_verified(native / "tools" / "gen_docs.py", mm["tools/gen_docs.py"], "x_gen", preload={"docslib": dl})
+        decls = {json.loads(x)["name"]: json.loads(x) for x in (self.nidx / "decls.jsonl").read_text().splitlines()}
+        dm = {n: d for n, d in decls.items() if d["in_declmap"]}
+        graph = {m: v["imports"] or [] for m, v in json.loads((self.nidx / "modules.json").read_text()).items() if v["indexed"]}
+        with tempfile.TemporaryDirectory() as td:
+            shutil.copytree(native / "BOOK", Path(td) / "BOOK")
+            ok, _ = build.index_md_check(td, gd, dm, graph, dl)
+            self.assertTrue(ok["agrees"])
+            f = Path(td) / "BOOK" / "INDEX.md"
+            f.write_text(f.read_text().replace("| I §6 |", "| I §7 |", 1))
+            bad, _ = build.index_md_check(td, gd, dm, graph, dl)
+            self.assertFalse(bad["agrees"])
+        with self.assertRaises(SystemExit):                       # a source not matching N's manifest is not executed
+            with tempfile.TemporaryDirectory() as td:
+                f = Path(td) / "docslib.py"; f.write_text("raise SystemExit(0)\n")
+                build.exec_verified(f, mm["tools/docslib.py"], "x")
+
+    def test_later_assembly_extension_and_conflict(self):
+        from cascadelab.directory import build
+        fx = FIX / "cl03" / "later_book"
+        with tempfile.TemporaryDirectory() as td:
+            od = Path(td) / "olean"
+            lp = build.lean_path(env.n_lean_dir(), extra=[od])
+            for mod in ("LaterBookFixture.Probe", "ConflictFixture.Clash"):
+                rel = mod.replace(".", "/")
+                (od / rel).parent.mkdir(parents=True, exist_ok=True)
+                e = env.tool_env(); e["LEAN_PATH"] = lp
+                p = subprocess.run([str(env.lean_bin_dir() / "lean"), "-o", str(od / (rel + ".olean")), "-R", str(fx),
+                                    str(fx / (rel + ".lean"))], cwd=str(fx), capture_output=True, text=True, env=e)
+                self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+            a = build.build_assembly("LaterFixtureT", "provisional", fx, ["LaterBookFixture.Probe"], ["LaterBookFixture"],
+                                     od, out=Path(td) / "later", register=False)
+            b = build.build_assembly("ConflictT", "provisional", fx, ["ConflictFixture.Clash"], ["ConflictFixture"],
+                                     od, out=Path(td) / "clash", register=False)
+            ixs = [self.q.Index(self.nidx), self.q.Index(a["index"]), self.q.Index(b["index"])]
+            for ix in ixs[1:]:
+                ix.source_root = fx
+                self.assertTrue(self.q.check(ix)["fresh"], self.q.check(ix)["problems"])
+            r = self.q.show("Cascade.Sufficiency.SuffOn", ixs, source_lines=0)
+            self.assertEqual(len(r["records"]), 2)                                     # never merged
+            self.assertEqual(sorted(r["CONFLICT_same_name_different_type"]), ["ConflictT", "N"])
+            self.assertIn("provisional", r["records"][1]["assembly"])
+            u = self.q.used_by("Cascade.Sufficiency.suffOn_mono", ixs)
+            self.assertIn("LaterBookFixture.probe_restrict", [x["name"] for x in u["used_by"]])
+            with self.assertRaises(SystemExit):
+                build.build_assembly("N", "canonical", fx, ["LaterBookFixture.Probe"], ["LaterBookFixture"], od,
+                                     out=Path(td) / "x", register=False)
+
+
+@unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+class CL03Traces(unittest.TestCase):
+    """Inheritance traces: the investigator's worked traces validate; every adverse promotion is refused (CL-03
+    investigator + critic findings, incl. the forged-axiom-line defect of the Lean runner)."""
+    L = [sys.executable, "-I", str(ROOT / "bin" / "cascadelab")]
+
+    def v(self, f, run=True):
+        p = subprocess.run(self.L + ["trace", "validate", str(f)] + (["--run"] if run else []), capture_output=True,
+                           text=True, env=env.tool_env(), cwd=ROOT)
+        return p.returncode, json.loads(p.stdout or "{}")
+
+    def test_worked_examples_valid(self):
+        for f in sorted((ROOT / "examples" / "traces").glob("T-*.json")):
+            rc, r = self.v(f)
+            self.assertEqual(rc, 0, (f.name, r.get("errors")))
+        rc, r = self.v(ROOT / "examples" / "traces" / "T-CL03-INV-CORR-GRAPH.json", run=False)
+        self.assertEqual(rc, 1)                                   # unrun Lean file cannot carry checked_theorem
+
+    def test_adverse_promotions_refused(self):
+        for f in sorted((FIX / "cl03" / "traces").glob("ADV-*.json")):
+            rc, r = self.v(f, run=f.name != "ADV-c4-unrun-leanfile.json")
+            self.assertEqual(rc, 1, (f.name, r))
+
+    def test_lean_runner_ignores_printed_axiom_claims(self):
+        p = subprocess.run(self.L + ["lean", str(FIX / "cl03" / "traces" / "SorrySpoof.lean")], capture_output=True,
+                           text=True, env=env.tool_env())
+        r = json.loads(p.stdout)
+        self.assertEqual(r["axiom_status"]["CL03Adv.claimed2"], "uses_sorry")
+        self.assertEqual(r["axioms_printed_by_file_untrusted"]["CL03Adv.claimed2"], [])
+
+
+class CL03Ledger(unittest.TestCase):
+    """CL-03: portable ledger, branches, journal, roles, reader packets (synthetic fixtures; real bank only for
+    identity/import checks — no live draw, no narrative opened)."""
+    L = [sys.executable, "-I", str(ROOT / "bin" / "cascadelab")]
+
+    def cli(self, *args, extra_env=None):
+        e = env.tool_env()
+        e.update(extra_env or {})
+        return subprocess.run(self.L + [str(a) for a in args], capture_output=True, text=True, env=e)
+
+    def pr(self, td, pid, batch, role="lead", part="lead-1", seed="s1", kind="evaluation", repair_of=None, slots=None):
+        p = {"prereg_id": pid, "claim": "c", "scope": "s", "candidate_sha256": "b" * 64, "counterexample_criterion": "x",
+             "kind": kind, "batch_id": batch, "seed": seed, "commission": "CL03-SYN", "role": role,
+             "participant_id": part, "purpose": "synthetic test",
+             "rule": {"slots": slots or [{"name": "w", "where": {"domains": ["water"]}}, {"name": "f", "where": {"domains": ["fire"]}}]}}
+        if repair_of:
+            p["repair_of"] = repair_of
+            p["regressions"] = ["SYN-1"]
+        f = Path(td) / f"{pid}.json"
+        f.write_text(json.dumps(p))
+        return f
+
+    def drawn(self, wd, td, pid, batch, **kw):
+        bank.preregister(wd, self.pr(td, pid, batch, **kw))
+        r = bank.select(wd, pid)
+        self.assertEqual(r["exit"], 0, r["stderr"])
+        return [x["family"] for x in json.loads(r["stdout"])["result"]["selected"]]
+
+    def test_relocation_identical_history_and_continuation(self):
+        from cascadelab.bank import portable as P
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "a" / "wd"; bank.init_synthetic(wd, n_cases=40)
+            self.drawn(wd, td, "P1", "B1")
+            bank.open_batch(wd, "B1")
+            snap = Path(td) / "s.json"
+            ex = P.export(wd, snap)
+            raw = snap.read_text()
+            self.assertNotIn("Synthetic situation", raw)                       # no narratives in the snapshot
+            self.assertIn("SYNTHETIC TEST LEDGER", raw)
+            self.assertTrue(P.validate_snapshot(snap)["ok"])
+            new = Path(td) / "elsewhere" / "deeper" / "wd2"
+            P.restore(snap, new)
+            L0 = json.loads((wd / "LEDGER.json").read_text())["events"]
+            L1 = json.loads((new / "LEDGER.json").read_text())["events"]
+            self.assertEqual(L1[:len(L0)], L0)                                 # identical history
+            self.assertEqual(L1[-1]["event"], "restored")
+            self.assertEqual((new / "working" / "collection.json").read_bytes(), (wd / "working" / "collection.json").read_bytes())
+            self.assertNotIn(str(td), (new / "LEDGER.json").read_text())       # relative paths only
+            self.drawn(new, td, "P2", "B2", seed="s9")                          # continues
+            st = bank.status(new, trust=ex["head"])
+            self.assertTrue(st["ok"]); self.assertEqual(st["anchored_through"], ex["seq"])
+
+    def test_duplicate_import_is_idempotent_and_conflicts_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"; bank.init_synthetic(wd, n_cases=20)
+            orig = json.loads((wd / "original" / "cases" / "collection.json").read_text())["cases"]
+            meta = {"batches": [{"batch_id": "H1", "source_archive": "hist.zip", "archive_sha256": "a" * 64,
+                                 "source_path": "sel.json", "selection_sha256": "c" * 64, "seed": "x", "algorithm": "v4",
+                                 "selected": [{"id": orig[0]["id"], "family": orig[0]["family"], "original_sha256": orig[0]["original_sha256"]},
+                                              {"id": "SYN-NOPE", "family": "ghost-family", "original_sha256": "d" * 64}]}],
+                    "known_families_to_reconcile": ["syn-family-3"]}
+            m = Path(td) / "meta.json"; m.write_text(json.dumps(meta))
+            r1 = bank.import_history(wd, m)
+            r2 = bank.import_history(wd, m)
+            self.assertEqual(r1["usage_notes_added"], 1)
+            self.assertEqual(r2["usage_notes_added"], 0)
+            self.assertEqual(len(r2["repeat_of_seq"]), 1)
+            self.assertEqual([c["case_id"] for c in r1["conflicts"]], ["SYN-NOPE"])
+            L = json.loads((wd / "LEDGER.json").read_text())
+            st = bank.state(L)
+            self.assertEqual(len(st["basis"]), 1)                                # basis not duplicated
+            self.assertIn("ghost-family", st["excluded"])                        # conflicting family still excluded
+            self.assertIn("syn-family-3", st["excluded"])
+
+    def test_interrupted_write_recovered_exposure_kept(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"; bank.init_synthetic(wd, n_cases=40)
+            bank.preregister(wd, self.pr(td, "P1", "B1"))
+            r = self.cli("bank", "select", wd, "P1", extra_env={"CASCADELAB_TEST_CRASH_AFTER_SAMPLER": "select"})
+            self.assertEqual(r.returncode, 77)
+            self.assertTrue((wd / ".journal.json").exists())
+            st = bank.status(wd)
+            self.assertTrue(st["journal_pending"]); self.assertFalse(st["working_matches_last_event"])
+            bank.preregister(wd, self.pr(td, "P2", "B2", seed="s2"))           # any command recovers first
+            L = json.loads((wd / "LEDGER.json").read_text())
+            rec = [e for e in L["events"] if e["event"] == "recovered_interrupted"]
+            self.assertEqual(len(rec), 1)
+            self.assertEqual(rec[0]["changes"]["new_batches"][0]["batch"], "B1")
+            fams = set(rec[0]["changes"]["new_batches"][0]["families"])
+            self.assertTrue(fams <= bank.state(L)["excluded"])
+            self.assertFalse((wd / ".journal.json").exists())
+            self.assertTrue(bank.status(wd)["ok"])
+            # an interruption before the sampler changed anything is recorded too (attempt kept)
+            r = self.cli("bank", "open-batch", wd, "NO-SUCH", extra_env={"CASCADELAB_TEST_CRASH_AFTER_SAMPLER": "open_batch"})
+            self.assertEqual(r.returncode, 77)
+            bank.status(wd); bank.preregister(wd, self.pr(td, "P3", "B3", seed="s3"))
+            ev = [e["event"] for e in json.loads((wd / "LEDGER.json").read_text())["events"]]
+            self.assertIn("interrupted_no_effect", ev)
+
+    def test_tampered_events_metadata_and_rehashed_forgery(self):
+        from cascadelab.bank import portable as P
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"; bank.init_synthetic(wd, n_cases=40)
+            self.drawn(wd, td, "P1", "B1")
+            cp = P.checkpoint(wd)
+            good = (wd / "LEDGER.json").read_bytes()
+            L = json.loads(good)
+            sel = next(e for e in L["events"] if e["event"] == "select")
+            sel["selected"] = []                                                 # hide an exposure
+            (wd / "LEDGER.json").write_text(json.dumps(L))
+            self.assertFalse(bank.status(wd)["chain_ok"])
+            with self.assertRaises(SystemExit):
+                bank.preregister(wd, self.pr(td, "P2", "B2"))
+            # a consistent re-hash of the whole chain passes WITHOUT an anchor, and fails against the checkpoint
+            prev = L["genesis_sha256"]
+            for e in L["events"]:
+                e["prev"] = prev; e["hash"] = bank.event_hash(e); prev = e["hash"]
+            (wd / "LEDGER.json").write_text(json.dumps(L))
+            self.assertTrue(bank.status(wd)["chain_ok"])
+            self.assertFalse(bank.status(wd, trust=cp["head"])["chain_ok"])
+            # header metadata: kind cannot be flipped to make a synthetic ledger look real
+            L = json.loads(good); L["kind"] = "real"
+            (wd / "LEDGER.json").write_text(json.dumps(L))
+            self.assertFalse(bank.status(wd)["chain_ok"])
+            (wd / "LEDGER.json").write_bytes(good)
+            self.assertTrue(bank.status(wd)["ok"])
+            # snapshot edits: content hash, then (re-hashed) identity
+            snap = Path(td) / "s.json"; P.export(wd, snap)
+            S = json.loads(snap.read_text()); S["collection"]["sha256"] = "0" * 64
+            bad = Path(td) / "bad.json"; bad.write_text(json.dumps(S))
+            self.assertEqual(self.cli("bank", "validate-snapshot", bad).returncode, 3)
+            S = json.loads(snap.read_text()); S["identities"]["sampler_sha256"] = "1" * 64
+            S["content_sha256"] = bank.sha_bytes(bank.canon({k: v for k, v in S.items() if k != "content_sha256"}))
+            bad.write_text(json.dumps(S))
+            self.assertEqual(self.cli("bank", "validate-snapshot", bad).returncode, 3)
+            S = json.loads(snap.read_text())
+            S["collection"]["delta"]["batches"][0]["selected"] = []              # delta no longer reproduces the digest
+            S["content_sha256"] = bank.sha_bytes(bank.canon({k: v for k, v in S.items() if k != "content_sha256"}))
+            bad.write_text(json.dumps(S))
+            r = self.cli("bank", "validate-snapshot", bad)
+            self.assertEqual(r.returncode, 3)
+
+    def test_real_identity_mismatch_and_wrong_archive_refused(self):
+        from cascadelab.bank import portable as P
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"; bank.init_synthetic(wd)
+            snap = Path(td) / "s.json"; P.export(wd, snap)
+            S = json.loads(snap.read_text())
+            S["kind"] = "real"; S["ledger"]["kind"] = "real"                     # pretend to be real (header edit)
+            S["content_sha256"] = bank.sha_bytes(bank.canon({k: v for k, v in S.items() if k != "content_sha256"}))
+            f = Path(td) / "fake.json"; f.write_text(json.dumps(S))
+            with self.assertRaises(SystemExit):
+                P.validate_snapshot(f)
+            junk = Path(td) / "junk.zip"; junk.write_bytes(b"PK\x05\x06" + b"\0" * 18)   # refused before any extraction
+            with self.assertRaises(SystemExit):
+                bank.init(Path(td) / "real", archive=junk)
+
+    def test_branches_planted_collision_stale_and_missing_parent(self):
+        from cascadelab.bank import portable as P
+        with tempfile.TemporaryDirectory() as td:
+            T = Path(td)
+            main = T / "main"; bank.init_synthetic(main, n_cases=48)
+            self.drawn(main, td, "LEAD", "B-LEAD", role="lead", part="lead-1")
+            base = P.export(main, T / "base.json")
+            P.restore(T / "base.json", T / "crit", branch="critic")
+            P.restore(T / "base.json", T / "rev", branch="reviewer")
+            fa = self.drawn(T / "crit", td, "CRIT", "B-CRIT", role="critic", part="critic-1", seed="same")
+            fb = self.drawn(T / "rev", td, "REV", "B-REV", role="reviewer", part="rev-1", seed="same")
+            self.assertEqual(set(fa), set(fb))                                    # planted: same draw in isolation
+            self.assertFalse(set(fa) & set(self.drawn(main, td, "LEAD2", "B-LEAD2", seed="other")))  # main kept going
+            bank.open_batch(T / "crit", "B-CRIT")
+            P.export(T / "crit", T / "crit.json"); P.export(T / "rev", T / "rev.json")
+            a = P.reconcile(main, T / "crit.json")
+            self.assertEqual(a["status"], "reconciled")
+            b = P.reconcile(main, T / "rev.json")
+            kinds = {c["kind"] for c in b["conflicts"]}
+            self.assertIn("duplicate_family_open", kinds)
+            self.assertIn("NOT certified", b["mutual_exclusion"])
+            self.assertEqual(P.reconcile(main, T / "rev.json")["status"], "already reconciled")
+            st = bank.status(main)
+            self.assertTrue(st["ok"])
+            d = json.loads((main / "working" / "collection.json").read_text())
+            self.assertEqual({b["id"] for b in d["batches"]} >= {"B-LEAD", "B-LEAD2", "B-CRIT", "B-REV"}, True)
+            # a stale copy of main has nothing new
+            self.assertTrue(P.reconcile(main, T / "base.json")["status"].startswith("stale"))
+            # a branch of ANOTHER ledger lineage is refused
+            other = T / "other"; bank.init_synthetic(other, n_cases=48)
+            P.export(other, T / "other.json")
+            with self.assertRaises(SystemExit):
+                P.reconcile(main, T / "other.json")
+            # a branch whose base is not in the authoritative history is refused (missing/untrusted parent)
+            P.restore(T / "crit.json", T / "grand", branch="grandchild")
+            self.drawn(T / "grand", td, "G", "B-G", role="investigator", part="inv-2", seed="g")
+            P.export(T / "grand", T / "grand.json")
+            with self.assertRaises(SystemExit):
+                P.reconcile(main, T / "grand.json")
+            # restoring a snapshot older than a trusted checkpoint is refused as stale
+            newer = P.checkpoint(main)["head"]
+            with self.assertRaises(SystemExit):
+                P.restore(T / "base.json", T / "stale", trust=newer)
+
+    def test_batch_id_collision_preserves_both_exposures(self):
+        from cascadelab.bank import portable as P
+        with tempfile.TemporaryDirectory() as td:
+            T = Path(td)
+            main = T / "main"; bank.init_synthetic(main, n_cases=48)
+            P.export(main, T / "base.json")
+            P.restore(T / "base.json", T / "x", branch="x")
+            self.drawn(main, td, "PM", "SAME", seed="m")
+            bank.open_batch(main, "SAME")
+            self.drawn(T / "x", td, "PX", "SAME", seed="x", part="inv-9", role="investigator")
+            bank.open_batch(T / "x", "SAME")
+            P.export(T / "x", T / "x.json")
+            r = P.reconcile(main, T / "x.json")
+            self.assertIn("batch_id_collision", {c["kind"] for c in r["conflicts"]})
+            L = json.loads((main / "LEDGER.json").read_text())
+            ev = L["events"][-1]
+            self.assertEqual(len(ev["collided_branch_batches"]), 1)
+            self.assertGreater(ev["collision_uses_noted"], 0)
+            d = json.loads((main / "working" / "collection.json").read_text())
+            xb = ev["collided_branch_batches"][0]["selected"]
+            notes = [n for c in d["cases"] if c["id"] in {x["id"] for x in xb} for n in c.get("usage_notes", [])]
+            self.assertTrue(any("batch-ID collision" in n["purpose"] for n in notes))
+
+    def test_concurrent_select_and_close_on_one_host(self):
+        import threading
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"; bank.init_synthetic(wd, n_cases=48)
+            for i in range(3):
+                bank.preregister(wd, self.pr(td, f"P{i}", f"B{i}", seed=f"s{i}", part=f"p{i}"))
+            bank.select(wd, "P0"); bank.open_batch(wd, "B0")
+            ts = [threading.Thread(target=bank.select, args=(wd, "P1")), threading.Thread(target=bank.select, args=(wd, "P2")),
+                  threading.Thread(target=bank.close_batch, args=(wd, "B0", "completed"))]
+            [t.start() for t in ts]; [t.join() for t in ts]
+            st = bank.status(wd)
+            self.assertTrue(st["ok"], st["chain_problems"])
+            fams = [f for b in st["batches"] for f in b["families"]]
+            self.assertEqual(len(fams), len(set(fams)))
+
+    def test_roles_reader_packet_record_first_and_repair(self):
+        with tempfile.TemporaryDirectory() as td:
+            T = Path(td)
+            wd = T / "wd"; bank.init_synthetic(wd, n_cases=48)
+            f1 = self.drawn(wd, td, "LEAD", "B-LEAD", role="lead", part="lead-1")
+            (T / "q.json").write_text(json.dumps({"questions": ["What does the record establish?"]}))
+            with self.assertRaises(SystemExit):
+                bank.reader_packet(wd, "B-LEAD", T / "q.json", "reader-1", T / "pk")   # unopened: refused
+            bank.open_batch(wd, "B-LEAD")
+            (T / "q.json").write_text(json.dumps({"questions": ["What does the record establish?"]}))
+            pk = bank.reader_packet(wd, "B-LEAD", T / "q.json", "reader-1", T / "pk")
+            P = json.loads(Path(pk["packet"]).read_text())
+            self.assertEqual(set(P["records"][0]), {"id", "original_sha256", "original"})  # nothing else
+            self.assertNotIn("family", json.dumps(P)); self.assertNotIn("claim", json.dumps(P["records"]))
+            self.assertNotIn("Synthetic situation", (wd / "LEDGER.json").read_text())
+            (T / "form.lean").write_text("-- encoding")
+            (T / "read.md").write_text("reading")
+            bank.add_record(wd, "B-LEAD", "formalization", "lead-1", T / "form.lean")
+            bank.add_record(wd, "B-LEAD", "reading", "reader-1", T / "read.md")
+            st = {b["batch"]: b for b in bank.status(wd)["batches"]}
+            self.assertTrue(st["B-LEAD"]["record_first"].startswith("VIOLATED"))
+            # a critic's independent draw and a repair draw on distinct families
+            f2 = self.drawn(wd, td, "CRIT", "B-CRIT", role="critic", part="critic-1", seed="c")
+            with self.assertRaises(SystemExit):
+                bank.preregister(wd, self.pr(td, "R", "B-R", repair_of="NOPE"))
+            f3 = self.drawn(wd, td, "REPAIR", "B-REPAIR", role="lead", part="lead-1", seed="r", repair_of="LEAD")
+            self.assertFalse(set(f1) & set(f2) or set(f1) & set(f3) or set(f2) & set(f3))
+            roles = {b["batch"]: (b["role"], b["participant_id"], b["repair_of"]) for b in bank.status(wd)["batches"]}
+            self.assertEqual(roles["B-REPAIR"], ("lead", "lead-1", "LEAD"))
+            self.assertEqual(roles["B-CRIT"][0], "critic")
+            with self.assertRaises(SystemExit):
+                bank.preregister(wd, self.pr(td, "NOROLE", "B-X", role="boss"))
+
+    def test_unresolved_history_retirement_requires_evidence_and_review(self):
+        with tempfile.TemporaryDirectory() as td:
+            T = Path(td)
+            wd = T / "wd"; bank.init_synthetic(wd, n_cases=40)
+            item = bank.SYNTHETIC_UNRESOLVED[0]["item"]
+            # a "maintained collection" from elsewhere (synthetic): one opened batch, one reserved
+            mac = T / "mac"; bank.init_synthetic(mac, n_cases=40)
+            for pid, b, sd in (("M1", "MB1", "m1"), ("M2", "MB2", "m2")):
+                self.drawn(mac, td, pid, b, seed=sd, part="mac")
+            bank.open_batch(mac, "MB1")
+            ev = bank.history_from_collection(mac / "working" / "collection.json", "synthetic-mac-export",
+                                              frozen_sha=json.loads((wd / "LEDGER.json").read_text())["frozen_collection_sha256"])
+            self.assertNotIn("Synthetic situation", json.dumps(ev))
+            self.assertTrue(ev["uses"] and ev["reserved_unopened_families"])
+            r = bank.history_evidence(wd, item, mac / "working" / "collection.json", "importer-1")
+            self.assertTrue(r["still_unresolved_until_reviewed"])
+            self.assertEqual([u["item"] for u in bank.status(wd)["unresolved"]], [item])
+            with self.assertRaises(SystemExit):
+                bank.review_retirement(wd, item, r["seq"], "importer-1", "self review of the synthetic export")
+            with self.assertRaises(SystemExit):
+                bank.review_retirement(wd, item, r["seq"], "reviewer-2", "ok")                  # no stated review
+            bank.review_retirement(wd, item, r["seq"], "reviewer-2", "checked against the synthetic export: 1 opened, 1 reserved")
+            self.assertEqual(bank.status(wd)["unresolved"], [])
+            L = json.loads((wd / "LEDGER.json").read_text())
+            self.assertTrue(set(ev["reserved_unopened_families"]) <= bank.state(L)["excluded"])
+            # even with history reconciled, the label never says fresh/unseen
+            self.drawn(wd, td, "AFTER", "B-AFTER", seed="z")
+            lab = json.loads((wd / "working" / "rule_B-AFTER.json").read_text())["lab_label"]
+            self.assertTrue(lab.startswith("exploratory")); self.assertIn("not certified", lab); self.assertNotIn("fresh", lab)
+            # no toggle: deleting the evidence event breaks the chain
+            L["events"] = [e for e in L["events"] if e["event"] != "history_evidence"]
+            (wd / "LEDGER.json").write_text(json.dumps(L))
+            self.assertFalse(bank.status(wd)["chain_ok"])
+
+    def test_real_bank_initial_state_unresolved_and_exploratory(self):
+        """Real bank (metadata only): init + import of the supplied partial history; no select, no opening."""
+        from cascadelab.bank import portable as P
+        if not (ROOT / "INPUTS" / env.BANK_ARCHIVE_NAME).exists() or not (ROOT / "INPUTS" / "KNOWN_PRIOR_DRAW_METADATA.json").exists():
+            self.skipTest("bank companion / prior-draw metadata withheld in this copy: UNPERFORMED")
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "real"
+            bank.init(wd)
+            r = bank.import_history(wd)
+            self.assertEqual((r["offered"], r["usage_notes_added"], r["excluded_families"]), (23, 23, 80))
+            self.assertEqual(bank.import_history(wd)["usage_notes_added"], 0)
+            st = bank.status(wd)
+            self.assertTrue(st["ok"])
+            self.assertEqual([u["item"] for u in st["unresolved"]], [u["item"] for u in bank.UNRESOLVED_DEFAULT])
+            snap = Path(td) / "real.json"
+            P.export(wd, snap)
+            raw = snap.read_text()
+            orig = json.loads((wd / "original" / "cases" / "collection.json").read_text())["cases"]
+            self.assertFalse(any(c["original"][:60] in raw for c in orig[:200]))   # no narratives
+            self.assertLess(len(raw), 400_000)
+            v = P.validate_snapshot(snap)
+            self.assertTrue(v["ok"]); self.assertEqual(v["kind"], "real")
+
+    def test_v1_ledger_migration_keeps_history(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"; bank.init_synthetic(wd)
+            v1 = {"lab": "CascadeLab-0.2.1", "schema": "CASCADELAB-BANK-LEDGER-1", "SYNTHETIC": True,
+                  "archive_sha256": None, "frozen_collection_sha256": json.loads((wd / "LEDGER.json").read_text())["frozen_collection_sha256"],
+                  "sampler_sha256": "x", "imports": [], "unresolved": [], "exclusions": {"families": ["syn-family-2"], "basis": ["b"]},
+                  "preregistrations": [], "events": [{"event": "init"}], "status": "SYNTHETIC test ledger"}
+            (wd / "LEDGER.json").write_text(json.dumps(v1))
+            self.assertEqual(self.cli("bank", "status", wd).returncode, 1)
+            with self.assertRaises(SystemExit):
+                bank.preregister(wd, self.pr(td, "P", "B"))
+            bank.migrate(wd)
+            L = json.loads((wd / "LEDGER.json").read_text())
+            self.assertIn("syn-family-2", bank.state(L)["excluded"])
+            self.assertEqual(L["events"][0]["v1_events"], [{"event": "init"}])
+            self.assertTrue(bank.status(wd)["chain_ok"])
+
+    def test_located_diagnostic_for_controls(self):           # CL-03 (CI supplement item 4)
+        from cascadelab import nchecks
+        good = "controls/FalseCertificate.lean:12:4: error: Type mismatch\n  ..."
+        env_fail = "error: object file .../Cascade/Answer.olean of module Cascade.Answer does not exist"
+        other = "Cascade/Other.lean:3:1: error: unknown identifier"
+        self.assertTrue(nchecks.located_error(good, "controls/FalseCertificate.lean"))
+        self.assertIsNone(nchecks.located_error(env_fail, "controls/FalseCertificate.lean"))
+        self.assertIsNone(nchecks.located_error(other, "controls/FalseCertificate.lean"))
+
+    def test_sorry_warning_detected_in_both_forms(self):        # CL-03: 0.2.x matched only the quoted form
+        from cascadelab import nchecks
+        self.assertTrue(nchecks.uses_sorry("F.lean:3:8: warning: declaration uses `sorry`"))
+        self.assertTrue(nchecks.uses_sorry("F.lean:3:8: warning: declaration uses 'sorry'"))
+        self.assertFalse(nchecks.uses_sorry("F.lean:3:8: warning: unused variable `sorry_x`"))
+
+    # ---- CL-03 independent critic regressions (docs/CRITIQUE_CL03.md) ----
+    def test_B1_out_of_band_collection_change_refused(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"; bank.init_synthetic(wd, n_cases=40)
+            self.drawn(wd, td, "P1", "B1"); bank.open_batch(wd, "B1")
+            shutil.copyfile(wd / "original" / "cases" / "collection.json", wd / "working" / "collection.json")  # rollback
+            self.assertFalse(bank.status(wd)["ok"])
+            with self.assertRaises(SystemExit):
+                bank.preregister(wd, self.pr(td, "P2", "B2", seed="z"))
+            self.assertFalse(bank.status(wd)["ok"])
+
+    def test_B2_snapshot_derived_fields_bound_to_ledger(self):
+        from cascadelab.bank import portable as P
+        with tempfile.TemporaryDirectory() as td:
+            T = Path(td); main = T / "main"; bank.init_synthetic(main, n_cases=48)
+            P.export(main, T / "base.json"); P.restore(T / "base.json", T / "br", branch="crit")
+            self.drawn(T / "br", td, "PB", "BB", seed="x", part="c1", role="critic"); bank.open_batch(T / "br", "BB")
+            ex = P.export(T / "br", T / "br.json")
+            for field, val in (("base", None), ("seq", 2), ("branch", "main")):
+                S = json.loads((T / "br.json").read_text()); S[field] = val
+                S["content_sha256"] = bank.sha_bytes(bank.canon({k: v for k, v in S.items() if k != "content_sha256"}))
+                (T / "f.json").write_text(json.dumps(S))
+                with self.assertRaises(SystemExit):
+                    P.reconcile(main, T / "f.json", trust=ex["head"])
+
+    def test_B3_crash_mid_reconcile_keeps_branch_exposure(self):
+        from cascadelab.bank import portable as P
+        with tempfile.TemporaryDirectory() as td:
+            T = Path(td); main = T / "main"; bank.init_synthetic(main, n_cases=48)
+            P.export(main, T / "base.json"); P.restore(T / "base.json", T / "br", branch="x")
+            self.drawn(main, td, "PM", "BX", seed="m")
+            fb = self.drawn(T / "br", td, "PB", "BX", seed="b", part="inv-1", role="investigator")
+            bank.open_batch(T / "br", "BX"); P.export(T / "br", T / "br.json")
+            code = ("import sys; sys.path.insert(0, %r); from cascadelab.bank import portable as P; "
+                    "P.reconcile(%r, %r)" % (str(ROOT), str(main), str(T / "br.json")))
+            e = env.tool_env(); e["CASCADELAB_TEST_CRASH_AFTER_SAMPLER"] = "reconcile"
+            self.assertEqual(subprocess.run([sys.executable, "-I", "-B", "-c", code], env=e).returncode, 77)
+            st = bank.status(main)                                # read-only: journal still pending
+            self.assertTrue(st["journal_pending"])
+            bank.preregister(main, self.pr(td, "PN", "BN", seed="n"))   # recovers
+            L = json.loads((main / "LEDGER.json").read_text())
+            self.assertTrue(set(fb) <= bank.state(L)["excluded"], "branch-opened families must stay excluded")
+            self.assertTrue(bank.status(main)["ok"])
+
+    def test_I1_branch_prereg_collision_flagged_and_portable(self):
+        from cascadelab.bank import portable as P
+        with tempfile.TemporaryDirectory() as td:
+            T = Path(td); main = T / "main"; bank.init_synthetic(main, n_cases=48)
+            P.export(main, T / "base.json")
+            for b, sd in (("a1", "s1"), ("a2", "s2")):
+                P.restore(T / "base.json", T / b, branch="agent")
+                self.drawn(T / b, td, "P-shared", "B-" + b, seed=sd, part=b, role="investigator")
+                P.export(T / b, T / f"{b}.json")
+            P.reconcile(main, T / "a1.json")
+            r = P.reconcile(main, T / "a2.json")
+            self.assertIn("prereg_id_collision", {c["kind"] for c in r["conflicts"]})
+            P.export(main, T / "m.json"); P.restore(T / "m.json", T / "moved")
+            stored = sorted(str(p.relative_to(T / "moved")) for p in (T / "moved" / "prereg").rglob("*.json"))
+            self.assertEqual(len([x for x in stored if "branch-agent" in x]), 2, stored)
+
+    def test_I2_header_branch_and_notice_bound(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"; bank.init_synthetic(wd)
+            good = (wd / "LEDGER.json").read_bytes()
+            for k, v in (("NOTICE", "Water pooled under the furnace (case text)"), ("branch", "critic-9")):
+                L = json.loads(good); L[k] = v
+                (wd / "LEDGER.json").write_text(json.dumps(L))
+                self.assertFalse(bank.status(wd)["chain_ok"], k)
+            L = json.loads(good); L.pop("NOTICE")
+            (wd / "LEDGER.json").write_text(json.dumps(L))
+            self.assertFalse(bank.status(wd)["chain_ok"])
+
+    def test_I3_killed_restore_leaves_nothing_and_handoff_designates(self):
+        from cascadelab.bank import portable as P
+        with tempfile.TemporaryDirectory() as td:
+            T = Path(td); main = T / "main"; bank.init_synthetic(main, n_cases=40)
+            P.export(main, T / "s.json")
+            code = ("import sys,os; sys.path.insert(0, %r); from cascadelab.bank import portable as P, workflow as w; "
+                    "orig=w._append\n"
+                    "def boom(*a, **k):\n    os._exit(9)\n"
+                    "w._append=boom; P.restore(%r, %r, branch='b1')" % (str(ROOT), str(T / "s.json"), str(T / "killed")))
+            self.assertEqual(subprocess.run([sys.executable, "-I", "-B", "-c", code]).returncode, 9)
+            self.assertFalse((T / "killed").exists())               # no usable half-restored copy
+            P.export(main, T / "h.json", handoff=True)
+            with self.assertRaises(SystemExit):
+                self.drawn(main, td, "P1", "B1")                     # the old copy is read-only now
+            self.assertIn("HANDED OFF", bank.status(main)["authority"])
+            P.restore(T / "h.json", T / "new")
+            self.drawn(T / "new", td, "P2", "B2", seed="q")
+            self.assertTrue(bank.status(T / "new")["authority"].startswith("writable main"))
+            with self.assertRaises(SystemExit):
+                P.restore(T / "s.json", T / "bad", branch="../../escape")   # minor: branch names sanitized
+
+    def test_I4_history_evidence_conflicts_stay_excluded(self):
+        with tempfile.TemporaryDirectory() as td:
+            T = Path(td); wd = T / "wd"; bank.init_synthetic(wd, n_cases=40)
+            mac = T / "mac"; bank.init_synthetic(mac, n_cases=40)
+            fams = self.drawn(mac, td, "M", "MB", seed="m", part="mac"); bank.open_batch(mac, "MB")
+            d = json.loads((mac / "working" / "collection.json").read_text())
+            x = d["batches"][0]["selected"][0]
+            c = next(c for c in d["cases"] if c["id"] == x["id"])
+            x["original_sha256"] = c["original_sha256"] = "0" * 64          # corrupted maintained copy
+            bad = T / "bad.json"; bad.write_text(json.dumps(d))
+            with self.assertRaises(SystemExit):                       # the original sampler refuses it outright
+                bank.history_evidence(wd, bank.SYNTHETIC_UNRESOLVED[0]["item"], bad, "imp")
+            empty = T / "empty.json"
+            shutil.copyfile(wd / "original" / "cases" / "collection.json", empty)
+            with self.assertRaises(SystemExit):                       # nothing to reconcile: refused
+                bank.history_evidence(wd, bank.SYNTHETIC_UNRESOLVED[0]["item"], empty, "imp")
+
+    def test_minor_duplicate_reconcile_and_precut_opening(self):
+        from cascadelab.bank import portable as P
+        with tempfile.TemporaryDirectory() as td:
+            T = Path(td); main = T / "main"; bank.init_synthetic(main, n_cases=48)
+            fam = self.drawn(main, td, "PM", "BM", seed="m")          # reserved BEFORE the cut
+            P.export(main, T / "base.json"); P.restore(T / "base.json", T / "br", branch="opener")
+            bank.open_batch(T / "br", "BM")                            # opened in the branch
+            P.export(T / "br", T / "old.json")
+            (T / "n.txt").write_text("note")
+            bank.add_record(T / "br", "BM", "note", "opener-1", T / "n.txt")
+            P.export(T / "br", T / "newer.json")
+            r = P.reconcile(main, T / "newer.json")
+            ev = json.loads((main / "LEDGER.json").read_text())["events"][-1]
+            self.assertTrue(set(fam) <= set(ev["families_exposed"]))
+            n = len(json.loads((main / "LEDGER.json").read_text())["events"])
+            r2 = P.reconcile(main, T / "old.json")                     # older snapshot of the same branch
+            self.assertTrue(r2["status"].startswith(("stale", "already")), r2)
+            self.assertEqual(len(json.loads((main / "LEDGER.json").read_text())["events"]), n)
+
+    def test_end_to_end_synthetic_demo_script(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = subprocess.run(["bash", str(ROOT / "examples" / "ledger_demo" / "run_demo.sh"), str(Path(td) / "d")], cwd=ROOT,
+                               capture_output=True, text=True, env=env.tool_env())
+            self.assertEqual(p.returncode, 0, p.stdout[-800:] + p.stderr[-800:])
+            self.assertIn("duplicate_family_open", p.stdout)
+            self.assertIn("identical history through the checkpoint: True", p.stdout)
+            self.assertIn("old copy refuses mutation (handed off)", p.stdout)
+            self.assertIn("ok: reading frozen first", p.stdout)
+
+    def test_rule_template_metadata_only(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"; bank.init_synthetic(wd, n_cases=48)
+            r = bank.rule_template(wd, families=3, seed="q")
+            self.assertEqual(len(r["slots"]), 3)
+            self.assertEqual(len({tuple(s["where"]["domains"]) for s in r["slots"]}), 3)
+            self.assertEqual(r, bank.rule_template(wd, families=3, seed="q"))       # deterministic
+            with self.assertRaises(SystemExit):
+                bank.rule_template(wd, families=9, seed="q")
+
+@unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+class NativeLean(unittest.TestCase):
+    def test_n_manifest(self):
+        self.assertTrue(env.verify_n()["ok"])
+
+    def test_cli_classes(self):
+        from cascadelab import native
+        with tempfile.TemporaryDirectory() as td:
+            good = Path(td) / "g.json"
+            good.write_text(json.dumps({"input": tiny([[0, None]]), "queries": [
+                {"name": "p", "presup": ["denotes", 0], "body": ["attrIs", 0, 0, True]},
+                {"name": "w", "kind": "which", "qual": "tt", "body": ["denotes", {"v": 0}]},
+                {"name": "x", "kind": "request", "body": "tt"},
+                {"name": "o", "body": ["denotes", 9]}]}))
+            r = native.ask_files([good])
+            cls = [x["class"] for x in r["replies"]]
+            self.assertEqual(cls, ["answer", "answer", "parser_boundary", "refusal"])
+            self.assertEqual(r["replies"][3]["decline"]["reason"], "outOfScope")
+            bad = Path(td) / "b.json"
+            bad.write_text(json.dumps({"input": tiny([[0]]), "query": {"body": "tt"}, "budget": 3}))
+            r2 = native.ask_files([bad, good])
+            self.assertEqual(r2["exec_class"], "nonzero_exit")
+            self.assertIn("unknown field 'budget'", r2["fatal_file_error"])
+            self.assertEqual(r2["replies"], [])                 # the good file after it was never processed
+
+    def test_allowance_refusal_is_not_an_answer(self):
+        from cascadelab import native
+        from cascadelab.book1.schema import convert_legacy
+        doc = json.loads((FIX / "legacy_c10_budget.json").read_text())
+        out, _, _ = convert_legacy(doc, budget_as_allowance=True)
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "a.json"; p.write_text(json.dumps(out))
+            r = native.ask_files([p], mode="strict")
+            self.assertEqual(r["replies"][0]["class"], "refusal")
+            self.assertTrue(any(t["decline"]["reason"] == "resource" for t in r["replies"][0]["tried"]))
+            r = native.ask_files([p], mode="reference")
+            self.assertEqual(r["replies"][0]["outcome"], "exhausted")
+
+    def test_differential_small(self):
+        from cascadelab.book1 import differential
+        docs = [(f"s{s}", scale.emit(scale.small_random(s))[0]) for s in range(4)]
+        rep = differential.differential(docs, modes=("default", "strict"), transforms=[("relabel_bearers", 1), ("permute_descriptions", 2)])
+        bad = {k: v for k, v in rep["summary"].items() if "disagree" in k or "CHANGED" in k or "exec_" in k}
+        self.assertEqual(bad, {}, rep["run_dir"])
+
+    def test_relational_kernel_and_sorry_detection(self):
+        from cascadelab.lean import client, relational as lr
+        s = json.loads((ROOT / "examples" / "relational_implication.json").read_text())
+        k = client.ask_relational(s, name="labK", kernel_check=(".determined .no", ".implication"))
+        self.assertEqual(k["exec_class"], "ok")
+        self.assertNotIn("sorryAx", k["axioms"]["labK_semantic"])
+        wrong = client.ask_relational(s, name="labK", kernel_check=(".determined .yes", ".implication"))
+        self.assertNotEqual(wrong["exec_class"], "ok")          # a false claimed answer fails in the kernel
+        self.assertIn("sorryAx", wrong["axioms"].get("labK_semantic", ["sorryAx"]))
+
+    def test_relational_entry_ask_and_cli_provenance(self):  # 0.1.1
+        from cascadelab.lean import client
+        s = json.loads((ROOT / "examples" / "relational_implication.json").read_text())
+        r = client.ask_relational(s, entry="ask")
+        self.assertEqual(r["lab"][0]["out"]["answer"], {"answer": "no", "outcome": "determined"})
+        p = subprocess.run([sys.executable, "-I", str(ROOT / "bin" / "cascadelab"), "ask", str(FIX / "book1_small.json")],
+                           capture_output=True, text=True, env=env.tool_env())
+        out = json.loads(p.stdout)
+        self.assertTrue(out["cmd"][0].endswith("cascade") and out["cwd"])
+
+    def test_relational_route_trace_with_validation_gate(self):  # contributed by T2 Lab arm; gate added
+        from cascadelab.lean import client
+        s = json.loads((ROOT / "examples" / "relational_implication.json").read_text())
+        r = client.ask_relational(s, trace=True)
+        tr = next(x["trace"] for x in r["lab"] if "trace" in x)
+        self.assertEqual(tr["validation"], "ok")
+        self.assertEqual([x["route"] for x in tr["routes"]], ["relational/listed", "relational/extremal",
+                                                              "relational/implication", "relational/enumerated"])
+        self.assertEqual(tr["routes"][2]["out"]["answer"], {"answer": "no", "outcome": "determined"})
+        bad = copy.deepcopy(s); bad["question"]["body"] = ["rel", 0, [{"c": 9}]]     # ill-typed (c9 unsorted)
+        r = client.ask_relational(bad, trace=True)
+        tr = next(x["trace"] for x in r["lab"] if "trace" in x)
+        self.assertEqual(tr["routes"], "not run: input invalid")        # adverse control: no exec 'answer'
+
+    def test_relational_refusal_preserved(self):
+        from cascadelab.lean import client
+        s = json.loads((ROOT / "examples" / "relational_implication.json").read_text())
+        s = copy.deepcopy(s)
+        s["family"]["interval"]["constraints"] = [["imp", ["rel", 0, [{"c": 0}]], ["rel", 1, [{"c": 1}]]]]
+        s["family"]["interval"]["open"] = [[0, [0]], [1, [1]]]
+        s["question"]["body"] = ["and", ["rel", 0, [{"c": 0}]], ["not", ["rel", 1, [{"c": 1}]]]]
+        s["allowance"] = 1
+        r = client.ask_relational(s)
+        out = r["lab"][0]["out"]
+        self.assertEqual(out["refusal"]["refused"], "allDeclined")
+        self.assertEqual(out["refusal"]["tried"][-1]["decline"], {"reason": "resource", "stage": "open tuples", "allowance": 1})
+        s["question"]["body"] = ["rel", 0, [{"c": 9}]]           # untyped constant: invalid
+        r = client.ask_relational(s)
+        self.assertEqual(r["lab"][0]["out"]["refusal"]["refused"], "invalid")
+
+
+@unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+class CL02ParseAuthority(unittest.TestCase):
+    """CL-02 repair of M9: N's parser is the authority for N-backed comparisons (fixtures tests/fixtures/m9)."""
+    L = [sys.executable, "-I", str(ROOT / "bin" / "cascadelab")]
+    M9 = FIX / "m9"
+
+    def cli(self, *args):
+        return subprocess.run(self.L + [str(a) for a in args], capture_output=True, text=True, env=env.tool_env())
+
+    def lines(self, r):
+        return [json.loads(x) for x in r.stdout.splitlines() if x.strip()]
+
+    def test_rejected_inputs_get_no_semantic_answer(self):
+        # floats, exponent floats, booleans and negatives where N wants naturals: file rejected by N -> not_evaluated, exit 4
+        for f in ("float_cand", "exp_float", "bool_cand", "neg_cand", "float_ndesc"):
+            r = self.cli("oracle", self.M9 / f"{f}.json")
+            self.assertEqual(r.returncode, 4, f)
+            for x in self.lines(r):
+                self.assertEqual(x["class"], "not_evaluated", f)
+                self.assertEqual(x["native_authority"], "file_rejected", f)
+                self.assertNotIn("outcome", x, f)
+
+    def test_parser_boundary_query_not_evaluated_others_are(self):
+        r = self.cli("oracle", self.M9 / "float_in_query.json")
+        xs = self.lines(r)
+        self.assertEqual(r.returncode, 4)
+        self.assertEqual((xs[0]["class"], xs[0]["native_authority"]), ("not_evaluated", "parser_boundary"))
+        self.assertTrue(all(x["native_authority"] == "accepted" and "outcome" in x for x in xs[1:]))
+        r = self.cli("oracle", self.M9 / "parser_boundary_kind.json")
+        self.assertEqual(self.lines(r)[0]["native_authority"], "parser_boundary")
+
+    def test_malformed_json_is_input_error_not_crash(self):
+        r = self.cli("oracle", self.M9 / "malformed.json")
+        self.assertEqual(r.returncode, 4)
+        self.assertEqual(self.lines(r)[0]["class"], "input_error")
+        self.assertNotIn("Traceback", r.stderr)
+
+    def test_duplicate_keys_and_large_naturals_accepted_and_agree(self):
+        # N and Python both keep the LAST duplicate key; a 2^70 bearer index is a natural for both
+        for f in ("dup_key", "huge_cand"):
+            r = self.cli("book1-diff", "--files", self.M9 / f"{f}.json")
+            self.assertEqual(r.returncode, 0, r.stdout[-800:])
+
+    def test_unvalidated_mode_is_labelled(self):
+        r = self.cli("oracle", "--unvalidated", self.M9 / "neg_cand.json")
+        x = self.lines(r)[0]
+        self.assertTrue(x["native_authority"].startswith("unvalidated"))
+
+    def test_differential_counts_rejected_file_as_failing_without_oracle_answer(self):
+        r = self.cli("book1-diff", "--files", self.M9 / "float_cand.json")
+        self.assertEqual(r.returncode, 1)
+        out = json.loads(r.stdout)
+        self.assertIn("authority:file_rejected", out["failing"])
+        rep = json.loads((Path(out["run_dir"]) / "report.json").read_text())
+        self.assertTrue(all(o["class"] == "not_evaluated" for o in rep["items"][0]["oracle"]))
+
+    def test_batch_failure_marks_later_files_unprocessed(self):
+        r = self.cli("ask", FIX / "book1_small.json", self.M9 / "float_cand.json", self.M9 / "dup_key.json")
+        self.assertEqual(r.returncode, 2)
+        fs = [x["status"] for x in json.loads(r.stdout)["file_status"]]
+        self.assertEqual(fs, ["processed", "fatal", "unprocessed"])
+
+
+class CL02Environment(unittest.TestCase):
+    def test_wrong_commit_toolchain_refused(self):
+        # a fake toolchain that prints the right version but a different commit must not be accepted
+        with tempfile.TemporaryDirectory() as td:
+            b = Path(td)
+            (b / "lean").write_text('#!/bin/sh\ncase "$1" in --version) echo "Lean (version 4.35.0, x86_64-unknown-linux-gnu, '
+                                    'commit 0000000000000000000000000000000000000000, Release)";; --githash) echo 0000000000000000000000000000000000000000;; esac\n')
+            (b / "lake").write_text("#!/bin/sh\necho lake\n")
+            for f in ("lean", "lake"):
+                (b / f).chmod(0o755)
+            env._LEAN_OK.clear()
+            old = os.environ.get("CASCADELAB_LEAN_BIN")
+            os.environ["CASCADELAB_LEAN_BIN"] = str(b)
+            try:
+                self.assertIsNone(env.lean_bin_dir())
+            finally:
+                if old is None:
+                    del os.environ["CASCADELAB_LEAN_BIN"]
+                else:
+                    os.environ["CASCADELAB_LEAN_BIN"] = old
+                env._LEAN_OK.clear()
+
+    def test_nchecks_isolates_shipped_bytecode(self):
+        src = (ROOT / "cascadelab" / "nchecks.py").read_text()
+        n_py = src.count('[sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}"')
+        self.assertEqual(n_py, src.count("sys.executable"))      # every N Python tool runs with an empty pycache prefix
+
+
+class CL02Critique(unittest.TestCase):
+    """One test per CL-02 critic finding repaired (docs/CRITIQUE_CL02.md); fixtures tests/fixtures/cl02."""
+    L = [sys.executable, "-I", str(ROOT / "bin" / "cascadelab")]
+    C = FIX / "cl02"
+
+    def cli(self, *args):
+        return subprocess.run(self.L + [str(a) for a in args], capture_output=True, text=True, env=env.tool_env())
+
+    def test_I1_unlisted_file_fails_verify_n(self):
+        if not env.n_root().exists():
+            self.skipTest("scratch N absent: UNPERFORMED")
+        with tempfile.TemporaryDirectory() as td:
+            dst = Path(td) / "N"
+            shutil.copytree(env.n_root(), dst, ignore=shutil.ignore_patterns(".lake"))
+            self.assertTrue(env.verify_n(dst)["ok"])
+            (dst / "NATIVE" / "LEAN" / "lakefile.lean").write_text("import Lake\n")
+            r = env.verify_n(dst)
+            self.assertFalse(r["ok"])
+            self.assertEqual(r["unlisted"], ["LEAN/lakefile.lean"])
+
+    def test_I5_emptied_ledger_cannot_make_an_evaluation_draw(self):
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"
+            bank.init_synthetic(wd)
+            good = (wd / "LEDGER.json").read_bytes()
+            led = json.loads(good)
+            led["unresolved"] = []
+            (wd / "LEDGER.json").write_text(json.dumps(led))
+            self.assertEqual(self.cli("bank", "status", wd).returncode, 1)       # drift detected
+            pr = {"prereg_id": "P1", "claim": "c", "scope": "s", "candidate_sha256": "b" * 64, "counterexample_criterion": "x",
+                  "kind": "evaluation", "batch_id": "B1", "seed": "s1", "commission": "CL02-TEST", "role": "lead",
+                  "participant_id": "lead-1", "purpose": "test",
+                  "rule": {"slots": [{"name": "w", "where": {"domains": ["water"]}}]}}
+            f = Path(td) / "P1.json"; f.write_text(json.dumps(pr))
+            self.assertEqual(self.cli("bank", "prereg", wd, f).returncode, 3)       # v2: drifted ledger refused
+            (wd / "LEDGER.json").write_bytes(good)
+            self.assertEqual(self.cli("bank", "prereg", wd, f).returncode, 0)
+            self.cli("bank", "select", wd, "P1")
+            rule = json.loads((wd / "working" / "rule_B1.json").read_text())
+            self.assertTrue(rule["lab_label"].startswith("exploratory"))
+
+    def test_I6_history_validation_and_exit_codes(self):
+        self.assertEqual(self.cli("history", "--system", self.C / "neg.json", "--obs", "trace").returncode, 4)
+        self.assertEqual(self.cli("history", "--system", self.C / "oob.json", "--obs", "trace").returncode, 4)
+        self.assertEqual(self.cli("history", "--seed", "1", "--obs", "trace,bogus").returncode, 4)
+        r = self.cli("history", "--system", self.C / "twochains.json", "--obs", "trace")
+        self.assertEqual(r.returncode, 0, r.stdout[-400:])
+        res = json.loads(r.stdout)["results"][0]
+        self.assertIsNone(res["agree"])
+        self.assertTrue(res["status"].startswith("not_compared"))
+
+    def test_m2_m3_legacy_converter(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "o.json"
+            r = self.cli("legacy-convert", self.C / "A_dupnames.json", out)
+            side = json.loads(Path(str(out) + ".translation.json").read_text())["sidecar"]
+            src = json.loads((self.C / "A_dupnames.json").read_text())
+            n_exp = sum(1 for q in src.get("queries", []) if "expect" in q)
+            self.assertEqual(len(side["expect"]), n_exp)               # duplicate names keep every expectation
+            r = self.cli("legacy-convert", self.C / "B_single_query.json", out)
+            self.assertEqual(r.returncode, 0, r.stdout[-400:])
+            self.assertEqual(schema.precheck(json.loads(out.read_text())), [])
+            r = self.cli("legacy-convert", self.C / "D_nested_unknown.json", out)
+            self.assertEqual(r.returncode, 4)                           # output N would reject: not a success
+
+    def test_m6_inputs_with_same_basename_both_kept(self):
+        from cascadelab.run import preserve
+        with tempfile.TemporaryDirectory() as td:
+            rec = preserve(td, "t", {"stdout": "", "stderr": ""}, inputs=[self.C / "a" / "x.json", self.C / "b" / "x.json"])
+            self.assertEqual(len({i["stored_as"] for i in rec["inputs"]}), 2)
+            self.assertEqual(len(list((Path(td) / "inputs").iterdir())), 2)
+
+    def test_E1_axiom_parsing_primed_names_and_status(self):   # CL-02 T5-Lab investigator finding
+        from cascadelab.lean import client
+        out = ("'T5W.ext_S_S'' depends on axioms: [propext, Quot.sound]\n"
+               "'x.nd' depends on axioms: [propext, Lean.ofReduceBool]\n'y' does not depend on any axioms\n")
+        ax = {m.group(1): [a.strip() for a in m.group(2).split(",")] for m in client.AXIOMS_RE.finditer(out)}
+        ax.update({m.group(1): [] for m in client.NO_AXIOMS_RE.finditer(out)})
+        self.assertEqual(set(ax), {"T5W.ext_S_S'", "x.nd", "y"})
+        self.assertEqual(client.axiom_status(ax["T5W.ext_S_S'"]), "kernel_checked")
+        self.assertEqual(client.axiom_status(ax["x.nd"]), "compiled_evaluation")
+        self.assertEqual(client.axiom_status(["sorryAx"]), "uses_sorry")
+
+    def test_m9_relations_domain_checked(self):
+        with self.assertRaises(ValueError):
+            rel.refl_trans_closure_bits({(-1, 0)}, 3)
+        with self.assertRaises(ValueError):
+            rel.refl_trans_closure_sets({(0, 7)}, range(3))
+
+
+@unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+class CL02CritiqueLean(unittest.TestCase):
+    L = [sys.executable, "-I", str(ROOT / "bin" / "cascadelab")]
+    C = FIX / "cl02"
+
+    def cli(self, *args):
+        return subprocess.run(self.L + [str(a) for a in args], capture_output=True, text=True, env=env.tool_env())
+
+    def test_I3_book1_diff_tests_the_users_bytes(self):
+        r = self.cli("book1-diff", "--files", self.C / "num_3e0.json")       # N accepts 3e0 as a natural
+        self.assertEqual(r.returncode, 0, r.stdout[-600:])
+        rep = json.loads((Path(json.loads(r.stdout)["run_dir"]) / "report.json").read_text())
+        self.assertEqual(rep["items"][0]["file_sha256"], env.sha256_file(self.C / "num_3e0.json"))
+        r = self.cli("book1-diff", "--files", self.C / "num_3.0.json")       # N rejects 3.0
+        self.assertIn("authority:file_rejected", json.loads(r.stdout)["failing"])
+
+    def test_X1_rows(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "rows.jsonl"
+            r = self.cli("book1-diff", "--files", FIX / "book1_small.json", "--modes", "default,strict", "--rows", out)
+            self.assertEqual(r.returncode, 0, r.stdout[-400:])
+            rows = [json.loads(x) for x in out.read_text().splitlines()]
+            nq = len(json.loads((FIX / "book1_small.json").read_text())["queries"])
+            self.assertEqual(len(rows), 2 * nq)
+            self.assertTrue(all(x["compare_status"] == "agree" and x["native_authority"] == "accepted" for x in rows))
+
+    def test_m1_oracle_reads_exponent_naturals_as_n_does(self):
+        r = self.cli("oracle", self.C / "t.json")                          # comp entry 0e0 (accepted by N)
+        self.assertEqual(r.returncode, 0, r.stdout[-600:])
+        self.assertTrue(all(json.loads(x)["native_authority"] == "accepted" for x in r.stdout.splitlines()))
+
+    def test_I4_file_status_names_the_fatal_file(self):
+        r = self.cli("ask", self.C / "a" / "x.json", self.C / "b" / "x.json", self.C / "c.json")
+        self.assertEqual(r.returncode, 2)
+        self.assertEqual([x["status"] for x in json.loads(r.stdout)["file_status"]], ["processed", "fatal", "unprocessed"])
+        r = self.cli("ask", self.C / "noq.json", self.C / "num_3.0.json", self.C / "num_3e0.json")
+        self.assertEqual([x["status"] for x in json.loads(r.stdout)["file_status"]],
+                         ["processed (no queries)", "fatal", "unprocessed"])
+
+    def test_m4_kernel_unperformed_on_refusal_exits_2_and_validation_compared(self):
+        r = self.cli("relational", self.C / "c_undeclared_rel.json", "--kernel")
+        self.assertEqual(r.returncode, 2, r.stdout[-600:])
+        out = json.loads(r.stdout)
+        self.assertEqual(out["kernel"]["status"], "unperformed")
+        self.assertEqual(out["validation"]["status"], "agree")
+
+
+if __name__ == "__main__":
+    if LEAN and not lean_ready():
+        print("--lean requested but Lean 4.35.0 or the built N is unavailable: Lean tests UNPERFORMED; failing.")
+        sys.exit(2)
+    print(f"Lean-backed tests: {'ENABLED' if lean_ready() else 'SKIPPED (unperformed) — run with --lean'}")
+    unittest.main(verbosity=1)

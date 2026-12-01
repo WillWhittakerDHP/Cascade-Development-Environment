@@ -1,0 +1,287 @@
+{
+ "run_dir": "/home/claude/lab/work/runs/20261201T110643Z_nchecks_189fb3",
+ "passed": 29,
+ "total": 29,
+ "failed": [],
+ "rows": [
+  {
+   "check": "verify_n_before",
+   "ok": true
+  },
+  {
+   "check": "tests/CaseBank.lean",
+   "expect": "pass",
+   "exec_class": "ok",
+   "exit": 0,
+   "wall_s": 49.115,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "tests/ParitySetting.lean",
+   "expect": "pass",
+   "exec_class": "ok",
+   "exit": 0,
+   "wall_s": 1.98,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "tests/ImplicationRoute.lean",
+   "expect": "pass",
+   "exec_class": "ok",
+   "exit": 0,
+   "wall_s": 1.637,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "tests/ReplyScope.lean",
+   "expect": "pass",
+   "exec_class": "ok",
+   "exit": 0,
+   "wall_s": 2.095,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "tests/CellScope.lean",
+   "expect": "pass",
+   "exec_class": "ok",
+   "exit": 0,
+   "wall_s": 2.06,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "tests/DocExamples.lean",
+   "expect": "pass",
+   "exec_class": "ok",
+   "exit": 0,
+   "wall_s": 2.2,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "ModGraph",
+   "expect": "pass",
+   "exec_class": "ok",
+   "exit": 0,
+   "wall_s": 2.358,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "check_imports",
+   "expect": "pass",
+   "exec_class": "ok",
+   "exit": 0,
+   "wall_s": 0.454,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "check_books",
+   "expect": "pass",
+   "exec_class": "ok",
+   "exit": 0,
+   "wall_s": 0.252,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "check_books_neg_NegBookI",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 0.044,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "check_books_neg_NegBookIRoute",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 0.035,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "check_books_neg_NegUntaggedRoute",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 0.036,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "control_ConflictingIdentifier",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 1.023,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": "controls/ConflictingIdentifier.lean:40:63: error: Tactic `decide` proved that the proposition"
+  },
+  {
+   "check": "control_InvalidEligibility",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 1.14,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": "controls/InvalidEligibility.lean:14:29: error: omega could not prove the goal:"
+  },
+  {
+   "check": "control_FalseCertificate",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 1.121,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": "controls/FalseCertificate.lean:18:4: error: omega could not prove the goal:"
+  },
+  {
+   "check": "control_FalsePossibleAnswers",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 1.541,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": "controls/FalsePossibleAnswers.lean:28:4: error: unsolved goals"
+  },
+  {
+   "check": "control_NeverAnswers",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 0.965,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": "controls/NeverAnswers.lean:48:84: error: Tactic `rfl` failed: Expected the goal to be a binary relation"
+  },
+  {
+   "check": "control_FalseScopeWarranted",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 1.908,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": "controls/FalseScopeWarranted.lean:13:0: error: Expression"
+  },
+  {
+   "check": "control_FalseScopeEssential",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 1.861,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": "controls/FalseScopeEssential.lean:13:0: error: Expression"
+  },
+  {
+   "check": "control_FalseEmptyDetermined",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 1.936,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": "controls/FalseEmptyDetermined.lean:11:0: error: Expression"
+  },
+  {
+   "check": "control_FalseCellListed",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 1.666,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": "controls/FalseCellListed.lean:10:0: error: Expression"
+  },
+  {
+   "check": "control_FalseUnclassifiedListed",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 1.929,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": "controls/FalseUnclassifiedListed.lean:13:0: error: Expression"
+  },
+  {
+   "check": "control_ListingHypothesisNeeded",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 1.921,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": "controls/ListingHypothesisNeeded.lean:19:0: error: Expression"
+  },
+  {
+   "check": "check_docs",
+   "expect": "pass",
+   "exec_class": "ok",
+   "exit": 0,
+   "wall_s": 56.549,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "check_order",
+   "expect": "pass",
+   "exec_class": "ok",
+   "exit": 0,
+   "wall_s": 0.388,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "check_order_plant_book_i",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 0.367,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "check_order_plant_doc",
+   "expect": "fail",
+   "exec_class": "nonzero_exit",
+   "exit": 1,
+   "wall_s": 0.382,
+   "ok": true,
+   "uses_sorry": false,
+   "first_error": null
+  },
+  {
+   "check": "verify_n_after",
+   "ok": true
+  }
+ ],
+ "caveat": "Lab smoke of README checks; controls checked by exit status only; not the N closeout"
+}

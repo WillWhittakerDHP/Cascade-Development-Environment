@@ -1,0 +1,16 @@
+Cascade.Reply.relational
+  (Cascade.Answer.Out.answered
+    (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+    (Cascade.Answer.RelationalRoute.listed))
+Cascade.Reply.relational
+  (Cascade.Answer.Out.answered
+    (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+    (Cascade.Answer.RelationalRoute.listed))
+Cascade.Reply.relational
+  (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.RelationalRoute.listed))
+Cascade.Reply.relational
+  (Cascade.Answer.Out.answered
+    (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+    (Cascade.Answer.RelationalRoute.listed))
+Cascade.Reply.relational
+  (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.RelationalRoute.listed))

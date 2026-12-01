@@ -1,0 +1,88 @@
+(15, 15, 15, 17, 18, 17)
+[(S, (A1, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [32])]))), (S, (A2, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [32])]))), (S, (A3, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := false, inap := true })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [32])]))), (S, (A4, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [32])]))), (S, (A5, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [32])]))), (S, (A6, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.cellBlobs [15]))), (S, (B1, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := false, no := true, inap := true })
+   (Cascade.Answer.PolarRoute.mentioned),
+ Organization.CellGen.CellScope.unlisted [36]))), (S, (C1, (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.PolarRoute.mentioned),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [35, 32])]))), (S, (C2, (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.PolarRoute.mentioned),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [35, 32])]))), (S, (D1, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.oneDescription),
+ Organization.CellGen.CellScope.unlisted [37]))), (S', (A1, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [32])]))), (S', (A2, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [32])]))), (S', (A3, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := false, inap := true })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [32])]))), (S', (A4, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [32])]))), (S', (A5, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [32])]))), (S', (A6, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.cellBlobs [15]))), (S', (B1, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := true })
+   (Cascade.Answer.PolarRoute.mentioned),
+ Organization.CellGen.CellScope.listed))), (S', (C1, (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.PolarRoute.mentioned),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [35, 32])]))), (S', (C2, (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.PolarRoute.mentioned),
+ Organization.CellGen.CellScope.unclassifiedAlong [(1, [35, 32])]))), (S', (D1, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.oneDescription),
+ Organization.CellGen.CellScope.unlisted [37]))), (Sp, (A1, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(2, [32])]))), (Sp, (A2, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(2, [32])]))), (Sp, (A3, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := false, inap := true })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(2, [32])]))), (Sp, (A4, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(2, [32])]))), (Sp, (A5, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.unclassifiedAlong [(2, [32])]))), (Sp, (A6, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.closure),
+ Organization.CellGen.CellScope.cellBlobs [15]))), (Sp, (B1, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := false, no := true, inap := true })
+   (Cascade.Answer.PolarRoute.mentioned),
+ Organization.CellGen.CellScope.unlisted [36]))), (Sp, (C1, (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.PolarRoute.mentioned),
+ Organization.CellGen.CellScope.unclassifiedAlong [(2, [35, 32])]))), (Sp, (C2, (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.PolarRoute.mentioned),
+ Organization.CellGen.CellScope.unclassifiedAlong [(2, [35, 32])]))), (Sp, (D1, (Cascade.Answer.Out.answered
+   (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+   (Cascade.Answer.PolarRoute.oneDescription),
+ Organization.CellGen.CellScope.unlisted [37])))]
+(Cascade.Answer.Out.refused
+   (Cascade.Answer.Refusal.invalid
+     (Cascade.Answer.Decline.outOfScope
+       "unbound variable, undeclared description, blob out of range, or law call out of range")),
+ Organization.CellGen.CellScope.cellBlobs [20])
+(Cascade.Answer.Out.refused
+   (Cascade.Answer.Refusal.invalid (Cascade.Answer.Decline.malformed "input not well formed (Cascade.Input.checkWF)")),
+ Organization.CellGen.CellScope.unlisted [36])

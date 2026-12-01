@@ -1,0 +1,11 @@
+/home/claude/arms2/lab_T4/OUT/T4_negcontrol.lean:67:0: error: Expression
+  polar IB qP1 == some (U true true true)
+did not evaluate to `true`
+'T4Lab.orgfacts' depends on axioms: [propext, Quot.sound]
+'T4Lab.member_house_changes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T4Lab.no_member_house_B' depends on axioms: [propext, Quot.sound]
+'T4Lab.wf_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T4Lab.P1_B_semantic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ P1_B_semantic._native.native_decide.ax_1_1]

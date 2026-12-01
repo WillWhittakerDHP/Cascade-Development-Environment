@@ -1,0 +1,70 @@
+{
+ "schema": "CASCADELAB-INHERITANCE-TRACE-1",
+ "trace_id": "ADV-c3-one-prior-only",
+ "later": {
+  "assembly": "N",
+  "claim": "Book II's correspondence composition theorem (transR_comp_eq_of_cback, under Covers C and CBack C R') specializes, on the graph of a map f, to Book I's push_comp_eq_of_back: the graph covers automatically and CBack (graph f) R' <-> Back f R' (cback_graph_iff).",
+  "source_file": "NATIVE/LEAN/Organization/Correspondence.lean",
+  "source_sha256": "f876c56b293ee9b1636877bb6be9324c1e1ee73d99cdc68436cf38a2191e5acd",
+  "status_of_source": "canonical (N, Book II)",
+  "identifiers": [
+   "Organization.Correspondence.transR_comp_eq_of_cback",
+   "Organization.Correspondence.cback_graph_iff",
+   "Organization.Correspondence.push_comp_eq_of_back_via_graph",
+   "Organization.Correspondence.transR_graph"
+  ]
+ },
+ "prior": [
+  {
+   "assembly": "N",
+   "name": "Cascade.Relational.Back",
+   "typeHash": "3601753111"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Relational.push_comp_eq_of_back",
+   "typeHash": "1536924847"
+  }
+ ],
+ "relation": "translation_specialization",
+ "premises": [
+  "Organization.Grain.Covers C (every fine element related to some coarse element) — automatic for a graph (fun a => <f a, rfl>)",
+  "CBack C R' (correspondence back condition on the SECOND factor R'); on a graph this is exactly Back f R'",
+  "transR (graph f) = push f (transR_graph)"
+ ],
+ "limitations": [
+  "N's via_graph theorem re-proves Book I's statement through the correspondence route; its compiled term does NOT reference Cascade.Relational.push_comp_eq_of_back. The link to that Book I theorem is statement identity (same typeHash 1536924847, binder-info aside), confirmed by the investigator's Lean file, not by an N declaration.",
+  "Specialization only: for non-graph correspondences CBack is not implied by any Book I notion and is strictly more demanding (seam, see T-CL03-INV-SEAM).",
+  "Sufficiency only: neither Back nor CBack is claimed necessary; exactness is the exchange condition (push_comp_exact_iff / transR_comp_exact_iff).",
+  "typeHash is Lean's 32-bit Expr.hash: a pin against drift, not a cryptographic identity."
+ ],
+ "status": "checked_theorem",
+ "evidence": [
+  {
+   "kind": "lean_declaration",
+   "assembly": "N",
+   "name": "Organization.Correspondence.push_comp_eq_of_back_via_graph",
+   "typeHash": "1536924847",
+   "note": "graph instance; references Back, cback_graph_iff, transR_comp_eq_of_cback, transR_graph, Covers"
+  },
+  {
+   "kind": "lean_declaration",
+   "assembly": "N",
+   "name": "Organization.Correspondence.cback_graph_iff",
+   "typeHash": "3142640626",
+   "note": ""
+  },
+  {
+   "kind": "lean_declaration",
+   "assembly": "N",
+   "name": "Organization.Correspondence.transR_comp_eq_of_cback",
+   "typeHash": "2640634241",
+   "note": ""
+  }
+ ],
+ "next_discriminator": "None needed for the graph case. Open adjacent question: is there a covering-correspondence condition strictly weaker than CBack that is still sufficient (the seam shows CBack is not necessary)?",
+ "useful_separations": [
+  "Organization.Correspondence.QuotientJoin.not_back + QuotientJoin.push_comp_fails (fRoom/Eroom, Book I §6.1 zoom): without Back the push/comp equation fails for a map — the premise is not decorative",
+  "Organization.Correspondence.Seam.seam_not_cback: on a covering non-graph correspondence CBack fails even for identity, while Back f Eq holds for every map"
+ ]
+}

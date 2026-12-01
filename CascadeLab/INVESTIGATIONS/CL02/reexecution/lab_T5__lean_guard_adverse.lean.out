@@ -1,0 +1,4 @@
+/home/claude/arms2/lab_T5/OUT/lean/guard_adverse.lean:78:0: error: Expression
+  (row "S" "B1").bind vs ==
+    some (Verdict.underdetermined { yes := true, no := true, inap := true }, CellScope.unlisted [36])
+did not evaluate to `true`

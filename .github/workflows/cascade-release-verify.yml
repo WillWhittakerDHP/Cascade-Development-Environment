@@ -1,0 +1,29 @@
+name: Cascade canonical verification (manual; N recompiled + kernel replay)
+on:
+  workflow_dispatch:
+    inputs:
+      note: {description: 'why this verification is run (recorded in the job summary)', required: false}
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {persist-credentials: false}
+      - name: Free disk (hosted runner)
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true; df -h / | tail -1
+      - name: Independent verification (official pinned Lean + Mathlib cache via CascadeRuntime; N compiled fresh)
+        run: |
+          export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh
+          echo "note: ${{ github.event.inputs.note }}" >> "$GITHUB_STEP_SUMMARY"
+          scripts/cascade-verify.sh release
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verify-report-release
+          path: |
+            ${{ runner.temp }}/cascade/lab-work/VERIFY_REPORT.json
+            ${{ runner.temp }}/cascade/lab-work/logs/
+          if-no-files-found: warn

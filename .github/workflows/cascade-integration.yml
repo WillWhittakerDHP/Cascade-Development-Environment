@@ -1,0 +1,35 @@
+name: Cascade integration (routine, cached restore — not a fresh proof check)
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['cl03/**']
+  workflow_dispatch:
+permissions:
+  contents: read            # also lets GITHUB_TOKEN download this private repo's release assets
+concurrency:
+  group: cascade-integration-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  routine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {persist-credentials: false}
+      - name: Runner facts
+        run: nproc; free -g; df -h / "$RUNNER_TEMP" | tail -2; python3 --version; zstd --version || true
+      - name: Verify (source identity → verified release runtime → Lab selftest --lean → directory → N integrity)
+        run: |
+          export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh
+          scripts/cascade-verify.sh routine
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: verify-report-routine
+          path: |
+            ${{ runner.temp }}/cascade/lab-work/VERIFY_REPORT.json
+            ${{ runner.temp }}/cascade/lab-work/logs/
+          if-no-files-found: warn

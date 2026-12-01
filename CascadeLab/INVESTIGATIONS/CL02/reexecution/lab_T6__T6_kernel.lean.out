@@ -1,0 +1,3 @@
+'T6LabK.adm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T6LabK.witness_underdetermined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T6LabK.different_current_states' depends on axioms: [propext]

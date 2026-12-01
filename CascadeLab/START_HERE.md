@@ -1,0 +1,110 @@
+# CascadeLab 0.3.0 — start here (CL-03 candidate; not adopted)
+
+Research instruments over **exact Cascade Version N** (locked). The Lab is versioned separately and is
+not mathematics. N's Lean definitions are authoritative. The Lab calls N, or challenges it with
+independently organized bounded methods, and preserves every answer, refusal and failure.
+Working policy: `PROCEDURE.md` (verbatim).
+
+## 1. Start (one command)
+
+```sh
+export CASCADELAB_WORK=$PWD/work                  # scratch: N copy, runs, bank working copies
+bin/cascadelab up --bundle /path/to/runtime-bundle     # offline from CascadeRuntime bundles (≈2.5 min)
+#   or: bin/cascadelab up --network                     # official sources (Lean asset, Lake pins, Mathlib cache)
+bin/cascadelab selftest --lean                          # all tests; exit 2 if Lean/N unavailable (never "skipped = passed")
+```
+
+`up` does the following:
+1. Extracts the exact N archive from `INPUTS/` and verifies all 374 files. Any file that is not listed
+   fails, including a stray `lakefile.lean`.
+2. Provisions Lean 4.35.0 (commit `eb6cafb7…`), Mathlib `56a00585…` and N's build through
+   **CascadeRuntime**. It looks for the kit at `../CascadeRuntime` or `$CASCADE_RUNTIME_KIT`.
+3. Reports readiness.
+
+If Lean and N are already built elsewhere, set `CASCADELAB_LEAN_BIN` and `CASCADELAB_N` instead.
+Requires Python ≥ 3.10 (standard library only). Never write into `INPUTS/` or N.
+
+## 2. Find the instrument
+
+`bin/cascadelab capabilities` (or `CAPABILITIES.md`) lists every instrument by purpose. Each entry has a
+checked example, its bounds and its Lean boundary. The common ones:
+
+| I want to… | run |
+|---|---|
+| ask N a Book I polar/`which` question | `bin/cascadelab ask F.json [--strict \| --reference]` |
+| challenge N with an independent enumeration | `bin/cascadelab oracle F.json` (N's parser decides admissible input) |
+| N vs oracle, one row per question, with representation changes | `bin/cascadelab book1-diff --files F.json --rows out.jsonl --transforms relabel_bearers:map:0=2,2=0` |
+| generate seeded or full-grammar families | `bin/cascadelab gen small OUT.json --seed S` · `book1-diff --fuzz 0:50` |
+| a question over a finite relational family (Book II/III) with a kernel proof | `bin/cascadelab relational SPEC.json --kernel` (format: `cascadelab/lean/relational.py`) |
+| rival observation notions on a finite update system | `bin/cascadelab history --system S.json --obs trace,final_key,each_key` |
+| run any Lean file against N (kept outside N) | `bin/cascadelab lean FILE.lean` |
+| Gen 9 case bank | `bin/cascadelab bank init WD` → `selftest` → `import-history` → `status` (see §4) |
+| check bytes | `bin/cascadelab verify-n` · `bin/cascadelab verify-lab` |
+| find earlier mathematics (source-bound) | `bin/cascadelab dir build` once, then `dir find TERM` · `dir show NAME` · `dir uses/used-by NAME` · `dir cites` · `dir same-type` · `dir passage` |
+| record how a later claim relates to earlier mathematics | `bin/cascadelab trace template` → `trace validate T.json [--run]` (identity, not truth) |
+| continue the case-bank ledger anywhere | `bank restore SNAPSHOT NEWWD --trust HEAD` · `bank export WD OUT --handoff` · `bank branch`/`reconcile` |
+
+From Python: `from cascadelab.finite import relational, history, relations`, `from cascadelab.book1 import oracle, transform, differential`, `from cascadelab.lean import client`.
+
+## 3. What a result means (read before citing one)
+
+- **N answer** (`class: answer`): N's certified route answered. It is correct under its setting's
+  contract *about the parsed input*. The route label is reported but is not part of correctness.
+- **Not answers:**
+  - A **refusal** (`invalid`, or `allDeclined` with every route and reason).
+  - A `resource` decline (an allowance ran out; this never means impossible).
+  - A **parser boundary** or **file rejected** (N's JSON adapter never reached a setting).
+  - Any execution failure (nonzero exit, timeout, `env_error`).
+- **Native authority:** the oracle evaluates only queries that N's own parser **accepted**. Every other
+  query is `not_evaluated` and the command exits 4. `oracle --unvalidated` is exploratory and labels
+  every reply as such. Never cite one of those replies as an answer about N's input.
+- **Independent agreement** (oracle, relational enumeration, word vs pair methods) is evidence on the
+  tested bounded inputs only. The relational enumeration reads the *same spec* as N, so an encoding
+  mistake is invisible to it.
+- **`kernel_checked`** (`relational --kernel`): Lean proved `q.verdict family.denote = v` for that exact
+  declared family, via `decide +kernel` and `askWith_sound_relational`. Axioms are listed, and
+  `sorryAx` counts as failure. Whether the family encodes your record faithfully is *your* claim.
+- **Book I has no kernel route through `ask`** (MATH_RETURN O-2). Cite `#eval`/`#guard` results as
+  compiled evaluation, or prove from N's definitions.
+- **CLI exit codes:** 0 ok/agree · 1 disagreement or failing check · 2 execution failed or unperformed ·
+  3 bank or runtime refusal, resource unavailable · 4 invalid input/spec. Never read a printed answer
+  from a nonzero exit.
+- Generated families and transforms are **experiments**. They are never case-bank draws or native
+  regressions.
+
+## 4. Case bank (Gen 9)
+
+1. `bank init WD` copies the exact companion to `WD/original/` (read-only) and makes a working
+   collection.
+2. `selftest` runs the original 34 tests.
+3. `import-history` imports the *partial* known draw history through the original `note-use` (23
+   uses) and excludes 80 families.
+4. `prereg FILE` must come before `select`.
+
+While D1/D2, the D3 registration/reservations and the maintained Mac ledger are unresolved, every draw
+is **exploratory**. This status is fixed in the code. Editing `LEDGER.json` breaks its hash chain, and
+`status` flags any drift. The Lab never reads narratives except to copy an opened batch into a reader packet.
+
+**Since 0.3.0 the authoritative ledger is portable** (`docs/PORTABLE_LEDGER.md`):
+- **Continue it.** Start from the latest snapshot you were handed: `bank restore SNAPSHOT NEWWD --trust HEAD`.
+- **Hand it on.** At the end of a session: `bank export WD OUT.json --handoff`.
+- **Isolated agents** draw on branches (`bank branch`), and the coordinator reconciles them (`bank reconcile`).
+- **Every role may draw.** Lead, subagent, critic and reviewer may each register (`role`, `participant_id`) and draw
+  their own families. Readers get `bank reader-packet`.
+- **Demo:** `examples/ledger_demo/run_demo.sh OUT` (SYNTHETIC).
+
+## 5. Changing the Lab
+
+Follow `PROCEDURE.md` §3:
+1. Make the smallest isolated change.
+2. Add a fixture with its expected behaviour, and an adverse control.
+3. Regenerate the manifest
+   (`python3 -B -c "from cascadelab.env import write_lab_manifest; write_lab_manifest()"`).
+4. Run `bin/cascadelab selftest --lean`.
+5. Bump `VERSION` and `cascadelab/__init__.py`, and keep the previous ZIP.
+
+A change to N or to mathematical meaning is never a Lab update.
+
+More: `ASSESSMENT.md` · `CHANGES.md` · `docs/CRITIQUE.md` (CL-01) and `docs/CRITIQUE_CL02.md` (each with
+its disposition) · `docs/BOOK_III_INTEGRATION.md` · `docs/EXTENSION_DOCKET.md` · `docs/MATH_RETURN.md` ·
+`INVESTIGATIONS/` (CL-01 and CL-02 paired rounds).

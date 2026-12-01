@@ -1,0 +1,2 @@
+'T6ctl.adm_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T6ctl.nondet_semantic_underdetermined' depends on axioms: [propext, Classical.choice, Quot.sound]

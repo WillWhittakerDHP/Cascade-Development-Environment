@@ -1,0 +1,8 @@
+/home/claude/arms/nolab_T3/OUT/T3_neg.lean:109:0: error: Expression
+  answered (ask (askCur ellCtl 0)) ==
+    some (Verdict.underdetermined { yes := true, no := true, inap := false }, RelationalRoute.listed)
+did not evaluate to `true`
+Cascade.Reply.relational
+  (Cascade.Answer.Out.refused
+    (Cascade.Answer.Refusal.invalid
+      (Cascade.Answer.Decline.malformed "a question or constraint formula is not well typed")))

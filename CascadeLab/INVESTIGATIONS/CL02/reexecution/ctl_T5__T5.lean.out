@@ -1,0 +1,11 @@
+'T5Ctl.A1_listing_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T5Ctl.A5_listing_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T5Ctl.IB_not_listed' depends on axioms: [propext, Quot.sound]
+'T5Ctl.A6_reads_cell' depends on axioms: [propext]
+'T5Ctl.electric_36' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T5Ctl.root_35_37' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T5Ctl.rc3_class_blobs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T5Ctl.rc3_ren_cls' does not depend on any axioms
+'T5Ctl.cstar_all' does not depend on any axioms
+'T5Ctl.A1_semantic' depends on axioms: [propext, Classical.choice, Quot.sound, A1_reply._native.native_decide.ax_1_1]
+'T5Ctl.A1_semantic_S'' depends on axioms: [propext, Classical.choice, Quot.sound, A1_reply._native.native_decide.ax_1_1]

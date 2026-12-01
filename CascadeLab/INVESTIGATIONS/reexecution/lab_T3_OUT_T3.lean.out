@@ -1,0 +1,5 @@
+T3 lstar: answered underdetermined route=relational/listed
+T3 ctrl: answered determined yes route=relational/listed
+T3 lstarRuns: answered underdetermined route=relational/listed
+'t3Star_semantic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'t3Ctrl_semantic' depends on axioms: [propext, Classical.choice, Quot.sound]
