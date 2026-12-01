@@ -1,0 +1,50 @@
+# Cascade, Books I and II — the Lean library.
+# Lean 4.35.0 (`lean-toolchain`); Mathlib at the revision pinned below (`lake-manifest.json`).
+#
+# Libraries:
+#   Books         — the book entry points `BookI` (with `BookI.Families`) and `BookII`.
+#   Cascade       — the mathematics of inquiry and its procedures (`Cascade.*`, `Form.*`, `Inquiry.*`,
+#                   `Prep.*`, `Reduce.*`, `Ops.*`, `Combined.*`), with the public entry `Cascade.Public`,
+#                   the procedures `Cascade.Technical` and the worked cases `Cascade.Cases`.
+#   Organization  — the mathematics of organization (`Organization.*`).
+#   Audit         — the build-time audit (route links, route independence, axioms, compiler substitutions).
+name = "cascade"
+defaultTargets = ["Books", "Cascade", "Organization", "Audit", "cascade"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "Books"
+roots = ["BookI", "BookII"]
+globs = ["BookI", "BookI.+", "BookII"]
+
+[[lean_lib]]
+name = "Cascade"
+roots = ["Cascade.Public", "Cascade.Technical", "Cascade.Cases"]
+globs = ["Cascade.+", "Inquiry.*", "Prep.*", "Reduce.*", "Ops.*", "Combined.*", "Form.*"]
+
+[[lean_lib]]
+name = "Organization"
+globs = ["Organization.+"]
+
+[[lean_lib]]
+name = "Audit"
+
+[[lean_exe]]
+name = "cascade"
+root = "Main"
+
+[[lean_exe]]
+name = "cascade-docs"
+root = "Docs"
+
+[[lean_exe]]
+name = "measure-assembly"
+root = "bench.MeasureAssembly"
+
+[[lean_exe]]
+name = "measure-relational"
+root = "bench.MeasureRelational"

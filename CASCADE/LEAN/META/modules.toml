@@ -1,0 +1,1182 @@
+# Module classification of the library: one entry per module, stored once.
+# layer: book | theory | interface | technical | case | verification.
+# `scripts/check_imports.py` validates every entry against the compiled import graph.
+
+["Audit"]
+layer = "verification"
+role = "mechanical checks run by the build"
+
+["Cascade.Abstraction"]
+layer = "theory"
+role = "views, products of local families, zoom, and hub coupling"
+
+["Cascade.Alternatives"]
+layer = "technical"
+role = "unknown organization at the level of the general inference core"
+
+["Cascade.Answer.Contract"]
+layer = "interface"
+role = "certified routes and the dispatcher"
+book = "I"
+
+["Cascade.Answer.Coverage"]
+layer = "interface"
+role = "which questions the certified routes of `Cascade.ask` cover, read off the accounts of its settings"
+book = "integration"
+
+["Cascade.Answer.Order"]
+layer = "interface"
+role = "the order of routes changes which route answers, never whether some route answers"
+book = "I"
+
+["Cascade.Answer.Tree"]
+layer = "interface"
+role = "a question about one node of a tree-structured family: the local-field route, the setting and its account"
+book = "I"
+
+["Cascade.Answer.Examples"]
+layer = "case"
+role = "witnesses, worked questions and adverse controls for `Cascade.ask`"
+
+["Cascade.Answer.Field"]
+layer = "theory"
+role = "what an answer is: the possible answers over a family of completions"
+
+["Cascade.Answer.Inventory"]
+layer = "interface"
+role = "procedures and reserved topics, named"
+book = "integration"
+
+["Cascade.Answer.Joint"]
+layer = "interface"
+role = "a joint question over structure, reference and attributed claims"
+book = "I"
+
+["Cascade.Answer.Organizations"]
+layer = "interface"
+role = "a polar question over listed alternative organizations"
+book = "II"
+
+["Cascade.Answer.Polar"]
+layer = "interface"
+role = "certified routes for polar questions about one interpreted organization"
+book = "II"
+
+["Cascade.Answer.Presentation"]
+layer = "interface"
+role = "a Boolean question over an open presentation"
+book = "I"
+
+["Cascade.Answer.Readings"]
+layer = "theory"
+role = "answer fields under readings of an open parameter"
+
+["Cascade.Answer.Request"]
+layer = "interface"
+role = "requests whose relation slots have supplied meanings"
+book = "II"
+
+["Cascade.Answer.Search"]
+layer = "interface"
+role = "the resource policy of the settings over interpreted organizations"
+book = "II"
+
+["Cascade.Answer.Setting"]
+layer = "interface"
+role = "a setting of questions as a value; the generic entry `Cascade.askIn` and its theorems"
+book = "I"
+
+["Cascade.Answer.StandinCandidates"]
+layer = "interface"
+role = "the stand-in route question over candidate endpoints"
+book = "II"
+
+["Cascade.Answer.Standins"]
+layer = "interface"
+role = "bounded route questions over a finite union of stand-ins"
+book = "II"
+
+["Cascade.Answer.Unary"]
+layer = "interface"
+role = "unary reference formulas, their meaning and their evaluation"
+book = "II"
+
+["Cascade.Answer.View"]
+layer = "interface"
+role = "the mention view: a sufficient view for polar questions"
+book = "II"
+
+["Cascade.Answer.Which"]
+layer = "interface"
+role = "the exact status of a `which` question"
+book = "II"
+
+["Cascade.Ask"]
+layer = "interface"
+role = "asking a question: `Cascade.ask`"
+book = "integration"
+
+["Cascade.Public"]
+layer = "interface"
+role = "the mathematics of both books, and asking a question"
+book = "integration"
+
+["Cascade.Cases"]
+layer = "case"
+role = "worked examples, countermodels and fixtures"
+
+["Cascade.Technical"]
+layer = "technical"
+role = "the procedures, their contracts and their costs"
+book = "integration"
+
+["BookI.Families"]
+layer = "book"
+role = "families of situations and their answer fields: the smallest entry, with listed-family evaluators proved equal to the semantics"
+
+["Cascade.Chain"]
+layer = "technical"
+role = "verified accumulator chains for qualified quantifier questions"
+
+["Cascade.Checked"]
+layer = "interface"
+role = "Checked inputs: validation once, for many questions"
+book = "integration"
+
+["Cascade.Core"]
+layer = "technical"
+role = "the general inference core over one interpreted organization"
+
+["Cascade.Correspondence"]
+layer = "theory"
+role = "the sources against Cascade's notions"
+
+["Cascade.Correspondence.Harel"]
+layer = "theory"
+role = "Cascade's finite presentation against Harel's definitions"
+
+["Cascade.Correspondence.Incomplete"]
+layer = "theory"
+role = "certain answers against Cascade's verdicts"
+
+["Cascade.Correspondence.Partition"]
+layer = "theory"
+role = "the partitions Cascade uses, against the classical notions"
+
+["Cascade.Cost"]
+layer = "technical"
+role = "a proved bound on the operation counter of the executed frontier program"
+
+["Cascade.Decomposition"]
+layer = "theory"
+role = "projections, products and coupled chains of listed families"
+
+["Cascade.TreeFamily"]
+layer = "theory"
+role = "tree-structured families of listed parts: messages, the separator theorem at every node, local fields, counted work, reuse of messages"
+
+["Cascade.DescriptionCount"]
+layer = "technical"
+role = "counting declared descriptions"
+book = "II"
+
+["Cascade.DescriptionCount.Examples"]
+layer = "case"
+role = "what a description count is not"
+
+["Cascade.EndToEndCost"]
+layer = "technical"
+role = "the formal cost bound of the reference evaluator's search"
+
+["Cascade.Exact"]
+layer = "theory"
+role = "the declarative answer from a finite list of interpretations"
+
+["Cascade.Examples"]
+layer = "case"
+role = "worked examples and countermodels"
+
+["Cascade.Examples.Alternatives"]
+layer = "case"
+role = "unknown nesting and an undecomposed bearer, through the general core"
+
+["Cascade.Examples.Inference"]
+layer = "case"
+role = "inference patterns through the general core"
+
+["Cascade.Examples.Listed"]
+layer = "case"
+role = "inference patterns over explicitly listed families"
+
+["Cascade.Examples.Organization"]
+layer = "case"
+role = "finite higraph presentations and what they show"
+
+["Cascade.Examples.Standin"]
+layer = "case"
+role = "a concealed branch circuit with an unknown number of junctions"
+
+["Cascade.Examples.StandinCandidates"]
+layer = "case"
+role = "named endpoints and candidate endpoints, side by side"
+
+["Cascade.Extension"]
+layer = "technical"
+role = "the verified interface for extension vocabulary"
+
+["Cascade.Bracket"]
+layer = "theory"
+role = "deciding a family between a bottom and a top: the bracket theorem and its exact converse"
+
+["Cascade.Family"]
+layer = "theory"
+role = "operations on families of completions, and what they do to answer fields"
+
+["Cascade.Family.Fitting"]
+layer = "technical"
+role = "generic consumers of declared families: future behaviour, restriction and expansion"
+
+["Cascade.FinHigraph"]
+layer = "theory"
+role = "finite, executable presentations of higraphs"
+
+["Cascade.FinHigraph.Meaning"]
+layer = "theory"
+role = "label-ordered meanings of blobs, and constituency"
+
+["Cascade.FinHigraph.Separations"]
+layer = "theory"
+role = "three finite presentations that separate notions"
+
+["Cascade.Frontier"]
+layer = "technical"
+role = "an exact frontier dynamic program for ground finite-domain problems"
+
+["Cascade.Ground"]
+layer = "technical"
+role = "compilation of Cascade formulas to a ground finite-domain language"
+
+["Cascade.Inquire"]
+layer = "interface"
+role = "how a question may be settled (`Cascade.inquire`)"
+book = "integration"
+
+["Cascade.Invariance"]
+layer = "theory"
+role = "what a formula can see"
+
+["Cascade.Json"]
+layer = "technical"
+role = "reading the compact JSON encoding of `Input` and `Query`"
+
+["Cascade.Listed"]
+layer = "theory"
+role = "guarded verdicts over an explicitly listed finite family"
+
+["Cascade.Listed.Extension"]
+layer = "theory"
+role = "adding vocabulary to a listed family, and when old answers survive"
+
+["Cascade.Org"]
+layer = "theory"
+role = "executable organization queries, each proved equal to the declarative relation"
+
+["Cascade.Pipeline"]
+layer = "technical"
+role = "the reference evaluator and the end-to-end theorem"
+
+["Cascade.PriorArt"]
+layer = "theory"
+role = "the external mathematics Book I builds on, as its sources define it"
+
+["Cascade.PriorArt.Harel"]
+layer = "theory"
+role = "higraphs and their models, as Harel defines them"
+
+["Cascade.PriorArt.Incomplete"]
+layer = "theory"
+role = "certain answers over incomplete information"
+
+["Cascade.PriorArt.Partition"]
+layer = "theory"
+role = "partitions, the refinement order, and questions as partitions"
+
+["Cascade.Relations"]
+layer = "theory"
+role = "how π, co-reference, qualification, reports and answer partitions relate"
+
+["Cascade.Reorganization"]
+layer = "theory"
+role = "bearers, blobs, reorganization and replacement"
+
+["Cascade.Reversal"]
+layer = "technical"
+role = "reversing every edge and exchanging the endpoints"
+
+["Cascade.Semantics"]
+layer = "theory"
+role = "the declarative meaning (independent of any procedure)"
+
+["Cascade.Standin"]
+layer = "technical"
+role = "stand-ins with unknown members and unknown connections, for bounded routes"
+
+["Cascade.Standin.Abstraction"]
+layer = "technical"
+role = "views of completion families, and what a view forgets"
+
+["Cascade.Standin.Candidates"]
+layer = "technical"
+role = "the route question over **candidate** endpoints"
+
+["Cascade.Standin.Handoff"]
+layer = "technical"
+role = "from a route stand-in to the public request-level link relation"
+
+["Cascade.Standin.HandoffExec"]
+layer = "technical"
+role = "an executable stand-in → admitted public procedure → answer path"
+
+["Cascade.Standin.Presence"]
+layer = "technical"
+role = "route questions whose endpoints may be absent and whose edges may be gated"
+
+["Cascade.Standin.Refine"]
+layer = "technical"
+role = "transformation contracts and composition of stand-in operations"
+
+["Cascade.Standin.Summary"]
+layer = "technical"
+role = "a question-sufficient summary of an *unknown* interior"
+
+["Cascade.Syntax"]
+layer = "theory"
+role = "what is admitted as input, and what can be asked"
+
+["Cascade.Verdict"]
+layer = "theory"
+role = "answers, possible-answer sets, semantic verdicts, procedure outcomes"
+
+["Combined"]
+layer = "technical"
+role = "the combined-distance cone, its operation laws, reach, summaries and fitting"
+
+["Combined.Admission"]
+layer = "technical"
+role = "original-supply admission before pruning"
+
+["Combined.CostAudit"]
+layer = "technical"
+role = "a derived bound for the admission check, and the charges of the direct path"
+
+["Combined.CostP"]
+layer = "technical"
+role = "an explicit primitive-operation model with derived counts"
+
+["Combined.Counted"]
+layer = "technical"
+role = "a counted construction of `T`, proved equal to the semantic filter"
+
+["Combined.Fitting"]
+layer = "technical"
+role = "present state does not determine future answers"
+
+["Combined.Op"]
+layer = "technical"
+role = "`T` against the consuming interfaces, compositions and discriminating cases"
+
+["Combined.Provenance"]
+layer = "technical"
+role = "which retained views survive a change of evidence"
+
+["Combined.OrgCheck"]
+layer = "technical"
+role = "the organization conjuncts of input validity, counted: index order or stable heights, descendant bitmaps, owners, sorting"
+
+["Combined.Public"]
+layer = "technical"
+role = "the combined-cone direct route on the public path"
+
+["Combined.PublicClass"]
+layer = "technical"
+role = "the supported shapes of the combined-cone request route, and the class tests of the public path"
+
+["Combined.Question"]
+layer = "technical"
+role = "`T` under reversal and under changes of the question"
+
+["Combined.Reach"]
+layer = "technical"
+role = "capped positive-length gated reach"
+
+["Combined.Request"]
+layer = "technical"
+role = "the combined cone against the original link request"
+
+["Combined.Semantics"]
+layer = "technical"
+role = "the combined-distance cone `T` and its operation laws"
+
+["Combined.Summary"]
+layer = "technical"
+role = "a weighted port summary of a known finite ungated interior"
+
+["Docs"]
+layer = "verification"
+role = "the generated routing and coverage tables"
+
+["Form"]
+layer = "technical"
+role = "open partial presentations, typed accounts and joint inquiry"
+
+["Form.Adequacy"]
+layer = "technical"
+role = "adequacy of supplied domain meanings for an inquiry"
+
+["Form.Assemble"]
+layer = "theory"
+role = "interface summaries, exact gluing of local pieces, and reuse after change"
+
+["Form.Check"]
+layer = "theory"
+role = "an executable admissibility checker, proved equal to `Completes`"
+
+["Form.ContractChecks"]
+layer = "case"
+role = "checks of the explanation rows, the classification policy, the declared"
+
+["Form.StandinBridge"]
+layer = "case"
+role = "the closed stand-in catalogue read as an all-closed presentation"
+
+["Form.Demo"]
+layer = "case"
+role = "one connected progression on a furnace and its ducts"
+
+["Form.Glue"]
+layer = "technical"
+role = "assembling partial candidates along a declared interface, and answering the glued candidate from local summaries of local extremal completions"
+
+["Form.GlueDemo"]
+layer = "case"
+role = "the typed furnace candidate assembled with a duct piece, answered from local"
+
+["Form.Graph"]
+layer = "theory"
+role = "leaf-level connection graphs, homomorphisms and an executable bounded route test"
+
+["Form.Joint"]
+layer = "technical"
+role = "one inquiry over open structure, uncertain reference, attributed claims and modeled type membership"
+
+["Form.JointBridge"]
+layer = "technical"
+role = "recovering the core and open presentations on their overlaps with the joint"
+
+["Form.JointDemo"]
+layer = "case"
+role = "the joint family, membership, variation, adequacy and the route to an exact verdict, on examples"
+
+["Form.JointPotential"]
+layer = "technical"
+role = "adequacy of joint answers, independent of how the constraints are written"
+
+["Form.JointLimits"]
+layer = "technical"
+role = "joint counterexamples that bound the criteria of the joint answer, over the joint family only"
+
+["Form.JointMembership"]
+layer = "case"
+role = "membership criteria that hold without membership, on a typed joint input"
+
+["Form.JointPotentialDemo"]
+layer = "case"
+role = "equivalent constraint lists, worked"
+
+["Form.JointSlots"]
+layer = "technical"
+role = "joint constraints that read domain slots: locality, the listed stratum, and its exact adequacy procedure"
+
+["Form.JointSlotsDemo"]
+layer = "case"
+role = "domain slots in joint constraints, worked"
+
+["Form.LicensingCases"]
+layer = "case"
+role = "two countermodels separating licensing rules, and the closure matrix of `Form.Pres.lic`"
+
+["Form.Member"]
+layer = "technical"
+role = "modeled type membership in joint situations, connected to assessment"
+
+["Form.Ops"]
+layer = "technical"
+role = "operations on presentations, with correspondences"
+
+["Form.Ops.Alternatives"]
+layer = "technical"
+role = "exact splitting into alternatives, under a node budget"
+
+["Form.Ops.Attach"]
+layer = "theory"
+role = "resolving where a whole-level connection lands"
+
+["Form.Ops.AttachSource"]
+layer = "theory"
+role = "source-side attachment"
+
+["Form.Ops.Basic"]
+layer = "theory"
+role = "declared mentions and answer fields"
+
+["Form.Ops.Checks"]
+layer = "theory"
+role = "executable premise checks for `expose`"
+
+["Form.Ops.Decompose"]
+layer = "theory"
+role = "exposing the declared parts of a whole"
+
+["Form.Ops.Frame"]
+layer = "theory"
+role = "presentations with the same declared tree"
+
+["Form.Ops.Individuate"]
+layer = "theory"
+role = "introducing a fresh top-level referent"
+
+["Form.Ops.Revise"]
+layer = "theory"
+role = "evidence, scope and normalization on a fixed declared tree"
+
+["Form.Oracle"]
+layer = "case"
+role = "complete reference structures as independent test oracles"
+
+["Form.Pres"]
+layer = "theory"
+role = "partial presentations of candidates, their completions, and the sandwich"
+
+["Form.Progress"]
+layer = "technical"
+role = "from an unsupported inquiry to an exact computable verdict"
+
+["Form.Public"]
+layer = "technical"
+role = "the two searches of `Form.Pres.ask`, executed through the public procedure"
+
+["Form.Typed"]
+layer = "technical"
+role = "type hypotheses over partially known bearers: specialization, role evidence, classification assessment, conformance, the four explanations, generalization"
+
+["Form.TypedChecks"]
+layer = "case"
+role = "checks of the typed-explanation contract"
+
+["Form.TypedDemo"]
+layer = "case"
+role = "the typed progression on the furnace: hypothesis, role evidence, assessment, the four explanations, classification evidence, replacement, withdrawal and generalization"
+
+["Form.Types"]
+layer = "technical"
+role = "requirement assessment and explanation viability, without encoding inability as falsity"
+
+["Form.Variant"]
+layer = "technical"
+role = "legitimate variation relative to the disputed requirement"
+
+["Form.Witness"]
+layer = "technical"
+role = "exact answers to Boolean questions over open completion families"
+
+["Form.LeafClaim"]
+layer = "theory"
+role = "claims that quantify over the leaves of a declared holder: syntax, binding, presuppositions, transport, the top and the restricted tops"
+
+["Form.LeafClaimUniversal"]
+layer = "theory"
+role = "possible yes of a universal leaf claim at the top restricted to the largest self-consistent set of holders"
+
+["Form.LeafClaimWitness"]
+layer = "technical"
+role = "leaf questions decided by bottoms, resolved alternatives and idle leaves; the exact procedure; conservativity over Boolean questions"
+
+["Form.LeafClaimJoint"]
+layer = "technical"
+role = "leaf claims in joint questions: conservativity, and presupposition as denotation"
+
+["Form.LeafClaimCases"]
+layer = "case"
+role = "shared and independent witnesses, a forced leaf of open identity, universal claims and the extremes, presupposition failure"
+
+["Inquiry"]
+layer = "technical"
+role = "inquiry beyond a verdict"
+
+["Inquiry.Apparent"]
+layer = "technical"
+role = "apparent couplings of the ground problem, and their exact elimination"
+
+["Inquiry.Basic"]
+layer = "technical"
+role = "conditioning an input on a supplied formula"
+
+["Inquiry.Closure"]
+layer = "technical"
+role = "the relevance closure of a polar question, and its separated guard"
+
+["Inquiry.Countermodels"]
+layer = "technical"
+role = "finite examples and countermodels (kernel-checked, semantic)"
+
+["Inquiry.Evidence"]
+layer = "technical"
+role = "the counterparts of accepting evidence and retracting a source"
+
+["Inquiry.Inspect"]
+layer = "technical"
+role = "the integrated inquiry-progress entry point"
+
+["Inquiry.Issue"]
+layer = "technical"
+role = "a question as a finite family of alternatives"
+
+["Inquiry.Locality"]
+layer = "technical"
+role = "a *computed and checked* query-relative sufficient view"
+
+["Inquiry.Mention"]
+layer = "technical"
+role = "which-questions as mention-some issues"
+
+["Inquiry.Resolution"]
+layer = "theory"
+role = "questions as answer maps and as issues of resolving states"
+
+["Inquiry.Revision"]
+layer = "technical"
+role = "refinement by accepted observation versus revision of the model"
+
+["Inquiry.Schema"]
+layer = "technical"
+role = "proposed observations, the answer–outcome field, and discrimination"
+
+["Inquiry.Supply"]
+layer = "technical"
+role = "what a question still needs before it can be interpreted"
+
+["Inquiry.Which"]
+layer = "technical"
+role = "a semantics and a verified procedure for `Query.which`"
+
+["Main"]
+layer = "verification"
+role = "the command-line driver"
+
+["Ops"]
+layer = "technical"
+role = "counted execution of the reduced link question"
+
+["Ops.Bitmap"]
+layer = "technical"
+role = "blob sets as bitmaps, and counted bounded reachability"
+
+["Ops.Catalogue"]
+layer = "technical"
+role = "a minimal interface for edge operations, their composition, and two countermodels"
+
+["Ops.Certified"]
+layer = "technical"
+role = "the certified whole path for the supported class"
+
+["Ops.Class"]
+layer = "technical"
+role = "the supported class: premises that are literals, gates over fixed descriptions"
+
+["Ops.Costed"]
+layer = "technical"
+role = "an explicit counted-work model"
+
+["Ops.Counted"]
+layer = "technical"
+role = "counted versions of the preparation and reduction steps"
+
+["Ops.Direct"]
+layer = "technical"
+role = "the reduced view evaluated directly, and the exact answer field"
+
+["Ops.Gates"]
+layer = "technical"
+role = "gates compiled over bearer-level variables, polarity, and monotone extremes"
+
+["Ops.Link"]
+layer = "technical"
+role = "counted implementations of the `Reduce` operations, proved equal to them"
+
+["Ops.Region"]
+layer = "technical"
+role = "ancestors versus constituents: two sections of one relation"
+
+["Ops.Select"]
+layer = "technical"
+role = "plan selection by both allowances, with failed attempts reported"
+
+["Prep"]
+layer = "technical"
+role = "requests with supplied link meanings"
+
+["Prep.CatalogueRevision"]
+layer = "technical"
+role = "introducing, withdrawing, replacing and restoring supplied meanings"
+
+["Prep.DescentOrder"]
+layer = "technical"
+role = "the descent rule is an ordered supply parameter"
+
+["Prep.Examples"]
+layer = "case"
+role = "semantic facts about requests (no execution involved)"
+
+["Prep.Joint"]
+layer = "technical"
+role = "a question as a family of alternatives with its joint patterns"
+
+["Prep.Ops"]
+layer = "technical"
+role = "preparation operations and what each one changes"
+
+["Prep.Prepare"]
+layer = "technical"
+role = "preparing a question, and composing preparation with assessment"
+
+["Prep.Request"]
+layer = "technical"
+role = "an inquiry *before* its relations have a supplied meaning"
+
+["Prep.Supply"]
+layer = "technical"
+role = "inspectable supplies of meaning, and the representations *constructed* from them"
+
+["Prep.Validate"]
+layer = "technical"
+role = "what a request must satisfy before any supplied meaning is consulted"
+
+["Reduce"]
+layer = "technical"
+role = "question-guided reduction without changing the answer"
+
+["Reduce.Context"]
+layer = "technical"
+role = "admitted premises that resolve edge conditions"
+
+["Reduce.Improve"]
+layer = "technical"
+role = "a scoped improvement theorem for the certified representation size"
+
+["Reduce.Plan"]
+layer = "technical"
+role = "the reduced link representation, its meaning, three constructions and their sizes"
+
+["Reduce.Prepare"]
+layer = "technical"
+role = "question-guided input reduction, its fidelity, and the sufficiency checks"
+
+["Reduce.Request"]
+layer = "technical"
+role = "a request-level reduction: constant folding before needs are collected"
+
+["Reduce.Settlement"]
+layer = "technical"
+role = "what literal settlement and the plan checks do not decide, and attribution"
+
+["Reduce.Walk"]
+layer = "technical"
+role = "conservative reachability and the question-directed edge cone"
+
+["scripts.ModGraph"]
+layer = "verification"
+role = "`scripts/ModGraph.lean` — the import graph Lean loads"
+
+["tests.CaseBank"]
+layer = "verification"
+role = "The case bank — executed results, asked through `Cascade.ask`"
+
+
+["Cascade.Syntax.Core"]
+layer = "theory"
+role = "the syntax of reference and attribution questions: terms, formulas, laws, reports, policies, questions"
+
+["Cascade.Reference.Consequences"]
+layer = "theory"
+role = "co-reference, report policies, closed candidate lists and law supply, from the definitions of reference"
+
+["Cascade.Reference"]
+layer = "theory"
+role = "the meaning of reference and attribution questions for any atom supplier"
+
+["Cascade.Relational"]
+layer = "theory"
+role = "composites through identified middles: the middle-exchange law, quotients, zoom"
+
+["Cascade.Supply"]
+layer = "theory"
+role = "acts on families as maps with traces; restricting, conservative, reopening; record versus admission"
+
+["Cascade.Sufficiency"]
+layer = "theory"
+role = "three sufficiencies of a view: answering, recognizing evidence, updating; caches"
+
+["Cascade.Assembly"]
+layer = "theory"
+role = "families assembled through interfaces: difunctionality, amalgamation as middle exchange, listed routes"
+
+["Cascade.Assembly.JoinTree"]
+layer = "theory"
+role = "tree families amalgamate at every node; join trees of relations, running intersection and the full join"
+
+["Form.OpenGlue"]
+layer = "technical"
+role = "gluing completions through an open, possibly unsettled interface; amalgamation derived"
+
+["Organization.Atoms"]
+layer = "theory"
+role = "interpreted organizations supply the structural atoms; the semantics over organizations is the instance"
+
+["BookI"]
+layer = "book"
+role = "Book I: the mathematics of inquiry; reaches no organization module"
+
+["BookII"]
+layer = "book"
+role = "Book II: the mathematics of organization, built on Book I"
+
+["Organization.CellGen"]
+layer = "theory"
+role = "executable generator of cell organizations; correspondence; product meaning"
+
+["Organization.Correspondence"]
+layer = "theory"
+role = "relation transport along correspondences; middle exchange with co-participation"
+
+["Organization.Grain"]
+layer = "theory"
+role = "redescription along correspondences: existential and universal transport, seams"
+
+["Organization.Incidence"]
+layer = "theory"
+role = "incidence: overlap, connection, contents, identity; closure; nesting"
+
+["Organization.Indispensable"]
+layer = "theory"
+role = "two perspectives genuinely needed; shared witnesses across evidences"
+
+["Organization.Integrated"]
+layer = "theory"
+role = "the integrated landing case and its controls"
+
+["Organization.Laws"]
+layer = "theory"
+role = "laws about unnamed bearers as deletion-stable constraints on admissible organizations"
+
+["Organization.Lift"]
+layer = "theory"
+role = "the four lifts of a relation to wholes; Hall; composition through regions"
+
+["Organization.Occurrence"]
+layer = "theory"
+role = "occurrences, multiplicity, spans, arity; reversal as converse"
+
+["Organization.Perspectives"]
+layer = "theory"
+role = "perspectives versus orthogonal components; cell and possibility organizations"
+
+["Organization.Redescription"]
+layer = "technical"
+role = "redescription of presentations: coarsening, sections, splits, identity policies"
+
+["Organization.Rival"]
+layer = "technical"
+role = "the strongest Book I rival: bridge and separation"
+
+["Organization.IntegratedLaws"]
+layer = "theory"
+role = "the integrated landing case through laws: its classification premises are laws; deletion reopens the landing"
+
+["Organization.PerspectiveCells"]
+layer = "theory"
+role = "the two-perspective family as one cell organization; the combination fact that neither perspective carries"
+
+["Cascade.Agreement"]
+layer = "theory"
+role = "sameness of situations relative to a question language: agreement, views, descent"
+
+["Cascade.Excursion"]
+layer = "theory"
+role = "reachability through a sealed interface: in-steps and excursions"
+
+["Form.Identity"]
+layer = "theory"
+role = "renaming, identification up to isolated leaves, route agreement and counting for completions"
+
+["Form.OpenGlue.Excursion"]
+layer = "technical"
+role = "inside route questions through the interface value and the outside excursion summary"
+
+["Organization.Redescription.WithoutSection"]
+layer = "technical"
+role = "a route-conservative split without a section: the converse of the section theorem fails"
+
+["Cascade.Language.Basic"]
+layer = "theory"
+role = "a general language of inquiry: signatures, interpretations, formulas, questions, fields and verdicts"
+
+["Cascade.Language.Preservation"]
+layer = "theory"
+role = "homomorphisms and isomorphisms of interpretations; positive existential formulas; extremal decision"
+
+["Cascade.Language.Polarity"]
+layer = "theory"
+role = "polarity of symbol occurrences; interval families; the extremal verdict and its mixed-polarity limit"
+
+["Cascade.Language.Table"]
+layer = "theory"
+role = "finite tables: evaluation equal to satisfaction; listed, enumerated and extremal verdicts"
+
+["Cascade.Language.Canonical"]
+layer = "theory"
+role = "canonical queries of visible tables; the converse of extremal decision and its limits"
+
+["Cascade.Language.Locality"]
+layer = "theory"
+role = "small witnesses for positive existential sentences; odd cycles above one edge; the ray above the paths"
+
+["Cascade.Language.Implication"]
+layer = "theory"
+role = "interval supply under implication constraints: closure, interior and guard; the constructed extremes; one-sided and two-sided extremal decision"
+
+["Cascade.Language.Horn"]
+layer = "theory"
+role = "Horn and dual Horn clauses in the polarity coordinates: which half of extremal decision a constraint keeps; boundary countermodels"
+
+["Cascade.Language.ImplicationTable"]
+layer = "theory"
+role = "reachability with counted passes; forced and excluded tuples; the exact class test and the implication verdict of interval supply"
+
+["Cascade.Language.ImplicationExamples"]
+layer = "theory"
+role = "correlated open tuples decided exactly: invisible, carried exclusions and facts, the guard, refusals, counted work"
+
+["Cascade.Language.Reference"]
+layer = "theory"
+role = "the reference language as a two-sorted signature: exact translation, laws included"
+
+["Cascade.Language.Examples"]
+layer = "theory"
+role = "incidence, a ternary relation, correlation and fixed readings, decided by the procedures"
+
+["Cascade.Language.Routes"]
+layer = "theory"
+role = "route questions over completions as positive existential sentences; the top of the sandwich as extremal decision"
+
+["Cascade.Language.LeafClaims"]
+layer = "theory"
+role = "leaf claims as formulas of the completion signature: exact translation, positive existential claims decided at the top"
+
+["Cascade.Answer.Relational"]
+layer = "interface"
+role = "questions of the general language over listed families and interval supply: four certified routes, the setting and its account"
+book = "I"
+
+["Organization.Language.Incidence"]
+layer = "theory"
+role = "incidences as interpretations of the general language: overlap is positive existential; contents as a question language; an added empty whole"
+
+["Organization.Language.Occurrence"]
+layer = "theory"
+role = "occurrence structures as interpretations: the endpoint relation is positive existential; multiplicity needs inequality"
+
+["Organization.Language.Connections"]
+layer = "theory"
+role = "adding a connection is a homomorphism of complete structures; positive sentences survive; at-most-one does not"
+
+["Form.Distance"]
+layer = "theory"
+role = "route agreement as equality of distance profiles; shortening routes; the profile computed and compared"
+
+["Form.Generated"]
+layer = "theory"
+role = "the equivalence generated by renaming and isolated leaves: connection counts kept, strictly inside route agreement"
+
+["Cascade.Language.Sandwich"]
+layer = "theory"
+role = "the bottom completion as a homomorphism; both halves of the sandwich as extremal decision; sound containment needed"
+
+["Cascade.Language.Identifications"]
+layer = "theory"
+role = "the map of identifications of completions: renaming, generated, homomorphic equivalence, route and counting agreement"
+
+["Organization.Redescription.Joint"]
+layer = "technical"
+role = "joint and question-by-question route-conservativity of coarsenings: characterization and separation"
+
+["Cascade.Substitution"]
+layer = "theory"
+role = "replacing deleted information by entailed facts of a view: one fact, the entailed theory, the profile criterion"
+
+["Organization.CellIso"]
+layer = "theory"
+role = "isomorphisms of higraphs; the generated organization as the cell organization over listed bearers; the difference over all of ℕ"
+
+["Organization.ProductMeaning"]
+layer = "theory"
+role = "product meaning for every classification: well-formedness exactly under one perspective per bearer; label-ordered tuples; annihilation"
+
+["Organization.Language.RivalTranslation"]
+layer = "technical"
+role = "the integrated family and its rival in one signature: certain answers of positive existential questions agree; where agreement stops"
+
+["Cascade.Excursion.Seal"]
+layer = "theory"
+role = "sealing any split by enlarging its interface; extremal members of a family of excursion summaries"
+
+["Form.OpenGlue.Extremal"]
+layer = "technical"
+role = "inside route questions decided by the extremal excursion summaries of the top and the bottom"
+
+["Form.OpenGlue.Local"]
+layer = "technical"
+role = "inside route questions answered from local extremal pieces through a split of the holders; reuse of outside summaries"
+
+["Form.OpenGlue.LocalCases"]
+layer = "case"
+role = "the local procedure against the global ones on small presentations; unsafe and safe reuse"
+
+["Cascade.Answer.Split"]
+layer = "interface"
+role = "a route question over a presentation asked through a split of its holders: the inside and whole-presentation routes, the setting and its account"
+book = "I"
+
+["Cascade.Answer.LeafClaim"]
+layer = "interface"
+role = "questions quantifying over the unnamed leaves of declared holders: the exact leaf route, the setting and its account"
+book = "I"
+
+["Cascade.Answer.RelationalQuestion"]
+layer = "interface"
+role = "a polar question over a declared family of finite relational structures, its correctness relation and its route identifiers"
+book = "I"
+
+["Cascade.Answer.RelationalImplication"]
+layer = "interface"
+role = "the certified route for interval supply whose constraints are implications between ground atoms"
+book = "I"
+
+["Cascade.Reference.Ground"]
+layer = "technical"
+role = "the ground finite-domain language of reference interpretations: variables, formulas, smart constructors, encoding"
+
+["Cascade.Reference.Search"]
+layer = "technical"
+role = "the solving stage of reference evaluation: answer constraint, chain form, checked and proved orderings, classification"
+
+["Cascade.Reference.Supplier"]
+layer = "theory"
+role = "certified finite suppliers of the structural relations: keys, deciders, atom tables and their admission; locality of the verdict"
+
+["Cascade.Reference.Locality"]
+layer = "theory"
+role = "locality on the interpretation side: a formula sees attributes only at referents; unreferred bearers are invisible"
+
+["Cascade.Reference.Compile"]
+layer = "technical"
+role = "grounding reference formulas over a certified supplier, proved exact"
+
+["Cascade.Reference.Evaluator"]
+layer = "technical"
+role = "the reference evaluator over a certified supplier, proved equal to the semantic verdict"
+
+["Cascade.Reference.Varying"]
+layer = "theory"
+role = "reference questions over families of suppliers: semantics, the general language over the union, declared families, admission, relevance"
+
+["Cascade.Reference.VaryingEvaluator"]
+layer = "technical"
+role = "the reference evaluator over a declared family of suppliers: listed and interval, with an allowance"
+
+["Cascade.Answer.Supplied"]
+layer = "interface"
+role = "reference questions over declared suppliers of the structural relations: validation, a certified route, the setting and its account"
+book = "I"
+
+["Organization.Supplier"]
+layer = "technical"
+role = "an interpreted organization as a certified supplier; the higraph evaluator is the generic one at its decider; incidence tables of organizations"
+
+["Cascade.Examples.Supplied"]
+layer = "case"
+role = "reference questions over incidence tables, listed families and intervals of suppliers, with refusals"
+
+["Cascade.Examples.SuppliedOrganization"]
+layer = "case"
+role = "three evaluators agree on worked organization cases: higraph, generic at the decider, incidence table"
+
+["Cascade.Examples.SuppliedLanding"]
+layer = "case"
+role = "where an occurrence lands, over a declared family of cell-organization suppliers: the inference through the public entry and the higraph settings, its ablation and the readings it is discriminated from"
+
+["Cascade.Approximation"]
+layer = "theory"
+role = "inner and outer families around a target family: what bounds settle about its answer field, and approximation as inquiry about the family"
+
+["Cascade.Support"]
+layer = "theory"
+role = "what an answer rests on: exclusions as up-sets of premise sets, supports, essential and relevant premises, the deletion filter"
+
+["Cascade.Observation"]
+layer = "theory"
+role = "observations that resolve a question, and observations that only restate it"
+
+["Cascade.Language.Explain"]
+layer = "theory"
+role = "what a verdict over a listed family of tables rests on: conflicts, supports with a witness, pairs of witnesses"
+
+["Form.LeafClaimJointCases"]
+layer = "case"
+role = "a joint question asked as a leaf question keeps its verdict"
+
+["Cascade.Examples.SuppliedRoute"]
+layer = "case"
+role = "what the supplied setting refuses at validation, each with its reason"
+
+["Cascade.Family.Hull"]
+layer = "theory"
+role = "hulls of families of sets and the two-search principle, the inclusion instance of the bracket theorem"
+
+["Cascade.Answer.Scope"]
+layer = "interface"
+role = "what a reply rests on: supplied premise statuses, the scope report beside an unchanged reply, and its contract for every setting with a premise catalogue"
+book = "I"
+
+["Cascade.Answer.RelationalScope"]
+layer = "interface"
+role = "the premise catalogue of relational questions: constraint sentences; the kept family is the family the kept sentences admit"
+book = "I"
+
+["Cascade.Answer.SuppliedScope"]
+layer = "interface"
+role = "the premise catalogue of reference questions over declared suppliers: constraints, then reports"
+book = "I"
+
+["Cascade.Answer.PolarScope"]
+layer = "interface"
+role = "the premise catalogue of polar questions about one interpreted organization: constraints, then reports"
+book = "II"
+
+["Cascade.AskScoped"]
+layer = "interface"
+role = "asking a question with what its answer rests on (`Cascade.askScoped`) and what an answer over a generated classification speaks of (`Cascade.askCellScoped`)"
+book = "integration"
+
+["Organization.CellScope"]
+layer = "theory"
+role = "what an answer over a generated cell organization speaks of: listed bearers, class blobs, listing invariance, the scope marker"

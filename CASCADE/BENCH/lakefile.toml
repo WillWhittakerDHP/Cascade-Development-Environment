@@ -1,0 +1,27 @@
+# Measurement package: imports the built library beside it and changes nothing in it.
+name = "bookIbench"
+packagesDir = "../LEAN/.lake/packages"
+
+[[require]]
+name = "cascade"
+path = "../LEAN"
+
+[[lean_exe]]
+name = "bench"
+root = "Bench"
+
+[[lean_exe]]
+name = "bench2"
+root = "Bench2"
+
+[[lean_exe]]
+name = "bench4"
+root = "Bench4"
+
+[[lean_exe]]
+name = "bench6"
+root = "Bench6"
+
+[[lean_exe]]
+name = "benchvalid"
+root = "BenchValid"
