@@ -22,6 +22,8 @@ jobs:
         with: {persist-credentials: false}
       - name: Runner facts
         run: nproc; free -g; df -h / "$RUNNER_TEMP" | tail -2; python3 --version; zstd --version || true
+      - name: Research register structure (read-only; no mathematical standing checked)
+        run: python3 -I -B scripts/research-register.py check && python3 -I -B RESEARCH/tests/register_selftest.py
       - name: Verify (source identity → verified release runtime → Lab selftest --lean → directory → N integrity)
         run: |
           export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh

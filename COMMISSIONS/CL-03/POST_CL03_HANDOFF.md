@@ -1,5 +1,7 @@
 # Post-CL-03: research-guidance investigation
 
+> **Historical (moved from `GUIDANCE/` in CL-04).** This handoff was carried out: ChatGPT performed the guidance investigation and CL-04 installed the result (`README.md`, `GUIDANCE/PHASE_A.md`, `GUIDANCE/PHASE_B.md`, `RESEARCH/README.md`). Not a live instruction.
+
 **OWNER ACTION AFTER CL-03 RETURN — conspicuous required follow-through.**
 
 The ChatGPT commissioner assessing CL-03 must place this action near the top of the assessment, not bury it in an extension docket: prepare and issue (or give the Owner a ready-to-send, repository-based prompt and sufficient evidence to issue) a bounded ChatGPT research-guidance investigation. If actual tools permit direct delegation or execution, carry it out with explicit scope instead of asking the Owner to perform needless handoff. Do not claim delegation or completion without evidence.

@@ -54,7 +54,7 @@ At claude.ai/code → environment settings → **Add cloud environment**, named 
 - **No secrets** are needed for this private repository: the GitHub proxy authenticates. Never put tokens in
   environment variables, which every user of the environment can read.
 
-Each new session starts from the cached snapshot (runtime already provisioned). The `SessionStart` hook
+While the repository is private the setup phase cannot fetch the runtime (no credentials there), so a new session starts unprovisioned and `scripts/session-check.sh` tells it to run `scripts/provision-session.sh` (≈2.5–4 min). The setup script stays harmless and records what it saw. The `SessionStart` hook
 (`.claude/settings.json`) re-checks the selected source and runtime. If the snapshot was built for a different N or
 toolchain, it says so; it never reuses an incompatible build or index silently.
 
@@ -71,7 +71,7 @@ automatically.
 
 | tier | workflow | what runs | meaning |
 |---|---|---|---|
-| routine | `cascade-integration.yml` (PRs to main, pushes to `cl03/**`, manual) | source identity → private-release runtime (verified) → cached provision → Lab `selftest --lean` → directory build/check/lookup → post-run N integrity | integration on the selected source; N's proofs **not** re-checked |
+| routine | `cascade-integration.yml` (PRs to main, pushes to `cl03/**`, manual) | source identity → private-release runtime (verified) → cached provision → Lab `selftest --lean` → directory build/check/lookup → post-run N integrity; plus the research register's structural check and selftest | integration on the selected source; N's proofs **not** re-checked; the register check judges no mathematics |
 | canonical | `cascade-release-verify.yml` (manual only) | official pinned Lean + Mathlib cache through CascadeRuntime `--network` → **N recompiled** (`provision --fresh`) → **kernel replay of every N module** (`leanchecker`) → N's README checks incl. negative controls → Lab selftest → directory → integrity | independent canonical verification (Mathlib trusted from its official cache, as in N's closeout) |
 | smoke | `lean-smoke.yml` (ChatGPT, CL-03) | an independent small Lean/Mathlib project through Lean Action | the toolchain and Action work; not Cascade verification |
 
@@ -79,7 +79,7 @@ The same commands run in any session: `scripts/cascade-verify.sh routine|release
 
 ## Deployment status
 
-As of the CL-03 return (2026-12-01). The full receipt is the return's `DEPLOYMENT.md`.
+As of CL-04 (2026-12-01; repository private). CL-03's full receipt is its return's `DEPLOYMENT.md`; CL-04's is `../COMMISSIONS/CL-04/CLOSEOUT.md`.
 
 | capability | state | evidence |
 |---|---|---|
@@ -87,11 +87,11 @@ As of the CL-03 return (2026-12-01). The full receipt is the return's `DEPLOYMEN
 | private asset download in a Claude cloud session (proxy auth, no token) | **verified** | minimal set 1.13 GB in 107 s |
 | cold provisioning outside the Mac (fresh clone, empty state) | **verified** | `provision-session.sh` 250 s; native ask, kernel check, lookup, 374/374 integrity |
 | routine tier on GitHub Actions | **verified** | run [46728150337](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/46728150337): 3 min 45 s, 99 tests OK (1 unperformed: bank archive withheld); final Lab at `eaf0452`: run [46733890199](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/46733890199), 101 tests OK |
-| ChatGPT's `lean-smoke` | **verified** | run [46723908361](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/46723908361) |
+| ChatGPT's `lean-smoke` | **verified; intermittent runner disk exhaustion** | run [46723908361](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/46723908361); runs 46752060268 and 46759260492 failed with "No space left on device" during the Mathlib cache restore (runner, not Cascade). CL-04 frees runner disk first |
 | canonical tier on GitHub Actions | **verified** | run [46724347232](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/46724347232): ~30 min; official Lean + Mathlib cache (9,031 files); **N recompiled fresh** (1,458 jobs, 0 errors); **kernel replay of every N module** (806 s); README checks incl. negative controls; Lab selftest; integrity |
 | new Claude Code cloud session (environment `cascade`) | **verified** | branch `acceptance/2026-12-01-1` (`ACCEPTANCE.md`): every step passed; ready in ≈233 s via in-session `provision-session.sh`; corrupt artifact refused (exit 1) |
 | independent second session | **verified** | branch `acceptance/2026-12-01-2`: every step passed at `62cca74`; ready in 163 s via in-session provisioning |
-| environment setup script (runtime cached before the session starts) | **blocked while the repository is private; untested public route** | diagnostic session (`a2c91a7`): the setup phase has no proxy and no GitHub credentials, and `api.github.com` answered 403. In-session provisioning is unaffected (≈3 min). `fetch-runtime.sh` now falls back to the public release download URL, which can work only while the repository is public; a private repository would need a stored token, which this guide rules out | the first session showed `fetch: unavailable` in 0 s: `gh` sends nothing without a token, and none exists during setup. `fetch-runtime.sh` now sets a non-secret placeholder that Claude's GitHub proxy replaces; with no token, the full setup ran here in 156 s. Needs a second session after the setup script is edited (which forces it to re-run) |
+| environment setup script (runtime cached before the session starts) | **not available while the repository is private** (it must stay private) | diagnostic session (`a2c91a7`): the setup phase has no proxy and no GitHub credentials; `api.github.com` answered 403. `fetch-runtime.sh`'s fallback to the public release URL cannot work on a private repository, and a stored token is ruled out. **Supported path:** in-session `scripts/provision-session.sh` (≈2.5–4 min; 233 s, 163 s and 150 s in three separate sessions) |
 | Claude sessions creating releases or tags | **not available** (proxy refuses) | the Owner publishes releases (`gh release create` on a workstation) |
 
 ## Changing things

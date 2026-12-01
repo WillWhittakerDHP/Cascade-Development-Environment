@@ -1,7 +1,5 @@
 # Agent entry point
 
-Read [README.md](README.md) first; it is the shared authority for development and canonical-source policy. Read the specific commission and pin its identified mathematical source. Follow only relevant linked guidance and the actual delivered CascadeLab/runtime commands. Use independent mathematical judgment within the assignment; preserve material failures, proof boundaries and source identities. Do not infer adoption, permission to amend a locked baseline, or working deployment from an illustrative path.
+Read [README.md](README.md), then the specific commission and its pinned source. Use the relevant linked guide and actual delivered tools. Exercise independent mathematical judgment; preserve consequential failures and scope, and do not silently change or adopt a locked baseline.
 
-Do not duplicate the README's policies here. Return proposed mathematical changes on an identifiable branch or other agreed source-bound return. No automatic acceptance.
-
-Start a session with `. scripts/env.sh && scripts/session-check.sh` (see the README's quickstart).
+From the repository root: `. scripts/env.sh && scripts/session-check.sh`. Provision only as needed. Keep proposed work on identifiable branches and protected case-bank material outside shared Git. No automatic acceptance.

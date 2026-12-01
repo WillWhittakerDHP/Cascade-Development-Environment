@@ -2,7 +2,7 @@
 
 > **Owner / ChatGPT commissioner — action required after assessing the CL-03 return.** Issue the bounded
 > historical research-guidance investigation described in
-> [`GUIDANCE/POST_CL03_HANDOFF.md`](../../GUIDANCE/POST_CL03_HANDOFF.md). CL-03 did **not** perform that historical
+> [`GUIDANCE/POST_CL03_HANDOFF.md`](POST_CL03_HANDOFF.md) (moved here in CL-04). CL-03 did **not** perform that historical
 > synthesis and has not pre-written its final commission. This file lists only what CL-03 actually delivered,
 > where it is, what was verified, and which historical sources exist or are missing.
 
