@@ -12,6 +12,11 @@ while [ $# -gt 1 ]; do case "$1" in
   --minimal) mode=minimal; shift;; --full) mode=full; shift;;
   --from-dir) from="$2"; shift 2;; *) break;; esac; done
 dest="${1:?DEST_DIR}"; mkdir -p "$dest"
+# A Claude Code cloud environment's setup script runs before the session exports its GitHub stand-in token, and gh
+# refuses to send any request without one (acceptance run 2026-12-01-1: "fetch: unavailable" in 0 s). Claude's
+# GitHub proxy supplies the real credentials, so a non-secret placeholder is enough. It is never a real token; where
+# no such proxy exists the request simply fails (exit 3) as before.
+if [ -z "$from" ] && [ -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ]; then export GH_TOKEN=cascade-proxy-placeholder; fi
 read_v() { python3 -I -c "import json,sys; v=json.load(open('$here/VERSIONS.json')); print(eval(sys.argv[1]))" "$1"; }
 repo="$(read_v "v['runtime']['release']['repository']")"
 tag="$(read_v "v['runtime']['release']['tag']")"
