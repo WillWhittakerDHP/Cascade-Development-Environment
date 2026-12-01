@@ -1,6 +1,6 @@
 # Using CascadeLab from Book III (Phase A)
 
-**Lab version:** CascadeLab 0.3.0 (manifest `MANIFEST.sha256`; candidate, not adopted). Previous: 0.2.1 (the CL-02 return,
+**Lab version:** CascadeLab 1.0.0 (manifest `MANIFEST.sha256`; adopted by the Owner 2026-12-01; identical in function to the CL-03 candidate 0.3.0). Previous: 0.2.1 (the CL-02 return,
 recoverable from `CascadeLab_CL02_Return.zip`; 0.2.0 and 0.1.1 in its `PREVIOUS/`).
 **Cascade:** exact N (archive `023f045e…`, manifest `554151c1…`), Lean 4.35.0 (commit `eb6cafb7…`), Mathlib `56a00585…`.
 **Execution resources:** CascadeRuntime 1.0.0 (sibling kit, separately versioned; never imported by mathematics).

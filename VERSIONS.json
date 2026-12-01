@@ -9,11 +9,11 @@
   "native_manifest_sha256": "554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2",
   "native_files": 374
  },
- "lab": {"path": "CascadeLab", "version": "0.3.0", "status": "CL-03 candidate, not adopted",
+ "lab": {"path": "CascadeLab", "version": "1.0.0", "status": "adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
          "manifest": "CascadeLab/MANIFEST.sha256",
          "withheld_inputs": ["INPUTS/Cascade_Gen9_Case_Bank_Companion.zip (case narratives: supplied only to sessions authorized to draw)"]},
  "runtime": {
-  "path": "CascadeRuntime", "version": "1.0.0", "status": "CL-02 candidate, not adopted",
+  "path": "CascadeRuntime", "version": "1.0.0", "status": "adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
   "lock_sha256": "f677f22b5b865fbe43a6ff95c20af0a84edfda6f29b541489b88f36083f15a1e",
   "lean_version": "4.35.0", "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc", "target": "x86_64-unknown-linux-gnu",
   "mathlib_rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",

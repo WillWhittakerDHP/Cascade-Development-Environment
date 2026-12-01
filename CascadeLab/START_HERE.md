@@ -1,4 +1,4 @@
-# CascadeLab 0.3.0 — start here (CL-03 candidate; not adopted)
+# CascadeLab 1.0.0 — start here (adopted by the Owner, 2026-12-01)
 
 Research instruments over **exact Cascade Version N** (locked). The Lab is versioned separately and is
 not mathematics. N's Lean definitions are authoritative. The Lab calls N, or challenges it with

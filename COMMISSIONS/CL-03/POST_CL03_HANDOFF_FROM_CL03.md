@@ -9,8 +9,8 @@
 ## 1. What exists and works (verified in CL-03)
 
 All paths are in the repository on branch `cl03/deployment` (draft PR #2) unless marked "return".
-Identities: N archive `023f045e…`, manifest `554151c1…`; Lab 0.3.0 (`CascadeLab/MANIFEST.sha256`); Runtime
-1.0.0 (lock `f677f22b…`).
+Identities: N archive `023f045e…`, manifest `554151c1…`; Lab 0.3.0 (`CascadeLab/MANIFEST.sha256`; adopted as
+1.0.0 after this handoff, see `ADOPTION.md`); Runtime 1.0.0 (lock `f677f22b…`; adopted).
 
 | capability | entry point (run from the repository root) | evidence | limits |
 |---|---|---|---|

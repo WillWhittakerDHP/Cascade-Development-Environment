@@ -1,6 +1,13 @@
 # CascadeLab changes
 
-## 0.3.0 — CL-03 candidate (2026-12-01; returned for adoption, not adopted)
+## 1.0.0 — adopted (2026-12-01)
+
+The Owner formally adopted CascadeLab and CascadeRuntime on 2026-12-01 and set both to 1.0.0. CascadeLab 1.0.0 is
+the CL-03 candidate 0.3.0 (repository commit `125602a`) with only its version strings and adoption labels changed:
+no instrument, test or mathematical meaning changed. Record: `COMMISSIONS/CL-03/ADOPTION.md` in the repository.
+Adoption does not lift the Version N lock or the Book III hold.
+
+## 0.3.0 — CL-03 candidate (2026-12-01; adopted as 1.0.0)
 
 Built on 0.2.1, which is recoverable as the exact CL-02 return (`3beb25f8…`). Compatible with exact N `023f045e…`
 only. No N file and no mathematical meaning changed. Procedure followed: `PROCEDURE.md` §3, verbatim.
