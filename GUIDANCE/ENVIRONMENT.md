@@ -79,9 +79,18 @@ The same commands run in any session: `scripts/cascade-verify.sh routine|release
 
 ## Deployment status
 
-(updated with the CL-03 return; see the end of this section for evidence links)
+As of the CL-03 return (2026-12-01). The full receipt is the return's `DEPLOYMENT.md`.
 
-DEPLOYMENT_STATUS_PLACEHOLDER
+| capability | state | evidence |
+|---|---|---|
+| private runtime release `cascade-runtime-1.0.0` (9 assets, full cache included) | **verified** | published by the Owner; all digests match `BUNDLE.json` / lock |
+| private asset download in a Claude cloud session (proxy auth, no token) | **verified** | minimal set 1.13 GB in 107 s |
+| cold provisioning outside the Mac (fresh clone, empty state) | **verified** | `provision-session.sh` 250 s; native ask, kernel check, lookup, 374/374 integrity |
+| routine tier on GitHub Actions | **verified** | run [46728150337](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/46728150337): 3 min 45 s, 99 tests OK (1 unperformed: bank archive withheld) |
+| ChatGPT's `lean-smoke` | **verified** | run [46723908361](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/46723908361) |
+| canonical tier on GitHub Actions | **verified** | run [46724347232](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/46724347232): ~30 min; official Lean + Mathlib cache (9,031 files); **N recompiled fresh** (1,458 jobs, 0 errors); **kernel replay of every N module** (806 s); README checks incl. negative controls; Lab selftest; integrity |
+| Claude Code cloud environment with the setup script; new and second sessions | **not yet performed**: needs the Owner to create the environment | copyable acceptance prompt in the CL-03 return `DEPLOYMENT.md` §6 |
+| Claude sessions creating releases or tags | **not available** (proxy refuses) | the Owner publishes releases (`gh release create` on a workstation) |
 
 ## Changing things
 

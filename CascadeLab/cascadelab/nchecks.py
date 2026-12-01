@@ -100,6 +100,6 @@ def run_all(include_docs=True):
     rows.append({"check": "verify_n_after", "ok": verify_n()["ok"]})
     summary = {"run_dir": str(d), "passed": sum(r["ok"] for r in rows), "total": len(rows),
                "failed": [r["check"] for r in rows if not r["ok"]], "rows": rows,
-               "caveat": "Lab smoke of README checks; controls checked by exit status only; not the N closeout"}
+               "caveat": "Lab smoke of README checks; Lean controls must fail with an error located in the control file (other controls: exit status); not the N closeout"}
     (d / "summary.json").write_text(json.dumps(summary, indent=1))
     return summary
