@@ -25,6 +25,13 @@ get() {  # get NAME -> $dest/NAME
   local n="$1"
   if [ -n "$from" ]; then cp "$from/$n" "$dest/$n"; return; fi
   local id
+  if ! command -v gh >/dev/null 2>&1; then   # gh absent (e.g. an environment setup phase): plain HTTPS to the API
+    local api="https://api.github.com/repos/$repo/releases/tags/$tag"
+    id="$(curl -fsS -m 60 -H "Accept: application/vnd.github+json" "$api" 2>/dev/null | python3 -I -c "import json,sys; print(next((a['id'] for a in json.load(sys.stdin)['assets'] if a['name']==sys.argv[1]), ''))" "$n" 2>/dev/null || true)"
+    if [ -z "$id" ]; then echo "UNAVAILABLE: release $tag asset $n via HTTPS (no gh; private repository or no network)" >&2; exit 3; fi
+    curl -fsSL -m 1800 -H "Accept: application/octet-stream" "https://api.github.com/repos/$repo/releases/assets/$id" -o "$dest/$n.part" || { echo "UNAVAILABLE: download of $n failed" >&2; exit 3; }
+    mv "$dest/$n.part" "$dest/$n"; return
+  fi
   id="$(gh api "repos/$repo/releases/tags/$tag" --jq ".assets[] | select(.name==\"$n\") | .id" 2>/dev/null || true)"
   [ -n "$id" ] || id="$(gh api "repos/$repo/releases" --jq ".[] | select(.tag_name==\"$tag\") | .assets[] | select(.name==\"$n\" and .state==\"uploaded\") | .id" 2>/dev/null | head -1 || true)"
   if [ -z "$id" ]; then echo "UNAVAILABLE: release $tag asset $n (missing release, or no authenticated access)" >&2; exit 3; fi
