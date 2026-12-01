@@ -1,10 +1,13 @@
 name: Cascade canonical verification (manual; N recompiled + kernel replay)
 on:
+  push:
+    branches: ['verify/canonical/**']   # pushing such a branch runs it (dispatch needs the workflow on the default branch)
   workflow_dispatch:
     inputs:
       note: {description: 'why this verification is run (recorded in the job summary)', required: false}
 permissions:
   contents: read
+  checks: write             # only to publish the verification summary as a readable check run
 jobs:
   release:
     runs-on: ubuntu-24.04
@@ -27,3 +30,21 @@ jobs:
             ${{ runner.temp }}/cascade/lab-work/VERIFY_REPORT.json
             ${{ runner.temp }}/cascade/lab-work/logs/
           if-no-files-found: warn
+      - name: Publish the verification summary as a check run (readable without Actions-log access)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          r="$RUNNER_TEMP/cascade/lab-work/VERIFY_REPORT.json"
+          [ -f "$r" ] || echo '{"tier":"release","ok":false,"steps":[],"note":"no report: the run stopped before verification finished"}' > "$r"
+          python3 -I -B - "$r" > "$RUNNER_TEMP/check.json" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          lines = [f"{s['step']}: exit {s['exit']} ({s['secs']} s)" for s in d.get("steps", [])]
+          print(json.dumps({"name": "cascade-verify report (release)", "head_sha": "${{ github.sha }}", "status": "completed",
+                            "conclusion": "success" if d.get("ok") else "failure",
+                            "output": {"title": ("ok" if d.get("ok") else "FAILED") + " — release tier",
+                                       "summary": "\n".join(lines) or d.get("note", ""),
+                                       "text": json.dumps(d, indent=1)[:60000]}}))
+          PY
+          gh api "repos/${{ github.repository }}/check-runs" --method POST --input "$RUNNER_TEMP/check.json" > /dev/null

@@ -17,6 +17,21 @@ export PYTHONDONTWRITEBYTECODE=1                     # plus -I -B on every Pytho
 mkdir -p "$CASCADELAB_WORK"
 LAB="$here/CascadeLab"; RT="$here/CascadeRuntime/bin/cascade-runtime"; CL="python3 -I -B $LAB/bin/cascadelab"
 REPORT="$CASCADELAB_WORK/VERIFY_REPORT.jsonl"; : > "$REPORT"; fail=0
+finish() {  # always leave VERIFY_REPORT.json, also after an early refusal
+  local rc=$? okrc=False
+  [ "$rc" -eq 0 ] && okrc=True
+  python3 -I -B - "$REPORT" "$tier" "$rc" "$okrc" "$here/VERSIONS.json" "$CASCADELAB_WORK/VERIFY_REPORT.json" <<'PY' || true
+import json, sys
+rep, tier, rc, okrc, ver, out = sys.argv[1:7]
+rows = [json.loads(x) for x in open(rep) if x.strip()]
+d = {"tier": tier, "ok": okrc == "True" and all(r["exit"] == 0 for r in rows), "exit": int(rc), "steps": rows,
+     "source_archive_sha256": json.load(open(ver))["source"]["archive_sha256"],
+     "meaning": "routine = cached restoration (N proofs NOT re-checked); release = N recompiled + kernel replay; "
+                "Mathlib always from its official/pinned cache"}
+json.dump(d, open(out, "w"), indent=1); print(json.dumps(d)[:2000])
+PY
+}
+trap finish EXIT
 step() {  # step NAME CMD...   (records exit and seconds; output kept in $CASCADELAB_WORK/logs/NAME.log)
   local name="$1"; shift; mkdir -p "$CASCADELAB_WORK/logs"; local t0; t0=$(date +%s)
   echo "::group::$name"; "$@" > "$CASCADELAB_WORK/logs/$name.log" 2>&1; local rc=$?; tail -25 "$CASCADELAB_WORK/logs/$name.log"; echo "::endgroup::"
@@ -54,9 +69,4 @@ step directory_build $CL dir build
 step directory_check $CL dir check
 step directory_lookup $CL dir show Organization.Correspondence.cback_graph_iff --source-lines 0
 step n_integrity_after_run $CL verify-n
-python3 -I -B -c "
-import json,sys; rows=[json.loads(x) for x in open('$REPORT')]
-out={'tier':'$tier','ok':all(r['exit']==0 for r in rows),'steps':rows,
-     'meaning':'routine = cached restoration (N proofs NOT re-checked); release = N recompiled + kernel replay; Mathlib always from its cache'}
-json.dump(out,open('$CASCADELAB_WORK/VERIFY_REPORT.json','w'),indent=1); print(json.dumps(out)[:2000])"
 exit $fail
