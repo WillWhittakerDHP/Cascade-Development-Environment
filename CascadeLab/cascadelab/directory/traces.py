@@ -101,6 +101,16 @@ def validate(trace, ixs, n_root, run=False, lean_runner=None, verifier=None):
         checked.append(f"{aid}:{pr['name']} ({d['kind']}, {d['module']})")
     if checked_status and not ident:
         errs.append("a checked status needs later.identifiers (the later declarations the claim is about)")
+    if checked_status and ident:
+        lix = _ix(ixs, later.get("assembly"))
+        if lix is None:
+            errs.append(f"later.assembly {later.get('assembly')!r} is not a loaded index: its identifiers cannot be confirmed")
+        else:
+            foreign = sorted(i for i in ident if i not in lix.decls)
+            if foreign:
+                errs.append(f"later.identifiers {foreign} are not declarations of {lix.id}")
+            if ident & {n for _, n in prior}:
+                errs.append("a later identifier is also a prior: the later claim must be about different declarations")
     lean_decls = {}            # name -> (assembly, decl-like with type_refs/value_refs, source)
     for ev in trace["evidence"]:
         k = ev.get("kind")

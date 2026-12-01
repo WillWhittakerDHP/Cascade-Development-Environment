@@ -52,6 +52,9 @@ only. No N file and no mathematical meaning changed. Procedure followed: `PROCED
 **Independent review**
 - Investigator: three traces, a Lean check, 15 adverse cases (`docs/INVESTIGATOR_CL03.md`).
 - Critic: 4 blocking, 6 important, 7 minor findings (`docs/CRITIQUE_CL03.md`), each disposed with a test.
+- Critic re-check (`docs/RECHECK_CL03.md`): B4, I3 and I6 were only partly closed. Now repaired — later trace
+  identifiers must belong to the later assembly; only a `--handoff` snapshot restores as writable main (others
+  restore read-only; a duplicated handoff is reported by reconcile); `uses` answers per assembly on a name conflict.
 
 ## 0.2.1 — returned for adoption (CL-02, 2026-12-01)
 

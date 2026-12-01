@@ -432,10 +432,11 @@ def _session(wd):
             raise LedgerError("working collection differs from the ledger's last recorded state (changed outside the "
                               "Lab: a sync rollback, stale copy or another writer).  Nothing is mutated; restore the "
                               "last snapshot or reconcile the other copy — never continue on top of it")
-        ho = [e for e in L["events"] if e["event"] in ("handoff", "restored")]
-        if ho and ho[-1]["event"] == "handoff":
-            raise LedgerError("this working directory handed its authority on (event seq "
-                              f"{ho[-1]['seq']}); it is read-only — continue in the restored copy, or reconcile a branch")
+        ho = [e for e in L["events"] if e["event"] in ("handoff", "restored", "reference_copy", "branch_from")]
+        if ho and ho[-1]["event"] in ("handoff", "reference_copy"):
+            raise LedgerError(("this working directory handed its authority on" if ho[-1]["event"] == "handoff" else
+                               "this is a read-only reference copy (its snapshot was not handed off)") +
+                              f" (event seq {ho[-1]['seq']}); continue in the designated copy, or use `bank branch`")
         yield wd, L
 
 
@@ -958,8 +959,9 @@ def status(wd, trust=None):
            "events": [(e.get("seq"), e.get("event"), e.get("batch"), e.get("exit")) for e in L.get("events", [])][-40:]}
     if L.get("NOTICE"):
         out["NOTICE"] = L["NOTICE"]
-    ho = [e for e in L.get("events", []) if e.get("event") in ("handoff", "restored")]
+    ho = [e for e in L.get("events", []) if e.get("event") in ("handoff", "restored", "reference_copy", "branch_from")]
     out["authority"] = ("HANDED OFF (read-only)" if ho and ho[-1]["event"] == "handoff" else
+                        "READ-ONLY reference copy" if ho and ho[-1]["event"] == "reference_copy" else
                         f"writable {L.get('branch', 'main')}" + ("" if L.get("branch", "main") == "main" else
                                                                   " (a branch: not a head until reconciled)"))
     out["ok"] = bool(ch["ok"] and orig_ok and v["exit"] == 0 and (cur == last or out["journal_pending"]))

@@ -287,10 +287,20 @@ def restore(snapshot, new_wd, archive=None, trust=None, branch=None, protected=N
             e = w._append(wd, L, "restored", from_head=S["head"], from_seq=S["seq"],
                           snapshot_content_sha256=S["content_sha256"], trust=trust,
                           anchored_through=v.get("anchored_through"), protected_restored=prot_ok is not None)
+            last = S["ledger"]["events"][-1]["event"] if S["ledger"]["events"] else None
             if branch:
                 L["branch"] = branch
                 e = w._append(wd, L, "branch_from", base_head=S["head"], base_seq=S["seq"], branch=branch)
+            elif last != "handoff" and S["branch"] == "main":
+                # CL-03 recheck I3: only a snapshot exported with --handoff carries the authority to write as main;
+                # any other copy of main is a read-only reference (use --branch to work on it in isolation)
+                e = w._append(wd, L, "reference_copy", note="restored from a snapshot that was not handed off: read-only "
+                                                            "reference copy (use --branch NAME for isolated work)")
             res["head"] = e["hash"]
+            res["authority"] = ("writable main (this snapshot was handed off to you; restore it ONCE — a second "
+                                "restore would duplicate authority, which reconcile reports)"
+                                if not branch and last == "handoff" else
+                                f"branch {branch} (not a head until reconciled)" if branch else "read-only reference copy")
         if final.exists():
             final.rmdir()
         wd.rename(final)
@@ -388,6 +398,12 @@ def reconcile(wd, snapshot, trust=None):
                                       "family": f, "batches": sorted({b, mb}),
                                       "note": "isolated draws chose the same family; independence between these "
                                               "batches is compromised — treat conservatively"})
+        mine_handoffs = {e.get("from_head") for e in L["events"] if e["event"] == "restored"}
+        if S["branch"] == "main" and any(e["event"] == "restored" and e.get("from_head") in mine_handoffs for e in new):
+            conflicts.append({"kind": "duplicate_authority", "batches": sorted({b for _, b, _ in bf}),
+                              "note": "this copy was restored from the same handed-off snapshot as the authoritative "
+                                      "ledger: two writable mains existed; every exposure is kept, independence "
+                                      "between their batches is compromised"})
         s = w.state(L)
         bpre = {e["prereg_id"]: e for e in new if e["event"] == "preregister"}
         for pid, e in bpre.items():

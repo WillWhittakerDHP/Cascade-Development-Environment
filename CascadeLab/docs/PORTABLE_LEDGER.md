@@ -27,11 +27,17 @@ derived from the hashed `kind`. A SYNTHETIC ledger cannot pass as real, and the 
 | start the real ledger once (done: see the CL-03 return) | `bank init WD` → `bank import-history WD` |
 | record a checkpoint outside the ledger | `bank checkpoint WD` (keep `head` in the commission return) |
 | hand the authoritative ledger to the next session | `bank export WD OUT.json --handoff` (WD becomes read-only) |
-| continue it anywhere | `bank restore OUT.json NEWWD --trust HEAD` (one command; needs the exact bank archive) |
+| continue it anywhere | `bank restore OUT.json NEWWD --trust HEAD` (one command; needs the exact bank archive). Restore a handed-off snapshot **once** |
+| look at a ledger without authority | `bank restore SNAP.json REFWD` on a snapshot exported without `--handoff`: a read-only reference copy |
 | check a snapshot without restoring | `bank validate-snapshot OUT.json [--trust HEAD]` |
 | give an isolated agent its own copy | `bank export WD base.json` → agent: `bank branch base.json WD2 --branch critic-1` |
 | bring the branch back | agent: `bank export WD2 critic.json` → coordinator: `bank reconcile WD critic.json` |
 | see everything | `bank status WD [--trust HEAD]` (no narratives) |
+
+Only a `--handoff` snapshot restores as writable main. Any other snapshot restores as a read-only reference copy
+(a `reference_copy` event is appended and mutation is refused); restore it with `--branch NAME` to work on it in
+isolation. The Lab cannot stop the same handed-off file being restored twice; if both copies draw, `reconcile`
+reports `duplicate_authority` and keeps every exposure.
 
 Restores are built in a hidden sibling directory and renamed into place only when complete, so a killed restore
 leaves no usable copy behind. Any mutation is refused when one of the following holds:

@@ -279,7 +279,14 @@ def uses(name, ixs, limit=60, library_only=True):
     hits, amb = resolve(name, ixs)
     if amb is not None:
         return {"name": name, "status": "not found" if not amb else "ambiguous", "candidates": amb}
+    if len({d["typeHash"] for _, d in hits}) > 1:      # CL-03 recheck I6: never answer for one silently
+        return {"name": hits[0][1]["name"], "CONFLICT_same_name_different_type": sorted(ix.id for ix, _ in hits),
+                "per_assembly": [_uses_one(ix, d, ixs, limit, library_only) for ix, d in hits]}
     ix, d = hits[0]
+    return _uses_one(ix, d, ixs, limit, library_only)
+
+
+def _uses_one(ix, d, ixs, limit, library_only):
     known = lambda x: any(x in j.decls for j in ixs)  # noqa: E731  (library = any loaded assembly, not only this one)
     lib = lambda xs: [x for x in xs if known(x) or x.startswith("private:")]  # noqa: E731
     tr, vr = d["type_refs"], d["value_refs"]

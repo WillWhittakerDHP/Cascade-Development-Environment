@@ -13,6 +13,9 @@ packets or bank archive. Exposure records and narratives must not live in materi
   python3 -I -B CascadeLab/bin/cascadelab bank restore SNAPSHOT.json "$CASCADE_HOME/bank" \
       --archive Cascade_Gen9_Case_Bank_Companion.zip --trust <head>
   ```
+  Restore a handed-off snapshot **once**: it becomes the one writable ledger. A snapshot exported without
+  `--handoff` restores only as a read-only reference copy; add `--branch NAME` to work on it in isolation. If one
+  handoff is restored twice and both copies draw, `bank reconcile` reports `duplicate_authority`.
 - **To hand it on:** `bank export "$CASCADE_HOME/bank" NEXT.json --handoff`. Record the printed `head` in the
   commission return.
 - **Isolated agents:** `bank branch` / `bank reconcile`; see `CascadeLab/docs/PORTABLE_LEDGER.md`.

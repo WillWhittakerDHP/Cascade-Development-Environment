@@ -516,6 +516,25 @@ class CL03Directory(unittest.TestCase):
                 f = Path(td) / "docslib.py"; f.write_text("raise SystemExit(0)\n")
                 build.exec_verified(f, mm["tools/docslib.py"], "x")
 
+    def test_recheck_B4_I6_identifiers_must_belong_to_later_assembly_and_uses_conflict(self):
+        from cascadelab.directory import traces as tr
+        tpl = json.loads((ROOT / "examples" / "traces" / "T-CL03-INV-CORR-GRAPH.json").read_text())
+        ixs = [self.q.Index(self.nidx)]
+        bad = json.loads(json.dumps(tpl)); bad["later"]["assembly"] = "BookIII-provisional"
+        self.assertFalse(tr.validate(bad, ixs, env.n_root())["valid"])
+        bad = json.loads(json.dumps(tpl)); bad["later"]["identifiers"] = [bad["prior"][0]["name"]]
+        self.assertFalse(tr.validate(bad, ixs, env.n_root())["valid"])
+        class Fake:                                              # same name, other type, in a second assembly
+            id, status, stale = "Clash", "provisional", False
+            cites = []
+            decls = {"Cascade.Sufficiency.SuffOn": {"name": "Cascade.Sufficiency.SuffOn", "kind": "def", "module": "X",
+                     "typeHash": "1", "typeSha256": "x", "type": "Nat", "type_refs": [], "value_refs": [], "path": "X.lean",
+                     "line": 1, "doc": ""}}
+            modules = {}
+        u = self.q.uses("Cascade.Sufficiency.SuffOn", ixs + [Fake()])
+        self.assertEqual(sorted(u["CONFLICT_same_name_different_type"]), ["Clash", "N"])
+        self.assertEqual(len(u["per_assembly"]), 2)
+
     def test_later_assembly_extension_and_conflict(self):
         from cascadelab.directory import build
         fx = FIX / "cl03" / "later_book"
@@ -614,7 +633,7 @@ class CL03Ledger(unittest.TestCase):
             self.drawn(wd, td, "P1", "B1")
             bank.open_batch(wd, "B1")
             snap = Path(td) / "s.json"
-            ex = P.export(wd, snap)
+            ex = P.export(wd, snap, handoff=True)
             raw = snap.read_text()
             self.assertNotIn("Synthetic situation", raw)                       # no narratives in the snapshot
             self.assertIn("SYNTHETIC TEST LEDGER", raw)
@@ -1078,6 +1097,26 @@ class CL03Ledger(unittest.TestCase):
             self.assertIn("identical history through the checkpoint: True", p.stdout)
             self.assertIn("old copy refuses mutation (handed off)", p.stdout)
             self.assertIn("ok: reading frozen first", p.stdout)
+
+    def test_recheck_I3_only_a_handoff_restores_writable_and_duplicates_are_flagged(self):
+        from cascadelab.bank import portable as P
+        with tempfile.TemporaryDirectory() as td:
+            T = Path(td); main = T / "main"; bank.init_synthetic(main, n_cases=48)
+            P.export(main, T / "plain.json")
+            r = P.restore(T / "plain.json", T / "ref")
+            self.assertEqual(r["authority"], "read-only reference copy")
+            with self.assertRaises(SystemExit):
+                self.drawn(T / "ref", td, "PR", "BR")
+            P.export(main, T / "h.json", handoff=True)
+            P.restore(T / "h.json", T / "a")
+            P.restore(T / "h.json", T / "b")                          # the same handoff restored twice
+            self.drawn(T / "a", td, "PA", "BA", seed="same")
+            self.drawn(T / "b", td, "PB", "BB", seed="same")
+            P.export(T / "b", T / "b.json")
+            c = P.reconcile(T / "a", T / "b.json")
+            self.assertIn("duplicate_authority", {x["kind"] for x in c["conflicts"]})
+            P.export(T / "ref", T / "ref.json")                       # a re-export of a reference copy grants nothing
+            self.assertEqual(P.restore(T / "ref.json", T / "ref2")["authority"], "read-only reference copy")
 
     def test_rule_template_metadata_only(self):
         with tempfile.TemporaryDirectory() as td:

@@ -123,3 +123,14 @@ critic's reproducers are kept in `docs/critic_scripts/cl03/`; they carry absolut
 **Also found and repaired while repairing** (not reported by either reviewer): `nchecks` matched only the quoted
 form of Lean's sorry warning. Lean 4.35 prints backticks, so the `uses_sorry` check never fired under the pinned
 toolchain. It now matches both (`test_sorry_warning_detected_in_both_forms`).
+
+## Re-check disposition (critic re-check: `docs/RECHECK_CL03.md`)
+
+The critic re-ran its attacks against the repaired Lab. It confirmed B1–B3, I1, I2, I4, I5 and the minor items
+closed, and found B4, I3 and I6 only partly closed. Repairs:
+
+| Finding | Disposition | Test |
+|---|---|---|
+| B4 (new hole) | **Repaired.** A checked status now needs `later.assembly` to be a loaded index, every `later.identifiers` entry to be a declaration of that index, and no later identifier to be a prior: a trace can no longer claim an N declaration (or a prior) as its later result. | `test_recheck_B4_I6_…` |
+| I3 | **Repaired / qualified.** Only a snapshot exported with `--handoff` restores as writable main. Any other restore of main becomes a read-only reference copy (`reference_copy` event; mutation refused; a re-export grants nothing). Restoring the *same* handoff twice cannot be prevented by a file format; `reconcile` reports it as `duplicate_authority` and keeps every exposure. | `test_recheck_I3_…` |
+| I6 | **Repaired.** `uses` on a name declared with different types in two assemblies returns `CONFLICT_same_name_different_type` with a separate answer per assembly, never one silently. | `test_recheck_B4_I6_…` |
