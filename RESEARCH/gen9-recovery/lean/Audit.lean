@@ -5,6 +5,13 @@ import Gen9Recovery.KnowledgeDeterioration
 import Gen9Recovery.Matchings
 import Gen9Recovery.Statuses
 import Gen9Recovery.Introduction
+import Gen9Recovery.Discrimination
+import Gen9Recovery.PortSummary
+import Gen9Recovery.EvidenceSupports
+import Gen9Recovery.FiniteSupport
+import Gen9Recovery.Transfer
+import Gen9Recovery.LaterBooks
+import Gen9Recovery.Correspondences
 
 /-! Axiom audit of the Gen 9 recovery tree: every constant in namespace `Gen9Recovery` may depend only on
 `propext`, `Classical.choice`, `Quot.sound`.  A violation (including `sorryAx`) is an error. -/

@@ -1,0 +1,27 @@
+---
+id: G9R-E-14
+title: X-04 — when bearer-level organization stops being adequate: the adequacy trigger for interface incidence, stated with N's sufficiency and profile criteria
+kind: open-question
+status: open
+classification: genuine-opportunity
+books: placement-open
+origin: Owner
+origin_date: 2026-11-18
+gen9_sources: ["coverage/CROSS_BOOK_MAP.md:34-75,134-135", "commissions/InferenceCoverageSystem01/authority/OWNER_DIRECTION.md:96-100", "work/InferenceCoverageSystem01/review/STAGE1_ANSWER.md:197-242", "work/InferenceCoverageSystem01/review/STAGE2_REVIEW.md:95-104", "coverage/BOOK_II_MATRIX.md:212-244,460,475,489", "work/2March05/lean_candidate/CascadeGen9/Books/II/Routes.lean:127-137"]
+recovery_records: [E-40, E-34, E-42, E-04]
+n_evidence: [Cascade.Abstraction.nonidentifiable, Cascade.Agreement.factors_iff, Cascade.Substitution.indispensable_univ_iff, Cascade.Substitution.Replaceable, Cascade.Observation.Restates, Cascade.Excursion.Sealed, Cascade.Assembly.Amalg, Organization.Incidence.ShareM, Organization.Indispensable.two_perspectives_needed]
+recovery_lean: []
+depends_on: [G9R-E-09]
+importance: high
+---
+## Historical observation (Gen 9)
+Owner boundary (2026-11-18): bearer-level membership and relations currently suffice for the established Book II inquiries; interface incidence is deferred because no accepted case distinguishes organizations that agree at the bearer-relation level; reopen when location, position, interface evidence or another later concept does so, testing finer grain, incidence, relative position and other repairs "without presupposing which is required".
+Reviewer's operative trigger (proposed; Governor: not fired): reopen on (a) a non-vacuous **witness pair** on the record-qualified family — two complete accounts agreeing on every represented membership and relation but differing on an intended query, a qualification's effect or an admissible operation, with a declared finer description distinct from the represented one, premises evidenced independently of the answer, and not separable by a relation already in the vocabulary; (b) a bearer-level summary about to replace complete accounts loses an intended answer; (c) a later concept becomes a premise and separates accounts Book II identifies; (d) a stipulated threshold is challenged. Formal sentinel `BearerAdequate`, `GenuineWitness`, `genuineWitness_self` (vacuous when the finer description equals the represented one). A failed witness (CP10-X1) was vacuous by construction and used a thresholded metric. "No genuine witness" was a negative search over 15 sampled records, not a theorem; two pressure points (capped ends; a lens/sensor role) were never tested. Related: the adjacency candidate (`NoIntermediate`) was withdrawn; 2March08's proposed next obligation was to construct and warrant a second (interface) incidence; location/metric observations (X-05) were consequential in 7 of 10 sampled records and were reclassified a deferred lead (Owner direction: Book II is abstract organization).
+
+## Present assessment against Version N (2026-12-01)
+N keeps the Owner's boundary: "No physical fact is established; 'where' is not settled by design"; membership is not adjacency; no interface incidence, no adjacency, no metric. The boundary is therefore still live.
+What changed is that trigger (a)/(b) is now a theorem-shaped question instead of a search. A "bearer-level summary" is a view `v`; the trigger is failure of sufficiency: two admissible situations with the same view and different answers (`Cascade.Abstraction.nonidentifiable`; `Cascade.Agreement.factors_iff`). N's profile criterion makes it exact in the replacement form the reviewer wanted: the finer information is **indispensable** relative to all facts about the view iff some situation shares its view with a member of the family and answers differently (`Cascade.Substitution.indispensable_univ_iff`), "and such a witness defeats every grammar". Non-vacuity (Gen 9's `π' ≠ π`) is automatic: the witness is a pair of situations, not of descriptions. The "not separable by a relation already in the vocabulary" clause is the choice of grammar. Book II §8.2 already runs this test once (`Organization.Indispensable.two_perspectives_needed`).
+N also has the two structures an interface layer would have to beat: vertex-set interfaces with excursion summaries (`Cascade.Excursion.Sealed`) and readout interfaces with amalgamation (`Cascade.Assembly.Amalg`); and N observes that relation occurrences and wholes are "the same mathematics of incidence" (Book II §5), so a second incidence costs no new primitive.
+
+## Residual question and next discriminator
+The experiment Gen 9 specified and never ran, restated over N: fix the view `v` := (constituency, membership, reach atoms at the keys read) of an interpreted organization; for a candidate case, exhibit two situations with equal `v` and different answer to an intended question — then by `indispensable_univ_iff` bearer-level organization is inadequate for that question, and the comparison set (finer grain / second incidence / relative position / metric) is tested by asking which enlargement of the view restores sufficiency with the least added supply. The two untested pressure points (capped ends; lens/sensor role) are the first candidates. Constraint from the Owner: do not presuppose which repair is required; and a thresholded metric is not an organizational fact.

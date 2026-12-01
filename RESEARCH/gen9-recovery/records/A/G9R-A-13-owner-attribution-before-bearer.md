@@ -1,0 +1,28 @@
+---
+id: G9R-A-13
+title: Owner intention: reason about an attribution before knowing its bearer; what an observation must be given
+kind: opportunity
+status: partially-resolved
+classification: established-in-N
+books: [I, II]
+origin: Owner
+origin_date: 2026-11-16
+gen9_sources: ["commissions/MathTest08/authority/OWNER_DIRECTION.md:7-35", "commissions/MathTest08/basis/PRIOR_ART.md:1-28", "series/MathTest/MathTest08/workers/A/ACCOUNT_A.md:86-101", "series/MathTest/MathTest08/workers/B/ACCOUNT_B.md:81-112"]
+recovery_records: [H01, H04, H06]
+n_evidence: [Cascade.Reference.CorefOpen.coref_certain_bearer_open, Form.LeafClaim.holds_shared_imp_independent, Form.LeafClaimCases.Supply.witnesses_separate, Form.LeafClaimCases.Forced.identity_open, Cascade.Supply.absence_not_negative, Cascade.Supply.known_members_open, Cascade.Supply.completeness_closes, Cascade.PriorArt.Incomplete.certVal, Cascade.Correspondence.Incomplete.semanticAnswer_inconsistent, Cascade.Assembly.irect_iff, Cascade.unreferred_invisible]
+recovery_lean: []
+depends_on: [G9R-A-05, G9R-A-14]
+importance: high
+---
+## Historical observation (Gen 9)
+Owner (2026-11-16): "take seriously the possibility that Book I should start with observations and their content." "Leave dates, times, instruments, and other metadata out of the starting definition. Introduce additional structure when an inference earns the need for it." Ask "whether the candidate sets need to be given independently, whether they can be recovered from the admissible pairings, and which pairings come from the observation versus an interpretation of it." "One capability I particularly want is being able to reason about an attribution before knowing its bearer." Keep "the observed condition, the surface it is observed on, and competing accounts of its source distinct". "Plausibility, a successful compile by itself, and a prose judgment about elegance are insufficient evidence for choosing a foundation." Revision as recorded by the Governor: look first for mathematics Cascade can adopt (Scott information systems, Imieliński–Lipski, Heim, inquisitive semantics, Reiter).
+Steward workers. Existentially read atomic tokens do not entail joint attribution at one place; tokens sharing a place parameter do. With one marked variable "some bearer is both P and Q" is a sure answer; with two it is sure iff the domain has ≤ 1 bearer. "What a marked variable needs: a warrant that the two occurrences are one unknown. The formalism records that warrant; it does not supply it." Forgetting the interpretation index before forming joint assignments loses "one source for two marks"; forgetting after keeps it; recombining projections equals the union iff mixing-closed. Over all pairings the relation does not determine the candidate set; with no unpaired candidate its domain does. Unpaired candidate (excluded), absent subject (inconsistent fibre) and empty interpretation (inconsistent throughout) are three objects. Open coverage never entails absence; closed coverage does. Naive evaluation of a positive query is wrong on a one-element domain.
+
+## Present assessment against Version N (2026-12-01)
+The Owner's named capability is met in N at three levels: descriptions whose bearer is open with attributions and co-reference certain (`coref_certain_bearer_open`); claims quantifying over unnamed leaves of a holder, with one common leaf versus independent witnesses as different questions (`Form.LeafClaim.holds_shared_imp_independent`, `LeafClaimCases.Supply.witnesses_separate`, `Forced.identity_open`); and occurrences (one occurrence, one witness, one fitting). Open versus closed coverage is `Cascade.Supply.absence_not_negative`, `known_members_open`, `completeness_closes`; certain answers and their divergence on the empty family are `PriorArt.Incomplete.certVal`, `Correspondence.Incomplete.semanticAnswer_inconsistent`; the index-as-key recombination is `Assembly.irect_iff`. Prior art is taken first and stated source by source in `BOOK/PRIOR_ART.md` (Harel, Libkin, Groenendijk–Stokhof, inquisitive semantics, Riguet, Hall and others); Imieliński–Lipski is cited as related, not formalized; Scott, Heim and Reiter are absent (G9R-A-14, G9R-A-17).
+Residual against the Owner's text: (a) N's candidate lists are given independently and closed; the Owner asked whether they can be recovered from admissible pairings. Gen 9's answer (only when no candidate is unpaired) has no N counterpart, and N's own reserved list says bearers no description refers to are invisible (`Cascade.unreferred_invisible`; BOOK/GENERATED/reserved.md). (b) "the observed condition, the surface, and competing accounts of its source" as three kept-apart things: N has descriptions, bearers, attributions and policies; "competing accounts of a source" would be alternatives or listed families, with no dedicated construct. (c) Marked-variable table-level evaluation is unformalized in both generations.
+
+## Residual question and next discriminator
+1. Candidate recovery over N: for a reference input, which candidate lists are determined by the admissible family (image of `ref`)? Statement: the list is recoverable iff every listed candidate is denoted in some admissible interpretation. N's `Cascade.Supply.introduce_reopens` shows the list is otherwise real supply.
+2. A worked N input keeping condition / surface / source-account apart, with the source accounts as a listed family, to test whether N needs a dedicated construct (N technical/09 §9.3 asks for cases chosen before answers are seen).
+3. Naive-evaluation counterexample on a one-element domain: keep as a regression test for any future table-level procedure.

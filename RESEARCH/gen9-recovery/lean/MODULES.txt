@@ -6,3 +6,9 @@ Gen9Recovery.Matchings
 Gen9Recovery.Statuses
 Gen9Recovery.Introduction
 Gen9Recovery.Discrimination
+Gen9Recovery.PortSummary
+Gen9Recovery.EvidenceSupports
+Gen9Recovery.FiniteSupport
+Gen9Recovery.Transfer
+Gen9Recovery.LaterBooks
+Gen9Recovery.Correspondences

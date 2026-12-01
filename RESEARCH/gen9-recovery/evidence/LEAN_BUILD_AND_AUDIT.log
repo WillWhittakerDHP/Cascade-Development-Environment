@@ -1,0 +1,15 @@
+[ok] Gen9Recovery.NecessaryObservations
+[ok] Gen9Recovery.RepeatedChanges
+[ok] Gen9Recovery.FiniteViews
+[ok] Gen9Recovery.KnowledgeDeterioration
+[ok] Gen9Recovery.Matchings
+[ok] Gen9Recovery.Statuses
+[ok] Gen9Recovery.Introduction
+[ok] Gen9Recovery.Discrimination
+[ok] Gen9Recovery.PortSummary
+[ok] Gen9Recovery.EvidenceSupports
+[ok] Gen9Recovery.FiniteSupport
+[ok] Gen9Recovery.Transfer
+[ok] Gen9Recovery.LaterBooks
+[ok] Gen9Recovery.Correspondences
+AUDIT OK: 249 constants (166 theorems) in Gen9Recovery; axioms ⊆ [propext, Classical.choice, Quot.sound]

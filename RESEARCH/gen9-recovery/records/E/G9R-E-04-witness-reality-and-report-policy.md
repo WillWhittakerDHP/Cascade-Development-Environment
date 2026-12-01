@@ -1,0 +1,31 @@
+---
+id: G9R-E-04
+title: Witness reality — the failed `supports_real` field, its repair, and N's answer by report policies; presence versus attribution remains
+kind: limitation
+status: partially-resolved
+classification: established-in-N
+books: [I]
+origin: reviewer
+origin_date: 2026-11-20
+gen9_sources: ["work/Repeal_Checkpoints_Definitions01/review/STAGE2_REVIEW_RCD-E1.md:186-202,238-239", "work/Repeal_Checkpoints_Definitions01/lean/Accounts_RCD-A1.lean:342-484", "work/Repeal_Checkpoints_Definitions01/review/STAGE2_REVIEW_RCD-E2.md:178-242", "commissions/Repeal_Checkpoints_Definitions01/basis/evidence/CP03_GOVERNOR_ACCOUNT_historical.md:18,28", "commissions/Repeal_Checkpoints_Definitions01/COMMISSION.md:11,19-31"]
+recovery_records: [E-54, E-58, E-52, B-05]
+n_evidence: [Cascade.reportHolds, Cascade.Policy, Cascade.Reference.admissibleA_record_inert, Cascade.Reference.reportHolds_ifDenotes_not_strict, Cascade.Reference.strictA_forces_denotation, Cascade.Reference.CorefOpen.coref_certain_bearer_open, Cascade.Supply.Frame.record, Cascade.Supply.Frame.admit, Cascade.Supply.record_field_cases, Cascade.Supply.Frame.Matters, Cascade.Supply.same_record_two_readings, Cascade.Supply.absence_not_negative, Cascade.Answer.Status, Cascade.Support.recorded_iff_support, Cascade.unreferred_invisible, Cascade.uncandidate_unreferred]
+recovery_lean: []
+depends_on: [G9R-E-02]
+importance: high
+---
+## Historical observation (Gen 9)
+Owner requirement (meaning 2, and the "physical clarification" in the repeal commission): a witness describes a *real* physical condition; reality is not a demand that every formal possibility assert it; observations and reports are supplied, fallible, and distinct from formal consequences.
+**Failed formulation (RCD-A, Steward; defect found by reviewer G1–G3).** `WitnessSetting` carried a structure field `supports_real : ∀ w o b, Supports w o b → Real w o`. With the permissive interpretive law `Supports := fun _ _ _ => True` every condition is real in every situation, so no report can be false: an interpretive licence entailed physical fact. The companion claim "reality needs coverage" was false (one account, situation `true`, empty subjects: `Entailed F Real` holds, `JCovered F ()` fails).
+**Repair (RCD-A1).** `Real : World → Occ → Prop` with no built-in link; explicit premises `RealOnSupport`, `ReliableOn T G F` (every occurrence whose `Grounding ∈ {observed, reported, documented, stipulated, inferred}` lies in `G` is real throughout `F`), `JCovered`; theorems `real_entailed_of_jcovered`, `real_entailed_bearer_open`, `reality_without_coverage`, `report_without_coverage_mixed`, `coverage_without_law_not_real`.
+**Residual objections (RCD-E2 reviewer).** `ReliableOn` encodes its conclusion for a whole status class; `RealOnSupport` is global; under the law a false report can occur only where the occurrence is unborne. Earlier (CP03, B1-R36): coverage of a listed candidate is not presence; the value `none` conflates absence, an unlisted bearer and unattributed presence.
+
+## Present assessment against Version N (2026-12-01)
+N has no `Real` predicate and no support-implies-real link, so the RCD-A defect cannot be stated in it. What N does instead (Book I §3.2, §9.1, §15.5):
+- A condition is an attribute value `W.val a b` of a bearer in an interpretation; a report claims a value for whatever its description denotes; its force is the **policy of its source**: `record` imposes nothing (`Cascade.Reference.admissibleA_record_inert`), `ifDenotes` the claim if the description denotes, `strict` denotation and the claim (`Cascade.reportHolds`, `strictA_forces_denotation`, `reportHolds_ifDenotes_not_strict`). This matches RCD-A1 point for point: `report_without_coverage_mixed` ↔ the `record` policy field {yes, no, inapplicable}; `real_entailed_bearer_open` ↔ a strict report with an open referent (Book I §1.2; `CorefOpen.coref_certain_bearer_open`); `ReliableOn` ↔ choosing `strict` for a source.
+- Recording versus accepting, and "reading a report both ways" (`Cascade.Supply.Frame.record`, `.admit`, `record_field_cases`, `Frame.Matters`, `same_record_two_readings`) give a third act RCD lacked: keep the report's provenance, give it no weight, and compute whether it matters.
+- The reviewer's "encodes its conclusion" objection is answered by relocation, not removal: N says outright that a policy "is supplied, not discovered" and adds the scope report — premises tagged `recorded / justified / convention / hypothetical / unknown` (`Cascade.Answer.Status`), with "rests on added supply" characterized by supports (`Cascade.Support.recorded_iff_support`). So exclusion-by-evidence and exclusion-by-assumption are distinguishable in a reply (repair 2 of G9R-E-05).
+Differences that matter: (a) N's condition is always an attribute **of a bearer**, so the Gen 9 result `reality_without_coverage` (condition real, no bearer assigned) has no N form; "presence without attribution" (B1-R36) is exactly what N cannot say. With `ifDenotes` a description denoting nothing makes the claim vacuous; a bearer outside the candidate list "is not represented — a convention" (Book I §3.1); unreferred bearers are invisible (`Cascade.unreferred_invisible`, `uncandidate_unreferred`), and `GENERATED/reserved.md` lists bearer-level questions as open. (b) Policy is per source, not per report (technical §9.4 item 18, per-report retraction, is open). (c) Statuses are flat tags, like `Grounding`.
+
+## Residual question and next discriminator
+Presence versus attribution in N: can "the condition is real, its bearer is none of the listed candidates" be an admissible situation? Smallest construction: a placeholder candidate (a fresh bearer token standing for "something unlisted") added by `Cascade.Reference.admissibleA_addCandidate`; Lean target: under `strict`, with the placeholder listed, "the description denotes a listed non-placeholder bearer" is underdetermined while the claim stays determined — and compare with listing "nothing" (which under `strict` is excluded). If the Owner's "real condition" must survive when *no* bearer exists, N needs bearer-free attribute vocabulary; that is a proposal for adjudication (see eval_E, possible deficiencies), not a repair.
