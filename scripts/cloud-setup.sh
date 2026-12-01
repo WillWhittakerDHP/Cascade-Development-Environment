@@ -13,7 +13,9 @@ fetch=unattempted; up=unattempted; dirb=unattempted
 { echo "--- setup diagnostics $(date -u +%FT%TZ)"; echo "repo $repo @ $(git -C "$repo" rev-parse --short HEAD 2>/dev/null) on $(git -C "$repo" branch --show-current 2>/dev/null)"
   echo "user $(id -un) HOME=$HOME"; echo "gh: $(command -v gh || echo MISSING)  curl: $(command -v curl || echo MISSING)"
   echo "HTTPS_PROXY set: $([ -n "${HTTPS_PROXY:-${https_proxy:-}}" ] && echo yes || echo no)  GH_TOKEN set: $([ -n "${GH_TOKEN:-}" ] && echo yes || echo no)"
-  echo "api.github.com: $(curl -sS -o /dev/null -m 20 -w '%{http_code}' https://api.github.com/ 2>&1)"; } >> "$CASCADE_HOME/setup.log" 2>&1
+  echo "api.github.com: $(curl -sS -o /dev/null -m 20 -w '%{http_code}' https://api.github.com/ 2>&1)"
+  echo "api message: $(curl -sS -m 20 https://api.github.com/rate_limit 2>&1 | grep -m1 -E '"message"|"remaining"' | tr -d ' ')"
+  echo "public release URL: $(curl -sS -o /dev/null -m 20 -L -w '%{http_code}' "https://github.com/$(python3 -I -c "import json; v=json.load(open('$repo/VERSIONS.json'))['runtime']['release']; print(v['repository']+'/releases/download/'+v['tag'])")/BUNDLE.json" 2>&1)"; } >> "$CASCADE_HOME/setup.log" 2>&1
 if "$repo/scripts/fetch-runtime.sh" --minimal "$CASCADE_HOME/bundle" >> "$CASCADE_HOME/setup.log" 2>&1; then
   fetch=ok; log "runtime artifacts fetched and verified"
   if python3 -I -B "$repo/CascadeLab/bin/cascadelab" up --bundle "$CASCADE_HOME/bundle" --minimal >> "$CASCADE_HOME/setup.log" 2>&1; then

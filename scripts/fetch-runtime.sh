@@ -16,27 +16,34 @@ dest="${1:?DEST_DIR}"; mkdir -p "$dest"
 # refuses to send any request without one (acceptance run 2026-12-01-1: "fetch: unavailable" in 0 s). Claude's
 # GitHub proxy supplies the real credentials, so a non-secret placeholder is enough. It is never a real token; where
 # no such proxy exists the request simply fails (exit 3) as before.
-if [ -z "$from" ] && [ -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ]; then export GH_TOKEN=cascade-proxy-placeholder; fi
+# Only behind that proxy: sent directly to GitHub, the placeholder just earns "Bad credentials" (acceptance diagnostic).
+if [ -z "$from" ] && [ -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] && [ -n "${HTTPS_PROXY:-${https_proxy:-}}" ]; then
+  export GH_TOKEN=cascade-proxy-placeholder; fi
 read_v() { python3 -I -c "import json,sys; v=json.load(open('$here/VERSIONS.json')); print(eval(sys.argv[1]))" "$1"; }
 repo="$(read_v "v['runtime']['release']['repository']")"
 tag="$(read_v "v['runtime']['release']['tag']")"
 bundle_sha="$(read_v "v['runtime']['bundle_json_sha256']")"
-get() {  # get NAME -> $dest/NAME
-  local n="$1"
+get() {  # get NAME -> $dest/NAME   (digests are checked afterwards whichever route delivered the bytes)
+  local n="$1" id=""
   if [ -n "$from" ]; then cp "$from/$n" "$dest/$n"; return; fi
-  local id
-  if ! command -v gh >/dev/null 2>&1; then   # gh absent (e.g. an environment setup phase): plain HTTPS to the API
-    local api="https://api.github.com/repos/$repo/releases/tags/$tag"
-    id="$(curl -fsS -m 60 -H "Accept: application/vnd.github+json" "$api" 2>/dev/null | python3 -I -c "import json,sys; print(next((a['id'] for a in json.load(sys.stdin)['assets'] if a['name']==sys.argv[1]), ''))" "$n" 2>/dev/null || true)"
-    if [ -z "$id" ]; then echo "UNAVAILABLE: release $tag asset $n via HTTPS (no gh; private repository or no network)" >&2; exit 3; fi
-    curl -fsSL -m 1800 -H "Accept: application/octet-stream" "https://api.github.com/repos/$repo/releases/assets/$id" -o "$dest/$n.part" || { echo "UNAVAILABLE: download of $n failed" >&2; exit 3; }
+  if command -v gh >/dev/null 2>&1; then
+    id="$(gh api "repos/$repo/releases/tags/$tag" --jq ".assets[] | select(.name==\"$n\") | .id" 2>/dev/null || true)"
+    [[ "$id" =~ ^[0-9]+$ ]] || id=""      # an error body is not an asset id (acceptance diagnostic, 2026-12-01)
+    if [ -z "$id" ]; then
+      id="$(gh api "repos/$repo/releases" --jq ".[] | select(.tag_name==\"$tag\") | .assets[] | select(.name==\"$n\" and .state==\"uploaded\") | .id" 2>/dev/null | head -1 || true)"
+      [[ "$id" =~ ^[0-9]+$ ]] || id=""
+    fi
+    if [ -n "$id" ] && gh api -H "Accept: application/octet-stream" "repos/$repo/releases/assets/$id" > "$dest/$n.part" 2>/dev/null; then
+      mv "$dest/$n.part" "$dest/$n"; return
+    fi
+  fi
+  # No usable API access (an environment setup phase has no proxy and no credentials): the public download URL.
+  # Works only while the repository is public; a private repository cannot be reached here without a token.
+  if curl -fsSL -m 1800 "https://github.com/$repo/releases/download/$tag/$n" -o "$dest/$n.part" 2>/dev/null; then
     mv "$dest/$n.part" "$dest/$n"; return
   fi
-  id="$(gh api "repos/$repo/releases/tags/$tag" --jq ".assets[] | select(.name==\"$n\") | .id" 2>/dev/null || true)"
-  [ -n "$id" ] || id="$(gh api "repos/$repo/releases" --jq ".[] | select(.tag_name==\"$tag\") | .assets[] | select(.name==\"$n\" and .state==\"uploaded\") | .id" 2>/dev/null | head -1 || true)"
-  if [ -z "$id" ]; then echo "UNAVAILABLE: release $tag asset $n (missing release, or no authenticated access)" >&2; exit 3; fi
-  gh api -H "Accept: application/octet-stream" "repos/$repo/releases/assets/$id" > "$dest/$n.part" || { echo "UNAVAILABLE: download of $n failed" >&2; exit 3; }
-  mv "$dest/$n.part" "$dest/$n"
+  rm -f "$dest/$n.part"
+  echo "UNAVAILABLE: release $tag asset $n (no authenticated API access and no public download)" >&2; exit 3
 }
 t0=$(date +%s)
 get BUNDLE.json
