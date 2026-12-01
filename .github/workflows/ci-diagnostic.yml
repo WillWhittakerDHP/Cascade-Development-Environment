@@ -1,0 +1,15 @@
+name: CI diagnostic (CL-03; no third-party actions)
+on:
+  push:
+    branches: [cl03/ci-diagnostic]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "runner: $(uname -a)"; nproc; free -g; df -h / | tail -1
+          echo "python: $(python3 --version)"
