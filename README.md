@@ -1,17 +1,19 @@
 # Cascade Development Environment
 
-Cascade is a cumulative mathematical theory. This repository holds its reproducible foundations, research tools, experiments and working research memory. Start with the current question, then use the guidance and instruments that help answer it. Investigators are free to discover, disagree, be provisionally wrong and repair errors. The aim is mathematics we can understand, prove, use and challenge.
+Cascade is a cumulative mathematical theory. This repository holds its reproducible foundations, research tools, experiments and working research memory. Start with the full question and use the guidance and instruments that help investigate it. Broad, coherent, substantive exploration is the default. Investigators are free to discover, disagree, be provisionally wrong, connect ideas, revise foundations and repair errors. The aim is mathematics we can understand, prove, use and challenge.
 
 ## Current work: Book III, Phase A
 
-Continuing the ChatGPT discussion and commissioning role? Read the [managing-thread handoff](COMMISSIONS/BOOK_III_PHASE_A_HANDOFF.md), prepared after issuing A05 and A06.
+Continuing the ChatGPT discussion and commissioning role? Read the [revised managing-thread handoff](COMMISSIONS/BOOK_III_PHASE_A_HANDOFF.md) and [Will's original proposals](RESEARCH/BOOK_III_OWNER_PROPOSALS.md). **Will's latest direction replaces the earlier default of narrow commissions.** Short startup prompts and navigable files do not constrain the breadth of the research.
 
-**Two parallel commissions are issued with Will's approval on 2026-12-02.** Start from the assigned handoff and its brief; neither depends on the other's return.
+**Immediate work:** evaluate A05 and A06 against their issued briefs while reopening the broader questions they serve. Read the [original preparation questions](COMMISSIONS/B3-A01/preparation/Questions.md), [existing preparation mathematics](sources/BookIII-preparation/README.md) and [connected research fronts](RESEARCH/README.md). Will has authorized substantial parallel Phase A commissions where useful, including reconsideration of earlier Book III questions and earlier-book foundations. Narrow assignment scope is exceptional, warranted only when it is the only responsible route to further progress; explain the actual reason when that exception applies.
+
+**A05 and A06 were issued in parallel on 2026-12-02.** Their original handoffs remain the evidence for what was assigned. A06's current remit below has been rewritten to restore the requested breadth; the managing thread must transmit that direction or commission its continuation. Editing this page does not update an investigator's existing checkout.
 
 | Commission | Question and handoff |
 | --- | --- |
 | [B3-A05 — Exterior evidence and the conditions of an organized whole](COMMISSIONS/B3-A05/README.md) | What does an exterior observation warrant about hidden and whole conditions when differently typed parts obey supplied joint relations? `research/b3-a05-state-interfaces`. [Return PR #27](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/27) is received and awaiting mathematical review; the [handoff](COMMISSIONS/BOOK_III_PHASE_A_HANDOFF.md) pins its evidence. |
-| [B3-A06 — Observability, estimation and questions about hidden state](COMMISSIONS/B3-A06/README.md) | What established mathematics can we use, adapt or learn from, and which later obligations does it expose? `research/b3-a06-observability`; [source guide](COMMISSIONS/B3-A06/SOURCES.md) |
+| [B3-A06 — Observability, estimation and questions about hidden state](COMMISSIONS/B3-A06/README.md) | Learn these bodies of theory through their conceptual development, substantial mathematics and competing interpretations; develop connected Cascade mathematics and new questions. Original handoff: `research/b3-a06-observability`; [expanded source guide](COMMISSIONS/B3-A06/SOURCES.md). |
 
 **B3-A04 has a bounded mathematical review.** Read the [review](COMMISSIONS/B3-A04/REVIEW.md), then the [return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/8914598a2a5cd3e448e9df1b2705dffe07111e6a/COMMISSIONS/B3-A04/harel/README.md), [critic](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/8914598a2a5cd3e448e9df1b2705dffe07111e6a/COMMISSIONS/B3-A04/harel/CRITIC.md) and [PR #24](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/24). Its [approved brief](COMMISSIONS/B3-A04/README.md) records the assignment. The return connects one Harel configuration construction to inquiry and a guarded operation, with its interpretation supplied explicitly. Its mathematics remains provisional.
 
@@ -26,14 +28,15 @@ Will's [state-through-interfaces proposal](RESEARCH/records/R-20261202-state-thr
 | Purpose | Start here |
 | --- | --- |
 | Find live questions, opportunities or missing premises | [Research register](RESEARCH/README.md) |
-| Explore rivals, operations and interpretations | [Phase A advice](GUIDANCE/PHASE_A.md) |
+| Explore broad questions, theories, operations and interpretations | [Phase A advice](GUIDANCE/PHASE_A.md) |
+| Recover Will's proposals and the full preparation questions | [Original proposals](RESEARCH/BOOK_III_OWNER_PROPOSALS.md), [preparation questions](COMMISSIONS/B3-A01/preparation/Questions.md), [preparation mathematics](sources/BookIII-preparation/README.md) |
 | Integrate results and write a coherent book | [Phase B advice](GUIDANCE/PHASE_B.md) |
 | Run or inspect the available instruments | [CascadeLab capabilities](CascadeLab/CAPABILITIES.md) |
 | Set up a session or understand verification | [Environment and sessions](GUIDANCE/ENVIRONMENT.md) |
 | Handle sources, evidence, private records or adoption | [Source and evidence reference](GUIDANCE/SOURCE_AND_EVIDENCE.md) |
 | Find earlier assignments and returns | [Commissions](COMMISSIONS/) |
 
-The register is working research memory, not an adoption list. Consult the few entries that could change the experiment and update those whose evidence changes. Keep meaningful failures, counterexamples and unresolved premises visible. Established mathematics and earlier books are resources; historical novelty is not a research objective or a required assessment.
+The register is working research memory, not an adoption list. Follow consequential connections across its questions, earlier books and preparation material. Preserve original proposals, changed interpretations, meaningful failures, counterexamples, unresolved premises and newly opened opportunities. Learn established theories through their explanatory prose as well as formal results, and let that learning change the research questions. Historical novelty is not a research objective or a required assessment.
 
 ## Begin a session
 

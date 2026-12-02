@@ -1,10 +1,10 @@
 # Research guidance
 
-Start with the [current question](../README.md), then read selectively. These are practical resources, not a checklist or parallel policy.
+Start with the [current question](../README.md) and the Owner's full proposals, then follow the connected sources and questions that can deepen the inquiry. Broad, coherent, substantive exploration is the default. Concise navigation and startup prompts make that work easier to enter; they do not restrict its breadth or depth. These are practical resources, not a checklist or parallel policy.
 
 | Need | Guide |
 | --- | --- |
-| Test rival formulations, operations, meanings and cases | [Phase A — discovery](PHASE_A.md) |
+| Explore substantial questions, learn relevant theories, develop connected mathematics and test rival interpretations | [Phase A — discovery](PHASE_A.md) |
 | Integrate the mathematics and write the book | [Phase B — convergence](PHASE_B.md) |
 | Find or update opportunities and obligations | [Research register](../RESEARCH/README.md) |
 | Prepare a session or choose verification | [Environment](ENVIRONMENT.md) |
