@@ -164,6 +164,13 @@ class ResearchCheck(unittest.TestCase):
         self.assertIn('--base "$BASE_REF"', text)
         self.assertNotRegex(text, r"(?m)^\s+ref:")
 
+    def test_workflow_initializes_runner_path_only_during_execution(self):
+        text = (SCRIPT.parents[1] / ".github/workflows/research-lean.yml").read_text()
+        job_env = text.split("    env:\n", 1)[1].split("    steps:", 1)[0]
+        self.assertNotRegex(job_env, r"\$\{\{\s*runner\.")
+        self.assertIn('CASCADE_HOME=$RUNNER_TEMP/cascade-research', text)
+        self.assertIn('>> "$GITHUB_ENV"', text)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -24,7 +24,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      CASCADE_HOME: ${{ runner.temp }}/cascade-research
       GH_TOKEN: ${{ github.token }}
       BASE_REF: ${{ github.event.pull_request.base.sha || inputs.base || 'origin/main' }}
       FULL_CACHE: ${{ inputs.full || 'false' }}
@@ -36,6 +35,8 @@ jobs:
           # the research author branched before it existed. Push/dispatch use their ref.
           fetch-depth: 0
           persist-credentials: false
+      - name: Select the runner-local research cache
+        run: echo "CASCADE_HOME=$RUNNER_TEMP/cascade-research" >> "$GITHUB_ENV"
       - name: Research checker controls (no runtime download)
         run: python3 -I -B scripts/tests/research_lean_test.py
       - name: Research register structure (no mathematical standing checked)
