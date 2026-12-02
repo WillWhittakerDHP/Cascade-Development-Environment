@@ -1,8 +1,7 @@
 # Case-bank ledger: where it lives (not here)
 
 This repository intentionally contains **no ledger state**: no snapshots, `LEDGER.json`, opened stages, reader
-packets or bank archive. Exposure records and narratives must not live in material every agent can clone. A private
-repository is not per-file access control.
+packets or bank archive. Exposure records and narratives must not live in material every agent can clone, and this repository is public.
 
 ## The protected store (Owner-controlled, independent of the Mac)
 

@@ -110,6 +110,11 @@ parsing error would go undetected → register lookup `list --target 'Book III'`
 
 ## 8. Exposure (Owner attention)
 
+**Update (after CL-04):** the Owner has made the repository public by choice. The note below records the earlier
+window only; the material described is now public in any case. The boundary still in force: no case-bank or
+ledger material and no credentials in Git.
+
+
 The repository was public for a window on 2026-12-01 beginning 17:57:34Z; during it the N archive, CascadeLab, the
 runtime kit and (from 19:25Z) the release assets — including the compiled N build and closure — were downloadable.
 No credentials, bank archive, ledger snapshot or narratives were ever committed (checked: `.gitignore` rules, tree
