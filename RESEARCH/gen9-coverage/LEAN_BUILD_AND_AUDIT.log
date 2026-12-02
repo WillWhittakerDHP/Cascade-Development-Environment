@@ -1,0 +1,10 @@
+[ok] Gen9Coverage.ObservationCoverage
+[ok] Gen9Coverage.TestContract
+[ok] Gen9Coverage.KindsOfChange
+[ok] Gen9Coverage.Withdrawal
+[ok] Gen9Coverage.JointBearing
+[ok] Gen9Coverage.RegisterExpansion
+[ok] Gen9Coverage.Quantities
+[ok] Gen9Coverage.ChangeDescent
+[ok] Gen9Coverage.Concerns
+AUDIT OK: 115 constants (72 theorems) in Gen9Coverage; axioms ⊆ [propext, Classical.choice, Quot.sound]
