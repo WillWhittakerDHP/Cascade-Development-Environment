@@ -12,7 +12,7 @@ Will wants **advice, not governance**. Investigators and critics may experiment,
 
 ## Current state and first action
 
-The checked publication snapshot was `main` at `3f35f7a42d62546557c5a84c4080a3be93fa11c8`. [PR #26](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/26) published A06; [PR #25](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/25) published the A04 review and A05. No A05 or A06 return PR was present when this handoff was prepared. **Recheck the live repository before treating that status as current.** An issued commission does not establish that its investigator has started or finished.
+The checked publication snapshot was `main` at `3f35f7a42d62546557c5a84c4080a3be93fa11c8`. [PR #26](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/26) published A06; [PR #25](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/25) published the A04 review and A05. **A05 returned during handoff preparation and awaits mathematical review; A06 has no return PR in the checked snapshot. Recheck the live repository before treating that status as current.** An issued commission does not establish that its investigator has started or finished.
 
 | Independent track | Assignment and issued handoff |
 | --- | --- |
@@ -21,7 +21,9 @@ The checked publication snapshot was `main` at `3f35f7a42d62546557c5a84c4080a3be
 
 Each investigator works on a new branch and returns a PR to its own handoff. Neither waits for the other's return. Preserve their independent starting points; compare findings and reconcile overlapping record edits afterward.
 
-Read the two briefs and the linked research motivations, then orient Will briefly. If a return exists, read its actual explanation, critique, definitions and evidence before evaluating it. Otherwise, keep the issued questions in view, continue useful authorized review and follow Will's next direction. This handoff does not select an A07 or authorize a major Phase B assembly.
+**First substantive task: review A05.** [Return PR #27](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/27) is on `research/b3-a05-exterior-evidence`, received at `3559da1cc73d3a95e9812e4c0c7be7614f429560`. Start with its [explanation](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/3559da1cc73d3a95e9812e4c0c7be7614f429560/COMMISSIONS/B3-A05/exterior/README.md), [critique](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/3559da1cc73d3a95e9812e4c0c7be7614f429560/COMMISSIONS/B3-A05/exterior/CRITIC.md), and revised [Redundant.lean](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/3559da1cc73d3a95e9812e4c0c7be7614f429560/COMMISSIONS/B3-A05/exterior/Redundant.lean). `Drain.lean` is the preserved first construction. The return reports a whole-isolation answer with participating part conditions still open, an interface bridge whose obstruction depends on the chosen split, and explicit detection/test/alignment premises. The critic challenged the initial split, readout/target distinction and conjunctive whole; the lead reports replacing the model. **These are claims to assess, not conclusions already accepted by this manager.** Check the actual repairs and source-bound verification.
+
+Read the two briefs and the linked research motivations, then orient Will briefly. Help him understand and challenge A05 while keeping the independent A06 comparison available. Continue useful authorized review and follow his steering. This handoff does not select an A07 or authorize a major Phase B assembly.
 
 ## Exact mathematical foundation
 
