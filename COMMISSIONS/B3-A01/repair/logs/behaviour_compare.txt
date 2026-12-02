@@ -1,0 +1,5 @@
+tests/CaseBank.lean: N exit=0, output vs r1: identical (1381 lines)
+tests/ParitySetting.lean: N exit=0, output vs r1: identical (0 lines)
+tests/ImplicationRoute.lean: N exit=0, output vs r1: identical (0 lines)
+tests/ReplyScope.lean: N exit=0, output vs r1: identical (0 lines)
+tests/CellScope.lean: N exit=0, output vs r1: identical (0 lines)

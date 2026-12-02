@@ -1,0 +1,3 @@
+N: python3 -I tools/check_docs.py --examples exit=1 (no build present; the import of gen_docs happens first)
+./tools/__pycache__/gen_docs.cpython-313.pyc: FAILED
+N post-run: 373/374 OK

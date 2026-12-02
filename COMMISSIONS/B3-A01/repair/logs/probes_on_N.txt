@@ -1,0 +1,5 @@
+on N: r5_move_open_classes.lean exit=0 errors=0 
+on N: r5_uncalled_law.lean exit=0 errors=0 
+on N: r5_move_open_classes_INVERTED_b.lean exit=1 errors=1 lean:69:0: error
+on N: r6_split_condition.lean exit=0 errors=0 
+on N: r6_split_condition_INVERTED.lean exit=1 errors=1 lean:140:0: error

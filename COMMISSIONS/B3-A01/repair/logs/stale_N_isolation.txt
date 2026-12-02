@@ -1,0 +1,34 @@
+$ CASCADELAB_N=<candidate> cascadelab verify-n
+{
+ "root": "/home/claude/work/V/src",
+ "manifest": "/home/claude/work/V/src/NATIVE_MANIFEST.sha256",
+ "ok": false,
+ "checked": 0,
+ "manifest_sha256": "ced06e24e62c39021abd2d04b6de552426cfbddb186e5bd2b163001c83ce2187",
+ "error": "manifest digest differs from the exact N manifest",
+ "bad": [],
+ "missing": [],
+ "unlisted": []
+}
+exit=1
+
+$ CASCADELAB_N=<candidate> cascadelab dir check
+{
+ "indexes": [],
+ "why": "no index for the current N (run `dir build`)"
+}
+exit=3
+
+(the selected-N directory check is recorded with scripts/env.sh sourced in stale_N_isolation_envsh.txt; without it the Lab finds no pinned Lean on PATH)
+
+$ candidate kit: status (n-cache stamp bound to candidate key)
+ "n_cache_stamp": {
+  "key": "651dd779d8e2ca6f543718a47b222145612a2fde2d4c7b268225b215be8acf59",
+  "key_inputs": {
+   "n_manifest_sha256": "ced06e24e62c39021abd2d04b6de552426cfbddb186e5bd2b163001c83ce2187",
+--
+ "n_cache_key_expected": "651dd779d8e2ca6f543718a47b222145612a2fde2d4c7b268225b215be8acf59"
+}
+
+$ runtime 1.0.0 status on candidate project (expects N key)
+ "n_cache_key_expected": "b599a8bacccffdd454ea34c8cc960a74ac23d491ff33377bd058aecbcea9d695"

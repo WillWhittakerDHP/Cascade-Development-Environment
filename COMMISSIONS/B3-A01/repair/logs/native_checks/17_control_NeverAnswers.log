@@ -1,0 +1,10 @@
+controls/NeverAnswers.lean:48:84: error: Tactic `rfl` failed: Expected the goal to be a binary relation
+
+Hint: Reflexivity tactics can only be used on goals of the form `x ~ x` or `R x x`
+
+case refl
+x✝² : Unit
+x✝¹ : parityNever.Policy
+q : parityNever.Q
+x✝ : () = x✝²
+⊢ False

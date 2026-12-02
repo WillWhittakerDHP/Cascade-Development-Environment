@@ -1,0 +1,1381 @@
+== Part A: inference, open presentations, families, organizations, admitted requests
+ok   conflict, record (conflict_record)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      computed Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      via      ask, route polar/mentioned-descriptions; reference agrees
+ok   conflict, strict (conflict_strict)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.no))
+      computed Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.no))
+      via      ask, route polar/relevance-closure; reference agrees
+ok   joint 'exactly two' over F1 (pairwise_joint_core)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      computed Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      via      ask, route polar/relevance-closure; reference agrees
+ok   joint 'exactly two' over F2 (pairwise_joint_core)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.no))
+      computed Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.no))
+      via      ask, route polar/relevance-closure; reference agrees
+ok   Gas or Electric (disjunction_core)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      computed Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      via      ask, route polar/one-description; reference agrees
+ok   testimony, record (testimony_record)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := true })
+      computed Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := true })
+      via      ask, route polar/mentioned-descriptions; reference agrees
+ok   testimony, ifDenotes (testimony_ifDenotes)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := false, inap := true })
+      computed Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := false, inap := true })
+      via      ask, route polar/relevance-closure; reference agrees
+ok   testimony, strict (testimony_strict)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      computed Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      via      ask, route polar/relevance-closure; reference agrees
+ok   odd cycle: inconsistent family (cycle_noAdmissible)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.noAdmissible)
+      computed Cascade.Outcome.verdict (Cascade.Verdict.noAdmissible)
+      via      ask, route polar/relevance-closure; reference agrees
+ok   chain: open (chain_open)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      computed Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      via      ask, route polar/relevance-closure; reference agrees
+ok   annihilated Heater, support (annihilation_run)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      computed Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      via      ask, route polar/one-description; reference agrees
+ok   annihilated Heater, atom membership (annihilation_run)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.no))
+      computed Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.no))
+      via      ask, route polar/one-description; reference agrees
+ok   motor with breaker report (motor_breaker_run)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.no))
+      computed Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.no))
+      via      ask, route polar/relevance-closure; reference agrees
+ok   motor without the report (motor_breaker_run)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      computed Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      via      ask, route polar/relevance-closure; reference agrees
+ok   revision: retracting the source reopens (revision_run)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      computed Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      via      ask, route polar/mentioned-descriptions; reference agrees
+ok   qualification as parameter (qualification_filter_run)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      computed Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      via      ask, route polar/one-description; reference agrees
+ok   qualification as filter (qualification_filter_run)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      computed Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      via      ask, route polar/relevance-closure; reference agrees
+ok   a which question sent to the reference evaluator: an unsupported kind there (Reference.run_which_reason)
+      expected unsupportedQuestion
+      computed unsupportedQuestion
+      via      procedure Cascade.Reference.run (diagnostic); through ask the question is a which question (Part B)
+ok   a call of an unsupplied law: refused as out of scope (needs_outOfScope)
+      expected outOfScope
+      computed outOfScope
+      via      ask, validation
+ok   an input with an out-of-range report: refused as malformed (Reference.run_malformed_reason)
+      expected malformed
+      computed malformed
+      via      ask, validation
+ok   leaking pipe reaches the furnace? record
+      expected Form.Joint.JInput.JOut.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      computed Form.Joint.JInput.JOut.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      via      ask, route joint/progress
+ok   leaking pipe reaches the furnace? strict
+      expected Form.Joint.JInput.JOut.verdict (Cascade.Verdict.determined (Cascade.Ans.no))
+      computed Form.Joint.JInput.JOut.verdict (Cascade.Verdict.determined (Cascade.Ans.no))
+      via      ask, route joint/progress
+ok   two definite sources, jointly inconsistent
+      expected Form.Joint.JInput.JOut.verdict (Cascade.Verdict.noAdmissible)
+      computed Form.Joint.JInput.JOut.verdict (Cascade.Verdict.noAdmissible)
+      via      ask, route joint/progress
+ok   sink trap, valve unobserved: legitimate, unexcused and misclassified departures viable
+      expected [(Form.Joint.JInput.XRow.legitimate, Form.Joint.JInput.XStat.viable),
+ (Form.Joint.JInput.XRow.unexcused, Form.Joint.JInput.XStat.viable),
+ (Form.Joint.JInput.XRow.misclassified, Form.Joint.JInput.XStat.viable)]
+      computed [(Form.Joint.JInput.XRow.legitimate, Form.Joint.JInput.XStat.viable),
+ (Form.Joint.JInput.XRow.unexcused, Form.Joint.JInput.XStat.viable),
+ (Form.Joint.JInput.XRow.misclassified, Form.Joint.JInput.XStat.viable)]
+      via      procedure Form.Joint.JInput.varExplain (inquiry: explanations, not a verdict)
+ok   sink trap, valve observed: every departure legitimate
+      expected [(Form.Joint.JInput.XRow.legitimate, Form.Joint.JInput.XStat.viable),
+ (Form.Joint.JInput.XRow.unexcused, Form.Joint.JInput.XStat.excluded),
+ (Form.Joint.JInput.XRow.misclassified, Form.Joint.JInput.XStat.excluded)]
+      computed [(Form.Joint.JInput.XRow.legitimate, Form.Joint.JInput.XStat.viable),
+ (Form.Joint.JInput.XRow.unexcused, Form.Joint.JInput.XStat.excluded),
+ (Form.Joint.JInput.XRow.misclassified, Form.Joint.JInput.XStat.excluded)]
+      via      procedure Form.Joint.JInput.varExplain (inquiry: explanations, not a verdict)
+ok   does the sink drain? open under the exact contract
+      expected Form.Joint.JInput.ProgOut.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      computed Form.Joint.JInput.ProgOut.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      via      ask, route joint/progress
+ok   concealed circuit, interior unknown: underdetermined
+      expected Cascade.Standin.Outcome.underdetermined
+      computed Cascade.Standin.Outcome.underdetermined
+      via      ask, route standins/union
+ok   after excluding 2→1, bound 2: a determined no
+      expected Cascade.Standin.Outcome.determined false
+      computed Cascade.Standin.Outcome.determined false
+      via      ask, route standins/union
+ok   after evidence for 2→3→1: a determined yes
+      expected Cascade.Standin.Outcome.determined true
+      computed Cascade.Standin.Outcome.determined true
+      via      ask, route standins/union
+ok   inconsistent declarations: no admissible situation
+      expected Cascade.Standin.Outcome.noAdmissible
+      computed Cascade.Standin.Outcome.noAdmissible
+      via      ask, route standins/union
+ok   two alternatives, allowance 1: refused, not answered
+      expected Cascade.Standin.Outcome.refused 1
+      computed Cascade.Standin.Outcome.refused 1
+      via      ask, refused at the alternative allowance (alternatives := 1)
+ok   two alternatives, exact union: a determined no
+      expected Cascade.Standin.Outcome.determined false
+      computed Cascade.Standin.Outcome.determined false
+      via      ask, route standins/union
+ok   the same alternatives through the hull: inconclusive
+      expected Cascade.Standin.Outcome.inconclusive
+      computed Cascade.Standin.Outcome.inconclusive
+      via      procedure Cascade.Standin.askHull (one-sided; not an exact answer)
+ok   split on 2→1 and recombined: the unsplit answer
+      expected Cascade.Standin.Outcome.underdetermined
+      computed Cascade.Standin.Outcome.underdetermined
+      via      ask, route standins/union
+ok   correlated family: 'equal coordinates?' determined
+      expected Cascade.Listed.Verdict.determined true
+      computed Cascade.Listed.Verdict.determined true
+      via      procedure Cascade.Listed.eval (a listed family; not a setting)
+ok   product of its marginals: underdetermined
+      expected Cascade.Listed.Verdict.underdetermined
+      computed Cascade.Listed.Verdict.underdetermined
+      via      procedure Cascade.Listed.eval
+ok   coupled chain: first position determined through the coupling
+      expected [1]
+      computed [1]
+      via      procedure Cascade.Decomposition.proj (a decomposition tool; not a setting)
+ok   the same position without the coupling: 'is it 1?' underdetermined
+      expected Cascade.Listed.Verdict.underdetermined
+      computed Cascade.Listed.Verdict.underdetermined
+      via      procedure Cascade.Listed.eval
+ok   a blob and one of its subblobs have the same meaning (Hedge)
+      expected true
+      computed true
+      via      decision of the organization's meaning
+ok   yet 0 → 1 is an edge and 1 → 1 is not: edges are not a function of meanings
+      expected (true, false)
+      computed (true, false)
+      via      decision of edge membership
+ok   gated chain, k = 30: a route in every world
+      expected answered Cascade.Verdict.determined (Cascade.Ans.yes)
+      computed answered Cascade.Verdict.determined (Cascade.Ans.yes)
+      via      procedure Combined.Public.runT (the stage of route request/direct)
+ok   allowance one below the certificate: resource refusal, not an answer
+      expected Combined.Public.TOut.notCertified
+      computed Combined.Public.TOut.notCertified
+      via      procedure Combined.Public.runT (the stage of route request/direct)
+ok   the ¬A edge removed: underdetermined
+      expected answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }
+      computed answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }
+      via      procedure Combined.Public.runT (the stage of route request/direct)
+ok   bound below the chain length: a semantic no
+      expected answered Cascade.Verdict.determined (Cascade.Ans.no)
+      computed answered Cascade.Verdict.determined (Cascade.Ans.no)
+      via      procedure Combined.Public.runT (the stage of route request/direct)
+ok   reversed request on one-way edges: a semantic no
+      expected answered Cascade.Verdict.determined (Cascade.Ans.no)
+      computed answered Cascade.Verdict.determined (Cascade.Ans.no)
+      via      procedure Combined.Public.runT (the stage of route request/direct)
+ok   transposed supply: blocked at admission, not a no
+      expected Combined.Public.TOut.blocked
+      computed Combined.Public.TOut.blocked
+      via      procedure Combined.Public.runT (the stage of route request/direct)
+== Part B: the answering layer
+ok   one of ten descriptions over fourteen shared bearers: answered without search
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }
+      via      ask (no oracle: the unbudgeted reference search holds tens of thousands of states here)
+ok   the route that answered it
+      expected polar/one-description
+      computed polar/one-description
+      via      ask
+ok   co-reference among thirty descriptions: the mention route
+      expected polar/mentioned-descriptions
+      computed polar/mentioned-descriptions
+      via      ask
+ok   'is some description in region 1?': the unary-quantifier route
+      expected polar/unary-quantifier
+      computed polar/unary-quantifier
+      via      ask
+ok   a coupled family: the relevance closure answers
+      expected polar/relevance-closure
+      computed polar/relevance-closure
+      via      ask
+ok   the same under the strict policy, which has no fallback: the same route answers
+      expected polar/relevance-closure
+      computed polar/relevance-closure
+      via      askWith strict
+ok   state allowance 3: a resource refusal naming the stage and the allowance
+      expected resource reference search 3
+      computed resource reference search 3
+      via      askWith states := 3
+ok   … and answered under the default allowance
+      expected Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      computed Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      via      ask, route polar/relevance-closure; reference agrees
+ok   a which question through ask: the exact status of each description
+      expected [(0, Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })]
+      computed [(0, Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })]
+      via      ask, route which/status
+ok   the which route reports the allowance it was given, not 0
+      expected resource status search of description 0 1
+      computed resource status search of description 0 1
+      via      route which/status, allowance 1
+ok   a request: answered by the direct route
+      expected answered Cascade.Verdict.determined (Cascade.Ans.yes) by request/direct
+      computed answered Cascade.Verdict.determined (Cascade.Ans.yes) by request/direct
+      via      ask
+ok   work allowance below the certificate, strict: the direct route stops at its stage, the prepared closure answers
+      expected answered Cascade.Verdict.determined (Cascade.Ans.yes) by request/prepared-closure
+      computed answered Cascade.Verdict.determined (Cascade.Ans.yes) by request/prepared-closure
+      via      askWith strict, work := certificate - 1
+ok   … and with state allowance 1 as well: refused at both stages, not answered
+      expected refused: request/direct Cascade.Answer.Decline.resource, request/prepared-closure Cascade.Answer.Decline.resource
+      computed refused: request/direct Cascade.Answer.Decline.resource, request/prepared-closure Cascade.Answer.Decline.resource
+      via      askWith strict, work := certificate - 1, states := 1
+ok   … with the default policy, the prepared closure answers
+      expected answered Cascade.Verdict.determined (Cascade.Ans.yes) by request/prepared-closure
+      computed answered Cascade.Verdict.determined (Cascade.Ans.yes) by request/prepared-closure
+      via      askWith work := certificate - 1
+ok   transposed supply through ask: a missing meaning from every route
+      expected refused: request/direct Cascade.Answer.Decline.missingMeaning, request/prepared-closure Cascade.Answer.Decline.missingMeaning, request/prepared Cascade.Answer.Decline.missingMeaning
+      computed refused: request/direct Cascade.Answer.Decline.missingMeaning, request/prepared-closure Cascade.Answer.Decline.missingMeaning, request/prepared Cascade.Answer.Decline.missingMeaning
+      via      ask
+ok   every coverage class has a witness that classifies to it
+      expected true
+      computed true
+      via      the accounts of the settings on Cascade.Answer.Examples.witnesses
+ok   every answering or covering claim passes its live class test on the witness
+      expected true
+      computed true
+      via      the class test of each claimed route, under the default policy, on Cascade.Answer.Examples.witnesses
+ok   two descriptions, one bearer: the possible description counts
+      expected [2]
+      computed [2]
+      via      procedure Cascade.DescriptionCount.possibleCounts (not a question of ask)
+ok   a coupled family: the enumeration's counts, not the interval's
+      expected [0, 2]
+      computed [0, 2]
+      via      procedure Cascade.DescriptionCount.possibleCounts
+ok   listed organizations: is the splice energized? (splice_energized_listed)
+      expected answered Cascade.Verdict.determined (Cascade.Ans.yes) by orgs/listed
+      computed answered Cascade.Verdict.determined (Cascade.Ans.yes) by orgs/listed
+      via      ask
+ok   listed organizations: is the splice inside the wall cavity? (splice_inside_listed)
+      expected answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by orgs/listed
+      computed answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by orgs/listed
+      via      ask
+ok   listed organizations: a question naming a blob beyond the ports is refused by validation
+      expected refused by validation: Cascade.Answer.Decline.malformed
+      computed refused by validation: Cascade.Answer.Decline.malformed
+      via      ask
+ok   open presentation: does 2 reach 2 in one step? (Pd_route_verdict)
+      expected answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by presentation/boolean
+      computed answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by presentation/boolean
+      via      ask
+ok   open presentation: does part 5 or part 6 exist? (Pd_either_verdict)
+      expected answered Cascade.Verdict.determined (Cascade.Ans.yes) by presentation/boolean
+      computed answered Cascade.Verdict.determined (Cascade.Ans.yes) by presentation/boolean
+      via      ask
+ok   open presentation: a question naming an undeclared referent is refused by validation
+      expected refused by validation: Cascade.Answer.Decline.malformed
+      computed refused by validation: Cascade.Answer.Decline.malformed
+      via      ask
+ok   coupled fan 10×6: is description 0 in Gas?
+      expected Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      computed Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      via      ask, route polar/relevance-closure; reference agrees
+ok   … and the route
+      expected polar/relevance-closure
+      computed polar/relevance-closure
+      via      ask
+ok   a contradiction outside the closure: the separated guard finds it
+      expected Cascade.Outcome.verdict (Cascade.Verdict.noAdmissible)
+      computed Cascade.Outcome.verdict (Cascade.Verdict.noAdmissible)
+      via      ask, route polar/relevance-closure; reference agrees
+ok   does bearer 0 exist? (an existence coupling the question reads)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      computed Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      via      ask, route polar/relevance-closure; reference agrees
+ok   a law call in a free family: in Gas or not
+      expected Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      computed Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      via      ask, route polar/relevance-closure; reference agrees
+ok   … answered by
+      expected polar/relevance-closure
+      computed polar/relevance-closure
+      via      ask
+ok   a nested quantifier over a coupled family: the description that must refer co-refers with itself
+      expected Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      computed Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      via      ask, route polar/relevance-closure; reference agrees
+ok   a qualified quantifier: some description that refers is in Gas (w_qualified)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      computed Cascade.Outcome.verdict (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+      via      ask, route polar/qualified-quantifier; reference agrees
+ok   … answered by
+      expected polar/qualified-quantifier
+      computed polar/qualified-quantifier
+      via      ask
+ok   an empty qualification: every is vacuously yes (w_qualified)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      computed Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      via      ask, route polar/qualified-quantifier; reference agrees
+ok   state allowance 3: the closure declines at its allowance, naming its stage
+      expected polar/relevance-closure resource closure search (answer block or separated guard) 3
+      computed polar/relevance-closure resource closure search (answer block or separated guard) 3
+      via      askWith states := 3
+ok   the strict policy with state allowance 3: refused, the closure route last, at its allowance
+      expected polar/relevance-closure resource closure search (answer block or separated guard) 3
+      computed polar/relevance-closure resource closure search (answer block or separated guard) 3
+      via      askWith strict, states := 3
+ok   direct-shaped request: the counted direct route answers
+      expected answered Cascade.Verdict.determined (Cascade.Ans.yes) by request/direct
+      computed answered Cascade.Verdict.determined (Cascade.Ans.yes) by request/direct
+      via      askWith; prepared reference oracle: Cascade.Verdict.determined (Cascade.Ans.yes)
+ok   negated request, both gate edges: no in every world
+      expected answered Cascade.Verdict.determined (Cascade.Ans.no) by request/prepared-closure
+      computed answered Cascade.Verdict.determined (Cascade.Ans.no) by request/prepared-closure
+      via      askWith; prepared reference oracle: Cascade.Verdict.determined (Cascade.Ans.no)
+ok   negated request, one gate edge: open
+      expected answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by request/prepared-closure
+      computed answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by request/prepared-closure
+      via      askWith; prepared reference oracle: Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }
+ok   'does some description reach the far end?' (quantified)
+      expected answered Cascade.Verdict.determined (Cascade.Ans.yes) by request/prepared-closure
+      computed answered Cascade.Verdict.determined (Cascade.Ans.yes) by request/prepared-closure
+      via      askWith; prepared reference oracle: Cascade.Verdict.determined (Cascade.Ans.yes)
+ok   'does no referring description reach it?' over a free fan
+      expected answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by request/prepared-closure
+      computed answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by request/prepared-closure
+      via      askWith; prepared reference oracle: Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }
+ok   quantified request over a coupled fan
+      expected answered Cascade.Verdict.determined (Cascade.Ans.yes) by request/prepared-closure
+      computed answered Cascade.Verdict.determined (Cascade.Ans.yes) by request/prepared-closure
+      via      askWith; prepared reference oracle: Cascade.Verdict.determined (Cascade.Ans.yes)
+ok   strict policy: the prepared closure answers without a fallback
+      expected answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by request/prepared-closure
+      computed answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by request/prepared-closure
+      via      askWith; prepared reference oracle: Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }
+ok   an empty admissible family: noAdmissible is an answer
+      expected answered Cascade.Verdict.noAdmissible by request/prepared-closure
+      computed answered Cascade.Verdict.noAdmissible by request/prepared-closure
+      via      askWith; prepared reference oracle: Cascade.Verdict.noAdmissible
+ok   a presupposition that may fail: inapplicable is a possible answer
+      expected answered Cascade.Verdict.underdetermined { yes := false, no := true, inap := true } by request/prepared-closure
+      computed answered Cascade.Verdict.underdetermined { yes := false, no := true, inap := true } by request/prepared-closure
+      via      askWith; prepared reference oracle: Cascade.Verdict.underdetermined { yes := false, no := true, inap := true }
+ok   strict, state allowance 1, coupled fan: refused at the allowance, never answered
+      expected refused: request/direct Cascade.Answer.Decline.outsideClass, request/prepared-closure Cascade.Answer.Decline.resource
+      computed refused: request/direct Cascade.Answer.Decline.outsideClass, request/prepared-closure Cascade.Answer.Decline.resource
+      via      askWith strict, states := 1
+ok   default, state allowance 1: the fallback also stops at its allowance
+      expected refused: request/direct Cascade.Answer.Decline.outsideClass, request/prepared-closure Cascade.Answer.Decline.resource, request/prepared Cascade.Answer.Decline.resource
+      computed refused: request/direct Cascade.Answer.Decline.outsideClass, request/prepared-closure Cascade.Answer.Decline.resource, request/prepared Cascade.Answer.Decline.resource
+      via      askWith states := 1
+ok   no meaning supplied: a missing meaning, never underdetermined
+      expected refused: request/direct Cascade.Answer.Decline.outsideClass, request/prepared-closure Cascade.Answer.Decline.missingMeaning, request/prepared Cascade.Answer.Decline.missingMeaning
+      computed refused: request/direct Cascade.Answer.Decline.outsideClass, request/prepared-closure Cascade.Answer.Decline.missingMeaning, request/prepared Cascade.Answer.Decline.missingMeaning
+      via      ask
+ok   a table supplied for a link slot: a defective supply (arity), a missing meaning
+      expected refused: request/direct Cascade.Answer.Decline.outsideClass, request/prepared-closure Cascade.Answer.Decline.missingMeaning, request/prepared Cascade.Answer.Decline.missingMeaning
+      computed refused: request/direct Cascade.Answer.Decline.outsideClass, request/prepared-closure Cascade.Answer.Decline.missingMeaning, request/prepared Cascade.Answer.Decline.missingMeaning
+      via      ask
+ok   a malformed input: refused by validation
+      expected refused by validation: Cascade.Answer.Decline.malformed
+      computed refused by validation: Cascade.Answer.Decline.malformed
+      via      ask
+ok   an undeclared description as a slot argument: refused by validation
+      expected refused by validation: Cascade.Answer.Decline.outOfScope
+      computed refused by validation: Cascade.Answer.Decline.outOfScope
+      via      ask
+ok   an undeclared description in the request's own presupposition: refused by validation
+      expected refused by validation: Cascade.Answer.Decline.outOfScope
+      computed refused by validation: Cascade.Answer.Decline.outOfScope
+      via      ask
+ok   junction 3 of unsettled existence: yes, no and inapplicable possible, each witnessed
+      expected underdetermined [yes, no, inapplicable] by standins/union
+      computed underdetermined [yes, no, inapplicable] by standins/union
+      via      ask
+ok   an endpoint present in no completion: inapplicable, not no
+      expected determined Cascade.Ans.inapplicable by standins/union
+      computed determined Cascade.Ans.inapplicable by standins/union
+      via      ask
+ok   an anonymous slot named: refused by validation (no identity across completions)
+      expected refused by validation: Cascade.Answer.Decline.outOfScope
+      computed refused by validation: Cascade.Answer.Decline.outOfScope
+      via      ask
+ok   inconsistent declarations, unsettled endpoint: no admissible situation
+      expected noAdmissible by standins/union
+      computed noAdmissible by standins/union
+      via      ask
+ok   a gated edge, the valve unconstrained: yes and no
+      expected underdetermined [yes, no] by standins/union
+      computed underdetermined [yes, no] by standins/union
+      via      ask
+ok   the alternative's worlds: valve open
+      expected determined Cascade.Ans.yes by standins/union
+      computed determined Cascade.Ans.yes by standins/union
+      via      ask
+ok   the alternative's worlds: valve closed
+      expected determined Cascade.Ans.no by standins/union
+      computed determined Cascade.Ans.no by standins/union
+      via      ask
+ok   correlated: the edge only where the valve is closed, none where it is open
+      expected determined Cascade.Ans.no by standins/union
+      computed determined Cascade.Ans.no by standins/union
+      via      ask
+ok   … the product of the same marginals: yes is possible
+      expected underdetermined [yes, no] by standins/union
+      computed underdetermined [yes, no] by standins/union
+      via      ask
+ok   gated edges without a world input: a missing meaning, not an answer
+      expected refused: [(standins/union, Cascade.Answer.Decline.missingMeaning)]
+      computed refused: [(standins/union, Cascade.Answer.Decline.missingMeaning)]
+      via      ask
+ok   a world input with no admissible world: no admissible situation
+      expected noAdmissible by standins/union
+      computed noAdmissible by standins/union
+      via      ask
+ok   state allowance 0 for the world search: refused at the allowance
+      expected refused: [(standins/union, Cascade.Answer.Decline.resource)]
+      computed refused: [(standins/union, Cascade.Answer.Decline.resource)]
+      via      askWith states := 0
+ok   two alternatives, alternative allowance 1: refused at the allowance
+      expected refused: [(standins/union, Cascade.Answer.Decline.resource)]
+      computed refused: [(standins/union, Cascade.Answer.Decline.resource)]
+      via      askWith alternatives := 1
+ok   'vents outdoors' as a constraint, contract [2, 3]: adequate (Form.JointSlotsDemo.jc_routes)
+      expected Cascade.Verdict.determined (Cascade.Ans.no) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.no) by joint/completion-relative
+      via      ask
+ok   … contract [1, 3]: the supplied formula has a verdict, the meaning is unresolved (jc_not_invariant)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (unresolved meaning, open at [("vents outdoors", [2])]; the answers [Cascade.Ans.no] hold under one completion-relative reading and not under another)
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (unresolved meaning, open at [("vents outdoors", [2])]; the answers [Cascade.Ans.no] hold under one completion-relative reading and not under another)
+      via      ask
+ok   … a one-connection meaning against a contract fixing two: unfaithful on the stratum (jc_routes)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("vents outdoors", [2])], where it matters on the potential-admission stratum)
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("vents outdoors", [2])], where it matters on the potential-admission stratum)
+      via      ask
+ok   an open member realizing only answers forced elsewhere: adequate, not pointwise (jb_not_pointwise)
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      via      ask
+ok   … the neighbouring question: unresolved, naming the contested answer (jb_routes)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (unresolved meaning, open at [("vents", [2])]; the answers [Cascade.Ans.no] hold under one completion-relative reading and not under another)
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (unresolved meaning, open at [("vents", [2])]; the answers [Cascade.Ans.no] hold under one completion-relative reading and not under another)
+      via      ask
+ok   faithful only on the family it admits: unfaithful, never the circular verdict (self_filtering_rejected)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("S", [0])], where it matters on the potential-admission stratum)
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("S", [0])], where it matters on the potential-admission stratum)
+      via      ask
+ok   … the meaning faithful on the stratum: yes or no (self_routes)
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      via      ask
+ok   one rule, a varying extension, no family-fixed reading: adequate (var_rule_not_fixed)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   every rule agrees, a reference-dependent reading does not: a conservative refusal (rv_conservative)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (unresolved meaning, open at [("S", [0])]; the answers [Cascade.Ans.yes] hold under one completion-relative reading and not under another)
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (unresolved meaning, open at [("S", [0])]; the answers [Cascade.Ans.yes] hold under one completion-relative reading and not under another)
+      via      ask
+ok   a constraint slot without a meaning: an obligation, never an answer
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (obligations [Form.Joint.JInput.JNeed.meaning "vents outdoors"])
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (obligations [Form.Joint.JInput.JNeed.meaning "vents outdoors"])
+      via      ask
+ok   a constraint slot without a contract: adequacy cannot be assessed
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (no contract for [vents outdoors])
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (no contract for [vents outdoors])
+      via      ask
+ok   a contract naming an argument the instance lacks: an unusable contract
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (unusable contract at [("vents outdoors", [2])])
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (unusable contract at [("vents outdoors", [2])])
+      via      ask
+ok   the collar–pipe connection observed absent: the slot is forced false, an adequate empty family
+      expected Cascade.Verdict.noAdmissible by joint/completion-relative
+      computed Cascade.Verdict.noAdmissible by joint/completion-relative
+      via      ask
+ok   a constraint slot over an undeclared description: refused by validation
+      expected refused by validation: Cascade.Answer.Decline.malformed
+      computed refused by validation: Cascade.Answer.Decline.malformed
+      via      ask
+ok   a question slot with slot-free constraints: the pointwise route refuses, the exact analysis certifies (jbq_routes)
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      via      ask
+ok   a slot-free condition packaged with the slot in one constraint: the same stratum, certified (packaging_routes)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   … the same conditions listed separately: certified, with the same verdict (packaging_routes)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   breaker or junction 3, named: yes or inapplicable (readings_differ)
+      expected underdetermined [yes, inapplicable] by standins/union
+      computed underdetermined [yes, inapplicable] by standins/union
+      via      ask
+ok   breaker or junction 3, candidates: determined yes (readings_differ)
+      expected determined Cascade.Ans.yes by standins/candidates
+      computed determined Cascade.Ans.yes by standins/candidates
+      via      ask
+ok   a single unsettled source (junction 3 has no edge to the receptacle), named: no or inapplicable
+      expected underdetermined [no, inapplicable] by standins/union
+      computed underdetermined [no, inapplicable] by standins/union
+      via      ask
+ok   … candidates: the same (singletons_agree)
+      expected underdetermined [no, inapplicable] by standins/candidates
+      computed underdetermined [no, inapplicable] by standins/candidates
+      via      ask
+ok   endpoints known present, candidates: as named (present_agree)
+      expected determined Cascade.Ans.yes by standins/candidates
+      computed determined Cascade.Ans.yes by standins/candidates
+      via      ask
+ok   an empty source list, named: no (empty_sources)
+      expected determined Cascade.Ans.no by standins/union
+      computed determined Cascade.Ans.no by standins/union
+      via      ask
+ok   an empty source list, candidates: inapplicable (empty_sources)
+      expected determined Cascade.Ans.inapplicable by standins/candidates
+      computed determined Cascade.Ans.inapplicable by standins/candidates
+      via      ask
+ok   a target present in no completion, candidates: inapplicable, not no (absent_target)
+      expected determined Cascade.Ans.inapplicable by standins/candidates
+      computed determined Cascade.Ans.inapplicable by standins/candidates
+      via      ask
+ok   targets {absent slot, receptacle}, named: inapplicable (mixed_targets)
+      expected determined Cascade.Ans.inapplicable by standins/union
+      computed determined Cascade.Ans.inapplicable by standins/union
+      via      ask
+ok   targets {absent slot, receptacle}, candidates: yes (mixed_targets)
+      expected determined Cascade.Ans.yes by standins/candidates
+      computed determined Cascade.Ans.yes by standins/candidates
+      via      ask
+ok   duplicated candidates change nothing (duplicates)
+      expected determined Cascade.Ans.yes by standins/candidates
+      computed determined Cascade.Ans.yes by standins/candidates
+      via      ask
+ok   inconsistent declarations, candidates: no admissible member (empty_family)
+      expected noAdmissible by standins/candidates
+      computed noAdmissible by standins/candidates
+      via      ask
+ok   correlated alternatives, named: yes or inapplicable (correlated)
+      expected underdetermined [yes, inapplicable] by standins/union
+      computed underdetermined [yes, inapplicable] by standins/union
+      via      ask
+ok   correlated alternatives, candidates: yes or no (correlated)
+      expected underdetermined [yes, no] by standins/candidates
+      computed underdetermined [yes, no] by standins/candidates
+      via      ask
+ok   a gated edge, the valve unconstrained, candidates: yes and no
+      expected underdetermined [yes, no] by standins/candidates
+      computed underdetermined [yes, no] by standins/candidates
+      via      ask
+ok   … the alternative's worlds with the valve open: determined yes
+      expected determined Cascade.Ans.yes by standins/candidates
+      computed determined Cascade.Ans.yes by standins/candidates
+      via      ask
+ok   … correlated: the edge only where the valve is closed: determined no
+      expected determined Cascade.Ans.no by standins/candidates
+      computed determined Cascade.Ans.no by standins/candidates
+      via      ask
+ok   gated edges without a world input, candidates: a missing meaning (gated_unsupplied)
+      expected refused: [(standins/candidates, Cascade.Answer.Decline.missingMeaning)]
+      computed refused: [(standins/candidates, Cascade.Answer.Decline.missingMeaning)]
+      via      ask
+ok   a world input with no admissible world, candidates: no admissible member
+      expected noAdmissible by standins/candidates
+      computed noAdmissible by standins/candidates
+      via      ask
+ok   state allowance 0 for the world search, candidates: refused at the allowance
+      expected refused: [(standins/candidates, Cascade.Answer.Decline.resource)]
+      computed refused: [(standins/candidates, Cascade.Answer.Decline.resource)]
+      via      askWith states := 0
+ok   two alternatives, alternative allowance 1, candidates: refused at the allowance (allowance)
+      expected refused: [(standins/candidates, Cascade.Answer.Decline.resource)]
+      computed refused: [(standins/candidates, Cascade.Answer.Decline.resource)]
+      via      askWith alternatives := 1
+ok   an anonymous slot named as a candidate: refused by validation
+      expected refused by validation: Cascade.Answer.Decline.outOfScope
+      computed refused by validation: Cascade.Answer.Decline.outOfScope
+      via      ask
+== Part C: equivalent constraint lists; execution
+ok   resolution of two clauses beside the slot: as the separate listing (packaging_classes)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   De Morgan form of the packaged conjunction (packaging_classes)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   the separate listing reordered (packaging_classes)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   the packaged conjunction with the attribute repeated (packaging_classes)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   S ∧ ¬S: no member under any reading, an adequate empty family (inconsistent_routes)
+      expected Cascade.Verdict.noAdmissible by joint/completion-relative
+      computed Cascade.Verdict.noAdmissible by joint/completion-relative
+      via      ask
+ok   … ff beside S: the same (inconsistent_routes)
+      expected Cascade.Verdict.noAdmissible by joint/completion-relative
+      computed Cascade.Verdict.noAdmissible by joint/completion-relative
+      via      ask
+ok   a presupposition that fails everywhere: inapplicable, not noAdmissible (noAdmissible_not_inapplicable)
+      expected Cascade.Verdict.determined (Cascade.Ans.inapplicable) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.inapplicable) by joint/completion-relative
+      via      ask
+ok   an idle slot T ∨ ¬T whose supplied meaning leaves its contract: no effect (idle_routes)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   … without the idle slot (idle_routes)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   the slot written at description 0 (occ_routes)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   … at description 1, which refers where 0 does (occ_routes)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   two slots, T unfaithful where S fails: refused, naming T alone (two_slots, culprits_two_slots)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("T", [0])], where it matters on the potential-admission stratum)
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("T", [0])], where it matters on the potential-admission stratum)
+      via      ask
+ok   … T supplied faithfully: yes or no (two_slots)
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      via      ask
+ok   … neither slot with an effect: yes or no whatever T means (two_slots)
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      via      ask
+ok   the packaged list with the meaning ff on the same stratum: refused (pack_unfaithful)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("S", [0])], where it matters on the potential-admission stratum)
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("S", [0])], where it matters on the potential-admission stratum)
+      via      ask
+ok   the circular meaning, trivial question: its verdict agrees, still refused (agreement_not_faithfulness)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("S", [0])], where it matters on the potential-admission stratum)
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("S", [0])], where it matters on the potential-admission stratum)
+      via      ask
+ok   a meaning outside what any faithful reading admits: refused, never noAdmissible (restricted_projection_misses)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("S", [0])], where it matters on the potential-admission stratum)
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("S", [0])], where it matters on the potential-admission stratum)
+      via      ask
+ok   a question slot beside an idle constraint slot: as without it (jbq_idle_routes)
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      via      ask
+ok   a binary tree of disequalities, 63 descriptions, listed breadth-first: answered
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/relevance-closure
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/relevance-closure
+      via      ask
+ok   … the same constraints reversed: the same answer
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/relevance-closure
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/relevance-closure
+      via      ask
+ok   which over a free fan of 12 descriptions: every status, by the closure route
+      expected 12 statuses, each yes or no
+      computed 12 statuses, each yes or no
+      via      ask
+ok   nine descriptions pairwise distinct over nine bearers, work allowance 1000000: refused at counted work by both searches
+      expected refused: polar/relevance-closure resource (closure search (answer block or separated guard): counted work, 1000000), polar/reference resource (reference search: counted work, 1000000)
+      computed refused: polar/relevance-closure resource (closure search (answer block or separated guard): counted work, 1000000), polar/reference resource (reference search: counted work, 1000000)
+      via      askWith work := 1000000
+ok   an input where the closure holds 104 states and the reference 62: under allowance 64 the reference fallback answers
+      expected Cascade.Verdict.determined (Cascade.Ans.no) by polar/reference
+      computed Cascade.Verdict.determined (Cascade.Ans.no) by polar/reference
+      via      askWith states := 64
+ok   … the strict policy, without the fallback, refuses it
+      expected refused: polar/relevance-closure resource (closure search (answer block or separated guard), 64)
+      computed refused: polar/relevance-closure resource (closure search (answer block or separated guard), 64)
+      via      askWith strict, states := 64
+ok   a flat organization of 3200 atomic blobs: validated and answered
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/one-description
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/one-description
+      via      ask
+ok   … with two atomic blobs placing the same bearer: refused by validation, not answered
+      expected refused by validation: Cascade.Answer.Decline.malformed
+      computed refused by validation: Cascade.Answer.Decline.malformed
+      via      ask
+ok   the same 3200-blob input checked once, then asked two questions: the replies of ask
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/one-description; Cascade.Verdict.determined (Cascade.Ans.no) by polar/one-description
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/one-description; Cascade.Verdict.determined (Cascade.Ans.no) by polar/one-description
+      via      CheckedInput.askPolar
+ok   … the mutated organization has no checked input
+      expected none
+      computed none
+      via      Input.checked
+ok   … over the checked organization, a constraint naming blob 3300 is refused by the remaining checks
+      expected none
+      computed none
+      via      CheckedOrg.input
+ok   the binary tree, 255 descriptions, listed breadth-first: answered
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/relevance-closure
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/relevance-closure
+      via      ask
+ok   … the same constraints in a shuffled order: the same answer
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/relevance-closure
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/relevance-closure
+      via      ask
+ok   a 63-description tree listed breadth-first as the rest of the input, beside the question: answered
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/relevance-closure
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by polar/relevance-closure
+      via      ask
+ok   which over the fan with one coupling: every status, by the closure route
+      expected 12 statuses by which/status
+      computed 12 statuses by which/status
+      via      ask
+ok   … under the strict policy: the same
+      expected 12 statuses by which/status
+      computed 12 statuses by which/status
+      via      askWith strict
+ok   which over eight pairwise distinct descriptions, allowance 100: refused by the closure and the reference fallback
+      expected refused: which/status resource (status search of description 0, 100), which/reference resource (status search of description 0, 100)
+      computed refused: which/status resource (status search of description 0, 100), which/reference resource (status search of description 0, 100)
+      via      askWith states := 100
+ok   a containment cycle: refused by validation (compiled acyclicity check)
+      expected refused by validation: Cascade.Answer.Decline.malformed
+      computed refused by validation: Cascade.Answer.Decline.malformed
+      via      ask
+== Part D: the supply a joint question needs; diagnostics; boundaries
+ok   T contracted, no meaning, not written: yes (supply_needed_not_written)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   … T written idle (T ∨ ¬T), still no meaning: yes, its meaning is not needed (supply_needed_not_written)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   … the instances it needs: S at the referent alone (supply_needed_not_written)
+      expected [("S", [0])]
+      computed [("S", [0])]
+      via      procedure Form.Joint.JInput.neededInsts
+ok   … the written gate of the listed standard: refused for want of T's meaning (supply_needed_not_written)
+      expected Form.Joint.JInput.SlotAdqOut.blocked [Form.Joint.JInput.JNeed.meaning "T"]
+      computed Form.Joint.JInput.SlotAdqOut.blocked [Form.Joint.JInput.JNeed.meaning "T"]
+      via      procedure Form.Joint.JInput.listedAdequacy (written gate)
+ok   … T idle in a De Morgan form, repeated and placed first: yes (supply_needed_presentations)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   … T idle with neither meaning nor contract: yes (supply_needed_presentations)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   … T idle beside an inconsistent list: an adequate empty family (supply_needed_empty_inapplicable)
+      expected Cascade.Verdict.noAdmissible by joint/completion-relative
+      computed Cascade.Verdict.noAdmissible by joint/completion-relative
+      via      ask
+ok   … T idle, a presupposition failing everywhere: inapplicable (supply_needed_empty_inapplicable)
+      expected Cascade.Verdict.determined (Cascade.Ans.inapplicable) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.inapplicable) by joint/completion-relative
+      via      ask
+ok   S needed, no meaning: an obligation, never false (needed_supply_refused, needed_supply_not_false)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (obligations [Form.Joint.JInput.JNeed.meaning "S"])
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (obligations [Form.Joint.JInput.JNeed.meaning "S"])
+      via      ask
+ok   S needed, no contract (needed_supply_refused)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (no contract for [S])
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (no contract for [S])
+      via      ask
+ok   S needed, a contract naming an argument its instance lacks (needed_supply_refused)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (unusable contract at [("S", [0])])
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (unusable contract at [("S", [0])])
+      via      ask
+ok   T idle, its meaning reading an untyped membership: yes, the type content is not needed (pipe_routes)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   … T needed: refused for the type content its meaning reads (pipe_routes)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (obligations [Form.Joint.JInput.JNeed.typeContent 0 "Pipe"])
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (obligations [Form.Joint.JInput.JNeed.typeContent 0 "Pipe"])
+      via      ask
+ok   an idle conjunct naming an undeclared description: refused by validation (malformed_written_form)
+      expected refused by validation: Cascade.Answer.Decline.malformed
+      computed refused by validation: Cascade.Answer.Decline.malformed
+      via      ask
+ok   … without it: yes (malformed_written_form)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   an idle untyped membership: refused, a need from no slot judged as written (membership_written_form)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (obligations [Form.Joint.JInput.JNeed.typeContent 0 "Pipe"])
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (obligations [Form.Joint.JInput.JNeed.typeContent 0 "Pipe"])
+      via      ask
+ok   … without it: yes (membership_written_form)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   an idle role reading without its binding: refused for the binding (role_written_form)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (obligations [Form.Joint.JInput.JNeed.binding 0 "Pipe"])
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (obligations [Form.Joint.JInput.JNeed.binding 0 "Pipe"])
+      via      ask
+ok   … with the binding supplied: yes (role_written_form)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   … a role reading outside its type: refused by validation (role_written_form)
+      expected refused by validation: Cascade.Answer.Decline.malformed
+      computed refused by validation: Cascade.Answer.Decline.malformed
+      via      ask
+ok   the culprits of two slots, by the analysis: T alone (culprits_two_slots)
+      expected Form.Joint.JInput.SlotAdqOut.unfaithful [("T", [0])]
+      computed Form.Joint.JInput.SlotAdqOut.unfaithful [("T", [0])]
+      via      procedure Form.Joint.JInput.slotAdequacy
+ok   the idle slot's supply discarded: the same answer (discard_idle_supply)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   an idle slot supplied against its contract: answered; the data is not globally faithful (idle_rival_refuses)
+      expected Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      computed Cascade.Verdict.determined (Cascade.Ans.yes) by joint/completion-relative
+      via      ask
+ok   T needed only under readings S's contract excludes, supplied outside its contract: refused, conservatively (conservative_unfaithful)
+      expected refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("T", [0])], where it matters on the potential-admission stratum)
+      computed refused: joint/progress Cascade.Answer.Decline.outsideClass, joint/completion-relative Cascade.Answer.Decline.missingMeaning (the supplied meaning leaves its contract at [("T", [0])], where it matters on the potential-admission stratum)
+      via      ask
+ok   … T supplied within its contract: underdetermined (needed_not_contract_relative)
+      expected Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      computed Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by joint/completion-relative
+      via      ask
+== Part E: families of finite relational structures
+ok   incidence: do wholes 10 and 11 overlap? two open tuples (Incidence.overlap_extremal)
+      expected answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by relational/extremal
+      computed answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by relational/extremal
+      via      ask
+ok   incidence: is every participant of 10 one of 11? mixed polarity (Incidence.included_refused_then_enumerated)
+      expected answered Cascade.Verdict.determined (Cascade.Ans.no) by relational/enumerated
+      computed answered Cascade.Verdict.determined (Cascade.Ans.no) by relational/enumerated
+      via      ask
+ok   incidence: overlap under 'participant 2 is in exactly one whole' (Incidence.constrained_overlap)
+      expected answered Cascade.Verdict.determined (Cascade.Ans.no) by relational/enumerated
+      computed answered Cascade.Verdict.determined (Cascade.Ans.no) by relational/enumerated
+      via      ask
+ok   incidence: … each open tuple still possible under the constraint (Incidence.constrained_overlap)
+      expected answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by relational/enumerated
+      computed answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by relational/enumerated
+      via      ask
+ok   incidence: both tuples supplied as known: overlap determined (Incidence.supply_variation)
+      expected answered Cascade.Verdict.determined (Cascade.Ans.yes) by relational/extremal
+      computed answered Cascade.Verdict.determined (Cascade.Ans.yes) by relational/extremal
+      via      ask
+ok   incidence: both tuples removed from the open list: overlap determined false (Incidence.supply_variation)
+      expected answered Cascade.Verdict.determined (Cascade.Ans.no) by relational/extremal
+      computed answered Cascade.Verdict.determined (Cascade.Ans.no) by relational/extremal
+      via      ask
+ok   incidence: mixed polarity with an open-tuple allowance of 1: refused at the allowance (Incidence.over_allowance)
+      expected refused: [relational/listed Cascade.Answer.Decline.outsideClass, relational/extremal Cascade.Answer.Decline.outsideClass, relational/implication Cascade.Answer.Decline.outsideClass, relational/enumerated Cascade.Answer.Decline.resource]
+      computed refused: [relational/listed Cascade.Answer.Decline.outsideClass, relational/extremal Cascade.Answer.Decline.outsideClass, relational/implication Cascade.Answer.Decline.outsideClass, relational/enumerated Cascade.Answer.Decline.resource]
+      via      askWith openTuples := 1
+ok   incidence: a whole where a participant is expected: refused by validation (wellTyped)
+      expected refused by validation: Cascade.Answer.Decline.malformed
+      computed refused by validation: Cascade.Answer.Decline.malformed
+      via      ask
+ok   ternary: a pairwise projection is determined (Ternary.projections_do_not_determine)
+      expected answered Cascade.Verdict.determined (Cascade.Ans.yes) by relational/listed
+      computed answered Cascade.Verdict.determined (Cascade.Ans.yes) by relational/listed
+      via      ask
+ok   ternary: T(1,1,1) is open although every projection is determined (Ternary.projections_do_not_determine)
+      expected answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by relational/listed
+      computed answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by relational/listed
+      via      ask
+ok   correlation: R(a,b) ↔ R(b,a) when the tuples go together (Correlation.atomic_fields_equal_joint_differs)
+      expected answered Cascade.Verdict.determined (Cascade.Ans.yes) by relational/listed
+      computed answered Cascade.Verdict.determined (Cascade.Ans.yes) by relational/listed
+      via      ask
+ok   correlation: … when exactly one holds (Correlation.atomic_fields_equal_joint_differs)
+      expected answered Cascade.Verdict.determined (Cascade.Ans.no) by relational/listed
+      computed answered Cascade.Verdict.determined (Cascade.Ans.no) by relational/listed
+      via      ask
+ok   correlation: R(a,b) has the same field in both families (Correlation.atomic_fields_equal_joint_differs)
+      expected answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by relational/listed
+      computed answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by relational/listed
+      via      ask
+ok   mixed polarity: R(a) ↔ R(b) with both tuples open: extremal declines, enumeration answers (MixedPolarity.mixed_polarity_counterexample)
+      expected answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by relational/enumerated
+      computed answered Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } by relational/enumerated
+      via      ask
+== Part F: the implication route; leaf claims; route questions through a split; supplied structural relations; tree families
+ok   implication: R(0) ↔ R(1), R(1) → S(2), S(2) impossible: R(0)? (Implication.Excluded.carries_exclusion)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.RelationalRoute.implication)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.RelationalRoute.implication)
+      via      ask
+ok   implication: S(2) known, S(2) → R(1), R(0) ↔ R(1): R(0)? (Implication.Forced.carries_fact)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.RelationalRoute.implication)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.RelationalRoute.implication)
+      via      ask
+ok   implication: R(0) known, R(0) → R(1), R(1) impossible: no admissible situation (Implication.Guard.no_admissible)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.RelationalRoute.implication)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.RelationalRoute.implication)
+      via      ask
+ok   implication: given ¬R(0), S(1)? under R(0) → S(1): one-sided class (Implication.OneSided.answered)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := true })
+  (Cascade.Answer.RelationalRoute.implication)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := true })
+  (Cascade.Answer.RelationalRoute.implication)
+      via      ask
+ok   implication: R(0) ↔ R(1)? under R(0) ↔ R(1): crossing, enumeration answers (Implication.Invisible.mixed_sees)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.RelationalRoute.enumerated)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.RelationalRoute.enumerated)
+      via      ask
+ok   implication: R(0) ∧ ¬S(1)? under R(0) → S(1): crossing, enumeration answers (Implication.Crossing.refused_rightly)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.RelationalRoute.enumerated)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.RelationalRoute.enumerated)
+      via      ask
+ok   implication: … under an open-tuple allowance of one: refused, every route with its reason (relationalImplication_declines_iff)
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.allDeclined
+    [(Cascade.Answer.RelationalRoute.listed, Cascade.Answer.Decline.outsideClass "class test failed"),
+     (Cascade.Answer.RelationalRoute.extremal, Cascade.Answer.Decline.outsideClass "class test failed"),
+     (Cascade.Answer.RelationalRoute.implication, Cascade.Answer.Decline.outsideClass "class test failed"),
+     (Cascade.Answer.RelationalRoute.enumerated, Cascade.Answer.Decline.resource "open tuples" 1)])
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.allDeclined
+    [(Cascade.Answer.RelationalRoute.listed, Cascade.Answer.Decline.outsideClass "class test failed"),
+     (Cascade.Answer.RelationalRoute.extremal, Cascade.Answer.Decline.outsideClass "class test failed"),
+     (Cascade.Answer.RelationalRoute.implication, Cascade.Answer.Decline.outsideClass "class test failed"),
+     (Cascade.Answer.RelationalRoute.enumerated, Cascade.Answer.Decline.resource "open tuples" 1)])
+      via      askWith openTuples := 1
+ok   implication: without constraints the extremal route answers first (extremal_within_implication)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.RelationalRoute.extremal)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.RelationalRoute.extremal)
+      via      ask
+ok   implication: a constant of no sort: refused by validation (wellTyped)
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid
+    (Cascade.Answer.Decline.malformed "a question or constraint formula is not well typed"))
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid
+    (Cascade.Answer.Decline.malformed "a question or constraint formula is not well typed"))
+      via      ask
+ok   leaf: some leaf of the run reaches the drain and the furnace (Supply.shared_verdict)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.LeafClaimRoute.extremal)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.LeafClaimRoute.extremal)
+      via      ask
+ok   leaf: some leaf reaches the drain and some leaf the furnace (Supply.independent_verdict)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.LeafClaimRoute.extremal)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.LeafClaimRoute.extremal)
+      via      ask
+ok   leaf: a leaf of the whole is forced to reach the drain (Forced.leaf_forced)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.LeafClaimRoute.extremal)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.LeafClaimRoute.extremal)
+      via      ask
+ok   leaf: … which part it lies in stays open (Forced.identity_open)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.LeafClaimRoute.extremal)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.LeafClaimRoute.extremal)
+      via      ask
+ok   leaf: every leaf of an unsettled holder reaches the drain: yes, no or inapplicable (Idle.std_verdict)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := true })
+  (Cascade.Answer.LeafClaimRoute.extremal)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := true })
+  (Cascade.Answer.LeafClaimRoute.extremal)
+      via      ask
+ok   leaf: … asked without presupposition: yes or no (Idle.bare_verdict)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.LeafClaimRoute.extremal)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.LeafClaimRoute.extremal)
+      via      ask
+ok   leaf: every leaf of the whole reaches the drain: decided by a restricted top (Absent.verdict)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.LeafClaimRoute.extremal)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.LeafClaimRoute.extremal)
+      via      ask
+ok   leaf: an unresolved presentation, decided by its resolved alternatives (Mislead.bottom_misleads)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.LeafClaimRoute.extremal)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.LeafClaimRoute.extremal)
+      via      ask
+ok   leaf: a negated claim: refused as unsupported, the named gap leaf-body (Mislead.negation_refused)
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.allDeclined
+    [(Cascade.Answer.LeafClaimRoute.extremal,
+      Cascade.Answer.Decline.unsupported
+        "the body is neither positive existential nor a universal claim over a positive existential matrix")])
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.allDeclined
+    [(Cascade.Answer.LeafClaimRoute.extremal,
+      Cascade.Answer.Decline.unsupported
+        "the body is neither positive existential nor a universal claim over a positive existential matrix")])
+      via      ask
+ok   leaf: a presentation with no completion: no admissible situation (LocalCases.Incompatible.no_admissible)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.LeafClaimRoute.extremal)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.LeafClaimRoute.extremal)
+      via      ask
+ok   leaf: a declaration mentions an undeclared referent: refused by validation
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid
+    (Cascade.Answer.Decline.malformed
+      "malformed declarations: an undeclared referent is mentioned, containment is insane or non-terminating, or a part has two declared wholes"))
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid
+    (Cascade.Answer.Decline.malformed
+      "malformed declarations: an undeclared referent is mentioned, containment is insane or non-terminating, or a part has two declared wholes"))
+      via      ask
+ok   leaf: a presupposed holder that is not declared: refused by validation
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid
+    (Cascade.Answer.Decline.outOfScope
+      "a presupposed holder, quantified holder or route endpoint is not a declared referent"))
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid
+    (Cascade.Answer.Decline.outOfScope
+      "a presupposed holder, quantified holder or route endpoint is not a declared referent"))
+      via      ask
+ok   leaf: an unbound leaf variable: refused by validation
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid (Cascade.Answer.Decline.outOfScope "a leaf variable is unbound"))
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid (Cascade.Answer.Decline.outOfScope "a leaf variable is unbound"))
+      via      ask
+ok   split: two excursions, both known: yes, inside the split (Sequence.both_known)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.SplitRoute.inside)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.SplitRoute.inside)
+      via      ask
+ok   split: one excursion allowed: no (Sequence.one_allowed)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.SplitRoute.inside)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.SplitRoute.inside)
+      via      ask
+ok   split: both allowed: yes or no (Sequence.both_allowed)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SplitRoute.inside)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SplitRoute.inside)
+      via      ask
+ok   split: an inside endpoint of unsettled existence: the inside route declines it, the whole answers the presupposition-free reading (UnsettledEndpoint.local_declines, exact_eq)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SplitRoute.whole)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SplitRoute.whole)
+      via      ask
+ok   split: a remote inconsistency: no admissible situation (Remote.no_admissible)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.SplitRoute.inside)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.SplitRoute.inside)
+      via      ask
+ok   split: an unresolved presentation where yes is possible: the inside route declines, the whole answers (Unresolved.determined_yes_or)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.SplitRoute.whole)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.SplitRoute.whole)
+      via      ask
+ok   split: … the inside route's own decline on it (askLocal_answers needs a resolved presentation)
+      expected Cascade.Answer.RouteOut.decline
+  (Cascade.Answer.Decline.unsupported
+    "yes is possible; the presentation is not resolved, so whether no is possible is not decided here.  If a known connection is attached to a closed whole, split the attachment into exact alternatives (askAlts).  If instead existence is unsettled where it matters (a known connection to a referent of unsettled existence, or a settled closed whole whose parts are all of unsettled existence), splitting cannot help: supply existence evidence (establish / normalize)")
+      computed Cascade.Answer.RouteOut.decline
+  (Cascade.Answer.Decline.unsupported
+    "yes is possible; the presentation is not resolved, so whether no is possible is not decided here.  If a known connection is attached to a closed whole, split the attachment into exact alternatives (askAlts).  If instead existence is unsettled where it matters (a known connection to a referent of unsettled existence, or a settled closed whole whose parts are all of unsettled existence), splitting cannot help: supply existence evidence (establish / normalize)")
+      via      procedure Cascade.Answer.splitInsideExec (the procedure of split/inside)
+ok   split: an endpoint outside the split: outside the inside class, the whole answers (Reentry.global_eq)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SplitRoute.whole)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SplitRoute.whole)
+      via      ask
+ok   split: … the inside route's class test fails on it
+      expected false
+      computed false
+      via      procedure Cascade.Answer.splitInsideCls (the class test of split/inside)
+ok   split: an ill-declared presentation: refused by validation
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid
+    (Cascade.Answer.Decline.malformed
+      "malformed declarations: an undeclared referent is mentioned, containment is insane or non-terminating, or a part has two declared wholes"))
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid
+    (Cascade.Answer.Decline.malformed
+      "malformed declarations: an undeclared referent is mentioned, containment is insane or non-terminating, or a part has two declared wholes"))
+      via      ask
+ok   split: an undeclared endpoint: refused by validation
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid (Cascade.Answer.Decline.outOfScope "an endpoint is not a declared referent"))
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid (Cascade.Answer.Decline.outOfScope "an endpoint is not a declared referent"))
+      via      ask
+ok   supplied: an incidence table leaves the room open (room_run)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   supplied: a listed family of two suppliers: the extended question is open (varying_run)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   supplied: … under the extending table alone it is determined (extended_run)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   supplied: an interval, two relevant open entries, allowance 2 (interval_run)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      askWith openEntries := 2
+ok   supplied: … allowance 1: refused at the allowance (interval_run)
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.allDeclined
+    [(Cascade.Answer.SuppliedRoute.evaluator, Cascade.Answer.Decline.resource "relevant open entries" 1)])
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.allDeclined
+    [(Cascade.Answer.SuppliedRoute.evaluator, Cascade.Answer.Decline.resource "relevant open entries" 1)])
+      via      askWith openEntries := 1
+ok   supplied: an empty listed family: no admissible situation (refusals)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   supplied: an inconsistent constraint: no admissible situation (refusals)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   supplied: a table about an undeclared whole: refused as malformed (refusals)
+      expected malformed
+      computed malformed
+      via      ask
+ok   supplied: an interval with an entry known but not possible: refused as malformed (refusals)
+      expected malformed
+      computed malformed
+      via      ask
+ok   supplied: members declaring other wholes: refused as malformed (refusals)
+      expected malformed
+      computed malformed
+      via      ask
+ok   supplied: a law that is not supplied: a missing meaning (refusals)
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid
+    (Cascade.Answer.Decline.missingMeaning "the question calls a law that is not supplied, or with another arity"))
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid
+    (Cascade.Answer.Decline.missingMeaning "the question calls a law that is not supplied, or with another arity"))
+      via      ask
+ok   supplied: an undeclared whole: out of scope (refusals)
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid
+    (Cascade.Answer.Decline.outOfScope
+      "the question mentions an undeclared description or whole, or an unbound variable"))
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid
+    (Cascade.Answer.Decline.outOfScope
+      "the question mentions an undeclared description or whole, or an unbound variable"))
+      via      ask
+ok   tree: a leaf of the shared witness is open over {0, 1, 2} (Witness.correlated)
+      expected Cascade.Answer.Out.answered (Cascade.Listed.Verdict.underdetermined [0, 1, 2]) (Cascade.Answer.TreeRoute.localField)
+      computed Cascade.Answer.Out.answered (Cascade.Listed.Verdict.underdetermined [0, 1, 2]) (Cascade.Answer.TreeRoute.localField)
+      via      ask
+ok   tree: … evidence at the witness determines it (Witness.correlated)
+      expected Cascade.Answer.Out.answered (Cascade.Listed.Verdict.determined 2) (Cascade.Answer.TreeRoute.localField)
+      computed Cascade.Answer.Out.answered (Cascade.Listed.Verdict.determined 2) (Cascade.Answer.TreeRoute.localField)
+      via      ask
+ok   tree: a leaf of a star of six leaves (Star.large_family_small_messages)
+      expected Cascade.Answer.Out.answered (Cascade.Listed.Verdict.underdetermined [0, 1]) (Cascade.Answer.TreeRoute.localField)
+      computed Cascade.Answer.Out.answered (Cascade.Listed.Verdict.underdetermined [0, 1]) (Cascade.Answer.TreeRoute.localField)
+      via      ask
+ok   tree: … evidence at the root determines every leaf (Star.evidence_at_root)
+      expected Cascade.Answer.Out.answered (Cascade.Listed.Verdict.determined 0) (Cascade.Answer.TreeRoute.localField)
+      computed Cascade.Answer.Out.answered (Cascade.Listed.Verdict.determined 0) (Cascade.Answer.TreeRoute.localField)
+      via      ask
+ok   tree: nonempty local values, no admissible assignment: no admissible situation (Witness.empty_detected)
+      expected Cascade.Answer.Out.answered (Cascade.Listed.Verdict.noAdmissible) (Cascade.Answer.TreeRoute.localField)
+      computed Cascade.Answer.Out.answered (Cascade.Listed.Verdict.noAdmissible) (Cascade.Answer.TreeRoute.localField)
+      via      ask
+ok   tree: a path that names no node: refused by validation (treeLocalField_declines_iff)
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid (Cascade.Answer.Decline.malformed "the path names no node of the tree"))
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.invalid (Cascade.Answer.Decline.malformed "the path names no node of the tree"))
+      via      ask
+== Part G: one inference over varying cell-organization suppliers
+ok   landing: over the interval of cell-organization suppliers, lands on p₂ (landing_determined)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: licensing deleted: open (drop_each 0)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: identification deleted: open (drop_each 1)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: A's record deleted: open (drop_each 2)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: A's assembly deleted: open (drop_each 3)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: p₃ outside supply deleted: open (drop_each 4)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: the interior law deleted: open (drop_each 5)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: B's record deleted: open (drop_each 6)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: B's assembly deleted: open (drop_each 7)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: p₁ not body deleted: open (drop_each 8)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: allowance 6 on open entries, seven relevant: refused at the allowance (landing_relevantOpen)
+      expected Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.allDeclined
+    [(Cascade.Answer.SuppliedRoute.evaluator, Cascade.Answer.Decline.resource "relevant open entries" 6)])
+      computed Cascade.Answer.Out.refused
+  (Cascade.Answer.Refusal.allDeclined
+    [(Cascade.Answer.SuppliedRoute.evaluator, Cascade.Answer.Decline.resource "relevant open entries" 6)])
+      via      askWith openEntries := 6
+ok   landing: the union of the members, one table: the same (union_agrees)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: … with licensing deleted, the union is open as the family is (union_agrees)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: the intersection of the members: no admissible situation (intersection_differs)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: perspective A apart: open (perspectives_apart)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: perspective B apart, B's landing: open (perspectives_apart)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: the combination fact in place of the three laws, 432 tables: lands on p₂ (combListed_landing)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: … the union of that family: open (combination_union_differs)
+      expected Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      computed Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.SuppliedRoute.evaluator)
+      via      ask
+ok   landing: the 128 listed cell organizations, higraph setting: lands on p₂ (orgs_landing)
+      expected Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.OrgsRoute.listed)
+      computed Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.OrgsRoute.listed)
+      via      ask
+ok   landing: the base cell organization, polar setting (polar_landing)
+      expected Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      computed Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))
+      via      ask, route polar/relevance-closure; reference agrees
+ok   landing: perspectives as orthogonal components: refused as malformed (product_refused)
+      expected malformed
+      computed malformed
+      via      ask
+PART A: 46/46; PART B: 105/105; PART C: 36/36; PART D: 25/25; PART E: 14/14; PART F: 51/51; PART G: 21/21
+CASE BANK: 298/298 executed outcomes equal the expected ones
