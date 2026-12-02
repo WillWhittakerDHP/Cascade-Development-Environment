@@ -15,3 +15,5 @@ sufficiency claim proved separately; tokens such as "leak" never infer their mea
 (`needed_supply`, `slotAdequacy_needs_supply`) proved; refusal for missing meaning is a refusal kind, never an answer.
 
 Standing: carried from N's detached working register (not native mathematics); every status is that of the Version N candidate. Older originals named here (FO, LBO, FR, OQ, BB, ADD) were not supplied with N.
+
+**Cross-book Phase A question, December 2, 2026.** Will asks what must be supplied to attribute intended and observed organization or condition to a bearer before constructing its inquiry and labelled answers. The [experiment](../../COMMISSIONS/B3-A01/meaning/README.md) separates a specified condition, an installed condition and a report with uncertain reference. Formal meanings can be present on both sides while the identification needed to transfer an answer is unsupported. The Book I residual is to test how far existing reference, source policies and fidelity contracts express that distinction. See also [structural fidelity S3](R-20261202-n-live-s3-question-relative-fidelity-supplied.md).

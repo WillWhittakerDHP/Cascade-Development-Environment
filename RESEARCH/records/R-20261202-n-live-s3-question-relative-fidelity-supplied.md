@@ -15,3 +15,5 @@ faithful (`Cascade.Reference.semanticAnswerA_congr` is the locality half). *Next
 theorem.
 
 Standing: carried from N's detached working register; anchors were checked against the N candidate by N's own `anchors.txt`. Not a new result.
+
+**Cross-book Phase A evidence, December 2, 2026.** [Supplied meaning and attribution](../../COMMISSIONS/B3-A01/meaning/README.md) tests Will's proposal on two acyclic `Org` suppliers. Reachability on the drawing and on the installation induces the same partition and has the same field in the crossed family, yet their answers disagree on each case. Agreement after every update through a fixed observation has an exact field-wise criterion. The remaining S3 question concerns the supply licensing a labelled answer about the identified bearer across presentations. The witness and downstream proofs apply on an explicitly aligned family.
