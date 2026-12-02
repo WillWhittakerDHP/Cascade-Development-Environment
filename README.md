@@ -4,6 +4,8 @@ Cascade is a cumulative mathematical theory. This repository holds its reproduci
 
 ## Current work: Book III, Phase A
 
+Continuing the ChatGPT discussion and commissioning role? Read the [managing-thread handoff](COMMISSIONS/BOOK_III_PHASE_A_HANDOFF.md), prepared after issuing A05 and A06.
+
 **Two parallel commissions are issued with Will's approval on 2026-12-02.** Start from the assigned handoff and its brief; neither depends on the other's return.
 
 | Commission | Question and handoff |
