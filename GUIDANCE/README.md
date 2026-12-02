@@ -1,10 +1,15 @@
 # Research guidance
 
-The [root README](../README.md) is the shared entry point for research guidance and source handling. Read selectively, not as a checklist:
+Start with the [current question](../README.md), then read selectively. These are practical resources, not a checklist or parallel policy.
 
-- [Phase A — mathematical discovery and formulation](PHASE_A.md): rival hypotheses, meaningful operations and compositions, definitions, evidence, experiments, cases, and inheritance.
-- [Phase B — mathematical integration and writing](PHASE_B.md): coherent mathematics, operations and their laws, usable inheritance, proof dependencies, natural names, independent reading and proportionate verification.
-- [Research register](../RESEARCH/README.md): living cross-book opportunities and obligations; prospective and retrospective Phase A review, adversarial Phase B review.
-- [Environment and sessions](ENVIRONMENT.md): actual bootstrap, runtime, verification tiers and deployment status.
+| Need | Guide |
+| --- | --- |
+| Test rival formulations, operations, meanings and cases | [Phase A — discovery](PHASE_A.md) |
+| Integrate the mathematics and write the book | [Phase B — convergence](PHASE_B.md) |
+| Find or update opportunities and obligations | [Research register](../RESEARCH/README.md) |
+| Prepare a session or choose verification | [Environment](ENVIRONMENT.md) |
+| Check source authority, private records or adoption arrangements | [Source and evidence reference](SOURCE_AND_EVIDENCE.md) |
 
-For an instrument use [CascadeLab capabilities](../CascadeLab/CAPABILITIES.md), [patch procedure](../CascadeLab/PROCEDURE.md), [portable ledger](../CascadeLab/docs/PORTABLE_LEDGER.md) or [inheritance reviewer](../CascadeLab/docs/INHERITANCE_REVIEWER.md). No parallel policy or obligatory report forms. The research register replaces overlapping working lists as sources are reconciled; it does not replace historical evidence. Prior commissions and returns belong with their evidence; they are not live instructions merely because they remain accessible.
+For an instrument use [CascadeLab capabilities](../CascadeLab/CAPABILITIES.md), the [patch procedure](../CascadeLab/PROCEDURE.md), [portable ledger](../CascadeLab/docs/PORTABLE_LEDGER.md) or [inheritance reviewer](../CascadeLab/docs/INHERITANCE_REVIEWER.md). No obligatory report forms.
+
+The register replaces overlapping working lists as sources are reconciled; it does not replace historical evidence. Earlier commissions and returns stay with their evidence. They are not live instructions merely because they remain accessible.

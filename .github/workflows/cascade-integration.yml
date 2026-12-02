@@ -2,6 +2,18 @@ name: Cascade integration (routine, cached restore — not a fresh proof check)
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'VERSIONS.json'
+      - 'sources/N/**'
+      - 'CascadeLab/**'
+      - 'CascadeRuntime/**'
+      - 'scripts/env.sh'
+      - 'scripts/fetch-runtime.sh'
+      - 'scripts/provision-session.sh'
+      - 'scripts/session-check.sh'
+      - 'scripts/cascade-verify.sh'
+      - 'scripts/cloud-setup.sh'
+      - '.github/workflows/cascade-integration.yml'
   push:
     branches: ['cl03/**']
   workflow_dispatch:
