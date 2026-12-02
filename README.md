@@ -4,11 +4,13 @@ Cascade is a cumulative mathematical theory. This repository holds its reproduci
 
 ## Current work: Book III, Phase A
 
+Continuing the ChatGPT discussion and commissioning role? Read the [managing-thread handoff](COMMISSIONS/BOOK_III_PHASE_A_HANDOFF.md), prepared after issuing A05 and A06.
+
 **Two parallel commissions are issued with Will's approval on 2026-12-02.** Start from the assigned handoff and its brief; neither depends on the other's return.
 
 | Commission | Question and handoff |
 | --- | --- |
-| [B3-A05 — Exterior evidence and the conditions of an organized whole](COMMISSIONS/B3-A05/README.md) | What does an exterior observation warrant about hidden and whole conditions when differently typed parts obey supplied joint relations? `research/b3-a05-state-interfaces` |
+| [B3-A05 — Exterior evidence and the conditions of an organized whole](COMMISSIONS/B3-A05/README.md) | What does an exterior observation warrant about hidden and whole conditions when differently typed parts obey supplied joint relations? `research/b3-a05-state-interfaces`. [Return PR #27](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/27) is received and awaiting mathematical review; the [handoff](COMMISSIONS/BOOK_III_PHASE_A_HANDOFF.md) pins its evidence. |
 | [B3-A06 — Observability, estimation and questions about hidden state](COMMISSIONS/B3-A06/README.md) | What established mathematics can we use, adapt or learn from, and which later obligations does it expose? `research/b3-a06-observability`; [source guide](COMMISSIONS/B3-A06/SOURCES.md) |
 
 **B3-A04 has a bounded mathematical review.** Read the [review](COMMISSIONS/B3-A04/REVIEW.md), then the [return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/8914598a2a5cd3e448e9df1b2705dffe07111e6a/COMMISSIONS/B3-A04/harel/README.md), [critic](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/8914598a2a5cd3e448e9df1b2705dffe07111e6a/COMMISSIONS/B3-A04/harel/CRITIC.md) and [PR #24](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/24). Its [approved brief](COMMISSIONS/B3-A04/README.md) records the assignment. The return connects one Harel configuration construction to inquiry and a guarded operation, with its interpretation supplied explicitly. Its mathematics remains provisional.
