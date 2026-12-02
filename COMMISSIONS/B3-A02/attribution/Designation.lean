@@ -31,10 +31,13 @@ attribution account below separates the two:
    distinguishes them (`designation_separates`).
 3. *The naming trap.*  A description listed without `none` forces its referent to exist; an
    absence constraint on it empties the family (`naming_trap`).
-4. *Policy polarity.*  Encoding existence claims as native reports of an auxiliary attribute
-   coupled to existence makes a presence claim need `strict` and an absence claim need
-   `ifDenotes`; no single source policy gives both their accepted effect (`no_single_policy`).
-   Splitting the source and translating its policy restores them (`split_source_faithful`).
+4. *Policy polarity (per-candidate-description rival).*  Encoding existence claims as native
+   reports of an auxiliary attribute on a description of each candidate makes a presence claim
+   need `strict` and an absence claim need `ifDenotes`; no single source policy gives both
+   their accepted effect (`no_single_policy`).  Splitting the source and translating its
+   policy restores them (`split_source_faithful`).  This limit belongs to that encoding, not
+   to N-r2: the critic's anchor encoding (`CriticProbe.one_policy_both_polarities`) carries
+   both polarities under one policy.
 5. *Four-way correspondence.*  Read every existence claim against one coordinate, the field of
    the existence question is the set of Boolean values consistent with what was told
    (`flat_field`): Belnap's *told both* is the empty family and *told neither* is the open
@@ -48,10 +51,13 @@ attribution account below separates the two:
    first and determines the second (`reference_correction`).  In the native encoding the
    subject of the claim sits both in a candidate list and in a coupling constraint; changing
    only the list leaves a stale constraint that still decides the old candidate
-   (`stale_coupling`).
-8. *Organization.*  An intended organization claim about an absent candidate is invisible to
-   every native formula under every supplier (`absent_organization_invisible`), while the
-   attribution account keeps it with the designated candidate.
+   (`stale_coupling`).  The anchor encoding performs the same correction by one constraint
+   edit (`CriticProbe.correction_native`).
+8. *Absent bearers.*  On an admitted world an absent bearer carries nothing but its absence:
+   its attributes and its organization are invisible to every formula
+   (`absent_attribute_invisible`, `absent_organization_invisible`).  Claims about an absent
+   candidate must be stored elsewhere: the critic's anchor encoding (`CriticProbe.lean`) stores
+   them as attribute flags of an existing anchor bearer.
 9. *Simultaneous state.*  Two inquiries form the same joint state family; withdrawing the same
    source leaves one a product and the other a joint (non-rectangular) constraint
    (`withdraw_changes_rectangularity`).
@@ -228,7 +234,9 @@ theorem absence_becomes_nondenotation (A : Atoms) (W : World) (h : AdmissibleA A
 
 /-! ## 3. Policy polarity: existence through an auxiliary attribute
 
-The strongest native rival for a *sourced* existence claim uses N-r2's reports.  Give each
+A native rival for a *sourced* existence claim uses N-r2's reports.  This section attaches each
+claim to a description of its candidate; `CriticProbe.lean` gives a stronger rival that attaches
+claims to an existing anchor bearer instead.  Give each
 candidate `k ∈ {1, 2}` its own description `k - 1` with candidates `[some k, none]`, an
 auxiliary attribute `pres = 7`, and two coupling constraints per description:
 
@@ -707,6 +715,27 @@ theorem absent_organization_invisible {A A' : Atoms} {I : InputA} {W : World}
   · have := h.dom d
     simp [InputA.candOf, hn, hd] at this
 
+/-- On an admitted world, no description refers to a non-existent bearer. -/
+theorem absent_unreferred {A : Atoms} {I : InputA} {W : World} (h : AdmissibleA A I W)
+    (b : Nat) (hb : W.ex b = false) : ∀ d, W.ref d ≠ some b := by
+  intro d hd
+  by_cases hn : d < I.nDesc
+  · have := h.exist d b hn hd
+    rw [hb] at this; cases this
+  · have := h.dom d
+    simp [InputA.candOf, hn, hd] at this
+
+/-- **An absent bearer carries nothing but its absence.**  On an admitted world, changing any
+attribute of a non-existent bearer preserves admissibility and every answer (N-r2's
+`unreferred_invisibleA`); `absent_organization_invisible` gives the same for the supplier.
+Whatever an N-r2 inquiry says about an absent candidate beyond `¬ exists_ b` must therefore be
+stored on other bearers or in the constraints. -/
+theorem absent_attribute_invisible {A : Atoms} {I : InputA} {W : World} (h : AdmissibleA A I W)
+    (q : Question) (a b : Nat) (v : Bool) (hb : W.ex b = false) :
+    (AdmissibleA A I (setAttr W a b v) ↔ AdmissibleA A I W) ∧
+      answerOfA A I q (setAttr W a b v) = answerOfA A I q W :=
+  unreferred_invisibleA A I q W a b v (absent_unreferred h b hb)
+
 /-- An attribution-account organization claim: the designated candidate was intended to reach
 whole `Y` within `ℓ` (`intended`) or does reach it (`observed`, presupposing existence). -/
 structure OrgCase where
@@ -718,10 +747,11 @@ structure OrgCase where
 def intendedReach (c : OrgCase) (d Y ℓ : Nat) : Prop :=
   ∃ k, c.base.desig d = some k ∧ c.intended.reaches k Y ℓ
 
-/-- The actual reach is a question presupposing existence: `none` is *inapplicable*. -/
-def actualReach (c : OrgCase) (d Y ℓ : Nat) : Option Prop :=
+/-- The actual reach presupposes existence.  `none`: the slot designates nothing;
+`some none`: it designates an absent candidate, so the question is *inapplicable*. -/
+def actualReach (c : OrgCase) (d Y ℓ : Nat) : Option (Option Prop) :=
   match c.base.desig d with
-  | some k => if c.base.ex k = true then some (c.actual.reaches k Y ℓ) else none
+  | some k => some (if c.base.ex k = true then some (c.actual.reaches k Y ℓ) else none)
   | none => none
 
 def noAtoms : Atoms := ⟨fun _ _ => False, fun _ _ => False, fun _ _ _ => False, fun _ _ _ => False⟩
@@ -734,7 +764,7 @@ theorem planned_organization :
     let c₁ : OrgCase := ⟨bothAbsent 1, reachAll, noAtoms⟩
     let c₂ : OrgCase := ⟨bothAbsent 1, noAtoms, noAtoms⟩
     intendedReach c₁ 0 5 1 ∧ ¬ intendedReach c₂ 0 5 1 ∧
-    actualReach c₁ 0 5 1 = none ∧ toWorld c₁.base = toWorld c₂.base ∧ c₁.actual = c₂.actual := by
+    actualReach c₁ 0 5 1 = some none ∧ toWorld c₁.base = toWorld c₂.base ∧ c₁.actual = c₂.actual := by
   refine ⟨⟨1, by simp [bothAbsent], trivial⟩, ?_, by simp [actualReach, bothAbsent], rfl, rfl⟩
   rintro ⟨k, -, hk⟩
   exact hk

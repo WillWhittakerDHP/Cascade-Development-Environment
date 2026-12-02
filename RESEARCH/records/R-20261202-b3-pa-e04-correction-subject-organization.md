@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-e04-correction-subject-organization"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E04"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E04", "B3-A02 Phase A return, branch research/b3-a02-designation, COMMISSIONS/B3-A02/attribution (provisional, on N-r2)"]
 aliases = ["BookIII:PA-E04"]
 requires = ["R-20261202-b3-pa-a01-subject-claim-candidate-referents", "R-20261202-b3-pa-b01-organization-alternatives-inside-inquiry", "R-20261202-b3-pa-e03-correction-act-changes"]
 +++
@@ -20,3 +20,5 @@ requires = ["R-20261202-b3-pa-a01-subject-claim-candidate-referents", "R-2026120
 **Source IDs (as given).** Whole-condition questions: RC-subject; Register supplements: corr-organization
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+**Evidence from B3-A02 (provisional, existence claims at one occasion).** [Return](../../COMMISSIONS/B3-A02/attribution/README.md). Correcting an absence claim's subject from candidate 1 to candidate 2 has two effects. The field for 1 returns to what the other entries leave, and the field for 2 narrows (`reference_correction`). This holds both with designation split from existence and in the critic's anchor encoding, where it is one constraint edit. It fails when the claim's subject is fixed both in a description's candidate list and in a coupling constraint and only the list is changed (`stale_coupling`). Correction of organization and recovery of "warranted then" (part (b)) were not tested.
