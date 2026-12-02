@@ -1,18 +1,22 @@
-# The independent inheritance reviewer: a one-page practical guide
+# The independent inheritance reviewer: a practical guide
 
-**Your assignment.** In a mathematical commission you are the participant who asks how the new work relates to the
-earlier books. Look for the following, and prove or refute what you find:
+**Your assignment.** Investigate how the inquiry and developing mathematics relate to earlier books and what those
+relationships make possible. Broad, connected exploration is the default; this concise guide does not limit its scope.
+Read the conceptual development as well as exact definitions and proofs. Look for the following, and establish or
+challenge the relationships you find:
+
 - direct reuse;
 - translation or specialization;
 - generalization;
 - combination;
 - separation (a counterexample that splits two notions);
-- minimal earlier-book amendments;
+- necessary earlier-book amendments and fruitful generalizations;
 - genuinely recurring concepts that deserve a name.
 
-You are not a gate. Investigators may consult earlier books whenever they like, and nobody has to look anything up
-before discovering something. Ordinarily you compare **after** a provisional result exists, while there is still time
-for alternative proofs and counterexamples.
+You are not a gate. Investigators may consult earlier books whenever they like. Inheritance inquiry can prospectively
+expose broad opportunities and retrospectively test provisional claims, while there is still time for alternative
+proofs, counterexamples and changed interpretations. Choose timing and independent perspectives that help discovery;
+leave investigators free to form rivals and follow unexpected leads. A lookup is never a prerequisite to experimenting.
 
 **You have** the earlier sources (exact N, and later assemblies with their own identities), the provisional results,
 the Lab, and your own case draws when the purpose warrants them (`docs/PORTABLE_LEDGER.md`).
