@@ -1,0 +1,159 @@
+# CascadeLab changes
+
+## 1.0.0 — adopted (2026-12-01)
+
+The Owner formally adopted CascadeLab and CascadeRuntime on 2026-12-01 and set both to 1.0.0. CascadeLab 1.0.0 is
+the CL-03 candidate 0.3.0 (repository commit `125602a`) with only its version strings and adoption labels changed:
+no instrument, test or mathematical meaning changed. Record: `COMMISSIONS/CL-03/ADOPTION.md` in the repository.
+Adoption does not lift the Version N lock or the Book III hold.
+
+## 0.3.0 — CL-03 candidate (2026-12-01; adopted as 1.0.0)
+
+Built on 0.2.1, which is recoverable as the exact CL-02 return (`3beb25f8…`). Compatible with exact N `023f045e…`
+only. No N file and no mathematical meaning changed. Procedure followed: `PROCEDURE.md` §3, verbatim.
+
+**Portable case-bank ledger** (`bank/workflow.py`, new `bank/portable.py`; `docs/PORTABLE_LEDGER.md`)
+- Ledger schema 2: header plus hash-chained events. All state is derived from the events. Writes are atomic.
+- A journal around every collection mutation: an interrupted command never loses an exposure.
+- Mutation is refused on any of:
+  - a broken chain;
+  - an out-of-band collection change;
+  - a pending journal;
+  - a handed-off WD.
+- Snapshots: `export [--handoff] [--protected-out]`, `restore [--trust]`, `validate-snapshot`, `checkpoint`.
+  A snapshot carries a non-narrative collection delta, reproduced byte for byte. Restores are atomic.
+- Branches and reconciliation: `branch`, `reconcile`. Every exposure is kept. Duplicate families, batch-ID and
+  preregistration collisions are flagged. Mutual exclusion is never certified.
+- Draws by role: `role`, `participant_id`, `purpose`, `repair_of`, `regressions`. Also new: `bank rule` (metadata-only
+  stratified slots), `reader-packet` (originals + neutral questions only), `record` (frozen records; record-first
+  ordering in `status`).
+- Unresolved history:
+  - `history-from-collection` and `history-evidence` derive evidence from a maintained collection;
+  - `review-retirement` needs a different participant;
+  - labels always stay `exploratory`.
+- `bank migrate` converts CL-02 v1 ledgers, keeping them verbatim. `import-history` is idempotent and reports
+  conflicts.
+- The real initial snapshot ships in the return (not in the Lab tree).
+
+**Source-bound directory and traces** (new `directory/`; `docs/INHERITANCE_REVIEWER.md`)
+- `dir build|check [--deep]|find|show|module|uses|used-by|cites|same-type|passage|assemblies`.
+- Generated from N's own DeclMap, `modules.toml` and `docslib`/`gen_docs`, executed from verified bytes. A Lab-owned
+  `DeclTrace.lean` adds locations, docstrings and direct type/value references.
+- The index lives outside N and is bound to the N manifest, compiler commit, pins and file digests; a stale index is
+  refused. N's own `INDEX.md` is recomputed by N's rule and compared.
+- Later assemblies: `dir build --assembly ID --status provisional|canonical`. Same-name conflicts are reported, never
+  merged.
+- `trace validate|render|template` (schema CASCADELAB-INHERITANCE-TRACE-1) checks identity only. Checked statuses
+  need compiled Lean linkage. Worked examples are in `examples/traces/`.
+
+**Repairs of inherited defects (found in CL-03)**
+- `bin/cascadelab lean`: axioms used to be parsed from output the file controls, so a `sorry` could be reported as
+  `kernel_checked` (investigator). Axioms now come from a separate Lab-generated importer. `--no-verify-axioms` gives
+  the old speed and labels the result UNVERIFIED.
+- `nchecks`: the sorry warning in Lean 4.35 uses backticks, so the old check never fired. It now matches both forms.
+- `nchecks`: a Lean negative control now passes only with an error located in the control file itself. An
+  environment failure is not a rejection (CI supplement).
+- `verify-lab`: protected inputs (bank companion, prior-draw metadata, the CL-02 real-ledger log) may be withheld
+  from shared copies. Their absence is reported, and a present copy must match.
+
+**Independent review**
+- Investigator: three traces, a Lean check, 15 adverse cases (`docs/INVESTIGATOR_CL03.md`).
+- Critic: 4 blocking, 6 important, 7 minor findings (`docs/CRITIQUE_CL03.md`), each disposed with a test.
+- Critic re-check (`docs/RECHECK_CL03.md`): B4, I3 and I6 were only partly closed. Now repaired — later trace
+  identifiers must belong to the later assembly; only a `--handoff` snapshot restores as writable main (others
+  restore read-only; a duplicated handoff is reported by reconcile); `uses` answers per assembly on a name conflict.
+
+## 0.2.1 — returned for adoption (CL-02, 2026-12-01)
+
+0.2.0 plus the repairs found by the CL-02 paired round. The round itself measured 0.2.0 frozen
+(`PREVIOUS/CascadeLab_0.2.0_frozen.zip`, SHA-256 `f69ea557…`).
+- `lean` / `lean.client` now parse the axioms of theorems whose names contain a prime. The T5 Lab-arm investigator
+  found that `ext_S_S'` was silently missing. Each declaration also gets an `axiom_status`: kernel_checked,
+  compiled_evaluation, uses_sorry or nonstandard_axioms. Test: `test_E1_axiom_parsing_primed_names_and_status`.
+- Removed a duplicate (shadowed) test definition and the empty, unreferenced `lean_templates/` directory. The T4 Lab
+  arm had looked for templates there.
+- Documentation: the CL-02 critique and disposition, `INVESTIGATIONS/CL02/` (protocol, sealed briefs, raw outputs,
+  re-execution, economics), the Book III integration guide (compatibility plan for the N repair), the docket and the
+  math return.
+
+## 0.2.0 — candidate (CL-02, 2026-12-01; frozen for the paired round)
+
+The previous version is recoverable in `../PREVIOUS/CascadeLab_0.1.1_Candidate.zip`, the exact CL-02 input with
+SHA-256 `28d30624…`. This release is compatible with exact N `023f045e…` only. No N file and no mathematical
+meaning was changed. Separately versioned execution resources now live in **CascadeRuntime 1.0.0**, a sibling kit
+that the Lab can use but does not require. 65 tests pass with Lean, up from 45.
+
+**Native parse authority (M9, closed).**
+- `book1/authority.py` runs N's own CLI on the exact file and records, for each query, one of `accepted`,
+  `parser_boundary`, `file_rejected`, `missing_reply` or `execution_failed`.
+- `oracle` evaluates only the queries N accepted. Every other query is `not_evaluated` with N's message, and the
+  command exits 4. `--unvalidated` keeps exploratory use and labels every reply.
+- `book1-diff` gates the oracle the same way. Rejected files are counted as failing (`authority:*`), and the user's
+  exact bytes are what gets tested.
+- `ask` reports `file_status` for each file in a batch: processed, fatal or unprocessed.
+- Adverse fixtures in `tests/fixtures/m9` and `tests/fixtures/cl02` cover: floats, exponent forms, booleans,
+  negatives, 2^70, duplicate keys, malformed JSON, parser-boundary kinds, and batches with a fatal middle file.
+
+**Environment.**
+- Lean must match the version and commit `eb6cafb7…`, and Lake must report the same Lean.
+- The CascadeRuntime home toolchain is discovered automatically.
+- `bin/cascadelab up` is a one-command start: N, Lean, Mathlib and N's build, from bundles or `--network`.
+- `verify-n` refuses unlisted files under `NATIVE/`.
+- N's Python tools run with `-I -B -X pycache_prefix=<empty>`. This works around F1/O-1; it is not the canonical
+  repair.
+
+**Independent CL-02 critique (`docs/CRITIQUE_CL02.md`, disposition appended).**
+- All six important findings (I1–I6) and all ten minor ones (m1–m10, m10 being documentation) were repaired; m5 and m7
+  have no dedicated test because their triggers need a real sampler HOLD or a damaged N copy.
+- Areas covered for the first time: `history` (validation, truncation → `not_compared`, exit codes), `relations`
+  (domain check) and `legacy-convert` (index-keyed sidecar, output precheck, exit 4).
+- Other repairs: ledger `unresolved` fixed in code; `relational --kernel` exits 2 when the kernel check is unperformed
+  and compares validity with N; run directories keep same-basename inputs; a crashed control is not an expected
+  failure.
+
+**From CL-01 friction (docket X-1).** `book1-diff --rows OUT.jsonl` writes one flat row per (document, query, mode).
+
+## 0.1.1 — candidate for adoption (2026-12-01)
+
+Previous version recoverable: `CascadeLab_0.1.0_investigation_snapshot.zip` (the version the paired
+investigations used). Delta in `cascadelab/`: +722 / −212 lines; `tests/`: +176 / −1 (44 → 45 tests
+with Lean; one test per critic finding). Compatible with exact N `023f045e…` only; no N file, no
+mathematical meaning changed. Total Python now 3,790 lines incl. tests.
+
+**Repairs from the independent critique (`docs/CRITIQUE.md`, disposition appended there)**
+- Bank: absolute working paths (relative WD silently skipped the sampler); every sampler failure
+  propagates (exit 3) and nothing is recorded as done; ledger lock around read–run–write; select
+  uses the stored, re-hashed preregistration bytes; exclusions also from the collection's batches;
+  the `exploratory` label is written into the sampler's own batch record (`rule.lab_label`);
+  import provenance records the sampler's actual `usage_notes_added` and full batch metadata.
+- Relational: specs validated before either side runs (naturals only; no `int()` coercion; key
+  collisions and duplicate open tuples rejected → exit 4); Lean failure/timeout/env → exit 2 with
+  `execution_failed` and kernel `unperformed`; Python cap → `not_compared`; Lean source SHA-256
+  recorded with every kernel claim; distinct interpretations counted.
+- Differential: replies paired by position, names only checked; base/transform execution failures,
+  missing replies, inapplicable transforms all counted and fail the command; `--reference` compared
+  through verdicts (exhausted/unsupported not compared); resource changes under a transform are
+  `resource_change`, not `CHANGED`.
+- Transforms: bijection over every named bearer (incl. `exists`/`refIs` atoms; `offset` removed);
+  loud refusal on structurally invalid inputs; docstring corrected (policy order not shuffled).
+- `ask` keeps policy and timings and preserves raw output in a run directory; exact command and cwd
+  printed. Lean 4.35.0 enforced; bytecode in the Lab tree fails `verify-lab`; `nchecks` fails tests
+  that use `sorry`; registry examples must exit 0.
+- New: `book1.fuzz` full-grammar generator independent of the oracle (critic's design) →
+  `book1-diff --fuzz SEED0:COUNT`.
+
+**From the paired investigations (contributed or requested by investigators)**
+- `history.key_classes_agree(group=…)`, `history.coarsest_partition` (T3 Lab arm, with test).
+- `relational --trace` / `ask_relational(trace=True)`: N's validation, then each route's own
+  answer/decline (T2 Lab arm; validation gate added here).
+- Explicit transform maps (`NAME:map:OLD=NEW,…`), `client.normalize_answer`, relational `--entry ask`,
+  `lean.relational.kernel_snippet`, UTC run directories, documented "no kernel route for Book I",
+  encoding-vs-semantics caveat, strict `selftest --lean`, START_HERE order (manifest then selftest).
+- Environment: `PYTHONDONTWRITEBYTECODE=1` for every subprocess (N's README checks otherwise mutate a
+  manifested `.pyc`; MATH_RETURN O-1).
+
+## 0.1.0 — investigation snapshot (2026-12-01 10:35:53Z)
+
+First working candidate: N CLI wrapper, Book I oracle/generators/transforms/differential, legacy
+converter, relational Lean adapter with kernel check, relational/relations/history finite
+instruments, Gen 9 bank workflow, N README smoke checks, manifests, 30 tests.

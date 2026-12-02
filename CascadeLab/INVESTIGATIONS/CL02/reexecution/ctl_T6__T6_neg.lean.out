@@ -1,0 +1,5 @@
+/home/claude/arms2/ctl_T6/OUT/T6_neg.lean:54:0: error: Expression
+  fullIs (askS I_NONDET 3 3) (Verdict.determined Ans.yes) Answer.PolarRoute.closure
+did not evaluate to `true`
+'T6ctl.adm_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T6ctl.nondet_semantic_underdetermined' depends on axioms: [propext, Classical.choice, Quot.sound]

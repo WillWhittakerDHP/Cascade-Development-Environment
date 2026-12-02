@@ -1,0 +1,12 @@
+/home/claude/arms2/ctl_T5/OUT/T5_planted.lean:74:0: error: Expression
+  (match (qs id cstar)[6]? with
+    | some (fst, I, q) => vs (askCellScoped S I q)
+    | none => none) ==
+    some (Verdict.underdetermined { yes := true, no := true, inap := true }, CellScope.unlisted [36])
+did not evaluate to `true`
+/home/claude/arms2/ctl_T5/OUT/T5_planted.lean:94:0: error: Expression
+  (match (qs ren cstar)[6]? with
+    | some (fst, I, q) => vs (askCellScoped Sp I q)
+    | none => none) ==
+    some (Verdict.underdetermined { yes := true, no := true, inap := true }, CellScope.unlisted [36])
+did not evaluate to `true`

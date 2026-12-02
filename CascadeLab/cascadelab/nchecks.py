@@ -1,0 +1,105 @@
+"""N's own README checks, executed against the scratch build (a Lab smoke run, NOT the N closeout).
+
+Runs exactly the commands of N `NATIVE/README.md` "Building and checking", each as its own process,
+and records exit, wall time and output digests.  Contracts:
+  test files      must elaborate (exit 0)
+  controls        must FAIL to elaborate / be rejected (exit ≠ 0).  The README's `!` checks only the
+                  exit status; since CL-03 a Lean control also needs an error diagnostic located in the
+                  control file itself (an environment failure is not a rejection).  This still does NOT
+                  certify that a control failed for its intended reason (that is the closeout's detached job).
+  scripts         check_imports / check_books on the compiled graph: exit 0; negative sources: exit ≠ 0
+A Lab smoke pass is not the qualified N verification rerun (see LOCK_RECORD): do not report it as one.
+"""
+import json
+import sys
+from pathlib import Path
+
+from .env import n_lean_dir, n_root, verify_n
+from .run import new_run_dir, preserve, run
+
+TESTS = ["tests/CaseBank.lean", "tests/ParitySetting.lean", "tests/ImplicationRoute.lean",
+         "tests/ReplyScope.lean", "tests/CellScope.lean", "tests/DocExamples.lean"]
+CONTROLS = ["ConflictingIdentifier", "InvalidEligibility", "FalseCertificate", "FalsePossibleAnswers",
+            "NeverAnswers", "FalseScopeWarranted", "FalseScopeEssential", "FalseEmptyDetermined",
+            "FalseCellListed", "FalseUnclassifiedListed", "ListingHypothesisNeeded"]
+
+
+SORRY_RE = __import__("re").compile(r"declaration uses [`']sorry[`']")
+
+
+def uses_sorry(text):
+    """Lean 4.35 prints "declaration uses `sorry`" (backticks); older releases used quotes.  CL-03: the 0.2.x check
+    matched only the quoted form, so it never fired under the pinned toolchain."""
+    return SORRY_RE.search(text) is not None
+
+
+def located_error(text, file):
+    """CL-03: a Lean control 'fails as intended' only if Lean reports an error located IN the control file
+    (`controls/X.lean:LINE:COL: error`).  A missing module/olean, a crashed process or an error elsewhere also exits
+    nonzero, but is an environment failure, not a rejected proof.  (Still not a certificate of the intended reason.)"""
+    import re
+    m = re.search(rf"{re.escape(file)}:(\d+):(\d+): error[^\n]*", text)
+    return m.group(0)[:300] if m else None
+
+
+def first_error(text):
+    for line in text.splitlines():
+        if "error" in line:
+            return line[:300]
+    return None
+
+
+def run_all(include_docs=True):
+    d = new_run_dir("nchecks")
+    L = n_lean_dir()
+    # CL-02 (F1/O-1): `-B` stops N's tools WRITING their shipped __pycache__, but Python still READS a cache whose
+    # header matches its source.  An empty run-local pycache prefix means the shipped caches are neither read nor
+    # written.  This is a Lab workaround; it does not repair N's packaging (F1 stays with the N repair).
+    pyc = d / "pycache_prefix"
+    pyc.mkdir()
+    rows = []
+    rows.append({"check": "verify_n_before", "ok": verify_n()["ok"]})
+
+    def go(name, cmd, expect_fail=False, cwd=L, timeout=1800, diag_file=None):
+        r = run(cmd, cwd=cwd, timeout=timeout)
+        preserve(d, name.replace("/", "_"), r)
+        sorry = uses_sorry(r["stdout"] + r["stderr"])
+        crashed = "Traceback (most recent call last)" in (r["stdout"] + r["stderr"])
+        # CL-02 critique m7: a crashed tool is not a control that "failed as expected"
+        ok = (r["exec_class"] == "nonzero_exit" and not crashed) if expect_fail else (r["exec_class"] == "ok" and not sorry)
+        loc = located_error(r["stdout"] + r["stderr"], diag_file) if diag_file else None
+        if expect_fail and diag_file and not loc:
+            ok = False                                   # CL-03: nonzero exit without a diagnostic in the control
+        rows.append({"check": name, "expect": "fail" if expect_fail else "pass", "exec_class": r["exec_class"],
+                     "exit": r["exit"], "wall_s": r["wall_s"], "ok": ok, "uses_sorry": sorry, "crashed": crashed,
+                     "first_error": first_error(r["stdout"] + r["stderr"]) if expect_fail else None,
+                     "located_diagnostic": loc})
+        return r
+
+    for t in TESTS:
+        go(t, ["lake", "env", "lean", t])
+    g = go("ModGraph", ["lake", "env", "lean", "--run", "scripts/ModGraph.lean"])
+    graph = d / "graph.tsv"
+    graph.write_text(g["stdout"])
+    go("check_imports", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "scripts/check_imports.py", str(graph)])
+    go("check_books", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "scripts/check_books.py", str(graph)])
+    for c in ("NegBookI", "NegBookIRoute"):
+        go(f"check_books_neg_{c}", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "scripts/check_books.py", str(graph), "--source", f"controls/{c}.lean"], expect_fail=True)
+    go("check_books_neg_NegUntaggedRoute", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "scripts/check_books.py", str(graph), "--source",
+                                           "controls/NegUntaggedRoute.lean", "--layer", "technical"], expect_fail=True)
+    for c in CONTROLS:
+        go(f"control_{c}", ["lake", "env", "lean", f"controls/{c}.lean"], expect_fail=True, diag_file=f"controls/{c}.lean")
+    if include_docs:
+        root = L.parent
+        go("check_docs", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "tools/check_docs.py", "--examples"], cwd=root)
+        go("check_order", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "tools/check_order.py", "--no-lean"], cwd=root)
+        go("check_order_plant_book_i", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "tools/check_order.py", "--no-lean", "--plant-book-i",
+                                        "LEAN/controls/OrderPlantedBookI.md"], cwd=root, expect_fail=True)
+        go("check_order_plant_doc", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "tools/check_order.py", "--no-lean", "--plant-doc",
+                                     "Cascade.Answer.Setting=LEAN/controls/OrderPlantedDoc.lean"], cwd=root, expect_fail=True)
+    rows.append({"check": "verify_n_after", "ok": verify_n()["ok"]})
+    summary = {"run_dir": str(d), "passed": sum(r["ok"] for r in rows), "total": len(rows),
+               "failed": [r["check"] for r in rows if not r["ok"]], "rows": rows,
+               "caveat": "Lab smoke of README checks; Lean controls must fail with an error located in the control file (other controls: exit status); not the N closeout"}
+    (d / "summary.json").write_text(json.dumps(summary, indent=1))
+    return summary

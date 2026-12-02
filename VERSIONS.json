@@ -1,0 +1,26 @@
+{
+ "schema": "CASCADE-ENV-VERSIONS-1",
+ "note": "The selected source, Lab and runtime for sessions and CI on this branch. Changing a selection is a reviewed commit; a repaired N gets a new entry and a new runtime build key — never a silent substitution.",
+ "source": {
+  "id": "N",
+  "status": "canonical (locked); bounded repair pending separately",
+  "archive": "sources/N/Cascade_Books_I_II_Canonical_Version_N_2026-12-01.zip",
+  "archive_sha256": "023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91",
+  "native_manifest_sha256": "554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2",
+  "native_files": 374
+ },
+ "lab": {"path": "CascadeLab", "version": "1.0.0", "status": "adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
+         "manifest": "CascadeLab/MANIFEST.sha256",
+         "withheld_inputs": ["INPUTS/Cascade_Gen9_Case_Bank_Companion.zip (case narratives: supplied only to sessions authorized to draw)"]},
+ "runtime": {
+  "path": "CascadeRuntime", "version": "1.0.0", "status": "adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
+  "lock_sha256": "f677f22b5b865fbe43a6ff95c20af0a84edfda6f29b541489b88f36083f15a1e",
+  "lean_version": "4.35.0", "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc", "target": "x86_64-unknown-linux-gnu",
+  "mathlib_rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "n_build_key": "b599a8bacccffdd454ea34c8cc960a74ac23d491ff33377bd058aecbcea9d695",
+  "release": {"repository": "WillWhittakerDHP/cascade-development-environment", "tag": "cascade-runtime-1.0.0"},
+  "bundle_json_sha256": "b11d7e1413178e7d50eb6c1af164a8cbb6f875a4d3471c50b9c556659a96a30b",
+  "minimal_kinds": ["lean", "deps-src", "deps-native", "n-build", "closure"],
+  "full_kinds": ["lean", "deps-src", "deps-native", "n-build", "mathlib-cache"]
+ }
+}

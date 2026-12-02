@@ -1,0 +1,77 @@
+{
+ "schema": "CASCADELAB-INHERITANCE-TRACE-1",
+ "trace_id": "T-CL03-INV-SEAM",
+ "later": {
+  "assembly": "N",
+  "claim": "A covering seam correspondence (Seam.C : Fin 3 -> Bool -> Prop) defeats CBack for the identity relation, whereas Book I's Back holds for identity along every map: the correspondence back condition is not a mere restatement of Back beyond graphs.",
+  "source_file": "NATIVE/LEAN/Organization/Correspondence.lean",
+  "source_sha256": "f876c56b293ee9b1636877bb6be9324c1e1ee73d99cdc68436cf38a2191e5acd",
+  "status_of_source": "canonical (N, Book II)",
+  "identifiers": [
+   "Organization.Correspondence.Seam.C",
+   "Organization.Correspondence.Seam.seam_not_cback",
+   "Organization.Correspondence.Seam.seam_relates"
+  ]
+ },
+ "prior": [
+  {
+   "assembly": "N",
+   "name": "Organization.Correspondence.CBack",
+   "typeHash": "3755035066"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Relational.Back",
+   "typeHash": "3601753111"
+  }
+ ],
+ "relation": "separation",
+ "premises": [
+  "Seam.C covers (checked in the investigator's file: seam_covers)",
+  "R = R' = Eq"
+ ],
+ "limitations": [
+  "Separates CBack from Back only as conditions; it does NOT exhibit a failure of the transported-composite equation: for Eq;Eq at the seam the equation still holds (investigator's seam_comp_still_holds), so CBack is sufficient, not necessary.",
+  "N's seam_not_cback references CBack but not Back; the Back side of the separation (Back f Eq for all f) is the investigator's lemma."
+ ],
+ "status": "checked_counterexample",
+ "evidence": [
+  {
+   "kind": "lean_declaration",
+   "assembly": "N",
+   "name": "Organization.Correspondence.Seam.seam_not_cback",
+   "typeHash": "2633193729",
+   "note": ""
+  },
+  {
+   "kind": "lean_declaration",
+   "assembly": "N",
+   "name": "Organization.Correspondence.Seam.seam_relates",
+   "typeHash": "3449700987",
+   "note": "transport of identity relates the two regions through the seam"
+  },
+  {
+   "kind": "source_passage",
+   "file": "NATIVE/BOOK/BookII.md",
+   "lines": [
+    494,
+    497
+   ],
+   "sha256": "aad1ce71047110a0498d56ee5d2ac222b3583c26d0c9229566ecbc19e384e89a",
+   "note": "co-participation not a kernel; CBack suffices when covering; seam relates regions"
+  },
+  {
+   "kind": "lean_file",
+   "path": "examples/traces/CorrespondenceCheck.lean",
+   "sha256": "c783117e42f1404dcdbd71f99fe0d879f5226ce5fcecdc0e967ba98c93a1e0cd",
+   "declarations": [
+    "CL03Inv.seam_separates",
+    "CL03Inv.seam_comp_still_holds"
+   ]
+  }
+ ],
+ "next_discriminator": "Find a covering correspondence where the transported-composite equation itself fails although every map-like restriction satisfies Back (would separate the equations, not just the conditions).",
+ "useful_separations": [
+  "CL03Inv.seam_comp_still_holds: CBack fails yet the equation holds at the seam (CBack not necessary)"
+ ]
+}

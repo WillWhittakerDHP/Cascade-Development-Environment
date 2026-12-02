@@ -1,0 +1,193 @@
+[
+ {
+  "task": "P0",
+  "arm": "lab",
+  "tokens": 85096,
+  "tool_uses": 15,
+  "secs": 99.6,
+  "py_lines": 45,
+  "lean_lines": 0,
+  "self_loc": 146,
+  "wall_min_self": 1.5,
+  "lean_runs": 0,
+  "lean_ok": 0,
+  "cov": {
+   "criteria_total": 3,
+   "met": 3,
+   "partly": 0,
+   "not_met": 0
+  },
+  "repaired": {},
+  "extra": 3,
+  "skipped": [
+   "--strict mode",
+   "Lean (not required for P0)"
+  ]
+ },
+ {
+  "task": "P0",
+  "arm": "ctl",
+  "tokens": 80676,
+  "tool_uses": 13,
+  "secs": 84.4,
+  "py_lines": 55,
+  "lean_lines": 0,
+  "self_loc": 65,
+  "wall_min_self": 2,
+  "lean_runs": 0,
+  "lean_ok": 0,
+  "cov": {
+   "criteria_total": 3,
+   "met": 3,
+   "partly": 0,
+   "not_met": 0
+  },
+  "repaired": {},
+  "extra": 2,
+  "skipped": [
+   "Lean validation (not required for P0)"
+  ]
+ },
+ {
+  "task": "T4",
+  "arm": "lab",
+  "tokens": 134601,
+  "tool_uses": 38,
+  "secs": 414.2,
+  "py_lines": 248,
+  "lean_lines": 292,
+  "self_loc": 559,
+  "wall_min_self": 6.7,
+  "lean_runs": 3,
+  "lean_ok": 1,
+  "cov": {
+   "criteria_total": 9,
+   "met": 9,
+   "partly": 0,
+   "not_met": 0
+  },
+  "repaired": {},
+  "extra": 6,
+  "skipped": [
+   "hand kernel proof of a full verdict over Admissible",
+   "proof that hand-encoded Lean Inputs equal JSON-parsed inputs"
+  ]
+ },
+ {
+  "task": "T4",
+  "arm": "ctl",
+  "tokens": 168401,
+  "tool_uses": 46,
+  "secs": 455.6,
+  "py_lines": 334,
+  "lean_lines": 502,
+  "self_loc": 804,
+  "wall_min_self": 7.6,
+  "lean_runs": 7,
+  "lean_ok": 2,
+  "cov": {
+   "criteria_total": 9,
+   "met": 9,
+   "partly": 0,
+   "not_met": 0
+  },
+  "repaired": {},
+  "extra": 7,
+  "skipped": [
+   "kernel-checked verdicts beyond P1 on B"
+  ]
+ },
+ {
+  "task": "T5",
+  "arm": "lab",
+  "tokens": 156945,
+  "tool_uses": 32,
+  "secs": 349.0,
+  "py_lines": 245,
+  "lean_lines": 357,
+  "self_loc": 739,
+  "wall_min_self": 5.6,
+  "lean_runs": 5,
+  "lean_ok": 3,
+  "cov": {
+   "criteria_total": 8,
+   "met": 8,
+   "partly": 0,
+   "not_met": 0
+  },
+  "repaired": {},
+  "extra": 8,
+  "skipped": []
+ },
+ {
+  "task": "T5",
+  "arm": "ctl",
+  "tokens": 155456,
+  "tool_uses": 27,
+  "secs": 332.6,
+  "py_lines": 260,
+  "lean_lines": 316,
+  "self_loc": 606,
+  "wall_min_self": 5.3,
+  "lean_runs": 4,
+  "lean_ok": 2,
+  "cov": {
+   "criteria_total": 8,
+   "met": 8,
+   "partly": 0,
+   "not_met": 0
+  },
+  "repaired": {},
+  "extra": 6,
+  "skipped": []
+ },
+ {
+  "task": "T6",
+  "arm": "lab",
+  "tokens": 180523,
+  "tool_uses": 44,
+  "secs": 540.3,
+  "py_lines": 727,
+  "lean_lines": 228,
+  "self_loc": 1062,
+  "wall_min_self": 8.8,
+  "lean_runs": 4,
+  "lean_ok": 2,
+  "cov": {
+   "criteria_total": 9,
+   "met": 9,
+   "partly": 0,
+   "not_met": 0
+  },
+  "repaired": {},
+  "extra": 6,
+  "skipped": [
+   "Lean (RelationalAsk) encoding of the Q2 SEP/A/B families",
+   "N-side sweeps beyond n<=4 (TIMED) / n<=3 (untimed)"
+  ]
+ },
+ {
+  "task": "T6",
+  "arm": "ctl",
+  "tokens": 147578,
+  "tool_uses": 37,
+  "secs": 394.3,
+  "py_lines": 629,
+  "lean_lines": 194,
+  "self_loc": 846,
+  "wall_min_self": 6.3,
+  "lean_runs": 5,
+  "lean_ok": 1,
+  "cov": {
+   "criteria_total": 9,
+   "met": 9,
+   "partly": 0,
+   "not_met": 0
+  },
+  "repaired": {},
+  "extra": 5,
+  "skipped": [
+   "Q2 witness encoded over N (RelationalAsk / Book I families)"
+  ]
+ }
+]

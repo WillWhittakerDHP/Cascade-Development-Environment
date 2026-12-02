@@ -1,0 +1,11 @@
+/home/claude/arms2/lab_T6/OUT/T6_neg.lean:60:0: error: Expression
+  polarOut (ask (Ask.polar { I := witness, q := { presup := Fml.tt, body := Fml.refIs (Tm.d 3) 4 } })) ==
+    some (Out.answered (Verdict.determined Ans.no) PolarRoute.closure)
+did not evaluate to `true`
+[some (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.PolarRoute.closure)), some (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.PolarRoute.closure)), some (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.PolarRoute.closure)), some (Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.PolarRoute.closure)), some (Cascade.Answer.Out.answered
+  (Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })
+  (Cascade.Answer.PolarRoute.closure))]
+[some (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.yes)) (Cascade.Answer.PolarRoute.closure)), some (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.PolarRoute.closure)), some (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.PolarRoute.closure)), some (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.PolarRoute.closure)), some (Cascade.Answer.Out.answered (Cascade.Verdict.determined (Cascade.Ans.no)) (Cascade.Answer.PolarRoute.closure))]
+[some (Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.PolarRoute.closure)), some (Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.PolarRoute.closure)), some (Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.PolarRoute.closure)), some (Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.PolarRoute.closure)), some (Cascade.Answer.Out.answered (Cascade.Verdict.noAdmissible) (Cascade.Answer.PolarRoute.closure))]

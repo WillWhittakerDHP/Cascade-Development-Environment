@@ -1,0 +1,20 @@
+# Session/CI state never belongs in git (it lives under $CASCADE_HOME, see scripts/env.sh)
+.work/
+work/
+**/__pycache__/
+*.pyc
+# runtime artifacts travel as private release assets, never as git blobs
+*.tar.zst
+*.tar.zst.part-*
+*.tar.part-*
+mathlib-cache.tar*
+closure.tar.gz
+deps-src*.tar.gz
+deps-native.tar.gz
+n-build-*.tar.gz
+# case-bank state and narratives: never committed (authoritative ledger = portable snapshot, see ledger/README.md)
+**/LEDGER.json
+*.snapshot.json
+**/opened/
+**/packets/
+Cascade_Gen9_Case_Bank_Companion*.zip

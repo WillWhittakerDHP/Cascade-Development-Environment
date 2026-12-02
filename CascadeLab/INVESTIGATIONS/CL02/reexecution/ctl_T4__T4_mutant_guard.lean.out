@@ -1,0 +1,12 @@
+/home/claude/arms2/ctl_T4/OUT/T4_mutant_guard.lean:150:0: error: Expression
+  polarV (ask (Ask.polar { I := IB, q := qB_P1 })) == some (Verdict.determined Ans.no)
+did not evaluate to `true`
+'T4ctl.house_partitioned_B_not_R1' depends on axioms: [propext]
+'T4ctl.memAtom_house_B_vs_R1' depends on axioms: [propext, Quot.sound]
+'T4ctl.compMember_house_B_vs_R1' depends on axioms: [propext, Quot.sound]
+'T4ctl.wellFormed_B_R1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T4ctl.ordMeans_house_B_vs_R1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T4ctl.semanticAnswer_B_P1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ semanticAnswer_B_P1._native.native_decide.ax_1_1]

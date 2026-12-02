@@ -1,0 +1,3 @@
+/home/claude/arms/nolab_T2/OUT/guard_sanity_wrong.lean:167:0: error: Expression
+  replyD (f_F_ex_ex Q1) == Out.answered (Verdict.determined Ans.yes) RelationalRoute.enumerated
+did not evaluate to `true`

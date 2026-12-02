@@ -1,0 +1,9 @@
+import_only rep1 exit=0 secs=2.358215782 lab_lines=0 axioms_lines=0
+import_only rep2 exit=0 secs=2.122466793 lab_lines=0 axioms_lines=0
+import_only rep3 exit=0 secs=2.296029190 lab_lines=0 axioms_lines=0
+one rep1 exit=0 secs=2.551492107 lab_lines=1 axioms_lines=1
+one rep2 exit=0 secs=2.425683256 lab_lines=1 axioms_lines=1
+one rep3 exit=0 secs=2.610250226 lab_lines=1 axioms_lines=1
+ten rep1 exit=0 secs=3.394055031 lab_lines=10 axioms_lines=10
+ten rep2 exit=0 secs=3.031482172 lab_lines=10 axioms_lines=10
+ten rep3 exit=0 secs=3.446314434 lab_lines=10 axioms_lines=10

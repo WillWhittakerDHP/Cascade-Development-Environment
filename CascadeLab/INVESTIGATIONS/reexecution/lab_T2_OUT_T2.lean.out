@@ -1,0 +1,3 @@
+'T2Lift.ex_not_cov' depends on axioms: [propext]
+'T2Lift.cov_entails_ex' depends on axioms: [propext]
+'T2Lift.ex_ex_not_ex_compVia' depends on axioms: [propext, Quot.sound]

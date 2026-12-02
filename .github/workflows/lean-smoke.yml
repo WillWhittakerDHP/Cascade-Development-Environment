@@ -1,0 +1,61 @@
+name: Lean and Mathlib smoke (not Cascade verification)
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ci/lean-smoke/**'
+      - '.github/workflows/lean-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Free runner disk (runs 46752060268 and 46759260492 failed with "No space left on device" in the cache restore)
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h / | tail -1
+      - name: Set up Lean, restore Mathlib cache and build
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: ci/lean-smoke
+          auto-config: 'false'
+          build: 'true'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+          use-github-cache: 'true'
+      - name: Verify toolchain and dependency revisions
+        working-directory: ci/lean-smoke
+        run: |
+          set -euo pipefail
+          lean --version | tee "${RUNNER_TEMP}/lean-version.txt"
+          grep -F '4.35.0' "${RUNNER_TEMP}/lean-version.txt"
+          grep -F 'eb6cafb' "${RUNNER_TEMP}/lean-version.txt"
+          git diff --exit-code -- lean-toolchain lakefile.toml lake-manifest.json
+          python3 -I -B verify-pins.py
+      - name: Check valid proof and reject invalid proof
+        working-directory: ci/lean-smoke
+        run: |
+          set -euo pipefail
+          lake env lean CascadeCISmoke.lean
+          log="${RUNNER_TEMP}/lean-negative.log"
+          if lake env lean controls/Reject.lean > "$log" 2>&1; then
+            echo 'Negative control unexpectedly accepted' >&2
+            exit 1
+          fi
+          cat "$log"
+          grep -Ei 'type mismatch' "$log"

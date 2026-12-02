@@ -1,0 +1,23 @@
+{
+ "run": "book1-diff --fuzz 1000:300 --modes default,strict --transforms relabel_bearers:5 permute_descriptions:6 relabel_blobs:7 reorder:8",
+ "lab": "CascadeLab 0.1.1 (pre-final)",
+ "summary": {
+  "default:agree": 1200,
+  "strict:agree": 1200,
+  "transform:invariant": 4800
+ },
+ "failing": [],
+ "default_mode_reply_classes": {
+  "answer/polar/underdetermined": 276,
+  "answer/which/statuslist": 376,
+  "answer/polar/determined": 297,
+  "refusal/invalid/malformed": 64,
+  "answer/polar/noAdmissible": 187
+ },
+ "default_mode_routes": {
+  "polar/relevance-closure": 685,
+  "which/status": 376,
+  "polar/mentioned-descriptions": 67,
+  "polar/one-description": 8
+ }
+}

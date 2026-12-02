@@ -1,0 +1,108 @@
+{
+ "runtime": "CascadeRuntime",
+ "runtime_version": "1.0.0",
+ "note": "Separately versioned execution resources for exact Cascade Version N. Not mathematics; not a dependency of the canonical books.",
+ "lean": {
+  "version": "4.35.0",
+  "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+  "target": "x86_64-unknown-linux-gnu",
+  "lake_version_prefix": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+  "dist_name": "lean-4.35.0-linux",
+  "official_file": "lean-4.35.0-linux.tar.zst",
+  "official_url": "https://github.com/leanprover/lean4/releases/download/v4.35.0/lean-4.35.0-linux.tar.zst",
+  "official_sha256": "7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d",
+  "official_bytes": 594481375,
+  "sha256_provenance": "recorded by CL-02 on 2026-12-01 from the GitHub release asset; Lean publishes no checksum file (404 for SHA256SUMS); identity also checked by --githash"
+ },
+ "platform": {
+  "os": "linux",
+  "arch": "x86_64",
+  "glibc_symbols_max_required": "GLIBC_2.17 (objdump of bin/lean, libleanshared.so)",
+  "observed_host_glibc": "2.39"
+ },
+ "mathlib": {
+  "rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "cache_files": 9031
+ },
+ "packages": [
+  {
+   "name": "mathlib",
+   "url": "https://github.com/leanprover-community/mathlib4",
+   "rev": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  {
+   "name": "plausible",
+   "url": "https://github.com/leanprover-community/plausible",
+   "rev": "dfa4f38190d07c37e315953e08b90fe2d95b3c24"
+  },
+  {
+   "name": "LeanSearchClient",
+   "url": "https://github.com/leanprover-community/LeanSearchClient",
+   "rev": "d6b4c7be5be75ec4917c873ac50c756dc1436372"
+  },
+  {
+   "name": "importGraph",
+   "url": "https://github.com/leanprover-community/import-graph",
+   "rev": "a41f0e9a4dea23188ea9cc1c41ac9f8bbafe0b93"
+  },
+  {
+   "name": "proofwidgets",
+   "url": "https://github.com/leanprover-community/ProofWidgets4",
+   "rev": "df72b022e558978a1c50264cfc4d7fec86fa8e04"
+  },
+  {
+   "name": "aesop",
+   "url": "https://github.com/leanprover-community/aesop",
+   "rev": "4a174c490d8707121c4a9290800489f105d85e07"
+  },
+  {
+   "name": "Qq",
+   "url": "https://github.com/leanprover-community/quote4",
+   "rev": "dce0ad79c486cb1fb504af04f953c3466b0c6db8"
+  },
+  {
+   "name": "batteries",
+   "url": "https://github.com/leanprover-community/batteries",
+   "rev": "66e469188fe07963e5cf666c7d4433f45b8131c5"
+  },
+  {
+   "name": "Cli",
+   "url": "https://github.com/leanprover/lean4-cli",
+   "rev": "c24fe6078c630e89b489bffe59b3e20ac30d12c8"
+  }
+ ],
+ "n": {
+  "archive_sha256": "023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91",
+  "manifest_sha256": "554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2",
+  "files": 374,
+  "lean_dir": "NATIVE/LEAN"
+ },
+ "artifacts": {
+  "deps-src": {
+   "file": "deps-src.tar.gz",
+   "sha256": "fae61071a5b09c9fa3af6120f30d34977130b8d49800a15cbfdcd35693a7bbb2",
+   "bytes": 78684745
+  },
+  "mathlib-cache": {
+   "file": "mathlib-cache.tar",
+   "sha256": "6e20bc7556cd02f08713227837a14d951ad59fd304ed7d76d12635b8c3970124",
+   "bytes": 471572480
+  },
+  "n-build": {
+   "file": "n-build-b599a8bacccffdd4.tar.gz",
+   "sha256": "325a03115373d14f832f7b93b3c2454f270ceaf70b85549b3d4d67a693f323bf",
+   "bytes": 168779961,
+   "key": "b599a8bacccffdd454ea34c8cc960a74ac23d491ff33377bd058aecbcea9d695"
+  },
+  "deps-native": {
+   "file": "deps-native.tar.gz",
+   "sha256": "3588d2a4c48a618e196ee8ab9c2c8f04326748b5632bfcc867905796bda776ea",
+   "bytes": 21779462
+  },
+  "closure": {
+   "file": "closure.tar.gz",
+   "sha256": "08a4f27f560fdb86c146738764c2c978e7e5e02089077445439a1f494b2929e4",
+   "bytes": 269590106
+  }
+ }
+}

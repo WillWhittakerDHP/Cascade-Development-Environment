@@ -1,0 +1,169 @@
+{
+ "schema": "CASCADELAB-INHERITANCE-TRACE-1",
+ "trace_id": "T-CL03-INV-HIST-SUFF",
+ "later": {
+  "assembly": "BookIII-provisional",
+  "claim": "Weaker facts about relationships among organizations / states / histories may preserve answers, extending Book I's sufficiency mathematics (SuffOn, Recognizes, update-recoverability) and Book I §9.6's profile criterion as Book II §8.2 applies it (a strictly weaker combined fact replacing two perspectives).",
+  "source_file": null,
+  "source_sha256": "none: no later source exists; this trace records a proposal only",
+  "identifiers": [],
+  "status_of_source": "proposal (no source)"
+ },
+ "prior": [
+  {
+   "assembly": "N",
+   "name": "Cascade.Sufficiency.SuffOn",
+   "typeHash": "1224938575"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Sufficiency.Recognizes",
+   "typeHash": "3748269791"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Sufficiency.image_update_iff",
+   "typeHash": "491923636"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Sufficiency.updated_field_recoverable_iff",
+   "typeHash": "3995682299"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Sufficiency.recover_field_not_survivors",
+   "typeHash": "3413439565"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Substitution.Indispensable",
+   "typeHash": "2083262288"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Substitution.indispensable_of_witness",
+   "typeHash": "735260715"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Substitution.replaceable_univ_iff",
+   "typeHash": "3019471015"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Substitution.indispensable_univ_iff",
+   "typeHash": "2001585862"
+  },
+  {
+   "assembly": "N",
+   "name": "Organization.PerspectiveCells.joint_replaceable",
+   "typeHash": "2932318430"
+  },
+  {
+   "assembly": "N",
+   "name": "Organization.PerspectiveCells.combination_replaces",
+   "typeHash": "110689240"
+  },
+  {
+   "assembly": "N",
+   "name": "Organization.PerspectiveCells.combination_weaker",
+   "typeHash": "2419320334"
+  },
+  {
+   "assembly": "N",
+   "name": "Organization.Indispensable.A_indispensable",
+   "typeHash": "365163244"
+  },
+  {
+   "assembly": "N",
+   "name": "Organization.Indispensable.B_indispensable",
+   "typeHash": "2971590594"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Abstraction.Sufficient",
+   "typeHash": "1972664873"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Abstraction.one_shot_not_update_stable",
+   "typeHash": "919699955"
+  },
+  {
+   "assembly": "N",
+   "name": "Cascade.Assembly.rect_iff_product",
+   "typeHash": "1727424376"
+  },
+  {
+   "assembly": "N",
+   "name": "Organization.Occurrence.factors_iff",
+   "typeHash": "3401908860"
+  }
+ ],
+ "relation": "extension_generalization",
+ "premises": [
+  "A history must first be given as a family over which a view v_hist (a 'relational fact' about organizations/states) and a question q are defined; none exists in N.",
+  "The candidate replacement facts must be facts ABOUT the view (the grammar of Cascade.Substitution), else the profile criterion does not apply.",
+  "Book I's update results assume a fixed domain D, view and evidence (BookI §6.4: these are premises, not cheap checks)."
+ ],
+ "limitations": [
+  "No forced identification of history with products: Book II §3.4 says product meaning is a different tool (disjoint bearers); Cascade.Assembly.rect_iff_product is the one-point-interface case only. Nothing here licenses reading a history as a product of states.",
+  "In N, Book I's SuffOn/Recognizes have NO Book II users (dir used-by: only Sufficiency-internal, Relational.recognizes_univ_iff_rightSat, and a synthetic fixture). The §8.2 'instances of the profile criterion' are realized by Substitution.indispensable_of_witness and PerspectiveCells.joint_replaceable (replaceable_univ_iff); combination_replaces is proved directly via Field.Determined, not as a Substitution.Replaceable instance.",
+  "Sufficiency is not update-stable (one_shot_not_update_stable) and recoverability of the answer does not give the survivors (recover_field_not_survivors): any history extension must carry both caveats.",
+  "Not proved, not refuted, not run."
+ ],
+ "status": "conjectural",
+ "evidence": [
+  {
+   "kind": "source_passage",
+   "file": "NATIVE/BOOK/BookI.md",
+   "lines": [
+    631,
+    645
+   ],
+   "sha256": "b66bcc15be146db431b0c5584b0cde0dec9daa3a4a81b03f7bae5f1b9994d2cf",
+   "note": "I §6.4 sufficiency under update"
+  },
+  {
+   "kind": "source_passage",
+   "file": "NATIVE/BOOK/BookI.md",
+   "lines": [
+    926,
+    943
+   ],
+   "sha256": "3c54281864591dc6008690acccd25f6b49a0797fc8424d66e94765335593c37a",
+   "note": "I §9.6 replacing deleted information; profile criterion"
+  },
+  {
+   "kind": "source_passage",
+   "file": "NATIVE/BOOK/BookII.md",
+   "lines": [
+    634,
+    653
+   ],
+   "sha256": "c02ade9cfdb5ea019e950b819c1b47dba56051962ce72f3110850842fa33b8e3",
+   "note": "II §8.2 two perspectives; weaker combined fact replaces both"
+  },
+  {
+   "kind": "source_passage",
+   "file": "NATIVE/BOOK/BookII.md",
+   "lines": [
+    291,
+    301
+   ],
+   "sha256": "5899732c3c4d0915993ca0a8d5681ba867d4019454ed5d89708476df734eba8f",
+   "note": "II §3.4 product meaning is a different tool (limitation)"
+  },
+  {
+   "kind": "unrun",
+   "note": "no experiment or proof attempted, by assignment"
+  }
+ ],
+ "next_discriminator": "On one bounded update system (bin/cascadelab history --system F.json), fix q = an answer at the final state and two rival history views: v_full = each_key, v_rel = a declared relational fact (e.g. final_key plus whether two named organizations' keys ever coincided). Encode runs as a finite family (finite.history.listed_spec_from_runs -> relational --kernel) and test the profile criterion directly: search for s,t with v_rel s = v_rel t and q s != q t. A witness is, by Cascade.Substitution.indispensable_of_witness, a refutation of replacement for EVERY grammar of facts about v_rel on that family; absence on the bounded family is only bounded evidence, and a Lean statement reusing Cascade.Substitution.Replaceable over the encoded family would be needed to promote the trace.",
+ "useful_separations": [
+  "Cascade.Sufficiency.recover_field_not_survivors (answer recoverable, survivors not)",
+  "Cascade.Abstraction.one_shot_not_update_stable",
+  "Cascade.Substitution.Cofinite.jointly_not_replaceable (theory determines, no single fact does)"
+ ]
+}

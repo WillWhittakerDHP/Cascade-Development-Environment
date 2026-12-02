@@ -1,0 +1,8 @@
+'T4Lab.orgfacts' depends on axioms: [propext, Quot.sound]
+'T4Lab.member_house_changes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T4Lab.no_member_house_B' depends on axioms: [propext, Quot.sound]
+'T4Lab.wf_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'T4Lab.P1_B_semantic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ P1_B_semantic._native.native_decide.ax_1_1]

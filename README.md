@@ -1,77 +1,77 @@
 # Cascade Development Environment
 
-Private development environment for Cascade's mathematical books, CascadeLab, and CascadeRuntime. **This README is the authoritative entry point for shared development and canonical-source policy.** It orients investigators and commissioners; it does not replace the mathematical assignment, the native books and Lean sources, or the Owner's judgment.
+Cascade is a cumulative mathematical theory. This README is the shared entry point for development and source policy. It is not a second mathematical authority, a governance hierarchy, or a substitute for the particular mathematical question. Investigators should have freedom to discover, disagree, be provisionally wrong, and repair errors. The object is mathematics that can be understood, proved, used and challenged.
 
-## Current status and starting work
+**The Owner chose public visibility on 2026-12-01.** Commits, release assets, issues, pull requests and workflow logs are publicly readable. Keep the case bank, blinded assignments, prior draws, exposure records, ledger snapshots and reader packets in the [restricted store](ledger/README.md). Keep credentials out of repository content and logs. Use scoped access and verified release assets for large binaries. Preserve third-party licenses and notices. The Owner retains rights to the project material and decides any future visibility change. [Visibility decision](COMMISSIONS/CL-03/VISIBILITY.md)
 
-- Books I–II: exact adopted Version N (2026-12-01), archive SHA-256 `023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91`; native manifest SHA-256 `554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2`. The existing lock and detached verification qualifications remain in effect pending the separately authorized bounded repair and Owner decision. Book I Phase L remains an earlier milestone.
-- CascadeLab 0.2.1 and CascadeRuntime 1.0.0 are candidates; CL-03 is completing integration, portable research records, mathematical inheritance support and deployment. Do not claim adoption or a working cloud deployment until demonstrated and accepted.
-- Book III B3-A01 remains on hold. Infrastructure work does not authorize substantive Book III research.
-- A commission identifies the mathematical question, relevant phase, exact source commit/release, appropriate tools and any special constraints. Read this README and only the relevant guidance, native sources and instrument descriptions. Work from the assigned source, not a moving branch head by assumption. Consult the Owner if an ambiguity materially changes the authorized mathematics or baseline; routine research choices do not need approval.
+## Start here
 
-## Research and mathematical development
+1. Read the commission and identify its source commit or adopted release. `VERSIONS.json` identifies the default source, Lab and runtime for the selected repository state; do not substitute a moving branch head for the assigned baseline.
+2. From the repository root:
 
-Cascade is a cumulative mathematical theory. Each book develops its own subject while inheriting and, where warranted, extending earlier results. Lean is authoritative for the formal mathematics; CascadeLab supports discovery and testing but is not an alternative mathematical authority. Experimental agreement is not proof. Use actual definitions, premises, proofs, counterexamples and executable contracts; distinguish record warrant from supplied modeling choices and mathematical consequences.
+   ```sh
+   . scripts/env.sh && scripts/session-check.sh
+   # Only if the check requires it:
+   scripts/provision-session.sh
+   L="python3 -I -B CascadeLab/bin/cascadelab"
+   $L capabilities | grep -B1 -A3 "<purpose word>"   # find an instrument by purpose, or open CascadeLab/CAPABILITIES.md
+   $L dir check                                       # the source-bound directory matches the selected source
+   $L dir show Organization.Correspondence.cback_graph_iff --source-lines 12   # earlier mathematics, source-bound
+   $L relational CascadeLab/examples/relational_implication.json --kernel     # a kernel-checked verdict about a declared family
+   python3 scripts/research-register.py list --target 'Book III'               # live research memory for a book
+   ```
 
-### Phase A — discovery
+   See [environment, setup, and verification tiers](GUIDANCE/ENVIRONMENT.md) for the actual session and CI commands. A restored cached build is not fresh proof verification. Use only the appropriate tools for the assignment.
+3. Select the relevant guide: [Phase A — discovery](GUIDANCE/PHASE_A.md), [Phase B — convergence and writing](GUIDANCE/PHASE_B.md). Both include commissioning examples. No need to recite these guides or follow a prescribed sequence. A focused assignment may combine exploration and candidate integration when authorized.
 
-Investigate substantive mathematical questions with room for rival formulations, provisional constructions, independent experiments and meaningful failures. Agents may work independently and disagree. Seek executable discriminators and formal statements when appropriate; preserve consequential counterexamples, open questions and opportunities/obligations. Consult earlier mathematics when useful, without making prior formulations a compulsory intellectual starting point. Use case families and generated experiments for their distinct purposes. The decision to converge follows the mathematical maturity of the work, not a fixed number of commissions or completed forms.
+## Current foundation and decisions
 
-### Phase B — convergence
+- Books I–II: adopted Version N, December 1, 2026. Archive SHA-256 `023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91`; native manifest SHA-256 `554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2`, 374 files. Book I Phase L is an earlier milestone. N remains locked pending its separately scoped repair and Owner decision. Its detached verification qualification, C1–C5, D1, F1/O-1 and live mathematical opportunities and obligations are not erased by tool adoption or passing CI.
+- CascadeLab 1.0.0 and CascadeRuntime 1.0.0 are adopted ([decision](COMMISSIONS/CL-03/ADOPTION.md), December 1). See [deployment status](GUIDANCE/ENVIRONMENT.md#deployment-status) for demonstrated and outstanding capabilities, not the adoption label alone.
+- Book III B3-A01 is held. Neither this guidance, a deployment merge, nor the adoption of Lab/Runtime authorizes release of that commission, a change to N, or substantive Book III research.
 
-Integrate the discoveries into a coherent theory: reconcile rival formulations; establish relationships, generalizations and separations; choose natural names and locations; simplify public exposition and interfaces; preserve substantive mathematics and limitations; remove obsolete duplication only with evidence. Check dependency and proof obligations, execution and readability. A major book release deserves this intellectual work. Ordinary corrections and bounded improvements do not require another full Phase B.
+## How we work
 
-### Canonical sources, stability and versioning
+**Phase A** asks a mathematical question, compares real rivals and earns results at their scope. Explore structures, counterexamples, proof and computation; inspect actual definitions before relying on them. Do not build a conclusion into an assumption to obtain it. Distinguish the mathematical object from its intended reading and the record from the supplied interpretation. Keep consequential negative results, failed converses, limits and open questions. A useful failed experiment is a successful investigation. [Practical guide](GUIDANCE/PHASE_A.md).
 
-Keep the books in one integrated library with sensible module boundaries and imports. Use research branches for independent discovery, proposals and repairs, not permanent disconnected branches for each book by default. A branch is movable; an exact commit identifies a source state. The intended role of `main` is accepted integrated work, while a commission may pin an earlier release or commit. Name significant adopted milestones with tags/releases; protect important references against unintended replacement, retain authoritative archives/manifests, and bind compiled artifacts and generated directories to their source identities. Git identity does not by itself discharge proof or verification qualifications.
+**Phase B** builds a coherent mathematics from those results. Relationships among earlier and new constructions are research questions, not merely editorial tasks. Seek generalization, specialization, exact separation, common proof, natural home and intelligible exposition; preserve what was earned. A book should make sense without the development conversation. Test the resulting native library and the book's claims independently. [Practical guide](GUIDANCE/PHASE_B.md).
 
-Stability means reproducible access to accepted mathematics, not permanent immobility. Earlier books may receive new theorems, stronger characterizations, improved organization and corrected definitions. Once the shared development environment is accepted and the Owner authorizes the transition from the existing N lock, use ordinary versioned improvements and review instead of recanonizing the whole library for each change. Preserve the adopted baseline; never silently edit its archive, replace its tag or move an active investigation to a new foundation.
+In either phase, a good commission preserves the Owner's actual question alongside any technical interpretation, identifies what is already available and what remains, supplies the relevant source and constraints, and gives an intelligible stopping point. Let investigators choose the ordinary internal steps. Use independent investigators, critics or inheritance reviewers when they can materially change the result, not as permanent institutional roles. Critics work against the actual candidate and may reach different conclusions. Make the one meaningful next decision apparent in the return; do not create a new approval for already authorized work.
 
-- Editorial/documentation fixes: use small identifiable commits; review proportionate to impact.
-- Added theorems and conservative extensions: show the proof, scope, relevant preservation and affected tests.
-- Changed foundational definitions, interpretations, or public mathematical contracts: identify dependent consequences, obtain substantive independent review and explicit acceptance of the amendment.
-- Major integrated editions: Phase B convergence, appropriately comprehensive verification, and deliberate adoption of a named release.
+### Evidence, inheritance and tools
 
-Push provisional work to research branches. Review changes against their actual base and integrate only accepted work. Owner acceptance can be a concise decision on a PR; it need not be a ceremony. Do not merge mathematics or change an adopted baseline merely because tests pass. Small authorized documentation/tooling changes need not be treated as canonical mathematical amendments. The current N lock is a specific existing decision, not a rule for all future development.
+Lean and the native books/declarations are the formal mathematical source (a prose statement must agree with its formal support). CascadeLab challenges or executes that mathematics, never supplies an alternative authority; native Lean must not import Lab code. Read the actual statement, body, and consequential dependencies; inspect legitimate and adverse instances, hidden premises, actual consumers and scope. A kernel theorem establishes its typed claim, not the adequacy of an encoding. Compiled evaluation, bounded independent agreement, timing, resource counters, refusal, parser rejection and execution failure have different meanings. State the target independently of the implementation and the actual construction/check/use path.
 
-### Independent criticism and mathematical inheritance
+Find existing tools via [capabilities](CascadeLab/CAPABILITIES.md), [Lab start](CascadeLab/START_HERE.md) and [extension procedure](CascadeLab/PROCEDURE.md). Use independent methods when they discriminate; no compulsory redundant implementation or universal benchmark. Use the [inheritance guide](CascadeLab/docs/INHERITANCE_REVIEWER.md) and source-bound `dir`/`trace` to discover actual connections with earlier mathematics. A lookup hit, import, same printed type or valid trace is a lead/identity check, not a mathematical relationship. Prove the relationship or separate it. Earlier books should describe available capabilities and requirements for use, not dictate later books' agenda.
 
-Use meaningful independent assignments rather than a mandatory hierarchy of roles. Critics should challenge assumptions, interpretations, proofs, execution, adverse cases and alternative formulations. An inheritance reviewer has a distinct mathematical purpose: seek direct reuse, specialization/transport, extension/generalization, composition, separation, narrowly warranted earlier-book amendments, and recurrent phenomena deserving a name. Ordinarily compare provisional results with earlier mathematics while there is time to revise; investigators may also consult earlier books during discovery. Use source-bound lookup, actual premises, Lean proofs and counterexamples where warranted. A similar term, import or lookup hit does not establish a theorem relationship. An inheritance trace is useful evidence, not a mandatory form for every result.
+### Living mathematical research memory
 
-### Case bank and independent draws
+Use the [Cascade Research Register](RESEARCH/README.md) to preserve ideas, concrete opportunities, and claim-relative obligations across books and commissions. Edit individual source-anchored records as evidence changes; search the live slice, not an append-only history. For substantive Phase A work, a prospective reviewer can propose relevant opportunities and dependencies; a retrospective reviewer checks actual use, new discoveries and unmet prerequisites. For major Phase B work, an independent adversarial reviewer challenges apparent discharges, hidden obligations, missed mathematical leverage and dispositions. These are useful assignments, not standing offices, gates or a demand to resolve every entry. The register is working research memory outside the immutable source; its entries and review do not confer authority to change locked mathematics. Keep protected case evidence out of the shared register.
 
-Preserve the original Gen 9 population and sampler, the independently maintained portable ledger, source-bound exposure/reservation records and historical qualifications. Use the current authoritative checkpoint; coordinate reservations before opening, reconcile independent copies, and never infer unseen status from missing history. The Mac is not a required host. Migrate its historical records when available without inventing or erasing use.
+### Independent records and cases
 
-Lead investigators, distinct mathematical investigators, critics and substantive reviewers are entitled and encouraged to draw their own independent families when useful. A practical starting batch is 4–5 distinct families across domains; a major lead/critic/reviewer effort may use 12–15 distinct families in total, not a quota. Shared cases test treatment of the same evidence; fresh cases challenge the choice of problem, assumptions and applicability. A technical critic may need no draw. Preregister consequential claims and neutral questions before opening; read the record first, account for what was supplied, retain adverse/inconclusive results and use changed cases as regressions with different families for repair discrimination. Additional purposeful batches need no routine approval; do not select until a desired answer appears. Keep generated experiments and native Lean regressions distinct from independent record-based draws. Preserve blind-reader boundaries and access controls.
+Independent case families are particularly valuable when a claim concerns correspondence, interpretation or applicability; abstract proof may need only a mathematical critic. Use the exact Gen 9 companion, original sampler and [portable ledger](CascadeLab/docs/PORTABLE_LEDGER.md), with the current authoritative checkpoint and separately controlled access ([ledger entry](ledger/README.md)). Preregister consequential claims and neutral questions before opening. Have an independent sampler/custodian choose the draw without desired answers or hand-picked families. A useful initial batch is 4–5 families spanning domains, not a quota; lead, investigator, critic and substantive reviewer may each draw their own. Shared cases test treatments of the same record; fresh draws test assumptions and applicability. Freeze record-first readings before formalization; report record warrant, supplied assumptions, Cascade return and discrepancy. Preserve adverse, inconclusive and inapplicable cases; a failed draw becomes a regression, not a fresh test of its repair. Generated experiments and native regressions are not independent record draws.
 
-### CascadeLab, runtime and verification
+Maintain one authoritative writable ledger, with checkpoint outside the file, centrally reserved draws or reconciled branches, and all exposure preserved. Do not describe unresolved history as unseen; D1/D2, D3 registration/reservations and post-freeze Mac history remain unresolved until evidenced. Current real draws are labeled exploratory. No new draw in a pure documentation task. Keep blind readers' material separate from encoder/lead conclusions.
 
-Find existing instruments through the delivered capability directory and minimal examples before rebuilding them. Invoke certified native operations rather than recreating their semantics where possible; use independent methods when they discriminate. Patch or extend the Lab in small need-driven steps under its existing procedure. Lean 4.35.0, the exact Mathlib/dependency pins, runtime assets and compatible compiled builds are independently identifiable; reuse verified caches and fail visibly on identity mismatch. Do not make the native mathematics depend on the Lab.
+## Stability and growth
 
-Use automated GitHub verification for routine builds, tests, integrity checks and adverse controls when the workflow is demonstrated. Distinguish cached research/integration checks from independent source-bound release verification; report failures and limitations rather than equating successful CI with mathematical truth. Preserve the original closeout qualifications until actually resolved. No unnecessary full rebuilds, repeated downloads, manual gigabyte attachments or parallel implementations solely for diversity.
+A branch is movable; a commit identifies a source state. The accepted integrated library belongs on `main`, with work on research branches and exact release or commit pins for investigations. Keep original adopted archives and their manifests immutable; significant milestones get protected tags/releases. A Git commit does not replace an archive digest, native manifest or proof qualification. Bind toolchain, Mathlib pins, source-dependent build keys, generated directories and inheritance traces to the selected source; refuse stale artifacts. Preserve previous release entries/assets. Never silently move an investigation to another foundation. Tags and releases are created by the Owner; Claude sessions cannot push tags or publish releases through their GitHub proxy.
 
-## Repository navigation
+Once the Owner explicitly authorizes transition from the existing N lock, earlier books can grow by reviewed changes in one editable library. A small editorial correction needs a small review; added theorems or conservative extensions need scoped proof/preservation and affected checks; foundational or public-contract changes need explicit amendment review and acceptance; major integrated editions deserve Phase B convergence and independently verified release. No full recanonization for every theorem. No merging provisional mathematics by virtue of a green CI run. A concise Owner decision on a PR is enough; routine authorized work proceeds without repeated permission.
 
-The following is the intended functional organization, not a claim that these paths are already populated. CL-03 should reconcile names with the actual delivered repository and link directly to the tested commands and sources. Keep the root README as the canonical policy/starting point; linked guidance provides practical detail rather than independent rules.
+## Navigation
 
-| Area | Intended location and purpose |
+| Where | What |
 | --- | --- |
-| Mathematical library | `CASCADE/` — integrated books, native Lean sources, source identities and native index |
-| Research tools | `LAB/` — independently versioned CascadeLab, capability directory, patch procedure |
-| Execution | `RUNTIME/` — runtime lock, asset references, bootstrap and verification; large binaries in approved private persistent storage, not ordinary Git blobs |
-| Research guidance | [GUIDANCE/](GUIDANCE/README.md) — short selective Phase A, Phase B, versioning, commissioning, inheritance and Lab guides as justified by the historical investigation |
-| Assignments | `COMMISSIONS/` — concise mathematical briefs and deployment addenda |
-| Automation | `.github/workflows/` — hosted verification, separately identified smoke and native checks |
-| Protected research records | separately controlled bank and portable ledger; repository privacy is not per-file or blind-reader access control |
+| [`VERSIONS.json`](VERSIONS.json) | selected source, Lab, Runtime and pins |
+| [`sources/N/`](sources/N/) | immutable adopted archive; native `BOOK/`, `LEAN/`, index and companions within; verified scratch extraction |
+| [`CascadeLab/`](CascadeLab/START_HERE.md) | research instruments, tests and source-bound directory/trace; independently versioned |
+| [`CascadeRuntime/`](CascadeRuntime/START_HERE.md) | runtime kit, lock, verified assets; [`cascade-runtime-1.0.0`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/releases/tag/cascade-runtime-1.0.0) is the pinned release, not Git blobs |
+| [`scripts/`](scripts/) and [workflows](.github/workflows/) | provision, verify, and CI; routine cached, independent canonical and toolchain smoke are distinct |
+| [`GUIDANCE/`](GUIDANCE/README.md) | selective practical research guidance |
+| [`COMMISSIONS/`](COMMISSIONS/) | assignments and decisions |
+| [`RESEARCH/`](RESEARCH/README.md) | living, source-anchored ideas, opportunities, obligations and review perspectives |
+| [`ledger/README.md`](ledger/README.md) | protected store reference, not ledger state |
 
-[CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md) point back here. The actual new-session bootstrap and native verification quickstart will be linked after CL-03's deployment evidence. Do not infer that an illustrative path or proposed command works. Use only the delivered, verified entry points.
-
-## Commissioning and continuous improvement
-
-A good commission primarily describes a mathematical problem, its baseline, expected mathematical evidence and a useful stopping point. Adapt the approach to the problem; independent agents and reviewers may be commissioned where they add discrimination. The guidance is a resource for judgment, not a Gen 9-style governance system. No routine ceremony, rigid sequence, mandatory agent quotas or duplicated instructions. Preserve the intellectual history separately where useful, rather than making the current books or public mathematics narrate their development.
-
-**Pending after CL-03:** assess the actual return and commission the repository-ready historical research-guidance investigation in [GUIDANCE/POST_CL03_HANDOFF.md](GUIDANCE/POST_CL03_HANDOFF.md). The resulting guidance should be concise, grounded in actual earlier practices and delivered features, and improve this README by explicit reviewed documentation changes, not create a parallel authority.
-
-## Access, rights and safety
-
-Keep this repository and research records private; use scoped authorized access, do not commit secrets, and preserve third-party licenses/notices. No public/open-source license for Owner material is granted by this README. Keep sensitive bank material, blinded case assignments and mutable ledger state in appropriately controlled storage. Large binaries belong in verified private release assets or another approved persistent store. The Owner's Mac may serve as an optional local workspace, not a dependency of the shared environment.
+The editable integrated native source tree is a proposed transition, not a claim it exists; the proposed layout and its verified dry run are in [`COMMISSIONS/CL-04/SOURCE_TREE.md`](COMMISSIONS/CL-04/SOURCE_TREE.md). Until the Owner decides, the canonical books stay an exact archive under `sources/N/`, and the delivered `CascadeLab/` and `CascadeRuntime/` keep their own manifests and self-references. Preserve and verify its starting identity and agree its placement before switching active source selection. [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md) point here. Keep meaningful historical evidence outside the reader-facing mathematics.

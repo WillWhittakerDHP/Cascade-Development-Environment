@@ -1,0 +1,34 @@
+T1LEAN V0 P1 Cascade.Verdict.underdetermined { yes := true, no := true, inap := true } @ polar/relevance-closure
+T1LEAN V0 P2 Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } @ polar/relevance-closure
+T1LEAN V0 P3 Cascade.Verdict.underdetermined { yes := true, no := false, inap := true } @ polar/relevance-closure
+T1LEAN V0 P4 Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } @ polar/relevance-closure
+T1LEAN V0 P5 Cascade.Verdict.underdetermined { yes := true, no := true, inap := false } @ polar/relevance-closure
+T1LEAN V0 W1 [(0, Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }),
+ (1, Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }),
+ (2, Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }),
+ (3, Cascade.Verdict.underdetermined { yes := true, no := true, inap := false })] @ which/status
+T1LEAN V0 W2 [(0, Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }),
+ (1, Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }),
+ (2, Cascade.Verdict.determined (Cascade.Ans.no)),
+ (3, Cascade.Verdict.determined (Cascade.Ans.no))] @ which/status
+T1LEAN V0 W3 [(0, Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }),
+ (1, Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }),
+ (2, Cascade.Verdict.underdetermined { yes := true, no := true, inap := false }),
+ (3, Cascade.Verdict.determined (Cascade.Ans.no))] @ which/status
+T1LEAN V5 P1 Cascade.Verdict.noAdmissible @ polar/relevance-closure
+T1LEAN V5 P2 Cascade.Verdict.noAdmissible @ polar/relevance-closure
+T1LEAN V5 P3 Cascade.Verdict.noAdmissible @ polar/relevance-closure
+T1LEAN V5 P4 Cascade.Verdict.noAdmissible @ polar/relevance-closure
+T1LEAN V5 P5 Cascade.Verdict.noAdmissible @ polar/relevance-closure
+T1LEAN V5 W1 [(0, Cascade.Verdict.noAdmissible),
+ (1, Cascade.Verdict.noAdmissible),
+ (2, Cascade.Verdict.noAdmissible),
+ (3, Cascade.Verdict.noAdmissible)] @ which/status
+T1LEAN V5 W2 [(0, Cascade.Verdict.noAdmissible),
+ (1, Cascade.Verdict.noAdmissible),
+ (2, Cascade.Verdict.noAdmissible),
+ (3, Cascade.Verdict.noAdmissible)] @ which/status
+T1LEAN V5 W3 [(0, Cascade.Verdict.noAdmissible),
+ (1, Cascade.Verdict.noAdmissible),
+ (2, Cascade.Verdict.noAdmissible),
+ (3, Cascade.Verdict.noAdmissible)] @ which/status

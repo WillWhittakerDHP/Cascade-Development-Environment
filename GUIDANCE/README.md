@@ -1,10 +1,10 @@
 # Research guidance
 
-The [root README](../README.md) contains the shared development and canonical-source guidelines. This directory is for brief, selective practical support, not a second policy system.
+The [root README](../README.md) is the shared development/source policy. Read selectively, not as a checklist:
 
-The intended topics are Phase A discovery, Phase B convergence, canonical versioning/targeted amendments, commissioning, mathematical inheritance, and use of CascadeLab. Their final grouping and detail should follow the historical evidence and the actual CL-03 facilities. Do not create empty or repetitive documents merely to match the illustrative layout.
+- [Phase A — mathematical discovery and formulation](PHASE_A.md): rival hypotheses, definitions, evidence, experiments, cases, and inheritance.
+- [Phase B — mathematical integration and writing](PHASE_B.md): coherent mathematics, proof dependencies, natural names, independent reading and proportionate verification.
+- [Research register](../RESEARCH/README.md): living cross-book opportunities and obligations; prospective and retrospective Phase A review, adversarial Phase B review.
+- [Environment and sessions](ENVIRONMENT.md): actual bootstrap, runtime, verification tiers and deployment status.
 
-- [Post-CL-03 guidance investigation and handoff](POST_CL03_HANDOFF.md) — pending; not the issued research commission.
-- [CL-03 documentation/deployment addendum](../COMMISSIONS/CL-03/README_and_Guidance_Deployment_Addendum.md) — current integration assignment.
-
-Use the native mathematical books and source-bound index for mathematical content, and the delivered Lab capability directory and patch procedure for tools. Practical command examples must be verified against the delivered release. Links and version references should be kept current without duplicating source authority.
+For an instrument use [CascadeLab capabilities](../CascadeLab/CAPABILITIES.md), [patch procedure](../CascadeLab/PROCEDURE.md), [portable ledger](../CascadeLab/docs/PORTABLE_LEDGER.md) or [inheritance reviewer](../CascadeLab/docs/INHERITANCE_REVIEWER.md). No parallel policy or obligatory report forms. The research register replaces overlapping working lists as sources are reconciled; it does not replace historical evidence. Prior commissions and returns belong with their evidence; they are not live instructions merely because they remain accessible.

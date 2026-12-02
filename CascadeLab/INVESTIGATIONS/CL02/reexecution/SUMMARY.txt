@@ -1,0 +1,16 @@
+ctl_T4__T4.lean                                              exit=0 secs=4.9 axiom_lines=7 native=1 sorry=0
+ctl_T4__T4_mutant_guard.lean                                 exit=1 secs=3.5 axiom_lines=6 native=1 sorry=0
+ctl_T5__T5.lean                                              exit=0 secs=9.3 axiom_lines=9 native=2 sorry=0
+ctl_T5__T5_eval.lean                                         exit=0 secs=4.2 axiom_lines=0 native=0 sorry=0
+ctl_T5__T5_planted.lean                                      exit=1 secs=8.5 axiom_lines=0 native=0 sorry=0
+ctl_T6__T6.lean                                              exit=0 secs=3.2 axiom_lines=2 native=0 sorry=0
+ctl_T6__T6_neg.lean                                          exit=1 secs=3.0 axiom_lines=2 native=0 sorry=0
+lab_T4__T4.lean                                              exit=0 secs=3.2 axiom_lines=5 native=1 sorry=0
+lab_T4__T4_negcontrol.lean                                   exit=1 secs=3.1 axiom_lines=5 native=1 sorry=0
+lab_T5__T5.lean                                              exit=0 secs=6.2 axiom_lines=11 native=1 sorry=0
+lab_T5__lean_T5_base.lean                                    exit=0 secs=2.3 axiom_lines=0 native=0 sorry=0
+lab_T5__lean_T5_dump.lean                                    exit=0 secs=3.8 axiom_lines=0 native=0 sorry=0
+lab_T5__lean_guard_adverse.lean                              exit=1 secs=2.1 axiom_lines=0 native=0 sorry=0
+lab_T6__T6.lean                                              exit=0 secs=2.4 axiom_lines=0 native=0 sorry=0
+lab_T6__T6_kernel.lean                                       exit=0 secs=2.4 axiom_lines=3 native=0 sorry=0
+lab_T6__T6_neg.lean                                          exit=1 secs=3.1 axiom_lines=0 native=0 sorry=0
