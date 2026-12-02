@@ -2,10 +2,10 @@
 id = "R-20261202-n-obl-role"
 kind = "obligation"
 status = "open"
-targets = ["later subject"]
-sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry ROLE"]
+targets = ["later subject", "Book II"]
+sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry ROLE", "Developing Location And Role, 2026-11-17, Owner-supplied PDF (sha256 e36d8ff79f096abcc728910cd0d67259304c3d22d6d360353883cc222a7b9c39), pp. 1–2, first reply and follow-up exchange"]
 aliases = ["N:OBLIGATIONS:ROLE"]
-related = ["R-20261202-b3-pa-g01-exercised-role-response-presuppose"]
+related = ["R-20261202-b3-pa-g01-exercised-role-response-presuppose", "R-20261202-n-obl-org-participation"]
 +++
 # Qualification-relative roles and system membership (N obligation ROLE)
 
@@ -17,3 +17,7 @@ never removes situations. *Present relevance.*  Perspectives and their indispens
 state its grammar before claiming indispensability.
 
 Standing: carried from N's detached working register (not native mathematics); every status is that of the Version N candidate. Older originals named here (FO, LBO, FR, OQ, BB, ADD) were not supplied with N.
+
+The Owner asked whether the need for operating conditions puts role in a later book. The reply proposed specifying the purpose and distinguishing three questions about a participant. Who has the designated duty? Whose connections form the relevant route in this configuration? Who actually contributes under the stated conditions? The first needs evidence of an assignment. The second needs connections with a supplied meaning and endpoints. The third needs evidence of operation over the interval of interest.
+
+A designated participant can be disconnected. Conversely, two participants can have eligible routes while only one has the designated duty. For each question, test whether the qualification picks the relevant participants within the same family of admissible situations. The thread proposes organizational readings that Book II can investigate. The exercised-role question is developed in PA-G01.
