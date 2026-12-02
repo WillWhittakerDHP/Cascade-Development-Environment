@@ -3,7 +3,7 @@ id = "R-20261202-g9-joint-distinctions-participants"
 kind = "idea"
 status = "open"
 targets = ["Book I", "Book II"]
-sources = ["Gen 9 Hypothesis Intake, revision 15 (sha256 2b83184f…7cf1; Owner's Gen 9 folder, commissions/Repeal_Checkpoints_Definitions01/basis/Gen9_Hypothesis_Intake.md), entry 2026-11-19-R; Book III cites revision 16, which was not located"]
+sources = ["Gen 9 Hypothesis Intake, revision 16 (sha256 4435fccb…094f; supplied by the Owner after ChatGPT's PR #6 review (Cascade_Remaining_Research_Register_Originals.zip, 2026-12-02); identity by digest; the commission archives that originally carried it were not supplied); entries H, I, J identical to revision 15 (2b83184f…7cf1), entry R corrected; entry 2026-11-19-R", "Gen 9 Hypothesis Intake, revision 15 (sha256 2b83184f…7cf1; Owner's Gen 9 folder, commissions/Repeal_Checkpoints_Definitions01/basis/Gen9_Hypothesis_Intake.md), entry 2026-11-19-R; superseded by revision 16"]
 aliases = ["Gen9:2026-11-19-R"]
 related = ["R-20261202-b3-pa-b04-joint-admissibility-internal-configurations", "R-20261202-fr-add-participant-operation", "R-20261202-fr-conjoining-hyperedge-supply", "R-20261202-n-obl-org-participation"]
 +++
@@ -23,11 +23,18 @@ an additional organization, a shared member, an interface relation, or other ind
 Separate a participant omitted from one description from one excluded by evidence. Never infer an identified bearer
 from its candidate role. Marginal memberships from incompatible accounts cannot be pooled.
 
-**Owner corrections, preserved.** A distinction already has a definition, as operation `K`, in the Gen 9 source.
-Inspect it rather than reopening whether a distinction is a set or an operation. Do not silently identify the record
-qualification `K_r` with `K`. In the source's own example, a route through an omitted air volume does not give adjacency
-of the bounding surfaces. The worked examples are exposed conceptual controls, not evaluation cases. Advisor leads
+**Corrected attribution (revision 16).** Revision 15 carried an "Owner correction" saying a distinction was already
+defined as an operation `K`, to be inspected first. Revision 16 withdraws that as a **Governor error falsely attributed
+to the Owner**: Will does not identify an operation `K`. The RCD-A1 search found no general declaration named `K` in
+reachable source; that is not a theorem of its absence. The printed `CascadeGen9.BookI.Distinctions.Distinction σ ρ` is
+`σ → ρ`. No identity is established between it, `K_r`, `Records.Qualification` and RCD-A1's `Selection`. Recovering
+`K` is **not** a prerequisite. The Owner's actual question stands: how distinctions, witnesses and records work together,
+and which structures are primitive or derived. In the source's example, a route through an omitted air volume does not
+give adjacency of the bounding surfaces. The worked examples are exposed conceptual controls, not evaluation cases.
+Advisor leads
 (indexed membership, joint configuration, minimal cells, passability gates, multilayer and polyadic incidence,
 contextuality) are rival designs, not primitives. Version N counterparts to identify first: perspectives and
 classifications (`Organization.Perspectives`), qualifications (ORG-PARTICIPATION), occurrences
 (`Organization.Occurrence`).
+
+CL-05 (phase 4): corrected to revision 16. The previous text of this record repeated revision 15's misattributed `K` correction.

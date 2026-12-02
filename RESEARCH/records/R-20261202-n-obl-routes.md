@@ -3,8 +3,8 @@ id = "R-20261202-n-obl-routes"
 kind = "obligation"
 status = "open"
 targets = ["Book I", "execution"]
-sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry ROUTES", "Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), source coverage ledger §2.1 (routes FR OPP-12 outside Book III); N OBLIGATIONS §3 places it under this entry"]
-aliases = ["N:OBLIGATIONS:ROUTES"]
+sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry ROUTES", "Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), source coverage ledger §2.1 (routes FR OPP-12 outside Book III); N OBLIGATIONS §3 places it under this entry", "01_FORMAL_OBLIGATIONS.md (sha256 2556cc15…3b20; supplied by the Owner after ChatGPT's PR #6 review (Cascade_Remaining_Research_Register_Originals.zip, 2026-12-02); identity by digest; the commission archives that originally carried it were not supplied)", "Later_Book_Obligations.md, 21 November 2026 (sha256 7dc67680…f5bd; supplied by the Owner after ChatGPT's PR #6 review (Cascade_Remaining_Research_Register_Originals.zip, 2026-12-02); identity by digest; the commission archives that originally carried it were not supplied)"]
+aliases = ["N:OBLIGATIONS:ROUTES", "FO:OC.1", "LBO:OC-01"]
 +++
 # Certified, extensible public execution (N obligation ROUTES)
 

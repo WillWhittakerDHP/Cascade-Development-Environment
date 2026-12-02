@@ -1,6 +1,7 @@
 #!/bin/bash
-# regenerate Audit.lean from MODULES.txt
+# Regenerate the axiom audit from MODULES.txt; usage: gen_audit.sh [output path, default ./Audit.lean]
 here="$(cd "$(dirname "$0")" && pwd)"
+dest="${1:-$here/Audit.lean}"
 {
   grep -v '^#' "$here/MODULES.txt" | sed '/^$/d; s/^/import /'
   cat <<'LEAN'
@@ -23,4 +24,4 @@ open Lean Elab Command in
     throwError "AUDIT FAILED: non-standard axioms {bad}"
   logInfo m!"AUDIT OK: {n} constants ({thms} theorems) in RegisterRecovery; axioms ⊆ [propext, Classical.choice, Quot.sound]"
 LEAN
-} > "$here/Audit.lean"
+} > "$dest"

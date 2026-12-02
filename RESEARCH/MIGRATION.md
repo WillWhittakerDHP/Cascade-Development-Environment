@@ -4,6 +4,8 @@ One-time record of how `records/` was populated. **Not** a second living list: t
 and Git history is its log. Phase 1 (CL-04, 2026-12-01) was a partial recovery. Phase 2 (CL-05, 2026-12-02) imported
 the three principal originals the Owner then supplied. Phase 3 (CL-05, 2026-12-02) recovered every entry that phase 2
 left unmatched, from four further archives the Owner supplied, and checked each against Version N's actual Lean.
+Phase 4 (CL-05, 2026-12-02) reconciled the last four originals, recovered by ChatGPT's review of PR #6: the Book II
+docket (`OPEN_QUESTIONS`), the formal obligations (FO), the later-book obligations (LBO), and Gen 9 intake revision 16.
 Nothing here retires, resolves or narrows an item because a source was missing. Every `resolved` status names the
 Version N declaration, or the kernel-checked research proof, that discharges it.
 
@@ -20,7 +22,11 @@ Version N declaration, or the kernel-checked research proof, that discharges it.
 | Foundation Register v6, `REGISTER/FOUNDATION_REGISTER.json` / `.md` | Book I final stabilization return, archive `f2354e6a…49ef7`; JSON `4ed84d11…6a87`, MD `8a287f48…6b22`. The Book II Phase A preparation copy (archive `2619add8…71a3`) is identical for every entry used | phase 3: the 47 §4 obligations and the §9 paper arguments |
 | Second Assembly `DETACHED/OPEN_MATHEMATICS.md` | return archive `aca8a772…f235`; file `efd01faa…cbf4` | phase 3: docket items 1, 3, 3a, 3b, 4, 9, 9a, 13, 15a, 15b |
 | Version M `DETACHED/VERIFICATION/MIGRATION.md` §3 | return archive `0c8716de…ac0b`; file `4ff42f4f…dffed` | phase 3: the third-assembly → live mapping (`L-…`) |
-| Gen 9 Hypothesis Intake, revision 15 | sha256 `2b83184f…7cf1`, in the Owner's Gen 9 folder (`commissions/Repeal_Checkpoints_Definitions01/basis/`). Book III cites revision 16, which was not found | phase 3: entries H, I, J, R |
+| Gen 9 Hypothesis Intake, revision 15 | sha256 `2b83184f…7cf1`, in the Owner's Gen 9 folder (`commissions/Repeal_Checkpoints_Definitions01/basis/`) | phase 3: entries H, I, J, R (superseded by revision 16) |
+| Gen 9 Hypothesis Intake, **revision 16** (the revision Book III cites) | sha256 `4435fccb342ad9cfd9ed7b4a3e3da7953b2dbd81f29e265b10c7ffaa6cb7094f` | phase 4: H, I, J are identical to revision 15; R corrected |
+| `OPEN_QUESTIONS.md`, Book II docket after Commission 01, 2026-11-24 (N's "OQ") | sha256 `862e568f0b040db9cf7c98fef01b277b7c1ab2a69d479e9860d79b8b1afac71d` | phase 4: Q23, plus the residues of Q05, Q13 and Q22 |
+| `01_FORMAL_OBLIGATIONS.md` (N's "FO") | sha256 `2556cc15c983ddd32e940ffd3884f6fd64bd79c5f5436939961490de666d3b20` | phase 4: 19 IDs |
+| `Later_Book_Obligations.md`, 21 November 2026 (N's "LBO") | sha256 `7dc67680df7470657742aaa6a7923a9ad30c82440baebaf6c27107e6dde5f4bd` | phase 4: 18 IDs |
 
 The three phase-2 originals were supplied by the Owner (`CL04_Register_Sources.zip`). They are **not** in public Git:
 they contain case-draw detail. Byte-identical copies are in the Owner's restricted Drive store, folder
@@ -157,16 +163,9 @@ organization's model and the bearer literals of constraints, laws and the questi
 runs via the supplier-generic `semanticAnswerA_ren` and `Org.atoms_ren`. 38 theorems; the axiom audit allows only
 `propext`, `Classical.choice` and `Quot.sound`. Build: `. scripts/env.sh && RESEARCH/register-recovery/lean/build.sh --axioms`.
 
-## 6. Still unrecoverable
+## 6. Unrecoverable at the phase 3 return
 
-- **OQ Q23 (interface incidence): the wording of its residual question.** `OPEN_QUESTIONS_2026-11-24.md` is in none of
-  the supplied archives, the Owner's Desktop, Downloads or Documents folders, or Drive. N's own row survives (Q23:
-  occurrences native, residue Q). Record `oq-q23-interface-incidence` keeps the ID findable, cites the native part
-  (`Organization.Occurrence`), and marks the residual's wording unrecovered.
-- **Gen 9 intake revision 16.** Book III cites it; revision 15 was used. Any wording change from 15 to 16 for H, I, J
-  or R is unverified.
-- **The older originals FO, LBO, FR-OQ and BB** (named by N's OBLIGATIONS) remain unsupplied. Every row Book III and N
-  carried from them is now accounted for; their uncarried rows, if any, remain invisible to this receipt.
+The phase 3 gaps (Q23's wording, Gen 9 revision 16, the FO, LBO and OQ originals) were closed by the phase 4 originals; see §8. What still remains is in §9.
 
 ## 7. Parallel Gen 9 intake
 
@@ -179,3 +178,74 @@ The recovery's published audit reports 14 modules and 166 theorems with cached V
 The merged Gen 9 and phase 2 intake at `8ed0298` contained 221 records. All 111 staged Gen 9 IDs retain their destinations. All 38 N live-mathematics aliases, 27 N obligation aliases and 46 Book III question aliases retain theirs. For STATE, TIME and PERSIST, the original N row gives the obligation and the Gen 9 passage gives an independently sourced question or proposed test. The distinct-bearers record retains both its Gen 9 test and its N and Book III links. A recovered proposal can motivate a test while the obligation stays open.
 
 Together with the 37 new records from phase 3, the register now contains 258 records. Use `python3 scripts/research-register.py list --status all` for the current inventory.
+
+## 8. Phase 4: the last four originals
+
+**Formal and later-book obligations (FO, LBO).** All 37 IDs are now qualified aliases on the N obligation that carries
+each contract, following N's §3 table. Every placement was checked against the original:
+
+| FO | LBO | record |
+|---|---|---|
+| O2.1 … O2.5 | O2-01 … O2-05 | ORG-CARRIER, ORG-PARTICIPATION, ORG-EDGE, ORG-SUFFICIENCY, ORG-VARYING |
+| B4 | — | ORG-VARYING (closed candidate lists and denotation ⇒ existence remain conventions) |
+| — | OC-03 | ORG-SUFFICIENCY (N's table does not place OC-03 individually; its content is this contract) |
+| OS, OT, OL, OP | OS-01, OS-02, OL-01, OP-01, OP-02 | STATE, TIME, LOC, LAW |
+| OM.1–OM.3, OM.4 | OM-01–OM-03, OM-04 | OBS; SUPPLY |
+| OC.1, B3 + OC.2, OC.3 | OC-01, OC-02, OC-04 | ROUTES, COST, CASES |
+| CONS | — | CONS |
+
+Two originals carry conditions that N's condensed contracts do not state, and these are now appended to the receiving
+records. **OP-02:** a question-sufficient region per law class, including cross-boundary dependencies, or else a
+restricted fragment (added to LAW). **OM-03:** a stated objective or partial order of improvements, and discrimination
+for bounded `which` questions (added to OBS). Book III's ledger routes the same IDs to its questions, which carry the
+research side. Closed, with no record: FO B1 (superseded) and B2 (met by the audit); LBO I-01 (superseded) and I-02 (a
+standing practice); the reopening triggers (FO §6, LBO §VII), none of them triggered per N, held by Book III PA-F03.
+
+**Book II docket (OQ).** N's §3 table supersedes Q01–Q24 as a docket, carrying residues for Q05, Q22 and Q23. The
+original statuses confirm those three, plus one residue the table does not name:
+- **Q23**, now recovered. "Interface incidence remains a rival (2M09); the symmetry obstruction is scoped to one
+  organization's automorphisms and its chosen representation. Neither is carried." Each residue already has a live
+  record from the merged Gen 9 intake: interface incidence is `R-20261201-interface-adequacy` (G9R-E-14), the 2March08
+  obstruction is `R-20261201-symmetry-obstruction` (G9R-C-18, with its 2March09 single-organization scope correction).
+  Both now cite OQ Q23. The Q23 record keeps the docket alias and is retired as a redirect, so no third copy is created.
+  Neither residue is carried in Version N. N treats `Organization.Incidence` and `Organization.Occurrence` generally;
+  it has isomorphism invariance (`Cascade.Language.Iso.answer_eq`) but states no automorphism obstruction.
+- **Q05** (adjacency representation unaddressed) → alias on ORG-EDGE, linked to LOC, the hyperedge record and Gen 9 H.
+- **Q22** (several organizations sharing candidates, unaddressed) → alias on ROLE, linked to Gen 9 R.
+- **Q13** (open organization, unaddressed at the Harel level) → alias on ORG-VARYING. N's table does not name it; its
+  residue matches that contract's "no native carrier for varying σ/π".
+
+The other twenty questions ("beginning of an answer" or "answered") stand as N superseded them; they were not
+re-verified one by one.
+
+**Gen 9 intake revision 16.** H, I and J are byte-identical to revision 15. **R differs.** Revision 16 withdraws the
+revision-15 "Owner correction" about an established operation `K` as a Governor error falsely attributed to the Owner,
+and states that no identity between `Distinction σ ρ` (= `σ → ρ`), `K_r`, `Records.Qualification` and `Selection` is
+established. The R record repeated the misattribution and is corrected; all four records now cite revision 16.
+
+**Research Lean build.** `RESEARCH/register-recovery/lean/build.sh --axioms` had two faults. It printed a failed
+audit but exited 0, and it audited a committed `Audit.lean` that was never regenerated, so a module added to
+`MODULES.txt` escaped the audit. It now regenerates the audit from `MODULES.txt` into the output directory on every
+run, exits with the audit's nonzero status when it fails (the exit fix was made in parallel as `ebbb5d1`; this
+phase adds the regeneration and the status lines), and reports `[ok]`, `[FAIL]` or `[skipped] axiom audit`. Control: a scratch copy
+with a planted `theorem planted : False := sorry` module listed in `MODULES.txt`. The old script compiled it, reported
+`AUDIT OK` and exited 0. The new one reports `AUDIT FAILED … (RegisterRecovery.planted, sorryAx)` and exits 1. The real
+tree was rebuilt into a fresh output directory: both modules `[ok]`; `AUDIT OK` (48 constants, 38 theorems; propext,
+Classical.choice, Quot.sound); exit 0. Lean emits deprecation warnings only (`if_neg` → `ite_eq_right`).
+
+**Renaming (G9R-B-18 and FR XW-4).** The Gen 9 record `R-20261201-token-renaming` asks for (i) the family-level
+renaming corollary, extended to structural atoms, and (ii) a countermodel. Part (i) is the phase 3 Lean result
+(`semanticAnswerA_ren`, `semanticAnswer_ren`). The record now says so and links `fr-input-renaming-theorem`; it stays
+open for (ii).
+
+**Counts.** Phase 4 adds no records; the register stays at 258 (one more retired, the Q23 redirect).
+
+## 9. Remaining source limitations
+
+- **Q23's sources.** The Commission 01 inventory §3 and the 2M09 return were not supplied. The obstruction's content
+  comes from the Gen 9 recovery's reading of the 2March08/2March09 Lean (G9R-C-18), not from the docket.
+- **The remaining docket questions** (Q01–Q04, Q06–Q12, Q14–Q21, Q24) rely on N's statement that they are superseded;
+  they were not re-checked individually.
+- **The bearer–blob commission (BB, 25 Nov) and the ADD document**, which N's obligations also cite as originals, were
+  not supplied. Their rows reach the register only through N and Book III.
+- **Provenance:** the four phase-4 originals are identified by digest only, not by a containing commission archive.

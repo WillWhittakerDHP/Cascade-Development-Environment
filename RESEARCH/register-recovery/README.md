@@ -14,6 +14,6 @@ Build and audit, from the repository root after provisioning:
 . scripts/env.sh && RESEARCH/register-recovery/lean/build.sh --axioms
 ```
 
-Expected output: `[ok]` for each module and `AUDIT OK` (axioms ⊆ propext, Classical.choice, Quot.sound; no `sorry`).
+Expected output: `[ok]` for each module, `AUDIT OK` (axioms ⊆ propext, Classical.choice, Quot.sound; no `sorry`) and `[ok] axiom audit`. With `--axioms` the exit status is nonzero if any module fails **or** the audit fails. The audit is regenerated from `MODULES.txt` into the output directory on every `--axioms` run, so a newly listed module cannot escape it; the committed `Audit.lean` is a reference copy (`./gen_audit.sh` refreshes it). Set `REGISTER_RECOVERY_OUT` to build into a fresh directory.
 The renaming covers the declarative semantics. N's executable routes are equal to it on their own classes by N's
 theorems, and are not restated here.

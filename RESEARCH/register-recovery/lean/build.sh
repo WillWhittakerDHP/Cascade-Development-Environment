@@ -21,8 +21,15 @@ while read -r mod; do
   if out=$("$BIN/lean" -o "$dst" "$src" 2>&1); then st=ok; else st=FAIL; fail=1; fi
   echo "[$st] $mod"; [ -n "$out" ] && echo "$out" | sed 's/^/    /'
 done < "$here/MODULES.txt"
-if [ "${1:-}" = "--axioms" ] && [ $fail = 0 ]; then
-  # Propagate audit failure instead of returning the preceding successful build status.
-  "$BIN/lean" "$here/Audit.lean" 2>&1 || fail=$?
+if [ "${1:-}" = "--axioms" ]; then
+  if [ $fail = 0 ]; then
+    # The audit is part of the result: a failed audit (non-standard axiom, sorry) fails the build with the audit's own
+    # status. It is regenerated from MODULES.txt on every run, so every listed module is audited.
+    "$here/gen_audit.sh" "$OUT/Audit.lean" && (cd "$OUT" && "$BIN/lean" Audit.lean) 2>&1
+    st=$?
+    if [ $st = 0 ]; then echo "[ok] axiom audit"; else echo "[FAIL] axiom audit"; fail=$st; fi
+  else
+    echo "[skipped] axiom audit (build failed)"
+  fi
 fi
 exit $fail

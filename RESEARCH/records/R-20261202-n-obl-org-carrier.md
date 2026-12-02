@@ -3,8 +3,8 @@ id = "R-20261202-n-obl-org-carrier"
 kind = "obligation"
 status = "open"
 targets = ["Book II"]
-sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry ORG-CARRIER"]
-aliases = ["N:OBLIGATIONS:ORG-CARRIER"]
+sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry ORG-CARRIER", "01_FORMAL_OBLIGATIONS.md (sha256 2556cc15…3b20; supplied by the Owner after ChatGPT's PR #6 review (Cascade_Remaining_Research_Register_Originals.zip, 2026-12-02); identity by digest; the commission archives that originally carried it were not supplied)", "Later_Book_Obligations.md, 21 November 2026 (sha256 7dc67680…f5bd; supplied by the Owner after ChatGPT's PR #6 review (Cascade_Remaining_Research_Register_Originals.zip, 2026-12-02); identity by digest; the commission archives that originally carried it were not supplied)"]
+aliases = ["N:OBLIGATIONS:ORG-CARRIER", "FO:O2.1", "LBO:O2-01"]
 related = ["R-20261202-b3-pa-b02-comparing-presentations-subject"]
 +++
 # Faithful organizational carrier and its interpretation (N obligation ORG-CARRIER)

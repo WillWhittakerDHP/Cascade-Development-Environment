@@ -3,7 +3,7 @@ id = "R-20261202-g9-account-distinction-route"
 kind = "idea"
 status = "open"
 targets = ["Book II", "Book I"]
-sources = ["Gen 9 Hypothesis Intake, revision 15 (sha256 2b83184f…7cf1; Owner's Gen 9 folder, commissions/Repeal_Checkpoints_Definitions01/basis/Gen9_Hypothesis_Intake.md), entry 2026-11-19-I; Book III cites revision 16, which was not located"]
+sources = ["Gen 9 Hypothesis Intake, revision 16 (sha256 4435fccb…094f; supplied by the Owner after ChatGPT's PR #6 review (Cascade_Remaining_Research_Register_Originals.zip, 2026-12-02); identity by digest; the commission archives that originally carried it were not supplied); entries H, I, J identical to revision 15 (2b83184f…7cf1), entry R corrected; entry 2026-11-19-I", "Gen 9 Hypothesis Intake, revision 15 (sha256 2b83184f…7cf1; Owner's Gen 9 folder, commissions/Repeal_Checkpoints_Definitions01/basis/Gen9_Hypothesis_Intake.md), entry 2026-11-19-I; superseded by revision 16"]
 aliases = ["Gen9:2026-11-19-I"]
 related = ["R-20261202-b3-pa-b02-comparing-presentations-subject", "R-20261202-n-live-v1-identifications-completions"]
 +++
