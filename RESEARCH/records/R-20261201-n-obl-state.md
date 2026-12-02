@@ -5,7 +5,7 @@ status = "open"
 targets = ["Book III", "later subject", "Book II"]
 sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry STATE", "Gen 9 recovery cea985d0b9ab17075c0abd266d73eba9daf8d266, RESEARCH/gen9-recovery/records/D/G9R-D-07-book3-candidate-state-layer.md", "Gen 9 recovery cea985d0b9ab17075c0abd266d73eba9daf8d266, RESEARCH/gen9-recovery/records/D/G9R-D-08-whole-extra-degree-of-freedom.md"]
 aliases = ["N:OBLIGATIONS:STATE"]
-related = ["R-20261202-b3-pa-c01-value-types-coordinates-that"]
+related = ["R-20261202-b3-pa-c01-value-types-coordinates-that", "R-20261202-bearer-degrees-of-freedom", "R-20261202-state-formation-operations"]
 +++
 # State distinct from organization and from its record (N obligation STATE)
 
