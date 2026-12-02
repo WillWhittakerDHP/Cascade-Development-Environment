@@ -1,6 +1,18 @@
 # Cascade Research Register
 
-A living, cross-book collection of mathematical ideas, opportunities and obligations. The [root README](../README.md) governs source authority and acceptance; the [Phase A](../GUIDANCE/PHASE_A.md) and [Phase B](../GUIDANCE/PHASE_B.md) guides explain the surrounding work. The register is neither a schedule nor a second mathematical library. Its purpose is to make good ideas available when they become useful, and make unmet premises visible when they matter.
+A living, cross-book collection of mathematical ideas, opportunities and obligations. The [root README](../README.md) is the starting point for current work and source handling; the [Phase A](../GUIDANCE/PHASE_A.md) and [Phase B](../GUIDANCE/PHASE_B.md) guides explain the surrounding work. The register is neither a schedule nor a second mathematical library. Its purpose is to make good ideas available when they become useful, and make unmet premises visible when they matter.
+
+## For the current investigation
+
+The current investigation is [B3-A03: what makes attributions concern the same candidate?](../COMMISSIONS/B3-A03/README.md), on the `research/b3-a03-candidate-identity` handoff. Start with the [subject and co-reference obligation, PA-A01](records/R-20261202-b3-pa-a01-subject-claim-candidate-referents.md) and Will's [bearer foundation hypothesis](records/R-20261202-bearer-degrees-of-freedom.md). The experiment asks what supplies identification and what survives one sourced revision; its [intended/observed](records/R-20261202-intended-observed-attribution.md) and [state-formation](records/R-20261202-state-formation-operations.md) consumers keep the larger questions visible.
+
+**Latest return: newly received, awaiting mathematical review.** [PR20](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/20) contains the [B3-A03 return at `3249e60`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/3249e6089cd673153286d4f22c29ca9b22ca4c83/COMMISSIONS/B3-A03/identity/README.md). Its five proposed register updates are exposed in the existing records as source-qualified findings. The review will determine what they establish; no lifecycle closure, mathematical adoption or next commission follows from recording the return.
+
+Will's [stage-composition questions](records/R-20261202-b3-stage-composition.md) are also live: cyclic or acyclic stages, two or many steps, missing steps, and an unknown beginning. Whether these should follow state formation or help explain it remains an open question. They are available for the next choice of work; B3-A03 does not discharge them.
+
+For other consequential leads, the recovered [kinds of change](records/R-20261202-kinds-of-change.md), [reach of invalidation](records/R-20261202-reach-of-invalidation.md), and [observation coverage](records/R-20261202-observation-coverage-and-detection.md) entries expose relevant earlier evidence and its limits. Use the filters below to find a different slice. These are entry points into the same records, not a second priority list.
+
+The public research memory is reconciled on `main` and the active handoff. Provisional returns remain evidence at their immutable commits; recording or exposing them does not adopt their mathematics. The [reconciliation receipt](MIGRATION.md#7-reconciliation-of-the-public-research-memory) identifies what was recovered and what remains source-qualified. Read each record's current evidence and residual, not its `open` label alone.
 
 ## What belongs here
 
@@ -57,13 +69,9 @@ Add a small file on the branch doing the work; search before creating it. Edit i
 
 Keep a short resolved/retired record (or an alias/redirect) when it has historical significance, external references or a dependency. It falls out of the default live view. Consolidate true duplicates into one current entry; preserve qualified aliases, links, evidence and reasons. Remove an unreferenced trivial or erroneous draft outright by an ordinary Git diff when no substantive observation is lost; do not delete a consequential obligation to make a report look clean. Reopen a resolved/retired entry if new evidence invalidates its disposition. Reopen, refine or add a linked residual where a changed foundation makes an old result inapplicable; historic proof remains valid at its demonstrated identity/scope. Decisions about the mathematics, canonical changes and consequential acceptance remain governed by the actual commission, not a status label. Record updates do not authorize mathematical work or lift a source lock.
 
-**Current coverage.** The register includes the Gen 9 recovery, N's detached live mathematics and obligations, the 46 Book III questions, N's native open questions and closeout findings, and the CL-01/02 returns. The [migration receipt](MIGRATION.md) records source identities, mappings, withheld evidence and outstanding gaps. Use a qualified alias such as `N:OBLIGATIONS:STATE` or search a historical ID such as `G9R-D-08`. Protected case evidence stays in the restricted store.
+**Current coverage.** The register includes the Gen 9 recovery, N's detached live mathematics and obligations, the 46 Book III questions, native open questions and closeout findings, CL-01/02 returns, and the current Book III Phase A evidence. The remaining CL-05 migration and Gen 9 coverage follow-up are now exposed as source-qualified records, including the Foundation Register, Second Assembly docket, third-assembly aliases, Gen 9 hypotheses H/I/J/R, and the stage-composition questions. The [migration receipt](MIGRATION.md) preserves the original source identities and later reconciliation; imported historical resolutions retain their stated scope, and provisional proof reports remain provisional. Use a qualified alias such as `N:OBLIGATIONS:STATE`, `FR:OP-3` or `SecondAssembly:docket-3a`, or search a historical ID such as `G9R-D-08`. Protected case evidence stays in the restricted store.
 
 ## Find useful work without reading the entire history
-
-For Book III Phase A, start with Will's [foundation hypothesis about what a candidate bearer can bear](records/R-20261202-bearer-degrees-of-freedom.md). It connects the possible reconstruction of Books I and II to [intended and observed attributions](records/R-20261202-intended-observed-attribution.md) and [state formation and composition](records/R-20261202-state-formation-operations.md).
-
-The current [B3-A03 commission](../COMMISSIONS/B3-A03/README.md) takes up the [subject and co-reference obligation, PA-A01](records/R-20261202-b3-pa-a01-subject-claim-candidate-referents.md): what supplies candidate identification, and what survives a sourced revision. The provisional B3-A02 evidence remains scoped in the linked records; this focused investigation leaves the broader organization and state questions live.
 
 From the repository root, the small read-only Python 3.11+ standard-library helper reads the Markdown records directly:
 

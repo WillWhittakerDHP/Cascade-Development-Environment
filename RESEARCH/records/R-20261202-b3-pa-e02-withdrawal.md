@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-e02-withdrawal"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E02", "B3-A02 Phase A return, branch research/b3-a02-designation, COMMISSIONS/B3-A02/attribution (provisional, on N-r2)"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E02", "B3-A02 Phase A return, 599b2a463fcc63cbd3cee33917dac87a3d9702f8, COMMISSIONS/B3-A02/attribution (provisional, on N-r2)"]
 aliases = ["BookIII:PA-E02"]
 requires = ["R-20261202-b3-pa-e01-acts-inquiry-their-classes", "R-20261202-b3-pa-e07-dependence-among-entries-corroboration"]
 +++
@@ -21,10 +21,10 @@ requires = ["R-20261202-b3-pa-e01-acts-inquiry-their-classes", "R-20261202-b3-pa
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
 
-**Evidence from B3-A02 (provisional, on a fixed subject).** [Return](../../COMMISSIONS/B3-A02/attribution/README.md).
+**Evidence from B3-A02 (provisional, on a fixed subject).** [Return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/599b2a463fcc63cbd3cee33917dac87a3d9702f8/COMMISSIONS/B3-A02/attribution/README.md).
 
-- A single support and an independent second support admit the same family. Withdrawing the first source reopens the first inquiry and leaves the second determined.
+- One supporting source alone and two source-labelled supports admit the same family. Withdrawing the first source reopens the one-source inquiry and leaves the two-source inquiry determined. The labels do not establish evidential independence.
 - No function on admitted families, and none on content-identified catalogues, computes source withdrawal.
-- The source-support summary (for each content, the sources asserting it) suffices.
+- The source-support summary (for each content, the sources asserting it) suffices for the demonstrated source-wide withdrawal; no sufficiency for every kind of revision or uniquely minimal representation was proved.
 
-This is Book I §9.3–9.4 at entry level. Constraints in `InputA` are unsourced, so existence claims made as constraints cannot be withdrawn by source; sourced anchor reports can. Part (a), copies versus independent entries, remains open: a copy and an independent entry have the same support summary, so dependence must be supplied (PA-E07).
+This reuses Book I §9.3–9.4 support mathematics for the demonstrated source-wide operation; it does not discharge the entry-specific target and dependence questions above. Constraints in `InputA` are unsourced, so existence claims made as constraints cannot be withdrawn by source; sourced anchor reports can. Part (a), copies versus independent entries, remains open: a copy and an independent entry have the same support summary, so dependence must be supplied (PA-E07).
