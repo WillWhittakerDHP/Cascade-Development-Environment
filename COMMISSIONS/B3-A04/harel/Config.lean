@@ -22,23 +22,37 @@ figure were not available to this investigation (see README).
 * *Configuration values*: (i) Harel–Naamad legal configurations, sets of nodes (`Legal`, on
   8-bit masks `CSet`); (ii) Cascade's label-ordered meaning of the root `Y` under the **tag
   model** `tag x = [x]`, in which each atomic blob means its own occurrence tag; (iii) Harel's own
-  1988 set-of-entries meaning of the root under the same model.  All three are in bijection with
-  `Cfg = AMode × DMode` (`legal_iff`, `means_root_iff`, `setMeans_root_iff`).
+  1988 set-of-entries meaning of the root under the same model.  **For this presentation under
+  the tag model** all three are in bijection with `Cfg = AMode × DMode` (`legal_iff`,
+  `means_root_iff`, `setMeans_root_iff`).  The tag model is the syntactic model: its root values
+  are basic configurations written in node names.  Under other disjoint models a value's
+  configuration is the atoms its entries come from, not the value itself (critic,
+  `gap_loses_configs`, `dup_more_values`).
 * *The bearer*: one identified bearer, fixed for this experiment.  A situation `w` of an inquiry
   attributes to it one configuration value (`cond : W → Cfg`).  Alternative modes `B`, `C` are
-  values of the bearer's one condition, not further bearers.
+  values of the bearer's one condition, not further bearers.  The bearer is not in Harel's
+  semantics: that the two component values are simultaneous conditions of **one** bearer is supplied
+  by the identification of the situation (`cond`), not by the product meaning (critic,
+  `occ_mixed_value`, `occ_diagonal`).
 
 **The failed placement.**  Putting the bearer (or a situation of it) into `μ` of each atomic blob it
-is "in" is not a Harel model: in every disjoint model the two entries of a root value are distinct
-domain elements (`root_entries_ne`), so over a one-element domain the root means nothing
-(`one_element_root_empty`, and Harel's own `meaningSet`: `one_element_setMeans_empty`).  The tag
-construction works where this placement fails.
+is "in" violates atomic disjointness, so it is not a Harel model at all (critic,
+`sit_not_disjoint`).  In every disjoint model the two entries of a root value are distinct domain
+elements (`root_entries_ne`); over a one-element domain, where the bearer can be in at most one
+atom, the root means nothing (`one_element_root_empty`; Harel's own `meaningSet`:
+`one_element_setMeans_empty`).  This rules out that placement only, not occurrence or aspect
+readings.
 
 **The operation.**  `β` with guard `in(G)`, read as in Harel–Naamad: enabledness is evaluated on
 the configuration at the start of the step; a disabled `β` leaves the configuration unchanged.
-These are named semantic choices.  The source step `Trans.fire` acts on legal configurations; the
-Cascade step `opV` is a guarded update of the first tuple coordinate that reads the second.  Both
-are conjugate to one step on `Cfg` with its labelled outcome (`fire_commutes`, `opV_commutes`).
+These are named semantic choices; `stepβ` also presumes that event `β` occurs (see `Event.lean`).
+The guard-at-step-start choice is idle for `β` alone and consequential once a `D`-transition
+fires in the same step (critic, `start_vs_sequential`).  The source step `Trans.fire` acts on legal
+configurations; `opV` is a value-level step **supplied here** (N-r2 has no labelled operation on
+meaning values), a guarded update of the first tuple coordinate that reads the second.  Both are
+conjugate to one step on `Cfg` with its labelled outcome (`fire_commutes`, `opV_commutes`).
+`Generic.lean` defines the value-level step from transition data alone and proves the bridge for
+every sibling transition and guard.
 The static higraph (Harel 1988 appendix, N-r2's `PriorArt.Harel`) does not determine the
 operation: the same presentation and edge carry `β` and an unguarded variant with different
 outcomes (`same_higraph_different_operation`).
@@ -52,10 +66,15 @@ firing (`viewAG_recognizes_fired`), strictly coarser than the configuration and 
 bit (`viewAG_not_injective`, `viewAG_not_answer`); every sufficient view separates what it
 separates on the relevant cases (`sufficient_view_separates`).
 
-**Inquiry consequence.**  With evidence of `A` only, the present-state question is determined
+**Inquiry consequence.**  With evidence of `A` only, the present question about `A` is determined
 while the question about `β`'s possible results is not (`present_determined_result_open`);
-families with the same present answers and the same `A`-image have different result fields
-(`same_present_different_results`); guard evidence settles it (`guard_evidence_settles`).
+families agreeing on every question that factors through the `A`-view have different result
+fields (`same_present_different_results`); guard evidence settles it (`guard_evidence_settles`).
+Because this step is a function of the configuration, every result question here is the present
+question `q ∘ step` (on `ΓA`, "in `B` after `β`?" is "in `G`?": critic,
+`afterB_eq_inG_on_ΓA`).  What the experiment separates is the scope of the evidence from what the
+guard reads.  A result question that no present-configuration question answers needs status
+beyond the configuration, such as whether the event occurs (`Event.lean`).
 -/
 
 namespace Cascade.B3A04
@@ -159,7 +178,9 @@ theorem tag_disj : ∀ x y : Fin 8, Y19.sub x = [] → Y19.sub y = [] → x ≠ 
   simp only [tag, List.mem_singleton] at hd hd'
   exact hxy (hd.symm.trans hd')
 
-/-- A configuration as a Cascade meaning value: the label-ordered pair of the two tags. -/
+/-- A configuration as a Cascade meaning value under the **tag model**: the label-ordered pair of
+the two tags.  Under another disjoint model the configuration is recovered from the atoms the
+entries come from, not identified with the value. -/
 def enc (c : Cfg) : Value (Fin 8) := .tup [.atom c.1.blob, .atom c.2.blob]
 
 theorem enc_injective : Function.Injective enc := by
@@ -328,8 +349,9 @@ theorem fire_legal (S : CSet) (h : Legal S) : Legal (β.fire S).1 := by
   rw [fire_commutes]
   exact (legal_iff _).mpr ⟨_, rfl⟩
 
-/-- **The Cascade step on meaning values**: a guarded update of the first label-ordered
-coordinate (component `A`) that reads the second (component `D`). -/
+/-- **A value-level step supplied here** (transcribed for `β`): a guarded update of the first
+label-ordered coordinate (component `A`) that reads the second (component `D`).  The uniform
+construction from transition data is `Generic.opT` (`opV_eq_opT`). -/
 def opV : Value (Fin 8) → Value (Fin 8) × Bool
   | .tup [.atom a, .atom d] =>
       if a = 4 ∧ d = 7 then (.tup [.atom 3, .atom d], true) else (.tup [.atom a, .atom d], false)
@@ -471,14 +493,16 @@ theorem present_determined_result_open :
       · exact ⟨(.C, .E), rfl, rfl⟩
 
 /-- The possible-results field is the present field of the image family under the step (Book I's
-trace law `Field.comp`, direct reuse): an answer about the operation is an answer about another
-family, not about the present condition. -/
+trace law `Field.comp`, direct reuse).  Since the step is a function of the configuration, this is
+also the field of the present question `inB ∘ step` on the same family. -/
 theorem results_field_is_image (Γ : Set Cfg) :
     Answer.Field Γ afterB = Answer.Field ((fun c => (stepβ c).1) '' Γ) inB := by
   rw [← Answer.Field.comp]; rfl
 
-/-- **Same present answers, same `A`-image, different result fields.**  `ΓA` and its restriction
-by guard evidence agree on every question factoring through `viewA` and disagree on the result. -/
+/-- **Same `A`-image, different result fields.**  `ΓA` and its restriction by guard evidence agree
+on every question factoring through `viewA` (here: the same `A`-image and the same field for
+"in `C`?") and disagree on the result.  They do not agree on every present question: "in `G`?"
+differs (critic, `present_G_fields_differ`). -/
 theorem same_present_different_results :
     viewA '' ΓA = viewA '' restrict ΓA obsG ∧
       Answer.Field ΓA inC = Answer.Field (restrict ΓA obsG) inC ∧
