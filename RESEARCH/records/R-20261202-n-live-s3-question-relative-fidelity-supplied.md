@@ -5,6 +5,7 @@ status = "open"
 targets = ["Book I", "Book II"]
 sources = ["N return DETACHED/LIVE_MATHEMATICS.md (sha256 914122ae…d973; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), §3, row S3"]
 aliases = ["N:LIVE_MATHEMATICS:S3"]
+related = ["R-20261202-intended-observed-attribution"]
 +++
 # Question-relative fidelity of supplied structural relations (N live S3)
 
@@ -15,3 +16,5 @@ faithful (`Cascade.Reference.semanticAnswerA_congr` is the locality half). *Next
 theorem.
 
 Standing: carried from N's detached working register; anchors were checked against the N candidate by N's own `anchors.txt`. Not a new result.
+
+**Cross-book Phase A evidence, December 2, 2026.** [Supplied meaning and attribution](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/200581c677d60cc3a467995a7f08328b03035c5f/COMMISSIONS/B3-A01/meaning/README.md) tests Will's proposal on two acyclic `Org` suppliers. Reachability on the drawing and on the installation induces the same partition and has the same field in the crossed family, yet their answers disagree on each case. Agreement after every update through a fixed observation has an exact field-wise criterion. The remaining S3 question concerns the supply licensing a labelled answer about the identified bearer across presentations. The witness and downstream proofs apply on an explicitly aligned family.
