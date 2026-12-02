@@ -17,6 +17,8 @@ requires = ["R-20261202-b3-pa-a01-subject-claim-candidate-referents", "R-2026120
 
 **Discriminator.** One admissible case on which 'some participant active' holds and 'every specified participant active' fails; one on which a boundary quantity is in band while no designated participant is in its mode. If no such pair exists on the supplied organizations, the readings are not rivals there.
 
+**Will's refinement, 2026-12-02.** The [state-through-interfaces proposal](R-20261202-state-through-interfaces.md) asks how passive or retained conditions, differently typed parts, coordinated modes and tolerance bands support a whole-condition question accessible through exterior evidence. A settled whole answer can coexist with unsettled part values. The intended whole criterion must be interpreted independently of the observation and kept separate from factual admissibility, so that malfunction remains possible where the evidence allows it. These relationships can prepare later role questions without identifying role with state or assuming that the whole inherits every part's named mode.
+
 **Source IDs (as given).** Whole-condition questions: OQ, Q1, F3; Later Book Obligations: OM-04; Formal obligations: OM.4; Foundation Register §4: OM.4, QP-7, FORM-16; Foundation Register §8: OPP-09; Attachment review: Q1
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.

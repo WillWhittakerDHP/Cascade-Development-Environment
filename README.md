@@ -4,11 +4,15 @@ Cascade is a cumulative mathematical theory. This repository holds its reproduci
 
 ## Current work: Book III, Phase A
 
-**Current commission: [B3-A04 — Harel configurations as conditions of a bearer](COMMISSIONS/B3-A04/README.md), issued with Will's approval on 2026-12-02.** Start from the `research/b3-a04-harel-state` handoff and its brief. The experiment asks how an established state construction connects to Cascade's mathematics and survives one meaningful operation.
+**Current commission: [B3-A05 — Exterior evidence and the conditions of an organized whole](COMMISSIONS/B3-A05/README.md), issued with Will's approval on 2026-12-02.** Start from the `research/b3-a05-state-interfaces` handoff and its brief. Investigate what an exterior observation warrants about a hidden condition and the whole when differently typed parts obey supplied joint relations.
+
+**B3-A04 has a bounded mathematical review.** Read the [review](COMMISSIONS/B3-A04/REVIEW.md), then the [return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/8914598a2a5cd3e448e9df1b2705dffe07111e6a/COMMISSIONS/B3-A04/harel/README.md), [critic](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/8914598a2a5cd3e448e9df1b2705dffe07111e6a/COMMISSIONS/B3-A04/harel/CRITIC.md) and [PR #24](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/24). Its [approved brief](COMMISSIONS/B3-A04/README.md) records the assignment. The return connects one Harel configuration construction to inquiry and a guarded operation, with its interpretation supplied explicitly. Its mathematics remains provisional.
 
 **B3-A03 has a bounded mathematical review.** It establishes a worked account of sourced identification and revision, with a useful anchor comparison and remaining limits. Read the [review](COMMISSIONS/B3-A03/REVIEW.md), then the original [return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/3249e6089cd673153286d4f22c29ca9b22ca4c83/COMMISSIONS/B3-A03/identity/README.md), [critique](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/3249e6089cd673153286d4f22c29ca9b22ca4c83/COMMISSIONS/B3-A03/identity/CRITIC.md) and [PR #20](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/20). The [short commission](COMMISSIONS/B3-A03/README.md) preserves the assignment; the [source notes](COMMISSIONS/B3-A03/NOTES.md) retain the reviewed B3-A02 background. These are provisional research results.
 
 The mathematical baseline is **locked N-r2 of Books I–II**, identified by the [foundation receipt](COMMISSIONS/B3-A01/FOUNDATION_LOCK.md). Research may expose missing foundations and propose consequential changes to either book. The original archive remains intact for comparison; mathematical adoption and a major Phase B assembly remain decisions for Will.
+
+Will's [state-through-interfaces proposal](RESEARCH/records/R-20261202-state-through-interfaces.md) preserves the broader motivation for B3-A05: passive and hidden conditions, exterior evidence, whole conditions composed from differently typed parts, and foundations for later role.
 
 ## Find what you need
 
@@ -28,10 +32,10 @@ The register is working research memory, not an adoption list. Consult the few e
 
 Read the assigned commission and pin its source before working. **For Book III, start with the explicit [N-r2 research setup and verification](COMMISSIONS/B3-A01/R2_SETUP.md).** Reuse a verified build when its identity matches; provision only when needed.
 
-For B3-A04, check research Lean changed since its approved proposal with:
+For B3-A05, check research Lean changed since its reviewed research base with:
 
 ```sh
-python3 -I -B scripts/research-lean.py check --base 7ba98200b52706464c19b2a3c6c8f2e243514409
+python3 -I -B scripts/research-lean.py check --base cdd8feedc98d55d19aca43a5e00d18849afc6432
 ```
 
 [VERSIONS.json](VERSIONS.json) and the default session commands still select original N. The [environment guide](GUIDANCE/ENVIRONMENT.md) distinguishes that default from the Book III research path. A cached build is not fresh proof verification; choose checks appropriate to the mathematical claim or changed files.
