@@ -1,9 +1,9 @@
 # Research guidance
 
-The [root README](../README.md) is the shared development/source policy. Read selectively, not as a checklist:
+The [root README](../README.md) is the shared entry point for research guidance and source handling. Read selectively, not as a checklist:
 
-- [Phase A — mathematical discovery and formulation](PHASE_A.md): rival hypotheses, definitions, evidence, experiments, cases, and inheritance.
-- [Phase B — mathematical integration and writing](PHASE_B.md): coherent mathematics, proof dependencies, natural names, independent reading and proportionate verification.
+- [Phase A — mathematical discovery and formulation](PHASE_A.md): rival hypotheses, meaningful operations and compositions, definitions, evidence, experiments, cases, and inheritance.
+- [Phase B — mathematical integration and writing](PHASE_B.md): coherent mathematics, operations and their laws, usable inheritance, proof dependencies, natural names, independent reading and proportionate verification.
 - [Research register](../RESEARCH/README.md): living cross-book opportunities and obligations; prospective and retrospective Phase A review, adversarial Phase B review.
 - [Environment and sessions](ENVIRONMENT.md): actual bootstrap, runtime, verification tiers and deployment status.
 
