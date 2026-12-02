@@ -1,0 +1,6 @@
+[cascade-runtime] Lean 4.35.0 found (runtime home): /root/.cascade/runtime-home/toolchains/lean-4.35.0-linux/bin
+{
+ "status": "refused",
+ "why": "NATIVE_MANIFEST.sha256 is not N's exact manifest"
+}
+runtime 1.0.0 on candidate: exit=1

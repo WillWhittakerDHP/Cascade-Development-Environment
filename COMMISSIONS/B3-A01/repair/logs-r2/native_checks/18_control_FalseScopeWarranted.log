@@ -1,0 +1,3 @@
+controls/FalseScopeWarranted.lean:13:0: error: Expression
+  (askRelationalScoped a [Status.hypothetical, Status.hypothetical, Status.recorded]).scope == Scope.warranted
+did not evaluate to `true`

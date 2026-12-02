@@ -1,0 +1,2 @@
+post-run tree identical to pre-run: 372 files, nothing added, nothing changed (outside LEAN/.lake, BENCH/.lake)
+post-run manifest: 372/372 OK

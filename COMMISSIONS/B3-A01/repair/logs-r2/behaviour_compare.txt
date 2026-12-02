@@ -1,0 +1,5 @@
+tests/CaseBank.lean: output vs N: identical
+tests/ParitySetting.lean: output vs N: identical
+tests/ImplicationRoute.lean: output vs N: identical
+tests/ReplyScope.lean: output vs N: identical
+tests/CellScope.lean: output vs N: identical

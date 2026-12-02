@@ -1,0 +1,306 @@
+diff --git a/NATIVE/BOOK/BookII.md b/NATIVE/BOOK/BookII.md
+index 92cafdd..31553bb 100644
+--- a/NATIVE/BOOK/BookII.md
++++ b/NATIVE/BOOK/BookII.md
+@@ -267,13 +267,14 @@ in.  It is `unlisted bs` when some candidate bearers `bs` of the input are not l
+ false by construction, so a negative about them is a statement about the listing; otherwise `cellBlobs ws` when the
+ question, the constraints or the definitional laws read wholes `ws` other than class blobs — cells, whose numbering is
+ this listing's, or numbers naming no blob, which the scope check refuses; otherwise `unclassifiedAlong gs` when some
+-candidate bearers are in no class of a perspective that the question, its constraints or its definitional laws read (the
++candidate bearers are in no class of a perspective that the question, the constraints or the definitional laws read (the
+ root reads every perspective) — `gs` names
+ each such perspective with those bearers, and a *no* about them along it says only that the classification puts them in
+ none of its classes; otherwise `listed`, exactly when the hypotheses of listing invariance hold and every candidate
+ bearer is in some class of each perspective read — the answer speaks of the classification.  The public entry returns
+ the marker beside the unchanged reply.  The marker reads the candidates of every declared
+-description, since constraints, reports and quantifiers can reach any of them; it is conservative in that sense.  No
++description, since constraints, reports and quantifiers can reach any of them, and the keys of every definitional law of
++the input, including a law that neither the question nor a constraint calls; it is conservative in that sense.  No
+ existence law is added and no record is closed: an unlisted bearer is reported, not classified.
+ 
+ Two further cases are kept apart.  An input whose organization is not generated from a classification carries no listing,
+@@ -281,10 +282,20 @@ and receives the plain reply; a marker would claim a scope that was never suppli
+ finite classification decides every membership of every listed bearer: whatever it does not put a listed bearer in, it
+ asserts the bearer is not in.  The marker can see a perspective in which a bearer has no class at all; it cannot see a
+ record that decides some classes of a perspective for a bearer and leaves others open, since the classification has
+-already decided them.  Such a record is supplied faithfully in one of two ways: by moving the classes it leaves open for
+-a bearer into a perspective of their own, in which the bearer then has no class and the marker reports it; or, where the
+-membership itself is to be reasoned about, as an **interval of suppliers** (Book I §15.2), in which an unlisted entry is
+-*possibly holding*, not *not holding*: there the question is answered over the family of suppliers, and an open
++already decided them.  Such a record can be supplied in three ways, each with its own guarantee.  Splitting the perspective so that, in each
++new perspective and for **every** bearer, the record either decides every class of that perspective or places the bearer
++in none of them protects a `listed` answer: a candidate bearer left open in a class is then in no class of the perspective
++that holds it, so the marker is not `listed` whenever that perspective or the root is read
++(`Organization.CellGen.Spec.cellScope_listed_covered`); when every candidate is listed and no cell is read, the marker
++names the bearer along that perspective.  The split does not preserve the record: for one bearer in a perspective
++{A, B}, the record "A decided no, B open" and the record "A open, B decided no" give the same classification and the same
++marker.  Moving the classes one bearer leaves open into a perspective of their own does not meet the condition when
++bearers' open classes overlap but differ: a second bearer that the record places in one moved class and leaves open in
++another is classified in the new perspective, and its open membership can then be answered as a *no* marked `listed`.
++To preserve every yes, no and open entry, use one perspective per class, with an explicit "not" class holding the bearers
++the record decides are not in it: a class's perspective then covers a candidate exactly when the record decides that
++class for it, and no bearer is marked for a decided negative.  Where the question is which memberships may actually
++hold, the record is read as an **interval of suppliers** (Book I §15.2), in which an unlisted entry is *possibly holding*, not *not holding*: there the question is answered over the family of suppliers, and an open
+ membership gives an underdetermined answer rather than a scoped negative.  Within one classification, a class a record
+ leaves open for a bearer is read as a class the bearer is not in.
+ 
+@@ -847,9 +858,9 @@ Further declarations of this chapter, not cited above: `Cascade.Reference.run_wh
+ * No set of operations here is claimed to generate the rest.  No temporal identity, state change, causal law, role or type system.
+ * Interpretation choices are left to supplied meanings: which lift a relation between wholes means; whether a joint is a bearer or a
+   blob; whether an unrealized combination is impossible; what "where" needs.
+-* An answer over a generated classification speaks of the listing as well as the classification; the listing marker says which, and names the bearers the classification places in no class of a perspective that the question, its constraints or its
++* An answer over a generated classification speaks of the listing as well as the classification; the listing marker says which, and names the bearers the classification places in no class of a perspective that the question, the constraints or the
+   definitional laws read.  The
+-  marker is conservative: it reads every candidate of the input.  The generated organization is the cell organization over its
++  marker is conservative: it reads every candidate of the input and every definitional law, called or not.  The generated organization is the cell organization over its
+   listed bearers up to isomorphism when every class is tagged with an existing perspective; without that the isomorphism can fail
+   (shown for one instance).  Product meaning is proved for product presentations partitioned at the root only.
+ * The procedures over organizations certify answers on their classes; coverage is not a bound on cost, and no efficiency theorem is
+diff --git a/NATIVE/BOOK/CASES.md b/NATIVE/BOOK/CASES.md
+index 90a1ba6..f23ebdd 100644
+--- a/NATIVE/BOOK/CASES.md
++++ b/NATIVE/BOOK/CASES.md
+@@ -1277,7 +1277,8 @@ refusal with every registered route and its reason — in Part F of `tests/CaseB
+ * **Setup.**  A classification with perspectives fuel (gas, electric) and venting (atmospheric) listing bearers `10`
+   (gas, atmospheric), `11` (electric) and `12` (no class); the classification also puts the unlisted `13` in gas.
+ * **Result.**  "Is it gas?" is *determined no* for `12` and for an unlisted, unclassified `14`, and for the classified but
+-  unlisted `13`; the marker says `listed` for `12` and `unlisted` for `13` and `14`.  Listing `13` turns its answer to
++  unlisted `13`; the marker says unclassified along fuel for `12` (`unclassifiedAlong [(0, [12])]`) and `unlisted` for
++  `13` and `14`.  Listing `13` turns its answer to
+   *yes*, marked `listed`.
+ * **Distinction.**  A determined negative about the supplied classification against a negative that only reflects the
+   listing.
+diff --git a/NATIVE/BOOK/OPERATIONS.md b/NATIVE/BOOK/OPERATIONS.md
+index b500efb..92b1505 100644
+--- a/NATIVE/BOOK/OPERATIONS.md
++++ b/NATIVE/BOOK/OPERATIONS.md
+@@ -95,7 +95,7 @@ family is represented or questioned (**representation**).
+ | leaf claims | presentation, presupposed holders, a leaf claim → verdict or refusal | representation | the verdict of the presupposing question over the completions | well declared; names declared; no unbound variable; the body positive existential or universal over a positive existential matrix — every other body is refused.  Cost: the resolved alternatives and restricted tops can be exponentially many; negation, alternating quantifiers and counting have no procedure | `Form.LeafClaim.Claim.ask_eq`, `Form.LeafClaim.Claim.ask_answers`, `Form.LeafClaim.Claim.ask_refuses_unsupported`; universal claims are decided by neither extreme: `Form.LeafClaimCases.Idle.not_decided_by_extremes` | I §13 |
+ | replacing deleted information by a fact of a view | family `Γ`, relaxed family `Rest`, view, grammar of facts, question → replaceable or indispensable | family | a replacing fact gives `Γ`'s answer; for the full grammar, replaceable iff every member of `Rest` sharing its view with a member of `Γ` gives `Γ`'s answer; a witness defeats every entailed fact of every grammar; one fact replaces iff the entailed theory does, for finite grammars closed under conjunction | `Γ ⊆ Rest` and `Γ` nonempty (part of the definitions); `Γ`'s answer determined for the criterion.  Converse limit: for an infinite grammar the theory can replace while no single fact does.  A criterion, not a procedure: no cost | `Cascade.Substitution.Replaceable.answer`, `Cascade.Substitution.replaceable_univ_iff`, `Cascade.Substitution.indispensable_univ_iff`, `Cascade.Substitution.indispensable_of_witness`, `Cascade.Substitution.replaceable_iff_jointly_of_finite`; not one fact: `Cascade.Substitution.Cofinite.jointly_not_replaceable` | I §9 |
+ | reporting what a reply rests on | a question of a setting with a premise catalogue, a status for each premise → the unchanged reply, a scope (only warranted, warranted, rests on added supply, depends on unclassified premises, not analysed) and the single removals of the premises that are not warranted (added or untagged) | none | the reply is the setting's reply; each scope is proved against the setting's correctness relation on the question with fewer premises; a refused comparison run claims nothing | a lawful catalogue (`keep_all`, `keep_congr`); statuses are supplied; candidate lists, structure and laws are the model, not premises | `Cascade.Answer.Setting.askScoped_reply`, `Cascade.Answer.Setting.scope_warranted`, `Cascade.Answer.Setting.scope_restsOnAdded`, `Cascade.Answer.Setting.scope_dependsOnUnclassified`, `Cascade.Answer.Setting.scope_notAnalysed`, `Cascade.Answer.Setting.ablation_needed`, `Cascade.Answer.Setting.ablation_dispensable`; catalogues `Cascade.Answer.relationalCatalogue`, `Cascade.Answer.suppliedCatalogue`, `Cascade.Answer.polarCatalogue`; public `Cascade.askScoped` | I §15.5, II §9.5; chapter 1 |
+-| marking what an answer over a generated classification speaks of | classification, input, question → the unchanged polar reply and a marker: listed, unlisted bearers, or cell blobs | none | `listed`: the verdict is the same over every listing extension; `unlisted bs`: every structural atom about `bs` is false by construction | the marker reads every candidate of the input (conservative) | `Organization.CellGen.Spec.listing_invariant`, `Organization.CellGen.Spec.unlisted_holds_nowhere`, `Organization.CellGen.Spec.emptySignature_agree`, `Cascade.askCellScoped_listed`, `Cascade.askCellScoped_unlisted` | II §3.3, §9.5; chapter 1 |
++| marking what an answer over a generated classification speaks of | classification, input, question → the unchanged polar reply and a marker: listed, unlisted bearers, cell blobs, or bearers unclassified along perspectives | none | `listed`: the verdict is the same over every listing extension, and every candidate bearer is in some class of each perspective read; `unlisted bs`: every structural atom about `bs` is false by construction; `unclassifiedAlong gs`: each bearer named for a perspective is a constituent of no class of that perspective, so a *no* about it there says only that | the marker reads every candidate of the input and every definitional law, called or not (conservative); splitting a record's perspectives as in II §3.3 is sufficient for an open membership in a perspective read to prevent `listed` (an unsplit perspective already reveals a bearer that none of its classes contains); the signed per-class split also preserves each yes, no and open entry | `Organization.CellGen.Spec.listing_invariant`, `Organization.CellGen.Spec.unlisted_holds_nowhere`, `Organization.CellGen.Spec.emptySignature_agree`, `Cascade.askCellScoped_listed`, `Cascade.askCellScoped_unlisted`, `Cascade.askCellScoped_listed_covered`, `Cascade.askCellScoped_unclassifiedAlong` | II §3.3, §9.5; chapter 1 |
+ 
+ ## The chapters
+ 
+diff --git a/NATIVE/BOOK/SOURCES.sha256 b/NATIVE/BOOK/SOURCES.sha256
+index d932d5f..9b53c43 100644
+--- a/NATIVE/BOOK/SOURCES.sha256
++++ b/NATIVE/BOOK/SOURCES.sha256
+@@ -37,7 +37,7 @@ dc8b89cb0b50cb88ff7b0e98c198fd6c54663807ec94810707c3b7529a505656  LEAN/Cascade/A
+ 323f5ce584a7c7997e992dfeddd8ea8ff0a78b68d0f8f4bb30e8c9ad0e4a6413  LEAN/Cascade/Answer/Which.lean
+ 8bee41f2947b4b9971989c4683b6d9b11aa0a9065f42b0c34e53e20d59fc1c5b  LEAN/Cascade/Approximation.lean
+ 3008777ce5f56474e7647e0237f31a8d93446db985462c34ac86a855ad97dbb7  LEAN/Cascade/Ask.lean
+-372f1d697bd03c0e4dcc90ac6278b3e7cc6c5a35a1dbf90e1a57006f81910832  LEAN/Cascade/AskScoped.lean
++234b1cf4e84b89c1c8c9e4ba5b6e6ee22cf834989eb19c7b773ece14c32b13a7  LEAN/Cascade/AskScoped.lean
+ 5a4c3d0647e86241cdb25c12a3ef39e466bfe4751f75b25712fdfbd10e32f8c2  LEAN/Cascade/Assembly.lean
+ aab787405590942cc97c3892df0138f00813dcad03db2471329c321833c0166c  LEAN/Cascade/Assembly/JoinTree.lean
+ 990a7d308f7c630cc330ab702b4bfc3ac0dc2a50750f545d70f049de318c84fe  LEAN/Cascade/Bracket.lean
+@@ -243,7 +243,7 @@ a79efd060892d0325b1e2af39a47c9af5f86841748b42f5877f4e2e1f2e68e82  LEAN/Ops/Selec
+ b5b5f72c7f93b5607461762807cd028a8f32cfa76c7de42c6b777152520082ef  LEAN/Organization/Atoms.lean
+ 40ebc2ba3f7c3ba221c17becd93d442552e0bf15913fe5d06ba67cdff57aebe4  LEAN/Organization/CellGen.lean
+ 6d324ed9d66eee8c3d8b21614e426820882cbb300d27d41d467e4a528f181712  LEAN/Organization/CellIso.lean
+-b95691bb26c53cfeb858d8f4997b29a8931404ae5e3160b3a88c27bfdef0d80b  LEAN/Organization/CellScope.lean
++5749f3fdcb2b37ac5cda76d6b7210ab934c32ee5a8f7f44615063ecddbecdba1  LEAN/Organization/CellScope.lean
+ f876c56b293ee9b1636877bb6be9324c1e1ee73d99cdc68436cf38a2191e5acd  LEAN/Organization/Correspondence.lean
+ ea8fe2732460ba48378bc3ec31c216d87a89a2bf069673719c67e1d65a8b4fb8  LEAN/Organization/Grain.lean
+ b85adb9c47f10ca55290840dda1097356cdb2c5e034922ae7a9382fdfaa723bc  LEAN/Organization/Incidence.lean
+diff --git a/NATIVE/BOOK/technical/01_answering.md b/NATIVE/BOOK/technical/01_answering.md
+index a198c51..1e61dc2 100644
+--- a/NATIVE/BOOK/technical/01_answering.md
++++ b/NATIVE/BOOK/technical/01_answering.md
+@@ -1283,8 +1283,8 @@ asked of the organization generated from a finite classification
+ (`askCellScoped_listed`); `unlisted bs` — these candidate bearers are not listed, and every structural
+ atom about them is false by construction (`askCellScoped_unlisted`); `cellBlobs` — the question reads
+ cells by number; `unclassifiedAlong` — every candidate is listed, but some are in no class of a
+-perspective the question reads, so a *no* about them along it says only that the classification puts them
+-in none of its classes (`askCellScoped_unclassifiedAlong`).  `listed` is returned only when every
++perspective that the question, the constraints or the definitional laws read, so a *no* about them along
++it says only that the classification puts them in none of its classes (`askCellScoped_unclassifiedAlong`).  `listed` is returned only when every
+ candidate bearer is in some class of each perspective read (`askCellScoped_listed_covered`).
+ 
+ In every case the reply is exactly the reply of the unscoped entry (`askScoped_reply`,
+@@ -1328,8 +1328,14 @@ number, so the answer speaks of this listing's cells.  The public path that asks
+ generated organization and returns the marker beside the unchanged reply is
+ `Cascade.askCellScoped` (`Cascade.AskScoped`).  No existence law is added and the record is not closed: an unlisted bearer is
+ reported, not classified.  `unclassifiedAlong gs` names listed candidates in no class of a perspective
+-the question reads (`cellScope_unclassifiedAlong`); `listed` requires every candidate to be in some class
+-of each perspective read (`cellScope_listed_covered`).  A classification decides every membership of a
+-listed bearer, so a record that leaves some classes of a perspective open for a bearer is not represented
+-by one specification: split the perspective, or supply an interval of suppliers.
++that the question, the constraints or the definitional laws read — every law of the input, called or
++not; the root reads every perspective (`cellScope_unclassifiedAlong`); `listed` requires every candidate
++to be in some class of each perspective read (`cellScope_listed_covered`).  A classification decides
++every membership of a listed bearer, so a record that leaves some classes of a perspective open for a
++bearer is not represented by one specification.  Splitting the perspective so that in each new
++perspective, for every bearer, the record decides every class or places the bearer in none, makes an
++open membership in a perspective read prevent `listed`; it does not preserve which entries were open.
++Moving only one bearer's open classes does not meet this when open sets overlap but differ.  One
++perspective per class, with a class for the decided negatives, also preserves every yes, no and open
++entry.  Where the question is which memberships may hold, supply an interval of suppliers.
+ <!-- END GENERATED: moduledoc Organization.CellScope -->
+diff --git a/NATIVE/LEAN/Cascade/AskScoped.lean b/NATIVE/LEAN/Cascade/AskScoped.lean
+index f95c1b3..bd202d1 100644
+--- a/NATIVE/LEAN/Cascade/AskScoped.lean
++++ b/NATIVE/LEAN/Cascade/AskScoped.lean
+@@ -28,8 +28,8 @@ asked of the organization generated from a finite classification
+ (`askCellScoped_listed`); `unlisted bs` — these candidate bearers are not listed, and every structural
+ atom about them is false by construction (`askCellScoped_unlisted`); `cellBlobs` — the question reads
+ cells by number; `unclassifiedAlong` — every candidate is listed, but some are in no class of a
+-perspective the question reads, so a *no* about them along it says only that the classification puts them
+-in none of its classes (`askCellScoped_unclassifiedAlong`).  `listed` is returned only when every
++perspective that the question, the constraints or the definitional laws read, so a *no* about them along
++it says only that the classification puts them in none of its classes (`askCellScoped_unclassifiedAlong`).  `listed` is returned only when every
+ candidate bearer is in some class of each perspective read (`askCellScoped_listed_covered`).
+ 
+ In every case the reply is exactly the reply of the unscoped entry (`askScoped_reply`,
+@@ -99,8 +99,8 @@ theorem askCellScoped_unlisted {S : Organization.CellGen.Spec} {I : Input} {q :
+   obtain ⟨h1, h2⟩ := hb b hm
+   exact ⟨h1, h2, S.unlisted_holds_nowhere h2⟩
+ 
+-/-- **A `listed` marker also says that every candidate bearer is in some class of each perspective the
+-question reads.** -/
++/-- **A `listed` marker also says that every candidate bearer is in some class of each perspective that
++the question, the constraints or the definitional laws read.** -/
+ theorem askCellScoped_listed_covered {S : Organization.CellGen.Spec} {I : Input} {q : Question}
+     (h : (askCellScoped S I q).2 = .listed) :
+     ∀ p ∈ S.readPersps I q, ∀ b ∈ I.toA.candBearers, S.inPersp p b = true :=
+diff --git a/NATIVE/LEAN/Organization/CellScope.lean b/NATIVE/LEAN/Organization/CellScope.lean
+index 6c00f6c..3eefef6 100644
+--- a/NATIVE/LEAN/Organization/CellScope.lean
++++ b/NATIVE/LEAN/Organization/CellScope.lean
+@@ -37,10 +37,16 @@ number, so the answer speaks of this listing's cells.  The public path that asks
+ generated organization and returns the marker beside the unchanged reply is
+ `Cascade.askCellScoped` (`Cascade.AskScoped`).  No existence law is added and the record is not closed: an unlisted bearer is
+ reported, not classified.  `unclassifiedAlong gs` names listed candidates in no class of a perspective
+-the question reads (`cellScope_unclassifiedAlong`); `listed` requires every candidate to be in some class
+-of each perspective read (`cellScope_listed_covered`).  A classification decides every membership of a
+-listed bearer, so a record that leaves some classes of a perspective open for a bearer is not represented
+-by one specification: split the perspective, or supply an interval of suppliers.
++that the question, the constraints or the definitional laws read — every law of the input, called or
++not; the root reads every perspective (`cellScope_unclassifiedAlong`); `listed` requires every candidate
++to be in some class of each perspective read (`cellScope_listed_covered`).  A classification decides
++every membership of a listed bearer, so a record that leaves some classes of a perspective open for a
++bearer is not represented by one specification.  Splitting the perspective so that in each new
++perspective, for every bearer, the record decides every class or places the bearer in none, makes an
++open membership in a perspective read prevent `listed`; it does not preserve which entries were open.
++Moving only one bearer's open classes does not meet this when open sets overlap but differ.  One
++perspective per class, with a class for the decided negatives, also preserves every yes, no and open
++entry.  Where the question is which memberships may hold, supply an interval of suppliers.
+ -/
+ 
+ namespace Organization.CellGen
+@@ -284,16 +290,18 @@ inductive CellScope where
+   /-- these wholes are cells, numbered by this listing's realized signatures -/
+   | cellBlobs (wholes : List Nat)
+   /-- every candidate bearer is listed and only class blobs are read, but these listed bearers are in
+-  no class of these perspectives that the question reads: a *no* about them along such a perspective
+-  says only that the classification puts them in none of its classes -/
++  no class of these perspectives, which the question, the constraints or the definitional laws read: a
++  *no* about them along such a perspective says only that the classification puts them in none of its
++  classes -/
+   | unclassifiedAlong (gaps : List (Nat × List Nat))
+   deriving DecidableEq, Repr
+ 
+ namespace Spec
+ variable (S : Spec)
+ 
+-/-- The perspectives a question reads: the root reads every perspective, a perspective blob its
+-perspective, a class blob the perspective of its class. -/
++/-- The perspectives read by a question, the input's constraints and all of its definitional laws
++(the keys of `relevantKeys`): the root reads every perspective, a perspective blob its perspective, a
++class blob the perspective of its class. -/
+ def readPersps (I : Input) (q : Question) : List Nat :=
+   (((relevantKeys I.toA q).map Key.whole).flatMap (fun X =>
+     if X = 0 then List.range S.np
+diff --git a/NATIVE/LEAN/scripts/book_partition.py b/NATIVE/LEAN/scripts/book_partition.py
+index 88e60fe..bb3fd1c 100644
+--- a/NATIVE/LEAN/scripts/book_partition.py
++++ b/NATIVE/LEAN/scripts/book_partition.py
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env python3
+ """Partition every library module of the candidate into Book I / Book II / combined, from the compiled
+-import graph, and write a TSV.  usage: python3 -I scripts/book_partition.py GRAPH_ALL.tsv OUT.tsv
++import graph, and write a TSV.  usage: python3 -I -B scripts/book_partition.py GRAPH_ALL.tsv OUT.tsv
+ Book I = the import closure of `BookI`.  Book II = the closure of `BookII` minus Book I.  Combined = every
+ other library module (the executable routes over interpreted organizations, entry points, cases, audit)."""
+ import sys
+diff --git a/NATIVE/README.md b/NATIVE/README.md
+index a6b22d7..e87c8c8 100644
+--- a/NATIVE/README.md
++++ b/NATIVE/README.md
+@@ -58,24 +58,27 @@ lake env lean tests/ImplicationRoute.lean    # the implication route under the r
+ lake env lean tests/ReplyScope.lean          # what a reply rests on: adverse cases of the scope report
+ lake env lean tests/CellScope.lean           # what an answer over a generated classification speaks of
+ lake env lean --run scripts/ModGraph.lean > .lake/graph.tsv
+-python3 -I scripts/check_imports.py .lake/graph.tsv           # layering R1–R6
+-python3 -I scripts/check_books.py .lake/graph.tsv             # the book boundary B1–B5
++python3 -I -B scripts/check_imports.py .lake/graph.tsv           # layering R1–R6
++python3 -I -B scripts/check_books.py .lake/graph.tsv             # the book boundary B1–B5
+ for c in NegBookI NegBookIRoute; do                           # must be rejected (B1, B4)
+-  ! python3 -I scripts/check_books.py .lake/graph.tsv --source controls/$c.lean
++  ! python3 -I -B scripts/check_books.py .lake/graph.tsv --source controls/$c.lean
+ done
+-! python3 -I scripts/check_books.py .lake/graph.tsv --source controls/NegUntaggedRoute.lean --layer technical  # B5
++! python3 -I -B scripts/check_books.py .lake/graph.tsv --source controls/NegUntaggedRoute.lean --layer technical  # B5
+ for c in ConflictingIdentifier InvalidEligibility FalseCertificate FalsePossibleAnswers NeverAnswers \
+          FalseScopeWarranted FalseScopeEssential FalseEmptyDetermined FalseCellListed FalseUnclassifiedListed ListingHypothesisNeeded; do
+   ! lake env lean controls/$c.lean                            # must fail to elaborate
+ done
+ cd ..
+-python3 -I tools/check_docs.py --examples    # every cited name, path, route and generated block
+-python3 -I tools/check_order.py --no-lean    # the order of discussion against the compiled library
+-! python3 -I tools/check_order.py --no-lean --plant-book-i LEAN/controls/OrderPlantedBookI.md   # O2: must fail
+-! python3 -I tools/check_order.py --no-lean \
++python3 -I -B tools/check_docs.py --examples    # every cited name, path, route and generated block
++python3 -I -B tools/check_order.py --no-lean    # the order of discussion against the compiled library
++! python3 -I -B tools/check_order.py --no-lean --plant-book-i LEAN/controls/OrderPlantedBookI.md   # O2: must fail
++! python3 -I -B tools/check_order.py --no-lean \
+     --plant-doc Cascade.Answer.Setting=LEAN/controls/OrderPlantedDoc.lean                        # O6: must fail
+ ```
+ 
++Python runs with `-B`: the distribution ships no bytecode and these checks write none, so after them every file of the
++native manifest is unchanged and no file is added outside the build directories `LEAN/.lake/` and `BENCH/.lake/`.
++
+ The default build includes the audit (`LEAN/Audit.lean`): route links, route independence, the axioms of every library
+ constant (only `propext`, `Classical.choice`, `Quot.sound`), and compiler substitutions; a violation is a build error.
+ Toolchain: Lean 4.35.0 (`LEAN/lean-toolchain`); Mathlib and its dependencies at the revisions of
+diff --git a/NATIVE/tools/check_docs.py b/NATIVE/tools/check_docs.py
+index 607f260..045f29d 100644
+--- a/NATIVE/tools/check_docs.py
++++ b/NATIVE/tools/check_docs.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+ """Check the documentation against the compiled library.
+ 
+-usage:  python3 -I tools/check_docs.py [--no-lean] [--examples]
++usage:  python3 -I -B tools/check_docs.py [--no-lean] [--examples]
+ 
+ Run from the directory that contains `LEAN/` after `cd LEAN && lake build`.  Without `--no-lean` the inputs are first
+ refreshed from the compiled library, as `gen_docs.py` does.  Checks, each reported separately:
+diff --git a/NATIVE/tools/check_order.py b/NATIVE/tools/check_order.py
+index 1bc4e14..2c6dd86 100644
+--- a/NATIVE/tools/check_order.py
++++ b/NATIVE/tools/check_order.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+ """Check the order of discussion of the two books against their text and the compiled library.
+ 
+-usage:  python3 -I tools/check_order.py [--no-lean] [--book-i PATH] [--book-ii PATH]
++usage:  python3 -I -B tools/check_order.py [--no-lean] [--book-i PATH] [--book-ii PATH]
+                                       [--plant-book-i PATH] [--plant-doc MODULE=PATH]
+ 
+ Run from the directory that contains `LEAN/` after `cd LEAN && lake build` (without `--no-lean` the compiled inputs
+diff --git a/NATIVE/tools/gen_docs.py b/NATIVE/tools/gen_docs.py
+index 594939c..d3d1c53 100644
+--- a/NATIVE/tools/gen_docs.py
++++ b/NATIVE/tools/gen_docs.py
+@@ -1,7 +1,7 @@
+ #!/usr/bin/env python3
+ """Regenerate every derived part of the documentation from the compiled library.
+ 
+-usage:  python3 -I tools/gen_docs.py [--no-lean]
++usage:  python3 -I -B tools/gen_docs.py [--no-lean]
+ 
+ Run from the directory that contains `LEAN/` after `cd LEAN && lake build`.  Without `--no-lean` it first refreshes
+ the inputs from the compiled library (`scripts/ModGraph.lean`, `scripts/DeclMap.lean`, `lake exe cascade-docs`).

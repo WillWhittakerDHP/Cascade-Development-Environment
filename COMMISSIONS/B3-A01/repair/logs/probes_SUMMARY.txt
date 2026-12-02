@@ -1,0 +1,5 @@
+r5_move_open_classes exit=0 errors=0
+r5_uncalled_law exit=0 errors=0
+r5_move_open_classes_INVERTED_b exit=1 errors=1
+r6_split_condition exit=0 errors=0
+r6_split_condition_INVERTED exit=1 errors=1

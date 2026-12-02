@@ -1,0 +1,23 @@
+--- /home/claude/cascade-development-environment/CascadeRuntime/RUNTIME_LOCK.json	2026-12-02 00:29:04.573983278 -0500
++++ /home/claude/work/rt-cand/RUNTIME_LOCK.json	2026-12-02 03:30:44.971731543 -0500
+@@ -1,6 +1,6 @@
+ {
+  "runtime": "CascadeRuntime",
+- "runtime_version": "1.0.0",
++ "runtime_version": "1.1.0-candidate-r2",
+  "note": "Separately versioned execution resources for exact Cascade Version N. Not mathematics; not a dependency of the canonical books.",
+  "lean": {
+   "version": "4.35.0",
+@@ -72,9 +72,9 @@
+   }
+  ],
+  "n": {
+-  "archive_sha256": "023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91",
+-  "manifest_sha256": "554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2",
+-  "files": 374,
++  "archive_sha256": "4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4",
++  "manifest_sha256": "3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8",
++  "files": 372,
+   "lean_dir": "NATIVE/LEAN"
+  },
+  "artifacts": {

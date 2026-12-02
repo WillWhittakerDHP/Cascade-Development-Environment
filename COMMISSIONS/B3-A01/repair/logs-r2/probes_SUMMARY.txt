@@ -1,0 +1,10 @@
+r5_move_open_classes exit=0 errors=0 
+r5_uncalled_law exit=0 errors=0 
+r5_move_open_classes_INVERTED_b exit=1 errors=1 
+r6_split_condition exit=0 errors=0 
+r6_split_condition_INVERTED exit=1 errors=1 
+r7_two_records exit=0 errors=0 
+r7_two_records_INVERTED exit=1 errors=1 
+r5_move_open_classes_INVERTED_b.lean:69:0: error: Expression
+r6_split_condition_INVERTED.lean:141:0: error: Expression
+r7_two_records_INVERTED.lean:71:0: error: Expression

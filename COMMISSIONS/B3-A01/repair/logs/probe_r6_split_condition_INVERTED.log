@@ -1,0 +1,3 @@
+/home/claude/cascade-development-environment/COMMISSIONS/B3-A01/repair/probes/r6_split_condition_INVERTED.lean:140:0: error: Expression
+  vs (askCellScoped SP (Iw SP 21) (inBlob 8)) == some (no, CellScope.listed)
+did not evaluate to `true`

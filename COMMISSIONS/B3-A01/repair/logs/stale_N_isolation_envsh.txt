@@ -1,0 +1,12 @@
+$ . scripts/env.sh; cascadelab dir check   (selected N)
+   "status": "canonical",
+   "fresh": true,
+   "problems": []
+exit=0
+$ . scripts/env.sh; CASCADELAB_N=<candidate> cascadelab verify-n
+ "ok": false,
+ "error": "manifest digest differs from the exact N manifest",
+exit=1
+$ . scripts/env.sh; CASCADELAB_N=<candidate> cascadelab dir check
+ "why": "no index for the current N (run `dir build`)"
+exit=3

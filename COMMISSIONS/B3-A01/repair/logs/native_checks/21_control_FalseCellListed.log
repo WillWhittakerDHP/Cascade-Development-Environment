@@ -1,0 +1,3 @@
+controls/FalseCellListed.lean:10:0: error: Expression
+  (askCellScoped S I { presup := Fml.denotes (Tm.d 0), body := Fml.constituent 2 (Tm.d 0) }).2 == CellScope.listed
+did not evaluate to `true`

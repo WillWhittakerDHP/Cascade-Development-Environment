@@ -1,0 +1,9 @@
+controls/FalsePossibleAnswers.lean:28:4: error: unsolved goals
+case h_1.refl.underdetermined
+Q : NodeQuestion ℕ ℕ
+x✝¹ : True
+x✝ : Option (Verdict ℕ)
+l : List ℕ
+hl : Q.tree.fieldAt Q.path Q.ask = some (Verdict.underdetermined l)
+possible✝ : List ℕ
+⊢ l.Perm possible✝ → [42] = possible✝

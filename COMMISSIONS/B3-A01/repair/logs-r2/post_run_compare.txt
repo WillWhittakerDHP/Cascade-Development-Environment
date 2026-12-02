@@ -1,0 +1,3 @@
+post-run tree identical to pre-run: 372 files, nothing added or changed outside LEAN/.lake, BENCH/.lake
+post-run manifest 372/372 OK
+__pycache__ outside .lake: 0
