@@ -28,7 +28,7 @@ Cascade is a cumulative mathematical theory. This README is the shared entry poi
 
 - Books I–II for Book III use [locked N-r2](COMMISSIONS/B3-A01/FOUNDATION_LOCK.md). The 1.0.0 environment default reproduces original N. For this commission use the [r2 source and build instructions](COMMISSIONS/B3-A01/R2_SETUP.md). Book I Phase L and original N retain their historical identities.
 - CascadeLab 1.0.0 and CascadeRuntime 1.0.0 are adopted ([decision](COMMISSIONS/CL-03/ADOPTION.md), December 1). See [deployment status](GUIDANCE/ENVIRONMENT.md#deployment-status) for demonstrated and outstanding capabilities, not the adoption label alone.
-- [B3-A01](COMMISSIONS/B3-A01/README.md) is released for substantive Phase A. The next return compares two accounts of state on the same organized bearer. Phase B awaits discussion with the Owner.
+- [B3-A02 — What must an attribution preserve?](COMMISSIONS/B3-A02/README.md) is issued for substantive Phase A. Begin with source-attributed existence and compare rival accounts through revision and further composition. The handoff reconciles the B3-A01 results with Will's expanded hypotheses. Phase B awaits discussion with Will.
 
 ## How we work
 
