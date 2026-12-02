@@ -3,8 +3,8 @@ id = "R-20261202-n-live-p1-provenance-other-routes"
 kind = "obligation"
 status = "open"
 targets = ["Book I"]
-sources = ["N return DETACHED/LIVE_MATHEMATICS.md (sha256 914122ae…d973; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), §3, row P1"]
-aliases = ["N:LIVE_MATHEMATICS:P1"]
+sources = ["N return DETACHED/LIVE_MATHEMATICS.md (sha256 914122ae…d973; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), §3, row P1", "Version M return 2026-11-30 (archive sha256 0c8716de…ac0b), DETACHED/VERIFICATION/MIGRATION.md §3 (4ff42f4f…dffed)"]
+aliases = ["N:LIVE_MATHEMATICS:P1", "ThirdAssembly:L-F2"]
 related = ["R-20261202-n-obl-provenance"]
 +++
 # Provenance for the other routes (N live P1)
@@ -21,3 +21,5 @@ setting — the report does not return a support set and claims none; (c) catalo
 (presentation, interval, bounds).
 
 Standing: carried from N's detached working register; anchors were checked against the N candidate by N's own `anchors.txt`. Not a new result.
+
+CL-05: the third assembly's L-F2 is this row (Version M migration §3). L-F2 also left residual P2.

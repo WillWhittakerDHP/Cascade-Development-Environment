@@ -1,9 +1,11 @@
 # Research Register — migration receipt
 
 One-time record of how `records/` was populated. **Not** a second living list: the records are the working register
-and Git history is its log. Phase 1 (CL-04, 2026-12-01) was a partial recovery; phase 2 (CL-05, 2026-12-02) imported
-the three principal originals the Owner then supplied. Nothing here retires, resolves or narrows an item because a
-source was missing, and nothing was marked resolved in the migration.
+and Git history is its log. Phase 1 (CL-04, 2026-12-01) was a partial recovery. Phase 2 (CL-05, 2026-12-02) imported
+the three principal originals the Owner then supplied. Phase 3 (CL-05, 2026-12-02) recovered every entry that phase 2
+left unmatched, from four further archives the Owner supplied, and checked each against Version N's actual Lean.
+Nothing here retires, resolves or narrows an item because a source was missing. Every `resolved` status names the
+Version N declaration, or the kernel-checked research proof, that discharges it.
 
 ## 1. Sources
 
@@ -15,6 +17,10 @@ source was missing, and nothing was marked resolved in the migration.
 | N native `BOOK/technical/09_limits_and_open_questions.md` §9.3–9.4 | archive `023f045e…5e91`, native manifest `554151c1…`; file `89a5894c…02c5` | phase 1: 18 + 1 records |
 | N closeout findings (F1, C1–C5) | CL-04 packet copy, sha256 `f0a21b9e…3c38` | phase 1: 6 records |
 | CL-01/02 `CascadeLab/docs/MATH_RETURN.md` (O-1…O-4), T2 brief, `research/gen9-recovery` `2cd287f62f22` | Lab 1.0.0; repository | phase 1: 6 records |
+| Foundation Register v6, `REGISTER/FOUNDATION_REGISTER.json` / `.md` | Book I final stabilization return, archive `f2354e6a…49ef7`; JSON `4ed84d11…6a87`, MD `8a287f48…6b22`. The Book II Phase A preparation copy (archive `2619add8…71a3`) is identical for every entry used | phase 3: the 47 §4 obligations and the §9 paper arguments |
+| Second Assembly `DETACHED/OPEN_MATHEMATICS.md` | return archive `aca8a772…f235`; file `efd01faa…cbf4` | phase 3: docket items 1, 3, 3a, 3b, 4, 9, 9a, 13, 15a, 15b |
+| Version M `DETACHED/VERIFICATION/MIGRATION.md` §3 | return archive `0c8716de…ac0b`; file `4ff42f4f…dffed` | phase 3: the third-assembly → live mapping (`L-…`) |
+| Gen 9 Hypothesis Intake, revision 15 | sha256 `2b83184f…7cf1`, in the Owner's Gen 9 folder (`commissions/Repeal_Checkpoints_Definitions01/basis/`). Book III cites revision 16, which was not found | phase 3: entries H, I, J, R |
 
 The three phase-2 originals were supplied by the Owner (`CL04_Register_Sources.zip`). They are **not** in public Git:
 they contain case-draw detail. Byte-identical copies are in the Owner's restricted Drive store, folder
@@ -60,8 +66,8 @@ all records for draw labels, write-up paths, counts and quoted record wording fi
   are linked by content to S1, S2, X2 and X3. That mapping table (Version M return, `MIGRATION.md` §3) was not supplied,
   so the correspondence is not asserted as identity.
 
-Counts: 141 records. By kind: 33 idea, 16 opportunity, 92 obligation. By status: 129 open, 12 deferred (F1, C1–C5,
-six downstream Book III questions), 0 resolved, 0 retired. Recompute with
+Counts after phase 2: 141 records. After phase 3: **178 records**. By kind: 52 idea, 25 opportunity, 101 obligation.
+By status: 153 open, 13 deferred, 11 resolved, 1 retired. 194 typed links. Recompute with
 `python3 scripts/research-register.py list --status all`.
 
 ## 4. Not imported as records (closed or historical)
@@ -77,34 +83,88 @@ six downstream Book III questions), 0 resolved, 0 retired. Recompute with
   reach PA questions, and all 46 questions are reached.
 - Phase 1 omissions still stand: D1 (review material), the closeout nit, and Lab engineering items (the docket).
 
-## 5. Rows still unmatched
+## 5. Phase 3: the entries phase 2 left unmatched, each settled
 
-These rows have no record, and the register cannot supply one honestly: either their text was not supplied, or no
-row in the three originals gives them a home.
+Each entry was read in its original and then checked against Version N's source. An entry whose subject N now proves
+is `resolved`, citing the N declaration. A limitation of a stabilization-era route is recorded as that route's
+**condition of use**, or as an opportunity, never as a fresh obligation on the books. Live residues are linked to
+their successors. Every original ID is a qualified alias, so `research-register.py show FR:OP-3` (for example) finds its
+record. Check: all 95 targets (47 + 2 + 10 + 4 + 1 + 31) resolve to a record.
 
-| source row(s) | what is known | why unmatched |
+**Foundation Register, 47 obligations → 26 records** (alias `FR:<id>`):
+
+| original IDs | record | standing in Version N |
 |---|---|---|
-| Book III ledger §2.2, Foundation Register §4, status `not_provided`: SR-1, SR-3, SR-4, SR-6, SR-8, SR-11, SR-12, OP-1.a–f, OP-2, OP-3, OP-6.a, OP-6.c, OP-8.a, R9, R9-E, SUM-1–3, CP-3, CP-5, XW-1, XW-3, XW-4, XW-7, PUB-2, PUB-4 (31); SI-9 (1) | routed "Outside Book III: Book I execution, cost or stewardship" / "stand-ins" | Book III read these only at table level; the Foundation Register texts were not supplied |
-| same, `delivered_in_part`: QP-9, OP-4 | same routing | same |
-| same, `condition_of_use`: QP-5, SR-5, OP-5, OP-6.b, OP-7, B3, R3, PUB-1, PUB-6, PUB-7, ADM-3, SI-2, SI-4 (13) | conditions of available Book I uses | same; they are standing caveats rather than open work, but none is recorded |
-| ledger §2.4: CP-5 (forward counterpart of `reaches`, unbuilt); XW-4 (input-level bearer renaming theorem); FORM-9 and X-4 (least-length interface summaries) | Book I items | no N row covers them |
-| ledger §2.9 (Books I–II library open docket): 3b (one source for the two-search principle and extremal decision); 4 (the bottom half of the sandwich as a homomorphism); 15b (listed versus general cells, as an equation) | Book I/II | no N row covers them |
-| ledger §2.16 (Gen 9 hypothesis intake): H (adjacency, connection and a converting feature, apart from the "ordered switch" reading, which PA-C06 holds); I (four account/distinction/route formulations); J (Book II may reopen Book I primitives); R (distinctions in joint organization and disclosed participants) | Book I/II | routed outside Book III with no row |
-| N obligations §3: OQ Q23 (interface incidence), "residue Q" | occurrences now native | the table gives no destination |
+| QP-5, SR-5, R3, PUB-1, PUB-4, PUB-6, PUB-7, OP-2, OP-7, OP-6.b, SUM-2, R9, R9-E | `fr-counted-direct-path-conditions` | **conditions of use** of the counted direct-path bound (relative to annotations, word size, uncounted general route, 62-variable masks, unmeasured fields never 0); live umbrella COST, residual X3 |
+| B3 | alias on N obligation **COST** | the original of COST (N §3: B3 → COST) |
+| SR-1 | alias on N obligation **ORG-SUFFICIENCY** | that contract restricted to supply-kind reductions; `Cascade.Family.field_view` active |
+| ADM-3 | alias on `n-oq-admission-cost` (N §9.4.17) | same gap: `checkWF` is exponential on DAGs; the polynomial `wfC` is proved equal but not used by the core |
+| PUB-2 (+ docket 9a) | `fr-fast-organization-check` | open; refines §9.4.17 |
+| OP-1.a, OP-1.c, OP-1.d, OP-1.e, SR-12 | `fr-direct-path-class-extensions` | opportunities. Outside the class N answers exactly through the general route, so these are not correctness gaps |
+| SR-4, OP-1.b | `fr-settlement-by-inference` | open |
+| OP-1.f | `fr-class-check-completeness` | open (only `Ops.classB_sound` is proved) |
+| OP-6.a, OP-6.c | `fr-direct-path-plan-quality` | open |
+| OP-3 | `fr-redundant-route-removal` | refuted as stated; the residual idea is kept |
+| OP-4, SUM-3, CP-3 | `fr-route-summaries-composition` | open (`glue_interval` has an unchecked premise; no `glue`) |
+| SUM-1 | `fr-summary-round-cap` | open |
+| OP-5 | `fr-conditional-bidirectionality` | obligation of a supplying book |
+| SR-11, OP-8.a | `fr-hierarchy-reduction` | open |
+| SR-3 | `fr-conjoining-hyperedge-supply` | open |
+| SR-6 | `fr-narrow-frontier-links` | open |
+| QP-9 | `fr-add-participant-operation` | open; linked to Gen 9 R |
+| SR-8 | `fr-pre-grounding-reduction` | **resolved** by `Inquiry.closureRun_sound` (polar, acyclic) |
+| XW-1 | `fr-configuration-membership-atom` | **resolved** (`member` atom; `Spec.root_meaning_empty_iff`, `root_const_not_member`) |
+| XW-3 | `fr-separator-message-passing` | **resolved** for tree-structured listed families (`Cascade.TreeFamily.Tree.separator_at`, `eval_local_at`); residual live I4 |
+| XW-4 | `fr-input-renaming-theorem` | **resolved by a new Lean proof** (see below) |
+| XW-7 | `fr-incomponent-collapse` | open (`inComponent_coarsen` still requires partitioning) |
+| CP-5 | `fr-forward-reaches` | deferred (no consumer) |
+| SI-2 | `fr-standin-applicability` | open (`Cascade.Standin.Outcome` has no inapplicable or malformed case) |
+| SI-4 | `fr-listed-organization-guards` | open (`Cascade.Alternatives.runF`: `k` passed with the call; per-alternative budget) |
+| SI-9 | `fr-capped-families` | open (conjecture; executed only) |
 
-**Probable matches, by content only.** These are not asserted as identities and not linked. Confirm or reject each before relying on it:
-- ledger §2.9 docket 1 (parametric procedures over atom suppliers) → live S1 or S5;
-- docket 3 (polynomial classes beyond polarity) → live E3 or E4;
-- docket 3a (converse preservation theorem) → live E1;
-- docket 9 (instrumented costs) → COST or live X3;
-- docket 9a (fast exact table-based organization check) → `n-oq-admission-cost` or live C3;
-- docket 13 (one isomorphism for cells) and 15a (product meaning) → ORG-CARRIER, which reports both as met (`Spec.listedIso`, `Spec.prod_wellFormed_iff`);
-- the ledger §2.10 residues of OM-6, OM-10 and N-2 point to dockets 13, 9 and 1 above.
+**Paper arguments (§9).** CP-5 and XW-4 are as above. FORM-9 and X-4 → `fr-least-length-summaries`, **retired**:
+the stabilization discarded the proposal, and the live question is necessary reuse conditions (N §9.4.6).
 
-**Matched through N's own table:** FR OPP-05 and OPP-14 → REUSE; OPP-07, OPP-08 and OPP-12 → COST (OPP-12 also → ROUTES). The
-Book III ledger routes these outside Book III; the records now cite that routing.
+**Second Assembly docket** (alias `SecondAssembly:docket-<n>`). Each of the seven earlier "probable" correspondences was
+confirmed or rejected against N's Lean:
 
-**Unmapped third-assembly ID:** `L-C1` (cited for OPP-02, gated assembly). Book III homes OPP-02 in PA-B03.
+| item | verdict | record |
+|---|---|---|
+| 1 parametric procedures over atom suppliers | the **probable match S1/S5 is rejected as an identity**. N provides docket 1 itself (`Organization.Supplier`, `Cascade.Org.decider_decides`, `semanticAnswer_tabulate`); S1 and S5 are its successors | `sa-certified-atom-supplier` (resolved) |
+| 3 polynomial classes beyond polarity | **confirmed for E3 as the residual, rejected for E4**. N carries out the docket's next step (`Language.Implication`, `Horn`, `crossing_no_decider`); E4 asks a different question | `sa-polynomial-classes-beyond-polarity` (resolved) |
+| 3a converse preservation | **confirmed identical to E1**; still unproved (`Canonical.lean` header) | alias on live E1 |
+| 3b one source for two-search and extremal decision | resolved natively: `Cascade.Bracket`, with both principles proved from it | `sa-common-source-two-search` |
+| 4 bottom half of the sandwich | resolved natively: `Completions.possNo_iff_of_hom` | `sa-sandwich-bottom-homomorphism` |
+| 9 instrumented costs | **probable match COST/X3 rejected as an identity**. Assembly costs are still modelled (`ifaceCost_le`, `shareCost_le`), and neither COST nor X3 names them; a distinct open instance under COST | `sa-assembly-route-costs` |
+| 9a fast exact organization check | **probable match rejected as an identity**. It is stronger than §9.4.17 (`refines`) and related to C3; it shares a record with PUB-2 | `fr-fast-organization-check` |
+| 13 one isomorphism for cells | **confirmed as met** under ORG-CARRIER: `Spec.listedIso` | `sa-one-isomorphism-for-cells` (resolved) |
+| 15a product meaning | **confirmed as met**: `Spec.prod_wellFormed_iff`, `Spec.root_meaning` | `sa-product-meaning-every-classification` (resolved) |
+| 15b listed versus general cells | resolved natively: `Spec.generalCells` | `sa-listed-versus-general-cells` |
 
-**Older originals not supplied:** FO, LBO, FR, OQ, BB, ADD and the Version M return. Their live residues reach the
-register through N and Book III rows. Rows of theirs that neither carried are invisible to this receipt.
+The Book III ledger §2.10 residues of OM-6, OM-10 and N-2 point to dockets 13 (resolved), 9 (open) and 1 (resolved).
+
+**Gen 9 intake** (alias `Gen9:2026-11-19-<letter>`): H → `g9-adjacency-connection-switch`; I → `g9-account-distinction-route`;
+J → `g9-reopen-book-i-primitives`; R → `g9-joint-distinctions-participants`. All four are open ideas. Owner hypotheses,
+Advisor controls and Owner corrections are kept distinct. Gen 9 terms (account, distinction `K`) are flagged as
+needing Version N counterparts before the hypotheses can be stated over N.
+
+**Third-assembly identifiers.** Version M migration §3 is now read, so the content-based links of phase 2 are
+confirmed. All 31 `L-…` IDs are aliases on their live rows (`ThirdAssembly:L-A1` → S1, …; `L-C1` → I1; `L-F2` → P1,
+with residual P2).
+
+**New Lean.** `RESEARCH/register-recovery/lean` (research tree over Version N; it changes nothing in N). It proves
+XW-4 for the whole language: `RegisterRecovery.semanticAnswer_ren`. A simultaneous renaming of candidate referents, the
+organization's model and the bearer literals of constraints, laws and the question preserves `semanticAnswer`. The proof
+runs via the supplier-generic `semanticAnswerA_ren` and `Org.atoms_ren`. 38 theorems; the axiom audit allows only
+`propext`, `Classical.choice` and `Quot.sound`. Build: `. scripts/env.sh && RESEARCH/register-recovery/lean/build.sh --axioms`.
+
+## 6. Still unrecoverable
+
+- **OQ Q23 (interface incidence): the wording of its residual question.** `OPEN_QUESTIONS_2026-11-24.md` is in none of
+  the supplied archives, the Owner's Desktop, Downloads or Documents folders, or Drive. N's own row survives (Q23:
+  occurrences native, residue Q). Record `oq-q23-interface-incidence` keeps the ID findable, cites the native part
+  (`Organization.Occurrence`), and marks the residual's wording unrecovered.
+- **Gen 9 intake revision 16.** Book III cites it; revision 15 was used. Any wording change from 15 to 16 for H, I, J
+  or R is unverified.
+- **The older originals FO, LBO, FR-OQ and BB** (named by N's OBLIGATIONS) remain unsupplied. Every row Book III and N
+  carried from them is now accounted for; their uncarried rows, if any, remain invisible to this receipt.

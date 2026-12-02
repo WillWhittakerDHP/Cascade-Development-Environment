@@ -1,0 +1,23 @@
++++
+id = "R-20261202-g9-account-distinction-route"
+kind = "idea"
+status = "open"
+targets = ["Book II", "Book I"]
+sources = ["Gen 9 Hypothesis Intake, revision 15 (sha256 2b83184f…7cf1; Owner's Gen 9 folder, commissions/Repeal_Checkpoints_Definitions01/basis/Gen9_Hypothesis_Intake.md), entry 2026-11-19-I; Book III cites revision 16, which was not located"]
+aliases = ["Gen9:2026-11-19-I"]
+related = ["R-20261202-b3-pa-b02-comparing-presentations-subject", "R-20261202-n-live-v1-identifications-completions"]
++++
+# Four account / distinction / route formulations
+
+**Owner hypotheses (Gen 9 intake I), preserved separately:**
+1. one account may admit more than one distinction along the same route;
+2. one distinction may have more than one account on the same route;
+3. one route may have more than one distinction in the same account;
+4. one route may have more than one account on the same distinction.
+
+Questions: expose "admits", "same account", "same route" and "same distinction". Does "same route" mean identical
+intermediates, corresponding steps, one route in every account, or only endpoint reachability? Are (1)/(3) and (2)/(4)
+equivalent once those meanings are fixed? Stay within current abstractions; do not discard any formulation untested.
+Advisor test design (provisional): compatible account–distinction–route triples, with a missing-corner control. "Account"
+and "distinction" are Gen 9 vocabulary. Their Version N counterparts (organizations, perspectives and classifications,
+route questions and route agreement) must be identified before the hypotheses can be stated over N.
