@@ -24,3 +24,5 @@ Reconciliation (CL-05): this record previously held only the CL-04 intake's one-
 Investigate a family of possible conditions over each earlier situation and a possible whole-level degree of freedom. Test conservativity and whether constituent readings determine a whole-level answer. The expansion construction alone leaves the meaning of a state unsupplied.
 
 Historical origin as reported in the recovery · G9R-D-07 (Owner), G9R-D-08 (Owner).
+
+**Phase A evidence, December 2, 2026 (provisional).** The [degrees-of-freedom return](../../COMMISSIONS/B3-A01/degrees/README.md) adds succession to formation and qualification. Qualification by a whole-level observation is non-rectangular and re-expressible only as a compatibility stating the observation. A law and present evidence coincide at one occasion and part at the next exactly when the restriction is not invariant under the supplied transitions. Books I–II supply no transitions, so the state carrier's semantics must at least include them.

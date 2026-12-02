@@ -139,6 +139,20 @@ theorem law_vs_evidence :
   · exact ⟨(true, true), ⟨trivial, rfl⟩, trivial, trivial⟩
   · exact ⟨(true, true), ⟨trivial, rfl⟩, trivial, trivial⟩
 
+/-- **A law is evidence under a restricted dynamics** (contributed by the critic). Reading `L` as
+a law is the same as reading the present restriction as evidence and replacing each transition
+by its part inside `L`. The distinction is therefore carried by the supplied transitions. -/
+theorem law_is_evidence_under_restricted_step (step : X → Set X) (L Γ : Set X) :
+    lawNext step L Γ = post (fun x => step x ∩ L) Γ := by
+  ext y
+  constructor
+  · rintro ⟨⟨x, hx, hy⟩, hL⟩; exact ⟨x, hx, hy, hL⟩
+  · rintro ⟨x, hx, hy, hL⟩; exact ⟨⟨x, hx, hy⟩, hL⟩
+
+/-- The law reading in `law_vs_evidence` is not determined vacuously. -/
+theorem law_nonempty : (true, true) ∈ lawNext (prodStep free free) mirrors (Set.univ ∩ mirrors) :=
+  ⟨⟨(true, true), ⟨trivial, rfl⟩, trivial, trivial⟩, rfl⟩
+
 /-- A design requirement read normatively restricts nothing; conformance is a question. At the
 present occasion the requirement leaves the family full while either other reading excludes
 the nonconforming cases. -/

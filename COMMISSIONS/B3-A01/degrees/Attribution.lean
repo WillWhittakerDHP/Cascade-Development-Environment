@@ -163,6 +163,36 @@ theorem count_separates :
   refine ⟨by simp [twin], ?_⟩
   simp [merge, twin, toFirst]
 
+/-- The same twins as an actual inquiry: description 1 has candidates bearer 0 and bearer 1. -/
+def twinInput : InputA := ⟨2, [[some 0], [some 0, some 1]], [], [], [], []⟩
+
+def corefQ : Question := ⟨.tt, .coref (.d 0) (.d 1)⟩
+
+theorem twin_admitted (s : Nat) (hs : s < 2) : AdmissibleA noAtoms twinInput (twin s) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro d
+    by_cases h0 : d = 0
+    · subst h0; simp [twin, InputA.candOf, twinInput]
+    by_cases h1 : d = 1
+    · subst h1; rcases (by omega : s = 0 ∨ s = 1) with rfl | rfl <;> simp [twin, InputA.candOf, twinInput]
+    · have : ¬ d < 2 := by omega
+      simp [twin, InputA.candOf, twinInput, h0, h1, this]
+  · intro d b _ h
+    simp only [twin] at h
+    split_ifs at h with h0 h1
+    · cases h; rfl
+    · cases h; simp [twin, hs]
+  · intro c hc; simp [twinInput] at hc
+  · intro r hr; simp [twinInput] at hr
+
+/-- **Verdict level** (contributed by the critic). Under the token account the co-reference
+question is underdetermined on an actual input: both twins are admitted and answer differently. -/
+theorem coref_open :
+    PossibleAnsA noAtoms twinInput corefQ .yes ∧ PossibleAnsA noAtoms twinInput corefQ .no := by
+  refine ⟨⟨twin 0, twin_admitted 0 (by decide), ?_⟩, ⟨twin 1, twin_admitted 1 (by decide), ?_⟩⟩
+  · simp [answerOfA, corefQ, fsemA, twin, Tm.eval]
+  · simp [answerOfA, corefQ, fsemA, twin, Tm.eval]
+
 /-! ## Re-identification across occasions -/
 
 /-- A single-sorted encoding that collapses each position with whichever unit occupies it at
