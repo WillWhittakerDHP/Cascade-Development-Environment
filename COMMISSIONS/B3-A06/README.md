@@ -4,6 +4,8 @@
 
 Read Will's [broader proposals](../../RESEARCH/BOOK_III_OWNER_PROPOSALS.md), the [observability proposal](../../RESEARCH/records/R-20261202-observability-and-estimation.md), and the [Phase A advice](../../GUIDANCE/PHASE_A.md). Broad, connected exploration is the default. A narrowly scoped assignment needs a concrete reason why it is the only responsible way to advance the inquiry. Clear questions and navigable instructions should support mathematical ambition.
 
+**Return received during this revision:** [PR #29](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/29), at `2e58251b85232b012d83819e1437f978395d8e93`, reports work against the original issued brief and awaits mathematical review. Read its [explanation](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/2e58251b85232b012d83819e1437f978395d8e93/COMMISSIONS/B3-A06/observability/README.md) and [critic](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/2e58251b85232b012d83819e1437f978395d8e93/COMMISSIONS/B3-A06/observability/CRITIC.md). The broader direction below governs continuation; receipt does not establish either its mathematical claims or completion of that direction.
+
 ## The question
 
 **What can observability, state estimation and functional observability teach us about conditions, observation, inquiry and organized wholes—and how should that understanding change Cascade's mathematics and research questions?**
