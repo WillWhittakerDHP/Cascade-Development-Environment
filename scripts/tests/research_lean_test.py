@@ -5,6 +5,8 @@ No Lean download. The live research check separately runs a genuine valid/invali
 proof control before compiling selected modules against the verified foundation.
 """
 import importlib.util
+import contextlib
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -69,6 +71,11 @@ class ResearchCheck(unittest.TestCase):
         self.write(p, "import Helper\n")
         self.assertIn(p, r.plan(self.repo, self.base)["targets"])
 
+    def test_checker_change_rechecks_current_research(self):
+        self.write("scripts/research-lean.py", "# changed checker\n")
+        result = r.plan(self.repo, self.base)
+        self.assertEqual(result["targets"], [self.root + "Helper.lean", self.root + "Main.lean"])
+
     def test_deleted_helper_still_selects_importer(self):
         (self.repo / (self.root + "Helper.lean")).unlink()
         p = r.plan(self.repo, self.base)
@@ -120,6 +127,8 @@ class ResearchCheck(unittest.TestCase):
     def test_local_dependencies_compile_first(self):
         calls = []
         def compiler(argv, **kw):
+            if Path(argv[-1]).name == "_ResearchAdmissionAudit.lean":
+                return self.audit_result()
             calls.append(Path(argv[-1]).read_text())
             return SimpleNamespace(returncode=0, stdout="", stderr="")
         available = {self.root + "Helper.lean", self.root + "Main.lean"}
@@ -129,12 +138,75 @@ class ResearchCheck(unittest.TestCase):
         self.assertEqual([x["path"] for x in rows], [self.root + "Helper.lean", self.root + "Main.lean"])
         self.assertIn("theorem helper", calls[0])
 
+    def audit_result(self, axioms=(), code=0):
+        info = json.dumps({"severity": "information", "data": "RESEARCH_AXIOMS:" +
+                           json.dumps({"module": "Fixture", "declarations": 1, "axioms": list(axioms)})})
+        error = "\n" + json.dumps({"severity": "error", "data": "research proof admission (sorryAx)"}) if code else ""
+        return SimpleNamespace(returncode=code, stdout=info + error, stderr="")
+
+    def test_lint_warnings_pass_and_are_retained(self):
+        warning = json.dumps({"severity": "warning", "data": "unused simp argument: I"})
+        def compiler(argv, **kw):
+            self.assertNotIn("-DwarningAsError=true", argv)
+            self.assertIn("--error=hasSorry", argv)
+            if Path(argv[-1]).name == "_ResearchAdmissionAudit.lean":
+                return self.audit_result(["propext", "ResearchAssumption"])
+            return SimpleNamespace(returncode=0, stdout=warning, stderr="")
+        with patch.object(r, "run", side_effect=compiler):
+            rows = r.compile_target(self.repo, self.root + "Helper.lean", {self.root + "Helper.lean"},
+                                    self.repo, {"LEAN_PATH": "foundation"}, self.repo)
+        self.assertTrue(rows[0]["ok"])
+        self.assertEqual(len(rows[0]["warnings"]), 1)
+        self.assertIn("ResearchAssumption", rows[0]["axioms"]["axioms"])
+
+    def test_suppressed_sorry_is_rejected_by_axiom_audit(self):
+        def compiler(argv, **kw):
+            return self.audit_result(["sorryAx"], code=1) if Path(argv[-1]).name == "_ResearchAdmissionAudit.lean" \
+                else SimpleNamespace(returncode=0, stdout="", stderr="")
+        rows = []
+        with patch.object(r, "run", side_effect=compiler):
+            with self.assertRaisesRegex(r.Refused, "admission audit failed"):
+                r.compile_target(self.repo, self.root + "Helper.lean", {self.root + "Helper.lean"},
+                                 self.repo, {"LEAN_PATH": "foundation"}, self.repo, rows)
+        self.assertEqual(rows[0]["axioms"]["axioms"], ["sorryAx"])
+        self.assertFalse(rows[0]["ok"])
+        self.assertTrue(rows[0]["errors"])
+
     def test_failed_proof_is_not_success(self):
         failure = SimpleNamespace(returncode=1, stdout="error: type mismatch", stderr="")
         with patch.object(r, "run", return_value=failure):
             with self.assertRaisesRegex(r.Refused, "Research Lean failed"):
                 r.compile_target(self.repo, self.root + "Helper.lean", {self.root + "Helper.lean"},
                                  self.repo, {"LEAN_PATH": "foundation"}, self.repo)
+
+    def test_research_failure_preserves_only_reverified_foundation(self):
+        for sound in (True, False):
+            with self.subTest(sound=sound):
+                output = self.repo / "failure.json"
+                github_output = self.repo / "github-output"
+                github_output.unlink(missing_ok=True)
+                recheck = {"return_value": {"ok": True}} if sound else {"side_effect": r.Refused("source mismatch")}
+                with patch.object(r, "prepare_foundation", return_value=(self.repo / "project", {}, {"kind": "fixture"})), \
+                     patch.object(r, "compiler_control", return_value=[]), \
+                     patch.object(r, "compile_target", side_effect=r.Refused("failed proof")), \
+                     patch.object(r, "recheck_foundation", **recheck), contextlib.redirect_stdout(io.StringIO()):
+                    code = r.main(["check", "--repo", str(self.repo), "--file", self.root + "Helper.lean",
+                                   "--json-out", str(output), "--github-output", str(github_output)])
+                report = json.loads(output.read_text())
+                self.assertEqual(code, 1)
+                self.assertFalse(report["ok"])
+                self.assertEqual(report["verified_foundation"], sound)
+                self.assertIn(f"verified_foundation={str(sound).lower()}", github_output.read_text())
+
+    def test_partial_preparation_never_marks_cache_verified(self):
+        output = self.repo / "partial.json"
+        with patch.object(r, "prepare_foundation", side_effect=r.Refused("missing build")), \
+             patch.object(r, "recheck_foundation", side_effect=AssertionError("no prepared foundation")), \
+             contextlib.redirect_stdout(io.StringIO()):
+            code = r.main(["check", "--repo", str(self.repo), "--file", self.root + "Helper.lean",
+                           "--json-out", str(output)])
+        self.assertEqual(code, 1)
+        self.assertFalse(json.loads(output.read_text())["verified_foundation"])
 
     def test_source_mismatch_and_unlisted_file_refused(self):
         p = self.write("source/NATIVE/LEAN/A.lean", "example : True := True.intro\n")
@@ -163,6 +235,9 @@ class ResearchCheck(unittest.TestCase):
         self.assertIn("if: steps.plan.outputs.needs_check == 'true'", text)
         self.assertIn('--base "$BASE_REF"', text)
         self.assertNotRegex(text, r"(?m)^\s+ref:")
+        self.assertIn("actions/cache/restore@", text)
+        self.assertIn("actions/cache/save@", text)
+        self.assertIn("always() && steps.check.outputs.verified_foundation == 'true'", text)
 
     def test_workflow_initializes_runner_path_only_during_execution(self):
         text = (SCRIPT.parents[1] / ".github/workflows/research-lean.yml").read_text()
