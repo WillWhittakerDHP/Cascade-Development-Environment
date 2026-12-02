@@ -1,5 +1,7 @@
 import Cascade.Observation
 import Cascade.Org
+import Cascade.Reference.Consequences
+import Organization.Atoms
 
 namespace CascadeResearch.SuppliedMeaning
 
@@ -80,3 +82,90 @@ theorem drawing_alone_leaves_installation_open :
   exact ⟨(true, false), by decide, (true, true), by decide, by decide⟩
 
 end CascadeResearch.SuppliedMeaning
+
+namespace CascadeResearch.Candidacy
+
+open Cascade Cascade.Reference
+
+/-- The first description is anchored to A. The second may denote A, B, or nothing. -/
+def input : InputA := ⟨2, [[some 0], [some 0, some 1, none]], [], [], [], []⟩
+
+def situation (second : Option Nat) (bExists : Bool) : World where
+  ref d := if d = 0 then some 0 else if d = 1 then second else none
+  ex b := if b = 1 then bExists else decide (b < 4)
+  val _ _ := false
+
+theorem admitted (A : Atoms) (s : Option Nat) (e : Bool)
+    (listed : s ∈ [some 0, some 1, none]) (linked : s = some 1 → e = true) :
+    AdmissibleA A input (situation s e) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro d
+    by_cases h : d < 2
+    · rcases (show d = 0 ∨ d = 1 by omega) with rfl | rfl
+      · simp [situation, input, InputA.candOf]
+      · simpa [situation, input, InputA.candOf] using listed
+    · have h0 : d ≠ 0 := by omega
+      have h1 : d ≠ 1 := by omega
+      simp [situation, input, InputA.candOf, h, h0, h1]
+  · intro d b hd href
+    change d < 2 at hd
+    rcases (show d = 0 ∨ d = 1 by omega) with rfl | rfl
+    · simp [situation] at href
+      subst b
+      rfl
+    · have hs : s = some b := by simpa [situation] using href
+      have hb : b = 0 ∨ b = 1 := by
+        subst s
+        simpa using listed
+      rcases hb with rfl | rfl
+      · rfl
+      · simpa [situation] using linked hs
+  · simp [input]
+  · simp [input]
+
+/-- Fix all reference and attribute values and the entire supplier. B is listed in both
+cases; an unselected candidate may exist or fail to exist. -/
+theorem existence_varies (A : Atoms) :
+    AdmissibleA A input (situation none false) ∧ AdmissibleA A input (situation none true) ∧
+    (situation none false).ref = (situation none true).ref ∧
+    (situation none false).ex 1 ≠ (situation none true).ex 1 :=
+  ⟨admitted A _ _ (by decide) (by simp), admitted A _ _ (by decide) (by simp), rfl, by decide⟩
+
+/-- The reference layer's report language cannot detect this difference for any report or
+source policy. Its explicit existence formula can. -/
+theorem reports_agree_existence_formula_differs (A : Atoms) :
+    (∀ (r : Report) (p : Policy),
+      reportHolds (situation none false) r p ↔ reportHolds (situation none true) r p) ∧
+    ¬ fsemA A input.nDesc (situation none false) [] [] (.exists_ 1) ∧
+    fsemA A input.nDesc (situation none true) [] [] (.exists_ 1) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro r p
+    cases p <;> exact Iff.rfl
+  · simp [fsemA, situation]
+  · simp [fsemA, situation]
+
+/-- Fix the complete existence assignment and structural supplier. Vary which existing
+bearer the second description denotes. The co-reference answer changes. -/
+theorem coreference_varies (A : Atoms) :
+    AdmissibleA A input (situation (some 0) true) ∧ AdmissibleA A input (situation (some 1) true) ∧
+    (situation (some 0) true).ex = (situation (some 1) true).ex ∧
+    corefA (situation (some 0) true) 0 1 ∧ ¬ corefA (situation (some 1) true) 0 1 :=
+  ⟨admitted A _ _ (by decide) (by simp), admitted A _ _ (by decide) (by simp), rfl,
+   ⟨0, rfl, rfl⟩, by simp [corefA, situation]⟩
+
+/-- A proposed crossed case is inadmissible: the description selects an absent B. -/
+theorem cannot_denote_absent (A : Atoms) : ¬ AdmissibleA A input (situation (some 1) false) := by
+  intro h
+  have impossible := h.exist 1 1 (by decide) rfl
+  exact Bool.noConfusion impossible
+
+open CascadeResearch.SuppliedMeaning in
+/-- Both organizational suppliers admit the very same world. Their bounded route answers
+for its anchored inlet bearer differ while all port placements stay fixed. -/
+theorem organization_varies :
+    AdmissibleA (layout true).atoms input (situation (some 0) true) ∧
+    AdmissibleA (layout false).atoms input (situation (some 0) true) ∧
+    reachesLeft true ≠ reachesLeft false :=
+  ⟨admitted _ _ _ (by decide) (by simp), admitted _ _ _ (by decide) (by simp), by decide⟩
+
+end CascadeResearch.Candidacy
