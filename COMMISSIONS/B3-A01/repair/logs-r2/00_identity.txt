@@ -1,0 +1,4 @@
+4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4  /home/claude/work/pkg2a/Cascade_Books_I_II_Version_N_Repair_Candidate_r2_2026-12-02.zip
+3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8  NATIVE_MANIFEST.sha256
+manifest check: 372 files OK
+producer: CPython 3.13.18 zlib 1.3 runtime 1.3.1.zlib-ng Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39

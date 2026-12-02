@@ -1,0 +1,80 @@
+[cascade-runtime] Lean 4.35.0 found (runtime home): /root/.cascade/runtime-home/toolchains/lean-4.35.0-linux/bin
+{
+ "runtime": "CascadeRuntime-1.1.0-candidate-r2",
+ "home": "/root/.cascade/runtime-home",
+ "network_allowed": false,
+ "steps": {
+  "lean": {
+   "action": "reused",
+   "bin": "/root/.cascade/runtime-home/toolchains/lean-4.35.0-linux/bin",
+   "ok": true,
+   "reasons": [],
+   "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+   "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+   "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+   "target": "x86_64-unknown-linux-gnu",
+   "provenance": "official-release-identity",
+   "source": "runtime home",
+   "rejected": []
+  },
+  "project": {
+   "project": "/home/claude/work/V2/src/NATIVE/LEAN",
+   "n_root": "/home/claude/work/V2/src",
+   "n_files_checked": 372,
+   "n_bad": [],
+   "n_unlisted": [],
+   "pins": "equal to lock"
+  },
+  "deps": {
+   "before": {
+    "mathlib": "missing",
+    "plausible": "missing",
+    "LeanSearchClient": "missing",
+    "importGraph": "missing",
+    "proofwidgets": "missing",
+    "aesop": "missing",
+    "Qq": "missing",
+    "batteries": "missing",
+    "Cli": "missing"
+   },
+   "from": "bundle /home/claude/work/bundle",
+   "after": {
+    "mathlib": "ok",
+    "plausible": "ok",
+    "LeanSearchClient": "ok",
+    "importGraph": "ok",
+    "proofwidgets": "ok",
+    "aesop": "ok",
+    "Qq": "ok",
+    "batteries": "ok",
+    "Cli": "ok"
+   },
+   "closure_from": "bundle /home/claude/work/bundle (N import closure only; new imports outside it need mathlib-cache/network/compilation)"
+  },
+  "n_cache": {
+   "key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea",
+   "artifact_pinned_by_lock": true,
+   "action": "refused bundle n-build: key differs (different N/Lean/pins); building from source instead",
+   "bundle_key": "b599a8bacccffdd454ea34c8cc960a74ac23d491ff33377bd058aecbcea9d695"
+  },
+  "lake_build": {
+   "cmd": [
+    "lake",
+    "build"
+   ],
+   "exit": 0,
+   "secs": 814.37,
+   "built": 438,
+   "replayed": 0,
+   "errors": [],
+   "tail": " Cascade.FinHigraph.acyclicCheck \u21a6 Cascade.FinHigraph.acyclicFast (Cascade.FinHigraph.acyclicCheck_eq_fast),\n Cascade.FinHigraph.disjointSource \u21a6 Cascade.FinHigraph.disjointSourceFast (Cascade.FinHigraph.disjointSource_eq_fast)]\nBuild completed successfully (2502 jobs)."
+  }
+ },
+ "verification_kind": "fresh: N compiled and kernel-checked in this run (Mathlib and dependencies from cache)",
+ "secs": 841.3,
+ "status": "ok"
+}
+
+real	14m1.581s
+user	23m32.129s
+sys	2m13.298s

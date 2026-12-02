@@ -33,15 +33,33 @@ sets.
 
 ## Disposition in the candidate
 
-Book II §3.3 in `N-r1` restores the condition for every bearer. It names the one-bearer move as insufficient, and it
-gives one perspective per class, with a "not" class, as a construction that always meets the condition. Evidence:
-`probes/r6_split_condition.lean` (general proofs over N's definitions and the replayed counterexample) and its inverted
-control.
+In N-r1, Book II §3.3 restored the condition for every bearer. It named the one-bearer move as insufficient and gave one
+perspective per class, with a "not" class, as a construction that always meets the condition.
 
-## Limit of this check
+N-r2 narrows what that paragraph claims, following the commissioner's review of N-r1. The general split **protects a
+`listed` answer**: an open membership in a perspective that is read prevents a `listed` certification. It does **not
+preserve the record**: the records "A decided no, B open" and "A open, B decided no" give the same classification.
 
-The critics README itself, and the closeout evidence ZIP `14575ab2…e36` that contains it, were not available in this
-session: they are not in the repository, its releases or the Owner's Drive. The wording above was checked against the
-closeout's own findings file, which quotes both passages, and against N's native Book II text (the adopted sentence
-matches N byte for byte). Comparing the quoted critic wording with the critics README file itself remains open. Anyone
-holding the closeout ZIP can close it with one `grep`.
+Only the signed per-class construction preserves each yes, no and open entry. The overlap example now says that the second
+bearer must be *positively* placed in a moved class. The false `listed` negative is now stated as a possibility.
+
+Evidence:
+- `probes/r6_split_condition.lean`: the soundness direction, with an inverted control.
+- `probes/r7_two_records.lean`: the two-record regression and an exhaustive recount of the commissioner's finite check,
+  with an inverted control.
+
+## Checked against the original (2026-12-02, commissioner)
+
+The first issue of this note could not check the quoted wording against the critics' own files. The commissioner has
+since closed that check independently, against the original N return ZIP
+`d9b142fa0c6458e02633c9d8351fef53eea34954b2fcaf68aef574c0c8592be1`. All 943 listed payload hashes matched. The relevant
+files are:
+
+| File in `DETACHED/VERIFICATION/critics/` | Finding | SHA-256 |
+|---|---|---|
+| `README.md` | Lines 14–16 describe the post-r4 edits as the critic's wording or narrower. | `2a68ff636f0d4994f4264d3e4d3931b3d8287d3a684768f90beba1342fed1e50` |
+| `r4/FINAL_CRITIC_R4.md` | Line 124 quantifies over each bearer in each new perspective. | `ebcac3209a1f0fd0ecdab8f9bd5456529d311d31e2a8ce2a509525f7010c0da1` |
+| `r4/BookII_after_r4.diff` | Added line 22 instead describes moving the classes left open for one bearer. Adopted N contains this edit. | `292275b39305fa1a8b366f01bc01517bbaea746b419cfcb245a3f246630b4a33` |
+
+The substantive correction above stands as confirmed. These hashes and line references are the commissioner's. I did not
+have the ZIP and have not rechecked them. See `COMMISSIONER_REVIEW.md` § D1.

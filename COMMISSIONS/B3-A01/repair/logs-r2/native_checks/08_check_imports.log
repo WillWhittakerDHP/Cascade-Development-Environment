@@ -1,0 +1,10 @@
+| entry point | library modules reached | of which theory / interface / technical / case | Mathlib modules | all modules (with Lean core) |
+|---|---|---|---|---|
+| `BookI.Families` | 19 | 18 / 0 / 0 / 0 | 508 | 2397 |
+| `BookI` | 87 | 65 / 0 / 20 / 0 | 543 | 2500 |
+| `BookII` | 129 | 101 / 0 / 25 / 0 | 743 | 2743 |
+| `Cascade.Public` | 226 | 101 / 31 / 91 / 0 | 744 | 2847 |
+| `Cascade.Technical` | 251 | 101 / 32 / 115 / 0 | 745 | 2873 |
+| `Cascade.Cases` | 281 | 101 / 32 / 115 / 30 | 746 | 2904 |
+
+IMPORT CHECK PASSED: 282 library modules classified; rules R1–R6 hold

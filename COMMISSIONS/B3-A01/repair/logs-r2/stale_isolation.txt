@@ -1,0 +1,14 @@
+$ CASCADELAB_N=<r2> cascadelab verify-n
+ "ok": false,
+ "error": "manifest digest differs from the exact N manifest",
+$ CASCADELAB_N=<r2> cascadelab dir check
+ "why": "no index for the current N (run `dir build`)"
+$ cascadelab dir check (selected N)
+   "status": "canonical",
+   "fresh": true,
+$ runtime 1.0.0 provision on r2
+ "status": "refused",
+ "why": "NATIVE_MANIFEST.sha256 is not N's exact manifest"
+$ r2 kit status: expected key vs r1 build stamp
+  "key": "651dd779d8e2ca6f543718a47b222145612a2fde2d4c7b268225b215be8acf59",
+ "n_cache_key_expected": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea"

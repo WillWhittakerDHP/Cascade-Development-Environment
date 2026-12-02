@@ -1,0 +1,3 @@
+/home/claude/cascade-development-environment/COMMISSIONS/B3-A01/repair/probes/r7_two_records_INVERTED.lean:71:0: error: Expression
+  vs (askCellScoped T1 (Iw 7 T1) (inBlob 3)) == some (no, CellScope.unclassifiedAlong [(0, [7])])
+did not evaluate to `true`

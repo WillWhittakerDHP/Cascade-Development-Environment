@@ -6,6 +6,12 @@ usage: python3 -I -B package_candidate.py NATIVE_DIR OUT.zip
 Writes NATIVE_MANIFEST.sha256 (sha256 of every file under NATIVE/, `./path`, LC_ALL=C order — N's format) and a ZIP
 holding NATIVE_MANIFEST.sha256 and NATIVE/** with sorted entries, a fixed even-second timestamp, mode 0644 and no
 directory entries (N's layout).  Refuses bytecode, __pycache__, .lake and symlinks.  Prints the identities.
+
+Reproducibility scope.  The manifest and every uncompressed entry depend only on the tree.  The DEFLATE stream, and so
+the archive digest, also depends on the zlib in use: CPython 3.13.18 with zlib-ng 1.3.1 (the producer of N-r1 and N-r2)
+reproduces the published archives byte for byte; the commissioner's CPython 3.12.16/zlib 1.3.2 and 3.13.5/zlib 1.3.1
+gave identical entries but different compressed bytes.  Bind identity to the native manifest; treat the archive digest
+as the identity of these particular bytes, with the producer recorded beside them.
 """
 import hashlib, json, os, sys, zipfile
 from pathlib import Path

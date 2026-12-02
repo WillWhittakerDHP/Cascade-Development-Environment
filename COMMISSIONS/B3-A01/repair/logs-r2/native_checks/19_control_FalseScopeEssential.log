@@ -1,0 +1,4 @@
+controls/FalseScopeEssential.lean:13:0: error: Expression
+  (askRelationalScoped a [Status.hypothetical, Status.hypothetical, Status.recorded]).ablations.contains
+    (0, Ablation.needed (Verdict.underdetermined { yes := true, no := true, inap := false }))
+did not evaluate to `true`

@@ -1,10 +1,11 @@
 /-
 Probe r6_split_condition — B3-A01 repair of N, finding C1 (Book II §3.3, "What a classification asserts").
 
-The repaired sentence: a partially decided record is supplied faithfully by splitting its perspectives so that, in each
+The repaired sentence (N-r2, after the commissioner's review of N-r1): splitting a record's perspectives so that, in each
 new perspective and for EVERY bearer, the record either decides every class of that perspective or places the bearer in
-none of them; one perspective per class, with an explicit "not" class, always meets the condition and marks no bearer for
-a decided negative.
+none of them PROTECTS a `listed` answer — an open membership in a perspective read prevents `listed` (this file, (1)–(2)).
+It does not preserve the record; see r7_two_records.lean.  The signed per-class construction (one perspective per class,
+with an explicit "not" class) meets the condition and also preserves every yes, no and open entry ((3) here; r7 (2)–(3)).
 
 This file is detached evidence, not native.  It uses only N's definitions (`Spec`, `Spec.inPersp`, `Spec.cellScope`,
 `Spec.cellScope_listed_covered`) and proves, for any record and any specification encoding it:

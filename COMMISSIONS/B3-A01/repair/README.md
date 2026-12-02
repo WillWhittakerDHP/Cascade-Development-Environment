@@ -1,126 +1,109 @@
-# B3-A01 · Repair return: candidate `N-r1`
+# B3-A01 · Repair return: candidate `N-r2`, revising `N-r1` after the commissioner's review
 
-**This is a candidate for the Owner's lock decision. It does not adopt anything.** `VERSIONS.json` still selects N. The
+**This is a candidate for Will's lock decision. It does not adopt anything.** `VERSIONS.json` still selects N. The
 runtime, the Lab and CI still pin N. The Book III hold is unchanged. The repairer cannot adopt this candidate or
 authorize state research.
 
-## Identity for the lock decision
+## Identity for the lock decision: N-r2
 
 | | |
 |---|---|
-| Name (provisional) | `N-r1`, bounded repair candidate 1 of Version N, 2026-12-02 |
-| Base | N: archive `023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91`, native manifest `554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2`, 374 files. Repository base `main` @ `0d0e62e0bc06ac21a503facbe0ae64c655bd7ead`, commission documents at `1a8cda02` |
-| **Archive SHA-256** | **`e05e9ecb4cafcc8cb527a375a9e93584d217e7109da7fb297c4573dd46c6e3bd`** (1,987,185 bytes) |
-| **Native manifest SHA-256** | **`ced06e24e62c39021abd2d04b6de552426cfbddb186e5bd2b163001c83ce2187`** |
-| **Native files** | **372**: 12 changed, 2 removed (`tools/__pycache__/*.pyc`), 0 added |
-| Lean / Mathlib | Lean 4.35.0, commit `eb6cafb7290e8bd5f2937522d8d804f58f02bafc`; Mathlib `56a005855ea17e0b0958f73ec801ae140b0a1679`; `lean-toolchain`, `lakefile.toml` and `lake-manifest.json` are unchanged from N |
-| Build key (runtime formula) | `651dd779d8e2ca6f543718a47b222145612a2fde2d4c7b268225b215be8acf59` (N: `b599a8ba…`) |
-| Candidate bytes | [`sources/N-r1-candidate/`](../../../sources/N-r1-candidate/): the archive, its `SHA256SUMS` and the external `NATIVE_MANIFEST.sha256` |
-| Native diff | [`N_to_r1.diff`](N_to_r1.diff), text files only. The two removed `.pyc` files are binary and are listed above. |
-| Original N | Unchanged and addressable at `sources/N/` |
+| Name (provisional) | `N-r2`: bounded repair candidate 2 of Version N, 2026-12-02. It revises N-r1 per [`COMMISSIONER_REVIEW.md`](COMMISSIONER_REVIEW.md). |
+| **Archive SHA-256** | **`4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4`** (1,987,517 bytes) |
+| **Native manifest SHA-256** | **`3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8`** |
+| **Native files** | **372**. Against N: 12 changed, 2 removed (`tools/__pycache__/*.pyc`), 0 added. Against N-r1: 5 changed. |
+| Lean / Mathlib | Lean 4.35.0 `eb6cafb7…`; Mathlib `56a00585…`. The lake files are unchanged from N. |
+| Build key (runtime formula) | `0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea` |
+| Producer | CPython 3.13.18, zlib-ng 1.3.1 (compat 1.3), Linux x86_64 ([`PRODUCER.txt`](../../../sources/N-r2-candidate/PRODUCER.txt)) |
+| Bytes | [`sources/N-r2-candidate/`](../../../sources/N-r2-candidate/): archive, `SHA256SUMS`, external `NATIVE_MANIFEST.sha256` |
+| Diffs | [`N_to_r2.diff`](N_to_r2.diff) and [`r1_to_r2.diff`](r1_to_r2.diff), text files only |
 
-The packaging is reproducible. [`tools/package_candidate.py`](tools/package_candidate.py) run twice on the same tree
-gives the same archive digest. It uses sorted entries, a fixed even-second timestamp and mode 0644. It writes no
-directory entries, as in N, and refuses bytecode, `.lake` and symlinks.
+**N-r1 is preserved, unchanged and superseded as the recommendation.** Archive
+`e05e9ecb4cafcc8cb527a375a9e93584d217e7109da7fb297c4573dd46c6e3bd`, manifest
+`ced06e24e62c39021abd2d04b6de552426cfbddb186e5bd2b163001c83ce2187`, 372 files, build key `651dd779…`. It is kept in
+[`sources/N-r1-candidate/`](../../../sources/N-r1-candidate/), and its evidence is in [`logs/`](logs/) at commit
+`b516a43`. N is unchanged at `sources/N/`.
 
-**A later repair already accepted?** None. On 2026-12-02 I found no Owner-accepted repair of N. Of PRs #1–#8, none
-repairs N. No branch carries a changed native tree. `VERSIONS.json`, the Lab pin and the runtime lock all name N. The
-import-only commit `1aae1bb` is byte-identical to N.
+## The commissioner's review, item by item
 
-## Repairs, at the scope of the evidence
+| Review item | Disposition in r2 |
+|---|---|
+| **C1, the scope of the general split.** The split protects a `listed` answer; it does not preserve the record. | Agreed and confirmed independently ([`probes/r7_two_records.lean`](probes/r7_two_records.lean)). The records "A decided no, B open" and "A open, B decided no" both satisfy the condition. They encode to the same specification and get the same `unclassifiedAlong` marker. Book II §3.3 now presents three supplies, each with its own guarantee. **Split**: an open membership in a perspective read prevents `listed`. **Signed per-class**: also preserves every yes, no and open entry. **Interval of suppliers**: answers which memberships may actually hold. |
+| **C1, the overlap example.** The second bearer must be *positively* classified in a moved class. | Now "a second bearer that the record **places in** one moved class and leaves open in another". |
+| **C1, the false `listed` negative is only a possibility.** Another gap can trigger a different marker. | Now "its open membership **can then be** answered as a *no* marked `listed`". |
+| **OPERATIONS.** The split is sufficient, not necessary. An unsplit perspective already reveals a bearer that none of its classes contains. | The hypothesis cell now says that splitting is **sufficient** for an open membership in a perspective read to prevent `listed`, notes that an unsplit perspective already reveals such a bearer, and says that the signed split also preserves each entry. |
+| **Generated text.** | The `CellScope.lean` module docstring now states the guarantees in the same way. `technical/01_answering.md` and `SOURCES.sha256` are regenerated. |
+| **The two-record regression.** | Added as the detached probe `probes/r7_two_records.lean`, with an inverted control. It also recomputes the commissioner's finite check from N's own `Spec.inPersp`: 729 records; 441 satisfy the split; under the split, no covered perspective hides an open membership; some record without the split violates that; and under the signed encoding a class's perspective covers both candidates exactly when the class is decided for both. The r6 probe header is rescoped to protection only. |
+| **D1.** | [`D1_CORRECTION.md`](D1_CORRECTION.md) now cites the commissioner's independent check against the original N return ZIP `d9b142fa…` and the three critics files, with their hashes and lines. Those values are the commissioner's; I did not have the ZIP. |
+| **Packaging qualification.** | The claim of a reproducible repack now holds only for the recorded producer. Under CPython 3.13.18 / zlib-ng 1.3.1 the script reproduces both published archives byte for byte. The commissioner's other zlib builds gave identical entries but different compressed bytes. Identity should bind to the native manifest. See the [`tools/package_candidate.py`](tools/package_candidate.py) docstring. |
+| **CI promise.** | Corrected below. The release workflow at this pin runs a kernel replay and the README checks. It does **not** run the L replay or the 18 benchmark rows. |
 
-| Finding | Change | Discriminating check |
-|---|---|---|
-| **C1** · Book II §3.3 | The faithful split now requires that, in each new perspective and for **every** bearer, the record decide every class or place the bearer in none. The text says that moving one bearer's open classes is not enough when open sets overlap but differ. It gives one perspective per class with a "not" class as a construction that always meets the condition and marks no decided negative. The interval-of-suppliers alternative is unchanged at its original scope. The `CellScope.lean` module docstring, which gave the older remedy, is aligned. | [`probes/r6_split_condition.lean`](probes/r6_split_condition.lean) uses N's own definitions. Under the condition it proves that an open candidate is in no class of its perspective (`open_not_inPersp`). Hence `listed` certifies only decided memberships (`listed_decides`). It also proves that the per-class construction encodes any record and meets the condition (`perClass_encodes`, `perClass_split`). On the unequal open sets of r5 (20 open on {C1, C2}; 21 in C1, open on C2), r5's layout encodes the record, violates the condition (`SM_not_split`) and returns a `listed` *no* for 21 ∈ C2. The per-class layout flags 21 ∈ C2, 20 ∈ C2 and 20 ∈ C1. It answers 21 ∈ C1 `listed` yes and the decided negative 20 ∈ C0 `listed` no; r5's layout over-marked that negative. An inverted control fails with exactly one error, at the decisive guard. |
-| **C2** · scope of laws | In Book II §3.3 and in Scope and limits, "its constraints or its definitional laws" becomes "the constraints or the definitional laws". The text now says the marker reads the keys of every definitional law of the input, called or not, and is conservative in that sense. The `readPersps` docstring says the same. | `relevantKeys = presup ++ body ++ constraints ++ lawKeys I.laws`. `r5_uncalled_law.lean` passes: an uncalled law gives `unclassifiedAlong [(1, [11])]`, and the no-law control gives `listed`. |
-| **C3** · docstrings | The module docstrings of `CellScope.lean` and `AskScoped.lean`, the `unclassifiedAlong` constructor docstring, the `readPersps` docstring and the `askCellScoped_listed_covered` docstring replace "perspective the question reads" with what the code reads. `technical/01_answering.md` and `SOURCES.sha256` are regenerated by `tools/gen_docs.py`. | `check_docs.py --examples` passes, including the regenerated blocks. Docstrings only: 22,251 declarations, and their names, kinds, modules, types and type hashes are identical to N's. |
-| **C4** · CASES Q5 | The text now says the marker for `12` is "unclassified along fuel (`unclassifiedAlong [(0, [12])]`)". | `tests/CellScope.lean:52` guards exactly this, and it passes on both N and the candidate. |
-| **C5** · OPERATIONS | The marker row now lists the fourth value and its guarantee, adds `listed`'s coverage guarantee, cites `askCellScoped_listed_covered` and `askCellScoped_unclassifiedAlong`, and states that laws are read and when open memberships are seen. | `check_docs.py` resolves every cited name. |
-| **D1** · review record | [`D1_CORRECTION.md`](D1_CORRECTION.md), dated 2026-12-02: the lost quantifier ("for each bearer"), and why it mattered (the failure certifies; it does not over-mark). The original review and failure log are untouched. | The quoted wording was checked against the byte-copied findings and against N's Book II text. See the qualification below. |
-| **F1 / O-1** · package | `tools/__pycache__/` is excluded from the tree and the manifest (remedy b). README checks and tool usage lines run Python with `-I -B`. A short README note states that the checks leave every manifest file unchanged and add nothing outside `LEAN/.lake` and `BENCH/.lake`. | On a clean N extraction, `python3 -I tools/check_docs.py` leaves 373/374 (`gen_docs` cache rewritten): [`logs/F1_baseline_N.txt`](logs/F1_baseline_N.txt). On the candidate, the full documented run leaves the tree identical to the pre-run tree: 372/372, no file added. |
+No definition, theorem, proof, proof obligation or public answer contract changed. The changes are prose and docstrings
+only.
 
-Nothing changed in a definition, theorem, proof, proof obligation or public answer contract. The Book I nit
-(`ans_of_ans_bot`, line 1456) was not in this assignment and is left as it was.
+## Checks run on the r2 bytes
 
-## Verification from clean inputs
+All of these ran on a fresh extraction of the r2 archive, in this session. The logs are in [`logs-r2/`](logs-r2/).
 
-Everything below ran on a fresh extraction of the candidate archive, in this session. The logs are in [`logs/`](logs/).
+1. **Identity.** Archive and manifest digests; manifest check 372/372; producer recorded
+   ([`00_identity.txt`](logs-r2/00_identity.txt)).
+2. **Fresh build on the pinned dependencies.** A scratch runtime kit whose lock `n` entry names r2
+   ([`tools/RUNTIME_LOCK_scratch_candidate.diff`](tools/RUNTIME_LOCK_scratch_candidate.diff)) refused the bundle's N
+   build ("key differs") and compiled r2 from source: **438 modules built, 0 replayed, 0 errors**, audit included, 14
+   min ([`02_…`](logs-r2/02_candidate_runtime_provision.log)).
+3. **The README's documented checks, command by command.** **27/27** matched their documented expectation: tests,
+   import and book checks, the negative controls, `check_docs --examples` and `check_order`
+   ([`native_checks/SUMMARY.tsv`](logs-r2/native_checks/SUMMARY.tsv)).
+4. **Probes** ([`probes_SUMMARY.txt`](logs-r2/probes_SUMMARY.txt)). The positive probes `r5_move_open_classes`,
+   `r5_uncalled_law`, `r6_split_condition` and `r7_two_records` exit 0. The inverted controls each fail with exactly
+   one error, `#guard … did not evaluate to true`, at the inverted guard: `r5…_INVERTED_b` line 69, `r6…_INVERTED` line
+   141, `r7…_INVERTED` line 71.
+5. **Before/after comparison.** The tree is byte-identical before and after steps 3–4: 372/372, nothing added outside
+   `.lake/`, no `__pycache__` ([`post_run_compare.txt`](logs-r2/post_run_compare.txt)).
+6. **Comparison with N.** Declarations: 22,251, none added, removed or changed in kind, module, type or type hash
+   ([`decl_compare.txt`](logs-r2/decl_compare.txt)). The outputs of the five native tests are byte-identical to N's
+   ([`behaviour_compare.txt`](logs-r2/behaviour_compare.txt)).
+7. **Downstream selection.**
+   - A Book III file (`probes/B3Smoke.lean`) importing r2 compiles in a clean environment, with axioms
+     `[propext, Classical.choice, Quot.sound]`.
+   - Runtime 1.0.0 refuses r2.
+   - The Lab's `verify-n` and `dir check` refuse N-bound results for r2.
+   - The selected N's directory stays fresh and canonical.
+   - The r2 kit expects key `0100a243…`, so it does not accept r1's build stamp `651dd779…`.
 
-1. **Identity.** Archive and manifest digests, and a 372/372 manifest check ([`00_identity.txt`](logs/00_identity.txt)).
-2. **Runtime 1.0.0 refuses the candidate.** It exits 1 with "NATIVE_MANIFEST.sha256 is not N's exact manifest"
-   ([`01_…`](logs/01_runtime_1.0.0_refuses_candidate.log)).
-3. **Fresh build on the pinned dependencies.** The build used a scratch copy of the runtime kit whose lock `n` entry names
-   the candidate (proposed lock change: [`tools/RUNTIME_LOCK_scratch_candidate.diff`](tools/RUNTIME_LOCK_scratch_candidate.diff)).
-   Command: `cascade-runtime --bundle <verified 1.0.0 minimal bundle> provision --minimal --project <candidate>/NATIVE/LEAN`.
-   Lean and the Mathlib closure came from verified artifacts. The bundle's N n-build was **refused (key differs)**.
-   `lake build` compiled **438 modules, 0 replayed, 0 errors** (2,502 jobs, 660 s), kernel-checking the candidate.
-   The default build includes `Audit`: only `propext`, `Classical.choice` and `Quot.sound` are used
-   ([`02_…`](logs/02_candidate_runtime_provision.log)).
-4. **The README's documented checks, command by command** ([`tools/native_checks.sh`](tools/native_checks.sh)). All 27 steps
-   matched their documented expectation: 5 test files; the import graph; `check_imports`; `check_books`; 3 negative
-   book controls rejected; 11 planted false claims rejected; `check_docs --examples`; `check_order`; 2 planted order
-   violations rejected ([`native_checks/SUMMARY.tsv`](logs/native_checks/SUMMARY.tsv)).
-5. **Probes,** run with `lake env lean <absolute path>`:
+   Evidence: [`downstream_import.log`](logs-r2/downstream_import.log), [`stale_isolation.txt`](logs-r2/stale_isolation.txt).
 
-   | Probe | Candidate | N |
-   |---|---|---|
-   | `r5_move_open_classes` (positive) | exit 0 | exit 0 |
-   | `r5_uncalled_law` (positive) | exit 0 | exit 0 |
-   | `r5_move_open_classes_INVERTED_b` | 1 error at line 69, the inverted guard | same |
-   | `r6_split_condition` (positive) | exit 0 | exit 0 |
-   | `r6_split_condition_INVERTED` | 1 error at line 140, the inverted guard | same |
+**Not run on r2.** A separate `leanchecker` kernel replay, the L replay and the 18-row benchmark validation. Step 2's
+fresh compile kernel-checks every declaration as it is built. The release workflow at this pin can supply the kernel
+replay and README checks once a branch selects the candidate. The L replay and benchmark rows need their own runs; that
+workflow alone does not provide them. The closeout's aggregate results remain historical evidence about N.
 
-   The inverted controls fail for the intended reason: `#guard … did not evaluate to true` on the decisive guard
-   ([`probes_SUMMARY.txt`](logs/probes_SUMMARY.txt), [`probes_on_N.txt`](logs/probes_on_N.txt)).
-6. **Before/after comparison.** The tree is identical before and after steps 4–5: 372 files, no change, nothing added
-   outside `.lake/`, no `__pycache__` ([`post_run_compare.txt`](logs/post_run_compare.txt)).
-7. **Compared with N at the scope touched.** The declarations are identical (22,251; none added, removed or changed in
-   type) ([`decl_compare.txt`](logs/decl_compare.txt)). The outputs of the five native test files are byte-identical to
-   N's ([`behaviour_compare.txt`](logs/behaviour_compare.txt)).
+## On acceptance (not done here; each step binds to the accepted identity)
 
-**Historical results.** The closeout's aggregate results remain historical evidence about N: the 2,502-job build,
-298/298 native outcomes, 212/212 L replay and 18/18 stable validation rows. Steps 3, 4 and 7 rerun the build, the
-native outcomes in the README block and the declaration map on the candidate. **Not rerun on the candidate:** the L
-replay, the 18-row BENCH validation and a separate `leanchecker` kernel replay. The fresh compile in step 3 is itself a
-kernel check. These are what the manual canonical CI tier does, and that tier currently pins N.
+1. Runtime minor version with this `n` entry (1.0.0 kept for N).
+2. `provision --fresh`, then `pack --kinds n-build`. The release asset is published by the Owner.
+3. `pin`.
+4. Lab pin update (`N_ARCHIVE_SHA256`, `N_MANIFEST_SHA256`, `N_NATIVE_FILES = 372`), then `dir build` and
+   `selftest --lean`.
+5. A new `VERSIONS.json` source entry, keeping N's.
 
-## How a fresh Book III workspace selects the candidate
-
-- **Clean-session import.** `B3Smoke.lean` imports `BookII` and `Cascade.AskScoped` and proves one statement over
-  them. Compiled under `env -i` with only the candidate project's `LEAN_PATH`, it exits 0, and its axioms are
-  `[propext, Classical.choice, Quot.sound]` ([`downstream_import.log`](logs/downstream_import.log),
-  [`probes/B3Smoke.lean`](probes/B3Smoke.lean)).
-- **Stale N results are rejected or isolated** ([`stale_N_isolation*.txt`](logs/)):
-  - The runtime refuses N's n-build for the candidate key.
-  - The candidate's build stamp is bound to `651dd779…`, and runtime 1.0.0 expects `b599a8ba…`.
-  - `cascadelab verify-n` refuses the candidate ("manifest digest differs from the exact N manifest").
-  - `cascadelab dir check` finds no index for it, so N's index is not reused.
-  - The selected N's directory remains fresh and canonical.
-- **On acceptance** (the [compatibility procedure](../../../CascadeLab/docs/BOOK_III_INTEGRATION.md)):
-  1. A runtime minor version adds this `n` entry, keeping 1.0.0 for N.
-  2. Run `provision --fresh`, then `pack --kinds n-build`. The Owner publishes the release asset; sessions cannot.
-  3. Run `pin`.
-  4. A Lab update pins `N_ARCHIVE_SHA256`/`N_MANIFEST_SHA256`/`N_NATIVE_FILES = 372`, then `dir build` and `selftest --lean`.
-  5. `VERSIONS.json` gets a new source entry; N's entry is kept.
-
-  None of these is done here, because each binds to an accepted identity.
+The commissioner then issues the state assignment on that usable pin.
 
 ## Unresolved, and qualifications
 
-- **D1 against the original file.** The critics README and closeout ZIP `14575ab2…` were not available (not in the
-  repository, its releases or Drive). The correction rests on the closeout's own quotation of both passages.
-- **L replay, 18-row validation and `leanchecker`** were not rerun (see above). Running the canonical tier on the
-  candidate needs the selection step that follows acceptance.
-- **Scope of the C1 construction.** The per-class split changes the organization's perspectives. Readings that depend on
-  them are readings of the split organization; for example, a product presentation (§3.4) is no longer well formed once
-  a bearer is classified by several perspectives. The book claims faithfulness only for what the marker can certify.
-- **Register.** `R-20261201-n-c3-stale-marker-docstrings` and the other closeout records stay `deferred` until the
-  Owner decides. Accepted errata and the live obligations (STATE, TIME, PERSIST, OBS, SUPPLY, BOUNDS, CELL-SCOPE,
-  REPORT-POLICY; P4, S2, E3; O-2, O-3) carry forward unchanged.
+- **D1's file-level check** rests on the commissioner's comparison against `d9b142fa…`. I did not re-run it.
+- **The L replay, 18-row validation and `leanchecker` replay** are not run on r2; see above.
+- **The archive digest is producer-specific.** The native manifest is the content identity.
+- **The Book I nit** (`ans_of_ans_bot`) is outside this assignment and unchanged.
+- **The register.** Closeout records such as `R-20261201-n-c1-partial-classification-remedy` stay as they are until the
+  Owner decides. The live obligations carry forward unchanged.
 
 ## Recommendation
 
-Accept `N-r1` (archive `e05e9ecb…c6e3bd`, manifest `ced06e24…ce2187`, 372 files) as the Book III foundation. It
-repairs C1–C5 and F1/O-1 with wording and packaging changes only, and its compiled mathematics is unchanged. If you
-want the canonical-tier replay first, select the candidate on a branch and run `cascade-release-verify` before
-recording the lock.
+Lock **N-r2**:
+- archive `4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4`;
+- manifest `3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8`;
+- 372 files.
+
+The commit carrying it is given in PR #10. N-r2 makes the review's narrow correction to C1 and keeps the other repairs
+of r1, with the compiled mathematics unchanged from N.
