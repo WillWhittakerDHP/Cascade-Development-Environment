@@ -20,3 +20,5 @@ requires = ["R-20261202-b3-pa-b01-organization-alternatives-inside-inquiry", "R-
 **Source IDs (as given).** Whole-condition questions: F5, P2, P3b, P4, B2b; Formal obligations: S0; Gen 9 coverage row (repealed): B1-R08; Foundation Register §4: XW-6; 34-parent reconciliation: D03; Child residual: G3-0532
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+**B3-A01 first return (2026-12-02, on locked N-r2; provisional), bearing on (d).** For a state coordinate with a dead-band law, a present reading settles the state outside the band and not inside it (`low_warrants_on`, `mid_underdetermined`). Over a three-stage record with an unknown beginning, the record settles the stage-2 state exactly when it touches an edge (`determined_iff_edged`). On an all-band record, any premise that settles it separates the two beginnings (`decider_reads_beginning`). Evidence: `COMMISSIONS/B3-A01/state/StateObservation.lean`.
