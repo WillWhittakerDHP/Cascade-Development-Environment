@@ -1,0 +1,22 @@
++++
+id = "R-20261202-b3-pa-e02-withdrawal"
+kind = "obligation"
+status = "open"
+targets = ["Book III"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E02"]
+aliases = ["BookIII:PA-E02"]
+requires = ["R-20261202-b3-pa-e01-acts-inquiry-their-classes", "R-20261202-b3-pa-e07-dependence-among-entries-corroboration"]
++++
+# Withdrawal (Book III PA-E02)
+
+**Original row:** Book III register `PA-E02` · Withdrawal. **Standing in the source:** open. **Depends on:** PA-E01, PA-E07.
+
+**Question.** When one identified assertion is withdrawn, what exactly is the target (an entry, a source, a premise), which conclusions lose their support, when is the same answer, a reopened field or restored consistency warranted, and what happens to a later inference that cited it?
+
+**Remaining obligation.** (a) Fix the target type: an entry identity, not its content. On Book I's premise record a premise is identified by its content, so withdrawing one of two equal premises leaves the constraint in place; state what distinguishes two entries with equal content (PA-E07). (b) The three outcomes as theorems on the chosen object: same answer when the withdrawn entry was redundant for the question; a reopened field when it was the only separator; restored consistency when it was one side of a conflict. (c) Entry-specific withdrawal compared with Book I's source-wide retraction on one case. (d) The effect on a later inference that cited the withdrawn entry (PA-E07). (e) What was warranted when the entry stood must stay answerable (PA-E08).
+
+**Discriminator.** Three variants of one record supporting an answer: the withdrawn entry is the sole support; there is a second, independent entry for the same occurrence; there is an apparent second entry that is a copy of the first. After withdrawal the field must reopen in the first, stay determined in the second, and in the third depend on whether withdrawing an entry withdraws its copies. An account that cannot tell the second from the third fails.
+
+**Source IDs (as given).** Whole-condition questions: RW; Foundation Register §4: CP-1; Child residual: G42
+
+Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.

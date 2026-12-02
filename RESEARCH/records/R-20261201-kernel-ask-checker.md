@@ -5,6 +5,7 @@ status = "open"
 targets = ["Book I", "execution"]
 sources = ["CascadeLab/docs/MATH_RETURN.md O-2 (repository commit 7947b53; Lab 1.0.0 manifest 4789a058…)", "CascadeLab/docs/EXTENSION_DOCKET.md X-9"]
 aliases = ["CL-01:O-2", "Lab:X-9"]
+related = ["R-20261202-n-live-s6-which-questions-kernel-checked"]
 +++
 # Kernel-reducible checking of Book I instances
 
