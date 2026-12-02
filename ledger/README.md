@@ -44,11 +44,10 @@ mutual exclusion. See `CascadeLab/docs/PORTABLE_LEDGER.md`.
 
 ## What is demonstrated, and what is not
 
-- Demonstrated on **synthetic** ledgers only (CL-03 acceptance sessions; CL-04 two-context test in
+- Demonstrated on **synthetic** ledgers (CL-03 acceptance sessions; CL-04 two-context test in
   `COMMISSIONS/CL-04/CLOSEOUT.md`): handoff/restore, refusal of a wrong head and of an edited snapshot, old copy
   refusing mutation after handoff, branch/reconcile, `duplicate_authority` on a double restore.
 - The real snapshot and frozen archive were retrieved from the restricted store and validated together. No draws were made.
-  not evidence of the real store's accessibility.
 - The three history gaps (D1/D2 opened, refuted recorder draws; D3's frozen registration/reservations; the Mac history
   after 2026-11-18) remain open. Every real draw is exploratory; never call a new challenge D3 or open a potentially
   reserved D3 narrative. If a maintained `collection.json` is supplied, use `bank history-evidence` and a *different*
