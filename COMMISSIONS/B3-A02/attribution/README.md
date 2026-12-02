@@ -2,6 +2,8 @@
 
 **Phase A return for [B3-A02](../README.md), downstream of locked [N-r2](../../B3-A01/FOUNDATION_LOCK.md).** Nothing here is adopted, and Books I–II are unchanged. Revised after an [independent critique](CRITIC.md), which found a stronger native rival than the draft's.
 
+**Scope clarified in the subsequent handoff review.** This explanation now incorporates the limits recorded for [B3-A03](../../B3-A03/NOTES.md). The [original returned explanation at `599b2a4`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/599b2a463fcc63cbd3cee33917dac87a3d9702f8/COMMISSIONS/B3-A02/attribution/README.md), critic's report and proof files retain their original identities. The clarifications below change no Lean statement or proof.
+
 | File | Contents |
 |---|---|
 | [`Designation.lean`](Designation.lean) | construction and proofs |
@@ -12,7 +14,7 @@ Will's hypotheses are in the [bearer](../../../RESEARCH/records/R-20261202-beare
 
 ## What was found
 
-**In N-r2, an absent bearer carries nothing but its absence.** Admissibility requires that denotation implies existence. No description refers to an absent bearer, and every formula reads attributes and organization only at referred bearers. On an admitted world, changing any attribute or any supplied relation of a non-existent bearer therefore changes no admissibility condition and no answer (`absent_attribute_invisible`, `absent_organization_invisible`). The only native fact about an absent bearer is `¬ exists_ b`. Every other claim about a planned-but-absent candidate has to be stored somewhere other than on that bearer:
+**The tested native reference interface cannot retain which absent candidate a claim designates.** Admissibility requires that denotation implies existence. The reference-formula semantics reads ordinary attributes and supplied organization at denoted bearers. Under the relevant premises, changing an absent candidate's attributes or supplied relations is therefore invisible to that interface (`absent_attribute_invisible`, `absent_organization_invisible`). Native existence formulas can still mention candidate tokens directly. This is an interface result; it does not classify N-r2's generic-family or general-signature mathematics. Additional structure can retain:
 
 - what was called for;
 - which report concerns the candidate;
@@ -25,7 +27,7 @@ Two places to store those claims were compared on the same existence inquiry: a 
 
 **Both answer and update the tested inquiry correctly.** The anchor encoding gives each existence report its intended effect under one policy, for either polarity (`one_policy_both_polarities`). It answers "does the report concern candidate 1?" natively on an admitted input (`designation_native`). It corrects reference by one constraint edit, after which candidate 1 reopens and candidate 2 is determined (`correction_native`, `correction_reopens`). It keeps a plan's call for an absent item as a determined discrepancy (`discrepancy_native`). At this scope, then, **N-r2 suffices, and a new primitive is not shown necessary.**
 
-**What separates them is where a candidate lives.** In the attribution account an absent candidate is still a bearer-level subject. Its existence, designation and intended content attach to it. In the anchor encoding it is an attribute index of another bearer. Its link to the bearer token that would exist is one standing biconditional per kind of claim. Native reference, co-reference, `refIs` and the supplier never reach it. N-r2 can carry a claim about an absent candidate only by moving the candidate out of the bearer domain into its attribute vocabulary. That is precise evidence for Will's claim that identity has its own structure: the only native structure that carries identity is reference, and it cannot carry identity for an absent candidate. Whether a flag-indexed candidate is *the same subject* as the bearer it would be is an identity question the semantics does not decide. It is the next question (below).
+**The constructions give candidate information different representations.** In the attribution account, existence, designation and intended content use the candidate index directly. The anchor encoding represents the tested claims through flags on an existing bearer and explicit couplings. Native reference by itself does not identify an absent designee, but the successful anchor construction can preserve the distinction elsewhere. This does not prove that every native reconstruction must have the same form. Interpreting either representation as concerning the same proposed subject requires the relevant supplied identification. A designation interface implemented through an anchor is a legitimate possible relationship between the accounts.
 
 ### Supporting results
 
@@ -55,13 +57,13 @@ Will proposed that the four-way treatment of attribution arose from handling int
 | both | ∅, no admissible case |
 | neither | {yes, no} |
 
-Under that reading, a plan calling for a valve plus an observer finding it absent is a contradiction. Separate the roles, and actual existence is determined *no*, what was called for *yes*, and conformance *no* (`role_separated_discrepancy`). In general, actual existence is settled by the observed claims alone whenever the intended claims are jointly satisfiable (`separated_field`).
+Under that reading, a plan calling for a valve plus an observer finding it absent is a contradiction. Separate the roles, and actual existence is determined *no*, what was called for *yes*, and conformance *no* (`role_separated_discrepancy`). In the supplied separated account, with fixed designation and independently available existence/specification coordinates, the actual-existence field is settled by observed claims when the intended claims are jointly satisfiable (`separated_field`). This is not a general independence theorem for plans and actuality in every inquiry.
 
 The correspondence is a restatement ("the field is the consistent values"). The role reading against a separate `spec` coordinate is stipulated, and these results hold the designation fixed. Read accordingly, the four-way structure is the told status under a role-forgetting acceptance. Existence stays Boolean in every case. The anchor encoding implements the same role separation as a separate called-for flag (`discrepancy_native`). The substance is **separating roles**, not a new primitive.
 
 ### Withdrawal: what a summary must retain
 
-The commission's discriminator is legitimate in both accounts. Source A alone, and A and B independently, admit the same cases. Withdrawing A reopens the first and leaves the second determined (`withdraw_discriminates`).
+The commission's discriminator is legitimate in both accounts. Source A alone, and source-labelled supports from both A and B, admit the same cases. Withdrawing A reopens the first and leaves the second determined (`withdraw_discriminates`). Distinct labels do not by themselves establish independent evidence.
 
 - No function on admitted families computes source withdrawal (`no_withdraw_on_admitted`).
 - Nor does any function on content-identified catalogues (`no_withdraw_on_contents`).
@@ -71,23 +73,23 @@ This is Book I's mathematics (`Supply.no_withdraw_on_families`, `Support.fam` in
 
 ### Organization and simultaneous state
 
-**Organization.** The intended organization of a planned-but-absent item is invisible to every native formula under every supplier (`absent_organization_invisible`). The attribution account keeps it with the designated candidate. There, intended reach is determined, while actual reach is inapplicable: it presupposes existence. That inapplicability is distinguished from designating nothing (`planned_organization`). The anchor encoding would need reach flags plus a standing coupling to the supplier for each organizational key. The difference in where the candidate lives carries over unchanged from existence to organization.
+**Organization.** The supplier-locality result makes an absent candidate's proposed organization invisible to the tested native reference-formula semantics (`absent_organization_invisible`). The attribution example keeps intended reach with the designated candidate. Actual reach is inapplicable under its stipulated existence presupposition, distinguished from designating nothing (`planned_organization`). Reach flags and suitable couplings suggest an anchor reconstruction, but a general organization-preserving translation was not established here. Broader family/signature constructions remain available to investigate.
 
-**Simultaneous state.** Two inquiries admit only the joint configuration (on, off) of two channels. Withdrawing the same source leaves one with a joint, non-rectangular constraint and the other with a product (`withdraw_changes_rectangularity`). The statement is generic: equal intersections can have different factors. Its use here is that whether a whole-level compatibility is among an inquiry's constituents cannot be recovered from the formed family. As in the [three-channel result](../../B3-A01/degrees/StateOperations.lean), a summary that keeps every present answer need not be a congruence for a further operation: composition there, withdrawal here. Reusing and revising a state description needs the sourced constraints it was formed under.
+**Simultaneous state.** Two inquiries admit only the joint configuration (on, off) of two channels. Withdrawing the same source leaves one with a joint, non-rectangular constraint and the other with a product (`withdraw_changes_rectangularity`). The statement is generic: equal intersections can have different factors. Its use here is that the formed family does not determine all retained grounds for revision. As in the [three-channel result](../../B3-A01/degrees/StateOperations.lean), a summary preserving present answers can omit information needed for a further operation. The chosen revision needs enough retained support; the demonstrated source-wide withdrawal can use the support summary above. No requirement to retain every original constraint or the whole history, uniquely minimal representation, or adequacy for all revisions was proved.
 
 ## What this would change in Books I and II
 
-At this scope, no Book I or II theorem needs a new hypothesis, and no amendment is required for the tested inquiry. There is a genuine choice for discussion:
+At this scope, no Book I or II theorem examined here needs a new hypothesis, and no amendment is required for the tested inquiry. Two possibilities for exposition or further construction are available:
 
-- **Option 1: document the anchor pattern.** Book I §3 would state that claims about candidates that may not exist are attributes of an existing anchor, coupled to existence by standing constraints. It would also note the cross-case reading of candidate tokens this needs. Nothing changes order.
-- **Option 2: a designation layer.** Introduce designation at the start of Book I's account of attribution, before existence and value. Define denotation as designation of an existing candidate. Native semantics then factors through it (`native_possible_iff`). Absent candidates remain bearer-level subjects of reference, organization and co-designation.
+- **Document the anchor pattern.** Describe this successful encoding of the tested claims, its explicit couplings and the interpretation of its candidate indices.
+- **Develop a designation interface.** Introduce which candidate a claim concerns before asking whether it exists. The native-semantics factorization (`native_possible_iff`) supports one scoped connection, while co-designation and a general admissibility/update bridge remain to be developed.
 
-Option 2 earns its place only if identity operations (below) fail or become unmanageable on the anchor pattern.
+These possibilities can be combined: an anchor may implement a designation interface. Expressive capacity, ease of use, mathematical structure and exposition are different considerations. A designation interface need not depend on proving that every anchor reconstruction fails.
 
 Two observations hold under either option.
 
-- **Cross-case identity of candidates.** Book I §3.1 says deliberately that "two interpretations may use one token for different things". Yet every cross-case existence or designation question here presupposes that a candidate name means the same thing in every case. Both accounts need this as supply, and Book I leaves it unstated.
-- **Unsourced constraints.** `InputA.constraints` are unsourced. Existence claims should be made as sourced reports, through an anchor, if they are to be withdrawn by source.
+- **Cross-case identity of candidates.** Book I §3.1 permits one token to have different intended referents across interpretations. Fixed indices make the displayed functions mathematically well-defined. Reading an index as the same proposed subject across alternatives requires the relevant identification or correspondence, which the present examples supply rather than derive.
+- **Unsourced constraints.** `InputA.constraints` are unsourced. The tested source-withdrawal operation needs a representation retaining its relevant source support. Anchor reports supply one such representation; earlier support mathematics supplies further machinery to investigate.
 
 ## Evidence and recheck
 
@@ -128,12 +130,4 @@ The draft called the per-candidate-description encoding "the strongest native ri
 
 ## The next question
 
-**Can identity operations be performed on candidates stored as an anchor's attribute indices?** Two plans name the same planned-but-absent valve. Later the inquiry finds that two candidates are one, or that one candidate is two. Separately, a unit is replaced across occasions.
-
-Compare the anchor encoding with a designation layer on three operations:
-
-- co-designation (native co-reference is false when the candidate is absent);
-- merge and split of candidates;
-- re-identification across occasions, against PR #15's occupancy-by-reference rival and profile-quotient boundary.
-
-The anchor encoding must re-index every flag and standing coupling to merge two candidates. A designation layer changes one identification. If the anchor encoding can merge without losing a question or answer, Option 1 suffices and identity's structure lives in the attribute vocabulary. If it cannot, the failing operation shows what Book I's account of bearers needs before attribution.
+The issued follow-up is [B3-A03: what makes two attributions concern the same candidate?](../../B3-A03/README.md). It begins with simultaneous candidate identification and one consequential sourced revision, comparing the strongest existing reconstruction with an explicit identity account. Merge/split and cross-occasion re-identification are available discriminators where useful. The original prediction that an anchor must re-index every flag while designation changes one identification remains untested; both accounts may use indirection or correspondence maps.

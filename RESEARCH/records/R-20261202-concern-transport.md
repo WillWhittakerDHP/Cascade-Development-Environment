@@ -1,0 +1,20 @@
++++
+id = "R-20261202-concern-transport"
+kind = "idea"
+status = "deferred"
+targets = ["Book III", "Book IV", "cross-book"]
+sources = ["Gen 9 folder (read-only source on the Owner's Mac), sources/planning/GEN8_GOVERNANCE_DOCKET.md, item 'G8 07 Bonsai source recovery then values and attachment' and crosswalk rows NA-B01–NA-B10 (Governor text preserving Owner directions; not marked verbatim)", "Gen 9 folder (read-only source on the Owner's Mac), sources/planning/CCR_M-VI_Consumer_Capability_Baseline.md, §5; §11 items G1 (Firm), H1 (Firm), H4 (conditional on R1)", "Gen 9 coverage follow-up branch research/gen9-coverage, RESEARCH/gen9-coverage/lean/Gen9Coverage/Concerns.lean, `carried_determined_of_preserved`, `Radiator.function_carried`, `Radiator.bearer_inapplicable`, `Merge.two_answers`, `carried_comp`", "Gen 9 coverage follow-up, PR #7, 1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d, RESEARCH/records/R-20261202-concern-transport.md (historical and source-qualified recovery evidence; provisional research results are not adopted)"]
+disposition = "Deferred as an integrated consumer account pending a suitable intervention correspondence and clarified consumer-source standing; the abstract transport results remain provisional evidence."
+related = ["R-20261201-n-obl-persist", "R-20261201-partial-correspondence-composition", "R-20261201-modular-interventions", "R-20261202-consumer-source-standing"]
++++
+# Carrying a concern across an intervention: function continuity against bearer continuity
+
+The Gen 8 docket asks for "response identity, consequence identity/transport, and relevance under change" for what a person cares about, lists the operations on a concern (persistence, transport, split, merge, expiry, supersession, ambiguity, invalidation, re-establishment), says "Conflict and incomparability can be correct outcomes", and gives a discriminator: "keeping a room warm and retaining that particular radiator need different continuity judgments." It also directs that the earlier trajectory of Response Identity and Consequence Transport be recovered "including narrowed or conditional historical discharge" and not restated as simply absent. The first recovery had only the mathematical need (a correspondence across split and merge, deferred in the Gen 9 test series) without this source.
+
+Established (Lean, over N's answer field). Read a concern as a question; an intervention as a correspondence between situations before and after; the concern afterwards as a question that may have no answer. If the correspondence preserves the concern's answer, a settled concern stays settled the same way. In the docket's example, under replacement "the room is heated" is carried and "that radiator is working" becomes inapplicable — settled as no answer, not as no. Under a merge that is a relation, one before-situation yields two carried answers. Carrying composes along composed correspondences.
+
+The integrated application remains deferred: what correspondence an intervention induces needs supply, and claims of Will's endorsement of the consumer pictures remain conditional on the source-standing question (`R-20261202-consumer-source-standing`). The docket also preserves, unadjudicated, a historical conflict about person-authored weights and scalar aggregation; nothing here bears on it. First unresolved step: expiry and re-establishment need time; split needs a rule for which after-bearer inherits a bearer concern, which is a choice, not a consequence.
+
+Provisional research proof: [Concerns.lean](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d/RESEARCH/gen9-coverage/lean/Gen9Coverage/Concerns.lean).
+
+Recovery evidence: [Gen 9 coverage follow-up at 1c8cc4a](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d/RESEARCH/records/R-20261202-concern-transport.md). Added historical findings and Lean checks are source-reported; the research results remain provisional.

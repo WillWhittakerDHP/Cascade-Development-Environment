@@ -1,0 +1,45 @@
++++
+id = "R-20261202-b3-stage-composition"
+kind = "idea"
+status = "open"
+targets = ["Book III"]
+sources = ["Owner (Will Whittaker), message in the B3-A01 repair session, 2026-12-02 03:39 ET: Book III questions on the composition of stages; recorded by Claude in the historical B3-A01 repair session", "PR #11 stage-composition record, 3bfa883183bfeaffa834bfd9d786cd35e542da75, RESEARCH/records/R-20261202-b3-stage-composition.md; reconciled for the current public research memory without adopting a stage theory"]
+related = ["R-20261201-n-obl-state", "R-20261202-b3-pa-c06-order-change-recurrence", "R-20261202-b3-pa-c03-temporal-scope-instant-side", "R-20261202-b3-pa-c05-clocks-several-unanchored-dating", "R-20261202-b3-pa-d08-joining-histories-known-part", "R-20261202-b3-pa-c09-scope-audit-inherited-assumptions", "R-20261201-formation-transition", "R-20261202-state-formation-operations"]
++++
+# Composition of stages, alongside the composition of organization
+
+**The Owner's question.** Book III should ask about compositional questions concerning *stages*, and not only those
+concerning organization. The questions below are each given in the Owner's terms, followed by a provisional formulation.
+
+- **Cyclic or acyclic.** Owner's terms: a state that returns ("on/off") versus one that does not ("deterioration or
+  catastrophe etc."). Provisionally: does the stage structure admit a return to an earlier stage, and what changes when
+  it does not?
+- **Two steps or more than two.** Provisionally: what holds for a single transition, and what needs more than one?
+- **All steps known or some unknown.** Provisionally: what can be said when intermediate stages occur but are not
+  recorded?
+- **Known beginning or the middle.** Owner's terms: "unknown beginning vs universe middle and such". Provisionally:
+  inquiry that starts at an origin versus inquiry that enters a process already under way, whose earlier stages and
+  start are not given.
+
+The list is open-ended ("and such").
+
+**Ordering, which is itself an open question.** The Owner expects these questions to come *after* the organizational
+state questions, because state may first need to be more meaningful so that stages do not presuppose what they are
+meant to explain. He also notes that "the opposite might be true". On that reading, some account of stages, such as
+return versus no return, might be needed to say what a state is. Neither order is assumed here. Deciding the order is
+part of the question.
+
+**Where it touches existing records.**
+
+- `PA-C06` asks when a return to an earlier configuration is significant, which is the cyclic case seen from
+  observation.
+- `PA-C05` covers undated or relative dating, which is near the unknown beginning.
+- `PA-D08` covers histories known in part, which is near unknown steps.
+- `PA-C03` covers transitions.
+- `formation-transition` covers whether assembly and evolution commute, which is one meeting point of organizational
+  and stage composition.
+- Owner's "deterioration" is physical irreversibility. It is not the loss of warrant over time in
+  `R-20261201-knowledge-deterioration` / `PA-D09`; keep the two apart.
+- The prepared [Stages.lean](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/e0ef129380630292ab5f72163cc8bba8048bc5bc/COMMISSIONS/B3-A01/preparation/Stages.lean) indexes organizations by a stage. Its `oneStage_of_persist` result assumes a nonempty linear order of stages **and forward persistence of each link**. That result does not supply a general stage-composition theory. A linearly ordered sequence may revisit a state, so cyclic state behavior is not excluded by ordering the occasions alone. Unknown stages or non-persistent links need their own account, which bears on the scope audit in `PA-C09`.
+
+**Current standing.** The [original PR11 record](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/3bfa883183bfeaffa834bfd9d786cd35e542da75/RESEARCH/records/R-20261202-b3-stage-composition.md) supplied these questions and provisional formulations, not a mathematical return. They remain live alongside the [current candidate-identification investigation](../../COMMISSIONS/B3-A03/README.md). That bounded experiment does not discharge stage composition or decide whether state or stages should come first. The historical Book III hold is no longer a restriction on this record.
