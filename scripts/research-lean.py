@@ -164,7 +164,8 @@ def plan(repo, base=None, files=(), foundation=None):
     selected = foundation or "N-r2"
     source = selected_source(repo, selected)
     source_changes = {"VERSIONS.json", source["archive"],
-                      "COMMISSIONS/B3-A01/repair/tools/RUNTIME_LOCK_scratch_candidate.diff"}
+                      "COMMISSIONS/B3-A01/repair/tools/RUNTIME_LOCK_scratch_candidate.diff",
+                      "scripts/research-lean.py", ".github/workflows/research-lean.yml"}
     if changed & source_changes:
         direct.update(scoped)
     now = graph(repo, available, lambda p: (repo / p).read_text())
@@ -292,12 +293,60 @@ def prepare_foundation(repo, source, home, full=False, bundle=None):
     return project, env, evidence
 
 
-def compile_target(repo, target, available, project, env, report_dir):
+def diagnostics(output):
+    messages = []
+    for line in output.splitlines():
+        try:
+            item = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(item, dict) and "severity" in item:
+            messages.append(item)
+    return messages
+
+
+def admission_audit(module):
+    # Reuse native Audit.lean's module ownership + collectAxioms pattern, but reject
+    # only sorryAx here. Other axioms are reported, not subject to a new policy.
+    name = "Name.anonymous"
+    for part in module_path(module).with_suffix("").parts:
+        name = f"Name.str ({name}) {json.dumps(part, ensure_ascii=False)}"
+    return f'''import {module}
+import Lean
+open Lean Elab Command
+run_cmd do
+  let env ← getEnv
+  let target : Name := {name}
+  let mut count : Nat := 0
+  let mut axioms : NameSet := {{}}
+  let mut admitted : Array Name := #[]
+  for (decl, _) in env.constants.toList do
+    if let some idx := env.getModuleIdxFor? decl then
+      if env.header.moduleNames[idx.toNat]! == target then
+        count := count + 1
+        let deps ← liftCoreM (collectAxioms decl)
+        for ax in deps do
+          axioms := axioms.insert ax
+        if deps.contains ``sorryAx then
+          admitted := admitted.push decl
+  let result := Json.mkObj [
+    ("module", toJson target.toString),
+    ("declarations", toJson count),
+    ("axioms", toJson (axioms.toArray.map Name.toString))]
+  logInfo m!"RESEARCH_AXIOMS:{{result.compress}}"
+  unless admitted.isEmpty do
+    throwError m!"research proof admission (sorryAx): {{admitted}}"
+'''
+
+
+def compile_target(repo, target, available, project, env, report_dir, rows=None):
     # Each entry point has an isolated module namespace: two different commissions may both
     # contain CriticProbe.lean. Imported local files get their actual requested module names.
     with tempfile.TemporaryDirectory(prefix="research-lean-") as tmp:
         stage = Path(tmp)
-        modules, active, rows = {}, set(), []
+        modules, active = {}, set()
+        rows = [] if rows is None else rows
+        first_row = len(rows)
 
         def compile_one(path, module):
             if module in active:
@@ -317,35 +366,80 @@ def compile_target(repo, target, available, project, env, report_dir):
             staged.parent.mkdir(parents=True, exist_ok=True)
             staged.write_text(text)
             scoped_env = env | {"LEAN_PATH": str(stage) + os.pathsep + env["LEAN_PATH"]}
-            p = run(["lean", "-DwarningAsError=true", f"--root={stage}", "-o", staged.with_suffix(".olean"), staged],
+            p = run(["lean", "--json", "--error=hasSorry", f"--root={stage}", "-o", staged.with_suffix(".olean"), staged],
                     cwd=project, env=scoped_env, check=False)
             log_name = hashlib.sha256((target + "\0" + module).encode()).hexdigest()[:16] + ".log"
             output = p.stdout + p.stderr
             (report_dir / log_name).write_text(output)
             row = {"path": path, "module": module, "sha256": digest(repo / path), "exit": p.returncode,
-                   "log": log_name, "entry_point": target}
+                   "log": log_name, "entry_point": target, "diagnostics": diagnostics(output), "ok": False}
             rows.append(row)
-            if p.returncode:
-                raise Refused(f"Research Lean failed: {path}\n{output[-5000:]}\n"
-                              "If an imported Mathlib module is outside the minimal cache, rerun with --full.")
+            row["warnings"] = [d for d in row["diagnostics"] if d["severity"] == "warning"]
+            row["errors"] = [d for d in row["diagnostics"] if d["severity"] == "error"]
+            if p.returncode or row["errors"]:
+                raise Refused(f"Research Lean failed: {path}\n{output[-5000:]}")
+            audit_file = stage / "_ResearchAdmissionAudit.lean"
+            audit_file.write_text(admission_audit(module))
+            audit = run(["lean", "--json", "--error=hasSorry", f"--root={stage}", audit_file],
+                        cwd=project, env=scoped_env, check=False)
+            audit_output = audit.stdout + audit.stderr
+            audit_log = log_name.removesuffix(".log") + "-axioms.log"
+            (report_dir / audit_log).write_text(audit_output)
+            row["axiom_audit"] = {"exit": audit.returncode, "log": audit_log,
+                                  "diagnostics": diagnostics(audit_output)}
+            row["errors"].extend(d for d in row["axiom_audit"]["diagnostics"] if d["severity"] == "error")
+            for message in row["axiom_audit"]["diagnostics"]:
+                data = message.get("data", "")
+                if isinstance(data, str) and data.startswith("RESEARCH_AXIOMS:"):
+                    row["axioms"] = json.loads(data.removeprefix("RESEARCH_AXIOMS:"))
+            if audit.returncode or "axioms" not in row or "sorryAx" in row["axioms"].get("axioms", []):
+                raise Refused(f"Research admission audit failed: {path}\n{audit_output[-5000:]}")
+            row["ok"] = True
             active.remove(module)
             modules[module] = path
 
         compile_one(target, Path(target).stem)
-        return rows
+        return rows[first_row:]
 
 
 def compiler_control(project, env, report_dir):
     with tempfile.TemporaryDirectory(prefix="research-control-") as tmp:
-        p = Path(tmp) / "Control.lean"
-        p.write_text("import Cascade.Reference\nexample : True := True.intro\n")
-        run(["lean", "-DwarningAsError=true", p], cwd=project, env=env)
-        p.write_text("import Cascade.Reference\nexample : False := True.intro\n")
-        negative = run(["lean", "-DwarningAsError=true", p], cwd=project, env=env, check=False)
-        output = negative.stdout + negative.stderr
-        (report_dir / "rejected-false-proof.log").write_text(output)
-        if not negative.returncode or "type mismatch" not in output.lower():
-            raise Refused("False-proof control did not fail for the expected type mismatch.")
+        root = Path(tmp)
+        cases = [
+            ("ValidLint", "set_option linter.unusedSimpArgs true\n"
+                          "example (n : Nat) : n = n := by simp only [Nat.add_comm]\n", True, ""),
+            ("FalseProof", "theorem bad : False := True.intro\n", False, "type mismatch"),
+            ("Sorry", "theorem bad : False := by sorry\n", False, "sorry"),
+            ("HiddenSorry", "set_option warn.sorry false in\ntheorem bad : False := by sorry\n", False, "sorryAx"),
+        ]
+        results = []
+        for name, body, should_pass, reason in cases:
+            filename = name + ".lean"
+            (root / filename).write_text("import Cascade.Reference\n" + body)
+            rows = []
+            error = ""
+            try:
+                compile_target(root, filename, {filename}, project, env, report_dir, rows)
+            except Refused as e:
+                error = str(e)
+            passed = not error
+            if passed != should_pass or (reason and reason.lower() not in error.lower()):
+                raise Refused(f"Compiler control {name} had the wrong outcome: {error or rows}")
+            if should_pass and not any(row["warnings"] for row in rows):
+                raise Refused("Lint control did not actually emit a warning.")
+            results.append({"control": name, "expected": "pass with warning" if should_pass else "reject",
+                            "ok": True, "modules": rows})
+        return results
+
+
+def recheck_foundation(project, source, env):
+    verify_source(project.parent.parent, source)
+    runtime = project.parents[2] / "runtime/CascadeRuntime/runtime/cascade_runtime.py"
+    verified = run([sys.executable, "-I", "-B", runtime, "verify", "--project", project], env=env)
+    evidence = json.loads(verified.stdout)
+    if not evidence.get("ok"):
+        raise Refused("Post-research foundation verification did not pass.")
+    return evidence
 
 
 def main(argv=None):
@@ -360,7 +454,8 @@ def main(argv=None):
     ap.add_argument("--json-out", type=Path)
     ap.add_argument("--github-output", type=Path)
     args = ap.parse_args(argv)
-    report = {"ok": False, "research_verification": "not performed"}
+    report = {"ok": False, "research_verification": "not performed", "verified_foundation": False}
+    project, env = None, None
     home = Path(os.environ.get("CASCADE_HOME", Path.home() / ".cascade")).expanduser().resolve()
     out = args.json_out or home / "research-report.json"
     try:
@@ -375,21 +470,32 @@ def main(argv=None):
             print(f"Verifying/preparing {report['foundation']} at {report['source']['archive_sha256']}", flush=True)
             project, env, foundation_evidence = prepare_foundation(repo, report["source"], home, args.full, args.bundle)
             report["foundation_verification"] = foundation_evidence
-            compiler_control(project, env, logs)
-            report["false_proof_control"] = "rejected with type mismatch"
+            report["compiler_controls"] = compiler_control(project, env, logs)
             available = {p for p in git(repo, "ls-files", "--cached", "--others", "--exclude-standard").splitlines()
                          if p.endswith(".lean") and p.startswith(("COMMISSIONS/", "RESEARCH/")) and (repo / p).is_file()}
             report["compiled"] = []
             for target in report["targets"]:
                 print(f"Elaborating {target}", flush=True)
-                report["compiled"].extend(compile_target(repo, target, available, project, env, logs))
-            verify_source(project.parent.parent, report["source"])
+                compile_target(repo, target, available, project, env, logs, report["compiled"])
             report["research_verification"] = "fresh elaboration of exactly the listed modules; inherited foundation/dependency builds may be cached"
         elif args.command == "check":
             report["research_verification"] = "skipped: no affected research Lean modules; no runtime provisioned"
         report["ok"] = True
     except (Refused, OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
         report["error"] = str(e)
+    finally:
+        # A failed experiment must not discard a sound foundation build. Conversely,
+        # never cache a merely partial preparation or a source tree changed by the run.
+        if project is not None:
+            try:
+                report["foundation_recheck"] = recheck_foundation(project, report["source"], env)
+                report["verified_foundation"] = True
+            except (Refused, OSError, ValueError, KeyError, subprocess.SubprocessError) as e:
+                report["ok"] = False
+                report["foundation_recheck_error"] = str(e)
+        if args.github_output:
+            with args.github_output.open("a") as f:
+                f.write(f"verified_foundation={str(report['verified_foundation']).lower()}\n")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
