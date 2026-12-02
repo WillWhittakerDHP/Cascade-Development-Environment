@@ -1,0 +1,77 @@
+# B3-A10 — Histories, records, and inquiry through change
+
+**Substantial parallel Phase A commission, authorized by Will on 2026-12-02.** Start from `research/b3-a10-histories-revision`, pin its head and create a work branch. Return a PR to that handoff. Read the [shared direction and complete verification instructions](../B3-REOPENED/README.md).
+
+## The substantive question
+
+How can Cascade describe an organized subject through change, combine its partial histories, and make warranted temporal claims from records that arrive, disagree, acquire new interpretations, and are revised? Develop the connected mathematics of histories, observations, records and their operations. Explore how it can change our understanding of state and organization as well as support later inquiry.
+
+This is a substantial research commission. The Owner's broad exploration direction in `RESEARCH/BOOK_III_OWNER_PROPOSALS.md` governs. Learn relevant theories through their prose, motivations, definitions, mathematical development and limitations; let them improve the questions. Develop substantial Lean mathematics, useful rival accounts and connections among constructions. A finite counterexample or a convenient first theorem can guide the inquiry without becoming its imposed endpoint. An extensive literature inventory or an exhaustive source audit is not a prerequisite for doing mathematics.
+
+The Owner's original stage proposal includes returning conditions and irreversible changes, two steps and longer processes, missing intermediate stages, and entering a history whose beginning is unknown. He explicitly kept open whether a more meaningful state account should precede stage theory or stage theory helps make state intelligible. The preparation's questions extend this to temporal scope, clocks, observations, continuation, correction, withdrawal, objections, corroboration and answers as of an earlier inquiry. Restore those as connected research questions; do not translate them into four isolated tests or postpone them behind another static example.
+
+## Foundation and source standing
+
+Use exact adopted N-r2 from `COMMISSIONS/B3-A01/FOUNDATION_LOCK.md` and `R2_SETUP.md`: source commit `1487703e509dd1acffe533448e7d486028aa15e1`, archive SHA-256 `4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4`, native manifest SHA-256 `3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8`. Preserve the adopted extraction. Develop any proposed repairs to Books I–II separately, including foundational or organizational changes the investigation earns.
+
+Read the current managing handoff, `GUIDANCE/PHASE_A.md`, the original proposals, all 46 `COMMISSIONS/B3-A01/preparation/Questions.md` questions, the available conceptual `Opening.md`, and `sources/BookIII-preparation/README.md`. Follow relevant research-record links rather than assuming that an old status such as “deferred” overrides the Owner's renewed authorization. The source map identifies a historical Second Assembly basis, not N-r2. Separate reading, source theorem, successful transfer, new extension and adopted result. Preservation of a historical file does not by itself establish its theorem on N-r2.
+
+The relevant preparation is already mathematically substantial. Paths in the following table are relative to `sources/BookIII-preparation/`; an unprefixed History, Records or Time path continues under `lean/BookIII/`. These are starting bodies of work to understand, use, challenge and extend, not a checklist of theorem samples:
+
+| Existing body | What it already explores |
+| --- | --- |
+| `lean/BookIII/State/Present.lean`, `Stages.lean`, `Accounts.lean` | Equipment and effective organization; recurrence versus return of an observational class; stage-dependent links; identity across replacement; competing accounts of a present; record profiles; joint history information lost by stage marginals. |
+| `lean/BookIII/Draft/History.lean`, `History/Log.lean`, `Places.lean`, `Cuts.lean`, `Joints.lean` | Actual history composition, distinct occurrences at the same clock value, cuts and their witnesses, interval restriction and gluing, operation logs and what they determine. |
+| `History/Transport.lean`, `TransportCriterion.lean`, `Keyed.lean` | Continuation transfer through retained keys; relative simulation; guard and successor-key criteria for partial updates; joint timed-log/ending-key information; middle exchange and restricted right saturation. |
+| `Records/Constraint.lean`, `Anchored.lean`, `Stamped.lean`, `Recorder.lean`, `OrderRecord.lean` | Records as constraints on histories with shared occurrence witnesses; absolute and relative temporal claims; soundness, coverage, multiplicity and order; valid time, admission time and recorded order. |
+| `Records/Forgetting.lean`, `Aggregate.lean`, `Partition.lean`; `Time/Threshold.lean`, `Rate.lean`, `Menus.lean` | Conservative forgetting, interpretation of averages, bounded exact evaluators, monotone threshold questions, real rate bounds, duration records and invariances that lose temporal arrangement. |
+| `replay/Dynamics18/ASIMath/Formed.lean`, `CoupledFormation.lean`, `InputHistory.lean` and `TimedInput/*` | Formed-relative continuation and anchored lifting; synchronous coupling, admissible edges and deadlocks; prescribed input words; real-time joint histories from aligned compatible component pieces; replacement while preserving an environment. |
+| `replay/Dynamics18/ASIMath/Feedback.lean`, `FeedbackRun.lean` and their interpretation modules | Real negative-feedback balance, existence, uniqueness and sensitivity under supplied hypotheses; compatible histories and events; changed reference versus kept outer drive. |
+
+The available `Opening.md` is explicitly an excerpt. The upstream entry mentions a fuller `BOOK/BookIII.md` that is not in the preserved repository prose; report any source-access limit accurately. Substantial conceptual explanations also occur in module docstrings. The replay is its own project and should not be imported under an accidental name collision with the prepared BookIII tree.
+
+Read A02 and A03's actual reviewed returns for attribution, identification and sourced revision. Read A05 at `3559da1cc73d3a95e9812e4c0c7be7614f429560`, including the [managing review](../B3-A05/REVIEW.md), and [A06's reviewed return](../B3-A06/REVIEW.md) for relevant observability/estimation findings. Their original bounded briefs are the historical contracts. A05's later-depth experiment and A06's selected-target questions supply connections; neither circumscribes this commission.
+
+## Develop the connected inquiry
+
+### Histories, stages and lawful combination
+
+Investigate what a history represents: a physical or possible trajectory, a sequence of occasions, an operational derivation, a partially known process, or a record describing one. Compare useful alternatives mathematically. The fact that occurrences have a linear order does not prohibit a configuration from returning, and observing the same value again does not establish recurrence of the complete condition. Conversely, an irreversible order on selected quantities need not order every state distinction. Learn what established transition, hybrid, temporal and compositional theories make of these differences, without requiring every one to be adopted.
+
+Study families of operations: concatenate, cut, restrict an interval, refine a segment, compose components, synchronize or relate clocks, hide an interior, change organization, replace a component, and compare or transport descriptions. Ask how these operations interact and what supply lets their results exist. A shared endpoint is not necessarily enough for two descriptions of a past and future to share the same middle possibility. Likewise, component histories that each exist and agree at endpoints may have no jointly compatible realization throughout an interval. Develop constructive positive results alongside the failures.
+
+The earlier theory already connects key transport to simulation and anchored lifting. Read its scope before proposing to discover “a summary that preserves the future” anew. Extend or replace it where useful: moving segments, changing organization, supplied input protocols, partial observations, joint environments, missing beginnings or unrecorded events. Consider different levels of equivalence, such as present answers, possible continuation words, joint output histories, and compatibility with a family of contexts. No one level should define every use of the word state by fiat.
+
+Examine the junction between state formation and enabled behavior. In `CoupledFormation`, a formed present can represent an admissible edge, and formation at an input is equivalent to existence of an admissible successor. A deadlocked current state can remain admissible yet lack such a formed present. The original PA-B04/G01 questions ask for candidate configurations on their own terms before exercised response. Determine when these concern distinct carriers or operations, when a correspondence is justified, and whether the architecture or vocabulary of earlier books needs repair. A syntactically sound construction should neither be called a physical state without an interpretation nor dismissed as circular merely because it answers a different question.
+
+### Records, meanings and temporal evidence
+
+Develop the distinction between histories and reports about histories. A report need not be a deterministic view or a partition cell. Its language, coverage, soundness, omissions, timing, multiplicity, correlation and interpretation can matter independently. A failure to observe an event can constrain a history only with an appropriate coverage/detection account; repeating a copied report need not provide another independent witness.
+
+Use and develop the preparation's shared-witness mathematics. When two clauses name the same occurrence or refer to a common subject and occasion, joining their individual history projections can lose the common witness required by their conjunction. Conversely, imposing literal global identifiers is one representation and should not be mistaken for the only possible alignment account. Compare translations and prove what they preserve.
+
+Investigate temporal meanings through connected classes of claims: before/after, during, throughout, delay, time spent, episodes, rates, worsening, failed response and pending deadlines. Distinguish a condition's value from a criterion, a duration from temporal arrangement, and a time-weighted average from a sampling or operating average. The preparation already supplies examples in which every threshold-duration value still fails to determine an at-time or joint-duration claim. Build general principles and useful interpretations from these results instead of treating them as isolated curiosities.
+
+Take observation time, valid time and admission time seriously where they change the question. Unknown clock origins, relative dating, drift and same-clock event order need the relevant mathematical structure, rather than a compulsory global timestamp. Explore the right comparison conditions and their consequences, including whether extending a history preserves previously stated claims and what additional witness or coverage information is required.
+
+### Inquiry changes, support and answers as of a stage
+
+Reopen PA-E as a full mathematical subject. Adding another accepted conjunctive constraint narrows a fixed family; correction, withdrawal, changing the interpretation of a report, challenging a source or revising a law can do something different. Develop operations on inquiry states that retain what their consumers need, and distinguish them from physical repair, replacement or deterioration. Study existing work on revision, provenance and temporal records deeply enough to learn what its own problem formulations offer Cascade.
+
+Compare rival policies where a question admits several responsible interpretations. Which object is withdrawn or corrected: an assertion, report token, source, supporting inference, subject identification, temporal alignment or law? How do shared support, independent corroboration and copied evidence affect the result? Can we reconstruct an earlier answer under the meaning and grounds then in force, or answer today's revised question about an earlier physical interval? Those are distinct mathematical consumers.
+
+A02 already shows that an admitted family alone can forget support needed for withdrawal. This does not imply retaining every past event or every original constraint. Develop appropriate retained information for useful classes of operations, study composition and order dependence, and prove sufficiency or necessary distinctions where justified. A unique universal smallest record is not assumed. Relate these results to Book I rather than forcing them all into Book III because temporal examples revealed them.
+
+## Connections with parallel work
+
+Work with A07, bearer and attribution, on variable subjects, organization-dependent coordinates, cross-presentation meanings and identity through change. Work with A08, organized conditions and operations, on heterogeneous local values, simultaneous formation, Harel/statechart semantics, feedback and role prerequisites. Work with A09, observability and estimation, on possible histories under inputs, target recovery, filtering, observers, uncertainty and experiments. The present commission owns the temporal and record operations and their connected theory; the division is a working arrangement that investigators may revise together.
+
+Role and later-book questions are legitimate consumers. For example, assigned duty, installed capacity, a command, an operating indication and actual transfer can remain different facts across the same history. Use a consumer to expose necessary supply or a meaningful failure, without either demanding a complete response theory first or quietly defining response from the indication. An obligation should name the actual dependent claim; a promising extension can remain an opportunity.
+
+## Return and mathematical review
+
+Return an intelligible account of the bodies of theory learned, how they changed the inquiry, and the connected mathematical results developed. Include substantial Lean constructions and proofs at the generality their claims require, meaningful examples and counterexamples, and a clear account of supplied meanings and hypotheses. Explain which earlier source results transfer, which need repair, what is newly proved, and which questions remain open. A general theorem whose hypotheses restate the desired conclusion is an interface to implement or critique, not a completed construction.
+
+Preserve productive alternatives and failures. An independent critic should challenge consequential definitions, interpretation, hidden assumptions, witness coordination and operation laws; let the critique change the construction. Verify actual research against the exact foundation and record source-bound commands and results. Historical source compilation, a new transfer and a check of changed research are distinct evidence.
+
+Use the research register to keep the original broad questions alive when only part has advanced, and propose any earlier-book repairs separately. Update records whose meaning, evidence or dependencies materially change. Pin the return and its verification sources. Mathematical adoption and Phase B organization remain separate Owner decisions.

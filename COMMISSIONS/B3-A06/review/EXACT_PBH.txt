@@ -1,0 +1,2 @@
+{'discrepant_patterns': 48, 'draws_nilpotent': 72, 'exact_pbh_pass_at_0': 72, 'draws_not_nilpotent': 72, 'examples': [[[0, 0, 1], [0, 3, 0], [0, 0, 0]], [[0, 0, 3], [0, -3, 0], [0, 0, 0]], [[0, 0, 5], [0, 3, 0], [0, 0, 0]]]}
+{'draws_all_rational_eigs': 144, 'exact_pbh_pass': 144, 'irrational_cases': []}

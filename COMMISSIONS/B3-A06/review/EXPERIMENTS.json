@@ -1,0 +1,180 @@
+{
+ "seed": 20261202,
+ "results": {
+  "restricted_resolves": {
+   "ok": true
+  },
+  "restricted_kernel_fails": {
+   "ok": true
+  },
+  "restricted_no_affine_recovery": {
+   "ok": true
+  },
+  "snapshot_fails": {
+   "ok": true
+  },
+  "history_resolves": {
+   "ok": true
+  },
+  "state_never_resolved": {
+   "ok": true
+  },
+  "jordan_pbh_holds": {
+   "ok": true,
+   "detail": {
+    "lambdas_checked": 21
+   }
+  },
+  "jordan_not_recoverable": {
+   "ok": true
+  },
+  "structural_pbh_generically_insufficient": {
+   "ok": true,
+   "detail": {
+    "pbh_pass_eq3_fail": 48,
+    "patterns": 3072,
+    "of_which_target_selfloop": 0,
+    "of_which_target_reaches_sensor": 0,
+    "examples": [
+     {
+      "pattern": [
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "sensor": 2,
+      "target": 1
+     },
+     {
+      "pattern": [
+       [
+        0,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "sensor": 1,
+      "target": 2
+     },
+     {
+      "pattern": [
+       [
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "sensor": 1,
+      "target": 2
+     },
+     {
+      "pattern": [
+       [
+        0,
+        1,
+        1
+       ],
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "sensor": 2,
+      "target": 1
+     },
+     {
+      "pattern": [
+       [
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      "sensor": 2,
+      "target": 0
+     }
+    ],
+    "note": "floating-point eigenvalues and SVD ranks"
+   }
+  },
+  "pnas_path_criterion_with_target_selfloop": {
+   "ok": true,
+   "detail": {
+    "agree": 1536,
+    "disagree": 0,
+    "examples": [],
+    "note": "dilation condition assumed discharged by the self-link, as the main text states"
+   }
+  },
+  "consistent_eq_filt_grid": {
+   "ok": true,
+   "detail": {
+    "trials": 200
+   }
+  },
+  "energy_record_insufficient": {
+   "ok": true,
+   "detail": {
+    "next_a": [
+     1
+    ],
+    "next_b": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  "nonlinear_x2": {
+   "ok": true
+  }
+ }
+}

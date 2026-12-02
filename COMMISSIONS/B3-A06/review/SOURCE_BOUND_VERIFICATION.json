@@ -1,0 +1,646 @@
+{
+  "ok": true,
+  "research_verification": "fresh elaboration of exactly the listed modules; inherited foundation/dependency builds may be cached",
+  "verified_foundation": true,
+  "admission_check_scope": "Lean hasSorry diagnostics plus sorryAx checks of persisted declarations in each compiled module. Explicitly suppressed anonymous examples do not persist and are outside the imported-module audit.",
+  "checked_out_commit": "2e58251b85232b012d83819e1437f978395d8e93",
+  "submitted_head": "2e58251b85232b012d83819e1437f978395d8e93",
+  "comparison_base": "c614d4d57937fa972b1d254c81d8d8a26c9367eb",
+  "foundation": "N-r2",
+  "source": {
+    "id": "N-r2",
+    "status": "adopted and locked for Book III",
+    "receipt": "COMMISSIONS/B3-A01/FOUNDATION_LOCK.md",
+    "source_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
+    "archive": "sources/N-r2-candidate/Cascade_Books_I_II_Version_N_Repair_Candidate_r2_2026-12-02.zip",
+    "archive_sha256": "4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4",
+    "native_manifest_sha256": "3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8",
+    "native_files": 372,
+    "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea",
+    "runtime_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
+    "cache_key": "0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3"
+  },
+  "targets": [
+    "COMMISSIONS/B3-A06/observability/CriticProbe.lean",
+    "COMMISSIONS/B3-A06/observability/Filter.lean",
+    "COMMISSIONS/B3-A06/observability/Interface.lean",
+    "COMMISSIONS/B3-A06/observability/Linear.lean",
+    "COMMISSIONS/B3-A06/observability/Nonlinear.lean"
+  ],
+  "changed_lean": [
+    "COMMISSIONS/B3-A06/observability/CriticProbe.lean",
+    "COMMISSIONS/B3-A06/observability/Filter.lean",
+    "COMMISSIONS/B3-A06/observability/Interface.lean",
+    "COMMISSIONS/B3-A06/observability/Linear.lean",
+    "COMMISSIONS/B3-A06/observability/Nonlinear.lean"
+  ],
+  "historical_not_checked": [],
+  "deleted": [],
+  "needs_check": true,
+  "scope": "Changed research and affected local importers; local dependencies are freshly elaborated too. Historical preparation/repair probes are outside automatic current-Book-III selection.",
+  "foundation_verification": {
+    "kind": "verified existing foundation build; no fresh foundation proof replay",
+    "verification": {
+      "runtime": "CascadeRuntime-1.1.0-candidate-r2",
+      "lean": {
+        "bin": "/workspace/scratch/6ad1e4b44e38/local_research_runtime/runtime-home/toolchains/lean-4.35.0-linux/bin",
+        "ok": true,
+        "reasons": [],
+        "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+        "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+        "target": "x86_64-unknown-linux-gnu",
+        "provenance": "official-release-identity",
+        "source": "runtime home"
+      },
+      "ok": true,
+      "project": {
+        "project": "/workspace/scratch/61ca40fc9c12/verification/runtime-cache/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source/NATIVE/LEAN",
+        "n_root": "/workspace/scratch/61ca40fc9c12/verification/runtime-cache/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source",
+        "n_files_checked": 372,
+        "n_bad": [],
+        "n_unlisted": [],
+        "pins": "equal to lock"
+      },
+      "packages": {
+        "mathlib": "ok",
+        "plausible": "ok",
+        "LeanSearchClient": "ok",
+        "importGraph": "ok",
+        "proofwidgets": "ok",
+        "aesop": "ok",
+        "Qq": "ok",
+        "batteries": "ok",
+        "Cli": "ok"
+      },
+      "n_cache_stamp_ok": true,
+      "lake_no_build": {
+        "exit": 0,
+        "secs": 1.45,
+        "tail": "] replacements, each a kernel-checked equality: [Cascade.Org.wellFormed \u21a6 Cascade.Org.wellFormedFast (Cascade.Org.wellFormed_eq_fast),\n Cascade.FinHigraph.acyclicCheck \u21a6 Cascade.FinHigraph.acyclicFast (Cascade.FinHigraph.acyclicCheck_eq_fast),\n Cascade.FinHigraph.disjointSource \u21a6 Cascade.FinHigraph.disjointSourceFast (Cascade.FinHigraph.disjointSource_eq_fast)]\nAll targets up-to-date (2502 jobs).\n"
+      }
+    },
+    "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea",
+    "lean": {
+      "bin": "/workspace/scratch/6ad1e4b44e38/local_research_runtime/runtime-home/toolchains/lean-4.35.0-linux/bin",
+      "ok": true,
+      "reasons": [],
+      "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "target": "x86_64-unknown-linux-gnu",
+      "provenance": "official-release-identity",
+      "source": "runtime home"
+    },
+    "packages": {
+      "mathlib": "ok",
+      "plausible": "ok",
+      "LeanSearchClient": "ok",
+      "importGraph": "ok",
+      "proofwidgets": "ok",
+      "aesop": "ok",
+      "Qq": "ok",
+      "batteries": "ok",
+      "Cli": "ok"
+    }
+  },
+  "compiler_controls": [
+    {
+      "control": "ValidLint",
+      "expected": "pass with warning",
+      "ok": true,
+      "modules": [
+        {
+          "path": "ValidLint.lean",
+          "module": "ValidLint",
+          "sha256": "fade5b88ae73ca2ba71a2efa83a6d9d392dd56589f24717278d5cf941ed72863",
+          "exit": 0,
+          "log": "44106905e6ae2616.log",
+          "entry_point": "ValidLint.lean",
+          "diagnostics": [
+            {
+              "caption": "",
+              "data": "This simp argument is unused:\n  Nat.add_comm\n\nHint: Omit it from the simp argument list.\n  [apply] simp only\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+              "endPos": {
+                "column": 55,
+                "line": 3
+              },
+              "fileName": "/tmp/research-lean-zu2v9nn8/ValidLint.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "linter.unusedSimpArgs",
+              "pos": {
+                "column": 43,
+                "line": 3
+              },
+              "severity": "warning"
+            }
+          ],
+          "ok": true,
+          "warnings": [
+            {
+              "caption": "",
+              "data": "This simp argument is unused:\n  Nat.add_comm\n\nHint: Omit it from the simp argument list.\n  [apply] simp only\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+              "endPos": {
+                "column": 55,
+                "line": 3
+              },
+              "fileName": "/tmp/research-lean-zu2v9nn8/ValidLint.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "linter.unusedSimpArgs",
+              "pos": {
+                "column": 43,
+                "line": 3
+              },
+              "severity": "warning"
+            }
+          ],
+          "errors": [],
+          "axiom_audit": {
+            "exit": 0,
+            "log": "44106905e6ae2616-axioms.log",
+            "diagnostics": [
+              {
+                "caption": "",
+                "data": "RESEARCH_AXIOMS:{\"axioms\":[],\"declarations\":0,\"module\":\"ValidLint\"}",
+                "endPos": {
+                  "column": 7,
+                  "line": 4
+                },
+                "fileName": "/tmp/research-lean-zu2v9nn8/_ResearchAdmissionAudit.lean",
+                "isSilent": false,
+                "keepFullRange": false,
+                "kind": "[anonymous]",
+                "pos": {
+                  "column": 0,
+                  "line": 4
+                },
+                "severity": "information"
+              }
+            ]
+          },
+          "axioms": {
+            "axioms": [],
+            "declarations": 0,
+            "module": "ValidLint"
+          }
+        }
+      ]
+    },
+    {
+      "control": "FalseProof",
+      "expected": "reject",
+      "ok": true,
+      "modules": [
+        {
+          "path": "FalseProof.lean",
+          "module": "FalseProof",
+          "sha256": "b6ef38f6f8d37b5b3a21211f0f9ec5695fb5b4e5e301148b750bc7350d494026",
+          "exit": 1,
+          "log": "8159706d9aa9d7fd.log",
+          "entry_point": "FalseProof.lean",
+          "diagnostics": [
+            {
+              "caption": "",
+              "data": "Type mismatch\n  True.intro\nhas type\n  True\nbut is expected to have type\n  False",
+              "endPos": {
+                "column": 33,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-h11f016w/FalseProof.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "[anonymous]",
+              "pos": {
+                "column": 23,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ],
+          "ok": false,
+          "warnings": [],
+          "errors": [
+            {
+              "caption": "",
+              "data": "Type mismatch\n  True.intro\nhas type\n  True\nbut is expected to have type\n  False",
+              "endPos": {
+                "column": 33,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-h11f016w/FalseProof.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "[anonymous]",
+              "pos": {
+                "column": 23,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "control": "Sorry",
+      "expected": "reject",
+      "ok": true,
+      "modules": [
+        {
+          "path": "Sorry.lean",
+          "module": "Sorry",
+          "sha256": "ea4950080c6c9391ab0e72f22bc8b3945421787a2e9361b1ef0cc6ebfa7cf4f2",
+          "exit": 1,
+          "log": "25c5a94ba3e9c2fb.log",
+          "entry_point": "Sorry.lean",
+          "diagnostics": [
+            {
+              "caption": "",
+              "data": "declaration uses `sorry`",
+              "endPos": {
+                "column": 11,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-qlfltpar/Sorry.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "hasSorry",
+              "pos": {
+                "column": 8,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ],
+          "ok": false,
+          "warnings": [],
+          "errors": [
+            {
+              "caption": "",
+              "data": "declaration uses `sorry`",
+              "endPos": {
+                "column": 11,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-qlfltpar/Sorry.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "hasSorry",
+              "pos": {
+                "column": 8,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "control": "HiddenSorry",
+      "expected": "reject",
+      "ok": true,
+      "modules": [
+        {
+          "path": "HiddenSorry.lean",
+          "module": "HiddenSorry",
+          "sha256": "a88299380eb56d13d25fa27dd12793d468b6f6b5897b7da9430e7bcab2e774e1",
+          "exit": 0,
+          "log": "4126583749da4d16.log",
+          "entry_point": "HiddenSorry.lean",
+          "diagnostics": [],
+          "ok": false,
+          "warnings": [],
+          "errors": [
+            {
+              "caption": "",
+              "data": "research proof admission (sorryAx): [bad]",
+              "endPos": {
+                "column": 7,
+                "line": 4
+              },
+              "fileName": "/tmp/research-lean-071sgdjx/_ResearchAdmissionAudit.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "[anonymous]",
+              "pos": {
+                "column": 0,
+                "line": 4
+              },
+              "severity": "error"
+            }
+          ],
+          "axiom_audit": {
+            "exit": 1,
+            "log": "4126583749da4d16-axioms.log",
+            "diagnostics": [
+              {
+                "caption": "",
+                "data": "RESEARCH_AXIOMS:{\"axioms\":[\"sorryAx\"],\"declarations\":1,\"module\":\"HiddenSorry\"}",
+                "endPos": {
+                  "column": 7,
+                  "line": 4
+                },
+                "fileName": "/tmp/research-lean-071sgdjx/_ResearchAdmissionAudit.lean",
+                "isSilent": false,
+                "keepFullRange": false,
+                "kind": "[anonymous]",
+                "pos": {
+                  "column": 0,
+                  "line": 4
+                },
+                "severity": "information"
+              },
+              {
+                "caption": "",
+                "data": "research proof admission (sorryAx): [bad]",
+                "endPos": {
+                  "column": 7,
+                  "line": 4
+                },
+                "fileName": "/tmp/research-lean-071sgdjx/_ResearchAdmissionAudit.lean",
+                "isSilent": false,
+                "keepFullRange": false,
+                "kind": "[anonymous]",
+                "pos": {
+                  "column": 0,
+                  "line": 4
+                },
+                "severity": "error"
+              }
+            ]
+          },
+          "axioms": {
+            "axioms": [
+              "sorryAx"
+            ],
+            "declarations": 1,
+            "module": "HiddenSorry"
+          }
+        }
+      ]
+    }
+  ],
+  "compiled": [
+    {
+      "path": "COMMISSIONS/B3-A06/observability/CriticProbe.lean",
+      "module": "CriticProbe",
+      "sha256": "f57a39035ad4cca6476f82b9e607b1bf6f19795b7abdbf565fd49cc6007a1728",
+      "exit": 0,
+      "log": "b2b80f0f8c29ebe0.log",
+      "entry_point": "COMMISSIONS/B3-A06/observability/CriticProbe.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "b2b80f0f8c29ebe0-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":66,\"module\":\"CriticProbe\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-7ngl3du1/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 66,
+        "module": "CriticProbe"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A06/observability/Filter.lean",
+      "module": "Filter",
+      "sha256": "02822058f8b6f161963045704694fd5582fd3e6204adcdbef41414132345993c",
+      "exit": 0,
+      "log": "b6a666d607522b69.log",
+      "entry_point": "COMMISSIONS/B3-A06/observability/Filter.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "b6a666d607522b69-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":37,\"module\":\"Filter\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-ko4u8k9s/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 37,
+        "module": "Filter"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A06/observability/Interface.lean",
+      "module": "Interface",
+      "sha256": "d34a9d061c64fd26ef4b561e025d324a6314f49eda19f29d41a4f4e9034a1583",
+      "exit": 0,
+      "log": "8e74db003ddb86cb.log",
+      "entry_point": "COMMISSIONS/B3-A06/observability/Interface.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "8e74db003ddb86cb-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"propext\"],\"declarations\":3,\"module\":\"Interface\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-qvnf97al/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "propext"
+        ],
+        "declarations": 3,
+        "module": "Interface"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A06/observability/Linear.lean",
+      "module": "Linear",
+      "sha256": "a9de8f8f6196f55e34594c012b061f4c5e460715b382c29591f4e4408f8e40c1",
+      "exit": 0,
+      "log": "a95d074dcb95c894.log",
+      "entry_point": "COMMISSIONS/B3-A06/observability/Linear.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "a95d074dcb95c894-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":53,\"module\":\"Linear\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-hw8kbov7/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 53,
+        "module": "Linear"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A06/observability/Nonlinear.lean",
+      "module": "Nonlinear",
+      "sha256": "a23ca9b9210626a4877475ced697baf477cf0ab684352268ac05d58869e87c2f",
+      "exit": 0,
+      "log": "ff23a5a469dbf7c7.log",
+      "entry_point": "COMMISSIONS/B3-A06/observability/Nonlinear.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "ff23a5a469dbf7c7-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":9,\"module\":\"Nonlinear\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-ynfifps1/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 9,
+        "module": "Nonlinear"
+      }
+    }
+  ],
+  "foundation_recheck": {
+    "runtime": "CascadeRuntime-1.1.0-candidate-r2",
+    "lean": {
+      "bin": "/workspace/scratch/6ad1e4b44e38/local_research_runtime/runtime-home/toolchains/lean-4.35.0-linux/bin",
+      "ok": true,
+      "reasons": [],
+      "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "target": "x86_64-unknown-linux-gnu",
+      "provenance": "official-release-identity",
+      "source": "runtime home"
+    },
+    "ok": true,
+    "project": {
+      "project": "/workspace/scratch/61ca40fc9c12/verification/runtime-cache/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source/NATIVE/LEAN",
+      "n_root": "/workspace/scratch/61ca40fc9c12/verification/runtime-cache/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source",
+      "n_files_checked": 372,
+      "n_bad": [],
+      "n_unlisted": [],
+      "pins": "equal to lock"
+    },
+    "packages": {
+      "mathlib": "ok",
+      "plausible": "ok",
+      "LeanSearchClient": "ok",
+      "importGraph": "ok",
+      "proofwidgets": "ok",
+      "aesop": "ok",
+      "Qq": "ok",
+      "batteries": "ok",
+      "Cli": "ok"
+    },
+    "n_cache_stamp_ok": true,
+    "lake_no_build": {
+      "exit": 0,
+      "secs": 1.83,
+      "tail": "] replacements, each a kernel-checked equality: [Cascade.Org.wellFormed \u21a6 Cascade.Org.wellFormedFast (Cascade.Org.wellFormed_eq_fast),\n Cascade.FinHigraph.acyclicCheck \u21a6 Cascade.FinHigraph.acyclicFast (Cascade.FinHigraph.acyclicCheck_eq_fast),\n Cascade.FinHigraph.disjointSource \u21a6 Cascade.FinHigraph.disjointSourceFast (Cascade.FinHigraph.disjointSource_eq_fast)]\nAll targets up-to-date (2502 jobs).\n"
+    }
+  }
+}
