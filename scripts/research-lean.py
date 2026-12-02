@@ -3,6 +3,8 @@
 
 No adopted source is edited. The foundation may reuse its verified build; the listed
 research modules are always elaborated into a fresh temporary directory.
+Admission checking covers Lean's hasSorry diagnostics and persisted declarations.
+Explicitly suppressed anonymous examples are outside the imported-module axiom audit.
 """
 import argparse
 import hashlib
@@ -308,6 +310,8 @@ def diagnostics(output):
 def admission_audit(module):
     # Reuse native Audit.lean's module ownership + collectAxioms pattern, but reject
     # only sorryAx here. Other axioms are reported, not subject to a new policy.
+    # Anonymous examples do not persist; if their diagnostics are explicitly
+    # suppressed, this imported-module audit cannot inspect their elaboration.
     name = "Name.anonymous"
     for part in module_path(module).with_suffix("").parts:
         name = f"Name.str ({name}) {json.dumps(part, ensure_ascii=False)}"
@@ -454,7 +458,10 @@ def main(argv=None):
     ap.add_argument("--json-out", type=Path)
     ap.add_argument("--github-output", type=Path)
     args = ap.parse_args(argv)
-    report = {"ok": False, "research_verification": "not performed", "verified_foundation": False}
+    report = {"ok": False, "research_verification": "not performed", "verified_foundation": False,
+              "admission_check_scope": "Lean hasSorry diagnostics plus sorryAx checks of persisted declarations "
+                                       "in each compiled module. Explicitly suppressed anonymous examples "
+                                       "do not persist and are outside the imported-module audit."}
     project, env = None, None
     home = Path(os.environ.get("CASCADE_HOME", Path.home() / ".cascade")).expanduser().resolve()
     out = args.json_out or home / "research-report.json"
