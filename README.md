@@ -4,7 +4,12 @@ Cascade is a cumulative mathematical theory. This repository holds its reproduci
 
 ## Current work: Book III, Phase A
 
-**Current commission: [B3-A05 — Exterior evidence and the conditions of an organized whole](COMMISSIONS/B3-A05/README.md), issued with Will's approval on 2026-12-02.** Start from the `research/b3-a05-state-interfaces` handoff and its brief. Investigate what an exterior observation warrants about a hidden condition and the whole when differently typed parts obey supplied joint relations.
+**Two parallel commissions are issued with Will's approval on 2026-12-02.** Start from the assigned handoff and its brief; neither depends on the other's return.
+
+| Commission | Question and handoff |
+| --- | --- |
+| [B3-A05 — Exterior evidence and the conditions of an organized whole](COMMISSIONS/B3-A05/README.md) | What does an exterior observation warrant about hidden and whole conditions when differently typed parts obey supplied joint relations? `research/b3-a05-state-interfaces` |
+| [B3-A06 — Observability, estimation and questions about hidden state](COMMISSIONS/B3-A06/README.md) | What established mathematics can we use, adapt or learn from, and which later obligations does it expose? `research/b3-a06-observability`; [source guide](COMMISSIONS/B3-A06/SOURCES.md) |
 
 **B3-A04 has a bounded mathematical review.** Read the [review](COMMISSIONS/B3-A04/REVIEW.md), then the [return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/8914598a2a5cd3e448e9df1b2705dffe07111e6a/COMMISSIONS/B3-A04/harel/README.md), [critic](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/8914598a2a5cd3e448e9df1b2705dffe07111e6a/COMMISSIONS/B3-A04/harel/CRITIC.md) and [PR #24](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/24). Its [approved brief](COMMISSIONS/B3-A04/README.md) records the assignment. The return connects one Harel configuration construction to inquiry and a guarded operation, with its interpretation supplied explicitly. Its mathematics remains provisional.
 
@@ -12,7 +17,7 @@ Cascade is a cumulative mathematical theory. This repository holds its reproduci
 
 The mathematical baseline is **locked N-r2 of Books I–II**, identified by the [foundation receipt](COMMISSIONS/B3-A01/FOUNDATION_LOCK.md). Research may expose missing foundations and propose consequential changes to either book. The original archive remains intact for comparison; mathematical adoption and a major Phase B assembly remain decisions for Will.
 
-Will's [state-through-interfaces proposal](RESEARCH/records/R-20261202-state-through-interfaces.md) preserves the broader motivation for B3-A05: passive and hidden conditions, exterior evidence, whole conditions composed from differently typed parts, and foundations for later role.
+Will's [state-through-interfaces proposal](RESEARCH/records/R-20261202-state-through-interfaces.md) preserves the broader motivation: passive and hidden conditions, exterior evidence, whole conditions composed from differently typed parts, and foundations for later role. His [observability and estimation request](RESEARCH/records/R-20261202-observability-and-estimation.md) opens the parallel investigation of established formalisms.
 
 ## Find what you need
 
@@ -32,11 +37,7 @@ The register is working research memory, not an adoption list. Consult the few e
 
 Read the assigned commission and pin its source before working. **For Book III, start with the explicit [N-r2 research setup and verification](COMMISSIONS/B3-A01/R2_SETUP.md).** Reuse a verified build when its identity matches; provision only when needed.
 
-For B3-A05, check research Lean changed since its reviewed research base with:
-
-```sh
-python3 -I -B scripts/research-lean.py check --base cdd8feedc98d55d19aca43a5e00d18849afc6432
-```
+Each commission brief gives its pinned comparison base and complete command for checking changed research Lean from the repository root. Use the command for the assigned commission.
 
 [VERSIONS.json](VERSIONS.json) and the default session commands still select original N. The [environment guide](GUIDANCE/ENVIRONMENT.md) distinguishes that default from the Book III research path. A cached build is not fresh proof verification; choose checks appropriate to the mathematical claim or changed files.
 

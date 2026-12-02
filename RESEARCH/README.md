@@ -2,9 +2,16 @@
 
 A living, cross-book collection of mathematical ideas, opportunities and obligations. The [root README](../README.md) is the starting point for current work and source handling; the [Phase A](../GUIDANCE/PHASE_A.md) and [Phase B](../GUIDANCE/PHASE_B.md) guides explain the surrounding work. The register is neither a schedule nor a second mathematical library. Its purpose is to make good ideas available when they become useful, and make unmet premises visible when they matter.
 
-## For the current investigation
+## For the current investigations
 
-**Current commission — issued with Will's approval on 2026-12-02:** [B3-A05: Exterior evidence and the conditions of an organized whole](../COMMISSIONS/B3-A05/README.md), on `research/b3-a05-state-interfaces`. Start with Will's [state-through-interfaces proposal](records/R-20261202-state-through-interfaces.md) and the [B3-A04 review](../COMMISSIONS/B3-A04/REVIEW.md). The bounded inquiry tests what an exterior observation establishes about a hidden condition and the whole; the linked record preserves the wider connections to value types, tolerances, feedback and later role.
+**Two parallel commissions — issued with Will's approval on 2026-12-02:**
+
+| Commission | Relevant research memory |
+| --- | --- |
+| [B3-A05: Exterior evidence and the conditions of an organized whole](../COMMISSIONS/B3-A05/README.md), on `research/b3-a05-state-interfaces` | Will's [state-through-interfaces proposal](records/R-20261202-state-through-interfaces.md) and the [B3-A04 review](../COMMISSIONS/B3-A04/REVIEW.md). A focused experiment about hidden and whole conditions, with wider connections to value types, tolerances, feedback and role. |
+| [B3-A06: Observability, estimation and questions about hidden state](../COMMISSIONS/B3-A06/README.md), on `research/b3-a06-observability` | The [observability and estimation opportunity](records/R-20261202-observability-and-estimation.md) links relevant existing questions; the [source guide](../COMMISSIONS/B3-A06/SOURCES.md) supports a substantive comparison with established mathematics. |
+
+Neither investigation waits for the other's return. Share source-bound findings and reconcile overlapping record edits when bringing the returns together.
 
 **B3-A03 has a bounded mathematical review.** Read the [review and residuals](../COMMISSIONS/B3-A03/REVIEW.md) alongside the [issued identification commission](../COMMISSIONS/B3-A03/README.md) and [return at `3249e60`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/3249e6089cd673153286d4f22c29ca9b22ca4c83/COMMISSIONS/B3-A03/identity/README.md). The review identifies a worked identification and revision account within its stated fragment; the five existing records now expose its limits. No obligation is closed and no mathematics is adopted by this review.
 
@@ -16,7 +23,7 @@ Will's [stage-composition questions](records/R-20261202-b3-stage-composition.md)
 
 For other consequential leads, the recovered [kinds of change](records/R-20261202-kinds-of-change.md), [reach of invalidation](records/R-20261202-reach-of-invalidation.md), and [observation coverage](records/R-20261202-observation-coverage-and-detection.md) entries expose relevant earlier evidence and its limits. Use the filters below to find a different slice. These are entry points into the same records, not a second priority list.
 
-The public research memory is reconciled on `main` and the active handoff. Provisional returns remain evidence at their immutable commits; recording or exposing them does not adopt their mathematics. The [reconciliation receipt](MIGRATION.md#7-reconciliation-of-the-public-research-memory) identifies what was recovered and what remains source-qualified. Read each record's current evidence and residual, not its `open` label alone.
+The public research memory is published on `main`; each commission pins its starting snapshot. The B3-A06 issuance adds its opportunity and navigation without changing B3-A05's pinned starting point. Provisional returns remain evidence at their immutable commits; recording or exposing them does not adopt their mathematics. The [reconciliation receipt](MIGRATION.md#7-reconciliation-of-the-public-research-memory) identifies what was recovered and what remains source-qualified. Read each record's current evidence and residual, not its `open` label alone.
 
 ## What belongs here
 
