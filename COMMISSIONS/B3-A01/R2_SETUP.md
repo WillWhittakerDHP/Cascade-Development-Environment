@@ -2,9 +2,25 @@
 
 Use the [N-r2 lock](FOUNDATION_LOCK.md). A prepared Book III source may import the November 30 assembly for historical reproduction. New research imports the Book III foundation identified here.
 
-The 1.0.0 tools' default session and CI still select original N. For this commission, the following commands reuse the verified Lean and Mathlib resources and apply the repairer's tested source selection in a separate working directory. A prebuilt r2 installation from the repair session is also suitable: verify it with its r2 runtime, check its build key and run the downstream import below.
+The default session and original-N verification still select original N. The research path below explicitly selects locked N-r2 for downstream Book III proofs. The manual setup remains available for reproducing the repairer's tested selection or working from an earlier checkout.
 
-## Prepare source and runtime
+## Check Book III research proofs
+
+From the repository root, check the research Lean changed since the commission's starting commit. For B3-A03:
+
+```sh
+python3 -I -B scripts/research-lean.py check --base e0ef129380630292ab5f72163cc8bba8048bc5bc
+```
+
+Use the base assigned to your investigation when it differs. `plan --base` with the same commit previews the selected files without provisioning. Changed tracked files and new untracked research Lean are included, together with relevant local dependencies and affected importers. On a branch that contains a particular existing module, `check --file COMMISSIONS/B3-A02/attribution/Designation.lean` selects it directly; repeat `--file` for more modules.
+
+For current Book III research, the runner selects the exact N-r2 commission pin in `VERSIONS.json`. It verifies and reuses a matching isolated foundation or provisions it with the pinned runtime and repair patch below. It respects `CASCADE_HOME`, `CASCADE_RUNTIME_HOME` and `CASCADE_BUNDLE`; sourcing `env.sh` is optional. Use `--full` when a proof needs Mathlib imports outside the minimal closure. Historical preparation/evidence/repair files are excluded from automatic selection and reported; a deliberate historical check needs an explicit foundation. Consult `--help` for options.
+
+This path checks the selected research proofs against N-r2; it does not turn original-N integration checks into evidence for those proofs, re-adopt the foundation, or claim fresh verification of the entire native library. Keep the reported file and source scope with the result. A run selecting no research Lean reports a skip without preparing a runtime; it is not a proof check.
+
+## Manual source and runtime setup
+
+The following commands reuse the verified Lean and Mathlib resources and apply the repairer's tested source selection in a separate working directory. A prebuilt r2 installation from the repair session is also suitable: verify it with its r2 runtime, check its build key and run the downstream import below.
 
 In a Bash shell at the repository root, run the following together. Keep the printed directory for the duration of the investigation.
 
@@ -32,7 +48,7 @@ runtime="$b3_work/CascadeRuntime/bin/cascade-runtime"
 project="$b3_work/source/NATIVE/LEAN"
 ```
 
-## Build or reuse, then continue into state
+## Build or reuse, then continue the investigation
 
 For a fresh session, use an available 1.0.0 minimal bundle or fetch it once. The reviewed runtime binding checks the package pins and builds the r2 modules under their own key. For an investigation needing Mathlib imports beyond the minimal closure, fetch the full bundle and omit `--minimal` from provisioning.
 
@@ -58,4 +74,4 @@ print(s["lean"]["bin"])')
 (cd "$project" && env -u LEAN_PATH PATH="$r2_bin:$PATH" lake env lean "$repo/COMMISSIONS/B3-A01/repair/probes/B3Smoke.lean")
 ```
 
-Put new work on a research branch outside the extracted native tree. Use the verified project to elaborate downstream files or as the path dependency for a downstream Lake project. Use generic Lab instruments for discovery and the restricted ledger for real draws. For a source-bound claim, use the r2 source and proof directly, or a tool/index verified against the r2 manifest. Original-N tool outputs retain their original provenance. Continue with [the state question](STATE.md) in the same session.
+Put new work on a research branch outside the extracted native tree. Use the verified project to elaborate downstream files or as the path dependency for a downstream Lake project. Use generic Lab instruments for discovery and the restricted ledger for real draws. For a source-bound claim, use the r2 source and proof directly, or a tool/index verified against the r2 manifest. Original-N tool outputs retain their original provenance. Return to the assigned commission in the same session; the [repository front door](../../README.md) identifies the current investigation.

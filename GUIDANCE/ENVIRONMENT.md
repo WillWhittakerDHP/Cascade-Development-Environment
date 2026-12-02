@@ -1,15 +1,15 @@
 # Environment, sessions and verification tiers (CL-03)
 
-Practical detail for the [root README](../README.md), which remains the policy authority.
+Practical detail for the [repository front door](../README.md). See the [source and evidence reference](SOURCE_AND_EVIDENCE.md) for source handling, private records and adoption arrangements.
 
 This is the shared working environment for the Cascade books. It holds the selected canonical source, CascadeLab
 (research instruments) and CascadeRuntime (exact Lean/Mathlib execution resources). Each is identified and versioned
-separately; `../VERSIONS.json` is the single place that says which ones a branch uses.
+separately. [VERSIONS.json](../VERSIONS.json) records the default environment; a commission can explicitly select a separately pinned research foundation, as Book III does with N-r2.
 
 **This guide adopts nothing; Owner decisions do.**
 - Original N is selected by the 1.0.0 tooling. [N-r2 is locked for Book III](../COMMISSIONS/B3-A01/FOUNDATION_LOCK.md).
 - Lab 1.0.0 and Runtime 1.0.0 are adopted (Owner, 2026-12-01; `../COMMISSIONS/CL-03/ADOPTION.md`).
-- [B3-A01](../COMMISSIONS/B3-A01/README.md) is released on its [commission-specific r2 runtime selection](../COMMISSIONS/B3-A01/R2_SETUP.md).
+- Book III research uses the [explicit N-r2 source and runtime selection](../COMMISSIONS/B3-A01/R2_SETUP.md); the [root README](../README.md) identifies the current commission.
 
 | path | what | identity |
 |---|---|---|
@@ -18,7 +18,7 @@ separately; `../VERSIONS.json` is the single place that says which ones a branch
 | `CascadeRuntime/` | runtime kit 1.0.0, byte-identical to CL-02 | `CascadeRuntime/MANIFEST.sha256`; lock `f677f22b…` |
 | release `cascade-runtime-1.0.0` | the 9 runtime artifacts (release assets, not git blobs) | `BUNDLE.json` `b11d7e14…`; each artifact pinned in the lock |
 | `scripts/` | fetch, provision, session check, tiered verification | — |
-| `.github/workflows/` | `cascade-integration` (routine), `cascade-release-verify` (manual), `lean-smoke` (independent smoke) | — |
+| `.github/workflows/` | `research-lean` (changed research proofs), `cascade-integration` (routine), `cascade-release-verify` (manual), `lean-smoke` (independent smoke) | — |
 
 **Withheld on purpose:**
 - the Gen 9 bank companion (case narratives);
@@ -28,7 +28,17 @@ separately; `../VERSIONS.json` is the single place that says which ones a branch
 The repository is public under the [Owner’s visibility decision](../COMMISSIONS/CL-03/VISIBILITY.md). Keep these materials out of Git and release assets. A session authorized to draw receives the bank archive and the
 current ledger snapshot separately ([`ledger/README.md`](../ledger/README.md)).
 
-## Start a session (Claude Code cloud, or any Linux x86_64 shell)
+## Book III research verification on N-r2
+
+Use the [N-r2 research path](../COMMISSIONS/B3-A01/R2_SETUP.md) to check downstream Book III Lean against the locked foundation. `python3 -I -B scripts/research-lean.py check --base <commit>` selects research modules changed since the assigned starting commit; `plan --base <commit>` previews that selection without provisioning. An explicit `--file` selects an existing module on a branch that contains it. The setup guide gives a concrete B3-A03 command and the tested manual fallback.
+
+This is scoped research verification. The default original-N session and canonical-verification workflow retain their own source and meaning. A passing original-N job does not check a new Book III proof, and an empty research selection makes no proof-verification claim.
+
+The [research workflow](../.github/workflows/research-lean.yml) runs on PRs targeting `main` or `research/**`, pushes to `verify/research/**`, and manual dispatch with a chosen base and optional full cache. Documentation changes receive lightweight selection and runner checks; runtime preparation happens only when research Lean is selected.
+
+## Default original-N session (Claude Code cloud, or any Linux x86_64 shell)
+
+For Book III research, use the explicit [N-r2 path](../COMMISSIONS/B3-A01/R2_SETUP.md). The commands in this section prepare the original-N default recorded in `VERSIONS.json`.
 
 ```sh
 . scripts/env.sh                    # state lives in $CASCADE_HOME (default ~/.cascade), never in the repo
@@ -68,11 +78,12 @@ For a blind case reading, the coordinator sends only the original records and ne
 
 | tier | workflow | what runs | meaning |
 |---|---|---|---|
+| research | `research-lean.yml` (research/main PRs, verification pushes, manual) | select changed research Lean and affected local imports → verify/select the pinned foundation → elaborate the selected research proofs; no runtime for an empty selection | fresh elaboration of the reported research scope, against verified/reused or newly prepared N-r2; not fresh verification of all inherited proofs |
 | routine | `cascade-integration.yml` (PRs to main, pushes to `cl03/**`, manual) | source identity → release runtime (verified) → cached provision → Lab `selftest --lean` → directory build/check/lookup → post-run N integrity; plus the research register's structural check and selftest | integration on the selected source; N's proofs **not** re-checked; the register check judges no mathematics |
 | canonical | `cascade-release-verify.yml` (manual only) | official pinned Lean + Mathlib cache through CascadeRuntime `--network` → **N recompiled** (`provision --fresh`) → **kernel replay of every N module** (`leanchecker`) → N's README checks incl. negative controls → Lab selftest → directory → integrity | independent canonical verification (Mathlib trusted from its official cache, as in N's closeout) |
 | smoke | `lean-smoke.yml` (ChatGPT, CL-03) | an independent small Lean/Mathlib project through Lean Action | the toolchain and Action work; not Cascade verification |
 
-The same commands run in any session: `scripts/cascade-verify.sh routine|release`.
+The original-N routine and canonical paths also run in a session through `scripts/cascade-verify.sh routine|release`. Use `scripts/research-lean.py` for the separate research scope described above.
 
 ## Deployment status
 
