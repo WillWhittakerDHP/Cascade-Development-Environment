@@ -18,6 +18,11 @@ Checks:
    interface, and the charge relation is non-difunctional);
 8. on the tested and untested subfamilies, the fixture interface amalgamates.
 
+A second section re-derives the revised model of Redundant.lean (trap and check valve in series):
+non-partwise whole, tested-quiet settles the whole while both series members stay open, a valve
+observation resolves the seal, the detection-limit asymmetry, organization dependence, and the
+later-occasion question settled only with the tolerance.
+
 Run: python3 -I -B COMMISSIONS/B3-A05/exterior/check.py
 """
 from itertools import product
@@ -88,6 +93,11 @@ mis = [(x, sa) for x in INSIDE for sa in SEWERS
        if (not gas(ORG_OUT, x)) and sa == "charged"]  # test=True, odor=False
 assert {isolates(ORG_OUT, x) for x, _ in mis} == {True, False}
 
+# 5b detection limit: odor only implies gas; a tested negative no longer settles the whole
+lim = [x for x in INSIDE if x[3] == "charged"]  # tested, no odor: any charged x is admitted
+assert {isolates(ORG_OUT, x) for x in lim} == {True, False}
+assert {isolates(ORG_OUT, x) for x in INSIDE if x[3] == "charged" and gas(ORG_OUT, x)} == {False}
+
 # 6
 assert any(isolates(ORG_OUT, x) and not all(not passes(p, x) for p in ("trap", "cleanout", "vent"))
            for x in INSIDE)
@@ -118,5 +128,76 @@ for t in (False, True):
             if gas(ORG_OUT, x) == y2[1]:
                 assert lawful(ORG_OUT, x, y2)
 
+# ---------------------------------------------------------------------------------------------
+# Revised model (Redundant.lean): trap and check valve in series, cleanout parallel.
+CHECKS = ("closes", "stuck")
+R_INSIDE = list(product(DEPTHS, CHECKS, PLUGS, VENTS, SEWERS))
+
+
+def r_passes(part, x):
+    d, c, p, v, _ = x
+    return {"trap": d == 0, "check": c == "stuck", "cleanout": p == "loose",
+            "vent": v == "clear"}[part]
+
+
+R_OUT = [["trap", "check"], ["cleanout"]]
+R_IN = R_OUT + [["vent"]]
+
+
+def r_iso(org, x):
+    return all(any(not r_passes(p, x) for p in route) for route in org)
+
+
+def r_gas(org, x):
+    return x[4] == "charged" and not r_iso(org, x)
+
+
+def r_lawful(x, y, exact=True):
+    test, odor = y
+    read = (odor == r_gas(R_OUT, x)) if exact else ((not odor) or r_gas(R_OUT, x))
+    return read and (not test or x[4] == "charged")
+
+
+def r_field(rec, q, extra=lambda x: True, exact=True):
+    return {q(x) for x in R_INSIDE if r_lawful(x, rec, exact) and extra(x)}
+
+
+iso = lambda x: r_iso(R_OUT, x)
+sealed = lambda x: x[0] != 0
+# non-partwise: a partwise conjunction is closed under taking coordinates from two true points
+t1, t2 = (0, "closes", "seated", "clear", "quiet"), (2, "stuck", "seated", "clear", "quiet")
+assert iso(t1) and iso(t2) and not iso((0, "stuck", "seated", "clear", "quiet"))
+# untested quiet
+assert r_field((False, False), sealed) == {True, False} and r_field((False, False), iso) == {True, False}
+# tested quiet
+assert r_field((True, False), iso) == {True}
+assert r_field((True, False), lambda x: sealed(x) or x[1] == "closes") == {True}
+assert r_field((True, False), lambda x: x[2]) == {"seated"}
+assert r_field((True, False), sealed) == {True, False}
+assert r_field((True, False), lambda x: x[1]) == set(CHECKS)
+assert r_field((True, False), lambda x: x[0] >= 2) == {True, False}
+# tested odor
+assert r_field((True, True), iso) == {False}
+for q in (sealed, lambda x: x[1], lambda x: x[2]):
+    assert len(r_field((True, True), q)) == 2
+# further observation of the valve
+assert r_field((True, False), sealed, lambda x: x[1] == "closes") == {True, False}
+assert r_field((True, False), sealed, lambda x: x[1] == "stuck") == {True}
+# detection limit asymmetry
+assert r_field((True, False), iso, exact=False) == {True, False}
+assert r_field((True, True), iso, exact=False) == {False}
+# all-parts and organization
+r_ok = lambda x: x[0] >= 2 and x[1] == "closes" and x[2] == "seated" and x[3] == "clear"
+assert all(iso(x) for x in R_INSIDE if r_ok(x))
+assert any(r_ok(x) and not r_iso(R_IN, x) for x in R_INSIDE)
+assert any(iso(x) and any(r_passes(p, x) for p in ("trap", "check", "cleanout")) for x in R_INSIDE)
+# later occasion: loss of at most one unit
+later = [(x, db) for x in R_INSIDE for db in DEPTHS
+         if r_lawful(x, (True, False)) and db <= x[0] <= db + 1]
+assert {iso(x) for x, _ in later} == {True}
+iso_b = lambda x, db: iso((db,) + x[1:])
+assert {iso_b(x, db) for x, db in later} == {True, False}
+assert {iso_b(x, db) for x, db in later if x[0] >= 2} == {True}
+
 print("B3-A05 check: all assertions passed;",
-      f"|Γ|={len(G)}, inside={len(INSIDE)}, exterior={len(OUTSIDE)}")
+      f"first model |Γ|={len(G)}; revised inside={len(R_INSIDE)}")

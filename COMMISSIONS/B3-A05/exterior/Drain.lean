@@ -7,6 +7,13 @@ import Mathlib.Data.Fintype.Prod
 
 Nothing here is adopted.  Books I–II are unchanged; this file only imports them.
 
+**This is the first construction, preserved with the critic's corrections marked.**  The revised
+model is `Redundant.lean`.  Corrections (see `CRITIC.md`): with only one-part routes, `isolates`
+here *is* a conjunction over the parts the organization makes participants (critic finding 3);
+the obstruction of §5 is relative to placing the test act on the exterior side (finding 1);
+§3's misaligned family only deletes the charge law (finding 5); and the tested settlement uses
+exact detection and a successful charge (finding 2, §3b).
+
 **The organized whole.**  A fixture drain assembly separating a room from a sewer side.  Three
 differently typed parts, each with an independently stated local meaning:
 
@@ -30,7 +37,8 @@ terminates indoors.
 **The whole condition** `isolates org x`: every route to the room contains a part that does not
 pass gas.  It is a standing, passive condition of the assembly: it concerns what would happen if
 gas were present, and holds with no activity.  It is computed from the parts and the organization;
-it is not a conjunction of similarly named part predicates (`all_closed_rule_fails`).
+with these one-part routes it is a conjunction over the participating parts; `all_closed_rule_fails`
+only shows that the vent participates in no `orgOut` route (corrected after critique).
 
 **The exterior readout** `odor`: the inspector perceives sewer gas (or test smoke) at the fixture
 during this observation.  Its meaning is about the room side on this occasion; it is not the
@@ -246,13 +254,40 @@ instance (org : Org) (m : Inside × Sewer × Outside) : Decidable (m ∈ ΓMis o
   inferInstanceAs (Decidable (lawfulMis org m = true))
 
 /-- The same record "tested, no odor", read on a different occasion from the charge, does not
-settle the whole condition. -/
+settle the whole condition.  (After critique: the other occasion's sewer is idle here, so this
+only deletes the charge law; `Redundant.later_needs_tolerance` gives the consequential alignment,
+between the evidence's occasion and the question's.) -/
 theorem misaligned_test_open :
     Field.Underdetermined
       (restrict (ΓMis orgOut) (fun m => m.2.2.test = true ∧ m.2.2.odor = false))
       (isolates orgOut ∘ Prod.fst) :=
   ⟨(xs 0 .seated .clear .quiet, .charged, ⟨true, false⟩), by decide,
     (xs 2 .seated .clear .quiet, .charged, ⟨true, false⟩), by decide, by decide⟩
+
+/-! ## 3b. A negative reading needs a detectability premise -/
+
+/-- The reading law weakened to soundness only: a perceived odor implies gas at the fixture, but
+gas may reach the fixture below the inspector's detection limit. -/
+def lawfulLimit (org : Org) (m : Inside × Outside) : Bool :=
+  (!m.2.odor || gasAtFixture org m.1) && (!m.2.test || m.1.sewer == .charged)
+
+def ΓLimit (org : Org) : Set (Inside × Outside) := {m | lawfulLimit org m = true}
+
+instance (org : Org) (m : Inside × Outside) : Decidable (m ∈ ΓLimit org) :=
+  inferInstanceAs (Decidable (lawfulLimit org m = true))
+
+/-- Under a detection limit, the tested negative no longer settles the whole condition; the
+tested positive still settles its failure.  The settlement in `test_quiet_settles` uses the
+exact-detection supply. -/
+theorem limit_negative_open_positive_settled :
+    Field.Underdetermined (restrict (ΓLimit orgOut) (ev true false)) (isolates orgOut ∘ Prod.fst) ∧
+      Field.Determined (restrict (ΓLimit orgOut) (ev true true)) (isolates orgOut ∘ Prod.fst)
+        false := by
+  refine ⟨⟨(xs 0 .seated .clear .charged, ⟨true, false⟩), by decide,
+      (xs 2 .seated .clear .charged, ⟨true, false⟩), by decide, by decide⟩,
+    ⟨(xs 0 .seated .clear .charged, ⟨true, true⟩), by decide⟩, ?_⟩
+  rintro ⟨x, y⟩ hm
+  revert x y hm; decide
 
 /-! ## 4. All-parts rules -/
 
@@ -335,9 +370,11 @@ theorem tested_field (org : Org) {A : Type} (q : Inside → A) (o : Outside → 
   field_of_amalg (fixtureS org (Γ1 org) (Γ1_sub org)) (amalg_tested org) q
     (fun _ => True) o
 
-/-- **Scoped obstruction.**  On the whole family (tested and untested occasions together) no
-single-valued interface of any type amalgamates: the charge law relates the exterior act to the
-hidden context outside the fixture interface. -/
+/-- **Scoped obstruction, relative to the split.**  With the test act read on the exterior side,
+no single-valued interface of any type amalgamates the whole family: the charge law relates the
+exterior act to the hidden context outside the fixture interface.  With the act read on the
+hidden side, the fixture interface amalgamates the whole family (critic, `amalg_whole_family`;
+`Redundant.amalg_actInside`). -/
 theorem no_single_valued_interface {I : Type}
     (S : PreSurgery (Γ orgOut) Inside Outside I) (hins : S.ins = Prod.fst)
     (hout : S.out = Prod.snd) : ¬ Amalg S := by

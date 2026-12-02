@@ -3,7 +3,7 @@ id = "R-20261202-state-through-interfaces"
 kind = "idea"
 status = "open"
 targets = ["Book I", "Book II", "Book III", "later subject"]
-sources = ["Will, discussion following the B3-A04 review, 2026-12-02: exterior traversal and interfaces as an analogy for knowing hidden states; passive conditions, whole/part composition, tolerances, feedback and prerequisites for role", "B3-A04 return 8914598a2a5cd3e448e9df1b2705dffe07111e6a and review 5ce3c29a90ad2cd66d9e7d8910e93beff870efc6, COMMISSIONS/B3-A04/REVIEW.md", "Locked N-r2, identified by COMMISSIONS/B3-A01/FOUNDATION_LOCK.md: NATIVE/LEAN/Cascade/Assembly.lean, Abstraction.lean, Excursion.lean; NATIVE/LEAN/Combined/Summary.lean and Op.lean"]
+sources = ["Will, discussion following the B3-A04 review, 2026-12-02: exterior traversal and interfaces as an analogy for knowing hidden states; passive conditions, whole/part composition, tolerances, feedback and prerequisites for role", "B3-A04 return 8914598a2a5cd3e448e9df1b2705dffe07111e6a and review 5ce3c29a90ad2cd66d9e7d8910e93beff870efc6, COMMISSIONS/B3-A04/REVIEW.md", "Locked N-r2, identified by COMMISSIONS/B3-A01/FOUNDATION_LOCK.md: NATIVE/LEAN/Cascade/Assembly.lean, Abstraction.lean, Excursion.lean; NATIVE/LEAN/Combined/Summary.lean and Op.lean", "B3-A05 Phase A return on research/b3-a05-exterior-evidence (from handoff c614d4d), COMMISSIONS/B3-A05/exterior: Redundant.lean, Drain.lean, CriticProbe.lean, CRITIC.md (provisional, on N-r2; unreviewed, not adopted)"]
 related = ["R-20261202-state-formation-operations", "R-20261202-b3-pa-a02-whole-level-meaning-makes", "R-20261202-b3-pa-b05-reach-between-whole-parts", "R-20261202-b3-pa-b06-which-internal-distinctions-whole", "R-20261202-b3-pa-c01-value-types-coordinates-that", "R-20261202-b3-pa-c02-criterion-applied-value-equality", "R-20261202-b3-pa-d01-answer-partition-observation-partition", "R-20261202-observation-coverage-and-detection", "R-20261202-n-obl-role", "R-20261202-b3-pa-g01-exercised-role-response-presuppose", "R-20261201-correlated-route-summaries"]
 +++
 # Exterior evidence and composed conditions of organized wholes
@@ -39,3 +39,29 @@ In locked N-r2, `Assembly.field_of_amalg` supplies exact inside fields through i
 **What can exterior observations warrant about a hidden condition and the whole's condition when differently typed parts obey supplied joint relations?** Construct one small joint state family from independently stated local meanings and interface constraints, then compare an exterior view with one hidden-state question and one whole criterion. Useful discriminators include a whole verdict settled while part values remain open, the same exterior reading admitting different hidden conditions, and an additional observation or supported relation resolving that distinction. Challenge a tempting all-parts-to-whole rule on the same cases.
 
 The interpretation and observation must do work: stipulating the desired global family or making the readout merely restate the answer would miss the question. A bridge to existing assembly or sufficiency mathematics, or a precise failure of its premises, is a useful outcome. Will approved a bounded investigation on 2026-12-02: [B3-A05](../../COMMISSIONS/B3-A05/README.md), issued on `research/b3-a05-state-interfaces`. This record preserves the broader research direction; no theorem or mathematical adoption follows from that authorization.
+
+## Evidence from B3-A05 (provisional; unreviewed, not adopted)
+
+The [return](../../COMMISSIONS/B3-A05/exterior/README.md) builds a fixture drain assembly. Its parts are differently typed: a trap with a retained water depth, a check valve with directional modes, a cleanout plug and a vent. The sewer-side gas is context, not a part. Both the organization and the passage laws are supplied. The whole condition, *isolates the room*, is computed from part values and routes. With trap and valve in series it is not a conjunction of part predicates (`isolates_not_partwise`). The exterior readout is an odor perception at the fixture; a smoke test is the act. Admission retains every part fault; the tolerance criterion is kept apart.
+
+- **Same reading, different hidden answers.** Untested "no odor" leaves the trap seal and the whole open. This is `Abstraction.nonidentifiable`.
+- **Whole settled, participants open.** An aligned test with "no odor" settles isolation, while the trap seal and the valve both stay open; only their disjunction is settled. A further valve observation resolves the seal.
+- **Fact settled, conformance open.** The settled whole leaves the trap's tolerance open.
+- **All-parts rules fail.** They fail on a participating part, and *every part acceptable ⇒ isolation* depends on where the vent terminates.
+- **The bridge.** `Assembly.field_of_amalg` computes every hidden field on the whole family from the fixture value when the test act is placed on the hidden side (`amalg_actInside`). Placed on the exterior side, no single-valued interface amalgamates, because the charge law is native `NonDifunctional.K`. The question remains answered. This confirms that failure of amalgamation does not establish unanswerability.
+
+**Supply that the independent critique showed to be doing the work.**
+
+- **Exact detection.** Under sound-but-incomplete detection, a positive reading still settles failure, but a negative reading no longer settles isolation (`limit_asymmetry`).
+- **A successful charge.** A failed test is excluded by the charge law; it is not evidenced.
+- **Alignment of the evidence's occasion with the question's.** Under a supplied loss law, the aligned test settles isolation now but not later. Observing the trap within tolerance does settle the later question (`later_needs_tolerance`).
+
+The first construction had one-part routes. There the whole was a conjunction over its participants, and its obstruction was split-relative. Both failures are preserved in `Drain.lean` and `CRITIC.md`.
+
+**Residual.**
+- No general theorem relating redundancy in a whole criterion to open participants.
+- Routes are enumerated rather than derived from an organization.
+- Static laws only; no feedback or dynamics.
+- No verdict on whole-level reduction or irreducibility.
+
+**Next question.** Can Book II route summaries compose with observation laws to give the whole condition's field without enumerating hidden configurations? Where does correlated supply, such as a shared context or the charge law, break that composition? See [R-20261201-correlated-route-summaries](R-20261201-correlated-route-summaries.md).
