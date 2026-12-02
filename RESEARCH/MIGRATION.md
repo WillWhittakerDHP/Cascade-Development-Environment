@@ -72,3 +72,11 @@ Counts (records, not source rows): 35 — by kind 9 idea, 12 opportunity, 14 obl
 the Book III packet gives the third). Import then follows the same rules: original IDs as qualified aliases, rows
 mapped and reconciled against these 35 records (several partial-source records get their original text), no
 retirement inferred from absence.
+
+## Gen 9 intake
+
+The public recovery at `cea985d0b9ab17075c0abd266d73eba9daf8d266` staged 111 records in its own format. This intake uses their mathematical observations and the existing CL-04 register at `eb35e88966dec830d664f1e7e58410de6e21605c`. All 111 source IDs are searchable in the register. They have 85 destinations, comprising 80 new records and additions to five earlier records. The register now contains 115 records. To trace an individual source, use `python3 scripts/research-register.py list --status all --text G9R-C-03` with the desired ID. A source reference preserves the original observation without asserting identity between every claim it discusses.
+
+The historical return is evidence. An open record can identify a residual even when the recovery proves one subclaim. The matching record identifies a concrete discrepancy in the native sources. The K record retires an unsupported Owner assignment on the public evidence. The research question about distinctions, witnesses and records stays open. The architecture entry retains the provisional titles and the conflicting placement of laws.
+
+The recovery's published audit reports 14 modules and 166 theorems with cached Version N imports. The historical 58-module build refers to a larger tree than the published historical subset. Register validation covers record structure and links. The mathematical correspondence review, the ten archives the recovery listed as unopened, and the original-register migration described above remain outstanding.
