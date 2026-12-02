@@ -22,6 +22,7 @@ while read -r mod; do
   echo "[$st] $mod"; [ -n "$out" ] && echo "$out" | sed 's/^/    /'
 done < "$here/MODULES.txt"
 if [ "${1:-}" = "--axioms" ] && [ $fail = 0 ]; then
-  "$BIN/lean" "$here/Audit.lean" 2>&1
+  # Propagate audit failure instead of returning the preceding successful build status.
+  "$BIN/lean" "$here/Audit.lean" 2>&1 || fail=$?
 fi
 exit $fail
