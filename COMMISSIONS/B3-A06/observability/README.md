@@ -1,0 +1,93 @@
+# Observability, estimation and questions about hidden state
+
+**Phase A return for [B3-A06](../README.md), on locked [N-r2](../../B3-A01/FOUNDATION_LOCK.md), from the `research/b3-a06-observability` handoff at `03ae806` (shared research base `c614d4d`).** Nothing here is adopted. Books I–II are unchanged; the Lean files only import them. An [independent critique](CRITIC.md) and its disposition are at the end.
+
+| File | Contents |
+|---|---|
+| [`Linear.lean`](Linear.lean) | kernel criterion as exact resolution; linear recovery construction; restricted families; snapshot versus history; history stabilization; the PBH discriminator |
+| [`Filter.lean`](Filter.lean) | exact recursion of possible states; lumpability as exact prediction of a view; one-step view filter; summed-budget failure; outer approximations; point estimates |
+| [`Interface.lean`](Interface.lean) | exterior recovery of an inside target through an interface, with and without amalgamation |
+| [`Nonlinear.lean`](Nonlinear.lean) | the local rank condition holds everywhere on a region while global recovery fails; a tolerance settled while the value is open |
+| [`CriticProbe.lean`](CriticProbe.lean) | the critic's own constructions |
+| [`check.py`](check.py) | exact-arithmetic and exhaustive finite checks, plus a floating-point structural search; independent of Lean and the Lab |
+
+## What was found
+
+Control theory supplies three things that N-r2's general statements do not supply by themselves: **a checkable criterion** for when an observation recovers a target, **a recursive update** of what remains possible, and **a construction** of the recovery or of an estimator. Each transfers only with a specific premise, and each premise turns out to be a piece of supply that Cascade must state rather than inherit.
+
+1. **Linear recovery is a kernel inclusion, and it is exactly N-r2 resolution on an unrestricted space.** For a linear observation `O` and linear target `F` of a vector space, `Resolves univ O F ↔ ker O ≤ ker F` (`resolves_univ_iff_ker_le`), and then the recovery map can be chosen linear (`exists_linear_recovery_iff`). For a history `x ↦ (C Aᵏ x)_{k<N}` the same holds with the unobservable set (`hist_resolves_iff`). This is the content of Montanari et al.'s Eq. 3 that transfers: a decidable test (a rank comparison) for `SuffOn`, plus a constructed recovery.
+
+2. **On a restricted admitted family the criterion is sound but not complete.** The kernel test implies resolution on every family (`resolves_of_ker_le`). But with `O(x, y) = x + 2y`, `F = y` and three admitted situations, `F` is exactly recoverable on the family while the kernel inclusion fails and **no affine** recovery exists (`restricted_resolves`, `restricted_kernel_fails`, `restricted_no_affine_recovery`). When Cascade's admitted family is a restriction — the ordinary case — linear observability theory decides a stronger property than the one Cascade needs, and its recovery construction may not exist.
+
+3. **A history is a different observation from a snapshot, and target recovery is weaker than state recovery.** In a three-variable system the target is unrecoverable from one reading, recoverable from two, while the full state is never recoverable from any length (`snapshot_fails`, `history_resolves`, `state_never_resolved`). Longer histories are monotone, and once one more reading removes nothing, no longer record helps (`unob_stable`). That gives a justified compressed record for this question class. The bound `N = dim V` (Cayley–Hamilton) is standard and not proved here.
+
+4. **The generalized PBH test is not a recovery criterion outside its stated class.** For Montanari–Duan–Motter (2025) Example 2 — a nilpotent Jordan block, `C x = x₃`, `F x = x₂` — the PBH statement holds for every `λ` in any field (`jordan_pbh_holds`, row-space form), yet the target is not recoverable from any history (`jordan_not_recoverable`). A finite structural search found 48 of 3072 single-sensor, single-target patterns on three nodes where PBH passes and Eq. 3 fails for every random realization. In **all 48** the target has no self-link and no path to the sensor. In the regime of the PNAS paper's stated sufficient assumption (target self-link), its path criterion agreed with generic Eq. 3 on all 1536 patterns tested. **The search found no discriminator against the PNAS graph theorem in its stated regime**; it confirms that a PBH-type test is generically insufficient for non-diagonalizable structures, which is the scope point Zhang–Fernando–Darouach and Montanari–Duan–Motter make. The flagged discrepancies were found with floating-point eigenvalues, which bias the test toward spurious PBH passes; the critic decided all 144 flagged draws exactly and every one is real (`critic_pbh_exact.py`). The agreement in the self-link regime is evidence at `n = 3` with one sensor and one target, not a proof, and it does not reach the regime Zhang–Fernando–Darouach dispute.
+
+5. **Possible states update exactly when the uncertainty is per-step.** The states compatible with an initial family, admitted steps and readings with bounded error are computed by alternately taking successors and restricting (`consistent_eq_filt`, exhaustively confirmed on a grid). Instantiated with ellipsoidal per-step bounds, the compatible set is Bertsekas–Rhodes's `X(t|t)` under *instantaneous* constraints. The recursion itself is standard set-membership reasoning proved here; Bertsekas–Rhodes supply the set and an outer ellipsoid for it, noting that the exact set is generally not finitely describable. The family of possible states is then a sufficient retained record for every later reading.
+
+6. **With a summed budget the possible-state set *can* fail to be a sufficient record.** If disturbances share one total budget, two genuine posteriors can have the same possible positions `{1}` and different possible positions one step later (`energy_record_insufficient`); keeping the residual budget restores an exact record (`augmented_record_exact`). This is **not** what happens in Bertsekas–Rhodes's energy case, as the critic showed: there `Σ(t)` is data-independent and precomputable, so the exact ellipsoid, with the clock and model, already determines its centre and `δ²(t)` (`B3A06.Critic.sublevel_determines`, one-dimensional). Carrying `δ²` is a parametrization, not extra information. The difference is whether the residual constraint can be read off the retained set: a quadratic cost-to-arrive with known Hessian can; a position-independent unit cost cannot. **Whether the possible-state set is a sufficient record is supplied by the uncertainty model**, not by the dynamics or the observation alone.
+
+7. **A view of the possible states updates by itself exactly when it is lumpable.** The successor image under a view is a function of the retained image, for every family, iff situations with the same view have successor sets with the same view (`post_image_update_iff`). That is the successor-step companion of N-r2's `image_update_iff`. Together with N-r2's fibre-uniform recognition, it gives an exact one-step filter for the view and for every question factoring through it (`view_filter_of`, reusing `image_update_iff` and `updated_field_view` by proof term). A functional *observer*'s closure condition (Eq. 4 / Darouach) is not this condition: it makes an estimator's internal state evolve autonomously and converge; it does not make the target's possible values update exactly. `view_filter_of` is only the sufficient direction. The critic settled the converse: neither lumpability nor recognition is necessary (`exA_*`, `exB_*`), and an exact one-step view filter exists **iff** the view is lumpable for each observation-conditioned step `R m m' ∧ Obs m' y` (`B3A06.Critic.view_filter_iff`, a corollary of `post_image_update_iff`). These are one-step results; iterating them needs an invariant domain.
+
+8. **Through an interface, exterior recovery of an inside target is interface factorization — under a connectivity premise.** If an inside target factors through the interface value, reading the outside resolves it; this needs only `compat` (`ext_resolves_of_iface`). Under N-r2's `Amalg` the converse holds (`ext_resolves_iff_iface`). The critic found the exact premise: the converse holds for every inside target iff members with equal interface values are joined by a chain of shared-inside or shared-outside links (`B3A06.Critic.iface_converse_iff_zigzag`). `Amalg` gives a chain of length two and is strictly stronger (`ell_converse_without_amalg`). Without that chain the exterior can carry more than the interface: on N-r2's own diagonal family the outside resolves the inside value although the one-point interface does not (`diag_ext_resolves_more`). Recovery needs less than `Amalg` because `fieldEq_iff_amalg` characterizes field locality under all evidences, a stronger property. Functional observability supplies none of these premises. This is directly useful to B3-A05.
+
+9. **A local rank condition does not supply recovery on a family.** For `ẋ = 0`, `y = x²`, the Hermann–Krener rank condition and the PRR gradient-span condition (Eq. 18) for `g(x) = x` hold at every point of `ℝ ∖ {0}` (`rank_condition_off_zero`, `gradient_span_off_zero`), so the source theorems give local conclusions at every such point (Hermann–Krener applied on the connected `M = ℝ` at `x₀ ≠ 0`). The PRR conclusion holds only when its Definition 3 is read with the competing state in the neighbourhood, as in its Definition 1; read literally from arXiv v1, it fails for this model (`B3A06.Critic.prr_local_vs_literal`). The published version has not been checked. Yet `x` is not resolved on `ℝ ∖ {0}` (`state_not_resolved_off_zero`). The admitted family `x > 0` supplies the missing global premise (`resolved_on_positive`). Meanwhile the tolerance `x² ≤ 1` is resolved on the whole line (`tolerance_resolved`): **a whole criterion can be settled while the value stays open**. The example is deliberately trivial: the criterion is a function of the reading, so it shows possibility, not a nontrivial inference.
+
+10. **Warrant under uncertainty.** An outer approximation keeps a universal tolerance verdict (`outer_sound`) but can leave a settled verdict inconclusive and can conceal an empty compatible family (`outer_inconclusive`, `outer_hides_inconsistency`). An optimal point estimate need not be a possible state at all (`estimate_outside_family`). Kalman's Theorems 1–2 make the conditional mean optimal only under a stated loss and either Gaussianity or a linear/quadratic restriction, with a known model; that is supply of a probability law, not a warranted answer.
+
+## The map: reuse, adaptation, inspiration, inapplicability
+
+| External mathematics (source, version) | Direct reuse | Adaptation required | Inspiration / open | Does not transfer |
+|---|---|---|---|---|
+| Functional observability rank criterion, Eq. 3 (Montanari et al. 2022 PNAS, arXiv 2201.07256v1) | Kernel inclusion = `Resolves` on an unrestricted linear space; linear recovery map | Restricted families: replace by fibre condition on differences of admitted situations; history length is part of the observation | Rank/matching tests as executable certificates for `SuffOn` over linear carriers | Completeness on restricted families; any claim that the observation is "chosen" rather than derived from the supplied process |
+| Observer design, Eqs. 4–5 / Darouach | — | Closure `F₀A = NF₀ + JC` resembles lumpability but with output injection | Estimator state as a distinct carrier from condition and from knowledge | Asymptotic convergence is not exact warrant; needs stability, known model |
+| Structural (graph) theorem, PNAS + SI; Zhang–Fernando–Darouach 2025 (arXiv 2409.17100v1) | — | Generic rank needs a stated realization class and genericity notion (exists vs almost all) | Graph criteria as cheap screens before exact checks | PBH-type tests outside the diagonalizable/lead-column class |
+| Generalized PBH, Montanari–Duan–Motter 2025 (arXiv 2402.03245v2) Thm 1 | — | Valid only under the Jordan lead-column condition | Mode-wise reasoning | As a general recovery test (`jordan_*`) |
+| Set-membership estimation, Bertsekas–Rhodes 1971 | Their compatible set as Cascade's family; exact set recursion (standard, proved here) for per-step bounds | Summed bounds: carry the residual constraint unless it is recoverable from the set (as in their energy case) | Outer approximations for universal tolerance verdicts | Ellipsoid outer bound as exact possible answers; emptiness detection |
+| Kalman filter, Kalman 1960 Thms 1–3 | — | Probability law, loss, known model must be supplied | Recursion structure (predict/update) parallels `post`/`restrict` | Optimal estimate as an answer; posterior support under Gaussian noise is everything |
+| Nonlinear observability, Hermann–Krener 1977 Thm 3.1; PRR 2022 Thm 2 | — | Local conclusions need an admitted family to globalize | Local criteria as screens; conditioning coefficient κ | Rank conditions as global identifiability |
+
+## Proposed later-book obligations and opportunities
+
+**Obligation — the carrier of a sufficient record (proposed home: Book III, change and records; feeds PA-D07, PA-D09).** *Dependent claim:* any statement that a retained family of possible conditions suffices to answer questions after further evidence and change. *Missing premise:* a step relation on a carrier whose uncertainty is per-step (Markov); otherwise the residual constraint must be carried or shown recoverable from the retained set. *Evidence:* `consistent_eq_filt` versus `energy_record_insufficient`, with `sublevel_determines` as the contrary case. *Resolution:* state the step relation and carrier for each such claim and prove its `consistent_eq_filt` instance, exhibit the augmented carrier, or prove the residual recoverable. Recorded in [PA-D07](../../../RESEARCH/records/R-20261202-b3-pa-d07-sufficient-records-summaries-growth.md).
+
+**Obligation — exterior evidence for an inside condition (proposed home: Book II assembly with Book III consumers; B3-A05).** *Dependent claim:* that reading outside a part warrants a statement about a hidden inside condition. *Missing premise:* `compat` for the actual family, plus the zigzag condition if the claim is that the interface is the *only* route. *Evidence:* `ext_resolves_iff_iface`, `iface_converse_iff_zigzag`, `diag_ext_resolves_more`. *Resolution:* establish the interface and the zigzag condition (for example via `Amalg`) for the family, or name the correlation that does the work. Recorded in the [state-through-interfaces record](../../../RESEARCH/records/R-20261202-state-through-interfaces.md).
+
+**Opportunity — checkable recovery criteria (proposed home: Book I sufficiency/observation, as a specialization).** Kernel inclusion, history stabilization and the interface criterion are decidable specializations of `SuffOn`/`Resolves` for linear or assembled carriers. They are worth stating if a later claim needs an executable certificate. Recorded in the [opportunity record](../../../RESEARCH/records/R-20261202-observability-and-estimation.md).
+
+**Opportunity — lumpable views and exact view filters (proposed home: Book I, beside `image_update_iff`).** `post_image_update_iff` is the successor-step criterion, and the critic's `view_filter_iff` is the exact criterion for predict-then-restrict. Open: the multi-step (invariant-domain) version and its cost.
+
+## Executable model and what it does not establish
+
+`check.py` (seed `20261202`, all checks pass) confirms the linear examples in exact rational arithmetic, the possible-state recursion by exhaustive trajectory enumeration on a 13-point grid (200 random records), the summed-budget counterexample, and the `x²` example on a grid. The structural search uses random integer realizations and floating-point eigenvalues and SVD ranks; it is evidence about the tested patterns at `n = 3`, not a theorem about structured systems.
+
+The Lean results are exact statements about the stated carriers. They do not verify the source theorems: no continuous-time observability, no inputs, no ellipsoid recursion, no Gaussian filter and no local nonlinear observability theorem is formalized. The PBH and rank conditions are used in row-space form. A continuous, noisy or nonlinear claim still needs its own model justification, metric or probability law, and time horizon.
+
+## Verification
+
+From the repository root:
+
+```sh
+python3 -I -B scripts/research-lean.py check --base c614d4d57937fa972b1d254c81d8d8a26c9367eb --full
+python3 -I -B COMMISSIONS/B3-A06/observability/check.py
+python3 -I -B COMMISSIONS/B3-A06/observability/critic_pbh_exact.py COMMISSIONS/B3-A06/observability/check.py
+```
+
+The research check elaborates exactly the changed research modules against N-r2 (foundation build key `0100a243…`, cached N oleans; N's own proofs are not re-checked in that run) with the admission and axiom audit. `--full` is needed for the Mathlib linear-algebra and calculus imports.
+
+## Independent critique and disposition
+
+The critic worked in a fresh context, did not read this README, fetched the sources independently and compiled its own probe ([CRITIC.md](CRITIC.md), [`CriticProbe.lean`](CriticProbe.lean), [`critic_pbh_exact.py`](critic_pbh_exact.py)). It found no error in the investigator's Lean. All its requested repairs are accepted:
+
+| Critic finding | Verdict | Disposition |
+|---|---|---|
+| Kernel/history/PBH translations | confirmed, scope notes (continuous time, inputs, rank form) | scope already stated; kept |
+| Recursion attributed to Bertsekas–Rhodes | overstatement | item 5, map and records reattributed |
+| Summed-budget example as an analogue of B–R's energy case | overstatement | item 6 rescoped to "can fail"; `sublevel_determines` added as the contrary case; obligation reworded |
+| PA-D07 "iff lumpable and recognizes" | **error (record)** | replaced by the one-way claim and `view_filter_iff`; `exA`/`exB` cited; open question closed |
+| "`Amalg` or a named correlation" | false dichotomy | replaced by the zigzag condition in item 8, the obligation and the record |
+| PRR Definition 3 quantifier; HK on connected `M` | interpretive scope | stated in item 9; published PRR version still to be checked |
+| `tolerance_resolved` trivial | scope note | stated in item 9 |
+| `check.py` part 4 floating-point bias | fragility, results confirmed exactly | stated in item 4 |
+
+Verification after critique: `research-lean.py check --base c614d4d… --full` elaborated all five research modules (including `CriticProbe.lean`) with no errors, warnings or `sorry`; `check.py` and `critic_pbh_exact.py` pass.
