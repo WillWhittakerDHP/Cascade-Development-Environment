@@ -1,0 +1,19 @@
++++
+id = "R-20261202-n-obl-role"
+kind = "obligation"
+status = "open"
+targets = ["later subject"]
+sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry ROLE"]
+aliases = ["N:OBLIGATIONS:ROLE"]
+related = ["R-20261202-b3-pa-g01-exercised-role-response-presuppose"]
++++
+# Qualification-relative roles and system membership (N obligation ROLE)
+
+**Original row:** N `OBLIGATIONS.md` `ROLE` · Qualification-relative roles and system membership (X).
+
+*Originals:* FO O2.2 residue; OQ Q05, Q06, Q22. *Contract shape.*  Meanings of "participates in system S", "serves as", with a translation into qualifications; asking
+never removes situations. *Present relevance.*  Perspectives and their indispensability relative to a grammar are characterized
+(`Cascade.Substitution`); combination facts may replace perspectives (`combination_replaces`). A role vocabulary must
+state its grammar before claiming indispensability.
+
+Standing: carried from N's detached working register (not native mathematics); every status is that of the Version N candidate. Older originals named here (FO, LBO, FR, OQ, BB, ADD) were not supplied with N.

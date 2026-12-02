@@ -11,6 +11,6 @@ The Owner asked what Books I and II already let us say about state, what Harel c
 
 **What Claude should do now.** Check for an intervening Owner-accepted repair to avoid duplicate work. If one exists, verify its exact identity and report it to the commissioner. Otherwise execute the bounded repair on a separate branch and return a reviewable candidate with its evidence. The first return is the repair PR. The Owner and commissioner review its scope, verification and exact identity. Record the Owner's decision against that identity. The commissioner then issues the state assignment on the accepted, usable pin. CI, a draft PR and publication of this document do not lift the hold.
 
-**What happens at the state return.** The commissioner reviews the proof, interpretation, independent challenges and any surviving rival with the Owner. The next decision is which Phase A question deserves investigation. Entering Phase B requires a separate discussion.
+**What happens at the state return.** The first investigation asks when the available observations distinguish two proposed states of the same organized bearer. Two rival accounts, a decisive comparison and an independent challenge give the Owner and commissioner a basis for choosing the next Phase A question. The wider research map stays available. Entering Phase B requires a separate discussion.
 
 [Sources, exact pins and prepared research](SOURCES.md) · [Environment entry point](../../README.md)

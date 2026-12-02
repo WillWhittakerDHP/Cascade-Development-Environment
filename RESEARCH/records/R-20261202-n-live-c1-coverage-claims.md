@@ -1,0 +1,18 @@
++++
+id = "R-20261202-n-live-c1-coverage-claims"
+kind = "obligation"
+status = "open"
+targets = ["verification"]
+sources = ["N return DETACHED/LIVE_MATHEMATICS.md (sha256 914122ae…d973; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), §3, row C1"]
+aliases = ["N:LIVE_MATHEMATICS:C1"]
+related = ["R-20261202-n-obl-routes"]
++++
+# What coverage claims (N live C1)
+
+**Original row:** N `LIVE_MATHEMATICS.md` §3 (Verification as mathematics), `C1` · What coverage claims (F; re-verified in M).
+
+*Answers* (`Cascade.Answer.Setting.AnswersAt`) and *covers*
+(`Cascade.Answer.Setting.CoversAt`) are kept apart; the planted never-answering route is still rejected. Residual: no
+budget-sufficiency theorem for the Book II search routes (X4).
+
+Standing: carried from N's detached working register; anchors were checked against the N candidate by N's own `anchors.txt`. Not a new result.
