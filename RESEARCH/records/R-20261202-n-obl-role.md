@@ -3,9 +3,9 @@ id = "R-20261202-n-obl-role"
 kind = "obligation"
 status = "open"
 targets = ["later subject", "Book II"]
-sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry ROLE", "Developing Location And Role, 2026-11-17, Owner-supplied PDF (sha256 e36d8ff79f096abcc728910cd0d67259304c3d22d6d360353883cc222a7b9c39), pp. 1–2, first reply and follow-up exchange"]
-aliases = ["N:OBLIGATIONS:ROLE"]
-related = ["R-20261202-b3-pa-g01-exercised-role-response-presuppose", "R-20261202-n-obl-org-participation"]
+sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry ROLE", "Developing Location And Role, 2026-11-17, Owner-supplied PDF (sha256 e36d8ff79f096abcc728910cd0d67259304c3d22d6d360353883cc222a7b9c39), pp. 1–2, first reply and follow-up exchange", "OPEN_QUESTIONS.md, Book II docket after Commission 01, 2026-11-24 (sha256 862e568f…1c71d; supplied by the Owner after ChatGPT's PR #6 review (Cascade_Remaining_Research_Register_Originals.zip, 2026-12-02); identity by digest; the commission archives that originally carried it were not supplied), Q22", "CL-05 migration, PR #6, aba3ab3de51e8530b5d931f64f941f01a23e64be, RESEARCH/records/R-20261202-n-obl-role.md (historical and source-qualified recovery evidence; provisional research results are not adopted)"]
+aliases = ["N:OBLIGATIONS:ROLE", "OQ:Q22"]
+related = ["R-20261202-b3-pa-g01-exercised-role-response-presuppose", "R-20261202-n-obl-org-participation", "R-20261202-g9-joint-distinctions-participants"]
 +++
 # Qualification-relative roles and system membership (N obligation ROLE)
 
@@ -21,3 +21,7 @@ Standing: carried from N's detached working register (not native mathematics); e
 The Owner asked whether the need for operating conditions puts role in a later book. The reply proposed specifying the purpose and distinguishing three questions about a participant. Who has the designated duty? Whose connections form the relevant route in this configuration? Who actually contributes under the stated conditions? The first needs evidence of an assignment. The second needs connections with a supplied meaning and endpoints. The third needs evidence of operation over the interval of interest.
 
 A designated participant can be disconnected. Conversely, two participants can have eligible routes while only one has the designated duty. For each question, test whether the qualification picks the relevant participants within the same family of admissible situations. The thread proposes organizational readings that Book II can investigate. The exercised-role question is developed in PA-G01.
+
+CL-05 (phase 4): Book II docket Q22 (interaction of several organizations sharing candidates; the 2March09 hypothesis) was **unaddressed** in the original: what information several organizations together preserve that no single one fixes (e.g. correlations) is open. N's §3 table homes it here (perspectives and cells are now native). Gen 9 intake R asks nearly the same question.
+
+Recovery evidence: [CL-05 reconciliation at aba3ab3](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/aba3ab3de51e8530b5d931f64f941f01a23e64be/RESEARCH/records/R-20261202-n-obl-role.md). Historical source scope and residuals are retained.

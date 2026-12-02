@@ -3,7 +3,7 @@
 One-time record of how `records/` was populated. **Not** a second living list: the records are the working register
 and Git history is its log. Phase 1 (CL-04, 2026-12-01) was a partial recovery; phase 2 (CL-05, 2026-12-02) imported
 the three principal originals the Owner then supplied. Nothing here retires, resolves or narrows an item because a
-source was missing, and nothing was marked resolved in the migration. Section 6 records the parallel Gen 9 intake and its reconciliation with CL-05.
+source was missing. No item was marked resolved in phases 1–2. Section 6 records the parallel Gen 9 intake and its reconciliation with CL-05; section 7 records the later public-memory reconciliation and its source-qualified historical resolutions.
 
 ## 1. Sources
 
@@ -63,7 +63,7 @@ all records for draw labels, write-up paths, counts and quoted record wording fi
 At the CL-05 return: 141 records. By kind: 33 idea, 16 opportunity, 92 obligation. By status: 129 open, 12 deferred (F1, C1–C5,
 six downstream Book III questions), 0 resolved, 0 retired.
 
-## 4. Not imported as records (closed or historical)
+## 4. Not imported at the phase-2 return (closed or historical)
 
 - N live §1–§2: twelve items that Versions N and M settled. They are history, not live work; they remain in the original.
 - N live §3's pointer paragraph on case draws. It is case administration, and its items are entered elsewhere (P1, P1′,
@@ -76,9 +76,9 @@ six downstream Book III questions), 0 resolved, 0 retired.
   reach PA questions, and all 46 questions are reached.
 - Phase 1 omissions still stand: D1 (review material), the closeout nit, and Lab engineering items (the docket).
 
-## 5. Rows still unmatched
+## 5. Rows unmatched at the phase-2 return
 
-CL-05 could not match these rows in its three originals. A related Gen 9 topic can suggest a comparison. Source identity or mathematical equivalence still needs evidence before moving a row from this list.
+This section preserves the phase-2 gap report; the later recoveries and current exposure are recorded in section 7. At phase 2, CL-05 could not match these rows in its three originals. A related Gen 9 topic can suggest a comparison. Source identity or mathematical equivalence still needs evidence before moving a row from this list.
 
 | source row(s) | what is known | why unmatched |
 |---|---|---|
@@ -115,4 +115,24 @@ The historical return is evidence. An open record can identify a residual even w
 
 The recovery's published audit reports 14 modules and 166 theorems with cached Version N imports. The historical 58-module build refers to a larger tree than the published historical subset. Register validation covers record structure and links. Mathematical correspondence review and the ten archives listed as unopened remain outstanding in that return. CL-05 subsequently supplied the three original registers described in §1.
 
-The combined intake contains 221 records. All 111 staged Gen 9 IDs retain their destinations. All 38 N live-mathematics aliases, 27 N obligation aliases and 46 Book III question aliases retain theirs. For STATE, TIME and PERSIST, the original N row gives the obligation and the Gen 9 passage gives an independently sourced question or proposed test. The distinct-bearers record retains both its Gen 9 test and its N and Book III links. A recovered proposal can motivate a test while the obligation stays open.
+At the combined intake return, the register contained 221 records. All 111 staged Gen 9 IDs retain their destinations. All 38 N live-mathematics aliases, 27 N obligation aliases and 46 Book III question aliases retain theirs. For STATE, TIME and PERSIST, the original N row gives the obligation and the Gen 9 passage gives an independently sourced question or proposed test. The distinct-bearers record retains both its Gen 9 test and its N and Book III links. A recovered proposal can motivate a test while the obligation stays open.
+
+## 7. Reconciliation of the public research memory
+
+On December 2, 2026, the register was reconciled from `main` at `fc1451f6abf436d397178a66ee7686dedc6950cc` and the B3-A03 handoff at `e0ef129380630292ab5f72163cc8bba8048bc5bc`. They shared 224 record paths but differed in the current Book III evidence. The handoff's reviewed B3-A02/B3-A03 refinements were retained, including the broad bearer and state hypotheses, the successful anchor rival, and the limits of native invisibility, support summaries and role separation. PA-E02 now describes its second support as source-labelled, not established independent evidence.
+
+Three published returns held records absent from both starting trees:
+
+| Recovery source | Material reconciled into the same register | Standing retained |
+| --- | --- | --- |
+| [CL-05 phases 3–4, PR6 at `aba3ab3`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/aba3ab3de51e8530b5d931f64f941f01a23e64be/RESEARCH/MIGRATION.md) | 37 additional records; historical aliases and consequential conditions added to existing records | Original-N resolutions keep their demonstrated scope and residuals. The input-renaming proof remains a provisional, source-reported research result. |
+| [Gen 9 coverage, PR7 at `1c8cc4a`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/1c8cc4acdbfe6d76b01153f3d2d5f59a92554c7d/RESEARCH/gen9-coverage/COVERAGE.md) | 12 additional records and the material refinements to existing records | Recovered attributions and inherited results remain source-qualified. Lean checks are reported by that return, not rerun by this documentation reconciliation. |
+| [Stage composition, PR11 at `3bfa883`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/3bfa883183bfeaffa834bfd9d786cd35e542da75/RESEARCH/records/R-20261202-b3-stage-composition.md) | Will's cyclic/acyclic, multi-step, missing-step and unknown-beginning questions | The order of state and stage inquiry remains open. The earlier Book III hold is historical. |
+
+The reconciled snapshot has 274 records. Existing IDs and source anchors were reused. Newer native repairs and B3-A01/A02/A03 evidence were not replaced by older branch snapshots. In particular, the source-qualified history of rejected state formulations does not veto Will's current foundation hypothesis; a retained key's sufficiency does not define every possible state theory. The recovered Q23 redirect keeps both interface incidence and the symmetry obstruction live in their existing records.
+
+Two proposed tests were clarified during reconciliation. Pairing sufficient keys on one common family preserves the pair of answers; the open combination question concerns differing contexts or admissible families. The preparation's stage-persistence theorem needs nonempty linearly ordered stages and forward-persistent links; ordering occasions alone does not exclude recurrent states.
+
+During this reconciliation, [B3-A03 returned in PR20 at `3249e60`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/3249e6089cd673153286d4f22c29ca9b22ca4c83/COMMISSIONS/B3-A03/identity/README.md). Its five proposed changes to co-reference, token merge, PA-A01, bearer foundations and intended/observed attribution were exposed as **newly returned and awaiting mathematical review**, with immutable links to the received proposals. The reviewed A02 limits and later maintenance remain intact. No lifecycle status changed, no proposed discharge was accepted, and no new record was needed; the total remains 274.
+
+No provisional Lean, runtime code, source archive or mathematical adoption was imported with these record changes. Evidence links for provisional commissions and recovery proof trees use immutable public commits so they work from `main` as well as the research handoff. The historical receipts above remain the detailed mapping evidence; their old record totals and work holds describe their own returns. Outstanding source limitations in those receipts, including unavailable inherited Lean, qualified consumer-source standing and originals identified only by digest, remain qualifications on the corresponding records.
