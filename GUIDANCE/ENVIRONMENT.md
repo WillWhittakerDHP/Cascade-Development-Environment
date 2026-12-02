@@ -60,12 +60,9 @@ toolchain, it says so; it never reuses an incompatible build or index silently.
 
 ## Agents and independence
 
-Start a lead, an independent investigator, a critic and a reviewer as separate sessions on this environment, each
-on its own branch (`work/<commission>/<role>`). Return work as commits on that branch plus a PR; nothing is merged
-automatically.
-- **Case families** are coordinated through the one authoritative ledger snapshot, never through a shared cache or
-  git: the coordinator draws (or hands out branch snapshots) and reconciles (`CascadeLab/docs/PORTABLE_LEDGER.md`).
-- **Earlier mathematics:** `cascadelab dir …`, and `CascadeLab/docs/INHERITANCE_REVIEWER.md`.
+A lead can work in one session. When the commission needs an independent construction or critique, give that contributor the pinned source, the question and a separate session. A contributor editing source can use a branch such as `work/<commission>/<role>`. The lead can bring the findings and repairs back in one PR. An existing critic can also examine inheritance or the relevant register entries.
+
+For a blind case reading, the coordinator sends only the original records and neutral questions. The reader can return a reading privately without opening a branch. One authorized coordinator can reserve distinct batches from the same ledger checkout for investigators and critics who want independent draws. [Ledger procedure](../ledger/README.md) · [Source-bound inheritance tools](../CascadeLab/docs/INHERITANCE_REVIEWER.md)
 
 ## Verification tiers
 
