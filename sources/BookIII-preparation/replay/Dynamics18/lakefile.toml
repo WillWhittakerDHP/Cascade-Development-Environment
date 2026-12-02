@@ -1,0 +1,127 @@
+name = "cascade"
+version = "3.0.0"
+defaultTargets = ["ASI_V3Migration01"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
+
+[[lean_lib]]
+name = "Cascade"
+roots = ["Cascade"]
+
+[[lean_lib]]
+name = "ASI_Cascade_Domain"
+roots = ["ASI_Cascade_Domain"]
+
+[[lean_lib]]
+name = "ASI_V3Migration01"
+roots = ["ASI_Math", "ASI_Interpretations", "ASI_MathDev18", "ASI_Interpretations_MathDev18", "ASI_MathDev17", "ASI_Interpretations_MathDev17"]
+globs = ["ASI_Math", "ASI_Interpretations", "ASI_MathDev18", "ASI_Interpretations_MathDev18", "ASI_MathDev17", "ASI_Interpretations_MathDev17", "ASIMath.+", "ASIInterp.+"]
+
+# Dynamics01 private candidate target (additive; the stanzas above are the accepted V3Migration01 text, unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics01"
+roots = ["ASI_Dynamics01", "ASI_Interpretations_Dynamics01"]
+globs = ["ASI_Dynamics01", "ASI_Interpretations_Dynamics01", "ASIDyn.Dynamics01.Math.+", "ASIDyn.Dynamics01.Interp.+"]
+
+# Dynamics07 private candidate target (additive; every stanza above is unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics07"
+roots = ["ASI_Dynamics07", "ASI_Interpretations_Dynamics07"]
+globs = ["ASI_Dynamics07", "ASI_Interpretations_Dynamics07", "ASIDyn.Dynamics07.Math.+", "ASIDyn.Dynamics07.Interp.+"]
+
+# Dynamics12 private candidate target (additive; every stanza above is unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics12"
+roots = ["ASI_Dynamics12", "ASI_Interpretations_Dynamics12"]
+globs = ["ASI_Dynamics12", "ASI_Interpretations_Dynamics12", "ASIDyn.Dynamics12.Math.+", "ASIDyn.Dynamics12.Interp.+"]
+
+# Dynamics13 private candidate target (additive; every stanza above is unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics13"
+roots = ["ASI_Dynamics13", "ASI_Interpretations_Dynamics13"]
+globs = ["ASI_Dynamics13", "ASI_Interpretations_Dynamics13", "ASIDyn.Dynamics13.Math.+", "ASIDyn.Dynamics13.Interp.+"]
+
+# Dynamics14 private candidate target (additive; every stanza above is unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics14"
+roots = ["ASI_Dynamics14", "ASI_Interpretations_Dynamics14"]
+globs = ["ASI_Dynamics14", "ASI_Interpretations_Dynamics14", "ASIDyn.Dynamics14.Math.+", "ASIDyn.Dynamics14.Interp.+"]
+
+[[lean_lib]]
+name = "ASI_Dynamics02"
+roots = ["ASI_Dynamics02", "ASI_Interpretations_Dynamics02"]
+globs = ["ASI_Dynamics02", "ASI_Interpretations_Dynamics02", "ASIDyn.Dynamics02.+"]
+
+# Dynamics04 private candidate target (additive; every stanza above is the staged seed text, unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics04"
+roots = ["ASI_Dynamics04", "ASI_Interpretations_Dynamics04"]
+globs = ["ASI_Dynamics04", "ASI_Interpretations_Dynamics04", "ASIDyn.Dynamics04.+"]
+
+# Dynamics03 private candidate target (additive; the stanzas above are the accepted V3Migration01 text and the layout-corrected Dynamics01 stanza, unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics03"
+roots = ["ASI_Dynamics03", "ASI_Interpretations_Dynamics03"]
+globs = ["ASI_Dynamics03", "ASI_Interpretations_Dynamics03", "ASIDyn.Dynamics03.Math.+", "ASIDyn.Dynamics03.Interp.+"]
+
+# Dynamics06 private candidate target (additive; every stanza above is the staged combined seed text, unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics06"
+roots = ["ASI_Dynamics06", "ASI_Interpretations_Dynamics06"]
+globs = ["ASI_Dynamics06", "ASI_Interpretations_Dynamics06", "ASIDyn.Dynamics06.+"]
+
+# Dynamics10 private candidate target (additive; every stanza above is the staged Dynamics06 combined seed text, unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics10"
+roots = ["ASI_Dynamics10", "ASI_Interpretations_Dynamics10"]
+globs = ["ASI_Dynamics10", "ASI_Interpretations_Dynamics10", "ASIDyn.Dynamics10.+"]
+
+# Dynamics11 private candidate target (additive; every stanza above is the Dynamics01 relocation text, unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics11"
+roots = ["ASI_Dynamics11", "ASI_Interpretations_Dynamics11"]
+globs = ["ASI_Dynamics11", "ASI_Interpretations_Dynamics11", "ASIDyn.Dynamics11.Math.+", "ASIDyn.Dynamics11.Interp.+"]
+
+# Dynamics15 private candidate target (additive; every stanza above is unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics15"
+roots = ["ASI_Dynamics15", "ASI_Interpretations_Dynamics15"]
+globs = ["ASI_Dynamics15", "ASI_Interpretations_Dynamics15", "ASIDyn.Dynamics15.Math.+", "ASIDyn.Dynamics15.Interp.+"]
+
+# Dynamics16 private candidate target (additive; every stanza above is unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics16"
+roots = ["ASI_Dynamics16", "ASI_Interpretations_Dynamics16"]
+globs = ["ASI_Dynamics16", "ASI_Interpretations_Dynamics16", "ASIDyn.Dynamics16.Math.+", "ASIDyn.Dynamics16.Interp.+"]
+
+# Dynamics17 private candidate target (additive; every stanza above is unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics17"
+roots = ["ASI_Dynamics17", "ASI_Interpretations_Dynamics17"]
+globs = ["ASI_Dynamics17", "ASI_Interpretations_Dynamics17", "ASIDyn.Dynamics17.Math.+", "ASIDyn.Dynamics17.Interp.+"]
+
+# Dynamics18 private assembly target (additive; every stanza above is unchanged).
+[[lean_lib]]
+name = "ASI_Dynamics18"
+roots = ["ASI_Dynamics18", "ASI_Interpretations_Dynamics18"]
+globs = ["ASI_Dynamics18", "ASI_Interpretations_Dynamics18", "ASIDyn.Dynamics18.Math.+", "ASIDyn.Dynamics18.Interp.+"]
+
+# Book III replay target (additive; every stanza above is the historical text, unchanged).
+# The new-mathematics modules of the Book III research project that use only historical declarations,
+# elaborated against this unchanged tree.  Generated by ../../tools/make_replay.py.
+[[lean_lib]]
+name = "BookIIIReplay"
+srcDir = "bookiii_replay"
+roots = ["BookIIIReplay"]
+globs = ["BookIIIReplay", "BookIII.+"]
+
+# Book III continuation (second pass): new consumers of historical declarations, elaborated against this
+# unchanged tree.  Additive; every stanza above is unchanged.
+[[lean_lib]]
+name = "BookIIIHist"
+srcDir = "bookiii_hist"
+roots = ["BookIIIHist"]
+globs = ["BookIIIHist", "BookIIIHist.+"]

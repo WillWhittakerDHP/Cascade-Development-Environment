@@ -1,0 +1,27 @@
+# Cascade Book III (research) — state, time and history.
+#
+# A downstream Lake project over the supplied Books I–II second assembly (30 November 2026), which is taken
+# unmodified from `../basis/assembly/NATIVE/LEAN` (package `cascade`).  Lean 4.35.0 (`lean-toolchain`);
+# Mathlib at the assembly's pin (`lake-manifest.json`).
+#
+# Libraries:
+#   ASISource — historical ASI modules that do not import the pre-assembly `Cascade` monolith, byte for byte
+#               (`historical/`; identities in `../verification/SOURCE_IDENTITY.txt`).
+#   BookIII   — the research library.  `BookIII.Source.*` are verbatim excerpts of historical declarations;
+#               everything else is new.  The entry `BookIII` imports every claimed result.
+name = "bookiii"
+defaultTargets = ["ASISource", "BookIII"]
+
+[[require]]
+name = "cascade"
+path = "../basis/assembly/NATIVE/LEAN"
+
+[[lean_lib]]
+name = "ASISource"
+srcDir = "historical"
+globs = ["ASIMath.+", "ASIDyn.+"]
+
+[[lean_lib]]
+name = "BookIII"
+roots = ["BookIII"]
+globs = ["BookIII", "BookIII.+"]

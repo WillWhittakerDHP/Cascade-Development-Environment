@@ -18,7 +18,7 @@ The three Lean probes and findings under `evidence/` are byte copies from the cl
 
 The original `B3-A01-STATE-2026-12-01` assignment is `COMMISSION.md` (SHA-256 `b1c33ef2393fc2bf86b5da0d8f35f58306f53de2fd7c92d62f0cd5dcd47f931b`) in the original handoff (ZIP `8cae0d4773a758933bc343d83393f7d40584e4c08cc22604acebc933d3736848`). It asked for rival definitions, a source-faithful Harel comparison, non-circular supply, executable discrimination, independent families and criticism. [STATE.md](STATE.md) sets the first return around one comparison of rival accounts. Its research map retains the wider questions for use where they bear on that comparison or in a later commission.
 
-The attached preparation and the copy inside the original handoff have the same SHA-256, `7786b666a504c8c890c806f20a19df3fda4efbfe0b67e2a4e7c3ca516ed7a03d`. The following are sufficient reading inputs for this assignment and can be opened directly in GitHub.
+The attached preparation and the copy inside the original handoff have the same SHA-256, `7786b666a504c8c890c806f20a19df3fda4efbfe0b67e2a4e7c3ca516ed7a03d`. The [complete pre-Phase A Lean project](../../sources/BookIII-preparation/README.md) includes all 55 Book III modules, their original Second Assembly dependency, and the separate historical replay project. The guide identifies the limited edits for public case confidentiality and gives the Lake commands. The following readings are entry points for this assignment.
 
 | Read here | Relation to the original |
 |---|---|
