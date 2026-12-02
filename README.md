@@ -10,6 +10,8 @@ Cascade is a cumulative mathematical theory. This repository holds its reproduci
 
 The mathematical baseline is **locked N-r2 of Books I–II**, identified by the [foundation receipt](COMMISSIONS/B3-A01/FOUNDATION_LOCK.md). Research may expose missing foundations and propose consequential changes to either book. The original archive remains intact for comparison; mathematical adoption and a major Phase B assembly remain decisions for Will.
 
+**Current discussion:** Will's [state-through-interfaces proposal](RESEARCH/records/R-20261202-state-through-interfaces.md) enriches the next question with passive and hidden conditions, exterior evidence, and whole conditions composed from differently typed parts. The [review's recommendation](COMMISSIONS/B3-A04/REVIEW.md#ranked-next-questions) incorporates it.
+
 ## Find what you need
 
 | Purpose | Start here |
