@@ -5,6 +5,7 @@ status = "open"
 targets = ["Book III"]
 sources = ["CascadeLab/docs/MATH_RETURN.md O-3 (T3) (repository commit 7947b53; Lab 1.0.0 manifest 4789a058…)"]
 aliases = ["CL-01:O-3:T3"]
+related = ["R-20261202-b3-pa-d01-answer-partition-observation-partition"]
 +++
 # Rival log semantics as Book III discriminators
 

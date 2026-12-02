@@ -16,9 +16,7 @@ packets or bank archive. Exposure records and narratives must not live in materi
 
 ## One writable lineage: check out, work, return
 
-1. **Check out (Owner or coordinator):** set `writer:` in `CURRENT_HEAD.txt` to the commission/participant and UTC
-   time, then give that session the bank archive and the current snapshot (attach both to the session; a session with
-   the Drive connector may instead download them — small JSON only in practice).
+1. **Check out (Owner).** Record the authorized writer and UTC time in `CURRENT_HEAD.txt` and give that session the frozen archive and current snapshot. Within that checkout, the coordinator can reserve separate batches for investigators and critics and deliver blind packets to their readers. The Owner checks the ledger back in once the coordinator returns it.
 2. **Restore once** (session):
    ```sh
    python3 -I -B CascadeLab/bin/cascadelab bank restore SNAPSHOT.json "$CASCADE_HOME/bank" \
@@ -44,11 +42,10 @@ mutual exclusion. See `CascadeLab/docs/PORTABLE_LEDGER.md`.
 
 ## What is demonstrated, and what is not
 
-- Demonstrated on **synthetic** ledgers only (CL-03 acceptance sessions; CL-04 two-context test in
+- Demonstrated on **synthetic** ledgers (CL-03 acceptance sessions; CL-04 two-context test in
   `COMMISSIONS/CL-04/CLOSEOUT.md`): handoff/restore, refusal of a wrong head and of an edited snapshot, old copy
   refusing mutation after handoff, branch/reconcile, `duplicate_authority` on a double restore.
 - The real snapshot and frozen archive were retrieved from the restricted store and validated together. No draws were made.
-  not evidence of the real store's accessibility.
 - The three history gaps (D1/D2 opened, refuted recorder draws; D3's frozen registration/reservations; the Mac history
   after 2026-11-18) remain open. Every real draw is exploratory; never call a new challenge D3 or open a potentially
   reserved D3 narrative. If a maintained `collection.json` is supplied, use `bank history-evidence` and a *different*

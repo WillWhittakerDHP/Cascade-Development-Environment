@@ -1,0 +1,19 @@
++++
+id = "R-20261202-n-live-s1-suppliers-beyond-finite-tables"
+kind = "idea"
+status = "open"
+targets = ["Book I", "Book II"]
+sources = ["N return DETACHED/LIVE_MATHEMATICS.md (sha256 914122ae…d973; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), §3, row S1"]
+aliases = ["N:LIVE_MATHEMATICS:S1"]
+related = ["R-20261202-n-obl-org-carrier"]
++++
+# Suppliers beyond finite tables (N live S1)
+
+**Original row:** N `LIVE_MATHEMATICS.md` §3 (Reference and suppliers (Book I §3, Book II §2, §9)), `S1` · Suppliers beyond finite tables (Q).
+
+Which deciders over unbounded vocabularies — a presentation's completions
+read as suppliers — admit exact procedures?  *Next:* the supplier of one completion (constituent = owned through
+containment; reaches = bounded walk), with its reference questions reduced to its tabulation; then whether positive
+questions over the family of completions are decided at the sandwich ends.
+
+Standing: carried from N's detached working register; anchors were checked against the N candidate by N's own `anchors.txt`. Not a new result.

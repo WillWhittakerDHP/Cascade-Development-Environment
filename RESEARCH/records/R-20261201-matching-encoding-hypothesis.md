@@ -5,6 +5,7 @@ status = "open"
 targets = ["Book II", "execution"]
 sources = ["CascadeLab/docs/MATH_RETURN.md O-3 (T2) (repository commit 7947b53; Lab 1.0.0 manifest 4789a058…)"]
 aliases = ["CL-01:O-3:T2"]
+related = ["R-20261202-n-obl-org-edge"]
 +++
 # State the encoding hypothesis when `Matching` is written as a first-order sentence
 

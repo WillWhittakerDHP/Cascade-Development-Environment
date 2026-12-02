@@ -2,15 +2,22 @@
 id = "R-20261201-n-obl-time"
 kind = "obligation"
 status = "open"
-targets = ["Book III", "Book II"]
-sources = ["CL-04 packet INPUTS/HISTORICAL_INHERITANCE_AND_FRONTIER.md (sha256 4d73dcea…d50b), section 'N is now stronger…'; ORIGINAL ROW NOT RECOVERED: N return DETACHED/OBLIGATIONS.md entry TIME (closeout BOOK_III_CARRY_FORWARD/OBLIGATIONS.md)", "Gen 9 recovery cea985d0b9ab17075c0abd266d73eba9daf8d266, RESEARCH/gen9-recovery/records/C/G9R-C-21-order-and-state-index-must-be-added.md", "Gen 9 recovery cea985d0b9ab17075c0abd266d73eba9daf8d266, RESEARCH/gen9-recovery/records/D/G9R-D-09-time-order-recurrence-and-state-index.md"]
+targets = ["Book III", "later subject", "Book II"]
+sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry TIME", "Gen 9 recovery cea985d0b9ab17075c0abd266d73eba9daf8d266, RESEARCH/gen9-recovery/records/C/G9R-C-21-order-and-state-index-must-be-added.md", "Gen 9 recovery cea985d0b9ab17075c0abd266d73eba9daf8d266, RESEARCH/gen9-recovery/records/D/G9R-D-09-time-order-recurrence-and-state-index.md"]
 aliases = ["N:OBLIGATIONS:TIME"]
+related = ["R-20261202-b3-pa-c03-temporal-scope-instant-side", "R-20261202-b3-pa-c05-clocks-several-unanchored-dating"]
 +++
-# Traces of supply are not a clock
+# Occasions and temporal qualification (N obligation TIME)
 
-Per the intake, N's obligation TIME separates traces of supply from a clock. A temporal claim built on supply order needs a separate clock or explicit order semantics.
+**Original row:** N `OBLIGATIONS.md` `TIME` · Occasions and temporal qualification (X).
 
-**Source qualification:** only the intake's one-line description is available; the original row's wording, scope and evidence were not recovered. Replace this summary with the original row when `OBLIGATIONS.md` is supplied (see `RESEARCH/MIGRATION.md`).
+*Originals:* FO OT; LBO OS-02. *Contract shape.*  Occasion-indexed interpretations with a translation into the question interface or a conservative
+extension; reports at different occasions are not contradictions by label identity. *Present relevance.*  Transitions appear only as supplied expansion contracts (`Cascade.Family.Fitting`); supply acts
+have traces (`field_trace`) but no clock.
+
+Standing: carried from N's detached working register (not native mathematics); every status is that of the Version N candidate. Older originals named here (FO, LBO, FR, OQ, BB, ADD) were not supplied with N.
+
+Reconciliation (CL-05): this record previously held only the CL-04 intake's one-line summary; it now carries the original row.
 
 Compare a cycle in observed readings with recurrence of the same hidden state. When combining warranted links from different occasions, mark the occasion and justify a common history.
 
