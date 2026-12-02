@@ -1,6 +1,6 @@
 # B3-A04 — Harel configurations as conditions of a bearer
 
-**Proposed Phase A commission for discussion with Will.** Research base: `d2eb294317b5df85b6358e3370ce1619e3bfd6cb`, the verified B3-A03 return. This proposal branch adds its [reviewed limits](../B3-A03/REVIEW.md) and this brief. The foundation is locked [N-r2](../B3-A01/FOUNDATION_LOCK.md); use the [research setup](../B3-A01/R2_SETUP.md) and [Phase A advice](../../GUIDANCE/PHASE_A.md). The adopted source remains unchanged.
+**Issued 2026-12-02. Will approved this brief and its questions/scope.** Start from the `research/b3-a04-harel-state` handoff, pin its commit, and create a work branch; return a PR targeting that handoff. Research base: `d2eb294317b5df85b6358e3370ce1619e3bfd6cb`, the verified B3-A03 return, with its [reviewed limits](../B3-A03/REVIEW.md). The foundation is locked [N-r2](../B3-A01/FOUNDATION_LOCK.md); use the [research setup](../B3-A01/R2_SETUP.md) and [Phase A advice](../../GUIDANCE/PHASE_A.md). The adopted source remains unchanged.
 
 Will asks whether we are adequately examining Harel's established work on state in higraphs. His broader question concerns what operations make simultaneous state meaningful for a bearer.
 
