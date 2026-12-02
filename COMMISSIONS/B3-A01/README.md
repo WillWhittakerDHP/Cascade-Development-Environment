@@ -13,4 +13,4 @@ The Owner asked what Books I and II already let us say about state, what Harel c
 
 **What happens at the state return.** The first investigation asks when the available observations distinguish two proposed states of the same organized bearer. Two rival accounts, a decisive comparison and an independent challenge give the Owner and commissioner a basis for choosing the next Phase A question. The wider research map stays available. Entering Phase B requires a separate discussion.
 
-[Sources, exact pins and prepared research](SOURCES.md) · [Environment entry point](../../README.md)
+[Complete pre-Phase A Lean sources and build instructions](../../sources/BookIII-preparation/README.md) · [Sources, exact pins and prepared research](SOURCES.md) · [Environment entry point](../../README.md)
