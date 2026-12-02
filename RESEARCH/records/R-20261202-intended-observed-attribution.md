@@ -3,7 +3,7 @@ id = "R-20261202-intended-observed-attribution"
 kind = "opportunity"
 status = "open"
 targets = ["Book I", "Book II", "Book III", "cross-book"]
-sources = ["Will, B3-A01 Phase A design discussion, 2026-12-02, on intended and observable blob-and-edge structures, supplied conditions, the Lean analogy and bearer types", "B3-A01 crossed-layout and valve probes, 200581c677d60cc3a467995a7f08328b03035c5f", "Locked N-r2 Book I §§2–3, 6, 14 and Book II §§2, 6", "B3-A02 Phase A return, 599b2a463fcc63cbd3cee33917dac87a3d9702f8, COMMISSIONS/B3-A02/attribution (provisional, on N-r2)"]
+sources = ["Will, B3-A01 Phase A design discussion, 2026-12-02, on intended and observable blob-and-edge structures, supplied conditions, the Lean analogy and bearer types", "B3-A01 crossed-layout and valve probes, 200581c677d60cc3a467995a7f08328b03035c5f", "Locked N-r2 Book I §§2–3, 6, 14 and Book II §§2, 6", "B3-A02 Phase A return, 599b2a463fcc63cbd3cee33917dac87a3d9702f8, COMMISSIONS/B3-A02/attribution (provisional, on N-r2)", "B3-A03 Phase A return, COMMISSIONS/B3-A03/identity on branch research/b3-a03-work (provisional, on N-r2; PR against research/b3-a03-candidate-identity)"]
 related = ["R-20261202-bearer-degrees-of-freedom", "R-20261202-n-obl-supply", "R-20261202-n-live-s3-question-relative-fidelity-supplied", "R-20261202-b3-pa-d01-answer-partition-observation-partition", "R-20261202-b3-pa-e04-correction-subject-organization", "R-20261202-n-obl-type", "R-20261201-four-value-readings"]
 +++
 # Comparing intended and observed attributions to one bearer
@@ -21,3 +21,10 @@ What licenses the comparison? Identify the proposed subject, time, attributed ki
 The supplier-locality result makes an absent candidate's proposed organization invisible to the tested native reference-formula semantics. An auxiliary encoding can preserve the intended content, and broader family/signature constructions are not excluded by that result. How to attribute and compare intended, actual, observable and warranted organization remains open.
 
 **Current dependency.** [B3-A03](../../COMMISSIONS/B3-A03/README.md) investigates the identification needed to treat independently introduced intended and actual claims as concerning one candidate, and what happens when that identification is revised. It does not presume the role labels alone establish a common subject.
+
+**Evidence from B3-A03 (provisional).** [Return](../../COMMISSIONS/B3-A03/identity/README.md). Role labels alone do not make a plan's claim and an observer's claim concern one subject.
+
+- **With the identification.** Given a sourced identification of the plan's handle with the observer's, intended presence and reported absence yield a determined, nonempty discrepancy about one absent subject.
+- **Without it.** Withdrawing the identification reopens the plan-side question while the observer's determination stays at its own handle.
+- **What agrees under identification.** Whether intended content must agree across identified handles depends on its reading. Read *de re*, a plan's call is subject-level and must agree. Read as what the plan lists under its own entries, it is label-level, and two entries may disagree about one subject (`agreement_is_per_kind`). This is a concrete instance of the supplied meaning this entry asks about.
+- **Still stipulated.** The report semantics remain stipulated, with no observation model or record warrant. Intended and observed *organization* is the proposed next test, where the two readings may fall on opposite sides.

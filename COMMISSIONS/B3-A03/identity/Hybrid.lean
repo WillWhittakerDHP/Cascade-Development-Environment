@@ -22,7 +22,16 @@ token: tying α to token 1 and β to token 2 would build their distinctness into
 
 The anchor is description `0`, whose only candidate is bearer `0`.  Its cross-case identity, and the
 reading of descriptions `1` and `2` as the same handles in every case, are supplied, as they are for
-the abstract designation account's handles.
+the abstract designation account's handles.  So is the token supply: each handle description lists
+as many bearer tokens as there can be distinct present subjects (here two); with fewer, coupling 3
+would force an identification.
+
+**Scope.**  This is a two-handle instance; no theorem relates it to the abstract `Flags` bridge for
+`n` handles.  Native co-reference supplies transitivity of identity only for *present* subjects;
+for three or more handles, absent subjects need explicit triangle couplings
+(`CriticProbe.intransitive_absent_admitted`, `CriticProbe.transitive_when_present`).  Only existence
+and identity are linked to native reference: the anchor's `sA` flag is not coupled to the native
+attribute of the referent (`CriticProbe.hybrid_attribute_disconnect`).
 -/
 
 namespace CascadeResearch.IdentityHybrid

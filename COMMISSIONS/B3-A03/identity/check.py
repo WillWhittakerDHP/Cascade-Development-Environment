@@ -5,13 +5,16 @@ Re-derives, by enumeration over three handles and two Boolean degrees of freedom
 
 1. the coupled flag assignments are exactly the views of designation cases;
 2. the bridge: for every set of at most three claims, the anchor family is the view-image of the
-   designation family (hence every revision by deleting claims commutes);
+   designation family (hence every revision by deleting claims commutes), both with every kind
+   subject-level and with `called` handle-level;
 3. every uncoupled flag assignment satisfies some list of at most three claims that no designation
    case satisfies;
 4. dropping congruence for `present` changes the worked inquiry's field for "is α present?";
 5. the worked inquiry: accepted, withdrawn, corrected;
 6. merging β into α: inquiries with equal merged record and equal accepted family whose withdrawals
-   differ, counted over all 2-handle inquiries of three sourced claims.
+   differ, counted over all 2-handle inquiries of three sourced claims;
+7. agreement is per kind: "plan lists α, not β; α is β" is inconsistent de re, consistent at the
+   plan's labels, and merging empties the latter.
 
 It re-implements the construction's own definitions, so it checks their arithmetic and the
 generality of the bridge on this finite range, not whether the anchor is the strongest rival.
@@ -35,21 +38,37 @@ def partitions(n):
     yield from go([], 0)
 
 
-def cases(handles=HANDLES):
-    """Designation cases up to subject relabelling; only designated subjects matter at handle level."""
+ALL = KINDS
+
+
+def cases(handles=HANDLES, sub=ALL):
+    """Designation cases up to subject relabelling; only designated subjects matter at handle level.
+    Subject-level kinds (`sub`) take values at subjects, the others at handles."""
     out = []
+    hk = [k for k in KINDS if k not in sub]
     for sigma in partitions(len(handles)):
         subs = sorted(set(sigma))
-        for vals in product((False, True), repeat=len(KINDS) * len(subs)):
-            v = {(k, s): vals[i * len(subs) + j] for i, k in enumerate(KINDS) for j, s in enumerate(subs)}
-            out.append((sigma, v))
+        for vals in product((False, True), repeat=len(sub) * len(subs) + len(hk) * len(handles)):
+            v, i = {}, 0
+            for k in sub:
+                for s_ in subs:
+                    v[(k, "s", s_)] = vals[i]; i += 1
+            for k in hk:
+                for h in handles:
+                    v[(k, "h", h)] = vals[i]; i += 1
+            out.append((sigma, v, tuple(sub)))
     return out
 
 
+def at(c, k, h):
+    sigma, v, sub = c
+    return v[(k, "s", sigma[h])] if k in sub else v[(k, "h", h)]
+
+
 def view(c, handles=HANDLES):
-    sigma, v = c
+    sigma = c[0]
     same = tuple(sigma[h] == sigma[g] for h in handles for g in handles)
-    val = tuple(v[(k, sigma[h])] for k in KINDS for h in handles)
+    val = tuple(at(c, k, h) for k in KINDS for h in handles)
     return (same, val)
 
 
@@ -88,9 +107,9 @@ def claims(handles=HANDLES):
 
 
 def satD(c, k):
-    sigma, v = c
+    sigma = c[0]
     if k[0] == "attr":
-        return v[(k[2], sigma[k[1]])] == k[3]
+        return at(c, k[2], k[1]) == k[3]
     if k[0] == "same":
         return sigma[k[1]] == sigma[k[2]]
     return sigma[k[1]] != sigma[k[2]]
@@ -113,17 +132,19 @@ def main():
     print(f"1. coupled flags = views of cases: {len(coupled_set)} of {len(FL)} flag assignments")
 
     CL = claims()
-    satD_of = {k: {view(c) for c in C if satD(c, k)} for k in CL}
-    satA_of = {k: {F for F in coupled_set if satA(F, k)} for k in CL}
-    assert all(satD_of[k] == satA_of[k] for k in CL)
-    n_sets = 0
-    for r in range(0, 4):
-        for ks in combinations(CL, r):
-            fd = {view(c) for c in C if all(satD(c, k) for k in ks)}
-            fa = {F for F in coupled_set if all(satA(F, k) for k in ks)}
-            assert fd == fa, ks
-            n_sets += 1
-    print(f"2. bridge: anchor family = view-image of designation family for all {n_sets} claim sets of size <= 3")
+    for sub in (ALL, ("present",)):
+        Cs = cases(sub=sub)
+        cs = {F for F in FL if coupled(F, cong_kinds=sub)}
+        assert {view(c) for c in Cs} == cs
+        n_sets = 0
+        for r in range(0, 4):
+            for ks in combinations(CL, r):
+                fd = {view(c) for c in Cs if all(satD(c, k) for k in ks)}
+                fa = {F for F in cs if all(satA(F, k) for k in ks)}
+                assert fd == fa, (sub, ks)
+                n_sets += 1
+        print(f"2. bridge (subject-level kinds {sub}): {len(cs)} coupled = views; "
+              f"anchor family = view-image for all {n_sets} claim sets of size <= 3")
 
     designation_sat = {}
     for r in (1, 2, 3):
@@ -145,9 +166,9 @@ def main():
     def field(fam, q):
         return {q(c) for c in fam}
 
-    pres = lambda c: c[1][("present", c[0][alpha])]
-    presb = lambda c: c[1][("present", c[0][beta])]
-    conf = lambda c: c[1][("called", c[0][alpha])] == c[1][("present", c[0][alpha])]
+    pres = lambda c: at(c, "present", alpha)
+    presb = lambda c: at(c, "present", beta)
+    conf = lambda c: at(c, "called", alpha) == at(c, "present", alpha)
     same = lambda c: c[0][alpha] == c[0][beta]
     full, noid = {0, 1, 2}, {0, 1}
 
@@ -180,7 +201,7 @@ def main():
     attrs2 = [("attr", h, k, b) for h in H2 for k in KINDS for b in (False, True)]
     ident = (2, ("same", 0, 1))
     C2 = cases(H2)
-    key = lambda fam: frozenset((c[0], tuple(sorted(c[1].items()))) for c in fam)
+    key = lambda fam: frozenset((c[0], tuple(sorted(c[1].items(), key=repr))) for c in fam)
     groups = {}
     for a1, a2 in product(attrs2, repeat=2):
         Q = [(0, a1), (1, a2), ident]
@@ -191,6 +212,12 @@ def main():
     bad = sum(1 for v in groups.values() if len(v) > 1)
     assert bad > 0
     print(f"6. merge: {bad} of {len(groups)} (merged record, accepted family) classes contain inquiries that withdraw the identification differently")
+    listing = [(0, ("attr", 0, "called", True)), (0, ("attr", 1, "called", False)), (2, ("same", 0, 1))]
+    de_re = [c for c in cases(H2) if all(satD(c, k) for s, k in listing)]
+    plan = [c for c in cases(H2, sub=("present",)) if all(satD(c, k) for s, k in listing)]
+    merged = [c for c in cases(H2, sub=("present",)) if all(satD(c, rename(k)) for s, k in listing)]
+    assert not de_re and plan and not merged
+    print(f"7. per kind: listing inquiry de re {len(de_re)} cases, plan-level {len(plan)} cases, plan-level merged {len(merged)}")
     print("all checks passed")
 
 
