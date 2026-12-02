@@ -1,0 +1,22 @@
++++
+id = "R-20261202-b3-pa-e04-correction-subject-organization"
+kind = "obligation"
+status = "open"
+targets = ["Book III"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E04"]
+aliases = ["BookIII:PA-E04"]
+requires = ["R-20261202-b3-pa-a01-subject-claim-candidate-referents", "R-20261202-b3-pa-b01-organization-alternatives-inside-inquiry", "R-20261202-b3-pa-e03-correction-act-changes"]
++++
+# Correction of subject or of organization (Book III PA-E04)
+
+**Original row:** Book III register `PA-E04` · Correction of subject or of organization. **Standing in the source:** open. **Depends on:** PA-E03, PA-A01, PA-B01.
+
+**Question.** What changes when a correction says the entry was about a different subject, or that the subject is organized differently from what the inquiry assumed?
+
+**Remaining obligation.** (a) Correction of subject as a change of the entry's referent: the entry's constraint moves from one candidate's cases to another's; the old subject's field reopens as far as this entry narrowed it. State it on the sum-over-organizations family. (b) Correction of organization as removal of some organization alternatives or replacement of the supplied organization: the whole-level question's meaning may change with it (PA-A02), so the as-of verdicts before and after may be answers to different questions; say which partition each uses (PA-E08). (c) Distinguish correcting the organization (it was always so) from reporting a reorganization (it became so): the second is PA-E09.
+
+**Discriminator.** An entry attributed to candidate X is corrected to candidate Y, where X and Y are differently organized and the whole-level question has different interpretations on them. The field for X must return to what the other entries leave; the field for Y narrows; and the earlier determined answer about X must be recoverable as 'warranted then, on that attribution'.
+
+**Source IDs (as given).** Whole-condition questions: RC-subject; Register supplements: corr-organization
+
+Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.

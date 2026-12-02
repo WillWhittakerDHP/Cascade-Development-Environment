@@ -5,6 +5,7 @@ status = "deferred"
 targets = ["Book II", "Book III"]
 sources = ["N closeout FINDINGS_FOR_ADJUDICATION.md C1, via the CL-04 packet copy INPUTS/N_CLOSEOUT_FINDINGS.md (sha256 f0a21b9e…3c38); closeout return archive identity not supplied to CL-04"]
 aliases = ["N-closeout:C1"]
+related = ["R-20261202-n-live-p1-dprime-decided-membership-classification", "R-20261202-n-obl-cell-scope"]
 disposition = "Awaiting the Owner's adjudication in the separate N repair; locked N is unchanged and this register does not authorize a repair."
 +++
 # Book II §3.3 remedy is not faithful for several bearers

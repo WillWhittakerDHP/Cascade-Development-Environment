@@ -2,17 +2,21 @@
 id = "R-20261201-correlated-supply-without-listing"
 kind = "idea"
 status = "open"
-targets = ["Book II", "Book I"]
-sources = ["CascadeLab/INVESTIGATIONS/briefs/T2_BookII.md 'Goal' (frozen CL-01 brief; Lab 1.0.0) citing N's LIVE_MATHEMATICS `S2` (and `E3` for implication constraints); ORIGINAL ROWS NOT RECOVERED: N return DETACHED/LIVE_MATHEMATICS.md S2, E3"]
+targets = ["Book I", "Book II"]
+sources = ["N return DETACHED/LIVE_MATHEMATICS.md (sha256 914122ae…d973; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), §3, row S2", "CascadeLab/INVESTIGATIONS/briefs/T2_BookII.md 'Goal' (frozen CL-01 brief; Lab 1.0.0), which cites S2 and E3"]
 aliases = ["N:LIVE_MATHEMATICS:S2"]
-related = ["R-20261201-n-oq-edge-element-meaning"]
+related = ["R-20261201-n-oq-edge-element-meaning", "R-20261202-n-live-e3-beyond-implication-constraints", "R-20261202-n-obl-org-varying"]
 +++
-# Presenting correlated supply without listing
+# Correlated supplier families without listing (N live S2)
 
-As cited by the frozen T2 brief, N's live register asks how correlated supply can be presented without listing every
-admissible combination (`S2`), with `E3` concerning implication constraints. T2's variant VK (a known tuple plus
-implication constraints `conn(x,y) → conn(y,f(y))`) is one bounded instance of that question; it settles nothing in
-general.
+**Original row:** N `LIVE_MATHEMATICS.md` §3 (Reference and suppliers (Book I §3, Book II §2, §9)), `S2` · Correlated supplier families without listing (Q).
 
-**Source qualification:** only the brief's one-line citation is available. Replace with the original rows when
-`LIVE_MATHEMATICS.md` is supplied; `E3` may be a separate issue and is not merged here.
+Intervals vary entries independently; correlations need
+listing or constraints. *Next:* transfer the implication class (E3) to atom intervals; keep an exclusive-alternatives
+countermodel (`Cascade.Examples.SuppliedLanding.union_agrees`, `combination_union_differs`).
+
+Standing: carried from N's detached working register; anchors were checked against the N candidate by N's own `anchors.txt`. Not a new result.
+
+Evidence: the CL-01/CL-02 T2 variant VK (a known tuple plus implication constraints `conn(x,y) → conn(y,f(y))`) is one bounded instance; it settles nothing in general.
+
+Reconciliation (CL-05): the CL-04 record was built from the T2 brief's citation only; it now carries the original row. `E3` is a separate row (linked), not merged.
