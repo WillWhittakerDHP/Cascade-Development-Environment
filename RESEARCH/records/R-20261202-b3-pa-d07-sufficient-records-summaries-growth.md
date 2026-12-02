@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-d07-sufficient-records-summaries-growth"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-D07"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-D07", "Managing reviews of B3-A05 and B3-A06 and substantial parallel commissions B3-A07–A10, 2026-12-02; COMMISSIONS/B3-REOPENED/README.md and FINDINGS.md (research, not adoption)"]
 aliases = ["BookIII:PA-D07"]
 requires = ["R-20261202-b3-pa-c03-temporal-scope-instant-side", "R-20261202-b3-pa-d01-answer-partition-observation-partition"]
 +++
@@ -20,3 +20,8 @@ requires = ["R-20261202-b3-pa-c03-temporal-scope-instant-side", "R-20261202-b3-p
 **Source IDs (as given).** Book III open mathematics: O6, O7; Gen 9 queue: 37; Gen 9 intake: D; Book III crosswalk: Q37a, Q37b, Q37c, Q37d; 34-parent reconciliation: D22; Child residual: G57, DEF-II.7-II.9-components
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+
+## Substantial continuation issued, December 2, 2026
+
+The [A06 review](../../COMMISSIONS/B3-A06/REVIEW.md) preserves exact conditioned-lumpability for one-step view updates. Separate transition lumpability and recognition are sufficient, not necessary for the composite. A summed budget can make a position set insufficient; it need not do so when its residual information is recoverable from the set. [A09](../../COMMISSIONS/B3-A09/README.md) and [A10](../../COMMISSIONS/B3-A10/README.md) connect this to existing History/TransportCriterion and Keyed mathematics, future experiments, revision and as-of questions. No unique universal smallest record is presumed. The [shared reopening](../../COMMISSIONS/B3-REOPENED/README.md) preserves the parent question and identifies the exact research sources. This update neither closes the record nor adopts the mathematics.
