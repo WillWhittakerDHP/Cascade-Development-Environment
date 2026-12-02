@@ -61,6 +61,8 @@ Keep a short resolved/retired record (or an alias/redirect) when it has historic
 
 ## Find useful work without reading the entire history
 
+For Book III Phase A, start with Will's [foundation hypothesis about what a candidate bearer can bear](records/R-20261202-bearer-degrees-of-freedom.md). It connects the possible reconstruction of Books I and II to [intended and observed attributions](records/R-20261202-intended-observed-attribution.md) and [state formation and composition](records/R-20261202-state-formation-operations.md).
+
 From the repository root, the small read-only Python 3.11+ standard-library helper reads the Markdown records directly:
 
 ```sh
