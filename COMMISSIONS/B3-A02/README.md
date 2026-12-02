@@ -1,5 +1,7 @@
 # B3-A02 · What must an attribution preserve?
 
+**Research return available.** The [designation and attribution return](attribution/README.md) and [independent critique](attribution/CRITIC.md) are provisional Phase A evidence from [PR #17](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/17), at `599b2a463fcc63cbd3cee33917dac87a3d9702f8`. The current commission is [B3-A03 — What makes two attributions concern the same candidate?](../B3-A03/README.md), which gives the reviewed scope and next question. The original B3-A02 brief follows.
+
 **Issued by Will on December 2, 2026. Phase A research on locked N-r2.** Build a worked account of attribution and test what it preserves when an inquiry is revised or a state description is used again. Return a new research PR for discussion with Will. This authorizes downstream definitions, proofs, experiments and proposed reconstruction; adoption of changes to the locked books and Phase B assembly remain separate decisions.
 
 ## Start here

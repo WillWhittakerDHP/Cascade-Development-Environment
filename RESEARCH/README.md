@@ -63,6 +63,8 @@ Keep a short resolved/retired record (or an alias/redirect) when it has historic
 
 For Book III Phase A, start with Will's [foundation hypothesis about what a candidate bearer can bear](records/R-20261202-bearer-degrees-of-freedom.md). It connects the possible reconstruction of Books I and II to [intended and observed attributions](records/R-20261202-intended-observed-attribution.md) and [state formation and composition](records/R-20261202-state-formation-operations.md).
 
+The current [B3-A03 commission](../COMMISSIONS/B3-A03/README.md) takes up the [subject and co-reference obligation, PA-A01](records/R-20261202-b3-pa-a01-subject-claim-candidate-referents.md): what supplies candidate identification, and what survives a sourced revision. The provisional B3-A02 evidence remains scoped in the linked records; this focused investigation leaves the broader organization and state questions live.
+
 From the repository root, the small read-only Python 3.11+ standard-library helper reads the Markdown records directly:
 
 ```sh
