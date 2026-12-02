@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fetch CascadeRuntime artifacts from this repository's PRIVATE release and verify them before use.
+# Fetch CascadeRuntime artifacts from this repository's release and verify them before use.
 # usage: scripts/fetch-runtime.sh [--minimal|--full] DEST_DIR      (default --minimal)
 #        scripts/fetch-runtime.sh --from-dir LOCAL_DIR [--minimal|--full] DEST_DIR   (offline: copy + verify)
 # Identities come from VERSIONS.json (committed); every file is checked against BUNDLE.json, whose own digest is

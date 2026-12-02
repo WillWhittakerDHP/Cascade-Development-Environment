@@ -16,7 +16,7 @@ separately; `../VERSIONS.json` is the single place that says which ones a branch
 | `sources/N/…_Version_N_2026-12-01.zip` | the exact canonical archive (never edited; a git commit does not replace this identity) | SHA-256 `023f045e…`; native manifest `554151c1…`, 374 files |
 | `CascadeLab/` | Lab 1.0.0: `START_HERE.md`, `CAPABILITIES.md`, `PROCEDURE.md`, `docs/` | `CascadeLab/MANIFEST.sha256` (`bin/cascadelab verify-lab`) |
 | `CascadeRuntime/` | runtime kit 1.0.0, byte-identical to CL-02 | `CascadeRuntime/MANIFEST.sha256`; lock `f677f22b…` |
-| release `cascade-runtime-1.0.0` | the 9 runtime artifacts (private release assets, not git blobs) | `BUNDLE.json` `b11d7e14…`; each artifact pinned in the lock |
+| release `cascade-runtime-1.0.0` | the 9 runtime artifacts (release assets, not git blobs) | `BUNDLE.json` `b11d7e14…`; each artifact pinned in the lock |
 | `scripts/` | fetch, provision, session check, tiered verification | — |
 | `.github/workflows/` | `cascade-integration` (routine), `cascade-release-verify` (manual), `lean-smoke` (independent smoke) | — |
 
@@ -25,7 +25,8 @@ separately; `../VERSIONS.json` is the single place that says which ones a branch
 - the prior-draw metadata;
 - the real case-bank ledger (exposure records).
 
-A private repository has no per-file access control. A session authorized to draw receives the bank archive and the
+The repository is public (Owner decision, 2026-12-01; `../COMMISSIONS/CL-03/VISIBILITY.md`): none of the above may
+ever be committed or attached to a release here. A session authorized to draw receives the bank archive and the
 current ledger snapshot separately ([`ledger/README.md`](../ledger/README.md)).
 
 ## Start a session (Claude Code cloud, or any Linux x86_64 shell)
@@ -51,8 +52,9 @@ At claude.ai/code → environment settings → **Add cloud environment**, named 
   s=$(ls -d /home/*/*/scripts/cloud-setup.sh /root/*/scripts/cloud-setup.sh /workspace/*/scripts/cloud-setup.sh 2>/dev/null | head -1)
   [ -n "$s" ] && bash "$s" || echo "cascade: setup script not found (session-check will report)"; exit 0
   ```
-- **No secrets** are needed for this private repository: the GitHub proxy authenticates. Never put tokens in
-  environment variables, which every user of the environment can read.
+- **No secrets** are needed: inside a session the GitHub proxy authenticates, and during setup the public release URL
+  is used. Never put tokens in environment variables, which every user of the environment can read. If the
+  repository is made private, setup cannot fetch the runtime and sessions provision themselves (≈3 min).
 
 Each new session starts from the cached snapshot (runtime already provisioned). The `SessionStart` hook
 (`.claude/settings.json`) re-checks the selected source and runtime. If the snapshot was built for a different N or
@@ -83,8 +85,8 @@ As of the CL-03 return (2026-12-01). The full receipt is the return's `DEPLOYMEN
 
 | capability | state | evidence |
 |---|---|---|
-| private runtime release `cascade-runtime-1.0.0` (9 assets, full cache included) | **verified** | published by the Owner; all digests match `BUNDLE.json` / lock |
-| private asset download in a Claude cloud session (proxy auth, no token) | **verified** | minimal set 1.13 GB in 107 s |
+| runtime release `cascade-runtime-1.0.0` (9 assets, full cache included) | **verified** | published by the Owner; all digests match `BUNDLE.json` / lock |
+| asset download in a Claude cloud session (proxy auth, no token) | **verified** (the repository was already public; a private download through the proxy is untested) | minimal set 1.13 GB in 107 s |
 | cold provisioning outside the Mac (fresh clone, empty state) | **verified** | `provision-session.sh` 250 s; native ask, kernel check, lookup, 374/374 integrity |
 | routine tier on GitHub Actions | **verified** | run [46728150337](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/46728150337): 3 min 45 s, 99 tests OK (1 unperformed: bank archive withheld); final Lab at `eaf0452`: run [46733890199](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/46733890199), 101 tests OK |
 | ChatGPT's `lean-smoke` | **verified** | run [46723908361](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/46723908361) |

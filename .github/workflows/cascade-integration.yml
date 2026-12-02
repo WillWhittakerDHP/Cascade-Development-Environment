@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  checks: write             # only to publish the verification summary as a readable check run            # also lets GITHUB_TOKEN download this private repo's release assets
+  checks: write             # only to publish the verification summary as a readable check run            # GITHUB_TOKEN also downloads the release assets
 concurrency:
   group: cascade-integration-${{ github.ref }}
   cancel-in-progress: true

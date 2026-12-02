@@ -6,7 +6,7 @@
 #                                       Mathlib from its official cache) → kernel replay of every N module
 #                                       (leanchecker) → N's README checks incl. negative controls → Lab selftest →
 #                                       directory → post-run N integrity
-# Runtime source: $CASCADE_BUNDLE (a verified local bundle dir), else this repo's private release
+# Runtime source: $CASCADE_BUNDLE (a verified local bundle dir), else this repo's release
 # (scripts/fetch-runtime.sh); release tier uses official upstream sources ONLY through CascadeRuntime's pinned,
 # identity-checked `--network` path.  Writes $CASCADELAB_WORK/VERIFY_REPORT.json; exit 0 only if every step passed.
 set -uo pipefail

@@ -1,6 +1,6 @@
 # Cascade Development Environment
 
-Private development environment for Cascade's mathematical books, CascadeLab, and CascadeRuntime. **This README is the authoritative entry point for shared development and canonical-source policy.** It orients investigators and commissioners; it does not replace the mathematical assignment, the native books and Lean sources, or the Owner's judgment.
+Development environment for Cascade's mathematical books, CascadeLab, and CascadeRuntime. **This README is the authoritative entry point for shared development and canonical-source policy.** It orients investigators and commissioners; it does not replace the mathematical assignment, the native books and Lean sources, or the Owner's judgment.
 
 ## Current status and starting work
 
@@ -60,7 +60,7 @@ given. Your commission names your baseline; when it does not, `VERSIONS.json` is
 | --- | --- | --- |
 | Mathematical library (adopted Version N) | [`sources/N/`](sources/N/) — the exact canonical archive, never edited; working copies are extracted and verified into `$CASCADE_HOME` (scratch) by the tools | archive `023f045e…`, native manifest `554151c1…` (374 files); native `BOOK/INDEX.md` and Lean sources inside |
 | Research tools | [`CascadeLab/`](CascadeLab/START_HERE.md) — Lab 1.0.0: [capability index](CascadeLab/CAPABILITIES.md), [patch procedure](CascadeLab/PROCEDURE.md), [portable ledger](CascadeLab/docs/PORTABLE_LEDGER.md), [inheritance reviewer](CascadeLab/docs/INHERITANCE_REVIEWER.md), [Book III integration](CascadeLab/docs/BOOK_III_INTEGRATION.md) | `CascadeLab/MANIFEST.sha256` (`cascadelab verify-lab`) |
-| Execution | [`CascadeRuntime/`](CascadeRuntime/START_HERE.md) — runtime kit 1.0.0 (byte-identical to CL-02); artifacts are the private release [`cascade-runtime-1.0.0`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/releases/tag/cascade-runtime-1.0.0), not git blobs | lock `f677f22b…`; `BUNDLE.json` `b11d7e14…` |
+| Execution | [`CascadeRuntime/`](CascadeRuntime/START_HERE.md) — runtime kit 1.0.0 (byte-identical to CL-02); artifacts are the release [`cascade-runtime-1.0.0`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/releases/tag/cascade-runtime-1.0.0), not git blobs | lock `f677f22b…`; `BUNDLE.json` `b11d7e14…` |
 | Session and CI scripts | [`scripts/`](scripts/) — `env.sh`, `session-check.sh`, `provision-session.sh`, `fetch-runtime.sh`, `cloud-setup.sh`, `cascade-verify.sh` | — |
 | Automation | [`.github/workflows/`](.github/workflows/) — `cascade-integration` (routine), `cascade-release-verify` (canonical, manual), `lean-smoke` (separate toolchain smoke) | see [verification tiers](GUIDANCE/ENVIRONMENT.md#verification-tiers) |
 | Research guidance | [`GUIDANCE/`](GUIDANCE/README.md) — [environment and sessions](GUIDANCE/ENVIRONMENT.md); further guides follow the post-CL-03 investigation | — |
@@ -113,4 +113,4 @@ A good commission primarily describes a mathematical problem, its baseline, expe
 
 ## Access, rights and safety
 
-Keep this repository and research records private; use scoped authorized access, do not commit secrets, and preserve third-party licenses/notices. No public/open-source license for Owner material is granted by this README. Keep sensitive bank material, blinded case assignments and mutable ledger state in appropriately controlled storage. Large binaries belong in verified private release assets or another approved persistent store. The Owner's Mac may serve as an optional local workspace, not a dependency of the shared environment.
+**This repository is public** (Owner decision, 2026-12-01; [record](COMMISSIONS/CL-03/VISIBILITY.md)). Everything committed, attached to a release, or written in an issue, pull request or workflow log is readable by anyone. Visible is not licensed: no public/open-source license for Owner material is granted by this README or by visibility; preserve third-party licenses/notices. Never commit or attach case narratives, the bank archive, prior-draw metadata, blinded case assignments, ledger snapshots, exposure records, or any secret; keep them in Owner-controlled storage outside this repository. Use scoped authorized access. Large binaries belong in verified release assets or another approved persistent store. Changing visibility is an Owner decision, recorded where this paragraph links. The Owner's Mac may serve as an optional local workspace, not a dependency of the shared environment.
