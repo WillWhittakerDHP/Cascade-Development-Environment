@@ -12,10 +12,7 @@ packets or bank archive. Exposure records and narratives must not live in materi
   rehashed forgery; this externally kept head can. Only the Owner edits it.
 - **Contents to keep there:** the exact bank archive `Cascade_Gen9_Case_Bank_Companion.zip` (`551ec32b…`), every
   returned snapshot (immutable; never overwritten), and `CURRENT_HEAD.txt`.
-- **Current state (CL-04):** the CL-03 initial real snapshot `CascadeBank_Ledger_REAL_2026-12-01_1b2a495d0637.json`,
-  head `1b2a495d0637e1529a5a7738497c4135916ae048853fc58c4f7f7cd091f1e769`, and the bank archive have **not yet been
-  placed** in the folder. Until they are, the real ledger is wherever the Owner kept the CL-03 return. No reset:
-  continue from that snapshot.
+- **Initial deposit.** The Owner’s restricted folder holds the CL-03 real snapshot and the matching frozen companion named in `CURRENT_HEAD.txt`. Both were downloaded from Drive and compared byte-for-byte with the original files. `bank validate-snapshot` succeeded on those copies against the external head. The initial deposit left the writer unassigned. Consult the folder’s `CURRENT_HEAD.txt` for the current checkout.
 
 ## One writable lineage: check out, work, return
 
@@ -50,7 +47,7 @@ mutual exclusion. See `CascadeLab/docs/PORTABLE_LEDGER.md`.
 - Demonstrated on **synthetic** ledgers only (CL-03 acceptance sessions; CL-04 two-context test in
   `COMMISSIONS/CL-04/CLOSEOUT.md`): handoff/restore, refusal of a wrong head and of an edited snapshot, old copy
   refusing mutation after handoff, branch/reconcile, `duplicate_authority` on a double restore.
-- **Not** demonstrated: that the real snapshot is retrievable from the store (it is not there yet). A synthetic test is
+- The real snapshot and frozen archive were retrieved from the restricted store and validated together. No draws were made.
   not evidence of the real store's accessibility.
 - The three history gaps (D1/D2 opened, refuted recorder draws; D3's frozen registration/reservations; the Mac history
   after 2026-11-18) remain open. Every real draw is exploratory; never call a new challenge D3 or open a potentially

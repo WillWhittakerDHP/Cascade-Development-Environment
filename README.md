@@ -2,7 +2,7 @@
 
 Cascade is a cumulative mathematical theory. This README is the shared entry point for development and source policy. It is not a second mathematical authority, a governance hierarchy, or a substitute for the particular mathematical question. Investigators should have freedom to discover, disagree, be provisionally wrong, and repair errors. The object is mathematics that can be understood, proved, used and challenged.
 
-**The repository is public by the Owner's decision (2026-12-01).** Do not treat its visibility as a problem to fix. Its contents are readable by anyone, so the bank, exposure history, ledger snapshots and reader packets never go in it; they stay in the Owner's restricted store (`ledger/README.md`). Do not commit credentials or protected records. Preserve upstream licenses; this README grants no license to Owner material.
+**The Owner chose public visibility on 2026-12-01.** Commits, release assets, issues, pull requests and workflow logs are publicly readable. Keep the case bank, blinded assignments, prior draws, exposure records, ledger snapshots and reader packets in the [restricted store](ledger/README.md). Keep credentials out of repository content and logs. Use scoped access and verified release assets for large binaries. Preserve third-party licenses and notices. The Owner retains rights to the project material and decides any future visibility change. [Visibility decision](COMMISSIONS/CL-03/VISIBILITY.md)
 
 ## Start here
 

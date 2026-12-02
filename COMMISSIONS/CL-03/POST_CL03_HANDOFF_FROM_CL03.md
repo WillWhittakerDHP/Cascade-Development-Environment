@@ -15,7 +15,7 @@ Identities: N archive `023f045e…`, manifest `554151c1…`; Lab 0.3.0 (`Cascade
 | capability | entry point (run from the repository root) | evidence | limits |
 |---|---|---|---|
 | select / check the baseline | `VERSIONS.json`; `. scripts/env.sh && scripts/session-check.sh` | routine tier run from the checkout | — |
-| provision without compiling | `scripts/provision-session.sh` (private release → `cascadelab up --bundle --minimal`) | 37–46 s offline from verified artifacts | needs the release; `--full` for Mathlib outside N's closure; cached restore does not re-check N's proofs |
+| provision without compiling | `scripts/provision-session.sh` (release → `cascadelab up --bundle --minimal`) | 37–46 s offline from verified artifacts | needs the release; `--full` for Mathlib outside N's closure; cached restore does not re-check N's proofs |
 | Lab self-test | `python3 -I -B CascadeLab/bin/cascadelab selftest --lean` | 101/101 pass, offline (return `EVIDENCE/lab/`) | 1 real-bank test UNPERFORMED where the bank archive is withheld |
 | native README checks with diagnostic-aware controls | `cascadelab` nchecks via `scripts/cascade-verify.sh release` | 29/29; 11 Lean controls each fail with an error in the control file | not the N closeout |
 | full kernel replay of N | `CascadeRuntime/bin/cascade-runtime verify --replay <all modules>` (release tier) | exit 0, 1,285 s on 2 shared cores | imports (Mathlib) trusted |
