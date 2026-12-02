@@ -7,9 +7,9 @@ This is the shared working environment for the Cascade books. It holds the selec
 separately; `../VERSIONS.json` is the single place that says which ones a branch uses.
 
 **This guide adopts nothing; Owner decisions do.**
-- N is canonical and locked; its bounded repair is pending separately.
+- Original N is selected by the 1.0.0 tooling. [N-r2 is locked for Book III](../COMMISSIONS/B3-A01/FOUNDATION_LOCK.md).
 - Lab 1.0.0 and Runtime 1.0.0 are adopted (Owner, 2026-12-01; `../COMMISSIONS/CL-03/ADOPTION.md`).
-- Book III B3-A01 is on hold.
+- [B3-A01](../COMMISSIONS/B3-A01/README.md) is released on its [commission-specific r2 runtime selection](../COMMISSIONS/B3-A01/R2_SETUP.md).
 
 | path | what | identity |
 |---|---|---|

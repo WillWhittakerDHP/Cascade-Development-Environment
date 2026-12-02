@@ -1,6 +1,8 @@
 # Source receipt and reading map
 
-## Foundation and first assignment
+Current Book III foundation: [accepted N-r2](FOUNDATION_LOCK.md). The receipt below records the sources used to frame the original assignment.
+
+## Foundation at original intake
 
 The shared environment is the [accepted CL-03/CL-04 integration on main](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/commit/eb35e88966dec830d664f1e7e58410de6e21605c). Its tree matches the reviewed CL-04 head at `306af05c4456d1770a2502d315ad4b85ed95be98`. Use the commission commit for its documents and the Owner's lock receipt for the eventual mathematical foundation.
 

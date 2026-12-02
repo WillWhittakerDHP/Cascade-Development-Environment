@@ -1,16 +1,9 @@
 # B3-A01 · The meaning of state
 
-**Start with the [bounded foundation repair](FOUNDATION_REPAIR.md). The [state investigation](STATE.md) is prepared and on hold.**
+**Released for substantive Phase A on December 2, 2026.** The foundation repair is accepted. Claude continues in this same commission and returns with the state investigation.
 
-The Owner asked what Books I and II already let us say about state, what Harel contributes, and what a theory of inquiry cannot furnish without additional mathematics or supply. The previous hold had two conditions. We can now account for each.
+1. **Use the locked foundation.** The [acceptance receipt](FOUNDATION_LOCK.md) identifies the exact N-r2 archive, native manifest, build key and verification scope. If the repair session still has the verified r2 build, reuse it after checking its identity. A fresh session can follow the [r2 setup](R2_SETUP.md).
+2. **Investigate state.** [STATE.md](STATE.md) asks when the available observations distinguish two proposed states of the same organized bearer. Compare two serious accounts on the same independently specified question. Find where they agree, where they part, or the missing supply that would decide between them. Use the [prepared Lean mathematics](../../sources/BookIII-preparation/README.md), [source map](SOURCES.md) and [live Research Register](../../RESEARCH/README.md) as the investigation calls for them.
+3. **Return for mathematical review** in one research PR with the decisive evidence, an independent challenge and the next question worth investigating. Entering Phase B requires discussion with Will.
 
-| Condition | Evidence and decision |
-|---|---|
-| Receive and evaluate CascadeLab | Satisfied for commissioning. The Owner adopted CascadeLab and CascadeRuntime 1.0.0. Source-bound lookup, independent finite experiments, Lean checks and protected draw coordination are available at their documented scopes. The [adoption](../../COMMISSIONS/CL-03/ADOPTION.md), [deployment receipts](../../GUIDANCE/ENVIRONMENT.md) and [Phase A guide](../../GUIDANCE/PHASE_A.md) distinguish those capabilities. |
-| Repair and lock the mathematical foundation | Open. Version N is the last adopted foundation. The detached closeout reproduced the formal results and identified specific prose, documentation and packaging findings. A separate source import reproduces N byte for byte. Neither is a repaired edition. The Owner directed that repair and lock come first if a repaired N could not be found. |
-
-**What Claude should do now.** Check for an intervening Owner-accepted repair to avoid duplicate work. If one exists, verify its exact identity and report it to the commissioner. Otherwise execute the bounded repair on a separate branch and return a reviewable candidate with its evidence. The first return is the repair PR. The Owner and commissioner review its scope, verification and exact identity. Record the Owner's decision against that identity. The commissioner then issues the state assignment on the accepted, usable pin. CI, a draft PR and publication of this document do not lift the hold.
-
-**What happens at the state return.** The first investigation asks when the available observations distinguish two proposed states of the same organized bearer. Two rival accounts, a decisive comparison and an independent challenge give the Owner and commissioner a basis for choosing the next Phase A question. The wider research map stays available. Entering Phase B requires a separate discussion.
-
-[Complete pre-Phase A Lean sources and build instructions](../../sources/BookIII-preparation/README.md) · [Sources, exact pins and prepared research](SOURCES.md) · [Environment entry point](../../README.md)
+The [repair commission](FOUNDATION_REPAIR.md) and [investigator's return](repair/README.md) document the completed first step. The release of this state assignment is the current direction.

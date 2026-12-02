@@ -1,6 +1,6 @@
 # B3-A01 · When do observations distinguish two proposed states?
 
-**Prepared Phase A commission, on hold.** The [bounded foundation repair](FOUNDATION_REPAIR.md) has its own return. Begin state research only when the commissioner releases this assignment on the Owner-accepted foundation.
+**Released on N-r2.** The [foundation lock](FOUNDATION_LOCK.md) completes the first step of B3-A01. Verify the selected r2 build using the [setup instructions](R2_SETUP.md), then conduct the investigation below in this commission.
 
 ## First return
 

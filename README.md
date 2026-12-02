@@ -26,9 +26,9 @@ Cascade is a cumulative mathematical theory. This README is the shared entry poi
 
 ## Current foundation and decisions
 
-- Books I–II: adopted Version N, December 1, 2026. Archive SHA-256 `023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91`; native manifest SHA-256 `554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2`, 374 files. Book I Phase L is an earlier milestone. N remains locked pending its separately scoped repair and Owner decision. Its detached verification qualification, C1–C5, D1, F1/O-1 and live mathematical opportunities and obligations are not erased by tool adoption or passing CI.
+- Books I–II for Book III use [locked N-r2](COMMISSIONS/B3-A01/FOUNDATION_LOCK.md). The 1.0.0 environment default reproduces original N. For this commission use the [r2 source and build instructions](COMMISSIONS/B3-A01/R2_SETUP.md). Book I Phase L and original N retain their historical identities.
 - CascadeLab 1.0.0 and CascadeRuntime 1.0.0 are adopted ([decision](COMMISSIONS/CL-03/ADOPTION.md), December 1). See [deployment status](GUIDANCE/ENVIRONMENT.md#deployment-status) for demonstrated and outstanding capabilities, not the adoption label alone.
-- Book III B3-A01 is held. Neither this guidance, a deployment merge, nor the adoption of Lab/Runtime authorizes release of that commission, a change to N, or substantive Book III research.
+- [B3-A01](COMMISSIONS/B3-A01/README.md) is released for substantive Phase A. The next return compares two accounts of state on the same organized bearer. Phase B awaits discussion with the Owner.
 
 ## How we work
 

@@ -3,11 +3,24 @@
  "note": "The selected source, Lab and runtime for sessions and CI on this branch. Changing a selection is a reviewed commit; a repaired N gets a new entry and a new runtime build key — never a silent substitution.",
  "source": {
   "id": "N",
-  "status": "canonical (locked); bounded repair pending separately",
+  "status": "original N, retained as the 1.0.0 environment default",
   "archive": "sources/N/Cascade_Books_I_II_Canonical_Version_N_2026-12-01.zip",
   "archive_sha256": "023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91",
   "native_manifest_sha256": "554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2",
   "native_files": 374
+ },
+ "commission_sources": {
+  "B3-A01": {
+   "id": "N-r2",
+   "status": "adopted and locked for Book III",
+   "receipt": "COMMISSIONS/B3-A01/FOUNDATION_LOCK.md",
+   "source_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
+   "archive": "sources/N-r2-candidate/Cascade_Books_I_II_Version_N_Repair_Candidate_r2_2026-12-02.zip",
+   "archive_sha256": "4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4",
+   "native_manifest_sha256": "3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8",
+   "native_files": 372,
+   "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea"
+  }
  },
  "lab": {"path": "CascadeLab", "version": "1.0.0", "status": "adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
          "manifest": "CascadeLab/MANIFEST.sha256",
