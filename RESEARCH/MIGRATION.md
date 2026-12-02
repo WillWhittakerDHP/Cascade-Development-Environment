@@ -41,7 +41,7 @@ CELL-SCOPE residuals (a)–(c) are intact). PA-F01 states the frozen recorder cl
 and carries a protected-ledger note; D1/D2/D3 appear only as names already public in `ledger/README.md`. A scan of
 all records for draw labels, write-up paths, counts and quoted record wording finds none.
 
-## 3. Mapping: source rows → records (141 records)
+## 3. CL-05 phase 2 mapping (141 records)
 
 | source rows | records | relation |
 |---|---|---|
@@ -67,8 +67,7 @@ all records for draw labels, write-up paths, counts and quoted record wording fi
   so the correspondence is not asserted as identity.
 
 Counts after phase 2: 141 records. After phase 3: **178 records**. By kind: 52 idea, 25 opportunity, 101 obligation.
-By status: 153 open, 13 deferred, 11 resolved, 1 retired. 194 typed links. Recompute with
-`python3 scripts/research-register.py list --status all`.
+By status at the phase 3 return: 153 open, 13 deferred, 11 resolved, 1 retired. It had 194 typed links. Section 7 gives the combined total.
 
 ## 4. Not imported as records (closed or historical)
 
@@ -168,3 +167,15 @@ runs via the supplier-generic `semanticAnswerA_ren` and `Org.atoms_ren`. 38 theo
   or R is unverified.
 - **The older originals FO, LBO, FR-OQ and BB** (named by N's OBLIGATIONS) remain unsupplied. Every row Book III and N
   carried from them is now accounted for; their uncarried rows, if any, remain invisible to this receipt.
+
+## 7. Parallel Gen 9 intake
+
+The public recovery at `cea985d0b9ab17075c0abd266d73eba9daf8d266` staged 111 records in its own format. This intake uses their mathematical observations and the existing CL-04 register at `eb35e88966dec830d664f1e7e58410de6e21605c`. All 111 source IDs are searchable in the register. They have 85 destinations, comprising 80 new records and additions to five earlier records. At the Gen 9 intake return the register contained 115 records. To trace an individual source, use `python3 scripts/research-register.py list --status all --text G9R-C-03` with the desired ID. A source reference preserves the original observation without asserting identity between every claim it discusses.
+
+The historical return is evidence. An open record can identify a residual even when the recovery proves one subclaim. The matching record identifies a concrete discrepancy in the native sources. The K record retires an unsupported Owner assignment on the public evidence. The research question about distinctions, witnesses and records stays open. The architecture entry retains the provisional titles and the conflicting placement of laws.
+
+The recovery's published audit reports 14 modules and 166 theorems with cached Version N imports. The historical 58-module build refers to a larger tree than the published historical subset. Register validation covers record structure and links. Mathematical correspondence review and the ten archives listed as unopened remain outstanding in that return. CL-05 subsequently supplied the three original registers described in §1.
+
+The merged Gen 9 and phase 2 intake at `8ed0298` contained 221 records. All 111 staged Gen 9 IDs retain their destinations. All 38 N live-mathematics aliases, 27 N obligation aliases and 46 Book III question aliases retain theirs. For STATE, TIME and PERSIST, the original N row gives the obligation and the Gen 9 passage gives an independently sourced question or proposed test. The distinct-bearers record retains both its Gen 9 test and its N and Book III links. A recovered proposal can motivate a test while the obligation stays open.
+
+Together with the 37 new records from phase 3, the register now contains 258 records. Use `python3 scripts/research-register.py list --status all` for the current inventory.

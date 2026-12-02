@@ -2,8 +2,8 @@
 id = "R-20261201-n-obl-time"
 kind = "obligation"
 status = "open"
-targets = ["Book III", "later subject"]
-sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry TIME"]
+targets = ["Book III", "later subject", "Book II"]
+sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry TIME", "Gen 9 recovery cea985d0b9ab17075c0abd266d73eba9daf8d266, RESEARCH/gen9-recovery/records/C/G9R-C-21-order-and-state-index-must-be-added.md", "Gen 9 recovery cea985d0b9ab17075c0abd266d73eba9daf8d266, RESEARCH/gen9-recovery/records/D/G9R-D-09-time-order-recurrence-and-state-index.md"]
 aliases = ["N:OBLIGATIONS:TIME"]
 related = ["R-20261202-b3-pa-c03-temporal-scope-instant-side", "R-20261202-b3-pa-c05-clocks-several-unanchored-dating"]
 +++
@@ -18,3 +18,7 @@ have traces (`field_trace`) but no clock.
 Standing: carried from N's detached working register (not native mathematics); every status is that of the Version N candidate. Older originals named here (FO, LBO, FR, OQ, BB, ADD) were not supplied with N.
 
 Reconciliation (CL-05): this record previously held only the CL-04 intake's one-line summary; it now carries the original row.
+
+Compare a cycle in observed readings with recurrence of the same hidden state. When combining warranted links from different occasions, mark the occasion and justify a common history.
+
+Historical origin as reported in the recovery · G9R-C-21 (Steward), G9R-D-09 (Owner).

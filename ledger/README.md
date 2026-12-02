@@ -16,9 +16,7 @@ packets or bank archive. Exposure records and narratives must not live in materi
 
 ## One writable lineage: check out, work, return
 
-1. **Check out (Owner or coordinator):** set `writer:` in `CURRENT_HEAD.txt` to the commission/participant and UTC
-   time, then give that session the bank archive and the current snapshot (attach both to the session; a session with
-   the Drive connector may instead download them — small JSON only in practice).
+1. **Check out (Owner).** Record the authorized writer and UTC time in `CURRENT_HEAD.txt` and give that session the frozen archive and current snapshot. Within that checkout, the coordinator can reserve separate batches for investigators and critics and deliver blind packets to their readers. The Owner checks the ledger back in once the coordinator returns it.
 2. **Restore once** (session):
    ```sh
    python3 -I -B CascadeLab/bin/cascadelab bank restore SNAPSHOT.json "$CASCADE_HOME/bank" \

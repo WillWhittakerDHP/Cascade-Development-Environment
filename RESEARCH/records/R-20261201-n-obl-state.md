@@ -2,8 +2,8 @@
 id = "R-20261201-n-obl-state"
 kind = "obligation"
 status = "open"
-targets = ["Book III", "later subject"]
-sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry STATE"]
+targets = ["Book III", "later subject", "Book II"]
+sources = ["N return DETACHED/OBLIGATIONS.md (sha256 b62cc075…1433; N return d9b142fa…2be1; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry STATE", "Gen 9 recovery cea985d0b9ab17075c0abd266d73eba9daf8d266, RESEARCH/gen9-recovery/records/D/G9R-D-07-book3-candidate-state-layer.md", "Gen 9 recovery cea985d0b9ab17075c0abd266d73eba9daf8d266, RESEARCH/gen9-recovery/records/D/G9R-D-08-whole-extra-degree-of-freedom.md"]
 aliases = ["N:OBLIGATIONS:STATE"]
 related = ["R-20261202-b3-pa-c01-value-types-coordinates-that"]
 +++
@@ -20,3 +20,7 @@ treating every difference as a new bearer.
 Standing: carried from N's detached working register (not native mathematics); every status is that of the Version N candidate. Older originals named here (FO, LBO, FR, OQ, BB, ADD) were not supplied with N.
 
 Reconciliation (CL-05): this record previously held only the CL-04 intake's one-line summary; it now carries the original row.
+
+Investigate a family of possible conditions over each earlier situation and a possible whole-level degree of freedom. Test conservativity and whether constituent readings determine a whole-level answer. The expansion construction alone leaves the meaning of a state unsupplied.
+
+Historical origin as reported in the recovery · G9R-D-07 (Owner), G9R-D-08 (Owner).
