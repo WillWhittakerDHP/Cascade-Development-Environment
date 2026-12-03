@@ -45,3 +45,10 @@ jobs:
             ${{ runner.temp }}/nr2-release-assets/N-r2.json
             ${{ runner.temp }}/nr2-release-assets/FOUNDATION_RECEIPT.json
           if-no-files-found: warn
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure()
+        with:
+          name: nr2-foundation-partial-build-evidence
+          path: ${{ runner.temp }}/nr2-release-assets/
+          compression-level: 0
+          if-no-files-found: warn

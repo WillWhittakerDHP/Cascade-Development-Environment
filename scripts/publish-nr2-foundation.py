@@ -20,7 +20,20 @@ project,env,evidence=r.prepare_foundation(bootstrap,source,home,full=True)
 r.recheck_foundation(project,source,env)
 runtime=project.parents[2]/'runtime/CascadeRuntime'
 program=runtime/'runtime/cascade_runtime.py'
-subprocess.run([sys.executable,'-I','-B',str(program),'pack','--project',str(project),'--out',str(out),'--kinds','n-build,closure'],env=env,check=True)
+# Docs is a closure root in the original runtime, but cascade-docs is not a default
+# target of N-r2. Build that exact pinned source before asking Lean to import it.
+pack_env=dict(env);pack_env.pop('LEAN_PATH',None)
+extra=subprocess.run(['lake','build','cascade-docs'],cwd=project,env=pack_env,capture_output=True,text=True)
+print(extra.stdout,flush=True);print(extra.stderr,file=sys.stderr,flush=True);extra.check_returncode()
+r.recheck_foundation(project,source,env)
+subprocess.run([sys.executable,'-I','-B',str(program),'pack','--project',str(project),'--out',str(out),'--kinds','n-build'],env=pack_env,check=True)
+for roots in (['BookI','BookII','Cascade.Public','Cascade.Technical','Cascade.Cases','Audit','Main'],['Docs']):
+    probe=subprocess.run(['lake','env','lean','--run',str(runtime/'runtime/Closure.lean'),*roots],cwd=project,env=pack_env,capture_output=True,text=True)
+    if probe.returncode:
+        print(probe.stdout,flush=True);print(probe.stderr,file=sys.stderr,flush=True);probe.check_returncode()
+# Persist native output before the more expensive closure packaging so failure
+# evidence can be retained without pretending a partial bundle is publishable.
+subprocess.run([sys.executable,'-I','-B',str(program),'pack','--project',str(project),'--out',str(out),'--kinds','closure'],env=pack_env,check=True)
 lock=json.loads((runtime/'RUNTIME_LOCK.json').read_text())
 new=json.loads((out/'BUNDLE.json').read_text())
 old=json.loads((home/'research-bundle/BUNDLE.json').read_text())
@@ -54,7 +67,7 @@ new['profiles']={'minimal':{'compiled_modules':modules,'complete_inventory':True
 (out/'BUNDLE.json').write_text(json.dumps(new,indent=1)+'\n')
 # Record source and exact outputs without pretending cache restore is fresh proof replay.
 receipt={'source':source,'generating_base':BASE,'generating_commit':os.environ.get('GITHUB_SHA'),
-         'foundation_verification':evidence,'bundle_sha256':r.digest(out/'BUNDLE.json'),
+         'foundation_verification':evidence,'packaging_preparation':{'command':'lake build cascade-docs','exit':extra.returncode,'output':extra.stdout[-4000:]},'bundle_sha256':r.digest(out/'BUNDLE.json'),
          'runtime_lock_sha256':r.digest(lock_path),'artifacts':new['artifacts'],'closure_modules':len(modules)}
 (out/'FOUNDATION_RECEIPT.json').write_text(json.dumps(receipt,indent=2)+'\n')
 print(json.dumps({'bundle_sha256':receipt['bundle_sha256'],'runtime_lock_sha256':receipt['runtime_lock_sha256'],'build_key':source['build_key'],'closure_modules':len(modules)}))
