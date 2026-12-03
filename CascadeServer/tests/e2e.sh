@@ -49,8 +49,9 @@ beam)
   api file_write '{"workspace":"e2e-a","path":"scratch/BeamProbe.lean","content":"import Cascade.Reference\n\ntheorem beam_probe (n : Nat) : n + 0 = n := by\n  simp\n"}' >/dev/null
   api beam '{"workspace":"e2e-a","tool":"lean_sync","arguments":{"path":"W/scratch/BeamProbe.lean"}}' > /tmp/e2e-beam-sync.json
   jqok 'd["ok"] and not (d["result"]["result"] or {}).get("isError")' < /tmp/e2e-beam-sync.json; ok $? "Beam lean_sync of a workspace file importing Cascade"; show 'd' 700 < /tmp/e2e-beam-sync.json
-  api beam '{"workspace":"e2e-a","tool":"lean_goals","arguments":{"path":"W/scratch/BeamProbe.lean","line":3,"character":2}}' > /tmp/e2e-beam-goals.json
-  jqok 'd["ok"]' < /tmp/e2e-beam-goals.json; ok $? "Beam lean_goals"; show 'd' 700 < /tmp/e2e-beam-goals.json ;;
+  v=$(python3 -I -c "import json;d=json.load(open('/tmp/e2e-beam-sync.json'));r=d['result']['result'];sc=r.get('structuredContent') or json.loads(r['content'][0]['text']);print(sc.get('version',0))")
+  api beam "{\"workspace\":\"e2e-a\",\"tool\":\"lean_goals\",\"arguments\":{\"path\":\"W/scratch/BeamProbe.lean\",\"version\":$v,\"line\":3,\"character\":2}}" > /tmp/e2e-beam-goals.json
+  jqok 'd["ok"] and not d["result"]["result"].get("isError")' < /tmp/e2e-beam-goals.json; ok $? "Beam lean_goals (version $v)"; show 'd["result"]["result"].get("structuredContent", d)' 700 < /tmp/e2e-beam-goals.json ;;
 lab)
   api lab '{"workspace":"e2e-a","args":["--help"]}' | jqok 'd["ok"] and d["result"]["job"]["exit"]==0'; ok $? "CascadeLab runs remotely in the sandbox" ;;
 decl)

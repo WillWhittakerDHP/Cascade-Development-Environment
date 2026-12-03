@@ -149,6 +149,7 @@ def bwrap_argv(ws, ident, merged, cwd):
          "--ro-bind", str(ELAN), str(ELAN),
          "--bind", str(merged), "/lab/foundation",
          "--bind", str(base / "repo"), "/work",
+         "--bind", str(base / "repo"), "/lab/foundation/W",   # research files inside the Lake root (Beam, lake)
          "--bind", str(base / "home"), "/home/lab",
          "--bind", str(base / "tmp"), "/tmp",
          "--ro-bind", str(SANDBOX_CODE), "/opt/sandbox"]
