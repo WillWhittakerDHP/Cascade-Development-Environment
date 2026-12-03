@@ -17,11 +17,13 @@ missing layer has done its work.
    content of a determined answer; that content comes from a supplied contract between labels and
    attributions.  (Book I's fields do keep labels; what this result fixes is that label identity is an
    *input*, not something the family algebra derives.)
-2. **Supply is not an operation on families** (`supply_not_family_operation`).  On the valve/plate presentation,
-   supplying a meaning for plates makes *inapplicable* possible.  No transformation of families, however
-   chosen, gives the unsupplied question that field, because its answers never include *inapplicable*.  The
-   operations of Book I §4 (restriction, revision, splitting, expansion) act on families and vocabularies of
-   cases; supply of meaning acts on the question, before them.
+2. **Supply is not an operation on families of the unexpanded carrier** (`supply_not_family_operation`).  This
+   is a variant of Book I's own §8.1 result `Cascade.Supply.meaning_change_not_restriction`, and it holds only
+   because the old question is fixed.  *Revised after criticism:* after Book I §4.4 expansion by the meanings in
+   play, supply is a restriction and commutes with acceptance (`Critic.supply_as_restriction`,
+   `Critic.supply_accept_commute_expanded`).  The result therefore does **not** show that Book I's algebra
+   cannot express supply; what it supports is a claim about order and prominence, and about the as-made binding
+   of a report to the meaning in force when it was accepted (see the README).
 3. **Flattening.**  Once candidates, organizations and partial meanings are supplied, the dependent carrier is
    an ordinary type and Book I's trichotomy applies verbatim with status-valued answers
    (`dependent_trichotomy`).  The reconstruction therefore adds an upstream layer; it does not replace the

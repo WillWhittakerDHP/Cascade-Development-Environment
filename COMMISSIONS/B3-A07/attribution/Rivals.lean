@@ -24,7 +24,10 @@ preparation's `profile_eq_iff_agree` and `profile_injective_iff_separates` to N-
    and a record separating twins with identical attributes is by construction a record about which body it
    is: identity has been put into the record language.  The rival is therefore not refuted by twins; it
    *relocates* the identity attribution into the vocabulary.  Whether that relocation is the clearer interface
-   is a separate, interpretive question.
+   is a separate, interpretive question.  *Revised after criticism:* the twins here are indiscernible in the
+   chosen vocabulary by construction.  Relational or occasion-indexed records (position, continuity of tracking)
+   can separate ordinary twins without naming them.  The robust form of the limit concerns vocabularies
+   invariant under a swap of the twins.
 4. **Profile freedom is ordinary freedom** (`profile_free_iff`): a question is free beyond the profile exactly
    when two cases no record separates answer it differently, connecting the rival to `Kinds.FreeOf`.
 -/

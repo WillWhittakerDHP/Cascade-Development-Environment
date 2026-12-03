@@ -10,6 +10,10 @@ import Kinds
 A *reading frame* puts four maps on a common family of cases of one proposed bearer: what was **intended**
 (a plan), what is **installed** (actual organization or condition), what an observer could **observe**, and
 the evidence actually **accepted**.  The frame is supplied; the results say what follows once it is.
+*Revised after criticism:* acceptance here restricts to cases in which a report is true, so this module models
+accepted content, not warrant; a source-reliability parameter or Book I §9.1's two readings of a report would be
+needed for warrant.  Several statements below are short consequences of their hypotheses (for instance
+`misdesignation_leaves_target_open` is `Field.mono`); they are recorded as named boundaries, not as findings.
 
 1. **A plan can be observed while the installation stays hidden** (`plan_observation_never_settles`).  If every
    observation factors through the plan and the installation is free within each plan fibre, no restriction

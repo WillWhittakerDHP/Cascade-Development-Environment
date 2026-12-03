@@ -7,6 +7,7 @@ import Change
 import SourcedOrganization
 import Rivals
 import Reconstruction
+import Response
 
 /-!
 # B3-A07 — bearer, attributed meaning and changing presentations (entry point)

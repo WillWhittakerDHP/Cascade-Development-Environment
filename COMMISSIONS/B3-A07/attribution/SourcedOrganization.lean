@@ -31,6 +31,10 @@ Claims are sourced.  An **organizational claim** says the candidate has part `p`
    attribution of organization needs the sourced claims and their policies, as Book I's support machinery
    (`Supply.no_withdraw_on_families`) already shows for unary attributes; here the retained information
    includes which *kind* of claim a source made and how it presupposes another kind.
+
+*Limit, recorded after criticism.*  Organization here is only "has part `p`", and the two policies transpose Book I
+§3.2's `strict` and `ifDenotes` from denotation to part presence.  Connections, interfaces and regroupings are not
+modelled here; `Response.lean` takes a first step by separating a link layer from a grouping layer.
 -/
 
 set_option autoImplicit false

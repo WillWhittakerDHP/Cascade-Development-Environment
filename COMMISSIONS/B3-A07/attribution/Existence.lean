@@ -22,17 +22,21 @@ further construction does work.
    in every admissible world a declared description that denotes, denotes an existing bearer
    (`native_ref_exists`).  A planned item established to be absent therefore cannot be a *no* to a
    description-based question; there it is *inapplicable*, indistinguishable from failed designation.
-3. **Designation is a dual-domain (positive free) semantics.**  A designation can concern an absent candidate;
-   its attributes remain meaningful (`DualCase`).  N-r2's reference is its *inner-domain restriction*
-   (`innerRef`), which forgets which absent candidate was designated (`inner_forgets_absent_designation`).
+3. **Designation as a dual-domain semantics.**  A designation can concern an absent candidate; its attributes
+   remain meaningful (`DualCase`).  The construction is a *hybrid*: positive over the outer domain, with a gap
+   when nothing is designated.  Its *inner-domain restriction* (`innerRef`) forgets which absent candidate was
+   designated (`inner_forgets_absent_designation`); for one native input, `Response.native_ref_is_inner` proves
+   that N-r2's admissible references are exactly such inner restrictions.  N-r2 already has non-existent bearer
+   tokens; what it lacks is designation of them.
    The neutral (presuppositional) reading, the negative free reading and the positive free reading of one
    atomic predication are three different maps; the negative reading is the neutral reading followed by a
    collapse of *inapplicable* into *no* (`negative_eq_collapse_neutral`), and that collapse identifies
    distinguishable fields (`collapse_loses_fields`).
-4. **A planned absent item is a coherent discrepancy.**  With designation, existence and what was called for
-   kept as separate attributions, the family is nonempty and conformance is determined *no*
-   (`planned_absent_discrepancy`), while the inner-domain projection only says *inapplicable*
-   (`planned_absent_inner_inapplicable`).
+4. **A planned absent item is a coherent discrepancy, given a supplied designation.**  With designation,
+   existence and what was called for kept as separate attributions, and the plan entry designating candidate
+   `0`, the family is nonempty and conformance is determined *no* (`planned_absent_discrepancy`), while the
+   inner-domain projection only says *inapplicable* (`planned_absent_inner_inapplicable`).  With the designation
+   left open, conformance is open while absence stays determined (`Critic.planned_open_designation`).
 
 The positive free semantics is not a new logic invented here: it is the dual-domain semantics of positive free
 logic (Leblanc–Thomason; Lambert), where singular terms may denote members of an outer domain of non-existent

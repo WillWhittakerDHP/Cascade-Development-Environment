@@ -34,14 +34,20 @@ Results.
    another (`derivable_antitone`, `evidence_creates_derivability`).  Read as a claim about the bearer, Will's
    "cannot be derived" must be schematic.  Schematic freedom over a class is exactly non-derivability on the
    union of the class (`schematicallyFree_iff_freeOf_sUnion`); it survives every restriction of the evidence
-   inside the class because it never depended on one inquiry.
+   inside the class because it never depended on one inquiry.  *Revised after criticism:* over the class of
+   evidence restrictions it is freedom on the law family itself (`Critic.schematic_restrictions_iff`), and it
+   does not register logical structure (`Critic.same_structure_schematically_free`).  It reads only the
+   "cannot be derived" half of Will's hypothesis; `Critic.no_distributive_encoding` reads the "different logical
+   structure" half.
 3. **Encoding is cheap; operations are not.**  Every pair of kinds is represented by product coordinates with a
    law (`joint_represents`), so field information alone never decides irreducibility.  What can decide it,
    relative to a stated class of encodings, is whether the kind's own operations act as the encoding's
    operations.  For identity among three handles: per-handle labels are not faithful to identity
    (`labels_not_faithful`); the faithful pair-flag encoding is not closed under single-flag updates for
-   *merge* (`merge_not_single_flag`).  These are scoped obstructions relative to named encoding classes, not
-   a universal impossibility.
+   *merge* (`merge_not_single_flag`).  *Revised after criticism:* merge is the lattice join with a one-pair
+   identification (`Critic.merge_eq_join_pair`), so this non-locality is the transitivity law.  The stronger,
+   class-relative statement is the critic's: no faithful encoding into a distributive lattice carries merge and
+   common refinement.
 -/
 
 set_option autoImplicit false
