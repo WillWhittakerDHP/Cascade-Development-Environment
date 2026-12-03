@@ -19,7 +19,8 @@ Use the [stable guides](../GUIDANCE/README.md) for research advice and the [regi
 | A09 — Experiments, inquiry and filtering | [Return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd/COMMISSIONS/B3-A09/inquiry) | [Brief](B3-A09/README.md) · [Review](B3-A09/REVIEW.md) |
 | A10 — Histories, retention and revision | [Return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/166b6d6fe010d55a2608a99d45c5cd3b2bdd877b/COMMISSIONS/B3-A10/histories) | [Brief](B3-A10/README.md) · [Review](B3-A10/REVIEW.md) |
 | A11 — Synthesis across inquiry, organization and state | [Return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/d35708a54e2d68453a311f4512c5138531eaf393/COMMISSIONS/B3-A11/synthesis) · [Proposals](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/d35708a54e2d68453a311f4512c5138531eaf393/COMMISSIONS/B3-A11/PROPOSALS.md) | [Brief](B3-A11/README.md) · [Review](B3-A11/REVIEW.md) · [Source map](B3-A11/SOURCES.md) |
-| A12 — State and the foundations of inquiry and organization | — | [Commission](B3-A12/README.md) |
+| A12 — State and the foundations of inquiry and organization | [Provisional return](B3-A12/attachment/README.md) | [Commission](B3-A12/README.md) |
+| A13 — Developing an understanding of state across Cascade | — | [Commission](B3-A13/README.md) |
 
 The [A11 source map](B3-A11/SOURCES.md) also identifies the collected A01–A10 source bytes and the preparation's mathematical routes. It remains the source guide for that historical commission, including its scope and verification qualifications.
 

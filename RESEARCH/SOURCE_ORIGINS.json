@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "scope": "Original A01–A11 research returns and supporting evidence collected unchanged for use together. Source identity checked; no new proof replay or mathematical adoption.",
-  "collected_from_commit": "d35708a54e2d68453a311f4512c5138531eaf393",
+  "scope": "Original A01–A12 research returns and supporting evidence collected unchanged for use together. Source identity checked; no new proof replay or mathematical adoption.",
+  "collected_from_commit": "63fcec7a8a839ea02992378a6926aa83a9ddda19",
   "earlier_origin_manifest": "COMMISSIONS/B3-A11/SOURCE_ORIGINS.json",
-  "counts": {"files": 115, "lean": 72, "lean_positive": 70, "expected_negative": 1, "earlier_revision_comparison": 1},
+  "counts": {"files": 121, "lean": 75, "lean_positive": 73, "expected_negative": 1, "earlier_revision_comparison": 1},
   "files": [
     {"path": "COMMISSIONS/B3-A01/degrees/Attribution.lean", "source_commit": "81f52f147623b18b10424e075130d5de2b4b7030", "git_blob": "226627c9c8eff4d8678da4a9a95793b983d6904b", "sha256": "d12ee664d38a6357e62466be1e14bc9baff8c1b1a58a9cc0f72c677fe33fc9fc", "bytes": 9742, "kind": "lean-positive", "git_mode": "100644"},
     {"path": "COMMISSIONS/B3-A01/degrees/CRITIC.md", "source_commit": "81f52f147623b18b10424e075130d5de2b4b7030", "git_blob": "6ca365900f9250152a502c53ac908ee9fe6941dd", "sha256": "3aac53089ecc4e2057664959fc1a098c009be003fd4d86cefdf7ade03c48268d", "bytes": 3317, "kind": "supporting-return-file", "git_mode": "100644"},
@@ -119,6 +119,12 @@
     {"path": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean", "source_commit": "d35708a54e2d68453a311f4512c5138531eaf393", "git_blob": "c7c19be5d83d67c34efdfd9b35c74ea6d79f983f", "sha256": "e9e130f9e623f48ea444a978c0fb31f9c4ac79f9d0ffc2a60ea481e0b8c00156", "bytes": 5855, "kind": "lean-positive", "git_mode": "100644"},
     {"path": "COMMISSIONS/B3-A11/synthesis/Whole.lean", "source_commit": "d35708a54e2d68453a311f4512c5138531eaf393", "git_blob": "2db4424ac7cff0043fb0e213712ce17e96c21b91", "sha256": "263a6b7494dc5aa3eba422f35b09c44a7ca53544e9263e4b1bf17818fa641c8f", "bytes": 13421, "kind": "lean-positive", "git_mode": "100644"},
     {"path": "COMMISSIONS/B3-A11/synthesis/critic/CRITIC.md", "source_commit": "d35708a54e2d68453a311f4512c5138531eaf393", "git_blob": "f8898861f8ba83a6a48d80217b56e0ea8f9c0634", "sha256": "02f95ff66a42782f11291a161f1ef35923fd0686265d4fd65c9e424a1d30d108", "bytes": 18539, "kind": "supporting-return-file", "git_mode": "100644"},
-    {"path": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean", "source_commit": "d35708a54e2d68453a311f4512c5138531eaf393", "git_blob": "0eb23641c6199cbf91c6ccb1f54c06947427fac6", "sha256": "b762271d06352331b06156f69efe9e8d103a6eb2afe75e822d09b9ac9d7aa2f2", "bytes": 19224, "kind": "lean-positive", "git_mode": "100644"}
+    {"path": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean", "source_commit": "d35708a54e2d68453a311f4512c5138531eaf393", "git_blob": "0eb23641c6199cbf91c6ccb1f54c06947427fac6", "sha256": "b762271d06352331b06156f69efe9e8d103a6eb2afe75e822d09b9ac9d7aa2f2", "bytes": 19224, "kind": "lean-positive", "git_mode": "100644"},
+    {"path": "COMMISSIONS/B3-A12/VERIFICATION.json", "source_commit": "63fcec7a8a839ea02992378a6926aa83a9ddda19", "git_blob": "a8f6284bac7ba1f23c69ffe1a6d23313a6b0b435", "sha256": "d1ffdd91bbe337266720233782f0572225de1a5b9fea332c7fa1241b8dd3c000", "bytes": 20824, "kind": "supporting-return-file", "git_mode": "100644"},
+    {"path": "COMMISSIONS/B3-A12/VERIFICATION.md", "source_commit": "63fcec7a8a839ea02992378a6926aa83a9ddda19", "git_blob": "819561aa024f08cce78ac98a32f02b987bb6035a", "sha256": "4609673cabde824bb586953c77434eef42aacd51157e1942bd4a2ac28d84f9a7", "bytes": 1939, "kind": "supporting-return-file", "git_mode": "100644"},
+    {"path": "COMMISSIONS/B3-A12/attachment/Attachment.lean", "source_commit": "63fcec7a8a839ea02992378a6926aa83a9ddda19", "git_blob": "3ca5ce9e3a97a5f66cc788ea513d32fe260d8746", "sha256": "1d49b09c43e2abf6fb28e59ef37b3e1ceb2726c54814c0f3433b75f991dac8e6", "bytes": 18550, "kind": "lean-positive", "git_mode": "100644"},
+    {"path": "COMMISSIONS/B3-A12/attachment/Hiding.lean", "source_commit": "63fcec7a8a839ea02992378a6926aa83a9ddda19", "git_blob": "ac1c2c993cfbb64725e90e9baabe8d1914f2cbe5", "sha256": "cdba31956cfc7c2956bacc07c6d31a4c48c42bab66ad7ff94f2be41b64e1f4f3", "bytes": 7742, "kind": "lean-positive", "git_mode": "100644"},
+    {"path": "COMMISSIONS/B3-A12/attachment/Modes.lean", "source_commit": "63fcec7a8a839ea02992378a6926aa83a9ddda19", "git_blob": "dd0c3555f0f02af79acd407b8de61b48cfdefae0", "sha256": "28badd3fc2c3407de506be4bac917973ea20fe01bd18bf2bf56878b0e790e62f", "bytes": 6819, "kind": "lean-positive", "git_mode": "100644"},
+    {"path": "COMMISSIONS/B3-A12/attachment/README.md", "source_commit": "63fcec7a8a839ea02992378a6926aa83a9ddda19", "git_blob": "ad312a95825a1b87e76c74fbfdec5848442cffda", "sha256": "8cce8bbe77dd512ad0ea145ea1f96b383e04e5fe1cb733bab6dbe69c89115868", "bytes": 11789, "kind": "supporting-return-file", "git_mode": "100644"}
   ]
 }

@@ -2,9 +2,9 @@
 
 [Research register](README.md) · [Commissions and reviews](../COMMISSIONS/README.md) · [Environment](../GUIDANCE/ENVIRONMENT.md)
 
-The A01–A11 research returns are available in this checkout, including their Lean, explanatory prose, critics and supporting checks. The table below opens the local sources; each original commit remains available for comparison. [SOURCE_ORIGINS.json](SOURCE_ORIGINS.json) records the exact commit, Git blob and SHA-256 of every collected file.
+The A01–A12 research returns are available in this checkout, including their Lean, explanatory prose, available criticism and supporting checks. The table below opens the local sources; each original commit remains available for comparison. [SOURCE_ORIGINS.json](SOURCE_ORIGINS.json) records the exact commit, Git blob and SHA-256 of every collected file.
 
-The collection contains 115 unchanged return and support files, including 72 Lean files: 70 positive sources, one deliberate negative control and one earlier comparison revision. Collecting the sources verifies their identity. It does not freshly replay their proofs, adopt their mathematics or make every returned interpretation current. The [reviews](../COMMISSIONS/README.md) and [research records](records/) explain findings, objections and qualifications alongside the original accounts.
+The collection contains 121 unchanged return and support files, including 75 Lean files: 73 positive sources, one deliberate negative control and one earlier comparison revision. Collecting the sources verifies their identity. It does not freshly replay their proofs, adopt their mathematics or make every returned interpretation current. The [reviews](../COMMISSIONS/README.md) and [research records](records/) explain findings, objections and qualifications alongside the original accounts.
 
 ## Comparison foundation and preparation
 
@@ -29,6 +29,9 @@ The [pre-Phase-A source collection](../sources/BookIII-preparation/README.md) in
 | A09: inquiry | [Experiments, observers, recovery and filtering](../COMMISSIONS/B3-A09/inquiry/README.md) | [`8546faa9`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/commit/8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd) |
 | A10: histories | [Retention, joining, clocks and revision](../COMMISSIONS/B3-A10/histories/README.md) | [`166b6d6f`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/commit/166b6d6fe010d55a2608a99d45c5cd3b2bdd877b) |
 | A11: synthesis | [Return](../COMMISSIONS/B3-A11/synthesis/README.md), [earlier-book proposals](../COMMISSIONS/B3-A11/PROPOSALS.md) and [source/port account](../COMMISSIONS/B3-A11/PORTS.md) | [`d35708a5`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/commit/d35708a54e2d68453a311f4512c5138531eaf393) |
+| A12: attachment, hiding and whole-relative modes | [Provisional return and Lean](../COMMISSIONS/B3-A12/attachment/README.md), with [reported verification](../COMMISSIONS/B3-A12/VERIFICATION.md) | [`63fcec7a`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/commit/63fcec7a8a839ea02992378a6926aa83a9ddda19) |
+
+A12 is provisional input for further investigation. Its return reports no case-bank draws, and its larger interpretations are not accepted resolutions. The [current gluing question](records/R-20261203-organization-gluing.md) and related records distinguish the constructions' stated scope from the broader questions they leave open.
 
 The A05 collection also includes the separate [review probe](../COMMISSIONS/B3-A05/exterior/A05Review.lean) from [`a55503a7`](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/commit/a55503a78af2507dab09d974972ab513afb0ce70), with its existing [verification record](../COMMISSIONS/B3-A05/review/A05Review_Verification.json).
 

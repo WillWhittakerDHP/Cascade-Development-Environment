@@ -245,6 +245,7 @@ Generated from the shared record files; the records are the maintained accounts.
 - [When assembly and temporal evolution commute](records/R-20261201-formation-transition.md) — Book III, Book IV.
 - [When do two shared members determine a whole?](records/R-20261201-pair-determines-whole.md) — Book II.
 - [When does a bearer-level view lose an interface answer?](records/R-20261201-interface-adequacy.md) — cross-book.
+- [When does state attributed to organizations amount to state of the bearer?](records/R-20261203-organization-gluing.md) — Book III, Book II, Book I, cross-book.
 - [When edge differences come from node potentials](records/R-20261201-potential-differences.md) — Book IV.
 - [When one cut certifies absence of every possible route](records/R-20261201-common-cut.md) — Book I, Book II.
 - [When stored results may be reused (N obligation REUSE)](records/R-20261202-n-obl-reuse.md) — Book I, execution.
