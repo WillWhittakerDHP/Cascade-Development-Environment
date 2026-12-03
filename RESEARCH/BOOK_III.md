@@ -10,6 +10,8 @@ The [bearer and attribution inquiry](records/R-20261202-bearer-degrees-of-freedo
 
 State's attachment is also unsettled. It might be attributed directly to a bearer, to the bearer's organization or blob structure, to an organization-indexed family over the bearer, or through a relationship carrying both. Replacement, changed organization and redescription offer ways to compare those accounts while keeping the intended subject in view. The [bearer–blob question](records/R-20261201-n-oq-blob-candidate-bearers.md) and [alternative organizations](records/R-20261202-b3-pa-b01-organization-alternatives-inside-inquiry.md) connect this to Book II.
 
+[Organization gluing](records/R-20261203-organization-gluing.md) compares the first two attachments as a sheaf condition: bearer-level and organization-level attribution agree only for certain shapes of organization, and cyclic overlaps can carry compatible attributions with no bearer-level state.
+
 The [operations inquiry](records/R-20261202-state-formation-operations.md) asks what restriction, formation, intervention, continuation and revision reveal about state. An operational account is a serious candidate, but the relevant operations and observations still need meanings that do not simply presuppose the sought condition.
 
 ## Values, intended conditions and composed wholes

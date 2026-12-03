@@ -33,4 +33,8 @@ Will's [recovered proposal](../BOOK_III_OWNER_PROPOSALS.md#questions-recovered-f
 
 His affine-logic suggestion remains a serious open connection. An affine or other resource-sensitive account might illuminate premise use, copying, support and withdrawal. The broader question also reaches state and its operations: do persistent facts, repeated reports from one source, consumable capacities and one-use experimental opportunities call for different rules of reuse? Removing an unused assumption differs from removing support actually used by a conclusion. Logical weakening has not been identified with evidential withdrawal; the theories' actual operations and assumptions would need comparison. The proposal does not select an architecture or change the standing of the existing results.
 
+## Withdrawal and whether a bearer has a state
+
+[B3-A12](../../COMMISSIONS/B3-A12/attachment/README.md) gives a case where withdrawal changes more than a field. Three organizations of three Boolean constituents each attribute "my two members differ". Their attributions agree on every overlap but no condition of the bearer satisfies them all; withdrawing any one organization's attribution restores a bearer-level realisation (`Triangle.withdraw_restores`). The single organizations are the minimal diagnoses in Reiter's sense. Whether the bearer has an attributable state at all then depends on which attributions inquiry accepts, which is one argument that withdrawal belongs among the foundations used by organization and state. See [organization gluing](R-20261203-organization-gluing.md).
+
 Historical references: Whole-condition questions: RW; Foundation Register §4: CP-1; Child residual: G42
