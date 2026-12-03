@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Build a registered Cascade foundation into the shared, read-only foundation store.
+
+    foundation_build.py REPO FOUNDATION_NAME STORE [--force]
+
+Run as cascade-lean with ELAN_HOME set. Steps, each recorded in the identity file:
+  1. resolve the registered foundation (VERSIONS.json "foundations") and its exact source pin;
+  2. extract the pinned archive and verify every native file against its manifest (the research runner's
+     own verify_source); nothing outside the manifest is admitted;
+  3. copy NATIVE/LEAN to a deployment project and apply ONLY the registered adaptation (toolchain and Mathlib
+     pins); .lean files are never edited — a content check proves it;
+  4. fetch Mathlib's official compiled cache (the complete library, not only the import closure) and run
+     `lake build` for the project's default targets, recording every failing module;
+  5. publish atomically as STORE/<build_id> (read-only) and point STORE/<name> at it.
+
+The build id binds source archive, native manifest, toolchain commit and the exact Lake inputs. A failed
+build is published too (status "incompatible") so its evidence is inspectable, but is never selectable.
+"""
+import hashlib, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time, zipfile
+from pathlib import Path
+
+
+def sha(p):
+    with open(p, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def canon(x):
+    return json.dumps(x, sort_keys=True, separators=(",", ":")).encode()
+
+
+def source_pin(versions, sid):
+    if versions["source"]["id"] == sid:
+        return versions["source"]
+    for v in versions.get("commission_sources", {}).values():
+        if v["id"] == sid:
+            return v
+    raise SystemExit(f"no source pin registered for {sid}")
+
+
+def run(argv, cwd, log, env):
+    t0 = time.time()
+    with open(log, "ab") as f:
+        f.write(f"\n$ {' '.join(argv)}\n".encode())
+        p = subprocess.run(argv, cwd=cwd, env=env, stdout=f, stderr=subprocess.STDOUT)
+    return p.returncode, round(time.time() - t0, 1)
+
+
+def lean_tree_digest(root):
+    rows = []
+    for d, dirs, names in os.walk(root):
+        dirs[:] = [x for x in dirs if x != ".lake"]
+        for n in names:
+            if n.endswith(".lean"):
+                p = Path(d) / n
+                rows.append(f"{sha(p)}  {p.relative_to(root).as_posix()}")
+    return hashlib.sha256("\n".join(sorted(rows)).encode()).hexdigest(), len(rows)
+
+
+def main():
+    repo, name, store = Path(sys.argv[1]).resolve(), sys.argv[2], Path(sys.argv[3]).resolve()
+    force = "--force" in sys.argv
+    versions = json.loads((repo / "VERSIONS.json").read_text())
+    spec = versions["foundations"][name]
+    tool = versions["toolchains"][spec["toolchain"]]
+    src = source_pin(versions, spec["source"])
+    elan = Path(os.environ["ELAN_HOME"])
+    env = {"PATH": f"{elan}/bin:/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp"), "ELAN_HOME": str(elan),
+           "LANG": "C.UTF-8"}
+
+    spec_r = importlib.util.spec_from_file_location("research_lean", repo / "scripts/research-lean.py")
+    rl = importlib.util.module_from_spec(spec_r); spec_r.loader.exec_module(rl)
+
+    archive = repo / src["archive"]
+    if sha(archive) != src["archive_sha256"]:
+        raise SystemExit("archive digest differs from its pin")
+    store.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=f".stage-{name}-", dir=store))
+    log = stage / "build.log"
+    ident = {"schema": "CASCADE-FOUNDATION-BUILD-1", "name": name, "spec": spec, "toolchain": tool,
+             "source": {k: src[k] for k in ("id", "archive", "archive_sha256", "native_manifest_sha256", "native_files")},
+             "repo_commit": os.environ.get("CASCADE_REPO_COMMIT", ""),
+             "host": os.uname().nodename, "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    try:
+        with zipfile.ZipFile(archive) as z:
+            if any(Path(i.filename).is_absolute() or ".." in Path(i.filename).parts for i in z.infolist()):
+                raise SystemExit("unsafe archive path")
+            z.extractall(stage / "source")
+        rl.verify_source(stage / "source", {"native_manifest_sha256": src["native_manifest_sha256"],
+                                            "native_files": src["native_files"]})
+        before, n_lean = lean_tree_digest(stage / "source/NATIVE/LEAN")
+        project = stage / "project"
+        shutil.copytree(stage / "source/NATIVE/LEAN", project)
+        adapted = []
+        want_tc = tool["elan"]
+        if (project / "lean-toolchain").read_text().strip() != want_tc:
+            (project / "lean-toolchain").write_text(want_tc + "\n"); adapted.append("lean-toolchain")
+        lf = project / "lakefile.toml"
+        text = lf.read_text()
+        new = re.sub(r'(?m)^(rev = ")[0-9a-f]{40}(")', lambda m: m[1] + spec["mathlib_rev"] + m[2], text, count=1)
+        if new != text:
+            lf.write_text(new); adapted.append("lakefile.toml Mathlib rev")
+        steps = {}
+        if adapted:
+            steps["lake update mathlib"] = run(["lake", "update", "mathlib"], project, log, env); adapted.append("lake-manifest.json (Lake)")
+        after, _ = lean_tree_digest(project)
+        if after != before:
+            raise SystemExit("a .lean file changed during adaptation; refusing")
+        ident["adaptation_applied"] = adapted
+        ident["lean_files"] = {"count": n_lean, "tree_sha256": before, "unchanged": True}
+        ident["lean_version"] = subprocess.run(["lake", "env", "lean", "--version"], cwd=project, env=env,
+                                               capture_output=True, text=True).stdout.strip()
+        if f"commit {tool['lean_commit']}" not in ident["lean_version"]:
+            raise SystemExit(f"toolchain mismatch: {ident['lean_version']}")
+        steps["lake exe cache get"] = run(["lake", "exe", "cache", "get"], project, log, env)
+        steps["lake build"] = run(["lake", "build"], project, log, env)
+        ident["steps"] = {k: {"exit": v[0], "secs": v[1]} for k, v in steps.items()}
+        out = log.read_text(errors="replace")
+        ident["failed_modules"] = sorted(set(re.findall(r"(?m)^✖ \[\d+/\d+\] Building (\S+)", out)))
+        ident["errors"] = sorted(set(re.findall(r"(?m)^error: (.{0,300})", out)))[:50]
+        ok = all(v[0] == 0 for v in steps.values())
+        ident["status"] = "verified-build" if ok else "incompatible"
+        man = json.loads((project / "lake-manifest.json").read_text())
+        ident["packages"] = {p["name"]: p.get("rev") for p in man["packages"]}
+        key = {"source": ident["source"], "lean_commit": tool["lean_commit"],
+               "lakefile_sha256": sha(lf), "manifest_sha256": sha(project / "lake-manifest.json"),
+               "toolchain_file": want_tc}
+        ident["build_id"] = f"{name}-{hashlib.sha256(canon(key)).hexdigest()[:16]}"
+        ident["build_key_inputs"] = key
+        lp = subprocess.run(["lake", "env", "printenv", "LEAN_PATH"], cwd=project, env=env, capture_output=True,
+                            text=True).stdout.strip()
+        ident["lean_path_relative"] = [str(Path(p).resolve().relative_to(project.resolve())) if Path(p).is_absolute()
+                                       else p for p in lp.split(os.pathsep) if p]
+        ident["verification_kind"] = ("fresh compile of the foundation's own modules on this host; Mathlib and "
+                                      "dependencies restored from Mathlib's official cache (trusted, not replayed)")
+        ident["finished_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        (stage / "identity.json").write_text(json.dumps(ident, indent=1) + "\n")
+        dest = store / ident["build_id"]
+        if dest.exists():
+            if not force:
+                print(json.dumps({"exists": str(dest), "status": ident["status"]})); shutil.rmtree(stage); return 0
+            subprocess.run(["chmod", "-R", "u+w", str(dest)]); shutil.rmtree(dest)
+        shutil.rmtree(stage / "source")
+        subprocess.run(["chmod", "-R", "a+rX,go-w,u-w", str(stage)], check=True)
+        stage.chmod(0o755)
+        os.rename(stage, dest)
+        link = store / name
+        tmp = store / f".{name}.lnk"
+        if tmp.is_symlink(): tmp.unlink()
+        tmp.symlink_to(ident["build_id"]); os.replace(tmp, link)
+        print(json.dumps({k: ident[k] for k in ("build_id", "status", "failed_modules", "steps", "lean_version")}, indent=1))
+        return 0 if ok else 2
+    except BaseException:
+        (stage / "identity.json").write_text(json.dumps(ident, indent=1) + "\n")
+        print(f"build stage kept for inspection: {stage}", file=sys.stderr)
+        raise
+
+
+if __name__ == "__main__":
+    sys.exit(main())

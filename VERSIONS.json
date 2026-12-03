@@ -35,5 +35,27 @@
   "bundle_json_sha256": "b11d7e1413178e7d50eb6c1af164a8cbb6f875a4d3471c50b9c556659a96a30b",
   "minimal_kinds": ["lean", "deps-src", "deps-native", "n-build", "closure"],
   "full_kinds": ["lean", "deps-src", "deps-native", "n-build", "mathlib-cache"]
+ },
+ "active_foundation": "nr2-lean4.35.0",
+ "active_foundation_note": "The ONE operational selection for the research server and new workspaces. Changing it is a reviewed commit naming a registered foundation whose server build verified. Existing workspaces stay pinned to the foundation they were created with. The keys above keep their historical meaning for the 1.0.0 scripts.",
+ "toolchains": {
+  "lean4.35.0": {"elan": "leanprover/lean4:v4.35.0", "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"},
+  "lean4.36.0": {"elan": "leanprover/lean4:v4.36.0", "lean_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+                 "release_tarball_sha256": "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb",
+                 "bundles": ["lean-beam", "lean-beam-mcp", "beam-daemon", "lean4lean", "nanoda_bin", "leanchecker"]}
+ },
+ "foundations": {
+  "nr2-lean4.35.0": {
+   "source": "N-r2", "toolchain": "lean4.35.0", "mathlib_rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+   "adaptation": "none: the adopted bytes, exactly as locked",
+   "role": "adopted N-r2 build; the active research foundation until a 4.36.0 deployment verifies"
+  },
+  "nr2-lean4.36.0": {
+   "source": "N-r2", "toolchain": "lean4.36.0", "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+   "mathlib_tag": "v4.36.0",
+   "adaptation": "deployment copy only: lean-toolchain, the lakefile Mathlib rev line, and the Lake-regenerated manifest; no .lean file changed",
+   "role": "compatibility deployment candidate (not adopted mathematics)",
+   "status": "incompatible: see CascadeServer/MIGRATION_4.36.md"
+  }
  }
 }
