@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(os.environ.get("CASCADE_ROOT_OVERRIDE", "/srv/cascade"))
 WS_ROOT, MOUNTS, SHARED = ROOT / "workspaces", ROOT / "mounts", ROOT / "shared"
-FOUNDATIONS, ELAN = SHARED / "foundations", SHARED / "elan"
+FOUNDATIONS, ELAN, BEAM = SHARED / "foundations", SHARED / "elan", SHARED / "beam"
 SANDBOX_CODE = Path("/opt/cascade/sandbox")
 ENV_FILE = Path("/etc/cascade/server.env")
 WS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
@@ -154,6 +154,8 @@ def bwrap_argv(ws, ident, merged, cwd):
          "--ro-bind", str(SANDBOX_CODE), "/opt/sandbox"]
     if directory.is_dir():
         a += ["--ro-bind", str(directory), "/lab/directory"]
+    if BEAM.is_dir():
+        a += ["--ro-bind", str(BEAM), str(BEAM)]
     a += ["--chdir", cwd, "--clearenv",
           "--setenv", "PATH", f"{tc_bin(ident)}:{ELAN}/bin:/usr/bin:/bin", "--setenv", "ELAN_HOME", str(ELAN),
           "--setenv", "HOME", "/home/lab", "--setenv", "TMPDIR", "/tmp", "--setenv", "LANG", "C.UTF-8",
@@ -177,7 +179,11 @@ def run(job, ws, profile, args):
     if profile == "elab":
         argv, cwd = ["python3", "-I", "-B", "/opt/sandbox/elab.py", *args], "/work"
     elif profile == "beam":
-        argv, cwd = ["lean-beam-mcp"], "/lab/foundation"
+        # Lean's bundled Beam when the build's toolchain has it (4.36+); otherwise the shared Lean Beam install
+        # built for this toolchain (deploy step 45; Beam v0.2.0 validates 4.35.0).
+        bundled = tc_bin(ident) / "lean-beam-mcp"
+        argv = [str(bundled) if bundled.exists() else str(BEAM / "home/.local/bin/lean-beam-mcp")]
+        cwd = "/lab/foundation"
     elif profile == "lab":
         argv, cwd = ["python3", "-I", "-B", "/work/CascadeLab/bin/cascadelab", *args], "/work"
     elif profile == "python":
