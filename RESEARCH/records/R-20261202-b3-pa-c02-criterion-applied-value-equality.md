@@ -3,32 +3,32 @@ id = "R-20261202-b3-pa-c02-criterion-applied-value-equality"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-C02", "B3-A09 managing review, 2026-12-02 America/New_York, COMMISSIONS/B3-A09/REVIEW.md, PR #37 head 8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd on exact N-r2; provisional research, not adoption", "Will, recovered December 3, 2026 questions; RESEARCH/BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion; open proposals, interrupted commission not issued"]
+sources = ["Book III preparation OPPORTUNITIES_AND_OBLIGATIONS.md, SHA-256 7cfe5b1c…100a, PA-C02; COMMISSIONS/B3-A01/preparation/Questions.md#pa-c02", "B3-A09 return 8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd, COMMISSIONS/B3-A09/inquiry; COMMISSIONS/B3-A09/REVIEW.md", "Will, RESEARCH/BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion; whole-relative Boolean criteria"]
 aliases = ["BookIII:PA-C02"]
 requires = ["R-20261202-b3-pa-c01-value-types-coordinates-that", "R-20261202-b3-pa-d01-answer-partition-observation-partition"]
 +++
-# A criterion applied to a value: equality, order, threshold, band, comparison across dates (Book III PA-C02)
+# Criteria on values: equality, thresholds, bands and comparison across dates
 
-**Original row:** Book III register `PA-C02` · A criterion applied to a value: equality, order, threshold, band, comparison across dates. **Standing in the source:** partial. **Depends on:** PA-C01, PA-D01.
+How is a criterion separated from its value and from the evidence that settles it? An interval of possible values lying inside a tolerance band can determine “within specification” while leaving the value open. Moving an endpoint across the band boundary reopens that verdict. Equality with a nominal value can have a different status on the same evidence. The [preparation question](../../COMMISSIONS/B3-A01/preparation/Questions.md#pa-c02) asks for these relations across heterogeneous organizations and time.
 
-**Question.** How is a criterion separated from the value it is applied to and from the evidence that settles it, so that evidence can settle the criterion while leaving the value open, and what makes values at two dates comparable?
+## Quantitative evidence for a criterion
 
-**Remaining obligation.** (a) The general statement, in the sum-over-organizations family, that the answer partition of a criterion coarsens that of its value, with the evidence-sufficiency consequence stated for band membership. (b) Comparison across dates as a criterion on a pair of values: the premises are a common subject (PA-A04), a common scale or version (PA-C01) and comparable regimes (PA-C04); state each as supply and exhibit what fails without it. (c) For which families of profiles a finite set of thresholds determines every level-duration. (d) A premise weaker than monotonicity that a field record could supply for samples taken at another process's events. (e) The three case facts an inherited test assumed and no Lean derives (positive duration above a threshold from a cut value; injectivity of the cut record; a clamp model).
+With a supplied linear recovery map `R`, gain bound `kappa` and reading error `epsilon`, [A09's `guarded_decision`](../../COMMISSIONS/B3-A09/REVIEW.md) establishes an upper-threshold answer when
+`R(w) + kappa epsilon ≤ c`.
+Every condition compatible with the reading bound then has target at most `c`. Determination additionally needs a compatible condition or another nonemptiness witness. The model, error bound, units and threshold interpretation remain supply.
 
-**Discriminator.** Evidence that confines a value to an interval lying wholly inside the band: the verdict 'within specification' is determined and the value is open. Move one end of the interval across the band edge: the verdict opens. The same evidence, two criteria (band, equality with a nominal value), two different statuses.
+The target-error radius `kappa epsilon` around a recovered estimate differs from the bound `2 kappa epsilon` on the diameter of values from two conditions compatible with one reading. A small reading error can still permit a large target error when the recovery gain is large. These results construct useful bounds; they do not make the criterion's meaning or the error policy consequences of an estimator.
 
-**Source IDs (as given).** Whole-condition questions: F4; Book III open mathematics: O4, O11; Book III crosswalk: G21a; 34-parent reconciliation: M02d; Child residual: M02d-08, G58
+N-r2 Approximation already distinguishes outer agreement from determination with nonempty possibilities. Exact answers to a Boolean criterion form a partition; numerical closeness generally does not. [Answer and observation partitions](R-20261202-b3-pa-d01-answer-partition-observation-partition.md) keeps that distinction.
 
-Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+## Whole-relative Boolean questions
 
-## Reviewed A09 evidence and live questions
+Will's [proposal](../BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion) asks whether heterogeneous part values can be compared through Boolean questions meaning “in the condition intended for this state of the whole.” What does such a criterion preserve? Does a whole question factor through the joint local readings, and how do context and shared witnesses affect the answer? Which later operations still need the richer values?
 
-[A09's review](../../COMMISSIONS/B3-A09/REVIEW.md) adds a quantitative route from an observation to a criterion. With a supplied linear recovery map R, gain bound kappa and reading error epsilon, guarded_decision proves an upper-threshold verdict when R(w) + kappa epsilon ≤ c. Every condition compatible with that reading bound then has target value at most c. The model, error bound, units and threshold interpretation are supply; an actual compatible condition or another nonemptiness witness is still needed to call the answer determined. A small output error and an exact recovery map need not give a useful target bound when the gain is large.
+This connects [whole conditions](R-20261202-state-through-interfaces.md) to [intended and observed attribution](R-20261202-intended-observed-attribution.md). It is a question about useful views and supplied meanings, not an established Boolean reduction of physical state.
 
-The return separately bounds the diameter of target values of two conditions compatible with one reading by 2 kappa epsilon. This differs from the kappa epsilon error around a recovered estimate. The theorem proves a threshold statement; the original band, cross-date and sum-over-organizations obligations remain available. A criterion can settle over an interval of possible values without identifying a value, while moving the same interval across a boundary can reopen it.
+## Comparability and remaining temporal questions
 
-N-r2 Approximation already distinguishes outer agreement from determination with nonempty possibilities. The quantitative contribution supplies ways to construct and use such bounds. Preserve the connection to [PA-D01](R-20261202-b3-pa-d01-answer-partition-observation-partition.md): exact equality of criterion answers forms a partition, whereas numerical closeness generally does not. Develop quantitative foundations without treating the threshold's meaning or an error policy as a theorem of the estimator.
+The general criterion/value partition relation and band-sufficiency consequence remain to be developed on the organization-indexed family. Comparing values across dates needs common subject, common scale or version and comparable regimes; each is supply, with failures possible when it is absent.
 
-## Whole-relative criteria
-
-Will's [recovered December 3 proposal](../BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion) asks whether heterogeneous part values can be compared through Boolean questions meaning “in the condition intended for this state of the whole.” The open issue is what such a supplied criterion preserves: whether a whole question factors through the joint local readings, how context and shared witnesses affect that relationship, and which later operations still need the richer values. This connects [whole conditions](R-20261202-state-through-interfaces.md) with [intended and observed attribution](R-20261202-intended-observed-attribution.md). It is a question about useful views and meaning, not an established reduction of physical state to Booleans.
+The preparation also asks which profile families admit a finite threshold set determining every level-duration, and what field-record premise weaker than monotonicity could justify sampling at another process's events. Positive duration above a threshold inferred from a cut value, injectivity of a cut record and an assumed clamp model are three inherited case premises not derived in Lean. The upper-threshold theorem does not discharge these band, sampling or cross-date questions. The quantitative research is provisional evidence within this broader inquiry.

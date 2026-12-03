@@ -3,44 +3,34 @@ id = "R-20261202-b3-pa-e02-withdrawal"
 kind = "obligation"
 status = "open"
 targets = ["Book III", "Book I", "cross-book"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E02", "B3-A02 Phase A return, 599b2a463fcc63cbd3cee33917dac87a3d9702f8, COMMISSIONS/B3-A02/attribution (provisional, on N-r2)", "B3-A10 managing review, 2026-12-02, COMMISSIONS/B3-A10/REVIEW.md; PR #36 head 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b on exact N-r2; reviewed provisional research, not adoption", "Will, recovered December 3, 2026 questions; RESEARCH/BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion; open proposals, interrupted commission not issued"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E02", "B3-A02 return 599b2a463fcc63cbd3cee33917dac87a3d9702f8 (provisional, N-r2); COMMISSIONS/B3-A03/NOTES.md (A02 review)", "B3-A10 return 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b (provisional, N-r2); COMMISSIONS/B3-A10/REVIEW.md", "Will, December 3, 2026 questions, RESEARCH/BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion"]
 aliases = ["BookIII:PA-E02"]
 requires = ["R-20261202-b3-pa-e01-acts-inquiry-their-classes", "R-20261202-b3-pa-e07-dependence-among-entries-corroboration"]
 +++
-# Withdrawal (Book III PA-E02)
+# Withdrawal, support and reinstatement (Book III PA-E02)
 
-**Original row:** Book III register `PA-E02` · Withdrawal. **Standing in the source:** open. **Depends on:** PA-E01, PA-E07.
+When an assertion is withdrawn, what is its target—an entry, a source or a premise—and which conclusions lose support? The same answer, a reopened field and restored consistency are different possible outcomes. A useful account also explains later inferences that cited the entry and what was warranted while it stood.
 
-**Question.** When one identified assertion is withdrawn, what exactly is the target (an entry, a source, a premise), which conclusions lose their support, when is the same answer, a reopened field or restored consistency warranted, and what happens to a later inference that cited it?
+The original discriminator compares sole support, a second independent entry and a copy of the first entry. Removing sole support can reopen the field; independent support can keep it determined; a copy's behavior depends on the supplied dependence and withdrawal policy. Identical content and two labels do not themselves establish independence.
 
-**Remaining obligation.** (a) Fix the withdrawal target as an entry identity. Book I's predicate-list record uses content values, while its generic Support interface already permits distinct premise identities with the same content. State the chosen representation and what happens when one of two equal-content entries is withdrawn (PA-E07). (b) The three outcomes as theorems on the chosen object: same answer when the withdrawn entry was redundant for the question; a reopened field when it was the only separator; restored consistency when it was one side of a conflict. (c) Entry-specific withdrawal compared with Book I's source-wide retraction on one case. (d) The effect on a later inference that cited the withdrawn entry (PA-E07). (e) What was warranted when the entry stood must stay answerable (PA-E08).
+## What must be retained
 
-**Discriminator.** Three variants of one record supporting an answer: the withdrawn entry is the sole support; there is a second, independent entry for the same occurrence; there is an apparent second entry that is a copy of the first. After withdrawal the field must reopen in the first, stay determined in the second, and in the third depend on whether withdrawing an entry withdraws its copies. An account that cannot tell the second from the third fails.
+[A02's source-withdrawal construction](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/599b2a463fcc63cbd3cee33917dac87a3d9702f8/COMMISSIONS/B3-A02/attribution/README.md) shows that a one-source and a two-source inquiry can have the same admitted family but different results after withdrawal. No function on those bare families, or on content-identified catalogues, computes the operation. A content-to-supporting-sources summary suffices for the demonstrated source-wide withdrawal, without a unique-minimality claim or sufficiency for arbitrary revision. Unsourced constraints in `InputA` cannot be withdrawn by source; sourced anchor reports can.
 
-**Source IDs (as given).** Whole-condition questions: RW; Foundation Register §4: CP-1; Child residual: G42
+Book I's generic Support interface already permits distinct premise identities with the same content. Its predicate-list record is a narrower presentation. The open issue is how persistent justifications and editing semantics support entry-specific, source-wide and dependent conclusions, rather than simply whether two equal-content entries can have distinct names.
 
-Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+## Persistent justification and its limits
 
-**Evidence from B3-A02 (provisional, on a fixed subject).** [Return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/599b2a463fcc63cbd3cee33917dac87a3d9702f8/COMMISSIONS/B3-A02/attribution/README.md).
+The first A10 dependence filter distinguishes copying from independent support but cannot express a conclusion justified by A **or** B, and destroys information needed for reinstatement. Its repair keeps justifications persistent while editing an asserted environment. Alternative support, copy withdrawal and re-admission then behave coherently. With fixed contents and justifications, withdrawals compose by union and commute; restoring the same previously asserted token restores the environment. These results are provisional on N-r2. [Revision review and proof scope](../../COMMISSIONS/B3-A10/REVIEW.md)
 
-- One supporting source alone and two source-labelled supports admit the same family. Withdrawing the first source reopens the one-source inquiry and leaves the two-source inquiry determined. The labels do not establish evidential independence.
-- No function on admitted families, and none on content-identified catalogues, computes source withdrawal.
-- The source-support summary (for each content, the sources asserting it) suffices for the demonstrated source-wide withdrawal; no sufficiency for every kind of revision or uniquely minimal representation was proved.
+The support-survival theorem directly uses N-r2 `Support.recorded_iff_support` over a finite catalogue of currently derivable nodes. It characterizes exclusions; determination also needs a nonempty surviving family. The supplied justification rules have no required premise that antecedent world predicates imply the consequent predicate. Inductive activation therefore does not establish physical warrant or reliable reporting. The construction is ATMS-style justification closure, not full minimal consistent labels, nogood construction or a label-update algorithm.
 
-**Standing after A02, before the A10 evidence below.** This reuses Book I §9.3–9.4 support mathematics for the demonstrated source-wide operation; it does not discharge the entry-specific target and dependence questions above. Constraints in `InputA` are unsourced, so existence claims made as constraints cannot be withdrawn by source; sourced anchor reports can. Part (a), copies versus independent entries, remains open: a copy and an independent entry have the same support summary, so dependence must be supplied (PA-E07).
-
-## Reviewed A10 evidence and live questions
-
-[A10's review](../../COMMISSIONS/B3-A10/REVIEW.md) advances the entry-specific question. Its first dependence filter distinguishes a copy from independent support, but the critic proves that no such filter can express a conclusion justified by A or B. It also destroys information needed for reinstatement. The repair keeps justifications persistent and edits an asserted environment; alternative support, copy withdrawal and re-admission now behave coherently.
-
-With fixed contents and justifications, withdrawals compose by union and commute; restoring the same previously asserted token restores the environment. The support-survival theorem directly invokes N-r2 Support.recorded_iff_support under a finite catalogue of currently derivable nodes. It characterizes exclusions. Determination also needs a nonempty surviving family.
-
-Book I already permits distinct premise identities with the same content in its generic Support interface; its predicate-list record is a narrower presentation. The open extension concerns persistent justification and editing semantics. Justifications are supplied rules without a required world-predicate soundness premise, and the model does not construct full minimal consistent ATMS labels.
-
-The original sole-support/independent/copy discriminator has substantive new evidence under these policies. Source-wide versus entry-specific comparison, reliable reporting, arbitrary correction of dependents and prior answers under their prior meanings remain live. The original A02 residual above is historical standing, superseded at this tested scope by A10.
+The sole-support/independent/copy question now has substantive evidence under those policies. A common comparison of source-wide and entry-specific withdrawal, arbitrary correction of dependent contents, reliable reporting and recovery of earlier answers under their earlier meanings remains open. [Dependence and corroboration](R-20261202-b3-pa-e07-dependence-among-entries-corroboration.md) · [As-of answers](R-20261202-b3-pa-e08-answers-recoverability-which-partition.md)
 
 ## Inquiry foundations and the affine-logic suggestion
 
-Will's [recovered December 3 questions](../BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion) renew the proposal that withdrawal, correction and the distinctions uncovered through them may belong fundamentally in Book I's account of inquiry. The architectural question is whether the common mathematics can support identification, organization and state together, and which retained information those uses need.
+Will's [recovered proposal](../BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion) asks whether withdrawal, correction and the distinctions they expose belong fundamentally in Book I's account of inquiry. Could common mathematics support identification, organization and state while retaining the information their operations need?
 
-He also asks about affine logic. Could an affine or other resource-sensitive account illuminate premise use, copying, support and withdrawal? Compare what happens to an unused assumption with what happens when support actually used by a conclusion is removed. The connection is a research suggestion, not an identification of logical weakening with evidential withdrawal or a new condition on the investigation. Existing A02/A10 evidence remains at its stated scope.
+His affine-logic suggestion remains a serious open connection. An affine or other resource-sensitive account might illuminate premise use, copying, support and withdrawal. Removing an unused assumption differs from removing support actually used by a conclusion. Logical weakening has not been identified with evidential withdrawal; the theories' actual operations and assumptions would need comparison. The proposal does not select an architecture or change the standing of the existing results.
+
+Historical references: Whole-condition questions: RW; Foundation Register §4: CP-1; Child residual: G42

@@ -72,10 +72,12 @@ def main():
     parser.add_argument('--root', type=Path, default=ROOT, help='alternate record directory (e.g. test fixture)')
     sub = parser.add_subparsers(dest='command', required=True)
     listing = sub.add_parser('list', help='show filtered records, default live')
-    listing.add_argument('--status', choices=('live', 'all', *STATUSES), default='live')
-    listing.add_argument('--kind', choices=KINDS)
-    listing.add_argument('--target', help='exact target label, case insensitive')
-    listing.add_argument('--text', help='substring anywhere in record, case insensitive')
+    index = sub.add_parser('index', help='render a Markdown title index, default current questions')
+    for view in (listing, index):
+        view.add_argument('--status', choices=('live', 'past', 'all', *STATUSES), default='live')
+        view.add_argument('--kind', choices=KINDS)
+        view.add_argument('--target', help='exact target label, case insensitive')
+        view.add_argument('--text', help='substring anywhere in record, case insensitive')
     show = sub.add_parser('show')
     show.add_argument('id', help='stable record ID or a qualified alias (old ID)')
     sub.add_parser('check')
@@ -97,12 +99,32 @@ def main():
             return 1
         print(records[rid][2], end='\n' if not records[rid][2].endswith('\n') else '')
         return 0
+    if args.command == 'index':
+        title = {'live': 'Current questions', 'past': 'Past questions', 'all': 'All questions'}.get(
+            args.status, args.status.title() + ' questions')
+        if args.target:
+            title += ' — ' + args.target
+        print(f'# {title}\n')
+        print('[Register](README.md) · [Book I](BOOK_I.md) · [Book II](BOOK_II.md) · '
+              '[Book III](BOOK_III.md) · [Current](CURRENT.md) · [Past](PAST.md)\n')
+        if args.status == 'past':
+            print('Resolved and retired questions, with the scope or reason retained. '
+                  'The linked record holds the evidence and can be reopened when its understanding changes. '
+                  'Earlier wording of a live question is available through that file\'s Git history.\n')
+        else:
+            print('A title index for browsing and search. The book overviews offer shorter ways into '
+                  'the mathematics; each linked record holds its current account. '
+                  'Open and deferred questions remain available without becoming assignments.\n')
+        print('Generated from the shared record files; the records are the maintained accounts.\n')
     count = 0
-    for rid, (data, heading, raw) in records.items():
+    entries = sorted(records.items(), key=lambda item: item[1][1].casefold()) if args.command == 'index' else records.items()
+    for rid, (data, heading, raw) in entries:
         status = data['status']
         if args.status == 'live' and status not in ('open', 'deferred'):
             continue
-        if args.status not in ('live', 'all') and status != args.status:
+        if args.status == 'past' and status not in ('resolved', 'retired'):
+            continue
+        if args.status not in ('live', 'past', 'all') and status != args.status:
             continue
         if args.kind and data['kind'] != args.kind:
             continue
@@ -110,7 +132,15 @@ def main():
             continue
         if args.text and args.text.casefold() not in raw.casefold():
             continue
-        print(f'{rid}\t{data["kind"]}\t{status}\t{", ".join(data["targets"]) or "unplaced"}\t{heading}')
+        if args.command == 'index':
+            label = heading.replace('[', '\\[').replace(']', '\\]')
+            targets = ', '.join(data['targets']) or 'unplaced'
+            standing = f'; {status}' if status != 'open' else ''
+            print(f'- [{label}](records/{rid}.md) — {targets}{standing}.')
+            if status in ('resolved', 'retired'):
+                print(f'  {data["disposition"]}')
+        else:
+            print(f'{rid}\t{data["kind"]}\t{status}\t{", ".join(data["targets"]) or "unplaced"}\t{heading}')
         count += 1
     print(f'{count} matching record(s)', file=sys.stderr)
     return 0

@@ -4,6 +4,8 @@
 
 CascadeLab supplies research instruments; CascadeRuntime supplies pinned Lean, Mathlib and compiled resources. Their versions and source selections are recorded in [VERSIONS.json](../VERSIONS.json). The setup paths below differ because **the 1.0.0 environment defaults to original N, while Book III uses adopted N-r2**.
 
+The continuing Book III workspace is [research/book-iii](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/research/book-iii). Its [source guide](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/SOURCES.md) opens the collected research returns and explains their local imports and separate build scopes. Temporary investigations can branch from this workspace and bring their mathematical and register contributions back to it. Common environment improvements remain available on `main` and can be brought into the research branch as needed.
+
 ## Select the source you mean to use
 
 | Work | Entry point | Source |

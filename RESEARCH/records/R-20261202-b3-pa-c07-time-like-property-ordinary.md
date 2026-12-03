@@ -3,30 +3,28 @@ id = "R-20261202-b3-pa-c07-time-like-property-ordinary"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-C07", "B3-A10 managing review, 2026-12-02, COMMISSIONS/B3-A10/REVIEW.md; PR #36 head 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b on exact N-r2; reviewed provisional research, not adoption"]
+sources = ["Book III preparation OPPORTUNITIES_AND_OBLIGATIONS.md, SHA-256 7cfe5b1c…100a, PA-C07; COMMISSIONS/B3-A01/preparation/Questions.md#pa-c07", "B3-A10 return 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b, COMMISSIONS/B3-A10/histories; COMMISSIONS/B3-A10/REVIEW.md"]
 aliases = ["BookIII:PA-C07"]
 requires = ["R-20261202-b3-pa-c02-criterion-applied-value-equality", "R-20261202-b3-pa-c03-temporal-scope-instant-side", "R-20261202-b3-pa-c04-regime-scope-given-condition"]
 +++
-# The time-like property an ordinary condition word expresses (Book III PA-C07)
+# The temporal property expressed by an ordinary condition word
 
-**Original row:** Book III register `PA-C07` · The time-like property an ordinary condition word expresses. **Standing in the source:** open. **Depends on:** PA-C02, PA-C03, PA-C04.
+“Now,” “working,” “getting worse” and “was called for and did not respond” can ask different temporal questions. A boundary crossing is not an achieved episode; an episode is not capacity under stated conditions; comparing two dates is not a trend throughout an interval. A missed response requires a trigger, an opportunity or deadline and evidence distinguishing failure from an unobserved or pending response. The [original question](../../COMMISSIONS/B3-A01/preparation/Questions.md#pa-c07) keeps these rival readings separate.
 
-**Question.** For condition words in ordinary use ('now', 'working', 'getting worse', 'was called for and did not respond'), which time-like property is meant: passage across a boundary at an instant; one achieved episode against a capacity under stated conditions; a comparison of the same portion at two comparable dates against a trend through an interval; a trigger with an expected response, an opportunity or deadline, and evidence separating failure from an unobserved or still-pending response?
+## Values, episodes and profiles
 
-**Remaining obligation.** For each of the four families of words: state the rival readings as distinct scoped questions; exhibit two admissible histories on which two readings disagree; and name the added observation or law that settles each. In particular (a) capacity against episode: one successful episode is a witness for the episode claim and not for the capacity claim; state what a capacity claim quantifies over. (b) Worsening: a law or a record coupling the two dates can turn an open comparison into a determined one; state that coupling as supply. A wider field today with no material change must remain available as an explanation. (c) Failure to respond: an entry for 'the owed response did not occur by its window', with the conditions under which it follows from positive entries (completeness on the window). Keep changed framing, changed equipment and actual change of condition as distinct explanations (PA-E09).
+[A10's `settled_by_durations_iff`](../../COMMISSIONS/B3-A10/REVIEW.md) characterizes questions on unrestricted fixed-length, equal-weight finite windows: they factor through the full occupation profile exactly when invariant under all permutations. This is a discrete result. Counts represent elapsed duration only under the equal-weight interpretation; weighted averages, arbitrary samples and historical real-time mathematics are outside that theorem.
 
-**Revised discriminator (A10 managing review).** Possible earlier grades {1,3} and later grades {2,3,4} on a severity order: certain worsening fails across the pairings. Add a law that the grade never decreases: (3,2) is excluded while (3,3) remains. Nondecrease is determined; strict worsening remains open. The original later set {2,4} instead made strict worsening determined after the restriction, so it did not support the claimed distinction.
+At-time values, episode counts and joint occupancy can differ while marginal profiles agree. A supplied sorted or monotone evolution law can make a history reconstructible from its profile. Capacity still asks what happens across a class of conditions or opportunities; one successful episode supplies an episode witness, not that quantified claim. Regimes and rates need their own meanings.
 
-**Source IDs (as given).** Whole-condition questions: Q3, B2e; Child residual: FUT-83b
+## Worsening and the strength of the supplied law
 
-Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+An analytical discriminator uses earlier grades `{1,3}` and later grades `{2,3,4}` on a severity order. The unconstrained pairings do not establish certain worsening. A nondecrease law excludes `(3,2)` while retaining `(3,3)`: nondecrease becomes determined, strict worsening remains open. With later grades `{2,4}`, excluding `(3,2)` instead leaves every pair strictly worse. That failed choice of discriminator shows why equality must remain possible for the intended contrast. This is review analysis, not an additional Lean theorem.
 
-## Reviewed A10 evidence and live questions
+Common subject, comparable readings and the coupling of dates remain premises. A wider present field can reflect lost warrant without material deterioration. Changed framing, changed equipment and actual condition change are separate explanations, connected through [revision versus intervention](R-20261202-b3-pa-e09-changed-warrant-against-actual.md).
 
-[A10's review](../../COMMISSIONS/B3-A10/REVIEW.md) retains settled_by_durations_iff: on unrestricted fixed-length equal-weight finite windows, a question factors through the full occupation profile iff it is invariant under all permutations. This is an exact discrete characterization. Counts require an equal-weight interpretation to represent elapsed duration; arbitrary samples, weighted averages and the historical real-time mathematics are not covered by this theorem.
+## Silence and failure to respond
 
-At-time values, episode counts and joint occupancy can differ at fixed marginal profiles. A supplied evolution law can change what is recoverable: a sorted/monotone history may be reconstructible from its profile. Keep law-relative worsening, capacity versus episode, meaningful regimes and rates in the inquiry.
+`failed_iff_covered` models one response after a trigger at zero, strict deadline `t < d`, and exact detection for `t < c`. In that unrestricted response family, silence determines failure exactly when `d ≤ c`. It includes no current-time coordinate distinguishing pending from elapsed-but-unobserved, no capacity interpretation and no derivation of normative duty. Imperfect detection or a law excluding responses changes the inference.
 
-failed_iff_covered models one response after a trigger at zero, strict deadline t < d, and exact detection on t < c. Silence fixes failure iff d ≤ c in that unrestricted response family. There is no current-time coordinate separating pending from elapsed-but-unobserved, no response-capacity interpretation and no derived normative duty. Imperfect detection or laws excluding possible responses change the inference.
-
-The revised severity discriminator above corrects an error in the original preparation: with later {2,4}, excluding (3,2) leaves every pair strictly worse. The added later possibility 3 retains equality and makes the intended distinction valid. This analytical correction is not presented as a returned Lean theorem.
+The open account should express the rival temporal questions on admissible histories, identify observations or laws that separate them, and make explicit what a capacity claim quantifies over. Positive records yield “the owed response did not occur in its window” only with the relevant completeness and meaning premises. These partial results do not collapse the four ordinary-word families into one temporal predicate.
