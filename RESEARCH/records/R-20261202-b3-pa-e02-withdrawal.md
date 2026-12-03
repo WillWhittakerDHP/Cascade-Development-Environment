@@ -2,8 +2,8 @@
 id = "R-20261202-b3-pa-e02-withdrawal"
 kind = "obligation"
 status = "open"
-targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E02", "B3-A02 Phase A return, 599b2a463fcc63cbd3cee33917dac87a3d9702f8, COMMISSIONS/B3-A02/attribution (provisional, on N-r2)", "B3-A10 managing review, 2026-12-02, COMMISSIONS/B3-A10/REVIEW.md; PR #36 head 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b on exact N-r2; reviewed provisional research, not adoption"]
+targets = ["Book III", "Book I", "cross-book"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E02", "B3-A02 Phase A return, 599b2a463fcc63cbd3cee33917dac87a3d9702f8, COMMISSIONS/B3-A02/attribution (provisional, on N-r2)", "B3-A10 managing review, 2026-12-02, COMMISSIONS/B3-A10/REVIEW.md; PR #36 head 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b on exact N-r2; reviewed provisional research, not adoption", "Will, recovered December 3, 2026 questions; RESEARCH/BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion; open proposals, interrupted commission not issued"]
 aliases = ["BookIII:PA-E02"]
 requires = ["R-20261202-b3-pa-e01-acts-inquiry-their-classes", "R-20261202-b3-pa-e07-dependence-among-entries-corroboration"]
 +++
@@ -38,3 +38,9 @@ With fixed contents and justifications, withdrawals compose by union and commute
 Book I already permits distinct premise identities with the same content in its generic Support interface; its predicate-list record is a narrower presentation. The open extension concerns persistent justification and editing semantics. Justifications are supplied rules without a required world-predicate soundness premise, and the model does not construct full minimal consistent ATMS labels.
 
 The original sole-support/independent/copy discriminator has substantive new evidence under these policies. Source-wide versus entry-specific comparison, reliable reporting, arbitrary correction of dependents and prior answers under their prior meanings remain live. The original A02 residual above is historical standing, superseded at this tested scope by A10.
+
+## Inquiry foundations and the affine-logic suggestion
+
+Will's [recovered December 3 questions](../BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion) renew the proposal that withdrawal, correction and the distinctions uncovered through them may belong fundamentally in Book I's account of inquiry. The architectural question is whether the common mathematics can support identification, organization and state together, and which retained information those uses need.
+
+He also asks about affine logic. Could an affine or other resource-sensitive account illuminate premise use, copying, support and withdrawal? Compare what happens to an unused assumption with what happens when support actually used by a conclusion is removed. The connection is a research suggestion, not an identification of logical weakening with evidential withdrawal or a new condition on the investigation. Existing A02/A10 evidence remains at its stated scope.

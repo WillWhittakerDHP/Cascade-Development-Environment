@@ -1,4 +1,6 @@
-# Book III Phase A — handoff to the next managing thread
+# Historical Book III Phase A handoff
+
+**Historical snapshot, retained for its mathematical context and source links.** The text below records the earlier commissioning thread through A11's review. Its “current” assignments, directions and suggested next work belong to that moment. Use the [stable ChatGPT companion](../GUIDANCE/CHATGPT.md), [phase advice](../GUIDANCE/README.md), [living research register](../RESEARCH/README.md) and [commission history](README.md) when continuing. The December 3 environment cleanup supersedes its working-role and process instructions; the original text is preserved below.
 
 **Revised for Will on 2026-12-02 after his explicit correction of commission scope.** This transfers the ChatGPT discussion and commissioning role. Read this current revision even if the thread began from the earlier handoff published through PR #28. The original handoff remains historical evidence; its narrow-scope instructions have been replaced here and in the operative guidance.
 

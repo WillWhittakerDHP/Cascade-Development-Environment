@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-c02-criterion-applied-value-equality"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-C02", "B3-A09 managing review, 2026-12-02 America/New_York, COMMISSIONS/B3-A09/REVIEW.md, PR #37 head 8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd on exact N-r2; provisional research, not adoption"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-C02", "B3-A09 managing review, 2026-12-02 America/New_York, COMMISSIONS/B3-A09/REVIEW.md, PR #37 head 8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd on exact N-r2; provisional research, not adoption", "Will, recovered December 3, 2026 questions; RESEARCH/BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion; open proposals, interrupted commission not issued"]
 aliases = ["BookIII:PA-C02"]
 requires = ["R-20261202-b3-pa-c01-value-types-coordinates-that", "R-20261202-b3-pa-d01-answer-partition-observation-partition"]
 +++
@@ -28,3 +28,7 @@ Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, gen
 The return separately bounds the diameter of target values of two conditions compatible with one reading by 2 kappa epsilon. This differs from the kappa epsilon error around a recovered estimate. The theorem proves a threshold statement; the original band, cross-date and sum-over-organizations obligations remain available. A criterion can settle over an interval of possible values without identifying a value, while moving the same interval across a boundary can reopen it.
 
 N-r2 Approximation already distinguishes outer agreement from determination with nonempty possibilities. The quantitative contribution supplies ways to construct and use such bounds. Preserve the connection to [PA-D01](R-20261202-b3-pa-d01-answer-partition-observation-partition.md): exact equality of criterion answers forms a partition, whereas numerical closeness generally does not. Develop quantitative foundations without treating the threshold's meaning or an error policy as a theorem of the estimator.
+
+## Whole-relative criteria
+
+Will's [recovered December 3 proposal](../BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion) asks whether heterogeneous part values can be compared through Boolean questions meaning “in the condition intended for this state of the whole.” The open issue is what such a supplied criterion preserves: whether a whole question factors through the joint local readings, how context and shared witnesses affect that relationship, and which later operations still need the richer values. This connects [whole conditions](R-20261202-state-through-interfaces.md) with [intended and observed attribution](R-20261202-intended-observed-attribution.md). It is a question about useful views and meaning, not an established reduction of physical state to Booleans.

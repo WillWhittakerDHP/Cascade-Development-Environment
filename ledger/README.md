@@ -1,52 +1,49 @@
-# Case-bank ledger: where it lives (not here)
+# Protected case bank and portable ledger
 
-This repository intentionally contains **no ledger state**: no snapshots, `LEDGER.json`, opened stages, reader
-packets or bank archive. Exposure records and narratives must not live in material every agent can clone, and this repository is public.
+The original Gen 9 sampler is available in [CascadeLab](../CascadeLab/INPUTS/bank_sampler/README.md). Case narratives, opened stages, reader packets and the real exposure ledger are protected material. They are kept outside this public repository, its releases and workflow logs. [Phase A advice](../GUIDANCE/PHASE_A.md#original-records-and-independent-case-family-discrimination) explains the research purpose of independent draws.
 
-## The protected store (Owner-controlled, independent of the Mac)
+## Where the material lives
 
-- **Location:** the Owner's Google Drive folder **"Cascade Protected Ledger Store (restricted)"** (created in CL-04,
-  2026-12-01; inherited permissions disabled; owner-only access). Only the Owner grants access to it.
-- **`CURRENT_HEAD.txt`** in that folder is the external trust anchor: current head digest, current snapshot filename,
-  and who (if anyone) holds the writable ledger. The hash chain inside a snapshot cannot authenticate a wholly
-  rehashed forgery; this externally kept head can. Only the Owner edits it.
-- **Contents to keep there:** the exact bank archive `Cascade_Gen9_Case_Bank_Companion.zip` (`551ec32b…`), every
-  returned snapshot (immutable; never overwritten), and `CURRENT_HEAD.txt`.
-- **Initial deposit.** The Owner’s restricted folder holds the CL-03 real snapshot and the matching frozen companion named in `CURRENT_HEAD.txt`. Both were downloaded from Drive and compared byte-for-byte with the original files. `bank validate-snapshot` succeeded on those copies against the external head. The initial deposit left the writer unassigned. Consult the folder’s `CURRENT_HEAD.txt` for the current checkout.
+The Google Drive folder **Cascade Protected Ledger Store (restricted)** holds the frozen companion, returned snapshots and `CURRENT_HEAD.txt`. The companion is named `Cascade_Gen9_Case_Bank_Companion.zip`. The [preserved deposit record](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/c9270eb5f3c9a7c6632814ccd73c17913af4bc87/ledger/README.md) reports download, comparison with the source bytes and validation with the ledger snapshot. The earlier [CL-04 closeout](../COMMISSIONS/CL-04/CLOSEOUT.md) records the synthetic transfer tests.
 
-## One writable lineage: check out, work, return
+`CURRENT_HEAD.txt` records the authoritative snapshot, its external head digest and any designated writer. The external checkpoint matters because a hash chain alone cannot authenticate a wholly rehashed replacement. Existing access to the protected material can be used directly; the repository is not its download location. A package's existence or a successful synthetic test does not establish that a particular researcher has received the real bank and usable history.
 
-1. **Check out (Owner).** Record the authorized writer and UTC time in `CURRENT_HEAD.txt` and give that session the frozen archive and current snapshot. Within that checkout, the coordinator can reserve separate batches for investigators and critics and deliver blind packets to their readers. The Owner checks the ledger back in once the coordinator returns it.
-2. **Restore once** (session):
-   ```sh
-   python3 -I -B CascadeLab/bin/cascadelab bank restore SNAPSHOT.json "$CASCADE_HOME/bank" \
-       --archive Cascade_Gen9_Case_Bank_Companion.zip --trust <head from CURRENT_HEAD.txt>
-   ```
-   A wrong or stale head is refused (`trusted checkpoint is not in this history`); an edited snapshot is refused
-   (`does not match its content_sha256`). A handed-off snapshot becomes the one writable ledger; a copy exported
-   without `--handoff` restores read-only (add `--branch NAME` to work on it in isolation).
-3. **Return:** `bank export "$CASCADE_HOME/bank" NEXT.json --handoff`, then `bank validate-snapshot NEXT.json`; send
-   `NEXT.json` back (session file or Drive upload) and put its printed `head` in the commission return.
-4. **Check in (Owner):** add `NEXT.json` to the folder, update `CURRENT_HEAD.txt` (new head, new filename,
-   `writer: none`). The old snapshot stays.
+Use the actual supplied archive, snapshot and checkpoint for a session. No reconstruction from remembered examples can substitute for them. Keep private results and returned exposure information with the protected material.
 
-The tool cannot stop one handoff being restored twice. If it is and both copies draw, `bank reconcile` reports
-`duplicate_authority` and duplicate reservations; every exposure is kept, but independence is qualified. The
-`writer:` line is what prevents it. Participant IDs are declarations, not authentication.
+## Work in an isolated branch
 
-**Isolated agents** (several investigators at once): give each a read-only base snapshot and `bank branch`; reconcile
-every branch into the writable ledger (`bank reconcile`). Collision flags preserve exposures; they do not guarantee
-mutual exclusion. See `CascadeLab/docs/PORTABLE_LEDGER.md`.
+A researcher with the protected inputs can use the existing branch command without taking over the canonical writer. From the repository root, substitute the supplied paths, checkpoint and a distinct branch name:
 
-**Blinded readers** get `bank reader-packet` output only (original records + neutral questions), never this folder.
+```sh
+. scripts/env.sh
+python3 -I -B CascadeLab/bin/cascadelab bank branch SNAPSHOT.json "$CASCADE_HOME/bank-investigation" \
+    --archive Cascade_Gen9_Case_Bank_Companion.zip --trust CHECKPOINT --branch investigation
+python3 -I -B CascadeLab/bin/cascadelab bank status "$CASCADE_HOME/bank-investigation"
+```
 
-## What is demonstrated, and what is not
+Use `bank branch`, not `bank restore --branch`: in the delivered 1.0.0 CLI, the latter ignores the branch argument and can leave a read-only reference. Branch creation checks the archive and snapshot, preserves prior exposure and establishes an isolated writable history. Branches do not guarantee collision-free selection; their exposures can be reconciled.
 
-- Demonstrated on **synthetic** ledgers (CL-03 acceptance sessions; CL-04 two-context test in
-  `COMMISSIONS/CL-04/CLOSEOUT.md`): handoff/restore, refusal of a wrong head and of an edited snapshot, old copy
-  refusing mutation after handoff, branch/reconcile, `duplicate_authority` on a double restore.
-- The real snapshot and frozen archive were retrieved from the restricted store and validated together. No draws were made.
-- The three history gaps (D1/D2 opened, refuted recorder draws; D3's frozen registration/reservations; the Mac history
-  after 2026-11-18) remain open. Every real draw is exploratory; never call a new challenge D3 or open a potentially
-  reserved D3 narrative. If a maintained `collection.json` is supplied, use `bank history-evidence` and a *different*
-  participant's `review-retirement`, as `PORTABLE_LEDGER.md` documents; never invent selections.
+The [portable-ledger manual](../CascadeLab/docs/PORTABLE_LEDGER.md) documents registration, sampling, reader packets and recording. `bank --help` gives the delivered interface. Its fields describe the experiment and its provenance, rather than assigning a permanent research role. A blind reader receives original descriptions and neutral questions through a reader packet, separately from the encoder's conclusions.
+
+Export the branch's result privately:
+
+```sh
+python3 -I -B CascadeLab/bin/cascadelab bank export "$CASCADE_HOME/bank-investigation" RETURN.json
+python3 -I -B CascadeLab/bin/cascadelab bank validate-snapshot RETURN.json
+```
+
+The holder of the authoritative ledger can use `bank reconcile WD RETURN.json`. Preserve all exposure, including interrupted attempts and collisions; a comparison's independence is described in light of that history.
+
+## Continuing the authoritative ledger
+
+The designated writer can restore a handed-off snapshot once with `bank restore SNAPSHOT.json WD --archive ARCHIVE.zip --trust CHECKPOINT`. To transfer that authority, `bank export WD NEXT.json --handoff` makes the old working copy read-only. The returned snapshot and its printed head go into the protected store; the store maintainer updates `CURRENT_HEAD.txt` and retains earlier snapshots.
+
+A snapshot exported without `--handoff` restores as a reference copy; use a branch for isolated work. Restoring the same handoff twice can create duplicate authority that the tool reports during reconciliation. Participant names are declarations, not authentication.
+
+## Historical limits
+
+The real deposit was validated without making a draw. Handoff, branch/reconciliation, stale-head refusal and tamper checks were demonstrated with synthetic ledgers; those demonstrations do not establish fresh real-case eligibility.
+
+The recovered history still has gaps around D1/D2 recorder draws, D3 registration/reservations and Mac activity after the November 18 freeze. Current real draws therefore remain exploratory. Missing history is not evidence that a case is unseen. Avoid potentially reserved D3 narratives until eligibility is established; the portable-ledger manual describes importing available history evidence.
+
+If material or eligibility is unavailable, describe the comparison as unperformed or qualified. The mathematical investigation can continue on the evidence it has.
