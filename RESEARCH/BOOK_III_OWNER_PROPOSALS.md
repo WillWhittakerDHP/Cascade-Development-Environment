@@ -1,6 +1,6 @@
 # Book III — Will's original proposals and research direction
 
-**Current direction, 2026-12-02: broad, coherent, substantive exploration is the default.** The final section below gives Will's correction in full. It supersedes earlier advice that made narrow probes the normal commission and broader exploration an occasional supplement. Read it alongside the [managing-thread handoff](../COMMISSIONS/BOOK_III_PHASE_A_HANDOFF.md), [Phase A advice](../GUIDANCE/PHASE_A.md) and [live research fronts](README.md).
+**Current direction, 2026-12-02: broad, coherent, substantive exploration is the default; parallel commissions are an available method, not a permanent structure.** The [breadth correction](#broad-exploration-is-the-default) supersedes earlier advice that made narrow probes the normal commission. The [latest clarification](#live-questions-without-permanent-tracks) asks that discussion feed the live register without automatically generating another commission. Read these alongside the [managing-thread handoff](../COMMISSIONS/BOOK_III_PHASE_A_HANDOFF.md), [Phase A advice](../GUIDANCE/PHASE_A.md) and [live research fronts](README.md).
 
 This collection preserves the original wording available from the Book III launch and managing discussion. Quotation blocks retain the supplied transcription, including dictation errors. Headings and source notes are editorial; they are not additional words attributed to Will. These are research hypotheses, questions and instructions, not assertions that their mathematical content has already been established. The collection does not claim to be a complete transcript of every earlier thread.
 
@@ -85,3 +85,11 @@ Original opening user request for the managing thread. Preserve this manner of d
 Begin with their substantive ambitions and let research improve the questions. Explore connected constructions, competing interpretations, operation families, consequential generalizations and bodies of established theory. Learn from conceptual prose as well as formal statements; develop the substantial Lean mathematics that the investigation earns. The result may be a reconstruction of earlier foundations, a better account of a question, a failed transfer, a useful distinction, a family of proofs or a newly demonstrated dependency.
 
 Use the [existing register](README.md) to connect results to the parent questions they illuminate and the opportunities they leave open. A successful example or precise obstruction can advance a broad inquiry without exhausting it. The new managing thread should apply this direction immediately when evaluating A05 and A06, revisit earlier Book III proposals and the preparation corpus, and issue broad parallel commissions when their different perspectives can advance understanding. The collection is source material for inquiry, not a completion checklist.
+
+## Live questions without permanent tracks
+
+**Current user clarification, December 2, 2026 (America/New_York), on receipt of A08.** This changes how the managing discussion carries work forward; it does not cancel the existing investigations or narrow the broad research remit.
+
+> Eight is back already. I don’t think that we need to start having four parallel tracks permanently, so you may want to take our discussion and instead of just making a new commission, updating the research register or whatever paperwork we using to keep live mathematical questions available to us
+
+Preserve substantive discussion, findings, objections and connections in the existing register. The four issued commissions were a contingent way to reopen the work, not permanent lanes or a target number of active assignments. A returned commission need not be replaced. Let later discussion and mathematical opportunity determine whether another substantial inquiry is useful and how its questions should be grouped.

@@ -6,14 +6,16 @@ Cascade is a cumulative mathematical theory. This repository holds its reproduci
 
 Continuing the ChatGPT discussion and commissioning role? Read the [revised managing-thread handoff](COMMISSIONS/BOOK_III_PHASE_A_HANDOFF.md) and [Will's original proposals](RESEARCH/BOOK_III_OWNER_PROPOSALS.md). **Will's latest direction replaces the earlier default of narrow commissions.** Short startup prompts and navigable files do not constrain the breadth of the research.
 
-**Current work:** A05 and A06 have received mathematical managing reviews against their original briefs. Their findings and limits now inform [four substantial parallel commissions](COMMISSIONS/B3-REOPENED/README.md), with room for bodies of theory, ambitious alternatives, substantial Lean mathematics and consequential changes to earlier-book foundations. Read the [connected findings and reopened questions](COMMISSIONS/B3-REOPENED/FINDINGS.md).
+**Current work:** A05 and A06 have received mathematical managing reviews against their original briefs. The [substantial reopening](COMMISSIONS/B3-REOPENED/README.md) issued A07–A10 with room for bodies of theory, ambitious alternatives, substantial Lean mathematics and consequential earlier-book reconstruction. **A08 has now returned and been reviewed.** Read its [findings and corrections](COMMISSIONS/B3-A08/REVIEW.md) alongside the [earlier connected findings](COMMISSIONS/B3-REOPENED/FINDINGS.md).
+
+Will's [latest clarification](RESEARCH/BOOK_III_OWNER_PROPOSALS.md#live-questions-without-permanent-tracks) makes the working arrangement explicit: there are no permanent four tracks and no automatic replacement commission when a return arrives. Preserve substantive discussion and live mathematical questions in the [existing research register](RESEARCH/README.md); let the developing questions determine subsequent work.
 
 | Commission | Current standing |
 | --- | --- |
 | [B3-A05 — Exterior evidence and organized wholes](COMMISSIONS/B3-A05/REVIEW.md) | Useful revised experiment; independently checked. Retain the coverage correction and the actual scope of partwise, interface and temporal results. [Original return PR #27](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/27) remains separate from mathematical adoption. |
 | [B3-A06 — Observability and estimation](COMMISSIONS/B3-A06/REVIEW.md) | Substantial general mathematics against the issued brief. The review preserves the critic's stronger results and corrects remaining source/interpretation claims. [Original return PR #29](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/29) remains separate from mathematical adoption. |
-| [B3-A07](COMMISSIONS/B3-A07/README.md) | Bearer, attributed meaning and changing presentations. |
-| [B3-A08](COMMISSIONS/B3-A08/README.md) | Organized conditions and families of operations. |
+| [B3-A07](COMMISSIONS/B3-A07/README.md) | Bearer, attributed meaning and changing presentations. [PR #33](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/33) has arrived at `889866c907bca42fe451dee24dec5665bdd3e8f1`; receipt recorded, substantive managing review pending. |
+| [B3-A08](COMMISSIONS/B3-A08/REVIEW.md) | Substantial return in [PR #32](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/32); all seven modules independently elaborated on N-r2. The review preserves general results and corrects factorization, formation, constructive-step and feedback interpretations. Live records updated; no successor issued. |
 | [B3-A09](COMMISSIONS/B3-A09/README.md) | Observability, estimation and experimental inquiry. |
 | [B3-A10](COMMISSIONS/B3-A10/README.md) | Histories, records and inquiry through change. |
 
