@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-e07-dependence-among-entries-corroboration"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E07"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E07", "B3-A10 Phase A return, branch research/b3-a10-histories-work from base a55503a78af2507dab09d974972ab513afb0ce70, COMMISSIONS/B3-A10/histories (provisional, on N-r2; pinned in the return PR)"]
 aliases = ["BookIII:PA-E07"]
 requires = ["R-20261202-b3-pa-e01-acts-inquiry-their-classes"]
 +++
@@ -20,3 +20,7 @@ requires = ["R-20261202-b3-pa-e01-acts-inquiry-their-classes"]
 **Source IDs (as given).** Book III open mathematics: O16; Gen 9 coverage row (repealed): B1-R03; Child residual: N-rest.COV-B1-R03, G17
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## B3-A10 return, December 2, 2026 (provisional, on N-r2)
+
+Copy against independent corroboration is decided by supplied dependence (`Copy.copy_vs_independent`); for records about occurrences, corroboration against double counting is decided by supplied alignment (`Corroboration.count_fields`; unsupplied alignment is the union, `unknown_eq_union`) ([Revision.lean](../../COMMISSIONS/B3-A10/histories/Revision.lean), [Records.lean](../../COMMISSIONS/B3-A10/histories/Records.lean)). Shared witnesses between inferences are not yet modelled separately from copying. See the [return account](../../COMMISSIONS/B3-A10/histories/README.md) and its [critique](../../COMMISSIONS/B3-A10/histories/CRITIC.md). Nothing is adopted; the parent question stays open at its full breadth.

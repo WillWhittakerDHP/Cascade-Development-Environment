@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-c05-clocks-several-unanchored-dating"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-C05"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-C05", "B3-A10 Phase A return, branch research/b3-a10-histories-work from base a55503a78af2507dab09d974972ab513afb0ce70, COMMISSIONS/B3-A10/histories (provisional, on N-r2; pinned in the return PR)"]
 aliases = ["BookIII:PA-C05"]
 requires = ["R-20261202-b3-pa-c09-scope-audit-inherited-assumptions"]
 +++
@@ -20,3 +20,7 @@ requires = ["R-20261202-b3-pa-c09-scope-audit-inherited-assumptions"]
 **Source IDs (as given).** Book III open mathematics: O9b-clock; Book III research summary: ADV1
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## B3-A10 return, December 2, 2026 (provisional, on N-r2)
+
+Invariance principle: a clock known up to admissible re-gradings settles exactly the invariant claims (`settled_iff_invariant`, [Clocks.lean](../../COMMISSIONS/B3-A10/histories/Clocks.lean)). Relative dating (unknown origin) settles delays and no dates; an unknown rate settles ratios and no delays; order-only clocks settle before/after only. Two clocks agreeing within ε settle cross-clock order exactly outside the band (`cross_clock_before_field`). Open: partially known clocks, same-stamp order, clocks known on part of a history. See the [return account](../../COMMISSIONS/B3-A10/histories/README.md) and its [critique](../../COMMISSIONS/B3-A10/histories/CRITIC.md). Nothing is adopted; the parent question stays open at its full breadth.

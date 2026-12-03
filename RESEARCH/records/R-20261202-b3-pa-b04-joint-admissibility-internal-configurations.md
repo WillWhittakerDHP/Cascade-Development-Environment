@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-b04-joint-admissibility-internal-configurations"
 kind = "obligation"
 status = "open"
 targets = ["Book III", "Book II"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-B04", "Will, request to examine Harel during the B3-A03 review and approval of B3-A04 brief/questions/scope, 2026-12-02; issued COMMISSIONS/B3-A04/README.md", "B3-A04 Phase A return, 8914598a2a5cd3e448e9df1b2705dffe07111e6a, COMMISSIONS/B3-A04/harel; bounded review, COMMISSIONS/B3-A04/REVIEW.md (reviewed provisionally, on N-r2; not adopted)"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-B04", "Will, request to examine Harel during the B3-A03 review and approval of B3-A04 brief/questions/scope, 2026-12-02; issued COMMISSIONS/B3-A04/README.md", "B3-A04 Phase A return, 8914598a2a5cd3e448e9df1b2705dffe07111e6a, COMMISSIONS/B3-A04/harel; bounded review, COMMISSIONS/B3-A04/REVIEW.md (reviewed provisionally, on N-r2; not adopted)", "B3-A10 Phase A return, branch research/b3-a10-histories-work from base a55503a78af2507dab09d974972ab513afb0ce70, COMMISSIONS/B3-A10/histories (provisional, on N-r2; pinned in the return PR)"]
 aliases = ["BookIII:PA-B04"]
 requires = ["R-20261202-b3-pa-b01-organization-alternatives-inside-inquiry"]
 +++
@@ -24,3 +24,7 @@ requires = ["R-20261202-b3-pa-b01-organization-alternatives-inside-inquiry"]
 **Source IDs (as given).** Later Book Obligations: OS-01; Formal obligations: OS; Gen 9 queue: 38, 40, 42; Gen 9 intake: L, N, P, Q, K; Book III open mathematics: O1a, O1b, O1c; Book III crosswalk: Q38, Q40, Q42; 34-parent reconciliation: E-G8-b; Child residual: Q38-reading, Q40-reading, N-rest.INTAKE-L, N-rest.INTAKE-N, C30-admissibility-vs-step; Whole-condition questions: B2c; Book III research summary: ADV3
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## B3-A10 return, December 2, 2026 (provisional, on N-r2)
+
+Formation junction: admissible configuration, formed present and realized transition are three carriers. A formed present at an input exists iff admissible and enabled (`formed_at_iff`); reading configuration questions on formed presents is conservative iff no admissible configuration is deadlocked (`formed_conservative_iff`); deadlock is invisible on formed presents and configurations do not determine enabling ([Ladder.lean](../../COMMISSIONS/B3-A10/histories/Ladder.lean) §Formation). The candidate family on its own terms is not defined from response. See the [return account](../../COMMISSIONS/B3-A10/histories/README.md) and its [critique](../../COMMISSIONS/B3-A10/histories/CRITIC.md). Nothing is adopted; the parent question stays open at its full breadth.

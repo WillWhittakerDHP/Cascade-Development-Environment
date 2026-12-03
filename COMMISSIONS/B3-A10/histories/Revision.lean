@@ -236,6 +236,23 @@ theorem copy_vs_independent :
       · exact Relation.ReflTransGen.single ⟨rfl, rfl⟩
     exact hp 0 rfl (d p)
 
+/-- The same report alone. -/
+def sole : Inquiry Bool (Fin 2) := ⟨Set.univ, fun _ m => m = true, fun _ _ => False, {0}⟩
+
+/-- **The PA-E02 discriminator.**  The withdrawn entry is the sole support: the field reopens.  A second,
+independent entry: it stays determined.  An apparent second entry that copies the first: it reopens,
+because withdrawing an entry withdraws what rests on it. -/
+theorem discriminator :
+    sole.fam = {true} ∧ (sole.withdraw {0}).fam = Set.univ ∧
+      (indep.withdraw {0}).fam = {true} ∧ (copied.withdraw {0}).fam = Set.univ := by
+  refine ⟨?_, ?_, copy_vs_independent.2.2.2.2.1, copy_vs_independent.2.2.2.2.2⟩
+  · ext m; simp [Inquiry.fam, Cascade.Support.fam, sole]
+  · ext m
+    simp only [Inquiry.fam, Inquiry.withdraw, Cascade.Support.fam, sole, Set.mem_univ, true_and,
+      Set.mem_ofPred_eq, Set.mem_singleton_iff, iff_true]
+    rintro p ⟨rfl, hp⟩
+    exact absurd Relation.ReflTransGen.refl (hp 0 rfl)
+
 /-- **No function of base, contents, active set and family computes withdrawal.** -/
 theorem dependence_is_retained :
     ¬ ∃ f : Set Bool → (Fin 2 → Bool → Prop) → Set (Fin 2) → Set Bool → Set (Fin 2) → Set Bool,
