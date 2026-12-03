@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-c02-criterion-applied-value-equality"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-C02"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-C02", "B3-A09 managing review, 2026-12-02 America/New_York, COMMISSIONS/B3-A09/REVIEW.md, PR #37 head 8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd on exact N-r2; provisional research, not adoption"]
 aliases = ["BookIII:PA-C02"]
 requires = ["R-20261202-b3-pa-c01-value-types-coordinates-that", "R-20261202-b3-pa-d01-answer-partition-observation-partition"]
 +++
@@ -20,3 +20,11 @@ requires = ["R-20261202-b3-pa-c01-value-types-coordinates-that", "R-20261202-b3-
 **Source IDs (as given).** Whole-condition questions: F4; Book III open mathematics: O4, O11; Book III crosswalk: G21a; 34-parent reconciliation: M02d; Child residual: M02d-08, G58
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## Reviewed A09 evidence and live questions
+
+[A09's review](../../COMMISSIONS/B3-A09/REVIEW.md) adds a quantitative route from an observation to a criterion. With a supplied linear recovery map R, gain bound kappa and reading error epsilon, guarded_decision proves an upper-threshold verdict when R(w) + kappa epsilon ≤ c. Every condition compatible with that reading bound then has target value at most c. The model, error bound, units and threshold interpretation are supply; an actual compatible condition or another nonemptiness witness is still needed to call the answer determined. A small output error and an exact recovery map need not give a useful target bound when the gain is large.
+
+The return separately bounds the diameter of target values of two conditions compatible with one reading by 2 kappa epsilon. This differs from the kappa epsilon error around a recovered estimate. The theorem proves a threshold statement; the original band, cross-date and sum-over-organizations obligations remain available. A criterion can settle over an interval of possible values without identifying a value, while moving the same interval across a boundary can reopen it.
+
+N-r2 Approximation already distinguishes outer agreement from determination with nonempty possibilities. The quantitative contribution supplies ways to construct and use such bounds. Preserve the connection to [PA-D01](R-20261202-b3-pa-d01-answer-partition-observation-partition.md): exact equality of criterion answers forms a partition, whereas numerical closeness generally does not. Develop quantitative foundations without treating the threshold's meaning or an error policy as a theorem of the estimator.
