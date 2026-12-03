@@ -1,0 +1,2360 @@
+{
+  "ok": true,
+  "research_verification": "fresh elaboration of exactly the listed modules; inherited foundation/dependency builds may be cached",
+  "verified_foundation": true,
+  "admission_check_scope": "Lean hasSorry diagnostics plus sorryAx checks of persisted declarations in each compiled module. Explicitly suppressed anonymous examples do not persist and are outside the imported-module audit.",
+  "checked_out_commit": "889866c907bca42fe451dee24dec5665bdd3e8f1",
+  "submitted_head": "889866c907bca42fe451dee24dec5665bdd3e8f1",
+  "comparison_base": "a55503a78af2507dab09d974972ab513afb0ce70",
+  "foundation": "N-r2",
+  "source": {
+    "id": "N-r2",
+    "status": "adopted and locked for Book III",
+    "receipt": "COMMISSIONS/B3-A01/FOUNDATION_LOCK.md",
+    "source_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
+    "archive": "sources/N-r2-candidate/Cascade_Books_I_II_Version_N_Repair_Candidate_r2_2026-12-02.zip",
+    "archive_sha256": "4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4",
+    "native_manifest_sha256": "3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8",
+    "native_files": 372,
+    "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea",
+    "runtime_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
+    "cache_key": "0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3"
+  },
+  "targets": [
+    "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+    "COMMISSIONS/B3-A07/attribution/Change.lean",
+    "COMMISSIONS/B3-A07/attribution/Correspondence.lean",
+    "COMMISSIONS/B3-A07/attribution/CriticProbe.lean",
+    "COMMISSIONS/B3-A07/attribution/Existence.lean",
+    "COMMISSIONS/B3-A07/attribution/Kinds.lean",
+    "COMMISSIONS/B3-A07/attribution/Presentations.lean",
+    "COMMISSIONS/B3-A07/attribution/Readings.lean",
+    "COMMISSIONS/B3-A07/attribution/Reconstruction.lean",
+    "COMMISSIONS/B3-A07/attribution/Response.lean",
+    "COMMISSIONS/B3-A07/attribution/Rivals.lean",
+    "COMMISSIONS/B3-A07/attribution/SourcedOrganization.lean"
+  ],
+  "changed_lean": [
+    "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+    "COMMISSIONS/B3-A07/attribution/Change.lean",
+    "COMMISSIONS/B3-A07/attribution/Correspondence.lean",
+    "COMMISSIONS/B3-A07/attribution/CriticProbe.lean",
+    "COMMISSIONS/B3-A07/attribution/Existence.lean",
+    "COMMISSIONS/B3-A07/attribution/Kinds.lean",
+    "COMMISSIONS/B3-A07/attribution/Presentations.lean",
+    "COMMISSIONS/B3-A07/attribution/Readings.lean",
+    "COMMISSIONS/B3-A07/attribution/Reconstruction.lean",
+    "COMMISSIONS/B3-A07/attribution/Response.lean",
+    "COMMISSIONS/B3-A07/attribution/Rivals.lean",
+    "COMMISSIONS/B3-A07/attribution/SourcedOrganization.lean"
+  ],
+  "historical_not_checked": [],
+  "deleted": [],
+  "needs_check": true,
+  "scope": "Changed research and affected local importers; local dependencies are freshly elaborated too. Historical preparation/repair probes are outside automatic current-Book-III selection.",
+  "foundation_verification": {
+    "kind": "verified existing foundation build; no fresh foundation proof replay",
+    "verification": {
+      "runtime": "CascadeRuntime-1.1.0-candidate-r2",
+      "lean": {
+        "bin": "/workspace/scratch/6ad1e4b44e38/local_research_runtime/runtime-home/toolchains/lean-4.35.0-linux/bin",
+        "ok": true,
+        "reasons": [],
+        "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+        "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+        "target": "x86_64-unknown-linux-gnu",
+        "provenance": "official-release-identity",
+        "source": "runtime home"
+      },
+      "ok": true,
+      "project": {
+        "project": "/workspace/scratch/61ca40fc9c12/verification/runtime-cache/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source/NATIVE/LEAN",
+        "n_root": "/workspace/scratch/61ca40fc9c12/verification/runtime-cache/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source",
+        "n_files_checked": 372,
+        "n_bad": [],
+        "n_unlisted": [],
+        "pins": "equal to lock"
+      },
+      "packages": {
+        "mathlib": "ok",
+        "plausible": "ok",
+        "LeanSearchClient": "ok",
+        "importGraph": "ok",
+        "proofwidgets": "ok",
+        "aesop": "ok",
+        "Qq": "ok",
+        "batteries": "ok",
+        "Cli": "ok"
+      },
+      "n_cache_stamp_ok": true,
+      "lake_no_build": {
+        "exit": 0,
+        "secs": 4.44,
+        "tail": "] replacements, each a kernel-checked equality: [Cascade.Org.wellFormed \u21a6 Cascade.Org.wellFormedFast (Cascade.Org.wellFormed_eq_fast),\n Cascade.FinHigraph.acyclicCheck \u21a6 Cascade.FinHigraph.acyclicFast (Cascade.FinHigraph.acyclicCheck_eq_fast),\n Cascade.FinHigraph.disjointSource \u21a6 Cascade.FinHigraph.disjointSourceFast (Cascade.FinHigraph.disjointSource_eq_fast)]\nAll targets up-to-date (2502 jobs).\n"
+      }
+    },
+    "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea",
+    "lean": {
+      "bin": "/workspace/scratch/6ad1e4b44e38/local_research_runtime/runtime-home/toolchains/lean-4.35.0-linux/bin",
+      "ok": true,
+      "reasons": [],
+      "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "target": "x86_64-unknown-linux-gnu",
+      "provenance": "official-release-identity",
+      "source": "runtime home"
+    },
+    "packages": {
+      "mathlib": "ok",
+      "plausible": "ok",
+      "LeanSearchClient": "ok",
+      "importGraph": "ok",
+      "proofwidgets": "ok",
+      "aesop": "ok",
+      "Qq": "ok",
+      "batteries": "ok",
+      "Cli": "ok"
+    }
+  },
+  "compiler_controls": [
+    {
+      "control": "ValidLint",
+      "expected": "pass with warning",
+      "ok": true,
+      "modules": [
+        {
+          "path": "ValidLint.lean",
+          "module": "ValidLint",
+          "sha256": "fade5b88ae73ca2ba71a2efa83a6d9d392dd56589f24717278d5cf941ed72863",
+          "exit": 0,
+          "log": "44106905e6ae2616.log",
+          "entry_point": "ValidLint.lean",
+          "diagnostics": [
+            {
+              "caption": "",
+              "data": "This simp argument is unused:\n  Nat.add_comm\n\nHint: Omit it from the simp argument list.\n  [apply] simp only\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+              "endPos": {
+                "column": 55,
+                "line": 3
+              },
+              "fileName": "/tmp/research-lean-k_mrvjhq/ValidLint.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "linter.unusedSimpArgs",
+              "pos": {
+                "column": 43,
+                "line": 3
+              },
+              "severity": "warning"
+            }
+          ],
+          "ok": true,
+          "warnings": [
+            {
+              "caption": "",
+              "data": "This simp argument is unused:\n  Nat.add_comm\n\nHint: Omit it from the simp argument list.\n  [apply] simp only\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+              "endPos": {
+                "column": 55,
+                "line": 3
+              },
+              "fileName": "/tmp/research-lean-k_mrvjhq/ValidLint.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "linter.unusedSimpArgs",
+              "pos": {
+                "column": 43,
+                "line": 3
+              },
+              "severity": "warning"
+            }
+          ],
+          "errors": [],
+          "axiom_audit": {
+            "exit": 0,
+            "log": "44106905e6ae2616-axioms.log",
+            "diagnostics": [
+              {
+                "caption": "",
+                "data": "RESEARCH_AXIOMS:{\"axioms\":[],\"declarations\":0,\"module\":\"ValidLint\"}",
+                "endPos": {
+                  "column": 7,
+                  "line": 4
+                },
+                "fileName": "/tmp/research-lean-k_mrvjhq/_ResearchAdmissionAudit.lean",
+                "isSilent": false,
+                "keepFullRange": false,
+                "kind": "[anonymous]",
+                "pos": {
+                  "column": 0,
+                  "line": 4
+                },
+                "severity": "information"
+              }
+            ]
+          },
+          "axioms": {
+            "axioms": [],
+            "declarations": 0,
+            "module": "ValidLint"
+          }
+        }
+      ]
+    },
+    {
+      "control": "FalseProof",
+      "expected": "reject",
+      "ok": true,
+      "modules": [
+        {
+          "path": "FalseProof.lean",
+          "module": "FalseProof",
+          "sha256": "b6ef38f6f8d37b5b3a21211f0f9ec5695fb5b4e5e301148b750bc7350d494026",
+          "exit": 1,
+          "log": "8159706d9aa9d7fd.log",
+          "entry_point": "FalseProof.lean",
+          "diagnostics": [
+            {
+              "caption": "",
+              "data": "Type mismatch\n  True.intro\nhas type\n  True\nbut is expected to have type\n  False",
+              "endPos": {
+                "column": 33,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-zir0imqc/FalseProof.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "[anonymous]",
+              "pos": {
+                "column": 23,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ],
+          "ok": false,
+          "warnings": [],
+          "errors": [
+            {
+              "caption": "",
+              "data": "Type mismatch\n  True.intro\nhas type\n  True\nbut is expected to have type\n  False",
+              "endPos": {
+                "column": 33,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-zir0imqc/FalseProof.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "[anonymous]",
+              "pos": {
+                "column": 23,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "control": "Sorry",
+      "expected": "reject",
+      "ok": true,
+      "modules": [
+        {
+          "path": "Sorry.lean",
+          "module": "Sorry",
+          "sha256": "ea4950080c6c9391ab0e72f22bc8b3945421787a2e9361b1ef0cc6ebfa7cf4f2",
+          "exit": 1,
+          "log": "25c5a94ba3e9c2fb.log",
+          "entry_point": "Sorry.lean",
+          "diagnostics": [
+            {
+              "caption": "",
+              "data": "declaration uses `sorry`",
+              "endPos": {
+                "column": 11,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-cgqutaqh/Sorry.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "hasSorry",
+              "pos": {
+                "column": 8,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ],
+          "ok": false,
+          "warnings": [],
+          "errors": [
+            {
+              "caption": "",
+              "data": "declaration uses `sorry`",
+              "endPos": {
+                "column": 11,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-cgqutaqh/Sorry.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "hasSorry",
+              "pos": {
+                "column": 8,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "control": "HiddenSorry",
+      "expected": "reject",
+      "ok": true,
+      "modules": [
+        {
+          "path": "HiddenSorry.lean",
+          "module": "HiddenSorry",
+          "sha256": "a88299380eb56d13d25fa27dd12793d468b6f6b5897b7da9430e7bcab2e774e1",
+          "exit": 0,
+          "log": "4126583749da4d16.log",
+          "entry_point": "HiddenSorry.lean",
+          "diagnostics": [],
+          "ok": false,
+          "warnings": [],
+          "errors": [
+            {
+              "caption": "",
+              "data": "research proof admission (sorryAx): [bad]",
+              "endPos": {
+                "column": 7,
+                "line": 4
+              },
+              "fileName": "/tmp/research-lean-2nzv3ped/_ResearchAdmissionAudit.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "[anonymous]",
+              "pos": {
+                "column": 0,
+                "line": 4
+              },
+              "severity": "error"
+            }
+          ],
+          "axiom_audit": {
+            "exit": 1,
+            "log": "4126583749da4d16-axioms.log",
+            "diagnostics": [
+              {
+                "caption": "",
+                "data": "RESEARCH_AXIOMS:{\"axioms\":[\"sorryAx\"],\"declarations\":1,\"module\":\"HiddenSorry\"}",
+                "endPos": {
+                  "column": 7,
+                  "line": 4
+                },
+                "fileName": "/tmp/research-lean-2nzv3ped/_ResearchAdmissionAudit.lean",
+                "isSilent": false,
+                "keepFullRange": false,
+                "kind": "[anonymous]",
+                "pos": {
+                  "column": 0,
+                  "line": 4
+                },
+                "severity": "information"
+              },
+              {
+                "caption": "",
+                "data": "research proof admission (sorryAx): [bad]",
+                "endPos": {
+                  "column": 7,
+                  "line": 4
+                },
+                "fileName": "/tmp/research-lean-2nzv3ped/_ResearchAdmissionAudit.lean",
+                "isSilent": false,
+                "keepFullRange": false,
+                "kind": "[anonymous]",
+                "pos": {
+                  "column": 0,
+                  "line": 4
+                },
+                "severity": "error"
+              }
+            ]
+          },
+          "axioms": {
+            "axioms": [
+              "sorryAx"
+            ],
+            "declarations": 1,
+            "module": "HiddenSorry"
+          }
+        }
+      ]
+    }
+  ],
+  "compiled": [
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Kinds.lean",
+      "module": "Kinds",
+      "sha256": "12286f27e7f95a79acb290b5b5a3d81ca8c4f8b4709beb1ac065928e88825a2a",
+      "exit": 0,
+      "log": "fb858f904db59370.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-eqiw9kpm/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-eqiw9kpm/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "fb858f904db59370-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":36,\"module\":\"Kinds\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-eqiw9kpm/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 36,
+        "module": "Kinds"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Existence.lean",
+      "module": "Existence",
+      "sha256": "02e0b4a9a6783b1ce269e9678c77bf55cd6efcccb5b091f1fe76b6ea95fc716c",
+      "exit": 0,
+      "log": "041255f302e35ff9.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "041255f302e35ff9-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":111,\"module\":\"Existence\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-eqiw9kpm/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 111,
+        "module": "Existence"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Presentations.lean",
+      "module": "Presentations",
+      "sha256": "87fb8d7c778f06558a42e87eb5576c10eb364fe40fdf2cf49d0cb2dbc97a0ae7",
+      "exit": 0,
+      "log": "521e9a6092cd7440.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "521e9a6092cd7440-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":155,\"module\":\"Presentations\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-eqiw9kpm/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 155,
+        "module": "Presentations"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Correspondence.lean",
+      "module": "Correspondence",
+      "sha256": "a480ec8233de3bc7e43feb1591691691803e5037d293c9f9a5cfb514a0520f9f",
+      "exit": 0,
+      "log": "94a64a6dadd99820.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "94a64a6dadd99820-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":31,\"module\":\"Correspondence\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-eqiw9kpm/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 31,
+        "module": "Correspondence"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Readings.lean",
+      "module": "Readings",
+      "sha256": "e469f9b860a913e0027ce9b22d109e1f0d3c96e634e98175e2c54b3ec9a47a8c",
+      "exit": 0,
+      "log": "01bebbc5170286fa.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "01bebbc5170286fa-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":12,\"module\":\"Readings\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-eqiw9kpm/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 12,
+        "module": "Readings"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Change.lean",
+      "module": "Change",
+      "sha256": "9aba8f2a69a458b319269ba6f88e687a8b28bad032e2479276b317276d6bbba4",
+      "exit": 0,
+      "log": "85d3122f2d3b635d.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "85d3122f2d3b635d-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":85,\"module\":\"Change\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-eqiw9kpm/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 85,
+        "module": "Change"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/SourcedOrganization.lean",
+      "module": "SourcedOrganization",
+      "sha256": "e9753d6fb5c3390fa48576972a5d0c85161374a006154446ea1e562284404c65",
+      "exit": 0,
+      "log": "5e1a2dc01196cba6.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "5e1a2dc01196cba6-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"propext\"],\"declarations\":105,\"module\":\"SourcedOrganization\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-eqiw9kpm/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ],
+        "declarations": 105,
+        "module": "SourcedOrganization"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Rivals.lean",
+      "module": "Rivals",
+      "sha256": "25ce29f43c76b36af27c7e9b6c8e0e6ce93388344eb6f669d4413c98928ac4ed",
+      "exit": 0,
+      "log": "55fbee75a64e5a24.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "55fbee75a64e5a24-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":48,\"module\":\"Rivals\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-eqiw9kpm/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 48,
+        "module": "Rivals"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Reconstruction.lean",
+      "module": "Reconstruction",
+      "sha256": "099032838bf52095460eec10718e829951d651f64ad1e5282c95d149286ebae1",
+      "exit": 0,
+      "log": "7cc7fdef37553ad7.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "7cc7fdef37553ad7-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":13,\"module\":\"Reconstruction\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-eqiw9kpm/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 13,
+        "module": "Reconstruction"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/CriticProbe.lean",
+      "module": "CriticProbe",
+      "sha256": "5447a76a3059d0e56378b24fff8e1c2369566aee70bc319b1f20792e0cbbfcf4",
+      "exit": 0,
+      "log": "8507ce994da80e7d.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "8507ce994da80e7d-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":35,\"module\":\"CriticProbe\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-eqiw9kpm/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 35,
+        "module": "CriticProbe"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Response.lean",
+      "module": "Response",
+      "sha256": "cbb4c6ab763713fa7fb694f3e1cd7fcd17f8d76ed2f71cb3daee4411270a966d",
+      "exit": 0,
+      "log": "a512f8c3dc5523d8.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "a512f8c3dc5523d8-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":27,\"module\":\"Response\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-eqiw9kpm/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 27,
+        "module": "Response"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "module": "Attribution",
+      "sha256": "b4d1635a8728728d75cd16a2db013552d5b6e575344c930096eabd7da7d73a3c",
+      "exit": 0,
+      "log": "68ccc0d7669d375d.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Attribution.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "68ccc0d7669d375d-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[],\"declarations\":0,\"module\":\"Attribution\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-eqiw9kpm/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [],
+        "declarations": 0,
+        "module": "Attribution"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Change.lean",
+      "module": "Change",
+      "sha256": "9aba8f2a69a458b319269ba6f88e687a8b28bad032e2479276b317276d6bbba4",
+      "exit": 0,
+      "log": "ef5afc363cfa7f30.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Change.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "ef5afc363cfa7f30-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":85,\"module\":\"Change\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-w7pvfa3r/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 85,
+        "module": "Change"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Presentations.lean",
+      "module": "Presentations",
+      "sha256": "87fb8d7c778f06558a42e87eb5576c10eb364fe40fdf2cf49d0cb2dbc97a0ae7",
+      "exit": 0,
+      "log": "6b21f0c2d3dce0f3.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Correspondence.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "6b21f0c2d3dce0f3-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":155,\"module\":\"Presentations\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-vjshjevn/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 155,
+        "module": "Presentations"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Kinds.lean",
+      "module": "Kinds",
+      "sha256": "12286f27e7f95a79acb290b5b5a3d81ca8c4f8b4709beb1ac065928e88825a2a",
+      "exit": 0,
+      "log": "1ee2d49037f43c6e.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Correspondence.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-vjshjevn/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-vjshjevn/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "1ee2d49037f43c6e-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":36,\"module\":\"Kinds\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-vjshjevn/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 36,
+        "module": "Kinds"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Correspondence.lean",
+      "module": "Correspondence",
+      "sha256": "a480ec8233de3bc7e43feb1591691691803e5037d293c9f9a5cfb514a0520f9f",
+      "exit": 0,
+      "log": "e167ec8190f998e4.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Correspondence.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "e167ec8190f998e4-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":31,\"module\":\"Correspondence\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-vjshjevn/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 31,
+        "module": "Correspondence"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Kinds.lean",
+      "module": "Kinds",
+      "sha256": "12286f27e7f95a79acb290b5b5a3d81ca8c4f8b4709beb1ac065928e88825a2a",
+      "exit": 0,
+      "log": "2deea1bb83dd5999.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/CriticProbe.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-96v2l43a/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-96v2l43a/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "2deea1bb83dd5999-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":36,\"module\":\"Kinds\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-96v2l43a/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 36,
+        "module": "Kinds"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Existence.lean",
+      "module": "Existence",
+      "sha256": "02e0b4a9a6783b1ce269e9678c77bf55cd6efcccb5b091f1fe76b6ea95fc716c",
+      "exit": 0,
+      "log": "ff9731de54f7ad74.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/CriticProbe.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "ff9731de54f7ad74-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":111,\"module\":\"Existence\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-96v2l43a/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 111,
+        "module": "Existence"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Presentations.lean",
+      "module": "Presentations",
+      "sha256": "87fb8d7c778f06558a42e87eb5576c10eb364fe40fdf2cf49d0cb2dbc97a0ae7",
+      "exit": 0,
+      "log": "ecc29cabebf567a2.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/CriticProbe.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "ecc29cabebf567a2-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":155,\"module\":\"Presentations\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-96v2l43a/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 155,
+        "module": "Presentations"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Change.lean",
+      "module": "Change",
+      "sha256": "9aba8f2a69a458b319269ba6f88e687a8b28bad032e2479276b317276d6bbba4",
+      "exit": 0,
+      "log": "639e915c7d3061a7.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/CriticProbe.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "639e915c7d3061a7-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":85,\"module\":\"Change\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-96v2l43a/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 85,
+        "module": "Change"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/CriticProbe.lean",
+      "module": "CriticProbe",
+      "sha256": "5447a76a3059d0e56378b24fff8e1c2369566aee70bc319b1f20792e0cbbfcf4",
+      "exit": 0,
+      "log": "7385278904fb0465.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/CriticProbe.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "7385278904fb0465-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":35,\"module\":\"CriticProbe\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-96v2l43a/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 35,
+        "module": "CriticProbe"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Existence.lean",
+      "module": "Existence",
+      "sha256": "02e0b4a9a6783b1ce269e9678c77bf55cd6efcccb5b091f1fe76b6ea95fc716c",
+      "exit": 0,
+      "log": "5882b3cedbd2d192.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Existence.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "5882b3cedbd2d192-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":111,\"module\":\"Existence\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-pbi86hv3/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 111,
+        "module": "Existence"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Kinds.lean",
+      "module": "Kinds",
+      "sha256": "12286f27e7f95a79acb290b5b5a3d81ca8c4f8b4709beb1ac065928e88825a2a",
+      "exit": 0,
+      "log": "921ad0e6c2ff5148.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Kinds.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-v6ktx4g1/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-v6ktx4g1/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "921ad0e6c2ff5148-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":36,\"module\":\"Kinds\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-v6ktx4g1/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 36,
+        "module": "Kinds"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Presentations.lean",
+      "module": "Presentations",
+      "sha256": "87fb8d7c778f06558a42e87eb5576c10eb364fe40fdf2cf49d0cb2dbc97a0ae7",
+      "exit": 0,
+      "log": "a3c8302f34edf088.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Presentations.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "a3c8302f34edf088-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":155,\"module\":\"Presentations\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-2jierrvw/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 155,
+        "module": "Presentations"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Kinds.lean",
+      "module": "Kinds",
+      "sha256": "12286f27e7f95a79acb290b5b5a3d81ca8c4f8b4709beb1ac065928e88825a2a",
+      "exit": 0,
+      "log": "5515bc35a39eb9e6.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Readings.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-o2snclm2/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-o2snclm2/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "5515bc35a39eb9e6-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":36,\"module\":\"Kinds\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-o2snclm2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 36,
+        "module": "Kinds"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Readings.lean",
+      "module": "Readings",
+      "sha256": "e469f9b860a913e0027ce9b22d109e1f0d3c96e634e98175e2c54b3ec9a47a8c",
+      "exit": 0,
+      "log": "02bb2d622e565af6.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Readings.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "02bb2d622e565af6-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":12,\"module\":\"Readings\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-o2snclm2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 12,
+        "module": "Readings"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Presentations.lean",
+      "module": "Presentations",
+      "sha256": "87fb8d7c778f06558a42e87eb5576c10eb364fe40fdf2cf49d0cb2dbc97a0ae7",
+      "exit": 0,
+      "log": "0effc7ea84d004d2.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Reconstruction.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "0effc7ea84d004d2-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":155,\"module\":\"Presentations\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-_vo0q7x6/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 155,
+        "module": "Presentations"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Reconstruction.lean",
+      "module": "Reconstruction",
+      "sha256": "099032838bf52095460eec10718e829951d651f64ad1e5282c95d149286ebae1",
+      "exit": 0,
+      "log": "9cd79e52971897f5.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Reconstruction.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "9cd79e52971897f5-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":13,\"module\":\"Reconstruction\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-_vo0q7x6/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 13,
+        "module": "Reconstruction"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Kinds.lean",
+      "module": "Kinds",
+      "sha256": "12286f27e7f95a79acb290b5b5a3d81ca8c4f8b4709beb1ac065928e88825a2a",
+      "exit": 0,
+      "log": "c00b00cb5650f615.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Response.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-2489sf68/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-2489sf68/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "c00b00cb5650f615-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":36,\"module\":\"Kinds\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-2489sf68/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 36,
+        "module": "Kinds"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Existence.lean",
+      "module": "Existence",
+      "sha256": "02e0b4a9a6783b1ce269e9678c77bf55cd6efcccb5b091f1fe76b6ea95fc716c",
+      "exit": 0,
+      "log": "ec762c166446dd1c.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Response.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "ec762c166446dd1c-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":111,\"module\":\"Existence\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-2489sf68/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 111,
+        "module": "Existence"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Presentations.lean",
+      "module": "Presentations",
+      "sha256": "87fb8d7c778f06558a42e87eb5576c10eb364fe40fdf2cf49d0cb2dbc97a0ae7",
+      "exit": 0,
+      "log": "d302377a68bc8067.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Response.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "d302377a68bc8067-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":155,\"module\":\"Presentations\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-2489sf68/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 155,
+        "module": "Presentations"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Change.lean",
+      "module": "Change",
+      "sha256": "9aba8f2a69a458b319269ba6f88e687a8b28bad032e2479276b317276d6bbba4",
+      "exit": 0,
+      "log": "131f9a506349fded.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Response.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "131f9a506349fded-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":85,\"module\":\"Change\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-2489sf68/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 85,
+        "module": "Change"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/CriticProbe.lean",
+      "module": "CriticProbe",
+      "sha256": "5447a76a3059d0e56378b24fff8e1c2369566aee70bc319b1f20792e0cbbfcf4",
+      "exit": 0,
+      "log": "e5108a529dccaae0.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Response.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "e5108a529dccaae0-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":35,\"module\":\"CriticProbe\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-2489sf68/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 35,
+        "module": "CriticProbe"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Response.lean",
+      "module": "Response",
+      "sha256": "cbb4c6ab763713fa7fb694f3e1cd7fcd17f8d76ed2f71cb3daee4411270a966d",
+      "exit": 0,
+      "log": "f2f1186433d106f1.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Response.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "f2f1186433d106f1-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":27,\"module\":\"Response\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-2489sf68/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 27,
+        "module": "Response"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Kinds.lean",
+      "module": "Kinds",
+      "sha256": "12286f27e7f95a79acb290b5b5a3d81ca8c4f8b4709beb1ac065928e88825a2a",
+      "exit": 0,
+      "log": "18951136e70f93fa.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Rivals.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-myu4c60o/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 15,
+            "line": 81
+          },
+          "fileName": "/tmp/research-lean-myu4c60o/Kinds.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 81
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "18951136e70f93fa-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":36,\"module\":\"Kinds\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-myu4c60o/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 36,
+        "module": "Kinds"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Rivals.lean",
+      "module": "Rivals",
+      "sha256": "25ce29f43c76b36af27c7e9b6c8e0e6ce93388344eb6f669d4413c98928ac4ed",
+      "exit": 0,
+      "log": "9ca5fce5fd55ed0d.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/Rivals.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "9ca5fce5fd55ed0d-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":48,\"module\":\"Rivals\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-myu4c60o/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 48,
+        "module": "Rivals"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/Presentations.lean",
+      "module": "Presentations",
+      "sha256": "87fb8d7c778f06558a42e87eb5576c10eb364fe40fdf2cf49d0cb2dbc97a0ae7",
+      "exit": 0,
+      "log": "325a7423cafdcf3f.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/SourcedOrganization.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "325a7423cafdcf3f-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":155,\"module\":\"Presentations\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-2xeqc2kd/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 155,
+        "module": "Presentations"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A07/attribution/SourcedOrganization.lean",
+      "module": "SourcedOrganization",
+      "sha256": "e9753d6fb5c3390fa48576972a5d0c85161374a006154446ea1e562284404c65",
+      "exit": 0,
+      "log": "6fd6d90e2f3b3987.log",
+      "entry_point": "COMMISSIONS/B3-A07/attribution/SourcedOrganization.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "6fd6d90e2f3b3987-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"propext\"],\"declarations\":105,\"module\":\"SourcedOrganization\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-2xeqc2kd/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "propext"
+        ],
+        "declarations": 105,
+        "module": "SourcedOrganization"
+      }
+    }
+  ],
+  "foundation_recheck": {
+    "runtime": "CascadeRuntime-1.1.0-candidate-r2",
+    "lean": {
+      "bin": "/workspace/scratch/6ad1e4b44e38/local_research_runtime/runtime-home/toolchains/lean-4.35.0-linux/bin",
+      "ok": true,
+      "reasons": [],
+      "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "target": "x86_64-unknown-linux-gnu",
+      "provenance": "official-release-identity",
+      "source": "runtime home"
+    },
+    "ok": true,
+    "project": {
+      "project": "/workspace/scratch/61ca40fc9c12/verification/runtime-cache/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source/NATIVE/LEAN",
+      "n_root": "/workspace/scratch/61ca40fc9c12/verification/runtime-cache/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source",
+      "n_files_checked": 372,
+      "n_bad": [],
+      "n_unlisted": [],
+      "pins": "equal to lock"
+    },
+    "packages": {
+      "mathlib": "ok",
+      "plausible": "ok",
+      "LeanSearchClient": "ok",
+      "importGraph": "ok",
+      "proofwidgets": "ok",
+      "aesop": "ok",
+      "Qq": "ok",
+      "batteries": "ok",
+      "Cli": "ok"
+    },
+    "n_cache_stamp_ok": true,
+    "lake_no_build": {
+      "exit": 0,
+      "secs": 1.38,
+      "tail": "] replacements, each a kernel-checked equality: [Cascade.Org.wellFormed \u21a6 Cascade.Org.wellFormedFast (Cascade.Org.wellFormed_eq_fast),\n Cascade.FinHigraph.acyclicCheck \u21a6 Cascade.FinHigraph.acyclicFast (Cascade.FinHigraph.acyclicCheck_eq_fast),\n Cascade.FinHigraph.disjointSource \u21a6 Cascade.FinHigraph.disjointSourceFast (Cascade.FinHigraph.disjointSource_eq_fast)]\nAll targets up-to-date (2502 jobs).\n"
+    }
+  }
+}
