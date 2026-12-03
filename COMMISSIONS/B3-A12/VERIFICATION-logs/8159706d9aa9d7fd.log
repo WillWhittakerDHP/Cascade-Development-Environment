@@ -1,1 +1,0 @@
-{"caption":"","data":"Type mismatch\n  True.intro\nhas type\n  True\nbut is expected to have type\n  False","endPos":{"column":33,"line":2},"fileName":"/tmp/research-lean-svd_egtc/FalseProof.lean","isSilent":false,"keepFullRange":false,"kind":"[anonymous]","pos":{"column":23,"line":2},"severity":"error"}
