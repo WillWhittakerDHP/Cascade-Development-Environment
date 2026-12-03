@@ -16,7 +16,9 @@ Following Will's [current direction](../../RESEARCH/BOOK_III_OWNER_PROPOSALS.md#
 | Foundation | Exact [N-r2 receipt](../B3-A01/FOUNDATION_LOCK.md); source commit 1487703e509dd1acffe533448e7d486028aa15e1, archive SHA-256 4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4 |
 | Connected managing reviews | [A07](../B3-A07/REVIEW.md) and [A08](../B3-A08/REVIEW.md), preserved independently of the earlier common handoff |
 
-Independent source-bound verification is recorded here when complete. The additional small examples below are analytical review arguments, not newly claimed Lean results. Source reading, fresh elaboration, historical transfer and mathematical adoption remain distinct.
+Independent [source-bound verification](review/SOURCE_BOUND_VERIFICATION.json) passed at the exact submitted head: all twelve selected modules were freshly elaborated, with 23 elaborations including repeated local dependencies. Every research elaboration and persisted-declaration axiom audit passed. Across the twelve distinct modules, 991 persisted declarations were audited; the reported axioms are only propext, Classical.choice and Quot.sound. The valid-warning control passed, while the false-proof, sorry and hidden-sorry controls were correctly rejected. The report states the diagnostic/audit scope, including its limit for explicitly suppressed anonymous examples.
+
+The N-r2 archive identity, 372-file native manifest, toolchain and dependency pins were verified. Its existing foundation build was reused; this was not a fresh replay of foundation proofs or a rebuild of the historical preparation projects. The original return's [GitHub research check](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/47006837878) also passed. The additional small examples and fixed-point connection below are analytical review arguments, not newly claimed Lean results. Source reading, fresh elaboration, historical transfer and mathematical adoption remain distinct.
 
 ## 1. Retention: an observational state relative to operations
 
@@ -31,11 +33,25 @@ $$
 
 The empty sequence preserves present observation. Prefixing an allowed operation preserves future equivalence. Conversely, every relation preserving observation and the operations lies within Fut. Thus it is the coarsest operation-stable observational equivalence. The exact summary theorem says a summary supports every future answer iff its equality classes lie within Fut; a nonempty answer type allows a decoder on unattained summary values.
 
+There is a useful further fixed-point connection. For a relation R on S, define
+
+$$
+\Phi_\Omega(R)(s,t)
+\quad\Longleftrightarrow\quad
+\operatorname{obs}(s)=\operatorname{obs}(t)
+\ \land\
+\forall o\in\Omega,\ R(\operatorname{act}(s,o),\operatorname{act}(t,o)).
+$$
+
+Analytically, Fut is the greatest fixed point of this monotone operator. The returned fut_obs and fut_act give Fut ⊆ Φ(Fut); splitting a word into its empty or first-operation case gives the reverse inclusion. For any relation R ⊆ Φ(R), le_fut gives R ⊆ Fut, without assuming that R is an equivalence. This is a consequence of the returned definitions and lemmas, not an additional Lean theorem or a finite computation result.
+
+The shared method connects to [A08's viability kernel](../B3-A08/REVIEW.md), while the objects and quantifiers differ. Viability retains conditions with some admissible continuation inside the retained set. Future equivalence relates states whose observations remain equal under every selected operation applied to both. Here operations are total and deterministic, with a fixed global allowed class; partial enabled operations, divergence and consumers of infinite histories need their own formulations.
+
 This materially advances PA-D07(c) and Will's question about whether stages can help make state intelligible. Taking histories as S provides an observational state relative to their supplied future consumers. The theorem itself is about arbitrary S; it does not construct a physical interpretation, a finite quotient, an executable minimizer, a growth bound or a stochastic realization. The classical existence of a decoder is not a practical storage algorithm.
 
 More permitted operations can require more distinctions. The withdrawal-profile theorem gives a useful concrete instance, but its equivalence concerns the original withdrawal-only model with fixed base, contents and dependence. The critic's law-revision example shows why contents that can be forgotten for that class may matter for a larger one. The repaired justification model and mixed operations need their own instantiation.
 
-A useful further connection is that separate sufficiency for two operation classes need not imply sufficiency for their mixed sequences. Analytically, take starts s,t with observation 0. Let A move them to u,v, both still observed as 0, and leave u,v fixed. Let B leave s,t,u fixed but move v to z, observed as 1. Repeated A alone and repeated B alone never distinguish s,t; A followed by B does. Therefore the inclusion
+A useful further connection is that separate sufficiency for two operation classes need not imply sufficiency for their mixed sequences. Analytically, take starts s,t with observation 0. Let A move them to u,v, both still observed as 0, and leave u,v fixed. Let B leave s,t,u fixed but move v to z, observed as 1; leave every unmentioned state fixed. Repeated A alone and repeated B alone never distinguish s,t; A followed by B does. Therefore the inclusion
 
 $$
 \mathrm{Fut}_{A\cup B}\subseteq \mathrm{Fut}_A\cap\mathrm{Fut}_B
