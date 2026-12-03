@@ -203,7 +203,15 @@ def _page(req_token, client, redirect_uri, scopes, error=""):
                                     req=html.escape(req_token), scopes=rows,
                                     error=f'<p class="err">{html.escape(error)}</p>' if error else ""),
                         headers={"Cache-Control": "no-store", "X-Frame-Options": "DENY",
-                                 "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'"})
+                                 # Browsers apply form-action to the redirect that follows the form post, so the
+                                 # client's registered callback origin must be allowed or the approval is dropped.
+                                 "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; "
+                                                            f"form-action 'self' {_origin(redirect_uri)}"})
+
+
+def _origin(uri):
+    u = urllib.parse.urlparse(uri)
+    return f"{u.scheme}://{u.netloc}" if u.scheme in ("https", "http") and u.netloc else ""
 
 
 def _redirect(uri, **params):
