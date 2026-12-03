@@ -69,7 +69,7 @@ The bounded-route summary **restates** the canonical record of all bounded exper
 - **Concealment** (`concealment`): every question about the hidden configuration that bounded exterior experiments settle is already settled by the least-weight port record.
 - **Recoverability** (`port_recoverable`): that record is itself exterior-recoverable.
 
-So for this class of experiments, "what can be known from outside" has an exact, constructive answer. It is also the abstract counterpart of N-r2's computational `Combined.summary_exact`, whose listed summary keeps exactly least weights through hidden blobs.
+So for bench tests of this class, "what can be known from outside" has an exact, constructive answer. It is also the abstract counterpart of N-r2's computational `Combined.summary_exact`, whose listed summary keeps exactly least weights through hidden blobs.
 
 **What the hypotheses are doing.** Positive weights (so a nonempty route stays nonempty); interface disjoint from interior; stateless passage (traversal never changes the part); and — consequentially — the experimenter may choose *any* context avoiding the interior, including none, and may use interface vertices as endpoints. The independent critic made both freedoms explicit and proved the general form for an assembled whole:
 
@@ -191,6 +191,7 @@ The returns used "formed" for different constructions; here they are one operato
 | A05 return and review | Model reconstructed as a derived criterion; review's future-field finding explained |
 | A06, A07 reviews; A07 `Presentations`, `Correspondence` | Rival account of state (§7); not imported |
 | A01–A04 returns, preparation prose and Lean | Read as context through the reviews and source guide; the preparation's transport, hidden-witness and `CoupledFormation` constructions are cited as predecessors, not transferred |
+| Independent critic (`critic/`) | Rival constructions and counterexamples, imported into the integrated build; changed the headline, the drain and trap claims, `Retention`'s scope and the architecture (§8) |
 | Established theory | Contextual equivalence and full abstraction (Milner; Plotkin), Myhill–Nerode, tropical (min-plus) path algebra, viability/invariance kernels (Aubin), safety/liveness (Lamport; Alpern–Schneider) — used as orientation for definitions; no external theorem is imported |
 
 The preparation corpus (531 Lean files on the historical Second Assembly) was not systematically transferred. Its `History/TransportCriterion`, `Records` and `Dynamics18/CoupledFormation` developments are the closest predecessors to §§3, 6 and 9 and should be compared in detail in later work; A10 already transferred the untimed transport criterion.
