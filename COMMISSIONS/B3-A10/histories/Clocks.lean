@@ -12,7 +12,9 @@ record dates things relative to other occurrences or to an undated *now*?".  The
 here is an invariance principle in the spirit of Klein's Erlangen programme: a clock is known only
 up to a set `G` of admissible re-gradings of its readings, and **a temporal claim is settled by the
 readings exactly when it is invariant under `G`** (`settled_iff_invariant`, a Book I sufficiency
-statement through `Cascade.Sufficiency.SuffOn`).  Different clock suppositions are different `G`:
+statement through `Cascade.Sufficiency.SuffOn`; it needs only that `G` contains the identity).  The
+closure lemmas (`translations_closed`, …) record that the four sets are groupoid-like, which the
+principle itself does not use.  Different clock suppositions are different `G`:
 
 | what is known of the clock | admissible re-gradings | settled (examples) | not settled |
 |---|---|---|---|
@@ -52,10 +54,11 @@ def reading (p : (E → T) × (T ≃ T)) : E → T := p.2 ∘ p.1
 /-- The claim `Q` about true times is invariant under the admissible re-gradings. -/
 def Invariant (G : Set (T ≃ T)) (Q : (E → T) → A) : Prop := ∀ t, ∀ g ∈ G, Q (g ∘ t) = Q t
 
-/-- **A clock settles exactly the claims invariant under its admissible re-gradings.**  `G` must
-contain the identity and be closed under `g ↦ g'⁻¹ ∘ g`. -/
-theorem settled_iff_invariant (G : Set (T ≃ T)) (h1 : Equiv.refl T ∈ G)
-    (hG : ∀ g ∈ G, ∀ g' ∈ G, g.trans g'.symm ∈ G) (Q : (E → T) → A) [Nonempty A] :
+/-- **A clock settles exactly the claims invariant under its admissible re-gradings.**  Only the identity
+is needed, and only for "settled ⇒ invariant": invariance alone gives settling, because `g ∘ t = g' ∘ t'`
+forces `Q t = Q (g ∘ t) = Q (g' ∘ t') = Q t'`.  (The critic's `ClockProbe.date_settled_ahead` shows
+the identity cannot be dropped: a clock known to run exactly one unit ahead settles dates.) -/
+theorem settled_iff_invariant (G : Set (T ≃ T)) (h1 : Equiv.refl T ∈ G) (Q : (E → T) → A) [Nonempty A] :
     (∃ Q' : (E → T) → A, SuffOn (cases G) (fun p => Q p.1) reading Q') ↔ Invariant G Q := by
   constructor
   · rintro ⟨Q', hQ⟩ t g hg
@@ -70,14 +73,12 @@ theorem settled_iff_invariant (G : Set (T ≃ T)) (h1 : Equiv.refl T ∈ G)
     have h : ∃ p' ∈ cases G, reading p' = reading p := ⟨p, hp, rfl⟩
     simp only [dif_pos h]
     obtain ⟨hp', he⟩ := Classical.choose_spec h
-    set p' := Classical.choose h
-    -- p'.1 = (p'.2⁻¹ ∘ p.2) ∘ p.1
-    have : p'.1 = (p.2.trans p'.2.symm) ∘ p.1 := by
-      funext e
-      have := congrFun he e
-      simp only [reading, Function.comp] at this
-      simp [← this]
-    rw [this, hinv p.1 _ (hG _ hp _ hp')]
+    -- `Q p'.1 = Q (p'.2 ∘ p'.1) = Q (p.2 ∘ p.1) = Q p.1`
+    symm
+    calc Q (Classical.choose h).1 = Q ((Classical.choose h).2 ∘ (Classical.choose h).1) :=
+          (hinv _ _ hp').symm
+      _ = Q (p.2 ∘ p.1) := congrArg Q he
+      _ = Q p.1 := hinv _ _ hp
 
 /-! ## Four clock suppositions on the real line -/
 
@@ -208,23 +209,23 @@ theorem ratio_not_order_invariant : ¬ Invariant orderOnly ratio := by
 /-- The four instances of the principle, as Book I sufficiency statements. -/
 theorem delay_settled_by_relative_dating :
     ∃ Q', SuffOn (cases translations) (fun p => delay p.1) reading Q' :=
-  (settled_iff_invariant translations refl_mem_translations translations_closed delay).2 delay_invariant
+  (settled_iff_invariant translations refl_mem_translations delay).2 delay_invariant
 
 theorem date_not_settled_by_relative_dating :
     ¬ ∃ Q', SuffOn (cases translations) (fun p => date p.1) reading Q' := fun h =>
-  date_not_invariant ((settled_iff_invariant translations refl_mem_translations translations_closed date).1 h)
+  date_not_invariant ((settled_iff_invariant translations refl_mem_translations date).1 h)
 
 theorem before_settled_by_order :
     ∃ Q', SuffOn (cases orderOnly) (fun p => before p.1) reading Q' :=
-  (settled_iff_invariant orderOnly refl_mem_orderOnly orderOnly_closed _).2 before_invariant
+  (settled_iff_invariant orderOnly refl_mem_orderOnly _).2 before_invariant
 
 theorem ratio_not_settled_by_order :
     ¬ ∃ Q', SuffOn (cases orderOnly) (fun p => ratio p.1) reading Q' := fun h =>
-  ratio_not_order_invariant ((settled_iff_invariant orderOnly refl_mem_orderOnly orderOnly_closed _).1 h)
+  ratio_not_order_invariant ((settled_iff_invariant orderOnly refl_mem_orderOnly _).1 h)
 
 theorem ratio_settled_by_drifting_clock :
     ∃ Q', SuffOn (cases affine) (fun p => ratio p.1) reading Q' :=
-  (settled_iff_invariant affine refl_mem_affine affine_closed _).2 ratio_invariant
+  (settled_iff_invariant affine refl_mem_affine _).2 ratio_invariant
 
 /-! ## Two clocks agreeing within a tolerance -/
 

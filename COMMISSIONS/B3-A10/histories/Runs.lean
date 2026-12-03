@@ -243,6 +243,17 @@ theorem throughout_iff_no_excursion : ThroughoutBetween S C ↔ ¬ Excursion S C
     by_contra hy
     exact h ⟨x, y, z, hx, hy, hz, ⟨u, hu⟩, ⟨v, hv⟩⟩
 
+/-- **The local criterion for one observed pair.**  Between the observed presents `x` and `z`, every
+lawful filling stays in `C` exactly when no present outside `C` is reachable from `x` and reaches `z`. -/
+theorem between_iff (x z : X) :
+    (∀ w y, Visits S x w z y → C y) ↔ ¬ ∃ y, ¬ C y ∧ Reach S x y ∧ Reach S y z := by
+  constructor
+  · rintro h ⟨y, hy, ⟨u, hu⟩, ⟨v, hv⟩⟩
+    exact hy (h (u ++ v) y ⟨u, v, rfl, hu, hv⟩)
+  · rintro h w y ⟨u, v, -, hu, hv⟩
+    by_contra hy
+    exact h ⟨y, hy, ⟨u, hu⟩, ⟨v, hv⟩⟩
+
 /-- Forward invariance is a sufficient law. -/
 theorem throughout_of_invariant (hinv : ∀ x a y, S.step x a y → C x → C y) : ThroughoutBetween S C := by
   rintro x z w y hx - ⟨u, v, -, hu, -⟩

@@ -7,8 +7,11 @@ import Cascade.Relational
 Nothing here is adopted.  This module imports locked N-r2 and Mathlib.
 
 The word *state* is asked to do several jobs at once.  Each job is a **consumer**, and each consumer
-induces its own notion of when two presents are the same.  The module proves that these notions form
-a ladder whose rungs differ, so no single rung can define every use of the word by fiat.
+induces its own notion of when two presents are the same.  The module proves that these notions are
+different, so no single one can define every use of the word by fiat.  **They form a lattice, not a
+ladder** (correction after the critique): continuation words and blocking are incomparable
+(`Branching.trace_eq_not_block_eq`; the critic's `Deadlock.blockEq_not_traceEq`), failures lie above
+both (`failEq_traceEq`, `failEq_blockEq`), and key simulation lies above failures (`keySim_failEq`).
 
 1. **Present answers**: equal under an observation `obs`.
 2. **Continuation words**: the same words can be continued (`TraceEq`).  This is enough for every
@@ -406,5 +409,108 @@ theorem configurations_do_not_determine_enabling :
     exact ⟨(false, (), true), ⟨trivial, rfl, rfl⟩, by simp [hnd]⟩
 
 end Toggle
+
+/-! ## Repairs after the critique: a failures rung, scoped key simulation, per-input formation -/
+
+/-- `z` refuses every label in `R`. -/
+def Refuses (S : LTS X L) (z : X) (R : Set L) : Prop := ∀ a ∈ R, ∀ y, ¬ S.step z a y
+
+/-- Failures: a word that can be continued, with a set of labels refused where it ends (CSP's failures
+model). -/
+def Failures (S : LTS X L) (x : X) : Set (List L × Set L) := {p | ∃ z, Run S x p.1 z ∧ Refuses S z p.2}
+
+/-- Two presents have the same failures. -/
+def FailEq (S : LTS X L) (x x' : X) : Prop := Failures S x = Failures S x'
+
+/-- Failures determine continuation words. -/
+theorem failEq_traceEq {S : LTS X L} {x x' : X} (h : FailEq S x x') : TraceEq S x x' := by
+  ext w
+  constructor
+  · rintro ⟨z, hz⟩
+    have : (w, (∅ : Set L)) ∈ Failures S x' := h ▸ ⟨z, hz, fun a ha => ha.elim⟩
+    obtain ⟨z', hz', -⟩ := this; exact ⟨z', hz'⟩
+  · rintro ⟨z, hz⟩
+    have : (w, (∅ : Set L)) ∈ Failures S x := h.symm ▸ ⟨z, hz, fun a ha => ha.elim⟩
+    obtain ⟨z', hz', -⟩ := this; exact ⟨z', hz'⟩
+
+/-- **Failures determine blocking in every context.**  So the failures rung lies above both continuation
+words and blocking, which are incomparable (`Branching.trace_eq_not_block_eq` here; the critic's
+`Deadlock.blockEq_not_traceEq` for the other direction). -/
+theorem failEq_blockEq {S : LTS X L} {x x' : X} (h : FailEq S x x') : BlockEq S x x' := by
+  have one : ∀ x x', FailEq S x x' → ∀ (Y : Type) (E : LTS Y L) (e : Y),
+      CanBlock S E (x, e) → CanBlock S E (x', e) := by
+    intro x x' h Y E e ⟨w, ⟨z, f⟩, hr, hb⟩
+    obtain ⟨r1, r2⟩ := (run_sync_iff S E full full).1 hr
+    rw [proj_of_all full (fun _ _ => trivial)] at r1 r2
+    have href : Refuses S z {a | ∃ f', E.step f a f'} := by
+      rintro a ⟨f', hf'⟩ y hy
+      exact hb.2 a (y, f') ((sync_full_step S E _ _ a).2 ⟨hy, hf'⟩)
+    have : (w, {a | ∃ f', E.step f a f'}) ∈ Failures S x' := h ▸ ⟨z, r1, href⟩
+    obtain ⟨z', r1', href'⟩ := this
+    refine ⟨w, (z', f), (run_sync_iff S E full full).2 ?_, hb.1, ?_⟩
+    · rw [proj_of_all full (fun _ _ => trivial)]; exact ⟨r1', r2⟩
+    · rintro a ⟨y, f'⟩ hs
+      rw [sync_full_step] at hs
+      exact href' a ⟨f', hs.2⟩ y hs.1
+  intro Y E e
+  exact ⟨one x x' h Y E e, one x' x h.symm Y E e⟩
+
+/-- Key simulation gives equal failures. -/
+theorem keySim_failEq {K : Type} (S : LTS X L) (κ : X → K) (h : KeySim S κ) {x x' : X}
+    (hk : κ x = κ x') : FailEq S x x' := by
+  have one : ∀ x x', κ x = κ x' → Failures S x ⊆ Failures S x' := by
+    rintro x x' hk ⟨w, R⟩ ⟨z, hz, href⟩
+    obtain ⟨z', hz', hkz⟩ := (transport_iff_keySim S κ).2 h x x' w z hk hz
+    refine ⟨z', hz', fun a ha y hy => ?_⟩
+    obtain ⟨y', hy', -⟩ := h z' z a y hkz.symm hy
+    exact href a ha y' hy'
+  exact Set.Subset.antisymm (one x x' hk) (one x' x hk.symm)
+
+/-- A set of presents closed under steps (for instance the presents reachable from a start). -/
+def Closed (S : LTS X L) (P : Set X) : Prop := ∀ x ∈ P, ∀ a y, S.step x a y → y ∈ P
+
+/-- Key simulation **scoped** to a set of presents, as in the historical `KeySimOn`. -/
+def KeySimOn {K : Type} (S : LTS X L) (κ : X → K) (P : Set X) : Prop :=
+  ∀ x ∈ P, ∀ x' ∈ P, κ x = κ x' → ∀ a y, S.step x a y → ∃ y', S.step x' a y' ∧ κ y = κ y'
+
+/-- **Scoped transport.**  On a closed set (the subject's reachable presents) scoped key simulation
+transports every continuation; presents outside the scope, such as unreachable junk sharing a key, cannot
+refute it. -/
+theorem transportOn_of_keySimOn {K : Type} (S : LTS X L) (κ : X → K) {P : Set X} (hc : Closed S P)
+    (h : KeySimOn S κ P) {x x' z : X} {w : List L} (hx : x ∈ P) (hx' : x' ∈ P) (hk : κ x = κ x')
+    (hr : Run S x w z) : ∃ z', Run S x' w z' ∧ κ z = κ z' := by
+  induction hr generalizing x' with
+  | nil => exact ⟨x', Run.nil x', hk⟩
+  | cons hs _ ih =>
+    obtain ⟨y', hs', hk'⟩ := h _ hx x' hx' hk _ _ hs
+    obtain ⟨z', hr', hz⟩ := ih (hc _ hx _ _ hs) (hc _ hx' _ _ hs') hk'
+    exact ⟨z', Run.cons hs' hr', hz⟩
+
+/-- Formed presents whose successor is admissible (the replay's form). -/
+def formedAdm (F : Formation X I) : Set (X × I × X) :=
+  {e | e.1 ∈ F.adm ∧ F.edge e.1 e.2.1 e.2.2 ∧ e.2.2 ∈ F.adm}
+
+/-- Deadlock **at one input**: no admissible successor. -/
+def DeadlockedAt (F : Formation X I) (i : I) (x : X) : Prop := x ∈ F.adm ∧ ∀ y, F.edge x i y → y ∉ F.adm
+
+/-- **Per-input, admissible-successor version.**  Reading configuration questions on the presents formed
+at input `i` is conservative exactly when no admissible configuration is deadlocked at `i`.  This is the
+interface form of the replay's formation/successor equivalence; the replay derives formation from member
+laws at a shared assignment, which is not reproduced here. -/
+theorem formedAt_conservative_iff (F : Formation X I) (i : I) :
+    Cascade.Supply.Conservative F.adm {e | e ∈ formedAdm F ∧ e.2.1 = i} (fun e => e.1) ↔
+      ∀ x ∈ F.adm, ¬ DeadlockedAt F i x := by
+  constructor
+  · rintro h x hx ⟨-, hd⟩
+    rw [Cascade.Supply.Conservative] at h
+    obtain ⟨⟨x', i', y⟩, ⟨⟨-, he, hy⟩, rfl⟩, rfl⟩ :=
+      (h ▸ hx : x ∈ (fun e : X × I × X => e.1) '' {e | e ∈ formedAdm F ∧ e.2.1 = i})
+    exact hd y he hy
+  · intro h
+    apply Set.Subset.antisymm
+    · rintro _ ⟨e, ⟨he, -⟩, rfl⟩; exact he.1
+    · intro x hx
+      by_contra hn
+      apply h x hx ⟨hx, fun y he hy => hn ⟨(x, i, y), ⟨⟨hx, he, hy⟩, rfl⟩, rfl⟩⟩
 
 end CascadeResearch.Histories

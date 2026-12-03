@@ -182,11 +182,11 @@ namespace Corroboration
 /-- A history: the set of times at which a leak occurred (one occurrence per time). -/
 abbrev Hist := Finset ℕ
 
-/-- Source 1: "a leak, which I call `n`, occurred during `[0, 2]`". -/
-def src1 : Clause Hist Unit ℕ := fun h w => w () ∈ h ∧ w () ≤ 2
-
-/-- Source 2: "a leak, which I call `m`, occurred during `[1, 3]`, and it was the only leak during
-`[0, 3]` apart from any leak source 1 names" — a coverage clause read with the aligned names. -/
+/-- Source 1 reports a leak `a` during `[0, 2]`; source 2 reports a leak `b` during `[1, 3]` and covers
+`[0, 3]`: every leak there is `a` or `b`.  **The coverage clause is phrased in both sources' names**, so
+it is itself a supplied attribution of coverage across sources.  If coverage is attributed to source 2 in
+its own names only, the content forces the alignment (the critic's
+`RecordsProbe.own_coverage_forces_alignment`). -/
 def cases (rel : ℕ → ℕ → Prop) : Set Hist :=
   {h | ∃ a b, a ∈ h ∧ a ≤ 2 ∧ b ∈ h ∧ 1 ≤ b ∧ b ≤ 3 ∧ rel a b ∧ ∀ t ∈ h, t ≤ 3 → t = a ∨ t = b}
 
