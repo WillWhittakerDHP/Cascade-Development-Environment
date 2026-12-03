@@ -1,0 +1,18 @@
+PASS Jordan example has a direction certificate: v=['0', '1', '0']
+PASS shift target has a recovery certificate: R=[['0', '1', '0']]
+PASS closure fails for F = x2
+PASS closure holds for F0 = (x2, x3)
+PASS history of length dim V decides recoverability (300 random systems)
+PASS recovering realizations are rare in the all-nonzero pattern: 26/2000 random integer realizations recover
+     t=1: rank(O)=2, minimal gain=1
+     t=0.01: rank(O)=2, minimal gain=100
+     t=0.0001: rank(O)=2, minimal gain=1e+04
+     t=1e-06: rank(O)=2, minimal gain=1e+06
+PASS gain grows like 1/t while recovery stays exact
+     kappa=1000, eps=0.0001: mean |estimate error|=0.035, guarded decision settled 4000/4000, wrong 0
+PASS guarded decisions are never wrong when the error bound holds
+PASS the estimate itself is poor at this precision
+PASS conditional mean beats best affine estimate: best affine MSE 0.22222 at a=0.667, b=0.000
+PASS dynamic programming equals trajectory enumeration (100 records)
+PASS Bayes support equals the set-membership filter (200 random systems)
+12/12 checks passed

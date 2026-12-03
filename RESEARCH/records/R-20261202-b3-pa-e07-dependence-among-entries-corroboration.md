@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-e07-dependence-among-entries-corroboration"
 kind = "obligation"
 status = "open"
 targets = ["Book III", "Book I", "cross-book"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E07", "B3-A10 managing review, 2026-12-02, COMMISSIONS/B3-A10/REVIEW.md; PR #36 head 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b on exact N-r2; reviewed provisional research, not adoption"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E07", "B3-A10 managing review, 2026-12-02, COMMISSIONS/B3-A10/REVIEW.md; PR #36 head 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b on exact N-r2; reviewed provisional research, not adoption", "B3-A09 managing review, 2026-12-02 America/New_York, COMMISSIONS/B3-A09/REVIEW.md, PR #37 head 8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd on exact N-r2; provisional research, not adoption"]
 aliases = ["BookIII:PA-E07"]
 requires = ["R-20261202-b3-pa-e01-acts-inquiry-their-classes"]
 +++
@@ -30,3 +30,11 @@ The critic separates occurrence alignment, observation-process provenance and th
 Persistent justifications repair the inability of a simple dependence filter to express alternative support. The supplied rules activate conclusions inductively; their semantic soundness relative to world predicates is not a proved premise. Minimal consistent labels, nogoods and an ATMS update algorithm remain absent.
 
 The proposed new Book I entry/dependence record is consolidated here and in [PA-E02](R-20261202-b3-pa-e02-withdrawal.md). Generic N-r2 supports already separate premise identity from content; the extension concerns persistent derivation and editing, reliability and their usable interfaces. Its placement may be inquiry-generic. Full re-derivation, observation-grounded justifications, correction and objection composition remain open.
+
+## Connection clarified by A09
+
+[A09's review](../../COMMISSIONS/B3-A09/REVIEW.md) connects this source-dependence question to probability. Its finite support theorem applies to arbitrary nonnegative weights: positive-weight support follows the relational filter. It does not supply the statistical independence or provenance that licenses repeated multiplication of likelihoods. Two accounts with the same support can therefore support different quantitative conclusions.
+
+A managing analytical example makes the distinction visible. For a fair binary prior and a report correct with probability 9/10 under each hypothesis, one positive report gives posterior 9/10. Two conditionally independent positive reports give 81/82. If the second entry merely copies the first, the posterior remains 9/10. Every one of these cases retains both hypotheses in support. The numerical claims depend on the supplied reliability and dependence model; they are not new Lean results or evidence of independence from matching content.
+
+This joins A10's distinction among occurrence alignment, observation processes, copying and fault policy to A09's weighted inquiry. Retaining only a posterior or only a compatible family can omit the source structure needed for withdrawal or correction; adequacy must be tested against the permitted future operations. The existing token-parametric supports and repaired persistent justifications are starting resources, not a completed probabilistic provenance theory. Keep the issue connected with [PA-D04](R-20261202-b3-pa-d04-overlapping-partial-reports-compatibility.md), [PA-D07](R-20261202-b3-pa-d07-sufficient-records-summaries-growth.md) and the broader earlier-book reconstruction.

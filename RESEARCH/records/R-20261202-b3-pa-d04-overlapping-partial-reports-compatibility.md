@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-d04-overlapping-partial-reports-compatibility"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-D04"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-D04", "B3-A09 managing review, 2026-12-02 America/New_York, COMMISSIONS/B3-A09/REVIEW.md, PR #37 head 8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd on exact N-r2; provisional research, not adoption"]
 aliases = ["BookIII:PA-D04"]
 requires = ["R-20261202-b3-pa-d01-answer-partition-observation-partition"]
 +++
@@ -20,3 +20,11 @@ requires = ["R-20261202-b3-pa-d01-answer-partition-observation-partition"]
 **Source IDs (as given).** Whole-condition questions: P3c; Later Book Obligations: OM-01; Formal obligations: OM.1; Foundation Register §4: OM.1; Gen 9 coverage row (repealed): B1-R01; 34-parent reconciliation: E-G3-L, E-G3-fx; Child residual: G3-0121, G3-0227, G3-0463, G3-0584
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## Reviewed A09 evidence and live questions
+
+[A09's review](../../COMMISSIONS/B3-A09/REVIEW.md) supplies a precise finite-carrier connection between weighted reports and compatibility semantics. For arbitrary nonnegative initial, transition and observation weights, the support of the sum-product recursion equals the A06 set filter whose relations assert nonzero weight. This is a general consequence of positive sums and products, not a proof that report labels form a partition. One case may support several reports, and one report may support several cases. A strictly positive likelihood update preserves prior support; the prediction step may change it.
+
+The comparison uses the positive-weight relations supplied by that model. It does not identify them with every independently supplied account of physical possibility. Probability normalization, a coherent statistical law and the dependence assumptions that justify multiplying likelihoods remain additional supply. A zero total weight matches an inconsistent record and cannot serve as a normalized posterior. Continuous densities require a different support account; singletons of probability zero are not thereby excluded cases.
+
+The zero/infinity cost construction and positive-weight support give two routes to relational filtering while preserving different extra information. Missing reports, source policy, shared occurrence assignments, state-dependent meanings and correction remain substantive work. Connect [PA-E07](R-20261202-b3-pa-e07-dependence-among-entries-corroboration.md) and [A10's review](../../COMMISSIONS/B3-A10/REVIEW.md): copying a report can preserve all support information while invalidating a multiplication of likelihoods that assumes independent observation processes.
