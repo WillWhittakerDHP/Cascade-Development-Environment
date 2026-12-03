@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-c06-order-change-recurrence"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-C06"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-C06", "B3-A10 managing review, 2026-12-02, COMMISSIONS/B3-A10/REVIEW.md; PR #36 head 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b on exact N-r2; reviewed provisional research, not adoption"]
 aliases = ["BookIII:PA-C06"]
 requires = ["R-20261202-b3-pa-a04-same-subject-another-time", "R-20261202-b3-pa-c03-temporal-scope-instant-side"]
 +++
@@ -20,3 +20,11 @@ requires = ["R-20261202-b3-pa-a04-same-subject-another-time", "R-20261202-b3-pa-
 **Source IDs (as given).** Gen 9 queue: 39, 41; Gen 9 intake: M, O; Book III crosswalk: Q39, Q41, N-F3, E-G3-47; Gen 9 coverage row (repealed): B2-R33; Gen 9 coverage row named but not supplied: B1-R34
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## Reviewed A10 evidence and live questions
+
+[A10's review](../../COMMISSIONS/B3-A10/REVIEW.md) retains periodic_of_return for a single autonomous stationary update, counterexamples for nondeterministic evolution and return of an observational class, and monotone/strict-potential results. Repeated observed values need not be recurrence of the complete present. Under changing inputs, deterministic response alone does not force a repeated future; the input sequence or retained protocol phase also matters.
+
+The Stages/Accounts transfers bring specified historical results onto N-r2, including loss of history under current views and the need for jointly coherent record profiles. The material-overlap/maintenance identity criteria and interpretation of the present remain supplied.
+
+Bitemporal examples distinguish differing accepted values across valid times from conflicting entries at one valid time, under a priority policy. Conflict does not independently prove that an earlier observation was wrong. The original requirements for subject continuity, comparable meanings, changed distinctions and the family of possible changes remain open; A07's transport and as-made qualifications continue to apply.

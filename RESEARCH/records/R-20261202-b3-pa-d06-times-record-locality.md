@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-d06-times-record-locality"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-D06"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-D06", "B3-A10 managing review, 2026-12-02, COMMISSIONS/B3-A10/REVIEW.md; PR #36 head 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b on exact N-r2; reviewed provisional research, not adoption"]
 aliases = ["BookIII:PA-D06"]
 requires = ["R-20261202-b3-pa-c05-clocks-several-unanchored-dating"]
 +++
@@ -20,3 +20,11 @@ requires = ["R-20261202-b3-pa-c05-clocks-several-unanchored-dating"]
 **Source IDs (as given).** Book III open mathematics: O9c, O9f, O9h; Child residual: G3-0403, G48
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## Reviewed A10 evidence and live questions
+
+[A10's review](../../COMMISSIONS/B3-A10/REVIEW.md) retains an act-log prefix theorem for answers as of an inquiry stage and a bitemporal example separating valid time from admission stage. The latter now revises one valid-time coordinate while keeping another settled in the example, repairing the earlier full rebase that discarded unrelated evidence.
+
+Two qualifications matter. current selects the last eligible list entry, so a general latest-admission interpretation needs an admission-ordered log or explicit greatest-stage/tie selection. Preservation of the other answer is proved only in an unconstrained two-coordinate Boolean example; temporal laws can propagate a correction.
+
+Observation time remains a distinct third time and is not added by this return. Timely-record locality, windows at a cut, same-stamp order, real-time segment restrictions and the historical partition/certificate obligations remain live. The complete-histories carrier and fixed semantics of the as-of theorem do not discharge changed-meaning recovery in [PA-E08](R-20261202-b3-pa-e08-answers-recoverability-which-partition.md).

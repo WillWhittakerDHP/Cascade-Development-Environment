@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-e01-acts-inquiry-their-classes"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E01"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E01", "B3-A10 managing review, 2026-12-02, COMMISSIONS/B3-A10/REVIEW.md; PR #36 head 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b on exact N-r2; reviewed provisional research, not adoption"]
 aliases = ["BookIII:PA-E01"]
 requires = ["R-20261202-b3-pa-d04-overlapping-partial-reports-compatibility"]
 +++
@@ -20,3 +20,11 @@ requires = ["R-20261202-b3-pa-d04-overlapping-partial-reports-compatibility"]
 **Source IDs (as given).** Whole-condition questions: P5d, RX; Book III research summary: DEC, R1, ADV2; Book III open mathematics: O9e; Later Book Obligations: OM-02; Formal obligations: OM.2; Foundation Register §4: OM.2, CP-2, SI-6; Foundation Register §9: CP-2; Gen 9 intake: S; Child residual: FUT-78; Organizational dispositions: A8
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## Reviewed A10 evidence and live questions
+
+[A10's review](../../COMMISSIONS/B3-A10/REVIEW.md) develops a substantive act family: admission, withdrawal, re-admission, correction, objection resolution and as-of recovery. At a fixed carrier and interpreted question, adding an accepted conjunct only shrinks the answer field, possibly to empty. A record entry interpreted as an edit of earlier standing can reopen or replace it; physical advancement and changed meanings are separate operations.
+
+The first dependence filter and full-evidence rebase are retained as instructive failed or restricted policies. The repaired persistent-justification model gives coherent environment edits for withdrawal, re-admission and objection. Correction still requires an explicit policy for dependent content. The bitemporal example selects by list order among eligible entries and needs an ordering premise to mean latest admission.
+
+Fut provides a general retention theorem for a supplied operation class. Instantiating it with mixed operations and comparing the original rival policies remains substantive work, not a missing generic theorem. Law change, candidate addition, changed interpretation and reliability have not all been integrated. Earlier-book placement can be investigated using existing token-parametric supports and supply traces.
