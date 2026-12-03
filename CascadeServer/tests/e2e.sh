@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Server-side end-to-end test (run as root). Uses a throwaway token kept in a root-only file, never printed.
+#   e2e.sh [STEP...]   steps: auth ws check snippet probe beam lab decl bank concurrency cleanup
+set -uo pipefail
+TOKF=/root/.cascade-e2e-token; U=http://127.0.0.1:8471
+grep -q '^cgw_' $TOKF 2>/dev/null || cascade-admin token create e2e-test research,bank | grep '^cgw_' > $TOKF; chmod 600 $TOKF
+T=$(cat $TOKF); pass=0; fail=0
+api() { curl -sS -m 3600 -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
+ok() { if [ "$1" = 0 ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2 ${3:-}"; fi; }
+jqok() { python3 -I -c "import json,sys;d=json.load(sys.stdin);sys.exit(0 if ($1) else 1)"; }
+show() { python3 -I -c "import json,sys;d=json.load(sys.stdin);print(json.dumps($1)[:${2:-600}])"; }
+steps=${*:-auth ws check snippet probe beam lab decl bank concurrency}
+SRC=/opt/cascade/src/CascadeServer/tests
+
+for s in $steps; do case $s in
+auth)
+  c=$(curl -s -o /dev/null -w '%{http_code}' -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "no token → 401 ($c)"
+  c=$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer cgw_tdeadbeef_x' -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "forged token → 401 ($c)"
+  R=$(cascade-admin token create e2e-research-only research | grep '^cgw_')
+  c=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $R" -H 'Content-Type: application/json' -X POST $U/api/v1/bank_status -d '{}'); [ "$c" = 403 ]; ok $? "research-only token → bank 403 ($c)"
+  tid=$(cascade-admin token list | awk '/e2e-research-only/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null
+  c=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $R" -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "revoked token → 401 ($c)" ;;
+ws)
+  for w in e2e-a e2e-b; do
+    t0=$(date +%s.%N); api ws_create "{\"workspace\":\"$w\",\"purpose\":\"infrastructure smoke test\"}" | tee /tmp/e2e-$w.json | jqok 'd["ok"]'
+    ok $? "workspace $w created in $(python3 -c "print(round($(date +%s.%N)-$t0,1))")s"; show 'd.get("result",d)' 400 < /tmp/e2e-$w.json; done ;;
+check)
+  f=$(api file_list '{"workspace":"e2e-a","path":"COMMISSIONS/B3-A07/attribution"}' | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(next(x['name'] for x in d['result'] if x['name'].endswith('.lean')))")
+  t0=$(date +%s); api lean_check "{\"workspace\":\"e2e-a\",\"files\":[\"COMMISSIONS/B3-A07/attribution/$f\"]}" > /tmp/e2e-check.json
+  jqok 'd["ok"] and d["result"]["report"]["ok"]' < /tmp/e2e-check.json; ok $? "existing research file B3-A07/attribution/$f elaborated in $(( $(date +%s)-t0 ))s"
+  show '[(r["entry_point"],r["secs"],[(x.get("module"),x.get("ok"),len(x.get("warnings",[]))) for x in r["rows"]]) for r in d["result"]["report"]["modules"]]' 900 < /tmp/e2e-check.json ;;
+snippet)
+  api lean_snippet '{"workspace":"e2e-a","code":"import Cascade.Reference\nexample : 2 + 2 = 4 := rfl\n"}' | jqok 'd["result"]["report"]["ok"]'; ok $? "snippet importing Cascade.Reference accepted"
+  api lean_snippet '{"workspace":"e2e-a","code":"theorem bad : False := by sorry\n"}' | jqok 'not d["result"]["report"]["ok"]'; ok $? "sorry snippet rejected by admission audit" ;;
+probe)
+  api file_write "{\"workspace\":\"e2e-a\",\"path\":\"scratch/probe.py\",\"content\":$(python3 -I -c "import json;print(json.dumps(open('$SRC/sandbox_probe.py').read()))")}" >/dev/null
+  api python '{"workspace":"e2e-a","script":"scratch/probe.py"}' > /tmp/e2e-probe.json
+  python3 -I -c "import json;d=json.load(open('/tmp/e2e-probe.json'));p=json.loads(d['result']['stdout'].strip().splitlines()[-1]);print(json.dumps(p['checks'],indent=0));raise SystemExit(1 if p['escapes'] else 0)"; ok $? "sandbox probe: no escapes"
+  u=cascade-w-e2e-a
+  for p in /srv/cascade-bank /srv/cascade/state/gateway/tokens.json /etc/cascade/secrets /srv/cascade/workspaces/e2e-b/repo; do
+    sudo -u $u test -r $p 2>/dev/null && { ok 1 "host: $u cannot read $p"; } || ok 0 "host: $u cannot read $p"; done
+  sudo -u $u python3 -c "import socket;s=socket.socket(socket.AF_UNIX);s.connect('/run/cascade-bank/bank.sock')" 2>/dev/null && ok 1 "host: $u cannot open bank socket" || ok 0 "host: $u cannot open bank socket"
+  low=$(readlink -f /srv/cascade/shared/foundations/$(python3 -I -c "import json;print(json.load(open('/srv/cascade/mounts/e2e-a.json'))['build_id'])"))/project
+  [ ! -e "$low/.probe-write" ] && [ -e /srv/cascade/workspaces/e2e-a/overlay/upper/.probe-write ]; ok $? "foundation write went to the workspace layer, shared build untouched"
+  [ ! -e /srv/cascade/mounts/e2e-b/foundation/.probe-write ]; ok $? "other workspace does not see it" ;;
+beam)
+  api beam_tools '{"workspace":"e2e-a"}' | tee /tmp/e2e-beamtools.json | jqok 'd["ok"] and len(d["result"]["tools"])>5'; ok $? "Beam MCP started in sandbox; tools listed"
+  show '[t["name"] for t in d["result"]["tools"]]' 800 < /tmp/e2e-beamtools.json
+  api file_write '{"workspace":"e2e-a","path":"scratch/BeamProbe.lean","content":"import Cascade.Reference\n\ntheorem beam_probe (n : Nat) : n + 0 = n := by\n  simp\n"}' >/dev/null
+  api beam '{"workspace":"e2e-a","tool":"lean_sync","arguments":{"path":"W/scratch/BeamProbe.lean"}}' > /tmp/e2e-beam-sync.json
+  jqok 'd["ok"] and not (d["result"]["result"] or {}).get("isError")' < /tmp/e2e-beam-sync.json; ok $? "Beam lean_sync of a workspace file importing Cascade"; show 'd' 700 < /tmp/e2e-beam-sync.json
+  v=$(python3 -I -c "import json;d=json.load(open('/tmp/e2e-beam-sync.json'));r=d['result']['result'];sc=r.get('structuredContent') or json.loads(r['content'][0]['text']);print(sc.get('version',0))")
+  api beam "{\"workspace\":\"e2e-a\",\"tool\":\"lean_goals\",\"arguments\":{\"path\":\"W/scratch/BeamProbe.lean\",\"version\":$v,\"line\":3,\"character\":2,\"mode\":\"before\"}}" > /tmp/e2e-beam-goals.json
+  jqok 'd["ok"] and not d["result"]["result"].get("isError")' < /tmp/e2e-beam-goals.json; ok $? "Beam lean_goals (version $v)"; show 'd["result"]["result"].get("structuredContent", d)' 700 < /tmp/e2e-beam-goals.json ;;
+lab)
+  api lab '{"workspace":"e2e-a","args":["--help"]}' | jqok 'd["ok"] and d["result"]["job"]["exit"]==0'; ok $? "CascadeLab runs remotely in the sandbox" ;;
+decl)
+  api decl_lookup '{"query":"Cascade.Reference","limit":3}' | tee /tmp/e2e-decl.json | jqok 'd["ok"] and d["result"]["results"]'; ok $? "declaration lookup (Cascade)"; show 'd' 400 < /tmp/e2e-decl.json
+  api decl_lookup '{"query":"Nat.add_comm","limit":2}' | jqok 'd["ok"] and d["result"]["results"]'; ok $? "declaration lookup (Mathlib/core)" ;;
+bank)
+  rid=e2e-bank-$(date +%s)
+  api bank_draw "{\"families\":3,\"commission\":\"CL-SERVER-E2E\",\"participant_id\":\"e2e\",\"purpose\":\"synthetic service test\",\"request_id\":\"$rid\"}" > /tmp/e2e-bank1.json
+  jqok 'd["ok"] and d["result"]["packet"]["packet"]=="CASCADELAB-READER-PACKET-1"' < /tmp/e2e-bank1.json; ok $? "bank draw returns reader packet"
+  show 'd["result"]["provenance"]' 500 < /tmp/e2e-bank1.json
+  api bank_draw "{\"families\":3,\"commission\":\"CL-SERVER-E2E\",\"participant_id\":\"e2e\",\"purpose\":\"synthetic service test\",\"request_id\":\"$rid\"}" | jqok 'd["result"]["replayed"]'; ok $? "retry with same request id replays (no second draw)"
+  api bank_draw "{\"families\":2,\"commission\":\"CL-SERVER-E2E\",\"participant_id\":\"e2e\",\"purpose\":\"changed\",\"request_id\":\"$rid\"}" | jqok 'not d["ok"]'; ok $? "same id with different parameters refused"
+  for i in 1 2 3; do api bank_draw "{\"families\":2,\"commission\":\"CL-SERVER-E2E\",\"participant_id\":\"critic-$i\",\"purpose\":\"concurrent\",\"request_id\":\"$rid-c$i\"}" > /tmp/e2e-bankc$i.json & done; wait
+  python3 -I - <<'EOF'; ok $? "concurrent draws: distinct families, chain verifies"
+import json,subprocess,sys
+sys.path.insert(0,'/opt/cascade/bank-lab')
+out=subprocess.run(['sudo','-u','cascade-bank','python3','-I','-c','import sys,json;sys.path.insert(0,"/opt/cascade/bank-lab");from cascadelab.bank import workflow as W;L=W._ledger("/srv/cascade-bank/wd");s=W.state(L);print(json.dumps({"fam":{b:[x["family"] for x in e["selected"]] for b,e in s["selections"].items()},"ok":W.verify_chain(L)["ok"]}))'],capture_output=True,text=True).stdout
+d=json.loads(out); allf=[f for v in d["fam"].values() for f in v]; print(len(d["fam"]),"batches",len(allf),"families")
+sys.exit(0 if d["ok"] and len(allf)==len(set(allf)) else 1)
+EOF
+  systemctl restart cascade-bank; sleep 2
+  api bank_draw "{\"families\":3,\"commission\":\"CL-SERVER-E2E\",\"participant_id\":\"e2e\",\"purpose\":\"synthetic service test\",\"request_id\":\"$rid\"}" | jqok 'd["result"]["replayed"]'; ok $? "after bank restart, request replays from durable record" ;;
+concurrency)
+  t0=$(date +%s)
+  api lean_snippet '{"workspace":"e2e-a","code":"import Mathlib\nexample : (2:ℝ) + 2 = 4 := by norm_num\n"}' > /tmp/e2e-ca.json &
+  api lean_snippet '{"workspace":"e2e-b","code":"import Cascade.Reference\nimport Mathlib\nexample : (3:ℕ) * 3 = 9 := by norm_num\n"}' > /tmp/e2e-cb.json &
+  (for i in $(seq 1 30); do free -m | awk '/Mem/{print $3}'; sleep 2; done) > /tmp/e2e-mem.txt & m=$!
+  wait %1 %2; kill $m 2>/dev/null
+  jqok 'd["result"]["report"]["ok"]' < /tmp/e2e-ca.json && jqok 'd["result"]["report"]["ok"]' < /tmp/e2e-cb.json; ok $? "two workspaces elaborate Mathlib-importing modules concurrently in $(( $(date +%s)-t0 ))s (peak used MB $(sort -n /tmp/e2e-mem.txt | tail -1))" ;;
+cleanup)
+  for w in e2e-a e2e-b; do api ws_retire "{\"workspace\":\"$w\"}" >/dev/null; done; echo "retired e2e workspaces" ;;
+esac; done
+echo "== $pass passed, $fail failed"

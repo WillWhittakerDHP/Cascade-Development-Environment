@@ -1,0 +1,8 @@
+[Unit]
+Description=Cascade encrypted off-server backup
+After=network-online.target cascade-bank.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cascade-backup run
+Nice=10

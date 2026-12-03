@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "cascade-lab": {
+      "type": "http",
+      "url": "${CASCADE_LAB_URL}/mcp",
+      "headers": {"Authorization": "Bearer ${CASCADE_LAB_TOKEN}"}
+    }
+  }
+}
