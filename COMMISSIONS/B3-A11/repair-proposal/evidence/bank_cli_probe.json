@@ -1,0 +1,16 @@
+{
+  "scope": "Synthetic ledger only. No selections or openings. Temporary ledgers deleted.",
+  "source": "c9270eb5f3c9a7c6632814ccd73c17913af4bc87",
+  "archive_identity_pin": "551ec32b3a55ae484de8bade1923a11dc26a6127504fcb34fefac396445dd69d",
+  "validate_ok": true,
+  "restore_with_branch_flag_authority": "read-only reference copy",
+  "bank_branch_authority": "branch b3-a11-coordinator-synthetic-probe (not a head until reconciled)",
+  "bank_branch_status_ok": true,
+  "commands_after_synthetic_init": [
+    "bank export MAIN BASE.json",
+    "bank validate-snapshot BASE.json --trust BASE_HEAD",
+    "bank restore BASE.json RESTORE --trust BASE_HEAD --branch requested-but-ignored",
+    "bank branch BASE.json BRANCH --trust BASE_HEAD --branch b3-a11-coordinator-synthetic-probe",
+    "bank status BRANCH --trust BASE_HEAD"
+  ]
+}
