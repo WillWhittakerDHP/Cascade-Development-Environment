@@ -1,13 +1,14 @@
 """CascadeLab — research instruments for Cascade (separately versioned; not mathematics).
 
-Authority: Cascade's Lean definitions (exact Version N, locked) are authoritative for meaning.
-Lab instruments call N, or challenge it with independently organized bounded methods; they never
-redefine N's semantics. See START_HERE.md and PROCEDURE.md.
+Authority: the selected Cascade foundation's Lean definitions (exact source, see `foundation.py`) are
+authoritative for meaning.  Lab instruments call that native source, or challenge it with independently
+organized bounded methods; they never redefine its semantics. See START_HERE.md and PROCEDURE.md.
 """
-VERSION = "1.0.0"
-LAB_ID = "CascadeLab-1.0.0"
+VERSION = "1.1.0"
+LAB_ID = "CascadeLab-1.1.0"
 
-# Exact identities this Lab version was built and validated against.
+# Original N: the identity a STANDALONE Lab (no repository VERSIONS.json beside it) works with, from its INPUTS/.
+# Inside the repository the foundation comes from VERSIONS.json through foundation.py.
 N_ARCHIVE = "Cascade_Books_I_II_Canonical_Version_N_2026-12-01.zip"
 N_ARCHIVE_SHA256 = "023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91"
 N_MANIFEST_SHA256 = "554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2"

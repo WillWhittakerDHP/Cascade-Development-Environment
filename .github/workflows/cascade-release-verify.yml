@@ -1,10 +1,11 @@
-name: Cascade canonical verification (manual; N recompiled + kernel replay)
+name: Cascade foundation verification (manual; foundation recompiled + kernel replay)
 on:
   push:
     branches: ['verify/canonical/**']   # pushing such a branch runs it (dispatch needs the workflow on the default branch)
   workflow_dispatch:
     inputs:
       note: {description: 'why this verification is run (recorded in the job summary)', required: false}
+      foundation: {description: 'registered foundation (empty = VERSIONS.json adopted; N = original N)', required: false, default: ''}
 permissions:
   contents: read
   checks: write             # only to publish the verification summary as a readable check run
@@ -17,11 +18,14 @@ jobs:
         with: {persist-credentials: false}
       - name: Free disk (hosted runner)
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true; df -h / | tail -1
-      - name: Independent verification (official pinned Lean + Mathlib cache via CascadeRuntime; N compiled fresh)
+      - name: Independent verification (official pinned Lean + Mathlib cache via CascadeRuntime; foundation compiled fresh)
+        env:
+          FOUNDATION: ${{ github.event.inputs.foundation }}
+          NOTE: ${{ github.event.inputs.note }}
         run: |
           export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh
-          echo "note: ${{ github.event.inputs.note }}" >> "$GITHUB_STEP_SUMMARY"
-          scripts/cascade-verify.sh release
+          echo "note: $NOTE; foundation: ${FOUNDATION:-adopted ($(python3 -I -B scripts/foundation.py get id))}" >> "$GITHUB_STEP_SUMMARY"
+          scripts/cascade-verify.sh release ${FOUNDATION:+--foundation "$FOUNDATION"}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

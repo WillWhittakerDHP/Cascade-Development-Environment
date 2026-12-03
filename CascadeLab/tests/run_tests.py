@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""CascadeLab tests.  `python3 -I tests/run_tests.py` (pure Python), add `--lean` for N-backed tests.
+"""CascadeLab tests.  `python3 -I tests/run_tests.py` (pure Python), add `--lean` for foundation-backed tests.
 
-Lean-backed tests need a built scratch N (`bin/cascadelab setup --build`) and Lean 4.35.0 on PATH or
-CASCADELAB_LEAN_BIN.  Without them they are SKIPPED and reported as unperformed — never passed.
+Lean-backed tests run against the SELECTED foundation (VERSIONS.json adopted; `cascadelab --foundation N selftest
+--lean` for original N) and need its built scratch source (`scripts/provision-session.sh`, or `cascadelab up`) and
+Lean 4.35.0.  Without them they are SKIPPED and reported as unperformed — never passed.  A few fixtures pin original
+N's bytes (the CL-03 worked inheritance traces): they run only with N selected and are otherwise reported skipped.
 """
 import copy
 import sys as _sys
@@ -22,12 +24,14 @@ LEAN = "--lean" in sys.argv
 if LEAN:
     sys.argv.remove("--lean")
 
-from cascadelab import env  # noqa: E402
+from cascadelab import env, foundation  # noqa: E402
 from cascadelab.book1 import oracle, schema, scale, transform, compare  # noqa: E402
 from cascadelab.finite import relational as fr, history as h, relations as rel  # noqa: E402
 from cascadelab.bank import workflow as bank  # noqa: E402
 
 FIX = ROOT / "tests" / "fixtures"
+FID = foundation.current()["id"]                 # the native foundation these tests exercise
+N_BOUND = "N-bound fixture (pins original N's bytes): UNPERFORMED unless run with `cascadelab --foundation N selftest --lean`"
 
 
 def lean_ready():
@@ -294,6 +298,56 @@ class LabSource(unittest.TestCase):
             self.assertIn(c["expect"], p.stdout, (c["name"], p.stdout[-500:], p.stderr[-500:]))
 
 
+class FoundationSelection(unittest.TestCase):
+    """CascadeLab 1.1.0: one foundation context; source-bound locations; no silent substitution."""
+    L = [sys.executable, "-I", "-B", str(ROOT / "bin" / "cascadelab")]
+
+    def run_lab(self, *args, extra_env=None):
+        e = dict(os.environ); e.pop("CASCADE_FOUNDATION", None); e.update(extra_env or {})
+        return subprocess.run(self.L + list(args), capture_output=True, text=True, env=e)
+
+    @unittest.skipUnless(foundation.resolver(), "standalone Lab: no repository registry")
+    def test_default_is_the_recorded_adoption_and_explicit_selection_is_reported(self):
+        v = foundation.resolver().load(foundation.REPO)
+        st = json.loads(self.run_lab("status").stdout)["foundation"]
+        self.assertEqual((st["id"], st["selected_by"]), (v["adopted"], "VERSIONS.json adopted"))
+        for fid in v["foundations"]:
+            st = json.loads(self.run_lab("--foundation", fid, "status").stdout)
+            self.assertEqual((st["foundation"]["id"], st["foundation"]["selected_by"]), (fid, "explicit --foundation"))
+            self.assertIn(f"{fid}-{v['foundations'][fid]['native_manifest_sha256'][:16]}", st["n_root"])
+        p = self.run_lab("--foundation", "no-such-foundation", "status")
+        self.assertEqual(p.returncode, 2); self.assertIn("unknown foundation", p.stderr)
+
+    @unittest.skipUnless(foundation.resolver(), "standalone Lab: no repository registry")
+    def test_another_foundations_tree_never_verifies_as_the_selected_one(self):
+        v = foundation.resolver().load(foundation.REPO)
+        with tempfile.TemporaryDirectory() as td:
+            (Path(td) / "NATIVE").mkdir()
+            (Path(td) / "NATIVE_MANIFEST.sha256").write_text("")
+            for fid in v["foundations"]:
+                r = json.loads(self.run_lab("--foundation", fid, "verify-n", "--root", td).stdout)
+                self.assertFalse(r["ok"]); self.assertEqual(r["foundation"], fid)
+                self.assertIn(fid, r["error"])
+
+    def test_records_name_the_foundation_in_force(self):
+        from cascadelab import run as R
+        with tempfile.TemporaryDirectory() as td:
+            rec = R.record(Path(td) / "r.json", setting="s", question="q", instrument="i", result="r")
+        c = foundation.current()
+        self.assertEqual((rec["cascade"]["foundation"], rec["cascade"]["archive_sha256"]), (c["id"], c["archive_sha256"]))
+
+    def test_restore_branch_flag_is_refused_not_ignored(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = self.run_lab("bank", "restore", str(Path(td) / "none.json"), str(Path(td) / "wd"), "--branch", "b")
+        self.assertEqual(p.returncode, 3); self.assertIn("bank branch", p.stderr)
+
+    def test_missing_protected_companion_is_named_not_guessed(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = self.run_lab("bank", "init", str(Path(td) / "wd"), extra_env={"CASCADE_HOME": td})
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("protected", p.stdout + p.stderr)
+
+
 class CritiqueRegressions(unittest.TestCase):
     """One test per CL-01 critic finding (docs/CRITIQUE.md); each failed on 0.1.0."""
     L = [sys.executable, "-I", str(ROOT / "bin" / "cascadelab")]
@@ -434,8 +488,8 @@ class CL03Directory(unittest.TestCase):
         from cascadelab.directory import build, query
         cls.build, cls.q = build, query
         d = query.default_indexes()
-        if not d or d[0].name.split("-")[0] != "N":
-            build.build_n()                                   # ≈2 min once per N; reused afterwards
+        if not d or query.Index(d[0]).id != FID:
+            build.build_n()                                   # ≈2 min once per foundation; reused afterwards
             d = query.default_indexes()
         cls.nidx = d[0]
 
@@ -449,8 +503,8 @@ class CL03Directory(unittest.TestCase):
         self.assertTrue(m["index_md_check"]["agrees"], m["index_md_check"]["mismatches"][:3])
         self.assertEqual(m["coverage"]["declmap_missing_from_trace"], [])
         self.assertEqual(m["coverage"]["declmap_trace_disagreements"], [])
-        self.assertEqual(m["source"]["archive_sha256"], env.N_ARCHIVE_SHA256 if hasattr(env, "N_ARCHIVE_SHA256") else
-                         __import__("cascadelab").N_ARCHIVE_SHA256)
+        self.assertEqual(m["source"]["archive_sha256"], foundation.current()["archive_sha256"])
+        self.assertEqual((m["assembly"]["id"], m["assembly"]["kind"]), (FID, "native"))
 
     def test_stale_or_tampered_index_refused(self):
         with tempfile.TemporaryDirectory() as td:
@@ -520,10 +574,14 @@ class CL03Directory(unittest.TestCase):
         from cascadelab.directory import traces as tr
         tpl = json.loads((ROOT / "examples" / "traces" / "T-CL03-INV-CORR-GRAPH.json").read_text())
         ixs = [self.q.Index(self.nidx)]
-        bad = json.loads(json.dumps(tpl)); bad["later"]["assembly"] = "BookIII-provisional"
-        self.assertFalse(tr.validate(bad, ixs, env.n_root())["valid"])
-        bad = json.loads(json.dumps(tpl)); bad["later"]["identifiers"] = [bad["prior"][0]["name"]]
-        self.assertFalse(tr.validate(bad, ixs, env.n_root())["valid"])
+        if FID == "N":                                           # the worked trace pins N's bytes
+            bad = json.loads(json.dumps(tpl)); bad["later"]["assembly"] = "BookIII-provisional"
+            self.assertFalse(tr.validate(bad, ixs, env.n_root())["valid"])
+            bad = json.loads(json.dumps(tpl)); bad["later"]["identifiers"] = [bad["prior"][0]["name"]]
+            self.assertFalse(tr.validate(bad, ixs, env.n_root())["valid"])
+        else:                                                    # an N trace never validates against another foundation
+            r = tr.validate(tpl, ixs, env.n_root())
+            self.assertFalse(r["valid"]); self.assertIn("--foundation N", " ".join(r["errors"]))
         class Fake:                                              # same name, other type, in a second assembly
             id, status, stale = "Clash", "provisional", False
             cites = []
@@ -532,7 +590,7 @@ class CL03Directory(unittest.TestCase):
                      "line": 1, "doc": ""}}
             modules = {}
         u = self.q.uses("Cascade.Sufficiency.SuffOn", ixs + [Fake()])
-        self.assertEqual(sorted(u["CONFLICT_same_name_different_type"]), ["Clash", "N"])
+        self.assertEqual(sorted(u["CONFLICT_same_name_different_type"]), sorted(["Clash", FID]))
         self.assertEqual(len(u["per_assembly"]), 2)
 
     def test_later_assembly_extension_and_conflict(self):
@@ -558,13 +616,14 @@ class CL03Directory(unittest.TestCase):
                 self.assertTrue(self.q.check(ix)["fresh"], self.q.check(ix)["problems"])
             r = self.q.show("Cascade.Sufficiency.SuffOn", ixs, source_lines=0)
             self.assertEqual(len(r["records"]), 2)                                     # never merged
-            self.assertEqual(sorted(r["CONFLICT_same_name_different_type"]), ["ConflictT", "N"])
+            self.assertEqual(sorted(r["CONFLICT_same_name_different_type"]), sorted(["ConflictT", FID]))
             self.assertIn("provisional", r["records"][1]["assembly"])
             u = self.q.used_by("Cascade.Sufficiency.suffOn_mono", ixs)
             self.assertIn("LaterBookFixture.probe_restrict", [x["name"] for x in u["used_by"]])
-            with self.assertRaises(SystemExit):
-                build.build_assembly("N", "canonical", fx, ["LaterBookFixture.Probe"], ["LaterBookFixture"], od,
-                                     out=Path(td) / "x", register=False)
+            for reserved in {"N", FID}:                          # foundation ids are reserved for native indexes
+                with self.assertRaises(SystemExit):
+                    build.build_assembly(reserved, "canonical", fx, ["LaterBookFixture.Probe"], ["LaterBookFixture"], od,
+                                         out=Path(td) / "x", register=False)
 
 
 @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
@@ -578,6 +637,7 @@ class CL03Traces(unittest.TestCase):
                            text=True, env=env.tool_env(), cwd=ROOT)
         return p.returncode, json.loads(p.stdout or "{}")
 
+    @unittest.skipUnless(FID == "N", N_BOUND)
     def test_worked_examples_valid(self):
         for f in sorted((ROOT / "examples" / "traces").glob("T-*.json")):
             rc, r = self.v(f)
@@ -585,6 +645,7 @@ class CL03Traces(unittest.TestCase):
         rc, r = self.v(ROOT / "examples" / "traces" / "T-CL03-INV-CORR-GRAPH.json", run=False)
         self.assertEqual(rc, 1)                                   # unrun Lean file cannot carry checked_theorem
 
+    @unittest.skipUnless(FID == "N", N_BOUND)
     def test_adverse_promotions_refused(self):
         for f in sorted((FIX / "cl03" / "traces").glob("ADV-*.json")):
             rc, r = self.v(f, run=f.name != "ADV-c4-unrun-leanfile.json")
@@ -1456,5 +1517,7 @@ if __name__ == "__main__":
     if LEAN and not lean_ready():
         print("--lean requested but Lean 4.35.0 or the built N is unavailable: Lean tests UNPERFORMED; failing.")
         sys.exit(2)
+    c = foundation.current()
+    print(f"Foundation: {c['id']} ({c['selected_by']}); archive {c['archive_sha256'][:16]}…")
     print(f"Lean-backed tests: {'ENABLED' if lean_ready() else 'SKIPPED (unperformed) — run with --lean'}")
     unittest.main(verbosity=1)
