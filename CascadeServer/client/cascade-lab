@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""cascade-lab — command-line client for the Cascade research server (standard library only).
+
+Needs CASCADE_LAB_URL (https://HOST) and CASCADE_LAB_TOKEN. Output is JSON; exit status 0 on success.
+
+  cascade-lab status
+  cascade-lab ws create NAME [--base research/book-iii] [--branch B] [--release 1.0.0] [--build B] [--purpose TEXT]
+  cascade-lab ws list | ws retire NAME
+  cascade-lab ls NAME [DIR] | cat NAME PATH | put NAME PATH [LOCAL_FILE|-]
+  cascade-lab check NAME FILE... [--connected]          fresh elaboration + admission audit
+  cascade-lab snippet NAME < file.lean                   scratch elaboration
+  cascade-lab beam NAME TOOL ['{"json":"args"}'] | beam-tools NAME
+  cascade-lab decl QUERY [--build B] [--limit N]
+  cascade-lab lab NAME ARGS...                           CascadeLab instrument, e.g. lab NAME capabilities
+  cascade-lab py NAME SCRIPT.py [ARGS...] | lake NAME build|env|query ...
+  cascade-lab publish NAME -m MESSAGE [--no-push] | sync NAME | cancel JOB
+  cascade-lab bank draw --families 5 --commission C --participant P --purpose TEXT [--request-id ID]
+                        [--role R] [--kind evaluation|discovery] [--claim TEXT] [--question Q ...] [--out FILE]
+  cascade-lab bank status | bank close BATCH OUTCOME PARTICIPANT
+"""
+import json, os, sys, urllib.error, urllib.request, uuid
+
+
+def call(op, **args):
+    url, tok = os.environ.get("CASCADE_LAB_URL", "").rstrip("/"), os.environ.get("CASCADE_LAB_TOKEN", "")
+    if not url or not tok:
+        sys.exit("set CASCADE_LAB_URL and CASCADE_LAB_TOKEN")
+    req = urllib.request.Request(f"{url}/api/v1/{op}", data=json.dumps({k: v for k, v in args.items() if v is not None}).encode(),
+                                 headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=4 * 3600) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        try:
+            return json.loads(e.read())
+        except ValueError:
+            return {"ok": False, "error": f"HTTP {e.code}"}
+
+
+def opt(argv, name, default=None, many=False):
+    vals, out, i = [], [], 0
+    while i < len(argv):
+        if argv[i] == name and i + 1 < len(argv):
+            vals.append(argv[i + 1]); i += 2
+        else:
+            out.append(argv[i]); i += 1
+    argv[:] = out
+    return vals if many else (vals[-1] if vals else default)
+
+
+def flag(argv, name):
+    if name in argv:
+        argv.remove(name); return True
+    return False
+
+
+def main(a):
+    if not a or a[0] in ("-h", "--help"):
+        print(__doc__); return 0
+    c, r = a[0], a[1:]
+    if c == "status": res = call("status")
+    elif c == "ws" and r[:1] == ["create"]:
+        rest = r[1:]
+        res = call("ws_create", base=opt(rest, "--base", "research/book-iii"), branch=opt(rest, "--branch"),
+                   release=opt(rest, "--release"), build=opt(rest, "--build"), purpose=opt(rest, "--purpose", ""),
+                   workspace=rest[0])
+    elif c == "ws" and r[:1] == ["list"]: res = call("ws_list")
+    elif c == "ws" and r[:1] == ["retire"]: res = call("ws_retire", workspace=r[1])
+    elif c == "ls": res = call("file_list", workspace=r[0], path=r[1] if len(r) > 1 else "")
+    elif c == "cat":
+        res = call("file_read", workspace=r[0], path=r[1])
+        if res.get("ok"):
+            sys.stdout.write(res["result"]["content"]); return 0
+    elif c == "put":
+        src = r[2] if len(r) > 2 else "-"
+        content = sys.stdin.read() if src == "-" else open(src, encoding="utf-8").read()
+        res = call("file_write", workspace=r[0], path=r[1], content=content)
+    elif c == "check":
+        conn = flag(r, "--connected"); res = call("lean_check", workspace=r[0], files=r[1:], connected=conn)
+    elif c == "snippet": res = call("lean_snippet", workspace=r[0], code=sys.stdin.read())
+    elif c == "beam": res = call("beam", workspace=r[0], tool=r[1], arguments=json.loads(r[2]) if len(r) > 2 else {})
+    elif c == "beam-tools": res = call("beam_tools", workspace=r[0])
+    elif c == "decl":
+        b, lim = opt(r, "--build"), int(opt(r, "--limit", "20")); res = call("decl_lookup", query=" ".join(r), build=b, limit=lim)
+    elif c == "lab": res = call("lab", workspace=r[0], args=r[1:])
+    elif c == "py": res = call("python", workspace=r[0], script=r[1], args=r[2:])
+    elif c == "lake": res = call("lake", workspace=r[0], args=r[1:])
+    elif c == "publish":
+        np = flag(r, "--no-push"); m = opt(r, "-m"); res = call("publish", workspace=r[0], message=m, push=not np)
+    elif c == "sync": res = call("sync", workspace=r[0])
+    elif c == "cancel": res = call("job_cancel", job=r[0])
+    elif c == "bank" and r[:1] == ["draw"]:
+        rest = r[1:]
+        out = opt(rest, "--out")
+        rid = opt(rest, "--request-id") or f"cli-{uuid.uuid4().hex[:20]}"
+        print(json.dumps({"request_id": rid, "note": "re-run with --request-id to retry safely"}), file=sys.stderr)
+        res = call("bank_draw", request_id=rid, families=int(opt(rest, "--families", "5")),
+                   commission=opt(rest, "--commission"), participant_id=opt(rest, "--participant"),
+                   purpose=opt(rest, "--purpose"), role=opt(rest, "--role", "investigator"),
+                   kind=opt(rest, "--kind", "evaluation"), claim=opt(rest, "--claim"),
+                   questions=opt(rest, "--question", many=True) or None)
+        if out and res.get("ok"):
+            with open(out, "w") as f:
+                json.dump(res["result"], f, indent=1, ensure_ascii=False)
+            res = {"ok": True, "result": {"written": out, "provenance": res["result"].get("provenance")}}
+    elif c == "bank" and r[:1] == ["status"]: res = call("bank_status")
+    elif c == "bank" and r[:1] == ["close"]: res = call("bank_close", batch=r[1], outcome=r[2], participant_id=r[3])
+    else:
+        print(__doc__); return 2
+    print(json.dumps(res, indent=1, ensure_ascii=False))
+    return 0 if res.get("ok") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

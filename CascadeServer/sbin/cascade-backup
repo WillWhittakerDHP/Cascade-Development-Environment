@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# cascade-backup — encrypted off-server backups of what GitHub does not already hold, and restore verification.
+#
+#   cascade-backup run       bank snapshot (+ protected artifacts, request journal, packets), unpublished workspace
+#                            work (sources + gateway git dirs, no build caches), gateway state and /etc/cascade;
+#                            each archive is age-encrypted to every recipient in /etc/cascade/backup-recipients and
+#                            committed to the private backup repository ($CASCADE_BACKUP_REPO) with the ledger head
+#                            in plain text (HEAD.txt) as the external checkpoint
+#   cascade-backup verify    decrypt the latest bank archive into a scratch directory, validate the snapshot against
+#                            the recorded head and restore it into a throwaway working directory (no service touched)
+#
+# Adopted mathematics and published research are NOT copied here: GitHub is their durable home.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+. /etc/cascade/server.env 2>/dev/null || true
+BANK=/srv/cascade-bank; ROOT=/srv/cascade; KEEP=${CASCADE_BACKUP_KEEP:-60}
+REPO_DIR=/var/lib/cascade-backup/repo; RCPT=/etc/cascade/backup-recipients; ID=/etc/cascade/secrets/backup-age-key
+KEY=/etc/cascade/secrets/backup-deploy-key
+lab() { sudo -u cascade-bank env HOME=$BANK python3 -I -B /opt/cascade/bank-lab/bin/cascadelab "$@"; }
+log() { echo "[cascade-backup] $*"; }
+
+ensure_repo() {
+  install -d -m 700 /var/lib/cascade-backup
+  [ -n "${CASCADE_BACKUP_REPO:-}" ] || { log "CASCADE_BACKUP_REPO unset: archives kept locally only"; install -d -m 700 "$REPO_DIR"; return; }
+  export GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/etc/cascade/secrets/known_hosts"
+  if [ ! -d "$REPO_DIR/.git" ]; then
+    git clone -q "$CASCADE_BACKUP_REPO" "$REPO_DIR" 2>/dev/null || { install -d -m 700 "$REPO_DIR"; git -C "$REPO_DIR" init -q -b main; git -C "$REPO_DIR" remote add origin "$CASCADE_BACKUP_REPO"; }
+  fi
+  git -C "$REPO_DIR" pull -q --ff-only origin main 2>/dev/null || true
+}
+
+seal() {  # seal SRC_DIR NAME → $REPO_DIR/NAME/<stamp>.tar.zst.age
+  local src=$1 name=$2 stamp; stamp=$(date -u +%Y%m%dT%H%M%SZ)
+  [ -s "$RCPT" ] || { log "no recipients in $RCPT"; exit 1; }
+  install -d -m 700 "$REPO_DIR/$name"
+  tar -C "$src" -cf - . | zstd -q -19 | age -R "$RCPT" > "$REPO_DIR/$name/$stamp.tar.zst.age"
+  ls -1t "$REPO_DIR/$name"/*.age | tail -n +$((KEEP + 1)) | xargs -r rm -f
+  echo "$REPO_DIR/$name/$stamp.tar.zst.age"
+}
+
+run() {
+  ensure_repo
+  t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; chmod 700 "$t"
+  if [ -e $BANK/wd/LEDGER.json ]; then
+    s=$(sudo -u cascade-bank mktemp -d)
+    lab bank export $BANK/wd "$s/snapshot.json" --protected-out "$s/protected" >/dev/null
+    head=$(python3 -I -c "import json;print(json.load(open('$s/snapshot.json'))['head'])")
+    kind=$(python3 -I -c "import json;print(json.load(open('$BANK/wd/LEDGER.json')).get('kind'))")
+    install -d "$t/bank"; cp -a "$s/." "$t/bank/"; rm -rf "$s"
+    for d in requests packets; do [ -d $BANK/$d ] && cp -a $BANK/$d "$t/bank/"; done
+    seal "$t/bank" bank >/dev/null
+    printf 'ledger_kind %s\nhead %s\nat %s\nhost %s\n' "$kind" "$head" "$(date -u +%FT%TZ)" "$(hostname)" > "$REPO_DIR/HEAD.txt"
+    log "bank head $head ($kind)"
+  fi
+  install -d "$t/lab"
+  for w in $ROOT/workspaces/*/; do
+    [ -d "$w/repo" ] || continue; n=$(basename "$w")
+    tar -C "$w" --exclude='.lake' -cf "$t/lab/ws-$n.tar" repo home 2>/dev/null || true
+  done
+  tar -C $ROOT/state -cf "$t/lab/gateway-state.tar" gateway 2>/dev/null || true
+  tar -C /etc -cf "$t/lab/etc-cascade.tar" cascade
+  seal "$t/lab" lab >/dev/null
+  if [ -d "$REPO_DIR/.git" ]; then
+    git -C "$REPO_DIR" add -A
+    git -C "$REPO_DIR" -c user.name="cascade-backup@$(hostname)" -c user.email=cascade-backup@localhost commit -q -m "backup $(date -u +%FT%TZ)" || true
+    [ -n "${CASCADE_BACKUP_REPO:-}" ] && { git -C "$REPO_DIR" push -q origin main && log "pushed off-server"; } || log "NOT pushed off-server"
+  fi
+}
+
+verify() {
+  f=$(ls -1t "$REPO_DIR"/bank/*.age | head -1); want=$(awk '/^head/{print $2}' "$REPO_DIR/HEAD.txt")
+  s=$(sudo -u cascade-bank mktemp -d); trap 'rm -rf "$s"' EXIT
+  age -d -i "$ID" "$f" | zstd -dq | sudo -u cascade-bank tar -C "$s" -xf -
+  lab bank validate-snapshot "$s/snapshot.json" --trust "$want" >/dev/null
+  lab bank restore "$s/snapshot.json" "$s/restored" --trust "$want" --protected "$s/protected" >/dev/null 2>&1 || \
+    lab bank restore "$s/snapshot.json" "$s/restored" --trust "$want" >/dev/null
+  got=$(lab bank status "$s/restored" | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('head') or d.get('chain',{}).get('head',''))")
+  log "verified $(basename "$f"): snapshot validates against head ${want:0:16}…; restored copy head ${got:0:16}…"
+}
+
+case "${1:-run}" in run) run ;; verify) verify ;; *) sed -n 2,14p "$0"; exit 2 ;; esac

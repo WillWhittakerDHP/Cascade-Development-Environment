@@ -25,8 +25,6 @@ install -m 440 "$F/sudoers-cascade-gw" /etc/sudoers.d/60-cascade-gw; visudo -cf 
 log "systemd units"
 sed "s/@RESEARCH_MEM@/$CASCADE_RESEARCH_MEM/" "$F/cascade-research.slice" > /etc/systemd/system/cascade-research.slice
 install -m 644 "$F/cascade-gateway.service" "$F/cascade-bank.service" /etc/systemd/system/
-install -d -m 755 "$CASCADE_OPT/timers"
-for u in "$F"/*.timer "$F"/cascade-*-job.service; do [ -f "$u" ] && install -m 644 "$u" /etc/systemd/system/; done
 systemctl daemon-reload
 
 # Bank working directory: never created over an existing one. A synthetic ledger is used until the protected
@@ -37,7 +35,6 @@ if [ ! -e "$CASCADE_BANK_ROOT/wd/LEDGER.json" ] && [ "${CASCADE_BANK_INIT:-}" = 
 fi
 if [ -e "$CASCADE_BANK_ROOT/wd/LEDGER.json" ]; then systemctl enable --now cascade-bank >/dev/null; systemctl restart cascade-bank; fi
 systemctl enable --now cascade-gateway >/dev/null; systemctl restart cascade-gateway
-for t in /etc/systemd/system/cascade-*.timer; do [ -f "$t" ] && systemctl enable --now "$(basename "$t")" >/dev/null; done
 
 log "HTTPS"
 if [ -n "$CASCADE_HOSTNAME" ]; then
