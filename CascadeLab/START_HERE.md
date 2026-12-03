@@ -74,6 +74,10 @@ From Python: `from cascadelab.finite import relational, history, relations`, `fr
 
 ## 4. Case bank (Gen 9)
 
+**Research draws are remote:** `bank draw --investigation I --participant P --role R --question Q` files a
+request with the private case-bank service and returns the selected originals as a reader packet
+(`docs/REMOTE_BANK.md`). The local commands below serve historical reproduction, maintenance and recovery.
+
 1. `bank init WD` copies the exact companion to `WD/original/` (read-only) and makes a working
    collection.
 2. `selftest` runs the original 34 tests.

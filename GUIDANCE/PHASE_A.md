@@ -52,7 +52,7 @@ Let a reader encounter the original descriptions and neutral questions before th
 
 Generated mathematical examples and native regressions remain useful alongside original cases. They answer different questions and do not become independent population draws. Avoid selecting or redrawing until the answer is favorable. Keep enough source, sampler and exposure information to describe the comparison honestly.
 
-The sampler is public; the narratives and real ledger are in [protected storage](../ledger/README.md). Existing tools support private reader packets, isolated branches and reconciliation. The bank guide explains access, sampling and exposure records. If access is unavailable, say so and keep the comparison open while pursuing the mathematics available to the investigation. Conclusions remain unaccepted until the required draws and review have occurred. Describe independence and freshness in light of the actual exposure information.
+A draw is one command, `cascadelab bank draw`, from your ordinary research session; it returns the selected original narratives as a reader packet while the population and the real ledger stay in [protected storage](../ledger/README.md). [Remote draws](../CascadeLab/docs/REMOTE_BANK.md) explains requests, second readings, frozen records and the qualifications each receipt carries. If access is unavailable, say so and keep the comparison open while pursuing the mathematics available to the investigation. Conclusions remain unaccepted until the required draws and review have occurred. Describe independence and freshness in light of the actual exposure information.
 
 ## Keep discoveries available
 

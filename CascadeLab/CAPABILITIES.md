@@ -171,6 +171,17 @@ Paths in `entry`/`example` are relative to the Lab root (`cd CascadeLab` in the 
 - lean_boundary: -
 - limits: -
 
+## [case bank] Remote draws through the Case Bank Desk (original sampler, authoritative ledger)
+- entry: `bin/cascadelab bank draw --investigation I --participant P --role R --question Q [--families 5] · retrieve ID · packet ID · remote-record ID · remote-close ID · draws · desk-status · desk-check`
+- needs: python
+- inputs: access to the private Desk repository (attach WillWhittakerDHP/Cascade-Case-Bank-Desk to a Claude Code session); a neutral question or provisional claim written before opening
+- outputs: $CASCADE_HOME/bank-draws/<request>/packet.json (original narratives + neutral questions) and receipt.json (case ids, ledger position, qualifications); non-narrative summary on stdout
+- versions: request schema CASCADE-BANK-REQUEST-1; service runs sampler 9f354e50… on collection 99b12c53… with the CascadeLab ledger
+- independent: each participant's draw is its own preregistered batch; evaluation draws exclude every family with recorded exposure
+- bound: delivery usually within a few minutes (GitHub Actions start-up); a three-hourly schedule is the fallback
+- lean_boundary: -
+- limits: exploratory while the recorded history gaps remain (never fresh/unseen); delivered packets are visible to everyone with Desk access; participant names are declarations; see docs/REMOTE_BANK.md
+
 ## [case bank] Gen 9 working copy + ledger (original sampler)
 - entry: `bin/cascadelab bank init|selftest|import-history|prereg|select|open-batch|close-batch|status WD [ARG]`
 - example: `D=$(mktemp -d) && bin/cascadelab bank init-synthetic $D/wd >/dev/null && bin/cascadelab bank status $D/wd`  → output contains `"original_unchanged": true`

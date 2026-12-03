@@ -1,5 +1,10 @@
 # Portable case-bank ledger (CL-03)
 
+> **Since the remote service (2026-12-03):** the authoritative writer is the private Cascade-Case-Bank service,
+> and researchers draw with `bank draw` ([REMOTE_BANK.md](REMOTE_BANK.md)). This manual covers the local tools that
+> remain for historical reproduction, maintenance, recovery and returned branches. Handing the ledger to the next
+> commission is no longer an ordinary step.
+
 One authoritative writable ledger per active commission, carried between sessions as one small snapshot file.
 No Mac, no network, no particular path. The original sampler (`9f354e50…`) still does every selection, opening,
 closing and usage import. Nothing here re-implements it.

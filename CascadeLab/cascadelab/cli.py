@@ -1,6 +1,7 @@
 """`cascadelab` — one discoverable entry point.  `cascadelab capabilities` lists every instrument."""
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -323,13 +324,87 @@ def cmd_history(a):
     return 1 if any(r["agree"] is False for r in res) else 0
 
 
+REMOTE_ACTIONS = ("draw", "retrieve", "draws", "packet", "remote-record", "remote-close", "desk-status", "desk-check")
+
+
+def cmd_bank_remote(a):
+    """Remote draws through the Case Bank Desk.  Exit 0 delivered/recorded/closed · 3 refused or service error ·
+    4 bad input · 5 still pending (retrieve later; retrieval never draws again)."""
+    from .bank import remote as R
+    env = os.environ.get
+    try:
+        participant = a.participant or env("CASCADE_PARTICIPANT")
+        bank = a.bank or env("CASCADE_BANK", "real")
+        act = a.action
+        if act == "desk-status":
+            _p(R.status()); return 0
+        if act == "draws":
+            _p(R.listing(a.participant)); return 0
+        if act == "retrieve":
+            if not a.wd:
+                raise SystemExit("bank retrieve REQUEST_ID")
+            r = R.retrieve(a.wd, a.out)
+        else:
+            if not participant:
+                raise SystemExit("name yourself: --participant ID (or CASCADE_PARTICIPANT)")
+            qs = None
+            if a.questions:
+                qs = json.loads(Path(a.questions).read_text())["questions"]
+            if a.ask:
+                qs = (qs or []) + a.ask
+            if act == "desk-check":
+                req = R.build("check", bank=bank, participant=participant, request_id=a.request_id,
+                              families=a.families, label=a.label)
+            elif act == "draw":
+                inv = a.investigation or env("CASCADE_INVESTIGATION")
+                if not inv or not a.question:
+                    raise SystemExit("bank draw needs --investigation (or CASCADE_INVESTIGATION) and --question "
+                                     "(a neutral research question or provisional claim, written before opening)")
+                req = R.build("draw", bank=bank, participant=participant, request_id=a.request_id,
+                              investigation=inv, question=a.question, role=a.role or env("CASCADE_ROLE", "investigator"),
+                              families=a.families, label=a.label, draw_kind=a.draw_kind, scope=a.scope,
+                              counterexample_criterion=a.criterion, repair_of=a.repair_of, questions=qs)
+            else:
+                if not a.wd:
+                    raise SystemExit(f"bank {act} REQUEST_ID_OF_THE_DRAW")
+                if act == "packet":
+                    req = R.build("packet", bank=bank, participant=participant, request_id=a.request_id, of=a.wd,
+                                  questions=qs)
+                elif act == "remote-record":
+                    if not (a.kind and a.file):
+                        raise SystemExit("remote-record needs --kind and --file")
+                    f = Path(a.file)
+                    req = R.build("record", bank=bank, participant=participant, request_id=a.request_id, of=a.wd,
+                                  kind=a.kind, content=f.read_text(), filename=R._slug(f.name), note=a.note)
+                else:
+                    if not a.outcome:
+                        raise SystemExit("remote-close needs --outcome completed|failed|withdrawn")
+                    req = R.build("close", bank=bank, participant=participant, request_id=a.request_id, of=a.wd,
+                                  outcome=a.outcome)
+            r = R.run(req, 0 if a.no_wait else a.timeout, a.out)
+        if a.show and r.get("packet_path"):
+            print(Path(r["packet_path"]).read_text())
+        _p(R.summary(r) if r.get("status") not in ("pending", "unknown") else r)
+        return {"pending": 5, "unknown": 4, "refused": 3, "error": 3}.get(r.get("status"), 0)
+    except SystemExit as e:
+        print(json.dumps({"status": "refused_or_failed", "why": str(e)}), file=sys.stderr)
+        return 3
+    except (FileNotFoundError, json.JSONDecodeError, KeyError) as e:
+        print(json.dumps({"status": "input_error", "why": f"{type(e).__name__}: {e}"}), file=sys.stderr)
+        return 4
+
+
 def cmd_bank(a):
     """Exit 0 ok · 1 status/validation not ok · 3 refused (sampler HOLD, broken chain, identity, conflict) · 4 bad input."""
     from .bank import workflow as w, portable as P
     need = {"import-history": False, "prereg": True, "select": True, "open-batch": True, "close-batch": True,
             "export": True, "restore": True, "validate-snapshot": False, "branch": True, "reconcile": True,
             "reader-packet": True, "record": True, "history-from-collection": True, "history-evidence": True}
+    if a.action in REMOTE_ACTIONS:
+        return cmd_bank_remote(a)
     try:
+        if a.wd is None:
+            raise SystemExit(f"bank {a.action} needs a working directory or snapshot (see `bank --help`)")
         if need.get(a.action) and not a.arg:
             raise SystemExit(f"bank {a.action} needs its argument (see `bank --help`)")
         act = a.action
@@ -519,9 +594,13 @@ def main(argv=None):
     s.add_argument("action", choices=["init", "init-synthetic", "selftest", "import-history", "prereg", "select", "open-batch",
                                       "close-batch", "status", "checkpoint", "export", "restore", "branch", "validate-snapshot",
                                       "reconcile", "reader-packet", "record", "rule", "history-from-collection",
-                                      "history-evidence", "review-retirement", "migrate"])
-    s.add_argument("wd", help="working directory (restore/branch/validate-snapshot: the SNAPSHOT file; "
-                              "history-from-collection: the maintained collection)")
+                                      "history-evidence", "review-retirement", "migrate",
+                                      "draw", "retrieve", "draws", "packet", "remote-record", "remote-close",
+                                      "desk-status", "desk-check"],
+                   help="remote (no working directory): draw · retrieve ID · draws · packet ID · remote-record ID · "
+                        "remote-close ID · desk-status · desk-check — local: the rest")
+    s.add_argument("wd", nargs="?", help="working directory (restore/branch/validate-snapshot: the SNAPSHOT file; "
+                              "history-from-collection: the maintained collection; remote actions: the REQUEST ID)")
     s.add_argument("arg", nargs="?", help="prereg file · prereg id · batch · OUT snapshot · NEW working dir · branch snapshot · evidence")
     s.add_argument("--outcome", choices=["completed", "failed", "withdrawn"])
     s.add_argument("--allow-exploratory-discovery", action="store_true")
@@ -535,6 +614,21 @@ def main(argv=None):
     s.add_argument("--evidence-seq", type=int); s.add_argument("--source-label")
     s.add_argument("--handoff", action="store_true", help="export: MOVE authority (this WD becomes read-only)")
     s.add_argument("--cases", type=int, default=16, help="init-synthetic: number of synthetic cases (2 per family)")
+    r = s.add_argument_group("remote draws through the Case Bank Desk (see docs/REMOTE_BANK.md)")
+    r.add_argument("--investigation", help="draw: investigation or commission (default CASCADE_INVESTIGATION)")
+    r.add_argument("--question", help="draw: neutral research question or provisional claim, written before opening")
+    r.add_argument("--role", choices=["lead", "investigator", "subagent", "critic", "reviewer", "reader", "coordinator", "other"],
+                   help="draw: default CASCADE_ROLE or investigator")
+    r.add_argument("--bank", choices=["real", "synthetic"], help="default CASCADE_BANK or real")
+    r.add_argument("--ask", action="append", help="a neutral reader question (repeatable; default: the standard one)")
+    r.add_argument("--draw-kind", choices=["evaluation", "discovery"],
+                   help="evaluation (default) excludes every family with recorded exposure; discovery accepts exposure")
+    r.add_argument("--scope"); r.add_argument("--criterion", help="draw: counterexample criterion, if any")
+    r.add_argument("--repair-of", help="draw: the earlier request id this draw challenges a repair of")
+    r.add_argument("--request-id", help="reuse to retry the same request safely (identical content only)")
+    r.add_argument("--timeout", type=int, default=900, help="seconds to wait for delivery (default 900)")
+    r.add_argument("--no-wait", action="store_true"); r.add_argument("--show", action="store_true",
+                   help="also print the packet (original narratives) to stdout")
     s.set_defaults(f=cmd_bank)
     s = sp.add_parser("dir", help="source-bound directory of earlier mathematics: build|check|find|show|module|uses|used-by|cites|assemblies")
     s.add_argument("action", choices=["build", "check", "find", "show", "module", "uses", "used-by", "cites", "same-type",

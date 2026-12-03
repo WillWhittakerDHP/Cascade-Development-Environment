@@ -1,5 +1,21 @@
 # CascadeLab changes
 
+## Addition to 1.0.0 — remote case-bank draws (2026-12-03; not a new adopted version)
+
+An engineering addition. It changes no instrument semantics, no sampler and no mathematics. The Lab identity stays
+`CascadeLab-1.0.0`; adoption of the addition is the Owner's decision.
+- **New: `bank/remote.py`**, the client of the private Case Bank Desk. Bank actions `draw`, `retrieve`, `draws`,
+  `packet`, `remote-record`, `remote-close`, `desk-status` and `desk-check` need no working directory.
+- **Packet storage.** Packets go under `$CASCADE_HOME/bank-draws/` and are refused inside the repository tree.
+  Packet digests are verified against the receipt.
+- **The service** runs in the private `Cascade-Case-Bank` repository. It uses this Lab's unchanged bank workflow
+  (vendored) and the original sampler, and it is now the canonical writer of the real ledger. Handing the ledger to
+  each commission is no longer an ordinary step.
+- **Interface change.** `bank`'s positional working directory is now optional, so that remote actions can omit
+  it. Local actions still require it.
+- **Docs and tests.** New `docs/REMOTE_BANK.md`. New tests in `RemoteBankClient`, against a local bare repository;
+  the service's own end-to-end tests live in the private repository.
+
 ## 1.0.0 — adopted (2026-12-01)
 
 The Owner formally adopted CascadeLab and CascadeRuntime on 2026-12-01 and set both to 1.0.0. CascadeLab 1.0.0 is

@@ -1,47 +1,49 @@
-# Protected case bank and portable ledger
+# Case bank and exposure ledger
 
-The original Gen 9 sampler is available in [CascadeLab](../CascadeLab/INPUTS/bank_sampler/README.md). Case narratives, opened stages, reader packets and the real exposure ledger are protected material. They are kept outside this public repository, its releases and workflow logs. [Phase A advice](../GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) explains how independent draws support exploration and discovery; they are strongly encouraged in Phase A and remain useful in Phase B.
-
-## Where the material lives
-
-The Google Drive folder **Cascade Protected Ledger Store (restricted)** holds the frozen companion, returned snapshots and `CURRENT_HEAD.txt`. The companion is named `Cascade_Gen9_Case_Bank_Companion.zip`.
-
-`CURRENT_HEAD.txt` records the authoritative snapshot, its external head digest and any designated writer. The external checkpoint matters because a hash chain alone cannot authenticate a wholly rehashed replacement. Existing access to the protected material can be used directly; the repository is not its download location. A working session needs the actual archive, snapshot and checkpoint accessible in that session.
-
-Use the actual supplied archive, snapshot and checkpoint for a session. No reconstruction from remembered examples can substitute for them. Keep private results and returned exposure information with the protected material.
-
-## Work in an isolated branch
-
-A researcher with the protected inputs can use the existing branch command without taking over the canonical writer. From the repository root, substitute the supplied paths, checkpoint and a distinct branch name:
+Researchers draw from the Gen 9 case bank remotely:
 
 ```sh
 . scripts/env.sh
-python3 -I -B CascadeLab/bin/cascadelab bank branch SNAPSHOT.json "$CASCADE_HOME/bank-investigation" \
-    --archive Cascade_Gen9_Case_Bank_Companion.zip --trust CHECKPOINT --branch investigation
-python3 -I -B CascadeLab/bin/cascadelab bank status "$CASCADE_HOME/bank-investigation"
+cascadelab bank draw --investigation ID --participant P --role R --question "…" --families 5
 ```
 
-`bank branch` checks the archive and snapshot, preserves prior exposure and establishes an isolated writable history. Branches do not guarantee collision-free selection; their exposures can be reconciled.
+In a Claude Code session, attach the private repository `WillWhittakerDHP/Cascade-Case-Bank-Desk` first. The draw happens in the private case-bank service:
+1. The original sampler (`9f354e50…`) selects from the frozen population (`99b12c53…`).
+2. The exposure is recorded in the authoritative ledger.
+3. Only then are the selected original narratives delivered, as a reader packet, to `$CASCADE_HOME/bank-draws/`.
 
-The [portable-ledger manual](../CascadeLab/docs/PORTABLE_LEDGER.md) documents registration, sampling, reader packets and recording. `bank --help` gives the delivered interface. Its fields describe the experiment and its provenance, rather than assigning a permanent research role. A blind reader receives original descriptions and neutral questions through a reader packet, separately from the encoder's conclusions.
+[Remote draws](../CascadeLab/docs/REMOTE_BANK.md) explains requests, retrieval, qualifications and independent draws. [Phase A advice](../GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) explains how draws support exploration and discovery. They are strongly encouraged in Phase A and remain useful in Phase B.
 
-Export the branch's result privately:
+Case narratives, opened stages, reader packets and real ledger state are protected material. They stay out of this public repository, its releases and its workflow logs.
 
-```sh
-python3 -I -B CascadeLab/bin/cascadelab bank export "$CASCADE_HOME/bank-investigation" RETURN.json
-python3 -I -B CascadeLab/bin/cascadelab bank validate-snapshot RETURN.json
-```
+## Where the material lives
 
-The holder of the authoritative ledger can use `bank reconcile WD RETURN.json`. Preserve all exposure, including interrupted attempts and collisions; a comparison's independence is described in light of that history.
+The private repository **Cascade-Case-Bank** (Owner only) is the operational home of:
+- the companion archive;
+- the original sampler and its tests;
+- the authoritative ledger and its history;
+- the migrated exposure evidence;
+- the service itself.
 
-## Continuing the authoritative ledger
+Its git history is the ledger's recoverable history. Researchers never need it: the **Cascade-Case-Bank-Desk** repository carries requests and deliveries only.
 
-The designated writer can restore a handed-off snapshot once with `bank restore SNAPSHOT.json WD --archive ARCHIVE.zip --trust CHECKPOINT`. To transfer that authority, `bank export WD NEXT.json --handoff` makes the old working copy read-only. The returned snapshot and its printed head go into the protected store; the store maintainer updates `CURRENT_HEAD.txt` and retains earlier snapshots.
-
-A snapshot exported without `--handoff` restores as a reference copy; use a branch for isolated work. Restoring the same handoff twice can create duplicate authority that the tool reports during reconciliation. Participant names are declarations, not authentication.
+The Google Drive folder **Cascade Protected Ledger Store (restricted)** keeps the frozen companion `Cascade_Gen9_Case_Bank_Companion.zip`, the earlier snapshots and `CURRENT_HEAD.txt` as the archival backup. `CURRENT_HEAD.txt` records that the service is the canonical writer, together with the head at migration. Commissions no longer need a new checkpoint or working copy.
 
 ## Eligibility and exposure
 
-The recovered history still has gaps around D1/D2 recorder draws, D3 registration/reservations and Mac activity after the November 18 freeze. Current real draws therefore remain exploratory. Missing history is not evidence that a case is unseen. Avoid potentially reserved D3 narratives until eligibility is established; the portable-ledger manual describes importing available history evidence.
+The recovered history still has gaps:
+- D1/D2 recorder draws;
+- D3 registration and reservations;
+- Mac activity after the November 18 freeze.
 
-If material or eligibility is unavailable, describe the comparison as unperformed or qualified. The mathematical investigation can continue on the evidence it has.
+Every draw is therefore exploratory, and every receipt says so. Missing history is not evidence that a case is unseen. Draws exclude every family with recorded exposure by default, but they cannot exclude reservations that were never recorded. The D3 reservations are the case in point. Describe a comparison's independence and freshness in light of the actual exposure information. If access is unavailable, say the comparison is unperformed or qualified; the mathematical investigation can continue on the evidence it has.
+
+## Local tools for reproduction, maintenance and recovery
+
+The [portable-ledger manual](../CascadeLab/docs/PORTABLE_LEDGER.md) documents the local commands that remain available. `bank --help` gives the interface.
+- Working copies, registration, sampling, reader packets and recording.
+- Snapshots, handoff and restore.
+- Isolated branches and reconciliation.
+- History evidence.
+
+They need the protected archive and a snapshot, and they are meant for historical reproduction, maintenance or recovery rather than ordinary research. A branch issued from an earlier snapshot can still be returned. For example, the B3-A12 reference issued from head `addf3aa7…`: the maintainer reconciles it into the service's ledger, and every exposure is kept. Participant names are declarations, not authentication.

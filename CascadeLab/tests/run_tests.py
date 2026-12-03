@@ -1452,6 +1452,92 @@ class CL02CritiqueLean(unittest.TestCase):
         self.assertEqual(out["validation"]["status"], "agree")
 
 
+class RemoteBankClient(unittest.TestCase):
+    """The Desk client against a local bare repository standing in for the private Desk (no service, no network).
+    The service side is tested end to end in the private Cascade-Case-Bank repository (service/test_desk.py)."""
+
+    def setUp(self):
+        self.td = Path(tempfile.mkdtemp(prefix="cl-desk-"))
+        gc = self.td / "gitconfig"
+        gc.write_text("[user]\n\tname = t\n\temail = t@example.invalid\n[commit]\n\tgpgsign = false\n")
+        self.saved = dict(os.environ)
+        for k in [k for k in os.environ if k.startswith("GIT_CONFIG")]:
+            del os.environ[k]
+        os.environ.update(GIT_CONFIG_GLOBAL=str(gc), GIT_CONFIG_NOSYSTEM="1", CASCADE_HOME=str(self.td / "home"),
+                          CASCADE_BANK_DESK=str(self.td / "desk.git"))
+        subprocess.run(["git", "init", "-q", "--bare", str(self.td / "desk.git")], check=True)
+        from cascadelab.bank import remote
+        self.R = remote
+
+    def tearDown(self):
+        os.environ.clear()
+        os.environ.update(self.saved)
+        shutil.rmtree(self.td, ignore_errors=True)
+
+    def deliver(self, rid, receipt, files):
+        import hashlib
+        if "packet.json" in files:
+            receipt["packet_file"] = "packet.json"
+            receipt["packet_sha256"] = hashlib.sha256(files["packet.json"]).hexdigest()
+        c = self.R._commit({"receipt.json": json.dumps(receipt).encode(), **files}, "delivery")
+        subprocess.run(["git", "-C", str(self.R._cache()), "push", "-q", str(self.td / "desk.git"),
+                        f"{c}:refs/heads/delivery/{rid}"], check=True, capture_output=True)
+
+    def test_submit_idempotent_and_conflicting(self):
+        req = self.R.build("draw", bank="synthetic", participant="lead 1", investigation="T", question="q?",
+                           role="lead", families=3)
+        self.assertTrue(self.R.ID_RE.match(req["request_id"]) and "-lead-1-" in req["request_id"])
+        self.assertEqual(self.R.submit(req)["filed"], "filed")
+        self.assertEqual(self.R.submit(req)["filed"], "already filed (identical)")
+        with self.assertRaises(SystemExit):
+            self.R.submit(dict(req, families=4))
+        self.assertEqual(self.R.retrieve(req["request_id"])["status"], "pending")
+        self.assertEqual(self.R.listing("lead 1"), [{"request_id": req["request_id"], "delivered": False}])
+
+    def test_retrieve_verifies_digest_and_stays_outside_repository(self):
+        rid = "20990101T000000-x-abcdef"
+        self.deliver(rid, {"status": "delivered", "request_id": rid, "cases": [{"id": "C1", "original_sha256": "0"}]},
+                     {"packet.json": b'{"records": [{"original": "NARRATIVE"}]}'})
+        r = self.R.retrieve(rid, self.td / "out")
+        self.assertEqual(r["status"], "delivered")
+        self.assertEqual(Path(r["packet_path"]).read_bytes(), b'{"records": [{"original": "NARRATIVE"}]}')
+        self.assertNotIn("NARRATIVE", json.dumps(self.R.summary(r)))
+        with self.assertRaises(SystemExit):
+            self.R.retrieve(rid, ROOT / "work-draws")
+        bad = "20990101T000000-x-badbad"
+        c = self.R._commit({"receipt.json": json.dumps({"status": "delivered", "packet_file": "packet.json",
+                                                        "packet_sha256": "0" * 64}).encode(),
+                            "packet.json": b"tampered"}, "d")
+        subprocess.run(["git", "-C", str(self.R._cache()), "push", "-q", str(self.td / "desk.git"),
+                        f"{c}:refs/heads/delivery/{bad}"], check=True, capture_output=True)
+        with self.assertRaises(SystemExit):
+            self.R.retrieve(bad, self.td / "out")
+
+    def test_cli_draw_no_wait_is_pending_and_needs_question(self):
+        L = [sys.executable, "-I", str(ROOT / "bin" / "cascadelab"), "bank"]
+        e = dict(os.environ, CASCADE_PARTICIPANT="critic-2", CASCADE_INVESTIGATION="T")
+        p = subprocess.run(L + ["draw", "--bank", "synthetic"], capture_output=True, text=True, env=e)
+        self.assertEqual(p.returncode, 3)
+        self.assertIn("--question", p.stderr)
+        p = subprocess.run(L + ["draw", "--bank", "synthetic", "--question", "What is left open?", "--no-wait",
+                                "--role", "critic", "--families", "2"], capture_output=True, text=True, env=e)
+        self.assertEqual(p.returncode, 5, p.stderr)
+        rid = json.loads(p.stdout)["request_id"]
+        raw = subprocess.run(["git", "--git-dir", str(self.td / "desk.git"), "show", f"request/{rid}:request.json"],
+                             capture_output=True, text=True).stdout
+        req = json.loads(raw)
+        self.assertEqual((req["type"], req["role"], req["families"], req["bank"]), ("draw", "critic", 2, "synthetic"))
+        self.assertEqual(subprocess.run(L + ["retrieve", rid], capture_output=True, text=True, env=e).returncode, 5)
+        p = subprocess.run(L + ["status", "/no/such/wd"], capture_output=True, text=True, env=e)
+        self.assertNotEqual(p.returncode, 0)                    # local actions still need their working directory
+
+    def test_unreachable_desk_is_diagnosed(self):
+        os.environ["CASCADE_BANK_DESK"] = str(self.td / "missing.git")
+        with self.assertRaises(SystemExit) as cm:
+            self.R.refs()
+        self.assertIn("not reachable", str(cm.exception))
+
+
 if __name__ == "__main__":
     if LEAN and not lean_ready():
         print("--lean requested but Lean 4.35.0 or the built N is unavailable: Lean tests UNPERFORMED; failing.")
