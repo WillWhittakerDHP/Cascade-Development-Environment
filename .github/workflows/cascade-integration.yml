@@ -1,13 +1,14 @@
-name: Cascade integration (routine, cached restore — not a fresh proof check)
+name: Cascade integration (adopted foundation; routine, cached restore — not a fresh proof check)
 on:
   pull_request:
     branches: [main]
     paths:
       - 'VERSIONS.json'
-      - 'sources/N/**'
+      - 'sources/**'
       - 'CascadeLab/**'
       - 'CascadeRuntime/**'
       - 'scripts/env.sh'
+      - 'scripts/foundation.py'
       - 'scripts/fetch-runtime.sh'
       - 'scripts/provision-session.sh'
       - 'scripts/session-check.sh'
@@ -17,6 +18,12 @@ on:
   push:
     branches: ['cl03/**']
   workflow_dispatch:
+    inputs:
+      foundation:
+        description: 'Registered foundation (empty = VERSIONS.json adopted; N reproduces the 1.0.0 default)'
+        required: false
+        default: ''
+
 permissions:
   contents: read
   checks: write             # only to publish the verification summary as a readable check run            # GITHUB_TOKEN also downloads the release assets
@@ -36,10 +43,14 @@ jobs:
         run: nproc; free -g; df -h / "$RUNNER_TEMP" | tail -2; python3 --version; zstd --version || true
       - name: Research register structure (read-only; no mathematical standing checked)
         run: python3 -I -B scripts/research-register.py check && python3 -I -B RESEARCH/tests/register_selftest.py
-      - name: Verify (source identity → verified release runtime → Lab selftest --lean → directory → N integrity)
+      - name: Source-selection consistency (registry, locks, build keys; every registered foundation)
+        run: python3 -I -B scripts/foundation.py check --all
+      - name: Verify (selected foundation → verified release runtime → Lab selftest --lean → directory → source integrity)
+        env:
+          FOUNDATION: ${{ github.event.inputs.foundation }}
         run: |
           export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh
-          scripts/cascade-verify.sh routine
+          scripts/cascade-verify.sh routine ${FOUNDATION:+--foundation "$FOUNDATION"}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -452,9 +452,28 @@ def _header(kind, archive_sha, frozen_sha, n_cases=None):
     return L
 
 
+def protected_archive_candidates():
+    """Where an authorized session keeps the frozen companion, OUTSIDE any Git checkout: $CASCADE_BANK_ARCHIVE, then
+    $CASCADE_HOME/protected/ (default ~/.cascade/protected/), then the Lab's own INPUTS/ (a private Lab copy)."""
+    import os
+    home = Path(os.environ.get("CASCADE_HOME") or Path.home() / ".cascade").expanduser()
+    c = [Path(os.environ["CASCADE_BANK_ARCHIVE"]).expanduser()] if os.environ.get("CASCADE_BANK_ARCHIVE") else []
+    return c + [home / "protected" / BANK_ARCHIVE, LAB_ROOT / "INPUTS" / BANK_ARCHIVE]
+
+
+def default_archive():
+    """The first present candidate (its digest is still checked by every user), else the conventional protected path."""
+    c = protected_archive_candidates()
+    return next((p for p in c if p.is_file()), c[-2])
+
+
 def extract_original(wd, archive=None):
     wd = Path(wd).resolve()
-    archive = Path(archive) if archive else LAB_ROOT / "INPUTS" / BANK_ARCHIVE
+    archive = Path(archive) if archive else default_archive()
+    if not archive.is_file():
+        raise SystemExit(f"the frozen case-bank companion is not available here (looked for {BANK_ARCHIVE} at "
+                         f"{', '.join(str(p) for p in protected_archive_candidates())}); it is protected material "
+                         "supplied only to authorized sessions — see ledger/README.md")
     got = sha256_file(archive)
     if got != BANK_ARCHIVE_SHA256:
         raise SystemExit(f"bank archive digest {got} != {BANK_ARCHIVE_SHA256}")
@@ -475,7 +494,7 @@ def extract_original(wd, archive=None):
 def sampler_tools(archive=None):
     """The ORIGINAL sampler + tests bytes: from the companion archive when present, else from the narrative-free
     copies in INPUTS/bank_sampler/ — both checked against the pinned digests."""
-    archive = Path(archive) if archive else LAB_ROOT / "INPUTS" / BANK_ARCHIVE
+    archive = Path(archive) if archive else default_archive()
     if archive.exists():
         with zipfile.ZipFile(archive) as z:
             out = {m: z.read(m) for m in ("tools/case_bank.py", "tools/test_case_bank.py")}

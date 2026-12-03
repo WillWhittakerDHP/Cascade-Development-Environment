@@ -1,29 +1,44 @@
-# CascadeRuntime 1.0.0 — start here
+# CascadeRuntime 1.1.0 — start here (1.0.0 adopted by the Owner, 2026-12-01)
 
-Exact execution resources for **Cascade Version N**: Lean 4.35.0 (commit `eb6cafb7…`), Mathlib
-`56a00585…` and every pinned dependency, their compiled caches, and a compiled N cache. Separately
-versioned. **Not mathematics and not a dependency of the canonical books**: N builds without it.
+Exact execution resources for a **Cascade foundation**: Lean 4.35.0 (commit `eb6cafb7…`), Mathlib
+`56a00585…` and every pinned dependency, their compiled caches, and the foundation's own compiled build.
+Separately versioned. **Not mathematics and not a dependency of the canonical books**: they build without it.
+
+## Which foundation: the runtime lock
+
+A lock binds one exact native source (archive, manifest, file count), the toolchain and package pins, and the
+digests of the artifacts made from that source. Locks: `RUNTIME_LOCK.json` (original N, unchanged since 1.0.0,
+`f677f22b…`) and `locks/N-r2.json` (adopted N-r2, `5f9e06ab…`, byte-identical to the `cascade-nr2-foundation-1`
+release asset). Selection, in order: `--lock PATH` · `$CASCADE_RUNTIME_LOCK` · inside the repository the foundation
+chosen by `--foundation ID` / `$CASCADE_FOUNDATION` / `VERSIONS.json` `adopted`, whose lock digest is checked against
+`VERSIONS.json` · standalone, `RUNTIME_LOCK.json`. Every report carries the lock in use (`"lock": {...}`). In the
+repository the home defaults to `$CASCADE_HOME/runtime-home`, as `scripts/env.sh` sets it.
 
 ## One command
 
 ```sh
-# N extracted somewhere (exact archive 023f045e…); bundle files (BUNDLE.json + parts) in DIR
-bin/cascade-runtime --bundle DIR provision --project /path/N/NATIVE/LEAN    # offline from the bundle
-bin/cascade-runtime smoke --project /path/N/NATIVE/LEAN                     # CLI, kernel theorem, negative control, new import
+# In the repository: scripts/provision-session.sh (fetch, verify, provision, index) — or by hand:
+bin/cascade-runtime --bundle DIR provision --minimal --project /path/SOURCE/NATIVE/LEAN   # adopted foundation's lock
+bin/cascade-runtime --foundation N --bundle DIR provision --project /path/N/NATIVE/LEAN   # original N
+bin/cascade-runtime smoke --project /path/SOURCE/NATIVE/LEAN   # CLI, kernel theorem, negative control, new import
 ```
-From CascadeLab: `bin/cascadelab up --bundle DIR` does both (the Lab looks for this kit at
-`../CascadeRuntime` or `$CASCADE_RUNTIME_KIT`).
+From CascadeLab: `bin/cascadelab up --bundle DIR` does both for the Lab's selected foundation.
+`scripts/fetch-runtime.sh [--foundation ID]` fetches a foundation's bundle: its `BUNDLE.json` lists each artifact
+with the release it lives in (N-r2 reuses the 1.0.0 Lean, package and Mathlib assets and adds its own `n-build` and
+`closure`), and artifacts already present with the pinned digest are reused.
 
 Order, every time: **discover** a compatible local Lean (`$CASCADE_RUNTIME_LEAN_BIN`, the runtime home,
-`~/.elan`, `PATH`; version + commit + Lake checked) → **verify** N's 374 files and pins against
-`RUNTIME_LOCK.json` (mismatch → refused, exit 1) → **install from local bundle** (whole-artifact SHA-256
-checked before extraction; parts reassembled) → **network only with `--network`** (official Lean
-release, Lake's pinned fetch, Mathlib's cache; bounded retries; 401/403/404/407 are not retried) →
-`lake build` (normally nothing to compile).
+`~/.elan`, `PATH`; version + commit + Lake checked) → **verify** the source's files and pins against the
+selected lock (mismatch → refused, exit 1) → **install from local bundle** (whole-artifact SHA-256 checked
+against the lock before extraction; parts reassembled; dependency resources already installed under the same
+lock and profile are kept) → **network only with `--network`** (official Lean release, Lake's pinned fetch,
+Mathlib's cache; bounded retries; 401/403/404/407 are not retried) → `lake build` (normally nothing to compile).
+A successful provision records the dependency profile (`minimal` or `full`) in
+`.lake/cascade-runtime-profile.json`; `status` reports it.
 
-Paths: `--home` / `$CASCADE_RUNTIME_HOME` (default `$XDG_DATA_HOME/cascade-runtime`); no fixed home.
-Python ≥ 3.10 standard library; zstd via the `zstd` CLI, Python's `zstandard`, Python 3.14's
-`compression.zstd`, or the vendored wheels in `vendor/` (cp310–cp313). Linux x86_64, glibc ≥ 2.17.
+Paths: `--home` / `$CASCADE_RUNTIME_HOME`. Python ≥ 3.10 standard library; zstd via the `zstd` CLI, Python's
+`zstandard`, Python 3.14's `compression.zstd`, or the vendored wheels in `vendor/` (cp310–cp313). Linux x86_64,
+glibc ≥ 2.17.
 
 ## Artifacts (`BUNDLE.json` lists file, SHA-256, size, parts, key)
 
@@ -33,14 +48,17 @@ Python ≥ 3.10 standard library; zstd via the `zstd` CLI, Python's `zstandard`,
 | `deps-src` | pinned package checkouts (with `.git`, without build dirs) | 79 MB |
 | `mathlib-cache` | Mathlib's own 9,031 `.ltar` cache files (all of Mathlib + dependencies), 2 parts | 472 MB |
 | `deps-native` | compiled C objects of dependency modules linked into N's `cascade` executable | 22 MB |
-| `closure` | build artifacts of exactly N's import closure (2,907 modules) — for `--minimal` | 270 MB |
-| `n-build-<key>` | N's compiled `.lake/build`, keyed by N manifest + Lean commit/target + pins | 169 MB |
+| `closure` | build artifacts of exactly the foundation's import closure (2,907 modules; one per foundation) — for `--minimal` | 270 MB |
+| `n-build-<key>` | the foundation's compiled `.lake/build`, keyed by its manifest + Lean commit/target + pins (N `b599a8ba…`, N-r2 `0100a243…`) | 169 MB |
 
 Each file is ≤ 398 MB (380 MiB): under the documented claude.ai chat upload limit (500 MB per file, 20 files per chat) and the desktop bridge's 400 MB staging limit per file.
 `--minimal` uses `closure` instead of `mathlib-cache` (smaller, faster; Mathlib modules outside N's
 closure then fail to import until you run `provision` again without `--minimal`).
 
 ## What a successful run means
+
+("N" below names whichever foundation's source the selected lock binds. `RUNTIME_REPORT.md` records 1.0.0
+measurements made on original N.)
 
 - `verification_kind: cached` — N's oleans were restored and Lake's trace check accepted them;
   **N's proofs were not re-checked by the kernel in that run**. For fresh verification use

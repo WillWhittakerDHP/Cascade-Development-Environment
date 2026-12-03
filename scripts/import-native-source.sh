@@ -5,13 +5,15 @@
 #   scripts/import-native-source.sh apply              # copy into CASCADE/ + sources/N/NATIVE_MANIFEST.sha256, git add -f
 #   scripts/import-native-source.sh verify-commit REV  # re-export CASCADE/ from commit REV and check it against N's manifest
 #
-# Changes nothing about source selection: VERSIONS.json still selects the archive. The archive is never edited.
+# Changes nothing about source selection (VERSIONS.json). The archive is never edited.
 # Exit 0 only if all 374 native files match N's native manifest exactly and nothing extra is tracked under CASCADE/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mode="${1:-dry-run}"
-read -r ARCHIVE ARCH_SHA MAN_SHA NFILES < <(python3 -I -c '
-import json; v=json.load(open("VERSIONS.json"))["source"]
+# CL-04 tool for ORIGINAL N's tree (CASCADE/, sources/N/NATIVE_MANIFEST.sha256): its identity comes from the
+# registry entry N, never from whichever foundation is adopted.
+read -r ARCHIVE ARCH_SHA MAN_SHA NFILES < <(python3 -I -B scripts/foundation.py show --foundation N --json | python3 -I -c '
+import json, sys; v = json.load(sys.stdin)
 print(v["archive"], v["archive_sha256"], v["native_manifest_sha256"], v["native_files"])')
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 

@@ -30,21 +30,27 @@ def _runtime_kit(arg):
 
 
 def cmd_up(a):
-    """One command from a fresh directory to a ready Lab: extract+verify N, provision Lean/Mathlib/N through
-    CascadeRuntime (local bundle first; network only with --network), then report status.  Exit 0 = ready."""
+    """One command from a fresh directory to a ready Lab: extract+verify the selected foundation, provision
+    Lean/Mathlib/its compiled build through CascadeRuntime with that foundation's lock (local bundle first; network
+    only with --network), then report status.  Exit 0 = ready."""
     import subprocess
-    from . import env
-    rep = {"lab": LAB_ID, "steps": []}
+    from . import env, foundation
+    rep = {"lab": LAB_ID, "foundation": foundation.identity(), "steps": []}
     s = env.setup(build=False)
     rep["steps"].append({"setup": {"archive_ok": s["archive"]["ok"], "n_verified": s.get("verify_before_build", {}).get("ok"),
                                    "n_root": str(env.n_root())}})
     if not s["archive"]["ok"] or not s.get("verify_before_build", {}).get("ok"):
-        rep["status"] = "N archive or scratch copy failed verification"
+        rep["status"] = "foundation archive or scratch copy failed verification (nothing was substituted)"
         _p(rep); return 1
     ready = env.lean_bin_dir() and env.cascade_exe().exists()
     kit = _runtime_kit(a.runtime_kit)
     if kit:
-        cmd = [str(kit / "bin" / "cascade-runtime")] + sum((["--bundle", b] for b in a.bundle or []), []) + \
+        lock = foundation.current().get("lock_path")
+        if not lock and foundation.current()["id"] != "N":
+            rep["status"] = "no runtime lock is registered for this foundation; nothing was substituted"
+            _p(rep); return 3
+        cmd = [str(kit / "bin" / "cascade-runtime")] + (["--lock", lock] if lock else []) + \
+              sum((["--bundle", b] for b in a.bundle or []), []) + \
               (["--network"] if a.network else []) + ["provision", "--project", str(env.n_lean_dir())] + (["--minimal"] if a.minimal else [])
         p = subprocess.run(cmd, capture_output=True, text=True)
         try:
@@ -358,6 +364,8 @@ def cmd_bank(a):
         if act == "export":                      # bank export WD OUT.json [--protected-out DIR]
             _p(P.export(a.wd, a.arg, a.protected_out, handoff=a.handoff)); return 0
         if act == "restore":                     # bank restore SNAPSHOT NEWWD [--trust HEAD] [--archive ZIP]
+            if a.branch:                         # 1.0.0 silently ignored --branch here and restored a reference copy
+                raise SystemExit("bank restore does not make branches; use `bank branch SNAPSHOT NEWWD --branch NAME`")
             _p(P.restore(a.wd, a.arg, a.archive, a.trust, None, a.protected)); return 0
         if act == "branch":                      # bank branch SNAPSHOT NEWWD --branch NAME
             if not a.branch:
@@ -404,7 +412,7 @@ def cmd_dir(a):
     from .directory import build, query as q
     try:
         if a.action == "build":
-            if a.assembly and a.assembly != "N":
+            if a.assembly and a.assembly not in build.native_ids():
                 _p(build.build_assembly(a.assembly, a.status, a.source_root, a.modules.split(","), a.roots.split(","),
                                         a.olean_dir, out=a.out, label=a.label, force=a.force))
             else:
@@ -413,7 +421,7 @@ def cmd_dir(a):
         if a.action == "check":
             dirs = a.index or q.default_indexes()
             rs = [q.check(d, deep=a.deep) for d in dirs]
-            _p({"indexes": rs} if rs else {"indexes": [], "why": "no index for the current N (run `dir build`)"})
+            _p({"indexes": rs} if rs else {"indexes": [], "why": "no index for the selected foundation (run `dir build`)"})
             return 0 if rs and all(r["fresh"] for r in rs) else 3
         if a.action == "passage":
             r = q.passage(a.term, find_text=a.find)
@@ -474,15 +482,18 @@ def cmd_selftest(a):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="cascadelab", description=f"{LAB_ID}: research instruments over exact Cascade N")
+    ap = argparse.ArgumentParser(prog="cascadelab", description=f"{LAB_ID}: research instruments over an exact Cascade "
+                                 "foundation (default: the repository's adopted foundation, VERSIONS.json)")
     ap.add_argument("--version", action="version", version=LAB_ID)
+    ap.add_argument("--foundation", help="registered foundation id for this command, e.g. N for historical "
+                                         "reproduction (default: VERSIONS.json adopted)")
     sp = ap.add_subparsers(dest="cmd", required=True)
-    s = sp.add_parser("status", help="toolchain, scratch N, Lab identity"); s.set_defaults(f=cmd_status)
-    s = sp.add_parser("up", help="ONE COMMAND: extract+verify N, provision Lean/Mathlib/N via CascadeRuntime, report readiness")
+    s = sp.add_parser("status", help="selected foundation, toolchain, scratch source, Lab identity"); s.set_defaults(f=cmd_status)
+    s = sp.add_parser("up", help="ONE COMMAND: extract+verify the selected foundation, provision Lean/Mathlib/its build via CascadeRuntime, report readiness")
     s.add_argument("--runtime-kit"); s.add_argument("--bundle", action="append"); s.add_argument("--network", action="store_true")
     s.add_argument("--minimal", action="store_true"); s.set_defaults(f=cmd_up)
-    s = sp.add_parser("setup", help="extract exact N to scratch, verify; --build runs lake"); s.add_argument("--build", action="store_true"); s.set_defaults(f=cmd_setup)
-    s = sp.add_parser("verify-n", help="byte-check scratch N against its manifest"); s.add_argument("--root"); s.set_defaults(f=cmd_verify_n)
+    s = sp.add_parser("setup", help="extract the selected foundation to scratch, verify; --build runs lake"); s.add_argument("--build", action="store_true"); s.set_defaults(f=cmd_setup)
+    s = sp.add_parser("verify-n", help="byte-check the scratch source against the selected foundation's manifest"); s.add_argument("--root"); s.set_defaults(f=cmd_verify_n)
     s = sp.add_parser("verify-lab", help="check Lab sources against MANIFEST.sha256"); s.set_defaults(f=cmd_verify_lab)
     s = sp.add_parser("ask", help="N native CLI (polar/which JSON), classified replies")
     s.add_argument("files", nargs="+"); g = s.add_mutually_exclusive_group(); g.add_argument("--strict", action="store_true"); g.add_argument("--reference", action="store_true")
@@ -539,16 +550,16 @@ def main(argv=None):
     s = sp.add_parser("dir", help="source-bound directory of earlier mathematics: build|check|find|show|module|uses|used-by|cites|assemblies")
     s.add_argument("action", choices=["build", "check", "find", "show", "module", "uses", "used-by", "cites", "same-type",
                                       "passage", "assemblies"])
-    s.add_argument("term", nargs="?"); s.add_argument("--index", action="append", help="index directory (repeatable; default: current N + registered later assemblies)")
+    s.add_argument("term", nargs="?"); s.add_argument("--index", action="append", help="index directory (repeatable; default: the selected foundation + registered later assemblies built on it)")
     s.add_argument("--allow-stale", action="store_true", help="label hits STALE instead of refusing")
     s.add_argument("--limit", type=int, default=10); s.add_argument("--kind"); s.add_argument("--module")
     s.add_argument("--fields", default="name,doc,type"); s.add_argument("--source-lines", type=int, default=30)
     s.add_argument("--all-refs", action="store_true", help="uses: include Lean/Mathlib constants")
     s.add_argument("--include-aux", action="store_true", help="find/module: also generated auxiliaries (.eq_1, match_…)")
     s.add_argument("--find", help="passage: list line numbers containing this text")
-    s.add_argument("--deep", action="store_true", help="check: regenerate N's index in a scratch dir and compare (≈2 min)")
+    s.add_argument("--deep", action="store_true", help="check: regenerate the foundation index in a scratch dir and compare (≈2 min)")
     s.add_argument("--n-root"); s.add_argument("--out"); s.add_argument("--force", action="store_true")
-    s.add_argument("--assembly", help="build: a LATER assembly id (default N)"); s.add_argument("--status", default="provisional", choices=["provisional", "canonical"])
+    s.add_argument("--assembly", help="build: a LATER assembly id (default: the selected foundation's own index)"); s.add_argument("--status", default="provisional", choices=["provisional", "canonical"])
     s.add_argument("--source-root"); s.add_argument("--modules"); s.add_argument("--roots"); s.add_argument("--olean-dir"); s.add_argument("--label")
     s.set_defaults(f=cmd_dir)
     s = sp.add_parser("trace", help="inheritance traces: validate|render|template (identity, not truth)")
@@ -558,6 +569,13 @@ def main(argv=None):
     s = sp.add_parser("capabilities", help="the capability index"); s.set_defaults(f=cmd_capabilities)
     s = sp.add_parser("selftest", help="run the Lab tests (--lean: also Lean-backed tests)"); s.add_argument("--lean", action="store_true"); s.set_defaults(f=cmd_selftest)
     a = ap.parse_args(argv)
+    from . import foundation
+    foundation.select(a.foundation)
+    try:
+        foundation.current()
+    except foundation.FoundationUnavailable as e:
+        print(json.dumps({"status": "unknown_foundation", "why": str(e)}), file=sys.stderr)
+        return 2
     rc = a.f(a)
     return rc or 0
 

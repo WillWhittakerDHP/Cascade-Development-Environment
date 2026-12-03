@@ -1,38 +1,71 @@
 {
- "schema": "CASCADE-ENV-VERSIONS-1",
- "note": "The selected source, Lab and runtime for sessions and CI on this branch. Changing a selection is a reviewed commit; a repaired N gets a new entry and a new runtime build key — never a silent substitution.",
- "source": {
-  "id": "N",
-  "status": "original N, retained as the 1.0.0 environment default",
-  "archive": "sources/N/Cascade_Books_I_II_Canonical_Version_N_2026-12-01.zip",
-  "archive_sha256": "023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91",
-  "native_manifest_sha256": "554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2",
-  "native_files": 374
- },
- "commission_sources": {
-  "B3-A01": {
-   "id": "N-r2",
-   "status": "adopted and locked for Book III",
+ "schema": "CASCADE-ENV-VERSIONS-2",
+ "note": "The single authoritative source selection for sessions, CascadeLab, CascadeRuntime, the research runner and CI. `adopted` names the currently adopted mathematical foundation; every live tool resolves it through scripts/foundation.py. Register a new foundation (exact source identity, runtime lock and compiled resources) before selecting it; changing `adopted` is then a one-line reviewed commit. Registered identities are never edited in place: a changed source gets a new id, a new runtime lock and a new build key.",
+ "adopted": "N-r2",
+ "adoption_receipt": "COMMISSIONS/B3-A01/FOUNDATION_LOCK.md",
+ "foundations": {
+  "N": {
+   "label": "Cascade Books I and II, canonical Version N",
+   "standing": "original N: preserved adopted milestone; historical reproduction and the CascadeLab/CascadeRuntime 1.0.0 default",
+   "receipt": "COMMISSIONS/CL-03/ADOPTION.md",
+   "archive": "sources/N/Cascade_Books_I_II_Canonical_Version_N_2026-12-01.zip",
+   "archive_sha256": "023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91",
+   "native_manifest_sha256": "554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2",
+   "native_files": 374,
+   "lab_input": "CascadeLab/INPUTS/Cascade_Books_I_II_Canonical_Version_N_2026-12-01.zip",
+   "runtime": {
+    "lock": "CascadeRuntime/RUNTIME_LOCK.json",
+    "lock_sha256": "f677f22b5b865fbe43a6ff95c20af0a84edfda6f29b541489b88f36083f15a1e",
+    "build_key": "b599a8bacccffdd454ea34c8cc960a74ac23d491ff33377bd058aecbcea9d695",
+    "release": {"repository": "WillWhittakerDHP/cascade-development-environment", "tag": "cascade-runtime-1.0.0"},
+    "bundle_json_sha256": "b11d7e1413178e7d50eb6c1af164a8cbb6f875a4d3471c50b9c556659a96a30b"
+   }
+  },
+  "N-r2": {
+   "label": "Cascade Books I and II, Version N repair r2",
+   "standing": "adopted and locked for Book III (2026-12-02)",
    "receipt": "COMMISSIONS/B3-A01/FOUNDATION_LOCK.md",
    "source_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
    "archive": "sources/N-r2-candidate/Cascade_Books_I_II_Version_N_Repair_Candidate_r2_2026-12-02.zip",
    "archive_sha256": "4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4",
    "native_manifest_sha256": "3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8",
    "native_files": 372,
-   "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea"
+   "runtime": {
+    "lock": "CascadeRuntime/locks/N-r2.json",
+    "lock_sha256": "5f9e06abdc0aa2e15a4c4c2a9c2994489e6092a1c8637f6872dd6ea755ee04fb",
+    "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea",
+    "release": {"repository": "WillWhittakerDHP/cascade-development-environment", "tag": "cascade-nr2-foundation-1"},
+    "bundle_json_sha256": "aeeeacb1dc2d0a7a3ee7081281441b6433aef0a2116d8b0e85d2e20f35054e40",
+    "generation_receipt": {"asset": "FOUNDATION_RECEIPT.json", "sha256": "cdf47bc0221496ac1db5bbe42b6f18726b88829f67d6a2c766c6d63cc5f212fe",
+                           "generating_commit": "b3c4b67a8058fa1982d1d8837ce40617147c2e75"}
+   }
   }
  },
- "lab": {"path": "CascadeLab", "version": "1.0.0", "status": "adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
+ "historical_selections": {
+  "env-1.0.0-default": {
+   "foundation": "N",
+   "period": "2026-12-01 to this repair",
+   "note": "Sessions, CascadeLab 1.0.0, routine integration and canonical verification defaulted to original N. Reproduce with --foundation N."
+  },
+  "B3-A01-patched-runtime": {
+   "foundation": "N-r2",
+   "period": "2026-12-02 to this repair",
+   "note": "scripts/research-lean.py extracted CascadeRuntime from runtime_commit, applied runtime_patch to its lock, used the 1.0.0 bundle and built N-r2 from source (the 1.0.0 n-build was refused by key). Its foundation cache key bound bundle 1.0.0. Reproduce with research-lean.py --historical B3-A01-patched-runtime.",
+   "runtime_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
+   "runtime_patch": "COMMISSIONS/B3-A01/repair/tools/RUNTIME_LOCK_scratch_candidate.diff",
+   "release": {"repository": "WillWhittakerDHP/cascade-development-environment", "tag": "cascade-runtime-1.0.0"},
+   "bundle_json_sha256": "b11d7e1413178e7d50eb6c1af164a8cbb6f875a4d3471c50b9c556659a96a30b"
+  }
+ },
+ "lab": {"path": "CascadeLab", "version": "1.1.0",
+         "status": "1.0.0 adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md); 1.1.0 adds foundation selection without changing any instrument's mathematics",
          "manifest": "CascadeLab/MANIFEST.sha256",
-         "withheld_inputs": ["INPUTS/Cascade_Gen9_Case_Bank_Companion.zip (case narratives: supplied only to sessions authorized to draw)"]},
+         "withheld_inputs": ["Cascade_Gen9_Case_Bank_Companion.zip (case narratives: supplied only to sessions authorized to draw; see ledger/README.md)"]},
  "runtime": {
-  "path": "CascadeRuntime", "version": "1.0.0", "status": "adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
-  "lock_sha256": "f677f22b5b865fbe43a6ff95c20af0a84edfda6f29b541489b88f36083f15a1e",
+  "path": "CascadeRuntime", "version": "1.1.0",
+  "status": "1.0.0 adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md); 1.1.0 selects a foundation's lock instead of assuming original N",
   "lean_version": "4.35.0", "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc", "target": "x86_64-unknown-linux-gnu",
   "mathlib_rev": "56a005855ea17e0b0958f73ec801ae140b0a1679",
-  "n_build_key": "b599a8bacccffdd454ea34c8cc960a74ac23d491ff33377bd058aecbcea9d695",
-  "release": {"repository": "WillWhittakerDHP/cascade-development-environment", "tag": "cascade-runtime-1.0.0"},
-  "bundle_json_sha256": "b11d7e1413178e7d50eb6c1af164a8cbb6f875a4d3471c50b9c556659a96a30b",
   "minimal_kinds": ["lean", "deps-src", "deps-native", "n-build", "closure"],
   "full_kinds": ["lean", "deps-src", "deps-native", "n-build", "mathlib-cache"]
  }

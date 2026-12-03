@@ -1,27 +1,37 @@
-# CascadeLab 1.0.0 — start here (adopted by the Owner, 2026-12-01)
+# CascadeLab 1.1.0 — start here (1.0.0 adopted by the Owner, 2026-12-01)
 
-Research instruments over **exact Cascade Version N** (locked). The Lab is versioned separately and is
-not mathematics. N's Lean definitions are authoritative. The Lab calls N, or challenges it with
-independently organized bounded methods, and preserves every answer, refusal and failure.
-Working policy: `PROCEDURE.md` (verbatim).
+Research instruments over an **exact Cascade foundation**: in the repository, the adopted Books I–II source
+recorded in `../VERSIONS.json` (today N-r2); `bin/cascadelab --foundation N ...` selects original N for
+historical reproduction; a standalone Lab works with the original-N archive in `INPUTS/`. The Lab is versioned
+separately and is not mathematics. The foundation's Lean definitions are authoritative. Below, "N" names that
+native source, whichever foundation is selected. The Lab calls it, or challenges it with independently organized
+bounded methods, and preserves every answer, refusal and failure. Working policy: `PROCEDURE.md` (verbatim).
 
 ## 1. Start (one command)
 
+In the repository, `scripts/provision-session.sh` does all of this for the adopted foundation and
+`scripts/session-check.sh` reports readiness. By hand:
+
 ```sh
-export CASCADELAB_WORK=$PWD/work                  # scratch: N copy, runs, bank working copies
-bin/cascadelab up --bundle /path/to/runtime-bundle     # offline from CascadeRuntime bundles (≈2.5 min)
+export CASCADELAB_WORK=$PWD/work                  # scratch: foundation copies, runs, bank working copies
+bin/cascadelab up --bundle /path/to/runtime-bundle     # offline from the foundation's CascadeRuntime bundle (≈2 min)
 #   or: bin/cascadelab up --network                     # official sources (Lean asset, Lake pins, Mathlib cache)
 bin/cascadelab selftest --lean                          # all tests; exit 2 if Lean/N unavailable (never "skipped = passed")
 ```
 
 `up` does the following:
-1. Extracts the exact N archive from `INPUTS/` and verifies all 374 files. Any file that is not listed
-   fails, including a stray `lakefile.lean`.
-2. Provisions Lean 4.35.0 (commit `eb6cafb7…`), Mathlib `56a00585…` and N's build through
-   **CascadeRuntime**. It looks for the kit at `../CascadeRuntime` or `$CASCADE_RUNTIME_KIT`.
+1. Extracts the selected foundation's exact archive into `$CASCADELAB_WORK/foundations/<id>-<manifest16>/`
+   and verifies every native file against its manifest (374 for N, 372 for N-r2). Any file that is not
+   listed fails, including a stray `lakefile.lean`.
+2. Provisions Lean 4.35.0 (commit `eb6cafb7…`), Mathlib `56a00585…` and the foundation's own compiled build
+   through **CascadeRuntime**, passing it that foundation's runtime lock. It looks for the kit at
+   `../CascadeRuntime` or `$CASCADE_RUNTIME_KIT`.
 3. Reports readiness.
 
-If Lean and N are already built elsewhere, set `CASCADELAB_LEAN_BIN` and `CASCADELAB_N` instead.
+If Lean and the foundation are already built elsewhere, set `CASCADELAB_LEAN_BIN` and `CASCADELAB_N` instead
+(`CASCADELAB_N` moves the location only: the tree must still verify as the selected foundation).
+Directory indexes, records and traces name the foundation they were made with; an index or trace of another
+foundation is refused, with the `--foundation` option that would select it.
 Requires Python ≥ 3.10 (standard library only). Never write into `INPUTS/` or N.
 
 ## 2. Find the instrument
@@ -42,7 +52,7 @@ checked example, its bounds and its Lean boundary. The common ones:
 | check bytes | `bin/cascadelab verify-n` · `bin/cascadelab verify-lab` |
 | find earlier mathematics (source-bound) | `bin/cascadelab dir build` once, then `dir find TERM` · `dir show NAME` · `dir uses/used-by NAME` · `dir cites` · `dir same-type` · `dir passage` |
 | record how a later claim relates to earlier mathematics | `bin/cascadelab trace template` → `trace validate T.json [--run]` (identity, not truth) |
-| continue the case-bank ledger anywhere | `bank restore SNAPSHOT NEWWD --trust HEAD` · `bank export WD OUT --handoff` · `bank branch`/`reconcile` |
+| continue the case-bank ledger anywhere | `bank restore SNAPSHOT NEWWD --trust HEAD` · `bank export WD OUT --handoff` · `bank branch`/`reconcile` (companion at `$CASCADE_HOME/protected/`; see `../ledger/README.md`) |
 
 From Python: `from cascadelab.finite import relational, history, relations`, `from cascadelab.book1 import oracle, transform, differential`, `from cascadelab.lean import client`.
 

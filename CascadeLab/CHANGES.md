@@ -1,5 +1,28 @@
 # CascadeLab changes
 
+## 1.1.0 — foundation selection (2026-12-03)
+
+Engineering maintenance; no instrument's mathematics, no test expectation about mathematics and no native source
+changed. Compatible with original N (`023f045e…`) and N-r2 (`4af9ec4a…`); the full `selftest --lean` passes on both.
+- **One foundation context** (`cascadelab/foundation.py`): in the repository the selected foundation comes from
+  `VERSIONS.json` through `scripts/foundation.py` (adopted by default; global `--foundation ID`, propagated to
+  CascadeRuntime and child processes). A standalone Lab keeps original N from `INPUTS/`.
+- **Source-bound locations:** scratch source `$CASCADELAB_WORK/foundations/<id>-<manifest16>/` (was `work/N`);
+  `CASCADELAB_N` overrides the location only. `verify-n`, `setup` and `up` use the selected archive, manifest and
+  file count; `up` passes the foundation's runtime lock to CascadeRuntime. In the repository the work and runtime
+  homes default to `$CASCADE_HOME` as in `scripts/env.sh`.
+- **Directory:** a foundation's own index is a `native` assembly named by its id (`N-r2-3d348586…`); indexes and
+  later assemblies of another foundation are refused with the option that selects it; foundation ids are reserved.
+- **Traces:** an omitted `assembly` means the selected foundation; a trace naming another foundation is validated
+  only with it selected. The CL-03 worked traces pin N's bytes and run under `--foundation N`.
+- **Records** (`run.record`) stamp the foundation id, archive and manifest in force.
+- **N README checks** (`nchecks`) first check the selected foundation ships the files they use (`incompatible`
+  otherwise; N-r2 ships all of them).
+- **Bank:** the companion is looked for at `$CASCADE_BANK_ARCHIVE` or `$CASCADE_HOME/protected/` (outside any
+  checkout) before `INPUTS/`, and a missing companion is named; `bank restore --branch` is refused instead of being
+  silently ignored (use `bank branch`).
+- Tests: `FoundationSelection` (default and explicit selection, cross-foundation refusal, records, bank fixes).
+
 ## 1.0.0 — adopted (2026-12-01)
 
 The Owner formally adopted CascadeLab and CascadeRuntime on 2026-12-01 and set both to 1.0.0. CascadeLab 1.0.0 is

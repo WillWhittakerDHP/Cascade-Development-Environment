@@ -18,7 +18,7 @@ expose broad opportunities and retrospectively test provisional claims, while th
 proofs, counterexamples and changed interpretations. Choose timing and independent perspectives that help discovery;
 leave investigators free to form rivals and follow unexpected leads. A lookup is never a prerequisite to experimenting.
 
-**You have** the earlier sources (exact N, and later assemblies with their own identities), the provisional results,
+**You have** the earlier sources (the selected foundation — adopted by default, `--foundation N` for original N — and later assemblies with their own identities), the provisional results,
 the Lab, and your own case draws when the purpose warrants them (`docs/PORTABLE_LEDGER.md`).
 
 ## A session
