@@ -1,5 +1,7 @@
 # B3-A11 — State, inquiry and organization: synthesis and reconstruction
 
+**Return and review:** [PR #41](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/41), head `d35708a54e2d68453a311f4512c5138531eaf393`, has received a [mathematical managing review](REVIEW.md). It is a substantial partial synthesis. The findings and larger questions are preserved in seven existing research records; its proposed architecture remains provisional. The issued brief below preserves the original broad assignment.
+
 **Substantial integrative Phase A commission, authorized by Will on December 2, 2026 (America/New_York).** Begin from `research/b3-a11-integrative-synthesis`, record the issued starting commit, and create your own work branch. Return a PR to that handoff. The [source guide](SOURCES.md) gives the complete collection, reading routes, exact foundations and verification instructions. The [publication receipt on main](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/main/COMMISSIONS/B3-A11/PUBLICATION.md) pins the issued commit.
 
 ## The inquiry

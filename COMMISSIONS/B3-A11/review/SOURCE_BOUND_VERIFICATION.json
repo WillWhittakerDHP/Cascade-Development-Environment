@@ -1,0 +1,3102 @@
+{
+  "ok": true,
+  "research_verification": "fresh elaboration of exactly the listed modules; inherited foundation/dependency builds may be cached",
+  "verified_foundation": true,
+  "admission_check_scope": "Lean hasSorry diagnostics plus sorryAx checks of persisted declarations in each compiled module. Explicitly suppressed anonymous examples do not persist and are outside the imported-module audit.",
+  "checked_out_commit": "0eb76c1fefe2ee56d4f2b93b88d4bdff266a586f",
+  "submitted_head": "d35708a54e2d68453a311f4512c5138531eaf393",
+  "comparison_base": "11eba4180c9d2d1c4231b75cdbf6bac83b917c4e",
+  "foundation": "N-r2",
+  "source": {
+    "id": "N-r2",
+    "status": "adopted and locked for Book III",
+    "receipt": "COMMISSIONS/B3-A01/FOUNDATION_LOCK.md",
+    "source_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
+    "archive": "sources/N-r2-candidate/Cascade_Books_I_II_Version_N_Repair_Candidate_r2_2026-12-02.zip",
+    "archive_sha256": "4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4",
+    "native_manifest_sha256": "3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8",
+    "native_files": 372,
+    "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea",
+    "runtime_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
+    "cache_key": "0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3"
+  },
+  "targets": [
+    "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+    "COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+    "COMMISSIONS/B3-A11/synthesis/Passage.lean",
+    "COMMISSIONS/B3-A11/synthesis/Retention.lean",
+    "COMMISSIONS/B3-A11/synthesis/State.lean",
+    "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+    "COMMISSIONS/B3-A11/synthesis/Whole.lean",
+    "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean"
+  ],
+  "changed_lean": [
+    "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+    "COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+    "COMMISSIONS/B3-A11/synthesis/Passage.lean",
+    "COMMISSIONS/B3-A11/synthesis/Retention.lean",
+    "COMMISSIONS/B3-A11/synthesis/State.lean",
+    "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+    "COMMISSIONS/B3-A11/synthesis/Whole.lean",
+    "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean"
+  ],
+  "historical_not_checked": [],
+  "deleted": [],
+  "needs_check": true,
+  "scope": "Changed research and affected local importers; local dependencies are freshly elaborated too. Historical preparation/repair probes are outside automatic current-Book-III selection.",
+  "foundation_verification": {
+    "kind": "fresh: N compiled and kernel-checked in this run (Mathlib and dependencies from cache)",
+    "verification": {
+      "runtime": "CascadeRuntime-1.1.0-candidate-r2",
+      "lean": {
+        "bin": "/home/runner/work/_temp/cascade-research/runtime-home/toolchains/lean-4.35.0-linux/bin",
+        "ok": true,
+        "reasons": [],
+        "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+        "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+        "target": "x86_64-unknown-linux-gnu",
+        "provenance": "official-release-identity",
+        "source": "runtime home"
+      },
+      "ok": true,
+      "project": {
+        "project": "/home/runner/work/_temp/cascade-research/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source/NATIVE/LEAN",
+        "n_root": "/home/runner/work/_temp/cascade-research/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source",
+        "n_files_checked": 372,
+        "n_bad": [],
+        "n_unlisted": [],
+        "pins": "equal to lock"
+      },
+      "packages": {
+        "mathlib": "ok",
+        "plausible": "ok",
+        "LeanSearchClient": "ok",
+        "importGraph": "ok",
+        "proofwidgets": "ok",
+        "aesop": "ok",
+        "Qq": "ok",
+        "batteries": "ok",
+        "Cli": "ok"
+      },
+      "n_cache_stamp_ok": true,
+      "lake_no_build": {
+        "exit": 0,
+        "secs": 0.82,
+        "tail": "] replacements, each a kernel-checked equality: [Cascade.Org.wellFormed \u21a6 Cascade.Org.wellFormedFast (Cascade.Org.wellFormed_eq_fast),\n Cascade.FinHigraph.acyclicCheck \u21a6 Cascade.FinHigraph.acyclicFast (Cascade.FinHigraph.acyclicCheck_eq_fast),\n Cascade.FinHigraph.disjointSource \u21a6 Cascade.FinHigraph.disjointSourceFast (Cascade.FinHigraph.disjointSource_eq_fast)]\nAll targets up-to-date (2502 jobs).\n"
+      }
+    },
+    "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea",
+    "lean": {
+      "bin": "/home/runner/work/_temp/cascade-research/runtime-home/toolchains/lean-4.35.0-linux/bin",
+      "ok": true,
+      "reasons": [],
+      "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "target": "x86_64-unknown-linux-gnu",
+      "provenance": "official-release-identity",
+      "source": "runtime home"
+    },
+    "packages": {
+      "mathlib": "ok",
+      "plausible": "ok",
+      "LeanSearchClient": "ok",
+      "importGraph": "ok",
+      "proofwidgets": "ok",
+      "aesop": "ok",
+      "Qq": "ok",
+      "batteries": "ok",
+      "Cli": "ok"
+    }
+  },
+  "compiler_controls": [
+    {
+      "control": "ValidLint",
+      "expected": "pass with warning",
+      "ok": true,
+      "modules": [
+        {
+          "path": "ValidLint.lean",
+          "module": "ValidLint",
+          "sha256": "fade5b88ae73ca2ba71a2efa83a6d9d392dd56589f24717278d5cf941ed72863",
+          "exit": 0,
+          "log": "44106905e6ae2616.log",
+          "entry_point": "ValidLint.lean",
+          "diagnostics": [
+            {
+              "caption": "",
+              "data": "This simp argument is unused:\n  Nat.add_comm\n\nHint: Omit it from the simp argument list.\n  [apply] simp only\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+              "endPos": {
+                "column": 55,
+                "line": 3
+              },
+              "fileName": "/tmp/research-lean-g33f276x/ValidLint.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "linter.unusedSimpArgs",
+              "pos": {
+                "column": 43,
+                "line": 3
+              },
+              "severity": "warning"
+            }
+          ],
+          "ok": true,
+          "warnings": [
+            {
+              "caption": "",
+              "data": "This simp argument is unused:\n  Nat.add_comm\n\nHint: Omit it from the simp argument list.\n  [apply] simp only\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+              "endPos": {
+                "column": 55,
+                "line": 3
+              },
+              "fileName": "/tmp/research-lean-g33f276x/ValidLint.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "linter.unusedSimpArgs",
+              "pos": {
+                "column": 43,
+                "line": 3
+              },
+              "severity": "warning"
+            }
+          ],
+          "errors": [],
+          "axiom_audit": {
+            "exit": 0,
+            "log": "44106905e6ae2616-axioms.log",
+            "diagnostics": [
+              {
+                "caption": "",
+                "data": "RESEARCH_AXIOMS:{\"axioms\":[],\"declarations\":0,\"module\":\"ValidLint\"}",
+                "endPos": {
+                  "column": 7,
+                  "line": 4
+                },
+                "fileName": "/tmp/research-lean-g33f276x/_ResearchAdmissionAudit.lean",
+                "isSilent": false,
+                "keepFullRange": false,
+                "kind": "[anonymous]",
+                "pos": {
+                  "column": 0,
+                  "line": 4
+                },
+                "severity": "information"
+              }
+            ]
+          },
+          "axioms": {
+            "axioms": [],
+            "declarations": 0,
+            "module": "ValidLint"
+          }
+        }
+      ]
+    },
+    {
+      "control": "FalseProof",
+      "expected": "reject",
+      "ok": true,
+      "modules": [
+        {
+          "path": "FalseProof.lean",
+          "module": "FalseProof",
+          "sha256": "b6ef38f6f8d37b5b3a21211f0f9ec5695fb5b4e5e301148b750bc7350d494026",
+          "exit": 1,
+          "log": "8159706d9aa9d7fd.log",
+          "entry_point": "FalseProof.lean",
+          "diagnostics": [
+            {
+              "caption": "",
+              "data": "Type mismatch\n  True.intro\nhas type\n  True\nbut is expected to have type\n  False",
+              "endPos": {
+                "column": 33,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-x8k243jc/FalseProof.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "[anonymous]",
+              "pos": {
+                "column": 23,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ],
+          "ok": false,
+          "warnings": [],
+          "errors": [
+            {
+              "caption": "",
+              "data": "Type mismatch\n  True.intro\nhas type\n  True\nbut is expected to have type\n  False",
+              "endPos": {
+                "column": 33,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-x8k243jc/FalseProof.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "[anonymous]",
+              "pos": {
+                "column": 23,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "control": "Sorry",
+      "expected": "reject",
+      "ok": true,
+      "modules": [
+        {
+          "path": "Sorry.lean",
+          "module": "Sorry",
+          "sha256": "ea4950080c6c9391ab0e72f22bc8b3945421787a2e9361b1ef0cc6ebfa7cf4f2",
+          "exit": 1,
+          "log": "25c5a94ba3e9c2fb.log",
+          "entry_point": "Sorry.lean",
+          "diagnostics": [
+            {
+              "caption": "",
+              "data": "declaration uses `sorry`",
+              "endPos": {
+                "column": 11,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-g3p0hag4/Sorry.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "hasSorry",
+              "pos": {
+                "column": 8,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ],
+          "ok": false,
+          "warnings": [],
+          "errors": [
+            {
+              "caption": "",
+              "data": "declaration uses `sorry`",
+              "endPos": {
+                "column": 11,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-g3p0hag4/Sorry.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "hasSorry",
+              "pos": {
+                "column": 8,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "control": "HiddenSorry",
+      "expected": "reject",
+      "ok": true,
+      "modules": [
+        {
+          "path": "HiddenSorry.lean",
+          "module": "HiddenSorry",
+          "sha256": "a88299380eb56d13d25fa27dd12793d468b6f6b5897b7da9430e7bcab2e774e1",
+          "exit": 0,
+          "log": "4126583749da4d16.log",
+          "entry_point": "HiddenSorry.lean",
+          "diagnostics": [],
+          "ok": false,
+          "warnings": [],
+          "errors": [
+            {
+              "caption": "",
+              "data": "research proof admission (sorryAx): [bad]",
+              "endPos": {
+                "column": 7,
+                "line": 4
+              },
+              "fileName": "/tmp/research-lean-obd2mfy7/_ResearchAdmissionAudit.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "[anonymous]",
+              "pos": {
+                "column": 0,
+                "line": 4
+              },
+              "severity": "error"
+            }
+          ],
+          "axiom_audit": {
+            "exit": 1,
+            "log": "4126583749da4d16-axioms.log",
+            "diagnostics": [
+              {
+                "caption": "",
+                "data": "RESEARCH_AXIOMS:{\"axioms\":[\"sorryAx\"],\"declarations\":1,\"module\":\"HiddenSorry\"}",
+                "endPos": {
+                  "column": 7,
+                  "line": 4
+                },
+                "fileName": "/tmp/research-lean-obd2mfy7/_ResearchAdmissionAudit.lean",
+                "isSilent": false,
+                "keepFullRange": false,
+                "kind": "[anonymous]",
+                "pos": {
+                  "column": 0,
+                  "line": 4
+                },
+                "severity": "information"
+              },
+              {
+                "caption": "",
+                "data": "research proof admission (sorryAx): [bad]",
+                "endPos": {
+                  "column": 7,
+                  "line": 4
+                },
+                "fileName": "/tmp/research-lean-obd2mfy7/_ResearchAdmissionAudit.lean",
+                "isSilent": false,
+                "keepFullRange": false,
+                "kind": "[anonymous]",
+                "pos": {
+                  "column": 0,
+                  "line": 4
+                },
+                "severity": "error"
+              }
+            ]
+          },
+          "axioms": {
+            "axioms": [
+              "sorryAx"
+            ],
+            "declarations": 1,
+            "module": "HiddenSorry"
+          }
+        }
+      ]
+    }
+  ],
+  "compiled": [
+    {
+      "path": "COMMISSIONS/B3-A08/organized/Formation.lean",
+      "module": "\u00abB3-A08\u00bb.organized.Formation",
+      "sha256": "acdf99178c4ca566fc39554f337dfa505ee7bd2edc24b8c030ef04844e5049ec",
+      "exit": 0,
+      "log": "a3996eda2ab3351e.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 69,
+            "line": 104
+          },
+          "fileName": "/tmp/research-lean-ht28z4yc/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 53,
+            "line": 104
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 46,
+            "line": 149
+          },
+          "fileName": "/tmp/research-lean-ht28z4yc/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 45,
+            "line": 149
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 29,
+            "line": 266
+          },
+          "fileName": "/tmp/research-lean-ht28z4yc/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 28,
+            "line": 266
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 69,
+            "line": 104
+          },
+          "fileName": "/tmp/research-lean-ht28z4yc/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 53,
+            "line": 104
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 46,
+            "line": 149
+          },
+          "fileName": "/tmp/research-lean-ht28z4yc/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 45,
+            "line": 149
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 29,
+            "line": 266
+          },
+          "fileName": "/tmp/research-lean-ht28z4yc/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 28,
+            "line": 266
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "a3996eda2ab3351e-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":73,\"module\":\"\u00abB3-A08\u00bb.organized.Formation\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-ht28z4yc/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 73,
+        "module": "\u00abB3-A08\u00bb.organized.Formation"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Runs.lean",
+      "module": "Runs",
+      "sha256": "37a9fcb707d4f1d6e6ac0ee37b1435b2b25f74f2375992bae6e20988e68eed8c",
+      "exit": 0,
+      "log": "2612ce32d3871b00.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "2612ce32d3871b00-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":109,\"module\":\"Runs\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-ht28z4yc/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 109,
+        "module": "Runs"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Joint.lean",
+      "module": "Joint",
+      "sha256": "aea5f177dd5a76f089d3ea00e09e928f2551fa3c1a67070a99d8fd33be7a7edc",
+      "exit": 0,
+      "log": "d5674b976daf7932.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "d5674b976daf7932-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":41,\"module\":\"Joint\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-ht28z4yc/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 41,
+        "module": "Joint"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Ladder.lean",
+      "module": "\u00abB3-A10\u00bb.histories.Ladder",
+      "sha256": "35a0f8c50b789a3daffd3d81998b27a73b9761d70e409e1ee786045917def947",
+      "exit": 0,
+      "log": "70eb13fa0ab8cd21.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "70eb13fa0ab8cd21-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":105,\"module\":\"\u00abB3-A10\u00bb.histories.Ladder\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-ht28z4yc/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 105,
+        "module": "\u00abB3-A10\u00bb.histories.Ladder"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+      "module": "Formation",
+      "sha256": "8d498b7619acf7a3c21970ec67a2c0027263a060e45a2fde4878f1a130d3bfa1",
+      "exit": 0,
+      "log": "17b944d01703cbac.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "17b944d01703cbac-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":23,\"module\":\"Formation\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-ht28z4yc/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 23,
+        "module": "Formation"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Passage.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Passage",
+      "sha256": "442f26817234b76ebd98a8b2aeddb99aa09f6047e457dea05abe9c3226778966",
+      "exit": 0,
+      "log": "7c4626c532c9c434.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "7c4626c532c9c434-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":58,\"module\":\"\u00abB3-A11\u00bb.synthesis.Passage\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-lcab2wow/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 58,
+        "module": "\u00abB3-A11\u00bb.synthesis.Passage"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Revision.lean",
+      "module": "\u00abB3-A10\u00bb.histories.Revision",
+      "sha256": "17c741ebbc54ca2fa7d1e54cfaf4c9ee9b54f050171d32541144be6c014dd9bd",
+      "exit": 0,
+      "log": "76e57fe04f38f9e2.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 22,
+            "line": 113
+          },
+          "fileName": "/tmp/research-lean-lcab2wow/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 15,
+            "line": 113
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Function.update_of_ne (show (1 : Fin 2) \u2260 0 by decide)\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 88,
+            "line": 421
+          },
+          "fileName": "/tmp/research-lean-lcab2wow/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 34,
+            "line": 421
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 22,
+            "line": 113
+          },
+          "fileName": "/tmp/research-lean-lcab2wow/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 15,
+            "line": 113
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Function.update_of_ne (show (1 : Fin 2) \u2260 0 by decide)\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 88,
+            "line": 421
+          },
+          "fileName": "/tmp/research-lean-lcab2wow/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 34,
+            "line": 421
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "76e57fe04f38f9e2-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":195,\"module\":\"\u00abB3-A10\u00bb.histories.Revision\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-lcab2wow/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 195,
+        "module": "\u00abB3-A10\u00bb.histories.Revision"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Retention.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Retention",
+      "sha256": "d94eafb2e5996ea3b30ec6a9dfdac44ff88b379dd96237cbd56d75fea899c058",
+      "exit": 0,
+      "log": "b4c8b551df33ac51.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "b4c8b551df33ac51-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":72,\"module\":\"\u00abB3-A11\u00bb.synthesis.Retention\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-lcab2wow/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 72,
+        "module": "\u00abB3-A11\u00bb.synthesis.Retention"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+      "module": "Interfaces",
+      "sha256": "4a1cb16aad33dc7907ebcf97fa40a1635868460efa2e61ff9806909bc25fd54c",
+      "exit": 0,
+      "log": "96a2d1af28549ebe.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "96a2d1af28549ebe-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":126,\"module\":\"Interfaces\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-lcab2wow/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 126,
+        "module": "Interfaces"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Passage.lean",
+      "module": "Passage",
+      "sha256": "442f26817234b76ebd98a8b2aeddb99aa09f6047e457dea05abe9c3226778966",
+      "exit": 0,
+      "log": "023c7bc8e4e8c62c.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Passage.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "023c7bc8e4e8c62c-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":58,\"module\":\"Passage\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-sus907x8/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 58,
+        "module": "Passage"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Revision.lean",
+      "module": "\u00abB3-A10\u00bb.histories.Revision",
+      "sha256": "17c741ebbc54ca2fa7d1e54cfaf4c9ee9b54f050171d32541144be6c014dd9bd",
+      "exit": 0,
+      "log": "b4dc6c34f6d3910e.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Retention.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 22,
+            "line": 113
+          },
+          "fileName": "/tmp/research-lean-birbessj/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 15,
+            "line": 113
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Function.update_of_ne (show (1 : Fin 2) \u2260 0 by decide)\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 88,
+            "line": 421
+          },
+          "fileName": "/tmp/research-lean-birbessj/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 34,
+            "line": 421
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 22,
+            "line": 113
+          },
+          "fileName": "/tmp/research-lean-birbessj/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 15,
+            "line": 113
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Function.update_of_ne (show (1 : Fin 2) \u2260 0 by decide)\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 88,
+            "line": 421
+          },
+          "fileName": "/tmp/research-lean-birbessj/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 34,
+            "line": 421
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "b4dc6c34f6d3910e-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":195,\"module\":\"\u00abB3-A10\u00bb.histories.Revision\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-birbessj/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 195,
+        "module": "\u00abB3-A10\u00bb.histories.Revision"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Retention.lean",
+      "module": "Retention",
+      "sha256": "d94eafb2e5996ea3b30ec6a9dfdac44ff88b379dd96237cbd56d75fea899c058",
+      "exit": 0,
+      "log": "7f03dcfc6c3fee3c.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Retention.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "7f03dcfc6c3fee3c-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":72,\"module\":\"Retention\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-birbessj/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 72,
+        "module": "Retention"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Revision.lean",
+      "module": "\u00abB3-A10\u00bb.histories.Revision",
+      "sha256": "17c741ebbc54ca2fa7d1e54cfaf4c9ee9b54f050171d32541144be6c014dd9bd",
+      "exit": 0,
+      "log": "0a27138b6994a9c5.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/State.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 22,
+            "line": 113
+          },
+          "fileName": "/tmp/research-lean-8m4_960x/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 15,
+            "line": 113
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Function.update_of_ne (show (1 : Fin 2) \u2260 0 by decide)\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 88,
+            "line": 421
+          },
+          "fileName": "/tmp/research-lean-8m4_960x/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 34,
+            "line": 421
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 22,
+            "line": 113
+          },
+          "fileName": "/tmp/research-lean-8m4_960x/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 15,
+            "line": 113
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Function.update_of_ne (show (1 : Fin 2) \u2260 0 by decide)\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 88,
+            "line": 421
+          },
+          "fileName": "/tmp/research-lean-8m4_960x/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 34,
+            "line": 421
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "0a27138b6994a9c5-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":195,\"module\":\"\u00abB3-A10\u00bb.histories.Revision\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-8m4_960x/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 195,
+        "module": "\u00abB3-A10\u00bb.histories.Revision"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Retention.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Retention",
+      "sha256": "d94eafb2e5996ea3b30ec6a9dfdac44ff88b379dd96237cbd56d75fea899c058",
+      "exit": 0,
+      "log": "9aa0c5efcfd69d1f.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/State.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "9aa0c5efcfd69d1f-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":72,\"module\":\"\u00abB3-A11\u00bb.synthesis.Retention\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-8m4_960x/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 72,
+        "module": "\u00abB3-A11\u00bb.synthesis.Retention"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/State.lean",
+      "module": "State",
+      "sha256": "435c5ddbe90bf60028f737d6a0cbfefc7550aea2ff883043e2d109d83874153e",
+      "exit": 0,
+      "log": "eb8e8c6097d8e4f8.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/State.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "eb8e8c6097d8e4f8-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":14,\"module\":\"State\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-8m4_960x/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 14,
+        "module": "State"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Passage.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Passage",
+      "sha256": "442f26817234b76ebd98a8b2aeddb99aa09f6047e457dea05abe9c3226778966",
+      "exit": 0,
+      "log": "b037710dd6270542.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "b037710dd6270542-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":58,\"module\":\"\u00abB3-A11\u00bb.synthesis.Passage\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 58,
+        "module": "\u00abB3-A11\u00bb.synthesis.Passage"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Revision.lean",
+      "module": "\u00abB3-A10\u00bb.histories.Revision",
+      "sha256": "17c741ebbc54ca2fa7d1e54cfaf4c9ee9b54f050171d32541144be6c014dd9bd",
+      "exit": 0,
+      "log": "2e81470fdfbad95f.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 22,
+            "line": 113
+          },
+          "fileName": "/tmp/research-lean-y_hi7dj2/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 15,
+            "line": 113
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Function.update_of_ne (show (1 : Fin 2) \u2260 0 by decide)\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 88,
+            "line": 421
+          },
+          "fileName": "/tmp/research-lean-y_hi7dj2/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 34,
+            "line": 421
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 22,
+            "line": 113
+          },
+          "fileName": "/tmp/research-lean-y_hi7dj2/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 15,
+            "line": 113
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Function.update_of_ne (show (1 : Fin 2) \u2260 0 by decide)\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 88,
+            "line": 421
+          },
+          "fileName": "/tmp/research-lean-y_hi7dj2/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 34,
+            "line": 421
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "2e81470fdfbad95f-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":195,\"module\":\"\u00abB3-A10\u00bb.histories.Revision\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 195,
+        "module": "\u00abB3-A10\u00bb.histories.Revision"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Retention.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Retention",
+      "sha256": "d94eafb2e5996ea3b30ec6a9dfdac44ff88b379dd96237cbd56d75fea899c058",
+      "exit": 0,
+      "log": "49d6d7cf105a4e3c.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "49d6d7cf105a4e3c-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":72,\"module\":\"\u00abB3-A11\u00bb.synthesis.Retention\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 72,
+        "module": "\u00abB3-A11\u00bb.synthesis.Retention"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Interfaces",
+      "sha256": "4a1cb16aad33dc7907ebcf97fa40a1635868460efa2e61ff9806909bc25fd54c",
+      "exit": 0,
+      "log": "9d28ebf091988fb6.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "9d28ebf091988fb6-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":126,\"module\":\"\u00abB3-A11\u00bb.synthesis.Interfaces\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 126,
+        "module": "\u00abB3-A11\u00bb.synthesis.Interfaces"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A08/organized/Formation.lean",
+      "module": "\u00abB3-A08\u00bb.organized.Formation",
+      "sha256": "acdf99178c4ca566fc39554f337dfa505ee7bd2edc24b8c030ef04844e5049ec",
+      "exit": 0,
+      "log": "946168727e770033.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 69,
+            "line": 104
+          },
+          "fileName": "/tmp/research-lean-y_hi7dj2/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 53,
+            "line": 104
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 46,
+            "line": 149
+          },
+          "fileName": "/tmp/research-lean-y_hi7dj2/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 45,
+            "line": 149
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 29,
+            "line": 266
+          },
+          "fileName": "/tmp/research-lean-y_hi7dj2/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 28,
+            "line": 266
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 69,
+            "line": 104
+          },
+          "fileName": "/tmp/research-lean-y_hi7dj2/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 53,
+            "line": 104
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 46,
+            "line": 149
+          },
+          "fileName": "/tmp/research-lean-y_hi7dj2/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 45,
+            "line": 149
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 29,
+            "line": 266
+          },
+          "fileName": "/tmp/research-lean-y_hi7dj2/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 28,
+            "line": 266
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "946168727e770033-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":73,\"module\":\"\u00abB3-A08\u00bb.organized.Formation\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 73,
+        "module": "\u00abB3-A08\u00bb.organized.Formation"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Runs.lean",
+      "module": "Runs",
+      "sha256": "37a9fcb707d4f1d6e6ac0ee37b1435b2b25f74f2375992bae6e20988e68eed8c",
+      "exit": 0,
+      "log": "40ff6a84ca277508.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "40ff6a84ca277508-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":109,\"module\":\"Runs\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 109,
+        "module": "Runs"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Joint.lean",
+      "module": "Joint",
+      "sha256": "aea5f177dd5a76f089d3ea00e09e928f2551fa3c1a67070a99d8fd33be7a7edc",
+      "exit": 0,
+      "log": "103d5aef01f43b0e.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "103d5aef01f43b0e-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":41,\"module\":\"Joint\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 41,
+        "module": "Joint"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Ladder.lean",
+      "module": "\u00abB3-A10\u00bb.histories.Ladder",
+      "sha256": "35a0f8c50b789a3daffd3d81998b27a73b9761d70e409e1ee786045917def947",
+      "exit": 0,
+      "log": "ec756c5acccd72c1.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "ec756c5acccd72c1-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":105,\"module\":\"\u00abB3-A10\u00bb.histories.Ladder\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 105,
+        "module": "\u00abB3-A10\u00bb.histories.Ladder"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Formation",
+      "sha256": "8d498b7619acf7a3c21970ec67a2c0027263a060e45a2fde4878f1a130d3bfa1",
+      "exit": 0,
+      "log": "d48b5d5a59608fea.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "d48b5d5a59608fea-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":23,\"module\":\"\u00abB3-A11\u00bb.synthesis.Formation\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 23,
+        "module": "\u00abB3-A11\u00bb.synthesis.Formation"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Whole.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Whole",
+      "sha256": "263a6b7494dc5aa3eba422f35b09c44a7ca53544e9263e4b1bf17818fa641c8f",
+      "exit": 0,
+      "log": "6e920d5184cf1413.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "6e920d5184cf1413-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":61,\"module\":\"\u00abB3-A11\u00bb.synthesis.Whole\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 61,
+        "module": "\u00abB3-A11\u00bb.synthesis.Whole"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/State.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.State",
+      "sha256": "435c5ddbe90bf60028f737d6a0cbfefc7550aea2ff883043e2d109d83874153e",
+      "exit": 0,
+      "log": "df0bae796d2aaf41.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "df0bae796d2aaf41-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":14,\"module\":\"\u00abB3-A11\u00bb.synthesis.State\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 14,
+        "module": "\u00abB3-A11\u00bb.synthesis.State"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.critic.Critic",
+      "sha256": "b762271d06352331b06156f69efe9e8d103a6eb2afe75e822d09b9ac9d7aa2f2",
+      "exit": 0,
+      "log": "f51cadd45bb1c97b.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "f51cadd45bb1c97b-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":102,\"module\":\"\u00abB3-A11\u00bb.synthesis.critic.Critic\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 102,
+        "module": "\u00abB3-A11\u00bb.synthesis.critic.Critic"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "module": "Synthesis",
+      "sha256": "e9e130f9e623f48ea444a978c0fb31f9c4ac79f9d0ffc2a60ea481e0b8c00156",
+      "exit": 0,
+      "log": "38ce006592f1ac76.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "38ce006592f1ac76-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":2,\"module\":\"Synthesis\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-y_hi7dj2/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 2,
+        "module": "Synthesis"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Passage.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Passage",
+      "sha256": "442f26817234b76ebd98a8b2aeddb99aa09f6047e457dea05abe9c3226778966",
+      "exit": 0,
+      "log": "58eebd174e27fd79.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Whole.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "58eebd174e27fd79-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":58,\"module\":\"\u00abB3-A11\u00bb.synthesis.Passage\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-ju6zdrjx/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 58,
+        "module": "\u00abB3-A11\u00bb.synthesis.Passage"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Revision.lean",
+      "module": "\u00abB3-A10\u00bb.histories.Revision",
+      "sha256": "17c741ebbc54ca2fa7d1e54cfaf4c9ee9b54f050171d32541144be6c014dd9bd",
+      "exit": 0,
+      "log": "53e4688cb511885a.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Whole.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 22,
+            "line": 113
+          },
+          "fileName": "/tmp/research-lean-ju6zdrjx/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 15,
+            "line": 113
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Function.update_of_ne (show (1 : Fin 2) \u2260 0 by decide)\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 88,
+            "line": 421
+          },
+          "fileName": "/tmp/research-lean-ju6zdrjx/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 34,
+            "line": 421
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 22,
+            "line": 113
+          },
+          "fileName": "/tmp/research-lean-ju6zdrjx/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 15,
+            "line": 113
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Function.update_of_ne (show (1 : Fin 2) \u2260 0 by decide)\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 88,
+            "line": 421
+          },
+          "fileName": "/tmp/research-lean-ju6zdrjx/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 34,
+            "line": 421
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "53e4688cb511885a-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":195,\"module\":\"\u00abB3-A10\u00bb.histories.Revision\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-ju6zdrjx/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 195,
+        "module": "\u00abB3-A10\u00bb.histories.Revision"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Retention.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Retention",
+      "sha256": "d94eafb2e5996ea3b30ec6a9dfdac44ff88b379dd96237cbd56d75fea899c058",
+      "exit": 0,
+      "log": "1acb9d5d311a42b5.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Whole.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "1acb9d5d311a42b5-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":72,\"module\":\"\u00abB3-A11\u00bb.synthesis.Retention\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-ju6zdrjx/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 72,
+        "module": "\u00abB3-A11\u00bb.synthesis.Retention"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Interfaces",
+      "sha256": "4a1cb16aad33dc7907ebcf97fa40a1635868460efa2e61ff9806909bc25fd54c",
+      "exit": 0,
+      "log": "eed98115f98a4741.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Whole.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "eed98115f98a4741-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":126,\"module\":\"\u00abB3-A11\u00bb.synthesis.Interfaces\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-ju6zdrjx/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 126,
+        "module": "\u00abB3-A11\u00bb.synthesis.Interfaces"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Whole.lean",
+      "module": "Whole",
+      "sha256": "263a6b7494dc5aa3eba422f35b09c44a7ca53544e9263e4b1bf17818fa641c8f",
+      "exit": 0,
+      "log": "12792eef892e0f49.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/Whole.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "12792eef892e0f49-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":61,\"module\":\"Whole\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-ju6zdrjx/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 61,
+        "module": "Whole"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Passage.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Passage",
+      "sha256": "442f26817234b76ebd98a8b2aeddb99aa09f6047e457dea05abe9c3226778966",
+      "exit": 0,
+      "log": "1730ba642854e9ac.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "1730ba642854e9ac-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":58,\"module\":\"\u00abB3-A11\u00bb.synthesis.Passage\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-7naa8dvi/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 58,
+        "module": "\u00abB3-A11\u00bb.synthesis.Passage"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Revision.lean",
+      "module": "\u00abB3-A10\u00bb.histories.Revision",
+      "sha256": "17c741ebbc54ca2fa7d1e54cfaf4c9ee9b54f050171d32541144be6c014dd9bd",
+      "exit": 0,
+      "log": "bd0d609f4295e9ba.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 22,
+            "line": 113
+          },
+          "fileName": "/tmp/research-lean-7naa8dvi/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 15,
+            "line": 113
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Function.update_of_ne (show (1 : Fin 2) \u2260 0 by decide)\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 88,
+            "line": 421
+          },
+          "fileName": "/tmp/research-lean-7naa8dvi/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 34,
+            "line": 421
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 22,
+            "line": 113
+          },
+          "fileName": "/tmp/research-lean-7naa8dvi/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 15,
+            "line": 113
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Function.update_of_ne (show (1 : Fin 2) \u2260 0 by decide)\n\nHint: Omit it from the simp argument list.\n  [apply] simp [h]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 88,
+            "line": 421
+          },
+          "fileName": "/tmp/research-lean-7naa8dvi/B3-A10/histories/Revision.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 34,
+            "line": 421
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "bd0d609f4295e9ba-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":195,\"module\":\"\u00abB3-A10\u00bb.histories.Revision\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-7naa8dvi/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 195,
+        "module": "\u00abB3-A10\u00bb.histories.Revision"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Retention.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Retention",
+      "sha256": "d94eafb2e5996ea3b30ec6a9dfdac44ff88b379dd96237cbd56d75fea899c058",
+      "exit": 0,
+      "log": "f1a3d7e194298a62.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "f1a3d7e194298a62-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":72,\"module\":\"\u00abB3-A11\u00bb.synthesis.Retention\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-7naa8dvi/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 72,
+        "module": "\u00abB3-A11\u00bb.synthesis.Retention"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Interfaces",
+      "sha256": "4a1cb16aad33dc7907ebcf97fa40a1635868460efa2e61ff9806909bc25fd54c",
+      "exit": 0,
+      "log": "c7d74b9fad9736a1.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "c7d74b9fad9736a1-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":126,\"module\":\"\u00abB3-A11\u00bb.synthesis.Interfaces\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-7naa8dvi/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 126,
+        "module": "\u00abB3-A11\u00bb.synthesis.Interfaces"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Whole.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Whole",
+      "sha256": "263a6b7494dc5aa3eba422f35b09c44a7ca53544e9263e4b1bf17818fa641c8f",
+      "exit": 0,
+      "log": "15ed5aeae17f9f52.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "15ed5aeae17f9f52-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":61,\"module\":\"\u00abB3-A11\u00bb.synthesis.Whole\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-7naa8dvi/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 61,
+        "module": "\u00abB3-A11\u00bb.synthesis.Whole"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A08/organized/Formation.lean",
+      "module": "\u00abB3-A08\u00bb.organized.Formation",
+      "sha256": "acdf99178c4ca566fc39554f337dfa505ee7bd2edc24b8c030ef04844e5049ec",
+      "exit": 0,
+      "log": "d370389f4c4f22c6.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 69,
+            "line": 104
+          },
+          "fileName": "/tmp/research-lean-7naa8dvi/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 53,
+            "line": 104
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 46,
+            "line": 149
+          },
+          "fileName": "/tmp/research-lean-7naa8dvi/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 45,
+            "line": 149
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 29,
+            "line": 266
+          },
+          "fileName": "/tmp/research-lean-7naa8dvi/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 28,
+            "line": 266
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 69,
+            "line": 104
+          },
+          "fileName": "/tmp/research-lean-7naa8dvi/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 53,
+            "line": 104
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 46,
+            "line": 149
+          },
+          "fileName": "/tmp/research-lean-7naa8dvi/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 45,
+            "line": 149
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 29,
+            "line": 266
+          },
+          "fileName": "/tmp/research-lean-7naa8dvi/B3-A08/organized/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 28,
+            "line": 266
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "d370389f4c4f22c6-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":73,\"module\":\"\u00abB3-A08\u00bb.organized.Formation\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-7naa8dvi/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 73,
+        "module": "\u00abB3-A08\u00bb.organized.Formation"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Runs.lean",
+      "module": "Runs",
+      "sha256": "37a9fcb707d4f1d6e6ac0ee37b1435b2b25f74f2375992bae6e20988e68eed8c",
+      "exit": 0,
+      "log": "c591302c6a42813b.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "c591302c6a42813b-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":109,\"module\":\"Runs\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-7naa8dvi/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 109,
+        "module": "Runs"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Joint.lean",
+      "module": "Joint",
+      "sha256": "aea5f177dd5a76f089d3ea00e09e928f2551fa3c1a67070a99d8fd33be7a7edc",
+      "exit": 0,
+      "log": "8af420d4dba2864f.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "8af420d4dba2864f-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":41,\"module\":\"Joint\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-7naa8dvi/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 41,
+        "module": "Joint"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Ladder.lean",
+      "module": "\u00abB3-A10\u00bb.histories.Ladder",
+      "sha256": "35a0f8c50b789a3daffd3d81998b27a73b9761d70e409e1ee786045917def947",
+      "exit": 0,
+      "log": "fbcb72695e900930.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "fbcb72695e900930-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":105,\"module\":\"\u00abB3-A10\u00bb.histories.Ladder\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-7naa8dvi/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 105,
+        "module": "\u00abB3-A10\u00bb.histories.Ladder"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+      "module": "\u00abB3-A11\u00bb.synthesis.Formation",
+      "sha256": "8d498b7619acf7a3c21970ec67a2c0027263a060e45a2fde4878f1a130d3bfa1",
+      "exit": 0,
+      "log": "8555111ec210db26.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "8555111ec210db26-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":23,\"module\":\"\u00abB3-A11\u00bb.synthesis.Formation\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-7naa8dvi/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 23,
+        "module": "\u00abB3-A11\u00bb.synthesis.Formation"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "module": "Critic",
+      "sha256": "b762271d06352331b06156f69efe9e8d103a6eb2afe75e822d09b9ac9d7aa2f2",
+      "exit": 0,
+      "log": "53c8a7a0408eb5c3.log",
+      "entry_point": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "53c8a7a0408eb5c3-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":102,\"module\":\"Critic\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-7naa8dvi/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 102,
+        "module": "Critic"
+      }
+    }
+  ],
+  "foundation_recheck": {
+    "runtime": "CascadeRuntime-1.1.0-candidate-r2",
+    "lean": {
+      "bin": "/home/runner/work/_temp/cascade-research/runtime-home/toolchains/lean-4.35.0-linux/bin",
+      "ok": true,
+      "reasons": [],
+      "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "target": "x86_64-unknown-linux-gnu",
+      "provenance": "official-release-identity",
+      "source": "runtime home"
+    },
+    "ok": true,
+    "project": {
+      "project": "/home/runner/work/_temp/cascade-research/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source/NATIVE/LEAN",
+      "n_root": "/home/runner/work/_temp/cascade-research/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source",
+      "n_files_checked": 372,
+      "n_bad": [],
+      "n_unlisted": [],
+      "pins": "equal to lock"
+    },
+    "packages": {
+      "mathlib": "ok",
+      "plausible": "ok",
+      "LeanSearchClient": "ok",
+      "importGraph": "ok",
+      "proofwidgets": "ok",
+      "aesop": "ok",
+      "Qq": "ok",
+      "batteries": "ok",
+      "Cli": "ok"
+    },
+    "n_cache_stamp_ok": true,
+    "lake_no_build": {
+      "exit": 0,
+      "secs": 0.82,
+      "tail": "] replacements, each a kernel-checked equality: [Cascade.Org.wellFormed \u21a6 Cascade.Org.wellFormedFast (Cascade.Org.wellFormed_eq_fast),\n Cascade.FinHigraph.acyclicCheck \u21a6 Cascade.FinHigraph.acyclicFast (Cascade.FinHigraph.acyclicCheck_eq_fast),\n Cascade.FinHigraph.disjointSource \u21a6 Cascade.FinHigraph.disjointSourceFast (Cascade.FinHigraph.disjointSource_eq_fast)]\nAll targets up-to-date (2502 jobs).\n"
+    }
+  }
+}
