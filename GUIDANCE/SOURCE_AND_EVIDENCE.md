@@ -21,7 +21,7 @@ Stable sources make comparison and reproduction possible. Phase A can still reve
 
 A branch can move; a commit identifies a source state. Archive digests identify delivered bytes, and native manifests identify their payloads. Preserve these identities and existing qualifications when citing, comparing or rebuilding results. Source-dependent caches, directories and traces belong to the source and toolchain that produced them; a matching name alone does not establish compatibility.
 
-The [CL-04 source-tree proposal](../COMMISSIONS/CL-04/SOURCE_TREE.md) records an identity-preserving import experiment. It is historical evidence, not a claim that an editable integrated tree has replaced the adopted archives. Source selection remains explicit in `VERSIONS.json` and the N-r2 lock.
+The adopted archives are retained under `sources/`. Source selection is explicit in `VERSIONS.json` and the N-r2 lock.
 
 ## What the evidence establishes
 

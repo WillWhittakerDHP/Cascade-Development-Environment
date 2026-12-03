@@ -2,7 +2,7 @@
 
 [Repository front door](../README.md) · [Phase B](PHASE_B.md) · [Explaining results](README.md#explaining-results)
 
-Phase A gives a substantial question room to develop. Investigate competing interpretations, learn relevant theories, build connected Lean mathematics, follow unexpected relationships and let the findings change the question. An ambitious construction, a useful counterexample, a failed analogy and a better formulation can each advance understanding. These notes offer ways to do that work; their order is not a research sequence.
+Phase A gives a substantial question room to develop. Investigate competing interpretations, explore independent case-bank draws, learn relevant theories, build connected Lean mathematics, follow unexpected relationships and let the findings change the question. An ambitious construction, a useful counterexample, a failed analogy and a better formulation can each advance understanding. These notes offer ways to do that work; their order is not a research sequence.
 
 ## Start from the question's full meaning
 
@@ -38,17 +38,19 @@ A missing instrument may justify an isolated [Lab extension](../CascadeLab/PROCE
 
 Independent contributors can pursue substantial rival accounts, learn different theories, examine inheritance or challenge interpretations. Give them enough of the question and source to form their own view. Separate contexts are valuable when independence can change what is noticed. There are no standing positions or required numbers of reviewers. A critic can develop new mathematics, agree with a result, or show that the framing itself needs to change.
 
-## Original records and independent case-family discrimination
+<a id="original-records-and-independent-case-family-discrimination"></a>
 
-Random case families help us escape the peculiarities of a repeatedly worked example. Use them to investigate meaning and applicability, to challenge an encoding, and to discover questions the current model does not invite us to ask. Investigators and critics may draw their own families; a second reading of the same cases offers a different kind of comparison.
+## Explore with independent case-bank draws
 
-Decide what question or claim the cases will examine before opening them. Use the original Gen 9 population and sampler, with the available exposure and eligibility information. Four or five families across domains has been a useful starting batch. Choose the amount and kind of further comparison for what it can teach; this is not a quota, a release threshold or a prerequisite for doing Lean mathematics.
+Independent random draws from the case bank are one of Phase A's primary research tools and are strongly encouraged throughout exploration. Use them while forming questions, developing rival interpretations and building mathematics. They help us escape the peculiarities of a repeatedly worked example, expose assumptions, discover distinctions and encounter questions the current model does not invite us to ask. Return to fresh families as the ideas develop. Encourage independent contributors and critics to draw their own families and form their own readings; a second reading of shared cases offers a different kind of comparison.
+
+Bring a neutral exploratory question or a provisional interpretation to a draw, and let what you encounter change it. When testing a particular claim, write it down before opening the cases so the comparison remains intelligible. Use the original Gen 9 population and sampler, with the available exposure and eligibility information. A varied handful of families across domains can be a useful start; choose further draws for what they can teach. Drawing is strongly encouraged advice, not a requirement: there is no quota, fixed sequence or condition of proceeding with the mathematics.
 
 Let a reader encounter the original descriptions and neutral questions before the proposed encoding and its answers. Compare three things: what the record warrants, what the formalization adds, and what Cascade returns. Laws, identity assumptions, completeness, intended meanings and candidate families may be doing work that a matching verdict conceals. Preserve inconvenient, inconclusive and inapplicable cases. A case that changes the account becomes a regression; different eligible families can then challenge the repair.
 
 Generated mathematical examples and native regressions remain useful alongside original cases. They answer different questions and do not become independent population draws. Avoid selecting or redrawing until the answer is favorable. Keep enough source, sampler and exposure information to describe the comparison honestly.
 
-The sampler is public; the narratives and real ledger are in [protected storage](../ledger/README.md). Existing tools support private reader packets, isolated branches and reconciliation. Incomplete history limits claims of freshness, and unavailable access means that comparison remains unperformed. Neither condition determines the course of the mathematical investigation. Tool fields and ledger checks support reproducibility rather than assigning research roles.
+The sampler is public; the narratives and real ledger are in [protected storage](../ledger/README.md). Existing tools support private reader packets, isolated branches and reconciliation. The bank guide explains access, sampling and exposure records. If access is unavailable, say so and keep the comparison open while pursuing the mathematics available to the investigation. Describe independence and freshness in light of the actual exposure information.
 
 ## Keep discoveries available
 

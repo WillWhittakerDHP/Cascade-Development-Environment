@@ -1,12 +1,12 @@
 # Protected case bank and portable ledger
 
-The original Gen 9 sampler is available in [CascadeLab](../CascadeLab/INPUTS/bank_sampler/README.md). Case narratives, opened stages, reader packets and the real exposure ledger are protected material. They are kept outside this public repository, its releases and workflow logs. [Phase A advice](../GUIDANCE/PHASE_A.md#original-records-and-independent-case-family-discrimination) explains the research purpose of independent draws.
+The original Gen 9 sampler is available in [CascadeLab](../CascadeLab/INPUTS/bank_sampler/README.md). Case narratives, opened stages, reader packets and the real exposure ledger are protected material. They are kept outside this public repository, its releases and workflow logs. [Phase A advice](../GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) explains how independent draws support exploration and discovery; they are strongly encouraged in Phase A and remain useful in Phase B.
 
 ## Where the material lives
 
-The Google Drive folder **Cascade Protected Ledger Store (restricted)** holds the frozen companion, returned snapshots and `CURRENT_HEAD.txt`. The companion is named `Cascade_Gen9_Case_Bank_Companion.zip`. The [preserved deposit record](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/c9270eb5f3c9a7c6632814ccd73c17913af4bc87/ledger/README.md) reports download, comparison with the source bytes and validation with the ledger snapshot. The earlier [CL-04 closeout](../COMMISSIONS/CL-04/CLOSEOUT.md) records the synthetic transfer tests.
+The Google Drive folder **Cascade Protected Ledger Store (restricted)** holds the frozen companion, returned snapshots and `CURRENT_HEAD.txt`. The companion is named `Cascade_Gen9_Case_Bank_Companion.zip`.
 
-`CURRENT_HEAD.txt` records the authoritative snapshot, its external head digest and any designated writer. The external checkpoint matters because a hash chain alone cannot authenticate a wholly rehashed replacement. Existing access to the protected material can be used directly; the repository is not its download location. A package's existence or a successful synthetic test does not establish that a particular researcher has received the real bank and usable history.
+`CURRENT_HEAD.txt` records the authoritative snapshot, its external head digest and any designated writer. The external checkpoint matters because a hash chain alone cannot authenticate a wholly rehashed replacement. Existing access to the protected material can be used directly; the repository is not its download location. A working session needs the actual archive, snapshot and checkpoint accessible in that session.
 
 Use the actual supplied archive, snapshot and checkpoint for a session. No reconstruction from remembered examples can substitute for them. Keep private results and returned exposure information with the protected material.
 
@@ -21,7 +21,7 @@ python3 -I -B CascadeLab/bin/cascadelab bank branch SNAPSHOT.json "$CASCADE_HOME
 python3 -I -B CascadeLab/bin/cascadelab bank status "$CASCADE_HOME/bank-investigation"
 ```
 
-Use `bank branch`, not `bank restore --branch`: in the delivered 1.0.0 CLI, the latter ignores the branch argument and can leave a read-only reference. Branch creation checks the archive and snapshot, preserves prior exposure and establishes an isolated writable history. Branches do not guarantee collision-free selection; their exposures can be reconciled.
+`bank branch` checks the archive and snapshot, preserves prior exposure and establishes an isolated writable history. Branches do not guarantee collision-free selection; their exposures can be reconciled.
 
 The [portable-ledger manual](../CascadeLab/docs/PORTABLE_LEDGER.md) documents registration, sampling, reader packets and recording. `bank --help` gives the delivered interface. Its fields describe the experiment and its provenance, rather than assigning a permanent research role. A blind reader receives original descriptions and neutral questions through a reader packet, separately from the encoder's conclusions.
 
@@ -40,9 +40,7 @@ The designated writer can restore a handed-off snapshot once with `bank restore 
 
 A snapshot exported without `--handoff` restores as a reference copy; use a branch for isolated work. Restoring the same handoff twice can create duplicate authority that the tool reports during reconciliation. Participant names are declarations, not authentication.
 
-## Historical limits
-
-The real deposit was validated without making a draw. Handoff, branch/reconciliation, stale-head refusal and tamper checks were demonstrated with synthetic ledgers; those demonstrations do not establish fresh real-case eligibility.
+## Eligibility and exposure
 
 The recovered history still has gaps around D1/D2 recorder draws, D3 registration/reservations and Mac activity after the November 18 freeze. Current real draws therefore remain exploratory. Missing history is not evidence that a case is unseen. Avoid potentially reserved D3 narratives until eligibility is established; the portable-ledger manual describes importing available history evidence.
 

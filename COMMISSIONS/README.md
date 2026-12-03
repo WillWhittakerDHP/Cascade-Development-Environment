@@ -22,21 +22,12 @@ Use the [stable guides](../GUIDANCE/README.md) for research advice and the [regi
 
 The [A11 source map](B3-A11/SOURCES.md) also identifies the collected A01–A10 source bytes and the preparation's mathematical routes. It remains the source guide for that historical commission, including its scope and verification qualifications.
 
-## Preparation and environment history
+## Preparation and source records
 
 | Material | Source |
 | --- | --- |
 | Book III original questions, Lean and replay | [Preparation guide](../sources/BookIII-preparation/README.md) · [original prose and provenance](../sources/BookIII-preparation/prose/README.md) |
 | Adopted N-r2 comparison foundation | [Identity and adoption receipt](B3-A01/FOUNDATION_LOCK.md) |
-| CL-03 Lab and Runtime adoption | [Adoption](CL-03/ADOPTION.md) · [README deployment brief](CL-03/README_and_Guidance_Deployment_Addendum.md) |
-| CL-04 environment and guidance work | [Closeout](CL-04/CLOSEOUT.md) · [source-tree proposal](CL-04/SOURCE_TREE.md) |
-| Earlier Book III commissioning context | [Historical handoff](BOOK_III_PHASE_A_HANDOFF.md) · [A07–A10 reopening](B3-REOPENED/README.md) |
-| Original environment design | [December 1 README](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/feb0bc74543d0a9bb7d18804b9f7a4216af85247/README.md) |
-
-## Interrupted A11 repair and A12 preparation
-
-The [proposal in PR #43](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/43) and its [exact files](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/eaab711fc7f79a24ea7d045a6d6558f32a4d915d/COMMISSIONS/B3-A11/repair-proposal) preserve the diagnostic, proposed repairs and held rewrite. They were unmerged draft material when examined on December 3, 2026. Their coverage checkpoints, mandatory research practices and acceptance matrix were not adopted as current guidance.
-
-The subsequent [cache-build source](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/b3c4b67a8058fa1982d1d8837ce40617147c2e75) produced a [successful build](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/actions/runs/47114132979) and [published N-r2 cache](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/releases/tag/cascade-nr2-foundation-1). That technical output is separate from the research-process proposals. The delivered default setup was not connected to this new bundle; the [environment guide](../GUIDANCE/ENVIRONMENT.md) describes the working routes.
-
-Recovery also found unfinished local A12 commission, register and tooling edits, with no A12 publication receipt or remote commission. Their proposed version changes and source-selection overhaul were not adopted. The original working files were left intact. Will's recovered mathematical questions are preserved in [his proposals](../RESEARCH/BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion) and their existing register homes. This cleanup does not issue A12.
+| CL-03 Lab and Runtime adoption | [Adoption](CL-03/ADOPTION.md) |
+| CL-04 source and tool checks | [Closeout](CL-04/CLOSEOUT.md) |
+| A07–A10 reopened mathematical work | [Questions and sources](B3-REOPENED/README.md) |

@@ -24,7 +24,7 @@ A candidate can reorganize shared mathematics into a coherent library with sensi
 
 Build the exposition around the ideas, constructions and relationships that make the subject intelligible. Explain why a definition is useful and how the assumptions shape the conclusions. Use examples with enough variety to illuminate the distinctions. Diagrams and comparison tables can help a reader see an operation or understand where rival accounts diverge.
 
-Preserve useful conceptual landmarks. Renaming or moving a result should make its meaning or mathematical home clearer. A generalization can be substantial even when the familiar name and exposition remain. The M-to-N experience showed how real mathematical gains can become difficult to recognize when accompanied by unnecessary rearrangement.
+Preserve useful conceptual landmarks. Renaming or moving a result should make its meaning or mathematical home clearer. A generalization can be substantial even when the familiar name and exposition remain.
 
 Keep the narrative readable while making proofs, executable examples and limitations easy to find. Detailed algorithms, benchmarks and declaration maps can live in companions or submodules. A later consumer should be able to understand what a result supplies and what it still needs without reading the development diary. Later applications offer possibilities rather than an assigned agenda for another book.
 
@@ -34,7 +34,7 @@ Independent readers can reconstruct the book's argument, challenge important def
 
 The research register can help ask whether a claimed resolution has its stated scope, whether an upstream prerequisite was quietly assumed, and whether a useful connection was overlooked. Open questions can remain open in a coherent book. An unused opportunity is not a failed requirement, and the register need not be cleared before assembly is worthwhile.
 
-Independent [case-family comparisons](PHASE_A.md#original-records-and-independent-case-family-discrimination) are particularly useful when the assembled account makes claims about original records or a range of applications. A critic's own draw can challenge assumptions that the author's examples did not expose. Shared-case readings, random families, generated examples and Lean regressions contribute different evidence. Preserve the adverse cases and revisit a repair where its meaning changed.
+Independent [case-bank draws](PHASE_A.md#explore-with-independent-case-bank-draws), strongly encouraged throughout Phase A, also help refine and test the assembled account in Phase B. They are particularly useful when it makes claims about original records or a range of applications. A critic's own draw can challenge assumptions that the author's examples did not expose. Shared-case readings, random families, generated examples and Lean regressions contribute different evidence. Preserve the adverse cases and revisit a repair where its meaning changed.
 
 ## Check what the candidate claims
 
