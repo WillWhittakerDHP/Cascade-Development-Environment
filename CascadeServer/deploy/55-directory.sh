@@ -19,12 +19,12 @@ import sys, os
 from pathlib import Path
 proj, out = Path(sys.argv[1]), Path(sys.argv[2])
 mods = []
-for d, dirs, names in os.walk(proj):
-    dirs[:] = [x for x in dirs if x not in (".lake", "scripts", "bench")]
+lib = proj / ".lake" / "build" / "lib" / "lean"       # exactly what the build compiled
+for d, dirs, names in os.walk(lib):
     for n in names:
-        if n.endswith(".lean"):
-            rel = (Path(d) / n).relative_to(proj).with_suffix("")
-            if rel.parts[0] in ("Main", "Docs", "lakefile") or len(rel.parts) == 0:
+        if n.endswith(".olean"):
+            rel = (Path(d) / n).relative_to(lib).with_suffix("")
+            if rel.parts[0] in ("Main", "Docs", "bench"):   # executable roots define `main`
                 continue
             mods.append(".".join(rel.parts))
 own = sorted(mods)
