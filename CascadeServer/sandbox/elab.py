@@ -63,7 +63,10 @@ def elaborate(targets, files):
         rows = []
         t0 = time.time()
         try:
-            rl.compile_target(WORK, t, files, FOUNDATION, env, logs, rows)
+            if Path(t).stem.endswith("_INVERTED"):      # liveness control: must fail at its inverted #guard
+                rows.append(rl.inverted_control(WORK, t, files, FOUNDATION, env, logs))
+            else:
+                rl.compile_target(WORK, t, files, FOUNDATION, env, logs, rows)
         except rl.Refused as e:
             report["ok"] = False
             rows.append({"entry_point": t, "refused": str(e)[-4000:]})

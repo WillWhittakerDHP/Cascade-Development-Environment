@@ -1,5 +1,20 @@
 # CascadeLab changes
 
+## 1.1.0 — the living case bank (2026-12-03; candidate, Owner adoption pending)
+
+The Gen 9 bank becomes a living collection. The starting state is the Gen 9 companion and the current ledger; case IDs, families, original wording, corrections and exposure history are preserved. Every change still runs through the ORIGINAL sampler (`add`, `open-case`, `note-use`, `select`, `open-batch`), under the portable ledger's journal and hash chain. Nothing in the 1.0.0 instruments or in any mathematical meaning changed.
+
+- **Everyday commands** (`bank/everyday.py`; `cascadelab bank` lists them): `draw families N`, `open ID`, `add` (alone: the authoring brief; with a JSON case: save it and return the new ID), `note`, `flag`, `retire`, `exposure`, `status`. They use the research server's authoritative bank when `CASCADE_LAB_URL`/`CASCADE_LAB_TOKEN` are set, or a local working directory through `CASCADELAB_BANK_WD`. The lower-level ledger commands are unchanged (`cascadelab bank --help-ledger`).
+- **Operations** (`bank/living.py`):
+  - A new family, a sibling in an existing family, or a correction (`corrects`, which keeps its family). IDs are assigned by the bank; optional fields are never backfilled. Authoring is recorded as the author's exposure.
+  - Single-case openings store exactly what was shown, with its digest in the ledger.
+  - Retirement withdraws a case and its correction chain from future draws; the case stays openable.
+  - Flags are recorded in the ledger. Exposure reports list known uses, flags, corrections and the ledger's unresolved history.
+  - Draws are stratified by `domains` when feasible, and otherwise unstratified; the strategy is recorded.
+- **Ledger** (`bank/workflow.py`): single-case openings, outside uses and authoring now exclude their family from evaluation draws. Interrupted additions are recovered like other mutations.
+- **Snapshots** (`bank/portable.py`): a snapshot of a grown bank records its added cases by digest. Their texts travel with the protected artifacts (`added_cases.json`); `validate-snapshot` and `restore` take `--protected`. `use` is portable, so retirement survives snapshots. Single-case views are protected artifacts.
+- Tests: `LivingBank` (4 tests).
+
 ## 1.0.0 — adopted (2026-12-01)
 
 The Owner formally adopted CascadeLab and CascadeRuntime on 2026-12-01 and set both to 1.0.0. CascadeLab 1.0.0 is

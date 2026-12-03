@@ -120,6 +120,54 @@ async def op_bank_draw(families: int, commission: str, participant_id: str, purp
     return res
 
 
+async def bank_call(path, body):
+    C.require(me(), "bank")
+    code, res = await C.bank_request("POST", path, body)
+    if code != 200:
+        raise C.GatewayError(f"bank refused ({code}): {res.get('error')}")
+    return res
+
+
+def rid(request_id, op):
+    return request_id or f"{op}-{me().name[:12]}-{uuid.uuid4().hex[:16]}"
+
+
+async def op_bank_add(case: dict | None = None, participant_id: str = "claude", request_id: str | None = None):
+    if not case:
+        return await bank_call("/brief", {})
+    r = rid(request_id, "add")
+    return dict(await bank_call("/add", {"request_id": r, "case": case, "participant_id": participant_id}),
+                request_id_to_retry_with=r)
+
+
+async def op_bank_open(case_id: str, reason: str, participant_id: str = "claude", commission: str | None = None,
+                       purpose: str | None = None, request_id: str | None = None):
+    r = rid(request_id, "open")
+    return dict(await bank_call("/open", {"request_id": r, "case_id": case_id, "reason": reason, "participant_id":
+                                          participant_id, "commission": commission, "purpose": purpose}),
+                request_id_to_retry_with=r)
+
+
+async def op_bank_note(case_id: str, commission: str, purpose: str, participant_id: str = "claude",
+                       reference: str | None = None, request_id: str | None = None):
+    return await bank_call("/note", {"request_id": rid(request_id, "note"), "case_id": case_id, "commission": commission,
+                                     "purpose": purpose, "participant_id": participant_id, "reference": reference})
+
+
+async def op_bank_flag(case_id: str, text: str, participant_id: str = "claude", request_id: str | None = None):
+    return await bank_call("/flag", {"request_id": rid(request_id, "flag"), "case_id": case_id, "text": text,
+                                     "participant_id": participant_id})
+
+
+async def op_bank_retire(case_id: str, reason: str, participant_id: str = "claude", request_id: str | None = None):
+    return await bank_call("/retire", {"request_id": rid(request_id, "retire"), "case_id": case_id, "reason": reason,
+                                       "participant_id": participant_id})
+
+
+async def op_bank_exposure(ids: list[str] | None = None):
+    return await bank_call("/exposure", {"ids": ids or []})
+
+
 async def op_bank_status():
     C.require(me(), "bank")
     code, res = await C.bank_request("GET", "/status")
@@ -138,7 +186,8 @@ mcp = MCPServer("cascade-lab", instructions=(
     "Cascade's persistent mathematical laboratory. Start with lab_status, then workspace_create (or "
     "workspace_list to resume). Edit with file_write, elaborate with lean_check, interact with Lean through "
     "beam (Lean Beam operations; list them with beam_tools), search inherited mathematics with decl_lookup, "
-    "run CascadeLab with lab, and request independent case-bank draws with bank_draw. Nothing is published "
+    "run CascadeLab with lab, and use the living case bank: bank_draw (independent family draws), bank_open, "
+    "bank_add (call empty for the authoring brief), bank_note, bank_flag, bank_retire, bank_exposure. Nothing is published "
     "until workspace_publish. Checks are fresh elaboration against a cached, source-bound foundation build."),
     version="1.0.0")
 
@@ -275,6 +324,47 @@ async def bank_draw(families: int, commission: str, participant_id: str, purpose
 
 
 @mcp.tool()
+async def bank_add(case: dict | None = None, participant_id: str = "claude", request_id: str | None = None) -> dict:
+    """Add a case to the living bank. Call with no case to get the authoring brief. With a case
+    ({"original": …, optional "family" for a sibling, "corrects" for a correction, labels and any optional
+    fields}) it is saved and its new ID returned. Authoring is recorded as your exposure."""
+    return await op_bank_add(case, participant_id, request_id)
+
+
+@mcp.tool()
+async def bank_open(case_id: str, reason: str, participant_id: str = "claude", commission: str | None = None,
+                    purpose: str | None = None, request_id: str | None = None) -> dict:
+    """Open a known case (regression, rereading, comparison). The opening and exactly what was shown are recorded."""
+    return await op_bank_open(case_id, reason, participant_id, commission, purpose, request_id)
+
+
+@mcp.tool()
+async def bank_note(case_id: str, commission: str, purpose: str, participant_id: str = "claude",
+                    reference: str | None = None, request_id: str | None = None) -> dict:
+    """Record a use of a case that happened outside the bank (e.g. seen in another investigation)."""
+    return await op_bank_note(case_id, commission, purpose, participant_id, reference, request_id)
+
+
+@mcp.tool()
+async def bank_flag(case_id: str, text: str, participant_id: str = "claude", request_id: str | None = None) -> dict:
+    """Flag a flaw in a case (it stays drawable; correct or retire it if it should not be)."""
+    return await op_bank_flag(case_id, text, participant_id, request_id)
+
+
+@mcp.tool()
+async def bank_retire(case_id: str, reason: str, participant_id: str = "claude", request_id: str | None = None) -> dict:
+    """Withdraw a case and its correction chain from future draws; it stays openable for earlier investigations."""
+    return await op_bank_retire(case_id, reason, participant_id, request_id)
+
+
+@mcp.tool()
+async def bank_exposure(ids: list[str] | None = None) -> dict:
+    """Known exposure for case IDs or families (openings, draws, outside uses, flags, retirement, corrections) and
+    the ledger's unresolved history; with no ids, a whole-bank summary. Missing history is not evidence of 'unseen'."""
+    return await op_bank_exposure(ids)
+
+
+@mcp.tool()
 async def bank_status() -> dict:
     """Ledger head, event count, open batches and unresolved history (no narratives)."""
     return await op_bank_status()
@@ -302,6 +392,8 @@ REST = {
     "sync": (lambda workspace: C.sync_from_remote(me(), workspace), False),
     "job_cancel": (lambda job: (C.require(me(), "research"), C.cancel_job(job))[1], True),
     "bank_draw": (op_bank_draw, True), "bank_status": (op_bank_status, True), "bank_close": (op_bank_close, True),
+    "bank_add": (op_bank_add, True), "bank_open": (op_bank_open, True), "bank_note": (op_bank_note, True),
+    "bank_flag": (op_bank_flag, True), "bank_retire": (op_bank_retire, True), "bank_exposure": (op_bank_exposure, True),
 }
 
 

@@ -2,9 +2,19 @@
 
 The original Gen 9 sampler is available in [CascadeLab](../CascadeLab/INPUTS/bank_sampler/README.md). Case narratives, opened stages, reader packets and the real exposure ledger are protected material. They are kept outside this public repository, its releases and workflow logs. [Phase A advice](../GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) explains how independent draws support exploration and discovery; they are strongly encouraged in Phase A and remain useful in Phase B.
 
-## The sampling service
+## The living bank
 
-On the research server, the case bank is a service. `bank_draw` (MCP) or `cascade-lab bank draw` (CLI) runs the original sampler against the authoritative ledger, records the draw, and returns only the reader packet and provenance. Researchers never hold the population, operate the sampler, issue checkpoints or administer the ledger. The service is the single canonical writer, independent of Cascade's mathematical versions. Its encrypted backups carry the ledger head as an external checkpoint. The branch workflow below remains for sessions that hold protected inputs directly.
+The case bank is a living collection on the research server. It started from the Gen 9 companion and the ledger, and keeps their case IDs, families, original wording, corrections and exposure history. `cascadelab bank` lists everything a session needs:
+
+```sh
+cascadelab bank draw families 5            # independent family draw: reader packet + provenance
+cascadelab bank open ID --reason "…"       # a known case, for a regression, rereading or comparison
+cascadelab bank add                        # the authoring brief; `bank add case.json` saves a case
+cascadelab bank note ID --commission C --purpose "…"   # a use that happened elsewhere
+cascadelab bank flag ID "…"  ·  bank retire ID --reason "…"  ·  bank exposure [ID …]  ·  bank status
+```
+
+With `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN` set, these commands use the server's authoritative bank. The same operations are MCP tools (`bank_draw`, `bank_open`, `bank_add`, …). Every change runs through the original sampler under the hash-chained ledger, and what a reader was shown is kept so it can be recovered exactly. A correction is a new case that `corrects` an earlier one. A retired case leaves future draws and stays openable. The service is the single canonical writer, independent of Cascade's mathematical versions; its encrypted backups carry the ledger head as an external checkpoint. The lower-level commands below remain for isolated branches and recovery (`cascadelab bank --help-ledger`).
 
 ## Where the material lives
 
