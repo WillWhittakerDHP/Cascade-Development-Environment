@@ -15,6 +15,8 @@ set -euo pipefail
 . /etc/cascade/server.env 2>/dev/null || true
 BANK=/srv/cascade-bank; ROOT=/srv/cascade; KEEP=${CASCADE_BACKUP_KEEP:-60}
 REPO_DIR=/var/lib/cascade-backup/repo; RCPT=/etc/cascade/backup-recipients; ID=/etc/cascade/secrets/backup-age-key
+AGE=/usr/local/bin/age; [ -x $AGE ] || AGE=age
+IDS=(-i "$ID"); [ -f "$ID-classic" ] && IDS+=(-i "$ID-classic")
 KEY=/etc/cascade/secrets/backup-deploy-key
 lab() { sudo -u cascade-bank env HOME=$BANK python3 -I -B /opt/cascade/bank-lab/bin/cascadelab "$@"; }
 log() { echo "[cascade-backup] $*"; }
@@ -33,7 +35,7 @@ seal() {  # seal SRC_DIR NAME → $REPO_DIR/NAME/<stamp>.tar.zst.age
   local src=$1 name=$2 stamp; stamp=$(date -u +%Y%m%dT%H%M%SZ)
   [ -s "$RCPT" ] || { log "no recipients in $RCPT"; exit 1; }
   install -d -m 700 "$REPO_DIR/$name"
-  tar -C "$src" -cf - . | zstd -q -19 | age -R "$RCPT" > "$REPO_DIR/$name/$stamp.tar.zst.age"
+  tar -C "$src" -cf - . | zstd -q -19 | $AGE -R "$RCPT" > "$REPO_DIR/$name/$stamp.tar.zst.age"
   ls -1t "$REPO_DIR/$name"/*.age | tail -n +$((KEEP + 1)) | xargs -r rm -f
   echo "$REPO_DIR/$name/$stamp.tar.zst.age"
 }
@@ -75,7 +77,7 @@ run() {
 verify() {
   f=$(ls -1t "$REPO_DIR"/bank/*.age | head -1); want=$(awk '/^head/{print $2}' "$REPO_DIR/HEAD.txt")
   s=$(sudo -u cascade-bank mktemp -d); trap 'rm -rf "$s"' EXIT
-  age -d -i "$ID" "$f" | zstd -dq | sudo -u cascade-bank tar -C "$s" -xf -
+  $AGE -d "${IDS[@]}" "$f" | zstd -dq | sudo -u cascade-bank tar -C "$s" -xf -
   lab bank validate-snapshot "$s/snapshot.json" --trust "$want" --protected "$s/protected" >/dev/null
   lab bank restore "$s/snapshot.json" "$s/restored" --trust "$want" --protected "$s/protected" >/dev/null
   got=$(lab bank status "$s/restored" | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('head') or d.get('chain',{}).get('head',''))")
