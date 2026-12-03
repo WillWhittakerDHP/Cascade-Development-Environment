@@ -14,7 +14,7 @@ Start with the commission you were given and the advice for its phase. Follow th
 | Adopted Books I–II and their exact source identities | [Sources and evidence](GUIDANCE/SOURCE_AND_EVIDENCE.md) |
 | Reusable research instruments and their actual capabilities | [CascadeLab](CascadeLab/START_HERE.md) · [capability directory](CascadeLab/CAPABILITIES.md) |
 | Lean, Mathlib, source selection, setup and verification | [Environment guide](GUIDANCE/ENVIRONMENT.md) · [CascadeRuntime](CascadeRuntime/START_HERE.md) |
-| Independent cases and protected bank access | [Case-draw advice](GUIDANCE/PHASE_A.md#original-records-and-independent-case-family-discrimination) · [bank and ledger](ledger/README.md) |
+| Independent case-bank draws, especially for Phase A exploration | [Case-draw advice](GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) · [bank and ledger](ledger/README.md) |
 | Mathematical discussion and commissioning with ChatGPT | [ChatGPT companion](GUIDANCE/CHATGPT.md) |
 | Explaining returns and reviews | [Response advice](GUIDANCE/README.md#explaining-results) |
 | Particular assignments, earlier returns and historical receipts | [Commissions and research history](COMMISSIONS/README.md) |

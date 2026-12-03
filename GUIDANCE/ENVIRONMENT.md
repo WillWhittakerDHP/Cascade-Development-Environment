@@ -64,7 +64,7 @@ exit 0
 
 The setup script downloads the public runtime assets; no secret is needed for that route. If setup is unavailable, in-session provisioning remains available. The [SessionStart hook](../.claude/settings.json) checks the default source and runtime on arrival. This prepares original N; Book III still uses the explicit N-r2 research path above.
 
-The setup phase was observed without proxy credentials. If public asset access becomes unavailable, the recorded fallback is authenticated in-session retrieval. Claude's GitHub proxy also refused tag/release publication in the original deployment; that observation is preserved in the historical evidence below, rather than treated as a permanent statement about every environment.
+If public asset access is unavailable, authenticated in-session retrieval is an alternative.
 
 ## What verification checks
 
@@ -77,10 +77,8 @@ The setup phase was observed without proxy credentials. If public asset access b
 
 Research runs on PRs to `main` or `research/**`, pushes to `verify/research/**`, and manual dispatch. Runtime preparation occurs only for selected research Lean. Routine integration has path filters for its source and tooling. Canonical verification runs by manual dispatch or a push to `verify/canonical/**`. Original-N session equivalents are `scripts/cascade-verify.sh routine` and `scripts/cascade-verify.sh release`.
 
-## Deployment status and technical references
+## Runtime resources and tool references
 
-The [additional N-r2 cache published on December 3](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/releases/tag/cascade-nr2-foundation-1) is a separate technical output from the [interrupted repair work](../COMMISSIONS/README.md#interrupted-a11-repair-and-a12-preparation). Its build succeeded, but the unfinished client integration was not adopted. The commands above retain their existing source selection and preparation behavior; the research runner can still repeat provisioning for a full-cache request.
+An [N-r2 foundation cache](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/releases/tag/cascade-nr2-foundation-1) is published, but the delivered setup commands do not yet use that bundle. The commands above retain their existing source selection and preparation behavior; the research runner can still repeat provisioning for a full-cache request.
 
-The [CL-04 closeout](../COMMISSIONS/CL-04/CLOSEOUT.md) records source-bound startup and tool checks. The [preserved deployment table](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/c9270eb5f3c9a7c6632814ccd73c17913af4bc87/GUIDANCE/ENVIRONMENT.md#deployment-status) retains exact early run links, timings, independent cloud-session evidence, setup fallback and runner disk failures. Those are historical observations at the named versions.
-
-For instrument schemas, commands and their limitations, use [Lab capabilities](../CascadeLab/CAPABILITIES.md). Source lookup and inheritance traces are described in the [inheritance guide](../CascadeLab/docs/INHERITANCE_REVIEWER.md). Tool maintenance lives in the [Lab procedure](../CascadeLab/PROCEDURE.md) and [runtime guide](../CascadeRuntime/START_HERE.md); their manifests, locks and build keys identify delivered versions. Those packaged manuals retain their release-era wording. Current advice about research methods and case draws is in the [phase guides](README.md); a historical reference to a standing protocol does not add a compulsory research process. Protected case material and ledger access are described in the [ledger guide](../ledger/README.md).
+For instrument schemas, commands and their limitations, use [Lab capabilities](../CascadeLab/CAPABILITIES.md). Source lookup and inheritance traces are described in the [inheritance guide](../CascadeLab/docs/INHERITANCE_REVIEWER.md). Tool maintenance lives in the [Lab procedure](../CascadeLab/PROCEDURE.md) and [runtime guide](../CascadeRuntime/START_HERE.md); their manifests, locks and build keys identify delivered versions. Research methods and case draws are discussed in the [phase guides](README.md). Protected case material and ledger access are described in the [ledger guide](../ledger/README.md).
