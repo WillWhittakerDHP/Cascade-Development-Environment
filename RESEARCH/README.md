@@ -64,10 +64,12 @@ A filtered index is also available with `--target`, `--text` or `--kind`. The fu
 | --- | --- |
 | `open` | A live question; partial results and competing interpretations belong in its current account |
 | `deferred` | Still of interest, with a reason to revisit it in another context |
-| `resolved` | Answered at a stated scope, with evidence and qualifications retained |
+| `resolved` | Answered at a stated scope, supported by independent case-bank draws and substantive independent review, with evidence and qualifications retained |
 | `retired` | Superseded, duplicated, withdrawn, refuted or no longer active in its former formulation |
 
 A narrower theorem can leave a broader question open. Useful failed ideas and counterexamples remain available. A status describes the question; it neither adopts mathematics nor determines a future commission.
+
+Apply the shared rule for [conclusions and resolution](../GUIDANCE/README.md#conclusions-and-resolution). Delete unsupported claims of resolution from the current accepted account and reopen the question. Preserve useful underlying sources and exploratory work as provisional research.
 
 The past index provides access to inactive questions. For an earlier interpretation of a live one, use the file's Git history and linked research sources. Original returns retain their own arguments and evidence. This avoids maintaining a second, diverging copy of every current question.
 
