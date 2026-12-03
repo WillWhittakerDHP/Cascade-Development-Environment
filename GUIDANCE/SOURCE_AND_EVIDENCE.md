@@ -1,47 +1,38 @@
-# Source and evidence reference
+# Sources and evidence
 
-[Repository front door](../README.md) · [Environment](ENVIRONMENT.md) · [Phase A](PHASE_A.md) · [Phase B](PHASE_B.md)
+[Repository front door](../README.md) · [Environment](ENVIRONMENT.md) · [Research register](../RESEARCH/README.md)
 
-This reference collects the source, evidence and record-handling detail previously in the root README. Use the sections relevant to the work. The commission supplies the mathematical question and scope; these notes add no approval or reporting layer.
+These notes distinguish the mathematics being used, the evidence for a result, and the materials available to a session. The [phase guides](README.md) discuss investigation and assembly.
 
-## Public and protected material
+## Adopted sources and tool defaults
 
-**The Owner chose public visibility on 2026-12-01.** Commits, release assets, issues, pull requests and workflow logs are publicly readable. Keep the case bank, blinded assignments, prior draws, exposure records, ledger snapshots and reader packets in the [restricted store](../ledger/README.md). Keep credentials out of repository content and logs. Use scoped access and verified release assets for large binaries. Preserve third-party licenses and notices. The Owner retains rights to the project material and decides any future visibility change. [Visibility decision](../COMMISSIONS/CL-03/VISIBILITY.md)
+| Resource | Identity and standing |
+| --- | --- |
+| Books I–II N-r2 | Adopted and locked for Book III; exact archive, 372-file native manifest, build key and qualifications are in the [foundation lock](../COMMISSIONS/B3-A01/FOUNDATION_LOCK.md) |
+| Original Books I–II N | Preserved adopted milestone and the 1.0.0 environment default; exact archive and 374-file native manifest are in [VERSIONS.json](../VERSIONS.json) |
+| CascadeLab and CascadeRuntime 1.0.0 | [Adopted December 1](../COMMISSIONS/CL-03/ADOPTION.md); separately identified by their manifests and runtime lock |
+| Historical preparation and research returns | Evidence at their stated sources and scopes; a returned or merged experiment does not by itself replace the adopted books |
 
-## The foundation and the tools
-
-Books I–II for Book III use [locked N-r2](../COMMISSIONS/B3-A01/FOUNDATION_LOCK.md). The 1.0.0 environment default reproduces original N; use the [r2 source and build instructions](../COMMISSIONS/B3-A01/R2_SETUP.md) for Book III. Book I Phase L and original N retain their historical identities.
-
-CascadeLab 1.0.0 and CascadeRuntime 1.0.0 are adopted ([decision](../COMMISSIONS/CL-03/ADOPTION.md), December 1). See [deployment status](ENVIRONMENT.md#deployment-status) for demonstrated and outstanding capabilities, not the adoption label alone. [VERSIONS.json](../VERSIONS.json) identifies the selected default source, Lab, runtime and pins. Runtime [release assets](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/releases/tag/cascade-runtime-1.0.0), rather than Git blobs, hold the pinned runtime bundle.
-
-Lean and the native books/declarations are the formal mathematical source; a claim of formal support must agree with the actual proof and its scope. Conceptual exposition, motivation, interpretation, examples and comparisons are also substantive research material. Learn from the internal development of relevant theories as well as their theorem statements, cite the sources, and distinguish established results from interpretations, conjectures and suggestive connections. CascadeLab challenges or executes the formal mathematics and never supplies an alternative authority. Native Lean must not import Lab code. Read the actual statement, body and consequential dependencies; inspect legitimate and adverse instances, hidden premises, actual consumers and scope. A kernel theorem establishes its typed claim, not the adequacy of an encoding.
-
-Compiled evaluation, bounded independent agreement, timing, resource counters, refusal, parser rejection and execution failure have different meanings. State the target independently of the implementation and the actual construction/check/use path. A restored cached build is not fresh proof verification. The [environment guide](ENVIRONMENT.md) gives session commands and verification tiers.
-
-Find instruments through [capabilities](../CascadeLab/CAPABILITIES.md), [Lab start](../CascadeLab/START_HERE.md) and the [extension procedure](../CascadeLab/PROCEDURE.md). Use independent methods when they discriminate; no compulsory redundant implementation or universal benchmark. The [inheritance guide](../CascadeLab/docs/INHERITANCE_REVIEWER.md) and source-bound `dir`/`trace` help discover actual relationships. A lookup hit, import, same printed type or valid trace is a lead or identity check, not a mathematical relationship. Prove the relationship or separate it. Earlier books should describe available capabilities and requirements for use, not dictate later books' agenda.
-
-## Research freedom and its record
-
-Phase A explores, learns, connects, interprets and tests mathematics, including substantial theory development, synthesis and complete proofs. Phase B constructs a coherent mathematical book from the developing understanding; it can expose missing foundations, reopen a rival, or change the allocation and formulation of earlier material. Relationships and breadth belong in both phases. Follow the mathematical question within the authorized scope.
-
-A commission should preserve the Owner's full question, examples and interpretive strategy alongside its technical interpretations. Broad, coherent, substantive exploration is the default. Identify the substantial aim, what is available and what remains, and relevant sources and constraints; let investigators choose approaches and follow fruitful connections. Short startup prompts and navigable files do not constrain intellectual ambition. Narrow or minimal scope is exceptional, justified only when it is the only responsible way forward; state the actual reason when that applies. No quota of sources, examples, results or questions determines a satisfactory return.
-
-Use independent investigators, critics or inheritance readers when their perspectives can deepen or change the work, including substantial parallel inquiries where useful. They are not permanent institutional roles. Critics work against the actual candidate and may reach different conclusions; investigators remain free to experiment and revise the framing with reasons. Make consequential next questions, opportunities and decisions apparent in the return. A finding with limited scope is valuable evidence without automatically closing the broader question. Do not create a new approval for already authorized work.
-
-Use the [research register](../RESEARCH/README.md) to preserve original proposals and their context, connected ideas, opportunities and obligations tied to specific claims. In Phase A, follow relevant connections across the register, earlier books and preparation material, and update the records whose understanding or evidence changes. Reopen broader questions when a return addresses only part of them. In major Phase B work, the critic challenges claimed discharges, hidden premises and missed uses of earlier mathematics. A separate register reader is useful when a fresh reading could change the understanding or a conclusion. Keep the register outside the locked source and protected case evidence outside the public register.
-
-## Independent records and cases
-
-Every substantive Phase B assembly tests one consequential inquiry claim and one consequential organization claim on an independent draw of 4–5 eligible Gen 9 families across domains. [Phase B draw practice](PHASE_B.md#challenge-the-assembled-work-fairly) covers registration, blind reading, comparison and repair. In Phase A, use a draw when a claim depends on what an original record warrants. An abstract proof or small editorial correction can proceed on its own evidence. Investigators, leads and substantive critics or reviewers may request separate draws. Reviewing a shared batch answers a different question about the same evidence.
-
-Maintain one authoritative writable ledger, with checkpoint outside the file, centrally reserved draws or reconciled branches, and all exposure preserved. Do not describe unresolved history as unseen; D1/D2, D3 registration/reservations and post-freeze Mac history remain unresolved until evidenced. Current real draws are labeled exploratory. No new draw in a pure documentation task. Keep blind readers' material separate from encoder/lead conclusions. Use the [portable ledger instructions](../CascadeLab/docs/PORTABLE_LEDGER.md) and [protected storage entry](../ledger/README.md).
+Book I Phase L and original N retain their earlier identities. N-r2's lock preserves qualifications: the repairer's logs reported fresh compilation and native checks, while separate kernel replay, the L replay and eighteen benchmark rows were not rerun on r2. Earlier evidence remains attached to its original source. The [environment guide](ENVIRONMENT.md) explains how to select N-r2 explicitly instead of the original-N default.
 
 ## Stability, amendments and adoption
 
-A branch is movable; a commit identifies a source state. The accepted integrated library belongs on `main`, with work on research branches and exact release or commit pins for investigations. Keep original adopted archives and their manifests immutable; significant milestones get protected tags/releases. A Git commit does not replace an archive digest, native manifest or proof qualification.
+Stable sources make comparison and reproduction possible. Phase A can still reveal that earlier definitions, interpretations, organization or proofs need consequential reconstruction. Develop and explain those proposals on identifiable research sources while retaining the adopted archive for comparison. A proposal's mathematical value and its adoption as the shared foundation are distinct questions.
 
-Bind toolchain, Mathlib pins, source-dependent build keys, generated directories and inheritance traces to the selected source; refuse stale artifacts. Preserve previous release entries and assets. Never silently move an investigation to another foundation. Tags and releases are created by the Owner; Claude sessions cannot push tags or publish releases through their GitHub proxy.
+A branch can move; a commit identifies a source state. Archive digests identify delivered bytes, and native manifests identify their payloads. Preserve these identities and existing qualifications when citing, comparing or rebuilding results. Source-dependent caches, directories and traces belong to the source and toolchain that produced them; a matching name alone does not establish compatibility.
 
-Once the Owner explicitly authorizes transition from the existing N lock, earlier books can grow by reviewed changes in one editable library. A small editorial correction needs a small review; added theorems or conservative extensions need scoped proof/preservation and affected checks; foundational or public-contract changes need explicit amendment review and acceptance; major integrated editions deserve Phase B convergence and independently verified release. No full recanonization for every theorem. No merging provisional mathematics by virtue of a green CI run. A concise Owner decision on a PR is enough; routine authorized work proceeds without repeated permission.
+The [CL-04 source-tree proposal](../COMMISSIONS/CL-04/SOURCE_TREE.md) records an identity-preserving import experiment. It is historical evidence, not a claim that an editable integrated tree has replaced the adopted archives. Source selection remains explicit in `VERSIONS.json` and the N-r2 lock.
 
-The editable integrated native source tree remains a proposed transition, not a claim that it exists. Its proposed layout and verified dry run are in [CL-04 source arrangements](../COMMISSIONS/CL-04/SOURCE_TREE.md). Until the Owner decides, the adopted canonical archives remain under `sources/`, including original N and locked N-r2; delivered CascadeLab and CascadeRuntime retain their own manifests and self-references. Preserve and verify the starting identity and agree placement before switching active source selection. Keep meaningful historical evidence outside the reader-facing mathematics.
+## What the evidence establishes
+
+Lean proves the statement expressed by the actual definitions and hypotheses. That proof does not by itself show that an encoding captures an original question or record. Read consequential definitions and premises alongside the interpretation, and distinguish what was observed, what was supplied, and what follows mathematically. Conceptual explanation, rival interpretations and counterexamples remain substantive parts of understanding the result.
+
+Compiled evaluation, a kernel-checked theorem, bounded independent agreement and observed runtime provide different evidence. A resource refusal, parser rejection, execution failure or unperformed check should retain its actual meaning. A restored compiled cache is not fresh verification. [Verification paths](ENVIRONMENT.md#what-verification-checks) explain the checks supported here.
+
+CascadeLab supports discovery and execution; the native mathematics remains independently usable. A lookup hit, imported module, matching printed type or validated source trace does not establish mathematical reuse. The [inheritance tools](../CascadeLab/docs/INHERITANCE_REVIEWER.md) help locate candidates; actual proof dependencies, a linking theorem or a separating example establish the relationship. Meaningful failures and unresolved interpretations belong with their research evidence and in the [register](../RESEARCH/README.md).
+
+## Public and protected material
+
+The repository is public under the [December 1 visibility decision](../COMMISSIONS/CL-03/VISIBILITY.md). Commits, releases, PRs and workflow logs are public surfaces. Case narratives, blinded assignments, prior draws, exposure records, reader packets, ledger snapshots and credentials remain outside them. The [ledger guide](../ledger/README.md) explains protected access and the limits of the recovered case history; phase advice explains how cases can help an investigation.
+
+Preserve third-party licenses and notices. Runtime licenses are retained in [CascadeRuntime/LICENSES](../CascadeRuntime/LICENSES/). Public visibility does not itself grant a license to the project material.

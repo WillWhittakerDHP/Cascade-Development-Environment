@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-b02-comparing-presentations-subject"
 kind = "obligation"
 status = "open"
 targets = ["Book III", "Book II"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-B02", "B3-A07 managing review, 2026-12-02, COMMISSIONS/B3-A07/REVIEW.md; PR #33 head 889866c907bca42fe451dee24dec5665bdd3e8f1, all twelve Lean modules freshly elaborated on exact N-r2; provisional research, not adoption"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-B02", "B3-A07 managing review, 2026-12-02, COMMISSIONS/B3-A07/REVIEW.md; PR #33 head 889866c907bca42fe451dee24dec5665bdd3e8f1, all twelve Lean modules freshly elaborated on exact N-r2; provisional research, not adoption", "Will, recovered December 3, 2026 questions; RESEARCH/BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion; open proposals, interrupted commission not issued"]
 aliases = ["BookIII:PA-B02"]
 requires = ["R-20261202-b3-pa-a02-whole-level-meaning-makes", "R-20261202-b3-pa-b01-organization-alternatives-inside-inquiry"]
 +++
@@ -28,3 +28,7 @@ Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, gen
 `transport_comp` preserves the admitted middle case in composition. `internal_counterpart_iff`, with a nonempty answer type, gives the factorization criterion for a selected coarse view; a fibre on which the question differs blocks recovery through that view. This addresses the abstract failure component of (b). These criteria test a supplied correspondence and supplied meanings; they do not establish common bearer, occasion or physical quantity from field agreement. The README's comparison with A06's zigzag condition is inaccurate: that condition concerns shared-inside/shared-outside chains within an interface fibre.
 
 **Still live.** Develop and justify the correspondences for meaningful organizational alternatives, including the original boundary-value/participant-mode discriminator, changing coordinate meanings and permitted operations. Condition lifting, generation of route agreement and the richer Harel bridge in original (c)–(e) are not discharged. Connect [PA-B01](R-20261202-b3-pa-b01-organization-alternatives-inside-inquiry.md) and [state operations](R-20261202-state-formation-operations.md): present-field invariance need not preserve the information required for later intervention or revision. This record remains open, with no new commission issued.
+
+## Beck–Chevalley as a possible connection
+
+Will's [recovered December 3 questions](../BOOK_III_OWNER_PROPOSALS.md#questions-recovered-from-the-interrupted-a12-discussion) name Beck–Chevalley conditions as something worth exploring. One possible connection is between changing presentation or context and hiding or aggregating internal assignments. Does the established theory clarify when those routes agree, where common witnesses matter, or what is lost under restricted admissibility and changed meaning? Compare the actual operations and hypotheses with earlier image, correspondence and assembly mathematics. This is an open theory connection; no categorical identification or new theorem is asserted here.

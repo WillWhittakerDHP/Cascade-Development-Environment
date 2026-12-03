@@ -1,15 +1,15 @@
 # Research guidance
 
-Start with the [current question](../README.md) and the Owner's full proposals, then follow the connected sources and questions that can deepen the inquiry. Broad, coherent, substantive exploration is the default. Concise navigation and startup prompts make that work easier to enter; they do not restrict its breadth or depth. These are practical resources, not a checklist or parallel policy.
+These are stable resources for judgment. [Phase A](PHASE_A.md) supports exploration and understanding; [Phase B](PHASE_B.md) supports refinement and assembly. Both can produce substantial mathematics, change definitions and expose questions in earlier books. The sections offer useful perspectives rather than a sequence to complete.
 
-| Need | Guide |
-| --- | --- |
-| Explore substantial questions, learn relevant theories, develop connected mathematics and test rival interpretations | [Phase A — discovery](PHASE_A.md) |
-| Integrate the mathematics and write the book | [Phase B — convergence](PHASE_B.md) |
-| Find or update opportunities and obligations | [Research register](../RESEARCH/README.md) |
-| Prepare a session or choose verification | [Environment](ENVIRONMENT.md) |
-| Check source authority, private records or adoption arrangements | [Source and evidence reference](SOURCE_AND_EVIDENCE.md) |
+The [repository front door](../README.md) routes to the register, sources, tools and history. The [ChatGPT companion](CHATGPT.md) describes discussion and commissioning. Technical instructions live in the [environment guide](ENVIRONMENT.md), [source reference](SOURCE_AND_EVIDENCE.md) and [protected-bank guide](../ledger/README.md).
 
-For an instrument use [CascadeLab capabilities](../CascadeLab/CAPABILITIES.md), the [patch procedure](../CascadeLab/PROCEDURE.md), [portable ledger](../CascadeLab/docs/PORTABLE_LEDGER.md) or [inheritance reviewer](../CascadeLab/docs/INHERITANCE_REVIEWER.md). No obligatory report forms.
+## Explaining results
 
-The register replaces overlapping working lists as sources are reconciled; it does not replace historical evidence. Earlier commissions and returns stay with their evidence. They are not live instructions merely because they remain accessible.
+Begin with the mathematics: what became clearer, how an idea changed and why the result matters. Develop the central argument in ordinary language, then connect it to the definitions, proofs, experiments or counterexamples that support it. A useful small diagram, comparison table or worked alternative can make a distinction easier to see.
+
+Explain which assumptions do real work and what each serious rival can account for. Separate the original question from the particular formulation tested. A proof can be correct while its interpretation overreaches; a failed construction can reveal a better question. Give those findings room, including consequential disagreement and questions the investigation newly opens.
+
+Make the evidence findable without making the explanation read like a log. State the source and scope of material verification, including a relevant failure or unperformed check. Detailed commands, timings and receipts can accompany the work. Use the form that best explains the result; there is no standard report, acceptance matrix or required list of next tasks.
+
+In a review, reconstruct what the investigator actually established before challenging it. Show the missing premise, separating example or alternative interpretation when it changes the conclusion. Explain what a repair would recover and what remains open. The aim is shared understanding and better mathematics.
