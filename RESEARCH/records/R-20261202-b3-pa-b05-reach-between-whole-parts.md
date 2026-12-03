@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-b05-reach-between-whole-parts"
 kind = "obligation"
 status = "open"
 targets = ["Book III", "Book II"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-B05"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-B05", "B3-A11 return, branch research/b3-a11-investigation from issued base 11eba4180c9d2d1c4231b75cdbf6bac83b917c4e, COMMISSIONS/B3-A11/synthesis (Lean elaborated on locked N-r2; provisional research, not adoption)"]
 aliases = ["BookIII:PA-B05"]
 requires = ["R-20261202-b3-pa-a02-whole-level-meaning-makes", "R-20261202-b3-pa-b01-organization-alternatives-inside-inquiry"]
 +++
@@ -20,3 +20,7 @@ requires = ["R-20261202-b3-pa-a02-whole-level-meaning-makes", "R-20261202-b3-pa-
 **Source IDs (as given).** Attachment review: B, C, D, RIVAL, SPLIT, Q2, C-i, C-ii; Organizational open docket: 5; Organizational dispositions: OM-8, O2.2, O2.3; Later Book Obligations: O2-02, O2-03; Formal obligations: O2.2, O2.3; Foundation Register §4: O2.2, O2.3, QP-3, QP-11.b; Foundation Register §7: FIT-II-REL; Child residual: G39; Whole-condition questions: B2a
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## B3-A11 return
+
+The [A11 synthesis](../../COMMISSIONS/B3-A11/synthesis/README.md) proves a part-substitution theorem for reach: between endpoints outside a part's interior, the whole's walks are walks of the context and of the part's own port traversals (`Passage.plug`), so parts with equal port behaviour are interchangeable in every context (`plug_congr`, iterated in `plug_two`). Reach between whole and parts is thereby computed from organization plus part port behaviour; the drain example derives a whole criterion this way (`Whole.isolates_iff`).
