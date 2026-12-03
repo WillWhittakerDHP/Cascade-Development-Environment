@@ -20,3 +20,7 @@ requires = ["R-20261202-b3-pa-a01-subject-claim-candidate-referents"]
 **Source IDs (as given).** Whole-condition questions: T2a, F1, P1c; Later Book Obligations: O2-05; Formal obligations: O2.5, B4; Foundation Register §4: O2.5, B4, SI-5, SI-10, SI-11, SI-22, QP-11.d; Organizational dispositions: O2.5; Organizational open docket: 2; Gen 9 intake: G; Foundation Register §7: FIT-II-HIER
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## B3-A09 return, December 2, 2026 (research, not adoption)
+
+[B3-A09](../../COMMISSIONS/B3-A09/inquiry/README.md) gives a small worked instance of an inquiry holding two candidate organizations at once (`Experiments.valves_*`): the carrier is (organization, condition), passive observation identifies neither, a forcing intervention identifies the organization on every condition while revealing nothing about the overridden condition, and even the joint record leaves the condition open in one organization. It treats both organizations over the same coordinates, so it does not address the record's central demand that a coordinate absent from one organization be a different carrier; that construction remains open.

@@ -20,3 +20,7 @@ requires = ["R-20261202-b3-pa-d01-answer-partition-observation-partition"]
 **Source IDs (as given).** Whole-condition questions: Q2, B3; Foundation Register §8: OPP-04; Bearer–blob study: C; Foundation Register §4: SI-7, SI-13, OM.3; Later Book Obligations: OM-03; Formal obligations: OM.3; Gen 9 coverage row (repealed): B2-R24; Child residual: N-rest.COV-B2-R24, FUT-91, FUT-43
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## B3-A09 return, December 2, 2026 (research, not adoption)
+
+[B3-A09](../../COMMISSIONS/B3-A09/inquiry/README.md) extends the separating-observation question to *experiments*. With repeatable experiments the joint record is the ceiling and adaptive choice only economizes (`Experiments.adaptive_le_joint_of_repeatable`); one experiment can be strictly weaker than two together (`single_strictly_weaker`, the record's discriminator in experimental form). When experiments change the unit, an adaptive plan can settle what no fixed sequence can (`destructive_adaptive_resolves`, `destructive_no_fixed_plan`), so "which observation next" can matter for what is learnable, not only for cost. Linear certificates (`LinearRecovery.recovery_dichotomy`) give an exact output for "this observation suffices / this direction remains". The record remains open.

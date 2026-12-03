@@ -20,3 +20,7 @@ requires = ["R-20261202-b3-pa-d06-times-record-locality", "R-20261202-b3-pa-e01-
 **Source IDs (as given).** Whole-condition questions: P5e, R-asof; Child residual: G53, G06, G11, PROP-VII.8
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## B3-A09 return, December 2, 2026 (research, not adoption)
+
+[B3-A09](../../COMMISSIONS/B3-A09/inquiry/README.md) supplies a dynamical counterpart of (b): a survivor-set summary that is exactly sufficient for every future reading can still lose which earlier conditions were compatible (`InformationStates.merge_loses_past`), while deterministic injective dynamics let the present set and the model recover them (`past_eq_preimage_of_injective`). Revision acts and changed question meanings are not modelled; the obligation remains open for A10.
