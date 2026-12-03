@@ -250,4 +250,7 @@ Repair: replace "no stability constant" with "no Lipschitz constant (Hölder-sta
 
 `CriticProbe.lean` elaborates against staged N-r2 with the investigator's modules, with no errors or `sorry`. The official run was:
 `scripts/research-lean.py check --base a55503a78af2507dab09d974972ab513afb0ce70 --full --file COMMISSIONS/B3-A09/inquiry/critic/CriticProbe.lean`
-Its outcome is recorded in the critic's final message.
+Outcome: `ok`, with no errors.
+- 54 declarations; axioms `propext`, `Classical.choice` and `Quot.sound` only.
+- The investigator's five modules were re-elaborated as dependencies.
+- N-r2 foundation pins were equal to the lock. Its oleans were cached and accepted; they were not kernel-replayed.

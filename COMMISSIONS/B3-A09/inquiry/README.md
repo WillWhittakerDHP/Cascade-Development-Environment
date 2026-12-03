@@ -12,6 +12,7 @@
 | [`check.py`](check.py) | exact certificates and horizon checks, conditioning and guarded-decision simulation, DP vs. enumeration, Bayes support vs. set filter |
 | [`SOURCE_JUDGMENTS.md`](SOURCE_JUDGMENTS.md) | the copies read and what each source does and does not supply |
 | [`critic/`](critic/) | independent critique and probe; disposition below |
+| [`VERIFICATION.json`](VERIFICATION.json) | source-bound check receipt: hashes, axioms, foundation identity |
 
 ## The question, and why these theories are worth learning
 
@@ -142,7 +143,7 @@ python3 -I -B scripts/research-lean.py check --base a55503a78af2507dab09d974972a
 python3 -I -B COMMISSIONS/B3-A09/inquiry/check.py
 ```
 
-The research check selected and freshly elaborated every changed research module (the five above and the critic's `CriticProbe.lean`, with A06's `Filter.lean` as a local dependency) against the N-r2 foundation, which this session **built fresh from source** (438 modules, Lean 4.35.0, Mathlib `56a00585…` from the pinned cache; build key `0100a243…`). The admission audit reported only `propext`, `Classical.choice` and `Quot.sound`, with no warnings. `check.py` passes 12/12. These establish the formal consequences of the stated definitions; they do not verify the external source theorems, physical models or numerical conditioning beyond the tested cases.
+The research check selected and freshly elaborated every changed research module (the five above and the critic's `CriticProbe.lean`, with A06's `Filter.lean` as a local dependency) against the N-r2 foundation, which this session **built fresh from source** (438 modules, Lean 4.35.0, Mathlib `56a00585…` from the pinned cache; build key `0100a243…`). The admission audit reported only `propext`, `Classical.choice` and `Quot.sound`, with no warnings. `check.py` passes 12/12. The machine-readable receipt is [VERIFICATION.json](VERIFICATION.json) (checked head `03335b7`; later commits change only documentation). These establish the formal consequences of the stated definitions; they do not verify the external source theorems, physical models or numerical conditioning beyond the tested cases.
 
 ## Independent critique and disposition
 
