@@ -6,7 +6,43 @@ A persistent laboratory for Cascade mathematics. Lean, Mathlib, the compiled Cas
 
 ## For researchers
 
-The server is **`https://api.cascadelab.dev`**; the root domain `cascadelab.dev` is reserved for documentation or a website. Connect once per client. Claude Code reads [`.mcp.json`](../.mcp.json), which uses `CASCADE_LAB_URL` (`https://api.cascadelab.dev`) and `CASCADE_LAB_TOKEN` from the environment (in a cloud environment, set them as environment variables and allow the server's hostname in its network settings). Any MCP client that speaks Streamable HTTP can use the same values: `POST https://HOST/mcp`, header `Authorization: Bearer TOKEN`. Without MCP, use the client: `python3 CascadeServer/client/cascade-lab --help`.
+The server is **`https://api.cascadelab.dev/mcp`**, a standard remote MCP endpoint (Streamable HTTP) that any MCP client can use; the root domain `cascadelab.dev` is reserved for documentation or a website. Nothing here depends on one AI provider: the same tools are also plain HTTPS (`/api/v1/<operation>`) and a command-line client.
+
+### Connect
+
+| Client | How |
+| --- | --- |
+| **Claude Code** (cloud or terminal) | The repository's [`.mcp.json`](../.mcp.json) reads `CASCADE_LAB_URL` (`https://api.cascadelab.dev`) and `CASCADE_LAB_TOKEN` from the environment. In a cloud environment, set both as environment variables and allow `api.cascadelab.dev` in its network settings. Or connect with OAuth: `claude mcp add --transport http cascade-lab https://api.cascadelab.dev/mcp`, then `/mcp` to sign in. |
+| **Claude** (claude.ai, Desktop, mobile) | Settings → Connectors → Add custom connector → URL `https://api.cascadelab.dev/mcp`. Either OAuth client option works ("Claude's published identity" or "Register automatically"). Approve on the Cascade Lab page that opens. |
+| **ChatGPT** | Settings → Apps & Connectors (developer mode where required) → create a connector → URL `https://api.cascadelab.dev/mcp`, authentication **OAuth**. Approve on the Cascade Lab page. Plans limited to read/fetch see the read-only tools, including `search`/`fetch`; plans with full MCP see everything granted. |
+| Anything else | OAuth 2.1 (discovery at `/.well-known/oauth-protected-resource/mcp`), or a bearer token from an administrator. |
+
+**Approving a connection.** The approval page asks for a one-time connection code: run `ssh cascade-lab cascade-admin connect-code` on your Mac. The code is valid for 15 minutes and works once. The page also shows which permissions to grant. `cascade-admin connections` lists connected clients; `cascade-admin disconnect CLIENT_ID` ends one immediately. Access tokens last an hour, and refresh tokens 90 days with rotation.
+
+### Permissions
+
+| Scope | Grants |
+| --- | --- |
+| `inspect` | search and inspect declarations (Cascade and Mathlib), dependencies, version comparisons — read-only |
+| `source` | read source and exposition of registered releases and historical versions — read-only |
+| `experiment` | CascadeLab instruments and Python experiments in sandboxed workspaces |
+| `lean` | workspaces, files, Lean elaboration, Lean Beam, publishing branches |
+| `bank` | the living case bank |
+| `admin` | administration (server-side only; never granted through OAuth) |
+
+A token can hold any combination; `research` is shorthand for the first four.
+
+### Tools
+
+| Purpose | MCP tools (read-only ones marked ◦) |
+| --- | --- |
+| The adopted mathematics | ◦`get_active_foundation`, ◦`lab_status` |
+| Mathematical inquiry | ◦`search_theorems`, ◦`inspect_definition`, ◦`trace_dependencies`, ◦`compare_versions`, ◦`find_related_mathlib_results`, ◦`source_list`, ◦`source_read`, ◦`search`, ◦`fetch` |
+| CascadeRuntime: Lean | `workspace_create`, ◦`workspace_list`, `file_write`, ◦`file_read`, ◦`file_list`, `lean_check` (`connected` builds importers), `lean_snippet`, `evaluate_expression`, `inspect_proof_goals`, `beam` (all Lean Beam operations; ◦`beam_tools`), `lake`, `workspace_publish`, `workspace_sync`, `job_cancel`, `workspace_retire` |
+| CascadeLab | `lab` (any instrument), `experiment_with_histories`, `python_script` |
+| Case bank | `bank_draw`, `bank_open`, `bank_add`, `bank_note`, `bank_flag`, `bank_retire`, ◦`bank_exposure`, ◦`bank_status`, ◦`retrieve_draw`, ◦`inspect_sampling_provenance`, `bank_close` |
+
+`inspect_definition` and `trace_dependencies` ask Lean itself, against the compiled build of the chosen release (default: active), in a sandboxed system workspace. Their answers say they are readings of the build, not fresh proof checks. `compare_versions` and `source_read` read the exact pinned archives of every registered identity (N, N-r2 = 1.0.0, …). CascadeLab's enumeration and comparison instruments (`oracle`, `book1-diff`, `ask`, `relational`) remain bound to original N in Lab 1.x; reach them through `lab`.
 
 The ordinary session:
 

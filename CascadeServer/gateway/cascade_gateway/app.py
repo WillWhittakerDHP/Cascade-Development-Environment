@@ -17,7 +17,11 @@ from starlette.routing import Mount, Route
 from mcp.server.mcpserver import MCPServer
 from mcp.server.transport_security import TransportSecuritySettings
 
-from . import core as C
+from mcp.types import ToolAnnotations
+
+from . import core as C, inspect as I, oauth as O
+
+RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
 PRINCIPAL: contextvars.ContextVar[C.Principal | None] = contextvars.ContextVar("principal", default=None)
 HOSTNAME = os.environ.get("CASCADE_HOSTNAME", "")
@@ -53,7 +57,7 @@ def op_ws_create(workspace: str, base: str = "research/book-iii", branch: str | 
 
 
 async def op_lean_check(workspace: str, files: list[str], connected: bool = False):
-    C.require(me(), "research")
+    C.require(me(), "lean")
     if not files or len(files) > 64:
         raise C.GatewayError("give 1-64 workspace .lean paths")
     rec, out, err = await C.run_job(workspace, "elab", ["build" if connected else "check", *files])
@@ -61,25 +65,25 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
 
 
 async def op_lean_snippet(workspace: str, code: str):
-    C.require(me(), "research")
+    C.require(me(), "lean")
     rec, out, err = await C.run_job(workspace, "elab", ["snippet"], stdin=code, timeout=900)
     return {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]}, "stderr_tail": err[-2000:]}
 
 
 async def op_lab(workspace: str, args: list[str], timeout: int = 1800):
-    C.require(me(), "research")
+    C.require(me(), "experiment")
     rec, out, err = await C.run_job(workspace, "lab", list(args), timeout=min(timeout, 3600))
     return {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-4000:]}
 
 
 async def op_python(workspace: str, script: str, args: list[str] | None = None, timeout: int = 1800):
-    C.require(me(), "research")
+    C.require(me(), "experiment")
     rec, out, err = await C.run_job(workspace, "python", [script, *(args or [])], timeout=min(timeout, 3600))
     return {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-4000:]}
 
 
 async def op_lake(workspace: str, args: list[str], timeout: int = 3600):
-    C.require(me(), "research")
+    C.require(me(), "lean")
     if not args or args[0] not in ("build", "env", "query", "lean", "check-build", "print-paths"):
         raise C.GatewayError("lake subcommands: build, env, query, lean, check-build")
     rec, out, err = await C.run_job(workspace, "lake", list(args), timeout=min(timeout, 3600))
@@ -87,13 +91,13 @@ async def op_lake(workspace: str, args: list[str], timeout: int = 3600):
 
 
 async def op_beam(workspace: str, tool: str, arguments: dict | None = None):
-    C.require(me(), "research")
+    C.require(me(), "lean")
     s = C.BEAM.get(workspace)
     return {"workspace": workspace, "tool": tool, "result": await s.call(tool, arguments or {})}
 
 
 async def op_beam_tools(workspace: str):
-    C.require(me(), "research")
+    C.require(me(), "lean")
     s = C.BEAM.get(workspace)
     if s.tools is None:
         await s.call("beam_version", {})
@@ -185,14 +189,15 @@ async def op_bank_close(batch: str, outcome: str, participant_id: str):
 mcp = MCPServer("cascade-lab", instructions=(
     "Cascade's persistent mathematical laboratory. Start with lab_status, then workspace_create (or "
     "workspace_list to resume). Edit with file_write, elaborate with lean_check, interact with Lean through "
-    "beam (Lean Beam operations; list them with beam_tools), search inherited mathematics with decl_lookup, "
+    "beam (Lean Beam operations; list them with beam_tools); search and read mathematics with search_theorems, "
+    "inspect_definition, trace_dependencies, compare_versions, source_read and find_related_mathlib_results; "
     "run CascadeLab with lab, and use the living case bank: bank_draw (independent family draws), bank_open, "
     "bank_add (call empty for the authoring brief), bank_note, bank_flag, bank_retire, bank_exposure. Nothing is published "
     "until workspace_publish. Checks are fresh elaboration against a cached, source-bound foundation build."),
     version="1.0.0")
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 def lab_status() -> dict:
     """Server health, the active Cascade release and its builds, and your token's scopes."""
     return op_status()
@@ -207,7 +212,7 @@ def workspace_create(workspace: str, base: str = "research/book-iii", branch: st
     return op_ws_create(workspace, base, branch, release, build, purpose)
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 def workspace_list() -> list:
     """All workspaces with their branch, pinned release/build and last use."""
     me(); return C.list_ws()
@@ -219,22 +224,22 @@ def workspace_retire(workspace: str) -> dict:
     return C.retire_ws(me(), workspace)
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 def file_read(workspace: str, path: str) -> str:
     """Read a text file from the workspace checkout (path relative to the repository root)."""
-    C.require(me(), "research"); return C.read_file(workspace, path)
+    C.require(me(), "lean"); return C.read_file(workspace, path)
 
 
 @mcp.tool()
 def file_write(workspace: str, path: str, content: str) -> dict:
     """Create or replace a text file in the workspace checkout (atomic)."""
-    C.require(me(), "research"); return C.write_file(workspace, path, content)
+    C.require(me(), "lean"); return C.write_file(workspace, path, content)
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 def file_list(workspace: str, path: str = "") -> list:
     """List a directory of the workspace checkout."""
-    C.require(me(), "research"); return C.list_dir(workspace, path)
+    C.require(me(), "lean"); return C.list_dir(workspace, path)
 
 
 @mcp.tool()
@@ -259,19 +264,18 @@ async def beam(workspace: str, tool: str, arguments: dict | None = None) -> dict
     return await op_beam(workspace, tool, arguments)
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 async def beam_tools(workspace: str) -> dict:
     """List the Lean Beam operations available through `beam`, with their argument names."""
     return await op_beam_tools(workspace)
 
 
-@mcp.tool()
-def decl_lookup(query: str, build: str | None = None, limit: int = 20) -> dict:
-    """Search declarations of a Cascade build (default: the active release's ordinary build) and full Mathlib:
-    exact, prefix and substring matches on fully qualified names, with module and kind."""
-    C.require(me(), "research")
-    bid = C.foundation_identity(build)["build_id"] if build else None
-    return C.directory_lookup(query, bid, min(max(limit, 1), 200))
+@mcp.tool(annotations=RO)
+def search_theorems(query: str, build: str | None = None, limit: int = 20) -> dict:
+    """Search declarations by name in a Cascade build (default: the active release's ordinary build) and all of
+    Mathlib: exact, prefix and substring matches on fully qualified names, with module, kind and package."""
+    C.require(me(), "inspect")
+    return I.search_theorems(query, build, None, min(max(limit, 1), 200))
 
 
 @mcp.tool()
@@ -357,14 +361,14 @@ async def bank_retire(case_id: str, reason: str, participant_id: str = "claude",
     return await op_bank_retire(case_id, reason, participant_id, request_id)
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 async def bank_exposure(ids: list[str] | None = None) -> dict:
     """Known exposure for case IDs or families (openings, draws, outside uses, flags, retirement, corrections) and
     the ledger's unresolved history; with no ids, a whole-bank summary. Missing history is not evidence of 'unseen'."""
     return await op_bank_exposure(ids)
 
 
-@mcp.tool()
+@mcp.tool(annotations=RO)
 async def bank_status() -> dict:
     """Ledger head, event count, open batches and unresolved history (no narratives)."""
     return await op_bank_status()
@@ -376,22 +380,157 @@ async def bank_close(batch: str, outcome: str, participant_id: str) -> dict:
     return await op_bank_close(batch, outcome, participant_id)
 
 
+
+
+# ---------------------------------------------------------------- inspection, sources, versions (read-only)
+
+@mcp.tool(annotations=RO)
+def get_active_foundation() -> dict:
+    """The adopted Cascade release (the one authoritative pointer), its source identity, and its computational
+    builds with their status on this server."""
+    C.require(me(), "inspect")
+    return C.foundations_summary()
+
+
+@mcp.tool(annotations=RO)
+async def inspect_definition(name: str, build: str | None = None, release: str | None = None) -> dict:
+    """Lean's own reading of a declaration (Cascade or Mathlib): kind, pretty-printed statement/type, docstring,
+    axioms it depends on, direct references, its module and the exact source lines. Default: active release."""
+    C.require(me(), "inspect")
+    return await I.inspect_definition(name, build, release)
+
+
+@mcp.tool(annotations=RO)
+async def trace_dependencies(name: str, direction: str = "uses", build: str | None = None,
+                             release: str | None = None, limit: int = 200) -> dict:
+    """Direct dependencies of a declaration ("uses": what its statement and proof refer to) or, within Cascade's
+    own modules, what refers to it ("used_by"; slower). Compiled references, not imports."""
+    C.require(me(), "inspect")
+    return await I.trace_dependencies(name, direction, build, release, limit)
+
+
+@mcp.tool(annotations=RO)
+def find_related_mathlib_results(query: str, limit: int = 20) -> dict:
+    """Search Mathlib (as pinned by the active build) by declaration name fragment, e.g. "Finset.card_le"."""
+    C.require(me(), "inspect")
+    return I.search_theorems(query, limit=limit, package="mathlib")
+
+
+@mcp.tool(annotations=RO)
+def compare_versions(module_or_path: str, sources: list[str] | None = None) -> dict:
+    """Compare one module (e.g. "Cascade.Reference") or file across registered source identities (historical N,
+    N-r2 = release 1.0.0, …): digests and unified diffs against the active release."""
+    C.require(me(), "inspect")
+    return I.compare_versions(module_or_path, sources)
+
+
+@mcp.tool(annotations=RO)
+def source_list(path: str = "", release: str | None = None, source: str | None = None) -> dict:
+    """List files of a release's (or historical source's) tree: LEAN/ (Lean), BOOK/ (exposition), BENCH/, tools/."""
+    C.require(me(), "source")
+    return I.source_list(path, release, source)
+
+
+@mcp.tool(annotations=RO)
+def source_read(path: str, release: str | None = None, source: str | None = None) -> dict:
+    """Read a file of a release's tree (default: the active release), e.g. "LEAN/Cascade/Reference.lean" or
+    "BOOK/…", from the exact pinned archive, with its digest and repository link."""
+    C.require(me(), "source")
+    return I.source_read(path, release, source)
+
+
+@mcp.tool(annotations=RO)
+async def search(query: str) -> dict:
+    """Search Cascade's mathematics: declarations of the active release and Mathlib, and source files. Returns ids
+    for `fetch`."""
+    C.require(me(), "inspect")
+    return I.search(query)
+
+
+@mcp.tool(annotations=RO)
+async def fetch(id: str) -> dict:
+    """Fetch a search result by id: a declaration ("decl:NAME") or a source file ("src:PATH")."""
+    C.require(me(), "inspect" if id.startswith("decl:") else "source")
+    return I.fetch(id)
+
+
+# ---------------------------------------------------------------- Lean conveniences
+
+@mcp.tool()
+async def evaluate_expression(workspace: str, expression: str, imports: list[str] | None = None) -> dict:
+    """Evaluate a Lean expression with #eval (sandboxed) against the workspace's foundation, e.g.
+    expression "List.range 5", imports ["Cascade.Reference"]."""
+    C.require(me(), "lean")
+    for m in imports or []:
+        if not I.NAME_RE.match(m):
+            raise C.GatewayError("imports must be module names")
+    if "\n" in expression or len(expression) > 4000:
+        raise C.GatewayError("one expression (no newlines, ≤4000 characters)")
+    code = "".join(f"import {m}\n" for m in (imports or [])) + f"#eval {expression}\n"
+    rec, out, err = await C.run_job(workspace, "elab", ["inspect"], stdin=code, timeout=900)
+    return {"job": rec, "report": C.parse_json_tail(out) or {"raw": out[-3000:]}}
+
+
+@mcp.tool()
+async def inspect_proof_goals(workspace: str, path: str, line: int, character: int = 0) -> dict:
+    """Proof state at a position of a workspace Lean file (0-based line/character), via Lean Beam: syncs the file,
+    then reads the goals before that position."""
+    C.require(me(), "lean")
+    p = path if path.startswith("W/") else "W/" + path.lstrip("/")
+    s = C.BEAM.get(workspace)
+    sync = await s.call("lean_sync", {"path": p})
+    sc = (sync or {}).get("structuredContent") or {}
+    goals = await s.call("lean_goals", {"path": p, "version": sc.get("version", 0), "line": line,
+                                        "character": character, "mode": "before"})
+    return {"sync": sc.get("diagnostics"), "goals": (goals or {}).get("structuredContent", goals)}
+
+
+@mcp.tool()
+async def experiment_with_histories(workspace: str, args: list[str] | None = None) -> dict:
+    """CascadeLab's finite history instrument (update systems: word enumeration vs pair exploration vs descent),
+    e.g. args ["--system", "…", "--seed", "3"]. Source-independent; sandboxed."""
+    return await op_lab(workspace, ["history", *(args or [])])
+
+
+# ---------------------------------------------------------------- case bank: earlier draws
+
+@mcp.tool(annotations=RO)
+async def retrieve_draw(request_id: str) -> dict:
+    """Retrieve exactly what an earlier draw returned (reader packet and provenance) by its request id; nothing is
+    drawn and no new exposure is recorded (the packet's readers were recorded when it was first opened)."""
+    return await bank_call("/retrieve", {"request_id": request_id})
+
+
+@mcp.tool(annotations=RO)
+async def inspect_sampling_provenance(batch_or_request_id: str) -> dict:
+    """The ledger's record of one draw: preregistration, selection rule and strategy, selected families, opening,
+    reader packets and closing, with digests and the ledger head (no narratives)."""
+    return await bank_call("/provenance", {"batch": batch_or_request_id})
+
+
 # ============================================================ REST (CLI) and auth
 
 REST = {
     "status": (op_status, False), "ws_create": (op_ws_create, False), "ws_list": (lambda: (me(), C.list_ws())[1], False),
     "ws_retire": (lambda workspace: C.retire_ws(me(), workspace), False),
-    "file_read": (lambda workspace, path: (C.require(me(), "research"), {"content": C.read_file(workspace, path)})[1], False),
-    "file_write": (lambda workspace, path, content: (C.require(me(), "research"), C.write_file(workspace, path, content))[1], False),
-    "file_list": (lambda workspace, path="": (C.require(me(), "research"), C.list_dir(workspace, path))[1], False),
+    "file_read": (lambda workspace, path: (C.require(me(), "lean"), {"content": C.read_file(workspace, path)})[1], False),
+    "file_write": (lambda workspace, path, content: (C.require(me(), "lean"), C.write_file(workspace, path, content))[1], False),
+    "file_list": (lambda workspace, path="": (C.require(me(), "lean"), C.list_dir(workspace, path))[1], False),
     "lean_check": (op_lean_check, True), "lean_snippet": (op_lean_snippet, True), "lab": (op_lab, True),
     "python": (op_python, True), "lake": (op_lake, True), "beam": (op_beam, True), "beam_tools": (op_beam_tools, True),
-    "decl_lookup": (lambda query, build=None, limit=20: (C.require(me(), "research"), C.directory_lookup(
-        query, C.foundation_identity(build)["build_id"] if build else None, limit))[1], False),
+    "decl_lookup": (lambda query, build=None, limit=20: (C.require(me(), "inspect"), I.search_theorems(query, build, None, limit))[1], False),
     "publish": (lambda workspace, message, push=True: C.publish(me(), workspace, message, push), False),
     "sync": (lambda workspace: C.sync_from_remote(me(), workspace), False),
     "job_cancel": (lambda job: (C.require(me(), "research"), C.cancel_job(job))[1], True),
     "bank_draw": (op_bank_draw, True), "bank_status": (op_bank_status, True), "bank_close": (op_bank_close, True),
+    "search_theorems": (lambda query, build=None, limit=20: (C.require(me(), "inspect"), I.search_theorems(query, build, None, limit))[1], False),
+    "inspect_definition": (lambda name, build=None, release=None: (C.require(me(), "inspect"), I.inspect_definition(name, build, release))[1], True),
+    "trace_dependencies": (lambda name, direction="uses", build=None, release=None, limit=200: (C.require(me(), "inspect"), I.trace_dependencies(name, direction, build, release, limit))[1], True),
+    "compare_versions": (lambda module_or_path, sources=None: (C.require(me(), "inspect"), I.compare_versions(module_or_path, sources))[1], False),
+    "source_read": (lambda path, release=None, source=None: (C.require(me(), "source"), I.source_read(path, release, source))[1], False),
+    "source_list": (lambda path="", release=None, source=None: (C.require(me(), "source"), I.source_list(path, release, source))[1], False),
+    "retrieve_draw": (lambda request_id: bank_call("/retrieve", {"request_id": request_id}), True),
+    "provenance": (lambda batch: bank_call("/provenance", {"batch": batch}), True),
     "bank_add": (op_bank_add, True), "bank_open": (op_bank_open, True), "bank_note": (op_bank_note, True),
     "bank_flag": (op_bank_flag, True), "bank_retire": (op_bank_retire, True), "bank_exposure": (op_bank_exposure, True),
 }
@@ -429,13 +568,13 @@ class Auth:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"] == "/healthz":
+        if scope["type"] != "http" or scope["path"].startswith(O.PUBLIC_PREFIXES):
             return await self.app(scope, receive, send)
         hdr = dict(scope["headers"]).get(b"authorization", b"").decode()
         p = C.authenticate(hdr)
         if p is None:
             r = JSONResponse({"ok": False, "error": "authentication required"}, 401,
-                             headers={"WWW-Authenticate": 'Bearer realm="cascade-lab"'})
+                             headers={"WWW-Authenticate": O.www_authenticate("invalid_token" if hdr else None)})
             return await r(scope, receive, send)
         tok = PRINCIPAL.set(p)
         try:
@@ -449,6 +588,6 @@ mcp_app = mcp.streamable_http_app(
     streamable_http_path="/mcp", stateless_http=True, json_response=True,
     transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=hosts,
                                                  allowed_origins=[]))
-inner = Starlette(routes=[Route("/healthz", healthz), Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
+inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
                           Mount("/", app=mcp_app)], lifespan=mcp_app.router.lifespan_context)
 app = Auth(inner)

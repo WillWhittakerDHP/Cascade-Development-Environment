@@ -26,7 +26,17 @@ REPO_URL = os.environ.get("CASCADE_REPO_URL", "https://github.com/WillWhittakerD
 PROTECTED_BRANCHES = {"main"}
 WS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
 BRANCH_RE = re.compile(r"^(?!.*\.\.)(?!/)[A-Za-z0-9._/-]{1,120}(?<!/)$")
-SCOPES = ("research", "bank", "admin")
+# Permissions, separately grantable (tokens and OAuth). `research` is shorthand for the first four.
+SCOPES = ("inspect", "source", "experiment", "lean", "bank", "admin", "research")
+RESEARCH = {"inspect", "source", "experiment", "lean"}
+SCOPE_DESCRIPTIONS = {
+    "inspect": "search and inspect Cascade and Mathlib declarations, dependencies and versions (read-only)",
+    "source": "read Cascade source and exposition of registered releases and historical versions (read-only)",
+    "experiment": "run CascadeLab instruments and Python experiments in sandboxed workspaces",
+    "lean": "create workspaces, write files, elaborate Lean, use Lean Beam, publish branches",
+    "bank": "draw from, open, add to and annotate the living case bank",
+    "admin": "server administration (never granted through OAuth)",
+}
 MAX_FILE = 2_000_000
 PROTECTED_MARKERS = (b"CASCADELAB-READER-PACKET-1", b"CASCADELAB-BANK-SNAPSHOT-1", b"Cascade_Gen9_Case_Bank_Companion")
 
@@ -67,16 +77,20 @@ def load_tokens():
     return json.loads(p.read_text()) if p.exists() else {}
 
 
-def create_token(name: str, scopes: list[str]):
-    if not re.match(r"^[A-Za-z0-9._-]{1,48}$", name):
-        raise GatewayError("token name: 1-48 of [A-Za-z0-9._-]")
+def create_token(name: str, scopes: list[str], ttl: int | None = None, kind: str = "static", client_id=None):
+    if not re.match(r"^[A-Za-z0-9._:-]{1,64}$", name):
+        raise GatewayError("token name: 1-64 of [A-Za-z0-9._:-]")
     if not scopes or any(s not in SCOPES for s in scopes):
         raise GatewayError(f"scopes must be from {SCOPES}")
     toks = load_tokens()
     tid = "t" + secrets.token_hex(4)
     secret = f"cgw_{tid}_{secrets.token_urlsafe(32)}"
     toks[tid] = {"name": name, "scopes": sorted(set(scopes)), "sha256": hashlib.sha256(secret.encode()).hexdigest(),
-                 "created_at": now(), "revoked_at": None}
+                 "created_at": now(), "revoked_at": None, "kind": kind, "client_id": client_id,
+                 "expires_at": (time.time() + ttl) if ttl else None}
+    if kind == "oauth":   # keep the store small: drop expired OAuth access tokens
+        toks = {k: v for k, v in toks.items() if not (v.get("kind") == "oauth" and v.get("expires_at")
+                                                      and v["expires_at"] < time.time() - 86400)}
     atomic_json(_tokens_path(), toks)
     os.chmod(_tokens_path(), 0o600)
     return tid, secret
@@ -105,15 +119,23 @@ def authenticate(header: str | None) -> Principal | None:
     if not m:
         return None
     rec = load_tokens().get(m[1])
-    if not rec or rec.get("revoked_at"):
+    if not rec or rec.get("revoked_at") or (rec.get("expires_at") and rec["expires_at"] < time.time()):
         return None
     if not hmac.compare_digest(rec["sha256"], hashlib.sha256(secret.encode()).hexdigest()):
         return None
     return Principal(m[1], rec["name"], rec["scopes"])
 
 
+def has(p: Principal, scope: str):
+    return scope in p.scopes or "admin" in p.scopes or (scope in RESEARCH and "research" in p.scopes)
+
+
 def require(p: Principal, scope: str):
-    if scope not in p.scopes and "admin" not in p.scopes:
+    if scope == "research":       # legacy callers: any research-side permission
+        if not any(has(p, s) for s in RESEARCH):
+            raise Forbidden("token lacks research permissions")
+        return
+    if not has(p, scope):
         raise Forbidden(f"token lacks the '{scope}' scope")
 
 
@@ -191,6 +213,8 @@ def list_ws():
     out = []
     for p in sorted(d.glob("*.json")) if d.exists() else []:
         m = json.loads(p.read_text())
+        if m.get("system"):
+            continue
         out.append({k: m.get(k) for k in ("ws", "branch", "release", "foundation", "build_id", "created_by", "created_at",
                                           "last_used_at", "retired_at", "purpose")})
     return out
@@ -215,7 +239,8 @@ def job_cmd(*args):
 
 def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", branch: str | None = None,
               release: str | None = None, build: str | None = None, purpose: str = ""):
-    require(principal, "research")
+    if not (has(principal, "lean") or has(principal, "experiment")):
+        raise Forbidden("creating a workspace needs the 'lean' or 'experiment' scope")
     check_ws_id(ws)
     if ws_meta_path(ws).exists():
         raise GatewayError(f"workspace {ws} already exists")
@@ -266,7 +291,7 @@ def touch_ws(ws):
 
 
 def retire_ws(principal, ws):
-    require(principal, "research")
+    require(principal, "lean")
     m = get_ws(ws)
     BEAM.stop(ws)
     r = subprocess.run(job_cmd("ws-retire", ws), capture_output=True, text=True, timeout=120)
@@ -415,7 +440,7 @@ def parse_json_tail(out: str):
 # ---------------------------------------------------------------------------------------------- publish
 
 def publish(principal, ws, message: str, push: bool = True):
-    require(principal, "research")
+    require(principal, "lean")
     m = get_ws(ws)
     if not message or len(message) > 2000:
         raise GatewayError("a commit message (≤2000 chars) is required")
@@ -457,7 +482,7 @@ def push_branch(ws, branch):
 
 
 def sync_from_remote(principal, ws):
-    require(principal, "research")
+    require(principal, "lean")
     m = get_ws(ws)
     git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{m['branch']}:refs/remotes/origin/{m['branch']}",
         check=False)
