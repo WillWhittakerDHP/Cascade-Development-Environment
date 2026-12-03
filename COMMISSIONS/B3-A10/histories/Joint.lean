@@ -25,6 +25,9 @@ stage supplies it (`Swap.endpoints_agree_no_joint`).
 that some joint history projects to form a strict subset of the product of the two component fields.
 Reasoning from each system's possibilities separately admits impossible combinations (PA-B03).
 
+**Unrecorded occurrences** (`postObs`, `Hidden.hidden_steps_grow`): when only some occurrences are
+recorded, even deterministic dynamics entered from a known beginning can leave several presents open.
+
 What this does not do.  It is untimed: the clock-aligned joint histories of the Dynamics18 replay
 (`TimedInput/Joint.lean`) remain historical, unproved on N-r2.  It takes the alphabets, and so the
 identification of shared occurrences, as supplied (`Records.lean` studies supplied alignments).
@@ -179,6 +182,40 @@ joint field of a pair of component questions lies inside the product of their se
 theorem joint_field_sub {M A' B' : Type} (Γ : Set M) (q₁ : M → A') (q₂ : M → B') :
     Field Γ (fun m => (q₁ m, q₂ m)) ⊆ Field Γ q₁ ×ˢ Field Γ q₂ :=
   Cascade.Family.pair_field_sub Γ q₁ q₂
+
+/-! ## Unrecorded occurrences and unknown beginnings -/
+
+/-- The presents possible after an observed word `u`, from an unknown beginning in `A`, when only the
+occurrences satisfying `Obs` are recorded. -/
+def postObs (S : LTS X L) (Obs : L → Prop) [DecidablePred Obs] (A : Set X) (u : List L) : Set X :=
+  {z | ∃ x ∈ A, ∃ w, proj Obs w = u ∧ Run S x w z}
+
+/-- With every occurrence recorded, this is the post-image of `Runs.lean`. -/
+theorem postObs_all (S : LTS X L) (A : Set X) (u : List L) :
+    postObs S (fun _ => True) A u = post S A u := by
+  ext z
+  simp only [postObs, post, Set.mem_ofPred_eq, proj_of_all (fun _ => True) (fun _ _ => trivial)]
+  constructor
+  · rintro ⟨x, hx, w, rfl, hr⟩; exact ⟨x, hx, hr⟩
+  · rintro ⟨x, hx, hr⟩; exact ⟨x, hx, u, rfl, hr⟩
+
+namespace Hidden
+
+/-- A deterministic toggle: the unrecorded `tick` (`false`) flips the present, the recorded `look`
+(`true`) keeps it. -/
+def S : LTS Bool Bool := ⟨fun x a y => y = if a then x else !x⟩
+
+/-- **Unrecorded occurrences defeat the monotonicity of deterministic dynamics.**  From a known beginning,
+having recorded nothing, both presents are possible: the number of unrecorded ticks is unknown.  With
+every occurrence recorded the present would be known (`post_ncard_le` would apply). -/
+theorem hidden_steps_grow : postObs S (fun a => a = true) {false} [] = Set.univ := by
+  ext z
+  simp only [postObs, Set.mem_singleton_iff, exists_eq_left, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+  cases z
+  · exact ⟨[], rfl, Run.nil _⟩
+  · exact ⟨[false], rfl, Run.single rfl⟩
+
+end Hidden
 
 namespace Swap
 
