@@ -99,6 +99,17 @@ Claude Code / ChatGPT / CLI ──HTTPS──▶ Caddy (TLS) ──▶ gateway (
 
 Research computation is treated as arbitrary code. It runs only as its workspace's user, inside bubblewrap: new namespaces, no network, all capabilities dropped, `no_new_privs`, and only the workspace, the shared read-only toolchain and its own copy-on-write foundation mounted. It also runs in a transient systemd unit with memory, CPU, task and wall-clock limits. The gateway never runs workspace content. Its file access refuses symlinks at every path component, and its git uses a private git directory with hooks disabled. The bank listens only on a Unix socket that only the gateway's group can open, and it runs with no network namespace.
 
+## Extension points: services still to come
+
+Two services are planned and will be designed and commissioned separately. **CascadeLibrary** is a reference library of literature, external theories in Lean, and correspondences with native Cascade. **CascadeResearch** is a searchable research memory. Neither exists yet, and no tool, scope, store or index for them is advertised. Each will connect the way the case bank does:
+
+- **Its own service and identity.** A separate system user and process, owning its own data, reachable by the gateway only over a Unix socket. Like the bank, it sits outside research sandboxes, which cannot reach it.
+- **Its own module in the gateway** (`gateway/cascade_gateway/<service>.py`). It registers its operations as MCP tools and REST operations in `app.py`, alongside the existing groups, with `readOnlyHint` on read-only tools.
+- **Its own permission.** A new entry in `SCOPES`/`SCOPE_DESCRIPTIONS` (`core.py`), added to `GRANTABLE` (`oauth.py`) only when the service works. Existing tokens and OAuth connections then need a new grant to use it.
+- **Deployment and recovery.** A numbered deploy step and unit, and a section in `cascade-backup` if it holds data that GitHub does not.
+
+Nothing in the gateway, OAuth or sandbox design needs to change to admit them.
+
 ## Operations (as `cascadeadmin`)
 
 ```sh
