@@ -118,6 +118,77 @@ def Traces (S : LTS X L) (x : X) : Set (List L) := {w | ∃ z, Run S x w z}
 /-- Two presents admit the same continuation words. -/
 def TraceEq (S : LTS X L) (x x' : X) : Prop := Traces S x = Traces S x'
 
+/-! ## The key system: an exact summary for continuation consumers -/
+
+/-- The system induced on keys: a key step exists when some present with that key steps to one with the
+other key. -/
+def quot {K : Type} (S : LTS X L) (κ : X → K) : LTS K L :=
+  ⟨fun k a k' => ∃ x y, κ x = k ∧ S.step x a y ∧ κ y = k'⟩
+
+/-- Runs always project to the key system. -/
+theorem run_quot_of_run {K : Type} (S : LTS X L) (κ : X → K) {x z : X} {w : List L} (h : Run S x w z) :
+    Run (quot S κ) (κ x) w (κ z) := by
+  induction h with
+  | nil => exact Run.nil _
+  | cons hs _ ih => exact Run.cons ⟨_, _, rfl, hs, rfl⟩ ih
+
+/-- **Under key simulation, key runs lift to every present with that key.**  So the key system answers
+every question about continuation words and ending keys exactly (`traces_quot`); without key
+simulation it can promise continuations that no present has (`Three.quot_overpromises`). -/
+theorem lift_of_keySim {K : Type} (S : LTS X L) (κ : X → K) (h : KeySim S κ) {x : X} {w : List L}
+    {k : K} (hr : Run (quot S κ) (κ x) w k) : ∃ z, Run S x w z ∧ κ z = k := by
+  induction w generalizing x with
+  | nil => rw [Run.nil_iff] at hr; exact ⟨x, Run.nil x, hr⟩
+  | cons a w ih =>
+    obtain ⟨k₁, ⟨x₀, y₀, hx₀, hs, hk₁⟩, hr'⟩ := Run.cons_iff.1 hr
+    obtain ⟨y, hy, hk⟩ := h x₀ x a y₀ hx₀ hs
+    have e : κ y = k₁ := hk.symm.trans hk₁
+    obtain ⟨z, hz, hzk⟩ := ih (by rw [e]; exact hr')
+    exact ⟨z, Run.cons hy hz, hzk⟩
+
+/-- Under key simulation the key system has exactly the continuation words and ending keys. -/
+theorem traces_quot {K : Type} (S : LTS X L) (κ : X → K) (h : KeySim S κ) (x : X) (w : List L) (k : K) :
+    (∃ z, Run S x w z ∧ κ z = k) ↔ Run (quot S κ) (κ x) w k := by
+  constructor
+  · rintro ⟨z, hz, rfl⟩; exact run_quot_of_run S κ hz
+  · exact lift_of_keySim S κ h
+
+namespace Three
+
+/-! The preparation's `History/TransportCriterion.lean` counterexample, untimed: `A ↦ A`, `B ↦ C`,
+`C ↦ C` (`0, 1, 2`), keys `A, B ↦ 0`, `C ↦ 1`. -/
+
+def S : LTS (Fin 3) Unit := ⟨fun x _ y => y = if x = 0 then 0 else 2⟩
+def κ : Fin 3 → Fin 2 := fun x => if x = 2 then 1 else 0
+
+/-- **The key system over-promises.**  It offers, from `A`'s key, one operation ending at key `1`; no
+history from `A` does that. -/
+theorem quot_overpromises :
+    Run (quot S κ) (κ 0) [()] 1 ∧ ¬ ∃ z, Run S 0 [()] z ∧ κ z = 1 := by
+  refine ⟨Run.single ⟨1, 2, rfl, rfl, rfl⟩, ?_⟩
+  rintro ⟨z, hz, hk⟩
+  obtain ⟨y, hy, hr⟩ := Run.cons_iff.1 hz
+  rw [Run.nil_iff] at hr; subst hr
+  simp only [S] at hy; subst hy
+  simp [κ] at hk
+
+/-- Hence the key is not a key simulation, although `A` and `B` admit the same words. -/
+theorem not_keySim : ¬ KeySim S κ ∧ TraceEq S 0 1 := by
+  refine ⟨fun h => quot_overpromises.2 (lift_of_keySim S κ h quot_overpromises.1), ?_⟩
+  ext w
+  simp only [Traces, Set.mem_ofPred_eq]
+  have : ∀ x : Fin 3, ∀ w : List Unit, ∃ z, Run S x w z := by
+    intro x w
+    induction w generalizing x with
+    | nil => exact ⟨x, Run.nil x⟩
+    | cons a w ih =>
+      obtain ⟨z, hz⟩ := ih (if x = 0 then 0 else 2)
+      exact ⟨z, Run.cons rfl hz⟩
+  exact ⟨fun _ => this 1 w, fun _ => this 0 w⟩
+
+end Three
+
+
 /-- **Continuation words are compositional.**  Trace-equivalent presents stay trace-equivalent in every
 synchronous context. -/
 theorem traceEq_sync {Y : Type} (S : LTS X L) (E : LTS Y L) (A B : L → Prop) [DecidablePred A]
