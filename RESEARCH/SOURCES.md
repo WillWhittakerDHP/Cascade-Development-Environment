@@ -8,7 +8,7 @@ The collection contains 115 unchanged return and support files, including 72 Lea
 
 ## Comparison foundation and preparation
 
-Book III research uses the adopted [Books I–II N-r2 source](../COMMISSIONS/B3-A01/FOUNDATION_LOCK.md). Its archive, native manifest, toolchain and build identity are recorded there; the [N-r2 setup guide](../COMMISSIONS/B3-A01/R2_SETUP.md) gives the working commands. Original N remains separately identified in [VERSIONS.json](../VERSIONS.json). Candidate reconstruction can develop different foundations while these adopted sources remain available for comparison.
+Book III research uses the adopted [Books I–II N-r2 source](../COMMISSIONS/B3-A01/FOUNDATION_LOCK.md). Its standing and qualifications are recorded there, and [VERSIONS.json](../VERSIONS.json) names it as the adopted foundation that session setup, CascadeLab and the research runner select; the [environment guide](../GUIDANCE/ENVIRONMENT.md) gives the working commands. Original N remains separately identified for explicit reproduction. Candidate reconstruction can develop different foundations while these adopted sources remain available for comparison.
 
 The [pre-Phase-A source collection](../sources/BookIII-preparation/README.md) includes the [original prose](../sources/BookIII-preparation/prose/README.md), prepared State, History, Records and Time mathematics, and the replay project. It uses the historical November 30 Second Assembly. Its `Cascade` and `BookIII` module names overlap with other projects, so its two documented project builds have separate environments. A result checked there remains evidence about that source; a later port to N-r2 has its own mathematical meaning and source identity.
 
