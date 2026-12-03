@@ -1,0 +1,1456 @@
+{
+  "ok": true,
+  "research_verification": "fresh elaboration of exactly the listed modules; inherited foundation/dependency builds may be cached",
+  "verified_foundation": true,
+  "admission_check_scope": "Lean hasSorry diagnostics plus sorryAx checks of persisted declarations in each compiled module. Explicitly suppressed anonymous examples do not persist and are outside the imported-module audit.",
+  "checked_out_commit": "5527db8e96987a98d45e7d52a043065be5180bd2",
+  "submitted_head": "5527db8e96987a98d45e7d52a043065be5180bd2",
+  "comparison_base": "a55503a78af2507dab09d974972ab513afb0ce70",
+  "foundation": "N-r2",
+  "source": {
+    "id": "N-r2",
+    "status": "adopted and locked for Book III",
+    "receipt": "COMMISSIONS/B3-A01/FOUNDATION_LOCK.md",
+    "source_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
+    "archive": "sources/N-r2-candidate/Cascade_Books_I_II_Version_N_Repair_Candidate_r2_2026-12-02.zip",
+    "archive_sha256": "4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4",
+    "native_manifest_sha256": "3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8",
+    "native_files": 372,
+    "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea",
+    "runtime_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
+    "cache_key": "0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3"
+  },
+  "targets": [
+    "COMMISSIONS/B3-A08/organized/Contribution.lean",
+    "COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+    "COMMISSIONS/B3-A08/organized/Feedback.lean",
+    "COMMISSIONS/B3-A08/organized/Formation.lean",
+    "COMMISSIONS/B3-A08/organized/Grouping.lean",
+    "COMMISSIONS/B3-A08/organized/Sections.lean",
+    "COMMISSIONS/B3-A08/organized/Step.lean"
+  ],
+  "changed_lean": [
+    "COMMISSIONS/B3-A08/organized/Contribution.lean",
+    "COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+    "COMMISSIONS/B3-A08/organized/Feedback.lean",
+    "COMMISSIONS/B3-A08/organized/Formation.lean",
+    "COMMISSIONS/B3-A08/organized/Grouping.lean",
+    "COMMISSIONS/B3-A08/organized/Sections.lean",
+    "COMMISSIONS/B3-A08/organized/Step.lean"
+  ],
+  "historical_not_checked": [],
+  "deleted": [],
+  "needs_check": true,
+  "scope": "Changed research and affected local importers; local dependencies are freshly elaborated too. Historical preparation/repair probes are outside automatic current-Book-III selection.",
+  "foundation_verification": {
+    "kind": "verified existing foundation build; no fresh foundation proof replay",
+    "verification": {
+      "runtime": "CascadeRuntime-1.1.0-candidate-r2",
+      "lean": {
+        "bin": "/workspace/scratch/6ad1e4b44e38/local_research_runtime/runtime-home/toolchains/lean-4.35.0-linux/bin",
+        "ok": true,
+        "reasons": [],
+        "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+        "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+        "target": "x86_64-unknown-linux-gnu",
+        "provenance": "official-release-identity",
+        "source": "runtime home"
+      },
+      "ok": true,
+      "project": {
+        "project": "/workspace/scratch/61ca40fc9c12/verification/runtime-cache/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source/NATIVE/LEAN",
+        "n_root": "/workspace/scratch/61ca40fc9c12/verification/runtime-cache/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source",
+        "n_files_checked": 372,
+        "n_bad": [],
+        "n_unlisted": [],
+        "pins": "equal to lock"
+      },
+      "packages": {
+        "mathlib": "ok",
+        "plausible": "ok",
+        "LeanSearchClient": "ok",
+        "importGraph": "ok",
+        "proofwidgets": "ok",
+        "aesop": "ok",
+        "Qq": "ok",
+        "batteries": "ok",
+        "Cli": "ok"
+      },
+      "n_cache_stamp_ok": true,
+      "lake_no_build": {
+        "exit": 0,
+        "secs": 4.18,
+        "tail": "] replacements, each a kernel-checked equality: [Cascade.Org.wellFormed \u21a6 Cascade.Org.wellFormedFast (Cascade.Org.wellFormed_eq_fast),\n Cascade.FinHigraph.acyclicCheck \u21a6 Cascade.FinHigraph.acyclicFast (Cascade.FinHigraph.acyclicCheck_eq_fast),\n Cascade.FinHigraph.disjointSource \u21a6 Cascade.FinHigraph.disjointSourceFast (Cascade.FinHigraph.disjointSource_eq_fast)]\nAll targets up-to-date (2502 jobs).\n"
+      }
+    },
+    "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea",
+    "lean": {
+      "bin": "/workspace/scratch/6ad1e4b44e38/local_research_runtime/runtime-home/toolchains/lean-4.35.0-linux/bin",
+      "ok": true,
+      "reasons": [],
+      "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "target": "x86_64-unknown-linux-gnu",
+      "provenance": "official-release-identity",
+      "source": "runtime home"
+    },
+    "packages": {
+      "mathlib": "ok",
+      "plausible": "ok",
+      "LeanSearchClient": "ok",
+      "importGraph": "ok",
+      "proofwidgets": "ok",
+      "aesop": "ok",
+      "Qq": "ok",
+      "batteries": "ok",
+      "Cli": "ok"
+    }
+  },
+  "compiler_controls": [
+    {
+      "control": "ValidLint",
+      "expected": "pass with warning",
+      "ok": true,
+      "modules": [
+        {
+          "path": "ValidLint.lean",
+          "module": "ValidLint",
+          "sha256": "fade5b88ae73ca2ba71a2efa83a6d9d392dd56589f24717278d5cf941ed72863",
+          "exit": 0,
+          "log": "44106905e6ae2616.log",
+          "entry_point": "ValidLint.lean",
+          "diagnostics": [
+            {
+              "caption": "",
+              "data": "This simp argument is unused:\n  Nat.add_comm\n\nHint: Omit it from the simp argument list.\n  [apply] simp only\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+              "endPos": {
+                "column": 55,
+                "line": 3
+              },
+              "fileName": "/tmp/research-lean-pnhelsd4/ValidLint.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "linter.unusedSimpArgs",
+              "pos": {
+                "column": 43,
+                "line": 3
+              },
+              "severity": "warning"
+            }
+          ],
+          "ok": true,
+          "warnings": [
+            {
+              "caption": "",
+              "data": "This simp argument is unused:\n  Nat.add_comm\n\nHint: Omit it from the simp argument list.\n  [apply] simp only\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+              "endPos": {
+                "column": 55,
+                "line": 3
+              },
+              "fileName": "/tmp/research-lean-pnhelsd4/ValidLint.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "linter.unusedSimpArgs",
+              "pos": {
+                "column": 43,
+                "line": 3
+              },
+              "severity": "warning"
+            }
+          ],
+          "errors": [],
+          "axiom_audit": {
+            "exit": 0,
+            "log": "44106905e6ae2616-axioms.log",
+            "diagnostics": [
+              {
+                "caption": "",
+                "data": "RESEARCH_AXIOMS:{\"axioms\":[],\"declarations\":0,\"module\":\"ValidLint\"}",
+                "endPos": {
+                  "column": 7,
+                  "line": 4
+                },
+                "fileName": "/tmp/research-lean-pnhelsd4/_ResearchAdmissionAudit.lean",
+                "isSilent": false,
+                "keepFullRange": false,
+                "kind": "[anonymous]",
+                "pos": {
+                  "column": 0,
+                  "line": 4
+                },
+                "severity": "information"
+              }
+            ]
+          },
+          "axioms": {
+            "axioms": [],
+            "declarations": 0,
+            "module": "ValidLint"
+          }
+        }
+      ]
+    },
+    {
+      "control": "FalseProof",
+      "expected": "reject",
+      "ok": true,
+      "modules": [
+        {
+          "path": "FalseProof.lean",
+          "module": "FalseProof",
+          "sha256": "b6ef38f6f8d37b5b3a21211f0f9ec5695fb5b4e5e301148b750bc7350d494026",
+          "exit": 1,
+          "log": "8159706d9aa9d7fd.log",
+          "entry_point": "FalseProof.lean",
+          "diagnostics": [
+            {
+              "caption": "",
+              "data": "Type mismatch\n  True.intro\nhas type\n  True\nbut is expected to have type\n  False",
+              "endPos": {
+                "column": 33,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-t5c04la3/FalseProof.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "[anonymous]",
+              "pos": {
+                "column": 23,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ],
+          "ok": false,
+          "warnings": [],
+          "errors": [
+            {
+              "caption": "",
+              "data": "Type mismatch\n  True.intro\nhas type\n  True\nbut is expected to have type\n  False",
+              "endPos": {
+                "column": 33,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-t5c04la3/FalseProof.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "[anonymous]",
+              "pos": {
+                "column": 23,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "control": "Sorry",
+      "expected": "reject",
+      "ok": true,
+      "modules": [
+        {
+          "path": "Sorry.lean",
+          "module": "Sorry",
+          "sha256": "ea4950080c6c9391ab0e72f22bc8b3945421787a2e9361b1ef0cc6ebfa7cf4f2",
+          "exit": 1,
+          "log": "25c5a94ba3e9c2fb.log",
+          "entry_point": "Sorry.lean",
+          "diagnostics": [
+            {
+              "caption": "",
+              "data": "declaration uses `sorry`",
+              "endPos": {
+                "column": 11,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-afc_0_0b/Sorry.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "hasSorry",
+              "pos": {
+                "column": 8,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ],
+          "ok": false,
+          "warnings": [],
+          "errors": [
+            {
+              "caption": "",
+              "data": "declaration uses `sorry`",
+              "endPos": {
+                "column": 11,
+                "line": 2
+              },
+              "fileName": "/tmp/research-lean-afc_0_0b/Sorry.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "hasSorry",
+              "pos": {
+                "column": 8,
+                "line": 2
+              },
+              "severity": "error"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "control": "HiddenSorry",
+      "expected": "reject",
+      "ok": true,
+      "modules": [
+        {
+          "path": "HiddenSorry.lean",
+          "module": "HiddenSorry",
+          "sha256": "a88299380eb56d13d25fa27dd12793d468b6f6b5897b7da9430e7bcab2e774e1",
+          "exit": 0,
+          "log": "4126583749da4d16.log",
+          "entry_point": "HiddenSorry.lean",
+          "diagnostics": [],
+          "ok": false,
+          "warnings": [],
+          "errors": [
+            {
+              "caption": "",
+              "data": "research proof admission (sorryAx): [bad]",
+              "endPos": {
+                "column": 7,
+                "line": 4
+              },
+              "fileName": "/tmp/research-lean-50j7a_hc/_ResearchAdmissionAudit.lean",
+              "isSilent": false,
+              "keepFullRange": false,
+              "kind": "[anonymous]",
+              "pos": {
+                "column": 0,
+                "line": 4
+              },
+              "severity": "error"
+            }
+          ],
+          "axiom_audit": {
+            "exit": 1,
+            "log": "4126583749da4d16-axioms.log",
+            "diagnostics": [
+              {
+                "caption": "",
+                "data": "RESEARCH_AXIOMS:{\"axioms\":[\"sorryAx\"],\"declarations\":1,\"module\":\"HiddenSorry\"}",
+                "endPos": {
+                  "column": 7,
+                  "line": 4
+                },
+                "fileName": "/tmp/research-lean-50j7a_hc/_ResearchAdmissionAudit.lean",
+                "isSilent": false,
+                "keepFullRange": false,
+                "kind": "[anonymous]",
+                "pos": {
+                  "column": 0,
+                  "line": 4
+                },
+                "severity": "information"
+              },
+              {
+                "caption": "",
+                "data": "research proof admission (sorryAx): [bad]",
+                "endPos": {
+                  "column": 7,
+                  "line": 4
+                },
+                "fileName": "/tmp/research-lean-50j7a_hc/_ResearchAdmissionAudit.lean",
+                "isSilent": false,
+                "keepFullRange": false,
+                "kind": "[anonymous]",
+                "pos": {
+                  "column": 0,
+                  "line": 4
+                },
+                "severity": "error"
+              }
+            ]
+          },
+          "axioms": {
+            "axioms": [
+              "sorryAx"
+            ],
+            "declarations": 1,
+            "module": "HiddenSorry"
+          }
+        }
+      ]
+    }
+  ],
+  "compiled": [
+    {
+      "path": "COMMISSIONS/B3-A08/organized/Contribution.lean",
+      "module": "Contribution",
+      "sha256": "a6ccfc62f4cbc329995d379fe56eef4e7088f76e4faa2883e35f8e6153cad027",
+      "exit": 0,
+      "log": "be515b19b757839b.log",
+      "entry_point": "COMMISSIONS/B3-A08/organized/Contribution.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "be515b19b757839b-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":38,\"module\":\"Contribution\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-vs0nnvvq/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 38,
+        "module": "Contribution"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+      "module": "CriticProbe",
+      "sha256": "fc2aba7b6ce97cfc6a70937b5619d2007f62b353e5e2116d347677f11d47f085",
+      "exit": 0,
+      "log": "452d09f4bfbe885c.log",
+      "entry_point": "COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "452d09f4bfbe885c-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":119,\"module\":\"CriticProbe\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-fy6d9_23/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 119,
+        "module": "CriticProbe"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A08/organized/Feedback.lean",
+      "module": "Feedback",
+      "sha256": "7a8be2dba7d2b492b30ab97c1ed6ce1b0b809dc938d2d6404c481203ae045cc8",
+      "exit": 0,
+      "log": "a04cd6f9a5cb6cb2.log",
+      "entry_point": "COMMISSIONS/B3-A08/organized/Feedback.lean",
+      "diagnostics": [],
+      "ok": true,
+      "warnings": [],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "a04cd6f9a5cb6cb2-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":40,\"module\":\"Feedback\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-a7ld6o9q/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 40,
+        "module": "Feedback"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A08/organized/Formation.lean",
+      "module": "Formation",
+      "sha256": "acdf99178c4ca566fc39554f337dfa505ee7bd2edc24b8c030ef04844e5049ec",
+      "exit": 0,
+      "log": "2ef532e1360f86a7.log",
+      "entry_point": "COMMISSIONS/B3-A08/organized/Formation.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 69,
+            "line": 104
+          },
+          "fileName": "/tmp/research-lean-15hq66qy/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 53,
+            "line": 104
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 46,
+            "line": 149
+          },
+          "fileName": "/tmp/research-lean-15hq66qy/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 45,
+            "line": 149
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 29,
+            "line": 266
+          },
+          "fileName": "/tmp/research-lean-15hq66qy/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 28,
+            "line": 266
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 69,
+            "line": 104
+          },
+          "fileName": "/tmp/research-lean-15hq66qy/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 53,
+            "line": 104
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 46,
+            "line": 149
+          },
+          "fileName": "/tmp/research-lean-15hq66qy/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 45,
+            "line": 149
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 29,
+            "line": 266
+          },
+          "fileName": "/tmp/research-lean-15hq66qy/Formation.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 28,
+            "line": 266
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "2ef532e1360f86a7-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":73,\"module\":\"Formation\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-15hq66qy/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 73,
+        "module": "Formation"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A08/organized/Grouping.lean",
+      "module": "Grouping",
+      "sha256": "89425ba6746cfac0b834b1d7e3a5c3b14c1a76231ad89004760a51bd7fd2640c",
+      "exit": 0,
+      "log": "b8dbcc62b00436c8.log",
+      "entry_point": "COMMISSIONS/B3-A08/organized/Grouping.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "Variable name `y` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _y\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 81,
+            "line": 117
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 80,
+            "line": 117
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 27,
+            "line": 141
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 20,
+            "line": 141
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`dif_neg` has been deprecated: Use `dite_eq_right` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332",
+          "endPos": {
+            "column": 27,
+            "line": 142
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 20,
+            "line": 142
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 31,
+            "line": 146
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 24,
+            "line": 146
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `i` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _i\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 42,
+            "line": 173
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 41,
+            "line": 173
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `j` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _j\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 44,
+            "line": 173
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 43,
+            "line": 173
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `r` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _r\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 10,
+            "line": 177
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 9,
+            "line": 177
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 12,
+            "line": 177
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 11,
+            "line": 177
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 39,
+            "line": 252
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 23,
+            "line": 252
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 39,
+            "line": 266
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 23,
+            "line": 266
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332",
+          "endPos": {
+            "column": 14,
+            "line": 269
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 269
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Setoid.ker\n\nHint: Omit it from the simp argument list.\n  [apply] simp [route]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 51,
+            "line": 280
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 41,
+            "line": 280
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 59,
+            "line": 293
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 43,
+            "line": 293
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 34,
+            "line": 372
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 18,
+            "line": 372
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "Variable name `y` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _y\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 81,
+            "line": 117
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 80,
+            "line": 117
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 27,
+            "line": 141
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 20,
+            "line": 141
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`dif_neg` has been deprecated: Use `dite_eq_right` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332",
+          "endPos": {
+            "column": 27,
+            "line": 142
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 20,
+            "line": 142
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 31,
+            "line": 146
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 24,
+            "line": 146
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `i` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _i\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 42,
+            "line": 173
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 41,
+            "line": 173
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `j` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _j\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 44,
+            "line": 173
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 43,
+            "line": 173
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `r` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _r\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 10,
+            "line": 177
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 9,
+            "line": 177
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "Variable name `s` is not explicitly referenced.\n\nHint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:\n  [apply] _s\n\nNote: This linter can be disabled with `set_option linter.unusedVariables false`",
+          "endPos": {
+            "column": 12,
+            "line": 177
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedVariables",
+          "pos": {
+            "column": 11,
+            "line": 177
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 39,
+            "line": 252
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 23,
+            "line": 252
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 39,
+            "line": 266
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 23,
+            "line": 266
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332",
+          "endPos": {
+            "column": 14,
+            "line": 269
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 8,
+            "line": 269
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "This simp argument is unused:\n  Setoid.ker\n\nHint: Omit it from the simp argument list.\n  [apply] simp [route]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`",
+          "endPos": {
+            "column": 51,
+            "line": 280
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "linter.unusedSimpArgs",
+          "pos": {
+            "column": 41,
+            "line": 280
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 59,
+            "line": 293
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 43,
+            "line": 293
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead\n\nHint: Replace the deprecated name:\n  S\u0335e\u0335t\u0335.\u0335m\u0335e\u0335m\u0335_\u0335s\u0335e\u0335t\u0335O\u0335f\u0335_\u0335e\u0335q\u0335S\u0332e\u0332t\u0332.\u0332m\u0332e\u0332m\u0332_\u0332o\u0332f\u0332P\u0332r\u0332e\u0332d\u0332_\u0332e\u0332q\u0332",
+          "endPos": {
+            "column": 34,
+            "line": 372
+          },
+          "fileName": "/tmp/research-lean-yuxkfr24/Grouping.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 18,
+            "line": 372
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "b8dbcc62b00436c8-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":67,\"module\":\"Grouping\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-yuxkfr24/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 67,
+        "module": "Grouping"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A08/organized/Sections.lean",
+      "module": "Sections",
+      "sha256": "b30f8affa6fe56d258fb6b1a70ed2a958a2297848f2301abbc0c06db6e4b72c2",
+      "exit": 0,
+      "log": "5a9cc078b5effb7e.log",
+      "entry_point": "COMMISSIONS/B3-A08/organized/Sections.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 27,
+            "line": 82
+          },
+          "fileName": "/tmp/research-lean-qhowo2lu/Sections.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 20,
+            "line": 82
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "`dif_pos` has been deprecated: Use `dite_eq_left` instead\n\nHint: Replace the deprecated name:\n  d\u0335i\u0335f\u0335_\u0335p\u0335o\u0335s\u0335d\u0332i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332l\u0332e\u0332f\u0332t\u0332",
+          "endPos": {
+            "column": 27,
+            "line": 82
+          },
+          "fileName": "/tmp/research-lean-qhowo2lu/Sections.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 20,
+            "line": 82
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "5a9cc078b5effb7e-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":27,\"module\":\"Sections\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-qhowo2lu/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 27,
+        "module": "Sections"
+      }
+    },
+    {
+      "path": "COMMISSIONS/B3-A08/organized/Step.lean",
+      "module": "Step",
+      "sha256": "f84df2051f4e634e4737a7a77227dc478d0f86d1b993abd227f68add936410e0",
+      "exit": 0,
+      "log": "ba168bd202bb32fb.log",
+      "entry_point": "COMMISSIONS/B3-A08/organized/Step.lean",
+      "diagnostics": [
+        {
+          "caption": "",
+          "data": "\n'Mathlib.Data.Set.Lattice' has been deprecated: please replace this import by\n\nimport Mathlib.Data.Set.Lattice.Bounded\nimport Mathlib.Data.Set.Lattice.Disjoint\nimport Mathlib.Data.Set.Lattice.Image\nimport Mathlib.Data.Set.Lattice.Indexed\nimport Mathlib.Data.Set.Lattice.Order\n",
+          "endPos": null,
+          "fileName": "/tmp/research-lean-p_mmedmn/Step.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.deprecatedModuleExt",
+          "pos": {
+            "column": 0,
+            "line": 3
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332",
+          "endPos": {
+            "column": 43,
+            "line": 150
+          },
+          "fileName": "/tmp/research-lean-p_mmedmn/Step.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 37,
+            "line": 150
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332",
+          "endPos": {
+            "column": 18,
+            "line": 157
+          },
+          "fileName": "/tmp/research-lean-p_mmedmn/Step.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 12,
+            "line": 157
+          },
+          "severity": "warning"
+        }
+      ],
+      "ok": true,
+      "warnings": [
+        {
+          "caption": "",
+          "data": "\n'Mathlib.Data.Set.Lattice' has been deprecated: please replace this import by\n\nimport Mathlib.Data.Set.Lattice.Bounded\nimport Mathlib.Data.Set.Lattice.Disjoint\nimport Mathlib.Data.Set.Lattice.Image\nimport Mathlib.Data.Set.Lattice.Indexed\nimport Mathlib.Data.Set.Lattice.Order\n",
+          "endPos": null,
+          "fileName": "/tmp/research-lean-p_mmedmn/Step.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.deprecatedModuleExt",
+          "pos": {
+            "column": 0,
+            "line": 3
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332",
+          "endPos": {
+            "column": 43,
+            "line": 150
+          },
+          "fileName": "/tmp/research-lean-p_mmedmn/Step.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 37,
+            "line": 150
+          },
+          "severity": "warning"
+        },
+        {
+          "caption": "",
+          "data": "`if_neg` has been deprecated: Use `ite_eq_right` instead\n\nHint: Replace the deprecated name:\n  i\u0335f\u0335_\u0335n\u0335e\u0335g\u0335i\u0332t\u0332e\u0332_\u0332e\u0332q\u0332_\u0332r\u0332i\u0332g\u0332h\u0332t\u0332",
+          "endPos": {
+            "column": 18,
+            "line": 157
+          },
+          "fileName": "/tmp/research-lean-p_mmedmn/Step.lean",
+          "isSilent": false,
+          "keepFullRange": false,
+          "kind": "Lean.Linter.deprecatedAttr",
+          "pos": {
+            "column": 12,
+            "line": 157
+          },
+          "severity": "warning"
+        }
+      ],
+      "errors": [],
+      "axiom_audit": {
+        "exit": 0,
+        "log": "ba168bd202bb32fb-axioms.log",
+        "diagnostics": [
+          {
+            "caption": "",
+            "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":86,\"module\":\"Step\"}",
+            "endPos": {
+              "column": 7,
+              "line": 4
+            },
+            "fileName": "/tmp/research-lean-p_mmedmn/_ResearchAdmissionAudit.lean",
+            "isSilent": false,
+            "keepFullRange": false,
+            "kind": "[anonymous]",
+            "pos": {
+              "column": 0,
+              "line": 4
+            },
+            "severity": "information"
+          }
+        ]
+      },
+      "axioms": {
+        "axioms": [
+          "Quot.sound",
+          "Classical.choice",
+          "propext"
+        ],
+        "declarations": 86,
+        "module": "Step"
+      }
+    }
+  ],
+  "foundation_recheck": {
+    "runtime": "CascadeRuntime-1.1.0-candidate-r2",
+    "lean": {
+      "bin": "/workspace/scratch/6ad1e4b44e38/local_research_runtime/runtime-home/toolchains/lean-4.35.0-linux/bin",
+      "ok": true,
+      "reasons": [],
+      "version": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "githash": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "lake": "Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)",
+      "target": "x86_64-unknown-linux-gnu",
+      "provenance": "official-release-identity",
+      "source": "runtime home"
+    },
+    "ok": true,
+    "project": {
+      "project": "/workspace/scratch/61ca40fc9c12/verification/runtime-cache/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source/NATIVE/LEAN",
+      "n_root": "/workspace/scratch/61ca40fc9c12/verification/runtime-cache/research-foundations/0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3/source",
+      "n_files_checked": 372,
+      "n_bad": [],
+      "n_unlisted": [],
+      "pins": "equal to lock"
+    },
+    "packages": {
+      "mathlib": "ok",
+      "plausible": "ok",
+      "LeanSearchClient": "ok",
+      "importGraph": "ok",
+      "proofwidgets": "ok",
+      "aesop": "ok",
+      "Qq": "ok",
+      "batteries": "ok",
+      "Cli": "ok"
+    },
+    "n_cache_stamp_ok": true,
+    "lake_no_build": {
+      "exit": 0,
+      "secs": 1.36,
+      "tail": "] replacements, each a kernel-checked equality: [Cascade.Org.wellFormed \u21a6 Cascade.Org.wellFormedFast (Cascade.Org.wellFormed_eq_fast),\n Cascade.FinHigraph.acyclicCheck \u21a6 Cascade.FinHigraph.acyclicFast (Cascade.FinHigraph.acyclicCheck_eq_fast),\n Cascade.FinHigraph.disjointSource \u21a6 Cascade.FinHigraph.disjointSourceFast (Cascade.FinHigraph.disjointSource_eq_fast)]\nAll targets up-to-date (2502 jobs).\n"
+    }
+  }
+}

@@ -1,8 +1,8 @@
-# Book III Phase A — substantial parallel investigations
+# Book III Phase A — reopened investigations
 
 **Issued under Will's December 2, 2026 authorization.** This implements the revised [managing handoff](../BOOK_III_PHASE_A_HANDOFF.md) and [original proposals and controlling direction](../../RESEARCH/BOOK_III_OWNER_PROPOSALS.md). Broad, coherent exploration is the default. Read the [connected findings](FINDINGS.md) and the reviews of [A05](../B3-A05/REVIEW.md) and [A06](../B3-A06/REVIEW.md) before treating their examples or theorems as the boundaries of the questions.
 
-## Four connected inquiries
+## The four inquiries issued for this reopening
 
 | Commission | Substantive question | Handoff branch |
 | --- | --- | --- |
@@ -12,6 +12,8 @@
 | [A10 — Histories, records and inquiry through change](../B3-A10/README.md) | How can partial histories and revisable records support temporal claims, continuation, correction and answers as of an inquiry stage? | `research/b3-a10-histories-revision` |
 
 Each branch starts with the same source collection and current broad guidance. Each investigator should create a new work branch and return a PR to the corresponding handoff. The [publication receipt on main](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/main/COMMISSIONS/B3-REOPENED/PUBLICATION.md) pins the issued common commit. Branch separation supports parallel work; it does not prescribe a dependency sequence or four isolated formalisms.
+
+**Current direction after A08's return:** these are not permanent tracks. Will asks that our discussion update the [live research register](../../RESEARCH/README.md), keeping questions available without automatically issuing a replacement commission. [A08's managing review](../B3-A08/REVIEW.md) records its substantive findings and corrections. A07, A09 and A10 retain their issued scope. No further commission is issued by this update; the number and grouping of future inquiries should follow the mathematics and discussion.
 
 These are substantial bodies of inquiry. Learn relevant theories from their prose, mathematical architecture, motivations, applications and disagreements. Follow connected leads, try ambitious alternatives and develop substantial Lean mathematics. There is no quota of papers, examples or lemmas. A sharply scoped conclusion can be valuable within a broad investigation; the brief does not require another preliminary small probe before the larger work begins.
 
