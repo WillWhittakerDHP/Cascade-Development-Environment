@@ -4,7 +4,7 @@
 
 ## The short version
 
-The commission asks how an organized subject can be described through change, how its partial histories combine, and how revisable records support temporal claims and answers as of an earlier inquiry. The work forms one connected picture across eleven Lean modules (about 3,400 lines, 200 theorems, no `sorry`, freshly elaborated against N-r2), plus the critic's probe:
+The commission asks how an organized subject can be described through change, how its partial histories combine, and how revisable records support temporal claims and answers as of an earlier inquiry. The work forms one connected picture across eleven Lean modules (about 3,450 lines and 211 theorems, 43 of them transferred verbatim from the preparation; no `sorry`; freshly elaborated against N-r2), plus the critic's probe:
 
 1. **Stages can return without the process recurring, and irreversibility orders only selected quantities.** Return of a present is two occasions; periodicity needs a stationary deterministic law on full presents. A strict potential forbids every return while a selected class, such as an on/off switch, keeps cycling. Unobserved stretches are governed by the law's *excursions*, not by silence. Unknown beginnings are post-images, and unrecorded occurrences can increase uncertainty even under deterministic laws (`Runs.lean`, `Joint.lean`).
 2. **Joint histories are determined exactly by agreement on shared occurrences, in order.** This is the trace theorem of synchronous composition (Hoare's CSP) together with an exact joinability criterion. Endpoint agreement does not supply it, and neither does agreement of an interface key at every stage. Marginals lose the correlation (`Joint.lean`). These are verdicts for histories as *words*; with a supplied independence relation, Mazurkiewicz traces would identify some of the separated words.
@@ -166,4 +166,6 @@ Exact foundation: N-r2. Source commit `1487703e509dd1acffe533448e7d486028aa15e1`
 python3 -I -B scripts/research-lean.py check --base a55503a78af2507dab09d974972ab513afb0ce70 --full
 ```
 
-RESULT_PLACEHOLDER
+**Result, at commit `a944d83e1869bf868aad2aa9fcba7f211e4fb4a0`:** `ok: true`. All 13 selected modules (the eleven listed above, `CriticProbe.lean` and, as local dependencies, each import) were freshly elaborated with no errors and no `sorry`. The admission audit reports only `propext`, `Classical.choice` and `Quot.sound`. Foundation: the N-r2 manifest was checked (372 files, pins equal to the lock); N's oleans were restored from the verified build and accepted by Lake's trace check, **not re-checked by the kernel in this run**. The historical preparation projects were not rebuilt. The two transfer modules are fresh elaborations of copied preparation text against N-r2, which is the transfer evidence.
+
+During development each module was also compiled directly against the same N-r2 project (`lean -o` with the project's `LEAN_PATH`); that is not separate evidence.
