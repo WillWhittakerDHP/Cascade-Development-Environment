@@ -1,0 +1,264 @@
+#!/usr/bin/python3 -I
+"""cascade-job — the only privileged step between the gateway and research computation.
+
+Installed root-owned at /usr/local/sbin/cascade-job; cascade-gw may run it through sudo (and nothing else).
+It never runs research code as root: it validates every argument, prepares the workspace's overlay mount,
+then starts research computation as that workspace's own system user, inside a bubblewrap sandbox
+(no network, no host filesystem beyond explicit read-only binds, all capabilities dropped), in a transient
+systemd unit with memory, CPU, task and wall-clock limits.
+
+  cascade-job ws-create  WS BUILD_ID       create workspace user, tree and foundation pin
+  cascade-job ws-retire  WS                unmount, lock and move aside (data kept)
+  cascade-job run JOBID  WS PROFILE [ARG…] run a sandboxed job; stdin/stdout/stderr are piped through
+  cascade-job cancel JOBID                 stop a running job unit
+  cascade-job usage WS                     bytes used by the workspace
+
+Profiles (argv is fixed here; ARGs are passed to the fixed program, never interpreted by a shell):
+  elab     python3 /opt/sandbox/elab.py ARG…       research elaboration / builds / snippets (JSON out)
+  beam     lean-beam-mcp                            Beam MCP stdio for this workspace
+  lab      python3 /work/CascadeLab/bin/cascadelab ARG…
+  python   python3 /work/SCRIPT ARG…               a script inside the workspace
+  lake     lake ARG…                                in /lab/foundation (the workspace's overlay)
+"""
+import json, os, pwd, re, shutil, subprocess, sys, time
+from pathlib import Path
+
+ROOT = Path(os.environ.get("CASCADE_ROOT_OVERRIDE", "/srv/cascade"))
+WS_ROOT, MOUNTS, SHARED = ROOT / "workspaces", ROOT / "mounts", ROOT / "shared"
+FOUNDATIONS, ELAN, BEAM = SHARED / "foundations", SHARED / "elan", SHARED / "beam"
+SANDBOX_CODE = Path("/opt/cascade/sandbox")
+ENV_FILE = Path("/etc/cascade/server.env")
+WS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
+JOB_RE = re.compile(r"^[a-z0-9][a-z0-9-]{5,63}$")
+BUILD_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+-]{0,90}$")
+PROFILES = ("elab", "beam", "lab", "python", "lake")
+DIRECT = os.environ.get("CASCADE_JOB_DIRECT") == "1"   # tests without systemd only; refused when sudo'ed
+
+
+def die(msg, code=2):
+    print(json.dumps({"ok": False, "error": msg}), file=sys.stderr)
+    sys.exit(code)
+
+
+def limits():
+    d = {"CASCADE_JOB_MEM": "6G", "CASCADE_JOB_CPU": "400%", "CASCADE_JOB_TASKS": "512", "CASCADE_JOB_SECS": "3600"}
+    if ENV_FILE.exists():
+        for line in ENV_FILE.read_text().splitlines():
+            m = re.match(r"^(CASCADE_JOB_[A-Z]+)=([0-9A-Za-z%]+)\s*$", line)
+            if m and m[1] in d:
+                d[m[1]] = m[2]
+    return d
+
+
+def ws_user(ws):
+    return f"cascade-w-{ws}"
+
+
+def check_ws(ws, exist=True):
+    if not WS_RE.match(ws or ""):
+        die("invalid workspace id")
+    if exist and not (MOUNTS / f"{ws}.json").is_file():
+        die("no such workspace")
+
+
+def pin(ws):
+    p = json.loads((MOUNTS / f"{ws}.json").read_text())
+    ident = json.loads((FOUNDATIONS / p["build_id"] / "identity.json").read_text())
+    return p, ident
+
+
+def sh(*argv, **kw):
+    return subprocess.run([str(a) for a in argv], check=True, **kw)
+
+
+def ws_create(ws, build_id):
+    check_ws(ws, exist=False)
+    if not BUILD_RE.match(build_id) or not (FOUNDATIONS / build_id / "identity.json").is_file():
+        die("unknown foundation build")
+    ident = json.loads((FOUNDATIONS / build_id / "identity.json").read_text())
+    if ident.get("status") != "verified-build" and os.environ.get("CASCADE_ALLOW_UNVERIFIED") != "1":
+        die(f"foundation {build_id} is not a verified build ({ident.get('status')})")
+    if (MOUNTS / f"{ws}.json").exists():
+        die("workspace exists")
+    u = ws_user(ws)
+    try:
+        pwd.getpwnam(u)
+    except KeyError:
+        sh("useradd", "--system", "--no-create-home", "--home-dir", "/home/lab", "--shell", "/usr/sbin/nologin",
+           "--user-group", "--groups", "cascade-run", u)
+    pw = pwd.getpwnam(u)
+    base = WS_ROOT / ws
+    # Workspace tree: owned by the workspace user (0770, no group/other access). The gateway gets access by ACL
+    # (and default ACLs make every new file readable/writable by exactly these two principals, whoever writes it).
+    # Other workspace users have no path in. The overlay internals are root-only.
+    for sub in ("", "repo", "home", "tmp"):
+        d = base / sub
+        d.mkdir(exist_ok=True)
+        os.chown(d, pw.pw_uid, pw.pw_gid)
+        d.chmod(0o770)
+        if sub in ("", "repo", "home"):
+            acl = f"u:cascade-gw:rwx,u:{u}:rwx,g::---,m::rwx,o::---"
+            sh("setfacl", "-m", acl, d)
+            if sub:
+                sh("setfacl", "-d", "-m", acl, d)
+    for sub, mode, (uid, gid) in (("overlay", 0o700, (0, 0)), ("overlay/upper", 0o755, (pw.pw_uid, pw.pw_gid)),
+                                  ("overlay/work", 0o700, (0, 0))):
+        d = base / sub
+        d.mkdir(exist_ok=True)
+        os.chown(d, uid, gid)
+        d.chmod(mode)
+    rec = {"ws": ws, "user": u, "uid": pw.pw_uid, "build_id": build_id, "foundation": ident["name"],
+           "toolchain": ident["toolchain"]["elan"], "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    tmp = MOUNTS / f".{ws}.json.tmp"
+    tmp.write_text(json.dumps(rec, indent=1) + "\n"); tmp.chmod(0o644); os.replace(tmp, MOUNTS / f"{ws}.json")
+    print(json.dumps({"ok": True, **rec}))
+
+
+def ensure_overlay(ws):
+    p, ident = pin(ws)
+    lower = FOUNDATIONS / p["build_id"] / "project"
+    merged = MOUNTS / ws / "foundation"
+    merged.mkdir(parents=True, exist_ok=True)
+    (MOUNTS / ws).chmod(0o750)
+    import grp
+    os.chown(MOUNTS / ws, 0, grp.getgrnam(ws_user(ws)).gr_gid)
+    if subprocess.run(["mountpoint", "-q", str(merged)]).returncode != 0:
+        ov = WS_ROOT / ws / "overlay"
+        sh("mount", "-t", "overlay", "overlay", "-o",
+           f"lowerdir={lower},upperdir={ov}/upper,workdir={ov}/work,redirect_dir=off,metacopy=off", merged)
+    return p, ident, merged
+
+
+def tc_bin(ident):
+    sel = ident["toolchain"]["elan"]                       # leanprover/lean4:v4.36.0
+    d = ELAN / "toolchains" / sel.replace("/", "--").replace(":", "---")
+    if not (d / "bin/lean").exists():
+        die("toolchain missing for this workspace")
+    return d / "bin"
+
+
+def bwrap_argv(ws, ident, merged, cwd):
+    base = WS_ROOT / ws
+    directory = SHARED / "directory" / ident["build_id"]
+    a = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--cap-drop", "ALL", "--hostname", "lab",
+         "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
+         "--symlink", "usr/bin", "/bin", "--symlink", "usr/sbin", "/sbin",
+         "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--ro-bind-try", "/etc/localtime", "/etc/localtime",
+         "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
+         "--proc", "/proc", "--dev", "/dev",
+         "--ro-bind", str(ELAN), str(ELAN),
+         "--bind", str(merged), "/lab/foundation",
+         "--bind", str(base / "repo"), "/work",
+         "--bind", str(base / "repo"), "/lab/foundation/W",   # research files inside the Lake root (Beam, lake)
+         "--bind", str(base / "home"), "/home/lab",
+         "--bind", str(base / "tmp"), "/tmp",
+         "--ro-bind", str(SANDBOX_CODE), "/opt/sandbox"]
+    if directory.is_dir():
+        a += ["--ro-bind", str(directory), "/lab/directory"]
+    if BEAM.is_dir():
+        a += ["--ro-bind", str(BEAM), str(BEAM)]
+    a += ["--chdir", cwd, "--clearenv",
+          "--setenv", "PATH", f"{tc_bin(ident)}:{ELAN}/bin:/usr/bin:/bin", "--setenv", "ELAN_HOME", str(ELAN),
+          "--setenv", "HOME", "/home/lab", "--setenv", "TMPDIR", "/tmp", "--setenv", "LANG", "C.UTF-8",
+          "--setenv", "CASCADE_FOUNDATION", "/lab/foundation", "--setenv", "CASCADE_WORK", "/work",
+          "--setenv", "CASCADE_BUILD_ID", ident["build_id"], "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+          # Lake runs git in the shared (cascade-lean-owned) package checkouts; trust them inside the sandbox only.
+          "--setenv", "GIT_CONFIG_COUNT", "1", "--setenv", "GIT_CONFIG_KEY_0", "safe.directory",
+          "--setenv", "GIT_CONFIG_VALUE_0", "*"]
+    return a
+
+
+def run(job, ws, profile, args):
+    if not JOB_RE.match(job or ""):
+        die("invalid job id")
+    check_ws(ws)
+    if profile not in PROFILES:
+        die("unknown profile")
+    if len(args) > 256 or any(len(x) > 4096 or "\0" in x for x in args):
+        die("arguments too long")
+    p, ident, merged = ensure_overlay(ws)
+    if profile == "elab":
+        argv, cwd = ["python3", "-I", "-B", "/opt/sandbox/elab.py", *args], "/work"
+    elif profile == "beam":
+        # Lean's bundled Beam when the build's toolchain has it (4.36+); otherwise the shared Lean Beam install
+        # built for this toolchain (deploy step 45; Beam v0.2.0 validates 4.35.0).
+        bundled = tc_bin(ident) / "lean-beam-mcp"
+        argv = [str(bundled) if bundled.exists() else str(BEAM / "home/.local/bin/lean-beam-mcp")]
+        cwd = "/lab/foundation"
+    elif profile == "lab":
+        argv, cwd = ["python3", "-I", "-B", "/work/CascadeLab/bin/cascadelab", *args], "/work"
+    elif profile == "python":
+        if not args or not re.match(r"^[A-Za-z0-9_./-]+\.py$", args[0]) or ".." in args[0].split("/"):
+            die("python profile needs a workspace-relative .py path")
+        argv, cwd = ["python3", "-I", "-B", "/work/" + args[0].lstrip("/"), *args[1:]], "/work"
+    else:
+        argv, cwd = ["lake", *args], "/lab/foundation"
+    sandbox = bwrap_argv(ws, ident, merged, cwd) + ["--", *argv]
+    L = limits()
+    u = ws_user(ws)
+    if DIRECT:
+        if os.environ.get("SUDO_USER"):
+            die("direct mode is for tests only")
+        pw = pwd.getpwnam(u)
+        def demote():
+            os.setgid(pw.pw_gid); os.setgroups([]); os.setuid(pw.pw_uid); os.umask(0o007)
+        r = subprocess.run(sandbox, preexec_fn=demote)
+        sys.exit(r.returncode)
+    unit = f"cascade-job-{job}"
+    cmd = ["systemd-run", "--quiet", "--collect", "--wait", "--pipe", f"--unit={unit}",
+           f"--uid={u}", f"--gid={u}", "--slice=cascade-research.slice",
+           f"--property=MemoryMax={L['CASCADE_JOB_MEM']}", "--property=MemorySwapMax=2G",
+           f"--property=CPUQuota={L['CASCADE_JOB_CPU']}", f"--property=TasksMax={L['CASCADE_JOB_TASKS']}",
+           f"--property=RuntimeMaxSec={L['CASCADE_JOB_SECS']}", "--property=UMask=0007",
+           # No PrivateDevices/ProtectKernel*/ProtectControlGroups here: they overmount /proc and /dev, and the kernel
+           # then refuses bwrap's fresh /proc in its user namespace. bwrap supplies those boundaries itself
+           # (new /proc and /dev, no host mounts, all capabilities dropped).
+           "--property=NoNewPrivileges=yes", "--property=KillMode=control-group", "--property=OOMPolicy=kill",
+           "--", *sandbox]
+    os.execvp(cmd[0], cmd)
+
+
+def cancel(job):
+    if not JOB_RE.match(job or ""):
+        die("invalid job id")
+    r = subprocess.run(["systemctl", "stop", f"cascade-job-{job}.service"], capture_output=True, text=True)
+    print(json.dumps({"ok": r.returncode == 0, "job": job}))
+
+
+def ws_retire(ws):
+    check_ws(ws)
+    merged = MOUNTS / ws / "foundation"
+    if subprocess.run(["mountpoint", "-q", str(merged)]).returncode == 0:
+        sh("umount", merged)
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+    dest = WS_ROOT / ".retired"
+    dest.mkdir(mode=0o700, exist_ok=True)
+    shutil.move(str(WS_ROOT / ws), str(dest / f"{ws}-{stamp}"))
+    shutil.move(str(MOUNTS / f"{ws}.json"), str(dest / f"{ws}-{stamp}.json"))
+    shutil.rmtree(MOUNTS / ws, ignore_errors=True)
+    subprocess.run(["usermod", "--lock", "--expiredate", "1", ws_user(ws)], capture_output=True)
+    print(json.dumps({"ok": True, "retired": f"{ws}-{stamp}"}))
+
+
+def usage(ws):
+    check_ws(ws)
+    out = subprocess.run(["du", "-sb", str(WS_ROOT / ws)], capture_output=True, text=True).stdout.split()
+    print(json.dumps({"ok": True, "ws": ws, "bytes": int(out[0]) if out else None}))
+
+
+def main(a):
+    if os.getuid() != 0:
+        die("must run as root (via sudo)")
+    if not a:
+        die("usage: see module docstring")
+    c = a[0]
+    if c == "ws-create" and len(a) == 3: return ws_create(a[1], a[2])
+    if c == "ws-retire" and len(a) == 2: return ws_retire(a[1])
+    if c == "run" and len(a) >= 4: return run(a[1], a[2], a[3], a[4:])
+    if c == "cancel" and len(a) == 2: return cancel(a[1])
+    if c == "usage" and len(a) == 2: return usage(a[1])
+    die("bad command")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

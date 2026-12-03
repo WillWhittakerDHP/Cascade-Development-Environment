@@ -1,0 +1,21 @@
+# Managed by CascadeServer/deploy/60-services.sh — do not edit here.
+{
+	email @ACME_EMAIL@
+}
+@HOSTNAME@ {
+	encode gzip
+	request_body {
+		max_size 8MB
+	}
+	reverse_proxy 127.0.0.1:8471 {
+		flush_interval -1
+		transport http {
+			read_timeout 4h
+			write_timeout 4h
+		}
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}

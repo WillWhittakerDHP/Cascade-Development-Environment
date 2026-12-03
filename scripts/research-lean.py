@@ -49,6 +49,15 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def active_release_source(repo):
+    # Ordinary research resolves through the one active-release pointer (scripts/cascade_versions.py).
+    versions = json.loads((repo / "VERSIONS.json").read_text())
+    cascade = versions.get("cascade")
+    if not cascade:
+        return "N-r2"   # a checkout from before the release registry
+    return cascade["releases"][cascade["active_release"]]["source"]
+
+
 def selected_source(repo, name):
     versions = json.loads((repo / "VERSIONS.json").read_text())
     if name == "N":
@@ -163,7 +172,7 @@ def plan(repo, base=None, files=(), foundation=None):
     # Historical files are not direct current-research targets, but their changes
     # must still invalidate current modules which import them.
     direct = set(changed_lean)
-    selected = foundation or "N-r2"
+    selected = foundation or active_release_source(repo)
     source = selected_source(repo, selected)
     source_changes = {"VERSIONS.json", source["archive"],
                       "COMMISSIONS/B3-A01/repair/tools/RUNTIME_LOCK_scratch_candidate.diff",

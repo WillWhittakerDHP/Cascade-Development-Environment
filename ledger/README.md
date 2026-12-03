@@ -2,6 +2,10 @@
 
 The original Gen 9 sampler is available in [CascadeLab](../CascadeLab/INPUTS/bank_sampler/README.md). Case narratives, opened stages, reader packets and the real exposure ledger are protected material. They are kept outside this public repository, its releases and workflow logs. [Phase A advice](../GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) explains how independent draws support exploration and discovery; they are strongly encouraged in Phase A and remain useful in Phase B.
 
+## The sampling service
+
+On the research server, the case bank is a service. `bank_draw` (MCP) or `cascade-lab bank draw` (CLI) runs the original sampler against the authoritative ledger, records the draw, and returns only the reader packet and provenance. Researchers never hold the population, operate the sampler, issue checkpoints or administer the ledger. The service is the single canonical writer, independent of Cascade's mathematical versions. Its encrypted backups carry the ledger head as an external checkpoint. The branch workflow below remains for sessions that hold protected inputs directly.
+
 ## Where the material lives
 
 The Google Drive folder **Cascade Protected Ledger Store (restricted)** holds the frozen companion, returned snapshots and `CURRENT_HEAD.txt`. The companion is named `Cascade_Gen9_Case_Bank_Companion.zip`.

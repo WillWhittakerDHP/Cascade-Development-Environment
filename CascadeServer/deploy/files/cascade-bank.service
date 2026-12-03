@@ -1,0 +1,32 @@
+[Unit]
+Description=Cascade case-bank sampling service (protected; Unix socket only)
+After=local-fs.target
+
+[Service]
+User=cascade-bank
+Group=cascade-bankclient
+EnvironmentFile=/etc/cascade/server.env
+Environment=CASCADE_BANK_ROOT=/srv/cascade-bank CASCADE_BANK_LAB=/opt/cascade/bank-lab CASCADE_BANK_SOCKET=/run/cascade-bank/bank.sock PYTHONDONTWRITEBYTECODE=1
+RuntimeDirectory=cascade-bank
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/python3 -I -B /opt/cascade/bank/cascade_bank_service.py
+Restart=always
+RestartSec=3
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/srv/cascade-bank
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

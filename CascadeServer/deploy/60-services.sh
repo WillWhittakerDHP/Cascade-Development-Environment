@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Install the gateway, bank service, sandbox tools and job wrapper from this commit; configure systemd and Caddy.
+. "$(dirname "$0")/lib.sh"; need_root
+F="$DEPLOY_DIR/files"
+
+log "python environment for the gateway (pinned)"
+[ -x "$CASCADE_OPT/venv/bin/python" ] || python3 -m venv "$CASCADE_OPT/venv"
+"$CASCADE_OPT/venv/bin/pip" install -q --disable-pip-version-check -r "$SERVER_DIR/gateway/requirements.txt"
+
+log "code: gateway, bank service, bank's own Lab copy, sandbox tools, cascade-job"
+rsync -a --delete "$SERVER_DIR/gateway/" "$CASCADE_OPT/gateway/"
+install -D -m 755 "$SERVER_DIR/bank/cascade_bank_service.py" "$CASCADE_OPT/bank/cascade_bank_service.py"
+# The bank runs CascadeLab code pinned at this commit, independent of any research foundation.
+rsync -a --delete --exclude INPUTS/Cascade_Gen9_Case_Bank_Companion.zip "$REPO_DIR/CascadeLab/" "$CASCADE_OPT/bank-lab/"
+install -d -m 755 "$CASCADE_OPT/sandbox"
+install -m 644 "$SERVER_DIR/sandbox/elab.py" "$CASCADE_OPT/sandbox/elab.py"
+install -m 644 "$REPO_DIR/scripts/research-lean.py" "$CASCADE_OPT/sandbox/research_lean.py"
+install -m 755 "$SERVER_DIR/sbin/cascade-job" /usr/local/sbin/cascade-job
+install -m 755 "$SERVER_DIR/sbin/cascade-admin" /usr/local/sbin/cascade-admin
+chown -R root:root "$CASCADE_OPT"; chmod -R go-w "$CASCADE_OPT"
+
+log "sudo rule: cascade-gw → cascade-job only"
+install -m 440 "$F/sudoers-cascade-gw" /etc/sudoers.d/60-cascade-gw; visudo -cf /etc/sudoers.d/60-cascade-gw >/dev/null
+
+log "systemd units"
+sed "s/@RESEARCH_MEM@/$CASCADE_RESEARCH_MEM/" "$F/cascade-research.slice" > /etc/systemd/system/cascade-research.slice
+install -m 644 "$F/cascade-gateway.service" "$F/cascade-bank.service" /etc/systemd/system/
+systemctl daemon-reload
+
+# Bank working directory: never created over an existing one. A synthetic ledger is used until the protected
+# population is migrated (see README "Case bank"); the service refuses to start with no working directory.
+if [ ! -e "$CASCADE_BANK_ROOT/wd/LEDGER.json" ] && [ "${CASCADE_BANK_INIT:-}" = synthetic ]; then
+  log "initializing a SYNTHETIC bank ledger for testing"
+  sudo -u cascade-bank env HOME="$CASCADE_BANK_ROOT" python3 -I -B "$CASCADE_OPT/bank-lab/bin/cascadelab" bank init-synthetic "$CASCADE_BANK_ROOT/wd" --cases 60 >/dev/null
+fi
+if [ -e "$CASCADE_BANK_ROOT/wd/LEDGER.json" ]; then systemctl enable --now cascade-bank >/dev/null; systemctl restart cascade-bank; fi
+systemctl enable --now cascade-gateway >/dev/null; systemctl restart cascade-gateway
+
+log "HTTPS"
+if [ -n "$CASCADE_HOSTNAME" ]; then
+  sed -e "s/@HOSTNAME@/$CASCADE_HOSTNAME/" -e "s/@ACME_EMAIL@/${CASCADE_ACME_EMAIL:-admin@$CASCADE_HOSTNAME}/" "$F/Caddyfile.tmpl" > /etc/caddy/Caddyfile
+  caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
+  systemctl enable --now caddy >/dev/null; systemctl reload caddy || systemctl restart caddy
+  log "serving https://$CASCADE_HOSTNAME/mcp"
+else
+  systemctl disable --now caddy >/dev/null 2>&1 || true
+  log "CASCADE_HOSTNAME unset: gateway listens on 127.0.0.1:8471 only (nothing public)"
+fi
+sleep 2
+curl -fsS http://127.0.0.1:8471/healthz >/dev/null && log "gateway healthy" || die "gateway not healthy (journalctl -u cascade-gateway)"

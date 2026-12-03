@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# cascade-admin — concise operations for the Cascade research server (run as cascadeadmin with sudo).
+#   cascade-admin health                     services, disk, memory, load, foundations, bank head
+#   cascade-admin token create NAME SCOPES   SCOPES: comma list of research,bank,admin — prints the token ONCE
+#   cascade-admin token list | token revoke ID
+#   cascade-admin restart [gateway|bank|all]
+#   cascade-admin jobs                       running sandboxed jobs
+#   cascade-admin workspaces                 workspace sizes
+#   cascade-admin backup now                 run the bank + workspace backup immediately
+set -euo pipefail
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+gw() { sudo -u cascade-gw env CASCADE_ROOT=/srv/cascade CASCADE_REPO_SNAPSHOT=/opt/cascade/src \
+         /opt/cascade/venv/bin/python -I -c "import sys; sys.path.insert(0, '/opt/cascade/gateway'); $1" "${@:2}"; }
+case "${1:-health}" in
+  health)
+    systemctl --no-pager --plain list-units 'cascade-*' caddy.service | head -20
+    echo; df -h /srv | tail -1; free -h | head -2; uptime
+    echo; curl -fsS http://127.0.0.1:8471/healthz && echo
+    for l in /srv/cascade/shared/foundations/*; do [ -L "$l" ] && python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]+'/identity.json'));print(sys.argv[2],d['status'],d['build_id'])" "$l" "$(basename "$l")"; done
+    sudo -u cascade-gw python3 -I -c "
+import socket,json; s=socket.socket(socket.AF_UNIX); s.settimeout(30); s.connect('/run/cascade-bank/bank.sock')
+s.sendall(b'GET /status HTTP/1.1\r\nHost: b\r\nConnection: close\r\n\r\n'); d=b''
+while (c:=s.recv(65536)): d+=c
+r=json.loads(d.split(b'\r\n\r\n',1)[1]); print('bank', r.get('ledger_kind'), 'head', r.get('head','')[:16], 'events', r.get('events'))" 2>/dev/null || echo "bank: not running" ;;
+  token)
+    case "${2:-}" in
+      create) gw 'import sys; from cascade_gateway import core as C; t,s=C.create_token(sys.argv[1], sys.argv[2].split(",")); print(f"token id {t}\n{s}\n(shown once; store it in the client secret store)")' "$3" "$4" ;;
+      list) gw 'from cascade_gateway import core as C
+for k,v in C.load_tokens().items(): print(k, v["name"], ",".join(v["scopes"]), "created", v["created_at"], "REVOKED "+v["revoked_at"] if v["revoked_at"] else "")' ;;
+      revoke) gw 'import sys; from cascade_gateway import core as C; C.revoke_token(sys.argv[1]); print("revoked", sys.argv[1])' "$3" ;;
+      *) echo "token create NAME SCOPES | list | revoke ID"; exit 2 ;;
+    esac ;;
+  restart) case "${2:-all}" in gateway) systemctl restart cascade-gateway;; bank) systemctl restart cascade-bank;;
+           all) systemctl restart cascade-bank cascade-gateway;; esac; echo restarted ;;
+  jobs) systemctl --no-pager list-units 'cascade-job-*' ;;
+  workspaces) du -sh /srv/cascade/workspaces/* 2>/dev/null | sort -h ;;
+  backup) [ "${2:-}" = now ] && systemctl start cascade-backup.service && journalctl -u cascade-backup -n 20 --no-pager ;;
+  *) sed -n '2,10p' "$0"; exit 2 ;;
+esac
