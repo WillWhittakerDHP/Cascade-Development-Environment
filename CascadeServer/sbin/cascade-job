@@ -200,9 +200,11 @@ def run(job, ws, profile, args):
            f"--property=MemoryMax={L['CASCADE_JOB_MEM']}", "--property=MemorySwapMax=2G",
            f"--property=CPUQuota={L['CASCADE_JOB_CPU']}", f"--property=TasksMax={L['CASCADE_JOB_TASKS']}",
            f"--property=RuntimeMaxSec={L['CASCADE_JOB_SECS']}", "--property=UMask=0007",
-           "--property=NoNewPrivileges=yes", "--property=PrivateDevices=yes", "--property=ProtectKernelTunables=yes",
-           "--property=ProtectKernelModules=yes", "--property=ProtectControlGroups=yes",
-           "--property=KillMode=control-group", "--property=OOMPolicy=kill", "--", *sandbox]
+           # No PrivateDevices/ProtectKernel*/ProtectControlGroups here: they overmount /proc and /dev, and the kernel
+           # then refuses bwrap's fresh /proc in its user namespace. bwrap supplies those boundaries itself
+           # (new /proc and /dev, no host mounts, all capabilities dropped).
+           "--property=NoNewPrivileges=yes", "--property=KillMode=control-group", "--property=OOMPolicy=kill",
+           "--", *sandbox]
     os.execvp(cmd[0], cmd)
 
 
