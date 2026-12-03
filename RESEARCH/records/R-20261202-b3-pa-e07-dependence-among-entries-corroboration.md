@@ -2,8 +2,8 @@
 id = "R-20261202-b3-pa-e07-dependence-among-entries-corroboration"
 kind = "obligation"
 status = "open"
-targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E07"]
+targets = ["Book III", "Book I", "cross-book"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E07", "B3-A10 managing review, 2026-12-02, COMMISSIONS/B3-A10/REVIEW.md; PR #36 head 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b on exact N-r2; reviewed provisional research, not adoption"]
 aliases = ["BookIII:PA-E07"]
 requires = ["R-20261202-b3-pa-e01-acts-inquiry-their-classes"]
 +++
@@ -20,3 +20,13 @@ requires = ["R-20261202-b3-pa-e01-acts-inquiry-their-classes"]
 **Source IDs (as given).** Book III open mathematics: O16; Gen 9 coverage row (repealed): B1-R03; Child residual: N-rest.COV-B1-R03, G17
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## Reviewed A10 evidence and live questions
+
+[A10's review](../../COMMISSIONS/B3-A10/REVIEW.md) brings shared witnesses and provenance into one inquiry while keeping them distinct. Disjoint record-name supports are sufficient for safely joining independently projected clauses, not necessary: a shared compatible witness can also work. The stronger question is amalgamation on overlap. globalIds_iff_difunctional characterizes exact equality-of-ID representations; SatAligned supplies positive equality requirements and does not treat missing edges as inequalities.
+
+The critic separates occurrence alignment, observation-process provenance and the reliability/fault policy, with coverage attributed to a specified source and naming scheme. Two distinct reporting processes under an at-most-one-fault policy can settle a fact when a report and its copy cannot. This is not a probabilistic independence theorem. Equal content alone supplies neither occurrence identity nor evidential independence.
+
+Persistent justifications repair the inability of a simple dependence filter to express alternative support. The supplied rules activate conclusions inductively; their semantic soundness relative to world predicates is not a proved premise. Minimal consistent labels, nogoods and an ATMS update algorithm remain absent.
+
+The proposed new Book I entry/dependence record is consolidated here and in [PA-E02](R-20261202-b3-pa-e02-withdrawal.md). Generic N-r2 supports already separate premise identity from content; the extension concerns persistent derivation and editing, reliability and their usable interfaces. Its placement may be inquiry-generic. Full re-derivation, observation-grounded justifications, correction and objection composition remain open.

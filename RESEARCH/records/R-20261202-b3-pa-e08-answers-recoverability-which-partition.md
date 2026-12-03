@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-e08-answers-recoverability-which-partition"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E08"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E08", "B3-A10 managing review, 2026-12-02, COMMISSIONS/B3-A10/REVIEW.md; PR #36 head 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b on exact N-r2; reviewed provisional research, not adoption"]
 aliases = ["BookIII:PA-E08"]
 requires = ["R-20261202-b3-pa-d06-times-record-locality", "R-20261202-b3-pa-e01-acts-inquiry-their-classes"]
 +++
@@ -20,3 +20,11 @@ requires = ["R-20261202-b3-pa-d06-times-record-locality", "R-20261202-b3-pa-e01-
 **Source IDs (as given).** Whole-condition questions: P5e, R-asof; Child residual: G53, G06, G11, PROP-VII.8
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## Reviewed A10 evidence and live questions
+
+[A10's review](../../COMMISSIONS/B3-A10/REVIEW.md) retains asOf_prefix for an initial inquiry state, fixed act semantics, fixed observation and a log prefix. It gives examples in which the present family forgets a prior answer. The bitemporal repair distinguishes the earlier accepted answer about one valid time from the revised accepted answer now about that same time, while retaining another coordinate in its product example.
+
+These results support the two-index architecture but do not independently establish warrant. Recency selects among conflicting entries under policy; the newer report may be mistaken. Generic current uses the last eligible list entry and needs an admission-order invariant for a latest-stage interpretation.
+
+The original changed-organization/changed-meaning discriminator remains open. Enriching the retained state with interpretations could support it, but the actual development does not yet recover the earlier question under its earlier meaning and grounds. A07's qualified as-made principle and transport theorem are relevant: original bindings or adequate translations may preserve content without retaining every representation literally. Mixed historical queries and revision consumers belong in [PA-D07](R-20261202-b3-pa-d07-sufficient-records-summaries-growth.md).
