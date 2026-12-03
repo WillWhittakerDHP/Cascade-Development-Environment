@@ -5,6 +5,8 @@
     elab.py build   FILE...          check, plus every workspace module that imports them (connected development)
     elab.py snippet                  elaborate Lean read from stdin as a scratch module (imports allowed)
     elab.py controls                 the research runner's compiler controls against this foundation
+    elab.py inspect                  run Lean read from stdin once (no admission audit): inspection probes and #eval;
+                                     returns its diagnostics and any CASCADE_INSPECT:{json} payloads
     elab.py env                      foundation identity as seen from inside the sandbox
 
 Elaboration semantics are the research runner's own (scripts/research-lean.py: compile_target, admission_audit,
@@ -104,6 +106,26 @@ def main(argv):
             except rl.Refused as e:
                 ok = False; rows.append({"refused": str(e)[-4000:]})
             out = {"ok": ok, "verification": "scratch elaboration; nothing persisted", "rows": rows}
+        elif cmd == "inspect":
+            code = sys.stdin.read()
+            if len(code) > 100_000:
+                raise rl.Refused("probe too large")
+            d = Path(tempfile.mkdtemp(prefix="inspect-", dir="/tmp"))
+            f = d / "Probe.lean"
+            f.write_text(code)
+            t0 = time.time()
+            p = rl.run(["lean", "--json", f], cwd=FOUNDATION, env=lean_env(), check=False)
+            diags = rl.diagnostics(p.stdout + p.stderr)
+            payloads = []
+            for x in diags:
+                data = str(x.get("data", ""))
+                if data.startswith("CASCADE_INSPECT:"):
+                    payloads.append(json.loads(data.split(":", 1)[1]))
+            out = {"ok": p.returncode == 0 and not any(x["severity"] == "error" for x in diags),
+                   "secs": round(time.time() - t0, 1), "payloads": payloads,
+                   "diagnostics": [{"severity": x["severity"], "line": x.get("pos", {}).get("line"),
+                                    "message": str(x.get("data", ""))[:4000]} for x in diags
+                                   if not str(x.get("data", "")).startswith("CASCADE_INSPECT:")][:50]}
         elif cmd == "controls":
             logs = Path(tempfile.mkdtemp(prefix="controls-", dir="/tmp"))
             out = {"ok": True, "controls": rl.compiler_control(FOUNDATION, lean_env(), logs)}

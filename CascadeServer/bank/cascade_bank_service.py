@@ -169,6 +169,33 @@ def retire(body):
                       lambda: LV.retire(WD, cid, part, why))
 
 
+def retrieve(body):
+    rid = body.get("request_id", "")
+    if not ID_RE.match(rid):
+        raise Bad("request_id required")
+    rf = REQ / f"{rid}.json"
+    rec = json.loads(rf.read_text()) if rf.exists() else None
+    if not rec or rec.get("op", "draw") != "draw" or rec.get("stage") != "complete":
+        raise Bad("no completed draw with that request id")
+    return dict(rec["result"], retrieved=True, accepted_at=rec["accepted_at"], completed_at=rec.get("completed_at"))
+
+
+def provenance(body):
+    b = body.get("batch", "")
+    if not ID_RE.match(b):
+        raise Bad("batch (request id) required")
+    L = W._ledger(WD)
+    keep = []
+    for e in L["events"]:
+        if e.get("batch") == b or e.get("batch_id") == b or e.get("prereg_id") == b:
+            keep.append({k: v for k, v in e.items() if k not in ("stdout", "stderr")})
+    if not keep:
+        raise Bad("no ledger events for that batch")
+    rule = WD / "working" / f"rule_{b}.json"
+    return {"batch": b, "events": keep, "rule": json.loads(rule.read_text()) if rule.exists() else None,
+            "ledger_head": W.head(L), "unresolved_history": [u["item"] for u in W.unresolved(L)]}
+
+
 def exposure(body):
     ids = body.get("ids") or []
     if not isinstance(ids, list) or len(ids) > 200 or not all(isinstance(x, str) for x in ids):
@@ -246,6 +273,7 @@ class Handler(BaseHTTPRequestHandler):
         routes = {"/draw": lambda: draw(b), "/close": lambda: close(b), "/add": lambda: add(b),
                   "/open": lambda: open_(b), "/note": lambda: note(b), "/flag": lambda: flag(b),
                   "/retire": lambda: retire(b), "/exposure": lambda: exposure(b), "/brief": LV.brief,
+                  "/retrieve": lambda: retrieve(b), "/provenance": lambda: provenance(b),
                   "/checkpoint": lambda: {"head": W.head(W._ledger(WD))}}
         if self.path in routes:
             return self.handle_one(routes[self.path])
