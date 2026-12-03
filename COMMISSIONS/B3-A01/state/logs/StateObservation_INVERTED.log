@@ -1,0 +1,16 @@
+/home/claude/work/statewt/COMMISSIONS/B3-A01/state/StateObservation_INVERTED.lean:381:0: error: Expression
+  stateAt allMid on 2 == stateAt allMid off 2
+did not evaluate to `true`
+'BookIII.Research.StateObservation.resolves_iff_complete_distinguishes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BookIII.Research.StateObservation.rect_every_situation_every_state' does not depend on any axioms
+'BookIII.Research.StateObservation.stateBlind_cannot_decide' does not depend on any axioms
+'BookIII.Research.StateObservation.gerrymander_decides_of_two' does not depend on any axioms
+'BookIII.Research.StateObservation.Hysteresis.sensor_channel_same_at_both_grains' does not depend on any axioms
+'BookIII.Research.StateObservation.History.determined_iff_edged' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'BookIII.Research.StateObservation.History.decider_reads_beginning' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

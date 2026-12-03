@@ -1,0 +1,8 @@
+Reused r2 build, verified 2026-12-02 per COMMISSIONS/B3-A01/R2_SETUP.md ("Build or reuse"):
+- runtime kit: CascadeRuntime from commit 1487703e with RUNTIME_LOCK_scratch_candidate.diff applied; byte-identical to the
+  session kit that built it (cmp).
+- extracted source: NATIVE_MANIFEST.sha256 = 3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8: OK; 372/372 payloads OK.
+- cascade-runtime verify: ok = true (lean ok, n_cache_stamp_ok); lake --no-build: "All targets up-to-date (2502 jobs)".
+- status: n_cache_key_expected = n_cache_stamp.key = 0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea (the lock).
+- B3Smoke.lean (repair probe): exit 0; axioms [propext, Classical.choice, Quot.sound].
+The build itself: fresh compile, 438 modules built, 0 replayed, 0 errors (COMMISSIONS/B3-A01/repair/logs-r2/).
