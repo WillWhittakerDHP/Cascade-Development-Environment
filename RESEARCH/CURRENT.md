@@ -1,0 +1,264 @@
+# Current questions
+
+[Register](README.md) · [Book I](BOOK_I.md) · [Book II](BOOK_II.md) · [Book III](BOOK_III.md) · [Current](CURRENT.md) · [Past](PAST.md)
+
+A title index for browsing and search. The book overviews offer shorter ways into the mathematics; each linked record holds its current account. Open and deferred questions remain available without becoming assignments.
+
+Generated from the shared record files; the records are the maintained accounts.
+
+- ["Where": position, metric and order (N obligation LOC)](records/R-20261202-n-obl-loc.md) — later subject.
+- [`WellTagged` necessary in general (N live O5)](records/R-20261202-n-live-o5-welltagged-necessary-general.md) — Book II.
+- [`which` questions and kernel-checked evaluation over a decider (N live S6)](records/R-20261202-n-live-s6-which-questions-kernel-checked.md) — Book I, Book II.
+- [A claim about organized wholes and its separate family draw (Book III PA-F02)](records/R-20261202-b3-pa-f02-claim-about-organized-wholes.md) — Book III, verification.
+- [A complete settlement checker](records/R-20261201-n-oq-complete-settlement.md) — Book I, execution.
+- [A condition with no settled bearer](records/R-20261201-presence-without-attribution.md) — Book I.
+- [A directional refinement of organizations](records/R-20261201-n-oq-directional-refinement.md) — Book II, cross-book.
+- [A fast exact organization check](records/R-20261202-fr-fast-organization-check.md) — Book I, execution.
+- [A forward counterpart of the `reaches` atom](records/R-20261202-fr-forward-reaches.md) — Book I; deferred.
+- [A narrow-frontier representation of links](records/R-20261202-fr-narrow-frontier-links.md) — Book I, execution.
+- [A negative observation with coverage and a detection limit](records/R-20261202-observation-coverage-and-detection.md) — Book I, Book III.
+- [A positive witness, universal coverage, and what the observer could have seen (Book III PA-D03)](records/R-20261202-b3-pa-d03-positive-witness-universal-coverage.md) — Book III.
+- [A semantic standard for needs that come from no slot](records/R-20261201-n-oq-non-slot-needs.md) — Book II.
+- [A sharper cell-scope marker (N live P1′)](records/R-20261202-n-live-p1-prime-sharper-cell-scope-marker.md) — Book I.
+- [A summary exact for answers need not be sufficient for revision](records/R-20261202-summaries-under-revision.md) — Book II, Book III.
+- [Adjacency, connection and co-membership as readings of one situation](records/R-20261202-g9-adjacency-connection-switch.md) — Book II.
+- [All supports (N live P2)](records/R-20261202-n-live-p2-all-supports.md) — Book I.
+- [Amalgamation as exchange, used (N live I5)](records/R-20261202-n-live-i5-amalgamation-exchange-used.md) — Book I.
+- [An automorphism test for claimed organizational relations](records/R-20261201-symmetry-obstruction.md) — Book II.
+- [An end-to-end check from observations to the premises of an answer](records/R-20261201-end-to-end-warrant.md) — Book I, Book II, execution.
+- [An operation that adds an omitted participant to an organization](records/R-20261202-fr-add-participant-operation.md) — Book I, Book II.
+- [An organizing scheme older than the six titles: nine jobs, eight capabilities, forms of participation](records/R-20261202-pre-title-scheme-jobs-and-capabilities.md) — cross-book, Book III, Book IV, Book V, Book VI.
+- [Answer partitions, observation partitions and settlement](records/R-20261202-b3-pa-d01-answer-partition-observation-partition.md) — Book III.
+- [Applicability and malformed declarations for route stand-ins](records/R-20261202-fr-standin-applicability.md) — Book I.
+- [Are candidate bearers blobs of a finer organization?](records/R-20261201-n-oq-blob-candidate-bearers.md) — Book II, Book III.
+- [As-of answers, earlier meaning and recoverability (Book III PA-E08)](records/R-20261202-b3-pa-e08-answers-recoverability-which-partition.md) — Book III.
+- [Asking an extension's questions (N obligation EXTENSION-ENTRY)](records/R-20261202-n-obl-extension-entry.md) — cross-book.
+- [Beyond implication constraints (N live E3)](records/R-20261202-n-live-e3-beyond-implication-constraints.md) — Book I.
+- [Book II questions that test whether Book I primitives are adequate](records/R-20261202-g9-reopen-book-i-primitives.md) — cross-book, Book I.
+- [Bounds beyond lists (N live B2)](records/R-20261202-n-live-b2-bounds-beyond-lists.md) — Book I.
+- [Bounds from records (N live B1)](records/R-20261202-n-live-b1-bounds-from-records.md) — Book I.
+- [Budget sufficiency for the Book II search routes (N live X4)](records/R-20261202-n-live-x4-budget-sufficiency-book-ii.md) — Book I, execution.
+- [Can supplied sided incidence warrant adjacency?](records/R-20261201-sided-boundary-adjacency.md) — Book II.
+- [Candidate meanings of account, witness, record, question and distinction](records/R-20261201-candidate-meanings.md) — Book I.
+- [Capped families: edge-cap invariance and the member threshold](records/R-20261202-fr-capped-families.md) — Book I.
+- [Carrying a concern across an intervention: function continuity against bearer continuity](records/R-20261202-concern-transport.md) — Book III, Book IV, cross-book; deferred.
+- [Certificate tightness and a sub-exponential plan for non-unate gates](records/R-20261202-fr-direct-path-plan-quality.md) — Book I, execution.
+- [Certified, extensible public execution (N obligation ROUTES)](records/R-20261202-n-obl-routes.md) — Book I, execution.
+- [Certifying a forced exit across unseen completions](records/R-20261201-boundary-certificate.md) — Book I, Book II.
+- [Changed warrant and actual intervention](records/R-20261202-b3-pa-e09-changed-warrant-against-actual.md) — Book III.
+- [Checkers as mathematics of the manuscript (N live C2)](records/R-20261202-n-live-c2-checkers-mathematics-manuscript.md) — verification.
+- [Claims about a house carry a source and a force: requirement, recommendation, explanation, limit, procedure](records/R-20261202-claims-with-force-and-source.md) — Book VI, Book I, cross-book.
+- [Clocks, relative dates and common-time supply (Book III PA-C05)](records/R-20261202-b3-pa-c05-clocks-several-unanchored-dating.md) — Book III.
+- [Combining records under a shared interpretation](records/R-20261201-joint-reading.md) — Book I.
+- [Comparing intended and observed attributions to one bearer](records/R-20261202-intended-observed-attribution.md) — Book I, Book II, Book III, cross-book.
+- [Comparing presentations of one subject (Book III PA-B02)](records/R-20261202-b3-pa-b02-comparing-presentations-subject.md) — Book III, Book II.
+- [Component membership when a coarsening merges all components](records/R-20261202-fr-incomponent-collapse.md) — Book I, Book II.
+- [Composing correspondences for partial questions](records/R-20261201-partial-correspondence-composition.md) — Book I, Book II.
+- [Composition of stages, alongside the composition of organization](records/R-20261202-b3-stage-composition.md) — Book III.
+- [Composition on classes of indistinguishable records](records/R-20261201-quotient-of-readings.md) — Book I.
+- [Conditional bidirectionality as applicability data](records/R-20261202-fr-conditional-bidirectionality.md) — later subject, Book I.
+- [Conditions of use of the counted bound on the direct path (`runT` / `publicT`)](records/R-20261202-fr-counted-direct-path-conditions.md) — Book I, execution.
+- [Conservativity of extensions (N obligation CONS)](records/R-20261202-n-obl-cons.md) — cross-book.
+- [Constructive bounds for a restricted question language](records/R-20261201-definable-answer-bounds.md) — Book I.
+- [Containment of unions from the containment order](records/R-20261201-union-containment.md) — Book II.
+- [Contextual records from incompatible local views](records/R-20261201-records-as-marginals.md) — Book I.
+- [Contract-relative essentiality](records/R-20261201-n-oq-contract-relative-essentiality.md) — Book II.
+- [Correcting a subject or its organization (Book III PA-E04)](records/R-20261202-b3-pa-e04-correction-subject-organization.md) — Book III.
+- [Correction of channel or of observation time (Book III PA-E05)](records/R-20261202-b3-pa-e05-correction-channel-observation-time.md) — Book III.
+- [Correction: content, interpretation and dependent claims (Book III PA-E03)](records/R-20261202-b3-pa-e03-correction-act-changes.md) — Book III.
+- [Correlated supplier families without listing (N live S2)](records/R-20261201-correlated-supply-without-listing.md) — Book I, Book II.
+- [Correspondence to Cascade 3.0.0 at the proposed series endpoint](records/R-20261201-running-correspondence.md) — cross-book; deferred.
+- [Corroboration, copies, shared witnesses and downstream conclusions](records/R-20261202-b3-pa-e07-dependence-among-entries-corroboration.md) — Book III, Book I, cross-book.
+- [Cost bounds for coupled families](records/R-20261201-n-oq-coupled-family-cost.md) — execution.
+- [Counted costs for the assembly routes](records/R-20261202-sa-assembly-route-costs.md) — Book I, execution.
+- [Counting distinct bearers](records/R-20261201-n-oq-distinct-bearers.md) — Book I, Book II, Book III.
+- [Criteria on values: equality, thresholds, bands and comparison across dates](records/R-20261202-b3-pa-c02-criterion-applied-value-equality.md) — Book III.
+- [Decided membership in a classification (N live P1″)](records/R-20261202-n-live-p1-dprime-decided-membership-classification.md) — Book I.
+- [Deciding joint conservativity (N live O1)](records/R-20261202-n-live-o1-deciding-joint-conservativity.md) — Book II.
+- [Declared, in-use, actual and observed values](records/R-20261201-four-value-readings.md) — Book I.
+- [Denotation outside a supplied candidate register](records/R-20261201-unlisted-bearer.md) — Book I.
+- [Direction from a connection or an operating condition](records/R-20261201-direction-confinement.md) — Book IV, Book VI.
+- [Discriminating tests for redescription claims](records/R-20261201-redescription-tests.md) — Book I, Book II.
+- [Distinctions in joint organization, and disclosed participants](records/R-20261202-g9-joint-distinctions-participants.md) — Book I, Book II.
+- [Distinguishing four uses of law in the early book plan](records/R-20261201-laws-and-book-placement.md) — cross-book, Book III, Book V, Book VI.
+- [Do measured quantities force more than named threshold facts?](records/R-20261202-metric-observations-and-adequacy.md) — Book II, Book IV, cross-book; deferred.
+- [Domain types and norms (N obligation TYPE)](records/R-20261202-n-obl-type.md) — later subject.
+- [Encoding non-Horn conditions using complement tokens](records/R-20261201-horn-complements.md) — Book I.
+- [End-to-end counted cost (N live X3)](records/R-20261202-n-live-x3-end-end-counted-cost.md) — Book I, execution.
+- [Exact procedures for nested and correlated quantifiers](records/R-20261201-n-oq-nested-quantifiers.md) — Book I, execution.
+- [Exact summaries and cost as histories grow](records/R-20261201-history-summary-cost.md) — Book III.
+- [Exact summaries of correlated outside routes](records/R-20261201-correlated-route-summaries.md) — Book I, Book II.
+- [Execution, cost and interface obligations triggered by an executable construction (Book III PA-F03)](records/R-20261202-b3-pa-f03-execution-cost-interface-obligations.md) — Book III, verification; deferred.
+- [Exercised role, response and actual contribution (Book III PA-G01)](records/R-20261202-b3-pa-g01-exercised-role-response-presuppose.md) — later subject, Book III, Book IV.
+- [Exploiting cyclic coupling structure](records/R-20261201-n-oq-cyclic-coupling.md) — Book I, execution.
+- [Extending the certified class of the counted direct path](records/R-20261202-fr-direct-path-class-extensions.md) — Book I, execution.
+- [Exterior evidence and composed conditions of organized wholes](records/R-20261202-state-through-interfaces.md) — Book I, Book II, Book III, later subject.
+- [Extremal summaries under disjunctive evidence (N live I1)](records/R-20261202-n-live-i1-extremal-summaries-under-disjunctive.md) — Book I.
+- [Faithful Boolean coding of questions with missing denotation](records/R-20261201-partial-question-denotation.md) — Book I, Book II.
+- [Faithful organizational carrier and its interpretation (N obligation ORG-CARRIER)](records/R-20261202-n-obl-org-carrier.md) — Book II.
+- [Finite witnesses for exclusions from infinite catalogues](records/R-20261201-finite-premise-support.md) — Book I.
+- [Four account / distinction / route formulations](records/R-20261202-g9-account-distinction-route.md) — Book II, Book I.
+- [From an available connection to a physical response](records/R-20261201-interaction-from-organization.md) — Book IV; deferred.
+- [Gluing stored quantities across time](records/R-20261201-storage-bridge.md) — Book IV, Book V; deferred.
+- [Graded and defeasible support (N obligation GRADE)](records/R-20261202-n-obl-grade.md) — later subject.
+- [Homomorphism preservation at this semantics (N live E1)](records/R-20261202-n-live-e1-homomorphism-preservation-this-semantics.md) — Book I.
+- [Honest total cost for any efficiency claim (N obligation COST)](records/R-20261202-n-obl-cost.md) — execution.
+- [Identifications of completions (N live V1)](records/R-20261202-n-live-v1-identifications-completions.md) — Book I.
+- [Identity of a whole when membership is revised](records/R-20261201-uncertain-whole-identity.md) — Book I, Book II.
+- [Identity over time is not a sameness relation of these books (N obligation PERSIST)](records/R-20261201-n-obl-persist.md) — Book III, later subject, Book II.
+- [Identity relative to bearer, place, role and orientation](records/R-20261201-situated-reference.md) — Book II, Book III.
+- [Independent warrant for a decisive premise](records/R-20261201-conclusion-in-premise.md) — Book I, Book II.
+- [Independent warrant for a later-book use of earlier mathematics](records/R-20261201-rebuilt-or-preserved.md) — cross-book, Book I, Book III.
+- [Indispensability over law families (N live O2)](records/R-20261202-n-live-o2-indispensability-over-law-families.md) — Book II.
+- [Inquiry acts and the limits of “more records, fewer cases” (Book III PA-E01)](records/R-20261202-b3-pa-e01-acts-inquiry-their-classes.md) — Book III.
+- [Interacting systems and a common history (Book III PA-B03)](records/R-20261202-b3-pa-b03-interacting-systems-common-history.md) — Book III, Book II.
+- [Interaction, balance and joint dynamics (Book III PA-G02)](records/R-20261202-b3-pa-g02-interaction-joint-dynamics-balance.md) — later subject, Book III.
+- [Intervals without enumeration (N live S4)](records/R-20261202-n-live-s4-intervals-without-enumeration.md) — Book I, Book II.
+- [Is the direct path's class check complete?](records/R-20261202-fr-class-check-completeness.md) — Book I.
+- [Iterating a change through an observation](records/R-20261201-descent-of-change.md) — Book I, Book III.
+- [Join trees: characterizations and multi-node questions (N live I4)](records/R-20261202-n-live-i4-join-trees-characterizations-multi.md) — Book I.
+- [Joining partially known histories: keys, witnesses and transport (Book III PA-D08)](records/R-20261202-b3-pa-d08-joining-histories-known-part.md) — Book III.
+- [Joint admissibility of internal configurations](records/R-20261202-b3-pa-b04-joint-admissibility-internal-configurations.md) — Book III, Book II.
+- [Joint realization from local compatibility](records/R-20261201-joint-realization.md) — Book I, Book II.
+- [Kernel-reducible checking of Book I instances](records/R-20261201-kernel-ask-checker.md) — Book I, execution.
+- [Kinds of change: the house, evidence, interpretation, guidance and requirements](records/R-20261202-kinds-of-change.md) — Book III, Book I.
+- [Law, evidence and silence: which restricts what (Book III PA-C08)](records/R-20261202-b3-pa-c08-law-evidence-silence-which.md) — Book III.
+- [Law-based and evidence-based exclusions of histories](records/R-20261201-history-law-and-evidence.md) — Book III.
+- [Laws that constrain families of relations](records/R-20261201-laws-on-relations.md) — Book I, Book II.
+- [Leaf claims beyond the two classes (N live X1)](records/R-20261202-n-live-x1-leaf-claims-beyond-two.md) — Book I, execution.
+- [Length-aware port summaries for multiple blocks](records/R-20261201-port-summary-blocks.md) — Book II.
+- [Lifting coarse paths with entry-to-exit conditions](records/R-20261201-entry-exit-lifting.md) — Book I, Book II.
+- [Listed alternative organizations: port count and total budget](records/R-20261202-fr-listed-organization-guards.md) — Book I.
+- [Location, position and orientation (Book III PA-G03)](records/R-20261202-b3-pa-g03-location-position-orientation.md) — later subject, Book II, Book III; deferred.
+- [Loss of warrant over time and the value of re-observation](records/R-20261201-knowledge-deterioration.md) — Book I, Book III.
+- [Loss of warrant over time: staleness and re-observation](records/R-20261202-b3-pa-d09-loss-warrant-over-time.md) — Book III.
+- [Measurement variance (N live C4)](records/R-20261202-n-live-c4-measurement-variance.md) — verification.
+- [Middle exchange for a restricted family](records/R-20261201-relative-saturation.md) — Book I, Book II.
+- [Minimal repairs, conflicts and complete sets of supports](records/R-20261201-supports-and-diagnoses.md) — Book I.
+- [Minimal sufficient observations as supports](records/R-20261201-minimal-resolving-observations.md) — Book I.
+- [Missing domain supply](records/R-20261202-n-obl-supply.md) — Book I, later subject.
+- [Natural home of correspondence transport](records/R-20261201-grain-natural-home.md) — Book I, Book II.
+- [Necessary (sharp) reuse and invalidation conditions](records/R-20261201-n-oq-necessary-reuse-conditions.md) — Book I.
+- [Necessity of definable upsets for the "everywhere" half (N live E2)](records/R-20261202-n-live-e2-necessity-definable-upsets-everywhere.md) — Book I.
+- [No single representation connects N's settings](records/R-20261201-n-universal-representation.md) — cross-book.
+- [Norms, consumers and the series endpoint (Book III PA-G05)](records/R-20261202-b3-pa-g05-norms-consumers-series-endpoint.md) — later subject, Book III; deferred.
+- [Objection: targets, force and later resolution](records/R-20261202-b3-pa-e06-objection.md) — Book III.
+- [Observability and estimation as mathematical resources](records/R-20261202-observability-and-estimation.md) — Book I, Book II, Book III, later subject.
+- [Observation, acceptance and revision (N obligation OBS)](records/R-20261201-n-obl-obs.md) — Book III, later subject.
+- [Occasions and temporal qualification (N obligation TIME)](records/R-20261201-n-obl-time.md) — Book III, later subject, Book II.
+- [One-source-at-a-time readings separate what an aggregate reading pools](records/R-20261202-per-state-readings.md) — Book III, Book IV.
+- [Open `Ask` (N live X2)](records/R-20261202-n-live-x2-open-ask.md) — Book I, execution.
+- [Open identity under alternative-dependent changes of grain](records/R-20261201-transport-open-identity.md) — Book I, Book II.
+- [Order, change and recurrence](records/R-20261202-b3-pa-c06-order-change-recurrence.md) — Book III.
+- [Organization alternatives inside one inquiry](records/R-20261202-b3-pa-b01-organization-alternatives-inside-inquiry.md) — Book III, Book II.
+- [Organization validation cost in all parameters (N live C3)](records/R-20261202-n-live-c3-organization-validation-cost-all.md) — verification.
+- [Overlapping and partial reports: compatibility (Book III PA-D04)](records/R-20261202-b3-pa-d04-overlapping-partial-reports-compatibility.md) — Book III.
+- [Partial acceptance of one source (N obligation SOURCE-SPLIT)](records/R-20261202-n-obl-source-split.md) — Book I.
+- [Participants relative to a pair, interface or interval](records/R-20261201-candidate-participants.md) — Book I, Book III, Book IV.
+- [Per-report retraction](records/R-20261201-n-oq-per-report-retraction.md) — Book I, Book III.
+- [Physical laws, confinement and causal applicability (Book III PA-G04)](records/R-20261202-b3-pa-g04-physical-laws-confinement-causal.md) — later subject, Book III.
+- [Polarity-oriented ends of an interval of suppliers (N live E4)](records/R-20261202-n-live-e4-polarity-oriented-ends-interval.md) — Book I.
+- [Polynomial admission on shared containment](records/R-20261201-n-oq-admission-cost.md) — execution.
+- [Pooling route alternatives under directedness](records/R-20261201-pooling-routes.md) — Book I.
+- [Port hold and slip under series composition](records/R-20261201-port-hold-slip.md) — Book IV.
+- [Possible and forced pairs under a coarse presentation](records/R-20261201-coarse-pair-witnesses.md) — Book I, Book II.
+- [Possible-answer agreement of the rival (N live O3)](records/R-20261202-n-live-o3-possible-answer-agreement-rival.md) — Book II.
+- [Presentations as higraphs with a proved route correspondence](records/R-20261201-n-oq-presentations-as-higraphs.md) — Book II.
+- [Preservation of directness under changes of grain](records/R-20261201-directness-at-grain.md) — Book II.
+- [Products partitioned below the root (N live O4)](records/R-20261202-n-live-o4-products-partitioned-below-root.md) — Book II.
+- [Progress conditions for inquiry](records/R-20261201-n-oq-inquiry-progress.md) — Book I, Book III.
+- [Provenance for the other routes (N live P1)](records/R-20261202-n-live-p1-provenance-other-routes.md) — Book I.
+- [Provisional subjects and sequence of the later books](records/R-20261201-historical-book-architecture.md) — cross-book, Book III, Book IV, Book V, Book VI.
+- [Qualification-relative roles and system membership (N obligation ROLE)](records/R-20261202-n-obl-role.md) — later subject, Book II.
+- [Qualified participation is not existence (N obligation ORG-PARTICIPATION)](records/R-20261202-n-obl-org-participation.md) — Book I, Book II.
+- [Quantities, measurement and uncertainty (N obligation QUANT)](records/R-20261202-n-obl-quant.md) — later subject.
+- [Question resolution with overlapping alternatives](records/R-20261201-overlapping-alternatives.md) — Book I, Book II.
+- [Question-relative fidelity of supplied structural relations (N live S3)](records/R-20261202-n-live-s3-question-relative-fidelity-supplied.md) — Book I, Book II.
+- [Question-relative views with construction, global guard and total cost (N obligation ORG-SUFFICIENCY)](records/R-20261202-n-obl-org-sufficiency.md) — Book I, Book II.
+- [Reach between a whole and its parts](records/R-20261202-b3-pa-b05-reach-between-whole-parts.md) — Book III, Book II.
+- [Readings of the unordered product for coinciding entries](records/R-20261201-n-oq-unordered-product-readings.md) — Book II.
+- [Readout coupling and conserving junctions](records/R-20261201-readout-coupling.md) — Book IV.
+- [Recombination for containment-coherent splits (N live I2)](records/R-20261202-n-live-i2-recombination-containment-coherent-splits.md) — Book I.
+- [Recovered Gen 9 results re-proved over Version N](records/R-20261201-gen9-recovery-over-n.md) — Book I, cross-book.
+- [Reducing the hierarchy the evaluator receives, with constituency preserved](records/R-20261202-fr-hierarchy-reduction.md) — Book I, Book II.
+- [Regimes: scopes given by conditions (Book III PA-C04)](records/R-20261202-b3-pa-c04-regime-scope-given-condition.md) — Book III.
+- [Relevance closure over a decider (N live S5)](records/R-20261202-n-live-s5-relevance-closure-over-decider.md) — Book I, Book II.
+- [Removing redundant routes with a proved warrant](records/R-20261202-fr-redundant-route-removal.md) — Book I, execution.
+- [Replies that speak only of a listed classification (N obligation CELL-SCOPE)](records/R-20261202-n-obl-cell-scope.md) — Book II.
+- [Reported is not accepted (N obligation REPORT-POLICY)](records/R-20261202-n-obl-report-policy.md) — Book I, Book III.
+- [Reports read both ways, executable (N live P3)](records/R-20261202-n-live-p3-reports-read-both-ways.md) — Book I.
+- [Representation fidelity on independent records (N obligation CASES)](records/R-20261202-n-obl-cases.md) — cross-book.
+- [Resolved, handed on, bounded, stopped: statuses of an inquiry are not answers about the house](records/R-20261202-status-of-a-line-of-inquiry.md) — Book III, Book I.
+- [Restating observations in `Cascade.inquire` (N live P4)](records/R-20261202-n-live-p4-restating-observations-cascade-inquire.md) — Book I.
+- [Reuse of a stored inside piece; presupposing split questions (N live I3)](records/R-20261202-n-live-i3-reuse-stored-inside-piece.md) — Book I.
+- [Reuse of constructed extremes after a new constraint (N live E5)](records/R-20261202-n-live-e5-reuse-constructed-extremes-after.md) — Book I.
+- [Rival log semantics as Book III discriminators](records/R-20261201-t3-rival-log-semantics.md) — Book III.
+- [Route summaries: composition across shared ports and constructive witnesses](records/R-20261202-fr-route-summaries-composition.md) — Book I, execution.
+- [Routes in the incidence relation and its projections](records/R-20261201-incidence-projection.md) — Book II.
+- [Scope audit of inherited assumptions in the history carrier (Book III PA-C09)](records/R-20261202-b3-pa-c09-scope-audit-inherited-assumptions.md) — Book III.
+- [Scope of bearer-renaming invariance](records/R-20261201-token-renaming.md) — Book I.
+- [Scope of negative answers when a register can grow](records/R-20261201-exhaustiveness-scope.md) — Book I, Book II.
+- [Settlement by a counted inference step](records/R-20261202-fr-settlement-by-inference.md) — Book I, execution.
+- [Six inquiries about populated higraphs](records/R-20261201-populated-higraph-directive.md) — Book I, Book II.
+- [Size of a gated world question](records/R-20261201-n-oq-gated-world-size.md) — execution.
+- [Specify which JSON number and key forms N's adapter intends to accept](records/R-20261201-json-adapter-spec.md) — execution.
+- [Standing of the consumer pictures behind later-book ideas](records/R-20261202-consumer-source-standing.md) — cross-book.
+- [State distinct from organization and from its record (N obligation STATE)](records/R-20261201-n-obl-state.md) — Book III, later subject, Book II.
+- [State the encoding hypothesis when `Matching` is written as a first-order sentence](records/R-20261201-matching-encoding-hypothesis.md) — Book II, execution.
+- [Substantive laws and witness compatibility (N obligation LAW)](records/R-20261202-n-obl-law.md) — later subject.
+- [Sufficient records and summaries; growth (Book III PA-D07)](records/R-20261202-b3-pa-d07-sufficient-records-summaries-growth.md) — Book III, Book I, cross-book.
+- [Summary construction rounds capped at min(ℓ, n)](records/R-20261202-fr-summary-round-cap.md) — Book I, execution.
+- [Suppliers beyond finite tables (N live S1)](records/R-20261202-n-live-s1-suppliers-beyond-finite-tables.md) — Book I, Book II.
+- [Supply kinds whose relation needs several participants together](records/R-20261202-fr-conjoining-hyperedge-supply.md) — Book I, Book II.
+- [Temporal scope: instant and side, interval, transition; occurrences sharing an instant (Book III PA-C03)](records/R-20261202-b3-pa-c03-temporal-scope-instant-side.md) — Book III.
+- [Testing conservativity on two-valued questions](records/R-20261201-conservative-acts-polar.md) — Book I.
+- [The cost of joint adequacy](records/R-20261201-n-oq-joint-adequacy-cost.md) — execution, Book II.
+- [The frozen test of the anchored recorder (D3), with D1 and D2 as regressions (Book III PA-F01)](records/R-20261202-b3-pa-f01-frozen-test-anchored-recorder.md) — Book III, verification.
+- [The same subject at another time: identity, replacement and continuity (Book III PA-A04)](records/R-20261202-b3-pa-a04-same-subject-another-time.md) — Book III.
+- [The subject of a claim: candidate referents and co-reference](records/R-20261202-b3-pa-a01-subject-claim-candidate-referents.md) — Book III.
+- [The temporal property expressed by an ordinary condition word](records/R-20261202-b3-pa-c07-time-like-property-ordinary.md) — Book III.
+- [The times of a record and the locality of its meaning (Book III PA-D06)](records/R-20261202-b3-pa-d06-times-record-locality.md) — Book III.
+- [Transport of particular routes across a family](records/R-20261201-route-witness-transport.md) — Book I, Book II.
+- [Transporting a whole-level claim to members](records/R-20261201-aggregate-transport.md) — Book I, Book II.
+- [Uncertain organization (N obligation ORG-VARYING)](records/R-20261202-n-obl-org-varying.md) — Book I, Book II.
+- [Unexamined source ranges that could contradict a claim in this register (Book III PA-F04)](records/R-20261202-b3-pa-f04-unexamined-source-ranges-that.md) — Book III, verification.
+- [Unsupplied meaning, inapplicability, emptiness, underdetermination and refusal](records/R-20261202-b3-pa-a03-unsupplied-meaning-inapplicability-emptiness.md) — Book III.
+- [Value types, and coordinates that vary with the organization (Book III PA-C01)](records/R-20261202-b3-pa-c01-value-types-coordinates-that.md) — Book III.
+- [Warrant for inner and outer families (N obligation BOUNDS)](records/R-20261202-n-obl-bounds.md) — Book I.
+- [Warranting co-reference while leaving the bearer open](records/R-20261201-coreference-with-open-identity.md) — Book I.
+- [Warranting passage through a body with open port identity](records/R-20261201-junction-with-open-identity.md) — Book I, Book II.
+- [What a balance residual warrants about missing branches](records/R-20261201-balance-closure.md) — Book IV.
+- [What a candidate bearer can bear](records/R-20261202-bearer-degrees-of-freedom.md) — Book I, Book II, Book III, cross-book.
+- [What a performance or failure claim requires](records/R-20261201-performance-norms.md) — Book VI.
+- [What a record says about time: the clause language beyond the frozen claim (Book III PA-D05)](records/R-20261202-b3-pa-d05-record-says-about-time.md) — Book III.
+- [What a retained key must keep depends on who consumes it](records/R-20261202-consumer-relative-keys.md) — Book III.
+- [What an edge `E` says about elements](records/R-20261201-n-oq-edge-element-meaning.md) — Book II.
+- [What changes when two wholes are admitted as a single whole?](records/R-20261201-composite-as-whole.md) — Book II.
+- [What coverage claims (N live C1)](records/R-20261202-n-live-c1-coverage-claims.md) — verification.
+- [What evidence licenses joint bearing?](records/R-20261201-joint-bearing.md) — Book I, Book II.
+- [What licenses an observation with an unidentified subject?](records/R-20261201-unidentified-subject.md) — Book I, Book II.
+- [What operations give state its logic?](records/R-20261202-state-formation-operations.md) — Book III, Book II, Book I, cross-book.
+- [What supply a determined answer rests on (N obligation PROVENANCE)](records/R-20261202-n-obl-provenance.md) — Book I.
+- [When a ground fails: which conclusions stand, which rivals reopen, how far it reaches](records/R-20261202-reach-of-invalidation.md) — Book I, Book III, cross-book.
+- [When a reading commutes across a class of families](records/R-20261201-uniform-correspondence.md) — Book I, Book II.
+- [When a report about one bearer bears on another](records/R-20261201-cross-bearer-evidence.md) — Book I.
+- [When assembly and temporal evolution commute](records/R-20261201-formation-transition.md) — Book III, Book IV.
+- [When do two shared members determine a whole?](records/R-20261201-pair-determines-whole.md) — Book II.
+- [When does a bearer-level view lose an interface answer?](records/R-20261201-interface-adequacy.md) — cross-book.
+- [When edge differences come from node potentials](records/R-20261201-potential-differences.md) — Book IV.
+- [When one cut certifies absence of every possible route](records/R-20261201-common-cut.md) — Book I, Book II.
+- [When stored results may be reused (N obligation REUSE)](records/R-20261202-n-obl-reuse.md) — Book I, execution.
+- [Which downstream claims first need quantities, interventions or roles?](records/R-20261201-downstream-supply.md) — Book III, Book IV, Book V, Book VI.
+- [Which Gen 9 record qualifications still need structure?](records/R-20261201-provenance-and-defeasibility.md) — Book I, Book II.
+- [Which internal distinctions a whole-level answer depends on](records/R-20261202-b3-pa-b06-which-internal-distinctions-whole.md) — Book III, Book II.
+- [Which matching does the Hall criterion characterize?](records/R-20261201-matching-scope.md) — Book II.
+- [Which observations suffice, and how can they be obtained?](records/R-20261202-b3-pa-d02-which-observations-suffice-separating.md) — Book III.
+- [Which port laws generalize beyond integers?](records/R-20261201-port-relation-generality.md) — Book IV.
+- [Which questions survive a non-injective identification?](records/R-20261201-merge-bearer-tokens.md) — Book I.
+- [Which relational laws survive merging elements?](records/R-20261201-laws-after-merging.md) — Book II.
+- [Which routes survive an intervention?](records/R-20261201-modular-interventions.md) — Book IV; deferred.
+- [Which visibility questions remain after Book I?](records/R-20261201-visibility-legibility.md) — Book I, Book III.
+- [Whole-level meaning: what makes the claim true under each organization (Book III PA-A02)](records/R-20261202-b3-pa-a02-whole-level-meaning-makes.md) — Book III.
+- [Whole-level relations do not fix member relations (N obligation ORG-EDGE)](records/R-20261202-n-obl-org-edge.md) — Book II.
+- [Withdrawal, support and reinstatement (Book III PA-E02)](records/R-20261202-b3-pa-e02-withdrawal.md) — Book III, Book I, cross-book.
+- [Witness strength in downstream uses](records/R-20261201-later-consumption-contract.md) — Book III.

@@ -3,28 +3,30 @@ id = "R-20261202-b3-pa-d09-loss-warrant-over-time"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-D09", "B3-A09 managing review, 2026-12-02 America/New_York, COMMISSIONS/B3-A09/REVIEW.md, PR #37 head 8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd on exact N-r2; provisional research, not adoption"]
+sources = ["Book III preparation OPPORTUNITIES_AND_OBLIGATIONS.md, SHA-256 7cfe5b1c…100a, PA-D09; COMMISSIONS/B3-A01/preparation/Questions.md#pa-d09", "B3-A09 return 8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd, COMMISSIONS/B3-A09/inquiry; COMMISSIONS/B3-A09/REVIEW.md"]
 aliases = ["BookIII:PA-D09"]
 requires = ["R-20261202-b3-pa-c08-law-evidence-silence-which", "R-20261202-b3-pa-d02-which-observations-suffice-separating"]
 +++
-# Loss of warrant over time: staleness and re-observation (Book III PA-D09)
+# Loss of warrant over time: staleness and re-observation
 
-**Original row:** Book III register `PA-D09` · Loss of warrant over time: staleness and re-observation. **Standing in the source:** open. **Depends on:** PA-C08, PA-D02.
+What can a dated record settle after unobserved opportunities for change, and when do laws and surviving uncertainty make another observation useful? The [preparation question](../../COMMISSIONS/B3-A01/preparation/Questions.md#pa-d09) distinguishes possible present conditions, quantitative uncertainty and the choice of observations that separate them.
 
-**Question.** What can a dated record still settle after intervening opportunities for change that were not observed, and when do the laws and the record together justify observing again?
+## Possibilities and probabilities can change differently
 
-**Remaining obligation.** (a) The possibilistic half: the field of the present condition given a dated record and a set of lawful unobserved transitions; when it widens, holds or narrows. (b) The proposed entropy measure needs a probability model, whose probabilities require independent supply. (c) Comparison of candidate observations by what they separate among the histories the old record leaves together (this is PA-D02 applied at a later date).
+Suppose a record says “intact at `t0`,” followed by two unobserved events that may cause irreversible breach. The field of “intact now” can remain `{yes,no}` after both events. Under one fixed probability measure on histories, nested cumulative-breach events `B1 ⊆ B2` imply nondecreasing probability, with
+`P(B2) - P(B1) = P(B2 ∖ B1)`.
+Strict increase requires positive probability of a first breach at the second opportunity. Perfectly correlated opportunities or zero incremental risk defeat a claim of strict increase under every probability model; independence is not needed for monotonicity.
 
-**Discriminator (corrected in the A09 managing review).** A record 'intact at t0' and two unobserved events, each of which may or may not cause an irreversible breach. The field of 'intact now' can remain {yes, no} after both the first and second event. Under one fixed supplied probability measure on histories, cumulative breach events B1 ⊆ B2 make the chance of breach nondecreasing; it rises strictly only if the second opportunity adds positive breach probability. Perfectly correlated opportunities or zero incremental risk give no strict increase. The original preparation row asserted strict increase under every probability model; this correction preserves its source provenance and the intended distinction between unchanged possibilities and changed weights without retaining that overstatement.
+This review analysis separates unchanged possibilities from changed weights. It is not an additional Lean theorem. Posterior probabilities after different later evidence need not be monotone even when underlying cumulative events are nested. Prediction under a fixed model differs from revising the evidence or its interpretation. Entropy and other probabilistic uncertainty measures require their own supplied probability model.
 
-**Source IDs (as given).** Gen 9 queue: 25
+## Pointwise convergence is not uniform finite-time warrant
 
-Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+[A09's unobserved-decay example](../../COMMISSIONS/B3-A09/REVIEW.md) has `x_n = 2^(-n) x_0` and an identically zero reading. Each trajectory approaches zero, yet the record does not resolve the current state. With unrestricted real `x_0`, the current possible family remains the entire real line at every finite stage. With a supplied bound `|x_0| ≤ R`, it instead lies in `[-2^(-n)R, 2^(-n)R]`, eventually settling a suitable tolerance criterion.
 
-## Reviewed A09 evidence and live questions
+The returned contraction theorem proves a power bound; convergence additionally needs a factor below one. Neither a fixed point estimate nor shrinking error along one trajectory shows agreement across all admitted cases. N-r2's family-relative resolution and nonemptiness conditions remain applicable. The bounded-family comparison is analytical review reasoning that makes the needed uniform premise explicit.
 
-[A09's review](../../COMMISSIONS/B3-A09/REVIEW.md) separates observer convergence from a warranted finite-time answer. Its unobserved decay example has x_n = 2^(-n) x_0 and an identically zero reading: every fixed trajectory approaches zero, but the record never resolves the current state. The managing analysis sharpens the family question: with unrestricted real x_0, the current family remains the whole real line at each finite n. With a supplied initial bound |x_0| ≤ R, the current family instead lies in [-2^(-n)R, 2^(-n)R], eventually settling an appropriate tolerance criterion. Pointwise convergence supplies no uniform finite-time bound over an unbounded initial family.
+## Present fields and renewed observation
 
-The returned contraction theorem proves a power bound; convergence additionally needs a contraction factor below one. Neither a shrinking estimate error along one trajectory nor a fixed point estimate is itself evidence that all admitted cases agree. N-r2's existing family-relative resolution and nonemptiness requirements remain relevant. The cost, probability and set-filter constructions also show how unchanged support can conceal changed quantitative information, once the respective uncertainty model is supplied.
+The broader possibilistic question remains when a dated record's present field widens, holds or narrows under lawful unobserved transitions. Loss of warrant need not mean material deterioration; dynamics can narrow possibilities, leave a selected field unchanged or make an old answer insufficient.
 
-The correction to the original discriminator above is managing mathematical analysis, not an added Lean result. Under a fixed probability measure on histories, B1 ⊆ B2 gives P(B2) - P(B1) = P(B2 ∖ B1); independence is unnecessary. Strict growth requires positive probability of the first breach occurring at the second opportunity. Posterior probabilities after different later evidence need not be monotone, even when the underlying cumulative breach events are nested. Keep prediction under a fixed model distinct from updating its warrants or interpretation.
+Re-observation compares feasible readings by the distinctions among histories still compatible with the old record, connecting [observation choice](R-20261202-b3-pa-d02-which-observations-suffice-separating.md), [criteria on values](R-20261202-b3-pa-c02-criterion-applied-value-equality.md) and the supplied law/evidence distinction. Cost, weights and support can supply different decision information without changing the same polar field. The current provisional results clarify those boundaries without supplying a general re-observation policy.

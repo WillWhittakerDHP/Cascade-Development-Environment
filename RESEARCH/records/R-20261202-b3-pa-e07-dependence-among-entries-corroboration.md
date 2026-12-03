@@ -3,38 +3,32 @@ id = "R-20261202-b3-pa-e07-dependence-among-entries-corroboration"
 kind = "obligation"
 status = "open"
 targets = ["Book III", "Book I", "cross-book"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-E07", "B3-A10 managing review, 2026-12-02, COMMISSIONS/B3-A10/REVIEW.md; PR #36 head 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b on exact N-r2; reviewed provisional research, not adoption", "B3-A09 managing review, 2026-12-02 America/New_York, COMMISSIONS/B3-A09/REVIEW.md, PR #37 head 8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd on exact N-r2; provisional research, not adoption"]
+sources = ["Book III preparation OPPORTUNITIES_AND_OBLIGATIONS.md, SHA-256 7cfe5b1c…100a, PA-E07; COMMISSIONS/B3-A01/preparation/Questions.md#pa-e07", "B3-A10 return 166b6d6fe010d55a2608a99d45c5cd3b2bdd877b, COMMISSIONS/B3-A10/histories; COMMISSIONS/B3-A10/REVIEW.md", "B3-A09 return 8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd, COMMISSIONS/B3-A09/inquiry; COMMISSIONS/B3-A09/REVIEW.md"]
 aliases = ["BookIII:PA-E07"]
 requires = ["R-20261202-b3-pa-e01-acts-inquiry-their-classes"]
 +++
-# Dependence among entries: corroboration, copies, shared witnesses and downstream conclusions (Book III PA-E07)
+# Corroboration, copies, shared witnesses and downstream conclusions
 
-**Original row:** Book III register `PA-E07` · Dependence among entries: corroboration, copies, shared witnesses and downstream conclusions. **Standing in the source:** open. **Depends on:** PA-E01.
+How should withdrawal, correction or objection affect another entry when it shares an observation occasion, copies content, follows by inference, or independently corroborates the same proposition? The [original dependence question](../../COMMISSIONS/B3-A01/preparation/Questions.md#pa-e07) calls for these relationships and alternative revision policies to be explicit. Equal content establishes neither common occurrence nor evidential independence.
 
-**Question.** How do the effects of withdrawal, correction and objection depend on whether other entries independently corroborate the target, merely copy it, share its witness, or were inferred from it?
+A useful discriminator has `b` inferred from `a` and a law, while `c` independently supports what `b` asserts. Withdrawing `a` should remove that derivation of `b` unless other support survives; `c` can still determine the shared target. Without `c`, the field can reopen. The dependence structure and policy license these different effects.
 
-**Remaining obligation.** (a) A dependence relation among entries with at least three kinds: same witness (one observation occasion), copy (content derived from another entry), inference (content derived from other entries plus a law). (b) For each revision act and each kind, the rule for what happens to the dependent entry, stated as alternatives where policies differ. (c) The cascade case: withdrawing an entry that others depended on. (d) Independence as a premise that must be supplied: two entries with equal content are independent only if the record says so.
+## Witness alignment, provenance and reliability
 
-**Discriminator.** Entry b was inferred from entry a and a law; entry c independently observes what b asserts. Withdraw a. An account must say whether b falls (it should, unless it has other support) and that c stands; the field for the question b and c both bear on stays determined because of c. Remove c and repeat: the field reopens.
+[A10's reviewed record mathematics](../../COMMISSIONS/B3-A10/REVIEW.md) separates shared witnesses from source provenance. Disjoint record-name supports suffice for joining independently projected clauses, but are not necessary: compatible shared witnesses can work. The stronger issue is amalgamation on overlap. `globalIds_iff_difunctional` characterizes exact equality-of-ID representations. `SatAligned` requires positive equalities; a missing edge is not an inequality.
 
-**Source IDs (as given).** Book III open mathematics: O16; Gen 9 coverage row (repealed): B1-R03; Child residual: N-rest.COV-B1-R03, G17
+Occurrence alignment, observation-process provenance and reliability/fault policy are different supply. Under an at-most-one-fault policy, two distinct reporting processes can settle a fact when a report and its copy cannot. This is not a probabilistic independence theorem, and matching statements do not establish that the processes are distinct.
 
-Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+Persistent justifications permit alternative support that a simple dependence filter loses. Supplied rules activate conclusions inductively. Their semantic soundness relative to world predicates is not proved; minimal consistent labels, nogoods and an ATMS update algorithm remain absent. Generic N-r2 supports already distinguish premise identity from content. The extension concerns persistent derivation and editing, observation-grounded justification, reliability and usable revision interfaces, rather than inventing support identity from scratch.
 
-## Reviewed A10 evidence and live questions
+## Weighted evidence and copied reports
 
-[A10's review](../../COMMISSIONS/B3-A10/REVIEW.md) brings shared witnesses and provenance into one inquiry while keeping them distinct. Disjoint record-name supports are sufficient for safely joining independently projected clauses, not necessary: a shared compatible witness can also work. The stronger question is amalgamation on overlap. globalIds_iff_difunctional characterizes exact equality-of-ID representations; SatAligned supplies positive equality requirements and does not treat missing edges as inequalities.
+[A09's finite support theorem](../../COMMISSIONS/B3-A09/REVIEW.md) applies to arbitrary nonnegative weights: positive-weight support follows the relational filter. It does not supply the dependence model that licenses repeated likelihood multiplication. Two accounts with the same support can yield different quantitative conclusions.
 
-The critic separates occurrence alignment, observation-process provenance and the reliability/fault policy, with coverage attributed to a specified source and naming scheme. Two distinct reporting processes under an at-most-one-fault policy can settle a fact when a report and its copy cannot. This is not a probabilistic independence theorem. Equal content alone supplies neither occurrence identity nor evidential independence.
+The review's analytical example uses a fair binary prior and a report correct with probability `9/10` under each hypothesis. One positive report gives posterior `9/10`; two conditionally independent positive reports give `81/82`; a copied second entry leaves `9/10`. All retain both hypotheses in support. These numbers follow from the supplied reliability and dependence assumptions; they are not additional Lean results or evidence that equal content is independent.
 
-Persistent justifications repair the inability of a simple dependence filter to express alternative support. The supplied rules activate conclusions inductively; their semantic soundness relative to world predicates is not a proved premise. Minimal consistent labels, nogoods and an ATMS update algorithm remain absent.
+## Retention for later revision
 
-The proposed new Book I entry/dependence record is consolidated here and in [PA-E02](R-20261202-b3-pa-e02-withdrawal.md). Generic N-r2 supports already separate premise identity from content; the extension concerns persistent derivation and editing, reliability and their usable interfaces. Its placement may be inquiry-generic. Full re-derivation, observation-grounded justifications, correction and objection composition remain open.
+A posterior alone or a bare compatible family can omit the source structure needed for withdrawal and correction. Adequacy depends on the future operations promised by the retained account. Token-parametric supports and persistent justifications are resources for that question, not a completed probabilistic provenance theory.
 
-## Connection clarified by A09
-
-[A09's review](../../COMMISSIONS/B3-A09/REVIEW.md) connects this source-dependence question to probability. Its finite support theorem applies to arbitrary nonnegative weights: positive-weight support follows the relational filter. It does not supply the statistical independence or provenance that licenses repeated multiplication of likelihoods. Two accounts with the same support can therefore support different quantitative conclusions.
-
-A managing analytical example makes the distinction visible. For a fair binary prior and a report correct with probability 9/10 under each hypothesis, one positive report gives posterior 9/10. Two conditionally independent positive reports give 81/82. If the second entry merely copies the first, the posterior remains 9/10. Every one of these cases retains both hypotheses in support. The numerical claims depend on the supplied reliability and dependence model; they are not new Lean results or evidence of independence from matching content.
-
-This joins A10's distinction among occurrence alignment, observation processes, copying and fault policy to A09's weighted inquiry. Retaining only a posterior or only a compatible family can omit the source structure needed for withdrawal or correction; adequacy must be tested against the permitted future operations. The existing token-parametric supports and repaired persistent justifications are starting resources, not a completed probabilistic provenance theory. Keep the issue connected with [PA-D04](R-20261202-b3-pa-d04-overlapping-partial-reports-compatibility.md), [PA-D07](R-20261202-b3-pa-d07-sufficient-records-summaries-growth.md) and the broader earlier-book reconstruction.
+The remaining work connects source, copy and inference dependencies with re-derivation after edits, sound linking laws, alternative supports and compositions of correction and objection. Its foundations may be inquiry-generic. [Withdrawal](R-20261202-b3-pa-e02-withdrawal.md), [overlapping reports](R-20261202-b3-pa-d04-overlapping-partial-reports-compatibility.md) and [sufficient records](R-20261202-b3-pa-d07-sufficient-records-summaries-growth.md) retain the related questions. Current results are partial and provisional.
