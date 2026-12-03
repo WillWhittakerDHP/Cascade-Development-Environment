@@ -10,7 +10,7 @@
 set -euo pipefail
 [ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
 gw() { sudo -u cascade-gw env CASCADE_ROOT=/srv/cascade CASCADE_REPO_SNAPSHOT=/opt/cascade/src \
-         PYTHONPATH=/opt/cascade/gateway /opt/cascade/venv/bin/python -I -c "$1" "${@:2}"; }
+         /opt/cascade/venv/bin/python -I -c "import sys; sys.path.insert(0, '/opt/cascade/gateway'); $1" "${@:2}"; }
 case "${1:-health}" in
   health)
     systemctl --no-pager --plain list-units 'cascade-*' caddy.service | head -20

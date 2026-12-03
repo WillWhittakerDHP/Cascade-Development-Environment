@@ -3,7 +3,7 @@
 #   e2e.sh [STEP...]   steps: auth ws check snippet probe beam lab decl bank concurrency cleanup
 set -uo pipefail
 TOKF=/root/.cascade-e2e-token; U=http://127.0.0.1:8471
-[ -s $TOKF ] || cascade-admin token create e2e-test research,bank | tail -2 | head -1 > $TOKF; chmod 600 $TOKF
+grep -q '^cgw_' $TOKF 2>/dev/null || cascade-admin token create e2e-test research,bank | grep '^cgw_' > $TOKF; chmod 600 $TOKF
 T=$(cat $TOKF); pass=0; fail=0
 api() { curl -sS -m 3600 -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
 ok() { if [ "$1" = 0 ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2 ${3:-}"; fi; }
@@ -16,7 +16,7 @@ for s in $steps; do case $s in
 auth)
   c=$(curl -s -o /dev/null -w '%{http_code}' -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "no token → 401 ($c)"
   c=$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer cgw_tdeadbeef_x' -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "forged token → 401 ($c)"
-  R=$(cascade-admin token create e2e-research-only research | tail -2 | head -1)
+  R=$(cascade-admin token create e2e-research-only research | grep '^cgw_')
   c=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $R" -H 'Content-Type: application/json' -X POST $U/api/v1/bank_status -d '{}'); [ "$c" = 403 ]; ok $? "research-only token → bank 403 ($c)"
   tid=$(cascade-admin token list | awk '/e2e-research-only/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null
   c=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $R" -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "revoked token → 401 ($c)" ;;
