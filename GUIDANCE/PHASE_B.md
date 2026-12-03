@@ -30,11 +30,11 @@ Keep the narrative readable while making proofs, executable examples and limitat
 
 ## Invite a fresh reading
 
-Substantive independent review is required before accepting conclusions in the assembled account. Independent readers reconstruct the book's argument, challenge important definitions and try the capabilities it claims. Give them the actual candidate so they can reach their own understanding. A reader may notice an unclear explanation; a critic may find a hidden premise, a stronger theorem or an alternative that changes the account. Those perspectives can overlap, and no fixed reviewer structure is needed.
+Independent readers reconstruct the book's argument, challenge important definitions and try the capabilities it claims. Give them the actual candidate so they can reach their own understanding. A reader may notice an unclear explanation; a critic may find a hidden premise, a stronger theorem or an alternative that changes the account. Those perspectives can overlap, and no fixed reviewer structure is needed.
 
 The shared research register can help ask whether a claimed resolution has its stated scope, whether an upstream prerequisite was quietly assumed, and whether a useful connection was overlooked. Amend the affected current accounts when assembly clarifies or changes them, retaining live alternatives and the actual scope of a resolution. Open questions can remain open in a coherent book. An unused opportunity is not a failed requirement, and the register need not be cleared before assembly is worthwhile.
 
-Independent [case-bank draws](PHASE_A.md#explore-with-independent-case-bank-draws) are also required before accepting conclusions or treating questions as resolved, under the [shared resolution rule](README.md#conclusions-and-resolution). They help refine and test the assembled account, including its claims about original records or a range of applications. A critic's own draw can challenge assumptions that the author's examples did not expose. Shared-case readings, random families, generated examples and Lean regressions contribute different evidence. Preserve the adverse cases and revisit a repair where its meaning changed.
+Independent [case-bank draws](PHASE_A.md#explore-with-independent-case-bank-draws) help refine and test the assembled account, including its claims about original records or a range of applications. A critic's own draw can challenge assumptions that the author's examples did not expose. Shared-case readings, random families, generated examples and Lean regressions contribute different evidence. Preserve the adverse cases and revisit a repair where its meaning changed.
 
 ## Check what the candidate claims
 
