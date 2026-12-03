@@ -8,6 +8,8 @@ Will's [broad exploration direction](../../RESEARCH/BOOK_III_OWNER_PROPOSALS.md#
 
 ## Explore questions and mathematics together
 
+The [complete substantive preparation prose](prose/README.md) is now restored from the exact original archive: the abstract opening, full opportunities-and-obligations account, and theorem commentary. Read it with the Lean. The [provenance receipt](prose/PROVENANCE.json) records original/public hashes and marked public-source omissions; historical statuses remain historical, while current questions live in the research register.
+
 | Work | Source |
 |---|---|
 | Present, stages and competing accounts of state | [State](lean/BookIII/State/) |

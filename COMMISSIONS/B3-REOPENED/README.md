@@ -2,6 +2,8 @@
 
 **Issued under Will's December 2, 2026 authorization.** This implements the revised [managing handoff](../BOOK_III_PHASE_A_HANDOFF.md) and [original proposals and controlling direction](../../RESEARCH/BOOK_III_OWNER_PROPOSALS.md). Broad, coherent exploration is the default. Read the [connected findings](FINDINGS.md) and the reviews of [A05](../B3-A05/REVIEW.md) and [A06](../B3-A06/REVIEW.md) before treating their examples or theorems as the boundaries of the questions.
 
+**Subsequent explicit decision:** after the four return discussions, Will commissioned [A11](../B3-A11/README.md) to synthesize all Phase A and the preparation and develop possible earlier-book reconstruction. This follows the new substantive request; it does not make these four subjects permanent tracks. The [new source guide](../B3-A11/SOURCES.md) includes the original A01 state return and restored preparation prose omitted from the first common handoff.
+
 ## The four inquiries issued for this reopening
 
 | Commission | Substantive question | Handoff branch |
@@ -13,7 +15,7 @@
 
 Each branch starts with the same source collection and current broad guidance. Each investigator should create a new work branch and return a PR to the corresponding handoff. The [publication receipt on main](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/main/COMMISSIONS/B3-REOPENED/PUBLICATION.md) pins the issued common commit. Branch separation supports parallel work; it does not prescribe a dependency sequence or four isolated formalisms.
 
-**Current direction after all four returns:** these are not permanent tracks. Will asks that our discussion update the [live research register](../../RESEARCH/README.md), keeping questions available without automatically issuing a replacement commission. The managing reviews of [A07](../B3-A07/REVIEW.md), [A08](../B3-A08/REVIEW.md), [A09](../B3-A09/REVIEW.md) and [A10](../B3-A10/REVIEW.md) record substantive findings, corrections and connections. A09's future-answer map now connects exactly to A10's future equivalence at matching data; experimental feasibility, uncertainty and dependence of reports sharpen the shared inquiry. No further commission is issued by these updates; the number and grouping of future inquiries should follow the mathematics and discussion.
+**Direction established through the four return discussions:** these are not permanent tracks. Will asks that our discussion update the [live research register](../../RESEARCH/README.md), keeping questions available without automatically issuing a replacement commission. The managing reviews of [A07](../B3-A07/REVIEW.md), [A08](../B3-A08/REVIEW.md), [A09](../B3-A09/REVIEW.md) and [A10](../B3-A10/REVIEW.md) record substantive findings, corrections and connections. A09's future-answer map now connects exactly to A10's future equivalence at matching data; experimental feasibility, uncertainty and dependence of reports sharpen the shared inquiry. No further commission is issued by these updates; the number and grouping of future inquiries should follow the mathematics and discussion.
 
 These are substantial bodies of inquiry. Learn relevant theories from their prose, mathematical architecture, motivations, applications and disagreements. Follow connected leads, try ambitious alternatives and develop substantial Lean mathematics. There is no quota of papers, examples or lemmas. A sharply scoped conclusion can be valuable within a broad investigation; the brief does not require another preliminary small probe before the larger work begins.
 
