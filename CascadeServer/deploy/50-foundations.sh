@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Build every registered foundation not already present (or the ones named in $CASCADE_FOUNDATIONS).
+# Build every registered computational build not already present (or those named in $CASCADE_FOUNDATIONS).
 # Builds run as cascade-lean into the shared store; existing builds with the same build id are reused.
 . "$(dirname "$0")/lib.sh"; need_root
 export ELAN_HOME="$CASCADE_ROOT/shared/elan"
 store="$CASCADE_ROOT/shared/foundations"
-names=${CASCADE_FOUNDATIONS:-$(python3 -I -c "import json;print(' '.join(json.load(open('$REPO_DIR/VERSIONS.json'))['foundations']))")}
+names=${CASCADE_FOUNDATIONS:-$(python3 -I -c "import json;print(' '.join(json.load(open('$REPO_DIR/VERSIONS.json'))['cascade']['builds']))")}
 # cascade-lean needs a private readable copy of the repository at this commit (archives + scripts).
 snap="$CASCADE_ROOT/shared/mirror/deploy-src"
 rm -rf "$snap"; install -d -o cascade-lean -g cascade-lean "$snap"
@@ -18,7 +18,8 @@ for n in $names; do
     python3 -I -B "$snap/CascadeServer/deploy/foundation_build.py" "$snap" "$n" "$store" ${CASCADE_FORCE:+--force} || rc=$?
   case $rc in 0) log "$n verified";; 2) log "$n published as INCOMPATIBLE (see identity.json)";; *) die "$n build failed ($rc)";; esac
 done
-active=$(python3 -I -c "import json;print(json.load(open('$REPO_DIR/VERSIONS.json'))['active_foundation'])")
+active=$(python3 -I "$REPO_DIR/scripts/cascade_versions.py" | python3 -I -c "import json,sys;print(json.load(sys.stdin)['ordinary_build'])")
+[ -L "$store/$active" ] || die "ordinary build $active of the active release is not present"
 st=$(python3 -I -c "import json;print(json.load(open('$store/$active/identity.json'))['status'])")
-[ "$st" = verified-build ] || die "active foundation $active is not a verified build ($st)"
-log "active foundation $active -> $(readlink "$store/$active")"
+[ "$st" = verified-build ] || die "ordinary build $active did not verify on this host ($st)"
+log "active release ordinary build $active -> $(readlink "$store/$active")"

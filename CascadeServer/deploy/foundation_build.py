@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build a registered Cascade foundation into the shared, read-only foundation store.
+"""Build a registered computational build of a Cascade release into the shared, read-only foundation store.
 
-    foundation_build.py REPO FOUNDATION_NAME STORE [--force]
+    foundation_build.py REPO BUILD_NAME STORE [--force]        e.g. BUILD_NAME = 1.0.0+lean4.36.0
 
 Run as cascade-lean with ELAN_HOME set. Steps, each recorded in the identity file:
-  1. resolve the registered foundation (VERSIONS.json "foundations") and its exact source pin;
+  1. resolve the registered build (VERSIONS.json cascade.builds, via scripts/cascade_versions.py) and the exact
+     source pin of its release;
   2. extract the pinned archive and verify every native file against its manifest (the research runner's
      own verify_source); nothing outside the manifest is admitted;
   3. copy NATIVE/LEAN to a deployment project and apply ONLY the registered adaptation (toolchain and Mathlib
@@ -29,15 +30,6 @@ def canon(x):
     return json.dumps(x, sort_keys=True, separators=(",", ":")).encode()
 
 
-def source_pin(versions, sid):
-    if versions["source"]["id"] == sid:
-        return versions["source"]
-    for v in versions.get("commission_sources", {}).values():
-        if v["id"] == sid:
-            return v
-    raise SystemExit(f"no source pin registered for {sid}")
-
-
 def run(argv, cwd, log, env):
     t0 = time.time()
     with open(log, "ab") as f:
@@ -60,10 +52,11 @@ def lean_tree_digest(root):
 def main():
     repo, name, store = Path(sys.argv[1]).resolve(), sys.argv[2], Path(sys.argv[3]).resolve()
     force = "--force" in sys.argv
-    versions = json.loads((repo / "VERSIONS.json").read_text())
-    spec = versions["foundations"][name]
-    tool = versions["toolchains"][spec["toolchain"]]
-    src = source_pin(versions, spec["source"])
+    cvs = importlib.util.spec_from_file_location("cascade_versions", repo / "scripts/cascade_versions.py")
+    cv = importlib.util.module_from_spec(cvs); cvs.loader.exec_module(cv)
+    b = cv.build(name, cv.load(repo))
+    spec = {k: b[k] for k in ("release", "toolchain", "mathlib_rev", "adaptation", "status")}
+    tool, src = b["toolchain_pin"], b["source_pin"]
     elan = Path(os.environ["ELAN_HOME"])
     env = {"PATH": f"{elan}/bin:/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp"), "ELAN_HOME": str(elan),
            "LANG": "C.UTF-8"}
@@ -77,7 +70,7 @@ def main():
     store.mkdir(parents=True, exist_ok=True)
     stage = Path(tempfile.mkdtemp(prefix=f".stage-{name}-", dir=store))
     log = stage / "build.log"
-    ident = {"schema": "CASCADE-FOUNDATION-BUILD-1", "name": name, "spec": spec, "toolchain": tool,
+    ident = {"schema": "CASCADE-FOUNDATION-BUILD-1", "name": name, "release": spec["release"], "spec": spec, "toolchain": tool,
              "source": {k: src[k] for k in ("id", "archive", "archive_sha256", "native_manifest_sha256", "native_files")},
              "repo_commit": os.environ.get("CASCADE_REPO_COMMIT", ""),
              "host": os.uname().nodename, "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
@@ -126,11 +119,14 @@ def main():
                "lakefile_sha256": sha(lf), "manifest_sha256": sha(project / "lake-manifest.json"),
                "toolchain_file": want_tc}
         ident["build_id"] = f"{name}-{hashlib.sha256(canon(key)).hexdigest()[:16]}"
+        ident["release"] = spec["release"]
         ident["build_key_inputs"] = key
         lp = subprocess.run(["lake", "env", "printenv", "LEAN_PATH"], cwd=project, env=env, capture_output=True,
                             text=True).stdout.strip()
-        ident["lean_path_relative"] = [str(Path(p).resolve().relative_to(project.resolve())) if Path(p).is_absolute()
-                                       else p for p in lp.split(os.pathsep) if p]
+        def rel(p):
+            q = Path(p).resolve() if Path(p).is_absolute() else (project / p).resolve()
+            return q.relative_to(project.resolve()).as_posix() if q.is_relative_to(project.resolve()) else str(q)
+        ident["lean_path"] = [rel(p) for p in lp.split(os.pathsep) if p]
         ident["verification_kind"] = ("fresh compile of the foundation's own modules on this host; Mathlib and "
                                       "dependencies restored from Mathlib's official cache (trusted, not replayed)")
         ident["finished_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())

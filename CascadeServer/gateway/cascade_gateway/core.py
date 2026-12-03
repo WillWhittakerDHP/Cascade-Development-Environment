@@ -1,0 +1,566 @@
+"""Gateway core: tokens, workspaces, safe file access, sandboxed jobs, git, Beam sessions, bank client.
+
+The gateway runs as cascade-gw. It never executes research code itself: every Lean/Lab/Python execution goes
+through `sudo cascade-job`, which sandboxes it as the workspace's own user. Workspace trees are treated as
+hostile input: file access refuses symlinks at every path component, and git runs with an explicit,
+gateway-private git directory and hooks/fsmonitor disabled, so nothing written by research code can make the
+gateway execute it.
+"""
+from __future__ import annotations
+
+import asyncio, hashlib, hmac, json, os, re, secrets, shutil, stat, subprocess, time, uuid
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(os.environ.get("CASCADE_ROOT", "/srv/cascade"))
+STATE = Path(os.environ.get("CASCADE_GW_STATE", ROOT / "state/gateway"))
+WS_ROOT = ROOT / "workspaces"
+MOUNTS = ROOT / "mounts"
+FOUNDATIONS = ROOT / "shared/foundations"
+DIRECTORY = ROOT / "shared/directory"
+MIRROR = ROOT / "shared/mirror/repo.git"
+REPO_SNAPSHOT = Path(os.environ.get("CASCADE_REPO_SNAPSHOT", "/opt/cascade/src"))
+BANK_SOCK = os.environ.get("CASCADE_BANK_SOCKET", "/run/cascade-bank/bank.sock")
+JOB_CMD = os.environ.get("CASCADE_JOB_CMD", "sudo -n /usr/local/sbin/cascade-job").split()
+REPO_URL = os.environ.get("CASCADE_REPO_URL", "https://github.com/WillWhittakerDHP/Cascade-Development-Environment")
+PROTECTED_BRANCHES = {"main"}
+WS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
+BRANCH_RE = re.compile(r"^(?!.*\.\.)(?!/)[A-Za-z0-9._/-]{1,120}(?<!/)$")
+SCOPES = ("research", "bank", "admin")
+MAX_FILE = 2_000_000
+PROTECTED_MARKERS = (b"CASCADELAB-READER-PACKET-1", b"CASCADELAB-BANK-SNAPSHOT-1", b"Cascade_Gen9_Case_Bank_Companion")
+
+
+class GatewayError(Exception):
+    status = 400
+
+
+class Forbidden(GatewayError):
+    status = 403
+
+
+class NotFound(GatewayError):
+    status = 404
+
+
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def atomic_json(path: Path, obj):
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    with open(tmp, "w") as f:
+        json.dump(obj, f, indent=1)
+        f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+# ----------------------------------------------------------------------------------------------- tokens
+# Tokens are random 256-bit secrets shown once at creation; only their SHA-256 is stored.
+
+def _tokens_path():
+    return STATE / "tokens.json"
+
+
+def load_tokens():
+    p = _tokens_path()
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def create_token(name: str, scopes: list[str]):
+    if not re.match(r"^[A-Za-z0-9._-]{1,48}$", name):
+        raise GatewayError("token name: 1-48 of [A-Za-z0-9._-]")
+    if not scopes or any(s not in SCOPES for s in scopes):
+        raise GatewayError(f"scopes must be from {SCOPES}")
+    toks = load_tokens()
+    tid = "t" + secrets.token_hex(4)
+    secret = f"cgw_{tid}_{secrets.token_urlsafe(32)}"
+    toks[tid] = {"name": name, "scopes": sorted(set(scopes)), "sha256": hashlib.sha256(secret.encode()).hexdigest(),
+                 "created_at": now(), "revoked_at": None}
+    atomic_json(_tokens_path(), toks)
+    os.chmod(_tokens_path(), 0o600)
+    return tid, secret
+
+
+def revoke_token(tid: str):
+    toks = load_tokens()
+    if tid not in toks:
+        raise NotFound("no such token")
+    toks[tid]["revoked_at"] = now()
+    atomic_json(_tokens_path(), toks)
+
+
+@dataclass
+class Principal:
+    token_id: str
+    name: str
+    scopes: list
+
+
+def authenticate(header: str | None) -> Principal | None:
+    if not header or not header.startswith("Bearer "):
+        return None
+    secret = header[7:].strip()
+    m = re.match(r"^cgw_(t[0-9a-f]{8})_", secret)
+    if not m:
+        return None
+    rec = load_tokens().get(m[1])
+    if not rec or rec.get("revoked_at"):
+        return None
+    if not hmac.compare_digest(rec["sha256"], hashlib.sha256(secret.encode()).hexdigest()):
+        return None
+    return Principal(m[1], rec["name"], rec["scopes"])
+
+
+def require(p: Principal, scope: str):
+    if scope not in p.scopes and "admin" not in p.scopes:
+        raise Forbidden(f"token lacks the '{scope}' scope")
+
+
+# ------------------------------------------------------------------------------------------ foundations
+
+def versions():
+    return json.loads((REPO_SNAPSHOT / "VERSIONS.json").read_text())
+
+
+def foundation_identity(name_or_build: str):
+    p = FOUNDATIONS / name_or_build / "identity.json"
+    if not p.exists():
+        raise NotFound(f"no foundation build {name_or_build}")
+    return json.loads(p.read_text())
+
+
+def foundations_summary():
+    v = versions()
+    out = {"active": v.get("active_foundation"), "registered": {}}
+    for name, spec in v.get("foundations", {}).items():
+        try:
+            ident = foundation_identity(name)
+            out["registered"][name] = {"build_id": ident["build_id"], "status": ident["status"],
+                                       "lean": ident.get("lean_version"), "failed_modules": ident.get("failed_modules"),
+                                       "role": spec.get("role")}
+        except NotFound:
+            out["registered"][name] = {"status": "not built on this server", "role": spec.get("role")}
+    return out
+
+
+# ------------------------------------------------------------------------------------------- workspaces
+
+def ws_meta_path(ws):
+    return STATE / "workspaces" / f"{ws}.json"
+
+
+def ws_gitdir(ws):
+    return STATE / "git" / f"{ws}.git"
+
+
+def check_ws_id(ws):
+    if not isinstance(ws, str) or not WS_RE.match(ws):
+        raise GatewayError("workspace id: lowercase letters, digits and '-', 1-31 characters")
+
+
+def get_ws(ws, principal: Principal | None = None):
+    check_ws_id(ws)
+    p = ws_meta_path(ws)
+    if not p.exists():
+        raise NotFound(f"no workspace {ws}")
+    m = json.loads(p.read_text())
+    if m.get("retired_at"):
+        raise NotFound(f"workspace {ws} is retired")
+    return m
+
+
+def list_ws():
+    d = STATE / "workspaces"
+    out = []
+    for p in sorted(d.glob("*.json")) if d.exists() else []:
+        m = json.loads(p.read_text())
+        out.append({k: m.get(k) for k in ("ws", "branch", "foundation", "build_id", "created_by", "created_at",
+                                          "last_used_at", "retired_at", "purpose")})
+    return out
+
+
+def git(ws, *args, check=True, env_extra=None, input=None):
+    gd, wt = ws_gitdir(ws), WS_ROOT / ws / "repo"
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(STATE), "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0",
+           "LANG": "C.UTF-8", **(env_extra or {})}
+    argv = ["git", f"--git-dir={gd}", f"--work-tree={wt}", "-c", "core.hooksPath=/dev/null", "-c",
+            "core.fsmonitor=false", "-c", "protocol.file.allow=never", "-c", f"safe.directory={wt}",
+            "-c", "core.symlinks=true", *args]
+    p = subprocess.run(argv, cwd=STATE, env=env, capture_output=True, text=True, input=input, timeout=600)
+    if check and p.returncode:
+        raise GatewayError(f"git {args[0]} failed: {(p.stderr or p.stdout)[-1200:]}")
+    return p.stdout
+
+
+def job_cmd(*args):
+    return [*JOB_CMD, *args]
+
+
+def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", branch: str | None = None,
+              foundation: str | None = None, purpose: str = ""):
+    require(principal, "research")
+    check_ws_id(ws)
+    if ws_meta_path(ws).exists():
+        raise GatewayError(f"workspace {ws} already exists")
+    branch = branch or f"lab/{ws}"
+    for b in (base, branch):
+        if not BRANCH_RE.match(b):
+            raise GatewayError(f"invalid branch name {b}")
+    if branch in PROTECTED_BRANCHES:
+        raise GatewayError(f"{branch} is protected; work on a research branch")
+    fname = foundation or versions()["active_foundation"]
+    ident = foundation_identity(fname)
+    if ident["status"] != "verified-build":
+        raise GatewayError(f"foundation {fname} is not a verified build ({ident['status']})")
+    r = subprocess.run(job_cmd("ws-create", ws, ident["build_id"]), capture_output=True, text=True, timeout=120)
+    if r.returncode:
+        raise GatewayError(f"workspace creation refused: {r.stderr[-500:] or r.stdout[-500:]}")
+    (STATE / "git").mkdir(exist_ok=True)
+    gd = ws_gitdir(ws)
+    src = str(MIRROR) if MIRROR.exists() else REPO_URL
+    subprocess.run(["git", "init", "-q", "--bare", str(gd)], check=True, env={"PATH": "/usr/bin:/bin", "HOME": str(STATE)})
+    git(ws, "config", "core.bare", "false")
+    git(ws, "remote", "add", "origin", REPO_URL)
+    fetch_src = src if src == REPO_URL else f"file://{src}"
+    git(ws, "-c", "protocol.file.allow=always", "fetch", "-q", "--depth=50", fetch_src,
+        f"+refs/heads/{base}:refs/remotes/origin/{base}")
+    exists_remote = subprocess.run(["git", "ls-remote", "--exit-code", "--heads", REPO_URL, branch],
+                                   capture_output=True, timeout=60).returncode == 0
+    if exists_remote and branch != base:
+        git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
+        start = f"refs/remotes/origin/{branch}"
+    else:
+        start = f"refs/remotes/origin/{base}"
+    git(ws, "checkout", "-q", "-B", branch, start)
+    m = {"ws": ws, "branch": branch, "base": base, "foundation": fname, "build_id": ident["build_id"],
+         "toolchain": ident["toolchain"]["elan"], "created_by": principal.name, "created_at": now(),
+         "last_used_at": now(), "purpose": purpose[:300], "head_at_creation": git(ws, "rev-parse", "HEAD").strip()}
+    (STATE / "workspaces").mkdir(exist_ok=True)
+    atomic_json(ws_meta_path(ws), m)
+    return m
+
+
+def touch_ws(ws):
+    p = ws_meta_path(ws)
+    m = json.loads(p.read_text())
+    m["last_used_at"] = now()
+    atomic_json(p, m)
+
+
+def retire_ws(principal, ws):
+    require(principal, "research")
+    m = get_ws(ws)
+    BEAM.stop(ws)
+    r = subprocess.run(job_cmd("ws-retire", ws), capture_output=True, text=True, timeout=120)
+    if r.returncode:
+        raise GatewayError(f"retire refused: {r.stderr[-400:]}")
+    m["retired_at"] = now(); m["retired_by"] = principal.name
+    atomic_json(ws_meta_path(ws), m)
+    return {"retired": ws, "note": "files kept under workspaces/.retired; unpublished work is not lost"}
+
+
+# ------------------------------------------------------------------------------------ safe file access
+
+def _rel_parts(path: str):
+    if not isinstance(path, str) or not path or len(path) > 512 or "\0" in path:
+        raise GatewayError("invalid path")
+    rel = path.removeprefix("/work/").lstrip("/")
+    parts = [x for x in rel.split("/") if x not in ("", ".")]
+    if not parts or any(x == ".." for x in parts) or parts[0] in (".git",):
+        raise GatewayError("path must stay inside the workspace (and outside .git)")
+    return parts
+
+
+def _open_dir_nofollow(base: Path, parts, create=False):
+    fd = os.open(base, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        for name in parts:
+            try:
+                nfd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            except FileNotFoundError:
+                if not create:
+                    raise NotFound("no such directory")
+                os.mkdir(name, 0o2770, dir_fd=fd)
+                nfd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=fd)
+            except OSError as e:
+                raise GatewayError(f"refused path component {name!r} ({e.strerror})")
+            os.close(fd); fd = nfd
+        return fd
+    except BaseException:
+        os.close(fd); raise
+
+
+def read_file(ws, path, max_bytes=MAX_FILE):
+    get_ws(ws)
+    parts = _rel_parts(path)
+    dfd = _open_dir_nofollow(WS_ROOT / ws / "repo", parts[:-1])
+    try:
+        fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dfd)
+    except FileNotFoundError:
+        raise NotFound("no such file")
+    except OSError as e:
+        raise GatewayError(f"refused ({e.strerror})")
+    finally:
+        os.close(dfd)
+    with os.fdopen(fd, "rb") as f:
+        if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
+            raise GatewayError("not a regular file")
+        data = f.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise GatewayError(f"file larger than {max_bytes} bytes")
+    return data.decode("utf-8", errors="replace")
+
+
+def write_file(ws, path, content: str):
+    get_ws(ws)
+    parts = _rel_parts(path)
+    raw = content.encode()
+    if len(raw) > MAX_FILE:
+        raise GatewayError("file too large")
+    dfd = _open_dir_nofollow(WS_ROOT / ws / "repo", parts[:-1], create=True)
+    try:
+        tmp = f".{parts[-1]}.gw-{uuid.uuid4().hex[:8]}"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o660, dir_fd=dfd)
+        with os.fdopen(fd, "wb") as f:
+            f.write(raw); f.flush(); os.fsync(f.fileno())
+        os.replace(tmp, parts[-1], src_dir_fd=dfd, dst_dir_fd=dfd)
+    finally:
+        os.close(dfd)
+    touch_ws(ws)
+    return {"path": "/".join(parts), "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def list_dir(ws, path=""):
+    get_ws(ws)
+    parts = _rel_parts(path) if path not in ("", ".", "/") else []
+    dfd = _open_dir_nofollow(WS_ROOT / ws / "repo", parts)
+    try:
+        out = []
+        for name in sorted(os.listdir(dfd)):
+            if name == ".git" and not parts:
+                continue
+            st = os.stat(name, dir_fd=dfd, follow_symlinks=False)
+            kind = "dir" if stat.S_ISDIR(st.st_mode) else "file" if stat.S_ISREG(st.st_mode) else \
+                "symlink" if stat.S_ISLNK(st.st_mode) else "other"
+            out.append({"name": name, "kind": kind, **({"bytes": st.st_size} if kind == "file" else {})})
+        return out[:2000]
+    finally:
+        os.close(dfd)
+
+
+# ---------------------------------------------------------------------------------------- sandbox jobs
+
+JOBS: dict[str, asyncio.subprocess.Process] = {}
+
+
+async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 3600):
+    get_ws(ws)
+    job = f"{ws}-{uuid.uuid4().hex[:12]}"
+    t0 = time.time()
+    proc = await asyncio.create_subprocess_exec(*job_cmd("run", job, ws, profile, *args),
+                                                stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
+                                                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+    JOBS[job] = proc
+    try:
+        out, err = await asyncio.wait_for(proc.communicate(stdin.encode() if stdin is not None else None), timeout)
+    except (asyncio.TimeoutError, asyncio.CancelledError):
+        await cancel_job(job)
+        raise GatewayError(f"job {job} cancelled (timeout or client disconnect)")
+    finally:
+        JOBS.pop(job, None)
+    touch_ws(ws)
+    rec = {"job": job, "ws": ws, "profile": profile, "exit": proc.returncode, "secs": round(time.time() - t0, 2)}
+    jd = ROOT / "state/jobs"
+    if jd.exists():
+        with open(jd / time.strftime("%Y-%m-%d.jsonl", time.gmtime()), "a") as f:
+            f.write(json.dumps({**rec, "at": now(), "args": args[:8]}) + "\n")
+    return rec, out.decode(errors="replace"), err.decode(errors="replace")
+
+
+async def cancel_job(job):
+    p = subprocess.run(job_cmd("cancel", job), capture_output=True, text=True, timeout=60)
+    proc = JOBS.get(job)
+    if proc and proc.returncode is None:
+        proc.kill()
+    return {"job": job, "stopped": p.returncode == 0}
+
+
+def parse_json_tail(out: str):
+    for line in reversed(out.strip().splitlines()):
+        try:
+            return json.loads(line)
+        except ValueError:
+            continue
+    return None
+
+
+# ---------------------------------------------------------------------------------------------- publish
+
+def publish(principal, ws, message: str, push: bool = True):
+    require(principal, "research")
+    m = get_ws(ws)
+    if not message or len(message) > 2000:
+        raise GatewayError("a commit message (≤2000 chars) is required")
+    git(ws, "add", "-A")
+    staged = [x for x in git(ws, "diff", "--cached", "--name-only", "-z").split("\0") if x]
+    if not staged:
+        return {"committed": False, "note": "nothing to commit"}
+    for rel in staged:
+        p = WS_ROOT / ws / "repo" / rel
+        if p.is_file() and not p.is_symlink():
+            head = p.open("rb").read(1_000_000)
+            if any(mark in head for mark in PROTECTED_MARKERS):
+                git(ws, "reset", "-q")
+                raise Forbidden(f"{rel} looks like protected case-bank material; it was not committed")
+    author = f"{principal.name} via Cascade Lab <cascade-lab@users.noreply.github.com>"
+    git(ws, "-c", f"user.name={principal.name} (Cascade Lab {ws})", "-c",
+        "user.email=cascade-lab@users.noreply.github.com", "commit", "-q", f"--author={author}", "-m",
+        message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Foundation: {m['build_id']}")
+    head = git(ws, "rev-parse", "HEAD").strip()
+    res = {"committed": True, "commit": head, "files": staged[:200], "branch": m["branch"]}
+    if push:
+        res["push"] = push_branch(ws, m["branch"])
+    return res
+
+
+def push_branch(ws, branch):
+    if branch in PROTECTED_BRANCHES:
+        raise Forbidden("refusing to push to a protected branch")
+    key = STATE / "secrets/github-deploy-key"
+    if not key.exists():
+        return {"pushed": False, "why": "no GitHub credential installed on the server (Owner action)"}
+    ssh = f"ssh -i {key} -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile={STATE}/secrets/known_hosts"
+    url = REPO_URL.replace("https://github.com/", "git@github.com:") + ".git"
+    p = subprocess.run(["git", f"--git-dir={ws_gitdir(ws)}", "-c", "core.hooksPath=/dev/null", "push", url,
+                        f"HEAD:refs/heads/{branch}"], env={"PATH": "/usr/bin:/bin", "HOME": str(STATE),
+                                                           "GIT_SSH_COMMAND": ssh, "GIT_TERMINAL_PROMPT": "0"},
+                       capture_output=True, text=True, timeout=300)
+    return {"pushed": p.returncode == 0, "detail": (p.stderr or p.stdout)[-600:]}
+
+
+def sync_from_remote(principal, ws):
+    require(principal, "research")
+    m = get_ws(ws)
+    git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{m['branch']}:refs/remotes/origin/{m['branch']}",
+        check=False)
+    dirty = git(ws, "status", "--porcelain")
+    if dirty.strip():
+        return {"merged": False, "why": "workspace has uncommitted changes; publish or discard them first",
+                "changes": dirty.splitlines()[:50]}
+    p = git(ws, "merge", "--ff-only", f"refs/remotes/origin/{m['branch']}", check=False)
+    return {"merged": True, "head": git(ws, "rev-parse", "HEAD").strip(), "detail": p[-300:]}
+
+
+# ----------------------------------------------------------------------------------- declaration lookup
+
+def directory_lookup(query: str, build_id: str | None = None, limit: int = 20):
+    if not query or len(query) > 200:
+        raise GatewayError("query: 1-200 characters")
+    build_id = build_id or foundation_identity(versions()["active_foundation"])["build_id"]
+    idx = DIRECTORY / build_id / "declarations.jsonl"
+    if not idx.exists():
+        raise NotFound(f"no declaration index for {build_id} (build it with deploy step 55)")
+    q = query.lower()
+    exact, prefix, contains = [], [], []
+    with open(idx) as f:
+        for line in f:
+            d = json.loads(line)
+            n = d["name"].lower()
+            (exact if n == q else prefix if n.startswith(q) or n.endswith("." + q) else
+             contains if q in n else []).append(d)
+            if len(exact) >= limit:
+                break
+    return {"build_id": build_id, "results": (exact + prefix + contains)[:limit]}
+
+
+# --------------------------------------------------------------------------------------------- bank
+
+async def bank_request(method, path, body=None, timeout=300):
+    reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(BANK_SOCK), 10)
+    raw = json.dumps(body or {}).encode()
+    writer.write(f"{method} {path} HTTP/1.1\r\nHost: bank\r\nContent-Type: application/json\r\n"
+                 f"Content-Length: {len(raw)}\r\nConnection: close\r\n\r\n".encode() + raw)
+    await writer.drain()
+    data = await asyncio.wait_for(reader.read(), timeout)
+    writer.close()
+    head, _, payload = data.partition(b"\r\n\r\n")
+    code = int(head.split()[1])
+    return code, json.loads(payload or b"{}")
+
+
+# --------------------------------------------------------------------------------------- Beam sessions
+
+class BeamSession:
+    """One long-lived, sandboxed lean-beam-mcp per workspace (warm Lean workers), spoken to over stdio."""
+
+    def __init__(self, ws):
+        self.ws, self.proc, self.lock, self.next_id, self.tools = ws, None, asyncio.Lock(), 1, None
+        self.started = None
+
+    async def _send(self, msg):
+        self.proc.stdin.write((json.dumps(msg) + "\n").encode())
+        await self.proc.stdin.drain()
+
+    async def _recv(self, want_id, timeout):
+        while True:
+            line = await asyncio.wait_for(self.proc.stdout.readline(), timeout)
+            if not line:
+                raise GatewayError("Beam server exited")
+            try:
+                msg = json.loads(line)
+            except ValueError:
+                continue
+            if msg.get("id") == want_id:
+                return msg
+
+    async def request(self, method, params, timeout=600):
+        rid = self.next_id; self.next_id += 1
+        await self._send({"jsonrpc": "2.0", "id": rid, "method": method, "params": params})
+        return await self._recv(rid, timeout)
+
+    async def start(self):
+        job = f"{self.ws}-beam-{uuid.uuid4().hex[:8]}"
+        self.proc = await asyncio.create_subprocess_exec(*job_cmd("run", job, self.ws, "beam"),
+                                                         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+                                                         stderr=asyncio.subprocess.DEVNULL, limit=64 * 1024 * 1024)
+        self.job = job
+        r = await self.request("initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
+                                              "clientInfo": {"name": "cascade-gateway", "version": "1"}}, 120)
+        if "error" in r:
+            raise GatewayError(f"Beam initialize failed: {r['error']}")
+        await self._send({"jsonrpc": "2.0", "method": "notifications/initialized"})
+        self.tools = (await self.request("tools/list", {}, 60)).get("result", {}).get("tools", [])
+        self.started = now()
+
+    async def call(self, tool, arguments, timeout=900):
+        async with self.lock:
+            if self.proc is None or self.proc.returncode is not None:
+                await self.start()
+            args = dict(arguments or {})
+            args["workspace"] = {"root": "/lab/foundation"}
+            r = await self.request("tools/call", {"name": tool, "arguments": args}, timeout)
+            return r.get("result", r.get("error"))
+
+    async def stop(self):
+        if self.proc and self.proc.returncode is None:
+            await cancel_job(self.job)
+
+
+class BeamManager:
+    def __init__(self):
+        self.sessions: dict[str, BeamSession] = {}
+
+    def get(self, ws):
+        get_ws(ws)
+        if ws not in self.sessions:
+            self.sessions[ws] = BeamSession(ws)
+        return self.sessions[ws]
+
+    def stop(self, ws):
+        s = self.sessions.pop(ws, None)
+        if s:
+            asyncio.get_event_loop().create_task(s.stop()) if asyncio.get_event_loop().is_running() else None
+
+
+BEAM = BeamManager()
