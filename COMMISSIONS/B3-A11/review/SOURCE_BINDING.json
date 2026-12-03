@@ -1,0 +1,120 @@
+{
+  "kind": "Independent managing comparison of downloaded CI evidence with exact returned source",
+  "compared_at_utc": "2026-12-03T05:16:05.029117+00:00",
+  "returned_head": "d35708a54e2d68453a311f4512c5138531eaf393",
+  "issued_base": "11eba4180c9d2d1c4231b75cdbf6bac83b917c4e",
+  "ci_checked_out_commit": "0eb76c1fefe2ee56d4f2b93b88d4bdff266a586f",
+  "ci_submitted_head": "d35708a54e2d68453a311f4512c5138531eaf393",
+  "workflow_run": 47036049576,
+  "workflow_job": 144012392050,
+  "artifact_id": 15687363379,
+  "artifact_sha256": "2ceea8bc26bfb61e20f6832a9dee0d149a429f46cfd267e44f3b547070fd0cff",
+  "verification_report_sha256": "c675a1039e942759819480bb62a05a8e3da550b2420d6fb6d54f54ee122e0887",
+  "changed_lean": [
+    "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+    "COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+    "COMMISSIONS/B3-A11/synthesis/Passage.lean",
+    "COMMISSIONS/B3-A11/synthesis/Retention.lean",
+    "COMMISSIONS/B3-A11/synthesis/State.lean",
+    "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+    "COMMISSIONS/B3-A11/synthesis/Whole.lean",
+    "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean"
+  ],
+  "all_changed_lean_covered": true,
+  "all_compilations_passed": true,
+  "all_compiler_controls_passed": true,
+  "bindings": [
+    {
+      "path": "COMMISSIONS/B3-A08/organized/Formation.lean",
+      "recorded_sha256": "acdf99178c4ca566fc39554f337dfa505ee7bd2edc24b8c030ef04844e5049ec",
+      "returned_source_sha256": "acdf99178c4ca566fc39554f337dfa505ee7bd2edc24b8c030ef04844e5049ec",
+      "match": true,
+      "persisted_declarations": 73
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Joint.lean",
+      "recorded_sha256": "aea5f177dd5a76f089d3ea00e09e928f2551fa3c1a67070a99d8fd33be7a7edc",
+      "returned_source_sha256": "aea5f177dd5a76f089d3ea00e09e928f2551fa3c1a67070a99d8fd33be7a7edc",
+      "match": true,
+      "persisted_declarations": 41
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Ladder.lean",
+      "recorded_sha256": "35a0f8c50b789a3daffd3d81998b27a73b9761d70e409e1ee786045917def947",
+      "returned_source_sha256": "35a0f8c50b789a3daffd3d81998b27a73b9761d70e409e1ee786045917def947",
+      "match": true,
+      "persisted_declarations": 105
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Revision.lean",
+      "recorded_sha256": "17c741ebbc54ca2fa7d1e54cfaf4c9ee9b54f050171d32541144be6c014dd9bd",
+      "returned_source_sha256": "17c741ebbc54ca2fa7d1e54cfaf4c9ee9b54f050171d32541144be6c014dd9bd",
+      "match": true,
+      "persisted_declarations": 195
+    },
+    {
+      "path": "COMMISSIONS/B3-A10/histories/Runs.lean",
+      "recorded_sha256": "37a9fcb707d4f1d6e6ac0ee37b1435b2b25f74f2375992bae6e20988e68eed8c",
+      "returned_source_sha256": "37a9fcb707d4f1d6e6ac0ee37b1435b2b25f74f2375992bae6e20988e68eed8c",
+      "match": true,
+      "persisted_declarations": 109
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Formation.lean",
+      "recorded_sha256": "8d498b7619acf7a3c21970ec67a2c0027263a060e45a2fde4878f1a130d3bfa1",
+      "returned_source_sha256": "8d498b7619acf7a3c21970ec67a2c0027263a060e45a2fde4878f1a130d3bfa1",
+      "match": true,
+      "persisted_declarations": 23
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+      "recorded_sha256": "4a1cb16aad33dc7907ebcf97fa40a1635868460efa2e61ff9806909bc25fd54c",
+      "returned_source_sha256": "4a1cb16aad33dc7907ebcf97fa40a1635868460efa2e61ff9806909bc25fd54c",
+      "match": true,
+      "persisted_declarations": 126
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Passage.lean",
+      "recorded_sha256": "442f26817234b76ebd98a8b2aeddb99aa09f6047e457dea05abe9c3226778966",
+      "returned_source_sha256": "442f26817234b76ebd98a8b2aeddb99aa09f6047e457dea05abe9c3226778966",
+      "match": true,
+      "persisted_declarations": 58
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Retention.lean",
+      "recorded_sha256": "d94eafb2e5996ea3b30ec6a9dfdac44ff88b379dd96237cbd56d75fea899c058",
+      "returned_source_sha256": "d94eafb2e5996ea3b30ec6a9dfdac44ff88b379dd96237cbd56d75fea899c058",
+      "match": true,
+      "persisted_declarations": 72
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/State.lean",
+      "recorded_sha256": "435c5ddbe90bf60028f737d6a0cbfefc7550aea2ff883043e2d109d83874153e",
+      "returned_source_sha256": "435c5ddbe90bf60028f737d6a0cbfefc7550aea2ff883043e2d109d83874153e",
+      "match": true,
+      "persisted_declarations": 14
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Synthesis.lean",
+      "recorded_sha256": "e9e130f9e623f48ea444a978c0fb31f9c4ac79f9d0ffc2a60ea481e0b8c00156",
+      "returned_source_sha256": "e9e130f9e623f48ea444a978c0fb31f9c4ac79f9d0ffc2a60ea481e0b8c00156",
+      "match": true,
+      "persisted_declarations": 2
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/Whole.lean",
+      "recorded_sha256": "263a6b7494dc5aa3eba422f35b09c44a7ca53544e9263e4b1bf17818fa641c8f",
+      "returned_source_sha256": "263a6b7494dc5aa3eba422f35b09c44a7ca53544e9263e4b1bf17818fa641c8f",
+      "match": true,
+      "persisted_declarations": 61
+    },
+    {
+      "path": "COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+      "recorded_sha256": "b762271d06352331b06156f69efe9e8d103a6eb2afe75e822d09b9ac9d7aa2f2",
+      "returned_source_sha256": "b762271d06352331b06156f69efe9e8d103a6eb2afe75e822d09b9ac9d7aa2f2",
+      "match": true,
+      "persisted_declarations": 102
+    }
+  ],
+  "local_replay": "Stopped as redundant after complete passing CI evidence was retrieved and independently bound to the returned files; not claimed as a completed local check."
+}
