@@ -158,7 +158,10 @@ def bwrap_argv(ws, ident, merged, cwd):
           "--setenv", "PATH", f"{tc_bin(ident)}:{ELAN}/bin:/usr/bin:/bin", "--setenv", "ELAN_HOME", str(ELAN),
           "--setenv", "HOME", "/home/lab", "--setenv", "TMPDIR", "/tmp", "--setenv", "LANG", "C.UTF-8",
           "--setenv", "CASCADE_FOUNDATION", "/lab/foundation", "--setenv", "CASCADE_WORK", "/work",
-          "--setenv", "CASCADE_BUILD_ID", ident["build_id"], "--setenv", "PYTHONDONTWRITEBYTECODE", "1"]
+          "--setenv", "CASCADE_BUILD_ID", ident["build_id"], "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+          # Lake runs git in the shared (cascade-lean-owned) package checkouts; trust them inside the sandbox only.
+          "--setenv", "GIT_CONFIG_COUNT", "1", "--setenv", "GIT_CONFIG_KEY_0", "safe.directory",
+          "--setenv", "GIT_CONFIG_VALUE_0", "*"]
     return a
 
 
