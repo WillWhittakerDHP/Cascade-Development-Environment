@@ -4,13 +4,17 @@ A working home for Cascade's mathematical exploration, books, research memory an
 
 Start with the commission you were given and the advice for its phase. Follow the resources that help with that question; the guides are available for reference throughout the work.
 
+The continuing Book III workspace is [research/book-iii](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/research/book-iii). It brings the research sources and current shared register together. Use that branch for ongoing questions and research; `main` provides the common environment and adopted comparison sources.
+
 ## Find what you need
 
 | Resource | Start here |
 | --- | --- |
 | Expansive investigation, competing interpretations and mathematical discovery | [Phase A advice](GUIDANCE/PHASE_A.md) |
 | Refinement, reconciliation, exposition and assembly of a coherent book | [Phase B advice](GUIDANCE/PHASE_B.md) |
-| Continuing questions, ideas, objections, discoveries and useful failures | [Research register](RESEARCH/README.md) |
+| Continuing questions, ideas, objections, discoveries and useful failures | [Current research register](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/README.md) |
+| Open questions by mathematical subject | [Book I](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_I.md) · [Book II](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_II.md) · [Book III](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_III.md) |
+| Collected Book III Lean, explanations and critics | [Research sources](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/SOURCES.md) |
 | Adopted Books I–II and their exact source identities | [Sources and evidence](GUIDANCE/SOURCE_AND_EVIDENCE.md) |
 | Reusable research instruments and their actual capabilities | [CascadeLab](CascadeLab/START_HERE.md) · [capability directory](CascadeLab/CAPABILITIES.md) |
 | Lean, Mathlib, source selection, setup and verification | [Environment guide](GUIDANCE/ENVIRONMENT.md) · [CascadeRuntime](CascadeRuntime/START_HERE.md) |
