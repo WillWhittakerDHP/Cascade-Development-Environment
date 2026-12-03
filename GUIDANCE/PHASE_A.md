@@ -54,8 +54,10 @@ The sampler is public; the narratives and real ledger are in [protected storage]
 
 ## Keep discoveries available
 
-Use the [research register](../RESEARCH/README.md) to find ideas, questions, objections, earlier failures and connections across books. Reading it before a construction can expose a promising alternative; reading it after a result can reveal an unnoticed dependency or a question that has changed. These are useful perspectives for the investigator or another reader, without a separate review ceremony.
+Browse the [current shared register](../RESEARCH/README.md) while developing an approach. The book overviews and search tools offer ways into ideas, questions, objections, useful failures and connections across books. Follow promising relationships and unexpected alternatives; there is no need to traverse every entry. Claude and ChatGPT both contribute to this memory, including questions from discussion that have not become commissions.
 
-Update the records whose understanding changes. Preserve the original question, the strongest material objection and the limits of the result. An opportunity can remain available without becoming an assignment; a conditional obligation belongs to the claim that needs it. A formal proof settles its statement, not every question that motivated it.
+Amend the affected question pages as understanding changes, and leave them useful to the next reader when returning the work. Rewrite the present account around what the mathematics now supports, keeping serious rivals, consequential objections, assumptions and remaining uncertainty visible. Add a distinct question when the investigation opens one. Earlier wording is available through Git history; a brief note belongs in the current account when it explains a mathematical distinction. The return can describe the important change without duplicating a diary in each record.
+
+An opportunity can remain available without becoming an assignment; a conditional obligation belongs to the claim that needs it. A formal proof settles its statement, not every question that motivated it.
 
 [Explain the return](README.md#explaining-results) through what has become intelligible and what remains worth asking. Phase A can include synthesis, generalization and complete proofs. Phase B becomes useful when refinement and assembly into a coherent book would advance the work; there is no fixed commission count, prescribed stopping rule or automatic transition.

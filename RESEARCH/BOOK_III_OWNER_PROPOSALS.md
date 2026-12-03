@@ -1,4 +1,6 @@
-# Book III — Will's original proposals and research direction
+# Book III — original discussion excerpts
+
+These dated excerpts preserve Will's proposals and the context in which they were made. The [current register](README.md) carries their developing mathematical interpretations; commissioning language below records its original occasion.
 
 This source collection preserves Will's proposals and their context. The [breadth correction](#broad-exploration-is-the-default), [discussion of permanent tracks](#live-questions-without-permanent-tracks), [synthesis request](#integrative-synthesis-and-reconstruction) and [questions recovered from the interrupted A12 discussion](#questions-recovered-from-the-interrupted-a12-discussion) belong to the continuing mathematical memory. Historical authorizations describe their moment; they do not issue a current assignment. Use the [research register](README.md), [Phase A advice](../GUIDANCE/PHASE_A.md) and [ChatGPT companion](../GUIDANCE/CHATGPT.md) alongside these sources.
 
