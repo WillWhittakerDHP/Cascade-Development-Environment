@@ -33,7 +33,8 @@ from ..env import sha256_file
 from . import workflow as w
 
 SNAPSHOT = "CASCADELAB-BANK-SNAPSHOT-1"
-MUTABLE_CASE_KEYS = ("usage_notes", "opened_outside_batches")
+MUTABLE_CASE_KEYS = ("usage_notes", "opened_outside_batches", "use")   # use: retirement (living bank)
+ADDED_CASES = "added_cases.json"           # living bank: cases added after the frozen original (protected)
 STATE_RANK = {"reserved": 0, "opened": 1, "closed": 2}
 
 
@@ -54,9 +55,10 @@ def collection_delta(orig_raw, work_raw):
     o, wk = json.loads(orig_raw), json.loads(work_raw)
     if list(o) != list(wk) or any(o[k] != wk[k] for k in o if k not in ("cases", "batches")):
         raise SnapshotError("working collection's top level differs from the original beyond cases/batches")
-    if len(wk["cases"]) != len(o["cases"]):
-        raise SnapshotError("working collection adds or removes case records (narratives): not portable by delta; "
-                            "the Lab never adds cases")
+    if len(wk["cases"]) < len(o["cases"]) or [c["id"] for c in wk["cases"][:len(o["cases"])]] != \
+            [c["id"] for c in o["cases"]]:
+        raise SnapshotError("working collection removes or reorders original case records")
+    appended = wk["cases"][len(o["cases"]):]       # living bank: added cases carry narratives -> protected file
     changed = []
     for i, (oc, wc) in enumerate(zip(o["cases"], wk["cases"])):
         if oc == wc:
@@ -69,13 +71,26 @@ def collection_delta(orig_raw, work_raw):
             raise SnapshotError(f"case {wc['id']}: frozen fields changed {sorted(bad + gone)}")
         changed.append({"index": i, "id": wc["id"], "key_order": list(wc),
                         "set": {k: wc[k] for k in MUTABLE_CASE_KEYS if k in wc and oc.get(k) != wc[k]}})
-    return {"format": "sampler-json-indent2", "cases": changed, "batches": wk["batches"]}
+    out = {"format": "sampler-json-indent2", "cases": changed, "batches": wk["batches"]}
+    if appended:
+        out["appended"] = [{"id": c["id"], "sha256": w.sha_bytes(w.canon(c))} for c in appended]
+    return out
 
 
-def apply_delta(orig_raw, delta):
+def appended_cases(work_raw, orig_raw):
+    return json.loads(work_raw)["cases"][len(json.loads(orig_raw)["cases"]):]
+
+
+def apply_delta(orig_raw, delta, appended=None):
     if delta["format"] == "identical-to-original":
         return orig_raw
     o = json.loads(orig_raw)
+    if delta.get("appended"):
+        if appended is None:
+            raise SnapshotError("this living bank has added cases; they travel with the protected artifacts "
+                                "(restore/validate with --protected DIR)")
+        if [{"id": c["id"], "sha256": w.sha_bytes(w.canon(c))} for c in appended] != delta["appended"]:
+            raise SnapshotError("added cases in the protected artifacts do not match the snapshot")
     for ch in delta["cases"]:
         c = o["cases"][ch["index"]]
         if c["id"] != ch["id"] or not set(ch["set"]) <= set(MUTABLE_CASE_KEYS):
@@ -84,6 +99,8 @@ def apply_delta(orig_raw, delta):
             raise SnapshotError(f"delta key order does not fit case {ch['id']}")
         o["cases"][ch["index"]] = {k: (ch["set"][k] if k in ch["set"] else c[k]) for k in ch["key_order"]}
     o["batches"] = delta["batches"]
+    if delta.get("appended"):
+        o["cases"] += appended
     return sampler_bytes(o)
 
 
@@ -98,6 +115,8 @@ def _protected(wd, L):
             out.append({"kind": "record:" + e["record_kind"], "path": e["file"], "sha256": e["sha256"]})
         elif e["event"] == "history_evidence" and e.get("evidence_file"):
             out.append({"kind": "history_evidence", "path": e["evidence_file"], "sha256": e["evidence_sha256"]})
+        elif e["event"] == "open_case" and e.get("shown_file"):
+            out.append({"kind": "case_view", "path": e["shown_file"], "sha256": e["shown_sha256"]})
         elif e["event"] == "migrated_from_v1":
             out.append({"kind": "v1_ledger", "path": e["v1_file"], "sha256": e["v1_sha256"]})
     seen, uniq = set(), []
@@ -169,7 +188,11 @@ def export(wd, out, protected_out=None, handoff=False):
                     man.append(dict(x, present=w.sha_bytes(src.read_bytes()) == x["sha256"]))
                 else:
                     man.append(dict(x, present=False))
-            (po / "PROTECTED_MANIFEST.json").write_text(json.dumps({"head": S["head"], "items": man}, indent=1))
+            added = appended_cases(work, orig)
+            if added:
+                (po / ADDED_CASES).write_text(json.dumps(added, ensure_ascii=False, indent=1))
+            (po / "PROTECTED_MANIFEST.json").write_text(json.dumps({"head": S["head"], "items": man,
+                                                                    "added_cases": len(added)}, indent=1))
     return {"snapshot": str(out), "head": S["head"], "seq": S["seq"], "content_sha256": S["content_sha256"],
             "kind": S["kind"], "branch": S["branch"], "protected_items": len(prot)}
 
@@ -241,7 +264,10 @@ def restore(snapshot, new_wd, archive=None, trust=None, branch=None, protected=N
             if got != S["identities"]["frozen_collection_sha256"]:
                 raise SnapshotError("synthetic original could not be reproduced")
         orig = (wd / "original" / "cases" / "collection.json").read_bytes()
-        work = apply_delta(orig, S["collection"]["delta"])
+        added = None
+        if S["collection"]["delta"].get("appended") and protected and (Path(protected) / ADDED_CASES).exists():
+            added = json.loads((Path(protected) / ADDED_CASES).read_text())
+        work = apply_delta(orig, S["collection"]["delta"], added)
         if w.sha_bytes(work) != S["collection"]["sha256"]:
             raise SnapshotError("restored collection does not reproduce the recorded SHA-256")
         L = S["ledger"]
@@ -313,10 +339,10 @@ def restore(snapshot, new_wd, archive=None, trust=None, branch=None, protected=N
         raise
 
 
-def validate_snapshot(snapshot, archive=None, trust=None):
+def validate_snapshot(snapshot, archive=None, trust=None, protected=None):
     """Full restore into a temporary directory (nothing kept): identity, chain, byte reproduction, sampler."""
     with tempfile.TemporaryDirectory() as td:
-        r = restore(snapshot, Path(td) / "wd", archive=archive, trust=trust, _event=False)
+        r = restore(snapshot, Path(td) / "wd", archive=archive, trust=trust, protected=protected, _event=False)
         st = w.status(Path(td) / "wd", trust)
     S = json.loads(Path(snapshot).read_text())
     au = st.get("authority")

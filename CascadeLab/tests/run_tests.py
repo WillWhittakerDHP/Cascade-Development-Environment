@@ -269,6 +269,72 @@ class Bank(unittest.TestCase):
             self.assertEqual(bank.selftest(wd)["exit"], 0)
 
 
+class LivingBank(unittest.TestCase):
+    """CascadeLab 1.1: the living bank keeps IDs, families, wording and exposure while the collection grows."""
+
+    def setUp(self):
+        from cascadelab.bank import living, portable
+        self.L, self.P = living, portable
+        self.td = tempfile.TemporaryDirectory(); self.wd = Path(self.td.name) / "wd"
+        bank.init_synthetic(self.wd, n_cases=30)
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def coll(self):
+        return {c["id"]: c for c in json.loads((self.wd / "working" / "collection.json").read_text())["cases"]}
+
+    def test_add_sibling_correction_optional_field(self):
+        before = self.coll()
+        a = self.L.add(self.wd, {"original": "New situation. Question? Observed: X.", "domains": ["d"]}, "t")
+        b = self.L.add(self.wd, {"original": "Sibling.", "family": a["family"], "brand_new_field": [1, 2]}, "t")
+        c = self.L.add(self.wd, {"original": "Better wording.", "corrects": a["id"]}, "t")
+        after = self.coll()
+        for k, v in before.items():          # nothing existing is rewritten (only exposure history may grow)
+            self.assertEqual({x: y for x, y in v.items() if x not in ("usage_notes", "opened_outside_batches")},
+                             {x: y for x, y in after[k].items() if x not in ("usage_notes", "opened_outside_batches")})
+        self.assertEqual((b["kind"], b["family"]), ("sibling", a["family"]))
+        self.assertEqual((c["kind"], after[c["id"]]["corrects"]), ("correction", a["id"]))
+        self.assertNotIn("brand_new_field", after[a["id"]])     # optional fields are not backfilled
+        self.assertTrue(after[a["id"]]["opened_outside_batches"])  # authoring is exposure
+        with self.assertRaises(SystemExit):
+            self.L.add(self.wd, {"original": "x", "id": "FORCED"}, "t")
+        with self.assertRaises(SystemExit):
+            self.L.add(self.wd, {"original": "x", "family": "no-such-family"}, "t")
+
+    def test_open_records_exact_view_and_excludes_family(self):
+        r = self.L.open_case(self.wd, "SYN-3", "t", "regression")
+        shown = json.loads((self.wd / next(e for e in bank._ledger(self.wd)["events"]
+                                           if e["event"] == "open_case")["shown_file"]).read_text())
+        self.assertEqual(shown["original"], r["case"]["original"])
+        fam = self.coll()["SYN-3"]["family"]
+        self.assertIn(fam, bank.state(bank._ledger(self.wd))["excluded"])
+        d = self.L.draw(self.wd, "lb-draw-0001", 3, "t", "T", "test")
+        self.assertNotIn(fam, d["provenance"]["families"])
+
+    def test_retire_flag_note_exposure(self):
+        a = self.L.add(self.wd, {"original": "To retire."}, "t")
+        c = self.L.add(self.wd, {"original": "Its correction.", "corrects": a["id"]}, "t")
+        self.assertEqual(sorted(self.L.retire(self.wd, a["id"], "t", "flawed")["retired"]), sorted([a["id"], c["id"]]))
+        self.L.flag(self.wd, "SYN-5", "t", "premise unclear")
+        self.L.note_use(self.wd, "SYN-6", "t", "MathTest99", "seen elsewhere")
+        ex = self.L.exposure(self.wd, [a["id"], "SYN-5", "SYN-6"])["cases"]
+        self.assertFalse(ex[a["id"]]["drawable"]); self.assertEqual(len(ex["SYN-5"]["flags"]), 1)
+        self.assertGreaterEqual(ex["SYN-6"]["known_uses"], 1)
+        self.L.open_case(self.wd, a["id"], "t", "earlier investigation")      # retired stays openable
+        self.assertTrue(bank.verify_chain(bank._ledger(self.wd))["ok"])
+        self.assertEqual(bank._run_sampler(self.wd, "validate")["exit"], 0)
+
+    def test_snapshot_carries_added_cases(self):
+        self.L.add(self.wd, {"original": "Added after the frozen original."}, "t")
+        self.L.retire(self.wd, "SYN-2", "t", "test")
+        snap, prot = Path(self.td.name) / "s.json", Path(self.td.name) / "prot"
+        self.P.export(self.wd, snap, prot)
+        with self.assertRaises(SystemExit):
+            self.P.validate_snapshot(snap)                   # added narratives travel only with protected artifacts
+        self.assertTrue(self.P.validate_snapshot(snap, protected=prot)["ok"])
+
+
 class LabSource(unittest.TestCase):
     def test_mutation_detection(self):
         with tempfile.TemporaryDirectory() as td:

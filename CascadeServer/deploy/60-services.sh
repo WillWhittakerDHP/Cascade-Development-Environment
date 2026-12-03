@@ -38,7 +38,8 @@ systemctl enable --now cascade-gateway >/dev/null; systemctl restart cascade-gat
 
 log "HTTPS"
 if [ -n "$CASCADE_HOSTNAME" ]; then
-  sed -e "s/@HOSTNAME@/$CASCADE_HOSTNAME/" -e "s/@ACME_EMAIL@/${CASCADE_ACME_EMAIL:-admin@$CASCADE_HOSTNAME}/" "$F/Caddyfile.tmpl" > /etc/caddy/Caddyfile
+  glob=""; [ -n "${CASCADE_ACME_EMAIL:-}" ] && glob="{\\n\\temail $CASCADE_ACME_EMAIL\\n}\\n"
+  sed -e "s/@HOSTNAME@/$CASCADE_HOSTNAME/" -e "s|@GLOBAL@|$glob|" "$F/Caddyfile.tmpl" > /etc/caddy/Caddyfile
   caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
   systemctl enable --now caddy >/dev/null; systemctl reload caddy || systemctl restart caddy
   log "serving https://$CASCADE_HOSTNAME/mcp"

@@ -15,6 +15,8 @@ set -euo pipefail
 . /etc/cascade/server.env 2>/dev/null || true
 BANK=/srv/cascade-bank; ROOT=/srv/cascade; KEEP=${CASCADE_BACKUP_KEEP:-60}
 REPO_DIR=/var/lib/cascade-backup/repo; RCPT=/etc/cascade/backup-recipients; ID=/etc/cascade/secrets/backup-age-key
+AGE=/usr/local/bin/age; [ -x $AGE ] || AGE=age
+IDS=(-i "$ID"); [ -f "$ID-classic" ] && IDS+=(-i "$ID-classic")
 KEY=/etc/cascade/secrets/backup-deploy-key
 lab() { sudo -u cascade-bank env HOME=$BANK python3 -I -B /opt/cascade/bank-lab/bin/cascadelab "$@"; }
 log() { echo "[cascade-backup] $*"; }
@@ -33,7 +35,7 @@ seal() {  # seal SRC_DIR NAME → $REPO_DIR/NAME/<stamp>.tar.zst.age
   local src=$1 name=$2 stamp; stamp=$(date -u +%Y%m%dT%H%M%SZ)
   [ -s "$RCPT" ] || { log "no recipients in $RCPT"; exit 1; }
   install -d -m 700 "$REPO_DIR/$name"
-  tar -C "$src" -cf - . | zstd -q -19 | age -R "$RCPT" > "$REPO_DIR/$name/$stamp.tar.zst.age"
+  tar -C "$src" -cf - . | zstd -q -19 | $AGE -R "$RCPT" > "$REPO_DIR/$name/$stamp.tar.zst.age"
   ls -1t "$REPO_DIR/$name"/*.age | tail -n +$((KEEP + 1)) | xargs -r rm -f
   echo "$REPO_DIR/$name/$stamp.tar.zst.age"
 }
@@ -47,7 +49,7 @@ run() {
     head=$(python3 -I -c "import json;print(json.load(open('$s/snapshot.json'))['head'])")
     kind=$(python3 -I -c "import json;print(json.load(open('$BANK/wd/LEDGER.json')).get('kind'))")
     install -d "$t/bank"; cp -a "$s/." "$t/bank/"; rm -rf "$s"
-    for d in requests packets; do [ -d $BANK/$d ] && cp -a $BANK/$d "$t/bank/"; done
+    for d in requests packets inputs; do [ -d $BANK/$d ] && cp -a $BANK/$d "$t/bank/"; done   # inputs: the exact archive a real restore needs
     seal "$t/bank" bank >/dev/null
     printf 'ledger_kind %s\nhead %s\nat %s\nhost %s\n' "$kind" "$head" "$(date -u +%FT%TZ)" "$(hostname)" > "$REPO_DIR/HEAD.txt"
     log "bank head $head ($kind)"
@@ -75,10 +77,10 @@ run() {
 verify() {
   f=$(ls -1t "$REPO_DIR"/bank/*.age | head -1); want=$(awk '/^head/{print $2}' "$REPO_DIR/HEAD.txt")
   s=$(sudo -u cascade-bank mktemp -d); trap 'rm -rf "$s"' EXIT
-  age -d -i "$ID" "$f" | zstd -dq | sudo -u cascade-bank tar -C "$s" -xf -
-  lab bank validate-snapshot "$s/snapshot.json" --trust "$want" >/dev/null
-  lab bank restore "$s/snapshot.json" "$s/restored" --trust "$want" --protected "$s/protected" >/dev/null 2>&1 || \
-    lab bank restore "$s/snapshot.json" "$s/restored" --trust "$want" >/dev/null
+  $AGE -d "${IDS[@]}" "$f" | zstd -dq | sudo -u cascade-bank tar -C "$s" -xf -
+  arch=(); z=$(ls "$s"/inputs/*Companion*.zip 2>/dev/null | head -1); [ -n "$z" ] && arch=(--archive "$z")
+  lab bank validate-snapshot "$s/snapshot.json" --trust "$want" --protected "$s/protected" "${arch[@]}" >/dev/null
+  lab bank restore "$s/snapshot.json" "$s/restored" --trust "$want" --protected "$s/protected" "${arch[@]}" >/dev/null
   got=$(lab bank status "$s/restored" | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('head') or d.get('chain',{}).get('head',''))")
   log "verified $(basename "$f"): snapshot validates against recorded head ${want:0:16}…; restored into a scratch reference copy (head ${got:0:16}… = that head + its reference_copy event)"
 }
