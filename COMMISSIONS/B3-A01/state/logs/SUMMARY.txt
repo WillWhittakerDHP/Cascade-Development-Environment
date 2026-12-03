@@ -1,0 +1,3 @@
+StateObservation exit=0 errors=0 sorry=0 
+StateObservation_INVERTED exit=1 errors=1 sorry=0 lean:381:0: error
+CriticProbe exit=0 errors=0
