@@ -2,7 +2,15 @@
 
 [Repository front door](../README.md) · [Source and evidence](SOURCE_AND_EVIDENCE.md) · [Lab capabilities](../CascadeLab/CAPABILITIES.md)
 
-CascadeLab supplies research instruments; CascadeRuntime supplies pinned Lean, Mathlib and compiled resources. Their versions and source selections are recorded in [VERSIONS.json](../VERSIONS.json). The setup paths below differ because **the 1.0.0 environment defaults to original N, while Book III uses adopted N-r2**.
+CascadeLab supplies research instruments; CascadeRuntime supplies pinned Lean, Mathlib and compiled resources. Their versions and source selections are recorded in [VERSIONS.json](../VERSIONS.json).
+
+## Ordinary research: the research server
+
+Ordinary work runs on the persistent [research server](../CascadeServer/README.md). There, Lean, the full Mathlib library, the compiled adopted release, Lean Beam, CascadeLab and the case bank are already in place. Open a workspace and work over MCP or the `cascade-lab` client; nothing is provisioned per session. The portable setup below remains for independent verification, historical reproduction and disaster recovery.
+
+**Which mathematics.** Adopted mathematics is versioned as Cascade releases in [WillWhittakerDHP/Cascade](https://github.com/WillWhittakerDHP/Cascade). `VERSIONS.json` → `cascade.active_release` is the one pointer to it, resolved by [`scripts/cascade_versions.py`](../scripts/cascade_versions.py). **Cascade 1.0.0 is exactly N-r2.** A release can have several computational builds (`1.0.0+lean4.35.0` verified; `1.0.0+lean4.36.0` [incompatible](../CascadeServer/MIGRATION_4.36.md)), and ordinary work uses the first verified one. Historical identities (N, N-r1, N-r2) keep their names and exact pins. Experimental mathematics is compiled and compared on branches and is never adopted by being built.
+
+The portable setup paths below differ because **the 1.0.0 environment defaults to original N, while Book III research resolves to the active release (N-r2)**.
 
 The continuing Book III workspace is [research/book-iii](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/research/book-iii). Its [source guide](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/SOURCES.md) opens the collected research returns and explains their local imports and separate build scopes. Temporary investigations can branch from this workspace and bring their mathematical and register contributions back to it. Common environment improvements remain available on `main` and can be brought into the research branch as needed.
 
@@ -10,7 +18,7 @@ The continuing Book III workspace is [research/book-iii](https://github.com/Will
 
 | Work | Entry point | Source |
 | --- | --- | --- |
-| Book III research Lean | `scripts/research-lean.py` and the [N-r2 setup guide](../COMMISSIONS/B3-A01/R2_SETUP.md) | Locked N-r2, with its own archive, manifest and build key |
+| Book III research Lean | The research server's `lean_check`, or `scripts/research-lean.py` and the [N-r2 setup guide](../COMMISSIONS/B3-A01/R2_SETUP.md) | The active release (1.0.0 = locked N-r2), with its own archive, manifest and build key |
 | Original-N reproduction and Lab integration | `scripts/session-check.sh`, `scripts/provision-session.sh` | Original N, selected by the default `source` in `VERSIONS.json` |
 | Historical preparation or another candidate | The source and setup identified with that material | Its recorded foundation; neither path above silently substitutes for it |
 

@@ -80,8 +80,28 @@ Deploy steps (idempotent; `apply.sh` runs 20–70): `00-admin-access`, `10-harde
 
 Contabo VPS, 6 vCPU, 11 GiB RAM, 8 GiB swap, 300 GB disk. Times are wall-clock.
 
-@MEASUREMENTS@
+| Operation | Result |
+| --- | --- |
+| Build `1.0.0+lean4.35.0` (Mathlib from its official cache, all of Cascade compiled) | 33 s cache + 6.5 min build; verified; `.lean` tree digest `a8e6ac4c…` (318 files) |
+| Build `1.0.0+lean4.36.0` | 73 s Lake update + 5.4 min build; **incompatible**: same three modules as the local trial |
+| Declaration index (Cascade 1.0.0 + all of Mathlib) | 511,435 declarations (17,664 Cascade) in 2.5 min; 7.1 GB peak RSS; 66 MB on disk |
+| Lean Beam v0.2.0 build for Lean 4.35.0 | 1.8 min, once |
+| Create a workspace | 3.3 s (checkout; no download or compilation) |
+| `lean_check` of B3-A07 `Attribution.lean` with its 11 local imports | 211 s, all 12 admitted (measured while the 4.36.0 build was using every core) |
+| Two workspaces, each elaborating a module that imports all of Mathlib, concurrently | 200 s each, mostly the admission audit's pass over ~500k constants; peak memory in use 3.1 GB |
+| Beam `lean_sync` + `lean_goals` on a workspace file importing Cascade | works; warm session per workspace (~1 GB) |
+| Bank draw (synthetic), retry, concurrent draws, restart replay | seconds; distinct families; chain verifies; durable replay |
+| Reboot | gateway, bank and backup timer back within a minute; overlays re-mounted on first use; bank head unchanged |
+| Disk | toolchains 9.4 GB; each foundation build ~8 GB; Beam 0.7 GB; a workspace ~54 MB plus its build layer; 38 GB of 290 GB used |
+| Idle | gateway 68 MB, bank 17 MB; ~650 MB used in total |
+
+**Capacity.** With 11 GiB of RAM, plan on two or three concurrent Lean elaborations that import all of Mathlib, or about four that import only Cascade, alongside a few warm Beam sessions. The research slice is capped at `CASCADE_RESEARCH_MEM` (8G) and each job at `CASCADE_JOB_MEM` (6G), so a runaway job is killed before it affects the services. Disk is not a constraint at this size. A larger plan would mostly add concurrency; that is the Owner's decision.
 
 ## Limits and open items
 
-@LIMITS@
+- **Lean 4.36.0 / Mathlib 4.36.0:** Cascade 1.0.0 does not compile unchanged (three modules; [details](MIGRATION_4.36.md)). The 4.35.0 build is the ordinary build. A compatibility candidate would need two proof repairs and a `noncomputable` mark. It is the Owner's decision and has not been prepared.
+- **Beam and research-local imports:** Beam's Lake root is the foundation project, so a research file whose imports are other commission files (resolved relative to the commission directory) won't elaborate in Beam. `lean_check` handles those exactly as the CI research runner does. Files importing only released modules, Mathlib or `W/…` paths work in Beam.
+- **Declaration directory:** the server index covers each verified build: Cascade and all of Mathlib, by name, module and kind. CascadeLab's richer `dir` instruments (types, references, book citations) remain bound to original N, as in Lab 1.0.0. Experimental branches are not indexed. Retargeting the Lab's bound sources to the active release would be a Lab version change.
+- **Admission audit cost:** the research runner's audit scans every constant in the environment, so modules importing all of Mathlib spend most of a check there (~3 min).
+- **HTTPS and remote clients:** no hostname yet, so the gateway is reachable only on the host. MCP, REST and the CLI were exercised server-side. Connections from Claude Code cloud sessions or ChatGPT are not yet demonstrated (Owner actions below).
+- **Pushing from workspaces:** `workspace_publish` commits locally until a GitHub deploy key is installed (Owner action). Off-server backups likewise stay local until the private backup repository exists.
