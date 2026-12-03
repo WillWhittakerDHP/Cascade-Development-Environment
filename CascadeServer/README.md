@@ -6,7 +6,7 @@ A persistent laboratory for Cascade mathematics. Lean, Mathlib, the compiled Cas
 
 ## For researchers
 
-Connect once per client. Claude Code reads [`.mcp.json`](../.mcp.json), which uses `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN` from the environment (in a cloud environment, set them as environment variables and allow the server's hostname in its network settings). Any MCP client that speaks Streamable HTTP can use the same values: `POST https://HOST/mcp`, header `Authorization: Bearer TOKEN`. Without MCP, use the client: `python3 CascadeServer/client/cascade-lab --help`.
+The server is **`https://api.cascadelab.dev`**; the root domain `cascadelab.dev` is reserved for documentation or a website. Connect once per client. Claude Code reads [`.mcp.json`](../.mcp.json), which uses `CASCADE_LAB_URL` (`https://api.cascadelab.dev`) and `CASCADE_LAB_TOKEN` from the environment (in a cloud environment, set them as environment variables and allow the server's hostname in its network settings). Any MCP client that speaks Streamable HTTP can use the same values: `POST https://HOST/mcp`, header `Authorization: Bearer TOKEN`. Without MCP, use the client: `python3 CascadeServer/client/cascade-lab --help`.
 
 The ordinary session:
 
@@ -20,7 +20,7 @@ The ordinary session:
 | Goals, hovers, proof probes, symbols | `beam` (`beam_tools` lists Lean Beam's operations) | `cascade-lab beam NAME TOOL JSON` |
 | Search Cascade and all of Mathlib | `decl_lookup` | `cascade-lab decl QUERY` |
 | CascadeLab instruments, Python experiments, Lake | `lab`, `python_script`, `lake` | `lab`, `py`, `lake` |
-| Independent case draws | `bank_draw`, `bank_status`, `bank_close` | `cascade-lab bank draw …` |
+| The living case bank | `bank_draw`, `bank_open`, `bank_add`, `bank_note`, `bank_flag`, `bank_retire`, `bank_exposure`, `bank_status` | `cascadelab bank …` (CascadeLab) or `cascade-lab bank …` |
 | Publish to GitHub | `workspace_publish`, `workspace_sync` | `publish`, `sync` |
 
 **Workspaces.** A workspace is a checkout of a branch (default `lab/<name>`, started from `research/book-iii`) pinned to one computational build of one Cascade release: by default the active release's ordinary build. Creation takes seconds: nothing is downloaded or recompiled. The compiled foundation is shared read-only, and each workspace writes into its own copy-on-write layer, so Lake builds inside a workspace stay incremental and persist across conversations. A workspace keeps its pin until someone creates a new workspace on another build. Retiring moves files aside; nothing is deleted.
@@ -29,7 +29,7 @@ The ordinary session:
 
 **Beam.** Each workspace gets one warm, sandboxed `lean-beam-mcp` whose Lake root is the workspace's foundation project. Research files appear under `W/` (the checkout), so `lean_sync` takes `{"path": "W/COMMISSIONS/…/File.lean"}`. Files importing released modules (`Cascade.*`, Mathlib) work directly. Research-local imports between commission files are elaborated by `lean_check` (see *Limits*).
 
-**Case draws.** `bank_draw` returns only the reader packet (original narratives and neutral questions) and provenance (label, ledger head, unresolved history). Keep the returned `request_id`: repeating a call with it never draws again, after any interruption. Labels never say "fresh" or "unseen"; missing history is not evidence that a case is unseen. The bank is independent of Cascade versions.
+**Case bank.** The bank is a living collection; [ledger guide](../ledger/README.md#the-living-bank). `bank_draw` returns only the reader packet (original narratives and neutral questions) and provenance (label, ledger head, unresolved history). Keep the returned `request_id`: repeating a call with it never draws again, after any interruption. Labels never say "fresh" or "unseen"; missing history is not evidence that a case is unseen. The bank is independent of Cascade versions.
 
 **Publishing.** Nothing leaves the server until `workspace_publish`. It commits the workspace and pushes its branch, refuses `main`, and refuses anything that looks like case-bank material.
 
@@ -103,5 +103,5 @@ Contabo VPS, 6 vCPU, 11 GiB RAM, 8 GiB swap, 300 GB disk. Times are wall-clock.
 - **Beam and research-local imports:** Beam's Lake root is the foundation project, so a research file whose imports are other commission files (resolved relative to the commission directory) won't elaborate in Beam. `lean_check` handles those exactly as the CI research runner does. Files importing only released modules, Mathlib or `W/…` paths work in Beam.
 - **Declaration directory:** the server index covers each verified build: Cascade and all of Mathlib, by name, module and kind. CascadeLab's richer `dir` instruments (types, references, book citations) remain bound to original N, as in Lab 1.0.0. Experimental branches are not indexed. Retargeting the Lab's bound sources to the active release would be a Lab version change.
 - **Admission audit cost:** the research runner's audit scans every constant in the environment, so modules importing all of Mathlib spend most of a check there (~3 min).
-- **HTTPS and remote clients:** no hostname yet, so the gateway is reachable only on the host. MCP, REST and the CLI were exercised server-side. Connections from Claude Code cloud sessions or ChatGPT are not yet demonstrated (Owner actions below).
-- **Pushing from workspaces:** `workspace_publish` commits locally until a GitHub deploy key is installed (Owner action). Off-server backups likewise stay local until the private backup repository exists.
+- **HTTPS and remote clients:** `api.cascadelab.dev` with automatic certificates from Let's Encrypt (Caddy renews them). Connections from Claude Code cloud sessions need the hostname in that environment's network allowlist and the two environment variables. ChatGPT can use the same MCP endpoint where its product supports remote MCP with a bearer header.
+- **Living bank and branches:** cases are added on the authoritative server bank. A portable branch that adds cases cannot be reconciled, because its added narratives exist only on the branch.

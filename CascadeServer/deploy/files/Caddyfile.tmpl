@@ -1,8 +1,5 @@
 # Managed by CascadeServer/deploy/60-services.sh — do not edit here.
-{
-	email @ACME_EMAIL@
-}
-@HOSTNAME@ {
+@GLOBAL@@HOSTNAME@ {
 	encode gzip
 	request_body {
 		max_size 8MB

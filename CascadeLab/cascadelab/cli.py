@@ -364,7 +364,7 @@ def cmd_bank(a):
                 raise SystemExit("bank branch needs --branch NAME")
             _p(P.restore(a.wd, a.arg, a.archive, a.trust, a.branch, a.protected)); return 0
         if act == "validate-snapshot":           # bank validate-snapshot SNAPSHOT [--trust HEAD]
-            r = P.validate_snapshot(a.wd, a.archive, a.trust); _p(r); return 0 if r["ok"] else 1
+            r = P.validate_snapshot(a.wd, a.archive, a.trust, a.protected); _p(r); return 0 if r["ok"] else 1
         if act == "reconcile":                   # bank reconcile WD BRANCH_SNAPSHOT
             r = P.reconcile(a.wd, a.arg, a.trust); _p(r); return 0
         if act == "reader-packet":               # bank reader-packet WD BATCH --questions Q --participant P --out DIR
@@ -474,6 +474,12 @@ def cmd_selftest(a):
 
 
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    from .bank import everyday
+    if everyday.is_everyday(argv):              # the living bank's everyday commands (server bank by default)
+        return everyday.main(argv)
+    if argv[:2] == ["bank", "--help-ledger"]:
+        argv = ["bank", "--help"]
     ap = argparse.ArgumentParser(prog="cascadelab", description=f"{LAB_ID}: research instruments over exact Cascade N")
     ap.add_argument("--version", action="version", version=LAB_ID)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -515,7 +521,9 @@ def main(argv=None):
     s.add_argument("--system"); s.add_argument("--seed", type=int, default=0); s.add_argument("--states", type=int, default=4)
     s.add_argument("--labels", type=int, default=2); s.add_argument("--keys", type=int, default=2); s.add_argument("--p-disabled", type=float, default=0.2)
     s.add_argument("--obs", default="trace,final_key,each_key"); s.add_argument("--max-len", type=int); s.set_defaults(f=cmd_history)
-    s = sp.add_parser("bank", help="Gen 9 bank: working copy, portable ledger, branches, reader packets (original sampler)")
+    s = sp.add_parser("bank", help="the living case bank — `cascadelab bank` alone shows the everyday commands "
+                                   "(draw, open, add, note, flag, retire, exposure, status); the forms below are the "
+                                   "portable ledger's lower-level operations")
     s.add_argument("action", choices=["init", "init-synthetic", "selftest", "import-history", "prereg", "select", "open-batch",
                                       "close-batch", "status", "checkpoint", "export", "restore", "branch", "validate-snapshot",
                                       "reconcile", "reader-packet", "record", "rule", "history-from-collection",

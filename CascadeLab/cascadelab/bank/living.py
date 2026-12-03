@@ -1,0 +1,383 @@
+"""The living case bank: everyday operations on the authoritative working directory.
+
+Every change runs through the ORIGINAL Gen 9 sampler (add, open-case, note-use, select, open-batch) under the
+portable ledger's journal, so the population, its corrections and its exposure history stay one hash-chained
+record. Case IDs, families, original wording and corrections are never rewritten: a correction is a new case
+whose `corrects` names its predecessor (the predecessor stays recorded, openable and exposing, and leaves future
+draws); a sibling is a new case in an existing family (one family is drawn at most once per batch); an optional
+field is simply present on the cases that have it. Retirement withdraws a case (with its correction chain) from
+future draws and leaves it openable for earlier investigations.
+
+Draws, openings and authoring all record what was actually shown: the exact text goes to the working directory's
+protected `opened/` area and its SHA-256 into the ledger, so any earlier view can be recovered as it was.
+"""
+import hashlib
+import json
+import re
+import time
+from pathlib import Path
+
+from . import workflow as W
+
+BRIEF = """\
+Add a case to the Cascade case bank.
+
+A good case is short and concrete. Write it as an ordinary person or professional would report it:
+
+  1. The situation — what, where, who, and at what point in time (a few sentences).
+  2. A concrete question someone actually needs answered about it.
+  3. What was observed, measured or documented, and what is stipulated (say which is which).
+  4. A source, when a consequential premise depends on one (a standard, a manufacturer's instruction,
+     a measurement method, a published report) — cite it; do any research the premise needs first.
+
+Do not include an answer, an analysis, Cascade vocabulary or an encoding: readers meet the original record and
+neutral questions first. Keep it to what the record itself would say.
+
+Save it by giving the same command a JSON case (file or stdin):
+
+  {"original": "<the case text, items 1-4>",                           required
+   "family": "<existing family>",       a sibling: another variant in that family          (optional)
+   "corrects": "<case ID>",             a correction of earlier wording (keeps its family)  (optional)
+   "domains": ["..."],                  recommended: draws are spread across domains
+   "scale": "...", "complexity": "...", "difficulty": "...", "source_channel": "...",
+                                        other selection labels                              (optional)
+   "sources": ["..."], "notes": "...", or any other field you need — fields are optional and need not
+                                        exist on other cases}
+
+With neither "family" nor "corrects" the case starts a new family. The bank assigns and returns the ID. Your
+authoring is recorded as your exposure to the case.
+"""
+LABELS = ("domains", "scale", "complexity", "difficulty", "source_channel")
+RESERVED = {"id", "original_sha256", "usage_notes", "opened_outside_batches", "use"}
+ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$")
+
+
+def _sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def _collection(wd):
+    return json.loads(W._coll(wd).read_text())
+
+
+def _cases(wd):
+    return {c["id"]: c for c in _collection(wd)["cases"]}
+
+
+def _next_id(existing, prefix_hint=None):
+    """Continue the collection's dominant `<prefix><number>` pattern; otherwise a dated unique ID."""
+    pats = {}
+    for i in existing:
+        m = re.match(r"^(.*?)(\d+)$", i)
+        if m:
+            pats.setdefault(m[1], []).append((int(m[2]), len(m[2])))
+    if prefix_hint is None and pats:
+        prefix_hint = max(pats, key=lambda p: len(pats[p]))
+        if len(pats[prefix_hint]) * 2 < len(existing):
+            prefix_hint = None
+    if prefix_hint is not None and prefix_hint in pats:
+        n, width = max(pats[prefix_hint])
+        cand = f"{prefix_hint}{str(n + 1).zfill(width)}"
+        while cand in existing:
+            n += 1
+            cand = f"{prefix_hint}{str(n + 1).zfill(width)}"
+        return cand
+    return f"CB-{time.strftime('%Y%m%d', time.gmtime())}-{_sha(str(time.time_ns()).encode())[:6]}"
+
+
+def _store_shown(wd, kind, key, shown):
+    """Keep exactly what was shown (protected area) and return its digest for the ledger."""
+    raw = json.dumps(shown, ensure_ascii=False, indent=1).encode()
+    p = Path("opened") / f"{kind}-{key}-{_sha(raw)[:12]}.json"
+    (Path(wd) / "opened").mkdir(exist_ok=True)
+    (Path(wd) / p).write_bytes(raw)
+    W._readonly(Path(wd) / p)
+    return str(p), _sha(raw)
+
+
+def _shown(case):
+    """What a reader is shown when opening a case: the original and its authored fields, not usage history."""
+    return {k: v for k, v in case.items() if k not in ("usage_notes", "opened_outside_batches")}
+
+
+# ------------------------------------------------------------------------------------------------- add
+
+def brief():
+    return {"brief": BRIEF}
+
+
+def add(wd, case, participant_id, commission="case-authoring"):
+    if not isinstance(case, dict) or not isinstance(case.get("original"), str) or not case["original"].strip():
+        raise SystemExit('a case needs "original": the case text')
+    bad = sorted(RESERVED & set(case))
+    if bad:
+        raise SystemExit(f"these fields are assigned by the bank and cannot be supplied: {bad}")
+    if len(case["original"]) > 20000 or len(json.dumps(case)) > 60000:
+        raise SystemExit("case too large")
+    if "domains" in case and not (isinstance(case["domains"], list) and all(isinstance(x, str) for x in case["domains"])):
+        raise SystemExit('"domains" must be a list of strings')
+    with W._session(wd) as (wd, L):
+        cases = _cases(wd)
+        c = dict(case)
+        if "corrects" in c:
+            prev = cases.get(c["corrects"])
+            if prev is None:
+                raise SystemExit(f"no case {c['corrects']} to correct")
+            if "family" in c and c["family"] != prev.get("family"):
+                raise SystemExit("a correction keeps its predecessor's family")
+            c["family"] = prev.get("family")
+            if prev.get("use", "research") != "research":
+                c["use"] = prev["use"]
+            kind = "correction"
+        elif "family" in c:
+            fams = {x.get("family") for x in cases.values()}
+            if c["family"] not in fams:
+                raise SystemExit(f"no family {c['family']}; omit \"family\" to start a new family")
+            kind = "sibling"
+        else:
+            fams = sorted({x["family"] for x in cases.values() if x.get("family")})
+            c["family"] = _next_id(set(fams))
+            kind = "new family"
+        c["id"] = _next_id(set(cases))
+        cf = Path("working") / f".add_{c['id']}.json"
+        (wd / cf).write_text(json.dumps(c, ensure_ascii=False))
+        r, e = W._mutate(wd, L, "add_case", ("add", str(wd / cf)),
+                         lambda r: {"exit": r["exit"], "stderr": r["stderr"][-400:], "case_id": c["id"],
+                                    "family": c["family"], "kind": kind, "corrects": c.get("corrects"),
+                                    "original_sha256": _sha(c["original"].encode()),
+                                    "fields": sorted(k for k in c if k != "original"),
+                                    "participant_id": participant_id}, None, participant_id)
+        (wd / cf).unlink(missing_ok=True)
+        if r["exit"] != 0:
+            raise SystemExit("the sampler refused the case: " + r["stderr"].strip()[-300:])
+    # Authoring is exposure: record it as an opening by the author.
+    op = open_case(wd, c["id"], participant_id, reason=f"authored by {participant_id}", commission=commission,
+                   purpose="case authoring", _return_case=False)
+    return {"id": c["id"], "family": c["family"], "kind": kind, "corrects": c.get("corrects"),
+            "original_sha256": e["original_sha256"], "ledger_seq": e["seq"], "authoring_recorded": op["seq"]}
+
+
+# ------------------------------------------------------------------------------------------- open
+
+def open_case(wd, case_id, participant_id, reason, commission=None, purpose=None, _return_case=True):
+    if not ID_RE.match(case_id or ""):
+        raise SystemExit("invalid case ID")
+    if not reason or not reason.strip():
+        raise SystemExit("an opening needs a reason (regression, rereading, comparison, …)")
+    args = ["open-case", case_id, "--reason", reason]
+    if commission:
+        args += ["--commission", commission, "--purpose", purpose or "examination"]
+    with W._session(wd) as (wd, L):
+        if case_id not in _cases(wd):
+            raise SystemExit(f"no case {case_id}")
+        holder = {}
+
+        def rec(r):
+            out = json.loads(r["stdout"])["result"]["case"] if r["exit"] == 0 else None
+            if out:
+                holder["case"] = _shown(out)
+                holder["stored"], holder["sha"] = _store_shown(wd, "case", case_id, holder["case"])
+            return {"exit": r["exit"], "stderr": r["stderr"][-400:], "case_id": case_id,
+                    "family": out.get("family") if out else None, "reason": reason, "commission": commission,
+                    "participant_id": participant_id, "shown_file": holder.get("stored"),
+                    "shown_sha256": holder.get("sha")}
+        r, e = W._mutate(wd, L, "open_case", args, rec, None, participant_id)
+        if r["exit"] != 0:
+            raise SystemExit("opening refused: " + r["stderr"].strip()[-300:])
+    res = {"case_id": case_id, "seq": e["seq"], "shown_sha256": e["shown_sha256"]}
+    if _return_case:
+        res["case"] = holder["case"]
+        res["exposure"] = exposure(wd, [case_id])["cases"][case_id]
+    return res
+
+
+# ------------------------------------------------------------------------------- outside use, flags, retire
+
+def note_use(wd, case_id, participant_id, commission, purpose, reference=None):
+    entry = {"case_id": case_id, "commission": commission, "purpose": purpose}
+    if reference:
+        entry["reference"] = reference
+    with W._session(wd) as (wd, L):
+        if case_id not in _cases(wd):
+            raise SystemExit(f"no case {case_id}")
+        f = Path("working") / f".use_{case_id}.json"
+        (wd / f).write_text(json.dumps([entry], ensure_ascii=False))
+        r, e = W._mutate(wd, L, "note_use", ("note-use", str(wd / f)),
+                         lambda r: {"exit": r["exit"], "stderr": r["stderr"][-400:], "case_id": case_id,
+                                    "family": _cases(wd)[case_id].get("family"), "commission": commission,
+                                    "purpose": purpose, "reference": reference, "participant_id": participant_id},
+                         None, participant_id)
+        (wd / f).unlink(missing_ok=True)
+        if r["exit"] != 0:
+            raise SystemExit("usage note refused: " + r["stderr"].strip()[-300:])
+    return {"case_id": case_id, "seq": e["seq"]}
+
+
+def flag(wd, case_id, participant_id, text):
+    if not text or len(text) > 4000:
+        raise SystemExit("a flag needs a description (up to 4000 characters)")
+    with W._session(wd) as (wd, L):
+        cases = _cases(wd)
+        if case_id not in cases:
+            raise SystemExit(f"no case {case_id}")
+        e = W._append(wd, L, "flag", case_id=case_id, family=cases[case_id].get("family"), text=text,
+                      participant_id=participant_id)
+    return {"case_id": case_id, "seq": e["seq"],
+            "note": "flag recorded; the case stays drawable — retire it, or add a correction, if it should not be"}
+
+
+def _chain(cases, case_id):
+    """Every version linked to case_id by corrections (predecessors and successors)."""
+    out, todo = set(), [case_id]
+    while todo:
+        x = todo.pop()
+        if x in out:
+            continue
+        out.add(x)
+        if cases[x].get("corrects"):
+            todo.append(cases[x]["corrects"])
+        todo += [c["id"] for c in cases.values() if c.get("corrects") == x]
+    return sorted(out)
+
+
+def retire(wd, case_id, participant_id, reason):
+    if not reason or not reason.strip():
+        raise SystemExit("retirement needs a reason")
+    with W._session(wd) as (wd, L):
+        cases = _cases(wd)
+        if case_id not in cases:
+            raise SystemExit(f"no case {case_id}")
+        ids = _chain(cases, case_id)
+
+        def action():
+            before = W._coll(wd).read_bytes()
+            d = json.loads(before)
+            for c in d["cases"]:
+                if c["id"] in ids:
+                    c["use"] = "retired"
+            W.atomic_write(W._coll(wd), (json.dumps(d, ensure_ascii=False, indent=2) + "\n").encode())
+            r = W._run_sampler(wd, "validate")
+            if r["exit"] != 0:                       # never leave an invalid collection behind
+                W.atomic_write(W._coll(wd), before)
+            return r
+
+        r, e = W._journalled(wd, L, "retire", ("retire", case_id), action,
+                             lambda r: {"exit": r["exit"], "stderr": r["stderr"][-400:], "case_id": case_id,
+                                        "retired_ids": ids, "family": cases[case_id].get("family"),
+                                        "reason": reason, "participant_id": participant_id,
+                                        "collection_after_sha256": W.sha256_file(W._coll(wd))},
+                             None, participant_id)
+        if r["exit"] != 0:
+            raise SystemExit("retirement left an invalid collection (recorded): " + r["stderr"][-300:])
+    return {"retired": ids, "seq": e["seq"], "note": "withdrawn from future draws; still openable"}
+
+
+# -------------------------------------------------------------------------------------------- exposure
+
+def exposure(wd, ids=None):
+    """Known exposure per case (openings, batch draws, outside uses, flags, retirement) and the ledger's gaps.
+    Missing history is never evidence that a case is unseen."""
+    wd = Path(wd).resolve()
+    L = W._ledger(wd)
+    cases = _cases(wd)
+    want = list(ids) if ids else []
+    fam = {}
+    for c in cases.values():
+        fam.setdefault(c.get("family"), []).append(c["id"])
+    sel = []
+    for x in want:
+        sel += fam.get(x, []) if x in fam and x not in cases else [x]
+    for x in sel:
+        if x not in cases:
+            raise SystemExit(f"no case or family {x}")
+    r = W._run_sampler(wd, "usage") if not sel else None
+    usage = json.loads(r["stdout"]) if r and r["exit"] == 0 else {}
+    if sel:
+        usage = {}
+        for x in sel:
+            rr = W._require_ok(W._run_sampler(wd, "usage", "--case", x), "usage")
+            usage.update(json.loads(rr["stdout"]))
+    old = {}
+    for c in cases.values():
+        if c.get("corrects"):
+            old.setdefault(c["corrects"], []).append(c["id"])
+    flags = {}
+    for e in L["events"]:
+        if e["event"] == "flag":
+            flags.setdefault(e["case_id"], []).append({"seq": e["seq"], "at": e["at"], "by": e.get("participant_id"),
+                                                       "text": e["text"]})
+    out = {}
+    for x in (sel or sorted(cases)):
+        c = cases[x]
+        u = usage.get(x, {}).get("uses", [])
+        out[x] = {"family": c.get("family"), "use": c.get("use", "research"),
+                  "drawable": c.get("use", "research") == "research" and x not in old,
+                  "corrects": c.get("corrects"), "superseded_by": old.get(x, []),
+                  "known_uses": len(u), "uses": u, "flags": flags.get(x, [])}
+    return {"cases": out, "unresolved_history": [u["item"] for u in W.unresolved(L)],
+            "ledger_kind": L.get("kind"), "ledger_head": W.head(L),
+            "qualification": "Known exposure only. Missing history is not evidence that a case is unseen; "
+                             "establish claim-relative independence by evidence for the specific claim."}
+
+
+# ----------------------------------------------------------------------------------------------- draw
+
+def draw(wd, request_id, families, participant_id, commission, purpose, *, role="investigator",
+         kind="evaluation", claim=None, scope=None, counterexample_criterion=None, questions=None,
+         label="domains", allow_exploratory_discovery=False):
+    """Preregister → select → open → reader packet, idempotent by request id (each stage is checked against the
+    ledger, so a retry resumes and never draws twice)."""
+    questions = questions or ["What does this record establish, in its own words?",
+                              "What does it rule out, if anything?",
+                              "What does it leave open, or not address?"]
+    wd = Path(wd).resolve()
+    s = W.state(W._ledger(wd))
+    if request_id not in s["preregistrations"]:
+        try:     # spread the draw across distinct label values when the eligible population allows it
+            rule = W.rule_template(wd, families=families, label=label, seed=request_id)
+            rule.pop("lab_rule_template", None)
+            rule["lab_strategy"] = f"stratified by {label}"
+        except SystemExit:   # otherwise any eligible families (unlabelled cases included)
+            rule = {"slots": [{"name": f"s{i + 1}"} for i in range(families)],
+                    "lab_strategy": f"unstratified (fewer than {families} {label} values with eligible families)"}
+        claim = claim or "(exploratory draw: no frozen claim supplied)"
+        reg = {"prereg_id": request_id, "batch_id": request_id, "claim": claim,
+               "scope": scope or "as described by the purpose", "candidate_sha256": _sha(claim.encode()),
+               "counterexample_criterion": counterexample_criterion or "not stated (exploratory)", "rule": rule,
+               "seed": request_id, "kind": kind, "commission": commission, "role": role,
+               "participant_id": participant_id, "purpose": purpose}
+        pf = wd / "prereg" / f".pending_{request_id}.json"
+        pf.parent.mkdir(exist_ok=True)
+        pf.write_text(json.dumps(reg, indent=1))
+        W.preregister(wd, pf)
+        pf.unlink(missing_ok=True)
+    s = W.state(W._ledger(wd))
+    if request_id not in s["selections"]:
+        r = W.select(wd, request_id, allow_exploratory_discovery=allow_exploratory_discovery)
+        if r.get("exit") != 0:
+            raise SystemExit("the sampler could not satisfy this draw (recorded): " + str(r.get("stderr"))[-300:])
+    s = W.state(W._ledger(wd))
+    if request_id not in s["openings"]:
+        r = W.open_batch(wd, request_id, participant_id)
+        if r.get("exit") != 0:
+            raise SystemExit("opening failed (recorded): " + str(r.get("stderr"))[-300:])
+    out = wd / "packets" / request_id
+    pkt = out / f"reader_packet_{request_id}_{participant_id}.json"
+    if not pkt.exists():
+        qf = wd / "prereg" / f".questions_{request_id}.json"
+        qf.write_text(json.dumps({"questions": questions}))
+        W.reader_packet(wd, request_id, qf, participant_id, out)
+        qf.unlink(missing_ok=True)
+    L = W._ledger(wd)
+    sel = W.state(L)["selections"][request_id]
+    packet = json.loads(pkt.read_text())
+    return {"request_id": request_id, "batch": request_id, "packet": packet,
+            "provenance": {"label": sel.get("label"), "kind": sel.get("kind"),
+                           "strategy": json.loads((wd / "working" / f"rule_{request_id}.json").read_text()).get("lab_strategy"),
+                           "selected_case_ids": [r["id"] for r in packet["records"]],
+                           "families": [x["family"] for x in sel.get("selected", [])],
+                           "ledger_head": W.head(L), "ledger_seq": L["events"][-1]["seq"],
+                           "unresolved_history": [u["item"] for u in W.unresolved(L)], "ledger_kind": L.get("kind"),
+                           "qualification": "Labels are never 'fresh' or 'unseen'. Missing history is not evidence "
+                                            "that a case is unseen; establish claim-relative independence by evidence "
+                                            "for the specific claim."}}

@@ -287,6 +287,9 @@ def state(L):
                 s["excluded"] |= {x["family"] for x in e.get("selected", [])}
         elif k == "open_batch" and e.get("exit") == 0:
             s["openings"].setdefault(e["batch"], []).append(e)
+        elif k in ("open_case", "note_use", "add_case") and e.get("exit") == 0 and e.get("family"):
+            # living bank: a single-case opening, an outside use or authoring exposes the family
+            s["excluded"].add(e["family"])
         elif k == "close_batch" and e.get("exit") == 0:
             s["closings"][e["batch"]] = e
         elif k == "record":
@@ -356,6 +359,8 @@ def metadata_changes(before_raw, after_raw):
             out["usage_notes_added"] += max(0, len(u) - len(u0))
             out["outside_openings_added"] += max(0, len(o) - len(o0))
             out["cases_changed"].append(cid)
+    out["cases_added"] = sorted(set(c1) - set(c0))
+    out["cases_changed"] += [c for c in out["cases_added"] if c not in out["cases_changed"]]
     out["families_of_changed_cases"] = sorted({fam[c] for c in out["cases_changed"] if fam.get(c)})
     return out
 

@@ -11,7 +11,8 @@ checked against the ledger itself (preregistered → selected → opened → pac
 call or a restart resumes and never draws a second batch. Reusing an id with different parameters is refused.
 Requests are serialized (one ledger writer), and CascadeLab's own .ledger.lock still applies.
 
-Endpoints (JSON over HTTP/1.1 on the socket): GET /status, POST /draw, POST /close, POST /checkpoint
+Endpoints (JSON over HTTP/1.1 on the socket): GET /status; POST /draw, /add, /open, /note, /flag, /retire, /close,
+/exposure, /brief, /checkpoint. The living-bank operations are CascadeLab's (cascadelab/bank/living.py).
 """
 import hashlib, json, os, re, socketserver, sys, threading, time, traceback
 from http.server import BaseHTTPRequestHandler
@@ -20,7 +21,7 @@ from pathlib import Path
 BANK = Path(os.environ.get("CASCADE_BANK_ROOT", "/srv/cascade-bank"))
 LAB = Path(os.environ.get("CASCADE_BANK_LAB", "/opt/cascade/bank-lab"))
 SOCK = os.environ.get("CASCADE_BANK_SOCKET", "/run/cascade-bank/bank.sock")
-WD, REQ, PKT = BANK / "wd", BANK / "requests", BANK / "packets"
+WD, REQ = BANK / "wd", BANK / "requests"
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$")
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,79}$")
 DEFAULT_QUESTIONS = [
@@ -29,7 +30,7 @@ DEFAULT_QUESTIONS = [
     "What does it leave open, or not address?",
 ]
 sys.path.insert(0, str(LAB))
-from cascadelab.bank import workflow as W  # noqa: E402
+from cascadelab.bank import workflow as W, living as LV  # noqa: E402
 
 LOCK = threading.Lock()
 
@@ -92,10 +93,13 @@ def validate_draw(b):
                  "allow_exploratory_discovery": bool(b.get("allow_exploratory_discovery", False))}
 
 
-def draw(body):
-    rid, p = validate_draw(body)
-    fp = hashlib.sha256(canon(p).encode()).hexdigest()
-    REQ.mkdir(exist_ok=True); PKT.mkdir(exist_ok=True)
+def idempotent(op, rid, params, fn):
+    """Record the request before acting; replay the stored result for a repeated id; refuse a reused id with
+    different parameters. Each operation is itself resumable against the ledger."""
+    if not ID_RE.match(rid or ""):
+        raise Bad("request_id must be 6-64 characters [A-Za-z0-9._-]")
+    fp = hashlib.sha256(canon({"op": op, **params}).encode()).hexdigest()
+    REQ.mkdir(exist_ok=True)
     rf = REQ / f"{rid}.json"
     rec = json.loads(rf.read_text()) if rf.exists() else None
     if rec and rec["fingerprint"] != fp:
@@ -103,56 +107,82 @@ def draw(body):
     if rec and rec.get("stage") == "complete":
         return dict(rec["result"], replayed=True)
     if not rec:
-        rec = {"request_id": rid, "fingerprint": fp, "params": p, "accepted_at": now(), "stage": "accepted"}
+        rec = {"request_id": rid, "op": op, "fingerprint": fp, "params": params, "accepted_at": now(), "stage": "accepted"}
         atomic(rf, rec)
-    batch = prereg = rid
-    _, s = ledger_state()
-    if prereg not in s["preregistrations"]:
-        rule = W.rule_template(WD, families=p["families"], label=p["label"], seed=rid)
-        rule.pop("lab_rule_template", None)
-        reg = {"prereg_id": prereg, "batch_id": batch, "claim": p["claim"], "scope": p["scope"],
-               "candidate_sha256": hashlib.sha256(p["claim"].encode()).hexdigest(),
-               "counterexample_criterion": p["counterexample_criterion"], "rule": rule, "seed": rid,
-               "kind": p["kind"], "commission": p["commission"], "role": p["role"],
-               "participant_id": p["participant_id"], "purpose": p["purpose"], "requested_via": "cascade-bank-service"}
-        pf = REQ / f"{rid}.prereg.json"
-        pf.write_text(json.dumps(reg, indent=1))
-        W.preregister(WD, pf)
-        rec["stage"] = "preregistered"; atomic(rf, rec)
-    _, s = ledger_state()
-    if batch not in s["selections"]:
-        r = W.select(WD, prereg, allow_exploratory_discovery=p["allow_exploratory_discovery"])
-        if r.get("exit") != 0:
-            rec["stage"] = "selection-failed"; rec["error"] = r.get("stderr", "")[-800:]; atomic(rf, rec)
-            raise Bad("the sampler could not satisfy this request (recorded in the ledger): " + rec["error"][-300:])
-        rec["stage"] = "selected"; atomic(rf, rec)
-    _, s = ledger_state()
-    if batch not in s["openings"]:
-        r = W.open_batch(WD, batch, p["participant_id"])
-        if r.get("exit") != 0:
-            raise Bad("opening failed (recorded): " + str(r.get("stderr"))[-300:])
-        rec["stage"] = "opened"; atomic(rf, rec)
-    out = PKT / rid
-    pkt = out / f"reader_packet_{batch}_{p['participant_id']}.json"
-    if not pkt.exists():
-        qf = REQ / f"{rid}.questions.json"
-        qf.write_text(json.dumps({"questions": p["questions"]}))
-        W.reader_packet(WD, batch, qf, p["participant_id"], out)
-    L, s = ledger_state()
-    sel = s["selections"][batch]
-    packet = json.loads(pkt.read_text())
-    result = {"request_id": rid, "batch": batch, "packet": packet,
-              "provenance": {"label": sel.get("label"), "kind": sel.get("kind"),
-                             "selected_case_ids": [r["id"] for r in packet["records"]],
-                             "ledger_head": W.head(L), "ledger_seq": L["events"][-1]["seq"],
-                             "unresolved_history": [u["item"] for u in W.unresolved(L)],
-                             "ledger_kind": L.get("kind"),
-                             "qualification": "Labels are never 'fresh' or 'unseen'. Missing history is not evidence "
-                                              "that a case is unseen; establish claim-relative independence by "
-                                              "evidence for the specific claim."},
-              "replayed": False}
-    rec.update(stage="complete", completed_at=now(), result=result); atomic(rf, rec)
-    return result
+    result = fn()
+    rec.update(stage="complete", completed_at=now(), result=result)
+    atomic(rf, rec)
+    return dict(result, replayed=False)
+
+
+def draw(body):
+    rid, p = validate_draw(body)
+    return idempotent("draw", rid, p, lambda: LV.draw(
+        WD, rid, p["families"], p["participant_id"], p["commission"], p["purpose"], role=p["role"], kind=p["kind"],
+        claim=p["claim"], scope=p["scope"], counterexample_criterion=p["counterexample_criterion"],
+        questions=p["questions"], label=p["label"], allow_exploratory_discovery=p["allow_exploratory_discovery"]))
+
+
+def text(b, k, n=4000, required=True):
+    v = b.get(k)
+    if v is None and not required:
+        return None
+    if not isinstance(v, str) or not v.strip() or len(v) > n:
+        raise Bad(f"{k} is required (text up to {n} characters)")
+    return v
+
+
+def add(body):
+    case = body.get("case")
+    if not isinstance(case, dict):
+        raise Bad('"case" must be a JSON object (see /brief)')
+    part = text(body, "participant_id", 80)
+    return idempotent("add", body.get("request_id", ""), {"case": case, "participant_id": part},
+                      lambda: LV.add(WD, case, part))
+
+
+def open_(body):
+    cid, part, reason = text(body, "case_id", 80), text(body, "participant_id", 80), text(body, "reason", 1000)
+    com, pur = text(body, "commission", 80, False), text(body, "purpose", 300, False)
+    return idempotent("open", body.get("request_id", ""), {"case_id": cid, "participant_id": part, "reason": reason,
+                                                           "commission": com, "purpose": pur},
+                      lambda: LV.open_case(WD, cid, part, reason, com, pur))
+
+
+def note(body):
+    cid, part = text(body, "case_id", 80), text(body, "participant_id", 80)
+    com, pur, ref = text(body, "commission", 80), text(body, "purpose", 300), text(body, "reference", 500, False)
+    return idempotent("note", body.get("request_id", ""), {"case_id": cid, "participant_id": part, "commission": com,
+                                                           "purpose": pur, "reference": ref},
+                      lambda: LV.note_use(WD, cid, part, com, pur, ref))
+
+
+def flag(body):
+    cid, part, t = text(body, "case_id", 80), text(body, "participant_id", 80), text(body, "text")
+    return idempotent("flag", body.get("request_id", ""), {"case_id": cid, "participant_id": part, "text": t},
+                      lambda: LV.flag(WD, cid, part, t))
+
+
+def retire(body):
+    cid, part, why = text(body, "case_id", 80), text(body, "participant_id", 80), text(body, "reason")
+    return idempotent("retire", body.get("request_id", ""), {"case_id": cid, "participant_id": part, "reason": why},
+                      lambda: LV.retire(WD, cid, part, why))
+
+
+def exposure(body):
+    ids = body.get("ids") or []
+    if not isinstance(ids, list) or len(ids) > 200 or not all(isinstance(x, str) for x in ids):
+        raise Bad("ids must be a list of case IDs or families")
+    r = LV.exposure(WD, ids)
+    if not ids:   # whole-bank summary: counts, not every case
+        cs = r.pop("cases")
+        r["summary"] = {"cases": len(cs), "drawable": sum(v["drawable"] for v in cs.values()),
+                        "retired": sum(v["use"] == "retired" for v in cs.values()),
+                        "superseded": sum(bool(v["superseded_by"]) for v in cs.values()),
+                        "with_known_uses": sum(v["known_uses"] > 0 for v in cs.values()),
+                        "flagged": sum(bool(v["flags"]) for v in cs.values()),
+                        "families": len({v["family"] for v in cs.values()})}
+    return r
 
 
 def close(body):
@@ -213,7 +243,9 @@ class Handler(BaseHTTPRequestHandler):
             b = self.body()
         except (ValueError, Bad) as e:
             return self.reply(400, {"ok": False, "error": str(e)})
-        routes = {"/draw": lambda: draw(b), "/close": lambda: close(b),
+        routes = {"/draw": lambda: draw(b), "/close": lambda: close(b), "/add": lambda: add(b),
+                  "/open": lambda: open_(b), "/note": lambda: note(b), "/flag": lambda: flag(b),
+                  "/retire": lambda: retire(b), "/exposure": lambda: exposure(b), "/brief": LV.brief,
                   "/checkpoint": lambda: {"head": W.head(W._ledger(WD))}}
         if self.path in routes:
             return self.handle_one(routes[self.path])
