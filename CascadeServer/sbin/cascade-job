@@ -87,14 +87,22 @@ def ws_create(ws, build_id):
         sh("useradd", "--system", "--no-create-home", "--home-dir", "/home/lab", "--shell", "/usr/sbin/nologin",
            "--user-group", "--groups", "cascade-run", u)
     pw = pwd.getpwnam(u)
-    import grp
-    ws_gid = grp.getgrnam("cascade-ws").gr_gid
     base = WS_ROOT / ws
-    u_ids, root_ids = (pw.pw_uid, ws_gid), (0, 0)
-    layout = (("", 0o2770, u_ids), ("repo", 0o2770, u_ids), ("home", 0o2770, u_ids), ("tmp", 0o2770, u_ids),
-              ("overlay", 0o700, root_ids), ("overlay/upper", 0o755, (pw.pw_uid, pw.pw_gid)),
-              ("overlay/work", 0o700, root_ids))
-    for sub, mode, (uid, gid) in layout:
+    # Workspace tree: owned by the workspace user (0770, no group/other access). The gateway gets access by ACL
+    # (and default ACLs make every new file readable/writable by exactly these two principals, whoever writes it).
+    # Other workspace users have no path in. The overlay internals are root-only.
+    for sub in ("", "repo", "home", "tmp"):
+        d = base / sub
+        d.mkdir(exist_ok=True)
+        os.chown(d, pw.pw_uid, pw.pw_gid)
+        d.chmod(0o770)
+        if sub in ("", "repo", "home"):
+            acl = f"u:cascade-gw:rwx,u:{u}:rwx,g::---,m::rwx,o::---"
+            sh("setfacl", "-m", acl, d)
+            if sub:
+                sh("setfacl", "-d", "-m", acl, d)
+    for sub, mode, (uid, gid) in (("overlay", 0o700, (0, 0)), ("overlay/upper", 0o755, (pw.pw_uid, pw.pw_gid)),
+                                  ("overlay/work", 0o700, (0, 0))):
         d = base / sub
         d.mkdir(exist_ok=True)
         os.chown(d, uid, gid)

@@ -20,7 +20,7 @@ ensure_user cascade-bank "$CASCADE_BANK_ROOT"
 install -d -m 755 -o root -g root "$CASCADE_ROOT" "$CASCADE_OPT"
 install -d -m 755 -o cascade-lean -g cascade-lean "$CASCADE_ROOT/shared" "$CASCADE_ROOT/shared/foundations" \
   "$CASCADE_ROOT/shared/directory" "$CASCADE_ROOT/shared/mirror"
-install -d -m 750 -o root -g cascade-ws "$CASCADE_ROOT/workspaces"
+install -d -m 711 -o root -g root "$CASCADE_ROOT/workspaces"   # traverse only: nobody lists workspaces
 install -d -m 711 -o root -g root "$CASCADE_ROOT/mounts"
 install -d -m 750 -o cascade-gw -g cascade-gw "$CASCADE_ROOT/state" "$CASCADE_ROOT/state/gateway" "$CASCADE_ROOT/state/jobs"
 install -d -m 700 -o cascade-bank -g cascade-bank "$CASCADE_BANK_ROOT"
