@@ -123,24 +123,40 @@ def versions():
     return json.loads((REPO_SNAPSHOT / "VERSIONS.json").read_text())
 
 
-def foundation_identity(name_or_build: str):
-    p = FOUNDATIONS / name_or_build / "identity.json"
+def _cv():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cascade_versions", REPO_SNAPSHOT / "scripts/cascade_versions.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+
+
+def ordinary_build_name(release=None):
+    cv = _cv()
+    return cv.ordinary_build(release, cv.load(REPO_SNAPSHOT))["name"]
+
+
+def foundation_identity(build_name: str):
+    if not re.match(r"^[A-Za-z0-9][A-Za-z0-9.+-]{0,90}$", build_name or ""):
+        raise GatewayError("invalid build name")
+    p = FOUNDATIONS / build_name / "identity.json"
     if not p.exists():
-        raise NotFound(f"no foundation build {name_or_build}")
+        raise NotFound(f"build {build_name} is not present on this server")
     return json.loads(p.read_text())
 
 
 def foundations_summary():
-    v = versions()
-    out = {"active": v.get("active_foundation"), "registered": {}}
-    for name, spec in v.get("foundations", {}).items():
+    v = versions()["cascade"]
+    out = {"active_release": v["active_release"], "ordinary_build": ordinary_build_name(), "releases": {}, "builds": {}}
+    for ver, rel in v["releases"].items():
+        out["releases"][ver] = {k: rel.get(k) for k in ("status", "source", "repository", "tag", "builds")}
+    for name, spec in v["builds"].items():
         try:
             ident = foundation_identity(name)
-            out["registered"][name] = {"build_id": ident["build_id"], "status": ident["status"],
-                                       "lean": ident.get("lean_version"), "failed_modules": ident.get("failed_modules"),
-                                       "role": spec.get("role")}
+            out["builds"][name] = {"registry_status": spec["status"], "server_build": ident["build_id"],
+                                   "server_status": ident["status"], "lean": ident.get("lean_version"),
+                                   "failed_modules": ident.get("failed_modules")}
         except NotFound:
-            out["registered"][name] = {"status": "not built on this server", "role": spec.get("role")}
+            out["builds"][name] = {"registry_status": spec["status"], "server_status": "not built here"}
     return out
 
 
@@ -175,7 +191,7 @@ def list_ws():
     out = []
     for p in sorted(d.glob("*.json")) if d.exists() else []:
         m = json.loads(p.read_text())
-        out.append({k: m.get(k) for k in ("ws", "branch", "foundation", "build_id", "created_by", "created_at",
+        out.append({k: m.get(k) for k in ("ws", "branch", "release", "foundation", "build_id", "created_by", "created_at",
                                           "last_used_at", "retired_at", "purpose")})
     return out
 
@@ -198,7 +214,7 @@ def job_cmd(*args):
 
 
 def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", branch: str | None = None,
-              foundation: str | None = None, purpose: str = ""):
+              release: str | None = None, build: str | None = None, purpose: str = ""):
     require(principal, "research")
     check_ws_id(ws)
     if ws_meta_path(ws).exists():
@@ -209,10 +225,10 @@ def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", br
             raise GatewayError(f"invalid branch name {b}")
     if branch in PROTECTED_BRANCHES:
         raise GatewayError(f"{branch} is protected; work on a research branch")
-    fname = foundation or versions()["active_foundation"]
+    fname = build or ordinary_build_name(release)
     ident = foundation_identity(fname)
     if ident["status"] != "verified-build":
-        raise GatewayError(f"foundation {fname} is not a verified build ({ident['status']})")
+        raise GatewayError(f"build {fname} did not verify on this server ({ident['status']}); choose another build")
     r = subprocess.run(job_cmd("ws-create", ws, ident["build_id"]), capture_output=True, text=True, timeout=120)
     if r.returncode:
         raise GatewayError(f"workspace creation refused: {r.stderr[-500:] or r.stdout[-500:]}")
@@ -233,7 +249,8 @@ def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", br
     else:
         start = f"refs/remotes/origin/{base}"
     git(ws, "checkout", "-q", "-B", branch, start)
-    m = {"ws": ws, "branch": branch, "base": base, "foundation": fname, "build_id": ident["build_id"],
+    m = {"ws": ws, "branch": branch, "base": base, "release": ident.get("release"), "foundation": fname,
+         "build_id": ident["build_id"],
          "toolchain": ident["toolchain"]["elan"], "created_by": principal.name, "created_at": now(),
          "last_used_at": now(), "purpose": purpose[:300], "head_at_creation": git(ws, "rev-parse", "HEAD").strip()}
     (STATE / "workspaces").mkdir(exist_ok=True)
@@ -457,7 +474,7 @@ def sync_from_remote(principal, ws):
 def directory_lookup(query: str, build_id: str | None = None, limit: int = 20):
     if not query or len(query) > 200:
         raise GatewayError("query: 1-200 characters")
-    build_id = build_id or foundation_identity(versions()["active_foundation"])["build_id"]
+    build_id = build_id or foundation_identity(ordinary_build_name())["build_id"]
     idx = DIRECTORY / build_id / "declarations.jsonl"
     if not idx.exists():
         raise NotFound(f"no declaration index for {build_id} (build it with deploy step 55)")

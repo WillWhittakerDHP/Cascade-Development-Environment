@@ -1,0 +1,8 @@
+[Unit]
+Description=All sandboxed Cascade research computation
+
+[Slice]
+MemoryMax=@RESEARCH_MEM@
+MemorySwapMax=4G
+TasksMax=4096
+CPUWeight=80

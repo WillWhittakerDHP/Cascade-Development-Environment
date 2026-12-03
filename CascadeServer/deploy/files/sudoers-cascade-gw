@@ -1,0 +1,3 @@
+# Managed by CascadeServer. The gateway may run exactly one privileged program, which validates its arguments.
+Defaults:cascade-gw !requiretty, env_reset
+cascade-gw ALL=(root) NOPASSWD: /usr/local/sbin/cascade-job
