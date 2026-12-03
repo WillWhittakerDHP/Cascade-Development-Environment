@@ -19,19 +19,25 @@ convergence (`contraction_bound`).  Convergence alone earns a bound *relative to
 error*, not a settled answer: a decaying unobserved system is "estimated" by ignoring the reading
 while its current state is never resolved by the record (`asymptotic_without_resolution`).
 
-**3. Detectability is necessary.**  An unobserved mode that does not decay defeats every observer
-gain (`no_gain_defeats_unstable_hidden_mode`).
+**3. Detectability is necessary.**  A real unobserved mode that does not decay defeats every
+observer gain (`no_gain_defeats_unstable_hidden_mode`).  The critic's `gain_invisible_on_neverSeen`
+generalizes this to every mode, over any field: on the never-seen subspace `(A − LC)ⁿ = Aⁿ` for
+every gain.
 
 **4. Functional observers are resolution one step up.**  A target observer `z_{k+1} = N z_k +
 J y_k + H u_k` with error `z_k - F x_k = N^k (z_0 - F x_0)` exists in *algebraic* form exactly when
 `F A = N F + J C` (`functional_observer_error`), and such `N, J` exist iff
 `ker F ⊓ ker C ≤ ker (F A)` (`functional_closure_iff`) — i.e. iff `(F x, C x)` *resolves* `F (A x)`.
-Darouach's existence condition (PNAS 2022, Eq. 4), which also uses the next reading, is the same
-statement with `(F x, C x, C A x)` (`darouach_closure_iff`).  This is the linear form of the A06
-critic's observation-conditioned lumpability.  Functional observability of `F` does not imply the
-closure for `F` itself (`closure_needs_augmentation`); the full observable history always closes
-(`history_closure`).  Stability of `N` — PNAS Eq. 5 — is a separate requirement not decided by these
-kernel conditions.
+Darouach's existence condition (PNAS 2022, Eq. 4, in kernel form; the row-rank/kernel duality is
+not formalized), which also uses the next reading, is the same statement with `(F x, C x, C A x)`
+(`darouach_closure_iff`); the critic's `darouach_iff_feedthrough` and
+`feedthrough_observer_error` connect it to PNAS's observer with output feedthrough `ẑ = w + E y`.
+There is an *analogy* with the A06 critic's observation-conditioned lumpability, but not an
+identity: a point observer presupposes a consistent record, whereas the set filter tracks
+consistency (the critic's `darouach_not_view_lumpable`).  Functional observability of `F` does not
+imply the closure for `F` itself (`closure_needs_augmentation`); the full observable history always
+closes (`history_closure`).  Eq. 5 and the parametrization `N = N₁ − Z N₂` of PNAS are not
+formalized; stability is a separate requirement not decided by these kernel conditions.
 -/
 
 namespace B3A09.Observers
@@ -221,7 +227,7 @@ theorem contraction_bound (T : V →ₗ[ℝ] V) {ρ : ℝ} (hρ : 0 ≤ ρ) (hT 
 
 variable {W : Type} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
-/-- **Detectability is necessary.**  A hidden mode (`A v = μ v`, `C v = 0`) with `|μ| ≥ 1`
+/-- **Detectability is necessary (real modes).**  A hidden mode (`A v = μ v`, `C v = 0`) with `|μ| ≥ 1`
 survives every gain: from initial error `v` the error never drops below `‖v‖`. -/
 theorem no_gain_defeats_unstable_hidden_mode (A : V →ₗ[ℝ] V) (C : V →ₗ[ℝ] W) {μ : ℝ} {v : V}
     (hv : A v = μ • v) (hC : C v = 0) (hμ : 1 ≤ |μ|) (L : W →ₗ[ℝ] V) (n : ℕ) :

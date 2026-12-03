@@ -13,11 +13,14 @@ Nothing here is adopted.
 at each time is *exactly* A06's set-membership filter for the relations "positive transition
 weight" and "positive likelihood" (`support_bayes_eq_filt`).  Hence, by A06's
 `consistent_eq_filt`, the support is the set of conditions reachable by a compatible history
-(`support_bayes_eq_consistent`).  A probabilistic inquiry therefore *contains* the possibilistic
-one: probability-zero conclusions are exactly the set-membership exclusions, and every additional
-probabilistic conclusion (a posterior mean, a 95% region) is extra content supplied by the weights
-— it is not an exact determination.  Normalization does not change support, so working with
-unnormalized weights loses nothing here.
+(`support_bayes_eq_consistent`).  On a finite carrier a probabilistic inquiry therefore *contains*
+the possibilistic one: probability-zero conclusions are exactly the set-membership exclusions, and
+every additional probabilistic conclusion (a posterior mean, a 95% region) is extra content
+supplied by the weights — it is not an exact determination.  This is a discrete fact: with
+densities every single condition has probability zero, and "support" becomes a topological or
+almost-everywhere notion; that comparison is open.  Unnormalized weights are harmless and in fact
+better here: an inconsistent record gives the zero function, matching the empty set filter, where
+normalization would divide by zero.
 
 **2. A positive likelihood preserves the prior's support — and no more** (`positive_likelihood_support`).
 This is the precise content of "Gaussian noise does not exclude anything": a strictly positive
@@ -26,9 +29,12 @@ likelihood keeps every prior-possible condition possible, but a restricted prior
 **3. Conditional mean versus best affine estimate** (`kalman_correction`).  With `Y` uniform on
 `{-1, 0, 1}` and `X = Y²`, the conditional mean `Y²` has zero squared error while every affine
 estimate `a + bY` has error at least `2/9`, attained at `(2/3, 0)`.  Kalman's Theorem 1-a makes the
-conditional mean optimal under squared loss without Gaussianity; his Theorem 2 identifies it with
-the orthogonal projection only under Gaussianity *or* when estimates are restricted to be linear.
-This is the repair the A06 review requested.
+conditional mean optimal under squared loss without Gaussianity.  His Theorem 2 (zero-mean
+processes) says the orthogonal projection is the optimal estimate if the processes are Gaussian, or
+is the optimal *linear* estimate under quadratic loss; in the second case it need not be the
+conditional mean, as this example shows (it can coincide, e.g. whenever the conditional mean is
+affine).  This is the repair the A06 review requested.  It is an example; optimality of the
+conditional mean over all estimators is not formalized here.
 -/
 
 namespace B3A09.Probabilistic

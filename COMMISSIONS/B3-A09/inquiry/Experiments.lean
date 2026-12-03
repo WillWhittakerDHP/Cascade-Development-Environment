@@ -14,7 +14,13 @@ about.  This module develops that difference with N-r2's `Resolves` as the commo
 **1. Repeatable experiments.**  If every experiment can be run on the same unit without changing it,
 the strongest possible evidence is the joint record `joint obs`; a single chosen experiment can be
 strictly weaker (`single_strictly_weaker`), and *no* adaptive strategy can exceed the joint record
-(`adaptive_le_joint_of_repeatable`).  Adaptivity then buys economy, never identifiability.
+(`adaptive_le_joint_of_repeatable`).  For exact, deterministic readings adaptivity then buys
+economy, never identifiability.  With noisy readings the exact claim survives, but adaptive design
+changes how much each run informs (the subject of sequential and optimal design), which is not
+modelled here.
+
+Experiments are compared for *every* question at once by resolution of one record by the other
+(`more_informative_iff`), the deterministic shadow of Blackwell's comparison of experiments.
 
 **2. Experiments that change the unit.**  When an experiment alters what later experiments can
 read (a pressure test that empties a trap, a destructive assay), adaptivity changes what can be
@@ -22,8 +28,9 @@ learned at all.  `destructive_adaptive_resolves` and `destructive_no_fixed_plan`
 unit where a two-stage adaptive plan settles the question and **no** fixed sequence of tests, of
 any length, does.
 
-**3. Inputs (Hermann–Krener).**  For a system whose output is a function of the initial condition
-*plus* a function of the input, an input distinguishes two initial conditions iff every input does
+**3. Known inputs (Hermann–Krener).**  For a system whose output is a function of the initial
+condition *plus* a function of a *known* input, an input distinguishes two initial conditions iff
+every input does
 (`additive_input_independent`); linear systems with known inputs are the standard instance
 (`linear_output_split`, `linear_input_independent`).  A bilinear system breaks this: the zero input
 hides a coordinate that a constant unit input reveals (`bilinear_zero_input_hides`,
@@ -65,6 +72,14 @@ theorem settlesBySome_joint {Γ : Set M} {obs : E → M → O} {q : M → A}
     (h : SettlesBySome Γ obs q) : Resolves Γ (joint obs) q := by
   obtain ⟨e, he⟩ := h
   exact fun m hm m' hm' hj => he m hm m' hm' (congrFun hj e)
+
+
+/-- **Comparing experiments (deterministic Blackwell order).**  One record settles every question
+the other settles iff it resolves the other record itself.  Blackwell's probabilistic comparison
+replaces "resolves" by "garbles through a Markov kernel"; that version is not formalized here. -/
+theorem more_informative_iff {O₁ O₂ : Type} (Γ : Set M) (o₁ : M → O₁) (o₂ : M → O₂) :
+    (∀ (B : Type) (q : M → B), Resolves Γ o₂ q → Resolves Γ o₁ q) ↔ Resolves Γ o₁ o₂ :=
+  ⟨fun h => h O₂ o₂ (resolves_self o₂), fun h _ _ hq => h.trans hq⟩
 
 /-- Two experiments each read one coordinate. -/
 def coordObs (e : Bool) (m : Bool × Bool) : Bool := if e then m.1 else m.2
@@ -205,7 +220,9 @@ theorem linear_output_split (A : Module.End K V) (B : U →ₗ[K] V) (C : V →�
     (x : V) (n : ℕ) : C (traj A B u x n) = C ((A ^ n) x) + C (traj A B u 0 n) := by
   rw [traj_split, map_add]
 
-/-- **For linear systems the input is irrelevant to what can be resolved.** -/
+/-- **For linear systems a known input is irrelevant to what can be resolved.**  The input is
+supplied, not inferred; with unknown inputs placed in the carrier this fails (the critic's
+`unknown_input_hides`). -/
 theorem linear_input_independent {Z : Type} (A : Module.End K V) (B : U →ₗ[K] V)
     (C : V →ₗ[K] W) (u u' : ℕ → U) (N : ℕ) (Γ : Set V) (F : V → Z) :
     Resolves Γ (fun x (k : Fin N) => C (traj A B u x k)) F ↔

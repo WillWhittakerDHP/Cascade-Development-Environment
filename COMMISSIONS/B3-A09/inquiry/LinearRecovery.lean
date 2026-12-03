@@ -20,32 +20,44 @@ conditions (a known conservation law, a fixed parameter), recovery is exact iff
 family to escape the kernel test; a linear model restriction never does.
 
 Either a recovery map or a single unobserved, target-moving direction exists, never both
-(`recovery_dichotomy`): both are exact certificates a finite algorithm can return.
+(`recovery_dichotomy`): both certificate *shapes* exist and are exactly checkable.  The recovery map
+here comes from classical extension; an algorithm returning certificates (exact elimination, as in
+`check.py`) is not verified in Lean.
 
 **2. A finite horizon suffices.**  In dimension `n` the unobservable sets stabilize by length `n`
 (`unob_stable_at_finrank`), so recovery from *some* finite history is recovery from the history of
 length `n` (`resolves_some_iff_finrank`).  This is the content of the Cayley–Hamilton remark that
 A06 left unproved; the proof here is the descending-chain argument.
 
-**3. The PBH test at its actual hypotheses.**  The eigenvector (kernel) form of the generalized PBH
-condition is *necessary* for functional observability over any field (`pbh_necessary`).  It is
-*sufficient* when the dynamics are diagonalizable — the span of eigenvectors is everything
-(`pbh_sufficient_of_diagonalizable`), using Mathlib's `Submodule.inf_iSup_genEigenspace` for the
-invariant unobservable subspace.  A06's Jordan example shows the hypothesis cannot be dropped.
+**3. The PBH test: necessity, and Corollary 1's diagonalizable case.**  The eigenvector (kernel)
+form of the generalized PBH condition is *necessary* for functional observability (`pbh_necessary`).
+It is *sufficient* when the dynamics are diagonalizable over `K` — the eigenspaces span everything
+(`pbh_sufficient_of_diagonalizable`, using Mathlib's `Submodule.inf_iSup_genEigenspace` for the
+invariant never-seen subspace).  This is Corollary 1 of Montanari–Duan–Motter (2025); their Theorem 1
+under the weaker lead-column condition is not formalized.  The eigenvalue quantifier ranges over `K`:
+the source quantifies over `ℂ`, so for real matrices take `K` with all eigenvalues present (the
+critic's `rot_pbh_vacuous_not_fo` shows a real test passing vacuously for a hidden rotation).  The
+critic's `pbh_exact_for_all_targets_iff` gives the exact target-uniform criterion.  A06's Jordan
+example shows the hypothesis cannot be dropped.
 
-**4. Structural definitions disagree on the same pattern.**  For a static reading
+**4. Realization-dependence: why "structural" needs a quantifier.**  For a static reading
 `c₁x₁ + c₂x₂` and target `f₁x₁ + f₂x₂`, recovery holds exactly on the proper algebraic set
 `f₁c₂ = f₂c₁` (`static_pair_resolves_iff`): some realizations of the all-nonzero pattern recover the
-target and almost all do not (`structural_split`).  "Structurally functionally observable" as
-*existence of a good realization* (PNAS 2022) and as *generic* (Zhang–Fernando–Darouach) disagree
-here.
+target and almost all do not (`structural_split`).  This is the mechanism by which "a good
+realization exists" and "almost all realizations are good" come apart.  It is **not** an instance
+of the PNAS definition, whose structured class requires single-entry rows of `C` and `F`; the
+critic's `zfd_realization_*` formalize Zhang–Fernando–Darouach's own Example 1 (multi-entry rows).
+The two papers' definitions therefore differ over different structure classes as well as in their
+quantifiers.
 
 **5. Recoverable is not the same as reliably estimable.**  In finite dimension, exact linear
 recovery is equivalent to a Lipschitz bound `‖F x‖ ≤ κ‖O x‖` (`exists_stability_iff`), which turns
 bounded reading error into bounded target error (`target_error_bound`) and supports a guarded
 tolerance decision (`guarded_decision`).  The constant can be arbitrarily bad within exactly
 recoverable families (`conditioning_unbounded`), and outside the linear class exact recovery can
-hold with no constant at all (`cube_resolves_not_stable`).
+hold with no Lipschitz constant (`cube_resolves_not_stable`) — though `x³` is still Hölder-stable,
+and the critic's `exp_resolves_no_modulus` gives exact recovery with no modulus of continuity at
+all.  A modulus is meaningful only together with an error model stated in the same units.
 -/
 
 namespace B3A09.LinearRecovery
@@ -228,7 +240,7 @@ theorem ker_histMap (A : Module.End K V) (C : V →ₗ[K] W) (N : ℕ) :
     simpa using h k k.2
 
 /-- **A finite horizon suffices.**  Some finite history resolves a linear target iff the history
-of length `dim V` does. -/
+of length `dim V` does.  (Discrete time; the continuous-time interval bridge is not proved.) -/
 theorem resolves_some_iff_finrank [FiniteDimensional K V] (A : Module.End K V) (C : V →ₗ[K] W)
     (F : V →ₗ[K] Z) :
     (∃ N, Resolves Set.univ (histMap A C N) F) ↔
@@ -416,8 +428,9 @@ theorem conditioning_resolves (t : ℝ) (ht : t ≠ 0) :
   simp only at this
   exact mul_left_cancel₀ ht this
 
-/-- **Exact recovery with no stability constant at all.**  The reading `x³` resolves `x`
-on the whole line, but no `κ` bounds `|x - x'|` by `κ |x³ - x'³|`. -/
+/-- **Exact recovery with no Lipschitz constant.**  The reading `x³` resolves `x` on the whole
+line, but no `κ` bounds `|x - x'|` by `κ |x³ - x'³|`.  (It is Hölder-stable: the critic's
+`cube_holder` gives `|x - x'|³ ≤ 4 |x³ - x'³|`.) -/
 theorem cube_resolves_not_stable :
     Resolves Set.univ (fun x : ℝ => x ^ 3) id ∧
       ¬ ∃ κ : ℝ, ∀ x x' : ℝ, |x - x'| ≤ κ * |x ^ 3 - x' ^ 3| := by
