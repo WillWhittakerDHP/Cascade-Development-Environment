@@ -1,0 +1,1 @@
+{"caption":"","data":"declaration uses `sorry`","endPos":{"column":11,"line":2},"fileName":"/tmp/research-lean-ne288ayd/Sorry.lean","isSilent":false,"keepFullRange":false,"kind":"hasSorry","pos":{"column":8,"line":2},"severity":"error"}

@@ -10,7 +10,7 @@ The [bearer and attribution inquiry](records/R-20261202-bearer-degrees-of-freedo
 
 State's attachment is also unsettled. It might be attributed directly to a bearer, to the bearer's organization or blob structure, to an organization-indexed family over the bearer, or through a relationship carrying both. Replacement, changed organization and redescription offer ways to compare those accounts while keeping the intended subject in view. The [bearer–blob question](records/R-20261201-n-oq-blob-candidate-bearers.md) and [alternative organizations](records/R-20261202-b3-pa-b01-organization-alternatives-inside-inquiry.md) connect this to Book II.
 
-The [local/global attribution inquiry](records/R-20261203-organization-gluing.md) connects possible whole conditions, compatible local descriptions and lost correlations. A12 supplies a provisional comparison within fixed constituent values and flat organizational subsets; its implications for richer organization, changing subjects and state itself remain open.
+The [local/global attribution inquiry](records/R-20261203-organization-gluing.md) connects possible whole conditions, compatible local descriptions and lost correlations. A12 supplies a provisional comparison within fixed constituent values and flat organizational subsets; its implications for richer organization, changing subjects and state itself remain open. A13 provisionally generalises organizations to arbitrary views, where separation needs each condition to be isolated by some view, and distinguishes telling attributions apart from telling known conditions apart; it also separates repair of a constituent from its replacement in a role.
 
 The [operations inquiry](records/R-20261202-state-formation-operations.md) asks what restriction, formation, intervention, continuation and revision reveal about state. An operational account is a serious candidate, but the relevant operations and observations still need meanings that do not simply presuppose the sought condition.
 
@@ -41,6 +41,8 @@ Time itself introduces choices of [temporal scope](records/R-20261202-b3-pa-c03-
 ## What survives a change of inquiry
 
 The [summary and retention question](records/R-20261202-b3-pa-d07-sufficient-records-summaries-growth.md) asks what information is sufficient for present answers, future answers and exact updates of the retained description. These promises can differ. Mixing physical operations with corrections, withdrawals and changes of meaning can expose distinctions that either kind of operation alone did not require.
+
+Revising accepted descriptions and changing the subject are different operations on one present attribution: the [kinds-of-change record](records/R-20261202-kinds-of-change.md) now compares them with Katsuno–Mendelzon revision and update, and with dated histories.
 
 [Withdrawal](records/R-20261202-b3-pa-e02-withdrawal.md) and [dependence among entries](records/R-20261202-b3-pa-e07-dependence-among-entries-corroboration.md) bring the inquiry's own grounds into view. A copied report, an independent corroboration and a conclusion derived from a shared witness need not behave alike under revision. Whether these structures should be fundamental Book I mathematics is an open architectural question, connected to the same bearers and organizations whose state is being investigated.
 
