@@ -53,11 +53,16 @@ run() {
     log "bank head $head ($kind)"
   fi
   install -d "$t/lab"
+  # Unpublished work only (GitHub holds the rest): commits not on any remote branch, plus modified/untracked files.
   for w in $ROOT/workspaces/*/; do
-    [ -d "$w/repo" ] || continue; n=$(basename "$w")
-    tar -C "$w" --exclude='.lake' -cf "$t/lab/ws-$n.tar" repo home 2>/dev/null || true
+    [ -d "$w/repo" ] || continue; n=$(basename "$w"); gd=$ROOT/state/gateway/git/$n.git
+    [ -d "$gd" ] || continue
+    G="git --git-dir=$gd --work-tree=$w/repo -c core.hooksPath=/dev/null -c safe.directory=*"
+    $G bundle create "$t/lab/ws-$n.bundle" --branches --not --remotes >/dev/null 2>&1 || true
+    $G status --porcelain=v1 -z --untracked-files=all | tr '\0' '\n' | sed -n 's/^.. //p' | grep -v '^\.lake/' > "$t/lab/ws-$n.changed" || true
+    [ -s "$t/lab/ws-$n.changed" ] && tar -C "$w/repo" --no-recursion -cf "$t/lab/ws-$n-changes.tar" -T "$t/lab/ws-$n.changed" 2>/dev/null || true
   done
-  tar -C $ROOT/state -cf "$t/lab/gateway-state.tar" gateway 2>/dev/null || true
+  tar -C $ROOT/state -cf "$t/lab/gateway-state.tar" --exclude=gateway/git gateway 2>/dev/null || true
   tar -C /etc -cf "$t/lab/etc-cascade.tar" cascade
   seal "$t/lab" lab >/dev/null
   if [ -d "$REPO_DIR/.git" ]; then
@@ -75,7 +80,7 @@ verify() {
   lab bank restore "$s/snapshot.json" "$s/restored" --trust "$want" --protected "$s/protected" >/dev/null 2>&1 || \
     lab bank restore "$s/snapshot.json" "$s/restored" --trust "$want" >/dev/null
   got=$(lab bank status "$s/restored" | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('head') or d.get('chain',{}).get('head',''))")
-  log "verified $(basename "$f"): snapshot validates against head ${want:0:16}…; restored copy head ${got:0:16}…"
+  log "verified $(basename "$f"): snapshot validates against recorded head ${want:0:16}…; restored into a scratch reference copy (head ${got:0:16}… = that head + its reference_copy event)"
 }
 
 case "${1:-run}" in run) run ;; verify) verify ;; *) sed -n 2,14p "$0"; exit 2 ;; esac
