@@ -282,7 +282,7 @@ App.openNotes = openNotesPanel;
 function fillSlide(sec, s) {
   const html = typeof s.html === 'function' ? s.html() : s.html;
   sec.innerHTML = `<div class="kicker">${App.acts.find(a => a.id === s.act).title}${s.kicker ? ' · ' + s.kicker : ''}<button type="button" class="btn sm rst" style="float:right" data-reset="${s.id}" title="Clear this slide’s answers and notes, and start it over">↺ Reset this slide</button></div><h2>${s.title}</h2>${html}${s.deeper ? App.deeper(s.deeper) : ''}<div class="notes" data-notes="${s.id}"></div>`;
-  mountNotes($('.notes', sec), s.id);
+  (App.mountFeedback || mountNotes)($('.notes', sec), s.id);   // hosted: reader feedback (feedback.js)
   $$('.deeper > button', sec).forEach(b => b.addEventListener('click', () => { const d = b.parentElement; d.classList.toggle('open'); $('.car', b).textContent = d.classList.contains('open') ? '▴' : '▾'; }));
   $('[data-reset]', sec).addEventListener('click', () => resetSlides([s.id], true));
 }
@@ -347,7 +347,8 @@ App.start = function () {
   render();
   $('#prev').addEventListener('click', () => go(cur - 1)); $('#next').addEventListener('click', () => go(cur + 1));
   $('#btn-legend').addEventListener('click', () => $('.legend').classList.toggle('open'));
-  $('#btn-notes').addEventListener('click', openNotesPanel); updateNoteCount(); syncInit();
+  if (App.mountFeedback) { $('#btn-notes').remove(); App.feedbackStart(); }
+  else { $('#btn-notes').addEventListener('click', openNotesPanel); updateNoteCount(); syncInit(); }
   $('#btn-toc').addEventListener('click', () => $('.toc').classList.toggle('open'));
   document.addEventListener('keydown', e => {
     const t = e.target.tagName; if (t === 'TEXTAREA' || t === 'INPUT' || t === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;

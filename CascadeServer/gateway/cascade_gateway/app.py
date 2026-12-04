@@ -1,7 +1,8 @@
 """Cascade Lab gateway: authenticated MCP (Streamable HTTP at /mcp) and REST (/api/v1/…) over the same operations.
 
 Run: uvicorn cascade_gateway.app:app --host 127.0.0.1 --port 8471   (Caddy terminates TLS in front of it)
-Every request must carry `Authorization: Bearer <token>` except GET /healthz. Tokens carry scopes:
+Every request must carry `Authorization: Bearer <token>` except GET /healthz, OAuth, and the lesson site's
+/_lesson/ reader routes (invite cookie; see lessons.py). Tokens carry scopes:
 research (workspaces, Lean, Lab, Beam, publishing), bank (case-bank draws), admin.
 """
 from __future__ import annotations
@@ -19,7 +20,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from mcp.types import ToolAnnotations
 
-from . import core as C, inspect as I, library as L, oauth as O, research as R
+from . import core as C, inspect as I, lessons as LS, library as L, oauth as O, research as R
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -825,6 +826,11 @@ async def commission_transcript(commission: str, session_id: str, transcript: st
 LIBRARY_REST = L.register(mcp, me, RO)
 
 
+# ---------------------------------------------------------------- CascadeLessons (lessons.py; its own service)
+
+LESSONS_REST = LS.register(mcp, me, RO)
+
+
 # ============================================================ REST (CLI) and auth
 
 REST = {
@@ -864,6 +870,7 @@ REST = {
     "research_settle": (research_settle, True),
 }
 REST.update(LIBRARY_REST)
+REST.update(LESSONS_REST)
 
 
 async def rest(request: Request):
@@ -898,7 +905,7 @@ class Auth:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"].startswith(O.PUBLIC_PREFIXES):
+        if scope["type"] != "http" or scope["path"].startswith(O.PUBLIC_PREFIXES + (LS.PUBLIC_PREFIX,)):
             return await self.app(scope, receive, send)
         hdr = dict(scope["headers"]).get(b"authorization", b"").decode()
         p = C.authenticate(hdr)
@@ -918,6 +925,6 @@ mcp_app = mcp.streamable_http_app(
     streamable_http_path="/mcp", stateless_http=True, json_response=True,
     transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=hosts,
                                                  allowed_origins=[]))
-inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
+inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, *LS.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
                           Mount("/", app=mcp_app)], lifespan=mcp_app.router.lifespan_context)
 app = Auth(inner)

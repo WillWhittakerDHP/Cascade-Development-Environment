@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # cascade-admin — concise operations for the Cascade research server (run as cascadeadmin with sudo).
 #   cascade-admin health                     services, disk, memory, load, foundations, bank head
-#   cascade-admin token create NAME SCOPES   SCOPES: comma list of research,bank,memory,library,admin — prints the token ONCE
+#   cascade-admin token create NAME SCOPES   SCOPES: comma list of research,bank,memory,library,lessons,admin — prints the token ONCE
 #   cascade-admin token list | token revoke ID
 #   cascade-admin connect-code [MINUTES]     one-time code to approve an OAuth connection (Claude, ChatGPT, …)
 #   cascade-admin connections                connected OAuth clients · disconnect CLIENT_ID

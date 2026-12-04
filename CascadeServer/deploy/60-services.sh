@@ -23,9 +23,10 @@ install -m 755 "$SERVER_DIR/sbin/cascade-job" /usr/local/sbin/cascade-job
 install -m 755 "$SERVER_DIR/sbin/cascade-admin" /usr/local/sbin/cascade-admin
 chown -R root:root "$CASCADE_OPT"; chmod -R go-w "$CASCADE_OPT"
 
-# The gateway unit names cascade-libraryclient as a supplementary group; make sure it exists even when this step
-# runs alone (systemd refuses to start a unit whose group is missing).
+# The gateway unit names cascade-libraryclient and cascade-lessonsclient as supplementary groups; make sure they
+# exist even when this step runs alone (systemd refuses to start a unit whose group is missing).
 ensure_group cascade-libraryclient; usermod -aG cascade-libraryclient cascade-gw
+ensure_group cascade-lessonsclient; usermod -aG cascade-lessonsclient cascade-gw
 
 log "sudo rule: cascade-gw → cascade-job only"
 install -m 440 "$F/sudoers-cascade-gw" /etc/sudoers.d/60-cascade-gw; visudo -cf /etc/sudoers.d/60-cascade-gw >/dev/null
