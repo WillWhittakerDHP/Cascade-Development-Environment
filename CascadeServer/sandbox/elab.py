@@ -122,11 +122,12 @@ def lakebuild(rel_dir: str):
     top = Path(os.path.commonpath([str(p) for p in pkgs]))
     scratch = Path(tempfile.mkdtemp(prefix="lakebuild-", dir="/tmp"))
     rewritten, pins = [], []
+    # copy every package first, outermost first, so a parent's copy never overwrites a rewritten child lakefile
+    for d in sorted(pkgs, key=lambda x: len(x.parts)):
+        shutil.copytree(d, scratch / d.relative_to(top), dirs_exist_ok=True,
+                        ignore=shutil.ignore_patterns(".lake", ".git", "lake-manifest.json"), symlinks=False)
     for d in pkgs:
-        dest = scratch / d.relative_to(top)
-        shutil.copytree(d, dest, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".lake", ".git"),
-                        symlinks=False)
-        lf = dest / "lakefile.toml"
+        lf = scratch / d.relative_to(top) / "lakefile.toml"
         text = lf.read_text()
         for r in _requires(d / "lakefile.toml"):
             if "path" in r:
