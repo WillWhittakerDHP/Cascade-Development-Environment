@@ -11,6 +11,8 @@ jqok() { python3 -I -c "import json,sys;d=json.load(sys.stdin);sys.exit(0 if ($1
 show() { python3 -I -c "import json,sys;d=json.load(sys.stdin);print(json.dumps($1)[:${2:-600}])"; }
 steps=${*:-auth ws check snippet probe beam lab decl bank concurrency}   # bank skips itself on a real bank
 SRC=/opt/cascade/src/CascadeServer/tests
+# Workspace names are never reusable once retired, so each series of runs gets fresh ones, kept until `cleanup`.
+WSF=/root/.cascade-e2e-workspaces; [ -s $WSF ] || { n=$(date +%s); echo "e2e-a-$n e2e-b-$n" > $WSF; }; read -r WA WB < $WSF
 
 for s in $steps; do case $s in
 auth)
@@ -21,40 +23,41 @@ auth)
   tid=$(cascade-admin token list | awk '/e2e-research-only/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null
   c=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $R" -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "revoked token → 401 ($c)" ;;
 ws)
-  for w in e2e-a e2e-b; do
-    api ws_list | python3 -I -c "import json,sys;sys.exit(0 if any(w[\"ws\"]==\"$w\" and not w[\"retired_at\"] for w in json.load(sys.stdin)[\"result\"]) else 1)" && api ws_retire "{\"workspace\":\"$w\"}" >/dev/null  # leftovers from an interrupted run
+  for w in $WA $WB; do
+    if api ws_list | python3 -I -c "import json,sys;sys.exit(0 if any(x[\"ws\"]==\"$w\" and not x[\"retired_at\"] for x in json.load(sys.stdin)[\"result\"]) else 1)"; then
+      ok 0 "workspace $w reused from an earlier run (cleanup retires it)"; continue; fi
     t0=$(date +%s.%N); api ws_create "{\"workspace\":\"$w\",\"purpose\":\"infrastructure smoke test\"}" | tee /tmp/e2e-$w.json | jqok 'd["ok"]'
     ok $? "workspace $w created in $(python3 -c "print(round($(date +%s.%N)-$t0,1))")s"; show 'd.get("result",d)' 400 < /tmp/e2e-$w.json; done ;;
 check)
-  f=$(api file_list '{"workspace":"e2e-a","path":"COMMISSIONS/B3-A07/attribution"}' | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(next(x['name'] for x in d['result'] if x['name'].endswith('.lean')))")
-  t0=$(date +%s); api lean_check "{\"workspace\":\"e2e-a\",\"files\":[\"COMMISSIONS/B3-A07/attribution/$f\"]}" > /tmp/e2e-check.json
+  f=$(api file_list '{"workspace":"'"$WA"'","path":"COMMISSIONS/B3-A07/attribution"}' | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(next(x['name'] for x in d['result'] if x['name'].endswith('.lean')))")
+  t0=$(date +%s); api lean_check "{\"workspace\":\"$WA\",\"files\":[\"COMMISSIONS/B3-A07/attribution/$f\"]}" > /tmp/e2e-check.json
   jqok 'd["ok"] and d["result"]["report"]["ok"]' < /tmp/e2e-check.json; ok $? "existing research file B3-A07/attribution/$f elaborated in $(( $(date +%s)-t0 ))s"
   show '[(r["entry_point"],r["secs"],[(x.get("module"),x.get("ok"),len(x.get("warnings",[]))) for x in r["rows"]]) for r in d["result"]["report"]["modules"]]' 900 < /tmp/e2e-check.json ;;
 snippet)
-  api lean_snippet '{"workspace":"e2e-a","code":"import Cascade.Reference\nexample : 2 + 2 = 4 := rfl\n"}' | jqok 'd["result"]["report"]["ok"]'; ok $? "snippet importing Cascade.Reference accepted"
-  api lean_snippet '{"workspace":"e2e-a","code":"theorem bad : False := by sorry\n"}' | jqok 'not d["result"]["report"]["ok"]'; ok $? "sorry snippet rejected by admission audit" ;;
+  api lean_snippet '{"workspace":"'"$WA"'","code":"import Cascade.Reference\nexample : 2 + 2 = 4 := rfl\n"}' | jqok 'd["result"]["report"]["ok"]'; ok $? "snippet importing Cascade.Reference accepted"
+  api lean_snippet '{"workspace":"'"$WA"'","code":"theorem bad : False := by sorry\n"}' | jqok 'not d["result"]["report"]["ok"]'; ok $? "sorry snippet rejected by admission audit" ;;
 probe)
-  api file_write "{\"workspace\":\"e2e-a\",\"path\":\"scratch/probe.py\",\"content\":$(python3 -I -c "import json;print(json.dumps(open('$SRC/sandbox_probe.py').read()))")}" >/dev/null
-  api python '{"workspace":"e2e-a","script":"scratch/probe.py"}' > /tmp/e2e-probe.json
+  api file_write "{\"workspace\":\"$WA\",\"path\":\"scratch/probe.py\",\"content\":$(python3 -I -c "import json;print(json.dumps(open('$SRC/sandbox_probe.py').read()))")}" >/dev/null
+  api python '{"workspace":"'"$WA"'","script":"scratch/probe.py"}' > /tmp/e2e-probe.json
   python3 -I -c "import json;d=json.load(open('/tmp/e2e-probe.json'));p=json.loads(d['result']['stdout'].strip().splitlines()[-1]);print(json.dumps(p['checks'],indent=0));raise SystemExit(1 if p['escapes'] else 0)"; ok $? "sandbox probe: no escapes"
-  u=cascade-w-e2e-a
-  for p in /srv/cascade-bank /srv/cascade/state/gateway/tokens.json /etc/cascade/secrets /srv/cascade/workspaces/e2e-b/repo; do
+  u=cascade-w-$WA
+  for p in /srv/cascade-bank /srv/cascade/state/gateway/tokens.json /etc/cascade/secrets /srv/cascade/workspaces/$WB/repo; do
     sudo -u $u test -r $p 2>/dev/null && { ok 1 "host: $u cannot read $p"; } || ok 0 "host: $u cannot read $p"; done
   sudo -u $u python3 -c "import socket;s=socket.socket(socket.AF_UNIX);s.connect('/run/cascade-bank/bank.sock')" 2>/dev/null && ok 1 "host: $u cannot open bank socket" || ok 0 "host: $u cannot open bank socket"
-  low=$(readlink -f /srv/cascade/shared/foundations/$(python3 -I -c "import json;print(json.load(open('/srv/cascade/mounts/e2e-a.json'))['build_id'])"))/project
-  [ ! -e "$low/.probe-write" ] && [ -e /srv/cascade/workspaces/e2e-a/overlay/upper/.probe-write ]; ok $? "foundation write went to the workspace layer, shared build untouched"
-  [ ! -e /srv/cascade/mounts/e2e-b/foundation/.probe-write ]; ok $? "other workspace does not see it" ;;
+  low=$(readlink -f /srv/cascade/shared/foundations/$(python3 -I -c "import json;print(json.load(open('/srv/cascade/mounts/$WA.json'))['build_id'])"))/project
+  [ ! -e "$low/.probe-write" ] && [ -e /srv/cascade/workspaces/$WA/overlay/upper/.probe-write ]; ok $? "foundation write went to the workspace layer, shared build untouched"
+  [ ! -e /srv/cascade/mounts/$WB/foundation/.probe-write ]; ok $? "other workspace does not see it" ;;
 beam)
-  api beam_tools '{"workspace":"e2e-a"}' | tee /tmp/e2e-beamtools.json | jqok 'd["ok"] and len(d["result"]["tools"])>5'; ok $? "Beam MCP started in sandbox; tools listed"
+  api beam_tools '{"workspace":"'"$WA"'"}' | tee /tmp/e2e-beamtools.json | jqok 'd["ok"] and len(d["result"]["tools"])>5'; ok $? "Beam MCP started in sandbox; tools listed"
   show '[t["name"] for t in d["result"]["tools"]]' 800 < /tmp/e2e-beamtools.json
-  api file_write '{"workspace":"e2e-a","path":"scratch/BeamProbe.lean","content":"import Cascade.Reference\n\ntheorem beam_probe (n : Nat) : n + 0 = n := by\n  simp\n"}' >/dev/null
-  api beam '{"workspace":"e2e-a","tool":"lean_sync","arguments":{"path":"W/scratch/BeamProbe.lean"}}' > /tmp/e2e-beam-sync.json
+  api file_write '{"workspace":"'"$WA"'","path":"scratch/BeamProbe.lean","content":"import Cascade.Reference\n\ntheorem beam_probe (n : Nat) : n + 0 = n := by\n  simp\n"}' >/dev/null
+  api beam '{"workspace":"'"$WA"'","tool":"lean_sync","arguments":{"path":"W/scratch/BeamProbe.lean"}}' > /tmp/e2e-beam-sync.json
   jqok 'd["ok"] and not (d["result"]["result"] or {}).get("isError")' < /tmp/e2e-beam-sync.json; ok $? "Beam lean_sync of a workspace file importing Cascade"; show 'd' 700 < /tmp/e2e-beam-sync.json
   v=$(python3 -I -c "import json;d=json.load(open('/tmp/e2e-beam-sync.json'));r=d['result']['result'];sc=r.get('structuredContent') or json.loads(r['content'][0]['text']);print(sc.get('version',0))")
-  api beam "{\"workspace\":\"e2e-a\",\"tool\":\"lean_goals\",\"arguments\":{\"path\":\"W/scratch/BeamProbe.lean\",\"version\":$v,\"line\":3,\"character\":2,\"mode\":\"before\"}}" > /tmp/e2e-beam-goals.json
+  api beam "{\"workspace\":\"$WA\",\"tool\":\"lean_goals\",\"arguments\":{\"path\":\"W/scratch/BeamProbe.lean\",\"version\":$v,\"line\":3,\"character\":2,\"mode\":\"before\"}}" > /tmp/e2e-beam-goals.json
   jqok 'd["ok"] and not d["result"]["result"].get("isError")' < /tmp/e2e-beam-goals.json; ok $? "Beam lean_goals (version $v)"; show 'd["result"]["result"].get("structuredContent", d)' 700 < /tmp/e2e-beam-goals.json ;;
 lab)
-  api lab '{"workspace":"e2e-a","args":["--help"]}' | jqok 'd["ok"] and d["result"]["job"]["exit"]==0'; ok $? "CascadeLab runs remotely in the sandbox" ;;
+  api lab '{"workspace":"'"$WA"'","args":["--help"]}' | jqok 'd["ok"] and d["result"]["job"]["exit"]==0'; ok $? "CascadeLab runs remotely in the sandbox" ;;
 decl)
   api decl_lookup '{"query":"Cascade.Reference","limit":3}' | tee /tmp/e2e-decl.json | jqok 'd["ok"] and d["result"]["results"]'; ok $? "declaration lookup (Cascade)"; show 'd' 400 < /tmp/e2e-decl.json
   api decl_lookup '{"query":"Nat.add_comm","limit":2}' | jqok 'd["ok"] and d["result"]["results"]'; ok $? "declaration lookup (Mathlib/core)" ;;
@@ -80,12 +83,12 @@ EOF
   api bank_draw "{\"families\":3,\"commission\":\"CL-SERVER-E2E\",\"participant_id\":\"e2e\",\"purpose\":\"synthetic service test\",\"request_id\":\"$rid\"}" | jqok 'd["result"]["replayed"]'; ok $? "after bank restart, request replays from durable record" ;;
 concurrency)
   t0=$(date +%s)
-  api lean_snippet '{"workspace":"e2e-a","code":"import Mathlib\nexample : (2:ℝ) + 2 = 4 := by norm_num\n"}' > /tmp/e2e-ca.json &
-  api lean_snippet '{"workspace":"e2e-b","code":"import Cascade.Reference\nimport Mathlib\nexample : (3:ℕ) * 3 = 9 := by norm_num\n"}' > /tmp/e2e-cb.json &
+  api lean_snippet '{"workspace":"'"$WA"'","code":"import Mathlib\nexample : (2:ℝ) + 2 = 4 := by norm_num\n"}' > /tmp/e2e-ca.json &
+  api lean_snippet '{"workspace":"'"$WB"'","code":"import Cascade.Reference\nimport Mathlib\nexample : (3:ℕ) * 3 = 9 := by norm_num\n"}' > /tmp/e2e-cb.json &
   (for i in $(seq 1 30); do free -m | awk '/Mem/{print $3}'; sleep 2; done) > /tmp/e2e-mem.txt & m=$!
   wait %1 %2; kill $m 2>/dev/null
   jqok 'd["result"]["report"]["ok"]' < /tmp/e2e-ca.json && jqok 'd["result"]["report"]["ok"]' < /tmp/e2e-cb.json; ok $? "two workspaces elaborate Mathlib-importing modules concurrently in $(( $(date +%s)-t0 ))s (peak used MB $(sort -n /tmp/e2e-mem.txt | tail -1))" ;;
 cleanup)
-  for w in e2e-a e2e-b; do api ws_retire "{\"workspace\":\"$w\"}" >/dev/null; done; echo "retired e2e workspaces" ;;
+  for w in $WA $WB; do api ws_retire "{\"workspace\":\"$w\"}" >/dev/null; done; rm -f $WSF; echo "retired $WA $WB" ;;
 esac; done
 echo "== $pass passed, $fail failed"
