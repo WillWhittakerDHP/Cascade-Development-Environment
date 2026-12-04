@@ -219,6 +219,37 @@ The aim throughout: for every activity that matters, one clear way in.
 **LS-6. Every lesson file passes through the gateway.** [V] info
 - **Observed:** `forward_auth` asks the gateway, which asks cascade-lessons, on each request. That's one SQLite lookup per file, and the site has three files. If the gateway is down, invited readers see "unavailable for a moment" (503) rather than the lesson.
 
+## Second handover (4 December, from 05:37 UTC): building #79 steps 3–5
+
+**P-1. The approved design isn't on `main`.** [V] TIME
+- **Observed:** `DESIGN_COMMISSIONS.md` exists only on PR #79's branch. The handoff, README and every step PR link to it.
+- **Remedy:** merge #79 (Owner).
+
+**P-2. Commission binding halts research until a commission is open in the lab.** [V] BLOCKS once #104 deploys, [W]
+- **Observed:** at 05:40 UTC the only registered commissions were B9-A98 and B9-A99, the compaction tests, both closed. The LIB-P01 draw at 05:10 UTC was recorded under the free-text commission `LIB-P01`. Since then, #101 (05:42 UTC) gives library commissions book numbers: the pilot is **B3-A15**. It still has to be opened in the lab with `commission_open` before it can write under #104. e2e and the 1.2.0 tests used `CL-SERVER-E2E`.
+- **Remedy:** leads `commission_open` before any write. For engineering work, e2e uses `B0-A99` (book 0). Is book 0 the convention for engineering commissions? (Will)
+
+**P-3. Phase skills aren't in this repository.** [S] TIME
+- **Observed:** the lead's procedure lives in the `phase-a-investigator` and `phase-b-synthesizer` skills, outside the repo. I can't check that their tool calls match the new signatures (`commission`/`participant_id` on writes; `scope`/`evidence` on settle; `research_review`).
+- **Remedy:** the Owner updates them with #104/#107. The PRs say what changes.
+
+**P-4. Gating obligations.** [V] [W]
+- **Observed:** #107 gates every `settled`. Some obligations are engineering items no draw can test (`2026-12-01-n-f1-pycache-manifest`).
+- **Remedy:** exempt obligations, or discharge them with `withdrawn` plus a decision (Will).
+
+**P-5. Identity inside a commission is still declared.** [V] info (design §1, unchanged)
+- The binding checks that a participant id was *issued*, not who is using it. A lead could still write as `critic-1`.
+- Independence is enforced only across commissions: role rules and the gate count a review from another commission and never trust the label.
+- Library records made before binding carry no commission, so their authorship is compared by name only.
+
+**P-6. Four stacked PRs.** [V] TIME
+- #104 → #105 → #107 → #108. Each is based on the one before. Merge in order, retargeting each to `main` after its parent merges.
+- I deploy each merged step with `apply.sh` (merged commits only) and run e2e.
+
+**P-7. After the deploy, clients will show stale signatures.** [V] TIME (C-2, C-6 again)
+- Every write tool's arguments change. Connected clients keep the old schema until they reconnect, so expect "missing argument" refusals from cached clients.
+- `tools_version` in `lab_status` (C-2) would make that visible.
+
 ---
 
 ## Log
@@ -226,3 +257,4 @@ The aim throughout: for every activity that matters, one clear way in.
 - 2026-12-04 01:36–02:10 UTC. Handover. Every note above was observed in this session unless marked [S].
 - 2026-12-04 03:00–04:00 UTC. Owner decisions carried out (memory repository, Lab 1.1.1); C-5, C-6 and C-7 added; status block.
 - 2026-12-04 05:00–06:30 UTC. Lessons commission, steps 1–2: LS-1 to LS-6 added.
+- 2026-12-04 05:37–07:45 UTC. Second lead-engineer handover. Live state checked: #79 unmerged; bank at 19 events (LIB-P01); CascadeLibrary deployed `a8f7e4f` (step 66) at 05:43. #79 steps 3–5 and the request-id rule built and tested as PRs #104, #105, #107 and #108 (stacked, unmerged, undeployed), rebased onto `d4c646d`. P-1 to P-7 added.
