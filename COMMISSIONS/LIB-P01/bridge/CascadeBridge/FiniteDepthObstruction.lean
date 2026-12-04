@@ -10,13 +10,14 @@ Meets canonical Cascade 1.0.0 (`Cascade.Agreement`, Book I §6.2) and the compan
 **Kind: obstruction**, with its class and property stated explicitly.
 
 * **(S)** — translations of a labelled transition system with initial partition `p` into a Book I
-  question language: families `obs : ι → M → α` (any `ι α : Type`) in which **every observation has
-  finite depth** — each is constant on the blocks of some finite stage `approx T p k` of the
-  splitting iteration (`FiniteDepth`).  The languages the splitting procedure produces stage by
-  stage, and their unions, are of this kind.
+  question language: families `obs : ι → M → α` (any `ι α : Type`) whose agreement **contains the
+  ω-intersection of the splitting iterates** (`OmegaCoarse`): languages that cannot separate what
+  every finite stage of refinement leaves together.  Its motivating subclass is `FiniteDepth`: every
+  observation is constant on the blocks of some finite stage `approx T p k` — the languages the
+  splitting procedure produces stage by stage, and their unions (`finiteDepth_omegaCoarse`).
 * **(P)** — agreement on the language coincides with bisimilarity relative to `p`.
 
-`no_finiteDepth_language` proves that **no** language in (S) has (P) for the counterexample system
+`no_omegaCoarse_language` proves that **no** language in (S) has (P) for the counterexample system
 `Counter.CT` (not image-finite).  The obstruction is sharp in two directions:
 
 * `depthLanguage` is in (S), and for **image-finite** systems it has (P) (`depth_agree_iff_bisimilar`).
@@ -37,20 +38,35 @@ variable {M L : Type}
 def FiniteDepth (T : LTS M L) (p : Setoid M) {ι α : Type} (obs : ι → M → α) : Prop :=
   ∀ i, ∃ k, ∀ m m', approx T p k m m' → obs i m = obs i m'
 
+/-- **(S)**: agreement contains the ω-intersection of the iterates. -/
+def OmegaCoarse (T : LTS M L) (p : Setoid M) {ι α : Type} (obs : ι → M → α) : Prop :=
+  ∀ m m', omegaApprox T p m m' → Agree obs m m'
+
+/-- Finite-depth languages are ω-coarse. -/
+theorem finiteDepth_omegaCoarse (T : LTS M L) (p : Setoid M) {ι α : Type} (obs : ι → M → α)
+    (h : FiniteDepth T p obs) : OmegaCoarse T p obs := by
+  intro m m' hm i
+  obtain ⟨k, hk⟩ := h i
+  exact hk m m' ((omegaApprox_iff T p m m').1 hm k)
+
 /-- **(P)**: agreement on the language is bisimilarity relative to `p`. -/
 def AgreeIsBisimilarity (T : LTS M L) (p : Setoid M) {ι α : Type} (obs : ι → M → α) : Prop :=
   ∀ m m', Agree obs m m' ↔ Bisimilar T p m m'
 
-/-- **The obstruction**: on the counterexample system, no finite-depth question language has
-agreement equal to bisimilarity. -/
-theorem no_finiteDepth_language {ι α : Type} (obs : ι → Counter.St → α)
-    (hS : FiniteDepth Counter.CT ⊤ obs) : ¬ AgreeIsBisimilarity Counter.CT ⊤ obs := by
+/-- **The obstruction**: on the counterexample system, no ω-coarse question language has agreement
+equal to bisimilarity.  (Strengthened from the finite-depth class at the suggestion of the
+independent critic `LIB-P01 critic-1`.) -/
+theorem no_omegaCoarse_language {ι α : Type} (obs : ι → Counter.St → α)
+    (hS : OmegaCoarse Counter.CT ⊤ obs) : ¬ AgreeIsBisimilarity Counter.CT ⊤ obs := by
   intro hP
   apply Counter.s_t_not_bisimilar
   rw [← hP]
-  intro i
-  obtain ⟨k, hk⟩ := hS i
-  exact hk _ _ (Counter.s_t_every_stage k)
+  exact hS _ _ ((omegaApprox_iff _ _ _ _).2 Counter.s_t_every_stage)
+
+/-- In particular no finite-depth question language has agreement equal to bisimilarity. -/
+theorem no_finiteDepth_language {ι α : Type} (obs : ι → Counter.St → α)
+    (hS : FiniteDepth Counter.CT ⊤ obs) : ¬ AgreeIsBisimilarity Counter.CT ⊤ obs :=
+  no_omegaCoarse_language obs (finiteDepth_omegaCoarse _ _ obs hS)
 
 /-- The depth-`k` observation: a state's block at stage `k`. -/
 def depthLanguage (T : LTS M L) (p : Setoid M) : ℕ → M → Set M :=

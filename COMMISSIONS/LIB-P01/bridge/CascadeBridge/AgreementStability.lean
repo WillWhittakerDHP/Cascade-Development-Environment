@@ -1,4 +1,5 @@
 import Cascade.Agreement
+import Cascade.Relational
 import CascadeCompanion.Refinement
 
 /-!
@@ -20,11 +21,22 @@ output `out : M → O`.
 3. `generated_coarsest` — the generated language answers `out`, is respected by every operation,
    and every question language with both properties refines it: it is the coarsest such language.
 
+4. `stable_iff_back` — for **relational** (non-deterministic, labelled) change, Paige–Tarjan
+   stability of agreement is Book I's **back condition** `Cascade.Relational.Back` (Book I §10.1,
+   bounded morphisms) along the joint view, label by label; for a functional step the back condition
+   is `Respects` (`back_graph_iff_respects`).  *These two theorems are due to the independent critic
+   (`LIB-P01 critic-1`), who found that an earlier version of this file overlooked `Back`.*
+5. `csr_iff_back_view` — hence, for any LTS on `M : Type`: two situations are bisimilar relative to
+   `p` iff **some view that refines `p` and satisfies Book I's back condition for every label
+   identifies them**.  Bisimilarity is the kernel of the coarsest such view.
+
 Book I takes the question language as supplied and states, for a supplied operation, whether it
 respects agreement.  The external side *constructs* a language — the coarsest one closed under the
 operations — as a greatest fixed point.  The correspondence identifies the two once that
 construction is made; Book I itself contains no closure of a language under operations.
-Deterministic operations only: for relations see `FiniteDepthObstruction`.
+Book I states `Back` for an arbitrary map (Chapter 10) and never connects it to agreement; it has no
+closure or greatest-fixed-point construction.  For what finitely deep languages cannot reach, see
+`FiniteDepthObstruction`.
 -/
 
 namespace CascadeBridge.AgreementStability
@@ -88,5 +100,78 @@ joint view (`Cascade.Agreement.factors_iff`). -/
 theorem out_factors [Nonempty O] :
     ∃ g : (List L → O) → O, ∀ m, D.out m = g (view (generated D) m) :=
   (factors_iff (generated D) D.out).2 (generated_coarsest D).1
+
+/-! ## Relational change: Book I's back condition -/
+
+section Relational
+
+variable {M ι α L : Type}
+
+/-- **Stability of agreement for a labelled LTS is Book I's back condition along the joint view,
+for every label.** -/
+theorem stable_iff_back (T : LTS M L) (obs : ι → M → α) :
+    Stable T (agreeSetoid obs) ↔ ∀ a, Cascade.Relational.Back (view obs) (T.step a) := by
+  rw [stable_iff_isBisim]
+  constructor
+  · intro h a b b' c hbb hr
+    have hag : Agree obs b' b := agree_iff_view.2 hbb.symm
+    obtain ⟨c', hc', hag'⟩ := (h b' b hag a).1 c hr
+    exact ⟨c', (agree_iff_view.1 hag').symm, hc'⟩
+  · intro h x y hxy a
+    refine ⟨fun x' hx => ?_, fun y' hy => ?_⟩
+    · obtain ⟨c', hc', hr⟩ := h a y x x' (agree_iff_view.1 hxy).symm hx
+      exact ⟨c', hr, agree_iff_view.2 hc'.symm⟩
+    · obtain ⟨c', hc', hr⟩ := h a x y y' (agree_iff_view.1 hxy) hy
+      exact ⟨c', hr, agree_iff_view.2 hc'⟩
+
+/-- For a functional step the back condition is exactly `Respects`. -/
+theorem back_graph_iff_respects (obs : ι → M → α) (f : M → M) :
+    Cascade.Relational.Back (view obs) (fun x y => y = f x) ↔ Respects obs f := by
+  constructor
+  · intro h m m' hm
+    obtain ⟨c', hc', hr⟩ := h m m' (f m') (agree_iff_view.1 hm) rfl
+    subst hr
+    exact agree_iff_view.2 hc'
+  · intro h b b' c hbb hr
+    subst hr
+    exact ⟨f b, agree_iff_view.1 (h b b' (agree_iff_view.2 hbb)), rfl⟩
+
+/-- The kernel of any view is stable iff the view satisfies the back condition for every label. -/
+theorem stable_ker_iff_back {β : Type} (T : LTS M L) (f : M → β) :
+    Stable T (Setoid.ker f) ↔ ∀ a, Cascade.Relational.Back f (T.step a) := by
+  rw [stable_iff_isBisim]
+  constructor
+  · intro h a b b' c hbb hr
+    obtain ⟨c', hc', hk⟩ := (h b' b hbb.symm a).1 c hr
+    exact ⟨c', hk.symm, hc'⟩
+  · intro h x y hxy a
+    refine ⟨fun x' hx => ?_, fun y' hy => ?_⟩
+    · obtain ⟨c', hc', hr⟩ := h a y x x' hxy.symm hx
+      exact ⟨c', hr, hc'.symm⟩
+    · obtain ⟨c', hc', hr⟩ := h a x y y' hxy hy
+      exact ⟨c', hr, hc'⟩
+
+/-- **Bisimilarity relative to `p` is identification by some view that refines `p` and satisfies
+Book I's back condition for every label** (any LTS on `M : Type`, no finiteness). -/
+theorem csr_iff_back_view (T : LTS M L) (p : Setoid M) (x y : M) :
+    coarsestStableRefinement T p x y ↔
+      ∃ (β : Type) (f : M → β), (∀ m m', f m = f m' → p m m') ∧
+        (∀ a, Cascade.Relational.Back f (T.step a)) ∧ f x = f y := by
+  constructor
+  · intro h
+    refine ⟨Quotient (coarsestStableRefinement T p), Quotient.mk _, ?_, ?_, Quotient.sound h⟩
+    · intro m m' hm
+      exact csr_le T p (Quotient.exact hm)
+    · have hk : Setoid.ker (Quotient.mk (coarsestStableRefinement T p)) =
+          coarsestStableRefinement T p := by
+        ext m m'
+        exact ⟨fun hm => Quotient.exact hm, fun hm => Quotient.sound hm⟩
+      rw [← stable_ker_iff_back, hk]
+      exact csr_stable T p
+  · rintro ⟨β, f, hp, hb, hxy⟩
+    exact le_csr T (r := Setoid.ker f) (fun m m' hm => hp m m' hm)
+      ((stable_ker_iff_back T f).2 hb) hxy
+
+end Relational
 
 end CascadeBridge.AgreementStability
