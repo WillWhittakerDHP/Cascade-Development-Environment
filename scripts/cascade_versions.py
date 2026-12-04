@@ -24,12 +24,12 @@ def load(repo=REPO):
 def source_pin(source_id, v=None):
     """The exact archive pin for a historical source identity (N, N-r2, …); never renamed."""
     v = v or load()
-    if v["source"]["id"] == source_id:
-        return dict(v["source"])
-    for pin in v.get("commission_sources", {}).values():
-        if pin["id"] == source_id:
-            return dict(pin)
-    raise VersionError(f"no source pin for {source_id}")
+    f = (v.get("foundations") or {}).get(source_id)
+    if f is None:
+        raise VersionError(f"no source pin for {source_id} (VERSIONS.json foundations)")
+    return {"id": source_id, **{k: f[k] for k in ("archive", "archive_sha256", "native_manifest_sha256", "native_files")},
+            **({"source_commit": f["source_commit"]} if f.get("source_commit") else {}),
+            "build_key": f["runtime"]["build_key"], "receipt": f.get("receipt")}
 
 
 def active_release(v=None):

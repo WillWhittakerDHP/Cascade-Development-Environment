@@ -1,4 +1,4 @@
-name: Research Lean (assigned source, fresh research elaboration)
+name: Research Lean (adopted foundation, fresh research elaboration)
 on:
   pull_request:
     branches: [main, 'research/**']
@@ -47,17 +47,21 @@ jobs:
       - name: Select changed research and affected importers
         id: plan
         run: |
-          python3 -I -B scripts/research-lean.py plan --base "$BASE_REF" \
+          extra=()
+          if [ "$FULL_CACHE" = true ]; then extra+=(--full); fi
+          python3 -I -B scripts/research-lean.py plan --base "$BASE_REF" "${extra[@]}" \
             --json-out "$RUNNER_TEMP/research-plan.json" --github-output "$GITHUB_OUTPUT"
+      # The foundation lives where session setup and CascadeLab keep it ($CASCADE_HOME/lab-work/foundations/<id>-…);
+      # the cache key binds source, build key, runtime lock, bundle and profile, so a new adoption never reuses it.
       - name: Restore source-bound foundation and verified runtime resources
         id: foundation-cache
         if: steps.plan.outputs.needs_check == 'true'
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
-            ${{ runner.temp }}/cascade-research/research-foundations
+            ${{ steps.plan.outputs.foundation_dir }}
             ${{ runner.temp }}/cascade-research/runtime-home
-          key: research-foundation-${{ runner.os }}-${{ steps.plan.outputs.cache_key }}-full-${{ env.FULL_CACHE }}
+          key: research-foundation-${{ runner.os }}-${{ steps.plan.outputs.cache_key }}
       - name: Free runner space for the first foundation build
         if: steps.plan.outputs.needs_check == 'true'
         run: |
@@ -75,9 +79,9 @@ jobs:
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
-            ${{ runner.temp }}/cascade-research/research-foundations
+            ${{ steps.plan.outputs.foundation_dir }}
             ${{ runner.temp }}/cascade-research/runtime-home
-          key: research-foundation-${{ runner.os }}-${{ steps.plan.outputs.cache_key }}-full-${{ env.FULL_CACHE }}
+          key: research-foundation-${{ runner.os }}-${{ steps.plan.outputs.cache_key }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

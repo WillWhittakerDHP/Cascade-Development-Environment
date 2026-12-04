@@ -233,9 +233,12 @@ def decl_url(row, ident):
 def sources_registry():
     """Every registered source identity with its pinned archive (historical names kept)."""
     v = C.versions()
-    regs = {v["source"]["id"]: v["source"]}
-    for pin in v.get("commission_sources", {}).values():
-        regs[pin["id"]] = pin
+    if "foundations" in v:      # VERSIONS.json schema 2: each foundation registered once
+        regs = {fid: {"id": fid, **f} for fid, f in v["foundations"].items()}
+    else:                       # schema 1 (a snapshot from before the registry)
+        regs = {v["source"]["id"]: v["source"]}
+        for pin in v.get("commission_sources", {}).values():
+            regs[pin["id"]] = pin
     rel = {r["source"]: ver for ver, r in v["cascade"]["releases"].items()}
     return regs, rel
 
