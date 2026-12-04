@@ -20,7 +20,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from mcp.types import ToolAnnotations
 
-from . import core as C, inspect as I, lessons as LS, library as L, oauth as O, research as R
+from . import core as C, inspect as I, lessons as LS, library as L, oauth as O, release as RL, research as R
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -1066,6 +1066,7 @@ LIBRARY_REST = L.register(mcp, me, RO)
 # ---------------------------------------------------------------- CascadeLessons (lessons.py; its own service)
 
 LESSONS_REST = LS.register(mcp, me, RO)
+RELEASE_REST = RL.register(mcp, me, RO)
 
 
 # ---------------------------------------------------------------- the request-id rule, on every tool that takes one
@@ -1147,6 +1148,7 @@ REST = {
 }
 REST.update(LIBRARY_REST)
 REST.update(LESSONS_REST)
+REST.update(RELEASE_REST)
 
 
 async def rest(request: Request):
