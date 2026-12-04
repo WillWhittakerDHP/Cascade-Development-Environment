@@ -144,8 +144,15 @@ res = fm_of(h["id"]).get("resolution", {}) if r["ok"] else {}
 ok(r["ok"] and res.get("examined") is False and res.get("reviews_failing") == ["004-B3-A21-critic-1"],
    "settled without claiming a conclusion: allowed, and the failing review is on the record", r)
 
-# --- an ordinary settlement revised after the fact stays settled, marked
-r = call("/relate", {"id": q1["id"], "relation": "relates", "target": d["id"], "commission": "B3-A14",
+# --- harmless links don't revise: what a record supports, answers or relates to isn't what it claims
+x = rec("Another decision", kind="decision")
+for rel in ("relates", "supports", "answers", "refines"):
+    r = call("/relate", {"id": q1["id"], "relation": rel, "target": x["id"], "commission": "B3-A14",
+                         "participant_id": "lead"})
+    fm = fm_of(q1["id"])
+    ok(r["ok"] and fm["state"] == "settled" and not fm["resolution"].get("revised_since"), f"adding `{rel}` is harmless", fm)
+# --- an ordinary settlement whose dependencies change stays settled, marked
+r = call("/relate", {"id": q1["id"], "relation": "depends_on", "target": d["id"], "commission": "B3-A14",
                      "participant_id": "lead"})
 fm = fm_of(q1["id"])
 ok(r["ok"] and fm["state"] == "settled" and fm["resolution"].get("revised_since"),

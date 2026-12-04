@@ -53,7 +53,8 @@ RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refin
              "relates")
 FIELDS = ("id", "kind", "grade", "version", "checked_against", "state", "settled_by", "author", "origin", "books",
           "concepts", "lean", "bridge", "relations", "migrated", "resolution")
-REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge", "relations")   # with the body: what a review pins
+REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge")   # with the body and dependencies: what a review pins
+REVISION_RELATIONS = ("depends_on",)   # what the claim rests on; supports, answers, relates… are harmless to it
 PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge")  # plus the body (title + claim)
 ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 REQ_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$")
@@ -1035,8 +1036,11 @@ VERDICTS = ("stands", "narrowed", "fails")
 
 def revision_of(fm, body):
     """The claim's revision: a digest of what a review is about (body, kind, grade, version, Lean, bridge,
-    relations). State, scope, tags and attribution are not part of it."""
-    return hashlib.sha256(canon({**{k: fm.get(k) for k in REVISION_FIELDS}, "body": body.strip()}).encode()).hexdigest()[:16]
+    dependencies: its depends_on relations). Other relations, state, scope, tags and attribution are not part of it:
+    saying what a record supports, answers or relates to doesn't change what it claims."""
+    deps = sorted({t for r, t, _n in rels(fm) if r in REVISION_RELATIONS})
+    return hashlib.sha256(canon({**{k: fm.get(k) for k in REVISION_FIELDS}, "depends_on": deps,
+                                 "body": body.strip()}).encode()).hexdigest()[:16]
 
 
 def reviews_of(rid):

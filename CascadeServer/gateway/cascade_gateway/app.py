@@ -888,7 +888,7 @@ async def research_settle(id: str, state: str, reason: str, commission: str, par
     conclusion=true claims a CONCLUSION, and the firm rule applies: refused unless `scope` is stated, `evidence`
     names a qualifying draw under this commission (or one it continues), and a review from another commission (not
     this line, nor the record's own) stands or narrows at the record's current revision, with none that fails. A
-    later revision withdraws a conclusion (the record reopens, saying why) and marks an ordinary settlement as
+    later revision (a change to what the record depends on; other links are harmless) withdraws a conclusion (the record reopens, saying why) and marks an ordinary settlement as
     revised since. `commission` (e.g. B3-A14) and `participant_id` are required; the commit records both."""
     body = {"id": id, "state": state, "reason": reason, "settled_by": settled_by, "prompted_by": prompted_by,
             "commission": commission, "participant_id": participant_id, "scope": scope,
