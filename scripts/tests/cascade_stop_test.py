@@ -110,5 +110,14 @@ rc, o, _ = hook({"hook_event_name": "PreCompact", "session_id": "gpt1", "trigger
                  "transcript_path": transcript("gpt.jsonl", "Commission: B3-A-15\n\nA brief written by ChatGPT.")})
 mk = T / "home/stopped/gpt1.json"
 ok(mk.exists() and json.loads(mk.read_text())["commission"] == "B3-A15", "ChatGPT's B3-A-15 is recognized, as B3-A15")
+# 7. The start note comes with the first prompt that names the commission (once per session).
+rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp1", "prompt": "Commission: B9-A99\n\nTest."})
+ctx = (o or {}).get("hookSpecificOutput", {})
+ok(ctx.get("hookEventName") == "UserPromptSubmit" and "B9-A99" in ctx.get("additionalContext", "")
+   and "phase-a-investigator" in ctx.get("additionalContext", ""), "first prompt: the start note, with the phase skill", o)
+rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp1", "prompt": "Commission: B9-A99 again"})
+ok(o is None, "only once per session")
+rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp2", "prompt": "Fix the deploy script."})
+ok(o is None, "a prompt without a commission line: nothing")
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)

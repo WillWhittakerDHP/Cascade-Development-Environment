@@ -158,7 +158,7 @@ lead's session). Work from here only to stop properly:
 Every other tool is refused until a NEW session starts (resuming this one does not clear the stop).{extra}"""
 
 
-def sessionstart(inp):
+def sessionstart(inp, event="SessionStart"):
     cid = commission(inp)
     if not cid:
         sys.exit(0)
@@ -187,8 +187,21 @@ def sessionstart(inp):
             if p:
                 lines.append(f"It continues {p['commission']}: its handoff and {len(p['unread_returns'])} return(s) not "
                              f"yet taken up are in commission_status; mark them with return_mark (taken_up=true).")
-        out({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n".join(lines)}})
+        out({"hookSpecificOutput": {"hookEventName": event, "additionalContext": "\n".join(lines)}})
     sys.exit(0)
+
+
+def first_prompt(inp):
+    """UserPromptSubmit: the session-start note, given on the FIRST prompt that names a commission. At SessionStart
+    the launch prompt is not in the transcript yet, so only $CASCADE_COMMISSION can be seen there."""
+    m = CID_LINE.search(inp.get("prompt") or "")
+    seen = STATE / "announced" / re.sub(r"[^A-Za-z0-9_.-]", "_", inp.get("session_id") or "unknown")
+    if not m or inp.get("agent_id") or seen.exists():
+        sys.exit(0)
+    seen.parent.mkdir(parents=True, exist_ok=True)
+    seen.write_text(canonical(m.group(1)))
+    os.environ["CASCADE_COMMISSION"] = canonical(m.group(1))
+    sessionstart(dict(inp, source="startup"), event="UserPromptSubmit")
 
 
 def pretooluse(inp):
@@ -211,5 +224,6 @@ def pretooluse(inp):
 
 if __name__ == "__main__":
     inp = read_input()
-    {"PreCompact": precompact, "SessionStart": sessionstart, "PreToolUse": pretooluse}.get(
+    {"PreCompact": precompact, "SessionStart": sessionstart, "PreToolUse": pretooluse,
+     "UserPromptSubmit": first_prompt}.get(
         inp.get("hook_event_name") or (sys.argv[1] if len(sys.argv) > 1 else ""), lambda _: sys.exit(0))(inp)
