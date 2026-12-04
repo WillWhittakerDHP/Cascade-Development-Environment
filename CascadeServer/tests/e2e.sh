@@ -3,10 +3,18 @@
 #   e2e.sh [STEP...]   steps: auth commission ws check snippet probe beam lab decl bank research concurrency cleanup
 #   (research is read-only against the live memory: it never commits a record)
 set -uo pipefail
+# e2e holds the deploy lock for its whole run (notes E-1): a deploy started meanwhile is refused instead of
+# restarting the gateway under the tests, and e2e is refused while a deploy runs.
+exec 9>"${CASCADE_DEPLOY_LOCK:-/run/cascade-deploy.lock}"
+flock -n 9 || { echo "refused: a deploy (or another e2e run) holds the deploy lock; see apply.sh --log" >&2; exit 3; }
 TOKF=/root/.cascade-e2e-token; U=http://127.0.0.1:8471
 grep -q '^cgw_' $TOKF 2>/dev/null || cascade-admin token create e2e-test research,bank | grep '^cgw_' > $TOKF; chmod 600 $TOKF
-T=$(cat $TOKF); pass=0; fail=0
-api() { curl -sS -m 3600 -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
+# Tokens reach curl through root-only header files (-H @file), never its command line, where `ps` shows them to
+# every user on the host (how te6c0d66b and t9cb170cd were exposed). printf is a builtin, so no argv carries them.
+HD=$(mktemp -d); chmod 700 "$HD"; trap 'rm -rf "$HD"' EXIT
+hf() { printf 'Authorization: Bearer %s\n' "$2" > "$HD/$1"; echo "$HD/$1"; }
+TH=$(hf main "$(cat $TOKF)"); pass=0; fail=0
+api() { curl -sS -m 3600 -H @"$TH" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
 ok() { if [ "$1" = 0 ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2 ${3:-}"; fi; }
 jqok() { python3 -I -c "import json,sys;d=json.load(sys.stdin);sys.exit(0 if ($1) else 1)"; }
 show() { python3 -I -c "import json,sys;d=json.load(sys.stdin);print(json.dumps($1)[:${2:-600}])"; }
@@ -24,12 +32,13 @@ auth)
   c=$(curl -s -o /dev/null -w '%{http_code}' -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "no token → 401 ($c)"
   c=$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer cgw_tdeadbeef_x' -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "forged token → 401 ($c)"
   R=$(cascade-admin token create e2e-research-only research | grep '^cgw_')
-  c=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $R" -H 'Content-Type: application/json' -X POST $U/api/v1/bank_status -d '{}'); [ "$c" = 403 ]; ok $? "research-only token → bank 403 ($c)"
+  c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$(hf r "$R")" -H 'Content-Type: application/json' -X POST $U/api/v1/bank_status -d '{}'); [ "$c" = 403 ]; ok $? "research-only token → bank 403 ($c)"
   tid=$(cascade-admin token list | awk '/e2e-research-only/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null
-  c=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $R" -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "revoked token → 401 ($c)" ;;
+  c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$HD/r" -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "revoked token → 401 ($c)"
+  c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$TH" -H 'Content-Type: application/json' -X POST $U/api/v1/ops_health -d '{}'); [ "$c" = 403 ]; ok $? "research,bank token → ops 403 ($c)" ;;
 commission)
   M=$(cascade-admin token create e2e-commission memory | grep '^cgw_')
-  m() { curl -sS -m 300 -H "Authorization: Bearer $M" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
+  MH=$(hf m "$M"); m() { curl -sS -m 300 -H @"$MH" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
   if m commission_status "{\"commission\":\"$COM\"}" | jqok 'd["ok"]'; then ok 0 "e2e commission $COM already open"
   else m commission_open "{\"commission\":\"$COM\",\"title\":\"Server end-to-end tests (engineering; never research)\",\"text\":\"# Server end-to-end tests\n\nEngineering only: CascadeServer/tests/e2e.sh writes workspaces under this commission as its lead. No research is done or recorded here.\"}" | jqok 'd["ok"]'; ok $? "e2e commission $COM opened"; fi
   api publish '{"workspace":"e2e-unbound-probe","message":"x"}' | jqok '(not d["ok"]) and "commission" in d["error"]'; ok $? "publishing without a commission is refused (informal writes don't need one)"
@@ -96,8 +105,8 @@ EOF
   api bank_draw "{\"families\":3,$BIND,\"purpose\":\"synthetic service test\",\"request_id\":\"$rid\"}" | jqok 'd["result"]["replayed"]'; ok $? "after bank restart, request replays from durable record" ;;
 research)
   M=$(cascade-admin token create e2e-memory memory | grep '^cgw_')
-  m() { curl -sS -m 300 -H "Authorization: Bearer $M" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
-  c=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -X POST $U/api/v1/research_status -d '{}'); [ "$c" = 403 ]; ok $? "research,bank token → memory 403 ($c)"
+  MH=$(hf m "$M"); m() { curl -sS -m 300 -H @"$MH" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
+  c=$(curl -s -o /dev/null -w '%{http_code}' -H @"$TH" -H 'Content-Type: application/json' -X POST $U/api/v1/research_status -d '{}'); [ "$c" = 403 ]; ok $? "research,bank token → memory 403 ($c)"
   m research_status | jqok 'd["ok"] and d["result"]["valid"]'; ok $? "memory status: record set valid"
   m research_schema | jqok 'd["ok"] and len(d["result"]["kinds"]) == 8'; ok $? "memory schema: eight kinds"
   m research_on '{"concept":"bearer"}' | jqok 'd["ok"] and d["result"]["depth"] == "orient" and len(json.dumps(d)) < 12000'; ok $? "memory orientation is compact"

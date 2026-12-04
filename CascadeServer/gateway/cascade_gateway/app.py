@@ -20,7 +20,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from mcp.types import ToolAnnotations
 
-from . import core as C, inspect as I, lessons as LS, library as L, oauth as O, release as RL, research as R
+from . import core as C, inspect as I, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -45,7 +45,7 @@ def tool_scope(name: str) -> str:
     """The permission a tool needs (as its operation checks it), for the capability report."""
     for prefix, scope in (("bank_", "bank"), ("retrieve_draw", "bank"), ("inspect_sampling", "bank"),
                           ("research_", "memory"), ("commission_", "memory"), ("participant_", "memory"),
-                          ("handoff_", "memory"), ("return_", "memory"), ("library_", "library"), ("lesson_", "lessons"),
+                          ("handoff_", "memory"), ("return_", "memory"), ("library_", "library"), ("lesson_", "lessons"), ("ops_", "ops"),
                           ("source_", "source"), ("fetch", "inspect"), ("lab_status", "any"),
                           ("lab", "experiment"), ("python_script", "experiment"), ("experiment_", "experiment"),
                           ("job_cancel", "lean"), ("search", "inspect"), ("inspect_definition", "inspect"),
@@ -1066,6 +1066,7 @@ LIBRARY_REST = L.register(mcp, me, RO)
 # ---------------------------------------------------------------- CascadeLessons (lessons.py; its own service)
 
 LESSONS_REST = LS.register(mcp, me, RO)
+OPS_REST = OPS.register(mcp, me, RO)
 RELEASE_REST = RL.register(mcp, me, RO)
 
 
@@ -1148,6 +1149,7 @@ REST = {
 }
 REST.update(LIBRARY_REST)
 REST.update(LESSONS_REST)
+REST.update(OPS_REST)
 REST.update(RELEASE_REST)
 
 

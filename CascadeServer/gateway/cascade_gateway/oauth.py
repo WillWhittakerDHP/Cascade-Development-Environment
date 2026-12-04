@@ -259,6 +259,8 @@ async def authorize_post(request: Request):
     if not granted:
         return _page(form["req"], client, r["redirect_uri"], granted, "Choose at least one permission.")
     rec["used_at"] = now; rec["used_by"] = client["client_name"]
+    if rec.get("ops"):                     # added by the server-made code, never by the page (item 0a)
+        granted = sorted(set(granted) | {"ops"})
     authz = secrets.token_urlsafe(32)
     d["codes"][_h(authz)] = {"client_id": r["client_id"], "redirect_uri": r["redirect_uri"], "challenge": r["challenge"],
                              "scopes": granted, "resource": r.get("resource"), "expires_at": now + CODE_TTL,
@@ -341,15 +343,17 @@ async def revoke(request: Request):
 
 # ------------------------------------------------------------------------------------- admin helpers
 
-def new_connect_code(minutes=15, note="", owner=False):
+def new_connect_code(minutes=15, note="", owner=False, ops=False):
     """owner=True: the connection approved with this code is the Owner's (design #79 §1): its tokens carry Owner
-    rights over MCP. Issue such a code only for the Owner's own client."""
+    rights over MCP. Issue such a code only for the Owner's own client.
+    ops=True: the connection also gets the `ops` permission (server operations, item 0a), which the approval page
+    never offers: only a code made on the server can add it."""
     alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     raw = "".join(secrets.choice(alphabet) for _ in range(12))
     d = _load()
     d["connect_codes"] = {k: v for k, v in d["connect_codes"].items() if v["expires_at"] > time.time() - 86400}
     d["connect_codes"][_h(raw)] = {"created_at": time.time(), "expires_at": time.time() + 60 * minutes, "note": note,
-                                   "owner": bool(owner)}
+                                   "owner": bool(owner), "ops": bool(ops)}
     _save(d)
     return "-".join(raw[i:i + 4] for i in range(0, 12, 4))
 

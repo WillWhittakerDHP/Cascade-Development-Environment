@@ -522,6 +522,25 @@ def tokens(s):
     return [t for t in re.findall(r"[a-z0-9][a-z0-9'_-]*", s.lower()) if len(t) > 1]
 
 
+def lean_matches(fm, query):
+    """Return matching attached declaration names, preferring an exact qualified or leaf name.
+
+    These are record citations, not assertions that the declarations exist in the active build.
+    """
+    q = query.strip().lower()
+    if not q:
+        return []
+    return sorted({x["decl"] for x in fm.get("lean") or []
+                   if isinstance(x, dict) and isinstance(x.get("decl"), str)
+                   and q in x["decl"].lower()})
+
+
+def lean_match_score(fm, query):
+    q = query.strip().lower()
+    hits = lean_matches(fm, query)
+    return max((14 if q in (n.lower(), n.lower().rsplit(".", 1)[-1]) else 6 for n in hits), default=0)
+
+
 def match(rid, r, f):
     fm = r["fm"]
     for k in ("kind", "grade", "state", "version"):
@@ -559,7 +578,7 @@ def search(b, recs=None):
             hits.append((0, rid)); continue
         title, text = title_of(body).lower(), body.lower()
         cons = " ".join(fm.get("concepts") or []).lower()
-        sc = 0.0
+        sc = lean_match_score(fm, q)
         for t in qt:
             sc += 5 * (t in cons.split() or any(t in c.split() for c in fm.get("concepts") or [])) \
                 + 3 * (t in title) + min(text.count(t), 5) + 2 * (t in rid)
@@ -576,6 +595,9 @@ def search(b, recs=None):
         if qt:
             s["score"] = round(sc, 1)
             s["excerpt"] = excerpt(recs[rid]["body"], qt)
+            cited = lean_matches(recs[rid]["fm"], q)
+            if cited:
+                s["matched_lean"] = cited
         out.append(s)
     return {"active_release": active, "count": len(hits), "results": out}
 
@@ -629,7 +651,7 @@ KIND_ORDER = ("finding", "objection", "hypothesis", "question", "opportunity", "
 
 
 def rank(query, recs, concept=None):
-    """(score, id) for every record bearing on `query`: concept tags, title, body and id, one scale. Matches
+    """(score, id) for every record bearing on `query`: concept tags, title, body, id and attached declaration names, one scale. Matches
     of every query word count for more than repeated mentions of one; records many matched records point to get a
     small lift. Newer, formal or settled records get no preference."""
     qt = tokens(query)
@@ -642,7 +664,7 @@ def rank(query, recs, concept=None):
         fm, body = r["fm"], r["body"]
         cons = [x.lower() for x in fm.get("concepts") or []]
         title, text = title_of(body).lower(), body.lower()
-        sc = 8.0 * (c in cons) + sum(3.0 * any(t in x.split() for x in cons) for t in qt)
+        sc = lean_match_score(fm, query) + 8.0 * (c in cons) + sum(3.0 * any(t in x.split() for x in cons) for t in qt)
         sc += sum(3.0 * (t in title) + min(text.count(t), 6) * 0.5 + 1.0 * (t in rid) for t in qt)
         if len(qt) > 1 and phrase in text:
             sc += 5

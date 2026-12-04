@@ -105,6 +105,27 @@ ok(not call("/on", {"concept": "state", "depth": "summary"})["ok"], "depth is or
 # ranking: tags, title and text on one scale; no recency or grade preference
 r = call("/on", {"concept": "merge refinement", "depth": "full", "limit": 200})
 ok(r["matched"] > 0, "multiword queries match")
+# A declaration cited only in formal metadata must remain independently discoverable.
+# The declaration/build strings below are synthetic retrieval fixtures, not proof claims.
+decl = "Fixture.Retention.summary_suffices_iff"
+fixture = call("/create", {"kind": "finding", "title": "An operational instrument",
+                           "claim": "A synthetic theorem citation for retrieval testing.",
+                           "origin": "retrieval test", "grade": "formal",
+                           "lean": [{"decl": decl, "build": "fixture-build"}]})
+assert fixture["ok"], fixture
+fid = fixture["id"]
+for query in ("summary_suffices_iff", decl, "SUFFICES_IFF"):
+    found = call("/search", {"query": query, "kind": "finding"})
+    ok(found["ok"] and bool(found["results"]) and found["results"][0]["id"] == fid
+       and found["results"][0]["matched_lean"] == [decl],
+       f"search retrieves and identifies cited declaration for {query}")
+    oriented = call("/on", {"concept": query, "depth": "full"})
+    ok(oriented["ok"] and any(x["id"] == fid for x in oriented["by_kind"].get("finding", [])),
+       f"concept retrieval includes attached declaration for {query}")
+ok(not call("/search", {"query": "summary_suffices_iff", "kind": "obligation"})["results"],
+   "declaration matching respects kind filters")
+ok(not call("/search", {"query": "fixture-build"})["results"],
+   "build identifiers are not accidentally indexed as declarations")
 srv.shutdown()
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)
