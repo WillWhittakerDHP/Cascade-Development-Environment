@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# cascade-library — the Owner's administration of CascadeLibrary (run as cascadeadmin; uses sudo).
+#   cascade-library status
+#   cascade-library ingest SRC-#### FILE        hold a text (PDF or UTF-8) in the restricted store; extracts pages
+#   cascade-library withdraw SRC-#### REASON    stop holding a text (moved aside, not deleted)
+#   cascade-library delivery SRC-#### PASSAGES SNIPPETS "BASIS"
+#        PASSAGES: none | owner | commissioned-investigators | any-authenticated   SNIPPETS: none | same-as-passages
+#   cascade-library get SRC-####                the source record
+# These calls act as the Owner. Holding and delivering are separate decisions: ingesting never widens delivery.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+SOCK=/run/cascade-library/library.sock; ROOT=/srv/cascade-library
+who="admin:${SUDO_USER:-root}"
+call() {  # call METHOD PATH JSON
+  python3 -I - "$1" "$2" "$3" "$who" "$SOCK" <<'PY'
+import json, socket, sys
+m, p, body, who, sock = sys.argv[1:6]
+b = json.loads(body or "{}"); b["_caller"] = {"principal": who, "scopes": ["admin"], "owner": True}
+raw = json.dumps(b).encode()
+s = socket.socket(socket.AF_UNIX); s.settimeout(900); s.connect(sock)
+s.sendall(f"{m} {p} HTTP/1.1\r\nHost: l\r\nContent-Type: application/json\r\nContent-Length: {len(raw)}\r\nConnection: close\r\n\r\n".encode() + raw)
+d = b""
+while (c := s.recv(65536)): d += c
+r = json.loads(d.split(b"\r\n\r\n", 1)[1]); print(json.dumps(r, indent=1, ensure_ascii=False)); sys.exit(0 if r.get("ok") else 1)
+PY
+}
+j() { python3 -I -c 'import json,sys; print(json.dumps(dict(zip(sys.argv[1::2], sys.argv[2::2]))))' "$@"; }
+case "${1:-status}" in
+  status) call GET /status '' ;;
+  ingest)
+    [ $# -eq 3 ] && [ -f "$3" ] && [ ! -L "$3" ] || { echo "ingest SRC-#### FILE" >&2; exit 2; }
+    name="$(date -u +%Y%m%dT%H%M%SZ)-$2.bin"
+    install -m 600 -o cascade-library -g cascade-library "$3" "$ROOT/inbox/$name"
+    call POST /ingest "$(j source "$2" filename "$name")" ;;
+  withdraw) [ $# -eq 3 ] || { echo "withdraw SRC-#### REASON" >&2; exit 2; }; call POST /withdraw "$(j source "$2" reason "$3")" ;;
+  delivery)
+    [ $# -eq 5 ] || { echo 'delivery SRC-#### PASSAGES SNIPPETS "BASIS"' >&2; exit 2; }
+    call POST /register "$(python3 -I -c 'import json,sys; print(json.dumps({"record_type":"delivery","participant_id":"owner","record":{"source":sys.argv[1],"passages":sys.argv[2],"snippets":sys.argv[3],"basis":sys.argv[4]}}))' "$2" "$3" "$4" "$5")" ;;
+  get) call POST /query "$(python3 -I -c 'import json,sys; print(json.dumps({"ids":[sys.argv[1]]}))' "$2")" ;;
+  *) sed -n 2,9p "$0"; exit 2 ;;
+esac

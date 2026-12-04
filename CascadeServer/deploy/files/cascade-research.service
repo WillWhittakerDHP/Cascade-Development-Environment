@@ -1,0 +1,33 @@
+[Unit]
+Description=Cascade research memory (CascadeResearch; Unix socket only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=cascade-research
+Group=cascade-researchclient
+EnvironmentFile=/etc/cascade/research.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+RuntimeDirectory=cascade-research
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/python3 -I -B /opt/cascade/research/cascade_research_service.py
+Restart=always
+RestartSec=3
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/srv/cascade-research
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+# Network only for git over SSH to GitHub (fetch/push of the record branch). It never listens on TCP.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

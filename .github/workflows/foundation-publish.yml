@@ -1,0 +1,55 @@
+name: Build and publish a foundation's runtime bundle (release job)
+# Push to release/foundation/<ID> with sources/<ID>/ (archive, NATIVE_MANIFEST.sha256, SHA256SUMS) and a staged
+# CascadeRuntime/locks/<ID>.json. Builds everything from official sources, checks it, pins it, and publishes the
+# immutable release cascade-<ID>-foundation-1. Registration in VERSIONS.json is a separate, reviewed PR.
+on:
+  push:
+    branches: ['release/foundation/**']
+permissions:
+  contents: write
+concurrency:
+  group: foundation-publish-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Foundation id, paths, build space, sandbox for lake check
+        run: |
+          id="${GITHUB_REF_NAME#release/foundation/}"
+          [[ "$id" =~ ^[A-Za-z0-9][A-Za-z0-9.+-]{0,63}$ ]] || { echo "bad foundation id $id" >&2; exit 2; }
+          echo "FID=$id" >> "$GITHUB_ENV"
+          echo "TAG=cascade-$id-foundation-1" >> "$GITHUB_ENV"
+          echo "CASCADE_HOME=$RUNNER_TEMP/foundation-$id" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/foundation-$id-assets" >> "$GITHUB_ENV"
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo apt-get install -y -qq bubblewrap zstd >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          df -h "$RUNNER_TEMP" | tail -1; free -g | head -2; nproc
+      - name: Refuse to replace a published release
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release $TAG exists; published artifacts are immutable" >&2; exit 1; fi
+      - name: Build, check, pack and pin
+        run: |
+          a=$(ls sources/$FID/*.zip); (cd sources/$FID && sha256sum -c SHA256SUMS)
+          python3 -I -B scripts/publish-foundation.py "$FID" "$a" "CascadeRuntime/locks/$FID.json" "$OUT" "$TAG"
+      - name: Publish
+        run: |
+          gh release create "$TAG" "$OUT"/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Cascade $FID foundation runtime bundle" \
+            --notes "Runtime resources for foundation $FID (Lean, packages, Mathlib cache, dependency closure, compiled build), built from the exact source in sources/$FID by scripts/publish-foundation.py. FOUNDATION_RECEIPT.json records every step, including a fresh compile and lake check. Not an adoption: registration in VERSIONS.json and active_release are the Owner's."
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: foundation-metadata
+          path: |
+            ${{ env.OUT }}/BUNDLE.json
+            ${{ env.OUT }}/*.json
+          if-no-files-found: warn

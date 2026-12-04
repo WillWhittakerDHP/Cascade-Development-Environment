@@ -1,0 +1,505 @@
+{
+ "NOTICE": "SYNTHETIC TEST LEDGER — synthetic cases only; this is NOT the real Gen 9 ledger and none of its draws, exposures or reconciliations concern real cases",
+ "schema": "CASCADELAB-BANK-SNAPSHOT-1",
+ "exported_by": "CascadeLab-1.1.0",
+ "exported_at": "2026-12-04T01:52:54.995332Z",
+ "kind": "SYNTHETIC",
+ "ledger_id": "d30d81da8c3c4769b635f1723ff6835c",
+ "branch": "main",
+ "base": null,
+ "identities": {
+  "archive_sha256": null,
+  "frozen_collection_sha256": "4f8e500527fbf0f9f929fa2b559022d79c2c5f2ef32262731504f163fda55cd8",
+  "sampler_sha256": "9f354e50d96046e40fa21a3784a70eb8e27444950676e3d88694a550ec621701",
+  "tests_sha256": "90102771c32ba82e2e7cc606e0f0d1f05b77042244074e74946728717818053e",
+  "synthetic_n_cases": 30
+ },
+ "head": "4c7aa3f32c5a05eaaf9cba5d69874b0a7c58ff8814848d2e6b1a0d32398ca814",
+ "seq": 11,
+ "unresolved": [
+  {
+   "item": "synthetic unresolved history",
+   "status": "unresolved",
+   "detail": "test"
+  }
+ ],
+ "ledger": {
+  "schema": "CASCADELAB-BANK-LEDGER-2",
+  "lab_created": "CascadeLab-1.1.0",
+  "ledger_id": "d30d81da8c3c4769b635f1723ff6835c",
+  "kind": "SYNTHETIC",
+  "created_at": "2026-12-04T01:52:54.323690Z",
+  "archive_sha256": null,
+  "frozen_collection_sha256": "4f8e500527fbf0f9f929fa2b559022d79c2c5f2ef32262731504f163fda55cd8",
+  "sampler_sha256": "9f354e50d96046e40fa21a3784a70eb8e27444950676e3d88694a550ec621701",
+  "tests_sha256": "90102771c32ba82e2e7cc606e0f0d1f05b77042244074e74946728717818053e",
+  "synthetic_n_cases": 30,
+  "branch": "main",
+  "events": [
+   {
+    "seq": 0,
+    "prev": "1fc4f5e907d6e6ef1715848b2aa5f34dc7da5366aec25a512794e52ed170eb8c",
+    "at": "2026-12-04T01:52:54.384266Z",
+    "event": "init_synthetic",
+    "branch": "main",
+    "collection_sha256": "4f8e500527fbf0f9f929fa2b559022d79c2c5f2ef32262731504f163fda55cd8",
+    "validate_exit": 0,
+    "hash": "d3dbfcde92916ce4e870ce62bd9893155f5a7e0619ba546c29cc63081819b8df"
+   },
+   {
+    "seq": 1,
+    "prev": "d3dbfcde92916ce4e870ce62bd9893155f5a7e0619ba546c29cc63081819b8df",
+    "at": "2026-12-04T01:52:54.436127Z",
+    "event": "add_case",
+    "branch": "main",
+    "collection_sha256": "f87de80ff597a180dcb61749db97a6fd2751fe1a00992ed2b1bdea70524b578f",
+    "journal_id": "d99d326c034e4f43846285d0fa4a159c",
+    "exit": 0,
+    "stderr": "",
+    "case_id": "SYN-30",
+    "family": "syn-family-15",
+    "kind": "new family",
+    "corrects": null,
+    "original_sha256": "141f0e80847caff819a3a9fbd49316656e490debb7e277f09a729402c164375e",
+    "fields": [
+     "domains",
+     "family",
+     "id"
+    ],
+    "participant_id": "author-1",
+    "hash": "d764cecb40fc571643a4a7ed663e98fc2ee37bd22811f06b4b470549a5936ab0"
+   },
+   {
+    "seq": 2,
+    "prev": "d764cecb40fc571643a4a7ed663e98fc2ee37bd22811f06b4b470549a5936ab0",
+    "at": "2026-12-04T01:52:54.518437Z",
+    "event": "open_case",
+    "branch": "main",
+    "collection_sha256": "d91346d688414d1f98396f28ebb46582ebffa6297bbc3a73deafbb1e2fce5b7e",
+    "journal_id": "16609501e9cd4b1bb0c5c9ecaa0c4afb",
+    "exit": 0,
+    "stderr": "",
+    "case_id": "SYN-30",
+    "family": "syn-family-15",
+    "reason": "authored by author-1",
+    "commission": "case-authoring",
+    "participant_id": "author-1",
+    "shown_file": "opened/case-SYN-30-428664d52445.json",
+    "shown_sha256": "428664d52445e5a1ecf3174cb69a53f5dc9df3040ed1615ad113aab52390f95c",
+    "hash": "89cb0c330a61a2ed52829f72e32ca1540bc25558b879fd5787a1685a82090b8c"
+   },
+   {
+    "seq": 3,
+    "prev": "89cb0c330a61a2ed52829f72e32ca1540bc25558b879fd5787a1685a82090b8c",
+    "at": "2026-12-04T01:52:54.596447Z",
+    "event": "open_case",
+    "branch": "main",
+    "collection_sha256": "b7b7a8b123076f4064beb3ac8216eeea5886e323a3a1d0f90ad0d24175b2ff8b",
+    "journal_id": "eb8f94d8d955452092bf17f187c00382",
+    "exit": 0,
+    "stderr": "",
+    "case_id": "SYN-3",
+    "family": "syn-family-1",
+    "reason": "regression",
+    "commission": null,
+    "participant_id": "reader-1",
+    "shown_file": "opened/case-SYN-3-379820d77b2f.json",
+    "shown_sha256": "379820d77b2f466b684ec46ce55deb6252bc7f82aa02211f2a570841834cdadd",
+    "hash": "62707e2d1d9a5b09a66599e780a8346b91cd395d12c9164861d7320bdb2c294b"
+   },
+   {
+    "seq": 4,
+    "prev": "62707e2d1d9a5b09a66599e780a8346b91cd395d12c9164861d7320bdb2c294b",
+    "at": "2026-12-04T01:52:54.692723Z",
+    "event": "open_case",
+    "branch": "main",
+    "collection_sha256": "f8f979818a1dec69df55839e5ae4e5a8fb4775b1c753624a7d4e8ef5d3761222",
+    "journal_id": "185240e949d9492b962052cfe4e351e7",
+    "exit": 0,
+    "stderr": "",
+    "case_id": "SYN-7",
+    "family": "syn-family-3",
+    "reason": "comparison",
+    "commission": "OLD-C",
+    "participant_id": "reader-1",
+    "shown_file": "opened/case-SYN-7-38069fc4137a.json",
+    "shown_sha256": "38069fc4137a319c417eef8faef873ae101d047ad73dec50a90f732649133b7a",
+    "hash": "10c2e056b1a09c442a7d48dab340076459a6dbf4027275489cbc87d71b739d76"
+   },
+   {
+    "seq": 5,
+    "prev": "10c2e056b1a09c442a7d48dab340076459a6dbf4027275489cbc87d71b739d76",
+    "at": "2026-12-04T01:52:54.795801Z",
+    "event": "note_use",
+    "branch": "main",
+    "collection_sha256": "867dda59ccc93aa11dc83755ada0d671ec13c7f30e75ffc67c039ff1fb002fb1",
+    "journal_id": "aa1419f8edb2485cba405afe5df71d36",
+    "exit": 0,
+    "stderr": "",
+    "case_id": "SYN-9",
+    "family": "syn-family-4",
+    "commission": "OLD-C",
+    "purpose": "seen in another investigation",
+    "reference": null,
+    "participant_id": "reader-2",
+    "hash": "f24427bc0d07442ea4570bb3191672919a44aa50142f4bfffd5ec7ed48695b76"
+   },
+   {
+    "seq": 6,
+    "prev": "f24427bc0d07442ea4570bb3191672919a44aa50142f4bfffd5ec7ed48695b76",
+    "at": "2026-12-04T01:52:54.850487Z",
+    "event": "preregister",
+    "branch": "main",
+    "collection_sha256": "867dda59ccc93aa11dc83755ada0d671ec13c7f30e75ffc67c039ff1fb002fb1",
+    "prereg_id": "old-draw-0001",
+    "file_sha256": "88103eafcddd3315b38e5fe586bec16faf2996942aff2789b329303e852c2506",
+    "stored": "prereg/old-draw-0001.json",
+    "batch_id": "old-draw-0001",
+    "kind": "evaluation",
+    "role": "investigator",
+    "participant_id": "lead-1",
+    "commission": "OLD-C",
+    "purpose": "1.1.0 fixture draw",
+    "repair_of": null,
+    "regressions": [],
+    "hash": "fa450482429f3b081b46ef71a5bcc2d820b91cd01a49229d71252f2d7f2051d9"
+   },
+   {
+    "seq": 7,
+    "prev": "fa450482429f3b081b46ef71a5bcc2d820b91cd01a49229d71252f2d7f2051d9",
+    "at": "2026-12-04T01:52:54.921754Z",
+    "event": "select",
+    "branch": "main",
+    "collection_sha256": "761592cbd48e3c6c08dc4522bb1be8b69095331aa1080fc295982bceb087425e",
+    "journal_id": "fd81d9dc6d5d4923a7bf4a52f74242d5",
+    "prereg_id": "old-draw-0001",
+    "batch": "old-draw-0001",
+    "exit": 0,
+    "stderr": "",
+    "selected": [
+     {
+      "id": "SYN-19",
+      "family": "syn-family-9",
+      "original_sha256": "f9ff1faa6142c2f828b7bd70d40dce9f9000662fc1bc1a1c79e0d2b699b9f108",
+      "domains": [
+       "fire"
+      ],
+      "scale": "component",
+      "complexity": "simple",
+      "difficulty": "easy",
+      "slot": "s1-fire"
+     },
+     {
+      "id": "SYN-5",
+      "family": "syn-family-2",
+      "original_sha256": "011066011004207b69b1be69a921c8a989ac09efdc2fabd56eb3927990b19e80",
+      "domains": [
+       "water"
+      ],
+      "scale": "component",
+      "complexity": "simple",
+      "difficulty": "easy",
+      "slot": "s2-water"
+     },
+     {
+      "id": "SYN-28",
+      "family": "syn-family-14",
+      "original_sha256": "a9da8e7119b7361e73afc1d28b07ba0ef9fb4a04ceee7178d736dd17750b5528",
+      "domains": [
+       "air"
+      ],
+      "scale": "component",
+      "complexity": "simple",
+      "difficulty": "easy",
+      "slot": "s3-air"
+     }
+    ],
+    "collection_before_sha256": "867dda59ccc93aa11dc83755ada0d671ec13c7f30e75ffc67c039ff1fb002fb1",
+    "label": "exploratory",
+    "rule_sha256": "f828a8ade85a02e842b48d8148d0a522ce26b29ae7d9ef2d49156b9c41c7b41a",
+    "role": "investigator",
+    "participant_id": "lead-1",
+    "kind": "evaluation",
+    "repair_of": null,
+    "discovery_exposure_accepted": false,
+    "hash": "62184dde962a4c8662c7416c7f69e5d4f48bdac0d7ee4e5d71b1045ce9fddf33"
+   },
+   {
+    "seq": 8,
+    "prev": "62184dde962a4c8662c7416c7f69e5d4f48bdac0d7ee4e5d71b1045ce9fddf33",
+    "at": "2026-12-04T01:52:54.985513Z",
+    "event": "open_batch",
+    "branch": "main",
+    "collection_sha256": "1c76c1c2c87d8b64a3d1bcdb3307909ce39001422b948fcc10e2091bc81f705a",
+    "journal_id": "df40331753604ec389174fc978ef37b2",
+    "batch": "old-draw-0001",
+    "exit": 0,
+    "stderr": "",
+    "opened_file": "opened/old-draw-0001.json",
+    "stdout_sha256": "7b844ddf50df4c7d7393b69660e4683abb1dcf263b1ddf413d31774e7e8407ce",
+    "participant_id": "lead-1",
+    "hash": "56a56033b289512520cc042376287683f018fb12c271c725951bd73788e08983"
+   },
+   {
+    "seq": 9,
+    "prev": "56a56033b289512520cc042376287683f018fb12c271c725951bd73788e08983",
+    "at": "2026-12-04T01:52:54.988448Z",
+    "event": "reader_packet",
+    "branch": "main",
+    "collection_sha256": "1c76c1c2c87d8b64a3d1bcdb3307909ce39001422b948fcc10e2091bc81f705a",
+    "batch": "old-draw-0001",
+    "participant_id": "lead-1",
+    "packet_sha256": "17beb456ef3ac3607bd16aa9efb04ea443e3724a288bd9c758d5721b8e8f57db",
+    "questions_sha256": "108e9a4c3ac3d15723b66b7451abfc4b611c146195974bc0662ff8aad1707a9d",
+    "case_ids": [
+     "SYN-19",
+     "SYN-5",
+     "SYN-28"
+    ],
+    "prior_formalization_records": [],
+    "hash": "75b5f12b32338a2868c728d886506548f855a512c2dcba897b375d8f8da72c28"
+   },
+   {
+    "seq": 10,
+    "prev": "75b5f12b32338a2868c728d886506548f855a512c2dcba897b375d8f8da72c28",
+    "at": "2026-12-04T01:52:54.990961Z",
+    "event": "flag",
+    "branch": "main",
+    "collection_sha256": "1c76c1c2c87d8b64a3d1bcdb3307909ce39001422b948fcc10e2091bc81f705a",
+    "case_id": "SYN-11",
+    "family": "syn-family-5",
+    "text": "premise unclear",
+    "participant_id": "reader-2",
+    "hash": "ce4ec246feb558168dfb6876294a0752a8dc61d5b5b8d6fba812d113439c8c10"
+   },
+   {
+    "seq": 11,
+    "prev": "ce4ec246feb558168dfb6876294a0752a8dc61d5b5b8d6fba812d113439c8c10",
+    "at": "2026-12-04T01:52:54.993362Z",
+    "event": "handoff",
+    "branch": "main",
+    "collection_sha256": "1c76c1c2c87d8b64a3d1bcdb3307909ce39001422b948fcc10e2091bc81f705a",
+    "note": "authority moves to the copy restored from the snapshot exported now",
+    "hash": "4c7aa3f32c5a05eaaf9cba5d69874b0a7c58ff8814848d2e6b1a0d32398ca814"
+   }
+  ],
+  "NOTICE": "SYNTHETIC TEST LEDGER — synthetic cases only; this is NOT the real Gen 9 ledger and none of its draws, exposures or reconciliations concern real cases",
+  "genesis_sha256": "1fc4f5e907d6e6ef1715848b2aa5f34dc7da5366aec25a512794e52ed170eb8c"
+ },
+ "collection": {
+  "sha256": "1c76c1c2c87d8b64a3d1bcdb3307909ce39001422b948fcc10e2091bc81f705a",
+  "delta": {
+   "format": "sampler-json-indent2",
+   "cases": [
+    {
+     "index": 3,
+     "id": "SYN-3",
+     "key_order": [
+      "id",
+      "family",
+      "original",
+      "domains",
+      "scale",
+      "complexity",
+      "difficulty",
+      "original_sha256",
+      "opened_outside_batches"
+     ],
+     "set": {
+      "opened_outside_batches": [
+       {
+        "at": "2026-12-04T01:52:54.588853+00:00",
+        "reason": "regression"
+       }
+      ]
+     }
+    },
+    {
+     "index": 7,
+     "id": "SYN-7",
+     "key_order": [
+      "id",
+      "family",
+      "original",
+      "domains",
+      "scale",
+      "complexity",
+      "difficulty",
+      "original_sha256",
+      "opened_outside_batches"
+     ],
+     "set": {
+      "opened_outside_batches": [
+       {
+        "at": "2026-12-04T01:52:54.684794+00:00",
+        "reason": "comparison",
+        "commission": "OLD-C",
+        "purpose": "rereading"
+       }
+      ]
+     }
+    },
+    {
+     "index": 9,
+     "id": "SYN-9",
+     "key_order": [
+      "id",
+      "family",
+      "original",
+      "domains",
+      "scale",
+      "complexity",
+      "difficulty",
+      "original_sha256",
+      "usage_notes"
+     ],
+     "set": {
+      "usage_notes": [
+       {
+        "commission": "OLD-C",
+        "purpose": "seen in another investigation"
+       }
+      ]
+     }
+    }
+   ],
+   "batches": [
+    {
+     "id": "old-draw-0001",
+     "kind": "evaluation",
+     "state": "opened",
+     "created_at": "2026-12-04T01:52:54.912877+00:00",
+     "seed": "old-draw-0001",
+     "rule": {
+      "slots": [
+       {
+        "name": "s1-fire",
+        "where": {
+         "domains": [
+          "fire"
+         ]
+        }
+       },
+       {
+        "name": "s2-water",
+        "where": {
+         "domains": [
+          "water"
+         ]
+        }
+       },
+       {
+        "name": "s3-air",
+        "where": {
+         "domains": [
+          "air"
+         ]
+        }
+       }
+      ],
+      "lab_strategy": "stratified by domains",
+      "lab_label": "exploratory: CascadeLab ledger incomplete (synthetic unresolved history)",
+      "lab_role": {
+       "role": "investigator",
+       "participant_id": "lead-1",
+       "purpose": "1.1.0 fixture draw"
+      },
+      "evaluation": {
+       "candidate_sha256": "51eec8679949fd1b34d3eab25b87530e55e2a9022ed20b99760f4224770f7c8b",
+       "frozen_at": "2026-12-04T01:52:54.850487Z",
+       "scope": "as described by the purpose",
+       "capabilities": "see preregistration",
+       "material_change_rule": "see preregistration",
+       "usage_review": {
+        "basis": "CascadeLab ledger exclusions: collection batches and Lab draws",
+        "excluded_families": [
+         "syn-family-1",
+         "syn-family-15",
+         "syn-family-3",
+         "syn-family-4"
+        ]
+       }
+      },
+      "commission": "OLD-C"
+     },
+     "algorithm": "sha256-family-matching-v4-claim-specific",
+     "collection_before_sha256": "867dda59ccc93aa11dc83755ada0d671ec13c7f30e75ffc67c039ff1fb002fb1",
+     "population_sha256": "bbeb50e2973169731a448a7b04ad4771b5181090d1512eb492cac3011d63fb63",
+     "superseded_excluded": [],
+     "selected": [
+      {
+       "id": "SYN-19",
+       "family": "syn-family-9",
+       "original_sha256": "f9ff1faa6142c2f828b7bd70d40dce9f9000662fc1bc1a1c79e0d2b699b9f108",
+       "domains": [
+        "fire"
+       ],
+       "scale": "component",
+       "complexity": "simple",
+       "difficulty": "easy",
+       "slot": "s1-fire"
+      },
+      {
+       "id": "SYN-5",
+       "family": "syn-family-2",
+       "original_sha256": "011066011004207b69b1be69a921c8a989ac09efdc2fabd56eb3927990b19e80",
+       "domains": [
+        "water"
+       ],
+       "scale": "component",
+       "complexity": "simple",
+       "difficulty": "easy",
+       "slot": "s2-water"
+      },
+      {
+       "id": "SYN-28",
+       "family": "syn-family-14",
+       "original_sha256": "a9da8e7119b7361e73afc1d28b07ba0ef9fb4a04ceee7178d736dd17750b5528",
+       "domains": [
+        "air"
+       ],
+       "scale": "component",
+       "complexity": "simple",
+       "difficulty": "easy",
+       "slot": "s3-air"
+      }
+     ],
+     "opened_at": "2026-12-04T01:52:54.974496+00:00"
+    }
+   ],
+   "appended": [
+    {
+     "id": "SYN-30",
+     "sha256": "c5f2aa341186ac1e4c6885955a7649cce63ac439d3c7dd316f15c26a21fd8b5f"
+    }
+   ]
+  }
+ },
+ "prereg_files": {
+  "prereg/old-draw-0001.json": "ewogInByZXJlZ19pZCI6ICJvbGQtZHJhdy0wMDAxIiwKICJiYXRjaF9pZCI6ICJvbGQtZHJhdy0wMDAxIiwKICJjbGFpbSI6ICIoZXhwbG9yYXRvcnkgZHJhdzogbm8gZnJvemVuIGNsYWltIHN1cHBsaWVkKSIsCiAic2NvcGUiOiAiYXMgZGVzY3JpYmVkIGJ5IHRoZSBwdXJwb3NlIiwKICJjYW5kaWRhdGVfc2hhMjU2IjogIjUxZWVjODY3OTk0OWZkMWIzNGQzZWFiMjViODc1MzBlNTVlMmE5MDIyZWQyMGI5OTc2MGY0MjI0NzcwZjdjOGIiLAogImNvdW50ZXJleGFtcGxlX2NyaXRlcmlvbiI6ICJub3Qgc3RhdGVkIChleHBsb3JhdG9yeSkiLAogInJ1bGUiOiB7CiAgInNsb3RzIjogWwogICB7CiAgICAibmFtZSI6ICJzMS1maXJlIiwKICAgICJ3aGVyZSI6IHsKICAgICAiZG9tYWlucyI6IFsKICAgICAgImZpcmUiCiAgICAgXQogICAgfQogICB9LAogICB7CiAgICAibmFtZSI6ICJzMi13YXRlciIsCiAgICAid2hlcmUiOiB7CiAgICAgImRvbWFpbnMiOiBbCiAgICAgICJ3YXRlciIKICAgICBdCiAgICB9CiAgIH0sCiAgIHsKICAgICJuYW1lIjogInMzLWFpciIsCiAgICAid2hlcmUiOiB7CiAgICAgImRvbWFpbnMiOiBbCiAgICAgICJhaXIiCiAgICAgXQogICAgfQogICB9CiAgXSwKICAibGFiX3N0cmF0ZWd5IjogInN0cmF0aWZpZWQgYnkgZG9tYWlucyIKIH0sCiAic2VlZCI6ICJvbGQtZHJhdy0wMDAxIiwKICJraW5kIjogImV2YWx1YXRpb24iLAogImNvbW1pc3Npb24iOiAiT0xELUMiLAogInJvbGUiOiAiaW52ZXN0aWdhdG9yIiwKICJwYXJ0aWNpcGFudF9pZCI6ICJsZWFkLTEiLAogInB1cnBvc2UiOiAiMS4xLjAgZml4dHVyZSBkcmF3Igp9"
+ },
+ "protected": [
+  {
+   "kind": "case_view",
+   "path": "opened/case-SYN-30-428664d52445.json",
+   "sha256": "428664d52445e5a1ecf3174cb69a53f5dc9df3040ed1615ad113aab52390f95c"
+  },
+  {
+   "kind": "case_view",
+   "path": "opened/case-SYN-3-379820d77b2f.json",
+   "sha256": "379820d77b2f466b684ec46ce55deb6252bc7f82aa02211f2a570841834cdadd"
+  },
+  {
+   "kind": "case_view",
+   "path": "opened/case-SYN-7-38069fc4137a.json",
+   "sha256": "38069fc4137a319c417eef8faef873ae101d047ad73dec50a90f732649133b7a"
+  },
+  {
+   "kind": "opened_stage",
+   "path": "opened/old-draw-0001.json",
+   "sha256": "7b844ddf50df4c7d7393b69660e4683abb1dcf263b1ddf413d31774e7e8407ce"
+  }
+ ],
+ "protected_note": "protected artifacts (originals, readings) are NOT in this file; they travel separately at the access level of the bank",
+ "content_sha256": "4fcbe47cf6e33573547673de05f2f875a4db47e8eb4145eecb472a6dc09514ab"
+}

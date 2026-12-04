@@ -5,14 +5,18 @@ Fields: purpose, name, entry (runnable), example (shell, from the Lab root, afte
 CASCADELAB_WORK=...`), expect (substring of stdout), needs (python|lean), inputs/outputs, versions,
 independent (alternative method), bound (cost/limit), lean_boundary, limits.
 """
-from . import LAB_ID
+from . import LAB_ID, foundation
 
-N = "exact N (023f045e…), Lean 4.35.0, Mathlib 56a00585…"
+# "N" in this index names the NATIVE source of whichever foundation is selected (VERSIONS.json adopted by default;
+# `cascadelab --foundation ID`).  The versions string below is filled from that selection.
+_F = foundation.current()
+from .env import expected_lean as _exp  # noqa: E402
+N = f"exact {_F['id']} ({_F['archive_sha256'][:8]}…), Lean {_exp()['version']}, Mathlib {_exp()['mathlib'][:8]}…"
 
 CAPABILITIES = [
     {"purpose": "setup", "name": "One-command start (N + Lean + Mathlib via CascadeRuntime)", "entry": "bin/cascadelab up [--bundle DIR] [--network] [--minimal]",
      "example": None, "expect": None, "needs": "python",
-     "inputs": "INPUTS/ N archive; a CascadeRuntime kit (../CascadeRuntime or $CASCADE_RUNTIME_KIT); its bundles or --network",
+     "inputs": "the selected foundation's archive (VERSIONS.json; standalone: INPUTS/ N archive); a CascadeRuntime kit (../CascadeRuntime or $CASCADE_RUNTIME_KIT); its bundles or --network",
      "outputs": "verified scratch N, verified toolchain, restored caches, readiness report (exit 0 = ready)",
      "versions": "CascadeRuntime 1.0.0 (separately versioned)", "independent": "-", "bound": "offline from bundles ≈2.5 min, 12 GB peak (full); ≈45 s, 5.3 GB (--minimal)",
      "lean_boundary": "cached oleans are accepted by Lake's trace check; N's proofs are not re-checked unless `cascade-runtime provision --fresh` or `verify --replay`",
@@ -68,8 +72,8 @@ CAPABILITIES = [
      "example": "bin/cascadelab lean tests/fixtures/client_smoke.lean", "expect": '"exec_class": "ok"', "needs": "lean",
      "inputs": "any Lean file importing N modules by name (e.g. `import Organization.Correspondence`, `import Cascade.Sufficiency`), kept outside N", "outputs": "exec class, LAB json lines, errors; axioms per declaration from a separate Lab-controlled check (CL-03)", "versions": N,
      "independent": "-", "bound": "timeout", "lean_boundary": "elaboration/kernel of the given file", "limits": "-"},
-    {"purpose": "audit", "name": "N byte verification", "entry": "bin/cascadelab verify-n", "example": "bin/cascadelab verify-n", "expect": '"checked": 374',
-     "needs": "python", "inputs": "scratch N", "outputs": "374 files vs manifest", "versions": N, "independent": "-", "bound": "-",
+    {"purpose": "audit", "name": "N byte verification", "entry": "bin/cascadelab verify-n", "example": "bin/cascadelab verify-n", "expect": f'"checked": {_F["native_files"]}',
+     "needs": "python", "inputs": "scratch source of the selected foundation", "outputs": f"{_F['native_files']} files vs its exact manifest", "versions": N, "independent": "-", "bound": "-",
      "lean_boundary": "-", "limits": "bytes only"},
     {"purpose": "audit", "name": "N README checks (Lab smoke, not closeout)", "entry": "python3 -c 'from cascadelab import nchecks; nchecks.run_all()'",
      "example": None, "expect": None, "needs": "lean", "inputs": "built scratch N", "outputs": "per check exit/time; controls must fail",
@@ -86,6 +90,22 @@ CAPABILITIES = [
      "independent": "-", "bound": "-", "lean_boundary": "-",
      "limits": "the original sampler does every selection and opening; labels never say fresh/unseen; added cases "
                "travel with protected artifacts in snapshots; branches that add cases are not reconciled"},
+    {"purpose": "case bank", "name": "Reference shelf: find cases to think with; scoped reference exposure (1.2)",
+     "entry": "bin/cascadelab bank find \"TOPIC\" --commission C --purpose TEXT · bank open ID --commission C --reason TEXT",
+     "example": "D=$(mktemp -d) && bin/cascadelab bank init-synthetic $D/wd >/dev/null && CASCADELAB_BANK_WD=$D/wd bin/cascadelab bank find synthetic situation --commission DEMO --purpose demo --limit 2",
+     "expect": '"excluded_from"', "needs": "python", "inputs": "a bank working directory or the research server",
+     "outputs": "case IDs + one-line descriptions (recorded); openings excluded only for the participant in the commission",
+     "versions": LAB_ID, "independent": "-", "bound": "-", "lean_boundary": "-",
+     "limits": "searches only families in no unclosed draw and not recorded as reserved; results count as looked at "
+               "(excluded for that participant in that commission); 1.1.0 openings are scoped the same way (1.2.1); authoring and outside uses are noted and exclude nothing"},
+    {"purpose": "case bank", "name": "Sealed claims: blind answers before the claim (1.2)",
+     "entry": "bin/cascadelab bank seal --commission C --claim TEXT · draw … --seal SEAL_ID · answers RID FILE · unseal SEAL_ID RID · amend RID NOTE",
+     "example": "D=$(mktemp -d) && bin/cascadelab bank init-synthetic $D/wd >/dev/null && CASCADELAB_BANK_WD=$D/wd bin/cascadelab bank seal --commission DEMO --claim 'a frozen claim'",
+     "expect": '"seal_id"', "needs": "python", "inputs": "a bank working directory or the research server",
+     "outputs": "seal IDs, answer and unsealing records; `sealed_order` in draw provenance",
+     "versions": LAB_ID, "independent": "-", "bound": "-", "lean_boundary": "-",
+     "limits": "participant IDs are declarations, not authentication; a claim sealed in an isolated branch is unsealed "
+               "in that branch (reconciliation does not carry protected claim files)"},
     {"purpose": "case bank", "name": "Gen 9 working copy + ledger (original sampler)", "entry": "bin/cascadelab bank init|selftest|import-history|prereg|select|open-batch|close-batch|status WD [ARG]",
      "example": "D=$(mktemp -d) && bin/cascadelab bank init-synthetic $D/wd >/dev/null && bin/cascadelab bank status $D/wd", "expect": '"original_unchanged": true', "needs": "python",
      "inputs": "exact companion archive; partial known history", "outputs": "WD/original (read-only), WD/working/collection.json, WD/LEDGER.json",

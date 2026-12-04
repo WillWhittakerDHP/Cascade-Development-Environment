@@ -1,5 +1,7 @@
 # Selecting the Book III foundation
 
+> **Historical setup (December 2–3, 2026).** Since the foundation-selection repair, N-r2 is the adopted foundation in [VERSIONS.json](../../VERSIONS.json) and every ordinary path — session setup, CascadeLab, the research runner and CI — selects it without the steps below; see the [environment guide](../../GUIDANCE/ENVIRONMENT.md). This page records the route used for earlier B3 checks; `research-lean.py --historical B3-A01-patched-runtime` reproduces it. Its commands are unchanged.
+
 Use the [N-r2 lock](FOUNDATION_LOCK.md). A prepared Book III source may import the November 30 assembly for historical reproduction. New research imports the Book III foundation identified here.
 
 The default session and original-N verification still select original N. The research path below explicitly selects locked N-r2 for downstream Book III proofs. The manual setup remains available for reproducing the repairer's tested selection or working from an earlier checkout.

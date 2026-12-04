@@ -117,6 +117,11 @@ def _protected(wd, L):
             out.append({"kind": "history_evidence", "path": e["evidence_file"], "sha256": e["evidence_sha256"]})
         elif e["event"] == "open_case" and e.get("shown_file"):
             out.append({"kind": "case_view", "path": e["shown_file"], "sha256": e["shown_sha256"]})
+        elif e["event"] == "find" and e.get("shown_file"):                       # 1.2.0 reference shelf
+            out.append({"kind": "shelf_view", "path": e["shown_file"], "sha256": e["shown_sha256"]})
+        elif e["event"] in ("seal", "answers", "amend") and e.get("stored"):     # 1.2.0 sealed claims
+            out.append({"kind": {"seal": "sealed_claim", "answers": "answers", "amend": "amendment"}[e["event"]],
+                        "path": e["stored"], "sha256": e["stored_sha256"]})
         elif e["event"] == "migrated_from_v1":
             out.append({"kind": "v1_ledger", "path": e["v1_file"], "sha256": e["v1_sha256"]})
     seen, uniq = set(), []
