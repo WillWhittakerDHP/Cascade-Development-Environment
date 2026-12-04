@@ -16,13 +16,18 @@ It separates three things, so that nobody has to reread hundreds of records to l
 """
 from __future__ import annotations
 
-import argparse, difflib, json, re, sys, tomllib
+import argparse, difflib, json, posixpath, re, sys, tomllib
 from pathlib import Path
 
 import yaml
 
 MIGRATED_MARK = "\n---\n\n*Migrated from the earlier register*"
 REL_MAP = {"related": "relates", "requires": "depends_on", "refines": "refines"}
+SYMMETRIC = {"relates"}                     # stored once, on either record
+REPO_URL = "https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/"
+OLD_HOME = "RESEARCH/records"               # where the earlier register's relative links were resolved from
+LINK = re.compile(r"\]\(([^)\s]*)\)")
+SNAPSHOT = None                             # set from --snapshot: permalinks must point at this commit
 
 
 def norm(t: str) -> str:
@@ -66,6 +71,38 @@ def rels(fm):
     return out
 
 
+def permalink_of(old_target: str) -> str | None:
+    """The permalink the migration should have made for a relative link in the earlier register, or None if the
+    target was already absolute (it must then be unchanged)."""
+    if re.match(r"^[a-z][a-z0-9+.-]*:", old_target) or old_target.startswith("#"):
+        return None
+    path, frag = (old_target.split("#", 1) + [""])[:2]
+    resolved = posixpath.normpath(posixpath.join(OLD_HOME, path))
+    return resolved + ("#" + frag if frag else "")
+
+
+def link_target_ok(old_target: str, new_target: str) -> bool:
+    if old_target == new_target:
+        return True
+    want = permalink_of(old_target)
+    if want is None or not new_target.startswith(REPO_URL):
+        return False
+    rev, _, rest = new_target[len(REPO_URL):].partition("/")
+    if SNAPSHOT and not (rev.startswith(SNAPSHOT) or SNAPSHOT.startswith(rev)):
+        return False
+    return bool(re.fullmatch(r"[0-9a-f]{7,40}", rev)) and rest == want
+
+
+def links_only(old_body: str, new_head: str):
+    """(n, bad) if the texts are identical once link targets are set aside: n targets rewritten, bad the rewrites
+    that don't point where the original pointed. None if the text itself differs."""
+    if norm(LINK.sub("]()", old_body)) != norm(LINK.sub("]()", new_head)):
+        return None
+    a, b = LINK.findall(old_body), LINK.findall(new_head)
+    pairs = list(zip(a, b))
+    return sum(x != y for x, y in pairs), [f"{x} → {y}" for x, y in pairs if not link_target_ok(x, y)]
+
+
 def title(body):
     m = re.match(r"#\s+(.+)", body or "")
     return m.group(1).strip() if m else ""
@@ -81,6 +118,11 @@ def compare(oid, o, n, new_by_id):
     # body and title
     if norm(head) == norm(o["body"]):
         body = "identical" if head.strip() == o["body"].strip() else "identical up to whitespace"
+    elif (lk := links_only(o["body"], head)) is not None:
+        n_rw, bad = lk
+        body = f"identical up to link targets ({n_rw} rewritten to permalinks)"
+        if bad:
+            issues.append({"link_retargeted": bad[:12]})
     else:
         ratio = difflib.SequenceMatcher(None, norm(head), norm(o["body"])).ratio()
         body = f"differs (similarity {ratio:.3f})"
@@ -107,7 +149,11 @@ def compare(oid, o, n, new_by_id):
     for k, rel in REL_MAP.items():
         for t in ofm.get(k) or []:
             target = new_id(t)
-            if (rel, target) not in have and not any(t2 == target for _r, t2 in have):
+            back = (rel in SYMMETRIC and target in new_by_id and "fm" in new_by_id[target]
+                    and (rel, new_id(oid)) in set(rels(new_by_id[target]["fm"])))
+            if (rel, target) not in have and back:
+                interp.append({"relation_stored_on_target": f"{k} {t} → {target} {rel} {new_id(oid)}"})
+            elif (rel, target) not in have and not any(t2 == target for _r, t2 in have):
                 issues.append({"relation_missing": f"{k} {t} → {rel} {target}"})
             elif (rel, target) not in have:
                 interp.append({"relation_retyped": f"{k} {t} → {[r for r, t2 in have if t2 == target]}"})
@@ -154,7 +200,10 @@ def reconcile(reg: Path, mem: Path) -> dict:
     return {"register_records": len(old), "memory_records": len(new), "compared": len(rows),
             "missing_in_memory": missing, "memory_only": extra,
             "faithful": sum(r["faithful"] for r in rows), "with_issues": [r for r in rows if not r["faithful"]],
-            "body": {k: sum(1 for r in rows if r["body"].startswith(k)) for k in ("identical", "differs")},
+            "body": {k: sum(1 for r in rows if r["body"].startswith(k))
+                     for k in ("identical up to link targets", "differs")} | {
+                "identical": sum(1 for r in rows if r["body"].startswith("identical")
+                                 and not r["body"].startswith("identical up to link targets"))},
             "kind_changes": dict(sorted(kinds.items(), key=lambda kv: -kv[1])),
             "status_changes": [{"record": r["new"], **x} for r in rows for x in r["interpretation"] if "status" in x],
             "grades": {g: sum(1 for r in rows for x in r["interpretation"] if x.get("grade") == g)
@@ -169,7 +218,8 @@ def markdown(res) -> str:
          + (f" ({', '.join(res['missing_in_memory'])})" if res["missing_in_memory"] else "") + ".",
          f"- Only in the memory: {', '.join(res['memory_only']) or 'none'}.",
          f"- **Transcription faithful (mechanically checked): {res['faithful']} of {res['compared']}.** Bodies identical: "
-         f"{res['body']['identical']}; differing: {res['body']['differs']}.",
+         f"{res['body']['identical']}; identical up to link targets (checked to point where the original pointed): "
+         f"{res['body']['identical up to link targets']}; differing: {res['body']['differs']}.",
          "", "## Interpretive decisions made by the migration (for review, not re-transcription)", "",
          "| original kind → memory kind | records |", "|---|---|"]
     L += [f"| {k} | {v} |" for k, v in res["kind_changes"].items()]
@@ -188,7 +238,10 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("register"); ap.add_argument("memory")
     ap.add_argument("--json"); ap.add_argument("--markdown")
+    ap.add_argument("--snapshot", help="the register's commit: rewritten links must be permalinks at it")
     a = ap.parse_args(argv)
+    global SNAPSHOT
+    SNAPSHOT = a.snapshot
     res = reconcile(Path(a.register), Path(a.memory))
     if a.json:
         Path(a.json).write_text(json.dumps(res, indent=1, ensure_ascii=False))
