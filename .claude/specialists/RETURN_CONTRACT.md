@@ -19,6 +19,7 @@ ARTIFACTS
 - lean_check: <file> → <pass/fail, axioms>
 - bank: <request and draw IDs; case IDs opened; exposure added; or "none">
 - records: <research or library record IDs written; or "none">
+- return: <return_id from return_file>
 - definitions introduced: <any notion you had to define because the release
   lacks it, and how it might differ from the intended one>
 
@@ -34,7 +35,8 @@ FOR THE LEAD
 - **Evidence words mean what they say.** *Proved* means elaborated by `lean_check`, with no `sorryAx` and only the standard axioms. *Computed* means an evaluation on stated inputs. *Argued* means prose. *Supplied* means an assumption someone provided. Beliefs you have not checked go under NOT CHECKED.
 - **The foundation is locked.** Cascade 1.0.0, exactly N-r2 of Books I–II, is never edited. Report a defect with a minimal witness. Never work around one silently.
 - **You review; you don't resolve or adopt.** A specialist's "stands" is one independent review. It is not a resolution: that needs both independent draws and independent review ([Conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)). Specialists never call `workspace_publish`, `bank_retire`, `research_settle` or `research_maintain` with `mark_reviewed`. Adoption is Will's.
-- **Every bank, research and library call carries the commission ID** and your own participant ID (your agent name). If you were given no commission ID, don't draw, open or record anything. Say so in the report.
+- **Every bank, research and library call carries the commission ID and the participant ID the lead issued you** (for example `critic-2`; the lead issues it with `participant_issue`). If you weren't given both, don't draw, open, record or file anything. Say so in your final message.
+- **File before you finish.** Before your final message, file this report with `return_file`: the commission, your participant ID, the request ID of the work reported (`report_request_id`) and the report text. Put the returned `return_id` under ARTIFACTS. A filed return is never edited, and it is held for the next investigator if the lead has stopped. If your own context was compacted during the run, file with `compacted=true` and stop.
 - **Request IDs** use letters, digits, `.`, `_` or `-` only, 6 to 64 characters, for example `b3a14-critic-001`. Reuse the same ID when you retry an interrupted call.
 - **Draws are evidence; openings are reference.** Draw with `bank_draw` when you want independent families. Never redraw for a better answer. When testing a particular claim, write the claim down in your workspace before the draw. To look at cases to think with, use `bank_find` or `bank_open` instead. A family you open for reference stops being a holdout for you within this commission.
 - **If a tool errors, quote its error text** in the report. Don't retry with blind variations.
