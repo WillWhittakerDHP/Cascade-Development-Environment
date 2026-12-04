@@ -57,6 +57,8 @@ with tempfile.TemporaryDirectory() as tmp:
     shelf = C.ROOT / "shared/historical-archives"
     refuses(ValueError, A.stage, shelf, original, "0" * 64, [path])
     refuses(ValueError, A.stage, shelf, original, digest, ["INPUTS/Private.lean"])
+    restricted = A.stage(shelf, original, digest, [path])
+    refuses(C.NotFound, I.pinned_lean_inputs, path, restricted)
     source = A.stage(shelf, original, digest, [path, "Historical/Factor.lean"])
     shutil.rmtree(writer)
     assert I.source_list(source=source)["count"] == 2

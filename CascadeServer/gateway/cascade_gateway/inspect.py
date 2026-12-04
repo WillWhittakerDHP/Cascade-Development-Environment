@@ -395,10 +395,13 @@ def historical_excerpt(raw, rel, source, url, declaration, start_line, end_line)
 
 def pinned_lean_inputs(rel, source):
     if source.startswith(A.PREFIX):
-        archive, paths = archive_files(source)
+        archive, approved = archive_files(source)
+        # An unapproved local dependency must not silently resolve to a same-named module in the foundation.
+        with zipfile.ZipFile(archive) as z:
+            paths = {n for n in z.namelist() if n.endswith(".lean")}
         url = None
         def read(path):
-            if path not in paths:
+            if path not in approved:
                 raise C.NotFound("archive member unavailable for inspection")
             with zipfile.ZipFile(archive) as z:
                 return A.read_member(z, path)

@@ -694,9 +694,19 @@ def get(b, recs=None):
                 m = re.fullmatch(r"https://github\.com/WillWhittakerDHP/Cascade-Development-Environment/blob/([0-9a-f]{40})/(COMMISSIONS/[^#]+)(?:#.*)?", u)
                 if m:
                     pinned.append({"url": u, "source_read": {"source": "exp:" + m[1], "path": m[2]}})
+            candidates = []
+            for item in fm.get("lean") or []:
+                if item.get("path"):
+                    continue
+                pin = str(item.get("build", "")).removeprefix("exp:")
+                paths = [p["source_read"] for p in pinned if p["source_read"]["source"] == "exp:" + pin
+                         and p["source_read"]["path"].endswith(".lean")]
+                if paths:
+                    candidates.append({"name": item["decl"], "candidate_sources": paths[:10]})
             return {"id": rid, "version": fm.get("version"), "origin": fm.get("origin"),
                     "origin_commissions": provenance(r)[0], "source_commissions": provenance(r)[1],
                     "historical": fm.get("historical"), "checked_against": fm.get("checked_against") or [],
+                    "inspection_candidates": candidates,
                     "compiled_inspections": [{"source": x["source"], "path": x["path"], "name": x["decl"],
                                               "expected_build": x["build"]} for x in fm.get("lean", []) if str(x.get("source", "")).startswith(("exp:", "archive:")) and x.get("path")],
                     "lean": fm.get("lean") or [], "source_links": links, "pinned_source_reads": pinned,
