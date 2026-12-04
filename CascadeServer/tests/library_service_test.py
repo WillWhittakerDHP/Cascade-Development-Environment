@@ -1,0 +1,104 @@
+# Local test of the CascadeLibrary service (no root needed): python3 library_service_test.py ../library/cascade_library_service.py
+import json, os, socket, subprocess, sys, time, tempfile
+root = tempfile.mkdtemp(); sock = root + "/l.sock"
+env = dict(os.environ, CASCADE_LIBRARY_ROOT=root, CASCADE_LIBRARY_SOCKET=sock)
+svc = subprocess.Popen([sys.executable, "-I", "-B", sys.argv[1]], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+for _ in range(50):
+    if os.path.exists(sock): break
+    time.sleep(0.1)
+OWNER = {"principal": "admin:will", "scopes": ["admin"], "owner": True}
+INV = {"principal": "oauth:Claude", "scopes": ["library", "inspect"], "owner": False}
+OTHER = {"principal": "x", "scopes": ["inspect"], "owner": False}
+def call(path, body=None, who=INV, method="POST"):
+    b = dict(body or {}, _caller=who); raw = json.dumps(b).encode()
+    s = socket.socket(socket.AF_UNIX); s.connect(sock)
+    s.sendall(f"{method} {path} HTTP/1.1\r\nHost: l\r\nContent-Length: {len(raw)}\r\nConnection: close\r\n\r\n".encode() + raw)
+    d = b""
+    while (c := s.recv(65536)): d += c
+    head, _, payload = d.partition(b"\r\n\r\n"); return int(head.split()[1]), json.loads(payload)
+P = F = 0
+def check(cond, name, extra=""):
+    global P, F
+    if cond: P += 1; print("PASS", name)
+    else: F += 1; print("FAIL", name, extra)
+def reg(t, rec, part="B3-L01 investigator", who=INV, id=None, rid=None):
+    return call("/register", {"record_type": t, "record": rec, "participant_id": part, "id": id, "request_id": rid}, who)
+
+src = {"kind": "paper", "title": "Universal coalgebra: a theory of systems", "authors": ["J.J.M.M. Rutten"], "year": 2000,
+       "traditions": ["coalgebra-bisimulation"], "stance": "foundational", "bears_on": ["Book III state"],
+       "access": {"provenance": "CWI institutional repository, final version", "license": "publisher copyright; author-deposited final version",
+                  "license_source": "https://ir.cwi.nl/pub/48"}}
+c, r = reg("source", src); check(c == 200 and r["id"] == "SRC-0001", "register source", r)
+check(r["record"]["access"]["delivery"]["passages"] == "owner" and r["record"]["access"]["holding"] == "record-only", "defaults: owner-only passages, record-only")
+c, r = reg("source", dict(src, access=dict(src["access"], delivery={"passages": "any-authenticated"}))); check(c == 400, "investigator cannot set delivery inside a source", r)
+c, r = reg("source", src, rid="req-abcdef1"); c2, r2 = reg("source", src, rid="req-abcdef1")
+check(r2.get("replayed") and r2["id"] == r["id"], "idempotent request id")
+c, r = reg("source", dict(src, title="other"), rid="req-abcdef1"); check(c == 409, "reused request id with different params refused")
+
+# hold a text (owner ingest) -- text file with distinctive sentences
+txt = ("Page one. A bisimulation between two systems is a relation that is itself the carrier of a system such that both projections are homomorphisms of systems.\f"
+       "Page two. Every system has a largest bisimulation which is an equivalence relation called bisimilarity on its states.")
+open(root + "/inbox/f.bin", "w").write(txt)
+c, r = call("/ingest", {"source": "SRC-0001", "filename": "f.bin"}, INV); check(c == 403, "investigator cannot ingest")
+c, r = call("/ingest", {"source": "SRC-0001", "filename": "f.bin"}, OWNER); check(c == 200 and r["pages"] == 2, "owner ingests text", r)
+c, r = call("/read", {"source": "SRC-0001", "first_page": 1}, INV); check(c == 403, "owner-only delivery: investigator cannot read", r)
+c, r = call("/read", {"source": "SRC-0001", "first_page": 1}, OWNER); check(c == 200 and "bisimulation" in r["pages"][0]["text"], "owner can read")
+c, r = call("/search", {"query": "largest bisimulation"}, INV)
+check(c == 200 and r["texts"] and r["texts"][0]["snippets"] is None and r["texts"][0]["pages"] == [2], "search shows matching pages but no snippet text", r)
+c, r = reg("delivery", {"source": "SRC-0001", "passages": "commissioned-investigators", "snippets": "none", "basis": "test"}); check(c == 403, "investigator cannot set delivery")
+c, r = reg("delivery", {"source": "SRC-0001", "passages": "commissioned-investigators", "snippets": "none", "basis": "author-deposited version; consultation only"}, part="owner", who=OWNER)
+check(c == 200, "owner sets delivery", r)
+c, r = call("/read", {"source": "SRC-0001", "first_page": 2}, INV); check(c == 200, "investigator reads after owner widens passages")
+c, r = call("/read", {"source": "SRC-0001", "first_page": 2}, OTHER); check(c == 403, "token without library scope cannot read commissioned-investigators text")
+c, r = call("/search", {"query": "largest bisimulation"}, INV); check(r["texts"][0]["snippets"] is None, "snippets still withheld (snippets=none)")
+reg("delivery", {"source": "SRC-0001", "passages": "commissioned-investigators", "snippets": "same-as-passages", "basis": "b"}, part="owner", who=OWNER)
+c, r = call("/search", {"query": "largest bisimulation"}, INV); check(r["texts"][0]["snippets"] and "largest" in r["texts"][0]["snippets"][0]["text"], "snippets once allowed")
+
+# cards: reproduction check
+card = {"source": "SRC-0001", "locator": "§5, Def. 5.1, p. 31", "item": "definition", "name": "bisimulation",
+        "statement": "A bisimulation between two systems is a relation that is itself the carrier of a system such that both projections are homomorphisms of systems."}
+c, r = reg("card", card); check(c == 400 and "verbatim" in r["error"], "verbatim card refused (R3)", r)
+c, r = reg("card", dict(card, quotations=[{"text": card["statement"], "locator": "p. 31", "justification": "the exact formulation matters"}]))
+check(c == 200, "same text accepted as a justified quotation", r)
+card2 = dict(card, statement="R ⊆ S×T is a bisimulation when R carries a coalgebra structure making both projections coalgebra homomorphisms.")
+c, r = reg("card", card2); check(c == 200 and r["id"] == "CARD-0002", "restated card accepted")
+c, r = reg("card", dict(card2, name="bisimilarity", item="theorem", locator="Thm 5.7", statement="Bisimilarity, the union of all bisimulations, is the greatest bisimulation and an equivalence."))
+# formalization + review rules
+frm = {"renders": ["CARD-0002", "CARD-0003"], "lean": {"path": "companion/Coalgebra/Bisim.lean", "revision": "aaa111", "namespace": "CascadeCompanion.Coalgebra"},
+       "fidelity": {"headline_results": ["CARD-0003"], "deviations": "Sets-only functors."}}
+c, r = reg("formalization", frm, part="B3-L01 formalizer"); check(c == 200 and r["id"] == "FRM-0001", "register formalization", r)
+rv = {"formalization": "FRM-0001", "revision": "aaa111", "scope": ["CARD-0002"], "verdict": "faithful",
+      "declarations_compared": ["CascadeCompanion.Coalgebra.IsBisimulation"], "method": "compared Def 5.1 with the Lean definition", "findings": "none"}
+c, r = reg("review", rv, part="B3-L01 formalizer"); check(c == 403, "author cannot review own formalization")
+c, r = reg("review", dict(rv, scope=["CARD-0001"]), part="B3-L01 critic"); check(c == 400, "review scope must be rendered cards")
+c, r = reg("review", dict(rv, revision="old"), part="B3-L01 critic"); check(c == 409, "review of a non-current revision refused")
+c, r = reg("review", rv, part="B3-L01 critic"); check(c == 200, "scoped review accepted", r)
+c, r = call("/query", {"ids": ["FRM-0001"]}); d = r["records"][0]["derived"]
+check(d["cards_reviewed_at_current_revision"] == ["CARD-0002"] and d["cards_not_reviewed"] == ["CARD-0003"], "derived: scope honoured", d)
+c, r = reg("formalization", dict(frm, lean=dict(frm["lean"], revision="bbb222")), part="B3-L01 formalizer", id="FRM-0001")
+c, r = call("/query", {"ids": ["FRM-0001"]}); d = r["records"][0]["derived"]
+check(d["valid_reviews"] == 0 and d["void_reviews"] == 1, "review void once revision moves", d)
+c, r = call("/query", {"lacking_review": True}); check(r["count"] == 1, "lacking_review query")
+# bridges
+br = {"kind": "obstruction", "endpoints": [{"ref": "FRM-0001", "revision": "bbb222"}, {"ref": "CASCADE", "revision": {"math_version": "1.0.0", "commit": "v1.0.0"}}],
+      "statement": "No inquiry-preserving map of shape S", "lean": {"path": "bridges/X.lean"}}
+c, r = reg("bridge", br); check(c == 400 and "translation_class" in r["error"], "obstruction needs S", r)
+c, r = reg("bridge", dict(br, obstruction={"translation_class": "maps commuting with refinement", "property": "preserves bisimilarity"})); check(c == 200, "obstruction with S and P", r)
+c, r = reg("bridge", dict(br, kind="correspondence", endpoints=[br["endpoints"][0]])); check(c == 400, "two pinned endpoints required")
+c, r = reg("bridge", dict(br, kind="correspondence", endpoints=[{"ref": "FRM-0001", "revision": "bbb222"}, {"ref": "FRM-0001", "revision": "ccc"}], obstruction=None, status="reviewed")); check(c == 403, "investigator cannot self-promote to reviewed")
+c, r = reg("bridge", dict(br, kind="correspondence", endpoints=[{"ref": "FRM-0001", "revision": "bbb222"}, {"ref": "FRM-0001", "revision": "ccc"}], obstruction=None)); check(c == 200 and r["id"] == "BRG-0002", "external-external bridge, both pinned")
+c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "judgment": "survived", "evidence": "x"}); check(c == 400, "survived needs Lean evidence")
+c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "judgment": "narrowed", "evidence": "x", "evidence_lean": ["bridges/X.lean:t"]}); check(c == 400, "narrowed needs scope_change")
+c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "judgment": "survived", "evidence": "proof", "evidence_lean": ["bridges/X.lean:main"]}); check(c == 200, "assessment recorded")
+
+c, r = call("/record_build", {"record": "BRG-0001", "environment": {"commit": "ddd", "build_id": "1.0.0+lean4.35.0"}, "result": "failed", "participant_id": "t"})
+check(c == 200 and r["event"]["result"] == "failed", "build event recorded")
+c, r = call("/query", {"record_type": "bridge", "unassessed": True}); check(r["count"] == 1 and r["records"][0]["id"] == "BRG-0001", "build newer than assessment → unassessed; status unchanged", r["records"][0]["status"] if r["records"] else r)
+check(r["records"][0]["status"] == "conjectured", "build did not change status")
+c, r = reg("question", {"question": "Is the observation map an attribution?", "concerns": ["FRM-0001"]}); check(c == 200, "question")
+c, r = call("/export", {}); check(c == 200 and not any("bisimulation between two systems is a relation that is itself" in f["content"] and "CARD-0001" not in f["path"] for f in r["files"]), "export carries no source text (except the declared quotation's card)")
+check(any(f["path"] == "library/registry/index.json" for f in r["files"]), "export index")
+c, r = call("/status", method="GET"); check(r["counts"]["card"] == 3 and r["texts_held"] == 1, "status", r)
+c, r = call("/withdraw", {"source": "SRC-0001", "reason": "test"}, OWNER); c2, r2 = call("/read", {"source": "SRC-0001"}, OWNER); check(c2 == 404, "withdrawn text no longer readable")
+print(f"\n{P} passed, {F} failed")
+svc.terminate(); sys.exit(1 if F else 0)

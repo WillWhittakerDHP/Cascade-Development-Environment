@@ -19,7 +19,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from mcp.types import ToolAnnotations
 
-from . import core as C, inspect as I, oauth as O, research as R
+from . import core as C, inspect as I, library as L, oauth as O, research as R
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -641,6 +641,11 @@ async def research_settle(id: str, state: str, reason: str, settled_by: str | No
                                           "prompted_by": prompted_by, "request_id": request_id}, write=True)
 
 
+# ---------------------------------------------------------------- CascadeLibrary (library.py; its own service)
+
+LIBRARY_REST = L.register(mcp, me, RO)
+
+
 # ============================================================ REST (CLI) and auth
 
 REST = {
@@ -673,6 +678,7 @@ REST = {
     "research_relate": (research_relate, True), "research_maintain": (research_maintain, True),
     "research_settle": (research_settle, True),
 }
+REST.update(LIBRARY_REST)
 
 
 async def rest(request: Request):

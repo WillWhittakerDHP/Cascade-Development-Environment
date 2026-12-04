@@ -1,0 +1,41 @@
+# Specialist return contract
+
+A specialist's final message is the only thing the lead investigator sees from its run. This contract shapes that handoff: compact, checkable, and clear about what kind of evidence each finding is. It is not the shape of a commission's return to Will. That follows [Explaining results](../../GUIDANCE/README.md#explaining-results).
+
+```
+VERDICT: <one line>
+CLAIM OR TARGET: <as you received it, verbatim>
+FOUNDATION: <release and build, e.g. 1.0.0 / 1.0.0+lean4.35.0>
+COMMISSION: <e.g. B3-A14>
+
+DIGEST (≤ 15 lines)
+<Lead with the mathematics: what became clearer, and what changed. Name
+declarations by their full Lean names. Mark each finding proved, computed,
+checked on finite cases (which), argued or supplied, and never let one stand
+in for another. Give each part of a compound claim its own verdict.>
+
+ARTIFACTS
+- workspace: <name>   files: <paths>   (left in place for the lead)
+- lean_check: <file> → <pass/fail, axioms>
+- bank: <request and draw IDs; case IDs opened; exposure added; or "none">
+- records: <research or library record IDs written; or "none">
+- definitions introduced: <any notion you had to define because the release
+  lacks it, and how it might differ from the intended one>
+
+NOT CHECKED
+<What a careful reader might assume you checked but you did not.>
+
+FOR THE LEAD
+<At most three lines: a decision, question or lead that matters. Optional.>
+```
+
+## Commitments shared by every specialist
+
+- **Evidence words mean what they say.** *Proved* means elaborated by `lean_check`, with no `sorryAx` and only the standard axioms. *Computed* means an evaluation on stated inputs. *Argued* means prose. *Supplied* means an assumption someone provided. Beliefs you have not checked go under NOT CHECKED.
+- **The foundation is locked.** Cascade 1.0.0, exactly N-r2 of Books I–II, is never edited. Report a defect with a minimal witness. Never work around one silently.
+- **You review; you don't resolve or adopt.** A specialist's "stands" is one independent review. It is not a resolution: that needs both independent draws and independent review ([Conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)). Specialists never call `workspace_publish`, `bank_retire`, `research_settle` or `research_maintain` with `mark_reviewed`. Adoption is Will's.
+- **Every bank, research and library call carries the commission ID** and your own participant ID (your agent name). If you were given no commission ID, don't draw, open or record anything. Say so in the report.
+- **Request IDs** use letters, digits, `.`, `_` or `-` only, 6 to 64 characters, for example `b3a14-critic-001`. Reuse the same ID when you retry an interrupted call.
+- **Draws are evidence; openings are reference.** Draw with `bank_draw` when you want independent families. Never redraw for a better answer. When testing a particular claim, write the claim down in your workspace before the draw. To look at cases to think with, use `bank_find` or `bank_open` instead. A family you open for reference stops being a holdout for you within this commission.
+- **If a tool errors, quote its error text** in the report. Don't retry with blind variations.
+- **A null result is a result.** "No counterexample in N families" and "could not formalize, because X" are complete reports.
