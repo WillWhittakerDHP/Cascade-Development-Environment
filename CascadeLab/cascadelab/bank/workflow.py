@@ -27,7 +27,11 @@ Policies enforced mechanically (bank guide, standing draw protocol, PROCEDURE.md
     holdout; the unresolved list comes from code, and an item is retired only by a source-bound evidence
     event plus a review event by a different participant (no toggle);
   * a sampler mutation is journalled, so an interrupted command never silently loses an exposure;
-  * generated variants and native regressions are never recorded as family draws.
+  * generated variants and native regressions are never recorded as family draws;
+  * 1.2.0: a single-case opening or shelf search records `exclusion: participant-commission` and excludes its
+    families only from evaluation draws by that participant under that commission (`excluded_for`); openings without
+    that field (1.1.0), outside uses and authoring stay global; a draw tied to a seal (`seal_id` in the
+    preregistration) cannot be registered, selected or first opened once that seal has been unsealed (sealed.py).
 
 Threat boundary.  The hash chain detects any change to an event relative to a head digest that was recorded
 elsewhere (a checkpoint).  It cannot detect a consistently re-hashed forgery of the whole file unless the
@@ -264,11 +268,70 @@ def unresolved(L):
     return [dict(u) for u in base if u["item"] not in retired]
 
 
+SCOPED = "participant-commission"     # 1.2.0: an exclusion that holds only for one participant within one commission
+
+
+def positioned(L):
+    """Every event this ledger can see, with its position: its own events at (seq,); events a reconciliation
+    imported at (reconcile seq, i) after it — recursively for a reconciled branch that itself reconciled one.
+    Positions order everything this ledger knows: an imported event became visible here at its reconcile."""
+    out = []
+
+    def walk(events, prefix):
+        for i, e in enumerate(events):
+            pos = prefix + ((e.get("seq", i),) if not prefix else (i + 1,))
+            out.append((pos, e))
+            if e.get("event") == "reconcile" and e.get("exit") == 0:
+                walk(e.get("branch_events", []), pos)
+    walk(L["events"], ())
+    return out
+
+
+def _positioned_state(L, s):
+    """1.2.0 state that must also see reconciled branch events: single-case exposures (1.1.0 events stay global;
+    1.2.0 openings and searches are scoped to their participant and commission) and sealed claims."""
+    s.update(scoped={}, seals={}, seal_links={}, answers={}, unseals={}, amendments={}, finds=[],
+             reserved_families=set())
+    for pos, e in positioned(L):
+        k = e.get("event")
+        ok = e.get("exit", 0) == 0
+        if k in ("open_case", "note_use", "add_case") and ok and e.get("family"):
+            if k == "open_case" and e.get("exclusion") == SCOPED:
+                s["scoped"].setdefault((e["participant_id"], e["commission"]), set()).add(e["family"])
+            else:
+                # 1.1.0 rule, kept for 1.1.0 openings and for every outside use and authoring: global
+                s["excluded"].add(e["family"])
+        elif k == "find" and ok:
+            s["finds"].append((pos, e))
+            for x in e.get("results", []):
+                s["scoped"].setdefault((e["participant_id"], e["commission"]), set()).add(x["family"])
+        elif k == "seal" and ok:
+            s["seals"].setdefault(e["seal_id"], (pos, e))
+        elif k == "preregister" and e.get("seal_id"):
+            s["seal_links"].setdefault(e["prereg_id"], e["seal_id"])
+        elif k == "answers" and ok:
+            s["answers"].setdefault(e["batch"], (pos, e))
+        elif k == "unseal" and ok:
+            s["unseals"].setdefault(e["seal_id"], []).append((pos, e))
+        elif k == "amend" and ok:
+            s["amendments"].setdefault(e["batch"], []).append((pos, e))
+        if k in ("history_evidence", "reconcile") and ok:
+            s["reserved_families"] |= set(e.get("families_reserved", []))
+    return s
+
+
+def excluded_for(s, participant_id, commission):
+    """Families excluded from an evaluation draw by `participant_id` under `commission`: the global set plus what
+    this participant opened or found for reference under this commission (and nowhere else)."""
+    return set(s["excluded"]) | s["scoped"].get((participant_id, commission), set())
+
+
 def state(L):
     """Everything the workflow needs, derived from the events alone."""
     s = {"preregistrations": {}, "excluded": set(), "basis": [], "imports": [], "selections": {}, "openings": {},
          "closings": {}, "records": [], "packets": [], "conflicts": [], "reconciled_heads": set(), "branches": {},
-         "recovered_batches": {}, "reconciled_event_hashes": set(), "reconciled_preregs": {}}
+         "recovered_batches": {}, "reconciled_event_hashes": set(), "reconciled_preregs": {}, "select_failures": {}}
+    _positioned_state(L, s)
     for e in L["events"]:
         k = e["event"]
         if k == "import_history" and e.get("exit") == 0:
@@ -285,11 +348,11 @@ def state(L):
             if e.get("exit") == 0:
                 s["selections"][e["batch"]] = e
                 s["excluded"] |= {x["family"] for x in e.get("selected", [])}
+            else:
+                s["select_failures"].setdefault(e.get("prereg_id"), []).append(e)
         elif k == "open_batch" and e.get("exit") == 0:
             s["openings"].setdefault(e["batch"], []).append(e)
-        elif k in ("open_case", "note_use", "add_case") and e.get("exit") == 0 and e.get("family"):
-            # living bank: a single-case opening, an outside use or authoring exposes the family
-            s["excluded"].add(e["family"])
+        # open_case / note_use / add_case: see _positioned_state (1.1.0 events keep their global exclusion)
         elif k == "close_batch" and e.get("exit") == 0:
             s["closings"][e["batch"]] = e
         elif k == "record":
@@ -658,6 +721,18 @@ def preregister(wd, prereg_path):
             raise SystemExit("repair_of names no registered preregistration")
         if any(x["batch_id"] == p["batch_id"] for x in s["preregistrations"].values()):
             raise SystemExit("batch id already registered; a batch is drawn once")
+        if p.get("seal_id") is not None:
+            sid = p["seal_id"]
+            if sid not in s["seals"]:
+                raise SystemExit(f"seal_id: no seal {sid!r} in this ledger (seal the claim first)")
+            if p["commission"] != s["seals"][sid][1]["commission"]:
+                raise SystemExit(f"seal_id: seal {sid} belongs to commission {s['seals'][sid][1]['commission']!r}, "
+                                 f"not {p['commission']!r}")
+            if s["unseals"].get(sid):
+                raise SystemExit(f"seal_id: seal {sid} was already unsealed (ledger seq "
+                                 f"{s['unseals'][sid][0][1]['seq']}); a draw tied to it could no longer be blind")
+            if p["candidate_sha256"] != s["seals"][sid][1]["claim_digest"]:
+                raise SystemExit("candidate_sha256 of a sealed draw must be the seal's claim_digest")
         store = Path("prereg") / f"{p['prereg_id']}.json"
         (wd / "prereg").mkdir(exist_ok=True)
         (wd / store).write_bytes(raw)
@@ -665,8 +740,14 @@ def preregister(wd, prereg_path):
         e = _append(wd, L, "preregister", prereg_id=p["prereg_id"], file_sha256=sha_bytes(raw), stored=str(store),
                     batch_id=p["batch_id"], kind=p["kind"], role=p["role"], participant_id=p["participant_id"],
                     commission=p["commission"], purpose=p["purpose"], repair_of=p.get("repair_of"),
-                    regressions=p.get("regressions", []))
+                    regressions=p.get("regressions", []), **({"seal_id": p["seal_id"]} if p.get("seal_id") else {}))
     return {"prereg_id": p["prereg_id"], "file_sha256": e["file_sha256"], "seq": e["seq"], "head": e["hash"]}
+
+
+def spent_seal(s, prereg_id):
+    """The seal a draw is tied to, if that seal has already been unsealed (the draw can no longer be blind)."""
+    sid = s["seal_links"].get(prereg_id)
+    return sid if sid and s["unseals"].get(sid) else None
 
 
 def _registered_bytes(wd, rec):
@@ -686,8 +767,12 @@ def select(wd, prereg_id, allow_exploratory_discovery=False):
         if rec["batch_id"] in s["selections"]:
             raise SystemExit("this preregistration's batch was already drawn; no redraw")
         p = _registered_bytes(wd, rec)          # rule, seed, kind come from the registered bytes, not the ledger
+        if spent_seal(s, prereg_id):
+            raise SystemExit(f"seal_id: this draw is tied to seal {spent_seal(s, prereg_id)}, which was already "
+                             "unsealed; it can no longer be drawn blind")
         rule = json.loads(json.dumps(p["rule"]))
-        excluded = sorted(s["excluded"] | collection_batch_families(_coll(wd)))
+        scoped = s["scoped"].get((p["participant_id"], p["commission"]), set()) - s["excluded"]
+        excluded = sorted(excluded_for(s, p["participant_id"], p["commission"]) | collection_batch_families(_coll(wd)))
         unres = unresolved(L)
         label = "exploratory"
         rule["lab_label"] = (f"exploratory: CascadeLab ledger incomplete ({'; '.join(u['item'] for u in unres)})"
@@ -703,6 +788,10 @@ def select(wd, prereg_id, allow_exploratory_discovery=False):
             ev.setdefault("material_change_rule", p.get("material_change_rule", "see preregistration"))
             ur = ev.setdefault("usage_review", {})
             ur["basis"] = "CascadeLab ledger exclusions: " + "; ".join(s["basis"] or ["collection batches and Lab draws"])
+            if scoped:
+                ur["basis"] += (f"; {len(scoped)} famil{'y' if len(scoped) == 1 else 'ies'} opened or found for "
+                                f"reference by {p['participant_id']} under {p['commission']} (excluded for this "
+                                "participant in this commission only)")
             ur["excluded_families"] = sorted(set(ur.get("excluded_families", [])) | set(excluded))
             rule.setdefault("commission", p["commission"])
         elif not allow_exploratory_discovery:
@@ -718,7 +807,8 @@ def select(wd, prereg_id, allow_exploratory_discovery=False):
                     "collection_before_sha256": out.get("collection_before_sha256"), "label": label,
                     "rule_sha256": sha256_file(wd / rp), "role": p["role"], "participant_id": p["participant_id"],
                     "kind": p["kind"], "repair_of": p.get("repair_of"),
-                    "discovery_exposure_accepted": p["kind"] == "discovery"}
+                    "discovery_exposure_accepted": p["kind"] == "discovery",
+                    **({"scoped_excluded_families": sorted(scoped)} if scoped and p["kind"] == "evaluation" else {})}
         r, _ = _mutate(wd, L, "select", ("select", "--rule", str(wd / rp), "--seed", str(p["seed"]), "--kind", p["kind"],
                                           "--batch", p["batch_id"]), rec_fn, p["role"], p["participant_id"])
     return r
@@ -726,6 +816,11 @@ def select(wd, prereg_id, allow_exploratory_discovery=False):
 
 def open_batch(wd, batch, participant_id=None):
     with _session(wd) as (wd, L):
+        s = state(L)
+        sel = s["selections"].get(batch)
+        if sel and batch not in s["openings"] and spent_seal(s, sel.get("prereg_id")):
+            raise SystemExit(f"seal_id: batch {batch} is tied to seal {spent_seal(s, sel['prereg_id'])}, which was "
+                             "already unsealed; its first opening could no longer be blind")
         out = Path("opened") / f"{batch}.json"
 
         def rec_fn(r):
@@ -980,6 +1075,11 @@ def status(wd, trust=None):
            "excluded_families": len(s["excluded"]) if s else None,
            "preregistrations": sorted(s["preregistrations"]) if s else None, "batches": batches,
            "conflicts": s["conflicts"] if s else None,
+           "sealed_claims": ({"seals": len(s["seals"]), "unsealed": len(s["unseals"]),
+                              "draws_tied": len(s["seal_links"]), "answers_registered": len(s["answers"])}
+                             if s else None),
+           "reference_exclusions": ({"participant_commission_scopes": len(s["scoped"]), "searches": len(s["finds"])}
+                                    if s else None),
            "events": [(e.get("seq"), e.get("event"), e.get("batch"), e.get("exit")) for e in L.get("events", [])][-40:]}
     if L.get("NOTICE"):
         out["NOTICE"] = L["NOTICE"]
@@ -1023,15 +1123,15 @@ def migrate(wd):
 
 # ------------------------------------------------------------------------------- prereg helper
 
-def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=()):
+def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=(), participant_id=None, commission=None):
     """A metadata-only stratified rule: `families` slots, each restricted to one distinct value of `label`
     (default: domains), chosen deterministically from the seed among values with eligible families.  Reads only
     the sampler `index` (no descriptions).  Eligibility = research use, current version, family not excluded by
-    this ledger and not reserved."""
+    this ledger (for `participant_id` under `commission`, when given: 1.2.0 scoped exclusions) and not reserved."""
     with _session(wd) as (wd, L):
         r = _require_ok(_run_sampler(wd, "index"), "index")
         rows = json.loads(r["stdout"])["index"]
-        excl = state(L)["excluded"] | collection_batch_families(_coll(wd)) | set(exclude_more)
+        excl = excluded_for(state(L), participant_id, commission) | collection_batch_families(_coll(wd)) | set(exclude_more)
     elig = [x for x in rows if x.get("use", "research") == "research" and not x.get("superseded_by")
             and x.get("family") and x["family"] not in excl and not x.get("reserved")]
     vals = {}

@@ -108,13 +108,15 @@ async def op_beam_tools(workspace: str):
 async def op_bank_draw(families: int, commission: str, participant_id: str, purpose: str,
                        request_id: str | None = None, role: str = "investigator", kind: str = "evaluation",
                        claim: str | None = None, questions: list[str] | None = None,
-                       allow_exploratory_discovery: bool = False):
+                       allow_exploratory_discovery: bool = False, seal_id: str | None = None):
     C.require(me(), "bank")
     body = {"request_id": request_id or f"{_rid_name(16)}-{uuid.uuid4().hex[:16]}", "families": families,
             "commission": commission, "participant_id": participant_id, "purpose": purpose, "role": role,
             "kind": kind, "allow_exploratory_discovery": allow_exploratory_discovery}
     if claim:
         body["claim"] = claim
+    if seal_id:
+        body["seal_id"] = seal_id
     if questions:
         body["questions"] = questions
     code, res = await C.bank_request("POST", "/draw", body)
@@ -141,7 +143,7 @@ def _rid_name(n):
     return re.sub(r"[^A-Za-z0-9._-]+", "-", me().name)[:n].strip("-") or "client"
 
 
-async def op_bank_add(case: dict | None = None, participant_id: str = "claude", request_id: str | None = None):
+async def op_bank_add(case: dict | None = None, participant_id: str | None = None, request_id: str | None = None):
     if not case:
         return await bank_call("/brief", {})
     r = rid(request_id, "add")
@@ -149,7 +151,7 @@ async def op_bank_add(case: dict | None = None, participant_id: str = "claude", 
                 request_id_to_retry_with=r)
 
 
-async def op_bank_open(case_id: str, reason: str, participant_id: str = "claude", commission: str | None = None,
+async def op_bank_open(case_id: str, reason: str, commission: str | None = None, participant_id: str | None = None,
                        purpose: str | None = None, request_id: str | None = None):
     r = rid(request_id, "open")
     return dict(await bank_call("/open", {"request_id": r, "case_id": case_id, "reason": reason, "participant_id":
@@ -157,18 +159,18 @@ async def op_bank_open(case_id: str, reason: str, participant_id: str = "claude"
                 request_id_to_retry_with=r)
 
 
-async def op_bank_note(case_id: str, commission: str, purpose: str, participant_id: str = "claude",
+async def op_bank_note(case_id: str, commission: str, purpose: str, participant_id: str | None = None,
                        reference: str | None = None, request_id: str | None = None):
     return await bank_call("/note", {"request_id": rid(request_id, "note"), "case_id": case_id, "commission": commission,
                                      "purpose": purpose, "participant_id": participant_id, "reference": reference})
 
 
-async def op_bank_flag(case_id: str, text: str, participant_id: str = "claude", request_id: str | None = None):
+async def op_bank_flag(case_id: str, text: str, participant_id: str | None = None, request_id: str | None = None):
     return await bank_call("/flag", {"request_id": rid(request_id, "flag"), "case_id": case_id, "text": text,
                                      "participant_id": participant_id})
 
 
-async def op_bank_retire(case_id: str, reason: str, participant_id: str = "claude", request_id: str | None = None):
+async def op_bank_retire(case_id: str, reason: str, participant_id: str | None = None, request_id: str | None = None):
     return await bank_call("/retire", {"request_id": rid(request_id, "retire"), "case_id": case_id, "reason": reason,
                                        "participant_id": participant_id})
 
@@ -190,6 +192,31 @@ async def op_bank_close(batch: str, outcome: str, participant_id: str, note: str
     return res
 
 
+# CascadeLab 1.2.0: sealed claims and the reference shelf (permission: bank, like every bank operation)
+
+async def op_bank_seal(commission: str, claim: str, sealed_by: str, request_id: str | None = None):
+    r = rid(request_id, "seal")
+    return dict(await bank_call("/seal", {"request_id": r, "commission": commission, "claim": claim,
+                                          "sealed_by": sealed_by}), request_id_to_retry_with=r)
+
+
+async def op_bank_answers(request_id: str, answers, participant_id: str | None = None):
+    return await bank_call("/answers", {"request_id": request_id, "answers": answers, "participant_id": participant_id})
+
+
+async def op_bank_unseal(seal_id: str, request_id: str, participant_id: str | None = None):
+    return await bank_call("/unseal", {"seal_id": seal_id, "request_id": request_id, "participant_id": participant_id})
+
+
+async def op_bank_amend(request_id: str, note: str, participant_id: str | None = None):
+    return await bank_call("/amend", {"request_id": request_id, "note": note, "participant_id": participant_id})
+
+
+async def op_bank_find(topic: str, commission: str, participant_id: str, purpose: str, limit: int = 10):
+    return await bank_call("/find", {"topic": topic, "commission": commission, "participant_id": participant_id,
+                                     "purpose": purpose, "limit": limit})
+
+
 # ============================================================ MCP
 
 mcp = MCPServer("cascade-lab", instructions=(
@@ -198,7 +225,8 @@ mcp = MCPServer("cascade-lab", instructions=(
     "beam (Lean Beam operations; list them with beam_tools); search and read mathematics with search_theorems, "
     "inspect_definition, trace_dependencies, compare_versions, source_read and find_related_mathlib_results; "
     "run CascadeLab with lab, and use the living case bank: bank_draw (independent family draws), bank_open, "
-    "bank_add (call empty for the authoring brief), bank_note, bank_flag, bank_retire, bank_exposure. Nothing is published "
+    "bank_add (call empty for the authoring brief), bank_note, bank_flag, bank_retire, bank_exposure, bank_find (the "
+    "reference shelf), and for blind examination bank_seal, bank_answers, bank_unseal, bank_amend. Nothing is published "
     "until workspace_publish. Checks are fresh elaboration against a cached, source-bound foundation build. "
     "The research memory (what has been thought, found, challenged and wondered about): research_on (everything "
     "bearing on a concept), research_search, research_get, research_history; contribute with research_record, "
@@ -329,20 +357,23 @@ async def job_cancel(job: str) -> dict:
 async def bank_draw(families: int, commission: str, participant_id: str, purpose: str,
                     request_id: str | None = None, role: str = "investigator", kind: str = "evaluation",
                     claim: str | None = None, questions: list[str] | None = None,
-                    allow_exploratory_discovery: bool = False) -> dict:
+                    allow_exploratory_discovery: bool = False, seal_id: str | None = None) -> dict:
     """Draw independent case families from the protected Gen 9 bank and receive only the reader packet (original
     narratives + neutral questions) and provenance. Retry with the returned request id after any interruption: the
     same id never draws twice. `commission` and `participant_id`: 1-80 characters, starting with a letter or digit,
     then letters, digits, spaces or . _ : / -; `purpose`: free text up to 300; `request_id`: 6-64 of [A-Za-z0-9._-].
     The provenance `label` is always `exploratory`, independent of `kind`: the Lab never certifies a draw as fresh or
     unseen. `rule.lab_label` gives the reason (unresolved ledger history, or that claim-relative independence must be
-    established by evidence for the specific claim)."""
+    established by evidence for the specific claim).
+    Blind examination: pass `seal_id` (from bank_seal) instead of `claim`; the seal must belong to the same
+    `commission` and must not have been unsealed. Families you opened or found for reference under this commission
+    are excluded from your draw (only yours, only in this commission)."""
     return await op_bank_draw(families, commission, participant_id, purpose, request_id, role, kind, claim,
-                              questions, allow_exploratory_discovery)
+                              questions, allow_exploratory_discovery, seal_id)
 
 
 @mcp.tool()
-async def bank_add(case: dict | None = None, participant_id: str = "claude", request_id: str | None = None) -> dict:
+async def bank_add(case: dict | None = None, participant_id: str | None = None, request_id: str | None = None) -> dict:
     """Add a case to the living bank. Call with no case to get the authoring brief. With a case
     ({"original": …, optional "family" for a sibling, "corrects" for a correction, labels and any optional
     fields}) it is saved and its new ID returned. Authoring is recorded as your exposure."""
@@ -350,27 +381,30 @@ async def bank_add(case: dict | None = None, participant_id: str = "claude", req
 
 
 @mcp.tool()
-async def bank_open(case_id: str, reason: str, participant_id: str = "claude", commission: str | None = None,
+async def bank_open(case_id: str, reason: str, commission: str, participant_id: str | None = None,
                     purpose: str | None = None, request_id: str | None = None) -> dict:
-    """Open a known case (regression, rereading, comparison). The opening and exactly what was shown are recorded."""
-    return await op_bank_open(case_id, reason, participant_id, commission, purpose, request_id)
+    """Open a known case for reference (regression, rereading, comparison, or a case from bank_find). The opening and
+    exactly what was shown are recorded. `commission` is required (1-80 characters, starting with a letter or digit,
+    then letters, digits, spaces or . _ : / -): the opening excludes the family from evaluation draws by you
+    (`participant_id`) under this commission only; in any other commission it can still be drawn for anyone."""
+    return await op_bank_open(case_id, reason, commission, participant_id, purpose, request_id)
 
 
 @mcp.tool()
-async def bank_note(case_id: str, commission: str, purpose: str, participant_id: str = "claude",
+async def bank_note(case_id: str, commission: str, purpose: str, participant_id: str | None = None,
                     reference: str | None = None, request_id: str | None = None) -> dict:
     """Record a use of a case that happened outside the bank (e.g. seen in another investigation)."""
     return await op_bank_note(case_id, commission, purpose, participant_id, reference, request_id)
 
 
 @mcp.tool()
-async def bank_flag(case_id: str, text: str, participant_id: str = "claude", request_id: str | None = None) -> dict:
+async def bank_flag(case_id: str, text: str, participant_id: str | None = None, request_id: str | None = None) -> dict:
     """Flag a flaw in a case (it stays drawable; correct or retire it if it should not be)."""
     return await op_bank_flag(case_id, text, participant_id, request_id)
 
 
 @mcp.tool()
-async def bank_retire(case_id: str, reason: str, participant_id: str = "claude", request_id: str | None = None) -> dict:
+async def bank_retire(case_id: str, reason: str, participant_id: str | None = None, request_id: str | None = None) -> dict:
     """Withdraw a case and its correction chain from future draws; it stays openable for earlier investigations."""
     return await op_bank_retire(case_id, reason, participant_id, request_id)
 
@@ -378,7 +412,12 @@ async def bank_retire(case_id: str, reason: str, participant_id: str = "claude",
 @mcp.tool(annotations=RO)
 async def bank_exposure(ids: list[str] | None = None) -> dict:
     """Known exposure for case IDs or families (openings, draws, outside uses, flags, retirement, corrections) and
-    the ledger's unresolved history; with no ids, a whole-bank summary. Missing history is not evidence of 'unseen'."""
+    the ledger's unresolved history; with no ids, a whole-bank summary. Missing history is not evidence of 'unseen'.
+    Exposure has three kinds: `reference` (opened or found for reference: excluded only from evaluation draws by that
+    participant under that commission), `evaluation` (drawn for evaluation: excluded from every later evaluation
+    draw) and `global` (outside uses, authoring, and every opening recorded under CascadeLab 1.1.0: excluded for
+    everyone). To ask "is this family still fit to test participant P in commission C?", look for global or
+    evaluation exposure, or reference exposure by P in C."""
     return await op_bank_exposure(ids)
 
 
@@ -386,6 +425,52 @@ async def bank_exposure(ids: list[str] | None = None) -> dict:
 async def bank_status() -> dict:
     """Ledger head, event count, open batches and unresolved history (no narratives)."""
     return await op_bank_status()
+
+
+@mcp.tool()
+async def bank_find(topic: str, commission: str, participant_id: str, purpose: str, limit: int = 10) -> dict:
+    """Search the reference shelf: cases to think with. Returns case IDs with one-line descriptions; read one with
+    bank_open. Only families eligible for reference are searched (none in a draw that is still open, none recorded
+    as reserved). Every family listed counts as looked at: it is excluded from evaluation draws by you under this
+    commission, and nowhere else. `topic`: words to match (up to 300 characters; words of 3+ letters count);
+    `commission`, `participant_id`: 1-80 characters, starting with a letter or digit, then letters, digits, spaces or
+    . _ : / -; `purpose`: free text up to 300; `limit`: 1-25 (default 10). The search is recorded.
+    Openings recorded before CascadeLab 1.2.0 (no commission) stay global exclusions: those families are excluded for
+    everyone, and the shelf never shows a family in an unclosed draw or reserved."""
+    return await op_bank_find(topic, commission, participant_id, purpose, limit)
+
+
+@mcp.tool()
+async def bank_seal(commission: str, claim: str, sealed_by: str, request_id: str | None = None) -> dict:
+    """Seal a claim for blind examination. The bank keeps the claim and returns only a `seal_id`; the ledger records
+    a salted digest, who sealed it and the commission. Tie draws to it with bank_draw(seal_id=…); readers register
+    answers with bank_answers; bank_unseal releases it afterwards. `commission`, `sealed_by`: 1-80 characters,
+    starting with a letter or digit, then letters, digits, spaces or . _ : / -; `claim`: text up to 20000.
+    Retry with the returned request id: the same id never seals twice."""
+    return await op_bank_seal(commission, claim, sealed_by, request_id)
+
+
+@mcp.tool()
+async def bank_answers(request_id: str, answers: dict | list | str, participant_id: str | None = None) -> dict:
+    """Register the blind answers for a draw (its request id) once it has been opened. Answers are immutable: the
+    same answers again are a no-op, different ones are refused (add a dated note with bank_amend). `answers`: text,
+    a list or an object, up to 60000 bytes as JSON. Their digest goes into the ledger."""
+    return await op_bank_answers(request_id, answers, participant_id)
+
+
+@mcp.tool()
+async def bank_unseal(seal_id: str, request_id: str, participant_id: str | None = None) -> dict:
+    """Release a sealed claim to the caller. Refused unless `request_id` names a draw tied to `seal_id` with
+    registered answers, and every other draw tied to that seal has registered answers too. Each unsealing is
+    recorded in the ledger after the answers; the result includes the nonce so the digest can be checked."""
+    return await op_bank_unseal(seal_id, request_id, participant_id)
+
+
+@mcp.tool()
+async def bank_amend(request_id: str, note: str, participant_id: str | None = None) -> dict:
+    """Append a dated note to a draw's registered answers (text up to 4000). It never replaces them; whether it came
+    after the unsealing is recorded. Each call appends one note."""
+    return await op_bank_amend(request_id, note, participant_id)
 
 
 @mcp.tool()
@@ -524,7 +609,8 @@ async def retrieve_draw(request_id: str) -> dict:
 @mcp.tool(annotations=RO)
 async def inspect_sampling_provenance(batch_or_request_id: str) -> dict:
     """The ledger's record of one draw: preregistration, selection rule and strategy, selected families, opening,
-    reader packets and closing, with digests and the ledger head (no narratives)."""
+    reader packets and closing, with digests and the ledger head (no narratives). For a sealed draw, also the seal,
+    answers, unsealings and amendments, and `sealed_order`: whether the answers precede the unsealing."""
     return await bank_call("/provenance", {"batch": batch_or_request_id})
 
 
@@ -677,6 +763,8 @@ REST = {
     "provenance": (lambda batch: bank_call("/provenance", {"batch": batch}), True),
     "bank_add": (op_bank_add, True), "bank_open": (op_bank_open, True), "bank_note": (op_bank_note, True),
     "bank_flag": (op_bank_flag, True), "bank_retire": (op_bank_retire, True), "bank_exposure": (op_bank_exposure, True),
+    "bank_find": (op_bank_find, True), "bank_seal": (op_bank_seal, True), "bank_answers": (op_bank_answers, True),
+    "bank_unseal": (op_bank_unseal, True), "bank_amend": (op_bank_amend, True),
     "research_on": (research_on, True), "research_search": (research_search, True), "research_get": (research_get, True),
     "research_history": (research_history, True), "research_view": (research_view, True),
     "research_schema": (research_schema, True), "research_status": (research_status, True),

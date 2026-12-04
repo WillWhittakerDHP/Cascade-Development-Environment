@@ -14,6 +14,18 @@ cascadelab bank note ID --commission C --purpose "…"   # a use that happened e
 cascadelab bank flag ID "…"  ·  bank retire ID --reason "…"  ·  bank exposure [ID …]  ·  bank status
 ```
 
+CascadeLab 1.2.0 (a candidate until the Owner adopts it) adds a reference shelf and sealed claims:
+
+```sh
+cascadelab bank find "topic words" --commission C --purpose "…"   # cases to think with (IDs + one-line descriptions)
+cascadelab bank open ID --commission C --reason "…"                # commission now required
+cascadelab bank seal --commission C --claim "…"                    # the bank keeps the claim; prints a seal_id
+cascadelab bank draw families 5 --commission C --seal SEAL_ID      # a draw tied to the seal (no --claim)
+cascadelab bank answers REQUEST_ID answers.json  ·  bank unseal SEAL_ID REQUEST_ID  ·  bank amend REQUEST_ID "…"
+```
+
+Looking at a family for reference, by opening it or seeing it in a `find` result, excludes it from evaluation draws only for the participant who looked, and only within that commission. In any other commission it can again be drawn for anyone, including that participant. The ledger keeps the opening permanently. Outside uses, authoring, and openings recorded before 1.2.0 still exclude the family for everyone. `find` searches only families in no open draw and not recorded as reserved. A sealed claim is released only after the blind answers for every draw tied to it are registered, and the ledger shows that order.
+
 With `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN` set, these commands use the server's authoritative bank. The same operations are MCP tools (`bank_draw`, `bank_open`, `bank_add`, …). Every change runs through the original sampler under the hash-chained ledger, and what a reader was shown is kept so it can be recovered exactly. A correction is a new case that `corrects` an earlier one. A retired case leaves future draws and stays openable. The service is the single canonical writer, independent of Cascade's mathematical versions; its encrypted backups carry the ledger head as an external checkpoint. The lower-level commands below remain for isolated branches and recovery (`cascadelab bank --help-ledger`).
 
 ## Where the material lives

@@ -7,6 +7,8 @@ Lean 4.35.0.  Without them they are SKIPPED and reported as unperformed — neve
 N's bytes (the CL-03 worked inheritance traces): they run only with N selected and are otherwise reported skipped.
 """
 import copy
+import hashlib
+import stat
 import sys as _sys
 _sys.dont_write_bytecode = True
 import json
@@ -307,12 +309,13 @@ class LivingBank(unittest.TestCase):
             self.L.add(self.wd, {"original": "x", "family": "no-such-family"}, "t")
 
     def test_open_records_exact_view_and_excludes_family(self):
-        r = self.L.open_case(self.wd, "SYN-3", "t", "regression")
+        # 1.2.0: the opening's exclusion is scoped to its participant and commission (was global in 1.1.0)
+        r = self.L.open_case(self.wd, "SYN-3", "t", "regression", "T")
         shown = json.loads((self.wd / next(e for e in bank._ledger(self.wd)["events"]
                                            if e["event"] == "open_case")["shown_file"]).read_text())
         self.assertEqual(shown["original"], r["case"]["original"])
         fam = self.coll()["SYN-3"]["family"]
-        self.assertIn(fam, bank.state(bank._ledger(self.wd))["excluded"])
+        self.assertIn(fam, bank.excluded_for(bank.state(bank._ledger(self.wd)), "t", "T"))
         d = self.L.draw(self.wd, "lb-draw-0001", 3, "t", "T", "test")
         self.assertNotIn(fam, d["provenance"]["families"])
 
@@ -325,7 +328,7 @@ class LivingBank(unittest.TestCase):
         ex = self.L.exposure(self.wd, [a["id"], "SYN-5", "SYN-6"])["cases"]
         self.assertFalse(ex[a["id"]]["drawable"]); self.assertEqual(len(ex["SYN-5"]["flags"]), 1)
         self.assertGreaterEqual(ex["SYN-6"]["known_uses"], 1)
-        self.L.open_case(self.wd, a["id"], "t", "earlier investigation")      # retired stays openable
+        self.L.open_case(self.wd, a["id"], "t", "earlier investigation", "T")  # retired stays openable
         self.assertTrue(bank.verify_chain(bank._ledger(self.wd))["ok"])
         self.assertEqual(bank._run_sampler(self.wd, "validate")["exit"], 0)
 
@@ -337,6 +340,356 @@ class LivingBank(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.P.validate_snapshot(snap)                   # added narratives travel only with protected artifacts
         self.assertTrue(self.P.validate_snapshot(snap, protected=prot)["ok"])
+
+
+class SealedClaims(unittest.TestCase):
+    """CascadeLab 1.2.0: the bank holds sealed claims; answers precede the unsealing, by construction and in the
+    ledger, through export, restore and reconciliation."""
+
+    def setUp(self):
+        from cascadelab.bank import living, portable, sealed
+        self.L, self.P, self.S = living, portable, sealed
+        self.td = tempfile.TemporaryDirectory(); self.root = Path(self.td.name); self.wd = self.root / "wd"
+        bank.init_synthetic(self.wd, n_cases=40)
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def events(self, wd=None, kind=None):
+        return [e for e in bank._ledger(wd or self.wd)["events"] if kind is None or e["event"] == kind]
+
+    def sealed_draw(self, rid, seal_id, who="reader-1", com="C-SEAL", wd=None, n=2):
+        return self.L.draw(wd or self.wd, rid, n, who, com, "blind reading", seal_id=seal_id)
+
+    def test_seal_returns_no_claim_and_ledger_has_salted_digest_only(self):
+        claim = "Every bearer in the report is placed exactly once."
+        r = self.S.seal(self.wd, "C-SEAL", claim, "lead-1")
+        self.assertNotIn("claim", r)
+        self.assertNotIn(claim, json.dumps(r))
+        led = (self.wd / "LEDGER.json").read_text()
+        self.assertNotIn(claim, led)                                       # never in the ledger
+        self.assertNotIn(hashlib.sha256(claim.encode()).hexdigest(), led)  # not even its plain digest
+        e = self.events(kind="seal")[0]
+        self.assertEqual((e["sealed_by"], e["commission"]), ("lead-1", "C-SEAL"))
+        stored = self.wd / e["stored"]
+        self.assertEqual(json.loads(stored.read_text())["claim"], claim)
+        self.assertEqual(stat.S_IMODE(stored.stat().st_mode) & 0o222, 0)  # read-only
+        # a retried seal (same id, same claim) finds the first; a different claim under that id is refused
+        sid = self.S.seal_id_for("req-seal-0001")
+        self.S.seal(self.wd, "C-SEAL", claim, "lead-1", seal_id=sid)
+        self.assertTrue(self.S.seal(self.wd, "C-SEAL", claim, "lead-1", seal_id=sid)["replayed"])
+        with self.assertRaises(SystemExit):
+            self.S.seal(self.wd, "C-SEAL", "another claim", "lead-1", seal_id=sid)
+
+    def test_sealer_cannot_answer_and_closed_draws_take_no_answers(self):
+        """Engineering to-dos, item 2 (adopted with 1.2.0): the sealer has seen the claim, so its answers are not blind;
+        answers come before a draw is closed."""
+        sid = self.S.seal(self.wd, "C-SEAL", "Claim S.", "lead-1")["seal_id"]
+        self.sealed_draw("req-seal-s001", sid, who="reader-1")
+        with self.assertRaises(SystemExit) as c:
+            self.S.register_answers(self.wd, "req-seal-s001", {"q1": "a"}, "lead-1")
+        self.assertIn("sealed the claim", str(c.exception))
+        self.S.register_answers(self.wd, "req-seal-s001", {"q1": "a"}, "reader-1")      # a blind reader may
+        self.L.draw(self.wd, "req-plain-c01", 1, "reader-2", "C-SEAL", "plain reading")
+        bank.close_batch(self.wd, "req-plain-c01", "completed", "reader-2")
+        with self.assertRaises(SystemExit) as c:
+            self.S.register_answers(self.wd, "req-plain-c01", {"q1": "late"}, "reader-2")
+        self.assertIn("was closed", str(c.exception))
+
+    def test_unseal_before_answers_is_refused_then_order_is_recorded(self):
+        sid = self.S.seal(self.wd, "C-SEAL", "Claim A.", "lead-1")["seal_id"]
+        d = self.sealed_draw("sealed-a-0001", sid)
+        self.assertEqual(d["provenance"]["seal_id"], sid)
+        pre = json.loads((self.wd / "prereg" / "sealed-a-0001.json").read_text())
+        self.assertNotIn("Claim A", json.dumps(pre))                       # the preregistration holds no claim
+        with self.assertRaises(SystemExit) as cm:
+            self.S.unseal(self.wd, sid, "sealed-a-0001", "lead-1")
+        self.assertIn("request_id", str(cm.exception))
+        self.assertEqual(self.events(kind="unseal"), [])                   # a refusal records no unsealing
+        a = self.S.register_answers(self.wd, "sealed-a-0001", {"q1": "it establishes X"}, "reader-1")
+        u = self.S.unseal(self.wd, sid, "sealed-a-0001", "lead-1")
+        self.assertEqual(u["claim"], "Claim A.")
+        self.assertEqual(self.S.digest(u["nonce"], u["claim"]), u["claim_digest"])   # anyone can check it now
+        self.assertLess(a["seq"], u["seq"])
+        o = self.S.seal_order(bank._ledger(self.wd), "sealed-a-0001")
+        self.assertTrue(o["order"].startswith("ok"), o)
+        steps = [x["step"] for x in o["sequence"]]
+        self.assertEqual(steps[:4], ["sealed", "draw_registered", "answers_registered", "unsealed (for sealed-a-0001)"])
+
+    def test_answers_are_immutable_and_amendments_append(self):
+        sid = self.S.seal(self.wd, "C-SEAL", "Claim B.", "lead-1")["seal_id"]
+        self.sealed_draw("sealed-b-0001", sid)
+        a = self.S.register_answers(self.wd, "sealed-b-0001", ["one", "two"], "reader-1")
+        self.assertTrue(self.S.register_answers(self.wd, "sealed-b-0001", ["one", "two"], "reader-1")["replayed"])
+        with self.assertRaises(SystemExit) as cm:
+            self.S.register_answers(self.wd, "sealed-b-0001", ["one", "CHANGED"], "reader-1")
+        self.assertIn("immutable", str(cm.exception))
+        stored = self.wd / self.events(kind="answers")[0]["stored"]
+        before = stored.read_bytes()
+        m1 = self.S.amend(self.wd, "sealed-b-0001", "second thoughts on q2", "reader-1")
+        self.assertFalse(m1["after_unsealing"])
+        self.S.unseal(self.wd, sid, "sealed-b-0001", "lead-1")
+        m2 = self.S.amend(self.wd, "sealed-b-0001", "after reading the claim", "reader-1")
+        self.assertTrue(m2["after_unsealing"])
+        self.assertEqual(stored.read_bytes(), before)                     # the answers never change
+        self.assertEqual(hashlib.sha256(before).hexdigest(), a["answers_sha256"])
+        self.assertEqual(len(self.events(kind="answers")), 1)
+        self.assertEqual(len(self.events(kind="amend")), 2)
+        with self.assertRaises(SystemExit):                               # nothing to amend without answers
+            self.S.amend(self.wd, "no-such-draw", "x", "reader-1")
+
+    def test_every_tied_draw_must_answer_and_a_spent_seal_ties_no_more(self):
+        sid = self.S.seal(self.wd, "C-SEAL", "Claim C.", "lead-1")["seal_id"]
+        self.sealed_draw("sealed-c-0001", sid, "reader-1")
+        self.sealed_draw("sealed-c-0002", sid, "reader-2")
+        self.S.register_answers(self.wd, "sealed-c-0001", "r1 answers", "reader-1")
+        with self.assertRaises(SystemExit) as cm:
+            self.S.unseal(self.wd, sid, "sealed-c-0001", "lead-1")
+        self.assertIn("sealed-c-0002", str(cm.exception))
+        self.S.register_answers(self.wd, "sealed-c-0002", "r2 answers", "reader-2")
+        self.S.unseal(self.wd, sid, "sealed-c-0001", "lead-1")
+        with self.assertRaises(SystemExit) as cm:
+            self.sealed_draw("sealed-c-0003", sid, "reader-3")
+        self.assertIn("seal_id", str(cm.exception))
+        with self.assertRaises(SystemExit) as cm:                         # not tied -> refused
+            self.S.unseal(self.wd, sid, "no-such-draw", "lead-1")
+        self.assertIn("request_id", str(cm.exception))
+        other = self.S.seal(self.wd, "C-SEAL", "Claim D.", "lead-1")["seal_id"]
+        with self.assertRaises(SystemExit) as cm:                         # a seal belongs to its commission
+            self.sealed_draw("sealed-c-0004", other, com="C-OTHER")
+        self.assertIn("commission", str(cm.exception))
+        with self.assertRaises(SystemExit) as cm:
+            self.L.draw(self.wd, "sealed-c-0005", 2, "r", "C-SEAL", "x", seal_id=other, claim="visible claim")
+        self.assertIn("claim", str(cm.exception))
+        for rid in ("sealed-c-0001", "sealed-c-0002"):
+            self.assertTrue(self.S.seal_order(bank._ledger(self.wd), rid)["order"].startswith("ok"))
+
+    def test_order_survives_export_restore_and_validation(self):
+        sid = self.S.seal(self.wd, "C-SEAL", "Claim E.", "lead-1")["seal_id"]
+        self.sealed_draw("sealed-e-0001", sid)
+        self.S.register_answers(self.wd, "sealed-e-0001", {"q": "a"}, "reader-1")
+        self.S.unseal(self.wd, sid, "sealed-e-0001", "lead-1")
+        self.S.amend(self.wd, "sealed-e-0001", "note", "reader-1")
+        want = self.S.seal_order(bank._ledger(self.wd), "sealed-e-0001")
+        snap, prot = self.root / "s.json", self.root / "prot"
+        self.P.export(self.wd, snap, prot, handoff=True)
+        kinds = {x["kind"] for x in json.loads(snap.read_text())["protected"]}
+        self.assertTrue({"sealed_claim", "answers", "amendment"} <= kinds)
+        self.assertTrue(self.P.validate_snapshot(snap, protected=prot)["ok"])
+        nwd = self.root / "restored"
+        self.P.restore(snap, nwd, protected=prot)
+        got = self.S.seal_order(bank._ledger(nwd), "sealed-e-0001")
+        self.assertEqual(got["order"], want["order"])
+        self.assertEqual(got["sequence"], want["sequence"])
+        self.assertTrue(bank.verify_chain(bank._ledger(nwd))["ok"])
+        self.assertEqual(self.S.unseal(nwd, sid, "sealed-e-0001", "lead-2")["claim"], "Claim E.")  # claim restored
+
+    def test_order_survives_reconciliation_and_a_violation_is_reported(self):
+        sid = self.S.seal(self.wd, "C-SEAL", "Claim F.", "lead-1")["seal_id"]
+        snap, prot = self.root / "base.json", self.root / "prot"
+        self.P.export(self.wd, snap, prot)
+        bwd = self.root / "branch"
+        self.P.restore(snap, bwd, branch="readers", protected=prot)
+        # the branch reads blind and answers; main sees nothing of it yet
+        self.sealed_draw("sealed-f-branch", sid, "reader-b", wd=bwd)
+        self.S.register_answers(bwd, "sealed-f-branch", "branch answers", "reader-b")
+        bsnap = self.root / "branch.json"
+        self.P.export(bwd, bsnap)
+        self.P.reconcile(self.wd, bsnap)
+        o = self.S.seal_order(bank._ledger(self.wd), "sealed-f-branch")
+        self.assertEqual(o["order"], "answers registered; claim still sealed")
+        self.S.unseal(self.wd, sid, "sealed-f-branch", "lead-1")           # answers visible through the reconcile
+        o = self.S.seal_order(bank._ledger(self.wd), "sealed-f-branch")
+        self.assertTrue(o["order"].startswith("ok"), o)
+        self.assertGreater(len(o["sequence"][2]["position"]), 1)          # answers placed at the reconcile
+        # an isolated branch that answers only after main unsealed: the ledger says so after reconciliation
+        sid2 = self.S.seal(self.wd, "C-SEAL", "Claim G.", "lead-1")["seal_id"]
+        snap2, prot2 = self.root / "base2.json", self.root / "prot2"
+        self.P.export(self.wd, snap2, prot2)
+        b2 = self.root / "branch2"
+        self.P.restore(snap2, b2, branch="late", protected=prot2)
+        self.sealed_draw("sealed-g-main", sid2, "reader-m")
+        self.S.register_answers(self.wd, "sealed-g-main", "main answers", "reader-m")
+        self.S.unseal(self.wd, sid2, "sealed-g-main", "lead-1")
+        self.sealed_draw("sealed-g-late", sid2, "reader-l", wd=b2)
+        self.S.register_answers(b2, "sealed-g-late", "late answers", "reader-l")
+        s2 = self.root / "late.json"
+        self.P.export(b2, s2)
+        self.P.reconcile(self.wd, s2)
+        o = self.S.seal_order(bank._ledger(self.wd), "sealed-g-late")
+        self.assertTrue(o["order"].startswith("VIOLATED"), o)
+        self.assertTrue(self.S.seal_order(bank._ledger(self.wd), "sealed-g-main")["order"].startswith("ok"))
+
+
+class ReferenceShelf(unittest.TestCase):
+    """CascadeLab 1.2.0: bank_find, scoped reference exclusions (Owner rule, 2026-12-03) and exposure kinds."""
+
+    def setUp(self):
+        from cascadelab.bank import living, portable, shelf
+        self.L, self.P, self.F = living, portable, shelf
+        self.td = tempfile.TemporaryDirectory(); self.root = Path(self.td.name); self.wd = self.root / "wd"
+        bank.init_synthetic(self.wd, n_cases=40)
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def coll(self):
+        return json.loads((self.wd / "working" / "collection.json").read_text())
+
+    def fam(self, cid):
+        return next(c["family"] for c in self.coll()["cases"] if c["id"] == cid)
+
+    def rule_excluded(self, rid):
+        return set(json.loads((self.wd / "working" / f"rule_{rid}.json").read_text())["evaluation"]["usage_review"]
+                   ["excluded_families"])
+
+    def test_owner_rule_scope_participant_and_commission(self):
+        f = self.fam("SYN-6")
+        self.L.open_case(self.wd, "SYN-6", "p", "reference", "C-1")
+        self.L.draw(self.wd, "scope-p-c1", 2, "p", "C-1", "eval")
+        self.L.draw(self.wd, "scope-q-c1", 2, "q", "C-1", "eval")
+        self.L.draw(self.wd, "scope-p-c2", 2, "p", "C-2", "eval")
+        self.assertIn(f, self.rule_excluded("scope-p-c1"))        # the one who looked, in that commission
+        self.assertNotIn(f, self.rule_excluded("scope-q-c1"))     # someone else, same commission
+        self.assertNotIn(f, self.rule_excluded("scope-p-c2"))     # the one who looked, another commission
+        s = bank.state(bank._ledger(self.wd))
+        self.assertNotIn(f, s["excluded"])                        # never global
+        self.assertTrue(any(e["event"] == "open_case" and e["family"] == f for e in bank._ledger(self.wd)["events"]))
+        sel = next(e for e in bank._ledger(self.wd)["events"] if e["event"] == "select" and e["batch"] == "scope-p-c1")
+        self.assertIn(f, sel["scoped_excluded_families"])
+
+    def test_outside_use_and_authoring_stay_global(self):
+        a = self.L.add(self.wd, {"original": "Authored. Question?"}, "author", )
+        self.L.note_use(self.wd, "SYN-8", "p", "C-1", "seen elsewhere")
+        s = bank.state(bank._ledger(self.wd))
+        self.assertIn(a["family"], s["excluded"])
+        self.assertIn(self.fam("SYN-8"), s["excluded"])
+
+    def test_commission_required_on_open_and_find(self):
+        with self.assertRaises(SystemExit) as cm:
+            self.L.open_case(self.wd, "SYN-3", "p", "rereading")
+        self.assertIn("commission", str(cm.exception))
+        with self.assertRaises(SystemExit) as cm:
+            self.F.find(self.wd, "synthetic", None, "p", "why")
+        self.assertIn("commission", str(cm.exception))
+        with self.assertRaises(SystemExit) as cm:
+            self.F.find(self.wd, "a an", "C-1", "p", "why")
+        self.assertIn("topic", str(cm.exception))
+
+    def test_find_hides_holdouts_and_reserved_and_says_nothing_about_them(self):
+        d = self.L.draw(self.wd, "holdout-0001", 3, "lead", "C-H", "evaluation in progress")
+        held = set(d["provenance"]["families"])
+        held_cases = {c["id"] for c in self.coll()["cases"] if c["family"] in held}
+        r = self.F.find(self.wd, "synthetic situation", "C-1", "p", "think with", limit=25)
+        got = {x["family"] for x in r["results"]}
+        self.assertFalse(got & held)
+        raw = json.dumps(r)
+        for cid in held_cases:                                   # no ID, family or text of a held family
+            self.assertNotIn(f'"{cid}"', raw)
+            orig = next(c["original"] for c in self.coll()["cases"] if c["id"] == cid)
+            self.assertNotIn(orig + '"', raw)
+        self.assertEqual(set(r), {"topic", "terms", "results", "seq", "excluded_from", "next"})  # no hidden counts
+        # a topic matching only a held case returns nothing, and says nothing more
+        only = sorted(held_cases)[0]
+        r2 = self.F.find(self.wd, f"situation {only.split('-')[1]}", "C-1", "p", "probe")
+        self.assertNotIn(only, json.dumps(r2))
+        bank.close_batch(self.wd, "holdout-0001", "completed", "lead")      # closed -> back on the shelf
+        r3 = self.F.find(self.wd, "synthetic situation", "C-1", "p2", "think with", limit=25)
+        self.assertTrue({x["family"] for x in r3["results"]} & held)
+
+    def test_find_descriptions_come_from_the_case_alone_and_retired_or_superseded_are_off_the_shelf(self):
+        a = self.L.add(self.wd, {"original": "Gutter overflow at the rear. Does it reach the footing? Observed: stain.",
+                                 "domains": ["water"]}, "author")
+        b = self.L.add(self.wd, {"original": "Gutter overflow, corrected wording. Does it reach the footing?",
+                                 "corrects": a["id"]}, "author")
+        c = self.L.add(self.wd, {"original": "Gutter retired example. Anything?"}, "author")
+        self.L.retire(self.wd, c["id"], "author", "flawed")
+        r = self.F.find(self.wd, "gutter footing", "C-1", "p", "reference")
+        ids = [x["case_id"] for x in r["results"]]
+        self.assertEqual(ids, [b["id"]])
+        self.assertEqual(r["results"][0]["description"], "Gutter overflow, corrected wording.")
+
+    def test_find_is_recorded_and_its_results_count_as_looked_at(self):
+        r = self.F.find(self.wd, "synthetic situation", "C-1", "p", "reference", limit=3)
+        fams = {x["family"] for x in r["results"]}
+        e = [x for x in bank._ledger(self.wd)["events"] if x["event"] == "find"][-1]
+        self.assertEqual((e["participant_id"], e["commission"], e["topic"]), ("p", "C-1", "synthetic situation"))
+        self.assertEqual(bank.sha_bytes((self.wd / e["shown_file"]).read_bytes()), e["shown_sha256"])
+        s = bank.state(bank._ledger(self.wd))
+        self.assertEqual(s["scoped"][("p", "C-1")], fams)
+        self.assertFalse(fams & s["excluded"])
+        r0 = self.F.find(self.wd, "zzzunmatched", "C-1", "p", "nothing")      # an empty search is recorded too
+        self.assertEqual(r0["results"], [])
+        self.assertEqual([x["event"] for x in bank._ledger(self.wd)["events"]][-1], "find")
+
+    def test_exposure_distinguishes_reference_evaluation_and_global(self):
+        self.L.open_case(self.wd, "SYN-1", "p", "reference", "C-1")
+        self.L.note_use(self.wd, "SYN-2", "p", "C-1", "outside")
+        d = self.L.draw(self.wd, "expo-0001", 2, "q", "C-2", "eval")
+        drawn = d["provenance"]["selected_case_ids"][0]
+        ex = self.L.exposure(self.wd, ["SYN-1", "SYN-2", drawn])["cases"]
+        self.assertEqual(ex["SYN-1"]["exposure_by_kind"]["reference"][0]["commission"], "C-1")
+        self.assertEqual(ex["SYN-1"]["exposure_by_kind"]["evaluation"], [])
+        self.assertEqual(ex["SYN-2"]["exposure_by_kind"]["global"][0]["how"], "outside use")
+        self.assertEqual(ex[drawn]["exposure_by_kind"]["evaluation"][0]["batch"], "expo-0001")
+        self.assertEqual(ex[drawn]["exposure_by_kind"]["evaluation"][0]["commission"], "C-2")
+
+    def test_scoped_exclusion_survives_restore_and_reconcile(self):
+        snap, prot = self.root / "s.json", self.root / "prot"
+        self.P.export(self.wd, snap, prot)
+        bwd = self.root / "branch"
+        self.P.restore(snap, bwd, branch="ref", protected=prot)
+        self.L.open_case(bwd, "SYN-9", "p", "reference", "C-1")
+        f = self.fam("SYN-9")
+        bs = self.root / "b.json"
+        self.P.export(bwd, bs)
+        self.P.reconcile(self.wd, bs)
+        s = bank.state(bank._ledger(self.wd))
+        self.assertIn(f, bank.excluded_for(s, "p", "C-1"))
+        self.assertNotIn(f, bank.excluded_for(s, "q", "C-1"))
+        self.assertNotIn(f, bank.excluded_for(s, "p", "C-2"))
+        hs, hp = self.root / "h.json", self.root / "hp"
+        self.P.export(self.wd, hs, hp, handoff=True)
+        nwd = self.root / "next"
+        self.P.restore(hs, nwd, protected=hp)
+        self.assertEqual(bank.state(bank._ledger(nwd))["scoped"], s["scoped"])
+
+
+class LedgerCompat110(unittest.TestCase):
+    """A ledger written by CascadeLab 1.1.0 (tests/fixtures/bank_1_1_0, made by make_fixture.py under 1.1.0) loads
+    unchanged under 1.2.0, keeps every exclusion global, validates and restores."""
+    FX = FIX / "bank_1_1_0"
+
+    def test_loads_unchanged_with_exclusions_intact(self):
+        from cascadelab.bank import portable, living
+        exp = json.loads((self.FX / "expected.json").read_text())
+        snap_raw = (self.FX / "snapshot.json").read_bytes()
+        S = json.loads(snap_raw)
+        self.assertTrue(bank.verify_chain(S["ledger"])["ok"])
+        self.assertEqual(bank.head(S["ledger"]), exp["head"])
+        s = bank.state(S["ledger"])                                       # no migration: the events as written
+        self.assertEqual(sorted(s["excluded"]), exp["excluded_families"])
+        self.assertEqual(s["scoped"], {})                                 # nothing 1.1.0 recorded is rescoped
+        self.assertTrue(portable.validate_snapshot(self.FX / "snapshot.json", protected=self.FX / "protected")["ok"])
+        with tempfile.TemporaryDirectory() as td:
+            wd = Path(td) / "wd"
+            r = portable.restore(self.FX / "snapshot.json", wd, protected=self.FX / "protected")
+            self.assertIn("writable main", r["authority"])
+            L = bank._ledger(wd)
+            n = len(S["ledger"]["events"])
+            self.assertEqual(L["events"][:n], S["ledger"]["events"])     # byte-for-byte the same events
+            self.assertEqual(sorted(bank.state(L)["excluded"]), exp["excluded_families"])
+            # 1.1.0 openings stay global: a new participant in a new commission is still kept away from them
+            living.draw(wd, "compat-draw-0001", 2, "someone-new", "NEW-C", "after upgrade")
+            rule = json.loads((wd / "working" / "rule_compat-draw-0001.json").read_text())
+            self.assertTrue(set(exp["excluded_families"]) <= set(rule["evaluation"]["usage_review"]["excluded_families"]))
+            self.assertTrue(bank.verify_chain(bank._ledger(wd))["ok"])
+            self.assertEqual(bank._run_sampler(wd, "validate")["exit"], 0)
+            snap2 = Path(td) / "again.json"
+            portable.export(wd, snap2, Path(td) / "prot2")
+            self.assertTrue(portable.validate_snapshot(snap2, protected=Path(td) / "prot2")["ok"])
+            self.assertIn(exp["head"], {e["hash"] for e in bank._ledger(wd)["events"]})   # old head still anchors
+            self.assertTrue(bank.verify_chain(bank._ledger(wd), trust=exp["head"])["ok"])
 
 
 class LabSource(unittest.TestCase):

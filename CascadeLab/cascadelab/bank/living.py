@@ -160,13 +160,18 @@ def add(wd, case, participant_id, commission="case-authoring"):
 # ------------------------------------------------------------------------------------------- open
 
 def open_case(wd, case_id, participant_id, reason, commission=None, purpose=None, _return_case=True):
+    """Open a known case for reference.  1.2.0: `commission` is required, and the opening excludes the family from
+    evaluation draws only for this participant within this commission (Owner rule, 2026-12-03); 1.1.0 openings
+    already in a ledger keep their global exclusion."""
     if not ID_RE.match(case_id or ""):
-        raise SystemExit("invalid case ID")
+        raise SystemExit("case_id: letters, digits and . _ : - (1-80 characters, starting with a letter or digit)")
     if not reason or not reason.strip():
-        raise SystemExit("an opening needs a reason (regression, rereading, comparison, …)")
-    args = ["open-case", case_id, "--reason", reason]
-    if commission:
-        args += ["--commission", commission, "--purpose", purpose or "examination"]
+        raise SystemExit("reason: required (regression, rereading, comparison, …)")
+    if not isinstance(commission, str) or not commission.strip() or len(commission) > 80:
+        raise SystemExit("commission: required (1-80 characters): an opening is scoped to the commission it serves")
+    if not isinstance(participant_id, str) or not participant_id.strip():
+        raise SystemExit("participant_id: required")
+    args = ["open-case", case_id, "--reason", reason, "--commission", commission, "--purpose", purpose or "examination"]
     with W._session(wd) as (wd, L):
         if case_id not in _cases(wd):
             raise SystemExit(f"no case {case_id}")
@@ -180,11 +185,12 @@ def open_case(wd, case_id, participant_id, reason, commission=None, purpose=None
             return {"exit": r["exit"], "stderr": r["stderr"][-400:], "case_id": case_id,
                     "family": out.get("family") if out else None, "reason": reason, "commission": commission,
                     "participant_id": participant_id, "shown_file": holder.get("stored"),
-                    "shown_sha256": holder.get("sha")}
+                    "shown_sha256": holder.get("sha"), "exclusion": W.SCOPED}
         r, e = W._mutate(wd, L, "open_case", args, rec, None, participant_id)
         if r["exit"] != 0:
             raise SystemExit("opening refused: " + r["stderr"].strip()[-300:])
-    res = {"case_id": case_id, "seq": e["seq"], "shown_sha256": e["shown_sha256"]}
+    res = {"case_id": case_id, "seq": e["seq"], "shown_sha256": e["shown_sha256"],
+           "excluded_from": f"evaluation draws by {participant_id} under {commission} (no one else, no other commission)"}
     if _return_case:
         res["case"] = holder["case"]
         res["exposure"] = exposure(wd, [case_id])["cases"][case_id]
@@ -274,8 +280,51 @@ def retire(wd, case_id, participant_id, reason):
 
 # -------------------------------------------------------------------------------------------- exposure
 
+def ledger_exposure(L):
+    """Per case, from the ledger (1.2.0): `reference` exposure (single-case openings and shelf searches, each
+    excluding the family only for its participant within its commission), `evaluation` exposure (family draws), and
+    `global` exposure (1.1.0 openings, outside uses, authoring: excluded for everyone)."""
+    s = W.state(L)
+    out = {}
+
+    def put(cid, kind, item):
+        out.setdefault(cid, {"reference": [], "evaluation": [], "global": []})[kind].append(item)
+    for pos, e in W.positioned(L):
+        k, ok = e.get("event"), e.get("exit", 0) == 0
+        if not ok:
+            continue
+        where = {"seq": e.get("seq"), "position": list(pos), "at": e.get("at")}
+        if k == "open_case" and e.get("case_id"):
+            if e.get("exclusion") == W.SCOPED:
+                put(e["case_id"], "reference", dict(where, how="opening", participant_id=e.get("participant_id"),
+                                                    commission=e.get("commission"), reason=e.get("reason"),
+                                                    excludes=f"draws by {e.get('participant_id')} under {e.get('commission')}"))
+            else:
+                put(e["case_id"], "global", dict(where, how="opening (1.1.0: excluded for everyone)",
+                                                 participant_id=e.get("participant_id"), commission=e.get("commission")))
+        elif k == "find":
+            for x in e.get("results", []):
+                put(x["case_id"], "reference", dict(where, how="shelf search result",
+                                                    participant_id=e.get("participant_id"), commission=e.get("commission"),
+                                                    excludes=f"draws by {e.get('participant_id')} under {e.get('commission')}"))
+        elif k == "note_use" and e.get("case_id"):
+            put(e["case_id"], "global", dict(where, how="outside use", participant_id=e.get("participant_id"),
+                                             commission=e.get("commission")))
+        elif k == "add_case" and e.get("case_id"):
+            put(e["case_id"], "global", dict(where, how="authoring", participant_id=e.get("participant_id")))
+        elif k == "select" and e.get("batch"):
+            pre = s["preregistrations"].get(e.get("prereg_id")) or {}
+            for x in e.get("selected", []):
+                put(x["id"], "evaluation", dict(where, how=f"{e.get('kind')} draw", batch=e["batch"],
+                                                participant_id=e.get("participant_id"),
+                                                commission=pre.get("commission"),
+                                                opened=e["batch"] in s["openings"]))
+    return out
+
+
 def exposure(wd, ids=None):
     """Known exposure per case (openings, batch draws, outside uses, flags, retirement) and the ledger's gaps.
+    1.2.0: each case also lists its exposure by kind (`reference`, `evaluation`, `global`).
     Missing history is never evidence that a case is unseen."""
     wd = Path(wd).resolve()
     L = W._ledger(wd)
@@ -307,15 +356,21 @@ def exposure(wd, ids=None):
             flags.setdefault(e["case_id"], []).append({"seq": e["seq"], "at": e["at"], "by": e.get("participant_id"),
                                                        "text": e["text"]})
     out = {}
+    lx = ledger_exposure(L)
     for x in (sel or sorted(cases)):
         c = cases[x]
         u = usage.get(x, {}).get("uses", [])
         out[x] = {"family": c.get("family"), "use": c.get("use", "research"),
                   "drawable": c.get("use", "research") == "research" and x not in old,
                   "corrects": c.get("corrects"), "superseded_by": old.get(x, []),
-                  "known_uses": len(u), "uses": u, "flags": flags.get(x, [])}
+                  "known_uses": len(u), "uses": u, "flags": flags.get(x, []),
+                  "exposure_by_kind": lx.get(x, {"reference": [], "evaluation": [], "global": []})}
     return {"cases": out, "unresolved_history": [u["item"] for u in W.unresolved(L)],
             "ledger_kind": L.get("kind"), "ledger_head": W.head(L),
+            "exposure_kinds": {"reference": "opened or found for reference: excluded from evaluation draws only for that "
+                                            "participant within that commission",
+                               "evaluation": "drawn in a family draw (batch)",
+                               "global": "1.1.0 openings, outside uses and authoring: excluded for everyone"},
             "qualification": "Known exposure only. Missing history is not evidence that a case is unseen; "
                              "establish claim-relative independence by evidence for the specific claim."}
 
@@ -324,7 +379,7 @@ def exposure(wd, ids=None):
 
 def draw(wd, request_id, families, participant_id, commission, purpose, *, role="investigator",
          kind="evaluation", claim=None, scope=None, counterexample_criterion=None, questions=None,
-         label="domains", allow_exploratory_discovery=False):
+         label="domains", allow_exploratory_discovery=False, seal_id=None):
     """Preregister → select → open → reader packet, idempotent by request id (each stage is checked against the
     ledger, so a retry resumes and never draws twice)."""
     questions = questions or ["What does this record establish, in its own words?",
@@ -332,9 +387,22 @@ def draw(wd, request_id, families, participant_id, commission, purpose, *, role=
                               "What does it leave open, or not address?"]
     wd = Path(wd).resolve()
     s = W.state(W._ledger(wd))
+    if seal_id is not None and claim is not None:
+        raise SystemExit("claim: omit it on a sealed draw (seal_id): the bank holds the claim")
+    if request_id in s["preregistrations"] and s["seal_links"].get(request_id) != seal_id:
+        raise SystemExit(f"seal_id: draw {request_id} was registered "
+                         + (f"tied to {s['seal_links'][request_id]}" if s["seal_links"].get(request_id) else "unsealed")
+                         + "; a retry must repeat it")
     if request_id not in s["preregistrations"]:
+        cand = None
+        if seal_id is not None:
+            if seal_id not in s["seals"]:
+                raise SystemExit(f"seal_id: no seal {seal_id!r} in this ledger (seal the claim first with bank_seal)")
+            cand = s["seals"][seal_id][1]["claim_digest"]
+            claim = f"(sealed claim {seal_id}: held by the bank until answers are registered)"
         try:     # spread the draw across distinct label values when the eligible population allows it
-            rule = W.rule_template(wd, families=families, label=label, seed=request_id)
+            rule = W.rule_template(wd, families=families, label=label, seed=request_id,
+                                   participant_id=participant_id, commission=commission)
             rule.pop("lab_rule_template", None)
             rule["lab_strategy"] = f"stratified by {label}"
         except SystemExit:   # otherwise any eligible families (unlabelled cases included)
@@ -342,10 +410,12 @@ def draw(wd, request_id, families, participant_id, commission, purpose, *, role=
                     "lab_strategy": f"unstratified (fewer than {families} {label} values with eligible families)"}
         claim = claim or "(exploratory draw: no frozen claim supplied)"
         reg = {"prereg_id": request_id, "batch_id": request_id, "claim": claim,
-               "scope": scope or "as described by the purpose", "candidate_sha256": _sha(claim.encode()),
+               "scope": scope or "as described by the purpose", "candidate_sha256": cand or _sha(claim.encode()),
                "counterexample_criterion": counterexample_criterion or "not stated (exploratory)", "rule": rule,
                "seed": request_id, "kind": kind, "commission": commission, "role": role,
                "participant_id": participant_id, "purpose": purpose}
+        if seal_id is not None:
+            reg["seal_id"] = seal_id
         pf = wd / "prereg" / f".pending_{request_id}.json"
         pf.parent.mkdir(exist_ok=True)
         pf.write_text(json.dumps(reg, indent=1))
@@ -378,6 +448,8 @@ def draw(wd, request_id, families, participant_id, commission, purpose, *, role=
                            "families": [x["family"] for x in sel.get("selected", [])],
                            "ledger_head": W.head(L), "ledger_seq": L["events"][-1]["seq"],
                            "unresolved_history": [u["item"] for u in W.unresolved(L)], "ledger_kind": L.get("kind"),
+                           **({"seal_id": seal_id, "sealed": "the claim is held by the bank; register answers with "
+                               "bank_answers, then bank_unseal"} if seal_id else {}),
                            "qualification": "Labels are never 'fresh' or 'unseen'. Missing history is not evidence "
                                             "that a case is unseen; establish claim-relative independence by evidence "
                                             "for the specific claim."}}
