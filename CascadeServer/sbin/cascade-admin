@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # cascade-admin — concise operations for the Cascade research server (run as cascadeadmin with sudo).
 #   cascade-admin health                     services, disk, memory, load, foundations, bank head
-#   cascade-admin token create NAME SCOPES   SCOPES: comma list of research,bank,admin — prints the token ONCE
+#   cascade-admin token create NAME SCOPES   SCOPES: comma list of research,bank,memory,library,admin — prints the token ONCE
 #   cascade-admin token list | token revoke ID
 #   cascade-admin connect-code [MINUTES]     one-time code to approve an OAuth connection (Claude, ChatGPT, …)
 #   cascade-admin connections                connected OAuth clients · disconnect CLIENT_ID
-#   cascade-admin restart [gateway|bank|research|all]
+#   cascade-admin restart [gateway|bank|research|library|all]
 #   cascade-admin research [status|sync|key]   research memory: status, place local commits on GitHub, public key
 #   cascade-admin jobs                       running sandboxed jobs
 #   cascade-admin workspaces                 workspace sizes
@@ -30,7 +30,8 @@ import socket,json; s=socket.socket(socket.AF_UNIX); s.settimeout(30); s.connect
 s.sendall(b'GET /status HTTP/1.1\r\nHost: b\r\nConnection: close\r\n\r\n'); d=b''
 while (c:=s.recv(65536)): d+=c
 r=json.loads(d.split(b'\r\n\r\n',1)[1]); print('bank', r.get('ledger_kind'), 'head', r.get('head','')[:16], 'events', r.get('events'))" 2>/dev/null || echo "bank: not running"
-    research_q GET /status | python3 -I -c "import json,sys;r=json.load(sys.stdin);print('research memory', r['records'], 'records', 'valid' if r['valid'] else 'INVALID', 'head', (r['head'] or '')[:12], 'unpushed', r.get('unpushed_commits'), 'last push', (r.get('last_push') or {}).get('pushed'))" 2>/dev/null || echo "research memory: not running" ;;
+    research_q GET /status | python3 -I -c "import json,sys;r=json.load(sys.stdin);print('research memory', r['records'], 'records', 'valid' if r['valid'] else 'INVALID', 'head', (r['head'] or '')[:12], 'unpushed', r.get('unpushed_commits'), 'last push', (r.get('last_push') or {}).get('pushed'))" 2>/dev/null || echo "research memory: not running"
+    [ -S /run/cascade-library/library.sock ] && cascade-library status 2>/dev/null | head -3 || echo "library: not running" ;;
   token)
     case "${2:-}" in
       create) gw 'import sys; from cascade_gateway import core as C; t,s=C.create_token(sys.argv[1], sys.argv[2].split(",")); print(f"token id {t}\n{s}\n(shown once; store it in the client secret store)")' "$3" "$4" ;;
@@ -44,8 +45,8 @@ for k,v in C.load_tokens().items(): print(k, v["name"], ",".join(v["scopes"]), "
   connections) gw 'import json; from cascade_gateway import oauth as O; print(json.dumps(O.connections(), indent=1))' ;;
   disconnect) gw 'import sys, json; from cascade_gateway import oauth as O; print(json.dumps(O.disconnect(sys.argv[1])))' "$2" ;;
   restart) case "${2:-all}" in gateway) systemctl restart cascade-gateway;; bank) systemctl restart cascade-bank;;
-           research) systemctl restart cascade-research;;
-           all) systemctl restart cascade-bank cascade-research cascade-gateway;; esac; echo restarted ;;
+           research) systemctl restart cascade-research;; library) systemctl restart cascade-library;;
+           all) systemctl restart cascade-bank cascade-research cascade-library cascade-gateway;; esac; echo restarted ;;
   research) case "${2:-status}" in
       status) research_q GET /status | python3 -I -m json.tool ;;
       sync) research_q POST /sync | python3 -I -m json.tool ;;

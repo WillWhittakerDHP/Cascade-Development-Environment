@@ -1,12 +1,12 @@
 [Unit]
 Description=Cascade Lab gateway (authenticated MCP + REST)
-After=network-online.target cascade-bank.service cascade-research.service
+After=network-online.target cascade-bank.service cascade-research.service cascade-library.service
 Wants=network-online.target
 
 [Service]
 User=cascade-gw
 Group=cascade-gw
-SupplementaryGroups=cascade-ws cascade-bankclient cascade-researchclient
+SupplementaryGroups=cascade-ws cascade-bankclient cascade-researchclient cascade-libraryclient
 EnvironmentFile=/etc/cascade/server.env
 Environment=CASCADE_ROOT=/srv/cascade CASCADE_REPO_SNAPSHOT=/opt/cascade/src PYTHONDONTWRITEBYTECODE=1
 WorkingDirectory=/opt/cascade/gateway

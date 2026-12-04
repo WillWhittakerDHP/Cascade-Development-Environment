@@ -6,7 +6,7 @@ Listens on a Unix socket that only the gateway's group can open; it has no TCP l
 authenticated principal's name with each request.
 
 The memory is a set of Markdown records with YAML frontmatter under research/records/ in a Git checkout of the
-private mathematics repository (branch CASCADE_RESEARCH_BRANCH). Git is the audit trail; this service is the
+memory's own private repository (branch CASCADE_RESEARCH_BRANCH). Git is the audit trail; this service is the
 writer that enforces the record format (research/FORMAT.md): kinds, grades, relations, version pinning, what may
 change and what may not. Every write validates the COMPLETE record set before committing, regenerates the views
 under research/views/, commits, and pushes when a remote is configured. A write that would leave the set invalid
@@ -33,7 +33,7 @@ import yaml
 ROOT = Path(os.environ.get("CASCADE_RESEARCH_ROOT", "/srv/cascade-research"))
 REPO, REQ, SECRETS = ROOT / "repo", ROOT / "requests", ROOT / "secrets"
 SOCK = os.environ.get("CASCADE_RESEARCH_SOCKET", "/run/cascade-research/research.sock")
-REMOTE = os.environ.get("CASCADE_RESEARCH_REMOTE", "")          # e.g. git@github.com:Owner/Cascade.git; empty: local
+REMOTE = os.environ.get("CASCADE_RESEARCH_REMOTE", "")          # e.g. git@github.com:Owner/Cascade-Research-Memory.git; empty: local
 BRANCH = os.environ.get("CASCADE_RESEARCH_BRANCH", "research-memory")
 BASE = os.environ.get("CASCADE_RESEARCH_BASE", "main")
 VERSIONS_JSON = Path(os.environ.get("CASCADE_VERSIONS_JSON", "/opt/cascade/src/VERSIONS.json"))
@@ -690,6 +690,8 @@ def idempotent(op, b, fn):
     REQ.mkdir(exist_ok=True)
     rf = REQ / f"{rid}.json"
     rec = json.loads(rf.read_text()) if rf.exists() else None
+    if rec and rec.get("stage") == "refused":
+        rec = None                      # a refused write committed nothing: the id may be retried, corrected
     if rec and rec["fingerprint"] != fp:
         raise Conflict("request_id already used with different parameters; use a new id")
     if rec and rec.get("stage") == "complete":
@@ -698,7 +700,12 @@ def idempotent(op, b, fn):
         rec = {"request_id": rid, "op": op, "principal": b.get("principal"), "fingerprint": fp,
                "params": params, "accepted_at": now(), "stage": "accepted"}
         atomic(rf, json.dumps(rec, indent=1, default=str))
-    result = fn()
+    try:
+        result = fn()
+    except Bad as e:                    # refusals happen before any commit (writes roll back on refusal)
+        rec.update(stage="refused", refused_at=now(), error=str(e)[:2000])
+        atomic(rf, json.dumps(rec, indent=1, default=str))
+        raise
     rec.update(stage="complete", completed_at=now(), result=result)
     atomic(rf, json.dumps(rec, indent=1, default=str))
     return dict(result, replayed=False)

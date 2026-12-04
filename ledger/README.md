@@ -36,6 +36,17 @@ The Google Drive folder **Cascade Protected Ledger Store (restricted)** holds th
 
 Use the actual supplied archive, snapshot and checkpoint for a session. No reconstruction from remembered examples can substitute for them. Keep private results and returned exposure information with the protected material.
 
+## Bringing the material into a session
+
+A session that has the Google Drive connector and the Owner's access can read the store directly: the companion, the snapshots and `CURRENT_HEAD.txt` sit at its top level (checked by file listing on December 3, 2026; contents not opened). Otherwise an authorized person uploads the three files to the session. Either way, place them **outside the checkout**:
+
+```sh
+mkdir -p -m 700 "$CASCADE_HOME/protected"
+# Cascade_Gen9_Case_Bank_Companion.zip, the snapshot named by CURRENT_HEAD.txt, and CURRENT_HEAD.txt go here
+```
+
+The Lab looks for the companion there (or at `$CASCADE_BANK_ARCHIVE`) and checks its digest on every use; `scripts/session-check.sh` reports whether it is present. Never copy protected files into the repository, a release, an artifact upload or a log. A Claude Code cloud environment's setup script has no Drive access, so this step happens inside the session that will draw.
+
 ## Work in an isolated branch
 
 A researcher with the protected inputs can use the existing branch command without taking over the canonical writer. From the repository root, substitute the supplied paths, checkpoint and a distinct branch name:
@@ -47,7 +58,11 @@ python3 -I -B CascadeLab/bin/cascadelab bank branch SNAPSHOT.json "$CASCADE_HOME
 python3 -I -B CascadeLab/bin/cascadelab bank status "$CASCADE_HOME/bank-investigation"
 ```
 
-`bank branch` checks the archive and snapshot, preserves prior exposure and establishes an isolated writable history. Branches do not guarantee collision-free selection; their exposures can be reconciled.
+`bank branch` checks the archive and snapshot, preserves prior exposure and establishes an isolated writable history. Branches do not guarantee collision-free selection; their exposures can be reconciled. (`bank restore` does not make branches; since CascadeLab 1.1.0 it refuses `--branch` instead of silently restoring a reference copy.)
+
+`--trust` accepts the recorded head **or an ancestor of it**: a wrong lineage is refused, but an older snapshot of the right lineage is not. Compare the snapshot's `head` (printed by `bank validate-snapshot`) with `CURRENT_HEAD.txt` before drawing; a successful validation does not show the snapshot is current.
+
+Independent contributors can each take their own branch from the same snapshot, or one coordinator can draw separate batches for them on one branch; the second avoids overlapping families, the first gives each contributor autonomous access. A contributor who should read cases blind receives a `reader-packet`, not the companion.
 
 The [portable-ledger manual](../CascadeLab/docs/PORTABLE_LEDGER.md) documents registration, sampling, reader packets and recording. `bank --help` gives the delivered interface. Its fields describe the experiment and its provenance, rather than assigning a permanent research role. A blind reader receives original descriptions and neutral questions through a reader packet, separately from the encoder's conclusions.
 

@@ -1,9 +1,9 @@
 # Using CascadeLab from Book III (Phase A)
 
-**Lab version:** CascadeLab 1.0.0 (manifest `MANIFEST.sha256`; adopted by the Owner 2026-12-01; identical in function to the CL-03 candidate 0.3.0). Previous: 0.2.1 (the CL-02 return,
+**Lab version:** CascadeLab 1.1.0 (manifest `MANIFEST.sha256`); 1.0.0 adopted by the Owner 2026-12-01. Previous: 0.2.1 (the CL-02 return,
 recoverable from `CascadeLab_CL02_Return.zip`; 0.2.0 and 0.1.1 in its `PREVIOUS/`).
-**Cascade:** exact N (archive `023f045e…`, manifest `554151c1…`), Lean 4.35.0 (commit `eb6cafb7…`), Mathlib `56a00585…`.
-**Execution resources:** CascadeRuntime 1.0.0 (sibling kit, separately versioned; never imported by mathematics).
+**Cascade:** the foundation selected by `VERSIONS.json` (adopted: N-r2; original N with `--foundation N`), Lean 4.35.0 (commit `eb6cafb7…`), Mathlib `56a00585…`. Below, "N" names the selected native source.
+**Execution resources:** CascadeRuntime 1.1.0 (sibling kit, separately versioned; never imported by mathematics).
 
 ## Import direction (never reversed)
 
@@ -32,7 +32,10 @@ with a log", choose the encoding your claim needs and state its equivalence hypo
 `history.listed_spec_from_runs` makes **one table per run**; for claims about distinct current
 states build one table per state with `lean.relational.ask_term` (as the T3 Lab arm did).
 
-## Runtime and the separately authorized N repair (compatibility plan)
+## Runtime and foundation changes
+
+*Implemented in CascadeLab/CascadeRuntime 1.1.0 for N-r2; the operational steps for any later foundation are in
+`GUIDANCE/ENVIRONMENT.md` ("Adopting a future foundation"). The plan written for 1.0.0 follows as its record.*
 
 - **Cache invalidation by source identity, never silent substitution.**
   - The compiled-N cache is keyed by SHA-256 over (N manifest digest, Lean commit and target, every package pin).

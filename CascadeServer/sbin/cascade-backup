@@ -3,7 +3,8 @@
 #
 #   cascade-backup run       bank snapshot (+ protected artifacts, request journal, packets), unpublished workspace
 #                            work (sources + gateway git dirs, no build caches), gateway state and /etc/cascade,
-#                            and the research memory (record repository as a git bundle, request journal, its key);
+#                            the research memory (record repository as a git bundle, request journal, its key),
+#                            and CascadeLibrary (registry records and restricted texts);
 #                            each archive is age-encrypted to every recipient in /etc/cascade/backup-recipients and
 #                            committed to the private backup repository ($CASCADE_BACKUP_REPO) with the ledger head
 #                            in plain text (HEAD.txt) as the external checkpoint
@@ -77,6 +78,13 @@ run() {
     git -c safe.directory='*' -C "$MEM/repo" rev-parse HEAD > "$t/research/HEAD"
     seal "$t/research" research >/dev/null
     log "research memory $(cut -c1-12 "$t/research/HEAD")"
+  fi
+  # CascadeLibrary: the registry is authoritative here until exported, and restricted texts must never reach a
+  # public repository; both are sealed like everything else.
+  if [ -d /srv/cascade-library/records ]; then
+    install -d "$t/library"; tar -C /srv/cascade-library -cf "$t/library/library.tar" --exclude=./inbox .
+    seal "$t/library" library >/dev/null
+    log "library: $(find /srv/cascade-library/records -name '*.json' | wc -l) records, $(find /srv/cascade-library/restricted -mindepth 1 -maxdepth 1 -name 'SRC-*' | wc -l) texts"
   fi
   if [ -d "$REPO_DIR/.git" ]; then
     git -C "$REPO_DIR" add -A

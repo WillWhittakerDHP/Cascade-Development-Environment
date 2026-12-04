@@ -14,6 +14,8 @@ When Will decides to commission an investigation, write the particular mathemati
 
 The commission can name its comparison foundation and any particular practical constraint. Shared advice and tool instructions are already available through the README. Ordinary commissioning should usually change the commission and any research records whose substance has changed. The stable guides need attention when their advice or technical information actually needs correction.
 
+Claude's sessions have [specialist subagents](../.claude/specialists/README.md) available: a critic, a formalizer, a banker, a librarian and an archivist. A commission doesn't need to assign them. Mention one only when the question particularly calls for it, for example "have the librarian learn institution theory before comparing it with supplied meaning".
+
 Give Will a short launch prompt, with the actual phase and commission path filled in:
 
 > Claude, please begin at the Cascade repository README on research/book-iii, read the Phase A advice, and take up the investigation in COMMISSIONS/[commission]/README.md.

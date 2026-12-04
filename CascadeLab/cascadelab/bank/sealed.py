@@ -93,6 +93,13 @@ def register_answers(wd, request_id, answers, participant_id):
             raise SystemExit(f"request_id: no draw {request_id!r} in this ledger")
         if request_id not in s["openings"]:
             raise SystemExit(f"request_id: draw {request_id} has not been opened, so there is nothing to answer yet")
+        if request_id in s["closings"] and request_id not in s["answers"]:
+            raise SystemExit(f"request_id: draw {request_id} was closed at ledger seq {s['closings'][request_id].get('seq')}; "
+                             "answers are registered before a draw is closed")
+        sid = s["seal_links"].get(request_id)
+        if sid in s["seals"] and s["seals"][sid][1].get("sealed_by") == participant_id:
+            raise SystemExit(f"participant_id: {participant_id} sealed the claim tied to this draw ({sid}) and has seen it, "
+                             "so its answers would not be blind; a participant who has not seen the claim answers")
         if request_id in s["answers"]:
             prev = s["answers"][request_id][1]
             if prev["answers_sha256"] == W.sha_bytes(raw):

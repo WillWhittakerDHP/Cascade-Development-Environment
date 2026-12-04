@@ -38,6 +38,7 @@ async def call(principal: C.Principal, path: str, body: dict | None = None, writ
     C.require(principal, SCOPE)
     body = {k: v for k, v in (body or {}).items() if v is not None}
     if write:
+        await C.check_protected({k: v for k, v in body.items() if k != "request_id"}, "this research-memory write")
         body["principal"] = principal.name
         body.setdefault("request_id", f"{path.strip('/')}-{uuid.uuid4().hex[:20]}")
     code, res = await _request(method, path, body)

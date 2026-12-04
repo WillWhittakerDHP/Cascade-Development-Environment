@@ -1,9 +1,8 @@
 # CascadeLab changes
 
-## 1.2.0 — sealed claims and the reference shelf (2026-12-03; candidate, Owner adoption pending)
+## 1.2.0 — sealed claims and the reference shelf (adopted by the Owner 2026-12-04)
 
-Commissioned by the Owner on 2026-12-03 (`BANK_REQUESTS.md` items 2 and 3). Built on 1.1.0 as the server runs it
-(branch `deploy/combined`). Nothing mathematical changed, and none of the 1.0.0 or 1.1.0 instruments changed. The
+Commissioned by the Owner on 2026-12-03 (`BANK_REQUESTS.md` items 2 and 3). Built on 1.1.0 and rebased on 1.1.1 at adoption. Nothing mathematical changed, and none of the 1.0.0 or 1.1.0 instruments changed. The
 ledger schema is unchanged (`CASCADELAB-BANK-LEDGER-2`): 1.2.0 adds event kinds only, so a 1.1.0 ledger loads as it
 is, with every exclusion it derived.
 
@@ -49,6 +48,35 @@ is, with every exclusion it derived.
   - the fixture `tests/fixtures/bank_1_1_0/`, a ledger written by 1.1.0 with the script that made it;
   - `LivingBank.test_open_records_exact_view_and_excludes_family` now opens under a commission and checks the
     scoped exclusion.
+## 1.1.1 — the foundation follows the active release (2026-12-04; approved by the Owner)
+
+Engineering maintenance, built from the foundation-selection work of PR #53 and reconciled with the
+release registry. No instrument's mathematics, no test expectation about mathematics and no native source
+changed. Compatible with original N (`023f045e…`) and N-r2 (`4af9ec4a…`); the full `selftest --lean` passes on both.
+- **One foundation context** (`cascadelab/foundation.py`): in the repository the selected foundation comes from
+  `VERSIONS.json` through `scripts/foundation.py`: by default the source of `cascade.active_release`, the one
+  pointer (there is no separate `adopted` key); global `--foundation ID`, propagated to
+  CascadeRuntime and child processes). A standalone Lab keeps original N from `INPUTS/`.
+- **Source-bound locations:** scratch source `$CASCADELAB_WORK/foundations/<id>-<manifest16>/` (was `work/N`);
+  `CASCADELAB_N` overrides the location only. `verify-n`, `setup` and `up` use the selected archive, manifest and
+  file count; `up` passes the foundation's runtime lock to CascadeRuntime. In the repository the work and runtime
+  homes default to `$CASCADE_HOME` as in `scripts/env.sh`.
+- **Directory:** a foundation's own index is a `native` assembly named by its id (`N-r2-3d348586…`); indexes and
+  later assemblies of another foundation are refused with the option that selects it; foundation ids are reserved.
+- **Traces:** an omitted `assembly` means the selected foundation; a trace naming another foundation is validated
+  only with it selected. The CL-03 worked traces pin N's bytes and run under `--foundation N`.
+- **Records** (`run.record`) stamp the foundation id, archive and manifest in force.
+- **N README checks** (`nchecks`) first check the selected foundation ships the files they use (`incompatible`
+  otherwise; N-r2 ships all of them).
+- **Bank:** the companion is looked for at `$CASCADE_BANK_ARCHIVE` or `$CASCADE_HOME/protected/` (outside any
+  checkout) before `INPUTS/`, and a missing companion is named; `bank restore --branch` is refused instead of being
+  silently ignored (use `bank branch`).
+- Tests: `FoundationSelection` (default and explicit selection, cross-foundation refusal, records, bank fixes).
+- **Bank:** `close_batch` records an optional `note` with the closing (the research server's `bank_close` now takes
+  `outcome` ∈ completed/failed/withdrawn plus free-text `note`; free text in `outcome` always failed in the sampler).
+- **Lab installed apart from its repository** (the research server): `$CASCADE_VERSIONS_JSON` names the
+  repository whose registry decides. A `$CASCADE_FOUNDATION` that is a path (the server's built foundation inside a job
+  sandbox) is not a selection and is ignored; only a registered id selects.
 
 ## 1.1.0 — the living case bank (2026-12-03; candidate, Owner adoption pending)
 

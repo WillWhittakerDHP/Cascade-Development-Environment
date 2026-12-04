@@ -126,6 +126,10 @@ ok(c1 == 200 and a2.get("replayed") and a1["id"] == a2["id"], "repeating a reque
 c3, a3 = call(m, "/create", {**body, "title": "Different"})
 ok(c3 == 409, "reusing a request id with other parameters refused", a3)
 
+bad = {**P, "request_id": "req-retry-000001", "kind": "note", "title": "t", "claim": "c", "origin": "o", "author": "x" * 200}
+c1, _ = call(m, "/create", bad); c2, r2 = call(m, "/create", {**bad, "author": "short"})
+ok(c1 == 400 and c2 == 200, "a refused write's id can be retried with corrected parameters", r2)
+
 # settlement
 c, r = call(m, "/settle", {**P, "request_id": rid(), "id": Q, "state": "settled", "reason": "answered"})
 ok(c == 404, "settling needs settled_by", r)
