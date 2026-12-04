@@ -15,7 +15,7 @@ done
 [ "$(stat -c '%a %U' "$CASCADE_LIBRARY_ROOT")" = "700 cascade-library" ] || die "library root permissions wrong"
 
 log "text extraction (poppler-utils)"
-command -v pdftotext >/dev/null || { DEBIAN_FRONTEND=noninteractive apt-get install -y -q poppler-utils >/dev/null; }
+command -v pdftotext >/dev/null || { NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install -y -q poppler-utils >/dev/null; }
 
 log "service code, unit and CLI"
 install -D -m 755 "$SERVER_DIR/library/cascade_library_service.py" "$CASCADE_OPT/library/cascade_library_service.py"

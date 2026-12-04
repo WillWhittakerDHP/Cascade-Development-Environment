@@ -183,9 +183,10 @@ async def op_bank_status():
     return res
 
 
-async def op_bank_close(batch: str, outcome: str, participant_id: str):
+async def op_bank_close(batch: str, outcome: str, participant_id: str, note: str = ""):
     C.require(me(), "bank")
-    code, res = await C.bank_request("POST", "/close", {"batch": batch, "outcome": outcome, "participant_id": participant_id})
+    code, res = await C.bank_request("POST", "/close", {"batch": batch, "outcome": outcome, "participant_id": participant_id,
+                                                         "note": note})
     return res
 
 
@@ -388,10 +389,15 @@ async def bank_status() -> dict:
 
 
 @mcp.tool()
-async def bank_close(batch: str, outcome: str, participant_id: str) -> dict:
-    """Close a drawn batch (its request id) with an outcome note, free text up to 2000 characters, when the comparison
-    is finished."""
-    return await op_bank_close(batch, outcome, participant_id)
+async def bank_close(batch: str, outcome: str, participant_id: str, note: str = "") -> dict:
+    """Close a drawn batch when its use is finished.
+    batch: the draw's request id (6-64 characters of [A-Za-z0-9._-]).
+    outcome: exactly one of "completed" (opened and compared), "failed" (opened, comparison could not be done) or
+    "withdrawn" (abandoned; the only outcome allowed for a batch that was never opened).
+    participant_id: who closes it (the drawing participant, e.g. cascade-banker-examine).
+    note: optional free text, up to 2000 characters, recorded in the ledger with the closing.
+    A batch already closed returns replayed=true and changes nothing."""
+    return await op_bank_close(batch, outcome, participant_id, note)
 
 
 

@@ -221,12 +221,20 @@ def close(body):
     if not NAME_RE.match(part or ""):
         raise Bad(f"participant_id: 1-80 characters, starting with a letter or digit, then letters, digits, spaces "
                   f"or . _ : / - (got {part!r:.100})")
-    text(body, "outcome", 2000)
+    if outcome not in ("completed", "failed", "withdrawn"):
+        raise Bad(f"outcome: exactly one of completed, failed, withdrawn (got {outcome!r:.100}); put free text in note")
+    note = text(body, "note", 2000, required=False) if (body.get("note") or "").strip() else None
     _, s = ledger_state()
     if batch in s["closings"]:
         return {"batch": batch, "closed": True, "replayed": True}
-    r = W.close_batch(WD, batch, outcome, part)
-    return {"batch": batch, "closed": r.get("exit") == 0, "stderr": r.get("stderr", "")[-300:]}
+    if batch not in s["selections"]:
+        raise Bad(f"batch: no drawn batch {batch!r} in the ledger")
+    if outcome != "withdrawn" and batch not in s["openings"]:
+        raise Bad(f"outcome: {outcome} needs an opened batch; {batch} was never opened (use withdrawn)")
+    r = W.close_batch(WD, batch, outcome, part, note=note or None)
+    if r.get("exit") != 0:
+        raise Bad("close refused by the sampler: " + r.get("stderr", "")[-300:])
+    return {"batch": batch, "closed": True, "outcome": outcome}
 
 
 # ------------------------------------------------------------------ protected-text check (the gateway's exits)
