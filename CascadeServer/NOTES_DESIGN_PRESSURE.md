@@ -197,10 +197,11 @@ The aim throughout: for every activity that matters, one clear way in.
 
 ## Lessons at cascadelab.dev
 
-**LS-1. The lesson's six case originals are public elsewhere, and the bank doesn't know.** [V] BLOCKS (for evaluation draws), [W]
+**LS-1. The lesson's six case originals are public elsewhere, and the bank didn't know.** [V] ~~BLOCKS~~ resolved
 - **Observed:** the claude.ai artifact "Cascade Books I–II: an interactive lesson" is public and inlines the originals of CP03-C2-001, CP03-C2-009, CP04-D1-012, CP03-C1-018, CP10-R1-004 and CP03-C5-018. `bank_exposure` shows all six `drawable: true` with no global or evaluation exposure; the lesson's draws (LESSON-BI-II-D1/D2) are not recorded. The invite gate on cascadelab.dev keeps them off that site, not out of public view.
 - **Affects:** any evaluation draw that lands on these families.
 - **Remedy:** record a global outside use for the six (a bank write, the Owner's call), or unpublish the artifact.
+- **Resolved 2026-12-04:** at the Owner's instruction, outside use recorded for all six (`bank_note`, commission `LESSONS-BOOKS-I-II`, seq 19–24); `bank_exposure` now shows each with global exposure.
 
 **LS-2. The lesson teaches Version N; the active release is 1.0.0 (N-r2).** [V] TIME
 - **Observed:** the page says so in its header. Whether the repair touches anything the stations say is for the teacher's first run, not for the build check.
