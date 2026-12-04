@@ -7,7 +7,7 @@ Separately versioned. **Not mathematics and not a dependency of the canonical bo
 ## Which foundation: the runtime lock
 
 A lock binds one exact native source (archive, manifest, file count), the toolchain and package pins, and the
-digests of the artifacts made from that source. Locks: `locks/1.0.1.json` (Cascade 1.0.1 on Lean 4.36.0 `611c117b`, Mathlib `fc4f59e5`; bundle release `cascade-1.0.1-foundation-1`, built by `scripts/publish-foundation.py`), `RUNTIME_LOCK.json` (original N, unchanged since 1.0.0,
+digests of the artifacts made from that source. Locks: `locks/1.0.1.json` (Cascade 1.0.1 on Lean 4.36.0 `611c117b`, Mathlib `fc4f59e5`; bundle release `cascade-1.0.1-foundation-1`, built by `scripts/publish-foundation.py`), `RUNTIME_LOCK.json` (original N, unchanged since CascadeRuntime 1.0.0,
 `f677f22b…`) and `locks/N-r2.json` (adopted N-r2, `5f9e06ab…`, byte-identical to the `cascade-nr2-foundation-1`
 release asset). Selection, in order: `--lock PATH` · `$CASCADE_RUNTIME_LOCK` · inside the repository the foundation
 chosen by `--foundation ID` / `$CASCADE_FOUNDATION` / the source of `VERSIONS.json` `cascade.active_release`, whose lock digest is checked against
@@ -26,7 +26,7 @@ bin/cascade-runtime smoke --project /path/SOURCE/NATIVE/LEAN   # CLI, kernel the
 ```
 From CascadeLab: `bin/cascadelab up --bundle DIR` does both for the Lab's selected foundation.
 `scripts/fetch-runtime.sh [--foundation ID]` fetches a foundation's bundle: its `BUNDLE.json` lists each artifact
-with the release it lives in (N-r2 reuses the 1.0.0 Lean, package and Mathlib assets and adds its own `n-build` and
+with the release it lives in (N-r2 reuses the CascadeRuntime 1.0.0 Lean, package and Mathlib assets and adds its own `n-build` and
 `closure`), and artifacts already present with the pinned digest are reused.
 
 Order, every time: **discover** a compatible local Lean (`$CASCADE_RUNTIME_LEAN_BIN`, the runtime home,
@@ -59,7 +59,7 @@ closure then fail to import until you run `provision` again without `--minimal`)
 
 ## What a successful run means
 
-("N" below names whichever foundation's source the selected lock binds. `RUNTIME_REPORT.md` records 1.0.0
+("N" below names whichever foundation's source the selected lock binds. `RUNTIME_REPORT.md` records CascadeRuntime 1.0.0
 measurements made on original N.)
 
 - `verification_kind: cached` — N's oleans were restored and Lake's trace check accepted them;

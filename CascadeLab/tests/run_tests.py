@@ -1755,10 +1755,23 @@ class CL02ParseAuthority(unittest.TestCase):
         self.assertNotIn("Traceback", r.stderr)
 
     def test_duplicate_keys_and_large_naturals_accepted_and_agree(self):
-        # N and Python both keep the LAST duplicate key; a 2^70 bearer index is a natural for both
-        for f in ("dup_key", "huge_cand"):
-            r = self.cli("book1-diff", "--files", self.M9 / f"{f}.json")
+        # A 2^70 bearer index is a natural for N and Python alike.
+        r = self.cli("book1-diff", "--files", self.M9 / "huge_cand.json")
+        self.assertEqual(r.returncode, 0, r.stdout[-800:])
+        # Duplicate object keys follow the foundation's Lean JSON parser (N is the authority, MATH_RETURN O-4):
+        # Lean 4.35 keeps the LAST key and N and Python agree; from Lean 4.36 the parser rejects the file
+        # ("duplicate object key"), so the Lab must report the file rejected and give it no semantic answer.
+        r = self.cli("book1-diff", "--files", self.M9 / "dup_key.json")
+        if tuple(int(x) for x in env.expected_lean()["version"].split(".")[:2]) < (4, 36):
             self.assertEqual(r.returncode, 0, r.stdout[-800:])
+        else:
+            self.assertIn("authority:file_rejected", json.loads(r.stdout)["failing"], r.stdout[-800:])
+            r = self.cli("oracle", self.M9 / "dup_key.json")
+            self.assertEqual(r.returncode, 4)
+            for x in self.lines(r):
+                self.assertEqual((x["class"], x["native_authority"]), ("not_evaluated", "file_rejected"))
+                self.assertIn("duplicate object key", x.get("n_message", ""))
+                self.assertNotIn("outcome", x)
 
     def test_unvalidated_mode_is_labelled(self):
         r = self.cli("oracle", "--unvalidated", self.M9 / "neg_cand.json")

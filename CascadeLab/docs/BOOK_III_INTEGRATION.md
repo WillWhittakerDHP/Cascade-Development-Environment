@@ -35,7 +35,7 @@ states build one table per state with `lean.relational.ask_term` (as the T3 Lab 
 ## Runtime and foundation changes
 
 *Implemented in CascadeLab/CascadeRuntime 1.1.0 for N-r2; the operational steps for any later foundation are in
-`GUIDANCE/ENVIRONMENT.md` ("Adopting a future foundation"). The plan written for 1.0.0 follows as its record.*
+`GUIDANCE/ENVIRONMENT.md` ("Adopting a future foundation"). The plan written for CascadeLab/CascadeRuntime 1.0.0 follows as its record.*
 
 - **Cache invalidation by source identity, never silent substitution.**
   - The compiled-N cache is keyed by SHA-256 over (N manifest digest, Lean commit and target, every package pin).
