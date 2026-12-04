@@ -10,7 +10,7 @@ Specialists are subagents a lead investigator can call for focused work that wou
 | [`cascade-librarian`](../agents/cascade-librarian.md) | Learning an outside theory and proposing bridges to Cascade through CascadeLibrary. |
 | [`cascade-archivist`](../agents/cascade-archivist.md) | Recording findings in, and recalling them from, the CascadeResearch memory. |
 
-One more agent lives beside them but is not a research specialist: [`cascade-teacher`](../agents/cascade-teacher.md) revises a lesson in `Lessons/` when the Owner runs it, after a version adoption or on request ([Lessons](../../Lessons/README.md)).
+Two more agents live beside them but are not research specialists. [`cascade-teacher`](../agents/cascade-teacher.md) revises a lesson in `Lessons/` when the Owner runs it, after a version adoption or on request ([Lessons](../../Lessons/README.md)). [`cascade-migration-assistant`](../agents/cascade-migration-assistant.md) does the work around a release that isn't an ordinary pull request: new Lean and Mathlib releases, Cascade repairs and candidates, pointer changes after the Owner adopts, server deploys, and reconciling registry, server and branches ([runbook](MIGRATION_RUNBOOK.md)). It prepares and deploys; it never adopts, tags or merges.
 
 None of them is a standing position or a required step. [Phase A](../../GUIDANCE/PHASE_A.md#use-tools-and-independent-perspectives-where-they-help) still encourages leads and contributors to draw their own families, and to commission one-off subagents with their own briefs when a question calls for it.
 
