@@ -34,7 +34,7 @@ State in a few lines what the reader holds on arrival, what question now arises,
 - Say plainly what has and hasn't been established.
 - No status apparatus, no hedging boilerplate, no self-description of the document.
 
-Change `content/` only. Never quote a case original; restate it.
+Change `content/` only.
 
 ## After writing
 

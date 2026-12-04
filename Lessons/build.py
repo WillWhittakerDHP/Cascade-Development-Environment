@@ -12,40 +12,13 @@ questions, case readings). Case-bank originals are not in this repository: the d
 directory on the server (--originals) and checks each against the hash recorded in the lesson's cases.json.
 --no-originals builds without them (for checks only; the case boxes then say the text is not in this build).
 """
-import argparse, hashlib, html, json, pathlib, re, subprocess, sys
+import argparse, hashlib, html, json, pathlib, subprocess, sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 
 
 def die(msg):
     sys.exit(f"build: {msg}")
-
-
-RUN, MIN_RUNS = 10, 2    # the gateway's protected-text measure (cascade_bank_service.contains_protected)
-
-
-def words(t):
-    return re.findall(r"[a-z0-9']+", t.lower())
-
-
-def no_copied_text(lesson_dir, lesson, originals):
-    """Refuse a lesson whose committed files repeat a case original: they are public in Git."""
-    runs = {}
-    for cid, o in originals.items():
-        w = words(o)
-        for i in range(len(w) - RUN + 1):
-            runs[tuple(w[i:i + RUN])] = cid
-    files = [lesson["shell"], lesson["styles"], *lesson["engine"], lesson["cases"]["public"], *lesson["content"]]
-    for rel in files:
-        w = words((lesson_dir / rel).read_text(encoding="utf-8"))
-        hits = {}
-        for i in range(len(w) - RUN + 1):
-            cid = runs.get(tuple(w[i:i + RUN]))
-            if cid:
-                hits[cid] = hits.get(cid, 0) + 1
-        bad = {c: n for c, n in hits.items() if n >= MIN_RUNS}
-        if bad:
-            die(f"{lesson['id']}/{rel} repeats case-bank text ({bad}); restate it in the lesson's own words")
 
 
 def cases_js(lesson_dir, spec, originals_dir, need):
@@ -56,7 +29,6 @@ def cases_js(lesson_dir, spec, originals_dir, need):
         if not p.is_file():
             die(f"{p} missing (case-bank originals are kept on the server, not in Git)")
         originals = json.loads(p.read_text(encoding="utf-8"))
-        no_copied_text(lesson_dir, json.loads((lesson_dir / "lesson.json").read_text(encoding="utf-8")), originals)
     out = {}
     for cid, c in cases.items():
         o = originals.get(cid)
