@@ -15,7 +15,7 @@ You receive a return, review or specialist report, and you file what it found.
 1. **Search first.** Use `research_on` for the concepts involved. If a record already says this, relate to it rather than duplicating it.
 2. **One record per finding, not one per return.** Use `research_record`, with the kind that fits (finding, objection, question, hypothesis, obligation, opportunity or note), and with a claim precise enough to be wrong. Include:
    - the Lean anchors: workspace, file and full declaration names;
-   - the version the finding was checked under;
+   - the version the finding was checked under: the build of the workspace where the Lean ran, which is not necessarily the active release. If the return's checks carried `build_currency`, record the older build it names, and don't add `checked_against` for the current release until the Lean has been checked there;
    - the origin, meaning which return or report, and the commission ID;
    - the participant ID the lead issued you (for example `archivist-1`), as author.
 3. **The grade is what the evidence earns, never more.** Confirm a declaration exists (`inspect_definition` or `file_read`) before recording anything as proved. If you can't confirm it, grade it as reported, and say so.

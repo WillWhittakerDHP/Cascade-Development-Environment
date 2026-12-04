@@ -114,8 +114,8 @@ async def op_ws_create(workspace: str, commission: str | None = None, participan
                        branch: str | None = None, release: str | None = None, build: str | None = None,
                        purpose: str = ""):
     b = await bound(commission, participant_id, "workspace_create")
-    return C.create_ws(me(), workspace, base=base, branch=branch, release=release, build=build, purpose=purpose,
-                       bound=b)
+    return C.stamp_currency(workspace, C.create_ws(me(), workspace, base=base, branch=branch, release=release,
+                                                   build=build, purpose=purpose, bound=b))
 
 
 async def op_ws_retire(workspace: str, commission: str | None = None, participant_id: str | None = None):
@@ -126,7 +126,7 @@ async def op_ws_retire(workspace: str, commission: str | None = None, participan
 async def op_file_write(workspace: str, path: str, content: str, commission: str | None = None, participant_id: str | None = None):
     C.require(me(), "lean")
     await bound(commission, participant_id, "file_write")
-    return C.write_file(workspace, path, content)
+    return C.stamp_currency(workspace, C.write_file(workspace, path, content))
 
 
 async def op_publish(workspace: str, message: str, commission: str, participant_id: str, push: bool = True):
@@ -144,19 +144,21 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
     if not files or len(files) > 64:
         raise C.GatewayError("give 1-64 workspace .lean paths")
     rec, out, err = await C.run_job(workspace, "elab", ["build" if connected else "check", *files])
-    return {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]}, "stderr_tail": err[-2000:]}
+    return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
+                                        "stderr_tail": err[-2000:]})
 
 
 async def op_lean_snippet(workspace: str, code: str):
     C.require(me(), "lean")
     rec, out, err = await C.run_job(workspace, "elab", ["snippet"], stdin=code, timeout=900)
-    return {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]}, "stderr_tail": err[-2000:]}
+    return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
+                                        "stderr_tail": err[-2000:]})
 
 
 async def op_lab(workspace: str, args: list[str], timeout: int = 1800):
     C.require(me(), "experiment")
     rec, out, err = await C.run_job(workspace, "lab", list(args), timeout=min(timeout, 3600))
-    return {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-4000:]}
+    return C.stamp_currency(workspace, {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-4000:]})
 
 
 async def op_python(workspace: str, script: str, args: list[str] | None = None, timeout: int = 1800):
@@ -170,13 +172,14 @@ async def op_lake(workspace: str, args: list[str], timeout: int = 3600):
     if not args or args[0] not in ("build", "env", "query", "lean", "check-build", "print-paths"):
         raise C.GatewayError("lake subcommands: build, env, query, lean, check-build")
     rec, out, err = await C.run_job(workspace, "lake", list(args), timeout=min(timeout, 3600))
-    return {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-8000:]}
+    return C.stamp_currency(workspace, {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-8000:]})
 
 
 async def op_beam(workspace: str, tool: str, arguments: dict | None = None):
     C.require(me(), "lean")
     s = C.BEAM.get(workspace)
-    return {"workspace": workspace, "tool": tool, "result": await s.call(tool, arguments or {})}
+    return C.stamp_currency(workspace, {"workspace": workspace, "tool": tool,
+                                        "result": await s.call(tool, arguments or {})})
 
 
 async def op_beam_tools(workspace: str):
@@ -405,7 +408,8 @@ async def workspace_create(workspace: str, commission: str | None = None, partic
 
 @mcp.tool(annotations=RO)
 def workspace_list() -> list:
-    """All workspaces with their branch, pinned release/build and last use."""
+    """All workspaces with their branch, pinned release/build and last use. `current_build` is false, with a
+    `build_currency` notice, for a workspace pinned to a build that ordinary work no longer uses."""
     me(); return C.list_ws()
 
 
@@ -437,7 +441,8 @@ def file_list(workspace: str, path: str = "") -> list:
 async def lean_check(workspace: str, files: list[str], connected: bool = False) -> dict:
     """Freshly elaborate research Lean files (and their local imports) against the workspace's foundation, with the
     research admission audit (no sorryAx). connected=true also checks every workspace module importing them.
-    Returns per-module diagnostics, axioms and timings."""
+    Returns per-module diagnostics, axioms and timings. If the workspace's build is no longer the ordinary one, the
+    result carries `build_currency`: the check passed or failed against the older build, not the current one."""
     return await op_lean_check(workspace, files, connected)
 
 
@@ -739,7 +744,7 @@ async def evaluate_expression(workspace: str, expression: str, imports: list[str
         raise C.GatewayError("one expression (no newlines, ≤4000 characters)")
     code = "".join(f"import {m}\n" for m in (imports or [])) + f"#eval {expression}\n"
     rec, out, err = await C.run_job(workspace, "elab", ["inspect"], stdin=code, timeout=900)
-    return {"job": rec, "report": C.parse_json_tail(out) or {"raw": out[-3000:]}}
+    return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw": out[-3000:]}})
 
 
 @mcp.tool()
@@ -753,7 +758,8 @@ async def inspect_proof_goals(workspace: str, path: str, line: int, character: i
     sc = (sync or {}).get("structuredContent") or {}
     goals = await s.call("lean_goals", {"path": p, "version": sc.get("version", 0), "line": line,
                                         "character": character, "mode": "before"})
-    return {"sync": sc.get("diagnostics"), "goals": (goals or {}).get("structuredContent", goals)}
+    return C.stamp_currency(workspace, {"sync": sc.get("diagnostics"),
+                                        "goals": (goals or {}).get("structuredContent", goals)})
 
 
 @mcp.tool()

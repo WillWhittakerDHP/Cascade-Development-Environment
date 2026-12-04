@@ -198,6 +198,45 @@ def foundation_identity(build_name: str):
     return json.loads(p.read_text())
 
 
+def build_currency(m: dict) -> dict | None:
+    """Whether a workspace's pinned build is still the one ordinary work uses. None when it is (or for release
+    workspaces, whose toolchain is their branch's own); otherwise a notice for every tool result from that workspace.
+
+    Workspaces keep the build they were created on, so after an adoption a check in an older workspace still passes,
+    against the older build. This makes that visible; it changes nothing about what runs."""
+    if (m.get("kind") or "research") != "research" or not m.get("foundation"):
+        return None
+    try:
+        current = ordinary_build_name()
+        active = versions()["cascade"]["active_release"]
+    except Exception:
+        return None
+    if m["foundation"] == current:
+        return None
+    deliberate = m.get("pinned") == "explicit"
+    return {"current": False, "workspace_build": m["foundation"], "workspace_release": m.get("release"),
+            "ordinary_build": current, "active_release": active, "pinned": m.get("pinned") or "ordinary (at creation)",
+            "notice": (f"This workspace is pinned to {m['foundation']}; ordinary work now uses {current} "
+                       f"(release {active}). Results here are checked against {m['foundation']}, not the current "
+                       "build. " + ("It was created on that build on purpose; if that purpose still holds, ignore "
+                                    "this. Otherwise d" if deliberate else "D")
+                       + "on't extend it or port its files here: report them to your lead for the migration "
+                         "assistant, and continue in a workspace on the current build.")}
+
+
+def stamp_currency(ws: str, result):
+    """Add `build_currency` to a dict result from a workspace whose build is no longer the ordinary one."""
+    if not isinstance(result, dict):
+        return result
+    try:
+        cur = build_currency(get_ws(ws))
+    except (NotFound, GatewayError):
+        cur = None
+    if cur:
+        result["build_currency"] = cur
+    return result
+
+
 def foundations_summary():
     v = versions()["cascade"]
     out = {"active_release": v["active_release"], "ordinary_build": ordinary_build_name(), "releases": {}, "builds": {}}
@@ -251,6 +290,10 @@ def list_ws():
                                           "created_by", "created_at", "last_used_at", "retired_at", "purpose",
                                           "commission")})
         out[-1]["kind"] = out[-1]["kind"] or "research"
+        cur = None if m.get("retired_at") else build_currency(m)
+        out[-1]["current_build"] = cur is None
+        if cur:
+            out[-1]["build_currency"] = cur
     return out
 
 
@@ -311,7 +354,7 @@ def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", br
     m = {"ws": ws, "branch": branch, "base": base, "release": ident.get("release"), "foundation": fname,
          "build_id": ident["build_id"],
          "toolchain": ident["toolchain"]["elan"], "created_by": principal.name, "created_at": now(),
-         "last_used_at": now(), "purpose": purpose[:300],
+         "last_used_at": now(), "purpose": purpose[:300], "pinned": "explicit" if (build or release) else "ordinary",
          "commission": (bound or {}).get("commission"), "created_by_participant": (bound or {}).get("participant_id"),
          "head_at_creation": git(ws, "rev-parse", "HEAD").strip()}
     (STATE / "workspaces").mkdir(exist_ok=True)
