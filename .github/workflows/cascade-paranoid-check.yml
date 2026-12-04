@@ -1,0 +1,147 @@
+name: Cascade paranoid check (all bundled kernels; adoption evidence)
+# `lake check --paranoid` replays a Cascade release or candidate through Lean's kernel and every independent kernel
+# bundled with its toolchain (leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron). On the research server
+# nanoda was OOM-killed at a 9 GiB cap (CascadeServer/NOTES_DESIGN_PRESSURE.md V-7), and the 11 GiB host can't give
+# it more without starving the services. So it runs here, on a fresh hosted runner (16 GB RAM, plus swap on disk),
+# rebuilt from Cascade's own source: independent of the server as well as larger.
+#
+# Run it by pushing a branch named verify/paranoid/<Cascade ref> (e.g. verify/paranoid/v1.0.0,
+# verify/paranoid/candidate/1.0.1-rc.2), or by dispatch once this file is on the default branch. Evidence for the
+# Owner's adoption decision, never an adoption.
+on:
+  push:
+    branches: ['verify/paranoid/**']
+  workflow_dispatch:
+    inputs:
+      ref: {description: 'Cascade tag, branch or commit (empty = the active release tag)', required: false, default: ''}
+      note: {description: 'why this check is run (recorded in the summary)', required: false}
+permissions:
+  contents: read
+  checks: write             # only to publish the summary as a readable check run
+concurrency:
+  group: paranoid-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  paranoid:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {persist-credentials: false}
+      - name: Which Cascade ref
+        id: ref
+        env:
+          INPUT_REF: ${{ github.event.inputs.ref }}
+          NOTE: ${{ github.event.inputs.note }}
+        run: |
+          set -euo pipefail
+          ref="$INPUT_REF"
+          if [ -z "$ref" ] && [ "${GITHUB_REF#refs/heads/verify/paranoid/}" != "$GITHUB_REF" ]; then
+            ref="${GITHUB_REF#refs/heads/verify/paranoid/}"
+          fi
+          if [ -z "$ref" ]; then
+            ref=$(python3 -I -B scripts/cascade_versions.py | python3 -I -c "import json,sys;print(json.load(sys.stdin)['release']['tag'])")
+          fi
+          case "$ref" in *[!A-Za-z0-9._/+-]*|'') echo "refusing ref '$ref'" >&2; exit 2;; esac
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "Cascade ref: \`$ref\`; note: ${NOTE:-none}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check out Cascade at the ref
+        run: |
+          set -euo pipefail
+          git init -q cascade && cd cascade
+          git remote add origin https://github.com/WillWhittakerDHP/Cascade
+          git fetch -q --depth 1 origin "${{ steps.ref.outputs.ref }}"
+          git checkout -q FETCH_HEAD
+          echo "commit=$(git rev-parse HEAD)" | tee -a "$GITHUB_ENV"
+          echo "toolchain=$(cat NATIVE/LEAN/lean-toolchain)" | tee -a "$GITHUB_ENV"
+          (cd NATIVE && sha256sum -c --quiet ../NATIVE_MANIFEST.sha256) && echo "native manifest: ok"
+      - name: Free disk, add swap, allow bwrap's user namespaces
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          sudo swapoff -a || true
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap -q /swapfile2 && sudo swapon /swapfile2
+          sudo apt-get -qq update && sudo apt-get -qq install -y bubblewrap time >/dev/null
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --unshare-all --ro-bind / / true && echo "bwrap: ok"
+          free -g; df -h / | tail -1; nproc
+      - name: Lean toolchain, Mathlib cache, build
+        working-directory: cascade/NATIVE/LEAN
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"; export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+          lake exe cache get
+          /usr/bin/time -v -o "$RUNNER_TEMP/build.time" lake build 2>&1 | tail -20
+      - name: lake check --paranoid (with a per-process memory sampler)
+        working-directory: cascade/NATIVE/LEAN
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/paranoid"; mkdir -p "$out"
+          ( while sleep 10; do
+              echo "# $(date -u +%H:%M:%S) $(free -m | awk '/Mem:/{print "mem_used_mib="$3} /Swap:/{print "swap_used_mib="$3}' | tr '\n' ' ')"
+              ps -eo rss=,comm= --sort=-rss | head -5
+            done ) > "$out/memory.log" 2>&1 &
+          sampler=$!
+          t0=$(date +%s)
+          /usr/bin/time -v -o "$out/check.time" lake check --paranoid > "$out/check.log" 2>&1
+          rc=$?
+          kill "$sampler" || true
+          echo "exit=$rc wall_s=$(( $(date +%s) - t0 ))" | tee "$out/exit.txt"
+          tail -60 "$out/check.log"
+          echo "rc=$rc" >> "$GITHUB_ENV"
+      - name: Report
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ steps.ref.outputs.ref }}
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/paranoid"; mkdir -p "$out"
+          python3 -I -B - "$out" > "$out/RESULT.json" <<'PY'
+          import json, os, re, sys
+          from pathlib import Path
+          d = Path(sys.argv[1])
+          def read(p):
+              try: return (d / p).read_text(errors="replace")
+              except OSError: return ""
+          peaks, mem, swap = {}, 0, 0
+          for line in read("memory.log").splitlines():
+              m = re.match(r"# \S+ mem_used_mib=(\d+) swap_used_mib=(\d+)", line)
+              if m:
+                  mem, swap = max(mem, int(m[1])), max(swap, int(m[2])); continue
+              m = re.match(r"\s*(\d+)\s+(\S+)", line)
+              if m: peaks[m[2]] = max(peaks.get(m[2], 0), int(m[1]) // 1024)
+          ex = dict(kv.split("=", 1) for kv in read("exit.txt").split() if "=" in kv)
+          log = read("check.log")
+          print(json.dumps({
+              "cascade_ref": os.environ.get("REF"), "cascade_commit": os.environ.get("commit"),
+              "toolchain": os.environ.get("toolchain"), "command": "lake check --paranoid",
+              "exit": int(ex["exit"]) if "exit" in ex else None, "wall_s": int(ex["wall_s"]) if "wall_s" in ex else None,
+              "verdict_lines": [l for l in log.splitlines() if re.search(r"accept|reject|axiom|error|killed", l, re.I)][-40:],
+              "peak_rss_mib_by_process": dict(sorted(peaks.items(), key=lambda kv: -kv[1])[:12]),
+              "peak_mem_used_mib": mem, "peak_swap_used_mib": swap,
+              "runner": {"nproc": os.cpu_count()}, "workflow_run": f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
+          }, indent=1))
+          PY
+          cat "$out/RESULT.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          ok=$([ "${rc:-1}" = 0 ] && echo success || echo failure)
+          python3 -I -B - "$out/RESULT.json" "$ok" > "$RUNNER_TEMP/check.json" <<'PY'
+          import json, os, sys
+          r = json.load(open(sys.argv[1])); ok = sys.argv[2]
+          print(json.dumps({"name": f"cascade paranoid check ({r['cascade_ref']})", "head_sha": os.environ["GITHUB_SHA"],
+                            "status": "completed", "conclusion": ok,
+                            "output": {"title": ("accepted by every kernel" if ok == "success" else "NOT accepted") + f" — {r['cascade_ref']} @ {str(r['cascade_commit'])[:12]}",
+                                       "summary": "\n".join(r["verdict_lines"][-15:]) or "no verdict lines",
+                                       "text": json.dumps(r, indent=1)[:60000]}}))
+          PY
+          gh api "repos/${{ github.repository }}/check-runs" --method POST --input "$RUNNER_TEMP/check.json" > /dev/null || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paranoid-check
+          path: ${{ runner.temp }}/paranoid/
+          if-no-files-found: warn
+      - name: Fail if not accepted
+        run: test "${rc:-1}" = 0
