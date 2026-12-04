@@ -18,6 +18,15 @@ Specialists review; they never resolve or adopt. A critic's "stands" plus a bank
 
 [First trials, 3 December 2026](TRIALS_2026-12-03.md).
 
+**Depth.** Not every question needs an investigation. The lead asks for one of three depths, and each brief says what it means for that specialist:
+- `consult`: a quick answer. Does this implication hold? Where is the earlier objection? Is this case a good example? A few tool calls, a short reply.
+- `focused`: one question examined properly (the default).
+- `full`: substantial independent research or development.
+
+A specialist that finds the question bigger than its depth says so and returns what it has, rather than escalating on its own. The tokens and tool calls a run used are in the lead's Agent result; the lead's context only pays for the return. Compare them when choosing a depth.
+
+**Where specialists run.** Specialists are Claude Code subagents: they run in Claude Code sessions (CLI or cloud), not in a claude.ai chat or ChatGPT. There, the same depths are reached directly: `research_on` (orientation, then `depth="dossier"`), `research_get(id, section=…)`, and `library_query` (brief listings, full records by id). A synthesis across the memory is a Claude Code archivist run (`SYNTHESIZE`), or a commission.
+
 Before dispatching a specialist, the lead issues it a participant ID with `participant_issue` (for example `critic-2`). The lead then gives the specialist that ID and the commission number. The specialist files its report with `return_file` before its final message, so the report survives even if the lead has stopped.
 
 Tool names use the one server name `Cascade_Lab` (`mcp__Cascade_Lab__…`) everywhere: the claude.ai connector "Cascade Lab" produces it, and `.mcp.json` registers the server under the same name for sessions that use `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN`. Do not introduce another spelling. A specialist whose tool is missing says so and stops at that step.
