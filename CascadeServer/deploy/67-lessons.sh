@@ -4,13 +4,11 @@
 # headless run of every station).
 # Every lesson file is behind Caddy's forward_auth to the gateway's /_lesson/check, which asks cascade-lessons whether
 # the reader's invite cookie is valid; only /enter (which takes the invite) and /_lesson/ are reachable without one.
-# Case-bank originals a lesson quotes are not in Git: they live in $CASCADE_LESSONS_ROOT/private (root only).
-# cascade-backup covers the originals and the readers' store.
+# cascade-backup covers the readers' store; the site is rebuilt from Git.
 . "$(dirname "$0")/lib.sh"; need_root
 
 R="$CASCADE_LESSONS_ROOT"; REPO="$(dirname "$SERVER_DIR")"
 install -d -m 755 -o root -g root "$R" "$R/builds"
-install -d -m 700 -o root -g root "$R/private"
 
 log "identity, store, service and CLI"
 ensure_group cascade-lessonsclient
@@ -52,8 +50,7 @@ fi
 log "build"
 commit=$(git -C "$REPO" rev-parse HEAD)
 new="$R/builds/$commit-$(date -u +%Y%m%dT%H%M%SZ)"
-python3 -I "$REPO/Lessons/build.py" --out "$new" --originals "$R/private" --commit "$commit" \
-  || die "lesson build failed; a missing original goes in $R/private (Lessons/README.md)"
+python3 -I "$REPO/Lessons/build.py" --out "$new" --commit "$commit" || die "lesson build failed"
 find "$new" -type d -exec chmod 755 {} +; find "$new" -type f -exec chmod 644 {} +
 
 log "check (declarations of the active build, sections of its books, every station run headless)"

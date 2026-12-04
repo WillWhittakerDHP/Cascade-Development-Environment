@@ -3,7 +3,7 @@
 
     python3 Lessons/check.py [--declarations FILE | --server-root DIR | --no-declarations] [--json]
 
-For every lesson it builds the page (without case originals), runs it headless, and checks, station by station:
+For every lesson it builds the page, runs it headless, and checks, station by station:
   1. declarations  every Lean name the lesson cites (Cascade.…) is in the active release's declaration directory
                    (the server's index for the ordinary build; --server-root defaults to /srv/cascade);
   2. sections      every § reference (kicker, "Where in the book", inline) names a section of the active release's
@@ -175,7 +175,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         site = pathlib.Path(a.built) if a.built else pathlib.Path(tmp)
         if not a.built:
-            subprocess.run([sys.executable, "-I", str(HERE / "build.py"), "--out", str(site), "--no-originals"],
+            subprocess.run([sys.executable, "-I", str(HERE / "build.py"), "--out", str(site)],
                            check=True, capture_output=True)
         results = []
         for lj in sorted(HERE.glob("*/lesson.json")):

@@ -28,27 +28,16 @@ Lessons/
     lesson.json             title, what it teaches (foundation), and the files below in load order
     shell.html              the page frame
     engine/                 machinery: styles, the reasoning core, the UI, reader feedback and the widgets
-    content/                stations and questions (slides_*.js) and the case readings (cases.json)
+    content/                stations and questions (slides_*.js); the cases it teaches with (cases.json: each
+                            original, its sha256 and the lesson's reading of it)
 ```
 
 A revision of the teaching changes `content/` and leaves `engine/` alone. The stations are still JavaScript (`S({...})` calls with HTML in template strings), not a pure data format. They are kept separate from the engine, which is what a revision needs.
 
-## Case-bank originals are not in Git
-
-The lesson shows six original case narratives from the bank. This repository is public, so they are kept on the server in `/srv/cascade-lessons/private/books-i-ii.originals.json` (root only, included in `cascade-backup`). `cases.json` records each original's sha256, and the build refuses an original that doesn't match it.
-
-To place or replace the file (once; it persists across deploys):
-
-```sh
-scp books-i-ii.originals.json cascade-lab:/tmp/
-ssh cascade-lab 'sudo install -D -m 600 -o root -g root /tmp/books-i-ii.originals.json /srv/cascade-lessons/private/books-i-ii.originals.json && rm /tmp/books-i-ii.originals.json'
-```
-
 ## Build
 
 ```sh
-python3 Lessons/build.py --out /tmp/site --originals DIR   # the deployed page
-python3 Lessons/build.py --out /tmp/site --no-originals    # for checks; case boxes say the text is not included
+python3 Lessons/build.py --out /tmp/site
 ```
 
 The split was checked when it was made: reassembled without a stamp, it reproduced the claude.ai artifact byte for byte (sha256 `fa4e6a1f…`, at `a9e1d97`). Since then the engine has the reader feedback (`engine/feedback.js`), which replaces the artifact's own notes panel. The page shows what it teaches, the lesson version and the build commit in its header ("teaches Version N · lesson f5ef64e · build abc1234"). The same values are in `<meta>` tags and `/version.json`.
