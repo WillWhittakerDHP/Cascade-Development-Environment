@@ -1114,7 +1114,8 @@ def return_file(b):
         fm = {"commission": cid, "return_id": rid, "participant_id": part, "report_request_id": rq,
               "filed_at": now(), "filed_by": who, "compacted": bool(b.get("compacted"))}
         (_cdir(cid) / "returns").mkdir(parents=True, exist_ok=True)
-        atomic(_cdir(cid) / "returns" / f"{rid}.md", render(fm, text.rstrip() + "\n"))
+        head = yaml.safe_dump(fm, sort_keys=False, allow_unicode=True)   # not render(): that keeps record fields only
+        atomic(_cdir(cid) / "returns" / f"{rid}.md", f"---\n{head}---\n\n{text.strip()}\n")
         return {"commission": cid, "return_id": rid, **_ccommit(cid, "return", rid, who)}
     return idempotent("return_file", b, run)
 
@@ -1159,11 +1160,18 @@ def commission_status(b):
     rets = []
     for f in _returns(cid):
         fm, body = parse(f.read_text(), f.name)
+        if not fm.get("participant_id"):      # filed before 4 Dec 05:40 UTC: metadata was dropped; recover, don't edit
+            m = re.match(r"^\d{3}-((?:lead|[a-z][a-z-]{1,30}-\d{1,3}))-(.+)$", f.stem)
+            first = git("log", "--diff-filter=A", "--format=%aI|%an", "--", str(f.relative_to(REPO)), check=False).stdout.strip().splitlines()
+            when, by = (first[-1].split("|", 1) + [None])[:2] if first else (None, None)
+            fm = dict(fm, participant_id=m.group(1) if m else None, report_request_id=m.group(2) if m else None,
+                      filed_at=when, filed_by=(by or "").replace(" via CascadeResearch", "") or None,
+                      metadata="recovered from the return id and the git history")
         e = reads.get(f.stem, {})
         rets.append({"return_id": f.stem, "participant_id": fm.get("participant_id"), "filed_at": fm.get("filed_at"),
                      "report_request_id": fm.get("report_request_id"), "compacted": fm.get("compacted", False),
                      "read_by": e.get("read_by", []), "taken_up_by": e.get("taken_up_by"),
-                     "unread": not e.get("read_by"),
+                     "unread": not e.get("read_by"), **({"metadata": fm["metadata"]} if fm.get("metadata") else {}),
                      **({"text": body} if b.get("include_text") else {"chars": len(body)})})
     rets.sort(key=lambda r: (not r["unread"], r["return_id"]))
     h = _cdir(cid) / "HANDOFF.md"

@@ -61,7 +61,7 @@ ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
 ok("CASCADE STOP" in ctx and "handoff_post" in ctx and "NOT filed to the lab" in ctx, "compact notice injected", ctx[:200])
 for tool, want in (("Bash", "deny"), ("Edit", "deny"), ("Agent", "deny"), ("mcp__Cascade_Lab__bank_draw", "deny"),
                    ("mcp__Cascade_Lab__lean_check", "deny"), ("mcp__Cascade_Lab__workspace_publish", "deny"),
-                   ("Read", None), ("Grep", None), ("TaskOutput", None), ("SendUserMessage", None),
+                   ("Read", None), ("Grep", None), ("ToolSearch", None), ("TaskOutput", None), ("SendUserMessage", None),
                    ("mcp__Cascade_Lab__handoff_post", None), ("mcp__Cascade_Lab__return_file", None),
                    ("mcp__Cascade_Lab__commission_status", None)):
     rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "transcript_path": lead_t, "tool_name": tool})

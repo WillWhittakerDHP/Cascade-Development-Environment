@@ -28,7 +28,7 @@ STATE = Path(os.environ.get("CASCADE_HOME") or Path.home() / ".cascade")
 STOPPED = STATE / "stopped"
 # What a stopped agent may still do: read, read the commission, post the handoff, file returns, wait for running
 # specialists, and tell Will.
-ALLOW_EXACT = {"Read", "Grep", "Glob", "LS", "NotebookRead", "TaskGet", "TaskList", "TaskOutput", "BashOutput",
+ALLOW_EXACT = {"Read", "Grep", "Glob", "LS", "NotebookRead", "TaskGet", "TaskList", "TaskOutput", "BashOutput", "ToolSearch",
                "SendUserMessage", "PushNotification"}
 ALLOW_SUFFIX = ("__commission_status", "__handoff_post", "__return_file", "__return_mark", "__file_read",
                 "__file_list", "__lab_status")
