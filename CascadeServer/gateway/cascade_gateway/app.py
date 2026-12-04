@@ -795,18 +795,23 @@ async def research_on(concept: str, depth: str = "orient", limit: int | None = N
 @mcp.tool(annotations=RO)
 async def research_search(query: str = "", kind: str | None = None, book: str | None = None,
                           state: str | None = None, concept: str | None = None, author: str | None = None,
-                          grade: str | None = None, limit: int = 20) -> dict:
-    """Search the research memory by text, with optional filters (kind, book such as "III", state, concept,
-    author, grade). An empty query with filters lists matching records."""
+                          grade: str | None = None, limit: int = 20, source_commission: str | None = None,
+                          origin_commission: str | None = None) -> dict:
+    """Search research memory by text and filters. source_commission matches an exact commission ID in origin,
+    author or body; origin_commission limits to the recorded origin. A bare commission ID query also searches
+    provenance. These are source associations, not evidence of participation or independent review.
+    An empty query with filters lists matching records."""
     return await R.call(me(), "/search", {"query": query, "kind": kind, "book": book, "state": state,
-                                          "concept": concept, "author": author, "grade": grade, "limit": limit})
+                                          "concept": concept, "author": author, "grade": grade, "limit": limit,
+                                          "source_commission": source_commission, "origin_commission": origin_commission})
 
 
 @mcp.tool(annotations=RO)
 async def research_get(id: str, section: str | None = None) -> dict:
     """One research record in full: frontmatter, body, inbound relations and version flag. Long accounts:
     section="toc" lists the record's sections and sizes; section="<heading>" returns that section only ("claim" is
-    the part before the first heading)."""
+    the part before the first heading). section="sources" returns cited source links, origin and Lean declarations
+    without expanding the full body."""
     return await R.call(me(), "/get", {"id": id, "section": section})
 
 
