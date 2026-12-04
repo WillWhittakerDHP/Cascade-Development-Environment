@@ -1,0 +1,76 @@
+# Commissions, handoffs and held returns in the lab: design
+
+**Status:** design for the Owner's review, 4 December 2026. Nothing here is built yet.
+**Answers:** the engineering commission "compaction as a stop condition, and returns held in the lab", and the identity question from the design-pressure notes (S-1, L-5, W-1).
+
+## 0. What exists today (so nothing is built beside it)
+
+- **No commission object.** `bank_draw(commission=…)` takes a free string. Workspaces, memory records and library records don't carry one. The "migration already under way" that the commission mentions is the design proposed in conversation on 4 December. It isn't code.
+- **Research memory** (CascadeResearch): git-backed records with history, validation, an hourly push to its own private repository, backed up, and with the case-text check (PR #77). It is the natural home for the new records below.
+- **Hooks:** `.claude/settings.json` on `main` has one `SessionStart` hook (`scripts/session-check.sh`). Claude Code passes `agent_id` (and `agent_type`) on tool events **only when a subagent makes the call** ([hooks reference](https://code.claude.com/docs/en/hooks)). `agent_type` also appears on the main thread of a session started with `--agent`, so the guard keys on `agent_id`, never on `agent_type`.
+
+## 1. Identity: the commission is the worker's name
+
+Your rule: workers are identified by commission number. Specialists under a commission share it; their `participant_id` (for example `cascade-critic`) names the role inside it.
+
+- **A connection or token is issued for a commission:**
+  - `cascade-admin connect-code --commission B3-A14` (claude.ai or ChatGPT connector);
+  - `cascade-admin token create NAME --commission B3-A14` (cloud sessions);
+  - the gateway stamps that commission on every call;
+  - a mutating call naming a different commission is refused.
+- **Your own connection is issued with `--owner`.** It's the only way to get Owner rights over MCP (adoption, `mark_reviewed`, library delivery). Today every Claude.ai connection, yours included, is `oauth:Claude`, so nothing can be "Owner-only" over MCP. This fixes that.
+- **Unbound connections** (the ones that exist today) keep working for reading. Their mutating calls must name a `commission` argument that is registered and open. That's the commission's item 5.
+- **The audit log** gets one line per call: time, connection, commission, participant, tool, workspace, request ID and outcome. Arguments are never logged. `cascade-admin audit --commission B3-A14` shows who did what.
+- **Honest limit:** within a commission, `participant_id` is still self-declared. The rules below that depend on it (the sealer can't answer; a review must come from a participant other than the author) catch mistakes, not deliberate impersonation. Independence *across* commissions is enforced, because a review commission has its own connection.
+
+## 2. Records (in the research memory, new kinds)
+
+| Kind | Key | Written by | Mutability |
+|---|---|---|---|
+| `commission` | its ID (`B3-A14`) | Owner (or `cascade-admin`) | state changes only: open, closed; `continues: B3-A13` |
+| `handoff` | commission ID | the lead | updated in place; git keeps every version |
+| `return` | commission + specialist + request ID | a specialist or the lead | **never edited or deleted after filing**; `taken_up_by: <later commission>` may be added once |
+| `review` | the reviewed record + reviewer | a participant other than the author, from another commission | immutable; pinned to the claim's revision |
+
+Tools (`memory` scope, every write carrying its commission):
+- `commission_status(commission)`: the commission, what it continues, its handoff, and its returns, **unread first**;
+- `handoff_post(commission, text)`;
+- `return_file(commission, specialist, request_id, text)`, which returns a filing ID for the specialist's `ARTIFACTS`;
+- `return_take_up(return_id, by_commission)`;
+- the Owner opens and closes commissions, with `cascade-admin commission open|close`, or an Owner-only tool once §1 exists.
+
+**Interim import.** A one-time `cascade-admin commission import-workspace <commission>-handoff` reads `HANDOFF.md` and `returns/*.md` from the workspace the skills currently prescribe, and files them.
+
+## 3. The resolution gate (commission item 5)
+
+`research_settle` (to `settled`) and any acceptance are refused unless the record has:
+- a stated scope;
+- at least one linked closed bank batch (or sealed examination) under its commission;
+- at least one `review` from another commission, recorded after the claim's last substantive revision.
+
+A new revision withdraws the acceptance automatically: its state reopens and says why. Specialists can't settle, because settling needs the lead's commission connection and every gate above. This replaces the to-do's "settle is never available to specialists" with a rule the server can actually check.
+
+## 4. Compaction hooks (in `.claude/settings.json`, beside the existing `SessionStart`)
+
+- **`PreCompact`** (matchers `auto` and `manual`):
+  - writes `~/.cascade/stopped/<session_id>.json` (time, commission if known);
+  - files the transcript to the lab as a `return` from `lead-transcript` under the commission.
+- **`SessionStart` matcher `compact`:** injects the stop notice: write or update the handoff, dispatch nothing new, wait only for running specialists, file their returns, tell Will, end.
+- **`PreToolUse` guard:**
+  - It applies when the marker exists **and the input has no `agent_id`**: that's the lead.
+  - It allows reading files, `commission_status`, `handoff_post`, `return_file`, and messaging Will.
+  - It denies everything else (dispatches, bank, Lean, edits, publish) with `permissionDecision: deny` and a reason naming the stop.
+  - Specialists' calls carry `agent_id` and pass.
+- **Clearing the marker:** only a new session clears it. `SessionStart` `startup` deletes markers for other session IDs. `resume` keeps them.
+- **`SessionStart` matcher `startup`:** lists the commission's handoff and unread returns. The commission comes from the launch prompt's commission line or `$CASCADE_COMMISSION`; if it can't be found, the notice says so.
+- **Your decision:** when a *specialist's* own context is compacted, should it stop too? A specialist has a narrow task and its brief in its prompt, so I'd let it continue, and have its `return_file` record that it was compacted.
+
+## 5. Order of work
+
+1. Records and tools (§2), with tests on a throwaway memory.
+2. Hooks (§4), tested in a cloud session, including a forced compaction with the notice ignored.
+3. Identity binding and the audit log (§1).
+4. The resolution gate (§3).
+5. Specialists: a proposed `RETURN_CONTRACT.md` addition and the `tools:` lines, as a PR for you.
+
+Each step is a PR for your review. Per the commission, I don't merge them myself.
