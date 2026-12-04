@@ -262,7 +262,7 @@ async def authorize_post(request: Request):
     authz = secrets.token_urlsafe(32)
     d["codes"][_h(authz)] = {"client_id": r["client_id"], "redirect_uri": r["redirect_uri"], "challenge": r["challenge"],
                              "scopes": granted, "resource": r.get("resource"), "expires_at": now + CODE_TTL,
-                             "client_name": client["client_name"]}
+                             "client_name": client["client_name"], "owner": bool(rec.get("owner"))}
     _save(d)
     return _redirect(r["redirect_uri"], code=authz, state=r.get("state"), iss=ISSUER)
 
@@ -284,11 +284,11 @@ def _client_auth(request, form):
     return client
 
 
-def _issue(d, client, scopes):
-    _, access = C.create_token(f"oauth:{client['client_name'][:40]}".replace(" ", "_")[:60], scopes, ttl=ACCESS_TTL,
-                               kind="oauth", client_id=client["client_id"])
+def _issue(d, client, scopes, owner=False):
+    name = f"oauth:{'owner:' if owner else ''}{client['client_name'][:40]}".replace(" ", "_")[:60]
+    _, access = C.create_token(name, scopes, ttl=ACCESS_TTL, kind="oauth", client_id=client["client_id"], owner=owner)
     refresh = "crt_" + secrets.token_urlsafe(40)
-    d["refresh"][_h(refresh)] = {"client_id": client["client_id"], "scopes": scopes,
+    d["refresh"][_h(refresh)] = {"client_id": client["client_id"], "scopes": scopes, "owner": bool(owner),
                                  "expires_at": time.time() + REFRESH_TTL, "client_name": client["client_name"]}
     return JSONResponse({"access_token": access, "token_type": "Bearer", "expires_in": ACCESS_TTL,
                          "refresh_token": refresh, "scope": " ".join(scopes)},
@@ -313,7 +313,7 @@ async def token(request: Request):
         want = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
         if not verifier or not hmac.compare_digest(want, rec["challenge"]):
             return _err("invalid_grant", "PKCE verification failed")
-        resp = _issue(d, client, rec["scopes"]); _save(d); return resp
+        resp = _issue(d, client, rec["scopes"], rec.get("owner", False)); _save(d); return resp
     if gt == "refresh_token":
         rec = d["refresh"].pop(_h(str(form.get("refresh_token", ""))), None)    # rotation: old one is spent
         if not rec or rec["expires_at"] < time.time() or rec["client_id"] != client["client_id"]:
@@ -321,7 +321,7 @@ async def token(request: Request):
         scopes = rec["scopes"]
         if form.get("scope"):
             scopes = [s for s in str(form["scope"]).split() if s in rec["scopes"]] or rec["scopes"]
-        resp = _issue(d, client, scopes); _save(d); return resp
+        resp = _issue(d, client, scopes, rec.get("owner", False)); _save(d); return resp
     return _err("unsupported_grant_type", "authorization_code or refresh_token")
 
 
@@ -341,12 +341,15 @@ async def revoke(request: Request):
 
 # ------------------------------------------------------------------------------------- admin helpers
 
-def new_connect_code(minutes=15, note=""):
+def new_connect_code(minutes=15, note="", owner=False):
+    """owner=True: the connection approved with this code is the Owner's (design #79 §1): its tokens carry Owner
+    rights over MCP. Issue such a code only for the Owner's own client."""
     alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     raw = "".join(secrets.choice(alphabet) for _ in range(12))
     d = _load()
     d["connect_codes"] = {k: v for k, v in d["connect_codes"].items() if v["expires_at"] > time.time() - 86400}
-    d["connect_codes"][_h(raw)] = {"created_at": time.time(), "expires_at": time.time() + 60 * minutes, "note": note}
+    d["connect_codes"][_h(raw)] = {"created_at": time.time(), "expires_at": time.time() + 60 * minutes, "note": note,
+                                   "owner": bool(owner)}
     _save(d)
     return "-".join(raw[i:i + 4] for i in range(0, 12, 4))
 
@@ -354,7 +357,7 @@ def new_connect_code(minutes=15, note=""):
 def connections():
     d = _load()
     now = time.time()
-    live = [{"client": v["client_name"], "client_id": v["client_id"], "scopes": v["scopes"],
+    live = [{"client": v["client_name"], "client_id": v["client_id"], "scopes": v["scopes"], "owner": bool(v.get("owner")),
              "refresh_expires": time.strftime("%Y-%m-%d", time.gmtime(v["expires_at"]))}
             for v in d["refresh"].values() if v["expires_at"] > now]
     return {"active_connections": live, "registered_clients": len(d["clients"])}

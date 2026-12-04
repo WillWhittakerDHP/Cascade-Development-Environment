@@ -51,6 +51,16 @@ except ImportError:  # pragma: no cover - CLI-only installs
     _ToolBase = Exception
 
 
+# One rule for every request id the lab takes (bank, research memory, library, commissions), stated once here and
+# appended to every tool that takes one (app.document_request_ids). The services enforce the same pattern.
+REQUEST_ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
+REQUEST_ID_RULE = ("Request ids (`request_id`, and a draw's id wherever one is named: `batch`, `report_request_id`, "
+                   "`evidence`): 6-64 characters of [A-Za-z0-9._-], starting with a letter, e.g. "
+                   "b3a14-critic-001. Optional `request_id`s are generated when omitted and returned; retrying with "
+                   "the same id after an interruption never repeats the write, and reusing an id for a different "
+                   "call is refused.")
+
+
 class GatewayError(_ToolBase):
     status = 400
 
@@ -87,7 +97,11 @@ def load_tokens():
     return json.loads(p.read_text()) if p.exists() else {}
 
 
-def create_token(name: str, scopes: list[str], ttl: int | None = None, kind: str = "static", client_id=None):
+def create_token(name: str, scopes: list[str], ttl: int | None = None, kind: str = "static", client_id=None,
+                 owner: bool = False):
+    """owner=True: an Owner token or connection (cascade-admin token create … --owner, connect-code --owner). Only
+    these (and admin tokens, which the Owner creates on the server) may do what is the Owner's alone over MCP, e.g.
+    research_maintain(mark_reviewed=true) and library delivery decisions."""
     if not re.match(r"^[A-Za-z0-9._:-]{1,64}$", name):
         raise GatewayError("token name: 1-64 of [A-Za-z0-9._:-]")
     if not scopes or any(s not in SCOPES for s in scopes):
@@ -96,7 +110,7 @@ def create_token(name: str, scopes: list[str], ttl: int | None = None, kind: str
     tid = "t" + secrets.token_hex(4)
     secret = f"cgw_{tid}_{secrets.token_urlsafe(32)}"
     toks[tid] = {"name": name, "scopes": sorted(set(scopes)), "sha256": hashlib.sha256(secret.encode()).hexdigest(),
-                 "created_at": now(), "revoked_at": None, "kind": kind, "client_id": client_id,
+                 "created_at": now(), "revoked_at": None, "kind": kind, "client_id": client_id, "owner": bool(owner),
                  "expires_at": (time.time() + ttl) if ttl else None}
     if kind == "oauth":   # keep the store small: drop expired OAuth access tokens
         toks = {k: v for k, v in toks.items() if not (v.get("kind") == "oauth" and v.get("expires_at")
@@ -119,6 +133,12 @@ class Principal:
     token_id: str
     name: str
     scopes: list
+    owner: bool = False
+
+    @property
+    def is_owner(self) -> bool:
+        """The Owner's own connection (issued with --owner) or an admin token (created by the Owner on the server)."""
+        return bool(self.owner) or "admin" in self.scopes
 
 
 def authenticate(header: str | None) -> Principal | None:
@@ -133,7 +153,7 @@ def authenticate(header: str | None) -> Principal | None:
         return None
     if not hmac.compare_digest(rec["sha256"], hashlib.sha256(secret.encode()).hexdigest()):
         return None
-    return Principal(m[1], rec["name"], rec["scopes"])
+    return Principal(m[1], rec["name"], rec["scopes"], bool(rec.get("owner")))
 
 
 def has(p: Principal, scope: str):
@@ -226,7 +246,7 @@ def list_ws():
         if m.get("system"):
             continue
         out.append({k: m.get(k) for k in ("ws", "branch", "release", "foundation", "build_id", "created_by", "created_at",
-                                          "last_used_at", "retired_at", "purpose")})
+                                          "last_used_at", "retired_at", "purpose", "commission")})
     return out
 
 
@@ -248,7 +268,7 @@ def job_cmd(*args):
 
 
 def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", branch: str | None = None,
-              release: str | None = None, build: str | None = None, purpose: str = ""):
+              release: str | None = None, build: str | None = None, purpose: str = "", bound: dict | None = None):
     if not (has(principal, "lean") or has(principal, "experiment")):
         raise Forbidden("creating a workspace needs the 'lean' or 'experiment' scope")
     check_ws_id(ws)
@@ -287,7 +307,9 @@ def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", br
     m = {"ws": ws, "branch": branch, "base": base, "release": ident.get("release"), "foundation": fname,
          "build_id": ident["build_id"],
          "toolchain": ident["toolchain"]["elan"], "created_by": principal.name, "created_at": now(),
-         "last_used_at": now(), "purpose": purpose[:300], "head_at_creation": git(ws, "rev-parse", "HEAD").strip()}
+         "last_used_at": now(), "purpose": purpose[:300],
+         "commission": (bound or {}).get("commission"), "created_by_participant": (bound or {}).get("participant_id"),
+         "head_at_creation": git(ws, "rev-parse", "HEAD").strip()}
     (STATE / "workspaces").mkdir(exist_ok=True)
     atomic_json(ws_meta_path(ws), m)
     return m
@@ -300,7 +322,7 @@ def touch_ws(ws):
     atomic_json(p, m)
 
 
-def retire_ws(principal, ws):
+def retire_ws(principal, ws, bound: dict | None = None):
     require(principal, "lean")
     m = get_ws(ws)
     BEAM.stop(ws)
@@ -308,6 +330,8 @@ def retire_ws(principal, ws):
     if r.returncode:
         raise GatewayError(f"retire refused: {r.stderr[-400:]}")
     m["retired_at"] = now(); m["retired_by"] = principal.name
+    if bound:
+        m["retired_under"] = {"commission": bound["commission"], "participant_id": bound["participant_id"]}
     atomic_json(ws_meta_path(ws), m)
     return {"retired": ws, "note": "files kept under workspaces/.retired; unpublished work is not lost"}
 
@@ -514,7 +538,7 @@ async def check_protected(obj, what):
     _protected_answer(data, what)
 
 
-def publish(principal, ws, message: str, push: bool = True):
+def publish(principal, ws, message: str, push: bool = True, bound: dict | None = None):
     require(principal, "lean")
     m = get_ws(ws)
     if not message or len(message) > 2000:
@@ -544,7 +568,9 @@ def publish(principal, ws, message: str, push: bool = True):
     author = f"{principal.name} via Cascade Lab <cascade-lab@users.noreply.github.com>"
     git(ws, "-c", f"user.name={principal.name} (Cascade Lab {ws})", "-c",
         "user.email=cascade-lab@users.noreply.github.com", "commit", "-q", f"--author={author}", "-m",
-        message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Foundation: {m['build_id']}")
+        message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Foundation: {m['build_id']}"
+        + (f"\nCascade-Lab-Commission: {bound['commission']}\nCascade-Lab-Participant: {bound['participant_id']}"
+           if bound else ""))
     head = git(ws, "rev-parse", "HEAD").strip()
     res = {"committed": True, "commit": head, "files": staged[:200], "branch": m["branch"]}
     if push:

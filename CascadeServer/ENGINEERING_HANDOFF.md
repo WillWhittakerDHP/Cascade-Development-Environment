@@ -1,6 +1,6 @@
 # Engineering handoff (lead engineer)
 
-Read this first if you're the next lead engineer. Updated **4 December 2026, 05:40 UTC (late)**, by the session that took over the server on 3 December. Working notes for the Owner are in [NOTES_DESIGN_PRESSURE.md](NOTES_DESIGN_PRESSURE.md). The approved design in flight is [DESIGN_COMMISSIONS.md](DESIGN_COMMISSIONS.md) (PR #79; the Owner merges it).
+Read this first if you're the next lead engineer. Updated **4 December 2026, ~06:30 UTC**, by the session that took over on 4 December (05:37 UTC); before that by the session that took over on 3 December. Working notes for the Owner are in [NOTES_DESIGN_PRESSURE.md](NOTES_DESIGN_PRESSURE.md). The approved design in flight is [DESIGN_COMMISSIONS.md](DESIGN_COMMISSIONS.md). **It is only on PR #79's branch `design/commissions-handoffs` until the Owner merges #79** (still open at 05:40 UTC, 4 Dec).
 
 ## Live state
 - **Deployed:** `main` via `apply.sh`. `apply.sh --log` shows every deploy: who, commit, steps and result.
@@ -9,10 +9,16 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, 05:
 - **Run e2e after every deploy:** `sudo bash /opt/cascade/src/CascadeServer/tests/e2e.sh`. The `bank` step skips itself on the real bank.
   - 1.1.1 broke Lean checks for about 10 minutes because e2e wasn't run after step 60 (#82 fixed it).
 - **CascadeLab 1.2.0 adopted and live** (sealed claims, reference shelf; `COMMISSIONS/CascadeLab-1.2.0/ADOPTION.md`); post-deploy: same head, 11 events, 81 excluded families.
-- **Bank:** real Gen 9, ledger head `88396552…`, 11 events. Test batch `b3a01-bankertest-002` closed (`withdrawn`). Never draw genuine families for testing: use `CascadeServer/tests/bank_close_test.py` and `protected_text_test.py` (synthetic, in-process).
+- **Bank:** real Gen 9, ledger head `91a222a4…`, 19 events, 84 excluded families (05:37 UTC, 4 Dec). Events 11–18 are LIB-P01's sealed examination (`lib-p01-banker1-draw1`, 3 genuine families, closed), research work by PR #98's commission, not a test. Earlier: head `88396552…`, 11 events. Test batch `b3a01-bankertest-002` closed (`withdrawn`). Never draw genuine families for testing: use `CascadeServer/tests/bank_close_test.py` and `protected_text_test.py` (synthetic, in-process).
 - **Research memory:** private repository `WillWhittakerDHP/Cascade-Research-Memory`, branch `research-memory`. Its key is only there; `Cascade` has no deploy keys. Both `Cascade` and this repository are public **on purpose** (Owner's decision; see CLAUDE.md): don't flag it.
 - **CascadeLab 1.1.1:** every tool resolves its foundation from `VERSIONS.json` `cascade.active_release` (`scripts/foundation.py`; `cascade_versions.py` for builds). There is no `adopted` key.
 - **Case-text check:** the bank's `/contains_protected` is called by the gateway before publish, memory writes and library registrations. It fails closed.
+
+## In flight (this session)
+- **Step 3 of #79, commission binding:** branch `server/commission-binding`, PR to the Owner. Every bank, research, library and workspace write needs an open commission and an issued participant; a stopped commission refuses its lead only. Not deployed until merged. **After it deploys, no research write works until a commission is opened in the lab:** at 05:40 UTC the only registered commissions were the closed compaction tests B9-A98 and B9-A99. LIB-P01 (free-text commission) can't write under that name. Deploy order: `apply.sh <commit> 65 60` (memory first, so the gateway's check finds `/commission/check`). e2e then opens its own engineering commission **CE-99** once (engineering commissions are `CE-nn`, the Owner's choice), with a temporary memory token.
+- **Role rules:** branch `server/role-rules` (stacked on #104). Specialists can't settle; a librarian can't assess; a reviewer can't be anyone who wrote the formalization (commission + participant); `mark_reviewed` only from an **Owner connection** (`connect-code --owner`, `token create … --owner`). After deploy the Owner needs a new connection approved with an `--owner` code to mark records reviewed over MCP.
+- **Resolution gate (reshaped 4 Dec after the Owner's CascadeResearch brief §7):** branch `server/resolution-gate`. Ordinary settlements aren't gated but keep their grounds (`resolution`: scope, ledger-verified evidence, independent reviews, `examined`), shown in search and views. `conclusion=true` is held to the firm rule (scope, a qualifying draw under the settling line, a `research_review` from another commission at the current revision). A revision withdraws a conclusion and marks an ordinary settlement `revised_since`.
+- **Request-ID rule:** branch `server/request-id-docs` (stacked on the gate). Request ids are 6-64 of `[A-Za-z0-9._-]`, **starting with a letter** (Owner, 4 Dec; previously a letter or digit). `core.REQUEST_ID_RULE` is appended to every tool that takes one; the bank, memory and library enforce the same pattern.
 
 ## Waiting on the Owner
 - #79 (design): approved, for the Owner to merge. One open question: does `participant_id` survive as an optional role label inside a commission, or do the per-participant rules become per commission?
@@ -37,3 +43,50 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, 05:
 ## Access
 - Admin: SSH from the Owner's Mac (`ssh cascade-lab`, as `cascadeadmin` with sudo), through Desktop Commander on the linked Mac.
 - GitHub: the Mac's `gh` is the Owner's account. Agents' merges appear under his name, so check a PR's branch and title before merging (#67 was merged in error).
+
+## Second session, 4 December (from 05:37 UTC): read this first
+- **Live:** `a8f7e4f` (#102). CascadeLibrary deployed it, step 66, at 05:43 UTC. Before that, `4103206` (#99). This session deployed nothing. Services were healthy at 05:37 UTC. `main` is at `d4c646d`: #103 (library delivery) and #106 (lessons) are merged but not deployed.
+- **Bank:** head `91a222a4…`, 19 events, 84 excluded families. Events 11–18 are LIB-P01's sealed examination `lib-p01-banker1-draw1` (3 genuine families, closed): research work, not a test.
+- **#79 (the design) isn't merged.** `DESIGN_COMMISSIONS.md` is only on `design/commissions-handoffs`.
+- **Four PRs for the Owner, stacked:** none merged, none deployed. Each branch's own `ENGINEERING_HANDOFF.md` describes its step in "In flight".
+  1. **#104** `server/commission-binding` (#79 step 3). Every bank, research, library and workspace write needs an open commission and an issued participant. A stopped commission refuses its lead only. Deploy `65 60`. Afterwards nothing can be written until a commission is opened (see notes P-2).
+  2. **#105** `server/role-rules`:
+     - specialists don't settle;
+     - librarians don't assess;
+     - no one reviews a formalization they wrote (commission + participant);
+     - `mark_reviewed` needs an **Owner connection** (`connect-code --owner`, `token create … --owner`).
+
+     Deploy `65 66 60`.
+  3. **#107** `server/resolution-gate` (#79 §3, **reshaped** by the Owner's choice at 06:05 UTC, after the CascadeResearch brief §7). Ordinary settlements aren't gated; they keep their grounds (scope, ledger-verified evidence, independent reviews, `examined`), and search and views show them. Only `conclusion=true` is gated: scope, a qualifying draw, and a `research_review` from another commission at the current revision. A revision withdraws a conclusion and marks an ordinary settlement `revised_since`. Deploy `65 60`.
+  4. **#108** `server/request-id-docs`. The request-ID rule is on every tool. Deploy `60 65 66`.
+- All four are rebased onto `d4c646d` (after #101–#103 and #106), and every suite passes on them, including the lessons and library tests.
+- **#111** `library/assessment-claim-identity` (on `main`, not stacked): a bridge assessment names the `claim_revision` it examined (claim fields plus Lean path, revision and main theorems). Edits leave the bridge awaiting assessment; late verdicts keep the version read; legacy verdicts carry forward only if no edit followed (BRG-0001 and -0002 do). It conflicts lightly with #105 in `assessment()`. Deploy `66 60`, then check BRG-0001/2 on the server.
+- **Next (Owner's choice):** the CascadeResearch brief (migration reconciliation, the register transition, dossier retrieval, `research_expand`, a synthesis specialist, a memory restore test), after this stack is merged and deployed.
+- **Merging:** the Owner merges, in order, retargeting each PR to `main` after its parent merges. Then one deploy per merged step, `apply.sh` from `main`, and `sudo bash /opt/cascade/src/CascadeServer/tests/e2e.sh` after each. e2e opens its engineering commission `B0-A99` the first time.
+- **Tests (no server needed):**
+  - `python3 CascadeServer/research/{binding,resolution,commissions}_test.py` and `selftest.py`;
+  - with the gateway's requirements installed: `CascadeServer/tests/{commission_binding,request_id_docs,protected_text,bank_close}_test.py`, `test_bank_service_1_2.py`, `library_service_test.py CascadeServer/library/cascade_library_service.py`.
+
+  All pass on #108.
+- **Owner's answers (06:11 UTC):**
+  - engineering commissions are `CE-nn` (e2e uses CE-99);
+  - harmless links (supports, answers, relates, refines) don't revise a settled record; only a change to the claim or to its `depends_on` does;
+  - request ids start with a letter.
+
+  All three are in the stack. Phase-skill edits were proposed to Will as skill updates (the skills live in his account, not in this repository).
+- **Still waiting on Will:**
+  - merge #79 and the stack;
+  - save the proposed phase-skill updates;
+  - whether obligations are gated (moot for ordinary settlements now: only `conclusion=true` is gated).
+
+## Deployed, 4 December 06:22 UTC (second session)
+- **Live:** `e2618b5` (`7b26ee6` with steps 65 66 60 67, then e2e fix #114 with step 65).
+  - It carries #79 (design), #104 (binding), #105 (role rules), #107 (settlements and conclusions), #108 (request ids), #110 (library_rebuild lakefile mode, CascadeLibrary), #111 (bridge assessments) and the Lessons service.
+  - Lessons are built but **not served**: `CASCADE_LESSONS_HOSTNAME` is unset.
+- **e2e:** 33/34 on the first run. The failure was its own research probe, which had no commission; fixed in #114, and `auth commission research` then passed 15/15. The bank step skips itself on the real bank.
+- **Commissions now in the lab:** CE-99 (e2e) and CE-01 (lead engineer's post-deploy checks), besides the closed B9 tests. **No research commission is open yet**, so leads must `commission_open` first. LIB-P01 is B3-A15 (#101) and still needs opening.
+- **Tokens:** the e2e token `te6c0d66b` was revoked (its secret appeared in a process listing); e2e makes a new one on its next run. The check token `ta8e7bca3` was revoked after use. `tefd86aac` (pasted in chat earlier) is still the Owner's to revoke.
+- **#110 lakefile mode fails live:** `error: mathlib: failed to fetch cache` in the sandbox (job `lib-p01-ff33037d3872`); reported on #110 for the CascadeLibrary session. That failed build event makes **BRG-0001 show unassessed**: append-only, so it needs a fresh assessment, or a rule change that a failed build of unchanged pins doesn't unseat a verdict. BRG-0001 and BRG-0002 otherwise carried their verdicts forward under #111, verified live.
+- **Clients:** connections opened before 06:22 UTC show the old tool signatures until they reconnect. The Owner needs a `connect-code --owner` connection for `mark_reviewed`.
+- **Next:** the CascadeResearch brief (reconciliation, register transition, dossier retrieval, `research_expand`, synthesis specialist, memory restore test).
+
