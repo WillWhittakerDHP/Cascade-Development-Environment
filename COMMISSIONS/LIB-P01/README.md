@@ -26,11 +26,14 @@ The outcome is a finding, not a goal. An honest obstruction with a sharp S and P
 
 ## Sources and their status
 
+As of the evening of 4 Dec 2026. During the pilot run, SRC-0005, -0006 and -0010 were readable through the library. They're owner-only now, because their copies grant no reuse license (design R4).
+
+
 | Source | Held | Investigators may read |
 |---|---|---|
-| SRC-0005 Rutten, *Universal coalgebra* (final version) | yes | yes |
-| SRC-0006 Rutten, *Automata and coinduction* | yes | yes |
-| SRC-0010 Jacobs, *Introduction to Coalgebra* (author's draft) | yes | yes |
+| SRC-0005 Rutten, *Universal coalgebra* (final version) | yes | no: owner-only (no reuse license); read the free copy at ir.cwi.nl/pub/48 |
+| SRC-0006 Rutten, *Automata and coinduction* | yes | no: owner-only; read the free copy at ir.cwi.nl/pub/4661 |
+| SRC-0010 Jacobs, *Introduction to Coalgebra* (author's draft) | yes | no: owner-only; read the author's posted draft |
 | SRC-0020 Groenendijk–Stokhof thesis | no (personal-use only) | read it at the ILLC/UvA-DARE copy; restate in cards |
 | SRC-0022 Paige–Tarjan | no (paywalled) | not yet; work from the algorithm's standard statement and say so, until it's acquired |
 
