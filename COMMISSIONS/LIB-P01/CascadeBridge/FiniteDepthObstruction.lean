@@ -85,12 +85,13 @@ theorem depth_agree_iff_bisimilar (T : LTS M L) (hT : ImageFinite T) (p : Setoid
 theorem bisimilar_is_agreement (T : LTS M L) (p : Setoid M) :
     AgreeIsBisimilarity T p (fun (_ : Unit) (m : M) => {m' | Bisimilar T p m m'}) := by
   intro m m'
-  have hs := coarsestStableRefinement T p
   simp only [bisimilar_iff_csr]
   constructor
   · intro h
+    have h1 : {m'' | coarsestStableRefinement T p m m''} =
+        {m'' | coarsestStableRefinement T p m' m''} := h ()
     have : m' ∈ {m'' | coarsestStableRefinement T p m m''} := by
-      rw [h ()]; exact (coarsestStableRefinement T p).refl' m'
+      rw [h1]; exact (coarsestStableRefinement T p).refl' m'
     exact this
   · intro h _
     ext z
