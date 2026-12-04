@@ -270,7 +270,7 @@ def register(mcp, me, RO):
                             open_only: bool = False, limit: int = 50,
                             view: str | None = None) -> dict:
         """Structured queries over the registry, with derived state: e.g. record_type="card", source="SRC-0003";
-        rivals_of="SRC-0012"; record_type="bridge", unassessed=true (newer build than assessment);
+        rivals_of="SRC-0012"; record_type="bridge", unassessed=true (no verdict on the current claim and pins; a rebuild alone never unseats one);
         lacking_review=true (formalizations whose current revision has unreviewed cards); touches="FRM-0002".
         view="brief" (the default for listings): a few lines per record, with its revision, review and assessment
         state and delivery restriction; view="full" (the default when you name ids): complete records."""

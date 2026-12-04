@@ -189,7 +189,7 @@ Required content by kind:
 - Renaming a declaration can break the build while the theorem stays true.
 - Strengthening a definition can let the same proof compile while narrowing what the theorem covers.
 
-Whether the relationship **survived, narrowed, strengthened or failed** is an investigator's `assessment` event, and it must cite the proof or counterexample behind it. A bridge with a newer build event than its latest assessment is flagged **unassessed at current revisions**. Failed bridges are never deleted. A failure is information about how one of the theories changed.
+Whether the relationship **survived, narrowed, strengthened or failed** is an investigator's `assessment` event, and it must cite the proof or counterexample behind it. A bridge is flagged **unassessed at current revisions** when no assessment judges its current claim and pinned revisions. A rebuild of the same claim never unseats a verdict (Owner, 4 Dec 2026); a failed rebuild shows as a warning (`build_failed_since_assessment`). Failed bridges are never deleted. A failure is information about how one of the theories changed.
 
 ### 3.5 Open question (`OQ-####`)
 
@@ -260,6 +260,6 @@ The registry runs as `cascade-library` on the research server (`CascadeServer/li
 - **Tools.** The service has `library_status`, `library_search`, `library_read`, `library_query`, `library_register`, `library_guide`, `library_rebuild` and `library_export`. Reviews, assessments and delivery decisions are `library_register` record types rather than separate tools. No `mathlib.search` was added, because `search_theorems` and `find_related_mathlib_results` already search the server's Mathlib index.
 - **`any-authenticated` vs `commissioned-investigators`.** Every library tool requires the `library` permission, so in practice these two levels currently admit the same callers.
 - **Review voiding is per revision, not per declaration.** A review is valid only while the formalization's `lean.revision` equals the revision it reviewed. Any new revision voids it, even one that leaves the reviewed declarations untouched. This is coarser than §3.3, and errs toward re-review.
-- **Build events.** These are written only by `library_rebuild`. Each records the workspace commit, whether the tree or file was modified, the release and build, the record's pinned revisions, and whether they match. A bridge is reported as *unassessed at current revisions* when its latest build event is later than its latest assessment.
+- **Build events.** These are written only by `library_rebuild`. Each records the workspace commit, whether the tree or file was modified, the release and build, the record's pinned revisions, and whether they match. A bridge is reported as *unassessed at current revisions* when no assessment covers its current claim and pins; builds never clear or unseat a verdict.
 - **R3 guard.** A card whose text shares a 12-word verbatim run with a held text is refused, unless that passage is declared as a justified quotation. This is a guard against accidental copying, not a judgment of fair use or license compliance. Texts the library doesn't hold can't be checked.
 - **Scanned PDFs.** No OCR is done. Ingestion reports pages with no extractable text.

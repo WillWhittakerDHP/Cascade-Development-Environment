@@ -641,14 +641,20 @@ def bridge_state(br):
         (ev[ica] if ica is not None else None)
     pick = lambda e: e and dict({k: e[k] for k in ("at", "judgment", "by", "endpoint_revisions")},
                                 claim_revision=assessed_claim(br, e))
-    # awaiting assessment: built (at any revision) or assessed before, but nothing judges the current claim and pins
-    unassessed = (bool(lb) or ia is not None) and (ica is None or (icb is not None and ica < icb))
+    # awaiting assessment: built (at any revision) or assessed before, but nothing judges the current claim and pins.
+    # A verdict on the current claim and pins stands until the claim or the pins change (Owner, 4 Dec 2026): a later
+    # build of that same claim never unseats it. A rebuild records compilation only; a failed one is a warning here.
+    unassessed = (bool(lb) or ia is not None) and ica is None
+    after = [e for e in ev[(ica + 1 if ica is not None else 0):] if is_cur_build(e)] if ica is not None else []
+    lab = after[-1] if after else None
     return {"claim_revision": claim,
             "latest_build": lb and {k: lb.get(k) for k in ("at", "result", "environment", "claim_revision")},
             "latest_assessment": pick(la),
             "latest_assessment_at_current_revisions": pick(lca),
             "stale_assessments": sum(1 for e in ev if e["type"] == "assessment" and not is_cur_assess(e)),
-            "unassessed_at_current_revisions": unassessed}
+            "unassessed_at_current_revisions": unassessed,
+            "rebuilt_since_assessment": lab and {k: lab.get(k) for k in ("at", "result")},
+            "build_failed_since_assessment": bool(lab and lab.get("result") == "failed")}
 
 
 def review_state(f):
