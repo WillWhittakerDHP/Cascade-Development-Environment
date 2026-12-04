@@ -1,6 +1,53 @@
 # Engineering handoff (lead engineer)
 
-Read this first if you're the next lead engineer. Updated **4 December 2026, evening UTC** (top section); the rest **~06:30 UTC**, by the session that took over on 4 December (05:37 UTC); before that by the session that took over on 3 December. Working notes for the Owner are in [NOTES_DESIGN_PRESSURE.md](NOTES_DESIGN_PRESSURE.md). The approved design in flight is [DESIGN_COMMISSIONS.md](DESIGN_COMMISSIONS.md). **It is only on PR #79's branch `design/commissions-handoffs` until the Owner merges #79** (still open at 05:40 UTC, 4 Dec).
+Read this first if you're the next lead engineer. Updated **4 December 2026, ~13:20 UTC** (third session's section and Toolchains); the "Now" section **~06:55 UTC** (it said "evening"); the rest **~06:30 UTC**, by the session that took over on 4 December (05:37 UTC); before that by the session that took over on 3 December. Working notes for the Owner are in [NOTES_DESIGN_PRESSURE.md](NOTES_DESIGN_PRESSURE.md). The approved design in flight is [DESIGN_COMMISSIONS.md](DESIGN_COMMISSIONS.md). **It is only on PR #79's branch `design/commissions-handoffs` until the Owner merges #79** (still open at 05:40 UTC, 4 Dec).
+
+## Next engineer: start here (written 4 December, ~13:35 UTC)
+**Merge state:** #127 (this file), #128 (e2e probe + exit status) and #130 (reconciler) are open for the Owner. After they merge, deploy main (#130 and #128 need only the source synced: any step) and run e2e; it should be 36/36 and exit 0.
+
+**1. Lean-native checking (`lake check`, `--paranoid`, `lake comparator`): complement, don't replace.** Already in the 4.35.0 toolchain the server runs (notes V-1 to V-5).
+- a. Measure on the server: `lake check` and `--paranoid` on Cascade 1.0.0 (time, peak memory; 11 GiB RAM). Nothing has run there yet.
+- b. Sandbox: `lake check` starts its own `bwrap`; inside our job sandbox (caps dropped, `no_new_privs`) it probably can't. Test; the likely design is `leanexport` in the workspace job, then `lake check --from-export` in a separate no-network job.
+- c. A gateway tool (verify: standard / paranoid / comparator) that leaves a receipt (source revision, build_id, checkers, axioms, outcome, time) that research and library records can cite. Whether it needs a commission is the Owner's call.
+- d. Deploy: step 50 runs a standard `lake check` on each new build and records it in `identity.json`; `--paranoid` as adoption evidence.
+- e. Keep: `#audit_compiler_substitutions` (`lake check` passes a lying `implemented_by`, V-3), route checks, and the fast `sorry` audit for everyday checks. `lake check` replaces nothing until a–d are measured.
+- f. Comparator: the mechanism is engineering; which statements form a challenge is research or the Owner's.
+- g. 4.37 adds `--json` (#16019) and axioms-before-kernels (#15762): parse text until then.
+
+**2. Lean Beam.** The server runs Beam v0.2.0 built for 4.35 (step 45) behind the `beam` tool; e2e passes Beam. 4.36+ bundle `lean-beam-mcp`, used automatically for those builds. Open: compare the bundled Beam's version and tool list with ours before any 4.36 build; which specialists get `beam` (formalizer has it, critic doesn't): a proposal to the Owner, not an edit.
+
+**3. Toolchain registry (before any new build is registered):** T-1 (a build marked verified can become the ordinary build by list order: make the ordinary build explicit), T-2 (a `candidate` status; reconcile registry vs server status), T-3 (CascadeLab and runtime accept only 4.35.0), T-4 (build-time control for the admission audit), T-5.
+
+**4. 4.36 migration.** Proof repairs are a separate thread (prompt given to the Owner 4 Dec): candidate `1.0.1-rc.2`, evidence, PR. Engineering's part afterwards: lift T-3 pins, register the build as a candidate, build and verify on the server, paranoid evidence for adoption. Owner decisions: the `ctorIdx` audit policy (`proposals/ctoridx-audit/`, V-6) and `Question.field` noncomputable.
+
+**5. Operations.** E-1: e2e isn't covered by the deploy lock (another agent's deploy broke a run). The Lessons agent appended to `/etc/cascade/server.env` by hand (backup `.bak-lessons`): check that `config/server.env.example` documents those keys. #129 is that agent's.
+
+**6. Owner's queue:** #124 review; token `tefd86aac` stays until he confirms the cloud environment uses `t502efb4e`; BRG-0001 reassessment; the 10 `argued` grades from the migration; then the register transition (reconciliation is otherwise clean, 267/277 with #130).
+
+## Third session, 4 December (07:00–13:20 UTC): read this first
+- **Deployed:** `e3af23a` (main head: #117–#126), steps `65 66 60 67`, `ok` 12:52:57 UTC (lead-engineer). Live before: `e2618b5`.
+- **A second deployer ran during e2e:** "Claude (Lessons)" appended LESSONS settings to `/etc/cascade/server.env` (backup `server.env.bak-lessons`) and ran `apply.sh e3af23a 67 70` at 12:55:05 (`ok` 12:55:41). Step 67 restarted the gateway and cancelled e2e's jobs: 4 Lean/sandbox tests failed with connection refused. The deploy lock doesn't cover e2e. Told the Owner. It also opened #129 (`lessons/word-links`).
+- **e2e, clean rerun (13:00–13:08):** 35 passed, 1 failed: "record without a commission refused" is stale since #117 (recording is informal). Fix: **#128** (probes a review instead; and e2e now exits non-zero on failure, it always exited 0).
+- **Reconcile (13:05):** `cascade-admin research reconcile` said 197/277 faithful. The 80 were: 58 bodies differing only in link targets (relative → permalink at `698ba9569117`), 47 `relates` links stored once on the other record, 10 grades. **#130** fixes the first two (checked, not waived); run read-only from its commit: **267/277**, 0 bodies differing, 0 relations missing. The 10 left are `argued` grades on records whose originals mention no Lean: the Owner's review. 291 in the earlier case-text scan = 278 records + 11 views + `FORMAT.md` + README [S, not checked against the scan's code].
+- **Health 12:51:** all six services and the backup timer active; 251 GB free; memory 278 records valid, pushed.
+- **Cascade repository (not in the earlier handoff):** `1.0.1-rc.1`, the 4.36.0 port, was merged (`325db8f`) and then reverted by the Owner (`744acf8`, "repairs to be redone as genuine proofs"). `MIGRATION_4.36.md`'s "no compatibility candidate has been prepared" is out of date on that point.
+- **"4.60.0" was a slip:** the subject is Lean's checking commands and the 4.36 audit flag (notes V-1 to V-6). There is no 4.60 upstream.
+- **`ctorIdx` lookalike control (Owner's idea):** the reverted exemption passes 5 of 6 planted lookalikes; a regenerate-and-compare check rejects all and passes genuine pairs. Proposal and runnable controls: `CascadeServer/proposals/ctoridx-audit/` (V-6). For `Audit.lean`, which is the Owner's.
+- Open PRs: #127 (this handoff), #128, #130 (mine); #129 (Lessons agent). #124 waits on the Owner.
+- **Toolchain survey (this session's subject):** see "Toolchains" below and notes T-1 to T-6.
+- Workspaces: 13 listed, 10 active, every one pinned to `1.0.0+lean4.35.0-9c03b66968fedf4a`; all `commission: null` (made before binding).
+- Doc fix: the header's "#79 still open" is stale; #79 is merged and live (06:22 deploy).
+
+- **Correction (Owner, 07:05 UTC):** the subject is Lean's checking commands (`lake check`, `--paranoid`, `lake comparator`), and the 4.36 audit flag; not a release called 4.60. Findings in notes V-1 to V-5.
+
+## Toolchains: how the server handles them today
+- **Registry.** `VERSIONS.json`: `toolchains` (elan selector + Lean commit), `cascade.builds` (release, toolchain, `mathlib_rev`, adaptation, a hand-set `status`), and each release's ordered `builds` list. `scripts/cascade_versions.py` `ordinary_build()` takes the **first listed build whose registry status is `verified`**; no fallback.
+- **Registering a build:** add the toolchain and the build to `VERSIONS.json` and list it under the release (PR, merge). Deploy then: step 40 installs every registered toolchain and refuses a commit mismatch; 45 builds Lean Beam v0.2.0 for toolchains without a bundled `lean-beam-mcp` (4.36+ bundle it); 50 runs `foundation_build.py` for every registered build not present (extract the pinned archive, verify the manifest, change only `lean-toolchain`, the lakefile Mathlib `rev` and the Lake-regenerated manifest, prove no `.lean` changed, `cache get`, `lake build`); it publishes `STORE/<build_id>` with `identity.json` `status` `verified-build` or `incompatible` (exit 2, still published as evidence); 55 indexes declarations of verified builds only.
+- **Checking:** the server's verdict is `identity.json`; the registry's is `VERSIONS.json` `status`. `lab_status` shows both (`registry_status`, `server_status`). Step 50 fails the deploy only if the active release's ordinary build is absent or unverified; `workspace_create` refuses a build that isn't `verified-build` here.
+- **Workspaces** pin `release`, `build_id` and `toolchain` at creation (`core.create_ws`, `cascade-job ws-create`) and keep them. `cascade-job` puts that toolchain's `bin` first on `PATH` in the sandbox; the `beam` profile uses the toolchain's bundled Beam if present, else the shared v0.2.0 build.
+- **Checks and the admission audit** (`sandbox/elab.py` → `scripts/research-lean.py` `admission_audit`) run on the workspace's toolchain. The audit is itself a Lean metaprogram (`env.constants`, `getModuleIdxFor?`, `header.moduleNames`, `collectAxioms`), so a new toolchain must be checked for the audit as well as for Cascade.
+- **CascadeLibrary:** `library_rebuild` runs in the named workspace. `mode=lakefile` (`elab.py lakebuild`) requires the companion's `cascade` requirement to be the release's tag commit, and serves Mathlib and the other packages from the workspace foundation's checkouts, offline (`MATHLIB_NO_CACHE_ON_UPDATE=1`, #120).
+- **Pinned to 4.35.0 outside `VERSIONS.json`:** `CascadeLab/cascadelab/__init__.py` `LEAN_VERSION` (and `env.py` refuses any other Lean), `CascadeRuntime` locks (`RUNTIME_LOCK.json`, `locks/N-r2.json`), `VERSIONS.json` `runtime`, `ci/lean-smoke`, and the Cascade repository's `NATIVE/LEAN` and `NATIVE/BENCH` `lean-toolchain` and lakefile Mathlib `rev`.
 
 ## Live state
 - **Deployed:** `main` via `apply.sh`. `apply.sh --log` shows every deploy: who, commit, steps and result.

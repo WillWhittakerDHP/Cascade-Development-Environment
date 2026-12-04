@@ -269,6 +269,63 @@ The aim throughout: for every activity that matters, one clear way in.
 **P-9. Connection naming works in a claude.ai-connector session.** [V] info
 - **Observed:** in this cloud session (claude.ai connector `Cascade_Lab`, no `CASCADE_LAB_URL`), the five specialist agent types load with `mcp__Cascade_Lab__*` tools, matching `.mcp.json`. A token-based Claude Code session registers the same name from `.mcp.json`. Not yet observed: a specialist run in a token-based session after the rename.
 
+## Toolchains (third session, 4 December, from ~07:00 UTC)
+
+**T-1. Registering a verified build can change the ordinary build without moving `active_release`.** [V] BLOCKS (latent), [W]
+- **Observed:** `ordinary_build()` takes the first `verified` build in the release's `builds` list, and `1.0.0+lean4.36.0` is listed **first**. Setting a build listed ahead of 4.35.0 to `verified` makes it every new workspace's build at the next deploy.
+- **Why it matters:** adopting a build is the Owner's decision; today a one-word status edit adopts by side effect.
+- **Remedy:** an explicit `ordinary_build` per release (or `adopted: true` on one build), with `verified` meaning only "compiled here"; or keep order but have `cascade_versions.py` refuse a verified build listed ahead of the current one without an `adopted_by` receipt.
+
+**T-2. No status for a registered build that has not been tried.** [V] TIME
+- **Observed:** registry statuses in use are `verified` and `incompatible`, set by hand after the fact. The server's own verdict is `identity.json`. Nothing says what to put in `VERSIONS.json` before the first build, and nothing reconciles the two (a registry `verified` with a server `incompatible` only shows in `lab_status`).
+- **Remedy:** a `candidate` status (built and reported, never selected), and a check in step 50 that fails loudly when registry and server disagree.
+
+**T-3. CascadeLab and CascadeRuntime accept only Lean 4.35.0.** [V] TIME
+- **Observed:** `CascadeLab/cascadelab/__init__.py` `LEAN_VERSION = "4.35.0"`; `env.py` refuses any other Lean; the runtime locks name 4.35.0. A `lab` job in a workspace on another build would find no acceptable Lean.
+- **Why it matters:** a new build would give Lean checks but no CascadeLab until those pins follow the build.
+- **Remedy:** have CascadeLab read the workspace's build identity (it already resolves its foundation from `active_release`, 1.1.1).
+
+**T-4. The admission audit is Lean code and moves with the toolchain.** [V] TIME
+- **Observed:** `research-lean.py` `admission_audit` uses `env.constants`, `getModuleIdxFor?`, `header.moduleNames` and `collectAxioms`. If one of those changes, every check fails (or, worse, the audit passes vacuously).
+- **Remedy:** a build-time control: run the audit on a known `sorry` module and a known clean one under each toolchain, and record the result in `identity.json`.
+
+**T-5. Toolchain pins are uneven.** [V] POLISH
+- **Observed:** `lean4.36.0` records a release tarball digest and its bundled tools; `lean4.35.0` records only the Lean commit.
+
+**T-6. A registered build is built on every host at the next deploy.** [V] info
+- About 8 GB disk and 5–7 minutes per build, plus a 2.5-minute, 7 GB-peak declaration index if it verifies. Fine at this size; worth knowing before registering several.
+
+## Native checking: lake check, --paranoid, lake comparator (4 December, ~07:10–07:40 UTC)
+
+Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb6cafb7`; 4.36.0 `611c117b`, digest = `VERSIONS.json`), no bwrap there, so with `--inadvisably-no-sandbox` on our own toy files. Nothing ran on the server.
+
+**V-1. Both registered toolchains already ship it.** [V] info
+- `bin/` of 4.35.0 and 4.36.0: `leanexport`, `leanchecker`, `leanchecker-paranoid`, `lean4lean`, `nanoda_bin`, `con-leche`, `con-ron`; `lake check` and `lake comparator` exist in both (`lake help`). Release notes: added in 4.35.0 (2026-10-12). 4.37.0-rc1 adds `--json` (#16019) and checks axioms before kernels (#15762).
+- **No toolchain move is needed to use them.**
+
+**V-2. The 4.36 audit flag is `ctorIdx`, and it is not mathematics.** [V] [W]
+- 4.35.0: `T.ctorIdx` is an ordinary definition. 4.36.0 (#15407): for every inductive with more than one constructor, `T.ctorIdx` is `implemented_by` a generated `unsafe T.ctorIdx._impl` (reads the runtime tag). Structures: no pair. Cascade's `#audit_compiler_substitutions` refuses any `implemented_by`/`unsafe`, so it fails.
+- `set_option genCtorIdx false` removes both declarations on either toolchain (probe), which would change 1.0.0's declaration set; untested on Cascade.
+- The question is what the substitution audit should trust, not anything in the mathematics: Owner's decision.
+
+**V-3. `lake check` can take over the axiom audit; it cannot replace the substitution audit.** [V]
+- On 4.36: a project with a multi-constructor inductive passes `lake check` and all five `--paranoid` kernels (the `_impl` is not in the export).
+- Negative controls: `sorry` and a custom axiom → exit 1, both named. A deliberately false `@[implemented_by]` (kernel proves `honest n = n`; `#eval honest 5` = 6) → **exit 0**. Compiled-vs-kernel agreement is what `#audit_compiler_substitutions` guards (the `cascade` executable, `evaluate_expression`, native checks); keep it.
+
+**V-4. Cost, and the server's sandbox.** [V]/[S] TIME
+- Toy project (Init only, ~58.5k declarations): `lake check` 115 s, `--paranoid` 417 s in this container. Cascade imports Mathlib: [S] tens of minutes and much more memory; must be measured on the server before it is a gate.
+- [S] `lake check` runs its own `bwrap` (needs unprivileged user namespaces or setuid). Inside our workspace jobs (bwrap, capabilities dropped, `no_new_privs`) setuid cannot work and nested namespaces may not. Option: build and `leanexport` inside the job, then `lake check --from-export` in a separate no-network job. To test.
+
+**V-5. Comparator config** (`lake help comparator`, 4.35.0): `challenge_module`, `solution_module`, `theorem_names`, `permitted_axioms` required; `definition_names` (definition holes), `external_kernels` optional. Choosing what goes in a challenge is research/Owner work, not engineering.
+
+**V-6. A `ctorIdx` exemption must compare with Lean's generator, not names.** [V] BLOCKS (for any 4.36+ move) [W]
+- **Observed:** the reverted exemption passes five planted lookalikes in which `#eval` and the kernel disagree (lying `_impl`, lying kernel value, permuted indices, tampered tag read, a pair on a one-constructor type where Lean's source says a tag read is wrong).
+- **Remedy (prototype, `proposals/ctoridx-audit/`):** rebuild the pair with `mkCtorIdx`'s construction and conditions and require equality; 6 lookalikes rejected, genuine pairs (7 shapes) and Lean's own generator pass. Fails closed if Lean changes the generator.
+
+**E-1. e2e can be broken by a concurrent deploy, and couldn't say so.** [V] TIME
+- **Observed:** another agent's step 67 restarted the gateway mid-e2e (12:55). e2e always exited 0.
+- **Remedy:** exit status fixed in #128. Open: have e2e take the deploy lock (shared) so a deploy waits, or apply.sh refuse while e2e runs.
+
 ---
 
 ## Log
@@ -278,3 +335,6 @@ The aim throughout: for every activity that matters, one clear way in.
 - 2026-12-04 05:00–06:30 UTC. Lessons commission, steps 1–2: LS-1 to LS-6 added.
 - 2026-12-04 06:00–07:00 UTC. Lessons step 3 (checked build): LS-7, LS-8 added; LS-1 resolved.
 - 2026-12-04 05:37–07:45 UTC. Second lead-engineer handover. Live state checked: #79 unmerged; bank at 19 events (LIB-P01); CascadeLibrary deployed `a8f7e4f` (step 66) at 05:43. #79 steps 3–5 and the request-id rule built and tested as PRs #104, #105, #107 and #108 (stacked, unmerged, undeployed), rebased onto `d4c646d`. P-1 to P-7 added.
+- 2026-12-04 ~07:00 UTC. Third lead-engineer session. Mac offline (deploy still pending). Toolchain survey: T-1 to T-6. Lean 4.60.0 not found upstream.
+- 2026-12-04 ~07:10–07:40 UTC. Native checking tested on both registered toolchains (scratch container): V-1 to V-5.
+- 2026-12-04 12:50–13:20 UTC. Deployed e3af23a; e2e collision with the Lessons agent (E-1); reconcile 197 → 267/277 with #130; ctorIdx lookalike controls (V-6).
