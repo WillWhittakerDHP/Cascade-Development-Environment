@@ -1,8 +1,8 @@
-# Cascade Research Register
+# Cascade Research Register — earlier register, kept as history
 
-This is our shared mathematical memory: current questions, ideas, interpretations, objections, discoveries and useful failures across the books. Claude and ChatGPT both amend it as investigation and conversation change the understanding. A question can remain worthwhile without becoming a commission.
+**The research memory has moved.** Since 3 December 2026 the shared memory of questions, hypotheses, findings, objections, opportunities and their relations lives in **CascadeResearch** on the research server: MCP tools `research_on`, `research_search`, `research_get`, `research_history`, `research_view` to consult it, and `research_record`, `research_relate`, `research_maintain`, `research_settle` to contribute (permission `memory`). Its [record format](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/main/CascadeServer/research/FORMAT.md) keeps each claim as written, records the kind of warrant it has, and links later understanding to earlier records instead of rewriting them.
 
-The maintained register lives on [research/book-iii](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/research/book-iii/RESEARCH), alongside the continuing research. The book pages are different ways into the same questions.
+All 277 records here were migrated at commit `698ba9569117` with their wording, sources, aliases, links and dispositions; each migrated record links back to its file in this directory and stays marked *migrated* until Will reviews it. **Do not add or amend records here.** This directory, the book overviews and the index pages are kept unchanged so that the earlier formulations remain readable and citable. The sections below describe how this register was kept until then.
 
 <a id="connected-book-iii-research-fronts"></a>
 
