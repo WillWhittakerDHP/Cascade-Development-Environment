@@ -156,7 +156,11 @@ def lakebuild(rel_dir: str):
         (pk / x.name).symlink_to(x)
     t0 = time.time()
     try:
-        p = subprocess.run(["lake", "build"], cwd=build_dir, env=dict(os.environ), capture_output=True, text=True,
+        # Mathlib's post_update hook runs `lake exe cache get` (a download) unless this is set. The foundation's
+        # Mathlib is already compiled, so the cache is never needed here; without it the build fails offline in a
+        # sandbox whose HOME has no ~/.cache/mathlib (it passed in an earlier test only because that HOME had one).
+        benv = dict(os.environ, MATHLIB_NO_CACHE_ON_UPDATE="1")
+        p = subprocess.run(["lake", "build"], cwd=build_dir, env=benv, capture_output=True, text=True,
                            timeout=3000)
     except subprocess.TimeoutExpired:
         raise rl.Refused("lake build did not finish within 50 minutes")
