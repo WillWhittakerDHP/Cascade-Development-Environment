@@ -962,6 +962,244 @@ def validate(b):
     return res
 
 
+# ----------------------------------------------------------------------------------------------- commissions
+# A commission's thread in the lab: research/commissions/<ID>/ holds commission.yaml (identity, phase, state,
+# participants), COMMISSION.md (the text), HANDOFF.md (the lead's handoff, updated in place; git keeps every version),
+# returns/<NNN>-<participant>-<request id>.md (filed reports, never edited after filing) and reads.yaml (who read
+# which return, which later commission took it up). IDs are B{book}-{A|B}{index}: the letter is the phase.
+COMS = "research/commissions"
+CID_RE = re.compile(r"^B(\d{1,2})-([AB])(\d{2,3})$")
+ROLE_RE = re.compile(r"^[a-z][a-z-]{1,30}$")
+PART_RE = re.compile(r"^(?:lead|[a-z][a-z-]{1,30}-\d{1,3})$")
+PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer"}
+COM_STATES = ("open", "stopped", "closed")
+
+
+def _cid(b, k="commission"):
+    v = b.get(k)
+    m = CID_RE.match(v or "") if isinstance(v, str) else None
+    if not m:
+        raise Bad(f"{k}: a commission number B{{book}}-{{A|B}}{{index}}, e.g. B3-A14 (got {v!r:.60})")
+    return v, m
+
+
+def _cdir(cid):
+    return REPO / COMS / cid
+
+
+def _cload(cid):
+    f = _cdir(cid) / "commission.yaml"
+    if not f.exists():
+        raise Missing(f"commission {cid} is not open in the lab (commission_open first)")
+    return yaml.safe_load(f.read_text())
+
+
+def _csave(c):
+    d = _cdir(c["id"]); d.mkdir(parents=True, exist_ok=True)
+    atomic(d / "commission.yaml", yaml.safe_dump(c, sort_keys=False, allow_unicode=True))
+
+
+def _ccommit(cid, op, title, who):
+    git("add", "-A", COMS)
+    if git("diff", "--cached", "--quiet", check=False).returncode == 0:
+        return {"committed": False}
+    git("-c", f"user.name={who} via CascadeResearch", "-c", "user.email=cascade-research@users.noreply.github.com",
+        "commit", "-q", "-m", f"commission {op}: {cid} — {title}"[:200] +
+        f"\n\nCascade-Research-Op: commission_{op}\nCascade-Research-Commission: {cid}\nCascade-Research-Principal: {who}")
+    out = {"committed": True, "commit": head()}
+    if REMOTE:
+        out["push"] = remote_sync()
+    return out
+
+
+def _writable(c, op):
+    if c["state"] == "closed":
+        raise Bad(f"commission {c['id']} is closed; nothing more can be written to it")
+    if c["state"] == "stopped" and op not in ("handoff", "return"):
+        raise Bad(f"commission {c['id']} is stopped ({c.get('stopped_reason', '')[:200]}): only the handoff and "
+                  "filed returns may be written; start the continuing commission for anything else")
+
+
+def _participant(c, b, k="participant_id"):
+    v = b.get(k)
+    if not isinstance(v, str) or not PART_RE.match(v):
+        raise Bad(f"{k}: an issued participant id such as lead or critic-2 (got {v!r:.60}); a lead issues one with "
+                  "participant_issue")
+    if v not in {p["id"] for p in c["participants"]}:
+        raise Bad(f"{k}: {v} was not issued in commission {c['id']}; issued: "
+                  + ", ".join(p["id"] for p in c["participants"]))
+    return v
+
+
+def commission_open(b):
+    who = principal(b)
+    cid, m = _cid(b, "commission")
+    text = _text(b, "text", 60000)
+    title = _text(b, "title", 200, required=False) or title_of(text) or cid
+    cont = b.get("continues")
+    if cont is not None:
+        cont, _ = _cid(b, "continues")
+        _cload(cont)
+
+    def run():
+        if (_cdir(cid) / "commission.yaml").exists():
+            raise Conflict(f"commission {cid} is already open in the lab")
+        book, phase = int(m.group(1)), m.group(2)
+        c = {"id": cid, "book": book, "phase": phase, "phase_skill": PHASE_SKILL[phase], "title": title,
+             "state": "open", "continues": cont, "opened_by": who, "opened_at": now(),
+             "participants": [{"id": "lead", "role": "lead", "issued_at": now(), "issued_by": who}]}
+        _csave(c)
+        atomic(_cdir(cid) / "COMMISSION.md", text.rstrip() + "\n")
+        return {"commission": cid, "phase": phase, "phase_skill": PHASE_SKILL[phase], "continues": cont,
+                **_ccommit(cid, "open", title, who)}
+    return idempotent("commission_open", b, run)
+
+
+def participant_issue(b):
+    who = principal(b)
+    cid, _ = _cid(b)
+    role = b.get("role")
+    if not isinstance(role, str) or not ROLE_RE.match(role) or role == "lead":
+        raise Bad("role: the specialist's type in lowercase, e.g. critic, formalizer, banker, librarian, archivist")
+
+    def run():
+        c = _cload(cid); _writable(c, "participant")
+        n = 1 + sum(1 for p in c["participants"] if p["role"] == role)
+        pid = f"{role}-{n}"
+        c["participants"].append({"id": pid, "role": role, "issued_at": now(), "issued_by": who,
+                                  "purpose": (b.get("purpose") or "")[:300]})
+        _csave(c)
+        return {"commission": cid, "participant_id": pid, **_ccommit(cid, "participant", pid, who)}
+    return idempotent("participant_issue", b, run)
+
+
+def handoff_post(b):
+    who = principal(b)
+    cid, _ = _cid(b)
+    text = _text(b, "text", 100000)
+
+    def run():
+        c = _cload(cid); _writable(c, "handoff"); part = _participant(c, b)
+        hdr = f"<!-- handoff for {cid}, posted {now()} by {part} ({who}); earlier versions: git history -->\n"
+        atomic(_cdir(cid) / "HANDOFF.md", hdr + text.rstrip() + "\n")
+        return {"commission": cid, **_ccommit(cid, "handoff", f"handoff by {part}", who)}
+    return idempotent("handoff_post", b, run)
+
+
+def _returns(cid):
+    d = _cdir(cid) / "returns"
+    return sorted(d.glob("*.md")) if d.exists() else []
+
+
+def _reads(cid):
+    f = _cdir(cid) / "reads.yaml"
+    return yaml.safe_load(f.read_text()) or {} if f.exists() else {}
+
+
+def return_file(b):
+    who = principal(b)
+    cid, _ = _cid(b)
+    text = _text(b, "text", 200000)
+    rq = b.get("report_request_id")
+    if not isinstance(rq, str) or not REQ_RE.match(rq):
+        raise Bad("report_request_id: the request id of the work being reported, 6-64 characters [A-Za-z0-9._-]")
+
+    def run():
+        c = _cload(cid); _writable(c, "return"); part = _participant(c, b)
+        for f in _returns(cid):
+            if f.name.split("-", 1)[1] == f"{part}-{rq}.md":
+                raise Conflict(f"a return for {part} / {rq} was already filed as {f.stem}; returns are never edited")
+        n = len(_returns(cid)) + 1
+        rid = f"{n:03d}-{part}-{rq}"
+        fm = {"commission": cid, "return_id": rid, "participant_id": part, "report_request_id": rq,
+              "filed_at": now(), "filed_by": who, "compacted": bool(b.get("compacted"))}
+        (_cdir(cid) / "returns").mkdir(parents=True, exist_ok=True)
+        atomic(_cdir(cid) / "returns" / f"{rid}.md", render(fm, text.rstrip() + "\n"))
+        return {"commission": cid, "return_id": rid, **_ccommit(cid, "return", rid, who)}
+    return idempotent("return_file", b, run)
+
+
+def return_mark(b):
+    """Mark returns read by a participant of this or a later commission, or taken up by a later commission."""
+    who = principal(b)
+    cid, _ = _cid(b)
+    ids = b.get("return_ids")
+    if not isinstance(ids, list) or not ids or not all(isinstance(x, str) for x in ids):
+        raise Bad("return_ids: a list of return ids from commission_status")
+    by, _ = _cid(b, "by_commission")
+    taken = bool(b.get("taken_up"))
+
+    def run():
+        c = _cload(cid); later = _cload(by)
+        if taken and by == cid:
+            raise Bad("by_commission: a return is taken up by a LATER commission, not its own")
+        known = {f.stem for f in _returns(cid)}
+        bad = [x for x in ids if x not in known]
+        if bad:
+            raise Missing(f"return_ids: not filed in {cid}: {bad[:5]}")
+        r = _reads(cid)
+        for x in ids:
+            e = r.setdefault(x, {"read_by": [], "taken_up_by": None})
+            if by not in e["read_by"]:
+                e["read_by"].append(by)
+            if taken:
+                if e["taken_up_by"] and e["taken_up_by"] != by:
+                    raise Conflict(f"{x} was already taken up by {e['taken_up_by']}")
+                e["taken_up_by"] = by
+        atomic(_cdir(cid) / "reads.yaml", yaml.safe_dump(r, sort_keys=True))
+        return {"commission": cid, "marked": ids, "by_commission": by, "taken_up": taken,
+                **_ccommit(cid, "read", f"{len(ids)} returns by {by}", who)}
+    return idempotent("return_mark", b, run)
+
+
+def commission_status(b):
+    cid, _ = _cid(b)
+    c = _cload(cid)
+    reads = _reads(cid)
+    rets = []
+    for f in _returns(cid):
+        fm, body = parse(f.read_text(), f.name)
+        e = reads.get(f.stem, {})
+        rets.append({"return_id": f.stem, "participant_id": fm.get("participant_id"), "filed_at": fm.get("filed_at"),
+                     "report_request_id": fm.get("report_request_id"), "compacted": fm.get("compacted", False),
+                     "read_by": e.get("read_by", []), "taken_up_by": e.get("taken_up_by"),
+                     "unread": not e.get("read_by"),
+                     **({"text": body} if b.get("include_text") else {"chars": len(body)})})
+    rets.sort(key=lambda r: (not r["unread"], r["return_id"]))
+    h = _cdir(cid) / "HANDOFF.md"
+    out = {"commission": c, "handoff": h.read_text() if h.exists() else None,
+           "returns": rets, "unread": sum(r["unread"] for r in rets),
+           "continued_by": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml")
+                                  if (yaml.safe_load(x.read_text()) or {}).get("continues") == cid)}
+    if b.get("include_text") is not True:
+        out["note"] = "returns are listed without their text; pass include_text=true to read them"
+    if c.get("continues"):
+        prev = commission_status({"commission": c["continues"], "include_text": b.get("include_text")})
+        out["predecessor"] = {"commission": c["continues"], "handoff": prev["handoff"],
+                              "unread_returns": [r for r in prev["returns"] if not r["taken_up_by"]]}
+    return out
+
+
+def commission_state(b):
+    """stop (the lead's session ended, e.g. compaction): only handoff and returns may be written; close (Owner):
+    nothing more; reopen (Owner) with a reason."""
+    who = principal(b)
+    cid, _ = _cid(b)
+    to = b.get("state")
+    if to not in COM_STATES:
+        raise Bad("state: open, stopped or closed")
+    reason = _text(b, "reason", 1000)
+
+    def run():
+        c = _cload(cid)
+        if c["state"] == "closed" and to != "closed" and not b.get("owner"):
+            raise Bad("a closed commission is reopened only by the Owner")
+        c.update(state=to, **{f"{to}_reason": reason, f"{to}_at": now(), f"{to}_by": who})
+        _csave(c)
+        return {"commission": cid, "state": to, **_ccommit(cid, to, reason[:80], who)}
+    return idempotent("commission_state", b, run)
+
+
 # ----------------------------------------------------------------------------------------------- server
 
 class Handler(BaseHTTPRequestHandler):
@@ -1012,7 +1250,11 @@ class Handler(BaseHTTPRequestHandler):
                                                                        record=b.get("id"))},
             "/validate": lambda: validate(b), "/create": lambda: create(b), "/relate": lambda: relate(b),
             "/maintain": lambda: maintain(b), "/settle": lambda: settle(b),
-            "/sync": lambda: remote_sync(push=b.get("push", True)), "/status": status, "/schema": schema}
+            "/sync": lambda: remote_sync(push=b.get("push", True)), "/status": status, "/schema": schema,
+            "/commission/open": lambda: commission_open(b), "/commission/status": lambda: commission_status(b),
+            "/commission/participant": lambda: participant_issue(b), "/commission/handoff": lambda: handoff_post(b),
+            "/commission/return": lambda: return_file(b), "/commission/mark": lambda: return_mark(b),
+            "/commission/state": lambda: commission_state(b)}
         if self.path in routes:
             return self.handle_one(routes[self.path])
         self.reply(404, {"ok": False, "error": "not found"})

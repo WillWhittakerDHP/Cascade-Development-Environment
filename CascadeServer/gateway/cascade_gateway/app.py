@@ -733,6 +733,79 @@ async def research_settle(id: str, state: str, reason: str, settled_by: str | No
                                           "prompted_by": prompted_by, "request_id": request_id}, write=True)
 
 
+# ---------------------------------------------------------------- commissions (in the research memory)
+# A commission number is B{book}-{A|B}{index}, e.g. B3-A14 (Phase A) or B3-B02 (Phase B); ChatGPT writes it with the
+# commission. The lab holds the commission's text, its participants, the lead's handoff and every filed return.
+
+@mcp.tool()
+async def commission_open(commission: str, text: str, title: str | None = None, continues: str | None = None,
+                          request_id: str | None = None) -> dict:
+    """Register a commission in the lab when its work begins. commission: its number, B{book}-{A|B}{index} (e.g.
+    B3-A14); the letter is the phase and decides the lead's skill (A: phase-a-investigator, B: phase-b-synthesizer),
+    returned as phase_skill. text: the commission as written (up to 60000 characters). continues: the commission this
+    one continues, so its handoff and unread returns appear in commission_status. The lead is participant `lead`."""
+    return await R.call(me(), "/commission/open", {"commission": commission, "text": text, "title": title,
+                                                    "continues": continues, "request_id": request_id}, write=True)
+
+
+@mcp.tool(annotations=RO)
+async def commission_status(commission: str, include_text: bool = False) -> dict:
+    """Start here when taking up a commission: its record (phase, phase_skill, state, participants), the lead's
+    handoff, and its filed returns, unread first; for a continuing commission, the predecessor's handoff and the
+    returns no later commission has taken up. include_text=true includes the returns' text."""
+    return await R.call(me(), "/commission/status", {"commission": commission, "include_text": include_text})
+
+
+@mcp.tool()
+async def participant_issue(commission: str, role: str, purpose: str = "", request_id: str | None = None) -> dict:
+    """LEAD TOOL. Issue a participant id before dispatching a specialist: role plus its creation order in this
+    commission (critic-1, critic-2, banker-1, ...). Give the id to the specialist with the commission number; it uses
+    them as participant_id and commission on every bank, research and library call, and files its return under them.
+    role: the specialist's type in lowercase (critic, formalizer, banker, librarian, archivist, ...)."""
+    return await R.call(me(), "/commission/participant", {"commission": commission, "role": role, "purpose": purpose,
+                                                           "request_id": request_id}, write=True)
+
+
+@mcp.tool()
+async def handoff_post(commission: str, participant_id: str, text: str, request_id: str | None = None) -> dict:
+    """Post or update the commission's handoff (the lead, usually `lead`): the state of the question, provisional
+    claims and why, rivals kept apart, open threads, draw/seal/review ids. Replaces the current text; every earlier
+    version stays in the history. Allowed after the commission is stopped."""
+    return await R.call(me(), "/commission/handoff", {"commission": commission, "participant_id": participant_id,
+                                                       "text": text, "request_id": request_id}, write=True)
+
+
+@mcp.tool()
+async def return_file(commission: str, participant_id: str, report_request_id: str, text: str,
+                      compacted: bool = False, request_id: str | None = None) -> dict:
+    """File a report under the commission BEFORE the final message to the lead; put the returned return_id in
+    ARTIFACTS. Returns are never edited or deleted after filing, and are held for the next investigator if the lead
+    has stopped. participant_id: the id the lead issued (e.g. critic-2). report_request_id: the request id of the work
+    reported (6-64 of [A-Za-z0-9._-]). compacted=true if your own context was compacted (you then stop after filing)."""
+    return await R.call(me(), "/commission/return", {"commission": commission, "participant_id": participant_id,
+                                                      "report_request_id": report_request_id, "text": text,
+                                                      "compacted": compacted, "request_id": request_id}, write=True)
+
+
+@mcp.tool()
+async def return_mark(commission: str, return_ids: list[str], by_commission: str, taken_up: bool = False,
+                      request_id: str | None = None) -> dict:
+    """Mark returns of `commission` as read by `by_commission` (this commission or a later one), or with
+    taken_up=true as taken up by a LATER commission. Returns themselves never change."""
+    return await R.call(me(), "/commission/mark", {"commission": commission, "return_ids": return_ids,
+                                                    "by_commission": by_commission, "taken_up": taken_up,
+                                                    "request_id": request_id}, write=True)
+
+
+@mcp.tool()
+async def commission_stop(commission: str, reason: str, request_id: str | None = None) -> dict:
+    """Stop a commission (e.g. its lead's context was compacted): afterwards only handoff_post and return_file are
+    accepted for it; running specialists file their returns, and a continuing commission takes it up. Closing a
+    commission is the Owner's, on the server."""
+    return await R.call(me(), "/commission/state", {"commission": commission, "state": "stopped", "reason": reason,
+                                                     "request_id": request_id}, write=True)
+
+
 # ---------------------------------------------------------------- CascadeLibrary (library.py; its own service)
 
 LIBRARY_REST = L.register(mcp, me, RO)
@@ -769,6 +842,9 @@ REST = {
     "research_history": (research_history, True), "research_view": (research_view, True),
     "research_schema": (research_schema, True), "research_status": (research_status, True),
     "research_validate": (research_validate, True), "research_record": (research_record, True),
+    "commission_open": (commission_open, True), "commission_status": (commission_status, True),
+    "participant_issue": (participant_issue, True), "handoff_post": (handoff_post, True),
+    "return_file": (return_file, True), "return_mark": (return_mark, True), "commission_stop": (commission_stop, True),
     "research_relate": (research_relate, True), "research_maintain": (research_maintain, True),
     "research_settle": (research_settle, True),
 }
