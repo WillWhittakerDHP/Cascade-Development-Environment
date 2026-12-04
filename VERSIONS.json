@@ -49,7 +49,7 @@
   },
   "1.0.1": {
    "label": "Cascade 1.0.1 (prerelease 1.0.1-rc.2): Cascade 1.0.0 (= N-r2) on Lean 4.36.0 / Mathlib v4.36.0",
-   "standing": "prerelease, not adopted (Cascade PR #2, merged 4 Dec 2026; the v1.0.1 tag and active_release are the Owner's)",
+   "standing": "adopted 4 Dec 2026 (active release 1.0.1); Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: \"Adopt 1.0.1: `active_release` → `1.0.1`, ordinary build `1.0.1+lean4.36.0`.\"",
    "receipt": "WillWhittakerDHP/Cascade PR #2; release cascade-1.0.1-foundation-1, FOUNDATION_RECEIPT.json",
    "source_repository": "WillWhittakerDHP/Cascade",
    "source_commit": "d5e0bc5c51937a254a700db50cb90aa27c42a3db",
@@ -127,7 +127,7 @@
  },
  "cascade": {
   "note": "Cascade's mathematical versions and their computational builds. `active_release` is the ONE authoritative pointer for ordinary work (server, workspaces, research checks); within it, the release's `ordinary_build` names the build in use (both are the Owner's to change); resolve them with scripts/cascade_versions.py. A release's mathematics never changes; a build is one toolchain/Mathlib environment for a release. Workspaces stay pinned to the build they were created with. Each release's `source` is registered under `foundations`; `historical_selections` records earlier defaults.",
-  "active_release": "1.0.0",
+  "active_release": "1.0.1",
   "releases": {
    "1.0.0": {
     "status": "adopted",
@@ -143,7 +143,7 @@
     "build_rule": "ordinary work uses the build named in ordinary_build, which must be listed and verified; a build's status records what happened when it was built and never selects it; changing ordinary_build is an adoption (the Owner's); a named build missing on a host is an error, never a substitution"
    },
    "1.0.1": {
-    "status": "prerelease",
+    "status": "adopted",
     "source": "1.0.1",
     "historical_identity": "1.0.0 (N-r2) carried to Lean 4.36.0 / Mathlib v4.36.0: six one-line proof repairs, Question.field noncomputable, the ctorIdx audit (Cascade PR #2); every statement unchanged",
     "repository": "WillWhittakerDHP/Cascade",
@@ -151,7 +151,9 @@
     "builds": [
      "1.0.1+lean4.36.0"
     ],
-    "build_rule": "ordinary work uses the build named in ordinary_build, which must be listed and verified; a build's status records what happened when it was built and never selects it; changing ordinary_build is an adoption (the Owner's); a named build missing on a host is an error, never a substitution"
+    "build_rule": "ordinary work uses the build named in ordinary_build, which must be listed and verified; a build's status records what happened when it was built and never selects it; changing ordinary_build is an adoption (the Owner's); a named build missing on a host is an error, never a substitution",
+    "ordinary_build": "1.0.1+lean4.36.0",
+    "adoption": "Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: \"Adopt 1.0.1: `active_release` → `1.0.1`, ordinary build `1.0.1+lean4.36.0`.\""
    }
   },
   "builds": {
