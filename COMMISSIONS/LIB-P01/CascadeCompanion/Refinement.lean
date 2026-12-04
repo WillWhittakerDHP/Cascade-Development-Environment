@@ -227,7 +227,7 @@ theorem split_iff_blocks (r : Setoid S) (x y : S) :
     · obtain ⟨x', hx'C, hx⟩ := (h a {z | r z y'} ⟨y', rfl⟩).2 ⟨y', r.refl' y', hy⟩
       exact ⟨x', hx, hx'C⟩
 
-theorem split_le (r : Setoid S) : split T r ≤ r := fun h => h.1
+theorem split_le (r : Setoid S) : split T r ≤ r := fun _ _ h => ((split_apply T r _ _).1 h).1
 
 /-- `split r = r` exactly when `r` is stable. -/
 theorem split_eq_iff_stable (r : Setoid S) : split T r = r ↔ Stable T r := by
@@ -316,7 +316,7 @@ theorem omegaApprox_iff (p : Setoid S) (x y : S) :
   · rintro h _ ⟨n, rfl⟩; exact h n
 
 theorem csr_le_omegaApprox (p : Setoid S) : coarsestStableRefinement T p ≤ omegaApprox T p :=
-  fun h => (omegaApprox_iff T p _ _).2 fun n => csr_le_approx T p n h
+  fun _ _ h => (omegaApprox_iff T p _ _).2 fun n => csr_le_approx T p n h
 
 /-- The ω-stage forth condition: from `∀ n, approx n x y` and an `a`-step `x → x'`,
 image-finiteness at `y` supplies a single successor of `y` related to `x'` at every stage. -/
