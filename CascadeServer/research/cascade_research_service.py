@@ -690,6 +690,8 @@ def idempotent(op, b, fn):
     REQ.mkdir(exist_ok=True)
     rf = REQ / f"{rid}.json"
     rec = json.loads(rf.read_text()) if rf.exists() else None
+    if rec and rec.get("stage") == "refused":
+        rec = None                      # a refused write committed nothing: the id may be retried, corrected
     if rec and rec["fingerprint"] != fp:
         raise Conflict("request_id already used with different parameters; use a new id")
     if rec and rec.get("stage") == "complete":
@@ -698,7 +700,12 @@ def idempotent(op, b, fn):
         rec = {"request_id": rid, "op": op, "principal": b.get("principal"), "fingerprint": fp,
                "params": params, "accepted_at": now(), "stage": "accepted"}
         atomic(rf, json.dumps(rec, indent=1, default=str))
-    result = fn()
+    try:
+        result = fn()
+    except Bad as e:                    # refusals happen before any commit (writes roll back on refusal)
+        rec.update(stage="refused", refused_at=now(), error=str(e)[:2000])
+        atomic(rf, json.dumps(rec, indent=1, default=str))
+        raise
     rec.update(stage="complete", completed_at=now(), result=result)
     atomic(rf, json.dumps(rec, indent=1, default=str))
     return dict(result, replayed=False)
