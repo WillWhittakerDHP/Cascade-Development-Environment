@@ -71,9 +71,12 @@ def capabilities(my_tools: list[str] | None = None) -> dict:
     names = sorted(t.name for t in mcp._tool_manager.list_tools())
     need = {n: tool_scope(n) for n in names}
     lacking = sorted(n for n, sc in need.items() if sc != "any" and not C.has(p, sc))
+    missing = {sc: [n for n in lacking if need[n] == sc] for sc in sorted({need[n] for n in lacking})}
+    if "inspect_experimental" in names and not C.has(p, "source"):
+        missing.setdefault("source", []).append("inspect_experimental")
     out = {"server_commit": deployed_commit(), "tools": len(names),
            "tools_digest": hashlib.sha256("\n".join(names).encode()).hexdigest()[:12],
-           "needs_permissions_you_lack": {sc: [n for n in lacking if need[n] == sc] for sc in sorted({need[n] for n in lacking})},
+           "needs_permissions_you_lack": missing,
            "how_to_refresh": {"ChatGPT": "Settings → Apps & Connectors → Cascade Lab → Refresh (the tool list is frozen "
                                          "until refreshed); start a new chat afterwards",
                               "Claude": "reconnect the connector, or start a new session (tools are listed at session "
@@ -674,6 +677,17 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
 
 
 @mcp.tool(annotations=RO)
+async def inspect_experimental(workspace: str, source: str, path: str, name: str) -> dict:
+    """Compile a commission Lean file and its local imports at exp:<full Git commit> in a research workspace.
+    Use the workspace foundation matching the historical investigation. Returns the named declaration's type,
+    axioms, references, source revision and compiled input hashes. While state is running, repeat the same call
+    after poll_after_seconds. Results are retained briefly. The declaration must belong to that file."""
+    C.require(me(), "lean")
+    C.require(me(), "source")
+    return await I.poll_experimental(me().name, workspace, path, source, name)
+
+
+@mcp.tool(annotations=RO)
 async def trace_dependencies(name: str, direction: str = "uses", build: str | None = None,
                              release: str | None = None, limit: int = 200) -> dict:
     """Direct dependencies of a declaration ("uses": what its statement and proof refer to) or, within Cascade's
@@ -850,7 +864,11 @@ async def research_schema() -> dict:
 @mcp.tool(annotations=RO)
 async def research_status() -> dict:
     """Research memory health: record counts, validity of the whole set, head commit, push state."""
-    return await R.call(me(), "/status", method="GET")
+    result = await R.call(me(), "/status", method="GET")
+    source = C.REPO_SNAPSHOT / "CascadeServer/research/cascade_research_service.py"
+    expected = C.hashlib.sha256(source.read_bytes()).hexdigest()
+    result["service_matches_deployment"] = result.get("service_sha256") == expected
+    return result
 
 
 @mcp.tool(annotations=RO)
@@ -880,6 +898,19 @@ async def research_record(kind: str, title: str, claim: str, origin: str, commis
                           participant_id=participant_id, context=context, grade=grade, version=version,
                           books=books, concepts=concepts, relations=relations, lean=lean, bridge=bridge,
                           author=author, slug=slug, reason=reason, request_id=request_id)
+
+
+@mcp.tool()
+async def research_record_batch(records: list[dict], dry_run: bool = True, commission: str | None = None,
+                                participant_id: str | None = None, context: str | None = None,
+                                request_id: str | None = None) -> dict:
+    """Validate up to 50 new research records together. Each item uses research_record content fields.
+    Preview returns proposed ids without writing. Set dry_run=false and supply a stable request_id to
+    register the whole batch in one commit and push. Relations may name existing or same-batch ids."""
+    if not dry_run and not request_id:
+        raise C.GatewayError("provide a stable request_id to commit a batch")
+    return await R.call(me(), "/batch", {"records": records, "dry_run": dry_run, "commission": commission,
+                        "participant_id": participant_id, "context": context, "request_id": request_id}, write=True)
 
 
 @mcp.tool()
@@ -1102,7 +1133,7 @@ document_request_ids(mcp)
 
 # Commission parameters: stated once per tool, by class (design #79 step 3, and the Owner's informal-work rule).
 COMMISSION_OPTIONAL = {"workspace_create", "file_write", "workspace_sync", "workspace_retire", "bank_open", "bank_find",
-                       "bank_note", "bank_add", "bank_flag", "research_record", "research_relate", "research_maintain",
+                       "bank_note", "bank_add", "bank_flag", "research_record", "research_record_batch", "research_relate", "research_maintain",
                        "research_settle", "library_register"}
 COMMISSION_REQUIRED = {"workspace_publish", "bank_draw", "bank_seal", "bank_answers", "bank_unseal", "bank_amend",
                        "bank_close", "bank_retire", "research_review", "library_rebuild", "library_export"}
@@ -1139,10 +1170,11 @@ REST = {
     "job_cancel": (lambda job: (C.require(me(), "research"), C.cancel_job(job))[1], True),
     "bank_draw": (op_bank_draw, True), "bank_status": (op_bank_status, True), "bank_close": (op_bank_close, True),
     "search_theorems": (lambda query, build=None, limit=20: (C.require(me(), "inspect"), I.search_theorems(query, build, None, limit))[1], False),
+    "inspect_experimental": (inspect_experimental, True),
     "inspect_definition": (lambda name, build=None, release=None: (C.require(me(), "inspect"), I.inspect_definition(name, build, release))[1], True),
     "trace_dependencies": (lambda name, direction="uses", build=None, release=None, limit=200: (C.require(me(), "inspect"), I.trace_dependencies(name, direction, build, release, limit))[1], True),
     "compare_versions": (lambda module_or_path, sources=None: (C.require(me(), "inspect"), I.compare_versions(module_or_path, sources))[1], False),
-    "source_read": (lambda path, release=None, source=None: (C.require(me(), "source"), I.source_read(path, release, source))[1], False),
+    "source_read": (source_read, False),
     "source_list": (lambda path="", release=None, source=None: (C.require(me(), "source"), I.source_list(path, release, source))[1], False),
     "retrieve_draw": (lambda request_id: bank_call("/retrieve", {"request_id": request_id}), True),
     "provenance": (lambda batch: bank_call("/provenance", {"batch": batch}), True),
@@ -1159,7 +1191,7 @@ REST = {
     "return_file": (return_file, True), "return_mark": (return_mark, True), "commission_stop": (commission_stop, True),
     "commission_transcript": (commission_transcript, True),
     "research_relate": (research_relate, True), "research_maintain": (research_maintain, True),
-    "research_settle": (research_settle, True), "research_review": (research_review, True),
+    "research_record_batch": (research_record_batch, True), "research_settle": (research_settle, True), "research_review": (research_review, True),
 }
 REST.update(LIBRARY_REST)
 REST.update(LESSONS_REST)
