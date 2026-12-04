@@ -46,8 +46,27 @@ def n_root():
     return Path(r).resolve() if r else foundation.default_root()
 
 
+def server_build():
+    """Inside a research-server job the active release's COMPILED foundation is mounted at $CASCADE_FOUNDATION (a path)
+    with $CASCADE_BUILD_ID naming it. It is the Lean project of the selected foundation only when that build's release
+    has the selected foundation as its source; an explicit other foundation (e.g. --foundation N) never borrows it."""
+    p, bid = os.environ.get("CASCADE_FOUNDATION", ""), os.environ.get("CASCADE_BUILD_ID", "")
+    if "/" not in p or not bid or os.environ.get("CASCADELAB_N") or not (Path(p) / "lakefile.lean").exists() and \
+            not (Path(p) / "lakefile.toml").exists():
+        return None
+    try:
+        fnd = foundation.resolver()
+        v = fnd.load(foundation.repo()) if fnd else None
+        rel = bid.split("+", 1)[0]
+        src = v["cascade"]["releases"][rel]["source"] if v else None
+    except Exception:
+        return None
+    return Path(p) if src and src == foundation.current()["id"] else None
+
+
 def n_lean_dir():
-    return n_root() / "NATIVE" / "LEAN"
+    b = server_build()
+    return b if b else n_root() / "NATIVE" / "LEAN"
 
 
 _LEAN_OK = {}
@@ -218,6 +237,8 @@ def status():
         "work": str(work_dir()),
         "n_root": str(n_root()),
         "n_present": (n_root() / "NATIVE_MANIFEST.sha256").exists(),
+        "lean_project": str(n_lean_dir()),
+        "server_build": os.environ.get("CASCADE_BUILD_ID") if server_build() else None,
         "n_built_cli": exe.exists(),
         "lean_bin": str(lean_bin_dir()) if lean_bin_dir() else None,
         "lean_version": lean_version(),
