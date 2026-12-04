@@ -195,9 +195,34 @@ The aim throughout: for every activity that matters, one clear way in.
 - **Observed:** about 90 remote branches and 20 open PRs, many of them finished commission work. It's hard to see what's live.
 - **Remedy:** archive finished commission branches as tags.
 
+## Lessons at cascadelab.dev
+
+**LS-1. The lesson's six case originals are public elsewhere, and the bank doesn't know.** [V] BLOCKS (for evaluation draws), [W]
+- **Observed:** the claude.ai artifact "Cascade Books I–II: an interactive lesson" is public and inlines the originals of CP03-C2-001, CP03-C2-009, CP04-D1-012, CP03-C1-018, CP10-R1-004 and CP03-C5-018. `bank_exposure` shows all six `drawable: true` with no global or evaluation exposure; the lesson's draws (LESSON-BI-II-D1/D2) are not recorded. The invite gate on cascadelab.dev keeps them off that site, not out of public view.
+- **Affects:** any evaluation draw that lands on these families.
+- **Remedy:** record a global outside use for the six (a bank write, the Owner's call), or unpublish the artifact.
+
+**LS-2. The lesson teaches Version N; the active release is 1.0.0 (N-r2).** [V] TIME
+- **Observed:** the page says so in its header. Whether the repair touches anything the stations say is for the teacher's first run, not for the build check.
+
+**LS-3. The station text is JavaScript, not data.** [V] POLISH
+- **Observed:** content (`content/slides_*.js`) is `S({...})` calls with HTML in template strings and helper calls (`claim`, `P`, `proof`). It is separate from the engine, but a revision still edits JS.
+- **Remedy:** convert to Markdown-with-directives when the teacher first finds the JS getting in its way, not before.
+
+**LS-4. "Where?" points at block text, not authored anchors.** [V] POLISH
+- **Observed:** a choice's ID is a hash of the block's text. Revising a paragraph gives it a new ID, which is the intended meaning: an answer about the old wording should not be credited to the new. Excerpts begin with a chip label ("Book proves …").
+
+**LS-5. `lessons` is not yet grantable through OAuth.** [V] TIME
+- **Observed:** until it is added to `GRANTABLE`, `lesson_invite` and `lesson_feedback` work for admin tokens and the CLI, not through a Claude.ai connection.
+- **Remedy:** one-line change after the launch check passes.
+
+**LS-6. Every lesson file passes through the gateway.** [V] info
+- **Observed:** `forward_auth` asks the gateway, which asks cascade-lessons, on each request. That's one SQLite lookup per file, and the site has three files. If the gateway is down, invited readers see "unavailable for a moment" (503) rather than the lesson.
+
 ---
 
 ## Log
 
 - 2026-12-04 01:36–02:10 UTC. Handover. Every note above was observed in this session unless marked [S].
 - 2026-12-04 03:00–04:00 UTC. Owner decisions carried out (memory repository, Lab 1.1.1); C-5, C-6 and C-7 added; status block.
+- 2026-12-04 05:00–06:30 UTC. Lessons commission, steps 1–2: LS-1 to LS-6 added.

@@ -1,0 +1,30 @@
+# Managed by CascadeServer/deploy/67-lessons.sh — do not edit here.
+@HOST@ {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		Cache-Control "private, no-cache"
+		-Server
+	}
+	# Reader routes (the gateway checks the Host and the invite cookie itself).
+	handle /_lesson/* {
+		reverse_proxy 127.0.0.1:8471
+	}
+	# The one public page: it takes the invite from the link's #fragment and posts it to /_lesson/enter.
+	handle /enter {
+		root * @SITE@
+		rewrite * /enter.html
+		file_server
+	}
+	# Everything else needs a valid invite cookie.
+	handle {
+		forward_auth 127.0.0.1:8471 {
+			uri /_lesson/check
+		}
+		root * @SITE@
+		file_server
+	}
+}
