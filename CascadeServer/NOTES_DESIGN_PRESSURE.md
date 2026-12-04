@@ -335,6 +335,7 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - **Standard:** exit 0; "Lean default kernel accepts the solution"; axioms `propext, Quot.sound, Classical.choice` (the same three Audit.lean reports). **543 s** wall, largest single process 1.76 GiB, unit peak 5.3 GiB counting page cache. Wrote nothing to the project (upper layer 4 KB); the export lives in its own sandbox.
 - **Paranoid** (15:43-16:00 UTC): Lean's paranoid kernel accepts; `lean4lean` accepts (234,468 declarations; slowest single theorems 20-30 s, `Form.Joint*`); then **`nanoda` was OOM-killed at the unit's 9 GiB cap** (`Result=oom-kill`; anonymous memory 9.5 GiB at the last sample). So `--paranoid` on Cascade needs more than 9 GiB: on this 11 GiB host only alone, with the cap raised and swap, or on a larger host. Not yet completed. (An earlier note here said it was still running at 16:42; that was a log that had stopped.)
 - **Candidate 1.0.1-rc.2 (Cascade PR #2, `7ed9215`, Lean 4.36.0), 17:09-17:21 UTC** (`proposals/native-check/candidate.sh`: clone at the commit, Mathlib from the 4.36 shelf by overlay, offline): `lake build` 3852/3852 jobs, 292 s, Audit as on the Mac (31,691 constants on the three axioms; 264 ctorIdx declarations admitted); **`lake check` exit 0, "Lean default kernel accepts the solution", axioms `propext, Quot.sound, Classical.choice`, 407 s**, largest process 4.3 GiB, unit peak 6.7 GiB with page cache. The export is the server's own, made from the commit; the Mac's export was not used.
+- **Hosted runners (#144, 4 Dec):** both first runs (v1.0.0, candidate/1.0.1-rc.2) built fine and then lost their runners about 58 min into `--paranoid` (16 GB + swap); no verdict. Reruns with the check confined to its own cgroup started 19:09 UTC. As of 20:05 UTC there is no complete paranoid verdict for any build.
 - Consequence for 1c/1d: standard `lake check` is cheap enough for every new build (step 50) and on request; `--paranoid` is adoption evidence run alone, as an ops operation, not a research tool.
 
 **V-9. Beam on 4.36 [V] (4 Dec):** the 4.36 toolchain's bundled `lean-beam-mcp` is v0.2.0 with the same 24 tools as ours; `lean_run_at`, `lean_run_at_handle`, `lean_run_with`, `lean_run_with_linear` gain an optional `profile`. The gateway passes arguments through: compatible.
@@ -351,6 +352,12 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 **E-1. e2e can be broken by a concurrent deploy, and couldn't say so.** [V] TIME
 - **Observed:** another agent's step 67 restarted the gateway mid-e2e (12:55). e2e always exited 0.
 - **Remedy:** exit status fixed in #128. **Lock: #133** (e2e holds the deploy lock for its whole run; apply.sh refuses meanwhile and says why).
+
+**P-11. Several connections now deploy through `ops_deploy`, with no named owner.** [V] TIME
+- 19:46-20:01 UTC, 4 Dec: `oauth:Claude` deployed `2679fb2` (steps 60 70), then `oauth:ChatGPT` deployed `2679fb2` (step 65) and `940a083` (steps 60 65). The lock serializes them and the log names each, so nothing collided. But nothing stops one connection deploying while another is mid-way through a multi-step move (1.0.1 adoption: #150, deploy, e2e, research sweep). Remedy is procedural first: the Owner names one deployment owner while a move is in flight; others prepare PRs. A server-side hold (`ops_deploy` refused while a named move is open) only if this recurs.
+
+**S-8. Unrevoked tokens accumulate.** [V] TIME
+- `cascade-admin token list`, 20:05 UTC: 34 active tokens. Each OAuth reconnect leaves the previous token active (about 30 `oauth:Claude` / `oauth:ChatGPT` tokens since 3 Dec). Still active: `t9cb170cd` (e2e's old token; its secret appeared in `ps`, S-7; e2e now makes its own) and `tefd86aac` (pasted in chat). Proposal: revoke an OAuth client's older tokens when the same client completes a new approval, or an expiry; and revoke `t9cb170cd` now. The Owner's call.
 
 ## The Mac and Drive (item 0, from 4 December, ~14:50 UTC)
 
@@ -375,3 +382,4 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - 2026-12-04 ~07:10–07:40 UTC. Native checking tested on both registered toolchains (scratch container): V-1 to V-5.
 - 2026-12-04 12:50–13:20 UTC. Deployed e3af23a; e2e collision with the Lessons agent (E-1); reconcile 197 → 267/277 with #130; ctorIdx lookalike controls (V-6).
 - 2026-12-04 13:35–16:45 UTC. Fourth lead-engineer session. Parallel session observed (P-10); e2e token on argv (S-7). Measured `lake check` and `--paranoid` on the server (V-7); nested bwrap works in jobs (V-4 refuted). Item 0: #133 (ops through the gateway, E-1 lock), #136 (release workspaces); Mac/Drive inventory (M-1).
+- 2026-12-04 ~19:45–20:15 UTC. Fifth lead-engineer session (E1 of the consolidated review). Handoff reduced to current state; history moved to ENGINEERING_HANDOFF_HISTORY.md. P-11, S-8 added; V-7 hosted-runner result.
