@@ -7,7 +7,7 @@ log "packages"
 apt-get update -qq
 apt-get -y -qq -o Dpkg::Options::=--force-confold upgrade >/dev/null
 apt-get -y -qq install git curl ca-certificates python3-venv python3-pip bubblewrap zstd ufw \
-  unattended-upgrades jq sqlite3 age caddy acl rsync sysstat util-linux patch >/dev/null
+  unattended-upgrades jq sqlite3 age caddy acl rsync sysstat util-linux patch python3-yaml >/dev/null
 
 log "automatic security updates (reboot window 04:30 UTC if required)"
 cat > /etc/apt/apt.conf.d/52cascade-unattended <<'EOF'

@@ -3,7 +3,12 @@
   cascadelab bank                                  this help
   cascadelab bank draw families 5                  independent family draw from the current eligible population;
                                                    prints the reader packet (originals + neutral questions)
-  cascadelab bank open ID --reason "regression"    retrieve a known case; the opening is recorded
+  cascadelab bank open ID --commission C --reason "regression"
+                                                   retrieve a known case for reference; the opening is recorded and
+                                                   excludes its family from YOUR draws under C only
+  cascadelab bank find "topic words" --commission C --purpose "…"
+                                                   the reference shelf: case IDs + one-line descriptions (families in
+                                                   open draws or reserved are not searched); results count as looked at
   cascadelab bank add                              the authoring brief
   cascadelab bank add case.json   (or  - < case.json)   save a prepared case; prints its new ID
   cascadelab bank note ID --commission C --purpose "…"  record a use that happened outside the bank
@@ -11,6 +16,13 @@
   cascadelab bank retire ID --reason "…"           withdraw a case (and its corrections) from future draws
   cascadelab bank exposure [ID|FAMILY …]           known exposure and the ledger's gaps (no IDs: a summary)
   cascadelab bank status                           ledger head, open batches, unresolved history
+
+Blind examination (sealed claims):
+  cascadelab bank seal --commission C --claim "…"  the bank keeps the claim; prints only its seal_id
+  cascadelab bank draw families 5 --commission C --seal SEAL_ID      a draw tied to the seal (no --claim)
+  cascadelab bank answers REQUEST_ID answers.json  register the blind answers (immutable)
+  cascadelab bank unseal SEAL_ID REQUEST_ID        release the claim (refused before the answers)
+  cascadelab bank amend REQUEST_ID "note"          append a dated note to the answers (never replaces them)
 
 Common options: --participant NAME (default $CASCADE_PARTICIPANT or "claude"), --commission CODE (default
 $CASCADE_COMMISSION), --request-id ID (repeat a call safely: the same id never acts twice), --out FILE (draw/open).
@@ -32,7 +44,8 @@ import urllib.error
 import urllib.request
 import uuid
 
-EVERYDAY = ("draw", "add", "open", "note", "flag", "retire", "exposure", "help")
+EVERYDAY = ("draw", "add", "open", "note", "flag", "retire", "exposure", "help", "find", "seal", "answers", "unseal",
+            "amend")
 
 
 def is_everyday(argv):
@@ -86,9 +99,22 @@ class Local:
 
     def call(self, op, **a):
         from . import living as LV, workflow as W
+        from . import sealed as SE, shelf as SH
         if op == "bank_draw":
             return LV.draw(self.wd, a["request_id"], a["families"], a["participant_id"], a["commission"], a["purpose"],
-                           claim=a.get("claim"), questions=a.get("questions"))
+                           claim=a.get("claim"), questions=a.get("questions"), seal_id=a.get("seal_id"))
+        if op == "bank_find":
+            return SH.find(self.wd, a["topic"], a.get("commission"), a["participant_id"], a.get("purpose"),
+                           a.get("limit", 10))
+        if op == "bank_seal":
+            return SE.seal(self.wd, a.get("commission"), a.get("claim"), a["sealed_by"],
+                           seal_id=SE.seal_id_for(a["request_id"]) if a.get("request_id") else None)
+        if op == "bank_answers":
+            return SE.register_answers(self.wd, a["request_id"], a["answers"], a["participant_id"])
+        if op == "bank_unseal":
+            return SE.unseal(self.wd, a["seal_id"], a["request_id"], a["participant_id"])
+        if op == "bank_amend":
+            return SE.amend(self.wd, a["request_id"], a["note"], a["participant_id"])
         if op == "bank_add":
             return LV.add(self.wd, a["case"], a["participant_id"]) if a.get("case") else LV.brief()
         if op == "bank_open":
@@ -142,10 +168,11 @@ def main(argv):
             purpose = _opt(a, "--purpose", "exploratory family draw")
             qs = _opt(a, "--question", many=True) or None
             claim = _opt(a, "--claim")
+            seal = _opt(a, "--seal")
             rid = rid or f"draw-{uuid.uuid4().hex[:20]}"
             print(json.dumps({"request_id": rid, "note": "repeat with --request-id to retry safely"}), file=sys.stderr)
             r = t.call("bank_draw", request_id=rid, families=n, participant_id=part, commission=com or "unspecified",
-                        purpose=purpose, questions=qs, claim=claim)
+                        purpose=purpose, questions=qs, claim=claim, seal_id=seal)
         elif cmd == "add":
             src, raw = (a[0] if a else None), None
             if src == "-" or (src is None and not sys.stdin.isatty()):
@@ -157,8 +184,8 @@ def main(argv):
             case = json.loads(raw if src == "-" else open(src, encoding="utf-8").read())
             r = t.call("bank_add", case=case, participant_id=part, request_id=rid)
         elif cmd == "open":
-            if not a:
-                raise SystemExit("bank open ID --reason TEXT")
+            if not a or not com:
+                raise SystemExit("bank open ID --commission C --reason TEXT  (commission is required)")
             reason = _opt(a, "--reason") or "rereading"
             r = t.call("bank_open", case_id=a[0], reason=reason, participant_id=part, commission=com,
                        purpose=_opt(a, "--purpose"), request_id=rid)
@@ -177,6 +204,34 @@ def main(argv):
             if not a or not why:
                 raise SystemExit("bank retire ID --reason TEXT")
             r = t.call("bank_retire", case_id=a[0], reason=why, participant_id=part, request_id=rid)
+        elif cmd == "find":
+            pur, lim = _opt(a, "--purpose"), int(_opt(a, "--limit", "10"))
+            if not a or not com or not pur:
+                raise SystemExit('bank find "topic" --commission C --purpose TEXT [--limit N]')
+            r = t.call("bank_find", topic=" ".join(a), commission=com, participant_id=part, purpose=pur, limit=lim)
+        elif cmd == "seal":
+            claim = _opt(a, "--claim")
+            if not com or not claim:
+                raise SystemExit('bank seal --commission C --claim "…"')
+            r = t.call("bank_seal", commission=com, claim=claim, sealed_by=part,
+                       request_id=rid or f"seal-{uuid.uuid4().hex[:20]}")
+        elif cmd == "answers":
+            if len(a) < 2:
+                raise SystemExit("bank answers REQUEST_ID answers.json|-")
+            raw = sys.stdin.read() if a[1] == "-" else open(a[1], encoding="utf-8").read()
+            try:
+                ans = json.loads(raw)
+            except ValueError:
+                ans = raw
+            r = t.call("bank_answers", request_id=a[0], answers=ans, participant_id=part)
+        elif cmd == "unseal":
+            if len(a) < 2:
+                raise SystemExit("bank unseal SEAL_ID REQUEST_ID")
+            r = t.call("bank_unseal", seal_id=a[0], request_id=a[1], participant_id=part)
+        elif cmd == "amend":
+            if len(a) < 2:
+                raise SystemExit('bank amend REQUEST_ID "note"')
+            r = t.call("bank_amend", request_id=a[0], note=" ".join(a[1:]), participant_id=part)
         elif cmd == "exposure":
             r = t.call("bank_exposure", ids=a or None)
         elif cmd == "status":

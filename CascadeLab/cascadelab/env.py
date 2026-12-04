@@ -1,8 +1,10 @@
-"""Locate and verify the exact Cascade source and the Lean toolchain; set up a scratch build.
+"""Locate and verify the selected Cascade foundation's source and the Lean toolchain; set up a scratch build.
 
-The shipped N archive is never written to. `setup` extracts it into a scratch work directory,
-verifies all native files against the external manifest, and (optionally) builds it with the
-pinned toolchain. `verify_n` re-checks the scratch copy's native bytes (use before and after runs).
+The foundation (original N, adopted N-r2, ...) comes from `foundation.current()`.  Its archive is never written to.
+`setup` extracts it into a scratch directory bound to its identity
+(`$CASCADELAB_WORK/foundations/<id>-<manifest16>/`), verifies all native files against the exact manifest, and
+(optionally) builds it.  `verify_n` re-checks the scratch copy's native bytes (use before and after runs).
+Historical name: functions keep `n_` in their names; they serve whichever foundation is selected.
 """
 import hashlib
 import json
@@ -14,8 +16,8 @@ import time
 import zipfile
 from pathlib import Path
 
-from . import (LAB_ID, LEAN_COMMIT, LEAN_VERSION, MATHLIB_REV, N_ARCHIVE, N_ARCHIVE_SHA256,
-               N_MANIFEST_SHA256, N_NATIVE_FILES)
+from . import LAB_ID, LEAN_COMMIT, LEAN_VERSION, MATHLIB_REV
+from . import foundation
 
 LAB_ROOT = Path(__file__).resolve().parent.parent
 
@@ -33,18 +35,67 @@ def sha256_bytes(b):
 
 
 def work_dir():
-    w = os.environ.get("CASCADELAB_WORK")
-    return Path(w).resolve() if w else (LAB_ROOT / "work")
+    """$CASCADELAB_WORK; in the repository otherwise $CASCADE_HOME/lab-work (as scripts/env.sh); standalone: ./work."""
+    return foundation.work_dir()
 
 
 def n_root():
-    """Scratch copy of N (the directory containing NATIVE/ and NATIVE_MANIFEST.sha256)."""
+    """Scratch copy of the selected foundation (the directory containing NATIVE/ and NATIVE_MANIFEST.sha256).
+    $CASCADELAB_N overrides the LOCATION only: whatever is there must still verify as the selected foundation."""
     r = os.environ.get("CASCADELAB_N")
-    return Path(r).resolve() if r else (work_dir() / "N")
+    return Path(r).resolve() if r else foundation.default_root()
+
+
+def server_build():
+    """Inside a research-server job the active release's COMPILED foundation is mounted at $CASCADE_FOUNDATION (a path)
+    with $CASCADE_BUILD_ID naming it. It is the Lean project of the selected foundation only when that build's release
+    has the selected foundation as its source; an explicit other foundation (e.g. --foundation N) never borrows it."""
+    p, bid = os.environ.get("CASCADE_FOUNDATION", ""), os.environ.get("CASCADE_BUILD_ID", "")
+    if "/" not in p or not bid or os.environ.get("CASCADELAB_N") or not (Path(p) / "lakefile.lean").exists() and \
+            not (Path(p) / "lakefile.toml").exists():
+        return None
+    try:
+        fnd = foundation.resolver()
+        v = fnd.load(foundation.repo()) if fnd else None
+        rel = bid.split("+", 1)[0]
+        src = v["cascade"]["releases"][rel]["source"] if v else None
+    except Exception:
+        return None
+    return Path(p) if src and src == foundation.current()["id"] else None
+
+
+def expected_lean():
+    """The exact Lean (version, commit) and Mathlib revision this Lab run must use: the toolchain of the foundation it is
+    working with, never a fixed one (1.2.2). In a server job, the registered toolchain of the mounted build
+    ($CASCADE_BUILD_ID in VERSIONS.json); otherwise the selected foundation's runtime lock; a standalone Lab (or a
+    foundation without a lock) keeps the Lab's own pins for original N. Anything else is still refused."""
+    if "expected" in _LEAN_OK:
+        return _LEAN_OK["expected"]
+    exp = {"version": LEAN_VERSION, "commit": LEAN_COMMIT, "mathlib": MATHLIB_REV, "from": "Lab pins (original N)"}
+    try:
+        fnd = foundation.resolver()
+        v = fnd.load(foundation.repo()) if fnd else None
+        if v and server_build():
+            bid = os.environ["CASCADE_BUILD_ID"]           # e.g. 1.0.0+lean4.35.0-9c03b669… (registered name + server hash)
+            b = v["cascade"]["builds"][bid if bid in v["cascade"]["builds"] else bid.rsplit("-", 1)[0]]
+            t = v["toolchains"][b["toolchain"]]
+            exp = {"version": t["elan"].split(":v", 1)[1], "commit": t["lean_commit"], "mathlib": b["mathlib_rev"],
+                   "from": f"server build {os.environ['CASCADE_BUILD_ID']}"}
+        else:
+            lp = foundation.current().get("lock_path")
+            if lp and Path(lp).is_file():
+                lk = json.loads(Path(lp).read_text())
+                exp = {"version": lk["lean"]["version"], "commit": lk["lean"]["commit"], "mathlib": lk["mathlib"]["rev"],
+                       "from": f"runtime lock of {foundation.current()['id']}"}
+    except Exception:
+        pass
+    _LEAN_OK["expected"] = exp
+    return exp
 
 
 def n_lean_dir():
-    return n_root() / "NATIVE" / "LEAN"
+    b = server_build()
+    return b if b else n_root() / "NATIVE" / "LEAN"
 
 
 _LEAN_OK = {}
@@ -56,7 +107,8 @@ def _is_pinned_lean(d):
             out = subprocess.run([str(Path(d) / "lean"), "--version"], capture_output=True, text=True, timeout=60).stdout
             g = subprocess.run([str(Path(d) / "lean"), "--githash"], capture_output=True, text=True, timeout=60).stdout.strip()
             k = subprocess.run([str(Path(d) / "lake"), "--version"], capture_output=True, text=True, timeout=60).stdout
-            _LEAN_OK[d] = f"version {LEAN_VERSION}," in out and g == LEAN_COMMIT and f"(Lean version {LEAN_VERSION})" in k
+            e = expected_lean()
+            _LEAN_OK[d] = f"version {e['version']}," in out and g == e["commit"] and f"(Lean version {e['version']})" in k
         except Exception:
             _LEAN_OK[d] = False
     return _LEAN_OK[d]
@@ -64,17 +116,19 @@ def _is_pinned_lean(d):
 
 def runtime_home():
     h = os.environ.get("CASCADE_RUNTIME_HOME")
+    if not h and foundation.resolver() is not None:   # in the repository: the same place scripts/env.sh names
+        h = str(foundation.resolver().cascade_home() / "runtime-home")
     if not h:
         h = str(Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "cascade-runtime")
     return Path(h)
 
 
 def lean_bin_dir():
-    """Directory holding `lean` and `lake` of exactly Lean 4.35.0, or None (any other version is refused).
+    """Directory holding `lean` and `lake` of exactly the expected Lean (expected_lean()), or None (any other is refused).
     Order: $CASCADELAB_LEAN_BIN (exclusive if set) · PATH · the CascadeRuntime home toolchain."""
     b = os.environ.get("CASCADELAB_LEAN_BIN")
     cands = [b] if b else [d for d in os.environ.get("PATH", "").split(os.pathsep) if d] + \
-        [str(runtime_home() / "toolchains" / f"lean-{LEAN_VERSION}-linux" / "bin")]
+        [str(runtime_home() / "toolchains" / f"lean-{expected_lean()['version']}-linux" / "bin")]
     for d in cands:
         if (Path(d) / "lake").exists() and (Path(d) / "lean").exists() and _is_pinned_lean(d):
             return Path(d)
@@ -96,32 +150,38 @@ def tool_env():
 def lean_version():
     b = lean_bin_dir()
     if not b:
-        return (f"no Lean {LEAN_VERSION} at commit {LEAN_COMMIT[:12]} with its Lake found (CASCADELAB_LEAN_BIN, PATH or the "
+        e = expected_lean()
+        return (f"no Lean {e['version']} at commit {e['commit'][:12]} ({e['from']}) with its Lake found (CASCADELAB_LEAN_BIN, PATH or the "
                 "CascadeRuntime home); a candidate with another version, commit or Lake is refused, never used")
     try:
         out = subprocess.run([str(b / "lean"), "--version"], capture_output=True, text=True, timeout=60)
         g = subprocess.run([str(b / "lean"), "--githash"], capture_output=True, text=True, timeout=60).stdout.strip()
-        return out.stdout.strip() + ("" if g == LEAN_COMMIT else f" [COMMIT MISMATCH: {g}]")
+        return out.stdout.strip() + ("" if g == expected_lean()["commit"] else f" [COMMIT MISMATCH: {g}]")
     except Exception as e:  # environment error, not a mathematical fact
         return f"error: {e}"
 
 
 def verify_archive(path):
-    got = sha256_file(path)
-    return {"path": str(path), "sha256": got, "expected": N_ARCHIVE_SHA256, "ok": got == N_ARCHIVE_SHA256}
+    c = foundation.current()
+    got = sha256_file(path) if Path(path).is_file() else None
+    return {"foundation": c["id"], "path": str(path), "sha256": got, "expected": c["archive_sha256"],
+            "ok": got == c["archive_sha256"]}
 
 
 def verify_n(root=None):
-    """Check every native file of a scratch N copy against NATIVE_MANIFEST.sha256 (byte identity)."""
+    """Check every native file of a scratch copy against the SELECTED foundation's exact manifest (byte identity)."""
+    c = foundation.current()
     root = Path(root) if root else n_root()
     man = root / "NATIVE_MANIFEST.sha256"
-    res = {"root": str(root), "manifest": str(man), "ok": False, "checked": 0, "bad": [], "missing": []}
+    res = {"foundation": c["id"], "root": str(root), "manifest": str(man), "ok": False, "checked": 0, "bad": [],
+           "missing": []}
     if not man.exists():
         res["error"] = "manifest missing"
         return res
     res["manifest_sha256"] = sha256_file(man)
-    if res["manifest_sha256"] != N_MANIFEST_SHA256:
-        res["error"] = "manifest digest differs from the exact N manifest"
+    if res["manifest_sha256"] != c["native_manifest_sha256"]:
+        res["error"] = (f"manifest digest differs from the exact {c['id']} manifest "
+                        f"({c['native_manifest_sha256'][:16]}…): a different source; select its foundation")
         return res
     for line in man.read_text().splitlines():
         if not line.strip():
@@ -137,7 +197,7 @@ def verify_n(root=None):
         res["checked"] += 1
     listed = {ln.split(None, 1)[1].lstrip("*").strip().removeprefix("./") for ln in man.read_text().splitlines() if ln.strip()}
     res["unlisted"] = unlisted_files(root / "NATIVE", listed)
-    res["ok"] = (not res["bad"] and not res["missing"] and not res["unlisted"] and res["checked"] == N_NATIVE_FILES)
+    res["ok"] = (not res["bad"] and not res["missing"] and not res["unlisted"] and res["checked"] == c["native_files"])
     return res
 
 
@@ -162,9 +222,9 @@ def unlisted_files(native, listed):
 
 
 def setup(archive=None, build=False, log=None):
-    """Extract the exact N archive into the scratch root (if absent), verify, optionally build."""
-    archive = Path(archive) if archive else LAB_ROOT / "INPUTS" / N_ARCHIVE
-    report = {"lab": LAB_ID, "archive": verify_archive(archive)}
+    """Extract the selected foundation's exact archive into its scratch root (if absent), verify, optionally build."""
+    archive = Path(archive) if archive else Path(foundation.current()["archive_path"])
+    report = {"lab": LAB_ID, "foundation": foundation.identity(), "archive": verify_archive(archive)}
     if not report["archive"]["ok"]:
         report["error"] = "archive digest mismatch; refusing to set up"
         return report
@@ -172,6 +232,9 @@ def setup(archive=None, build=False, log=None):
     if not (root / "NATIVE_MANIFEST.sha256").exists():
         root.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(archive) as z:
+            if any(Path(i.filename).is_absolute() or ".." in Path(i.filename).parts for i in z.infolist()):
+                report["error"] = "unsafe path in archive; refusing to extract"
+                return report
             z.extractall(root)
     report["verify_before_build"] = verify_n(root)
     report["lean"] = lean_version()
@@ -194,17 +257,26 @@ def setup(archive=None, build=False, log=None):
 
 def status():
     exe = n_lean_dir() / ".lake" / "build" / "bin" / "cascade"
+    c = foundation.current()
     return {
         "lab": LAB_ID,
+        "foundation": {"id": c["id"], "label": c["label"], "standing": c.get("standing"),
+                       "selected_by": c["selected_by"], "adopted": c.get("adopted"),
+                       "archive_sha256": c["archive_sha256"], "native_manifest_sha256": c["native_manifest_sha256"],
+                       "runtime_lock": c.get("lock_path"), "build_key": c.get("build_key")},
         "lab_root": str(LAB_ROOT),
         "work": str(work_dir()),
         "n_root": str(n_root()),
         "n_present": (n_root() / "NATIVE_MANIFEST.sha256").exists(),
+        "lean_project": str(n_lean_dir()),
+        "server_build": os.environ.get("CASCADE_BUILD_ID") if server_build() else None,
         "n_built_cli": exe.exists(),
         "lean_bin": str(lean_bin_dir()) if lean_bin_dir() else None,
         "lean_version": lean_version(),
-        "expected_lean": LEAN_VERSION,
-        "expected_mathlib": MATHLIB_REV,
+        "expected_lean": expected_lean()["version"],
+        "expected_lean_commit": expected_lean()["commit"],
+        "expected_lean_from": expected_lean()["from"],
+        "expected_mathlib": expected_lean()["mathlib"],
         "python": sys.version.split()[0],
     }
 

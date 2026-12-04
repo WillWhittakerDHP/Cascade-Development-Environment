@@ -1,14 +1,29 @@
 #!/usr/bin/env bash
 # cascade-admin — concise operations for the Cascade research server (run as cascadeadmin with sudo).
 #   cascade-admin health                     services, disk, memory, load, foundations, bank head
-#   cascade-admin token create NAME SCOPES   SCOPES: comma list of research,bank,admin — prints the token ONCE
+#   cascade-admin token create NAME SCOPES [--owner]   SCOPES: comma list of research,bank,memory,library,lessons,ops,admin — prints the token ONCE
+#                                            ops: server operations over the gateway (deploy, e2e, health, deploy log, reconcile)
+#                                            --owner: the Owner's own token (Owner-only operations over MCP)
 #   cascade-admin token list | token revoke ID
-#   cascade-admin restart [gateway|bank|all]
+#   cascade-admin connect-code [MINUTES] [--owner] [--ops]   one-time code to approve an OAuth connection (Claude, ChatGPT, …);
+#                                            --owner only for the Owner's own client; --ops adds server operations
+#                                            (never offered on the approval page)
+#   cascade-admin connections                connected OAuth clients · disconnect CLIENT_ID
+#   cascade-admin restart [gateway|bank|research|library|all]
+#   cascade-admin research [status|sync|key|reconcile]   research memory: status, push, public key, migration fidelity
+#   cascade-admin release key                the gateway's key for pushing release workspaces' candidate/* and port/*
+#                                            branches to Cascade (made once; prints the public half for a deploy key)
 #   cascade-admin jobs                       running sandboxed jobs
 #   cascade-admin workspaces                 workspace sizes
 #   cascade-admin backup now                 run the bank + workspace backup immediately
+#   cascade-admin backup drill               the restore drill now (cascade-backup drill; weekly by timer)
 set -euo pipefail
 [ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+research_q() { sudo -u cascade-gw python3 -I -c "
+import socket,sys; s=socket.socket(socket.AF_UNIX); s.settimeout(300); s.connect('/run/cascade-research/research.sock')
+s.sendall(f'{sys.argv[1]} {sys.argv[2]} HTTP/1.1\r\nHost: r\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}'.encode()); d=b''
+while (c:=s.recv(65536)): d+=c
+print(d.split(b'\r\n\r\n',1)[1].decode())" "$1" "$2"; }
 gw() { sudo -u cascade-gw env CASCADE_ROOT=/srv/cascade CASCADE_REPO_SNAPSHOT=/opt/cascade/src \
          /opt/cascade/venv/bin/python -I -c "import sys; sys.path.insert(0, '/opt/cascade/gateway'); $1" "${@:2}"; }
 case "${1:-health}" in
@@ -21,19 +36,49 @@ case "${1:-health}" in
 import socket,json; s=socket.socket(socket.AF_UNIX); s.settimeout(30); s.connect('/run/cascade-bank/bank.sock')
 s.sendall(b'GET /status HTTP/1.1\r\nHost: b\r\nConnection: close\r\n\r\n'); d=b''
 while (c:=s.recv(65536)): d+=c
-r=json.loads(d.split(b'\r\n\r\n',1)[1]); print('bank', r.get('ledger_kind'), 'head', r.get('head','')[:16], 'events', r.get('events'))" 2>/dev/null || echo "bank: not running" ;;
+r=json.loads(d.split(b'\r\n\r\n',1)[1]); print('bank', r.get('ledger_kind'), 'head', r.get('head','')[:16], 'events', r.get('events'))" 2>/dev/null || echo "bank: not running"
+    research_q GET /status | python3 -I -c "import json,sys;r=json.load(sys.stdin);print('research memory', r['records'], 'records', 'valid' if r['valid'] else 'INVALID', 'head', (r['head'] or '')[:12], 'unpushed', r.get('unpushed_commits'), 'last push', (r.get('last_push') or {}).get('pushed'))" 2>/dev/null || echo "research memory: not running"
+    [ -S /run/cascade-library/library.sock ] && cascade-library status 2>/dev/null | head -3 || echo "library: not running"
+    python3 -I -c "import json,sys;r=json.load(open(sys.argv[1]));print('backup drill', r['at'], 'ok' if r['ok'] else 'FAILED: '+', '.join(k+' ('+v['detail']+')' for k,v in r['checks'].items() if not v['ok']))" /var/lib/cascade-backup/DRILL.json 2>/dev/null || echo "backup drill: never run" ;;
   token)
     case "${2:-}" in
-      create) gw 'import sys; from cascade_gateway import core as C; t,s=C.create_token(sys.argv[1], sys.argv[2].split(",")); print(f"token id {t}\n{s}\n(shown once; store it in the client secret store)")' "$3" "$4" ;;
+      create) gw 'import sys; from cascade_gateway import core as C; t,s=C.create_token(sys.argv[1], sys.argv[2].split(","), owner=sys.argv[3:4]==["--owner"]); print(f"token id {t}\n{s}\n(shown once; store it in the client secret store)")' "$3" "$4" "${5:-}" ;;
       list) gw 'from cascade_gateway import core as C
-for k,v in C.load_tokens().items(): print(k, v["name"], ",".join(v["scopes"]), "created", v["created_at"], "REVOKED "+v["revoked_at"] if v["revoked_at"] else "")' ;;
+for k,v in C.load_tokens().items(): print(k, v["name"], ",".join(v["scopes"]), "OWNER" if v.get("owner") else "", "created", v["created_at"], "REVOKED "+v["revoked_at"] if v["revoked_at"] else "")' ;;
       revoke) gw 'import sys; from cascade_gateway import core as C; C.revoke_token(sys.argv[1]); print("revoked", sys.argv[1])' "$3" ;;
       *) echo "token create NAME SCOPES | list | revoke ID"; exit 2 ;;
     esac ;;
+  connect-code) mins=15; own=0; ops=0; for a in "${@:2}"; do case "$a" in --owner) own=1;; --ops) ops=1;; *) mins=$a;; esac; done
+    gw 'import sys; from cascade_gateway import oauth as O; print(O.new_connect_code(int(sys.argv[1]), owner=sys.argv[2]=="1", ops=sys.argv[3]=="1"))' "$mins" "$own" "$ops"
+    echo "(enter it on the Cascade Lab approval page within $mins minutes; it works once$([ $own = 1 ] && echo '; the connection it approves will be the OWNER connection')$([ $ops = 1 ] && echo '; the connection gets server operations (ops)'))" >&2 ;;
+  connections) gw 'import json; from cascade_gateway import oauth as O; print(json.dumps(O.connections(), indent=1))' ;;
+  disconnect) gw 'import sys, json; from cascade_gateway import oauth as O; print(json.dumps(O.disconnect(sys.argv[1])))' "$2" ;;
   restart) case "${2:-all}" in gateway) systemctl restart cascade-gateway;; bank) systemctl restart cascade-bank;;
-           all) systemctl restart cascade-bank cascade-gateway;; esac; echo restarted ;;
+           research) systemctl restart cascade-research;; library) systemctl restart cascade-library;;
+           all) systemctl restart cascade-bank cascade-research cascade-library cascade-gateway;; esac; echo restarted ;;
+  research) case "${2:-status}" in
+      status) research_q GET /status | python3 -I -m json.tool ;;
+      sync) research_q POST /sync | python3 -I -m json.tool ;;
+      key) cat /srv/cascade-research/secrets/github-key.pub ;;
+      reconcile) # migration fidelity, read-only: the earlier register at the snapshot (default 698ba9569117) vs the memory
+        snap=${3:-698ba9569117}; tmp=$(mktemp -d); out=/var/lib/cascade-research-reconcile; install -d -m 750 "$out"
+        git -C /opt/cascade/src archive "$snap" RESEARCH/records | tar -x -C "$tmp"
+        python3 -I /opt/cascade/src/CascadeServer/research/reconcile_migration.py "$tmp/RESEARCH/records" \
+          /srv/cascade-research/repo/research/records --snapshot "$snap" --json "$out/reconcile-$snap.json" --markdown "$out/reconcile-$snap.md"
+        echo "full report: $out/reconcile-$snap.md (and .json)"; rm -rf "$tmp" ;;
+      *) echo "research status | sync | key | reconcile [SNAPSHOT]"; exit 2 ;; esac ;;
+  release) [ "${2:-}" = key ] || { echo "release key"; exit 2; }
+    sec=/srv/cascade/state/gateway/secrets; k=$sec/cascade-release-key; install -d -o cascade-gw -g cascade-gw -m 700 "$sec"
+    [ -f "$k" ] || sudo -u cascade-gw ssh-keygen -q -t ed25519 -N "" -C "cascade-lab release workspaces" -f "$k"
+    grep -q '^github.com ' "$sec/known_hosts" 2>/dev/null || echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" | sudo -u cascade-gw tee -a "$sec/known_hosts" >/dev/null   # GitHub's published key, as step 65
+    cat "$k.pub"
+    echo "(add it to WillWhittakerDHP/Cascade → Settings → Deploy keys, with write access; protect main and v* tags with a ruleset)" >&2 ;;
   jobs) systemctl --no-pager list-units 'cascade-job-*' ;;
   workspaces) du -sh /srv/cascade/workspaces/* 2>/dev/null | sort -h ;;
-  backup) [ "${2:-}" = now ] && systemctl start cascade-backup.service && journalctl -u cascade-backup -n 20 --no-pager ;;
+  backup) case "${2:-}" in
+            now) systemctl start cascade-backup.service && journalctl -u cascade-backup -n 20 --no-pager ;;
+            drill) /usr/local/sbin/cascade-backup drill ;;
+            *) echo "backup now | drill"; exit 2 ;;
+          esac ;;
   *) sed -n '2,10p' "$0"; exit 2 ;;
 esac

@@ -14,15 +14,36 @@ cascadelab bank note ID --commission C --purpose "…"   # a use that happened e
 cascadelab bank flag ID "…"  ·  bank retire ID --reason "…"  ·  bank exposure [ID …]  ·  bank status
 ```
 
+CascadeLab 1.2.0 (a candidate until the Owner adopts it) adds a reference shelf and sealed claims:
+
+```sh
+cascadelab bank find "topic words" --commission C --purpose "…"   # cases to think with (IDs + one-line descriptions)
+cascadelab bank open ID --commission C --reason "…"                # commission now required
+cascadelab bank seal --commission C --claim "…"                    # the bank keeps the claim; prints a seal_id
+cascadelab bank draw families 5 --commission C --seal SEAL_ID      # a draw tied to the seal (no --claim)
+cascadelab bank answers REQUEST_ID answers.json  ·  bank unseal SEAL_ID REQUEST_ID  ·  bank amend REQUEST_ID "…"
+```
+
+Looking at a family for reference, by opening it or seeing it in a `find` result, excludes it from evaluation draws only for the participant who looked, and only within that commission. In any other commission it can again be drawn for anyone, including that participant. The ledger keeps the opening permanently. Outside uses, authoring, and openings recorded before 1.2.0 still exclude the family for everyone. `find` searches only families in no open draw and not recorded as reserved. A sealed claim is released only after the blind answers for every draw tied to it are registered, and the ledger shows that order.
+
 With `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN` set, these commands use the server's authoritative bank. The same operations are MCP tools (`bank_draw`, `bank_open`, `bank_add`, …). Every change runs through the original sampler under the hash-chained ledger, and what a reader was shown is kept so it can be recovered exactly. A correction is a new case that `corrects` an earlier one. A retired case leaves future draws and stays openable. The service is the single canonical writer, independent of Cascade's mathematical versions; its encrypted backups carry the ledger head as an external checkpoint. The lower-level commands below remain for isolated branches and recovery (`cascadelab bank --help-ledger`).
 
 ## Where the material lives
 
-The Google Drive folder **Cascade Protected Ledger Store (restricted)** holds the frozen companion, returned snapshots and `CURRENT_HEAD.txt`. The companion is named `Cascade_Gen9_Case_Bank_Companion.zip`.
+**The bank is the research server's** (4 December 2026, Owner: the server and GitHub are the system of record). Its service holds the companion, the ledger and the reader packets; draws, openings and every other bank operation go through the `bank_*` tools. The live head is in `bank_status` (and the server's health report), and the server's encrypted backups (private repository `Cascade-Case-Bank`, `HEAD.txt`) carry each head as the external checkpoint, which matters because a hash chain alone cannot authenticate a wholly rehashed replacement. A research session needs no local copy of anything.
 
-`CURRENT_HEAD.txt` records the authoritative snapshot, its external head digest and any designated writer. The external checkpoint matters because a hash chain alone cannot authenticate a wholly rehashed replacement. Existing access to the protected material can be used directly; the repository is not its download location. A working session needs the actual archive, snapshot and checkpoint accessible in that session.
+The Google Drive folder **Cascade Protected Ledger Store (restricted)** is an archive: the frozen companion (`Cascade_Gen9_Case_Bank_Companion.zip`), snapshots from 1 and 3 December that are behind the live head, the 3 December writer record and the CL-05 register originals. `CURRENT_HEAD.txt` there was retired on 4 December (renamed `SUPERSEDED_CURRENT_HEAD_2026-12-03.txt`). Don't take a head, a snapshot or a writer from Drive.
 
-Use the actual supplied archive, snapshot and checkpoint for a session. No reconstruction from remembered examples can substitute for them. Keep private results and returned exposure information with the protected material.
+## Bringing the material into a session (isolated branches and recovery only)
+
+Ordinary work never does this. For an isolated branch or a recovery exercise, the Owner supplies the companion, a snapshot and its checkpoint from the server's backups. Place them **outside the checkout**:
+
+```sh
+mkdir -p -m 700 "$CASCADE_HOME/protected"
+# Cascade_Gen9_Case_Bank_Companion.zip, the snapshot and its checkpoint go here
+```
+
+The Lab looks for the companion there (or at `$CASCADE_BANK_ARCHIVE`) and checks its digest on every use; `scripts/session-check.sh` reports whether it is present. Never copy protected files into the repository, a release, an artifact upload or a log.
 
 ## Work in an isolated branch
 
@@ -35,7 +56,11 @@ python3 -I -B CascadeLab/bin/cascadelab bank branch SNAPSHOT.json "$CASCADE_HOME
 python3 -I -B CascadeLab/bin/cascadelab bank status "$CASCADE_HOME/bank-investigation"
 ```
 
-`bank branch` checks the archive and snapshot, preserves prior exposure and establishes an isolated writable history. Branches do not guarantee collision-free selection; their exposures can be reconciled.
+`bank branch` checks the archive and snapshot, preserves prior exposure and establishes an isolated writable history. Branches do not guarantee collision-free selection; their exposures can be reconciled. (`bank restore` does not make branches; since CascadeLab 1.1.0 it refuses `--branch` instead of silently restoring a reference copy.)
+
+`--trust` accepts the recorded head **or an ancestor of it**: a wrong lineage is refused, but an older snapshot of the right lineage is not. Compare the snapshot's `head` (printed by `bank validate-snapshot`) with the live head (`bank_status`) before drawing; a successful validation does not show the snapshot is current.
+
+Independent contributors can each take their own branch from the same snapshot, or one coordinator can draw separate batches for them on one branch; the second avoids overlapping families, the first gives each contributor autonomous access. A contributor who should read cases blind receives a `reader-packet`, not the companion.
 
 The [portable-ledger manual](../CascadeLab/docs/PORTABLE_LEDGER.md) documents registration, sampling, reader packets and recording. `bank --help` gives the delivered interface. Its fields describe the experiment and its provenance, rather than assigning a permanent research role. A blind reader receives original descriptions and neutral questions through a reader packet, separately from the encoder's conclusions.
 
@@ -50,7 +75,7 @@ The holder of the authoritative ledger can use `bank reconcile WD RETURN.json`. 
 
 ## Continuing the authoritative ledger
 
-The designated writer can restore a handed-off snapshot once with `bank restore SNAPSHOT.json WD --archive ARCHIVE.zip --trust CHECKPOINT`. To transfer that authority, `bank export WD NEXT.json --handoff` makes the old working copy read-only. The returned snapshot and its printed head go into the protected store; the store maintainer updates `CURRENT_HEAD.txt` and retains earlier snapshots.
+The designated writer can restore a handed-off snapshot once with `bank restore SNAPSHOT.json WD --archive ARCHIVE.zip --trust CHECKPOINT`. To transfer that authority, `bank export WD NEXT.json --handoff` makes the old working copy read-only. The returned snapshot and its printed head go to the server's backups; earlier snapshots are retained there.
 
 A snapshot exported without `--handoff` restores as a reference copy; use a branch for isolated work. Restoring the same handoff twice can create duplicate authority that the tool reports during reconciliation. Participant names are declarations, not authentication.
 

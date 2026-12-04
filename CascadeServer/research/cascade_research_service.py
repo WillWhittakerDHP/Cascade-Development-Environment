@@ -1,0 +1,1894 @@
+#!/usr/bin/env python3
+"""CascadeResearch — Cascade's research memory.
+
+Runs as cascade-research, sole owner of the record repository (/srv/cascade-research/repo) and its GitHub key.
+Listens on a Unix socket that only the gateway's group can open; it has no TCP listener. The gateway passes the
+authenticated principal's name with each request.
+
+The memory is a set of Markdown records with YAML frontmatter under research/records/ in a Git checkout of the
+memory's own private repository (branch CASCADE_RESEARCH_BRANCH). Git is the audit trail; this service is the
+writer that enforces the record format (research/FORMAT.md): kinds, grades, relations, version pinning, what may
+change and what may not. Every write validates the COMPLETE record set before committing, regenerates the views
+under research/views/, commits, and pushes when a remote is configured. A write that would leave the set invalid
+is rolled back and refused.
+
+Writes are idempotent by request id (journal in requests/). Requests are serialized: one writer.
+
+Endpoints (JSON over HTTP/1.1 on the socket): GET /status, /schema; POST /search, /get, /on, /history, /view,
+/validate, /create, /relate, /maintain, /settle, /sync; the commission endpoints under /commission/ (open, status,
+participant, handoff, return, mark, state, transcript, check). Every write names an open commission and an issued
+participant (bind()).
+
+    cascade_research_service.py            serve
+    cascade_research_service.py init       create or clone the record repository (deploy step)
+    cascade_research_service.py validate   validate the record set (exit 1 on errors)
+"""
+from __future__ import annotations
+
+import datetime as dt, hashlib, json, os, re, socketserver, subprocess, sys, threading, time, traceback, unicodedata
+from http.server import BaseHTTPRequestHandler
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import yaml
+
+ROOT = Path(os.environ.get("CASCADE_RESEARCH_ROOT", "/srv/cascade-research"))
+REPO, REQ, SECRETS = ROOT / "repo", ROOT / "requests", ROOT / "secrets"
+SOCK = os.environ.get("CASCADE_RESEARCH_SOCKET", "/run/cascade-research/research.sock")
+REMOTE = os.environ.get("CASCADE_RESEARCH_REMOTE", "")          # e.g. git@github.com:Owner/Cascade-Research-Memory.git; empty: local
+BRANCH = os.environ.get("CASCADE_RESEARCH_BRANCH", "research-memory")
+BASE = os.environ.get("CASCADE_RESEARCH_BASE", "main")
+VERSIONS_JSON = Path(os.environ.get("CASCADE_VERSIONS_JSON", "/opt/cascade/src/VERSIONS.json"))
+FORMAT_SRC = Path(os.environ.get("CASCADE_RESEARCH_FORMAT", Path(__file__).with_name("FORMAT.md")))
+RECS = "research/records"
+VIEWS = "research/views"
+
+# ----------------------------------------------------------------------------------------------- schema
+KINDS = ("question", "hypothesis", "finding", "objection", "opportunity", "obligation", "decision", "note")
+GRADED = {"hypothesis", "finding", "objection", "note"}           # carry a grade (kind of warrant)
+STATEFUL = {"question", "hypothesis", "obligation"}               # carry a state
+GRADES = ("formal", "argued", "conjectured", "remarked")
+STATES = ("open", "settled", "withdrawn")
+RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refines", "supersedes", "depends_on",
+             "relates")
+FIELDS = ("id", "kind", "grade", "version", "checked_against", "state", "settled_by", "author", "origin", "books",
+          "concepts", "lean", "bridge", "relations", "migrated", "resolution")
+REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge")   # with the body and dependencies: what a review pins
+REVISION_RELATIONS = ("depends_on",)   # what the claim rests on; supports, answers, relates… are harmless to it
+PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge")  # plus the body (title + claim)
+ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
+REQ_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
+VERSION_RE = re.compile(r"^(?:\d+\.\d+\.\d+|exp:[0-9a-f]{7,40}|Gen\d+|[K-N](?:-r\d+)?)$")
+BOOK_RE = re.compile(r"^(?:[IVX]{1,6}|[A-Za-z][A-Za-z0-9 ._-]{0,39})$")
+CONCEPT_RE = re.compile(r"^[^\W_][\w .-]{0,59}$", re.UNICODE)
+SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3})(?![\w-])", re.I)
+DECL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_'.!?₀-₉]*$")
+PLURAL = {"hypothesis": "Hypotheses", "opportunity": "Opportunities"}
+TZ = os.environ.get("CASCADE_RESEARCH_TZ", "America/New_York")   # record dates are the Owner's calendar dates
+LOCK = threading.Lock()
+
+
+class Bad(Exception):
+    code = 400
+
+
+class Conflict(Bad):
+    code = 409
+
+
+class Missing(Bad):
+    code = 404
+
+
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def canon(x):
+    return json.dumps(x, sort_keys=True, separators=(",", ":"), default=str)
+
+
+def atomic(path: Path, data: str):
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w") as f:
+        f.write(data); f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def versions():
+    try:
+        c = json.loads(VERSIONS_JSON.read_text())["cascade"]
+        return c.get("active_release", ""), list(c.get("releases", []))
+    except (OSError, ValueError, KeyError):
+        return "", []
+
+
+# ---------------------------------------------------------------------------------------------- records
+
+def parse(text: str, name: str = "?"):
+    if not text.startswith("---\n"):
+        raise Bad(f"{name}: record must begin with a '---' frontmatter line")
+    end = text.find("\n---\n", 4)
+    if end < 0:
+        raise Bad(f"{name}: frontmatter is not closed with '---'")
+    try:
+        fm = yaml.safe_load(text[4:end]) or {}
+    except yaml.YAMLError as e:
+        raise Bad(f"{name}: frontmatter is not valid YAML ({str(e).splitlines()[0]})")
+    if not isinstance(fm, dict):
+        raise Bad(f"{name}: frontmatter must be a mapping")
+    return fm, text[end + 5:].lstrip("\n")
+
+
+def render(fm: dict, body: str) -> str:
+    out = {k: fm[k] for k in FIELDS if k in fm and fm[k] not in (None, [], "")}
+    if fm.get("migrated") is False:
+        out.pop("migrated", None)
+    head = yaml.safe_dump(out, sort_keys=False, allow_unicode=True, default_flow_style=None, width=110)
+    return f"---\n{head}---\n\n{body.strip()}\n"
+
+
+def title_of(body: str) -> str:
+    first = body.strip().splitlines()[0] if body.strip() else ""
+    return first[2:].strip() if first.startswith("# ") else ""
+
+
+def load_all():
+    recs, errors = {}, []
+    d = REPO / RECS
+    for p in sorted(d.glob("*.md")) if d.is_dir() else []:
+        try:
+            fm, body = parse(p.read_text(), p.name)
+        except Bad as e:
+            errors.append(str(e)); continue
+        recs[p.stem] = {"fm": fm, "body": body, "file": f"{RECS}/{p.name}"}
+    return recs, errors
+
+
+def rels(fm):
+    out = []
+    for item in fm.get("relations") or []:
+        if isinstance(item, dict):
+            ks = [k for k in item if k != "note"]
+            if len(ks) == 1:
+                out.append((ks[0], item[ks[0]], item.get("note")))
+                continue
+        out.append((None, item, None))
+    return out
+
+
+def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[str]:
+    e = []
+    add = lambda m: e.append(f"{rid}: {m}")  # noqa: E731
+    unknown = set(fm) - set(FIELDS)
+    if unknown:
+        add(f"unknown fields {sorted(unknown)}")
+    if fm.get("id") != rid:
+        add("id does not match the filename")
+    if not ID_RE.match(rid) or len(rid) > 90:
+        add("id must be YYYY-MM-DD-slug (lowercase letters, digits, hyphens)")
+    k = fm.get("kind")
+    if k not in KINDS:
+        add(f"kind must be one of {KINDS}")
+    g = fm.get("grade")
+    if k in GRADED:
+        if g not in GRADES:
+            add(f"kind {k} needs a grade from {GRADES}")
+    elif g is not None:
+        add(f"kind {k} carries no grade")
+    v = fm.get("version")
+    if not isinstance(v, str) or not VERSION_RE.match(v):
+        add("version is required: a release (1.0.0), a historical identity (L, M, N, N-r2) or exp:<commit>")
+    ca = fm.get("checked_against") or []
+    if not isinstance(ca, list) or not all(isinstance(x, str) and VERSION_RE.match(x) for x in ca):
+        add("checked_against must be a list of versions")
+    st, sb = fm.get("state"), fm.get("settled_by")
+    if k in STATEFUL:
+        if st not in STATES:
+            add(f"kind {k} needs a state from {STATES}")
+        elif st != "open":
+            if not isinstance(sb, str) or sb not in ids:
+                add(f"state {st} needs settled_by naming an existing record")
+        elif sb:
+            add("an open record has no settled_by")
+    elif st is not None or sb is not None:
+        add(f"kind {k} carries no state")
+    if not isinstance(fm.get("author"), str) or not fm["author"].strip():
+        add("author is required")
+    if not isinstance(fm.get("origin"), str) or not fm["origin"].strip():
+        add("origin is required (commission, conversation link, or file path)")
+    for f, rx in (("books", BOOK_RE), ("concepts", CONCEPT_RE)):
+        x = fm.get(f) or []
+        if not isinstance(x, list) or not all(isinstance(y, str) and rx.match(y) for y in x):
+            add(f"{f} must be a list of short labels" + (" (lowercase)" if f == "concepts" else ""))
+    lean = fm.get("lean") or []
+    if not isinstance(lean, list) or not all(isinstance(x, dict) and isinstance(x.get("decl"), str)
+                                             and DECL_RE.match(x["decl"]) and isinstance(x.get("build"), str)
+                                             and x["build"].strip() for x in lean):
+        add("lean must be a list of {decl: Name, build: <commit, tag or build id>}")
+    if g == "formal" and not lean:
+        add("grade formal requires lean declarations")
+    if fm.get("bridge") and g == "formal":
+        add("a record that needs a bridge is not formal: the claim as stated is argued (Lean attached as evidence)")
+    if fm.get("bridge") is not None and not isinstance(fm.get("bridge"), str):
+        add("bridge must be text")
+    if "resolution" in fm:
+        if k not in STATEFUL:
+            add(f"kind {k} carries no resolution")
+        elif not isinstance(fm["resolution"], dict):
+            add("resolution must be an object (written by settle)")
+    if "migrated" in fm and not isinstance(fm["migrated"], bool):
+        add("migrated must be true or false")
+    if not isinstance(fm.get("relations") or [], list):
+        add("relations must be a list")
+    for r, t, note in rels(fm):
+        if r not in RELATIONS:
+            add(f"relation must be one of {RELATIONS} (got {r!r})")
+        elif t not in ids:
+            add(f"{r} → {t!r}: no such record")
+        elif t == rid:
+            add(f"{r} → itself")
+        if note is not None and not isinstance(note, str):
+            add("relation note must be text")
+    if not title_of(body):
+        add("body must begin with a '# Title' line")
+    if len(body) > 60_000:
+        add("body longer than 60k characters: link to sources instead")
+    return e
+
+
+def validate_all(recs=None, parse_errors=None):
+    if recs is None:
+        recs, parse_errors = load_all()
+    active, _ = versions()
+    ids = set(recs)
+    errs = list(parse_errors or [])
+    for rid, r in recs.items():
+        errs += check_record(rid, r["fm"], r["body"], ids, active)
+    return errs
+
+
+# -------------------------------------------------------------------------------------------------- git
+
+def git(*args, check=True, input=None):
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(ROOT), "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C.UTF-8"}
+    key = SECRETS / "github-key"
+    if key.exists():
+        env["GIT_SSH_COMMAND"] = (f"ssh -i {key} -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "
+                                  f"-o UserKnownHostsFile={SECRETS}/known_hosts -o BatchMode=yes")
+    p = subprocess.run(["git", "-C", str(REPO), "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
+                        "-c", "commit.gpgsign=false", *args], env=env, input=input, capture_output=True, text=True,
+                       timeout=300)
+    if check and p.returncode:
+        raise Bad(f"git {args[0]} failed: {(p.stderr or p.stdout).strip()[-500:]}")
+    return p
+
+
+def head():
+    p = git("rev-parse", "HEAD", check=False)
+    return p.stdout.strip() if p.returncode == 0 else None
+
+
+PUSH_STATE = ROOT / "push-state.json"
+
+
+def note_push(res):
+    atomic(PUSH_STATE, json.dumps(dict(res, at=now())))
+
+
+def remote_sync(push=True):
+    """Fetch, put local commits on top of the remote branch (or the base branch, the first time), push."""
+    if not REMOTE:
+        return {"remote": None, "pushed": False, "why": "no remote configured (records are local to this server)"}
+    f = git("fetch", "-q", "origin", f"+refs/heads/{BRANCH}:refs/remotes/origin/{BRANCH}", check=False)
+    on_remote = f.returncode == 0
+    if not on_remote:
+        b = git("fetch", "-q", "origin", f"+refs/heads/{BASE}:refs/remotes/origin/{BASE}", check=False)
+        if b.returncode:
+            res = {"remote": REMOTE, "pushed": False, "why": "remote unreachable: " + (b.stderr or "").strip()[-300:]}
+            note_push(res); return res
+    upstream = f"origin/{BRANCH}" if on_remote else f"origin/{BASE}"
+    base_ok = git("merge-base", "--is-ancestor", upstream, "HEAD", check=False).returncode == 0
+    if not base_ok:
+        if git("merge-base", "--is-ancestor", "HEAD", upstream, check=False).returncode == 0:
+            git("reset", "-q", "--hard", upstream)              # nothing local: fast-forward
+        else:
+            shared = git("merge-base", "HEAD", upstream, check=False).returncode == 0
+            r = git("rebase", "-q", upstream, check=False) if shared else \
+                git("rebase", "-q", "--root", "--onto", upstream, check=False)
+            if r.returncode:
+                git("rebase", "--abort", check=False)
+                res = {"remote": REMOTE, "pushed": False, "why": "local records conflict with the remote branch; "
+                       "nothing was changed (Owner action: reconcile research-memory by hand)"}
+                note_push(res); return res
+    errs = validate_all()
+    if errs:
+        res = {"remote": REMOTE, "pushed": False, "why": "record set invalid after sync; not pushed",
+               "errors": errs[:30]}
+        note_push(res); return res
+    if not push:
+        return {"remote": REMOTE, "pushed": False, "why": "push not requested"}
+    p = git("push", "-q", "origin", f"HEAD:refs/heads/{BRANCH}", check=False)
+    res = {"remote": REMOTE, "branch": BRANCH, "pushed": p.returncode == 0, "head": head(),
+           **({} if p.returncode == 0 else {"why": (p.stderr or "").strip()[-400:]})}
+    note_push(res)
+    return res
+
+
+def init_repo():
+    """Deploy-time: clone the research branch (or the base branch, then branch from it), or start local-only."""
+    ROOT.mkdir(exist_ok=True); REQ.mkdir(exist_ok=True)
+    if (REPO / ".git").exists():
+        print(f"repository present at {head()}"); return
+    REPO.mkdir(exist_ok=True)
+    git("init", "-q", "-b", BRANCH)
+    git("config", "user.name", "CascadeResearch"); git("config", "user.email", "cascade-research@localhost")
+    if REMOTE:
+        git("remote", "add", "origin", REMOTE)
+        for ref in (BRANCH, BASE):
+            if git("fetch", "-q", "origin", f"+refs/heads/{ref}:refs/remotes/origin/{ref}",
+                   check=False).returncode == 0:
+                git("reset", "-q", "--hard", f"origin/{ref}")
+                print(f"started from origin/{ref}")
+                break
+        else:
+            print("remote not reachable yet: starting local-only; `sync` will place the records on the remote later")
+    ensure_skeleton()
+
+
+def ensure_skeleton():
+    changed = False
+    (REPO / RECS).mkdir(parents=True, exist_ok=True)
+    keep = REPO / RECS / ".gitkeep"
+    if not keep.exists():
+        keep.write_text(""); changed = True
+    fmt = REPO / "research/FORMAT.md"
+    if FORMAT_SRC.exists() and (not fmt.exists() or fmt.read_text() != FORMAT_SRC.read_text()):
+        fmt.write_text(FORMAT_SRC.read_text()); changed = True
+    if changed or head() is None:
+        regenerate_views()
+        git("add", "-A", "research")
+        if git("diff", "--cached", "--quiet", check=False).returncode or head() is None:
+            git("commit", "-q", "--allow-empty", "-m", "CascadeResearch: record format and empty record set")
+
+
+# ------------------------------------------------------------------------------------------------ views
+
+def flag(fm, active):
+    v = fm.get("version", "")
+    if str(v).startswith("exp:"):
+        return "experimental"
+    if v == active:
+        return "current"
+    return "checked" if active in (fm.get("checked_against") or []) else "unchecked"
+
+
+def normalize_text(s):
+    """Accent-insensitive human search; declaration matching remains exact-name based."""
+    return "".join(ch for ch in unicodedata.normalize("NFKD", s.casefold()) if not unicodedata.combining(ch))
+
+
+def source_commissions(text):
+    return sorted({re.sub(r"^CE-?", "CE-", re.sub(r"(?<=[AB])-(?=\d)", "", m.upper()))
+                   for m in SOURCE_COMMISSION_RE.findall(text)})
+
+
+def provenance(r):
+    fm = r["fm"]
+    origin = source_commissions(str(fm.get("origin", "")))
+    cited = source_commissions(str(fm.get("author", "")) + "\n" + r["body"])
+    return origin, sorted(set(origin) | set(cited))
+
+
+def summary(rid, r, active, inbound=None):
+    fm = r["fm"]
+    s = {"id": rid, "title": title_of(r["body"]), "kind": fm.get("kind"), "grade": fm.get("grade"),
+         "state": fm.get("state"), "version": fm.get("version"), "version_flag": flag(fm, active),
+         "author": fm.get("author"), "books": fm.get("books") or [], "concepts": fm.get("concepts") or [],
+         "file": r["file"]}
+    origin, associated = provenance(r)
+    if origin:
+        s["origin_commissions"] = origin
+    if associated:
+        s["source_commissions"] = associated
+    if fm.get("migrated"):
+        s["migrated_unreviewed"] = True
+    if fm.get("state") == "settled":
+        s["settlement"] = settlement_label(fm)
+    if inbound is not None:
+        s["inbound"] = inbound
+    return s
+
+
+def settlement_label(fm):
+    """How a settled record was settled, in a few words (views and search results)."""
+    res = fm.get("resolution") if isinstance(fm.get("resolution"), dict) else None
+    if not res:
+        return "settled (recorded before settlements kept their grounds)"
+    bits = ["conclusion" if res.get("as") == "conclusion" else "answered"]
+    if res.get("scope"):
+        bits.append(f"at scope: {res['scope'][:80]}")
+    bits.append("independently examined" if res.get("examined") else "not independently examined")
+    if res.get("revised_since"):
+        bits.append("revised since")
+    return ", ".join(bits)
+
+
+def inbound_index(recs):
+    inn = {}
+    for rid, r in recs.items():
+        for rel, t, note in rels(r["fm"]):
+            inn.setdefault(t, []).append({"from": rid, "relation": rel, **({"note": note} if note else {})})
+    return inn
+
+
+def _line(rid, r, active):
+    fm = r["fm"]
+    bits = [fm.get("kind", "?")]
+    if fm.get("grade"):
+        bits.append(fm["grade"])
+    if fm.get("state"):
+        bits.append(fm["state"] if fm["state"] != "settled" else f"settled ({settlement_label(fm)})")
+    v = flag(fm, active)
+    if v != "current":
+        bits.append(f"{fm.get('version')} · {v}")
+    if fm.get("migrated"):
+        bits.append("migrated · unreviewed")
+    return f"- [{title_of(r['body'])}](../records/{rid}.md) — {', '.join(bits)}"
+
+
+def _books(recs):
+    order = {b: i for i, b in enumerate(["I", "II", "III", "IV", "V", "VI", "VII", "VIII"])}
+    bs = {b for r in recs.values() for b in (r["fm"].get("books") or [])}
+    return sorted(bs, key=lambda b: (order.get(b, 99), b))
+
+
+def view(name, recs=None, book=None, author=None, concept=None, record=None):
+    if recs is None:
+        recs, _ = load_all()
+    active, _ = versions()
+    hdr = f"<!-- generated by CascadeResearch from research/records; do not edit (active release {active}) -->\n"
+    sel = lambda pred: [(k, recs[k]) for k in sorted(recs, key=lambda x: x) if pred(recs[k]["fm"])]  # noqa: E731
+    inb = inbound_index(recs)
+    if name == "register":
+        out = [hdr, f"# Research register — Book {book}\n" if book else "# Research register — all records\n"]
+        for k in KINDS:
+            rows = sel(lambda f: f.get("kind") == k and (not book or book in (f.get("books") or [])))
+            if rows:
+                out.append(f"\n## {PLURAL.get(k, k.capitalize() + 's')} ({len(rows)})\n")
+                out += [_line(i, r, active) for i, r in rows]
+        return "\n".join(out) + "\n"
+    if name in ("findings", "opportunities", "objections"):
+        k = name[:-1] if name != "opportunities" else "opportunity"
+        out = [hdr, f"# {name.capitalize()}\n"]
+        books = [book] if book else _books(recs) + [None]
+        for b in books:
+            rows = sel(lambda f: f.get("kind") == k and ((b in (f.get("books") or [])) if b else not f.get("books")))
+            if not rows:
+                continue
+            out.append(f"\n## {'Book ' + b if b else 'No book'}\n")
+            for i, r in rows:
+                out.append(_line(i, r, active))
+                if name == "objections":
+                    ans = [x for x in inb.get(i, []) if x["relation"] in ("answers", "refutes")]
+                    out += [f"  - {x['relation']} by [{x['from']}](../records/{x['from']}.md)" for x in ans] or \
+                           ["  - (unanswered)"]
+        return "\n".join(out) + "\n"
+    if name == "cross-version":
+        rows = sel(lambda f: f.get("version") != active)
+        out = [hdr, f"# Cross-version report (active release {active})\n",
+               "A version difference is not staleness. *Checked* records list the active release in "
+               "`checked_against`; *unchecked* ones have not been looked at under it.\n"]
+        for fl in ("unchecked", "checked", "experimental"):
+            part = [(i, r) for i, r in rows if flag(r["fm"], active) == fl]
+            if part:
+                out.append(f"\n## {fl.capitalize()} ({len(part)})\n")
+                out += [_line(i, r, active) for i, r in part]
+        return "\n".join(out) + "\n"
+    if name == "settlement-candidates":
+        out = [hdr, "# Settlement candidates\n", "Open records that something now answers or refutes. "
+               "Settling is a deliberate act (`settle`); this view only suggests.\n"]
+        for i, r in sel(lambda f: f.get("state") == "open"):
+            hits = [x for x in inb.get(i, []) if x["relation"] in ("answers", "refutes")]
+            if hits:
+                out.append(_line(i, r, active))
+                out += [f"  - {x['relation']} by [{x['from']}](../records/{x['from']}.md)" for x in hits]
+        return "\n".join(out) + "\n"
+    if name == "author":
+        if not author:
+            raise Bad("author view needs author")
+        out = [hdr, f"# Contributions — {author}\n"]
+        for i, r in sel(lambda f: str(f.get("author", "")).lower().startswith(author.lower())):
+            out.append(_line(i, r, active))
+            out += [f"  - {x['relation']} by [{x['from']}](../records/{x['from']}.md)" for x in inb.get(i, [])]
+        return "\n".join(out) + "\n"
+    if name == "concept":
+        d = on(concept or "", recs=recs, limit=500)
+        out = [hdr, f"# Concept dossier — {concept}\n"]
+        for k, items in d["by_kind"].items():
+            out.append(f"\n## {PLURAL.get(k, k.capitalize() + 's')}\n")
+            out += [_line(x["id"], recs[x["id"]], active) for x in items]
+        return "\n".join(out) + "\n"
+    if name == "history":
+        h = history(record or "", recs=recs)
+        out = [hdr, f"# History — {record}\n"]
+        for n in h["nodes"]:
+            out.append(_line(n["id"], recs[n["id"]], active))
+        out.append("\n## Relations\n")
+        out += [f"- {e['from']} —{e['relation']}→ {e['to']}" for e in h["edges"]]
+        return "\n".join(out) + "\n"
+    raise Bad("view must be one of register, findings, opportunities, objections, cross-version, "
+              "settlement-candidates, author, concept, history")
+
+
+def regenerate_views(recs=None):
+    if recs is None:
+        recs, _ = load_all()
+    d = REPO / VIEWS
+    d.mkdir(parents=True, exist_ok=True)
+    want = {"register.md": view("register", recs)}
+    for b in _books(recs):
+        want[f"register-book-{b}.md"] = view("register", recs, book=b)
+    for n in ("findings", "opportunities", "objections", "cross-version", "settlement-candidates"):
+        want[f"{n}.md"] = view(n, recs)
+    for p in d.glob("*.md"):
+        if p.name not in want:
+            p.unlink()
+    for n, t in want.items():
+        if not (d / n).exists() or (d / n).read_text() != t:
+            (d / n).write_text(t)
+
+
+# ------------------------------------------------------------------------------------------------ reads
+
+def tokens(s):
+    return [t for t in re.findall(r"[\w][\w'-]*", normalize_text(s)) if len(t) > 1]
+
+
+def lean_matches(fm, query):
+    """Return matching attached declaration names, preferring an exact qualified or leaf name.
+
+    These are record citations, not assertions that the declarations exist in the active build.
+    """
+    q = query.strip().lower()
+    if not q:
+        return []
+    return sorted({x["decl"] for x in fm.get("lean") or []
+                   if isinstance(x, dict) and isinstance(x.get("decl"), str)
+                   and q in x["decl"].lower()})
+
+
+def lean_match_score(fm, query):
+    q = query.strip().lower()
+    hits = lean_matches(fm, query)
+    return max((14 if q in (n.lower(), n.lower().rsplit(".", 1)[-1]) else 6 for n in hits), default=0)
+
+
+def match(rid, r, f):
+    fm = r["fm"]
+    for k in ("kind", "grade", "state", "version"):
+        if f.get(k) and fm.get(k) != f[k]:
+            return False
+    if f.get("book") and f["book"] not in (fm.get("books") or []):
+        return False
+    if f.get("concept") and normalize_text(f["concept"]) not in [normalize_text(c) for c in fm.get("concepts") or []]:
+        return False
+    if f.get("author") and not str(fm.get("author", "")).lower().startswith(f["author"].lower()):
+        return False
+    if f.get("migrated") is not None and bool(fm.get("migrated")) != f["migrated"]:
+        return False
+    for key, index in (("origin_commission", 0), ("source_commission", 1)):
+        if f.get(key):
+            query = source_commissions(f[key])
+            if len(query) != 1 or query[0] not in provenance(r)[index]:
+                return False
+    return True
+
+
+def search(b, recs=None):
+    if recs is None:
+        recs, _ = load_all()
+    active, _ = versions()
+    q = b.get("query") or ""
+    if not isinstance(q, str) or len(q) > 500:
+        raise Bad("query must be text up to 500 characters")
+    limit = b.get("limit", 20)
+    if not isinstance(limit, int) or not 1 <= limit <= 200:
+        raise Bad("limit must be 1..200")
+    qt = tokens(q)
+    phrase = normalize_text(q).strip()
+    exact_commission = source_commissions(q) if SOURCE_COMMISSION_RE.fullmatch(q.strip()) else []
+    hits = []
+    for rid, r in recs.items():
+        if not match(rid, r, b):
+            continue
+        fm, body = r["fm"], r["body"]
+        if not qt:
+            hits.append((0, rid)); continue
+        title, text = normalize_text(title_of(body)), normalize_text(body)
+        concepts = [normalize_text(x) for x in fm.get("concepts") or []]
+        cons = " ".join(concepts)
+        sc = lean_match_score(fm, q)
+        if exact_commission:
+            origin, associated = provenance(r)
+            sc += 20 * (exact_commission[0] in origin) + 8 * (exact_commission[0] in associated)
+        for t in qt:
+            sc += 5 * (t in cons.split() or any(t in c.split() for c in concepts)) \
+                + 3 * (t in title) + min(text.count(t), 5) + 2 * (t in rid)
+        if phrase and len(qt) > 1 and phrase in text:
+            sc += 6
+        if all(t in text or t in cons for t in qt):
+            sc += 4
+        if sc > 0:
+            hits.append((sc, rid))
+    hits.sort(key=lambda x: (-x[0], x[1]))
+    out = []
+    for sc, rid in hits[:limit]:
+        s = summary(rid, recs[rid], active)
+        if qt:
+            s["score"] = round(sc, 1)
+            s["excerpt"] = excerpt(recs[rid]["body"], qt)
+            cited = lean_matches(recs[rid]["fm"], q)
+            if cited:
+                s["matched_lean"] = cited
+        out.append(s)
+    return {"active_release": active, "count": len(hits), "shown": len(out), "complete": len(out) == len(hits), "results": out}
+
+
+def excerpt(body, qt, n=320):
+    text = " ".join(body.split())
+    low = normalize_text(text)
+    pos = min([low.find(t) for t in qt if low.find(t) >= 0] or [0])
+    start = max(0, pos - 80)
+    return ("…" if start else "") + text[start:start + n] + ("…" if start + n < len(text) else "")
+
+
+def get(b, recs=None):
+    if recs is None:
+        recs, _ = load_all()
+    rid = b.get("id", "")
+    if rid not in recs:
+        raise Missing(f"no record {rid!r}")
+    active, _ = versions()
+    r = recs[rid]
+    sec = b.get("section")
+    if sec is not None:                       # targeted expansion: one section, or the table of sections
+        if sec == "sources":
+            fm = r["fm"]
+            links = list(dict.fromkeys(u.rstrip(".,;") for u in re.findall(r"https://github\.com/[^\s<>\]\)]+", str(fm.get("origin", "")) + "\n" + r["body"])))
+            pinned = []
+            for u in links:
+                m = re.fullmatch(r"https://github\.com/WillWhittakerDHP/Cascade-Development-Environment/blob/([0-9a-f]{40})/(COMMISSIONS/[^#]+)(?:#.*)?", u)
+                if m:
+                    pinned.append({"url": u, "source_read": {"source": "exp:" + m[1], "path": m[2]}})
+            return {"id": rid, "version": fm.get("version"), "origin": fm.get("origin"),
+                    "origin_commissions": provenance(r)[0], "source_commissions": provenance(r)[1],
+                    "lean": fm.get("lean") or [], "source_links": links, "pinned_source_reads": pinned,
+                    "note": "Cited source and verification links, not independently verified receipts. Experimental declarations are not part of the adopted build."}
+        secs = sections_of(r["body"])
+        toc = [{"section": h, "chars": e - a} for h, a, e in secs]
+        if sec in ("", "toc", "sections"):
+            return {"id": rid, "title": title_of(r["body"]), "flags": flags(r["fm"], active), "sections": toc,
+                    "relations": [f"{rel} {t}" for rel, t, _n in rels(r["fm"])],
+                    "inbound": len(inbound_index(recs).get(rid, []))}
+        hit = [(h, a, e) for h, a, e in secs if h.lower() == str(sec).lower()] or \
+              [(h, a, e) for h, a, e in secs if str(sec).lower() in h.lower()]
+        if not hit:
+            raise Missing(f"{rid} has no section {sec!r}; sections: {[t['section'] for t in toc]}")
+        h, a, e = hit[0]
+        return {"id": rid, "title": title_of(r["body"]), "section": h, "text": r["body"][a:e].strip(),
+                "flags": flags(r["fm"], active), "other_sections": [t["section"] for t in toc if t["section"] != h]}
+    return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, [])), "frontmatter": r["fm"],
+                       "body": r["body"], "revision": revision_of(r["fm"], r["body"]),
+                       "reviews": [{k: v for k, v in x.items() if k != "text"} for x in reviews_of(rid)]},
+            "active_release": active,
+            "note": "version_flag 'unchecked' means nobody has confirmed this record's meaning under the active "
+                    "release; read its terms in its own version's vocabulary."}
+
+
+# ----------------------------------------------------------------------------------------------- retrieval
+# Three depths over the same ranking (deterministic: no model calls). orient (the default): one line per record,
+# enough to see what is known, contested and open, within a small budget. dossier: the top records' substance (the
+# claim as written, its Lean, relations and settlement grounds), excerpted at paragraph boundaries with the cut
+# marked. full: every matching record's summary, as before. research_get(id, section=…) expands one record.
+ORIENT_BUDGET, DOSSIER_BUDGET = 7000, 24000
+KIND_ORDER = ("finding", "objection", "hypothesis", "question", "opportunity", "obligation", "decision", "note")
+
+
+def rank(query, recs, concept=None):
+    """(score, id) for every record bearing on `query`: concept tags, title, body, id and attached declaration names, one scale. Matches
+    of every query word count for more than repeated mentions of one; records many matched records point to get a
+    small lift. Newer, formal or settled records get no preference."""
+    qt = tokens(query)
+    if not qt:
+        return []
+    phrase = " ".join(qt)
+    c = normalize_text(concept or query).strip()
+    exact_commission = source_commissions(query) if SOURCE_COMMISSION_RE.fullmatch(query.strip()) else []
+    scored = {}
+    for rid, r in recs.items():
+        fm, body = r["fm"], r["body"]
+        cons = [normalize_text(x) for x in fm.get("concepts") or []]
+        title, text = normalize_text(title_of(body)), normalize_text(body)
+        sc = lean_match_score(fm, query) + 8.0 * (c in cons) + sum(3.0 * any(t in x.split() for x in cons) for t in qt)
+        sc += sum(3.0 * (t in title) + min(text.count(t), 6) * 0.5 + 1.0 * (t in rid) for t in qt)
+        if exact_commission:
+            origin, associated = provenance(r)
+            sc += 20 * (exact_commission[0] in origin) + 8 * (exact_commission[0] in associated)
+        if len(qt) > 1 and phrase in text:
+            sc += 5
+        if len(qt) > 1 and all(t in text or t in " ".join(cons) for t in qt):
+            sc += 3
+        if sc > 0:
+            scored[rid] = sc
+    for rid in list(scored):                      # hubs: records several matched records relate to
+        n = sum(1 for o in scored if o != rid and any(t == rid for _r, t, _n in rels(recs[o]["fm"])))
+        scored[rid] += min(n, 4) * 0.75
+    return sorted(((v, k) for k, v in scored.items()), key=lambda x: (-x[0], x[1]))
+
+
+def lead_of(body, n=200):
+    """The claim's first sentence (or first n characters), from the body after the title."""
+    text = " ".join(body.split("\n", 1)[1].split()) if "\n" in body else ""
+    text = re.sub(r"[#*`>_]", "", text).strip()
+    m = re.match(r"(.{20,%d}?[.?!])(\s|$)" % n, text)
+    out = m.group(1) if m else text[:n]
+    return out + ("…" if len(out) < len(text) and not m else "")
+
+
+def flags(fm, active):
+    f = []
+    v = flag(fm, active)
+    if v != "current":
+        f.append(f"{fm.get('version')} {v}")
+    if fm.get("migrated"):
+        f.append("migrated")
+    if fm.get("state") == "settled":
+        f.append("settled: " + settlement_label(fm))
+    elif fm.get("state") == "withdrawn":
+        f.append("withdrawn")
+    return f
+
+
+def orient_line(rid, r, active):
+    fm = r["fm"]
+    kind = "/".join(x for x in (fm.get("kind"), fm.get("grade"), fm.get("state")) if x and x != "open")
+    out_rel = [f"{rel} {t}" for rel, t, _n in rels(fm) if rel in ("objects_to", "refutes", "answers", "supersedes",
+                                                                   "refines", "depends_on")][:2]
+    bits = [f"{rid} · {kind} · {title_of(r['body'])}", f"— {lead_of(r['body'])}"]
+    if out_rel:
+        bits.append("[" + "; ".join(out_rel) + "]")
+    fl = flags(fm, active)
+    if fl:
+        bits.append("(" + "; ".join(fl) + ")")
+    return " ".join(bits)
+
+
+def sections_of(body):
+    """(heading, start, end) of the body's ## sections; the part before the first is the claim."""
+    marks = [(m.group(1).strip(), m.start()) for m in re.finditer(r"^#{2,4}\s+(.+)$", body, re.M)]
+    first = body.find("\n") + 1 if "\n" in body else len(body)
+    out = [("claim", first, marks[0][1] if marks else len(body))]
+    for i, (h, pos) in enumerate(marks):
+        out.append((h, pos, marks[i + 1][1] if i + 1 < len(marks) else len(body)))
+    return [(h, a, b) for h, a, b in out if body[a:b].strip()]
+
+
+def excerpt_paragraphs(text, n):
+    """Up to n characters, cut at a paragraph (or sentence) boundary; says what was left out."""
+    text = text.strip()
+    if len(text) <= n:
+        return text, None
+    cut = text.rfind("\n\n", 0, n)
+    if cut < n * 0.5:
+        cut = max(text.rfind(". ", 0, n) + 1, int(n * 0.8))
+    return text[:cut].rstrip(), len(text) - cut
+
+
+def dossier_entry(rid, r, recs, active, per):
+    fm, body = r["fm"], r["body"]
+    secs = sections_of(body)
+    claim = body[secs[0][1]:secs[0][2]] if secs else ""
+    text, left = excerpt_paragraphs(claim, per)
+    e = {"id": rid, "title": title_of(body), "kind": fm.get("kind"), "grade": fm.get("grade"),
+         "state": fm.get("state"), "author": fm.get("author"), "origin": fm.get("origin"), "books": fm.get("books"),
+         "flags": flags(fm, active), "claim": text}
+    if left:
+        e["claim_cut"] = (f"{left} more characters of the claim not shown (qualifications may be among them): "
+                          f"research_get(id, section='claim')")
+    if len(secs) > 1:
+        e["sections"] = [f"{h} ({b - a} chars)" for h, a, b in secs[1:]]
+    if fm.get("lean"):
+        e["lean"] = [x.get("decl") for x in fm["lean"]]
+    if fm.get("bridge"):
+        e["bridge"] = fm["bridge"][:400]
+    rl = [f"{rel} {t}: {title_of(recs[t]['body'])[:90]}" for rel, t, _n in rels(fm) if t in recs]
+    if rl:
+        e["relations"] = rl[:12]
+    if isinstance(fm.get("resolution"), dict) and fm.get("state") == "settled":
+        res = fm["resolution"]
+        e["settled"] = {k: res[k] for k in ("as", "claim_type", "scope", "examined", "revised_since") if k in res}
+        e["settled_by"] = fm.get("settled_by")
+    return e
+
+
+def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
+    """What the memory holds on a concept, at a chosen depth (see the retrieval note above)."""
+    if recs is None:
+        recs, _ = load_all()
+    if not isinstance(concept, str) or not concept.strip() or len(concept) > 100:
+        raise Bad("concept is required (up to 100 characters)")
+    if depth not in ("orient", "dossier", "full"):
+        raise Bad("depth: orient (default: one line each), dossier (the top records' substance) or full")
+    active, _ = versions()
+    ranked = rank(concept, recs, concept)
+    total = len(ranked)
+    if not isinstance(offset, int) or offset < 0:
+        raise Bad("offset: a non-negative integer")
+    ranked = ranked[offset:]
+    cons = {}
+    for _sc, rid in ranked[:40]:
+        for x in recs[rid]["fm"].get("concepts") or []:
+            if x.lower() != concept.lower().strip():
+                cons[x] = cons.get(x, 0) + 1
+    related = [k for k, _v in sorted(cons.items(), key=lambda kv: (-kv[1], kv[0]))[:12]]
+    base = {"concept": concept, "active_release": active, "depth": depth, "matched": total, "offset": offset}
+    if depth == "full":
+        lim = limit if isinstance(limit, int) and 1 <= limit <= 200 else 60
+        by_kind = {}
+        for _sc, i in ranked[:lim]:
+            by_kind.setdefault(recs[i]["fm"].get("kind"), []).append(summary(i, recs[i], active))
+        shown = min(lim, len(ranked))
+        return dict(base, shown=shown, complete=offset + shown >= total, related_concepts=related,
+                    by_kind=dict(sorted(by_kind.items(), key=lambda kv: KIND_ORDER.index(kv[0]) if kv[0] in KIND_ORDER else 99)))
+    if depth == "orient":
+        cap = budget if isinstance(budget, int) and 1000 <= budget <= 40000 else ORIENT_BUDGET
+        lim = limit if isinstance(limit, int) and 1 <= limit <= 200 else 200
+        groups, used, shown = {}, 0, 0
+        counts = {}
+        for _sc, i in ranked:
+            k = recs[i]["fm"].get("kind")
+            counts[k] = counts.get(k, 0) + 1
+        for _sc, i in ranked[:lim]:
+            ln = orient_line(i, recs[i], active)
+            if used + len(ln) > cap:
+                break
+            groups.setdefault(recs[i]["fm"].get("kind"), []).append(ln)
+            used += len(ln); shown += 1
+        out = dict(base, shown=shown, complete=offset + shown >= total,
+                   counts_by_kind=dict(sorted(counts.items(), key=lambda kv: KIND_ORDER.index(kv[0]) if kv[0] in KIND_ORDER else 99)),
+                   records=dict(sorted(groups.items(), key=lambda kv: KIND_ORDER.index(kv[0]) if kv[0] in KIND_ORDER else 99)),
+                   related_concepts=related)
+        out["next"] = ("research_on(concept, depth='dossier') for the top records' substance; research_get(id) or "
+                       "research_get(id, section=…) for one record" +
+                       ("" if out["complete"] else f"; research_on(concept, offset={offset + shown}) for the next "
+                        f"{total - offset - shown} lines"))
+        out["reading"] = ("Lines are ranked by relevance (tags, title, text, links), never by date, grade or state. "
+                          "Each shows the claim's first sentence only: qualifications, rival accounts and evidence "
+                          "are in the record. Flags: version not confirmed under the active release; migrated "
+                          "(transcribed from the earlier register, not yet reviewed); how it was settled.")
+        return out
+    cap = budget if isinstance(budget, int) and 2000 <= budget <= 60000 else DOSSIER_BUDGET
+    lim = limit if isinstance(limit, int) and 1 <= limit <= 30 else 8
+    per = max(600, min(2400, cap // max(lim, 1) - 400))
+    entries, used = [], 0
+    for _sc, i in ranked[:lim]:
+        e = dossier_entry(i, recs[i], recs, active, per)
+        n = len(json.dumps(e, ensure_ascii=False))
+        if entries and used + n > cap:
+            break
+        entries.append(e); used += n
+    return dict(base, shown=len(entries), complete=offset + len(entries) >= total, records=entries,
+                related_concepts=related,
+                next=("research_get(id, section=…) expands a record; research_on(concept, depth='dossier', "
+                      f"offset={offset + len(entries)}) continues"),
+                reading=("Each claim is the record's own text, excerpted at a paragraph boundary; a cut is marked "
+                         "with what was left out. Grades say what kind of warrant a record has (formal: Lean "
+                         "establishes it as stated; argued; conjectured; remarked). Interpretation is yours."))
+
+
+def history(rid, recs=None, depth=2):
+    if recs is None:
+        recs, _ = load_all()
+    if rid not in recs:
+        raise Missing(f"no record {rid!r}")
+    if not isinstance(depth, int) or not 1 <= depth <= 4:
+        raise Bad("depth must be 1..4")
+    active, _ = versions()
+    inn = inbound_index(recs)
+    seen, frontier, edges = {rid}, [rid], set()
+    for _ in range(depth):
+        nxt = []
+        for n in frontier:
+            for rel, t, _note in rels(recs[n]["fm"]):
+                if t in recs:
+                    edges.add((n, rel, t))
+                    if t not in seen:
+                        seen.add(t); nxt.append(t)
+            for x in inn.get(n, []):
+                edges.add((x["from"], x["relation"], n))
+                if x["from"] not in seen:
+                    seen.add(x["from"]); nxt.append(x["from"])
+        frontier = nxt
+    nodes = [summary(i, recs[i], active) for i in sorted(seen)]       # ids begin with their date
+    return {"record": rid, "nodes": nodes, "edges": [{"from": a, "relation": r, "to": c} for a, r, c in sorted(edges)]}
+
+
+def status():
+    recs, perr = load_all()
+    active, releases = versions()
+    errs = validate_all(recs, perr)
+    counts = {}
+    for r in recs.values():
+        counts[r["fm"].get("kind", "?")] = counts.get(r["fm"].get("kind", "?"), 0) + 1
+    ps = json.loads(PUSH_STATE.read_text()) if PUSH_STATE.exists() else None
+    ahead = None
+    if REMOTE and git("rev-parse", "--verify", "-q", f"origin/{BRANCH}", check=False).returncode == 0:
+        ahead = int(git("rev-list", "--count", f"origin/{BRANCH}..HEAD").stdout.strip() or 0)
+    return {"service": "cascade-research", "head": head(), "branch": BRANCH, "remote": REMOTE or None,
+            "unpushed_commits": ahead, "last_push": ps, "records": len(recs), "by_kind": counts,
+            "migrated_unreviewed": sum(bool(r["fm"].get("migrated")) for r in recs.values()),
+            "active_release": active, "valid": not errs, "errors": errs[:30]}
+
+
+def schema():
+    return {"format": "research/FORMAT.md in the record repository", "kinds": KINDS,
+            "graded_kinds": sorted(GRADED), "stateful_kinds": sorted(STATEFUL), "grades": GRADES,
+            "states": STATES, "relations": RELATIONS, "preserved": list(PRESERVED) + ["body (title and claim)"],
+            "maintained": ["books", "concepts", "origin", "author", "checked_against", "migrated → false",
+                           "added relations", "state/settled_by via settle"],
+            "rules": [
+                "A grade records the kind of warrant, not importance. It is never raised in place: write a new record "
+                "at the higher grade that supports or answers the old one.",
+                "formal: the claim AS STATED is established by the referenced Lean declarations at the named build, "
+                "subject to their assumptions. If an interpretation is needed to reach the claim, record it as "
+                "`bridge` and grade the record argued.",
+                "Agents writing during an investigation default to remarked or conjectured unless they attach Lean "
+                "meeting the formal test, or a complete argument.",
+                "version is the vocabulary the record's terms mean in; it never changes. Write a new record only "
+                "when meaning, warrant or interpretation materially changes; otherwise add the later version to "
+                "checked_against once someone has confirmed the meaning is unchanged.",
+                "Adding a relation is always allowed; removing or retyping one needs a reason.",
+                "Settling (state ≠ open) names the settling record; reopening is allowed with a reason.",
+                "Settling records its grounds (FORMAT §8): reason, settling record, and any scope, ledger-verified "
+                "draws and reviews. Only conclusion=true is held to the firm rule: stated scope, a completed draw or "
+                "concluded sealed examination under the settling commission, and a research_review from another "
+                "commission at the record's current revision. A later revision withdraws a conclusion and marks an "
+                "ordinary settlement as revised since. Only the lead or the Owner changes a state; adoption is Will's.",
+                "Anything that changes the substance of a claim is a new record.",
+                "When unsure of the kind, use note."],
+            "body": "Begin with '# Title', then the claim, question, opportunity or decision in a few sentences, "
+                    "precise enough to be wrong. Discussion optional, after. Link to sources rather than paraphrasing."}
+
+
+# ----------------------------------------------------------------------------------------------- writes
+
+def slugify(s):
+    words, out = [w for w in re.sub(r"[^a-z0-9]+", "-", s.lower()).split("-") if w], []
+    for w in words[:9]:
+        if len("-".join(out + [w])) > 60:
+            break
+        out.append(w)
+    return "-".join(out) or (words[0][:60] if words else "record")
+
+
+def idempotent(op, b, fn):
+    rid = b.get("request_id", "")
+    if not REQ_RE.match(rid or ""):
+        raise Bad("request_id must be 6-64 characters of [A-Za-z0-9._-], starting with a letter "
+                  f"(got {str(rid)[:80]!r})")
+    params = {k: v for k, v in b.items() if k not in ("request_id", "principal")}
+    fp = hashlib.sha256(canon({"op": op, **params}).encode()).hexdigest()
+    REQ.mkdir(exist_ok=True)
+    rf = REQ / f"{rid}.json"
+    rec = json.loads(rf.read_text()) if rf.exists() else None
+    if rec and rec.get("stage") == "refused":
+        rec = None                      # a refused write committed nothing: the id may be retried, corrected
+    if rec and rec["fingerprint"] != fp:
+        raise Conflict("request_id already used with different parameters; use a new id")
+    if rec and rec.get("stage") == "complete":
+        return dict(rec["result"], replayed=True)
+    if not rec:
+        rec = {"request_id": rid, "op": op, "principal": b.get("principal"), "fingerprint": fp,
+               "params": params, "accepted_at": now(), "stage": "accepted"}
+        atomic(rf, json.dumps(rec, indent=1, default=str))
+    try:
+        result = fn()
+    except Bad as e:                    # refusals happen before any commit (writes roll back on refusal)
+        rec.update(stage="refused", refused_at=now(), error=str(e)[:2000])
+        atomic(rf, json.dumps(rec, indent=1, default=str))
+        raise
+    rec.update(stage="complete", completed_at=now(), result=result)
+    atomic(rf, json.dumps(rec, indent=1, default=str))
+    return dict(result, replayed=False)
+
+
+def principal(b):
+    p = b.get("principal")
+    if not isinstance(p, str) or not p.strip() or len(p) > 120:
+        raise Bad("principal missing (the gateway supplies it)")
+    return p.strip()
+
+
+def commit(paths_changed, op, rid, title, reason, who, push=True, bound=None):
+    """Validate the whole set as it now stands on disk; on any error restore and refuse; else commit + push.
+    bound: the commission binding (bind()); recorded as commit trailers, so git log shows who wrote what under which
+    commission."""
+    recs, perr = load_all()
+    errs = validate_all(recs, perr)
+    if errs:
+        git("checkout", "-q", "--", RECS, check=False)
+        git("clean", "-q", "-fd", "--", RECS, check=False)
+        raise Bad("refused: the record set would be invalid: " + "; ".join(errs[:10]))
+    regenerate_views(recs)
+    git("add", "-A", "research")
+    if git("diff", "--cached", "--quiet", check=False).returncode == 0:
+        return {"committed": False, "note": "no change"}
+    msg = f"research {op}: {rid} — {title}"[:200]
+    if reason:
+        msg += f"\n\n{reason.strip()}"
+    msg += f"\n\nCascade-Research-Op: {op}\nCascade-Research-Record: {rid}\nCascade-Research-Principal: {who}"
+    if bound and bound.get("commission"):
+        msg += (f"\nCascade-Research-Commission: {bound['commission']}"
+                f"\nCascade-Research-Participant: {bound['participant_id']}")
+    elif bound:
+        msg += "\nCascade-Research-Via: informal (no commission)"
+        if bound.get("context"):
+            msg += f"\nCascade-Research-Context: {bound['context']}"
+    git("-c", f"user.name={who} via CascadeResearch", "-c", "user.email=cascade-research@users.noreply.github.com",
+        "commit", "-q", "-m", msg)
+    out = {"committed": True, "commit": head()}
+    if push and REMOTE:
+        out["push"] = remote_sync()
+    return out
+
+
+def _text(b, k, n, required=True):
+    v = b.get(k)
+    if v is None and not required:
+        return None
+    if not isinstance(v, str) or not v.strip() or len(v) > n:
+        raise Bad(f"{k} is required (text up to {n} characters)" if required else f"{k} must be text ≤{n}")
+    return v.strip()
+
+
+def _list(b, k, rx, n=20):
+    v = b.get(k) or []
+    if not isinstance(v, list) or len(v) > n or not all(isinstance(x, str) and rx.match(x) for x in v):
+        raise Bad(f"{k} must be a list of up to {n} short labels")
+    return v
+
+
+def create(b):
+    who = principal(b)
+    bound = bind(b, "create")
+
+    def do():
+        recs, _ = load_all()
+        kind = b.get("kind")
+        if kind not in KINDS:
+            raise Bad(f"kind must be one of {KINDS} (when unsure, note)")
+        title = _text(b, "title", 200)
+        claim = _text(b, "claim", 50_000)
+        if claim.startswith("# "):
+            raise Bad("give the title in `title`; `claim` is the body after it")
+        version = b.get("version") or versions()[0]
+        date = b.get("date") or dt.datetime.now(ZoneInfo(TZ)).strftime("%Y-%m-%d")
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(date)):
+            raise Bad("date must be YYYY-MM-DD")
+        base = f"{date}-{slugify(b.get('slug') or title)}"
+        rid, n = base, 2
+        while rid in recs:
+            rid, n = f"{base}-{n}", n + 1
+        fm = {"id": rid, "kind": kind}
+        if kind in GRADED:
+            fm["grade"] = b.get("grade") or "remarked"
+        elif b.get("grade"):
+            raise Bad(f"kind {kind} carries no grade")
+        fm["version"] = version
+        if kind in STATEFUL:
+            fm["state"] = "open"
+        fm["author"] = _text(b, "author", 120, False) or who
+        fm["origin"] = _text(b, "origin", 500)
+        fm["books"] = _list(b, "books", BOOK_RE)
+        fm["concepts"] = [unicodedata.normalize("NFC", c.lower()) for c in _list(b, "concepts", re.compile(r"^.{1,60}$"))]
+        if b.get("lean"):
+            fm["lean"] = b["lean"]
+        if b.get("bridge"):
+            fm["bridge"] = _text(b, "bridge", 4000)
+        relations = b.get("relations") or []
+        if not isinstance(relations, list) or len(relations) > 50:
+            raise Bad("relations must be a list of {relation: target_id, note?}")
+        fm["relations"] = relations
+        if b.get("migrated"):
+            fm["migrated"] = True
+        body = f"# {title}\n\n{claim}"
+        errs = check_record(rid, fm, body, set(recs) | {rid}, versions()[0])
+        if errs:
+            raise Bad("; ".join(errs))
+        p = REPO / RECS / f"{rid}.md"
+        p.write_text(render(fm, body))
+        res = commit([p], "create", rid, title, b.get("reason"), who, bound=bound)
+        return {"id": rid, "file": f"{RECS}/{rid}.md", "grade": fm.get("grade"), **res}
+    return idempotent("create", b, do)
+
+
+def _load_one(rid):
+    p = REPO / RECS / f"{rid}.md"
+    if not isinstance(rid, str) or not ID_RE.match(rid) or not p.exists():
+        raise Missing(f"no record {rid!r}")
+    fm, body = parse(p.read_text(), p.name)
+    return p, fm, body
+
+
+def relate(b):
+    who = principal(b)
+    bound = bind(b, "relate")
+
+    def do():
+        rid, rel, target = b.get("id"), b.get("relation"), b.get("target")
+        p, fm, body = _load_one(rid)
+        if rel not in RELATIONS:
+            raise Bad(f"relation must be one of {RELATIONS}")
+        cur = list(fm.get("relations") or [])
+        existing = [i for i, (r, t, _n) in enumerate(rels(fm)) if r == rel and t == target]
+        if b.get("remove"):
+            reason = _text(b, "reason", 2000)          # removing or retyping a relation is substantive
+            if not existing:
+                raise Missing(f"{rid} has no {rel} → {target}")
+            for i in reversed(existing):
+                cur.pop(i)
+            new_rel = b.get("retype_as")
+            if new_rel:
+                if new_rel not in RELATIONS:
+                    raise Bad(f"retype_as must be one of {RELATIONS}")
+                cur.append({new_rel: target})
+            op, why = ("retype", reason) if new_rel else ("unrelate", reason)
+        else:
+            if existing:
+                return {"id": rid, "committed": False, "note": "relation already present"}
+            item = {rel: target}
+            note = _text(b, "note", 500, False)
+            if note:
+                item["note"] = note
+            cur.append(item)
+            op, why = "relate", b.get("reason")
+        before = revision_of(_load_one(rid)[1], body)
+        fm["relations"] = cur
+        withdrawn = withdraw_if_revised(fm, body, before, f"{op} {rel} → {target}")
+        if withdrawn:
+            why = ((why or "") + f"\n\n{withdrawn[0].upper()}{withdrawn[1:]}").strip()
+        p.write_text(render(fm, body))
+        out = {"id": rid, **commit([p], op, rid, f"{rel} → {target}", why, who, bound=bound)}
+        if withdrawn:
+            out["acceptance_withdrawn"] = withdrawn
+        return out
+    return idempotent("relate", b, do)
+
+
+def maintain(b):
+    """Editorial maintenance: books, concepts, origin, author (attribution correction), checked_against (add),
+    migrated → false (review). Never the claim, kind, grade, version, lean or bridge."""
+    who = principal(b)
+    bound = bind(b, "maintain")
+
+    def do():
+        rid = b.get("id")
+        p, fm, body = _load_one(rid)
+        reason = _text(b, "reason", 2000)
+        ch = b.get("set") or {}
+        if not isinstance(ch, dict):
+            raise Bad("set must be an object")
+        bad = set(ch) - {"books", "concepts", "origin", "author"}
+        if bad:
+            raise Bad(f"{sorted(bad)} cannot be maintained: anything that changes the substance of a claim is a "
+                      "new record; state changes go through settle; relations through relate")
+        for k, v in ch.items():
+            fm[k] = [unicodedata.normalize("NFC", x.lower()) for x in v] if k == "concepts" and isinstance(v, list) else v
+        for v in b.get("add_checked_against") or []:
+            if not isinstance(v, str) or not VERSION_RE.match(v):
+                raise Bad("add_checked_against: versions only")
+            if v == fm.get("version"):
+                raise Bad("a record is trivially current in its own version")
+            fm["checked_against"] = sorted(set(fm.get("checked_against") or []) | {v})
+        if b.get("mark_reviewed"):
+            if b.get("owner") is not True:
+                raise Bad("mark_reviewed is the Owner's review: only the Owner's own connection (issued with "
+                          "--owner) may clear `migrated`")
+            if not fm.get("migrated"):
+                raise Bad("record is not marked migrated")
+            fm["migrated"] = False
+        p.write_text(render(fm, body))
+        return {"id": rid, **commit([p], "maintain", rid, title_of(body), reason, who, bound=bound)}
+    return idempotent("maintain", b, do)
+
+
+SETTLERS = ("lead", "owner", "informal")   # commissioned specialists review; they never settle (design #79)
+
+
+def settle(b):
+    who = principal(b)
+    bound = bind(b, "settle")
+    if bound["role"] not in SETTLERS:
+        raise Bad(f"{bound['participant_id']} is a specialist ({bound['role']}): specialists don't settle, withdraw or "
+                  "reopen records; report to the lead, who settles under the commission")
+
+    def do():
+        rid, state = b.get("id"), b.get("state")
+        p, fm, body = _load_one(rid)
+        if fm.get("kind") not in STATEFUL:
+            raise Bad(f"kind {fm.get('kind')} has no state")
+        if state not in STATES:
+            raise Bad(f"state must be one of {STATES}")
+        reason = _text(b, "reason", 2000)
+        extra = []
+        if state == "open":
+            if fm.get("state") == "open":
+                raise Bad("record is already open")
+            fm["state"] = "open"; fm.pop("settled_by", None); fm.pop("resolution", None)
+            pb = b.get("prompted_by")
+            if pb:                            # the prompting record states the connection
+                pp, pfm, pbody = _load_one(pb)
+                if not any(t == rid for _r, t, _n in rels(pfm)):
+                    pfm["relations"] = list(pfm.get("relations") or []) + [{"relates": rid, "note": "prompted reopening"}]
+                    pp.write_text(render(pfm, pbody)); extra.append(pp)
+            op = "reopen"
+        else:
+            sb = b.get("settled_by")
+            _load_one(sb)
+            if sb == rid:
+                raise Bad("a record cannot settle itself")
+            if state == "settled":
+                fm["resolution"] = resolution(rid, fm, body, b, bound, conclusion=b.get("conclusion") is True)
+            else:
+                fm.pop("resolution", None)
+            fm["state"], fm["settled_by"] = state, sb
+            op = "settle"
+        p.write_text(render(fm, body))
+        return {"id": rid, "state": state, **commit([p, *extra], op, rid, title_of(body), reason, who, bound=bound)}
+    return idempotent("settle", b, do)
+
+
+def immutability(base: str):
+    """Preserved fields and claims that changed between BASE and HEAD (edits made outside this service)."""
+    if not re.match(r"^[A-Za-z0-9][A-Za-z0-9._/~^-]{0,99}$", base or ""):
+        raise Bad("since must be a commit or ref")
+    out = []
+    names = git("diff", "--name-status", base, "HEAD", "--", RECS).stdout.splitlines()
+    for ln in names:
+        st, _, path = ln.partition("\t")
+        if not path.endswith(".md"):
+            continue
+        if st.startswith("D"):
+            out.append(f"{path}: record deleted"); continue
+        if st.startswith("A"):
+            continue
+        old = git("show", f"{base}:{path}", check=False)
+        if old.returncode:
+            continue
+        ofm, obody = parse(old.stdout, path)
+        nfm, nbody = parse((REPO / path).read_text(), path)
+        for k in PRESERVED:
+            if ofm.get(k) != nfm.get(k):
+                out.append(f"{path}: preserved field {k} changed")
+        if obody.strip() != nbody.strip():
+            out.append(f"{path}: claim body changed (substantive change belongs in a new record)")
+        gone = [(r, t) for r, t, _ in rels(ofm) if (r, t) not in [(r2, t2) for r2, t2, _ in rels(nfm)]]
+        out += [f"{path}: relation {r} → {t} removed or retyped (needs a stated reason)" for r, t in gone]
+    return out
+
+
+def validate(b):
+    recs, perr = load_all()
+    errs = validate_all(recs, perr)
+    res = {"records": len(recs), "valid": not errs, "errors": errs}
+    if b.get("since"):
+        res["changed_outside_rules"] = immutability(b["since"])
+    return res
+
+
+# ----------------------------------------------------------------------------------------------- resolution
+# Settlement keeps its reason, scope, evidence and reviews where they were given, so the different intellectual
+# events (answered at a scope, superseded, refuted, concluded) stay visible without a lifecycle. Only a settlement
+# the lead marks as a CONCLUSION is held to the firm rule (GUIDANCE/README.md#conclusions-and-resolution;
+# design #79 §3): a stated scope, a completed draw or concluded sealed examination under the settling commission (or
+# one it continues), and a review from another commission at the record's current revision. A later revision
+# withdraws a conclusion (the record reopens, saying why) and marks an ordinary settlement as revised since.
+REVIEWS = "research/reviews"
+VERDICTS = ("stands", "narrowed", "fails")
+
+
+def revision_of(fm, body):
+    """The claim's revision: a digest of what a review is about (body, kind, grade, version, Lean, bridge,
+    dependencies: its depends_on relations). Other relations, state, scope, tags and attribution are not part of it:
+    saying what a record supports, answers or relates to doesn't change what it claims."""
+    deps = sorted({t for r, t, _n in rels(fm) if r in REVISION_RELATIONS})
+    return hashlib.sha256(canon({**{k: fm.get(k) for k in REVISION_FIELDS}, "depends_on": deps,
+                                 "body": body.strip()}).encode()).hexdigest()[:16]
+
+
+def reviews_of(rid):
+    d = REPO / REVIEWS / rid
+    out = []
+    for f in sorted(d.glob("*.md")) if d.exists() else []:
+        fm, body = parse(f.read_text(), f.name)
+        out.append(dict(fm, review_id=f.stem, text=body))
+    return out
+
+
+def chain(cid):
+    """The commission and every commission it continues: one line of work, never independent of itself."""
+    seen, cur = [], cid
+    while cur and cur not in seen and (_cdir(cur) / "commission.yaml").exists():
+        seen.append(cur)
+        cur = (_cload(cur) or {}).get("continues")
+    return seen or [cid]
+
+
+def creator_commission(rid):
+    log = git("log", "--diff-filter=A", "--format=%B", "--", f"{RECS}/{rid}.md", check=False).stdout
+    m = re.findall(r"^Cascade-Research-Commission: (\S+)$", log, re.M)
+    return m[-1] if m else None
+
+
+def review(b):
+    """A review of a record, pinned to its current revision; never edited after filing."""
+    who = principal(b)
+    bound = bind(b, "review")
+    rid = b.get("id")
+    verdict = b.get("verdict")
+    if verdict not in VERDICTS:
+        raise Bad(f"verdict: one of {VERDICTS} (narrowed: it stands at a narrower scope, given in `scope`)")
+    text = _text(b, "text", 20000)
+    rscope = _text(b, "scope", 2000, required=(verdict == "narrowed"))
+
+    def do():
+        p, fm, body = _load_one(rid)
+        rev = revision_of(fm, body)
+        d = REPO / REVIEWS / rid
+        d.mkdir(parents=True, exist_ok=True)
+        n = len(list(d.glob("*.md"))) + 1
+        name = f"{n:03d}-{bound['commission']}-{bound['participant_id']}"
+        meta = {"record": rid, "revision": rev, "commission": bound["commission"],
+                "participant_id": bound["participant_id"], "verdict": verdict, "scope": rscope, "filed_at": now(),
+                "filed_by": who}
+        head = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True)
+        atomic(d / f"{name}.md", f"---\n{head}---\n\n{text.strip()}\n")
+        res = commit([d / f"{name}.md"], "review", rid, f"{verdict} by {bound['participant_id']} of "
+                     f"{bound['commission']}", None, who, bound=bound)
+        return {"id": rid, "review_id": name, "revision": rev, "verdict": verdict, **res}
+    return idempotent("review", b, do)
+
+
+CLAIM_TYPES = ("formal", "interpretive", "both")
+
+
+def resolution(rid, fm, body, b, bound, conclusion=False):
+    """What a settlement rests on, recorded on the record. Ordinary settlements need only the reason and the
+    settling record; whatever scope, evidence and reviews exist are kept and shown. A conclusion is refused unless
+    the firm rule's checkable parts hold."""
+    scope = b.get("scope")
+    if scope is not None and (not isinstance(scope, str) or len(scope) > 2000):
+        raise Bad("scope: text up to 2000 characters")
+    scope = (scope or "").strip() or None
+    claim_type = b.get("claim_type")
+    if conclusion:
+        if not bound.get("commission"):
+            raise Bad("a conclusion is commissioned research: name the commission it concludes (ordinary settlements "
+                      "don't need one)")
+        if claim_type not in CLAIM_TYPES:
+            raise Bad(f"claim_type: what the conclusion asserts, one of {CLAIM_TYPES}: formal (a mathematical statement: "
+                      "proof plus independent review), interpretive (an account of the phenomena Cascade describes: "
+                      "independent draws plus independent review), or both")
+    line = chain(bound["commission"]) if bound.get("commission") else []
+    given = [e for e in (b.get("_evidence") or []) if isinstance(e, dict)]
+    ev = [e for e in given if e.get("commission") in line and e.get("kind") in ("closed-draw", "sealed-examination")
+          and not e.get("rejected")]
+    rev = revision_of(fm, body)
+    origin = creator_commission(rid)
+    own = set(line) | ({origin} if origin else set())
+    at_rev = [r for r in reviews_of(rid) if r.get("revision") == rev]
+    independent = [r for r in at_rev if r.get("commission") not in own]
+    fails = [r["review_id"] for r in independent if r.get("verdict") == "fails"]
+    good = [r for r in independent if r.get("verdict") in ("stands", "narrowed")]
+    if conclusion:
+        missing = []
+        if not scope:
+            missing.append("scope: state the scope of the conclusion")
+        if claim_type in ("formal", "both") and not (fm.get("grade") == "formal" and fm.get("lean")):
+            missing.append("formal: the record must be graded formal with its Lean declarations (Lean establishing "
+                           "the claim as stated); a proof of something narrower is a different record")
+        if claim_type in ("interpretive", "both") and not ev:
+            missing.append(f"evidence: at least one completed bank draw or concluded sealed examination under "
+                           f"{bound['commission']}" + (f" (or {', '.join(line[1:])}, which it continues)" if line[1:] else "")
+                           + "; name its request id in `evidence`" +
+                           (f"; given but not qualifying: {[e.get('request_id') for e in given]}" if given else ""))
+        if fails:
+            missing.append(f"reviews: {fails} found that it fails at this revision")
+        if not good:
+            stale = len(reviews_of(rid)) - len(at_rev)
+            missing.append("review: at least one review (research_review, verdict stands or narrowed) from a "
+                           f"commission other than {sorted(own)}, made at the current revision {rev}"
+                           + (f"; {stale} earlier review(s) were of an earlier revision" if stale else ""))
+        if missing:
+            raise Bad("not concluded: a conclusion needs " + "; ".join(missing) + ". To record that the question "
+                      "is answered, superseded or refuted without claiming a conclusion, settle without "
+                      "conclusion=true")
+    out = {"as": "conclusion" if conclusion else "settled", "revision": rev, "commission": bound["commission"],
+           "participant_id": bound["participant_id"], "at": now(),
+           **({"claim_type": claim_type} if conclusion else {}),
+           **({"via": "informal", "context": bound.get("context")} if not bound.get("commission") else {}),
+           # independently examined: an independent review that stands, and the evidence the claim calls for
+           "examined": bool(good) and not fails and (bool(ev) or (claim_type == "formal" or not conclusion)
+                                                     and fm.get("grade") == "formal" and bool(fm.get("lean")))}
+    if scope:
+        out["scope"] = scope
+    if ev:
+        out["evidence"] = [{k: e.get(k) for k in ("request_id", "kind", "commission")} for e in ev]
+    if given and len(ev) < len(given):
+        out["evidence_not_counted"] = [e.get("request_id") for e in given if e not in ev]
+    if good:
+        out["reviews"] = [r["review_id"] for r in good]
+    if fails:
+        out["reviews_failing"] = fails
+    return out
+
+
+def withdraw_if_revised(fm, body, before, what):
+    """A revision after settlement: a conclusion is withdrawn (the record reopens, saying why); an ordinary
+    settlement stays settled and is marked as revised since, so its reviews are seen to be of an earlier revision."""
+    if fm.get("state") != "settled" or revision_of(fm, body) == before:
+        return None
+    res = fm.get("resolution") if isinstance(fm.get("resolution"), dict) else {}
+    why = f"revised after settlement ({what}); its reviews were of revision {before}"
+    if res.get("as") == "conclusion":
+        fm["state"] = "open"
+        fm.pop("settled_by", None)
+        fm["resolution"] = {"withdrawn": True, "at": now(), "why": why, "was": "conclusion"}
+        return "conclusion withdrawn: " + why
+    fm["resolution"] = dict(res, revised_since={"at": now(), "why": why})
+    return None
+
+
+# ----------------------------------------------------------------------------------------------- commissions
+# A commission's thread in the lab: research/commissions/<ID>/ holds commission.yaml (identity, phase, state,
+# participants), COMMISSION.md (the text), HANDOFF.md (the lead's handoff, updated in place; git keeps every version),
+# returns/<NNN>-<participant>-<request id>.md (filed reports, never edited after filing) and reads.yaml (who read
+# which return, which later commission took it up). IDs are B{book}-{A|B}{index}: the letter is the phase.
+COMS = "research/commissions"
+# B3-A14 (ChatGPT also writes B3-A-14): a book, its phase (A or B) and an index. CE-01: an engineering commission
+# (infrastructure work; no book, no phase skill), also written CE01.
+CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|CE-?(\d{2,3}))$")
+ROLE_RE = re.compile(r"^[a-z][a-z-]{1,30}$")
+PART_RE = re.compile(r"^(?:lead|[a-z][a-z-]{1,30}-\d{1,3})$")
+PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer", "E": None}
+COM_STATES = ("open", "stopped", "closed")
+
+
+def _cid(b, k="commission"):
+    v = b.get(k)
+    m = CID_RE.match(v or "") if isinstance(v, str) else None
+    if not m:
+        raise Bad(f"{k}: a commission number B{{book}}-{{A|B}}{{index}}, e.g. B3-A14 or B3-A-14, or an engineering "
+                  f"commission CE-{{index}}, e.g. CE-01 (got {v!r:.60})")
+    if m.group(4):
+        return f"CE-{m.group(4)}", m                          # one canonical form: CE-01
+    return f"B{m.group(1)}-{m.group(2)}{m.group(3)}", m      # one canonical form: B3-A14
+
+
+def _cdir(cid):
+    return REPO / COMS / cid
+
+
+def _cload(cid):
+    f = _cdir(cid) / "commission.yaml"
+    if not f.exists():
+        raise Missing(f"commission {cid} is not open in the lab (commission_open first)")
+    return yaml.safe_load(f.read_text())
+
+
+def _csave(c):
+    d = _cdir(c["id"]); d.mkdir(parents=True, exist_ok=True)
+    atomic(d / "commission.yaml", yaml.safe_dump(c, sort_keys=False, allow_unicode=True))
+
+
+def _ccommit(cid, op, title, who):
+    git("add", "-A", COMS)
+    if git("diff", "--cached", "--quiet", check=False).returncode == 0:
+        return {"committed": False}
+    git("-c", f"user.name={who} via CascadeResearch", "-c", "user.email=cascade-research@users.noreply.github.com",
+        "commit", "-q", "-m", f"commission {op}: {cid} — {title}"[:200] +
+        f"\n\nCascade-Research-Op: commission_{op}\nCascade-Research-Commission: {cid}\nCascade-Research-Principal: {who}")
+    out = {"committed": True, "commit": head()}
+    if REMOTE:
+        out["push"] = remote_sync()
+    return out
+
+
+def _writable(c, op):
+    if c["state"] == "closed":
+        raise Bad(f"commission {c['id']} is closed; nothing more can be written to it")
+    if c["state"] == "stopped" and op not in ("handoff", "return"):
+        raise Bad(f"commission {c['id']} is stopped ({c.get('stopped_reason', '')[:200]}): only the handoff and "
+                  "filed returns may be written; start the continuing commission for anything else")
+
+
+def _participant(c, b, k="participant_id"):
+    v = b.get(k)
+    if not isinstance(v, str) or not PART_RE.match(v):
+        raise Bad(f"{k}: an issued participant id such as lead or critic-2 (got {v!r:.60}); a lead issues one with "
+                  "participant_issue")
+    if v not in {p["id"] for p in c["participants"]}:
+        raise Bad(f"{k}: {v} was not issued in commission {c['id']}; issued: "
+                  + ", ".join(p["id"] for p in c["participants"]))
+    return v
+
+
+LEAD_AFTER_STOP = ("handoff", "return")      # what a stopped commission still accepts from its lead
+
+
+# Writes that preserve ideas work without a commission (the Owner, 4 Dec): a conversation that produces something
+# worth remembering shouldn't need a commission, a participant or a handoff. They are stamped with the authenticated
+# connection, the time and an optional one-line context instead. Writes whose integrity depends on independence
+# (bank evidence, reviews, conclusions, library reviews and assessments, publishing) still need a commission.
+INFORMAL_OPS = {"create", "relate", "maintain", "settle",
+                "workspace_create", "file_write", "workspace_sync", "workspace_retire",
+                "bank_open", "bank_find", "bank_note", "bank_add", "bank_flag",
+                "library_register:source", "library_register:card", "library_register:question"}
+
+
+def bind(b, op):
+    """Commissioned writes name an open commission and a participant issued in it (design #79, step 3). A stopped
+    commission refuses its lead's calls, except the handoff and returns; specialists already running finish their
+    work and file. A closed commission refuses everything. The Owner's own connection may write as participant
+    `owner` under any open commission.
+    Without a commission, an op in INFORMAL_OPS is an informal write: binding role `informal`, provenance from the
+    connection. Returns the binding: commission (None if informal), participant, role and the commission's state."""
+    if b.get("commission") in (None, ""):
+        if op in INFORMAL_OPS:
+            if b.get("participant_id") not in (None, ""):
+                raise Bad("participant_id belongs to a commission: give the commission too, or leave both out for "
+                          "informal work")
+            ctx = b.get("context")
+            if ctx is not None and (not isinstance(ctx, str) or len(ctx) > 200):
+                raise Bad("context: one line, up to 200 characters (e.g. 'conversation with Will about state')")
+            return {"commission": None, "participant_id": None, "role": "informal", "state": None,
+                    "context": (ctx or "").strip() or None}
+        raise Bad("commission: required for this write (the commission number, e.g. B3-A14, from the launch prompt "
+                  "or the lead): bank evidence, reviews, conclusions and publishing belong to a commission. Recording "
+                  "ideas, sources and exploratory work doesn't need one")
+    cid, _ = _cid(b)
+    c = _cload(cid)
+    if b.get("participant_id") in (None, ""):
+        raise Bad("participant_id: required on every call that writes: lead, or the id the lead issued you with "
+                  "participant_issue (e.g. critic-2)")
+    if b.get("participant_id") == "owner":
+        if b.get("owner") is not True:          # the gateway asserts it from the connection (design #79 §1)
+            raise Bad("participant_id owner: only the Owner's own connection (issued with --owner) writes as owner")
+        part, role = "owner", "owner"
+    else:
+        part = _participant(c, b)
+        role = next(p["role"] for p in c["participants"] if p["id"] == part)
+    if c["state"] == "closed":
+        raise Bad(f"commission {cid} is closed; nothing more can be written under it")
+    if c["state"] == "stopped" and part == "lead" and op not in LEAD_AFTER_STOP:
+        raise Bad(f"commission {cid} is stopped ({c.get('stopped_reason', '')[:200]}): its lead may only post the "
+                  "handoff and file returns; running specialists finish and file theirs; anything new belongs to the "
+                  "continuing commission")
+    return {"commission": cid, "participant_id": part, "role": role, "state": c["state"]}
+
+
+def commission_check(b):
+    """The gateway's check before a bank, library or workspace write (no write here)."""
+    op = b.get("op")
+    if not isinstance(op, str) or not re.match(r"^[a-z_]{2,40}(?::[a-z_]{2,20})?$", op):
+        raise Bad("op: the operation being checked")
+    return bind(b, op)
+
+
+def commission_open(b):
+    who = principal(b)
+    cid, m = _cid(b, "commission")
+    text = _text(b, "text", 60000)
+    title = _text(b, "title", 200, required=False) or title_of(text) or cid
+    cont = b.get("continues")
+    if cont is not None:
+        cont, _ = _cid(b, "continues")
+        _cload(cont)
+
+    def run():
+        if (_cdir(cid) / "commission.yaml").exists():
+            raise Conflict(f"commission {cid} is already open in the lab")
+        book, phase = (None, "E") if m.group(4) else (int(m.group(1)), m.group(2))
+        c = {"id": cid, "book": book, "phase": phase, "phase_skill": PHASE_SKILL[phase], "title": title,
+             "state": "open", "continues": cont, "opened_by": who, "opened_at": now(),
+             "participants": [{"id": "lead", "role": "lead", "issued_at": now(), "issued_by": who}]}
+        _csave(c)
+        atomic(_cdir(cid) / "COMMISSION.md", text.rstrip() + "\n")
+        return {"commission": cid, "phase": phase, "phase_skill": PHASE_SKILL[phase], "continues": cont,
+                **_ccommit(cid, "open", title, who)}
+    return idempotent("commission_open", b, run)
+
+
+def participant_issue(b):
+    who = principal(b)
+    cid, _ = _cid(b)
+    role = b.get("role")
+    if not isinstance(role, str) or not ROLE_RE.match(role) or role == "lead":
+        raise Bad("role: the specialist's type in lowercase, e.g. critic, formalizer, banker, librarian, archivist")
+
+    def run():
+        c = _cload(cid); _writable(c, "participant")
+        n = 1 + sum(1 for p in c["participants"] if p["role"] == role)
+        pid = f"{role}-{n}"
+        c["participants"].append({"id": pid, "role": role, "issued_at": now(), "issued_by": who,
+                                  "purpose": (b.get("purpose") or "")[:300]})
+        _csave(c)
+        return {"commission": cid, "participant_id": pid, **_ccommit(cid, "participant", pid, who)}
+    return idempotent("participant_issue", b, run)
+
+
+def handoff_post(b):
+    who = principal(b)
+    cid, _ = _cid(b)
+    text = _text(b, "text", 100000)
+
+    def run():
+        c = _cload(cid); _writable(c, "handoff"); part = _participant(c, b)
+        hdr = f"<!-- handoff for {cid}, posted {now()} by {part} ({who}); earlier versions: git history -->\n"
+        atomic(_cdir(cid) / "HANDOFF.md", hdr + text.rstrip() + "\n")
+        return {"commission": cid, **_ccommit(cid, "handoff", f"handoff by {part}", who)}
+    return idempotent("handoff_post", b, run)
+
+
+def _returns(cid):
+    d = _cdir(cid) / "returns"
+    return sorted(d.glob("*.md")) if d.exists() else []
+
+
+def _reads(cid):
+    f = _cdir(cid) / "reads.yaml"
+    return yaml.safe_load(f.read_text()) or {} if f.exists() else {}
+
+
+def return_file(b):
+    who = principal(b)
+    cid, _ = _cid(b)
+    text = _text(b, "text", 200000)
+    rq = b.get("report_request_id")
+    if not isinstance(rq, str) or not REQ_RE.match(rq):
+        raise Bad("report_request_id: the request id of the work being reported, 6-64 characters of [A-Za-z0-9._-], "
+                  "starting with a letter")
+
+    def run():
+        c = _cload(cid); _writable(c, "return"); part = _participant(c, b)
+        for f in _returns(cid):
+            if f.name.split("-", 1)[1] == f"{part}-{rq}.md":
+                raise Conflict(f"a return for {part} / {rq} was already filed as {f.stem}; returns are never edited")
+        n = len(_returns(cid)) + 1
+        rid = f"{n:03d}-{part}-{rq}"
+        fm = {"commission": cid, "return_id": rid, "participant_id": part, "report_request_id": rq,
+              "filed_at": now(), "filed_by": who, "compacted": bool(b.get("compacted"))}
+        (_cdir(cid) / "returns").mkdir(parents=True, exist_ok=True)
+        head = yaml.safe_dump(fm, sort_keys=False, allow_unicode=True)   # not render(): that keeps record fields only
+        atomic(_cdir(cid) / "returns" / f"{rid}.md", f"---\n{head}---\n\n{text.strip()}\n")
+        return {"commission": cid, "return_id": rid, **_ccommit(cid, "return", rid, who)}
+    return idempotent("return_file", b, run)
+
+
+def return_mark(b):
+    """Mark returns read by a participant of this or a later commission, or taken up by a later commission."""
+    who = principal(b)
+    cid, _ = _cid(b)
+    ids = b.get("return_ids")
+    if not isinstance(ids, list) or not ids or not all(isinstance(x, str) for x in ids):
+        raise Bad("return_ids: a list of return ids from commission_status")
+    by, _ = _cid(b, "by_commission")
+    taken = bool(b.get("taken_up"))
+    bind({"commission": by, "participant_id": b.get("participant_id") or "lead"}, "read")
+
+    def run():
+        c = _cload(cid); later = _cload(by)
+        if taken and by == cid:
+            raise Bad("by_commission: a return is taken up by a LATER commission, not its own")
+        known = {f.stem for f in _returns(cid)}
+        bad = [x for x in ids if x not in known]
+        if bad:
+            raise Missing(f"return_ids: not filed in {cid}: {bad[:5]}")
+        r = _reads(cid)
+        for x in ids:
+            e = r.setdefault(x, {"read_by": [], "taken_up_by": None})
+            if by not in e["read_by"]:
+                e["read_by"].append(by)
+            if taken:
+                if e["taken_up_by"] and e["taken_up_by"] != by:
+                    raise Conflict(f"{x} was already taken up by {e['taken_up_by']}")
+                e["taken_up_by"] = by
+        atomic(_cdir(cid) / "reads.yaml", yaml.safe_dump(r, sort_keys=True))
+        return {"commission": cid, "marked": ids, "by_commission": by, "taken_up": taken,
+                **_ccommit(cid, "read", f"{len(ids)} returns by {by}", who)}
+    return idempotent("return_mark", b, run)
+
+
+def commission_status(b):
+    cid, _ = _cid(b)
+    c = _cload(cid)
+    reads = _reads(cid)
+    rets = []
+    for f in _returns(cid):
+        fm, body = parse(f.read_text(), f.name)
+        if not fm.get("participant_id"):      # filed before 4 Dec 05:40 UTC: metadata was dropped; recover, don't edit
+            m = re.match(r"^\d{3}-((?:lead|[a-z][a-z-]{1,30}-\d{1,3}))-(.+)$", f.stem)
+            first = git("log", "--diff-filter=A", "--format=%aI|%an", "--", str(f.relative_to(REPO)), check=False).stdout.strip().splitlines()
+            when, by = (first[-1].split("|", 1) + [None])[:2] if first else (None, None)
+            fm = dict(fm, participant_id=m.group(1) if m else None, report_request_id=m.group(2) if m else None,
+                      filed_at=when, filed_by=(by or "").replace(" via CascadeResearch", "") or None,
+                      metadata="recovered from the return id and the git history")
+        e = reads.get(f.stem, {})
+        rets.append({"return_id": f.stem, "participant_id": fm.get("participant_id"), "filed_at": fm.get("filed_at"),
+                     "report_request_id": fm.get("report_request_id"), "compacted": fm.get("compacted", False),
+                     "read_by": e.get("read_by", []), "taken_up_by": e.get("taken_up_by"),
+                     "unread": not e.get("read_by"), **({"metadata": fm["metadata"]} if fm.get("metadata") else {}),
+                     **({"text": body} if b.get("include_text") else {"chars": len(body)})})
+    rets.sort(key=lambda r: (not r["unread"], r["return_id"]))
+    h = _cdir(cid) / "HANDOFF.md"
+    out = {"commission": c, "handoff": h.read_text() if h.exists() else None,
+           "returns": rets, "unread": sum(r["unread"] for r in rets),
+           "continued_by": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml")
+                                  if (yaml.safe_load(x.read_text()) or {}).get("continues") == cid)}
+    if b.get("include_text") is not True:
+        out["note"] = "returns are listed without their text; pass include_text=true to read them"
+    if c.get("continues"):
+        prev = commission_status({"commission": c["continues"], "include_text": b.get("include_text")})
+        out["predecessor"] = {"commission": c["continues"], "handoff": prev["handoff"],
+                              "unread_returns": [r for r in prev["returns"] if not r["taken_up_by"]]}
+    return out
+
+
+TRANSCRIPTS = ROOT / "transcripts"       # outside the record repository: never committed, never pushed (backed up)
+
+
+def commission_transcript(b):
+    """A compacted session's transcript, kept on the server only: it can hold reader packets, so it never enters the
+    record repository. Readable by the Owner on the server (cascade-admin commission transcripts ID)."""
+    import gzip
+    who = principal(b)
+    cid, _ = _cid(b)
+    _cload(cid)
+    t = b.get("transcript")
+    if t is None and isinstance(b.get("transcript_gz_b64"), str):
+        import base64
+        try:
+            t = gzip.decompress(base64.b64decode(b["transcript_gz_b64"])).decode("utf-8", errors="replace")
+        except (ValueError, OSError):
+            raise Bad("transcript_gz_b64: not base64 of gzip")
+    if not isinstance(t, str) or not t:
+        raise Bad("transcript: required (the session's JSONL transcript)")
+    if len(t) > 50_000_000:
+        raise Bad("transcript: at most 50 MB")
+    sid = re.sub(r"[^A-Za-z0-9_.-]", "_", str(b.get("session_id") or "unknown"))[:80]
+    aid = re.sub(r"[^A-Za-z0-9_.-]", "_", str(b.get("agent_id") or ""))[:80]
+    d = TRANSCRIPTS / cid
+    d.mkdir(parents=True, exist_ok=True)
+    name = f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{sid}{'-' + aid if aid else ''}.jsonl.gz"
+    with gzip.open(d / name, "wt", encoding="utf-8") as f:
+        f.write(t)
+    meta = {"commission": cid, "file": name, "session_id": sid, "agent_id": aid or None,
+            "participant_id": b.get("participant_id"), "trigger": b.get("trigger"), "filed_by": who, "filed_at": now(),
+            "truncated_head_chars": b.get("truncated_head_chars") or 0,
+            "chars": len(t)}
+    with open(d / "index.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(meta) + "\n")
+    return {"commission": cid, "transcript": name, "stored": "server only (not in the record repository)"}
+
+
+def commission_state(b):
+    """stop (the lead's session ended, e.g. compaction): only handoff and returns may be written; close (Owner):
+    nothing more; reopen (Owner) with a reason."""
+    who = principal(b)
+    cid, _ = _cid(b)
+    to = b.get("state")
+    if to not in COM_STATES:
+        raise Bad("state: open, stopped or closed")
+    reason = _text(b, "reason", 1000)
+
+    def run():
+        c = _cload(cid)
+        if c["state"] == "closed" and to != "closed" and not b.get("owner"):
+            raise Bad("a closed commission is reopened only by the Owner")
+        c.update(state=to, **{f"{to}_reason": reason, f"{to}_at": now(), f"{to}_by": who})
+        _csave(c)
+        return {"commission": cid, "state": to, **_ccommit(cid, to, reason[:80], who)}
+    return idempotent("commission_state", b, run)
+
+
+# ----------------------------------------------------------------------------------------------- server
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "cascade-research/1"
+
+    def log_message(self, fmt, *a):
+        sys.stderr.write("research %s\n" % (fmt % a))
+
+    def reply(self, code, obj):
+        raw = json.dumps(obj, ensure_ascii=False, default=str).encode()
+        self.send_response(code); self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw))); self.end_headers(); self.wfile.write(raw)
+
+    def handle_one(self, fn):
+        try:
+            with LOCK:
+                self.reply(200, {"ok": True, **fn()})
+        except Bad as e:
+            self.reply(e.code, {"ok": False, "error": str(e)})
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            self.reply(500, {"ok": False, "error": f"internal error: {type(e).__name__}"})
+
+    def body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > (60_000_000 if self.path == "/commission/transcript" else 200_000):
+            raise Bad("request too large")
+        b = json.loads(self.rfile.read(n) or b"{}")
+        if not isinstance(b, dict):
+            raise Bad("body must be a JSON object")
+        return b
+
+    def do_GET(self):
+        r = {"/status": status, "/schema": schema}.get(self.path)
+        return self.handle_one(r) if r else self.reply(404, {"ok": False, "error": "not found"})
+
+    def do_POST(self):
+        try:
+            b = self.body()
+        except (ValueError, Bad) as e:
+            return self.reply(400, {"ok": False, "error": str(e)})
+        routes = {
+            "/search": lambda: search(b), "/get": lambda: get(b),
+            "/on": lambda: on(b.get("concept"), limit=b.get("limit"), depth=b.get("depth") or "orient",
+                              offset=b.get("offset") or 0, budget=b.get("budget")),
+            "/history": lambda: history(b.get("id", ""), depth=b.get("depth", 2)),
+            "/view": lambda: {"name": b.get("name"), "markdown": view(b.get("name"), book=b.get("book"),
+                                                                       author=b.get("author"), concept=b.get("concept"),
+                                                                       record=b.get("id"))},
+            "/validate": lambda: validate(b), "/create": lambda: create(b), "/relate": lambda: relate(b),
+            "/maintain": lambda: maintain(b), "/settle": lambda: settle(b), "/review": lambda: review(b),
+            "/sync": lambda: remote_sync(push=b.get("push", True)), "/status": status, "/schema": schema,
+            "/commission/open": lambda: commission_open(b), "/commission/status": lambda: commission_status(b),
+            "/commission/participant": lambda: participant_issue(b), "/commission/handoff": lambda: handoff_post(b),
+            "/commission/return": lambda: return_file(b), "/commission/mark": lambda: return_mark(b),
+            "/commission/state": lambda: commission_state(b),
+            "/commission/check": lambda: commission_check(b),
+            "/commission/transcript": lambda: commission_transcript(b)}
+        if self.path in routes:
+            return self.handle_one(routes[self.path])
+        self.reply(404, {"ok": False, "error": "not found"})
+
+
+class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+    daemon_threads = True
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "serve"
+    if cmd == "init":
+        init_repo(); print(json.dumps(status(), indent=1, default=str)); return
+    if cmd == "validate":
+        errs = validate_all(); print("\n".join(errs) or "valid"); sys.exit(1 if errs else 0)
+    if cmd == "sync":
+        print(json.dumps(remote_sync(), indent=1)); return
+    if not (REPO / ".git").exists():
+        sys.exit(f"no record repository at {REPO} (run `init` first)")
+    ensure_skeleton()                      # FORMAT.md follows the deployed code
+    if os.path.exists(SOCK):
+        os.unlink(SOCK)
+    srv = Server(SOCK, Handler)
+    os.chmod(SOCK, 0o660)                  # group = cascade-researchclient via the unit's Group=
+    st = status()
+    print(f"cascade-research listening on {SOCK}; {st['records']} records at {st['head']}; "
+          f"remote {REMOTE or 'none'} ({BRANCH})", flush=True)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

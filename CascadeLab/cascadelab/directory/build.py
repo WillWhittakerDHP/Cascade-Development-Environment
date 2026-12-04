@@ -1,4 +1,4 @@
-"""Generate a source-bound directory of an assembly's mathematics (default: exact N).
+"""Generate a source-bound directory of an assembly's mathematics (default: the selected foundation, e.g. N-r2).
 
 What is generated, and from what (nothing is inferred or proposed here):
   decls.jsonl     one line per non-internal declaration under the assembly's library roots:
@@ -20,7 +20,10 @@ reference in `type_refs`/`value_refs` is a mechanical fact about the compiled te
 a formal theorem relating X and Y is a declaration you must open; a conceptual relationship is a human proposal
 (an inheritance trace with a status).  An import or a similar name is never an inheritance.
 
-The index lives OUTSIDE the canonical source tree (`$CASCADELAB_WORK/directory/<assembly>-<digest16>/`).
+The index lives OUTSIDE the canonical source tree (`$CASCADELAB_WORK/directory/<assembly>-<digest16>/`).  A
+foundation's own index is a `native` assembly named by its foundation id (N, N-r2, ...): indexes of different
+foundations never share a directory, and queries read the selected foundation's index only.  ("N" in the helper
+names below denotes whichever native foundation is selected.)
 """
 import hashlib
 import json
@@ -32,8 +35,8 @@ import tomllib
 import types
 from pathlib import Path
 
-from .. import LAB_ID, LEAN_COMMIT, N_ARCHIVE_SHA256, N_MANIFEST_SHA256
-from .. import env
+from .. import LAB_ID, LEAN_COMMIT
+from .. import env, foundation
 
 SCHEMA = "CASCADELAB-DIRECTORY-1"
 N_ROOTS = ["Cascade", "Inquiry", "Prep", "Reduce", "Ops", "Combined", "Form", "Organization", "BookI", "BookII", "Audit"]
@@ -57,6 +60,21 @@ def meta_digest(meta):
     return sha_bytes(json.dumps({k: v for k, v in meta.items() if k != "meta_sha256"}, sort_keys=True).encode())
 
 
+def native_ids():
+    """Assembly ids reserved for foundations' own (native) indexes: every registered foundation and the selected one."""
+    ids = {foundation.current()["id"], "N"}
+    fnd = foundation.resolver()
+    if fnd:
+        ids |= set(fnd.load(foundation.REPO)["foundations"])
+    return ids
+
+
+def is_native(meta):
+    """A foundation's own index (CascadeLab 1.1.0 marks it; a 1.0.0 index of id N is native too)."""
+    a = meta.get("assembly", {})
+    return a.get("kind") == "native" or (a.get("kind") is None and a.get("id") == "N")
+
+
 def directory_root():
     return env.work_dir() / "directory"
 
@@ -74,7 +92,7 @@ def manifest_map(n_root):
 def compiler_identity():
     b = env.lean_bin_dir()
     if not b:
-        raise SystemExit("no pinned Lean 4.35.0 found (run `bin/cascadelab up`)")
+        raise SystemExit(f"no pinned Lean {env.expected_lean()['version']} found (run `bin/cascadelab up`)")
     v = subprocess.run([str(b / "lean"), "--version"], capture_output=True, text=True).stdout.strip()
     g = subprocess.run([str(b / "lean"), "--githash"], capture_output=True, text=True).stdout.strip()
     return {"lean_version": v, "lean_commit": g}
@@ -205,21 +223,25 @@ def index_md_check(n_native, gen_docs, decls_declmap, graph, docslib):
 
 
 def build_n(n_root=None, out=None, force=False, register=True):
-    """Build the directory for N (or a repaired N with its own manifest).  Refuses if N's bytes do not verify."""
+    """Build the directory of the selected foundation.  Refuses if its bytes do not verify as that foundation."""
+    fc = foundation.current()
     n_root = Path(n_root) if n_root else env.n_root()
     v = env.verify_n(n_root)
     if not v["ok"]:
-        raise SystemExit(f"N at {n_root} does not verify against its manifest; no index is built from it")
+        raise SystemExit(f"{fc['id']} at {n_root} does not verify against its exact manifest; no index is built from it")
     man_sha = sha_file(n_root / "NATIVE_MANIFEST.sha256")
     mm = manifest_map(n_root)
     native, lean_dir = n_root / "NATIVE", n_root / "NATIVE" / "LEAN"
-    out = Path(out) if out else directory_root() / f"N-{man_sha[:16]}"
+    out = Path(out) if out else directory_root() / f"{fc['id']}-{man_sha[:16]}"
     if out.exists() and (out / "META.json").exists() and not force:
         return {"index": str(out), "status": "exists (use --force to regenerate)"}
     comp = compiler_identity()
-    lp = lean_path(lean_dir)
+    # Source text comes from the verified scratch copy; compiled modules from where they were built: the scratch
+    # project, or (inside a research-server job) the server's compiled build of this same foundation.
+    compiled = env.server_build() or lean_dir
+    lp = lean_path(compiled)
     mods_toml = tomllib.loads((lean_dir / "META" / "modules.toml").read_text())
-    built = [m for m in mods_toml if Path(lean_dir, ".lake", "build", "lib", "lean", *m.split(".")).with_suffix(".olean").exists()]
+    built = [m for m in mods_toml if Path(compiled, ".lake", "build", "lib", "lean", *m.split(".")).with_suffix(".olean").exists()]
     not_built = [m for m in mods_toml if m not in built]
     importable = [m for m in built if m not in EXE_ROOTS_EXCLUDED]
     docslib = exec_verified(native / "tools" / "docslib.py", mm["tools/docslib.py"], "n_docslib")
@@ -259,12 +281,12 @@ def build_n(n_root=None, out=None, force=False, register=True):
              "libraries": [{"name": x["name"], "roots": x.get("roots"), "globs": x.get("globs")} for x in lake.get("lean_lib", [])],
              "lab_instruments": [{"name": c["name"], "entry": c["entry"], "lean_boundary": c["lean_boundary"]}
                                  for c in CAPABILITIES if c["lean_boundary"] not in ("-", "none")]}
-    meta = {"schema": SCHEMA, "assembly": {"id": "N", "status": "canonical",
-                                           "label": "Cascade Books I and II, canonical Version N"},
-            "source": {"native_manifest_sha256": man_sha, "files": v["checked"],
-                       "archive_sha256": N_ARCHIVE_SHA256 if man_sha == N_MANIFEST_SHA256 else None,
-                       "note": None if man_sha == N_MANIFEST_SHA256 else "not the locked N manifest: a different (e.g. repaired) N"},
-            "compiler": comp, "compiler_matches_lab_pin": comp["lean_commit"] == LEAN_COMMIT,
+    meta = {"schema": SCHEMA, "assembly": {"id": fc["id"], "kind": "native",
+                                           "status": "adopted" if fc.get("is_adopted") else "canonical",
+                                           "standing": fc.get("standing"), "label": fc["label"]},
+            "source": {"foundation": fc["id"], "native_manifest_sha256": man_sha, "files": v["checked"],
+                       "archive_sha256": fc["archive_sha256"], "receipt": fc.get("receipt")},
+            "compiler": comp, "compiler_matches_lab_pin": comp["lean_commit"] == env.expected_lean()["commit"],
             "packages": pins(lean_dir), "lake_manifest_sha256": sha_file(lean_dir / "lake-manifest.json"),
             "generators": {"declmap": {"path": "NATIVE/LEAN/scripts/DeclMap.lean", "sha256": mm["LEAN/scripts/DeclMap.lean"]},
                            "modules_toml": {"path": "NATIVE/LEAN/META/modules.toml", "sha256": mm["LEAN/META/modules.toml"]},
@@ -312,8 +334,8 @@ def build_assembly(assembly_id, status, source_root, modules, roots, olean_dir, 
     `modules`: its module names; `olean_dir`: where their .olean files are; sources: `source_root/<Module>.lean`."""
     if status not in ("canonical", "provisional"):
         raise SystemExit("status must be canonical or provisional")
-    if assembly_id == "N":
-        raise SystemExit("assembly id N is reserved for the canonical books")
+    if assembly_id in native_ids():
+        raise SystemExit(f"assembly id {assembly_id} is reserved for a foundation's own index")
     source_root = Path(source_root).resolve()
     files = [source_root / (m.replace(".", "/") + ".lean") for m in modules]
     missing = [str(f) for f in files if not f.exists()]
@@ -323,11 +345,11 @@ def build_assembly(assembly_id, status, source_root, modules, roots, olean_dir, 
     n_root = env.n_root()
     nv = env.verify_n(n_root)
     if not nv["ok"]:
-        raise SystemExit("the N this assembly builds on does not verify")
+        raise SystemExit(f"the foundation this assembly builds on ({foundation.current()['id']}) does not verify")
     out = Path(out) if out else directory_root() / f"{assembly_id}-{sid[:16]}"
     if out.exists() and (out / "META.json").exists() and not force:
         return {"index": str(out), "status": "exists (use --force to regenerate)"}
-    lp = lean_path(n_root / "NATIVE" / "LEAN", extra=[olean_dir])
+    lp = lean_path(env.server_build() or n_root / "NATIVE" / "LEAN", extra=[olean_dir])
     with tempfile.TemporaryDirectory() as td:
         tr, graph, trace_src_sha = run_trace(modules, roots, lp, td)
     rowsha = dict(rows)
@@ -343,12 +365,13 @@ def build_assembly(assembly_id, status, source_root, modules, roots, olean_dir, 
                        "source_sha256": rowsha.get(m.replace(".", "/") + ".lean")} for m in modules}
     meta = {"schema": SCHEMA, "assembly": {"id": assembly_id, "status": status, "label": label or assembly_id},
             "source": {"tree_sha256": sid, "root_hint": source_root.name, "files": rows, "modules": modules},
-            "builds_on": {"native_manifest_sha256": sha_file(n_root / "NATIVE_MANIFEST.sha256")},
+            "builds_on": {"foundation": foundation.current()["id"],
+                          "native_manifest_sha256": sha_file(n_root / "NATIVE_MANIFEST.sha256")},
             "compiler": compiler_identity(), "packages": pins(n_root / "NATIVE" / "LEAN"),
             "lake_manifest_sha256": sha_file(n_root / "NATIVE" / "LEAN" / "lake-manifest.json"),
             "generators": {"lab_trace_lean_sha256": trace_src_sha, "lab_trace_body_sha256": sha_file(BODY), "lab": LAB_ID},
             "coverage": {"declarations": len(decls), "roots": roots,
-                         "references": "DIRECT constants of type and value/proof term; see N index META"}}
+                         "references": "DIRECT constants of type and value/proof term; see the foundation index META"}}
     out.mkdir(parents=True, exist_ok=True)
     files = {"decls.jsonl": "".join(json.dumps(decls[n], ensure_ascii=False) + "\n" for n in sorted(decls)),
              "modules.json": json.dumps(modules_out, indent=0), "citations.jsonl": "", "entrypoints.json": "{}"}

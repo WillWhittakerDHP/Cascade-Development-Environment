@@ -1,0 +1,10 @@
+[Unit]
+Description=Cascade backup restore drill, weekly
+
+[Timer]
+OnCalendar=Sun *-*-* 09:43:00
+RandomizedDelaySec=900
+Persistent=true
+
+[Install]
+WantedBy=timers.target

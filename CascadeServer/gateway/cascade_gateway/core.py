@@ -8,7 +8,7 @@ gateway execute it.
 """
 from __future__ import annotations
 
-import asyncio, hashlib, hmac, json, os, re, secrets, shutil, stat, subprocess, time, uuid
+import asyncio, hashlib, hmac, json, os, re, secrets, shutil, socket, stat, subprocess, time, uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -26,12 +26,44 @@ REPO_URL = os.environ.get("CASCADE_REPO_URL", "https://github.com/WillWhittakerD
 PROTECTED_BRANCHES = {"main"}
 WS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
 BRANCH_RE = re.compile(r"^(?!.*\.\.)(?!/)[A-Za-z0-9._/-]{1,120}(?<!/)$")
-SCOPES = ("research", "bank", "admin")
+# Permissions, separately grantable (tokens and OAuth). `research` is shorthand for the first four.
+SCOPES = ("inspect", "source", "experiment", "lean", "bank", "memory", "library", "lessons", "ops", "admin", "research")
+RESEARCH = {"inspect", "source", "experiment", "lean"}
+SCOPE_DESCRIPTIONS = {
+    "inspect": "search and inspect Cascade and Mathlib declarations, dependencies and versions (read-only)",
+    "source": "read Cascade source and exposition of registered releases and historical versions (read-only)",
+    "experiment": "run CascadeLab instruments and Python experiments in sandboxed workspaces",
+    "lean": "create workspaces, write files, elaborate Lean, use Lean Beam, publish branches",
+    "bank": "draw from, open, add to and annotate the living case bank",
+    "library": "search, read and register in CascadeLibrary: sources, extraction cards, formalizations, bridges",
+    "memory": "search, read and contribute to the research memory (hypotheses, findings, questions, objections, "
+              "opportunities and their relations)",
+    "lessons": "issue and revoke lesson invitations and read readers' feedback (the Owner's)",
+    "ops": "server operations: deploy merged commits, run e2e, health, the deploy log, reconcile (issued only by "
+           "cascade-admin: a token, or a connect code made with --ops; never offered on the approval page)",
+    "admin": "server administration (never granted through OAuth)",
+}
 MAX_FILE = 2_000_000
 PROTECTED_MARKERS = (b"CASCADELAB-READER-PACKET-1", b"CASCADELAB-BANK-SNAPSHOT-1", b"Cascade_Gen9_Case_Bank_Companion")
 
 
-class GatewayError(Exception):
+try:  # tool failures must reach the agent with their text; the MCP SDK hides any other exception's message
+    from mcp.server.mcpserver.exceptions import ToolError as _ToolBase
+except ImportError:  # pragma: no cover - CLI-only installs
+    _ToolBase = Exception
+
+
+# One rule for every request id the lab takes (bank, research memory, library, commissions), stated once here and
+# appended to every tool that takes one (app.document_request_ids). The services enforce the same pattern.
+REQUEST_ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
+REQUEST_ID_RULE = ("Request ids (`request_id`, and a draw's id wherever one is named: `batch`, `report_request_id`, "
+                   "`evidence`): 6-64 characters of [A-Za-z0-9._-], starting with a letter, e.g. "
+                   "b3a14-critic-001. Optional `request_id`s are generated when omitted and returned; retrying with "
+                   "the same id after an interruption never repeats the write, and reusing an id for a different "
+                   "call is refused.")
+
+
+class GatewayError(_ToolBase):
     status = 400
 
 
@@ -67,16 +99,24 @@ def load_tokens():
     return json.loads(p.read_text()) if p.exists() else {}
 
 
-def create_token(name: str, scopes: list[str]):
-    if not re.match(r"^[A-Za-z0-9._-]{1,48}$", name):
-        raise GatewayError("token name: 1-48 of [A-Za-z0-9._-]")
+def create_token(name: str, scopes: list[str], ttl: int | None = None, kind: str = "static", client_id=None,
+                 owner: bool = False):
+    """owner=True: an Owner token or connection (cascade-admin token create … --owner, connect-code --owner). Only
+    these (and admin tokens, which the Owner creates on the server) may do what is the Owner's alone over MCP, e.g.
+    research_maintain(mark_reviewed=true) and library delivery decisions."""
+    if not re.match(r"^[A-Za-z0-9._:-]{1,64}$", name):
+        raise GatewayError("token name: 1-64 of [A-Za-z0-9._:-]")
     if not scopes or any(s not in SCOPES for s in scopes):
         raise GatewayError(f"scopes must be from {SCOPES}")
     toks = load_tokens()
     tid = "t" + secrets.token_hex(4)
     secret = f"cgw_{tid}_{secrets.token_urlsafe(32)}"
     toks[tid] = {"name": name, "scopes": sorted(set(scopes)), "sha256": hashlib.sha256(secret.encode()).hexdigest(),
-                 "created_at": now(), "revoked_at": None}
+                 "created_at": now(), "revoked_at": None, "kind": kind, "client_id": client_id, "owner": bool(owner),
+                 "expires_at": (time.time() + ttl) if ttl else None}
+    if kind == "oauth":   # keep the store small: drop expired OAuth access tokens
+        toks = {k: v for k, v in toks.items() if not (v.get("kind") == "oauth" and v.get("expires_at")
+                                                      and v["expires_at"] < time.time() - 86400)}
     atomic_json(_tokens_path(), toks)
     os.chmod(_tokens_path(), 0o600)
     return tid, secret
@@ -95,6 +135,12 @@ class Principal:
     token_id: str
     name: str
     scopes: list
+    owner: bool = False
+
+    @property
+    def is_owner(self) -> bool:
+        """The Owner's own connection (issued with --owner) or an admin token (created by the Owner on the server)."""
+        return bool(self.owner) or "admin" in self.scopes
 
 
 def authenticate(header: str | None) -> Principal | None:
@@ -105,15 +151,23 @@ def authenticate(header: str | None) -> Principal | None:
     if not m:
         return None
     rec = load_tokens().get(m[1])
-    if not rec or rec.get("revoked_at"):
+    if not rec or rec.get("revoked_at") or (rec.get("expires_at") and rec["expires_at"] < time.time()):
         return None
     if not hmac.compare_digest(rec["sha256"], hashlib.sha256(secret.encode()).hexdigest()):
         return None
-    return Principal(m[1], rec["name"], rec["scopes"])
+    return Principal(m[1], rec["name"], rec["scopes"], bool(rec.get("owner")))
+
+
+def has(p: Principal, scope: str):
+    return scope in p.scopes or "admin" in p.scopes or (scope in RESEARCH and "research" in p.scopes)
 
 
 def require(p: Principal, scope: str):
-    if scope not in p.scopes and "admin" not in p.scopes:
+    if scope == "research":       # legacy callers: any research-side permission
+        if not any(has(p, s) for s in RESEARCH):
+            raise Forbidden("token lacks research permissions")
+        return
+    if not has(p, scope):
         raise Forbidden(f"token lacks the '{scope}' scope")
 
 
@@ -142,6 +196,45 @@ def foundation_identity(build_name: str):
     if not p.exists():
         raise NotFound(f"build {build_name} is not present on this server")
     return json.loads(p.read_text())
+
+
+def build_currency(m: dict) -> dict | None:
+    """Whether a workspace's pinned build is still the one ordinary work uses. None when it is (or for release
+    workspaces, whose toolchain is their branch's own); otherwise a notice for every tool result from that workspace.
+
+    Workspaces keep the build they were created on, so after an adoption a check in an older workspace still passes,
+    against the older build. This makes that visible; it changes nothing about what runs."""
+    if (m.get("kind") or "research") != "research" or not m.get("foundation"):
+        return None
+    try:
+        current = ordinary_build_name()
+        active = versions()["cascade"]["active_release"]
+    except Exception:
+        return None
+    if m["foundation"] == current:
+        return None
+    deliberate = m.get("pinned") == "explicit"
+    return {"current": False, "workspace_build": m["foundation"], "workspace_release": m.get("release"),
+            "ordinary_build": current, "active_release": active, "pinned": m.get("pinned") or "ordinary (at creation)",
+            "notice": (f"This workspace is pinned to {m['foundation']}; ordinary work now uses {current} "
+                       f"(release {active}). Results here are checked against {m['foundation']}, not the current "
+                       "build. " + ("It was created on that build on purpose; if that purpose still holds, ignore "
+                                    "this. Otherwise d" if deliberate else "D")
+                       + "on't extend it or port its files here: report them to your lead for the migration "
+                         "assistant, and continue in a workspace on the current build.")}
+
+
+def stamp_currency(ws: str, result):
+    """Add `build_currency` to a dict result from a workspace whose build is no longer the ordinary one."""
+    if not isinstance(result, dict):
+        return result
+    try:
+        cur = build_currency(get_ws(ws))
+    except (NotFound, GatewayError):
+        cur = None
+    if cur:
+        result["build_currency"] = cur
+    return result
 
 
 def foundations_summary():
@@ -191,8 +284,16 @@ def list_ws():
     out = []
     for p in sorted(d.glob("*.json")) if d.exists() else []:
         m = json.loads(p.read_text())
-        out.append({k: m.get(k) for k in ("ws", "branch", "release", "foundation", "build_id", "created_by", "created_at",
-                                          "last_used_at", "retired_at", "purpose")})
+        if m.get("system"):
+            continue
+        out.append({k: m.get(k) for k in ("ws", "kind", "branch", "release", "foundation", "build_id", "toolchain",
+                                          "created_by", "created_at", "last_used_at", "retired_at", "purpose",
+                                          "commission")})
+        out[-1]["kind"] = out[-1]["kind"] or "research"
+        cur = None if m.get("retired_at") else build_currency(m)
+        out[-1]["current_build"] = cur is None
+        if cur:
+            out[-1]["build_currency"] = cur
     return out
 
 
@@ -214,8 +315,9 @@ def job_cmd(*args):
 
 
 def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", branch: str | None = None,
-              release: str | None = None, build: str | None = None, purpose: str = ""):
-    require(principal, "research")
+              release: str | None = None, build: str | None = None, purpose: str = "", bound: dict | None = None):
+    if not (has(principal, "lean") or has(principal, "experiment")):
+        raise Forbidden("creating a workspace needs the 'lean' or 'experiment' scope")
     check_ws_id(ws)
     if ws_meta_path(ws).exists():
         raise GatewayError(f"workspace {ws} already exists")
@@ -252,7 +354,9 @@ def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", br
     m = {"ws": ws, "branch": branch, "base": base, "release": ident.get("release"), "foundation": fname,
          "build_id": ident["build_id"],
          "toolchain": ident["toolchain"]["elan"], "created_by": principal.name, "created_at": now(),
-         "last_used_at": now(), "purpose": purpose[:300], "head_at_creation": git(ws, "rev-parse", "HEAD").strip()}
+         "last_used_at": now(), "purpose": purpose[:300], "pinned": "explicit" if (build or release) else "ordinary",
+         "commission": (bound or {}).get("commission"), "created_by_participant": (bound or {}).get("participant_id"),
+         "head_at_creation": git(ws, "rev-parse", "HEAD").strip()}
     (STATE / "workspaces").mkdir(exist_ok=True)
     atomic_json(ws_meta_path(ws), m)
     return m
@@ -265,14 +369,16 @@ def touch_ws(ws):
     atomic_json(p, m)
 
 
-def retire_ws(principal, ws):
-    require(principal, "research")
+def retire_ws(principal, ws, bound: dict | None = None):
+    require(principal, "lean")
     m = get_ws(ws)
     BEAM.stop(ws)
     r = subprocess.run(job_cmd("ws-retire", ws), capture_output=True, text=True, timeout=120)
     if r.returncode:
         raise GatewayError(f"retire refused: {r.stderr[-400:]}")
     m["retired_at"] = now(); m["retired_by"] = principal.name
+    if bound:
+        m["retired_under"] = {"commission": bound["commission"], "participant_id": bound["participant_id"]}
     atomic_json(ws_meta_path(ws), m)
     return {"retired": ws, "note": "files kept under workspaces/.retired; unpublished work is not lost"}
 
@@ -414,9 +520,11 @@ def parse_json_tail(out: str):
 
 # ---------------------------------------------------------------------------------------------- publish
 
-def publish(principal, ws, message: str, push: bool = True):
-    require(principal, "research")
+def publish(principal, ws, message: str, push: bool = True, bound: dict | None = None):
+    require(principal, "lean")
     m = get_ws(ws)
+    if m.get("kind") == "release":       # its origin is Cascade; it pushes only through release_publish
+        raise GatewayError(f"{ws} is a release workspace (a Cascade checkout): publish it with release_publish")
     if not message or len(message) > 2000:
         raise GatewayError("a commit message (≤2000 chars) is required")
     git(ws, "add", "-A")
@@ -427,13 +535,15 @@ def publish(principal, ws, message: str, push: bool = True):
         p = WS_ROOT / ws / "repo" / rel
         if p.is_file() and not p.is_symlink():
             head = p.open("rb").read(1_000_000)
-            if any(mark in head for mark in PROTECTED_MARKERS):
+            if any(mark in head for mark in PROTECTED_MARKERS):   # the bank's own data files (snapshots, packets)
                 git(ws, "reset", "-q")
                 raise Forbidden(f"{rel} looks like protected case-bank material; it was not committed")
     author = f"{principal.name} via Cascade Lab <cascade-lab@users.noreply.github.com>"
     git(ws, "-c", f"user.name={principal.name} (Cascade Lab {ws})", "-c",
         "user.email=cascade-lab@users.noreply.github.com", "commit", "-q", f"--author={author}", "-m",
-        message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Foundation: {m['build_id']}")
+        message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Foundation: {m['build_id']}"
+        + (f"\nCascade-Lab-Commission: {bound['commission']}\nCascade-Lab-Participant: {bound['participant_id']}"
+           if bound else ""))
     head = git(ws, "rev-parse", "HEAD").strip()
     res = {"committed": True, "commit": head, "files": staged[:200], "branch": m["branch"]}
     if push:
@@ -457,7 +567,7 @@ def push_branch(ws, branch):
 
 
 def sync_from_remote(principal, ws):
-    require(principal, "research")
+    require(principal, "lean")
     m = get_ws(ws)
     git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{m['branch']}:refs/remotes/origin/{m['branch']}",
         check=False)
