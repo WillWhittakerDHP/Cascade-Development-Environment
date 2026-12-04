@@ -87,7 +87,11 @@ decl)
   pin=exp:8546faa9be8b9f79b3d6de5fb8cf73017e8df4bd
   path=COMMISSIONS/B3-A09/inquiry/LinearRecovery.lean
   name=B3A09.LinearRecovery.pbh_necessary
-  api inspect_experimental "{\"workspace\":\"$WA\",\"source\":\"$pin\",\"path\":\"$path\",\"name\":\"$name\"}" > /tmp/e2e-exp-decl.json
+  for attempt in $(seq 180); do
+    api inspect_experimental "{\"workspace\":\"$WA\",\"source\":\"$pin\",\"path\":\"$path\",\"name\":\"$name\"}" > /tmp/e2e-exp-decl.json
+    jqok 'd.get("result",{}).get("state") == "running"' < /tmp/e2e-exp-decl.json || break
+    sleep 10
+  done
   jqok 'd["ok"] and d["result"]["kind"] == "theorem" and d["result"]["name"] == "B3A09.LinearRecovery.pbh_necessary" and d["result"]["modules"][-1]["path"].endswith("/LinearRecovery.lean") and "sorryAx" not in d["result"]["axioms"]' < /tmp/e2e-exp-decl.json
   ok $? "pinned A09 theorem compiled and inspected" "$(show 'd.get("error","")' 1100 < /tmp/e2e-exp-decl.json)" ;;
 bank)

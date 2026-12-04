@@ -7,7 +7,7 @@ identities kept), read without executing anything.
 """
 from __future__ import annotations
 
-import asyncio, difflib, hashlib, importlib.util, json, re, subprocess, zipfile
+import asyncio, difflib, hashlib, importlib.util, json, re, subprocess, time, zipfile
 from pathlib import Path
 
 from . import core as C
@@ -381,6 +381,46 @@ def pinned_lean_inputs(rel, source):
             if dep:
                 pending.append(dep)
     return url, sources
+
+
+# The MCP transport can time out before a historical import closure finishes compiling.
+# Keep work in the gateway's event loop and return a receipt quickly. The same principal
+# and inputs retrieve the result; a gateway restart simply requires a fresh check.
+_INSPECTIONS = {}
+
+
+async def poll_experimental(principal, workspace, path, source, name):
+    key = principal, workspace, path, source, name
+    now = time.monotonic()
+    for old_key, entry in list(_INSPECTIONS.items()):
+        if entry["task"].done() and now - entry["last_used"] > 900:
+            del _INSPECTIONS[old_key]
+    if key not in _INSPECTIONS:
+        active = [k for k, v in _INSPECTIONS.items() if not v["task"].done()]
+        if any(k[1] == workspace for k in active):
+            raise C.GatewayError("another pinned inspection is running in this workspace")
+        if len(active) >= 8:
+            raise C.GatewayError("eight historical inspections are running; retry shortly")
+        if len(_INSPECTIONS) >= 64:
+            oldest = min((k for k in _INSPECTIONS if k not in active), key=lambda k: _INSPECTIONS[k]["last_used"])
+            del _INSPECTIONS[oldest]
+        task = asyncio.create_task(inspect_experimental(workspace, path, source, name))
+        task.add_done_callback(lambda t: None if t.cancelled() else t.exception())
+        _INSPECTIONS[key] = {"task": task, "started_at": C.now(), "last_used": now}
+    entry = _INSPECTIONS[key]
+    entry["last_used"] = now
+    task = entry["task"]
+    await asyncio.wait([task], timeout=1)
+    if not task.done():
+        return {"state": "running", "started_at": entry["started_at"], "workspace": workspace,
+                "source": source, "path": path, "name": name, "poll_after_seconds": 10,
+                "note": "repeat this call with the same inputs to retrieve the compiled result"}
+    if task.cancelled():
+        del _INSPECTIONS[key]
+        raise C.GatewayError("inspection interrupted; repeat this call to restart it")
+    if task.exception() is not None:
+        del _INSPECTIONS[key]
+    return {**task.result(), "state": "complete", "started_at": entry["started_at"]}
 
 
 async def inspect_experimental(workspace, path, source, name):

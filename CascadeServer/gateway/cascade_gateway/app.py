@@ -680,10 +680,11 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
 async def inspect_experimental(workspace: str, source: str, path: str, name: str) -> dict:
     """Compile a commission Lean file and its local imports at exp:<full Git commit> in a research workspace.
     Use the workspace foundation matching the historical investigation. Returns the named declaration's type,
-    axioms, references, source revision and compiled input hashes. The declaration must belong to that file."""
+    axioms, references, source revision and compiled input hashes. While state is running, repeat the same call
+    after poll_after_seconds. Results are retained briefly. The declaration must belong to that file."""
     C.require(me(), "lean")
     C.require(me(), "source")
-    return await I.inspect_experimental(workspace, path, source, name)
+    return await I.poll_experimental(me().name, workspace, path, source, name)
 
 
 @mcp.tool(annotations=RO)
