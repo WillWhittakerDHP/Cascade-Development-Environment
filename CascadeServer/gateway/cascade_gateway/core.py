@@ -226,7 +226,7 @@ def list_ws():
         if m.get("system"):
             continue
         out.append({k: m.get(k) for k in ("ws", "branch", "release", "foundation", "build_id", "created_by", "created_at",
-                                          "last_used_at", "retired_at", "purpose")})
+                                          "last_used_at", "retired_at", "purpose", "commission")})
     return out
 
 
@@ -248,7 +248,7 @@ def job_cmd(*args):
 
 
 def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", branch: str | None = None,
-              release: str | None = None, build: str | None = None, purpose: str = ""):
+              release: str | None = None, build: str | None = None, purpose: str = "", bound: dict | None = None):
     if not (has(principal, "lean") or has(principal, "experiment")):
         raise Forbidden("creating a workspace needs the 'lean' or 'experiment' scope")
     check_ws_id(ws)
@@ -287,7 +287,9 @@ def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", br
     m = {"ws": ws, "branch": branch, "base": base, "release": ident.get("release"), "foundation": fname,
          "build_id": ident["build_id"],
          "toolchain": ident["toolchain"]["elan"], "created_by": principal.name, "created_at": now(),
-         "last_used_at": now(), "purpose": purpose[:300], "head_at_creation": git(ws, "rev-parse", "HEAD").strip()}
+         "last_used_at": now(), "purpose": purpose[:300],
+         "commission": (bound or {}).get("commission"), "created_by_participant": (bound or {}).get("participant_id"),
+         "head_at_creation": git(ws, "rev-parse", "HEAD").strip()}
     (STATE / "workspaces").mkdir(exist_ok=True)
     atomic_json(ws_meta_path(ws), m)
     return m
@@ -300,7 +302,7 @@ def touch_ws(ws):
     atomic_json(p, m)
 
 
-def retire_ws(principal, ws):
+def retire_ws(principal, ws, bound: dict | None = None):
     require(principal, "lean")
     m = get_ws(ws)
     BEAM.stop(ws)
@@ -308,6 +310,8 @@ def retire_ws(principal, ws):
     if r.returncode:
         raise GatewayError(f"retire refused: {r.stderr[-400:]}")
     m["retired_at"] = now(); m["retired_by"] = principal.name
+    if bound:
+        m["retired_under"] = {"commission": bound["commission"], "participant_id": bound["participant_id"]}
     atomic_json(ws_meta_path(ws), m)
     return {"retired": ws, "note": "files kept under workspaces/.retired; unpublished work is not lost"}
 
@@ -514,7 +518,7 @@ async def check_protected(obj, what):
     _protected_answer(data, what)
 
 
-def publish(principal, ws, message: str, push: bool = True):
+def publish(principal, ws, message: str, push: bool = True, bound: dict | None = None):
     require(principal, "lean")
     m = get_ws(ws)
     if not message or len(message) > 2000:
@@ -544,7 +548,9 @@ def publish(principal, ws, message: str, push: bool = True):
     author = f"{principal.name} via Cascade Lab <cascade-lab@users.noreply.github.com>"
     git(ws, "-c", f"user.name={principal.name} (Cascade Lab {ws})", "-c",
         "user.email=cascade-lab@users.noreply.github.com", "commit", "-q", f"--author={author}", "-m",
-        message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Foundation: {m['build_id']}")
+        message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Foundation: {m['build_id']}"
+        + (f"\nCascade-Lab-Commission: {bound['commission']}\nCascade-Lab-Participant: {bound['participant_id']}"
+           if bound else ""))
     head = git(ws, "rev-parse", "HEAD").strip()
     res = {"committed": True, "commit": head, "files": staged[:200], "branch": m["branch"]}
     if push:

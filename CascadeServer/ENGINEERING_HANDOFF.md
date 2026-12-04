@@ -1,6 +1,6 @@
 # Engineering handoff (lead engineer)
 
-Read this first if you're the next lead engineer. Updated **4 December 2026, 05:40 UTC (late)**, by the session that took over the server on 3 December. Working notes for the Owner are in [NOTES_DESIGN_PRESSURE.md](NOTES_DESIGN_PRESSURE.md). The approved design in flight is [DESIGN_COMMISSIONS.md](DESIGN_COMMISSIONS.md) (PR #79; the Owner merges it).
+Read this first if you're the next lead engineer. Updated **4 December 2026, ~06:30 UTC**, by the session that took over on 4 December (05:37 UTC); before that by the session that took over on 3 December. Working notes for the Owner are in [NOTES_DESIGN_PRESSURE.md](NOTES_DESIGN_PRESSURE.md). The approved design in flight is [DESIGN_COMMISSIONS.md](DESIGN_COMMISSIONS.md). **It is only on PR #79's branch `design/commissions-handoffs` until the Owner merges #79** (still open at 05:40 UTC, 4 Dec).
 
 ## Live state
 - **Deployed:** `main` via `apply.sh`. `apply.sh --log` shows every deploy: who, commit, steps and result.
@@ -9,10 +9,14 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, 05:
 - **Run e2e after every deploy:** `sudo bash /opt/cascade/src/CascadeServer/tests/e2e.sh`. The `bank` step skips itself on the real bank.
   - 1.1.1 broke Lean checks for about 10 minutes because e2e wasn't run after step 60 (#82 fixed it).
 - **CascadeLab 1.2.0 adopted and live** (sealed claims, reference shelf; `COMMISSIONS/CascadeLab-1.2.0/ADOPTION.md`); post-deploy: same head, 11 events, 81 excluded families.
-- **Bank:** real Gen 9, ledger head `88396552…`, 11 events. Test batch `b3a01-bankertest-002` closed (`withdrawn`). Never draw genuine families for testing: use `CascadeServer/tests/bank_close_test.py` and `protected_text_test.py` (synthetic, in-process).
+- **Bank:** real Gen 9, ledger head `91a222a4…`, 19 events, 84 excluded families (05:37 UTC, 4 Dec). Events 11–18 are LIB-P01's sealed examination (`lib-p01-banker1-draw1`, 3 genuine families, closed), research work by PR #98's commission, not a test. Earlier: head `88396552…`, 11 events. Test batch `b3a01-bankertest-002` closed (`withdrawn`). Never draw genuine families for testing: use `CascadeServer/tests/bank_close_test.py` and `protected_text_test.py` (synthetic, in-process).
 - **Research memory:** private repository `WillWhittakerDHP/Cascade-Research-Memory`, branch `research-memory`. Its key is only there; `Cascade` has no deploy keys. Both `Cascade` and this repository are public **on purpose** (Owner's decision; see CLAUDE.md): don't flag it.
 - **CascadeLab 1.1.1:** every tool resolves its foundation from `VERSIONS.json` `cascade.active_release` (`scripts/foundation.py`; `cascade_versions.py` for builds). There is no `adopted` key.
 - **Case-text check:** the bank's `/contains_protected` is called by the gateway before publish, memory writes and library registrations. It fails closed.
+
+## In flight (this session)
+- **Step 3 of #79, commission binding:** branch `server/commission-binding`, PR to the Owner. Every bank, research, library and workspace write needs an open commission and an issued participant; a stopped commission refuses its lead only. Not deployed until merged. **After it deploys, no research write works until a commission is opened in the lab:** at 05:40 UTC the only registered commissions were the closed compaction tests B9-A98 and B9-A99. LIB-P01 (free-text commission) can't write under that name. Deploy order: `apply.sh <commit> 65 60` (memory first, so the gateway's check finds `/commission/check`). e2e then opens its own engineering commission **CE-99** once (engineering commissions are `CE-nn`, the Owner's choice), with a temporary memory token.
+- Then, each its own PR: role rules (needs an Owner connection), the resolution gate, the request-ID rule on every tool.
 
 ## Waiting on the Owner
 - #79 (design): approved, for the Owner to merge. One open question: does `participant_id` survive as an optional role label inside a commission, or do the per-participant rules become per commission?

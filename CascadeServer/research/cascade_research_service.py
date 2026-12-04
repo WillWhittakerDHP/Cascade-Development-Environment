@@ -15,7 +15,9 @@ is rolled back and refused.
 Writes are idempotent by request id (journal in requests/). Requests are serialized: one writer.
 
 Endpoints (JSON over HTTP/1.1 on the socket): GET /status, /schema; POST /search, /get, /on, /history, /view,
-/validate, /create, /relate, /maintain, /settle, /sync.
+/validate, /create, /relate, /maintain, /settle, /sync; the commission endpoints under /commission/ (open, status,
+participant, handoff, return, mark, state, transcript, check). Every write names an open commission and an issued
+participant (bind()).
 
     cascade_research_service.py            serve
     cascade_research_service.py init       create or clone the record repository (deploy step)
@@ -718,8 +720,10 @@ def principal(b):
     return p.strip()
 
 
-def commit(paths_changed, op, rid, title, reason, who, push=True):
-    """Validate the whole set as it now stands on disk; on any error restore and refuse; else commit + push."""
+def commit(paths_changed, op, rid, title, reason, who, push=True, bound=None):
+    """Validate the whole set as it now stands on disk; on any error restore and refuse; else commit + push.
+    bound: the commission binding (bind()); recorded as commit trailers, so git log shows who wrote what under which
+    commission."""
     recs, perr = load_all()
     errs = validate_all(recs, perr)
     if errs:
@@ -734,6 +738,9 @@ def commit(paths_changed, op, rid, title, reason, who, push=True):
     if reason:
         msg += f"\n\n{reason.strip()}"
     msg += f"\n\nCascade-Research-Op: {op}\nCascade-Research-Record: {rid}\nCascade-Research-Principal: {who}"
+    if bound:
+        msg += (f"\nCascade-Research-Commission: {bound['commission']}"
+                f"\nCascade-Research-Participant: {bound['participant_id']}")
     git("-c", f"user.name={who} via CascadeResearch", "-c", "user.email=cascade-research@users.noreply.github.com",
         "commit", "-q", "-m", msg)
     out = {"committed": True, "commit": head()}
@@ -760,6 +767,7 @@ def _list(b, k, rx, n=20):
 
 def create(b):
     who = principal(b)
+    bound = bind(b, "create")
 
     def do():
         recs, _ = load_all()
@@ -806,7 +814,7 @@ def create(b):
             raise Bad("; ".join(errs))
         p = REPO / RECS / f"{rid}.md"
         p.write_text(render(fm, body))
-        res = commit([p], "create", rid, title, b.get("reason"), who)
+        res = commit([p], "create", rid, title, b.get("reason"), who, bound=bound)
         return {"id": rid, "file": f"{RECS}/{rid}.md", "grade": fm.get("grade"), **res}
     return idempotent("create", b, do)
 
@@ -821,6 +829,7 @@ def _load_one(rid):
 
 def relate(b):
     who = principal(b)
+    bound = bind(b, "relate")
 
     def do():
         rid, rel, target = b.get("id"), b.get("relation"), b.get("target")
@@ -852,7 +861,7 @@ def relate(b):
             op, why = "relate", b.get("reason")
         fm["relations"] = cur
         p.write_text(render(fm, body))
-        return {"id": rid, **commit([p], op, rid, f"{rel} → {target}", why, who)}
+        return {"id": rid, **commit([p], op, rid, f"{rel} → {target}", why, who, bound=bound)}
     return idempotent("relate", b, do)
 
 
@@ -860,6 +869,7 @@ def maintain(b):
     """Editorial maintenance: books, concepts, origin, author (attribution correction), checked_against (add),
     migrated → false (review). Never the claim, kind, grade, version, lean or bridge."""
     who = principal(b)
+    bound = bind(b, "maintain")
 
     def do():
         rid = b.get("id")
@@ -885,12 +895,13 @@ def maintain(b):
                 raise Bad("record is not marked migrated")
             fm["migrated"] = False
         p.write_text(render(fm, body))
-        return {"id": rid, **commit([p], "maintain", rid, title_of(body), reason, who)}
+        return {"id": rid, **commit([p], "maintain", rid, title_of(body), reason, who, bound=bound)}
     return idempotent("maintain", b, do)
 
 
 def settle(b):
     who = principal(b)
+    bound = bind(b, "settle")
 
     def do():
         rid, state = b.get("id"), b.get("state")
@@ -920,7 +931,7 @@ def settle(b):
             fm["state"], fm["settled_by"] = state, sb
             op = "settle"
         p.write_text(render(fm, body))
-        return {"id": rid, "state": state, **commit([p, *extra], op, rid, title_of(body), reason, who)}
+        return {"id": rid, "state": state, **commit([p, *extra], op, rid, title_of(body), reason, who, bound=bound)}
     return idempotent("settle", b, do)
 
 
@@ -968,10 +979,12 @@ def validate(b):
 # returns/<NNN>-<participant>-<request id>.md (filed reports, never edited after filing) and reads.yaml (who read
 # which return, which later commission took it up). IDs are B{book}-{A|B}{index}: the letter is the phase.
 COMS = "research/commissions"
-CID_RE = re.compile(r"^B(\d{1,2})-([AB])-?(\d{2,3})$")    # B3-A14; ChatGPT also writes B3-A-14
+# B3-A14 (ChatGPT also writes B3-A-14): a book, its phase (A or B) and an index. CE-01: an engineering commission
+# (infrastructure work; no book, no phase skill), also written CE01.
+CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|CE-?(\d{2,3}))$")
 ROLE_RE = re.compile(r"^[a-z][a-z-]{1,30}$")
 PART_RE = re.compile(r"^(?:lead|[a-z][a-z-]{1,30}-\d{1,3})$")
-PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer"}
+PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer", "E": None}
 COM_STATES = ("open", "stopped", "closed")
 
 
@@ -979,7 +992,10 @@ def _cid(b, k="commission"):
     v = b.get(k)
     m = CID_RE.match(v or "") if isinstance(v, str) else None
     if not m:
-        raise Bad(f"{k}: a commission number B{{book}}-{{A|B}}{{index}}, e.g. B3-A14 or B3-A-14 (got {v!r:.60})")
+        raise Bad(f"{k}: a commission number B{{book}}-{{A|B}}{{index}}, e.g. B3-A14 or B3-A-14, or an engineering "
+                  f"commission CE-{{index}}, e.g. CE-01 (got {v!r:.60})")
+    if m.group(4):
+        return f"CE-{m.group(4)}", m                          # one canonical form: CE-01
     return f"B{m.group(1)}-{m.group(2)}{m.group(3)}", m      # one canonical form: B3-A14
 
 
@@ -1031,6 +1047,41 @@ def _participant(c, b, k="participant_id"):
     return v
 
 
+LEAD_AFTER_STOP = ("handoff", "return")      # what a stopped commission still accepts from its lead
+
+
+def bind(b, op):
+    """Every mutating bank, research, library and workspace call names an open commission and a participant issued
+    in it (design #79, step 3). A stopped commission refuses its lead's calls, except the handoff and returns;
+    specialists already running finish their work and file. A closed commission refuses everything.
+    Returns the binding: the canonical commission number, the participant, its role and the commission's state."""
+    if b.get("commission") in (None, ""):
+        raise Bad("commission: required on every call that writes (the commission number, e.g. B3-A14, from the "
+                  "launch prompt or the lead); read-only calls don't need it")
+    cid, _ = _cid(b)
+    c = _cload(cid)
+    if b.get("participant_id") in (None, ""):
+        raise Bad("participant_id: required on every call that writes: lead, or the id the lead issued you with "
+                  "participant_issue (e.g. critic-2)")
+    part = _participant(c, b)
+    if c["state"] == "closed":
+        raise Bad(f"commission {cid} is closed; nothing more can be written under it")
+    if c["state"] == "stopped" and part == "lead" and op not in LEAD_AFTER_STOP:
+        raise Bad(f"commission {cid} is stopped ({c.get('stopped_reason', '')[:200]}): its lead may only post the "
+                  "handoff and file returns; running specialists finish and file theirs; anything new belongs to the "
+                  "continuing commission")
+    role = next(p["role"] for p in c["participants"] if p["id"] == part)
+    return {"commission": cid, "participant_id": part, "role": role, "state": c["state"]}
+
+
+def commission_check(b):
+    """The gateway's check before a bank, library or workspace write (no write here)."""
+    op = b.get("op")
+    if not isinstance(op, str) or not re.match(r"^[a-z_]{2,40}$", op):
+        raise Bad("op: the operation being checked")
+    return bind(b, op)
+
+
 def commission_open(b):
     who = principal(b)
     cid, m = _cid(b, "commission")
@@ -1044,7 +1095,7 @@ def commission_open(b):
     def run():
         if (_cdir(cid) / "commission.yaml").exists():
             raise Conflict(f"commission {cid} is already open in the lab")
-        book, phase = int(m.group(1)), m.group(2)
+        book, phase = (None, "E") if m.group(4) else (int(m.group(1)), m.group(2))
         c = {"id": cid, "book": book, "phase": phase, "phase_skill": PHASE_SKILL[phase], "title": title,
              "state": "open", "continues": cont, "opened_by": who, "opened_at": now(),
              "participants": [{"id": "lead", "role": "lead", "issued_at": now(), "issued_by": who}]}
@@ -1129,6 +1180,7 @@ def return_mark(b):
         raise Bad("return_ids: a list of return ids from commission_status")
     by, _ = _cid(b, "by_commission")
     taken = bool(b.get("taken_up"))
+    bind({"commission": by, "participant_id": b.get("participant_id") or "lead"}, "read")
 
     def run():
         c = _cload(cid); later = _cload(by)
@@ -1300,6 +1352,7 @@ class Handler(BaseHTTPRequestHandler):
             "/commission/participant": lambda: participant_issue(b), "/commission/handoff": lambda: handoff_post(b),
             "/commission/return": lambda: return_file(b), "/commission/mark": lambda: return_mark(b),
             "/commission/state": lambda: commission_state(b),
+            "/commission/check": lambda: commission_check(b),
             "/commission/transcript": lambda: commission_transcript(b)}
         if self.path in routes:
             return self.handle_one(routes[self.path])

@@ -76,6 +76,9 @@ def rid():
 m = load(T / "a", str(remote))
 srv = serve(m)
 P = {"principal": "selftest"}
+c, r = call(m, "/commission/open", {**P, "request_id": "req-selftest-open", "commission": "B9-A01", "text": "# Selftest"})
+ok(c == 200, "a commission to write under (every write names one)", r)
+P = {**P, "commission": "B9-A01", "participant_id": "lead"}
 c, st = call(m, "/status", method="GET")
 ok(c == 200 and st["valid"] and st["records"] == 0, "fresh memory is valid and empty", st)
 ok((m.REPO / "Cascade/Basic.lean").exists(), "records live beside the mathematics (branched from main)")
@@ -191,6 +194,8 @@ srv.shutdown(); srv.server_close()
 # ------------------------------------------------------------------ local-only first, remote later
 m2 = load(T / "b", str(T / "not-yet.git"))
 srv2 = serve(m2)
+call(m2, "/commission/open", {"principal": "selftest", "request_id": "req-selftest-open2", "commission": "B9-A01",
+                              "text": "# Selftest"})
 c, r = call(m2, "/create", {**P, "request_id": rid(), "kind": "note", "title": "Written before GitHub access",
                              "claim": "A local record.", "origin": "selftest"})
 ok(c == 200 and r["push"]["pushed"] is False, "without remote access, writes commit locally", r)
