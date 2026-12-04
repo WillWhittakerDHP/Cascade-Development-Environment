@@ -1,0 +1,14 @@
+# CascadeLibrary companion formalization for LIB-P01 (Owner decision §6.2: its own lakefile,
+# pinned to the same Mathlib as CascadeRuntime). This package does NOT require Cascade, so
+# nothing under CascadeCompanion/ can import canonical Cascade.
+name = "lib_p01_companion"
+defaultTargets = ["CascadeCompanion"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"   # = CascadeRuntime/locks/N-r2.json mathlib.rev
+
+[[lean_lib]]
+name = "CascadeCompanion"
+globs = ["CascadeCompanion.+"]
