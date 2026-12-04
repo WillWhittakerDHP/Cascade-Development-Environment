@@ -22,7 +22,7 @@ from . import core as C
 HOST = os.environ.get("CASCADE_HOSTNAME", "api.cascadelab.dev")
 ISSUER = f"https://{HOST}"
 RESOURCE = f"{ISSUER}/mcp"
-GRANTABLE = ["inspect", "source", "experiment", "lean", "bank", "memory"]
+GRANTABLE = ["inspect", "source", "experiment", "lean", "bank", "memory", "library"]
 ACCESS_TTL, REFRESH_TTL, CODE_TTL = 3600, 90 * 86400, 300
 STORE = C.STATE / "oauth.json"
 
