@@ -269,6 +269,32 @@ The aim throughout: for every activity that matters, one clear way in.
 **P-9. Connection naming works in a claude.ai-connector session.** [V] info
 - **Observed:** in this cloud session (claude.ai connector `Cascade_Lab`, no `CASCADE_LAB_URL`), the five specialist agent types load with `mcp__Cascade_Lab__*` tools, matching `.mcp.json`. A token-based Claude Code session registers the same name from `.mcp.json`. Not yet observed: a specialist run in a token-based session after the rename.
 
+## Toolchains (third session, 4 December, from ~07:00 UTC)
+
+**T-1. Registering a verified build can change the ordinary build without moving `active_release`.** [V] BLOCKS (latent), [W]
+- **Observed:** `ordinary_build()` takes the first `verified` build in the release's `builds` list, and `1.0.0+lean4.36.0` is listed **first**. Setting a build listed ahead of 4.35.0 to `verified` makes it every new workspace's build at the next deploy.
+- **Why it matters:** adopting a build is the Owner's decision; today a one-word status edit adopts by side effect.
+- **Remedy:** an explicit `ordinary_build` per release (or `adopted: true` on one build), with `verified` meaning only "compiled here"; or keep order but have `cascade_versions.py` refuse a verified build listed ahead of the current one without an `adopted_by` receipt.
+
+**T-2. No status for a registered build that has not been tried.** [V] TIME
+- **Observed:** registry statuses in use are `verified` and `incompatible`, set by hand after the fact. The server's own verdict is `identity.json`. Nothing says what to put in `VERSIONS.json` before the first build, and nothing reconciles the two (a registry `verified` with a server `incompatible` only shows in `lab_status`).
+- **Remedy:** a `candidate` status (built and reported, never selected), and a check in step 50 that fails loudly when registry and server disagree.
+
+**T-3. CascadeLab and CascadeRuntime accept only Lean 4.35.0.** [V] TIME
+- **Observed:** `CascadeLab/cascadelab/__init__.py` `LEAN_VERSION = "4.35.0"`; `env.py` refuses any other Lean; the runtime locks name 4.35.0. A `lab` job in a workspace on another build would find no acceptable Lean.
+- **Why it matters:** a new build would give Lean checks but no CascadeLab until those pins follow the build.
+- **Remedy:** have CascadeLab read the workspace's build identity (it already resolves its foundation from `active_release`, 1.1.1).
+
+**T-4. The admission audit is Lean code and moves with the toolchain.** [V] TIME
+- **Observed:** `research-lean.py` `admission_audit` uses `env.constants`, `getModuleIdxFor?`, `header.moduleNames` and `collectAxioms`. If one of those changes, every check fails (or, worse, the audit passes vacuously).
+- **Remedy:** a build-time control: run the audit on a known `sorry` module and a known clean one under each toolchain, and record the result in `identity.json`.
+
+**T-5. Toolchain pins are uneven.** [V] POLISH
+- **Observed:** `lean4.36.0` records a release tarball digest and its bundled tools; `lean4.35.0` records only the Lean commit.
+
+**T-6. A registered build is built on every host at the next deploy.** [V] info
+- About 8 GB disk and 5–7 minutes per build, plus a 2.5-minute, 7 GB-peak declaration index if it verifies. Fine at this size; worth knowing before registering several.
+
 ---
 
 ## Log
@@ -278,3 +304,4 @@ The aim throughout: for every activity that matters, one clear way in.
 - 2026-12-04 05:00–06:30 UTC. Lessons commission, steps 1–2: LS-1 to LS-6 added.
 - 2026-12-04 06:00–07:00 UTC. Lessons step 3 (checked build): LS-7, LS-8 added; LS-1 resolved.
 - 2026-12-04 05:37–07:45 UTC. Second lead-engineer handover. Live state checked: #79 unmerged; bank at 19 events (LIB-P01); CascadeLibrary deployed `a8f7e4f` (step 66) at 05:43. #79 steps 3–5 and the request-id rule built and tested as PRs #104, #105, #107 and #108 (stacked, unmerged, undeployed), rebased onto `d4c646d`. P-1 to P-7 added.
+- 2026-12-04 ~07:00 UTC. Third lead-engineer session. Mac offline (deploy still pending). Toolchain survey: T-1 to T-6. Lean 4.60.0 not found upstream.
