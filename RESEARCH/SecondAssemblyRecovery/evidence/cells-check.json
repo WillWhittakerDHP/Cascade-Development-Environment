@@ -1,0 +1,69 @@
+{
+  "job": {
+    "job": "b2b-pilot-509220eebb8e",
+    "ws": "b2b-pilot",
+    "profile": "elab",
+    "exit": 0,
+    "secs": 25.62
+  },
+  "report": {
+    "ok": true,
+    "foundation_build": "1.0.0+lean4.35.0-9c03b66968fedf4a",
+    "verification": "fresh elaboration of the listed entry points and their local imports; the foundation and Mathlib are a cached build (not re-checked here)",
+    "targets": [
+      "SecondAssemblyCells.lean"
+    ],
+    "modules": [
+      {
+        "entry_point": "SecondAssemblyCells.lean",
+        "secs": 25.5,
+        "rows": [
+          {
+            "path": "SecondAssemblyCells.lean",
+            "module": "SecondAssemblyCells",
+            "sha256": "73ff36ac2baad7e392f1e6eb27196f6574fdacc7f8c2bd3777a0ad0d696ae543",
+            "exit": 0,
+            "entry_point": "SecondAssemblyCells.lean",
+            "diagnostics": [],
+            "ok": true,
+            "warnings": [],
+            "errors": [],
+            "axiom_audit": {
+              "exit": 0,
+              "log": "6318f437cbdf6999-axioms.log",
+              "diagnostics": [
+                {
+                  "caption": "",
+                  "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":44,\"module\":\"SecondAssemblyCells\"}",
+                  "endPos": {
+                    "column": 7,
+                    "line": 4
+                  },
+                  "fileName": "/tmp/research-lean-sk80fm4k/_ResearchAdmissionAudit.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 4
+                  },
+                  "severity": "information"
+                }
+              ]
+            },
+            "axioms": {
+              "axioms": [
+                "Quot.sound",
+                "Classical.choice",
+                "propext"
+              ],
+              "declarations": 44,
+              "module": "SecondAssemblyCells"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "stderr_tail": ""
+}
