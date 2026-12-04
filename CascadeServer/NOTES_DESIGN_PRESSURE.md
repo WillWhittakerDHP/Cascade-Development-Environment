@@ -261,6 +261,14 @@ The aim throughout: for every activity that matters, one clear way in.
 - Every write tool's arguments change. Connected clients keep the old schema until they reconnect, so expect "missing argument" refusals from cached clients.
 - `tools_version` in `lab_status` (C-2) would make that visible.
 
+**P-8. Clients see a frozen catalog.** [V] TIME (C-2, C-6 resolved in part)
+- **Observed:** the server lists 76 tools (06:40 UTC). ChatGPT's connector showed 61 in both reviews. ChatGPT freezes a custom connector's tool list until **Refresh** is pressed in its settings (OpenAI's developer-mode behaviour; there is no API to trigger it). Two ChatGPT OAuth connections are live: one granted `memory` and `library`, one not. The second lacks 28 tools' permissions even after a refresh.
+- **Remedy (built):** `lab_status(my_tools)` compares the client's list with the server's and says what is missing and how to refresh; the deployed commit is reported.
+- **Owner:** press Refresh on ChatGPT's Cascade connector after a deploy that adds tools, and disconnect the ChatGPT connection without `memory`/`library` (`cascade-admin connections`; `disconnect CLIENT_ID`) once the other is confirmed in use.
+
+**P-9. Connection naming works in a claude.ai-connector session.** [V] info
+- **Observed:** in this cloud session (claude.ai connector `Cascade_Lab`, no `CASCADE_LAB_URL`), the five specialist agent types load with `mcp__Cascade_Lab__*` tools, matching `.mcp.json`. A token-based Claude Code session registers the same name from `.mcp.json`. Not yet observed: a specialist run in a token-based session after the rename.
+
 ---
 
 ## Log
