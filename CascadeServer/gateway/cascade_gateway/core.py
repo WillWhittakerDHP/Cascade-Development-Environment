@@ -229,6 +229,24 @@ def list_ws():
     return out
 
 
+DEPLOY_KEY = STATE / "secrets/github-deploy-key"
+
+
+def remote_url():
+    """The repository is private: with the server's deploy key, every fetch, ls-remote and push goes over SSH.
+    Without a key the HTTPS URL is used, which works only while the repository is public."""
+    if DEPLOY_KEY.exists() and REPO_URL.startswith("https://github.com/"):
+        return REPO_URL.replace("https://github.com/", "git@github.com:").removesuffix(".git") + ".git"
+    return REPO_URL
+
+
+def remote_env():
+    if not DEPLOY_KEY.exists():
+        return {}
+    return {"GIT_SSH_COMMAND": f"ssh -i {DEPLOY_KEY} -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "
+                               f"-o UserKnownHostsFile={STATE}/secrets/known_hosts"}
+
+
 def git(ws, *args, check=True, env_extra=None, input=None):
     gd, wt = ws_gitdir(ws), WS_ROOT / ws / "repo"
     env = {"PATH": "/usr/bin:/bin", "HOME": str(STATE), "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0",
@@ -268,17 +286,21 @@ def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", br
         raise GatewayError(f"workspace creation refused: {r.stderr[-500:] or r.stdout[-500:]}")
     (STATE / "git").mkdir(exist_ok=True)
     gd = ws_gitdir(ws)
-    src = str(MIRROR) if MIRROR.exists() else REPO_URL
+    url = remote_url()
+    src = str(MIRROR) if MIRROR.exists() else url
     subprocess.run(["git", "init", "-q", "--bare", str(gd)], check=True, env={"PATH": "/usr/bin:/bin", "HOME": str(STATE)})
     git(ws, "config", "core.bare", "false")
-    git(ws, "remote", "add", "origin", REPO_URL)
-    fetch_src = src if src == REPO_URL else f"file://{src}"
+    git(ws, "remote", "add", "origin", url)
+    fetch_src = src if src == url else f"file://{src}"
     git(ws, "-c", "protocol.file.allow=always", "fetch", "-q", "--depth=50", fetch_src,
-        f"+refs/heads/{base}:refs/remotes/origin/{base}")
-    exists_remote = subprocess.run(["git", "ls-remote", "--exit-code", "--heads", REPO_URL, branch],
-                                   capture_output=True, timeout=60).returncode == 0
+        f"+refs/heads/{base}:refs/remotes/origin/{base}", env_extra=remote_env())
+    exists_remote = subprocess.run(["git", "ls-remote", "--exit-code", "--heads", url, branch],
+                                   capture_output=True, timeout=60,
+                                   env={"PATH": "/usr/bin:/bin", "HOME": str(STATE), "GIT_TERMINAL_PROMPT": "0",
+                                        **remote_env()}).returncode == 0
     if exists_remote and branch != base:
-        git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
+        git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}",
+            env_extra=remote_env())
         start = f"refs/remotes/origin/{branch}"
     else:
         start = f"refs/remotes/origin/{base}"
@@ -554,14 +576,11 @@ def publish(principal, ws, message: str, push: bool = True):
 def push_branch(ws, branch):
     if branch in PROTECTED_BRANCHES:
         raise Forbidden("refusing to push to a protected branch")
-    key = STATE / "secrets/github-deploy-key"
-    if not key.exists():
+    if not DEPLOY_KEY.exists():
         return {"pushed": False, "why": "no GitHub credential installed on the server (Owner action)"}
-    ssh = f"ssh -i {key} -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile={STATE}/secrets/known_hosts"
-    url = REPO_URL.replace("https://github.com/", "git@github.com:") + ".git"
-    p = subprocess.run(["git", f"--git-dir={ws_gitdir(ws)}", "-c", "core.hooksPath=/dev/null", "push", url,
+    p = subprocess.run(["git", f"--git-dir={ws_gitdir(ws)}", "-c", "core.hooksPath=/dev/null", "push", remote_url(),
                         f"HEAD:refs/heads/{branch}"], env={"PATH": "/usr/bin:/bin", "HOME": str(STATE),
-                                                           "GIT_SSH_COMMAND": ssh, "GIT_TERMINAL_PROMPT": "0"},
+                                                           "GIT_TERMINAL_PROMPT": "0", **remote_env()},
                        capture_output=True, text=True, timeout=300)
     return {"pushed": p.returncode == 0, "detail": (p.stderr or p.stdout)[-600:]}
 
@@ -569,8 +588,9 @@ def push_branch(ws, branch):
 def sync_from_remote(principal, ws):
     require(principal, "lean")
     m = get_ws(ws)
+    git(ws, "remote", "set-url", "origin", remote_url())   # workspaces made before the repository went private
     git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{m['branch']}:refs/remotes/origin/{m['branch']}",
-        check=False)
+        check=False, env_extra=remote_env())
     dirty = git(ws, "status", "--porcelain")
     if dirty.strip():
         return {"merged": False, "why": "workspace has uncommitted changes; publish or discard them first",
