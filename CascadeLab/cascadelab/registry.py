@@ -86,6 +86,22 @@ CAPABILITIES = [
      "independent": "-", "bound": "-", "lean_boundary": "-",
      "limits": "the original sampler does every selection and opening; labels never say fresh/unseen; added cases "
                "travel with protected artifacts in snapshots; branches that add cases are not reconciled"},
+    {"purpose": "case bank", "name": "Reference shelf: find cases to think with; scoped reference exposure (1.2)",
+     "entry": "bin/cascadelab bank find \"TOPIC\" --commission C --purpose TEXT · bank open ID --commission C --reason TEXT",
+     "example": "D=$(mktemp -d) && bin/cascadelab bank init-synthetic $D/wd >/dev/null && CASCADELAB_BANK_WD=$D/wd bin/cascadelab bank find synthetic situation --commission DEMO --purpose demo --limit 2",
+     "expect": '"excluded_from"', "needs": "python", "inputs": "a bank working directory or the research server",
+     "outputs": "case IDs + one-line descriptions (recorded); openings excluded only for the participant in the commission",
+     "versions": LAB_ID, "independent": "-", "bound": "-", "lean_boundary": "-",
+     "limits": "searches only families in no unclosed draw and not recorded as reserved; results count as looked at "
+               "(excluded for that participant in that commission); 1.1.0 openings, outside uses and authoring stay global"},
+    {"purpose": "case bank", "name": "Sealed claims: blind answers before the claim (1.2)",
+     "entry": "bin/cascadelab bank seal --commission C --claim TEXT · draw … --seal SEAL_ID · answers RID FILE · unseal SEAL_ID RID · amend RID NOTE",
+     "example": "D=$(mktemp -d) && bin/cascadelab bank init-synthetic $D/wd >/dev/null && CASCADELAB_BANK_WD=$D/wd bin/cascadelab bank seal --commission DEMO --claim 'a frozen claim'",
+     "expect": '"seal_id"', "needs": "python", "inputs": "a bank working directory or the research server",
+     "outputs": "seal IDs, answer and unsealing records; `sealed_order` in draw provenance",
+     "versions": LAB_ID, "independent": "-", "bound": "-", "lean_boundary": "-",
+     "limits": "participant IDs are declarations, not authentication; a claim sealed in an isolated branch is unsealed "
+               "in that branch (reconciliation does not carry protected claim files)"},
     {"purpose": "case bank", "name": "Gen 9 working copy + ledger (original sampler)", "entry": "bin/cascadelab bank init|selftest|import-history|prereg|select|open-batch|close-batch|status WD [ARG]",
      "example": "D=$(mktemp -d) && bin/cascadelab bank init-synthetic $D/wd >/dev/null && bin/cascadelab bank status $D/wd", "expect": '"original_unchanged": true', "needs": "python",
      "inputs": "exact companion archive; partial known history", "outputs": "WD/original (read-only), WD/working/collection.json, WD/LEDGER.json",

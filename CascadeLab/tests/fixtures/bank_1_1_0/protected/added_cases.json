@@ -1,0 +1,19 @@
+[
+ {
+  "original": "Authored under 1.1.0. Question? Observed: a crack.",
+  "domains": [
+   "water"
+  ],
+  "family": "syn-family-15",
+  "id": "SYN-30",
+  "original_sha256": "141f0e80847caff819a3a9fbd49316656e490debb7e277f09a729402c164375e",
+  "opened_outside_batches": [
+   {
+    "at": "2026-12-04T01:52:54.504360+00:00",
+    "reason": "authored by author-1",
+    "commission": "case-authoring",
+    "purpose": "case authoring"
+   }
+  ]
+ }
+]

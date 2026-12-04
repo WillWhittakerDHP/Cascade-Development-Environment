@@ -4,8 +4,8 @@ Authority: Cascade's Lean definitions (exact Version N, locked) are authoritativ
 Lab instruments call N, or challenge it with independently organized bounded methods; they never
 redefine N's semantics. See START_HERE.md and PROCEDURE.md.
 """
-VERSION = "1.1.0"
-LAB_ID = "CascadeLab-1.1.0"
+VERSION = "1.2.0"
+LAB_ID = "CascadeLab-1.2.0"
 
 # Exact identities this Lab version was built and validated against.
 N_ARCHIVE = "Cascade_Books_I_II_Canonical_Version_N_2026-12-01.zip"

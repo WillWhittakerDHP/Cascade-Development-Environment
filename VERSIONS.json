@@ -22,7 +22,7 @@
    "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea"
   }
  },
- "lab": {"path": "CascadeLab", "version": "1.1.0", "status": "1.1.0 (living case bank) delivered 2026-12-03 for Owner adoption; 1.0.0 adopted 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
+ "lab": {"path": "CascadeLab", "version": "1.2.0", "status": "1.2.0 (sealed claims, reference shelf) delivered 2026-12-03 as a candidate for Owner adoption, not deployed; 1.1.0 (living case bank) delivered 2026-12-03 for Owner adoption and running on the server; 1.0.0 adopted 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
          "manifest": "CascadeLab/MANIFEST.sha256",
          "withheld_inputs": ["INPUTS/Cascade_Gen9_Case_Bank_Companion.zip (case narratives: supplied only to sessions authorized to draw)"]},
  "runtime": {
