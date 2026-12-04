@@ -2,6 +2,28 @@
 
 Read this first if you're the next lead engineer. Updated **4 December 2026, ~13:20 UTC** (third session's section and Toolchains); the "Now" section **~06:55 UTC** (it said "evening"); the rest **~06:30 UTC**, by the session that took over on 4 December (05:37 UTC); before that by the session that took over on 3 December. Working notes for the Owner are in [NOTES_DESIGN_PRESSURE.md](NOTES_DESIGN_PRESSURE.md). The approved design in flight is [DESIGN_COMMISSIONS.md](DESIGN_COMMISSIONS.md). **It is only on PR #79's branch `design/commissions-handoffs` until the Owner merges #79** (still open at 05:40 UTC, 4 Dec).
 
+## Next engineer: start here (written 4 December, ~13:35 UTC)
+**Merge state:** #127 (this file), #128 (e2e probe + exit status) and #130 (reconciler) are open for the Owner. After they merge, deploy main (#130 and #128 need only the source synced: any step) and run e2e; it should be 36/36 and exit 0.
+
+**1. Lean-native checking (`lake check`, `--paranoid`, `lake comparator`): complement, don't replace.** Already in the 4.35.0 toolchain the server runs (notes V-1 to V-5).
+- a. Measure on the server: `lake check` and `--paranoid` on Cascade 1.0.0 (time, peak memory; 11 GiB RAM). Nothing has run there yet.
+- b. Sandbox: `lake check` starts its own `bwrap`; inside our job sandbox (caps dropped, `no_new_privs`) it probably can't. Test; the likely design is `leanexport` in the workspace job, then `lake check --from-export` in a separate no-network job.
+- c. A gateway tool (verify: standard / paranoid / comparator) that leaves a receipt (source revision, build_id, checkers, axioms, outcome, time) that research and library records can cite. Whether it needs a commission is the Owner's call.
+- d. Deploy: step 50 runs a standard `lake check` on each new build and records it in `identity.json`; `--paranoid` as adoption evidence.
+- e. Keep: `#audit_compiler_substitutions` (`lake check` passes a lying `implemented_by`, V-3), route checks, and the fast `sorry` audit for everyday checks. `lake check` replaces nothing until a–d are measured.
+- f. Comparator: the mechanism is engineering; which statements form a challenge is research or the Owner's.
+- g. 4.37 adds `--json` (#16019) and axioms-before-kernels (#15762): parse text until then.
+
+**2. Lean Beam.** The server runs Beam v0.2.0 built for 4.35 (step 45) behind the `beam` tool; e2e passes Beam. 4.36+ bundle `lean-beam-mcp`, used automatically for those builds. Open: compare the bundled Beam's version and tool list with ours before any 4.36 build; which specialists get `beam` (formalizer has it, critic doesn't): a proposal to the Owner, not an edit.
+
+**3. Toolchain registry (before any new build is registered):** T-1 (a build marked verified can become the ordinary build by list order: make the ordinary build explicit), T-2 (a `candidate` status; reconcile registry vs server status), T-3 (CascadeLab and runtime accept only 4.35.0), T-4 (build-time control for the admission audit), T-5.
+
+**4. 4.36 migration.** Proof repairs are a separate thread (prompt given to the Owner 4 Dec): candidate `1.0.1-rc.2`, evidence, PR. Engineering's part afterwards: lift T-3 pins, register the build as a candidate, build and verify on the server, paranoid evidence for adoption. Owner decisions: the `ctorIdx` audit policy (`proposals/ctoridx-audit/`, V-6) and `Question.field` noncomputable.
+
+**5. Operations.** E-1: e2e isn't covered by the deploy lock (another agent's deploy broke a run). The Lessons agent appended to `/etc/cascade/server.env` by hand (backup `.bak-lessons`): check that `config/server.env.example` documents those keys. #129 is that agent's.
+
+**6. Owner's queue:** #124 review; token `tefd86aac` stays until he confirms the cloud environment uses `t502efb4e`; BRG-0001 reassessment; the 10 `argued` grades from the migration; then the register transition (reconciliation is otherwise clean, 267/277 with #130).
+
 ## Third session, 4 December (07:00–13:20 UTC): read this first
 - **Deployed:** `e3af23a` (main head: #117–#126), steps `65 66 60 67`, `ok` 12:52:57 UTC (lead-engineer). Live before: `e2618b5`.
 - **A second deployer ran during e2e:** "Claude (Lessons)" appended LESSONS settings to `/etc/cascade/server.env` (backup `server.env.bak-lessons`) and ran `apply.sh e3af23a 67 70` at 12:55:05 (`ok` 12:55:41). Step 67 restarted the gateway and cancelled e2e's jobs: 4 Lean/sandbox tests failed with connection refused. The deploy lock doesn't cover e2e. Told the Owner. It also opened #129 (`lessons/word-links`).
