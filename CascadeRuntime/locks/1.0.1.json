@@ -1,0 +1,80 @@
+{
+ "runtime": "CascadeRuntime",
+ "runtime_version": "1.1.0",
+ "note": "1.0.1 source profile (Lean 4.36.0, Mathlib v4.36.0). STAGED: artifacts are pinned by scripts/publish-foundation.py from the bytes it builds; until then this lock binds the source, toolchain and pins only.",
+ "lean": {
+  "version": "4.36.0",
+  "commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+  "target": "x86_64-unknown-linux-gnu",
+  "lake_version_prefix": "Lake version 5.0.0-src+611c117 (Lean version 4.36.0)",
+  "dist_name": "lean-4.36.0-linux",
+  "official_file": "lean-4.36.0-linux.tar.zst",
+  "official_url": "https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst",
+  "official_sha256": "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb",
+  "sha256_provenance": "VERSIONS.json toolchains.lean4.36.0.release_tarball_sha256 (recorded for the server's step 40; matched independently by the 4.36 port thread, 4 Dec 2026); the generator refuses any other bytes"
+ },
+ "platform": {
+  "os": "linux",
+  "arch": "x86_64",
+  "glibc_symbols_max_required": "GLIBC_2.17 (objdump of bin/lean, libleanshared.so)",
+  "observed_host_glibc": "2.39"
+ },
+ "mathlib": {
+  "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "cache_files": 0
+ },
+ "packages": [
+  {
+   "name": "mathlib",
+   "url": "https://github.com/leanprover-community/mathlib4",
+   "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  {
+   "name": "plausible",
+   "url": "https://github.com/leanprover-community/plausible",
+   "rev": "054b228ce0ac61d767c6e71ba73a24728f191b72"
+  },
+  {
+   "name": "LeanSearchClient",
+   "url": "https://github.com/leanprover-community/LeanSearchClient",
+   "rev": "4fb58e749ef3fc0395fe274f6cab70c2ea85f1c9"
+  },
+  {
+   "name": "importGraph",
+   "url": "https://github.com/leanprover-community/import-graph",
+   "rev": "8370c640afcd1cc3fb1cb9bf1560cc66eafee5e0"
+  },
+  {
+   "name": "proofwidgets",
+   "url": "https://github.com/leanprover-community/ProofWidgets4",
+   "rev": "2f0f3520daeac2d9310ff25b7a877a0e5cdaa203"
+  },
+  {
+   "name": "aesop",
+   "url": "https://github.com/leanprover-community/aesop",
+   "rev": "66ff77cf0c4c898799e4b94d14db55f7a02d0c5a"
+  },
+  {
+   "name": "Qq",
+   "url": "https://github.com/leanprover-community/quote4",
+   "rev": "ff055a2fcc835935e0ae607339b455a5f5896b4b"
+  },
+  {
+   "name": "batteries",
+   "url": "https://github.com/leanprover-community/batteries",
+   "rev": "b4b25a3886a16daacaf6615c2eea7170a6e8f458"
+  },
+  {
+   "name": "Cli",
+   "url": "https://github.com/leanprover/lean4-cli",
+   "rev": "50810f72af7618bee62fe9800dc26e806c188703"
+  }
+ ],
+ "n": {
+  "archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
+  "manifest_sha256": "385de38018e0bcf059cffccc200704bda87460ff3b932054d06386cabc6188e6",
+  "files": 379,
+  "lean_dir": "NATIVE/LEAN"
+ },
+ "artifacts": {}
+}
