@@ -74,7 +74,7 @@ run() {
   if [ -d "$MEM/repo/.git" ]; then
     install -d "$t/research"
     git -c safe.directory='*' -C "$MEM/repo" bundle create "$t/research/records.bundle" --all >/dev/null 2>&1
-    tar -C "$MEM" -cf "$t/research/state.tar" requests secrets push-state.json 2>/dev/null || true
+    tar -C "$MEM" -cf "$t/research/state.tar" requests secrets push-state.json transcripts 2>/dev/null || true
     git -c safe.directory='*' -C "$MEM/repo" rev-parse HEAD > "$t/research/HEAD"
     seal "$t/research" research >/dev/null
     log "research memory $(cut -c1-12 "$t/research/HEAD")"

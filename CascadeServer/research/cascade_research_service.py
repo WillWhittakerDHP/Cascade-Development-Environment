@@ -1180,6 +1180,43 @@ def commission_status(b):
     return out
 
 
+TRANSCRIPTS = ROOT / "transcripts"       # outside the record repository: never committed, never pushed (backed up)
+
+
+def commission_transcript(b):
+    """A compacted session's transcript, kept on the server only: it can hold reader packets, so it never enters the
+    record repository. Readable by the Owner on the server (cascade-admin commission transcripts ID)."""
+    import gzip
+    who = principal(b)
+    cid, _ = _cid(b)
+    _cload(cid)
+    t = b.get("transcript")
+    if t is None and isinstance(b.get("transcript_gz_b64"), str):
+        import base64
+        try:
+            t = gzip.decompress(base64.b64decode(b["transcript_gz_b64"])).decode("utf-8", errors="replace")
+        except (ValueError, OSError):
+            raise Bad("transcript_gz_b64: not base64 of gzip")
+    if not isinstance(t, str) or not t:
+        raise Bad("transcript: required (the session's JSONL transcript)")
+    if len(t) > 50_000_000:
+        raise Bad("transcript: at most 50 MB")
+    sid = re.sub(r"[^A-Za-z0-9_.-]", "_", str(b.get("session_id") or "unknown"))[:80]
+    aid = re.sub(r"[^A-Za-z0-9_.-]", "_", str(b.get("agent_id") or ""))[:80]
+    d = TRANSCRIPTS / cid
+    d.mkdir(parents=True, exist_ok=True)
+    name = f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{sid}{'-' + aid if aid else ''}.jsonl.gz"
+    with gzip.open(d / name, "wt", encoding="utf-8") as f:
+        f.write(t)
+    meta = {"commission": cid, "file": name, "session_id": sid, "agent_id": aid or None,
+            "participant_id": b.get("participant_id"), "trigger": b.get("trigger"), "filed_by": who, "filed_at": now(),
+            "truncated_head_chars": b.get("truncated_head_chars") or 0,
+            "chars": len(t)}
+    with open(d / "index.jsonl", "a", encoding="utf-8") as f:
+        f.write(json.dumps(meta) + "\n")
+    return {"commission": cid, "transcript": name, "stored": "server only (not in the record repository)"}
+
+
 def commission_state(b):
     """stop (the lead's session ended, e.g. compaction): only handoff and returns may be written; close (Owner):
     nothing more; reopen (Owner) with a reason."""
@@ -1225,7 +1262,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def body(self):
         n = int(self.headers.get("Content-Length") or 0)
-        if n > 200_000:
+        if n > (60_000_000 if self.path == "/commission/transcript" else 200_000):
             raise Bad("request too large")
         b = json.loads(self.rfile.read(n) or b"{}")
         if not isinstance(b, dict):
@@ -1254,7 +1291,8 @@ class Handler(BaseHTTPRequestHandler):
             "/commission/open": lambda: commission_open(b), "/commission/status": lambda: commission_status(b),
             "/commission/participant": lambda: participant_issue(b), "/commission/handoff": lambda: handoff_post(b),
             "/commission/return": lambda: return_file(b), "/commission/mark": lambda: return_mark(b),
-            "/commission/state": lambda: commission_state(b)}
+            "/commission/state": lambda: commission_state(b),
+            "/commission/transcript": lambda: commission_transcript(b)}
         if self.path in routes:
             return self.handle_one(routes[self.path])
         self.reply(404, {"ok": False, "error": "not found"})
