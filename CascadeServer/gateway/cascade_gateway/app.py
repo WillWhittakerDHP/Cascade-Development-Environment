@@ -700,11 +700,14 @@ def source_list(path: str = "", release: str | None = None, source: str | None =
 
 
 @mcp.tool(annotations=RO)
-def source_read(path: str, release: str | None = None, source: str | None = None) -> dict:
-    """Read a file of a release's tree (default: the active release), e.g. "LEAN/Cascade/Reference.lean" or
-    "BOOK/…", from the exact pinned archive, with its digest and repository link."""
+def source_read(path: str, release: str | None = None, source: str | None = None,
+                declaration: str | None = None, start_line: int | None = None, end_line: int | None = None) -> dict:
+    """Read a pinned release file or a commission file at source="exp:<full commit>" in the development mirror.
+    Experimental sources default to a bounded line window; declaration optionally locates textual candidates
+    (not a compiled Lean inspection). Supply start_line/end_line for bounded source reading. Release files retain
+    their existing default behavior. Missing experimental objects yield the pinned GitHub link."""
     C.require(me(), "source")
-    return I.source_read(path, release, source)
+    return I.source_read(path, release, source, declaration, start_line, end_line)
 
 
 @mcp.tool(annotations=RO)
