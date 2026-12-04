@@ -117,9 +117,12 @@ ssh cascade-lab                                        # admin key; password and
 cascade-admin health                                   # services, disk, memory, builds, bank head
 cascade-admin token create NAME research,bank          # shown once; revoke with `token revoke ID`
 cascade-admin restart [gateway|bank|all]
-sudo /opt/cascade/src/CascadeServer/deploy/apply.sh COMMIT [STEP…]   # converge to a commit
+sudo /opt/cascade/src/CascadeServer/deploy/apply.sh COMMIT [STEP…]   # converge to a commit on origin/main
+sudo /opt/cascade/src/CascadeServer/deploy/apply.sh --log            # who deployed what, when, and the result
 sudo cascade-backup run | verify                       # off-server encrypted backup; test restore
 ```
+
+**Deploy discipline.** One deployer at a time, and only commits merged to `main`. `apply.sh` enforces it: a second deploy while one runs is refused; a commit not on `origin/main` needs `--unmerged "REASON"`; a commit that does not contain the currently deployed one (which would silently remove someone else's change, as happened on 3 December) needs `--rollback "REASON"`. Every attempt, refusals included, goes to `/var/log/cascade/deploy.log` with who (`--by NAME` adds an agent's name to the sudo user), the commit, the previous commit, the steps, any override and the result. `/etc/cascade/DEPLOYED_COMMIT` changes only after every step succeeds.
 
 Deploy steps (idempotent; `apply.sh` runs 20–70): `00-admin-access`, `10-harden-ssh` (once, explicitly), `20-base` (packages, updates, firewall, swap, AppArmor for bwrap), `30-identities`, `40-toolchains`, `50-foundations`, `55-directory`, `60-services`, `70-backups`. Host settings live in `/etc/cascade/server.env` ([example](config/server.env.example)): hostname, limits, backup target. Nothing in the repository is provider-specific. Recovery on a new Ubuntu 24.04 host is: create the admin key login, clone this repository to `/opt/cascade/src`, copy `server.env`, run `apply.sh`, and restore the bank from the latest backup (`cascade-backup verify` shows the procedure working).
 
