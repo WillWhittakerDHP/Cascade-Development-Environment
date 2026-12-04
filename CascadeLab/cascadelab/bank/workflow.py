@@ -741,11 +741,11 @@ def open_batch(wd, batch, participant_id=None):
     return {"exit": r["exit"], "stderr": r["stderr"], "opened_file": e["opened_file"], "stdout_sha256": e["stdout_sha256"]}
 
 
-def close_batch(wd, batch, outcome, participant_id=None):
+def close_batch(wd, batch, outcome, participant_id=None, note=None):
     with _session(wd) as (wd, L):
         r, _ = _mutate(wd, L, "close_batch", ("close-batch", batch, "--outcome", outcome),
                        lambda r: {"batch": batch, "outcome": outcome, "exit": r["exit"], "stderr": r["stderr"][-400:],
-                                  "participant_id": participant_id})
+                                  "participant_id": participant_id, **({"note": note} if note else {})})
     return r
 
 

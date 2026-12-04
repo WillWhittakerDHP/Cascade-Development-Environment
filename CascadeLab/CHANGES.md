@@ -24,6 +24,8 @@ changed. Compatible with original N (`023f045e…`) and N-r2 (`4af9ec4a…`); th
   checkout) before `INPUTS/`, and a missing companion is named; `bank restore --branch` is refused instead of being
   silently ignored (use `bank branch`).
 - Tests: `FoundationSelection` (default and explicit selection, cross-foundation refusal, records, bank fixes).
+- **Bank:** `close_batch` records an optional `note` with the closing (the research server's `bank_close` now takes
+  `outcome` ∈ completed/failed/withdrawn plus free-text `note`; free text in `outcome` always failed in the sampler).
 - **Lab installed apart from its repository** (the research server): `$CASCADE_VERSIONS_JSON` names the
   repository whose registry decides. A `$CASCADE_FOUNDATION` that is a path (the server's built foundation inside a job
   sandbox) is not a selection and is ignored; only a registered id selects.
