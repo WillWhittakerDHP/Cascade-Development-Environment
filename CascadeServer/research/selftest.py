@@ -172,7 +172,7 @@ ok(c == 200, "books and checked_against are maintained", r)
 # reads
 c, s = call(m, "/search", {"query": "placement transport"})
 ok(c == 200 and s["results"] and s["results"][0]["id"] == F, "search ranks the matching finding first", s)
-c, d = call(m, "/on", {"concept": "attribution"})
+c, d = call(m, "/on", {"concept": "attribution", "depth": "full"})
 ok(c == 200 and {x["id"] for v in d["by_kind"].values() for x in v} >= {H, O} and all(
     "version_flag" in x for v in d["by_kind"].values() for x in v), "concept dossier with version flags", d)
 c, hh = call(m, "/history", {"id": H})

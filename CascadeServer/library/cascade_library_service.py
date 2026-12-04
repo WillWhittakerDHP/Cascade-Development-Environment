@@ -782,7 +782,48 @@ def query(b):
             continue
         out.append(d)
     limit = min(max(int(b.get("limit", 50)), 1), 500)
-    return {"count": len(out), "records": out[:limit]}
+    view = b.get("view") or ("full" if f["ids"] else "brief")
+    if view not in ("brief", "full"):
+        raise Bad("view: brief (one compact entry per record) or full")
+    if view == "brief":
+        return {"count": len(out), "view": "brief", "records": [brief(r) for r in out[:limit]],
+                "detail": "library_query(ids=[…]) returns the full records (or view='full')"}
+    return {"count": len(out), "view": "full", "records": out[:limit]}
+
+
+def short(x, n=220):
+    x = " ".join(str(x or "").split())
+    return x if len(x) <= n else x[:n].rsplit(" ", 1)[0] + "…"
+
+
+def brief(r):
+    """A record in a few lines: what it is, what it says, and the qualifications that matter (revision, review and
+    assessment state, delivery restriction). Never source text."""
+    t = r["type"]
+    e = {"id": r["id"], "type": t, "title": short(title_of(r), 140)}
+    if t == "source":
+        d = delivery_of(r)
+        e.update(kind=r.get("kind"), authors=(r.get("authors") or [])[:3], year=r.get("year"), stance=r.get("stance"),
+                 held=(r.get("access") or {}).get("holding") == "stored", passages=d.get("passages"))
+    elif t == "card":
+        e.update(source=r.get("source"), locator=r.get("locator"), item=r.get("item"),
+                 statement=short(r.get("statement")))
+    elif t == "formalization":
+        d = r.get("derived") or {}
+        e.update(renders=r.get("renders"), lean=(r.get("lean") or {}).get("path"),
+                 revision=(r.get("lean") or {}).get("revision"), status=r.get("status"),
+                 reviewed_cards=d.get("cards_reviewed_at_current_revision"), unreviewed_cards=d.get("cards_not_reviewed"))
+    elif t == "bridge":
+        d = r.get("derived") or {}
+        la = d.get("latest_assessment_at_current_revisions") or {}
+        e.update(kind=r.get("kind"), endpoints=[x.get("ref") for x in r.get("endpoints") or []],
+                 statement=short(r.get("statement")), status=r.get("status"), claim_revision=d.get("claim_revision"),
+                 verdict=la.get("judgment"), awaiting_assessment=d.get("unassessed_at_current_revisions"))
+        if r.get("obstruction"):
+            e["obstruction"] = {k: short(v, 160) for k, v in r["obstruction"].items()}
+    elif t == "question":
+        e.update(question=short(r.get("question")), status=r.get("status"), concerns=r.get("concerns"))
+    return e
 
 
 def to_markdown(r):

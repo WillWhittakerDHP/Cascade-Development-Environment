@@ -267,13 +267,16 @@ def register(mcp, me, RO):
                             tradition: str | None = None, stance: str | None = None, rivals_of: str | None = None,
                             touches: str | None = None, kind: str | None = None, source: str | None = None,
                             status: str | None = None, unassessed: bool = False, lacking_review: bool = False,
-                            open_only: bool = False, limit: int = 50) -> dict:
+                            open_only: bool = False, limit: int = 50,
+                            view: str | None = None) -> dict:
         """Structured queries over the registry, with derived state: e.g. record_type="card", source="SRC-0003";
         rivals_of="SRC-0012"; record_type="bridge", unassessed=true (newer build than assessment);
-        lacking_review=true (formalizations whose current revision has unreviewed cards); touches="FRM-0002"."""
+        lacking_review=true (formalizations whose current revision has unreviewed cards); touches="FRM-0002".
+        view="brief" (the default for listings): a few lines per record, with its revision, review and assessment
+        state and delivery restriction; view="full" (the default when you name ids): complete records."""
         return await op_query(me(), record_type=record_type, ids=ids, tradition=tradition, stance=stance,
                               rivals_of=rivals_of, touches=touches, kind=kind, source=source, status=status,
-                              unassessed=unassessed, lacking_review=lacking_review, open_only=open_only, limit=limit)
+                              unassessed=unassessed, lacking_review=lacking_review, open_only=open_only, limit=limit, view=view)
 
     @mcp.tool()
     async def library_register(record_type: str, record: dict, commission: str | None = None, participant_id: str | None = None,
