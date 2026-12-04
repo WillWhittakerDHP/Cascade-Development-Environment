@@ -1,7 +1,14 @@
 # Commissions, handoffs and held returns in the lab: design
 
-**Status:** design for the Owner's review, 4 December 2026. Nothing here is built yet.
+**Status:** the Owner approved this design on 4 December 2026, with the decisions below. Building is in progress; each step is a PR for the Owner (the author doesn't merge).
 **Answers:** the engineering commission "compaction as a stop condition, and returns held in the lab", and the identity question from the design-pressure notes (S-1, L-5, W-1).
+
+## Owner's decisions (4 December 2026)
+
+- **§1–§5 approved.**
+- **Specialists stop too.** When a specialist's own context is compacted, it stops like the lead: it files its return, including what it hadn't finished, and ends. The guard applies to every agent whose own session was compacted. The marker is per agent: `session_id` plus `agent_id`, or plain `session_id` for the lead.
+- **Where hooks live:** in the repository (`.claude/settings.json`, `.claude/hooks/`). They run only in Claude Code sessions (CLI and cloud), not in claude.ai chats or ChatGPT. For leads outside Claude Code, the server adds a **commission stop**: `cascade-admin commission stop ID` (or the `PreCompact` hook calling `commission_stop`). After that, the gateway refuses the commission's mutating calls except `handoff_post` and `return_file`.
+- **Open: commission versus participant.** The commission is required and server-stamped everywhere. Whether `participant_id` survives, as an optional role label used only by the per-participant reference rule, the sealer-can't-answer rule and the lead-versus-specialist stop, is awaiting the Owner's answer. Without it, those rules become per commission, which is more conservative.
 
 ## 0. What exists today (so nothing is built beside it)
 
@@ -63,7 +70,7 @@ A new revision withdraws the acceptance automatically: its state reopens and say
   - Specialists' calls carry `agent_id` and pass.
 - **Clearing the marker:** only a new session clears it. `SessionStart` `startup` deletes markers for other session IDs. `resume` keeps them.
 - **`SessionStart` matcher `startup`:** lists the commission's handoff and unread returns. The commission comes from the launch prompt's commission line or `$CASCADE_COMMISSION`; if it can't be found, the notice says so.
-- **Your decision:** when a *specialist's* own context is compacted, should it stop too? A specialist has a narrow task and its brief in its prompt, so I'd let it continue, and have its `return_file` record that it was compacted.
+- **Specialists stop too** (Owner's decision). A specialist whose own context is compacted files its return and ends. Its `PreCompact` writes a marker keyed by its `agent_id`, and the guard refuses that agent's calls except the stop set.
 
 ## 5. Order of work
 
