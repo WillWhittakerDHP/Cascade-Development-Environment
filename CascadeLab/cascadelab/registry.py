@@ -10,7 +10,8 @@ from . import LAB_ID, foundation
 # "N" in this index names the NATIVE source of whichever foundation is selected (VERSIONS.json adopted by default;
 # `cascadelab --foundation ID`).  The versions string below is filled from that selection.
 _F = foundation.current()
-N = f"exact {_F['id']} ({_F['archive_sha256'][:8]}…), Lean 4.35.0, Mathlib 56a00585…"
+from .env import expected_lean as _exp  # noqa: E402
+N = f"exact {_F['id']} ({_F['archive_sha256'][:8]}…), Lean {_exp()['version']}, Mathlib {_exp()['mathlib'][:8]}…"
 
 CAPABILITIES = [
     {"purpose": "setup", "name": "One-command start (N + Lean + Mathlib via CascadeRuntime)", "entry": "bin/cascadelab up [--bundle DIR] [--network] [--minimal]",
