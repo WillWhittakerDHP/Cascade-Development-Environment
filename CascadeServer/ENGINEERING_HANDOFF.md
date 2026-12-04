@@ -78,3 +78,15 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, ~06
   - merge #79 and the stack;
   - save the proposed phase-skill updates;
   - whether obligations are gated (moot for ordinary settlements now: only `conclusion=true` is gated).
+
+## Deployed, 4 December 06:22 UTC (second session)
+- **Live:** `e2618b5` (`7b26ee6` with steps 65 66 60 67, then e2e fix #114 with step 65).
+  - It carries #79 (design), #104 (binding), #105 (role rules), #107 (settlements and conclusions), #108 (request ids), #110 (library_rebuild lakefile mode, CascadeLibrary), #111 (bridge assessments) and the Lessons service.
+  - Lessons are built but **not served**: `CASCADE_LESSONS_HOSTNAME` is unset.
+- **e2e:** 33/34 on the first run. The failure was its own research probe, which had no commission; fixed in #114, and `auth commission research` then passed 15/15. The bank step skips itself on the real bank.
+- **Commissions now in the lab:** CE-99 (e2e) and CE-01 (lead engineer's post-deploy checks), besides the closed B9 tests. **No research commission is open yet**, so leads must `commission_open` first. LIB-P01 is B3-A15 (#101) and still needs opening.
+- **Tokens:** the e2e token `te6c0d66b` was revoked (its secret appeared in a process listing); e2e makes a new one on its next run. The check token `ta8e7bca3` was revoked after use. `tefd86aac` (pasted in chat earlier) is still the Owner's to revoke.
+- **#110 lakefile mode fails live:** `error: mathlib: failed to fetch cache` in the sandbox (job `lib-p01-ff33037d3872`); reported on #110 for the CascadeLibrary session. That failed build event makes **BRG-0001 show unassessed**: append-only, so it needs a fresh assessment, or a rule change that a failed build of unchanged pins doesn't unseat a verdict. BRG-0001 and BRG-0002 otherwise carried their verdicts forward under #111, verified live.
+- **Clients:** connections opened before 06:22 UTC show the old tool signatures until they reconnect. The Owner needs a `connect-code --owner` connection for `mark_reviewed`.
+- **Next:** the CascadeResearch brief (reconciliation, register transition, dossier retrieval, `research_expand`, synthesis specialist, memory restore test).
+
