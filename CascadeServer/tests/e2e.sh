@@ -18,7 +18,7 @@ api() { curl -sS -m 3600 -H @"$TH" -H 'Content-Type: application/json' -X POST "
 ok() { if [ "$1" = 0 ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2 ${3:-}"; fi; }
 jqok() { python3 -I -c "import json,sys;d=json.load(sys.stdin);sys.exit(0 if ($1) else 1)"; }
 show() { python3 -I -c "import json,sys;d=json.load(sys.stdin);print(json.dumps($1)[:${2:-600}])"; }
-steps=${*:-auth commission ws check snippet probe beam lab decl bank research concurrency}   # bank skips itself on a real bank
+steps=${*:-auth commission ws check snippet probe beam lab decl bank research release concurrency}   # bank skips itself on a real bank
 SRC=/opt/cascade/src/CascadeServer/tests
 # Workspace names are never reusable once retired, so each series of runs gets fresh ones, kept until `cleanup`.
 WSF=/root/.cascade-e2e-workspaces; [ -s $WSF ] || { n=$(date +%s); echo "e2e-a-$n e2e-b-$n" > $WSF; }; read -r WA WB < $WSF
@@ -126,6 +126,14 @@ concurrency)
   (for i in $(seq 1 30); do free -m | awk '/Mem/{print $3}'; sleep 2; done) > /tmp/e2e-mem.txt & m=$!
   wait %1 %2; kill $m 2>/dev/null
   jqok 'd["result"]["report"]["ok"]' < /tmp/e2e-ca.json && jqok 'd["result"]["report"]["ok"]' < /tmp/e2e-cb.json; ok $? "two workspaces elaborate Mathlib-importing modules concurrently in $(( $(date +%s)-t0 ))s (peak used MB $(sort -n /tmp/e2e-mem.txt | tail -1))" ;;
+release)
+  # a release workspace (item 0b): a Cascade checkout pinned to a shelf entry; never built or published here
+  WR=e2e-rel-$(date +%s); RB=candidate/e2e-probe-never-pushed
+  api release_workspace_create '{"workspace":"'"$WR"'","branch":"'"$RB"'","purpose":"e2e release probe"}' > /tmp/e2e-rel.json
+  jqok 'd["ok"] and d["result"]["kind"] == "release" and d["result"]["ready"] and d["result"]["pins"]["shelf"].startswith("lean")' < /tmp/e2e-rel.json; ok $? "release workspace: Cascade checkout pinned to the Mathlib shelf" "$(show 'd' 300 < /tmp/e2e-rel.json)"
+  api lake '{"workspace":"'"$WR"'","args":["env","lean","--version"]}' | jqok 'd["ok"] and "Lean (version" in d["result"]["stdout"]'; ok $? "release workspace: its toolchain runs in the sandbox"
+  api publish '{"workspace":"'"$WR"'","message":"x",'"$BIND"'}' | jqok '(not d["ok"]) and "release_publish" in d["error"]'; ok $? "release workspace: research publishing refused"
+  api ws_retire "{\"workspace\":\"$WR\",$BIND}" >/dev/null ;;
 cleanup)
   for w in $WA $WB; do api ws_retire "{\"workspace\":\"$w\",$BIND}" >/dev/null; done; rm -f $WSF; echo "retired $WA $WB" ;;
 esac; done

@@ -11,6 +11,8 @@
 #   cascade-admin connections                connected OAuth clients · disconnect CLIENT_ID
 #   cascade-admin restart [gateway|bank|research|library|all]
 #   cascade-admin research [status|sync|key|reconcile]   research memory: status, push, public key, migration fidelity
+#   cascade-admin release key                the gateway's key for pushing release workspaces' candidate/* and port/*
+#                                            branches to Cascade (made once; prints the public half for a deploy key)
 #   cascade-admin jobs                       running sandboxed jobs
 #   cascade-admin workspaces                 workspace sizes
 #   cascade-admin backup now                 run the bank + workspace backup immediately
@@ -63,6 +65,12 @@ for k,v in C.load_tokens().items(): print(k, v["name"], ",".join(v["scopes"]), "
           /srv/cascade-research/repo/research/records --snapshot "$snap" --json "$out/reconcile-$snap.json" --markdown "$out/reconcile-$snap.md"
         echo "full report: $out/reconcile-$snap.md (and .json)"; rm -rf "$tmp" ;;
       *) echo "research status | sync | key | reconcile [SNAPSHOT]"; exit 2 ;; esac ;;
+  release) [ "${2:-}" = key ] || { echo "release key"; exit 2; }
+    sec=/srv/cascade/state/gateway/secrets; k=$sec/cascade-release-key; install -d -o cascade-gw -g cascade-gw -m 700 "$sec"
+    [ -f "$k" ] || sudo -u cascade-gw ssh-keygen -q -t ed25519 -N "" -C "cascade-lab release workspaces" -f "$k"
+    grep -q '^github.com ' "$sec/known_hosts" 2>/dev/null || echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" | sudo -u cascade-gw tee -a "$sec/known_hosts" >/dev/null   # GitHub's published key, as step 65
+    cat "$k.pub"
+    echo "(add it to WillWhittakerDHP/Cascade → Settings → Deploy keys, with write access; protect main and v* tags with a ruleset)" >&2 ;;
   jobs) systemctl --no-pager list-units 'cascade-job-*' ;;
   workspaces) du -sh /srv/cascade/workspaces/* 2>/dev/null | sort -h ;;
   backup) [ "${2:-}" = now ] && systemctl start cascade-backup.service && journalctl -u cascade-backup -n 20 --no-pager ;;

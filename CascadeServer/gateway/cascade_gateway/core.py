@@ -247,8 +247,10 @@ def list_ws():
         m = json.loads(p.read_text())
         if m.get("system"):
             continue
-        out.append({k: m.get(k) for k in ("ws", "branch", "release", "foundation", "build_id", "created_by", "created_at",
-                                          "last_used_at", "retired_at", "purpose", "commission")})
+        out.append({k: m.get(k) for k in ("ws", "kind", "branch", "release", "foundation", "build_id", "toolchain",
+                                          "created_by", "created_at", "last_used_at", "retired_at", "purpose",
+                                          "commission")})
+        out[-1]["kind"] = out[-1]["kind"] or "research"
     return out
 
 
@@ -478,6 +480,8 @@ def parse_json_tail(out: str):
 def publish(principal, ws, message: str, push: bool = True, bound: dict | None = None):
     require(principal, "lean")
     m = get_ws(ws)
+    if m.get("kind") == "release":       # its origin is Cascade; it pushes only through release_publish
+        raise GatewayError(f"{ws} is a release workspace (a Cascade checkout): publish it with release_publish")
     if not message or len(message) > 2000:
         raise GatewayError("a commit message (≤2000 chars) is required")
     git(ws, "add", "-A")
