@@ -655,10 +655,15 @@ def get(b, recs=None):
     if sec is not None:                       # targeted expansion: one section, or the table of sections
         if sec == "sources":
             fm = r["fm"]
-            links = list(dict.fromkeys(re.findall(r"https://github\.com/[^\s<>\]\)]+", str(fm.get("origin", "")) + "\n" + r["body"])))
+            links = list(dict.fromkeys(u.rstrip(".,;") for u in re.findall(r"https://github\.com/[^\s<>\]\)]+", str(fm.get("origin", "")) + "\n" + r["body"])))
+            pinned = []
+            for u in links:
+                m = re.fullmatch(r"https://github\.com/WillWhittakerDHP/Cascade-Development-Environment/blob/([0-9a-f]{40})/(COMMISSIONS/[^#]+)(?:#.*)?", u)
+                if m:
+                    pinned.append({"url": u, "source_read": {"source": "exp:" + m[1], "path": m[2]}})
             return {"id": rid, "version": fm.get("version"), "origin": fm.get("origin"),
                     "origin_commissions": provenance(r)[0], "source_commissions": provenance(r)[1],
-                    "lean": fm.get("lean") or [], "source_links": links,
+                    "lean": fm.get("lean") or [], "source_links": links, "pinned_source_reads": pinned,
                     "note": "Cited source and verification links, not independently verified receipts. Experimental declarations are not part of the adopted build."}
         secs = sections_of(r["body"])
         toc = [{"section": h, "chars": e - a} for h, a, e in secs]
