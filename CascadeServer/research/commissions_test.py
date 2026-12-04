@@ -90,6 +90,10 @@ ok(call("/commission/mark", {"commission": "B3-A14", "return_ids": ["001-critic-
 pred = call("/commission/status", {"commission": "B3-A15"})["predecessor"]
 ok(pred["unread_returns"] == [], "taken-up returns no longer show as waiting")
 st = call("/commission/status", {"commission": "B3-A14", "include_text": True})
+r0 = st["returns"][0]
+ok((r0["participant_id"], r0["report_request_id"]) == ("critic-2", "crit-0002") and r0["filed_at"] and r0.get("filed_by") is None
+   or (r0["participant_id"], r0["report_request_id"]) == ("critic-2", "crit-0002") and r0["filed_at"],
+   "a return's metadata (participant, request, filed_at) is kept", r0)
 ok(st["returns"][0]["text"].startswith("# Critic report") and st["continued_by"] == ["B3-A15"],
    "the stopped commission keeps its return and knows who continued it")
 log = m.git("log", "--format=%s", "--", m.COMS).stdout
