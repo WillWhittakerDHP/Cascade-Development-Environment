@@ -126,6 +126,37 @@ ok(not call("/search", {"query": "summary_suffices_iff", "kind": "obligation"})[
    "declaration matching respects kind filters")
 ok(not call("/search", {"query": "fixture-build"})["results"],
    "build identifiers are not accidentally indexed as declarations")
+# Retrospective recovery: origin-only matches, cited-source matches and accented tags.
+origin_record = call("/create", {"kind": "finding", "title": "A recovery result",
+    "claim": "A mathematical result about continuity.", "origin": "B3-A-09 retrospective recovery",
+    "concepts": ["Hölder continuity"], "grade": "argued"})
+assert origin_record["ok"], origin_record
+oid = origin_record["id"]
+cited_record = call("/create", {"kind": "question", "title": "A related issue",
+    "claim": "See https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/COMMISSIONS/B3-A09/REVIEW.md",
+    "origin": "conversation"})
+assert cited_record["ok"], cited_record
+cid = cited_record["id"]
+other = call("/create", {"kind": "question", "title": "An unrelated issue",
+    "claim": "A different result.", "origin": "B3-A090 return"})
+assert other["ok"], other
+for query in ("B3-A09", "b3-a-09"):
+    found = call("/search", {"query": query})
+    ok(found["ok"] and {oid, cid} <= {x["id"] for x in found["results"]},
+       f"bare commission query finds origin-only and cited results: {query}")
+    direct = call("/search", {"origin_commission": query})
+    ok(direct["ok"] and {x["id"] for x in direct["results"]} == {oid}, "exact origin filter excludes citations and longer IDs")
+    assoc = call("/search", {"source_commission": query})
+    ok(assoc["ok"] and {x["id"] for x in assoc["results"]} == {oid, cid}, "exact association filter includes source citations")
+for query in ("hölder continuity", "holder continuity"):
+    found = call("/search", {"query": query, "concept": query})
+    ok(found["ok"] and oid in {x["id"] for x in found["results"]}, f"accented concept retrieval: {query}")
+    oriented = call("/on", {"concept": query, "depth": "full"})
+    ok(oriented["ok"] and any(x["id"] == oid for x in oriented["by_kind"].get("finding", [])),
+       f"accented concept ranking: {query}")
+source = call("/get", {"id": cid, "section": "sources"})
+ok(source["ok"] and source["source_commissions"] == ["B3-A09"] and len(source["source_links"]) == 1,
+   "compact sources dossier retains pinned citation")
 srv.shutdown()
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)
