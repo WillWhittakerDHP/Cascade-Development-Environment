@@ -968,7 +968,7 @@ def validate(b):
 # returns/<NNN>-<participant>-<request id>.md (filed reports, never edited after filing) and reads.yaml (who read
 # which return, which later commission took it up). IDs are B{book}-{A|B}{index}: the letter is the phase.
 COMS = "research/commissions"
-CID_RE = re.compile(r"^B(\d{1,2})-([AB])(\d{2,3})$")
+CID_RE = re.compile(r"^B(\d{1,2})-([AB])-?(\d{2,3})$")    # B3-A14; ChatGPT also writes B3-A-14
 ROLE_RE = re.compile(r"^[a-z][a-z-]{1,30}$")
 PART_RE = re.compile(r"^(?:lead|[a-z][a-z-]{1,30}-\d{1,3})$")
 PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer"}
@@ -979,8 +979,8 @@ def _cid(b, k="commission"):
     v = b.get(k)
     m = CID_RE.match(v or "") if isinstance(v, str) else None
     if not m:
-        raise Bad(f"{k}: a commission number B{{book}}-{{A|B}}{{index}}, e.g. B3-A14 (got {v!r:.60})")
-    return v, m
+        raise Bad(f"{k}: a commission number B{{book}}-{{A|B}}{{index}}, e.g. B3-A14 or B3-A-14 (got {v!r:.60})")
+    return f"B{m.group(1)}-{m.group(2)}{m.group(3)}", m      # one canonical form: B3-A14
 
 
 def _cdir(cid):
