@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""CascadeRuntime — provision and verify the exact Lean/Mathlib execution environment for Cascade N.
+"""CascadeRuntime — provision and verify the exact Lean/Mathlib execution environment for a Cascade foundation.
+
+Which foundation: a runtime lock binds one exact native source (archive, manifest, file count), the toolchain and
+package pins, and the compiled artifacts made from that source.  The lock is chosen by `--lock PATH`, else
+$CASCADE_RUNTIME_LOCK, else — when this kit sits in the Cascade repository — the foundation selected by the
+repository (`--foundation ID`, $CASCADE_FOUNDATION, or the source of VERSIONS.json `cascade.active_release`; see scripts/foundation.py), whose
+lock digest is checked against VERSIONS.json; a standalone kit falls back to its own RUNTIME_LOCK.json (original N).
+(The lock's key `n` and the word "N" in messages below denote whichever native source the lock binds.)
 
 Separately versioned execution resources; not mathematics and not a dependency of the canonical
 books.  Python >= 3.10, standard library only (zstd decompression: see `_zstd_reader`).
@@ -29,9 +36,12 @@ import urllib.request
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
-LOCK = json.loads((KIT / "RUNTIME_LOCK.json").read_text())
-RT_ID = f"{LOCK['runtime']}-{LOCK['runtime_version']}"
+KIT_VERSION = "1.1.0"
+LOCK = None            # set by select_lock() before any command runs
+LOCK_INFO = {}
+RT_ID = f"CascadeRuntime-{KIT_VERSION}"
 NCACHE_STAMP = "cascade-runtime-ncache.json"
+PROFILE_STAMP = "cascade-runtime-profile.json"
 
 
 class Refused(Exception):
@@ -40,6 +50,65 @@ class Refused(Exception):
 
 class Unavailable(Exception):
     """A needed resource is not available locally and network was not allowed or failed (exit 3)."""
+
+
+_RESOLVER = []
+
+
+def _repo_resolver():
+    """scripts/foundation.py of the repository this kit belongs to, or None for a standalone kit."""
+    if not _RESOLVER:
+        _RESOLVER.append(_load_resolver())
+    return _RESOLVER[0]
+
+
+def _load_resolver():
+    repo = KIT.parent
+    f = repo / "scripts" / "foundation.py"
+    if not ((repo / "VERSIONS.json").is_file() and f.is_file()):
+        return None
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("cascade_foundation", f)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def select_lock(lock=None, foundation=None):
+    """Choose and load the runtime lock (see the module docstring); refuse a lock that does not verify."""
+    global LOCK, LOCK_INFO, RT_ID
+    info = {}
+    if lock or os.environ.get("CASCADE_RUNTIME_LOCK"):
+        path = Path(lock or os.environ["CASCADE_RUNTIME_LOCK"]).expanduser().resolve()
+        info["selected_by"] = "--lock" if lock else "CASCADE_RUNTIME_LOCK"
+        if foundation:
+            info["foundation_requested"] = foundation
+    else:
+        fnd = _repo_resolver()
+        if fnd is None:
+            if foundation:
+                raise Refused(f"--foundation {foundation}: this kit is not inside the Cascade repository; pass --lock")
+            path = KIT / "RUNTIME_LOCK.json"
+            info["selected_by"] = "standalone kit default (RUNTIME_LOCK.json)"
+        else:
+            try:
+                ctx = fnd.resolve(foundation)
+            except fnd.FoundationError as e:
+                raise Refused(str(e))
+            probs = fnd.check(ctx, archive=False)
+            if probs:
+                raise Refused(f"foundation {ctx['id']}: " + "; ".join(probs))
+            path = Path(ctx["lock_path"])
+            info.update(foundation=ctx["id"], selected_by=ctx["selected_by"], adopted=ctx["adopted"],
+                        build_key_registered=ctx["build_key"])
+    if not path.is_file():
+        raise Refused(f"runtime lock {path} not found")
+    LOCK = json.loads(path.read_text())
+    info.update(path=str(path), sha256=sha256_file(path), lock_runtime_version=LOCK.get("runtime_version"),
+                source_archive_sha256=LOCK["n"]["archive_sha256"], source_manifest_sha256=LOCK["n"]["manifest_sha256"])
+    LOCK_INFO = info
+    RT_ID = f"CascadeRuntime-{KIT_VERSION} (lock {LOCK.get('runtime_version')})"
+    return info
 
 
 def log(*a):
@@ -70,6 +139,8 @@ def run(cmd, cwd=None, env=None, timeout=None, capture=True):
 # ---------------------------------------------------------------- locations
 def runtime_home(arg=None):
     h = arg or os.environ.get("CASCADE_RUNTIME_HOME")
+    if not h and _repo_resolver() is not None:      # in the repository: the same place scripts/env.sh names
+        h = str(_repo_resolver().cascade_home() / "runtime-home")
     if not h:
         base = os.environ.get("XDG_DATA_HOME") or str(Path.home() / ".local" / "share")
         h = str(Path(base) / "cascade-runtime")
@@ -330,7 +401,9 @@ def check_project(project):
     if not man.exists():
         raise Refused(f"{man} not found: --project must be NATIVE/LEAN of an exact N extraction")
     if sha256_file(man) != LOCK["n"]["manifest_sha256"]:
-        raise Refused("NATIVE_MANIFEST.sha256 is not N's exact manifest")
+        raise Refused("NATIVE_MANIFEST.sha256 is not the exact manifest of the source this runtime lock binds "
+                      f"({LOCK['n']['manifest_sha256'][:16]}…, lock {LOCK_INFO.get('path')}); select the matching "
+                      "foundation instead of reusing this tree")
     bad, n = [], 0
     for line in man.read_text().splitlines():
         if line.strip():
@@ -497,10 +570,36 @@ def lake_build(proj, lean, timeout=7200):
 
 
 # ---------------------------------------------------------------- commands
+def read_profile(proj):
+    p = Path(proj) / ".lake" / PROFILE_STAMP
+    try:
+        return json.loads(p.read_text()) if p.exists() else None
+    except ValueError:
+        return {"unreadable": str(p)}
+
+
+def profile_satisfies(proj, minimal):
+    """Do this project's dependency resources, installed under the CURRENT lock, cover the requested profile?
+    (`full` covers `minimal`.)  A stamp is a record of what this runtime installed, not an integrity proof: package
+    revisions are re-checked by the caller and `lake build` still runs afterwards."""
+    st = read_profile(proj)
+    return bool(st) and st.get("lock_sha256") == LOCK_INFO.get("sha256") and \
+        (st.get("profile") == "full" or (minimal and st.get("profile") == "minimal"))
+
+
+def write_profile(proj, minimal):
+    prev = read_profile(proj) or {}
+    full = (not minimal) or (prev.get("profile") == "full" and prev.get("lock_sha256") == LOCK_INFO.get("sha256"))
+    (Path(proj) / ".lake" / PROFILE_STAMP).write_text(json.dumps(
+        {"profile": "full" if full else "minimal", "lock_sha256": LOCK_INFO.get("sha256"),
+         "foundation": LOCK_INFO.get("foundation"), "kit": KIT_VERSION,
+         "utc": time.strftime("%FT%TZ", time.gmtime())}, indent=1))
+
+
 def cmd_status(args):
     home = runtime_home(args.home)
     found, tried = discover_lean(home)
-    out = {"runtime": RT_ID, "home": str(home), "python": sys.version.split()[0],
+    out = {"runtime": RT_ID, "lock": LOCK_INFO, "home": str(home), "python": sys.version.split()[0],
            "platform": {"system": platform.system(), "machine": platform.machine(), "libc": platform.libc_ver()},
            "lean": found, "lean_rejected": [t for t in tried if not t["ok"]],
            "bundles": [str(d) for d in bundle_dirs(args)]}
@@ -509,6 +608,7 @@ def cmd_status(args):
         out["packages"] = package_state(proj)
         stamp = proj / ".lake" / NCACHE_STAMP
         out["n_cache_stamp"] = json.loads(stamp.read_text()) if stamp.exists() else None
+        out["profile_stamp"] = read_profile(proj)
         if found:
             out["n_cache_key_expected"] = ncache_key(found)[0]
     print(json.dumps(out, indent=1))
@@ -518,13 +618,18 @@ def cmd_status(args):
 def cmd_provision(args):
     home = runtime_home(args.home)
     t0 = time.time()
-    rep = {"runtime": RT_ID, "home": str(home), "network_allowed": bool(args.network), "steps": {}}
+    rep = {"runtime": RT_ID, "lock": LOCK_INFO, "home": str(home), "network_allowed": bool(args.network), "steps": {}}
     lean = install_lean(args, home)
     rep["steps"]["lean"] = lean
     if args.project:
         proj = Path(args.project).resolve()
         rep["steps"]["project"] = check_project(proj)
-        rep["steps"]["deps"] = install_deps(args, proj, lean, home)
+        if not args.reinstall and profile_satisfies(proj, args.minimal) and \
+                all(v == "ok" for v in package_state(proj).values()):
+            rep["steps"]["deps"] = {"action": "kept: dependency resources already installed under this lock "
+                                              f"({read_profile(proj)['profile']}); pinned package revisions re-checked"}
+        else:
+            rep["steps"]["deps"] = install_deps(args, proj, lean, home)
         if args.fresh:
             b = proj / ".lake" / "build"
             if b.exists():
@@ -550,6 +655,7 @@ def cmd_provision(args):
         key, kobj = ncache_key(lean)
         (proj / ".lake" / NCACHE_STAMP).write_text(json.dumps({"key": key, "key_inputs": kobj,
                                                               "from": "lake build", "utc": time.strftime("%FT%TZ", time.gmtime())}, indent=1))
+        write_profile(proj, args.minimal)
     rep["secs"] = round(time.time() - t0, 1)
     rep["status"] = "ok"
     print(json.dumps(rep, indent=1))
@@ -559,7 +665,7 @@ def cmd_provision(args):
 def cmd_verify(args):
     home = runtime_home(args.home)
     found, tried = discover_lean(home)
-    rep = {"runtime": RT_ID, "lean": found, "ok": bool(found)}
+    rep = {"runtime": RT_ID, "lock": LOCK_INFO, "lean": found, "ok": bool(found)}
     if args.project and found:
         proj = Path(args.project).resolve()
         rep["project"] = check_project(proj)
@@ -755,16 +861,21 @@ def cmd_smoke(args):
 def cmd_pin(args):
     """Write the artifact digests of a bundle you trust into RUNTIME_LOCK.json (makes a new kit identity)."""
     b = json.loads((Path(args.bundle_dir) / "BUNDLE.json").read_text())
-    lock = json.loads((KIT / "RUNTIME_LOCK.json").read_text())
+    target = Path(LOCK_INFO["path"])
+    lock = json.loads(target.read_text())
     lock["artifacts"] = {k: {x: v[x] for x in ("file", "sha256", "bytes", "key") if x in v}
                          for k, v in b["artifacts"].items() if k != "lean"}
-    (KIT / "RUNTIME_LOCK.json").write_text(json.dumps(lock, indent=1))
-    print(json.dumps({"pinned": sorted(lock["artifacts"]), "lock_sha256": sha256_file(KIT / "RUNTIME_LOCK.json")}, indent=1))
+    target.write_text(json.dumps(lock, indent=1))
+    print(json.dumps({"pinned": sorted(lock["artifacts"]), "lock": str(target), "lock_sha256": sha256_file(target),
+                      "note": "a changed lock is a new identity: register its digest in VERSIONS.json"}, indent=1))
     return 0
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="cascade-runtime", description=f"{RT_ID}: exact Lean/Mathlib runtime for Cascade N")
+    ap = argparse.ArgumentParser(prog="cascade-runtime",
+                                 description=f"{RT_ID}: exact Lean/Mathlib runtime for a selected Cascade foundation")
+    ap.add_argument("--foundation", help="registered foundation id (default: the repository's adopted foundation)")
+    ap.add_argument("--lock", help="explicit runtime lock file (overrides --foundation)")
     ap.add_argument("--home", help="runtime home (default $CASCADE_RUNTIME_HOME or $XDG_DATA_HOME/cascade-runtime)")
     ap.add_argument("--bundle", action="append", help="directory holding BUNDLE.json and artifacts (repeatable)")
     ap.add_argument("--network", action="store_true", help="allow official network sources as a fallback")
@@ -772,7 +883,7 @@ def main(argv=None):
     sp = ap.add_subparsers(dest="cmd", required=True)
     s = sp.add_parser("status"); s.add_argument("--project"); s.set_defaults(f=cmd_status)
     s = sp.add_parser("provision", help="discover → verify → install from bundle (→ network only if allowed) → lake build")
-    s.add_argument("--project", help="NATIVE/LEAN of an exact N extraction"); s.add_argument("--reinstall", action="store_true")
+    s.add_argument("--project", help="NATIVE/LEAN of an exact extraction of the lock's source"); s.add_argument("--reinstall", action="store_true")
     s.add_argument("--fresh", action="store_true", help="ignore N build caches: recompile and kernel-check N")
     s.add_argument("--minimal", action="store_true", help="restore only N's import closure (smaller; no new Mathlib imports offline)")
     s.set_defaults(f=cmd_provision)
@@ -780,13 +891,14 @@ def main(argv=None):
     s.set_defaults(f=cmd_verify)
     s = sp.add_parser("smoke", help="native CLI, kernel theorem, negative control, out-of-closure import")
     s.add_argument("--project", required=True); s.add_argument("--skip-new-import", action="store_true"); s.set_defaults(f=cmd_smoke)
-    s = sp.add_parser("pin", help="pin a trusted bundle's artifact digests into RUNTIME_LOCK.json")
+    s = sp.add_parser("pin", help="pin a trusted bundle's artifact digests into the selected lock (a new identity)")
     s.add_argument("bundle_dir"); s.set_defaults(f=cmd_pin)
     s = sp.add_parser("pack"); s.add_argument("--project", required=True); s.add_argument("--out", required=True)
     s.add_argument("--kinds", default="lean,deps-src,mathlib-cache,deps-native,closure,n-build"); s.add_argument("--lean-archive")
     s.add_argument("--cache-dir"); s.add_argument("--split-mb", type=int, default=380); s.set_defaults(f=cmd_pack)
     a = ap.parse_args(argv)
     try:
+        select_lock(a.lock, a.foundation)
         return a.f(a)
     except Refused as e:
         print(json.dumps({"status": "refused", "why": str(e)}, indent=1)); return 1

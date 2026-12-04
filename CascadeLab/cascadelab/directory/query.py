@@ -10,7 +10,7 @@ notion is absent from the mathematics.
 import json
 from pathlib import Path
 
-from .. import env
+from .. import env, foundation
 from . import build
 
 MATCH_RANK = {"name-exact": 0, "name-last-component": 1, "name-substring": 2, "doc-string": 3, "type-string": 4}
@@ -28,6 +28,7 @@ class Index:
         self.meta = json.loads((self.dir / "META.json").read_text())
         self.id = self.meta["assembly"]["id"]
         self.status = self.meta["assembly"]["status"]
+        self.native = build.is_native(self.meta)
         self._decls = self._mods = self._cites = None
 
     @property
@@ -76,21 +77,24 @@ def check(index, n_root=None, source_root=None, deep=False):
         probs.append(f"compiler unavailable: {e}")
     n_root = Path(n_root) if n_root else env.n_root()
     lean_dir = n_root / "NATIVE" / "LEAN"
-    if ix.id == "N":
+    fid = foundation.current()["id"]
+    if ix.native:
         man = n_root / "NATIVE_MANIFEST.sha256"
+        if ix.id != fid:
+            probs.append(f"index of foundation {ix.id}, but {fid} is selected (select --foundation {ix.id} to use it)")
         if not man.exists():
-            probs.append("no N source present")
+            probs.append(f"no {fid} source present")
         else:
             got = build.sha_file(man)
             if got != m["source"]["native_manifest_sha256"]:
-                probs.append(f"N native manifest {got[:16]}… ≠ index {m['source']['native_manifest_sha256'][:16]}… "
-                             "(a different N, e.g. after an authorized repair: regenerate with `dir build`)")
+                probs.append(f"native manifest {got[:16]}… ≠ index {m['source']['native_manifest_sha256'][:16]}… "
+                             "(a different source: select its foundation, or regenerate with `dir build`)")
             elif not env.verify_n(n_root)["ok"]:
-                probs.append("N source bytes do not match its manifest")
+                probs.append(f"{fid} source bytes do not match its exact manifest")
     else:
         bo = m.get("builds_on", {}).get("native_manifest_sha256")
         if (n_root / "NATIVE_MANIFEST.sha256").exists() and bo != build.sha_file(n_root / "NATIVE_MANIFEST.sha256"):
-            probs.append("this assembly was indexed against a different N")
+            probs.append(f"this assembly was indexed against a different foundation than the selected {fid}")
         reg = _registry().get(str(ix.dir), {})
         sr = Path(source_root or getattr(ix, "source_root", None) or reg.get("source_root") or "")
         files = [sr / r for r, _ in m["source"]["files"]] if sr.name else []
@@ -100,7 +104,7 @@ def check(index, n_root=None, source_root=None, deep=False):
             probs.append("assembly sources changed since indexing")
     if lean_dir.exists() and build.sha_file(lean_dir / "lake-manifest.json") != m.get("lake_manifest_sha256"):
         probs.append("package pins (lake-manifest.json) differ from the index")
-    if deep and ix.id == "N" and not probs:
+    if deep and ix.native and not probs:
         import tempfile
         with tempfile.TemporaryDirectory() as td:
             r = build.build_n(n_root, Path(td) / "regen", force=True, register=False)
@@ -108,7 +112,7 @@ def check(index, n_root=None, source_root=None, deep=False):
         diff = [k for k in m.get("files", {}) if regen.get(k) != m["files"][k]]
         if diff:
             probs.append(f"regenerated index differs in {diff} (index forged or generator changed)")
-    return {"assembly": ix.id, "deep": bool(deep and ix.id == "N"), "status": ix.status, "index": str(ix.dir), "fresh": not probs, "problems": probs}
+    return {"assembly": ix.id, "native": ix.native, "deep": bool(deep and ix.native), "status": ix.status, "index": str(ix.dir), "fresh": not probs, "problems": probs}
 
 
 def _registry():
@@ -119,18 +123,18 @@ def _registry():
 
 
 def default_indexes():
-    """The index of the current N, plus every registered later assembly that was built on that N."""
+    """The selected foundation's index, plus every registered later assembly that was built on that foundation."""
     n_root = env.n_root()
     man = n_root / "NATIVE_MANIFEST.sha256"
     out = []
     if man.exists():
-        d = build.directory_root() / f"N-{build.sha_file(man)[:16]}"
+        d = build.directory_root() / f"{foundation.current()['id']}-{build.sha_file(man)[:16]}"
         if (d / "META.json").exists():
             out.append(d)
     nm = build.sha_file(man) if man.exists() else None
     for a in _registry().values():
         d = Path(a["index"])
-        if a["id"] != "N" and (d / "META.json").exists() and \
+        if a["id"] not in build.native_ids() and (d / "META.json").exists() and \
                 json.loads((d / "META.json").read_text()).get("builds_on", {}).get("native_manifest_sha256") == nm:
             out.append(d)
     return out
@@ -217,7 +221,7 @@ def resolve(name, ixs):
 
 
 def _source(ix, d, n_root, max_lines):
-    if ix.id == "N":
+    if ix.native:
         p = Path(n_root) / d["path"]
     else:
         reg = _registry().get(str(ix.dir), {})
@@ -293,7 +297,8 @@ def _uses_one(ix, d, ixs, limit, library_only):
     clash = sorted({x for x in tr + (vr or []) if _conflicts(ixs, x)})
     return {"assembly": _label(ix), "name": d["name"], "kind": d["kind"],
             **({"CONFLICT_refs_with_same_name_in_other_assemblies": clash,
-                "denotes": f"each reference denotes the declaration of {ix.id}" + ("" if ix.id == "N" else " or else of N")}
+                "denotes": f"each reference denotes the declaration of {ix.id}" +
+                           ("" if ix.native else f" or else of its foundation {foundation.current()['id']}")}
                if clash else {}),
             "type_refs": (lib(tr) if library_only else tr)[:limit],
             "value_refs": None if vr is None else (lib(vr) if library_only else vr)[:limit],

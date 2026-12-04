@@ -8,7 +8,7 @@ Paths in `entry`/`example` are relative to the Lab root (`cd CascadeLab` in the 
 ## [setup] One-command start (N + Lean + Mathlib via CascadeRuntime)
 - entry: `bin/cascadelab up [--bundle DIR] [--network] [--minimal]`
 - needs: python
-- inputs: INPUTS/ N archive; a CascadeRuntime kit (../CascadeRuntime or $CASCADE_RUNTIME_KIT); its bundles or --network
+- inputs: the selected foundation's archive (VERSIONS.json; standalone: INPUTS/ N archive); a CascadeRuntime kit (../CascadeRuntime or $CASCADE_RUNTIME_KIT); its bundles or --network
 - outputs: verified scratch N, verified toolchain, restored caches, readiness report (exit 0 = ready)
 - versions: CascadeRuntime 1.0.0 (separately versioned)
 - independent: -
@@ -22,7 +22,7 @@ Paths in `entry`/`example` are relative to the Lab root (`cd CascadeLab` in the 
 - needs: lean
 - inputs: N CLI JSON (N Cascade/Json.lean)
 - outputs: per query: answer+route | refusal (invalid/allDeclined, every route+reason) | parser_boundary | reference outcome; exec class; fatal file error
-- versions: exact N (023f045e…), Lean 4.35.0, Mathlib 56a00585…
+- versions: exact N-r2 (4af9ec4a…), Lean 4.35.0, Mathlib 56a00585…
 - independent: book1 oracle
 - bound: N policy allowances; per-file process
 - lean_boundary: compiled N executable; answers carry N's soundness theorems (ask_sound_polar/which) for the PARSED input; the JSON adapter itself is unverified syntax
@@ -46,7 +46,7 @@ Paths in `entry`/`example` are relative to the Lab root (`cd CascadeLab` in the 
 - needs: lean
 - inputs: documents or seeds; transforms NAME:SEED or NAME:map:OLD=NEW,... (explicit maps checked injective)
 - outputs: run_dir/report.json: full-field comparisons with projection log, exact cmd/cwd; transform invariance with routes; --rows: one flat JSON row per (document, query, mode) — N answer/route/refusal/policy, oracle outcome/possible/witnesses, native authority, comparison status
-- versions: exact N (023f045e…), Lean 4.35.0, Mathlib 56a00585…
+- versions: exact N-r2 (4af9ec4a…), Lean 4.35.0, Mathlib 56a00585…
 - independent: oracle vs N; transforms vs base
 - bound: oracle cap
 - lean_boundary: N compiled CLI
@@ -94,7 +94,7 @@ Paths in `entry`/`example` are relative to the Lab root (`cd CascadeLab` in the 
 - needs: lean
 - inputs: relational spec (interval or listed family, constraints, polar question)
 - outputs: N full reply (verdict, route | refusal reasons); independent enumeration field + witnesses; comparison; kernel status + axioms
-- versions: exact N (023f045e…), Lean 4.35.0, Mathlib 56a00585…
+- versions: exact N-r2 (4af9ec4a…), Lean 4.35.0, Mathlib 56a00585…
 - independent: finite.relational enumeration
 - bound: N open-tuple allowance (default 16); Python cap 2^20 members
 - lean_boundary: --kernel: theorem `q.verdict family.denote = v` proved by decide +kernel on the reply and Cascade.askWith_sound_relational; axioms printed; sorryAx = failure
@@ -130,7 +130,7 @@ Paths in `entry`/`example` are relative to the Lab root (`cd CascadeLab` in the 
 - needs: lean
 - inputs: any Lean file importing N modules by name (e.g. `import Organization.Correspondence`, `import Cascade.Sufficiency`), kept outside N
 - outputs: exec class, LAB json lines, errors; axioms per declaration from a separate Lab-controlled check (CL-03)
-- versions: exact N (023f045e…), Lean 4.35.0, Mathlib 56a00585…
+- versions: exact N-r2 (4af9ec4a…), Lean 4.35.0, Mathlib 56a00585…
 - independent: -
 - bound: timeout
 - lean_boundary: elaboration/kernel of the given file
@@ -138,11 +138,11 @@ Paths in `entry`/`example` are relative to the Lab root (`cd CascadeLab` in the 
 
 ## [audit] N byte verification
 - entry: `bin/cascadelab verify-n`
-- example: `bin/cascadelab verify-n`  → output contains `"checked": 374`
+- example: `bin/cascadelab verify-n`  → output contains `"checked": 372`
 - needs: python
-- inputs: scratch N
-- outputs: 374 files vs manifest
-- versions: exact N (023f045e…), Lean 4.35.0, Mathlib 56a00585…
+- inputs: scratch source of the selected foundation
+- outputs: 372 files vs its exact manifest
+- versions: exact N-r2 (4af9ec4a…), Lean 4.35.0, Mathlib 56a00585…
 - independent: -
 - bound: -
 - lean_boundary: -
@@ -153,7 +153,7 @@ Paths in `entry`/`example` are relative to the Lab root (`cd CascadeLab` in the 
 - needs: lean
 - inputs: built scratch N
 - outputs: per check exit/time; controls must fail
-- versions: exact N (023f045e…), Lean 4.35.0, Mathlib 56a00585…
+- versions: exact N-r2 (4af9ec4a…), Lean 4.35.0, Mathlib 56a00585…
 - independent: -
 - bound: ~10 min
 - lean_boundary: elaboration of N tests/controls
@@ -225,7 +225,7 @@ Paths in `entry`/`example` are relative to the Lab root (`cd CascadeLab` in the 
 - needs: lean
 - inputs: verified N (or a later assembly with its own source identity) + its compiled build
 - outputs: $CASCADELAB_WORK/directory/<assembly>-<digest>/: declarations (name, kind, module, type, location, docstring line, DIRECT type/value references), modules (role, imports, book chapters), book citations; bounded JSON lookups
-- versions: exact N (023f045e…), Lean 4.35.0, Mathlib 56a00585…; N's DeclMap.lean, modules.toml, docslib/gen_docs executed from verified bytes
+- versions: exact N-r2 (4af9ec4a…), Lean 4.35.0, Mathlib 56a00585…; N's DeclMap.lean, modules.toml, docslib/gen_docs executed from verified bytes
 - independent: Lab DeclTrace cross-checked against N's DeclMap (0 disagreements); N's INDEX.md recomputed by N's own rule
 - bound: build ≈ 2 min; lookups < 2 s
 - lean_boundary: references read from compiled terms (direct, not transitive; not an axiom audit)

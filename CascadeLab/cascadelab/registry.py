@@ -5,14 +5,17 @@ Fields: purpose, name, entry (runnable), example (shell, from the Lab root, afte
 CASCADELAB_WORK=...`), expect (substring of stdout), needs (python|lean), inputs/outputs, versions,
 independent (alternative method), bound (cost/limit), lean_boundary, limits.
 """
-from . import LAB_ID
+from . import LAB_ID, foundation
 
-N = "exact N (023f045e…), Lean 4.35.0, Mathlib 56a00585…"
+# "N" in this index names the NATIVE source of whichever foundation is selected (VERSIONS.json adopted by default;
+# `cascadelab --foundation ID`).  The versions string below is filled from that selection.
+_F = foundation.current()
+N = f"exact {_F['id']} ({_F['archive_sha256'][:8]}…), Lean 4.35.0, Mathlib 56a00585…"
 
 CAPABILITIES = [
     {"purpose": "setup", "name": "One-command start (N + Lean + Mathlib via CascadeRuntime)", "entry": "bin/cascadelab up [--bundle DIR] [--network] [--minimal]",
      "example": None, "expect": None, "needs": "python",
-     "inputs": "INPUTS/ N archive; a CascadeRuntime kit (../CascadeRuntime or $CASCADE_RUNTIME_KIT); its bundles or --network",
+     "inputs": "the selected foundation's archive (VERSIONS.json; standalone: INPUTS/ N archive); a CascadeRuntime kit (../CascadeRuntime or $CASCADE_RUNTIME_KIT); its bundles or --network",
      "outputs": "verified scratch N, verified toolchain, restored caches, readiness report (exit 0 = ready)",
      "versions": "CascadeRuntime 1.0.0 (separately versioned)", "independent": "-", "bound": "offline from bundles ≈2.5 min, 12 GB peak (full); ≈45 s, 5.3 GB (--minimal)",
      "lean_boundary": "cached oleans are accepted by Lake's trace check; N's proofs are not re-checked unless `cascade-runtime provision --fresh` or `verify --replay`",
@@ -68,8 +71,8 @@ CAPABILITIES = [
      "example": "bin/cascadelab lean tests/fixtures/client_smoke.lean", "expect": '"exec_class": "ok"', "needs": "lean",
      "inputs": "any Lean file importing N modules by name (e.g. `import Organization.Correspondence`, `import Cascade.Sufficiency`), kept outside N", "outputs": "exec class, LAB json lines, errors; axioms per declaration from a separate Lab-controlled check (CL-03)", "versions": N,
      "independent": "-", "bound": "timeout", "lean_boundary": "elaboration/kernel of the given file", "limits": "-"},
-    {"purpose": "audit", "name": "N byte verification", "entry": "bin/cascadelab verify-n", "example": "bin/cascadelab verify-n", "expect": '"checked": 374',
-     "needs": "python", "inputs": "scratch N", "outputs": "374 files vs manifest", "versions": N, "independent": "-", "bound": "-",
+    {"purpose": "audit", "name": "N byte verification", "entry": "bin/cascadelab verify-n", "example": "bin/cascadelab verify-n", "expect": f'"checked": {_F["native_files"]}',
+     "needs": "python", "inputs": "scratch source of the selected foundation", "outputs": f"{_F['native_files']} files vs its exact manifest", "versions": N, "independent": "-", "bound": "-",
      "lean_boundary": "-", "limits": "bytes only"},
     {"purpose": "audit", "name": "N README checks (Lab smoke, not closeout)", "entry": "python3 -c 'from cascadelab import nchecks; nchecks.run_all()'",
      "example": None, "expect": None, "needs": "lean", "inputs": "built scratch N", "outputs": "per check exit/time; controls must fail",
