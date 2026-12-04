@@ -5,6 +5,12 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, ~13
 ## Next engineer: start here (written 4 December, ~13:35 UTC)
 **Merge state:** #127 (this file), #128 (e2e probe + exit status) and #130 (reconciler) are open for the Owner. After they merge, deploy main (#130 and #128 need only the source synced: any step) and run e2e; it should be 36/36 and exit 0.
 
+**0. Take the Owner's Mac out of the loop (Owner, 4 Dec: "this should all be clouded and consolidated": server and GitHub).** First priority.
+- **Why the Mac is still needed (verified 13:45 UTC):** it is the only admin route (SSH through Desktop Commander). Cloud sessions have no `ssh` and can't reach Mathlib's cache (`lakecache.blob.core.windows.net`, `mathlib4.lean-cache.cloud`: refused); GitHub release downloads work. The server's workspaces only do research on top of a verified foundation: nobody can edit Cascade's own sources or build an unverified toolchain there, so release work (e.g. the 4.36 proof repairs) has had nowhere to run except the Mac.
+- **a. Operations through the gateway.** An `ops` scope (not grantable over OAuth; tokens issued by `cascade-admin`) with tools that wrap what exists: `deploy(commit, steps)` → `apply.sh` (its merged-only rule, lock and log unchanged), `e2e`, `health`, `deploy_log`, `research_reconcile`. Cloud agents use the connector they already have. SSH from the Mac stays as break-glass and for recovery only.
+- **b. Release-candidate workspaces.** A workspace holding a Cascade checkout at a branch, on any registered toolchain including a candidate (T-2), Mathlib from the server's own cache, `lake build` and the audits in the sandbox, results pushed to a Cascade branch. This is where proof-repair and migration threads work.
+- **c. One source of truth.** Agents read state from `lab_status` / the gateway and GitHub, never Drive. Drive's `CURRENT_HEAD.txt` is stale (records `addf3aa7…`, 3 Dec; the live bank head was `d3710eff…`, 25 events, at 12:51): retire it with the Owner's OK; the server's encrypted backups (private repo `Cascade-Case-Bank`, `HEAD.txt`) already carry each head. Find and correct prompts, skills and docs that send agents to the Mac or Drive.
+
 **1. Lean-native checking (`lake check`, `--paranoid`, `lake comparator`): complement, don't replace.** Already in the 4.35.0 toolchain the server runs (notes V-1 to V-5).
 - a. Measure on the server: `lake check` and `--paranoid` on Cascade 1.0.0 (time, peak memory; 11 GiB RAM). Nothing has run there yet.
 - b. Sandbox: `lake check` starts its own `bwrap`; inside our job sandbox (caps dropped, `no_new_privs`) it probably can't. Test; the likely design is `leanexport` in the workspace job, then `lake check --from-export` in a separate no-network job.
@@ -96,7 +102,7 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, ~13
    - **Resolved (2026-12-04):** one name everywhere, `Cascade_Lab`. The agents allow `mcp__Cascade_Lab__*`, and `.mcp.json` registers the server as `Cascade_Lab`, so the connector and token sessions give the same tool names.
 
 ## Access
-- Admin: SSH from the Owner's Mac (`ssh cascade-lab`, as `cascadeadmin` with sudo), through Desktop Commander on the linked Mac.
+- Admin: SSH from the Owner's Mac (`ssh cascade-lab`, as `cascadeadmin` with sudo), through Desktop Commander on the linked Mac. **Today's only route; to be replaced (item 0 of "Next engineer").**
 - GitHub: the Mac's `gh` is the Owner's account. Agents' merges appear under his name, so check a PR's branch and title before merging (#67 was merged in error).
 
 ## Second session, 4 December (from 05:37 UTC): read this first
