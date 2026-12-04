@@ -98,7 +98,11 @@ def validate_draw(b):
     for k in ("claim", "scope", "counterexample_criterion"):
         if k in b and (not isinstance(b[k], str) or len(b[k]) > 4000):
             raise Bad(f"{k} must be text up to 4000 characters")
-    return rid, {"families": fam, "commission": b["commission"], "participant_id": b["participant_id"],
+    if b.get("claim_record") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,79}", str(b["claim_record"])):
+        raise Bad("claim_record: expected a research record id")
+    return rid, {**({"claim_record": b["claim_record"]} if b.get("claim_record") else {}),
+                 **({"principal": text(b, "principal", 120)} if b.get("principal") else {}),
+                 "families": fam, "commission": b["commission"], "participant_id": b["participant_id"],
                  "purpose": b["purpose"], "role": b.get("role", "investigator"), "kind": b.get("kind", "evaluation"),
                  "questions": q, "label": b.get("label", "domains"),
                  "claim": None if seal_id else b.get("claim", "(exploratory draw: no frozen claim supplied)"),
@@ -260,6 +264,9 @@ def retrieve(body):
     rec = json.loads(rf.read_text()) if rf.exists() else None
     if not rec or rec.get("op", "draw") != "draw" or rec.get("stage") != "complete":
         raise Bad("no completed draw with that request id")
+    reader = rec.get("params", {}).get("principal")
+    if reader and reader != body.get("principal"):
+        raise Bad("a recovery reader packet can be retrieved by its original authenticated reader")
     return dict(rec["result"], retrieved=True, accepted_at=rec["accepted_at"], completed_at=rec.get("completed_at"))
 
 
@@ -279,6 +286,15 @@ def provenance(body):
     rule = WD / "working" / f"rule_{b}.json"
     out = {"batch": b, "events": keep, "rule": json.loads(rule.read_text()) if rule.exists() else None,
            "ledger_head": W.head(L), "unresolved_history": [u["item"] for u in W.unresolved(L)]}
+    receipt = REQ / f"{b}.json"
+    if receipt.is_file():
+        params = json.loads(receipt.read_text()).get("params", {})
+        if params.get("principal"):
+            out["authenticated_principal"] = params["principal"]
+            if params.get("claim"):
+                out["claim_sha256"] = hashlib.sha256(params["claim"].encode()).hexdigest()
+            if params.get("claim_record") and (not sid or any(e.get("event") == "unseal" for e in keep)):
+                out["claim_record"] = params["claim_record"]
     if sid:
         out["sealed_order"] = SE.seal_order(L, b)
     return out

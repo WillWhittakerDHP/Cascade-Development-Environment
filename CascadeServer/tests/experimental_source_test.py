@@ -72,3 +72,20 @@ with tempfile.TemporaryDirectory(prefix="exp-source-") as tmp:
     assert inputs == {rel: p.read_text(), str(dep.relative_to(root)): "def pinnedWitness := 42\n"}
     assert pin[4:] in url
     print("PASS: deployed checkout fallback and exact same-commit import closure")
+
+    # Workspace retirement moves its working files; the gateway-private Git DB of a successful publication remains.
+    recovery = root / "RECOVERIES/RR-17/Proof.lean"
+    recovery.parent.mkdir(parents=True)
+    recovery.write_text("theorem retained_proof : True := trivial\n")
+    git("add", str(recovery))
+    git("commit", "-qm", "retrospective proof")
+    sha = git("rev-parse", "HEAD")
+    published_db = C.ws_gitdir("retired")
+    published_db.parent.mkdir()
+    subprocess.run(["git", "clone", "-q", "--bare", str(root), str(published_db)], check=True)
+    C.REPO_SNAPSHOT = root / "deployment"
+    (C.STATE / "published").mkdir()
+    C.atomic_json(C.STATE / "published" / (sha + ".json"), {"workspace": "retired", "commit": sha})
+    recovery.unlink()
+    assert I.source_read("RECOVERIES/RR-17/Proof.lean", source="exp:" + sha)["text"].startswith("theorem retained")
+    print("PASS published recovery proof resolves after its working source is removed")

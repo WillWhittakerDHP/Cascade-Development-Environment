@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio, difflib, hashlib, importlib.util, json, re, subprocess, time, zipfile
 from pathlib import Path
 
-from . import core as C
+from . import archives as A, core as C
 
 NAME_RE = re.compile(r"^[^\s`«»\x00-\x1f]{1,300}$")
 PACKAGE_DIRS = {"mathlib": "mathlib", "batteries": "batteries", "aesop": "aesop", "Qq": "Qq",
@@ -269,7 +269,33 @@ def _clean(path):
     return path
 
 
+def archive_files(source):
+    digest = source.removeprefix(A.PREFIX)
+    if not re.fullmatch("[a-f0-9]{64}", digest):
+        raise C.GatewayError("archive identity needs the full lowercase SHA-256")
+    entry = C.ROOT / "shared/historical-archives" / digest
+    if (entry / "members.json").is_file():
+        path = entry / "source.zip"
+        names = set(json.loads((entry / "members.json").read_text()))
+    else:
+        pin = next((p for p in sources_registry()[0].values() if p.get("archive_sha256") == digest), None)
+        if not pin:
+            raise C.NotFound(f"{source} is not held here; the custodian can stage approved Lean members with cascade-admin archive-stage")
+        path = C.REPO_SNAPSHOT / pin["archive"]
+        names = None
+    if A.digest(path) != digest:
+        raise C.GatewayError("historical archive differs from its registered digest")
+    if names is None:
+        with zipfile.ZipFile(path) as z:
+            names = {n for n in z.namelist() if n.startswith("NATIVE/LEAN/") and n.endswith(".lean")}
+    return path, names
+
+
 def source_list(path="", release=None, source=None, limit=500):
+    if source and source.startswith(A.PREFIX):
+        _, names = archive_files(source)
+        matches = sorted(n for n in names if n.startswith(path))
+        return {"source": source, "files": matches[:limit], "count": len(matches)}
     sid = _source_for(release, source)
     with _archive(sid) as z:
         pre = "NATIVE/" + _clean(path)
@@ -281,8 +307,8 @@ def source_list(path="", release=None, source=None, limit=500):
 def experimental_path(path):
     rel = _clean(path)
     parts = Path(rel).parts
-    if (not parts or parts[0] != "COMMISSIONS" or len(parts) < 3 or
-            not re.fullmatch(r"B\d{1,2}-[AB]\d{2,3}", parts[1]) or
+    if (len(parts) < 3 or not ((parts[0] == "COMMISSIONS" and re.fullmatch(r"B\d{1,2}-[AB]\d{2,3}", parts[1]))
+                                   or (parts[0] == "RECOVERIES" and re.fullmatch(r"RR-\d{2,3}", parts[1]))) or
             any(p.startswith(".") or p.upper() in {"INPUTS", "CASE_BANK", "CASEBANK"} for p in parts) or
             (not rel.endswith(".lean") and parts[-1] not in {"README.md", "REVIEW.md", "CRITIC.md",
                                                              "SOURCE_BOUND_VERIFICATION.json", "FOUNDATION_LOCK.md"})):
@@ -298,7 +324,13 @@ def pinned_git(source, rel):
     env = {"PATH": "/usr/bin:/bin", "HOME": str(C.STATE), "GIT_NO_REPLACE_OBJECTS": "1", "GIT_NO_LAZY_FETCH": "1"}
     # apply.sh fetches every development branch here. Ordinary workspaces may have no mirror,
     # or a mirror that predates the historical branch. Neither lookup follows a moving ref.
-    for db in (C.MIRROR, C.REPO_SNAPSHOT / ".git"):
+    stores = [C.MIRROR, C.REPO_SNAPSHOT / ".git"]
+    marker = C.STATE / "published" / (commit + ".json")
+    if marker.is_file():
+        ws = json.loads(marker.read_text())["workspace"]
+        C.check_ws_id(ws)
+        stores.append(C.ws_gitdir(ws))
+    for db in stores:
         argv = ["git", f"--git-dir={db}", "-c", "core.hooksPath=/dev/null", "--literal-pathspecs"]
         result = subprocess.run([*argv, "cat-file", "-t", commit], env=env, capture_output=True, timeout=15)
         if result.returncode == 0 and result.stdout.strip() == b"commit":
@@ -333,6 +365,10 @@ def experimental_source_read(path, source, declaration=None, start_line=None, en
     rel = experimental_path(path)
     commit, url, git = pinned_git(source, rel)
     raw = pinned_blob(git, commit, rel, url)
+    return historical_excerpt(raw, rel, source, url, declaration, start_line, end_line)
+
+
+def historical_excerpt(raw, rel, source, url, declaration, start_line, end_line):
     lines = raw.decode("utf-8", errors="replace").splitlines()
     result = {"source": source, "release": None, "path": rel, "sha256": hashlib.sha256(raw).hexdigest(),
               "url": url, "line_count": len(lines), "verification": "source only; not a compiled declaration or a new Lean check"}
@@ -345,7 +381,7 @@ def experimental_source_read(path, source, declaration=None, start_line=None, en
         result["declaration"] = declaration
         result["candidate_count"] = len(hits)
         result["candidates"] = [{"from_line": max(1, i-4), "declaration_line": i, "to_line": min(len(lines), i+30),
-                                 "text": "\n".join(lines[max(0, i-5):i+30]), "url": f"{url}#L{i}"}
+                                 "text": "\n".join(lines[max(0, i-5):i+30]), "url": f"{url}#L{i}" if url else None}
                                 for i in hits[:10]]
         result["note"] = "Textual declaration candidates; inspect namespaces and hypotheses. Zero matches does not establish absence."
         return result
@@ -358,9 +394,24 @@ def experimental_source_read(path, source, declaration=None, start_line=None, en
 
 
 def pinned_lean_inputs(rel, source):
-    commit, url, git = pinned_git(source, rel)
-    tree = git("ls-tree", "-rz", "--name-only", commit, "--", "COMMISSIONS")
-    paths = {p.decode() for p in tree.split(b"\0") if p.endswith(b".lean")}
+    if source.startswith(A.PREFIX):
+        archive, approved = archive_files(source)
+        # An unapproved local dependency must not silently resolve to a same-named module in the foundation.
+        with zipfile.ZipFile(archive) as z:
+            paths = {n for n in z.namelist() if n.endswith(".lean")}
+        url = None
+        def read(path):
+            if path not in approved:
+                raise C.NotFound("archive member unavailable for inspection")
+            with zipfile.ZipFile(archive) as z:
+                return A.read_member(z, path)
+    else:
+        commit, url, git = pinned_git(source, rel)
+        tree = git("ls-tree", "-rz", "--name-only", commit, "--", "COMMISSIONS", "RECOVERIES")
+        paths = {p.decode() for p in tree.split(b"\0") if p.endswith(b".lean")}
+        def read(path):
+            experimental_path(path)
+            return pinned_blob(git, commit, path, url.removesuffix(rel) + path)
     # Use the same import parser and nearest-directory resolution as the compiler.
     spec = importlib.util.spec_from_file_location("research_lean", C.REPO_SNAPSHOT / "scripts/research-lean.py")
     runner = importlib.util.module_from_spec(spec)
@@ -370,8 +421,7 @@ def pinned_lean_inputs(rel, source):
         path = pending.pop()
         if path in sources:
             continue
-        experimental_path(path)
-        raw = pinned_blob(git, commit, path, url.removesuffix(rel) + path)
+        raw = read(path)
         size += len(raw)
         if len(sources) >= 80 or size > 8_000_000:
             raise C.GatewayError("experimental import closure exceeds 80 files or 8 MB")
@@ -424,7 +474,7 @@ async def poll_experimental(principal, workspace, path, source, name):
 
 
 async def inspect_experimental(workspace, path, source, name):
-    rel = experimental_path(path)
+    rel = A.member_path(path) if source.startswith(A.PREFIX) else experimental_path(path)
     if not rel.endswith(".lean"):
         raise C.GatewayError("compiled inspection requires a commission Lean file")
     qname = quote_name(name)
@@ -442,14 +492,24 @@ async def inspect_experimental(workspace, path, source, name):
     info = report["declaration"]
     if not info.get("found") or info.get("name") != name or info.get("module") != module:
         raise C.NotFound(f"{name} is not a compiled declaration of {rel} at {source}")
+    receipt = {"decl": name, "source": source, "path": rel, "build": meta["build_id"],
+               "sha256": hashlib.sha256(sources[rel].encode()).hexdigest(), "verified_at": C.now(),
+               "module": module, "type": info["type"], "axioms": info["axioms"], "inputs": report["modules"]}
     return {**info, "source": source, "path": rel, "url": url, "build_id": meta["build_id"],
             "workspace": workspace, "modules": report["modules"],
+            "lean_citation": {"decl": name, "source": source, "path": rel, "build": meta["build_id"], "receipt": receipt},
             "verification": "fresh compilation of the pinned commission module and its local imports in the named "
                             "workspace; declaration read from its compiled module against the workspace foundation"}
 
 
 
 def source_read(path, release=None, source=None, declaration=None, start_line=None, end_line=None):
+    if source and source.startswith(A.PREFIX):
+        archive, paths = archive_files(source)
+        if path not in paths:
+            raise C.NotFound("archive member unavailable for inspection")
+        with zipfile.ZipFile(archive) as z:
+            return historical_excerpt(A.read_member(z, path), path, source, None, declaration, start_line, end_line)
     if source and source.startswith("exp:"):
         return experimental_source_read(path, source, declaration, start_line, end_line)
     if declaration is not None:

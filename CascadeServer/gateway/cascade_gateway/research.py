@@ -60,7 +60,7 @@ class Unbound(C.Forbidden):
 
 
 REQ_RE = C.REQUEST_ID_RE
-CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|CE-?(\d{2,3}))$")   # as the memory service: B3-A14 (B3-A-14), CE-01
+CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|(CE|RR)-?(\d{2,3}))$")   # as the memory service: B3-A14 (B3-A-14), CE-01
 
 
 def is_commission_number(v) -> bool:
@@ -69,7 +69,7 @@ def is_commission_number(v) -> bool:
 
 def canonical(v: str) -> str:
     m = CID_RE.match(v)
-    return f"CE-{m.group(4)}" if m.group(4) else f"B{m.group(1)}-{m.group(2)}{m.group(3)}"
+    return f"{m.group(4)}-{m.group(5)}" if m.group(4) else f"B{m.group(1)}-{m.group(2)}{m.group(3)}"
 
 
 async def bind(principal: C.Principal, commission, participant_id, op: str, context: str | None = None) -> dict:
@@ -99,6 +99,10 @@ def lean_index_notes(lean):
         if not isinstance(name, str):
             continue
         try:
+            if isinstance(x.get("source"), str):
+                notes.append({"decl": name, "cited_source": x["source"], "path": x.get("path"),
+                              "verification": "see the cited receipt or inspect the pinned source"})
+                continue
             r = C.directory_lookup(name, None, 3)
             hit = any(d.get("name") == name for d in r["results"])
             notes.append({"decl": name, "in_active_build_index": hit, "index": r["build_id"]})
