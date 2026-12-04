@@ -82,6 +82,10 @@ cd /opt/cascade/src && sudo git fetch -q origin main && sudo CascadeServer/deplo
 
 `30-identities` and `60-services` are needed once: they create the `cascade-lessons` identities, give the gateway its new group, and add `import /etc/caddy/sites/*.caddy` to the Caddyfile. After that, `67-lessons` alone redeploys a lesson.
 
+## Revising a lesson
+
+[`cascade-teacher`](../.claude/agents/cascade-teacher.md) revises a lesson when the Owner runs it: after a version adoption, or on request. It reads the adopted mathematics, the lesson and the readers' feedback for the lesson's current version. It revises only stations the version made wrong, stations readers marked *Lost me*, and gaps the version opened. It opens a pull request that shows each revised station whole (`node Lessons/check/render.js SITE/index.html STATION…`), with what changed and which feedback it answers. Merging is the Owner's decision.
+
 ## Retired
 
 The earlier Book I-only lesson (claude.ai artifact, 29 November) is not hosted. Books I–II covers it.

@@ -10,6 +10,8 @@ Specialists are subagents a lead investigator can call for focused work that wou
 | [`cascade-librarian`](../agents/cascade-librarian.md) | Learning an outside theory and proposing bridges to Cascade through CascadeLibrary. |
 | [`cascade-archivist`](../agents/cascade-archivist.md) | Recording findings in, and recalling them from, the CascadeResearch memory. |
 
+One more agent lives beside them but is not a research specialist: [`cascade-teacher`](../agents/cascade-teacher.md) revises a lesson in `Lessons/` when the Owner runs it, after a version adoption or on request ([Lessons](../../Lessons/README.md)).
+
 None of them is a standing position or a required step. [Phase A](../../GUIDANCE/PHASE_A.md#use-tools-and-independent-perspectives-where-they-help) still encourages leads and contributors to draw their own families, and to commission one-off subagents with their own briefs when a question calls for it.
 
 Specialists review; they never resolve or adopt. A critic's "stands" plus a banker's tally can be the independent review and independent draws that [Conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution) requires, but only when they examined the conclusion at its stated scope. Settling the question is still a deliberate decision.
