@@ -9,6 +9,7 @@ CASCADE_ENV=/etc/cascade/server.env
 : "${CASCADE_ADMIN_USER:=cascadeadmin}"
 : "${CASCADE_ROOT:=/srv/cascade}"            # shared resources, workspaces, gateway state
 : "${CASCADE_BANK_ROOT:=/srv/cascade-bank}"  # protected bank data (cascade-bank only)
+: "${CASCADE_LIBRARY_ROOT:=/srv/cascade-library}"  # library records + restricted texts (cascade-library only)
 : "${CASCADE_OPT:=/opt/cascade}"             # deployed code (root-owned, read-only to services)
 : "${CASCADE_HOSTNAME:=}"                    # empty until DNS exists; HTTPS is then not served publicly
 : "${CASCADE_REPO_URL:=https://github.com/WillWhittakerDHP/Cascade-Development-Environment}"

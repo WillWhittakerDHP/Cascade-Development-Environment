@@ -27,7 +27,7 @@ PROTECTED_BRANCHES = {"main"}
 WS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
 BRANCH_RE = re.compile(r"^(?!.*\.\.)(?!/)[A-Za-z0-9._/-]{1,120}(?<!/)$")
 # Permissions, separately grantable (tokens and OAuth). `research` is shorthand for the first four.
-SCOPES = ("inspect", "source", "experiment", "lean", "bank", "memory", "admin", "research")
+SCOPES = ("inspect", "source", "experiment", "lean", "bank", "memory", "library", "admin", "research")
 RESEARCH = {"inspect", "source", "experiment", "lean"}
 SCOPE_DESCRIPTIONS = {
     "inspect": "search and inspect Cascade and Mathlib declarations, dependencies and versions (read-only)",
@@ -35,6 +35,7 @@ SCOPE_DESCRIPTIONS = {
     "experiment": "run CascadeLab instruments and Python experiments in sandboxed workspaces",
     "lean": "create workspaces, write files, elaborate Lean, use Lean Beam, publish branches",
     "bank": "draw from, open, add to and annotate the living case bank",
+    "library": "search, read and register in CascadeLibrary: sources, extraction cards, formalizations, bridges",
     "memory": "search, read and contribute to the research memory (hypotheses, findings, questions, objections, "
               "opportunities and their relations)",
     "admin": "server administration (never granted through OAuth)",
