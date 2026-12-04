@@ -86,15 +86,13 @@ run() {
     seal "$t/library" library >/dev/null
     log "library: $(find /srv/cascade-library/records -name '*.json' | wc -l) records, $(find /srv/cascade-library/restricted -mindepth 1 -maxdepth 1 -name 'SRC-*' | wc -l) texts"
   fi
-  # Lessons: the site is rebuilt from Git; the case-bank originals, invitations and readers' answers are not.
-  if [ -d /srv/cascade-lessons/private ]; then
-    install -d "$t/lessons"; tar -C /srv/cascade-lessons -cf "$t/lessons/lessons.tar" private
-    if [ -f /srv/cascade-lessons/state/lessons.db ]; then   # invitations and readers' answers (consistent copy)
-      python3 -I -c 'import sqlite3,sys; d=sqlite3.connect(sys.argv[2]); sqlite3.connect(sys.argv[1]).backup(d); d.close()' \
-        /srv/cascade-lessons/state/lessons.db "$t/lessons/lessons.db"
-    fi
+  # Lessons: the site is rebuilt from Git; the invitations and readers' answers are not in Git.
+  if [ -f /srv/cascade-lessons/state/lessons.db ]; then
+    install -d "$t/lessons"
+    python3 -I -c 'import sqlite3,sys; d=sqlite3.connect(sys.argv[2]); sqlite3.connect(sys.argv[1]).backup(d); d.close()' \
+      /srv/cascade-lessons/state/lessons.db "$t/lessons/lessons.db"
     seal "$t/lessons" lessons >/dev/null
-    log "lessons: $(find /srv/cascade-lessons/private -type f | wc -l) private files; readers' store"
+    log "lessons: readers' store"
   fi
   if [ -d "$REPO_DIR/.git" ]; then
     git -C "$REPO_DIR" add -A

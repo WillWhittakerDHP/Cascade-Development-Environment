@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Lessons: the invited-reader service (cascade-lessons) and the static lesson site at $CASCADE_LESSONS_HOSTNAME.
+# A build goes live only if Lessons/check.py passes it against the active release (declarations, sections, a
+# headless run of every station).
 # Every lesson file is behind Caddy's forward_auth to the gateway's /_lesson/check, which asks cascade-lessons whether
 # the reader's invite cookie is valid; only /enter (which takes the invite) and /_lesson/ are reachable without one.
-# Case-bank originals a lesson quotes are not in Git: they live in $CASCADE_LESSONS_ROOT/private (root only).
-# cascade-backup covers the originals and the readers' store.
+# cascade-backup covers the readers' store; the site is rebuilt from Git.
 . "$(dirname "$0")/lib.sh"; need_root
 
 R="$CASCADE_LESSONS_ROOT"; REPO="$(dirname "$SERVER_DIR")"
 install -d -m 755 -o root -g root "$R" "$R/builds"
-install -d -m 700 -o root -g root "$R/private"
 
 log "identity, store, service and CLI"
 ensure_group cascade-lessonsclient
@@ -36,14 +36,34 @@ done
 systemctl restart cascade-gateway; sleep 2
 curl -fsS http://127.0.0.1:8471/healthz >/dev/null || die "gateway not healthy after restart (journalctl -u cascade-gateway)"
 
+log "checker (Node + jsdom, pinned by Lessons/check/package-lock.json)"
+command -v node >/dev/null && command -v npm >/dev/null || \
+  { NEEDRESTART_MODE=l DEBIAN_FRONTEND=noninteractive apt-get install -y -q nodejs npm >/dev/null; }
+NM="$CASCADE_OPT/lessons-check"
+if ! cmp -s "$REPO/Lessons/check/package-lock.json" "$NM/package-lock.json" 2>/dev/null; then
+  rm -rf "$NM"; install -d -m 755 "$NM"
+  cp "$REPO/Lessons/check/package.json" "$REPO/Lessons/check/package-lock.json" "$NM/"
+  (cd "$NM" && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error) || die "npm ci for the lesson checker failed"
+  chown -R root:root "$NM"; chmod -R go-w "$NM"
+fi
+
 log "build"
 commit=$(git -C "$REPO" rev-parse HEAD)
 new="$R/builds/$commit-$(date -u +%Y%m%dT%H%M%SZ)"
-python3 -I "$REPO/Lessons/build.py" --out "$new" --originals "$R/private" --commit "$commit" \
-  || die "lesson build failed; a missing original goes in $R/private (Lessons/README.md)"
+python3 -I "$REPO/Lessons/build.py" --out "$new" --commit "$commit" || die "lesson build failed"
 find "$new" -type d -exec chmod 755 {} +; find "$new" -type f -exec chmod 644 {} +
+
+log "check (declarations of the active build, sections of its books, every station run headless)"
+# The lesson's scripts run under jsdom, so the check runs as an unprivileged user.
+if ! sudo -u nobody env HOME=/tmp python3 -I "$REPO/Lessons/check.py" --built "$new" --server-root "$CASCADE_ROOT" \
+       --node-modules "$NM/node_modules" > "$new.check.txt" 2>&1; then
+  sed 's/^/[check] /' "$new.check.txt"; rm -rf "$new"
+  die "the lesson check failed; the site was not changed (the stations above say why)"
+fi
+sed 's/^/[check] /' "$new.check.txt"
 ln -sfn "$new" "$R/site.new" && mv -T "$R/site.new" "$R/site"     # atomic switch
 ls -1dt "$R"/builds/*/ | tail -n +4 | xargs -r rm -rf               # keep the last three builds
+ls -1t "$R"/builds/*.check.txt 2>/dev/null | tail -n +4 | xargs -r rm -f
 
 log "HTTPS"
 F=/etc/caddy/sites/lessons.caddy

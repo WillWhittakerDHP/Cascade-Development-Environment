@@ -1,0 +1,35 @@
+name: Lessons check
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Lessons/**'
+      - 'VERSIONS.json'
+      - 'CascadeServer/lessons/**'
+      - '.github/workflows/lessons.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lessons-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: jsdom (pinned by package-lock)
+        run: cd Lessons/check && npm ci --ignore-scripts --no-audit --no-fund
+      # Declarations are checked at deploy, against the server's index of the active build; here: sections and the run.
+      - name: Check the lessons against the active release
+        run: python3 Lessons/check.py --no-declarations
+      - name: The check fails where it should
+        run: python3 Lessons/check/test_check.py
+      - name: Reader feedback service
+        run: python3 CascadeServer/tests/lessons_service_test.py CascadeServer/lessons/cascade_lessons_service.py

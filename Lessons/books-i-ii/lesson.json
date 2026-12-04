@@ -18,10 +18,7 @@
   "engine/widgets2.js",
   "engine/widgets3.js"
  ],
- "cases": {
-  "public": "content/cases.json",
-  "originals": "books-i-ii.originals.json"
- },
+ "cases": "content/cases.json",
  "content": [
   "content/slides_a.js",
   "content/slides2.js",
