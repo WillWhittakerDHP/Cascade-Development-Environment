@@ -282,13 +282,14 @@ def retire(wd, case_id, participant_id, reason):
 
 def ledger_exposure(L):
     """Per case, from the ledger (1.2.0): `reference` exposure (single-case openings and shelf searches, each
-    excluding the family only for its participant within its commission), `evaluation` exposure (family draws), and
-    `global` exposure (1.1.0 openings, outside uses, authoring: excluded for everyone)."""
+    excluding the family only for its participant within its commission), `evaluation` exposure (family draws),
+    `global` exposure (1.1.0 openings, authoring: excluded for everyone) and, from 1.2.1, `noted` (outside uses:
+    recorded where a case has been seen; they exclude nothing)."""
     s = W.state(L)
     out = {}
 
     def put(cid, kind, item):
-        out.setdefault(cid, {"reference": [], "evaluation": [], "global": []})[kind].append(item)
+        out.setdefault(cid, {"reference": [], "evaluation": [], "global": [], "noted": []})[kind].append(item)
     for pos, e in W.positioned(L):
         k, ok = e.get("event"), e.get("exit", 0) == 0
         if not ok:
@@ -308,8 +309,8 @@ def ledger_exposure(L):
                                                     participant_id=e.get("participant_id"), commission=e.get("commission"),
                                                     excludes=f"draws by {e.get('participant_id')} under {e.get('commission')}"))
         elif k == "note_use" and e.get("case_id"):
-            put(e["case_id"], "global", dict(where, how="outside use", participant_id=e.get("participant_id"),
-                                             commission=e.get("commission")))
+            put(e["case_id"], "noted", dict(where, how="outside use (excludes nothing)",
+                                            participant_id=e.get("participant_id"), commission=e.get("commission")))
         elif k == "add_case" and e.get("case_id"):
             put(e["case_id"], "global", dict(where, how="authoring", participant_id=e.get("participant_id")))
         elif k == "select" and e.get("batch"):
@@ -364,13 +365,14 @@ def exposure(wd, ids=None):
                   "drawable": c.get("use", "research") == "research" and x not in old,
                   "corrects": c.get("corrects"), "superseded_by": old.get(x, []),
                   "known_uses": len(u), "uses": u, "flags": flags.get(x, []),
-                  "exposure_by_kind": lx.get(x, {"reference": [], "evaluation": [], "global": []})}
+                  "exposure_by_kind": lx.get(x, {"reference": [], "evaluation": [], "global": [], "noted": []})}
     return {"cases": out, "unresolved_history": [u["item"] for u in W.unresolved(L)],
             "ledger_kind": L.get("kind"), "ledger_head": W.head(L),
             "exposure_kinds": {"reference": "opened or found for reference: excluded from evaluation draws only for that "
                                             "participant within that commission",
                                "evaluation": "drawn in a family draw (batch)",
-                               "global": "1.1.0 openings, outside uses and authoring: excluded for everyone"},
+                               "global": "1.1.0 openings and authoring: excluded for everyone",
+                               "noted": "outside uses: where a case has been seen or shown; excludes nothing"},
             "qualification": "Known exposure only. Missing history is not evidence that a case is unseen; "
                              "establish claim-relative independence by evidence for the specific claim."}
 

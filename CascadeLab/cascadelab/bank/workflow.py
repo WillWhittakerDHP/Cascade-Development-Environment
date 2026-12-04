@@ -30,7 +30,8 @@ Policies enforced mechanically (bank guide, standing draw protocol, PROCEDURE.md
   * generated variants and native regressions are never recorded as family draws;
   * 1.2.0: a single-case opening or shelf search records `exclusion: participant-commission` and excludes its
     families only from evaluation draws by that participant under that commission (`excluded_for`); openings without
-    that field (1.1.0), outside uses and authoring stay global; a draw tied to a seal (`seal_id` in the
+    that field (1.1.0) and authoring stay global; 1.2.1: an outside use (`note_use`) is recorded and excludes
+    nothing; a draw tied to a seal (`seal_id` in the
     preregistration) cannot be registered, selected or first opened once that seal has been unsealed (sealed.py).
 
 Threat boundary.  The hash chain detects any change to an event relative to a head digest that was recorded
@@ -295,12 +296,13 @@ def _positioned_state(L, s):
     for pos, e in positioned(L):
         k = e.get("event")
         ok = e.get("exit", 0) == 0
-        if k in ("open_case", "note_use", "add_case") and ok and e.get("family"):
+        if k in ("open_case", "add_case") and ok and e.get("family"):
             if k == "open_case" and e.get("exclusion") == SCOPED:
                 s["scoped"].setdefault((e["participant_id"], e["commission"]), set()).add(e["family"])
             else:
-                # 1.1.0 rule, kept for 1.1.0 openings and for every outside use and authoring: global
+                # 1.1.0 rule, kept for 1.1.0 openings and for authoring: global
                 s["excluded"].add(e["family"])
+        # note_use (an outside use): recorded in the ledger and shown by exposure; excludes nothing (1.2.1, Owner rule)
         elif k == "find" and ok:
             s["finds"].append((pos, e))
             for x in e.get("results", []):
@@ -352,7 +354,8 @@ def state(L):
                 s["select_failures"].setdefault(e.get("prereg_id"), []).append(e)
         elif k == "open_batch" and e.get("exit") == 0:
             s["openings"].setdefault(e["batch"], []).append(e)
-        # open_case / note_use / add_case: see _positioned_state (1.1.0 events keep their global exclusion)
+        # open_case / note_use / add_case: see _positioned_state (1.1.0 openings and authoring stay global;
+        # outside uses exclude nothing)
         elif k == "close_batch" and e.get("exit") == 0:
             s["closings"][e["batch"]] = e
         elif k == "record":

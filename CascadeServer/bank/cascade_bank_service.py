@@ -297,8 +297,8 @@ def exposure(body):
                         "flagged": sum(bool(v["flags"]) for v in cs.values()),
                         "families": len({v["family"] for v in cs.values()})}
         if cs and "exposure_by_kind" in next(iter(cs.values())):      # CascadeLab 1.2.0
-            r["summary"].update({f"with_{k}_exposure": sum(bool(v["exposure_by_kind"][k]) for v in cs.values())
-                                 for k in ("reference", "evaluation", "global")})
+            r["summary"].update({f"with_{k}_exposure": sum(bool(v["exposure_by_kind"].get(k)) for v in cs.values())
+                                 for k in ("reference", "evaluation", "global", "noted")})
     return r
 
 

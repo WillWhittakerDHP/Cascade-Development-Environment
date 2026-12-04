@@ -394,7 +394,8 @@ async def bank_open(case_id: str, reason: str, commission: str, participant_id: 
 @mcp.tool()
 async def bank_note(case_id: str, commission: str, purpose: str, participant_id: str | None = None,
                     reference: str | None = None, request_id: str | None = None) -> dict:
-    """Record a use of a case that happened outside the bank (e.g. seen in another investigation)."""
+    """Record a use of a case that happened outside the bank (e.g. seen in another investigation, quoted in a
+    lesson). It is kept as history and shown by bank_exposure as `noted`; it excludes the case from no draw."""
     return await op_bank_note(case_id, commission, purpose, participant_id, reference, request_id)
 
 
@@ -414,10 +415,10 @@ async def bank_retire(case_id: str, reason: str, participant_id: str | None = No
 async def bank_exposure(ids: list[str] | None = None) -> dict:
     """Known exposure for case IDs or families (openings, draws, outside uses, flags, retirement, corrections) and
     the ledger's unresolved history; with no ids, a whole-bank summary. Missing history is not evidence of 'unseen'.
-    Exposure has three kinds: `reference` (opened or found for reference: excluded only from evaluation draws by that
+    Exposure has four kinds: `reference` (opened or found for reference: excluded only from evaluation draws by that
     participant under that commission), `evaluation` (drawn for evaluation: excluded from every later evaluation
-    draw) and `global` (outside uses, authoring, and every opening recorded under CascadeLab 1.1.0: excluded for
-    everyone). To ask "is this family still fit to test participant P in commission C?", look for global or
+    draw), `global` (authoring, and every opening recorded under CascadeLab 1.1.0: excluded for everyone) and
+    `noted` (outside uses: where a case has been seen or shown; excludes nothing). To ask "is this family still fit to test participant P in commission C?", look for global or
     evaluation exposure, or reference exposure by P in C."""
     return await op_bank_exposure(ids)
 

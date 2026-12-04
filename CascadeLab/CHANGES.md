@@ -1,5 +1,18 @@
 # CascadeLab changes
 
+## 1.2.1 — an outside use excludes nothing (2026-12-04; adopted on merge by the Owner)
+
+Owner rule, 4 December 2026: recording where a case has been seen or shown is history, not exclusion. Telling a
+person about a case does not make it unusable.
+
+- `note_use` (an outside use) is kept in the ledger exactly as before, and `exposure` lists it under a new kind,
+  `noted`. It no longer adds the case's family to the global exclusion set, nor to anyone's scoped set.
+- The rule is derived from the ledger at every draw, so families excluded only by outside uses are drawable again
+  from the next draw. Past draws are unchanged: each `select` event keeps the exclusions it was made under.
+- Unchanged: authoring and 1.1.0 openings stay global; 1.2.0 openings and shelf searches stay scoped to their
+  participant and commission; evaluation draws exclude for every later evaluation draw.
+- No ledger schema change, no new event kind, nothing mathematical.
+
 ## 1.2.0 — sealed claims and the reference shelf (adopted by the Owner 2026-12-04)
 
 Commissioned by the Owner on 2026-12-03 (`BANK_REQUESTS.md` items 2 and 3). Built on 1.1.0 and rebased on 1.1.1 at adoption. Nothing mathematical changed, and none of the 1.0.0 or 1.1.0 instruments changed. The
