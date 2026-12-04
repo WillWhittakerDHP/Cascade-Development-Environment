@@ -470,6 +470,26 @@ def compile_target(repo, target, available, project, env, report_dir, rows=None)
         return rows[first_row:]
 
 
+def inverted_control(repo, target, available, project, env, report_dir):
+    # Repository convention: `*_INVERTED.lean` is a liveness control that inverts a guard and must FAIL, and only
+    # at `#guard … did not evaluate to `true``. Passing elaboration, or failing for any other reason, refutes it.
+    # (f841f35 on research/book-iii; lost from main by 1d2f259, restored 4 Dec 2026: the server's elab.py calls it.)
+    rows = []
+    try:
+        compile_target(repo, target, available, project, env, report_dir, rows)
+    except Refused:
+        failed = [r for r in rows if not r.get("ok")]
+        errors = [d for r in failed for d in r.get("errors", [])]
+        guard = [d for d in errors if "did not evaluate to `true`" in str(d.get("data", ""))]
+        if failed and failed[-1]["path"] == target and errors and len(guard) == len(errors):
+            return {"control": target, "expected": "rejected at an inverted #guard", "ok": True,
+                    "guard_errors": [{"line": d.get("pos", {}).get("line"), "message": str(d.get("data"))[:200]}
+                                     for d in guard]}
+        raise Refused(f"Inverted control {target} failed for an unexpected reason: "
+                      f"{[str(d.get('data'))[:200] for d in errors] or 'a local import failed'}")
+    raise Refused(f"Inverted control {target} elaborated; its inverted guard no longer fails")
+
+
 def compiler_control(project, env, report_dir):
     with tempfile.TemporaryDirectory(prefix="research-control-") as tmp:
         root = Path(tmp)
@@ -550,7 +570,12 @@ def main(argv=None):
             available = {p for p in git(repo, "ls-files", "--cached", "--others", "--exclude-standard").splitlines()
                          if p.endswith(".lean") and p.startswith(("COMMISSIONS/", "RESEARCH/")) and (repo / p).is_file()}
             report["compiled"] = []
+            report["inverted_controls"] = []
             for target in report["targets"]:
+                if Path(target).stem.endswith("_INVERTED"):
+                    print(f"Checking inverted control {target} (must fail at its #guard)", flush=True)
+                    report["inverted_controls"].append(inverted_control(repo, target, available, project, env, logs))
+                    continue
                 print(f"Elaborating {target}", flush=True)
                 compile_target(repo, target, available, project, env, logs, report["compiled"])
             report["research_verification"] = "fresh elaboration of exactly the listed modules; inherited foundation/dependency builds may be cached"
