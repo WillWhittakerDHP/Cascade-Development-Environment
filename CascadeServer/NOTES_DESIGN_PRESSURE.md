@@ -318,6 +318,14 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 
 **V-5. Comparator config** (`lake help comparator`, 4.35.0): `challenge_module`, `solution_module`, `theorem_names`, `permitted_axioms` required; `definition_names` (definition holes), `external_kernels` optional. Choosing what goes in a challenge is research/Owner work, not engineering.
 
+**V-6. A `ctorIdx` exemption must compare with Lean's generator, not names.** [V] BLOCKS (for any 4.36+ move) [W]
+- **Observed:** the reverted exemption passes five planted lookalikes in which `#eval` and the kernel disagree (lying `_impl`, lying kernel value, permuted indices, tampered tag read, a pair on a one-constructor type where Lean's source says a tag read is wrong).
+- **Remedy (prototype, `proposals/ctoridx-audit/`):** rebuild the pair with `mkCtorIdx`'s construction and conditions and require equality; 6 lookalikes rejected, genuine pairs (7 shapes) and Lean's own generator pass. Fails closed if Lean changes the generator.
+
+**E-1. e2e can be broken by a concurrent deploy, and couldn't say so.** [V] TIME
+- **Observed:** another agent's step 67 restarted the gateway mid-e2e (12:55). e2e always exited 0.
+- **Remedy:** exit status fixed in #128. Open: have e2e take the deploy lock (shared) so a deploy waits, or apply.sh refuse while e2e runs.
+
 ---
 
 ## Log
@@ -329,3 +337,4 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - 2026-12-04 05:37–07:45 UTC. Second lead-engineer handover. Live state checked: #79 unmerged; bank at 19 events (LIB-P01); CascadeLibrary deployed `a8f7e4f` (step 66) at 05:43. #79 steps 3–5 and the request-id rule built and tested as PRs #104, #105, #107 and #108 (stacked, unmerged, undeployed), rebased onto `d4c646d`. P-1 to P-7 added.
 - 2026-12-04 ~07:00 UTC. Third lead-engineer session. Mac offline (deploy still pending). Toolchain survey: T-1 to T-6. Lean 4.60.0 not found upstream.
 - 2026-12-04 ~07:10–07:40 UTC. Native checking tested on both registered toolchains (scratch container): V-1 to V-5.
+- 2026-12-04 12:50–13:20 UTC. Deployed e3af23a; e2e collision with the Lessons agent (E-1); reconcile 197 → 267/277 with #130; ctorIdx lookalike controls (V-6).
