@@ -1,0 +1,157 @@
+"""Commission binding at the gateway (design #79, step 3), against a throwaway SYNTHETIC bank and a throwaway
+research memory on temporary sockets. Nothing here touches the live bank or memory.
+    python3 CascadeServer/tests/commission_binding_test.py      (needs the gateway's requirements and PyYAML)
+
+Checks: every mutating bank, research, library and workspace tool requires `commission` and `participant_id` in its
+MCP schema; writes are refused without an open commission and an issued participant; a stopped commission refuses
+its lead but lets a running specialist finish; a draw's later steps must stay in the draw's commission.
+"""
+import asyncio
+import importlib.util
+import json
+import os
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+root = Path(tempfile.mkdtemp(prefix="binding-gw-test-"))
+
+# --- synthetic bank (never the real one)
+subprocess.run([sys.executable, "-I", "-B", str(REPO / "CascadeLab/bin/cascadelab"), "bank", "init-synthetic",
+                str(root / "wd"), "--cases", "60"], check=True, stdout=subprocess.DEVNULL, env={**os.environ, "HOME": str(root)})
+(root / "requests").mkdir()
+bsock = str(root / "bank.sock")
+benv = {**os.environ, "CASCADE_BANK_ROOT": str(root), "CASCADE_BANK_LAB": str(REPO / "CascadeLab"), "CASCADE_BANK_SOCKET": bsock}
+bank = subprocess.Popen([sys.executable, "-I", "-B", str(REPO / "CascadeServer/bank/cascade_bank_service.py")], env=benv,
+                        stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+
+# --- throwaway research memory, in-process
+vj = root / "VERSIONS.json"
+vj.write_text(json.dumps({"cascade": {"active_release": "1.0.0", "releases": {"1.0.0": {"source": "N-r2"}}}}))
+rroot = root / "memory"
+os.environ.update(CASCADE_RESEARCH_ROOT=str(rroot), CASCADE_RESEARCH_SOCKET=str(root / "research.sock"),
+                  CASCADE_RESEARCH_REMOTE="", CASCADE_VERSIONS_JSON=str(vj),
+                  CASCADE_RESEARCH_FORMAT=str(REPO / "CascadeServer/research/FORMAT.md"),
+                  CASCADE_BANK_SOCKET=bsock, CASCADE_ROOT=str(root / "srv"), CASCADE_GW_STATE=str(root / "gw"),
+                  CASCADE_LIBRARY_SOCKET=str(root / "no-library.sock"))
+spec = importlib.util.spec_from_file_location("rsvc", REPO / "CascadeServer/research/cascade_research_service.py")
+RS = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(RS)
+RS.init_repo(); RS.ensure_skeleton()
+rsrv = RS.Server(RS.SOCK, RS.Handler)
+threading.Thread(target=rsrv.serve_forever, daemon=True).start()
+for _ in range(100):
+    if os.path.exists(bsock):
+        break
+    time.sleep(0.1)
+
+sys.path.insert(0, str(REPO / "CascadeServer/gateway"))
+from cascade_gateway import app as A, core as C  # noqa: E402
+
+A.PRINCIPAL.set(C.Principal("t00000000", "binding-test", ["admin"]))
+passed = failed = 0
+
+
+def check(cond, name, extra=""):
+    global passed, failed
+    passed, failed = passed + bool(cond), failed + (not cond)
+    print(("PASS " if cond else "FAIL ") + name + (f"  [{str(extra)[:300]}]" if not cond and extra else ""))
+
+
+def run(coro_or_value):
+    try:
+        v = asyncio.run(coro_or_value) if asyncio.iscoroutine(coro_or_value) else coro_or_value
+        return "ok", v
+    except C.GatewayError as e:
+        return type(e).__name__, str(e)
+
+
+def svc(path, body):
+    s = socket.socket(socket.AF_UNIX); s.connect(RS.SOCK)
+    raw = json.dumps(dict(body, principal="owner", request_id=f"setup-{time.time_ns()}")).encode()
+    s.sendall(f"POST {path} HTTP/1.1\r\nHost: r\r\nContent-Length: {len(raw)}\r\nConnection: close\r\n\r\n".encode() + raw)
+    d = b""
+    while (c := s.recv(65536)):
+        d += c
+    return json.loads(d.split(b"\r\n\r\n", 1)[1])
+
+
+# ------------------------------------------------------------------ the schemas say so
+MUTATING = {
+    "bank_draw", "bank_open", "bank_note", "bank_flag", "bank_retire", "bank_close", "bank_answers", "bank_unseal",
+    "bank_amend", "bank_find", "research_record", "research_relate", "research_maintain", "research_settle",
+    "workspace_create", "workspace_retire", "file_write", "workspace_publish", "workspace_sync",
+    "library_register", "library_rebuild", "library_export"}
+tools = {t.name: t for t in asyncio.run(A.mcp.list_tools())}
+for name in sorted(MUTATING):
+    req = set(tools[name].input_schema.get("required", []))
+    check({"commission", "participant_id"} <= req, f"{name}: commission and participant_id are required", req)
+req = set(tools["bank_seal"].input_schema.get("required", []))
+check({"commission", "sealed_by"} <= req, "bank_seal: commission and sealed_by (the participant) are required", req)
+props = tools["bank_add"].input_schema["properties"]
+check("commission" in props and "participant_id" in props, "bank_add takes commission and participant_id (brief needs none)")
+
+# ------------------------------------------------------------------ refusals and passes
+check(svc("/commission/open", {"commission": "B9-A01", "text": "# Binding test"})["ok"], "setup: commission B9-A01 open")
+check(svc("/commission/participant", {"commission": "B9-A01", "role": "banker"}).get("participant_id") == "banker-1",
+      "setup: banker-1 issued")
+check(svc("/commission/open", {"commission": "B9-A02", "text": "# Another"})["ok"], "setup: commission B9-A02 open")
+
+r = run(A.op_bank_draw(2, "CL-SERVER-E2E", "e2e", "old style", request_id="bind-free-0001"))
+check(r[0] == "Unbound" and "commission number" in r[1], "a free-text commission no longer draws", r)
+r = run(A.op_bank_draw(2, "B9-A01", "banker-9", "unissued", request_id="bind-unis-0001"))
+check(r[0] == "Unbound" and "was not issued" in r[1], "an unissued participant can't draw", r)
+r = run(A.op_bank_flag("case-x", "a flaw", "", "banker-1"))
+check(r[0] == "Unbound", "bank_flag without a commission is refused", r)
+r = run(A.op_bank_draw(2, "B9-A-01", "banker-1", "binding test", request_id="bind-draw-0001"))
+check(r[0] == "ok", "an issued participant draws under B9-A-01 (ChatGPT's form)", r)
+prov = run(A.bank_call("/provenance", {"batch": "bind-draw-0001"}))
+drawn = next((e.get("commission") for e in prov[1].get("events", []) if e.get("commission")), None) if prov[0] == "ok" else None
+check(drawn == "B9-A01", "the ledger holds the canonical commission number", prov)
+r = run(A.op_bank_close("bind-draw-0001", "withdrawn", "B9-A02", "lead", note="wrong commission"))
+check(r[0] == "Unbound" and "belongs to commission B9-A01" in r[1], "closing under another commission is refused", r)
+
+r = run(A.op_file_write("no-such-ws", "x.md", "x", "B9-A01", "nobody-1"))
+check(r[0] == "Unbound", "file_write with an unissued participant is refused before the workspace is touched", r)
+r = run(A.op_file_write("no-such-ws", "x.md", "x", "B9-A01", "banker-1"))
+check(r[0] != "Unbound", "file_write with a valid binding reaches the workspace (which doesn't exist here)", r)
+r = run(A.op_ws_create("bind-ws", "B9-A99", "lead"))
+check(r[0] == "Unbound" and "not open in the lab" in r[1], "workspace_create under an unopened commission is refused", r)
+r = run(A.op_publish("no-such-ws", "msg", "B9-A01", "lead"))
+check(r[0] != "Unbound", "workspace_publish binding passes for the lead of an open commission", r)
+
+r = run(A.research_record("note", "Unbound probe", "A probe.", "test", "", ""))
+check(r[0] != "ok", "research_record without a binding is refused", r)
+r = run(A.research_record("note", "Bound probe", "A probe.", "test", "B9-A01", "banker-1"))
+check(r[0] == "ok" and r[1].get("id"), "research_record with a binding is accepted", r)
+
+r = run(A.L.op_register(A.me(), "question", {"question": "x"}, "B9-A01", "critic-4"))
+check(r[0] == "Unbound", "library_register with an unissued participant is refused before the library is asked", r)
+
+# ------------------------------------------------------------------ a stopped commission refuses its lead only
+check(svc("/commission/state", {"commission": "B9-A01", "state": "stopped", "reason": "lead compacted"})["ok"],
+      "setup: B9-A01 stopped")
+r = run(A.op_bank_draw(2, "B9-A01", "lead", "after stop", request_id="bind-lead-0002"))
+check(r[0] == "Unbound" and "is stopped" in r[1], "stopped: the lead can't draw", r)
+r = run(A.op_file_write("no-such-ws", "x.md", "x", "B9-A01", "lead"))
+check(r[0] == "Unbound" and "is stopped" in r[1], "stopped: the lead can't write files", r)
+r = run(A.op_bank_close("bind-draw-0001", "withdrawn", "B9-A01", "banker-1", note="binding test"))
+check(r[0] == "ok" and r[1].get("ok", True), "stopped: the running banker closes its batch", r)
+r = run(A.handoff_post("B9-A01", "lead", "# Handoff after stop"))
+check(r[0] == "ok", "stopped: the lead still posts its handoff", r)
+
+check(svc("/commission/state", {"commission": "B9-A01", "state": "closed", "reason": "done"})["ok"], "setup: closed")
+r = run(A.op_bank_flag("case-x", "a flaw", "B9-A01", "banker-1"))
+check(r[0] == "Unbound" and "is closed" in r[1], "closed: even a specialist is refused", r)
+
+rsrv.shutdown(); rsrv.server_close(); os.unlink(RS.SOCK)
+bank.terminate(); bank.wait(10)
+r = run(A.op_bank_flag("case-x", "a flaw", "B9-A02", "lead"))
+check(r[0] != "ok", "with the memory down, a write fails closed", r)
+print(f"\n{passed} passed, {failed} failed  ({root})")
+sys.exit(1 if failed else 0)
