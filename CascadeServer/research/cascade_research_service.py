@@ -57,7 +57,7 @@ REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge")   # with the bo
 REVISION_RELATIONS = ("depends_on",)   # what the claim rests on; supports, answers, relates… are harmless to it
 PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge")  # plus the body (title + claim)
 ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
-REQ_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$")
+REQ_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 VERSION_RE = re.compile(r"^(?:\d+\.\d+\.\d+|exp:[0-9a-f]{7,40}|Gen\d+|[K-N](?:-r\d+)?)$")
 BOOK_RE = re.compile(r"^(?:[IVX]{1,6}|[A-Za-z][A-Za-z0-9 ._-]{0,39})$")
 CONCEPT_RE = re.compile(r"^[a-z0-9][a-z0-9 ._-]{0,59}$")
@@ -716,7 +716,7 @@ def slugify(s):
 def idempotent(op, b, fn):
     rid = b.get("request_id", "")
     if not REQ_RE.match(rid or ""):
-        raise Bad("request_id must be 6-64 characters of [A-Za-z0-9._-], starting with a letter or digit "
+        raise Bad("request_id must be 6-64 characters of [A-Za-z0-9._-], starting with a letter "
                   f"(got {str(rid)[:80]!r})")
     params = {k: v for k, v in b.items() if k not in ("request_id", "principal")}
     fp = hashlib.sha256(canon({"op": op, **params}).encode()).hexdigest()
@@ -1355,7 +1355,7 @@ def return_file(b):
     rq = b.get("report_request_id")
     if not isinstance(rq, str) or not REQ_RE.match(rq):
         raise Bad("report_request_id: the request id of the work being reported, 6-64 characters of [A-Za-z0-9._-], "
-                  "starting with a letter or digit")
+                  "starting with a letter")
 
     def run():
         c = _cload(cid); _writable(c, "return"); part = _participant(c, b)

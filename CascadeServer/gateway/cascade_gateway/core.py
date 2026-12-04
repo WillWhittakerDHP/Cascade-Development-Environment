@@ -53,9 +53,9 @@ except ImportError:  # pragma: no cover - CLI-only installs
 
 # One rule for every request id the lab takes (bank, research memory, library, commissions), stated once here and
 # appended to every tool that takes one (app.document_request_ids). The services enforce the same pattern.
-REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$")
+REQUEST_ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 REQUEST_ID_RULE = ("Request ids (`request_id`, and a draw's id wherever one is named: `batch`, `report_request_id`, "
-                   "`evidence`): 6-64 characters of [A-Za-z0-9._-], starting with a letter or digit, e.g. "
+                   "`evidence`): 6-64 characters of [A-Za-z0-9._-], starting with a letter, e.g. "
                    "b3a14-critic-001. Optional `request_id`s are generated when omitted and returned; retrying with "
                    "the same id after an interruption never repeats the write, and reusing an id for a different "
                    "call is refused.")

@@ -36,7 +36,7 @@ LOCK = threading.Lock()
 TYPES = {"source": "SRC", "card": "CARD", "formalization": "FRM", "bridge": "BRG", "question": "OQ"}
 PREFIX_TYPE = {v: k for k, v in TYPES.items()}
 ID_RE = re.compile(r"^(SRC|CARD|FRM|BRG|OQ)-\d{4,6}$")
-RID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$")
+RID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 PART_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,79}$")
 DELIVERY = ("none", "owner", "commissioned-investigators", "any-authenticated")
 SNIPPETS = ("none", "same-as-passages")
@@ -388,7 +388,7 @@ def idempotent(rid, params, fn):
     if rid is None:
         return fn()
     if not RID_RE.match(rid):
-        raise Bad("request_id must be 6-64 characters of [A-Za-z0-9._-], starting with a letter or digit")
+        raise Bad("request_id must be 6-64 characters of [A-Za-z0-9._-], starting with a letter")
     fp = hashlib.sha256(canon(params).encode()).hexdigest()
     REQ.mkdir(exist_ok=True)
     rf = REQ / f"{rid}.json"

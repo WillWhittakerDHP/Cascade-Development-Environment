@@ -143,7 +143,7 @@ async def op_bank_draw(families: int, commission: str, participant_id: str, purp
                        allow_exploratory_discovery: bool = False, seal_id: str | None = None):
     C.require(me(), "bank")
     b = await bound(commission, participant_id, "bank_draw")
-    body = {"request_id": request_id or f"{_rid_name(16)}-{uuid.uuid4().hex[:16]}", "families": families,
+    body = {"request_id": request_id or f"draw-{_rid_name(16)}-{uuid.uuid4().hex[:16]}", "families": families,
             "commission": b["commission"], "participant_id": b["participant_id"], "purpose": purpose, "role": role,
             "kind": kind, "allow_exploratory_discovery": allow_exploratory_discovery}
     if claim:

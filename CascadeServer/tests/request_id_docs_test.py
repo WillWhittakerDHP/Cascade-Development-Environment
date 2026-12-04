@@ -32,18 +32,18 @@ for t in taking:
 others = [t.name for t in tools if t not in taking and "6-64" in (t.description or "")]
 check(not others, "no other tool claims a request-id rule")
 check(not any(re.search(r"6-64 (?:characters )?of \[A-Za-z0-9._-\]\)?[.;]", t.description) and
-              "starting with a letter or digit" not in t.description for t in tools),
+              "starting with a letter" not in t.description for t in tools),
       "no tool states the rule without its first-character condition")
 
 # the stated rule is the enforced one, in every service
 for svc in ("bank/cascade_bank_service.py", "research/cascade_research_service.py",
             "library/cascade_library_service.py"):
     src = (REPO / "CascadeServer" / svc).read_text()
-    check(r'^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$' in src, f"{svc} enforces the same pattern")
+    check(r'^[A-Za-z][A-Za-z0-9._-]{5,63}$' in src, f"{svc} enforces the same pattern")
 R = C.REQUEST_ID_RE
 for ok_id in ("b3a14-critic-001", "abcdef", "A" * 64, "x.y_z-1"):
     check(bool(R.match(ok_id)), f"accepted: {ok_id[:20]}")
-for bad in ("abcde", "A" * 65, "-abcdef", ".abcdef", "has space", "slash/no", "colon:no", "ünïcode"):
+for bad in ("1abcdef", "9b3a14-x", "abcde", "A" * 65, "-abcdef", ".abcdef", "has space", "slash/no", "colon:no", "ünïcode"):
     check(not R.match(bad), f"refused: {bad[:20]}")
 print(f"\n{passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)
