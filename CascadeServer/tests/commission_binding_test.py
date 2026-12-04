@@ -133,6 +133,37 @@ check(r[0] == "ok" and r[1].get("id"), "research_record with a binding is accept
 r = run(A.L.op_register(A.me(), "question", {"question": "x"}, "B9-A01", "critic-4"))
 check(r[0] == "Unbound", "library_register with an unissued participant is refused before the library is asked", r)
 
+# ------------------------------------------------------------------ the resolution gate over the gateway (ledger-verified)
+r = run(A.op_bank_draw(2, "B9-A01", "banker-1", "gate test", request_id="gate-draw-0001"))
+check(r[0] == "ok", "setup: a synthetic draw under B9-A01", r)
+r = run(A.op_bank_close("gate-draw-0001", "completed", "B9-A01", "banker-1", note="compared"))
+check(r[0] == "ok", "setup: closed as completed", r)
+r = run(A.verified_evidence(["gate-draw-0001", "bind-draw-0001", "no-such-draw-01"]))
+ev = {e["request_id"]: e for e in r[1]} if r[0] == "ok" else {}
+check(ev.get("gate-draw-0001", {}).get("kind") == "closed-draw" and ev["gate-draw-0001"]["commission"] == "B9-A01",
+      "the ledger shows a completed draw under B9-A01", r)
+check(ev.get("bind-draw-0001", {}).get("rejected") and ev.get("no-such-draw-01", {}).get("rejected"),
+      "an unclosed draw and an unknown id don't qualify", r)
+hy = run(A.research_record("hypothesis", "Gate probe", "A probe.", "test", "B9-A01", "lead"))
+dc = run(A.research_record("decision", "Gate decision", "Accept.", "test", "B9-A01", "lead"))
+check(hy[0] == dc[0] == "ok", "setup: a hypothesis and a decision")
+r = run(A.research_settle(hy[1]["id"], "settled", "accept", "B9-A01", "lead", settled_by=dc[1]["id"],
+                          scope="the probe", evidence=["gate-draw-0001"]))
+check(r[0] != "ok" and "review" in r[1], "no independent review yet: refused", r)
+r = run(A.research_review(hy[1]["id"], "stands", "Checked.", "B9-A02", "lead"))
+check(r[0] == "ok", "a review from B9-A02", r)
+r = run(A.research_settle(hy[1]["id"], "settled", "accept", "B9-A01", "lead", settled_by=dc[1]["id"],
+                          scope="the probe", evidence=["bind-draw-0001"]))
+check(r[0] != "ok" and "not qualifying" in r[1], "a draw the ledger doesn't show completed is refused as evidence", r)
+r = run(A.research_settle(hy[1]["id"], "settled", "accept", "B9-A01", "lead", settled_by=dc[1]["id"],
+                          scope="the probe", evidence=["gate-draw-0001"]))
+check(r[0] == "ok", "settled with ledger-verified evidence and an independent review", r)
+r = run(A.R.call(A.me(), "/settle", {"id": dc[1]["id"], "state": "settled", "reason": "x", "settled_by": hy[1]["id"],
+                                     "commission": "B9-A01", "participant_id": "lead", "scope": "x",
+                                     "_evidence": [{"request_id": "forged-000001", "kind": "closed-draw",
+                                                    "commission": "B9-A01"}]}, write=True))
+check(r[0] != "ok", "(a decision has no state; the gateway's tool never forwards caller evidence anyway)", r)
+
 # ------------------------------------------------------------------ role rules over the gateway: the Owner connection
 PLAIN = C.Principal("t11111111", "oauth:Claude", ["memory", "bank", "lean", "library"])
 OWNER = C.Principal("t22222222", "oauth:owner:Claude", ["memory", "bank", "lean", "library"], True)

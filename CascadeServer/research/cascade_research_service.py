@@ -52,7 +52,8 @@ STATES = ("open", "settled", "withdrawn")
 RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refines", "supersedes", "depends_on",
              "relates")
 FIELDS = ("id", "kind", "grade", "version", "checked_against", "state", "settled_by", "author", "origin", "books",
-          "concepts", "lean", "bridge", "relations", "migrated")
+          "concepts", "lean", "bridge", "relations", "migrated", "resolution")
+REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge", "relations")   # with the body: what a review pins
 PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge")  # plus the body (title + claim)
 ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 REQ_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$")
@@ -209,6 +210,11 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
         add("a record that needs a bridge is not formal: the claim as stated is argued (Lean attached as evidence)")
     if fm.get("bridge") is not None and not isinstance(fm.get("bridge"), str):
         add("bridge must be text")
+    if "resolution" in fm:
+        if k not in STATEFUL:
+            add(f"kind {k} carries no resolution")
+        elif not isinstance(fm["resolution"], dict):
+            add("resolution must be an object (written by settle)")
     if "migrated" in fm and not isinstance(fm["migrated"], bool):
         add("migrated must be true or false")
     if not isinstance(fm.get("relations") or [], list):
@@ -574,7 +580,9 @@ def get(b, recs=None):
     active, _ = versions()
     r = recs[rid]
     return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, [])), "frontmatter": r["fm"],
-                       "body": r["body"]}, "active_release": active,
+                       "body": r["body"], "revision": revision_of(r["fm"], r["body"]),
+                       "reviews": [{k: v for k, v in x.items() if k != "text"} for x in reviews_of(rid)]},
+            "active_release": active,
             "note": "version_flag 'unchecked' means nobody has confirmed this record's meaning under the active "
                     "release; read its terms in its own version's vocabulary."}
 
@@ -666,6 +674,10 @@ def schema():
                 "checked_against once someone has confirmed the meaning is unchanged.",
                 "Adding a relation is always allowed; removing or retyping one needs a reason.",
                 "Settling (state ≠ open) names the settling record; reopening is allowed with a reason.",
+                "settled is acceptance (FORMAT §8): it needs a stated scope, a completed draw or concluded sealed "
+                "examination under the settling commission, and a research_review from another commission at the "
+                "record's current revision (stands or narrowed; none that fails). Only the lead or the Owner changes "
+                "a state. A later revision (a change to the record's relations) reopens it and says why.",
                 "Anything that changes the substance of a claim is a new record.",
                 "When unsure of the kind, use note."],
             "body": "Begin with '# Title', then the claim, question, opportunity or decision in a few sentences, "
@@ -859,9 +871,16 @@ def relate(b):
                 item["note"] = note
             cur.append(item)
             op, why = "relate", b.get("reason")
+        before = revision_of(_load_one(rid)[1], body)
         fm["relations"] = cur
+        withdrawn = withdraw_if_revised(fm, body, before, f"{op} {rel} → {target}")
+        if withdrawn:
+            why = ((why or "") + f"\n\nAcceptance withdrawn: {withdrawn}").strip()
         p.write_text(render(fm, body))
-        return {"id": rid, **commit([p], op, rid, f"{rel} → {target}", why, who, bound=bound)}
+        out = {"id": rid, **commit([p], op, rid, f"{rel} → {target}", why, who, bound=bound)}
+        if withdrawn:
+            out["acceptance_withdrawn"] = withdrawn
+        return out
     return idempotent("relate", b, do)
 
 
@@ -924,7 +943,7 @@ def settle(b):
         if state == "open":
             if fm.get("state") == "open":
                 raise Bad("record is already open")
-            fm["state"] = "open"; fm.pop("settled_by", None)
+            fm["state"] = "open"; fm.pop("settled_by", None); fm.pop("resolution", None)
             pb = b.get("prompted_by")
             if pb:                            # the prompting record states the connection
                 pp, pfm, pbody = _load_one(pb)
@@ -937,6 +956,10 @@ def settle(b):
             _load_one(sb)
             if sb == rid:
                 raise Bad("a record cannot settle itself")
+            if state == "settled":
+                fm["resolution"] = resolution_gate(rid, fm, body, b, bound)
+            else:
+                fm.pop("resolution", None)
             fm["state"], fm["settled_by"] = state, sb
             op = "settle"
         p.write_text(render(fm, body))
@@ -980,6 +1003,122 @@ def validate(b):
     if b.get("since"):
         res["changed_outside_rules"] = immutability(b["since"])
     return res
+
+
+# ----------------------------------------------------------------------------------------------- resolution
+# The firm rule (GUIDANCE/README.md#conclusions-and-resolution), as far as the server can check it (design #79 §3):
+# a record is settled only with a stated scope, at least one completed draw or concluded sealed examination under the
+# settling commission (or one it continues), and at least one review from another commission at the record's current
+# revision. A later revision (a change to its relations; claims never change in place) withdraws the acceptance.
+REVIEWS = "research/reviews"
+VERDICTS = ("stands", "narrowed", "fails")
+
+
+def revision_of(fm, body):
+    """The claim's revision: a digest of what a review is about (body, kind, grade, version, Lean, bridge,
+    relations). State, scope, tags and attribution are not part of it."""
+    return hashlib.sha256(canon({**{k: fm.get(k) for k in REVISION_FIELDS}, "body": body.strip()}).encode()).hexdigest()[:16]
+
+
+def reviews_of(rid):
+    d = REPO / REVIEWS / rid
+    out = []
+    for f in sorted(d.glob("*.md")) if d.exists() else []:
+        fm, body = parse(f.read_text(), f.name)
+        out.append(dict(fm, review_id=f.stem, text=body))
+    return out
+
+
+def chain(cid):
+    """The commission and every commission it continues: one line of work, never independent of itself."""
+    seen, cur = [], cid
+    while cur and cur not in seen and (_cdir(cur) / "commission.yaml").exists():
+        seen.append(cur)
+        cur = (_cload(cur) or {}).get("continues")
+    return seen or [cid]
+
+
+def creator_commission(rid):
+    log = git("log", "--diff-filter=A", "--format=%B", "--", f"{RECS}/{rid}.md", check=False).stdout
+    m = re.findall(r"^Cascade-Research-Commission: (\S+)$", log, re.M)
+    return m[-1] if m else None
+
+
+def review(b):
+    """A review of a record, pinned to its current revision; never edited after filing."""
+    who = principal(b)
+    bound = bind(b, "review")
+    rid = b.get("id")
+    verdict = b.get("verdict")
+    if verdict not in VERDICTS:
+        raise Bad(f"verdict: one of {VERDICTS} (narrowed: it stands at a narrower scope, given in `scope`)")
+    text = _text(b, "text", 20000)
+    rscope = _text(b, "scope", 2000, required=(verdict == "narrowed"))
+
+    def do():
+        p, fm, body = _load_one(rid)
+        rev = revision_of(fm, body)
+        d = REPO / REVIEWS / rid
+        d.mkdir(parents=True, exist_ok=True)
+        n = len(list(d.glob("*.md"))) + 1
+        name = f"{n:03d}-{bound['commission']}-{bound['participant_id']}"
+        meta = {"record": rid, "revision": rev, "commission": bound["commission"],
+                "participant_id": bound["participant_id"], "verdict": verdict, "scope": rscope, "filed_at": now(),
+                "filed_by": who}
+        head = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True)
+        atomic(d / f"{name}.md", f"---\n{head}---\n\n{text.strip()}\n")
+        res = commit([d / f"{name}.md"], "review", rid, f"{verdict} by {bound['participant_id']} of "
+                     f"{bound['commission']}", None, who, bound=bound)
+        return {"id": rid, "review_id": name, "revision": rev, "verdict": verdict, **res}
+    return idempotent("review", b, do)
+
+
+def resolution_gate(rid, fm, body, b, bound):
+    """Refuse `settled` unless the firm rule's checkable parts hold; return the resolution to record."""
+    missing = []
+    scope = b.get("scope")
+    if not isinstance(scope, str) or not scope.strip() or len(scope) > 2000:
+        missing.append("scope: state the scope at which it is settled (up to 2000 characters)")
+    line = chain(bound["commission"])
+    ev = [e for e in (b.get("_evidence") or []) if isinstance(e, dict) and e.get("commission") in line
+          and e.get("kind") in ("closed-draw", "sealed-examination") and not e.get("rejected")]
+    if not ev:
+        missing.append(f"evidence: at least one completed bank draw or concluded sealed examination under "
+                       f"{bound['commission']}" + (f" (or {', '.join(line[1:])}, which it continues)" if line[1:] else "")
+                       + "; name its request id in `evidence`" +
+                       (f"; given but not qualifying: {[e.get('request_id') for e in b.get('_evidence') or []]}"
+                        if b.get("_evidence") else ""))
+    rev = revision_of(fm, body)
+    origin = creator_commission(rid)
+    own = set(line) | ({origin} if origin else set())
+    at_rev = [r for r in reviews_of(rid) if r.get("revision") == rev]
+    independent = [r for r in at_rev if r.get("commission") not in own]
+    fails = [r["review_id"] for r in independent if r.get("verdict") == "fails"]
+    good = [r for r in independent if r.get("verdict") in ("stands", "narrowed")]
+    if fails:
+        missing.append(f"reviews: {fails} found that it fails at this revision")
+    if not good:
+        stale = len(reviews_of(rid)) - len(at_rev)
+        missing.append("review: at least one review (research_review, verdict stands or narrowed) from a commission "
+                       f"other than {sorted(own)}, made at the current revision {rev}"
+                       + (f"; {stale} earlier review(s) were of an earlier revision" if stale else ""))
+    if missing:
+        raise Bad("not settled: the firm rule needs " + "; ".join(missing))
+    return {"scope": scope.strip(), "revision": rev, "commission": bound["commission"],
+            "participant_id": bound["participant_id"], "at": now(),
+            "evidence": [{k: e.get(k) for k in ("request_id", "kind", "commission")} for e in ev],
+            "reviews": [r["review_id"] for r in good]}
+
+
+def withdraw_if_revised(fm, body, before, what):
+    """A settled record whose revision changes is open again, and says why."""
+    if fm.get("state") != "settled" or revision_of(fm, body) == before:
+        return None
+    why = f"revised after acceptance ({what}); its reviews were of revision {before}"
+    fm["state"] = "open"
+    fm.pop("settled_by", None)
+    fm["resolution"] = {"withdrawn": True, "at": now(), "why": why}
+    return why
 
 
 # ----------------------------------------------------------------------------------------------- commissions
@@ -1361,7 +1500,7 @@ class Handler(BaseHTTPRequestHandler):
                                                                        author=b.get("author"), concept=b.get("concept"),
                                                                        record=b.get("id"))},
             "/validate": lambda: validate(b), "/create": lambda: create(b), "/relate": lambda: relate(b),
-            "/maintain": lambda: maintain(b), "/settle": lambda: settle(b),
+            "/maintain": lambda: maintain(b), "/settle": lambda: settle(b), "/review": lambda: review(b),
             "/sync": lambda: remote_sync(push=b.get("push", True)), "/status": status, "/schema": schema,
             "/commission/open": lambda: commission_open(b), "/commission/status": lambda: commission_status(b),
             "/commission/participant": lambda: participant_issue(b), "/commission/handoff": lambda: handoff_post(b),

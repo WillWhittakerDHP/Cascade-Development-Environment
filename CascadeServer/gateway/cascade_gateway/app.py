@@ -299,7 +299,7 @@ mcp = MCPServer("cascade-lab", instructions=(
     "until workspace_publish. Checks are fresh elaboration against a cached, source-bound foundation build. "
     "The research memory (what has been thought, found, challenged and wondered about): research_on (everything "
     "bearing on a concept), research_search, research_get, research_history; contribute with research_record, "
-    "research_relate, research_maintain, research_settle; research_schema gives the rules. Every result carries its "
+    "research_relate, research_maintain, research_review, research_settle; research_schema gives the rules. Every result carries its "
     "Cascade version and whether it has been checked under the active release."),
     version="1.0.0")
 
@@ -848,19 +848,64 @@ async def research_maintain(id: str, reason: str, commission: str, participant_i
                                             "mark_reviewed": mark_reviewed, "request_id": request_id}, write=True)
 
 
+async def verified_evidence(request_ids) -> list:
+    """What the bank's ledger shows for each named draw: a completed close (`closed-draw`) or a concluded sealed
+    examination (`sealed-examination`: the claim unsealed after the answers), and the commission it was drawn under.
+    Read from the ledger here, so the memory never takes a caller's word for it. Withdrawn or failed draws don't
+    qualify."""
+    out = []
+    for x in (request_ids or [])[:20]:
+        if not isinstance(x, str) or not R.REQ_RE.match(x):
+            raise C.GatewayError(f"evidence: request ids of draws (6-64 of [A-Za-z0-9._-]); got {str(x)[:70]!r}")
+        code, res = await C.bank_request("POST", "/provenance", {"batch": x})
+        if code != 200:
+            out.append({"request_id": x, "kind": None, "why": f"no ledger record ({res.get('error')})"}); continue
+        evs = res.get("events", [])
+        com = next((e.get("commission") for e in evs if e.get("commission")), None)
+        com = R.canonical(com) if R.is_commission_number(com) else com
+        closed = any(e.get("event") == "close_batch" and e.get("exit", 0) == 0 and e.get("outcome") == "completed"
+                     for e in evs)
+        unsealed = any(e.get("event") == "unseal" and e.get("exit", 0) == 0 and e.get("batch") == x for e in evs)
+        out.append({"request_id": x, "commission": com,
+                    "kind": "sealed-examination" if unsealed else "closed-draw" if closed else None})
+    return [e for e in out if e["kind"]] + [dict(e, rejected=True) for e in out if not e["kind"]]
+
+
 @mcp.tool()
 async def research_settle(id: str, state: str, reason: str, commission: str, participant_id: str,
-                          settled_by: str | None = None,
+                          settled_by: str | None = None, scope: str | None = None, evidence: list[str] | None = None,
                           prompted_by: str | None = None, request_id: str | None = None) -> dict:
     """Change the state of a question, hypothesis or obligation: settled or withdrawn (settled_by names the
     record that settles it, often a decision), or open again (prompted_by names what reopened it). Deliberate:
     nothing is ever settled automatically. Only the commission's lead (or the Owner) changes a state: specialists
-    review, they don't settle. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you, e.g. critic-2) are
-    required: refused unless the commission is open in the lab and the participant was issued in it; a stopped
-    commission refuses its lead. The commit records both."""
-    return await R.call(me(), "/settle", {"id": id, "state": state, "reason": reason, "settled_by": settled_by,
+    review, they don't settle.
+    SETTLED IS ACCEPTANCE, and the firm rule applies: it is refused unless (1) `scope` states the scope at which it
+    is settled; (2) `evidence` names at least one draw (its request id) under this commission, or one it continues,
+    that the bank's ledger shows closed as `completed`, or whose sealed claim was unsealed after the answers; and
+    (3) the record has a research_review from another commission (not this one, the ones it continues, or the one
+    that created the record) at its current revision, with verdict stands or narrowed, and none that fails. A later
+    revision (a change to its relations) reopens it and says why. `commission` (e.g. B3-A14) and `participant_id`
+    are required; the commit records both."""
+    body = {"id": id, "state": state, "reason": reason, "settled_by": settled_by, "prompted_by": prompted_by,
+            "commission": commission, "participant_id": participant_id, "scope": scope, "request_id": request_id}
+    if state == "settled":
+        body["_evidence"] = await verified_evidence(evidence)
+    return await R.call(me(), "/settle", body, write=True)
+
+
+@mcp.tool()
+async def research_review(id: str, verdict: str, text: str, commission: str, participant_id: str,
+                          scope: str | None = None, request_id: str | None = None) -> dict:
+    """Review a record: your independent judgment of its claim, pinned to the record's current revision (shown by
+    research_get) and never edited after filing. verdict: stands, narrowed (it stands at a narrower scope: give it
+    in `scope`) or fails. text: what you checked and how (up to 20000 characters). A review counts toward settling
+    only when it comes from a commission other than the settling one (and the one that created the record), and only
+    while the record's revision is unchanged. `commission` and `participant_id` (`lead`, or the id the lead issued
+    you, e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was
+    issued in it; a stopped commission refuses its lead."""
+    return await R.call(me(), "/review", {"id": id, "verdict": verdict, "text": text, "scope": scope,
                                           "commission": commission, "participant_id": participant_id,
-                                          "prompted_by": prompted_by, "request_id": request_id}, write=True)
+                                          "request_id": request_id}, write=True)
 
 
 # ---------------------------------------------------------------- commissions (in the research memory)
@@ -997,7 +1042,7 @@ REST = {
     "return_file": (return_file, True), "return_mark": (return_mark, True), "commission_stop": (commission_stop, True),
     "commission_transcript": (commission_transcript, True),
     "research_relate": (research_relate, True), "research_maintain": (research_maintain, True),
-    "research_settle": (research_settle, True),
+    "research_settle": (research_settle, True), "research_review": (research_review, True),
 }
 REST.update(LIBRARY_REST)
 REST.update(LESSONS_REST)
