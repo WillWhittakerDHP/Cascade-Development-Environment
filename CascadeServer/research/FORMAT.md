@@ -9,7 +9,7 @@
 ## 1. Layout
 
 ```
-research/                    (private mathematics repository WillWhittakerDHP/Cascade, branch research-memory)
+research/                    (private repository WillWhittakerDHP/Cascade-Research-Memory, branch research-memory)
   FORMAT.md  this file
   records/   one file per record: <YYYY-MM-DD>-<slug>.md
   views/     generated on every write; never hand-edited

@@ -2,8 +2,8 @@
 # CascadeResearch: the research memory service. Installs its code and unit, creates (once) its GitHub key, starts
 # or clones its record repository, and starts the service. Touches no other service.
 #
-# The records live in the private mathematics repository ($CASCADE_MEMORY_REMOTE, branch $CASCADE_MEMORY_BRANCH,
-# started from $CASCADE_MEMORY_BASE). Until the key printed below has WRITE access there, the memory works and
+# The records live in the memory's own private repository ($CASCADE_MEMORY_REMOTE, branch $CASCADE_MEMORY_BRANCH),
+# never the release repository: the key below can write wherever it is installed. Until the key printed below has WRITE access there, the memory works and
 # commits locally; `cascade-admin research sync` (or any later write) then places those commits on the branch.
 . "$(dirname "$0")/lib.sh"; need_root
 id cascade-research >/dev/null 2>&1 || die "run step 30-identities first"
@@ -36,6 +36,8 @@ chown cascade-research:cascade-research "$S/known_hosts"; chmod 644 "$S/known_ho
 log "record repository"
 sudo -u cascade-research env -i PATH=/usr/bin:/bin HOME="$R" $(grep -v '^#' /etc/cascade/research.env | xargs) \
   python3 -I -B "$CASCADE_OPT/research/cascade_research_service.py" init | tail -n +1 | head -40
+# An existing repository keeps the remote it was created with: follow the configured one.
+sudo -u cascade-research git -C "$R/repo" remote set-url origin "$CASCADE_MEMORY_REMOTE" 2>/dev/null || true
 
 log "service"
 install -m 644 "$DEPLOY_DIR/files/cascade-research.service" /etc/systemd/system/
