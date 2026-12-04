@@ -7,10 +7,10 @@ identities kept), read without executing anything.
 """
 from __future__ import annotations
 
-import difflib, hashlib, json, re, zipfile
+import asyncio, difflib, hashlib, importlib.util, json, re, subprocess, time, zipfile
 from pathlib import Path
 
-from . import core as C
+from . import archives as A, core as C
 
 NAME_RE = re.compile(r"^[^\s`«»\x00-\x1f]{1,300}$")
 PACKAGE_DIRS = {"mathlib": "mathlib", "batteries": "batteries", "aesop": "aesop", "Qq": "Qq",
@@ -22,6 +22,8 @@ GITHUB_CASCADE = "https://github.com/WillWhittakerDHP/Cascade/blob"
 # ------------------------------------------------------------------------------------------- builds
 
 def resolve_build(build: str | None = None, release: str | None = None):
+    if (build or "").startswith(("exp:", A.PREFIX)):
+        raise C.GatewayError("use inspect_experimental(workspace, source, path, name) for a pinned source; build selects a foundation")
     name = build or C.ordinary_build_name(release)
     ident = C.foundation_identity(name)
     if ident["status"] != "verified-build":
@@ -269,7 +271,35 @@ def _clean(path):
     return path
 
 
+def archive_files(source):
+    digest = source.removeprefix(A.PREFIX)
+    if not re.fullmatch("[a-f0-9]{64}", digest):
+        raise C.GatewayError("archive identity needs the full lowercase SHA-256")
+    entry = C.ROOT / "shared/historical-archives" / digest
+    if (entry / "members.json").is_file():
+        path = entry / "source.zip"
+        names = set(json.loads((entry / "members.json").read_text()))
+    else:
+        pin = next((p for p in sources_registry()[0].values() if p.get("archive_sha256") == digest), None)
+        if not pin:
+            raise C.NotFound(f"{source} is not held here; the custodian can stage approved Lean members with cascade-admin archive-stage")
+        path = C.REPO_SNAPSHOT / pin["archive"]
+        names = None
+    if A.digest(path) != digest:
+        raise C.GatewayError("historical archive differs from its registered digest")
+    if names is None:
+        with zipfile.ZipFile(path) as z:
+            names = {n for n in z.namelist() if n.startswith("NATIVE/LEAN/") and n.endswith(".lean")}
+    return path, names
+
+
 def source_list(path="", release=None, source=None, limit=500):
+    if source and source.startswith("exp:"):
+        return experimental_source_list(path, source, limit)
+    if source and source.startswith(A.PREFIX):
+        _, names = archive_files(source)
+        matches = sorted(n for n in names if n.startswith(path))
+        return {"source": source, "files": matches[:limit], "count": len(matches)}
     sid = _source_for(release, source)
     with _archive(sid) as z:
         pre = "NATIVE/" + _clean(path)
@@ -278,33 +308,84 @@ def source_list(path="", release=None, source=None, limit=500):
             "count": len(names)}
 
 
-def experimental_source_read(path, source, declaration=None, start_line=None, end_line=None):
-    """Read a pinned commission file from the trusted development mirror, never from a workspace.
-    Source-level lookup only: no elaboration or claims about the compiled declaration.
-    """
-    import subprocess
-    commit = source.removeprefix("exp:")
-    if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise C.GatewayError("experimental source requires exp:<full 40-character commit>")
+def allowed_experimental_file(rel):
+    parts = rel.split("/")
+    return (len(parts) >= 3 and
+            ((parts[0] == "COMMISSIONS" and re.fullmatch(r"B\d{1,2}-[AB]\d{2,3}", parts[1])) or
+             (parts[0] == "RECOVERIES" and re.fullmatch(r"RR-\d{2,3}", parts[1]))) and
+            all(p and not p.startswith(".") and p.upper() not in {"INPUTS", "CASE_BANK", "CASEBANK"} for p in parts) and
+            (rel.endswith(".lean") or parts[-1] in {"README.md", "REVIEW.md", "CRITIC.md",
+                                                    "SOURCE_BOUND_VERIFICATION.json", "FOUNDATION_LOCK.md"}))
+
+
+def experimental_path(path):
     rel = _clean(path)
-    parts = Path(rel).parts
-    if (not parts or parts[0] != "COMMISSIONS" or len(parts) < 3 or
-            not re.fullmatch(r"B\d{1,2}-[AB]\d{2,3}", parts[1]) or
-            any(p.startswith(".") or p.upper() in {"INPUTS", "CASE_BANK", "CASEBANK"} for p in parts) or
-            (not rel.endswith(".lean") and parts[-1] not in {"README.md", "REVIEW.md", "CRITIC.md",
-                                                             "SOURCE_BOUND_VERIFICATION.json", "FOUNDATION_LOCK.md"})):
-        raise C.GatewayError("experimental source access is limited to commission Lean, review, brief and verification files")
-    url = f"https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/{commit}/{rel}"
-    argv = ["git", f"--git-dir={C.MIRROR}", "-c", "core.hooksPath=/dev/null", "--literal-pathspecs"]
-    env = {"PATH": "/usr/bin:/bin", "HOME": str(C.STATE), "GIT_NO_REPLACE_OBJECTS": "1"}
+    if not allowed_experimental_file(rel):
+        raise C.GatewayError("experimental source access is limited to commission or recovery Lean, review, brief and verification files")
+    return rel
+
+
+def experimental_source_list(path, source, limit):
+    rel = _clean(path).rstrip("/")
+    if rel and rel.split("/")[0] not in {"COMMISSIONS", "RECOVERIES"}:
+        raise C.GatewayError("experimental source trees are under COMMISSIONS/ or RECOVERIES/")
+    commit, _, git = pinned_git(source, rel, link_kind="tree")
+    entries = git("ls-tree", "-rz", commit, "--", *([rel] if rel else ["COMMISSIONS", "RECOVERIES"]))
+    names = []
+    for entry in entries.split(b"\0"):
+        if entry.startswith((b"100644 blob ", b"100755 blob ")):
+            try:
+                name = entry.split(b"\t", 1)[1].decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+            if allowed_experimental_file(name):
+                names.append(name)
+    names.sort()
+    return {"source": source, "release": None, "files": names[:limit], "count": len(names)}
+
+
+def source_git_stores(commit):
+    yield C.MIRROR
+    yield C.REPO_SNAPSHOT / ".git"
+    marker = C.STATE / "published" / (commit + ".json")
+    if marker.is_file():
+        ws = json.loads(marker.read_text())["workspace"]
+        C.check_ws_id(ws)
+        yield C.ws_gitdir(ws)
+    # A workspace can fetch an original return that arrived after deployment.
+    # Its starting commit came from the development repository; its private
+    # Git database survives retirement. Unpublished workspace edits are excluded.
+    for entry in (C.STATE / "workspaces").glob("*.json"):
+        meta = json.loads(entry.read_text())
+        if meta.get("kind", "research") == "research" and meta.get("head_at_creation") == commit:
+            C.check_ws_id(entry.stem)
+            yield C.ws_gitdir(entry.stem)
+
+
+def pinned_git(source, rel, link_kind="blob"):
+    commit = source.removeprefix("exp:")
+    if source != "exp:" + commit or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise C.GatewayError("experimental source requires exp:<full 40-character commit>")
+    url = f"https://github.com/WillWhittakerDHP/Cascade-Development-Environment/{link_kind}/{commit}/{rel}"
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(C.STATE), "GIT_NO_REPLACE_OBJECTS": "1", "GIT_NO_LAZY_FETCH": "1"}
+    for db in source_git_stores(commit):
+        argv = ["git", f"--git-dir={db}", "-c", "core.hooksPath=/dev/null", "--literal-pathspecs"]
+        result = subprocess.run([*argv, "cat-file", "-t", commit], env=env, capture_output=True, timeout=15)
+        if result.returncode == 0 and result.stdout.strip() == b"commit":
+            break
+    else:
+        raise C.NotFound(f"pinned source not available in the local mirror or deployment checkout; use {url}")
+
     def git(*args):
-        p = subprocess.run(argv + list(args), env=env, capture_output=True, timeout=15)
-        if p.returncode:
-            raise C.NotFound(f"pinned source not available in the local mirror; use {url}")
-        return p.stdout
+        result = subprocess.run([*argv, *args], env=env, capture_output=True, timeout=15)
+        if result.returncode:
+            raise C.NotFound(f"pinned Git object unavailable; use {url}")
+        return result.stdout
+    return commit, url, git
+
+
+def pinned_blob(git, commit, rel, url):
     # Resolve a literal tree entry first, refusing symlinks, submodules and nonregular files.
-    if git("cat-file", "-t", commit).strip() != b"commit":
-        raise C.NotFound(f"not a commit: {commit}")
     entries = git("ls-tree", "-z", commit, "--", rel).split(b"\0")
     rows = [e for e in entries if e]
     if len(rows) != 1:
@@ -315,7 +396,17 @@ def experimental_source_read(path, source, declaration=None, start_line=None, en
         raise C.NotFound(f"not a regular pinned file: {url}")
     if int(git("cat-file", "-s", oid.decode())) > 2_000_000:
         raise C.GatewayError("pinned source exceeds the 2 MB read limit")
-    raw = git("cat-file", "blob", oid.decode())
+    return git("cat-file", "blob", oid.decode())
+
+
+def experimental_source_read(path, source, declaration=None, start_line=None, end_line=None):
+    rel = experimental_path(path)
+    commit, url, git = pinned_git(source, rel)
+    raw = pinned_blob(git, commit, rel, url)
+    return historical_excerpt(raw, rel, source, url, declaration, start_line, end_line)
+
+
+def historical_excerpt(raw, rel, source, url, declaration, start_line, end_line):
     lines = raw.decode("utf-8", errors="replace").splitlines()
     result = {"source": source, "release": None, "path": rel, "sha256": hashlib.sha256(raw).hexdigest(),
               "url": url, "line_count": len(lines), "verification": "source only; not a compiled declaration or a new Lean check"}
@@ -328,7 +419,7 @@ def experimental_source_read(path, source, declaration=None, start_line=None, en
         result["declaration"] = declaration
         result["candidate_count"] = len(hits)
         result["candidates"] = [{"from_line": max(1, i-4), "declaration_line": i, "to_line": min(len(lines), i+30),
-                                 "text": "\n".join(lines[max(0, i-5):i+30]), "url": f"{url}#L{i}"}
+                                 "text": "\n".join(lines[max(0, i-5):i+30]), "url": f"{url}#L{i}" if url else None}
                                 for i in hits[:10]]
         result["note"] = "Textual declaration candidates; inspect namespaces and hypotheses. Zero matches does not establish absence."
         return result
@@ -340,7 +431,123 @@ def experimental_source_read(path, source, declaration=None, start_line=None, en
     return result
 
 
+def pinned_lean_inputs(rel, source):
+    if source.startswith(A.PREFIX):
+        archive, approved = archive_files(source)
+        # An unapproved local dependency must not silently resolve to a same-named module in the foundation.
+        with zipfile.ZipFile(archive) as z:
+            paths = {n for n in z.namelist() if n.endswith(".lean")}
+        url = None
+        def read(path):
+            if path not in approved:
+                raise C.NotFound("archive member unavailable for inspection")
+            with zipfile.ZipFile(archive) as z:
+                return A.read_member(z, path)
+    else:
+        commit, url, git = pinned_git(source, rel)
+        tree = git("ls-tree", "-rz", "--name-only", commit, "--", "COMMISSIONS", "RECOVERIES")
+        paths = {p.decode() for p in tree.split(b"\0") if p.endswith(b".lean")}
+        def read(path):
+            experimental_path(path)
+            return pinned_blob(git, commit, path, url.removesuffix(rel) + path)
+    # Use the same import parser and nearest-directory resolution as the compiler.
+    spec = importlib.util.spec_from_file_location("research_lean", C.REPO_SNAPSHOT / "scripts/research-lean.py")
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    sources, pending, size = {}, [rel], 0
+    while pending:
+        path = pending.pop()
+        if path in sources:
+            continue
+        raw = read(path)
+        size += len(raw)
+        if len(sources) >= 80 or size > 8_000_000:
+            raise C.GatewayError("experimental import closure exceeds 80 files or 8 MB")
+        sources[path] = raw.decode("utf-8")
+        for name in runner.import_names(sources[path]):
+            dep = runner.local_import(None, path, name, paths)
+            if dep:
+                pending.append(dep)
+    return url, sources
+
+
+# The MCP transport can time out before a historical import closure finishes compiling.
+# Keep work in the gateway's event loop and return a receipt quickly. The same principal
+# and inputs retrieve the result; a gateway restart simply requires a fresh check.
+_INSPECTIONS = {}
+
+
+async def poll_experimental(principal, workspace, path, source, name):
+    key = principal, workspace, path, source, name
+    now = time.monotonic()
+    for old_key, entry in list(_INSPECTIONS.items()):
+        if entry["task"].done() and now - entry["last_used"] > 900:
+            del _INSPECTIONS[old_key]
+    if key not in _INSPECTIONS:
+        active = [k for k, v in _INSPECTIONS.items() if not v["task"].done()]
+        if any(k[1] == workspace for k in active):
+            raise C.GatewayError("another pinned inspection is running in this workspace")
+        if len(active) >= 8:
+            raise C.GatewayError("eight historical inspections are running; retry shortly")
+        if len(_INSPECTIONS) >= 64:
+            oldest = min((k for k in _INSPECTIONS if k not in active), key=lambda k: _INSPECTIONS[k]["last_used"])
+            del _INSPECTIONS[oldest]
+        task = asyncio.create_task(inspect_experimental(workspace, path, source, name))
+        task.add_done_callback(lambda t: None if t.cancelled() else t.exception())
+        _INSPECTIONS[key] = {"task": task, "started_at": C.now(), "last_used": now}
+    entry = _INSPECTIONS[key]
+    entry["last_used"] = now
+    task = entry["task"]
+    await asyncio.wait([task], timeout=1)
+    if not task.done():
+        return {"state": "running", "started_at": entry["started_at"], "workspace": workspace,
+                "source": source, "path": path, "name": name, "poll_after_seconds": 10,
+                "note": "repeat this call with the same inputs to retrieve the compiled result"}
+    if task.cancelled() or task.exception() is not None:
+        if _INSPECTIONS.get(key) is entry:
+            del _INSPECTIONS[key]
+        if task.cancelled():
+            raise C.GatewayError("inspection interrupted; repeat this call to restart it")
+    return {**task.result(), "state": "complete", "started_at": entry["started_at"]}
+
+
+async def inspect_experimental(workspace, path, source, name):
+    rel = A.member_path(path) if source.startswith(A.PREFIX) else experimental_path(path)
+    if not rel.endswith(".lean"):
+        raise C.GatewayError("compiled inspection requires a commission Lean file")
+    qname = quote_name(name)
+    module = Path(rel).stem
+    meta = C.get_ws(workspace)
+    if meta.get("system") or meta.get("kind") == "release":
+        raise C.GatewayError("use a research workspace pinned to the desired foundation")
+    url, sources = await asyncio.to_thread(pinned_lean_inputs, rel, source)
+    probe = PROBE.format(module=quote_name(module)[1:], qname=qname)
+    payload = json.dumps({"target": rel, "sources": sources, "probe": probe}, ensure_ascii=False)
+    job, out, err = await C.run_job(workspace, "elab", ["inspect-pinned"], stdin=payload, timeout=1800)
+    report = C.parse_json_tail(out) or {}
+    if job["exit"] or not report.get("ok"):
+        raise C.GatewayError("experimental Lean inspection failed: " + str(report.get("error") or err)[-1800:])
+    info = report["declaration"]
+    if not info.get("found") or info.get("name") != name or info.get("module") != module:
+        raise C.NotFound(f"{name} is not a compiled declaration of {rel} at {source}")
+    receipt = {"decl": name, "source": source, "path": rel, "build": meta["build_id"],
+               "sha256": hashlib.sha256(sources[rel].encode()).hexdigest(), "verified_at": C.now(),
+               "module": module, "type": info["type"], "axioms": info["axioms"], "inputs": report["modules"]}
+    return {**info, "source": source, "path": rel, "url": url, "build_id": meta["build_id"],
+            "workspace": workspace, "modules": report["modules"],
+            "lean_citation": {"decl": name, "source": source, "path": rel, "build": meta["build_id"], "receipt": receipt},
+            "verification": "fresh compilation of the pinned commission module and its local imports in the named "
+                            "workspace; declaration read from its compiled module against the workspace foundation"}
+
+
+
 def source_read(path, release=None, source=None, declaration=None, start_line=None, end_line=None):
+    if source and source.startswith(A.PREFIX):
+        archive, paths = archive_files(source)
+        if path not in paths:
+            raise C.NotFound("archive member unavailable for inspection")
+        with zipfile.ZipFile(archive) as z:
+            return historical_excerpt(A.read_member(z, path), path, source, None, declaration, start_line, end_line)
     if source and source.startswith("exp:"):
         return experimental_source_read(path, source, declaration, start_line, end_line)
     if declaration is not None:

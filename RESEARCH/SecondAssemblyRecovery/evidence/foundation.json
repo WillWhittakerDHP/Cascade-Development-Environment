@@ -1,0 +1,52 @@
+{
+  "active_release": "1.0.0",
+  "ordinary_build": "1.0.0+lean4.35.0",
+  "releases": {
+    "1.0.0": {
+      "status": "adopted",
+      "source": "N-r2",
+      "repository": "WillWhittakerDHP/Cascade",
+      "tag": "v1.0.0",
+      "builds": [
+        "1.0.0+lean4.36.0",
+        "1.0.0+lean4.35.0"
+      ]
+    },
+    "1.0.1": {
+      "status": "prerelease",
+      "source": "1.0.1",
+      "repository": "WillWhittakerDHP/Cascade",
+      "tag": "v1.0.1",
+      "builds": [
+        "1.0.1+lean4.36.0"
+      ]
+    }
+  },
+  "builds": {
+    "1.0.0+lean4.35.0": {
+      "registry_status": "verified",
+      "server_build": "1.0.0+lean4.35.0-9c03b66968fedf4a",
+      "server_status": "verified-build",
+      "lean": "Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+      "failed_modules": []
+    },
+    "1.0.0+lean4.36.0": {
+      "registry_status": "incompatible",
+      "server_build": "1.0.0+lean4.36.0-425cef7ee81133f0",
+      "server_status": "incompatible",
+      "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "failed_modules": [
+        "Cascade.Family",
+        "Cascade.Language.Basic",
+        "Combined.Public"
+      ]
+    },
+    "1.0.1+lean4.36.0": {
+      "registry_status": "verified",
+      "server_build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+      "server_status": "verified-build",
+      "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "failed_modules": []
+    }
+  }
+}

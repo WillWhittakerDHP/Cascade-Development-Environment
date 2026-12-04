@@ -86,26 +86,13 @@ def create(principal: C.Principal, ws: str, branch: str, base: str = "main", pur
         raise C.GatewayError("branch: candidate/<name> or port/<name> (main and tags are never written)")
     if not C.BRANCH_RE.match(base or ""):
         raise C.GatewayError(f"invalid base branch {base}")
-    r = subprocess.run(C.job_cmd("ws-create-release", ws), capture_output=True, text=True, timeout=120)
-    if r.returncode:
-        raise C.GatewayError(f"workspace creation refused: {r.stderr[-500:] or r.stdout[-500:]}")
-    (C.STATE / "git").mkdir(exist_ok=True)
-    gd = C.ws_gitdir(ws)
-    subprocess.run(["git", "init", "-q", "--bare", str(gd)], check=True, env={"PATH": "/usr/bin:/bin", "HOME": str(C.STATE)})
-    C.git(ws, "config", "core.bare", "false")
-    C.git(ws, "remote", "add", "origin", RELEASE_REPO_URL)
-    C.git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{base}:refs/remotes/origin/{base}")
-    exists = subprocess.run(["git", "ls-remote", "--exit-code", "--heads", RELEASE_REPO_URL, branch],
-                            capture_output=True, timeout=60).returncode == 0
-    if exists:
-        C.git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
-    C.git(ws, "checkout", "-q", "-B", branch, f"refs/remotes/origin/{branch if exists else base}")
-    m = {"ws": ws, "kind": "release", "repository": RELEASE_REPO_URL, "branch": branch, "base": base,
-         "branch_existed": exists, "release": None, "foundation": None, "build_id": None, "toolchain": None,
-         "created_by": principal.name, "created_at": C.now(), "last_used_at": C.now(), "purpose": purpose[:300],
-         "commission": None, "created_by_participant": None, "head_at_creation": C.git(ws, "rev-parse", "HEAD").strip()}
-    (C.STATE / "workspaces").mkdir(exist_ok=True)
-    C.atomic_json(C.ws_meta_path(ws), m)
+    with C.new_checkout(ws, RELEASE_REPO_URL, branch, base, "ws-create-release", ws) as (start, exists):
+        m = {"ws": ws, "kind": "release", "repository": RELEASE_REPO_URL, "branch": branch, "base": base,
+             "branch_existed": exists, "release": None, "foundation": None, "build_id": None, "toolchain": None,
+             "created_by": principal.name, "created_at": C.now(), "last_used_at": C.now(), "purpose": purpose[:300],
+             "commission": None, "created_by_participant": None, "head_at_creation": start}
+        (C.STATE / "workspaces").mkdir(exist_ok=True)
+        C.atomic_json(C.ws_meta_path(ws), m)
     try:
         m["pins"] = _pin(ws)
         m["ready"] = True
