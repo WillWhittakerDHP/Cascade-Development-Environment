@@ -1,0 +1,116 @@
+# Migration runbook
+
+For [`cascade-migration-assistant`](../agents/cascade-migration-assistant.md), and for anyone doing its work by hand. Each routine below starts from a trigger and ends at a pull request, a deploy, or a list of decisions for the Owner. None of them adopts anything.
+
+## The ground
+
+- **Two pointers, both the Owner's.** `VERSIONS.json` → `cascade.active_release` names the release in use, and that release's `ordinary_build` names its build (#142, notes T-1). A build's `status` only records how its build went (`candidate`, `verified`, `incompatible`) and never selects it. `scripts/cascade_versions.py --check` enforces this: an adopted release must name a listed, verified build, and an unadopted release must name none. Changing either pointer is an adoption. (Before #142 merges, the first `verified` build in list order was the ordinary build, so treat any status or order edit as an adoption.)
+- **A release's mathematics never changes.** A *build* is one toolchain and Mathlib for a release, and it never edits a `.lean` file (`foundation_build.py` proves the tree unchanged). Once a port needs a `.lean` change, it is a new release, normally a patch on a `candidate/` branch.
+- **Cascade's versioning** ([Cascade README](https://github.com/WillWhittakerDHP/Cascade#releases)):
+
+| Change | Version |
+| --- | --- |
+| New toolchain, no `.lean` change | Build `X.Y.Z+lean<ver>` under the existing release |
+| Compatible correction, including toolchain proof repairs with every statement unchanged | Patch `X.Y.(Z+1)` |
+| Compatible extension or new capability | Minor |
+| Consequential incompatible change | Major |
+| Work available but not adopted | Prerelease `-rc.N` on `candidate/<version>-rc.N` |
+
+  A withdrawn candidate's number is never reused: `1.0.1-rc.1` was reverted, so the next attempt was `rc.2`. If a change sits between two rows, the naming is a decision for the Owner.
+- **Adoption** is a tag on Cascade plus the change to `active_release` (or to the ordinary build). Both are the Owner's.
+- **Deploys** go through `ops_deploy` and cover commits merged to `main` only, one at a time, followed by e2e. Read `ops_deploy_log` first, because other agents deploy too.
+
+Steps, and what triggers each:
+
+| Step | Covers | Run after a change to |
+|---|---|---|
+| 40 | toolchains | `VERSIONS.json` `toolchains` |
+| 45 | Lean Beam (for toolchains without a bundled one) | toolchains, `45-beam.sh` |
+| 50 | foundation builds | `VERSIONS.json` `cascade.builds`, `foundation_build.py`, `sources/` |
+| 52 | Mathlib shelf | a build naming a new Mathlib revision |
+| 55 | declaration index | any new verified build |
+| 60 | gateway, bank, sandbox, `cascade-job` | `CascadeServer/gateway`, `bank`, `sandbox`, `sbin`, `CascadeLab`, `scripts/` |
+| 65 | research memory | `CascadeServer/research` |
+| 66 | library | `CascadeServer/library` |
+| 67 | lessons | `Lessons/`, `CascadeServer/lessons`; also after an adoption, since lessons are checked against the active release |
+| 70 | backups | `70-backups.sh`, backup layout |
+
+When unsure, `git diff --stat LIVE..NEW` against `/etc/cascade/DEPLOYED_COMMIT` (from `ops_health` or the deploy log) and read each step's header. Run 65 before 60 when the gateway depends on a new memory endpoint.
+
+## Routine 1: Lean or Mathlib publishes a release
+
+1. **Find the pair.** Lean tag and commit; Mathlib's matching tag (`v4.N.0`) and commit. Read Lean's release notes for compiler, elaborator and `noncomputable` changes, and for the checking tools (`lake check`, `--json`).
+2. **Trial a build (no `.lean` change).** Open a registry PR on `migrate/lean<ver>`: add the `toolchains` entry (elan selector, Lean commit, release-tarball digest, bundled tools) and a build `<release>+lean<ver>` with status `candidate` (notes T-2). List it *after* the ordinary build, never before (T-1). Once it is merged, deploy steps 40 45 50 52. Step 50 builds it and publishes `incompatible` with failed modules, or `verified-build`.
+3. **If it compiles unchanged:** report it, keep it `candidate`, and propose to the Owner that it become the ordinary build. Then go to **Toolchain readiness** below before anyone adopts it.
+4. **If it fails:** record the failed modules in the registry (`incompatible`, with evidence) and in a `CascadeServer/MIGRATION_<ver>.md` like [MIGRATION_4.36.md](../../CascadeServer/MIGRATION_4.36.md). Then do Routine 2 for a patch candidate. Remember that modules importing a failed one were never attempted, so the list is a lower bound.
+5. **Toolchain readiness** (before adoption, whatever the outcome):
+   - **Admission audit.** It is Lean code (notes T-4). Check a known `sorry` module and a known clean module under the new toolchain. Both must give the right answer.
+   - **Beam.** For 4.36+, compare the bundled `lean-beam-mcp`'s version and tool list with the one in use.
+   - **CascadeLab.** The `lab` self-test must pass in a workspace on the new build.
+   - **Pins outside `VERSIONS.json`.** Find every one with `grep -rIn "<old ver>\|<old lean commit>"`, ignoring `COMMISSIONS/`, `RESEARCH/` and `sources/` (historical, never rewritten). Known places: `CascadeRuntime/RUNTIME_LOCK.json`, `CascadeRuntime/locks/*.json`, `VERSIONS.json` `runtime`, `ci/lean-smoke/`, `.github/workflows/lean-smoke.yml`, `CascadeServer/deploy/45-beam.sh`, `CascadeServer/sbin/cascade-job`, tests that name a version, and in Cascade `NATIVE/LEAN` and `NATIVE/BENCH`. Change all of them in one PR, or list the ones that must stay and say why.
+   - **CI.** The routine-integration and research workflows on the new pins.
+6. **Paranoid evidence.** Push `verify/paranoid/<Cascade ref>` (for example `verify/paranoid/candidate/1.0.1-rc.2`), or dispatch `cascade-paranoid-check.yml`. It rebuilds that ref from Cascade's source on a hosted runner (16 GB plus swap) and runs `lake check --paranoid` through every bundled kernel, recording per-process peak memory. Its check run is the evidence. Don't run `--paranoid` on the server: nanoda needs more than the 9 GiB the server can give it (notes V-7). The standard `lake check` is fine there.
+
+## Routine 2: a Cascade candidate (port, repair or carry-forward)
+
+1. **Branch.** `release_workspace_create(workspace="<short>", branch="candidate/<version>-rc.<n>", base=<tag or branch>)`. Use `port/<name>` for exploratory work that is not yet a candidate. Use the base the task names. A repair of an adopted release starts from its tag (`v1.0.0`), not from `main` if `main` has moved.
+2. **Toolchain edit.** Set `NATIVE/LEAN/lean-toolchain` and the lakefile's Mathlib `rev`. The manifest must pin exactly the server shelf's revisions; if the shelf lacks them, do Routine 1 step 2 first.
+3. **Build.** `release_check` (incremental after the first run). Take failures in import order, because a fix low down can clear failures above it.
+4. **Repair to the agent's standards.** That means genuine, minimal, all at once, with no aliases. Use `beam` for goals, and `search_theorems` / `find_related_mathlib_results` for renamed or moved Mathlib lemmas. If a failure can only be fixed by changing a statement, a definition or computability, stop on that item. Write it up as a decision, with the smallest alternative, and carry on with the rest.
+5. **Evidence**, kept in the branch's `RELEASE_NOTES` or PR body (once the branch is pushed, add the paranoid check from Routine 1 step 6 for its ref):
+   - the final `RELEASE_CHECK.json` (head, Lean tree digest, toolchain, Mathlib revision, failed modules: none, Audit lines, axioms);
+   - **axioms before and after**, for every declaration that has them;
+   - **statement comparison** of every declaration against the base, by elaborated type, not by text. Each difference is listed and goes to `cascade-critic` with the two statements;
+   - **native checks** where Cascade has them (`NATIVE/LEAN/tests`, benchmarks), and any computability change shown with what evaluates differently;
+   - the new `NATIVE_MANIFEST.sha256` digest.
+6. **Publish.** `release_publish` with a message naming the version and what changed. Open the PR to Cascade from the compare link, and update the Cascade README's release table row in the same branch. Don't merge it.
+7. **Register.** A registry PR in this repository adds the release as `candidate` (not adopted) with its builds, and the foundation entry once the Owner wants a compiled cache: archive, runtime lock and bundle, following ENVIRONMENT.md "Adopting a future foundation". Leave `active_release` alone.
+
+## Routine 3: the Owner adopts a release or build
+
+Only with a ruling quoted from the Owner. Then:
+
+1. **Pointer PR.** One branch, `adopt/<version>`, holding the `active_release` line and the release's `ordinary_build` (or only `ordinary_build`, for a build adoption), the release's `status: adopted` and its receipt (`COMMISSIONS/<id>/ADOPTION.md`, or the ruling quoted in the PR). Run `scripts/foundation.py check --all` and `scripts/cascade_versions.py` and paste both outputs. The Owner merges it. Tagging Cascade is his too.
+2. **Deploy** the merged commit with steps 50 52 55 60 67 (and 40/45 if the toolchain is new), then e2e. Confirm with `get_active_foundation` and `lab_status` that the server reports the new release and build as ordinary.
+3. **Follow-through.** Prepare each item and report it. Don't adjudicate any of them:
+   - **Research Lean sweep.** Do this first, so specialists rarely meet stale files. Create a workspace on the new ordinary build from `research/book-iii` (`sweep-<version>`). Check every research module with `lean_check` (`connected=true`), and compare the results with the same modules in a workspace on the old build. Then sort each module into one of four groups:
+     - **compiles unchanged** — nothing to do;
+     - **mechanical port** — renamed or moved lemmas, elaboration or tactic changes, or `noncomputable` where the release itself made that change. Port these to the repair standards: genuine, minimal, all at once, no aliases, statements unchanged, shown by comparison;
+     - **meaning question** — the new release changed a definition or statement the module uses, so the result may now mean something else. Don't port these. List each with the declarations involved, for the lead or the Owner to treat as research (a critic, a new record);
+     - **failed before** — already failing on the old build. Don't fix these; list them.
+
+     Publish the mechanical ports as one PR to `research/book-iii`, under an engineering commission (`CE-nn`, opened for the migration, since research writes need one). Use `research_maintain` to add `checked_against` only for records whose cited Lean is in the first two groups.
+   - **Workspaces.** Existing research workspaces stay pinned to their old build. `workspace_list` now marks them `current_build: false`, and their tool results carry `build_currency`. List the live ones whose unpublished files the sweep couldn't see, and say who owns each (`commission`, `created_by`). Don't move or retire anything.
+   - **Stale files reported by specialists**, via a lead, between sweeps: handle them the same way, one module set at a time, and report back to that lead's commission.
+   - **Research memory.** Records carry `version_flag`. For records whose cited Lean compiles unchanged on the new release *and* whose declarations' statements are unchanged, add `checked_against` with `research_maintain`, giving that evidence as the reason. List the rest for review.
+   - **Library bridges.** List bridges whose `cascade` pin names the old tag (`library_status`, `library_query`). Rebuilding them needs a library commission, so name them for the Owner rather than rebuilding.
+   - **Experimental branches** in Cascade that import released mathematics (for example `experimental/book-iii-phase-a`): try building them on the new release in a `port/` workspace and report what breaks.
+   - **Lessons.** Tell the Owner the lesson now teaches an older version. Running `cascade-teacher` is his call.
+   - **Docs.** Update the live-state lines in `GUIDANCE/ENVIRONMENT.md`, the Cascade README table and `CascadeServer/ENGINEERING_HANDOFF.md`. Never rewrite historical receipts.
+
+## Routine 4: deploying an environment change
+
+1. `ops_deploy_log` and `ops_health`: what is live, whether a deploy or e2e is running, and whether the last one failed.
+2. Choose the steps from the table above and the merged diff.
+3. `ops_deploy(commit, steps)`, then `ops_status` until it is done. e2e follows by default. Report the e2e counts. A failure goes to the PR that caused it, quoted exactly. Fix-forward is a new PR, and you don't roll back yourself.
+4. If `ops` is missing from your connection, say so and stop. The Owner grants it with `cascade-admin connect-code --ops` or a token.
+
+## Routine 5: the backup drill
+
+Weekly by timer, and on demand with `ops_backup_drill` (then `ops_status`). Run it before any migration that touches data services (steps 65, 66, 67, 70) and after any change to `cascade-backup`. A failing check goes in the report with its detail. Stale archives or a broken off-server copy are engineering to fix. A missing recovery key is the Owner's to add (`/etc/cascade/owner-recovery-recipients`). Testing his offline key is also his.
+
+## Routine 6: watching upstream
+
+A weekly scheduled task compares the newest stable Lean release and its Mathlib tag with the toolchains in `VERSIONS.json`. When it finds a newer pair, it carries out Routine 1 steps 1–2 up to the registry PR and reports. It deploys nothing until the Owner merges. Release candidates (`-rc`) are noted but not trialled.
+
+## Routine 7: reconciling
+
+Run this when anything looks off, and before and after every migration:
+
+- `lab_status` `registry_status` against `server_status` for every build. Any disagreement goes in the report.
+- The deployed commit against `main` head: merged but undeployed PRs, and which steps they need.
+- Cascade branches and tags against the README table and `VERSIONS.json` releases.
+- `foundation.py check --all`.
+- `ops_reconcile` only when the Owner asks about the register migration.
+
+Report what disagrees, with the smallest change that would bring the pieces back into agreement. Make the change only if it is ordinary engineering. If it touches anything listed as the Owner's, it goes to him.
