@@ -596,6 +596,21 @@ def get(b, recs=None):
         raise Missing(f"no record {rid!r}")
     active, _ = versions()
     r = recs[rid]
+    sec = b.get("section")
+    if sec is not None:                       # targeted expansion: one section, or the table of sections
+        secs = sections_of(r["body"])
+        toc = [{"section": h, "chars": e - a} for h, a, e in secs]
+        if sec in ("", "toc", "sections"):
+            return {"id": rid, "title": title_of(r["body"]), "flags": flags(r["fm"], active), "sections": toc,
+                    "relations": [f"{rel} {t}" for rel, t, _n in rels(r["fm"])],
+                    "inbound": len(inbound_index(recs).get(rid, []))}
+        hit = [(h, a, e) for h, a, e in secs if h.lower() == str(sec).lower()] or \
+              [(h, a, e) for h, a, e in secs if str(sec).lower() in h.lower()]
+        if not hit:
+            raise Missing(f"{rid} has no section {sec!r}; sections: {[t['section'] for t in toc]}")
+        h, a, e = hit[0]
+        return {"id": rid, "title": title_of(r["body"]), "section": h, "text": r["body"][a:e].strip(),
+                "flags": flags(r["fm"], active), "other_sections": [t["section"] for t in toc if t["section"] != h]}
     return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, [])), "frontmatter": r["fm"],
                        "body": r["body"], "revision": revision_of(r["fm"], r["body"]),
                        "reviews": [{k: v for k, v in x.items() if k != "text"} for x in reviews_of(rid)]},
@@ -604,28 +619,201 @@ def get(b, recs=None):
                     "release; read its terms in its own version's vocabulary."}
 
 
-def on(concept, recs=None, limit=60):
-    """Everything bearing on a concept: tagged records first, then full-text matches, grouped by kind."""
+# ----------------------------------------------------------------------------------------------- retrieval
+# Three depths over the same ranking (deterministic: no model calls). orient (the default): one line per record,
+# enough to see what is known, contested and open, within a small budget. dossier: the top records' substance (the
+# claim as written, its Lean, relations and settlement grounds), excerpted at paragraph boundaries with the cut
+# marked. full: every matching record's summary, as before. research_get(id, section=…) expands one record.
+ORIENT_BUDGET, DOSSIER_BUDGET = 7000, 24000
+KIND_ORDER = ("finding", "objection", "hypothesis", "question", "opportunity", "obligation", "decision", "note")
+
+
+def rank(query, recs, concept=None):
+    """(score, id) for every record bearing on `query`: concept tags, title, body and id, one scale. Matches
+    of every query word count for more than repeated mentions of one; records many matched records point to get a
+    small lift. Newer, formal or settled records get no preference."""
+    qt = tokens(query)
+    if not qt:
+        return []
+    phrase = " ".join(qt)
+    c = (concept or query).lower().strip()
+    scored = {}
+    for rid, r in recs.items():
+        fm, body = r["fm"], r["body"]
+        cons = [x.lower() for x in fm.get("concepts") or []]
+        title, text = title_of(body).lower(), body.lower()
+        sc = 8.0 * (c in cons) + sum(3.0 * any(t in x.split() for x in cons) for t in qt)
+        sc += sum(3.0 * (t in title) + min(text.count(t), 6) * 0.5 + 1.0 * (t in rid) for t in qt)
+        if len(qt) > 1 and phrase in text:
+            sc += 5
+        if len(qt) > 1 and all(t in text or t in " ".join(cons) for t in qt):
+            sc += 3
+        if sc > 0:
+            scored[rid] = sc
+    for rid in list(scored):                      # hubs: records several matched records relate to
+        n = sum(1 for o in scored if o != rid and any(t == rid for _r, t, _n in rels(recs[o]["fm"])))
+        scored[rid] += min(n, 4) * 0.75
+    return sorted(((v, k) for k, v in scored.items()), key=lambda x: (-x[0], x[1]))
+
+
+def lead_of(body, n=200):
+    """The claim's first sentence (or first n characters), from the body after the title."""
+    text = " ".join(body.split("\n", 1)[1].split()) if "\n" in body else ""
+    text = re.sub(r"[#*`>_]", "", text).strip()
+    m = re.match(r"(.{20,%d}?[.?!])(\s|$)" % n, text)
+    out = m.group(1) if m else text[:n]
+    return out + ("…" if len(out) < len(text) and not m else "")
+
+
+def flags(fm, active):
+    f = []
+    v = flag(fm, active)
+    if v != "current":
+        f.append(f"{fm.get('version')} {v}")
+    if fm.get("migrated"):
+        f.append("migrated")
+    if fm.get("state") == "settled":
+        f.append("settled: " + settlement_label(fm))
+    elif fm.get("state") == "withdrawn":
+        f.append("withdrawn")
+    return f
+
+
+def orient_line(rid, r, active):
+    fm = r["fm"]
+    kind = "/".join(x for x in (fm.get("kind"), fm.get("grade"), fm.get("state")) if x and x != "open")
+    out_rel = [f"{rel} {t}" for rel, t, _n in rels(fm) if rel in ("objects_to", "refutes", "answers", "supersedes",
+                                                                   "refines", "depends_on")][:2]
+    bits = [f"{rid} · {kind} · {title_of(r['body'])}", f"— {lead_of(r['body'])}"]
+    if out_rel:
+        bits.append("[" + "; ".join(out_rel) + "]")
+    fl = flags(fm, active)
+    if fl:
+        bits.append("(" + "; ".join(fl) + ")")
+    return " ".join(bits)
+
+
+def sections_of(body):
+    """(heading, start, end) of the body's ## sections; the part before the first is the claim."""
+    marks = [(m.group(1).strip(), m.start()) for m in re.finditer(r"^#{2,4}\s+(.+)$", body, re.M)]
+    first = body.find("\n") + 1 if "\n" in body else len(body)
+    out = [("claim", first, marks[0][1] if marks else len(body))]
+    for i, (h, pos) in enumerate(marks):
+        out.append((h, pos, marks[i + 1][1] if i + 1 < len(marks) else len(body)))
+    return [(h, a, b) for h, a, b in out if body[a:b].strip()]
+
+
+def excerpt_paragraphs(text, n):
+    """Up to n characters, cut at a paragraph (or sentence) boundary; says what was left out."""
+    text = text.strip()
+    if len(text) <= n:
+        return text, None
+    cut = text.rfind("\n\n", 0, n)
+    if cut < n * 0.5:
+        cut = max(text.rfind(". ", 0, n) + 1, int(n * 0.8))
+    return text[:cut].rstrip(), len(text) - cut
+
+
+def dossier_entry(rid, r, recs, active, per):
+    fm, body = r["fm"], r["body"]
+    secs = sections_of(body)
+    claim = body[secs[0][1]:secs[0][2]] if secs else ""
+    text, left = excerpt_paragraphs(claim, per)
+    e = {"id": rid, "title": title_of(body), "kind": fm.get("kind"), "grade": fm.get("grade"),
+         "state": fm.get("state"), "author": fm.get("author"), "origin": fm.get("origin"), "books": fm.get("books"),
+         "flags": flags(fm, active), "claim": text}
+    if left:
+        e["claim_cut"] = (f"{left} more characters of the claim not shown (qualifications may be among them): "
+                          f"research_get(id, section='claim')")
+    if len(secs) > 1:
+        e["sections"] = [f"{h} ({b - a} chars)" for h, a, b in secs[1:]]
+    if fm.get("lean"):
+        e["lean"] = [x.get("decl") for x in fm["lean"]]
+    if fm.get("bridge"):
+        e["bridge"] = fm["bridge"][:400]
+    rl = [f"{rel} {t}: {title_of(recs[t]['body'])[:90]}" for rel, t, _n in rels(fm) if t in recs]
+    if rl:
+        e["relations"] = rl[:12]
+    if isinstance(fm.get("resolution"), dict) and fm.get("state") == "settled":
+        res = fm["resolution"]
+        e["settled"] = {k: res[k] for k in ("as", "claim_type", "scope", "examined", "revised_since") if k in res}
+        e["settled_by"] = fm.get("settled_by")
+    return e
+
+
+def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
+    """What the memory holds on a concept, at a chosen depth (see the retrieval note above)."""
     if recs is None:
         recs, _ = load_all()
     if not isinstance(concept, str) or not concept.strip() or len(concept) > 100:
         raise Bad("concept is required (up to 100 characters)")
+    if depth not in ("orient", "dossier", "full"):
+        raise Bad("depth: orient (default: one line each), dossier (the top records' substance) or full")
     active, _ = versions()
-    c = concept.lower().strip()
-    tagged = [i for i, r in recs.items() if c in [x.lower() for x in r["fm"].get("concepts") or []]]
-    found = search({"query": concept, "limit": 200}, recs)["results"]
-    ids = tagged + [x["id"] for x in found if x["id"] not in tagged]
-    ids = ids[:limit]
-    by_kind = {}
-    for i in ids:
-        s = summary(i, recs[i], active)
-        s["matched_by"] = "concept" if i in tagged else "text"
-        by_kind.setdefault(s["kind"], []).append(s)
-    order = {k: n for n, k in enumerate(KINDS)}
-    return {"concept": concept, "active_release": active, "count": len(ids),
-            "by_kind": dict(sorted(by_kind.items(), key=lambda kv: order.get(kv[0], 99))),
-            "note": "Every result carries its version and version_flag; unchecked records predate the active "
-                    "release and have not been confirmed under it. Migrated records are marked until reviewed."}
+    ranked = rank(concept, recs, concept)
+    total = len(ranked)
+    if not isinstance(offset, int) or offset < 0:
+        raise Bad("offset: a non-negative integer")
+    ranked = ranked[offset:]
+    cons = {}
+    for _sc, rid in ranked[:40]:
+        for x in recs[rid]["fm"].get("concepts") or []:
+            if x.lower() != concept.lower().strip():
+                cons[x] = cons.get(x, 0) + 1
+    related = [k for k, _v in sorted(cons.items(), key=lambda kv: (-kv[1], kv[0]))[:12]]
+    base = {"concept": concept, "active_release": active, "depth": depth, "matched": total, "offset": offset}
+    if depth == "full":
+        lim = limit if isinstance(limit, int) and 1 <= limit <= 200 else 60
+        by_kind = {}
+        for _sc, i in ranked[:lim]:
+            by_kind.setdefault(recs[i]["fm"].get("kind"), []).append(summary(i, recs[i], active))
+        shown = min(lim, len(ranked))
+        return dict(base, shown=shown, complete=offset + shown >= total, related_concepts=related,
+                    by_kind=dict(sorted(by_kind.items(), key=lambda kv: KIND_ORDER.index(kv[0]) if kv[0] in KIND_ORDER else 99)))
+    if depth == "orient":
+        cap = budget if isinstance(budget, int) and 1000 <= budget <= 40000 else ORIENT_BUDGET
+        lim = limit if isinstance(limit, int) and 1 <= limit <= 200 else 200
+        groups, used, shown = {}, 0, 0
+        counts = {}
+        for _sc, i in ranked:
+            k = recs[i]["fm"].get("kind")
+            counts[k] = counts.get(k, 0) + 1
+        for _sc, i in ranked[:lim]:
+            ln = orient_line(i, recs[i], active)
+            if used + len(ln) > cap:
+                break
+            groups.setdefault(recs[i]["fm"].get("kind"), []).append(ln)
+            used += len(ln); shown += 1
+        out = dict(base, shown=shown, complete=offset + shown >= total,
+                   counts_by_kind=dict(sorted(counts.items(), key=lambda kv: KIND_ORDER.index(kv[0]) if kv[0] in KIND_ORDER else 99)),
+                   records=dict(sorted(groups.items(), key=lambda kv: KIND_ORDER.index(kv[0]) if kv[0] in KIND_ORDER else 99)),
+                   related_concepts=related)
+        out["next"] = ("research_on(concept, depth='dossier') for the top records' substance; research_get(id) or "
+                       "research_get(id, section=…) for one record" +
+                       ("" if out["complete"] else f"; research_on(concept, offset={offset + shown}) for the next "
+                        f"{total - offset - shown} lines"))
+        out["reading"] = ("Lines are ranked by relevance (tags, title, text, links), never by date, grade or state. "
+                          "Each shows the claim's first sentence only: qualifications, rival accounts and evidence "
+                          "are in the record. Flags: version not confirmed under the active release; migrated "
+                          "(transcribed from the earlier register, not yet reviewed); how it was settled.")
+        return out
+    cap = budget if isinstance(budget, int) and 2000 <= budget <= 60000 else DOSSIER_BUDGET
+    lim = limit if isinstance(limit, int) and 1 <= limit <= 30 else 8
+    per = max(600, min(2400, cap // max(lim, 1) - 400))
+    entries, used = [], 0
+    for _sc, i in ranked[:lim]:
+        e = dossier_entry(i, recs[i], recs, active, per)
+        n = len(json.dumps(e, ensure_ascii=False))
+        if entries and used + n > cap:
+            break
+        entries.append(e); used += n
+    return dict(base, shown=len(entries), complete=offset + len(entries) >= total, records=entries,
+                related_concepts=related,
+                next=("research_get(id, section=…) expands a record; research_on(concept, depth='dossier', "
+                      f"offset={offset + len(entries)}) continues"),
+                reading=("Each claim is the record's own text, excerpted at a paragraph boundary; a cut is marked "
+                         "with what was left out. Grades say what kind of warrant a record has (formal: Lean "
+                         "establishes it as stated; argued; conjectured; remarked). Interpretation is yours."))
 
 
 def history(rid, recs=None, depth=2):
@@ -1586,7 +1774,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {"ok": False, "error": str(e)})
         routes = {
             "/search": lambda: search(b), "/get": lambda: get(b),
-            "/on": lambda: on(b.get("concept"), limit=b.get("limit", 60) if isinstance(b.get("limit"), int) else 60),
+            "/on": lambda: on(b.get("concept"), limit=b.get("limit"), depth=b.get("depth") or "orient",
+                              offset=b.get("offset") or 0, budget=b.get("budget")),
             "/history": lambda: history(b.get("id", ""), depth=b.get("depth", 2)),
             "/view": lambda: {"name": b.get("name"), "markdown": view(b.get("name"), book=b.get("book"),
                                                                        author=b.get("author"), concept=b.get("concept"),

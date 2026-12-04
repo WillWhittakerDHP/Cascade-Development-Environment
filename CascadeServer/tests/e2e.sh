@@ -100,7 +100,8 @@ research)
   c=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -X POST $U/api/v1/research_status -d '{}'); [ "$c" = 403 ]; ok $? "research,bank token → memory 403 ($c)"
   m research_status | jqok 'd["ok"] and d["result"]["valid"]'; ok $? "memory status: record set valid"
   m research_schema | jqok 'd["ok"] and len(d["result"]["kinds"]) == 8'; ok $? "memory schema: eight kinds"
-  m research_on '{"concept":"bearer"}' | jqok 'd["ok"] and "by_kind" in d["result"]'; ok $? "memory concept dossier"
+  m research_on '{"concept":"bearer"}' | jqok 'd["ok"] and d["result"]["depth"] == "orient" and len(json.dumps(d)) < 12000'; ok $? "memory orientation is compact"
+  m research_on '{"concept":"bearer","depth":"dossier"}' | jqok 'd["ok"] and d["result"]["records"] and "claim" in d["result"]["records"][0]'; ok $? "memory dossier carries the claims' own text"
   m research_view '{"name":"cross-version"}' | jqok 'd["ok"] and d["result"]["markdown"].startswith("<!--")'; ok $? "memory view"
   before=$(m research_status | show 'd["result"]["head"]')
   m research_record '{"kind":"finding","grade":"formal","title":"e2e refusal probe","claim":"never stored","origin":"e2e"}' | jqok '(not d["ok"]) and "commission" in d["error"]'; ok $? "record without a commission refused"

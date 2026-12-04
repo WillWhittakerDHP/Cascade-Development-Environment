@@ -780,12 +780,16 @@ async def inspect_sampling_provenance(batch_or_request_id: str) -> dict:
 # ---------------------------------------------------------------- research memory (CascadeResearch)
 
 @mcp.tool(annotations=RO)
-async def research_on(concept: str, limit: int = 60) -> dict:
-    """Everything in the research memory bearing on a concept (e.g. "bearer", "placement", "role"): records tagged
-    with it first, then full-text matches, grouped by kind (questions, hypotheses, findings, objections,
-    opportunities, obligations, decisions, notes). Each carries its version and version_flag (current, checked,
-    unchecked, experimental) and is marked if migrated and unreviewed. Start here before a new investigation."""
-    return await R.call(me(), "/on", {"concept": concept, "limit": limit})
+async def research_on(concept: str, depth: str = "orient", limit: int | None = None, offset: int = 0,
+                      budget: int | None = None) -> dict:
+    """What the research memory holds on a concept or phrase (e.g. "bearer", "local global", "role"), ranked by
+    relevance. depth="orient" (default): one line per record (id, kind, title, the claim's first sentence, flags),
+    grouped by kind, with how many matched, how many are shown and how to continue. depth="dossier": the top
+    records' own claims (excerpted at paragraph boundaries, cuts marked), Lean, relations and settlement grounds.
+    depth="full": every match's summary. research_get(id, section=…) expands one record. Start here before an
+    investigation."""
+    return await R.call(me(), "/on", {"concept": concept, "depth": depth, "limit": limit, "offset": offset,
+                                      "budget": budget})
 
 
 @mcp.tool(annotations=RO)
@@ -799,9 +803,11 @@ async def research_search(query: str = "", kind: str | None = None, book: str | 
 
 
 @mcp.tool(annotations=RO)
-async def research_get(id: str) -> dict:
-    """One research record in full: frontmatter, body, inbound relations and version flag."""
-    return await R.call(me(), "/get", {"id": id})
+async def research_get(id: str, section: str | None = None) -> dict:
+    """One research record in full: frontmatter, body, inbound relations and version flag. Long accounts:
+    section="toc" lists the record's sections and sizes; section="<heading>" returns that section only ("claim" is
+    the part before the first heading)."""
+    return await R.call(me(), "/get", {"id": id, "section": section})
 
 
 @mcp.tool(annotations=RO)
