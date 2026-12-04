@@ -1,0 +1,54 @@
+"""Pinned commission-source retrieval: local Git fixture, no network or production reads."""
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE / "gateway"))
+from cascade_gateway import inspect as I, core as C
+
+with tempfile.TemporaryDirectory(prefix="exp-source-") as tmp:
+    root = Path(tmp)
+    C.MIRROR = root / ".git"
+    C.STATE = root
+    def git(*args):
+        return subprocess.check_output(["git", "-C", tmp, *args], text=True).strip()
+    git("init", "-q")
+    git("config", "user.name", "Fixture")
+    git("config", "user.email", "fixture@example.invalid")
+    p = root / "COMMISSIONS/B3-A08/state/Test.lean"
+    p.parent.mkdir(parents=True)
+    p.write_text("namespace Example\n\ntheorem example_iff : True := by trivial\n\nend Example\n")
+    private = p.parent.parent / "INPUTS" / "Hidden.lean"
+    private.parent.mkdir()
+    private.write_text("-- protected fixture")
+    symlink = p.parent / "Link.lean"
+    symlink.symlink_to(p.name)
+    git("add", ".")
+    git("commit", "-qm", "fixture")
+    pin = "exp:" + git("rev-parse", "HEAD")
+    rel = str(p.relative_to(root))
+    # A later change must not silently replace the requested historical bytes.
+    p.write_text("-- changed")
+    git("add", ".")
+    git("commit", "-qm", "later change")
+    result = I.source_read(rel, source=pin, declaration="Example.example_iff")
+    assert result["candidate_count"] == 1 and result["candidates"][0]["declaration_line"] == 3, result
+    assert "theorem example_iff" in result["candidates"][0]["text"] and "source only" in result["verification"]
+    assert pin[4:] in result["url"]
+    window = I.source_read(rel, source=pin, start_line=2, end_line=3)
+    assert window["from_line"] == 2 and window["to_line"] == 3 and "theorem" in window["text"]
+    assert window["sha256"] == result["sha256"]
+    for path, source in [(rel, "exp:HEAD"), (rel, "exp:" + "0"*40),
+                         (str(private.relative_to(root)), pin),
+                         (str(symlink.relative_to(root)), pin),
+                         ("COMMISSIONS/B3-A08/../B3-A08/state/Test.lean", pin)]:
+        try:
+            I.source_read(path, source=source)
+        except C.GatewayError:
+            pass
+        else:
+            raise AssertionError((path, source))
+    print("PASS: exact historical revision, declaration candidates, line windows, digest, missing revision, protected inputs, symlinks, traversal and mutable refs")
