@@ -1,6 +1,6 @@
 # Engineering handoff (lead engineer)
 
-Read this first if you're the next lead engineer. Updated **4 December 2026, 05:10 UTC**, by the session that took over the server on 3 December. Working notes for the Owner are in [NOTES_DESIGN_PRESSURE.md](NOTES_DESIGN_PRESSURE.md). The approved design in flight is [DESIGN_COMMISSIONS.md](DESIGN_COMMISSIONS.md) (PR #79; the Owner merges it).
+Read this first if you're the next lead engineer. Updated **4 December 2026, 05:45 UTC**, by the session that took over the server on 3 December. Working notes for the Owner are in [NOTES_DESIGN_PRESSURE.md](NOTES_DESIGN_PRESSURE.md). The approved design in flight is [DESIGN_COMMISSIONS.md](DESIGN_COMMISSIONS.md) (PR #79; the Owner merges it).
 
 ## Live state
 - **Deployed:** `main` via `apply.sh`. `apply.sh --log` shows every deploy: who, commit, steps and result.
@@ -17,12 +17,13 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, 05:
 ## Waiting on the Owner
 - #79 (design): approved, for the Owner to merge. One open question: does `participant_id` survive as an optional role label inside a commission, or do the per-participant rules become per commission?
 - **Participant ids (Owner, 4 Dec):** kept; the lead issues them with `participant_issue` (role + creation order in the commission, e.g. `critic-2`); the phase comes from the commission number's letter (A/B → phase skill).
-- #86 (commission records and tools, #79 step 1) awaits the Owner's review.
+- #86 (commission records and tools, #79 step 1) merged and **live** (deployed steps 60, 65).
+- **#90 (hooks, #79 step 2) awaits the Owner's review.** The real cloud-session test (procedure in #90's comments) is not done: this container's Claude Code CLI can't authenticate child sessions. After merging, deploy steps 60 and 65 (the transcript endpoint).
 - Token `tefd86aac` (pasted in chat) is still active. The Owner revokes it once the cloud environment uses `t502efb4e`.
 - #53 and #54 are superseded by #76 and can be closed.
 
 ## Next work (in order)
-1. Compaction commission, per #79: records and tools (#86, done, in review), then hooks (lead **and** specialists stop), then commission identity and audit, then the resolution gate, then the RETURN_CONTRACT proposal. Each step is a PR; **don't merge your own PRs for this commission.**
+1. Compaction commission, per #79: records and tools (#86, live), hooks (#90, in review), then (lead **and** specialists stop), **step 3**: every mutating bank, research, library and workspace call requires an open commission and an issued participant. This changes tool signatures (`bank_add`, `bank_flag`, `bank_retire` and the `research_*` writes gain `commission`/`participant_id`), so the specialists' `tools:` and RETURN_CONTRACT must change in the same PR; propose the brief changes to the Owner, don't edit judgment content. Then connection binding and audit, then the resolution gate (settle needs scope, a linked closed draw, and a review from another commission after the last revision). Each step is a PR; **don't merge your own PRs for this commission.**
 2. Engineering to-dos (the Owner's list, 3 December):
    - library role rules and research restrictions (these wait on commission identity);
    - the request-ID rule documented on every tool;
