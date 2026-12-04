@@ -6,7 +6,7 @@ research (workspaces, Lean, Lab, Beam, publishing), bank (case-bank draws), admi
 """
 from __future__ import annotations
 
-import contextvars, json, os, uuid
+import contextvars, json, os, re, uuid
 from typing import Any
 
 from starlette.applications import Starlette
@@ -110,7 +110,7 @@ async def op_bank_draw(families: int, commission: str, participant_id: str, purp
                        claim: str | None = None, questions: list[str] | None = None,
                        allow_exploratory_discovery: bool = False):
     C.require(me(), "bank")
-    body = {"request_id": request_id or f"{me().name[:16]}-{uuid.uuid4().hex[:16]}", "families": families,
+    body = {"request_id": request_id or f"{_rid_name(16)}-{uuid.uuid4().hex[:16]}", "families": families,
             "commission": commission, "participant_id": participant_id, "purpose": purpose, "role": role,
             "kind": kind, "allow_exploratory_discovery": allow_exploratory_discovery}
     if claim:
@@ -133,7 +133,12 @@ async def bank_call(path, body):
 
 
 def rid(request_id, op):
-    return request_id or f"{op}-{me().name[:12]}-{uuid.uuid4().hex[:16]}"
+    return request_id or f"{op}-{_rid_name(12)}-{uuid.uuid4().hex[:16]}"
+
+
+def _rid_name(n):
+    # connection names (e.g. an OAuth client called "Claude Code") may hold characters request IDs refuse
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", me().name)[:n].strip("-") or "client"
 
 
 async def op_bank_add(case: dict | None = None, participant_id: str = "claude", request_id: str | None = None):
@@ -322,7 +327,11 @@ async def bank_draw(families: int, commission: str, participant_id: str, purpose
                     allow_exploratory_discovery: bool = False) -> dict:
     """Draw independent case families from the protected Gen 9 bank and receive only the reader packet (original
     narratives + neutral questions) and provenance. Retry with the returned request id after any interruption: the
-    same id never draws twice. Labels are qualified; missing history is never treated as 'unseen'."""
+    same id never draws twice. `commission` and `participant_id`: 1-80 characters, starting with a letter or digit,
+    then letters, digits, spaces or . _ : / -; `purpose`: free text up to 300; `request_id`: 6-64 of [A-Za-z0-9._-].
+    The provenance `label` is always `exploratory`, independent of `kind`: the Lab never certifies a draw as fresh or
+    unseen. `rule.lab_label` gives the reason (unresolved ledger history, or that claim-relative independence must be
+    established by evidence for the specific claim)."""
     return await op_bank_draw(families, commission, participant_id, purpose, request_id, role, kind, claim,
                               questions, allow_exploratory_discovery)
 
@@ -376,7 +385,8 @@ async def bank_status() -> dict:
 
 @mcp.tool()
 async def bank_close(batch: str, outcome: str, participant_id: str) -> dict:
-    """Close a drawn batch with an outcome note when the comparison is finished."""
+    """Close a drawn batch (its request id) with an outcome note, free text up to 2000 characters, when the comparison
+    is finished."""
     return await op_bank_close(batch, outcome, participant_id)
 
 

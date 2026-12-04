@@ -41,7 +41,13 @@ MAX_FILE = 2_000_000
 PROTECTED_MARKERS = (b"CASCADELAB-READER-PACKET-1", b"CASCADELAB-BANK-SNAPSHOT-1", b"Cascade_Gen9_Case_Bank_Companion")
 
 
-class GatewayError(Exception):
+try:  # tool failures must reach the agent with their text; the MCP SDK hides any other exception's message
+    from mcp.server.mcpserver.exceptions import ToolError as _ToolBase
+except ImportError:  # pragma: no cover - CLI-only installs
+    _ToolBase = Exception
+
+
+class GatewayError(_ToolBase):
     status = 400
 
 
