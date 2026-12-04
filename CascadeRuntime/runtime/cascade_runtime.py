@@ -36,7 +36,7 @@ import urllib.request
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
-KIT_VERSION = "1.1.0"
+KIT_VERSION = "1.1.1"
 LOCK = None            # set by select_lock() before any command runs
 LOCK_INFO = {}
 RT_ID = f"CascadeRuntime-{KIT_VERSION}"
@@ -250,15 +250,30 @@ def _zstd_reader(path):
     return zstandard.ZstdDecompressor().stream_reader(open(path, "rb")), f"zstandard {zstandard.__version__}"
 
 
+def _no_owner(member, path):
+    """tarfile's "tar" filter, and never the archive's owners: extracted files belong to whoever extracts them.
+    (1.1.1: a bundle packed on a CI runner records uid 1001; extracted by root, git then refused the package
+    checkouts as "dubious ownership".)"""
+    member = tarfile.tar_filter(member, path)
+    return member.replace(uid=None, gid=None, uname=None, gname=None, deep=False)
+
+
+def _owner0(ti):
+    """Pack with a neutral owner (root, numeric 0) so a bundle carries no packing machine's account."""
+    ti.uid = ti.gid = 0
+    ti.uname = ti.gname = "root"
+    return ti
+
+
 def extract_tar(path, dest, compression=None):
     dest.mkdir(parents=True, exist_ok=True)
     if compression == "zst":
         stream, how = _zstd_reader(path)
         with tarfile.open(fileobj=stream, mode="r|") as t:
-            t.extractall(dest, filter="tar")
+            t.extractall(dest, filter=_no_owner)
         return how
     with tarfile.open(path, "r:*") as t:
-        t.extractall(dest, filter="tar")
+        t.extractall(dest, filter=_no_owner)
     return "tarfile"
 
 
@@ -761,7 +776,7 @@ def cmd_pack(args):
             for p in LOCK["packages"]:
                 base = proj / ".lake" / "packages" / p["name"]
                 t.add(base, arcname=f"packages/{p['name']}",
-                      filter=lambda ti: None if ti.name.split("/")[2:3] == [".lake"] else ti)
+                      filter=lambda ti: None if ti.name.split("/")[2:3] == [".lake"] else _owner0(ti))
         finish("deps-src", dst, {"format": "tar.gz", "contents": "pinned package checkouts incl. .git, without .lake build dirs",
                                  "pack_secs": round(time.time() - t0, 1)})
     if "mathlib-cache" in kinds:
@@ -771,7 +786,7 @@ def cmd_pack(args):
         dst = out / "mathlib-cache.tar"
         with tarfile.open(dst, "w") as t:
             for f in files:
-                t.add(f, arcname=f.name)
+                t.add(f, arcname=f.name, filter=_owner0)
         finish("mathlib-cache", dst, {"format": "tar of Mathlib .ltar files (already zstd-compressed)", "ltar_files": len(files),
                                       "pack_secs": round(time.time() - t0, 1)})
     if "deps-native" in kinds or "closure" in kinds:
@@ -784,7 +799,7 @@ def cmd_pack(args):
             for p in LOCK["packages"]:
                 ir = pk / p["name"] / ".lake" / "build" / "ir"
                 for f in sorted(ir.rglob("*.c.o.export*")) if ir.exists() else []:
-                    t.add(f, arcname=f"packages/{p['name']}/.lake/build/ir/{f.relative_to(ir).as_posix()}")
+                    t.add(f, arcname=f"packages/{p['name']}/.lake/build/ir/{f.relative_to(ir).as_posix()}", filter=_owner0)
                     n += 1
         finish("deps-native", dst, {"format": "tar.gz", "files": n, "contents": "compiled C objects (*.c.o.export + hash/trace) "
                                     "of dependency modules linked into N's `cascade` executable; keyed by the lock (Lean commit/target, pins)",
@@ -802,7 +817,7 @@ def cmd_pack(args):
                     fs = sorted((b / "lib" / "lean").glob(glob_escape(rel) + ".*")) + sorted((b / "ir").glob(glob_escape(rel) + ".*"))
                     fs = [f for f in fs if f.name.split(".")[0] == rel.rsplit("/", 1)[-1]]
                     for f in fs:
-                        t.add(f, arcname=f"packages/{p['name']}/.lake/build/{f.relative_to(b).as_posix()}")
+                        t.add(f, arcname=f"packages/{p['name']}/.lake/build/{f.relative_to(b).as_posix()}", filter=_owner0)
                         n += 1
                         nb += f.stat().st_size
                     if fs:
@@ -816,7 +831,7 @@ def cmd_pack(args):
         key, kobj = ncache_key(found)
         dst = out / f"n-build-{key[:16]}.tar.gz"
         with tarfile.open(dst, "w:gz", compresslevel=6) as t:
-            t.add(proj / ".lake" / "build", arcname="build")
+            t.add(proj / ".lake" / "build", arcname="build", filter=_owner0)
         finish("n-build", dst, {"format": "tar.gz of NATIVE/LEAN/.lake/build", "key": key, "key_inputs": kobj,
                                 "pack_secs": round(time.time() - t0, 1)})
     idx = out / "BUNDLE.json"
