@@ -98,6 +98,13 @@ check(r["records"][0]["status"] == "conjectured", "build did not change status")
 c, r = reg("question", {"question": "Is the observation map an attribution?", "concerns": ["FRM-0001"]}); check(c == 200, "question")
 c, r = call("/export", {}); check(c == 200 and not any("bisimulation between two systems is a relation that is itself" in f["content"] and "CARD-0001" not in f["path"] for f in r["files"]), "export carries no source text (except the declared quotation's card)")
 check(any(f["path"] == "library/registry/index.json" for f in r["files"]), "export index")
+# record numbers are never reused: remove the newest card's file (as an admin cleanup would), then register another
+os.remove(root + "/records/card/CARD-0003.json")
+c, r = reg("question", {"question": "spacer"}); c, r = reg("card", dict(card2, name="after removal"))
+check(c == 200 and r["id"] == "CARD-0004", "removed CARD-0003 is not reissued", r.get("id"))
+os.remove(root + "/ids.json")   # lost counter file: re-seeded from the journal, still no reuse
+os.remove(root + "/records/card/CARD-0004.json")
+c, r = reg("card", dict(card2, name="after counter loss")); check(c == 200 and r["id"] == "CARD-0005", "high-water re-seeded from journal", r.get("id"))
 c, r = call("/status", method="GET"); check(r["counts"]["card"] == 3 and r["texts_held"] == 1, "status", r)
 c, r = call("/withdraw", {"source": "SRC-0001", "reason": "test"}, OWNER); c2, r2 = call("/read", {"source": "SRC-0001"}, OWNER); check(c2 == 404, "withdrawn text no longer readable")
 print(f"\n{P} passed, {F} failed")

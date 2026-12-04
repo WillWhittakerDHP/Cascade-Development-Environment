@@ -30,6 +30,7 @@ ROOT = Path(os.environ.get("CASCADE_LIBRARY_ROOT", "/srv/cascade-library"))
 SOCK = os.environ.get("CASCADE_LIBRARY_SOCKET", "/run/cascade-library/library.sock")
 REC, RESTRICTED, INBOX, REQ = ROOT / "records", ROOT / "restricted", ROOT / "inbox", ROOT / "requests"
 JOURNAL = ROOT / "journal.jsonl"
+IDS = ROOT / "ids.json"            # per-type high-water mark: record numbers are never reused
 LOCK = threading.Lock()
 
 TYPES = {"source": "SRC", "card": "CARD", "formalization": "FRM", "bridge": "BRG", "question": "OQ"}
@@ -112,10 +113,39 @@ def all_records(typ=None):
                 yield json.loads(p.read_text())
 
 
+def _num(rid, prefix):
+    if isinstance(rid, str) and ID_RE.match(rid) and rid.startswith(prefix + "-"):
+        return int(rid.split("-")[1])
+    return 0
+
+
+def _high_water():
+    """Per-type highest number ever issued. Seeded (once) from the journal and the records on disk, so a number
+    stays spent after its record file is removed; afterwards ids.json is authoritative and only grows."""
+    try:
+        hw = json.loads(IDS.read_text())
+    except (FileNotFoundError, ValueError):
+        hw = {}
+        if JOURNAL.exists():
+            for line in JOURNAL.read_text().splitlines():
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
+                for t, pre in TYPES.items():
+                    hw[t] = max(hw.get(t, 0), _num(e.get("id"), pre))
+    return hw
+
+
 def next_id(typ):
+    """Never reuses a number: max(high-water mark, highest record on disk) + 1, persisted before it is used.
+    Callers hold LOCK (all writes do)."""
     d = REC / typ
     d.mkdir(parents=True, exist_ok=True)
-    n = max([int(p.stem.split("-")[1]) for p in d.glob("*.json")] or [0]) + 1
+    hw = _high_water()
+    n = max([hw.get(typ, 0)] + [_num(p.stem, TYPES[typ]) for p in d.glob("*.json")]) + 1
+    hw[typ] = n
+    atomic(IDS, hw)
     return f"{TYPES[typ]}-{n:04d}"
 
 
