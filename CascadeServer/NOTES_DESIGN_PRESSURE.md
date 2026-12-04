@@ -19,6 +19,17 @@ The aim throughout: for every activity that matters, one clear way in.
 4. **A cold agent can't orient from the MCP alone.** There's no tool for "what is current, what's allowed, where do I start". The firm rule and commissions aren't readable through the connector except by checking out a workspace. Client-side tool descriptions go stale silently (C-1, C-2, C-3). TIME, [V].
 5. **Protection of bank material rests on three byte markers.** `workspace_publish` checks for them, the memory checks nothing, and neither catches pasted narrative text (S-3). BLOCKS as a latent leak, [V].
 
+### Status, 4 December 2026 (evening)
+
+- **Resolved:**
+  - O-1: the memory moved to its own private repository, `Cascade-Research-Memory`, and its key is only there; `Cascade` has no deploy keys.
+  - O-2: the deploy guard is live and has refereed three agents' deploys.
+  - O-3: e2e skips the real bank.
+  - S-3: the case-text check runs at every exit (#77, live).
+  - W-4, in part: CascadeLab 1.1.1 is live, and every tool follows `active_release`.
+  - `bank_close` works; batch `b3a01-bankertest-002` is closed (`withdrawn`).
+- **Designed, awaiting the Owner (#79):** L-1, L-2, L-5, S-1, S-4 and W-1, via commission records, commission-bound connections, the audit log and the resolution gate.
+
 ---
 
 ## Lead investigator: a Book III Phase A commission, start to finish
@@ -103,6 +114,18 @@ The aim throughout: for every activity that matters, one clear way in.
 - **Observed:** #65 fixed the hidden-error problem for `GatewayError`. Not checked: exceptions from Beam or the Lab job runner that aren't `GatewayError`.
 - **Remedy:** an e2e step that triggers one known failure per tool group and asserts the text arrives.
 
+**C-5. A workspace can't take new commits from its base.** [V] TIME
+- **Observed:** `workspace_sync` only fast-forwards the workspace's own `lab/<ws>` branch. A fix pushed to the base branch reaches the workspace only if someone pushes it to `lab/<ws>` with Git (done by hand for `eng-lab-111`).
+- **Remedy:** `workspace_sync(from_base=true)`, which merges the base when the workspace has no unpublished changes.
+
+**C-6. Tool descriptions stale in clients: seen again.** [V] TIME
+- **Observed:** after #76 added `note` to `bank_close`, this session's connector still offered the old signature. The batch had to be closed through REST.
+- **Remedy:** C-2's `tools_version`, and a line in `lab_status` telling agents to reconnect when it changes.
+
+**C-7. A connection doesn't gain a new permission when one is added.** [V] TIME
+- **Observed:** a claude.ai session saw no `research_*` tools (engineering to-dos, item 5). `cascade-admin connections` shows Claude connections approved before `memory` existed, carrying `inspect, source, experiment, lean, bank` only. OAuth grants are fixed at approval.
+- **Remedy:** reconnect that connector, which is the fix today. Longer term, `lab_status` could list permissions that exist but aren't granted to the caller.
+
 ## Continuity across sessions
 
 **K-1. A workspace remembers files, not intent.** [V] TIME
@@ -171,3 +194,4 @@ The aim throughout: for every activity that matters, one clear way in.
 ## Log
 
 - 2026-12-04 01:36–02:10 UTC. Handover. Every note above was observed in this session unless marked [S].
+- 2026-12-04 03:00–04:00 UTC. Owner decisions carried out (memory repository, Lab 1.1.1); C-5, C-6 and C-7 added; status block.
