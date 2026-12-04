@@ -64,6 +64,35 @@ def server_build():
     return Path(p) if src and src == foundation.current()["id"] else None
 
 
+def expected_lean():
+    """The exact Lean (version, commit) and Mathlib revision this Lab run must use: the toolchain of the foundation it is
+    working with, never a fixed one (1.2.2). In a server job, the registered toolchain of the mounted build
+    ($CASCADE_BUILD_ID in VERSIONS.json); otherwise the selected foundation's runtime lock; a standalone Lab (or a
+    foundation without a lock) keeps the Lab's own pins for original N. Anything else is still refused."""
+    if "expected" in _LEAN_OK:
+        return _LEAN_OK["expected"]
+    exp = {"version": LEAN_VERSION, "commit": LEAN_COMMIT, "mathlib": MATHLIB_REV, "from": "Lab pins (original N)"}
+    try:
+        fnd = foundation.resolver()
+        v = fnd.load(foundation.repo()) if fnd else None
+        if v and server_build():
+            bid = os.environ["CASCADE_BUILD_ID"]           # e.g. 1.0.0+lean4.35.0-9c03b669… (registered name + server hash)
+            b = v["cascade"]["builds"][bid if bid in v["cascade"]["builds"] else bid.rsplit("-", 1)[0]]
+            t = v["toolchains"][b["toolchain"]]
+            exp = {"version": t["elan"].split(":v", 1)[1], "commit": t["lean_commit"], "mathlib": b["mathlib_rev"],
+                   "from": f"server build {os.environ['CASCADE_BUILD_ID']}"}
+        else:
+            lp = foundation.current().get("lock_path")
+            if lp and Path(lp).is_file():
+                lk = json.loads(Path(lp).read_text())
+                exp = {"version": lk["lean"]["version"], "commit": lk["lean"]["commit"], "mathlib": lk["mathlib"]["rev"],
+                       "from": f"runtime lock of {foundation.current()['id']}"}
+    except Exception:
+        pass
+    _LEAN_OK["expected"] = exp
+    return exp
+
+
 def n_lean_dir():
     b = server_build()
     return b if b else n_root() / "NATIVE" / "LEAN"
@@ -78,7 +107,8 @@ def _is_pinned_lean(d):
             out = subprocess.run([str(Path(d) / "lean"), "--version"], capture_output=True, text=True, timeout=60).stdout
             g = subprocess.run([str(Path(d) / "lean"), "--githash"], capture_output=True, text=True, timeout=60).stdout.strip()
             k = subprocess.run([str(Path(d) / "lake"), "--version"], capture_output=True, text=True, timeout=60).stdout
-            _LEAN_OK[d] = f"version {LEAN_VERSION}," in out and g == LEAN_COMMIT and f"(Lean version {LEAN_VERSION})" in k
+            e = expected_lean()
+            _LEAN_OK[d] = f"version {e['version']}," in out and g == e["commit"] and f"(Lean version {e['version']})" in k
         except Exception:
             _LEAN_OK[d] = False
     return _LEAN_OK[d]
@@ -94,11 +124,11 @@ def runtime_home():
 
 
 def lean_bin_dir():
-    """Directory holding `lean` and `lake` of exactly Lean 4.35.0, or None (any other version is refused).
+    """Directory holding `lean` and `lake` of exactly the expected Lean (expected_lean()), or None (any other is refused).
     Order: $CASCADELAB_LEAN_BIN (exclusive if set) · PATH · the CascadeRuntime home toolchain."""
     b = os.environ.get("CASCADELAB_LEAN_BIN")
     cands = [b] if b else [d for d in os.environ.get("PATH", "").split(os.pathsep) if d] + \
-        [str(runtime_home() / "toolchains" / f"lean-{LEAN_VERSION}-linux" / "bin")]
+        [str(runtime_home() / "toolchains" / f"lean-{expected_lean()['version']}-linux" / "bin")]
     for d in cands:
         if (Path(d) / "lake").exists() and (Path(d) / "lean").exists() and _is_pinned_lean(d):
             return Path(d)
@@ -120,12 +150,13 @@ def tool_env():
 def lean_version():
     b = lean_bin_dir()
     if not b:
-        return (f"no Lean {LEAN_VERSION} at commit {LEAN_COMMIT[:12]} with its Lake found (CASCADELAB_LEAN_BIN, PATH or the "
+        e = expected_lean()
+        return (f"no Lean {e['version']} at commit {e['commit'][:12]} ({e['from']}) with its Lake found (CASCADELAB_LEAN_BIN, PATH or the "
                 "CascadeRuntime home); a candidate with another version, commit or Lake is refused, never used")
     try:
         out = subprocess.run([str(b / "lean"), "--version"], capture_output=True, text=True, timeout=60)
         g = subprocess.run([str(b / "lean"), "--githash"], capture_output=True, text=True, timeout=60).stdout.strip()
-        return out.stdout.strip() + ("" if g == LEAN_COMMIT else f" [COMMIT MISMATCH: {g}]")
+        return out.stdout.strip() + ("" if g == expected_lean()["commit"] else f" [COMMIT MISMATCH: {g}]")
     except Exception as e:  # environment error, not a mathematical fact
         return f"error: {e}"
 
@@ -242,8 +273,10 @@ def status():
         "n_built_cli": exe.exists(),
         "lean_bin": str(lean_bin_dir()) if lean_bin_dir() else None,
         "lean_version": lean_version(),
-        "expected_lean": LEAN_VERSION,
-        "expected_mathlib": MATHLIB_REV,
+        "expected_lean": expected_lean()["version"],
+        "expected_lean_commit": expected_lean()["commit"],
+        "expected_lean_from": expected_lean()["from"],
+        "expected_mathlib": expected_lean()["mathlib"],
         "python": sys.version.split()[0],
     }
 

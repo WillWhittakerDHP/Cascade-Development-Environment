@@ -92,7 +92,7 @@ def manifest_map(n_root):
 def compiler_identity():
     b = env.lean_bin_dir()
     if not b:
-        raise SystemExit("no pinned Lean 4.35.0 found (run `bin/cascadelab up`)")
+        raise SystemExit(f"no pinned Lean {env.expected_lean()['version']} found (run `bin/cascadelab up`)")
     v = subprocess.run([str(b / "lean"), "--version"], capture_output=True, text=True).stdout.strip()
     g = subprocess.run([str(b / "lean"), "--githash"], capture_output=True, text=True).stdout.strip()
     return {"lean_version": v, "lean_commit": g}
@@ -286,7 +286,7 @@ def build_n(n_root=None, out=None, force=False, register=True):
                                            "standing": fc.get("standing"), "label": fc["label"]},
             "source": {"foundation": fc["id"], "native_manifest_sha256": man_sha, "files": v["checked"],
                        "archive_sha256": fc["archive_sha256"], "receipt": fc.get("receipt")},
-            "compiler": comp, "compiler_matches_lab_pin": comp["lean_commit"] == LEAN_COMMIT,
+            "compiler": comp, "compiler_matches_lab_pin": comp["lean_commit"] == env.expected_lean()["commit"],
             "packages": pins(lean_dir), "lake_manifest_sha256": sha_file(lean_dir / "lake-manifest.json"),
             "generators": {"declmap": {"path": "NATIVE/LEAN/scripts/DeclMap.lean", "sha256": mm["LEAN/scripts/DeclMap.lean"]},
                            "modules_toml": {"path": "NATIVE/LEAN/META/modules.toml", "sha256": mm["LEAN/META/modules.toml"]},

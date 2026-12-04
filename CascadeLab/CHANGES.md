@@ -1,5 +1,21 @@
 # CascadeLab changes
 
+## 1.2.2 — the expected Lean follows the foundation in use (2026-12-04; for the Owner's adoption on merge)
+
+Engineering, before Cascade 1.0.1 (Lean 4.36.0) can become the active release (handoff T-3). Nothing about
+instruments, the bank or records changes; only which Lean the Lab accepts.
+
+- `env.expected_lean()`: in a research-server job, the registered toolchain (version, commit) and Mathlib of the
+  mounted build (`$CASCADE_BUILD_ID` in `VERSIONS.json`); otherwise the selected foundation's runtime lock; a
+  standalone Lab, or a foundation without a lock, keeps the Lab's own pins for original N (Lean 4.35.0 `eb6cafb7`).
+- Every check that compared with the fixed 4.35.0 pins (`lean_bin_dir`, `lean_version`, the directory builder's
+  compiler check, the capability index's version string, the Lean client's error) uses it. A Lean of any other
+  version or commit is still refused, never used.
+- `status` reports `expected_lean`, `expected_lean_commit`, `expected_lean_from` and `expected_mathlib`.
+- Verified: original N and N-r2 still expect 4.35.0 `eb6cafb7`; a job on `1.0.0+lean4.36.0` expects 4.36.0
+  `611c117b` and Mathlib `fc4f59e5`; a release workspace (no registered build) falls back to the foundation's lock.
+  `tests/run_tests.py`: 125 pass, 1 environment failure (no extracted N), unchanged from 1.2.1.
+
 ## 1.2.1 — exclusion only where a reader could be tested (2026-12-04; adopted on merge by the Owner)
 
 Owner rules, 4 December 2026: recording where a case has been seen, shown or written is history, not exclusion;

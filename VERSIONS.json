@@ -69,8 +69,8 @@
  },
  "lab": {
   "path": "CascadeLab",
-  "version": "1.2.1",
-  "status": "1.2.1 (outside uses, authoring and 1.1.0 openings no longer exclude for everyone; Owner rules 2026-12-04, adopted on merge); 1.2.0 (sealed claims, reference shelf) adopted by the Owner 2026-12-04 (COMMISSIONS/CascadeLab-1.2.0/ADOPTION.md); 1.1.1 resolves its foundation from cascade.active_release (Owner-approved 2026-12-04); 1.1.0 living case bank; 1.0.0 adopted 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
+  "version": "1.2.2",
+  "status": "1.2.2 (the expected Lean follows the foundation in use: server build toolchain or runtime lock; for 1.0.1 on Lean 4.36; adopted on merge); 1.2.1 (outside uses, authoring and 1.1.0 openings no longer exclude for everyone; Owner rules 2026-12-04, adopted on merge); 1.2.0 (sealed claims, reference shelf) adopted by the Owner 2026-12-04 (COMMISSIONS/CascadeLab-1.2.0/ADOPTION.md); 1.1.1 resolves its foundation from cascade.active_release (Owner-approved 2026-12-04); 1.1.0 living case bank; 1.0.0 adopted 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
   "manifest": "CascadeLab/MANIFEST.sha256",
   "withheld_inputs": [
    "Cascade_Gen9_Case_Bank_Companion.zip (case narratives: supplied only to sessions authorized to draw; see ledger/README.md)"
