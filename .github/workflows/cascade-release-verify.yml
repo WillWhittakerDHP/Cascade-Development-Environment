@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       note: {description: 'why this verification is run (recorded in the job summary)', required: false}
-      foundation: {description: 'registered foundation (empty = the active release's source; N = original N)', required: false, default: ''}
+      foundation: {description: 'registered foundation (empty = the active release source; N = original N)', required: false, default: ''}
 permissions:
   contents: read
   checks: write             # only to publish the verification summary as a readable check run
