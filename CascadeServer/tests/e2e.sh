@@ -103,7 +103,8 @@ research)
   m research_on '{"concept":"bearer"}' | jqok 'd["ok"] and "by_kind" in d["result"]'; ok $? "memory concept dossier"
   m research_view '{"name":"cross-version"}' | jqok 'd["ok"] and d["result"]["markdown"].startswith("<!--")'; ok $? "memory view"
   before=$(m research_status | show 'd["result"]["head"]')
-  m research_record '{"kind":"finding","grade":"formal","title":"e2e refusal probe","claim":"never stored","origin":"e2e"}' | jqok '(not d["ok"]) and "formal requires lean" in d["error"]'; ok $? "invalid record refused (formal without Lean)"
+  m research_record '{"kind":"finding","grade":"formal","title":"e2e refusal probe","claim":"never stored","origin":"e2e"}' | jqok '(not d["ok"]) and "commission" in d["error"]'; ok $? "record without a commission refused"
+  m research_record '{"kind":"finding","grade":"formal","title":"e2e refusal probe","claim":"never stored","origin":"e2e",'"$BIND"'}' | jqok '(not d["ok"]) and "formal requires lean" in d["error"]'; ok $? "invalid record refused (formal without Lean)"
   [ "$(m research_status | show 'd["result"]["head"]')" = "$before" ]; ok $? "refused write left the memory unchanged"
   tid=$(cascade-admin token list | awk '/e2e-memory/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null ;;
 concurrency)
