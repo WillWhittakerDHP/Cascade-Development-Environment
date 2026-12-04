@@ -22,7 +22,7 @@ on:
   workflow_dispatch:
     inputs:
       foundation:
-        description: 'Registered foundation (empty = the active release source; N reproduces the 1.0.0 default)'
+        description: 'Registered foundation (empty = the active release source; N reproduces the CascadeLab/CascadeRuntime 1.0.0 default)'
         required: false
         default: ''
 
