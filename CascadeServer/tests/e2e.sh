@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Server-side end-to-end test (run as root). Uses a throwaway token kept in a root-only file, never printed.
-#   e2e.sh [STEP...]   steps: auth ws check snippet probe beam lab decl bank concurrency cleanup
+#   e2e.sh [STEP...]   steps: auth ws check snippet probe beam lab decl bank research concurrency cleanup
+#   (research is read-only against the live memory: it never commits a record)
 set -uo pipefail
 TOKF=/root/.cascade-e2e-token; U=http://127.0.0.1:8471
 grep -q '^cgw_' $TOKF 2>/dev/null || cascade-admin token create e2e-test research,bank | grep '^cgw_' > $TOKF; chmod 600 $TOKF
@@ -9,7 +10,7 @@ api() { curl -sS -m 3600 -H "Authorization: Bearer $T" -H 'Content-Type: applica
 ok() { if [ "$1" = 0 ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2 ${3:-}"; fi; }
 jqok() { python3 -I -c "import json,sys;d=json.load(sys.stdin);sys.exit(0 if ($1) else 1)"; }
 show() { python3 -I -c "import json,sys;d=json.load(sys.stdin);print(json.dumps($1)[:${2:-600}])"; }
-steps=${*:-auth ws check snippet probe beam lab decl bank concurrency}   # bank skips itself on a real bank
+steps=${*:-auth ws check snippet probe beam lab decl bank research concurrency}   # bank skips itself on a real bank
 SRC=/opt/cascade/src/CascadeServer/tests
 # Workspace names are never reusable once retired, so each series of runs gets fresh ones, kept until `cleanup`.
 WSF=/root/.cascade-e2e-workspaces; [ -s $WSF ] || { n=$(date +%s); echo "e2e-a-$n e2e-b-$n" > $WSF; }; read -r WA WB < $WSF
@@ -81,6 +82,18 @@ sys.exit(0 if d["ok"] and len(allf)==len(set(allf)) else 1)
 EOF
   systemctl restart cascade-bank; sleep 2
   api bank_draw "{\"families\":3,\"commission\":\"CL-SERVER-E2E\",\"participant_id\":\"e2e\",\"purpose\":\"synthetic service test\",\"request_id\":\"$rid\"}" | jqok 'd["result"]["replayed"]'; ok $? "after bank restart, request replays from durable record" ;;
+research)
+  M=$(cascade-admin token create e2e-memory memory | grep '^cgw_')
+  m() { curl -sS -m 300 -H "Authorization: Bearer $M" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
+  c=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -X POST $U/api/v1/research_status -d '{}'); [ "$c" = 403 ]; ok $? "research,bank token → memory 403 ($c)"
+  m research_status | jqok 'd["ok"] and d["result"]["valid"]'; ok $? "memory status: record set valid"
+  m research_schema | jqok 'd["ok"] and len(d["result"]["kinds"]) == 8'; ok $? "memory schema: eight kinds"
+  m research_on '{"concept":"bearer"}' | jqok 'd["ok"] and "by_kind" in d["result"]'; ok $? "memory concept dossier"
+  m research_view '{"name":"cross-version"}' | jqok 'd["ok"] and d["result"]["markdown"].startswith("<!--")'; ok $? "memory view"
+  before=$(m research_status | show 'd["result"]["head"]')
+  m research_record '{"kind":"finding","grade":"formal","title":"e2e refusal probe","claim":"never stored","origin":"e2e"}' | jqok '(not d["ok"]) and "formal requires lean" in d["error"]'; ok $? "invalid record refused (formal without Lean)"
+  [ "$(m research_status | show 'd["result"]["head"]')" = "$before" ]; ok $? "refused write left the memory unchanged"
+  tid=$(cascade-admin token list | awk '/e2e-memory/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null ;;
 concurrency)
   t0=$(date +%s)
   api lean_snippet '{"workspace":"'"$WA"'","code":"import Mathlib\nexample : (2:ℝ) + 2 = 4 := by norm_num\n"}' > /tmp/e2e-ca.json &

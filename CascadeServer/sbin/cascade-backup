@@ -2,7 +2,8 @@
 # cascade-backup — encrypted off-server backups of what GitHub does not already hold, and restore verification.
 #
 #   cascade-backup run       bank snapshot (+ protected artifacts, request journal, packets), unpublished workspace
-#                            work (sources + gateway git dirs, no build caches), gateway state and /etc/cascade;
+#                            work (sources + gateway git dirs, no build caches), gateway state and /etc/cascade,
+#                            and the research memory (record repository as a git bundle, request journal, its key);
 #                            each archive is age-encrypted to every recipient in /etc/cascade/backup-recipients and
 #                            committed to the private backup repository ($CASCADE_BACKUP_REPO) with the ledger head
 #                            in plain text (HEAD.txt) as the external checkpoint
@@ -67,6 +68,16 @@ run() {
   tar -C $ROOT/state -cf "$t/lab/gateway-state.tar" --exclude=gateway/git gateway 2>/dev/null || true
   tar -C /etc -cf "$t/lab/etc-cascade.tar" cascade
   seal "$t/lab" lab >/dev/null
+  # Research memory: GitHub holds what has been pushed; the bundle also carries anything not yet pushed.
+  MEM=${CASCADE_MEMORY_ROOT:-/srv/cascade-research}
+  if [ -d "$MEM/repo/.git" ]; then
+    install -d "$t/research"
+    git -c safe.directory='*' -C "$MEM/repo" bundle create "$t/research/records.bundle" --all >/dev/null 2>&1
+    tar -C "$MEM" -cf "$t/research/state.tar" requests secrets push-state.json 2>/dev/null || true
+    git -c safe.directory='*' -C "$MEM/repo" rev-parse HEAD > "$t/research/HEAD"
+    seal "$t/research" research >/dev/null
+    log "research memory $(cut -c1-12 "$t/research/HEAD")"
+  fi
   if [ -d "$REPO_DIR/.git" ]; then
     git -C "$REPO_DIR" add -A
     git -C "$REPO_DIR" -c user.name="cascade-backup@$(hostname)" -c user.email=cascade-backup@localhost commit -q -m "backup $(date -u +%FT%TZ)" || true
