@@ -21,6 +21,9 @@ Use the [stable guides](../GUIDANCE/README.md) for research advice and the [regi
 | A11 — Synthesis across inquiry, organization and state | [Return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/d35708a54e2d68453a311f4512c5138531eaf393/COMMISSIONS/B3-A11/synthesis) · [Proposals](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/d35708a54e2d68453a311f4512c5138531eaf393/COMMISSIONS/B3-A11/PROPOSALS.md) | [Brief](B3-A11/README.md) · [Review](B3-A11/REVIEW.md) · [Source map](B3-A11/SOURCES.md) |
 | A12 — State and the foundations of inquiry and organization | [Provisional return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/63fcec7a8a839ea02992378a6926aa83a9ddda19/COMMISSIONS/B3-A12/attachment/README.md) | [Commission](B3-A12/README.md) |
 | A13 — Developing an understanding of state across Cascade | — | [Commission](B3-A13/README.md) |
+| A14 — Inquiry equivalence under withdrawal and revision | — | [Commission](B3-A14/README.md) |
+| A15 — Recurrence, stages and abstraction in organized state | — | [Commission](B3-A15/README.md) |
+| A16 — Attribution under operations across inquiry, organization and state | — | [Commission](B3-A16/README.md) |
 
 The [A11 source map](B3-A11/SOURCES.md) also identifies the collected A01–A10 source bytes and the preparation's mathematical routes. It remains the source guide for that historical commission, including its scope and verification qualifications.
 
