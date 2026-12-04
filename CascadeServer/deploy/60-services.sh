@@ -18,6 +18,7 @@ rsync -a --delete --exclude INPUTS/Cascade_Gen9_Case_Bank_Companion.zip "$REPO_D
 install -d -m 755 "$CASCADE_OPT/sandbox"
 install -m 644 "$SERVER_DIR/sandbox/elab.py" "$CASCADE_OPT/sandbox/elab.py"
 install -m 644 "$REPO_DIR/scripts/research-lean.py" "$CASCADE_OPT/sandbox/research_lean.py"
+install -m 644 "$REPO_DIR/scripts/foundation.py" "$CASCADE_OPT/sandbox/foundation.py"   # research_lean resolves through it
 install -m 755 "$SERVER_DIR/sbin/cascade-job" /usr/local/sbin/cascade-job
 install -m 755 "$SERVER_DIR/sbin/cascade-admin" /usr/local/sbin/cascade-admin
 chown -R root:root "$CASCADE_OPT"; chmod -R go-w "$CASCADE_OPT"
