@@ -25,7 +25,7 @@ BANK = Path(os.environ.get("CASCADE_BANK_ROOT", "/srv/cascade-bank"))
 LAB = Path(os.environ.get("CASCADE_BANK_LAB", "/opt/cascade/bank-lab"))
 SOCK = os.environ.get("CASCADE_BANK_SOCKET", "/run/cascade-bank/bank.sock")
 WD, REQ = BANK / "wd", BANK / "requests"
-ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$")
+ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,79}$")
 DEFAULT_QUESTIONS = [
     "What does this record establish, in its own words?",
@@ -74,7 +74,7 @@ def ledger_state():
 def validate_draw(b):
     rid = b.get("request_id", "")
     if not ID_RE.match(rid):
-        raise Bad(f"request_id must be 6-64 characters, starting with a letter or digit, then [A-Za-z0-9._-] (got {rid!r:.100})")
+        raise Bad(f"request_id must be 6-64 characters, starting with a letter, then [A-Za-z0-9._-] (got {rid!r:.100})")
     fam = b.get("families", 5)
     if not isinstance(fam, int) or not 1 <= fam <= 12:
         raise Bad("families must be an integer 1..12")
@@ -112,7 +112,7 @@ def idempotent(op, rid, params, fn):
     """Record the request before acting; replay the stored result for a repeated id; refuse a reused id with
     different parameters. Each operation is itself resumable against the ledger."""
     if not ID_RE.match(rid or ""):
-        raise Bad(f"request_id must be 6-64 characters, starting with a letter or digit, then [A-Za-z0-9._-] (got {rid!r:.100})")
+        raise Bad(f"request_id must be 6-64 characters, starting with a letter, then [A-Za-z0-9._-] (got {rid!r:.100})")
     fp = hashlib.sha256(canon({"op": op, **params}).encode()).hexdigest()
     REQ.mkdir(exist_ok=True)
     rf = REQ / f"{rid}.json"
@@ -214,7 +214,8 @@ def seal(body):
 def draw_id(body, k="request_id"):
     v = body.get(k, "")
     if not isinstance(v, str) or not ID_RE.match(v):
-        raise Bad(f"{k}: the draw's request id, 6-64 of [A-Za-z0-9._-] (got {v!r:.100})")
+        raise Bad(f"{k}: the draw's request id, 6-64 characters of [A-Za-z0-9._-], starting with a letter "
+                  f"(got {v!r:.100})")
     return v
 
 
@@ -305,7 +306,8 @@ def exposure(body):
 def close(body):
     batch, outcome, part = body.get("batch", ""), body.get("outcome", ""), body.get("participant_id", "")
     if not ID_RE.match(batch):
-        raise Bad(f"batch must be the draw's request id: 6-64 of [A-Za-z0-9._-] (got {batch!r:.100})")
+        raise Bad(f"batch must be the draw's request id: 6-64 characters of [A-Za-z0-9._-], starting with a letter "
+                  f"digit (got {batch!r:.100})")
     if not NAME_RE.match(part or ""):
         raise Bad(f"participant_id: 1-80 characters, starting with a letter or digit, then letters, digits, spaces "
                   f"or . _ : / - (got {part!r:.100})")

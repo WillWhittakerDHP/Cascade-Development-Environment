@@ -76,6 +76,9 @@ def rid():
 m = load(T / "a", str(remote))
 srv = serve(m)
 P = {"principal": "selftest"}
+c, r = call(m, "/commission/open", {**P, "request_id": "req-selftest-open", "commission": "B9-A01", "text": "# Selftest"})
+ok(c == 200, "a commission to write under (every write names one)", r)
+P = {**P, "commission": "B9-A01", "participant_id": "lead"}
 c, st = call(m, "/status", method="GET")
 ok(c == 200 and st["valid"] and st["records"] == 0, "fresh memory is valid and empty", st)
 ok((m.REPO / "Cascade/Basic.lean").exists(), "records live beside the mathematics (branched from main)")
@@ -133,7 +136,14 @@ ok(c1 == 400 and c2 == 200, "a refused write's id can be retried with corrected 
 # settlement
 c, r = call(m, "/settle", {**P, "request_id": rid(), "id": Q, "state": "settled", "reason": "answered"})
 ok(c == 404, "settling needs settled_by", r)
-c, r = call(m, "/settle", {**P, "request_id": rid(), "id": Q, "state": "settled", "settled_by": F, "reason": "B3-A08 answers it"})
+# the resolution gate (resolution_test.py covers it): scope, ledger-verified evidence, a review from another commission
+call(m, "/commission/open", {"principal": "selftest", "request_id": rid(), "commission": "B9-A02", "text": "# Review"})
+c, r = call(m, "/review", {"principal": "selftest", "request_id": rid(), "id": Q, "verdict": "stands", "text": "Checked.",
+                           "commission": "B9-A02", "participant_id": "lead"})
+ok(c == 200, "a review from another commission", r)
+c, r = call(m, "/settle", {**P, "request_id": rid(), "id": Q, "state": "settled", "settled_by": F, "reason": "B3-A08 answers it",
+                           "scope": "as stated", "_evidence": [{"request_id": "selftest-draw-1", "kind": "closed-draw",
+                                                                "commission": "B9-A01"}]})
 ok(c == 200, "settle with settled_by", r)
 c, r = call(m, "/settle", {**P, "request_id": rid(), "id": Q, "state": "open", "reason": "new mathematics", "prompted_by": o["id"]})
 O = o["id"]
@@ -191,6 +201,8 @@ srv.shutdown(); srv.server_close()
 # ------------------------------------------------------------------ local-only first, remote later
 m2 = load(T / "b", str(T / "not-yet.git"))
 srv2 = serve(m2)
+call(m2, "/commission/open", {"principal": "selftest", "request_id": "req-selftest-open2", "commission": "B9-A01",
+                              "text": "# Selftest"})
 c, r = call(m2, "/create", {**P, "request_id": rid(), "kind": "note", "title": "Written before GitHub access",
                              "claim": "A local record.", "origin": "selftest"})
 ok(c == 200 and r["push"]["pushed"] is False, "without remote access, writes commit locally", r)
