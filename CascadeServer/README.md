@@ -12,7 +12,7 @@ The server is **`https://api.cascadelab.dev/mcp`**, a standard remote MCP endpoi
 
 | Client | How |
 | --- | --- |
-| **Claude Code** (cloud or terminal) | The repository's [`.mcp.json`](../.mcp.json) reads `CASCADE_LAB_URL` (`https://api.cascadelab.dev`) and `CASCADE_LAB_TOKEN` from the environment. In a cloud environment, set both as environment variables and allow `api.cascadelab.dev` in its network settings. Or connect with OAuth: `claude mcp add --transport http cascade-lab https://api.cascadelab.dev/mcp`, then `/mcp` to sign in. |
+| **Claude Code** (cloud or terminal) | The repository's [`.mcp.json`](../.mcp.json) reads `CASCADE_LAB_URL` (`https://api.cascadelab.dev`) and `CASCADE_LAB_TOKEN` from the environment. In a cloud environment, set both as environment variables and allow `api.cascadelab.dev` in its network settings. Or connect with OAuth: `claude mcp add --transport http Cascade_Lab https://api.cascadelab.dev/mcp`, then `/mcp` to sign in. |
 | **Claude** (claude.ai, Desktop, mobile) | Settings → Connectors → Add custom connector → URL `https://api.cascadelab.dev/mcp`. Either OAuth client option works ("Claude's published identity" or "Register automatically"). Approve on the Cascade Lab page that opens. |
 | **ChatGPT** | Settings → Apps & Connectors (developer mode where required) → create a connector → URL `https://api.cascadelab.dev/mcp`, authentication **OAuth**. Approve on the Cascade Lab page. Plans limited to read/fetch see the read-only tools, including `search`/`fetch`; plans with full MCP see everything granted. |
 | Anything else | OAuth 2.1 (discovery at `/.well-known/oauth-protected-resource/mcp`), or a bearer token from an administrator. |

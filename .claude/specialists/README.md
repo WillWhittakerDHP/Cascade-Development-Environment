@@ -18,4 +18,4 @@ Specialists review; they never resolve or adopt. A critic's "stands" plus a bank
 
 Before dispatching a specialist, the lead issues it a participant ID with `participant_issue` (for example `critic-2`). The lead then gives the specialist that ID and the commission number. The specialist files its report with `return_file` before its final message, so the report survives even if the lead has stopped.
 
-Tool names assume the research server is configured as `cascade-lab` in `.mcp.json`, which needs `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN` set in the environment. A session that reaches the server only through the claude.ai connector (`Cascade_Lab`) gives specialists no server tools (design note C-8). A specialist whose tool is missing says so and stops at that step.
+Tool names use the one server name `Cascade_Lab` (`mcp__Cascade_Lab__…`) everywhere: the claude.ai connector "Cascade Lab" produces it, and `.mcp.json` registers the server under the same name for sessions that use `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN`. Do not introduce another spelling. A specialist whose tool is missing says so and stops at that step.

@@ -130,6 +130,7 @@ The aim throughout: for every activity that matters, one clear way in.
 - **Observed:** `.claude/agents/cascade-*.md` allow only `mcp__cascade-lab__*` tools, which `.mcp.json` provides when `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN` are set. In this cloud session neither is set, and the claude.ai connector registers as `Cascade_Lab`.
 - **Affects:** a specialist dispatched here runs with no bank, Lean, memory or library tools.
 - **Remedy:** set the two variables in every cloud environment that leads use; `session-check.sh` should fail loudly when they're missing.
+- **Resolved (2026-12-04):** the server has one name, `Cascade_Lab`, in the agents' tool lists, `.mcp.json` and the claude.ai connector, so specialists get their tools either way.
 
 ## Continuity across sessions
 

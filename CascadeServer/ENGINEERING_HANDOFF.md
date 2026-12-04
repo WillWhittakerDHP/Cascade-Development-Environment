@@ -31,6 +31,7 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, 05:
 3. **Specialist tools only exist under the name `cascade-lab`.** The agents in `.claude/agents/` allow `mcp__cascade-lab__*` only.
    - Sessions using the claude.ai connector (registered as `Cascade_Lab`), or without `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN`, give them no server tools.
    - Check the cloud environment's variables, or add the connector's names to the agents' `tools:` lines.
+   - **Resolved (2026-12-04):** one name everywhere, `Cascade_Lab`. The agents allow `mcp__Cascade_Lab__*`, and `.mcp.json` registers the server as `Cascade_Lab`, so the connector and token sessions give the same tool names.
 
 ## Access
 - Admin: SSH from the Owner's Mac (`ssh cascade-lab`, as `cascadeadmin` with sudo), through Desktop Commander on the linked Mac.

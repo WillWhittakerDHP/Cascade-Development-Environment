@@ -59,11 +59,11 @@ ok("error" in st["filed"]["transcript"] and "error" in st["filed"]["commission_s
 rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "compact", "session_id": "lead1", "transcript_path": lead_t})
 ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
 ok("CASCADE STOP" in ctx and "handoff_post" in ctx and "NOT filed to the lab" in ctx, "compact notice injected", ctx[:200])
-for tool, want in (("Bash", "deny"), ("Edit", "deny"), ("Agent", "deny"), ("mcp__cascade-lab__bank_draw", "deny"),
-                   ("mcp__cascade-lab__lean_check", "deny"), ("mcp__cascade-lab__workspace_publish", "deny"),
+for tool, want in (("Bash", "deny"), ("Edit", "deny"), ("Agent", "deny"), ("mcp__Cascade_Lab__bank_draw", "deny"),
+                   ("mcp__Cascade_Lab__lean_check", "deny"), ("mcp__Cascade_Lab__workspace_publish", "deny"),
                    ("Read", None), ("Grep", None), ("TaskOutput", None), ("SendUserMessage", None),
-                   ("mcp__cascade-lab__handoff_post", None), ("mcp__Cascade_Lab__return_file", None),
-                   ("mcp__cascade-lab__commission_status", None)):
+                   ("mcp__Cascade_Lab__handoff_post", None), ("mcp__Cascade_Lab__return_file", None),
+                   ("mcp__Cascade_Lab__commission_status", None)):
     rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "transcript_path": lead_t, "tool_name": tool})
     ok(decision(o) == want, f"stopped lead: {tool} {'refused' if want else 'allowed'}", o)
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "transcript_path": lead_t, "tool_name": "Bash"})
@@ -71,7 +71,7 @@ ok("CASCADE STOP" in o["hookSpecificOutput"]["permissionDecisionReason"], "the r
 
 # 3. A specialist dispatched before the compaction keeps working (its calls carry agent_id).
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "agent_id": "a1", "agent_type": "cascade-critic",
-                 "transcript_path": lead_t, "agent_transcript_path": spec_t, "tool_name": "mcp__cascade-lab__lean_check"})
+                 "transcript_path": lead_t, "agent_transcript_path": spec_t, "tool_name": "mcp__Cascade_Lab__lean_check"})
 ok(o is None, "specialist of a stopped lead keeps working")
 
 # 4. A specialist's own compaction stops that specialist only (Owner's decision).
@@ -82,10 +82,10 @@ smk = T / "home/stopped/lead2__a7.json"
 ok(smk.exists() and json.loads(smk.read_text())["participant_id"] == "critic-2", "specialist compaction: its own marker, its id")
 ok("commission_stop" not in json.loads(smk.read_text())["filed"], "a specialist's compaction does not stop the commission")
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead2", "agent_id": "a7", "agent_type": "cascade-critic",
-                 "transcript_path": str(T / "lead2.jsonl"), "tool_name": "mcp__cascade-lab__bank_draw"})
+                 "transcript_path": str(T / "lead2.jsonl"), "tool_name": "mcp__Cascade_Lab__bank_draw"})
 ok(decision(o) == "deny", "compacted specialist: work refused")
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead2", "agent_id": "a7",
-                 "transcript_path": str(T / "lead2.jsonl"), "tool_name": "mcp__cascade-lab__return_file"})
+                 "transcript_path": str(T / "lead2.jsonl"), "tool_name": "mcp__Cascade_Lab__return_file"})
 ok(o is None, "compacted specialist: may file its return")
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead2", "transcript_path": str(T / "lead2.jsonl"), "tool_name": "Bash"})
 ok(o is None, "its lead is not stopped by the specialist's compaction")
