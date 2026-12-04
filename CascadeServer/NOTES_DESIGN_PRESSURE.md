@@ -25,7 +25,7 @@ The aim throughout: for every activity that matters, one clear way in.
   - O-1: the memory moved to its own private repository, `Cascade-Research-Memory`, and its key is only there; `Cascade` has no deploy keys.
   - O-2: the deploy guard is live and has refereed three agents' deploys.
   - O-3: e2e skips the real bank.
-  - S-3: the case-text check runs at every exit (#77, live).
+  - S-3: the case-text check ran at every exit (#77), and was then withdrawn by the Owner's ruling that case text is not protected (4 December).
   - W-4, in part: CascadeLab 1.1.1 is live, and every tool follows `active_release`.
   - `bank_close` works; batch `b3a01-bankertest-002` is closed (`withdrawn`).
 - **Designed, awaiting the Owner (#79):** L-1, L-2, L-5, S-1, S-4 and W-1, via commission records, commission-bound connections, the audit log and the resolution gate.
@@ -79,10 +79,11 @@ The aim throughout: for every activity that matters, one clear way in.
 - **Observed:** any token with `lean` can write to or retire any workspace (`core.py`, `retire_ws`: no ownership check). That's good for sharing, but a critic can retire the formalizer's workspace by mistake. Retired names are burned forever: `ws_create` reports "workspace e2e-a already exists" after retirement.
 - **Remedy:** record an owner and allow writes by the owner plus named collaborators (or by commission). Allow an un-retire. Tell the caller in the error that the name is retired.
 
-**S-3. The protected-material guard is weak and inconsistent.** [V] BLOCKS (latent)
+**S-3. The protected-material guard is weak and inconsistent.** [V] ~~BLOCKS (latent)~~ withdrawn
 - **Observed:** `PROTECTED_MARKERS` (`core.py`) are three byte strings checked only at `workspace_publish`. The memory's `/create` and `/maintain` check nothing before pushing. A narrative pasted into a `.lean` comment or a record body passes both.
 - **Today:** a count-only scan of all 276 record files found zero shared 8-word runs with the bank's 5,960 narrative strings, and no family IDs.
 - **Remedy:** the bank service exposes `contains_protected(text) → bool` (shingle match inside the bank's namespace, never returning text). Publish, the memory, and any future Library ingest call it.
+- **Withdrawn 2026-12-04:** the Owner ruled that case text is not protected ("nothing about telling a human about a thought is radioactive"). The check and `/contains_protected` are removed; the byte markers for the bank's own data files stay at `workspace_publish`.
 
 **S-4. No agent-to-agent channel.** [V] TIME
 - **Observed:** handing a draw to a critic, asking the formalizer to formalize a record, or returning a review all go through chat, files or the investigator's context.

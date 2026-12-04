@@ -1001,7 +1001,7 @@ async def commission_transcript(commission: str, session_id: str, transcript: st
                                                          "trigger": trigger, "transcript": transcript,
                                                          "transcript_gz_b64": transcript_gz_b64,
                                                          "truncated_head_chars": truncated_head_chars},
-                        write=True, leaves=False)
+                        write=True)
 
 
 # ---------------------------------------------------------------- CascadeLibrary (library.py; its own service)

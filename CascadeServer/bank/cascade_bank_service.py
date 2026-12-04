@@ -327,52 +327,6 @@ def close(body):
     return {"batch": batch, "closed": True, "outcome": outcome}
 
 
-# ------------------------------------------------------------------ protected-text check (the gateway's exits)
-# Does a text share runs of RUN consecutive words with any case narrative (original or added)? Answers yes/no and a
-# count only; never returns, logs or hints at bank text. The index is hashes of word runs, rebuilt when the ledger
-# head moves (cases are added).
-RUN, MIN_RUNS, MAX_CHECK = 10, 2, 2_000_000
-_PT = {"head": None, "runs": frozenset()}
-WORD = re.compile(r"[a-z0-9']+")
-
-
-def _runs(text):
-    w = WORD.findall(text.lower())
-    return {hash(" ".join(w[i:i + RUN])) for i in range(len(w) - RUN + 1)}
-
-
-def _narratives(collection):
-    """Exactly the case narratives (each case's `original`), not references, batch notes or other bookkeeping."""
-    return [c["original"] for c in collection.get("cases", []) if isinstance(c, dict) and isinstance(c.get("original"), str)]
-
-
-def _protected_index():
-    head = W.head(W._ledger(WD))
-    if _PT["head"] != head:
-        texts = []
-        for f in (WD / "working" / "collection.json", WD / "original" / "collection.json"):
-            try:
-                texts += _narratives(json.loads(f.read_text()))
-            except (OSError, ValueError):
-                continue
-        runs = set()
-        for t in texts:
-            runs |= _runs(t)
-        _PT.update(head=head, runs=frozenset(runs), texts=len(texts))
-    return _PT
-
-
-def contains_protected(body):
-    t = body.get("text")
-    if not isinstance(t, str):
-        raise Bad("text: required (a string)")
-    if len(t) > MAX_CHECK:
-        raise Bad(f"text: at most {MAX_CHECK} characters per check")
-    ix = _protected_index()
-    n = len(_runs(t) & ix["runs"])
-    return {"protected": n >= MIN_RUNS, "matched_runs": n, "run_words": RUN, "threshold": MIN_RUNS}
-
-
 def status():
     st = W.status(WD)
     st.pop("cases", None)
@@ -426,8 +380,7 @@ class Handler(BaseHTTPRequestHandler):
                   "/retrieve": lambda: retrieve(b), "/provenance": lambda: provenance(b),
                   "/checkpoint": lambda: {"head": W.head(W._ledger(WD))},
                   "/seal": lambda: seal(b), "/answers": lambda: answers(b), "/unseal": lambda: unseal(b),
-                  "/amend": lambda: amend(b), "/find": lambda: find(b),
-                  "/contains_protected": lambda: contains_protected(b)}
+                  "/amend": lambda: amend(b), "/find": lambda: find(b)}
         if self.path in routes:
             return self.handle_one(routes[self.path])
         self.reply(404, {"ok": False, "error": "not found"})

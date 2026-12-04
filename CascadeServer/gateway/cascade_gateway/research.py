@@ -38,12 +38,10 @@ async def _request(method, path, body=None, timeout=180):
     return int(head.split()[1]), json.loads(payload or b"{}")
 
 
-async def call(principal: C.Principal, path: str, body: dict | None = None, write=False, method="POST", leaves=True):
+async def call(principal: C.Principal, path: str, body: dict | None = None, write=False, method="POST"):
     C.require(principal, SCOPE)
     body = {k: v for k, v in (body or {}).items() if v is not None}
     if write:
-        if leaves:   # everything but transcripts (kept on the server, never pushed) leaves through the repository
-            await C.check_protected({k: v for k, v in body.items() if k != "request_id"}, "this research-memory write")
         body["principal"] = principal.name
         body["owner"] = principal.is_owner          # asserted by the gateway; callers can't set it
         body.setdefault("request_id", f"{path.strip('/').replace('/', '.')}-{uuid.uuid4().hex[:20]}")
