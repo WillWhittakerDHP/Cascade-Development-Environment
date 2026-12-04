@@ -57,9 +57,11 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, ~06
      - `mark_reviewed` needs an **Owner connection** (`connect-code --owner`, `token create … --owner`).
 
      Deploy `65 66 60`.
-  3. **#107** `server/resolution-gate` (#79 §3). `research_settle(settled)` needs `scope`, `evidence` (draw ids the gateway checks in the ledger) and a `research_review` from another commission at the current revision. A relation change reopens a settled record. Deploy `65 60`.
+  3. **#107** `server/resolution-gate` (#79 §3, **reshaped** by the Owner's choice at 06:05 UTC, after the CascadeResearch brief §7). Ordinary settlements aren't gated; they keep their grounds (scope, ledger-verified evidence, independent reviews, `examined`), and search and views show them. Only `conclusion=true` is gated: scope, a qualifying draw, and a `research_review` from another commission at the current revision. A revision withdraws a conclusion and marks an ordinary settlement `revised_since`. Deploy `65 60`.
   4. **#108** `server/request-id-docs`. The request-ID rule is on every tool. Deploy `60 65 66`.
 - All four are rebased onto `d4c646d` (after #101–#103 and #106), and every suite passes on them, including the lessons and library tests.
+- **#111** `library/assessment-claim-identity` (on `main`, not stacked): a bridge assessment names the `claim_revision` it examined (claim fields plus Lean path, revision and main theorems). Edits leave the bridge awaiting assessment; late verdicts keep the version read; legacy verdicts carry forward only if no edit followed (BRG-0001 and -0002 do). It conflicts lightly with #105 in `assessment()`. Deploy `66 60`, then check BRG-0001/2 on the server.
+- **Next (Owner's choice):** the CascadeResearch brief (migration reconciliation, the register transition, dossier retrieval, `research_expand`, a synthesis specialist, a memory restore test), after this stack is merged and deployed.
 - **Merging:** the Owner merges, in order, retargeting each PR to `main` after its parent merges. Then one deploy per merged step, `apply.sh` from `main`, and `sudo bash /opt/cascade/src/CascadeServer/tests/e2e.sh` after each. e2e opens its engineering commission `B0-A99` the first time.
 - **Tests (no server needed):**
   - `python3 CascadeServer/research/{binding,resolution,commissions}_test.py` and `selftest.py`;
