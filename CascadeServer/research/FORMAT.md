@@ -1,0 +1,166 @@
+# Cascade research records — format (adopted 2026-12-03)
+
+**Purpose.** Research memory, not research management. Records give ideas a life of their own, independent of the documents and conversations that produced them. Registers and other documents are *generated views* of the records.
+
+**Design test.** If writing a record takes more than a minute of bookkeeping, the format has failed.
+
+---
+
+## 1. Layout
+
+```
+research/                    (private mathematics repository WillWhittakerDHP/Cascade, branch research-memory)
+  FORMAT.md  this file
+  records/   one file per record: <YYYY-MM-DD>-<slug>.md
+  views/     generated on every write; never hand-edited
+```
+
+- The filename stem is the record's permanent **id**.
+- Git is the audit trail. The schema does not duplicate it.
+- The CascadeResearch service on the research server (MCP tools `research_*`, scope `memory`) is the ordinary
+  writer. It enforces this format, validates the complete set before every commit, regenerates the views and pushes.
+  Direct Git edits are possible; `research_validate` with `since` reports any that broke the rules of §7.
+
+## 2. Frontmatter
+
+```yaml
+---
+id: 2026-12-03-bearer-independent-dof
+kind: hypothesis                # §3
+grade: conjectured              # §4; omit for question/opportunity/obligation/decision
+version: 1.0.0                  # §6; or exp:<commit> for unreleased mathematics
+checked_against: [1.1.0]        # §6; later versions under which the meaning was confirmed unchanged
+state: open                     # question/hypothesis/obligation: open | settled | withdrawn
+settled_by:                     # required when state ≠ open
+author: Will                    # Will | ChatGPT | Claude (+ instance/commission)
+origin: B3-A01 return §4        # commission, conversation link, or file path
+books: [I, III]                 # optional
+concepts: [bearer, attribution] # optional, free vocabulary; aids retrieval by concept
+lean:                           # required iff grade: formal; optional evidence otherwise
+  - decl: Cascade.Organization.placement_transport
+    build: <commit or tag>
+bridge:                         # if Lean establishes a formal statement that needs interpreting to reach the claim
+relations:                      # §5
+  - motivates: 2026-12-04-state-orthogonality-question
+migrated: false                 # §9
+---
+```
+
+**Body.** A `# Title` line, then the claim, question, opportunity or decision, in a few sentences, precise enough to be wrong. Discussion is optional and comes after it. Link to sources rather than paraphrasing them.
+
+## 3. Kinds (eight)
+
+| kind | what it is |
+|---|---|
+| `question` | Something we want to understand. |
+| `hypothesis` | A claim we suspect and intend to test. |
+| `finding` | A result: positive, negative or obstructive. A counterexample is a finding that `refutes`. |
+| `objection` | A criticism of a construction, definition or argument. |
+| `opportunity` | A direction in which the mathematics might become richer. It demands neither an answer nor a discharge, and it can outlive the hypothesis that suggested it. |
+| `obligation` | Something on which the standing mathematics depends. |
+| `decision` | A deliberate adoption, rejection or adjudication by Will. |
+| `note` | Anything else worth remembering. |
+
+When unsure, use `note`.
+
+## 4. Grades: the kind of warrant
+
+A grade records what kind of warrant a claim has. It does not measure how important the idea is: a `remarked` insight can matter more than fifty `formal` findings.
+
+| grade | meaning |
+|---|---|
+| `formal` | The claim **as stated** is established by the referenced Lean declarations at the named build, subject to their assumptions. |
+| `argued` | A written proof or argument exists. This includes claims whose Lean support establishes a formal statement but needs a `bridge` (an adequacy interpretation) to reach the claim as stated. |
+| `conjectured` | Believed for stated reasons; not yet argued. |
+| `remarked` | Said in passing; kept because it might matter. |
+
+- **A grade is never raised in place.** To strengthen a claim, write a new record at the higher grade that `supports` or `answers` the old one.
+- **Agents default low.** An agent writing during an investigation uses `remarked` or `conjectured` unless it attaches Lean that meets the `formal` test above, or a complete argument.
+
+## 5. Relations
+
+| relation | meaning |
+|---|---|
+| `motivates` | This record gave rise to the target. |
+| `supports` | This record gives evidence for the target. |
+| `refutes` | This record shows the target is false or fails. |
+| `answers` | This record answers or discharges the target. |
+| `objects_to` | This record criticizes the target. |
+| `refines` | This record is a sharper version of the target. |
+| `supersedes` | This record replaces the target. |
+| `depends_on` | This record needs the target to hold. |
+
+- `relates` is the untyped fallback.
+- Each relation is stated once, on the record that makes it. Views compute the inverses.
+- **Adding** a relation to an existing record is always allowed, because a newly seen connection is itself a discovery.
+- **Removing** a relation or changing its type is a substantive change. The commit message has to say why.
+
+## 6. Versions
+
+- `version` is the vocabulary the record's terms mean in. It is never edited.
+- A version difference does not make a record stale. A new record is written only when the **meaning, warrant or interpretation materially changes**, not when Cascade's version number changes.
+- **`checked_against`** is how a record survives a version change without being restated. When someone confirms that a record still means the same thing under a later version, they add that version to the list. This is editorial maintenance (§7).
+- The **cross-version report** sorts records pinned to earlier versions into two groups: *checked* (they list the current version) and *unchecked* (nobody has looked). Without the checked/unchecked split, "version difference ≠ staleness" quietly turns into "nothing is ever re-examined."
+- `exp:<commit>` pins research done against mathematics that hasn't been released. Once that mathematics enters a release, the record can be checked against the release in the usual way.
+
+## 7. What changes and what doesn't
+
+| Preserved | Maintained editorially |
+|---|---|
+| id | books, concepts |
+| original substantive claim | origin / source references |
+| grade | attribution corrections |
+| version | added relations |
+| intellectual provenance | `checked_against` |
+| | state and `settled_by` (§8) |
+
+Anything that changes the substance of a claim becomes a new record.
+
+## 8. Settlement
+
+- Moving `state` away from `open` requires `settled_by`. That's often a `decision`, so settling stays a deliberate act.
+- **Reopening** is allowed. Set `state: open`, keep the old `settled_by` in git history, and add a relation from whatever prompted the reopening.
+- Nothing is settled automatically. Views can suggest candidates; they never apply them.
+
+## 9. Migration of existing research
+
+Reviewed migration by an agent is allowed. It is not required before the system is usable.
+
+- **Copy, don't interpret.** Original wording, identifiers, attribution and provenance are copied verbatim. `origin` points at the source document.
+- **Assigning kind and grade *is* interpretation.** The agent assigns them conservatively, never above `conjectured` unless the source itself cites Lean or a complete argument, and it records any uncertainty in the body.
+- **`migrated: true`** marks the record until Will reviews it and clears the flag. Migrated records show up in every view, marked as unreviewed.
+- The existing register stays authoritative until the generated views demonstrably preserve its contents.
+- The first full Book phase is when the new system gets evaluated against the old register. It isn't a waiting period.
+
+## 10. Generated views
+
+| view | purpose |
+|---|---|
+| Register by Book | All research for a Book, by kind, filterable by state. |
+| Findings by Book | What we have learned, including negative results. |
+| Opportunities | Promising directions, open-ended by design. |
+| Objections | Criticisms, limitations and challenges, and what (if anything) answered them. |
+| Concept dossier | Every record touching a concept (by `concepts` and full text), across kinds and versions, with version flags. |
+| History of a record | Its relation graph in both directions, in date order. |
+| Author view | Individual contributions and what later became of them. |
+| Cross-version report | Checked versus unchecked records from earlier versions. |
+| Settlement candidates | Open records that something now `answers` or `refutes`. |
+
+## 11. Validation (over the complete record set, before every commit)
+
+- Required fields are present, and enum values are valid.
+- Ids are unique and match their filenames.
+- Every referenced id exists, including records created in the same commit.
+- `formal` ⇒ `lean` is present. `bridge` present ⇒ grade ≠ `formal`.
+- `state ≠ open` ⇒ `settled_by` exists.
+- No change to id, claim body, grade or version relative to the previous commit. Removed or retyped relations are flagged for a commit-message reason.
+
+## 12. Excluded
+
+- Assigned investigators, priorities, resolution criteria and lifecycle stages.
+- Required tags.
+- Any database.
+
+## 13. The MCP
+
+The MCP tools are a thin authenticated layer over these files, so ChatGPT and Claude have the same access. Its main operation returns **the research bearing on a concept**: a source-linked set of records with their version and migration flags, so an agent never has to load a whole register. Those flags must travel with every result. Retrieval that hides them would bring back the problem §6 exists to solve.

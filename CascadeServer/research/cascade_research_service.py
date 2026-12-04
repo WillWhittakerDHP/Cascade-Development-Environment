@@ -1,0 +1,1040 @@
+#!/usr/bin/env python3
+"""CascadeResearch — Cascade's research memory.
+
+Runs as cascade-research, sole owner of the record repository (/srv/cascade-research/repo) and its GitHub key.
+Listens on a Unix socket that only the gateway's group can open; it has no TCP listener. The gateway passes the
+authenticated principal's name with each request.
+
+The memory is a set of Markdown records with YAML frontmatter under research/records/ in a Git checkout of the
+private mathematics repository (branch CASCADE_RESEARCH_BRANCH). Git is the audit trail; this service is the
+writer that enforces the record format (research/FORMAT.md): kinds, grades, relations, version pinning, what may
+change and what may not. Every write validates the COMPLETE record set before committing, regenerates the views
+under research/views/, commits, and pushes when a remote is configured. A write that would leave the set invalid
+is rolled back and refused.
+
+Writes are idempotent by request id (journal in requests/). Requests are serialized: one writer.
+
+Endpoints (JSON over HTTP/1.1 on the socket): GET /status, /schema; POST /search, /get, /on, /history, /view,
+/validate, /create, /relate, /maintain, /settle, /sync.
+
+    cascade_research_service.py            serve
+    cascade_research_service.py init       create or clone the record repository (deploy step)
+    cascade_research_service.py validate   validate the record set (exit 1 on errors)
+"""
+from __future__ import annotations
+
+import datetime as dt, hashlib, json, os, re, socketserver, subprocess, sys, threading, time, traceback
+from http.server import BaseHTTPRequestHandler
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import yaml
+
+ROOT = Path(os.environ.get("CASCADE_RESEARCH_ROOT", "/srv/cascade-research"))
+REPO, REQ, SECRETS = ROOT / "repo", ROOT / "requests", ROOT / "secrets"
+SOCK = os.environ.get("CASCADE_RESEARCH_SOCKET", "/run/cascade-research/research.sock")
+REMOTE = os.environ.get("CASCADE_RESEARCH_REMOTE", "")          # e.g. git@github.com:Owner/Cascade.git; empty: local
+BRANCH = os.environ.get("CASCADE_RESEARCH_BRANCH", "research-memory")
+BASE = os.environ.get("CASCADE_RESEARCH_BASE", "main")
+VERSIONS_JSON = Path(os.environ.get("CASCADE_VERSIONS_JSON", "/opt/cascade/src/VERSIONS.json"))
+FORMAT_SRC = Path(os.environ.get("CASCADE_RESEARCH_FORMAT", Path(__file__).with_name("FORMAT.md")))
+RECS = "research/records"
+VIEWS = "research/views"
+
+# ----------------------------------------------------------------------------------------------- schema
+KINDS = ("question", "hypothesis", "finding", "objection", "opportunity", "obligation", "decision", "note")
+GRADED = {"hypothesis", "finding", "objection", "note"}           # carry a grade (kind of warrant)
+STATEFUL = {"question", "hypothesis", "obligation"}               # carry a state
+GRADES = ("formal", "argued", "conjectured", "remarked")
+STATES = ("open", "settled", "withdrawn")
+RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refines", "supersedes", "depends_on",
+             "relates")
+FIELDS = ("id", "kind", "grade", "version", "checked_against", "state", "settled_by", "author", "origin", "books",
+          "concepts", "lean", "bridge", "relations", "migrated")
+PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge")  # plus the body (title + claim)
+ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
+REQ_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$")
+VERSION_RE = re.compile(r"^(?:\d+\.\d+\.\d+|exp:[0-9a-f]{7,40}|Gen\d+|[K-N](?:-r\d+)?)$")
+BOOK_RE = re.compile(r"^(?:[IVX]{1,6}|[A-Za-z][A-Za-z0-9 ._-]{0,39})$")
+CONCEPT_RE = re.compile(r"^[a-z0-9][a-z0-9 ._-]{0,59}$")
+DECL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_'.!?₀-₉]*$")
+PLURAL = {"hypothesis": "Hypotheses", "opportunity": "Opportunities"}
+TZ = os.environ.get("CASCADE_RESEARCH_TZ", "America/New_York")   # record dates are the Owner's calendar dates
+LOCK = threading.Lock()
+
+
+class Bad(Exception):
+    code = 400
+
+
+class Conflict(Bad):
+    code = 409
+
+
+class Missing(Bad):
+    code = 404
+
+
+def now():
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def canon(x):
+    return json.dumps(x, sort_keys=True, separators=(",", ":"), default=str)
+
+
+def atomic(path: Path, data: str):
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w") as f:
+        f.write(data); f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, path)
+
+
+def versions():
+    try:
+        c = json.loads(VERSIONS_JSON.read_text())["cascade"]
+        return c.get("active_release", ""), list(c.get("releases", []))
+    except (OSError, ValueError, KeyError):
+        return "", []
+
+
+# ---------------------------------------------------------------------------------------------- records
+
+def parse(text: str, name: str = "?"):
+    if not text.startswith("---\n"):
+        raise Bad(f"{name}: record must begin with a '---' frontmatter line")
+    end = text.find("\n---\n", 4)
+    if end < 0:
+        raise Bad(f"{name}: frontmatter is not closed with '---'")
+    try:
+        fm = yaml.safe_load(text[4:end]) or {}
+    except yaml.YAMLError as e:
+        raise Bad(f"{name}: frontmatter is not valid YAML ({str(e).splitlines()[0]})")
+    if not isinstance(fm, dict):
+        raise Bad(f"{name}: frontmatter must be a mapping")
+    return fm, text[end + 5:].lstrip("\n")
+
+
+def render(fm: dict, body: str) -> str:
+    out = {k: fm[k] for k in FIELDS if k in fm and fm[k] not in (None, [], "")}
+    if fm.get("migrated") is False:
+        out.pop("migrated", None)
+    head = yaml.safe_dump(out, sort_keys=False, allow_unicode=True, default_flow_style=None, width=110)
+    return f"---\n{head}---\n\n{body.strip()}\n"
+
+
+def title_of(body: str) -> str:
+    first = body.strip().splitlines()[0] if body.strip() else ""
+    return first[2:].strip() if first.startswith("# ") else ""
+
+
+def load_all():
+    recs, errors = {}, []
+    d = REPO / RECS
+    for p in sorted(d.glob("*.md")) if d.is_dir() else []:
+        try:
+            fm, body = parse(p.read_text(), p.name)
+        except Bad as e:
+            errors.append(str(e)); continue
+        recs[p.stem] = {"fm": fm, "body": body, "file": f"{RECS}/{p.name}"}
+    return recs, errors
+
+
+def rels(fm):
+    out = []
+    for item in fm.get("relations") or []:
+        if isinstance(item, dict):
+            ks = [k for k in item if k != "note"]
+            if len(ks) == 1:
+                out.append((ks[0], item[ks[0]], item.get("note")))
+                continue
+        out.append((None, item, None))
+    return out
+
+
+def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[str]:
+    e = []
+    add = lambda m: e.append(f"{rid}: {m}")  # noqa: E731
+    unknown = set(fm) - set(FIELDS)
+    if unknown:
+        add(f"unknown fields {sorted(unknown)}")
+    if fm.get("id") != rid:
+        add("id does not match the filename")
+    if not ID_RE.match(rid) or len(rid) > 90:
+        add("id must be YYYY-MM-DD-slug (lowercase letters, digits, hyphens)")
+    k = fm.get("kind")
+    if k not in KINDS:
+        add(f"kind must be one of {KINDS}")
+    g = fm.get("grade")
+    if k in GRADED:
+        if g not in GRADES:
+            add(f"kind {k} needs a grade from {GRADES}")
+    elif g is not None:
+        add(f"kind {k} carries no grade")
+    v = fm.get("version")
+    if not isinstance(v, str) or not VERSION_RE.match(v):
+        add("version is required: a release (1.0.0), a historical identity (L, M, N, N-r2) or exp:<commit>")
+    ca = fm.get("checked_against") or []
+    if not isinstance(ca, list) or not all(isinstance(x, str) and VERSION_RE.match(x) for x in ca):
+        add("checked_against must be a list of versions")
+    st, sb = fm.get("state"), fm.get("settled_by")
+    if k in STATEFUL:
+        if st not in STATES:
+            add(f"kind {k} needs a state from {STATES}")
+        elif st != "open":
+            if not isinstance(sb, str) or sb not in ids:
+                add(f"state {st} needs settled_by naming an existing record")
+        elif sb:
+            add("an open record has no settled_by")
+    elif st is not None or sb is not None:
+        add(f"kind {k} carries no state")
+    if not isinstance(fm.get("author"), str) or not fm["author"].strip():
+        add("author is required")
+    if not isinstance(fm.get("origin"), str) or not fm["origin"].strip():
+        add("origin is required (commission, conversation link, or file path)")
+    for f, rx in (("books", BOOK_RE), ("concepts", CONCEPT_RE)):
+        x = fm.get(f) or []
+        if not isinstance(x, list) or not all(isinstance(y, str) and rx.match(y) for y in x):
+            add(f"{f} must be a list of short labels" + (" (lowercase)" if f == "concepts" else ""))
+    lean = fm.get("lean") or []
+    if not isinstance(lean, list) or not all(isinstance(x, dict) and isinstance(x.get("decl"), str)
+                                             and DECL_RE.match(x["decl"]) and isinstance(x.get("build"), str)
+                                             and x["build"].strip() for x in lean):
+        add("lean must be a list of {decl: Name, build: <commit, tag or build id>}")
+    if g == "formal" and not lean:
+        add("grade formal requires lean declarations")
+    if fm.get("bridge") and g == "formal":
+        add("a record that needs a bridge is not formal: the claim as stated is argued (Lean attached as evidence)")
+    if fm.get("bridge") is not None and not isinstance(fm.get("bridge"), str):
+        add("bridge must be text")
+    if "migrated" in fm and not isinstance(fm["migrated"], bool):
+        add("migrated must be true or false")
+    if not isinstance(fm.get("relations") or [], list):
+        add("relations must be a list")
+    for r, t, note in rels(fm):
+        if r not in RELATIONS:
+            add(f"relation must be one of {RELATIONS} (got {r!r})")
+        elif t not in ids:
+            add(f"{r} → {t!r}: no such record")
+        elif t == rid:
+            add(f"{r} → itself")
+        if note is not None and not isinstance(note, str):
+            add("relation note must be text")
+    if not title_of(body):
+        add("body must begin with a '# Title' line")
+    if len(body) > 60_000:
+        add("body longer than 60k characters: link to sources instead")
+    return e
+
+
+def validate_all(recs=None, parse_errors=None):
+    if recs is None:
+        recs, parse_errors = load_all()
+    active, _ = versions()
+    ids = set(recs)
+    errs = list(parse_errors or [])
+    for rid, r in recs.items():
+        errs += check_record(rid, r["fm"], r["body"], ids, active)
+    return errs
+
+
+# -------------------------------------------------------------------------------------------------- git
+
+def git(*args, check=True, input=None):
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(ROOT), "GIT_TERMINAL_PROMPT": "0", "LC_ALL": "C.UTF-8"}
+    key = SECRETS / "github-key"
+    if key.exists():
+        env["GIT_SSH_COMMAND"] = (f"ssh -i {key} -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "
+                                  f"-o UserKnownHostsFile={SECRETS}/known_hosts -o BatchMode=yes")
+    p = subprocess.run(["git", "-C", str(REPO), "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
+                        "-c", "commit.gpgsign=false", *args], env=env, input=input, capture_output=True, text=True,
+                       timeout=300)
+    if check and p.returncode:
+        raise Bad(f"git {args[0]} failed: {(p.stderr or p.stdout).strip()[-500:]}")
+    return p
+
+
+def head():
+    p = git("rev-parse", "HEAD", check=False)
+    return p.stdout.strip() if p.returncode == 0 else None
+
+
+PUSH_STATE = ROOT / "push-state.json"
+
+
+def note_push(res):
+    atomic(PUSH_STATE, json.dumps(dict(res, at=now())))
+
+
+def remote_sync(push=True):
+    """Fetch, put local commits on top of the remote branch (or the base branch, the first time), push."""
+    if not REMOTE:
+        return {"remote": None, "pushed": False, "why": "no remote configured (records are local to this server)"}
+    f = git("fetch", "-q", "origin", f"+refs/heads/{BRANCH}:refs/remotes/origin/{BRANCH}", check=False)
+    on_remote = f.returncode == 0
+    if not on_remote:
+        b = git("fetch", "-q", "origin", f"+refs/heads/{BASE}:refs/remotes/origin/{BASE}", check=False)
+        if b.returncode:
+            res = {"remote": REMOTE, "pushed": False, "why": "remote unreachable: " + (b.stderr or "").strip()[-300:]}
+            note_push(res); return res
+    upstream = f"origin/{BRANCH}" if on_remote else f"origin/{BASE}"
+    base_ok = git("merge-base", "--is-ancestor", upstream, "HEAD", check=False).returncode == 0
+    if not base_ok:
+        if git("merge-base", "--is-ancestor", "HEAD", upstream, check=False).returncode == 0:
+            git("reset", "-q", "--hard", upstream)              # nothing local: fast-forward
+        else:
+            shared = git("merge-base", "HEAD", upstream, check=False).returncode == 0
+            r = git("rebase", "-q", upstream, check=False) if shared else \
+                git("rebase", "-q", "--root", "--onto", upstream, check=False)
+            if r.returncode:
+                git("rebase", "--abort", check=False)
+                res = {"remote": REMOTE, "pushed": False, "why": "local records conflict with the remote branch; "
+                       "nothing was changed (Owner action: reconcile research-memory by hand)"}
+                note_push(res); return res
+    errs = validate_all()
+    if errs:
+        res = {"remote": REMOTE, "pushed": False, "why": "record set invalid after sync; not pushed",
+               "errors": errs[:30]}
+        note_push(res); return res
+    if not push:
+        return {"remote": REMOTE, "pushed": False, "why": "push not requested"}
+    p = git("push", "-q", "origin", f"HEAD:refs/heads/{BRANCH}", check=False)
+    res = {"remote": REMOTE, "branch": BRANCH, "pushed": p.returncode == 0, "head": head(),
+           **({} if p.returncode == 0 else {"why": (p.stderr or "").strip()[-400:]})}
+    note_push(res)
+    return res
+
+
+def init_repo():
+    """Deploy-time: clone the research branch (or the base branch, then branch from it), or start local-only."""
+    ROOT.mkdir(exist_ok=True); REQ.mkdir(exist_ok=True)
+    if (REPO / ".git").exists():
+        print(f"repository present at {head()}"); return
+    REPO.mkdir(exist_ok=True)
+    git("init", "-q", "-b", BRANCH)
+    git("config", "user.name", "CascadeResearch"); git("config", "user.email", "cascade-research@localhost")
+    if REMOTE:
+        git("remote", "add", "origin", REMOTE)
+        for ref in (BRANCH, BASE):
+            if git("fetch", "-q", "origin", f"+refs/heads/{ref}:refs/remotes/origin/{ref}",
+                   check=False).returncode == 0:
+                git("reset", "-q", "--hard", f"origin/{ref}")
+                print(f"started from origin/{ref}")
+                break
+        else:
+            print("remote not reachable yet: starting local-only; `sync` will place the records on the remote later")
+    ensure_skeleton()
+
+
+def ensure_skeleton():
+    changed = False
+    (REPO / RECS).mkdir(parents=True, exist_ok=True)
+    keep = REPO / RECS / ".gitkeep"
+    if not keep.exists():
+        keep.write_text(""); changed = True
+    fmt = REPO / "research/FORMAT.md"
+    if FORMAT_SRC.exists() and (not fmt.exists() or fmt.read_text() != FORMAT_SRC.read_text()):
+        fmt.write_text(FORMAT_SRC.read_text()); changed = True
+    if changed or head() is None:
+        regenerate_views()
+        git("add", "-A", "research")
+        if git("diff", "--cached", "--quiet", check=False).returncode or head() is None:
+            git("commit", "-q", "--allow-empty", "-m", "CascadeResearch: record format and empty record set")
+
+
+# ------------------------------------------------------------------------------------------------ views
+
+def flag(fm, active):
+    v = fm.get("version", "")
+    if str(v).startswith("exp:"):
+        return "experimental"
+    if v == active:
+        return "current"
+    return "checked" if active in (fm.get("checked_against") or []) else "unchecked"
+
+
+def summary(rid, r, active, inbound=None):
+    fm = r["fm"]
+    s = {"id": rid, "title": title_of(r["body"]), "kind": fm.get("kind"), "grade": fm.get("grade"),
+         "state": fm.get("state"), "version": fm.get("version"), "version_flag": flag(fm, active),
+         "author": fm.get("author"), "books": fm.get("books") or [], "concepts": fm.get("concepts") or [],
+         "file": r["file"]}
+    if fm.get("migrated"):
+        s["migrated_unreviewed"] = True
+    if inbound is not None:
+        s["inbound"] = inbound
+    return s
+
+
+def inbound_index(recs):
+    inn = {}
+    for rid, r in recs.items():
+        for rel, t, note in rels(r["fm"]):
+            inn.setdefault(t, []).append({"from": rid, "relation": rel, **({"note": note} if note else {})})
+    return inn
+
+
+def _line(rid, r, active):
+    fm = r["fm"]
+    bits = [fm.get("kind", "?")]
+    if fm.get("grade"):
+        bits.append(fm["grade"])
+    if fm.get("state"):
+        bits.append(fm["state"])
+    v = flag(fm, active)
+    if v != "current":
+        bits.append(f"{fm.get('version')} · {v}")
+    if fm.get("migrated"):
+        bits.append("migrated · unreviewed")
+    return f"- [{title_of(r['body'])}](../records/{rid}.md) — {', '.join(bits)}"
+
+
+def _books(recs):
+    order = {b: i for i, b in enumerate(["I", "II", "III", "IV", "V", "VI", "VII", "VIII"])}
+    bs = {b for r in recs.values() for b in (r["fm"].get("books") or [])}
+    return sorted(bs, key=lambda b: (order.get(b, 99), b))
+
+
+def view(name, recs=None, book=None, author=None, concept=None, record=None):
+    if recs is None:
+        recs, _ = load_all()
+    active, _ = versions()
+    hdr = f"<!-- generated by CascadeResearch from research/records; do not edit (active release {active}) -->\n"
+    sel = lambda pred: [(k, recs[k]) for k in sorted(recs, key=lambda x: x) if pred(recs[k]["fm"])]  # noqa: E731
+    inb = inbound_index(recs)
+    if name == "register":
+        out = [hdr, f"# Research register — Book {book}\n" if book else "# Research register — all records\n"]
+        for k in KINDS:
+            rows = sel(lambda f: f.get("kind") == k and (not book or book in (f.get("books") or [])))
+            if rows:
+                out.append(f"\n## {PLURAL.get(k, k.capitalize() + 's')} ({len(rows)})\n")
+                out += [_line(i, r, active) for i, r in rows]
+        return "\n".join(out) + "\n"
+    if name in ("findings", "opportunities", "objections"):
+        k = name[:-1] if name != "opportunities" else "opportunity"
+        out = [hdr, f"# {name.capitalize()}\n"]
+        books = [book] if book else _books(recs) + [None]
+        for b in books:
+            rows = sel(lambda f: f.get("kind") == k and ((b in (f.get("books") or [])) if b else not f.get("books")))
+            if not rows:
+                continue
+            out.append(f"\n## {'Book ' + b if b else 'No book'}\n")
+            for i, r in rows:
+                out.append(_line(i, r, active))
+                if name == "objections":
+                    ans = [x for x in inb.get(i, []) if x["relation"] in ("answers", "refutes")]
+                    out += [f"  - {x['relation']} by [{x['from']}](../records/{x['from']}.md)" for x in ans] or \
+                           ["  - (unanswered)"]
+        return "\n".join(out) + "\n"
+    if name == "cross-version":
+        rows = sel(lambda f: f.get("version") != active)
+        out = [hdr, f"# Cross-version report (active release {active})\n",
+               "A version difference is not staleness. *Checked* records list the active release in "
+               "`checked_against`; *unchecked* ones have not been looked at under it.\n"]
+        for fl in ("unchecked", "checked", "experimental"):
+            part = [(i, r) for i, r in rows if flag(r["fm"], active) == fl]
+            if part:
+                out.append(f"\n## {fl.capitalize()} ({len(part)})\n")
+                out += [_line(i, r, active) for i, r in part]
+        return "\n".join(out) + "\n"
+    if name == "settlement-candidates":
+        out = [hdr, "# Settlement candidates\n", "Open records that something now answers or refutes. "
+               "Settling is a deliberate act (`settle`); this view only suggests.\n"]
+        for i, r in sel(lambda f: f.get("state") == "open"):
+            hits = [x for x in inb.get(i, []) if x["relation"] in ("answers", "refutes")]
+            if hits:
+                out.append(_line(i, r, active))
+                out += [f"  - {x['relation']} by [{x['from']}](../records/{x['from']}.md)" for x in hits]
+        return "\n".join(out) + "\n"
+    if name == "author":
+        if not author:
+            raise Bad("author view needs author")
+        out = [hdr, f"# Contributions — {author}\n"]
+        for i, r in sel(lambda f: str(f.get("author", "")).lower().startswith(author.lower())):
+            out.append(_line(i, r, active))
+            out += [f"  - {x['relation']} by [{x['from']}](../records/{x['from']}.md)" for x in inb.get(i, [])]
+        return "\n".join(out) + "\n"
+    if name == "concept":
+        d = on(concept or "", recs=recs, limit=500)
+        out = [hdr, f"# Concept dossier — {concept}\n"]
+        for k, items in d["by_kind"].items():
+            out.append(f"\n## {PLURAL.get(k, k.capitalize() + 's')}\n")
+            out += [_line(x["id"], recs[x["id"]], active) for x in items]
+        return "\n".join(out) + "\n"
+    if name == "history":
+        h = history(record or "", recs=recs)
+        out = [hdr, f"# History — {record}\n"]
+        for n in h["nodes"]:
+            out.append(_line(n["id"], recs[n["id"]], active))
+        out.append("\n## Relations\n")
+        out += [f"- {e['from']} —{e['relation']}→ {e['to']}" for e in h["edges"]]
+        return "\n".join(out) + "\n"
+    raise Bad("view must be one of register, findings, opportunities, objections, cross-version, "
+              "settlement-candidates, author, concept, history")
+
+
+def regenerate_views(recs=None):
+    if recs is None:
+        recs, _ = load_all()
+    d = REPO / VIEWS
+    d.mkdir(parents=True, exist_ok=True)
+    want = {"register.md": view("register", recs)}
+    for b in _books(recs):
+        want[f"register-book-{b}.md"] = view("register", recs, book=b)
+    for n in ("findings", "opportunities", "objections", "cross-version", "settlement-candidates"):
+        want[f"{n}.md"] = view(n, recs)
+    for p in d.glob("*.md"):
+        if p.name not in want:
+            p.unlink()
+    for n, t in want.items():
+        if not (d / n).exists() or (d / n).read_text() != t:
+            (d / n).write_text(t)
+
+
+# ------------------------------------------------------------------------------------------------ reads
+
+def tokens(s):
+    return [t for t in re.findall(r"[a-z0-9][a-z0-9'_-]*", s.lower()) if len(t) > 1]
+
+
+def match(rid, r, f):
+    fm = r["fm"]
+    for k in ("kind", "grade", "state", "version"):
+        if f.get(k) and fm.get(k) != f[k]:
+            return False
+    if f.get("book") and f["book"] not in (fm.get("books") or []):
+        return False
+    if f.get("concept") and f["concept"].lower() not in [c.lower() for c in fm.get("concepts") or []]:
+        return False
+    if f.get("author") and not str(fm.get("author", "")).lower().startswith(f["author"].lower()):
+        return False
+    if f.get("migrated") is not None and bool(fm.get("migrated")) != f["migrated"]:
+        return False
+    return True
+
+
+def search(b, recs=None):
+    if recs is None:
+        recs, _ = load_all()
+    active, _ = versions()
+    q = b.get("query") or ""
+    if not isinstance(q, str) or len(q) > 500:
+        raise Bad("query must be text up to 500 characters")
+    limit = b.get("limit", 20)
+    if not isinstance(limit, int) or not 1 <= limit <= 200:
+        raise Bad("limit must be 1..200")
+    qt = tokens(q)
+    phrase = q.lower().strip()
+    hits = []
+    for rid, r in recs.items():
+        if not match(rid, r, b):
+            continue
+        fm, body = r["fm"], r["body"]
+        if not qt:
+            hits.append((0, rid)); continue
+        title, text = title_of(body).lower(), body.lower()
+        cons = " ".join(fm.get("concepts") or []).lower()
+        sc = 0.0
+        for t in qt:
+            sc += 5 * (t in cons.split() or any(t in c.split() for c in fm.get("concepts") or [])) \
+                + 3 * (t in title) + min(text.count(t), 5) + 2 * (t in rid)
+        if phrase and len(qt) > 1 and phrase in text:
+            sc += 6
+        if all(t in text or t in cons for t in qt):
+            sc += 4
+        if sc > 0:
+            hits.append((sc, rid))
+    hits.sort(key=lambda x: (-x[0], x[1]))
+    out = []
+    for sc, rid in hits[:limit]:
+        s = summary(rid, recs[rid], active)
+        if qt:
+            s["score"] = round(sc, 1)
+            s["excerpt"] = excerpt(recs[rid]["body"], qt)
+        out.append(s)
+    return {"active_release": active, "count": len(hits), "results": out}
+
+
+def excerpt(body, qt, n=320):
+    text = " ".join(body.split())
+    low = text.lower()
+    pos = min([low.find(t) for t in qt if low.find(t) >= 0] or [0])
+    start = max(0, pos - 80)
+    return ("…" if start else "") + text[start:start + n] + ("…" if start + n < len(text) else "")
+
+
+def get(b, recs=None):
+    if recs is None:
+        recs, _ = load_all()
+    rid = b.get("id", "")
+    if rid not in recs:
+        raise Missing(f"no record {rid!r}")
+    active, _ = versions()
+    r = recs[rid]
+    return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, [])), "frontmatter": r["fm"],
+                       "body": r["body"]}, "active_release": active,
+            "note": "version_flag 'unchecked' means nobody has confirmed this record's meaning under the active "
+                    "release; read its terms in its own version's vocabulary."}
+
+
+def on(concept, recs=None, limit=60):
+    """Everything bearing on a concept: tagged records first, then full-text matches, grouped by kind."""
+    if recs is None:
+        recs, _ = load_all()
+    if not isinstance(concept, str) or not concept.strip() or len(concept) > 100:
+        raise Bad("concept is required (up to 100 characters)")
+    active, _ = versions()
+    c = concept.lower().strip()
+    tagged = [i for i, r in recs.items() if c in [x.lower() for x in r["fm"].get("concepts") or []]]
+    found = search({"query": concept, "limit": 200}, recs)["results"]
+    ids = tagged + [x["id"] for x in found if x["id"] not in tagged]
+    ids = ids[:limit]
+    by_kind = {}
+    for i in ids:
+        s = summary(i, recs[i], active)
+        s["matched_by"] = "concept" if i in tagged else "text"
+        by_kind.setdefault(s["kind"], []).append(s)
+    order = {k: n for n, k in enumerate(KINDS)}
+    return {"concept": concept, "active_release": active, "count": len(ids),
+            "by_kind": dict(sorted(by_kind.items(), key=lambda kv: order.get(kv[0], 99))),
+            "note": "Every result carries its version and version_flag; unchecked records predate the active "
+                    "release and have not been confirmed under it. Migrated records are marked until reviewed."}
+
+
+def history(rid, recs=None, depth=2):
+    if recs is None:
+        recs, _ = load_all()
+    if rid not in recs:
+        raise Missing(f"no record {rid!r}")
+    if not isinstance(depth, int) or not 1 <= depth <= 4:
+        raise Bad("depth must be 1..4")
+    active, _ = versions()
+    inn = inbound_index(recs)
+    seen, frontier, edges = {rid}, [rid], set()
+    for _ in range(depth):
+        nxt = []
+        for n in frontier:
+            for rel, t, _note in rels(recs[n]["fm"]):
+                if t in recs:
+                    edges.add((n, rel, t))
+                    if t not in seen:
+                        seen.add(t); nxt.append(t)
+            for x in inn.get(n, []):
+                edges.add((x["from"], x["relation"], n))
+                if x["from"] not in seen:
+                    seen.add(x["from"]); nxt.append(x["from"])
+        frontier = nxt
+    nodes = [summary(i, recs[i], active) for i in sorted(seen)]       # ids begin with their date
+    return {"record": rid, "nodes": nodes, "edges": [{"from": a, "relation": r, "to": c} for a, r, c in sorted(edges)]}
+
+
+def status():
+    recs, perr = load_all()
+    active, releases = versions()
+    errs = validate_all(recs, perr)
+    counts = {}
+    for r in recs.values():
+        counts[r["fm"].get("kind", "?")] = counts.get(r["fm"].get("kind", "?"), 0) + 1
+    ps = json.loads(PUSH_STATE.read_text()) if PUSH_STATE.exists() else None
+    ahead = None
+    if REMOTE and git("rev-parse", "--verify", "-q", f"origin/{BRANCH}", check=False).returncode == 0:
+        ahead = int(git("rev-list", "--count", f"origin/{BRANCH}..HEAD").stdout.strip() or 0)
+    return {"service": "cascade-research", "head": head(), "branch": BRANCH, "remote": REMOTE or None,
+            "unpushed_commits": ahead, "last_push": ps, "records": len(recs), "by_kind": counts,
+            "migrated_unreviewed": sum(bool(r["fm"].get("migrated")) for r in recs.values()),
+            "active_release": active, "valid": not errs, "errors": errs[:30]}
+
+
+def schema():
+    return {"format": "research/FORMAT.md in the record repository", "kinds": KINDS,
+            "graded_kinds": sorted(GRADED), "stateful_kinds": sorted(STATEFUL), "grades": GRADES,
+            "states": STATES, "relations": RELATIONS, "preserved": list(PRESERVED) + ["body (title and claim)"],
+            "maintained": ["books", "concepts", "origin", "author", "checked_against", "migrated → false",
+                           "added relations", "state/settled_by via settle"],
+            "rules": [
+                "A grade records the kind of warrant, not importance. It is never raised in place: write a new record "
+                "at the higher grade that supports or answers the old one.",
+                "formal: the claim AS STATED is established by the referenced Lean declarations at the named build, "
+                "subject to their assumptions. If an interpretation is needed to reach the claim, record it as "
+                "`bridge` and grade the record argued.",
+                "Agents writing during an investigation default to remarked or conjectured unless they attach Lean "
+                "meeting the formal test, or a complete argument.",
+                "version is the vocabulary the record's terms mean in; it never changes. Write a new record only "
+                "when meaning, warrant or interpretation materially changes; otherwise add the later version to "
+                "checked_against once someone has confirmed the meaning is unchanged.",
+                "Adding a relation is always allowed; removing or retyping one needs a reason.",
+                "Settling (state ≠ open) names the settling record; reopening is allowed with a reason.",
+                "Anything that changes the substance of a claim is a new record.",
+                "When unsure of the kind, use note."],
+            "body": "Begin with '# Title', then the claim, question, opportunity or decision in a few sentences, "
+                    "precise enough to be wrong. Discussion optional, after. Link to sources rather than paraphrasing."}
+
+
+# ----------------------------------------------------------------------------------------------- writes
+
+def slugify(s):
+    words, out = [w for w in re.sub(r"[^a-z0-9]+", "-", s.lower()).split("-") if w], []
+    for w in words[:9]:
+        if len("-".join(out + [w])) > 60:
+            break
+        out.append(w)
+    return "-".join(out) or (words[0][:60] if words else "record")
+
+
+def idempotent(op, b, fn):
+    rid = b.get("request_id", "")
+    if not REQ_RE.match(rid or ""):
+        raise Bad("request_id must be 6-64 characters [A-Za-z0-9._-]")
+    params = {k: v for k, v in b.items() if k not in ("request_id", "principal")}
+    fp = hashlib.sha256(canon({"op": op, **params}).encode()).hexdigest()
+    REQ.mkdir(exist_ok=True)
+    rf = REQ / f"{rid}.json"
+    rec = json.loads(rf.read_text()) if rf.exists() else None
+    if rec and rec["fingerprint"] != fp:
+        raise Conflict("request_id already used with different parameters; use a new id")
+    if rec and rec.get("stage") == "complete":
+        return dict(rec["result"], replayed=True)
+    if not rec:
+        rec = {"request_id": rid, "op": op, "principal": b.get("principal"), "fingerprint": fp,
+               "params": params, "accepted_at": now(), "stage": "accepted"}
+        atomic(rf, json.dumps(rec, indent=1, default=str))
+    result = fn()
+    rec.update(stage="complete", completed_at=now(), result=result)
+    atomic(rf, json.dumps(rec, indent=1, default=str))
+    return dict(result, replayed=False)
+
+
+def principal(b):
+    p = b.get("principal")
+    if not isinstance(p, str) or not p.strip() or len(p) > 120:
+        raise Bad("principal missing (the gateway supplies it)")
+    return p.strip()
+
+
+def commit(paths_changed, op, rid, title, reason, who, push=True):
+    """Validate the whole set as it now stands on disk; on any error restore and refuse; else commit + push."""
+    recs, perr = load_all()
+    errs = validate_all(recs, perr)
+    if errs:
+        git("checkout", "-q", "--", RECS, check=False)
+        git("clean", "-q", "-fd", "--", RECS, check=False)
+        raise Bad("refused: the record set would be invalid: " + "; ".join(errs[:10]))
+    regenerate_views(recs)
+    git("add", "-A", "research")
+    if git("diff", "--cached", "--quiet", check=False).returncode == 0:
+        return {"committed": False, "note": "no change"}
+    msg = f"research {op}: {rid} — {title}"[:200]
+    if reason:
+        msg += f"\n\n{reason.strip()}"
+    msg += f"\n\nCascade-Research-Op: {op}\nCascade-Research-Record: {rid}\nCascade-Research-Principal: {who}"
+    git("-c", f"user.name={who} via CascadeResearch", "-c", "user.email=cascade-research@users.noreply.github.com",
+        "commit", "-q", "-m", msg)
+    out = {"committed": True, "commit": head()}
+    if push and REMOTE:
+        out["push"] = remote_sync()
+    return out
+
+
+def _text(b, k, n, required=True):
+    v = b.get(k)
+    if v is None and not required:
+        return None
+    if not isinstance(v, str) or not v.strip() or len(v) > n:
+        raise Bad(f"{k} is required (text up to {n} characters)" if required else f"{k} must be text ≤{n}")
+    return v.strip()
+
+
+def _list(b, k, rx, n=20):
+    v = b.get(k) or []
+    if not isinstance(v, list) or len(v) > n or not all(isinstance(x, str) and rx.match(x) for x in v):
+        raise Bad(f"{k} must be a list of up to {n} short labels")
+    return v
+
+
+def create(b):
+    who = principal(b)
+
+    def do():
+        recs, _ = load_all()
+        kind = b.get("kind")
+        if kind not in KINDS:
+            raise Bad(f"kind must be one of {KINDS} (when unsure, note)")
+        title = _text(b, "title", 200)
+        claim = _text(b, "claim", 50_000)
+        if claim.startswith("# "):
+            raise Bad("give the title in `title`; `claim` is the body after it")
+        version = b.get("version") or versions()[0]
+        date = b.get("date") or dt.datetime.now(ZoneInfo(TZ)).strftime("%Y-%m-%d")
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(date)):
+            raise Bad("date must be YYYY-MM-DD")
+        base = f"{date}-{slugify(b.get('slug') or title)}"
+        rid, n = base, 2
+        while rid in recs:
+            rid, n = f"{base}-{n}", n + 1
+        fm = {"id": rid, "kind": kind}
+        if kind in GRADED:
+            fm["grade"] = b.get("grade") or "remarked"
+        elif b.get("grade"):
+            raise Bad(f"kind {kind} carries no grade")
+        fm["version"] = version
+        if kind in STATEFUL:
+            fm["state"] = "open"
+        fm["author"] = _text(b, "author", 120, False) or who
+        fm["origin"] = _text(b, "origin", 500)
+        fm["books"] = _list(b, "books", BOOK_RE)
+        fm["concepts"] = [c.lower() for c in _list(b, "concepts", re.compile(r"^.{1,60}$"))]
+        if b.get("lean"):
+            fm["lean"] = b["lean"]
+        if b.get("bridge"):
+            fm["bridge"] = _text(b, "bridge", 4000)
+        relations = b.get("relations") or []
+        if not isinstance(relations, list) or len(relations) > 50:
+            raise Bad("relations must be a list of {relation: target_id, note?}")
+        fm["relations"] = relations
+        if b.get("migrated"):
+            fm["migrated"] = True
+        body = f"# {title}\n\n{claim}"
+        errs = check_record(rid, fm, body, set(recs) | {rid}, versions()[0])
+        if errs:
+            raise Bad("; ".join(errs))
+        p = REPO / RECS / f"{rid}.md"
+        p.write_text(render(fm, body))
+        res = commit([p], "create", rid, title, b.get("reason"), who)
+        return {"id": rid, "file": f"{RECS}/{rid}.md", "grade": fm.get("grade"), **res}
+    return idempotent("create", b, do)
+
+
+def _load_one(rid):
+    p = REPO / RECS / f"{rid}.md"
+    if not isinstance(rid, str) or not ID_RE.match(rid) or not p.exists():
+        raise Missing(f"no record {rid!r}")
+    fm, body = parse(p.read_text(), p.name)
+    return p, fm, body
+
+
+def relate(b):
+    who = principal(b)
+
+    def do():
+        rid, rel, target = b.get("id"), b.get("relation"), b.get("target")
+        p, fm, body = _load_one(rid)
+        if rel not in RELATIONS:
+            raise Bad(f"relation must be one of {RELATIONS}")
+        cur = list(fm.get("relations") or [])
+        existing = [i for i, (r, t, _n) in enumerate(rels(fm)) if r == rel and t == target]
+        if b.get("remove"):
+            reason = _text(b, "reason", 2000)          # removing or retyping a relation is substantive
+            if not existing:
+                raise Missing(f"{rid} has no {rel} → {target}")
+            for i in reversed(existing):
+                cur.pop(i)
+            new_rel = b.get("retype_as")
+            if new_rel:
+                if new_rel not in RELATIONS:
+                    raise Bad(f"retype_as must be one of {RELATIONS}")
+                cur.append({new_rel: target})
+            op, why = ("retype", reason) if new_rel else ("unrelate", reason)
+        else:
+            if existing:
+                return {"id": rid, "committed": False, "note": "relation already present"}
+            item = {rel: target}
+            note = _text(b, "note", 500, False)
+            if note:
+                item["note"] = note
+            cur.append(item)
+            op, why = "relate", b.get("reason")
+        fm["relations"] = cur
+        p.write_text(render(fm, body))
+        return {"id": rid, **commit([p], op, rid, f"{rel} → {target}", why, who)}
+    return idempotent("relate", b, do)
+
+
+def maintain(b):
+    """Editorial maintenance: books, concepts, origin, author (attribution correction), checked_against (add),
+    migrated → false (review). Never the claim, kind, grade, version, lean or bridge."""
+    who = principal(b)
+
+    def do():
+        rid = b.get("id")
+        p, fm, body = _load_one(rid)
+        reason = _text(b, "reason", 2000)
+        ch = b.get("set") or {}
+        if not isinstance(ch, dict):
+            raise Bad("set must be an object")
+        bad = set(ch) - {"books", "concepts", "origin", "author"}
+        if bad:
+            raise Bad(f"{sorted(bad)} cannot be maintained: anything that changes the substance of a claim is a "
+                      "new record; state changes go through settle; relations through relate")
+        for k, v in ch.items():
+            fm[k] = [x.lower() for x in v] if k == "concepts" and isinstance(v, list) else v
+        for v in b.get("add_checked_against") or []:
+            if not isinstance(v, str) or not VERSION_RE.match(v):
+                raise Bad("add_checked_against: versions only")
+            if v == fm.get("version"):
+                raise Bad("a record is trivially current in its own version")
+            fm["checked_against"] = sorted(set(fm.get("checked_against") or []) | {v})
+        if b.get("mark_reviewed"):
+            if not fm.get("migrated"):
+                raise Bad("record is not marked migrated")
+            fm["migrated"] = False
+        p.write_text(render(fm, body))
+        return {"id": rid, **commit([p], "maintain", rid, title_of(body), reason, who)}
+    return idempotent("maintain", b, do)
+
+
+def settle(b):
+    who = principal(b)
+
+    def do():
+        rid, state = b.get("id"), b.get("state")
+        p, fm, body = _load_one(rid)
+        if fm.get("kind") not in STATEFUL:
+            raise Bad(f"kind {fm.get('kind')} has no state")
+        if state not in STATES:
+            raise Bad(f"state must be one of {STATES}")
+        reason = _text(b, "reason", 2000)
+        extra = []
+        if state == "open":
+            if fm.get("state") == "open":
+                raise Bad("record is already open")
+            fm["state"] = "open"; fm.pop("settled_by", None)
+            pb = b.get("prompted_by")
+            if pb:                            # the prompting record states the connection
+                pp, pfm, pbody = _load_one(pb)
+                if not any(t == rid for _r, t, _n in rels(pfm)):
+                    pfm["relations"] = list(pfm.get("relations") or []) + [{"relates": rid, "note": "prompted reopening"}]
+                    pp.write_text(render(pfm, pbody)); extra.append(pp)
+            op = "reopen"
+        else:
+            sb = b.get("settled_by")
+            _load_one(sb)
+            if sb == rid:
+                raise Bad("a record cannot settle itself")
+            fm["state"], fm["settled_by"] = state, sb
+            op = "settle"
+        p.write_text(render(fm, body))
+        return {"id": rid, "state": state, **commit([p, *extra], op, rid, title_of(body), reason, who)}
+    return idempotent("settle", b, do)
+
+
+def immutability(base: str):
+    """Preserved fields and claims that changed between BASE and HEAD (edits made outside this service)."""
+    if not re.match(r"^[A-Za-z0-9][A-Za-z0-9._/~^-]{0,99}$", base or ""):
+        raise Bad("since must be a commit or ref")
+    out = []
+    names = git("diff", "--name-status", base, "HEAD", "--", RECS).stdout.splitlines()
+    for ln in names:
+        st, _, path = ln.partition("\t")
+        if not path.endswith(".md"):
+            continue
+        if st.startswith("D"):
+            out.append(f"{path}: record deleted"); continue
+        if st.startswith("A"):
+            continue
+        old = git("show", f"{base}:{path}", check=False)
+        if old.returncode:
+            continue
+        ofm, obody = parse(old.stdout, path)
+        nfm, nbody = parse((REPO / path).read_text(), path)
+        for k in PRESERVED:
+            if ofm.get(k) != nfm.get(k):
+                out.append(f"{path}: preserved field {k} changed")
+        if obody.strip() != nbody.strip():
+            out.append(f"{path}: claim body changed (substantive change belongs in a new record)")
+        gone = [(r, t) for r, t, _ in rels(ofm) if (r, t) not in [(r2, t2) for r2, t2, _ in rels(nfm)]]
+        out += [f"{path}: relation {r} → {t} removed or retyped (needs a stated reason)" for r, t in gone]
+    return out
+
+
+def validate(b):
+    recs, perr = load_all()
+    errs = validate_all(recs, perr)
+    res = {"records": len(recs), "valid": not errs, "errors": errs}
+    if b.get("since"):
+        res["changed_outside_rules"] = immutability(b["since"])
+    return res
+
+
+# ----------------------------------------------------------------------------------------------- server
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "cascade-research/1"
+
+    def log_message(self, fmt, *a):
+        sys.stderr.write("research %s\n" % (fmt % a))
+
+    def reply(self, code, obj):
+        raw = json.dumps(obj, ensure_ascii=False, default=str).encode()
+        self.send_response(code); self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(raw))); self.end_headers(); self.wfile.write(raw)
+
+    def handle_one(self, fn):
+        try:
+            with LOCK:
+                self.reply(200, {"ok": True, **fn()})
+        except Bad as e:
+            self.reply(e.code, {"ok": False, "error": str(e)})
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            self.reply(500, {"ok": False, "error": f"internal error: {type(e).__name__}"})
+
+    def body(self):
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 200_000:
+            raise Bad("request too large")
+        b = json.loads(self.rfile.read(n) or b"{}")
+        if not isinstance(b, dict):
+            raise Bad("body must be a JSON object")
+        return b
+
+    def do_GET(self):
+        r = {"/status": status, "/schema": schema}.get(self.path)
+        return self.handle_one(r) if r else self.reply(404, {"ok": False, "error": "not found"})
+
+    def do_POST(self):
+        try:
+            b = self.body()
+        except (ValueError, Bad) as e:
+            return self.reply(400, {"ok": False, "error": str(e)})
+        routes = {
+            "/search": lambda: search(b), "/get": lambda: get(b),
+            "/on": lambda: on(b.get("concept"), limit=b.get("limit", 60) if isinstance(b.get("limit"), int) else 60),
+            "/history": lambda: history(b.get("id", ""), depth=b.get("depth", 2)),
+            "/view": lambda: {"name": b.get("name"), "markdown": view(b.get("name"), book=b.get("book"),
+                                                                       author=b.get("author"), concept=b.get("concept"),
+                                                                       record=b.get("id"))},
+            "/validate": lambda: validate(b), "/create": lambda: create(b), "/relate": lambda: relate(b),
+            "/maintain": lambda: maintain(b), "/settle": lambda: settle(b),
+            "/sync": lambda: remote_sync(push=b.get("push", True)), "/status": status, "/schema": schema}
+        if self.path in routes:
+            return self.handle_one(routes[self.path])
+        self.reply(404, {"ok": False, "error": "not found"})
+
+
+class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
+    daemon_threads = True
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "serve"
+    if cmd == "init":
+        init_repo(); print(json.dumps(status(), indent=1, default=str)); return
+    if cmd == "validate":
+        errs = validate_all(); print("\n".join(errs) or "valid"); sys.exit(1 if errs else 0)
+    if cmd == "sync":
+        print(json.dumps(remote_sync(), indent=1)); return
+    if not (REPO / ".git").exists():
+        sys.exit(f"no record repository at {REPO} (run `init` first)")
+    ensure_skeleton()                      # FORMAT.md follows the deployed code
+    if os.path.exists(SOCK):
+        os.unlink(SOCK)
+    srv = Server(SOCK, Handler)
+    os.chmod(SOCK, 0o660)                  # group = cascade-researchclient via the unit's Group=
+    st = status()
+    print(f"cascade-research listening on {SOCK}; {st['records']} records at {st['head']}; "
+          f"remote {REMOTE or 'none'} ({BRANCH})", flush=True)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

@@ -19,7 +19,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from mcp.types import ToolAnnotations
 
-from . import core as C, inspect as I, oauth as O
+from . import core as C, inspect as I, oauth as O, research as R
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -193,7 +193,11 @@ mcp = MCPServer("cascade-lab", instructions=(
     "inspect_definition, trace_dependencies, compare_versions, source_read and find_related_mathlib_results; "
     "run CascadeLab with lab, and use the living case bank: bank_draw (independent family draws), bank_open, "
     "bank_add (call empty for the authoring brief), bank_note, bank_flag, bank_retire, bank_exposure. Nothing is published "
-    "until workspace_publish. Checks are fresh elaboration against a cached, source-bound foundation build."),
+    "until workspace_publish. Checks are fresh elaboration against a cached, source-bound foundation build. "
+    "The research memory (what has been thought, found, challenged and wondered about): research_on (everything "
+    "bearing on a concept), research_search, research_get, research_history; contribute with research_record, "
+    "research_relate, research_maintain, research_settle; research_schema gives the rules. Every result carries its "
+    "Cascade version and whether it has been checked under the active release."),
     version="1.0.0")
 
 
@@ -508,6 +512,125 @@ async def inspect_sampling_provenance(batch_or_request_id: str) -> dict:
     return await bank_call("/provenance", {"batch": batch_or_request_id})
 
 
+# ---------------------------------------------------------------- research memory (CascadeResearch)
+
+@mcp.tool(annotations=RO)
+async def research_on(concept: str, limit: int = 60) -> dict:
+    """Everything in the research memory bearing on a concept (e.g. "bearer", "placement", "role"): records tagged
+    with it first, then full-text matches, grouped by kind (questions, hypotheses, findings, objections,
+    opportunities, obligations, decisions, notes). Each carries its version and version_flag (current, checked,
+    unchecked, experimental) and is marked if migrated and unreviewed. Start here before a new investigation."""
+    return await R.call(me(), "/on", {"concept": concept, "limit": limit})
+
+
+@mcp.tool(annotations=RO)
+async def research_search(query: str = "", kind: str | None = None, book: str | None = None,
+                          state: str | None = None, concept: str | None = None, author: str | None = None,
+                          grade: str | None = None, limit: int = 20) -> dict:
+    """Search the research memory by text, with optional filters (kind, book such as "III", state, concept,
+    author, grade). An empty query with filters lists matching records."""
+    return await R.call(me(), "/search", {"query": query, "kind": kind, "book": book, "state": state,
+                                          "concept": concept, "author": author, "grade": grade, "limit": limit})
+
+
+@mcp.tool(annotations=RO)
+async def research_get(id: str) -> dict:
+    """One research record in full: frontmatter, body, inbound relations and version flag."""
+    return await R.call(me(), "/get", {"id": id})
+
+
+@mcp.tool(annotations=RO)
+async def research_history(id: str, depth: int = 2) -> dict:
+    """The intellectual history around a record: what it relates to and what relates to it, both directions, to
+    the given depth (1-4), in date order."""
+    return await R.call(me(), "/history", {"id": id, "depth": depth})
+
+
+@mcp.tool(annotations=RO)
+async def research_view(name: str, book: str | None = None, author: str | None = None,
+                        concept: str | None = None, id: str | None = None) -> dict:
+    """A generated view as Markdown: register (optionally for a book), findings, opportunities, objections,
+    cross-version, settlement-candidates, author (needs author), concept (needs concept), history (needs id)."""
+    return await R.call(me(), "/view", {"name": name, "book": book, "author": author, "concept": concept, "id": id})
+
+
+@mcp.tool(annotations=RO)
+async def research_schema() -> dict:
+    """The record format's rules: kinds, grades (kind of warrant, never raised in place), relations, version
+    pinning, what may be maintained and what may not. Read before contributing."""
+    C.require(me(), R.SCOPE)
+    return await R.call(me(), "/schema", method="GET")
+
+
+@mcp.tool(annotations=RO)
+async def research_status() -> dict:
+    """Research memory health: record counts, validity of the whole set, head commit, push state."""
+    return await R.call(me(), "/status", method="GET")
+
+
+@mcp.tool(annotations=RO)
+async def research_validate(since: str | None = None) -> dict:
+    """Validate the complete record set. With since (a commit), also report edits made outside the rules
+    (changed claims, grades, versions; removed relations)."""
+    return await R.call(me(), "/validate", {"since": since})
+
+
+@mcp.tool()
+async def research_record(kind: str, title: str, claim: str, origin: str, grade: str | None = None,
+                          version: str | None = None, books: list[str] | None = None,
+                          concepts: list[str] | None = None, relations: list[dict] | None = None,
+                          lean: list[dict] | None = None, bridge: str | None = None, author: str | None = None,
+                          slug: str | None = None, reason: str | None = None, request_id: str | None = None) -> dict:
+    """Preserve a new record. kind: question, hypothesis, finding, objection, opportunity, obligation, decision
+    or note (when unsure, note). claim: the body after the title, precise enough to be wrong; link to sources.
+    origin: commission, conversation or file. grade (hypothesis/finding/objection/note only): formal (Lean
+    establishes the claim AS STATED; lean required, no bridge), argued, conjectured, remarked (default). While
+    investigating, stay at remarked or conjectured unless you attach qualifying Lean or a complete argument.
+    version: vocabulary of the claim's terms (default: active release; exp:<commit> for unreleased mathematics).
+    relations: [{"supports": "<id>", "note": "..."}] using motivates, supports, refutes, answers, objects_to,
+    refines, supersedes, depends_on, relates. lean: [{"decl": "Name", "build": "<build or commit>"}]. Retry with
+    the returned request_id after an interruption; it never writes twice."""
+    return await R.create(me(), kind=kind, title=title, claim=claim, origin=origin, grade=grade, version=version,
+                          books=books, concepts=concepts, relations=relations, lean=lean, bridge=bridge,
+                          author=author, slug=slug, reason=reason, request_id=request_id)
+
+
+@mcp.tool()
+async def research_relate(id: str, relation: str, target: str, note: str | None = None, remove: bool = False,
+                          retype_as: str | None = None, reason: str | None = None,
+                          request_id: str | None = None) -> dict:
+    """State a connection from record id to target (a newly seen connection is itself a discovery). Removing a
+    relation (remove=true) or retyping it (with retype_as) is substantive and needs a reason."""
+    return await R.call(me(), "/relate", {"id": id, "relation": relation, "target": target, "note": note,
+                                          "remove": remove, "retype_as": retype_as, "reason": reason,
+                                          "request_id": request_id}, write=True)
+
+
+@mcp.tool()
+async def research_maintain(id: str, reason: str, books: list[str] | None = None,
+                            concepts: list[str] | None = None, origin: str | None = None,
+                            author: str | None = None, add_checked_against: list[str] | None = None,
+                            mark_reviewed: bool = False, request_id: str | None = None) -> dict:
+    """Editorial maintenance: books, concepts, origin, attribution corrections, checked_against (add a later
+    version once you have confirmed the record means the same under it), mark_reviewed (clears migrated; the
+    Owner's review). Claims, kinds, grades, versions, Lean and bridges never change: write a new record."""
+    ch = {k: v for k, v in (("books", books), ("concepts", concepts), ("origin", origin), ("author", author))
+          if v is not None}
+    return await R.call(me(), "/maintain", {"id": id, "reason": reason, "set": ch,
+                                            "add_checked_against": add_checked_against,
+                                            "mark_reviewed": mark_reviewed, "request_id": request_id}, write=True)
+
+
+@mcp.tool()
+async def research_settle(id: str, state: str, reason: str, settled_by: str | None = None,
+                          prompted_by: str | None = None, request_id: str | None = None) -> dict:
+    """Change the state of a question, hypothesis or obligation: settled or withdrawn (settled_by names the
+    record that settles it, often a decision), or open again (prompted_by names what reopened it). Deliberate:
+    nothing is ever settled automatically."""
+    return await R.call(me(), "/settle", {"id": id, "state": state, "reason": reason, "settled_by": settled_by,
+                                          "prompted_by": prompted_by, "request_id": request_id}, write=True)
+
+
 # ============================================================ REST (CLI) and auth
 
 REST = {
@@ -533,6 +656,12 @@ REST = {
     "provenance": (lambda batch: bank_call("/provenance", {"batch": batch}), True),
     "bank_add": (op_bank_add, True), "bank_open": (op_bank_open, True), "bank_note": (op_bank_note, True),
     "bank_flag": (op_bank_flag, True), "bank_retire": (op_bank_retire, True), "bank_exposure": (op_bank_exposure, True),
+    "research_on": (research_on, True), "research_search": (research_search, True), "research_get": (research_get, True),
+    "research_history": (research_history, True), "research_view": (research_view, True),
+    "research_schema": (research_schema, True), "research_status": (research_status, True),
+    "research_validate": (research_validate, True), "research_record": (research_record, True),
+    "research_relate": (research_relate, True), "research_maintain": (research_maintain, True),
+    "research_settle": (research_settle, True),
 }
 
 

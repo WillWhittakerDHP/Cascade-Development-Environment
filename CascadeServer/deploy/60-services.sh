@@ -7,6 +7,9 @@ log "python environment for the gateway (pinned)"
 [ -x "$CASCADE_OPT/venv/bin/python" ] || python3 -m venv "$CASCADE_OPT/venv"
 "$CASCADE_OPT/venv/bin/pip" install -q --disable-pip-version-check -r "$SERVER_DIR/gateway/requirements.txt"
 
+bank_sum() { { cat "$CASCADE_OPT/bank/cascade_bank_service.py" /etc/systemd/system/cascade-bank.service 2>/dev/null
+              tar -C "$CASCADE_OPT/bank-lab" -cf - . 2>/dev/null; } | sha256sum; }
+bank_before=$(bank_sum)
 log "code: gateway, bank service, bank's own Lab copy, sandbox tools, cascade-job"
 rsync -a --delete "$SERVER_DIR/gateway/" "$CASCADE_OPT/gateway/"
 install -D -m 755 "$SERVER_DIR/bank/cascade_bank_service.py" "$CASCADE_OPT/bank/cascade_bank_service.py"
@@ -33,7 +36,12 @@ if [ ! -e "$CASCADE_BANK_ROOT/wd/LEDGER.json" ] && [ "${CASCADE_BANK_INIT:-}" = 
   log "initializing a SYNTHETIC bank ledger for testing"
   sudo -u cascade-bank env HOME="$CASCADE_BANK_ROOT" python3 -I -B "$CASCADE_OPT/bank-lab/bin/cascadelab" bank init-synthetic "$CASCADE_BANK_ROOT/wd" --cases 60 >/dev/null
 fi
-if [ -e "$CASCADE_BANK_ROOT/wd/LEDGER.json" ]; then systemctl enable --now cascade-bank >/dev/null; systemctl restart cascade-bank; fi
+# The bank is restarted only when its code, Lab copy or unit changed: a gateway-only deploy leaves it running.
+if [ -e "$CASCADE_BANK_ROOT/wd/LEDGER.json" ]; then
+  systemctl enable --now cascade-bank >/dev/null
+  if [ "$(bank_sum)" != "$bank_before" ]; then log "bank code changed: restarting bank"; systemctl restart cascade-bank
+  else log "bank code unchanged: bank left running"; fi
+fi
 systemctl enable --now cascade-gateway >/dev/null; systemctl restart cascade-gateway
 
 log "HTTPS"

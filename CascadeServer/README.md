@@ -28,9 +28,10 @@ The server is **`https://api.cascadelab.dev/mcp`**, a standard remote MCP endpoi
 | `experiment` | CascadeLab instruments and Python experiments in sandboxed workspaces |
 | `lean` | workspaces, files, Lean elaboration, Lean Beam, publishing branches |
 | `bank` | the living case bank |
+| `memory` | the research memory (CascadeResearch): search, read and contribute records |
 | `admin` | administration (server-side only; never granted through OAuth) |
 
-A token can hold any combination; `research` is shorthand for the first four.
+A token can hold any combination; `research` is shorthand for the first four (it does not include `bank` or `memory`).
 
 ### Tools
 
@@ -41,6 +42,7 @@ A token can hold any combination; `research` is shorthand for the first four.
 | CascadeRuntime: Lean | `workspace_create`, ◦`workspace_list`, `file_write`, ◦`file_read`, ◦`file_list`, `lean_check` (`connected` builds importers), `lean_snippet`, `evaluate_expression`, `inspect_proof_goals`, `beam` (all Lean Beam operations; ◦`beam_tools`), `lake`, `workspace_publish`, `workspace_sync`, `job_cancel`, `workspace_retire` |
 | CascadeLab | `lab` (any instrument), `experiment_with_histories`, `python_script` |
 | Case bank | `bank_draw`, `bank_open`, `bank_add`, `bank_note`, `bank_flag`, `bank_retire`, ◦`bank_exposure`, ◦`bank_status`, ◦`retrieve_draw`, ◦`inspect_sampling_provenance`, `bank_close` |
+| Research memory | ◦`research_on`, ◦`research_search`, ◦`research_get`, ◦`research_history`, ◦`research_view`, ◦`research_schema`, ◦`research_status`, ◦`research_validate`, `research_record`, `research_relate`, `research_maintain`, `research_settle` |
 
 `inspect_definition` and `trace_dependencies` ask Lean itself, against the compiled build of the chosen release (default: active), in a sandboxed system workspace. Their answers say they are readings of the build, not fresh proof checks. `compare_versions` and `source_read` read the exact pinned archives of every registered identity (N, N-r2 = 1.0.0, …). CascadeLab's enumeration and comparison instruments (`oracle`, `book1-diff`, `ask`, `relational`) remain bound to original N in Lab 1.x; reach them through `lab`.
 
@@ -67,6 +69,8 @@ The ordinary session:
 
 **Case bank.** The bank is a living collection; [ledger guide](../ledger/README.md#the-living-bank). `bank_draw` returns only the reader packet (original narratives and neutral questions) and provenance (label, ledger head, unresolved history). Keep the returned `request_id`: repeating a call with it never draws again, after any interruption. Labels never say "fresh" or "unseen"; missing history is not evidence that a case is unseen. The bank is independent of Cascade versions.
 
+**Research memory.** CascadeResearch keeps what has been thought, found, challenged and wondered about as records: Markdown with YAML frontmatter under `research/records/` on the `research-memory` branch of the private mathematics repository. [`research/FORMAT.md`](research/FORMAT.md) is the format: eight kinds, grades as the kind of warrant (never raised in place; `formal` only when Lean establishes the claim as stated), relations stored once and read both ways, and version pinning with `checked_against`. Begin an investigation with `research_on CONCEPT`. Every result carries its Cascade version and whether anyone has checked it under the active release (`current`, `checked`, `unchecked`, `experimental`). The service validates the whole record set before every commit, refuses changes to claims, grades and versions, regenerates the views (`research/views/`) and pushes. Writes are idempotent by `request_id`. The earlier register on `research/book-iii` stays authoritative until the Owner retires it; migration is reviewed and never bulk-interpreted ([format §9](research/FORMAT.md)).
+
 **Publishing.** Nothing leaves the server until `workspace_publish`. It commits the workspace and pushes its branch, refuses `main`, and refuses anything that looks like case-bank material.
 
 ## Releases and builds
@@ -85,8 +89,10 @@ Claude Code / ChatGPT / CLI ──HTTPS──▶ Caddy (TLS) ──▶ gateway (
                                                           │                          no network · no host paths
                                                           │                          /lab/foundation = overlay(shared build, ws layer)
                                                           │                          /work = checkout · elan read-only
-                                                          └─ Unix socket ──▶ bank service (cascade-bank)
-                                                                               original sampler · ledger · packets
+                                                          ├─ Unix socket ──▶ bank service (cascade-bank)
+                                                          │                    original sampler · ledger · packets
+                                                          └─ Unix socket ──▶ research memory (cascade-research)
+                                                                               records · views · git ──SSH──▶ GitHub (private)
 ```
 
 | Identity | Owns | Can reach |
@@ -96,19 +102,20 @@ Claude Code / ChatGPT / CLI ──HTTPS──▶ Caddy (TLS) ──▶ gateway (
 | `cascade-gw` | tokens (hashed), workspace metadata, git dirs | `sudo cascade-job` only; bank socket |
 | `cascade-w-<ws>` | one workspace | only that workspace, inside its sandbox |
 | `cascade-bank` | population, ledger, request journal, packets | nothing (no network namespace) |
+| `cascade-research` | record repository, request journal, its GitHub key | GitHub over SSH (fetch/push of `research-memory` only); no listener |
 
 Research computation is treated as arbitrary code. It runs only as its workspace's user, inside bubblewrap: new namespaces, no network, all capabilities dropped, `no_new_privs`, and only the workspace, the shared read-only toolchain and its own copy-on-write foundation mounted. It also runs in a transient systemd unit with memory, CPU, task and wall-clock limits. The gateway never runs workspace content. Its file access refuses symlinks at every path component, and its git uses a private git directory with hooks disabled. The bank listens only on a Unix socket that only the gateway's group can open, and it runs with no network namespace.
 
-## Extension points: services still to come
+## Extension points
 
-Two services are planned and will be designed and commissioned separately. **CascadeLibrary** is a reference library of literature, external theories in Lean, and correspondences with native Cascade. **CascadeResearch** is a searchable research memory. Neither exists yet, and no tool, scope, store or index for them is advertised. Each will connect the way the case bank does:
+Services beside the gateway connect the same way. **CascadeResearch** (the research memory) is the first built this way; **CascadeLibrary** (literature, external theories in Lean, correspondences with native Cascade) is planned and will be designed and commissioned separately. Each service has:
 
-- **Its own service and identity.** A separate system user and process, owning its own data, reachable by the gateway only over a Unix socket. Like the bank, it sits outside research sandboxes, which cannot reach it.
-- **Its own module in the gateway** (`gateway/cascade_gateway/<service>.py`). It registers its operations as MCP tools and REST operations in `app.py`, alongside the existing groups, with `readOnlyHint` on read-only tools.
-- **Its own permission.** A new entry in `SCOPES`/`SCOPE_DESCRIPTIONS` (`core.py`), added to `GRANTABLE` (`oauth.py`) only when the service works. Existing tokens and OAuth connections then need a new grant to use it.
-- **Deployment and recovery.** A numbered deploy step and unit, and a section in `cascade-backup` if it holds data that GitHub does not.
+- **Its own service and identity.** A separate system user and process, owning its own data, reachable by the gateway only over a Unix socket whose group only the gateway holds. Research sandboxes cannot reach it. CascadeResearch: `cascade-research`, `/run/cascade-research/research.sock`, group `cascade-researchclient`, data in `/srv/cascade-research`.
+- **Its own module in the gateway** (`gateway/cascade_gateway/<service>.py`). Its operations are registered as MCP tools and REST operations in `app.py`, with `readOnlyHint` on read-only tools. CascadeResearch: `research.py`, tools `research_*`.
+- **Its own permission.** An entry in `SCOPES`/`SCOPE_DESCRIPTIONS` (`core.py`), added to `GRANTABLE` (`oauth.py`) only once the service works. Existing tokens and OAuth connections then need a new grant to use it. CascadeResearch: `memory`.
+- **Deployment and recovery.** A numbered deploy step and unit, and a section in `cascade-backup` if it holds data that GitHub does not. CascadeResearch: `65-research`, `cascade-research.service`; backup archive `research/` (a git bundle of every branch, so unpushed records survive too, plus the request journal and key).
 
-Nothing in the gateway, OAuth or sandbox design needs to change to admit them.
+Nothing in the gateway, OAuth or sandbox design changes to admit them.
 
 ## Operations (as `cascadeadmin`)
 
@@ -116,12 +123,13 @@ Nothing in the gateway, OAuth or sandbox design needs to change to admit them.
 ssh cascade-lab                                        # admin key; password and root logins are disabled
 cascade-admin health                                   # services, disk, memory, builds, bank head
 cascade-admin token create NAME research,bank          # shown once; revoke with `token revoke ID`
-cascade-admin restart [gateway|bank|all]
+cascade-admin restart [gateway|bank|research|all]
+cascade-admin research [status|sync|key]               # research memory; key = public half for GitHub
 sudo /opt/cascade/src/CascadeServer/deploy/apply.sh COMMIT [STEP…]   # converge to a commit
 sudo cascade-backup run | verify                       # off-server encrypted backup; test restore
 ```
 
-Deploy steps (idempotent; `apply.sh` runs 20–70): `00-admin-access`, `10-harden-ssh` (once, explicitly), `20-base` (packages, updates, firewall, swap, AppArmor for bwrap), `30-identities`, `40-toolchains`, `50-foundations`, `55-directory`, `60-services`, `70-backups`. Host settings live in `/etc/cascade/server.env` ([example](config/server.env.example)): hostname, limits, backup target. Nothing in the repository is provider-specific. Recovery on a new Ubuntu 24.04 host is: create the admin key login, clone this repository to `/opt/cascade/src`, copy `server.env`, run `apply.sh`, and restore the bank from the latest backup (`cascade-backup verify` shows the procedure working).
+Deploy steps (idempotent; `apply.sh` runs 20–70): `00-admin-access`, `10-harden-ssh` (once, explicitly), `20-base` (packages, updates, firewall, swap, AppArmor for bwrap), `30-identities`, `40-toolchains`, `50-foundations`, `55-directory`, `60-services` (restarts the bank only if its code changed), `65-research`, `70-backups`. Host settings live in `/etc/cascade/server.env` ([example](config/server.env.example)): hostname, limits, backup target. Nothing in the repository is provider-specific. Recovery on a new Ubuntu 24.04 host is: create the admin key login, clone this repository to `/opt/cascade/src`, copy `server.env`, run `apply.sh`, and restore the bank from the latest backup (`cascade-backup verify` shows the procedure working).
 
 ## Measured on the first host
 
