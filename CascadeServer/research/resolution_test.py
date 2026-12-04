@@ -1,8 +1,10 @@
 """The resolution gate (design #79 §3) in the research memory, against a throwaway memory (no remote).
     python3 CascadeServer/research/resolution_test.py
-Settling needs a stated scope, a completed draw or concluded sealed examination under the commission (the
-gateway verifies it in the ledger and passes it as _evidence), and a review from another commission at the
-record's current revision. A later revision withdraws the acceptance.
+Settling keeps its grounds (scope, ledger-verified draws, independent reviews) and needs nothing more; only a
+settlement marked conclusion=true is held to the firm rule: a stated scope, a completed draw or concluded sealed
+examination under the commission (the gateway verifies it in the ledger and passes it as _evidence), and a review
+from another commission at the current revision. A later revision withdraws a conclusion and marks an ordinary
+settlement as revised since.
 """
 import importlib.util
 import json
@@ -77,59 +79,84 @@ d = rec("Decision record", kind="decision")
 ok(h["ok"] and d["ok"], "setup: a hypothesis (created under B3-A14) and a decision")
 EV = [{"request_id": "b3a14-draw-0001", "kind": "closed-draw", "commission": "B3-A14"}]
 
-r = settle(h["id"], d["id"])
-ok(not r["ok"] and "scope" in r["error"] and "evidence" in r["error"] and "review" in r["error"],
-   "settling with nothing refused, naming scope, evidence and review", r)
-r = settle(h["id"], d["id"], scope="bounded placements", _evidence=EV)
-ok(not r["ok"] and "review" in r["error"] and "scope" not in r["error"].split("needs", 1)[1].split(";")[0],
-   "scope and evidence alone are not enough", r)
-r = settle(h["id"], d["id"], scope="bounded", _evidence=[dict(EV[0], commission="B3-A20")])
-ok(not r["ok"] and "evidence" in r["error"], "evidence from an unrelated commission doesn't count", r)
 
+def fm_of(rid):
+    return call("/get", {"id": rid})["record"]["frontmatter"]
+
+
+# --- ordinary settlement: no gate, grounds kept
+q1 = rec("Is the placement unique?", kind="question")
+r = settle(q1["id"], d["id"])
+ok(r["ok"], "an ordinary settlement needs only its reason and settling record", r)
+res = fm_of(q1["id"]).get("resolution", {})
+ok(res.get("as") == "settled" and res.get("examined") is False and "scope" not in res,
+   "it records how it was settled: answered, not independently examined", res)
+g = call("/search", {"query": "placement unique"})
+ok(any(x.get("settlement", "").startswith("answered") and "not independently examined" in x["settlement"]
+       for x in g["results"]), "search results say how it was settled", g["results"][:1])
+reg = call("/view", {"name": "register"})["markdown"]
+ok("settled (answered, not independently examined)" in reg, "and so does the register view")
+
+# --- conclusion: the firm rule
+r = settle(h["id"], d["id"], conclusion=True)
+ok(not r["ok"] and "scope" in r["error"] and "evidence" in r["error"] and "review" in r["error"]
+   and "without conclusion=true" in r["error"], "a conclusion with nothing is refused, saying what's missing", r)
+r = settle(h["id"], d["id"], scope="bounded placements", _evidence=EV, conclusion=True)
+ok(not r["ok"] and "review" in r["error"], "scope and evidence alone don't make a conclusion", r)
+r = settle(h["id"], d["id"], scope="bounded", _evidence=[dict(EV[0], commission="B3-A20")], conclusion=True)
+ok(not r["ok"] and "evidence" in r["error"], "evidence from an unrelated commission doesn't count", r)
 g = call("/get", {"id": h["id"]})
 rev0 = g["record"]["revision"]
 ok(len(rev0) == 16 and g["record"]["reviews"] == [], "research_get shows the current revision, no reviews yet")
 ok(review(h["id"], "stands", "B3-A14")["ok"], "a review from the same commission is filed")
 ok(review(h["id"], "stands", "B3-A13")["ok"], "and one from the commission it continues")
-r = settle(h["id"], d["id"], scope="bounded", _evidence=EV)
+r = settle(h["id"], d["id"], scope="bounded", _evidence=EV, conclusion=True)
 ok(not r["ok"] and "review" in r["error"], "neither counts: same line of work", r)
 r = review(h["id"], "narrowed", "B3-A20")
 ok(not r["ok"] and "scope" in r["error"], "a narrowed verdict must give its scope", r)
 r = review(h["id"], "maybe", "B3-A20")
 ok(not r["ok"] and "verdict" in r["error"], "verdicts are stands, narrowed or fails", r)
 ok(review(h["id"], "stands", "B3-A20")["ok"], "a review from another commission")
-r = settle(h["id"], d["id"], scope="bounded", _evidence=EV, participant_id="critic-1")
+r = settle(h["id"], d["id"], scope="bounded", _evidence=EV, participant_id="critic-1", conclusion=True)
 ok(not r["ok"] and "specialists don't settle" in r["error"], "(a specialist still can't settle)", r)
-r = settle(h["id"], d["id"], scope="bounded placements", _evidence=EV + [dict(EV[0], request_id="b3a13-seal-0001",
-                                                                                  kind="sealed-examination",
-                                                                                  commission="B3-A13")])
-ok(r["ok"], "settled: scope, evidence under its own line, independent review", r)
-fm = call("/get", {"id": h["id"]})["record"]["frontmatter"]
-res = fm.get("resolution", {})
-ok(fm["state"] == "settled" and res.get("scope") == "bounded placements" and res.get("revision") == rev0
-   and len(res.get("evidence", [])) == 2 and res.get("reviews") == ["003-B3-A20-critic-1"],
-   "the record keeps its resolution: scope, revision, evidence, reviews", res)
+r = settle(h["id"], d["id"], scope="bounded placements", conclusion=True,
+           _evidence=EV + [dict(EV[0], request_id="b3a13-seal-0001", kind="sealed-examination", commission="B3-A13")])
+ok(r["ok"], "a conclusion: scope, evidence under its own line, independent review", r)
+res = fm_of(h["id"]).get("resolution", {})
+ok(res.get("as") == "conclusion" and res.get("examined") and res.get("scope") == "bounded placements"
+   and res.get("revision") == rev0 and len(res.get("evidence", [])) == 2 and res.get("reviews") == ["003-B3-A20-critic-1"],
+   "the record keeps its grounds: scope, revision, evidence, reviews", res)
 
 r = call("/relate", {"id": h["id"], "relation": "depends_on", "target": d["id"], "commission": "B3-A14",
                      "participant_id": "lead"})
-ok(r["ok"] and "revised after acceptance" in (r.get("acceptance_withdrawn") or ""), "a later revision withdraws it", r)
-fm = call("/get", {"id": h["id"]})["record"]["frontmatter"]
-ok(fm["state"] == "open" and fm["resolution"].get("withdrawn") and "settled_by" not in fm,
-   "reopened, saying why", fm)
-ok("Acceptance withdrawn" in m.git("log", "-1", "--format=%B").stdout, "and the commit says so too")
-r = settle(h["id"], d["id"], scope="bounded", _evidence=EV)
+ok(r["ok"] and "conclusion withdrawn" in (r.get("acceptance_withdrawn") or ""), "a later revision withdraws a conclusion", r)
+fm = fm_of(h["id"])
+ok(fm["state"] == "open" and fm["resolution"].get("withdrawn") and "settled_by" not in fm, "reopened, saying why", fm)
+ok("Conclusion withdrawn" in m.git("log", "-1", "--format=%B").stdout, "and the commit says so too")
+r = settle(h["id"], d["id"], scope="bounded", _evidence=EV, conclusion=True)
 ok(not r["ok"] and "earlier revision" in r["error"], "the old reviews no longer count", r)
 ok(review(h["id"], "fails", "B3-A21")["ok"], "a review at the new revision that fails")
 ok(review(h["id"], "stands", "B3-A20")["ok"], "and one that stands")
+r = settle(h["id"], d["id"], scope="bounded", _evidence=EV, conclusion=True)
+ok(not r["ok"] and "fails" in r["error"], "a failing independent review blocks a conclusion", r)
 r = settle(h["id"], d["id"], scope="bounded", _evidence=EV)
-ok(not r["ok"] and "fails" in r["error"], "a failing independent review blocks settling", r)
-r = call("/settle", {"id": h["id"], "state": "withdrawn", "reason": "refuted", "settled_by": d["id"],
-                     "commission": "B3-A14", "participant_id": "lead"})
-ok(r["ok"], "withdrawing is not acceptance: no gate", r)
+res = fm_of(h["id"]).get("resolution", {}) if r["ok"] else {}
+ok(r["ok"] and res.get("examined") is False and res.get("reviews_failing") == ["004-B3-A21-critic-1"],
+   "settled without claiming a conclusion: allowed, and the failing review is on the record", r)
+
+# --- an ordinary settlement revised after the fact stays settled, marked
+r = call("/relate", {"id": q1["id"], "relation": "relates", "target": d["id"], "commission": "B3-A14",
+                     "participant_id": "lead"})
+fm = fm_of(q1["id"])
+ok(r["ok"] and fm["state"] == "settled" and fm["resolution"].get("revised_since"),
+   "an ordinary settlement revised later stays settled, marked revised since", fm)
+ok("revised since" in call("/get", {"id": q1["id"]})["record"]["settlement"], "and says so")
+ok(call("/settle", {"id": h["id"], "state": "withdrawn", "reason": "refuted", "settled_by": d["id"],
+                    "commission": "B3-A14", "participant_id": "lead"})["ok"], "withdrawing is never gated")
 ok(call("/validate", {})["valid"], "the record set stays valid")
 q = rec("A question from B3-A20", com="B3-A20", kind="question")
 ok(review(q["id"], "stands", "B3-A20")["ok"], "a review from the commission that created the record")
-r = settle(q["id"], d["id"], scope="x", _evidence=EV)
+r = settle(q["id"], d["id"], scope="x", _evidence=EV, conclusion=True)
 ok(not r["ok"] and "B3-A20" in r["error"], "doesn't count either: the record's own commission", r)
 srv.shutdown()
 print(f"\n{passed} passed, {failed} failed  ({T})")

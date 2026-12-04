@@ -148,16 +148,20 @@ hy = run(A.research_record("hypothesis", "Gate probe", "A probe.", "test", "B9-A
 dc = run(A.research_record("decision", "Gate decision", "Accept.", "test", "B9-A01", "lead"))
 check(hy[0] == dc[0] == "ok", "setup: a hypothesis and a decision")
 r = run(A.research_settle(hy[1]["id"], "settled", "accept", "B9-A01", "lead", settled_by=dc[1]["id"],
-                          scope="the probe", evidence=["gate-draw-0001"]))
-check(r[0] != "ok" and "review" in r[1], "no independent review yet: refused", r)
+                          scope="the probe", evidence=["gate-draw-0001"], conclusion=True))
+check(r[0] != "ok" and "review" in r[1], "a conclusion without an independent review is refused", r)
 r = run(A.research_review(hy[1]["id"], "stands", "Checked.", "B9-A02", "lead"))
 check(r[0] == "ok", "a review from B9-A02", r)
 r = run(A.research_settle(hy[1]["id"], "settled", "accept", "B9-A01", "lead", settled_by=dc[1]["id"],
-                          scope="the probe", evidence=["bind-draw-0001"]))
+                          scope="the probe", evidence=["bind-draw-0001"], conclusion=True))
 check(r[0] != "ok" and "not qualifying" in r[1], "a draw the ledger doesn't show completed is refused as evidence", r)
 r = run(A.research_settle(hy[1]["id"], "settled", "accept", "B9-A01", "lead", settled_by=dc[1]["id"],
-                          scope="the probe", evidence=["gate-draw-0001"]))
-check(r[0] == "ok", "settled with ledger-verified evidence and an independent review", r)
+                          scope="the probe", evidence=["gate-draw-0001"], conclusion=True))
+check(r[0] == "ok", "a conclusion with ledger-verified evidence and an independent review", r)
+g = run(A.research_get(hy[1]["id"]))
+res = g[1]["record"]["frontmatter"].get("resolution", {}) if g[0] == "ok" else {}
+check(res.get("as") == "conclusion" and res.get("examined") and res["evidence"][0]["request_id"] == "gate-draw-0001",
+      "the record shows a conclusion, independently examined, with its draw", res)
 r = run(A.R.call(A.me(), "/settle", {"id": dc[1]["id"], "state": "settled", "reason": "x", "settled_by": hy[1]["id"],
                                      "commission": "B9-A01", "participant_id": "lead", "scope": "x",
                                      "_evidence": [{"request_id": "forged-000001", "kind": "closed-draw",

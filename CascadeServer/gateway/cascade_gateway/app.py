@@ -874,21 +874,26 @@ async def verified_evidence(request_ids) -> list:
 @mcp.tool()
 async def research_settle(id: str, state: str, reason: str, commission: str, participant_id: str,
                           settled_by: str | None = None, scope: str | None = None, evidence: list[str] | None = None,
-                          prompted_by: str | None = None, request_id: str | None = None) -> dict:
+                          conclusion: bool = False, prompted_by: str | None = None,
+                          request_id: str | None = None) -> dict:
     """Change the state of a question, hypothesis or obligation: settled or withdrawn (settled_by names the
-    record that settles it, often a decision), or open again (prompted_by names what reopened it). Deliberate:
-    nothing is ever settled automatically. Only the commission's lead (or the Owner) changes a state: specialists
-    review, they don't settle.
-    SETTLED IS ACCEPTANCE, and the firm rule applies: it is refused unless (1) `scope` states the scope at which it
-    is settled; (2) `evidence` names at least one draw (its request id) under this commission, or one it continues,
-    that the bank's ledger shows closed as `completed`, or whose sealed claim was unsealed after the answers; and
-    (3) the record has a research_review from another commission (not this one, the ones it continues, or the one
-    that created the record) at its current revision, with verdict stands or narrowed, and none that fails. A later
-    revision (a change to its relations) reopens it and says why. `commission` (e.g. B3-A14) and `participant_id`
-    are required; the commit records both."""
+    record that settles it, often a decision: an answer, a counterexample, a theorem, a superseding question), or
+    open again (prompted_by names what reopened it). Deliberate: nothing is ever settled automatically. Only the
+    commission's lead (or the Owner) changes a state: specialists review, they don't settle. Adoption into Cascade
+    is Will's, never a state here.
+    The settlement keeps its grounds on the record: `scope` (the scope at which it is answered), `evidence` (draw
+    request ids; the gateway reads each in the bank ledger and keeps only completed draws or concluded sealed
+    examinations) and the record's reviews from other commissions (research_review). Search results and views
+    show how each record was settled and whether it was independently examined.
+    conclusion=true claims a CONCLUSION, and the firm rule applies: refused unless `scope` is stated, `evidence`
+    names a qualifying draw under this commission (or one it continues), and a review from another commission (not
+    this line, nor the record's own) stands or narrows at the record's current revision, with none that fails. A
+    later revision withdraws a conclusion (the record reopens, saying why) and marks an ordinary settlement as
+    revised since. `commission` (e.g. B3-A14) and `participant_id` are required; the commit records both."""
     body = {"id": id, "state": state, "reason": reason, "settled_by": settled_by, "prompted_by": prompted_by,
-            "commission": commission, "participant_id": participant_id, "scope": scope, "request_id": request_id}
-    if state == "settled":
+            "commission": commission, "participant_id": participant_id, "scope": scope,
+            "conclusion": bool(conclusion), "request_id": request_id}
+    if state == "settled" and evidence:
         body["_evidence"] = await verified_evidence(evidence)
     return await R.call(me(), "/settle", body, write=True)
 
@@ -898,9 +903,9 @@ async def research_review(id: str, verdict: str, text: str, commission: str, par
                           scope: str | None = None, request_id: str | None = None) -> dict:
     """Review a record: your independent judgment of its claim, pinned to the record's current revision (shown by
     research_get) and never edited after filing. verdict: stands, narrowed (it stands at a narrower scope: give it
-    in `scope`) or fails. text: what you checked and how (up to 20000 characters). A review counts toward settling
-    only when it comes from a commission other than the settling one (and the one that created the record), and only
-    while the record's revision is unchanged. `commission` and `participant_id` (`lead`, or the id the lead issued
+    in `scope`) or fails. text: what you checked and how (up to 20000 characters). A review counts as independent
+    examination only when it comes from a commission other than the settling one (and the one that created the
+    record), and only while the record's revision is unchanged. `commission` and `participant_id` (`lead`, or the id the lead issued
     you, e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was
     issued in it; a stopped commission refuses its lead."""
     return await R.call(me(), "/review", {"id": id, "verdict": verdict, "text": text, "scope": scope,

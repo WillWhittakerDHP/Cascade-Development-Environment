@@ -32,7 +32,7 @@ version: 1.0.0                  # §6; or exp:<commit> for unreleased mathematic
 checked_against: [1.1.0]        # §6; later versions under which the meaning was confirmed unchanged
 state: open                     # question/hypothesis/obligation: open | settled | withdrawn
 settled_by:                     # required when state ≠ open
-resolution:                     # written by settle (§8): scope, revision, evidence, reviews
+resolution:                     # written by settle (§8): how it was settled and on what grounds
 author: Will                    # Will | ChatGPT | Claude (+ instance/commission)
 origin: B3-A01 return §4        # commission, conversation link, or file path
 books: [I, III]                 # optional
@@ -122,13 +122,15 @@ Anything that changes the substance of a claim becomes a new record.
 - Moving `state` away from `open` requires `settled_by`. That's often a `decision`, so settling stays a deliberate act.
 - **Reopening** is allowed. Set `state: open`, keep the old `settled_by` in git history, and add a relation from whatever prompted the reopening.
 - Nothing is settled automatically. Views can suggest candidates; they never apply them.
-- **`settled` is acceptance, and the firm rule applies** ([conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution); design #79 §3). The service refuses `state: settled` unless:
-  1. the settle call states the **scope** at which it is settled;
-  2. it names at least one **draw** under the settling commission (or one it continues) that the bank's ledger shows closed as `completed`, or whose sealed claim was unsealed after the answers (the gateway reads the ledger; callers can't vouch for it);
-  3. the record has a **review** (`research_review`) at its **current revision**, with verdict `stands` or `narrowed`, from a commission other than the settling one, the ones it continues and the one that created the record; and no such review at that revision says `fails`.
-- Only the commission's `lead` (or the Owner) changes a state. Specialists review; they don't settle.
-- The record keeps `resolution`: scope, revision, commission, participant, time, evidence and reviews. Withdrawing (`state: withdrawn`) and reopening aren't acceptance and aren't gated; both drop `resolution`.
-- **Revision.** A record's revision is a digest of its body, kind, grade, version, Lean, bridge and relations (`research_get` shows it). Claims never change in place, so in practice a revision is a change to the record's own relations. A settled record whose revision changes is reopened at once: `resolution` becomes `{withdrawn: true, at, why}` and the commit says why. Reviews of an earlier revision no longer count.
+- **A settlement keeps its grounds.** Questions get answered, refuted, superseded or found ill-posed, and those are different events. The settling record says which (`settled_by`, with the reason). The settle call may also give a `scope`, and `evidence`: draw request ids, which the gateway checks in the bank ledger and keeps only if they're completed draws or concluded sealed examinations. The record keeps all of this in `resolution`: `as` (`settled` or `conclusion`), scope, revision, commission, participant, time, evidence, independent reviews, and `examined` (whether a qualifying draw and an independent review are both present). Search results and views show it in a few words, e.g. "answered, at scope: …, not independently examined".
+- **A conclusion is held to the firm rule** ([conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution); design #79 §3). `conclusion=true` is refused unless:
+  1. the scope is stated;
+  2. the evidence includes a qualifying draw under the settling commission (or one it continues);
+  3. a review (`research_review`) at the record's current revision, from a commission other than the settling line and the record's own, says `stands` or `narrowed`, and none there says `fails`.
+
+  Ordinary settlements aren't gated.
+- Only the commission's `lead` (or the Owner) changes a state. Specialists review; they don't settle. Adopting mathematics into Cascade is Will's, and no state here means adoption.
+- **Revision.** A record's revision is a digest of its body, kind, grade, version, Lean, bridge and relations (`research_get` shows it). Claims never change in place, so in practice a revision is a change to the record's own relations. When a settled record's revision changes, a **conclusion** is withdrawn at once: the record reopens, `resolution` becomes `{withdrawn: true, at, why, was: conclusion}`, and the commit says why. An **ordinary settlement** stays settled and gains `revised_since`. Either way, reviews of an earlier revision no longer count.
 - **Reviews** live under `research/reviews/<record id>/NNN-<commission>-<participant>.md`, with frontmatter `record`, `revision`, `commission`, `participant_id`, `verdict` (`stands`, `narrowed` with its `scope`, `fails`), `filed_at`, `filed_by`. They are never edited after filing.
 
 ## 9. Migration of existing research
