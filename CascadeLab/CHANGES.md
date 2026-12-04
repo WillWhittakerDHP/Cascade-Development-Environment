@@ -1,16 +1,20 @@
 # CascadeLab changes
 
-## 1.2.1 — an outside use excludes nothing (2026-12-04; adopted on merge by the Owner)
+## 1.2.1 — exclusion only where a reader could be tested (2026-12-04; adopted on merge by the Owner)
 
-Owner rule, 4 December 2026: recording where a case has been seen or shown is history, not exclusion. Telling a
-person about a case does not make it unusable.
+Owner rules, 4 December 2026: recording where a case has been seen, shown or written is history, not exclusion;
+telling a person about a case does not make it unusable. Nothing single-case excludes for everyone any more.
 
-- `note_use` (an outside use) is kept in the ledger exactly as before, and `exposure` lists it under a new kind,
-  `noted`. It no longer adds the case's family to the global exclusion set, nor to anyone's scoped set.
-- The rule is derived from the ledger at every draw, so families excluded only by outside uses are drawable again
-  from the next draw. Past draws are unchanged: each `select` event keeps the exclusions it was made under.
-- Unchanged: authoring and 1.1.0 openings stay global; 1.2.0 openings and shelf searches stay scoped to their
-  participant and commission; evaluation draws exclude for every later evaluation draw.
+- **Outside use** (`note_use`) and **authoring** (`add_case`) are kept in the ledger exactly as before, and
+  `exposure` lists them under a new kind, `noted`. Neither adds the family to any exclusion set.
+- **1.1.0 openings** are read under the 1.2.0 rule for openings: they exclude the family only from evaluation
+  draws by their reader under their commission, and are reported as `reference`. A 1.1.0 opening that recorded no
+  commission excludes nothing and is reported as `noted`.
+- Exclusion is derived from the ledger at every draw, so the released families are drawable from the next draw.
+  Past draws are unchanged: each `select` event keeps the exclusions it was made under.
+- Unchanged: evaluation draws exclude for every later evaluation draw; imports, reconciliations, recoveries and
+  migrations keep the families they record; 1.2.0 openings and shelf searches stay scoped. The `global` exposure
+  kind is kept, always empty, for readers of 1.2.0 output.
 - No ledger schema change, no new event kind, nothing mathematical.
 
 ## 1.2.0 — sealed claims and the reference shelf (adopted by the Owner 2026-12-04)

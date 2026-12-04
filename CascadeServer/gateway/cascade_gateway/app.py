@@ -415,11 +415,11 @@ async def bank_retire(case_id: str, reason: str, participant_id: str | None = No
 async def bank_exposure(ids: list[str] | None = None) -> dict:
     """Known exposure for case IDs or families (openings, draws, outside uses, flags, retirement, corrections) and
     the ledger's unresolved history; with no ids, a whole-bank summary. Missing history is not evidence of 'unseen'.
-    Exposure has four kinds: `reference` (opened or found for reference: excluded only from evaluation draws by that
-    participant under that commission), `evaluation` (drawn for evaluation: excluded from every later evaluation
-    draw), `global` (authoring, and every opening recorded under CascadeLab 1.1.0: excluded for everyone) and
-    `noted` (outside uses: where a case has been seen or shown; excludes nothing). To ask "is this family still fit to test participant P in commission C?", look for global or
-    evaluation exposure, or reference exposure by P in C."""
+    Exposure kinds: `reference` (opened or found for reference, 1.1.0 openings included: excluded only from
+    evaluation draws by that participant under that commission), `evaluation` (drawn for evaluation: excluded from
+    every later evaluation draw) and `noted` (outside uses, authoring, openings that recorded no commission: excludes
+    nothing). `global` is always empty since CascadeLab 1.2.1. To ask "is this family still fit to test participant
+    P in commission C?", look for evaluation exposure, or reference exposure by P in C."""
     return await op_bank_exposure(ids)
 
 
@@ -437,8 +437,7 @@ async def bank_find(topic: str, commission: str, participant_id: str, purpose: s
     commission, and nowhere else. `topic`: words to match (up to 300 characters; words of 3+ letters count);
     `commission`, `participant_id`: 1-80 characters, starting with a letter or digit, then letters, digits, spaces or
     . _ : / -; `purpose`: free text up to 300; `limit`: 1-25 (default 10). The search is recorded.
-    Openings recorded before CascadeLab 1.2.0 (no commission) stay global exclusions: those families are excluded for
-    everyone, and the shelf never shows a family in an unclosed draw or reserved."""
+    The shelf never shows a family in an unclosed draw or reserved."""
     return await op_bank_find(topic, commission, participant_id, purpose, limit)
 
 

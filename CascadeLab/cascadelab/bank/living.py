@@ -161,8 +161,8 @@ def add(wd, case, participant_id, commission="case-authoring"):
 
 def open_case(wd, case_id, participant_id, reason, commission=None, purpose=None, _return_case=True):
     """Open a known case for reference.  1.2.0: `commission` is required, and the opening excludes the family from
-    evaluation draws only for this participant within this commission (Owner rule, 2026-12-03); 1.1.0 openings
-    already in a ledger keep their global exclusion."""
+    evaluation draws only for this participant within this commission (Owner rule, 2026-12-03); from 1.2.1, 1.1.0
+    openings already in a ledger are read the same way (none if they recorded no commission)."""
     if not ID_RE.match(case_id or ""):
         raise SystemExit("case_id: letters, digits and . _ : - (1-80 characters, starting with a letter or digit)")
     if not reason or not reason.strip():
@@ -283,8 +283,9 @@ def retire(wd, case_id, participant_id, reason):
 def ledger_exposure(L):
     """Per case, from the ledger (1.2.0): `reference` exposure (single-case openings and shelf searches, each
     excluding the family only for its participant within its commission), `evaluation` exposure (family draws),
-    `global` exposure (1.1.0 openings, authoring: excluded for everyone) and, from 1.2.1, `noted` (outside uses:
-    recorded where a case has been seen; they exclude nothing)."""
+    and `noted` (1.2.1: outside uses, authoring and openings that recorded no commission; they exclude nothing).
+    `global` is kept as an empty kind for readers of 1.2.0 output: since 1.2.1 nothing single-case excludes for
+    everyone."""
     s = W.state(L)
     out = {}
 
@@ -296,13 +297,15 @@ def ledger_exposure(L):
             continue
         where = {"seq": e.get("seq"), "position": list(pos), "at": e.get("at")}
         if k == "open_case" and e.get("case_id"):
-            if e.get("exclusion") == W.SCOPED:
-                put(e["case_id"], "reference", dict(where, how="opening", participant_id=e.get("participant_id"),
+            if e.get("participant_id") and e.get("commission"):
+                put(e["case_id"], "reference", dict(where, how="opening" if e.get("exclusion") == W.SCOPED
+                                                    else "opening (1.1.0; scoped from 1.2.1)",
+                                                    participant_id=e.get("participant_id"),
                                                     commission=e.get("commission"), reason=e.get("reason"),
                                                     excludes=f"draws by {e.get('participant_id')} under {e.get('commission')}"))
             else:
-                put(e["case_id"], "global", dict(where, how="opening (1.1.0: excluded for everyone)",
-                                                 participant_id=e.get("participant_id"), commission=e.get("commission")))
+                put(e["case_id"], "noted", dict(where, how="opening with no commission (1.1.0; excludes nothing)",
+                                                participant_id=e.get("participant_id")))
         elif k == "find":
             for x in e.get("results", []):
                 put(x["case_id"], "reference", dict(where, how="shelf search result",
@@ -312,7 +315,8 @@ def ledger_exposure(L):
             put(e["case_id"], "noted", dict(where, how="outside use (excludes nothing)",
                                             participant_id=e.get("participant_id"), commission=e.get("commission")))
         elif k == "add_case" and e.get("case_id"):
-            put(e["case_id"], "global", dict(where, how="authoring", participant_id=e.get("participant_id")))
+            put(e["case_id"], "noted", dict(where, how="authoring (excludes nothing)",
+                                            participant_id=e.get("participant_id")))
         elif k == "select" and e.get("batch"):
             pre = s["preregistrations"].get(e.get("prereg_id")) or {}
             for x in e.get("selected", []):
@@ -371,8 +375,8 @@ def exposure(wd, ids=None):
             "exposure_kinds": {"reference": "opened or found for reference: excluded from evaluation draws only for that "
                                             "participant within that commission",
                                "evaluation": "drawn in a family draw (batch)",
-                               "global": "1.1.0 openings and authoring: excluded for everyone",
-                               "noted": "outside uses: where a case has been seen or shown; excludes nothing"},
+                               "global": "none since CascadeLab 1.2.1 (kept for compatibility)",
+                               "noted": "outside uses, authoring, openings with no commission: excludes nothing"},
             "qualification": "Known exposure only. Missing history is not evidence that a case is unseen; "
                              "establish claim-relative independence by evidence for the specific claim."}
 
