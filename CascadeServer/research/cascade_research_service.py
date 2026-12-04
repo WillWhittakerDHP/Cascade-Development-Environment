@@ -25,7 +25,7 @@ participant (bind()).
 """
 from __future__ import annotations
 
-import datetime as dt, hashlib, json, os, re, socketserver, subprocess, sys, threading, time, traceback
+import datetime as dt, hashlib, json, os, re, socketserver, subprocess, sys, threading, time, traceback, unicodedata
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -60,7 +60,8 @@ ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 REQ_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 VERSION_RE = re.compile(r"^(?:\d+\.\d+\.\d+|exp:[0-9a-f]{7,40}|Gen\d+|[K-N](?:-r\d+)?)$")
 BOOK_RE = re.compile(r"^(?:[IVX]{1,6}|[A-Za-z][A-Za-z0-9 ._-]{0,39})$")
-CONCEPT_RE = re.compile(r"^[a-z0-9][a-z0-9 ._-]{0,59}$")
+CONCEPT_RE = re.compile(r"^[^\W_][\w .-]{0,59}$", re.UNICODE)
+SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3})(?![\w-])", re.I)
 DECL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_'.!?₀-₉]*$")
 PLURAL = {"hypothesis": "Hypotheses", "opportunity": "Opportunities"}
 TZ = os.environ.get("CASCADE_RESEARCH_TZ", "America/New_York")   # record dates are the Owner's calendar dates
@@ -362,12 +363,34 @@ def flag(fm, active):
     return "checked" if active in (fm.get("checked_against") or []) else "unchecked"
 
 
+def normalize_text(s):
+    """Accent-insensitive human search; declaration matching remains exact-name based."""
+    return "".join(ch for ch in unicodedata.normalize("NFKD", s.casefold()) if not unicodedata.combining(ch))
+
+
+def source_commissions(text):
+    return sorted({re.sub(r"(?<=[AB])-(?=\d)", "", m.upper()).replace("CE-", "CE")
+                   for m in SOURCE_COMMISSION_RE.findall(text)})
+
+
+def provenance(r):
+    fm = r["fm"]
+    origin = source_commissions(str(fm.get("origin", "")))
+    cited = source_commissions(str(fm.get("author", "")) + "\n" + r["body"])
+    return origin, sorted(set(origin) | set(cited))
+
+
 def summary(rid, r, active, inbound=None):
     fm = r["fm"]
     s = {"id": rid, "title": title_of(r["body"]), "kind": fm.get("kind"), "grade": fm.get("grade"),
          "state": fm.get("state"), "version": fm.get("version"), "version_flag": flag(fm, active),
          "author": fm.get("author"), "books": fm.get("books") or [], "concepts": fm.get("concepts") or [],
          "file": r["file"]}
+    origin, associated = provenance(r)
+    if origin:
+        s["origin_commissions"] = origin
+    if associated:
+        s["source_commissions"] = associated
     if fm.get("migrated"):
         s["migrated_unreviewed"] = True
     if fm.get("state") == "settled":
@@ -519,7 +542,7 @@ def regenerate_views(recs=None):
 # ------------------------------------------------------------------------------------------------ reads
 
 def tokens(s):
-    return [t for t in re.findall(r"[a-z0-9][a-z0-9'_-]*", s.lower()) if len(t) > 1]
+    return [t for t in re.findall(r"[\w][\w'-]*", normalize_text(s)) if len(t) > 1]
 
 
 def lean_matches(fm, query):
@@ -548,12 +571,17 @@ def match(rid, r, f):
             return False
     if f.get("book") and f["book"] not in (fm.get("books") or []):
         return False
-    if f.get("concept") and f["concept"].lower() not in [c.lower() for c in fm.get("concepts") or []]:
+    if f.get("concept") and normalize_text(f["concept"]) not in [normalize_text(c) for c in fm.get("concepts") or []]:
         return False
     if f.get("author") and not str(fm.get("author", "")).lower().startswith(f["author"].lower()):
         return False
     if f.get("migrated") is not None and bool(fm.get("migrated")) != f["migrated"]:
         return False
+    for key, index in (("origin_commission", 0), ("source_commission", 1)):
+        if f.get(key):
+            query = source_commissions(f[key])
+            if len(query) != 1 or query[0] not in provenance(r)[index]:
+                return False
     return True
 
 
@@ -568,7 +596,8 @@ def search(b, recs=None):
     if not isinstance(limit, int) or not 1 <= limit <= 200:
         raise Bad("limit must be 1..200")
     qt = tokens(q)
-    phrase = q.lower().strip()
+    phrase = normalize_text(q).strip()
+    exact_commission = source_commissions(q) if SOURCE_COMMISSION_RE.fullmatch(q.strip()) else []
     hits = []
     for rid, r in recs.items():
         if not match(rid, r, b):
@@ -576,11 +605,15 @@ def search(b, recs=None):
         fm, body = r["fm"], r["body"]
         if not qt:
             hits.append((0, rid)); continue
-        title, text = title_of(body).lower(), body.lower()
-        cons = " ".join(fm.get("concepts") or []).lower()
+        title, text = normalize_text(title_of(body)), normalize_text(body)
+        concepts = [normalize_text(x) for x in fm.get("concepts") or []]
+        cons = " ".join(concepts)
         sc = lean_match_score(fm, q)
+        if exact_commission:
+            origin, associated = provenance(r)
+            sc += 20 * (exact_commission[0] in origin) + 8 * (exact_commission[0] in associated)
         for t in qt:
-            sc += 5 * (t in cons.split() or any(t in c.split() for c in fm.get("concepts") or [])) \
+            sc += 5 * (t in cons.split() or any(t in c.split() for c in concepts)) \
                 + 3 * (t in title) + min(text.count(t), 5) + 2 * (t in rid)
         if phrase and len(qt) > 1 and phrase in text:
             sc += 6
@@ -599,12 +632,12 @@ def search(b, recs=None):
             if cited:
                 s["matched_lean"] = cited
         out.append(s)
-    return {"active_release": active, "count": len(hits), "results": out}
+    return {"active_release": active, "count": len(hits), "shown": len(out), "complete": len(out) == len(hits), "results": out}
 
 
 def excerpt(body, qt, n=320):
     text = " ".join(body.split())
-    low = text.lower()
+    low = normalize_text(text)
     pos = min([low.find(t) for t in qt if low.find(t) >= 0] or [0])
     start = max(0, pos - 80)
     return ("…" if start else "") + text[start:start + n] + ("…" if start + n < len(text) else "")
@@ -620,6 +653,13 @@ def get(b, recs=None):
     r = recs[rid]
     sec = b.get("section")
     if sec is not None:                       # targeted expansion: one section, or the table of sections
+        if sec == "sources":
+            fm = r["fm"]
+            links = list(dict.fromkeys(re.findall(r"https://github\.com/[^\s<>\]\)]+", str(fm.get("origin", "")) + "\n" + r["body"])))
+            return {"id": rid, "version": fm.get("version"), "origin": fm.get("origin"),
+                    "origin_commissions": provenance(r)[0], "source_commissions": provenance(r)[1],
+                    "lean": fm.get("lean") or [], "source_links": links,
+                    "note": "Cited source and verification links, not independently verified receipts. Experimental declarations are not part of the adopted build."}
         secs = sections_of(r["body"])
         toc = [{"section": h, "chars": e - a} for h, a, e in secs]
         if sec in ("", "toc", "sections"):
@@ -658,14 +698,18 @@ def rank(query, recs, concept=None):
     if not qt:
         return []
     phrase = " ".join(qt)
-    c = (concept or query).lower().strip()
+    c = normalize_text(concept or query).strip()
+    exact_commission = source_commissions(query) if SOURCE_COMMISSION_RE.fullmatch(query.strip()) else []
     scored = {}
     for rid, r in recs.items():
         fm, body = r["fm"], r["body"]
-        cons = [x.lower() for x in fm.get("concepts") or []]
-        title, text = title_of(body).lower(), body.lower()
+        cons = [normalize_text(x) for x in fm.get("concepts") or []]
+        title, text = normalize_text(title_of(body)), normalize_text(body)
         sc = lean_match_score(fm, query) + 8.0 * (c in cons) + sum(3.0 * any(t in x.split() for x in cons) for t in qt)
         sc += sum(3.0 * (t in title) + min(text.count(t), 6) * 0.5 + 1.0 * (t in rid) for t in qt)
+        if exact_commission:
+            origin, associated = provenance(r)
+            sc += 20 * (exact_commission[0] in origin) + 8 * (exact_commission[0] in associated)
         if len(qt) > 1 and phrase in text:
             sc += 5
         if len(qt) > 1 and all(t in text or t in " ".join(cons) for t in qt):
@@ -1042,7 +1086,7 @@ def create(b):
         fm["author"] = _text(b, "author", 120, False) or who
         fm["origin"] = _text(b, "origin", 500)
         fm["books"] = _list(b, "books", BOOK_RE)
-        fm["concepts"] = [c.lower() for c in _list(b, "concepts", re.compile(r"^.{1,60}$"))]
+        fm["concepts"] = [unicodedata.normalize("NFC", c.lower()) for c in _list(b, "concepts", re.compile(r"^.{1,60}$"))]
         if b.get("lean"):
             fm["lean"] = b["lean"]
         if b.get("bridge"):
@@ -1135,7 +1179,7 @@ def maintain(b):
             raise Bad(f"{sorted(bad)} cannot be maintained: anything that changes the substance of a claim is a "
                       "new record; state changes go through settle; relations through relate")
         for k, v in ch.items():
-            fm[k] = [x.lower() for x in v] if k == "concepts" and isinstance(v, list) else v
+            fm[k] = [unicodedata.normalize("NFC", x.lower()) for x in v] if k == "concepts" and isinstance(v, list) else v
         for v in b.get("add_checked_against") or []:
             if not isinstance(v, str) or not VERSION_RE.match(v):
                 raise Bad("add_checked_against: versions only")
