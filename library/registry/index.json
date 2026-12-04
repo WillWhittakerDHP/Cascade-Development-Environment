@@ -1,0 +1,297 @@
+{
+ "generated_at": "2026-12-04T04:27:50Z",
+ "counts": {
+  "source": 57,
+  "card": 0,
+  "formalization": 0,
+  "bridge": 0,
+  "question": 0
+ },
+ "records": [
+  {
+   "id": "SRC-0001",
+   "type": "source",
+   "title": "Seven Sketches in Compositionality: An Invitation to Applied Category Theory"
+  },
+  {
+   "id": "SRC-0002",
+   "type": "source",
+   "title": "Functorial data migration"
+  },
+  {
+   "id": "SRC-0003",
+   "type": "source",
+   "title": "Open Petri nets"
+  },
+  {
+   "id": "SRC-0004",
+   "type": "source",
+   "title": "A compositional framework for passive linear networks"
+  },
+  {
+   "id": "SRC-0005",
+   "type": "source",
+   "title": "Universal coalgebra: a theory of systems"
+  },
+  {
+   "id": "SRC-0006",
+   "type": "source",
+   "title": "Automata and coinduction (an exercise in coalgebra)"
+  },
+  {
+   "id": "SRC-0007",
+   "type": "source",
+   "title": "Bilattices and the semantics of logic programming"
+  },
+  {
+   "id": "SRC-0008",
+   "type": "source",
+   "title": "Chu spaces (notes for the School on Category Theory and Applications, Coimbra 1999)"
+  },
+  {
+   "id": "SRC-0009",
+   "type": "source",
+   "title": "The Space and Motion of Communicating Agents"
+  },
+  {
+   "id": "SRC-0010",
+   "type": "source",
+   "title": "Introduction to Coalgebra: Towards Mathematics of States and Observation"
+  },
+  {
+   "id": "SRC-0011",
+   "type": "source",
+   "title": "Institutions: abstract model theory for specification and programming"
+  },
+  {
+   "id": "SRC-0012",
+   "type": "source",
+   "title": "Free Logic"
+  },
+  {
+   "id": "SRC-0013",
+   "type": "source",
+   "title": "Free Logic: Selected Essays"
+  },
+  {
+   "id": "SRC-0014",
+   "type": "source",
+   "title": "Definedness"
+  },
+  {
+   "id": "SRC-0015",
+   "type": "source",
+   "title": "A partial functions version of Church's simple theory of types"
+  },
+  {
+   "id": "SRC-0016",
+   "type": "source",
+   "title": "A useful four-valued logic"
+  },
+  {
+   "id": "SRC-0017",
+   "type": "source",
+   "title": "Multivalued logics: a uniform approach to reasoning in artificial intelligence"
+  },
+  {
+   "id": "SRC-0018",
+   "type": "source",
+   "title": "Reasoning with logical bilattices"
+  },
+  {
+   "id": "SRC-0019",
+   "type": "source",
+   "title": "Introduction to Lattices and Order (2nd edition)"
+  },
+  {
+   "id": "SRC-0020",
+   "type": "source",
+   "title": "Studies on the Semantics of Questions and the Pragmatics of Answers"
+  },
+  {
+   "id": "SRC-0021",
+   "type": "source",
+   "title": "Relevant implication"
+  },
+  {
+   "id": "SRC-0022",
+   "type": "source",
+   "title": "Three partition refinement algorithms"
+  },
+  {
+   "id": "SRC-0023",
+   "type": "source",
+   "title": "Foundations of Databases"
+  },
+  {
+   "id": "SRC-0024",
+   "type": "source",
+   "title": "Inquisitive Semantics"
+  },
+  {
+   "id": "SRC-0025",
+   "type": "source",
+   "title": "Aboutness"
+  },
+  {
+   "id": "SRC-0026",
+   "type": "source",
+   "title": "A relational model of data for large shared data banks"
+  },
+  {
+   "id": "SRC-0027",
+   "type": "source",
+   "title": "Incomplete information in relational databases"
+  },
+  {
+   "id": "SRC-0028",
+   "type": "source",
+   "title": "On visual formalisms"
+  },
+  {
+   "id": "SRC-0029",
+   "type": "source",
+   "title": "Hypergraphs: Combinatorics of Finite Sets"
+  },
+  {
+   "id": "SRC-0030",
+   "type": "source",
+   "title": "Basic Category Theory"
+  },
+  {
+   "id": "SRC-0031",
+   "type": "source",
+   "title": "Category Theory in Context"
+  },
+  {
+   "id": "SRC-0032",
+   "type": "source",
+   "title": "Categories for the Working Mathematician"
+  },
+  {
+   "id": "SRC-0033",
+   "type": "source",
+   "title": "Mereology"
+  },
+  {
+   "id": "SRC-0034",
+   "type": "source",
+   "title": "Parts: A Study in Ontology"
+  },
+  {
+   "id": "SRC-0035",
+   "type": "source",
+   "title": "Parts and Places: The Structures of Spatial Representation"
+  },
+  {
+   "id": "SRC-0036",
+   "type": "source",
+   "title": "A spatial logic based on regions and connection"
+  },
+  {
+   "id": "SRC-0037",
+   "type": "source",
+   "title": "Mereotopology: a theory of parts and boundaries"
+  },
+  {
+   "id": "SRC-0038",
+   "type": "source",
+   "title": "Statecharts: a visual formalism for complex systems"
+  },
+  {
+   "id": "SRC-0039",
+   "type": "source",
+   "title": "The STATEMATE semantics of statecharts"
+  },
+  {
+   "id": "SRC-0040",
+   "type": "source",
+   "title": "A comparison of statecharts variants"
+  },
+  {
+   "id": "SRC-0041",
+   "type": "source",
+   "title": "Principles of Model Checking"
+  },
+  {
+   "id": "SRC-0042",
+   "type": "source",
+   "title": "On the origins of bisimulation and coinduction"
+  },
+  {
+   "id": "SRC-0043",
+   "type": "source",
+   "title": "Introduction to Bisimulation and Coinduction"
+  },
+  {
+   "id": "SRC-0044",
+   "type": "source",
+   "title": "The behavioral approach to open and interconnected systems"
+  },
+  {
+   "id": "SRC-0045",
+   "type": "source",
+   "title": "Introduction to Mathematical Systems Theory: A Behavioral Approach"
+  },
+  {
+   "id": "SRC-0046",
+   "type": "source",
+   "title": "Feedback Systems: An Introduction for Scientists and Engineers (2nd edition)"
+  },
+  {
+   "id": "SRC-0047",
+   "type": "source",
+   "title": "Verification and Control of Hybrid Systems: A Symbolic Approach"
+  },
+  {
+   "id": "SRC-0048",
+   "type": "source",
+   "title": "Communicating Sequential Processes"
+  },
+  {
+   "id": "SRC-0049",
+   "type": "source",
+   "title": "Communication and Concurrency"
+  },
+  {
+   "id": "SRC-0050",
+   "type": "source",
+   "title": "Petri nets: properties, analysis and applications"
+  },
+  {
+   "id": "SRC-0051",
+   "type": "source",
+   "title": "System Dynamics: Modeling and Simulation of Mechatronic Systems"
+  },
+  {
+   "id": "SRC-0052",
+   "type": "source",
+   "title": "Fault Tree Handbook (NUREG-0492)"
+  },
+  {
+   "id": "SRC-0053",
+   "type": "source",
+   "title": "Causality: Models, Reasoning, and Inference (2nd edition)"
+  },
+  {
+   "id": "SRC-0054",
+   "type": "source",
+   "title": "Actual Causality"
+  },
+  {
+   "id": "SRC-0055",
+   "type": "source",
+   "title": "Formal Concept Analysis: Mathematical Foundations"
+  },
+  {
+   "id": "SRC-0056",
+   "type": "source",
+   "title": "Abstract interpretation: a unified lattice model for static analysis of programs by construction or approximation of fixpoints"
+  },
+  {
+   "id": "SRC-0057",
+   "type": "source",
+   "title": "Information Flow: The Logic of Distributed Systems"
+  }
+ ]
+}
