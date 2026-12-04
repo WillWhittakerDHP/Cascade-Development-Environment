@@ -124,6 +124,9 @@ research)
   m research_on '{"concept":"bearer","depth":"dossier"}' | jqok 'd["ok"] and d["result"]["records"] and "claim" in d["result"]["records"][0]'; ok $? "memory dossier carries the claims' own text"
   m research_view '{"name":"cross-version"}' | jqok 'd["ok"] and d["result"]["markdown"].startswith("<!--")'; ok $? "memory view"
   before=$(m research_status | show 'd["result"]["head"]')
+  arch=archive:sha256:023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91
+  api source_read "{\"source\":\"$arch\",\"path\":\"NATIVE/LEAN/BookI.lean\",\"start_line\":1,\"end_line\":1}" | jqok 'd["ok"] and d["result"]["from_line"] == 1 and len(d["result"]["sha256"]) == 64'; ok $? "original N archive member resolved by ZIP digest"
+  m research_record_batch '{"records":[{"kind":"note","title":"Archive fixture","claim":"Synthetic qualification preview","origin":"e2e","version":"'"$arch"'","historical":{"vocabulary":"original N","qualification":"original definitions only","locator":"VERSIONS.json/foundations/N"}}]}' | jqok 'd["ok"] and d["result"]["dry_run"] and "nearby_records" in d["result"]'; ok $? "historical vocabulary and overlap preview reach the live memory"
   m research_status | jqok 'd["result"]["service_matches_deployment"]'; ok $? "research service runs the deployed code"
   m research_search '{"source_commission":"B99-A999","limit":1}' | jqok 'd["result"]["count"] == 0'; ok $? "commission provenance filter reaches research service"
   m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Batch preview","claim":"Synthetic preview","origin":"e2e"}]}' | jqok 'd["result"]["dry_run"] and not d["result"]["committed"] and len(d["result"]["ids"]) == 1'; ok $? "batch preview through the gateway"

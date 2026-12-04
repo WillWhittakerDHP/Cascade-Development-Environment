@@ -74,6 +74,12 @@ for k,v in C.load_tokens().items(): print(k, v["name"], ",".join(v["scopes"]), "
     cat "$k.pub"
     echo "(add it to WillWhittakerDHP/Cascade → Settings → Deploy keys, with write access; protect main and v* tags with a ruleset)" >&2 ;;
   jobs) systemctl --no-pager list-units 'cascade-job-*' ;;
+  archive-stage)
+    [ "$#" -ge 4 ] || { echo 'archive-stage ZIP SHA256 APPROVED_LEAN_MEMBER [MEMBER ...]' >&2; exit 2; }
+    shelf=/srv/cascade/shared/historical-archives
+    install -d -o root -g cascade-gw -m 2750 "$shelf"
+    shift
+    flock "$shelf" python3 -I /opt/cascade/gateway/cascade_gateway/archives.py "$shelf" "$@" ;;
   workspaces) du -sh /srv/cascade/workspaces/* 2>/dev/null | sort -h ;;
   backup) case "${2:-}" in
             now) systemctl start cascade-backup.service && journalctl -u cascade-backup -n 20 --no-pager ;;

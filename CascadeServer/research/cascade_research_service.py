@@ -50,18 +50,18 @@ STATEFUL = {"question", "hypothesis", "obligation"}               # carry a stat
 GRADES = ("formal", "argued", "conjectured", "remarked")
 STATES = ("open", "settled", "withdrawn")
 RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refines", "supersedes", "depends_on",
-             "relates")
+             "relates", "same_claim_as")
 FIELDS = ("id", "kind", "grade", "version", "checked_against", "state", "settled_by", "author", "origin", "books",
-          "concepts", "lean", "bridge", "relations", "migrated", "resolution")
+          "concepts", "lean", "bridge", "relations", "migrated", "resolution", "historical")
 REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge")   # with the body and dependencies: what a review pins
 REVISION_RELATIONS = ("depends_on",)   # what the claim rests on; supports, answers, relates… are harmless to it
-PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge")  # plus the body (title + claim)
+PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge", "historical")  # plus the body (title + claim)
 ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 REQ_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
-VERSION_RE = re.compile(r"^(?:\d+\.\d+\.\d+|exp:[0-9a-f]{7,40}|Gen\d+|[K-N](?:-r\d+)?)$")
+VERSION_RE = re.compile(r"^(?:\d+\.\d+\.\d+|exp:[0-9a-f]{7,40}|archive:sha256:[0-9a-f]{64}|Gen\d+|[K-N](?:-r\d+)?)$")
 BOOK_RE = re.compile(r"^(?:[IVX]{1,6}|[A-Za-z][A-Za-z0-9 ._-]{0,39})$")
 CONCEPT_RE = re.compile(r"^[^\W_][\w .-]{0,59}$", re.UNICODE)
-SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3})(?![\w-])", re.I)
+SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|(?:CE|RR)-?\d{2,3})(?![\w-])", re.I)
 DECL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_'.!?₀-₉]*$")
 PLURAL = {"hypothesis": "Hypotheses", "opportunity": "Opportunities"}
 TZ = os.environ.get("CASCADE_RESEARCH_TZ", "America/New_York")   # record dates are the Owner's calendar dates
@@ -179,7 +179,7 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
         add(f"kind {k} carries no grade")
     v = fm.get("version")
     if not isinstance(v, str) or not VERSION_RE.match(v):
-        add("version is required: a release (1.0.0), a historical identity (L, M, N, N-r2) or exp:<commit>")
+        add("version is required: a release (1.0.0), a historical identity (L, M, N, N-r2) or exp:<commit> or archive:sha256:<digest>")
     ca = fm.get("checked_against") or []
     if not isinstance(ca, list) or not all(isinstance(x, str) and VERSION_RE.match(x) for x in ca):
         add("checked_against must be a list of versions")
@@ -207,6 +207,30 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
                                              and DECL_RE.match(x["decl"]) and isinstance(x.get("build"), str)
                                              and x["build"].strip() for x in lean):
         add("lean must be a list of {decl: Name, build: <commit, tag or build id>}")
+    hist = fm.get("historical")
+    if hist is not None or str(v).startswith("archive:"):
+        if not isinstance(hist, dict) or set(hist) - {"vocabulary", "qualification", "locator", "foundation", "member"}:
+            add("historical needs vocabulary, qualification and durable locator; foundation and member are optional")
+        elif (not all(isinstance(hist.get(k), str) and 0 < len(hist[k].strip()) <= 1000
+                      for k in ("vocabulary", "qualification", "locator")) or
+              any(not isinstance(x, str) or len(x) > 1000 for x in hist.values())):
+            add("historical requires a vocabulary label, applicability qualification and durable source locator")
+        elif "foundation" in hist and not VERSION_RE.fullmatch(hist["foundation"]):
+            add("historical.foundation must be a vocabulary version or archive digest")
+    for item in lean if isinstance(lean, list) else []:
+        if not isinstance(item, dict) or not (str(item.get("source", "")).startswith(("archive:", "exp:")) or
+                                              isinstance(item.get("receipt"), dict) and "verified_at" in item["receipt"]):
+            continue
+        if (not isinstance(item.get("source"), str) or not re.fullmatch(
+                r"exp:[a-f0-9]{40}|archive:sha256:[a-f0-9]{64}", item["source"])
+                or not isinstance(item.get("path"), str) or not item["path"].endswith(".lean")
+                or Path(item["path"]).is_absolute() or ".." in Path(item["path"]).parts):
+            add("a pinned Lean citation needs an exact source and relative .lean member path")
+        proof = item.get("receipt")
+        if proof is not None and (not isinstance(proof, dict) or any(proof.get(k) != item.get(k)
+                for k in ("decl", "source", "path", "build")) or
+                not re.fullmatch("[a-f0-9]{64}", str(proof.get("sha256", "")))):
+            add("verification receipt must match the cited declaration, source, path, build and contain a source SHA-256")
     if g == "formal" and not lean:
         add("grade formal requires lean declarations")
     if fm.get("bridge") and g == "formal":
@@ -229,6 +253,8 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
             add(f"{r} → {t!r}: no such record")
         elif t == rid:
             add(f"{r} → itself")
+        if r == "same_claim_as" and (not isinstance(note, str) or not note.strip()):
+            add("same_claim_as needs a note comparing the claims and their scope")
         if note is not None and not isinstance(note, str):
             add("relation note must be text")
     if not title_of(body):
@@ -357,6 +383,8 @@ def ensure_skeleton():
 
 def flag(fm, active):
     v = fm.get("version", "")
+    if str(v).startswith("archive:"):
+        return "historical-checked" if active in (fm.get("checked_against") or []) else "historical"
     if str(v).startswith("exp:"):
         return "experimental"
     if v == active:
@@ -370,7 +398,7 @@ def normalize_text(s):
 
 
 def source_commissions(text):
-    return sorted({re.sub(r"^CE-?", "CE-", re.sub(r"(?<=[AB])-(?=\d)", "", m.upper()))
+    return sorted({re.sub(r"^(CE|RR)-?", r"\1-", re.sub(r"(?<=[AB])-(?=\d)", "", m.upper()))
                    for m in SOURCE_COMMISSION_RE.findall(text)})
 
 
@@ -387,6 +415,10 @@ def summary(rid, r, active, inbound=None):
          "state": fm.get("state"), "version": fm.get("version"), "version_flag": flag(fm, active),
          "author": fm.get("author"), "books": fm.get("books") or [], "concepts": fm.get("concepts") or [],
          "file": r["file"]}
+    if fm.get("checked_against"):
+        s["checked_against"] = fm["checked_against"]
+    if fm.get("historical"):
+        s["historical"] = fm["historical"]
     origin, associated = provenance(r)
     if origin:
         s["origin_commissions"] = origin
@@ -664,6 +696,9 @@ def get(b, recs=None):
                     pinned.append({"url": u, "source_read": {"source": "exp:" + m[1], "path": m[2]}})
             return {"id": rid, "version": fm.get("version"), "origin": fm.get("origin"),
                     "origin_commissions": provenance(r)[0], "source_commissions": provenance(r)[1],
+                    "historical": fm.get("historical"), "checked_against": fm.get("checked_against") or [],
+                    "compiled_inspections": [{"source": x["source"], "path": x["path"], "name": x["decl"],
+                                              "expected_build": x["build"]} for x in fm.get("lean", []) if str(x.get("source", "")).startswith(("exp:", "archive:")) and x.get("path")],
                     "lean": fm.get("lean") or [], "source_links": links, "pinned_source_reads": pinned,
                     "note": "Cited source and verification links, not independently verified receipts. Experimental declarations are not part of the adopted build."}
         secs = sections_of(r["body"])
@@ -742,6 +777,11 @@ def flags(fm, active):
     v = flag(fm, active)
     if v != "current":
         f.append(f"{fm.get('version')} {v}")
+    if fm.get("checked_against"):
+        f.append("checked against " + ", ".join(fm["checked_against"]))
+    if fm.get("historical"):
+        h = fm["historical"]
+        f.append(f"{h['vocabulary']}: {h['qualification']}")
     if fm.get("migrated"):
         f.append("migrated")
     if fm.get("state") == "settled":
@@ -938,6 +978,11 @@ def schema():
             "states": STATES, "relations": RELATIONS, "preserved": list(PRESERVED) + ["body (title and claim)"],
             "maintained": ["books", "concepts", "origin", "author", "checked_against", "migrated → false",
                            "added relations", "state/settled_by via settle"],
+            "historical": {"version": "archive:sha256:<full digest> for archive vocabularies, exp:<commit> for Git experiments",
+                           "fields": ["vocabulary", "qualification", "locator", "foundation (optional)", "member (optional)"],
+                           "evidence": "Keep inspect_experimental.lean_citation in lean; checked_against records a later applicability check."},
+            "overlap": "Batch preview suggests candidates. Record independent evidence with supports; same_claim_as needs human grounds.",
+            "recovery": "RR-01 etc. is a retrospective investigation, with issued participants and no development phase.",
             "rules": [
                 "A grade records the kind of warrant, not importance. It is never raised in place: write a new record "
                 "at the higher grade that supports or answers the old one.",
@@ -1088,6 +1133,8 @@ def new_record(b, who, used_ids):
     fm["origin"] = _text(b, "origin", 500)
     fm["books"] = _list(b, "books", BOOK_RE)
     fm["concepts"] = [unicodedata.normalize("NFC", c.lower()) for c in _list(b, "concepts", re.compile(r"^.{1,60}$"))]
+    if b.get("historical") is not None:
+        fm["historical"] = b["historical"]
     if b.get("lean"):
         fm["lean"] = b["lean"]
     if b.get("bridge"):
@@ -1120,7 +1167,7 @@ def create(b):
 
 
 CREATE_FIELDS = {"kind", "title", "claim", "origin", "grade", "version", "books", "concepts", "relations",
-                 "lean", "bridge", "author", "slug", "date"}
+                 "lean", "bridge", "author", "slug", "date", "historical"}
 
 
 def plan_batch(items, who):
@@ -1143,14 +1190,39 @@ def plan_batch(items, who):
     return recs, added
 
 
+def overlap_candidates(recs, added):
+    """Shortlist records to read. Shared vocabulary or a declaration is not mathematical equivalence."""
+    index = {}
+    for rid, record in recs.items():
+        fm = record["fm"]
+        index[rid] = (normalize_text(title_of(record["body"])), {x["decl"] for x in fm.get("lean") or []},
+                      {normalize_text(c) for c in fm.get("concepts") or []})
+    candidates = {}
+    for rid in added:
+        title, decls, concepts = index[rid]
+        hits = []
+        for other, (t, d, c) in index.items():
+            if other == rid:
+                continue
+            common, tags = sorted(decls & d), sorted(concepts & c)
+            if title == t or common or tags:
+                score = (bool(common), title == t, len(tags))
+                hits.append((score, other, {"id": other, "same_title": title == t, "declarations": common[:3],
+                                           "concepts": tags[:5], "version": recs[other]["fm"]["version"]}))
+        if hits:
+            candidates[rid] = [v for _, _, v in sorted(hits, reverse=True)[:5]]
+    return candidates
+
+
 def create_batch(b):
     who = principal(b)
     if not isinstance(b.get("dry_run", True), bool):
         raise Bad("dry_run must be a boolean")
     if b.get("dry_run", True):
         bind(b, "create")
-        _, ids = plan_batch(b.get("records"), who)
-        return {"dry_run": True, "committed": False, "ids": ids}
+        recs, ids = plan_batch(b.get("records"), who)
+        return {"dry_run": True, "committed": False, "ids": ids, "head": head(),
+                "nearby_records": overlap_candidates(recs, ids)}
     key = b.get("request_id")
     if not isinstance(key, str) or not REQ_RE.fullmatch(key):
         raise Bad("provide a valid request_id to commit a batch")
@@ -1168,6 +1240,8 @@ def create_batch(b):
             revision = git("log", "-1", "--format=%H", "--", receipt).stdout.strip()
         else:
             bound = bind(b, "create")
+            if b.get("expected_head") and head() != b["expected_head"]:
+                raise Conflict("memory changed since preview; check for related findings and preview again")
             recs, ids = plan_batch(b.get("records"), who)
             # Prepare an entire revision off the live branch. Readers only see the fast-forward.
             if git("status", "--porcelain", "--", "research").stdout:
@@ -1221,6 +1295,8 @@ def relate(b):
     def do():
         rid, rel, target = b.get("id"), b.get("relation"), b.get("target")
         p, fm, body = _load_one(rid)
+        if rel == "same_claim_as" and not b.get("remove") and not b.get("note"):
+            raise Bad("same_claim_as needs a note explaining why the claims agree, including their scope")
         if rel not in RELATIONS:
             raise Bad(f"relation must be one of {RELATIONS}")
         cur = list(fm.get("relations") or [])
@@ -1235,7 +1311,7 @@ def relate(b):
             if new_rel:
                 if new_rel not in RELATIONS:
                     raise Bad(f"retype_as must be one of {RELATIONS}")
-                cur.append({new_rel: target})
+                cur.append({new_rel: target, **({"note": b["note"]} if b.get("note") else {})})
             op, why = ("retype", reason) if new_rel else ("unrelate", reason)
         else:
             if existing:
@@ -1397,7 +1473,7 @@ def revision_of(fm, body):
     saying what a record supports, answers or relates to doesn't change what it claims."""
     deps = sorted({t for r, t, _n in rels(fm) if r in REVISION_RELATIONS})
     return hashlib.sha256(canon({**{k: fm.get(k) for k in REVISION_FIELDS}, "depends_on": deps,
-                                 "body": body.strip()}).encode()).hexdigest()[:16]
+                                 **({"historical": fm["historical"]} if "historical" in fm else {}), "body": body.strip()}).encode()).hexdigest()[:16]
 
 
 def reviews_of(rid):
@@ -1476,7 +1552,8 @@ def resolution(rid, fm, body, b, bound, conclusion=False):
     line = chain(bound["commission"]) if bound.get("commission") else []
     given = [e for e in (b.get("_evidence") or []) if isinstance(e, dict)]
     ev = [e for e in given if e.get("commission") in line and e.get("kind") in ("closed-draw", "sealed-examination")
-          and not e.get("rejected")]
+          and not e.get("rejected") and (not str(e.get("commission")).startswith("RR-")
+              or e.get("claim_record") in {rid, b.get("settled_by")} - {None})]
     rev = revision_of(fm, body)
     origin = creator_commission(rid)
     own = set(line) | ({origin} if origin else set())
@@ -1551,7 +1628,7 @@ def withdraw_if_revised(fm, body, before, what):
 COMS = "research/commissions"
 # B3-A14 (ChatGPT also writes B3-A-14): a book, its phase (A or B) and an index. CE-01: an engineering commission
 # (infrastructure work; no book, no phase skill), also written CE01.
-CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|CE-?(\d{2,3}))$")
+CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|(CE|RR)-?(\d{2,3}))$")
 ROLE_RE = re.compile(r"^[a-z][a-z-]{1,30}$")
 PART_RE = re.compile(r"^(?:lead|[a-z][a-z-]{1,30}-\d{1,3})$")
 PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer", "E": None}
@@ -1563,9 +1640,9 @@ def _cid(b, k="commission"):
     m = CID_RE.match(v or "") if isinstance(v, str) else None
     if not m:
         raise Bad(f"{k}: a commission number B{{book}}-{{A|B}}{{index}}, e.g. B3-A14 or B3-A-14, or an engineering "
-                  f"commission CE-{{index}}, e.g. CE-01 (got {v!r:.60})")
+                  f"commission CE-{{index}} or recovery RR-{{index}} (got {v!r:.60})")
     if m.group(4):
-        return f"CE-{m.group(4)}", m                          # one canonical form: CE-01
+        return f"{m.group(4)}-{m.group(5)}", m                          # one canonical form: CE-01
     return f"B{m.group(1)}-{m.group(2)}{m.group(3)}", m      # one canonical form: B3-A14
 
 
@@ -1614,6 +1691,10 @@ def _participant(c, b, k="participant_id"):
     if v not in {p["id"] for p in c["participants"]}:
         raise Bad(f"{k}: {v} was not issued in commission {c['id']}; issued: "
                   + ", ".join(p["id"] for p in c["participants"]))
+    if c["id"].startswith("RR-"):
+        assigned = next(p["principal"] for p in c["participants"] if p["id"] == v)
+        if assigned != principal(b):
+            raise Bad("recovery participant belongs to a different authenticated principal")
     return v
 
 
@@ -1661,7 +1742,8 @@ def bind(b, op):
         part, role = "owner", "owner"
     else:
         part = _participant(c, b)
-        role = next(p["role"] for p in c["participants"] if p["id"] == part)
+        participant = next(p for p in c["participants"] if p["id"] == part)
+        role = participant["role"]
     if c["state"] == "closed":
         raise Bad(f"commission {cid} is closed; nothing more can be written under it")
     if c["state"] == "stopped" and part == "lead" and op not in LEAD_AFTER_STOP:
@@ -1692,13 +1774,16 @@ def commission_open(b):
     def run():
         if (_cdir(cid) / "commission.yaml").exists():
             raise Conflict(f"commission {cid} is already open in the lab")
-        book, phase = (None, "E") if m.group(4) else (int(m.group(1)), m.group(2))
-        c = {"id": cid, "book": book, "phase": phase, "phase_skill": PHASE_SKILL[phase], "title": title,
+        book, phase = (None, {"CE": "E", "RR": None}[m.group(4)]) if m.group(4) else (int(m.group(1)), m.group(2))
+        c = {"id": cid, "book": book, "phase": phase, "phase_skill": PHASE_SKILL.get(phase), "title": title,
              "state": "open", "continues": cont, "opened_by": who, "opened_at": now(),
              "participants": [{"id": "lead", "role": "lead", "issued_at": now(), "issued_by": who}]}
+        if cid.startswith("RR-"):
+            c["kind"] = "retrospective-recovery"
+            c["participants"][0]["principal"] = who
         _csave(c)
         atomic(_cdir(cid) / "COMMISSION.md", text.rstrip() + "\n")
-        return {"commission": cid, "phase": phase, "phase_skill": PHASE_SKILL[phase], "continues": cont,
+        return {"commission": cid, "phase": phase, "phase_skill": PHASE_SKILL.get(phase), "continues": cont,
                 **_ccommit(cid, "open", title, who)}
     return idempotent("commission_open", b, run)
 
@@ -1712,9 +1797,14 @@ def participant_issue(b):
 
     def run():
         c = _cload(cid); _writable(c, "participant")
+        recovery = cid.startswith("RR-")
+        if recovery and who != c["opened_by"] and not b.get("owner"):
+            raise Bad("only the recovery lead or owner issues its participants")
+        assigned = _text(b, "assigned_principal", 120, False) or who
         n = 1 + sum(1 for p in c["participants"] if p["role"] == role)
         pid = f"{role}-{n}"
         c["participants"].append({"id": pid, "role": role, "issued_at": now(), "issued_by": who,
+                                  **({"principal": assigned} if recovery else {}),
                                   "purpose": (b.get("purpose") or "")[:300]})
         _csave(c)
         return {"commission": cid, "participant_id": pid, **_ccommit(cid, "participant", pid, who)}
@@ -1778,10 +1868,12 @@ def return_mark(b):
         raise Bad("return_ids: a list of return ids from commission_status")
     by, _ = _cid(b, "by_commission")
     taken = bool(b.get("taken_up"))
-    bind({"commission": by, "participant_id": b.get("participant_id") or "lead"}, "read")
+    bind({**b, "commission": by, "participant_id": b.get("participant_id") or "lead"}, "read")
 
     def run():
         c = _cload(cid); later = _cload(by)
+        if by.startswith("RR-") and who != later["opened_by"] and not b.get("owner"):
+            raise Bad("only the recovery lead or owner marks the uptake of returns")
         if taken and by == cid:
             raise Bad("by_commission: a return is taken up by a LATER commission, not its own")
         known = {f.stem for f in _returns(cid)}
@@ -1887,6 +1979,8 @@ def commission_state(b):
 
     def run():
         c = _cload(cid)
+        if cid.startswith("RR-") and who != c["opened_by"] and not b.get("owner"):
+            raise Bad("only the recovery lead or owner changes the investigation state")
         if c["state"] == "closed" and to != "closed" and not b.get("owner"):
             raise Bad("a closed commission is reopened only by the Owner")
         c.update(state=to, **{f"{to}_reason": reason, f"{to}_at": now(), f"{to}_by": who})
