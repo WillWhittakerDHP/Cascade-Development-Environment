@@ -43,3 +43,38 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, ~06
 ## Access
 - Admin: SSH from the Owner's Mac (`ssh cascade-lab`, as `cascadeadmin` with sudo), through Desktop Commander on the linked Mac.
 - GitHub: the Mac's `gh` is the Owner's account. Agents' merges appear under his name, so check a PR's branch and title before merging (#67 was merged in error).
+
+## Second session, 4 December (from 05:37 UTC): read this first
+- **Live:** `a8f7e4f` (#102). CascadeLibrary deployed it, step 66, at 05:43 UTC. Before that, `4103206` (#99). This session deployed nothing. Services were healthy at 05:37 UTC. `main` is at `d4c646d`: #103 (library delivery) and #106 (lessons) are merged but not deployed.
+- **Bank:** head `91a222a4…`, 19 events, 84 excluded families. Events 11–18 are LIB-P01's sealed examination `lib-p01-banker1-draw1` (3 genuine families, closed): research work, not a test.
+- **#79 (the design) isn't merged.** `DESIGN_COMMISSIONS.md` is only on `design/commissions-handoffs`.
+- **Four PRs for the Owner, stacked:** none merged, none deployed. Each branch's own `ENGINEERING_HANDOFF.md` describes its step in "In flight".
+  1. **#104** `server/commission-binding` (#79 step 3). Every bank, research, library and workspace write needs an open commission and an issued participant. A stopped commission refuses its lead only. Deploy `65 60`. Afterwards nothing can be written until a commission is opened (see notes P-2).
+  2. **#105** `server/role-rules`:
+     - specialists don't settle;
+     - librarians don't assess;
+     - no one reviews a formalization they wrote (commission + participant);
+     - `mark_reviewed` needs an **Owner connection** (`connect-code --owner`, `token create … --owner`).
+
+     Deploy `65 66 60`.
+  3. **#107** `server/resolution-gate` (#79 §3, **reshaped** by the Owner's choice at 06:05 UTC, after the CascadeResearch brief §7). Ordinary settlements aren't gated; they keep their grounds (scope, ledger-verified evidence, independent reviews, `examined`), and search and views show them. Only `conclusion=true` is gated: scope, a qualifying draw, and a `research_review` from another commission at the current revision. A revision withdraws a conclusion and marks an ordinary settlement `revised_since`. Deploy `65 60`.
+  4. **#108** `server/request-id-docs`. The request-ID rule is on every tool. Deploy `60 65 66`.
+- All four are rebased onto `d4c646d` (after #101–#103 and #106), and every suite passes on them, including the lessons and library tests.
+- **#111** `library/assessment-claim-identity` (on `main`, not stacked): a bridge assessment names the `claim_revision` it examined (claim fields plus Lean path, revision and main theorems). Edits leave the bridge awaiting assessment; late verdicts keep the version read; legacy verdicts carry forward only if no edit followed (BRG-0001 and -0002 do). It conflicts lightly with #105 in `assessment()`. Deploy `66 60`, then check BRG-0001/2 on the server.
+- **Next (Owner's choice):** the CascadeResearch brief (migration reconciliation, the register transition, dossier retrieval, `research_expand`, a synthesis specialist, a memory restore test), after this stack is merged and deployed.
+- **Merging:** the Owner merges, in order, retargeting each PR to `main` after its parent merges. Then one deploy per merged step, `apply.sh` from `main`, and `sudo bash /opt/cascade/src/CascadeServer/tests/e2e.sh` after each. e2e opens its engineering commission `B0-A99` the first time.
+- **Tests (no server needed):**
+  - `python3 CascadeServer/research/{binding,resolution,commissions}_test.py` and `selftest.py`;
+  - with the gateway's requirements installed: `CascadeServer/tests/{commission_binding,request_id_docs,protected_text,bank_close}_test.py`, `test_bank_service_1_2.py`, `library_service_test.py CascadeServer/library/cascade_library_service.py`.
+
+  All pass on #108.
+- **Owner's answers (06:11 UTC):**
+  - engineering commissions are `CE-nn` (e2e uses CE-99);
+  - harmless links (supports, answers, relates, refines) don't revise a settled record; only a change to the claim or to its `depends_on` does;
+  - request ids start with a letter.
+
+  All three are in the stack. Phase-skill edits were proposed to Will as skill updates (the skills live in his account, not in this repository).
+- **Still waiting on Will:**
+  - merge #79 and the stack;
+  - save the proposed phase-skill updates;
+  - whether obligations are gated (moot for ordinary settlements now: only `conclusion=true` is gated).
