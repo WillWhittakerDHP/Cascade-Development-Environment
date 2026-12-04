@@ -27,7 +27,7 @@ PROTECTED_BRANCHES = {"main"}
 WS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
 BRANCH_RE = re.compile(r"^(?!.*\.\.)(?!/)[A-Za-z0-9._/-]{1,120}(?<!/)$")
 # Permissions, separately grantable (tokens and OAuth). `research` is shorthand for the first four.
-SCOPES = ("inspect", "source", "experiment", "lean", "bank", "memory", "library", "lessons", "admin", "research")
+SCOPES = ("inspect", "source", "experiment", "lean", "bank", "memory", "library", "lessons", "ops", "admin", "research")
 RESEARCH = {"inspect", "source", "experiment", "lean"}
 SCOPE_DESCRIPTIONS = {
     "inspect": "search and inspect Cascade and Mathlib declarations, dependencies and versions (read-only)",
@@ -39,6 +39,8 @@ SCOPE_DESCRIPTIONS = {
     "memory": "search, read and contribute to the research memory (hypotheses, findings, questions, objections, "
               "opportunities and their relations)",
     "lessons": "issue and revoke lesson invitations and read readers' feedback (the Owner's)",
+    "ops": "server operations: deploy merged commits, run e2e, health, the deploy log, reconcile (issued only by "
+           "cascade-admin: a token, or a connect code made with --ops; never offered on the approval page)",
     "admin": "server administration (never granted through OAuth)",
 }
 MAX_FILE = 2_000_000

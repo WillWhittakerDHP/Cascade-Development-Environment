@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # cascade-admin — concise operations for the Cascade research server (run as cascadeadmin with sudo).
 #   cascade-admin health                     services, disk, memory, load, foundations, bank head
-#   cascade-admin token create NAME SCOPES [--owner]   SCOPES: comma list of research,bank,memory,library,lessons,admin — prints the token ONCE
+#   cascade-admin token create NAME SCOPES [--owner]   SCOPES: comma list of research,bank,memory,library,lessons,ops,admin — prints the token ONCE
+#                                            ops: server operations over the gateway (deploy, e2e, health, deploy log, reconcile)
 #                                            --owner: the Owner's own token (Owner-only operations over MCP)
 #   cascade-admin token list | token revoke ID
-#   cascade-admin connect-code [MINUTES] [--owner]   one-time code to approve an OAuth connection (Claude, ChatGPT, …);
-#                                            --owner only for the Owner's own client
+#   cascade-admin connect-code [MINUTES] [--owner] [--ops]   one-time code to approve an OAuth connection (Claude, ChatGPT, …);
+#                                            --owner only for the Owner's own client; --ops adds server operations
+#                                            (never offered on the approval page)
 #   cascade-admin connections                connected OAuth clients · disconnect CLIENT_ID
 #   cascade-admin restart [gateway|bank|research|library|all]
 #   cascade-admin research [status|sync|key|reconcile]   research memory: status, push, public key, migration fidelity
@@ -42,9 +44,9 @@ for k,v in C.load_tokens().items(): print(k, v["name"], ",".join(v["scopes"]), "
       revoke) gw 'import sys; from cascade_gateway import core as C; C.revoke_token(sys.argv[1]); print("revoked", sys.argv[1])' "$3" ;;
       *) echo "token create NAME SCOPES | list | revoke ID"; exit 2 ;;
     esac ;;
-  connect-code) mins=15; own=; for a in "${@:2}"; do case "$a" in --owner) own=--owner;; *) mins=$a;; esac; done
-    gw 'import sys; from cascade_gateway import oauth as O; print(O.new_connect_code(int(sys.argv[1]), owner=sys.argv[2:3]==["--owner"]))' "$mins" $own
-    echo "(enter it on the Cascade Lab approval page within $mins minutes; it works once${own:+; the connection it approves will be the OWNER connection})" >&2 ;;
+  connect-code) mins=15; own=0; ops=0; for a in "${@:2}"; do case "$a" in --owner) own=1;; --ops) ops=1;; *) mins=$a;; esac; done
+    gw 'import sys; from cascade_gateway import oauth as O; print(O.new_connect_code(int(sys.argv[1]), owner=sys.argv[2]=="1", ops=sys.argv[3]=="1"))' "$mins" "$own" "$ops"
+    echo "(enter it on the Cascade Lab approval page within $mins minutes; it works once$([ $own = 1 ] && echo '; the connection it approves will be the OWNER connection')$([ $ops = 1 ] && echo '; the connection gets server operations (ops)'))" >&2 ;;
   connections) gw 'import json; from cascade_gateway import oauth as O; print(json.dumps(O.connections(), indent=1))' ;;
   disconnect) gw 'import sys, json; from cascade_gateway import oauth as O; print(json.dumps(O.disconnect(sys.argv[1])))' "$2" ;;
   restart) case "${2:-all}" in gateway) systemctl restart cascade-gateway;; bank) systemctl restart cascade-bank;;

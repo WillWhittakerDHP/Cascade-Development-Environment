@@ -1,3 +1,4 @@
-# Managed by CascadeServer. The gateway may run exactly one privileged program, which validates its arguments.
+# Managed by CascadeServer. The gateway may run two privileged programs, each of which validates its arguments:
+# cascade-job (sandboxed research computation) and cascade-ops (deploy/e2e/health for tokens with the ops scope).
 Defaults:cascade-gw !requiretty, env_reset
-cascade-gw ALL=(root) NOPASSWD: /usr/local/sbin/cascade-job
+cascade-gw ALL=(root) NOPASSWD: /usr/local/sbin/cascade-job, /usr/local/sbin/cascade-ops

@@ -1,0 +1,109 @@
+"""Server operations over the gateway (handoff item 0a): deploy, e2e, health, the deploy log and reconcile, so no
+one needs the Owner's Mac to run the server. SSH stays for break-glass and recovery.
+
+Permission `ops`: never grantable through OAuth's consent page. It comes only from cascade-admin, either a static
+token (`cascade-admin token create NAME ops`) or a one-time connect code that adds it to an OAuth connection
+(`cascade-admin connect-code --ops`). Admin tokens include it.
+
+Every operation goes through /usr/local/sbin/cascade-ops (root, through sudo), which validates its arguments and
+adds no power beyond cascade-admin and apply.sh: deploys keep apply.sh's rules (merged commits only, one deployer,
+never dropping the live commit, every attempt logged), and --unmerged/--rollback are not reachable from here.
+"""
+from __future__ import annotations
+
+import asyncio, json, os
+
+from . import core as C
+
+SCOPE = "ops"
+OPS_CMD = os.environ.get("CASCADE_OPS_CMD", "sudo -n /usr/local/sbin/cascade-ops").split()
+
+
+async def _ops(*args, timeout=1300) -> dict:
+    proc = await asyncio.create_subprocess_exec(*OPS_CMD, *args, stdout=asyncio.subprocess.PIPE,
+                                                stderr=asyncio.subprocess.PIPE)
+    try:
+        out, err = await asyncio.wait_for(proc.communicate(), timeout)
+    except asyncio.TimeoutError:
+        proc.kill()
+        raise C.GatewayError(f"ops {args[0]}: no answer within {timeout} s")
+    text = (out or err).decode(errors="replace").strip().splitlines()
+    try:
+        res = json.loads(text[-1]) if text else {}
+    except json.JSONDecodeError:
+        raise C.GatewayError(f"ops {args[0]}: unreadable answer: {text[-1][:300] if text else ''}")
+    if res.get("ok") is False and "error" in res:
+        raise C.GatewayError(f"ops {args[0]}: {res['error']}")
+    return res
+
+
+def _by(p: C.Principal) -> str:
+    return p.name[:64]
+
+
+def register(mcp, me, RO):
+    """Add the ops tools to the gateway's MCP server; returns the REST operations."""
+
+    async def op_health():
+        C.require(me(), SCOPE); return await _ops("health", timeout=150)
+
+    async def op_deploy_log(lines: int = 20):
+        C.require(me(), SCOPE); return await _ops("deploy-log", str(int(lines)), timeout=90)
+
+    async def op_deploy(commit: str, steps: list[str] | None = None, then_e2e: bool = True):
+        p = me(); C.require(p, SCOPE)
+        return await _ops("deploy", _by(p), commit, *([] if then_e2e else ["--no-e2e"]), *(steps or []), timeout=90)
+
+    async def op_e2e(steps: list[str] | None = None):
+        p = me(); C.require(p, SCOPE); return await _ops("e2e", _by(p), *(steps or []), timeout=90)
+
+    async def op_status(op: str | None = None):
+        C.require(me(), SCOPE); return await _ops("status", *([op] if op else []), timeout=60)
+
+    async def op_reconcile(snapshot: str | None = None):
+        C.require(me(), SCOPE); return await _ops("reconcile", *([snapshot] if snapshot else []), timeout=1300)
+
+    @mcp.tool(annotations=RO)
+    async def ops_health() -> dict:
+        """Server health (ops): services, disk, memory, load, foundation builds, bank head and research memory, as
+        `cascade-admin health` reports them."""
+        return await op_health()
+
+    @mcp.tool(annotations=RO)
+    async def ops_deploy_log(lines: int = 20) -> dict:
+        """The deploy log (ops): every apply.sh attempt, refusals included: time, who, commit, previous commit,
+        steps and result. Read it before deploying or running e2e: other agents deploy too."""
+        return await op_deploy_log(lines)
+
+    @mcp.tool()
+    async def ops_deploy(commit: str, steps: list[str] | None = None, then_e2e: bool = True) -> dict:
+        """Deploy a commit merged to main (ops), through apply.sh and its rules: merged commits only, one deployer
+        at a time (a running deploy or e2e refuses it), never dropping the live commit, every attempt logged under
+        your connection's name. `steps`: deploy step numbers (e.g. ["60", "65"]); none means every step from 20
+        on. Runs in its own unit and returns an operation id at once; e2e follows by default (then_e2e=false only
+        for a deploy you will test some other way). A deploy that restarts the gateway drops connections for a few
+        seconds. Follow with ops_status. Emergencies (unmerged or rollback) are for SSH, not this tool."""
+        return await op_deploy(commit, steps, then_e2e)
+
+    @mcp.tool()
+    async def ops_e2e(steps: list[str] | None = None) -> dict:
+        """Run the server's end-to-end test (ops), about 12 minutes, in its own unit; returns an operation id at once.
+        It holds the deploy lock, so it never runs beside a deploy; it never draws genuine bank families. Steps
+        (default all): auth commission ws check snippet probe beam lab decl bank research concurrency cleanup."""
+        return await op_e2e(steps)
+
+    @mcp.tool(annotations=RO)
+    async def ops_status(op: str | None = None) -> dict:
+        """One deploy or e2e operation (ops): state, exit codes, e2e pass/fail counts and the log's tail; without
+        `op`, the last 20 operations."""
+        return await op_status(op)
+
+    @mcp.tool(annotations=RO)
+    async def ops_reconcile(snapshot: str | None = None) -> dict:
+        """Migration fidelity (ops, read-only): the earlier register at `snapshot` (default 698ba9569117) against
+        the research memory, as `cascade-admin research reconcile` reports it, with the full Markdown report."""
+        return await op_reconcile(snapshot)
+
+    return {"ops_health": (lambda: op_health(), True), "ops_deploy_log": (lambda **k: op_deploy_log(**k), True),
+            "ops_deploy": (lambda **k: op_deploy(**k), True), "ops_e2e": (lambda **k: op_e2e(**k), True),
+            "ops_status": (lambda **k: op_status(**k), True), "ops_reconcile": (lambda **k: op_reconcile(**k), True)}

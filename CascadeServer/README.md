@@ -30,6 +30,7 @@ The server is **`https://api.cascadelab.dev/mcp`**, a standard remote MCP endpoi
 | `bank` | the living case bank |
 | `memory` | the research memory (CascadeResearch): search, read and contribute records |
 | `library` | CascadeLibrary: search and read held texts (as each source's delivery setting allows), register sources, extraction cards, formalizations, bridges, reviews and assessments |
+| `ops` | server operations: deploy merged commits, e2e, health, the deploy log, reconcile ([OPERATIONS.md](OPERATIONS.md#operations-through-the-gateway)); issued only by `cascade-admin`, never offered on the approval page |
 | `admin` | administration (server-side only; never granted through OAuth) |
 
 A token can hold any combination; `research` is shorthand for the first four (it does not include `bank`, `memory` or `library`).

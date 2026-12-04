@@ -1,0 +1,213 @@
+#!/usr/bin/python3 -I
+"""cascade-ops — server operations for the gateway's `ops` tools (item 0a: no Mac in the loop).
+
+Installed root-owned at /usr/local/sbin/cascade-ops; cascade-gw may run it through sudo. It adds no power that
+cascade-admin and apply.sh don't already have, and it narrows them: every argument is validated here, deploys go
+only through apply.sh with its own rules (merged commits only, one deployer, never dropping the live commit, every
+attempt logged), and there is no way to pass --unmerged or --rollback. Those stay with SSH (break-glass).
+
+  cascade-ops health                       cascade-admin health (read-only)
+  cascade-ops deploy-log [N]               the last N lines of apply.sh's deploy log (default 20, at most 200)
+  cascade-ops deploy BY COMMIT [--no-e2e] [STEP…]
+                                           start apply.sh --by "BY via gateway" COMMIT STEP… in its own systemd unit
+                                           (a deploy restarts the gateway; the unit outlives it), then e2e unless
+                                           --no-e2e; returns at once with an operation id
+  cascade-ops e2e BY [STEP…]               start the server e2e (tests/e2e.sh) in its own unit; it takes the deploy
+                                           lock, so it never runs beside a deploy
+  cascade-ops reconcile [SNAPSHOT]         cascade-admin research reconcile (read-only)
+  cascade-ops status [OP_ID]               one operation (state, exit, log tail), or the last 20
+  cascade-ops _run OP_ID                   internal: the unit's entry point
+
+Output is one JSON object on stdout. Operation records and logs: /var/log/cascade/ops/<op>.{json,log}.
+"""
+import json, os, re, subprocess, sys, time
+from pathlib import Path
+
+OPS = Path(os.environ.get("CASCADE_OPS_DIR", "/var/log/cascade/ops"))
+SRC = Path(os.environ.get("CASCADE_OPS_SRC", "/opt/cascade/src"))
+APPLY = SRC / "CascadeServer/deploy/apply.sh"
+E2E = SRC / "CascadeServer/tests/e2e.sh"
+ADMIN = os.environ.get("CASCADE_OPS_ADMIN", "/usr/local/sbin/cascade-admin")
+SELF = os.environ.get("CASCADE_OPS_SELF", "/usr/local/sbin/cascade-ops")
+TEST = os.environ.get("CASCADE_OPS_TEST") == "1"          # unit tests: no root, no systemd
+
+COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
+STEP_RE = re.compile(r"^[2-7][0-9]$")                       # 00 and 10 (admin access, SSH hardening) stay manual
+E2E_STEPS = ("auth", "commission", "ws", "check", "snippet", "probe", "beam", "lab", "decl", "bank", "research",
+             "concurrency", "cleanup")
+BY_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
+OP_RE = re.compile(r"^(deploy|e2e)-\d{8}T\d{6}Z-[0-9a-f]{6}$")
+SNAP_RE = re.compile(r"^[0-9a-f]{7,40}$")
+
+
+def out(obj, code=0):
+    print(json.dumps(obj))
+    sys.exit(code)
+
+
+def die(msg, code=2):
+    out({"ok": False, "error": msg}, code)
+
+
+def run(argv, timeout=600):
+    p = subprocess.run(argv, capture_output=True, text=True, timeout=timeout)
+    return p.returncode, p.stdout, p.stderr
+
+
+def new_op(kind, by, argv):
+    OPS.mkdir(parents=True, exist_ok=True)
+    os.chmod(OPS, 0o750)
+    op = f"{kind}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{os.urandom(3).hex()}"
+    rec = {"op": op, "kind": kind, "by": by, "argv": argv, "requested_at": time.strftime("%FT%TZ", time.gmtime()),
+           "state": "starting", "exit": None}
+    (OPS / f"{op}.json").write_text(json.dumps(rec, indent=1) + "\n")
+    return op, rec
+
+
+def launch(op):
+    if TEST:
+        return
+    r = subprocess.run(["systemd-run", "--no-block", "--quiet", f"--unit=cascade-ops-{op}",
+                        "--property=Nice=5", "--", SELF, "_run", op], capture_output=True, text=True)
+    if r.returncode != 0:
+        rec = load(op); rec.update(state="failed to start", error=r.stderr.strip()[-500:]); save(op, rec)
+        die(f"could not start the operation: {r.stderr.strip()[-300:]}")
+
+
+def load(op):
+    return json.loads((OPS / f"{op}.json").read_text())
+
+
+def save(op, rec):
+    tmp = OPS / f".{op}.json.tmp"
+    tmp.write_text(json.dumps(rec, indent=1) + "\n"); os.replace(tmp, OPS / f"{op}.json")
+
+
+def unit_active(op):
+    if TEST:
+        return False
+    return subprocess.run(["systemctl", "is-active", "--quiet", f"cascade-ops-{op}.service"]).returncode == 0
+
+
+def tail(path, n=120):
+    try:
+        lines = Path(path).read_text(errors="replace").splitlines()
+    except FileNotFoundError:
+        return []
+    return lines[-n:]
+
+
+# ------------------------------------------------------------------------------------------------- commands
+
+def health():
+    rc, so, se = run([ADMIN, "health"], timeout=120)
+    out({"ok": rc == 0, "health": so, "stderr": se[-2000:]})
+
+
+def deploy_log(n="20"):
+    if not n.isdigit() or not 1 <= int(n) <= 200:
+        die("N: 1-200")
+    rc, so, se = run([str(APPLY), "--log", n], timeout=60)
+    out({"ok": rc == 0, "log": so.splitlines(), "stderr": se[-1000:]})
+
+
+def deploy(by, commit, rest):
+    if not BY_RE.match(by or ""):
+        die("by: 1-64 of [A-Za-z0-9._:-]")
+    if not COMMIT_RE.match(commit or ""):
+        die("commit: a commit id (7-40 lowercase hex) on origin/main; apply.sh refuses anything unmerged")
+    e2e = True
+    if rest[:1] == ["--no-e2e"]:
+        e2e, rest = False, rest[1:]
+    if any(not STEP_RE.match(s) for s in rest) or len(rest) > 12:
+        die("steps: deploy step numbers 20-79 (e.g. 60 65); none means every step from 20 on")
+    argv = [str(APPLY), "--by", f"{by} via gateway", commit, *rest]
+    op, rec = new_op("deploy", by, argv)
+    rec["then_e2e"] = e2e
+    save(op, rec); launch(op)
+    out({"ok": True, "op": op, "started": True, "then_e2e": e2e,
+         "note": "the deploy runs in its own unit; follow it with ops_status (a deploy that restarts the gateway "
+                 "drops connections for a few seconds)"})
+
+
+def e2e(by, steps):
+    if not BY_RE.match(by or ""):
+        die("by: 1-64 of [A-Za-z0-9._:-]")
+    if any(s not in E2E_STEPS for s in steps):
+        die(f"e2e steps: {', '.join(E2E_STEPS)}")
+    op, rec = new_op("e2e", by, ["bash", str(E2E), *steps])
+    launch(op)
+    out({"ok": True, "op": op, "started": True, "note": "about 12 minutes; follow it with ops_status"})
+
+
+def reconcile(snap=None):
+    if snap is not None and not SNAP_RE.match(snap):
+        die("snapshot: a commit id")
+    rc, so, se = run([ADMIN, "research", "reconcile", *([snap] if snap else [])], timeout=1200)
+    report = {}
+    m = re.search(r"full report: (\S+\.md)", so)
+    if m and Path(m[1]).is_file():
+        report["markdown"] = Path(m[1]).read_text(errors="replace")[:60000]
+    out({"ok": rc == 0, "output": so[-20000:], "stderr": se[-2000:], **report})
+
+
+def status(op=None):
+    if op is None:
+        recs = sorted(OPS.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:20] if OPS.is_dir() else []
+        out({"ok": True, "ops": [{k: v for k, v in json.loads(p.read_text()).items() if k != "argv"} for p in recs]})
+    if not OP_RE.match(op):
+        die("op: an operation id from ops_deploy or ops_e2e")
+    if not (OPS / f"{op}.json").is_file():
+        die("no such operation")
+    rec = load(op)
+    if rec["state"] in ("running", "starting", "e2e") and not unit_active(op) and not TEST:
+        rec["state"] = "lost (the unit ended without recording an exit)"
+    out({"ok": True, **rec, "log_tail": tail(OPS / f"{op}.log")})
+
+
+def _run(op):
+    """The unit's entry point (root, outside the gateway's cgroup). Runs the command, then e2e for a deploy."""
+    if not OP_RE.match(op):
+        die("bad op")
+    rec = load(op)
+    log = open(OPS / f"{op}.log", "ab", buffering=0)
+    env = {"PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C.UTF-8", "HOME": "/root"}
+    rec.update(state="running", started_at=time.strftime("%FT%TZ", time.gmtime())); save(op, rec)
+    rc = subprocess.run(rec["argv"], stdout=log, stderr=subprocess.STDOUT, env=env, cwd="/").returncode
+    rec.update(exit=rc, finished_at=time.strftime("%FT%TZ", time.gmtime()))
+    if rec["kind"] == "deploy" and rc == 0 and rec.get("then_e2e"):
+        rec["state"] = "e2e"; save(op, rec)
+        log.write(b"\n[ops] === e2e after deploy\n")
+        erc = subprocess.run(["bash", str(E2E)], stdout=log, stderr=subprocess.STDOUT, env=env, cwd="/").returncode
+        rec.update(e2e_exit=erc, e2e_finished_at=time.strftime("%FT%TZ", time.gmtime()))
+    rec["state"] = "done"
+    rec["outcome"] = ("ok" if rc == 0 and rec.get("e2e_exit", 0) == 0 else
+                      "deploy failed" if rc != 0 and rec["kind"] == "deploy" else
+                      "e2e failed" if rec.get("e2e_exit") or (rec["kind"] == "e2e" and rc) else "failed")
+    m = None
+    for line in tail(OPS / f"{op}.log", 400):
+        m = re.match(r"^== (\d+) passed, (\d+) failed", line) or m
+    if m:
+        rec["e2e_result"] = {"passed": int(m[1]), "failed": int(m[2])}
+    save(op, rec)
+    sys.exit(0)
+
+
+def main(a):
+    if os.getuid() != 0 and not TEST:
+        die("must run as root (via sudo)")
+    if not a:
+        die("usage: see module docstring")
+    c, rest = a[0], a[1:]
+    if c == "health" and not rest: return health()
+    if c == "deploy-log" and len(rest) <= 1: return deploy_log(*rest)
+    if c == "deploy" and len(rest) >= 2: return deploy(rest[0], rest[1], rest[2:])
+    if c == "e2e" and len(rest) >= 1: return e2e(rest[0], rest[1:])
+    if c == "reconcile" and len(rest) <= 1: return reconcile(*rest)
+    if c == "status" and len(rest) <= 1: return status(*rest)
+    if c == "_run" and len(rest) == 1: return _run(rest[0])
+    die("bad command")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

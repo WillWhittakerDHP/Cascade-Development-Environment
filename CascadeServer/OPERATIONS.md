@@ -58,6 +58,16 @@ sudo cascade-backup run | verify                       # off-server encrypted ba
 
 Deploy steps (idempotent; `apply.sh` runs 20–70): `00-admin-access`, `10-harden-ssh` (once, explicitly), `20-base` (packages, updates, firewall, swap, AppArmor for bwrap), `30-identities`, `40-toolchains`, `50-foundations`, `55-directory`, `60-services` (restarts the bank only if its code changed), `65-research`, `66-library`, `67-lessons` (the lessons service and the invite-only lesson site at `CASCADE_LESSONS_HOSTNAME`; [Lessons](../Lessons/README.md)), `70-backups`. Host settings live in `/etc/cascade/server.env` ([example](config/server.env.example)): hostname, limits, backup target. Nothing in the repository is provider-specific. Recovery on a new Ubuntu 24.04 host is: create the admin key login, clone this repository to `/opt/cascade/src`, copy `server.env`, run `apply.sh`, and restore the bank from the latest backup (`cascade-backup verify` shows the procedure working).
 
+## Operations through the gateway
+
+The server and GitHub are the system of record; no one needs the Owner's Mac to run the server. Six MCP tools (also REST) need the `ops` permission: `ops_deploy(commit, steps, then_e2e=true)`, `ops_e2e(steps)`, `ops_status(op)`, `ops_health`, `ops_deploy_log(lines)` and `ops_reconcile(snapshot)`.
+
+- **Getting `ops`.** Only from the server: `cascade-admin token create NAME ops` (a static token, e.g. for a cloud environment's `CASCADE_LAB_TOKEN`), or `cascade-admin connect-code --ops`, which adds `ops` to the claude.ai or ChatGPT connection it approves. The approval page never offers it. Admin tokens include it.
+- **What it can do.** Exactly what `apply.sh` and `cascade-admin` already allow, narrowed. Every call goes through `/usr/local/sbin/cascade-ops` (root, by sudo), which validates its arguments: deploys take a commit id and step numbers 20-79, keep `apply.sh`'s rules (merged only, one deployer, never dropping the live commit, every attempt logged as `NAME via gateway`), and can't pass `--unmerged` or `--rollback`. Those, and steps 00/10, stay with SSH.
+- **How it runs.** A deploy or e2e runs in its own systemd unit (`cascade-ops-<op>`), so a deploy that restarts the gateway doesn't kill itself. The tool returns an operation id at once; `ops_status` gives state, exit codes, e2e counts and the log's tail. Records and logs: `/var/log/cascade/ops/`. A deploy is followed by e2e unless `then_e2e=false`.
+- **e2e and deploys exclude each other.** e2e holds the deploy lock for its whole run (notes E-1): a deploy started meanwhile is refused, and so is an e2e run during a deploy.
+- **SSH** (`ssh cascade-lab` from the Owner's Mac) stays for break-glass and recovery: unmerged or rollback deploys, steps 00/10, token revocation if the gateway is down.
+
 ## Deploying
 
 One deployer at a time, and only commits merged to `main`. `apply.sh` enforces it:
