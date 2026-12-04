@@ -68,10 +68,13 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, ~06
   - with the gateway's requirements installed: `CascadeServer/tests/{commission_binding,request_id_docs,protected_text,bank_close}_test.py`, `test_bank_service_1_2.py`, `library_service_test.py CascadeServer/library/cascade_library_service.py`.
 
   All pass on #108.
-- **Waiting on Will:** see notes P-1 to P-4:
-  - merge #79;
-  - a numbering scheme for library and engineering commissions;
-  - phase-skill updates;
-  - whether obligations are gated;
-  - whether request ids may start with `.`, `_` or `-`.
+- **Owner's answers (06:11 UTC):**
+  - engineering commissions are `CE-nn` (e2e uses CE-99);
+  - harmless links (supports, answers, relates, refines) don't revise a settled record; only a change to the claim or to its `depends_on` does;
+  - request ids start with a letter.
 
+  All three are in the stack. Phase-skill edits were proposed to Will as skill updates (the skills live in his account, not in this repository).
+- **Still waiting on Will:**
+  - merge #79 and the stack;
+  - save the proposed phase-skill updates;
+  - whether obligations are gated (moot for ordinary settlements now: only `conclusion=true` is gated).
