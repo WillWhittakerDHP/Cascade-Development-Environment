@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # cascade-lessons — the Owner's administration of lesson readers (run as cascadeadmin; uses sudo).
 #   cascade-lessons status
-#   cascade-lessons invite "LABEL"        create an invite; prints its link ONCE
+#   cascade-lessons invite "LABEL" [WORD] create an invite: https://<host>/WORD (e.g. teacher), or a random link
+#                                         printed once when no WORD is given
 #   cascade-lessons invites               list invites (id, label, created, revoked, last seen, answers)
 #   cascade-lessons revoke R-0001         withdraw an invite at once
 #   cascade-lessons feedback [station=ID] [version=V] [reader=R-0001|LABEL] [lesson=ID] [history=1]
@@ -23,8 +24,7 @@ d = b""
 while (c := s.recv(65536)): d += c
 r = json.loads(d.split(b"\r\n\r\n", 1)[1])
 if r.get("token"):
-    r["link"] = f"https://{host or '<lessons host>'}/enter#{r['token']}"
-    r["note"] = "Send the link to the reader. It is shown once."
+    r["link"] = f"https://{host or '<lessons host>'}/{r['token']}"
 print(json.dumps(r, indent=1, ensure_ascii=False)); sys.exit(0 if r.get("ok") else 1)
 PY
 }
@@ -37,11 +37,13 @@ for a in sys.argv[1:]:
 print(json.dumps(d))' "$@"; }
 case "${1:-status}" in
   status) call GET /status '' ;;
-  invite) [ $# -eq 2 ] || { echo 'invite "LABEL"' >&2; exit 2; }
-          call POST /invite/create "$(python3 -I -c 'import json,sys; print(json.dumps({"label":sys.argv[1]}))' "$2")" ;;
+  invite) [ $# -eq 2 ] || [ $# -eq 3 ] || { echo 'invite "LABEL" [WORD]' >&2; exit 2; }
+          call POST /invite/create "$(python3 -I -c 'import json,sys; d={"label":sys.argv[1]}
+if len(sys.argv)>2: d["code"]=sys.argv[2]
+print(json.dumps(d))' "${@:2}")" ;;
   invites) call POST /invite/list '{}' ;;
   revoke) [ $# -eq 2 ] || { echo 'revoke R-####' >&2; exit 2; }
           call POST /invite/revoke "$(python3 -I -c 'import json,sys; print(json.dumps({"id":sys.argv[1]}))' "$2")" ;;
   feedback) shift; call POST /feedback "$(kv "$@")" ;;
-  *) sed -n 2,8p "$0"; exit 2 ;;
+  *) sed -n 2,9p "$0"; exit 2 ;;
 esac

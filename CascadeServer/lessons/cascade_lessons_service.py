@@ -12,7 +12,8 @@ Socket API (JSON over HTTP/1.1):
     POST /reader/state  {token, lesson, version}              -> {answers: {station: latest}}
     POST /reader/answer {token, lesson, version, station, answer, where?, comment?}
   owner (_caller.owner must be true):
-    POST /invite/create {label}  -> {id, label, token}   (the token is returned once)
+    POST /invite/create {label, code?} -> {id, label, token}   (code: a word the Owner chooses, e.g. "teacher";
+                                  otherwise a random token. Either is returned once and is the link's path.)
     POST /invite/list   {}       -> {invites}
     POST /invite/revoke {id}
     POST /feedback      {lesson?, station?, version?, reader?, history?, limit?}
@@ -20,7 +21,7 @@ Socket API (JSON over HTTP/1.1):
 """
 from __future__ import annotations
 
-import hashlib, json, os, secrets, socketserver, sqlite3, sys, threading, time, traceback
+import hashlib, json, os, re, secrets, socketserver, sqlite3, sys, threading, time, traceback
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler
 
@@ -31,6 +32,8 @@ ANSWERS = ("got", "mostly", "lost", "skipped")      # Got it · Mostly · Lost m
 RATE = int(os.environ.get("CASCADE_LESSONS_RATE", "120"))   # submissions per invite per hour
 MAX_COMMENT = 4000
 MAX_WHERE = 30
+CODE = re.compile(r"^[a-z0-9][a-z0-9-]{2,39}$")      # an Owner-chosen invite word: cascadelab.dev/<code>
+RESERVED = {"enter", "index", "version", "lesson", "lessons", "api", "static", "assets"}
 LOCK = threading.Lock()
 
 
@@ -48,6 +51,10 @@ class Missing(Bad):
 
 class Limited(Bad):
     code = 429
+
+
+class Taken(Bad):
+    code = 409
 
 
 def now():
@@ -95,7 +102,7 @@ def owner(b):
 
 def reader(c, b):
     t = b.get("token")
-    if not isinstance(t, str) or not (16 <= len(t) <= 200):
+    if not isinstance(t, str) or not (3 <= len(t) <= 200):
         raise Forbidden("no valid invitation")
     row = c.execute("SELECT * FROM invites WHERE token_hash=?", (h(t),)).fetchone()
     if row is None or row["revoked_at"]:
@@ -160,14 +167,22 @@ def reader_answer(b):
 def invite_create(b):
     owner(b)
     label = short(b.get("label"), "label", 80)
-    token = secrets.token_urlsafe(32)
+    code = b.get("code")
+    if code is not None:
+        code = str(code).strip().lower()
+        if not CODE.match(code) or code in RESERVED:
+            raise Bad("code: 3-40 lowercase letters, digits or hyphens, starting with a letter or digit, and not "
+                      + ", ".join(sorted(RESERVED)))
+    token = code or secrets.token_urlsafe(32)
     with LOCK, db() as c:
+        if c.execute("SELECT 1 FROM invites WHERE token_hash=?", (h(token),)).fetchone():
+            raise Taken(f"“{code}” is already an invite (revoked ones too); choose another word")
         n = c.execute("SELECT COUNT(*) FROM invites").fetchone()[0]
         iid = f"R-{n + 1:04d}"
         c.execute("INSERT INTO invites(id, label, token_hash, created_at, created_by) VALUES (?,?,?,?,?)",
                   (iid, label, h(token), now(), (b.get("_caller") or {}).get("principal", "?")))
     return {"id": iid, "label": label, "token": token,
-            "note": "The token is shown once. The invite link is https://<lessons host>/enter#<token>."}
+            "note": "The link is https://<lessons host>/<token>." + ("" if code else " It is shown once.")}
 
 
 def invite_list(b):
