@@ -330,7 +330,7 @@ def prepare_foundation(repo, source, home, full=False, bundle=None):
             index = bundle / "BUNDLE.json"
             if not index.exists() or digest(index) != source["bundle_json_sha256"]:
                 run([repo / "scripts/fetch-runtime.sh", "--foundation", "N", "--full" if full else "--minimal", bundle],
-                    env=env)                     # the 1.0.0 bundle this route used (its n-build is refused by key)
+                    env=env)                     # the CascadeRuntime 1.0.0 bundle this route used (its original-N n-build is refused by key)
         else:
             # Reuses any artifact already present and verified; fetches only what is missing.
             run([repo / "scripts/fetch-runtime.sh", "--foundation", source["id"], "--full" if full else "--minimal",
