@@ -29,4 +29,4 @@ The commission holds the particular mathematical questions, motivation, context 
 
 The adopted source remains a dependable comparison foundation. Research can propose consequential changes to its mathematics, interpretation or organization while preserving the adopted bytes and distinguishing proposals from adoption.
 
-This repository is public. Case narratives, reader packets and real ledger state belong in the [protected store](ledger/README.md). Book III research uses **Cascade 1.0.0** (exactly N-r2 of Books I–II), while the delivered 1.0.0 default tools reproduce original **N**; the [environment guide](GUIDANCE/ENVIRONMENT.md) explains the selection.
+This repository is public. Case narratives, reader packets and real ledger state belong in the [protected store](ledger/README.md). Book III research uses **Cascade 1.0.0** (exactly N-r2 of Books I–II), while the delivered CascadeLab 1.0.0 / CascadeRuntime 1.0.0 default tools reproduce original **N**; the [environment guide](GUIDANCE/ENVIRONMENT.md) explains the selection.
