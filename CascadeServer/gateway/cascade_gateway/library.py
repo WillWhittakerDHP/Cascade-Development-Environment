@@ -285,7 +285,8 @@ def register(mcp, me, RO):
         question, or an event: review (scoped fidelity review of a formalization, by a critic other than its author,
         comparing cited definitions with named Lean declarations; refused from anyone who created or updated the
         formalization, identified by commission and participant) | assessment (an investigator's judgment of a
-        bridge — survived/narrowed/strengthened/failed — citing proof or counterexample; refused from a librarian)
+        bridge — survived/narrowed/strengthened/failed — citing proof or counterexample and naming the
+        claim_revision you examined, from library_query; refused from a librarian)
         | delivery (owner only).
         Call library_guide for each record's fields. participant_id names who is writing.
         `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you, e.g. critic-2) are
@@ -375,11 +376,19 @@ GUIDE = {
                    "rules": ["a CASCADE endpoint's revision is {math_version, commit}; other endpoints a commit",
                              "an obstruction must give obstruction.translation_class (S) and obstruction.property (P)",
                              "build events come only from library_rebuild and carry no judgment", "mode=lakefile builds the record's own Lake package offline (design 6.2); prefer it for companions and bridges"]},
-        "assessment": {"required": ["bridge", "endpoint_revisions [2]", "judgment", "evidence"],
+        "assessment": {"required": ["bridge", "endpoint_revisions [2]",
+                                    "claim_revision (the bridge's derived.claim_revision when you read it)",
+                                    "judgment", "evidence"],
                        "optional": ["evidence_lean [path:theorem…] (required unless judgment=failed)",
                                     "scope_change (required for narrowed/strengthened)"],
                        "enums": {"judgment": ["survived", "narrowed", "strengthened", "failed"]},
-                       "rules": ["an investigator's judgment: refused from a librarian"]},
+                       "rules": ["an investigator's judgment: refused from a librarian",
+                                 "a verdict belongs to the claim and code you examined: claim_revision identifies the "
+                                 "bridge's kind, statement, obstruction (translation class, property) and Lean path, "
+                                 "revision and main theorems; editing any of them leaves the bridge awaiting a new "
+                                 "assessment, while status, build, branch or namespace edits don't",
+                                 "a rebuild records compilation only; a fresh judgment establishes the verdict on a "
+                                 "revised claim"]},
         "question": {"required": ["question"], "optional": ["concerns", "status", "addressed_by"]},
         "delivery": {"owner only": True, "required": ["source", "passages", "snippets", "basis"],
                      "enums": {"passages": ["none", "owner", "commissioned-investigators", "any-authenticated"],
