@@ -236,9 +236,12 @@ def build_n(n_root=None, out=None, force=False, register=True):
     if out.exists() and (out / "META.json").exists() and not force:
         return {"index": str(out), "status": "exists (use --force to regenerate)"}
     comp = compiler_identity()
-    lp = lean_path(lean_dir)
+    # Source text comes from the verified scratch copy; compiled modules from where they were built: the scratch
+    # project, or (inside a research-server job) the server's compiled build of this same foundation.
+    compiled = env.server_build() or lean_dir
+    lp = lean_path(compiled)
     mods_toml = tomllib.loads((lean_dir / "META" / "modules.toml").read_text())
-    built = [m for m in mods_toml if Path(lean_dir, ".lake", "build", "lib", "lean", *m.split(".")).with_suffix(".olean").exists()]
+    built = [m for m in mods_toml if Path(compiled, ".lake", "build", "lib", "lean", *m.split(".")).with_suffix(".olean").exists()]
     not_built = [m for m in mods_toml if m not in built]
     importable = [m for m in built if m not in EXE_ROOTS_EXCLUDED]
     docslib = exec_verified(native / "tools" / "docslib.py", mm["tools/docslib.py"], "n_docslib")
@@ -346,7 +349,7 @@ def build_assembly(assembly_id, status, source_root, modules, roots, olean_dir, 
     out = Path(out) if out else directory_root() / f"{assembly_id}-{sid[:16]}"
     if out.exists() and (out / "META.json").exists() and not force:
         return {"index": str(out), "status": "exists (use --force to regenerate)"}
-    lp = lean_path(n_root / "NATIVE" / "LEAN", extra=[olean_dir])
+    lp = lean_path(env.server_build() or n_root / "NATIVE" / "LEAN", extra=[olean_dir])
     with tempfile.TemporaryDirectory() as td:
         tr, graph, trace_src_sha = run_trace(modules, roots, lp, td)
     rowsha = dict(rows)
