@@ -95,6 +95,24 @@ c, r = call("/record_build", {"record": "BRG-0001", "environment": {"commit": "d
 check(c == 200 and r["event"]["result"] == "failed", "build event recorded")
 c, r = call("/query", {"record_type": "bridge", "unassessed": True}); check(r["count"] == 1 and r["records"][0]["id"] == "BRG-0001", "build newer than assessment → unassessed; status unchanged", r["records"][0]["status"] if r["records"] else r)
 check(r["records"][0]["status"] == "conjectured", "build did not change status")
+# assessment of an OLD revision must not clear 'unassessed' for a newer pinned revision
+c, r = reg("bridge", dict(br, kind="correspondence", obstruction=None,
+                          endpoints=[{"ref": "FRM-0001", "revision": "rev-B"}, {"ref": "CASCADE", "revision": {"math_version": "1.0.0", "commit": "v1.0.0", "tag": "v1.0.0"}}]))
+nb = r["id"]
+call("/record_build", {"record": nb, "environment": {"commit": "eee", "build_id": "1.0.0+lean4.35.0"}, "result": "compiled", "participant_id": "t"})
+c, r = reg("assessment", {"bridge": nb, "endpoint_revisions": ["rev-A", {"math_version": "1.0.0", "commit": "v1.0.0"}], "judgment": "survived", "evidence": "about A", "evidence_lean": ["bridges/X.lean:main"]})
+check(c == 200 and r["event"]["about_current_revisions"] is False, "assessment of an old revision is accepted but marked not current", r)
+c, r = call("/query", {"ids": [nb]}); d = r["records"][0]["derived"]
+check(d["unassessed_at_current_revisions"] is True and d["stale_assessments"] == 1 and d["latest_assessment_at_current_revisions"] is None,
+      "old-revision assessment does not clear 'unassessed' for the current revision", d)
+c, r = reg("assessment", {"bridge": nb, "endpoint_revisions": ["rev-B", {"math_version": "1.0.0", "commit": "v1.0.0"}], "judgment": "survived", "evidence": "about B", "evidence_lean": ["bridges/X.lean:main"]})
+c, r = call("/query", {"ids": [nb]}); d = r["records"][0]["derived"]
+check(r["records"][0]["events"][-1]["about_current_revisions"] is True and d["unassessed_at_current_revisions"] is False,
+      "assessment of the current revisions (descriptive keys ignored) clears 'unassessed'", d)
+c, r = reg("bridge", dict(br, kind="correspondence", obstruction=None,
+                          endpoints=[{"ref": "FRM-0001", "revision": "rev-C"}, {"ref": "CASCADE", "revision": {"math_version": "1.0.0", "commit": "v1.0.0"}}]), id=nb)
+c, r = call("/query", {"ids": [nb]}); d = r["records"][0]["derived"]
+check(d["unassessed_at_current_revisions"] is True, "re-pinning an endpoint makes the bridge unassessed again", d)
 c, r = reg("question", {"question": "Is the observation map an attribution?", "concerns": ["FRM-0001"]}); check(c == 200, "question")
 c, r = call("/export", {}); check(c == 200 and not any("bisimulation between two systems is a relation that is itself" in f["content"] and "CARD-0001" not in f["path"] for f in r["files"]), "export carries no source text (except the declared quotation's card)")
 check(any(f["path"] == "library/registry/index.json" for f in r["files"]), "export index")
