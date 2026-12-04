@@ -41,7 +41,57 @@ def lab_label(ws=None):
 
 # ============================================================ operations (shared by MCP and REST)
 
-def op_status():
+def tool_scope(name: str) -> str:
+    """The permission a tool needs (as its operation checks it), for the capability report."""
+    for prefix, scope in (("bank_", "bank"), ("retrieve_draw", "bank"), ("inspect_sampling", "bank"),
+                          ("research_", "memory"), ("commission_", "memory"), ("participant_", "memory"),
+                          ("handoff_", "memory"), ("return_", "memory"), ("library_", "library"), ("lesson_", "lessons"),
+                          ("source_", "source"), ("fetch", "inspect"), ("lab_status", "any"),
+                          ("lab", "experiment"), ("python_script", "experiment"), ("experiment_", "experiment"),
+                          ("job_cancel", "lean"), ("search", "inspect"), ("inspect_definition", "inspect"),
+                          ("trace_", "inspect"), ("compare_", "inspect"), ("find_related", "inspect"),
+                          ("get_active", "inspect")):
+        if name.startswith(prefix):
+            return scope
+    return "lean"
+
+
+def deployed_commit():
+    try:
+        return (C.Path(__file__).resolve().parent.parent / "COMMIT").read_text().strip()[:40] or None
+    except OSError:
+        return None
+
+
+def capabilities(my_tools: list[str] | None = None) -> dict:
+    """What this server offers and what this connection may use. MCP clients cache the tool list (ChatGPT freezes it
+    until the connector is refreshed), so a deploy doesn't reach a client by itself: compare your own tool list."""
+    import hashlib
+    p = me()
+    names = sorted(t.name for t in mcp._tool_manager.list_tools())
+    need = {n: tool_scope(n) for n in names}
+    lacking = sorted(n for n, sc in need.items() if sc != "any" and not C.has(p, sc))
+    out = {"server_commit": deployed_commit(), "tools": len(names),
+           "tools_digest": hashlib.sha256("\n".join(names).encode()).hexdigest()[:12],
+           "needs_permissions_you_lack": {sc: [n for n in lacking if need[n] == sc] for sc in sorted({need[n] for n in lacking})},
+           "how_to_refresh": {"ChatGPT": "Settings → Apps & Connectors → Cascade Lab → Refresh (the tool list is frozen "
+                                         "until refreshed); start a new chat afterwards",
+                              "Claude": "reconnect the connector, or start a new session (tools are listed at session "
+                                        "start)",
+                              "missing permissions": "reconnect, ticking the permissions on the approval page"}}
+    if my_tools is not None:
+        mine = {t.rsplit("__", 1)[-1] for t in my_tools if isinstance(t, str)}
+        out["missing_from_your_client"] = sorted(set(names) - mine)
+        out["unknown_to_server"] = sorted(mine - set(names))      # renamed or removed since your client listed them
+        out["current"] = not out["missing_from_your_client"]
+    else:
+        out["names"] = names
+        out["check"] = ("pass my_tools (the Cascade tool names your client lists) to compare, or compare `tools` and "
+                        "`tools_digest` with your own list")
+    return out
+
+
+def op_status(my_tools: list[str] | None = None):
     me()
     import shutil
     du = shutil.disk_usage(str(C.ROOT))
@@ -49,7 +99,8 @@ def op_status():
     mem = dict(line.split(":", 1) for line in open("/proc/meminfo").read().splitlines()[:3])
     return {"cascade": C.foundations_summary(), "workspaces": len([w for w in C.list_ws() if not w.get("retired_at")]),
             "disk_free_gb": round(du.free / 1e9, 1), "load": [round(x, 2) for x in load],
-            "mem": {k: v.strip() for k, v in mem.items()}, "principal": me().name, "scopes": me().scopes}
+            "mem": {k: v.strip() for k, v in mem.items()}, "principal": me().name, "scopes": me().scopes,
+            "capabilities": capabilities(my_tools)}
 
 
 # Design #79, step 3: every bank, research, library and workspace write names an open commission and a participant
@@ -333,9 +384,12 @@ mcp = MCPServer("cascade-lab", instructions=(
 
 
 @mcp.tool(annotations=RO)
-def lab_status() -> dict:
-    """Server health, the active Cascade release and its builds, and your token's scopes."""
-    return op_status()
+def lab_status(my_tools: list[str] | None = None) -> dict:
+    """Server health, the active Cascade release and its builds, your token's scopes, and `capabilities`: the deployed
+    commit, the server's tool count and digest, and the tools your permissions don't cover. Clients cache tool lists,
+    so pass `my_tools` (the Cascade tool names your client lists) to learn whether your copy is current and which
+    tools you are missing; the result says how to refresh."""
+    return op_status(my_tools)
 
 
 @mcp.tool()

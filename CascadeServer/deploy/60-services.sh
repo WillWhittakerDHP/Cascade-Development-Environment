@@ -12,6 +12,7 @@ bank_sum() { { cat "$CASCADE_OPT/bank/cascade_bank_service.py" /etc/systemd/syst
 bank_before=$(bank_sum)
 log "code: gateway, bank service, bank's own Lab copy, sandbox tools, cascade-job"
 rsync -a --delete "$SERVER_DIR/gateway/" "$CASCADE_OPT/gateway/"
+git -C "$REPO_DIR" rev-parse HEAD > "$CASCADE_OPT/gateway/COMMIT"      # lab_status reports the deployed commit
 install -D -m 755 "$SERVER_DIR/bank/cascade_bank_service.py" "$CASCADE_OPT/bank/cascade_bank_service.py"
 # The bank runs CascadeLab code pinned at this commit, independent of any research foundation.
 rsync -a --delete --exclude INPUTS/Cascade_Gen9_Case_Bank_Companion.zip "$REPO_DIR/CascadeLab/" "$CASCADE_OPT/bank-lab/"
