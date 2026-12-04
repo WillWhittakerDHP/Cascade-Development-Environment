@@ -1,0 +1,140 @@
+[
+  {
+    "job": {
+      "job": "b2a-relevance-pilot-774238e9d67b",
+      "ws": "b2a-relevance-pilot",
+      "profile": "elab",
+      "exit": 0,
+      "secs": 16.24
+    },
+    "build": "1.0.0+lean4.35.0-9c03b66968fedf4a",
+    "verification": "fresh elaboration of the listed entry points and their local imports; the foundation and Mathlib are a cached build (not re-checked here)",
+    "ok": true,
+    "modules": [
+      {
+        "module": "Realize",
+        "path": "RESEARCH/RelevancePilot/Realize.lean",
+        "sha256": "05aff9324e734b1c4b5e3285c20b3e3cecba211ffe9a4f775832817426219b00",
+        "ok": true,
+        "axiom_report": [
+          "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":44,\"module\":\"Realize\"}"
+        ],
+        "evaluation": []
+      }
+    ]
+  },
+  {
+    "job": {
+      "job": "b2a-relevance-pilot-b5b8fa486ca4",
+      "ws": "b2a-relevance-pilot",
+      "profile": "elab",
+      "exit": 0,
+      "secs": 34.23
+    },
+    "build": "1.0.0+lean4.35.0-9c03b66968fedf4a",
+    "verification": "fresh elaboration of the listed entry points and their local imports; the foundation and Mathlib are a cached build (not re-checked here)",
+    "ok": true,
+    "modules": [
+      {
+        "module": "Realize",
+        "path": "RESEARCH/RelevancePilot/Realize.lean",
+        "sha256": "05aff9324e734b1c4b5e3285c20b3e3cecba211ffe9a4f775832817426219b00",
+        "ok": true,
+        "axiom_report": [
+          "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":44,\"module\":\"Realize\"}"
+        ],
+        "evaluation": []
+      },
+      {
+        "module": "Recovery",
+        "path": "RESEARCH/RelevancePilot/Recovery.lean",
+        "sha256": "0446ae7c2cb276930cd2be667f63ee882b0b794b4c879d6d4403f96b199c3aef",
+        "ok": true,
+        "axiom_report": [
+          "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":8,\"module\":\"Recovery\"}"
+        ],
+        "evaluation": []
+      }
+    ]
+  },
+  {
+    "job": {
+      "job": "b2a-relevance-pilot-1bc55ee14b49",
+      "ws": "b2a-relevance-pilot",
+      "profile": "elab",
+      "exit": 0,
+      "secs": 34.61
+    },
+    "build": "1.0.0+lean4.35.0-9c03b66968fedf4a",
+    "verification": "fresh elaboration of the listed entry points and their local imports; the foundation and Mathlib are a cached build (not re-checked here)",
+    "ok": true,
+    "modules": [
+      {
+        "module": "HistoricalCounting",
+        "path": "RESEARCH/RelevancePilot/HistoricalCounting.lean",
+        "sha256": "7094dad607cd49bfe95ada1e42f4f9113630be2966ee1eeca70b5c02b324ce86",
+        "ok": true,
+        "axiom_report": [
+          "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"propext\"],\"declarations\":444,\"module\":\"HistoricalCounting\"}"
+        ],
+        "evaluation": []
+      },
+      {
+        "module": "Counting",
+        "path": "RESEARCH/RelevancePilot/Counting.lean",
+        "sha256": "d83e99f5313f64bf8ea2ee242e8d738267ea3af8c67a699d3637c0348e0a4199",
+        "ok": true,
+        "axiom_report": [
+          "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"propext\"],\"declarations\":56,\"module\":\"Counting\"}"
+        ],
+        "evaluation": []
+      }
+    ]
+  },
+  {
+    "job": {
+      "job": "b2a-relevance-pilot-ad314bc805d9",
+      "ws": "b2a-relevance-pilot",
+      "profile": "elab",
+      "exit": 0,
+      "secs": 52.12
+    },
+    "build": "1.0.0+lean4.35.0-9c03b66968fedf4a",
+    "verification": "fresh elaboration of the listed entry points and their local imports; the foundation and Mathlib are a cached build (not re-checked here)",
+    "ok": true,
+    "modules": [
+      {
+        "module": "HistoricalCounting",
+        "path": "RESEARCH/RelevancePilot/HistoricalCounting.lean",
+        "sha256": "7094dad607cd49bfe95ada1e42f4f9113630be2966ee1eeca70b5c02b324ce86",
+        "ok": true,
+        "axiom_report": [
+          "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"propext\"],\"declarations\":444,\"module\":\"HistoricalCounting\"}"
+        ],
+        "evaluation": []
+      },
+      {
+        "module": "Counting",
+        "path": "RESEARCH/RelevancePilot/Counting.lean",
+        "sha256": "d83e99f5313f64bf8ea2ee242e8d738267ea3af8c67a699d3637c0348e0a4199",
+        "ok": true,
+        "axiom_report": [
+          "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"propext\"],\"declarations\":56,\"module\":\"Counting\"}"
+        ],
+        "evaluation": []
+      },
+      {
+        "module": "CompareRoutes",
+        "path": "RESEARCH/RelevancePilot/CompareRoutes.lean",
+        "sha256": "fe946c38aae0804f87ad0d172ff9d62c1c023f2386c7de47bf528152c7bd7040",
+        "ok": true,
+        "axiom_report": [
+          "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"propext\"],\"declarations\":5,\"module\":\"CompareRoutes\"}"
+        ],
+        "evaluation": [
+          "Cascade.Outcome.verdict (Cascade.Verdict.determined (Cascade.Ans.yes))"
+        ]
+      }
+    ]
+  }
+]
