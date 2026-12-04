@@ -408,6 +408,8 @@ def binding(b, part):
     """The commission binding the gateway checked (design #79 step 3): {commission, participant_id, role}. A writer is
     identified by commission AND participant: critic-1 of B3-A14 and critic-1 of B3-A15 are different people."""
     x = b.get("_binding")
+    if isinstance(x, dict) and x.get("role") == "informal" and not x.get("commission"):
+        return {"commission": None, "participant_id": part, "role": "informal"}      # sources, cards, questions
     if not isinstance(x, dict) or not x.get("commission") or x.get("participant_id") != part or not x.get("role"):
         raise Forbidden("no commission binding (writes come through the gateway, under an open commission)")
     return {"commission": str(x["commission"]), "participant_id": part, "role": str(x["role"])}
@@ -426,7 +428,13 @@ def register(b):
     return idempotent(b.get("request_id"), params, lambda: _register(typ, rec, part, b.get("id"), c, bnd))
 
 
+INFORMAL_TYPES = ("source", "card", "question")     # what a conversation may register without a commission
+
+
 def _register(typ, rec, part, rid, c, bnd):
+    if bnd["role"] == "informal" and typ not in INFORMAL_TYPES:
+        raise Forbidden(f"a {typ} belongs to a commission: formalizations, bridges, reviews, assessments and delivery "
+                        "decisions are commissioned work (sources, cards and questions aren't)")
     if typ in VALIDATE:
         old = None
         if rid:

@@ -59,7 +59,7 @@ async def bound(commission, participant_id, op):
     return await R.bind(me(), commission, participant_id, op)
 
 
-async def op_ws_create(workspace: str, commission: str, participant_id: str, base: str = "research/book-iii",
+async def op_ws_create(workspace: str, commission: str | None = None, participant_id: str | None = None, base: str = "research/book-iii",
                        branch: str | None = None, release: str | None = None, build: str | None = None,
                        purpose: str = ""):
     b = await bound(commission, participant_id, "workspace_create")
@@ -67,12 +67,12 @@ async def op_ws_create(workspace: str, commission: str, participant_id: str, bas
                        bound=b)
 
 
-async def op_ws_retire(workspace: str, commission: str, participant_id: str):
+async def op_ws_retire(workspace: str, commission: str | None = None, participant_id: str | None = None):
     b = await bound(commission, participant_id, "workspace_retire")
     return C.retire_ws(me(), workspace, bound=b)
 
 
-async def op_file_write(workspace: str, path: str, content: str, commission: str, participant_id: str):
+async def op_file_write(workspace: str, path: str, content: str, commission: str | None = None, participant_id: str | None = None):
     C.require(me(), "lean")
     await bound(commission, participant_id, "file_write")
     return C.write_file(workspace, path, content)
@@ -83,7 +83,7 @@ async def op_publish(workspace: str, message: str, commission: str, participant_
     return C.publish(me(), workspace, message, push, bound=b)
 
 
-async def op_sync(workspace: str, commission: str, participant_id: str):
+async def op_sync(workspace: str, commission: str | None = None, participant_id: str | None = None):
     await bound(commission, participant_id, "workspace_sync")
     return C.sync_from_remote(me(), workspace)
 
@@ -181,6 +181,15 @@ async def bank_bound(commission, participant_id, op):
     return await bound(commission, participant_id, op)
 
 
+def conversation_label():
+    """The bank's labels for an informal opening: the authenticated connection, under the label `conversation`."""
+    return "conversation", (re.sub(r"[^A-Za-z0-9 ._:/-]+", "-", me().name).strip("-")[:80] or "client")
+
+
+INFORMAL_READING = ("history only: read outside a commission, it excludes the family from no draw (CascadeLab "
+                    "1.2.1: telling a person about a case does not make it unusable)")
+
+
 async def same_commission(b, request_id, what):
     """A draw's later steps (answers, unsealing, amendment, closing) belong to the commission that drew it. Draws
     made before commission binding carry a free-text commission and are not checked."""
@@ -192,37 +201,48 @@ async def same_commission(b, request_id, what):
         raise R.Unbound(f"{what}: draw {request_id} belongs to commission {drawn}, not {b['commission']}")
 
 
+def labels(b):
+    """(commission, participant) as the bank records them: the binding's, or the conversation labels."""
+    return (b["commission"], b["participant_id"]) if b["commission"] else conversation_label()
+
+
 async def op_bank_add(case: dict | None = None, commission: str | None = None, participant_id: str | None = None,
                       request_id: str | None = None):
     if not case:
         return await bank_call("/brief", {})
     b = await bank_bound(commission, participant_id, "bank_add")
     r = rid(request_id, "add")
-    return dict(await bank_call("/add", {"request_id": r, "case": case, "participant_id": b["participant_id"]}),
+    return dict(await bank_call("/add", {"request_id": r, "case": case, "participant_id": labels(b)[1]}),
                 request_id_to_retry_with=r, commission=b["commission"])
 
 
-async def op_bank_open(case_id: str, reason: str, commission: str, participant_id: str,
+async def op_bank_open(case_id: str, reason: str, commission: str | None = None, participant_id: str | None = None,
                        purpose: str | None = None, request_id: str | None = None):
     b = await bank_bound(commission, participant_id, "bank_open")
     r = rid(request_id, "open")
-    return dict(await bank_call("/open", {"request_id": r, "case_id": case_id, "reason": reason, "participant_id":
-                                          b["participant_id"], "commission": b["commission"], "purpose": purpose}),
-                request_id_to_retry_with=r)
+    com, part = labels(b)
+    res = dict(await bank_call("/open", {"request_id": r, "case_id": case_id, "reason": reason, "participant_id":
+                                         part, "commission": com, "purpose": purpose}), request_id_to_retry_with=r)
+    if not b["commission"]:
+        res["excluded_from"] = INFORMAL_READING
+    return res
 
 
-async def op_bank_note(case_id: str, commission: str, participant_id: str, purpose: str,
-                       reference: str | None = None, request_id: str | None = None):
+async def op_bank_note(case_id: str, commission: str | None = None, participant_id: str | None = None,
+                       purpose: str | None = None, reference: str | None = None, request_id: str | None = None):
+    if not purpose:
+        raise C.GatewayError("purpose: required (where the case was seen, and why it matters)")
     b = await bank_bound(commission, participant_id, "bank_note")
-    return await bank_call("/note", {"request_id": rid(request_id, "note"), "case_id": case_id,
-                                     "commission": b["commission"], "purpose": purpose,
-                                     "participant_id": b["participant_id"], "reference": reference})
+    com, part = labels(b)
+    return await bank_call("/note", {"request_id": rid(request_id, "note"), "case_id": case_id, "commission": com,
+                                     "purpose": purpose, "participant_id": part, "reference": reference})
 
 
-async def op_bank_flag(case_id: str, text: str, commission: str, participant_id: str, request_id: str | None = None):
+async def op_bank_flag(case_id: str, text: str, commission: str | None = None, participant_id: str | None = None,
+                       request_id: str | None = None):
     b = await bank_bound(commission, participant_id, "bank_flag")
     return dict(await bank_call("/flag", {"request_id": rid(request_id, "flag"), "case_id": case_id, "text": text,
-                                          "participant_id": b["participant_id"]}), commission=b["commission"])
+                                          "participant_id": labels(b)[1]}), commission=b["commission"])
 
 
 async def op_bank_retire(case_id: str, reason: str, commission: str, participant_id: str,
@@ -280,10 +300,17 @@ async def op_bank_amend(request_id: str, note: str, commission: str, participant
     return await bank_call("/amend", {"request_id": request_id, "note": note, "participant_id": b["participant_id"]})
 
 
-async def op_bank_find(topic: str, commission: str, participant_id: str, purpose: str, limit: int = 10):
+async def op_bank_find(topic: str, commission: str | None = None, participant_id: str | None = None,
+                       purpose: str | None = None, limit: int = 10):
+    if not purpose:
+        raise C.GatewayError("purpose: required (why you are looking, in a line)")
     b = await bank_bound(commission, participant_id, "bank_find")
-    return await bank_call("/find", {"topic": topic, "commission": b["commission"],
-                                     "participant_id": b["participant_id"], "purpose": purpose, "limit": limit})
+    com, part = labels(b)
+    res = await bank_call("/find", {"topic": topic, "commission": com, "participant_id": part, "purpose": purpose,
+                                    "limit": limit})
+    if not b["commission"]:
+        res["excluded_from"] = INFORMAL_READING
+    return res
 
 
 # ============================================================ MCP
@@ -300,7 +327,8 @@ mcp = MCPServer("cascade-lab", instructions=(
     "The research memory (what has been thought, found, challenged and wondered about): research_on (everything "
     "bearing on a concept), research_search, research_get, research_history; contribute with research_record, "
     "research_relate, research_maintain, research_review, research_settle; research_schema gives the rules. Every result carries its "
-    "Cascade version and whether it has been checked under the active release."),
+    "Cascade version and whether it has been checked under the active release. Recording ideas and exploring need no "
+    "commission; bank evidence, reviews, conclusions and publishing belong to one (each tool says which)."),
     version="1.0.0")
 
 
@@ -311,15 +339,13 @@ def lab_status() -> dict:
 
 
 @mcp.tool()
-async def workspace_create(workspace: str, commission: str, participant_id: str, base: str = "research/book-iii",
+async def workspace_create(workspace: str, commission: str | None = None, participant_id: str | None = None, base: str = "research/book-iii",
                            branch: str | None = None, release: str | None = None, build: str | None = None,
                            purpose: str = "") -> dict:
     """Create a persistent research workspace (a checkout of `branch`, default lab/<workspace>, started from `base`)
     pinned to a Cascade build: by default the active release's ordinary build. Ready immediately — Lean, Mathlib
     and the compiled foundation are shared, nothing is downloaded or recompiled. The workspace records the commission
-    and participant that created it. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+    and participant that created it."""
     return await op_ws_create(workspace, commission, participant_id, base, branch, release, build, purpose)
 
 
@@ -330,10 +356,8 @@ def workspace_list() -> list:
 
 
 @mcp.tool()
-async def workspace_retire(workspace: str, commission: str, participant_id: str) -> dict:
-    """Stop a workspace's services and move its files aside (nothing is deleted). `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+async def workspace_retire(workspace: str, commission: str | None = None, participant_id: str | None = None) -> dict:
+    """Stop a workspace's services and move its files aside (nothing is deleted)."""
     return await op_ws_retire(workspace, commission, participant_id)
 
 
@@ -344,10 +368,8 @@ def file_read(workspace: str, path: str) -> str:
 
 
 @mcp.tool()
-async def file_write(workspace: str, path: str, content: str, commission: str, participant_id: str) -> dict:
-    """Create or replace a text file in the workspace checkout (atomic). `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+async def file_write(workspace: str, path: str, content: str, commission: str | None = None, participant_id: str | None = None) -> dict:
+    """Create or replace a text file in the workspace checkout (atomic)."""
     return await op_file_write(workspace, path, content, commission, participant_id)
 
 
@@ -415,18 +437,13 @@ async def lake(workspace: str, args: list[str], timeout: int = 3600) -> dict:
 async def workspace_publish(workspace: str, message: str, commission: str, participant_id: str,
                             push: bool = True) -> dict:
     """Commit the workspace's changes and push them to its branch on GitHub. Refuses protected branches and
-    anything that looks like case-bank material. The commit carries the commission and participant as trailers.
-    `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+    anything that looks like case-bank material. The commit carries the commission and participant as trailers."""
     return await op_publish(workspace, message, commission, participant_id, push)
 
 
 @mcp.tool()
-async def workspace_sync(workspace: str, commission: str, participant_id: str) -> dict:
-    """Fast-forward the workspace to its branch on GitHub (refuses if there are unpublished changes). `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+async def workspace_sync(workspace: str, commission: str | None = None, participant_id: str | None = None) -> dict:
+    """Fast-forward the workspace to its branch on GitHub (refuses if there are unpublished changes)."""
     return await op_sync(workspace, commission, participant_id)
 
 
@@ -461,51 +478,38 @@ async def bank_add(case: dict | None = None, commission: str | None = None, part
                    request_id: str | None = None) -> dict:
     """Add a case to the living bank. Call with no case to get the authoring brief (no commission needed). With a
     case ({"original": …, optional "family" for a sibling, "corrects" for a correction, labels and any optional
-    fields}) it is saved and its new ID returned. Authoring is recorded as your exposure. With a case,
-    `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+    fields}) it is saved and its new ID returned. Authoring is recorded as your exposure."""
     return await op_bank_add(case, commission, participant_id, request_id)
 
 
 @mcp.tool()
-async def bank_open(case_id: str, reason: str, commission: str, participant_id: str,
+async def bank_open(case_id: str, reason: str, commission: str | None = None, participant_id: str | None = None,
                     purpose: str | None = None, request_id: str | None = None) -> dict:
     """Open a known case for reference (regression, rereading, comparison, or a case from bank_find). The opening and
     exactly what was shown are recorded: it excludes the family from evaluation draws by you (`participant_id`) under
-    this commission only; in any other commission it can still be drawn for anyone. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+    this commission only; in any other commission it can still be drawn for anyone."""
     return await op_bank_open(case_id, reason, commission, participant_id, purpose, request_id)
 
 
 @mcp.tool()
-async def bank_note(case_id: str, commission: str, participant_id: str, purpose: str,
+async def bank_note(case_id: str, commission: str | None = None, participant_id: str | None = None, purpose: str | None = None,
                     reference: str | None = None, request_id: str | None = None) -> dict:
     """Record a use of a case that happened outside the bank (e.g. seen in another investigation, quoted in a
-    lesson). It is kept as history and shown by bank_exposure as `noted`; it excludes the case from no draw.
-    `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+    lesson). It is kept as history and shown by bank_exposure as `noted`; it excludes the case from no draw."""
     return await op_bank_note(case_id, commission, participant_id, purpose, reference, request_id)
 
 
 @mcp.tool()
-async def bank_flag(case_id: str, text: str, commission: str, participant_id: str,
+async def bank_flag(case_id: str, text: str, commission: str | None = None, participant_id: str | None = None,
                     request_id: str | None = None) -> dict:
-    """Flag a flaw in a case (it stays drawable; correct or retire it if it should not be). `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+    """Flag a flaw in a case (it stays drawable; correct or retire it if it should not be)."""
     return await op_bank_flag(case_id, text, commission, participant_id, request_id)
 
 
 @mcp.tool()
 async def bank_retire(case_id: str, reason: str, commission: str, participant_id: str,
                       request_id: str | None = None) -> dict:
-    """Withdraw a case and its correction chain from future draws; it stays openable for earlier investigations.
-    `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+    """Withdraw a case and its correction chain from future draws; it stays openable for earlier investigations."""
     return await op_bank_retire(case_id, reason, commission, participant_id, request_id)
 
 
@@ -528,14 +532,13 @@ async def bank_status() -> dict:
 
 
 @mcp.tool()
-async def bank_find(topic: str, commission: str, participant_id: str, purpose: str, limit: int = 10) -> dict:
+async def bank_find(topic: str, commission: str | None = None, participant_id: str | None = None, purpose: str | None = None,
+                    limit: int = 10) -> dict:
     """Search the reference shelf: cases to think with. Returns case IDs with one-line descriptions; read one with
     bank_open. Only families eligible for reference are searched (none in a draw that is still open, none recorded
     as reserved). Every family listed counts as looked at: it is excluded from evaluation draws by you under this
     commission, and nowhere else. `topic`: words to match (up to 300 characters; words of 3+ letters count);
-    `purpose`: free text up to 300; `limit`: 1-25 (default 10). The search is recorded. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead.
+    `purpose`: free text up to 300; `limit`: 1-25 (default 10). The search is recorded.
     The shelf never shows a family in an unclosed draw or reserved."""
     return await op_bank_find(topic, commission, participant_id, purpose, limit)
 
@@ -556,9 +559,7 @@ async def bank_answers(request_id: str, answers: dict | list | str, commission: 
     """Register the blind answers for a draw (its request id) once it has been opened. Answers are immutable: the
     same answers again are a no-op, different ones are refused (add a dated note with bank_amend). `answers`: text,
     a list or an object, up to 60000 bytes as JSON. Their digest goes into the ledger. The commission must be the
-    one the draw was made under. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+    one the draw was made under."""
     return await op_bank_answers(request_id, answers, commission, participant_id)
 
 
@@ -567,9 +568,7 @@ async def bank_unseal(seal_id: str, request_id: str, commission: str, participan
     """Release a sealed claim to the caller. Refused unless `request_id` names a draw tied to `seal_id` with
     registered answers, and every other draw tied to that seal has registered answers too. Each unsealing is
     recorded in the ledger after the answers; the result includes the nonce so the digest can be checked. The
-    commission must be the one the draw was made under. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+    commission must be the one the draw was made under."""
     return await op_bank_unseal(seal_id, request_id, commission, participant_id)
 
 
@@ -577,9 +576,7 @@ async def bank_unseal(seal_id: str, request_id: str, commission: str, participan
 async def bank_amend(request_id: str, note: str, commission: str, participant_id: str) -> dict:
     """Append a dated note to a draw's registered answers (text up to 4000). It never replaces them; whether it came
     after the unsealing is recorded. Each call appends one note. The commission must be the one the draw was made
-    under. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
-    e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
-    it; a stopped commission refuses its lead."""
+    under."""
     return await op_bank_amend(request_id, note, commission, participant_id)
 
 
@@ -790,7 +787,7 @@ async def research_validate(since: str | None = None) -> dict:
 
 
 @mcp.tool()
-async def research_record(kind: str, title: str, claim: str, origin: str, commission: str, participant_id: str,
+async def research_record(kind: str, title: str, claim: str, origin: str, commission: str | None = None, participant_id: str | None = None, context: str | None = None,
                           grade: str | None = None,
                           version: str | None = None, books: list[str] | None = None,
                           concepts: list[str] | None = None, relations: list[dict] | None = None,
@@ -804,32 +801,28 @@ async def research_record(kind: str, title: str, claim: str, origin: str, commis
     version: vocabulary of the claim's terms (default: active release; exp:<commit> for unreleased mathematics).
     relations: [{"supports": "<id>", "note": "..."}] using motivates, supports, refutes, answers, objects_to,
     refines, supersedes, depends_on, relates. lean: [{"decl": "Name", "build": "<build or commit>"}]. Retry with
-    the returned request_id after an interruption; it never writes twice. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you, e.g. critic-2) are
-    required: refused unless the commission is open in the lab and the participant was issued in it; a stopped
-    commission refuses its lead. The commit records both."""
+    the returned request_id after an interruption; it never writes twice."""
     return await R.create(me(), kind=kind, title=title, claim=claim, origin=origin, commission=commission,
-                          participant_id=participant_id, grade=grade, version=version,
+                          participant_id=participant_id, context=context, grade=grade, version=version,
                           books=books, concepts=concepts, relations=relations, lean=lean, bridge=bridge,
                           author=author, slug=slug, reason=reason, request_id=request_id)
 
 
 @mcp.tool()
-async def research_relate(id: str, relation: str, target: str, commission: str, participant_id: str,
+async def research_relate(id: str, relation: str, target: str, commission: str | None = None, participant_id: str | None = None, context: str | None = None,
                           note: str | None = None, remove: bool = False,
                           retype_as: str | None = None, reason: str | None = None,
                           request_id: str | None = None) -> dict:
     """State a connection from record id to target (a newly seen connection is itself a discovery). Removing a
-    relation (remove=true) or retyping it (with retype_as) is substantive and needs a reason. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you, e.g. critic-2) are
-    required: refused unless the commission is open in the lab and the participant was issued in it; a stopped
-    commission refuses its lead. The commit records both."""
+    relation (remove=true) or retyping it (with retype_as) is substantive and needs a reason."""
     return await R.call(me(), "/relate", {"id": id, "relation": relation, "target": target, "note": note,
-                                          "commission": commission, "participant_id": participant_id,
+                                          "commission": commission, "participant_id": participant_id, "context": context,
                                           "remove": remove, "retype_as": retype_as, "reason": reason,
                                           "request_id": request_id}, write=True)
 
 
 @mcp.tool()
-async def research_maintain(id: str, reason: str, commission: str, participant_id: str,
+async def research_maintain(id: str, reason: str, commission: str | None = None, participant_id: str | None = None, context: str | None = None,
                             books: list[str] | None = None,
                             concepts: list[str] | None = None, origin: str | None = None,
                             author: str | None = None, add_checked_against: list[str] | None = None,
@@ -837,14 +830,11 @@ async def research_maintain(id: str, reason: str, commission: str, participant_i
     """Editorial maintenance: books, concepts, origin, attribution corrections, checked_against (add a later
     version once you have confirmed the record means the same under it), mark_reviewed (clears migrated; the
     Owner's review: refused except from the Owner's own connection, issued with --owner, which may write as
-    participant `owner`). Claims, kinds, grades, versions, Lean and bridges never change: write a new record.
-    `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you, e.g. critic-2) are
-    required: refused unless the commission is open in the lab and the participant was issued in it; a stopped
-    commission refuses its lead. The commit records both."""
+    participant `owner`). Claims, kinds, grades, versions, Lean and bridges never change: write a new record."""
     ch = {k: v for k, v in (("books", books), ("concepts", concepts), ("origin", origin), ("author", author))
           if v is not None}
     return await R.call(me(), "/maintain", {"id": id, "reason": reason, "set": ch, "commission": commission,
-                                            "participant_id": participant_id,
+                                            "participant_id": participant_id, "context": context,
                                             "add_checked_against": add_checked_against,
                                             "mark_reviewed": mark_reviewed, "request_id": request_id}, write=True)
 
@@ -874,27 +864,31 @@ async def verified_evidence(request_ids) -> list:
 
 
 @mcp.tool()
-async def research_settle(id: str, state: str, reason: str, commission: str, participant_id: str,
+async def research_settle(id: str, state: str, reason: str, commission: str | None = None,
+                          participant_id: str | None = None, claim_type: str | None = None, context: str | None = None,
                           settled_by: str | None = None, scope: str | None = None, evidence: list[str] | None = None,
                           conclusion: bool = False, prompted_by: str | None = None,
                           request_id: str | None = None) -> dict:
     """Change the state of a question, hypothesis or obligation: settled or withdrawn (settled_by names the
     record that settles it, often a decision: an answer, a counterexample, a theorem, a superseding question), or
-    open again (prompted_by names what reopened it). Deliberate: nothing is ever settled automatically. Only the
-    commission's lead (or the Owner) changes a state: specialists review, they don't settle. Adoption into Cascade
-    is Will's, never a state here.
+    open again (prompted_by names what reopened it). Deliberate: nothing is ever settled automatically. Inside a
+    commission only its lead (or the Owner) changes a state: specialists review, they don't settle. Adoption into
+    Cascade is Will's, never a state here.
     The settlement keeps its grounds on the record: `scope` (the scope at which it is answered), `evidence` (draw
     request ids; the gateway reads each in the bank ledger and keeps only completed draws or concluded sealed
     examinations) and the record's reviews from other commissions (research_review). Search results and views
     show how each record was settled and whether it was independently examined.
-    conclusion=true claims a CONCLUSION, and the firm rule applies: refused unless `scope` is stated, `evidence`
-    names a qualifying draw under this commission (or one it continues), and a review from another commission (not
-    this line, nor the record's own) stands or narrows at the record's current revision, with none that fails. A
-    later revision (a change to what the record depends on; other links are harmless) withdraws a conclusion (the record reopens, saying why) and marks an ordinary settlement as
-    revised since. `commission` (e.g. B3-A14) and `participant_id` are required; the commit records both."""
+    conclusion=true claims a CONCLUSION (commissioned research only), and the firm rule applies, by `claim_type`:
+    formal (a mathematical statement: the record is graded formal with its Lean), interpretive (an account of the
+    phenomena Cascade describes: `evidence` names a qualifying draw under this commission or one it continues), or
+    both. Every conclusion also needs `scope` and a review from another commission (not this line, nor the record's
+    own) that stands or narrows at the record's current revision, with none that fails. Draws never stand in for a
+    proof, and a proof never establishes an interpretation. A later revision (a change to what the record depends
+    on; other links are harmless) withdraws a conclusion (the record reopens, saying why) and marks an ordinary
+    settlement as revised since."""
     body = {"id": id, "state": state, "reason": reason, "settled_by": settled_by, "prompted_by": prompted_by,
             "commission": commission, "participant_id": participant_id, "scope": scope,
-            "conclusion": bool(conclusion), "request_id": request_id}
+            "conclusion": bool(conclusion), "claim_type": claim_type, "context": context, "request_id": request_id}
     if state == "settled" and evidence:
         body["_evidence"] = await verified_evidence(evidence)
     return await R.call(me(), "/settle", body, write=True)
@@ -1029,6 +1023,29 @@ def document_request_ids(server):
 
 
 document_request_ids(mcp)
+
+# Commission parameters: stated once per tool, by class (design #79 step 3, and the Owner's informal-work rule).
+COMMISSION_OPTIONAL = {"workspace_create", "file_write", "workspace_sync", "workspace_retire", "bank_open", "bank_find",
+                       "bank_note", "bank_add", "bank_flag", "research_record", "research_relate", "research_maintain",
+                       "research_settle", "library_register"}
+COMMISSION_REQUIRED = {"workspace_publish", "bank_draw", "bank_seal", "bank_answers", "bank_unseal", "bank_amend",
+                       "bank_close", "bank_retire", "research_review", "library_rebuild", "library_export"}
+COMMISSION_RULES = {
+    "optional": ("Commission: optional. Informal work (a conversation, exploration) leaves `commission` and "
+                 "`participant_id` out and is recorded under your connection; inside a commission give both (`lead` or "
+                 "the id the lead issued you)."),
+    "required": ("Commission: required. `commission` (e.g. B3-A14, CE-01) and `participant_id` (`lead` or the id the "
+                 "lead issued you); a stopped commission refuses its lead.")}
+
+
+def document_commissions(server):
+    for t in server._tool_manager.list_tools():
+        kind = "optional" if t.name in COMMISSION_OPTIONAL else "required" if t.name in COMMISSION_REQUIRED else None
+        if kind and COMMISSION_RULES[kind] not in (t.description or ""):
+            t.description = (t.description or "").rstrip() + "\n" + COMMISSION_RULES[kind]
+
+
+document_commissions(mcp)
 
 
 # ============================================================ REST (CLI) and auth

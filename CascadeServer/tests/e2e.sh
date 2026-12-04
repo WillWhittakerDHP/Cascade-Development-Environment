@@ -32,7 +32,7 @@ commission)
   m() { curl -sS -m 300 -H "Authorization: Bearer $M" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
   if m commission_status "{\"commission\":\"$COM\"}" | jqok 'd["ok"]'; then ok 0 "e2e commission $COM already open"
   else m commission_open "{\"commission\":\"$COM\",\"title\":\"Server end-to-end tests (engineering; never research)\",\"text\":\"# Server end-to-end tests\n\nEngineering only: CascadeServer/tests/e2e.sh writes workspaces under this commission as its lead. No research is done or recorded here.\"}" | jqok 'd["ok"]'; ok $? "e2e commission $COM opened"; fi
-  api ws_create '{"workspace":"e2e-unbound-probe"}' | jqok '(not d["ok"]) and "commission" in d["error"]'; ok $? "a write without a commission is refused"
+  api publish '{"workspace":"e2e-unbound-probe","message":"x"}' | jqok '(not d["ok"]) and "commission" in d["error"]'; ok $? "publishing without a commission is refused (informal writes don't need one)"
   api ws_create '{"workspace":"e2e-unbound-probe","commission":"'"$COM"'","participant_id":"critic-99"}' | jqok '(not d["ok"]) and "was not issued" in d["error"]'; ok $? "a write by an unissued participant is refused"
   tid=$(cascade-admin token list | awk '/e2e-commission/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null ;;
 ws)

@@ -82,15 +82,23 @@ def svc(path, body):
 
 
 # ------------------------------------------------------------------ the schemas say so
-MUTATING = {
-    "bank_draw", "bank_open", "bank_note", "bank_flag", "bank_retire", "bank_close", "bank_answers", "bank_unseal",
-    "bank_amend", "bank_find", "research_record", "research_relate", "research_maintain", "research_settle",
-    "workspace_create", "workspace_retire", "file_write", "workspace_publish", "workspace_sync",
-    "library_register", "library_rebuild", "library_export"}
+REQUIRED = {"bank_draw", "bank_retire", "bank_close", "bank_answers", "bank_unseal", "bank_amend", "research_review",
+            "workspace_publish", "library_rebuild", "library_export"}
+OPTIONAL = {"bank_open", "bank_note", "bank_flag", "bank_find", "research_record", "research_relate",
+            "research_maintain", "research_settle", "workspace_create", "workspace_retire", "file_write",
+            "workspace_sync", "library_register"}
 tools = {t.name: t for t in asyncio.run(A.mcp.list_tools())}
-for name in sorted(MUTATING):
+for name in sorted(REQUIRED):
     req = set(tools[name].input_schema.get("required", []))
-    check({"commission", "participant_id"} <= req, f"{name}: commission and participant_id are required", req)
+    check({"commission", "participant_id"} <= req and "Commission: required" in tools[name].description,
+          f"{name}: commission and participant_id are required, and it says so", req)
+for name in sorted(OPTIONAL):
+    t = tools[name]
+    check({"commission", "participant_id"} <= set(t.input_schema["properties"]) and
+          not ({"commission", "participant_id"} & set(t.input_schema.get("required", [])))
+          and "Commission: optional" in t.description, f"{name}: commission optional (informal work), and it says so")
+check(not any("B3-A14) and `participant_id` (`lead`, or the id the lead issued you" in (t.description or "") for t in tools.values()),
+      "no tool repeats the old commission paragraph")
 req = set(tools["bank_seal"].input_schema.get("required", []))
 check({"commission", "sealed_by"} <= req, "bank_seal: commission and sealed_by (the participant) are required", req)
 props = tools["bank_add"].input_schema["properties"]
@@ -107,7 +115,7 @@ check(r[0] == "Unbound" and "commission number" in r[1], "a free-text commission
 r = run(A.op_bank_draw(2, "B9-A01", "banker-9", "unissued", request_id="bind-unis-0001"))
 check(r[0] == "Unbound" and "was not issued" in r[1], "an unissued participant can't draw", r)
 r = run(A.op_bank_flag("case-x", "a flaw", "", "banker-1"))
-check(r[0] == "Unbound", "bank_flag without a commission is refused", r)
+check(r[0] == "Unbound" and "belongs to a commission" in r[1], "a participant without its commission is refused", r)
 r = run(A.op_bank_draw(2, "B9-A-01", "banker-1", "binding test", request_id="bind-draw-0001"))
 check(r[0] == "ok", "an issued participant draws under B9-A-01 (ChatGPT's form)", r)
 prov = run(A.bank_call("/provenance", {"batch": "bind-draw-0001"}))
@@ -125,8 +133,29 @@ check(r[0] == "Unbound" and "not open in the lab" in r[1], "workspace_create und
 r = run(A.op_publish("no-such-ws", "msg", "B9-A01", "lead"))
 check(r[0] != "Unbound", "workspace_publish binding passes for the lead of an open commission", r)
 
-r = run(A.research_record("note", "Unbound probe", "A probe.", "test", "", ""))
-check(r[0] != "ok", "research_record without a binding is refused", r)
+# informal work (the Owner, 4 Dec): no commission, provenance from the connection
+r = run(A.research_record("note", "A conjecture from a conversation", "A probe.", "conversation", context="talk about state"))
+check(r[0] == "ok" and r[1].get("id"), "an idea is recorded without a commission", r)
+log = RS.git("log", "-1", "--format=%B").stdout
+check("Cascade-Research-Via: informal" in log and "Cascade-Research-Principal: binding-test" in log,
+      "stamped with the connection, not a commission", log)
+r = run(A.op_bank_draw(2, None, None, "informal draw", request_id="bind-informal-01"))
+check(r[0] == "Unbound" and "commission: required" in r[1], "a draw still needs a commission", r)
+r = run(A.op_publish("no-such-ws", "msg", None, None))
+check(r[0] == "Unbound", "publishing still needs a commission", r)
+r = run(A.research_review("2026-12-04-a-conjecture-from-a-conversation", "stands", "x", None, None))
+check(r[0] != "ok", "a review still needs a commission", r)
+r = run(A.op_bank_open("SYN-0", "illustrates a conversation", request_id="inf-open-0001"))
+check(r[0] == "ok" and r[1].get("excluded_from", "").startswith("history only"),
+      "opening a case in conversation works, kept as history (CascadeLab 1.2.1: it excludes nothing)", r)
+r = run(A.op_bank_find("synthetic situation", purpose="what cases look like", limit=2))
+check(r[0] == "ok" and r[1].get("results") and r[1].get("excluded_from", "").startswith("history only"),
+      "a reference search in conversation lists cases, kept as history", r)
+try:
+    r = run(A.op_ws_create("bind-informal-ws"))
+except Exception as e:  # noqa: BLE001 - no foundation in this test: getting past the binding is the point
+    r = (type(e).__name__, str(e))
+check(r[0] != "Unbound", "a workspace can be created informally (stops here only for lack of a foundation)", r)
 r = run(A.research_record("note", "Bound probe", "A probe.", "test", "B9-A01", "banker-1"))
 check(r[0] == "ok" and r[1].get("id"), "research_record with a binding is accepted", r)
 
@@ -148,15 +177,15 @@ hy = run(A.research_record("hypothesis", "Gate probe", "A probe.", "test", "B9-A
 dc = run(A.research_record("decision", "Gate decision", "Accept.", "test", "B9-A01", "lead"))
 check(hy[0] == dc[0] == "ok", "setup: a hypothesis and a decision")
 r = run(A.research_settle(hy[1]["id"], "settled", "accept", "B9-A01", "lead", settled_by=dc[1]["id"],
-                          scope="the probe", evidence=["gate-draw-0001"], conclusion=True))
+                          scope="the probe", evidence=["gate-draw-0001"], conclusion=True, claim_type="interpretive"))
 check(r[0] != "ok" and "review" in r[1], "a conclusion without an independent review is refused", r)
 r = run(A.research_review(hy[1]["id"], "stands", "Checked.", "B9-A02", "lead"))
 check(r[0] == "ok", "a review from B9-A02", r)
 r = run(A.research_settle(hy[1]["id"], "settled", "accept", "B9-A01", "lead", settled_by=dc[1]["id"],
-                          scope="the probe", evidence=["bind-draw-0001"], conclusion=True))
+                          scope="the probe", evidence=["bind-draw-0001"], conclusion=True, claim_type="interpretive"))
 check(r[0] != "ok" and "not qualifying" in r[1], "a draw the ledger doesn't show completed is refused as evidence", r)
 r = run(A.research_settle(hy[1]["id"], "settled", "accept", "B9-A01", "lead", settled_by=dc[1]["id"],
-                          scope="the probe", evidence=["gate-draw-0001"], conclusion=True))
+                          scope="the probe", evidence=["gate-draw-0001"], conclusion=True, claim_type="interpretive"))
 check(r[0] == "ok", "a conclusion with ledger-verified evidence and an independent review", r)
 g = run(A.research_get(hy[1]["id"]))
 res = g[1]["record"]["frontmatter"].get("resolution", {}) if g[0] == "ok" else {}

@@ -71,8 +71,19 @@ ok(r["ok"] and "Cascade-Research-Commission: CE-01" in m.git("log", "-1", "--for
    "CE01 is CE-01", r)
 ok(chk("file_write", commission="CE-01", participant_id="lead")["commission"] == "CE-01", "and binds for gateway writes")
 
-r = rec("No commission")
-ok(not r["ok"] and r["error"].startswith("commission: required"), "a record without a commission is refused", r)
+# informal writes (the Owner, 4 Dec): recording an idea needs no commission; provenance is the connection
+r = call("/create", {"kind": "note", "title": "An idea from a conversation", "claim": "A probe.", "origin": "conversation",
+                     "context": "conversation with Will about state"})
+log = m.git("log", "-1", "--format=%B").stdout
+ok(r["ok"] and "Cascade-Research-Via: informal" in log and "Cascade-Research-Context: conversation with Will about state" in log
+   and "Cascade-Research-Principal: test" in log, "an idea is recorded without a commission, stamped with the connection", r)
+r = call("/create", {"kind": "note", "title": "Half bound", "claim": "x", "origin": "c", "participant_id": "critic-1"})
+ok(not r["ok"] and "belongs to a commission" in r["error"], "a participant without its commission is refused", r)
+r = call("/review", {"id": "2026-12-04-an-idea-from-a-conversation", "verdict": "stands", "text": "x"})
+ok(not r["ok"] and "commission: required" in r["error"], "a review still needs a commission", r)
+ok(not chk("bank_draw")["ok"] and chk("bank_open")["ok"] and chk("library_register:source")["ok"]
+   and not chk("library_register:review")["ok"] and not chk("workspace_publish")["ok"] and chk("file_write")["ok"],
+   "the gateway's check: draws, library reviews and publishing need a commission; opening, sources and files don't")
 r = rec("Unknown commission", commission="B3-A99", participant_id="lead")
 ok(not r["ok"] and "not open in the lab" in r["error"], "a record under an unregistered commission is refused", r)
 r = rec("Free-text commission", commission="LIB-P01", participant_id="lead")
@@ -91,15 +102,16 @@ ok("Cascade-Research-Commission: B3-A14" in msg and "Cascade-Research-Participan
 f = rec("Critic's finding", commission="B3-A14", participant_id="critic-1", kind="finding")
 ok(f["ok"], "critic-1 records", f)
 
-ok(not call("/relate", {"id": f["id"], "relation": "answers", "target": q["id"]})["ok"], "relate without binding refused")
+ok(call("/relate", {"id": f["id"], "relation": "relates", "target": q["id"]})["ok"], "relate without a commission: informal")
 ok(call("/relate", {"id": f["id"], "relation": "answers", "target": q["id"], "commission": "B3-A14",
                     "participant_id": "critic-1"})["ok"], "relate with binding accepted")
-ok(not call("/maintain", {"id": f["id"], "reason": "tag", "set": {"concepts": ["probe"]}})["ok"],
-   "maintain without binding refused")
+ok(call("/maintain", {"id": f["id"], "reason": "tag", "set": {"concepts": ["informal"]}})["ok"],
+   "maintain without a commission: informal")
 ok(call("/maintain", {"id": f["id"], "reason": "tag", "set": {"concepts": ["probe"]}, "commission": "B3-A14",
                       "participant_id": "critic-1"})["ok"], "maintain with binding accepted")
-ok(not call("/settle", {"id": q["id"], "state": "withdrawn", "reason": "x", "settled_by": f["id"]})["ok"],
-   "settle without binding refused")
+r = call("/settle", {"id": q["id"], "state": "settled", "reason": "x", "settled_by": f["id"], "conclusion": True,
+                     "claim_type": "formal", "scope": "x"})
+ok(not r["ok"] and "commissioned research" in r["error"], "a conclusion without a commission is refused", r)
 
 # role rules: specialists don't settle; mark_reviewed is the Owner's; the Owner writes as participant `owner`
 r = call("/settle", {"id": q["id"], "state": "withdrawn", "reason": "x", "settled_by": f["id"], "commission": "B3-A14",
