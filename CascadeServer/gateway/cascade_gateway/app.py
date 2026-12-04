@@ -143,7 +143,7 @@ async def op_bank_draw(families: int, commission: str, participant_id: str, purp
                        allow_exploratory_discovery: bool = False, seal_id: str | None = None):
     C.require(me(), "bank")
     b = await bound(commission, participant_id, "bank_draw")
-    body = {"request_id": request_id or f"{_rid_name(16)}-{uuid.uuid4().hex[:16]}", "families": families,
+    body = {"request_id": request_id or f"draw-{_rid_name(16)}-{uuid.uuid4().hex[:16]}", "families": families,
             "commission": b["commission"], "participant_id": b["participant_id"], "purpose": purpose, "role": role,
             "kind": kind, "allow_exploratory_discovery": allow_exploratory_discovery}
     if claim:
@@ -445,7 +445,7 @@ async def bank_draw(families: int, commission: str, participant_id: str, purpose
     narratives + neutral questions) and provenance. Retry with the returned request id after any interruption: the
     same id never draws twice. `commission`: the commission number (B3-A14), open in the lab; `participant_id`:
     `lead` or the id the lead issued you (e.g. banker-1); a stopped commission refuses its lead. `purpose`: free text
-    up to 300; `request_id`: 6-64 of [A-Za-z0-9._-].
+    up to 300.
     The provenance `label` is always `exploratory`, independent of `kind`: the Lab never certifies a draw as fresh or
     unseen. `rule.lab_label` gives the reason (unresolved ledger history, or that claim-relative independence must be
     established by evidence for the specific claim).
@@ -585,7 +585,7 @@ async def bank_amend(request_id: str, note: str, commission: str, participant_id
 @mcp.tool()
 async def bank_close(batch: str, outcome: str, commission: str, participant_id: str, note: str = "") -> dict:
     """Close a drawn batch when its use is finished.
-    batch: the draw's request id (6-64 characters of [A-Za-z0-9._-]).
+    batch: the draw's request id.
     outcome: exactly one of "completed" (opened and compared), "failed" (opened, comparison could not be done) or
     "withdrawn" (abandoned; the only outcome allowed for a batch that was never opened).
     commission: the commission the draw was made under (e.g. B3-A14), open in the lab.
@@ -856,7 +856,8 @@ async def verified_evidence(request_ids) -> list:
     out = []
     for x in (request_ids or [])[:20]:
         if not isinstance(x, str) or not R.REQ_RE.match(x):
-            raise C.GatewayError(f"evidence: request ids of draws (6-64 of [A-Za-z0-9._-]); got {str(x)[:70]!r}")
+            raise C.GatewayError(f"evidence: request ids of draws; {C.REQUEST_ID_RULE.split(': ', 1)[1].split(' e.g.')[0]} "
+                                 f"Got {str(x)[:70]!r}")
         code, res = await C.bank_request("POST", "/provenance", {"batch": x})
         if code != 200:
             out.append({"request_id": x, "kind": None, "why": f"no ledger record ({res.get('error')})"}); continue
@@ -961,7 +962,7 @@ async def return_file(commission: str, participant_id: str, report_request_id: s
     """File a report under the commission BEFORE the final message to the lead; put the returned return_id in
     ARTIFACTS. Returns are never edited or deleted after filing, and are held for the next investigator if the lead
     has stopped. participant_id: the id the lead issued (e.g. critic-2). report_request_id: the request id of the work
-    reported (6-64 of [A-Za-z0-9._-]). compacted=true if your own context was compacted (you then stop after filing)."""
+    reported. compacted=true if your own context was compacted (you then stop after filing)."""
     return await R.call(me(), "/commission/return", {"commission": commission, "participant_id": participant_id,
                                                       "report_request_id": report_request_id, "text": text,
                                                       "compacted": compacted, "request_id": request_id}, write=True)
@@ -1010,6 +1011,23 @@ LIBRARY_REST = L.register(mcp, me, RO)
 # ---------------------------------------------------------------- CascadeLessons (lessons.py; its own service)
 
 LESSONS_REST = LS.register(mcp, me, RO)
+
+
+# ---------------------------------------------------------------- the request-id rule, on every tool that takes one
+
+REQUEST_ID_PARAMS = {"request_id", "report_request_id", "batch", "batch_or_request_id", "evidence"}
+
+
+def document_request_ids(server):
+    """Append C.REQUEST_ID_RULE to every tool with a request-id parameter, so no tool (present or future) lacks it."""
+    for t in server._tool_manager.list_tools():
+        props = (t.parameters or {}).get("properties", {})
+        if REQUEST_ID_PARAMS & set(props) and C.REQUEST_ID_RULE not in (t.description or ""):
+            t.description = (t.description or "").rstrip() + "\n" + C.REQUEST_ID_RULE
+    return server
+
+
+document_request_ids(mcp)
 
 
 # ============================================================ REST (CLI) and auth
