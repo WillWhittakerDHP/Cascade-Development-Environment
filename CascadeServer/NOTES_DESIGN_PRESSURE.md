@@ -126,6 +126,11 @@ The aim throughout: for every activity that matters, one clear way in.
 - **Observed:** a claude.ai session saw no `research_*` tools (engineering to-dos, item 5). `cascade-admin connections` shows Claude connections approved before `memory` existed, carrying `inspect, source, experiment, lean, bank` only. OAuth grants are fixed at approval.
 - **Remedy:** reconnect that connector, which is the fix today. Longer term, `lab_status` could list permissions that exist but aren't granted to the caller.
 
+**C-8. Specialists have no server tools outside Claude Code's `cascade-lab` registration.** [V] BLOCKS
+- **Observed:** `.claude/agents/cascade-*.md` allow only `mcp__cascade-lab__*` tools, which `.mcp.json` provides when `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN` are set. In this cloud session neither is set, and the claude.ai connector registers as `Cascade_Lab`.
+- **Affects:** a specialist dispatched here runs with no bank, Lean, memory or library tools.
+- **Remedy:** set the two variables in every cloud environment that leads use; `session-check.sh` should fail loudly when they're missing.
+
 ## Continuity across sessions
 
 **K-1. A workspace remembers files, not intent.** [V] TIME
