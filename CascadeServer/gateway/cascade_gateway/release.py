@@ -236,6 +236,7 @@ def register(mcp, me, RO):
         stamped with your connection."""
         return publish(me(), workspace, message)
 
-    return {"release_workspace_create": (lambda **k: create(me(), **k), False),
-            "release_check": (lambda **k: check(me(), **k), True),
-            "release_publish": (lambda **k: publish(me(), **k), False)}
+    # REST takes the tools' own argument names (`workspace`), as MCP does
+    return {"release_workspace_create": (lambda workspace, **k: create(me(), workspace, **k), False),
+            "release_check": (lambda workspace, **k: check(me(), workspace, **k), True),
+            "release_publish": (lambda workspace, **k: publish(me(), workspace, **k), False)}
