@@ -37,7 +37,15 @@ ok(len(res["status_changes"]) == 30, "every non-open original status is listed",
 f = mem / "2026-12-01-common-cut.md"; t = f.read_text()
 f.write_text(t.replace("Per-relation cuts need not supply a common cut", "Per-relation cuts supply a common cut"))
 g = next(mem.glob("2026-12-01-distinction-operation-source.md")); g.write_text(g.read_text().replace("Disposition:", "Note:").replace("The public source establishes neither", "The public source establishes"))
-h = next(p for p in mem.glob("*.md") if "relations:\n- relates" in p.read_text()); h.write_text(re.sub(r"relations:\n(- relates: \S+\n)", "relations: []\n", h.read_text(), count=1))
+def fm_edit(q, f):
+    m = re.match(r"---\n(.*?)\n---\n(.*)$", q.read_text(), re.S); d = yaml.safe_load(m.group(1)); f(d)
+    q.write_text("---\n" + yaml.safe_dump(d, sort_keys=False, allow_unicode=True) + "---\n" + m.group(2))
+def first_rel(p):
+    m = re.search(r"relations:\n- relates: (\S+)\n", p.read_text()); return m.group(1) if m else None
+def has_back(p):                                   # the target already relates back: dropping this side loses nothing
+    tg = mem / f"{first_rel(p)}.md"; return tg.exists() and f"relates: {p.stem}" in tg.read_text()
+h = next(p for p in sorted(mem.glob("*.md")) if first_rel(p) and not has_back(p))
+fm_edit(h, lambda d: d.__setitem__("relations", d["relations"][1:]))
 (mem / "2026-12-01-common-cut.md").rename(mem / "2026-12-01-common-cut.md")
 res = R.reconcile(reg, mem)
 bad = {r["new"]: r["issues"] for r in res["with_issues"]}
@@ -47,4 +55,36 @@ ok(any(any("relation_missing" in i for i in v) for v in bad.values()), "a droppe
 ok(res["faithful"] == 274, "everything else still faithful", res["faithful"])
 md = R.markdown(res)
 ok("Transcription faithful (mechanically checked): 274 of 277" in md and "idea → question" in md, "the report states it plainly")
+# a symmetric relation stored once, on the other record (the real migration did this 47 times)
+mem2 = T / "mem2"; mem2.mkdir()
+for q in mem.glob("*.md"): (mem2 / q.name).write_text(q.read_text())
+for q in (mem2 / "2026-12-01-common-cut.md", mem2 / "2026-12-01-distinction-operation-source.md", mem2 / h.name):
+    q.write_text((mem / q.name).read_text())
+moved = next(q for q in sorted(mem2.glob("*.md")) if q.name != h.name and first_rel(q) and (mem2 / f"{first_rel(q)}.md").exists()
+             and not has_back(q))
+tgt = mem2 / f"{first_rel(moved)}.md"
+fm_edit(moved, lambda d: d.__setitem__("relations", d["relations"][1:]))
+fm_edit(tgt, lambda d: d.__setitem__("relations", (d.get("relations") or []) + [{"relates": moved.stem}]))
+r2 = R.reconcile(reg, mem2); b2 = {r["new"]: r["issues"] for r in r2["with_issues"]}
+ok(moved.stem not in b2 and any("relation_stored_on_target" in x for r in r2["rows"] if r["new"] == moved.stem for x in r["interpretation"]),
+   "a relates link stored on the other record is faithful, and listed", b2.get(moved.stem))
+# relative links rewritten to permalinks at the snapshot: faithful; to the wrong place or commit: caught
+src = next(q for q in sorted(reg.glob("R-*.md")) if re.search(r"\]\((\.\./|[\w-]+\.md)", q.read_text()))
+nq = mem2 / f"{R.new_id(src.stem)}.md"; body0 = nq.read_text()
+perma = lambda rev: (lambda m: "](" + R.REPO_URL + rev + "/" + R.permalink_of(m.group(1)) + ")")
+link = re.compile(r"\]\(((?:\.\./|[\w-]+\.md)[^)\s]*)\)")
+R.SNAPSHOT = "698ba9569117"
+nq.write_text(link.sub(perma("698ba9569117"), body0))
+row = next(r for r in R.reconcile(reg, mem2)["rows"] if r["new"] == nq.stem)
+ok(row["faithful"] and row["body"].startswith("identical up to link targets"), "relative links made permalinks at the snapshot are faithful", row)
+nq.write_text(link.sub(perma("0123456789ab"), body0))
+row = next(r for r in R.reconcile(reg, mem2)["rows"] if r["new"] == nq.stem)
+ok(any("link_retargeted" in i for i in row["issues"]), "a permalink at another commit is caught", row["issues"])
+nq.write_text(link.sub(lambda m: "](" + R.REPO_URL + "698ba9569117/README.md)", body0, count=1))
+row = next(r for r in R.reconcile(reg, mem2)["rows"] if r["new"] == nq.stem)
+ok(any("link_retargeted" in i for i in row["issues"]), "a permalink to another file is caught", row["issues"])
+nq.write_text(link.sub(perma("698ba9569117"), body0).replace(" the ", " a ", 1))
+row = next(r for r in R.reconcile(reg, mem2)["rows"] if r["new"] == nq.stem)
+ok(row["body"].startswith("differs"), "a changed word beside rewritten links is still a difference", row["body"])
+R.SNAPSHOT = None
 print(f"\n{P} passed, {F} failed  ({T})"); sys.exit(1 if F else 0)

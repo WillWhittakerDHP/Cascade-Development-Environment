@@ -58,7 +58,7 @@ for k,v in C.load_tokens().items(): print(k, v["name"], ",".join(v["scopes"]), "
         snap=${3:-698ba9569117}; tmp=$(mktemp -d); out=/var/lib/cascade-research-reconcile; install -d -m 750 "$out"
         git -C /opt/cascade/src archive "$snap" RESEARCH/records | tar -x -C "$tmp"
         python3 -I /opt/cascade/src/CascadeServer/research/reconcile_migration.py "$tmp/RESEARCH/records" \
-          /srv/cascade-research/repo/research/records --json "$out/reconcile-$snap.json" --markdown "$out/reconcile-$snap.md"
+          /srv/cascade-research/repo/research/records --snapshot "$snap" --json "$out/reconcile-$snap.json" --markdown "$out/reconcile-$snap.md"
         echo "full report: $out/reconcile-$snap.md (and .json)"; rm -rf "$tmp" ;;
       *) echo "research status | sync | key | reconcile [SNAPSHOT]"; exit 2 ;; esac ;;
   jobs) systemctl --no-pager list-units 'cascade-job-*' ;;
