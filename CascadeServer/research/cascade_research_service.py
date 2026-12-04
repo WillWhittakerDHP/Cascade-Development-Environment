@@ -25,7 +25,7 @@ participant (bind()).
 """
 from __future__ import annotations
 
-import datetime as dt, hashlib, json, os, re, socketserver, subprocess, sys, threading, time, traceback, unicodedata
+import datetime as dt, hashlib, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, traceback, unicodedata
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -66,6 +66,7 @@ DECL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_'.!?₀-₉]*$")
 PLURAL = {"hypothesis": "Hypotheses", "opportunity": "Opportunities"}
 TZ = os.environ.get("CASCADE_RESEARCH_TZ", "America/New_York")   # record dates are the Owner's calendar dates
 LOCK = threading.Lock()
+SERVICE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
 class Bad(Exception):
@@ -224,7 +225,7 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
     for r, t, note in rels(fm):
         if r not in RELATIONS:
             add(f"relation must be one of {RELATIONS} (got {r!r})")
-        elif t not in ids:
+        elif not isinstance(t, str) or t not in ids:
             add(f"{r} → {t!r}: no such record")
         elif t == rid:
             add(f"{r} → itself")
@@ -521,10 +522,10 @@ def view(name, recs=None, book=None, author=None, concept=None, record=None):
               "settlement-candidates, author, concept, history")
 
 
-def regenerate_views(recs=None):
+def regenerate_views(recs=None, repo=None):
     if recs is None:
         recs, _ = load_all()
-    d = REPO / VIEWS
+    d = (repo or REPO) / VIEWS
     d.mkdir(parents=True, exist_ok=True)
     want = {"register.md": view("register", recs)}
     for b in _books(recs):
@@ -925,7 +926,7 @@ def status():
     ahead = None
     if REMOTE and git("rev-parse", "--verify", "-q", f"origin/{BRANCH}", check=False).returncode == 0:
         ahead = int(git("rev-list", "--count", f"origin/{BRANCH}..HEAD").stdout.strip() or 0)
-    return {"service": "cascade-research", "head": head(), "branch": BRANCH, "remote": REMOTE or None,
+    return {"service": "cascade-research", "service_sha256": SERVICE_SHA256, "head": head(), "branch": BRANCH, "remote": REMOTE or None,
             "unpushed_commits": ahead, "last_push": ps, "records": len(recs), "by_kind": counts,
             "migrated_unreviewed": sum(bool(r["fm"].get("migrated")) for r in recs.values()),
             "active_release": active, "valid": not errs, "errors": errs[:30]}
@@ -1059,58 +1060,150 @@ def _list(b, k, rx, n=20):
     return v
 
 
+def new_record(b, who, used_ids):
+    kind = b.get("kind")
+    if kind not in KINDS:
+        raise Bad(f"kind must be one of {KINDS} (when unsure, note)")
+    title = _text(b, "title", 200)
+    claim = _text(b, "claim", 50_000)
+    if claim.startswith("# "):
+        raise Bad("give the title in `title`; `claim` is the body after it")
+    version = b.get("version") or versions()[0]
+    date = b.get("date") or dt.datetime.now(ZoneInfo(TZ)).strftime("%Y-%m-%d")
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(date)):
+        raise Bad("date must be YYYY-MM-DD")
+    base = f"{date}-{slugify(b.get('slug') or title)}"
+    rid, n = base, 2
+    while rid in used_ids:
+        rid, n = f"{base}-{n}", n + 1
+    fm = {"id": rid, "kind": kind}
+    if kind in GRADED:
+        fm["grade"] = b.get("grade") or "remarked"
+    elif b.get("grade"):
+        raise Bad(f"kind {kind} carries no grade")
+    fm["version"] = version
+    if kind in STATEFUL:
+        fm["state"] = "open"
+    fm["author"] = _text(b, "author", 120, False) or who
+    fm["origin"] = _text(b, "origin", 500)
+    fm["books"] = _list(b, "books", BOOK_RE)
+    fm["concepts"] = [unicodedata.normalize("NFC", c.lower()) for c in _list(b, "concepts", re.compile(r"^.{1,60}$"))]
+    if b.get("lean"):
+        fm["lean"] = b["lean"]
+    if b.get("bridge"):
+        fm["bridge"] = _text(b, "bridge", 4000)
+    relations = b.get("relations") or []
+    if not isinstance(relations, list) or len(relations) > 50:
+        raise Bad("relations must be a list of {relation: target_id, note?}")
+    fm["relations"] = relations
+    if b.get("migrated"):
+        fm["migrated"] = True
+    body = f"# {title}\n\n{claim}"
+    return rid, fm, body
+
+
 def create(b):
     who = principal(b)
     bound = bind(b, "create")
 
     def do():
         recs, _ = load_all()
-        kind = b.get("kind")
-        if kind not in KINDS:
-            raise Bad(f"kind must be one of {KINDS} (when unsure, note)")
-        title = _text(b, "title", 200)
-        claim = _text(b, "claim", 50_000)
-        if claim.startswith("# "):
-            raise Bad("give the title in `title`; `claim` is the body after it")
-        version = b.get("version") or versions()[0]
-        date = b.get("date") or dt.datetime.now(ZoneInfo(TZ)).strftime("%Y-%m-%d")
-        if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(date)):
-            raise Bad("date must be YYYY-MM-DD")
-        base = f"{date}-{slugify(b.get('slug') or title)}"
-        rid, n = base, 2
-        while rid in recs:
-            rid, n = f"{base}-{n}", n + 1
-        fm = {"id": rid, "kind": kind}
-        if kind in GRADED:
-            fm["grade"] = b.get("grade") or "remarked"
-        elif b.get("grade"):
-            raise Bad(f"kind {kind} carries no grade")
-        fm["version"] = version
-        if kind in STATEFUL:
-            fm["state"] = "open"
-        fm["author"] = _text(b, "author", 120, False) or who
-        fm["origin"] = _text(b, "origin", 500)
-        fm["books"] = _list(b, "books", BOOK_RE)
-        fm["concepts"] = [unicodedata.normalize("NFC", c.lower()) for c in _list(b, "concepts", re.compile(r"^.{1,60}$"))]
-        if b.get("lean"):
-            fm["lean"] = b["lean"]
-        if b.get("bridge"):
-            fm["bridge"] = _text(b, "bridge", 4000)
-        relations = b.get("relations") or []
-        if not isinstance(relations, list) or len(relations) > 50:
-            raise Bad("relations must be a list of {relation: target_id, note?}")
-        fm["relations"] = relations
-        if b.get("migrated"):
-            fm["migrated"] = True
-        body = f"# {title}\n\n{claim}"
+        rid, fm, body = new_record(b, who, recs)
         errs = check_record(rid, fm, body, set(recs) | {rid}, versions()[0])
         if errs:
             raise Bad("; ".join(errs))
         p = REPO / RECS / f"{rid}.md"
         p.write_text(render(fm, body))
-        res = commit([p], "create", rid, title, b.get("reason"), who, bound=bound)
+        res = commit([p], "create", rid, title_of(body), b.get("reason"), who, bound=bound)
         return {"id": rid, "file": f"{RECS}/{rid}.md", "grade": fm.get("grade"), **res}
     return idempotent("create", b, do)
+
+
+CREATE_FIELDS = {"kind", "title", "claim", "origin", "grade", "version", "books", "concepts", "relations",
+                 "lean", "bridge", "author", "slug", "date"}
+
+
+def plan_batch(items, who):
+    if not isinstance(items, list) or not 1 <= len(items) <= 50:
+        raise Bad("records must contain 1 to 50 new records")
+    recs, errors = load_all()
+    added = []
+    for index, item in enumerate(items, 1):
+        if not isinstance(item, dict) or item.keys() - CREATE_FIELDS:
+            raise Bad(f"record {index}: expected creation fields only")
+        try:
+            rid, fm, body = new_record(item, who, recs)
+        except (TypeError, ValueError, AttributeError, Bad) as exc:
+            raise Bad(f"record {index}: {exc}") from exc
+        recs[rid] = {"fm": fm, "body": body, "file": f"{RECS}/{rid}.md"}
+        added.append(rid)
+    problems = validate_all(recs, errors)
+    if problems:
+        raise Bad("invalid record batch: " + "; ".join(problems[:10]))
+    return recs, added
+
+
+def create_batch(b):
+    who = principal(b)
+    if not isinstance(b.get("dry_run", True), bool):
+        raise Bad("dry_run must be a boolean")
+    if b.get("dry_run", True):
+        bind(b, "create")
+        _, ids = plan_batch(b.get("records"), who)
+        return {"dry_run": True, "committed": False, "ids": ids}
+    key = b.get("request_id")
+    if not isinstance(key, str) or not REQ_RE.fullmatch(key):
+        raise Bad("provide a valid request_id to commit a batch")
+    # The receipt shares the Git commit with the records. It survives a crash after publication
+    # but before the request journal is completed, including a retry on another calendar date.
+    receipt = f"research/batches/{key}.json"
+    signature = hashlib.sha256(canon(b).encode()).hexdigest()
+
+    def apply():
+        if (REPO / receipt).is_file():
+            saved = json.loads((REPO / receipt).read_text())
+            if saved["fingerprint"] != signature:
+                raise Conflict("batch request_id already used with different parameters")
+            ids = saved["ids"]
+            revision = git("log", "-1", "--format=%H", "--", receipt).stdout.strip()
+        else:
+            bound = bind(b, "create")
+            recs, ids = plan_batch(b.get("records"), who)
+            # Prepare an entire revision off the live branch. Readers only see the fast-forward.
+            if git("status", "--porcelain", "--", "research").stdout:
+                raise Conflict("research checkout has pending changes; batch was not applied")
+            with tempfile.TemporaryDirectory(prefix="record-batch-", dir=ROOT) as tmp:
+                work = Path(tmp) / "work"
+                git("worktree", "add", "--detach", "-q", str(work), "HEAD")
+                try:
+                    for rid in ids:
+                        r = recs[rid]
+                        (work / r["file"]).write_text(render(r["fm"], r["body"]))
+                    regenerate_views(recs, repo=work)
+                    (work / receipt).parent.mkdir(exist_ok=True)
+                    (work / receipt).write_text(canon({"fingerprint": signature, "ids": ids}) + "\n")
+                    git("-C", str(work), "add", "--", "research")
+                    trailers = [f"Cascade-Research-Principal: {who}", "Cascade-Research-Op: batch"]
+                    if bound.get("commission"):
+                        trailers.extend([f"Cascade-Research-Commission: {bound['commission']}",
+                                         f"Cascade-Research-Participant: {bound['participant_id']}"])
+                    else:
+                        trailers.append("Cascade-Research-Via: informal (no commission)")
+                        if bound.get("context"):
+                            trailers.append(f"Cascade-Research-Context: {bound['context']}")
+                    git("-C", str(work), "-c", f"user.name={who} via CascadeResearch", "-c",
+                        "user.email=cascade-research@users.noreply.github.com", "commit", "-qm",
+                        f"research batch: {key} ({len(ids)} records)", "-m", "\n".join(trailers))
+                    revision = git("-C", str(work), "rev-parse", "HEAD").stdout.strip()
+                    git("merge", "--ff-only", revision)
+                finally:
+                    git("worktree", "remove", "--force", str(work), check=False)
+        result = {"committed": True, "ids": ids, "commit": revision}
+        if REMOTE:
+            result["push"] = remote_sync()
+        return result
+
+    return idempotent("batch", {**b, "batch_principal": who}, apply)
 
 
 def _load_one(rid):
@@ -1827,7 +1920,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def body(self):
         n = int(self.headers.get("Content-Length") or 0)
-        if n > (60_000_000 if self.path == "/commission/transcript" else 200_000):
+        limit = {"/commission/transcript": 60_000_000, "/batch": 2_000_000}.get(self.path, 200_000)
+        if n < 0 or n > limit:
             raise Bad("request too large")
         b = json.loads(self.rfile.read(n) or b"{}")
         if not isinstance(b, dict):
@@ -1851,7 +1945,7 @@ class Handler(BaseHTTPRequestHandler):
             "/view": lambda: {"name": b.get("name"), "markdown": view(b.get("name"), book=b.get("book"),
                                                                        author=b.get("author"), concept=b.get("concept"),
                                                                        record=b.get("id"))},
-            "/validate": lambda: validate(b), "/create": lambda: create(b), "/relate": lambda: relate(b),
+            "/validate": lambda: validate(b), "/create": lambda: create(b), "/batch": lambda: create_batch(b), "/relate": lambda: relate(b),
             "/maintain": lambda: maintain(b), "/settle": lambda: settle(b), "/review": lambda: review(b),
             "/sync": lambda: remote_sync(push=b.get("push", True)), "/status": status, "/schema": schema,
             "/commission/open": lambda: commission_open(b), "/commission/status": lambda: commission_status(b),

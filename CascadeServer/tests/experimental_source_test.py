@@ -34,6 +34,9 @@ with tempfile.TemporaryDirectory(prefix="exp-source-") as tmp:
     p.write_text("-- changed")
     git("add", ".")
     git("commit", "-qm", "later change")
+    # The optional workspace mirror can be absent. apply.sh has already fetched the same pin.
+    C.REPO_SNAPSHOT = root
+    C.MIRROR = root / "absent.git"
     result = I.source_read(rel, source=pin, declaration="Example.example_iff")
     assert result["candidate_count"] == 1 and result["candidates"][0]["declaration_line"] == 3, result
     assert "theorem example_iff" in result["candidates"][0]["text"] and "source only" in result["verification"]
@@ -52,3 +55,20 @@ with tempfile.TemporaryDirectory(prefix="exp-source-") as tmp:
         else:
             raise AssertionError((path, source))
     print("PASS: exact historical revision, declaration candidates, line windows, digest, missing revision, protected inputs, symlinks, traversal and mutable refs")
+
+
+    # Resolve a local import against the pinned tree, with a newer version in the worktree.
+    import shutil
+    (root / "scripts").mkdir()
+    shutil.copy(HERE.parent / "scripts/research-lean.py", root / "scripts/research-lean.py")
+    dep = p.with_name("Dependency.lean")
+    dep.write_text("def pinnedWitness := 42\n")
+    p.write_text("import Dependency\nexample : pinnedWitness = 42 := rfl\n")
+    git("add", str(p), str(dep))
+    git("commit", "-qm", "two modules")
+    pin = "exp:" + git("rev-parse", "HEAD")
+    dep.write_text("def pinnedWitness := 0\n")
+    url, inputs = I.pinned_lean_inputs(rel, pin)
+    assert inputs == {rel: p.read_text(), str(dep.relative_to(root)): "def pinnedWitness := 42\n"}
+    assert pin[4:] in url
+    print("PASS: deployed checkout fallback and exact same-commit import closure")
