@@ -3,7 +3,7 @@
 Current state only. Updated **4 December 2026, ~20:15 UTC** by the fifth lead-engineer session. Everything earlier, unchanged, is in [ENGINEERING_HANDOFF_HISTORY.md](ENGINEERING_HANDOFF_HISTORY.md). Working notes: [NOTES_DESIGN_PRESSURE.md](NOTES_DESIGN_PRESSURE.md). Routing of the Owner's consolidated review (E1–E11, T1–T10): this session is **E1** (operational baseline and handoff).
 
 ## Live (checked 20:05 UTC; receipts from `cascade-ops status` and `apply.sh --log`)
-- **Deployed:** `940a083` (#155), steps 60 65, by `oauth:ChatGPT` through `ops_deploy` at 20:01 UTC; its e2e was running at 20:05 (see E2E RECEIPT below). Before it: `2679fb2` (#144) steps 60 70 by `oauth:Claude`, e2e **40/40** (19:55); `02e507b` by `lead-engineer-4`, e2e **40/40** (18:37). Every deploy since 17:37 UTC has a 40/40 receipt.
+- **Deployed:** `940a083` (#155), steps 60 65, by `oauth:ChatGPT` through `ops_deploy` at 20:01 UTC; its e2e log ends `45 passed, 0 failed` at 20:11 UTC (the suite now has 45 checks, incl. a concurrent two-workspace Mathlib elaboration: 242 s, peak 3.2 GB). Before it: `2679fb2` (#144) steps 60 70 by `oauth:Claude`, e2e **40/40** (19:55); `02e507b` by `lead-engineer-4`, e2e **40/40** (18:37). Every deploy since 17:37 UTC has a 40/40 receipt.
 - **Foundation:** `active_release` 1.0.0, ordinary build `1.0.0+lean4.35.0` (verified). 1.0.1 `prerelease`, build `1.0.1+lean4.36.0` verified-build on the server. 1.0.0 on 4.36 is incompatible (three modules), as expected.
 - **Services:** gateway, bank, research, library, lessons, Caddy active; backup timer every 6 h; weekly restore drill timer (#143) armed, **first run Sun 6 Dec 09:43 UTC, not yet exercised**.
 
