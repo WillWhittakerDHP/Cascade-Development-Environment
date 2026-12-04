@@ -7,7 +7,7 @@ which enforces delivery decisions on every path that returns source text. The on
 """
 from __future__ import annotations
 
-import asyncio, json, os, subprocess
+import asyncio, json, os, re, subprocess
 
 from . import core as C, research as R
 
@@ -70,9 +70,11 @@ async def bound(p, commission, participant_id, op):
     return await R.bind(p, commission, participant_id, op)
 
 
-async def op_register(p, record_type: str, record: dict, commission: str, participant_id: str, id: str | None = None,
+async def op_register(p, record_type: str, record: dict, commission: str | None = None, participant_id: str | None = None, id: str | None = None,
                       request_id: str | None = None):
-    b = await bound(p, commission, participant_id, "library_register")
+    b = await bound(p, commission, participant_id, f"library_register:{record_type}")
+    if not b["commission"]:            # informal: sources, cards and questions, written under the connection
+        b = dict(b, participant_id=re.sub(r"[^A-Za-z0-9 ._:/-]+", "-", p.name).strip("-")[:80] or "client")
     return await call(p, "/register", {"record_type": record_type, "record": record,
                                        "participant_id": b["participant_id"], "commission": b["commission"],
                                        "_binding": b, "id": id, "request_id": request_id})
@@ -274,7 +276,7 @@ def register(mcp, me, RO):
                               unassessed=unassessed, lacking_review=lacking_review, open_only=open_only, limit=limit)
 
     @mcp.tool()
-    async def library_register(record_type: str, record: dict, commission: str, participant_id: str,
+    async def library_register(record_type: str, record: dict, commission: str | None = None, participant_id: str | None = None,
                                id: str | None = None, request_id: str | None = None) -> dict:
         """Create (no id) or update (id) a library record. record_type: source | card | formalization | bridge |
         question, or an event: review (scoped fidelity review of a formalization, by a critic other than its author,
@@ -283,10 +285,7 @@ def register(mcp, me, RO):
         bridge — survived/narrowed/strengthened/failed — citing proof or counterexample and naming the
         claim_revision you examined, from library_query; refused from a librarian)
         | delivery (owner only).
-        Call library_guide for each record's fields. participant_id names who is writing.
-        `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you, e.g. critic-2) are
-        required: refused unless the commission is open in the lab and the participant was issued in it; a stopped
-        commission refuses its lead."""
+        Call library_guide for each record's fields. participant_id names who is writing."""
         return await op_register(me(), record_type, record, commission, participant_id, id, request_id)
 
     @mcp.tool(annotations=RO)
@@ -303,18 +302,13 @@ def register(mcp, me, RO):
         mode="elab" (default): elaborate the record's file against the workspace foundation. mode="lakefile": run
         `lake build` of the record's own Lake package (lakefile= its directory, else the record's build.lakefile,
         else the nearest lakefile.toml), offline: cascade must be pinned to the workspace release's tag commit and
-        Mathlib to the build's revision; a companion that imports Cascade fails here, as it should.
-        `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you, e.g. critic-2) are
-        required: refused unless the commission is open in the lab and the participant was issued in it; a stopped
-        commission refuses its lead."""
+        Mathlib to the build's revision; a companion that imports Cascade fails here, as it should."""
         return await op_rebuild(me(), record, workspace, commission, participant_id, mode, lakefile)
 
     @mcp.tool()
     async def library_export(workspace: str, commission: str, participant_id: str) -> dict:
         """Write the public-tier registry as Markdown under library/ in a workspace (never source text), for
-        workspace_publish. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you, e.g. critic-2) are
-        required: refused unless the commission is open in the lab and the participant was issued in it; a stopped
-        commission refuses its lead."""
+        workspace_publish."""
         return await op_export(me(), workspace, commission, participant_id)
 
     return {

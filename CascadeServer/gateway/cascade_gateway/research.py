@@ -72,21 +72,20 @@ def canonical(v: str) -> str:
     return f"CE-{m.group(4)}" if m.group(4) else f"B{m.group(1)}-{m.group(2)}{m.group(3)}"
 
 
-async def bind(principal: C.Principal, commission, participant_id, op: str) -> dict:
+async def bind(principal: C.Principal, commission, participant_id, op: str, context: str | None = None) -> dict:
     """Design #79 step 3: a bank, library or workspace write names an open commission and a participant issued in it.
     The commission records live in the research memory, so the memory service decides; this needs no `memory` scope
     (a banker's token may have only `bank`). Fails closed: if the memory can't be reached, nothing is written.
     A stopped commission refuses its lead (participant `lead`); running specialists finish. Returns the binding with
-    the canonical commission number (B3-A-14 -> B3-A14)."""
-    if not commission or not participant_id:
-        raise Unbound("commission and participant_id are required on every call that writes: the commission number "
-                      "(e.g. B3-A14) and `lead` or the participant id the lead issued (e.g. critic-2)")
+    the canonical commission number (B3-A-14 -> B3-A14). Writes that preserve ideas may leave both out: the memory
+    then returns an informal binding (commission None, role `informal`), and provenance is the connection itself."""
     code, res = await _request("POST", "/commission/check", {"commission": commission,
                                                              "participant_id": participant_id, "op": op,
-                                                             "principal": principal.name,
+                                                             "context": context, "principal": principal.name,
                                                              "owner": principal.is_owner})
     if code != 200:
-        raise Unbound(f"refused under commission {commission!s:.40} / {participant_id!s:.40}: {res.get('error')}")
+        where = f" under commission {commission!s:.40} / {participant_id!s:.40}" if commission else ""
+        raise Unbound(f"refused{where}: {res.get('error')}")
     res.pop("ok", None)
     return res
 

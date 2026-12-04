@@ -90,3 +90,7 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, ~06
 - **Clients:** connections opened before 06:22 UTC show the old tool signatures until they reconnect. The Owner needs a `connect-code --owner` connection for `mark_reviewed`.
 - **Next:** the CascadeResearch brief (reconciliation, register transition, dossier retrieval, `research_expand`, synthesis specialist, memory restore test).
 
+## Informal work and claim types (4 December, after the Owner's infrastructure review)
+- **Informal writes** (Owner's choice, #11 of the review): recording ideas, library sources/cards/questions, bank reference reading, and workspace create/write/sync need no commission. They are stamped with the connection (commit trailer `Cascade-Research-Via: informal`, optional `context`). Commissions stay required for draws, seals, answers, unsealing, closing, `bank_retire`, reviews, conclusions, library formalizations/bridges/reviews/assessments, rebuild/export and `workspace_publish`. Reference reading outside a commission is history only and excludes nothing (CascadeLab 1.2.1, the Owner's later rule; it supersedes the 'global exposure' option chosen earlier the same night). The classes are `research.INFORMAL_OPS` (memory, authoritative) and `app.COMMISSION_OPTIONAL/REQUIRED` (tool descriptions).
+- **Conclusions take a `claim_type`** (Owner's choice, #12): formal = graded formal with Lean, plus an independent review; interpretive = draws plus review; both = all of it.
+

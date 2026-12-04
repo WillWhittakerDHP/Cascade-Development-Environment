@@ -769,9 +769,13 @@ def commit(paths_changed, op, rid, title, reason, who, push=True, bound=None):
     if reason:
         msg += f"\n\n{reason.strip()}"
     msg += f"\n\nCascade-Research-Op: {op}\nCascade-Research-Record: {rid}\nCascade-Research-Principal: {who}"
-    if bound:
+    if bound and bound.get("commission"):
         msg += (f"\nCascade-Research-Commission: {bound['commission']}"
                 f"\nCascade-Research-Participant: {bound['participant_id']}")
+    elif bound:
+        msg += "\nCascade-Research-Via: informal (no commission)"
+        if bound.get("context"):
+            msg += f"\nCascade-Research-Context: {bound['context']}"
     git("-c", f"user.name={who} via CascadeResearch", "-c", "user.email=cascade-research@users.noreply.github.com",
         "commit", "-q", "-m", msg)
     out = {"committed": True, "commit": head()}
@@ -940,7 +944,7 @@ def maintain(b):
     return idempotent("maintain", b, do)
 
 
-SETTLERS = ("lead", "owner")      # specialists review; they never settle (role rules, design #79)
+SETTLERS = ("lead", "owner", "informal")   # commissioned specialists review; they never settle (design #79)
 
 
 def settle(b):
@@ -1097,6 +1101,9 @@ def review(b):
     return idempotent("review", b, do)
 
 
+CLAIM_TYPES = ("formal", "interpretive", "both")
+
+
 def resolution(rid, fm, body, b, bound, conclusion=False):
     """What a settlement rests on, recorded on the record. Ordinary settlements need only the reason and the
     settling record; whatever scope, evidence and reviews exist are kept and shown. A conclusion is refused unless
@@ -1105,7 +1112,16 @@ def resolution(rid, fm, body, b, bound, conclusion=False):
     if scope is not None and (not isinstance(scope, str) or len(scope) > 2000):
         raise Bad("scope: text up to 2000 characters")
     scope = (scope or "").strip() or None
-    line = chain(bound["commission"])
+    claim_type = b.get("claim_type")
+    if conclusion:
+        if not bound.get("commission"):
+            raise Bad("a conclusion is commissioned research: name the commission it concludes (ordinary settlements "
+                      "don't need one)")
+        if claim_type not in CLAIM_TYPES:
+            raise Bad(f"claim_type: what the conclusion asserts, one of {CLAIM_TYPES}: formal (a mathematical statement: "
+                      "proof plus independent review), interpretive (an account of the phenomena Cascade describes: "
+                      "independent draws plus independent review), or both")
+    line = chain(bound["commission"]) if bound.get("commission") else []
     given = [e for e in (b.get("_evidence") or []) if isinstance(e, dict)]
     ev = [e for e in given if e.get("commission") in line and e.get("kind") in ("closed-draw", "sealed-examination")
           and not e.get("rejected")]
@@ -1120,7 +1136,10 @@ def resolution(rid, fm, body, b, bound, conclusion=False):
         missing = []
         if not scope:
             missing.append("scope: state the scope of the conclusion")
-        if not ev:
+        if claim_type in ("formal", "both") and not (fm.get("grade") == "formal" and fm.get("lean")):
+            missing.append("formal: the record must be graded formal with its Lean declarations (Lean establishing "
+                           "the claim as stated); a proof of something narrower is a different record")
+        if claim_type in ("interpretive", "both") and not ev:
             missing.append(f"evidence: at least one completed bank draw or concluded sealed examination under "
                            f"{bound['commission']}" + (f" (or {', '.join(line[1:])}, which it continues)" if line[1:] else "")
                            + "; name its request id in `evidence`" +
@@ -1138,7 +1157,11 @@ def resolution(rid, fm, body, b, bound, conclusion=False):
                       "conclusion=true")
     out = {"as": "conclusion" if conclusion else "settled", "revision": rev, "commission": bound["commission"],
            "participant_id": bound["participant_id"], "at": now(),
-           "examined": bool(ev) and bool(good) and not fails}
+           **({"claim_type": claim_type} if conclusion else {}),
+           **({"via": "informal", "context": bound.get("context")} if not bound.get("commission") else {}),
+           # independently examined: an independent review that stands, and the evidence the claim calls for
+           "examined": bool(good) and not fails and (bool(ev) or (claim_type == "formal" or not conclusion)
+                                                     and fm.get("grade") == "formal" and bool(fm.get("lean")))}
     if scope:
         out["scope"] = scope
     if ev:
@@ -1245,15 +1268,36 @@ def _participant(c, b, k="participant_id"):
 LEAD_AFTER_STOP = ("handoff", "return")      # what a stopped commission still accepts from its lead
 
 
+# Writes that preserve ideas work without a commission (the Owner, 4 Dec): a conversation that produces something
+# worth remembering shouldn't need a commission, a participant or a handoff. They are stamped with the authenticated
+# connection, the time and an optional one-line context instead. Writes whose integrity depends on independence
+# (bank evidence, reviews, conclusions, library reviews and assessments, publishing) still need a commission.
+INFORMAL_OPS = {"create", "relate", "maintain", "settle",
+                "workspace_create", "file_write", "workspace_sync", "workspace_retire",
+                "bank_open", "bank_find", "bank_note", "bank_add", "bank_flag",
+                "library_register:source", "library_register:card", "library_register:question"}
+
+
 def bind(b, op):
-    """Every mutating bank, research, library and workspace call names an open commission and a participant issued
-    in it (design #79, step 3). A stopped commission refuses its lead's calls, except the handoff and returns;
-    specialists already running finish their work and file. A closed commission refuses everything.
-    The Owner's own connection may write as participant `owner` under any open commission.
-    Returns the binding: the canonical commission number, the participant, its role and the commission's state."""
+    """Commissioned writes name an open commission and a participant issued in it (design #79, step 3). A stopped
+    commission refuses its lead's calls, except the handoff and returns; specialists already running finish their
+    work and file. A closed commission refuses everything. The Owner's own connection may write as participant
+    `owner` under any open commission.
+    Without a commission, an op in INFORMAL_OPS is an informal write: binding role `informal`, provenance from the
+    connection. Returns the binding: commission (None if informal), participant, role and the commission's state."""
     if b.get("commission") in (None, ""):
-        raise Bad("commission: required on every call that writes (the commission number, e.g. B3-A14, from the "
-                  "launch prompt or the lead); read-only calls don't need it")
+        if op in INFORMAL_OPS:
+            if b.get("participant_id") not in (None, ""):
+                raise Bad("participant_id belongs to a commission: give the commission too, or leave both out for "
+                          "informal work")
+            ctx = b.get("context")
+            if ctx is not None and (not isinstance(ctx, str) or len(ctx) > 200):
+                raise Bad("context: one line, up to 200 characters (e.g. 'conversation with Will about state')")
+            return {"commission": None, "participant_id": None, "role": "informal", "state": None,
+                    "context": (ctx or "").strip() or None}
+        raise Bad("commission: required for this write (the commission number, e.g. B3-A14, from the launch prompt "
+                  "or the lead): bank evidence, reviews, conclusions and publishing belong to a commission. Recording "
+                  "ideas, sources and exploratory work doesn't need one")
     cid, _ = _cid(b)
     c = _cload(cid)
     if b.get("participant_id") in (None, ""):
@@ -1278,7 +1322,7 @@ def bind(b, op):
 def commission_check(b):
     """The gateway's check before a bank, library or workspace write (no write here)."""
     op = b.get("op")
-    if not isinstance(op, str) or not re.match(r"^[a-z_]{2,40}$", op):
+    if not isinstance(op, str) or not re.match(r"^[a-z_]{2,40}(?::[a-z_]{2,20})?$", op):
         raise Bad("op: the operation being checked")
     return bind(b, op)
 

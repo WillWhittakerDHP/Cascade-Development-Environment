@@ -60,6 +60,8 @@ def rec(title, com="B3-A14", part="lead", **kw):
 
 
 def settle(rid, by, com="B3-A14", part="lead", **kw):
+    if kw.get("conclusion"):
+        kw.setdefault("claim_type", "interpretive")
     return call("/settle", dict({"id": rid, "state": "settled", "reason": "accepted", "settled_by": by,
                                  "commission": com, "participant_id": part}, **kw))
 
@@ -143,6 +145,27 @@ r = settle(h["id"], d["id"], scope="bounded", _evidence=EV)
 res = fm_of(h["id"]).get("resolution", {}) if r["ok"] else {}
 ok(r["ok"] and res.get("examined") is False and res.get("reviews_failing") == ["004-B3-A21-critic-1"],
    "settled without claiming a conclusion: allowed, and the failing review is on the record", r)
+
+# --- claim types: a theorem needs proof and review, not draws; an interpretation needs draws and review
+fq = rec("A formal statement", kind="hypothesis")
+r = settle(fq["id"], d["id"], scope="as stated", conclusion=True, claim_type="maybe")
+ok(not r["ok"] and "claim_type" in r["error"], "a conclusion states its claim type", r)
+ok(review(fq["id"], "stands", "B3-A20")["ok"], "an independent review of it")
+r = settle(fq["id"], d["id"], scope="as stated", conclusion=True, claim_type="formal")
+ok(not r["ok"] and "graded formal" in r["error"] and "evidence" not in r["error"],
+   "a formal conclusion needs the record's Lean, not draws (this record has none)", r)
+fl = rec("A proved statement", kind="hypothesis", grade="formal", lean=[{"decl": "Cascade.agree_refl", "build": "1.0.0"}])
+ok(fl["ok"] and review(fl["id"], "stands", "B3-A20")["ok"], "a formal record with Lean, independently reviewed", fl)
+r = settle(fl["id"], d["id"], scope="as stated", conclusion=True, claim_type="formal")
+res = fm_of(fl["id"]).get("resolution", {}) if r["ok"] else {}
+ok(r["ok"] and res.get("claim_type") == "formal" and res.get("examined") and "evidence" not in res,
+   "a formal conclusion: proof plus independent review, no draws needed", r)
+fl2 = rec("Proved and interpreted", kind="hypothesis", grade="formal", lean=[{"decl": "Cascade.agree_symm", "build": "1.0.0"}])
+review(fl2["id"], "stands", "B3-A20")
+r = settle(fl2["id"], d["id"], scope="as stated", conclusion=True, claim_type="both")
+ok(not r["ok"] and "evidence" in r["error"] and "graded formal" not in r["error"], "`both` needs the draws as well", r)
+ok(settle(fl2["id"], d["id"], scope="as stated", conclusion=True, claim_type="both", _evidence=EV)["ok"],
+   "and passes with them")
 
 # --- harmless links don't revise: what a record supports, answers or relates to isn't what it claims
 x = rec("Another decision", kind="decision")

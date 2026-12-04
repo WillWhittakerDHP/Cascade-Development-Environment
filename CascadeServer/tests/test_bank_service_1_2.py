@@ -138,9 +138,9 @@ class Gateway(unittest.TestCase):
             self.tool(n)
             self.assertIn(n, self.rest)
             self.assertTrue(ast.get_docstring(self.funcs[n]))
-        # design #79 step 3: every write names its commission and an issued participant
-        self.assertEqual(self.required(self.tool("bank_open")), ["case_id", "reason", "commission", "participant_id"])
-        self.assertEqual(self.required(self.tool("bank_find")), ["topic", "commission", "participant_id", "purpose"])
+        # the Owner, 4 Dec: opening and searching work in conversation too (recorded as global exposure)
+        self.assertEqual(self.required(self.tool("bank_open")), ["case_id", "reason"])
+        self.assertEqual(self.required(self.tool("bank_find")), ["topic"])
         self.assertIn("seal_id", [x.arg for x in self.tool("bank_draw").args.args])
 
     def test_permission_unchanged(self):
