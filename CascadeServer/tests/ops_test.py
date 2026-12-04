@@ -8,7 +8,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 T = tempfile.mkdtemp(prefix="ops-test-")
 OPS = REPO / "CascadeServer/sbin/cascade-ops"
-ENV = dict(os.environ, CASCADE_OPS_TEST="1", CASCADE_OPS_DIR=T + "/ops", CASCADE_OPS_SRC=T + "/src")
+ENV = dict(os.environ, CASCADE_OPS_TEST="1", CASCADE_OPS_DIR=T + "/ops", CASCADE_OPS_SRC=T + "/src",
+           CASCADE_OPS_DRILL_JSON=T + "/drill.json")
 os.environ.update(CASCADE_ROOT=T, CASCADE_GW_STATE=T + "/gw", CASCADE_OPS_TEST="1", CASCADE_OPS_DIR=T + "/ops",
                   CASCADE_OPS_SRC=T + "/src", CASCADE_OPS_CMD=f"{sys.executable} -I {OPS}")
 sys.path.insert(0, str(REPO / "CascadeServer/gateway"))
@@ -49,11 +50,26 @@ check(rc == 0 and len(r["ops"]) == 3 and all("argv" not in o for o in r["ops"]),
 rc, r = ops("status", rec["op"])
 check(rc == 0 and r["state"] == "starting" and r["log_tail"] == [], "status of one operation", r)
 
+# ---- the backup drill: one at a time, its result attached to its status
+rc, r = ops("backup-drill", "lead-engineer")
+check(rc == 0 and r["op"].startswith("backup-"), "backup-drill starts an operation", r)
+drec = json.loads((Path(T) / "ops" / f"{r['op']}.json").read_text())
+check(drec["argv"][-1] == "drill" and drec["argv"][0].endswith("cascade-backup"), "it runs cascade-backup drill and nothing else", drec["argv"])
+rc, r2 = ops("backup-drill", "lead-engineer")
+check(rc != 0 and "already running" in r2.get("error", ""), "a second drill while one runs is refused", r2)
+rc, r3 = ops("backup-drill", "x", "--now")
+check(rc != 0, "backup-drill takes no options", r3)
+Path(T, "drill.json").write_text(json.dumps({"ok": False, "checks": {"offsite": {"ok": False, "detail": "remote behind"}}}))
+drec.update(state="done", exit=1, outcome="drill failed")
+(Path(T) / "ops" / f"{drec['op']}.json").write_text(json.dumps(drec))
+rc, r4 = ops("status", drec["op"])
+check(rc == 0 and r4["drill"]["checks"]["offsite"]["detail"] == "remote behind", "status of a finished drill carries DRILL.json", r4)
+
 # ---- the ops scope
 check("ops" in C.SCOPES and "ops" not in O.GRANTABLE, "ops is a permission, never offered on the approval page")
 check(all(n.startswith("ops_") and A.tool_scope(n) == "ops" for n in A.mcp._tool_manager._tools if n.startswith("ops_"))
-      and {"ops_health", "ops_deploy_log", "ops_deploy", "ops_e2e", "ops_status", "ops_reconcile"}
-      <= set(A.mcp._tool_manager._tools), "six ops tools, each needing ops")
+      and {"ops_health", "ops_deploy_log", "ops_deploy", "ops_e2e", "ops_status", "ops_reconcile", "ops_backup_drill"}
+      <= set(A.mcp._tool_manager._tools), "seven ops tools, each needing ops")
 check(all(k in A.REST for k in ("ops_deploy", "ops_status")), "ops tools are REST operations too")
 
 tools = A.mcp._tool_manager._tools

@@ -15,6 +15,9 @@ attempt logged), and there is no way to pass --unmerged or --rollback. Those sta
   cascade-ops e2e BY [STEP…]               start the server e2e (tests/e2e.sh) in its own unit; it takes the deploy
                                            lock, so it never runs beside a deploy
   cascade-ops reconcile [SNAPSHOT]         cascade-admin research reconcile (read-only)
+  cascade-ops backup-drill BY              start the backup restore drill (cascade-backup drill) in its own unit:
+                                           every archive kind decrypted and checked, no service touched; returns an
+                                           operation id at once. `status` adds the drill's DRILL.json when it ends.
   cascade-ops status [OP_ID]               one operation (state, exit, log tail), or the last 20
   cascade-ops _run OP_ID                   internal: the unit's entry point
 
@@ -27,6 +30,8 @@ OPS = Path(os.environ.get("CASCADE_OPS_DIR", "/var/log/cascade/ops"))
 SRC = Path(os.environ.get("CASCADE_OPS_SRC", "/opt/cascade/src"))
 APPLY = SRC / "CascadeServer/deploy/apply.sh"
 E2E = SRC / "CascadeServer/tests/e2e.sh"
+BACKUP = os.environ.get("CASCADE_OPS_BACKUP", "/usr/local/sbin/cascade-backup")
+DRILL_JSON = Path(os.environ.get("CASCADE_OPS_DRILL_JSON", "/var/lib/cascade-backup/DRILL.json"))
 ADMIN = os.environ.get("CASCADE_OPS_ADMIN", "/usr/local/sbin/cascade-admin")
 SELF = os.environ.get("CASCADE_OPS_SELF", "/usr/local/sbin/cascade-ops")
 TEST = os.environ.get("CASCADE_OPS_TEST") == "1"          # unit tests: no root, no systemd
@@ -36,7 +41,7 @@ STEP_RE = re.compile(r"^[2-7][0-9]$")                       # 00 and 10 (admin a
 E2E_STEPS = ("auth", "commission", "ws", "check", "snippet", "probe", "beam", "lab", "decl", "bank", "research",
              "concurrency", "cleanup")
 BY_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
-OP_RE = re.compile(r"^(deploy|e2e)-\d{8}T\d{6}Z-[0-9a-f]{6}$")
+OP_RE = re.compile(r"^(deploy|e2e|backup)-\d{8}T\d{6}Z-[0-9a-f]{6}$")
 SNAP_RE = re.compile(r"^[0-9a-f]{7,40}$")
 
 
@@ -140,6 +145,18 @@ def e2e(by, steps):
     out({"ok": True, "op": op, "started": True, "note": "about 12 minutes; follow it with ops_status"})
 
 
+def backup_drill(by):
+    if not BY_RE.match(by or ""):
+        die("by: 1-64 of [A-Za-z0-9._:-]")
+    running = [p for p in OPS.glob("backup-*.json") if json.loads(p.read_text())["state"] in ("starting", "running")
+               and (TEST or unit_active(p.stem))] if OPS.is_dir() else []
+    if running:
+        die(f"a drill is already running: {running[0].stem}")
+    op, rec = new_op("backup", by, [BACKUP, "drill"])
+    launch(op)
+    out({"ok": True, "op": op, "started": True, "note": "a few minutes; follow it with ops_status"})
+
+
 def reconcile(snap=None):
     if snap is not None and not SNAP_RE.match(snap):
         die("snapshot: a commit id")
@@ -156,13 +173,19 @@ def status(op=None):
         recs = sorted(OPS.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:20] if OPS.is_dir() else []
         out({"ok": True, "ops": [{k: v for k, v in json.loads(p.read_text()).items() if k != "argv"} for p in recs]})
     if not OP_RE.match(op):
-        die("op: an operation id from ops_deploy or ops_e2e")
+        die("op: an operation id from ops_deploy, ops_e2e or ops_backup_drill")
     if not (OPS / f"{op}.json").is_file():
         die("no such operation")
     rec = load(op)
     if rec["state"] in ("running", "starting", "e2e") and not unit_active(op) and not TEST:
         rec["state"] = "lost (the unit ended without recording an exit)"
-    out({"ok": True, **rec, "log_tail": tail(OPS / f"{op}.log")})
+    extra = {}
+    if rec["kind"] == "backup" and rec["state"] == "done":
+        try:
+            extra["drill"] = json.loads(DRILL_JSON.read_text())
+        except (OSError, json.JSONDecodeError) as e:
+            extra["drill"] = {"error": f"no DRILL.json: {e}"}
+    out({"ok": True, **rec, **extra, "log_tail": tail(OPS / f"{op}.log")})
 
 
 def _run(op):
@@ -183,6 +206,7 @@ def _run(op):
     rec["state"] = "done"
     rec["outcome"] = ("ok" if rc == 0 and rec.get("e2e_exit", 0) == 0 else
                       "deploy failed" if rc != 0 and rec["kind"] == "deploy" else
+                      "drill failed" if rc != 0 and rec["kind"] == "backup" else
                       "e2e failed" if rec.get("e2e_exit") or (rec["kind"] == "e2e" and rc) else "failed")
     m = None
     for line in tail(OPS / f"{op}.log", 400):
@@ -204,6 +228,7 @@ def main(a):
     if c == "deploy" and len(rest) >= 2: return deploy(rest[0], rest[1], rest[2:])
     if c == "e2e" and len(rest) >= 1: return e2e(rest[0], rest[1:])
     if c == "reconcile" and len(rest) <= 1: return reconcile(*rest)
+    if c == "backup-drill" and len(rest) == 1: return backup_drill(rest[0])
     if c == "status" and len(rest) <= 1: return status(*rest)
     if c == "_run" and len(rest) == 1: return _run(rest[0])
     die("bad command")

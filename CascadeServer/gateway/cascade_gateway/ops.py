@@ -1,4 +1,5 @@
-"""Server operations over the gateway (handoff item 0a): deploy, e2e, health, the deploy log and reconcile, so no
+"""Server operations over the gateway (handoff item 0a): deploy, e2e, health, the deploy log, reconcile and the
+backup restore drill, so no
 one needs the Owner's Mac to run the server. SSH stays for break-glass and recovery.
 
 Permission `ops`: never grantable through OAuth's consent page. It comes only from cascade-admin, either a static
@@ -63,6 +64,9 @@ def register(mcp, me, RO):
     async def op_reconcile(snapshot: str | None = None):
         C.require(me(), SCOPE); return await _ops("reconcile", *([snapshot] if snapshot else []), timeout=1300)
 
+    async def op_backup_drill():
+        p = me(); C.require(p, SCOPE); return await _ops("backup-drill", _by(p), timeout=90)
+
     @mcp.tool(annotations=RO)
     async def ops_health() -> dict:
         """Server health (ops): services, disk, memory, load, foundation builds, bank head and research memory, as
@@ -104,6 +108,16 @@ def register(mcp, me, RO):
         the research memory, as `cascade-admin research reconcile` reports it, with the full Markdown report."""
         return await op_reconcile(snapshot)
 
-    return {"ops_health": (lambda: op_health(), True), "ops_deploy_log": (lambda **k: op_deploy_log(**k), True),
+    @mcp.tool()
+    async def ops_backup_drill() -> dict:
+        """The backup restore drill (ops): decrypt the newest archive of every kind and check it the way a restore
+        would use it (bank snapshot restored into a scratch copy, research bundle cloned, library unpacked, lessons
+        store integrity-checked, lab archives read), compare the off-server copy with the local one, check each
+        archive's age, and that archives are also sealed to the Owner's recovery key. Touches no service. Runs in its
+        own unit and returns an operation id at once; ops_status gives the result (`drill`). Also weekly by timer;
+        ops_health shows the last result."""
+        return await op_backup_drill()
+
+    return {"ops_backup_drill": (lambda: op_backup_drill(), True), "ops_health": (lambda: op_health(), True), "ops_deploy_log": (lambda **k: op_deploy_log(**k), True),
             "ops_deploy": (lambda **k: op_deploy(**k), True), "ops_e2e": (lambda **k: op_e2e(**k), True),
             "ops_status": (lambda **k: op_status(**k), True), "ops_reconcile": (lambda **k: op_reconcile(**k), True)}

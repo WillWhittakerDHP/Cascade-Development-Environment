@@ -10,6 +10,12 @@
 #                            in plain text (HEAD.txt) as the external checkpoint
 #   cascade-backup verify    decrypt the latest bank archive into a scratch directory, validate the snapshot against
 #                            the recorded head and restore it into a throwaway working directory (no service touched)
+#   cascade-backup drill     the restore drill: `verify`, then every other archive kind decrypted and checked the way a
+#                            restore would use it (research bundle cloned and its HEAD found, library unpacked, lessons
+#                            store integrity-checked, lab tars and bundles read), the off-server copy compared with the
+#                            local one, and each kind's newest archive checked for age (CASCADE_BACKUP_MAXAGE_H, 24);
+#                            writes /var/lib/cascade-backup/DRILL.json and exits 1 on any failure. Touches no service.
+#                            Weekly, by cascade-backup-drill.timer; on demand through ops_backup_drill.
 #
 # Adopted mathematics and published research are NOT copied here: GitHub is their durable home.
 set -euo pipefail
@@ -112,4 +118,92 @@ verify() {
   log "verified $(basename "$f"): snapshot validates against recorded head ${want:0:16}…; restored into a scratch reference copy (head ${got:0:16}… = that head + its reference_copy event)"
 }
 
-case "${1:-run}" in run) run ;; verify) verify ;; *) sed -n 2,14p "$0"; exit 2 ;; esac
+drill() {
+  # Each check appends one line "NAME ok|FAIL DETAIL"; DRILL.json is written whatever happens.
+  MAXAGE=${CASCADE_BACKUP_MAXAGE_H:-24}; R=$(mktemp); D=$(mktemp -d); chmod 700 "$D"
+  trap 'rm -rf "$D" "$R"' EXIT
+  note() { printf '%s %s %s\n' "$1" "$2" "${*:3}" >> "$R"; log "$1: $2 ${*:3}"; }
+  latest() { ls -1t "$REPO_DIR/$1"/*.age 2>/dev/null | head -1; }
+  open_() { local f; f=$(latest "$1"); [ -n "$f" ] || return 1; install -d -m 700 "$D/$1"
+            $AGE -d "${IDS[@]}" "$f" | zstd -dq | tar -C "$D/$1" -xf - && echo "$f"; }
+  fresh() { local age; age=$(( ($(date +%s) - $(stat -c %Y "$1")) / 3600 ))
+            if [ "$age" -le "$MAXAGE" ]; then echo "${age}h old"; else echo "STALE: ${age}h old, limit ${MAXAGE}h"; return 1; fi; }
+  # done_ NAME FILE DETAIL: ok if the archive is fresh, FAIL (stale) otherwise
+  done_() { local a; if a=$(fresh "$2"); then note "$1" ok "$(basename "$2") $a; $3"; else note "$1" FAIL "$(basename "$2") $a"; fi; }
+
+  ensure_repo
+  # Recovery without this server: archives must also be sealed to the Owner's offline key, or losing the server loses
+  # the means to read its backups. (Decrypting with that key is the Owner's own drill; it never comes to this host.)
+  nr=$(grep -c '^age1' "$RCPT" 2>/dev/null) || true
+  if [ "${nr:-0}" -ge 2 ]; then note recovery ok "sealed to the server's key and the Owner's recovery key"
+  else note recovery FAIL "sealed to the server's key only: add the Owner's age1pq… key to /etc/cascade/owner-recovery-recipients and run step 70"; fi
+  # Off-server: the backup repository's remote holds exactly what is here.
+  if [ -n "${CASCADE_BACKUP_REPO:-}" ]; then
+    if git -C "$REPO_DIR" fetch -q origin main 2>/dev/null; then
+      l=$(git -C "$REPO_DIR" rev-parse HEAD); o=$(git -C "$REPO_DIR" rev-parse origin/main)
+      if [ "$l" = "$o" ]; then note offsite ok "remote = local ${l:0:12}"; else note offsite FAIL "remote ${o:0:12} != local ${l:0:12}"; fi
+    else note offsite FAIL "cannot fetch the backup repository"; fi
+  else note offsite FAIL "CASCADE_BACKUP_REPO unset: archives are on this host only"; fi
+
+  # Bank: the existing restore verification (validate against the recorded head, restore into a scratch copy).
+  if [ -e $BANK/wd/LEDGER.json ]; then
+    f=$(latest bank)
+    if [ -z "$f" ]; then note bank FAIL "no archive"
+    elif out=$("$0" verify 2>&1); then done_ bank "$f" "restored: ${out##*verified }"
+    else note bank FAIL "$(printf %s "$out" | tail -2 | tr '\n' ' ')"; fi
+  else note bank ok "no bank on this host"; fi
+
+  # Research memory: the bundle clones, holds the HEAD recorded beside it, and that commit is in the live repo.
+  MEM=${CASCADE_MEMORY_ROOT:-/srv/cascade-research}
+  if [ -d "$MEM/repo/.git" ]; then
+    if f=$(open_ research); then
+      if git clone -q "$D/research/records.bundle" "$D/research/clone" 2>/dev/null; then
+        want=$(cat "$D/research/HEAD"); got=$(git -C "$D/research/clone" rev-parse -q --verify "$want^{commit}" 2>/dev/null || true)
+        n=$(git -C "$D/research/clone" ls-files | grep -c '\.md$' || true)
+        live=$(git -c safe.directory='*' -C "$MEM/repo" cat-file -t "$want" 2>/dev/null || true)
+        if [ "$got" = "$want" ] && [ "$live" = commit ]; then done_ research "$f" "HEAD ${want:0:12}, $n Markdown files"
+        else note research FAIL "recorded HEAD ${want:0:12}: in bundle '${got:0:12}', in live repo '$live'"; fi
+      else note research FAIL "$(basename "$f"): the bundle does not clone"; fi
+    else note research FAIL "no archive, or it does not decrypt"; fi
+  else note research ok "no research memory on this host"; fi
+
+  # Library: the registry and restricted texts unpack, with records inside.
+  if [ -d /srv/cascade-library/records ]; then
+    if f=$(open_ library) && install -d -m 700 "$D/library/x" && tar -C "$D/library/x" -xf "$D/library/library.tar"; then
+      n=$(find "$D/library/x/records" -name '*.json' 2>/dev/null | wc -l)
+      if [ "$n" -gt 0 ]; then done_ library "$f" "$n records"; else note library FAIL "$(basename "$f"): no records inside"; fi
+    else note library FAIL "no archive, or it does not decrypt or unpack"; fi
+  else note library ok "no library on this host"; fi
+
+  # Lessons: the readers' store passes SQLite's integrity check.
+  if [ -f /srv/cascade-lessons/state/lessons.db ]; then
+    ic=""
+    if f=$(open_ lessons) && ic=$(python3 -I -c 'import sqlite3,sys;print(sqlite3.connect(sys.argv[1]).execute("pragma integrity_check").fetchone()[0])' "$D/lessons/lessons.db" 2>&1) && [ "$ic" = ok ]; then
+      done_ lessons "$f" "integrity ok"
+    else note lessons FAIL "no archive, or integrity check: ${ic:-not run}"; fi
+  else note lessons ok "no lessons store on this host"; fi
+
+  # Gateway state, /etc/cascade and unpublished workspace work: every tar and bundle reads back.
+  if f=$(open_ lab); then
+    bad=""
+    for t in "$D"/lab/*.tar; do [ -e "$t" ] || continue; tar -tf "$t" >/dev/null 2>&1 || bad="$bad $(basename "$t")"; done
+    git init -q "$D/lab-chk" 2>/dev/null
+    for b in "$D"/lab/*.bundle; do [ -s "$b" ] || continue; git -C "$D/lab-chk" bundle list-heads "$b" >/dev/null 2>&1 || bad="$bad $(basename "$b")"; done
+    [ -f "$D/lab/etc-cascade.tar" ] || bad="$bad etc-cascade.tar(missing)"
+    if [ -z "$bad" ]; then done_ lab "$f" "gateway state, /etc/cascade and workspace work read back"; else note lab FAIL "unreadable:$bad"; fi
+  else note lab FAIL "no archive, or it does not decrypt"; fi
+
+  install -d -m 700 /var/lib/cascade-backup
+  python3 -I -c '
+import json, sys, time
+checks = {}
+for l in open(sys.argv[1]).read().splitlines():
+    n, s, d = (l.split(" ", 2) + ["", ""])[:3]
+    if n: checks[n] = {"ok": s == "ok", "detail": d}
+r = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": sys.argv[3],
+     "ok": bool(checks) and all(c["ok"] for c in checks.values()), "checks": checks}
+open(sys.argv[2], "w").write(json.dumps(r, indent=1) + "\n"); print(json.dumps(r))' "$R" /var/lib/cascade-backup/DRILL.json "$(hostname)"
+  if grep -q '^[a-z]* FAIL ' "$R"; then exit 1; fi
+}
+
+case "${1:-run}" in run) run ;; verify) verify ;; drill) drill ;; *) sed -n 2,20p "$0"; exit 2 ;; esac
