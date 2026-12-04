@@ -1,6 +1,6 @@
 # Engineering handoff (lead engineer)
 
-Read this first if you're the next lead engineer. Updated **4 December 2026, 05:45 UTC**, by the session that took over the server on 3 December. Working notes for the Owner are in [NOTES_DESIGN_PRESSURE.md](NOTES_DESIGN_PRESSURE.md). The approved design in flight is [DESIGN_COMMISSIONS.md](DESIGN_COMMISSIONS.md) (PR #79; the Owner merges it).
+Read this first if you're the next lead engineer. Updated **4 December 2026, 05:40 UTC (late)**, by the session that took over the server on 3 December. Working notes for the Owner are in [NOTES_DESIGN_PRESSURE.md](NOTES_DESIGN_PRESSURE.md). The approved design in flight is [DESIGN_COMMISSIONS.md](DESIGN_COMMISSIONS.md) (PR #79; the Owner merges it).
 
 ## Live state
 - **Deployed:** `main` via `apply.sh`. `apply.sh --log` shows every deploy: who, commit, steps and result.
@@ -10,7 +10,7 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, 05:
   - 1.1.1 broke Lean checks for about 10 minutes because e2e wasn't run after step 60 (#82 fixed it).
 - **CascadeLab 1.2.0 adopted and live** (sealed claims, reference shelf; `COMMISSIONS/CascadeLab-1.2.0/ADOPTION.md`); post-deploy: same head, 11 events, 81 excluded families.
 - **Bank:** real Gen 9, ledger head `88396552…`, 11 events. Test batch `b3a01-bankertest-002` closed (`withdrawn`). Never draw genuine families for testing: use `CascadeServer/tests/bank_close_test.py` and `protected_text_test.py` (synthetic, in-process).
-- **Research memory:** private repository `WillWhittakerDHP/Cascade-Research-Memory`, branch `research-memory`. Its key is only there; `Cascade` (public) has no deploy keys.
+- **Research memory:** private repository `WillWhittakerDHP/Cascade-Research-Memory`, branch `research-memory`. Its key is only there; `Cascade` has no deploy keys. Both `Cascade` and this repository are public **on purpose** (Owner's decision; see CLAUDE.md): don't flag it.
 - **CascadeLab 1.1.1:** every tool resolves its foundation from `VERSIONS.json` `cascade.active_release` (`scripts/foundation.py`; `cascade_versions.py` for builds). There is no `adopted` key.
 - **Case-text check:** the bank's `/contains_protected` is called by the gateway before publish, memory writes and library registrations. It fails closed.
 
@@ -18,12 +18,13 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, 05:
 - #79 (design): approved, for the Owner to merge. One open question: does `participant_id` survive as an optional role label inside a commission, or do the per-participant rules become per commission?
 - **Participant ids (Owner, 4 Dec):** kept; the lead issues them with `participant_issue` (role + creation order in the commission, e.g. `critic-2`); the phase comes from the commission number's letter (A/B → phase skill).
 - #86 (commission records and tools, #79 step 1) merged and **live** (deployed steps 60, 65).
-- **#90 (hooks, #79 step 2) awaits the Owner's review.** The real cloud-session test (procedure in #90's comments) is not done: this container's Claude Code CLI can't authenticate child sessions. After merging, deploy steps 60 and 65 (the transcript endpoint).
+- **#90 (hooks) merged, deployed and tested in a real cloud session** (evidence in #90's comments): the stop holds with the notice ignored; a background specialist filed 9 s after the stop; the transcript is on the server. Follow-ups #94 (B3-A-14 accepted), #95 (start note on the first prompt) and #99 (return metadata; ToolSearch allowed) are live.
+- **Hooks only run in a Claude Code session on `main` (or a branch of it).** A session that came up on the stale branch `cl03/deployment` had no agents and no hooks. The lab variables are read at session start.
 - Token `tefd86aac` (pasted in chat) is still active. The Owner revokes it once the cloud environment uses `t502efb4e`.
 - #53 and #54 are superseded by #76 and can be closed.
 
 ## Next work (in order)
-1. Compaction commission, per #79: records and tools (#86, live), hooks (#90, in review), then (lead **and** specialists stop), **step 3**: every mutating bank, research, library and workspace call requires an open commission and an issued participant. This changes tool signatures (`bank_add`, `bank_flag`, `bank_retire` and the `research_*` writes gain `commission`/`participant_id`), so the specialists' `tools:` and RETURN_CONTRACT must change in the same PR; propose the brief changes to the Owner, don't edit judgment content. Then connection binding and audit, then the resolution gate (settle needs scope, a linked closed draw, and a review from another commission after the last revision). Each step is a PR; **don't merge your own PRs for this commission.**
+1. Compaction commission, per #79: records and tools (#86, live), hooks (#90, live, tested), then (lead **and** specialists stop), **step 3**: every mutating bank, research, library and workspace call requires an open commission and an issued participant. This changes tool signatures (`bank_add`, `bank_flag`, `bank_retire` and the `research_*` writes gain `commission`/`participant_id`), so the specialists' `tools:` and RETURN_CONTRACT must change in the same PR; propose the brief changes to the Owner, don't edit judgment content. Then connection binding and audit, then the resolution gate (settle needs scope, a linked closed draw, and a review from another commission after the last revision). Each step is a PR; **don't merge your own PRs for this commission.**
 2. Engineering to-dos (the Owner's list, 3 December):
    - library role rules and research restrictions (these wait on commission identity);
    - the request-ID rule documented on every tool;
