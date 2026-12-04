@@ -60,6 +60,15 @@ try:
     _, lst = call("/invite/list", {"_caller": OWNER})
     check(lst["invites"][0]["revoked_at"] and lst["invites"][0]["answers"] == 6, "list shows revocation and use", lst)
     check(call("/status", method="GET")[1]["active_invites"] == 1, "status")
+    code, w = call("/invite/create", {"label": "Will", "code": "Teacher", "_caller": OWNER})
+    check(code == 200 and w["token"] == "teacher", "an invitation word is chosen (and lowercased)", w)
+    check(call("/reader/check", {"token": "teacher"})[0] == 200, "the word admits its reader")
+    check(call("/invite/create", {"label": "x", "code": "teacher", "_caller": OWNER})[0] == 409, "a word is used once")
+    check(call("/invite/create", {"label": "x", "code": "enter", "_caller": OWNER})[0] == 400, "reserved words refused")
+    check(call("/invite/create", {"label": "x", "code": "a b", "_caller": OWNER})[0] == 400, "malformed words refused")
+    call("/invite/revoke", {"id": w["id"], "_caller": OWNER})
+    check(call("/invite/create", {"label": "x", "code": "teacher", "_caller": OWNER})[0] == 409,
+          "a revoked word is not reissued")
 finally:
     svc.terminate()
 print(f"{P} passed, {F} failed"); sys.exit(1 if F else 0)

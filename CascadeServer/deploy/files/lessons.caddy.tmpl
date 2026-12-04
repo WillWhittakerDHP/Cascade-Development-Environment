@@ -13,18 +13,26 @@
 	handle /_lesson/* {
 		reverse_proxy 127.0.0.1:8471
 	}
-	# The one public page: it takes the invite from the link's #fragment and posts it to /_lesson/enter.
+	# Links made before invitation words (/enter#token) still work.
 	handle /enter {
 		root * @SITE@
 		rewrite * /enter.html
 		file_server
 	}
-	# Everything else needs a valid invite cookie.
+	# Everything else needs a valid invite cookie. Without one, the gateway's invitation page answers; it takes an
+	# invitation word from the path (cascadelab.dev/teacher). With one, a path that isn't a file goes to the lesson.
 	handle {
-		forward_auth 127.0.0.1:8471 {
-			uri /_lesson/check
-		}
 		root * @SITE@
-		file_server
+		route {
+			forward_auth 127.0.0.1:8471 {
+				uri /_lesson/check
+			}
+			@notfile {
+				not path /
+				not file
+			}
+			redir @notfile / 302
+			file_server
+		}
 	}
 }

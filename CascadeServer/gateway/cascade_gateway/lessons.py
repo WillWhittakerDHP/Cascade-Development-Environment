@@ -3,11 +3,13 @@ owner tools (lesson_invite, lesson_feedback).
 
 Reader routes live under /_lesson/ and answer only when the request's Host is CASCADE_LESSONS_HOSTNAME (Caddy
 forwards that site's /_lesson/ requests and its forward_auth checks here). A reader is identified by the invite
-token in an HttpOnly cookie; the token reaches the server once, in the body of POST /_lesson/enter, never in a URL.
+token in an HttpOnly cookie. An invite link is https://<host>/<word>: a word the Owner chose ("teacher") or a random
+token. A visitor without the cookie gets the invitation page, whose script posts the word once to /_lesson/enter and
+returns to /. Wrong words are rate-limited per client address (MISSES per hour).
 """
 from __future__ import annotations
 
-import asyncio, html, json, os
+import asyncio, collections, html, json, os, time
 
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, Response
@@ -19,12 +21,30 @@ SOCK = os.environ.get("CASCADE_LESSONS_SOCKET", "/run/cascade-lessons/lessons.so
 HOST = os.environ.get("CASCADE_LESSONS_HOSTNAME", "")
 COOKIE = "cascade_reader"
 MAX_AGE = 180 * 24 * 3600
+MISSES = 10                                  # wrong invitation words per client address per hour
+_misses: dict[str, collections.deque] = {}
 
-DENIED = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Cascade lessons</title>
+DENIED = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Cascade lessons</title>
 <style>body{font-family:Georgia,serif;background:#f7f5ef;color:#1c2230;max-width:34rem;margin:18vh auto;padding:0 1.2rem;
 line-height:1.55;font-size:18px}</style></head><body><h1 style="font-size:1.6rem">Cascade lessons</h1>
-<p>These lessons are open by invitation. If you have an invitation link, open it in this browser.</p></body></html>"""
+<p id="msg">These lessons are open by invitation. If you have an invitation link, open it in this browser.</p>
+<script>
+(async function () {
+  var word = decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g, '')), msg = document.getElementById('msg');
+  if (!word || word.indexOf('/') >= 0 || word.length > 200) return;
+  msg.textContent = 'Opening your invitation…';
+  try {
+    var r = await fetch('/_lesson/enter', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: word }) });
+    if (r.ok) { location.replace('/'); return; }
+    msg.textContent = r.status === 429 ? 'Too many tries from here. Wait an hour and open your link again.'
+      : r.status === 403 ? 'That isn’t an invitation (or it has been withdrawn). Check the link, or ask Will for one.'
+      : 'Something went wrong opening your invitation. Try the link again in a minute.';
+  } catch (e) { msg.textContent = 'Couldn’t reach the server. Check your connection and try again.'; }
+})();
+</script></body></html>"""
 
 
 async def request(method, path, body=None, timeout=30):
@@ -77,10 +97,26 @@ async def enter(r: Request):
         t = b.get("token") if isinstance(b, dict) else None
     except ValueError:
         t = None
-    if not isinstance(t, str):
+    if not isinstance(t, str) or not t.strip():
         return JSONResponse({"ok": False, "error": "no invitation"}, 400)
-    code, res = await request("POST", "/reader/check", {"token": t})
-    if code != 200:
+    ip = r.client.host if r.client else "?"
+    now = time.time()
+    seen = _misses.setdefault(ip, collections.deque())
+    while seen and seen[0] < now - 3600:
+        seen.popleft()
+    if len(seen) >= MISSES:
+        return JSONResponse({"ok": False, "error": "too many tries; wait an hour"}, 429)
+    t = t.strip()
+    for cand in dict.fromkeys([t, t.lower()]):     # chosen words are lowercase; random tokens are not
+        code, res = await request("POST", "/reader/check", {"token": cand})
+        if code == 200:
+            t = cand
+            break
+    else:
+        seen.append(now)
+        if len(_misses) > 10000:                    # keep the table small
+            for k in [k for k, v in _misses.items() if not v or v[-1] < now - 3600]:
+                _misses.pop(k, None)
         return JSONResponse({"ok": False, "error": "this invitation isn't valid (it may have been withdrawn)"}, 403)
     resp = JSONResponse({"ok": True})
     resp.set_cookie(COOKIE, t, max_age=MAX_AGE, path="/", secure=True, httponly=True, samesite="lax")
@@ -120,7 +156,7 @@ PUBLIC_PREFIX = "/_lesson/"
 # ------------------------------------------------------------------------------------------- owner tools
 
 def link(token):
-    return f"https://{HOST or '<lessons host>'}/enter#{token}"
+    return f"https://{HOST or '<lessons host>'}/{token}"
 
 
 async def call(p: C.Principal, path, body=None):
@@ -134,11 +170,13 @@ async def call(p: C.Principal, path, body=None):
     return res
 
 
-async def op_invite(p, action: str = "list", label: str | None = None, id: str | None = None):
+async def op_invite(p, action: str = "list", label: str | None = None, id: str | None = None,
+                    code: str | None = None):
     if action == "create":
-        res = await call(p, "/invite/create", {"label": label})
+        res = await call(p, "/invite/create", {"label": label, **({"code": code} if code else {})})
         res["link"] = link(res["token"])
-        res["note"] = "Send the link to the reader. It is shown once; to replace it, revoke this invite and create another."
+        res["note"] = "Send the link to the reader." + ("" if code else " It is shown once.") + \
+            " To replace it, revoke this invite and create another."
         return res
     if action == "list":
         return await call(p, "/invite/list")
@@ -157,11 +195,13 @@ def register(mcp, me, RO):
     """Add the lesson tools to the gateway's MCP server; returns the REST operations."""
 
     @mcp.tool()
-    async def lesson_invite(action: str = "list", label: str | None = None, id: str | None = None) -> dict:
-        """Lesson readers (Owner only). action=create with a label ("Ken", "reading group") returns an invite link,
-        shown once; action=list shows every invite with when it was last used and how many answers it has given;
-        action=revoke with id (R-0001…) withdraws an invite at once."""
-        return await op_invite(me(), action, label, id)
+    async def lesson_invite(action: str = "list", label: str | None = None, id: str | None = None,
+                            code: str | None = None) -> dict:
+        """Lesson readers (Owner only). action=create with a label ("Ken", "reading group") returns an invite link:
+        https://<host>/<code> for a word you choose (`code`, e.g. "teacher": 3-40 lowercase letters, digits or
+        hyphens), or a random link shown once; action=list shows every invite with when it was last used and how
+        many answers it has given; action=revoke with id (R-0001…) withdraws an invite at once."""
+        return await op_invite(me(), action, label, id, code)
 
     @mcp.tool(annotations=RO)
     async def lesson_feedback(lesson: str | None = None, station: str | None = None, version: str | None = None,
