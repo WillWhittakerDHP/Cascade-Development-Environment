@@ -67,13 +67,15 @@ def ledger_state():
 def validate_draw(b):
     rid = b.get("request_id", "")
     if not ID_RE.match(rid):
-        raise Bad("request_id must be 6-64 characters [A-Za-z0-9._-]")
+        raise Bad(f"request_id must be 6-64 characters, starting with a letter or digit, then [A-Za-z0-9._-] (got {rid!r:.100})")
     fam = b.get("families", 5)
     if not isinstance(fam, int) or not 1 <= fam <= 12:
         raise Bad("families must be an integer 1..12")
-    for k in ("commission", "participant_id", "purpose"):
+    for k in ("commission", "participant_id"):
         if not isinstance(b.get(k), str) or not NAME_RE.match(b[k]):
-            raise Bad(f"{k} is required (1-80 plain characters)")
+            raise Bad(f"{k} is required: 1-80 characters, starting with a letter or digit, then letters, digits, "
+                      f"spaces or . _ : / - (got {b.get(k)!r:.100})")
+    text(b, "purpose", 300)
     if b.get("role", "investigator") not in W.ROLES:
         raise Bad(f"role must be one of {W.ROLES}")
     if b.get("kind", "evaluation") not in ("evaluation", "discovery"):
@@ -97,7 +99,7 @@ def idempotent(op, rid, params, fn):
     """Record the request before acting; replay the stored result for a repeated id; refuse a reused id with
     different parameters. Each operation is itself resumable against the ledger."""
     if not ID_RE.match(rid or ""):
-        raise Bad("request_id must be 6-64 characters [A-Za-z0-9._-]")
+        raise Bad(f"request_id must be 6-64 characters, starting with a letter or digit, then [A-Za-z0-9._-] (got {rid!r:.100})")
     fp = hashlib.sha256(canon({"op": op, **params}).encode()).hexdigest()
     REQ.mkdir(exist_ok=True)
     rf = REQ / f"{rid}.json"
@@ -214,8 +216,12 @@ def exposure(body):
 
 def close(body):
     batch, outcome, part = body.get("batch", ""), body.get("outcome", ""), body.get("participant_id", "")
-    if not ID_RE.match(batch) or not NAME_RE.match(outcome or "") or not NAME_RE.match(part or ""):
-        raise Bad("batch, outcome and participant_id are required")
+    if not ID_RE.match(batch):
+        raise Bad(f"batch must be the draw's request id: 6-64 of [A-Za-z0-9._-] (got {batch!r:.100})")
+    if not NAME_RE.match(part or ""):
+        raise Bad(f"participant_id: 1-80 characters, starting with a letter or digit, then letters, digits, spaces "
+                  f"or . _ : / - (got {part!r:.100})")
+    text(body, "outcome", 2000)
     _, s = ledger_state()
     if batch in s["closings"]:
         return {"batch": batch, "closed": True, "replayed": True}
