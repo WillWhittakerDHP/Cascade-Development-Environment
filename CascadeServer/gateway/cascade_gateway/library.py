@@ -7,7 +7,7 @@ which enforces delivery decisions on every path that returns source text. The on
 """
 from __future__ import annotations
 
-import asyncio, json, os
+import asyncio, json, os, subprocess
 
 from . import core as C
 
@@ -76,10 +76,93 @@ async def op_register(p, record_type: str, record: dict, participant_id: str, id
                                        "id": id, "request_id": request_id})
 
 
-async def op_rebuild(p, record: str, workspace: str, participant_id: str):
-    """Compile a bridge's or formalization's Lean file in a workspace and record a build event: the result and
-    the exact revisions involved. Never writes an assessment or changes a status."""
+_TAG_COMMITS: dict = {}
+
+
+def _release_commit(release: str):
+    """(repository, tag, commit) of a Cascade release, the tag resolved once with git ls-remote."""
+    rel = C.versions()["cascade"]["releases"].get(release)
+    if not rel or not rel.get("repository") or not rel.get("tag"):
+        raise C.GatewayError(f"release {release} has no repository/tag in VERSIONS.json")
+    key = (rel["repository"], rel["tag"])
+    if key not in _TAG_COMMITS:
+        r = subprocess.run(["git", "ls-remote", f"https://github.com/{rel['repository']}",
+                            f"refs/tags/{rel['tag']}^{{}}", f"refs/tags/{rel['tag']}"],
+                           capture_output=True, text=True, timeout=30)
+        lines = [ln.split() for ln in r.stdout.splitlines() if ln.strip()]
+        peeled = [c for c, ref in lines if ref.endswith("^{}")]
+        plain = [c for c, ref in lines if not ref.endswith("^{}")]
+        commit = (peeled or plain or [None])[0]
+        if r.returncode != 0 or not commit:
+            raise C.GatewayError(f"cannot resolve {rel['repository']} tag {rel['tag']}: {r.stderr.strip()[:300]}")
+        _TAG_COMMITS[key] = commit
+    return rel["repository"], rel["tag"], _TAG_COMMITS[key]
+
+
+def _find_lakefile(workspace: str, rec: dict, lakefile: str | None):
+    """The package directory to build: the given lakefile, else the record's build.lakefile, else the nearest
+    lakefile.toml above the record's Lean file."""
+    cand = lakefile or str((rec.get("build") or {}).get("lakefile") or "").split(" ")[0] or None
+    if cand:
+        cand = cand.strip().removesuffix("/lakefile.toml").removesuffix("lakefile.toml").rstrip("/")
+        C.read_file(workspace, f"{cand}/lakefile.toml" if cand else "lakefile.toml")
+        return cand
+    parts = rec["lean"]["path"].split("/")[:-1]
+    while parts:
+        d = "/".join(parts)
+        try:
+            C.read_file(workspace, f"{d}/lakefile.toml")
+            return d
+        except Exception:  # noqa: BLE001 - not here; keep climbing
+            parts.pop()
+    raise C.GatewayError("no lakefile.toml above the record's Lean file; pass lakefile=")
+
+
+def _closure(workspace: str, pkg: str):
+    """The package and every package it requires by relative path, as workspace-relative directories."""
+    import tomllib
+    seen, todo, out = set(), [pkg], []
+    while todo:
+        d = os.path.normpath(todo.pop())
+        if d in seen:
+            continue
+        if d.startswith("..") or os.path.isabs(d):
+            raise C.GatewayError(f"a path requirement leaves the workspace: {d}")
+        seen.add(d)
+        req = tomllib.loads(C.read_file(workspace, f"{d}/lakefile.toml")).get("require", []) or []
+        out.append((d, req))
+        todo += [f"{d}/{r['path']}" for r in req if "path" in r]
+    return out
+
+
+def _check_cascade_pin(closure, release: str):
+    """Every `cascade` git requirement must name the release's repository at its tag's commit (or the tag itself):
+    the sandbox serves it from the workspace foundation, so a different pin is refused, never substituted."""
+    found = []
+    for d, req in closure:
+        for r in req:
+            if "path" in r or r.get("name") != "cascade":
+                continue
+            repo, tag, commit = _release_commit(release)
+            url = (r.get("git") or "").removesuffix(".git").rstrip("/")
+            if url.lower() != f"https://github.com/{repo}".lower():
+                raise C.GatewayError(f"{d}: cascade requirement points at {url}, not the release repository {repo}")
+            if r.get("rev") not in (commit, tag, f"refs/tags/{tag}"):
+                raise C.GatewayError(f"{d}: cascade is pinned to {r.get('rev')}, but release {release} is "
+                                     f"{repo}@{tag} = {commit}; rebuild in a workspace pinned to that release")
+            found.append({"package": d, "rev": r.get("rev"), "release": release, "tag": tag, "commit": commit})
+    return found
+
+
+async def op_rebuild(p, record: str, workspace: str, participant_id: str, mode: str = "elab",
+                     lakefile: str | None = None):
+    """Compile a bridge's or formalization's Lean in a workspace and record a build event: the result and the
+    exact revisions involved. mode="elab" (default) elaborates the record's file against the workspace foundation;
+    mode="lakefile" runs `lake build` of the record's own Lake package, offline, with its pins checked against the
+    workspace's release and build. Never writes an assessment or changes a status."""
     C.require(p, "lean")
+    if mode not in ("elab", "lakefile"):
+        raise C.GatewayError("mode: elab or lakefile")
     got = await call(p, "/query", {"ids": [record]})
     if not got["records"]:
         raise C.NotFound(f"no record {record}")
@@ -91,18 +174,43 @@ async def op_rebuild(p, record: str, workspace: str, participant_id: str):
     commit = C.git(workspace, "rev-parse", "HEAD").strip()
     dirty = bool(C.git(workspace, "status", "--porcelain", "--untracked-files=no").strip())
     file_dirty = bool(C.git(workspace, "status", "--porcelain", "--", path).strip())
-    job, out, err = await C.run_job(workspace, "elab", ["check", path])
-    report = C.parse_json_tail(out) or {}
-    ok = bool(report.get("ok"))
-    diag = []
-    for m in report.get("modules", []) or []:
-        for row in m.get("rows", []) or []:
-            for e in (row.get("errors") or [])[:5]:
-                diag.append(str(e)[:400])
+    extra, diag = {}, []
+    if mode == "lakefile":
+        pkg = _find_lakefile(workspace, rec, lakefile)
+        closure = _closure(workspace, pkg)
+        dirs = [d for d, _ in closure]
+        if not any(path.startswith(d + "/") for d in dirs):
+            raise C.GatewayError(f"the record's Lean file {path} is in none of {dirs} (package {pkg} and what it requires)")
+        cascade_pins = _check_cascade_pin(closure, meta.get("release"))
+        pkg_dirty = bool(C.git(workspace, "status", "--porcelain", "--", *dirs).strip())
+        job, out, err = await C.run_job(workspace, "elab", ["lakebuild", pkg])
+        report = C.parse_json_tail(out) or {}
+        ok = bool(report.get("ok")) and not report.get("sorry_warnings") and not report.get("fetched_anything")
+        diag = list(report.get("errors") or [])
+        if report.get("sorry_warnings"):
+            diag.append(f"{report['sorry_warnings']} declaration(s) use sorry")
+        if report.get("error"):
+            diag.append(str(report["error"])[:2000])
+        extra = {"mode": "lakefile", "lakefile": f"{pkg}/lakefile.toml", "lake_jobs": report.get("jobs"),
+                 "cascade_pins": cascade_pins, "pins_matched": report.get("pins_matched"),
+                 "package_dirty": pkg_dirty, "fetched_anything": report.get("fetched_anything"),
+                 "resolution": "offline: cascade served from the workspace foundation, other packages from its "
+                               "checkouts at the same revisions"}
+        file_dirty = file_dirty or pkg_dirty
+        extra["packages"] = dirs
+    else:
+        job, out, err = await C.run_job(workspace, "elab", ["check", path])
+        report = C.parse_json_tail(out) or {}
+        ok = bool(report.get("ok"))
+        for m in report.get("modules", []) or []:
+            for row in m.get("rows", []) or []:
+                for e in (row.get("errors") or [])[:5]:
+                    diag.append(str(e)[:400])
+        extra = {"mode": "elab"}
     env = {"workspace": workspace, "branch": meta.get("branch"), "commit": commit, "tree_dirty": dirty,
            "file_dirty": file_dirty, "release": meta.get("release"), "build_id": meta.get("build_id"),
            "pinned_revision": rec["lean"].get("revision"),
-           "matches_pinned_revision": (rec["lean"].get("revision") in (None, commit)) and not file_dirty}
+           "matches_pinned_revision": (rec["lean"].get("revision") in (None, commit)) and not file_dirty, **extra}
     res = await call(p, "/record_build", {"record": record, "participant_id": participant_id, "environment": env,
                                           "result": "compiled" if ok else "failed", "job": job.get("job") if isinstance(job, dict) else None,
                                           "diagnostics": "\n".join(diag) or (err[-2000:] if not ok else "")})
@@ -176,10 +284,15 @@ def register(mcp, me, RO):
         return GUIDE
 
     @mcp.tool()
-    async def library_rebuild(record: str, workspace: str, participant_id: str) -> dict:
-        """Compile a bridge's or formalization's Lean file in a workspace (sandboxed) and record a build event:
-        compiled/failed plus the exact commit, build and release. It makes no mathematical judgment."""
-        return await op_rebuild(me(), record, workspace, participant_id)
+    async def library_rebuild(record: str, workspace: str, participant_id: str, mode: str = "elab",
+                              lakefile: str | None = None) -> dict:
+        """Compile a bridge's or formalization's Lean in a workspace (sandboxed) and record a build event:
+        compiled/failed plus the exact commit, build and release. It makes no mathematical judgment.
+        mode="elab" (default): elaborate the record's file against the workspace foundation. mode="lakefile": run
+        `lake build` of the record's own Lake package (lakefile= its directory, else the record's build.lakefile,
+        else the nearest lakefile.toml), offline: cascade must be pinned to the workspace release's tag commit and
+        Mathlib to the build's revision; a companion that imports Cascade fails here, as it should."""
+        return await op_rebuild(me(), record, workspace, participant_id, mode, lakefile)
 
     @mcp.tool()
     async def library_export(workspace: str) -> dict:
@@ -239,7 +352,7 @@ GUIDE = {
                              "status": ["conjectured", "kernel-checked", "reviewed (owner sets)"]},
                    "rules": ["a CASCADE endpoint's revision is {math_version, commit}; other endpoints a commit",
                              "an obstruction must give obstruction.translation_class (S) and obstruction.property (P)",
-                             "build events come only from library_rebuild and carry no judgment"]},
+                             "build events come only from library_rebuild and carry no judgment", "mode=lakefile builds the record's own Lake package offline (design 6.2); prefer it for companions and bridges"]},
         "assessment": {"required": ["bridge", "endpoint_revisions [2]", "judgment", "evidence"],
                        "optional": ["evidence_lean [path:theorem…] (required unless judgment=failed)",
                                     "scope_change (required for narrowed/strengthened)"],
