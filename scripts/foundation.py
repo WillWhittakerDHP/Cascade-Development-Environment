@@ -153,9 +153,8 @@ def resolve(foundation=None, repo=None, historical=None, versions=None):
         # Source-bound working locations: a different identity never shares a directory with another.
         "work_root": str(work / "foundations" / f"{fid}-{manifest16}"),
         "bundle_dir": str(cascade_home() / "bundle" / f"{fid}-{rt['bundle_json_sha256'][:16]}"),
-        "lean_version": v["runtime"]["lean_version"],
-        "lean_commit": v["runtime"]["lean_commit"],
-        "mathlib_rev": v["runtime"]["mathlib_rev"],
+        # Each foundation's toolchain is its own lock's (1.0.1 is Lean 4.36); VERSIONS.json `runtime` is the default.
+        **_lock_toolchain(repo / rt["lock"], v["runtime"]),
         "minimal_kinds": v["runtime"]["minimal_kinds"],
         "full_kinds": v["runtime"]["full_kinds"],
     }
@@ -166,6 +165,17 @@ def resolve(foundation=None, repo=None, historical=None, versions=None):
             ctx["release"], ctx["bundle_json_sha256"] = hist["release"], hist["bundle_json_sha256"]
             ctx["bundle_dir"] = str(cascade_home() / "bundle" / f"{fid}-{hist['bundle_json_sha256'][:16]}")
     return ctx
+
+
+def _lock_toolchain(lock_path, default):
+    """Lean version, commit and Mathlib revision from a foundation's runtime lock; `default` (VERSIONS.json
+    `runtime`) when the lock file is absent (check() then reports it missing)."""
+    try:
+        lock = json.loads(Path(lock_path).read_text())
+        return {"lean_version": lock["lean"]["version"], "lean_commit": lock["lean"]["commit"],
+                "mathlib_rev": lock["mathlib"]["rev"]}
+    except (OSError, ValueError, KeyError):
+        return {k: default[k] for k in ("lean_version", "lean_commit", "mathlib_rev")}
 
 
 def build_key_from_lock(lock):

@@ -1,4 +1,4 @@
-# CascadeRuntime 1.1.0 — start here (1.0.0 adopted by the Owner, 2026-12-01)
+# CascadeRuntime 1.1.1 — start here (1.0.0 adopted by the Owner, 2026-12-01)
 
 Exact execution resources for a **Cascade foundation**: Lean 4.35.0 (commit `eb6cafb7…`), Mathlib
 `56a00585…` and every pinned dependency, their compiled caches, and the foundation's own compiled build.
@@ -7,12 +7,14 @@ Separately versioned. **Not mathematics and not a dependency of the canonical bo
 ## Which foundation: the runtime lock
 
 A lock binds one exact native source (archive, manifest, file count), the toolchain and package pins, and the
-digests of the artifacts made from that source. Locks: `RUNTIME_LOCK.json` (original N, unchanged since 1.0.0,
+digests of the artifacts made from that source. Locks: `locks/1.0.1.json` (Cascade 1.0.1 on Lean 4.36.0 `611c117b`, Mathlib `fc4f59e5`; bundle release `cascade-1.0.1-foundation-1`, built by `scripts/publish-foundation.py`), `RUNTIME_LOCK.json` (original N, unchanged since 1.0.0,
 `f677f22b…`) and `locks/N-r2.json` (adopted N-r2, `5f9e06ab…`, byte-identical to the `cascade-nr2-foundation-1`
 release asset). Selection, in order: `--lock PATH` · `$CASCADE_RUNTIME_LOCK` · inside the repository the foundation
 chosen by `--foundation ID` / `$CASCADE_FOUNDATION` / the source of `VERSIONS.json` `cascade.active_release`, whose lock digest is checked against
 `VERSIONS.json` · standalone, `RUNTIME_LOCK.json`. Every report carries the lock in use (`"lock": {...}`). In the
 repository the home defaults to `$CASCADE_HOME/runtime-home`, as `scripts/env.sh` sets it.
+
+**1.1.1** (4 December 2026): extraction never applies an archive's owners (a bundle packed on a CI runner records uid 1001; extracted by root, git refused the package checkouts as "dubious ownership"), and `pack` records owner 0. Each lock names its own Lean; the toolchain lines above describe the 4.35 locks.
 
 ## One command
 

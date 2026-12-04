@@ -290,6 +290,13 @@ The aim throughout: for every activity that matters, one clear way in.
 - **Observed:** `research-lean.py` `admission_audit` uses `env.constants`, `getModuleIdxFor?`, `header.moduleNames` and `collectAxioms`. If one of those changes, every check fails (or, worse, the audit passes vacuously).
 - **Remedy:** a build-time control: run the audit on a known `sorry` module and a known clean one under each toolchain, and record the result in `identity.json`.
 
+**T-3 resolved (CascadeLab 1.2.2, #140).** The expected Lean follows the foundation in use (server build toolchain, else the foundation's runtime lock, else original N's pins).
+**T-4 checked on 4.36 [V] (4 Dec, 17:26 UTC):** against the server-built 1.0.1 candidate, the research runner's four compiler controls pass, a clean module is admitted and a `sorry` module refused (`proposals/native-check/toolchain436_checks.sh`). A build-time control in `identity.json` is still open.
+**R-1. A foundation on a new toolchain needs its own runtime bundle, and the old publishing job had been removed.** [V] BLOCKS (resolved)
+- CI's research check and cloud sessions provision the active foundation from a CascadeRuntime bundle pinned by a lock; N-r2's job (b3c4b67) only rebuilt N-specific pieces. `scripts/publish-foundation.py` + `foundation-publish.yml` (push to `release/foundation/<ID>`) build everything from official sources on a hosted runner: fresh compile, `lake check`, pack, smoke, pin, receipt, immutable release. 1.0.1: 27 min, all steps exit 0.
+- `scripts/foundation.py` checked every lock against one global Lean (4.35); each foundation now takes its Lean from its own lock (N and N-r2 resolve unchanged).
+- **CascadeRuntime 1.1.1:** a bundle packed on a runner records uid 1001; extracted by root, git refused the packages ("dubious ownership"). Extraction now ignores archived owners; pack records owner 0. Verified: fetch 29 s + provision 30 s of 1.0.1 (minimal) from the release, CascadeLab `ready`, smoke 3/3 (+ the out-of-closure import, expected to fail in minimal).
+
 **T-5. Toolchain pins are uneven.** [V] POLISH
 - **Observed:** `lean4.36.0` records a release tarball digest and its bundled tools; `lean4.35.0` records only the Lean commit.
 
@@ -329,6 +336,8 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - **Paranoid** (15:43-16:00 UTC): Lean's paranoid kernel accepts; `lean4lean` accepts (234,468 declarations; slowest single theorems 20-30 s, `Form.Joint*`); then **`nanoda` was OOM-killed at the unit's 9 GiB cap** (`Result=oom-kill`; anonymous memory 9.5 GiB at the last sample). So `--paranoid` on Cascade needs more than 9 GiB: on this 11 GiB host only alone, with the cap raised and swap, or on a larger host. Not yet completed. (An earlier note here said it was still running at 16:42; that was a log that had stopped.)
 - **Candidate 1.0.1-rc.2 (Cascade PR #2, `7ed9215`, Lean 4.36.0), 17:09-17:21 UTC** (`proposals/native-check/candidate.sh`: clone at the commit, Mathlib from the 4.36 shelf by overlay, offline): `lake build` 3852/3852 jobs, 292 s, Audit as on the Mac (31,691 constants on the three axioms; 264 ctorIdx declarations admitted); **`lake check` exit 0, "Lean default kernel accepts the solution", axioms `propext, Quot.sound, Classical.choice`, 407 s**, largest process 4.3 GiB, unit peak 6.7 GiB with page cache. The export is the server's own, made from the commit; the Mac's export was not used.
 - Consequence for 1c/1d: standard `lake check` is cheap enough for every new build (step 50) and on request; `--paranoid` is adoption evidence run alone, as an ops operation, not a research tool.
+
+**V-9. Beam on 4.36 [V] (4 Dec):** the 4.36 toolchain's bundled `lean-beam-mcp` is v0.2.0 with the same 24 tools as ours; `lean_run_at`, `lean_run_at_handle`, `lean_run_with`, `lean_run_with_linear` gain an optional `profile`. The gateway passes arguments through: compatible.
 
 **V-8. The `lake` tool can't reach `check` or `comparator`.** [V] info
 - `op_lake` allows `build, env, query, lean, check-build, print-paths`. Good while costs are unmeasured; a verify tool (1c) is the way in, not widening `lake`.
