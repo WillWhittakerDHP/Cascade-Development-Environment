@@ -104,8 +104,9 @@ research)
   m research_on '{"concept":"bearer","depth":"dossier"}' | jqok 'd["ok"] and d["result"]["records"] and "claim" in d["result"]["records"][0]'; ok $? "memory dossier carries the claims' own text"
   m research_view '{"name":"cross-version"}' | jqok 'd["ok"] and d["result"]["markdown"].startswith("<!--")'; ok $? "memory view"
   before=$(m research_status | show 'd["result"]["head"]')
-  # Recording is informal since #117 (Owner, 4 Dec); a review still belongs to a commission, and binds before anything else.
-  m research_review '{"id":"e2e-no-such-record","verdict":"stands","text":"e2e refusal probe"}' | jqok '(not d["ok"]) and "commission: required" in d["error"]'; ok $? "review without a commission refused"
+  # Recording is informal since #117 (Owner, 4 Dec); a review still belongs to a commission. The gateway refuses it
+  # first: commission and participant_id are required parameters ("bad arguments: ... missing ... 'commission'").
+  m research_review '{"id":"e2e-no-such-record","verdict":"stands","text":"e2e refusal probe"}' | jqok '(not d["ok"]) and "commission" in d["error"]'; ok $? "review without a commission refused"
   m research_record '{"kind":"finding","grade":"formal","title":"e2e refusal probe","claim":"never stored","origin":"e2e",'"$BIND"'}' | jqok '(not d["ok"]) and "formal requires lean" in d["error"]'; ok $? "invalid record refused (formal without Lean)"
   [ "$(m research_status | show 'd["result"]["head"]')" = "$before" ]; ok $? "refused write left the memory unchanged"
   tid=$(cascade-admin token list | awk '/e2e-memory/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null ;;
