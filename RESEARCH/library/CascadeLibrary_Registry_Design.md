@@ -246,7 +246,7 @@ ChatGPT's longer list (`compare_theories`, `find_generalizations`, `trace_mathem
 5. **First pilot bridge:** proposed as partition refinement to bisimilarity against Book I inquiry (see the source list, §C and §J).
 6. **Who sets `delivery` for each source.** The suggested default: Will decides for every source, and new sources default to `passages: owner, snippets: none` until he does.
 
-**Resolved 4 Dec 2026:** (2) companion and bridge Lean gets its own lakefile pinned to CascadeRuntime's Mathlib. (5) The pilot bridge is commissioned as [LIB-P01](../../COMMISSIONS/LIB-P01/README.md). (6) Will decides delivery per source; he opened SRC-0002 to SRC-0011 to commissioned investigators. (1) is still open: the server registry stays authoritative either way; the question is only where its public copy is published.
+**Resolved 4 Dec 2026:** (2) companion and bridge Lean gets its own lakefile pinned to CascadeRuntime's Mathlib. (5) The pilot bridge is commissioned as [LIB-P01](../../COMMISSIONS/LIB-P01/README.md). (6) Will decides delivery per source; he opened SRC-0002 to SRC-0011 to commissioned investigators. (1) The registry stays on the server only; no public copy is published, so `library_export` goes unused for now. Texts under non-commercial terms (CC BY-NC-*, Hoare's CSP edition) are not held; investigators consult the free copies and write cards from them.
 
 ---
 
