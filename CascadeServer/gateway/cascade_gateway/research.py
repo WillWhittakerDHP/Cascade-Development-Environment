@@ -60,7 +60,7 @@ class Unbound(C.Forbidden):
     pass
 
 
-CID_RE = re.compile(r"^B(\d{1,2})-([AB])-?(\d{2,3})$")      # as the memory service: B3-A14, also B3-A-14
+CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|CE-?(\d{2,3}))$")   # as the memory service: B3-A14 (B3-A-14), CE-01
 
 
 def is_commission_number(v) -> bool:
@@ -69,7 +69,7 @@ def is_commission_number(v) -> bool:
 
 def canonical(v: str) -> str:
     m = CID_RE.match(v)
-    return f"B{m.group(1)}-{m.group(2)}{m.group(3)}"
+    return f"CE-{m.group(4)}" if m.group(4) else f"B{m.group(1)}-{m.group(2)}{m.group(3)}"
 
 
 async def bind(principal: C.Principal, commission, participant_id, op: str) -> dict:

@@ -64,6 +64,13 @@ ok(call("/commission/open", {"commission": "B3-A14", "text": "# Binding"})["ok"]
 ok(call("/commission/participant", {"commission": "B3-A14", "role": "critic"}).get("participant_id") == "critic-1",
    "critic-1 issued")
 
+r = call("/commission/open", {"commission": "CE-01", "text": "# Engineering"})
+ok(r.get("ok") and r["phase"] == "E" and r["phase_skill"] is None, "an engineering commission CE-01: no phase skill", r)
+r = rec("Engineering note", commission="CE01", participant_id="lead")
+ok(r["ok"] and "Cascade-Research-Commission: CE-01" in m.git("log", "-1", "--format=%B").stdout,
+   "CE01 is CE-01", r)
+ok(chk("file_write", commission="CE-01", participant_id="lead")["commission"] == "CE-01", "and binds for gateway writes")
+
 r = rec("No commission")
 ok(not r["ok"] and r["error"].startswith("commission: required"), "a record without a commission is refused", r)
 r = rec("Unknown commission", commission="B3-A99", participant_id="lead")

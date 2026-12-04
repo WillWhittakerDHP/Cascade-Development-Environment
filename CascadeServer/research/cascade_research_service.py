@@ -979,10 +979,12 @@ def validate(b):
 # returns/<NNN>-<participant>-<request id>.md (filed reports, never edited after filing) and reads.yaml (who read
 # which return, which later commission took it up). IDs are B{book}-{A|B}{index}: the letter is the phase.
 COMS = "research/commissions"
-CID_RE = re.compile(r"^B(\d{1,2})-([AB])-?(\d{2,3})$")    # B3-A14; ChatGPT also writes B3-A-14
+# B3-A14 (ChatGPT also writes B3-A-14): a book, its phase (A or B) and an index. CE-01: an engineering commission
+# (infrastructure work; no book, no phase skill), also written CE01.
+CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|CE-?(\d{2,3}))$")
 ROLE_RE = re.compile(r"^[a-z][a-z-]{1,30}$")
 PART_RE = re.compile(r"^(?:lead|[a-z][a-z-]{1,30}-\d{1,3})$")
-PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer"}
+PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer", "E": None}
 COM_STATES = ("open", "stopped", "closed")
 
 
@@ -990,7 +992,10 @@ def _cid(b, k="commission"):
     v = b.get(k)
     m = CID_RE.match(v or "") if isinstance(v, str) else None
     if not m:
-        raise Bad(f"{k}: a commission number B{{book}}-{{A|B}}{{index}}, e.g. B3-A14 or B3-A-14 (got {v!r:.60})")
+        raise Bad(f"{k}: a commission number B{{book}}-{{A|B}}{{index}}, e.g. B3-A14 or B3-A-14, or an engineering "
+                  f"commission CE-{{index}}, e.g. CE-01 (got {v!r:.60})")
+    if m.group(4):
+        return f"CE-{m.group(4)}", m                          # one canonical form: CE-01
     return f"B{m.group(1)}-{m.group(2)}{m.group(3)}", m      # one canonical form: B3-A14
 
 
@@ -1090,7 +1095,7 @@ def commission_open(b):
     def run():
         if (_cdir(cid) / "commission.yaml").exists():
             raise Conflict(f"commission {cid} is already open in the lab")
-        book, phase = int(m.group(1)), m.group(2)
+        book, phase = (None, "E") if m.group(4) else (int(m.group(1)), m.group(2))
         c = {"id": cid, "book": book, "phase": phase, "phase_skill": PHASE_SKILL[phase], "title": title,
              "state": "open", "continues": cont, "opened_by": who, "opened_at": now(),
              "participants": [{"id": "lead", "role": "lead", "issued_at": now(), "issued_by": who}]}

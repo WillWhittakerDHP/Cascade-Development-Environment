@@ -16,8 +16,8 @@ SRC=/opt/cascade/src/CascadeServer/tests
 WSF=/root/.cascade-e2e-workspaces; [ -s $WSF ] || { n=$(date +%s); echo "e2e-a-$n e2e-b-$n" > $WSF; }; read -r WA WB < $WSF
 
 # Every write names an open commission and an issued participant (design #79 step 3). e2e works under its own
-# engineering commission, B0-A99 (book 0: never research), as its lead; the `commission` step opens it once.
-COM=B0-A99; BIND="\"commission\":\"$COM\",\"participant_id\":\"lead\""
+# engineering commission, CE-99 (engineering, never research), as its lead; the `commission` step opens it once.
+COM=CE-99; BIND="\"commission\":\"$COM\",\"participant_id\":\"lead\""
 
 for s in $steps; do case $s in
 auth)
