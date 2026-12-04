@@ -197,10 +197,11 @@ The aim throughout: for every activity that matters, one clear way in.
 
 ## Lessons at cascadelab.dev
 
-**LS-1. The lesson's six case originals are public elsewhere, and the bank doesn't know.** [V] BLOCKS (for evaluation draws), [W]
+**LS-1. The lesson's six case originals are public elsewhere, and the bank didn't know.** [V] ~~BLOCKS~~ resolved
 - **Observed:** the claude.ai artifact "Cascade Books I–II: an interactive lesson" is public and inlines the originals of CP03-C2-001, CP03-C2-009, CP04-D1-012, CP03-C1-018, CP10-R1-004 and CP03-C5-018. `bank_exposure` shows all six `drawable: true` with no global or evaluation exposure; the lesson's draws (LESSON-BI-II-D1/D2) are not recorded. The invite gate on cascadelab.dev keeps them off that site, not out of public view.
 - **Affects:** any evaluation draw that lands on these families.
 - **Remedy:** record a global outside use for the six (a bank write, the Owner's call), or unpublish the artifact.
+- **Resolved 2026-12-04:** at the Owner's instruction, outside use recorded for all six (`bank_note`, commission `LESSONS-BOOKS-I-II`, seq 19–24); `bank_exposure` now shows each with global exposure.
 
 **LS-2. The lesson teaches Version N; the active release is 1.0.0 (N-r2).** [V] TIME
 - **Observed:** the page says so in its header. Whether the repair touches anything the stations say is for the teacher's first run, not for the build check.
@@ -219,6 +220,14 @@ The aim throughout: for every activity that matters, one clear way in.
 **LS-6. Every lesson file passes through the gateway.** [V] info
 - **Observed:** `forward_auth` asks the gateway, which asks cascade-lessons, on each request. That's one SQLite lookup per file, and the site has three files. If the gateway is down, invited readers see "unavailable for a moment" (503) rather than the lesson.
 
+**LS-7. The checked build has no model-against-fixture comparison.** [V] TIME, [W]
+- **Observed:** the lesson's core says it is "shared by the page and the Node tests", and the page claims 139 assertions, but those tests never left the session that built the lesson (not in the artifact, the Downloads folder or any searchable chat; that chat was probably in a Project). The Book I-only lesson's `checks.js` (chat "Book I teaching materials", 28 November) compares *its* models with Lean fixture outcomes and is the pattern to follow.
+- **What the check does instead:** declarations, sections, and a headless run of every station (941 interactions). That catches stale citations and broken machinery, not a model whose answer has drifted from the mathematics.
+- **Remedy:** pair each model with the fixture or theorem it reproduces and state the outcome; careful transcription, not research. Its own small commission.
+
+**LS-8. Book II changed between Version N and N-r2; no citation did.** [V] info
+- **Observed:** Book I is byte-identical (`d36e3e5c…`); Book II is not (`670edf8d…` → `cceb9088…`), but every Book II heading is unchanged, so the changes are inside sections. The checker reports "Book II changed since the version this lesson teaches" and cannot say more. Whether a station's claim is affected is the teacher's first job.
+
 ---
 
 ## Log
@@ -226,3 +235,4 @@ The aim throughout: for every activity that matters, one clear way in.
 - 2026-12-04 01:36–02:10 UTC. Handover. Every note above was observed in this session unless marked [S].
 - 2026-12-04 03:00–04:00 UTC. Owner decisions carried out (memory repository, Lab 1.1.1); C-5, C-6 and C-7 added; status block.
 - 2026-12-04 05:00–06:30 UTC. Lessons commission, steps 1–2: LS-1 to LS-6 added.
+- 2026-12-04 06:00–07:00 UTC. Lessons step 3 (checked build): LS-7, LS-8 added; LS-1 resolved.
