@@ -1,0 +1,173 @@
+# Design pressure: working notes
+
+Working notes for Will from the lead engineer, started 4 December 2026 (UTC), at handover. They aren't a report: add to them, strike them out, argue with them. Each note gives what was observed, who it affects, why it matters, how severe it is, and a remedy where there is one.
+
+**Legend.**
+- **[V]** verified, with the call or file that shows it. **[S]** suspected, not yet confirmed.
+- **[W]** needs Will's decision.
+- Severity: **BLOCKS** (blocks work or is a live risk), **TIME** (costs time or invites mistakes), **POLISH**.
+
+The aim throughout: for every activity that matters, one clear way in.
+
+---
+
+## For Will: the five that matter most
+
+1. **The research memory pushes to a public repository, with a key that can rewrite the releases** (O-1). BLOCKS, [V], [W].
+2. **Nobody can tell who did what.** Every Claude.ai connection is the same principal, the gateway keeps no per-tool audit, and participant and author names are self-declared and can be edited later (L-5, S-1, W-1). BLOCKS for review and for the resolution rule, [V].
+3. **The firm rule lives outside the lab.** The memory can mark a question `settled` without draws or review. Commissions, reviews, handoffs and acceptance exist only in GitHub and chat. Nothing links a claim to its bank batches, its review and its Lean (L-1, L-2, L-3). BLOCKS for Phase A at scale, [V], [W].
+4. **A cold agent can't orient from the MCP alone.** There's no tool for "what is current, what's allowed, where do I start". The firm rule and commissions aren't readable through the connector except by checking out a workspace. Client-side tool descriptions go stale silently (C-1, C-2, C-3). TIME, [V].
+5. **Protection of bank material rests on three byte markers.** `workspace_publish` checks for them, the memory checks nothing, and neither catches pasted narrative text (S-3). BLOCKS as a latent leak, [V].
+
+---
+
+## Lead investigator: a Book III Phase A commission, start to finish
+
+**L-1. The commission isn't an object in the lab.** [V] TIME
+- **Observed:** `bank_draw(commission=…)` takes a free-text string. Workspaces have a free-text `purpose`, often empty (`critic-open-attr`, `formal-adjacency` and `formal-placed-exists` all have `purpose: ""`). Memory records have `origin`. Nothing ties these together.
+- **Affects:** the investigator, the reviewers, Will.
+- **Why it matters:** "show me everything done under B3-A13" means searching GitHub, the ledger, the memory and the workspace list separately.
+- **Remedy:** a `commission` registry in the gateway (`commission_open`, `commission_status`), with every workspace, draw, record and publish tagged by commission ID, and a `commission_view` that shows them together.
+
+**L-2. Acceptance and review have no tool.** [V] BLOCKS, [W]
+- **Observed:** the rule ([GUIDANCE/README.md](../GUIDANCE/README.md#conclusions-and-resolution)) needs both independent draws and independent review. The lab has draws, but review is a PR comment or a chat. `research_settle` sets `state: settled` by naming *any* existing record (`cascade_research_service.py`, `settle`).
+- **Affects:** the investigator, critics, Will.
+- **Why it matters:** "settled" in the memory reads as "resolved" to the next agent, which breaks the firm rule from inside the lab.
+- **Remedy:** either settlement requires (a) a closed bank batch whose `claim` matches and (b) a review record by a different principal, or the state is renamed so it can't be mistaken for acceptance. Add `review_request` and `review_record` (or treat a memory `objection` or `finding` with `answers` as the review, and require it).
+
+**L-3. The register and the memory are two sources of truth.** [V] TIME, [W]
+- **Observed:** CascadeServer/README says the `research/book-iii` register "stays authoritative until the Owner retires it". The memory is live with 264+ records, and a migration session is writing to it now (`c479451`, `research-memory` head moving at 01:52 UTC).
+- **Why it matters:** agents won't know which one to update, and both will drift.
+- **Remedy:** decide the cut-over date. Until then, have `research_status` say plainly "secondary to the register on research/book-iii", or have the register say it is frozen.
+
+**L-4. No way to get from a finding to its evidence in one call.** [V] TIME
+- **Observed:** a record carries `lean` declarations (checked only against the index, "non-binding") and free-text sources. A bank batch has `claim` and `purpose`. A workspace has a branch. Nothing joins them.
+- **Remedy:** a `research_get` option or an `evidence_view(record)` that resolves the record's Lean (with a `lean_check` status), the batches whose claim cites it, the workspace or branch, and the reviews.
+
+**L-5. Draws by role don't establish independence of people.** [V] BLOCKS for the resolution rule
+- **Observed:** `participant_id` is a free string ("Participant names are declarations, not authentication": [ledger/README.md](../ledger/README.md)). All Claude.ai sessions authenticate as `oauth:Claude` (`cascade-admin connections`; `workspace_list` `created_by`).
+- **Why it matters:** "independent review" and "independent draws by a different participant" can't be shown from the server's records.
+- **Remedy:** see S-1. Per-agent identities that the gateway asserts, and the bank records the authenticated principal beside the declared participant.
+
+**L-6. There's no "my open batches" view, and batches aren't closed.** [V] TIME
+- **Observed:** `bank_status` lists all batches. The banker's test batch `b3a01-bankertest-002` is still `opened` after the `bank_close` fix went live (bank head `2a6123fc…`, 10 events).
+- **Remedy:** `bank_status(participant=…, commission=…)` filters. `lab_status` could warn about open batches older than N days.
+
+**L-7. Leaving the MCP is routine.** [V] TIME
+- **Observed:** the investigator leaves the MCP to read the commission (GitHub), the guidance (GitHub), the register (GitHub), to open PRs (GitHub; the gateway publishes branches but opens no PR), to ask for review (chat), and to hand off (a Markdown file).
+- **Remedy:** read-only `guide_read` and `commission_read` tools over the repository at `main` and `research/book-iii`, plus a `workspace_publish(open_pr=true)` option.
+
+## Specialist agents (banker, critic, formalizer) under one investigator
+
+**S-1. One identity for every Claude.ai agent.** [V] BLOCKS
+- **Observed:** OAuth principals are named after the client (`oauth:Claude`, `oauth:ChatGPT`). Three live Claude connections share the name. `workspace_list` shows `created_by: oauth:Claude` for workspaces made by four different specialists within 30 seconds (22:38–22:39 UTC).
+- **Affects:** everyone downstream of "who did this".
+- **Remedy:** let the connect-code step name the connection (`cascade-admin connect-code --as critic-b3a13`), or accept an `X-Cascade-Agent` label that the gateway records but doesn't trust for authorization. Either way, log it.
+
+**S-2. Workspaces have no owner and no access control.** [V] TIME
+- **Observed:** any token with `lean` can write to or retire any workspace (`core.py`, `retire_ws`: no ownership check). That's good for sharing, but a critic can retire the formalizer's workspace by mistake. Retired names are burned forever: `ws_create` reports "workspace e2e-a already exists" after retirement.
+- **Remedy:** record an owner and allow writes by the owner plus named collaborators (or by commission). Allow an un-retire. Tell the caller in the error that the name is retired.
+
+**S-3. The protected-material guard is weak and inconsistent.** [V] BLOCKS (latent)
+- **Observed:** `PROTECTED_MARKERS` (`core.py`) are three byte strings checked only at `workspace_publish`. The memory's `/create` and `/maintain` check nothing before pushing. A narrative pasted into a `.lean` comment or a record body passes both.
+- **Today:** a count-only scan of all 276 record files found zero shared 8-word runs with the bank's 5,960 narrative strings, and no family IDs.
+- **Remedy:** the bank service exposes `contains_protected(text) → bool` (shingle match inside the bank's namespace, never returning text). Publish, the memory, and any future Library ingest call it.
+
+**S-4. No agent-to-agent channel.** [V] TIME
+- **Observed:** handing a draw to a critic, asking the formalizer to formalize a record, or returning a review all go through chat, files or the investigator's context.
+- **Remedy:** a minimal `task` object (`task_create(for, commission, about=record|batch|workspace)`, `task_list(for=me)`, `task_done(result=record)`). It's small, but it gives the "who asked whom" trail.
+
+**S-5. Holdouts aren't reservable.** [S] TIME
+- **Observed:** exclusion is global and per family (1.1.0). The 1.2.0 commission's per-participant, per-commission exclusion conflicts with that (handover §3). I haven't seen a way to reserve families for a later blind reader without drawing them now.
+- **Remedy:** that's Will's 1.2.0 design question. Note it there, not here.
+
+**S-6. The roles and kinds `bank_draw` accepts aren't in the tool schema.** [V] TIME
+- **Observed:** `role` must be one of `lead, investigator, subagent, critic, reviewer, reader, coordinator, other` (`workflow.py` `ROLES`), and `kind` one of `evaluation, discovery`. The MCP schema says only `string`, with defaults. This is the same class of problem as the undocumented field rules that cost a day.
+- **Remedy:** `Literal[...]` types in `app.py`, so the schema enumerates them.
+
+## A new agent arriving cold
+
+**C-1. No orientation tool.** [V] TIME
+- **Observed:** the server instructions say "Start with lab_status". That returns builds, disk and scopes, but nothing about what's current (the active commissions, where the register is, the firm rule, what not to do).
+- **Remedy:** a `start_here` tool (or fold it into `lab_status`) that returns the active release, the current commissions with links, the firm rule in two sentences, the standing limits (never test-draw genuine families), and pointers to `research_on`.
+
+**C-2. Client tool descriptions go stale silently.** [V] TIME
+- **Observed:** this session's connector shows the *old* `bank_draw` description, without the field rules that #65 added. Live is `81b4e5f`, which has them. MCP clients cache `tools/list`, and nothing tells an agent its copy is old.
+- **Remedy:** put a `tools_version` (the deployed commit) in `lab_status`, and add the field rules to error messages as well as descriptions (#65 already does the latter).
+
+**C-3. Guidance is readable only through a workspace checkout.** [V] TIME
+- **Observed:** `source_read` reads the Cascade release archives, not this repository. An MCP-only agent (ChatGPT) can read `GUIDANCE/` only by creating a workspace (default base `research/book-iii`) and using `file_read`.
+- **Remedy:** see L-7, `guide_read`.
+
+**C-4. Errors are now visible; check the rest of the tools.** [V] POLISH
+- **Observed:** #65 fixed the hidden-error problem for `GatewayError`. Not checked: exceptions from Beam or the Lab job runner that aren't `GatewayError`.
+- **Remedy:** an e2e step that triggers one known failure per tool group and asserts the text arrives.
+
+## Continuity across sessions
+
+**K-1. A workspace remembers files, not intent.** [V] TIME
+- **Observed:** `purpose` is optional and often empty. There's no notes field and no link to a commission.
+- **Remedy:** make `purpose` required, and add `workspace_note`.
+
+**K-2. Memory records outlive the reasons for them.** [S] POLISH
+- **Observed:** `version_flag` handles release changes well. Nothing handles "the commission that motivated this closed". Probably fine once L-1 exists.
+
+**K-3. The ledger history gaps are permanent and stated.** [V] info
+- **Observed:** D1/D2, D3 and the Mac freeze are listed in `bank_status.unresolved`, and every label stays `exploratory`. That's correct and well surfaced. No change needed.
+
+## Will, as Owner
+
+**W-1. "What did agents do today?" has no answer.** [V] BLOCKS for oversight
+- **Observed:** the gateway logs `POST /mcp 200` with an IP (`journalctl -u cascade-gateway`): no principal, no tool, no arguments.
+- **Remedy:** an append-only audit log (time, principal, agent label, tool, workspace, commission, request_id, outcome; never arguments that might be protected), and `cascade-admin audit [--since] [--principal]`. Later, an Owner-only `audit` tool.
+
+**W-2. Approvals and adoption are Git steps.** [V] TIME, [W]
+- **Observed:** adopting CascadeLab 1.1.0 (live in the bank service, "Owner adoption pending" in `CHANGES.md`), moving `active_release`, and granting a new scope all happen through commits, PRs and SSH.
+- **Remedy:** an approvals queue: `pending` items (adoptions, scope grants, release moves), each with its evidence, and a one-line `cascade-admin approve ID`. It doesn't need to be on MCP.
+
+**W-3. Connections can't be told apart, and revocation is coarse.** [V] TIME
+- **Observed:** `cascade-admin connections` shows three Claude entries with identical names. A leaked static token (`tefd86aac`, pasted in chat) is still active.
+- **Remedy:** S-1, plus `token revoke` showing last use, so you can tell whether a token is still needed before revoking it.
+
+**W-4. Live code isn't what's been adopted.** [V] TIME, [W]
+- **Observed:** the bank service runs CascadeLab 1.1.0, but `VERSIONS.json` `lab.status` says 1.1.0 is "delivered … for Owner adoption".
+- **Remedy:** record the adoption (with the 104/105 selftest exception), or note in `VERSIONS.json` that the server runs a candidate.
+
+## Operations
+
+**O-1. The research memory target is public, and its key can write to the releases.** [V] BLOCKS, [W]
+- **Observed:** `gh api repos/WillWhittakerDHP/Cascade` returns `visibility: public`, and an anonymous request for `/branches/research-memory` returns 200. The deploy key `CascadeResearch` has `read_only=false`. `main` reports "Branch not protected", and there are no rulesets. All the docs call the repository private.
+- **Remedy:** see PR #70 for both options.
+
+**O-2. Deploy collisions.** Fixed in #66.
+- **Observed:** `apply.sh` refuses concurrent deploys, unmerged commits (without `--unmerged REASON`) and commits that don't contain the live one (without `--rollback REASON`), and logs every attempt to `/var/log/cascade/deploy.log`.
+- **Caveat:** it takes effect at the first deploy from `main`, because until then the old `apply.sh` is checked out on the server.
+
+**O-3. The e2e `bank` step would have drawn genuine families.** Fixed in #68. [V]
+- **Observed:** it drew 9 families from whatever bank was live and restarted the bank. It now skips itself unless the ledger kind is `synthetic`.
+- **Gap:** there's still no way to test bank operations safely. A synthetic bank instance (a second socket and ledger) would let e2e exercise draws, close and add.
+
+**O-4. Backups: memory included, but never restore-tested.** [V] TIME
+- **Observed:** the 6-hourly timer and the logged `research memory fa7efa411206` both work. `cascade-backup verify` restores only the bank.
+- **Remedy:** have `verify` also clone the bundle and run the memory's validator.
+
+**O-5. The Mac is the only admin route.** [V] TIME, [W]
+- **Observed:** SSH from the Mac via Desktop Commander. If the Mac is asleep, nothing administrative is possible, including revoking a token.
+- **Remedy:** a second admin key held somewhere else (for example a hardware key, or an emergency key with a different holder), and an Owner-only `token_revoke` over the connector as a break-glass.
+
+**O-6. No monitoring or alerting.** [V] TIME
+- **Observed:** nothing tells anyone if the gateway, bank or memory stops, disk fills, a backup fails, or the memory stops pushing. Today: 270 GB free, load 0.3.
+- **Remedy:** a timer that runs `cascade-admin health --check` and pushes failures somewhere you'll see them (email, or an ntfy topic). That's a paid change only if a hosted service is used.
+
+**O-7. CascadeLibrary is further along than "planned only".** [V] info
+- **Observed:** PR #64 (`infra/cascade-library`) implements the registry service, gateway tools and a `library` permission. It isn't deployed, and it needs the same review as #70 (separate identity, protected-text handling, backup).
+
+**O-8. Branch sprawl.** [V] POLISH
+- **Observed:** about 90 remote branches and 20 open PRs, many of them finished commission work. It's hard to see what's live.
+- **Remedy:** archive finished commission branches as tags.
+
+---
+
+## Log
+
+- 2026-12-04 01:36–02:10 UTC. Handover. Every note above was observed in this session unless marked [S].
