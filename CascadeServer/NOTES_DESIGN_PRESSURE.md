@@ -13,7 +13,7 @@ The aim throughout: for every activity that matters, one clear way in.
 
 ## For Will: the five that matter most
 
-1. **The research memory pushes to a public repository, with a key that can rewrite the releases** (O-1). BLOCKS, [V], [W].
+1. ~~The research memory pushes to a public repository, with a key that can rewrite the releases (O-1).~~ Resolved: the memory has its own private repository and key. The release repository is public by the Owner's decision; only secrets and protected material must stay out of it.
 2. **Nobody can tell who did what.** Every Claude.ai connection is the same principal, the gateway keeps no per-tool audit, and participant and author names are self-declared and can be edited later (L-5, S-1, W-1). BLOCKS for review and for the resolution rule, [V].
 3. **The firm rule lives outside the lab.** The memory can mark a question `settled` without draws or review. Commissions, reviews, handoffs and acceptance exist only in GitHub and chat. Nothing links a claim to its bank batches, its review and its Lean (L-1, L-2, L-3). BLOCKS for Phase A at scale, [V], [W].
 4. **A cold agent can't orient from the MCP alone.** There's no tool for "what is current, what's allowed, where do I start". The firm rule and commissions aren't readable through the connector except by checking out a workspace. Client-side tool descriptions go stale silently (C-1, C-2, C-3). TIME, [V].
@@ -164,7 +164,7 @@ The aim throughout: for every activity that matters, one clear way in.
 
 ## Operations
 
-**O-1. The research memory target is public, and its key can write to the releases.** [V] BLOCKS, [W]
+**O-1. ~~The research memory target was public, and its key could write to the releases.~~** Resolved 4 December. The memory is in `Cascade-Research-Memory` (private) and its key works only there. Both public repositories are public **on purpose** (Owner's decision): don't flag their visibility; keep protected material and secrets out of them.
 - **Observed:** `gh api repos/WillWhittakerDHP/Cascade` returns `visibility: public`, and an anonymous request for `/branches/research-memory` returns 200. The deploy key `CascadeResearch` has `read_only=false`. `main` reports "Branch not protected", and there are no rulesets. All the docs call the repository private.
 - **Remedy:** see PR #70 for both options.
 
