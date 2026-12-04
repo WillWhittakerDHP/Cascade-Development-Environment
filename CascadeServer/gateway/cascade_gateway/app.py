@@ -835,7 +835,8 @@ async def research_maintain(id: str, reason: str, commission: str, participant_i
                             mark_reviewed: bool = False, request_id: str | None = None) -> dict:
     """Editorial maintenance: books, concepts, origin, attribution corrections, checked_against (add a later
     version once you have confirmed the record means the same under it), mark_reviewed (clears migrated; the
-    Owner's review). Claims, kinds, grades, versions, Lean and bridges never change: write a new record.
+    Owner's review: refused except from the Owner's own connection, issued with --owner, which may write as
+    participant `owner`). Claims, kinds, grades, versions, Lean and bridges never change: write a new record.
     `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you, e.g. critic-2) are
     required: refused unless the commission is open in the lab and the participant was issued in it; a stopped
     commission refuses its lead. The commit records both."""
@@ -853,7 +854,8 @@ async def research_settle(id: str, state: str, reason: str, commission: str, par
                           prompted_by: str | None = None, request_id: str | None = None) -> dict:
     """Change the state of a question, hypothesis or obligation: settled or withdrawn (settled_by names the
     record that settles it, often a decision), or open again (prompted_by names what reopened it). Deliberate:
-    nothing is ever settled automatically. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you, e.g. critic-2) are
+    nothing is ever settled automatically. Only the commission's lead (or the Owner) changes a state: specialists
+    review, they don't settle. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you, e.g. critic-2) are
     required: refused unless the commission is open in the lab and the participant was issued in it; a stopped
     commission refuses its lead. The commit records both."""
     return await R.call(me(), "/settle", {"id": id, "state": state, "reason": reason, "settled_by": settled_by,

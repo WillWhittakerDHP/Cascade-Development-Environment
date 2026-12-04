@@ -45,6 +45,7 @@ async def call(principal: C.Principal, path: str, body: dict | None = None, writ
         if leaves:   # everything but transcripts (kept on the server, never pushed) leaves through the repository
             await C.check_protected({k: v for k, v in body.items() if k != "request_id"}, "this research-memory write")
         body["principal"] = principal.name
+        body["owner"] = principal.is_owner          # asserted by the gateway; callers can't set it
         body.setdefault("request_id", f"{path.strip('/').replace('/', '.')}-{uuid.uuid4().hex[:20]}")
     code, res = await _request(method, path, body)
     if code != 200:
@@ -83,7 +84,8 @@ async def bind(principal: C.Principal, commission, participant_id, op: str) -> d
                       "(e.g. B3-A14) and `lead` or the participant id the lead issued (e.g. critic-2)")
     code, res = await _request("POST", "/commission/check", {"commission": commission,
                                                              "participant_id": participant_id, "op": op,
-                                                             "principal": principal.name})
+                                                             "principal": principal.name,
+                                                             "owner": principal.is_owner})
     if code != 200:
         raise Unbound(f"refused under commission {commission!s:.40} / {participant_id!s:.40}: {res.get('error')}")
     res.pop("ok", None)

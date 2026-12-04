@@ -87,7 +87,11 @@ def load_tokens():
     return json.loads(p.read_text()) if p.exists() else {}
 
 
-def create_token(name: str, scopes: list[str], ttl: int | None = None, kind: str = "static", client_id=None):
+def create_token(name: str, scopes: list[str], ttl: int | None = None, kind: str = "static", client_id=None,
+                 owner: bool = False):
+    """owner=True: an Owner token or connection (cascade-admin token create … --owner, connect-code --owner). Only
+    these (and admin tokens, which the Owner creates on the server) may do what is the Owner's alone over MCP, e.g.
+    research_maintain(mark_reviewed=true) and library delivery decisions."""
     if not re.match(r"^[A-Za-z0-9._:-]{1,64}$", name):
         raise GatewayError("token name: 1-64 of [A-Za-z0-9._:-]")
     if not scopes or any(s not in SCOPES for s in scopes):
@@ -96,7 +100,7 @@ def create_token(name: str, scopes: list[str], ttl: int | None = None, kind: str
     tid = "t" + secrets.token_hex(4)
     secret = f"cgw_{tid}_{secrets.token_urlsafe(32)}"
     toks[tid] = {"name": name, "scopes": sorted(set(scopes)), "sha256": hashlib.sha256(secret.encode()).hexdigest(),
-                 "created_at": now(), "revoked_at": None, "kind": kind, "client_id": client_id,
+                 "created_at": now(), "revoked_at": None, "kind": kind, "client_id": client_id, "owner": bool(owner),
                  "expires_at": (time.time() + ttl) if ttl else None}
     if kind == "oauth":   # keep the store small: drop expired OAuth access tokens
         toks = {k: v for k, v in toks.items() if not (v.get("kind") == "oauth" and v.get("expires_at")
@@ -119,6 +123,12 @@ class Principal:
     token_id: str
     name: str
     scopes: list
+    owner: bool = False
+
+    @property
+    def is_owner(self) -> bool:
+        """The Owner's own connection (issued with --owner) or an admin token (created by the Owner on the server)."""
+        return bool(self.owner) or "admin" in self.scopes
 
 
 def authenticate(header: str | None) -> Principal | None:
@@ -133,7 +143,7 @@ def authenticate(header: str | None) -> Principal | None:
         return None
     if not hmac.compare_digest(rec["sha256"], hashlib.sha256(secret.encode()).hexdigest()):
         return None
-    return Principal(m[1], rec["name"], rec["scopes"])
+    return Principal(m[1], rec["name"], rec["scopes"], bool(rec.get("owner")))
 
 
 def has(p: Principal, scope: str):
