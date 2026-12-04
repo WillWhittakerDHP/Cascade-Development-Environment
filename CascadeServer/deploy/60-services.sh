@@ -22,6 +22,8 @@ install -m 644 "$REPO_DIR/scripts/research-lean.py" "$CASCADE_OPT/sandbox/resear
 install -m 644 "$REPO_DIR/scripts/foundation.py" "$CASCADE_OPT/sandbox/foundation.py"   # research_lean resolves through it
 install -m 755 "$SERVER_DIR/sbin/cascade-job" /usr/local/sbin/cascade-job
 install -m 755 "$SERVER_DIR/sbin/cascade-admin" /usr/local/sbin/cascade-admin
+install -m 755 "$SERVER_DIR/sbin/cascade-ops" /usr/local/sbin/cascade-ops
+install -d -m 750 /var/log/cascade/ops
 chown -R root:root "$CASCADE_OPT"; chmod -R go-w "$CASCADE_OPT"
 
 # The gateway unit names cascade-libraryclient and cascade-lessonsclient as supplementary groups; make sure they
@@ -29,7 +31,7 @@ chown -R root:root "$CASCADE_OPT"; chmod -R go-w "$CASCADE_OPT"
 ensure_group cascade-libraryclient; usermod -aG cascade-libraryclient cascade-gw
 ensure_group cascade-lessonsclient; usermod -aG cascade-lessonsclient cascade-gw
 
-log "sudo rule: cascade-gw → cascade-job only"
+log "sudo rule: cascade-gw → cascade-job and cascade-ops only"
 install -m 440 "$F/sudoers-cascade-gw" /etc/sudoers.d/60-cascade-gw; visudo -cf /etc/sudoers.d/60-cascade-gw >/dev/null
 
 log "systemd units"
