@@ -216,8 +216,12 @@ def exposure(body):
 
 def close(body):
     batch, outcome, part = body.get("batch", ""), body.get("outcome", ""), body.get("participant_id", "")
-    if not ID_RE.match(batch) or not NAME_RE.match(outcome or "") or not NAME_RE.match(part or ""):
-        raise Bad("batch, outcome and participant_id are required")
+    if not ID_RE.match(batch):
+        raise Bad(f"batch must be the draw's request id: 6-64 of [A-Za-z0-9._-] (got {batch!r:.100})")
+    if not NAME_RE.match(part or ""):
+        raise Bad(f"participant_id: 1-80 characters, starting with a letter or digit, then letters, digits, spaces "
+                  f"or . _ : / - (got {part!r:.100})")
+    text(body, "outcome", 2000)
     _, s = ledger_state()
     if batch in s["closings"]:
         return {"batch": batch, "closed": True, "replayed": True}
