@@ -278,7 +278,73 @@ def source_list(path="", release=None, source=None, limit=500):
             "count": len(names)}
 
 
-def source_read(path, release=None, source=None):
+def experimental_source_read(path, source, declaration=None, start_line=None, end_line=None):
+    """Read a pinned commission file from the trusted development mirror, never from a workspace.
+    Source-level lookup only: no elaboration or claims about the compiled declaration.
+    """
+    import subprocess
+    commit = source.removeprefix("exp:")
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise C.GatewayError("experimental source requires exp:<full 40-character commit>")
+    rel = _clean(path)
+    parts = Path(rel).parts
+    if (not parts or parts[0] != "COMMISSIONS" or len(parts) < 3 or
+            not re.fullmatch(r"B\d{1,2}-[AB]\d{2,3}", parts[1]) or
+            any(p.startswith(".") or p.upper() in {"INPUTS", "CASE_BANK", "CASEBANK"} for p in parts) or
+            (not rel.endswith(".lean") and parts[-1] not in {"README.md", "REVIEW.md", "CRITIC.md",
+                                                             "SOURCE_BOUND_VERIFICATION.json", "FOUNDATION_LOCK.md"})):
+        raise C.GatewayError("experimental source access is limited to commission Lean, review, brief and verification files")
+    url = f"https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/{commit}/{rel}"
+    argv = ["git", f"--git-dir={C.MIRROR}", "-c", "core.hooksPath=/dev/null", "--literal-pathspecs"]
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(C.STATE), "GIT_NO_REPLACE_OBJECTS": "1"}
+    def git(*args):
+        p = subprocess.run(argv + list(args), env=env, capture_output=True, timeout=15)
+        if p.returncode:
+            raise C.NotFound(f"pinned source not available in the local mirror; use {url}")
+        return p.stdout
+    # Resolve a literal tree entry first, refusing symlinks, submodules and nonregular files.
+    if git("cat-file", "-t", commit).strip() != b"commit":
+        raise C.NotFound(f"not a commit: {commit}")
+    entries = git("ls-tree", "-z", commit, "--", rel).split(b"\0")
+    rows = [e for e in entries if e]
+    if len(rows) != 1:
+        raise C.NotFound(f"no pinned file: {url}")
+    meta, name = rows[0].split(b"\t", 1)
+    mode, kind, oid = meta.split()
+    if mode not in (b"100644", b"100755") or kind != b"blob" or name.decode() != rel:
+        raise C.NotFound(f"not a regular pinned file: {url}")
+    if int(git("cat-file", "-s", oid.decode())) > 2_000_000:
+        raise C.GatewayError("pinned source exceeds the 2 MB read limit")
+    raw = git("cat-file", "blob", oid.decode())
+    lines = raw.decode("utf-8", errors="replace").splitlines()
+    result = {"source": source, "release": None, "path": rel, "sha256": hashlib.sha256(raw).hexdigest(),
+              "url": url, "line_count": len(lines), "verification": "source only; not a compiled declaration or a new Lean check"}
+    if declaration is not None:
+        if not NAME_RE.fullmatch(declaration):
+            raise C.GatewayError("not a Lean declaration name")
+        leaf = declaration.rsplit(".", 1)[-1]
+        rx = re.compile(r"^\s*(?:(?:private|protected|noncomputable|unsafe|partial)\s+)*(?:theorem|lemma|def|abbrev|instance|opaque|axiom|structure|inductive|class)\s+(?:" + re.escape(declaration) + "|" + re.escape(leaf) + r")(?![\w'.])")
+        hits = [i for i, line in enumerate(lines, 1) if rx.match(line)]
+        result["declaration"] = declaration
+        result["candidate_count"] = len(hits)
+        result["candidates"] = [{"from_line": max(1, i-4), "declaration_line": i, "to_line": min(len(lines), i+30),
+                                 "text": "\n".join(lines[max(0, i-5):i+30]), "url": f"{url}#L{i}"}
+                                for i in hits[:10]]
+        result["note"] = "Textual declaration candidates; inspect namespaces and hypotheses. Zero matches does not establish absence."
+        return result
+    a = start_line if start_line is not None else 1
+    b = end_line if end_line is not None else min(len(lines), a + 199)
+    if not isinstance(a, int) or not isinstance(b, int) or a < 1 or b < a or b-a >= 500:
+        raise C.GatewayError("line window must be 1-based and at most 500 lines")
+    result.update(from_line=a, to_line=min(b, len(lines)), text="\n".join(lines[a-1:b])[:100_000])
+    return result
+
+
+def source_read(path, release=None, source=None, declaration=None, start_line=None, end_line=None):
+    if source and source.startswith("exp:"):
+        return experimental_source_read(path, source, declaration, start_line, end_line)
+    if declaration is not None:
+        raise C.GatewayError("declaration candidates require an experimental source; use inspect_definition for releases")
     sid = _source_for(release, source)
     rel = _clean(path)
     with _archive(sid) as z:
@@ -288,9 +354,19 @@ def source_read(path, release=None, source=None):
             raise C.NotFound(f"{rel} is not in {sid}")
     regs, rels = sources_registry()
     ver = rels.get(sid)
-    return {"source": sid, "release": ver, "path": rel, "sha256": hashlib.sha256(raw).hexdigest(),
-            "url": f"{GITHUB_CASCADE}/v{ver}/NATIVE/{rel}" if ver else None,
-            "text": raw.decode("utf-8", errors="replace")[:400_000]}
+    text = raw.decode("utf-8", errors="replace")
+    result = {"source": sid, "release": ver, "path": rel, "sha256": hashlib.sha256(raw).hexdigest(),
+              "url": f"{GITHUB_CASCADE}/v{ver}/NATIVE/{rel}" if ver else None}
+    if start_line is not None or end_line is not None:
+        lines = text.splitlines()
+        a = start_line if start_line is not None else 1
+        b = end_line if end_line is not None else min(len(lines), a + 199)
+        if not isinstance(a, int) or not isinstance(b, int) or a < 1 or b < a or b-a >= 500:
+            raise C.GatewayError("line window must be 1-based and at most 500 lines")
+        result.update(from_line=a, to_line=min(b, len(lines)), line_count=len(lines), text="\n".join(lines[a-1:b])[:100_000])
+    else:
+        result["text"] = text[:400_000]
+    return result
 
 
 def module_path(module_or_path):
