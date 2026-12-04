@@ -11,6 +11,7 @@ The continuing Book III workspace is [research/book-iii](https://github.com/Will
 | Resource | Start here |
 | --- | --- |
 | Expansive investigation, competing interpretations and mathematical discovery | [Phase A advice](GUIDANCE/PHASE_A.md) |
+| Standing commitments and persona of the lead investigator | [Investigator core](GUIDANCE/INVESTIGATOR_CORE.md) · [Phase A persona](.claude/agents/phase-a-investigator.md) · [Phase B persona](.claude/agents/phase-b-investigator.md) |
 | Refinement, reconciliation, exposition and assembly of a coherent book | [Phase B advice](GUIDANCE/PHASE_B.md) |
 | Continuing questions, ideas, objections, discoveries and useful failures | [Current research register](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/README.md) |
 | Open questions by mathematical subject | [Book I](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_I.md) · [Book II](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_II.md) · [Book III](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_III.md) |
