@@ -112,7 +112,7 @@ c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222",
 
 c, r = call("/record_build", {"record": "BRG-0001", "environment": {"commit": "ddd", "build_id": "1.0.0+lean4.35.0"}, "result": "failed", "participant_id": "t"})
 check(c == 200 and r["event"]["result"] == "failed", "build event recorded")
-c, r = call("/query", {"record_type": "bridge", "unassessed": True}); check(r["count"] == 1 and r["records"][0]["id"] == "BRG-0001", "build newer than assessment → unassessed; status unchanged", r["records"][0]["status"] if r["records"] else r)
+c, r = call("/query", {"record_type": "bridge", "unassessed": True}); check(r["count"] == 1 and r["records"][0]["id"] == "BRG-0001", "no verdict on the current pins (its assessment names the CASCADE pin differently) -> unassessed", r["records"][0]["status"] if r["records"] else r)
 check(r["records"][0]["status"] == "conjectured", "build did not change status")
 # assessment of an OLD revision must not clear 'unassessed' for a newer pinned revision
 c, r = reg("bridge", dict(br, kind="correspondence", obstruction=None,
@@ -186,6 +186,14 @@ d = st(bk); u = unassessed_ids()
 check(c == 200 and not d["unassessed_at_current_revisions"] and d["latest_assessment_at_current_revisions"]["claim_revision"] == k3,
       "a fresh judgment of v3 establishes the verdict", d)
 check(bk not in u[0] and u[1] == u[2], "library_query and library_status agree after reassessment", u)
+# a rebuild of the same claim never unseats the verdict (Owner, 4 Dec 2026); a failed one is a warning
+call("/record_build", {"record": bk, "environment": {"commit": "bridge-v2", "build_id": "1.0.0+lean4.35.0"}, "result": "failed", "participant_id": "t"})
+d = st(bk)
+check(not d["unassessed_at_current_revisions"] and d["build_failed_since_assessment"] and d["rebuilt_since_assessment"]["result"] == "failed",
+      "a failed rebuild of the same claim keeps the verdict and shows as a warning", d)
+check(bk not in unassessed_ids()[0], "library_query does not list it as awaiting assessment")
+call("/record_build", {"record": bk, "environment": {"commit": "bridge-v2", "build_id": "1.0.0+lean4.35.0"}, "result": "compiled", "participant_id": "t"})
+d = st(bk); check(not d["unassessed_at_current_revisions"] and not d["build_failed_since_assessment"], "a later successful rebuild clears the warning", d)
 # obstructions: the translation class and the property are part of the claim
 OB = dict(B1, kind="obstruction", statement="No translation preserves agreement.",
           obstruction={"translation_class": "maps commuting with refinement", "property": "preserves bisimilarity"})
