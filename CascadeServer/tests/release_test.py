@@ -75,6 +75,16 @@ except C.Forbidden:
     check(True, "push to main refused")
 check({"release_workspace_create", "release_check", "release_publish"} <= set(A.mcp._tool_manager._tools)
       and all(A.tool_scope(n) == "lean" for n in ("release_check", "release_publish")), "three release tools, needing lean")
+# REST: the e2e runs through /api/v1 with the tools' own argument names (a mismatch failed live, 4 Dec)
+A.PRINCIPAL.set(prin)
+try:
+    A.REST["release_publish"][0](workspace="res-a", message="x"); check(False, "REST release_publish refuses a research workspace")
+except C.GatewayError as e:
+    check("research workspace" in str(e), "REST release_publish takes `workspace` and reaches the guard", e)
+try:
+    A.REST["release_workspace_create"][0](workspace="BAD ID", branch="candidate/x"); check(False, "REST create")
+except C.GatewayError as e:
+    check("workspace id" in str(e), "REST release_workspace_create takes `workspace`", e)
 lw = {w["ws"]: w for w in C.list_ws()}
 check(lw["rel-a"]["kind"] == "release" and lw["res-a"]["kind"] == "research", "workspace_list says which kind")
 d = T / "workspaces/rel-a/repo/NATIVE/LEAN"
