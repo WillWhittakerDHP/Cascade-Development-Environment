@@ -96,7 +96,7 @@ CAPABILITIES = [
      "outputs": "case IDs + one-line descriptions (recorded); openings excluded only for the participant in the commission",
      "versions": LAB_ID, "independent": "-", "bound": "-", "lean_boundary": "-",
      "limits": "searches only families in no unclosed draw and not recorded as reserved; results count as looked at "
-               "(excluded for that participant in that commission); 1.1.0 openings, outside uses and authoring stay global"},
+               "(excluded for that participant in that commission); 1.1.0 openings are scoped the same way (1.2.1); authoring and outside uses are noted and exclude nothing"},
     {"purpose": "case bank", "name": "Sealed claims: blind answers before the claim (1.2)",
      "entry": "bin/cascadelab bank seal --commission C --claim TEXT · draw … --seal SEAL_ID · answers RID FILE · unseal SEAL_ID RID · amend RID NOTE",
      "example": "D=$(mktemp -d) && bin/cascadelab bank init-synthetic $D/wd >/dev/null && CASCADELAB_BANK_WD=$D/wd bin/cascadelab bank seal --commission DEMO --claim 'a frozen claim'",

@@ -482,7 +482,9 @@ async def bank_open(case_id: str, reason: str, commission: str, participant_id: 
 @mcp.tool()
 async def bank_note(case_id: str, commission: str, participant_id: str, purpose: str,
                     reference: str | None = None, request_id: str | None = None) -> dict:
-    """Record a use of a case that happened outside the bank (e.g. seen in another investigation). `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
+    """Record a use of a case that happened outside the bank (e.g. seen in another investigation, quoted in a
+    lesson). It is kept as history and shown by bank_exposure as `noted`; it excludes the case from no draw.
+    `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
     e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
     it; a stopped commission refuses its lead."""
     return await op_bank_note(case_id, commission, participant_id, purpose, reference, request_id)
@@ -511,11 +513,11 @@ async def bank_retire(case_id: str, reason: str, commission: str, participant_id
 async def bank_exposure(ids: list[str] | None = None) -> dict:
     """Known exposure for case IDs or families (openings, draws, outside uses, flags, retirement, corrections) and
     the ledger's unresolved history; with no ids, a whole-bank summary. Missing history is not evidence of 'unseen'.
-    Exposure has three kinds: `reference` (opened or found for reference: excluded only from evaluation draws by that
-    participant under that commission), `evaluation` (drawn for evaluation: excluded from every later evaluation
-    draw) and `global` (outside uses, authoring, and every opening recorded under CascadeLab 1.1.0: excluded for
-    everyone). To ask "is this family still fit to test participant P in commission C?", look for global or
-    evaluation exposure, or reference exposure by P in C."""
+    Exposure kinds: `reference` (opened or found for reference, 1.1.0 openings included: excluded only from
+    evaluation draws by that participant under that commission), `evaluation` (drawn for evaluation: excluded from
+    every later evaluation draw) and `noted` (outside uses, authoring, openings that recorded no commission: excludes
+    nothing). `global` is always empty since CascadeLab 1.2.1. To ask "is this family still fit to test participant
+    P in commission C?", look for evaluation exposure, or reference exposure by P in C."""
     return await op_bank_exposure(ids)
 
 
@@ -534,8 +536,7 @@ async def bank_find(topic: str, commission: str, participant_id: str, purpose: s
     `purpose`: free text up to 300; `limit`: 1-25 (default 10). The search is recorded. `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you with participant_issue,
     e.g. critic-2) are required: refused unless the commission is open in the lab and the participant was issued in
     it; a stopped commission refuses its lead.
-    Openings recorded before CascadeLab 1.2.0 (no commission) stay global exclusions: those families are excluded for
-    everyone, and the shelf never shows a family in an unclosed draw or reserved."""
+    The shelf never shows a family in an unclosed draw or reserved."""
     return await op_bank_find(topic, commission, participant_id, purpose, limit)
 
 

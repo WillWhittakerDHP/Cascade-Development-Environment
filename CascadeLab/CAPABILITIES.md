@@ -193,7 +193,7 @@ Paths in `entry`/`example` are relative to the Lab root (`cd CascadeLab` in the 
 - independent: -
 - bound: -
 - lean_boundary: -
-- limits: searches only families in no unclosed draw and not recorded as reserved; results count as looked at (excluded for that participant in that commission); 1.1.0 openings, outside uses and authoring stay global
+- limits: searches only families in no unclosed draw and not recorded as reserved; results count as looked at (excluded for that participant in that commission); 1.1.0 openings are scoped the same way (1.2.1); authoring and outside uses are noted and exclude nothing
 
 ## [case bank] Sealed claims: blind answers before the claim (1.2)
 - entry: `bin/cascadelab bank seal --commission C --claim TEXT · draw … --seal SEAL_ID · answers RID FILE · unseal SEAL_ID RID · amend RID NOTE`

@@ -558,12 +558,18 @@ class ReferenceShelf(unittest.TestCase):
         sel = next(e for e in bank._ledger(self.wd)["events"] if e["event"] == "select" and e["batch"] == "scope-p-c1")
         self.assertIn(f, sel["scoped_excluded_families"])
 
-    def test_outside_use_and_authoring_stay_global(self):
+    def test_authoring_and_outside_use_exclude_nothing(self):
         a = self.L.add(self.wd, {"original": "Authored. Question?"}, "author", )
         self.L.note_use(self.wd, "SYN-8", "p", "C-1", "seen elsewhere")
         s = bank.state(bank._ledger(self.wd))
-        self.assertIn(a["family"], s["excluded"])
-        self.assertIn(self.fam("SYN-8"), s["excluded"])
+        self.assertNotIn(a["family"], s["excluded"])                             # 1.2.1: authoring excludes nothing
+        self.assertNotIn(a["family"], bank.excluded_for(s, "author", "C-1"))     # not even for its author
+        self.assertEqual(self.L.exposure(self.wd, [a["id"]])["cases"][a["id"]]["exposure_by_kind"]["global"], [])
+        self.assertNotIn(self.fam("SYN-8"), s["excluded"])                       # 1.2.1: noted, never excluded
+        self.assertNotIn(self.fam("SYN-8"), bank.excluded_for(s, "p", "C-1"))   # not even for the one who noted it
+        ex = self.L.exposure(self.wd, ["SYN-8"])["cases"]["SYN-8"]
+        self.assertEqual(ex["exposure_by_kind"]["noted"][0]["commission"], "C-1")
+        self.assertEqual(ex["exposure_by_kind"]["global"], [])
 
     def test_commission_required_on_open_and_find(self):
         with self.assertRaises(SystemExit) as cm:
@@ -630,7 +636,8 @@ class ReferenceShelf(unittest.TestCase):
         ex = self.L.exposure(self.wd, ["SYN-1", "SYN-2", drawn])["cases"]
         self.assertEqual(ex["SYN-1"]["exposure_by_kind"]["reference"][0]["commission"], "C-1")
         self.assertEqual(ex["SYN-1"]["exposure_by_kind"]["evaluation"], [])
-        self.assertEqual(ex["SYN-2"]["exposure_by_kind"]["global"][0]["how"], "outside use")
+        self.assertEqual(ex["SYN-2"]["exposure_by_kind"]["noted"][0]["how"], "outside use (excludes nothing)")
+        self.assertEqual(ex["SYN-2"]["exposure_by_kind"]["global"], [])
         self.assertEqual(ex[drawn]["exposure_by_kind"]["evaluation"][0]["batch"], "expo-0001")
         self.assertEqual(ex[drawn]["exposure_by_kind"]["evaluation"][0]["commission"], "C-2")
 
@@ -657,19 +664,25 @@ class ReferenceShelf(unittest.TestCase):
 
 class LedgerCompat110(unittest.TestCase):
     """A ledger written by CascadeLab 1.1.0 (tests/fixtures/bank_1_1_0, made by make_fixture.py under 1.1.0) loads
-    unchanged under 1.2.0, keeps every exclusion global, validates and restores."""
+    unchanged under 1.2.x and validates and restores. From 1.2.1 its openings are scoped to their reader and
+    commission and its authoring and outside use exclude nothing; its evaluation draw stays global."""
     FX = FIX / "bank_1_1_0"
 
     def test_loads_unchanged_with_exclusions_intact(self):
         from cascadelab.bank import portable, living
-        exp = json.loads((self.FX / "expected.json").read_text())
+        exp = json.loads((self.FX / "expected.json").read_text())   # what 1.1.0 derived
+        # 1.2.1 (Owner rule): authoring and outside uses exclude nothing, and a 1.1.0 opening is scoped to its reader
+        # and commission (nothing, if it recorded no commission). Only the evaluation draw stays global.
+        self.assertEqual(sorted(exp["draw_families"]), ["syn-family-14", "syn-family-2", "syn-family-9"])
+        exp["excluded_families"] = sorted(exp["draw_families"])
+        scoped = {("author-1", "case-authoring"): {"syn-family-15"}, ("reader-1", "OLD-C"): {"syn-family-3"}}
         snap_raw = (self.FX / "snapshot.json").read_bytes()
         S = json.loads(snap_raw)
         self.assertTrue(bank.verify_chain(S["ledger"])["ok"])
         self.assertEqual(bank.head(S["ledger"]), exp["head"])
         s = bank.state(S["ledger"])                                       # no migration: the events as written
         self.assertEqual(sorted(s["excluded"]), exp["excluded_families"])
-        self.assertEqual(s["scoped"], {})                                 # nothing 1.1.0 recorded is rescoped
+        self.assertEqual(s["scoped"], scoped)                             # 1.1.0 openings, scoped from 1.2.1
         self.assertTrue(portable.validate_snapshot(self.FX / "snapshot.json", protected=self.FX / "protected")["ok"])
         with tempfile.TemporaryDirectory() as td:
             wd = Path(td) / "wd"
@@ -679,7 +692,7 @@ class LedgerCompat110(unittest.TestCase):
             n = len(S["ledger"]["events"])
             self.assertEqual(L["events"][:n], S["ledger"]["events"])     # byte-for-byte the same events
             self.assertEqual(sorted(bank.state(L)["excluded"]), exp["excluded_families"])
-            # 1.1.0 openings stay global: a new participant in a new commission is still kept away from them
+            # evaluation draws stay global: a new participant in a new commission is still kept away from them
             living.draw(wd, "compat-draw-0001", 2, "someone-new", "NEW-C", "after upgrade")
             rule = json.loads((wd / "working" / "rule_compat-draw-0001.json").read_text())
             self.assertTrue(set(exp["excluded_families"]) <= set(rule["evaluation"]["usage_review"]["excluded_families"]))
