@@ -21,6 +21,8 @@ def check(cond, name, extra=""):
     global P, F
     if cond: P += 1; print("PASS", name)
     else: F += 1; print("FAIL", name, extra)
+def cr(bid):
+    return call("/query", {"ids": [bid]})[1]["records"][0]["derived"]["claim_revision"]
 def reg(t, rec, part="lead", who=INV, id=None, rid=None, com="B3-A14", binding=True):
     # the gateway passes the commission binding it checked (design #79 step 3): commission, participant, role
     role = part if part in ("lead", "owner") else part.rsplit("-", 1)[0]
@@ -102,11 +104,11 @@ c, r = reg("bridge", dict(br, obstruction={"translation_class": "maps commuting 
 c, r = reg("bridge", dict(br, kind="correspondence", endpoints=[br["endpoints"][0]])); check(c == 400, "two pinned endpoints required")
 c, r = reg("bridge", dict(br, kind="correspondence", endpoints=[{"ref": "FRM-0001", "revision": "bbb222"}, {"ref": "FRM-0001", "revision": "ccc"}], obstruction=None, status="reviewed")); check(c == 403, "investigator cannot self-promote to reviewed")
 c, r = reg("bridge", dict(br, kind="correspondence", endpoints=[{"ref": "FRM-0001", "revision": "bbb222"}, {"ref": "FRM-0001", "revision": "ccc"}], obstruction=None)); check(c == 200 and r["id"] == "BRG-0002", "external-external bridge, both pinned")
-c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "judgment": "survived", "evidence": "x"}); check(c == 400, "survived needs Lean evidence")
-c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "judgment": "narrowed", "evidence": "x", "evidence_lean": ["bridges/X.lean:t"]}); check(c == 400, "narrowed needs scope_change")
-c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "judgment": "survived", "evidence": "proof", "evidence_lean": ["bridges/X.lean:main"]}, part="librarian-1")
+c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "claim_revision": cr("BRG-0001"), "judgment": "survived", "evidence": "x"}); check(c == 400, "survived needs Lean evidence")
+c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "claim_revision": cr("BRG-0001"), "judgment": "narrowed", "evidence": "x", "evidence_lean": ["bridges/X.lean:t"]}); check(c == 400, "narrowed needs scope_change")
+c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "claim_revision": cr("BRG-0001"), "judgment": "survived", "evidence": "proof", "evidence_lean": ["bridges/X.lean:main"]}, part="librarian-1")
 check(c == 403 and "librarian" in r.get("error", ""), "a librarian can't assess a bridge", r)
-c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "judgment": "survived", "evidence": "proof", "evidence_lean": ["bridges/X.lean:main"]}); check(c == 200 and r["event"]["commission"] == "B3-A14", "assessment recorded, with its commission", r)
+c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "claim_revision": cr("BRG-0001"), "judgment": "survived", "evidence": "proof", "evidence_lean": ["bridges/X.lean:main"]}); check(c == 200 and r["event"]["commission"] == "B3-A14", "assessment recorded, with its commission", r)
 
 c, r = call("/record_build", {"record": "BRG-0001", "environment": {"commit": "ddd", "build_id": "1.0.0+lean4.35.0"}, "result": "failed", "participant_id": "t"})
 check(c == 200 and r["event"]["result"] == "failed", "build event recorded")
@@ -117,12 +119,12 @@ c, r = reg("bridge", dict(br, kind="correspondence", obstruction=None,
                           endpoints=[{"ref": "FRM-0001", "revision": "rev-B"}, {"ref": "CASCADE", "revision": {"math_version": "1.0.0", "commit": "v1.0.0", "tag": "v1.0.0"}}]))
 nb = r["id"]
 call("/record_build", {"record": nb, "environment": {"commit": "eee", "build_id": "1.0.0+lean4.35.0"}, "result": "compiled", "participant_id": "t"})
-c, r = reg("assessment", {"bridge": nb, "endpoint_revisions": ["rev-A", {"math_version": "1.0.0", "commit": "v1.0.0"}], "judgment": "survived", "evidence": "about A", "evidence_lean": ["bridges/X.lean:main"]})
+c, r = reg("assessment", {"bridge": nb, "claim_revision": cr(nb), "endpoint_revisions": ["rev-A", {"math_version": "1.0.0", "commit": "v1.0.0"}], "judgment": "survived", "evidence": "about A", "evidence_lean": ["bridges/X.lean:main"]})
 check(c == 200 and r["event"]["about_current_revisions"] is False, "assessment of an old revision is accepted but marked not current", r)
 c, r = call("/query", {"ids": [nb]}); d = r["records"][0]["derived"]
 check(d["unassessed_at_current_revisions"] is True and d["stale_assessments"] == 1 and d["latest_assessment_at_current_revisions"] is None,
       "old-revision assessment does not clear 'unassessed' for the current revision", d)
-c, r = reg("assessment", {"bridge": nb, "endpoint_revisions": ["rev-B", {"math_version": "1.0.0", "commit": "v1.0.0"}], "judgment": "survived", "evidence": "about B", "evidence_lean": ["bridges/X.lean:main"]})
+c, r = reg("assessment", {"bridge": nb, "claim_revision": cr(nb), "endpoint_revisions": ["rev-B", {"math_version": "1.0.0", "commit": "v1.0.0"}], "judgment": "survived", "evidence": "about B", "evidence_lean": ["bridges/X.lean:main"]})
 c, r = call("/query", {"ids": [nb]}); d = r["records"][0]["derived"]
 check(r["records"][0]["events"][-1]["about_current_revisions"] is True and d["unassessed_at_current_revisions"] is False,
       "assessment of the current revisions (descriptive keys ignored) clears 'unassessed'", d)
@@ -130,6 +132,83 @@ c, r = reg("bridge", dict(br, kind="correspondence", obstruction=None,
                           endpoints=[{"ref": "FRM-0001", "revision": "rev-C"}, {"ref": "CASCADE", "revision": {"math_version": "1.0.0", "commit": "v1.0.0"}}]), id=nb)
 c, r = call("/query", {"ids": [nb]}); d = r["records"][0]["derived"]
 check(d["unassessed_at_current_revisions"] is True, "re-pinning an endpoint makes the bridge unassessed again", d)
+# a verdict belongs to the claim and code examined, not only to the endpoint pins (handoff after #102)
+EP = [{"ref": "FRM-0001", "revision": "rev-K"}, {"ref": "CASCADE", "revision": {"math_version": "1.0.0", "commit": "v1.0.0"}}]
+EPR = ["rev-K", {"math_version": "1.0.0", "commit": "v1.0.0"}]
+B1 = {"kind": "correspondence", "endpoints": EP, "statement": "Agreement is preserved on finite systems.",
+      "lean": {"path": "bridges/Agree.lean", "revision": "bridge-v1", "main_theorems": ["agree_finite"]}}
+def st(bid):
+    c, r = call("/query", {"ids": [bid]}); return r["records"][0]["derived"]
+def assess(bid, claim, judgment="survived"):
+    return reg("assessment", {"bridge": bid, "endpoint_revisions": EPR, "claim_revision": claim, "judgment": judgment,
+                              "evidence": "checked", "evidence_lean": ["bridges/Agree.lean:agree_finite"]})
+def unassessed_ids():
+    c, q = call("/query", {"record_type": "bridge", "unassessed": True})
+    c, stt = call("/status", method="GET")
+    return {x["id"] for x in q["records"]}, stt["unassessed_bridges"], q["count"]
+c, r = reg("bridge", B1); bk = r["id"]
+call("/record_build", {"record": bk, "environment": {"commit": "bridge-v1", "build_id": "1.0.0+lean4.35.0"}, "result": "compiled", "participant_id": "t"})
+k1 = cr(bk)
+c, r = reg("assessment", {"bridge": bk, "endpoint_revisions": EPR, "judgment": "survived", "evidence": "x", "evidence_lean": ["a:b"]})
+check(c == 400 and "claim_revision" in r["error"] and k1 in r["error"], "an assessment must name the claim revision it examined", r)
+c, r = assess(bk, "c-000000000000"); check(c == 400 and "not a revision" in r["error"], "an unknown claim revision is refused", r)
+c, r = assess(bk, k1); d = st(bk)
+check(c == 200 and r["event"]["about_current_revisions"] and not d["unassessed_at_current_revisions"]
+      and d["latest_assessment_at_current_revisions"]["claim_revision"] == k1, "assessed at claim v1: current", d)
+before = unassessed_ids()
+# metadata-only edit: the verdict stands
+c, r = reg("bridge", dict(B1, status="kernel-checked", lean=dict(B1["lean"], branch="lab/agree", namespace="Agree")), id=bk)
+d = st(bk); check(cr(bk) == k1 and not d["unassessed_at_current_revisions"], "a metadata-only edit keeps the verdict current", d)
+check(unassessed_ids() == before and bk not in before[0], "library_query and library_status agree (verdict current)")
+# 1. strengthen the statement, endpoints fixed
+c, r = reg("bridge", dict(B1, statement="Agreement is preserved on all systems."), id=bk)
+d = st(bk); k2 = cr(bk)
+check(k2 != k1 and d["unassessed_at_current_revisions"] and d["latest_assessment_at_current_revisions"] is None
+      and d["latest_assessment"]["claim_revision"] == k1, "a stronger statement leaves the bridge awaiting assessment; v1's verdict stays in history", d)
+u = unassessed_ids(); check(bk in u[0] and u[1] == u[2], "library_query and library_status agree (awaiting)", u)
+# late submission: read v2, v3 is published, then the v2 verdict arrives
+c, r = reg("bridge", dict(B1, statement="Agreement is preserved on all systems.",
+                          lean=dict(B1["lean"], revision="bridge-v2")), id=bk)
+k3 = cr(bk)
+d = st(bk); check(k3 != k2 and d["unassessed_at_current_revisions"] and d["latest_build"]["claim_revision"] == k1,
+                  "2. a new Lean revision leaves it awaiting; the latest build is of the old claim", d)
+c, r = assess(bk, k2)
+d = st(bk)
+check(c == 200 and r["event"]["claim_revision"] == k2 and r["event"]["about_current_revisions"] is False
+      and d["unassessed_at_current_revisions"] and d["latest_assessment"]["claim_revision"] == k2,
+      "3. a late verdict on the version read is kept as that version's, and v3 still awaits assessment", d)
+# a rebuild records compilation only
+call("/record_build", {"record": bk, "environment": {"commit": "bridge-v2", "build_id": "1.0.0+lean4.35.0"}, "result": "compiled", "participant_id": "t"})
+d = st(bk); check(d["unassessed_at_current_revisions"] and d["latest_build"]["claim_revision"] == k3,
+                  "a successful rebuild of v3 does not establish a verdict", d)
+c, r = assess(bk, k3)
+d = st(bk); u = unassessed_ids()
+check(c == 200 and not d["unassessed_at_current_revisions"] and d["latest_assessment_at_current_revisions"]["claim_revision"] == k3,
+      "a fresh judgment of v3 establishes the verdict", d)
+check(bk not in u[0] and u[1] == u[2], "library_query and library_status agree after reassessment", u)
+# obstructions: the translation class and the property are part of the claim
+OB = dict(B1, kind="obstruction", statement="No translation preserves agreement.",
+          obstruction={"translation_class": "maps commuting with refinement", "property": "preserves bisimilarity"})
+c, r = reg("bridge", OB); ob = r["id"]; ko = cr(ob); assess(ob, ko)
+c, r = reg("bridge", dict(OB, obstruction=dict(OB["obstruction"], translation_class="all maps")), id=ob)
+check(cr(ob) != ko and st(ob)["unassessed_at_current_revisions"], "widening an obstruction's translation class needs a new verdict")
+# existing records: a verdict carries forward only where the history establishes the claim and code it covered
+import json as _j
+def legacy(bid, edit_after):
+    p = root + f"/records/bridge/{bid}.json"; x = _j.load(open(p))
+    for e in x["events"]:
+        if e["type"] == "assessment":
+            e.pop("claim_revision", None); e["at"] = "2026-12-01T00:00:00Z"
+    for h in x["history"]:
+        h.pop("claim_revision", None); h["at"] = "2026-11-30T00:00:00Z"
+    if edit_after:
+        x["history"].append({"at": "2026-12-02T00:00:00Z", "by": "x", "principal": "x", "action": "update"})
+    open(p, "w").write(_j.dumps(x))
+c, r = reg("bridge", dict(B1, statement="Legacy A.")); la = r["id"]; assess(la, cr(la)); legacy(la, False)
+c, r = reg("bridge", dict(B1, statement="Legacy B.")); lb_ = r["id"]; assess(lb_, cr(lb_)); legacy(lb_, True)
+check(not st(la)["unassessed_at_current_revisions"], "legacy verdict, no edit since: carried forward")
+check(st(lb_)["unassessed_at_current_revisions"] and st(lb_)["latest_assessment"]["claim_revision"] is None,
+      "legacy verdict with an edit after it: not carried forward (unknown which claim it covered)")
 c, r = reg("question", {"question": "Is the observation map an attribution?", "concerns": ["FRM-0001"]}); check(c == 200, "question")
 c, r = call("/export", {}); check(c == 200 and not any("bisimulation between two systems is a relation that is itself" in f["content"] and "CARD-0001" not in f["path"] for f in r["files"]), "export carries no source text (except the declared quotation's card)")
 check(any(f["path"] == "library/registry/index.json" for f in r["files"]), "export index")

@@ -433,13 +433,15 @@ def _register(typ, rec, part, rid, c, bnd):
             old = load(rid, typ)
         clean = VALIDATE[typ](rec, c, old)
         rid = rid or next_id(typ)
+        entry = {"at": now(), "by": part, "principal": c["principal"], "commission": bnd["commission"],
+                 "action": "update" if old else "create"}
+        if typ == "bridge":
+            entry["claim_revision"] = claim_revision(clean)
         out = dict(clean, id=rid, type=typ, added_by=(old or {}).get("added_by", part),
                    added_by_commission=(old or {}).get("added_by_commission", None if old else bnd["commission"]),
                    added_principal=(old or {}).get("added_principal", c["principal"]),
                    created_at=(old or {}).get("created_at", now()), updated_at=now(),
-                   history=((old or {}).get("history", []) + [{"at": now(), "by": part, "principal": c["principal"],
-                                                               "commission": bnd["commission"],
-                                                               "action": "update" if old else "create"}])[-50:])
+                   history=((old or {}).get("history", []) + [entry])[-50:])
         atomic(rpath(rid), out)
         journal({"op": "register", "type": typ, "id": rid, "by": part, "principal": c["principal"],
                  "action": "update" if old else "create"})
@@ -508,12 +510,20 @@ def assessment(r, part, c, bnd):
     revs = r.get("endpoint_revisions")
     if not (isinstance(revs, list) and len(revs) == 2):
         raise Bad("endpoint_revisions: the exact revisions of both endpoints this judgment is about")
+    cur_claim = claim_revision(br)
+    examined = r.get("claim_revision")
+    if not isinstance(examined, str) or not examined:
+        raise Bad(f"claim_revision: the bridge claim and implementation you examined, as library_query shows it "
+                  f"(derived.claim_revision; {bid} is now at {cur_claim}). A verdict belongs to the version you read")
+    if examined not in known_claim_revisions(br):
+        raise Bad(f"claim_revision: {examined!r} is not a revision {bid} has had (now {cur_claim})")
     ev = {"type": "assessment", "at": now(), "by": part, "commission": bnd["commission"], "principal": c["principal"],
-          "endpoint_revisions": revs,
+          "endpoint_revisions": revs, "claim_revision": examined,
           "judgment": enum(r, "judgment", ("survived", "narrowed", "strengthened", "failed")),
           "evidence": s(r, "evidence", 12000), "evidence_lean": strs(r, "evidence_lean", 40, 400),
           "scope_change": s(r, "scope_change", 4000, r.get("judgment") in ("narrowed", "strengthened"))}
-    ev["about_current_revisions"] = [rev_key(x) for x in revs] == current_keys(br)
+    ev["about_current_claim"] = examined == cur_claim
+    ev["about_current_revisions"] = [rev_key(x) for x in revs] == current_keys(br) and ev["about_current_claim"]
     if ev["judgment"] in ("survived", "narrowed", "strengthened") and not ev["evidence_lean"]:
         raise Bad("cite the proof: evidence_lean lists the Lean path and theorem(s) supporting the judgment")
     br["events"].append(ev)
@@ -549,6 +559,7 @@ def record_build(b):
         raise Bad("environment must give the exact commit and build")
     ev = {"type": "build", "at": now(), "principal": c["principal"], "requested_by": b.get("participant_id"),
           "commission": b.get("commission"),
+          "claim_revision": claim_revision(rec) if rec["type"] == "bridge" else None,
           "result": enum(b, "result", ("compiled", "failed")), "environment": env,
           "pinned_endpoints": rec.get("endpoints"), "path": rec["lean"]["path"],
           "job": b.get("job"), "diagnostics": (b.get("diagnostics") or "")[:4000]}
@@ -574,24 +585,58 @@ def current_keys(br):
     return [rev_key(e.get("revision")) for e in br.get("endpoints", [])]
 
 
+CLAIM_FIELDS = ("kind", "statement", "obstruction")              # what the bridge claims
+IMPLEMENTATION_FIELDS = ("path", "revision", "main_theorems")     # the Lean that claims to establish it
+
+
+def claim_revision(br):
+    """Identity of what an assessment judges: the bridge's claim (kind, statement and, for an obstruction, the
+    translation class and property) and its implementation (Lean path, revision, main theorems). Endpoints are
+    pinned separately. Routine metadata (status, build, branch, namespace) is outside it."""
+    lean = br.get("lean") or {}
+    x = {"claim": {k: br.get(k) for k in CLAIM_FIELDS}, "lean": {k: lean.get(k) for k in IMPLEMENTATION_FIELDS}}
+    return "c-" + hashlib.sha256(canon(x).encode()).hexdigest()[:12]
+
+
+def known_claim_revisions(br):
+    return {h["claim_revision"] for h in br.get("history", []) if h.get("claim_revision")} | {claim_revision(br)}
+
+
+def assessed_claim(br, e):
+    """The claim revision an assessment judged. Assessments made before claim revisions were recorded are carried
+    forward only where the history establishes it: no edit to the bridge at or after the assessment, so the claim
+    and code then are the claim and code now. Otherwise unknown (None), and the assessment doesn't count as current."""
+    if e.get("claim_revision"):
+        return e["claim_revision"]
+    if any(h.get("at", "") >= e.get("at", "") for h in br.get("history", []) if h.get("action") == "update"):
+        return None
+    return claim_revision(br)
+
+
 def bridge_state(br):
     """An assessment counts for the bridge's current state only if it is about exactly the current pinned
     endpoint revisions; a build counts only if it was made with those pins. Event order alone is not enough:
     an assessment of revision A must not clear the 'unassessed' flag for a later build at revision B."""
     ev = br.get("events", [])   # append-only: list order is event order
     cur = current_keys(br)
+    claim = claim_revision(br)
     is_cur_build = lambda e: e["type"] == "build" and (
-        e.get("pinned_endpoints") is None or [rev_key(x.get("revision")) for x in e["pinned_endpoints"]] == cur)
-    is_cur_assess = lambda e: e["type"] == "assessment" and [rev_key(x) for x in e.get("endpoint_revisions", [])] == cur
+        e.get("pinned_endpoints") is None or [rev_key(x.get("revision")) for x in e["pinned_endpoints"]] == cur) and (
+        e.get("claim_revision") in (None, claim))
+    is_cur_assess = lambda e: e["type"] == "assessment" and [rev_key(x) for x in e.get("endpoint_revisions", [])] == cur \
+        and assessed_claim(br, e) == claim
     ib = max([i for i, e in enumerate(ev) if e["type"] == "build"], default=None)
     icb = max([i for i, e in enumerate(ev) if is_cur_build(e)], default=None)
     ia = max([i for i, e in enumerate(ev) if e["type"] == "assessment"], default=None)
     ica = max([i for i, e in enumerate(ev) if is_cur_assess(e)], default=None)
     lb, la, lca = (ev[ib] if ib is not None else None), (ev[ia] if ia is not None else None), \
         (ev[ica] if ica is not None else None)
-    pick = lambda e: e and {k: e[k] for k in ("at", "judgment", "by", "endpoint_revisions")}
-    unassessed = bool(lb) and (ica is None or (icb is not None and ica < icb))
-    return {"latest_build": lb and {k: lb[k] for k in ("at", "result", "environment")},
+    pick = lambda e: e and dict({k: e[k] for k in ("at", "judgment", "by", "endpoint_revisions")},
+                                claim_revision=assessed_claim(br, e))
+    # awaiting assessment: built (at any revision) or assessed before, but nothing judges the current claim and pins
+    unassessed = (bool(lb) or ia is not None) and (ica is None or (icb is not None and ica < icb))
+    return {"claim_revision": claim,
+            "latest_build": lb and {k: lb.get(k) for k in ("at", "result", "environment", "claim_revision")},
             "latest_assessment": pick(la),
             "latest_assessment_at_current_revisions": pick(lca),
             "stale_assessments": sum(1 for e in ev if e["type"] == "assessment" and not is_cur_assess(e)),
