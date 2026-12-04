@@ -60,9 +60,9 @@ ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 REQ_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 VERSION_RE = re.compile(r"^(?:\d+\.\d+\.\d+|exp:[0-9a-f]{7,40}|archive:sha256:[0-9a-f]{64}|Gen\d+|[K-N](?:-r\d+)?)$")
 BOOK_RE = re.compile(r"^(?:[IVX]{1,6}|[A-Za-z][A-Za-z0-9 ._-]{0,39})$")
-CONCEPT_RE = re.compile(r"^[^\W_][\w .-]{0,59}$", re.UNICODE)
+CONCEPT_RE = re.compile(r"^[^\W_][\w .–-]{0,59}$", re.UNICODE)
 SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|(?:CE|RR)-?\d{2,3})(?![\w-])", re.I)
-DECL_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_'.!?₀-₉]*$")
+DECL_RE = re.compile(r"[^\W\d][\w'.!?′\u0300-\u036f]*")
 PLURAL = {"hypothesis": "Hypotheses", "opportunity": "Opportunities"}
 TZ = os.environ.get("CASCADE_RESEARCH_TZ", "America/New_York")   # record dates are the Owner's calendar dates
 LOCK = threading.Lock()
@@ -204,7 +204,7 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
             add(f"{f} must be a list of short labels" + (" (lowercase)" if f == "concepts" else ""))
     lean = fm.get("lean") or []
     if not isinstance(lean, list) or not all(isinstance(x, dict) and isinstance(x.get("decl"), str)
-                                             and DECL_RE.match(x["decl"]) and isinstance(x.get("build"), str)
+                                             and DECL_RE.fullmatch(x["decl"]) and isinstance(x.get("build"), str)
                                              and x["build"].strip() for x in lean):
         add("lean must be a list of {decl: Name, build: <commit, tag or build id>}")
     hist = fm.get("historical")
@@ -394,7 +394,7 @@ def flag(fm, active):
 
 def normalize_text(s):
     """Accent-insensitive human search; declaration matching remains exact-name based."""
-    return "".join(ch for ch in unicodedata.normalize("NFKD", s.casefold()) if not unicodedata.combining(ch))
+    return "".join(ch for ch in unicodedata.normalize("NFKD", s.casefold().replace("–", "-")) if not unicodedata.combining(ch))
 
 
 def source_commissions(text):

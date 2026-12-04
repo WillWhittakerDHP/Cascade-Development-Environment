@@ -20,6 +20,8 @@ with tempfile.TemporaryDirectory() as tmp:
     service.git("push", "-q", "origin", "HEAD:refs/heads/" + service.BRANCH)
     item = {"kind": "note", "title": "Fixture", "origin": "fixture", "claim": "Synthetic test.",
             "date": "2026-12-04", "concepts": ["Fréchet"]}
+    decl = "B3A08.Critic.Correlated.Γ_not_splits_g₁"
+    item.update(lean=[{"decl": decl, "build": "fixture"}], concepts=["Fréchet", "Pnueli–Shalev"])
     items = [{**item, "relations": [{"supports": "2026-12-04-fixture-2"}]}, item]
     batch = {"principal": "fixture", "request_id": "fixture-batch-one", "records": items}
     start = service.head()
@@ -27,7 +29,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not preview["committed"] and preview["ids"] == ["2026-12-04-fixture", "2026-12-04-fixture-2"]
     assert service.head() == start and not list((service.REPO / service.RECS).glob("*.md"))
     submit = {**batch, "dry_run": False}
-    for bad in ([item, {**item, "kind": "finding", "grade": "formal"}], [item, {**item, "principal": "other"}],
+    for bad in ([item, {**item, "kind": "finding", "grade": "formal", "lean": []}], [item, {**item, "principal": "other"}],
                 [item, {**item, "relations": [{"supports": "missing"}]}], [], [item] * 51):
         try:
             service.create_batch({**submit, "records": bad})
@@ -40,6 +42,9 @@ with tempfile.TemporaryDirectory() as tmp:
     assert saved["push"]["pushed"] and saved["ids"] == preview["ids"] and saved["commit"] == service.head()
     assert service.git("rev-list", "--count", start + "..HEAD").stdout.strip() == "1"
     assert len(service.search({"concept": "Frechet"})["results"]) == 2
+    assert len(service.search({"concept": "Pnueli-Shalev"})["results"]) == 2
+    assert service.search({"query": decl})["results"][0]["matched_lean"] == [decl]
+    assert service.get({"id": saved["ids"][0], "section": "sources"})["lean"][0]["decl"] == decl
     assert service.git("rev-parse", "origin/" + service.BRANCH).stdout.strip() == saved["commit"]
     assert service.create_batch(submit)["replayed"]
     # The Git transaction succeeded but its completion journal was lost.

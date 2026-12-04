@@ -44,6 +44,11 @@ with tempfile.TemporaryDirectory(prefix="exp-source-") as tmp:
     window = I.source_read(rel, source=pin, start_line=2, end_line=3)
     assert window["from_line"] == 2 and window["to_line"] == 3 and "theorem" in window["text"]
     assert window["sha256"] == result["sha256"]
+    for prefix in ("", "COMMISSIONS", "COMMISSIONS/B3-A08/state/", rel):
+        listing = I.source_list(prefix, source=pin)
+        assert listing["files"] == [rel] and listing["count"] == 1, listing
+    assert I.source_list(rel, source=pin, limit=0)["count"] == 1
+    assert I.source_list(str(private.parent.relative_to(root)), source=pin)["files"] == []
     for path, source in [(rel, "exp:HEAD"), (rel, "exp:" + "0"*40),
                          (str(private.relative_to(root)), pin),
                          (str(symlink.relative_to(root)), pin),

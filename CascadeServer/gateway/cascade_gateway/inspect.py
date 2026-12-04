@@ -22,6 +22,8 @@ GITHUB_CASCADE = "https://github.com/WillWhittakerDHP/Cascade/blob"
 # ------------------------------------------------------------------------------------------- builds
 
 def resolve_build(build: str | None = None, release: str | None = None):
+    if (build or "").startswith(("exp:", A.PREFIX)):
+        raise C.GatewayError("use inspect_experimental(workspace, source, path, name) for a pinned source; build selects a foundation")
     name = build or C.ordinary_build_name(release)
     ident = C.foundation_identity(name)
     if ident["status"] != "verified-build":
@@ -292,6 +294,8 @@ def archive_files(source):
 
 
 def source_list(path="", release=None, source=None, limit=500):
+    if source and source.startswith("exp:"):
+        return experimental_source_list(path, source, limit)
     if source and source.startswith(A.PREFIX):
         _, names = archive_files(source)
         matches = sorted(n for n in names if n.startswith(path))
@@ -304,33 +308,67 @@ def source_list(path="", release=None, source=None, limit=500):
             "count": len(names)}
 
 
+def allowed_experimental_file(rel):
+    parts = rel.split("/")
+    return (len(parts) >= 3 and
+            ((parts[0] == "COMMISSIONS" and re.fullmatch(r"B\d{1,2}-[AB]\d{2,3}", parts[1])) or
+             (parts[0] == "RECOVERIES" and re.fullmatch(r"RR-\d{2,3}", parts[1]))) and
+            all(p and not p.startswith(".") and p.upper() not in {"INPUTS", "CASE_BANK", "CASEBANK"} for p in parts) and
+            (rel.endswith(".lean") or parts[-1] in {"README.md", "REVIEW.md", "CRITIC.md",
+                                                    "SOURCE_BOUND_VERIFICATION.json", "FOUNDATION_LOCK.md"}))
+
+
 def experimental_path(path):
     rel = _clean(path)
-    parts = Path(rel).parts
-    if (len(parts) < 3 or not ((parts[0] == "COMMISSIONS" and re.fullmatch(r"B\d{1,2}-[AB]\d{2,3}", parts[1]))
-                                   or (parts[0] == "RECOVERIES" and re.fullmatch(r"RR-\d{2,3}", parts[1]))) or
-            any(p.startswith(".") or p.upper() in {"INPUTS", "CASE_BANK", "CASEBANK"} for p in parts) or
-            (not rel.endswith(".lean") and parts[-1] not in {"README.md", "REVIEW.md", "CRITIC.md",
-                                                             "SOURCE_BOUND_VERIFICATION.json", "FOUNDATION_LOCK.md"})):
-        raise C.GatewayError("experimental source access is limited to commission Lean, review, brief and verification files")
+    if not allowed_experimental_file(rel):
+        raise C.GatewayError("experimental source access is limited to commission or recovery Lean, review, brief and verification files")
     return rel
 
 
-def pinned_git(source, rel):
-    commit = source.removeprefix("exp:")
-    if source != "exp:" + commit or not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise C.GatewayError("experimental source requires exp:<full 40-character commit>")
-    url = f"https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/{commit}/{rel}"
-    env = {"PATH": "/usr/bin:/bin", "HOME": str(C.STATE), "GIT_NO_REPLACE_OBJECTS": "1", "GIT_NO_LAZY_FETCH": "1"}
-    # apply.sh fetches every development branch here. Ordinary workspaces may have no mirror,
-    # or a mirror that predates the historical branch. Neither lookup follows a moving ref.
-    stores = [C.MIRROR, C.REPO_SNAPSHOT / ".git"]
+def experimental_source_list(path, source, limit):
+    rel = _clean(path).rstrip("/")
+    if rel and rel.split("/")[0] not in {"COMMISSIONS", "RECOVERIES"}:
+        raise C.GatewayError("experimental source trees are under COMMISSIONS/ or RECOVERIES/")
+    commit, _, git = pinned_git(source, rel, link_kind="tree")
+    entries = git("ls-tree", "-rz", commit, "--", *([rel] if rel else ["COMMISSIONS", "RECOVERIES"]))
+    names = []
+    for entry in entries.split(b"\0"):
+        if entry.startswith((b"100644 blob ", b"100755 blob ")):
+            try:
+                name = entry.split(b"\t", 1)[1].decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+            if allowed_experimental_file(name):
+                names.append(name)
+    names.sort()
+    return {"source": source, "release": None, "files": names[:limit], "count": len(names)}
+
+
+def source_git_stores(commit):
+    yield C.MIRROR
+    yield C.REPO_SNAPSHOT / ".git"
     marker = C.STATE / "published" / (commit + ".json")
     if marker.is_file():
         ws = json.loads(marker.read_text())["workspace"]
         C.check_ws_id(ws)
-        stores.append(C.ws_gitdir(ws))
-    for db in stores:
+        yield C.ws_gitdir(ws)
+    # A workspace can fetch an original return that arrived after deployment.
+    # Its starting commit came from the development repository; its private
+    # Git database survives retirement. Unpublished workspace edits are excluded.
+    for entry in (C.STATE / "workspaces").glob("*.json"):
+        meta = json.loads(entry.read_text())
+        if meta.get("kind", "research") == "research" and meta.get("head_at_creation") == commit:
+            C.check_ws_id(entry.stem)
+            yield C.ws_gitdir(entry.stem)
+
+
+def pinned_git(source, rel, link_kind="blob"):
+    commit = source.removeprefix("exp:")
+    if source != "exp:" + commit or not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise C.GatewayError("experimental source requires exp:<full 40-character commit>")
+    url = f"https://github.com/WillWhittakerDHP/Cascade-Development-Environment/{link_kind}/{commit}/{rel}"
+    env = {"PATH": "/usr/bin:/bin", "HOME": str(C.STATE), "GIT_NO_REPLACE_OBJECTS": "1", "GIT_NO_LAZY_FETCH": "1"}
+    for db in source_git_stores(commit):
         argv = ["git", f"--git-dir={db}", "-c", "core.hooksPath=/dev/null", "--literal-pathspecs"]
         result = subprocess.run([*argv, "cat-file", "-t", commit], env=env, capture_output=True, timeout=15)
         if result.returncode == 0 and result.stdout.strip() == b"commit":
