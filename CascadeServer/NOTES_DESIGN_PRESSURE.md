@@ -314,7 +314,7 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 
 **V-4. Cost, and the server's sandbox.** [V]/[S] TIME
 - Toy project (Init only, ~58.5k declarations): `lake check` 115 s, `--paranoid` 417 s in this container. Cascade imports Mathlib: [S] tens of minutes and much more memory; must be measured on the server before it is a gate.
-- [S] `lake check` runs its own `bwrap` (needs unprivileged user namespaces or setuid). Inside our workspace jobs (bwrap, capabilities dropped, `no_new_privs`) setuid cannot work and nested namespaces may not. Option: build and `leanexport` inside the job, then `lake check --from-export` in a separate no-network job. To test.
+- ~~[S] `lake check` runs its own `bwrap` … nested namespaces may not.~~ **Refuted [V] (4 Dec, 15:45 UTC):** a probe in a real workspace job (`eng-native-check`, `python_script`; `NoNewPrivs=1`, `CapEff=0`) started bwrap with a new user namespace, with `--unshare-all`, and with fresh `/proc` and `/dev`: all rc 0 (the host allows user namespaces through the `cascade-bwrap` AppArmor profile, and nesting works under it). Not yet run: a full `lake check` through `cascade-job run … lake check` (the `lake` tool refuses `check`; see V-8).
 
 **V-5. Comparator config** (`lake help comparator`, 4.35.0): `challenge_module`, `solution_module`, `theorem_names`, `permitted_axioms` required; `definition_names` (definition holes), `external_kernels` optional. Choosing what goes in a challenge is research/Owner work, not engineering.
 
@@ -322,9 +322,35 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - **Observed:** the reverted exemption passes five planted lookalikes in which `#eval` and the kernel disagree (lying `_impl`, lying kernel value, permuted indices, tampered tag read, a pair on a one-constructor type where Lean's source says a tag read is wrong).
 - **Remedy (prototype, `proposals/ctoridx-audit/`):** rebuild the pair with `mkCtorIdx`'s construction and conditions and require equality; 6 lookalikes rejected, genuine pairs (7 shapes) and Lean's own generator pass. Fails closed if Lean changes the generator.
 
+**V-7. Measured on the server: `lake check` and `--paranoid` on Cascade 1.0.0 (`1.0.0+lean4.35.0`).** [V] TIME
+- Harness: `proposals/native-check/measure.sh` (overlay of the build's project, so the shared store is never written; own unit as `cascade-lean`, no network, Nice 10, MemoryMax 9G, CPUQuota 500%; outside the research slice).
+- **Standard:** exit 0; "Lean default kernel accepts the solution"; axioms `propext, Quot.sound, Classical.choice` (the same three Audit.lean reports). **543 s** wall, largest single process 1.76 GiB, unit peak 5.3 GiB counting page cache. Wrote nothing to the project (upper layer 4 KB); the export lives in its own sandbox.
+- **Paranoid** (15:43-16:00 UTC): Lean's paranoid kernel accepts; `lean4lean` accepts (234,468 declarations; slowest single theorems 20-30 s, `Form.Joint*`); then **`nanoda` was OOM-killed at the unit's 9 GiB cap** (`Result=oom-kill`; anonymous memory 9.5 GiB at the last sample). So `--paranoid` on Cascade needs more than 9 GiB: on this 11 GiB host only alone, with the cap raised and swap, or on a larger host. Not yet completed. (An earlier note here said it was still running at 16:42; that was a log that had stopped.)
+- **Candidate 1.0.1-rc.2 (Cascade PR #2, `7ed9215`, Lean 4.36.0), 17:09-17:21 UTC** (`proposals/native-check/candidate.sh`: clone at the commit, Mathlib from the 4.36 shelf by overlay, offline): `lake build` 3852/3852 jobs, 292 s, Audit as on the Mac (31,691 constants on the three axioms; 264 ctorIdx declarations admitted); **`lake check` exit 0, "Lean default kernel accepts the solution", axioms `propext, Quot.sound, Classical.choice`, 407 s**, largest process 4.3 GiB, unit peak 6.7 GiB with page cache. The export is the server's own, made from the commit; the Mac's export was not used.
+- Consequence for 1c/1d: standard `lake check` is cheap enough for every new build (step 50) and on request; `--paranoid` is adoption evidence run alone, as an ops operation, not a research tool.
+
+**V-8. The `lake` tool can't reach `check` or `comparator`.** [V] info
+- `op_lake` allows `build, env, query, lean, check-build, print-paths`. Good while costs are unmeasured; a verify tool (1c) is the way in, not widening `lake`.
+
+**S-7. e2e put tokens on curl's command line.** [V] BLOCKS (fixed in #133)
+- `ps` on the host showed `t9cb170cd`'s secret during e2e (4 Dec), as it had `te6c0d66b`'s. #133 passes tokens as root-only header files. Revoke `t9cb170cd` once #133 is deployed (e2e makes a fresh one).
+
+**P-10. Two lead-engineer sessions ran at once (4 Dec, 13:38-13:57 UTC).** [V] TIME
+- Both deployed or prepared under the name `lead-engineer`; one fixed an e2e probe the other had just fixed (#132). The deploy lock kept them from colliding; the deploy log couldn't say which was which. `ops_deploy` (#133) logs the connection's own name.
+
 **E-1. e2e can be broken by a concurrent deploy, and couldn't say so.** [V] TIME
 - **Observed:** another agent's step 67 restarted the gateway mid-e2e (12:55). e2e always exited 0.
-- **Remedy:** exit status fixed in #128. Open: have e2e take the deploy lock (shared) so a deploy waits, or apply.sh refuse while e2e runs.
+- **Remedy:** exit status fixed in #128. **Lock: #133** (e2e holds the deploy lock for its whole run; apply.sh refuses meanwhile and says why).
+
+## The Mac and Drive (item 0, from 4 December, ~14:50 UTC)
+
+**M-1. What still sends agents to the Mac or Drive (item 0c inventory).** [V] TIME
+- *Specialists (`.claude/agents/`) and the phase skills:* nothing. No Mac, Drive, SSH or local-file steps.
+- *`ledger/README.md`, "Where the material lives" and "Bringing the material into a session":* tells sessions to read the companion, a snapshot and `CURRENT_HEAD.txt` from the Drive store. Stale since the server's bank became authoritative. Corrected in this PR (the server is the bank; Drive is an archive; `CURRENT_HEAD.txt` retired).
+- *`Lessons/README.md`:* `ssh cascade-lab cascade-lessons …`. The Owner's `lesson_invite`/`lesson_feedback` tools do the same over MCP. Corrected in this PR.
+- *Connect codes:* the approval page and README say "on your Mac: `ssh cascade-lab cascade-admin connect-code`". Still true after #133: approving a new connection needs a code from the server. Option [W]: an `ops_connect_code` tool (never `--owner` or `--ops`), so an ops connection can issue codes for research connections.
+- *Drive store, top level (read-only listing, 16:30 UTC):* `SUPERSEDED_CURRENT_HEAD_2026-12-03.txt` (retired); `WRITER_RECORD_2026-12-03_research-server.txt`; snapshots `CascadeBank_Ledger_REAL_2026-12-01_1b2a495d0637.json` and `…_2026-12-03_addf3aa76299.json` (both behind the live head `d3710eff`, 25 events); `Cascade_Gen9_Case_Bank_Companion.zip` (the frozen companion, still the archive's original); folders `B3-A12 protected session` and `Register originals (CL-05, 2026-12-02)` (`RESEARCH/MIGRATION.md` cites the latter as the originals). [W] Mark the two snapshots and the writer record superseded the way the head file was (description + read-only); keep the companion and the two folders as archive.
+- *Historical:* ~40 research records cite "Gen 9 folder (read-only source on the Owner's Mac)" as provenance, and CL-03/CL-04 closeouts mention the Mac ledger. That is history: leave it.
 
 ---
 
@@ -338,3 +364,4 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - 2026-12-04 ~07:00 UTC. Third lead-engineer session. Mac offline (deploy still pending). Toolchain survey: T-1 to T-6. Lean 4.60.0 not found upstream.
 - 2026-12-04 ~07:10–07:40 UTC. Native checking tested on both registered toolchains (scratch container): V-1 to V-5.
 - 2026-12-04 12:50–13:20 UTC. Deployed e3af23a; e2e collision with the Lessons agent (E-1); reconcile 197 → 267/277 with #130; ctorIdx lookalike controls (V-6).
+- 2026-12-04 13:35–16:45 UTC. Fourth lead-engineer session. Parallel session observed (P-10); e2e token on argv (S-7). Measured `lake check` and `--paranoid` on the server (V-7); nested bwrap works in jobs (V-4 refuted). Item 0: #133 (ops through the gateway, E-1 lock), #136 (release workspaces); Mac/Drive inventory (M-1).
