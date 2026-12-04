@@ -61,6 +61,7 @@ class Unbound(C.Forbidden):
     pass
 
 
+REQ_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$")   # request ids: 6-64 of [A-Za-z0-9._-]
 CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|CE-?(\d{2,3}))$")   # as the memory service: B3-A14 (B3-A-14), CE-01
 
 

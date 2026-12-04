@@ -105,9 +105,9 @@ ok(not call("/settle", {"id": q["id"], "state": "withdrawn", "reason": "x", "set
 r = call("/settle", {"id": q["id"], "state": "withdrawn", "reason": "x", "settled_by": f["id"], "commission": "B3-A14",
                      "participant_id": "critic-1"})
 ok(not r["ok"] and "specialists don't settle" in r["error"], "a specialist can't settle", r)
-r = call("/settle", {"id": q["id"], "state": "settled", "reason": "answered", "settled_by": f["id"],
+r = call("/settle", {"id": q["id"], "state": "withdrawn", "reason": "answered elsewhere", "settled_by": f["id"],
                      "commission": "B3-A14", "participant_id": "lead"})
-ok(r["ok"], "the lead settles", r)
+ok(r["ok"], "the lead changes the state (settling itself is gated: resolution_test.py)", r)
 r = call("/settle", {"id": q["id"], "state": "open", "reason": "doubt", "commission": "B3-A14", "participant_id": "critic-1"})
 ok(not r["ok"], "a specialist can't reopen either", r)
 mg = rec("Migrated entry", commission="B3-A14", participant_id="lead", migrated=True)
