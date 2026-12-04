@@ -476,6 +476,7 @@ def assessment(r, part, c):
           "judgment": enum(r, "judgment", ("survived", "narrowed", "strengthened", "failed")),
           "evidence": s(r, "evidence", 12000), "evidence_lean": strs(r, "evidence_lean", 40, 400),
           "scope_change": s(r, "scope_change", 4000, r.get("judgment") in ("narrowed", "strengthened"))}
+    ev["about_current_revisions"] = [rev_key(x) for x in revs] == current_keys(br)
     if ev["judgment"] in ("survived", "narrowed", "strengthened") and not ev["evidence_lean"]:
         raise Bad("cite the proof: evidence_lean lists the Lean path and theorem(s) supporting the judgment")
     br["events"].append(ev)
@@ -523,14 +524,40 @@ def record_build(b):
 
 # ------------------------------------------------------------------------------------------- derived state
 
+def rev_key(r):
+    """Identity of an endpoint revision for comparison: a commit string, or for a CASCADE endpoint
+    (math_version, commit). Extra descriptive keys (tag, foundation) do not change identity."""
+    if isinstance(r, dict):
+        return ("cascade", str(r.get("math_version")), str(r.get("commit")))
+    return ("commit", str(r))
+
+
+def current_keys(br):
+    return [rev_key(e.get("revision")) for e in br.get("endpoints", [])]
+
+
 def bridge_state(br):
+    """An assessment counts for the bridge's current state only if it is about exactly the current pinned
+    endpoint revisions; a build counts only if it was made with those pins. Event order alone is not enough:
+    an assessment of revision A must not clear the 'unassessed' flag for a later build at revision B."""
     ev = br.get("events", [])   # append-only: list order is event order
+    cur = current_keys(br)
+    is_cur_build = lambda e: e["type"] == "build" and (
+        e.get("pinned_endpoints") is None or [rev_key(x.get("revision")) for x in e["pinned_endpoints"]] == cur)
+    is_cur_assess = lambda e: e["type"] == "assessment" and [rev_key(x) for x in e.get("endpoint_revisions", [])] == cur
     ib = max([i for i, e in enumerate(ev) if e["type"] == "build"], default=None)
+    icb = max([i for i, e in enumerate(ev) if is_cur_build(e)], default=None)
     ia = max([i for i, e in enumerate(ev) if e["type"] == "assessment"], default=None)
-    lb, la = (ev[ib] if ib is not None else None), (ev[ia] if ia is not None else None)
+    ica = max([i for i, e in enumerate(ev) if is_cur_assess(e)], default=None)
+    lb, la, lca = (ev[ib] if ib is not None else None), (ev[ia] if ia is not None else None), \
+        (ev[ica] if ica is not None else None)
+    pick = lambda e: e and {k: e[k] for k in ("at", "judgment", "by", "endpoint_revisions")}
+    unassessed = bool(lb) and (ica is None or (icb is not None and ica < icb))
     return {"latest_build": lb and {k: lb[k] for k in ("at", "result", "environment")},
-            "latest_assessment": la and {k: la[k] for k in ("at", "judgment", "by", "endpoint_revisions")},
-            "unassessed_at_current_revisions": bool(lb and (la is None or ia < ib))}
+            "latest_assessment": pick(la),
+            "latest_assessment_at_current_revisions": pick(lca),
+            "stale_assessments": sum(1 for e in ev if e["type"] == "assessment" and not is_cur_assess(e)),
+            "unassessed_at_current_revisions": unassessed}
 
 
 def review_state(f):
