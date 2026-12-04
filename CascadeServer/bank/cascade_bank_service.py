@@ -214,7 +214,8 @@ def seal(body):
 def draw_id(body, k="request_id"):
     v = body.get(k, "")
     if not isinstance(v, str) or not ID_RE.match(v):
-        raise Bad(f"{k}: the draw's request id, 6-64 of [A-Za-z0-9._-] (got {v!r:.100})")
+        raise Bad(f"{k}: the draw's request id, 6-64 characters of [A-Za-z0-9._-], starting with a letter or digit "
+                  f"(got {v!r:.100})")
     return v
 
 
@@ -305,7 +306,8 @@ def exposure(body):
 def close(body):
     batch, outcome, part = body.get("batch", ""), body.get("outcome", ""), body.get("participant_id", "")
     if not ID_RE.match(batch):
-        raise Bad(f"batch must be the draw's request id: 6-64 of [A-Za-z0-9._-] (got {batch!r:.100})")
+        raise Bad(f"batch must be the draw's request id: 6-64 characters of [A-Za-z0-9._-], starting with a letter or "
+                  f"digit (got {batch!r:.100})")
     if not NAME_RE.match(part or ""):
         raise Bad(f"participant_id: 1-80 characters, starting with a letter or digit, then letters, digits, spaces "
                   f"or . _ : / - (got {part!r:.100})")

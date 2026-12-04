@@ -716,7 +716,8 @@ def slugify(s):
 def idempotent(op, b, fn):
     rid = b.get("request_id", "")
     if not REQ_RE.match(rid or ""):
-        raise Bad("request_id must be 6-64 characters [A-Za-z0-9._-]")
+        raise Bad("request_id must be 6-64 characters of [A-Za-z0-9._-], starting with a letter or digit "
+                  f"(got {str(rid)[:80]!r})")
     params = {k: v for k, v in b.items() if k not in ("request_id", "principal")}
     fp = hashlib.sha256(canon({"op": op, **params}).encode()).hexdigest()
     REQ.mkdir(exist_ok=True)
@@ -1353,7 +1354,8 @@ def return_file(b):
     text = _text(b, "text", 200000)
     rq = b.get("report_request_id")
     if not isinstance(rq, str) or not REQ_RE.match(rq):
-        raise Bad("report_request_id: the request id of the work being reported, 6-64 characters [A-Za-z0-9._-]")
+        raise Bad("report_request_id: the request id of the work being reported, 6-64 characters of [A-Za-z0-9._-], "
+                  "starting with a letter or digit")
 
     def run():
         c = _cload(cid); _writable(c, "return"); part = _participant(c, b)

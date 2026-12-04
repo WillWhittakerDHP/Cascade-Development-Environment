@@ -388,7 +388,7 @@ def idempotent(rid, params, fn):
     if rid is None:
         return fn()
     if not RID_RE.match(rid):
-        raise Bad("request_id must be 6-64 characters [A-Za-z0-9._-]")
+        raise Bad("request_id must be 6-64 characters of [A-Za-z0-9._-], starting with a letter or digit")
     fp = hashlib.sha256(canon(params).encode()).hexdigest()
     REQ.mkdir(exist_ok=True)
     rf = REQ / f"{rid}.json"
