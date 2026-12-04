@@ -11,6 +11,8 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, ~07
 - Workspaces: 13 listed, 10 active, every one pinned to `1.0.0+lean4.35.0-9c03b66968fedf4a`; all `commission: null` (made before binding).
 - Doc fix: the header's "#79 still open" is stale; #79 is merged and live (06:22 deploy).
 
+- **Correction (Owner, 07:05 UTC):** the subject is Lean's checking commands (`lake check`, `--paranoid`, `lake comparator`), and the 4.36 audit flag; not a release called 4.60. Findings in notes V-1 to V-5.
+
 ## Toolchains: how the server handles them today
 - **Registry.** `VERSIONS.json`: `toolchains` (elan selector + Lean commit), `cascade.builds` (release, toolchain, `mathlib_rev`, adaptation, a hand-set `status`), and each release's ordered `builds` list. `scripts/cascade_versions.py` `ordinary_build()` takes the **first listed build whose registry status is `verified`**; no fallback.
 - **Registering a build:** add the toolchain and the build to `VERSIONS.json` and list it under the release (PR, merge). Deploy then: step 40 installs every registered toolchain and refuses a commit mismatch; 45 builds Lean Beam v0.2.0 for toolchains without a bundled `lean-beam-mcp` (4.36+ bundle it); 50 runs `foundation_build.py` for every registered build not present (extract the pinned archive, verify the manifest, change only `lean-toolchain`, the lakefile Mathlib `rev` and the Lake-regenerated manifest, prove no `.lean` changed, `cache get`, `lake build`); it publishes `STORE/<build_id>` with `identity.json` `status` `verified-build` or `incompatible` (exit 2, still published as evidence); 55 indexes declarations of verified builds only.

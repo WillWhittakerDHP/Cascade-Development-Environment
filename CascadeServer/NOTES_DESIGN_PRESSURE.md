@@ -295,6 +295,29 @@ The aim throughout: for every activity that matters, one clear way in.
 **T-6. A registered build is built on every host at the next deploy.** [V] info
 - About 8 GB disk and 5–7 minutes per build, plus a 2.5-minute, 7 GB-peak declaration index if it verifies. Fine at this size; worth knowing before registering several.
 
+## Native checking: lake check, --paranoid, lake comparator (4 December, ~07:10–07:40 UTC)
+
+Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb6cafb7`; 4.36.0 `611c117b`, digest = `VERSIONS.json`), no bwrap there, so with `--inadvisably-no-sandbox` on our own toy files. Nothing ran on the server.
+
+**V-1. Both registered toolchains already ship it.** [V] info
+- `bin/` of 4.35.0 and 4.36.0: `leanexport`, `leanchecker`, `leanchecker-paranoid`, `lean4lean`, `nanoda_bin`, `con-leche`, `con-ron`; `lake check` and `lake comparator` exist in both (`lake help`). Release notes: added in 4.35.0 (2026-10-12). 4.37.0-rc1 adds `--json` (#16019) and checks axioms before kernels (#15762).
+- **No toolchain move is needed to use them.**
+
+**V-2. The 4.36 audit flag is `ctorIdx`, and it is not mathematics.** [V] [W]
+- 4.35.0: `T.ctorIdx` is an ordinary definition. 4.36.0 (#15407): for every inductive with more than one constructor, `T.ctorIdx` is `implemented_by` a generated `unsafe T.ctorIdx._impl` (reads the runtime tag). Structures: no pair. Cascade's `#audit_compiler_substitutions` refuses any `implemented_by`/`unsafe`, so it fails.
+- `set_option genCtorIdx false` removes both declarations on either toolchain (probe), which would change 1.0.0's declaration set; untested on Cascade.
+- The question is what the substitution audit should trust, not anything in the mathematics: Owner's decision.
+
+**V-3. `lake check` can take over the axiom audit; it cannot replace the substitution audit.** [V]
+- On 4.36: a project with a multi-constructor inductive passes `lake check` and all five `--paranoid` kernels (the `_impl` is not in the export).
+- Negative controls: `sorry` and a custom axiom → exit 1, both named. A deliberately false `@[implemented_by]` (kernel proves `honest n = n`; `#eval honest 5` = 6) → **exit 0**. Compiled-vs-kernel agreement is what `#audit_compiler_substitutions` guards (the `cascade` executable, `evaluate_expression`, native checks); keep it.
+
+**V-4. Cost, and the server's sandbox.** [V]/[S] TIME
+- Toy project (Init only, ~58.5k declarations): `lake check` 115 s, `--paranoid` 417 s in this container. Cascade imports Mathlib: [S] tens of minutes and much more memory; must be measured on the server before it is a gate.
+- [S] `lake check` runs its own `bwrap` (needs unprivileged user namespaces or setuid). Inside our workspace jobs (bwrap, capabilities dropped, `no_new_privs`) setuid cannot work and nested namespaces may not. Option: build and `leanexport` inside the job, then `lake check --from-export` in a separate no-network job. To test.
+
+**V-5. Comparator config** (`lake help comparator`, 4.35.0): `challenge_module`, `solution_module`, `theorem_names`, `permitted_axioms` required; `definition_names` (definition holes), `external_kernels` optional. Choosing what goes in a challenge is research/Owner work, not engineering.
+
 ---
 
 ## Log
@@ -305,3 +328,4 @@ The aim throughout: for every activity that matters, one clear way in.
 - 2026-12-04 06:00–07:00 UTC. Lessons step 3 (checked build): LS-7, LS-8 added; LS-1 resolved.
 - 2026-12-04 05:37–07:45 UTC. Second lead-engineer handover. Live state checked: #79 unmerged; bank at 19 events (LIB-P01); CascadeLibrary deployed `a8f7e4f` (step 66) at 05:43. #79 steps 3–5 and the request-id rule built and tested as PRs #104, #105, #107 and #108 (stacked, unmerged, undeployed), rebased onto `d4c646d`. P-1 to P-7 added.
 - 2026-12-04 ~07:00 UTC. Third lead-engineer session. Mac offline (deploy still pending). Toolchain survey: T-1 to T-6. Lean 4.60.0 not found upstream.
+- 2026-12-04 ~07:10–07:40 UTC. Native checking tested on both registered toolchains (scratch container): V-1 to V-5.
