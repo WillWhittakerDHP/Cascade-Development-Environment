@@ -45,6 +45,11 @@ commission)
   api ws_create '{"workspace":"e2e-unbound-probe","commission":"'"$COM"'","participant_id":"critic-99"}' | jqok '(not d["ok"]) and "was not issued" in d["error"]'; ok $? "a write by an unissued participant is refused"
   tid=$(cascade-admin token list | awk '/e2e-commission/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null ;;
 ws)
+  # Workspaces keep the build they were created on, so after an adoption a reused pair would go on testing the old
+  # build. A pair the server marks current_build: false is retired and replaced by a fresh pair on the ordinary build.
+  if api ws_list | python3 -I -c "import json,sys;sys.exit(0 if any(x[\"ws\"] in (\"$WA\",\"$WB\") and not x[\"retired_at\"] and x.get(\"current_build\") is False for x in json.load(sys.stdin)[\"result\"]) else 1)"; then
+    for w in $WA $WB; do api ws_retire "{\"workspace\":\"$w\",$BIND}" >/dev/null; done
+    echo "retired $WA $WB: pinned to a superseded build"; n=$(date +%s); echo "e2e-a-$n e2e-b-$n" > $WSF; read -r WA WB < $WSF; fi
   for w in $WA $WB; do
     if api ws_list | python3 -I -c "import json,sys;sys.exit(0 if any(x[\"ws\"]==\"$w\" and not x[\"retired_at\"] for x in json.load(sys.stdin)[\"result\"]) else 1)"; then
       ok 0 "workspace $w reused from an earlier run (cleanup retires it)"; continue; fi
