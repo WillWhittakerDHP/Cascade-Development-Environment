@@ -22,8 +22,8 @@ import time
 import urllib.request
 from pathlib import Path
 
-CID = re.compile(r"\bB\d{1,2}-[AB]\d{2,3}\b")
-CID_LINE = re.compile(r"(?im)^[\s>*#_`-]*commission(?:\s+(?:id|number|no\.?))?[\s*_`]*[:\-\u2014][\s*_`]*(B\d{1,2}-[AB]\d{2,3})\b")
+CID = re.compile(r"\bB\d{1,2}-[AB]-?\d{2,3}\b")      # B3-A14, or B3-A-14 as ChatGPT writes it
+CID_LINE = re.compile(r"(?im)^[\s>*#_`-]*commission(?:\s+(?:id|number|no\.?))?[\s*_`]*[:\-\u2014][\s*_`]*(B\d{1,2}-[AB]-?\d{2,3})\b")
 STATE = Path(os.environ.get("CASCADE_HOME") or Path.home() / ".cascade")
 STOPPED = STATE / "stopped"
 # What a stopped agent may still do: read, read the commission, post the handoff, file returns, wait for running
@@ -61,15 +61,20 @@ def first_user_text(transcript_path):
     return ""
 
 
+def canonical(cid):
+    """One form for a commission number: B3-A-14 and B3-A14 are the same commission, stored as B3-A14."""
+    return re.sub(r"^(B\d{1,2}-[AB])-(\d)", r"\1\2", cid)
+
+
 def commission(inp):
     env = os.environ.get("CASCADE_COMMISSION", "")
     if CID.fullmatch(env or ""):
-        return env
+        return canonical(env)
     for path in (inp.get("agent_transcript_path"), inp.get("transcript_path")):
         if path:
             m = CID_LINE.search(first_user_text(path))
             if m:
-                return m.group(1)
+                return canonical(m.group(1))
     return None
 
 
