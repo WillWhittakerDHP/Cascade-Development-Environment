@@ -93,6 +93,15 @@ ok(st["returns"][0]["text"].startswith("# Critic report") and st["continued_by"]
 log = m.git("log", "--format=%s", "--", m.COMS).stdout
 ok("commission handoff: B3-A14" in log and log.count("commission handoff: B3-A14") == 2,
    "every handoff version is in the history")
+import base64, gzip
+tr = "\n".join(json.dumps({"type": "user", "message": {"content": f"line {i} with a reader packet"}}) for i in range(2000))
+r = call("/commission/transcript", {"commission": "B3-A14", "session_id": "sess-1", "trigger": "auto",
+                                    "transcript_gz_b64": base64.b64encode(gzip.compress(tr.encode())).decode()})
+ok(r["ok"] and r["stored"].startswith("server only"), "a compacted transcript is kept (compressed transport)", r)
+stored = list((T / "transcripts" / "B3-A14").glob("*.jsonl.gz"))
+ok(len(stored) == 1 and gzip.decompress(stored[0].read_bytes()).decode() == tr, "stored intact on the server")
+ok("transcript" not in m.git("log", "--name-only", "--format=").stdout and "reader packet" not in m.git("grep", "-c", "reader packet", "HEAD", check=False).stdout,
+   "and never in the record repository")
 srv.shutdown()
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)

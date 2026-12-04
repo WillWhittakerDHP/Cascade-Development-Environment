@@ -806,6 +806,20 @@ async def commission_stop(commission: str, reason: str, request_id: str | None =
                                                      "request_id": request_id}, write=True)
 
 
+async def commission_transcript(commission: str, session_id: str, transcript: str | None = None,
+                                transcript_gz_b64: str | None = None, truncated_head_chars: int = 0,
+                                agent_id: str | None = None, participant_id: str | None = None,
+                                trigger: str | None = None) -> dict:
+    """REST only (the compaction hook): keep a compacted session's transcript on the server under the commission.
+    Never committed or pushed, since it may hold reader packets."""
+    return await R.call(me(), "/commission/transcript", {"commission": commission, "session_id": session_id,
+                                                         "agent_id": agent_id, "participant_id": participant_id,
+                                                         "trigger": trigger, "transcript": transcript,
+                                                         "transcript_gz_b64": transcript_gz_b64,
+                                                         "truncated_head_chars": truncated_head_chars},
+                        write=True, leaves=False)
+
+
 # ---------------------------------------------------------------- CascadeLibrary (library.py; its own service)
 
 LIBRARY_REST = L.register(mcp, me, RO)
@@ -845,6 +859,7 @@ REST = {
     "commission_open": (commission_open, True), "commission_status": (commission_status, True),
     "participant_issue": (participant_issue, True), "handoff_post": (handoff_post, True),
     "return_file": (return_file, True), "return_mark": (return_mark, True), "commission_stop": (commission_stop, True),
+    "commission_transcript": (commission_transcript, True),
     "research_relate": (research_relate, True), "research_maintain": (research_maintain, True),
     "research_settle": (research_settle, True),
 }

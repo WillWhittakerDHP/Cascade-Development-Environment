@@ -34,11 +34,12 @@ async def _request(method, path, body=None, timeout=180):
     return int(head.split()[1]), json.loads(payload or b"{}")
 
 
-async def call(principal: C.Principal, path: str, body: dict | None = None, write=False, method="POST"):
+async def call(principal: C.Principal, path: str, body: dict | None = None, write=False, method="POST", leaves=True):
     C.require(principal, SCOPE)
     body = {k: v for k, v in (body or {}).items() if v is not None}
     if write:
-        await C.check_protected({k: v for k, v in body.items() if k != "request_id"}, "this research-memory write")
+        if leaves:   # everything but transcripts (kept on the server, never pushed) leaves through the repository
+            await C.check_protected({k: v for k, v in body.items() if k != "request_id"}, "this research-memory write")
         body["principal"] = principal.name
         body.setdefault("request_id", f"{path.strip('/').replace('/', '.')}-{uuid.uuid4().hex[:20]}")
     code, res = await _request(method, path, body)
