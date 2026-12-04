@@ -891,6 +891,9 @@ def maintain(b):
                 raise Bad("a record is trivially current in its own version")
             fm["checked_against"] = sorted(set(fm.get("checked_against") or []) | {v})
         if b.get("mark_reviewed"):
+            if b.get("owner") is not True:
+                raise Bad("mark_reviewed is the Owner's review: only the Owner's own connection (issued with "
+                          "--owner) may clear `migrated`")
             if not fm.get("migrated"):
                 raise Bad("record is not marked migrated")
             fm["migrated"] = False
@@ -899,9 +902,15 @@ def maintain(b):
     return idempotent("maintain", b, do)
 
 
+SETTLERS = ("lead", "owner")      # specialists review; they never settle (role rules, design #79)
+
+
 def settle(b):
     who = principal(b)
     bound = bind(b, "settle")
+    if bound["role"] not in SETTLERS:
+        raise Bad(f"{bound['participant_id']} is a specialist ({bound['role']}): specialists don't settle, withdraw or "
+                  "reopen records; report to the lead, who settles under the commission")
 
     def do():
         rid, state = b.get("id"), b.get("state")
@@ -1054,6 +1063,7 @@ def bind(b, op):
     """Every mutating bank, research, library and workspace call names an open commission and a participant issued
     in it (design #79, step 3). A stopped commission refuses its lead's calls, except the handoff and returns;
     specialists already running finish their work and file. A closed commission refuses everything.
+    The Owner's own connection may write as participant `owner` under any open commission.
     Returns the binding: the canonical commission number, the participant, its role and the commission's state."""
     if b.get("commission") in (None, ""):
         raise Bad("commission: required on every call that writes (the commission number, e.g. B3-A14, from the "
@@ -1063,14 +1073,19 @@ def bind(b, op):
     if b.get("participant_id") in (None, ""):
         raise Bad("participant_id: required on every call that writes: lead, or the id the lead issued you with "
                   "participant_issue (e.g. critic-2)")
-    part = _participant(c, b)
+    if b.get("participant_id") == "owner":
+        if b.get("owner") is not True:          # the gateway asserts it from the connection (design #79 §1)
+            raise Bad("participant_id owner: only the Owner's own connection (issued with --owner) writes as owner")
+        part, role = "owner", "owner"
+    else:
+        part = _participant(c, b)
+        role = next(p["role"] for p in c["participants"] if p["id"] == part)
     if c["state"] == "closed":
         raise Bad(f"commission {cid} is closed; nothing more can be written under it")
     if c["state"] == "stopped" and part == "lead" and op not in LEAD_AFTER_STOP:
         raise Bad(f"commission {cid} is stopped ({c.get('stopped_reason', '')[:200]}): its lead may only post the "
                   "handoff and file returns; running specialists finish and file theirs; anything new belongs to the "
                   "continuing commission")
-    role = next(p["role"] for p in c["participants"] if p["id"] == part)
     return {"commission": cid, "participant_id": part, "role": role, "state": c["state"]}
 
 

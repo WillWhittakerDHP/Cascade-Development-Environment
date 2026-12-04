@@ -133,6 +133,43 @@ check(r[0] == "ok" and r[1].get("id"), "research_record with a binding is accept
 r = run(A.L.op_register(A.me(), "question", {"question": "x"}, "B9-A01", "critic-4"))
 check(r[0] == "Unbound", "library_register with an unissued participant is refused before the library is asked", r)
 
+# ------------------------------------------------------------------ role rules over the gateway: the Owner connection
+PLAIN = C.Principal("t11111111", "oauth:Claude", ["memory", "bank", "lean", "library"])
+OWNER = C.Principal("t22222222", "oauth:owner:Claude", ["memory", "bank", "lean", "library"], True)
+mg = svc("/create", {"kind": "note", "title": "Migrated", "claim": "x", "origin": "t", "migrated": True,
+                     "commission": "B9-A01", "participant_id": "lead"})
+check(mg.get("ok"), "setup: a migrated record", mg)
+A.PRINCIPAL.set(PLAIN)
+r = run(A.research_maintain(mg["id"], "reviewed", "B9-A01", "lead", mark_reviewed=True))
+check(r[0] != "ok" and "Owner's review" in r[1], "an ordinary connection can't mark_reviewed, even as lead", r)
+r = run(A.research_maintain(mg["id"], "reviewed", "B9-A01", "owner", mark_reviewed=True))
+check(r[0] != "ok" and "Owner's own connection" in r[1], "nor claim to be `owner`", r)
+A.PRINCIPAL.set(OWNER)
+r = run(A.research_maintain(mg["id"], "reviewed", "B9-A01", "owner", mark_reviewed=True))
+check(r[0] == "ok", "the Owner connection marks reviewed, as `owner`", r)
+A.PRINCIPAL.set(PLAIN)
+r = run(A.research_settle(mg["id"], "settled", "x", "B9-A01", "banker-1", settled_by=mg["id"]))
+check(r[0] != "ok" and "specialists don't settle" in r[1], "a specialist can't settle over the gateway", r)
+A.PRINCIPAL.set(C.Principal("t00000000", "binding-test", ["admin"]))
+
+(root / "gw").mkdir(exist_ok=True)
+tid, secret = C.create_token("owner-probe", ["memory"], owner=True)
+p = C.authenticate(f"Bearer {secret}")
+check(p and p.owner and p.is_owner, "a token created with owner=True authenticates as the Owner")
+tid2, secret2 = C.create_token("plain-probe", ["memory"])
+p2 = C.authenticate(f"Bearer {secret2}")
+check(p2 and not p2.is_owner, "an ordinary token is not the Owner")
+from cascade_gateway import oauth as O  # noqa: E402
+code = O.new_connect_code(5, owner=True)
+d = O._load()
+check(any(v.get("owner") for v in d["connect_codes"].values()), "connect-code --owner marks its code")
+resp = O._issue(d, {"client_name": "Claude", "client_id": "cid-1"}, ["memory"], owner=True)
+acc = json.loads(resp.body)["access_token"]
+pa = C.authenticate(f"Bearer {acc}")
+check(pa and pa.is_owner and pa.name.startswith("oauth:owner:"), "an Owner connection's access tokens carry Owner rights",
+      pa)
+check(any(v.get("owner") for v in d["refresh"].values()), "and so does its refresh token (rotation keeps it)")
+
 # ------------------------------------------------------------------ a stopped commission refuses its lead only
 check(svc("/commission/state", {"commission": "B9-A01", "state": "stopped", "reason": "lead compacted"})["ok"],
       "setup: B9-A01 stopped")

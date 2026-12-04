@@ -16,7 +16,8 @@ Read this first if you're the next lead engineer. Updated **4 December 2026, ~06
 
 ## In flight (this session)
 - **Step 3 of #79, commission binding:** branch `server/commission-binding`, PR to the Owner. Every bank, research, library and workspace write needs an open commission and an issued participant; a stopped commission refuses its lead only. Not deployed until merged. **After it deploys, no research write works until a commission is opened in the lab:** at 05:40 UTC the only registered commissions were the closed compaction tests B9-A98 and B9-A99. LIB-P01 (free-text commission) can't write under that name. Deploy order: `apply.sh <commit> 65 60` (memory first, so the gateway's check finds `/commission/check`). e2e then opens its own engineering commission **CE-99** once (engineering commissions are `CE-nn`, the Owner's choice), with a temporary memory token.
-- Then, each its own PR: role rules (needs an Owner connection), the resolution gate, the request-ID rule on every tool.
+- **Role rules:** branch `server/role-rules` (stacked on #104). Specialists can't settle; a librarian can't assess; a reviewer can't be anyone who wrote the formalization (commission + participant); `mark_reviewed` only from an **Owner connection** (`connect-code --owner`, `token create … --owner`). After deploy the Owner needs a new connection approved with an `--owner` code to mark records reviewed over MCP.
+- Then, each its own PR: the resolution gate, the request-ID rule on every tool.
 
 ## Waiting on the Owner
 - #79 (design): approved, for the Owner to merge. One open question: does `participant_id` survive as an optional role label inside a commission, or do the per-participant rules become per commission?

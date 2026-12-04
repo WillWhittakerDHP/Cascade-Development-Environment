@@ -404,18 +404,29 @@ def idempotent(rid, params, fn):
     return res
 
 
+def binding(b, part):
+    """The commission binding the gateway checked (design #79 step 3): {commission, participant_id, role}. A writer is
+    identified by commission AND participant: critic-1 of B3-A14 and critic-1 of B3-A15 are different people."""
+    x = b.get("_binding")
+    if not isinstance(x, dict) or not x.get("commission") or x.get("participant_id") != part or not x.get("role"):
+        raise Forbidden("no commission binding (writes come through the gateway, under an open commission)")
+    return {"commission": str(x["commission"]), "participant_id": part, "role": str(x["role"])}
+
+
 def register(b):
     c = caller(b)
     typ = b.get("record_type")
     part = participant(b)
+    bnd = binding(b, part)
     rec = b.get("record")
     if not isinstance(rec, dict):
         raise Bad("record must be a JSON object")
-    params = {"record_type": typ, "record": rec, "participant_id": part, "id": b.get("id")}
-    return idempotent(b.get("request_id"), params, lambda: _register(typ, rec, part, b.get("id"), c))
+    params = {"record_type": typ, "record": rec, "participant_id": part, "commission": bnd["commission"],
+              "id": b.get("id")}
+    return idempotent(b.get("request_id"), params, lambda: _register(typ, rec, part, b.get("id"), c, bnd))
 
 
-def _register(typ, rec, part, rid, c):
+def _register(typ, rec, part, rid, c, bnd):
     if typ in VALIDATE:
         old = None
         if rid:
@@ -423,36 +434,55 @@ def _register(typ, rec, part, rid, c):
         clean = VALIDATE[typ](rec, c, old)
         rid = rid or next_id(typ)
         out = dict(clean, id=rid, type=typ, added_by=(old or {}).get("added_by", part),
+                   added_by_commission=(old or {}).get("added_by_commission", None if old else bnd["commission"]),
                    added_principal=(old or {}).get("added_principal", c["principal"]),
                    created_at=(old or {}).get("created_at", now()), updated_at=now(),
                    history=((old or {}).get("history", []) + [{"at": now(), "by": part, "principal": c["principal"],
+                                                               "commission": bnd["commission"],
                                                                "action": "update" if old else "create"}])[-50:])
         atomic(rpath(rid), out)
         journal({"op": "register", "type": typ, "id": rid, "by": part, "principal": c["principal"],
                  "action": "update" if old else "create"})
         return {"id": rid, "type": typ, "action": "updated" if old else "created", "record": out}
     if typ == "review":
-        return review(rec, part, c)
+        return review(rec, part, c, bnd)
     if typ == "assessment":
-        return assessment(rec, part, c)
+        return assessment(rec, part, c, bnd)
     if typ == "delivery":
         return set_delivery(rec, part, c)
     raise Bad(f"record_type must be one of {list(VALIDATE) + ['review', 'assessment', 'delivery']}")
 
 
-def review(r, part, c):
+def authors(rec):
+    """Everyone who wrote a record: its creator and every later updater, as (commission, participant). Records made
+    before commission binding have no commission; their participant names are compared as they are."""
+    out = {(rec.get("added_by_commission"), rec.get("added_by"))}
+    out |= {(h.get("commission"), h.get("by")) for h in rec.get("history") or [] if h.get("by")}
+    return out
+
+
+def is_author(rec, bnd):
+    for com, by in authors(rec):
+        if by == bnd["participant_id"] and com in (None, bnd["commission"]):
+            return f"{by} of {com}" if com else by
+    return None
+
+
+def review(r, part, c, bnd):
     fid = s(r, "formalization", 20)
     f = load(fid, "formalization")
-    if part == f["added_by"]:
-        raise Forbidden("a fidelity review must come from a critic other than the formalization's author "
-                        f"({f['added_by']})")
+    who = is_author(f, bnd)
+    if who:
+        raise Forbidden(f"a fidelity review must come from a critic other than the formalization's author: {who} "
+                        "created or updated it")
     rev = s(r, "revision", 80)
     scope = ids(r, "scope", "card", True)
     outside = [x for x in scope if x not in f["renders"]]
     if outside:
         raise Bad(f"scope cards {outside} are not rendered by {fid}")
     decls = strs(r, "declarations_compared", 200, 300, True)
-    rv = {"critic": part, "principal": c["principal"], "at": now(), "revision": rev, "scope": scope,
+    rv = {"critic": part, "commission": bnd["commission"], "principal": c["principal"], "at": now(), "revision": rev,
+          "scope": scope,
           "verdict": enum(r, "verdict", ("faithful", "faithful-with-noted-deviations", "unfaithful")),
           "declarations_compared": decls, "method": s(r, "method", 4000), "findings": s(r, "findings", 12000)}
     if rev != f["lean"]["revision"]:
@@ -466,13 +496,20 @@ def review(r, part, c):
     return {"formalization": fid, "review": rv}
 
 
-def assessment(r, part, c):
+ASSESSORS_NOT = ("librarian",)     # the librarian finds and restates; judging a bridge is an investigator's
+
+
+def assessment(r, part, c, bnd):
+    if bnd["role"] in ASSESSORS_NOT:
+        raise Forbidden(f"{part} is a librarian: librarians register sources, cards, bridges and questions, but an "
+                        "assessment (survived/narrowed/strengthened/failed) is an investigator's judgment")
     bid = s(r, "bridge", 20)
     br = load(bid, "bridge")
     revs = r.get("endpoint_revisions")
     if not (isinstance(revs, list) and len(revs) == 2):
         raise Bad("endpoint_revisions: the exact revisions of both endpoints this judgment is about")
-    ev = {"type": "assessment", "at": now(), "by": part, "principal": c["principal"], "endpoint_revisions": revs,
+    ev = {"type": "assessment", "at": now(), "by": part, "commission": bnd["commission"], "principal": c["principal"],
+          "endpoint_revisions": revs,
           "judgment": enum(r, "judgment", ("survived", "narrowed", "strengthened", "failed")),
           "evidence": s(r, "evidence", 12000), "evidence_lean": strs(r, "evidence_lean", 40, 400),
           "scope_change": s(r, "scope_change", 4000, r.get("judgment") in ("narrowed", "strengthened"))}
@@ -511,6 +548,7 @@ def record_build(b):
     if not isinstance(env, dict) or not env.get("commit") or not env.get("build_id"):
         raise Bad("environment must give the exact commit and build")
     ev = {"type": "build", "at": now(), "principal": c["principal"], "requested_by": b.get("participant_id"),
+          "commission": b.get("commission"),
           "result": enum(b, "result", ("compiled", "failed")), "environment": env,
           "pinned_endpoints": rec.get("endpoints"), "path": rec["lean"]["path"],
           "job": b.get("job"), "diagnostics": (b.get("diagnostics") or "")[:4000]}

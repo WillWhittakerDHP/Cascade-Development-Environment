@@ -21,8 +21,13 @@ def check(cond, name, extra=""):
     global P, F
     if cond: P += 1; print("PASS", name)
     else: F += 1; print("FAIL", name, extra)
-def reg(t, rec, part="B3-L01 investigator", who=INV, id=None, rid=None):
-    return call("/register", {"record_type": t, "record": rec, "participant_id": part, "id": id, "request_id": rid}, who)
+def reg(t, rec, part="lead", who=INV, id=None, rid=None, com="B3-A14", binding=True):
+    # the gateway passes the commission binding it checked (design #79 step 3): commission, participant, role
+    role = part if part in ("lead", "owner") else part.rsplit("-", 1)[0]
+    b = {"record_type": t, "record": rec, "participant_id": part, "id": id, "request_id": rid}
+    if binding:
+        b["_binding"] = {"commission": com, "participant_id": part, "role": role}
+    return call("/register", b, who)
 
 src = {"kind": "paper", "title": "Universal coalgebra: a theory of systems", "authors": ["J.J.M.M. Rutten"], "year": 2000,
        "traditions": ["coalgebra-bisimulation"], "stance": "foundational", "bears_on": ["Book III state"],
@@ -66,19 +71,29 @@ c, r = reg("card", dict(card2, name="bisimilarity", item="theorem", locator="Thm
 # formalization + review rules
 frm = {"renders": ["CARD-0002", "CARD-0003"], "lean": {"path": "companion/Coalgebra/Bisim.lean", "revision": "aaa111", "namespace": "CascadeCompanion.Coalgebra"},
        "fidelity": {"headline_results": ["CARD-0003"], "deviations": "Sets-only functors."}}
-c, r = reg("formalization", frm, part="B3-L01 formalizer"); check(c == 200 and r["id"] == "FRM-0001", "register formalization", r)
+c, r = reg("formalization", frm, part="formalizer-1"); check(c == 200 and r["id"] == "FRM-0001", "register formalization", r)
 rv = {"formalization": "FRM-0001", "revision": "aaa111", "scope": ["CARD-0002"], "verdict": "faithful",
       "declarations_compared": ["CascadeCompanion.Coalgebra.IsBisimulation"], "method": "compared Def 5.1 with the Lean definition", "findings": "none"}
-c, r = reg("review", rv, part="B3-L01 formalizer"); check(c == 403, "author cannot review own formalization")
-c, r = reg("review", dict(rv, scope=["CARD-0001"]), part="B3-L01 critic"); check(c == 400, "review scope must be rendered cards")
-c, r = reg("review", dict(rv, revision="old"), part="B3-L01 critic"); check(c == 409, "review of a non-current revision refused")
-c, r = reg("review", rv, part="B3-L01 critic"); check(c == 200, "scoped review accepted", r)
+c, r = reg("review", rv, part="formalizer-1"); check(c == 403, "author cannot review own formalization")
+c, r = reg("review", dict(rv, scope=["CARD-0001"]), part="critic-1"); check(c == 400, "review scope must be rendered cards")
+c, r = reg("review", dict(rv, revision="old"), part="critic-1"); check(c == 409, "review of a non-current revision refused")
+c, r = reg("review", rv, part="critic-1"); check(c == 200, "scoped review accepted", r)
 c, r = call("/query", {"ids": ["FRM-0001"]}); d = r["records"][0]["derived"]
 check(d["cards_reviewed_at_current_revision"] == ["CARD-0002"] and d["cards_not_reviewed"] == ["CARD-0003"], "derived: scope honoured", d)
-c, r = reg("formalization", dict(frm, lean=dict(frm["lean"], revision="bbb222")), part="B3-L01 formalizer", id="FRM-0001")
+c, r = reg("formalization", dict(frm, lean=dict(frm["lean"], revision="bbb222")), part="formalizer-1", id="FRM-0001")
 c, r = call("/query", {"ids": ["FRM-0001"]}); d = r["records"][0]["derived"]
 check(d["valid_reviews"] == 0 and d["void_reviews"] == 1, "review void once revision moves", d)
 c, r = call("/query", {"lacking_review": True}); check(r["count"] == 1, "lacking_review query")
+# role rules (design #79): authorship is commission + participant; anyone who wrote the formalization is its author
+c, r = reg("review", dict(rv, revision="bbb222"), part="formalizer-1", com="B3-A15")
+check(c == 200, "formalizer-1 of another commission is another participant and may review", r)
+c, r = reg("formalization", dict(frm, lean=dict(frm["lean"], revision="ccc333")), part="critic-3", id="FRM-0001")
+c, r = reg("review", dict(rv, revision="ccc333"), part="critic-3")
+check(c == 403 and "critic-3 of B3-A14" in r.get("error", ""), "a critic who updated the formalization can't review it", r)
+c, r = reg("review", dict(rv, revision="ccc333"), part="critic-3", com="B3-A16")
+check(c == 200, "the same label from another commission may", r)
+c, r = reg("question", {"question": "unbound?"}, binding=False)
+check(c == 403 and "binding" in r.get("error", ""), "a write without the gateway's commission binding is refused", r)
 # bridges
 br = {"kind": "obstruction", "endpoints": [{"ref": "FRM-0001", "revision": "bbb222"}, {"ref": "CASCADE", "revision": {"math_version": "1.0.0", "commit": "v1.0.0"}}],
       "statement": "No inquiry-preserving map of shape S", "lean": {"path": "bridges/X.lean"}}
@@ -89,7 +104,9 @@ c, r = reg("bridge", dict(br, kind="correspondence", endpoints=[{"ref": "FRM-000
 c, r = reg("bridge", dict(br, kind="correspondence", endpoints=[{"ref": "FRM-0001", "revision": "bbb222"}, {"ref": "FRM-0001", "revision": "ccc"}], obstruction=None)); check(c == 200 and r["id"] == "BRG-0002", "external-external bridge, both pinned")
 c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "judgment": "survived", "evidence": "x"}); check(c == 400, "survived needs Lean evidence")
 c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "judgment": "narrowed", "evidence": "x", "evidence_lean": ["bridges/X.lean:t"]}); check(c == 400, "narrowed needs scope_change")
-c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "judgment": "survived", "evidence": "proof", "evidence_lean": ["bridges/X.lean:main"]}); check(c == 200, "assessment recorded")
+c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "judgment": "survived", "evidence": "proof", "evidence_lean": ["bridges/X.lean:main"]}, part="librarian-1")
+check(c == 403 and "librarian" in r.get("error", ""), "a librarian can't assess a bridge", r)
+c, r = reg("assessment", {"bridge": "BRG-0001", "endpoint_revisions": ["bbb222", "v1.0.0"], "judgment": "survived", "evidence": "proof", "evidence_lean": ["bridges/X.lean:main"]}); check(c == 200 and r["event"]["commission"] == "B3-A14", "assessment recorded, with its commission", r)
 
 c, r = call("/record_build", {"record": "BRG-0001", "environment": {"commit": "ddd", "build_id": "1.0.0+lean4.35.0"}, "result": "failed", "participant_id": "t"})
 check(c == 200 and r["event"]["result"] == "failed", "build event recorded")

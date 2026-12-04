@@ -17,7 +17,7 @@ OWNERS = {x.strip() for x in os.environ.get("CASCADE_LIBRARY_OWNERS", "").split(
 
 
 def caller(p: C.Principal):
-    return {"principal": p.name, "scopes": list(p.scopes), "owner": "admin" in p.scopes or p.name in OWNERS}
+    return {"principal": p.name, "scopes": list(p.scopes), "owner": p.is_owner or p.name in OWNERS}
 
 
 async def request(method, path, body=None, timeout=900):
@@ -80,7 +80,7 @@ async def op_register(p, record_type: str, record: dict, commission: str, partic
     b = await bound(p, commission, participant_id, "library_register")
     return await call(p, "/register", {"record_type": record_type, "record": record,
                                        "participant_id": b["participant_id"], "commission": b["commission"],
-                                       "id": id, "request_id": request_id})
+                                       "_binding": b, "id": id, "request_id": request_id})
 
 
 _TAG_COMMITS: dict = {}
@@ -283,8 +283,10 @@ def register(mcp, me, RO):
                                id: str | None = None, request_id: str | None = None) -> dict:
         """Create (no id) or update (id) a library record. record_type: source | card | formalization | bridge |
         question, or an event: review (scoped fidelity review of a formalization, by a critic other than its author,
-        comparing cited definitions with named Lean declarations) | assessment (an investigator's judgment of a
-        bridge — survived/narrowed/strengthened/failed — citing proof or counterexample) | delivery (owner only).
+        comparing cited definitions with named Lean declarations; refused from anyone who created or updated the
+        formalization, identified by commission and participant) | assessment (an investigator's judgment of a
+        bridge — survived/narrowed/strengthened/failed — citing proof or counterexample; refused from a librarian)
+        | delivery (owner only).
         Call library_guide for each record's fields. participant_id names who is writing.
         `commission` (e.g. B3-A14) and `participant_id` (`lead`, or the id the lead issued you, e.g. critic-2) are
         required: refused unless the commission is open in the lab and the participant was issued in it; a stopped
@@ -361,7 +363,8 @@ GUIDE = {
         "review": {"required": ["formalization", "revision", "scope [CARD… rendered by it]", "verdict",
                                 "declarations_compared [Lean names]", "method", "findings"],
                    "enums": {"verdict": ["faithful", "faithful-with-noted-deviations", "unfaithful"]},
-                   "rules": ["the critic (participant_id) must not be the formalization's author",
+                   "rules": ["the critic must not be the formalization's author: anyone who created or updated it, "
+                             "identified by commission and participant_id (critic-1 of B3-A14 is not critic-1 of B3-A15)",
                              "compare each cited definition and hypothesis with the Lean declaration directly; the "
                              "author's deviations list is input, not the object of review",
                              "a review covers only its scope at its revision; it is void once the revision moves"]},
@@ -375,7 +378,8 @@ GUIDE = {
         "assessment": {"required": ["bridge", "endpoint_revisions [2]", "judgment", "evidence"],
                        "optional": ["evidence_lean [path:theorem…] (required unless judgment=failed)",
                                     "scope_change (required for narrowed/strengthened)"],
-                       "enums": {"judgment": ["survived", "narrowed", "strengthened", "failed"]}},
+                       "enums": {"judgment": ["survived", "narrowed", "strengthened", "failed"]},
+                       "rules": ["an investigator's judgment: refused from a librarian"]},
         "question": {"required": ["question"], "optional": ["concerns", "status", "addressed_by"]},
         "delivery": {"owner only": True, "required": ["source", "passages", "snippets", "basis"],
                      "enums": {"passages": ["none", "owner", "commissioned-investigators", "any-authenticated"],

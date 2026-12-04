@@ -101,6 +101,35 @@ ok(call("/maintain", {"id": f["id"], "reason": "tag", "set": {"concepts": ["prob
 ok(not call("/settle", {"id": q["id"], "state": "withdrawn", "reason": "x", "settled_by": f["id"]})["ok"],
    "settle without binding refused")
 
+# role rules: specialists don't settle; mark_reviewed is the Owner's; the Owner writes as participant `owner`
+r = call("/settle", {"id": q["id"], "state": "withdrawn", "reason": "x", "settled_by": f["id"], "commission": "B3-A14",
+                     "participant_id": "critic-1"})
+ok(not r["ok"] and "specialists don't settle" in r["error"], "a specialist can't settle", r)
+r = call("/settle", {"id": q["id"], "state": "settled", "reason": "answered", "settled_by": f["id"],
+                     "commission": "B3-A14", "participant_id": "lead"})
+ok(r["ok"], "the lead settles", r)
+r = call("/settle", {"id": q["id"], "state": "open", "reason": "doubt", "commission": "B3-A14", "participant_id": "critic-1"})
+ok(not r["ok"], "a specialist can't reopen either", r)
+mg = rec("Migrated entry", commission="B3-A14", participant_id="lead", migrated=True)
+ok(mg["ok"], "a migrated record", mg)
+r = call("/maintain", {"id": mg["id"], "reason": "reviewed", "mark_reviewed": True, "commission": "B3-A14",
+                       "participant_id": "lead"})
+ok(not r["ok"] and "Owner's review" in r["error"], "the lead can't mark_reviewed", r)
+r = call("/maintain", {"id": mg["id"], "reason": "reviewed", "mark_reviewed": True, "commission": "B3-A14",
+                       "participant_id": "owner"})
+ok(not r["ok"] and "Owner's own connection" in r["error"], "participant `owner` without an Owner connection is refused", r)
+r = call("/maintain", {"id": mg["id"], "reason": "reviewed", "mark_reviewed": True, "commission": "B3-A14",
+                       "participant_id": "lead", "owner": True})
+ok(r["ok"], "an Owner connection marks reviewed (as lead or owner)", r)
+mg2 = rec("Migrated entry two", commission="B3-A14", participant_id="lead", migrated=True)
+r = call("/maintain", {"id": mg2["id"], "reason": "reviewed", "mark_reviewed": True, "commission": "B3-A14",
+                       "participant_id": "owner", "owner": True})
+ok(r["ok"] and "Cascade-Research-Participant: owner" in m.git("log", "-1", "--format=%B").stdout,
+   "the Owner writes as participant `owner`, recorded in the commit", r)
+r = call("/settle", {"id": f["id"], "state": "settled", "reason": "x", "settled_by": q["id"], "commission": "B3-A14",
+                     "participant_id": "owner", "owner": True})
+ok(not r["ok"] and "has no state" in r["error"], "(the Owner passes the role rule; a finding still has no state)", r)
+
 r = chk("bank_draw", commission="B3-A14", participant_id="critic-1")
 ok(r["ok"] and (r["commission"], r["participant_id"], r["role"], r["state"]) == ("B3-A14", "critic-1", "critic", "open"),
    "the gateway's check returns the binding", r)
