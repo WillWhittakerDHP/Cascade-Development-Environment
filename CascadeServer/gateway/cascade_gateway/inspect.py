@@ -415,11 +415,11 @@ async def poll_experimental(principal, workspace, path, source, name):
         return {"state": "running", "started_at": entry["started_at"], "workspace": workspace,
                 "source": source, "path": path, "name": name, "poll_after_seconds": 10,
                 "note": "repeat this call with the same inputs to retrieve the compiled result"}
-    if task.cancelled():
-        del _INSPECTIONS[key]
-        raise C.GatewayError("inspection interrupted; repeat this call to restart it")
-    if task.exception() is not None:
-        del _INSPECTIONS[key]
+    if task.cancelled() or task.exception() is not None:
+        if _INSPECTIONS.get(key) is entry:
+            del _INSPECTIONS[key]
+        if task.cancelled():
+            raise C.GatewayError("inspection interrupted; repeat this call to restart it")
     return {**task.result(), "state": "complete", "started_at": entry["started_at"]}
 
 

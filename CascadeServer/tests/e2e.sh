@@ -92,7 +92,7 @@ decl)
     jqok 'd.get("result",{}).get("state") == "running"' < /tmp/e2e-exp-decl.json || break
     sleep 10
   done
-  jqok 'd["ok"] and d["result"]["kind"] == "theorem" and d["result"]["name"] == "B3A09.LinearRecovery.pbh_necessary" and d["result"]["modules"][-1]["path"].endswith("/LinearRecovery.lean") and "sorryAx" not in d["result"]["axioms"]' < /tmp/e2e-exp-decl.json
+  jqok 'd["ok"] and d["result"]["kind"] == "theorem" and d["result"]["name"] == "B3A09.LinearRecovery.pbh_necessary" and d["result"]["state"] == "complete" and d["result"]["modules"][-1]["sha256"] == "731a2ee4750d5a31a31c13afa6ca58957bb02f91c04dda2188666536d3d34b40" and "sorryAx" not in d["result"]["axioms"]' < /tmp/e2e-exp-decl.json
   ok $? "pinned A09 theorem compiled and inspected" "$(show 'd.get("error","")' 1100 < /tmp/e2e-exp-decl.json)" ;;
 bank)
   # Draws consume families. Never against the real bank: the step runs only on a synthetic ledger.
