@@ -369,7 +369,7 @@ def normalize_text(s):
 
 
 def source_commissions(text):
-    return sorted({re.sub(r"(?<=[AB])-(?=\d)", "", m.upper()).replace("CE-", "CE")
+    return sorted({re.sub(r"^CE-?", "CE-", re.sub(r"(?<=[AB])-(?=\d)", "", m.upper()))
                    for m in SOURCE_COMMISSION_RE.findall(text)})
 
 
