@@ -120,3 +120,4 @@ cleanup)
   for w in $WA $WB; do api ws_retire "{\"workspace\":\"$w\",$BIND}" >/dev/null; done; rm -f $WSF; echo "retired $WA $WB" ;;
 esac; done
 echo "== $pass passed, $fail failed"
+[ "$fail" -eq 0 ]          # the exit status says whether anything failed (it was always 0)
