@@ -86,6 +86,12 @@ run() {
     seal "$t/library" library >/dev/null
     log "library: $(find /srv/cascade-library/records -name '*.json' | wc -l) records, $(find /srv/cascade-library/restricted -mindepth 1 -maxdepth 1 -name 'SRC-*' | wc -l) texts"
   fi
+  # Lessons: the site is rebuilt from Git; the case-bank originals a lesson quotes are not in Git.
+  if [ -d /srv/cascade-lessons/private ]; then
+    install -d "$t/lessons"; tar -C /srv/cascade-lessons -cf "$t/lessons/lessons.tar" private
+    seal "$t/lessons" lessons >/dev/null
+    log "lessons: $(find /srv/cascade-lessons/private -type f | wc -l) private files"
+  fi
   if [ -d "$REPO_DIR/.git" ]; then
     git -C "$REPO_DIR" add -A
     git -C "$REPO_DIR" -c user.name="cascade-backup@$(hostname)" -c user.email=cascade-backup@localhost commit -q -m "backup $(date -u +%FT%TZ)" || true
