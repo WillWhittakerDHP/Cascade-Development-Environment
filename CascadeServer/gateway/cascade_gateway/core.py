@@ -8,7 +8,7 @@ gateway execute it.
 """
 from __future__ import annotations
 
-import asyncio, hashlib, hmac, json, os, re, secrets, shutil, stat, subprocess, time, uuid
+import asyncio, hashlib, hmac, json, os, re, secrets, shutil, socket, stat, subprocess, time, uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -448,6 +448,71 @@ def parse_json_tail(out: str):
 
 # ---------------------------------------------------------------------------------------------- publish
 
+# ------------------------------------------------------------------ protected text at every exit
+# Anything that leaves through the gateway (a published workspace, a research-memory record, a library registration)
+# is checked against the bank's narratives first. The bank answers yes/no; it never returns bank text. If the bank
+# cannot answer, the write is refused: the check fails closed.
+
+def _strings(x, out):
+    if isinstance(x, str):
+        out.append(x)
+    elif isinstance(x, dict):
+        for v in x.values():
+            _strings(v, out)
+    elif isinstance(x, (list, tuple)):
+        for v in x:
+            _strings(v, out)
+    return out
+
+
+def _protected_body(text):
+    return json.dumps({"text": text[:2_000_000]}).encode()
+
+
+def _protected_answer(data, what):
+    head, _, payload = data.partition(b"\r\n\r\n")
+    try:
+        code, res = int(head.split()[1]), json.loads(payload or b"{}")
+    except (IndexError, ValueError):
+        code, res = 0, {}
+    if code != 200 or "protected" not in res:
+        raise GatewayError(f"{what}: the case-bank text check is unavailable, so nothing was written (try again later)")
+    if res["protected"]:
+        raise Forbidden(f"{what} contains text from case-bank narratives ({res['matched_runs']} runs of "
+                        f"{res['run_words']} words); it was not written. Describe the case in your own words, or cite "
+                        "it by its bank ID")
+
+
+def check_protected_sync(text, what):
+    if not text.strip():
+        return
+    raw = _protected_body(text)
+    try:
+        with socket.socket(socket.AF_UNIX) as sk:
+            sk.settimeout(120)
+            sk.connect(BANK_SOCK)
+            sk.sendall(f"POST /contains_protected HTTP/1.1\r\nHost: bank\r\nContent-Type: application/json\r\n"
+                       f"Content-Length: {len(raw)}\r\nConnection: close\r\n\r\n".encode() + raw)
+            data = b""
+            while (c := sk.recv(65536)):
+                data += c
+    except OSError:
+        data = b""
+    _protected_answer(data, what)
+
+
+async def check_protected(obj, what):
+    text = "\n".join(_strings(obj, []))
+    if not text.strip():
+        return
+    try:
+        code, res = await bank_request("POST", "/contains_protected", {"text": text[:2_000_000]}, timeout=120)
+        data = f"HTTP/1.1 {code} X\r\n\r\n".encode() + json.dumps(res).encode()
+    except (OSError, asyncio.TimeoutError, ValueError):
+        data = b""
+    _protected_answer(data, what)
+
+
 def publish(principal, ws, message: str, push: bool = True):
     require(principal, "lean")
     m = get_ws(ws)
@@ -464,6 +529,17 @@ def publish(principal, ws, message: str, push: bool = True):
             if any(mark in head for mark in PROTECTED_MARKERS):
                 git(ws, "reset", "-q")
                 raise Forbidden(f"{rel} looks like protected case-bank material; it was not committed")
+            if b"\0" not in head[:8192]:                    # text files: no narrative text may leave either
+                try:
+                    check_protected_sync(head.decode("utf-8", errors="ignore"), rel)
+                except GatewayError:
+                    git(ws, "reset", "-q")
+                    raise
+    try:
+        check_protected_sync(message, "the commit message")
+    except GatewayError:
+        git(ws, "reset", "-q")
+        raise
     author = f"{principal.name} via Cascade Lab <cascade-lab@users.noreply.github.com>"
     git(ws, "-c", f"user.name={principal.name} (Cascade Lab {ws})", "-c",
         "user.email=cascade-lab@users.noreply.github.com", "commit", "-q", f"--author={author}", "-m",

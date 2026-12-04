@@ -35,8 +35,13 @@ async def request(method, path, body=None, timeout=900):
     return int(head.split()[1]), json.loads(payload or b"{}")
 
 
+WRITES = {"/register", "/record_build"}     # what leaves the gateway into the library's records
+
+
 async def call(p: C.Principal, path, body=None, method="POST"):
     C.require(p, "library")
+    if method == "POST" and path in WRITES:
+        await C.check_protected(body or {}, "this library registration")
     code, res = await request(method, path, dict(body or {}, _caller=caller(p)))
     if code != 200:
         e = C.GatewayError(f"library refused ({code}): {res.get('error')}")
