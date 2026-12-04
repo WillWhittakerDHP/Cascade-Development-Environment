@@ -275,6 +275,7 @@ The aim throughout: for every activity that matters, one clear way in.
 - **Observed:** `ordinary_build()` takes the first `verified` build in the release's `builds` list, and `1.0.0+lean4.36.0` is listed **first**. Setting a build listed ahead of 4.35.0 to `verified` makes it every new workspace's build at the next deploy.
 - **Why it matters:** adopting a build is the Owner's decision; today a one-word status edit adopts by side effect.
 - **Remedy:** an explicit `ordinary_build` per release (or `adopted: true` on one build), with `verified` meaning only "compiled here"; or keep order but have `cascade_versions.py` refuse a verified build listed ahead of the current one without an `adopted_by` receipt.
+- **Taken (4 Dec):** each release names its `ordinary_build`; `cascade_versions.py` selects only that build, refuses it unless listed and verified, and `--check` (run by routine integration) refuses an adopted release without one or an unadopted release with one. Status no longer selects.
 
 **T-2. No status for a registered build that has not been tried.** [V] TIME
 - **Observed:** registry statuses in use are `verified` and `incompatible`, set by hand after the fact. The server's own verdict is `identity.json`. Nothing says what to put in `VERSIONS.json` before the first build, and nothing reconciles the two (a registry `verified` with a server `incompatible` only shows in `lab_status`).

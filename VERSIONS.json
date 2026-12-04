@@ -100,7 +100,7 @@
   ]
  },
  "cascade": {
-  "note": "Cascade's mathematical versions and their computational builds. `active_release` is the ONE authoritative pointer for ordinary work (server, workspaces, research checks); resolve it with scripts/cascade_versions.py. A release's mathematics never changes; a build is one toolchain/Mathlib environment for a release. Workspaces stay pinned to the build they were created with. Each release's `source` is registered under `foundations`; `historical_selections` records earlier defaults.",
+  "note": "Cascade's mathematical versions and their computational builds. `active_release` is the ONE authoritative pointer for ordinary work (server, workspaces, research checks); within it, the release's `ordinary_build` names the build in use (both are the Owner's to change); resolve them with scripts/cascade_versions.py. A release's mathematics never changes; a build is one toolchain/Mathlib environment for a release. Workspaces stay pinned to the build they were created with. Each release's `source` is registered under `foundations`; `historical_selections` records earlier defaults.",
   "active_release": "1.0.0",
   "releases": {
    "1.0.0": {
@@ -113,7 +113,8 @@
      "1.0.0+lean4.36.0",
      "1.0.0+lean4.35.0"
     ],
-    "build_rule": "ordinary work uses the first listed build whose status is verified; a listed build that is verified but missing on a host is an error, never a substitution"
+    "ordinary_build": "1.0.0+lean4.35.0",
+    "build_rule": "ordinary work uses the build named in ordinary_build, which must be listed and verified; a build's status records what happened when it was built and never selects it; changing ordinary_build is an adoption (the Owner's); a named build missing on a host is an error, never a substitution"
    }
   },
   "builds": {
