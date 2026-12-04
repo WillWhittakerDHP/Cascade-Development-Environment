@@ -414,7 +414,8 @@ async def workspace_create(workspace: str, commission: str | None = None, partic
                            branch: str | None = None, release: str | None = None, build: str | None = None,
                            purpose: str = "") -> dict:
     """Create a persistent research workspace (a checkout of `branch`, default lab/<workspace>, started from `base`)
-    pinned to a Cascade build: by default the active release's ordinary build. Ready immediately — Lean, Mathlib
+    on a Cascade build. The workspace id is 1–31 lowercase letters, digits or hyphens, starting with a letter or
+    digit. base accepts a branch or exact Git commit (also exp:<full commit>). Default build: the active release's ordinary build. Ready immediately — Lean, Mathlib
     and the compiled foundation are shared, nothing is downloaded or recompiled. The workspace records the commission
     and participant that created it."""
     return await op_ws_create(workspace, commission, participant_id, base, branch, release, build, purpose)
@@ -683,7 +684,8 @@ def get_active_foundation() -> dict:
 @mcp.tool(annotations=RO)
 async def inspect_definition(name: str, build: str | None = None, release: str | None = None) -> dict:
     """Lean's own reading of a declaration (Cascade or Mathlib): kind, pretty-printed statement/type, docstring,
-    axioms it depends on, direct references, its module and the exact source lines. Default: active release."""
+    axioms it depends on, direct references, its module and the exact source lines. Default: active release.
+    Use inspect_experimental for a declaration in a Git or archive source."""
     C.require(me(), "inspect")
     return await I.inspect_definition(name, build, release)
 
@@ -730,7 +732,8 @@ def compare_versions(module_or_path: str, sources: list[str] | None = None) -> d
 
 @mcp.tool(annotations=RO)
 def source_list(path: str = "", release: str | None = None, source: str | None = None) -> dict:
-    """List files of a release's (or historical source's) tree: LEAN/ (Lean), BOOK/ (exposition), BENCH/, tools/."""
+    """List release files, approved archive members, or commission and recovery files at source='exp:<full commit>'.
+    For Git, path is a file or directory such as COMMISSIONS/B3-A08/organized; count gives the total."""
     C.require(me(), "source")
     return I.source_list(path, release, source)
 

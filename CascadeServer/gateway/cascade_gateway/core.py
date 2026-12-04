@@ -8,7 +8,8 @@ gateway execute it.
 """
 from __future__ import annotations
 
-import asyncio, hashlib, hmac, json, os, re, secrets, shutil, socket, stat, subprocess, time, uuid
+import asyncio, errno, hashlib, hmac, json, os, re, secrets, shutil, socket, stat, subprocess, tempfile, time, uuid
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -264,7 +265,7 @@ def ws_gitdir(ws):
 
 
 def check_ws_id(ws):
-    if not isinstance(ws, str) or not WS_RE.match(ws):
+    if not isinstance(ws, str) or not WS_RE.fullmatch(ws):
         raise GatewayError("workspace id: lowercase letters, digits and '-', 1-31 characters")
 
 
@@ -297,11 +298,12 @@ def list_ws():
     return out
 
 
-def git(ws, *args, check=True, env_extra=None, input=None):
+def git(ws, *args, check=True, env_extra=None, input=None, bare_dir=None):
     gd, wt = ws_gitdir(ws), WS_ROOT / ws / "repo"
     env = {"PATH": "/usr/bin:/bin", "HOME": str(STATE), "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0",
            "LANG": "C.UTF-8", **(env_extra or {})}
-    argv = ["git", f"--git-dir={gd}", f"--work-tree={wt}", "-c", "core.hooksPath=/dev/null", "-c",
+    repo = [f"--git-dir={bare_dir}"] if bare_dir else [f"--git-dir={gd}", f"--work-tree={wt}"]
+    argv = ["git", *repo, "-c", "core.hooksPath=/dev/null", "-c",
             "core.fsmonitor=false", "-c", "protocol.file.allow=never", "-c", f"safe.directory={wt}",
             "-c", "core.symlinks=true", *args]
     p = subprocess.run(argv, cwd=STATE, env=env, capture_output=True, text=True, input=input, timeout=600)
@@ -314,6 +316,83 @@ def job_cmd(*args):
     return [*JOB_CMD, *args]
 
 
+def prepare_checkout(ws, gd, repo_url, branch, base, research):
+    """Resolve the checkout in a temporary bare repository before allocating host resources."""
+    def run(*args):
+        return git(ws, *args, bare_dir=gd)
+
+    run("init", "-q", "--bare")
+    run("remote", "add", "origin", repo_url)
+    pinned = research and re.fullmatch(r"[0-9a-f]{40}", base)
+    ref = base if pinned else f"+refs/heads/{base}:refs/remotes/origin/{base}"
+    stores = [MIRROR] if research else []
+    if pinned:
+        stores.append(REPO_SNAPSHOT / ".git")
+    for db in stores:
+        if db.is_dir():
+            try:
+                run("-c", "protocol.file.allow=always", "fetch", "-q", "--depth=50", db.as_uri(), ref)
+                break
+            except GatewayError:
+                continue
+    else:
+        run("fetch", "-q", "--depth=50", "origin", ref)
+    start = base if pinned else f"refs/remotes/origin/{base}"
+    if pinned and run("rev-parse", "--verify", "FETCH_HEAD^{commit}").strip() != base:
+        raise GatewayError("the fetched object is not the requested commit")
+    # An existing branch can be resumed, but cannot override a requested historical pin.
+    result = subprocess.run(["git", "ls-remote", "--exit-code", "--heads", repo_url, f"refs/heads/{branch}"],
+                            capture_output=True, timeout=60)
+    if result.returncode not in (0, 2):
+        raise GatewayError("could not check the workspace branch at its origin; retry creation")
+    exists = result.returncode == 0
+    if exists and branch != base:
+        run("fetch", "-q", "--depth=50", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
+        start = f"refs/remotes/origin/{branch}"
+        if pinned and run("rev-parse", "--verify", start + "^{commit}").strip() != base:
+            raise GatewayError("the existing branch differs from the pinned base; choose a new workspace branch")
+    return start, exists
+
+
+@contextmanager
+def new_checkout(ws, repo_url, branch, base, *host_args):
+    # Both kinds of workspace reserve the same private Git directory. A failed
+    # attempt may clean up only the reservation and host checkout that it made.
+    gd = ws_gitdir(ws)
+    gd.parent.mkdir(exist_ok=True)
+    if ws_meta_path(ws).exists():
+        raise GatewayError(f"workspace {ws} already exists")
+    if gd.exists() or (MOUNTS / f"{ws}.json").exists():
+        raise GatewayError(f"workspace {ws} is reserved without a completed registration; inspect the previous checkout")
+    with tempfile.TemporaryDirectory(dir=gd.parent, prefix="checkout-") as tmp:
+        staged = Path(tmp) / "repo.git"
+        staged.mkdir()
+        start, existed = prepare_checkout(ws, staged, repo_url, branch, base, host_args[0] == "ws-create")
+        try:
+            # rename is atomic and cannot replace a populated repository.
+            staged.rename(gd)
+        except OSError as exc:
+            if exc.errno in (errno.EEXIST, errno.ENOTEMPTY):
+                raise GatewayError(f"workspace {ws} already exists or is being created") from exc
+            raise
+        allocated = False
+        try:
+            result = subprocess.run(job_cmd(*host_args), capture_output=True, text=True, timeout=120)
+            if result.returncode:
+                raise GatewayError(f"workspace creation refused: {result.stderr[-500:] or result.stdout[-500:]}")
+            allocated = True
+            git(ws, "config", "core.bare", "false")
+            git(ws, "checkout", "-q", "-B", branch, start)
+            yield git(ws, "rev-parse", "HEAD").strip(), existed
+        except Exception:
+            if allocated:
+                rollback = subprocess.run(job_cmd("ws-retire", ws), capture_output=True, text=True, timeout=120)
+                if rollback.returncode:
+                    raise GatewayError(f"unfinished workspace {ws} was preserved; host cleanup failed: {rollback.stderr[-500:]}")
+            shutil.rmtree(gd)
+            raise
+
+
 def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", branch: str | None = None,
               release: str | None = None, build: str | None = None, purpose: str = "", bound: dict | None = None):
     if not (has(principal, "lean") or has(principal, "experiment")):
@@ -322,8 +401,12 @@ def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", br
     if ws_meta_path(ws).exists():
         raise GatewayError(f"workspace {ws} already exists")
     branch = branch or f"lab/{ws}"
+    if base.startswith("exp:"):
+        if not re.fullmatch(r"exp:[0-9a-f]{40}", base):
+            raise GatewayError("experimental base needs the full lowercase Git commit")
+        base = base[4:]
     for b in (base, branch):
-        if not BRANCH_RE.match(b):
+        if not BRANCH_RE.fullmatch(b):
             raise GatewayError(f"invalid branch name {b}")
     if branch in PROTECTED_BRANCHES:
         raise GatewayError(f"{branch} is protected; work on a research branch")
@@ -331,34 +414,15 @@ def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", br
     ident = foundation_identity(fname)
     if ident["status"] != "verified-build":
         raise GatewayError(f"build {fname} did not verify on this server ({ident['status']}); choose another build")
-    r = subprocess.run(job_cmd("ws-create", ws, ident["build_id"]), capture_output=True, text=True, timeout=120)
-    if r.returncode:
-        raise GatewayError(f"workspace creation refused: {r.stderr[-500:] or r.stdout[-500:]}")
-    (STATE / "git").mkdir(exist_ok=True)
-    gd = ws_gitdir(ws)
-    src = str(MIRROR) if MIRROR.exists() else REPO_URL
-    subprocess.run(["git", "init", "-q", "--bare", str(gd)], check=True, env={"PATH": "/usr/bin:/bin", "HOME": str(STATE)})
-    git(ws, "config", "core.bare", "false")
-    git(ws, "remote", "add", "origin", REPO_URL)
-    fetch_src = src if src == REPO_URL else f"file://{src}"
-    git(ws, "-c", "protocol.file.allow=always", "fetch", "-q", "--depth=50", fetch_src,
-        f"+refs/heads/{base}:refs/remotes/origin/{base}")
-    exists_remote = subprocess.run(["git", "ls-remote", "--exit-code", "--heads", REPO_URL, branch],
-                                   capture_output=True, timeout=60).returncode == 0
-    if exists_remote and branch != base:
-        git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
-        start = f"refs/remotes/origin/{branch}"
-    else:
-        start = f"refs/remotes/origin/{base}"
-    git(ws, "checkout", "-q", "-B", branch, start)
-    m = {"ws": ws, "branch": branch, "base": base, "release": ident.get("release"), "foundation": fname,
-         "build_id": ident["build_id"],
-         "toolchain": ident["toolchain"]["elan"], "created_by": principal.name, "created_at": now(),
-         "last_used_at": now(), "purpose": purpose[:300], "pinned": "explicit" if (build or release) else "ordinary",
-         "commission": (bound or {}).get("commission"), "created_by_participant": (bound or {}).get("participant_id"),
-         "head_at_creation": git(ws, "rev-parse", "HEAD").strip()}
-    (STATE / "workspaces").mkdir(exist_ok=True)
-    atomic_json(ws_meta_path(ws), m)
+    with new_checkout(ws, REPO_URL, branch, base, "ws-create", ws, ident["build_id"]) as (start, _):
+        m = {"ws": ws, "branch": branch, "base": base, "release": ident.get("release"), "foundation": fname,
+             "build_id": ident["build_id"],
+             "toolchain": ident["toolchain"]["elan"], "created_by": principal.name, "created_at": now(),
+             "last_used_at": now(), "purpose": purpose[:300], "pinned": "explicit" if (build or release) else "ordinary",
+             "commission": (bound or {}).get("commission"), "created_by_participant": (bound or {}).get("participant_id"),
+             "head_at_creation": start}
+        (STATE / "workspaces").mkdir(exist_ok=True)
+        atomic_json(ws_meta_path(ws), m)
     return m
 
 
