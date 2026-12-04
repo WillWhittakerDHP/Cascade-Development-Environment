@@ -4,7 +4,7 @@ For [`cascade-migration-assistant`](../agents/cascade-migration-assistant.md), a
 
 ## The ground
 
-- **One pointer.** `VERSIONS.json` → `cascade.active_release` is the only pointer for ordinary work. Within a release, the ordinary build is the **first `verified` build in the release's `builds` list** (`scripts/cascade_versions.py`). Because of that rule, changing a build's status or the list's order can change the ordinary build without the pointer moving ([notes T-1](../../CascadeServer/NOTES_DESIGN_PRESSURE.md)). Treat any such edit as an adoption.
+- **Two pointers, both the Owner's.** `VERSIONS.json` → `cascade.active_release` names the release in use, and that release's `ordinary_build` names its build (#142, notes T-1). A build's `status` only records how its build went (`candidate`, `verified`, `incompatible`) and never selects it. `scripts/cascade_versions.py --check` enforces this: an adopted release must name a listed, verified build, and an unadopted release must name none. Changing either pointer is an adoption. (Before #142 merges, the first `verified` build in list order was the ordinary build, so treat any status or order edit as an adoption.)
 - **A release's mathematics never changes.** A *build* is one toolchain and Mathlib for a release, and it never edits a `.lean` file (`foundation_build.py` proves the tree unchanged). Once a port needs a `.lean` change, it is a new release, normally a patch on a `candidate/` branch.
 - **Cascade's versioning** ([Cascade README](https://github.com/WillWhittakerDHP/Cascade#releases)):
 
@@ -49,6 +49,7 @@ When unsure, `git diff --stat LIVE..NEW` against `/etc/cascade/DEPLOYED_COMMIT` 
    - **CascadeLab.** The `lab` self-test must pass in a workspace on the new build.
    - **Pins outside `VERSIONS.json`.** Find every one with `grep -rIn "<old ver>\|<old lean commit>"`, ignoring `COMMISSIONS/`, `RESEARCH/` and `sources/` (historical, never rewritten). Known places: `CascadeRuntime/RUNTIME_LOCK.json`, `CascadeRuntime/locks/*.json`, `VERSIONS.json` `runtime`, `ci/lean-smoke/`, `.github/workflows/lean-smoke.yml`, `CascadeServer/deploy/45-beam.sh`, `CascadeServer/sbin/cascade-job`, tests that name a version, and in Cascade `NATIVE/LEAN` and `NATIVE/BENCH`. Change all of them in one PR, or list the ones that must stay and say why.
    - **CI.** The routine-integration and research workflows on the new pins.
+6. **Paranoid evidence.** Push `verify/paranoid/<Cascade ref>` (for example `verify/paranoid/candidate/1.0.1-rc.2`), or dispatch `cascade-paranoid-check.yml`. It rebuilds that ref from Cascade's source on a hosted runner (16 GB plus swap) and runs `lake check --paranoid` through every bundled kernel, recording per-process peak memory. Its check run is the evidence. Don't run `--paranoid` on the server: nanoda needs more than the 9 GiB the server can give it (notes V-7). The standard `lake check` is fine there.
 
 ## Routine 2: a Cascade candidate (port, repair or carry-forward)
 
@@ -56,7 +57,7 @@ When unsure, `git diff --stat LIVE..NEW` against `/etc/cascade/DEPLOYED_COMMIT` 
 2. **Toolchain edit.** Set `NATIVE/LEAN/lean-toolchain` and the lakefile's Mathlib `rev`. The manifest must pin exactly the server shelf's revisions; if the shelf lacks them, do Routine 1 step 2 first.
 3. **Build.** `release_check` (incremental after the first run). Take failures in import order, because a fix low down can clear failures above it.
 4. **Repair to the agent's standards.** That means genuine, minimal, all at once, with no aliases. Use `beam` for goals, and `search_theorems` / `find_related_mathlib_results` for renamed or moved Mathlib lemmas. If a failure can only be fixed by changing a statement, a definition or computability, stop on that item. Write it up as a decision, with the smallest alternative, and carry on with the rest.
-5. **Evidence**, kept in the branch's `RELEASE_NOTES` or PR body:
+5. **Evidence**, kept in the branch's `RELEASE_NOTES` or PR body (once the branch is pushed, add the paranoid check from Routine 1 step 6 for its ref):
    - the final `RELEASE_CHECK.json` (head, Lean tree digest, toolchain, Mathlib revision, failed modules: none, Audit lines, axioms);
    - **axioms before and after**, for every declaration that has them;
    - **statement comparison** of every declaration against the base, by elaborated type, not by text. Each difference is listed and goes to `cascade-critic` with the two statements;
@@ -69,7 +70,7 @@ When unsure, `git diff --stat LIVE..NEW` against `/etc/cascade/DEPLOYED_COMMIT` 
 
 Only with a ruling quoted from the Owner. Then:
 
-1. **Pointer PR.** One branch, `adopt/<version>`, holding the `active_release` line (or the build order and status for a build adoption), the release's `status: adopted` and its receipt (`COMMISSIONS/<id>/ADOPTION.md`, or the ruling quoted in the PR). Run `scripts/foundation.py check --all` and `scripts/cascade_versions.py` and paste both outputs. The Owner merges it. Tagging Cascade is his too.
+1. **Pointer PR.** One branch, `adopt/<version>`, holding the `active_release` line and the release's `ordinary_build` (or only `ordinary_build`, for a build adoption), the release's `status: adopted` and its receipt (`COMMISSIONS/<id>/ADOPTION.md`, or the ruling quoted in the PR). Run `scripts/foundation.py check --all` and `scripts/cascade_versions.py` and paste both outputs. The Owner merges it. Tagging Cascade is his too.
 2. **Deploy** the merged commit with steps 50 52 55 60 67 (and 40/45 if the toolchain is new), then e2e. Confirm with `get_active_foundation` and `lab_status` that the server reports the new release and build as ordinary.
 3. **Follow-through.** Prepare each item and report it. Don't adjudicate any of them:
    - **Workspaces.** Existing research workspaces stay pinned to their old build (`workspace_list`). List the live ones and say which hold research Lean that should be re-checked on the new build. Offer to re-check, but don't move anything.
@@ -86,7 +87,15 @@ Only with a ruling quoted from the Owner. Then:
 3. `ops_deploy(commit, steps)`, then `ops_status` until it is done. e2e follows by default. Report the e2e counts. A failure goes to the PR that caused it, quoted exactly. Fix-forward is a new PR, and you don't roll back yourself.
 4. If `ops` is missing from your connection, say so and stop. The Owner grants it with `cascade-admin connect-code --ops` or a token.
 
-## Routine 5: reconciling
+## Routine 5: the backup drill
+
+Weekly by timer, and on demand with `ops_backup_drill` (then `ops_status`). Run it before any migration that touches data services (steps 65, 66, 67, 70) and after any change to `cascade-backup`. A failing check goes in the report with its detail. Stale archives or a broken off-server copy are engineering to fix. A missing recovery key is the Owner's to add (`/etc/cascade/owner-recovery-recipients`). Testing his offline key is also his.
+
+## Routine 6: watching upstream
+
+A weekly scheduled task compares the newest stable Lean release and its Mathlib tag with the toolchains in `VERSIONS.json`. When it finds a newer pair, it carries out Routine 1 steps 1–2 up to the registry PR and reports. It deploys nothing until the Owner merges. Release candidates (`-rc`) are noted but not trialled.
+
+## Routine 7: reconciling
 
 Run this when anything looks off, and before and after every migration:
 
