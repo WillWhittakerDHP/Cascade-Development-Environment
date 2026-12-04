@@ -9,7 +9,7 @@ api() { curl -sS -m 3600 -H "Authorization: Bearer $T" -H 'Content-Type: applica
 ok() { if [ "$1" = 0 ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2 ${3:-}"; fi; }
 jqok() { python3 -I -c "import json,sys;d=json.load(sys.stdin);sys.exit(0 if ($1) else 1)"; }
 show() { python3 -I -c "import json,sys;d=json.load(sys.stdin);print(json.dumps($1)[:${2:-600}])"; }
-steps=${*:-auth ws check snippet probe beam lab decl bank concurrency}
+steps=${*:-auth ws check snippet probe beam lab decl bank concurrency}   # bank skips itself on a real bank
 SRC=/opt/cascade/src/CascadeServer/tests
 
 for s in $steps; do case $s in
@@ -22,6 +22,7 @@ auth)
   c=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $R" -X POST $U/api/v1/status); [ "$c" = 401 ]; ok $? "revoked token → 401 ($c)" ;;
 ws)
   for w in e2e-a e2e-b; do
+    api ws_list | python3 -I -c "import json,sys;sys.exit(0 if any(w[\"ws\"]==\"$w\" and not w[\"retired_at\"] for w in json.load(sys.stdin)[\"result\"]) else 1)" && api ws_retire "{\"workspace\":\"$w\"}" >/dev/null  # leftovers from an interrupted run
     t0=$(date +%s.%N); api ws_create "{\"workspace\":\"$w\",\"purpose\":\"infrastructure smoke test\"}" | tee /tmp/e2e-$w.json | jqok 'd["ok"]'
     ok $? "workspace $w created in $(python3 -c "print(round($(date +%s.%N)-$t0,1))")s"; show 'd.get("result",d)' 400 < /tmp/e2e-$w.json; done ;;
 check)
@@ -58,6 +59,9 @@ decl)
   api decl_lookup '{"query":"Cascade.Reference","limit":3}' | tee /tmp/e2e-decl.json | jqok 'd["ok"] and d["result"]["results"]'; ok $? "declaration lookup (Cascade)"; show 'd' 400 < /tmp/e2e-decl.json
   api decl_lookup '{"query":"Nat.add_comm","limit":2}' | jqok 'd["ok"] and d["result"]["results"]'; ok $? "declaration lookup (Mathlib/core)" ;;
 bank)
+  # Draws consume families. Never against the real bank: the step runs only on a synthetic ledger.
+  kind=$(api bank_status | python3 -I -c "import json,sys;print(json.load(sys.stdin)[\"result\"][\"status\"][\"kind\"])")
+  if [ "$kind" != synthetic ]; then echo "SKIP bank: the server holds the $kind bank; draws would consume genuine families"; continue; fi
   rid=e2e-bank-$(date +%s)
   api bank_draw "{\"families\":3,\"commission\":\"CL-SERVER-E2E\",\"participant_id\":\"e2e\",\"purpose\":\"synthetic service test\",\"request_id\":\"$rid\"}" > /tmp/e2e-bank1.json
   jqok 'd["ok"] and d["result"]["packet"]["packet"]=="CASCADELAB-READER-PACKET-1"' < /tmp/e2e-bank1.json; ok $? "bank draw returns reader packet"
