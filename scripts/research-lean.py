@@ -63,7 +63,18 @@ def resolver():
     return m
 
 
-F = resolver()
+class _LazyResolver:
+    """scripts/foundation.py, loaded on first use: helpers that never select a foundation (the research server's
+    sandboxed elaborator imports this file alone) must not need it beside them."""
+    _m = None
+
+    def __getattr__(self, name):
+        if _LazyResolver._m is None:
+            _LazyResolver._m = resolver()
+        return getattr(_LazyResolver._m, name)
+
+
+F = _LazyResolver()
 
 
 def selected_source(repo, name=None, historical=None, full=False):
