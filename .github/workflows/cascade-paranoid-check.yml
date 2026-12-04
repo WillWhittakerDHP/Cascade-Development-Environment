@@ -60,9 +60,11 @@ jobs:
           set -euo pipefail
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
           sudo swapoff -a || true
-          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap -q /swapfile2 && sudo swapon /swapfile2
+          sudo fallocate -l 22G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap -q /swapfile2 && sudo swapon /swapfile2
           sudo apt-get -qq update && sudo apt-get -qq install -y bubblewrap time >/dev/null
           sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          echo -1000 | sudo tee /proc/$(pgrep -f Runner.Listener | head -1)/oom_score_adj >/dev/null 2>&1 || true
+          echo -1000 | sudo tee /proc/$(pgrep -f Runner.Worker | head -1)/oom_score_adj >/dev/null 2>&1 || true
           bwrap --unshare-all --ro-bind / / true && echo "bwrap: ok"
           free -g; df -h / | tail -1; nproc
       - name: Lean toolchain, Mathlib cache, build
@@ -85,8 +87,20 @@ jobs:
             done ) > "$out/memory.log" 2>&1 &
           sampler=$!
           t0=$(date +%s)
-          /usr/bin/time -v -o "$out/check.time" lake check --paranoid > "$out/check.log" 2>&1
+          # First runs (47390245077, 47390245137): the runner itself lost contact ~58 min into this step, so no log
+          # or result survived. Confine the check to its own cgroup below the runner's: the kernel then kills the
+          # check, never the runner, and the report still uploads. The memory log is also echoed every minute so the
+          # job log keeps it even if the runner dies anyway.
+          ( while sleep 60; do tail -6 "$out/memory.log"; done ) &
+          echoer=$!
+          sudo systemd-run --scope --quiet --uid="$(id -u)" --gid="$(id -g)" \
+            -p MemoryMax=13G -p MemorySwapMax=20G -p OOMPolicy=kill \
+            --setenv=PATH="$PATH" --setenv=HOME="$HOME" --working-directory="$PWD" \
+            /usr/bin/time -v -o "$out/check.time" lake check --paranoid > "$out/check.log" 2>&1
           rc=$?
+          kill "$echoer" || true
+          dmesg 2>/dev/null | grep -iE "oom|killed process" | tail -5 > "$out/oom.txt" || sudo dmesg | grep -iE "oom|killed process" | tail -5 > "$out/oom.txt" || true
+          cat "$out/oom.txt"
           kill "$sampler" || true
           echo "exit=$rc wall_s=$(( $(date +%s) - t0 ))" | tee "$out/exit.txt"
           tail -60 "$out/check.log"
@@ -120,6 +134,7 @@ jobs:
               "toolchain": os.environ.get("toolchain"), "command": "lake check --paranoid",
               "exit": int(ex["exit"]) if "exit" in ex else None, "wall_s": int(ex["wall_s"]) if "wall_s" in ex else None,
               "verdict_lines": [l for l in log.splitlines() if re.search(r"accept|reject|axiom|error|killed", l, re.I)][-40:],
+              "oom": read("oom.txt").splitlines(),
               "peak_rss_mib_by_process": dict(sorted(peaks.items(), key=lambda kv: -kv[1])[:12]),
               "peak_mem_used_mib": mem, "peak_swap_used_mib": swap,
               "runner": {"nproc": os.cpu_count()}, "workflow_run": f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}",
