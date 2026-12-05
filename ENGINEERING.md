@@ -92,6 +92,7 @@ Unit suites run without a server: `python3 CascadeServer/research/*_test.py`, `C
 - **One deployer at a time.** A deploy is refused while another deploy or e2e runs, and vice versa.
 - **Full commit SHAs only.** A short SHA fails with exit 128.
 - **Run e2e after every deploy.** A skipped e2e once left Lean checks broken for ten minutes.
+- **Step 20 alone used to stop Caddy** (it disabled the distro Caddy unconditionally; step 60 re-enabled it). Fixed on 5 Dec 2026 (#202); if HTTPS is down after a base-only deploy on an older commit, `sudo systemctl enable --now caddy` restores it.
 - **Steps 60 and 67 restart the gateway**, which drops connections and kills running jobs. Don't deploy them during someone's long check.
 - **Job memory.** Research jobs are capped at 6 GiB (`CASCADE_JOB_MEM`) and release-workspace jobs at 8 GiB (`CASCADE_RELEASE_JOB_MEM`), all inside the 8 GiB research slice (#185). `release_check` peaked at ~5.1 GiB on 1.0.1, and it grows with every Book. `lake check` runs only in release workspaces (it peaked at ~5.9 GiB in a research job); research uses `lean_verify`. `--paranoid` and native checks are ops jobs, never research jobs.
 - **Lean 4.36 rejects duplicate JSON object keys** (4.35 kept the last); the Lab reports such input as `file_rejected`.
