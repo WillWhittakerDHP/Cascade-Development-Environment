@@ -2,6 +2,10 @@
 # Base operating system: packages, automatic security updates, firewall, swap, logging limits, bwrap userns.
 . "$(dirname "$0")/lib.sh"; need_root
 export DEBIAN_FRONTEND=noninteractive
+# needrestart (Ubuntu 24.04) restarts affected services itself when apt runs noninteractively; under ops_deploy that
+# restarted the gateway mid-deploy and took the API down (5 Dec 2026, CE-02 step 8). List only, as steps 66/67 do;
+# a service that needs a restart after a library upgrade is restarted by the step that owns it.
+export NEEDRESTART_MODE=l NEEDRESTART_SUSPEND=1
 
 log "packages"
 apt-get update -qq
