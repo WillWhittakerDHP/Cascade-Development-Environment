@@ -1,0 +1,165 @@
+"""Server operations over the gateway (handoff item 0a): the ops scope, the --ops connect code, the six tools,
+and cascade-ops' argument checks.  python3 CascadeServer/tests/ops_test.py   (needs the gateway's requirements)
+No root, no systemd: cascade-ops runs in its test mode (CASCADE_OPS_TEST=1), which records operations but starts
+nothing; the gateway's tools are pointed at it with CASCADE_OPS_CMD.
+"""
+import asyncio, json, os, subprocess, sys, tempfile
+from pathlib import Path
+REPO = Path(__file__).resolve().parents[2]
+T = tempfile.mkdtemp(prefix="ops-test-")
+OPS = REPO / "CascadeServer/sbin/cascade-ops"
+ENV = dict(os.environ, CASCADE_OPS_TEST="1", CASCADE_OPS_DIR=T + "/ops", CASCADE_OPS_SRC=T + "/src", CASCADE_OPS_NATIVE_OUT=T + "/native",
+           CASCADE_OPS_DRILL_JSON=T + "/drill.json")
+os.environ.update(CASCADE_ROOT=T, CASCADE_GW_STATE=T + "/gw", CASCADE_OPS_TEST="1", CASCADE_OPS_DIR=T + "/ops",
+                  CASCADE_OPS_SRC=T + "/src", CASCADE_OPS_CMD=f"{sys.executable} -I {OPS}")
+sys.path.insert(0, str(REPO / "CascadeServer/gateway"))
+from cascade_gateway import app as A, core as C, oauth as O  # noqa: E402
+P = F = 0
+
+
+def check(c, n, x=""):
+    global P, F
+    P, F = P + bool(c), F + (not c); print(("PASS " if c else "FAIL ") + n + (f"  [{str(x)[:300]}]" if not c else ""))
+
+
+def ops(*a):
+    r = subprocess.run([sys.executable, "-I", str(OPS), *a], capture_output=True, text=True, env=ENV)
+    return r.returncode, json.loads(r.stdout.strip().splitlines()[-1])
+
+
+# ---- cascade-ops: what it accepts
+rc, r = ops("deploy", "lead-engineer", "e53e24c", "60", "65")
+check(rc == 0 and r["op"].startswith("deploy-") and r["then_e2e"] is True, "deploy of a commit id and steps: recorded, e2e follows", r)
+rec = json.loads((Path(T) / "ops" / f"{r['op']}.json").read_text())
+check(rec["argv"][1:] == ["--by", "lead-engineer via gateway", "e53e24c", "60", "65"], "apply.sh gets --by NAME via gateway, the commit and the steps only", rec["argv"])
+rc, r2 = ops("deploy", "x", "e53e24c", "--no-e2e")
+check(rc == 0 and r2["then_e2e"] is False, "--no-e2e is the only option", r2)
+for args, why in ((["deploy", "x", "main"], "a branch name"), (["deploy", "x", "e53e24c", "10"], "step 10 (SSH hardening)"),
+                  (["deploy", "x", "e53e24c", "--unmerged", "why"], "--unmerged"),
+                  (["deploy", "x", "e53e24c", "--rollback", "why"], "--rollback"),
+                  (["deploy", "x y", "e53e24c"], "a name with a space"), (["deploy", "x", "E53E24C;rm"], "shell text"),
+                  (["e2e", "x", "bank", "draw-genuine"], "an unknown e2e step"), (["deploy-log", "9999"], "a huge log"),
+                  (["status", "../../etc/passwd"], "a path as op id"), (["reconcile", "HEAD~1"], "a ref expression"),
+                  (["_run", "nope"], "a bad op id to the unit entry")):
+    rc, r = ops(*args)
+    check(rc != 0 and r["ok"] is False, f"refuses {why}", r)
+rc, r = ops("e2e", "lead-engineer", "auth", "research")
+check(rc == 0 and r["op"].startswith("e2e-"), "e2e with named steps", r)
+rc, r = ops("status")
+check(rc == 0 and len(r["ops"]) == 3 and all("argv" not in o for o in r["ops"]), "status lists operations", r)
+rc, r = ops("status", rec["op"])
+check(rc == 0 and r["state"] == "starting" and r["log_tail"] == [], "status of one operation", r)
+
+# ---- the backup drill: one at a time, its result attached to its status
+rc, r = ops("backup-drill", "lead-engineer")
+check(rc == 0 and r["op"].startswith("backup-"), "backup-drill starts an operation", r)
+drec = json.loads((Path(T) / "ops" / f"{r['op']}.json").read_text())
+check(drec["argv"][-1] == "drill" and drec["argv"][0].endswith("cascade-backup"), "it runs cascade-backup drill and nothing else", drec["argv"])
+rc, r2 = ops("backup-drill", "lead-engineer")
+check(rc != 0 and "already running" in r2.get("error", ""), "a second drill while one runs is refused", r2)
+rc, r3 = ops("backup-drill", "x", "--now")
+check(rc != 0, "backup-drill takes no options", r3)
+Path(T, "drill.json").write_text(json.dumps({"ok": False, "checks": {"offsite": {"ok": False, "detail": "remote behind"}}}))
+drec.update(state="done", exit=1, outcome="drill failed")
+(Path(T) / "ops" / f"{drec['op']}.json").write_text(json.dumps(drec))
+rc, r4 = ops("status", drec["op"])
+check(rc == 0 and r4["drill"]["checks"]["offsite"]["detail"] == "remote behind", "status of a finished drill carries DRILL.json", r4)
+
+# ---- the native check: a registered build id only, one at a time, its RESULT.json attached to its status
+rc, r = ops("native-check", "lead-engineer", "1.0.1+lean4.36.0")
+check(rc == 0 and r["op"].startswith("native-"), "native-check starts an operation", r)
+nrec = json.loads((Path(T) / "ops" / f"{r['op']}.json").read_text())
+check(nrec["argv"][0].endswith("cascade-native-check") and nrec["argv"][1] == "1.0.1+lean4.36.0"
+      and nrec["argv"][2].endswith(r["op"]) and len(nrec["argv"]) == 3, "it runs cascade-native-check BUILD OUT and nothing else", nrec["argv"])
+rc, r2 = ops("native-check", "lead-engineer", "1.0.0+lean4.35.0")
+check(rc != 0 and "already running" in r2.get("error", ""), "a second native check while one runs is refused", r2)
+for args, why in ((["native-check", "x", "v1.0.0"], "a tag instead of a build id"),
+                  (["native-check", "x", "1.0.1+lean4.36.0;rm"], "shell text in the build"),
+                  (["native-check", "x", "../../etc"], "a path"),
+                  (["native-check", "x", "1.0.1+lean4.36.0", "--paranoid"], "an unknown option")):
+    rc, rr = ops(*args)
+    check(rc != 0 and rr["ok"] is False, f"native-check refuses {why}", rr)
+outd = Path(nrec["argv"][2]) / "nc"; outd.mkdir(parents=True)
+(outd / "RESULT.json").write_text(json.dumps({"title": "lean ✓ con-leche ✓ con-ron ✓ paranoid ✓ lean4lean ✓ nanoda skipped (needs >33 GiB)",
+                                              "conclusion": "success", "kernels": []}))
+nrec.update(state="done", exit=0, outcome="ok")
+(Path(T) / "ops" / f"{nrec['op']}.json").write_text(json.dumps(nrec))
+rc, r3 = ops("status", nrec["op"])
+check(rc == 0 and r3["native_check"]["conclusion"] == "success" and "nanoda skipped" in r3["native_check"]["title"],
+      "status of a finished native check carries its RESULT.json", r3)
+rc, r4 = ops("native-check", "lead-engineer", "1.0.1+lean4.36.0", "--include-nanoda")
+check(rc == 0 and json.loads((Path(T) / "ops" / f"{r4['op']}.json").read_text())["argv"][-1] == "--include-nanoda",
+      "--include-nanoda is passed through", r4)
+
+# ---- the ops scope
+check("ops" in C.SCOPES and "ops" not in O.GRANTABLE, "ops is a permission, never offered on the approval page")
+check(all(n.startswith("ops_") and A.tool_scope(n) == "ops" for n in A.mcp._tool_manager._tools if n.startswith("ops_"))
+      and {"ops_health", "ops_deploy_log", "ops_deploy", "ops_e2e", "ops_status", "ops_reconcile", "ops_backup_drill",
+           "ops_native_check"} <= set(A.mcp._tool_manager._tools), "eight ops tools, each needing ops")
+check(all(k in A.REST for k in ("ops_deploy", "ops_status")), "ops tools are REST operations too")
+
+tools = A.mcp._tool_manager._tools
+
+
+async def call(name, **k):
+    return await tools[name].fn(**k)
+
+
+A.PRINCIPAL.set(C.Principal("t1", "oauth:Claude", ["inspect", "source", "experiment", "lean", "bank", "memory", "library"]))
+try:
+    asyncio.run(call("ops_status")); check(False, "a research connection is refused ops")
+except C.Forbidden as e:
+    check("ops" in str(e), "a research connection is refused ops", e)
+A.PRINCIPAL.set(C.Principal("t2", "lead-engineer-cloud", ["ops"]))
+r = asyncio.run(call("ops_deploy", commit="e53e24c", steps=["60"]))
+check(r["op"].startswith("deploy-"), "an ops token deploys through cascade-ops", r)
+check(json.loads((Path(T) / "ops" / f"{r['op']}.json").read_text())["by"] == "lead-engineer-cloud", "the deploy log names the connection")
+try:
+    asyncio.run(call("ops_deploy", commit="e53e24c", steps=["00"])); check(False, "step 00 refused")
+except C.GatewayError as e:
+    check("steps" in str(e), "cascade-ops' refusal reaches the caller with its reason", e)
+A.PRINCIPAL.set(C.Principal("t3", "admin", ["admin"]))
+check(asyncio.run(call("ops_status"))["ok"], "admin tokens include ops")
+
+# ---- the --ops connect code adds ops to an OAuth grant; an ordinary code doesn't; the page never offers it
+import base64, hashlib, re  # noqa: E402
+from starlette.applications import Starlette  # noqa: E402
+from starlette.testclient import TestClient  # noqa: E402
+Path(T, "gw").mkdir(parents=True, exist_ok=True)
+tc = TestClient(Starlette(routes=O.ROUTES))
+cl = tc.post("/oauth/register", json={"client_name": "Claude", "redirect_uris": ["https://claude.ai/cb"]}).json()
+
+
+def connect(code, asked=("inspect", "lean", "ops")):
+    v = "v" * 50
+    ch = base64.urlsafe_b64encode(hashlib.sha256(v.encode()).digest()).rstrip(b"=").decode()
+    page = tc.get("/oauth/authorize", params={"client_id": cl["client_id"], "redirect_uri": "https://claude.ai/cb",
+                                              "response_type": "code", "code_challenge": ch,
+                                              "code_challenge_method": "S256", "scope": " ".join(asked)})
+    req = re.search(r'name="req" value="([^"]+)"', page.text)[1]
+    r = tc.post("/oauth/authorize", data={"req": req, "code": code, "scope": list(asked)}, follow_redirects=False)
+    authz = re.search(r"code=([^&]+)", r.headers["location"])[1]
+    t = tc.post("/oauth/token", data={"grant_type": "authorization_code", "code": authz, "client_id": cl["client_id"],
+                                      "redirect_uri": "https://claude.ai/cb", "code_verifier": v}).json()
+    return page.text, t
+
+
+page, t = connect(O.new_connect_code(5, ops=True))
+check('value="ops"' not in page, "the approval page never offers ops, even when a client asks for it")
+check("ops" in t["scope"].split() and "lean" in t["scope"].split(), "a --ops code adds ops to the connection", t)
+check("ops" in C.authenticate("Bearer " + t["access_token"]).scopes, "its access token carries ops")
+r = tc.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token": t["refresh_token"],
+                                  "client_id": cl["client_id"]}).json()
+check("ops" in r["scope"].split(), "a refresh keeps ops", r)
+_, t2 = connect(O.new_connect_code(5))
+check("ops" not in t2["scope"].split(), "an ordinary code never grants ops, whatever the client asks", t2)
+# 4 Dec regression (notes S-9): a re-approval with an ordinary code gives a grant without ops; the earlier --ops grant
+# is untouched and still refreshes with ops. Losing ops on reconnect is the client switching grants, not the server.
+check("ops" not in C.authenticate("Bearer " + t2["access_token"]).scopes, "the re-approved grant has no ops")
+r2 = tc.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token": r["refresh_token"],
+                                   "client_id": cl["client_id"]}).json()
+check("ops" in r2["scope"].split(), "the earlier --ops grant still refreshes with ops after a re-approval", r2)
+r3 = tc.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token": r2["refresh_token"], "scope": "inspect lean",
+                                   "client_id": cl["client_id"]}).json()
+check("ops" not in r3["scope"].split(), "a refresh that asks for fewer scopes narrows the grant (RFC 6749 6)", r3)
+print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)

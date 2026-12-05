@@ -10,7 +10,8 @@ from . import LAB_ID, foundation
 # "N" in this index names the NATIVE source of whichever foundation is selected (VERSIONS.json adopted by default;
 # `cascadelab --foundation ID`).  The versions string below is filled from that selection.
 _F = foundation.current()
-N = f"exact {_F['id']} ({_F['archive_sha256'][:8]}…), Lean 4.35.0, Mathlib 56a00585…"
+from .env import expected_lean as _exp  # noqa: E402
+N = f"exact {_F['id']} ({_F['archive_sha256'][:8]}…), Lean {_exp()['version']}, Mathlib {_exp()['mathlib'][:8]}…"
 
 CAPABILITIES = [
     {"purpose": "setup", "name": "One-command start (N + Lean + Mathlib via CascadeRuntime)", "entry": "bin/cascadelab up [--bundle DIR] [--network] [--minimal]",
@@ -96,7 +97,7 @@ CAPABILITIES = [
      "outputs": "case IDs + one-line descriptions (recorded); openings excluded only for the participant in the commission",
      "versions": LAB_ID, "independent": "-", "bound": "-", "lean_boundary": "-",
      "limits": "searches only families in no unclosed draw and not recorded as reserved; results count as looked at "
-               "(excluded for that participant in that commission); 1.1.0 openings, outside uses and authoring stay global"},
+               "(excluded for that participant in that commission); 1.1.0 openings are scoped the same way (1.2.1); authoring and outside uses are noted and exclude nothing"},
     {"purpose": "case bank", "name": "Sealed claims: blind answers before the claim (1.2)",
      "entry": "bin/cascadelab bank seal --commission C --claim TEXT · draw … --seal SEAL_ID · answers RID FILE · unseal SEAL_ID RID · amend RID NOTE",
      "example": "D=$(mktemp -d) && bin/cascadelab bank init-synthetic $D/wd >/dev/null && CASCADELAB_BANK_WD=$D/wd bin/cascadelab bank seal --commission DEMO --claim 'a frozen claim'",

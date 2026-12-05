@@ -8,7 +8,7 @@
 #       cache) → kernel replay of every module (leanchecker) → the native README checks incl. negative controls →
 #       Lab selftest → directory → post-run source integrity
 # Foundation: the source of VERSIONS.json `cascade.active_release` unless --foundation names another registered one (e.g. N, historically the
-# 1.0.0 default).  Every step runs against that one foundation and the report names it.
+# CascadeLab/CascadeRuntime 1.0.0 default).  Every step runs against that one foundation and the report names it.
 # Runtime source: $CASCADE_BUNDLE (a verified local bundle dir), else this repo's releases
 # (scripts/fetch-runtime.sh); release tier uses official upstream sources ONLY through CascadeRuntime's pinned,
 # identity-checked `--network` path.  Writes $CASCADELAB_WORK/VERIFY_REPORT.json; exit 0 only if every step passed.

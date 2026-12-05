@@ -12,6 +12,7 @@ bank_sum() { { cat "$CASCADE_OPT/bank/cascade_bank_service.py" /etc/systemd/syst
 bank_before=$(bank_sum)
 log "code: gateway, bank service, bank's own Lab copy, sandbox tools, cascade-job"
 rsync -a --delete "$SERVER_DIR/gateway/" "$CASCADE_OPT/gateway/"
+git -C "$REPO_DIR" rev-parse HEAD > "$CASCADE_OPT/gateway/COMMIT"      # lab_status reports the deployed commit
 install -D -m 755 "$SERVER_DIR/bank/cascade_bank_service.py" "$CASCADE_OPT/bank/cascade_bank_service.py"
 # The bank runs CascadeLab code pinned at this commit, independent of any research foundation.
 rsync -a --delete --exclude INPUTS/Cascade_Gen9_Case_Bank_Companion.zip "$REPO_DIR/CascadeLab/" "$CASCADE_OPT/bank-lab/"
@@ -21,13 +22,17 @@ install -m 644 "$REPO_DIR/scripts/research-lean.py" "$CASCADE_OPT/sandbox/resear
 install -m 644 "$REPO_DIR/scripts/foundation.py" "$CASCADE_OPT/sandbox/foundation.py"   # research_lean resolves through it
 install -m 755 "$SERVER_DIR/sbin/cascade-job" /usr/local/sbin/cascade-job
 install -m 755 "$SERVER_DIR/sbin/cascade-admin" /usr/local/sbin/cascade-admin
+install -m 755 "$SERVER_DIR/sbin/cascade-ops" /usr/local/sbin/cascade-ops
+install -m 755 "$SERVER_DIR/sbin/cascade-native-check" /usr/local/sbin/cascade-native-check
+install -d -m 750 /var/log/cascade/ops
 chown -R root:root "$CASCADE_OPT"; chmod -R go-w "$CASCADE_OPT"
 
-# The gateway unit names cascade-libraryclient as a supplementary group; make sure it exists even when this step
-# runs alone (systemd refuses to start a unit whose group is missing).
+# The gateway unit names cascade-libraryclient and cascade-lessonsclient as supplementary groups; make sure they
+# exist even when this step runs alone (systemd refuses to start a unit whose group is missing).
 ensure_group cascade-libraryclient; usermod -aG cascade-libraryclient cascade-gw
+ensure_group cascade-lessonsclient; usermod -aG cascade-lessonsclient cascade-gw
 
-log "sudo rule: cascade-gw → cascade-job only"
+log "sudo rule: cascade-gw → cascade-job and cascade-ops only"
 install -m 440 "$F/sudoers-cascade-gw" /etc/sudoers.d/60-cascade-gw; visudo -cf /etc/sudoers.d/60-cascade-gw >/dev/null
 
 log "systemd units"
@@ -52,6 +57,7 @@ systemctl enable --now cascade-gateway >/dev/null; systemctl restart cascade-gat
 log "HTTPS"
 if [ -n "$CASCADE_HOSTNAME" ]; then
   glob=""; [ -n "${CASCADE_ACME_EMAIL:-}" ] && glob="{\\n\\temail $CASCADE_ACME_EMAIL\\n}\\n"
+  install -d -m 755 /etc/caddy/sites
   sed -e "s/@HOSTNAME@/$CASCADE_HOSTNAME/" -e "s|@GLOBAL@|$glob|" "$F/Caddyfile.tmpl" > /etc/caddy/Caddyfile
   caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null
   systemctl enable --now caddy >/dev/null; systemctl reload caddy || systemctl restart caddy

@@ -30,7 +30,8 @@ Policies enforced mechanically (bank guide, standing draw protocol, PROCEDURE.md
   * generated variants and native regressions are never recorded as family draws;
   * 1.2.0: a single-case opening or shelf search records `exclusion: participant-commission` and excludes its
     families only from evaluation draws by that participant under that commission (`excluded_for`); openings without
-    that field (1.1.0), outside uses and authoring stay global; a draw tied to a seal (`seal_id` in the
+    that field (1.1.0) get the same scoping from 1.2.1 (none if they recorded no commission); 1.2.1: authoring
+    (`add_case`) and an outside use (`note_use`) are recorded and exclude nothing; a draw tied to a seal (`seal_id` in the
     preregistration) cannot be registered, selected or first opened once that seal has been unsealed (sealed.py).
 
 Threat boundary.  The hash chain detects any change to an event relative to a head digest that was recorded
@@ -288,19 +289,20 @@ def positioned(L):
 
 
 def _positioned_state(L, s):
-    """1.2.0 state that must also see reconciled branch events: single-case exposures (1.1.0 events stay global;
-    1.2.0 openings and searches are scoped to their participant and commission) and sealed claims."""
+    """1.2.0 state that must also see reconciled branch events: single-case exposures (1.2.1: openings and searches,
+    1.1.0 openings included, are scoped to their participant and commission; authoring and outside uses exclude
+    nothing) and sealed claims."""
     s.update(scoped={}, seals={}, seal_links={}, answers={}, unseals={}, amendments={}, finds=[],
              reserved_families=set())
     for pos, e in positioned(L):
         k = e.get("event")
         ok = e.get("exit", 0) == 0
-        if k in ("open_case", "note_use", "add_case") and ok and e.get("family"):
-            if k == "open_case" and e.get("exclusion") == SCOPED:
+        if k == "open_case" and ok and e.get("family"):
+            # 1.2.1 (Owner rule): every opening, 1.1.0 ones included, excludes the family only from evaluation draws
+            # by its reader under its commission; an opening that recorded no commission excludes nothing.
+            if e.get("participant_id") and e.get("commission"):
                 s["scoped"].setdefault((e["participant_id"], e["commission"]), set()).add(e["family"])
-            else:
-                # 1.1.0 rule, kept for 1.1.0 openings and for every outside use and authoring: global
-                s["excluded"].add(e["family"])
+        # add_case (authoring) and note_use (an outside use): recorded and shown by exposure; exclude nothing (1.2.1)
         elif k == "find" and ok:
             s["finds"].append((pos, e))
             for x in e.get("results", []):
@@ -352,7 +354,7 @@ def state(L):
                 s["select_failures"].setdefault(e.get("prereg_id"), []).append(e)
         elif k == "open_batch" and e.get("exit") == 0:
             s["openings"].setdefault(e["batch"], []).append(e)
-        # open_case / note_use / add_case: see _positioned_state (1.1.0 events keep their global exclusion)
+        # open_case / note_use / add_case: see _positioned_state (openings scoped; authoring, outside uses: nothing)
         elif k == "close_batch" and e.get("exit") == 0:
             s["closings"][e["batch"]] = e
         elif k == "record":

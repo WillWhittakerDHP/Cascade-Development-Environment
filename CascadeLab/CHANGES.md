@@ -1,5 +1,38 @@
 # CascadeLab changes
 
+## 1.2.2 — the expected Lean follows the foundation in use (2026-12-04; for the Owner's adoption on merge)
+
+Engineering, before Cascade 1.0.1 (Lean 4.36.0) can become the active release (handoff T-3). Nothing about
+instruments, the bank or records changes; only which Lean the Lab accepts.
+
+- `env.expected_lean()`: in a research-server job, the registered toolchain (version, commit) and Mathlib of the
+  mounted build (`$CASCADE_BUILD_ID` in `VERSIONS.json`); otherwise the selected foundation's runtime lock; a
+  standalone Lab, or a foundation without a lock, keeps the Lab's own pins for original N (Lean 4.35.0 `eb6cafb7`).
+- Every check that compared with the fixed 4.35.0 pins (`lean_bin_dir`, `lean_version`, the directory builder's
+  compiler check, the capability index's version string, the Lean client's error) uses it. A Lean of any other
+  version or commit is still refused, never used.
+- `status` reports `expected_lean`, `expected_lean_commit`, `expected_lean_from` and `expected_mathlib`.
+- Verified: original N and N-r2 still expect 4.35.0 `eb6cafb7`; a job on `1.0.0+lean4.36.0` expects 4.36.0
+  `611c117b` and Mathlib `fc4f59e5`; a release workspace (no registered build) falls back to the foundation's lock.
+  `tests/run_tests.py`: 125 pass, 1 environment failure (no extracted N), unchanged from 1.2.1.
+
+## 1.2.1 — exclusion only where a reader could be tested (2026-12-04; adopted on merge by the Owner)
+
+Owner rules, 4 December 2026: recording where a case has been seen, shown or written is history, not exclusion;
+telling a person about a case does not make it unusable. Nothing single-case excludes for everyone any more.
+
+- **Outside use** (`note_use`) and **authoring** (`add_case`) are kept in the ledger exactly as before, and
+  `exposure` lists them under a new kind, `noted`. Neither adds the family to any exclusion set.
+- **1.1.0 openings** are read under the 1.2.0 rule for openings: they exclude the family only from evaluation
+  draws by their reader under their commission, and are reported as `reference`. A 1.1.0 opening that recorded no
+  commission excludes nothing and is reported as `noted`.
+- Exclusion is derived from the ledger at every draw, so the released families are drawable from the next draw.
+  Past draws are unchanged: each `select` event keeps the exclusions it was made under.
+- Unchanged: evaluation draws exclude for every later evaluation draw; imports, reconciliations, recoveries and
+  migrations keep the families they record; 1.2.0 openings and shelf searches stay scoped. The `global` exposure
+  kind is kept, always empty, for readers of 1.2.0 output.
+- No ledger schema change, no new event kind, nothing mathematical.
+
 ## 1.2.0 — sealed claims and the reference shelf (adopted by the Owner 2026-12-04)
 
 Commissioned by the Owner on 2026-12-03 (`BANK_REQUESTS.md` items 2 and 3). Built on 1.1.0 and rebased on 1.1.1 at adoption. Nothing mathematical changed, and none of the 1.0.0 or 1.1.0 instruments changed. The

@@ -37,7 +37,7 @@ def _ix(ixs, aid):
 
 def native_id(ixs):
     """The foundation whose own index is loaded (N, N-r2, ...); an omitted `assembly` in a trace means this one.
-    A trace that names another foundation (e.g. a 1.0.0 trace naming N) is validated only with that foundation
+    A trace that names another foundation (e.g. a CascadeLab 1.0.0 trace naming N) is validated only with that foundation
     selected: same-name declarations of a different foundation never satisfy it."""
     ix = next((ix for ix in ixs if getattr(ix, "native", ix.id == "N")), None)
     if ix:

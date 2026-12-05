@@ -59,11 +59,11 @@ ok("error" in st["filed"]["transcript"] and "error" in st["filed"]["commission_s
 rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "compact", "session_id": "lead1", "transcript_path": lead_t})
 ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
 ok("CASCADE STOP" in ctx and "handoff_post" in ctx and "NOT filed to the lab" in ctx, "compact notice injected", ctx[:200])
-for tool, want in (("Bash", "deny"), ("Edit", "deny"), ("Agent", "deny"), ("mcp__cascade-lab__bank_draw", "deny"),
-                   ("mcp__cascade-lab__lean_check", "deny"), ("mcp__cascade-lab__workspace_publish", "deny"),
-                   ("Read", None), ("Grep", None), ("TaskOutput", None), ("SendUserMessage", None),
-                   ("mcp__cascade-lab__handoff_post", None), ("mcp__Cascade_Lab__return_file", None),
-                   ("mcp__cascade-lab__commission_status", None)):
+for tool, want in (("Bash", "deny"), ("Edit", "deny"), ("Agent", "deny"), ("mcp__Cascade_Lab__bank_draw", "deny"),
+                   ("mcp__Cascade_Lab__lean_check", "deny"), ("mcp__Cascade_Lab__workspace_publish", "deny"),
+                   ("Read", None), ("Grep", None), ("ToolSearch", None), ("TaskOutput", None), ("SendUserMessage", None),
+                   ("mcp__Cascade_Lab__handoff_post", None), ("mcp__Cascade_Lab__return_file", None),
+                   ("mcp__Cascade_Lab__commission_status", None)):
     rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "transcript_path": lead_t, "tool_name": tool})
     ok(decision(o) == want, f"stopped lead: {tool} {'refused' if want else 'allowed'}", o)
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "transcript_path": lead_t, "tool_name": "Bash"})
@@ -71,7 +71,7 @@ ok("CASCADE STOP" in o["hookSpecificOutput"]["permissionDecisionReason"], "the r
 
 # 3. A specialist dispatched before the compaction keeps working (its calls carry agent_id).
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "agent_id": "a1", "agent_type": "cascade-critic",
-                 "transcript_path": lead_t, "agent_transcript_path": spec_t, "tool_name": "mcp__cascade-lab__lean_check"})
+                 "transcript_path": lead_t, "agent_transcript_path": spec_t, "tool_name": "mcp__Cascade_Lab__lean_check"})
 ok(o is None, "specialist of a stopped lead keeps working")
 
 # 4. A specialist's own compaction stops that specialist only (Owner's decision).
@@ -82,10 +82,10 @@ smk = T / "home/stopped/lead2__a7.json"
 ok(smk.exists() and json.loads(smk.read_text())["participant_id"] == "critic-2", "specialist compaction: its own marker, its id")
 ok("commission_stop" not in json.loads(smk.read_text())["filed"], "a specialist's compaction does not stop the commission")
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead2", "agent_id": "a7", "agent_type": "cascade-critic",
-                 "transcript_path": str(T / "lead2.jsonl"), "tool_name": "mcp__cascade-lab__bank_draw"})
+                 "transcript_path": str(T / "lead2.jsonl"), "tool_name": "mcp__Cascade_Lab__bank_draw"})
 ok(decision(o) == "deny", "compacted specialist: work refused")
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead2", "agent_id": "a7",
-                 "transcript_path": str(T / "lead2.jsonl"), "tool_name": "mcp__cascade-lab__return_file"})
+                 "transcript_path": str(T / "lead2.jsonl"), "tool_name": "mcp__Cascade_Lab__return_file"})
 ok(o is None, "compacted specialist: may file its return")
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead2", "transcript_path": str(T / "lead2.jsonl"), "tool_name": "Bash"})
 ok(o is None, "its lead is not stopped by the specialist's compaction")
@@ -106,5 +106,18 @@ ok("phase-a-investigator" in ctx and "Could not read the commission" in ctx, "st
 rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "startup", "session_id": "new2", "transcript_path": eng_t},
                 env=dict(ENV, CASCADE_COMMISSION="B3-B02"))
 ok("phase-b-synthesizer" in (o or {}).get("hookSpecificOutput", {}).get("additionalContext", ""), "startup: Phase B via env")
+rc, o, _ = hook({"hook_event_name": "PreCompact", "session_id": "gpt1", "trigger": "auto",
+                 "transcript_path": transcript("gpt.jsonl", "Commission: B3-A-15\n\nA brief written by ChatGPT.")})
+mk = T / "home/stopped/gpt1.json"
+ok(mk.exists() and json.loads(mk.read_text())["commission"] == "B3-A15", "ChatGPT's B3-A-15 is recognized, as B3-A15")
+# 7. The start note comes with the first prompt that names the commission (once per session).
+rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp1", "prompt": "Commission: B9-A99\n\nTest."})
+ctx = (o or {}).get("hookSpecificOutput", {})
+ok(ctx.get("hookEventName") == "UserPromptSubmit" and "B9-A99" in ctx.get("additionalContext", "")
+   and "phase-a-investigator" in ctx.get("additionalContext", ""), "first prompt: the start note, with the phase skill", o)
+rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp1", "prompt": "Commission: B9-A99 again"})
+ok(o is None, "only once per session")
+rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp2", "prompt": "Fix the deploy script."})
+ok(o is None, "a prompt without a commission line: nothing")
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)

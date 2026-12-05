@@ -8,7 +8,8 @@ gateway execute it.
 """
 from __future__ import annotations
 
-import asyncio, hashlib, hmac, json, os, re, secrets, shutil, socket, stat, subprocess, time, uuid
+import asyncio, errno, hashlib, hmac, json, os, re, secrets, shutil, socket, stat, subprocess, tempfile, time, uuid
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -27,7 +28,7 @@ PROTECTED_BRANCHES = {"main"}
 WS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
 BRANCH_RE = re.compile(r"^(?!.*\.\.)(?!/)[A-Za-z0-9._/-]{1,120}(?<!/)$")
 # Permissions, separately grantable (tokens and OAuth). `research` is shorthand for the first four.
-SCOPES = ("inspect", "source", "experiment", "lean", "bank", "memory", "library", "admin", "research")
+SCOPES = ("inspect", "source", "experiment", "lean", "bank", "memory", "library", "lessons", "ops", "admin", "research")
 RESEARCH = {"inspect", "source", "experiment", "lean"}
 SCOPE_DESCRIPTIONS = {
     "inspect": "search and inspect Cascade and Mathlib declarations, dependencies and versions (read-only)",
@@ -38,6 +39,9 @@ SCOPE_DESCRIPTIONS = {
     "library": "search, read and register in CascadeLibrary: sources, extraction cards, formalizations, bridges",
     "memory": "search, read and contribute to the research memory (hypotheses, findings, questions, objections, "
               "opportunities and their relations)",
+    "lessons": "issue and revoke lesson invitations and read readers' feedback (the Owner's)",
+    "ops": "server operations: deploy merged commits, run e2e, health, the deploy log, reconcile (issued only by "
+           "cascade-admin: a token, or a connect code made with --ops; never offered on the approval page)",
     "admin": "server administration (never granted through OAuth)",
 }
 MAX_FILE = 2_000_000
@@ -48,6 +52,16 @@ try:  # tool failures must reach the agent with their text; the MCP SDK hides an
     from mcp.server.mcpserver.exceptions import ToolError as _ToolBase
 except ImportError:  # pragma: no cover - CLI-only installs
     _ToolBase = Exception
+
+
+# One rule for every request id the lab takes (bank, research memory, library, commissions), stated once here and
+# appended to every tool that takes one (app.document_request_ids). The services enforce the same pattern.
+REQUEST_ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
+REQUEST_ID_RULE = ("Request ids (`request_id`, and a draw's id wherever one is named: `batch`, `report_request_id`, "
+                   "`evidence`): 6-64 characters of [A-Za-z0-9._-], starting with a letter, e.g. "
+                   "b3a14-critic-001. Optional `request_id`s are generated when omitted and returned; retrying with "
+                   "the same id after an interruption never repeats the write, and reusing an id for a different "
+                   "call is refused.")
 
 
 class GatewayError(_ToolBase):
@@ -86,7 +100,11 @@ def load_tokens():
     return json.loads(p.read_text()) if p.exists() else {}
 
 
-def create_token(name: str, scopes: list[str], ttl: int | None = None, kind: str = "static", client_id=None):
+def create_token(name: str, scopes: list[str], ttl: int | None = None, kind: str = "static", client_id=None,
+                 owner: bool = False):
+    """owner=True: an Owner token or connection (cascade-admin token create … --owner, connect-code --owner). Only
+    these (and admin tokens, which the Owner creates on the server) may do what is the Owner's alone over MCP, e.g.
+    research_maintain(mark_reviewed=true) and library delivery decisions."""
     if not re.match(r"^[A-Za-z0-9._:-]{1,64}$", name):
         raise GatewayError("token name: 1-64 of [A-Za-z0-9._:-]")
     if not scopes or any(s not in SCOPES for s in scopes):
@@ -95,7 +113,7 @@ def create_token(name: str, scopes: list[str], ttl: int | None = None, kind: str
     tid = "t" + secrets.token_hex(4)
     secret = f"cgw_{tid}_{secrets.token_urlsafe(32)}"
     toks[tid] = {"name": name, "scopes": sorted(set(scopes)), "sha256": hashlib.sha256(secret.encode()).hexdigest(),
-                 "created_at": now(), "revoked_at": None, "kind": kind, "client_id": client_id,
+                 "created_at": now(), "revoked_at": None, "kind": kind, "client_id": client_id, "owner": bool(owner),
                  "expires_at": (time.time() + ttl) if ttl else None}
     if kind == "oauth":   # keep the store small: drop expired OAuth access tokens
         toks = {k: v for k, v in toks.items() if not (v.get("kind") == "oauth" and v.get("expires_at")
@@ -118,6 +136,12 @@ class Principal:
     token_id: str
     name: str
     scopes: list
+    owner: bool = False
+
+    @property
+    def is_owner(self) -> bool:
+        """The Owner's own connection (issued with --owner) or an admin token (created by the Owner on the server)."""
+        return bool(self.owner) or "admin" in self.scopes
 
 
 def authenticate(header: str | None) -> Principal | None:
@@ -132,7 +156,7 @@ def authenticate(header: str | None) -> Principal | None:
         return None
     if not hmac.compare_digest(rec["sha256"], hashlib.sha256(secret.encode()).hexdigest()):
         return None
-    return Principal(m[1], rec["name"], rec["scopes"])
+    return Principal(m[1], rec["name"], rec["scopes"], bool(rec.get("owner")))
 
 
 def has(p: Principal, scope: str):
@@ -175,6 +199,45 @@ def foundation_identity(build_name: str):
     return json.loads(p.read_text())
 
 
+def build_currency(m: dict) -> dict | None:
+    """Whether a workspace's pinned build is still the one ordinary work uses. None when it is (or for release
+    workspaces, whose toolchain is their branch's own); otherwise a notice for every tool result from that workspace.
+
+    Workspaces keep the build they were created on, so after an adoption a check in an older workspace still passes,
+    against the older build. This makes that visible; it changes nothing about what runs."""
+    if (m.get("kind") or "research") != "research" or not m.get("foundation"):
+        return None
+    try:
+        current = ordinary_build_name()
+        active = versions()["cascade"]["active_release"]
+    except Exception:
+        return None
+    if m["foundation"] == current:
+        return None
+    deliberate = m.get("pinned") == "explicit"
+    return {"current": False, "workspace_build": m["foundation"], "workspace_release": m.get("release"),
+            "ordinary_build": current, "active_release": active, "pinned": m.get("pinned") or "ordinary (at creation)",
+            "notice": (f"This workspace is pinned to {m['foundation']}; ordinary work now uses {current} "
+                       f"(release {active}). Results here are checked against {m['foundation']}, not the current "
+                       "build. " + ("It was created on that build on purpose; if that purpose still holds, ignore "
+                                    "this. Otherwise d" if deliberate else "D")
+                       + "on't extend it or port its files here: report them to your lead for the migration "
+                         "assistant, and continue in a workspace on the current build.")}
+
+
+def stamp_currency(ws: str, result):
+    """Add `build_currency` to a dict result from a workspace whose build is no longer the ordinary one."""
+    if not isinstance(result, dict):
+        return result
+    try:
+        cur = build_currency(get_ws(ws))
+    except (NotFound, GatewayError):
+        cur = None
+    if cur:
+        result["build_currency"] = cur
+    return result
+
+
 def foundations_summary():
     v = versions()["cascade"]
     out = {"active_release": v["active_release"], "ordinary_build": ordinary_build_name(), "releases": {}, "builds": {}}
@@ -202,7 +265,7 @@ def ws_gitdir(ws):
 
 
 def check_ws_id(ws):
-    if not isinstance(ws, str) or not WS_RE.match(ws):
+    if not isinstance(ws, str) or not WS_RE.fullmatch(ws):
         raise GatewayError("workspace id: lowercase letters, digits and '-', 1-31 characters")
 
 
@@ -224,16 +287,23 @@ def list_ws():
         m = json.loads(p.read_text())
         if m.get("system"):
             continue
-        out.append({k: m.get(k) for k in ("ws", "branch", "release", "foundation", "build_id", "created_by", "created_at",
-                                          "last_used_at", "retired_at", "purpose")})
+        out.append({k: m.get(k) for k in ("ws", "kind", "branch", "release", "foundation", "build_id", "toolchain",
+                                          "created_by", "created_at", "last_used_at", "retired_at", "purpose",
+                                          "commission")})
+        out[-1]["kind"] = out[-1]["kind"] or "research"
+        cur = None if m.get("retired_at") else build_currency(m)
+        out[-1]["current_build"] = cur is None
+        if cur:
+            out[-1]["build_currency"] = cur
     return out
 
 
-def git(ws, *args, check=True, env_extra=None, input=None):
+def git(ws, *args, check=True, env_extra=None, input=None, bare_dir=None):
     gd, wt = ws_gitdir(ws), WS_ROOT / ws / "repo"
     env = {"PATH": "/usr/bin:/bin", "HOME": str(STATE), "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0",
            "LANG": "C.UTF-8", **(env_extra or {})}
-    argv = ["git", f"--git-dir={gd}", f"--work-tree={wt}", "-c", "core.hooksPath=/dev/null", "-c",
+    repo = [f"--git-dir={bare_dir}"] if bare_dir else [f"--git-dir={gd}", f"--work-tree={wt}"]
+    argv = ["git", *repo, "-c", "core.hooksPath=/dev/null", "-c",
             "core.fsmonitor=false", "-c", "protocol.file.allow=never", "-c", f"safe.directory={wt}",
             "-c", "core.symlinks=true", *args]
     p = subprocess.run(argv, cwd=STATE, env=env, capture_output=True, text=True, input=input, timeout=600)
@@ -246,16 +316,97 @@ def job_cmd(*args):
     return [*JOB_CMD, *args]
 
 
+def prepare_checkout(ws, gd, repo_url, branch, base, research):
+    """Resolve the checkout in a temporary bare repository before allocating host resources."""
+    def run(*args):
+        return git(ws, *args, bare_dir=gd)
+
+    run("init", "-q", "--bare")
+    run("remote", "add", "origin", repo_url)
+    pinned = research and re.fullmatch(r"[0-9a-f]{40}", base)
+    ref = base if pinned else f"+refs/heads/{base}:refs/remotes/origin/{base}"
+    stores = [MIRROR] if research else []
+    if pinned:
+        stores.append(REPO_SNAPSHOT / ".git")
+    for db in stores:
+        if db.is_dir():
+            try:
+                run("-c", "protocol.file.allow=always", "fetch", "-q", "--depth=50", db.as_uri(), ref)
+                break
+            except GatewayError:
+                continue
+    else:
+        run("fetch", "-q", "--depth=50", "origin", ref)
+    start = base if pinned else f"refs/remotes/origin/{base}"
+    if pinned and run("rev-parse", "--verify", "FETCH_HEAD^{commit}").strip() != base:
+        raise GatewayError("the fetched object is not the requested commit")
+    # An existing branch can be resumed, but cannot override a requested historical pin.
+    result = subprocess.run(["git", "ls-remote", "--exit-code", "--heads", repo_url, f"refs/heads/{branch}"],
+                            capture_output=True, timeout=60)
+    if result.returncode not in (0, 2):
+        raise GatewayError("could not check the workspace branch at its origin; retry creation")
+    exists = result.returncode == 0
+    if exists and branch != base:
+        run("fetch", "-q", "--depth=50", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
+        start = f"refs/remotes/origin/{branch}"
+        if pinned and run("rev-parse", "--verify", start + "^{commit}").strip() != base:
+            raise GatewayError("the existing branch differs from the pinned base; choose a new workspace branch")
+    return start, exists
+
+
+@contextmanager
+def new_checkout(ws, repo_url, branch, base, *host_args):
+    # Both kinds of workspace reserve the same private Git directory. A failed
+    # attempt may clean up only the reservation and host checkout that it made.
+    gd = ws_gitdir(ws)
+    gd.parent.mkdir(exist_ok=True)
+    if ws_meta_path(ws).exists():
+        raise GatewayError(f"workspace {ws} already exists")
+    if gd.exists() or (MOUNTS / f"{ws}.json").exists():
+        raise GatewayError(f"workspace {ws} is reserved without a completed registration; inspect the previous checkout")
+    with tempfile.TemporaryDirectory(dir=gd.parent, prefix="checkout-") as tmp:
+        staged = Path(tmp) / "repo.git"
+        staged.mkdir()
+        start, existed = prepare_checkout(ws, staged, repo_url, branch, base, host_args[0] == "ws-create")
+        try:
+            # rename is atomic and cannot replace a populated repository.
+            staged.rename(gd)
+        except OSError as exc:
+            if exc.errno in (errno.EEXIST, errno.ENOTEMPTY):
+                raise GatewayError(f"workspace {ws} already exists or is being created") from exc
+            raise
+        allocated = False
+        try:
+            result = subprocess.run(job_cmd(*host_args), capture_output=True, text=True, timeout=120)
+            if result.returncode:
+                raise GatewayError(f"workspace creation refused: {result.stderr[-500:] or result.stdout[-500:]}")
+            allocated = True
+            git(ws, "config", "core.bare", "false")
+            git(ws, "checkout", "-q", "-B", branch, start)
+            yield git(ws, "rev-parse", "HEAD").strip(), existed
+        except Exception:
+            if allocated:
+                rollback = subprocess.run(job_cmd("ws-retire", ws), capture_output=True, text=True, timeout=120)
+                if rollback.returncode:
+                    raise GatewayError(f"unfinished workspace {ws} was preserved; host cleanup failed: {rollback.stderr[-500:]}")
+            shutil.rmtree(gd)
+            raise
+
+
 def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", branch: str | None = None,
-              release: str | None = None, build: str | None = None, purpose: str = ""):
+              release: str | None = None, build: str | None = None, purpose: str = "", bound: dict | None = None):
     if not (has(principal, "lean") or has(principal, "experiment")):
         raise Forbidden("creating a workspace needs the 'lean' or 'experiment' scope")
     check_ws_id(ws)
     if ws_meta_path(ws).exists():
         raise GatewayError(f"workspace {ws} already exists")
     branch = branch or f"lab/{ws}"
+    if base.startswith("exp:"):
+        if not re.fullmatch(r"exp:[0-9a-f]{40}", base):
+            raise GatewayError("experimental base needs the full lowercase Git commit")
+        base = base[4:]
     for b in (base, branch):
-        if not BRANCH_RE.match(b):
+        if not BRANCH_RE.fullmatch(b):
             raise GatewayError(f"invalid branch name {b}")
     if branch in PROTECTED_BRANCHES:
         raise GatewayError(f"{branch} is protected; work on a research branch")
@@ -263,32 +414,15 @@ def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", br
     ident = foundation_identity(fname)
     if ident["status"] != "verified-build":
         raise GatewayError(f"build {fname} did not verify on this server ({ident['status']}); choose another build")
-    r = subprocess.run(job_cmd("ws-create", ws, ident["build_id"]), capture_output=True, text=True, timeout=120)
-    if r.returncode:
-        raise GatewayError(f"workspace creation refused: {r.stderr[-500:] or r.stdout[-500:]}")
-    (STATE / "git").mkdir(exist_ok=True)
-    gd = ws_gitdir(ws)
-    src = str(MIRROR) if MIRROR.exists() else REPO_URL
-    subprocess.run(["git", "init", "-q", "--bare", str(gd)], check=True, env={"PATH": "/usr/bin:/bin", "HOME": str(STATE)})
-    git(ws, "config", "core.bare", "false")
-    git(ws, "remote", "add", "origin", REPO_URL)
-    fetch_src = src if src == REPO_URL else f"file://{src}"
-    git(ws, "-c", "protocol.file.allow=always", "fetch", "-q", "--depth=50", fetch_src,
-        f"+refs/heads/{base}:refs/remotes/origin/{base}")
-    exists_remote = subprocess.run(["git", "ls-remote", "--exit-code", "--heads", REPO_URL, branch],
-                                   capture_output=True, timeout=60).returncode == 0
-    if exists_remote and branch != base:
-        git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}")
-        start = f"refs/remotes/origin/{branch}"
-    else:
-        start = f"refs/remotes/origin/{base}"
-    git(ws, "checkout", "-q", "-B", branch, start)
-    m = {"ws": ws, "branch": branch, "base": base, "release": ident.get("release"), "foundation": fname,
-         "build_id": ident["build_id"],
-         "toolchain": ident["toolchain"]["elan"], "created_by": principal.name, "created_at": now(),
-         "last_used_at": now(), "purpose": purpose[:300], "head_at_creation": git(ws, "rev-parse", "HEAD").strip()}
-    (STATE / "workspaces").mkdir(exist_ok=True)
-    atomic_json(ws_meta_path(ws), m)
+    with new_checkout(ws, REPO_URL, branch, base, "ws-create", ws, ident["build_id"]) as (start, _):
+        m = {"ws": ws, "branch": branch, "base": base, "release": ident.get("release"), "foundation": fname,
+             "build_id": ident["build_id"],
+             "toolchain": ident["toolchain"]["elan"], "created_by": principal.name, "created_at": now(),
+             "last_used_at": now(), "purpose": purpose[:300], "pinned": "explicit" if (build or release) else "ordinary",
+             "commission": (bound or {}).get("commission"), "created_by_participant": (bound or {}).get("participant_id"),
+             "head_at_creation": start}
+        (STATE / "workspaces").mkdir(exist_ok=True)
+        atomic_json(ws_meta_path(ws), m)
     return m
 
 
@@ -299,7 +433,7 @@ def touch_ws(ws):
     atomic_json(p, m)
 
 
-def retire_ws(principal, ws):
+def retire_ws(principal, ws, bound: dict | None = None):
     require(principal, "lean")
     m = get_ws(ws)
     BEAM.stop(ws)
@@ -307,6 +441,8 @@ def retire_ws(principal, ws):
     if r.returncode:
         raise GatewayError(f"retire refused: {r.stderr[-400:]}")
     m["retired_at"] = now(); m["retired_by"] = principal.name
+    if bound:
+        m["retired_under"] = {"commission": bound["commission"], "participant_id": bound["participant_id"]}
     atomic_json(ws_meta_path(ws), m)
     return {"retired": ws, "note": "files kept under workspaces/.retired; unpublished work is not lost"}
 
@@ -448,74 +584,11 @@ def parse_json_tail(out: str):
 
 # ---------------------------------------------------------------------------------------------- publish
 
-# ------------------------------------------------------------------ protected text at every exit
-# Anything that leaves through the gateway (a published workspace, a research-memory record, a library registration)
-# is checked against the bank's narratives first. The bank answers yes/no; it never returns bank text. If the bank
-# cannot answer, the write is refused: the check fails closed.
-
-def _strings(x, out):
-    if isinstance(x, str):
-        out.append(x)
-    elif isinstance(x, dict):
-        for v in x.values():
-            _strings(v, out)
-    elif isinstance(x, (list, tuple)):
-        for v in x:
-            _strings(v, out)
-    return out
-
-
-def _protected_body(text):
-    return json.dumps({"text": text[:2_000_000]}).encode()
-
-
-def _protected_answer(data, what):
-    head, _, payload = data.partition(b"\r\n\r\n")
-    try:
-        code, res = int(head.split()[1]), json.loads(payload or b"{}")
-    except (IndexError, ValueError):
-        code, res = 0, {}
-    if code != 200 or "protected" not in res:
-        raise GatewayError(f"{what}: the case-bank text check is unavailable, so nothing was written (try again later)")
-    if res["protected"]:
-        raise Forbidden(f"{what} contains text from case-bank narratives ({res['matched_runs']} runs of "
-                        f"{res['run_words']} words); it was not written. Describe the case in your own words, or cite "
-                        "it by its bank ID")
-
-
-def check_protected_sync(text, what):
-    if not text.strip():
-        return
-    raw = _protected_body(text)
-    try:
-        with socket.socket(socket.AF_UNIX) as sk:
-            sk.settimeout(120)
-            sk.connect(BANK_SOCK)
-            sk.sendall(f"POST /contains_protected HTTP/1.1\r\nHost: bank\r\nContent-Type: application/json\r\n"
-                       f"Content-Length: {len(raw)}\r\nConnection: close\r\n\r\n".encode() + raw)
-            data = b""
-            while (c := sk.recv(65536)):
-                data += c
-    except OSError:
-        data = b""
-    _protected_answer(data, what)
-
-
-async def check_protected(obj, what):
-    text = "\n".join(_strings(obj, []))
-    if not text.strip():
-        return
-    try:
-        code, res = await bank_request("POST", "/contains_protected", {"text": text[:2_000_000]}, timeout=120)
-        data = f"HTTP/1.1 {code} X\r\n\r\n".encode() + json.dumps(res).encode()
-    except (OSError, asyncio.TimeoutError, ValueError):
-        data = b""
-    _protected_answer(data, what)
-
-
-def publish(principal, ws, message: str, push: bool = True):
+def publish(principal, ws, message: str, push: bool = True, bound: dict | None = None):
     require(principal, "lean")
     m = get_ws(ws)
+    if m.get("kind") == "release":       # its origin is Cascade; it pushes only through release_publish
+        raise GatewayError(f"{ws} is a release workspace (a Cascade checkout): publish it with release_publish")
     if not message or len(message) > 2000:
         raise GatewayError("a commit message (≤2000 chars) is required")
     git(ws, "add", "-A")
@@ -526,28 +599,22 @@ def publish(principal, ws, message: str, push: bool = True):
         p = WS_ROOT / ws / "repo" / rel
         if p.is_file() and not p.is_symlink():
             head = p.open("rb").read(1_000_000)
-            if any(mark in head for mark in PROTECTED_MARKERS):
+            if any(mark in head for mark in PROTECTED_MARKERS):   # the bank's own data files (snapshots, packets)
                 git(ws, "reset", "-q")
                 raise Forbidden(f"{rel} looks like protected case-bank material; it was not committed")
-            if b"\0" not in head[:8192]:                    # text files: no narrative text may leave either
-                try:
-                    check_protected_sync(head.decode("utf-8", errors="ignore"), rel)
-                except GatewayError:
-                    git(ws, "reset", "-q")
-                    raise
-    try:
-        check_protected_sync(message, "the commit message")
-    except GatewayError:
-        git(ws, "reset", "-q")
-        raise
     author = f"{principal.name} via Cascade Lab <cascade-lab@users.noreply.github.com>"
     git(ws, "-c", f"user.name={principal.name} (Cascade Lab {ws})", "-c",
         "user.email=cascade-lab@users.noreply.github.com", "commit", "-q", f"--author={author}", "-m",
-        message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Foundation: {m['build_id']}")
+        message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Foundation: {m['build_id']}"
+        + (f"\nCascade-Lab-Commission: {bound['commission']}\nCascade-Lab-Participant: {bound['participant_id']}"
+           if bound else ""))
     head = git(ws, "rev-parse", "HEAD").strip()
     res = {"committed": True, "commit": head, "files": staged[:200], "branch": m["branch"]}
     if push:
         res["push"] = push_branch(ws, m["branch"])
+        if res["push"]["pushed"]:
+            (STATE / "published").mkdir(exist_ok=True)
+            atomic_json(STATE / "published" / (head + ".json"), {"workspace": ws, "commit": head})
     return res
 
 

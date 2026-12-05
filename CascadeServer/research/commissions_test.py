@@ -53,6 +53,8 @@ r = call("/commission/open", {"commission": "B3-a14", "text": "# x"})
 ok(not r["ok"] and "B{book}-{A|B}{index}" in r["error"], "malformed commission number refused")
 r = call("/commission/open", {"commission": "B3-A14", "text": "# Placement and existence\n\nThe question."})
 ok(r["ok"] and r["phase"] == "A" and r["phase_skill"] == "phase-a-investigator", "Phase A from the number", r)
+r = call("/commission/status", {"commission": "B3-A-14"})
+ok(r["ok"] and r["commission"]["id"] == "B3-A14", "ChatGPT's form B3-A-14 names the same commission, B3-A14", r)
 r = call("/commission/open", {"commission": "B3-B02", "text": "# Assembly"})
 ok(r["ok"] and r["phase_skill"] == "phase-b-synthesizer", "Phase B from the number", r)
 ok(not call("/commission/open", {"commission": "B3-A14", "text": "# again"})["ok"], "opening twice refused")
@@ -88,6 +90,10 @@ ok(call("/commission/mark", {"commission": "B3-A14", "return_ids": ["001-critic-
 pred = call("/commission/status", {"commission": "B3-A15"})["predecessor"]
 ok(pred["unread_returns"] == [], "taken-up returns no longer show as waiting")
 st = call("/commission/status", {"commission": "B3-A14", "include_text": True})
+r0 = st["returns"][0]
+ok((r0["participant_id"], r0["report_request_id"]) == ("critic-2", "crit-0002") and r0["filed_at"] and r0.get("filed_by") is None
+   or (r0["participant_id"], r0["report_request_id"]) == ("critic-2", "crit-0002") and r0["filed_at"],
+   "a return's metadata (participant, request, filed_at) is kept", r0)
 ok(st["returns"][0]["text"].startswith("# Critic report") and st["continued_by"] == ["B3-A15"],
    "the stopped commission keeps its return and knows who continued it")
 log = m.git("log", "--format=%s", "--", m.COMS).stdout

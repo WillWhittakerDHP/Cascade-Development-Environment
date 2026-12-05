@@ -1,0 +1,156 @@
+[
+  {
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "doc": "**Reuse across evidences needs exactly difunctionality.**  A single-valued interface serves every\npoint evidence of the listed outside parts (for each listed `r`, the route keeps exactly the listed\ninside parts compatible with `r`) **iff** the compatibility, restricted to the listed parts, is\ndifunctional.  So a non-difunctional compatibility needs shared witnesses as soon as one interface\nmust serve all point evidences, although each single evidence alone never does\n(`single_evidence_single_valued`). ",
+    "end_line": 599,
+    "found": true,
+    "kind": "theorem",
+    "line": 572,
+    "module": "Cascade.Assembly",
+    "name": "Cascade.Assembly.serves_points_iff_difunctional",
+    "type": "∀ {X Y : Type} [inst : DecidableEq Y] (xs : List X) (ys : List Y) (K : X → Y → Prop),\n  (∃ I x α β,\n      ∀ r ∈ ys,\n        ∀ x_1 ∈ xs, (x_1 ∈ Cascade.Assembly.survivors xs ys α β (fun x => true) fun y => decide (y = r)) ↔ K x_1 r) ↔\n    ∀ x ∈ xs, ∀ x' ∈ xs, ∀ y ∈ ys, ∀ y' ∈ ys, K x y → K x' y → K x' y' → K x y'",
+    "type_refs": [
+      "DecidableEq",
+      "List",
+      "Iff",
+      "Exists",
+      "Membership.mem",
+      "List.instMembership",
+      "Cascade.Assembly.survivors",
+      "Bool.true",
+      "Decidable.decide",
+      "Eq"
+    ],
+    "value_refs": [],
+    "package": "cascade-1.0.0",
+    "source": {
+      "from_line": 572,
+      "to_line": 599,
+      "text": "/-- **Reuse across evidences needs exactly difunctionality.**  A single-valued interface serves every\npoint evidence of the listed outside parts (for each listed `r`, the route keeps exactly the listed\ninside parts compatible with `r`) **iff** the compatibility, restricted to the listed parts, is\ndifunctional.  So a non-difunctional compatibility needs shared witnesses as soon as one interface\nmust serve all point evidences, although each single evidence alone never does\n(`single_evidence_single_valued`). -/\ntheorem serves_points_iff_difunctional {X Y : Type} [DecidableEq Y] (xs : List X) (ys : List Y)\n    (K : X → Y → Prop) :\n    (∃ (I : Type) (_ : DecidableEq I) (α : X → I) (β : Y → I), ∀ r ∈ ys, ∀ x ∈ xs,\n        (x ∈ survivors xs ys α β (fun _ => true) (fun y => decide (y = r)) ↔ K x r)) ↔\n      ∀ x ∈ xs, ∀ x' ∈ xs, ∀ y ∈ ys, ∀ y' ∈ ys, K x y → K x' y → K x' y' → K x y' := by\n  constructor\n  · rintro ⟨I, _, α, β, h⟩ x hx x' hx' y hy y' hy' h1 h2 h3\n    have e1 := ((mem_survivors_point xs ys α β hy x).1 ((h y hy x hx).2 h1)).2\n    have e2 := ((mem_survivors_point xs ys α β hy x').1 ((h y hy x' hx').2 h2)).2\n    have e3 := ((mem_survivors_point xs ys α β hy' x').1 ((h y' hy' x' hx').2 h3)).2\n    exact (h y' hy' x hx).1 ((mem_survivors_point xs ys α β hy' x).2 ⟨hx, e1.trans (e2.symm.trans e3)⟩)\n  · intro hd\n    classical\n    let K' : {x // x ∈ xs} → {y // y ∈ ys} → Prop := fun x y => K x.1 y.1\n    have hd' : Difunctional K' := fun x x' y y' h1 h2 h3 =>\n      hd x.1 x.2 x'.1 x'.2 y.1 y.2 y'.1 y'.2 h1 h2 h3\n    obtain ⟨J, ι, κ, hJ⟩ := (eqRep_iff_difunctional K').2 hd'\n    refine ⟨Option J, inferInstance, fun x => if hx : x ∈ xs then some (ι ⟨x, hx⟩) else none,\n      fun y => if hy : y ∈ ys then some (κ ⟨y, hy⟩) else none, fun r hr x hx => ?_⟩\n    rw [mem_survivors_point xs ys _ _ hr x]\n    simp only [dif_pos hx, dif_pos hr, Option.some.injEq]\n    exact ⟨fun ⟨_, h⟩ => (hJ ⟨x, hx⟩ ⟨r, hr⟩).2 h, fun h => ⟨hx, (hJ ⟨x, hx⟩ ⟨r, hr⟩).1 h⟩⟩"
+    },
+    "url": "https://github.com/WillWhittakerDHP/Cascade/blob/v1.0.0/NATIVE/LEAN/Cascade/Assembly.lean",
+    "build": "1.0.0+lean4.35.0",
+    "release": "1.0.0",
+    "verification": "read from the compiled build by Lean; not a fresh proof check",
+    "probe_secs": 2
+  },
+  {
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "doc": "**One inference never needs a set-valued interface**: for any listed family, any compatibility\nand any fixed evidences, Boolean single-valued readouts give the route the exact survivors. ",
+    "end_line": 557,
+    "found": true,
+    "kind": "theorem",
+    "line": 540,
+    "module": "Cascade.Assembly",
+    "name": "Cascade.Assembly.single_evidence_single_valued",
+    "type": "∀ {X Y : Type} (xs : List X) (ys : List Y) (K : X → Y → Bool) (i : X → Bool) (o : Y → Bool),\n  ∃ α β,\n    ∀ (x : X), x ∈ Cascade.Assembly.survivors xs ys α β i o ↔ x ∈ xs ∧ i x = true ∧ ∃ y ∈ ys, o y = true ∧ K x y = true",
+    "type_refs": [
+      "List",
+      "Bool",
+      "Exists",
+      "Iff",
+      "Membership.mem",
+      "List.instMembership",
+      "Cascade.Assembly.survivors",
+      "instDecidableEqBool",
+      "And",
+      "Eq",
+      "Bool.true"
+    ],
+    "value_refs": [],
+    "package": "cascade-1.0.0",
+    "source": {
+      "from_line": 540,
+      "to_line": 557,
+      "text": "/-- **One inference never needs a set-valued interface**: for any listed family, any compatibility\nand any fixed evidences, Boolean single-valued readouts give the route the exact survivors. -/\ntheorem single_evidence_single_valued (xs : List X) (ys : List Y) (K : X → Y → Bool)\n    (i : X → Bool) (o : Y → Bool) :\n    ∃ α : X → Bool, ∃ β : Y → Bool, ∀ x,\n      x ∈ survivors xs ys α β i o ↔ (x ∈ xs ∧ i x = true ∧ ∃ y ∈ ys, o y = true ∧ K x y = true) := by\n  refine ⟨fun x => ys.any (fun y => o y && K x y), fun _ => true, fun x => ?_⟩\n  simp only [survivors, List.mem_filter, Bool.and_eq_true, List.contains_iff_mem, mem_ifaceVals,\n    List.any_eq_true]\n  constructor\n  · rintro ⟨hx, hi, y, hy, ho, hv⟩\n    have h' : ys.any (fun y => o y && K x y) = true := hv.symm\n    simp only [List.any_eq_true, Bool.and_eq_true] at h'\n    obtain ⟨y', hy', ho', hk'⟩ := h'\n    exact ⟨hx, hi, y', hy', ho', hk'⟩\n  · rintro ⟨hx, hi, y, hy, ho, hk⟩\n    refine ⟨hx, hi, y, hy, ho, ?_⟩\n    symm; simp only [List.any_eq_true, Bool.and_eq_true]; exact ⟨y, hy, ho, hk⟩"
+    },
+    "url": "https://github.com/WillWhittakerDHP/Cascade/blob/v1.0.0/NATIVE/LEAN/Cascade/Assembly.lean",
+    "build": "1.0.0+lean4.35.0",
+    "release": "1.0.0",
+    "verification": "read from the compiled build by Lean; not a fresh proof check",
+    "probe_secs": 2.1
+  },
+  {
+    "axioms": [
+      "propext"
+    ],
+    "doc": "**No premise-wise translation**: no assignment of the two exclusions to single premises,\ncombined by union (an exclusion is declared iff some present premise is assigned it), makes the\ntranslated presentation determined exactly when the integrated family is — which `bridge_landing`\nrequires.  Scope: translations into the exclusions `q — p₁`, `q — u` over the skeleton of `PB`. ",
+    "end_line": 341,
+    "found": true,
+    "kind": "theorem",
+    "line": 331,
+    "module": "Organization.Rival",
+    "name": "Organization.Rival.no_additive_translation",
+    "type": "¬∃ t13 t15,\n    ∀ (T : Organization.Rival.Prem),\n      ((∃ k, Organization.Rival.flag T k = true ∧ t13 k = true) ∧\n          ∃ k, Organization.Rival.flag T k = true ∧ t15 k = true) ↔\n        T = Organization.Rival.full",
+    "type_refs": [
+      "Not",
+      "Exists",
+      "Fin",
+      "OfNat.ofNat",
+      "Nat",
+      "instOfNatNat",
+      "Bool",
+      "Organization.Rival.Prem",
+      "Iff",
+      "And",
+      "Eq",
+      "Organization.Rival.flag",
+      "Bool.true",
+      "Organization.Rival.full"
+    ],
+    "value_refs": [],
+    "package": "cascade-1.0.0",
+    "source": {
+      "from_line": 331,
+      "to_line": 341,
+      "text": "/-- **No premise-wise translation**: no assignment of the two exclusions to single premises,\ncombined by union (an exclusion is declared iff some present premise is assigned it), makes the\ntranslated presentation determined exactly when the integrated family is — which `bridge_landing`\nrequires.  Scope: translations into the exclusions `q — p₁`, `q — u` over the skeleton of `PB`. -/\ntheorem no_additive_translation :\n    ¬ ∃ t13 t15 : Fin 4 → Bool, ∀ T : Prem,\n      ((∃ k, flag T k = true ∧ t13 k = true) ∧ (∃ k, flag T k = true ∧ t15 k = true)) ↔ T = full := by\n  rintro ⟨t13, t15, h⟩\n  obtain ⟨⟨k, -, hk⟩, ⟨k', -, hk'⟩⟩ := (h full).2 rfl\n  exact pair_ne_full k k' ((h (pair k k')).1\n    ⟨⟨k, flag_pair_left k k', hk⟩, ⟨k', flag_pair_right k k', hk'⟩⟩)"
+    },
+    "url": "https://github.com/WillWhittakerDHP/Cascade/blob/v1.0.0/NATIVE/LEAN/Organization/Rival.lean",
+    "build": "1.0.0+lean4.35.0",
+    "release": "1.0.0",
+    "verification": "read from the compiled build by Lean; not a fresh proof check",
+    "probe_secs": 2.2
+  },
+  {
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "doc": "**The interior law is not an allowability constraint**: it exempts the named portions, so the\nsignature that makes `p₁` admissible makes an anonymous portion inadmissible. ",
+    "end_line": 167,
+    "found": true,
+    "kind": "theorem",
+    "line": 146,
+    "module": "Organization.IntegratedLaws",
+    "name": "Organization.IntegratedLaws.interiorLaw_not_pointwise",
+    "type": "¬Organization.Laws.Pointwise Organization.IntegratedLaws.interiorLaw",
+    "type_refs": [
+      "Not",
+      "Organization.Laws.Pointwise",
+      "Nat",
+      "Bool",
+      "Organization.IntegratedLaws.ICl",
+      "Organization.IntegratedLaws.interiorLaw"
+    ],
+    "value_refs": [],
+    "package": "cascade-1.0.0",
+    "source": {
+      "from_line": 146,
+      "to_line": 167,
+      "text": "/-- **The interior law is not an allowability constraint**: it exempts the named portions, so the\nsignature that makes `p₁` admissible makes an anonymous portion inadmissible. -/\ntheorem interiorLaw_not_pointwise : ¬ Pointwise (β := ℕ) interiorLaw := by\n  rintro ⟨A, hA⟩\n  let c₁ : Classif ℕ Bool ICl := fun p x c => p = false ∧ c = .inl (if x = 0 then .body else .liner)\n  let c₂ : Classif ℕ Bool ICl := fun p x c => p = false ∧ c = .inl (if x = 2 then .body else .liner)\n  have h₁ : interiorLaw c₁ := by\n    intro n hn\n    have hn0 : n ≠ 0 := fun h => hn (Or.inl h)\n    exact ⟨rfl, by simp [hn0]⟩\n  have hs : ∀ b, sig (Cl := fun _ => ICl) c₁ b ∈ A := (hA c₁).1 h₁\n  have h₂ : ∀ b, sig (Cl := fun _ => ICl) c₂ b ∈ A := by\n    intro b\n    by_cases hb : b = 2\n    · have e : sig (Cl := fun _ => ICl) c₂ b = sig (Cl := fun _ => ICl) c₁ 0 := by\n        subst hb; funext p; ext c; simp [sig, c₁, c₂]\n      rw [e]; exact hs 0\n    · have e : sig (Cl := fun _ => ICl) c₂ b = sig (Cl := fun _ => ICl) c₁ 1 := by\n        funext p; ext c; simp [sig, c₁, c₂, hb]\n      rw [e]; exact hs 1\n  have := (hA c₂).2 h₂ 2 (by decide)\n  simp [c₂] at this"
+    },
+    "url": "https://github.com/WillWhittakerDHP/Cascade/blob/v1.0.0/NATIVE/LEAN/Organization/IntegratedLaws.lean",
+    "build": "1.0.0+lean4.35.0",
+    "release": "1.0.0",
+    "verification": "read from the compiled build by Lean; not a fresh proof check",
+    "probe_secs": 2.2
+  }
+]

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cascade Books I and II: an interactive lesson</title><style>{{STYLES}}</style></head>
+<body><div id="app">
+<header class="top"><div class="brand">Cascade <small>Books I–II · Version N</small></div><nav class="acts"></nav>
+<div class="ctl"><span class="counter"></span><button class="btn sm" id="btn-notes">Notes (0)</button><button class="btn sm" id="btn-toc">Contents</button><button class="btn sm" id="btn-legend">Key</button></div></header>
+<div class="bar"><i></i></div>
+<div class="legend"><b>Where a claim comes from</b><br>
+<span class="chip p">Book proves</span> a theorem or definition of the locked books.<br>
+<span class="chip e">Example supplies</span> a fact the worked example stipulates.<br>
+<span class="chip s">Supplied, not proved</span> a meaning or law someone must provide.<br>
+<span class="chip o">Open / not established</span> the books do not settle it.<br>
+<span class="chip m">My teaching reading</span> my own translation or arithmetic, not a book result.</div>
+<div class="toc"></div><div class="notespanel"></div>
+<main></main>
+<footer class="nav"><button class="btn" id="prev">← Back</button><span class="small muted">arrow keys also work</span><button class="btn pri" id="next">Next →</button></footer>
+</div>
+<script>
+{{SCRIPTS}}
+
+try{App.start();}catch(e){document.querySelector('main').innerHTML='<pre>'+e.stack+'</pre>';}
+</script></body></html>

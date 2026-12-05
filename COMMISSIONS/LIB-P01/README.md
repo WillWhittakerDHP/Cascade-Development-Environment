@@ -1,4 +1,6 @@
-# LIB-P01 · Pilot bridge: partition refinement and bisimilarity, against Book I inquiry
+# B3-A15 (LIB-P01) · Pilot bridge: partition refinement and bisimilarity, against Book I inquiry
+
+**Commission number: B3-A15.** It was launched as `LIB-P01`, which the research memory's commission tools refuse. Library commissions are numbered as book commissions (Owner decision, 4 Dec 2026). This directory keeps its original name, because the library records pin file paths under it. The pilot's existing library and bank entries, with participant IDs like `LIB-P01 critic-1`, stay as they are; they belong to this commission.
 
 **Commissioned by Will on December 4, 2026.** This is CascadeLibrary's first bridge. It tests the library's whole loop as well as the mathematics: source → extraction cards → companion formalization → independent fidelity review → bridge → build → assessment. Use the [Phase A guidance](../../GUIDANCE/PHASE_A.md) and the [library design](../../RESEARCH/library/CascadeLibrary_Registry_Design.md). Return one PR with the Lean, the library records it registered, an independent challenge, and the next question worth asking.
 
@@ -24,11 +26,14 @@ The outcome is a finding, not a goal. An honest obstruction with a sharp S and P
 
 ## Sources and their status
 
+As of the evening of 4 Dec 2026. During the pilot run, SRC-0005, -0006 and -0010 were readable through the library. They're owner-only now, because their copies grant no reuse license (design R4).
+
+
 | Source | Held | Investigators may read |
 |---|---|---|
-| SRC-0005 Rutten, *Universal coalgebra* (final version) | yes | yes |
-| SRC-0006 Rutten, *Automata and coinduction* | yes | yes |
-| SRC-0010 Jacobs, *Introduction to Coalgebra* (author's draft) | yes | yes |
+| SRC-0005 Rutten, *Universal coalgebra* (final version) | yes | no: owner-only (no reuse license); read the free copy at ir.cwi.nl/pub/48 |
+| SRC-0006 Rutten, *Automata and coinduction* | yes | no: owner-only; read the free copy at ir.cwi.nl/pub/4661 |
+| SRC-0010 Jacobs, *Introduction to Coalgebra* (author's draft) | yes | no: owner-only; read the author's posted draft |
 | SRC-0020 Groenendijk–Stokhof thesis | no (personal-use only) | read it at the ILLC/UvA-DARE copy; restate in cards |
 | SRC-0022 Paige–Tarjan | no (paywalled) | not yet; work from the algorithm's standard statement and say so, until it's acquired |
 
