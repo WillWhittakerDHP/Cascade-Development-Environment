@@ -746,6 +746,14 @@ class LabSource(unittest.TestCase):
         from cascadelab import VERSION
         from cascadelab.registry import CAPABILITIES, render
         self.assertEqual((ROOT / "VERSION").read_text().strip(), f"CascadeLab {VERSION}")
+        if foundation.resolver():
+            v = foundation.resolver().load(foundation.repo())["cascade"]
+            active_source = v["releases"][v["active_release"]]["source"]
+        else:
+            active_source = FID
+        if FID != active_source:
+            self.skipTest(INAPPLICABLE + "the committed CAPABILITIES.md describes the active release's foundation; "
+                          f"{FID} is selected explicitly")
         ids = [c["id"] for c in CAPABILITIES]
         self.assertEqual(len(ids), len(set(ids)), "instrument ids must be unique")
         self.assertEqual((ROOT / "CAPABILITIES.md").read_text(), render() + "\n",

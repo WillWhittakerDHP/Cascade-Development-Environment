@@ -22,8 +22,19 @@ seen = {}
 async def fake_job(ws, profile, args, timeout=0):
     seen["args"] = (profile, list(args)); return {"exit": 0}, "ok", ""
 C.run_job, C.stamp_currency = fake_job, (lambda ws, r: r)
+KIND = {"w": "release", "r": "research", "old": None}
+C.get_ws = lambda ws, principal=None: {"ws": ws, "kind": KIND[ws]}
 asyncio.run(A.op_lake("w", ["check"]))
-check(seen["args"] == ("lake", ["check"]), "lake check runs as a lake job", seen)
+check(seen["args"] == ("lake", ["check"]), "lake check runs as a lake job in a release workspace", seen)
+for ws in ("r", "old"):                                   # #185: research workspaces use lean_verify instead
+    seen.clear()
+    try:
+        asyncio.run(A.op_lake(ws, ["check"])); check(False, f"refuses lake check in a {KIND[ws] or 'legacy'} workspace")
+    except C.GatewayError as e:
+        check("lean_verify" in str(e) and not seen, f"refuses lake check in a {KIND[ws] or 'legacy'} workspace, "
+              "pointing at lean_verify", e)
+seen.clear(); asyncio.run(A.op_lake("r", ["build"]))
+check(seen["args"] == ("lake", ["build"]), "other lake commands still run in research workspaces", seen)
 for bad in (["check", "--paranoid"], ["check", "--inadvisably-no-sandbox"], ["check", "--from-export", "x"], ["exe", "x"]):
     try:
         asyncio.run(A.op_lake("w", bad)); check(False, f"refuses {bad}")
@@ -37,4 +48,15 @@ check(src.count('str(SANDBOX_CODE / "gitconfig"), "/etc/gitconfig"') == 2
       and "directory = *" in (REPO / "CascadeServer/sandbox/gitconfig").read_text()
       and 'sandbox/gitconfig' in (REPO / "CascadeServer/deploy/60-services.sh").read_text(),
       "both job sandboxes see a system gitconfig trusting the shared checkouts (lake check clears the environment)")
+# #185: release workspaces get their own memory ceiling; research jobs keep CASCADE_JOB_MEM
+import importlib.machinery, importlib.util  # noqa: E402
+ld = importlib.machinery.SourceFileLoader("cascade_job", str(REPO / "CascadeServer/sbin/cascade-job"))
+J = importlib.util.module_from_spec(importlib.util.spec_from_loader("cascade_job", ld)); ld.exec_module(J)
+J.ENV_FILE = Path(T) / "server.env"
+check(J.limits()["CASCADE_JOB_MEM"] == "6G" and J.limits(release=True)["CASCADE_JOB_MEM"] == "8G",
+      "defaults: research jobs 6G, release jobs 8G", (J.limits(), J.limits(release=True)))
+J.ENV_FILE.write_text("CASCADE_JOB_MEM=5G\nCASCADE_RELEASE_JOB_MEM=7G\n")
+check(J.limits()["CASCADE_JOB_MEM"] == "5G" and J.limits(release=True)["CASCADE_JOB_MEM"] == "7G",
+      "server.env overrides both", (J.limits(), J.limits(release=True)))
+check('limits(release=ident.get("kind") == "release")' in src, "a job takes the release limit from its pin's kind")
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)
