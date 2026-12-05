@@ -22,9 +22,9 @@ Use the [stable guides](../GUIDANCE/README.md) for research advice and the [regi
 | A12 — State and the foundations of inquiry and organization | [Provisional return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/63fcec7a8a839ea02992378a6926aa83a9ddda19/COMMISSIONS/B3-A12/attachment/README.md) | [Commission](B3-A12/README.md) |
 | A13 — Developing an understanding of state across Cascade | — | [Commission](B3-A13/README.md) |
 | A14 — Inquiry equivalence under withdrawal and revision | — | [Commission](B3-A14/README.md) |
-| A15 — Recurrence, stages and abstraction in organized state | — | [Commission](B3-A15/README.md) |
+| A15 — CascadeLibrary pilot bridge: partition refinement, bisimilarity and Book I inquiry (LIB-P01) | [PR #98](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/98) | [Brief](LIB-P01/README.md) · [Numbering correction](B3-A15/README.md) |
 | A16 — Attribution under operations across inquiry, organization and state | — | [Commission](B3-A16/README.md) |
-| LIB-P01 — CascadeLibrary pilot bridge: partition refinement, bisimilarity and Book I inquiry (numbered B3-A15 on `main` by #101, which clashes with A15 above: the Owner's to settle) | [PR #98](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/pull/98) (in review) | [Brief](LIB-P01/README.md) |
+| A17 — Recurrence, stages and abstraction in organized state | — | [Commission](B3-A17/README.md) |
 
 The [A11 source map](B3-A11/SOURCES.md) also identifies the collected A01–A10 source bytes and the preparation's mathematical routes. It remains the source guide for that historical commission, including its scope and verification qualifications.
 
