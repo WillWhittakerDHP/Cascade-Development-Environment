@@ -167,7 +167,7 @@ theorem field_formed_eq_iff (Adm : Set C) (Resp : C → U → C → Prop) (u : U
     exact ⟨c', hc', hs, e⟩
   · intro h
     apply Set.Subset.antisymm
-    · exact Field.mono (fun _ hc => hc.1) q
+    · exact Field.mono (Γ := {c | c ∈ Adm ∧ HasSucc Resp u c}) (fun _ hc => hc.1) q
     · rintro _ ⟨c, hc, rfl⟩
       obtain ⟨c', hc', hs, e⟩ := h c hc
       exact ⟨c', ⟨hc', hs⟩, e⟩
