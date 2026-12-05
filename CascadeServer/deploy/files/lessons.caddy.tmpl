@@ -1,0 +1,38 @@
+# Managed by CascadeServer/deploy/67-lessons.sh — do not edit here.
+@HOST@ {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		X-Frame-Options DENY
+		Cache-Control "private, no-cache"
+		-Server
+	}
+	# Reader routes (the gateway checks the Host and the invite cookie itself).
+	handle /_lesson/* {
+		reverse_proxy 127.0.0.1:8471
+	}
+	# Links made before invitation words (/enter#token) still work.
+	handle /enter {
+		root * @SITE@
+		rewrite * /enter.html
+		file_server
+	}
+	# Everything else needs a valid invite cookie. Without one, the gateway's invitation page answers; it takes an
+	# invitation word from the path (cascadelab.dev/teacher). With one, a path that isn't a file goes to the lesson.
+	handle {
+		root * @SITE@
+		route {
+			forward_auth 127.0.0.1:8471 {
+				uri /_lesson/check
+			}
+			@notfile {
+				not path /
+				not file
+			}
+			redir @notfile / 302
+			file_server
+		}
+	}
+}

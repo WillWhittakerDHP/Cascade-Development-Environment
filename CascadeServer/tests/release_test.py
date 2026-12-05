@@ -1,0 +1,121 @@
+"""Release workspaces (item 0b): pins against the Mathlib shelf, branch rules, the publish guard, and cascade-job's
+release-pin checks.   python3 CascadeServer/tests/release_test.py   (needs the gateway's requirements; the
+cascade-job part runs only as root, against a scratch root, and creates no users or mounts)
+Creating a workspace needs GitHub and the server; e2e's `release` step covers it there.
+"""
+import json, os, subprocess, sys, tempfile
+from pathlib import Path
+REPO = Path(__file__).resolve().parents[2]
+T = Path(tempfile.mkdtemp(prefix="release-test-"))
+os.environ.update(CASCADE_ROOT=str(T), CASCADE_GW_STATE=str(T / "gw"))
+sys.path.insert(0, str(REPO / "CascadeServer/gateway"))
+from cascade_gateway import app as A, core as C, release as RL  # noqa: E402
+P = F = 0
+
+
+def check(c, n, x=""):
+    global P, F
+    P, F = P + bool(c), F + (not c); print(("PASS " if c else "FAIL ") + n + (f"  [{str(x)[:300]}]" if not c else ""))
+
+
+def refused(fn, *a, want=""):
+    try:
+        fn(*a); return False, "not refused"
+    except C.GatewayError as e:
+        return want in str(e), str(e)
+
+
+REV = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+SEL = "leanprover/lean4:v4.36.0"
+KEY = f"lean4.36.0--{REV}"
+PKGS = {"mathlib": REV, "batteries": "b4b25a3886a1" + "0" * 28, "aesop": "66ff77cf0c4c" + "0" * 28}
+shelf = T / "shared/mathlib" / KEY
+(shelf / "packages").mkdir(parents=True)
+(shelf / "shelf.json").write_text(json.dumps({"toolchain": SEL, "packages": PKGS}))
+(T / "gw/workspaces").mkdir(parents=True)
+
+
+def make_ws(ws, sel=SEL, pk=PKGS, kind="release"):
+    d = T / "workspaces" / ws / "repo" / "NATIVE/LEAN"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "lean-toolchain").write_text(sel + "\n")
+    (d / "lake-manifest.json").write_text(json.dumps({"packages": [{"name": n, "rev": r} for n, r in pk.items()]}))
+    C.atomic_json(C.ws_meta_path(ws), {"ws": ws, "kind": kind, "branch": "candidate/x", "repository": RL.RELEASE_REPO_URL})
+
+
+make_ws("rel-a")
+p = RL.pins("rel-a")
+check(p["shelf"] == KEY and p["toolchain"] == SEL and p["mathlib_rev"] == REV, "pins: toolchain and Mathlib find the shelf entry", p)
+make_ws("rel-b", sel="leanprover/lean4:v4.35.0")
+ok, e = refused(RL.pins, "rel-b", want="Register a build")
+check(ok and "lean4.36.0--" in e, "another toolchain: refused, naming what the shelf has and the fix", e)
+make_ws("rel-c", pk={**PKGS, "aesop": "1" * 40})
+ok, e = refused(RL.pins, "rel-c", want="differs from the shelf")
+check(ok and "aesop" in e, "a dependency at another revision: refused, never substituted", e)
+make_ws("rel-d", sel="leanprover/lean4:nightly")
+check(refused(RL.pins, "rel-d", want="expected leanprover/lean4")[0], "an unregistered toolchain form is refused")
+make_ws("rel-e", pk={"batteries": PKGS["batteries"]})
+check(refused(RL.pins, "rel-e", want="pins no mathlib")[0], "a manifest without Mathlib is refused")
+
+for b, good in (("candidate/1.0.1-rc.2", True), ("port/lean4.37", True), ("main", False), ("release/1.0.1-rc.1", False),
+                ("candidate/../main", False), ("candidate/", False), ("refs/tags/v1.0.0", False), ("port/x y", False)):
+    check(bool(RL.BRANCH_RE.match(b)) == good, f"branch {b!r} {'allowed' if good else 'refused'}")
+
+prin = C.Principal("t1", "oauth:Claude", ["lean"])
+make_ws("res-a", kind="research")
+ok, e = refused(RL.publish, prin, "res-a", "x", want="research workspace")
+check(ok, "release_publish refuses a research workspace", e)
+ok, e = refused(C.publish, prin, "rel-a", "x", want="release_publish")
+check(ok, "workspace_publish refuses a release workspace (its origin is Cascade)", e)
+check(RL.push("rel-a", "candidate/x")["pushed"] is False and "release key" in RL.push("rel-a", "candidate/x")["why"],
+      "without the Owner's key nothing is pushed, and the reply says how to install it")
+try:
+    RL.push("rel-a", "main"); check(False, "push to main refused")
+except C.Forbidden:
+    check(True, "push to main refused")
+check({"release_workspace_create", "release_check", "release_publish"} <= set(A.mcp._tool_manager._tools)
+      and all(A.tool_scope(n) == "lean" for n in ("release_check", "release_publish")), "three release tools, needing lean")
+# REST: the e2e runs through /api/v1 with the tools' own argument names (a mismatch failed live, 4 Dec)
+A.PRINCIPAL.set(prin)
+try:
+    A.REST["release_publish"][0](workspace="res-a", message="x"); check(False, "REST release_publish refuses a research workspace")
+except C.GatewayError as e:
+    check("research workspace" in str(e), "REST release_publish takes `workspace` and reaches the guard", e)
+try:
+    A.REST["release_workspace_create"][0](workspace="BAD ID", branch="candidate/x"); check(False, "REST create")
+except C.GatewayError as e:
+    check("workspace id" in str(e), "REST release_workspace_create takes `workspace`", e)
+lw = {w["ws"]: w for w in C.list_ws()}
+check(lw["rel-a"]["kind"] == "release" and lw["res-a"]["kind"] == "research", "workspace_list says which kind")
+d = T / "workspaces/rel-a/repo/NATIVE/LEAN"
+(d / "A.lean").write_text("x"); (d / ".lake/build").mkdir(parents=True); (d / ".lake/build/B.lean").write_text("y")
+check(RL.lean_tree_digest(d)[1] == 1, "the receipt's tree digest counts sources, not .lake")
+
+# ---- cascade-job release-pin (root only): checks the gateway's answer against the host, never reads the checkout
+if os.getuid() == 0:
+    J = REPO / "CascadeServer/sbin/cascade-job"
+    env = dict(os.environ, CASCADE_ROOT_OVERRIDE=str(T))
+    (T / "mounts").mkdir(exist_ok=True)
+    (T / "shared/elan/toolchains/leanprover--lean4---v4.36.0/bin").mkdir(parents=True)
+    (T / "shared/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean").write_text("")
+    (T / "mounts/rel-a.json").write_text(json.dumps({"ws": "rel-a", "kind": "release", "toolchain": None, "shelf": None}))
+    (T / "mounts/res-a.json").write_text(json.dumps({"ws": "res-a", "build_id": "x"}))
+
+    def job(*a):
+        r = subprocess.run([sys.executable, "-I", str(J), *a], capture_output=True, text=True, env=env)
+        return r.returncode, (r.stdout + r.stderr)
+    rc, o = job("release-pin", "rel-a", SEL, KEY)
+    pin = json.loads((T / "mounts/rel-a.json").read_text())
+    check(rc == 0 and pin["toolchain"] == SEL and pin["shelf"] == KEY, "release-pin records toolchain and shelf", o)
+    for args, why in ((["rel-a", "leanprover/lean4:v4.35.0", KEY], "a toolchain not installed"),
+                      (["rel-a", SEL, f"lean4.35.0--{REV}"], "a shelf entry that doesn't exist"),
+                      (["rel-a", SEL, "../../etc"], "a path as shelf key"), (["rel-a", "x; rm -rf /", KEY], "shell text"),
+                      (["res-a", SEL, KEY], "a research workspace")):
+        rc, o = job("release-pin", *args)
+        check(rc != 0, f"release-pin refuses {why}", o)
+    (shelf / "shelf.json").write_text(json.dumps({"toolchain": "leanprover/lean4:v4.35.0", "packages": PKGS}))
+    rc, o = job("release-pin", "rel-a", SEL, KEY)
+    check(rc != 0 and "not built with" in o, "release-pin refuses a shelf entry built with another toolchain", o)
+else:
+    print("SKIP cascade-job checks (not root)")
+print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)

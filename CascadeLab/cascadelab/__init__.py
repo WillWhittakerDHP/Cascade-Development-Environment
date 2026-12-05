@@ -4,8 +4,8 @@ Authority: the selected Cascade foundation's Lean definitions (exact source, see
 authoritative for meaning.  Lab instruments call that native source, or challenge it with independently
 organized bounded methods; they never redefine its semantics. See START_HERE.md and PROCEDURE.md.
 """
-VERSION = "1.1.1"
-LAB_ID = "CascadeLab-1.1.1"
+VERSION = "1.2.2"
+LAB_ID = "CascadeLab-1.2.2"
 
 # Original N: the identity a STANDALONE Lab (no repository VERSIONS.json beside it) works with, from its INPUTS/.
 # Inside the repository the foundation comes from VERSIONS.json through foundation.py.
@@ -13,6 +13,8 @@ N_ARCHIVE = "Cascade_Books_I_II_Canonical_Version_N_2026-12-01.zip"
 N_ARCHIVE_SHA256 = "023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91"
 N_MANIFEST_SHA256 = "554151c131ae7bf823ec2376f4d99ca79223685dcffcee4654b50722497934d2"
 N_NATIVE_FILES = 374
+# The Lean a standalone Lab (original N) expects. In the repository and on the server the expected Lean follows the
+# foundation in use (env.expected_lean(): the server build's registered toolchain, else the foundation's runtime lock).
 LEAN_VERSION = "4.35.0"
 LEAN_COMMIT = "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
 MATHLIB_REV = "56a005855ea17e0b0958f73ec801ae140b0a1679"

@@ -1,0 +1,620 @@
+{
+  "source_repository": "WillWhittakerDHP/Cascade-Development-Environment",
+  "source_commit": "7290b9d08261b05f405789bf45406fba0b2107fa",
+  "workspace_head_at_creation": "7290b9d08261b05f405789bf45406fba0b2107fa",
+  "original_jobs": [
+    "b2b-pilot-509220eebb8e",
+    "b2b-pilot-5338104665e2"
+  ],
+  "source_module_replay": {
+    "job": {
+      "job": "b2b-replay-v1-66de374f9792",
+      "ws": "b2b-replay-v1",
+      "profile": "elab",
+      "exit": 0,
+      "secs": 45.59
+    },
+    "report": {
+      "ok": true,
+      "foundation_build": "1.0.0+lean4.35.0-9c03b66968fedf4a",
+      "verification": "fresh elaboration of the listed entry points and their local imports; the foundation and Mathlib are a cached build (not re-checked here)",
+      "targets": [
+        "RESEARCH/SecondAssemblyRecovery/SecondAssemblyCells.lean",
+        "RESEARCH/SecondAssemblyRecovery/SecondAssemblyPremises.lean"
+      ],
+      "modules": [
+        {
+          "entry_point": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyCells.lean",
+          "secs": 23.8,
+          "rows": [
+            {
+              "path": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyCells.lean",
+              "module": "SecondAssemblyCells",
+              "sha256": "73ff36ac2baad7e392f1e6eb27196f6574fdacc7f8c2bd3777a0ad0d696ae543",
+              "exit": 0,
+              "entry_point": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyCells.lean",
+              "diagnostics": [],
+              "ok": true,
+              "warnings": [],
+              "errors": [],
+              "axiom_audit": {
+                "exit": 0,
+                "log": "d3692d580446a20e-axioms.log",
+                "diagnostics": [
+                  {
+                    "caption": "",
+                    "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":44,\"module\":\"SecondAssemblyCells\"}",
+                    "endPos": {
+                      "column": 7,
+                      "line": 4
+                    },
+                    "fileName": "/tmp/research-lean-baoiyl4h/_ResearchAdmissionAudit.lean",
+                    "isSilent": false,
+                    "keepFullRange": false,
+                    "kind": "[anonymous]",
+                    "pos": {
+                      "column": 0,
+                      "line": 4
+                    },
+                    "severity": "information"
+                  }
+                ]
+              },
+              "axioms": {
+                "axioms": [
+                  "Quot.sound",
+                  "Classical.choice",
+                  "propext"
+                ],
+                "declarations": 44,
+                "module": "SecondAssemblyCells"
+              }
+            }
+          ]
+        },
+        {
+          "entry_point": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyPremises.lean",
+          "secs": 20.1,
+          "rows": [
+            {
+              "path": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyPremises.lean",
+              "module": "SecondAssemblyPremises",
+              "sha256": "d29bfaa7a74411c5409854959f815ae5b1964b27de1df3798653bd2076bc01fb",
+              "exit": 0,
+              "entry_point": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyPremises.lean",
+              "diagnostics": [],
+              "ok": true,
+              "warnings": [],
+              "errors": [],
+              "axiom_audit": {
+                "exit": 0,
+                "log": "f9ac588e4af194d1-axioms.log",
+                "diagnostics": [
+                  {
+                    "caption": "",
+                    "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":5,\"module\":\"SecondAssemblyPremises\"}",
+                    "endPos": {
+                      "column": 7,
+                      "line": 4
+                    },
+                    "fileName": "/tmp/research-lean-u89bbft8/_ResearchAdmissionAudit.lean",
+                    "isSilent": false,
+                    "keepFullRange": false,
+                    "kind": "[anonymous]",
+                    "pos": {
+                      "column": 0,
+                      "line": 4
+                    },
+                    "severity": "information"
+                  }
+                ]
+              },
+              "axioms": {
+                "axioms": [
+                  "Quot.sound",
+                  "Classical.choice",
+                  "propext"
+                ],
+                "declarations": 5,
+                "module": "SecondAssemblyPremises"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "stderr_tail": ""
+  },
+  "declaration_and_axiom_check": {
+    "job": {
+      "job": "b2b-replay-v1-2b010846adf9",
+      "ws": "b2b-replay-v1",
+      "profile": "elab",
+      "exit": 0,
+      "secs": 67.54
+    },
+    "report": {
+      "ok": true,
+      "foundation_build": "1.0.0+lean4.35.0-9c03b66968fedf4a",
+      "verification": "fresh elaboration of the listed entry points and their local imports; the foundation and Mathlib are a cached build (not re-checked here)",
+      "targets": [
+        "RESEARCH/SecondAssemblyRecovery/SecondAssemblyVerification.lean"
+      ],
+      "modules": [
+        {
+          "entry_point": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyVerification.lean",
+          "secs": 67.3,
+          "rows": [
+            {
+              "path": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyCells.lean",
+              "module": "SecondAssemblyCells",
+              "sha256": "73ff36ac2baad7e392f1e6eb27196f6574fdacc7f8c2bd3777a0ad0d696ae543",
+              "exit": 0,
+              "entry_point": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyVerification.lean",
+              "diagnostics": [],
+              "ok": true,
+              "warnings": [],
+              "errors": [],
+              "axiom_audit": {
+                "exit": 0,
+                "log": "1b1d28721a890a3f-axioms.log",
+                "diagnostics": [
+                  {
+                    "caption": "",
+                    "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":44,\"module\":\"SecondAssemblyCells\"}",
+                    "endPos": {
+                      "column": 7,
+                      "line": 4
+                    },
+                    "fileName": "/tmp/research-lean-4lzza7dz/_ResearchAdmissionAudit.lean",
+                    "isSilent": false,
+                    "keepFullRange": false,
+                    "kind": "[anonymous]",
+                    "pos": {
+                      "column": 0,
+                      "line": 4
+                    },
+                    "severity": "information"
+                  }
+                ]
+              },
+              "axioms": {
+                "axioms": [
+                  "Quot.sound",
+                  "Classical.choice",
+                  "propext"
+                ],
+                "declarations": 44,
+                "module": "SecondAssemblyCells"
+              }
+            },
+            {
+              "path": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyPremises.lean",
+              "module": "SecondAssemblyPremises",
+              "sha256": "d29bfaa7a74411c5409854959f815ae5b1964b27de1df3798653bd2076bc01fb",
+              "exit": 0,
+              "entry_point": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyVerification.lean",
+              "diagnostics": [],
+              "ok": true,
+              "warnings": [],
+              "errors": [],
+              "axiom_audit": {
+                "exit": 0,
+                "log": "23157f5ab4c9f572-axioms.log",
+                "diagnostics": [
+                  {
+                    "caption": "",
+                    "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":5,\"module\":\"SecondAssemblyPremises\"}",
+                    "endPos": {
+                      "column": 7,
+                      "line": 4
+                    },
+                    "fileName": "/tmp/research-lean-4lzza7dz/_ResearchAdmissionAudit.lean",
+                    "isSilent": false,
+                    "keepFullRange": false,
+                    "kind": "[anonymous]",
+                    "pos": {
+                      "column": 0,
+                      "line": 4
+                    },
+                    "severity": "information"
+                  }
+                ]
+              },
+              "axioms": {
+                "axioms": [
+                  "Quot.sound",
+                  "Classical.choice",
+                  "propext"
+                ],
+                "declarations": 5,
+                "module": "SecondAssemblyPremises"
+              }
+            },
+            {
+              "path": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyVerification.lean",
+              "module": "SecondAssemblyVerification",
+              "sha256": "18b98ec1a77e69fc99b37fc6c294ca4223d3ab8c0b43c6c1e2a774fe47c40e9e",
+              "exit": 0,
+              "entry_point": "RESEARCH/SecondAssemblyRecovery/SecondAssemblyVerification.lean",
+              "diagnostics": [
+                {
+                  "caption": "",
+                  "data": "SecondAssemblyRecovery.listedIso_iff_wellTagged (S : Organization.CellGen.Spec) :\n  Nonempty\n      (Organization.CellIso.HigraphIso (Organization.Perspectives.CellOrg S.toClsL)\n        (Cascade.Correspondence.Harel.toSource S.H)) ↔\n    S.WellTagged",
+                  "endPos": {
+                    "column": 6,
+                    "line": 7
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 7
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "'SecondAssemblyRecovery.listedIso_iff_wellTagged' depends on axioms: [propext, Classical.choice, Quot.sound]",
+                  "endPos": {
+                    "column": 6,
+                    "line": 8
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 8
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "SecondAssemblyRecovery.cells_bijective_iff (S : Organization.CellGen.Spec) :\n  Function.Bijective S.cellSig ↔\n    ∀ (b d : { x // x ∈ S.bs }),\n      Organization.Perspectives.sig S.toClsL b = Organization.Perspectives.sig S.toClsL d → S.sigOf ↑b = S.sigOf ↑d",
+                  "endPos": {
+                    "column": 6,
+                    "line": 10
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 10
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "'SecondAssemblyRecovery.cells_bijective_iff' depends on axioms: [propext, Classical.choice, Quot.sound]",
+                  "endPos": {
+                    "column": 6,
+                    "line": 11
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 11
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "SecondAssemblyRecovery.duplicate_bad : ¬SecondAssemblyRecovery.duplicateClass.WellTagged",
+                  "endPos": {
+                    "column": 6,
+                    "line": 13
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 13
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "'SecondAssemblyRecovery.duplicate_bad' depends on axioms: [propext]",
+                  "endPos": {
+                    "column": 6,
+                    "line": 14
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 14
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "SecondAssemblyRecovery.duplicate_cell_injective : Function.Injective SecondAssemblyRecovery.duplicateClass.cellSig",
+                  "endPos": {
+                    "column": 6,
+                    "line": 16
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 16
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "'SecondAssemblyRecovery.duplicate_cell_injective' depends on axioms: [propext, Classical.choice, Quot.sound]",
+                  "endPos": {
+                    "column": 6,
+                    "line": 17
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 17
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "SecondAssemblyRecovery.switch_lower_bound {n m : ℕ} {contributes : Fin n → Fin m → Prop}\n  (h : SecondAssemblyRecovery.ExactSwitches n m contributes) : n ≤ m",
+                  "endPos": {
+                    "column": 6,
+                    "line": 19
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 19
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "'SecondAssemblyRecovery.switch_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+                  "endPos": {
+                    "column": 6,
+                    "line": 20
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 20
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "SecondAssemblyRecovery.switch_bound_attained (n : ℕ) : SecondAssemblyRecovery.ExactSwitches n n fun x1 x2 => x1 = x2",
+                  "endPos": {
+                    "column": 6,
+                    "line": 22
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 22
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "'SecondAssemblyRecovery.switch_bound_attained' depends on axioms: [propext, Quot.sound]",
+                  "endPos": {
+                    "column": 6,
+                    "line": 23
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 23
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "SecondAssemblyRecovery.no_four_to_two : ¬∃ f, SecondAssemblyRecovery.ExactSwitches 4 2 f",
+                  "endPos": {
+                    "column": 6,
+                    "line": 25
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 25
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "'SecondAssemblyRecovery.no_four_to_two' depends on axioms: [propext, Classical.choice, Quot.sound]",
+                  "endPos": {
+                    "column": 6,
+                    "line": 26
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 26
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "Organization.CellGen.Spec.cellSig_surjective (S : Organization.CellGen.Spec) : Function.Surjective S.cellSig",
+                  "endPos": {
+                    "column": 6,
+                    "line": 28
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 28
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "'Organization.CellGen.Spec.cellSig_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]",
+                  "endPos": {
+                    "column": 6,
+                    "line": 29
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 29
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "Cascade.Assembly.serves_points_iff_difunctional {X Y : Type} [DecidableEq Y] (xs : List X) (ys : List Y)\n  (K : X → Y → Prop) :\n  (∃ I x α β,\n      ∀ r ∈ ys,\n        ∀ x_1 ∈ xs, (x_1 ∈ Cascade.Assembly.survivors xs ys α β (fun x => true) fun y => decide (y = r)) ↔ K x_1 r) ↔\n    ∀ x ∈ xs, ∀ x' ∈ xs, ∀ y ∈ ys, ∀ y' ∈ ys, K x y → K x' y → K x' y' → K x y'",
+                  "endPos": {
+                    "column": 6,
+                    "line": 31
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 31
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "'Cascade.Assembly.serves_points_iff_difunctional' depends on axioms: [propext, Classical.choice, Quot.sound]",
+                  "endPos": {
+                    "column": 6,
+                    "line": 32
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 32
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "Cascade.Assembly.single_evidence_single_valued {X Y : Type} (xs : List X) (ys : List Y) (K : X → Y → Bool)\n  (i : X → Bool) (o : Y → Bool) :\n  ∃ α β,\n    ∀ (x : X), x ∈ Cascade.Assembly.survivors xs ys α β i o ↔ x ∈ xs ∧ i x = true ∧ ∃ y ∈ ys, o y = true ∧ K x y = true",
+                  "endPos": {
+                    "column": 6,
+                    "line": 34
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 34
+                  },
+                  "severity": "information"
+                },
+                {
+                  "caption": "",
+                  "data": "'Cascade.Assembly.single_evidence_single_valued' depends on axioms: [propext, Classical.choice, Quot.sound]",
+                  "endPos": {
+                    "column": 6,
+                    "line": 35
+                  },
+                  "fileName": "/tmp/research-lean-4lzza7dz/SecondAssemblyVerification.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 35
+                  },
+                  "severity": "information"
+                }
+              ],
+              "ok": true,
+              "warnings": [],
+              "errors": [],
+              "axiom_audit": {
+                "exit": 0,
+                "log": "4c5c507373ceda75-axioms.log",
+                "diagnostics": [
+                  {
+                    "caption": "",
+                    "data": "RESEARCH_AXIOMS:{\"axioms\":[],\"declarations\":0,\"module\":\"SecondAssemblyVerification\"}",
+                    "endPos": {
+                      "column": 7,
+                      "line": 4
+                    },
+                    "fileName": "/tmp/research-lean-4lzza7dz/_ResearchAdmissionAudit.lean",
+                    "isSilent": false,
+                    "keepFullRange": false,
+                    "kind": "[anonymous]",
+                    "pos": {
+                      "column": 0,
+                      "line": 4
+                    },
+                    "severity": "information"
+                  }
+                ]
+              },
+              "axioms": {
+                "axioms": [],
+                "declarations": 0,
+                "module": "SecondAssemblyVerification"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "stderr_tail": ""
+  }
+}

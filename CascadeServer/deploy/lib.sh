@@ -13,6 +13,8 @@ CASCADE_ENV=/etc/cascade/server.env
 : "${CASCADE_OPT:=/opt/cascade}"             # deployed code (root-owned, read-only to services)
 : "${CASCADE_HOSTNAME:=}"                    # empty until DNS exists; HTTPS is then not served publicly
 : "${CASCADE_REPO_URL:=https://github.com/WillWhittakerDHP/Cascade-Development-Environment}"
+: "${CASCADE_LESSONS_ROOT:=/srv/cascade-lessons}"  # built lesson site + private case texts (step 67)
+: "${CASCADE_LESSONS_HOSTNAME:=}"            # e.g. cascadelab.dev; empty = lessons built but not served
 : "${CASCADE_MEMORY_ROOT:=/srv/cascade-research}"   # research memory (cascade-research only)
 : "${CASCADE_MEMORY_REMOTE:=git@github.com:WillWhittakerDHP/Cascade-Research-Memory.git}"  # the memory's own private repository
 : "${CASCADE_MEMORY_BRANCH:=research-memory}"

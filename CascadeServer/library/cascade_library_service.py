@@ -36,7 +36,7 @@ LOCK = threading.Lock()
 TYPES = {"source": "SRC", "card": "CARD", "formalization": "FRM", "bridge": "BRG", "question": "OQ"}
 PREFIX_TYPE = {v: k for k, v in TYPES.items()}
 ID_RE = re.compile(r"^(SRC|CARD|FRM|BRG|OQ)-\d{4,6}$")
-RID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$")
+RID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 PART_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,79}$")
 DELIVERY = ("none", "owner", "commissioned-investigators", "any-authenticated")
 SNIPPETS = ("none", "same-as-passages")
@@ -388,7 +388,7 @@ def idempotent(rid, params, fn):
     if rid is None:
         return fn()
     if not RID_RE.match(rid):
-        raise Bad("request_id must be 6-64 characters [A-Za-z0-9._-]")
+        raise Bad("request_id must be 6-64 characters of [A-Za-z0-9._-], starting with a letter")
     fp = hashlib.sha256(canon(params).encode()).hexdigest()
     REQ.mkdir(exist_ok=True)
     rf = REQ / f"{rid}.json"
@@ -404,55 +404,95 @@ def idempotent(rid, params, fn):
     return res
 
 
+def binding(b, part):
+    """The commission binding the gateway checked (design #79 step 3): {commission, participant_id, role}. A writer is
+    identified by commission AND participant: critic-1 of B3-A14 and critic-1 of B3-A15 are different people."""
+    x = b.get("_binding")
+    if isinstance(x, dict) and x.get("role") == "informal" and not x.get("commission"):
+        return {"commission": None, "participant_id": part, "role": "informal"}      # sources, cards, questions
+    if not isinstance(x, dict) or not x.get("commission") or x.get("participant_id") != part or not x.get("role"):
+        raise Forbidden("no commission binding (writes come through the gateway, under an open commission)")
+    return {"commission": str(x["commission"]), "participant_id": part, "role": str(x["role"])}
+
+
 def register(b):
     c = caller(b)
     typ = b.get("record_type")
     part = participant(b)
+    bnd = binding(b, part)
     rec = b.get("record")
     if not isinstance(rec, dict):
         raise Bad("record must be a JSON object")
-    params = {"record_type": typ, "record": rec, "participant_id": part, "id": b.get("id")}
-    return idempotent(b.get("request_id"), params, lambda: _register(typ, rec, part, b.get("id"), c))
+    params = {"record_type": typ, "record": rec, "participant_id": part, "commission": bnd["commission"],
+              "id": b.get("id")}
+    return idempotent(b.get("request_id"), params, lambda: _register(typ, rec, part, b.get("id"), c, bnd))
 
 
-def _register(typ, rec, part, rid, c):
+INFORMAL_TYPES = ("source", "card", "question")     # what a conversation may register without a commission
+
+
+def _register(typ, rec, part, rid, c, bnd):
+    if bnd["role"] == "informal" and typ not in INFORMAL_TYPES:
+        raise Forbidden(f"a {typ} belongs to a commission: formalizations, bridges, reviews, assessments and delivery "
+                        "decisions are commissioned work (sources, cards and questions aren't)")
     if typ in VALIDATE:
         old = None
         if rid:
             old = load(rid, typ)
         clean = VALIDATE[typ](rec, c, old)
         rid = rid or next_id(typ)
+        entry = {"at": now(), "by": part, "principal": c["principal"], "commission": bnd["commission"],
+                 "action": "update" if old else "create"}
+        if typ == "bridge":
+            entry["claim_revision"] = claim_revision(clean)
         out = dict(clean, id=rid, type=typ, added_by=(old or {}).get("added_by", part),
+                   added_by_commission=(old or {}).get("added_by_commission", None if old else bnd["commission"]),
                    added_principal=(old or {}).get("added_principal", c["principal"]),
                    created_at=(old or {}).get("created_at", now()), updated_at=now(),
-                   history=((old or {}).get("history", []) + [{"at": now(), "by": part, "principal": c["principal"],
-                                                               "action": "update" if old else "create"}])[-50:])
+                   history=((old or {}).get("history", []) + [entry])[-50:])
         atomic(rpath(rid), out)
         journal({"op": "register", "type": typ, "id": rid, "by": part, "principal": c["principal"],
                  "action": "update" if old else "create"})
         return {"id": rid, "type": typ, "action": "updated" if old else "created", "record": out}
     if typ == "review":
-        return review(rec, part, c)
+        return review(rec, part, c, bnd)
     if typ == "assessment":
-        return assessment(rec, part, c)
+        return assessment(rec, part, c, bnd)
     if typ == "delivery":
         return set_delivery(rec, part, c)
     raise Bad(f"record_type must be one of {list(VALIDATE) + ['review', 'assessment', 'delivery']}")
 
 
-def review(r, part, c):
+def authors(rec):
+    """Everyone who wrote a record: its creator and every later updater, as (commission, participant). Records made
+    before commission binding have no commission; their participant names are compared as they are."""
+    out = {(rec.get("added_by_commission"), rec.get("added_by"))}
+    out |= {(h.get("commission"), h.get("by")) for h in rec.get("history") or [] if h.get("by")}
+    return out
+
+
+def is_author(rec, bnd):
+    for com, by in authors(rec):
+        if by == bnd["participant_id"] and com in (None, bnd["commission"]):
+            return f"{by} of {com}" if com else by
+    return None
+
+
+def review(r, part, c, bnd):
     fid = s(r, "formalization", 20)
     f = load(fid, "formalization")
-    if part == f["added_by"]:
-        raise Forbidden("a fidelity review must come from a critic other than the formalization's author "
-                        f"({f['added_by']})")
+    who = is_author(f, bnd)
+    if who:
+        raise Forbidden(f"a fidelity review must come from a critic other than the formalization's author: {who} "
+                        "created or updated it")
     rev = s(r, "revision", 80)
     scope = ids(r, "scope", "card", True)
     outside = [x for x in scope if x not in f["renders"]]
     if outside:
         raise Bad(f"scope cards {outside} are not rendered by {fid}")
     decls = strs(r, "declarations_compared", 200, 300, True)
-    rv = {"critic": part, "principal": c["principal"], "at": now(), "revision": rev, "scope": scope,
+    rv = {"critic": part, "commission": bnd["commission"], "principal": c["principal"], "at": now(), "revision": rev,
+          "scope": scope,
           "verdict": enum(r, "verdict", ("faithful", "faithful-with-noted-deviations", "unfaithful")),
           "declarations_compared": decls, "method": s(r, "method", 4000), "findings": s(r, "findings", 12000)}
     if rev != f["lean"]["revision"]:
@@ -466,16 +506,32 @@ def review(r, part, c):
     return {"formalization": fid, "review": rv}
 
 
-def assessment(r, part, c):
+ASSESSORS_NOT = ("librarian",)     # the librarian finds and restates; judging a bridge is an investigator's
+
+
+def assessment(r, part, c, bnd):
+    if bnd["role"] in ASSESSORS_NOT:
+        raise Forbidden(f"{part} is a librarian: librarians register sources, cards, bridges and questions, but an "
+                        "assessment (survived/narrowed/strengthened/failed) is an investigator's judgment")
     bid = s(r, "bridge", 20)
     br = load(bid, "bridge")
     revs = r.get("endpoint_revisions")
     if not (isinstance(revs, list) and len(revs) == 2):
         raise Bad("endpoint_revisions: the exact revisions of both endpoints this judgment is about")
-    ev = {"type": "assessment", "at": now(), "by": part, "principal": c["principal"], "endpoint_revisions": revs,
+    cur_claim = claim_revision(br)
+    examined = r.get("claim_revision")
+    if not isinstance(examined, str) or not examined:
+        raise Bad(f"claim_revision: the bridge claim and implementation you examined, as library_query shows it "
+                  f"(derived.claim_revision; {bid} is now at {cur_claim}). A verdict belongs to the version you read")
+    if examined not in known_claim_revisions(br):
+        raise Bad(f"claim_revision: {examined!r} is not a revision {bid} has had (now {cur_claim})")
+    ev = {"type": "assessment", "at": now(), "by": part, "commission": bnd["commission"], "principal": c["principal"],
+          "endpoint_revisions": revs, "claim_revision": examined,
           "judgment": enum(r, "judgment", ("survived", "narrowed", "strengthened", "failed")),
           "evidence": s(r, "evidence", 12000), "evidence_lean": strs(r, "evidence_lean", 40, 400),
           "scope_change": s(r, "scope_change", 4000, r.get("judgment") in ("narrowed", "strengthened"))}
+    ev["about_current_claim"] = examined == cur_claim
+    ev["about_current_revisions"] = [rev_key(x) for x in revs] == current_keys(br) and ev["about_current_claim"]
     if ev["judgment"] in ("survived", "narrowed", "strengthened") and not ev["evidence_lean"]:
         raise Bad("cite the proof: evidence_lean lists the Lean path and theorem(s) supporting the judgment")
     br["events"].append(ev)
@@ -510,6 +566,8 @@ def record_build(b):
     if not isinstance(env, dict) or not env.get("commit") or not env.get("build_id"):
         raise Bad("environment must give the exact commit and build")
     ev = {"type": "build", "at": now(), "principal": c["principal"], "requested_by": b.get("participant_id"),
+          "commission": b.get("commission"),
+          "claim_revision": claim_revision(rec) if rec["type"] == "bridge" else None,
           "result": enum(b, "result", ("compiled", "failed")), "environment": env,
           "pinned_endpoints": rec.get("endpoints"), "path": rec["lean"]["path"],
           "job": b.get("job"), "diagnostics": (b.get("diagnostics") or "")[:4000]}
@@ -523,14 +581,80 @@ def record_build(b):
 
 # ------------------------------------------------------------------------------------------- derived state
 
+def rev_key(r):
+    """Identity of an endpoint revision for comparison: a commit string, or for a CASCADE endpoint
+    (math_version, commit). Extra descriptive keys (tag, foundation) do not change identity."""
+    if isinstance(r, dict):
+        return ("cascade", str(r.get("math_version")), str(r.get("commit")))
+    return ("commit", str(r))
+
+
+def current_keys(br):
+    return [rev_key(e.get("revision")) for e in br.get("endpoints", [])]
+
+
+CLAIM_FIELDS = ("kind", "statement", "obstruction")              # what the bridge claims
+IMPLEMENTATION_FIELDS = ("path", "revision", "main_theorems")     # the Lean that claims to establish it
+
+
+def claim_revision(br):
+    """Identity of what an assessment judges: the bridge's claim (kind, statement and, for an obstruction, the
+    translation class and property) and its implementation (Lean path, revision, main theorems). Endpoints are
+    pinned separately. Routine metadata (status, build, branch, namespace) is outside it."""
+    lean = br.get("lean") or {}
+    x = {"claim": {k: br.get(k) for k in CLAIM_FIELDS}, "lean": {k: lean.get(k) for k in IMPLEMENTATION_FIELDS}}
+    return "c-" + hashlib.sha256(canon(x).encode()).hexdigest()[:12]
+
+
+def known_claim_revisions(br):
+    return {h["claim_revision"] for h in br.get("history", []) if h.get("claim_revision")} | {claim_revision(br)}
+
+
+def assessed_claim(br, e):
+    """The claim revision an assessment judged. Assessments made before claim revisions were recorded are carried
+    forward only where the history establishes it: no edit to the bridge at or after the assessment, so the claim
+    and code then are the claim and code now. Otherwise unknown (None), and the assessment doesn't count as current."""
+    if e.get("claim_revision"):
+        return e["claim_revision"]
+    if any(h.get("at", "") >= e.get("at", "") for h in br.get("history", []) if h.get("action") == "update"):
+        return None
+    return claim_revision(br)
+
+
 def bridge_state(br):
+    """An assessment counts for the bridge's current state only if it is about exactly the current pinned
+    endpoint revisions; a build counts only if it was made with those pins. Event order alone is not enough:
+    an assessment of revision A must not clear the 'unassessed' flag for a later build at revision B."""
     ev = br.get("events", [])   # append-only: list order is event order
+    cur = current_keys(br)
+    claim = claim_revision(br)
+    is_cur_build = lambda e: e["type"] == "build" and (
+        e.get("pinned_endpoints") is None or [rev_key(x.get("revision")) for x in e["pinned_endpoints"]] == cur) and (
+        e.get("claim_revision") in (None, claim))
+    is_cur_assess = lambda e: e["type"] == "assessment" and [rev_key(x) for x in e.get("endpoint_revisions", [])] == cur \
+        and assessed_claim(br, e) == claim
     ib = max([i for i, e in enumerate(ev) if e["type"] == "build"], default=None)
+    icb = max([i for i, e in enumerate(ev) if is_cur_build(e)], default=None)
     ia = max([i for i, e in enumerate(ev) if e["type"] == "assessment"], default=None)
-    lb, la = (ev[ib] if ib is not None else None), (ev[ia] if ia is not None else None)
-    return {"latest_build": lb and {k: lb[k] for k in ("at", "result", "environment")},
-            "latest_assessment": la and {k: la[k] for k in ("at", "judgment", "by", "endpoint_revisions")},
-            "unassessed_at_current_revisions": bool(lb and (la is None or ia < ib))}
+    ica = max([i for i, e in enumerate(ev) if is_cur_assess(e)], default=None)
+    lb, la, lca = (ev[ib] if ib is not None else None), (ev[ia] if ia is not None else None), \
+        (ev[ica] if ica is not None else None)
+    pick = lambda e: e and dict({k: e[k] for k in ("at", "judgment", "by", "endpoint_revisions")},
+                                claim_revision=assessed_claim(br, e))
+    # awaiting assessment: built (at any revision) or assessed before, but nothing judges the current claim and pins.
+    # A verdict on the current claim and pins stands until the claim or the pins change (Owner, 4 Dec 2026): a later
+    # build of that same claim never unseats it. A rebuild records compilation only; a failed one is a warning here.
+    unassessed = (bool(lb) or ia is not None) and ica is None
+    after = [e for e in ev[(ica + 1 if ica is not None else 0):] if is_cur_build(e)] if ica is not None else []
+    lab = after[-1] if after else None
+    return {"claim_revision": claim,
+            "latest_build": lb and {k: lb.get(k) for k in ("at", "result", "environment", "claim_revision")},
+            "latest_assessment": pick(la),
+            "latest_assessment_at_current_revisions": pick(lca),
+            "stale_assessments": sum(1 for e in ev if e["type"] == "assessment" and not is_cur_assess(e)),
+            "unassessed_at_current_revisions": unassessed,
+            "rebuilt_since_assessment": lab and {k: lab.get(k) for k in ("at", "result")},
+            "build_failed_since_assessment": bool(lab and lab.get("result") == "failed")}
 
 
 def review_state(f):
@@ -664,7 +788,48 @@ def query(b):
             continue
         out.append(d)
     limit = min(max(int(b.get("limit", 50)), 1), 500)
-    return {"count": len(out), "records": out[:limit]}
+    view = b.get("view") or ("full" if f["ids"] else "brief")
+    if view not in ("brief", "full"):
+        raise Bad("view: brief (one compact entry per record) or full")
+    if view == "brief":
+        return {"count": len(out), "view": "brief", "records": [brief(r) for r in out[:limit]],
+                "detail": "library_query(ids=[…]) returns the full records (or view='full')"}
+    return {"count": len(out), "view": "full", "records": out[:limit]}
+
+
+def short(x, n=220):
+    x = " ".join(str(x or "").split())
+    return x if len(x) <= n else x[:n].rsplit(" ", 1)[0] + "…"
+
+
+def brief(r):
+    """A record in a few lines: what it is, what it says, and the qualifications that matter (revision, review and
+    assessment state, delivery restriction). Never source text."""
+    t = r["type"]
+    e = {"id": r["id"], "type": t, "title": short(title_of(r), 140)}
+    if t == "source":
+        d = delivery_of(r)
+        e.update(kind=r.get("kind"), authors=(r.get("authors") or [])[:3], year=r.get("year"), stance=r.get("stance"),
+                 held=(r.get("access") or {}).get("holding") == "stored", passages=d.get("passages"))
+    elif t == "card":
+        e.update(source=r.get("source"), locator=r.get("locator"), item=r.get("item"),
+                 statement=short(r.get("statement")))
+    elif t == "formalization":
+        d = r.get("derived") or {}
+        e.update(renders=r.get("renders"), lean=(r.get("lean") or {}).get("path"),
+                 revision=(r.get("lean") or {}).get("revision"), status=r.get("status"),
+                 reviewed_cards=d.get("cards_reviewed_at_current_revision"), unreviewed_cards=d.get("cards_not_reviewed"))
+    elif t == "bridge":
+        d = r.get("derived") or {}
+        la = d.get("latest_assessment_at_current_revisions") or {}
+        e.update(kind=r.get("kind"), endpoints=[x.get("ref") for x in r.get("endpoints") or []],
+                 statement=short(r.get("statement")), status=r.get("status"), claim_revision=d.get("claim_revision"),
+                 verdict=la.get("judgment"), awaiting_assessment=d.get("unassessed_at_current_revisions"))
+        if r.get("obstruction"):
+            e["obstruction"] = {k: short(v, 160) for k, v in r["obstruction"].items()}
+    elif t == "question":
+        e.update(question=short(r.get("question")), status=r.get("status"), concerns=r.get("concerns"))
+    return e
 
 
 def to_markdown(r):

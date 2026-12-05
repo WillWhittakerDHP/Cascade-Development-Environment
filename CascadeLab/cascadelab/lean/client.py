@@ -89,7 +89,7 @@ def verify_axioms(path, timeout=900):
 def run_lean(path, timeout=900, run_dir=None, tag="lean", verify=False):
     path = Path(path).resolve()
     if not lean_bin_dir():
-        return {"exec_class": "env_error", "why": "Lean 4.35.0 lean/lake not found (CASCADELAB_LEAN_BIN or PATH)", "lab": []}
+        return {"exec_class": "env_error", "why": f"Lean {__import__('cascadelab.env', fromlist=['x']).expected_lean()['version']} lean/lake not found (CASCADELAB_LEAN_BIN or PATH)", "lab": []}
     if not (n_lean_dir() / ".lake" / "build").exists():
         return {"exec_class": "env_error", "why": f"N not built at {n_lean_dir()} (cascadelab setup --build)", "lab": []}
     res = run(["lake", "env", "lean", str(path)], cwd=n_lean_dir(), timeout=timeout)

@@ -16,12 +16,14 @@ ensure_group cascade-ws          # gateway + workspace users: read/write workspa
 ensure_group cascade-bankclient  # may connect to the bank socket (gateway only)
 ensure_group cascade-researchclient  # may connect to the research memory socket (gateway only)
 ensure_group cascade-libraryclient  # may connect to the library socket (gateway only)
+ensure_group cascade-lessonsclient  # may connect to the lessons socket (gateway only)
 ensure_group cascade-run         # every workspace user; used for the research slice and lab access
 ensure_user cascade-lean "$CASCADE_ROOT/shared"
-ensure_user cascade-gw   "$CASCADE_ROOT/state/gateway" cascade-ws cascade-bankclient cascade-researchclient cascade-libraryclient
+ensure_user cascade-gw   "$CASCADE_ROOT/state/gateway" cascade-ws cascade-bankclient cascade-researchclient cascade-libraryclient cascade-lessonsclient
 ensure_user cascade-bank "$CASCADE_BANK_ROOT"
 ensure_user cascade-research "$CASCADE_MEMORY_ROOT"
 ensure_user cascade-library "$CASCADE_LIBRARY_ROOT"
+ensure_user cascade-lessons "$CASCADE_LESSONS_ROOT/state"
 
 install -d -m 755 -o root -g root "$CASCADE_ROOT" "$CASCADE_OPT"
 install -d -m 755 -o cascade-lean -g cascade-lean "$CASCADE_ROOT/shared" "$CASCADE_ROOT/shared/foundations" \

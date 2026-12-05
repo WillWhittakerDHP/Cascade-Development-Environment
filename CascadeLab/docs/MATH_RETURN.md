@@ -71,6 +71,8 @@ mathematical meaning**. Each item: setting, observation with evidence, impact, s
     This follows from Lean's JSON number representation (mantissa/exponent normalization), not from Cascade code.
   - Duplicate object keys are resolved last-wins. Out-of-range bearer indices such as `2^70` are accepted as
     naturals.
+  - Under Lean 4.36 (Cascade 1.0.1) the parser rejects duplicate object keys ("duplicate object key"), so N
+    rejects such a file and the Lab reports it `file_rejected` (4 Dec 2026; `tests/fixtures/m9/dup_key.json`).
   - N's documentation already says the adapter is unverified syntax. This is recorded so that a future adapter
     specification (or the N repair) can decide whether these forms are intended.
   - The Lab now treats N's parser as the authority and reads accepted integral forms exactly

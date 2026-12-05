@@ -1,0 +1,69 @@
+{
+  "job": {
+    "job": "b2b-pilot-5338104665e2",
+    "ws": "b2b-pilot",
+    "profile": "elab",
+    "exit": 0,
+    "secs": 21.12
+  },
+  "report": {
+    "ok": true,
+    "foundation_build": "1.0.0+lean4.35.0-9c03b66968fedf4a",
+    "verification": "fresh elaboration of the listed entry points and their local imports; the foundation and Mathlib are a cached build (not re-checked here)",
+    "targets": [
+      "SecondAssemblyPremises.lean"
+    ],
+    "modules": [
+      {
+        "entry_point": "SecondAssemblyPremises.lean",
+        "secs": 21,
+        "rows": [
+          {
+            "path": "SecondAssemblyPremises.lean",
+            "module": "SecondAssemblyPremises",
+            "sha256": "d29bfaa7a74411c5409854959f815ae5b1964b27de1df3798653bd2076bc01fb",
+            "exit": 0,
+            "entry_point": "SecondAssemblyPremises.lean",
+            "diagnostics": [],
+            "ok": true,
+            "warnings": [],
+            "errors": [],
+            "axiom_audit": {
+              "exit": 0,
+              "log": "ba72c901391976f5-axioms.log",
+              "diagnostics": [
+                {
+                  "caption": "",
+                  "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":5,\"module\":\"SecondAssemblyPremises\"}",
+                  "endPos": {
+                    "column": 7,
+                    "line": 4
+                  },
+                  "fileName": "/tmp/research-lean-oacc_msn/_ResearchAdmissionAudit.lean",
+                  "isSilent": false,
+                  "keepFullRange": false,
+                  "kind": "[anonymous]",
+                  "pos": {
+                    "column": 0,
+                    "line": 4
+                  },
+                  "severity": "information"
+                }
+              ]
+            },
+            "axioms": {
+              "axioms": [
+                "Quot.sound",
+                "Classical.choice",
+                "propext"
+              ],
+              "declarations": 5,
+              "module": "SecondAssemblyPremises"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "stderr_tail": ""
+}

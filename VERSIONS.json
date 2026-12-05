@@ -46,6 +46,32 @@
      "generating_commit": "b3c4b67a8058fa1982d1d8837ce40617147c2e75"
     }
    }
+  },
+  "1.0.1": {
+   "label": "Cascade 1.0.1 (prerelease 1.0.1-rc.2): Cascade 1.0.0 (= N-r2) on Lean 4.36.0 / Mathlib v4.36.0",
+   "standing": "adopted 4 Dec 2026 (active release 1.0.1); Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: \"Adopt 1.0.1: `active_release` → `1.0.1`, ordinary build `1.0.1+lean4.36.0`.\"",
+   "receipt": "WillWhittakerDHP/Cascade PR #2; release cascade-1.0.1-foundation-1, FOUNDATION_RECEIPT.json",
+   "source_repository": "WillWhittakerDHP/Cascade",
+   "source_commit": "d5e0bc5c51937a254a700db50cb90aa27c42a3db",
+   "archive": "sources/1.0.1/Cascade_1.0.1_NATIVE_2026-12-04.zip",
+   "archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
+   "native_manifest_sha256": "385de38018e0bcf059cffccc200704bda87460ff3b932054d06386cabc6188e6",
+   "native_files": 379,
+   "runtime": {
+    "lock": "CascadeRuntime/locks/1.0.1.json",
+    "lock_sha256": "1527a7e869e70a5b028ecad7b114d28a96f6db90ea5ffc07c2c9d02791aae30e",
+    "build_key": "4d236f2ee8f25343e8aa28c3a62ff28853ed5ebe76327e95203d4f49c7f28907",
+    "release": {
+     "repository": "WillWhittakerDHP/Cascade-Development-Environment",
+     "tag": "cascade-1.0.1-foundation-1"
+    },
+    "bundle_json_sha256": "aba9cb9abe95c42335d012c664972f069ebcdb973ed3b23b8b283580d2dc2613",
+    "generation_receipt": {
+     "asset": "FOUNDATION_RECEIPT.json",
+     "sha256": "5ce7c1845c4ec7c8bb5ea1820fb99a401b79a1b9e36efbcc350ae3c4beabe39d",
+     "generating_commit": "613962e13f5bad7fad591766f18727b0d17422ed"
+    }
+   }
   }
  },
  "historical_selections": {
@@ -57,7 +83,7 @@
   "B3-A01-patched-runtime": {
    "foundation": "N-r2",
    "period": "2026-12-02 to this repair",
-   "note": "scripts/research-lean.py extracted CascadeRuntime from runtime_commit, applied runtime_patch to its lock, used the 1.0.0 bundle and built N-r2 from source (the 1.0.0 n-build was refused by key). Its foundation cache key bound bundle 1.0.0. Reproduce with research-lean.py --historical B3-A01-patched-runtime.",
+   "note": "scripts/research-lean.py extracted CascadeRuntime from runtime_commit, applied runtime_patch to its lock, used the CascadeRuntime 1.0.0 bundle and built N-r2 from source (that bundle's original-N n-build was refused by key). Its foundation cache key bound CascadeRuntime bundle 1.0.0. Reproduce with research-lean.py --historical B3-A01-patched-runtime.",
    "runtime_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
    "runtime_patch": "COMMISSIONS/B3-A01/repair/tools/RUNTIME_LOCK_scratch_candidate.diff",
    "release": {
@@ -69,8 +95,8 @@
  },
  "lab": {
   "path": "CascadeLab",
-  "version": "1.1.1",
-  "status": "1.0.0 adopted 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md); 1.1.0 (living case bank) runs in the server's bank service; 1.1.1 (approved by the Owner 2026-12-04) resolves its foundation from cascade.active_release instead of assuming original N, without changing any instrument's mathematics",
+  "version": "1.2.2",
+  "status": "1.2.2 (the expected Lean follows the foundation in use: server build toolchain or runtime lock; for 1.0.1 on Lean 4.36; adopted on merge); 1.2.1 (outside uses, authoring and 1.1.0 openings no longer exclude for everyone; Owner rules 2026-12-04, adopted on merge); 1.2.0 (sealed claims, reference shelf) adopted by the Owner 2026-12-04 (COMMISSIONS/CascadeLab-1.2.0/ADOPTION.md); 1.1.1 resolves its foundation from cascade.active_release (Owner-approved 2026-12-04); 1.1.0 living case bank; CascadeLab 1.0.0 adopted 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
   "manifest": "CascadeLab/MANIFEST.sha256",
   "withheld_inputs": [
    "Cascade_Gen9_Case_Bank_Companion.zip (case narratives: supplied only to sessions authorized to draw; see ledger/README.md)"
@@ -78,8 +104,8 @@
  },
  "runtime": {
   "path": "CascadeRuntime",
-  "version": "1.1.0",
-  "status": "1.0.0 adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md); 1.1.0 selects a foundation's lock instead of assuming original N",
+  "version": "1.1.1",
+  "status": "1.1.1: extraction ignores archived owners, pack records owner 0 (needed for bundles packed on CI runners, e.g. foundation 1.0.1); each foundation's Lean comes from its own lock (scripts/foundation.py); the lean_version/lean_commit/mathlib_rev here are the default for locks of the 4.35 family. CascadeRuntime 1.0.0 adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md); 1.1.0 selects a foundation's lock instead of assuming original N",
   "lean_version": "4.35.0",
   "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
   "target": "x86_64-unknown-linux-gnu",
@@ -100,8 +126,8 @@
   ]
  },
  "cascade": {
-  "note": "Cascade's mathematical versions and their computational builds. `active_release` is the ONE authoritative pointer for ordinary work (server, workspaces, research checks); resolve it with scripts/cascade_versions.py. A release's mathematics never changes; a build is one toolchain/Mathlib environment for a release. Workspaces stay pinned to the build they were created with. Each release's `source` is registered under `foundations`; `historical_selections` records earlier defaults.",
-  "active_release": "1.0.0",
+  "note": "Cascade's mathematical versions and their computational builds. `active_release` is the ONE authoritative pointer for ordinary work (server, workspaces, research checks); within it, the release's `ordinary_build` names the build in use (both are the Owner's to change); resolve them with scripts/cascade_versions.py. A release's mathematics never changes; a build is one toolchain/Mathlib environment for a release. Workspaces stay pinned to the build they were created with. Each release's `source` is registered under `foundations`; `historical_selections` records earlier defaults.",
+  "active_release": "1.0.1",
   "releases": {
    "1.0.0": {
     "status": "adopted",
@@ -113,7 +139,21 @@
      "1.0.0+lean4.36.0",
      "1.0.0+lean4.35.0"
     ],
-    "build_rule": "ordinary work uses the first listed build whose status is verified; a listed build that is verified but missing on a host is an error, never a substitution"
+    "ordinary_build": "1.0.0+lean4.35.0",
+    "build_rule": "ordinary work uses the build named in ordinary_build, which must be listed and verified; a build's status records what happened when it was built and never selects it; changing ordinary_build is an adoption (the Owner's); a named build missing on a host is an error, never a substitution"
+   },
+   "1.0.1": {
+    "status": "adopted",
+    "source": "1.0.1",
+    "historical_identity": "1.0.0 (N-r2) carried to Lean 4.36.0 / Mathlib v4.36.0: six one-line proof repairs, Question.field noncomputable, the ctorIdx audit (Cascade PR #2); every statement unchanged",
+    "repository": "WillWhittakerDHP/Cascade",
+    "tag": "v1.0.1",
+    "builds": [
+     "1.0.1+lean4.36.0"
+    ],
+    "build_rule": "ordinary work uses the build named in ordinary_build, which must be listed and verified; a build's status records what happened when it was built and never selects it; changing ordinary_build is an adoption (the Owner's); a named build missing on a host is an error, never a substitution",
+    "ordinary_build": "1.0.1+lean4.36.0",
+    "adoption": "Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: \"Adopt 1.0.1: `active_release` → `1.0.1`, ordinary build `1.0.1+lean4.36.0`.\""
    }
   },
   "builds": {
@@ -133,6 +173,15 @@
     "adaptation": "deployment copy only: lean-toolchain, the lakefile Mathlib rev line, Lake-regenerated manifest; no .lean file changed",
     "status": "incompatible",
     "evidence": "CascadeServer/MIGRATION_4.36.md"
+   },
+   "1.0.1+lean4.36.0": {
+    "release": "1.0.1",
+    "toolchain": "lean4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "mathlib_tag": "v4.36.0",
+    "adaptation": "none: the release's own pins (lean-toolchain, lakefile, manifest) exactly as merged",
+    "status": "verified",
+    "evidence": "research server 4 Dec 2026: lake build 3852/3852, lake check exit 0 (CascadeServer NOTES V-7); release job cascade-1.0.1-foundation-1: fresh compile, lake check exit 0, runtime smoke ok (FOUNDATION_RECEIPT.json)"
    }
   }
  },

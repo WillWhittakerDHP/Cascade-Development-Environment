@@ -1,5 +1,86 @@
 # CascadeLab changes
 
+## 1.2.2 — the expected Lean follows the foundation in use (2026-12-04; for the Owner's adoption on merge)
+
+Engineering, before Cascade 1.0.1 (Lean 4.36.0) can become the active release (handoff T-3). Nothing about
+instruments, the bank or records changes; only which Lean the Lab accepts.
+
+- `env.expected_lean()`: in a research-server job, the registered toolchain (version, commit) and Mathlib of the
+  mounted build (`$CASCADE_BUILD_ID` in `VERSIONS.json`); otherwise the selected foundation's runtime lock; a
+  standalone Lab, or a foundation without a lock, keeps the Lab's own pins for original N (Lean 4.35.0 `eb6cafb7`).
+- Every check that compared with the fixed 4.35.0 pins (`lean_bin_dir`, `lean_version`, the directory builder's
+  compiler check, the capability index's version string, the Lean client's error) uses it. A Lean of any other
+  version or commit is still refused, never used.
+- `status` reports `expected_lean`, `expected_lean_commit`, `expected_lean_from` and `expected_mathlib`.
+- Verified: original N and N-r2 still expect 4.35.0 `eb6cafb7`; a job on `1.0.0+lean4.36.0` expects 4.36.0
+  `611c117b` and Mathlib `fc4f59e5`; a release workspace (no registered build) falls back to the foundation's lock.
+  `tests/run_tests.py`: 125 pass, 1 environment failure (no extracted N), unchanged from 1.2.1.
+
+## 1.2.1 — exclusion only where a reader could be tested (2026-12-04; adopted on merge by the Owner)
+
+Owner rules, 4 December 2026: recording where a case has been seen, shown or written is history, not exclusion;
+telling a person about a case does not make it unusable. Nothing single-case excludes for everyone any more.
+
+- **Outside use** (`note_use`) and **authoring** (`add_case`) are kept in the ledger exactly as before, and
+  `exposure` lists them under a new kind, `noted`. Neither adds the family to any exclusion set.
+- **1.1.0 openings** are read under the 1.2.0 rule for openings: they exclude the family only from evaluation
+  draws by their reader under their commission, and are reported as `reference`. A 1.1.0 opening that recorded no
+  commission excludes nothing and is reported as `noted`.
+- Exclusion is derived from the ledger at every draw, so the released families are drawable from the next draw.
+  Past draws are unchanged: each `select` event keeps the exclusions it was made under.
+- Unchanged: evaluation draws exclude for every later evaluation draw; imports, reconciliations, recoveries and
+  migrations keep the families they record; 1.2.0 openings and shelf searches stay scoped. The `global` exposure
+  kind is kept, always empty, for readers of 1.2.0 output.
+- No ledger schema change, no new event kind, nothing mathematical.
+
+## 1.2.0 — sealed claims and the reference shelf (adopted by the Owner 2026-12-04)
+
+Commissioned by the Owner on 2026-12-03 (`BANK_REQUESTS.md` items 2 and 3). Built on 1.1.0 and rebased on 1.1.1 at adoption. Nothing mathematical changed, and none of the 1.0.0 or 1.1.0 instruments changed. The
+ledger schema is unchanged (`CASCADELAB-BANK-LEDGER-2`): 1.2.0 adds event kinds only, so a 1.1.0 ledger loads as it
+is, with every exclusion it derived.
+
+- **Sealed claims** (`bank/sealed.py`):
+  - `seal` keeps a claim in the bank's protected store (`WD/sealed/`) and returns only a `seal_id`. The ledger
+    records who sealed it, the commission and a salted digest, `sha256(nonce + "\n" + claim)`. The salt keeps a
+    short claim from being recovered from a displayed ledger. The nonce is recorded at unsealing.
+  - A draw is tied to a seal with `draw(..., seal_id=…)`. The preregistration carries the `seal_id` and the seal's
+    digest, never the claim. The seal must belong to the draw's commission.
+  - `register_answers` stores a draw's blind answers. They are immutable: the same answers again are a no-op, and
+    different ones are refused. Their digest goes into the ledger.
+  - `unseal` is refused unless answers are registered for that draw **and** for every other draw tied to the seal.
+    A tied draw whose every selection attempt failed doesn't block. Each unsealing is recorded after the answers.
+  - Once a seal is unsealed, no draw tied to it can be registered, selected or opened for the first time.
+  - `amend` appends a dated note to registered answers and records whether it came after the unsealing. It never
+    replaces them.
+  - `seal_order` reports the order from the ledger alone, including events a reconciliation imported (placed at
+    that reconcile). An isolated branch that answered after the main ledger unsealed is reported as `VIOLATED`.
+- **Reference shelf** (`bank/shelf.py`): `find(topic, commission, participant_id, purpose)`.
+  - It searches only families in no unclosed draw and not recorded as reserved. Retired and superseded cases are
+    excluded.
+  - It returns case IDs with one-line descriptions taken from the returned case alone, and nothing about anything
+    else. The search and exactly what it showed are recorded.
+- **Scoped reference exposure** (Owner rule and decisions, 2026-12-03):
+  - A 1.2.0 single-case opening (`open_case`, now requiring `commission`), and every family a search returned,
+    exclude that family from evaluation draws only by that participant under that commission. The ledger keeps the
+    opening permanently.
+  - Outside uses (`note_use`) and authoring (`add`) stay global.
+  - Openings recorded under 1.1.0 stay global. They are recognized by having no `exclusion` field.
+  - `select` adds the participant's scoped exclusions to the evaluation rule and records them
+    (`scoped_excluded_families`).
+  - An opening that was interrupted and later recovered from the journal is recorded as in 1.1.0, so it stays
+    global. The journal doesn't say which version wrote it, and global is the conservative reading.
+- **Exposure** (`living.exposure`): each case lists `exposure_by_kind`, with `reference`, `evaluation` and `global`.
+- **Reconciled branches**: `state()` now also reads the single-case events (openings, outside uses, authoring) and
+  the 1.2.0 events inside a reconcile's imported branch events. In 1.1.0 a branch's single-case openings were not
+  carried into exclusions after reconciliation. The set can only grow.
+- **Snapshots** (`bank/portable.py`): sealed claims, answers, amendments and shelf views are protected artifacts.
+- **Everyday commands**: `bank find`, `seal`, `answers`, `unseal`, `amend`, and `draw --seal`. `bank open` requires
+  `--commission`.
+- Tests:
+  - `SealedClaims` (6 tests), `ReferenceShelf` (8 tests) and `LedgerCompat110` (1 test);
+  - the fixture `tests/fixtures/bank_1_1_0/`, a ledger written by 1.1.0 with the script that made it;
+  - `LivingBank.test_open_records_exact_view_and_excludes_family` now opens under a commission and checks the
+    scoped exclusion.
 ## 1.1.1 — the foundation follows the active release (2026-12-04; approved by the Owner)
 
 Engineering maintenance, built from the foundation-selection work of PR #53 and reconciled with the

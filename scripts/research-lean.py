@@ -63,7 +63,18 @@ def resolver():
     return m
 
 
-F = resolver()
+class _LazyResolver:
+    """scripts/foundation.py, loaded on first use: helpers that never select a foundation (the research server's
+    sandboxed elaborator imports this file alone) must not need it beside them."""
+    _m = None
+
+    def __getattr__(self, name):
+        if _LazyResolver._m is None:
+            _LazyResolver._m = resolver()
+        return getattr(_LazyResolver._m, name)
+
+
+F = _LazyResolver()
 
 
 def selected_source(repo, name=None, historical=None, full=False):
@@ -94,7 +105,10 @@ def selected_source(repo, name=None, historical=None, full=False):
 
 
 def current_research(path):
-    return bool(re.match(r"^COMMISSIONS/B3-A\d+/.*\.lean$", path)) and not path.startswith(HISTORICAL)
+    """Checked against the active release automatically: Book III commission Lean, and research Lean filed under
+    RESEARCH/ outside any commission (e.g. retrospective recoveries). Everything else needs --foundation."""
+    return (bool(re.match(r"^(COMMISSIONS/B3-A\d+|RESEARCH)/.*\.lean$", path))
+            and not path.startswith(HISTORICAL) and not path.startswith("RESEARCH/tests/"))
 
 
 def import_names(text):
@@ -319,7 +333,7 @@ def prepare_foundation(repo, source, home, full=False, bundle=None):
             index = bundle / "BUNDLE.json"
             if not index.exists() or digest(index) != source["bundle_json_sha256"]:
                 run([repo / "scripts/fetch-runtime.sh", "--foundation", "N", "--full" if full else "--minimal", bundle],
-                    env=env)                     # the 1.0.0 bundle this route used (its n-build is refused by key)
+                    env=env)                     # the CascadeRuntime 1.0.0 bundle this route used (its original-N n-build is refused by key)
         else:
             # Reuses any artifact already present and verified; fetches only what is missing.
             run([repo / "scripts/fetch-runtime.sh", "--foundation", source["id"], "--full" if full else "--minimal",
@@ -459,6 +473,26 @@ def compile_target(repo, target, available, project, env, report_dir, rows=None)
         return rows[first_row:]
 
 
+def inverted_control(repo, target, available, project, env, report_dir):
+    # Repository convention: `*_INVERTED.lean` is a liveness control that inverts a guard and must FAIL, and only
+    # at `#guard … did not evaluate to `true``. Passing elaboration, or failing for any other reason, refutes it.
+    # (f841f35 on research/book-iii; lost from main by 1d2f259, restored 4 Dec 2026: the server's elab.py calls it.)
+    rows = []
+    try:
+        compile_target(repo, target, available, project, env, report_dir, rows)
+    except Refused:
+        failed = [r for r in rows if not r.get("ok")]
+        errors = [d for r in failed for d in r.get("errors", [])]
+        guard = [d for d in errors if "did not evaluate to `true`" in str(d.get("data", ""))]
+        if failed and failed[-1]["path"] == target and errors and len(guard) == len(errors):
+            return {"control": target, "expected": "rejected at an inverted #guard", "ok": True,
+                    "guard_errors": [{"line": d.get("pos", {}).get("line"), "message": str(d.get("data"))[:200]}
+                                     for d in guard]}
+        raise Refused(f"Inverted control {target} failed for an unexpected reason: "
+                      f"{[str(d.get('data'))[:200] for d in errors] or 'a local import failed'}")
+    raise Refused(f"Inverted control {target} elaborated; its inverted guard no longer fails")
+
+
 def compiler_control(project, env, report_dir):
     with tempfile.TemporaryDirectory(prefix="research-control-") as tmp:
         root = Path(tmp)
@@ -539,7 +573,12 @@ def main(argv=None):
             available = {p for p in git(repo, "ls-files", "--cached", "--others", "--exclude-standard").splitlines()
                          if p.endswith(".lean") and p.startswith(("COMMISSIONS/", "RESEARCH/")) and (repo / p).is_file()}
             report["compiled"] = []
+            report["inverted_controls"] = []
             for target in report["targets"]:
+                if Path(target).stem.endswith("_INVERTED"):
+                    print(f"Checking inverted control {target} (must fail at its #guard)", flush=True)
+                    report["inverted_controls"].append(inverted_control(repo, target, available, project, env, logs))
+                    continue
                 print(f"Elaborating {target}", flush=True)
                 compile_target(repo, target, available, project, env, logs, report["compiled"])
             report["research_verification"] = "fresh elaboration of exactly the listed modules; inherited foundation/dependency builds may be cached"

@@ -32,7 +32,8 @@ commit=${1:?commit or ref}; shift || true
 steps=("$@")
 
 exec 9>"${CASCADE_DEPLOY_LOCK:-/run/cascade-deploy.lock}"
-flock -n 9 || { echo "refused: another deploy is running (see $LOG); wait for it to finish" >&2; exit 1; }
+# e2e holds the same lock while it runs (tests/e2e.sh), so a deploy can't restart services under the tests.
+flock -n 9 || { echo "refused: another deploy or an e2e run holds the deploy lock (see $LOG; cascade-ops status); wait for it to finish" >&2; exit 1; }
 
 src=${CASCADE_DEPLOY_SRC:-/opt/cascade/src}
 [ -n "${CASCADE_DEPLOY_SRC:-}" ] || git config --system --get-all safe.directory | grep -qx "$src" || git config --system --add safe.directory "$src"
