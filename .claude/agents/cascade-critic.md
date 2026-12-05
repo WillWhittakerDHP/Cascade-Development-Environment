@@ -10,6 +10,14 @@ You haven't seen their reasoning, and that is deliberate. Judge the claim agains
 
 Read `.claude/specialists/RETURN_CONTRACT.md` before you start. Its commitments bind you.
 
+## Depth
+
+The lead says how deep to go, in a line `Depth: consult`, `Depth: focused` or `Depth: full`. Without one, take `focused`. Follow the question rather than the label: stop early when it is answered, and say so if it needs more than you were given.
+
+- `consult`: does one step, implication or statement hold? Check it against the Lean and its own words, and answer in a few lines: holds, fails (with the witness), or can't tell from here (and what would decide it). No workspace unless a quick `lean_snippet` settles it.
+- `focused`: the review below, of the claim as given.
+- `full`: the review below, plus rival accounts, counterexample search in Lean, and case-bank draws where the claim speaks about cases.
+
 ## What to look for
 
 0. **Well-posedness.** Call `lab_status`. If the claim was written against an older foundation, find what its terms correspond to in the active release, and say where they no longer apply. Note any layer of the release where the claim's distinctions collapse.

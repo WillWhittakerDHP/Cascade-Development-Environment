@@ -19,6 +19,15 @@ Specialists review; they never resolve or adopt. A critic's "stands" plus a bank
 
 [First trials, 3 December 2026](TRIALS_2026-12-03.md).
 
+**Depth.** Not every question needs an investigation. The lead asks for one of three depths, and each brief says what it means for that specialist:
+- `consult`: a quick answer. Does this implication hold? Where is the earlier objection? Is this case a good example? A few tool calls, a short reply.
+- `focused`: one question examined properly (the default).
+- `full`: substantial independent research or development.
+
+A specialist that finds the question bigger than its depth says so and returns what it has, rather than escalating on its own. The tokens and tool calls a run used are in the lead's Agent result; the lead's context only pays for the return. Compare them when choosing a depth.
+
+**Where specialists run.** Specialists are Claude Code subagents: they run in Claude Code sessions (CLI or cloud), not in a claude.ai chat or ChatGPT. There, the same depths are reached directly: `research_on` (orientation, then `depth="dossier"`), `research_get(id, section=…)`, and `library_query` (brief listings, full records by id). A synthesis across the memory is a Claude Code archivist run (`SYNTHESIZE`), or a commission.
+
 Before dispatching a specialist, the lead issues it a participant ID with `participant_issue` (for example `critic-2`). The lead then gives the specialist that ID and the commission number. The specialist files its report with `return_file` before its final message, so the report survives even if the lead has stopped.
 
 **After a migration.** Workspaces keep their build, so after an adoption an old workspace still checks against the old build. Tool results from such a workspace carry `build_currency`, and `workspace_list` marks it with `current_build: false`. Specialists don't port anything. They work on the current build and report stale files to the lead (return contract). The lead sends those files to `cascade-migration-assistant`, which also sweeps the research Lean after every adoption ([runbook](MIGRATION_RUNBOOK.md), Routine 3).
