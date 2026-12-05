@@ -1,0 +1,83 @@
+{
+  "source_repository": "WillWhittakerDHP/Cascade-Development-Environment",
+  "source_commit": "fa24fb08e2e1c1762f0f7b0855daf5bae78e8afe",
+  "source_path": "Research/BookIIIPreparation/ReportSelection.lean",
+  "source_sha256": "6ed7168e9de5b230923d193904005e0f2e77a3c43116dc6f6218c6faa7c2e08b",
+  "source_identity": "GitHub fetched the pinned complete file and returned byte-for-byte identical UTF-8 text to the file submitted to Cascade. The server reports the SHA-256 of that file below.",
+  "historical_scope": "Fresh retrospective proof; no original preparation theorem or historical replay. The original preparation is unnumbered and used the Second Assembly.",
+  "verification_scope": "Complete-module elaboration and axiom audit on the named verified build. The named experimental inspector did not accept the unnumbered research path; this is not an individual declaration-inspector receipt.",
+  "source_declarations": [
+    "PreparationRecovery.selector_iff_representatives",
+    "PreparationRecovery.selector_iff_hall",
+    "PreparationRecovery.uniform_selector_iff"
+  ],
+  "server_result": {
+    "job": {
+      "job": "bookiii-preparation-recovery-c4e09dff15de",
+      "ws": "bookiii-preparation-recovery",
+      "profile": "elab",
+      "exit": 0,
+      "secs": 3.64
+    },
+    "report": {
+      "ok": true,
+      "foundation_build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+      "verification": "fresh elaboration of the listed entry points and their local imports; the foundation and Mathlib are a cached build (not re-checked here)",
+      "targets": [
+        "Research/BookIIIPreparation/ReportSelection.lean"
+      ],
+      "modules": [
+        {
+          "entry_point": "Research/BookIIIPreparation/ReportSelection.lean",
+          "secs": 3.5,
+          "rows": [
+            {
+              "path": "Research/BookIIIPreparation/ReportSelection.lean",
+              "module": "ReportSelection",
+              "sha256": "6ed7168e9de5b230923d193904005e0f2e77a3c43116dc6f6218c6faa7c2e08b",
+              "exit": 0,
+              "entry_point": "Research/BookIIIPreparation/ReportSelection.lean",
+              "diagnostics": [],
+              "ok": true,
+              "warnings": [],
+              "errors": [],
+              "axiom_audit": {
+                "exit": 0,
+                "log": "9c21a5f98577eec7-axioms.log",
+                "diagnostics": [
+                  {
+                    "caption": "",
+                    "data": "RESEARCH_AXIOMS:{\"axioms\":[\"Quot.sound\",\"Classical.choice\",\"propext\"],\"declarations\":5,\"module\":\"ReportSelection\"}",
+                    "endPos": {
+                      "column": 7,
+                      "line": 4
+                    },
+                    "fileName": "/tmp/research-lean-p2vmdbp1/_ResearchAdmissionAudit.lean",
+                    "isSilent": false,
+                    "keepFullRange": false,
+                    "kind": "[anonymous]",
+                    "pos": {
+                      "column": 0,
+                      "line": 4
+                    },
+                    "severity": "information"
+                  }
+                ]
+              },
+              "axioms": {
+                "axioms": [
+                  "Quot.sound",
+                  "Classical.choice",
+                  "propext"
+                ],
+                "declarations": 5,
+                "module": "ReportSelection"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "stderr_tail": ""
+  }
+}
