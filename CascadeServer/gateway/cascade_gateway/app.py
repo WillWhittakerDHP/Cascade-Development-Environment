@@ -199,6 +199,12 @@ async def op_lake(workspace: str, args: list[str], timeout: int = 3600):
         # at a time), --inadvisably-no-sandbox drops Lake's own sandbox, --from-export checks a file, not the project.
         raise C.GatewayError("lake check takes no options here (standard check: Lean's kernel and the axiom audit "
                              "over the workspace's project; the per-kernel check is ops_native_check)")
+    if args[0] == "check" and (C.get_ws(workspace).get("kind") or "research") != "release":
+        # #185: the whole-project check peaked at 5,990 MiB of a research job's 6 GiB and grows with every Book. Each
+        # build is already checked by Lake at deploy step 50 (identity.json), and ops_native_check runs every kernel.
+        raise C.GatewayError("lake check runs only in release workspaces: each build was Lake-checked when it was "
+                             "installed (deploy step 50). For your own files use lean_verify (fresh "
+                             "elaboration, the admission audit and an independent kernel replay, with a receipt)")
     rec, out, err = await C.run_job(workspace, "lake", list(args), timeout=min(timeout, 3600))
     return C.stamp_currency(workspace, {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-8000:]})
 
@@ -545,8 +551,9 @@ async def python_script(workspace: str, script: str, args: list[str] | None = No
 @mcp.tool()
 async def lake(workspace: str, args: list[str], timeout: int = 3600) -> dict:
     """Run Lake in the workspace's own copy-on-write foundation project (build, env, query, lean, check-build, check).
-    `check` is Lake's standard native check of the project (build, export, replay through Lean's kernel, and the
-    axiom audit), inside Lake's own sandbox nested in the job's; no options. Tens of minutes."""
+    `check` (release workspaces only) is Lake's standard native check of the project (build, export, replay through
+    Lean's kernel, and the axiom audit), inside Lake's own sandbox nested in the job's; no options. Tens of minutes.
+    In a research workspace, use lean_verify for your files; the build itself was Lake-checked when installed."""
     return await op_lake(workspace, args, timeout)
 
 
