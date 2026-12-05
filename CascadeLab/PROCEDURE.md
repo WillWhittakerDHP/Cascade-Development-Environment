@@ -36,6 +36,17 @@ When a substantive mathematical commission needs a research instrument:
 
 Maintain a short capability index organized by purpose (construct, vary, search, compare, execute, audit, measure, visualize), pointing to actual runnable entry points, with supported inputs, examples and validation boundaries. Generate mechanical facts from code/tests where practicable. Retire duplicate tools only after checking their distinctive capabilities. No parallel historical ledger is needed in the mathematical books.
 
+## 3a. Promotion from Level 1 (commission code) to the Lab
+
+Added by commission CE-02 (step 5), from what promoting B3-A06's observability machinery actually needed.
+
+- **Criteria.** A mathematical purpose; value beyond the experiment that produced it; understandable behaviour; meaningful tests, including at least one **full-answer fixture** (the expected output is a complete answer, compared on its meaningful content, ignoring incidental fields such as timestamps, paths, builds and timings) and an adverse control; an acceptable maintenance burden; standard library only, or an explicit Level 3 dependency request.
+- **Self-test budget.** By default the instrument's routine self-test runs in ≤ 30 s and ≤ 2 GiB on the research server. This is a budget for the routine fixture, not a limit on what the instrument can compute: an expensive instrument can be promoted if its correctness is checked on a small, carefully chosen fixture, and extended verification suites can sit outside the routine sweep.
+- **Exactness.** Exact arithmetic is expected wherever exact mathematical claims depend on it. Approximate numerical methods aren't excluded; an instrument that uses them says so, with its conditioning or convergence assumptions, in `trust` and `limits`.
+- **Required index fields.** `origin`, `trust`, `cites`, `research` (see `cascadelab/registry.py`). Where Lean certifies each result rather than the instrument, `trust` says so. New instruments report result-level warrant (cross-checked, exploratory or Lean-certified, with the kind of examination, the build and the tested digest); existing ones add it as they're maintained.
+- **Authority.** The archivist decides whether an instrument merits promotion. The engineer reviews and merges the Lab change (code, tests, receipts, index). The Owner merges agent briefs and this procedure.
+- **Completion.** A promotion is done only once it's on `research/book-iii`, with a receipt showing it `current` on the active build.
+
 ## 4. Keep the three kinds of cases distinct
 
 - **Independent case bank:** retain the original Gen 9 population, sampler/guide, and usage/reservation records. Preregister claims, choose eligible families using metadata, freeze record-first readings and neutral questions, and only then expose encodings and results. Do not let automated tooling choose favorable cases or contaminate fresh holdouts. Follow the standing independent-draw requirement, including fresh families after a repair.
