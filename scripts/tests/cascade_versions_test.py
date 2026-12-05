@@ -68,6 +68,55 @@ class OrdinaryBuild(unittest.TestCase):
         self.assertEqual(CV.check(CV.load()), [])
 
 
+class SupersededAndTransition(unittest.TestCase):
+    """A release the Owner replaced is `superseded` (superseded_by), never a second 'current' pointer; an open move
+    is recorded in `transition` until nothing is left on the old release."""
+
+    def two(self):
+        v = copy.deepcopy(BASE)
+        v["cascade"]["releases"]["1.0.1"] = {"status": "adopted", "source": "S", "builds": ["1.0.1+lean4.36.0"],
+                                             "ordinary_build": "1.0.1+lean4.36.0"}
+        v["cascade"]["builds"]["1.0.1+lean4.36.0"] = {"release": "1.0.1", "toolchain": "lean4.36.0", "status": "verified"}
+        v["cascade"]["active_release"] = "1.0.1"
+        return v
+
+    def test_superseded_with_successor_passes(self):
+        v = self.two()
+        v["cascade"]["releases"]["1.0.0"].update(status="superseded", superseded_by="1.0.1")
+        self.assertEqual(CV.check(v), [])
+        self.assertEqual(CV.ordinary_build("1.0.0", v)["name"], "1.0.0+lean4.35.0")   # still there for history
+
+    def test_old_release_left_adopted_without_transition_fails(self):
+        self.assertTrue(any("adopted but not active" in b for b in CV.check(self.two())))
+
+    def test_open_transition_allows_it_and_has_rules(self):
+        v = self.two()
+        v["cascade"]["transition"] = {"from": "1.0.0", "to": "1.0.1", "opened": "2026-12-04", "open": ["workspaces"]}
+        self.assertEqual(CV.check(v), [])
+        v["cascade"]["transition"]["to"] = "1.0.0"
+        self.assertTrue(any("moves to the active release" in b for b in CV.check(v)))
+        v["cascade"]["transition"].update(to="1.0.1", open=[])
+        self.assertTrue(any("delete the transition" in b for b in CV.check(v)))
+        v["cascade"]["transition"] = {"from": "1.0.0", "to": "1.0.1"}
+        self.assertTrue(any(b.startswith("transition:") for b in CV.check(v)))
+
+    def test_superseded_needs_an_adopted_successor(self):
+        v = self.two()
+        v["cascade"]["releases"]["1.0.0"].update(status="superseded")
+        self.assertTrue(any("superseded_by (None)" in b for b in CV.check(v)))
+        v["cascade"]["releases"]["1.0.0"]["superseded_by"] = "9.9.9"
+        self.assertTrue(any("not a registered release" in b for b in CV.check(v)))
+
+    def test_active_must_be_adopted_and_status_known(self):
+        v = copy.deepcopy(BASE)
+        v["cascade"]["releases"]["1.0.0"]["status"] = "superseded"
+        v["cascade"]["releases"]["1.0.0"]["superseded_by"] = "1.0.0"
+        bad = CV.check(v)
+        self.assertTrue(any("not adopted" in b for b in bad) and any("still the active release" in b for b in bad))
+        v = copy.deepcopy(BASE); v["cascade"]["releases"]["1.0.0"]["status"] = "current"
+        self.assertTrue(any("unknown status current" in b for b in CV.check(v)))
+
+
 class LiveDocPointers(unittest.TestCase):
     """Prose that states the live release does it in a marked pointer that CI holds to the registry (5 Dec: the
     README still said 1.0.0 after 1.0.1 was adopted)."""
