@@ -118,7 +118,7 @@ To adopt a future release: tag it in `Cascade`, register its source pin, release
 
 ## Limits and open items
 
-- **Lean 4.36.0 / Mathlib 4.36.0:** Cascade 1.0.0 does not compile unchanged (three modules; [details](MIGRATION_4.36.md)). The 4.35.0 build is the ordinary build. A compatibility candidate would need two proof repairs and a `noncomputable` mark. It is the Owner's decision and has not been prepared.
+- **Active release:** <!-- pointer:active_release -->1.0.1<!-- /pointer -->, ordinary build `<!-- pointer:ordinary_build -->1.0.1+lean4.36.0<!-- /pointer -->`. Cascade 1.0.0 doesn't compile unchanged on Lean 4.36.0 (three modules; [details](MIGRATION_4.36.md)), so its build `1.0.0+lean4.35.0` stays available for explicit historical work.
 - **Beam and research-local imports:** Beam's Lake root is the foundation project, so a research file whose imports are other commission files (resolved relative to the commission directory) won't elaborate in Beam. `lean_check` handles those exactly as the CI research runner does. Files importing only released modules, Mathlib or `W/…` paths work in Beam.
 - **Declaration directory:** the server index covers each verified build: Cascade and all of Mathlib, by name, module and kind. CascadeLab's richer `dir` instruments (types, references, book citations) remain bound to original N, as in Lab 1.0.0. Experimental branches are not indexed. Retargeting the Lab's bound sources to the active release would be a Lab version change.
 - **Admission audit cost:** the research runner's audit scans every constant in the environment, so modules importing all of Mathlib spend most of a check there (~3 min).
