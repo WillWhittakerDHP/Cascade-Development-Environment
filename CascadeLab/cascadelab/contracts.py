@@ -19,6 +19,9 @@ says. This module is the change detector for that judgment. It is not a guarante
 Review records live in Git under CascadeLab/contracts/ (`<old>__<new>.json`); `freshness` shows the contract state of
 the record whose `new` side is the active build beside the execution state, and never merges the two.
 
+Compiler-generated auxiliaries (`.match_N`, `.proof_N`, `_private…`) are traversed but never reported: their
+numbers shift between toolchains (18 of 26 cone "changes" on the 1.0.0 → 1.0.1 move were such renumberings).
+
 Limitations (also in the runbook): typeHash covers a declaration's type, not its body; bodies are covered only through
 module byte digests, directly for cited modules and as advisory for the cone; references come from compiled terms
 and are direct per declaration, so the cone is as complete as those terms; Mathlib changes are outside the cone
@@ -76,6 +79,15 @@ def _cone(snap, names):
     return seen
 
 
+_AUX = __import__("re").compile(r"^(match|proof|eq|fun|_?unfold|_sunfold|_unsafe_rec|_cstage\d*|_spec|_lambda|_closed)(_\d+)+$|^_")
+
+
+def is_aux(name):
+    """Compiler-generated auxiliaries (`f.match_1_7`, `f.proof_2`, `_private…`): their numbering shifts between
+    toolchains, so their own type changes are noise. Their references are still followed."""
+    return any(_AUX.match(part) for part in name.split("."))
+
+
 def _module_path(mod):
     return "LEAN/" + mod.replace(".", "/") + ".lean"
 
@@ -95,8 +107,8 @@ def compare(old, new, capabilities):
             elif a is None or a["typeHash"] != b["typeHash"]:
                 changed_decls.append(d)
         cone_old, cone_new = _cone(old, decs) - set(decs), _cone(new, decs) - set(decs)
-        cone_type = sorted(n for n in cone_old | cone_new
-                           if (old["declarations"].get(n) or {}).get("typeHash") != (new["declarations"].get(n) or {}).get("typeHash"))
+        cone_type = sorted(n for n in cone_old | cone_new if not is_aux(n)
+                           and (old["declarations"].get(n) or {}).get("typeHash") != (new["declarations"].get(n) or {}).get("typeHash"))
         cone_mods = sorted({_module_path((new["declarations"].get(n) or old["declarations"].get(n))["module"])
                             for n in cone_new | cone_old
                             if (new["declarations"].get(n) or old["declarations"].get(n))} - set(mods))

@@ -917,6 +917,8 @@ class ContractReview(unittest.TestCase):
         r = K.compare(old, K.snapshot(caps, d3, mods, "NEW+lean", fid), caps)
         flagged = {i for i, x in r["instruments"].items() if x["state"] == "review needed"}
         self.assertEqual(flagged, self.citing(caps, decl="Cascade.Language.sat"))
+        self.assertTrue(K.is_aux("Form.Pres.mem_ext.match_1_8") and K.is_aux("X.proof_2") and K.is_aux("_private.X"))
+        self.assertFalse(K.is_aux("Cascade.Standin.witnessSpec_join"))
         m3 = dict(mods); m3["LEAN/Cascade/Helper.lean"] = "2" * 64                       # cone body only: advisory
         r = K.compare(old, K.snapshot(caps, decls, m3, "NEW+lean", fid), caps)
         self.assertFalse([i for i, x in r["instruments"].items() if x["state"] == "review needed"])
