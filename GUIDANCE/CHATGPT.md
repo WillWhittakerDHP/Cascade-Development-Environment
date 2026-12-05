@@ -12,13 +12,17 @@ Claude also reads and contributes to this memory. Consult `research_on` and the 
 
 When Will decides to commission an investigation, write the particular mathematical questions into its commission document. Include their motivation, the relevant discussion and sources, promising connections and room for the inquiry to discover something different or more consequential. Preserve the breadth of the question. An example can illustrate it without becoming its organizing task.
 
+**Commission identity.** Use `B<book>-<phase><number>` (for example `B3-A17`), numbering Phase A and Phase B separately within each book. Check the relevant branch, historical assignments and live commission records before assigning the next number above the highest already assigned. Once Will authorizes issuance, register the brief with the research server's `commission_open` under that number before publishing it to `COMMISSIONS/<ID>/README.md`; verify the registered title and the published brief agree. The live registration reserves the identity even if a brief has not yet been published. If the registry is unavailable, do not issue a new numbered commission on the strength of GitHub alone. Never repurpose an occupied number; revisions and resumptions keep their identity, while separately issued continuations receive a new number and name their predecessor. Preserve historical source paths and provenance when resolving a collision.
+
 The commission can name its comparison foundation and any particular practical constraint. Shared advice and tool instructions are already available through the README. Ordinary commissioning should usually change the commission and any research records whose substance has changed. The stable guides need attention when their advice or technical information actually needs correction.
 
 Claude's sessions have [specialist subagents](../.claude/specialists/README.md) available: a critic, a formalizer, a banker, a librarian and an archivist. A commission doesn't need to assign them. Mention one only when the question particularly calls for it, for example "have the librarian learn institution theory before comparing it with supplied meaning".
 
 Give Will a short launch prompt, with the actual phase and commission path filled in:
 
-> Claude, please begin at the Cascade repository README on research/book-iii, read the Phase A advice, and take up the investigation in COMMISSIONS/[commission]/README.md.
+> Commission: [commission]
+>
+> Claude, please begin at the Cascade repository README on research/book-iii, read the Phase A advice, and take up the investigation in COMMISSIONS/[commission]/README.md. Read its live commission record before beginning.
 
 Use Phase B when the agreed work is refinement and assembly. Add a branch or source reference to the prompt only when needed to locate the supplied work.
 
