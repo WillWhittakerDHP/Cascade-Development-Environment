@@ -91,7 +91,7 @@ Only with a ruling quoted from the Owner. Then:
    - **Experimental branches** in Cascade that import released mathematics (for example `experimental/book-iii-phase-a`): try building them on the new release in a `port/` workspace and report what breaks.
    - **Lessons.** Tell the Owner the lesson now teaches an older version. Running `cascade-teacher` is his call.
    - **Closing the transition.** As each kind of follow-through is finished, remove its line from `cascade.transition.open` (a registry PR); delete the whole block when the list is empty. `--check` refuses an empty list, a transition that doesn't lead to the active release, and a previous release left `adopted` with no transition open. The block never selects anything: `active_release` does.
-   - **Docs.** Run `python3 -I scripts/cascade_versions.py --sync-docs`: it rewrites every live-doc pointer (`LIVE_DOCS` in that script: README, `GUIDANCE/ENVIRONMENT.md`, `CascadeServer/README.md`) from the registry, and `--check` (CI) fails while any disagrees. `--pointers` lists every place the release is stated. Then update the Cascade README table and `CascadeServer/ENGINEERING_HANDOFF.md` by hand. Never rewrite historical receipts.
+   - **Docs.** Run `python3 -I scripts/cascade_versions.py --sync-docs`: it rewrites every live-doc pointer (`LIVE_DOCS` in that script: README, `GUIDANCE/ENVIRONMENT.md`, `CascadeServer/README.md`) from the registry, and `--check` (CI) fails while any disagrees. `--pointers` lists every place the release is stated. Then update the Cascade README table by hand, and open an `owner-action` issue for anything left to the Owner. Never rewrite historical receipts.
 
 ## Routine 4: deploying an environment change
 

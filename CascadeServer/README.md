@@ -127,4 +127,4 @@ To adopt a future release: tag it in `Cascade`, register its source pin, release
 
 ## Engineering
 
-Architecture, extension points, administration, deployment and measurements: [OPERATIONS.md](OPERATIONS.md). Live state and what's in flight: [ENGINEERING_HANDOFF.md](ENGINEERING_HANDOFF.md).
+Architecture, extension points, administration, deployment and measurements: [OPERATIONS.md](OPERATIONS.md). Live state and what's in flight: run `scripts/eng-state.sh`; engineers start at [ENGINEERING.md](../ENGINEERING.md).
