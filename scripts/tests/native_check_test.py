@@ -52,6 +52,8 @@ check(c == ["/b/leanchecker-paranoid", "--silent", "--from-export", "/e.ndjson"]
 check(N.command("lean4lean", "/b", "/e")[1:] == ["--import", "/e"], "lean4lean command")
 check(N.command("nanoda", "/b", "/e", "/c.json") == ["/b/nanoda_bin", "/c.json"], "nanoda takes its config")
 check(N.command("lean", "/b", "/e") == ["/b/lake", "check", "--from-export", "/e"], "lean is lake check --from-export")
+check(N.command("con-ron", "/b", "/e", jobs=1) == ["/b/con-ron", "--jobs=1", "/e"], "con-ron --jobs, export still last")
+check(N.command("lean4lean", "/b", "/e", jobs=1) == ["/b/lean4lean", "--import", "/e"], "--jobs only for con-leche and con-ron")
 
 # ---- end to end with fake kernels: run, skip, report
 with tempfile.TemporaryDirectory() as T:

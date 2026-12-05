@@ -16,7 +16,7 @@ own kernel and the axiom audit (no axiom beyond propext, Classical.choice, Quot.
   native_check.py export PROJECT_DIR OUT_DIR             build + export the default targets (as `lake check` does)
   native_check.py run KERNEL BIN_DIR EXPORT OUT_DIR [--project DIR] [--memory-max 13G] [--swap-max 20G]
                       [--runtime-max-s 18000] [--no-systemd] [--export-sha256 HEX]
-                      [--unit-user NAME] [--unit-property K=V]... [--setenv K=V]...
+                      [--unit-user NAME] [--unit-property K=V]... [--setenv K=V]... [--jobs N (con-leche, con-ron)]
                                                           one kernel, in its own unit; writes OUT_DIR/KERNEL.json
   native_check.py skip KERNEL OUT_DIR REASON              record a kernel that was not run (never "accepted")
   native_check.py report OUT_DIR                          RESULT.json, title and conclusion from the per-kernel files
@@ -44,8 +44,13 @@ def plan(include_nanoda=False):
             for k in ORDER]
 
 
-def command(kernel, bin_dir, export, config=None):
+def command(kernel, bin_dir, export, config=None, jobs=None):
+    """Lake's command for the kernel. `jobs` adds --jobs=N for con-leche and con-ron only: their worker count changes
+    memory (each worker's stack; con-ron on Cascade 1.0.1 peaked at 12.7 GB RSS with 4) but, by their own --help,
+    never the verdict or the declaration a rejection names."""
     b = Path(bin_dir)
+    if jobs and kernel in ("con-leche", "con-ron"):
+        return [str(b / kernel), f"--jobs={int(jobs)}", str(export)]
     return {"lean": [str(b / "lake"), "check", "--from-export", str(export)],
             "lean-paranoid": [str(b / "leanchecker-paranoid"), "--silent", "--from-export", str(export)],
             "lean4lean": [str(b / "lean4lean"), "--import", str(export)],
@@ -119,7 +124,7 @@ def classify(kernel, unit, exit_code):
 
 
 def run(kernel, bin_dir, export, out_dir, project=None, memory_max="13G", swap_max="20G", runtime_max_s=18000,
-        use_systemd=True, unit_user=None, unit_properties=(), env_extra=()):
+        use_systemd=True, unit_user=None, unit_properties=(), env_extra=(), jobs=None):
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     log, timef = out / f"{kernel}.log", out / f"{kernel}.time"
     for f in (log, timef):
@@ -130,7 +135,7 @@ def run(kernel, bin_dir, export, out_dir, project=None, memory_max="13G", swap_m
     config = None
     if kernel == "nanoda":
         config = cwd / "nanoda.json"; nanoda_config(export, config)
-    cmd = command(kernel, bin_dir, export, config)
+    cmd = command(kernel, bin_dir, export, config, jobs)
     env_path = f"{bin_dir}:{os.environ.get('PATH', '/usr/bin:/bin')}"
     inner = ["/usr/bin/time", "-v", "-o", str(timef), *cmd] if Path("/usr/bin/time").exists() else cmd
     t0 = time.monotonic(); started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
@@ -161,6 +166,7 @@ def run(kernel, bin_dir, export, out_dir, project=None, memory_max="13G", swap_m
     rec = {"kernel": kernel, "status": status, "verdict_line": verdict, "exit": exit_code, "wall_s": wall,
            "started": started, "command": [Path(cmd[0]).name, *cmd[1:]], "memory_max": memory_max,
            "swap_max": swap_max, "memory_peak_mib": unit.get("memory_peak_mib"),
+           "memory_peak_note": "systemd's unit peak; on GitHub-hosted runners it reads near zero (unreliable there): use max_rss_mib",
            "swap_peak_mib": unit.get("swap_peak_mib"), "max_rss_mib": tm.get("max_rss_mib"),
            "unit": {k: v for k, v in unit.items() if k != "systemd_run_output"},
            "systemd_run_output": unit.get("systemd_run_output", []), "output_tail": tail}
@@ -255,11 +261,11 @@ def report(out_dir, meta=None):
 
 
 def table(res):
-    rows = ["| kernel | status | wall | peak memory | peak swap | max RSS | verdict |", "|---|---|---|---|---|---|---|"]
+    rows = ["| kernel | status | wall | max RSS | unit peak | unit swap peak | verdict |", "|---|---|---|---|---|---|---|"]
     for r in res["kernels"]:
         f = lambda v, u="": "" if v is None else f"{v}{u}"
-        rows.append(f"| {r['kernel']} | {r['status']} | {f(r.get('wall_s'), ' s')} | {f(r.get('memory_peak_mib'), ' MiB')}"
-                    f" | {f(r.get('swap_peak_mib'), ' MiB')} | {f(r.get('max_rss_mib'), ' MiB')} | {r.get('verdict_line', '')} |")
+        rows.append(f"| {r['kernel']} | {r['status']} | {f(r.get('wall_s'), ' s')} | {f(r.get('max_rss_mib'), ' MiB')}"
+                    f" | {f(r.get('memory_peak_mib'), ' MiB')} | {f(r.get('swap_peak_mib'), ' MiB')} | {r.get('verdict_line', '')} |")
     return "\n".join(rows)
 
 
@@ -283,7 +289,7 @@ def main(a):
         rec = run(kernel, bin_dir, exp, out, project=opt("--project"), memory_max=opt("--memory-max", "13G"),
                   swap_max=opt("--swap-max", "20G"), runtime_max_s=int(opt("--runtime-max-s", "18000")),
                   use_systemd=not flag("--no-systemd"), unit_user=opt("--unit-user"),
-                  unit_properties=multi("--unit-property"), env_extra=multi("--setenv"))
+                  unit_properties=multi("--unit-property"), env_extra=multi("--setenv"), jobs=opt("--jobs"))
         rec["export_sha256"] = got
         Path(out, f"{kernel}.json").write_text(json.dumps(rec, indent=1) + "\n")
         return 0                                   # the verdict is in the record; the report decides the conclusion
