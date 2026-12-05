@@ -79,9 +79,12 @@ def capabilities(my_tools: list[str] | None = None) -> dict:
            "needs_permissions_you_lack": missing,
            "how_to_refresh": {"ChatGPT": "Settings → Apps & Connectors → Cascade Lab → Refresh (the tool list is frozen "
                                          "until refreshed); start a new chat afterwards",
-                              "Claude": "reconnect the connector, or start a new session (tools are listed at session "
-                                        "start)",
-                              "missing permissions": "reconnect, ticking the permissions on the approval page"}}
+                              "Claude": "start a new session (tools are listed at session start). Reconnecting the "
+                                        "connector replaces its grant for every chat on the account: a connection "
+                                        "with ops keeps it only if the new code is from `cascade-admin connect-code "
+                                        "--ops`",
+                              "missing permissions": "reconnect, ticking the permissions on the approval page (ops "
+                                                     "comes only from a `connect-code --ops` code)"}}
     if my_tools is not None:
         mine = {t.rsplit("__", 1)[-1] for t in my_tools if isinstance(t, str)}
         out["missing_from_your_client"] = sorted(set(names) - mine)
