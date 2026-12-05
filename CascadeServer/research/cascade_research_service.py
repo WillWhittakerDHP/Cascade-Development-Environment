@@ -52,7 +52,7 @@ STATES = ("open", "settled", "withdrawn")
 RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refines", "supersedes", "depends_on",
              "relates", "same_claim_as")
 FIELDS = ("id", "kind", "grade", "version", "checked_against", "state", "settled_by", "author", "origin", "books",
-          "concepts", "lean", "bridge", "relations", "migrated", "resolution", "historical")
+          "concepts", "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "historical")
 REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge")   # with the body and dependencies: what a review pins
 REVISION_RELATIONS = ("depends_on",)   # what the claim rests on; supports, answers, relates… are harmless to it
 PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge", "historical")  # plus the body (title + claim)
@@ -158,6 +158,32 @@ def rels(fm):
     return out
 
 
+def citations(fm):
+    return (fm.get("lean") or []) + (fm.get("indexed_lean") or [])
+
+
+def check_indexed_citation(item, body):
+    """Index a declaration and a pinned source already explicitly cited in the preserved claim."""
+    if not isinstance(item, dict) or set(item) != {"decl", "build", "path", "source", "receipt"}:
+        raise Bad("an indexed citation requires the full lean_citation from inspect_experimental")
+    name, build, path, source, receipt = (item[k] for k in ("decl", "build", "path", "source", "receipt"))
+    if not all(isinstance(x, str) and x for x in (name, build, path, source)) or not DECL_RE.fullmatch(name):
+        raise Bad("invalid indexed declaration, build or source")
+    if f"`{name}`" not in body or not re.fullmatch(r"exp:[a-f0-9]{40}", source):
+        raise Bad("indexing requires the exact declaration in backticks and an experimental Git source")
+    link = f"https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/{source[4:]}/{path}"
+    if not path.endswith(".lean") or ".." in Path(path).parts or Path(path).is_absolute() or not re.search(
+            re.escape(link) + r"(?=[#)\s>]|$)", body):
+        raise Bad("the preserved record must already link to the exact source commit and Lean file")
+    if (not isinstance(receipt, dict) or any(receipt.get(k) != item[k] for k in ("decl", "build", "path", "source"))
+            or not re.fullmatch(r"[0-9a-f]{64}", str(receipt.get("sha256", "")))
+            or receipt.get("module") != Path(path).stem or not receipt.get("type") or not receipt.get("verified_at")
+            or not isinstance(receipt.get("axioms"), list) or not isinstance(receipt.get("inputs"), list)
+            or not any(isinstance(row, dict) and row.get("path") == path and row.get("sha256") == receipt["sha256"]
+                       for row in receipt["inputs"])):
+        raise Bad("the compiled receipt must identify the declaration, source, module, build and hashed input")
+
+
 def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[str]:
     e = []
     add = lambda m: e.append(f"{rid}: {m}")  # noqa: E731
@@ -207,6 +233,15 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
                                              and DECL_RE.fullmatch(x["decl"]) and isinstance(x.get("build"), str)
                                              and x["build"].strip() for x in lean):
         add("lean must be a list of {decl: Name, build: <commit, tag or build id>}")
+    indexed = fm.get("indexed_lean", [])
+    if not isinstance(indexed, list):
+        add("indexed_lean must be a list")
+    else:
+        for item in indexed:
+            try:
+                check_indexed_citation(item, body)
+            except Bad as exc:
+                add(str(exc))
     hist = fm.get("historical")
     if hist is not None or str(v).startswith("archive:"):
         if not isinstance(hist, dict) or set(hist) - {"vocabulary", "qualification", "locator", "foundation", "member"}:
@@ -586,7 +621,7 @@ def lean_matches(fm, query):
     q = query.strip().lower()
     if not q:
         return []
-    return sorted({x["decl"] for x in fm.get("lean") or []
+    return sorted({x["decl"] for x in citations(fm)
                    if isinstance(x, dict) and isinstance(x.get("decl"), str)
                    and q in x["decl"].lower()})
 
@@ -695,7 +730,7 @@ def get(b, recs=None):
                 if m:
                     pinned.append({"url": u, "source_read": {"source": "exp:" + m[1], "path": m[2]}})
             candidates = []
-            for item in fm.get("lean") or []:
+            for item in citations(fm):
                 if item.get("path"):
                     continue
                 pin = str(item.get("build", "")).removeprefix("exp:")
@@ -708,8 +743,8 @@ def get(b, recs=None):
                     "historical": fm.get("historical"), "checked_against": fm.get("checked_against") or [],
                     "inspection_candidates": candidates,
                     "compiled_inspections": [{"source": x["source"], "path": x["path"], "name": x["decl"],
-                                              "expected_build": x["build"]} for x in fm.get("lean", []) if str(x.get("source", "")).startswith(("exp:", "archive:")) and x.get("path")],
-                    "lean": fm.get("lean") or [], "source_links": links, "pinned_source_reads": pinned,
+                                              "expected_build": x["build"]} for x in citations(fm) if str(x.get("source", "")).startswith(("exp:", "archive:")) and x.get("path")],
+                    "lean": citations(fm), "indexed_lean": fm.get("indexed_lean") or [], "source_links": links, "pinned_source_reads": pinned,
                     "note": "Cited source and verification links, not independently verified receipts. Experimental declarations are not part of the adopted build."}
         secs = sections_of(r["body"])
         toc = [{"section": h, "chars": e - a} for h, a, e in secs]
@@ -849,8 +884,8 @@ def dossier_entry(rid, r, recs, active, per):
                           f"research_get(id, section='claim')")
     if len(secs) > 1:
         e["sections"] = [f"{h} ({b - a} chars)" for h, a, b in secs[1:]]
-    if fm.get("lean"):
-        e["lean"] = [x.get("decl") for x in fm["lean"]]
+    if citations(fm):
+        e["lean"] = [x["decl"] for x in citations(fm)]
     if fm.get("bridge"):
         e["bridge"] = fm["bridge"][:400]
     rl = [f"{rel} {t}: {title_of(recs[t]['body'])[:90]}" for rel, t, _n in rels(fm) if t in recs]
@@ -987,6 +1022,7 @@ def schema():
             "graded_kinds": sorted(GRADED), "stateful_kinds": sorted(STATEFUL), "grades": GRADES,
             "states": STATES, "relations": RELATIONS, "preserved": list(PRESERVED) + ["body (title and claim)"],
             "maintained": ["books", "concepts", "origin", "author", "checked_against", "migrated → false",
+                           "indexed_lean (append existing inline citations with their pinned compiler receipts)",
                            "added relations", "state/settled_by via settle"],
             "historical": {"version": "archive:sha256:<full digest> for archive vocabularies, exp:<commit> for Git experiments",
                            "fields": ["vocabulary", "qualification", "locator", "foundation (optional)", "member (optional)"],
@@ -1205,7 +1241,7 @@ def overlap_candidates(recs, added):
     index = {}
     for rid, record in recs.items():
         fm = record["fm"]
-        index[rid] = (normalize_text(title_of(record["body"])), {x["decl"] for x in fm.get("lean") or []},
+        index[rid] = (normalize_text(title_of(record["body"])), {x["decl"] for x in citations(fm)},
                       {normalize_text(c) for c in fm.get("concepts") or []})
     candidates = {}
     for rid in added:
@@ -1370,6 +1406,17 @@ def maintain(b):
             if v == fm.get("version"):
                 raise Bad("a record is trivially current in its own version")
             fm["checked_against"] = sorted(set(fm.get("checked_against") or []) | {v})
+        incoming = b.get("index_citations")
+        if incoming is not None:
+            if not isinstance(incoming, list) or not 1 <= len(incoming) <= 50:
+                raise Bad("index_citations requires 1-50 compiled citations")
+            indexed = list(fm.get("indexed_lean") or [])
+            for item in incoming:
+                check_indexed_citation(item, body)
+                if not any(all(old.get(k) == item[k] for k in ("decl", "source", "path", "build"))
+                           for old in (fm.get("lean") or []) + indexed):
+                    indexed.append(item)
+            fm["indexed_lean"] = indexed
         if b.get("mark_reviewed"):
             if b.get("owner") is not True:
                 raise Bad("mark_reviewed is the Owner's review: only the Owner's own connection (issued with "
@@ -1450,6 +1497,9 @@ def immutability(base: str):
         for k in PRESERVED:
             if ofm.get(k) != nfm.get(k):
                 out.append(f"{path}: preserved field {k} changed")
+        was = ofm.get("indexed_lean") or []
+        if (nfm.get("indexed_lean") or [])[:len(was)] != was:
+            out.append(f"{path}: existing indexed Lean citations changed or were removed")
         if obody.strip() != nbody.strip():
             out.append(f"{path}: claim body changed (substantive change belongs in a new record)")
         gone = [(r, t) for r, t, _ in rels(ofm) if (r, t) not in [(r2, t2) for r2, t2, _ in rels(nfm)]]
