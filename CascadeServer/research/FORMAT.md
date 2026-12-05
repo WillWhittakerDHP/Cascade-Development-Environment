@@ -115,6 +115,8 @@ A grade records what kind of warrant a claim has. It does not measure how import
 | intellectual provenance | `checked_against` |
 | | state and `settled_by` (§8) |
 
+The original `lean` evidence belongs to the claim revision. Maintenance can index a declaration already named in backticks alongside its pinned Git source link. Pass its complete `inspect_experimental.lean_citation` in `research_maintain(index_citations=[...])`. The append-only `indexed_lean` field records that citation and verification time. The sources view returns the combined citations and identifies the indexed entries separately.
+
 Anything that changes the substance of a claim becomes a new record.
 
 ## 8. Settlement

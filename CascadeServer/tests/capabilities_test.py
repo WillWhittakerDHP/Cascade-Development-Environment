@@ -26,6 +26,7 @@ check(c["missing_from_your_client"] == ["bank_find", "research_review"] and c["u
       and c["current"] is False, "compares the client's own list: missing and stale tools", c)
 check(A.capabilities(names)["current"] is True, "a current client is told so")
 check("Refresh" in c["how_to_refresh"]["ChatGPT"], "says how to refresh")
+check("--ops" in c["how_to_refresh"]["Claude"] and "new session" in c["how_to_refresh"]["Claude"], "Claude: a new session refreshes; a reconnect keeps ops only with a --ops code (notes S-9)")
 A.PRINCIPAL.set(C.Principal("t2", "admin", ["admin"]))
 check(A.capabilities()["needs_permissions_you_lack"] == {}, "an admin token lacks nothing")
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)
