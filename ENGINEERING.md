@@ -93,7 +93,7 @@ Unit suites run without a server: `python3 CascadeServer/research/*_test.py`, `C
 - **Full commit SHAs only.** A short SHA fails with exit 128.
 - **Run e2e after every deploy.** A skipped e2e once left Lean checks broken for ten minutes.
 - **Steps 60 and 67 restart the gateway**, which drops connections and kills running jobs. Don't deploy them during someone's long check.
-- **The 6 GiB job limit is close.** `lake check` in a workspace peaked at ~5.9 GiB and `release_check` at ~5 GiB. `--paranoid` and native checks are ops jobs, never research jobs.
+- **Job memory.** Research jobs are capped at 6 GiB (`CASCADE_JOB_MEM`) and release-workspace jobs at 8 GiB (`CASCADE_RELEASE_JOB_MEM`), all inside the 8 GiB research slice (#185). `release_check` peaked at ~5.1 GiB on 1.0.1, and it grows with every Book. `lake check` runs only in release workspaces (it peaked at ~5.9 GiB in a research job); research uses `lean_verify`. `--paranoid` and native checks are ops jobs, never research jobs.
 - **Lean 4.36 rejects duplicate JSON object keys** (4.35 kept the last); the Lab reports such input as `file_rejected`.
 - **Workspaces pin their build at creation.** Don't extend a workspace whose `current_build` is false, or port its files; report them for the migration assistant.
 - **Token listings:** OAuth tokens expire hourly and show as `EXPIRED`. Only `live` ones count.

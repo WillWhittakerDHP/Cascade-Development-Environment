@@ -374,6 +374,7 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 **R-1. Lake's check and Cascade's build both run close to the 6 GiB research job limit.** [V] TIME
 - 5 Dec, build 1.0.1: `lake check` in a workspace job peaked at **5,990 MiB** (442 s); `release_check` (full `lake build` of a Cascade checkout) peaked at **5,145 MiB** (411 s). The limit is `CASCADE_JOB_MEM` (6G). One more Book's worth of mathematics could push either over, and an OOM kill in a job looks like a failed check.
 - Options (the Owner's): raise the job limit for `lake`/release jobs only (the host has 11 GiB + 8 GiB swap; services use ~1 GiB), or keep `lake check` to step 50 and `ops_native_check`, where caps are set per run.
+- **Resolved (Owner, 5 Dec, #185): both.** Release-workspace jobs get `CASCADE_RELEASE_JOB_MEM` (8G); `lake check` is refused in research workspaces, which use `lean_verify`.
 
 **S-9. A claude.ai reconnect silently drops `ops`.** [V] TIME (not a server bug)
 - **Timeline (4 Dec, UTC; `oauth.json`, sudo journal, gateway access log):** 19:45:06 `connect-code --ops`; 19:45:37 Claude approves with it (grant with `ops`); 19:46 that connection deploys `2679fb2`. 19:52:35 a plain `connect-code` (no `--ops`), from a non-TTY admin session; 19:52:42 Claude approves again from the Owner's browser: a new grant without `ops`. claude.ai keeps one grant per connector per account, so every claude.ai chat switched to it. 00:19 (5 Dec) that grant refreshed, still without `ops`. The 19:45 `ops` grant is still valid on the server; no client holds it.

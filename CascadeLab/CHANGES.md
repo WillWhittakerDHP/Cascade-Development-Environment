@@ -38,6 +38,10 @@ Engineering. No instrument's mathematics, input format or output changes.
   the execution state and never merged with it (filled in by contract review, step 6).
 - `receipts/` is evidence, not Lab source: it is outside `MANIFEST.sha256`.
 - CI's routine verification writes a receipt and uploads it with the report.
+- Found by running the suite on original N (for the `cl03-traces` historical receipt): a trace's relative
+  `lean_file` is now also found from the Lab root (the digest still binds it), so the worked traces validate from
+  the repository root; the index-drift test is inapplicable when a foundation other than the active release's is
+  selected, since the committed index describes the active one.
 
 ## 1.3.0 — a self-test you can trust on the server (2026-12-05; commission CE-02 step 1)
 

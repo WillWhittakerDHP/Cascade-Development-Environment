@@ -22,6 +22,8 @@ import hashlib
 import json
 from pathlib import Path
 
+LAB_ROOT = Path(__file__).resolve().parent.parent.parent
+
 SCHEMA = "CASCADELAB-INHERITANCE-TRACE-1"
 RELATIONS = ("direct_reuse", "translation_specialization", "extension_generalization", "combination", "separation",
              "proposed_amendment", "candidate_new_concept")
@@ -171,7 +173,11 @@ def validate(trace, ixs, n_root, run=False, lean_runner=None, verifier=None):
             else:
                 checked.append(f"passage {ev['file']}:{a}-{b}")
         elif k == "lean_file":
-            p = Path(ev["path"])
+            # A relative path is tried from the working directory, then from the Lab root (traces name Lab files
+            # Lab-relative; the `lab` tool runs from the repository root). The digest binds the bytes either way.
+            cands = [Path(ev["path"])] + ([LAB_ROOT / ev["path"]] if not Path(ev["path"]).is_absolute() else [])
+            p = next((c for c in cands if c.is_file() and hashlib.sha256(c.read_bytes()).hexdigest() == ev.get("sha256")),
+                     cands[0])
             if not p.exists() or hashlib.sha256(p.read_bytes()).hexdigest() != ev.get("sha256"):
                 errs.append(f"lean file {ev['path']} missing or digest differs")
                 continue
