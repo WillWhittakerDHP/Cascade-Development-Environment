@@ -17,8 +17,12 @@ Every file in LIVE_DOCS must carry at least one active_release pointer, so a liv
 plain text fails CI. Historical text (receipts, notes, handoff history, commission records) names releases as
 identities and is never rewritten.
 
+Release statuses (RELEASE_STATUSES): candidate, prerelease, adopted, superseded (with superseded_by). While a move
+between releases is open, `cascade.transition` records it: {from, to, opened, open: [what is still on `from`]}; it
+selects nothing and is deleted when `open` is empty.
+
 Importable: active_release(), release(v), build(name), ordinary_build(v), check(), source_pin(source_id),
-doc_pointers(), sync_docs().
+transition(), doc_pointers(), sync_docs().
 """
 import argparse, json, re, sys
 from pathlib import Path
@@ -92,13 +96,62 @@ def ordinary_build(version=None, v=None):
     return build(name, v)
 
 
+RELEASE_STATUSES = {
+    "candidate": "registered for building and evidence; never used for ordinary work",
+    "prerelease": "a published candidate (e.g. 1.0.1-rc.2); never used for ordinary work",
+    "adopted": "the Owner adopted it; exactly one adopted release is active, unless a transition away from another is open",
+    "superseded": "was adopted; a later adopted release replaced it (superseded_by). Its builds stay for explicit "
+                  "historical work and its ordinary_build stays named",
+}
+
+
+def transition(v=None):
+    """The open move between releases, if any: {from, to, opened, open: [items still on `from`]}. Recorded only
+    while a move is open; deleted when its open list is empty. It never selects a release: active_release does."""
+    v = v or load()
+    return v["cascade"].get("transition")
+
+
 def check(v=None):
     """Registry rules for every release; returns a list of breaches (empty = consistent)."""
     v = v or load()
     c, bad = v["cascade"], []
-    if c.get("active_release") not in c.get("releases", {}):
-        bad.append(f"active_release {c.get('active_release')} is not a registered release")
-    for ver, rel in c.get("releases", {}).items():
+    rels = c.get("releases", {})
+    active = c.get("active_release")
+    if active not in rels:
+        bad.append(f"active_release {active} is not a registered release")
+    elif rels[active].get("status") != "adopted":
+        bad.append(f"active_release {active} has status {rels[active].get('status')}, not adopted")
+    t = c.get("transition")
+    if t is not None:
+        if not isinstance(t, dict) or set(t) - {"from", "to", "opened", "open", "note"} or not {"from", "to", "opened", "open"} <= set(t):
+            bad.append("transition: exactly from, to, opened, open (a list) and an optional note")
+        else:
+            if t["from"] not in rels:
+                bad.append(f"transition from {t['from']}: not a registered release")
+            if t["to"] != active:
+                bad.append(f"transition to {t['to']}: a transition moves to the active release ({active})")
+            if not isinstance(t["open"], list) or not t["open"] or not all(isinstance(x, str) and x for x in t["open"]):
+                bad.append("transition.open: a non-empty list of what is still on the old release (delete the "
+                           "transition when nothing is left)")
+    for ver, rel in rels.items():
+        st = rel.get("status")
+        if st not in RELEASE_STATUSES:
+            bad.append(f"release {ver}: unknown status {st} (one of {', '.join(RELEASE_STATUSES)})")
+        if st == "superseded":
+            by = rel.get("superseded_by")
+            if by not in rels:
+                bad.append(f"release {ver} is superseded but superseded_by ({by}) is not a registered release")
+            elif rels[by].get("status") not in ("adopted", "superseded") or by == ver:
+                bad.append(f"release {ver} is superseded by {by}, which is {rels[by].get('status')}, not adopted")
+            if ver == active:
+                bad.append(f"release {ver} is superseded but still the active release")
+        elif rel.get("superseded_by"):
+            bad.append(f"release {ver} names superseded_by but its status is {st}")
+        if st == "adopted" and ver != active and not (t and isinstance(t, dict) and t.get("from") == ver):
+            bad.append(f"release {ver} is adopted but not active: mark it superseded (superseded_by: {active}) or "
+                       f"record the open transition from it")
+    for ver, rel in rels.items():
         for name in rel.get("builds", []):
             b = c["builds"].get(name)
             if b is None:
@@ -107,13 +160,13 @@ def check(v=None):
                 bad.append(f"build {name} belongs to release {b.get('release')}, listed under {ver}")
             elif b.get("toolchain") not in v.get("toolchains", {}):
                 bad.append(f"build {name} names unregistered toolchain {b.get('toolchain')}")
-        if rel.get("status") == "adopted" or ver == c.get("active_release"):
+        if rel.get("status") in ("adopted", "superseded") or ver == c.get("active_release"):
             try:
                 ordinary_build(ver, v)
             except VersionError as e:
                 bad.append(str(e))
         elif rel.get("ordinary_build"):
-            bad.append(f"release {ver} is {rel.get('status')}, not adopted, but names an ordinary_build")
+            bad.append(f"release {ver} is {rel.get('status')}, not adopted or superseded, but names an ordinary_build")
     return bad
 
 
@@ -172,8 +225,9 @@ def main():
     v = load(a.repo)
     if a.pointers:
         c = v["cascade"]
-        print(json.dumps({"registry": {"active_release": c["active_release"],
-                                       "releases": {k: {"status": r.get("status"), "ordinary_build": r.get("ordinary_build")}
+        print(json.dumps({"registry": {"active_release": c["active_release"], "transition": c.get("transition"),
+                                       "releases": {k: {"status": r.get("status"), "ordinary_build": r.get("ordinary_build"),
+                                                        **({"superseded_by": r["superseded_by"]} if r.get("superseded_by") else {})}
                                                     for k, r in c["releases"].items()}},
                           "resolves_to": pointer_values(v),
                           "live_docs": [{"file": f, "line": n, "pointer": k, "states": s} for f, n, k, s in doc_pointers(a.repo)],

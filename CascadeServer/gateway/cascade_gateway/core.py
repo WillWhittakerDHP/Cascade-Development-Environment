@@ -241,8 +241,12 @@ def stamp_currency(ws: str, result):
 def foundations_summary():
     v = versions()["cascade"]
     out = {"active_release": v["active_release"], "ordinary_build": ordinary_build_name(), "releases": {}, "builds": {}}
+    if v.get("transition"):
+        out["transition"] = v["transition"]           # an open move between releases: what is still on the old one
     for ver, rel in v["releases"].items():
         out["releases"][ver] = {k: rel.get(k) for k in ("status", "source", "repository", "tag", "builds")}
+        if rel.get("superseded_by"):
+            out["releases"][ver]["superseded_by"] = rel["superseded_by"]
     for name, spec in v["builds"].items():
         try:
             ident = foundation_identity(name)
