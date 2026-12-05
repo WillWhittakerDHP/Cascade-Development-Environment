@@ -9,6 +9,9 @@ Specialists are subagents a lead investigator can call for focused work that wou
 | [`cascade-banker`](../agents/cascade-banker.md) | Sealed, blind tests of a claim against independent families; cases to think with; growing the living bank. |
 | [`cascade-librarian`](../agents/cascade-librarian.md) | Learning an outside theory and proposing bridges to Cascade through CascadeLibrary. |
 | [`cascade-archivist`](../agents/cascade-archivist.md) | Recording findings in, and recalling them from, the CascadeResearch memory. |
+| [`cascade-lexicographer`](../agents/cascade-lexicographer.md) | What a word meant where it was used, what was proved under it, and whether that proof applies to today's question (RESOLVE); passages that admit two readings, with the inference that separates them (DETECT); a step that slides between readings or across a settled distinction (GUARD, on request). It never decides a name or asks for a ruling. |
+
+Two more agents live beside them but are not research specialists. [`cascade-teacher`](../agents/cascade-teacher.md) revises a lesson in `Lessons/` when the Owner runs it, after a version adoption or on request ([Lessons](../../Lessons/README.md)). [`cascade-migration-assistant`](../agents/cascade-migration-assistant.md) does the work around a release that isn't an ordinary pull request: new Lean and Mathlib releases, Cascade repairs and candidates, pointer changes after the Owner adopts, server deploys, and reconciling registry, server and branches ([runbook](MIGRATION_RUNBOOK.md)). It prepares and deploys; it never adopts, tags or merges.
 
 None of them is a standing position or a required step. [Phase A](../../GUIDANCE/PHASE_A.md#use-tools-and-independent-perspectives-where-they-help) still encourages leads and contributors to draw their own families, and to commission one-off subagents with their own briefs when a question calls for it.
 
@@ -16,4 +19,8 @@ Specialists review; they never resolve or adopt. A critic's "stands" plus a bank
 
 [First trials, 3 December 2026](TRIALS_2026-12-03.md).
 
-Tool names assume the research server is configured as `cascade-lab` in `.mcp.json`. Tools not yet deployed (`bank_seal` and its companions, `bank_find`, the `library_*` and `research_*` tools) are listed ahead of deployment. A specialist whose tool is missing says so and stops at that step.
+Before dispatching a specialist, the lead issues it a participant ID with `participant_issue` (for example `critic-2`). The lead then gives the specialist that ID and the commission number. The specialist files its report with `return_file` before its final message, so the report survives even if the lead has stopped.
+
+**After a migration.** Workspaces keep their build, so after an adoption an old workspace still checks against the old build. Tool results from such a workspace carry `build_currency`, and `workspace_list` marks it with `current_build: false`. Specialists don't port anything. They work on the current build and report stale files to the lead (return contract). The lead sends those files to `cascade-migration-assistant`, which also sweeps the research Lean after every adoption ([runbook](MIGRATION_RUNBOOK.md), Routine 3).
+
+Tool names use the one server name `Cascade_Lab` (`mcp__Cascade_Lab__…`) everywhere: the claude.ai connector "Cascade Lab" produces it, and `.mcp.json` registers the server under the same name for sessions that use `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN`. Do not introduce another spelling. A specialist whose tool is missing says so and stops at that step.

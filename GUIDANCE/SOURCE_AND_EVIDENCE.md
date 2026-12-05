@@ -4,16 +4,17 @@
 
 These notes distinguish the mathematics being used, the evidence for a result, and the materials available to a session. The [phase guides](README.md) discuss investigation and assembly.
 
-## Adopted sources and tool defaults
+## Adopted sources
+
+[VERSIONS.json](../VERSIONS.json) is the single record of which Books I–II foundation is adopted, and of every registered foundation's exact archive, native manifest, runtime lock and compiled build key. Each foundation's adoption receipt states its standing and verification qualifications; `python3 -I -B scripts/foundation.py list` shows them together. The tools use the adopted foundation unless a command names another one.
 
 | Resource | Identity and standing |
 | --- | --- |
-| Books I–II N-r2 | Adopted and locked for Book III; exact archive, 372-file native manifest, build key and qualifications are in the [foundation lock](../COMMISSIONS/B3-A01/FOUNDATION_LOCK.md) |
-| Original Books I–II N | Preserved adopted milestone and the 1.0.0 environment default; exact archive and 374-file native manifest are in [VERSIONS.json](../VERSIONS.json) |
-| CascadeLab and CascadeRuntime 1.0.0 | [Adopted December 1](../COMMISSIONS/CL-03/ADOPTION.md); separately identified by their manifests and runtime lock |
+| Registered Books I–II foundations | Exact identities in `VERSIONS.json`; standing and qualifications in each receipt, such as the [N-r2 foundation lock](../COMMISSIONS/B3-A01/FOUNDATION_LOCK.md) |
+| CascadeLab and CascadeRuntime | [1.0.0 adopted December 1](../COMMISSIONS/CL-03/ADOPTION.md); later versions are identified by their manifests, locks and change notes |
 | Historical preparation and research returns | Evidence at their stated sources and scopes; a returned or merged experiment does not by itself replace the adopted books |
 
-Book I Phase L and original N retain their earlier identities. N-r2's lock preserves qualifications: the repairer's logs reported fresh compilation and native checks, while separate kernel replay, the L replay and eighteen benchmark rows were not rerun on r2. Earlier evidence remains attached to its original source. The [environment guide](ENVIRONMENT.md) explains how to select N-r2 explicitly instead of the original-N default.
+Earlier sources such as Book I Phase L and original N retain their identities, and evidence remains attached to the source it was produced on. A receipt's qualifications travel with the foundation: for example, the N-r2 lock records that separate kernel replay, the L replay and eighteen benchmark rows were not rerun on r2.
 
 ## Stability, amendments and adoption
 
@@ -21,7 +22,7 @@ Stable sources make comparison and reproduction possible. Phase A can still reve
 
 A branch can move; a commit identifies a source state. Archive digests identify delivered bytes, and native manifests identify their payloads. Preserve these identities and existing qualifications when citing, comparing or rebuilding results. Source-dependent caches, directories and traces belong to the source and toolchain that produced them; a matching name alone does not establish compatibility.
 
-The adopted archives are retained under `sources/`. Source selection is explicit in `VERSIONS.json` and the N-r2 lock.
+The adopted archives are retained under `sources/`. Source selection is recorded in `VERSIONS.json`.
 
 ## What the evidence establishes
 

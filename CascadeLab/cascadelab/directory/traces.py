@@ -35,9 +35,20 @@ def _ix(ixs, aid):
     return next((ix for ix in ixs if ix.id == aid), None)
 
 
+def native_id(ixs):
+    """The foundation whose own index is loaded (N, N-r2, ...); an omitted `assembly` in a trace means this one.
+    A trace that names another foundation (e.g. a CascadeLab 1.0.0 trace naming N) is validated only with that foundation
+    selected: same-name declarations of a different foundation never satisfy it."""
+    ix = next((ix for ix in ixs if getattr(ix, "native", ix.id == "N")), None)
+    if ix:
+        return ix.id
+    from .. import foundation
+    return foundation.current()["id"]
+
+
 def _env_decl(ixs, ev_assembly, name):
-    """The declaration `name` denotes INSIDE the evidence's environment: its own assembly, else the N it builds on."""
-    for aid in (ev_assembly, "N"):
+    """The declaration `name` denotes INSIDE the evidence's environment: its own assembly, else the foundation it builds on."""
+    for aid in (ev_assembly, native_id(ixs)):
         ix = _ix(ixs, aid)
         if ix and name in ix.decls:
             return aid, ix.decls[name]
@@ -52,6 +63,7 @@ def _pin_ok(pin, d):
 def validate(trace, ixs, n_root, run=False, lean_runner=None, verifier=None):
     """`verifier(path)` → client.verify_axioms result (Lab-controlled; never the file's own output)."""
     errs, warns, checked = [], [], []
+    NID = native_id(ixs)
     miss = [k for k in NEED if k not in trace]
     if miss:
         return {"valid": False, "errors": [f"missing fields {miss}"]}
@@ -72,8 +84,8 @@ def validate(trace, ixs, n_root, run=False, lean_runner=None, verifier=None):
             errs.append(f"later.{k} missing")
     ident = set(later.get("identifiers") or [])
     if later.get("source_file"):
-        p = Path(later["source_file"])            # relative: to N's root when the later source is N; else to the cwd
-        if not p.is_absolute() and later.get("assembly") == "N":
+        p = Path(later["source_file"])            # relative: to the foundation root when the later source is it; else the cwd
+        if not p.is_absolute() and later.get("assembly") == NID:
             p = Path(n_root) / p
         if not p.exists() or hashlib.sha256(p.read_bytes()).hexdigest() != later.get("source_sha256"):
             errs.append("later.source_file does not match later.source_sha256")
@@ -83,10 +95,11 @@ def validate(trace, ixs, n_root, run=False, lean_runner=None, verifier=None):
         errs.append("no prior declaration: an inheritance trace needs at least one (use candidate_new_concept otherwise)")
     prior = {}
     for pr in trace["prior"]:
-        aid = pr.get("assembly", "N")
+        aid = pr.get("assembly", NID)
         ix = _ix(ixs, aid)
         if ix is None:
-            errs.append(f"prior assembly {aid} not among the loaded indexes")
+            errs.append(f"prior assembly {aid} not among the loaded indexes (the selected foundation is {NID}; a trace "
+                        f"about another foundation is validated with `cascadelab --foundation {aid}`)")
             continue
         d = ix.decls.get(pr["name"])
         if d is None:
@@ -118,7 +131,7 @@ def validate(trace, ixs, n_root, run=False, lean_runner=None, verifier=None):
             errs.append(f"evidence kind {k!r} not in {EVIDENCE}")
             continue
         if k == "lean_declaration":
-            aid = ev.get("assembly", "N")
+            aid = ev.get("assembly", NID)
             ix = _ix(ixs, aid)
             d = ix.decls.get(ev["name"]) if ix else None
             if d is None:
@@ -133,20 +146,20 @@ def validate(trace, ixs, n_root, run=False, lean_runner=None, verifier=None):
             if "sorryAx" in set(d["type_refs"]) | set(d["value_refs"] or []):
                 errs.append(f"evidence {ev['name']} is proved with sorry (sorryAx in its compiled term)")
                 continue
-            if aid != "N" and checked_status:
+            if aid != NID and checked_status:
                 warns.append(f"{aid}:{ev['name']}: a later assembly's axioms are not audited by the index; add its "
                              "source as lean_file evidence and validate with --run")
                 if not any(e2.get("kind") == "lean_file" for e2 in trace["evidence"]):
                     errs.append(f"checked status on {aid} evidence needs the axiom check of a lean_file run (--run)")
                     continue
             lean_decls[ev["name"]] = (aid, d, "index")
-            checked.append(f"evidence {aid}:{ev['name']} ({d['kind']}; N's own build Audit covers N's axioms)"
-                           if aid == "N" else f"evidence {aid}:{ev['name']} ({d['kind']})")
+            checked.append(f"evidence {aid}:{ev['name']} ({d['kind']}; the foundation's own build Audit covers its axioms)"
+                           if aid == NID else f"evidence {aid}:{ev['name']} ({d['kind']})")
         elif k == "source_passage":
             rel = Path(ev["file"])
             p = (Path(n_root) / rel).resolve()
             if rel.is_absolute() or ".." in rel.parts or not str(p).startswith(str(Path(n_root).resolve()) + "/") or not p.exists():
-                errs.append(f"source passage {ev['file']} is not a file of the N source (paths are relative to N's root)")
+                errs.append(f"source passage {ev['file']} is not a file of the {NID} source (paths are relative to its root)")
                 continue
             lines = p.read_text(encoding="utf-8").splitlines()
             a, b = ev["lines"]
@@ -179,7 +192,7 @@ def validate(trace, ixs, n_root, run=False, lean_runner=None, verifier=None):
                 elif dd["axiom_status"] != "kernel_checked":
                     errs.append(f"lean file {p.name}: {n} is {dd['axiom_status']} (axioms {dd['axioms']})")
                 else:
-                    lean_decls[n] = ("N", dd, "lean_file")
+                    lean_decls[n] = (NID, dd, "lean_file")
             if v.get("user_axioms"):
                 errs.append(f"lean file {p.name} declares axioms {v['user_axioms']}")
             if not errs:
@@ -244,7 +257,7 @@ def template():
     return {"schema": SCHEMA, "trace_id": "T-…", "later": {"assembly": "BookIII-provisional", "claim": "…",
                                                            "source_file": None, "source_sha256": "…",
                                                            "identifiers": [], "status_of_source": "provisional"},
-            "prior": [{"assembly": "N", "name": "Cascade.…", "typeHash": "…"}],
+            "prior": [{"assembly": native_id([]), "name": "Cascade.…", "typeHash": "…"}],
             "relation": "translation_specialization", "premises": ["…"], "limitations": ["…"],
             "status": "lookup_lead", "evidence": [{"kind": "unrun", "note": "…"}],
             "next_discriminator": "…", "useful_separations": []}

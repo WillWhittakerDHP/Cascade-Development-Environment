@@ -10,7 +10,8 @@ if ! /usr/local/bin/age --version 2>/dev/null | grep -qx "$AGE_VERSION"; then
   install -m 755 "$t/age/age" "$t/age/age-keygen" /usr/local/bin/; rm -rf "$t"
 fi
 install -m 755 "$SERVER_DIR/sbin/cascade-backup" /usr/local/sbin/cascade-backup
-install -m 644 "$DEPLOY_DIR/files/cascade-backup.service" "$DEPLOY_DIR/files/cascade-backup.timer" /etc/systemd/system/
+install -m 644 "$DEPLOY_DIR/files/cascade-backup.service" "$DEPLOY_DIR/files/cascade-backup.timer" \
+  "$DEPLOY_DIR/files/cascade-backup-drill.service" "$DEPLOY_DIR/files/cascade-backup-drill.timer" /etc/systemd/system/
 S=/etc/cascade/secrets
 AGE=/usr/local/bin/age-keygen
 # The server's own post-quantum identity; an earlier classic key (if any) is kept only to read older archives.
@@ -22,7 +23,7 @@ AGE=/usr/local/bin/age-keygen
 srv=$($AGE -y $S/backup-age-key)
 { echo "$srv"; grep -h '^age1pq1' /etc/cascade/owner-recovery-recipients 2>/dev/null || true; } > /etc/cascade/backup-recipients
 chmod 644 /etc/cascade/backup-recipients
-systemctl daemon-reload; systemctl enable --now cascade-backup.timer >/dev/null
+systemctl daemon-reload; systemctl enable --now cascade-backup.timer cascade-backup-drill.timer >/dev/null
 log "server backup recipient: ${srv:0:24}… (post-quantum)"
 log "backup repository deploy key (add with WRITE access to the private backup repo): $(cat $S/backup-deploy-key.pub)"
 n=$(wc -l < /etc/cascade/backup-recipients)

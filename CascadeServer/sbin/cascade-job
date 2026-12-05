@@ -8,6 +8,10 @@ then starts research computation as that workspace's own system user, inside a b
 systemd unit with memory, CPU, task and wall-clock limits.
 
   cascade-job ws-create  WS BUILD_ID       create workspace user, tree and foundation pin
+  cascade-job ws-create-release WS         create a release workspace (a Cascade checkout; item 0b): user and tree,
+                                           no pin until release-pin
+  cascade-job release-pin WS SEL KEY       pin a release workspace to toolchain SEL (installed, registered) and the
+                                           Mathlib shelf entry KEY (shared/mathlib/KEY, built with SEL)
   cascade-job ws-retire  WS                unmount, lock and move aside (data kept)
   cascade-job run JOBID  WS PROFILE [ARG…] run a sandboxed job; stdin/stdout/stderr are piped through
   cascade-job cancel JOBID                 stop a running job unit
@@ -20,17 +24,19 @@ Profiles (argv is fixed here; ARGs are passed to the fixed program, never interp
   python   python3 /work/SCRIPT ARG…               a script inside the workspace
   lake     lake ARG…                                in /lab/foundation (the workspace's overlay)
 """
-import json, os, pwd, re, shutil, subprocess, sys, time
+import hashlib, json, os, pwd, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(os.environ.get("CASCADE_ROOT_OVERRIDE", "/srv/cascade"))
 WS_ROOT, MOUNTS, SHARED = ROOT / "workspaces", ROOT / "mounts", ROOT / "shared"
-FOUNDATIONS, ELAN, BEAM = SHARED / "foundations", SHARED / "elan", SHARED / "beam"
+FOUNDATIONS, ELAN, BEAM, SHELF = SHARED / "foundations", SHARED / "elan", SHARED / "beam", SHARED / "mathlib"
 SANDBOX_CODE = Path("/opt/cascade/sandbox")
 ENV_FILE = Path("/etc/cascade/server.env")
 WS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
 JOB_RE = re.compile(r"^[a-z0-9][a-z0-9-]{5,63}$")
 BUILD_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+-]{0,90}$")
+SEL_RE = re.compile(r"^leanprover/lean4:v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$")
+SHELF_RE = re.compile(r"^lean4\.[0-9]+\.[0-9]+(-rc[0-9]+)?--[0-9a-f]{40}$")
 PROFILES = ("elab", "beam", "lab", "python", "lake")
 DIRECT = os.environ.get("CASCADE_JOB_DIRECT") == "1"   # tests without systemd only; refused when sudo'ed
 
@@ -51,7 +57,14 @@ def limits():
 
 
 def ws_user(ws):
-    return f"cascade-w-{ws}"
+    legacy = f"cascade-w-{ws}"
+    if len(legacy) <= 32:
+        return legacy
+    pin_file = MOUNTS / f"{ws}.json"
+    if pin_file.is_file():
+        return json.loads(pin_file.read_text())["user"]
+    # Separate namespace for long labels. Keep the public workspace id in paths and pins.
+    return "cascade-h-" + hashlib.sha256(ws.encode("ascii")).hexdigest()[:22]
 
 
 def check_ws(ws, exist=True):
@@ -63,6 +76,11 @@ def check_ws(ws, exist=True):
 
 def pin(ws):
     p = json.loads((MOUNTS / f"{ws}.json").read_text())
+    if p.get("kind") == "release":
+        if not p.get("toolchain") or not p.get("shelf"):
+            die("this release workspace has no toolchain pin yet (release_check pins it)")
+        # a release workspace has no foundation build: its Lean project is the checkout itself
+        return p, {"build_id": f"release-{p['shelf']}", "toolchain": {"elan": p["toolchain"]}, "kind": "release"}
     ident = json.loads((FOUNDATIONS / p["build_id"] / "identity.json").read_text())
     return p, ident
 
@@ -80,6 +98,56 @@ def ws_create(ws, build_id):
         die(f"foundation {build_id} is not a verified build ({ident.get('status')})")
     if (MOUNTS / f"{ws}.json").exists():
         die("workspace exists")
+    pw = make_tree(ws)
+    rec = {"ws": ws, "user": pw.pw_name, "uid": pw.pw_uid, "build_id": build_id, "foundation": ident["name"],
+           "toolchain": ident["toolchain"]["elan"], "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    write_pin(ws, rec)
+    print(json.dumps({"ok": True, **rec}))
+
+
+def write_pin(ws, rec):
+    tmp = MOUNTS / f".{ws}.json.tmp"
+    tmp.write_text(json.dumps(rec, indent=1) + "\n"); tmp.chmod(0o644); os.replace(tmp, MOUNTS / f"{ws}.json")
+
+
+def ws_create_release(ws):
+    check_ws(ws, exist=False)
+    if (MOUNTS / f"{ws}.json").exists():
+        die("workspace exists")
+    pw = make_tree(ws)
+    rec = {"ws": ws, "user": pw.pw_name, "uid": pw.pw_uid, "kind": "release", "toolchain": None, "shelf": None,
+           "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    write_pin(ws, rec)
+    print(json.dumps({"ok": True, **rec}))
+
+
+def release_pin(ws, sel, key):
+    """Pin (or re-pin) a release workspace. The gateway reads the checkout's lean-toolchain and lake-manifest and
+    passes what they name; this checks them against the host only (installed toolchain, shelf entry built with that
+    toolchain), never by reading workspace files as root."""
+    check_ws(ws)
+    p = json.loads((MOUNTS / f"{ws}.json").read_text())
+    if p.get("kind") != "release":
+        die("not a release workspace")
+    if not SEL_RE.match(sel or "") or not SHELF_RE.match(key or ""):
+        die("invalid toolchain or shelf key")
+    if not (ELAN / "toolchains" / sel.replace("/", "--").replace(":", "---") / "bin/lean").exists():
+        die(f"toolchain {sel} is not installed here (register it in VERSIONS.json; deploy step 40)")
+    shelf = SHELF / key / "shelf.json"
+    if not shelf.is_file():
+        die(f"no Mathlib shelf entry {key} (deploy step 52 makes one for every registered build's Mathlib)")
+    if json.loads(shelf.read_text()).get("toolchain") != sel:
+        die(f"shelf entry {key} was not built with {sel}")
+    if (p.get("toolchain"), p.get("shelf")) != (sel, key):
+        merged = MOUNTS / ws / "packages"
+        if subprocess.run(["mountpoint", "-q", str(merged)]).returncode == 0:
+            sh("umount", merged)               # the next job mounts the new shelf entry
+        p.update(toolchain=sel, shelf=key, pinned_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        write_pin(ws, p)
+    print(json.dumps({"ok": True, **p}))
+
+
+def make_tree(ws):
     u = ws_user(ws)
     try:
         pwd.getpwnam(u)
@@ -107,15 +175,28 @@ def ws_create(ws, build_id):
         d.mkdir(exist_ok=True)
         os.chown(d, uid, gid)
         d.chmod(mode)
-    rec = {"ws": ws, "user": u, "uid": pw.pw_uid, "build_id": build_id, "foundation": ident["name"],
-           "toolchain": ident["toolchain"]["elan"], "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
-    tmp = MOUNTS / f".{ws}.json.tmp"
-    tmp.write_text(json.dumps(rec, indent=1) + "\n"); tmp.chmod(0o644); os.replace(tmp, MOUNTS / f"{ws}.json")
-    print(json.dumps({"ok": True, **rec}))
+    return pw
 
 
 def ensure_overlay(ws):
     p, ident = pin(ws)
+    if p.get("kind") == "release":
+        # the checkout is the Lean project; only its packages come from the shelf, copy-on-write per shelf entry
+        lower = SHELF / p["shelf"] / "packages"
+        merged = MOUNTS / ws / "packages"
+        ov = WS_ROOT / ws / "overlay-packages" / p["shelf"]
+        merged.mkdir(parents=True, exist_ok=True)
+        (MOUNTS / ws).chmod(0o750)
+        import grp
+        os.chown(MOUNTS / ws, 0, grp.getgrnam(ws_user(ws)).gr_gid)
+        pw = pwd.getpwnam(ws_user(ws))
+        for sub, mode, owner in ((ov.parent, 0o700, (0, 0)), (ov, 0o700, (0, 0)), (ov / "upper", 0o755, (pw.pw_uid, pw.pw_gid)),
+                                 (ov / "work", 0o700, (0, 0))):
+            sub.mkdir(exist_ok=True); os.chown(sub, *owner); sub.chmod(mode)
+        if subprocess.run(["mountpoint", "-q", str(merged)]).returncode != 0:
+            sh("mount", "-t", "overlay", "overlay", "-o",
+               f"lowerdir={lower},upperdir={ov}/upper,workdir={ov}/work,redirect_dir=off,metacopy=off", merged)
+        return p, ident, merged
     lower = FOUNDATIONS / p["build_id"] / "project"
     merged = MOUNTS / ws / "foundation"
     merged.mkdir(parents=True, exist_ok=True)
@@ -139,6 +220,8 @@ def tc_bin(ident):
 
 def bwrap_argv(ws, ident, merged, cwd):
     base = WS_ROOT / ws
+    if ident.get("kind") == "release":
+        return release_bwrap_argv(ws, ident, merged, cwd)
     directory = SHARED / "directory" / ident["build_id"]
     a = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--cap-drop", "ALL", "--hostname", "lab",
          "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
@@ -163,6 +246,38 @@ def bwrap_argv(ws, ident, merged, cwd):
           "--setenv", "CASCADE_FOUNDATION", "/lab/foundation", "--setenv", "CASCADE_WORK", "/work",
           "--setenv", "CASCADE_BUILD_ID", ident["build_id"], "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
           # Lake runs git in the shared (cascade-lean-owned) package checkouts; trust them inside the sandbox only.
+          "--setenv", "GIT_CONFIG_COUNT", "1", "--setenv", "GIT_CONFIG_KEY_0", "safe.directory",
+          "--setenv", "GIT_CONFIG_VALUE_0", "*"]
+    return a
+
+
+def release_bwrap_argv(ws, ident, packages, cwd):
+    """A release workspace: /work is the Cascade checkout; its Lean project (NATIVE/LEAN) is /lab/foundation, so
+    lake, Beam and snippets find it where they find a foundation; .lake/packages is the shelf overlay. Lake never
+    updates or downloads (no network, MATHLIB_NO_CACHE_ON_UPDATE)."""
+    base = WS_ROOT / ws
+    proj = base / "repo" / "NATIVE" / "LEAN"
+    a = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--cap-drop", "ALL", "--hostname", "lab",
+         "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
+         "--symlink", "usr/bin", "/bin", "--symlink", "usr/sbin", "/sbin",
+         "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--ro-bind-try", "/etc/localtime", "/etc/localtime",
+         "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
+         "--proc", "/proc", "--dev", "/dev",
+         "--ro-bind", str(ELAN), str(ELAN),
+         "--bind", str(base / "repo"), "/work",
+         "--bind", str(proj), "/lab/foundation",
+         "--bind", str(packages), "/lab/foundation/.lake/packages",
+         "--bind", str(base / "home"), "/home/lab",
+         "--bind", str(base / "tmp"), "/tmp",
+         "--ro-bind", str(SANDBOX_CODE), "/opt/sandbox"]
+    if BEAM.is_dir():
+        a += ["--ro-bind", str(BEAM), str(BEAM)]
+    a += ["--chdir", cwd, "--clearenv",
+          "--setenv", "PATH", f"{tc_bin(ident)}:{ELAN}/bin:/usr/bin:/bin", "--setenv", "ELAN_HOME", str(ELAN),
+          "--setenv", "HOME", "/home/lab", "--setenv", "TMPDIR", "/tmp", "--setenv", "LANG", "C.UTF-8",
+          "--setenv", "CASCADE_FOUNDATION", "/lab/foundation", "--setenv", "CASCADE_WORK", "/work",
+          "--setenv", "CASCADE_BUILD_ID", ident["build_id"], "--setenv", "CASCADE_WS_KIND", "release",
+          "--setenv", "MATHLIB_NO_CACHE_ON_UPDATE", "1", "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
           "--setenv", "GIT_CONFIG_COUNT", "1", "--setenv", "GIT_CONFIG_KEY_0", "safe.directory",
           "--setenv", "GIT_CONFIG_VALUE_0", "*"]
     return a
@@ -227,16 +342,17 @@ def cancel(job):
 
 def ws_retire(ws):
     check_ws(ws)
-    merged = MOUNTS / ws / "foundation"
-    if subprocess.run(["mountpoint", "-q", str(merged)]).returncode == 0:
-        sh("umount", merged)
+    user = ws_user(ws)
+    for merged in (MOUNTS / ws / "foundation", MOUNTS / ws / "packages"):
+        if subprocess.run(["mountpoint", "-q", str(merged)]).returncode == 0:
+            sh("umount", merged)
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     dest = WS_ROOT / ".retired"
     dest.mkdir(mode=0o700, exist_ok=True)
     shutil.move(str(WS_ROOT / ws), str(dest / f"{ws}-{stamp}"))
     shutil.move(str(MOUNTS / f"{ws}.json"), str(dest / f"{ws}-{stamp}.json"))
     shutil.rmtree(MOUNTS / ws, ignore_errors=True)
-    subprocess.run(["usermod", "--lock", "--expiredate", "1", ws_user(ws)], capture_output=True)
+    subprocess.run(["usermod", "--lock", "--expiredate", "1", user], capture_output=True)
     print(json.dumps({"ok": True, "retired": f"{ws}-{stamp}"}))
 
 
@@ -253,6 +369,8 @@ def main(a):
         die("usage: see module docstring")
     c = a[0]
     if c == "ws-create" and len(a) == 3: return ws_create(a[1], a[2])
+    if c == "ws-create-release" and len(a) == 2: return ws_create_release(a[1])
+    if c == "release-pin" and len(a) == 4: return release_pin(a[1], a[2], a[3])
     if c == "ws-retire" and len(a) == 2: return ws_retire(a[1])
     if c == "run" and len(a) >= 4: return run(a[1], a[2], a[3], a[4:])
     if c == "cancel" and len(a) == 2: return cancel(a[1])

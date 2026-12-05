@@ -8,21 +8,36 @@ CascadeLab supplies research instruments; CascadeRuntime supplies pinned Lean, M
 
 Ordinary work runs on the persistent [research server](../CascadeServer/README.md). There, Lean, the full Mathlib library, the compiled adopted release, Lean Beam, CascadeLab and the case bank are already in place. Open a workspace and work over MCP or the `cascade-lab` client; nothing is provisioned per session. The portable setup below remains for independent verification, historical reproduction and disaster recovery.
 
-**Which mathematics.** Adopted mathematics is versioned as Cascade releases in [WillWhittakerDHP/Cascade](https://github.com/WillWhittakerDHP/Cascade). `VERSIONS.json` → `cascade.active_release` is the one pointer to it, resolved by [`scripts/cascade_versions.py`](../scripts/cascade_versions.py). **Cascade 1.0.0 is exactly N-r2.** A release can have several computational builds (`1.0.0+lean4.35.0` verified; `1.0.0+lean4.36.0` [incompatible](../CascadeServer/MIGRATION_4.36.md)), and ordinary work uses the first verified one. Historical identities (N, N-r1, N-r2) keep their names and exact pins. Experimental mathematics is compiled and compared on branches and is never adopted by being built.
+**Which mathematics.** Adopted mathematics is versioned as Cascade releases in [WillWhittakerDHP/Cascade](https://github.com/WillWhittakerDHP/Cascade). `VERSIONS.json` → `cascade.active_release` is the one pointer to it, resolved by [`scripts/cascade_versions.py`](../scripts/cascade_versions.py). **Cascade 1.0.0 is exactly N-r2.** **The active release is 1.0.1** (adopted by the Owner on 4 December 2026): 1.0.0 carried to Lean 4.36.0 / Mathlib v4.36.0 with every statement unchanged, ordinary build `1.0.1+lean4.36.0`. A release can have several computational builds (`1.0.0+lean4.35.0` verified; `1.0.0+lean4.36.0` [incompatible](../CascadeServer/MIGRATION_4.36.md)), and ordinary work uses the one the release names as its `ordinary_build`, which must be verified. A build's status records how its build went and never selects it, so marking a build verified adopts nothing; changing `ordinary_build` is an adoption, the Owner's. Historical identities (N, N-r1, N-r2) keep their names and exact pins. Experimental mathematics is compiled and compared on branches and is never adopted by being built.
 
-The portable setup paths below differ because **the 1.0.0 environment defaults to original N, while Book III research resolves to the active release (N-r2)**.
+Everything else — CascadeLab, CascadeRuntime, the session scripts, the research runner and CI — works on **the same one foundation**: the source of `cascade.active_release`, resolved through [`scripts/foundation.py`](../scripts/foundation.py). Nothing needs to be set for ordinary work; earlier foundations (original N) stay available with an explicit `--foundation N` for reproduction.
 
 The continuing Book III workspace is [research/book-iii](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/research/book-iii). Its [source guide](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/SOURCES.md) opens the collected research returns and explains their local imports and separate build scopes. Temporary investigations can branch from this workspace and bring their mathematical and register contributions back to it. Common environment improvements remain available on `main` and can be brought into the research branch as needed.
 
-## Select the source you mean to use
+## Is the session ready?
 
-| Work | Entry point | Source |
-| --- | --- | --- |
-| Book III research Lean | The research server's `lean_check`, or `scripts/research-lean.py` and the [N-r2 setup guide](../COMMISSIONS/B3-A01/R2_SETUP.md) | The active release (1.0.0 = locked N-r2), with its own archive, manifest and build key |
-| Original-N reproduction and Lab integration | `scripts/session-check.sh`, `scripts/provision-session.sh` | Original N, selected by the default `source` in `VERSIONS.json` |
-| Historical preparation or another candidate | The source and setup identified with that material | Its recorded foundation; neither path above silently substitutes for it |
+```sh
+scripts/session-check.sh            # runs automatically at session start; prints READY or the one repair command
+scripts/provision-session.sh        # only when the check asks for it: verified restore, no compilation (≈2 min)
+```
 
-The [foundation lock](../COMMISSIONS/B3-A01/FOUNDATION_LOCK.md) gives N-r2's exact identities and verification qualifications. The directory name `N-r2-candidate` preserves the repair's original name; its adoption is recorded in that lock.
+The check names the selected foundation and confirms that its archive, scratch source, Lean toolchain, package pins, compiled build key, directory index and the Lab's own sources all agree. Add `--strict` for a nonzero exit when something is not ready. State lives in `$CASCADE_HOME` (default `~/.cascade`), outside the checkout. `scripts/provision-session.sh --full` adds the full pinned Mathlib cache for imports beyond the foundation's own import closure; the research runner does this itself when asked for `--full`.
+
+## Which foundation, and where it is recorded
+
+`VERSIONS.json` registers each foundation once — its exact archive, native manifest, file count, runtime lock and compiled resources — and `cascade.active_release` names the release whose `source` is in force (there is no second pointer). [`scripts/foundation.py`](../scripts/foundation.py) is the single resolver every tool uses:
+
+```sh
+python3 -I -B scripts/foundation.py show     # the selected foundation and its identities
+python3 -I -B scripts/foundation.py list     # every registered foundation and the recorded historical routes
+python3 -I -B scripts/foundation.py check --all   # archives, lock digests and build keys agree
+```
+
+Each foundation keeps its own scratch source (`$CASCADE_HOME/lab-work/foundations/<id>-<manifest>/`), compiled build, directory index and bundle directory, so selecting another one never reuses a cache that belongs to a different source. A mismatching tree, lock, index or build key is refused with the command that repairs it; no tool falls back to another foundation.
+
+**Historical reproduction.** Every entry point accepts `--foundation ID`: for example `scripts/provision-session.sh --foundation N`, `cascadelab --foundation N selftest --lean`, `scripts/cascade-verify.sh routine --foundation N`. Outputs name the foundation they were made with. `research-lean.py --historical B3-A01-patched-runtime` reproduces the patched-runtime route the B3 research checks used before this selection existed; `VERSIONS.json` records that route and the CascadeLab 1.0.0 / CascadeRuntime 1.0.0 default (original N) under `historical_selections`. Historical receipts keep the identities they name.
+
+**Adopting a future foundation.** Register it first: add the exact archive under `sources/`, add its runtime lock under `CascadeRuntime/locks/` (same toolchain and pins unless they change), publish its compiled `n-build` and native `closure` as release assets with a `BUNDLE.json` whose artifacts name their releases (the [N-r2 cache release](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/releases/tag/cascade-nr2-foundation-1) is the model), and add a `foundations` entry with those digests. `scripts/foundation.py check --all` recomputes the build key from the lock and confirms the bindings. Adoption is then a new Cascade release naming it as its `source` and its `ordinary_build`, and the one-line change of `cascade.active_release`. Adopting another build of the same release is the one-line change of that release's `ordinary_build`. Sessions, the Lab, the runtime, the research runner and CI follow it; every source-bound cache and CI cache key changes with it.
 
 ## Check Book III research proofs
 
@@ -30,32 +45,12 @@ From the repository root, replace `BASE_COMMIT` with the starting commit for the
 
 ```sh
 python3 -I -B scripts/research-lean.py plan --base BASE_COMMIT
-python3 -I -B scripts/research-lean.py check --base BASE_COMMIT
+python3 -I -B scripts/research-lean.py check --base BASE_COMMIT [--full]
 ```
 
-`plan` previews the selection without provisioning. `check` includes changed research Lean, new untracked research files, relevant local dependencies and affected importers. Repeated `--file PATH` options select particular existing modules. `--full` provides Mathlib imports outside the minimal closure. The runner verifies and reuses a matching isolated N-r2 foundation or prepares one; it respects `CASCADE_HOME`, `CASCADE_RUNTIME_HOME` and `CASCADE_BUNDLE`.
+`plan` previews the selection without provisioning. `check` includes changed research Lean, new untracked research files, relevant local dependencies and affected importers. Repeated `--file PATH` options select particular existing modules. The runner checks current research against the adopted foundation. It reuses the session's verified foundation when one is ready; otherwise it provisions it from the same pinned artifacts. `--full` provides Mathlib imports outside the foundation's closure and reuses an already full installation. Historical preparation, evidence and repair files are excluded from automatic selection and reported; deliberate checks of them use `--foundation` or `--historical`.
 
-The [setup guide](../COMMISSIONS/B3-A01/R2_SETUP.md) retains a concrete B3-A03 command, the manual source extraction and runtime-lock patch, build-key checks, and a downstream import check. Historical preparation, evidence and repair files are excluded from automatic research selection and reported as such; deliberate reproduction uses their identified foundation.
-
-An empty selection reports a skip. A successful research check establishes fresh elaboration of the reported files against N-r2; it does not recheck every inherited proof. Original-N integration success says nothing about a new Book III proof.
-
-## Prepare the original-N environment
-
-These commands use the original-N default in `VERSIONS.json`:
-
-```sh
-. scripts/env.sh
-scripts/session-check.sh
-scripts/provision-session.sh
-```
-
-`session-check.sh` reports what is ready and gives a repair command when needed; provision only when that report calls for it. State lives in `$CASCADE_HOME` (default `~/.cascade`), outside the checkout. The normal path restores verified Lean, Mathlib and N artifacts without recompiling N. Use `scripts/provision-session.sh --full` for Mathlib imports beyond the minimal closure. The optional Lean-backed Lab self-test is:
-
-```sh
-python3 -I -B CascadeLab/bin/cascadelab selftest --lean
-```
-
-[Runtime release assets](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/releases/tag/cascade-runtime-1.0.0) are bound by `BUNDLE.json` and the [runtime lock](../CascadeRuntime/RUNTIME_LOCK.json). A cached restore preserves its recorded verification provenance; it is not a fresh proof check.
+An empty selection reports a skip. A successful research check establishes fresh elaboration of the reported files against the named foundation; it does not recheck every inherited proof. Integration success says nothing about a new Book III proof.
 
 ## Claude Code cloud setup
 
@@ -72,23 +67,21 @@ fi
 exit 0
 ```
 
-The setup script downloads the public runtime assets; no secret is needed for that route. If setup is unavailable, in-session provisioning remains available. The [SessionStart hook](../.claude/settings.json) checks the default source and runtime on arrival. This prepares original N; Book III still uses the explicit N-r2 research path above.
-
-If public asset access is unavailable, authenticated in-session retrieval is an alternative.
+The setup script runs `scripts/provision-session.sh` for the adopted foundation, so a new session starts ready for Book III research. It downloads only this repository's public release assets; no secret is needed. If setup was unavailable, the [SessionStart hook](../.claude/settings.json) reports the repair command, and in-session provisioning (authenticated retrieval through the session's GitHub access) does the same work.
 
 ## What verification checks
 
 | Path | What runs | Meaning |
 | --- | --- | --- |
-| [Research](../.github/workflows/research-lean.yml) | Selection and runner controls, register structure, source-bound N-r2 preparation or reuse, selected research elaboration | Checks the reported research scope; an empty selection skips runtime preparation |
-| [Routine integration](../.github/workflows/cascade-integration.yml) | Original-N identity, verified cached runtime, Lab self-test, directory checks and source integrity | Checks tool integration; does not freshly check N's proofs |
-| [Canonical verification](../.github/workflows/cascade-release-verify.yml) | Original N compiled fresh, every N module replayed with `leanchecker`, native checks and negative controls, Lab and integrity checks | Fresh verification of original N; pinned Mathlib remains trusted from its official cache |
+| [Research](../.github/workflows/research-lean.yml) | Selection and runner controls, register structure, adopted-foundation preparation or reuse, selected research elaboration | Checks the reported research scope; an empty selection skips runtime preparation |
+| [Routine integration](../.github/workflows/cascade-integration.yml) | Registry consistency for every foundation; the adopted foundation's verified cached runtime, Lab self-test, directory checks and source integrity | Checks tool integration; does not freshly check the foundation's proofs |
+| [Foundation verification](../.github/workflows/cascade-release-verify.yml) | The foundation compiled fresh, every module replayed with `leanchecker`, native checks and negative controls, Lab and integrity checks | Fresh verification of the selected foundation; pinned Mathlib remains trusted from its official cache |
 | [Toolchain smoke](../.github/workflows/lean-smoke.yml) | A separate small Lean/Mathlib project | Checks the toolchain and action, not Cascade mathematics |
 
-Research runs on PRs to `main` or `research/**`, pushes to `verify/research/**`, and manual dispatch. Runtime preparation occurs only for selected research Lean. Routine integration has path filters for its source and tooling. Canonical verification runs by manual dispatch or a push to `verify/canonical/**`. Original-N session equivalents are `scripts/cascade-verify.sh routine` and `scripts/cascade-verify.sh release`.
+Research runs on PRs to `main` or `research/**`, pushes to `verify/research/**`, and manual dispatch. Routine integration has path filters for its source and tooling. Foundation verification runs by manual dispatch or a push to `verify/canonical/**`. Both dispatched workflows accept a `foundation` input for historical reproduction (empty means adopted). Session equivalents are `scripts/cascade-verify.sh routine` and `scripts/cascade-verify.sh release`, each with an optional `--foundation ID`.
 
-## Runtime resources and tool references
+A cached restore preserves its recorded verification provenance; it is not a fresh proof check. The N-r2 compiled cache was generated from the exact adopted source by a pinned release job whose receipt is the `FOUNDATION_RECEIPT.json` asset; its digest is recorded in `VERSIONS.json`.
 
-An [N-r2 foundation cache](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/releases/tag/cascade-nr2-foundation-1) is published, but the delivered setup commands do not yet use that bundle. The commands above retain their existing source selection and preparation behavior; the research runner can still repeat provisioning for a full-cache request.
+## Tool references
 
-For instrument schemas, commands and their limitations, use [Lab capabilities](../CascadeLab/CAPABILITIES.md). Source lookup and inheritance traces are described in the [inheritance guide](../CascadeLab/docs/INHERITANCE_REVIEWER.md). Tool maintenance lives in the [Lab procedure](../CascadeLab/PROCEDURE.md) and [runtime guide](../CascadeRuntime/START_HERE.md); their manifests, locks and build keys identify delivered versions. Research methods and case draws are discussed in the [phase guides](README.md). Protected case material and ledger access are described in the [ledger guide](../ledger/README.md).
+For instrument schemas, commands and their limitations, use [Lab capabilities](../CascadeLab/CAPABILITIES.md). Source lookup and inheritance traces are described in the [inheritance guide](../CascadeLab/docs/INHERITANCE_REVIEWER.md). Tool maintenance lives in the [Lab procedure](../CascadeLab/PROCEDURE.md) and [runtime guide](../CascadeRuntime/START_HERE.md); their manifests, locks and build keys identify delivered versions. Research methods and case draws are discussed in the [phase guides](README.md). Protected case material and session access to it are described in the [ledger guide](../ledger/README.md).

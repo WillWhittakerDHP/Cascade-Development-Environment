@@ -6,6 +6,8 @@ proof control before compiling selected modules against the verified foundation.
 """
 import importlib.util
 import contextlib
+import hashlib
+import os
 import io
 import json
 from pathlib import Path
@@ -21,6 +23,25 @@ r = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(r)
 
 
+def fixture_versions(adopted):
+    def foundation(tag, files):
+        h = lambda x: hashlib.sha256(f"{tag}-{x}".encode()).hexdigest()  # noqa: E731
+        return {"archive": f"{tag}.zip", "archive_sha256": h("archive"), "native_manifest_sha256": h("manifest"),
+                "native_files": files, "runtime": {"lock": f"locks/{tag}.json", "lock_sha256": h("lock"),
+                                                   "build_key": h("build"), "release": {"repository": "x/y", "tag": tag},
+                                                   "bundle_json_sha256": h("bundle")}}
+    # The one pointer: cascade.active_release; its release names the foundation in force.
+    return {"schema": "CASCADE-ENV-VERSIONS-2",
+            "cascade": {"active_release": "r", "releases": {"r": {"source": adopted, "builds": []}}, "builds": {}},
+            "foundations": {"N": foundation("N", 374), "N-r2": foundation("N-r2", 372)},
+            "historical_selections": {"old-route": {"foundation": "N-r2", "runtime_commit": "abc",
+                                                    "runtime_patch": "patch.diff",
+                                                    "release": {"repository": "x/y", "tag": "old"},
+                                                    "bundle_json_sha256": "0" * 64}},
+            "runtime": {"lean_version": "4.35.0", "lean_commit": "lean", "mathlib_rev": "m",
+                        "minimal_kinds": ["closure"], "full_kinds": ["mathlib-cache"]}}
+
+
 class ResearchCheck(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -29,11 +50,7 @@ class ResearchCheck(unittest.TestCase):
         self.call("init", "-q")
         self.call("config", "user.name", "Test")
         self.call("config", "user.email", "test@example.invalid")
-        self.write("VERSIONS.json", json.dumps({
-            "source": {"id": "N", "archive_sha256": "old", "native_manifest_sha256": "old-man", "archive": "old.zip"},
-            "commission_sources": {"B3-A01": {"id": "N-r2", "archive_sha256": "new", "native_manifest_sha256": "new-man",
-                                               "archive": "new.zip", "source_commit": "abc", "build_key": "new-key"}},
-            "runtime": {"lean_commit": "lean", "bundle_json_sha256": "bundle", "n_build_key": "old-key"}}))
+        self.write("VERSIONS.json", json.dumps(fixture_versions("N-r2")))
         self.root = "COMMISSIONS/B3-A03/trial/"
         self.write(self.root + "Helper.lean", "import Cascade.Reference\ntheorem helper : True := True.intro\n")
         self.write(self.root + "Main.lean", "import Helper\ntheorem result : True := helper\n")
@@ -76,6 +93,16 @@ class ResearchCheck(unittest.TestCase):
         result = r.plan(self.repo, self.base)
         self.assertEqual(result["targets"], [self.root + "Helper.lean", self.root + "Main.lean"])
 
+    def test_research_directory_lean_is_current_research(self):
+        # RESEARCH/ Lean outside a commission (4 Dec: SecondAssemblyRecovery) is checked against the active release,
+        # not refused for want of a foundation; other top-level Lean still is.
+        p = "RESEARCH/Recovery/Cells.lean"
+        self.write(p, "import Cascade.Reference\ntheorem cells : True := True.intro\n")
+        self.assertIn(p, r.plan(self.repo, self.base)["targets"])
+        self.assertTrue(r.current_research(p))
+        self.assertFalse(r.current_research("RESEARCH/tests/Probe.lean"))
+        self.assertFalse(r.current_research("COMMISSIONS/B2-A01/x.lean"))
+
     def test_deleted_helper_still_selects_importer(self):
         (self.repo / (self.root + "Helper.lean")).unlink()
         p = r.plan(self.repo, self.base)
@@ -112,6 +139,37 @@ class ResearchCheck(unittest.TestCase):
             r.plan(self.repo, self.base)
         self.assertIn(p, r.plan(self.repo, files=[p], foundation="N")["targets"])
         self.assertNotEqual(r.selected_source(self.repo, "N")["cache_key"],
+                            r.selected_source(self.repo, "N-r2")["cache_key"])
+
+    def test_automatic_selection_follows_the_one_recorded_adoption(self):
+        self.write(self.root + "Helper.lean", "import Cascade.Reference\ntheorem helper : True := by trivial\n")
+        self.assertEqual(r.plan(self.repo, self.base)["foundation"], "N-r2")
+        self.write("VERSIONS.json", json.dumps(fixture_versions("N")))      # a future adoption: one edit
+        p = r.plan(self.repo, self.base)
+        self.assertEqual(p["foundation"], "N")
+        self.assertEqual(p["targets"], [self.root + "Helper.lean", self.root + "Main.lean"])  # VERSIONS.json changed
+
+    def test_ambient_override_does_not_redirect_book_iii_checks(self):
+        self.write(self.root + "Helper.lean", "import Cascade.Reference\ntheorem helper : True := by trivial\n")
+        with patch.dict(os.environ, {"CASCADE_FOUNDATION": "N"}):
+            self.assertEqual(r.plan(self.repo, self.base)["foundation"], "N-r2")
+            self.assertEqual(r.plan(self.repo, self.base, foundation="N")["foundation"], "N")
+
+    def test_lock_or_resolver_change_rechecks_current_research(self):
+        for changed in ("locks/N-r2.json", "scripts/foundation.py"):
+            with self.subTest(changed=changed):
+                self.write(changed, "changed\n")
+                self.assertEqual(r.plan(self.repo, self.base)["targets"],
+                                 [self.root + "Helper.lean", self.root + "Main.lean"])
+                (self.repo / changed).unlink()
+
+    def test_unregistered_foundation_and_historical_route_are_explicit(self):
+        with self.assertRaisesRegex(r.Refused, "unknown foundation"):
+            r.selected_source(self.repo, "N-r3")
+        h = r.selected_source(self.repo, historical="old-route")
+        self.assertEqual((h["id"], h["historical"], h["bundle_json_sha256"]), ("N-r2", "old-route", "0" * 64))
+        self.assertNotEqual(h["cache_key"], r.selected_source(self.repo, "N-r2")["cache_key"])
+        self.assertNotEqual(r.selected_source(self.repo, "N-r2", full=True)["cache_key"],
                             r.selected_source(self.repo, "N-r2")["cache_key"])
 
     def test_comment_imports_are_ignored(self):

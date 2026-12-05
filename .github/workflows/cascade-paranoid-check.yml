@@ -1,0 +1,216 @@
+name: Cascade per-kernel native check (adoption evidence)
+# `lake check --paranoid` runs its bundled kernels in one fixed sequence and has no option to choose them. On Cascade,
+# nanoda needs more than ~33 GiB, so it was killed at the caps and con-leche and con-ron, the formally verified
+# kernels, never ran (runs 47405397092, 47405396501; notes V-7). This workflow exports the release ONCE and runs every
+# kernel on that same export in its own job, on its own runner, under its own memory cap, so one kernel's death can't
+# hide another's verdict. scripts/native_check.py holds the commands (Lake's own, from Lake/CLI/Check.lean) and the
+# report. Verified kernels first; nanoda is skipped unless asked for, and then reported as skipped, never accepted.
+#
+# Run it by pushing a branch named verify/paranoid/<Cascade ref> (e.g. verify/paranoid/v1.0.0,
+# verify/paranoid/candidate/1.0.1-rc.2), or by dispatch. Evidence for the Owner's adoption decision, never an adoption.
+on:
+  push:
+    branches: ['verify/paranoid/**']
+  workflow_dispatch:
+    inputs:
+      ref: {description: 'Cascade tag, branch or commit (empty = the active release tag)', required: false, default: ''}
+      include_nanoda: {description: 'also run nanoda (needs >33 GiB: will be OOM-killed on a standard runner)', type: boolean, default: false}
+      note: {description: 'why this check is run (recorded in the summary)', required: false}
+permissions:
+  contents: read
+  checks: write             # only to publish the per-kernel summary as a readable check run
+concurrency:
+  group: paranoid-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      ref: ${{ steps.ref.outputs.ref }}
+      commit: ${{ steps.co.outputs.commit }}
+      toolchain: ${{ steps.co.outputs.toolchain }}
+      sha256: ${{ steps.export.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {persist-credentials: false}
+      - name: Which Cascade ref
+        id: ref
+        env:
+          INPUT_REF: ${{ github.event.inputs.ref }}
+          NOTE: ${{ github.event.inputs.note }}
+        run: |
+          set -euo pipefail
+          ref="$INPUT_REF"
+          if [ -z "$ref" ] && [ "${GITHUB_REF#refs/heads/verify/paranoid/}" != "$GITHUB_REF" ]; then
+            ref="${GITHUB_REF#refs/heads/verify/paranoid/}"
+          fi
+          if [ -z "$ref" ]; then
+            ref=$(python3 -I -B scripts/cascade_versions.py | python3 -I -c "import json,sys;print(json.load(sys.stdin)['release']['tag'])")
+          fi
+          case "$ref" in *[!A-Za-z0-9._/+-]*|'') echo "refusing ref '$ref'" >&2; exit 2;; esac
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "Cascade ref: \`$ref\`; note: ${NOTE:-none}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check out Cascade at the ref
+        id: co
+        run: |
+          set -euo pipefail
+          git init -q cascade && cd cascade
+          git remote add origin https://github.com/WillWhittakerDHP/Cascade
+          git fetch -q --depth 1 origin "${{ steps.ref.outputs.ref }}"
+          git checkout -q FETCH_HEAD
+          echo "commit=$(git rev-parse HEAD)" | tee -a "$GITHUB_OUTPUT"
+          echo "toolchain=$(cat NATIVE/LEAN/lean-toolchain)" | tee -a "$GITHUB_OUTPUT"
+          (cd NATIVE && sha256sum -c --quiet ../NATIVE_MANIFEST.sha256) && echo "native manifest: ok"
+      - name: Free disk, add swap, allow bwrap's user namespaces
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          sudo apt-get -qq update && sudo apt-get -qq install -y bubblewrap time zstd >/dev/null
+          sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          bwrap --unshare-all --ro-bind / / true && echo "bwrap: ok"
+          free -g; df -h / | tail -1; nproc
+      - name: Lean toolchain, Mathlib cache, build
+        working-directory: cascade/NATIVE/LEAN
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"; export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+          lake exe cache get
+          lake build 2>&1 | tail -5
+      - name: Export once (the default targets, as lake check exports them)
+        id: export
+        working-directory: cascade/NATIVE/LEAN
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/nc"; mkdir -p "$out"
+          python3 -I -B "$GITHUB_WORKSPACE/scripts/native_check.py" export "$PWD" "$out"
+          sha=$(python3 -I -c "import json;print(json.load(open('$out/export.json'))['sha256'])")
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+          zstd -q -T0 -3 "$out/export.ndjson" -o "$RUNNER_TEMP/export.ndjson.zst"
+          ls -l "$out/export.ndjson" "$RUNNER_TEMP/export.ndjson.zst"
+      - name: Lean's own kernel and the axiom audit (lake check --from-export)
+        working-directory: cascade/NATIVE/LEAN
+        run: |
+          set -euo pipefail
+          bin=$(dirname "$(elan which lean)")
+          python3 -I -B "$GITHUB_WORKSPACE/scripts/native_check.py" run lean "$bin" "$RUNNER_TEMP/nc/export.ndjson" "$RUNNER_TEMP/nc" \
+            --project "$PWD" --memory-max 13G --swap-max 2G --runtime-max-s 5400 --export-sha256 "${{ steps.export.outputs.sha256 }}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: export, path: "${{ runner.temp }}/export.ndjson.zst", retention-days: 3, compression-level: 0}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result-lean
+          path: |
+            ${{ runner.temp }}/nc/export.json
+            ${{ runner.temp }}/nc/lean.json
+            ${{ runner.temp }}/nc/lean.log
+          if-no-files-found: warn
+
+  kernel:
+    needs: export
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        kernel: [con-leche, con-ron, lean-paranoid, lean4lean, nanoda]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {persist-credentials: false}
+      - name: Skip nanoda unless asked
+        id: plan
+        env:
+          INCLUDE: ${{ github.event.inputs.include_nanoda }}
+        run: |
+          set -euo pipefail
+          if [ "${{ matrix.kernel }}" = nanoda ] && [ "$INCLUDE" != true ]; then
+            python3 -I -B scripts/native_check.py skip nanoda "$RUNNER_TEMP/nc" \
+              "not requested: needs >33 GiB (4 Dec: killed at 13,266 MiB resident + 20,496 MiB swap, the caps); a standard runner has 16 GB"
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Swap, and protect the runner from the kernel
+        if: steps.plan.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          sudo swapoff -a || true
+          sudo fallocate -l 22G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap -q /swapfile2 && sudo swapon /swapfile2
+          sudo apt-get -qq update && sudo apt-get -qq install -y time zstd >/dev/null
+          echo -1000 | sudo tee /proc/$(pgrep -f Runner.Listener | head -1)/oom_score_adj >/dev/null 2>&1 || true
+          echo -1000 | sudo tee /proc/$(pgrep -f Runner.Worker | head -1)/oom_score_adj >/dev/null 2>&1 || true
+          free -g; df -h / | tail -1; nproc
+      - name: The toolchain's kernels
+        if: steps.plan.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install "${{ needs.export.outputs.toolchain }}" && elan default "${{ needs.export.outputs.toolchain }}"
+          echo "LEAN_BIN=$(dirname "$(elan which lean)")" >> "$GITHUB_ENV"
+          lean --version
+      - if: steps.plan.outputs.run == 'true'
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with: {name: export, path: "${{ runner.temp }}"}
+      - name: Run ${{ matrix.kernel }} alone, under its own cap
+        if: steps.plan.outputs.run == 'true'
+        run: |
+          set -euo pipefail
+          zstd -q -d "$RUNNER_TEMP/export.ndjson.zst" -o "$RUNNER_TEMP/export.ndjson" && rm "$RUNNER_TEMP/export.ndjson.zst"
+          # A progress line every 5 minutes keeps the job log alive and shows memory if the runner dies anyway.
+          ( while sleep 300; do echo "# $(date -u +%H:%M) $(free -m | awk '/Mem:/{print "mem_used_mib="$3} /Swap:/{print "swap_used_mib="$3}' | tr '\n' ' ')"; done ) &
+          python3 -I -B scripts/native_check.py run "${{ matrix.kernel }}" "$LEAN_BIN" "$RUNNER_TEMP/export.ndjson" "$RUNNER_TEMP/nc" \
+            --memory-max 13G --swap-max 20G --runtime-max-s 19800 --export-sha256 "${{ needs.export.outputs.sha256 }}"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: result-${{ matrix.kernel }}
+          path: |
+            ${{ runner.temp }}/nc/${{ matrix.kernel }}.json
+            ${{ runner.temp }}/nc/${{ matrix.kernel }}.log
+          if-no-files-found: warn
+
+  report:
+    needs: [export, kernel]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with: {pattern: 'result-*', path: "${{ runner.temp }}/nc", merge-multiple: true}
+      - name: RESULT.json, summary and check run
+        id: report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          META: >-
+            {"cascade_ref": "${{ needs.export.outputs.ref }}", "cascade_commit": "${{ needs.export.outputs.commit }}",
+             "toolchain": "${{ needs.export.outputs.toolchain }}",
+             "workflow_run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/nc"; mkdir -p "$out"
+          python3 -I -B scripts/native_check.py report "$out" --meta "$META" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I -B - "$out/RESULT.json" > "$RUNNER_TEMP/check.json" <<'PY'
+          import json, os, sys
+          r = json.load(open(sys.argv[1]))
+          print(json.dumps({"name": f"cascade per-kernel check ({r.get('cascade_ref')})", "head_sha": os.environ["GITHUB_SHA"],
+                            "status": "completed", "conclusion": r["conclusion"],
+                            "output": {"title": r["title"][:250],
+                                       "summary": "\n".join(f"- {k['kernel']}: {k.get('verdict_line') or k['status']}" for k in r["kernels"])
+                                                  + f"\n\nexport sha256 {(r.get('export') or {}).get('sha256')}, {(r.get('export') or {}).get('bytes')} bytes; "
+                                                  + f"{r.get('cascade_ref')} @ {str(r.get('cascade_commit'))[:12]}\n\n{r['note']}",
+                                       "text": json.dumps(r, indent=1)[:60000]}}))
+          PY
+          gh api "repos/${{ github.repository }}/check-runs" --method POST --input "$RUNNER_TEMP/check.json" > /dev/null || true
+          echo "conclusion=$(python3 -I -c "import json;print(json.load(open('$out/RESULT.json'))['conclusion'])")" >> "$GITHUB_OUTPUT"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: per-kernel-check, path: "${{ runner.temp }}/nc/", if-no-files-found: warn}
+      - name: Fail only on a rejection
+        run: test "${{ steps.report.outputs.conclusion }}" != failure

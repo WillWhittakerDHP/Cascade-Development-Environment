@@ -1,4 +1,8 @@
-"""N's own README checks, executed against the scratch build (a Lab smoke run, NOT the N closeout).
+"""The foundation's own README checks, executed against the scratch build (a Lab smoke run, NOT a closeout).
+
+Source-specific: the commands below are those of N's `NATIVE/README.md`, which N-r2 retains unchanged.  Before
+running, `compatibility()` checks that the selected foundation ships every file the checks use; a foundation that
+does not is reported `incompatible` (no check is run and nothing is reported as a failure of its mathematics).
 
 Runs exactly the commands of N `NATIVE/README.md` "Building and checking", each as its own process,
 and records exit, wall time and output digests.  Contracts:
@@ -14,6 +18,7 @@ import json
 import sys
 from pathlib import Path
 
+from . import foundation
 from .env import n_lean_dir, n_root, verify_n
 from .run import new_run_dir, preserve, run
 
@@ -49,7 +54,24 @@ def first_error(text):
     return None
 
 
+REQUIRED = ([f"LEAN/{t}" for t in TESTS] + [f"LEAN/controls/{c}.lean" for c in CONTROLS] +
+            ["LEAN/scripts/ModGraph.lean", "LEAN/scripts/check_imports.py", "LEAN/scripts/check_books.py",
+             "LEAN/controls/NegBookI.lean", "LEAN/controls/NegBookIRoute.lean", "LEAN/controls/NegUntaggedRoute.lean",
+             "tools/check_docs.py", "tools/check_order.py", "LEAN/controls/OrderPlantedBookI.md",
+             "LEAN/controls/OrderPlantedDoc.lean"])
+
+
+def compatibility(root=None):
+    native = Path(root or n_root()) / "NATIVE"
+    missing = [r for r in REQUIRED if not (native / r).is_file()]
+    return {"foundation": foundation.current()["id"], "compatible": not missing, "missing": missing}
+
+
 def run_all(include_docs=True):
+    comp = compatibility()
+    if not comp["compatible"]:
+        return {"status": "incompatible", "passed": 0, "total": 0, "failed": [], "compatibility": comp,
+                "why": "these README checks are N's; the selected foundation does not ship the files they use"}
     d = new_run_dir("nchecks")
     L = n_lean_dir()
     # CL-02 (F1/O-1): `-B` stops N's tools WRITING their shipped __pycache__, but Python still READS a cache whose
@@ -98,7 +120,7 @@ def run_all(include_docs=True):
         go("check_order_plant_doc", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "tools/check_order.py", "--no-lean", "--plant-doc",
                                      "Cascade.Answer.Setting=LEAN/controls/OrderPlantedDoc.lean"], cwd=root, expect_fail=True)
     rows.append({"check": "verify_n_after", "ok": verify_n()["ok"]})
-    summary = {"run_dir": str(d), "passed": sum(r["ok"] for r in rows), "total": len(rows),
+    summary = {"foundation": foundation.identity(), "run_dir": str(d), "passed": sum(r["ok"] for r in rows), "total": len(rows),
                "failed": [r["check"] for r in rows if not r["ok"]], "rows": rows,
                "caveat": "Lab smoke of README checks; Lean controls must fail with an error located in the control file (other controls: exit status); not the N closeout"}
     (d / "summary.json").write_text(json.dumps(summary, indent=1))

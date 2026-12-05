@@ -15,11 +15,11 @@ The continuing Book III workspace is [research/book-iii](https://github.com/Will
 | Continuing questions, ideas, objections, discoveries and useful failures | Research memory: `research_on`, `research_search`, `research_view` on the [research server](CascadeServer/README.md) · [record format](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/main/CascadeServer/research/FORMAT.md) |
 | Earlier register by subject (kept unchanged as history; current: `research_view register` with a book) | [Book I](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_I.md) · [Book II](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_II.md) · [Book III](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_III.md) |
 | Collected Book III Lean, explanations and critics | [Research sources](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/SOURCES.md) |
-| Adopted Books I–II and their exact source identities | [Sources and evidence](GUIDANCE/SOURCE_AND_EVIDENCE.md) |
+| Adopted Books I–II and their exact source identities | [Sources and evidence](GUIDANCE/SOURCE_AND_EVIDENCE.md) · [VERSIONS.json](VERSIONS.json) |
 | Reusable research instruments and their actual capabilities | [CascadeLab](CascadeLab/START_HERE.md) · [capability directory](CascadeLab/CAPABILITIES.md) |
 | A ready laboratory: workspaces, Lean, Beam, Lab and case draws over MCP | [Research server](CascadeServer/README.md) |
 | Adopted mathematics, releases and computational builds | [Cascade](https://github.com/WillWhittakerDHP/Cascade) · [environment guide](GUIDANCE/ENVIRONMENT.md#ordinary-research-the-research-server) |
-| Lean, Mathlib, source selection, setup and verification | [Environment guide](GUIDANCE/ENVIRONMENT.md) · [CascadeRuntime](CascadeRuntime/START_HERE.md) |
+| Session readiness, Lean, Mathlib, setup and verification | [Environment guide](GUIDANCE/ENVIRONMENT.md) · [CascadeRuntime](CascadeRuntime/START_HERE.md) |
 | Independent case-bank draws, especially for Phase A exploration | [Case-draw advice](GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) · [bank and ledger](ledger/README.md) |
 | Mathematical discussion and commissioning with ChatGPT | [ChatGPT companion](GUIDANCE/CHATGPT.md) |
 | Explaining returns and reviews | [Response advice](GUIDANCE/README.md#explaining-results) |
@@ -29,4 +29,4 @@ The commission holds the particular mathematical questions, motivation, context 
 
 The adopted source remains a dependable comparison foundation. Research can propose consequential changes to its mathematics, interpretation or organization while preserving the adopted bytes and distinguishing proposals from adoption.
 
-This repository is public. Case narratives, reader packets and real ledger state belong in the [protected store](ledger/README.md). Book III research uses **Cascade 1.0.0** (exactly N-r2 of Books I–II), while the delivered 1.0.0 default tools reproduce original **N**; the [environment guide](GUIDANCE/ENVIRONMENT.md) explains the selection.
+This repository is public. The bank's store, reader packets and real ledger state belong in the [protected store](ledger/README.md); quoting a case elsewhere is fine. Every tool works on **Cascade 1.0.0** (exactly N-r2 of Books I–II), the source of the active release named in [VERSIONS.json](VERSIONS.json); `scripts/session-check.sh` reports whether the session is ready for it, and earlier foundations remain available for explicit reproduction ([environment guide](GUIDANCE/ENVIRONMENT.md)).

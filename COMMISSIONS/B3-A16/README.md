@@ -1,0 +1,37 @@
+# B3-A16 — Attribution under operations across inquiry, organization and state
+
+Book III · Phase A · Cross-book foundational investigation · Continuing A13 and the questions posed in A14–A15
+
+[Repository README](../../README.md) · [Phase A advice](../../GUIDANCE/PHASE_A.md)
+
+## The open question
+
+**Can Cascade develop a mathematics of attribution under operations that accounts for the evolution of bearers, the evolution of inquiry about bearers, and the formation and composition of their histories, while preserving the distinctive mathematical structures of existence, identity, organization and state?**
+
+This is a question about the foundations of Cascade, not simply the construction of a state module. In our discussion of state changes and repeated records concerning the same bearer, withdrawal emerged as a possible missing Book I operation. A record can cease to be admitted as evidence without ceasing to have occurred, and without the subject's condition changing. The answer space may change because the world changed, because new evidence arrived, because evidence was withdrawn, or because the supplied interpretation or question changed. Conversely a persistent answer can conceal substantive changes in its grounds, its subject or both.
+
+We also wondered whether state has its own irreducible degrees of freedom and families of operations, in a sense analogous to but not identical with the operations of organization. Existence, identity, organization and state may each have mathematical content supplied independently of the bearer; the bearer alone does not determine their attributed values. Intended and observed contents, the logical form in which they are expressed, and the inquiry that compares them need to be distinguished. That is a hypothesis to develop and challenge, not an adopted account of what a bearer bears.
+
+## The common puzzle
+
+Across the earlier books we encounter descriptions sufficient for a present question that are not sufficient for further operations. In Book I equal answer spaces can conceal different support dependencies. In Book II equal exterior summaries can conceal different internal correlations, placements or witnesses needed for composition and reorganization. In Book III equal observed conditions can conceal distinct futures, irreversible changes or excursions.
+
+If q:X→Y forgets some information and f:X→X is a total deterministic operation, an induced operation on the image exists exactly when q(x)=q(x') implies q(f(x))=q(f(x')). This simple comparison suggests a possible mathematical connection among these examples. But it does not identify the appropriate X, Y, f, or questions for Cascade; nor does it resolve the distinctions between operations on bearers, descriptions, interpretations, evidence and questions. Partial, relational and context-dependent operations, changing vocabularies, compatibility of histories and supplied correlations raise more demanding questions.
+
+What constitutes adequacy of an attributed representation for inquiry and for subsequent operations? Is there an illuminating general account of such adequacy, perhaps with several distinct kinds of structure or morphism, or are the differences sufficiently deep that separate mathematics is preferable? Can we understand how the distinctions retained by a representation depend on the operations and inquiries it is meant to support, without defining away the very uncertainties Cascade needs to express?
+
+## Histories, composition and the foundations
+
+A history of the bearer and a history of inquiry about the bearer can both exhibit change, persistence, recurrence and irreversible events. Their operations nevertheless have different meanings. How do we relate the histories without collapsing them into one sequence? An observation concerning an earlier condition can arrive late, a record can be withdrawn and reinstated, and identity or organizational interpretations can change. What is required to reason about the same bearer through these changes? What is supplied in a history, and what follows from the logical and organizational mathematics?
+
+Cyclic and acyclic stages give one particularly fruitful setting. Equal endpoints may conceal persistence or excursions. Component histories can be incompatible despite compatible endpoints; independent periodic coordinates can produce joint recurrence, while a monotonic coordinate prevents it. Book II's membership, adjacency, interfaces, correlated witnesses and excursion mathematics may supply foundations for state operations. State histories may in turn reveal missing organizational distinctions. The role of the subject's intended and observed organization as against intended and observed conditions is an important part of this tension.
+
+There is also a possible foundational reconstruction in Book I. If attribution is not merely a bearer–attribution pair adequate for a current answer, how should supplied meaning, report identity, support, admissibility, interpretation and operation be related? Can the existing executable inquiry mathematics be understood within a richer account, or does it need consequential revision? Are the independently supplied degrees of freedom a useful organizing idea, and what mathematical evidence would count against it? We welcome both a common architecture and well-supported alternatives to one.
+
+## The accumulated mathematics
+
+The [A13 inquiry](../B3-A13/README.md) and [A12 provisional return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/63fcec7a8a839ea02992378a6926aa83a9ddda19/COMMISSIONS/B3-A12/attachment/README.md) give the immediate wider setting. [A14](../B3-A14/README.md) poses equivalence under revision; [A15](../B3-A15/README.md) poses recurrence under representation and composition. Their eventual findings belong to the mathematical conversation through CascadeResearch, not as assumed premises or prerequisites to this inquiry. The [A11 source map](../B3-A11/SOURCES.md) and [research source guide](../../RESEARCH/SOURCES.md) locate the accumulated preparation and original mathematical investigations, including criticisms and qualifications.
+
+In CascadeResearch, the questions of withdrawal, stage composition, state formation operations and summaries under revision are available under `2026-12-02-b3-pa-e02-withdrawal`, `2026-12-02-b3-stage-composition`, `2026-12-02-state-formation-operations` and `2026-12-02-summaries-under-revision`. The recovered A09 canonical future-answer map and A10 coarsest operation-stable observational equivalence and alternative-support obstruction are additional mathematical starting points. Related records concerning supplied meaning, irreducible degrees of freedom, history joining, global identifiers, placement and role may alter the account. Established theories of revision, semantics, congruence, dynamics and composition offer resources for understanding the similarities and differences; no particular external theory is assumed to be the answer.
+
+The adopted comparison foundation is Cascade 1.0.0 (N-r2), tag v1.0.0, verified ordinary Lean 4.35.0 build. Its mathematics remains available for comparison; substantial proposed reconstruction of Books I and II is within scope, adoption is not. The ambition is a sustained connected understanding, whether the investigation yields a unification, a family of related constructions, or a compelling reason that the original framing must change.

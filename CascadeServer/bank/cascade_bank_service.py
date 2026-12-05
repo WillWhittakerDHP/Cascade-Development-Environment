@@ -12,7 +12,10 @@ call or a restart resumes and never draws a second batch. Reusing an id with dif
 Requests are serialized (one ledger writer), and CascadeLab's own .ledger.lock still applies.
 
 Endpoints (JSON over HTTP/1.1 on the socket): GET /status; POST /draw, /add, /open, /note, /flag, /retire, /close,
-/exposure, /brief, /checkpoint. The living-bank operations are CascadeLab's (cascadelab/bank/living.py).
+/exposure, /brief, /checkpoint, and (CascadeLab 1.2.0) /seal, /answers, /unseal, /amend, /find. The living-bank
+operations are CascadeLab's (cascadelab/bank/living.py, sealed.py, shelf.py).
+
+Refusals name the field and the rule it broke ("commission: required, …").
 """
 import hashlib, json, os, re, socketserver, sys, threading, time, traceback
 from http.server import BaseHTTPRequestHandler
@@ -22,7 +25,7 @@ BANK = Path(os.environ.get("CASCADE_BANK_ROOT", "/srv/cascade-bank"))
 LAB = Path(os.environ.get("CASCADE_BANK_LAB", "/opt/cascade/bank-lab"))
 SOCK = os.environ.get("CASCADE_BANK_SOCKET", "/run/cascade-bank/bank.sock")
 WD, REQ = BANK / "wd", BANK / "requests"
-ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$")
+ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,79}$")
 DEFAULT_QUESTIONS = [
     "What does this record establish, in its own words?",
@@ -31,6 +34,10 @@ DEFAULT_QUESTIONS = [
 ]
 sys.path.insert(0, str(LAB))
 from cascadelab.bank import workflow as W, living as LV  # noqa: E402
+try:                                    # CascadeLab 1.2.0: sealed claims and the reference shelf
+    from cascadelab.bank import sealed as SE, shelf as SH  # noqa: E402
+except ImportError:                     # an older Lab behind this service: those endpoints refuse
+    SE = SH = None
 
 LOCK = threading.Lock()
 
@@ -67,13 +74,20 @@ def ledger_state():
 def validate_draw(b):
     rid = b.get("request_id", "")
     if not ID_RE.match(rid):
-        raise Bad("request_id must be 6-64 characters [A-Za-z0-9._-]")
+        raise Bad(f"request_id must be 6-64 characters, starting with a letter, then [A-Za-z0-9._-] (got {rid!r:.100})")
     fam = b.get("families", 5)
     if not isinstance(fam, int) or not 1 <= fam <= 12:
         raise Bad("families must be an integer 1..12")
-    for k in ("commission", "participant_id", "purpose"):
-        if not isinstance(b.get(k), str) or not NAME_RE.match(b[k]):
-            raise Bad(f"{k} is required (1-80 plain characters)")
+    for k in ("commission", "participant_id"):
+        name(b, k)
+    text(b, "purpose", 300)
+    seal_id = b.get("seal_id")
+    if seal_id is not None:
+        need_lab("seal_id")
+        if not isinstance(seal_id, str) or not SE.SEAL_RE.match(seal_id):
+            raise Bad(f"seal_id: the id bank_seal returned, 'seal-' + 16 hex digits (got {seal_id!r:.100})")
+        if b.get("claim") is not None:
+            raise Bad("claim: omit it on a sealed draw (seal_id): the bank holds the claim")
     if b.get("role", "investigator") not in W.ROLES:
         raise Bad(f"role must be one of {W.ROLES}")
     if b.get("kind", "evaluation") not in ("evaluation", "discovery"):
@@ -84,20 +98,25 @@ def validate_draw(b):
     for k in ("claim", "scope", "counterexample_criterion"):
         if k in b and (not isinstance(b[k], str) or len(b[k]) > 4000):
             raise Bad(f"{k} must be text up to 4000 characters")
-    return rid, {"families": fam, "commission": b["commission"], "participant_id": b["participant_id"],
+    if b.get("claim_record") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,79}", str(b["claim_record"])):
+        raise Bad("claim_record: expected a research record id")
+    return rid, {**({"claim_record": b["claim_record"]} if b.get("claim_record") else {}),
+                 **({"principal": text(b, "principal", 120)} if b.get("principal") else {}),
+                 "families": fam, "commission": b["commission"], "participant_id": b["participant_id"],
                  "purpose": b["purpose"], "role": b.get("role", "investigator"), "kind": b.get("kind", "evaluation"),
                  "questions": q, "label": b.get("label", "domains"),
-                 "claim": b.get("claim", "(exploratory draw: no frozen claim supplied)"),
+                 "claim": None if seal_id else b.get("claim", "(exploratory draw: no frozen claim supplied)"),
                  "scope": b.get("scope", "as described by the purpose"),
                  "counterexample_criterion": b.get("counterexample_criterion", "not stated (exploratory)"),
-                 "allow_exploratory_discovery": bool(b.get("allow_exploratory_discovery", False))}
+                 "allow_exploratory_discovery": bool(b.get("allow_exploratory_discovery", False)),
+                 **({"seal_id": seal_id} if seal_id else {})}
 
 
 def idempotent(op, rid, params, fn):
     """Record the request before acting; replay the stored result for a repeated id; refuse a reused id with
     different parameters. Each operation is itself resumable against the ledger."""
     if not ID_RE.match(rid or ""):
-        raise Bad("request_id must be 6-64 characters [A-Za-z0-9._-]")
+        raise Bad(f"request_id must be 6-64 characters, starting with a letter, then [A-Za-z0-9._-] (got {rid!r:.100})")
     fp = hashlib.sha256(canon({"op": op, **params}).encode()).hexdigest()
     REQ.mkdir(exist_ok=True)
     rf = REQ / f"{rid}.json"
@@ -120,7 +139,21 @@ def draw(body):
     return idempotent("draw", rid, p, lambda: LV.draw(
         WD, rid, p["families"], p["participant_id"], p["commission"], p["purpose"], role=p["role"], kind=p["kind"],
         claim=p["claim"], scope=p["scope"], counterexample_criterion=p["counterexample_criterion"],
-        questions=p["questions"], label=p["label"], allow_exploratory_discovery=p["allow_exploratory_discovery"]))
+        questions=p["questions"], label=p["label"], allow_exploratory_discovery=p["allow_exploratory_discovery"],
+        **({"seal_id": p["seal_id"]} if p.get("seal_id") else {})))
+
+
+def name(b, k):
+    v = b.get(k)
+    if not isinstance(v, str) or not NAME_RE.match(v):
+        raise Bad(f"{k}: required, 1-80 characters, starting with a letter or digit, then letters, digits, spaces "
+                  f"or . _ : / - (got {v!r:.100})")
+    return v
+
+
+def need_lab(field):
+    if SE is None:
+        raise Bad(f"{field}: this bank runs a CascadeLab without sealed claims and the reference shelf (needs 1.2.0)")
 
 
 def text(b, k, n=4000, required=True):
@@ -128,7 +161,7 @@ def text(b, k, n=4000, required=True):
     if v is None and not required:
         return None
     if not isinstance(v, str) or not v.strip() or len(v) > n:
-        raise Bad(f"{k} is required (text up to {n} characters)")
+        raise Bad(f"{k}: required, text of 1-{n} characters (got {type(v).__name__})")
     return v
 
 
@@ -143,7 +176,7 @@ def add(body):
 
 def open_(body):
     cid, part, reason = text(body, "case_id", 80), text(body, "participant_id", 80), text(body, "reason", 1000)
-    com, pur = text(body, "commission", 80, False), text(body, "purpose", 300, False)
+    com, pur = name(body, "commission"), text(body, "purpose", 300, False)   # 1.2.0: commission required
     return idempotent("open", body.get("request_id", ""), {"case_id": cid, "participant_id": part, "reason": reason,
                                                            "commission": com, "purpose": pur},
                       lambda: LV.open_case(WD, cid, part, reason, com, pur))
@@ -169,10 +202,108 @@ def retire(body):
                       lambda: LV.retire(WD, cid, part, why))
 
 
+# ----------------------------------------------------------------- 1.2.0: sealed claims and the reference shelf
+
+def seal(body):
+    need_lab("claim")
+    rid = body.get("request_id", "")
+    com, by = name(body, "commission"), name(body, "sealed_by")
+    claim = text(body, "claim", SE.MAX_CLAIM)
+    # the request record keeps the claim's digest, never its text
+    return idempotent("seal", rid, {"commission": com, "sealed_by": by,
+                                    "claim_sha256": hashlib.sha256(claim.encode()).hexdigest()},
+                      lambda: SE.seal(WD, com, claim, by, seal_id=SE.seal_id_for(rid)))
+
+
+def draw_id(body, k="request_id"):
+    v = body.get(k, "")
+    if not isinstance(v, str) or not ID_RE.match(v):
+        raise Bad(f"{k}: the draw's request id, 6-64 characters of [A-Za-z0-9._-], starting with a letter "
+                  f"(got {v!r:.100})")
+    return v
+
+
+def answers(body):
+    need_lab("answers")
+    rid, part = draw_id(body), name(body, "participant_id")
+    a = body.get("answers")
+    if not isinstance(a, (str, list, dict)) or not a:
+        raise Bad("answers: required, text, a list or an object (not empty)")
+    return SE.register_answers(WD, rid, a, part)          # replays identical answers; refuses different ones
+
+
+def unseal(body):
+    need_lab("seal_id")
+    sid, rid, part = body.get("seal_id", ""), draw_id(body), name(body, "participant_id")
+    if not isinstance(sid, str) or not SE.SEAL_RE.match(sid):
+        raise Bad(f"seal_id: the id bank_seal returned, 'seal-' + 16 hex digits (got {sid!r:.100})")
+    return SE.unseal(WD, sid, rid, part)                  # every unsealing is recorded (no replay cache)
+
+
+def amend(body):
+    need_lab("note")
+    rid, part, n = draw_id(body), name(body, "participant_id"), text(body, "note", SE.MAX_NOTE)
+    return SE.amend(WD, rid, n, part)
+
+
+def find(body):
+    need_lab("topic")
+    topic, com, part = text(body, "topic", 300), name(body, "commission"), name(body, "participant_id")
+    pur = text(body, "purpose", 300)
+    lim = body.get("limit", 10)
+    if not isinstance(lim, int) or isinstance(lim, bool) or not 1 <= lim <= SH.MAX_RESULTS:
+        raise Bad(f"limit: an integer 1-{SH.MAX_RESULTS} (got {lim!r:.40})")
+    return SH.find(WD, topic, com, part, pur, lim)
+
+
+def retrieve(body):
+    rid = body.get("request_id", "")
+    if not ID_RE.match(rid):
+        raise Bad("request_id required")
+    rf = REQ / f"{rid}.json"
+    rec = json.loads(rf.read_text()) if rf.exists() else None
+    if not rec or rec.get("op", "draw") != "draw" or rec.get("stage") != "complete":
+        raise Bad("no completed draw with that request id")
+    reader = rec.get("params", {}).get("principal")
+    if reader and reader != body.get("principal"):
+        raise Bad("a recovery reader packet can be retrieved by its original authenticated reader")
+    return dict(rec["result"], retrieved=True, accepted_at=rec["accepted_at"], completed_at=rec.get("completed_at"))
+
+
+def provenance(body):
+    b = body.get("batch", "")
+    if not ID_RE.match(b):
+        raise Bad("batch (request id) required")
+    L = W._ledger(WD)
+    sid = W.state(L)["seal_links"].get(b) if SE else None
+    keep = []
+    for pos, e in (W.positioned(L) if SE else [((e["seq"],), e) for e in L["events"]]):
+        if e.get("batch") == b or e.get("batch_id") == b or e.get("prereg_id") == b or (sid and e.get("seal_id") == sid):
+            keep.append(dict({k: v for k, v in e.items() if k not in ("stdout", "stderr", "branch_events")},
+                             **({"position": list(pos)} if len(pos) > 1 else {})))
+    if not keep:
+        raise Bad("batch: no ledger events for that request id")
+    rule = WD / "working" / f"rule_{b}.json"
+    out = {"batch": b, "events": keep, "rule": json.loads(rule.read_text()) if rule.exists() else None,
+           "ledger_head": W.head(L), "unresolved_history": [u["item"] for u in W.unresolved(L)]}
+    receipt = REQ / f"{b}.json"
+    if receipt.is_file():
+        params = json.loads(receipt.read_text()).get("params", {})
+        if params.get("principal"):
+            out["authenticated_principal"] = params["principal"]
+            if params.get("claim"):
+                out["claim_sha256"] = hashlib.sha256(params["claim"].encode()).hexdigest()
+            if params.get("claim_record") and (not sid or any(e.get("event") == "unseal" for e in keep)):
+                out["claim_record"] = params["claim_record"]
+    if sid:
+        out["sealed_order"] = SE.seal_order(L, b)
+    return out
+
+
 def exposure(body):
     ids = body.get("ids") or []
     if not isinstance(ids, list) or len(ids) > 200 or not all(isinstance(x, str) for x in ids):
-        raise Bad("ids must be a list of case IDs or families")
+        raise Bad("ids: a list of up to 200 case IDs or families")
     r = LV.exposure(WD, ids)
     if not ids:   # whole-bank summary: counts, not every case
         cs = r.pop("cases")
@@ -182,18 +313,34 @@ def exposure(body):
                         "with_known_uses": sum(v["known_uses"] > 0 for v in cs.values()),
                         "flagged": sum(bool(v["flags"]) for v in cs.values()),
                         "families": len({v["family"] for v in cs.values()})}
+        if cs and "exposure_by_kind" in next(iter(cs.values())):      # CascadeLab 1.2.0
+            r["summary"].update({f"with_{k}_exposure": sum(bool(v["exposure_by_kind"].get(k)) for v in cs.values())
+                                 for k in ("reference", "evaluation", "global", "noted")})
     return r
 
 
 def close(body):
     batch, outcome, part = body.get("batch", ""), body.get("outcome", ""), body.get("participant_id", "")
-    if not ID_RE.match(batch) or not NAME_RE.match(outcome or "") or not NAME_RE.match(part or ""):
-        raise Bad("batch, outcome and participant_id are required")
+    if not ID_RE.match(batch):
+        raise Bad(f"batch must be the draw's request id: 6-64 characters of [A-Za-z0-9._-], starting with a letter "
+                  f"digit (got {batch!r:.100})")
+    if not NAME_RE.match(part or ""):
+        raise Bad(f"participant_id: 1-80 characters, starting with a letter or digit, then letters, digits, spaces "
+                  f"or . _ : / - (got {part!r:.100})")
+    if outcome not in ("completed", "failed", "withdrawn"):
+        raise Bad(f"outcome: exactly one of completed, failed, withdrawn (got {outcome!r:.100}); put free text in note")
+    note = text(body, "note", 2000, required=False) if (body.get("note") or "").strip() else None
     _, s = ledger_state()
     if batch in s["closings"]:
         return {"batch": batch, "closed": True, "replayed": True}
-    r = W.close_batch(WD, batch, outcome, part)
-    return {"batch": batch, "closed": r.get("exit") == 0, "stderr": r.get("stderr", "")[-300:]}
+    if batch not in s["selections"]:
+        raise Bad(f"batch: no drawn batch {batch!r} in the ledger")
+    if outcome != "withdrawn" and batch not in s["openings"]:
+        raise Bad(f"outcome: {outcome} needs an opened batch; {batch} was never opened (use withdrawn)")
+    r = W.close_batch(WD, batch, outcome, part, note=note or None)
+    if r.get("exit") != 0:
+        raise Bad("close refused by the sampler: " + r.get("stderr", "")[-300:])
+    return {"batch": batch, "closed": True, "outcome": outcome}
 
 
 def status():
@@ -246,7 +393,10 @@ class Handler(BaseHTTPRequestHandler):
         routes = {"/draw": lambda: draw(b), "/close": lambda: close(b), "/add": lambda: add(b),
                   "/open": lambda: open_(b), "/note": lambda: note(b), "/flag": lambda: flag(b),
                   "/retire": lambda: retire(b), "/exposure": lambda: exposure(b), "/brief": LV.brief,
-                  "/checkpoint": lambda: {"head": W.head(W._ledger(WD))}}
+                  "/retrieve": lambda: retrieve(b), "/provenance": lambda: provenance(b),
+                  "/checkpoint": lambda: {"head": W.head(W._ledger(WD))},
+                  "/seal": lambda: seal(b), "/answers": lambda: answers(b), "/unseal": lambda: unseal(b),
+                  "/amend": lambda: amend(b), "/find": lambda: find(b)}
         if self.path in routes:
             return self.handle_one(routes[self.path])
         self.reply(404, {"ok": False, "error": "not found"})

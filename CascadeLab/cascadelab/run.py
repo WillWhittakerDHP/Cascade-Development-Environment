@@ -13,7 +13,7 @@ import time
 import uuid
 from pathlib import Path
 
-from . import LAB_ID, N_ARCHIVE_SHA256, N_MANIFEST_SHA256
+from . import LAB_ID, foundation
 from .env import sha256_bytes, sha256_file, tool_env, work_dir
 
 EXEC_CLASSES = ("ok", "nonzero_exit", "timeout", "env_error")
@@ -72,7 +72,7 @@ def record(path, **fields):
     """Write a small experiment record. Required: setting, question, instrument, result."""
     base = {
         "lab": LAB_ID,
-        "cascade": {"archive_sha256": N_ARCHIVE_SHA256, "manifest_sha256": N_MANIFEST_SHA256},
+        "cascade": foundation.identity(),
         "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     for k in ("setting", "question", "instrument", "result"):

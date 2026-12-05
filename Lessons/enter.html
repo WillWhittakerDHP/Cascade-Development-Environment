@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Cascade lessons</title>
+<style>body{font-family:Georgia,serif;background:#f7f5ef;color:#1c2230;max-width:34rem;margin:18vh auto;padding:0 1.2rem;line-height:1.55;font-size:18px}</style>
+</head><body><h1 style="font-size:1.6rem">Cascade lessons</h1><p id="msg">Opening your invitation…</p>
+<script>
+(async function () {
+  var token = location.hash.slice(1), msg = document.getElementById('msg');
+  try { history.replaceState(null, '', location.pathname); } catch (e) { /* keep going */ }
+  if (!token) { msg.textContent = 'These lessons are open by invitation. Open the link from your invitation in this browser.'; return; }
+  try {
+    var res = await fetch('/_lesson/enter', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: token }) });
+    if (res.ok) { location.replace('/'); return; }
+    msg.textContent = res.status === 403 ? 'This invitation isn’t valid. It may have been withdrawn; ask Will for a new link.'
+                                         : 'Something went wrong opening your invitation. Try the link again in a minute.';
+  } catch (e) { msg.textContent = 'Couldn’t reach the server. Check your connection and try the link again.'; }
+})();
+</script></body></html>

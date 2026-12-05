@@ -1,0 +1,81 @@
+{
+  "Cascade_BookII_PhaseA_OrgAlgebra_Return_2026-11-29.zip": {
+    "sha256": "17f4bf0d3559f7963dd6ee4604fdb59163f1394945d3888617e604ea0d2b3e6c",
+    "manifest": "Cascade_BookII_PhaseA_OrgAlgebra_Return_2026-11-29/SHA256SUMS.txt",
+    "manifest_sha256": "116a911a267ecf4929972d84f73fb489ad84ec05b6c6b110969e447fe788b8e0",
+    "entries_rehashed": 161
+  },
+  "Cascade_Books_I_II_PhaseB_FirstDraft_Return_2026-11-29.zip": {
+    "sha256": "75c88d407fae7a6c0292f410f8b8731182dcb6d7e1f230fc0feb7ed89e101b68",
+    "manifest": "Cascade_Books_I_II_PhaseB_FirstDraft_Return_2026-11-29/SHA256SUMS",
+    "manifest_sha256": "aeaf0fbe9962134b774c097ff42dd6839cdabb6d8bc31ca10fc7da793be93856",
+    "entries_rehashed": 364
+  },
+  "Cascade_Books_I_II_PhaseB_Second_Assembly_Commission_2026-11-30.zip": {
+    "sha256": "782dc937ce413dfafb396f873c537e02970d26cafb6a98b60efb19a694dbed45",
+    "manifest": "Cascade_Books_I_II_PhaseB_Second_Assembly_Commission_2026-11-30/SHA256SUMS",
+    "manifest_sha256": "767f3d2ead4bafec95513a16043c6b239b9c1b3d8c17eb196b6a393ea7c531a6",
+    "entries_rehashed": 10,
+    "input_archives": {
+      "BASELINE/Cascade_BookI_Canonical_2026-11-27.zip": "9e3fd85c5188e3e425b6ff49da68485d4e6de6a35c8d0cee4c462a0a7ca93ec2",
+      "CURRENT/Cascade_Books_I_II_PhaseB_FirstDraft_Return_2026-11-29.zip": "75c88d407fae7a6c0292f410f8b8731182dcb6d7e1f230fc0feb7ed89e101b68",
+      "REFERENCE_ARCHIVE/Cascade_Books_I_II_PhaseB_FirstDraft_Commission_2026-11-29.zip": "097eddc887e102714c669dbbd74e24ec91f3fa5a901794216d6d649af5f3484e"
+    },
+    "phase_A_returns_inside_first_commission": {
+      "Cascade_BookII_PhaseA_Attachment_Return_2026-11-27.zip": "266fb1d7927cd14dd3561f82751804486adbffa05394fa47b132e27cb70a99c7",
+      "Cascade_BookII_PhaseA_Integrated_Return_2026-11-28.zip": "5fcf8238ff0e0e3db3ae74896a8171c52c8c2a9932a176fd2e48517ba9eb8132",
+      "Cascade_BookII_PhaseA_OrgLaws_Return_2026-11-28.zip": "ac1bcd7612b20d1799ab120836e575b0f1958f6adba0ce54f9d4849016cb86dc",
+      "Cascade_BookII_PhaseA_Relevance_Return_2026-11-29.zip": "df85d813211ebad2d2471847cb80cab8234b90c50c3c238c88c0012536b489ad",
+      "Cascade_BookII_PhaseA_Return_2026-11-27.zip": "bd77e1153b0de594c4dd390c92e6cac35aef98b07a4bc4e08dcf68759e36ab40",
+      "Cascade_BookII_PhaseA_SamePortion_Return_2026-11-28.zip": "462f7f79bf55004714718ecd28abb4d2eabdcec88c2ae1b2cdac048819594bbd",
+      "Cascade_BookII_PhaseA_Supply_Return_2026-11-29.zip": "18cebbabac4a5280984a605fd76f3ed6d9f87faa7aa2bc66bc56b1e09a4b82cf"
+    }
+  },
+  "Cascade_Books_I_II_PhaseB_Second_Assembly_Return_2026-11-30.zip": {
+    "sha256": "aca8a7724ab053f4b2cf7e5229702bce3e6581a6aa3435a84d3bec9af16df235",
+    "manifest": "Cascade_Books_I_II_PhaseB_Second_Assembly_Return_2026-11-30/SHA256SUMS",
+    "manifest_sha256": "8445c6d1266c9f4fced0a385f7b42ed10e9e58b030afc294b929329c8b6d149a",
+    "entries_rehashed": 410,
+    "bound_native": {
+      "sha256": "3a2458bbdba0708acdf920de279630ba184519011cfbd848d56ce15767ff3026",
+      "entries_rehashed": 284
+    },
+    "review_and_source_ids": {
+      "DETACHED/ASSEMBLY_FINDINGS.md": "5731150ed8a6e50d59f9ac5ac99d764537e9ed66f201f0f3775ccb8b6dac3473",
+      "DETACHED/VERIFICATION/reviews/review3_manifest.sha256": "18d0c953de8ee79119d9c7dbd2c9c7cea403149c7c0ac0231dff2d37799bfef0",
+      "DETACHED/VERIFICATION/reviews/review2_manifest.sha256": "1144fccf95ebd1e0155512d5d9d12143d4cd0a55133f7702324424c492964e1f",
+      "DETACHED/VERIFICATION/reviews/review4_manifest.sha256": "f4e0e585375f1d87a52537ec8103916ac27e5206150e994c080b23305bd2c487",
+      "DETACHED/VERIFICATION/edits_after_last_review.patch": "567a2e430a8f8f39909033e0eacc3fa217da27eb54e26cfdfe54c6a3f107a816",
+      "DETACHED/VERIFICATION/REPORT.md": "57c0fb77e9b93e53feb31b59516ca4687c070f9656cfea3507b73b29e16aea0d",
+      "DETACHED/OPEN_MATHEMATICS.md": "efd01faab520a01ebec183cd4787a8742888c62ea5a26170ec4514696f52cbf4",
+      "NATIVE/BOOK/BookI.md": "09833f285048b1852be9dd670d94e9bb97fc69b7f8abca5237b5abb2e101ddf5",
+      "NATIVE/BOOK/BookII.md": "ddf5cb4b06d7567c40ad60dfaf3f323d4deb0ea6a81abe66a07a56783f39d6d1"
+    }
+  },
+  "Cascade_Books_I_II_PhaseB_Third_Assembly_Return_2026-11-30.zip": {
+    "sha256": "e289cef95ae33cb60cc55e0dcfe3e2862dafc477fcfffd5c87dfd8fc354843e6",
+    "manifest": "Cascade_Books_I_II_PhaseB_Third_Assembly_Return_2026-11-30/SHA256SUMS",
+    "manifest_sha256": "94539418578e2e86929ed7253bbcf97561cf86af2112a946edeeeffac515cae3",
+    "entries_rehashed": 707
+  },
+  "Cascade_Books_I_II_Version_M_Return_2026-11-30.zip": {
+    "sha256": "0c8716de31f6b554984fceae74e6306ccde1fb38904c9e2b0850394257a2ac0b",
+    "manifest": "Cascade_Books_I_II_Version_M_Return_2026-11-30/SHA256SUMS",
+    "manifest_sha256": "30b2f0173b72ebcdcf8761bdb100e7f255ea1a74cdbfb4c2c72d0823daba3ad2",
+    "entries_rehashed": 676
+  },
+  "Cascade_Books_I_II_Version_N_Return_2026-12-01.zip": {
+    "sha256": "d9b142fa0c6458e02633c9d8351fef53eea34954b2fcaf68aef574c0c8592be1",
+    "manifest": "Cascade_Books_I_II_Version_N_Return_2026-12-01/SHA256SUMS",
+    "manifest_sha256": "54ff2376eeaaacd39e900e4a95060cabce014f836fcb378fcb73785b25e30a81",
+    "entries_rehashed": 943
+  },
+  "Cascade_Second_Assembly_Retrospective_Evidence_2026-11-30.zip": {
+    "sha256": "6c2e437c782a4bd69abd31246c9f244998e081f714a88c18a35dadcb6a7873ac",
+    "manifest": "SHA256SUMS",
+    "manifest_sha256": "fb92a8a3f7c4a36deab71a300b2a80680ffa1ad7bfe2d606f6615fb26a566952",
+    "entries_rehashed": 15,
+    "registration_sha256": "12c99a514719286f6ae380417b0e347cd5779fa588de3906399adc2032398585",
+    "reading_freeze_verified": true
+  }
+}
