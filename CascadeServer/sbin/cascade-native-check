@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# cascade-native-check — the per-kernel native check of a registered, verified foundation build, on this server.
+# Run by cascade-ops (op kind `native`, tool ops_native_check); root only.
+#
+#   cascade-native-check BUILD OUT_DIR [--include-nanoda]
+#
+# BUILD is a registered build (e.g. 1.0.1+lean4.36.0) whose server status is verified-build. Nothing is rebuilt:
+#   1. the build's compiled project is overlaid (lower read-only) with a scratch upper layer under OUT_DIR, so the
+#      shared store is never written;
+#   2. the export is made there once, as `lake check` makes it (scripts/native_check.py export), sha256 recorded;
+#   3. each kernel runs alone on that export (scripts/native_check.py run: Lake's own commands), in its own unit:
+#      as cascade-lean, ProtectSystem=strict with only OUT_DIR writable (so cascade-lean's ownership of the shared
+#      store doesn't let a kernel write it), no network, private /tmp, Nice 10, CPUQuota, and a memory cap that
+#      leaves the services and light research their headroom (CASCADE_NATIVE_CHECK_MEMORY_MAX, default 7G, and
+#      CASCADE_NATIVE_CHECK_SWAP_MAX, default 4G, of the host's 11 GiB + 8 GiB swap);
+#   4. RESULT.json: per-kernel verdicts, peaks and times, and the export's digest.
+# Order: lean (lake check --from-export: Lean's kernel + the axiom audit), con-leche, con-ron, Lean paranoid,
+# lean4lean; nanoda only with --include-nanoda (it needs >33 GiB: on this host it will be OOM-killed, and is
+# reported so). Evidence for the Owner's adoption decisions, never an adoption.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || { echo "root only" >&2; exit 2; }
+ROOT=${CASCADE_ROOT:-/srv/cascade}
+SRC=${CASCADE_OPS_SRC:-/opt/cascade/src}
+NC="$SRC/scripts/native_check.py"
+if [ -f "${CASCADE_ENV:-/etc/cascade/server.env}" ]; then . "${CASCADE_ENV:-/etc/cascade/server.env}"; fi
+MEM=${CASCADE_NATIVE_CHECK_MEMORY_MAX:-7G}
+SWAP=${CASCADE_NATIVE_CHECK_SWAP_MAX:-4G}
+CPU=${CASCADE_NATIVE_CHECK_CPU:-400%}
+
+BUILD=${1:?BUILD}; OUT=${2:?OUT_DIR}; NANODA=${3:-}
+case "$BUILD" in *[!A-Za-z0-9.+_-]*|'') echo "bad build" >&2; exit 2;; esac
+case "$NANODA" in ''|--include-nanoda) ;; *) echo "bad option $NANODA" >&2; exit 2;; esac
+real=$(readlink -f "$ROOT/shared/foundations/$BUILD")
+[ -f "$real/identity.json" ] || { echo "no such build on this server: $BUILD" >&2; exit 2; }
+status=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1])).get('status'))" "$real/identity.json")
+[ "$status" = verified-build ] || { echo "build $BUILD is $status, not verified-build: nothing to check" >&2; exit 2; }
+tc=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['toolchain']['elan'])" "$real/identity.json")
+TCB=$ROOT/shared/elan/toolchains/$(printf %s "$tc" | sed 's#/#--#; s#:#---#')/bin
+[ -x "$TCB/lake" ] && [ -x "$TCB/con-ron" ] || { echo "toolchain kernels missing under $TCB" >&2; exit 2; }
+
+install -d -m 0755 "$OUT"; install -d -m 0700 "$OUT/work"
+install -d -o cascade-lean -g cascade-lean "$OUT/upper" "$OUT/merged" "$OUT/home" "$OUT/nc"
+mount -t overlay overlay -o "lowerdir=$real/project,upperdir=$OUT/upper,workdir=$OUT/work,redirect_dir=off,metacopy=off" "$OUT/merged"
+trap 'umount "$OUT/merged" 2>/dev/null || true' EXIT
+python3 -I -c "import json,sys;json.dump({'build':sys.argv[1],'build_id':sys.argv[2],'toolchain':sys.argv[3],'memory_max':sys.argv[4],'swap_max':sys.argv[5]},open(sys.argv[6],'w'),indent=1)" \
+  "$BUILD" "$(basename "$real")" "$tc" "$MEM" "$SWAP" "$OUT/run.json"
+
+PROPS=(ProtectSystem=strict "ReadWritePaths=$OUT" ProtectHome=yes PrivateNetwork=yes PrivateTmp=yes
+       NoNewPrivileges=yes Nice=10 "CPUQuota=$CPU")
+ENVS=("PATH=$TCB:$ROOT/shared/elan/bin:/usr/bin:/bin" "ELAN_HOME=$ROOT/shared/elan" "HOME=$OUT/home" "LANG=C.UTF-8")
+unit_args=(); for p in "${PROPS[@]}"; do unit_args+=(-p "$p"); done
+env_args=(); for e in "${ENVS[@]}"; do env_args+=("--setenv=$e"); done
+
+echo "[native-check] $BUILD ($(basename "$real")), toolchain $tc, caps $MEM + $SWAP swap"
+echo "[native-check] export"
+systemd-run --wait --collect --no-ask-password --uid=cascade-lean --gid=cascade-lean \
+  --working-directory="$OUT/merged" "${unit_args[@]}" -p "MemoryMax=$MEM" -p "MemorySwapMax=$SWAP" \
+  -p RuntimeMaxSec=7200 -p "StandardOutput=append:$OUT/nc/export.log" -p "StandardError=append:$OUT/nc/export.log" \
+  "${env_args[@]}" /usr/bin/python3 -I -B "$NC" export "$OUT/merged" "$OUT/nc" || true
+sha=$(python3 -I -c "import json,sys;r=json.load(open(sys.argv[1]));print(r['sha256'] if r.get('ok') else '')" "$OUT/nc/export.json" 2>/dev/null || true)
+if [ -z "$sha" ]; then
+  echo "[native-check] export failed; no kernel run" >&2
+  python3 -I -B "$NC" report "$OUT/nc" --meta "{\"build\": \"$BUILD\", \"host\": \"$(hostname)\"}" || true
+  exit 1
+fi
+
+rkp=(); for p in "${PROPS[@]}"; do rkp+=(--unit-property "$p"); done
+rke=(); for e in "${ENVS[@]}"; do rke+=(--setenv "$e"); done
+kernels=(lean con-leche con-ron lean-paranoid lean4lean)
+for k in "${kernels[@]}"; do
+  echo "[native-check] $k"
+  python3 -I -B "$NC" run "$k" "$TCB" "$OUT/nc/export.ndjson" "$OUT/nc" --project "$OUT/merged" \
+    --memory-max "$MEM" --swap-max "$SWAP" --runtime-max-s 21600 --export-sha256 "$sha" \
+    --unit-user cascade-lean "${rkp[@]}" "${rke[@]}" || echo "[native-check] $k: runner error (recorded as missing)"
+done
+if [ "$NANODA" = --include-nanoda ]; then
+  echo "[native-check] nanoda (asked for; needs >33 GiB)"
+  python3 -I -B "$NC" run nanoda "$TCB" "$OUT/nc/export.ndjson" "$OUT/nc" --memory-max "$MEM" --swap-max "$SWAP" \
+    --runtime-max-s 21600 --export-sha256 "$sha" --unit-user cascade-lean "${rkp[@]}" "${rke[@]}" || true
+else
+  python3 -I -B "$NC" skip nanoda "$OUT/nc" "not run on this host: needs >33 GiB (4 Dec: killed at 13,266 MiB resident + 20,496 MiB swap); this host has 11 GiB + 8 GiB swap"
+fi
+rm -f "$OUT/nc/export.ndjson"          # 1+ GB; its digest stays in export.json and in every kernel's record
+python3 -I -B "$NC" report "$OUT/nc" --meta "{\"build\": \"$BUILD\", \"build_id\": \"$(basename "$real")\", \"toolchain\": \"$tc\", \"host\": \"$(hostname)\", \"memory_max\": \"$MEM\", \"swap_max\": \"$SWAP\"}"
