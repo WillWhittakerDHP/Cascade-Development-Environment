@@ -2,9 +2,8 @@
 # Base operating system: packages, automatic security updates, firewall, swap, logging limits, bwrap userns.
 . "$(dirname "$0")/lib.sh"; need_root
 export DEBIAN_FRONTEND=noninteractive
-# needrestart (Ubuntu 24.04) restarts affected services itself when apt runs noninteractively; under ops_deploy that
-# restarted the gateway mid-deploy and took the API down (5 Dec 2026, CE-02 step 8). List only, as steps 66/67 do;
-# a service that needs a restart after a library upgrade is restarted by the step that owns it.
+# needrestart (Ubuntu 24.04) restarts affected services itself when apt runs noninteractively. List only, as steps
+# 66/67 do, so a deploy never restarts a service it doesn't own; the step that owns a service restarts it.
 export NEEDRESTART_MODE=l NEEDRESTART_SUSPEND=1
 
 log "packages"
@@ -59,6 +58,10 @@ profile cascade-bwrap /usr/bin/bwrap flags=(unconfined) {
 EOF
 apparmor_parser -r /etc/apparmor.d/cascade-bwrap
 
-# Caddy is configured by 60-services.sh; keep the distro default site from serving anything.
-systemctl disable --now caddy >/dev/null 2>&1 || true
+# Caddy is configured by 60-services.sh. On a fresh host keep the distro default site from serving anything; once 60
+# has written our Caddyfile (it creates /etc/caddy/sites), leave Caddy running. Before 5 Dec 2026 this stopped Caddy
+# unconditionally, so deploying step 20 alone took https://api.cascadelab.dev down until step 60 ran (CE-02 step 8).
+if [ ! -d /etc/caddy/sites ]; then
+  systemctl disable --now caddy >/dev/null 2>&1 || true
+fi
 log "done"
