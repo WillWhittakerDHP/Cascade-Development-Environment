@@ -1,0 +1,128 @@
+# Engineering: start here
+
+For any session doing engineering on Cascade's infrastructure: the research server, gateway, services, CI, deploys, releases. Research sessions start at [CLAUDE.md](CLAUDE.md) and the phase skills instead.
+
+This file holds what stays true. It never holds current state; current state is read live (§1, §8). If you find yourself writing "as of today" in here, it belongs somewhere else.
+
+> **Owner: review §5, Standing approvals.** Lines marked *(proposed)* are drafted from the repository's own rules, not decisions you've made.
+
+---
+
+## 1. Session start
+
+1. Run `scripts/eng-state.sh`. It reads the deployed commit, builds, scopes, recent operations, open PRs, open `owner-action` and `engineering` issues, and any open release transition, live from the server, GitHub and `VERSIONS.json`. Where a source isn't reachable from your session it says so; get that piece over MCP instead (`lab_status`, `ops_status`, `ops_deploy_log`).
+2. Check your scopes in that output (or `lab_status`). Without `ops` you cannot deploy or see operations; see §4 before asking the Owner for anything.
+3. Check for a running operation before you plan anything that deploys or runs e2e. Other agents (ChatGPT, library and lessons sessions) deploy too.
+4. Then do the task you were given. If it crosses into an Owner decision (§5), ask once, with a recommendation.
+
+## 2. How to work here
+
+- **Read state before acting, and re-read it before anything irreversible.** What you saw an hour ago may have been changed by another deployer.
+- **Prefer the reversible move.** Retire, don't delete; revert, don't rewrite history; propose a design change rather than ship it.
+- **Prove it on the real thing.** "Tests pass" is not "done": deploy, run e2e, and exercise the change in a real workspace on the ordinary build (§6).
+- **Say "blocked" and stop, rather than improvising around a missing permission, a failing tool or an unclear decision.** Name what's missing and who can supply it.
+- **Settled Owner decisions stay settled.** The repositories are public on purpose; case text is not protected; don't reopen these or route around them. If you think one is wrong, say so once, in an issue.
+- **Renames and reorganizations happen at once, everywhere.** No aliases, no "update the rest later": deferred cleanup goes stale.
+
+## 3. Map
+
+| Thing | Where | Notes |
+| --- | --- | --- |
+| Research server | Contabo VPS, `api.cascadelab.dev` | 6 vCPU, 11 GiB RAM, 8 GiB swap, ~300 GB disk |
+| Architecture, services, deploy steps, toolchains | [CascadeServer/OPERATIONS.md](CascadeServer/OPERATIONS.md) | gateway (`cascade-gw`) + bank, research, library, lessons services over Unix sockets; workspace jobs in bwrap + systemd limits |
+| Researcher-facing server guide | [CascadeServer/README.md](CascadeServer/README.md) | |
+| Versions, builds, release transitions | [VERSIONS.json](VERSIONS.json), `scripts/cascade_versions.py` | `ordinary_build` is explicit per release; `cascade.transition` lists a release move's open items until they're done |
+| Adopted mathematics | repo `WillWhittakerDHP/Cascade` (tags `v1.0.0`, `v1.0.1`) | separate from this environment repo |
+| Research memory | private repo `Cascade-Research-Memory`, branch `research-memory`; served by `cascade-research` | tools `research_*` |
+| Case bank | `cascade-bank` service; encrypted backups in private `Cascade-Case-Bank` | tools `bank_*` |
+| Library | `cascade-library` service, server only | tools `library_*` |
+| Lessons | `cascade-lessons`, [Lessons/](Lessons/README.md) | invite-only site at the root domain |
+| Agents and hooks | `.claude/agents/`, `.claude/hooks/cascade_stop.py`, `.claude/settings.json` | hooks run only in Claude Code sessions on `main` or a branch of it |
+| Migrations and releases | [.claude/specialists/MIGRATION_RUNBOOK.md](.claude/specialists/MIGRATION_RUNBOOK.md) | the `cascade-migration-assistant` agent owns release-adjacent work |
+| Design notes | [CascadeServer/NOTES_DESIGN_PRESSURE.md](CascadeServer/NOTES_DESIGN_PRESSURE.md), [CascadeServer/DESIGN_COMMISSIONS.md](CascadeServer/DESIGN_COMMISSIONS.md), `CascadeServer/proposals/` | notes are cited by id (S-9, V-7, R-1…) |
+| Environment and runtime | [GUIDANCE/ENVIRONMENT.md](GUIDANCE/ENVIRONMENT.md), [CascadeRuntime/START_HERE.md](CascadeRuntime/START_HERE.md) | |
+
+**Systems of record:** the server and GitHub. Not the Owner's Mac, not Google Drive.
+
+## 4. Access
+
+- **Normal route:** the Cascade Lab MCP connector, or REST with a token. Deploys go through `ops_deploy`, never SSH.
+- **`ops` scope** covers `ops_deploy`, `ops_e2e`, `ops_status`, `ops_health`, `ops_deploy_log`, `ops_reconcile`, `ops_backup_drill`, `ops_native_check`, `ops_connect_code`. The OAuth approval page never offers it. It comes only from the server:
+  - a connect code with `--ops` (from `cascade-admin connect-code --ops`, or `ops_connect_code(ops=true)` from a connection that already has `ops`), used to approve a claude.ai or ChatGPT connection, **or**
+  - `cascade-admin token create NAME ops` for a static token. Preferred for engineering sessions. Keep it out of the transcript, and open an `owner-action` issue to revoke it when the session ends.
+- **Trap:** claude.ai holds one grant per connector per account, shared by every chat. Reconnecting with an ordinary code silently drops `ops` for all of them. To refresh a stale tool list, **start a new session; don't reconnect.**
+- **SSH from the Owner's Mac** (`ssh cascade-lab`, as `cascadeadmin`) is break-glass only: unmerged or rollback deploys, steps 00/10, token revocation when the gateway is down.
+- Cloud sessions cannot reach Mathlib's cache hosts; GitHub release downloads work. Release and proof-repair builds run on the server in release workspaces (`release_workspace_create`, `release_check`, `release_publish`).
+
+## 5. Standing approvals
+
+**Go ahead without asking**
+- Read anything: server state, logs, repositories, records, workspaces.
+- Create, use and retire `eng-*` workspaces; run `lean_check`, `lean_verify`, `lake`, `beam`, `lab` in them.
+- Branch, commit and open PRs on this repository for engineering work.
+- Open, comment on and close `engineering` and `owner-action` issues (§8).
+- Run `ops_e2e`, `ops_health`, `ops_status`, `ops_backup_drill`, and read-only `ops_reconcile`.
+- Deploy a commit that is **merged to `main`** with `ops_deploy` (full SHA; e2e follows), after checking no other operation is running. *(proposed)*
+- Merge your own engineering PR once CI passes, if it changes only server or infrastructure code and no research-tool behaviour. *(proposed)*
+- Retire workspaces that are finished infrastructure tests (`e2e-*`, `eng-*`, regression probes) and pinned to a superseded build; files are kept under `.retired`. *(proposed)*
+
+**Ask first**
+- Anything that changes how research tools behave for investigators (signatures, gates, defaults, what is refused). Propose it; don't merge it.
+- Merging anything that isn't an engineering PR you wrote: design, judgment or research content (e.g. `COMMISSIONS/README.md`, specialist definitions, phase guidance, `Audit.lean`).
+- Adopting a release, moving `active_release` or `ordinary_build`, tagging Cascade.
+- Unmerged or rollback deploys; anything that needs SSH.
+- Issuing, revoking or widening tokens or connection grants.
+- Touching the real case bank beyond reading. Never draw genuine families to test; use the synthetic path.
+- Retiring a workspace someone else made for research, or one tied to a commission.
+- Anything that changes the server plan or spending (RAM, CPU, provider).
+
+**Never**, whatever this file says: type passwords, keys or tokens into anything on the Owner's behalf; weaken the sandbox, audit logging or backup sealing; flag the repositories' public visibility.
+
+## 6. What "done" means
+
+1. Merged to `main` (or the PR is open and handed to the Owner, where §5 says ask).
+2. Deployed with `ops_deploy`, and the operation is `ok` in `ops_status`.
+3. e2e passed after the deploy, and any test you added runs in it.
+4. If it touched a service that holds data: `ops_backup_drill` still passes.
+5. If it touched Lean or builds: proved in a real workspace on the ordinary build (`lean_check` admits a clean module and refuses a `sorry` one; `lean_verify` where the replay matters).
+6. Anything left for the Owner, or left undone, is an open issue (§8). Nothing is left only in a chat transcript.
+
+Unit suites run without a server: `python3 CascadeServer/research/*_test.py`, `CascadeServer/tests/*_test.py` (with the gateway's requirements installed), `library_service_test.py`.
+
+## 7. Known traps
+
+- **One deployer at a time.** A deploy is refused while another deploy or e2e runs, and vice versa.
+- **Full commit SHAs only.** A short SHA fails with exit 128.
+- **Run e2e after every deploy.** A skipped e2e once left Lean checks broken for ten minutes.
+- **Steps 60 and 67 restart the gateway**, which drops connections and kills running jobs. Don't deploy them during someone's long check.
+- **The 6 GiB job limit is close.** `lake check` in a workspace peaked at ~5.9 GiB and `release_check` at ~5 GiB. `--paranoid` and native checks are ops jobs, never research jobs.
+- **Lean 4.36 rejects duplicate JSON object keys** (4.35 kept the last); the Lab reports such input as `file_rejected`.
+- **Workspaces pin their build at creation.** Don't extend a workspace whose `current_build` is false, or port its files; report them for the migration assistant.
+- **Token listings:** OAuth tokens expire hourly and show as `EXPIRED`. Only `live` ones count.
+- **Merges through the Mac's `gh` appear under the Owner's name.** Check a PR's branch and title before merging.
+- **Hooks and agents load only on `main`-based branches.** A session on a stale branch gets no stop hook and no specialists.
+- **One server name everywhere:** `Cascade_Lab` (tools `mcp__Cascade_Lab__*`).
+
+## 8. How engineering needs stay live
+
+There is no handoff file, and none should be created. A hand-kept status document goes stale the hour after it's written. Each kind of information has a home that keeps itself current or closes when it's done:
+
+| What | Where it lives | Why it stays fresh |
+| --- | --- | --- |
+| What's deployed, healthy, running | the server: `lab_status`, `ops_status`, `ops_health`, `ops_deploy_log` | it *is* the state |
+| What's in flight | open PRs, with a description saying what, why and how to verify | closes when merged |
+| Work that needs doing | GitHub issues labelled **`engineering`** | closes when done |
+| Anything waiting on the Owner (a decision, a token to revoke, an SSH-only step) | GitHub issues labelled **`owner-action`**, one per item, with explicit numbered steps when he has to act himself | closes when handled; he can clear them in one pass |
+| An open release move | `cascade.transition` in `VERSIONS.json` | the block is deleted when its list is empty |
+| Why something was built a certain way | the PR description and commit message; design proposals under `CascadeServer/proposals/` | attached to the change itself |
+| What stays true (architecture, rules, traps) | this file and `OPERATIONS.md` | changes only when the system does |
+
+`scripts/eng-state.sh` reads all the live rows in one pass. When you end a session: anything unfinished or waiting becomes an issue, and anything you learned that stays true goes into this file or `OPERATIONS.md`. Deliver write-ups to the Owner as plain Markdown files.
+
+## 9. Starting a session (for the Owner to paste)
+
+```
+You're doing engineering on Cascade's infrastructure this session.
+Read ENGINEERING.md in Cascade-Development-Environment and follow §1.
+Task: <task>.
+```
