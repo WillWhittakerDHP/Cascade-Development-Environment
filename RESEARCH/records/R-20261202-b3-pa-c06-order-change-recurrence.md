@@ -3,7 +3,7 @@ id = "R-20261202-b3-pa-c06-order-change-recurrence"
 kind = "obligation"
 status = "open"
 targets = ["Book III"]
-sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-C06"]
+sources = ["Book III pre-Phase-A OPPORTUNITIES_AND_OBLIGATIONS.md (sha256 7cfe5b1c…100a; supplied by the Owner, CL04_Register_Sources.zip, 2026-12-02), entry PA-C06", "B3-A10 Phase A return, branch research/b3-a10-histories-work from base a55503a78af2507dab09d974972ab513afb0ce70, COMMISSIONS/B3-A10/histories (provisional, on N-r2; pinned in the return PR)"]
 aliases = ["BookIII:PA-C06"]
 requires = ["R-20261202-b3-pa-a04-same-subject-another-time", "R-20261202-b3-pa-c03-temporal-scope-instant-side"]
 +++
@@ -20,3 +20,7 @@ requires = ["R-20261202-b3-pa-a04-same-subject-another-time", "R-20261202-b3-pa-
 **Source IDs (as given).** Gen 9 queue: 39, 41; Gen 9 intake: M, O; Book III crosswalk: Q39, Q41, N-F3, E-G3-47; Gen 9 coverage row (repealed): B2-R33; Gen 9 coverage row named but not supplied: B1-R34
 
 Evidence: the source's 'Evidence and scope' list for this row (Lean anchors, generality labels, reported results) is not copied; read it in the original identified above. Not a new result.
+
+## B3-A10 return, December 2, 2026 (provisional, on N-r2)
+
+Return versus recurrence, potentials and class return: `periodic_of_return`, `return_without_repetition`, `class_return_without_repetition`, `no_return_of_strict`, `wear_and_switch` ([Runs.lean](../../COMMISSIONS/B3-A10/histories/Runs.lean)). The transferred `Accounts` results (`ordered_records_do_not_give_change`-type statements and `different_changes_same_later`) now compile on N-r2 ([TransferAccounts.lean](../../COMMISSIONS/B3-A10/histories/TransferAccounts.lean)). See the [return account](../../COMMISSIONS/B3-A10/histories/README.md) and its [critique](../../COMMISSIONS/B3-A10/histories/CRITIC.md). Nothing is adopted; the parent question stays open at its full breadth.
