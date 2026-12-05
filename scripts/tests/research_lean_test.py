@@ -93,6 +93,16 @@ class ResearchCheck(unittest.TestCase):
         result = r.plan(self.repo, self.base)
         self.assertEqual(result["targets"], [self.root + "Helper.lean", self.root + "Main.lean"])
 
+    def test_research_directory_lean_is_current_research(self):
+        # RESEARCH/ Lean outside a commission (4 Dec: SecondAssemblyRecovery) is checked against the active release,
+        # not refused for want of a foundation; other top-level Lean still is.
+        p = "RESEARCH/Recovery/Cells.lean"
+        self.write(p, "import Cascade.Reference\ntheorem cells : True := True.intro\n")
+        self.assertIn(p, r.plan(self.repo, self.base)["targets"])
+        self.assertTrue(r.current_research(p))
+        self.assertFalse(r.current_research("RESEARCH/tests/Probe.lean"))
+        self.assertFalse(r.current_research("COMMISSIONS/B2-A01/x.lean"))
+
     def test_deleted_helper_still_selects_importer(self):
         (self.repo / (self.root + "Helper.lean")).unlink()
         p = r.plan(self.repo, self.base)

@@ -105,7 +105,10 @@ def selected_source(repo, name=None, historical=None, full=False):
 
 
 def current_research(path):
-    return bool(re.match(r"^COMMISSIONS/B3-A\d+/.*\.lean$", path)) and not path.startswith(HISTORICAL)
+    """Checked against the active release automatically: Book III commission Lean, and research Lean filed under
+    RESEARCH/ outside any commission (e.g. retrospective recoveries). Everything else needs --foundation."""
+    return (bool(re.match(r"^(COMMISSIONS/B3-A\d+|RESEARCH)/.*\.lean$", path))
+            and not path.startswith(HISTORICAL) and not path.startswith("RESEARCH/tests/"))
 
 
 def import_names(text):
