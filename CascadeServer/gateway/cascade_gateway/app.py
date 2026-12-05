@@ -182,8 +182,13 @@ async def op_python(workspace: str, script: str, args: list[str] | None = None, 
 
 async def op_lake(workspace: str, args: list[str], timeout: int = 3600):
     C.require(me(), "lean")
-    if not args or args[0] not in ("build", "env", "query", "lean", "check-build", "print-paths"):
-        raise C.GatewayError("lake subcommands: build, env, query, lean, check-build")
+    if not args or args[0] not in ("build", "env", "query", "lean", "check-build", "print-paths", "check"):
+        raise C.GatewayError("lake subcommands: build, env, query, lean, check-build, check")
+    if args[0] == "check" and list(args) != ["check"]:
+        # The standard check only: --paranoid needs more memory than a job has (ops_native_check runs the kernels one
+        # at a time), --inadvisably-no-sandbox drops Lake's own sandbox, --from-export checks a file, not the project.
+        raise C.GatewayError("lake check takes no options here (standard check: Lean's kernel and the axiom audit "
+                             "over the workspace's project; the per-kernel check is ops_native_check)")
     rec, out, err = await C.run_job(workspace, "lake", list(args), timeout=min(timeout, 3600))
     return C.stamp_currency(workspace, {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-8000:]})
 
@@ -518,7 +523,9 @@ async def python_script(workspace: str, script: str, args: list[str] | None = No
 
 @mcp.tool()
 async def lake(workspace: str, args: list[str], timeout: int = 3600) -> dict:
-    """Run Lake in the workspace's own copy-on-write foundation project (build, env, query, lean, check-build)."""
+    """Run Lake in the workspace's own copy-on-write foundation project (build, env, query, lean, check-build, check).
+    `check` is Lake's standard native check of the project (build, export, replay through Lean's kernel, and the
+    axiom audit), inside Lake's own sandbox nested in the job's; no options. Tens of minutes."""
     return await op_lake(workspace, args, timeout)
 
 
