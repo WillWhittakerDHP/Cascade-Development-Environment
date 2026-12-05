@@ -899,6 +899,15 @@ class Receipts(unittest.TestCase):
         self.assertEqual(r["overall"], "fail")
         self.assertEqual(len(r["instruments"]["oracle"]["tested_digest"]), 64)
 
+    def test_only_example_subtests_speak_for_an_instrument(self):   # a 1.5.0 pre-merge regression
+        class Fake(unittest.TestCase):
+            def test_shape(self):
+                with self.subTest(instrument="nchecks"):
+                    pass
+        r = ReceiptResult(open(os.devnull, "w"), True, 0)
+        unittest.defaultTestLoader.loadTestsFromTestCase(Fake).run(r)
+        self.assertTrue(all(inst is None for _, inst, _, _ in r.records), r.records)
+
     def test_receipt_requires_lean(self):
         p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tests" / "run_tests.py"), "--receipt", "-",
                             "--only", "history"], capture_output=True, text=True)
@@ -2161,7 +2170,9 @@ class ReceiptResult(unittest.TextTestResult):
         sub = getattr(test, "test_case", None)
         base = sub if sub is not None else test
         tid = ".".join(base.id().split(".")[-2:])
-        inst = test.params.get("instrument") if sub is not None and hasattr(test, "params") else None
+        # Only the index examples' subTests speak for an instrument; other subTests (index-shape checks keyed by
+        # instrument) are checks of the index, kept with the shared tests.
+        inst = test.params.get("instrument") if sub is not None and tid == EXAMPLES_TEST else None
         return tid, inst
 
     def _rec(self, test, outcome, detail=""):
