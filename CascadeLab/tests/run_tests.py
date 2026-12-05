@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -26,6 +27,11 @@ LEAN = "--lean" in sys.argv
 if LEAN:
     sys.argv.remove("--lean")
 ONLY = None                                      # `--only ID,ID`: just these instruments (CascadeLab 1.3.0)
+RECEIPT = None                                   # `--receipt PATH|-`: write a self-test receipt (CascadeLab 1.4.0)
+if "--receipt" in sys.argv:
+    i = sys.argv.index("--receipt")
+    RECEIPT = sys.argv[i + 1] if i + 1 < len(sys.argv) else "-"
+    del sys.argv[i:i + 2]
 if "--only" in sys.argv:
     i = sys.argv.index("--only")
     ONLY = [x for x in sys.argv[i + 1].split(",") if x] if i + 1 < len(sys.argv) else []
@@ -770,6 +776,112 @@ class LabSource(unittest.TestCase):
                     p = subprocess.run(c["example"], shell=True, cwd=cwd, capture_output=True, text=True, env=e)
                     self.assertEqual(p.returncode, 0, (c["id"], p.stdout[-500:], p.stderr[-500:]))
                     self.assertIn(c["expect"], p.stdout, (c["id"], p.stdout[-500:], p.stderr[-500:]))
+
+
+class Receipts(unittest.TestCase):
+    """CascadeLab 1.4.0 (CE-02 step 2): tested digests, release-rule outcomes, freshness from receipts only."""
+
+    def lab_copy(self, td):
+        dst = Path(td) / "lab"
+        shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns("work", "__pycache__", "INPUTS", "receipts"))
+        return dst
+
+    def test_digest_covers_own_files_and_imported_shared_code_only(self):
+        from cascadelab import receipts as R
+        from cascadelab.registry import CAPABILITIES
+        cap = {c["id"]: c for c in CAPABILITIES}
+        files = R.closure(cap["book1-diff"]["files"])
+        for f in ("cascadelab/book1/oracle.py", "cascadelab/native.py", "cascadelab/env.py", "cascadelab/cli.py"):
+            self.assertIn(f, files)                      # transitive and shared entry code
+        self.assertNotIn("cascadelab/bank/workflow.py", files)   # cli.py's lazy imports are not followed
+        with tempfile.TemporaryDirectory() as td:
+            lab = self.lab_copy(td)
+            before = {i: R.tested_digest(c, lab)["digest"] for i, c in cap.items()}
+            (lab / "cascadelab/book1/oracle.py").write_text((lab / "cascadelab/book1/oracle.py").read_text() + "\n# edit\n")
+            after = {i: R.tested_digest(c, lab)["digest"] for i, c in cap.items()}
+            changed = {i for i in cap if before[i] != after[i]}
+            self.assertIn("oracle", changed); self.assertIn("book1-diff", changed); self.assertIn("gen", changed)
+            self.assertNotIn("history", changed); self.assertNotIn("bank-sealed", changed)
+            (lab / "cascadelab/env.py").write_text((lab / "cascadelab/env.py").read_text() + "\n# shared edit\n")
+            again = {i: R.tested_digest(c, lab)["digest"] for i, c in cap.items()}
+            for i in ("ask", "dir", "bank-gen9", "verify-n"):            # every instrument importing env.py
+                self.assertNotEqual(after[i], again[i], i)
+            self.assertEqual(after["history"], again["history"])        # history imports no shared module
+
+    def test_skip_grounds_and_combination(self):
+        from cascadelab import receipts as R
+        self.assertEqual(R.classify_skip(N_BOUND), "skip")
+        self.assertEqual(R.classify_skip("Lean/N unavailable: UNPERFORMED"), "fail")   # unable to run is a failure
+        self.assertEqual(R.combine(["pass", "skip"]), "pass")
+        self.assertEqual(R.combine(["pass", "fail", "skip"]), "fail")
+        self.assertEqual(R.combine(["skip"]), "skip")
+
+    def receipt(self, d, build, outcome, inst="oracle", digest=None, foundation_id="1.0.1", t="2026-12-05T10:00:00Z"):
+        from cascadelab import receipts as R
+        from cascadelab.registry import CAPABILITIES
+        cap = {c["id"]: c for c in CAPABILITIES}
+        r = {"schema": R.SCHEMA, "created_at": t, "lab": "test",
+             "build": {"registered": build, "exact": None, "foundation": foundation_id},
+             "instruments": {inst: {"outcome": outcome, "tested_digest": digest or R.tested_digest(cap[inst])["digest"]}}}
+        p = Path(d) / f"{build}-{inst}-{t.replace(':', '')}.json"
+        p.write_text(json.dumps(r))
+        return p
+
+    def state(self, d, inst="oracle"):
+        from cascadelab import receipts as R
+        from cascadelab.registry import CAPABILITIES
+        return R.freshness(CAPABILITIES, [inst], [d])["instruments"][inst]
+
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
+    def test_freshness_states_latest_wins_and_digest_bound(self):
+        from cascadelab import receipts as R
+        active = R.active_build()[0]
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.state(d)["execution"], "unchecked")
+            self.receipt(d, active, "pass", t="2026-12-05T10:00:00Z")
+            self.assertEqual(self.state(d)["execution"], "current")
+            self.receipt(d, active, "fail", t="2026-12-05T11:00:00Z")            # a later failure overrides
+            self.assertEqual(self.state(d)["execution"], "incompatible")
+            self.receipt(d, active, "pass", t="2026-12-05T12:00:00Z")
+            self.assertEqual(self.state(d)["execution"], "current")
+        with tempfile.TemporaryDirectory() as d:                               # another source: unchecked
+            self.receipt(d, active, "pass", digest="0" * 64)
+            self.assertEqual(self.state(d)["execution"], "unchecked")
+        with tempfile.TemporaryDirectory() as d:                               # only skipped on the active build
+            self.receipt(d, active, "skip")
+            self.assertEqual(self.state(d)["execution"], "unchecked")
+
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
+    def test_historical_needs_an_earlier_pass_and_a_declared_pin(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.receipt(d, "N+lean4.35.0", "pass", inst="cl03-traces", foundation_id="N")
+            self.assertEqual(self.state(d, "cl03-traces")["execution"], "historical")
+            self.receipt(d, "N+lean4.35.0", "pass", inst="oracle", foundation_id="N")   # no pin: not historical
+            self.assertEqual(self.state(d, "oracle")["execution"], "unchecked")
+            self.receipt(d, "N+lean4.35.0", "fail", inst="cl03-traces", foundation_id="N", t="2026-12-06T00:00:00Z")
+            self.assertEqual(self.state(d, "cl03-traces")["execution"], "unchecked")  # the latest there failed
+
+    def test_receipt_rolls_tests_up_per_instrument(self):
+        from cascadelab import receipts as R
+        from cascadelab.registry import CAPABILITIES
+        recs = [("LabSource.test_registry_examples_run", "oracle", "pass", ""),
+                ("OracleSemantics.test_cap_is_resource_not_answer", None, "pass", ""),
+                ("LabSource.test_registry_examples_run", "history", "pass", ""),
+                ("History.test_listed_encoding_shape", None, "fail", "boom"),
+                ("LabSource.test_registry_examples_run", "cl03-traces", "skip", N_BOUND),
+                ("Receipts.test_skip_grounds_and_combination", None, "pass", "")]
+        r = R.build_receipt(recs, CAPABILITIES, only=["oracle", "history", "cl03-traces"])
+        self.assertEqual(r["instruments"]["oracle"]["outcome"], "pass")
+        self.assertEqual(r["instruments"]["history"]["outcome"], "fail")
+        self.assertEqual(r["instruments"]["cl03-traces"]["outcome"], "skip")
+        self.assertEqual(r["shared_tests"]["outcome"], "pass")
+        self.assertEqual(r["overall"], "fail")
+        self.assertEqual(len(r["instruments"]["oracle"]["tested_digest"]), 64)
+
+    def test_receipt_requires_lean(self):
+        p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tests" / "run_tests.py"), "--receipt", "-",
+                            "--only", "history"], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 4, p.stdout[-400:])
 
 
 class FoundationSelection(unittest.TestCase):
@@ -2004,6 +2116,56 @@ class CL02CritiqueLean(unittest.TestCase):
         self.assertEqual(out["validation"]["status"], "agree")
 
 
+EXAMPLES_TEST = "LabSource.test_registry_examples_run"
+
+
+class ReceiptResult(unittest.TextTestResult):
+    """Keeps every test's (and every example subTest's) outcome under release rule 1 for the receipt."""
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.records = []
+
+    @staticmethod
+    def _key(test):
+        sub = getattr(test, "test_case", None)
+        base = sub if sub is not None else test
+        tid = ".".join(base.id().split(".")[-2:])
+        inst = test.params.get("instrument") if sub is not None and hasattr(test, "params") else None
+        return tid, inst
+
+    def _rec(self, test, outcome, detail=""):
+        tid, inst = self._key(test)
+        if tid == EXAMPLES_TEST and inst is None:
+            return                                   # the examples test itself: its subtests are the verdicts
+        self.records.append((tid, inst, outcome, detail))
+
+    def addSuccess(self, test):
+        super().addSuccess(test); self._rec(test, "pass")
+
+    def addFailure(self, test, err):
+        super().addFailure(test, err); self._rec(test, "fail", self._exc_info_to_string(err, test))
+
+    def addError(self, test, err):
+        super().addError(test, err); self._rec(test, "fail", self._exc_info_to_string(err, test))
+
+    def addSkip(self, test, reason):
+        from cascadelab.receipts import classify_skip
+        super().addSkip(test, reason); self._rec(test, classify_skip(reason), reason)
+
+    def addExpectedFailure(self, test, err):
+        super().addExpectedFailure(test, err); self._rec(test, "pass")
+
+    def addUnexpectedSuccess(self, test):
+        super().addUnexpectedSuccess(test); self._rec(test, "fail", "unexpected success")
+
+    def addSubTest(self, test, subtest, err):
+        super().addSubTest(test, subtest, err)
+        if err is None:
+            self._rec(subtest, "pass")
+        else:
+            self._rec(subtest, "fail", self._exc_info_to_string(err, test))
+
+
 def selected_suite(ids):
     """The example subtests of the named instruments and the tests the index maps to them."""
     from cascadelab.registry import CAPABILITIES
@@ -2031,8 +2193,30 @@ if __name__ == "__main__":
     c = foundation.current()
     print(f"Foundation: {c['id']} ({c['selected_by']}); archive {c['archive_sha256'][:16]}…")
     print(f"Lean-backed tests: {'ENABLED' if lean_ready() else 'SKIPPED (unperformed) — run with --lean'}")
+    if RECEIPT is not None and not LEAN:
+        print("--receipt needs --lean: a receipt records a release-rule verdict, and Lean tests left unperformed "
+              "would make every Lean-backed instrument fail")
+        sys.exit(4)
+    started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     if ONLY is not None:
         print(f"Instruments: {', '.join(ONLY)} (targeted run)")
-        r = unittest.TextTestRunner(verbosity=1).run(selected_suite(ONLY))
-        sys.exit(0 if r.wasSuccessful() else 1)
-    unittest.main(verbosity=1)
+        suite = selected_suite(ONLY)
+    elif len(sys.argv) > 1:                          # test names, as unittest.main accepted (Class or Class.method)
+        suite = unittest.defaultTestLoader.loadTestsFromNames(sys.argv[1:], sys.modules[__name__])
+    else:
+        suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
+    r = unittest.TextTestRunner(verbosity=1, resultclass=ReceiptResult).run(suite)
+    if RECEIPT is not None:
+        from cascadelab import receipts
+        from cascadelab.registry import CAPABILITIES
+        rc = receipts.build_receipt(r.records, CAPABILITIES, only=ONLY, started=started,
+                                    command="cascadelab selftest --lean" + (" " + " ".join(ONLY) if ONLY else ""))
+        if RECEIPT == "-":
+            print(json.dumps(rc, indent=1, ensure_ascii=False))
+        else:
+            path = receipts.write(rc, None if RECEIPT == "default" else RECEIPT)
+            print(f"Receipt: {path}")
+        print("Outcomes: " + json.dumps({i: x["outcome"] for i, x in rc["instruments"].items()}
+                                        | {"(shared tests)": rc["shared_tests"]["outcome"]}))
+        sys.exit(0 if rc["overall"] == "pass" and r.wasSuccessful() else 1)
+    sys.exit(0 if r.wasSuccessful() else 1)

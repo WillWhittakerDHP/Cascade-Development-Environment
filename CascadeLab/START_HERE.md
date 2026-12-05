@@ -1,4 +1,4 @@
-# CascadeLab 1.3.0 — start here
+# CascadeLab 1.4.0 — start here
 
 Research instruments over an **exact Cascade foundation**: in the repository, the adopted Books I–II source
 recorded in `../VERSIONS.json` (its `cascade.active_release`; `bin/cascadelab status` names it); `bin/cascadelab --foundation N ...` selects original N for
@@ -38,6 +38,15 @@ Requires Python ≥ 3.10 (standard library only). Never write into `INPUTS/` or 
 that reads the foundation extracts and verifies its scratch copy (1.3.0). Run `lab selftest --lean` there, or
 `lab selftest --lean ID` for one instrument (ids are in `CAPABILITIES.md`). The `lab` tool runs from the
 repository root, so paths start `CascadeLab/…`; the index's examples are written that way.
+
+**Is an instrument fresh?** `lab freshness [ID]` (1.4.0) answers from receipts, never from the index: `current`
+(the latest receipt for this exact source on the active build passed), `unchecked` (none for this source there),
+`incompatible` (the latest failed) or `historical` (passed on an earlier build, and the entry is pinned to that
+foundation). A receipt is written by `lab selftest --lean --receipt` into `CascadeLab/receipts/<build>/`; it
+records the build, Lean/Mathlib/Python and dependency versions, and each instrument's outcome under release rule 1
+(pass · skip on recorded inapplicable grounds · fail) with a digest of the source it tested: the instrument's own
+files and the Lab code they import. Edit an instrument, or shared code it imports, and it is unchecked until a new
+receipt covers the new source. Receipts travel with the Lab pull request that made them.
 
 ## 2. Find the instrument
 

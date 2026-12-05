@@ -67,6 +67,7 @@ jobs:
           path: |
             ${{ runner.temp }}/cascade/lab-work/VERIFY_REPORT.json
             ${{ runner.temp }}/cascade/lab-work/logs/
+            ${{ runner.temp }}/cascade/lab-work/receipts/
           if-no-files-found: warn
       - name: Publish the verification summary as a check run (readable without Actions-log access)
         if: always()
