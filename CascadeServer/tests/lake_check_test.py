@@ -33,4 +33,8 @@ for bad in (["check", "--paranoid"], ["check", "--inadvisably-no-sandbox"], ["ch
 src = (REPO / "CascadeServer/sbin/cascade-job").read_text()
 check(src.count('"--dir", "/root", "--dir", "/run/user"') == 2,
       "both job sandboxes (research and release) create /root and /run/user for Lake's nested sandbox")
+check(src.count('str(SANDBOX_CODE / "gitconfig"), "/etc/gitconfig"') == 2
+      and "directory = *" in (REPO / "CascadeServer/sandbox/gitconfig").read_text()
+      and 'sandbox/gitconfig' in (REPO / "CascadeServer/deploy/60-services.sh").read_text(),
+      "both job sandboxes see a system gitconfig trusting the shared checkouts (lake check clears the environment)")
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)
