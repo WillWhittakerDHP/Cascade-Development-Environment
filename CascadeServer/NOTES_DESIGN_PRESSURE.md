@@ -365,6 +365,12 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - **Observed:** another agent's step 67 restarted the gateway mid-e2e (12:55). e2e always exited 0.
 - **Remedy:** exit status fixed in #128. **Lock: #133** (e2e holds the deploy lock for its whole run; apply.sh refuses meanwhile and says why).
 
+**P-11. Several connections deploy through `ops_deploy`, with no named owner.** [V] TIME
+- 4 Dec, 19:46-21:25 UTC: `oauth:Claude`, `oauth:ChatGPT` and `lead-engineer-4` all deployed. The lock serializes them and the log names each, so nothing collided, but nothing stops one connection deploying in the middle of another's multi-step move. Procedural remedy first: one named deployer while a move is in flight; a server-side hold only if this recurs.
+
+**S-8. Three non-expiring tokens are still live.** [V] TIME
+- `tokens.json`, 5 Dec 00:50 UTC: 5 live tokens, not the 34 `cascade-admin token list` appeared to show (it listed expired OAuth access tokens as if active; #164 marks expiry). Never expiring: `t9cb170cd` (e2e's old token; its secret appeared in `ps`, S-7), `tefd86aac` (pasted in chat), `t502efb4e` (the cloud environment's). Revoking the first two is the Owner's call.
+
 **S-9. A claude.ai reconnect silently drops `ops`.** [V] TIME (not a server bug)
 - **Timeline (4 Dec, UTC; `oauth.json`, sudo journal, gateway access log):** 19:45:06 `connect-code --ops`; 19:45:37 Claude approves with it (grant with `ops`); 19:46 that connection deploys `2679fb2`. 19:52:35 a plain `connect-code` (no `--ops`), from a non-TTY admin session; 19:52:42 Claude approves again from the Owner's browser: a new grant without `ops`. claude.ai keeps one grant per connector per account, so every claude.ai chat switched to it. 00:19 (5 Dec) that grant refreshed, still without `ops`. The 19:45 `ops` grant is still valid on the server; no client holds it.
 - **Refresh is fine:** ChatGPT's `ops` grant refreshed at 00:03 and kept `ops`; `ops_test` covers refresh, re-approval and narrowing.
@@ -395,3 +401,4 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - 2026-12-04 12:50–13:20 UTC. Deployed e3af23a; e2e collision with the Lessons agent (E-1); reconcile 197 → 267/277 with #130; ctorIdx lookalike controls (V-6).
 - 2026-12-04 13:35–16:45 UTC. Fourth lead-engineer session. Parallel session observed (P-10); e2e token on argv (S-7). Measured `lake check` and `--paranoid` on the server (V-7); nested bwrap works in jobs (V-4 refuted). Item 0: #133 (ops through the gateway, E-1 lock), #136 (release workspaces); Mac/Drive inventory (M-1).
 - 2026-12-05 ~00:40–01:20 UTC. Fifth lead-engineer session: S-9 (ops lost on a claude.ai reconnect: traced, documented, `how_to_refresh` fixed; `token list` marks expired tokens).
+- 2026-12-05 ~00:50–01:45 UTC. Fifth session: backup drill all ok; deployed d9c04eb, e2e 47/47 on a 1.0.1 pair; P-11, S-8 (corrected); #165 (RESEARCH/ Lean), #167 (per-kernel check).
