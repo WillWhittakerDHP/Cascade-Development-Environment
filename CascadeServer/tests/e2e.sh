@@ -14,6 +14,14 @@ grep -q '^cgw_' $TOKF 2>/dev/null || cascade-admin token create e2e-test researc
 HD=$(mktemp -d); chmod 700 "$HD"; trap 'rm -rf "$HD"' EXIT
 hf() { printf 'Authorization: Bearer %s\n' "$2" > "$HD/$1"; echo "$HD/$1"; }
 TH=$(hf main "$(cat $TOKF)"); pass=0; fail=0
+# The stored token can be revoked (5 Dec: the Owner revoked t9cb170cd, and 22 checks failed with 401). If it no longer
+# authenticates, make a fresh one; the new secret never reaches argv or the log.
+if [ "$(curl -s -o /dev/null -w '%{http_code}' -H @"$TH" -H 'Content-Type: application/json' -X POST $U/api/v1/status -d '{}')" = 401 ]; then
+  echo "e2e: the stored e2e token no longer authenticates; making a fresh one"
+  cascade-admin token create e2e-test research,bank | grep '^cgw_' > $TOKF; chmod 600 $TOKF
+  TH=$(hf main "$(cat $TOKF)")
+  [ "$(curl -s -o /dev/null -w '%{http_code}' -H @"$TH" -H 'Content-Type: application/json' -X POST $U/api/v1/status -d '{}')" = 200 ] || { echo "e2e: fresh token refused" >&2; exit 4; }
+fi
 api() { curl -sS -m 3600 -H @"$TH" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
 ok() { if [ "$1" = 0 ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2 ${3:-}"; fi; }
 jqok() { python3 -I -c "import json,sys;d=json.load(sys.stdin);sys.exit(0 if ($1) else 1)"; }
