@@ -9,7 +9,7 @@ This file holds what stays true. It never holds current state; current state is 
 ## 1. Session start
 
 1. Run `scripts/eng-state.sh`. It reads the deployed commit, builds, scopes, recent operations, open PRs, open `owner-action` and `engineering` issues, and any open release transition, live from the server, GitHub and `VERSIONS.json`. Where a source isn't reachable from your session it says so; get that piece over MCP instead (`lab_status`, `ops_status`, `ops_deploy_log`).
-2. Check your scopes in that output (or `lab_status`). Without `ops` you cannot deploy or see operations; see §4 before asking the Owner for anything.
+2. Check your scopes in that output (or `lab_status`). Without the Cascade Ops tools you cannot deploy or see operations; see §4.
 3. Check for a running operation before you plan anything that deploys or runs e2e. Other agents (ChatGPT, library and lessons sessions) deploy too.
 4. Then do the task you were given. If it crosses into an Owner decision (§5), ask once, with a recommendation.
 
@@ -44,13 +44,11 @@ This file holds what stays true. It never holds current state; current state is 
 
 ## 4. Access
 
-- **Normal route:** the Cascade Lab MCP connector, or REST with a token. Deploys go through `ops_deploy`, never SSH.
-- **`ops` scope** covers `ops_deploy`, `ops_e2e`, `ops_status`, `ops_health`, `ops_deploy_log`, `ops_reconcile`, `ops_backup_drill`, `ops_native_check`, `ops_connect_code`. The OAuth approval page never offers it. It comes only from the server:
-  - a connect code with `--ops` (from `cascade-admin connect-code --ops`, or `ops_connect_code(ops=true)` from a connection that already has `ops`), used to approve a claude.ai or ChatGPT connection, **or**
-  - `cascade-admin token create NAME ops` for a static token.
-- **Owner's rule: one fresh `ops` token per engineering session, granted only with his approval.** No research or other worker gets `ops` without it. Until the request-and-approve flow exists (#193), the Owner issues the token himself; keep it out of the transcript, and at the end of the session open an `owner-action` issue to revoke it. If you need `ops` and the Owner isn't available, you're blocked: say so and stop.
-- `scripts/eng-state.sh` finds the token in `$CASCADE_LAB_TOKEN`, the file named by `$CASCADE_LAB_TOKEN_FILE`, or a file with "token" in its name in `~/cascade-eng/` (or a staged copy of that folder).
-- **Trap:** claude.ai holds one grant per connector per account, shared by every chat. Reconnecting with an ordinary code silently drops `ops` for all of them. To refresh a stale tool list, **start a new session; don't reconnect.**
+- **Normal route:** the Cascade Lab MCP connector for research tools, and the **Cascade Ops** connector (`https://api.cascadelab.dev/ops/mcp`) for `ops`. Deploys go through `ops_deploy`, never SSH.
+- **`ops` comes from the Cascade Ops connector, approved per action.** It lists `ops_deploy`, `ops_e2e`, `ops_status`, `ops_health`, `ops_deploy_log`, `ops_reconcile`, `ops_backup_drill` and `ops_native_check`, and its grant is `ops` only. The Owner has set its tool permissions in claude.ai: status, health, deploy log and e2e run freely; `ops_deploy`, `ops_native_check`, `ops_reconcile` and `ops_backup_drill` each wait for his Allow, which he can give from his phone. So there's no token to request or revoke: turn the connector on in your session and work. If an approval goes unanswered, the action doesn't happen; say what you were waiting on and carry on with the rest. Never ask him to switch those tools to Always allow.
+- **No Cascade Ops tools in your session?** It's switched off for that chat, or the session started before it was added. Ask the Owner to switch it on, then start a new session. Research sessions keep it off.
+- **Other routes,** for ChatGPT, command-line sessions or break-glass only: `cascade-admin token create NAME ops` (a static token: keep it out of the transcript, open an `owner-action` issue to revoke it when done), or a `connect-code --ops` code (`ops_connect_code(ops=true)` on a Cascade Lab connection that has `ops`). `scripts/eng-state.sh` reads such a token from `$CASCADE_LAB_TOKEN`, the file named by `$CASCADE_LAB_TOKEN_FILE`, or a file with "token" in its name in `~/cascade-eng/`; without one it reports what it can and tells you to use `lab_status` and `ops_status` over MCP.
+- **Trap:** claude.ai holds one grant per connector per account, shared by every chat. Reconnecting Cascade Lab with an ordinary code drops any `ops` it had; that's why `ops` lives on its own connector. To refresh a stale tool list, **start a new session; don't reconnect.**
 - **SSH from the Owner's Mac** (`ssh cascade-lab`, as `cascadeadmin`) is break-glass only: unmerged or rollback deploys, steps 00/10, token revocation when the gateway is down.
 - Cloud sessions cannot reach Mathlib's cache hosts; GitHub release downloads work. Release and proof-repair builds run on the server in release workspaces (`release_workspace_create`, `release_check`, `release_publish`).
 

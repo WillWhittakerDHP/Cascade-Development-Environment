@@ -26,7 +26,10 @@ def token():
             cands += sorted(f for f in d.iterdir() if f.is_file() and "token" in f.name.lower())
     for f in cands:
         if f.is_file():
-            line = next((l.strip() for l in f.read_text().splitlines() if l.strip()), "")
+            # The file may be `cascade-admin token create`'s output pasted whole: "token id t…", the secret, a note.
+            # The secret is the one-word line; prefer one in the gateway's format.
+            words = [l.strip() for l in f.read_text().splitlines() if l.strip() and " " not in l.strip()]
+            line = next((w for w in words if w.startswith("cgw_")), words[0] if words else "")
             if line:
                 return line, str(f)
     return None, None
@@ -72,7 +75,7 @@ try:
                      "mem_available": (s.get("mem") or {}).get("MemAvailable"), "principal": s.get("principal"),
                      "scopes": scopes}
 except Exception as e:  # noqa: BLE001
-    notes.append(f"server: unavailable ({e}); use lab_status over MCP instead")
+    notes.append(f"server: unavailable ({e}); use lab_status (Cascade Lab) and ops_status (Cascade Ops) over MCP instead")
 else:
     out["server"]["token_from"] = token()[1]
 if "ops" in scopes:
@@ -87,14 +90,21 @@ if "ops" in scopes:
     except Exception as e:  # noqa: BLE001
         notes.append(f"ops_deploy_log: unavailable ({e})")
 elif scopes:
-    notes.append("token lacks `ops`: no ops_status / deploy log (ENGINEERING.md §3)")
+    notes.append("token lacks `ops`: no ops_status / deploy log here (ENGINEERING.md §4)")
 
 # GitHub
 try:
     main = gh(f"repos/{GH_REPO}/commits/main")["sha"]; out["main_head"] = main
     dep = (out.get("server") or {}).get("deployed_commit")
-    if dep:
-        out["deployed_is_main_head"] = dep == main
+    if dep and dep != main:
+        # Name what main has that the server doesn't; docs-only differences need no deploy.
+        cmp = gh(f"repos/{GH_REPO}/compare/{dep}...{main}")
+        files = sorted({f["filename"] for f in cmp.get("files", [])})
+        deployable = [f for f in files if not f.endswith(".md")]
+        out["undeployed_on_main"] = (f"{cmp.get('ahead_by')} commit(s); "
+                                     + (f"deployable files: {', '.join(deployable[:10])}" if deployable else "docs only, no deploy needed"))
+    elif dep:
+        out["undeployed_on_main"] = "none (server runs main's head)"
     out["open_prs"] = [f"#{p['number']} {p['title']} ({p['head']['ref']}, {p['user']['login']})"
                        for p in gh(f"repos/{GH_REPO}/pulls?state=open&per_page=50")]
     for label in ("owner-action", "engineering"):
