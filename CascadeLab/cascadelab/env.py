@@ -312,7 +312,7 @@ if __name__ == "__main__":
     print(json.dumps(status(), indent=1))
 
 
-MANIFEST_EXCLUDE = ("work/", "__pycache__", "MANIFEST.sha256", ".pyc", "receipts/")   # receipts are evidence, not Lab source
+MANIFEST_EXCLUDE = ("work/", "__pycache__", "MANIFEST.sha256", ".pyc", "receipts/", "contracts/")   # receipts and contract reviews are evidence, not Lab source
 
 
 def lab_files(root=None):

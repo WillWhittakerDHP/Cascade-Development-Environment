@@ -877,6 +877,77 @@ class Observability(unittest.TestCase):
                 self.assertEqual(rc, 4, (bad, out))
 
 
+class ContractReview(unittest.TestCase):
+    """CascadeLab 1.7.0 (CE-02 step 6): a release move with a changed cited module or declaration flags exactly the
+    instruments that cite it; a passing self-test never clears the flag; freshness shows both properties apart."""
+
+    def snaps(self):
+        from cascadelab import contracts as K
+        from cascadelab.registry import CAPABILITIES
+        fid = "1.0.1"
+        names = sorted({d for c in CAPABILITIES if not c["cites"].get("foundation") for d in c["cites"]["declarations"]})
+        decls = {n: {"typeHash": f"h-{n}", "module": n.rsplit(".", 1)[0], "type_refs": [], "value_refs": []} for n in names}
+        decls["Cascade.Helper.deep"] = {"typeHash": "h-deep", "module": "Cascade.Helper", "type_refs": [], "value_refs": []}
+        decls["Cascade.Language.sat"]["value_refs"] = ["Cascade.Helper.deep"]       # a cone dependency
+        mods = {m: "0" * 64 for c in CAPABILITIES for m in c["cites"]["modules"]}
+        mods["LEAN/Cascade/Helper.lean"] = "0" * 64
+        old = K.snapshot(CAPABILITIES, decls, mods, "OLD+lean", fid)
+        return K, CAPABILITIES, decls, mods, old, fid
+
+    def citing(self, caps, module=None, decl=None):
+        return {c["id"] for c in caps if not c["cites"].get("foundation")
+                and ((module and module in c["cites"]["modules"]) or (decl and decl in c["cites"]["declarations"]))}
+
+    def test_changed_cited_module_flags_exactly_its_instruments(self):
+        K, caps, decls, mods, old, fid = self.snaps()
+        m2 = dict(mods); m2["LEAN/Cascade/Semantics.lean"] = "1" * 64
+        r = K.compare(old, K.snapshot(caps, decls, m2, "NEW+lean", fid), caps)
+        flagged = {i for i, x in r["instruments"].items() if x["state"] == "review needed"}
+        self.assertEqual(flagged, self.citing(caps, module="LEAN/Cascade/Semantics.lean"))
+        self.assertTrue(flagged)                                                  # oracle, book1-diff
+
+    def test_fake_declaration_change_and_cone(self):
+        import copy
+        K, caps, decls, mods, old, fid = self.snaps()
+        d2 = copy.deepcopy(decls); d2["Cascade.Language.Question.verdict"]["typeHash"] = "changed"
+        r = K.compare(old, K.snapshot(caps, d2, mods, "NEW+lean", fid), caps)
+        flagged = {i for i, x in r["instruments"].items() if x["state"] == "review needed"}
+        self.assertEqual(flagged, self.citing(caps, decl="Cascade.Language.Question.verdict"))
+        d3 = copy.deepcopy(decls); d3["Cascade.Helper.deep"]["typeHash"] = "changed"   # only reachable through sat
+        r = K.compare(old, K.snapshot(caps, d3, mods, "NEW+lean", fid), caps)
+        flagged = {i for i, x in r["instruments"].items() if x["state"] == "review needed"}
+        self.assertEqual(flagged, self.citing(caps, decl="Cascade.Language.sat"))
+        m3 = dict(mods); m3["LEAN/Cascade/Helper.lean"] = "2" * 64                       # cone body only: advisory
+        r = K.compare(old, K.snapshot(caps, decls, m3, "NEW+lean", fid), caps)
+        self.assertFalse([i for i, x in r["instruments"].items() if x["state"] == "review needed"])
+        self.assertIn("LEAN/Cascade/Helper.lean", r["instruments"]["relational-enum"]["advisory_cone_modules_changed"])
+
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
+    def test_freshness_shows_execution_current_and_contract_review_needed(self):
+        from cascadelab import receipts as R
+        K, caps, decls, mods, old, fid = self.snaps()
+        active = R.active_build()[0]
+        m2 = dict(mods); m2["LEAN/Cascade/Semantics.lean"] = "1" * 64
+        review = K.compare(old, K.snapshot(caps, decls, m2, active, fid), caps)
+        with tempfile.TemporaryDirectory() as td:
+            K.review_path(review["old"], review["new"], td).write_text(json.dumps(review))
+            rec = {"schema": R.SCHEMA, "created_at": "2026-12-05T10:00:00Z", "lab": "t",
+                   "build": {"registered": active, "exact": None, "foundation": fid},
+                   "instruments": {"oracle": {"outcome": "pass", "tested_digest": R.tested_digest(
+                       next(c for c in caps if c["id"] == "oracle"))["digest"]}}}
+            (Path(td) / "r.json").write_text(json.dumps(rec))
+            st = K.states(caps, root=td, active=active)
+            row = R.freshness(caps, ["oracle"], [Path(td) / "r.json"], st)["instruments"]["oracle"]
+            self.assertEqual(row["execution"], "current")                 # the self-test passed …
+            self.assertEqual(row["contract"]["state"], "review needed")   # … and that clears nothing
+            self.assertIn("outstanding contract question", row["use"])
+            K.clear(review, "oracle", "meaning-unchanged", "transcription re-read against the new Semantics.lean", "test")
+            K.review_path(review["old"], review["new"], td).write_text(json.dumps(review))
+            self.assertEqual(K.states(caps, root=td, active=active)["oracle"]["state"], "clear (judged)")
+            with self.assertRaises(ValueError):
+                K.clear(review, "history", "meaning-unchanged", "x", "y")          # never flagged: nothing to clear
+
+
 class Receipts(unittest.TestCase):
     """CascadeLab 1.4.0 (CE-02 step 2): tested digests, release-rule outcomes, freshness from receipts only."""
 

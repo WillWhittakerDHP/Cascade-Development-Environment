@@ -1,5 +1,25 @@
 # CascadeLab changes
 
+## 1.7.0 — contract review at release moves (2026-12-05; commission CE-02 step 6)
+
+- `cascadelab contract-review snapshot [OUT]`: in a workspace on a build, records each instrument's cited
+  declarations with their typeHash and module, the transitive cone of Cascade declarations they reference (types and
+  values, from the directory's own reference tracing), and every native module's byte digest.
+- `contract-review compare OLD NEW [--write]` flags an instrument **review needed** when a cited module's bytes, a
+  cited declaration's type, or the type of a declaration in its cone changed or vanished. Byte changes in modules
+  reached only through the cone are listed as advisory, not flagged, to keep false alarms workable. Reviews go to
+  `CascadeLab/contracts/<old>__<new>.json`.
+- `contract-review clear REVIEW ID --judgment meaning-unchanged|contract-updated --reason … --by …` records the
+  judgment that clears a flag. A passing self-test never does.
+- `freshness` now fills its contract column from the review for the active build. While a review is outstanding,
+  the row's `use` reads "use with an outstanding contract question" and names the question (rule 4).
+- Limits, documented here, in `contracts.py` and in the runbook: it detects changes and guarantees nothing; typeHash
+  covers types, not bodies; Mathlib is outside the cone; anything uncited is invisible.
+- Tests: a fake release move that changes a cited module flags exactly the instruments citing it; a fake
+  declaration change, directly or through the cone, flags exactly its citers; a cone-only body change is advisory;
+  freshness shows execution current with contract review needed, until a recorded judgment clears it.
+- `contracts/` is evidence, outside `MANIFEST.sha256`.
+
 ## 1.6.0 — exact linear observability, promoted from B3-A06 (2026-12-05; commission CE-02 step 4)
 
 A new instrument, `observability` (`cascadelab/finite/observability.py`), standard library only and exact over Q.
