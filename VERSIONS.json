@@ -201,7 +201,18 @@
  "toolchains": {
   "lean4.35.0": {
    "elan": "leanprover/lean4:v4.35.0",
-   "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+   "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+   "release_tarball_sha256": "7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d",
+   "release_tarball": "lean-4.35.0-linux.tar.zst (594,481,375 bytes; digest computed 5 Dec 2026 from the GitHub release)",
+   "bundles": [
+    "leanchecker",
+    "leanchecker-paranoid",
+    "lean4lean",
+    "nanoda_bin",
+    "con-leche",
+    "con-ron",
+    "leanexport"
+   ]
   },
   "lean4.36.0": {
    "elan": "leanprover/lean4:v4.36.0",
@@ -211,10 +222,15 @@
     "lean-beam",
     "lean-beam-mcp",
     "beam-daemon",
+    "leanchecker",
+    "leanchecker-paranoid",
     "lean4lean",
     "nanoda_bin",
-    "leanchecker"
-   ]
+    "con-leche",
+    "con-ron",
+    "leanexport"
+   ],
+   "release_tarball": "lean-4.36.0-linux.tar.zst (607,649,028 bytes; digest re-computed 5 Dec 2026: matches)"
   }
  }
 }

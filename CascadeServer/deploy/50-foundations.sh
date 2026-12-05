@@ -46,6 +46,10 @@ PY
   fi
   rm -rf "$w"
 done
+# T-2: the registry's build statuses must agree with what this server built (a contradiction stops the deploy).
+python3 -I "$REPO_DIR/scripts/cascade_versions.py" --reconcile "$store" > /tmp/cascade-reconcile.json || {
+  cat /tmp/cascade-reconcile.json; die "registry and server disagree about a build's status (VERSIONS.json vs identity.json)"; }
+python3 -I -c "import json;[print('[50] notice:', n) for n in json.load(open('/tmp/cascade-reconcile.json'))['notices']]"
 active=$(python3 -I "$REPO_DIR/scripts/cascade_versions.py" | python3 -I -c "import json,sys;print(json.load(sys.stdin)['ordinary_build'])")
 [ -L "$store/$active" ] || die "ordinary build $active of the active release is not present"
 st=$(python3 -I -c "import json;print(json.load(open('$store/$active/identity.json'))['status'])")
