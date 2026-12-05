@@ -2,8 +2,10 @@
 # Engineering state, read live from the systems of record (no hand-kept file).  Read-only.
 #   scripts/eng-state.sh [--json]
 # Sources, each optional (a missing one is reported, never fatal):
-#   - the research server's REST API: lab_status, and ops_status / ops_deploy_log when the token has `ops`
-#     (needs CASCADE_LAB_URL and CASCADE_LAB_TOKEN, the same variables .mcp.json uses);
+#   - the research server's REST API: `status` (MCP: lab_status), and ops_status / ops_deploy_log when the token
+#     has `ops`. Token: $CASCADE_LAB_TOKEN, else the file named by $CASCADE_LAB_TOKEN_FILE, else the first file with
+#     "token" in its name in ~/cascade-eng/ or a staged copy of it (/mnt/user-data/uploads/cascade-eng/).
+#     URL: $CASCADE_LAB_URL, default https://api.cascadelab.dev;
 #   - GitHub through `gh api` (REST): open PRs, and open issues labelled `owner-action` or `engineering`;
 #   - VERSIONS.json: the active release, ordinary build and any open `cascade.transition` items.
 # Engineering sessions run this first (ENGINEERING.md §1).  It replaces the old hand-written handoff.
@@ -15,10 +17,25 @@ repo = pathlib.Path(sys.argv[1]); as_json = "--json" in sys.argv[2:]
 GH_REPO = "WillWhittakerDHP/Cascade-Development-Environment"
 out, notes = {}, []
 
+def token():
+    if os.environ.get("CASCADE_LAB_TOKEN"):
+        return os.environ["CASCADE_LAB_TOKEN"].strip(), "CASCADE_LAB_TOKEN"
+    cands = [pathlib.Path(os.environ["CASCADE_LAB_TOKEN_FILE"]).expanduser()] if os.environ.get("CASCADE_LAB_TOKEN_FILE") else []
+    for d in (pathlib.Path.home() / "cascade-eng", pathlib.Path("/mnt/user-data/uploads/cascade-eng")):
+        if d.is_dir():
+            cands += sorted(f for f in d.iterdir() if f.is_file() and "token" in f.name.lower())
+    for f in cands:
+        if f.is_file():
+            line = next((l.strip() for l in f.read_text().splitlines() if l.strip()), "")
+            if line:
+                return line, str(f)
+    return None, None
+
 def lab(op, body=None):
-    url, tok = os.environ.get("CASCADE_LAB_URL"), os.environ.get("CASCADE_LAB_TOKEN")
-    if not (url and tok):
-        raise RuntimeError("CASCADE_LAB_URL / CASCADE_LAB_TOKEN not set")
+    url = os.environ.get("CASCADE_LAB_URL") or "https://api.cascadelab.dev"
+    tok, _ = token()
+    if not tok:
+        raise RuntimeError("no token: set CASCADE_LAB_TOKEN or CASCADE_LAB_TOKEN_FILE, or put a *token* file in ~/cascade-eng/")
     req = urllib.request.Request(f"{url.rstrip('/')}/api/v1/{op}", data=json.dumps(body or {}).encode(),
                                  headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:
@@ -47,7 +64,7 @@ except Exception as e:  # noqa: BLE001
 # Server
 scopes = []
 try:
-    s = lab("lab_status"); c = s.get("cascade", {}); scopes = s.get("scopes", [])
+    s = lab("status"); c = s.get("cascade", {}); scopes = s.get("scopes", [])
     out["server"] = {"deployed_commit": (s.get("capabilities") or {}).get("server_commit"),
                      "active_release": c.get("active_release"), "ordinary_build": c.get("ordinary_build"),
                      "builds": {k: b.get("server_status") for k, b in (c.get("builds") or {}).items()},
@@ -56,9 +73,12 @@ try:
                      "scopes": scopes}
 except Exception as e:  # noqa: BLE001
     notes.append(f"server: unavailable ({e}); use lab_status over MCP instead")
+else:
+    out["server"]["token_from"] = token()[1]
 if "ops" in scopes:
     try:
-        ops = lab("ops_status"); items = ops.get("operations", ops) if isinstance(ops, dict) else ops
+        ops = lab("ops_status")
+        items = (ops.get("ops") or ops.get("operations") or ops) if isinstance(ops, dict) else ops
         out["recent_ops"] = items[:8] if isinstance(items, list) else items
     except Exception as e:  # noqa: BLE001
         notes.append(f"ops_status: unavailable ({e})")

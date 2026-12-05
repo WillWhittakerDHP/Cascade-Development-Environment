@@ -4,8 +4,6 @@ For any session doing engineering on Cascade's infrastructure: the research serv
 
 This file holds what stays true. It never holds current state; current state is read live (§1, §8). If you find yourself writing "as of today" in here, it belongs somewhere else.
 
-> **Owner: review §5, Standing approvals.** Lines marked *(proposed)* are drafted from the repository's own rules, not decisions you've made.
-
 ---
 
 ## 1. Session start
@@ -49,7 +47,9 @@ This file holds what stays true. It never holds current state; current state is 
 - **Normal route:** the Cascade Lab MCP connector, or REST with a token. Deploys go through `ops_deploy`, never SSH.
 - **`ops` scope** covers `ops_deploy`, `ops_e2e`, `ops_status`, `ops_health`, `ops_deploy_log`, `ops_reconcile`, `ops_backup_drill`, `ops_native_check`, `ops_connect_code`. The OAuth approval page never offers it. It comes only from the server:
   - a connect code with `--ops` (from `cascade-admin connect-code --ops`, or `ops_connect_code(ops=true)` from a connection that already has `ops`), used to approve a claude.ai or ChatGPT connection, **or**
-  - `cascade-admin token create NAME ops` for a static token. Preferred for engineering sessions. Keep it out of the transcript, and open an `owner-action` issue to revoke it when the session ends.
+  - `cascade-admin token create NAME ops` for a static token.
+- **Owner's rule: one fresh `ops` token per engineering session, granted only with his approval.** No research or other worker gets `ops` without it. Until the request-and-approve flow exists (#193), the Owner issues the token himself; keep it out of the transcript, and at the end of the session open an `owner-action` issue to revoke it. If you need `ops` and the Owner isn't available, you're blocked: say so and stop.
+- `scripts/eng-state.sh` finds the token in `$CASCADE_LAB_TOKEN`, the file named by `$CASCADE_LAB_TOKEN_FILE`, or a file with "token" in its name in `~/cascade-eng/` (or a staged copy of that folder).
 - **Trap:** claude.ai holds one grant per connector per account, shared by every chat. Reconnecting with an ordinary code silently drops `ops` for all of them. To refresh a stale tool list, **start a new session; don't reconnect.**
 - **SSH from the Owner's Mac** (`ssh cascade-lab`, as `cascadeadmin`) is break-glass only: unmerged or rollback deploys, steps 00/10, token revocation when the gateway is down.
 - Cloud sessions cannot reach Mathlib's cache hosts; GitHub release downloads work. Release and proof-repair builds run on the server in release workspaces (`release_workspace_create`, `release_check`, `release_publish`).
@@ -62,9 +62,9 @@ This file holds what stays true. It never holds current state; current state is 
 - Branch, commit and open PRs on this repository for engineering work.
 - Open, comment on and close `engineering` and `owner-action` issues (§8).
 - Run `ops_e2e`, `ops_health`, `ops_status`, `ops_backup_drill`, and read-only `ops_reconcile`.
-- Deploy a commit that is **merged to `main`** with `ops_deploy` (full SHA; e2e follows), after checking no other operation is running. *(proposed)*
-- Merge your own engineering PR once CI passes, if it changes only server or infrastructure code and no research-tool behaviour. *(proposed)*
-- Retire workspaces that are finished infrastructure tests (`e2e-*`, `eng-*`, regression probes) and pinned to a superseded build; files are kept under `.retired`. *(proposed)*
+- Deploy a commit that is **merged to `main`** with `ops_deploy` (full SHA; e2e follows), after checking no other operation is running.
+- Merge your own engineering PR once CI passes, if it changes only server or infrastructure code and no research-tool behaviour.
+- Retire workspaces that are finished infrastructure tests (`e2e-*`, `eng-*`, regression probes) and pinned to a superseded build; files are kept under `.retired`.
 
 **Ask first**
 - Anything that changes how research tools behave for investigators (signatures, gates, defaults, what is refused). Propose it; don't merge it.
