@@ -19,6 +19,9 @@
   declaration change, directly or through the cone, flags exactly its citers; a cone-only body change is advisory;
   freshness shows execution current with contract review needed, until a recorded judgment clears it.
 - `contracts/` is evidence, outside `MANIFEST.sha256`.
+- Fix: in a server job, `--foundation ID` overwrote the mounted build's path (`$CASCADE_FOUNDATION`) with an id, so
+  an explicit selection never used its mounted build and fell back to fetching Mathlib (found running the 1.0.0
+  snapshot). The path is now kept before the selection (`CASCADELAB_SERVER_FOUNDATION` for children).
 
 ## 1.6.0 — exact linear observability, promoted from B3-A06 (2026-12-05; commission CE-02 step 4)
 
