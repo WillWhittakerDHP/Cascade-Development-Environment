@@ -161,6 +161,16 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
     return await elaborate()
 
 
+async def op_lean_verify(workspace: str, files: list[str], paranoid: bool = False):
+    C.require(me(), "lean")
+    if not isinstance(files, list) or not 1 <= len(files) <= 32 or not all(isinstance(f, str) for f in files):
+        raise C.GatewayError("give 1-32 workspace .lean paths")
+    rec, out, err = await C.run_job(workspace, "elab", ["verify", *(["--paranoid"] if paranoid else []), *files],
+                                    timeout=3600)
+    return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
+                                        "stderr_tail": err[-2000:]})
+
+
 async def op_lean_snippet(workspace: str, code: str):
     C.require(me(), "lean")
     rec, out, err = await C.run_job(workspace, "elab", ["snippet"], stdin=code, timeout=900)
@@ -479,6 +489,17 @@ async def lean_check(workspace: str, files: list[str], connected: bool = False,
     if poll is None:
         poll = len(files) > 1 or connected
     return await op_lean_check(workspace, files, connected, poll, check_id)
+
+
+@mcp.tool()
+async def lean_verify(workspace: str, files: list[str], paranoid: bool = False) -> dict:
+    """lean_check plus a kernel replay, leaving a receipt: freshly elaborate the research files (and their local
+    imports) with the admission audit, then replay every compiled module's declarations through Lean's kernel with
+    `leanchecker` (paranoid=true adds `leanchecker-paranoid`), independently of the elaborator, which catches a
+    declaration that entered the environment without the kernel. For each entry point that passes, writes
+    RECEIPTS/verify/<path>.json in the workspace (file digests, build, Lean, kernels, axioms); publish it with the
+    work. A failing verify removes that entry point's older receipt. The foundation and Mathlib aren't replayed here."""
+    return await op_lean_verify(workspace, files, paranoid)
 
 
 @mcp.tool()
@@ -1216,7 +1237,7 @@ REST = {
     "file_read": (lambda workspace, path: (C.require(me(), "lean"), {"content": C.read_file(workspace, path)})[1], False),
     "file_write": (op_file_write, True),
     "file_list": (lambda workspace, path="": (C.require(me(), "lean"), C.list_dir(workspace, path))[1], False),
-    "lean_check": (op_lean_check, True), "lean_snippet": (op_lean_snippet, True), "lab": (op_lab, True),
+    "lean_check": (op_lean_check, True), "lean_verify": (op_lean_verify, True), "lean_snippet": (op_lean_snippet, True), "lab": (op_lab, True),
     "python": (op_python, True), "lake": (op_lake, True), "beam": (op_beam, True), "beam_tools": (op_beam_tools, True),
     "decl_lookup": (lambda query, build=None, limit=20: (C.require(me(), "inspect"), I.search_theorems(query, build, None, limit))[1], False),
     "publish": (op_publish, True), "sync": (op_sync, True),

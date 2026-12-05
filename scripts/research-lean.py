@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import zipfile
 
 
@@ -411,7 +412,27 @@ run_cmd do
 '''
 
 
-def compile_target(repo, target, available, project, env, report_dir, rows=None):
+REPLAY_KERNELS = ("leanchecker", "leanchecker-paranoid")
+
+
+def replay(module, env, project, kernels):
+    """Replay a freshly compiled module's declarations through Lean's kernel, independently of the elaborator
+    (lean_verify, P1). Elaboration can be bypassed (a declaration added to the environment without the kernel, e.g.
+    Environment.addDeclCore with its check off) and the axiom audit doesn't see that; the replay does. Accepted means
+    exit 0 for every kernel."""
+    out = {}
+    for k in kernels:
+        if k not in REPLAY_KERNELS:
+            raise Refused(f"unknown replay checker {k}")
+        t0 = time.time()
+        p = run([k, module], cwd=project, env=env, check=False)
+        text = (p.stdout + p.stderr).strip()
+        out[k] = {"exit": p.returncode, "accepted": p.returncode == 0, "secs": round(time.time() - t0, 1),
+                  "output_tail": text.splitlines()[-6:]}
+    return out
+
+
+def compile_target(repo, target, available, project, env, report_dir, rows=None, replay_kernels=()):
     # Each entry point has an isolated module namespace: two different commissions may both
     # contain CriticProbe.lean. Imported local files get their actual requested module names.
     with tempfile.TemporaryDirectory(prefix="research-lean-") as tmp:
@@ -466,6 +487,12 @@ def compile_target(repo, target, available, project, env, report_dir, rows=None)
                     row["axioms"] = json.loads(data.removeprefix("RESEARCH_AXIOMS:"))
             if audit.returncode or "axioms" not in row or "sorryAx" in row["axioms"].get("axioms", []):
                 raise Refused(f"Research admission audit failed: {path}\n{audit_output[-5000:]}")
+            if replay_kernels:
+                row["replay"] = replay(module, scoped_env, project, replay_kernels)
+                if not all(r["accepted"] for r in row["replay"].values()):
+                    raise Refused(f"Kernel replay rejected {path}: "
+                                  + "; ".join(f"{k}: {' / '.join(r['output_tail'])}" for k, r in row["replay"].items()
+                                              if not r["accepted"])[-4000:])
             row["ok"] = True
             active.remove(module)
             modules[module] = path

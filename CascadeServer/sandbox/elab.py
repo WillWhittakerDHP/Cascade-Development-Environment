@@ -3,6 +3,11 @@
 
     elab.py check   FILE...          fresh elaboration + admission audit of each entry point (and its local imports)
     elab.py build   FILE...          check, plus every workspace module that imports them (connected development)
+    elab.py verify [--paranoid] FILE...
+                                     check, plus a replay of every compiled module through Lean's kernel
+                                     (leanchecker; with --paranoid also leanchecker-paranoid), independent of the
+                                     elaborator; writes a receipt per entry point under RECEIPTS/verify/ in the
+                                     workspace checkout (lean_verify)
     elab.py snippet                  elaborate Lean read from stdin as a scratch module (imports allowed)
     elab.py controls                 the research runner's compiler controls against this foundation
     elab.py inspect                  run Lean read from stdin once (no admission audit): inspection probes and #eval;
@@ -63,7 +68,41 @@ def norm(paths):
     return res
 
 
-def elaborate(targets, files):
+def receipt_path(target):
+    return WORK / "RECEIPTS" / "verify" / (target.removesuffix(".lean").replace("/", "__") + ".json")
+
+
+def write_receipts(report, kernels):
+    """One receipt per entry point: what was verified (file digests), against which build and Lean, with which
+    kernels, and the result. Written only for entry points whose every module passed; a failed verify removes an
+    older receipt for that entry point, so a receipt on disk always describes the files as they were verified."""
+    lean = rl.run(["lean", "--version"], cwd=FOUNDATION, env=dict(os.environ)).stdout.strip()
+    head = rl.run(["git", "-C", str(WORK), "rev-parse", "HEAD"], cwd=WORK, env=dict(os.environ), check=False).stdout.strip()
+    written = []
+    for m in report["modules"]:
+        dest = receipt_path(m["entry_point"])
+        ok = bool(m["rows"]) and all(r.get("ok") for r in m["rows"])
+        if not ok:
+            dest.unlink(missing_ok=True); continue
+        rec = {"schema": "CASCADE-LEAN-VERIFY-1", "entry_point": m["entry_point"],
+               "foundation_build": os.environ.get("CASCADE_BUILD_ID"), "lean": lean, "workspace_head": head or None,
+               "kernels": list(kernels), "verified_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx; "
+                          "its axioms listed), and its declarations were replayed through the named kernels, "
+                          "independently of the elaborator, against the cached foundation build. The foundation and "
+                          "Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
+               "modules": [{"path": r["path"], "module": r["module"], "sha256": r["sha256"],
+                            "axioms": (r.get("axioms") or {}).get("axioms"),
+                            "declarations": (r.get("axioms") or {}).get("declarations"),
+                            "replay": {k: {"accepted": v["accepted"], "secs": v["secs"]}
+                                       for k, v in (r.get("replay") or {}).items()}} for r in m["rows"]]}
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(json.dumps(rec, indent=1) + "\n")
+        written.append(dest.relative_to(WORK).as_posix())
+    return written
+
+
+def elaborate(targets, files, replay_kernels=()):
     env, logs = lean_env(), Path(tempfile.mkdtemp(prefix="elab-logs-", dir="/tmp"))
     report = {"ok": True, "foundation_build": os.environ.get("CASCADE_BUILD_ID"),
               "verification": "fresh elaboration of the listed entry points and their local imports; the foundation "
@@ -75,7 +114,7 @@ def elaborate(targets, files):
             if Path(t).stem.endswith("_INVERTED"):      # liveness control: must fail at its inverted #guard
                 rows.append(rl.inverted_control(WORK, t, files, FOUNDATION, env, logs))
             else:
-                rl.compile_target(WORK, t, files, FOUNDATION, env, logs, rows)
+                rl.compile_target(WORK, t, files, FOUNDATION, env, logs, rows, replay_kernels=replay_kernels)
         except rl.Refused as e:
             report["ok"] = False
             rows.append({"entry_point": t, "refused": str(e)[-4000:]})
@@ -245,6 +284,13 @@ def main(argv):
                 graph = rl.graph(WORK, files, lambda p: (WORK / p).read_text())
                 targets = sorted(rl.affected([graph], set(targets)))
             out = elaborate(targets, files | set(targets))
+        elif cmd == "verify":
+            kernels = ("leanchecker", "leanchecker-paranoid") if args[:1] == ["--paranoid"] else ("leanchecker",)
+            targets = norm(args[1:] if args[:1] == ["--paranoid"] else args)
+            out = elaborate(targets, available() | set(targets), replay_kernels=kernels)
+            out["verification"] = ("fresh elaboration, admission audit, and a replay of every compiled module through "
+                                   + " and ".join(kernels) + ", independent of the elaborator")
+            out["receipts"] = write_receipts(out, kernels)
         elif cmd == "snippet":
             code = sys.stdin.read()
             if len(code) > 200_000:
