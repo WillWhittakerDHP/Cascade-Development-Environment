@@ -17,7 +17,7 @@ Current state only. Updated **4 December 2026, ~20:15 UTC** by the fifth lead-en
 
 ## Open engineering work (routing labels from the consolidated review)
 1. **E1** (this session): this reconciliation; one deployment owner; e2e failure-path checks (non-zero exit, gateway restart mid-run) against a disposable target, not production.
-2. **E2 / security:** token hygiene (notes S-8): 30+ unrevoked tokens, including the e2e token whose secret appeared in `ps` (S-7) and `tefd86aac` (pasted in chat). Revocation is the Owner's call per token; release deploy key + ruleset on Cascade still not installed (`release_publish` commits but can't push).
+2. **E2 / security:** token hygiene (notes S-8): three non-expiring tokens live, including the e2e token whose secret appeared in `ps` (S-7) and `tefd86aac` (pasted in chat). Revocation is the Owner's call per token; release deploy key + ruleset on Cascade still not installed (`release_publish` commits but can't push).
 3. **E3:** T-1 (explicit ordinary build, #142) and T-3 (#140) done; T-4 checked on 4.36, build-time control still open; T-2 (`candidate` status) and T-5 open.
 4. **E9:** 1b (full `lake check` inside the job sandbox), 1c (verify tool + receipt: proposal first), paranoid placement (needs >9 GiB: Owner's choice of host).
 5. **E8:** a full `release_check` on `candidate/server-trial` (memory vs the 6G job limit) before telling threads to move onto release workspaces.

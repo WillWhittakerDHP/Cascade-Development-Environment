@@ -356,8 +356,8 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 **P-11. Several connections now deploy through `ops_deploy`, with no named owner.** [V] TIME
 - 19:46-20:01 UTC, 4 Dec: `oauth:Claude` deployed `2679fb2` (steps 60 70), then `oauth:ChatGPT` deployed `2679fb2` (step 65) and `940a083` (steps 60 65). The lock serializes them and the log names each, so nothing collided. But nothing stops one connection deploying while another is mid-way through a multi-step move (1.0.1 adoption: #150, deploy, e2e, research sweep). Remedy is procedural first: the Owner names one deployment owner while a move is in flight; others prepare PRs. A server-side hold (`ops_deploy` refused while a named move is open) only if this recurs.
 
-**S-8. Unrevoked tokens accumulate.** [V] TIME
-- `cascade-admin token list`, 20:05 UTC: 34 active tokens. Each OAuth reconnect leaves the previous token active (about 30 `oauth:Claude` / `oauth:ChatGPT` tokens since 3 Dec). Still active: `t9cb170cd` (e2e's old token; its secret appeared in `ps`, S-7; e2e now makes its own) and `tefd86aac` (pasted in chat). Proposal: revoke an OAuth client's older tokens when the same client completes a new approval, or an expiry; and revoke `t9cb170cd` now. The Owner's call.
+**S-8. Three non-expiring tokens are still live.** [V] TIME (corrected 5 Dec, 00:50 UTC)
+- First written as "34 active tokens": `cascade-admin token list` showed expired OAuth access tokens (one hour each, never revoked) as if active. Read directly from `tokens.json`: **5 live**: the two current OAuth access tokens and three that never expire: `t9cb170cd` (e2e's old token; its secret appeared in `ps`, S-7; e2e now makes its own), `tefd86aac` (pasted in chat) and `t502efb4e` (the cloud environment's). Revoking the first two is the Owner's call. `token list` now marks expiry (PR for S-9).
 
 ## The Mac and Drive (item 0, from 4 December, ~14:50 UTC)
 
