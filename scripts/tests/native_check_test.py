@@ -110,4 +110,26 @@ with tempfile.TemporaryDirectory() as T:
     res = N.report(out)
     check(res["conclusion"] == "failure" and res["title"].startswith("EXPORT DIGESTS DIFFER"), "different exports")
 
+# ---- on the server: root, a named unit user, extra properties, no sudo
+import types  # noqa: E402
+seen = {}
+def fake_run(argv, **k):
+    seen["argv"] = argv
+    return types.SimpleNamespace(stdout="Finished with result: success\nMain processes terminated with: code=exited/status=0\n"
+                                        "Memory peak: 1.0G\nMemory swap peak: 0B\n", returncode=0)
+real_run, real_uid, real_chown = N.subprocess.run, N.os.getuid, N.shutil.chown
+N.subprocess.run, N.os.getuid, N.shutil.chown = fake_run, (lambda: 0), (lambda *a, **k: None)
+try:
+    with tempfile.TemporaryDirectory() as T2:
+        rec = N.run("con-ron", "/tc/bin", "/x/export.ndjson", T2, memory_max="7G", swap_max="4G", unit_user="cascade-lean",
+                    unit_properties=["ProtectSystem=strict", "PrivateNetwork=yes"], env_extra=["ELAN_HOME=/e"])
+finally:
+    N.subprocess.run, N.os.getuid, N.shutil.chown = real_run, real_uid, real_chown
+a_ = seen["argv"]
+check(a_[0] == "systemd-run" and "sudo" not in a_, "as root: systemd-run directly, no sudo", a_[:3])
+check("--uid=cascade-lean" in a_ and "--gid=cascade-lean" in a_, "the named unit user", a_)
+check(a_[a_.index("ProtectSystem=strict") - 1] == "-p" and "PrivateNetwork=yes" in a_, "extra unit properties", a_)
+check("MemoryMax=7G" in a_ and "MemorySwapMax=4G" in a_ and "--setenv=ELAN_HOME=/e" in a_, "caps and environment", a_)
+check(a_[-2:] == ["/tc/bin/con-ron", "/x/export.ndjson"] and rec["status"] == "accepted", "Lake's command, last", a_[-4:])
+
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)

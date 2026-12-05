@@ -15,7 +15,9 @@ own kernel and the axiom audit (no axiom beyond propext, Classical.choice, Quot.
   native_check.py plan [--include-nanoda]                 the kernels to run, in order, as JSON
   native_check.py export PROJECT_DIR OUT_DIR             build + export the default targets (as `lake check` does)
   native_check.py run KERNEL BIN_DIR EXPORT OUT_DIR [--project DIR] [--memory-max 13G] [--swap-max 20G]
-                      [--runtime-max-s 18000] [--no-systemd]  one kernel, in its own unit; writes OUT_DIR/KERNEL.json
+                      [--runtime-max-s 18000] [--no-systemd] [--export-sha256 HEX]
+                      [--unit-user NAME] [--unit-property K=V]... [--setenv K=V]...
+                                                          one kernel, in its own unit; writes OUT_DIR/KERNEL.json
   native_check.py skip KERNEL OUT_DIR REASON              record a kernel that was not run (never "accepted")
   native_check.py report OUT_DIR                          RESULT.json, title and conclusion from the per-kernel files
 
@@ -117,12 +119,14 @@ def classify(kernel, unit, exit_code):
 
 
 def run(kernel, bin_dir, export, out_dir, project=None, memory_max="13G", swap_max="20G", runtime_max_s=18000,
-        use_systemd=True):
+        use_systemd=True, unit_user=None, unit_properties=(), env_extra=()):
     out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
     log, timef = out / f"{kernel}.log", out / f"{kernel}.time"
     for f in (log, timef):
         f.unlink(missing_ok=True)
-    cwd = Path(project) if kernel == "lean" else Path(tempfile.mkdtemp(prefix=f"nc-{kernel}-"))
+    cwd = Path(project) if kernel == "lean" else Path(tempfile.mkdtemp(prefix=f"nc-{kernel}-", dir=out))
+    if unit_user:
+        shutil.chown(cwd, unit_user, unit_user) if kernel != "lean" else None
     config = None
     if kernel == "nanoda":
         config = cwd / "nanoda.json"; nanoda_config(export, config)
@@ -131,8 +135,11 @@ def run(kernel, bin_dir, export, out_dir, project=None, memory_max="13G", swap_m
     inner = ["/usr/bin/time", "-v", "-o", str(timef), *cmd] if Path("/usr/bin/time").exists() else cmd
     t0 = time.monotonic(); started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     if use_systemd:
-        argv = ["sudo", "-n", "systemd-run", "--wait", "--collect", "--no-ask-password",
-                f"--uid={os.getuid()}", f"--gid={os.getgid()}", f"--working-directory={cwd}",
+        who = [f"--uid={unit_user}", f"--gid={unit_user}"] if unit_user else [f"--uid={os.getuid()}", f"--gid={os.getgid()}"]
+        props = [x for kv in unit_properties for x in ("-p", kv)]
+        envs = [f"--setenv={kv}" for kv in env_extra]
+        argv = [*([] if os.getuid() == 0 else ["sudo", "-n"]), "systemd-run", "--wait", "--collect", "--no-ask-password",
+                *who, f"--working-directory={cwd}", *props, *envs,
                 "-p", f"MemoryMax={memory_max}", "-p", f"MemorySwapMax={swap_max}", "-p", "OOMPolicy=kill",
                 "-p", f"RuntimeMaxSec={runtime_max_s}", "-p", f"StandardOutput=append:{log}",
                 "-p", f"StandardError=append:{log}",
@@ -272,9 +279,11 @@ def main(a):
         got = sha256(exp)
         if want and got != want:                   # every kernel must check the one export the report names
             print(f"export digest {got} is not the expected {want}: refusing", file=sys.stderr); return 3
+        multi = lambda name: [rest[i + 1] for i, x in enumerate(rest) if x == name and i + 1 < len(rest)]
         rec = run(kernel, bin_dir, exp, out, project=opt("--project"), memory_max=opt("--memory-max", "13G"),
                   swap_max=opt("--swap-max", "20G"), runtime_max_s=int(opt("--runtime-max-s", "18000")),
-                  use_systemd=not flag("--no-systemd"))
+                  use_systemd=not flag("--no-systemd"), unit_user=opt("--unit-user"),
+                  unit_properties=multi("--unit-property"), env_extra=multi("--setenv"))
         rec["export_sha256"] = got
         Path(out, f"{kernel}.json").write_text(json.dumps(rec, indent=1) + "\n")
         return 0                                   # the verdict is in the record; the report decides the conclusion
