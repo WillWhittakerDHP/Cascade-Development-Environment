@@ -1,5 +1,29 @@
 # CascadeLab changes
 
+## 1.4.0 — receipts and `freshness` (2026-12-05; commission CE-02 step 2)
+
+Engineering. No instrument's mathematics, input format or output changes.
+
+- **Receipts.** `cascadelab selftest --lean --receipt [PATH|-]` writes a receipt (schema `CASCADELAB-RECEIPT-1`):
+  the Lab version, the exact build (`$CASCADE_BUILD_ID` on the server; elsewhere the registered build matching the
+  foundation and Lean in use), the Lean, Mathlib and Python versions, the CascadeRuntime kit and checkout commit,
+  whether the Lab manifest verified, and for each instrument one release-rule outcome (pass · skip · fail) with
+  every test behind it and its **tested digest**. Default location: `CascadeLab/receipts/<build>/`. A receipt
+  needs `--lean`. Owner exceptions are recorded with a release, never by a test run.
+- **Tested digest.** It covers an instrument's own files (index `files`), every Lab module they import,
+  transitively, and the shared entry code (`bin/cascadelab`, `cascadelab/__init__.py`, `cascadelab/cli.py`). An edit
+  to shared code changes the digest of every instrument that imports it.
+- **`cascadelab freshness [ID...] [--receipts DIR] [--brief]`** derives execution compatibility from receipts and
+  `VERSIONS.json` alone: current · unchecked · incompatible · historical (needs a declared `pin`). The latest receipt
+  wins, and only receipts for the exact source in use count. Each row also carries a contract state, kept beside
+  the execution state and never merged with it (filled in by contract review, step 6).
+- `receipts/` is evidence, not Lab source: it is outside `MANIFEST.sha256`.
+- CI's routine verification writes a receipt and uploads it with the report.
+- Found by running the suite on original N (for the `cl03-traces` historical receipt): a trace's relative
+  `lean_file` is now also found from the Lab root (the digest still binds it), so the worked traces validate from
+  the repository root; the index-drift test is inapplicable when a foundation other than the active release's is
+  selected, since the committed index describes the active one.
+
 ## 1.3.0 — a self-test you can trust on the server (2026-12-05; commission CE-02 step 1)
 
 Engineering. No instrument's mathematics, input format or output changes.
