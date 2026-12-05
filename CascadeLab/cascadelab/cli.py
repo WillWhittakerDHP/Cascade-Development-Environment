@@ -289,6 +289,25 @@ def cmd_relational(a):
     return rc
 
 
+def cmd_observability(a):
+    """Exact linear observability (rank · invariant subspace · exact PBH · bounded witnesses), with result-level
+    warrant.  Exit 0 when the routes agree, 1 if they disagree (no answer given), 4 for an invalid spec."""
+    import os
+    from .finite import observability as ob
+    from . import receipts
+    from .registry import CAPABILITIES
+    try:
+        r = ob.main(a.spec, a.witness_bound)
+    except (ob.SpecError, ValueError) as e:
+        _p({"error": "invalid spec", "why": str(e)}); return 4
+    entry = next(c for c in CAPABILITIES if c["id"] == "observability")
+    r["environment"] = {"lab": LAB_ID, "build": os.environ.get("CASCADE_BUILD_ID") or "local (no server build)",
+                        "tested_digest": receipts.tested_digest(entry)["digest"], "spec": a.spec}
+    _p(r)
+    agree = r["state_observable"]["agree"] and r.get("target_recoverable", {"agree": True})["agree"]
+    return 0 if agree else 1
+
+
 def cmd_lean(a):
     """Axioms/axiom_status come from a separate Lab-controlled check (CL-03); `--no-verify-axioms` skips it and
     reports only what the file printed, labelled untrusted."""
@@ -557,6 +576,8 @@ def main(argv=None):
     s.add_argument("--no-lean", action="store_true"); s.add_argument("--timeout", type=int, default=900); s.set_defaults(f=cmd_relational)
     s = sp.add_parser("lean", help="run a Lean client file against scratch N (axioms verified separately)"); s.add_argument("file"); s.add_argument("--timeout", type=int, default=900)
     s.add_argument("--no-verify-axioms", action="store_true", help="skip the separate axiom check (faster; axioms then UNVERIFIED)"); s.set_defaults(f=cmd_lean)
+    s = sp.add_parser("observability", help="exact linear observability of x'=Ax, y=Cx (and target F): four routes, result-level warrant")
+    s.add_argument("spec"); s.add_argument("--witness-bound", type=int); s.set_defaults(f=cmd_observability)
     s = sp.add_parser("history", help="update systems: word enumeration vs pair exploration vs descent")
     s.add_argument("--system"); s.add_argument("--seed", type=int, default=0); s.add_argument("--states", type=int, default=4)
     s.add_argument("--labels", type=int, default=2); s.add_argument("--keys", type=int, default=2); s.add_argument("--p-disabled", type=float, default=0.2)
@@ -631,7 +652,7 @@ def main(argv=None):
 
 
 # Commands that never read the foundation's scratch source (no extraction is done for them).
-NO_SCRATCH = {"bank", "capabilities", "gen", "history", "legacy-convert", "verify-lab", "setup", "up", "freshness"}
+NO_SCRATCH = {"bank", "capabilities", "gen", "history", "observability", "legacy-convert", "verify-lab", "setup", "up", "freshness"}
 
 
 if __name__ == "__main__":

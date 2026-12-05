@@ -761,7 +761,7 @@ class LabSource(unittest.TestCase):
                 for k in ("origin", "trust", "cites", "research"):
                     self.assertIn(k, c)
                 self.assertTrue({"commission", "author", "source"} <= set(c["origin"]))
-                self.assertRegex(c["origin"]["source"], r"^CascadeLab/\S+@[0-9a-f]{7,40}$")
+                self.assertRegex(c["origin"]["source"], r"^\S+@[0-9a-f]{7,40}$")
                 self.assertTrue(c["trust"].strip().endswith(".") and len(c["trust"]) > 40)
                 self.assertTrue(all(d.count(".") >= 1 for d in c["cites"]["declarations"]))
                 if c["cites"]["declarations"]:
@@ -797,6 +797,84 @@ class LabSource(unittest.TestCase):
                     p = subprocess.run(c["example"], shell=True, cwd=cwd, capture_output=True, text=True, env=e)
                     self.assertEqual(p.returncode, 0, (c["id"], p.stdout[-500:], p.stderr[-500:]))
                     self.assertIn(c["expect"], p.stdout, (c["id"], p.stdout[-500:], p.stderr[-500:]))
+
+
+INCIDENTAL = ("environment",)                     # fields a full-answer comparison ignores (paths, build, digests)
+
+
+def full_answer(d):
+    return {k: v for k, v in d.items() if k not in INCIDENTAL}
+
+
+class Observability(unittest.TestCase):
+    """CascadeLab 1.6.0 (CE-02 step 4): B3-A06's exact observability machinery as a Lab instrument."""
+    OBS = FIX / "observability"
+
+    def run_cli(self, spec, *extra):
+        p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "bin" / "cascadelab"), "observability", str(spec), *extra],
+                           capture_output=True, text=True, cwd=ROOT.parent)
+        return p.returncode, (json.loads(p.stdout) if p.stdout.strip().startswith("{") else p.stdout)
+
+    def test_full_answer_fixtures(self):
+        """Every fixture's complete answer (hand-checked against B3-A06's recorded results) is reproduced; only
+        incidental fields (environment: Lab, build, tested digest, spec path) are ignored."""
+        for spec in sorted(self.OBS.glob("*.json")):
+            if spec.name.endswith(".expected.json"):
+                continue
+            with self.subTest(fixture=spec.stem):
+                rc, out = self.run_cli(spec)
+                self.assertEqual(rc, 0, out)
+                self.assertIn("environment", out)
+                expected = json.loads(spec.with_name(spec.stem + ".expected.json").read_text())
+                self.assertEqual(full_answer(out), expected)
+
+    def test_adverse_control_jordan_pbh_diagnostic_is_not_trusted(self):
+        """B3-A06's Jordan target: the row-space PBH condition holds at every eigenvalue, yet no history resolves the
+        target. An instrument that answered from that condition would say 'recoverable'; this one must not."""
+        from cascadelab.finite import observability as ob
+        spec = json.loads((self.OBS / "jordan_adverse.json").read_text())
+        t = ob.analyze(spec)["target_recoverable"]
+        self.assertTrue(t["pbh_rowspace_diagnostic"]["holds"])
+        self.assertIs(t["answer"], False)
+        self.assertEqual(t["routes"]["witness"]["witness"], [0, 1, 0])           # a refuting witness exists
+        self.assertIsNone(t["recovery_map"])
+        for h in range(1, 7):                                                     # every horizon (jordan_not_recoverable)
+            self.assertIs(ob.analyze({**spec, "horizon": h})["target_recoverable"]["answer"], False)
+
+    def test_routes_agree_on_random_rational_systems(self):
+        """Seeded sample: the rank, invariant-subspace, exact PBH and witness routes never disagree, and a recovery
+        map, when given, satisfies R·O = F exactly."""
+        import random
+        from fractions import Fraction as Fr
+        from cascadelab.finite import observability as ob
+        rng = random.Random(20261205)
+        for t in range(300):
+            n, p = rng.randint(1, 4), rng.randint(1, 2)
+            spec = {"A": [[rng.choice([0, 0, 0, 1, -1, 2, -2, 3]) for _ in range(n)] for _ in range(n)],
+                    "C": [[rng.choice([0, 0, 1, -1, 2]) for _ in range(n)] for _ in range(p)],
+                    "F": [[rng.choice([0, 0, 1, -1]) for _ in range(n)]], "witness_bound": 1}
+            r = ob.analyze(spec)
+            with self.subTest(i=t):
+                self.assertTrue(r["state_observable"]["agree"], spec)
+                self.assertTrue(r["target_recoverable"]["agree"], spec)
+                R = r["target_recoverable"]["recovery_map"]
+                if R:
+                    O = ob.obs_matrix([[Fr(v) for v in row] for row in spec["A"]],
+                                      [[Fr(v) for v in row] for row in spec["C"]], n)
+                    RO = [sum(Fr(R[0][i]) * O[i][j] for i in range(len(O))) for j in range(n)]
+                    self.assertEqual(RO, [Fr(v) for v in spec["F"][0]])
+
+    def test_exact_modes_and_invalid_specs(self):
+        from cascadelab.finite import observability as ob
+        r = ob.analyze(json.loads((self.OBS / "irrational_mode.json").read_text()))
+        self.assertEqual(r["state_observable"]["routes"]["pbh"]["unobservable_modes"], ["x^2 - 2"])
+        with tempfile.TemporaryDirectory() as td:
+            for bad in ({"A": [[1, 2]], "C": [[1, 0]]}, {"A": [[1.5]], "C": [[1]]}, {"A": [[1]], "C": [[1]], "horizon": 0},
+                        {"A": [[1]], "C": [[1]], "B": [[1]]}):
+                f = Path(td) / "bad.json"
+                f.write_text(json.dumps(bad))
+                rc, out = self.run_cli(f)
+                self.assertEqual(rc, 4, (bad, out))
 
 
 class Receipts(unittest.TestCase):

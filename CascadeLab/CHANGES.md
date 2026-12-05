@@ -1,5 +1,29 @@
 # CascadeLab changes
 
+## 1.6.0 — exact linear observability, promoted from B3-A06 (2026-12-05; commission CE-02 step 4)
+
+A new instrument, `observability` (`cascadelab/finite/observability.py`), standard library only and exact over Q.
+It takes B3-A06's machinery (`COMMISSIONS/B3-A06/observability/check.py`: exact rank, observability matrix, PBH)
+into the Lab, and adds independent routes so each answer is cross-checked:
+
+- **State observability** by four routes: the rank of the stacked observability matrix (B3-A06's route); the
+  largest A-invariant subspace inside ker C, by iteration, without forming that matrix (the independent route);
+  **exact PBH at every eigenvalue**, including irrational and complex ones, by elimination over Q[x]/(g) with g the
+  square-free characteristic polynomial, splitting g by gcd at zero-divisor pivots (B3-A06's structural search
+  used floating-point eigenvalues here); and a bounded integer witness search that can only refute.
+- **Target recovery** of a linear F at horizon N by rank, by invariant subspace and by witness, with a recovery map
+  R (R·O_N = F) when it exists. The row-space PBH condition for F is shown only as a diagnostic, because it passes
+  B3-A06's Jordan target that no history resolves.
+- **Result-level warrant** on every answer: cross-checked (with the kind of each examination) or disagreement
+  (no answer; exit 1), the shared modeling assumptions, and why nothing is Lean-certified. `environment` names the
+  Lab, the build and the instrument's tested digest.
+- **Fixtures:** five full-answer fixtures (B3-A06's snapshot/history pair, the Jordan adverse control, an
+  irrational-mode case, an observable rotation), each checked by hand. Comparison ignores only `environment`.
+  Adverse control: the Jordan target. Property test: 300 seeded random rational systems, with routes agreeing and
+  every recovery map checked exactly.
+- This is the precedent for result-level warrant. Existing instruments add it as they are maintained, with no
+  wholesale migration of output formats.
+
 ## 1.5.0 — custody fields in the index (2026-12-05; commission CE-02 step 3)
 
 Index content only, plus a receipt fix. No instrument's behaviour changes.
