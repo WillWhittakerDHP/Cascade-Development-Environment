@@ -814,6 +814,24 @@ def full_answer(d):
     return {k: v for k, v in d.items() if k not in INCIDENTAL}
 
 
+@unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+class OracleFullAnswer(unittest.TestCase):
+    """CascadeLab 1.7.1 (CE-02 step 7): the oracle's complete answers, under N's parse authority, for hand-checked
+    fixtures. Comparison covers everything but the incidental `file` path (and the exit status is compared too)."""
+
+    def test_full_answers(self):
+        d = FIX / "oracle"
+        for spec in sorted(d.glob("*.json")):
+            if spec.name.endswith(".expected.json"):
+                continue
+            with self.subTest(fixture=spec.stem):
+                p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "bin" / "cascadelab"), "oracle", str(spec)],
+                                   capture_output=True, text=True, env=env.tool_env())
+                got = {"exit": p.returncode,
+                       "lines": [{k: v for k, v in json.loads(l).items() if k != "file"} for l in p.stdout.splitlines() if l.strip()]}
+                self.assertEqual(got, json.loads(spec.with_name(spec.stem + ".expected.json").read_text()))
+
+
 class Observability(unittest.TestCase):
     """CascadeLab 1.6.0 (CE-02 step 4): B3-A06's exact observability machinery as a Lab instrument."""
     OBS = FIX / "observability"

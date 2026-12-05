@@ -1,5 +1,17 @@
 # CascadeLab changes
 
+## 1.7.1 — full-answer fixtures for `oracle` (2026-12-05; commission CE-02 step 7)
+
+Fixtures only; no code change. `tests/fixtures/oracle/`: the Book I demo (five polar questions) and a `which`
+question with a contradicted polar query and a `request` query that N's parser refuses (`not_evaluated`, with N's
+own message). Each expected file is the oracle's complete output generated against N's parser on
+`1.0.1+lean4.36.0` (`make_expected.py`) and checked by hand line by line. The comparison (`OracleFullAnswer`, a
+`--lean` test) covers every field but the incidental `file` path, and the exit status.
+
+**Order for the rest** (one instrument per Lab change, as ordinary Lab maintenance after CE-02 closes): `ask`,
+then `relational`, then `history`, then the others as they're touched. Substring-only examples remain the index's
+smoke checks; the full-answer fixtures are what establish an instrument's output.
+
 ## 1.7.0 — contract review at release moves (2026-12-05; commission CE-02 step 6)
 
 - `cascadelab contract-review snapshot [OUT]`: in a workspace on a build, records each instrument's cited
