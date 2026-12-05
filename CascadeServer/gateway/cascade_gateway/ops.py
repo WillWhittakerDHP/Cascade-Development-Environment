@@ -6,7 +6,8 @@ Permission `ops`: never grantable through OAuth's consent page. It comes only fr
 token (`cascade-admin token create NAME ops`) or a one-time connect code that adds it to an OAuth connection
 (`cascade-admin connect-code --ops`). Admin tokens include it.
 
-Every operation goes through /usr/local/sbin/cascade-ops (root, through sudo), which validates its arguments and
+ops_connect_code is the exception: the gateway owns its OAuth state, so it issues the code itself (never an owner
+code). Every other operation goes through /usr/local/sbin/cascade-ops (root, through sudo), which validates its arguments and
 adds no power beyond cascade-admin and apply.sh: deploys keep apply.sh's rules (merged commits only, one deployer,
 never dropping the live commit, every attempt logged), and --unmerged/--rollback are not reachable from here.
 """
@@ -66,6 +67,27 @@ def register(mcp, me, RO):
 
     async def op_backup_drill():
         p = me(); C.require(p, SCOPE); return await _ops("backup-drill", _by(p), timeout=90)
+
+    async def op_connect_code(minutes: int = 15, ops: bool = False, note: str = ""):
+        p = me(); C.require(p, SCOPE)
+        from . import oauth as O
+        if not isinstance(minutes, int) or not 1 <= minutes <= 30:
+            raise C.GatewayError("minutes: 1 to 30")
+        note = f"issued over ops_connect_code by {_by(p)}" + (f": {note.strip()[:120]}" if note and note.strip() else "")
+        code = O.new_connect_code(minutes, note=note, ops=bool(ops))       # never an owner code: that stays server-only
+        return {"code": code, "expires_in_minutes": minutes, "ops": bool(ops), "single_use": True, "note": note,
+                "use": "paste it into the approval page when connecting Claude or ChatGPT to https://api.cascadelab.dev/mcp;"
+                       " a claude.ai reconnect replaces that account's grant, so ask for ops=true if the connection had ops."
+                       " The Cascade Ops connector (https://api.cascadelab.dev/ops/mcp) takes only an ops=true code"}
+
+    @mcp.tool()
+    async def ops_connect_code(minutes: int = 15, ops: bool = False, note: str = "") -> dict:
+        """A one-time code to approve a Claude or ChatGPT connection (ops), so connecting needs no SSH. Valid 1–30
+        minutes (default 15), single use. ops=true makes the approved connection carry `ops` too (a claude.ai reconnect
+        replaces the account's grant, so reconnect a connection that had ops with an ops code). Never an owner code:
+        those stay `cascade-admin connect-code --owner` on the server. The code is a credential until used or expired:
+        hand it only to the person approving the connection."""
+        return await op_connect_code(minutes, ops, note)
 
     async def op_native_check(build: str, include_nanoda: bool = False):
         p = me(); C.require(p, SCOPE)
@@ -133,7 +155,8 @@ def register(mcp, me, RO):
         ops_health shows the last result."""
         return await op_backup_drill()
 
-    return {"ops_native_check": (lambda **k: op_native_check(**k), True),
+    return {"ops_connect_code": (lambda **k: op_connect_code(**k), True),
+            "ops_native_check": (lambda **k: op_native_check(**k), True),
             "ops_backup_drill": (lambda: op_backup_drill(), True), "ops_health": (lambda: op_health(), True), "ops_deploy_log": (lambda **k: op_deploy_log(**k), True),
             "ops_deploy": (lambda **k: op_deploy(**k), True), "ops_e2e": (lambda **k: op_e2e(**k), True),
             "ops_status": (lambda **k: op_status(**k), True), "ops_reconcile": (lambda **k: op_reconcile(**k), True)}

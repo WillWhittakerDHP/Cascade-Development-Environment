@@ -1,0 +1,123 @@
+{
+ "schema": "CASCADELAB-OBSERVABILITY-1",
+ "name": "B3-A06 snapshot vs history, one reading",
+ "n": 3,
+ "readings_per_step": 1,
+ "horizon": 1,
+ "state_observable": {
+  "answer": false,
+  "routes": {
+   "rank": {
+    "answer": false,
+    "rank_O": 1,
+    "n": 3
+   },
+   "invariant": {
+    "answer": false,
+    "dimension_chain": [
+     2
+    ],
+    "unobservable_dimension": 2
+   },
+   "witness": {
+    "answer": false,
+    "witness": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  "agree": true,
+  "unobservable_basis": [
+   [
+    0,
+    1,
+    0
+   ],
+   [
+    0,
+    0,
+    1
+   ]
+  ]
+ },
+ "target_recoverable": {
+  "answer": false,
+  "routes": {
+   "rank": {
+    "answer": false,
+    "rank_O": 1,
+    "rank_O_with_F": 2
+   },
+   "invariant": {
+    "answer": false
+   },
+   "witness": {
+    "answer": false,
+    "witness": [
+     0,
+     1,
+     -2
+    ]
+   }
+  },
+  "agree": true,
+  "recovery_map": null
+ },
+ "witness_search": {
+  "bound": 2,
+  "searched": 3,
+  "can_only_refute": true
+ },
+ "warrant": {
+  "state_observable": {
+   "warrant": "cross-checked",
+   "examinations": [
+    {
+     "routes": [
+      "rank",
+      "invariant"
+     ],
+     "kind": "independent algorithm on the same representation",
+     "agree": true
+    },
+    {
+     "routes": [
+      "witness"
+     ],
+     "kind": "independent method on a different representation (bounded search over states; refutes only)",
+     "agree": true
+    }
+   ]
+  },
+  "target_recoverable": {
+   "warrant": "cross-checked",
+   "examinations": [
+    {
+     "routes": [
+      "rank",
+      "invariant"
+     ],
+     "kind": "independent algorithm on the same representation",
+     "agree": true
+    },
+    {
+     "routes": [
+      "witness"
+     ],
+     "kind": "independent method on a different representation (bounded search over states; refutes only)",
+     "agree": true
+    }
+   ]
+  },
+  "lean": "none: no route is Lean-certified; B3-A06's Lean (`resolves_univ_iff_ker_le`, `hist_resolves_iff`) proves the criteria the rank and invariant routes implement, not these computations",
+  "shared_assumptions": [
+   "discrete time",
+   "autonomous linear dynamics",
+   "exact rational coefficients",
+   "known model",
+   "the whole state space admitted (a false does not refute recovery on a restricted family)"
+  ]
+ }
+}

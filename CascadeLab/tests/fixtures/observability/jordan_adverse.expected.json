@@ -1,0 +1,150 @@
+{
+ "schema": "CASCADELAB-OBSERVABILITY-1",
+ "name": "Adverse control: B3-A06 Jordan target (row-space PBH passes, target not recoverable)",
+ "n": 3,
+ "readings_per_step": 1,
+ "horizon": 3,
+ "state_observable": {
+  "answer": false,
+  "routes": {
+   "rank": {
+    "answer": false,
+    "rank_O": 1,
+    "n": 3
+   },
+   "invariant": {
+    "answer": false,
+    "dimension_chain": [
+     2,
+     2
+    ],
+    "unobservable_dimension": 2
+   },
+   "witness": {
+    "answer": false,
+    "witness": [
+     0,
+     1,
+     0
+    ]
+   },
+   "pbh": {
+    "answer": false,
+    "unobservable_modes": [
+     "x"
+    ],
+    "characteristic_polynomial": "x^3",
+    "squarefree_part": "x",
+    "branches": [
+     {
+      "factor": "x",
+      "rank": 2
+     }
+    ]
+   }
+  },
+  "agree": true,
+  "unobservable_basis": [
+   [
+    1,
+    0,
+    0
+   ],
+   [
+    0,
+    1,
+    0
+   ]
+  ]
+ },
+ "target_recoverable": {
+  "answer": false,
+  "routes": {
+   "rank": {
+    "answer": false,
+    "rank_O": 1,
+    "rank_O_with_F": 2
+   },
+   "invariant": {
+    "answer": false
+   },
+   "witness": {
+    "answer": false,
+    "witness": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  "agree": true,
+  "recovery_map": null,
+  "pbh_rowspace_diagnostic": {
+   "holds": true,
+   "meaning": "rank[λI−A; C; F] = rank[λI−A; C] at every eigenvalue λ; NOT a recovery criterion outside the diagonalizable/lead-column class (record 2026-12-04-a06-jordan-pbh); shown for comparison only"
+  }
+ },
+ "witness_search": {
+  "bound": 2,
+  "searched": 5,
+  "can_only_refute": true
+ },
+ "warrant": {
+  "state_observable": {
+   "warrant": "cross-checked",
+   "examinations": [
+    {
+     "routes": [
+      "rank",
+      "invariant"
+     ],
+     "kind": "independent algorithm on the same representation",
+     "agree": true
+    },
+    {
+     "routes": [
+      "rank",
+      "pbh"
+     ],
+     "kind": "independent method on a different representation (modal: eigenvalues as roots, decided exactly over Q[x]/(g))",
+     "agree": true
+    },
+    {
+     "routes": [
+      "witness"
+     ],
+     "kind": "independent method on a different representation (bounded search over states; refutes only)",
+     "agree": true
+    }
+   ]
+  },
+  "target_recoverable": {
+   "warrant": "cross-checked",
+   "examinations": [
+    {
+     "routes": [
+      "rank",
+      "invariant"
+     ],
+     "kind": "independent algorithm on the same representation",
+     "agree": true
+    },
+    {
+     "routes": [
+      "witness"
+     ],
+     "kind": "independent method on a different representation (bounded search over states; refutes only)",
+     "agree": true
+    }
+   ]
+  },
+  "lean": "none: no route is Lean-certified; B3-A06's Lean (`resolves_univ_iff_ker_le`, `hist_resolves_iff`) proves the criteria the rank and invariant routes implement, not these computations",
+  "shared_assumptions": [
+   "discrete time",
+   "autonomous linear dynamics",
+   "exact rational coefficients",
+   "known model",
+   "the whole state space admitted (a false does not refute recovery on a restricted family)"
+  ]
+ }
+}

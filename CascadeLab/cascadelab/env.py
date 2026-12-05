@@ -50,7 +50,7 @@ def server_build():
     """Inside a research-server job the active release's COMPILED foundation is mounted at $CASCADE_FOUNDATION (a path)
     with $CASCADE_BUILD_ID naming it. It is the Lean project of the selected foundation only when that build's release
     has the selected foundation as its source; an explicit other foundation (e.g. --foundation N) never borrows it."""
-    p, bid = os.environ.get("CASCADE_FOUNDATION", ""), os.environ.get("CASCADE_BUILD_ID", "")
+    p, bid = foundation.SERVER_FOUNDATION_PATH, os.environ.get("CASCADE_BUILD_ID", "")
     if "/" not in p or not bid or os.environ.get("CASCADELAB_N") or not (Path(p) / "lakefile.lean").exists() and \
             not (Path(p) / "lakefile.toml").exists():
         return None
@@ -255,6 +255,29 @@ def setup(archive=None, build=False, log=None):
     return report
 
 
+def in_server_job():
+    """True inside a research-server job (cascade-job sets $CASCADE_BUILD_ID to the workspace's pinned build)."""
+    return bool(os.environ.get("CASCADE_BUILD_ID"))
+
+
+def ensure_scratch():
+    """Extract and verify the selected foundation's scratch copy if it is missing (CascadeLab 1.3.0).
+
+    A fresh research-server workspace has the compiled foundation mounted but no scratch source, and the byte checks,
+    the directory and the worked traces read the scratch source.  This makes the copy from the foundation's exact
+    archive (in the repository checkout) and verifies every native file.  It never overwrites an existing copy, never
+    builds, and reports rather than repairs a copy that does not verify.  Returns None when nothing was needed."""
+    if (n_root() / "NATIVE_MANIFEST.sha256").exists():
+        return None
+    arc = Path(foundation.current()["archive_path"])
+    if not arc.is_file():
+        return {"ok": False, "error": f"scratch source missing and the foundation archive is not here: {arc}"}
+    r = setup(arc, build=False)
+    v = r.get("verify_before_build") or {}
+    return {"ok": bool(v.get("ok")), "extracted": str(n_root()), "checked": v.get("checked"), "error": r.get("error"),
+            "bad": v.get("bad", [])[:20], "missing": v.get("missing", [])[:20], "unlisted": v.get("unlisted", [])[:20]}
+
+
 def status():
     exe = n_lean_dir() / ".lake" / "build" / "bin" / "cascade"
     c = foundation.current()
@@ -289,7 +312,7 @@ if __name__ == "__main__":
     print(json.dumps(status(), indent=1))
 
 
-MANIFEST_EXCLUDE = ("work/", "__pycache__", "MANIFEST.sha256", ".pyc")
+MANIFEST_EXCLUDE = ("work/", "__pycache__", "MANIFEST.sha256", ".pyc", "receipts/", "contracts/")   # receipts and contract reviews are evidence, not Lab source
 
 
 def lab_files(root=None):

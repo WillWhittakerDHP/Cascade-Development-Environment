@@ -128,9 +128,22 @@
  "cascade": {
   "note": "Cascade's mathematical versions and their computational builds. `active_release` is the ONE authoritative pointer for ordinary work (server, workspaces, research checks); within it, the release's `ordinary_build` names the build in use (both are the Owner's to change); resolve them with scripts/cascade_versions.py. A release's mathematics never changes; a build is one toolchain/Mathlib environment for a release. Workspaces stay pinned to the build they were created with. Each release's `source` is registered under `foundations`; `historical_selections` records earlier defaults.",
   "active_release": "1.0.1",
+  "transition": {
+   "from": "1.0.0",
+   "to": "1.0.1",
+   "opened": "2026-12-04T18:58Z",
+   "open": [
+    "research memory: records still marked version 1.0.0 (whether each holds on 1.0.1 is a judgment)",
+    "workspaces pinned to 1.0.0+lean4.35.0 (workspace_list: current_build false); kept on purpose ones excepted",
+    "library bridges BRG-0001 and BRG-0002 pinned to Cascade v1.0.0 (rebuild needs a library commission)",
+    "lesson books-i-ii still says it teaches Version N (cascade-teacher run is the Owner's call)"
+   ],
+   "note": "Owner adopted 1.0.1 on 4 Dec 2026; 1.0.0 superseded. Delete this block when `open` is empty."
+  },
   "releases": {
    "1.0.0": {
-    "status": "adopted",
+    "status": "superseded",
+    "superseded_by": "1.0.1",
     "source": "N-r2",
     "historical_identity": "N-r2 repair of Version N, Books I-II, locked for Book III (COMMISSIONS/B3-A01/FOUNDATION_LOCK.md)",
     "repository": "WillWhittakerDHP/Cascade",
@@ -188,7 +201,18 @@
  "toolchains": {
   "lean4.35.0": {
    "elan": "leanprover/lean4:v4.35.0",
-   "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+   "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+   "release_tarball_sha256": "7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d",
+   "release_tarball": "lean-4.35.0-linux.tar.zst (594,481,375 bytes; digest computed 5 Dec 2026 from the GitHub release)",
+   "bundles": [
+    "leanchecker",
+    "leanchecker-paranoid",
+    "lean4lean",
+    "nanoda_bin",
+    "con-leche",
+    "con-ron",
+    "leanexport"
+   ]
   },
   "lean4.36.0": {
    "elan": "leanprover/lean4:v4.36.0",
@@ -198,10 +222,15 @@
     "lean-beam",
     "lean-beam-mcp",
     "beam-daemon",
+    "leanchecker",
+    "leanchecker-paranoid",
     "lean4lean",
     "nanoda_bin",
-    "leanchecker"
-   ]
+    "con-leche",
+    "con-ron",
+    "leanexport"
+   ],
+   "release_tarball": "lean-4.36.0-linux.tar.zst (607,649,028 bytes; digest re-computed 5 Dec 2026: matches)"
   }
  }
 }

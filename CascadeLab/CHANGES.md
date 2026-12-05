@@ -1,5 +1,132 @@
 # CascadeLab changes
 
+## 1.7.1 — full-answer fixtures for `oracle` (2026-12-05; commission CE-02 step 7)
+
+Fixtures only; no code change. `tests/fixtures/oracle/`: the Book I demo (five polar questions) and a `which`
+question with a contradicted polar query and a `request` query that N's parser refuses (`not_evaluated`, with N's
+own message). Each expected file is the oracle's complete output generated against N's parser on
+`1.0.1+lean4.36.0` (`make_expected.py`) and checked by hand line by line. The comparison (`OracleFullAnswer`, a
+`--lean` test) covers every field but the incidental `file` path, and the exit status.
+
+**Order for the rest** (one instrument per Lab change, as ordinary Lab maintenance after CE-02 closes): `ask`,
+then `relational`, then `history`, then the others as they're touched. Substring-only examples remain the index's
+smoke checks; the full-answer fixtures are what establish an instrument's output.
+
+## 1.7.0 — contract review at release moves (2026-12-05; commission CE-02 step 6)
+
+- `cascadelab contract-review snapshot [OUT]`: in a workspace on a build, records each instrument's cited
+  declarations with their typeHash and module, the transitive cone of Cascade declarations they reference (types and
+  values, from the directory's own reference tracing), and every native module's byte digest.
+- `contract-review compare OLD NEW [--write]` flags an instrument **review needed** when a cited module's bytes, a
+  cited declaration's type, or the type of a declaration in its cone changed or vanished. Byte changes in modules
+  reached only through the cone are listed as advisory, not flagged, to keep false alarms workable. Reviews go to
+  `CascadeLab/contracts/<old>__<new>.json`.
+- `contract-review clear REVIEW ID --judgment meaning-unchanged|contract-updated --reason … --by …` records the
+  judgment that clears a flag. A passing self-test never does.
+- `freshness` now fills its contract column from the review for the active build. While a review is outstanding,
+  the row's `use` reads "use with an outstanding contract question" and names the question (rule 4).
+- Limits, documented here, in `contracts.py` and in the runbook: it detects changes and guarantees nothing; typeHash
+  covers types, not bodies; Mathlib is outside the cone; anything uncited is invisible.
+- Tests: a fake release move that changes a cited module flags exactly the instruments citing it; a fake
+  declaration change, directly or through the cone, flags exactly its citers; a cone-only body change is advisory;
+  freshness shows execution current with contract review needed, until a recorded judgment clears it.
+- `contracts/` is evidence, outside `MANIFEST.sha256`.
+- Fix: in a server job, `--foundation ID` overwrote the mounted build's path (`$CASCADE_FOUNDATION`) with an id, so
+  an explicit selection never used its mounted build and fell back to fetching Mathlib (found running the 1.0.0
+  snapshot). The path is now kept before the selection (`CASCADELAB_SERVER_FOUNDATION` for children).
+
+## 1.6.0 — exact linear observability, promoted from B3-A06 (2026-12-05; commission CE-02 step 4)
+
+A new instrument, `observability` (`cascadelab/finite/observability.py`), standard library only and exact over Q.
+It takes B3-A06's machinery (`COMMISSIONS/B3-A06/observability/check.py`: exact rank, observability matrix, PBH)
+into the Lab, and adds independent routes so each answer is cross-checked:
+
+- **State observability** by four routes: the rank of the stacked observability matrix (B3-A06's route); the
+  largest A-invariant subspace inside ker C, by iteration, without forming that matrix (the independent route);
+  **exact PBH at every eigenvalue**, including irrational and complex ones, by elimination over Q[x]/(g) with g the
+  square-free characteristic polynomial, splitting g by gcd at zero-divisor pivots (B3-A06's structural search
+  used floating-point eigenvalues here); and a bounded integer witness search that can only refute.
+- **Target recovery** of a linear F at horizon N by rank, by invariant subspace and by witness, with a recovery map
+  R (R·O_N = F) when it exists. The row-space PBH condition for F is shown only as a diagnostic, because it passes
+  B3-A06's Jordan target that no history resolves.
+- **Result-level warrant** on every answer: cross-checked (with the kind of each examination) or disagreement
+  (no answer; exit 1), the shared modeling assumptions, and why nothing is Lean-certified. `environment` names the
+  Lab, the build and the instrument's tested digest.
+- **Fixtures:** five full-answer fixtures (B3-A06's snapshot/history pair, the Jordan adverse control, an
+  irrational-mode case, an observable rotation), each checked by hand. Comparison ignores only `environment`.
+  Adverse control: the Jordan target. Property test: 300 seeded random rational systems, with routes agreeing and
+  every recovery map checked exactly.
+- This is the precedent for result-level warrant. Existing instruments add it as they are maintained, with no
+  wholesale migration of output formats.
+
+## 1.5.0 — custody fields in the index (2026-12-05; commission CE-02 step 3)
+
+Index content only, plus a receipt fix. No instrument's behaviour changes.
+
+- Every entry now has `origin` (commission, author, source path at the commit that introduced it), `trust` (one
+  sentence of grounds, naming the kind of examination behind any agreement), `cites` (the Cascade modules, as paths
+  under `NATIVE/`, and the fully qualified declarations it relies on; modules are required because declaration
+  fingerprints miss changes to definition bodies) and `research` (CascadeResearch record ids). `CAPABILITIES.md`
+  renders them.
+- Where Lean certifies each result rather than the instrument (`relational --kernel`), and where results are
+  compiled evaluation of proved-sound code (`ask`), the `trust` sentence says so. No entry is a Lean-certified
+  instrument.
+- Tests: every entry has the four fields in shape, every cited module is in the selected foundation's manifest, and
+  (with `--lean`) every cited declaration is in the foundation's directory index. Pinned entries' cites are checked
+  only on their own foundation.
+- Research links are forward only (instrument → record). Existing records keep their bodies (the record format
+  preserves them), and relations join records to records, so no record is edited to point back.
+- Receipts now find the checkout commit without `git` (the server sandbox has none) by reading `.git` directly.
+
+## 1.4.0 — receipts and `freshness` (2026-12-05; commission CE-02 step 2)
+
+Engineering. No instrument's mathematics, input format or output changes.
+
+- **Receipts.** `cascadelab selftest --lean --receipt [PATH|-]` writes a receipt (schema `CASCADELAB-RECEIPT-1`):
+  the Lab version, the exact build (`$CASCADE_BUILD_ID` on the server; elsewhere the registered build matching the
+  foundation and Lean in use), the Lean, Mathlib and Python versions, the CascadeRuntime kit and checkout commit,
+  whether the Lab manifest verified, and for each instrument one release-rule outcome (pass · skip · fail) with
+  every test behind it and its **tested digest**. Default location: `CascadeLab/receipts/<build>/`. A receipt
+  needs `--lean`. Owner exceptions are recorded with a release, never by a test run.
+- **Tested digest.** It covers an instrument's own files (index `files`), every Lab module they import,
+  transitively, and the shared entry code (`bin/cascadelab`, `cascadelab/__init__.py`, `cascadelab/cli.py`). An edit
+  to shared code changes the digest of every instrument that imports it.
+- **`cascadelab freshness [ID...] [--receipts DIR] [--brief]`** derives execution compatibility from receipts and
+  `VERSIONS.json` alone: current · unchecked · incompatible · historical (needs a declared `pin`). The latest receipt
+  wins, and only receipts for the exact source in use count. Each row also carries a contract state, kept beside
+  the execution state and never merged with it (filled in by contract review, step 6).
+- `receipts/` is evidence, not Lab source: it is outside `MANIFEST.sha256`.
+- CI's routine verification writes a receipt and uploads it with the report.
+- Found by running the suite on original N (for the `cl03-traces` historical receipt): a trace's relative
+  `lean_file` is now also found from the Lab root (the digest still binds it), so the worked traces validate from
+  the repository root; the index-drift test is inapplicable when a foundation other than the active release's is
+  selected, since the committed index describes the active one.
+
+## 1.3.0 — a self-test you can trust on the server (2026-12-05; commission CE-02 step 1)
+
+Engineering. No instrument's mathematics, input format or output changes.
+
+- **Scratch source on the server.** A fresh research-server workspace has its compiled build mounted but no scratch
+  copy of the foundation's source, so `lab selftest --lean` failed before testing anything (`verify-n`, the
+  directory and the worked traces read the scratch copy). `env.ensure_scratch()` now extracts it from the
+  foundation's exact archive and verifies every native file. It runs automatically in server jobs for commands that
+  read the foundation, and at the start of every self-test. It never overwrites or builds, and it reports a copy
+  that does not verify rather than repairing it.
+- **Examples run from the repository root.** The `lab` tool runs there, so the index's examples now say
+  `cascadelab … CascadeLab/tests/fixtures/…` and work verbatim; single-command examples also show the `lab(args=…)`
+  call. A standalone Lab tests them from a stand-in root.
+- **One verdict per instrument.** `test_registry_examples_run` runs one `subTest` per instrument, so one failing
+  example no longer hides the rest; a directory-build refusal fails its own test class instead of ending the run.
+- **Instrument ids and targeted runs.** Every index entry has an `id`, the tests that exercise it (`tests`) and
+  its own files (`files`). `cascadelab selftest [--lean] ID...` runs just those instruments' examples and tests.
+- **Skips mean inapplicable.** A skip is valid only on documented grounds that don't depend on the outcome (release
+  rule 1); such grounds now start `INAPPLICABLE:`. Pinned entries (`pin`) are skipped on other foundations.
+- **New entry `cl03-traces`**, pinned to original N: the CL-03 worked inheritance traces, split from the general
+  `trace` instrument, which works with any foundation.
+- **Documentation.** `CAPABILITIES.md` regenerated (it still said 1.2.0, N-r2 and Lean 4.35); a test and CI now fail
+  if it, or `VERSION`, differs from the code. `START_HERE.md` front matter no longer names a release or Lean
+  version by hand. Historical records (assessments, critiques, logs, earlier change notes) are unchanged.
+
 ## 1.2.2 — the expected Lean follows the foundation in use (2026-12-04; for the Owner's adoption on merge)
 
 Engineering, before Cascade 1.0.1 (Lean 4.36.0) can become the active release (handoff T-3). Nothing about

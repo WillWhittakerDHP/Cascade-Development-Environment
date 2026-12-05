@@ -18,6 +18,38 @@ for n in $names; do
     python3 -I -B "$snap/CascadeServer/deploy/foundation_build.py" "$snap" "$n" "$store" ${CASCADE_FORCE:+--force} || rc=$?
   case $rc in 0) log "$n verified";; 2) log "$n published as INCOMPATIBLE (see identity.json)";; *) die "$n build failed ($rc)";; esac
 done
+# E2: every verified build carries Lake's standard check in identity.json. A build made before that gets it once,
+# on a scratch overlay of its project (the store is never written except this one field). Recorded, never blocking.
+for n in $names; do
+  [ -L "$store/$n" ] || continue
+  d=$(readlink -f "$store/$n")
+  python3 -I -c "import json,sys;i=json.load(open(sys.argv[1]));sys.exit(0 if i.get('status')=='verified-build' and not i.get('lake_check') else 1)" "$d/identity.json" || continue
+  log "lake check for $n (once; tens of minutes)"
+  w="$CASCADE_ROOT/scratch/lake-check/$(basename "$d")"; umount "$w/merged" 2>/dev/null || true; rm -rf "$w"
+  install -d -m 0700 "$w/work"; install -d -o cascade-lean -g cascade-lean "$w/upper" "$w/merged" "$w/out"
+  mount -t overlay overlay -o "lowerdir=$d/project,upperdir=$w/upper,workdir=$w/work,redirect_dir=off,metacopy=off" "$w/merged"
+  rc=0; sudo -u cascade-lean env ELAN_HOME="$ELAN_HOME" HOME="$CASCADE_ROOT/shared" \
+    python3 -I -B "$snap/CascadeServer/deploy/foundation_build.py" --lake-check "$w/merged" "$w/out/lake-check.json" || rc=$?
+  umount "$w/merged" || true
+  if [ -s "$w/out/lake-check.json" ]; then
+    python3 -I - "$d/identity.json" "$w/out/lake-check.json" <<'PY'
+import json, os, stat, sys
+p, rec = sys.argv[1], json.load(open(sys.argv[2]))
+i = json.load(open(p)); i["lake_check"] = rec
+mode = os.stat(p).st_mode; os.chmod(p, mode | stat.S_IWUSR)
+open(p, "w").write(json.dumps(i, indent=1) + "\n"); os.chmod(p, mode)
+PY
+    acc=$(python3 -I -c "import json,sys;print(json.load(open(sys.argv[1]))['accepted'])" "$w/out/lake-check.json")
+    [ "$acc" = True ] && log "$n: lake check accepted" || log "WARNING $n: lake check NOT accepted (see identity.json lake_check)"
+  else
+    log "WARNING $n: lake check did not run ($rc)"
+  fi
+  rm -rf "$w"
+done
+# T-2: the registry's build statuses must agree with what this server built (a contradiction stops the deploy).
+python3 -I "$REPO_DIR/scripts/cascade_versions.py" --reconcile "$store" > /tmp/cascade-reconcile.json || {
+  cat /tmp/cascade-reconcile.json; die "registry and server disagree about a build's status (VERSIONS.json vs identity.json)"; }
+python3 -I -c "import json;[print('[50] notice:', n) for n in json.load(open('/tmp/cascade-reconcile.json'))['notices']]"
 active=$(python3 -I "$REPO_DIR/scripts/cascade_versions.py" | python3 -I -c "import json,sys;print(json.load(sys.stdin)['ordinary_build'])")
 [ -L "$store/$active" ] || die "ordinary build $active of the active release is not present"
 st=$(python3 -I -c "import json;print(json.load(open('$store/$active/identity.json'))['status'])")

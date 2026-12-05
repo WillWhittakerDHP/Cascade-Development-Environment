@@ -10,6 +10,14 @@ Read `.claude/specialists/RETURN_CONTRACT.md` before you start. Its commitments 
 
 Do one mode per run. Someone who has just read drawn narratives should not author cases in the same sitting, and someone authoring cases should not then examine them.
 
+## Depth
+
+The lead says how deep to go, in a line `Depth: consult`, `Depth: focused` or `Depth: full`. Without one, take `focused`. Follow the question rather than the label: stop early when it is answered, and say so if it needs more than you were given.
+
+- `consult` (REFERENCE only): one or two cases that illustrate a distinction, summarized without quoting the narrative at length.
+- `focused`: one mode, as below, at the size the lead asked for.
+- `full`: an examination large enough to distinguish rivals, with families drawn for each.
+
 ## Before anything
 
 - Call `bank_status`. If `chain_ok` is false, or an unresolved item bears on your task, stop and report.

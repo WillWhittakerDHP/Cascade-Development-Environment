@@ -1,5 +1,7 @@
 # Agent entry point
 
+**Engineering sessions** (server, gateway, services, CI, deploys, releases) start at [ENGINEERING.md](ENGINEERING.md) instead.
+
 Start with [README.md](README.md), the advice for the phase, and the particular commission supplied in the launch prompt. The README routes to sources and tools; the commission contains the assignment.
 
 Ongoing Book III work lives on `research/book-iii`; the README links that workspace.

@@ -1,0 +1,112 @@
+{
+ "exit": 0,
+ "lines": [
+  {
+   "name": "wet_some_way",
+   "query_index": 0,
+   "class": "answer",
+   "setting": "polar",
+   "worlds_bound": 8,
+   "outcome": "determined",
+   "possible": [
+    "yes"
+   ],
+   "witnesses": {
+    "yes": {
+     "ref": [
+      2
+     ]
+    }
+   },
+   "native_authority": "accepted"
+  },
+  {
+   "name": "leaking",
+   "query_index": 1,
+   "class": "answer",
+   "setting": "polar",
+   "worlds_bound": 8,
+   "outcome": "underdetermined",
+   "possible": [
+    "no",
+    "yes"
+   ],
+   "witnesses": {
+    "yes": {
+     "ref": [
+      2
+     ]
+    },
+    "no": {
+     "ref": [
+      3
+     ]
+    }
+   },
+   "native_authority": "accepted"
+  },
+  {
+   "name": "if_heater_then_leaking",
+   "query_index": 2,
+   "class": "answer",
+   "setting": "polar",
+   "worlds_bound": 8,
+   "outcome": "determined",
+   "possible": [
+    "yes"
+   ],
+   "witnesses": {
+    "yes": {
+     "ref": [
+      2
+     ]
+    }
+   },
+   "native_authority": "accepted"
+  },
+  {
+   "name": "if_pipe_then_leaking",
+   "query_index": 3,
+   "class": "answer",
+   "setting": "polar",
+   "worlds_bound": 8,
+   "outcome": "underdetermined",
+   "possible": [
+    "no",
+    "yes"
+   ],
+   "witnesses": {
+    "yes": {
+     "ref": [
+      2
+     ]
+    },
+    "no": {
+     "ref": [
+      3
+     ]
+    }
+   },
+   "native_authority": "accepted"
+  },
+  {
+   "name": "if_pipe_then_condensing",
+   "query_index": 4,
+   "class": "answer",
+   "setting": "polar",
+   "worlds_bound": 8,
+   "outcome": "determined",
+   "possible": [
+    "yes"
+   ],
+   "witnesses": {
+    "yes": {
+     "ref": [
+      2
+     ]
+    }
+   },
+   "native_authority": "accepted"
+  }
+ ]
+}

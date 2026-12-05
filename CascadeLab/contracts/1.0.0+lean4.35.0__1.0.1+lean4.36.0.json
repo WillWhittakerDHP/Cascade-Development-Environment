@@ -1,0 +1,141 @@
+{
+ "schema": "CASCADELAB-CONTRACT-REVIEW-1",
+ "lab": "CascadeLab-1.7.0",
+ "old": "1.0.0+lean4.35.0",
+ "new": "1.0.1+lean4.36.0",
+ "old_foundation": "N-r2",
+ "new_foundation": "1.0.1",
+ "created_at": "2026-12-05T23:02:17Z",
+ "rule": "a flag is cleared only by a recorded judgment (meaning-unchanged or contract-updated); a passing self-test never clears it",
+ "instruments": {
+  "ask": {
+   "state": "review needed",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [
+    "Cascade.Answer.mentionView_candOf",
+    "Cascade.Answer.validateSplit_none",
+    "Cascade.Standin.unionFamilyFrom_cons",
+    "Cascade.Standin.witnessSpecBy_join",
+    "Cascade.Standin.witnessSpec_join",
+    "Form.Joint.JInput.essential_iff_sel",
+    "Form.Pres.Open.Split.lside_top"
+   ],
+   "cone_size": 5702,
+   "advisory_cone_modules_changed": [
+    "LEAN/Cascade/Language/Basic.lean",
+    "LEAN/Combined/Public.lean"
+   ]
+  },
+  "oracle": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 140,
+   "advisory_cone_modules_changed": []
+  },
+  "book1-diff": {
+   "state": "review needed",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [
+    "Cascade.Answer.mentionView_candOf",
+    "Cascade.Answer.validateSplit_none",
+    "Cascade.Standin.unionFamilyFrom_cons",
+    "Cascade.Standin.witnessSpecBy_join",
+    "Cascade.Standin.witnessSpec_join",
+    "Form.Joint.JInput.essential_iff_sel",
+    "Form.Pres.Open.Split.lside_top"
+   ],
+   "cone_size": 5648,
+   "advisory_cone_modules_changed": [
+    "LEAN/Cascade/Language/Basic.lean",
+    "LEAN/Combined/Public.lean"
+   ]
+  },
+  "gen": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 36,
+   "advisory_cone_modules_changed": []
+  },
+  "book1-fuzz": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 42,
+   "advisory_cone_modules_changed": []
+  },
+  "legacy-convert": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 36,
+   "advisory_cone_modules_changed": []
+  },
+  "relational": {
+   "state": "review needed",
+   "changed_modules": [
+    "LEAN/Cascade/Language/Basic.lean"
+   ],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [
+    "Cascade.Answer.mentionView_candOf",
+    "Cascade.Answer.validateSplit_none",
+    "Cascade.Standin.unionFamilyFrom_cons",
+    "Cascade.Standin.witnessSpecBy_join",
+    "Cascade.Standin.witnessSpec_join",
+    "Form.Joint.JInput.essential_iff_sel",
+    "Form.Pres.Open.Split.lside_top"
+   ],
+   "cone_size": 5670,
+   "advisory_cone_modules_changed": [
+    "LEAN/Combined/Public.lean"
+   ]
+  },
+  "relational-enum": {
+   "state": "review needed",
+   "changed_modules": [
+    "LEAN/Cascade/Language/Basic.lean"
+   ],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 67,
+   "advisory_cone_modules_changed": []
+  },
+  "nchecks": {
+   "state": "review needed",
+   "changed_modules": [
+    "README.md"
+   ],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 0,
+   "advisory_cone_modules_changed": []
+  },
+  "dir": {
+   "state": "clear",
+   "changed_modules": [],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 0,
+   "advisory_cone_modules_changed": []
+  }
+ },
+ "clearances": {}
+}
