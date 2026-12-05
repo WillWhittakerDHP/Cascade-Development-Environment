@@ -67,6 +67,21 @@ def register(mcp, me, RO):
     async def op_backup_drill():
         p = me(); C.require(p, SCOPE); return await _ops("backup-drill", _by(p), timeout=90)
 
+    async def op_native_check(build: str, include_nanoda: bool = False):
+        p = me(); C.require(p, SCOPE)
+        return await _ops("native-check", _by(p), build, *(["--include-nanoda"] if include_nanoda else []), timeout=90)
+
+    @mcp.tool()
+    async def ops_native_check(build: str, include_nanoda: bool = False) -> dict:
+        """The per-kernel native check of a registered, verified foundation build (ops), e.g. "1.0.1+lean4.36.0":
+        export the build once (as `lake check` does), then run each kernel Lean bundles alone on that export, in its own
+        capped unit: `lake check --from-export` (Lean's kernel and the axiom audit), con-leche and con-ron (the formally
+        verified kernels), Lean paranoid, lean4lean. nanoda needs more than 33 GiB and is skipped unless asked for (on
+        this host it would be OOM-killed). Hours; one at a time; returns an operation id at once. ops_status gives the
+        per-kernel result (`native_check`: verdict line, time, memory and swap peaks per kernel, export digest).
+        Adoption evidence, never an adoption; a kernel is accepted only with its verdict line."""
+        return await op_native_check(build, include_nanoda)
+
     @mcp.tool(annotations=RO)
     async def ops_health() -> dict:
         """Server health (ops): services, disk, memory, load, foundation builds, bank head and research memory, as
@@ -118,6 +133,7 @@ def register(mcp, me, RO):
         ops_health shows the last result."""
         return await op_backup_drill()
 
-    return {"ops_backup_drill": (lambda: op_backup_drill(), True), "ops_health": (lambda: op_health(), True), "ops_deploy_log": (lambda **k: op_deploy_log(**k), True),
+    return {"ops_native_check": (lambda **k: op_native_check(**k), True),
+            "ops_backup_drill": (lambda: op_backup_drill(), True), "ops_health": (lambda: op_health(), True), "ops_deploy_log": (lambda **k: op_deploy_log(**k), True),
             "ops_deploy": (lambda **k: op_deploy(**k), True), "ops_e2e": (lambda **k: op_e2e(**k), True),
             "ops_status": (lambda **k: op_status(**k), True), "ops_reconcile": (lambda **k: op_reconcile(**k), True)}

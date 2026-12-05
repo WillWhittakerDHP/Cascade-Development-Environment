@@ -18,6 +18,10 @@ attempt logged), and there is no way to pass --unmerged or --rollback. Those sta
   cascade-ops backup-drill BY              start the backup restore drill (cascade-backup drill) in its own unit:
                                            every archive kind decrypted and checked, no service touched; returns an
                                            operation id at once. `status` adds the drill's DRILL.json when it ends.
+  cascade-ops native-check BY BUILD [--include-nanoda]
+                                           start the per-kernel native check of a registered, verified build
+                                           (cascade-native-check) in its own unit; one at a time; returns an
+                                           operation id at once. `status` adds the per-kernel RESULT.json when it ends.
   cascade-ops status [OP_ID]               one operation (state, exit, log tail), or the last 20
   cascade-ops _run OP_ID                   internal: the unit's entry point
 
@@ -33,6 +37,8 @@ E2E = SRC / "CascadeServer/tests/e2e.sh"
 BACKUP = os.environ.get("CASCADE_OPS_BACKUP", "/usr/local/sbin/cascade-backup")
 DRILL_JSON = Path(os.environ.get("CASCADE_OPS_DRILL_JSON", "/var/lib/cascade-backup/DRILL.json"))
 ADMIN = os.environ.get("CASCADE_OPS_ADMIN", "/usr/local/sbin/cascade-admin")
+NATIVE = os.environ.get("CASCADE_OPS_NATIVE", "/usr/local/sbin/cascade-native-check")
+NATIVE_OUT = Path(os.environ.get("CASCADE_OPS_NATIVE_OUT", "/srv/cascade/scratch/native-check"))
 SELF = os.environ.get("CASCADE_OPS_SELF", "/usr/local/sbin/cascade-ops")
 TEST = os.environ.get("CASCADE_OPS_TEST") == "1"          # unit tests: no root, no systemd
 
@@ -41,7 +47,8 @@ STEP_RE = re.compile(r"^[2-7][0-9]$")                       # 00 and 10 (admin a
 E2E_STEPS = ("auth", "commission", "ws", "check", "snippet", "probe", "beam", "lab", "decl", "bank", "research",
              "concurrency", "cleanup")
 BY_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
-OP_RE = re.compile(r"^(deploy|e2e|backup)-\d{8}T\d{6}Z-[0-9a-f]{6}$")
+OP_RE = re.compile(r"^(deploy|e2e|backup|native)-\d{8}T\d{6}Z-[0-9a-f]{6}$")
+BUILD_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?\+lean[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$")
 SNAP_RE = re.compile(r"^[0-9a-f]{7,40}$")
 
 
@@ -157,6 +164,24 @@ def backup_drill(by):
     out({"ok": True, "op": op, "started": True, "note": "a few minutes; follow it with ops_status"})
 
 
+def native_check(by, build, rest):
+    if not BY_RE.match(by or ""):
+        die("by: 1-64 of [A-Za-z0-9._:-]")
+    if not BUILD_RE.match(build or ""):
+        die("build: a registered build id, e.g. 1.0.1+lean4.36.0")
+    if rest not in ([], ["--include-nanoda"]):
+        die("the only option is --include-nanoda")
+    running = [p for p in OPS.glob("native-*.json") if json.loads(p.read_text())["state"] in ("starting", "running")
+               and (TEST or unit_active(p.stem))] if OPS.is_dir() else []
+    if running:
+        die(f"a native check is already running: {running[0].stem}")
+    op, rec = new_op("native", by, [])
+    rec.update(argv=[NATIVE, build, str(NATIVE_OUT / op), *rest], build=build); save(op, rec); launch(op)
+    out({"ok": True, "op": op, "started": True,
+         "note": "export, then each kernel alone (con-leche, con-ron, Lean paranoid, lean4lean; nanoda only if asked, "
+                 "and it will be OOM-killed on this host): hours; follow it with ops_status"})
+
+
 def reconcile(snap=None):
     if snap is not None and not SNAP_RE.match(snap):
         die("snapshot: a commit id")
@@ -173,13 +198,18 @@ def status(op=None):
         recs = sorted(OPS.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:20] if OPS.is_dir() else []
         out({"ok": True, "ops": [{k: v for k, v in json.loads(p.read_text()).items() if k != "argv"} for p in recs]})
     if not OP_RE.match(op):
-        die("op: an operation id from ops_deploy, ops_e2e or ops_backup_drill")
+        die("op: an operation id from ops_deploy, ops_e2e, ops_backup_drill or ops_native_check")
     if not (OPS / f"{op}.json").is_file():
         die("no such operation")
     rec = load(op)
     if rec["state"] in ("running", "starting", "e2e") and not unit_active(op) and not TEST:
         rec["state"] = "lost (the unit ended without recording an exit)"
     extra = {}
+    if rec["kind"] == "native" and rec["state"] == "done":
+        try:
+            extra["native_check"] = json.loads((Path(rec["argv"][2]) / "nc" / "RESULT.json").read_text())
+        except (OSError, json.JSONDecodeError, IndexError) as e:
+            extra["native_check"] = {"error": f"no RESULT.json: {e}"}
     if rec["kind"] == "backup" and rec["state"] == "done":
         try:
             extra["drill"] = json.loads(DRILL_JSON.read_text())
@@ -207,7 +237,15 @@ def _run(op):
     rec["outcome"] = ("ok" if rc == 0 and rec.get("e2e_exit", 0) == 0 else
                       "deploy failed" if rc != 0 and rec["kind"] == "deploy" else
                       "drill failed" if rc != 0 and rec["kind"] == "backup" else
+                      "native check could not run" if rc != 0 and rec["kind"] == "native" else
                       "e2e failed" if rec.get("e2e_exit") or (rec["kind"] == "e2e" and rc) else "failed")
+    if rec["kind"] == "native" and rc == 0:
+        try:
+            r = json.loads((Path(rec["argv"][2]) / "nc" / "RESULT.json").read_text())
+            rec["native_title"], rec["native_conclusion"] = r.get("title"), r.get("conclusion")
+            rec["outcome"] = {"success": "ok", "neutral": "incomplete", "failure": "a kernel rejected"}.get(r.get("conclusion"), "ok")
+        except (OSError, json.JSONDecodeError):
+            rec["outcome"] = "no RESULT.json"
     m = None
     for line in tail(OPS / f"{op}.log", 400):
         m = re.match(r"^== (\d+) passed, (\d+) failed", line) or m
@@ -229,6 +267,7 @@ def main(a):
     if c == "e2e" and len(rest) >= 1: return e2e(rest[0], rest[1:])
     if c == "reconcile" and len(rest) <= 1: return reconcile(*rest)
     if c == "backup-drill" and len(rest) == 1: return backup_drill(rest[0])
+    if c == "native-check" and len(rest) >= 2: return native_check(rest[0], rest[1], rest[2:])
     if c == "status" and len(rest) <= 1: return status(*rest)
     if c == "_run" and len(rest) == 1: return _run(rest[0])
     die("bad command")

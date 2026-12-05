@@ -335,6 +335,19 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - **Standard:** exit 0; "Lean default kernel accepts the solution"; axioms `propext, Quot.sound, Classical.choice` (the same three Audit.lean reports). **543 s** wall, largest single process 1.76 GiB, unit peak 5.3 GiB counting page cache. Wrote nothing to the project (upper layer 4 KB); the export lives in its own sandbox.
 - **Paranoid** (15:43-16:00 UTC): Lean's paranoid kernel accepts; `lean4lean` accepts (234,468 declarations; slowest single theorems 20-30 s, `Form.Joint*`); then **`nanoda` was OOM-killed at the unit's 9 GiB cap** (`Result=oom-kill`; anonymous memory 9.5 GiB at the last sample). So `--paranoid` on Cascade needs more than 9 GiB: on this 11 GiB host only alone, with the cap raised and swap, or on a larger host. Not yet completed. (An earlier note here said it was still running at 16:42; that was a log that had stopped.)
 - **Candidate 1.0.1-rc.2 (Cascade PR #2, `7ed9215`, Lean 4.36.0), 17:09-17:21 UTC** (`proposals/native-check/candidate.sh`: clone at the commit, Mathlib from the 4.36 shelf by overlay, offline): `lake build` 3852/3852 jobs, 292 s, Audit as on the Mac (31,691 constants on the three axioms; 264 ctorIdx declarations admitted); **`lake check` exit 0, "Lean default kernel accepts the solution", axioms `propext, Quot.sound, Classical.choice`, 407 s**, largest process 4.3 GiB, unit peak 6.7 GiB with page cache. The export is the server's own, made from the commit; the Mac's export was not used.
+- **Per-kernel check, first complete results (5 Dec, 01:16–01:48 UTC; #167, runs 47460290630 and 47460291203).** `lake check --paranoid` runs its kernels in one sequence and nanoda died before con-leche and con-ron, so the per-kernel check exports once and runs each kernel alone on that export, on its own runner. **Every kernel that ran accepts both refs**; nanoda skipped (one fewer independent check, not a failure). Axioms (Lake's audit): `propext, Quot.sound, Classical.choice`. Wall time / max RSS:
+
+  | kernel | v1.0.0 (Lean 4.35.0) | candidate/1.0.1-rc.2 (Lean 4.36.0) |
+  |---|---|---|
+  | export (lean4export 3.1.0) | 57 s, 1,155,029,968 B, `ee9e8b85…` | 52 s, 1,156,483,718 B, `f5601fcc…` |
+  | lean (`lake check --from-export`) | 351 s, 1,764 MiB | 328 s, 1,765 MiB |
+  | con-leche (4 workers) | 138 s, 7,398 MiB | 177 s, 8,564 MiB |
+  | con-ron (4 workers) | 68 s, 4,830 MiB | 291 s, **12,664 MiB** |
+  | Lean paranoid | 386 s, 4,253 MiB | 338 s, 4,257 MiB |
+  | lean4lean | 406 s, 3,482 MiB | 412 s, 3,482 MiB |
+  | nanoda | skipped (needs >33 GiB) | skipped |
+
+  con-leche and con-ron grow with their worker count (each worker reserves stack); the verdict doesn't change with it (their `--help`). On this 11 GiB host they run with one worker (`ops_native_check`, #169). systemd's unit memory peak reads near zero on hosted runners, so max RSS (`/usr/bin/time -v`) is the measurement there.
 - Consequence for 1c/1d: standard `lake check` is cheap enough for every new build (step 50) and on request; `--paranoid` is adoption evidence run alone, as an ops operation, not a research tool.
 
 **V-9. Beam on 4.36 [V] (4 Dec):** the 4.36 toolchain's bundled `lean-beam-mcp` is v0.2.0 with the same 24 tools as ours; `lean_run_at`, `lean_run_at_handle`, `lean_run_with`, `lean_run_with_linear` gain an optional `profile`. The gateway passes arguments through: compatible.
