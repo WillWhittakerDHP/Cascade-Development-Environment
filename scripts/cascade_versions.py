@@ -112,6 +112,33 @@ def transition(v=None):
     return v["cascade"].get("transition")
 
 
+BUILD_STATUSES = {
+    "candidate": "registered; not yet built, or built and not yet reviewed (never selected)",
+    "verified": "built and verified on the server (identity.json status verified-build)",
+    "incompatible": "built and failed (identity.json status incompatible); kept as evidence, never selected",
+}
+SERVER_STATUS = {"verified": "verified-build", "incompatible": "incompatible"}
+TOOLCHAIN_PIN = ("elan", "lean_commit", "release_tarball_sha256", "bundles")
+
+
+def reconcile(server, v=None):
+    """Registry against the server's builds (notes T-2). `server` maps build name -> identity.json status (or None
+    when the build isn't on this host). Returns (contradictions, notices): a contradiction is registry verified vs
+    server incompatible (or the reverse); a notice is a candidate the server has already judged, or a registered
+    build missing on this host."""
+    v = v or load()
+    bad, notes = [], []
+    for name, b in v["cascade"]["builds"].items():
+        st, srv = b.get("status"), server.get(name)
+        if srv is None:
+            notes.append(f"{name}: registered ({st}) but not built on this host")
+        elif st == "candidate":
+            notes.append(f"{name}: registry candidate; this server says {srv}: record it in VERSIONS.json")
+        elif SERVER_STATUS.get(st) != srv:
+            bad.append(f"{name}: registry says {st}, this server says {srv}")
+    return bad, notes
+
+
 def check(v=None):
     """Registry rules for every release; returns a list of breaches (empty = consistent)."""
     v = v or load()
@@ -134,6 +161,13 @@ def check(v=None):
             if not isinstance(t["open"], list) or not t["open"] or not all(isinstance(x, str) and x for x in t["open"]):
                 bad.append("transition.open: a non-empty list of what is still on the old release (delete the "
                            "transition when nothing is left)")
+    for name, b in c.get("builds", {}).items():
+        if b.get("status") not in BUILD_STATUSES:
+            bad.append(f"build {name}: unknown status {b.get('status')} (one of {', '.join(BUILD_STATUSES)})")
+    for tc, pin in v.get("toolchains", {}).items():
+        missing = [k for k in TOOLCHAIN_PIN if not pin.get(k)]
+        if missing:
+            bad.append(f"toolchain {tc}: pin lacks {', '.join(missing)} (notes T-5)")
     for ver, rel in rels.items():
         st = rel.get("status")
         if st not in RELEASE_STATUSES:
@@ -221,8 +255,16 @@ def main():
     ap.add_argument("--release"); ap.add_argument("--build"); ap.add_argument("--repo", default=REPO)
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--pointers", action="store_true"); ap.add_argument("--sync-docs", action="store_true")
+    ap.add_argument("--reconcile", metavar="STORE", help="compare build statuses with a server's foundation store")
     a = ap.parse_args()
     v = load(a.repo)
+    if a.reconcile:
+        server = {}
+        for name in v["cascade"]["builds"]:
+            ident = Path(a.reconcile) / name / "identity.json"
+            server[name] = json.loads(ident.read_text()).get("status") if ident.exists() else None
+        bad, notes = reconcile(server, v)
+        print(json.dumps({"ok": not bad, "contradictions": bad, "notices": notes}, indent=1)); return 1 if bad else 0
     if a.pointers:
         c = v["cascade"]
         print(json.dumps({"registry": {"active_release": c["active_release"], "transition": c.get("transition"),

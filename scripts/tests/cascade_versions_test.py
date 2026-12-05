@@ -9,7 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cascade_versions as CV  # noqa: E402
 
 BASE = {
-    "toolchains": {"lean4.35.0": {}, "lean4.36.0": {}},
+    "toolchains": {t: {"elan": "x", "lean_commit": "c", "release_tarball_sha256": "d", "bundles": ["lean4lean"]}
+                   for t in ("lean4.35.0", "lean4.36.0")},
     "foundations": {"S": {"archive": "a", "archive_sha256": "x", "native_manifest_sha256": "y", "native_files": 1,
                           "runtime": {"build_key": "k"}}},
     "cascade": {
@@ -115,6 +116,34 @@ class SupersededAndTransition(unittest.TestCase):
         self.assertTrue(any("not adopted" in b for b in bad) and any("still the active release" in b for b in bad))
         v = copy.deepcopy(BASE); v["cascade"]["releases"]["1.0.0"]["status"] = "current"
         self.assertTrue(any("unknown status current" in b for b in CV.check(v)))
+
+
+class BuildStatusesAndReconcile(unittest.TestCase):
+    """Notes T-2 and T-5."""
+
+    def test_candidate_status_is_registrable_and_never_ordinary(self):
+        v = copy.deepcopy(BASE)
+        v["cascade"]["builds"]["1.0.0+lean4.36.0"]["status"] = "candidate"
+        self.assertEqual(CV.check(v), [])
+        v["cascade"]["releases"]["1.0.0"]["ordinary_build"] = "1.0.0+lean4.36.0"
+        self.assertTrue(CV.check(v))
+        v = copy.deepcopy(BASE); v["cascade"]["builds"]["1.0.0+lean4.36.0"]["status"] = "maybe"
+        self.assertTrue(any("unknown status maybe" in b for b in CV.check(v)))
+
+    def test_reconcile(self):
+        bad, notes = CV.reconcile({"1.0.0+lean4.35.0": "verified-build", "1.0.0+lean4.36.0": "incompatible"}, BASE)
+        self.assertEqual((bad, notes), ([], []))
+        bad, _ = CV.reconcile({"1.0.0+lean4.35.0": "incompatible", "1.0.0+lean4.36.0": "incompatible"}, BASE)
+        self.assertTrue(any("registry says verified, this server says incompatible" in b for b in bad))
+        v = copy.deepcopy(BASE); v["cascade"]["builds"]["1.0.0+lean4.36.0"]["status"] = "candidate"
+        bad, notes = CV.reconcile({"1.0.0+lean4.35.0": "verified-build", "1.0.0+lean4.36.0": "verified-build"}, v)
+        self.assertEqual(bad, []); self.assertTrue(any("record it in VERSIONS.json" in n for n in notes))
+        _, notes = CV.reconcile({"1.0.0+lean4.35.0": "verified-build"}, BASE)
+        self.assertTrue(any("not built on this host" in n for n in notes))
+
+    def test_toolchain_pins_complete(self):
+        v = copy.deepcopy(BASE); del v["toolchains"]["lean4.35.0"]["release_tarball_sha256"]
+        self.assertTrue(any("lean4.35.0: pin lacks release_tarball_sha256" in b for b in CV.check(v)))
 
 
 class LiveDocPointers(unittest.TestCase):
