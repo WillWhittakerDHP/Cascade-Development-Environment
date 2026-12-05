@@ -8,6 +8,10 @@ apt-get update -qq
 apt-get -y -qq -o Dpkg::Options::=--force-confold upgrade >/dev/null
 apt-get -y -qq install git curl ca-certificates python3-venv python3-pip bubblewrap zstd ufw \
   unattended-upgrades jq sqlite3 age caddy acl rsync sysstat util-linux patch python3-yaml >/dev/null
+# The exploratory `python_script` sandbox's libraries (Owner, CE-02 step 8; a Level 3 environment change). Jobs run
+# the system python3 with /usr bound read-only, so these are the versions every python_script sees. Lab instruments
+# stay standard-library: a library being here doesn't make it allowed in CascadeLab (PROCEDURE.md).
+apt-get -y -qq install python3-numpy python3-sympy python3-networkx >/dev/null
 
 log "automatic security updates (reboot window 04:30 UTC if required)"
 cat > /etc/apt/apt.conf.d/52cascade-unattended <<'EOF'

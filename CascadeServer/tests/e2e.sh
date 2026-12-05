@@ -75,6 +75,9 @@ probe)
   api file_write "{\"workspace\":\"$WA\",$BIND,\"path\":\"scratch/probe.py\",\"content\":$(python3 -I -c "import json;print(json.dumps(open('$SRC/sandbox_probe.py').read()))")}" >/dev/null
   api python '{"workspace":"'"$WA"'","script":"scratch/probe.py"}' > /tmp/e2e-probe.json
   python3 -I -c "import json;d=json.load(open('/tmp/e2e-probe.json'));p=json.loads(d['result']['stdout'].strip().splitlines()[-1]);print(json.dumps(p['checks'],indent=0));raise SystemExit(1 if p['escapes'] else 0)"; ok $? "sandbox probe: no escapes"
+  api file_write "{\"workspace\":\"$WA\",$BIND,\"path\":\"scratch/libs.py\",\"content\":\"import json, numpy, sympy, networkx\\nprint(json.dumps({m.__name__: m.__version__ for m in (numpy, sympy, networkx)}))\\n\"}" >/dev/null
+  api python '{"workspace":"'"$WA"'","script":"scratch/libs.py"}' > /tmp/e2e-libs.json
+  python3 -I -c "import json;d=json.load(open('/tmp/e2e-libs.json'));v=json.loads(d['result']['stdout'].strip().splitlines()[-1]);print(v);raise SystemExit(0 if set(v)=={'numpy','sympy','networkx'} else 1)"; ok $? "python_script sandbox imports numpy, sympy and networkx (CE-02 step 8)"
   u=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["user"])' "/srv/cascade/mounts/$WA.json")
   id "$u" >/dev/null; ok $? "workspace pin names an existing OS account"
   for p in /srv/cascade-bank /srv/cascade/state/gateway/tokens.json /etc/cascade/secrets /srv/cascade/workspaces/$WB/repo; do
