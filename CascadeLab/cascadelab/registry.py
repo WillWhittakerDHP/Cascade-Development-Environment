@@ -95,7 +95,7 @@ CAPABILITIES = [
      "example": None, "expect": None, "needs": "lean", "inputs": "built scratch N", "outputs": "per check exit/time; controls must fail",
      "versions": N, "independent": "-", "bound": "~10 min", "lean_boundary": "elaboration of N tests/controls",
      "limits": "controls checked by exit status only; NOT the qualified N closeout rerun"},
-    {"id": "verify-lab", "tests": ["LabSource"], "files": ["cascadelab/env.py"],
+    {"id": "verify-lab", "tests": ["LabSource.test_mutation_detection"], "files": ["cascadelab/env.py"],
      "purpose": "audit", "name": "Lab source manifest / mutation detection", "entry": "cascadelab verify-lab", "example": "cascadelab verify-lab",
      "expect": '"ok": true', "needs": "python", "inputs": "Lab tree", "outputs": "changed/missing files vs MANIFEST.sha256", "versions": LAB_ID,
      "independent": "-", "bound": "-", "lean_boundary": "-", "limits": "-"},

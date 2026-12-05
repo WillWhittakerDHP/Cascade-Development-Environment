@@ -64,7 +64,7 @@ else
   step provision_minimal_cached $CL up --bundle "$b" --minimal
 fi
 step runtime_identity "$RT" status --project "$PROJ"
-step lab_selftest_lean $CL selftest --lean
+step lab_selftest_lean $CL selftest --lean --receipt "$CASCADELAB_WORK/receipts/RECEIPT.json"
 step directory_build $CL dir build
 step directory_check $CL dir check
 step directory_lookup $CL dir show Organization.Correspondence.cback_graph_iff --source-lines 0

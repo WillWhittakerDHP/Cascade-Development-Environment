@@ -482,7 +482,32 @@ def cmd_selftest(a):
     args = [sys.executable, "-I", str(root / "tests" / "run_tests.py")] + (["--lean"] if a.lean else [])
     if a.names:
         args += ["--only", ",".join(a.names)]
+    if a.receipt is not None:
+        args += ["--receipt", a.receipt]
     return subprocess.call(args)
+
+
+def cmd_freshness(a):
+    """Execution compatibility per instrument, from receipts only (the index's `versions` line is not evidence)."""
+    from . import receipts
+    from .registry import CAPABILITIES
+    known = {c["id"] for c in CAPABILITIES}
+    bad = [n for n in a.names if n not in known]
+    if bad:
+        _p({"error": "unknown instrument", "unknown": bad, "known": sorted(known)}); return 4
+    try:
+        from . import contracts
+        contract = contracts.states(CAPABILITIES)
+    except ImportError:
+        contract = None
+    r = receipts.freshness(CAPABILITIES, a.names or None, a.receipts or None, contract)
+    if a.brief:
+        _p({"active_build": r["active_build"], "receipts_read": r["receipts_read"],
+            "instruments": {i: {"execution": x["execution"], "contract": x["contract"].get("state")}
+                            for i, x in r["instruments"].items()}})
+    else:
+        _p(r)
+    return 0
 
 
 def main(argv=None):
@@ -580,7 +605,13 @@ def main(argv=None):
     s.add_argument("--run", action="store_true", help="execute lean_file evidence with the Lab Lean runner"); s.set_defaults(f=cmd_trace)
     s = sp.add_parser("capabilities", help="the capability index"); s.set_defaults(f=cmd_capabilities)
     s = sp.add_parser("selftest", help="run the Lab tests (--lean: also Lean-backed tests; NAME...: only those instruments)")
-    s.add_argument("--lean", action="store_true"); s.add_argument("names", nargs="*", metavar="NAME"); s.set_defaults(f=cmd_selftest)
+    s.add_argument("--lean", action="store_true"); s.add_argument("names", nargs="*", metavar="NAME")
+    s.add_argument("--receipt", nargs="?", const="default", metavar="PATH",
+                   help="write a receipt (needs --lean); default CascadeLab/receipts/<build>/…; '-' prints it")
+    s.set_defaults(f=cmd_selftest)
+    s = sp.add_parser("freshness", help="execution compatibility per instrument from receipts (current, unchecked, incompatible, historical)")
+    s.add_argument("names", nargs="*", metavar="NAME"); s.add_argument("--receipts", action="append", metavar="DIR_OR_FILE")
+    s.add_argument("--brief", action="store_true"); s.set_defaults(f=cmd_freshness)
     a = ap.parse_args(argv)
     from . import foundation
     foundation.select(a.foundation)
@@ -600,7 +631,7 @@ def main(argv=None):
 
 
 # Commands that never read the foundation's scratch source (no extraction is done for them).
-NO_SCRATCH = {"bank", "capabilities", "gen", "history", "legacy-convert", "verify-lab", "setup", "up"}
+NO_SCRATCH = {"bank", "capabilities", "gen", "history", "legacy-convert", "verify-lab", "setup", "up", "freshness"}
 
 
 if __name__ == "__main__":
