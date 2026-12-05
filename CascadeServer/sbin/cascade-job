@@ -232,6 +232,9 @@ def bwrap_argv(ws, ident, merged, cwd):
          # Empty mount points Lake's own sandbox needs (`lake check` mounts tmpfs over /root and /run/user, and
          # can't create them in our read-only root: "bwrap: Can't mkdir /root", 5 Dec).
          "--dir", "/root", "--dir", "/run/user",
+         # The shared package checkouts' git trust as system config: `lake check` clears the environment (and with
+         # it GIT_CONFIG_*) for its nested sandbox, which still reads /etc/gitconfig.
+         "--ro-bind-try", str(SANDBOX_CODE / "gitconfig"), "/etc/gitconfig",
          "--ro-bind", str(ELAN), str(ELAN),
          "--bind", str(merged), "/lab/foundation",
          "--bind", str(base / "repo"), "/work",
@@ -269,6 +272,9 @@ def release_bwrap_argv(ws, ident, packages, cwd):
          # Empty mount points Lake's own sandbox needs (`lake check` mounts tmpfs over /root and /run/user, and
          # can't create them in our read-only root: "bwrap: Can't mkdir /root", 5 Dec).
          "--dir", "/root", "--dir", "/run/user",
+         # The shared package checkouts' git trust as system config: `lake check` clears the environment (and with
+         # it GIT_CONFIG_*) for its nested sandbox, which still reads /etc/gitconfig.
+         "--ro-bind-try", str(SANDBOX_CODE / "gitconfig"), "/etc/gitconfig",
          "--ro-bind", str(ELAN), str(ELAN),
          "--bind", str(base / "repo"), "/work",
          "--bind", str(proj), "/lab/foundation",
