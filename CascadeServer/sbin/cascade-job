@@ -229,9 +229,9 @@ def bwrap_argv(ws, ident, merged, cwd):
          "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--ro-bind-try", "/etc/localtime", "/etc/localtime",
          "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
          "--proc", "/proc", "--dev", "/dev",
-         # Empty mount points Lake's own sandbox needs (`lake check` mounts tmpfs over /root and /run/user, and
-         # can't create them in our read-only root: "bwrap: Can't mkdir /root", 5 Dec).
-         "--dir", "/root", "--dir", "/run/user",
+         # Empty mount points Lake's own sandbox needs: `lake check` mounts tmpfs over /home, /root, /run/user, /tmp
+         # and (Lake.CLI.Check forbiddenPaths) /run and /var, and can't create them in our read-only root (5 Dec).
+         "--dir", "/root", "--dir", "/run/user", "--dir", "/var",
          # The shared package checkouts' git trust as system config: `lake check` clears the environment (and with
          # it GIT_CONFIG_*) for its nested sandbox, which still reads /etc/gitconfig.
          "--ro-bind-try", str(SANDBOX_CODE / "gitconfig"), "/etc/gitconfig",
@@ -269,9 +269,9 @@ def release_bwrap_argv(ws, ident, packages, cwd):
          "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--ro-bind-try", "/etc/localtime", "/etc/localtime",
          "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
          "--proc", "/proc", "--dev", "/dev",
-         # Empty mount points Lake's own sandbox needs (`lake check` mounts tmpfs over /root and /run/user, and
-         # can't create them in our read-only root: "bwrap: Can't mkdir /root", 5 Dec).
-         "--dir", "/root", "--dir", "/run/user",
+         # Empty mount points Lake's own sandbox needs: `lake check` mounts tmpfs over /home, /root, /run/user, /tmp
+         # and (Lake.CLI.Check forbiddenPaths) /run and /var, and can't create them in our read-only root (5 Dec).
+         "--dir", "/root", "--dir", "/run/user", "--dir", "/var",
          # The shared package checkouts' git trust as system config: `lake check` clears the environment (and with
          # it GIT_CONFIG_*) for its nested sandbox, which still reads /etc/gitconfig.
          "--ro-bind-try", str(SANDBOX_CODE / "gitconfig"), "/etc/gitconfig",
