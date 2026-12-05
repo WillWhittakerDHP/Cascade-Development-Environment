@@ -90,7 +90,7 @@ Only with a ruling quoted from the Owner. Then:
    - **Library bridges.** List bridges whose `cascade` pin names the old tag (`library_status`, `library_query`). Rebuilding them needs a library commission, so name them for the Owner rather than rebuilding.
    - **Experimental branches** in Cascade that import released mathematics (for example `experimental/book-iii-phase-a`): try building them on the new release in a `port/` workspace and report what breaks.
    - **Lessons.** Tell the Owner the lesson now teaches an older version. Running `cascade-teacher` is his call.
-   - **Docs.** Update the live-state lines in `GUIDANCE/ENVIRONMENT.md`, the Cascade README table and `CascadeServer/ENGINEERING_HANDOFF.md`. Never rewrite historical receipts.
+   - **Docs.** Run `python3 -I scripts/cascade_versions.py --sync-docs`: it rewrites every live-doc pointer (`LIVE_DOCS` in that script: README, `GUIDANCE/ENVIRONMENT.md`, `CascadeServer/README.md`) from the registry, and `--check` (CI) fails while any disagrees. `--pointers` lists every place the release is stated. Then update the Cascade README table and `CascadeServer/ENGINEERING_HANDOFF.md` by hand. Never rewrite historical receipts.
 
 ## Routine 4: deploying an environment change
 

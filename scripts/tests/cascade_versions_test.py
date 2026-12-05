@@ -68,5 +68,39 @@ class OrdinaryBuild(unittest.TestCase):
         self.assertEqual(CV.check(CV.load()), [])
 
 
+class LiveDocPointers(unittest.TestCase):
+    """Prose that states the live release does it in a marked pointer that CI holds to the registry (5 Dec: the
+    README still said 1.0.0 after 1.0.1 was adopted)."""
+
+    def repo(self, docs):
+        import tempfile
+        d = Path(tempfile.mkdtemp())
+        (d / "VERSIONS.json").write_text(json.dumps(BASE))
+        for rel in CV.LIVE_DOCS:
+            (d / rel).parent.mkdir(parents=True, exist_ok=True)
+            (d / rel).write_text(docs.get(rel, "Works on <!-- pointer:active_release -->1.0.0<!-- /pointer -->.\n"))
+        return d
+
+    def test_agreeing_pointers_pass(self):
+        self.assertEqual(CV.check_docs(self.repo({})), [])
+
+    def test_stale_pointer_fails_and_sync_fixes_it(self):
+        d = self.repo({"README.md": "On <!-- pointer:active_release -->0.9.0<!-- /pointer --> build "
+                                    "<!-- pointer:ordinary_build -->0.9.0+lean4.35.0<!-- /pointer -->.\n"})
+        bad = CV.check_docs(d)
+        self.assertTrue(any("README.md:1: active_release pointer says 0.9.0" in b for b in bad), bad)
+        self.assertTrue(any("ordinary_build pointer says 0.9.0+lean4.35.0" in b for b in bad), bad)
+        self.assertEqual(CV.sync_docs(d), ["README.md"])
+        self.assertEqual(CV.check_docs(d), [])
+        self.assertIn("1.0.0+lean4.35.0", (d / "README.md").read_text())
+
+    def test_plain_text_release_without_pointer_fails(self):
+        d = self.repo({"README.md": "Every tool works on Cascade 1.0.0.\n"})
+        self.assertTrue(any("README.md: live doc without an active_release pointer" in b for b in CV.check_docs(d)))
+
+    def test_repository_docs(self):
+        self.assertEqual(CV.check_docs(), [])
+
+
 if __name__ == "__main__":
     unittest.main()

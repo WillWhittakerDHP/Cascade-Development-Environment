@@ -4,14 +4,31 @@
     python3 -I scripts/cascade_versions.py                  # the active release, its source and ordinary build
     python3 -I scripts/cascade_versions.py --release 1.0.0  # a named release
     python3 -I scripts/cascade_versions.py --build NAME     # a named build (explicit historical/alternative work)
-    python3 -I scripts/cascade_versions.py --check          # registry rules for every release (exit 1 on a breach)
+    python3 -I scripts/cascade_versions.py --check          # registry rules, and every live-doc pointer (exit 1 on a breach)
+    python3 -I scripts/cascade_versions.py --pointers       # every place the active release is stated: registry and docs
+    python3 -I scripts/cascade_versions.py --sync-docs      # rewrite the live-doc pointers from the registry
 
-Importable: active_release(), release(v), build(name), ordinary_build(v), check(), source_pin(source_id).
+Code never states a release: it resolves this module. Prose that states the live release does it inside a marked
+pointer, which --check holds to the registry and --sync-docs rewrites:
+
+    <!-- pointer:active_release -->1.0.1<!-- /pointer -->     <!-- pointer:ordinary_build -->1.0.1+lean4.36.0<!-- /pointer -->
+
+Every file in LIVE_DOCS must carry at least one active_release pointer, so a live doc that states the release only in
+plain text fails CI. Historical text (receipts, notes, handoff history, commission records) names releases as
+identities and is never rewritten.
+
+Importable: active_release(), release(v), build(name), ordinary_build(v), check(), source_pin(source_id),
+doc_pointers(), sync_docs().
 """
-import argparse, json, sys
+import argparse, json, re, sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+
+
+# Live docs: prose that states the release in use today. Add a file here when it starts saying which release is live.
+LIVE_DOCS = ["README.md", "GUIDANCE/ENVIRONMENT.md", "CascadeServer/README.md"]
+POINTER = re.compile(r"<!-- pointer:(active_release|ordinary_build) -->(.*?)<!-- /pointer -->")
 
 
 class VersionError(Exception):
@@ -100,14 +117,71 @@ def check(v=None):
     return bad
 
 
+def pointer_values(v=None):
+    v = v or load()
+    a = active_release(v)
+    return {"active_release": a, "ordinary_build": ordinary_build(a, v)["name"]}
+
+
+def doc_pointers(repo=REPO):
+    """Every marked pointer in the live docs: (file, line, kind, stated value)."""
+    out = []
+    for rel in LIVE_DOCS:
+        f = Path(repo) / rel
+        if not f.exists():
+            out.append((rel, 0, "missing-file", None)); continue
+        for n, line in enumerate(f.read_text().splitlines(), 1):
+            out.extend((rel, n, m[1], m[2]) for m in POINTER.finditer(line))
+    return out
+
+
+def check_docs(repo=REPO, v=None):
+    want, bad = pointer_values(v or load(repo)), []
+    ptrs = doc_pointers(repo)
+    for rel in LIVE_DOCS:
+        if not any(p[0] == rel and p[2] == "active_release" for p in ptrs):
+            bad.append(f"{rel}: live doc without an active_release pointer (state the release as "
+                       f"<!-- pointer:active_release -->{want['active_release']}<!-- /pointer -->)")
+    for rel, n, kind, val in ptrs:
+        if kind == "missing-file":
+            bad.append(f"{rel}: listed in LIVE_DOCS but missing")
+        elif val != want[kind]:
+            bad.append(f"{rel}:{n}: {kind} pointer says {val}, the registry says {want[kind]} (run --sync-docs)")
+    return bad
+
+
+def sync_docs(repo=REPO, v=None):
+    want, changed = pointer_values(v or load(repo)), []
+    for rel in LIVE_DOCS:
+        f = Path(repo) / rel
+        if not f.exists():
+            continue
+        s = f.read_text()
+        t = POINTER.sub(lambda m: f"<!-- pointer:{m[1]} -->{want[m[1]]}<!-- /pointer -->", s)
+        if t != s:
+            f.write_text(t); changed.append(rel)
+    return changed
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--release"); ap.add_argument("--build"); ap.add_argument("--repo", default=REPO)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--pointers", action="store_true"); ap.add_argument("--sync-docs", action="store_true")
     a = ap.parse_args()
     v = load(a.repo)
+    if a.pointers:
+        c = v["cascade"]
+        print(json.dumps({"registry": {"active_release": c["active_release"],
+                                       "releases": {k: {"status": r.get("status"), "ordinary_build": r.get("ordinary_build")}
+                                                    for k, r in c["releases"].items()}},
+                          "resolves_to": pointer_values(v),
+                          "live_docs": [{"file": f, "line": n, "pointer": k, "states": s} for f, n, k, s in doc_pointers(a.repo)],
+                          "breaches": check(v) + check_docs(a.repo, v)}, indent=1)); return 0
+    if a.sync_docs:
+        print(json.dumps({"rewritten": sync_docs(a.repo, v), "breaches": check_docs(a.repo, v)}, indent=1)); return 0
     if a.check:
-        bad = check(v)
+        bad = check(v) + check_docs(a.repo, v)
         print(json.dumps({"ok": not bad, "breaches": bad}, indent=1)); return 1 if bad else 0
     try:
         if a.build:

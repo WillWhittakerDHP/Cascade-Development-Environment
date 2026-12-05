@@ -1,0 +1,22 @@
+name: Live version pointers
+# The registry and every live doc's pointer must agree (scripts/cascade_versions.py: LIVE_DOCS). Seconds, no Lean.
+on:
+  pull_request:
+    paths:
+      - 'VERSIONS.json'
+      - 'README.md'
+      - 'GUIDANCE/ENVIRONMENT.md'
+      - 'CascadeServer/README.md'
+      - 'scripts/cascade_versions.py'
+      - 'scripts/tests/cascade_versions_test.py'
+      - '.github/workflows/live-pointers.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with: {persist-credentials: false}
+      - run: python3 -I -B scripts/cascade_versions.py --check && python3 -I -B scripts/tests/cascade_versions_test.py
