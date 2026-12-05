@@ -3,7 +3,7 @@
 
 Lean-backed tests run against the SELECTED foundation (VERSIONS.json adopted; `cascadelab --foundation N selftest
 --lean` for original N) and need its built scratch source (`scripts/provision-session.sh`, or `cascadelab up`) and
-Lean 4.35.0.  Without them they are SKIPPED and reported as unperformed — never passed.  A few fixtures pin original
+the Lean of its runtime lock or server build.  Without them they are SKIPPED and reported as unperformed — never passed.  A few fixtures pin original
 N's bytes (the CL-03 worked inheritance traces): they run only with N selected and are otherwise reported skipped.
 """
 import copy
@@ -25,6 +25,11 @@ sys.path.insert(0, str(ROOT))
 LEAN = "--lean" in sys.argv
 if LEAN:
     sys.argv.remove("--lean")
+ONLY = None                                      # `--only ID,ID`: just these instruments (CascadeLab 1.3.0)
+if "--only" in sys.argv:
+    i = sys.argv.index("--only")
+    ONLY = [x for x in sys.argv[i + 1].split(",") if x] if i + 1 < len(sys.argv) else []
+    del sys.argv[i:i + 2]
 
 from cascadelab import env, foundation  # noqa: E402
 from cascadelab.book1 import oracle, schema, scale, transform, compare  # noqa: E402
@@ -33,7 +38,20 @@ from cascadelab.bank import workflow as bank  # noqa: E402
 
 FIX = ROOT / "tests" / "fixtures"
 FID = foundation.current()["id"]                 # the native foundation these tests exercise
-N_BOUND = "N-bound fixture (pins original N's bytes): UNPERFORMED unless run with `cascadelab --foundation N selftest --lean`"
+# A skip is valid only on documented grounds that do not depend on the test's outcome (release rule 1).  Such grounds
+# start with INAPPLICABLE; any other skip in a `--lean` run is reported as unperformed, which a receipt counts as failed.
+INAPPLICABLE = "INAPPLICABLE: "
+N_BOUND = (INAPPLICABLE + "N-bound fixture (pins original N's bytes); applies only with original N selected "
+           "(`cascadelab --foundation N selftest --lean`)")
+
+
+def example_cwd(scratch):
+    """The repository root, where the `lab` tool runs; a standalone Lab gets a stand-in root linking CascadeLab here."""
+    if (ROOT.parent / "CascadeLab").resolve() == ROOT:
+        return ROOT.parent
+    (scratch / "root").mkdir()
+    (scratch / "root" / "CascadeLab").symlink_to(ROOT)
+    return scratch / "root"
 
 
 def lean_ready():
@@ -718,16 +736,40 @@ class LabSource(unittest.TestCase):
             self.assertFalse(r["ok"])
             self.assertIn("cascadelab/book1/oracle.py", r["changed"])
 
+    def test_version_file_and_index_match_the_code(self):     # 1.3.0: VERSION and CAPABILITIES.md had drifted
+        from cascadelab import VERSION
+        from cascadelab.registry import CAPABILITIES, render
+        self.assertEqual((ROOT / "VERSION").read_text().strip(), f"CascadeLab {VERSION}")
+        ids = [c["id"] for c in CAPABILITIES]
+        self.assertEqual(len(ids), len(set(ids)), "instrument ids must be unique")
+        self.assertEqual((ROOT / "CAPABILITIES.md").read_text(), render() + "\n",
+                         "CAPABILITIES.md is stale: regenerate with `cascadelab capabilities > CascadeLab/CAPABILITIES.md`")
+
     def test_registry_examples_run(self):
+        """Every index example, verbatim, from the repository root (the `lab` tool's working directory), with
+        `cascadelab` on PATH.  One subTest per instrument, so one failure never hides the others (1.3.0)."""
         from cascadelab.registry import CAPABILITIES
-        for c in CAPABILITIES:
-            if not c.get("example") or (c["needs"] == "lean" and not lean_ready()):
-                continue
-            if c["name"].startswith("Lab source manifest") and not (ROOT / "MANIFEST.sha256").exists():
-                continue
-            p = subprocess.run(c["example"], shell=True, cwd=ROOT, capture_output=True, text=True, env=env.tool_env())
-            self.assertEqual(p.returncode, 0, (c["name"], p.stdout[-500:], p.stderr[-500:]))
-            self.assertIn(c["expect"], p.stdout, (c["name"], p.stdout[-500:], p.stderr[-500:]))
+        with tempfile.TemporaryDirectory() as td:
+            cwd = example_cwd(Path(td))
+            shim = Path(td) / "bin"
+            shim.mkdir()
+            (shim / "cascadelab").write_text(f"#!/bin/sh\nexec {sys.executable} -I -B {ROOT / 'bin' / 'cascadelab'} \"$@\"\n")
+            (shim / "cascadelab").chmod(0o755)
+            e = env.tool_env()
+            e["PATH"] = str(shim) + os.pathsep + e.get("PATH", "")
+            for c in CAPABILITIES:
+                if ONLY is not None and c["id"] not in ONLY:
+                    continue
+                with self.subTest(instrument=c["id"]):
+                    if not c.get("example"):
+                        self.skipTest(INAPPLICABLE + "the index gives no runnable example for this entry")
+                    if c.get("pin") and c["pin"] != FID:
+                        self.skipTest(INAPPLICABLE + f"pinned to foundation {c['pin']}; {FID} is selected")
+                    if c["needs"] == "lean" and not lean_ready():
+                        self.skipTest("Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+                    p = subprocess.run(c["example"], shell=True, cwd=cwd, capture_output=True, text=True, env=e)
+                    self.assertEqual(p.returncode, 0, (c["id"], p.stdout[-500:], p.stderr[-500:]))
+                    self.assertIn(c["expect"], p.stdout, (c["id"], p.stdout[-500:], p.stderr[-500:]))
 
 
 class FoundationSelection(unittest.TestCase):
@@ -738,7 +780,7 @@ class FoundationSelection(unittest.TestCase):
         e = dict(os.environ); e.pop("CASCADE_FOUNDATION", None); e.update(extra_env or {})
         return subprocess.run(self.L + list(args), capture_output=True, text=True, env=e)
 
-    @unittest.skipUnless(foundation.resolver(), "standalone Lab: no repository registry")
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
     def test_default_is_the_recorded_adoption_and_explicit_selection_is_reported(self):
         v = foundation.resolver().load(foundation.REPO)
         st = json.loads(self.run_lab("status").stdout)["foundation"]
@@ -750,7 +792,7 @@ class FoundationSelection(unittest.TestCase):
         p = self.run_lab("--foundation", "no-such-foundation", "status")
         self.assertEqual(p.returncode, 2); self.assertIn("unknown foundation", p.stderr)
 
-    @unittest.skipUnless(foundation.resolver(), "standalone Lab: no repository registry")
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
     def test_another_foundations_tree_never_verifies_as_the_selected_one(self):
         v = foundation.resolver().load(foundation.REPO)
         with tempfile.TemporaryDirectory() as td:
@@ -920,9 +962,12 @@ class CL03Directory(unittest.TestCase):
         from cascadelab.directory import build, query
         cls.build, cls.q = build, query
         d = query.default_indexes()
-        if not d or query.Index(d[0]).id != FID:
-            build.build_n()                                   # ≈2 min once per foundation; reused afterwards
-            d = query.default_indexes()
+        try:
+            if not d or query.Index(d[0]).id != FID:
+                build.build_n()                               # ≈2 min once per foundation; reused afterwards
+                d = query.default_indexes()
+        except SystemExit as e:                               # a refusal fails this class, never the whole run (1.3.0)
+            raise RuntimeError(f"directory build refused: {e}") from None
         cls.nidx = d[0]
 
     def cli(self, *args):
@@ -1401,7 +1446,8 @@ class CL03Ledger(unittest.TestCase):
         """Real bank (metadata only): init + import of the supplied partial history; no select, no opening."""
         from cascadelab.bank import portable as P
         if not (ROOT / "INPUTS" / env.BANK_ARCHIVE_NAME).exists() or not (ROOT / "INPUTS" / "KNOWN_PRIOR_DRAW_METADATA.json").exists():
-            self.skipTest("bank companion / prior-draw metadata withheld in this copy: UNPERFORMED")
+            self.skipTest(INAPPLICABLE + "bank companion / prior-draw metadata are protected inputs, withheld by design "
+                          "from shared copies (ledger/README.md); this test needs the real companion")
         with tempfile.TemporaryDirectory() as td:
             wd = Path(td) / "real"
             bank.init(wd)
@@ -1958,11 +2004,35 @@ class CL02CritiqueLean(unittest.TestCase):
         self.assertEqual(out["validation"]["status"], "agree")
 
 
+def selected_suite(ids):
+    """The example subtests of the named instruments and the tests the index maps to them."""
+    from cascadelab.registry import CAPABILITIES
+    known = {c["id"]: c for c in CAPABILITIES}
+    bad = [i for i in ids if i not in known]
+    if bad or not ids:
+        print(json.dumps({"error": "unknown instrument" if bad else "no instrument named", "unknown": bad,
+                          "known": sorted(known)}))
+        sys.exit(4)
+    names = ["LabSource.test_registry_examples_run"]
+    for i in ids:
+        names += [t for t in known[i].get("tests", []) if t not in names]
+    return unittest.defaultTestLoader.loadTestsFromNames(names, sys.modules[__name__])
+
+
 if __name__ == "__main__":
+    scratch = env.ensure_scratch()                  # 1.3.0: a fresh workspace gets its scratch source here
+    if scratch is not None:
+        print(f"Scratch source: extracted to {scratch.get('extracted')}; verifies: {scratch['ok']}"
+              + ("" if scratch["ok"] else f" ({scratch.get('error') or scratch})"))
     if LEAN and not lean_ready():
-        print("--lean requested but Lean 4.35.0 or the built N is unavailable: Lean tests UNPERFORMED; failing.")
+        e = env.expected_lean()
+        print(f"--lean requested but Lean {e['version']} or the built foundation is unavailable: Lean tests UNPERFORMED; failing.")
         sys.exit(2)
     c = foundation.current()
     print(f"Foundation: {c['id']} ({c['selected_by']}); archive {c['archive_sha256'][:16]}…")
     print(f"Lean-backed tests: {'ENABLED' if lean_ready() else 'SKIPPED (unperformed) — run with --lean'}")
+    if ONLY is not None:
+        print(f"Instruments: {', '.join(ONLY)} (targeted run)")
+        r = unittest.TextTestRunner(verbosity=1).run(selected_suite(ONLY))
+        sys.exit(0 if r.wasSuccessful() else 1)
     unittest.main(verbosity=1)
