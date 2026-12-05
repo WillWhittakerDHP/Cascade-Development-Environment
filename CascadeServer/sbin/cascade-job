@@ -46,13 +46,19 @@ def die(msg, code=2):
     sys.exit(code)
 
 
-def limits():
-    d = {"CASCADE_JOB_MEM": "6G", "CASCADE_JOB_CPU": "400%", "CASCADE_JOB_TASKS": "512", "CASCADE_JOB_SECS": "3600"}
+def limits(release=False):
+    """Per-job limits. A release workspace's jobs (release_check, lake in Cascade's own checkout) get
+    CASCADE_RELEASE_JOB_MEM instead of CASCADE_JOB_MEM: a full Cascade build peaked at 5.1 GiB on 1.0.1 and grows
+    with every Book (#185). They are rare and run one at a time; they still share the research slice's ceiling."""
+    d = {"CASCADE_JOB_MEM": "6G", "CASCADE_RELEASE_JOB_MEM": "8G", "CASCADE_JOB_CPU": "400%",
+         "CASCADE_JOB_TASKS": "512", "CASCADE_JOB_SECS": "3600"}
     if ENV_FILE.exists():
         for line in ENV_FILE.read_text().splitlines():
-            m = re.match(r"^(CASCADE_JOB_[A-Z]+)=([0-9A-Za-z%]+)\s*$", line)
+            m = re.match(r"^(CASCADE_(?:RELEASE_)?JOB_[A-Z]+)=([0-9A-Za-z%]+)\s*$", line)
             if m and m[1] in d:
                 d[m[1]] = m[2]
+    if release:
+        d["CASCADE_JOB_MEM"] = d["CASCADE_RELEASE_JOB_MEM"]
     return d
 
 
@@ -321,7 +327,7 @@ def run(job, ws, profile, args):
     else:
         argv, cwd = ["lake", *args], "/lab/foundation"
     sandbox = bwrap_argv(ws, ident, merged, cwd) + ["--", *argv]
-    L = limits()
+    L = limits(release=ident.get("kind") == "release")
     u = ws_user(ws)
     if DIRECT:
         if os.environ.get("SUDO_USER"):
