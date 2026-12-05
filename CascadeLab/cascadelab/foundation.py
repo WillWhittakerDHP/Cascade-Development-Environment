@@ -20,6 +20,13 @@ LAB_ROOT = Path(__file__).resolve().parent.parent
 REPO = LAB_ROOT.parent
 _EXPLICIT = None
 _CACHE = {}
+# In a research-server job, cascade-job sets $CASCADE_FOUNDATION to the mounted build's PATH; an explicit selection
+# below overwrites that variable with an id for child processes, so the path is kept here first (1.7.0: before this,
+# `--foundation ID` in a server job never found its mounted build and fell back to fetching Mathlib).
+_p = os.environ.get("CASCADE_FOUNDATION", "")
+SERVER_FOUNDATION_PATH = _p if "/" in _p else os.environ.get("CASCADELAB_SERVER_FOUNDATION", "")
+if SERVER_FOUNDATION_PATH:
+    os.environ["CASCADELAB_SERVER_FOUNDATION"] = SERVER_FOUNDATION_PATH     # children (selftest, N tools) keep it
 
 
 class FoundationUnavailable(SystemExit):

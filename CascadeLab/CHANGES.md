@@ -1,5 +1,64 @@
 # CascadeLab changes
 
+## 1.7.1 — full-answer fixtures for `oracle` (2026-12-05; commission CE-02 step 7)
+
+Fixtures only; no code change. `tests/fixtures/oracle/`: the Book I demo (five polar questions) and a `which`
+question with a contradicted polar query and a `request` query that N's parser refuses (`not_evaluated`, with N's
+own message). Each expected file is the oracle's complete output generated against N's parser on
+`1.0.1+lean4.36.0` (`make_expected.py`) and checked by hand line by line. The comparison (`OracleFullAnswer`, a
+`--lean` test) covers every field but the incidental `file` path, and the exit status.
+
+**Order for the rest** (one instrument per Lab change, as ordinary Lab maintenance after CE-02 closes): `ask`,
+then `relational`, then `history`, then the others as they're touched. Substring-only examples remain the index's
+smoke checks; the full-answer fixtures are what establish an instrument's output.
+
+## 1.7.0 — contract review at release moves (2026-12-05; commission CE-02 step 6)
+
+- `cascadelab contract-review snapshot [OUT]`: in a workspace on a build, records each instrument's cited
+  declarations with their typeHash and module, the transitive cone of Cascade declarations they reference (types and
+  values, from the directory's own reference tracing), and every native module's byte digest.
+- `contract-review compare OLD NEW [--write]` flags an instrument **review needed** when a cited module's bytes, a
+  cited declaration's type, or the type of a declaration in its cone changed or vanished. Byte changes in modules
+  reached only through the cone are listed as advisory, not flagged, to keep false alarms workable. Reviews go to
+  `CascadeLab/contracts/<old>__<new>.json`.
+- `contract-review clear REVIEW ID --judgment meaning-unchanged|contract-updated --reason … --by …` records the
+  judgment that clears a flag. A passing self-test never does.
+- `freshness` now fills its contract column from the review for the active build. While a review is outstanding,
+  the row's `use` reads "use with an outstanding contract question" and names the question (rule 4).
+- Limits, documented here, in `contracts.py` and in the runbook: it detects changes and guarantees nothing; typeHash
+  covers types, not bodies; Mathlib is outside the cone; anything uncited is invisible.
+- Tests: a fake release move that changes a cited module flags exactly the instruments citing it; a fake
+  declaration change, directly or through the cone, flags exactly its citers; a cone-only body change is advisory;
+  freshness shows execution current with contract review needed, until a recorded judgment clears it.
+- `contracts/` is evidence, outside `MANIFEST.sha256`.
+- Fix: in a server job, `--foundation ID` overwrote the mounted build's path (`$CASCADE_FOUNDATION`) with an id, so
+  an explicit selection never used its mounted build and fell back to fetching Mathlib (found running the 1.0.0
+  snapshot). The path is now kept before the selection (`CASCADELAB_SERVER_FOUNDATION` for children).
+
+## 1.6.0 — exact linear observability, promoted from B3-A06 (2026-12-05; commission CE-02 step 4)
+
+A new instrument, `observability` (`cascadelab/finite/observability.py`), standard library only and exact over Q.
+It takes B3-A06's machinery (`COMMISSIONS/B3-A06/observability/check.py`: exact rank, observability matrix, PBH)
+into the Lab, and adds independent routes so each answer is cross-checked:
+
+- **State observability** by four routes: the rank of the stacked observability matrix (B3-A06's route); the
+  largest A-invariant subspace inside ker C, by iteration, without forming that matrix (the independent route);
+  **exact PBH at every eigenvalue**, including irrational and complex ones, by elimination over Q[x]/(g) with g the
+  square-free characteristic polynomial, splitting g by gcd at zero-divisor pivots (B3-A06's structural search
+  used floating-point eigenvalues here); and a bounded integer witness search that can only refute.
+- **Target recovery** of a linear F at horizon N by rank, by invariant subspace and by witness, with a recovery map
+  R (R·O_N = F) when it exists. The row-space PBH condition for F is shown only as a diagnostic, because it passes
+  B3-A06's Jordan target that no history resolves.
+- **Result-level warrant** on every answer: cross-checked (with the kind of each examination) or disagreement
+  (no answer; exit 1), the shared modeling assumptions, and why nothing is Lean-certified. `environment` names the
+  Lab, the build and the instrument's tested digest.
+- **Fixtures:** five full-answer fixtures (B3-A06's snapshot/history pair, the Jordan adverse control, an
+  irrational-mode case, an observable rotation), each checked by hand. Comparison ignores only `environment`.
+  Adverse control: the Jordan target. Property test: 300 seeded random rational systems, with routes agreeing and
+  every recovery map checked exactly.
+- This is the precedent for result-level warrant. Existing instruments add it as they are maintained, with no
+  wholesale migration of output formats.
+
 ## 1.5.0 — custody fields in the index (2026-12-05; commission CE-02 step 3)
 
 Index content only, plus a receipt fix. No instrument's behaviour changes.

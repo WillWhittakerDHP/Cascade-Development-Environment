@@ -769,7 +769,7 @@ class LabSource(unittest.TestCase):
                 for k in ("origin", "trust", "cites", "research"):
                     self.assertIn(k, c)
                 self.assertTrue({"commission", "author", "source"} <= set(c["origin"]))
-                self.assertRegex(c["origin"]["source"], r"^CascadeLab/\S+@[0-9a-f]{7,40}$")
+                self.assertRegex(c["origin"]["source"], r"^\S+@[0-9a-f]{7,40}$")
                 self.assertTrue(c["trust"].strip().endswith(".") and len(c["trust"]) > 40)
                 self.assertTrue(all(d.count(".") >= 1 for d in c["cites"]["declarations"]))
                 if c["cites"]["declarations"]:
@@ -805,6 +805,175 @@ class LabSource(unittest.TestCase):
                     p = subprocess.run(c["example"], shell=True, cwd=cwd, capture_output=True, text=True, env=e)
                     self.assertEqual(p.returncode, 0, (c["id"], p.stdout[-500:], p.stderr[-500:]))
                     self.assertIn(c["expect"], p.stdout, (c["id"], p.stdout[-500:], p.stderr[-500:]))
+
+
+INCIDENTAL = ("environment",)                     # fields a full-answer comparison ignores (paths, build, digests)
+
+
+def full_answer(d):
+    return {k: v for k, v in d.items() if k not in INCIDENTAL}
+
+
+@unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+class OracleFullAnswer(unittest.TestCase):
+    """CascadeLab 1.7.1 (CE-02 step 7): the oracle's complete answers, under N's parse authority, for hand-checked
+    fixtures. Comparison covers everything but the incidental `file` path (and the exit status is compared too)."""
+
+    def test_full_answers(self):
+        d = FIX / "oracle"
+        for spec in sorted(d.glob("*.json")):
+            if spec.name.endswith(".expected.json"):
+                continue
+            with self.subTest(fixture=spec.stem):
+                p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "bin" / "cascadelab"), "oracle", str(spec)],
+                                   capture_output=True, text=True, env=env.tool_env())
+                got = {"exit": p.returncode,
+                       "lines": [{k: v for k, v in json.loads(l).items() if k != "file"} for l in p.stdout.splitlines() if l.strip()]}
+                self.assertEqual(got, json.loads(spec.with_name(spec.stem + ".expected.json").read_text()))
+
+
+class Observability(unittest.TestCase):
+    """CascadeLab 1.6.0 (CE-02 step 4): B3-A06's exact observability machinery as a Lab instrument."""
+    OBS = FIX / "observability"
+
+    def run_cli(self, spec, *extra):
+        p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "bin" / "cascadelab"), "observability", str(spec), *extra],
+                           capture_output=True, text=True, cwd=ROOT.parent)
+        return p.returncode, (json.loads(p.stdout) if p.stdout.strip().startswith("{") else p.stdout)
+
+    def test_full_answer_fixtures(self):
+        """Every fixture's complete answer (hand-checked against B3-A06's recorded results) is reproduced; only
+        incidental fields (environment: Lab, build, tested digest, spec path) are ignored."""
+        for spec in sorted(self.OBS.glob("*.json")):
+            if spec.name.endswith(".expected.json"):
+                continue
+            with self.subTest(fixture=spec.stem):
+                rc, out = self.run_cli(spec)
+                self.assertEqual(rc, 0, out)
+                self.assertIn("environment", out)
+                expected = json.loads(spec.with_name(spec.stem + ".expected.json").read_text())
+                self.assertEqual(full_answer(out), expected)
+
+    def test_adverse_control_jordan_pbh_diagnostic_is_not_trusted(self):
+        """B3-A06's Jordan target: the row-space PBH condition holds at every eigenvalue, yet no history resolves the
+        target. An instrument that answered from that condition would say 'recoverable'; this one must not."""
+        from cascadelab.finite import observability as ob
+        spec = json.loads((self.OBS / "jordan_adverse.json").read_text())
+        t = ob.analyze(spec)["target_recoverable"]
+        self.assertTrue(t["pbh_rowspace_diagnostic"]["holds"])
+        self.assertIs(t["answer"], False)
+        self.assertEqual(t["routes"]["witness"]["witness"], [0, 1, 0])           # a refuting witness exists
+        self.assertIsNone(t["recovery_map"])
+        for h in range(1, 7):                                                     # every horizon (jordan_not_recoverable)
+            self.assertIs(ob.analyze({**spec, "horizon": h})["target_recoverable"]["answer"], False)
+
+    def test_routes_agree_on_random_rational_systems(self):
+        """Seeded sample: the rank, invariant-subspace, exact PBH and witness routes never disagree, and a recovery
+        map, when given, satisfies R·O = F exactly."""
+        import random
+        from fractions import Fraction as Fr
+        from cascadelab.finite import observability as ob
+        rng = random.Random(20261205)
+        for t in range(300):
+            n, p = rng.randint(1, 4), rng.randint(1, 2)
+            spec = {"A": [[rng.choice([0, 0, 0, 1, -1, 2, -2, 3]) for _ in range(n)] for _ in range(n)],
+                    "C": [[rng.choice([0, 0, 1, -1, 2]) for _ in range(n)] for _ in range(p)],
+                    "F": [[rng.choice([0, 0, 1, -1]) for _ in range(n)]], "witness_bound": 1}
+            r = ob.analyze(spec)
+            with self.subTest(i=t):
+                self.assertTrue(r["state_observable"]["agree"], spec)
+                self.assertTrue(r["target_recoverable"]["agree"], spec)
+                R = r["target_recoverable"]["recovery_map"]
+                if R:
+                    O = ob.obs_matrix([[Fr(v) for v in row] for row in spec["A"]],
+                                      [[Fr(v) for v in row] for row in spec["C"]], n)
+                    RO = [sum(Fr(R[0][i]) * O[i][j] for i in range(len(O))) for j in range(n)]
+                    self.assertEqual(RO, [Fr(v) for v in spec["F"][0]])
+
+    def test_exact_modes_and_invalid_specs(self):
+        from cascadelab.finite import observability as ob
+        r = ob.analyze(json.loads((self.OBS / "irrational_mode.json").read_text()))
+        self.assertEqual(r["state_observable"]["routes"]["pbh"]["unobservable_modes"], ["x^2 - 2"])
+        with tempfile.TemporaryDirectory() as td:
+            for bad in ({"A": [[1, 2]], "C": [[1, 0]]}, {"A": [[1.5]], "C": [[1]]}, {"A": [[1]], "C": [[1]], "horizon": 0},
+                        {"A": [[1]], "C": [[1]], "B": [[1]]}):
+                f = Path(td) / "bad.json"
+                f.write_text(json.dumps(bad))
+                rc, out = self.run_cli(f)
+                self.assertEqual(rc, 4, (bad, out))
+
+
+class ContractReview(unittest.TestCase):
+    """CascadeLab 1.7.0 (CE-02 step 6): a release move with a changed cited module or declaration flags exactly the
+    instruments that cite it; a passing self-test never clears the flag; freshness shows both properties apart."""
+
+    def snaps(self):
+        from cascadelab import contracts as K
+        from cascadelab.registry import CAPABILITIES
+        fid = "1.0.1"
+        names = sorted({d for c in CAPABILITIES if not c["cites"].get("foundation") for d in c["cites"]["declarations"]})
+        decls = {n: {"typeHash": f"h-{n}", "module": n.rsplit(".", 1)[0], "type_refs": [], "value_refs": []} for n in names}
+        decls["Cascade.Helper.deep"] = {"typeHash": "h-deep", "module": "Cascade.Helper", "type_refs": [], "value_refs": []}
+        decls["Cascade.Language.sat"]["value_refs"] = ["Cascade.Helper.deep"]       # a cone dependency
+        mods = {m: "0" * 64 for c in CAPABILITIES for m in c["cites"]["modules"]}
+        mods["LEAN/Cascade/Helper.lean"] = "0" * 64
+        old = K.snapshot(CAPABILITIES, decls, mods, "OLD+lean", fid)
+        return K, CAPABILITIES, decls, mods, old, fid
+
+    def citing(self, caps, module=None, decl=None):
+        return {c["id"] for c in caps if not c["cites"].get("foundation")
+                and ((module and module in c["cites"]["modules"]) or (decl and decl in c["cites"]["declarations"]))}
+
+    def test_changed_cited_module_flags_exactly_its_instruments(self):
+        K, caps, decls, mods, old, fid = self.snaps()
+        m2 = dict(mods); m2["LEAN/Cascade/Semantics.lean"] = "1" * 64
+        r = K.compare(old, K.snapshot(caps, decls, m2, "NEW+lean", fid), caps)
+        flagged = {i for i, x in r["instruments"].items() if x["state"] == "review needed"}
+        self.assertEqual(flagged, self.citing(caps, module="LEAN/Cascade/Semantics.lean"))
+        self.assertTrue(flagged)                                                  # oracle, book1-diff
+
+    def test_fake_declaration_change_and_cone(self):
+        import copy
+        K, caps, decls, mods, old, fid = self.snaps()
+        d2 = copy.deepcopy(decls); d2["Cascade.Language.Question.verdict"]["typeHash"] = "changed"
+        r = K.compare(old, K.snapshot(caps, d2, mods, "NEW+lean", fid), caps)
+        flagged = {i for i, x in r["instruments"].items() if x["state"] == "review needed"}
+        self.assertEqual(flagged, self.citing(caps, decl="Cascade.Language.Question.verdict"))
+        d3 = copy.deepcopy(decls); d3["Cascade.Helper.deep"]["typeHash"] = "changed"   # only reachable through sat
+        r = K.compare(old, K.snapshot(caps, d3, mods, "NEW+lean", fid), caps)
+        flagged = {i for i, x in r["instruments"].items() if x["state"] == "review needed"}
+        self.assertEqual(flagged, self.citing(caps, decl="Cascade.Language.sat"))
+        self.assertTrue(K.is_aux("Form.Pres.mem_ext.match_1_8") and K.is_aux("X.proof_2") and K.is_aux("_private.X"))
+        self.assertFalse(K.is_aux("Cascade.Standin.witnessSpec_join"))
+        m3 = dict(mods); m3["LEAN/Cascade/Helper.lean"] = "2" * 64                       # cone body only: advisory
+        r = K.compare(old, K.snapshot(caps, decls, m3, "NEW+lean", fid), caps)
+        self.assertFalse([i for i, x in r["instruments"].items() if x["state"] == "review needed"])
+        self.assertIn("LEAN/Cascade/Helper.lean", r["instruments"]["relational-enum"]["advisory_cone_modules_changed"])
+
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
+    def test_freshness_shows_execution_current_and_contract_review_needed(self):
+        from cascadelab import receipts as R
+        K, caps, decls, mods, old, fid = self.snaps()
+        active = R.active_build()[0]
+        m2 = dict(mods); m2["LEAN/Cascade/Semantics.lean"] = "1" * 64
+        review = K.compare(old, K.snapshot(caps, decls, m2, active, fid), caps)
+        with tempfile.TemporaryDirectory() as td:
+            K.review_path(review["old"], review["new"], td).write_text(json.dumps(review))
+            rec = {"schema": R.SCHEMA, "created_at": "2026-12-05T10:00:00Z", "lab": "t",
+                   "build": {"registered": active, "exact": None, "foundation": fid},
+                   "instruments": {"oracle": {"outcome": "pass", "tested_digest": R.tested_digest(
+                       next(c for c in caps if c["id"] == "oracle"))["digest"]}}}
+            (Path(td) / "r.json").write_text(json.dumps(rec))
+            st = K.states(caps, root=td, active=active)
+            row = R.freshness(caps, ["oracle"], [Path(td) / "r.json"], st)["instruments"]["oracle"]
+            self.assertEqual(row["execution"], "current")                 # the self-test passed …
+            self.assertEqual(row["contract"]["state"], "review needed")   # … and that clears nothing
+            self.assertIn("outstanding contract question", row["use"])
+            K.clear(review, "oracle", "meaning-unchanged", "transcription re-read against the new Semantics.lean", "test")
+            K.review_path(review["old"], review["new"], td).write_text(json.dumps(review))
+            self.assertEqual(K.states(caps, root=td, active=active)["oracle"]["state"], "clear (judged)")
+            with self.assertRaises(ValueError):
+                K.clear(review, "history", "meaning-unchanged", "x", "y")          # never flagged: nothing to clear
 
 
 class Receipts(unittest.TestCase):

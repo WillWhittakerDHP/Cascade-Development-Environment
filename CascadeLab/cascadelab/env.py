@@ -50,7 +50,7 @@ def server_build():
     """Inside a research-server job the active release's COMPILED foundation is mounted at $CASCADE_FOUNDATION (a path)
     with $CASCADE_BUILD_ID naming it. It is the Lean project of the selected foundation only when that build's release
     has the selected foundation as its source; an explicit other foundation (e.g. --foundation N) never borrows it."""
-    p, bid = os.environ.get("CASCADE_FOUNDATION", ""), os.environ.get("CASCADE_BUILD_ID", "")
+    p, bid = foundation.SERVER_FOUNDATION_PATH, os.environ.get("CASCADE_BUILD_ID", "")
     if "/" not in p or not bid or os.environ.get("CASCADELAB_N") or not (Path(p) / "lakefile.lean").exists() and \
             not (Path(p) / "lakefile.toml").exists():
         return None
@@ -312,7 +312,7 @@ if __name__ == "__main__":
     print(json.dumps(status(), indent=1))
 
 
-MANIFEST_EXCLUDE = ("work/", "__pycache__", "MANIFEST.sha256", ".pyc", "receipts/")   # receipts are evidence, not Lab source
+MANIFEST_EXCLUDE = ("work/", "__pycache__", "MANIFEST.sha256", ".pyc", "receipts/", "contracts/")   # receipts and contract reviews are evidence, not Lab source
 
 
 def lab_files(root=None):

@@ -1,4 +1,4 @@
-# CascadeLab 1.5.0 — start here
+# CascadeLab 1.7.1 — start here
 
 Research instruments over an **exact Cascade foundation**: in the repository, the adopted Books I–II source
 recorded in `../VERSIONS.json` (its `cascade.active_release`; `bin/cascadelab status` names it); `bin/cascadelab --foundation N ...` selects original N for
@@ -60,6 +60,7 @@ checked example, its bounds and its Lean boundary. The common ones:
 | N vs oracle, one row per question, with representation changes | `bin/cascadelab book1-diff --files F.json --rows out.jsonl --transforms relabel_bearers:map:0=2,2=0` |
 | generate seeded or full-grammar families | `bin/cascadelab gen small OUT.json --seed S` · `book1-diff --fuzz 0:50` |
 | a question over a finite relational family (Book II/III) with a kernel proof | `bin/cascadelab relational SPEC.json --kernel` (format: `cascadelab/lean/relational.py`) |
+| is a linear system observable, or a linear target recoverable, and by which routes? (exact; with result-level warrant) | `bin/cascadelab observability SPEC.json` (format: `cascadelab/finite/observability.py`) |
 | rival observation notions on a finite update system | `bin/cascadelab history --system S.json --obs trace,final_key,each_key` |
 | run any Lean file against N (kept outside N) | `bin/cascadelab lean FILE.lean` |
 | Gen 9 case bank | `bin/cascadelab bank init WD` → `selftest` → `import-history` → `status` (see §4) |

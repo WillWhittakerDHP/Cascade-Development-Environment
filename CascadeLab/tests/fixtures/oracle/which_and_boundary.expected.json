@@ -1,0 +1,66 @@
+{
+ "exit": 4,
+ "lines": [
+  {
+   "name": "which_leak",
+   "query_index": 0,
+   "class": "answer",
+   "setting": "which",
+   "worlds_bound": 4,
+   "status": [
+    {
+     "description": 0,
+     "outcome": "determined",
+     "possible": [
+      "yes"
+     ]
+    },
+    {
+     "description": 1,
+     "outcome": "underdetermined",
+     "possible": [
+      "no",
+      "yes"
+     ]
+    },
+    {
+     "description": 2,
+     "outcome": "determined",
+     "possible": [
+      "no"
+     ]
+    }
+   ],
+   "native_authority": "accepted"
+  },
+  {
+   "name": "nothing_admissible_polar",
+   "query_index": 1,
+   "class": "answer",
+   "setting": "polar",
+   "worlds_bound": 4,
+   "outcome": "determined",
+   "possible": [
+    "no"
+   ],
+   "witnesses": {
+    "no": {
+     "ref": [
+      0,
+      1,
+      null
+     ]
+    }
+   },
+   "native_authority": "accepted"
+  },
+  {
+   "name": "request_is_a_parser_boundary",
+   "query_index": 2,
+   "class": "not_evaluated",
+   "native_authority": "parser_boundary",
+   "n_message": "the JSON adapter expresses polar and which questions only; 'request' questions are asked through the Lean entry Cascade.ask",
+   "why": "N did not accept this query; no semantic answer exists for it"
+  }
+ ]
+}

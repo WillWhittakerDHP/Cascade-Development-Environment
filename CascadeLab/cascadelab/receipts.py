@@ -321,6 +321,8 @@ def freshness(capabilities, names=None, receipt_dirs=None, contract=None):
                 row["why"] = why
         row["contract"] = (contract or {}).get(c["id"], {"state": "not reviewed",
                                                           "note": "no contract review recorded for this instrument"})
+        if row["contract"].get("state") == "review needed":
+            row["use"] = "use with an outstanding contract question (rule 4): " + json.dumps(row["contract"].get("question"))
         out[c["id"]] = row
     return {"active_build": ordinary, "receipts_read": len(recs),
             "meaning": "execution compatibility (from receipts) and mathematical contract (from contract review) are "

@@ -289,6 +289,73 @@ def cmd_relational(a):
     return rc
 
 
+def cmd_observability(a):
+    """Exact linear observability (rank · invariant subspace · exact PBH · bounded witnesses), with result-level
+    warrant.  Exit 0 when the routes agree, 1 if they disagree (no answer given), 4 for an invalid spec."""
+    import os
+    from .finite import observability as ob
+    from . import receipts
+    from .registry import CAPABILITIES
+    try:
+        r = ob.main(a.spec, a.witness_bound)
+    except (ob.SpecError, ValueError) as e:
+        _p({"error": "invalid spec", "why": str(e)}); return 4
+    entry = next(c for c in CAPABILITIES if c["id"] == "observability")
+    r["environment"] = {"lab": LAB_ID, "build": os.environ.get("CASCADE_BUILD_ID") or "local (no server build)",
+                        "tested_digest": receipts.tested_digest(entry)["digest"], "spec": a.spec}
+    _p(r)
+    agree = r["state_observable"]["agree"] and r.get("target_recoverable", {"agree": True})["agree"]
+    return 0 if agree else 1
+
+
+def cmd_contract_review(a):
+    """Contract review at a release move (1.7.0): snapshot · compare · clear.  See cascadelab/contracts.py."""
+    from . import contracts as K, env, receipts
+    from .registry import CAPABILITIES
+    if a.action == "snapshot":
+        from .directory import build, query as q
+        d = q.default_indexes()
+        if not d or q.Index(d[0]).id != foundation_id():
+            build.build_n()
+            d = q.default_indexes()
+        ix = q.Index(d[0])
+        b = receipts.build_identity()["registered"]
+        snap = K.snapshot(CAPABILITIES, ix.decls, K.native_manifest(env.n_root()), b, foundation_id())
+        out = Path(a.args[0]) if a.args else K.CONTRACTS / "snapshots" / f"{b}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(snap, indent=1, ensure_ascii=False) + "\n")
+        missing = sorted(n for c in snap["cites"].values() for n in c.get("declarations", []) if snap["declarations"].get(n) is None)
+        _p({"snapshot": str(out), "build": b, "foundation": snap["foundation"], "declarations": len(snap["declarations"]),
+            "cited_declarations_missing": missing})
+        return 0 if not missing else 1
+    if a.action == "compare":
+        if len(a.args) != 2:
+            raise SystemExit("contract-review compare OLD_SNAPSHOT NEW_SNAPSHOT [--write]")
+        old, new = (json.loads(Path(x).read_text()) for x in a.args)
+        r = K.compare(old, new, CAPABILITIES)
+        if a.write:
+            p = K.review_path(r["old"], r["new"])
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps(r, indent=1, ensure_ascii=False) + "\n")
+            r["written"] = str(p)
+        _p(r)
+        return 0
+    if a.action == "clear":
+        if len(a.args) != 2 or not (a.judgment and a.reason and a.by):
+            raise SystemExit("contract-review clear REVIEW.json ID --judgment meaning-unchanged|contract-updated --reason TEXT --by WHO")
+        p = Path(a.args[0])
+        r = K.clear(json.loads(p.read_text()), a.args[1], a.judgment, a.reason, a.by)
+        p.write_text(json.dumps(r, indent=1, ensure_ascii=False) + "\n")
+        _p({"cleared": a.args[1], **r["clearances"][a.args[1]]})
+        return 0
+    raise SystemExit("contract-review snapshot|compare|clear")
+
+
+def foundation_id():
+    from . import foundation
+    return foundation.current()["id"]
+
+
 def cmd_lean(a):
     """Axioms/axiom_status come from a separate Lab-controlled check (CL-03); `--no-verify-axioms` skips it and
     reports only what the file printed, labelled untrusted."""
@@ -557,6 +624,12 @@ def main(argv=None):
     s.add_argument("--no-lean", action="store_true"); s.add_argument("--timeout", type=int, default=900); s.set_defaults(f=cmd_relational)
     s = sp.add_parser("lean", help="run a Lean client file against scratch N (axioms verified separately)"); s.add_argument("file"); s.add_argument("--timeout", type=int, default=900)
     s.add_argument("--no-verify-axioms", action="store_true", help="skip the separate axiom check (faster; axioms then UNVERIFIED)"); s.set_defaults(f=cmd_lean)
+    s = sp.add_parser("contract-review", help="release-move contract review: snapshot [OUT] · compare OLD NEW [--write] · clear REVIEW ID --judgment J --reason R --by WHO")
+    s.add_argument("action", choices=["snapshot", "compare", "clear"]); s.add_argument("args", nargs="*")
+    s.add_argument("--write", action="store_true"); s.add_argument("--judgment"); s.add_argument("--reason"); s.add_argument("--by")
+    s.set_defaults(f=cmd_contract_review)
+    s = sp.add_parser("observability", help="exact linear observability of x'=Ax, y=Cx (and target F): four routes, result-level warrant")
+    s.add_argument("spec"); s.add_argument("--witness-bound", type=int); s.set_defaults(f=cmd_observability)
     s = sp.add_parser("history", help="update systems: word enumeration vs pair exploration vs descent")
     s.add_argument("--system"); s.add_argument("--seed", type=int, default=0); s.add_argument("--states", type=int, default=4)
     s.add_argument("--labels", type=int, default=2); s.add_argument("--keys", type=int, default=2); s.add_argument("--p-disabled", type=float, default=0.2)
@@ -631,7 +704,7 @@ def main(argv=None):
 
 
 # Commands that never read the foundation's scratch source (no extraction is done for them).
-NO_SCRATCH = {"bank", "capabilities", "gen", "history", "legacy-convert", "verify-lab", "setup", "up", "freshness"}
+NO_SCRATCH = {"bank", "capabilities", "gen", "history", "observability", "legacy-convert", "verify-lab", "setup", "up", "freshness"}
 
 
 if __name__ == "__main__":
