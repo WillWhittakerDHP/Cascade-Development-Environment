@@ -229,6 +229,9 @@ def bwrap_argv(ws, ident, merged, cwd):
          "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--ro-bind-try", "/etc/localtime", "/etc/localtime",
          "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
          "--proc", "/proc", "--dev", "/dev",
+         # Empty mount points Lake's own sandbox needs (`lake check` mounts tmpfs over /root and /run/user, and
+         # can't create them in our read-only root: "bwrap: Can't mkdir /root", 5 Dec).
+         "--dir", "/root", "--dir", "/run/user",
          "--ro-bind", str(ELAN), str(ELAN),
          "--bind", str(merged), "/lab/foundation",
          "--bind", str(base / "repo"), "/work",
@@ -263,6 +266,9 @@ def release_bwrap_argv(ws, ident, packages, cwd):
          "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache", "--ro-bind-try", "/etc/localtime", "/etc/localtime",
          "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
          "--proc", "/proc", "--dev", "/dev",
+         # Empty mount points Lake's own sandbox needs (`lake check` mounts tmpfs over /root and /run/user, and
+         # can't create them in our read-only root: "bwrap: Can't mkdir /root", 5 Dec).
+         "--dir", "/root", "--dir", "/run/user",
          "--ro-bind", str(ELAN), str(ELAN),
          "--bind", str(base / "repo"), "/work",
          "--bind", str(proj), "/lab/foundation",
