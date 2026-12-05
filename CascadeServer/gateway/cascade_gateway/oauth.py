@@ -22,6 +22,7 @@ from . import core as C
 HOST = os.environ.get("CASCADE_HOSTNAME", "api.cascadelab.dev")
 ISSUER = f"https://{HOST}"
 RESOURCE = f"{ISSUER}/mcp"
+OPS_RESOURCE = f"{ISSUER}/ops/mcp"   # the Cascade Ops connector: ops tools only, ops-only grants (ENGINEERING.md §4)
 GRANTABLE = ["inspect", "source", "experiment", "lean", "bank", "memory", "library"]
 ACCESS_TTL, REFRESH_TTL, CODE_TTL = 3600, 90 * 86400, 300
 STORE = C.STATE / "oauth.json"
@@ -53,6 +54,15 @@ def protected_resource(request: Request):
                          "bearer_methods_supported": ["header"], "resource_name": "Cascade Lab"})
 
 
+def protected_resource_ops(request: Request):
+    return JSONResponse({"resource": OPS_RESOURCE, "authorization_servers": [ISSUER], "scopes_supported": ["ops"],
+                         "bearer_methods_supported": ["header"], "resource_name": "Cascade Ops"})
+
+
+def is_ops_resource(resource) -> bool:
+    return isinstance(resource, str) and resource.rstrip("/") == OPS_RESOURCE
+
+
 def as_metadata(request: Request):
     return JSONResponse({
         "issuer": ISSUER, "authorization_endpoint": f"{ISSUER}/oauth/authorize",
@@ -64,8 +74,9 @@ def as_metadata(request: Request):
         "client_id_metadata_document_supported": True, "authorization_response_iss_parameter_supported": True})
 
 
-def www_authenticate(error=None, scope=None):
-    v = f'Bearer realm="cascade-lab", resource_metadata="{ISSUER}/.well-known/oauth-protected-resource/mcp"'
+def www_authenticate(error=None, scope=None, path=""):
+    meta = "ops/mcp" if path == "/ops" or path.startswith("/ops/") else "mcp"
+    v = f'Bearer realm="cascade-lab", resource_metadata="{ISSUER}/.well-known/oauth-protected-resource/{meta}"'
     if error:
         v += f', error="{error}"'
     if scope:
@@ -187,15 +198,20 @@ letter-spacing:.08em}} button{{font-size:1rem;padding:.5rem 1.1rem;margin-top:.8
 <p>{client} is asking to use the Cascade research server at <b>{host}</b>. After you approve, it returns to
 <code>{redirect_host}</code>.</p>{error}
 <form method="post" action="/oauth/authorize"><input type="hidden" name="req" value="{req}">
-<div class="box"><b>Permissions</b>{scopes}</div>
+<div class="box">{scopes}</div>
 <div class="box"><label for="code"><b>Connection code</b></label>
 <input type="text" id="code" name="code" autocomplete="one-time-code" autofocus required>
 <br><small>On your Mac: <code>ssh cascade-lab cascade-admin connect-code</code> — valid for 15 minutes, once.</small></div>
 <button type="submit">Approve</button></form></body></html>"""
 
 
-def _page(req_token, client, redirect_uri, scopes, error=""):
-    rows = "".join(
+OPS_BOX = ("<b>Cascade Ops connector</b><br>This connection gets <b>ops</b> (deploys, e2e, server status) and nothing "
+           "else. It needs a code made with <code>connect-code --ops</code>. In claude.ai, set its deploy and check tools "
+           "to <i>Needs approval</i>.")
+
+
+def _page(req_token, client, redirect_uri, scopes, error="", ops_only=False):
+    rows = OPS_BOX if ops_only else "<b>Permissions</b>" + "".join(
         f'<label><input type="checkbox" name="scope" value="{s}" {"checked" if s in scopes else ""}> <b>{s}</b> — '
         f'{html.escape(C.SCOPE_DESCRIPTIONS[s])}</label>' for s in GRANTABLE)
     return HTMLResponse(PAGE.format(client=html.escape(client["client_name"]), host=html.escape(HOST),
@@ -232,11 +248,12 @@ async def authorize_get(request: Request):
     if q.get("code_challenge_method") != "S256" or not q.get("code_challenge"):
         return _redirect(redirect_uri, error="invalid_request", error_description="PKCE S256 required",
                          state=q.get("state"), iss=ISSUER)
-    asked = [s for s in (q.get("scope") or "").split() if s in GRANTABLE] or list(GRANTABLE)
+    ops_only = is_ops_resource(q.get("resource"))
+    asked = ["ops"] if ops_only else ([s for s in (q.get("scope") or "").split() if s in GRANTABLE] or list(GRANTABLE))
     req = _sign({"client_id": client["client_id"], "redirect_uri": redirect_uri, "state": q.get("state"),
                  "challenge": q["code_challenge"], "resource": q.get("resource"), "scopes": asked,
-                 "exp": time.time() + 900})
-    return _page(req, client, redirect_uri, asked)
+                 "ops_only": ops_only, "exp": time.time() + 900})
+    return _page(req, client, redirect_uri, asked, ops_only=ops_only)
 
 
 async def authorize_post(request: Request):
@@ -245,19 +262,24 @@ async def authorize_post(request: Request):
     if r is None:
         return HTMLResponse("This approval page expired; start the connection again from your client.", 400)
     client = _client(r["client_id"])
-    granted = [s for s in form.getlist("scope") if s in GRANTABLE]
+    ops_only = bool(r.get("ops_only"))
+    granted = ["ops"] if ops_only else [s for s in form.getlist("scope") if s in GRANTABLE]
     d = _load()
     now = time.time()
     d["failures"] = [t for t in d["failures"] if t > now - 900]
     if len(d["failures"]) >= 8:
-        return _page(form["req"], client, r["redirect_uri"], granted, "Too many attempts; wait 15 minutes.")
+        return _page(form["req"], client, r["redirect_uri"], granted, "Too many attempts; wait 15 minutes.", ops_only)
     code = re.sub(r"[^A-Z0-9]", "", str(form.get("code", "")).upper())
     rec = d["connect_codes"].get(_h(code))
     if not rec or rec.get("used_at") or rec["expires_at"] < now:
         d["failures"].append(now); _save(d)
-        return _page(form["req"], client, r["redirect_uri"], granted, "That connection code is not valid.")
+        return _page(form["req"], client, r["redirect_uri"], granted, "That connection code is not valid.", ops_only)
+    if ops_only and not rec.get("ops"):     # the Ops connector takes only a server-made --ops code; not spent
+        d["failures"].append(now); _save(d)
+        return _page(form["req"], client, r["redirect_uri"], granted,
+                     "This is the Cascade Ops connector: it needs a code made with connect-code --ops.", ops_only)
     if not granted:
-        return _page(form["req"], client, r["redirect_uri"], granted, "Choose at least one permission.")
+        return _page(form["req"], client, r["redirect_uri"], granted, "Choose at least one permission.", ops_only)
     rec["used_at"] = now; rec["used_by"] = client["client_name"]
     if rec.get("ops"):                     # added by the server-made code, never by the page (item 0a)
         granted = sorted(set(granted) | {"ops"})
@@ -381,6 +403,7 @@ def disconnect(client_id):
 ROUTES = [
     Route("/.well-known/oauth-protected-resource", protected_resource),
     Route("/.well-known/oauth-protected-resource/mcp", protected_resource),
+    Route("/.well-known/oauth-protected-resource/ops/mcp", protected_resource_ops),
     Route("/.well-known/oauth-authorization-server", as_metadata),
     Route("/.well-known/openid-configuration", as_metadata),
     Route("/oauth/register", register, methods=["POST"]),
