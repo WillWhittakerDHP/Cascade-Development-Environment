@@ -20,7 +20,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from mcp.types import ToolAnnotations
 
-from . import core as C, inspect as I, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
+from . import checks, core as C, inspect as I, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -79,9 +79,12 @@ def capabilities(my_tools: list[str] | None = None) -> dict:
            "needs_permissions_you_lack": missing,
            "how_to_refresh": {"ChatGPT": "Settings → Apps & Connectors → Cascade Lab → Refresh (the tool list is frozen "
                                          "until refreshed); start a new chat afterwards",
-                              "Claude": "reconnect the connector, or start a new session (tools are listed at session "
-                                        "start)",
-                              "missing permissions": "reconnect, ticking the permissions on the approval page"}}
+                              "Claude": "start a new session (tools are listed at session start). Reconnecting the "
+                                        "connector replaces its grant for every chat on the account: a connection "
+                                        "with ops keeps it only if the new code is from `cascade-admin connect-code "
+                                        "--ops`",
+                              "missing permissions": "reconnect, ticking the permissions on the approval page (ops "
+                                                     "comes only from a `connect-code --ops` code)"}}
     if my_tools is not None:
         mine = {t.rsplit("__", 1)[-1] for t in my_tools if isinstance(t, str)}
         out["missing_from_your_client"] = sorted(set(names) - mine)
@@ -142,13 +145,20 @@ async def op_sync(workspace: str, commission: str | None = None, participant_id:
     return C.sync_from_remote(me(), workspace)
 
 
-async def op_lean_check(workspace: str, files: list[str], connected: bool = False):
+async def op_lean_check(workspace: str, files: list[str], connected: bool = False,
+                        poll: bool = False, check_id: str | None = None):
     C.require(me(), "lean")
-    if not files or len(files) > 64:
+    if not isinstance(files, list) or not 1 <= len(files) <= 64 or not all(isinstance(f, str) for f in files):
         raise C.GatewayError("give 1-64 workspace .lean paths")
-    rec, out, err = await C.run_job(workspace, "elab", ["build" if connected else "check", *files])
-    return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
-                                        "stderr_tail": err[-2000:]})
+
+    async def elaborate():
+        rec, out, err = await C.run_job(workspace, "elab", ["build" if connected else "check", *files])
+        return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
+                                            "stderr_tail": err[-2000:]})
+
+    if poll or check_id is not None:
+        return await checks.RUNS.poll(me().name, workspace, files, connected, check_id, elaborate)
+    return await elaborate()
 
 
 async def op_lean_snippet(workspace: str, code: str):
@@ -453,12 +463,17 @@ def file_list(workspace: str, path: str = "") -> list:
 
 
 @mcp.tool()
-async def lean_check(workspace: str, files: list[str], connected: bool = False) -> dict:
+async def lean_check(workspace: str, files: list[str], connected: bool = False,
+                     poll: bool | None = None, check_id: str | None = None) -> dict:
     """Freshly elaborate research Lean files (and their local imports) against the workspace's foundation, with the
     research admission audit (no sorryAx). connected=true also checks every workspace module importing them.
     Returns per-module diagnostics, axioms and timings. If the workspace's build is no longer the ordinary one, the
-    result carries `build_currency`: the check passed or failed against the older build, not the current one."""
-    return await op_lean_check(workspace, files, connected)
+    result carries `build_currency`. Multiple entry points and connected checks are pollable by default. A running
+    reply gives check_id and poll_after_seconds. Repeat the same inputs and check_id until complete for the full
+    report. A fresh call after delivery starts a new check. poll=false waits synchronously; poll=true works for one file."""
+    if poll is None:
+        poll = len(files) > 1 or connected
+    return await op_lean_check(workspace, files, connected, poll, check_id)
 
 
 @mcp.tool()
@@ -955,17 +970,20 @@ async def research_maintain(id: str, reason: str, commission: str | None = None,
                             books: list[str] | None = None,
                             concepts: list[str] | None = None, origin: str | None = None,
                             author: str | None = None, add_checked_against: list[str] | None = None,
-                            mark_reviewed: bool = False, request_id: str | None = None) -> dict:
+                            mark_reviewed: bool = False, request_id: str | None = None,
+                            index_citations: list[dict] | None = None) -> dict:
     """Editorial maintenance: books, concepts, origin, attribution corrections, checked_against (add a later
     version once you have confirmed the record means the same under it), mark_reviewed (clears migrated; the
     Owner's review: refused except from the Owner's own connection, issued with --owner, which may write as
-    participant `owner`). Claims, kinds, grades, versions, Lean and bridges never change: write a new record."""
+    participant `owner`). index_citations appends inspect_experimental.lean_citation receipts for exact names
+    and pinned source files already cited in the record body. Original proof evidence and claim revisions are preserved."""
     ch = {k: v for k, v in (("books", books), ("concepts", concepts), ("origin", origin), ("author", author))
           if v is not None}
     return await R.call(me(), "/maintain", {"id": id, "reason": reason, "set": ch, "commission": commission,
                                             "participant_id": participant_id, "context": context,
                                             "add_checked_against": add_checked_against,
-                                            "mark_reviewed": mark_reviewed, "request_id": request_id}, write=True)
+                                            "mark_reviewed": mark_reviewed, "index_citations": index_citations,
+                                            "request_id": request_id}, write=True)
 
 
 async def verified_evidence(request_ids) -> list:

@@ -153,4 +153,13 @@ r = tc.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token"
 check("ops" in r["scope"].split(), "a refresh keeps ops", r)
 _, t2 = connect(O.new_connect_code(5))
 check("ops" not in t2["scope"].split(), "an ordinary code never grants ops, whatever the client asks", t2)
+# 4 Dec regression (notes S-9): a re-approval with an ordinary code gives a grant without ops; the earlier --ops grant
+# is untouched and still refreshes with ops. Losing ops on reconnect is the client switching grants, not the server.
+check("ops" not in C.authenticate("Bearer " + t2["access_token"]).scopes, "the re-approved grant has no ops")
+r2 = tc.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token": r["refresh_token"],
+                                   "client_id": cl["client_id"]}).json()
+check("ops" in r2["scope"].split(), "the earlier --ops grant still refreshes with ops after a re-approval", r2)
+r3 = tc.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token": r2["refresh_token"], "scope": "inspect lean",
+                                   "client_id": cl["client_id"]}).json()
+check("ops" not in r3["scope"].split(), "a refresh that asks for fewer scopes narrows the grant (RFC 6749 6)", r3)
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)

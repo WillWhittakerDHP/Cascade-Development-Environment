@@ -352,6 +352,12 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - **Observed:** another agent's step 67 restarted the gateway mid-e2e (12:55). e2e always exited 0.
 - **Remedy:** exit status fixed in #128. **Lock: #133** (e2e holds the deploy lock for its whole run; apply.sh refuses meanwhile and says why).
 
+**S-9. A claude.ai reconnect silently drops `ops`.** [V] TIME (not a server bug)
+- **Timeline (4 Dec, UTC; `oauth.json`, sudo journal, gateway access log):** 19:45:06 `connect-code --ops`; 19:45:37 Claude approves with it (grant with `ops`); 19:46 that connection deploys `2679fb2`. 19:52:35 a plain `connect-code` (no `--ops`), from a non-TTY admin session; 19:52:42 Claude approves again from the Owner's browser: a new grant without `ops`. claude.ai keeps one grant per connector per account, so every claude.ai chat switched to it. 00:19 (5 Dec) that grant refreshed, still without `ops`. The 19:45 `ops` grant is still valid on the server; no client holds it.
+- **Refresh is fine:** ChatGPT's `ops` grant refreshed at 00:03 and kept `ops`; `ops_test` covers refresh, re-approval and narrowing.
+- **Likely cause [S]:** the reconnect was to refresh the tool list after the 19:46 deploy, which `lab_status.how_to_refresh` recommended ("reconnect the connector").
+- **Fix:** `how_to_refresh` now says to start a new session, and that a reconnect keeps `ops` only with a `--ops` code; OPERATIONS.md explains. The server can't carry `ops` across re-approvals itself: all claude.ai users share one client id. Durable option for engineering: a static `ops` token kept out of chat transcripts (Owner's decision).
+
 ## The Mac and Drive (item 0, from 4 December, ~14:50 UTC)
 
 **M-1. What still sends agents to the Mac or Drive (item 0c inventory).** [V] TIME
@@ -375,3 +381,4 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - 2026-12-04 ~07:10–07:40 UTC. Native checking tested on both registered toolchains (scratch container): V-1 to V-5.
 - 2026-12-04 12:50–13:20 UTC. Deployed e3af23a; e2e collision with the Lessons agent (E-1); reconcile 197 → 267/277 with #130; ctorIdx lookalike controls (V-6).
 - 2026-12-04 13:35–16:45 UTC. Fourth lead-engineer session. Parallel session observed (P-10); e2e token on argv (S-7). Measured `lake check` and `--paranoid` on the server (V-7); nested bwrap works in jobs (V-4 refuted). Item 0: #133 (ops through the gateway, E-1 lock), #136 (release workspaces); Mac/Drive inventory (M-1).
+- 2026-12-05 ~00:40–01:20 UTC. Fifth lead-engineer session: S-9 (ops lost on a claude.ai reconnect: traced, documented, `how_to_refresh` fixed; `token list` marks expired tokens).
