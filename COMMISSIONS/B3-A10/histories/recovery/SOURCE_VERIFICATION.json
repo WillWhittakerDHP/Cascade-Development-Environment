@@ -1,0 +1,150 @@
+{
+  "description": "Exact pinned Cascade compiler inspection of the complete RecoveryComplements module and its local imports. The named declaration was inspected individually. Four further theorems occur in the same checked module; their names below are from the published source, not separate declaration-inspection receipts.",
+  "same_compiled_module": [
+    "CascadeResearch.A10Recovery.sat_append_iff_agree",
+    "CascadeResearch.A10Recovery.clock_decoder_iff_relative",
+    "CascadeResearch.A10Recovery.local_clock_answers",
+    "CascadeResearch.A10Recovery.scoped_transport_iff",
+    "CascadeResearch.A10Recovery.derivation_preserves_families_iff"
+  ],
+  "inspection": {
+    "axioms": [
+      "propext",
+      "Quot.sound"
+    ],
+    "doc": "Derivation leaves every asserted world family unchanged exactly for rules sound on the base. ",
+    "end_line": 96,
+    "found": true,
+    "kind": "theorem",
+    "line": 80,
+    "module": "RecoveryComplements",
+    "name": "CascadeResearch.A10Recovery.derivation_preserves_families_iff",
+    "type": "∀ {M Tok : Type} (J : CascadeResearch.Revision.Labels.JInquiry M Tok),\n  (∀ (E : Set Tok), CascadeResearch.Revision.Labels.fam J E = Cascade.Support.fam J.base J.content E) ↔\n    ∀ (t : Tok), ∀ A ∈ J.just t, ∀ m ∈ J.base, (∀ s ∈ A, J.content s m) → J.content t m",
+    "type_refs": [
+      "CascadeResearch.Revision.Labels.JInquiry",
+      "Iff",
+      "Set",
+      "Eq",
+      "CascadeResearch.Revision.Labels.fam",
+      "Cascade.Support.fam",
+      "CascadeResearch.Revision.Labels.JInquiry.base",
+      "CascadeResearch.Revision.Labels.JInquiry.content",
+      "Membership.mem",
+      "Set.instMembership",
+      "CascadeResearch.Revision.Labels.JInquiry.just"
+    ],
+    "value_refs": [],
+    "source": "exp:e8c3e0b09261f7ff5560357e22b552f613e2a972",
+    "path": "COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+    "url": "https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/e8c3e0b09261f7ff5560357e22b552f613e2a972/COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+    "build_id": "1.0.0+lean4.35.0-9c03b66968fedf4a",
+    "workspace": "a10-complements-replay",
+    "modules": [
+      {
+        "module": "Records",
+        "path": "COMMISSIONS/B3-A10/histories/Records.lean",
+        "sha256": "9af29dd4ada1a03ed91d80f4e545cce27d739795e5fb9fce3b5b690fe401623c"
+      },
+      {
+        "module": "Clocks",
+        "path": "COMMISSIONS/B3-A10/histories/Clocks.lean",
+        "sha256": "de557f18aa53fe778a3d5ebadcddcca3580b36ca3dd46f5c9d49554cf98ca447"
+      },
+      {
+        "module": "Runs",
+        "path": "COMMISSIONS/B3-A10/histories/Runs.lean",
+        "sha256": "37a9fcb707d4f1d6e6ac0ee37b1435b2b25f74f2375992bae6e20988e68eed8c"
+      },
+      {
+        "module": "Joint",
+        "path": "COMMISSIONS/B3-A10/histories/Joint.lean",
+        "sha256": "aea5f177dd5a76f089d3ea00e09e928f2551fa3c1a67070a99d8fd33be7a7edc"
+      },
+      {
+        "module": "Ladder",
+        "path": "COMMISSIONS/B3-A10/histories/Ladder.lean",
+        "sha256": "35a0f8c50b789a3daffd3d81998b27a73b9761d70e409e1ee786045917def947"
+      },
+      {
+        "module": "Revision",
+        "path": "COMMISSIONS/B3-A10/histories/Revision.lean",
+        "sha256": "17c741ebbc54ca2fa7d1e54cfaf4c9ee9b54f050171d32541144be6c014dd9bd"
+      },
+      {
+        "module": "Justification",
+        "path": "COMMISSIONS/B3-A10/histories/Justification.lean",
+        "sha256": "01d29c0086642dbb966a1a8414aee69615283ce0685e83f4659f138727390f1c"
+      },
+      {
+        "module": "«RecoveryComplements»",
+        "path": "COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+        "sha256": "173e1cb485539fdc70e27d11abaac8fb9700d40adc478059c7181af843837acd"
+      }
+    ],
+    "lean_citation": {
+      "decl": "CascadeResearch.A10Recovery.derivation_preserves_families_iff",
+      "source": "exp:e8c3e0b09261f7ff5560357e22b552f613e2a972",
+      "path": "COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+      "build": "1.0.0+lean4.35.0-9c03b66968fedf4a",
+      "receipt": {
+        "decl": "CascadeResearch.A10Recovery.derivation_preserves_families_iff",
+        "source": "exp:e8c3e0b09261f7ff5560357e22b552f613e2a972",
+        "path": "COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+        "build": "1.0.0+lean4.35.0-9c03b66968fedf4a",
+        "sha256": "173e1cb485539fdc70e27d11abaac8fb9700d40adc478059c7181af843837acd",
+        "verified_at": "2026-12-05T01:57:01Z",
+        "module": "RecoveryComplements",
+        "type": "∀ {M Tok : Type} (J : CascadeResearch.Revision.Labels.JInquiry M Tok),\n  (∀ (E : Set Tok), CascadeResearch.Revision.Labels.fam J E = Cascade.Support.fam J.base J.content E) ↔\n    ∀ (t : Tok), ∀ A ∈ J.just t, ∀ m ∈ J.base, (∀ s ∈ A, J.content s m) → J.content t m",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "inputs": [
+          {
+            "module": "Records",
+            "path": "COMMISSIONS/B3-A10/histories/Records.lean",
+            "sha256": "9af29dd4ada1a03ed91d80f4e545cce27d739795e5fb9fce3b5b690fe401623c"
+          },
+          {
+            "module": "Clocks",
+            "path": "COMMISSIONS/B3-A10/histories/Clocks.lean",
+            "sha256": "de557f18aa53fe778a3d5ebadcddcca3580b36ca3dd46f5c9d49554cf98ca447"
+          },
+          {
+            "module": "Runs",
+            "path": "COMMISSIONS/B3-A10/histories/Runs.lean",
+            "sha256": "37a9fcb707d4f1d6e6ac0ee37b1435b2b25f74f2375992bae6e20988e68eed8c"
+          },
+          {
+            "module": "Joint",
+            "path": "COMMISSIONS/B3-A10/histories/Joint.lean",
+            "sha256": "aea5f177dd5a76f089d3ea00e09e928f2551fa3c1a67070a99d8fd33be7a7edc"
+          },
+          {
+            "module": "Ladder",
+            "path": "COMMISSIONS/B3-A10/histories/Ladder.lean",
+            "sha256": "35a0f8c50b789a3daffd3d81998b27a73b9761d70e409e1ee786045917def947"
+          },
+          {
+            "module": "Revision",
+            "path": "COMMISSIONS/B3-A10/histories/Revision.lean",
+            "sha256": "17c741ebbc54ca2fa7d1e54cfaf4c9ee9b54f050171d32541144be6c014dd9bd"
+          },
+          {
+            "module": "Justification",
+            "path": "COMMISSIONS/B3-A10/histories/Justification.lean",
+            "sha256": "01d29c0086642dbb966a1a8414aee69615283ce0685e83f4659f138727390f1c"
+          },
+          {
+            "module": "«RecoveryComplements»",
+            "path": "COMMISSIONS/B3-A10/histories/RecoveryComplements.lean",
+            "sha256": "173e1cb485539fdc70e27d11abaac8fb9700d40adc478059c7181af843837acd"
+          }
+        ]
+      }
+    },
+    "verification": "fresh compilation of the pinned commission module and its local imports in the named workspace; declaration read from its compiled module against the workspace foundation",
+    "state": "complete",
+    "started_at": "2026-12-05T01:46:07Z"
+  }
+}
