@@ -5,7 +5,7 @@
 #   --from-dir copies from a local directory instead of downloading (offline); digests are checked the same way.
 # The foundation (default: the source of VERSIONS.json `cascade.active_release`) supplies the release, the pinned BUNDLE.json digest and the
 # runtime lock.  An artifact may live in another immutable release (its `origin` in BUNDLE.json): N-r2 reuses the
-# 1.0.0 Lean, package and Mathlib assets and adds its own n-build and closure.  Files already present with the right
+# CascadeRuntime 1.0.0 Lean, package and Mathlib assets and adds its own n-build and closure.  Files already present with the right
 # whole-artifact digest are reused, never downloaded again.  Every artifact is also checked against the lock.
 # Nothing is extracted here: `cascade-runtime provision --bundle DEST` (or `cascadelab up`) re-verifies and installs.
 # Exit: 0 ok · 3 asset unavailable (auth/missing release) · 1 digest mismatch · 2 bad usage/registry.

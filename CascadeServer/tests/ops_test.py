@@ -8,7 +8,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 T = tempfile.mkdtemp(prefix="ops-test-")
 OPS = REPO / "CascadeServer/sbin/cascade-ops"
-ENV = dict(os.environ, CASCADE_OPS_TEST="1", CASCADE_OPS_DIR=T + "/ops", CASCADE_OPS_SRC=T + "/src",
+ENV = dict(os.environ, CASCADE_OPS_TEST="1", CASCADE_OPS_DIR=T + "/ops", CASCADE_OPS_SRC=T + "/src", CASCADE_OPS_NATIVE_OUT=T + "/native",
            CASCADE_OPS_DRILL_JSON=T + "/drill.json")
 os.environ.update(CASCADE_ROOT=T, CASCADE_GW_STATE=T + "/gw", CASCADE_OPS_TEST="1", CASCADE_OPS_DIR=T + "/ops",
                   CASCADE_OPS_SRC=T + "/src", CASCADE_OPS_CMD=f"{sys.executable} -I {OPS}")
@@ -65,11 +65,37 @@ drec.update(state="done", exit=1, outcome="drill failed")
 rc, r4 = ops("status", drec["op"])
 check(rc == 0 and r4["drill"]["checks"]["offsite"]["detail"] == "remote behind", "status of a finished drill carries DRILL.json", r4)
 
+# ---- the native check: a registered build id only, one at a time, its RESULT.json attached to its status
+rc, r = ops("native-check", "lead-engineer", "1.0.1+lean4.36.0")
+check(rc == 0 and r["op"].startswith("native-"), "native-check starts an operation", r)
+nrec = json.loads((Path(T) / "ops" / f"{r['op']}.json").read_text())
+check(nrec["argv"][0].endswith("cascade-native-check") and nrec["argv"][1] == "1.0.1+lean4.36.0"
+      and nrec["argv"][2].endswith(r["op"]) and len(nrec["argv"]) == 3, "it runs cascade-native-check BUILD OUT and nothing else", nrec["argv"])
+rc, r2 = ops("native-check", "lead-engineer", "1.0.0+lean4.35.0")
+check(rc != 0 and "already running" in r2.get("error", ""), "a second native check while one runs is refused", r2)
+for args, why in ((["native-check", "x", "v1.0.0"], "a tag instead of a build id"),
+                  (["native-check", "x", "1.0.1+lean4.36.0;rm"], "shell text in the build"),
+                  (["native-check", "x", "../../etc"], "a path"),
+                  (["native-check", "x", "1.0.1+lean4.36.0", "--paranoid"], "an unknown option")):
+    rc, rr = ops(*args)
+    check(rc != 0 and rr["ok"] is False, f"native-check refuses {why}", rr)
+outd = Path(nrec["argv"][2]) / "nc"; outd.mkdir(parents=True)
+(outd / "RESULT.json").write_text(json.dumps({"title": "lean ✓ con-leche ✓ con-ron ✓ paranoid ✓ lean4lean ✓ nanoda skipped (needs >33 GiB)",
+                                              "conclusion": "success", "kernels": []}))
+nrec.update(state="done", exit=0, outcome="ok")
+(Path(T) / "ops" / f"{nrec['op']}.json").write_text(json.dumps(nrec))
+rc, r3 = ops("status", nrec["op"])
+check(rc == 0 and r3["native_check"]["conclusion"] == "success" and "nanoda skipped" in r3["native_check"]["title"],
+      "status of a finished native check carries its RESULT.json", r3)
+rc, r4 = ops("native-check", "lead-engineer", "1.0.1+lean4.36.0", "--include-nanoda")
+check(rc == 0 and json.loads((Path(T) / "ops" / f"{r4['op']}.json").read_text())["argv"][-1] == "--include-nanoda",
+      "--include-nanoda is passed through", r4)
+
 # ---- the ops scope
 check("ops" in C.SCOPES and "ops" not in O.GRANTABLE, "ops is a permission, never offered on the approval page")
 check(all(n.startswith("ops_") and A.tool_scope(n) == "ops" for n in A.mcp._tool_manager._tools if n.startswith("ops_"))
-      and {"ops_health", "ops_deploy_log", "ops_deploy", "ops_e2e", "ops_status", "ops_reconcile", "ops_backup_drill"}
-      <= set(A.mcp._tool_manager._tools), "seven ops tools, each needing ops")
+      and {"ops_health", "ops_deploy_log", "ops_deploy", "ops_e2e", "ops_status", "ops_reconcile", "ops_backup_drill",
+           "ops_native_check"} <= set(A.mcp._tool_manager._tools), "eight ops tools, each needing ops")
 check(all(k in A.REST for k in ("ops_deploy", "ops_status")), "ops tools are REST operations too")
 
 tools = A.mcp._tool_manager._tools
@@ -127,4 +153,13 @@ r = tc.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token"
 check("ops" in r["scope"].split(), "a refresh keeps ops", r)
 _, t2 = connect(O.new_connect_code(5))
 check("ops" not in t2["scope"].split(), "an ordinary code never grants ops, whatever the client asks", t2)
+# 4 Dec regression (notes S-9): a re-approval with an ordinary code gives a grant without ops; the earlier --ops grant
+# is untouched and still refreshes with ops. Losing ops on reconnect is the client switching grants, not the server.
+check("ops" not in C.authenticate("Bearer " + t2["access_token"]).scopes, "the re-approved grant has no ops")
+r2 = tc.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token": r["refresh_token"],
+                                   "client_id": cl["client_id"]}).json()
+check("ops" in r2["scope"].split(), "the earlier --ops grant still refreshes with ops after a re-approval", r2)
+r3 = tc.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token": r2["refresh_token"], "scope": "inspect lean",
+                                   "client_id": cl["client_id"]}).json()
+check("ops" not in r3["scope"].split(), "a refresh that asks for fewer scopes narrows the grant (RFC 6749 6)", r3)
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)

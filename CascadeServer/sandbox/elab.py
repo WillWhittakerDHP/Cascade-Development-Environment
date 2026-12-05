@@ -85,6 +85,29 @@ def elaborate(targets, files):
     return report
 
 
+def inspect_pinned(request):
+    # Only the gateway-supplied pinned files participate in local import resolution.
+    with tempfile.TemporaryDirectory(prefix="pinned-", dir="/tmp") as tmp:
+        root = Path(tmp)
+        target, sources = request["target"], request["sources"]
+        if target not in sources:
+            raise rl.Refused("missing pinned entry point")
+        for rel, content in sources.items():
+            if Path(rel).is_absolute() or ".." in Path(rel).parts or not rel.endswith(".lean"):
+                raise rl.Refused("invalid pinned Lean path")
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+        probe = Path(target).with_name("RecoveryInspect" + os.urandom(12).hex() + ".lean").as_posix()
+        (root / probe).write_text(request["probe"])
+        rows = rl.compile_target(root, probe, set(sources) | {probe}, FOUNDATION, lean_env(), root)
+        messages = [d["data"] for d in rows[-1]["diagnostics"] if str(d.get("data", "")).startswith("CASCADE_INSPECT:")]
+        if len(messages) != 1:
+            raise rl.Refused("compiled declaration probe did not return a unique result")
+        return {"ok": True, "declaration": json.loads(messages[0].removeprefix("CASCADE_INSPECT:")),
+                "modules": [{k: row[k] for k in ("module", "path", "sha256")} for row in rows[:-1]]}
+
+
 def _requires(lakefile: Path):
     import tomllib
     return tomllib.loads(lakefile.read_text()).get("require", []) or []
@@ -237,6 +260,8 @@ def main(argv):
             except rl.Refused as e:
                 ok = False; rows.append({"refused": str(e)[-4000:]})
             out = {"ok": ok, "verification": "scratch elaboration; nothing persisted", "rows": rows}
+        elif cmd == "inspect-pinned":
+            out = inspect_pinned(json.load(sys.stdin))
         elif cmd == "inspect":
             code = sys.stdin.read()
             if len(code) > 100_000:

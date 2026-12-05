@@ -20,7 +20,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from mcp.types import ToolAnnotations
 
-from . import core as C, inspect as I, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
+from . import checks, core as C, inspect as I, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -71,14 +71,20 @@ def capabilities(my_tools: list[str] | None = None) -> dict:
     names = sorted(t.name for t in mcp._tool_manager.list_tools())
     need = {n: tool_scope(n) for n in names}
     lacking = sorted(n for n, sc in need.items() if sc != "any" and not C.has(p, sc))
+    missing = {sc: [n for n in lacking if need[n] == sc] for sc in sorted({need[n] for n in lacking})}
+    if "inspect_experimental" in names and not C.has(p, "source"):
+        missing.setdefault("source", []).append("inspect_experimental")
     out = {"server_commit": deployed_commit(), "tools": len(names),
            "tools_digest": hashlib.sha256("\n".join(names).encode()).hexdigest()[:12],
-           "needs_permissions_you_lack": {sc: [n for n in lacking if need[n] == sc] for sc in sorted({need[n] for n in lacking})},
+           "needs_permissions_you_lack": missing,
            "how_to_refresh": {"ChatGPT": "Settings → Apps & Connectors → Cascade Lab → Refresh (the tool list is frozen "
                                          "until refreshed); start a new chat afterwards",
-                              "Claude": "reconnect the connector, or start a new session (tools are listed at session "
-                                        "start)",
-                              "missing permissions": "reconnect, ticking the permissions on the approval page"}}
+                              "Claude": "start a new session (tools are listed at session start). Reconnecting the "
+                                        "connector replaces its grant for every chat on the account: a connection "
+                                        "with ops keeps it only if the new code is from `cascade-admin connect-code "
+                                        "--ops`",
+                              "missing permissions": "reconnect, ticking the permissions on the approval page (ops "
+                                                     "comes only from a `connect-code --ops` code)"}}
     if my_tools is not None:
         mine = {t.rsplit("__", 1)[-1] for t in my_tools if isinstance(t, str)}
         out["missing_from_your_client"] = sorted(set(names) - mine)
@@ -139,13 +145,20 @@ async def op_sync(workspace: str, commission: str | None = None, participant_id:
     return C.sync_from_remote(me(), workspace)
 
 
-async def op_lean_check(workspace: str, files: list[str], connected: bool = False):
+async def op_lean_check(workspace: str, files: list[str], connected: bool = False,
+                        poll: bool = False, check_id: str | None = None):
     C.require(me(), "lean")
-    if not files or len(files) > 64:
+    if not isinstance(files, list) or not 1 <= len(files) <= 64 or not all(isinstance(f, str) for f in files):
         raise C.GatewayError("give 1-64 workspace .lean paths")
-    rec, out, err = await C.run_job(workspace, "elab", ["build" if connected else "check", *files])
-    return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
-                                        "stderr_tail": err[-2000:]})
+
+    async def elaborate():
+        rec, out, err = await C.run_job(workspace, "elab", ["build" if connected else "check", *files])
+        return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
+                                            "stderr_tail": err[-2000:]})
+
+    if poll or check_id is not None:
+        return await checks.RUNS.poll(me().name, workspace, files, connected, check_id, elaborate)
+    return await elaborate()
 
 
 async def op_lean_snippet(workspace: str, code: str):
@@ -194,12 +207,23 @@ async def op_beam_tools(workspace: str):
 async def op_bank_draw(families: int, commission: str, participant_id: str, purpose: str,
                        request_id: str | None = None, role: str = "investigator", kind: str = "evaluation",
                        claim: str | None = None, questions: list[str] | None = None,
-                       allow_exploratory_discovery: bool = False, seal_id: str | None = None):
+                       allow_exploratory_discovery: bool = False, seal_id: str | None = None,
+                       claim_record: str | None = None):
     C.require(me(), "bank")
     b = await bound(commission, participant_id, "bank_draw")
     body = {"request_id": request_id or f"draw-{_rid_name(16)}-{uuid.uuid4().hex[:16]}", "families": families,
             "commission": b["commission"], "participant_id": b["participant_id"], "purpose": purpose, "role": role,
             "kind": kind, "allow_exploratory_discovery": allow_exploratory_discovery}
+    if b["commission"].startswith("RR-"):
+        if role in ("critic", "reviewer") and b["role"] != role:
+            raise R.Unbound("the recovery critic or reviewer uses its issued participant")
+        if b["role"] in ("critic", "reviewer"):
+            body["role"] = b["role"]
+        if kind == "evaluation" and not (claim or seal_id):
+            raise C.GatewayError("name the recovery claim being evaluated, or its sealed claim id")
+        body["principal"] = me().name
+        if claim_record:
+            body["claim_record"] = claim_record
     if claim:
         body["claim"] = claim
     if seal_id:
@@ -400,7 +424,8 @@ async def workspace_create(workspace: str, commission: str | None = None, partic
                            branch: str | None = None, release: str | None = None, build: str | None = None,
                            purpose: str = "") -> dict:
     """Create a persistent research workspace (a checkout of `branch`, default lab/<workspace>, started from `base`)
-    pinned to a Cascade build: by default the active release's ordinary build. Ready immediately — Lean, Mathlib
+    on a Cascade build. The workspace id is 1–31 lowercase letters, digits or hyphens, starting with a letter or
+    digit. base accepts a branch or exact Git commit (also exp:<full commit>). Default build: the active release's ordinary build. Ready immediately — Lean, Mathlib
     and the compiled foundation are shared, nothing is downloaded or recompiled. The workspace records the commission
     and participant that created it."""
     return await op_ws_create(workspace, commission, participant_id, base, branch, release, build, purpose)
@@ -438,12 +463,17 @@ def file_list(workspace: str, path: str = "") -> list:
 
 
 @mcp.tool()
-async def lean_check(workspace: str, files: list[str], connected: bool = False) -> dict:
+async def lean_check(workspace: str, files: list[str], connected: bool = False,
+                     poll: bool | None = None, check_id: str | None = None) -> dict:
     """Freshly elaborate research Lean files (and their local imports) against the workspace's foundation, with the
     research admission audit (no sorryAx). connected=true also checks every workspace module importing them.
     Returns per-module diagnostics, axioms and timings. If the workspace's build is no longer the ordinary one, the
-    result carries `build_currency`: the check passed or failed against the older build, not the current one."""
-    return await op_lean_check(workspace, files, connected)
+    result carries `build_currency`. Multiple entry points and connected checks are pollable by default. A running
+    reply gives check_id and poll_after_seconds. Repeat the same inputs and check_id until complete for the full
+    report. A fresh call after delivery starts a new check. poll=false waits synchronously; poll=true works for one file."""
+    if poll is None:
+        poll = len(files) > 1 or connected
+    return await op_lean_check(workspace, files, connected, poll, check_id)
 
 
 @mcp.tool()
@@ -516,7 +546,8 @@ async def job_cancel(job: str) -> dict:
 async def bank_draw(families: int, commission: str, participant_id: str, purpose: str,
                     request_id: str | None = None, role: str = "investigator", kind: str = "evaluation",
                     claim: str | None = None, questions: list[str] | None = None,
-                    allow_exploratory_discovery: bool = False, seal_id: str | None = None) -> dict:
+                    allow_exploratory_discovery: bool = False, seal_id: str | None = None,
+                       claim_record: str | None = None) -> dict:
     """Draw independent case families from the protected Gen 9 bank and receive only the reader packet (original
     narratives + neutral questions) and provenance. Retry with the returned request id after any interruption: the
     same id never draws twice. `commission`: the commission number (B3-A14), open in the lab; `participant_id`:
@@ -529,7 +560,7 @@ async def bank_draw(families: int, commission: str, participant_id: str, purpose
     `commission` and must not have been unsealed. Families you opened or found for reference under this commission
     are excluded from your draw (only yours, only in this commission)."""
     return await op_bank_draw(families, commission, participant_id, purpose, request_id, role, kind, claim,
-                              questions, allow_exploratory_discovery, seal_id)
+                              questions, allow_exploratory_discovery, seal_id, claim_record)
 
 
 @mcp.tool()
@@ -668,9 +699,26 @@ def get_active_foundation() -> dict:
 @mcp.tool(annotations=RO)
 async def inspect_definition(name: str, build: str | None = None, release: str | None = None) -> dict:
     """Lean's own reading of a declaration (Cascade or Mathlib): kind, pretty-printed statement/type, docstring,
-    axioms it depends on, direct references, its module and the exact source lines. Default: active release."""
+    axioms it depends on, direct references, its module and the exact source lines. Default: active release.
+    Use inspect_experimental for a declaration in a Git or archive source."""
     C.require(me(), "inspect")
     return await I.inspect_definition(name, build, release)
+
+
+@mcp.tool(annotations=RO)
+async def inspect_experimental(workspace: str, source: str, path: str, name: str, expected_build: str | None = None) -> dict:
+    """Compile a pinned commission or recovery Lean file (exp:<full commit>) or an approved archive member
+    (archive:sha256:<digest>) in a research workspace. expected_build guards the original build pin.
+    Use the workspace foundation matching the historical investigation. Returns the named declaration's type,
+    axioms, references, source revision and compiled input hashes. While state is running, repeat the same call
+    after poll_after_seconds. Results are retained briefly. The declaration must belong to that file."""
+    C.require(me(), "lean")
+    C.require(me(), "source")
+    if expected_build:
+        meta = C.get_ws(workspace)
+        if expected_build not in (meta.get("build_id"), meta.get("foundation")):
+            raise C.GatewayError("workspace foundation differs from the cited build; select the matching workspace")
+    return await I.poll_experimental(me().name, workspace, path, source, name)
 
 
 @mcp.tool(annotations=RO)
@@ -699,7 +747,8 @@ def compare_versions(module_or_path: str, sources: list[str] | None = None) -> d
 
 @mcp.tool(annotations=RO)
 def source_list(path: str = "", release: str | None = None, source: str | None = None) -> dict:
-    """List files of a release's (or historical source's) tree: LEAN/ (Lean), BOOK/ (exposition), BENCH/, tools/."""
+    """List release files, approved archive members, or commission and recovery files at source='exp:<full commit>'.
+    For Git, path is a file or directory such as COMMISSIONS/B3-A08/organized; count gives the total."""
     C.require(me(), "source")
     return I.source_list(path, release, source)
 
@@ -775,7 +824,7 @@ async def experiment_with_histories(workspace: str, args: list[str] | None = Non
 async def retrieve_draw(request_id: str) -> dict:
     """Retrieve exactly what an earlier draw returned (reader packet and provenance) by its request id; nothing is
     drawn and no new exposure is recorded (the packet's readers were recorded when it was first opened)."""
-    return await bank_call("/retrieve", {"request_id": request_id})
+    return await bank_call("/retrieve", {"request_id": request_id, "principal": me().name})
 
 
 @mcp.tool(annotations=RO)
@@ -850,7 +899,11 @@ async def research_schema() -> dict:
 @mcp.tool(annotations=RO)
 async def research_status() -> dict:
     """Research memory health: record counts, validity of the whole set, head commit, push state."""
-    return await R.call(me(), "/status", method="GET")
+    result = await R.call(me(), "/status", method="GET")
+    source = C.REPO_SNAPSHOT / "CascadeServer/research/cascade_research_service.py"
+    expected = C.hashlib.sha256(source.read_bytes()).hexdigest()
+    result["service_matches_deployment"] = result.get("service_sha256") == expected
+    return result
 
 
 @mcp.tool(annotations=RO)
@@ -866,12 +919,15 @@ async def research_record(kind: str, title: str, claim: str, origin: str, commis
                           version: str | None = None, books: list[str] | None = None,
                           concepts: list[str] | None = None, relations: list[dict] | None = None,
                           lean: list[dict] | None = None, bridge: str | None = None, author: str | None = None,
-                          slug: str | None = None, reason: str | None = None, request_id: str | None = None) -> dict:
+                          slug: str | None = None, reason: str | None = None, request_id: str | None = None,
+                          historical: dict | None = None) -> dict:
     """Preserve a new record. kind: question, hypothesis, finding, objection, opportunity, obligation, decision
     or note (when unsure, note). claim: the body after the title, precise enough to be wrong; link to sources.
     origin: commission, conversation or file. grade (hypothesis/finding/objection/note only): formal (Lean
     establishes the claim AS STATED; lean required, no bridge), argued, conjectured, remarked (default). While
     investigating, stay at remarked or conjectured unless you attach qualifying Lean or a complete argument.
+    historical: vocabulary, qualification, durable locator, and optional foundation or member. Archive versions use
+    archive:sha256:<digest>. Preserve inspect_experimental.lean_citation in lean for a replayable check.
     version: vocabulary of the claim's terms (default: active release; exp:<commit> for unreleased mathematics).
     relations: [{"supports": "<id>", "note": "..."}] using motivates, supports, refutes, answers, objects_to,
     refines, supersedes, depends_on, relates. lean: [{"decl": "Name", "build": "<build or commit>"}]. Retry with
@@ -879,7 +935,21 @@ async def research_record(kind: str, title: str, claim: str, origin: str, commis
     return await R.create(me(), kind=kind, title=title, claim=claim, origin=origin, commission=commission,
                           participant_id=participant_id, context=context, grade=grade, version=version,
                           books=books, concepts=concepts, relations=relations, lean=lean, bridge=bridge,
-                          author=author, slug=slug, reason=reason, request_id=request_id)
+                          author=author, slug=slug, reason=reason, request_id=request_id, historical=historical)
+
+
+@mcp.tool()
+async def research_record_batch(records: list[dict], dry_run: bool = True, commission: str | None = None,
+                                participant_id: str | None = None, context: str | None = None,
+                                request_id: str | None = None, expected_head: str | None = None) -> dict:
+    """Validate up to 50 new research records together. Each item uses research_record content fields.
+    Preview returns proposed ids without writing. Set dry_run=false and supply a stable request_id to
+    register the whole batch in one commit and push. Pass the preview head as expected_head to detect concurrent writes. Relations may name existing or same-batch ids."""
+    if not dry_run and not request_id:
+        raise C.GatewayError("provide a stable request_id to commit a batch")
+    return await R.call(me(), "/batch", {"records": records, "dry_run": dry_run, "commission": commission,
+                        "participant_id": participant_id, "context": context, "request_id": request_id,
+                        "expected_head": expected_head}, write=True)
 
 
 @mcp.tool()
@@ -900,17 +970,20 @@ async def research_maintain(id: str, reason: str, commission: str | None = None,
                             books: list[str] | None = None,
                             concepts: list[str] | None = None, origin: str | None = None,
                             author: str | None = None, add_checked_against: list[str] | None = None,
-                            mark_reviewed: bool = False, request_id: str | None = None) -> dict:
+                            mark_reviewed: bool = False, request_id: str | None = None,
+                            index_citations: list[dict] | None = None) -> dict:
     """Editorial maintenance: books, concepts, origin, attribution corrections, checked_against (add a later
     version once you have confirmed the record means the same under it), mark_reviewed (clears migrated; the
     Owner's review: refused except from the Owner's own connection, issued with --owner, which may write as
-    participant `owner`). Claims, kinds, grades, versions, Lean and bridges never change: write a new record."""
+    participant `owner`). index_citations appends inspect_experimental.lean_citation receipts for exact names
+    and pinned source files already cited in the record body. Original proof evidence and claim revisions are preserved."""
     ch = {k: v for k, v in (("books", books), ("concepts", concepts), ("origin", origin), ("author", author))
           if v is not None}
     return await R.call(me(), "/maintain", {"id": id, "reason": reason, "set": ch, "commission": commission,
                                             "participant_id": participant_id, "context": context,
                                             "add_checked_against": add_checked_against,
-                                            "mark_reviewed": mark_reviewed, "request_id": request_id}, write=True)
+                                            "mark_reviewed": mark_reviewed, "index_citations": index_citations,
+                                            "request_id": request_id}, write=True)
 
 
 async def verified_evidence(request_ids) -> list:
@@ -933,6 +1006,7 @@ async def verified_evidence(request_ids) -> list:
                      for e in evs)
         unsealed = any(e.get("event") == "unseal" and e.get("exit", 0) == 0 and e.get("batch") == x for e in evs)
         out.append({"request_id": x, "commission": com,
+                    **({"claim_record": res["claim_record"]} if res.get("claim_record") else {}),
                     "kind": "sealed-examination" if unsealed else "closed-draw" if closed else None})
     return [e for e in out if e["kind"]] + [dict(e, rejected=True) for e in out if not e["kind"]]
 
@@ -992,7 +1066,7 @@ async def commission_open(commission: str, text: str, title: str | None = None, 
                           request_id: str | None = None) -> dict:
     """Register a commission in the lab when its work begins. commission: its number, B{book}-{A|B}{index} (e.g.
     B3-A14); the letter is the phase and decides the lead's skill (A: phase-a-investigator, B: phase-b-synthesizer),
-    returned as phase_skill. text: the commission as written (up to 60000 characters). continues: the commission this
+    returned as phase_skill. RR-01 etc. opens a retrospective investigation without a development phase. text: the commission as written (up to 60000 characters). continues: the commission this
     one continues, so its handoff and unread returns appear in commission_status. The lead is participant `lead`."""
     return await R.call(me(), "/commission/open", {"commission": commission, "text": text, "title": title,
                                                     "continues": continues, "request_id": request_id}, write=True)
@@ -1007,12 +1081,15 @@ async def commission_status(commission: str, include_text: bool = False) -> dict
 
 
 @mcp.tool()
-async def participant_issue(commission: str, role: str, purpose: str = "", request_id: str | None = None) -> dict:
+async def participant_issue(commission: str, role: str, purpose: str = "", request_id: str | None = None,
+                            assigned_principal: str | None = None) -> dict:
     """LEAD TOOL. Issue a participant id before dispatching a specialist: role plus its creation order in this
     commission (critic-1, critic-2, banker-1, ...). Give the id to the specialist with the commission number; it uses
     them as participant_id and commission on every bank, research and library call, and files its return under them.
+    assigned_principal binds a recovery participant to its authenticated connection (default: the issuer).
     role: the specialist's type in lowercase (critic, formalizer, banker, librarian, archivist, ...)."""
     return await R.call(me(), "/commission/participant", {"commission": commission, "role": role, "purpose": purpose,
+                                                           "assigned_principal": assigned_principal,
                                                            "request_id": request_id}, write=True)
 
 
@@ -1102,7 +1179,7 @@ document_request_ids(mcp)
 
 # Commission parameters: stated once per tool, by class (design #79 step 3, and the Owner's informal-work rule).
 COMMISSION_OPTIONAL = {"workspace_create", "file_write", "workspace_sync", "workspace_retire", "bank_open", "bank_find",
-                       "bank_note", "bank_add", "bank_flag", "research_record", "research_relate", "research_maintain",
+                       "bank_note", "bank_add", "bank_flag", "research_record", "research_record_batch", "research_relate", "research_maintain",
                        "research_settle", "library_register"}
 COMMISSION_REQUIRED = {"workspace_publish", "bank_draw", "bank_seal", "bank_answers", "bank_unseal", "bank_amend",
                        "bank_close", "bank_retire", "research_review", "library_rebuild", "library_export"}
@@ -1139,12 +1216,13 @@ REST = {
     "job_cancel": (lambda job: (C.require(me(), "research"), C.cancel_job(job))[1], True),
     "bank_draw": (op_bank_draw, True), "bank_status": (op_bank_status, True), "bank_close": (op_bank_close, True),
     "search_theorems": (lambda query, build=None, limit=20: (C.require(me(), "inspect"), I.search_theorems(query, build, None, limit))[1], False),
+    "inspect_experimental": (inspect_experimental, True),
     "inspect_definition": (lambda name, build=None, release=None: (C.require(me(), "inspect"), I.inspect_definition(name, build, release))[1], True),
     "trace_dependencies": (lambda name, direction="uses", build=None, release=None, limit=200: (C.require(me(), "inspect"), I.trace_dependencies(name, direction, build, release, limit))[1], True),
     "compare_versions": (lambda module_or_path, sources=None: (C.require(me(), "inspect"), I.compare_versions(module_or_path, sources))[1], False),
-    "source_read": (lambda path, release=None, source=None: (C.require(me(), "source"), I.source_read(path, release, source))[1], False),
+    "source_read": (source_read, False),
     "source_list": (lambda path="", release=None, source=None: (C.require(me(), "source"), I.source_list(path, release, source))[1], False),
-    "retrieve_draw": (lambda request_id: bank_call("/retrieve", {"request_id": request_id}), True),
+    "retrieve_draw": (retrieve_draw, True),
     "provenance": (lambda batch: bank_call("/provenance", {"batch": batch}), True),
     "bank_add": (op_bank_add, True), "bank_open": (op_bank_open, True), "bank_note": (op_bank_note, True),
     "bank_flag": (op_bank_flag, True), "bank_retire": (op_bank_retire, True), "bank_exposure": (op_bank_exposure, True),
@@ -1159,7 +1237,7 @@ REST = {
     "return_file": (return_file, True), "return_mark": (return_mark, True), "commission_stop": (commission_stop, True),
     "commission_transcript": (commission_transcript, True),
     "research_relate": (research_relate, True), "research_maintain": (research_maintain, True),
-    "research_settle": (research_settle, True), "research_review": (research_review, True),
+    "research_record_batch": (research_record_batch, True), "research_settle": (research_settle, True), "research_review": (research_review, True),
 }
 REST.update(LIBRARY_REST)
 REST.update(LESSONS_REST)

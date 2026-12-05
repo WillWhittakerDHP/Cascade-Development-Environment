@@ -48,8 +48,8 @@
    }
   },
   "1.0.1": {
-   "label": "Cascade 1.0.1 (prerelease 1.0.1-rc.2): 1.0.0 on Lean 4.36.0 / Mathlib v4.36.0",
-   "standing": "prerelease, not adopted (Cascade PR #2, merged 4 Dec 2026; the v1.0.1 tag and active_release are the Owner's)",
+   "label": "Cascade 1.0.1 (prerelease 1.0.1-rc.2): Cascade 1.0.0 (= N-r2) on Lean 4.36.0 / Mathlib v4.36.0",
+   "standing": "adopted 4 Dec 2026 (active release 1.0.1); Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: \"Adopt 1.0.1: `active_release` → `1.0.1`, ordinary build `1.0.1+lean4.36.0`.\"",
    "receipt": "WillWhittakerDHP/Cascade PR #2; release cascade-1.0.1-foundation-1, FOUNDATION_RECEIPT.json",
    "source_repository": "WillWhittakerDHP/Cascade",
    "source_commit": "d5e0bc5c51937a254a700db50cb90aa27c42a3db",
@@ -83,7 +83,7 @@
   "B3-A01-patched-runtime": {
    "foundation": "N-r2",
    "period": "2026-12-02 to this repair",
-   "note": "scripts/research-lean.py extracted CascadeRuntime from runtime_commit, applied runtime_patch to its lock, used the 1.0.0 bundle and built N-r2 from source (the 1.0.0 n-build was refused by key). Its foundation cache key bound bundle 1.0.0. Reproduce with research-lean.py --historical B3-A01-patched-runtime.",
+   "note": "scripts/research-lean.py extracted CascadeRuntime from runtime_commit, applied runtime_patch to its lock, used the CascadeRuntime 1.0.0 bundle and built N-r2 from source (that bundle's original-N n-build was refused by key). Its foundation cache key bound CascadeRuntime bundle 1.0.0. Reproduce with research-lean.py --historical B3-A01-patched-runtime.",
    "runtime_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
    "runtime_patch": "COMMISSIONS/B3-A01/repair/tools/RUNTIME_LOCK_scratch_candidate.diff",
    "release": {
@@ -96,7 +96,7 @@
  "lab": {
   "path": "CascadeLab",
   "version": "1.2.2",
-  "status": "1.2.2 (the expected Lean follows the foundation in use: server build toolchain or runtime lock; for 1.0.1 on Lean 4.36; adopted on merge); 1.2.1 (outside uses, authoring and 1.1.0 openings no longer exclude for everyone; Owner rules 2026-12-04, adopted on merge); 1.2.0 (sealed claims, reference shelf) adopted by the Owner 2026-12-04 (COMMISSIONS/CascadeLab-1.2.0/ADOPTION.md); 1.1.1 resolves its foundation from cascade.active_release (Owner-approved 2026-12-04); 1.1.0 living case bank; 1.0.0 adopted 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
+  "status": "1.2.2 (the expected Lean follows the foundation in use: server build toolchain or runtime lock; for 1.0.1 on Lean 4.36; adopted on merge); 1.2.1 (outside uses, authoring and 1.1.0 openings no longer exclude for everyone; Owner rules 2026-12-04, adopted on merge); 1.2.0 (sealed claims, reference shelf) adopted by the Owner 2026-12-04 (COMMISSIONS/CascadeLab-1.2.0/ADOPTION.md); 1.1.1 resolves its foundation from cascade.active_release (Owner-approved 2026-12-04); 1.1.0 living case bank; CascadeLab 1.0.0 adopted 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
   "manifest": "CascadeLab/MANIFEST.sha256",
   "withheld_inputs": [
    "Cascade_Gen9_Case_Bank_Companion.zip (case narratives: supplied only to sessions authorized to draw; see ledger/README.md)"
@@ -105,7 +105,7 @@
  "runtime": {
   "path": "CascadeRuntime",
   "version": "1.1.1",
-  "status": "1.1.1: extraction ignores archived owners, pack records owner 0 (needed for bundles packed on CI runners, e.g. foundation 1.0.1); each foundation's Lean comes from its own lock (scripts/foundation.py); the lean_version/lean_commit/mathlib_rev here are the default for locks of the 4.35 family. 1.0.0 adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md); 1.1.0 selects a foundation's lock instead of assuming original N",
+  "status": "1.1.1: extraction ignores archived owners, pack records owner 0 (needed for bundles packed on CI runners, e.g. foundation 1.0.1); each foundation's Lean comes from its own lock (scripts/foundation.py); the lean_version/lean_commit/mathlib_rev here are the default for locks of the 4.35 family. CascadeRuntime 1.0.0 adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md); 1.1.0 selects a foundation's lock instead of assuming original N",
   "lean_version": "4.35.0",
   "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
   "target": "x86_64-unknown-linux-gnu",
@@ -127,7 +127,7 @@
  },
  "cascade": {
   "note": "Cascade's mathematical versions and their computational builds. `active_release` is the ONE authoritative pointer for ordinary work (server, workspaces, research checks); within it, the release's `ordinary_build` names the build in use (both are the Owner's to change); resolve them with scripts/cascade_versions.py. A release's mathematics never changes; a build is one toolchain/Mathlib environment for a release. Workspaces stay pinned to the build they were created with. Each release's `source` is registered under `foundations`; `historical_selections` records earlier defaults.",
-  "active_release": "1.0.0",
+  "active_release": "1.0.1",
   "releases": {
    "1.0.0": {
     "status": "adopted",
@@ -143,7 +143,7 @@
     "build_rule": "ordinary work uses the build named in ordinary_build, which must be listed and verified; a build's status records what happened when it was built and never selects it; changing ordinary_build is an adoption (the Owner's); a named build missing on a host is an error, never a substitution"
    },
    "1.0.1": {
-    "status": "prerelease",
+    "status": "adopted",
     "source": "1.0.1",
     "historical_identity": "1.0.0 (N-r2) carried to Lean 4.36.0 / Mathlib v4.36.0: six one-line proof repairs, Question.field noncomputable, the ctorIdx audit (Cascade PR #2); every statement unchanged",
     "repository": "WillWhittakerDHP/Cascade",
@@ -151,7 +151,9 @@
     "builds": [
      "1.0.1+lean4.36.0"
     ],
-    "build_rule": "ordinary work uses the build named in ordinary_build, which must be listed and verified; a build's status records what happened when it was built and never selects it; changing ordinary_build is an adoption (the Owner's); a named build missing on a host is an error, never a substitution"
+    "build_rule": "ordinary work uses the build named in ordinary_build, which must be listed and verified; a build's status records what happened when it was built and never selects it; changing ordinary_build is an adoption (the Owner's); a named build missing on a host is an error, never a substitution",
+    "ordinary_build": "1.0.1+lean4.36.0",
+    "adoption": "Owner, 4 December 2026, 13:58 EST (18:58 UTC), in the lead engineer's session: \"Adopt 1.0.1: `active_release` → `1.0.1`, ordinary build `1.0.1+lean4.36.0`.\""
    }
   },
   "builds": {

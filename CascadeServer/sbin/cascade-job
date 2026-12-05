@@ -24,7 +24,7 @@ Profiles (argv is fixed here; ARGs are passed to the fixed program, never interp
   python   python3 /work/SCRIPT ARG…               a script inside the workspace
   lake     lake ARG…                                in /lab/foundation (the workspace's overlay)
 """
-import json, os, pwd, re, shutil, subprocess, sys, time
+import hashlib, json, os, pwd, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(os.environ.get("CASCADE_ROOT_OVERRIDE", "/srv/cascade"))
@@ -57,7 +57,14 @@ def limits():
 
 
 def ws_user(ws):
-    return f"cascade-w-{ws}"
+    legacy = f"cascade-w-{ws}"
+    if len(legacy) <= 32:
+        return legacy
+    pin_file = MOUNTS / f"{ws}.json"
+    if pin_file.is_file():
+        return json.loads(pin_file.read_text())["user"]
+    # Separate namespace for long labels. Keep the public workspace id in paths and pins.
+    return "cascade-h-" + hashlib.sha256(ws.encode("ascii")).hexdigest()[:22]
 
 
 def check_ws(ws, exist=True):
@@ -335,6 +342,7 @@ def cancel(job):
 
 def ws_retire(ws):
     check_ws(ws)
+    user = ws_user(ws)
     for merged in (MOUNTS / ws / "foundation", MOUNTS / ws / "packages"):
         if subprocess.run(["mountpoint", "-q", str(merged)]).returncode == 0:
             sh("umount", merged)
@@ -344,7 +352,7 @@ def ws_retire(ws):
     shutil.move(str(WS_ROOT / ws), str(dest / f"{ws}-{stamp}"))
     shutil.move(str(MOUNTS / f"{ws}.json"), str(dest / f"{ws}-{stamp}.json"))
     shutil.rmtree(MOUNTS / ws, ignore_errors=True)
-    subprocess.run(["usermod", "--lock", "--expiredate", "1", ws_user(ws)], capture_output=True)
+    subprocess.run(["usermod", "--lock", "--expiredate", "1", user], capture_output=True)
     print(json.dumps({"ok": True, "retired": f"{ws}-{stamp}"}))
 
 

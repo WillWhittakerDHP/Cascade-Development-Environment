@@ -335,6 +335,19 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - **Standard:** exit 0; "Lean default kernel accepts the solution"; axioms `propext, Quot.sound, Classical.choice` (the same three Audit.lean reports). **543 s** wall, largest single process 1.76 GiB, unit peak 5.3 GiB counting page cache. Wrote nothing to the project (upper layer 4 KB); the export lives in its own sandbox.
 - **Paranoid** (15:43-16:00 UTC): Lean's paranoid kernel accepts; `lean4lean` accepts (234,468 declarations; slowest single theorems 20-30 s, `Form.Joint*`); then **`nanoda` was OOM-killed at the unit's 9 GiB cap** (`Result=oom-kill`; anonymous memory 9.5 GiB at the last sample). So `--paranoid` on Cascade needs more than 9 GiB: on this 11 GiB host only alone, with the cap raised and swap, or on a larger host. Not yet completed. (An earlier note here said it was still running at 16:42; that was a log that had stopped.)
 - **Candidate 1.0.1-rc.2 (Cascade PR #2, `7ed9215`, Lean 4.36.0), 17:09-17:21 UTC** (`proposals/native-check/candidate.sh`: clone at the commit, Mathlib from the 4.36 shelf by overlay, offline): `lake build` 3852/3852 jobs, 292 s, Audit as on the Mac (31,691 constants on the three axioms; 264 ctorIdx declarations admitted); **`lake check` exit 0, "Lean default kernel accepts the solution", axioms `propext, Quot.sound, Classical.choice`, 407 s**, largest process 4.3 GiB, unit peak 6.7 GiB with page cache. The export is the server's own, made from the commit; the Mac's export was not used.
+- **Per-kernel check, first complete results (5 Dec, 01:16–01:48 UTC; #167, runs 47460290630 and 47460291203).** `lake check --paranoid` runs its kernels in one sequence and nanoda died before con-leche and con-ron, so the per-kernel check exports once and runs each kernel alone on that export, on its own runner. **Every kernel that ran accepts both refs**; nanoda skipped (one fewer independent check, not a failure). Axioms (Lake's audit): `propext, Quot.sound, Classical.choice`. Wall time / max RSS:
+
+  | kernel | v1.0.0 (Lean 4.35.0) | candidate/1.0.1-rc.2 (Lean 4.36.0) |
+  |---|---|---|
+  | export (lean4export 3.1.0) | 57 s, 1,155,029,968 B, `ee9e8b85…` | 52 s, 1,156,483,718 B, `f5601fcc…` |
+  | lean (`lake check --from-export`) | 351 s, 1,764 MiB | 328 s, 1,765 MiB |
+  | con-leche (4 workers) | 138 s, 7,398 MiB | 177 s, 8,564 MiB |
+  | con-ron (4 workers) | 68 s, 4,830 MiB | 291 s, **12,664 MiB** |
+  | Lean paranoid | 386 s, 4,253 MiB | 338 s, 4,257 MiB |
+  | lean4lean | 406 s, 3,482 MiB | 412 s, 3,482 MiB |
+  | nanoda | skipped (needs >33 GiB) | skipped |
+
+  con-leche and con-ron grow with their worker count (each worker reserves stack); the verdict doesn't change with it (their `--help`). On this 11 GiB host they run with one worker (`ops_native_check`, #169). systemd's unit memory peak reads near zero on hosted runners, so max RSS (`/usr/bin/time -v`) is the measurement there.
 - Consequence for 1c/1d: standard `lake check` is cheap enough for every new build (step 50) and on request; `--paranoid` is adoption evidence run alone, as an ops operation, not a research tool.
 
 **V-9. Beam on 4.36 [V] (4 Dec):** the 4.36 toolchain's bundled `lean-beam-mcp` is v0.2.0 with the same 24 tools as ours; `lean_run_at`, `lean_run_at_handle`, `lean_run_with`, `lean_run_with_linear` gain an optional `profile`. The gateway passes arguments through: compatible.
@@ -351,6 +364,18 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 **E-1. e2e can be broken by a concurrent deploy, and couldn't say so.** [V] TIME
 - **Observed:** another agent's step 67 restarted the gateway mid-e2e (12:55). e2e always exited 0.
 - **Remedy:** exit status fixed in #128. **Lock: #133** (e2e holds the deploy lock for its whole run; apply.sh refuses meanwhile and says why).
+
+**P-11. Several connections deploy through `ops_deploy`, with no named owner.** [V] TIME
+- 4 Dec, 19:46-21:25 UTC: `oauth:Claude`, `oauth:ChatGPT` and `lead-engineer-4` all deployed. The lock serializes them and the log names each, so nothing collided, but nothing stops one connection deploying in the middle of another's multi-step move. Procedural remedy first: one named deployer while a move is in flight; a server-side hold only if this recurs.
+
+**S-8. Three non-expiring tokens are still live.** [V] TIME
+- `tokens.json`, 5 Dec 00:50 UTC: 5 live tokens, not the 34 `cascade-admin token list` appeared to show (it listed expired OAuth access tokens as if active; #164 marks expiry). Never expiring: `t9cb170cd` (e2e's old token; its secret appeared in `ps`, S-7), `tefd86aac` (pasted in chat), `t502efb4e` (the cloud environment's). Revoking the first two is the Owner's call.
+
+**S-9. A claude.ai reconnect silently drops `ops`.** [V] TIME (not a server bug)
+- **Timeline (4 Dec, UTC; `oauth.json`, sudo journal, gateway access log):** 19:45:06 `connect-code --ops`; 19:45:37 Claude approves with it (grant with `ops`); 19:46 that connection deploys `2679fb2`. 19:52:35 a plain `connect-code` (no `--ops`), from a non-TTY admin session; 19:52:42 Claude approves again from the Owner's browser: a new grant without `ops`. claude.ai keeps one grant per connector per account, so every claude.ai chat switched to it. 00:19 (5 Dec) that grant refreshed, still without `ops`. The 19:45 `ops` grant is still valid on the server; no client holds it.
+- **Refresh is fine:** ChatGPT's `ops` grant refreshed at 00:03 and kept `ops`; `ops_test` covers refresh, re-approval and narrowing.
+- **Likely cause [S]:** the reconnect was to refresh the tool list after the 19:46 deploy, which `lab_status.how_to_refresh` recommended ("reconnect the connector").
+- **Fix:** `how_to_refresh` now says to start a new session, and that a reconnect keeps `ops` only with a `--ops` code; OPERATIONS.md explains. The server can't carry `ops` across re-approvals itself: all claude.ai users share one client id. Durable option for engineering: a static `ops` token kept out of chat transcripts (Owner's decision).
 
 ## The Mac and Drive (item 0, from 4 December, ~14:50 UTC)
 
@@ -375,3 +400,5 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - 2026-12-04 ~07:10–07:40 UTC. Native checking tested on both registered toolchains (scratch container): V-1 to V-5.
 - 2026-12-04 12:50–13:20 UTC. Deployed e3af23a; e2e collision with the Lessons agent (E-1); reconcile 197 → 267/277 with #130; ctorIdx lookalike controls (V-6).
 - 2026-12-04 13:35–16:45 UTC. Fourth lead-engineer session. Parallel session observed (P-10); e2e token on argv (S-7). Measured `lake check` and `--paranoid` on the server (V-7); nested bwrap works in jobs (V-4 refuted). Item 0: #133 (ops through the gateway, E-1 lock), #136 (release workspaces); Mac/Drive inventory (M-1).
+- 2026-12-05 ~00:40–01:20 UTC. Fifth lead-engineer session: S-9 (ops lost on a claude.ai reconnect: traced, documented, `how_to_refresh` fixed; `token list` marks expired tokens).
+- 2026-12-05 ~00:50–01:45 UTC. Fifth session: backup drill all ok; deployed d9c04eb, e2e 47/47 on a 1.0.1 pair; P-11, S-8 (corrected); #165 (RESEARCH/ Lean), #167 (per-kernel check).

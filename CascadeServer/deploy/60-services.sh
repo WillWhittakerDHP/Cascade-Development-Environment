@@ -23,6 +23,7 @@ install -m 644 "$REPO_DIR/scripts/foundation.py" "$CASCADE_OPT/sandbox/foundatio
 install -m 755 "$SERVER_DIR/sbin/cascade-job" /usr/local/sbin/cascade-job
 install -m 755 "$SERVER_DIR/sbin/cascade-admin" /usr/local/sbin/cascade-admin
 install -m 755 "$SERVER_DIR/sbin/cascade-ops" /usr/local/sbin/cascade-ops
+install -m 755 "$SERVER_DIR/sbin/cascade-native-check" /usr/local/sbin/cascade-native-check
 install -d -m 750 /var/log/cascade/ops
 chown -R root:root "$CASCADE_OPT"; chmod -R go-w "$CASCADE_OPT"
 

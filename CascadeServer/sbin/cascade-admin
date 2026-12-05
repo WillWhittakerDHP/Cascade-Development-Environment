@@ -44,7 +44,10 @@ r=json.loads(d.split(b'\r\n\r\n',1)[1]); print('bank', r.get('ledger_kind'), 'he
     case "${2:-}" in
       create) gw 'import sys; from cascade_gateway import core as C; t,s=C.create_token(sys.argv[1], sys.argv[2].split(","), owner=sys.argv[3:4]==["--owner"]); print(f"token id {t}\n{s}\n(shown once; store it in the client secret store)")' "$3" "$4" "${5:-}" ;;
       list) gw 'from cascade_gateway import core as C
-for k,v in C.load_tokens().items(): print(k, v["name"], ",".join(v["scopes"]), "OWNER" if v.get("owner") else "", "created", v["created_at"], "REVOKED "+v["revoked_at"] if v["revoked_at"] else "")' ;;
+import time
+for k,v in C.load_tokens().items():
+    e=v.get("expires_at"); state="REVOKED "+v["revoked_at"] if v["revoked_at"] else ("EXPIRED "+time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime(e)) if isinstance(e,(int,float)) and e<time.time() else ("live" if e is None else "live until "+time.strftime("%Y-%m-%dT%H:%M:%SZ",time.gmtime(e))))
+    print(k, v["name"], ",".join(v["scopes"]), "OWNER" if v.get("owner") else "", "created", v["created_at"], state)' ;;
       revoke) gw 'import sys; from cascade_gateway import core as C; C.revoke_token(sys.argv[1]); print("revoked", sys.argv[1])' "$3" ;;
       *) echo "token create NAME SCOPES | list | revoke ID"; exit 2 ;;
     esac ;;
@@ -74,6 +77,12 @@ for k,v in C.load_tokens().items(): print(k, v["name"], ",".join(v["scopes"]), "
     cat "$k.pub"
     echo "(add it to WillWhittakerDHP/Cascade → Settings → Deploy keys, with write access; protect main and v* tags with a ruleset)" >&2 ;;
   jobs) systemctl --no-pager list-units 'cascade-job-*' ;;
+  archive-stage)
+    [ "$#" -ge 4 ] || { echo 'archive-stage ZIP SHA256 APPROVED_LEAN_MEMBER [MEMBER ...]' >&2; exit 2; }
+    shelf=/srv/cascade/shared/historical-archives
+    install -d -o root -g cascade-gw -m 2750 "$shelf"
+    shift
+    flock "$shelf" python3 -I /opt/cascade/gateway/cascade_gateway/archives.py "$shelf" "$@" ;;
   workspaces) du -sh /srv/cascade/workspaces/* 2>/dev/null | sort -h ;;
   backup) case "${2:-}" in
             now) systemctl start cascade-backup.service && journalctl -u cascade-backup -n 20 --no-pager ;;
