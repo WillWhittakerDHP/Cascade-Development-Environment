@@ -203,7 +203,7 @@ that anything was tested (freshness comes from receipts).
 - origin: B3-A06 (promoted under CE-02); B3-A06 investigator (Claude); exact PBH re-check by the B3-A06 critic; Lab instrument by the CE-02 engineer (Claude); `COMMISSIONS/B3-A06/observability/check.py@30276c78`
 - trust: Each answer is cross-checked, not certified: the rank route (B3-A06's Eq. 3 test) and the invariant-subspace iteration are independent algorithms on the same representation, exact PBH over every eigenvalue is an independent method on a modal representation, and the bounded witness search can only refute; all share the modeling assumptions of a known, discrete-time, autonomous linear model on the whole rational state space, and B3-A06's Lean proves the kernel criteria the routes implement, not these computations.
 - cites: none (relies on no Cascade module)
-- research: `2026-12-04-a06-kernel-linear`, `2026-12-04-a06-history-kernel`, `2026-12-04-a06-jordan-pbh`, `2026-12-04-a09-pbh-exactness`, `2026-12-04-a09-finite-horizon`, `2026-12-04-a06-structural-search`
+- research: `2026-12-04-a06-kernel-linear`, `2026-12-04-a06-history-kernel`, `2026-12-04-a06-jordan-pbh`, `2026-12-04-a09-pbh-exactness`, `2026-12-04-a09-finite-horizon`, `2026-12-04-a06-structural-search`, `2026-12-05-exact-pbh-over-every-eigenvalue-and-what-four-observability`
 
 ## [execute] Lean client runner
 - id: `lean`

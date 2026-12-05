@@ -153,7 +153,7 @@ CAPABILITIES = [
      "2026-12-04-a06-jordan-pbh",
      "2026-12-04-a09-pbh-exactness",
      "2026-12-04-a09-finite-horizon",
-     "2026-12-04-a06-structural-search"],
+     "2026-12-04-a06-structural-search", "2026-12-05-exact-pbh-over-every-eigenvalue-and-what-four-observability"],
      "tests": ["Observability"],
      "files": ["cascadelab/finite/observability.py",
      "tests/fixtures/observability/snapshot_vs_history_h2.json",
