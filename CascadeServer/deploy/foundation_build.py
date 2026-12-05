@@ -38,6 +38,25 @@ def run(argv, cwd, log, env):
     return p.returncode, round(time.time() - t0, 1)
 
 
+def lake_check(project, env, log_path):
+    """Lake's standard native check of a built project (E2): build (already done), export, replay through Lean's
+    kernel inside Lake's own sandbox, and the axiom audit. Recorded, never selecting: a build's status comes from its
+    compile. `accepted` needs exit 0 and Lake's own verdict line."""
+    t0 = time.time()
+    with open(log_path, "w") as f:
+        p = subprocess.run(["lake", "check"], cwd=project, env={**env, "LEAN_ABORT_ON_PANIC": "1"},
+                           stdout=f, stderr=subprocess.STDOUT)
+    out = Path(log_path).read_text(errors="replace")
+    verdict = next((l.strip() for l in out.splitlines() if "kernel accepts the solution" in l
+                    or "kernel rejects" in l or "rejected" in l.lower()), None)
+    axioms = next((l.strip() for l in out.splitlines() if l.strip().startswith("Uses axioms")), None)
+    return {"command": "lake check", "exit": p.returncode, "secs": round(time.time() - t0, 1),
+            "accepted": p.returncode == 0 and bool(verdict and "accepts" in verdict),
+            "verdict_line": verdict, "axioms_line": axioms,
+            "tail": [l for l in out.splitlines() if l.strip()][-8:],
+            "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+
+
 def lean_tree_digest(root):
     rows = []
     for d, dirs, names in os.walk(root):
@@ -50,6 +69,17 @@ def lean_tree_digest(root):
 
 
 def main():
+    if sys.argv[1:2] == ["--lake-check"]:
+        # Backfill for a build made before E2 (step 50): PROJECT is a writable overlay of the stored project; writes
+        # the record as JSON to OUT. Root adds it to identity.json.
+        project, out = Path(sys.argv[2]), Path(sys.argv[3])
+        elan = Path(os.environ["ELAN_HOME"])
+        env = {"PATH": f"{elan}/bin:/usr/bin:/bin", "HOME": os.environ.get("HOME", "/tmp"), "ELAN_HOME": str(elan),
+               "LANG": "C.UTF-8"}
+        rec = lake_check(project, env, out.with_suffix(".log"))
+        rec["backfilled"] = True
+        out.write_text(json.dumps(rec, indent=1) + "\n"); print(json.dumps({k: rec[k] for k in ("exit", "secs", "accepted")}))
+        return 0
     repo, name, store = Path(sys.argv[1]).resolve(), sys.argv[2], Path(sys.argv[3]).resolve()
     force = "--force" in sys.argv
     cvs = importlib.util.spec_from_file_location("cascade_versions", repo / "scripts/cascade_versions.py")
@@ -129,6 +159,9 @@ def main():
         ident["lean_path"] = [rel(p) for p in lp.split(os.pathsep) if p]
         ident["verification_kind"] = ("fresh compile of the foundation's own modules on this host; Mathlib and "
                                       "dependencies restored from Mathlib's official cache (trusted, not replayed)")
+        if ok:
+            # The standard native check while the project is still writable (Lake writes its export under .lake).
+            ident["lake_check"] = lake_check(project, env, stage / "lake-check.log")
         ident["finished_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         (stage / "identity.json").write_text(json.dumps(ident, indent=1) + "\n")
         dest = store / ident["build_id"]
@@ -144,7 +177,9 @@ def main():
         tmp = store / f".{name}.lnk"
         if tmp.is_symlink(): tmp.unlink()
         tmp.symlink_to(ident["build_id"]); os.replace(tmp, link)
-        print(json.dumps({k: ident[k] for k in ("build_id", "status", "failed_modules", "steps", "lean_version")}, indent=1))
+        print(json.dumps({**{k: ident[k] for k in ("build_id", "status", "failed_modules", "steps", "lean_version")},
+                          "lake_check": {k: (ident.get("lake_check") or {}).get(k) for k in ("exit", "secs", "accepted")}},
+                         indent=1))
         return 0 if ok else 2
     except BaseException:
         (stage / "identity.json").write_text(json.dumps(ident, indent=1) + "\n")
