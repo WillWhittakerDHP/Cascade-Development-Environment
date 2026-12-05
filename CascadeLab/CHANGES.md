@@ -1,5 +1,30 @@
 # CascadeLab changes
 
+## 1.3.0 — a self-test you can trust on the server (2026-12-05; commission CE-02 step 1)
+
+Engineering. No instrument's mathematics, input format or output changes.
+
+- **Scratch source on the server.** A fresh research-server workspace has its compiled build mounted but no scratch
+  copy of the foundation's source, so `lab selftest --lean` failed before testing anything (`verify-n`, the
+  directory and the worked traces read the scratch copy). `env.ensure_scratch()` now extracts it from the
+  foundation's exact archive and verifies every native file. It runs automatically in server jobs for commands that
+  read the foundation, and at the start of every self-test. It never overwrites or builds, and it reports a copy
+  that does not verify rather than repairing it.
+- **Examples run from the repository root.** The `lab` tool runs there, so the index's examples now say
+  `cascadelab … CascadeLab/tests/fixtures/…` and work verbatim; single-command examples also show the `lab(args=…)`
+  call. A standalone Lab tests them from a stand-in root.
+- **One verdict per instrument.** `test_registry_examples_run` runs one `subTest` per instrument, so one failing
+  example no longer hides the rest; a directory-build refusal fails its own test class instead of ending the run.
+- **Instrument ids and targeted runs.** Every index entry has an `id`, the tests that exercise it (`tests`) and
+  its own files (`files`). `cascadelab selftest [--lean] ID...` runs just those instruments' examples and tests.
+- **Skips mean inapplicable.** A skip is valid only on documented grounds that don't depend on the outcome (release
+  rule 1); such grounds now start `INAPPLICABLE:`. Pinned entries (`pin`) are skipped on other foundations.
+- **New entry `cl03-traces`**, pinned to original N: the CL-03 worked inheritance traces, split from the general
+  `trace` instrument, which works with any foundation.
+- **Documentation.** `CAPABILITIES.md` regenerated (it still said 1.2.0, N-r2 and Lean 4.35); a test and CI now fail
+  if it, or `VERSION`, differs from the code. `START_HERE.md` front matter no longer names a release or Lean
+  version by hand. Historical records (assessments, critiques, logs, earlier change notes) are unchanged.
+
 ## 1.2.2 — the expected Lean follows the foundation in use (2026-12-04; for the Owner's adoption on merge)
 
 Engineering, before Cascade 1.0.1 (Lean 4.36.0) can become the active release (handoff T-3). Nothing about

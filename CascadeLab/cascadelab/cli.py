@@ -475,9 +475,13 @@ def cmd_capabilities(a):
 
 
 def cmd_selftest(a):
+    """The Lab tests.  `selftest --lean` runs everything; `selftest --lean NAME...` runs only the named instruments
+    (registry ids: their checked example and the tests the index maps to them)."""
     import subprocess
     root = Path(__file__).resolve().parent.parent
     args = [sys.executable, "-I", str(root / "tests" / "run_tests.py")] + (["--lean"] if a.lean else [])
+    if a.names:
+        args += ["--only", ",".join(a.names)]
     return subprocess.call(args)
 
 
@@ -575,7 +579,8 @@ def main(argv=None):
     s.add_argument("--index", action="append"); s.add_argument("--allow-stale", action="store_true")
     s.add_argument("--run", action="store_true", help="execute lean_file evidence with the Lab Lean runner"); s.set_defaults(f=cmd_trace)
     s = sp.add_parser("capabilities", help="the capability index"); s.set_defaults(f=cmd_capabilities)
-    s = sp.add_parser("selftest", help="run the Lab tests (--lean: also Lean-backed tests)"); s.add_argument("--lean", action="store_true"); s.set_defaults(f=cmd_selftest)
+    s = sp.add_parser("selftest", help="run the Lab tests (--lean: also Lean-backed tests; NAME...: only those instruments)")
+    s.add_argument("--lean", action="store_true"); s.add_argument("names", nargs="*", metavar="NAME"); s.set_defaults(f=cmd_selftest)
     a = ap.parse_args(argv)
     from . import foundation
     foundation.select(a.foundation)
@@ -584,8 +589,18 @@ def main(argv=None):
     except foundation.FoundationUnavailable as e:
         print(json.dumps({"status": "unknown_foundation", "why": str(e)}), file=sys.stderr)
         return 2
+    if a.cmd not in NO_SCRATCH:
+        from . import env
+        if env.in_server_job():                  # 1.3.0: a fresh server workspace gets its scratch source automatically
+            r = env.ensure_scratch()
+            if r is not None:
+                print(json.dumps({"scratch_source": r}), file=sys.stderr)
     rc = a.f(a)
     return rc or 0
+
+
+# Commands that never read the foundation's scratch source (no extraction is done for them).
+NO_SCRATCH = {"bank", "capabilities", "gen", "history", "legacy-convert", "verify-lab", "setup", "up"}
 
 
 if __name__ == "__main__":

@@ -20,6 +20,25 @@ For [`cascade-migration-assistant`](../agents/cascade-migration-assistant.md), a
 - **Adoption** is a tag on Cascade plus the change to `active_release` (or to the ordinary build). Both are the Owner's.
 - **Deploys** go through `ops_deploy` and cover commits merged to `main` only, one at a time, followed by e2e. Read `ops_deploy_log` first, because other agents deploy too.
 
+## Release rule 1: when a check passes (Owner, CE-02)
+
+A release, toolchain or migration check passes only when every applicable required test passes.
+
+- **A skip is valid only on documented grounds that don't depend on the test's outcome.** The test must be inapplicable, and that has to be established independently of how the test turned out. (CascadeLab writes such grounds as `INAPPLICABLE: …`.)
+- **Not a skip:** a failure, a timeout, running out of resources, or being unable to run a required test. These are failures, including "environmental" ones.
+- **Exceptions:** any exception needs an explicit Owner ruling, recorded with the release. Such a ruling authorizes going ahead despite the failure. It doesn't turn the failure into a pass.
+
+Receipts and release records keep four outcomes distinct:
+
+| Outcome | Meaning |
+|---|---|
+| Pass | The test established its expected result |
+| Skip | The test was legitimately inapplicable, on grounds recorded independently of its outcome |
+| Fail | The expected result wasn't established, including timeouts, running out of resources or failing to run |
+| Owner exception | Adoption authorized despite an outstanding failure; the failure stays recorded as a failure |
+
+This applies wherever this runbook says a check "must pass": Routine 1 step 5 (toolchain readiness, including the CascadeLab self-test) and every check in Routine 3. Report each check's outcome in these four words; never summarize a failure as "environmental" without an Owner ruling.
+
 Steps, and what triggers each:
 
 | Step | Covers | Run after a change to |
@@ -46,7 +65,7 @@ When unsure, `git diff --stat LIVE..NEW` against `/etc/cascade/DEPLOYED_COMMIT` 
 5. **Toolchain readiness** (before adoption, whatever the outcome):
    - **Admission audit.** It is Lean code (notes T-4). Check a known `sorry` module and a known clean module under the new toolchain. Both must give the right answer.
    - **Beam.** For 4.36+, compare the bundled `lean-beam-mcp`'s version and tool list with the one in use.
-   - **CascadeLab.** The `lab` self-test must pass in a workspace on the new build.
+   - **CascadeLab.** The `lab` self-test (`selftest --lean`) must pass in a workspace on the new build, under release rule 1: every instrument Pass or Skip on recorded grounds.
    - **Pins outside `VERSIONS.json`.** Find every one with `grep -rIn "<old ver>\|<old lean commit>"`, ignoring `COMMISSIONS/`, `RESEARCH/` and `sources/` (historical, never rewritten). Known places: `CascadeRuntime/RUNTIME_LOCK.json`, `CascadeRuntime/locks/*.json`, `VERSIONS.json` `runtime`, `ci/lean-smoke/`, `.github/workflows/lean-smoke.yml`, `CascadeServer/deploy/45-beam.sh`, `CascadeServer/sbin/cascade-job`, tests that name a version, and in Cascade `NATIVE/LEAN` and `NATIVE/BENCH`. Change all of them in one PR, or list the ones that must stay and say why.
    - **CI.** The routine-integration and research workflows on the new pins.
 6. **Per-kernel native check (adoption evidence).** Push `verify/paranoid/<Cascade ref>` (for example `verify/paranoid/candidate/1.0.1-rc.2`), or dispatch `cascade-paranoid-check.yml`. It builds that ref from Cascade's source on a hosted runner, **exports it once**, and runs every kernel the toolchain bundles **alone, on that same export, in its own job and memory cap** (`scripts/native_check.py`, Lake's own commands): `lake check --from-export` (Lean's kernel and the axiom audit), **con-leche and con-ron** (the formally verified kernels), Lean paranoid, lean4lean. Its check run, titled with each kernel's verdict (e.g. `lean ✓ con-leche ✓ con-ron ✓ paranoid ✓ lean4lean ✓ nanoda skipped (needs >33 GiB)`), and its `RESULT.json` (export digest, verdict line, time and max RSS per kernel) are the evidence. Quote each kernel's verdict line; a kernel with no verdict line (OOM, timeout, missing) is not "accepted". **nanoda is skipped by default** (it needs more than ~33 GiB): report it as skipped, which means one fewer independent check, not a failure. For a build already registered and verified on the server, `ops_native_check(build)` runs the same check there (one worker for the verified kernels; hours). Don't run `lake check --paranoid` itself anywhere: it runs nanoda before con-leche and con-ron, so their verdicts are lost when nanoda dies. First complete results (5 Dec 2026): every kernel that ran accepts `v1.0.0` and `candidate/1.0.1-rc.2` (#167, notes V-7).

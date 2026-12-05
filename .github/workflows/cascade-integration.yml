@@ -49,6 +49,11 @@ jobs:
         run: python3 -I -B scripts/foundation.py check --all
       - name: Release and build rules (each adopted release names a verified ordinary build; status never selects)
         run: python3 -I -B scripts/cascade_versions.py --check && python3 -I -B scripts/tests/cascade_versions_test.py
+      - name: CascadeLab capability index and VERSION match the code (CAPABILITIES.md is generated, never hand-edited)
+        run: |
+          python3 -I -B CascadeLab/bin/cascadelab capabilities | diff -u CascadeLab/CAPABILITIES.md - \
+            || { echo "::error::CascadeLab/CAPABILITIES.md differs from the generated index: run CascadeLab/bin/cascadelab capabilities > CascadeLab/CAPABILITIES.md"; exit 1; }
+          python3 -I -B -c "import sys; sys.path.insert(0, 'CascadeLab'); from cascadelab import VERSION; v = open('CascadeLab/VERSION').read().strip(); sys.exit(0 if v == f'CascadeLab {VERSION}' else f'CascadeLab/VERSION says {v!r}; the code is {VERSION}')"
       - name: Verify (selected foundation → verified release runtime → Lab selftest --lean → directory → source integrity)
         env:
           FOUNDATION: ${{ github.event.inputs.foundation }}

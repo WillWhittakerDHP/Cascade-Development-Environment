@@ -1,7 +1,7 @@
-# CascadeLab 1.1.0 — start here (1.0.0 adopted by the Owner, 2026-12-01)
+# CascadeLab 1.3.0 — start here
 
 Research instruments over an **exact Cascade foundation**: in the repository, the adopted Books I–II source
-recorded in `../VERSIONS.json` (today N-r2); `bin/cascadelab --foundation N ...` selects original N for
+recorded in `../VERSIONS.json` (its `cascade.active_release`; `bin/cascadelab status` names it); `bin/cascadelab --foundation N ...` selects original N for
 historical reproduction; a standalone Lab works with the original-N archive in `INPUTS/`. The Lab is versioned
 separately and is not mathematics. The foundation's Lean definitions are authoritative. Below, "N" names that
 native source, whichever foundation is selected. The Lab calls it, or challenges it with independently organized
@@ -21,9 +21,9 @@ bin/cascadelab selftest --lean                          # all tests; exit 2 if L
 
 `up` does the following:
 1. Extracts the selected foundation's exact archive into `$CASCADELAB_WORK/foundations/<id>-<manifest16>/`
-   and verifies every native file against its manifest (374 for N, 372 for N-r2). Any file that is not
+   and verifies every native file against its manifest (the count is in `VERSIONS.json`; 374 for original N). Any file that is not
    listed fails, including a stray `lakefile.lean`.
-2. Provisions Lean 4.35.0 (commit `eb6cafb7…`), Mathlib `56a00585…` and the foundation's own compiled build
+2. Provisions the Lean, Mathlib and compiled build named in that foundation's runtime lock (`CascadeRuntime/locks/`)
    through **CascadeRuntime**, passing it that foundation's runtime lock. It looks for the kit at
    `../CascadeRuntime` or `$CASCADE_RUNTIME_KIT`.
 3. Reports readiness.
@@ -33,6 +33,11 @@ If Lean and the foundation are already built elsewhere, set `CASCADELAB_LEAN_BIN
 Directory indexes, records and traces name the foundation they were made with; an index or trace of another
 foundation is refused, with the `--foundation` option that would select it.
 Requires Python ≥ 3.10 (standard library only). Never write into `INPUTS/` or N.
+
+**On the research server** none of this is needed: a workspace has its build mounted, and the first `lab` command
+that reads the foundation extracts and verifies its scratch copy (1.3.0). Run `lab selftest --lean` there, or
+`lab selftest --lean ID` for one instrument (ids are in `CAPABILITIES.md`). The `lab` tool runs from the
+repository root, so paths start `CascadeLab/…`; the index's examples are written that way.
 
 ## 2. Find the instrument
 
