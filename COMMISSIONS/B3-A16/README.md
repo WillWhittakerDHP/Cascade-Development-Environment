@@ -1,6 +1,6 @@
 # B3-A16 — Attribution under operations across inquiry, organization and state
 
-Book III · Phase A · Cross-book foundational investigation · Continuing A13 and the questions posed in A14–A15
+Book III · Phase A · Cross-book foundational investigation · Continuing A13 and the questions posed in A14 and A17
 
 [Repository README](../../README.md) · [Phase A advice](../../GUIDANCE/PHASE_A.md)
 
@@ -30,7 +30,7 @@ There is also a possible foundational reconstruction in Book I. If attribution i
 
 ## The accumulated mathematics
 
-The [A13 inquiry](../B3-A13/README.md) and [A12 provisional return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/63fcec7a8a839ea02992378a6926aa83a9ddda19/COMMISSIONS/B3-A12/attachment/README.md) give the immediate wider setting. [A14](../B3-A14/README.md) poses equivalence under revision; [A15](../B3-A15/README.md) poses recurrence under representation and composition. Their eventual findings belong to the mathematical conversation through CascadeResearch, not as assumed premises or prerequisites to this inquiry. The [A11 source map](../B3-A11/SOURCES.md) and [research source guide](../../RESEARCH/SOURCES.md) locate the accumulated preparation and original mathematical investigations, including criticisms and qualifications.
+The [A13 inquiry](../B3-A13/README.md) and [A12 provisional return](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/63fcec7a8a839ea02992378a6926aa83a9ddda19/COMMISSIONS/B3-A12/attachment/README.md) give the immediate wider setting. [A14](../B3-A14/README.md) poses equivalence under revision; [A17](../B3-A17/README.md) poses recurrence under representation and composition. Their eventual findings belong to the mathematical conversation through CascadeResearch, not as assumed premises or prerequisites to this inquiry. The [A11 source map](../B3-A11/SOURCES.md) and [research source guide](../../RESEARCH/SOURCES.md) locate the accumulated preparation and original mathematical investigations, including criticisms and qualifications.
 
 In CascadeResearch, the questions of withdrawal, stage composition, state formation operations and summaries under revision are available under `2026-12-02-b3-pa-e02-withdrawal`, `2026-12-02-b3-stage-composition`, `2026-12-02-state-formation-operations` and `2026-12-02-summaries-under-revision`. The recovered A09 canonical future-answer map and A10 coarsest operation-stable observational equivalence and alternative-support obstruction are additional mathematical starting points. Related records concerning supplied meaning, irreducible degrees of freedom, history joining, global identifiers, placement and role may alter the account. Established theories of revision, semantics, congruence, dynamics and composition offer resources for understanding the similarities and differences; no particular external theory is assumed to be the answer.
 
