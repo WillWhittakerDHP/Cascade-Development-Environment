@@ -1,5 +1,24 @@
 # CascadeLab changes
 
+## 1.5.0 — custody fields in the index (2026-12-05; commission CE-02 step 3)
+
+Index content only, plus a receipt fix. No instrument's behaviour changes.
+
+- Every entry now has `origin` (commission, author, source path at the commit that introduced it), `trust` (one
+  sentence of grounds, naming the kind of examination behind any agreement), `cites` (the Cascade modules, as paths
+  under `NATIVE/`, and the fully qualified declarations it relies on; modules are required because declaration
+  fingerprints miss changes to definition bodies) and `research` (CascadeResearch record ids). `CAPABILITIES.md`
+  renders them.
+- Where Lean certifies each result rather than the instrument (`relational --kernel`), and where results are
+  compiled evaluation of proved-sound code (`ask`), the `trust` sentence says so. No entry is a Lean-certified
+  instrument.
+- Tests: every entry has the four fields in shape, every cited module is in the selected foundation's manifest, and
+  (with `--lean`) every cited declaration is in the foundation's directory index. Pinned entries' cites are checked
+  only on their own foundation.
+- Research links are forward only (instrument → record). Existing records keep their bodies (the record format
+  preserves them), and relations join records to records, so no record is edited to point back.
+- Receipts now find the checkout commit without `git` (the server sandbox has none) by reading `.git` directly.
+
 ## 1.4.0 — receipts and `freshness` (2026-12-05; commission CE-02 step 2)
 
 Engineering. No instrument's mathematics, input format or output changes.

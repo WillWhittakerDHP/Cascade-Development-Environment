@@ -136,6 +136,26 @@ def build_identity():
             "build_key": c.get("build_key")}
 
 
+def _git_head(repo):
+    g = Path(repo) / ".git"
+    try:
+        if g.is_file():                                         # a worktree: "gitdir: PATH"
+            g = Path(g.read_text().split(":", 1)[1].strip())
+        head = (g / "HEAD").read_text().strip()
+        if not head.startswith("ref:"):
+            return head
+        ref = head.split(None, 1)[1]
+        if (g / ref).is_file():
+            return (g / ref).read_text().strip()
+        packed = g / "packed-refs"
+        for line in packed.read_text().splitlines() if packed.is_file() else []:
+            if line.endswith(" " + ref):
+                return line.split()[0]
+    except Exception:
+        pass
+    return None
+
+
 def environment():
     from . import env
     e = env.expected_lean()
@@ -151,6 +171,8 @@ def environment():
                                                 capture_output=True, text=True, timeout=30).stdout.strip() or None
     except Exception:
         dep["checkout_commit"] = None
+    if not dep["checkout_commit"]:                              # no git in the sandbox: read the ref directly
+        dep["checkout_commit"] = _git_head(foundation.repo())
     lab_ok = env.verify_lab()
     return {"lean": {"reported": lean, "expected_version": e["version"], "expected_commit": e["commit"],
                      "from": e["from"]},

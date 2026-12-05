@@ -759,6 +759,27 @@ class LabSource(unittest.TestCase):
         self.assertEqual((ROOT / "CAPABILITIES.md").read_text(), render() + "\n",
                          "CAPABILITIES.md is stale: regenerate with `cascadelab capabilities > CascadeLab/CAPABILITIES.md`")
 
+    def test_custody_fields(self):                           # 1.5.0 (CE-02 step 3)
+        from cascadelab.registry import CAPABILITIES
+        man = Path(foundation.current()["archive_path"]).parent / "NATIVE_MANIFEST.sha256"
+        listed = {l.split(None, 1)[1].strip().removeprefix("./") for l in man.read_text().splitlines() if l.strip()} \
+            if man.is_file() else None
+        for c in CAPABILITIES:
+            with self.subTest(instrument=c["id"]):
+                for k in ("origin", "trust", "cites", "research"):
+                    self.assertIn(k, c)
+                self.assertTrue({"commission", "author", "source"} <= set(c["origin"]))
+                self.assertRegex(c["origin"]["source"], r"^CascadeLab/\S+@[0-9a-f]{7,40}$")
+                self.assertTrue(c["trust"].strip().endswith(".") and len(c["trust"]) > 40)
+                self.assertTrue(all(d.count(".") >= 1 for d in c["cites"]["declarations"]))
+                if c["cites"]["declarations"]:
+                    self.assertTrue(c["cites"]["modules"], "declarations without their modules")
+                for r in c["research"]:
+                    self.assertRegex(r, r"^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$")
+                if listed is not None and not c["cites"].get("foundation"):
+                    missing = [m for m in c["cites"]["modules"] if m not in listed]
+                    self.assertEqual(missing, [], "cited modules not in the selected foundation's manifest")
+
     def test_registry_examples_run(self):
         """Every index example, verbatim, from the repository root (the `lab` tool's working directory), with
         `cascadelab` on PATH.  One subTest per instrument, so one failure never hides the others (1.3.0)."""
@@ -885,6 +906,15 @@ class Receipts(unittest.TestCase):
         self.assertEqual(r["shared_tests"]["outcome"], "pass")
         self.assertEqual(r["overall"], "fail")
         self.assertEqual(len(r["instruments"]["oracle"]["tested_digest"]), 64)
+
+    def test_only_example_subtests_speak_for_an_instrument(self):   # a 1.5.0 pre-merge regression
+        class Fake(unittest.TestCase):
+            def test_shape(self):
+                with self.subTest(instrument="nchecks"):
+                    pass
+        r = ReceiptResult(open(os.devnull, "w"), True, 0)
+        unittest.defaultTestLoader.loadTestsFromTestCase(Fake).run(r)
+        self.assertTrue(all(inst is None for _, inst, _, _ in r.records), r.records)
 
     def test_receipt_requires_lean(self):
         p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tests" / "run_tests.py"), "--receipt", "-",
@@ -1092,6 +1122,16 @@ class CL03Directory(unittest.TestCase):
 
     def cli(self, *args):
         return subprocess.run(self.L + [str(a) for a in args], capture_output=True, text=True, env=env.tool_env())
+
+    def test_cited_declarations_exist(self):                 # 1.5.0: the index's `cites` name real declarations
+        from cascadelab.registry import CAPABILITIES
+        idx = self.q.Index(self.nidx)
+        for c in CAPABILITIES:
+            if c["cites"].get("foundation") and c["cites"]["foundation"] != FID:
+                continue
+            for d in c["cites"]["declarations"]:
+                with self.subTest(instrument=c["id"], declaration=d):
+                    self.assertIn(d, idx.decls, f"{d} is not declared in {FID}")
 
     def test_fresh_bound_and_index_md_agrees(self):
         c = self.q.check(self.nidx)
@@ -2138,7 +2178,9 @@ class ReceiptResult(unittest.TextTestResult):
         sub = getattr(test, "test_case", None)
         base = sub if sub is not None else test
         tid = ".".join(base.id().split(".")[-2:])
-        inst = test.params.get("instrument") if sub is not None and hasattr(test, "params") else None
+        # Only the index examples' subTests speak for an instrument; other subTests (index-shape checks keyed by
+        # instrument) are checks of the index, kept with the shared tests.
+        inst = test.params.get("instrument") if sub is not None and tid == EXAMPLES_TEST else None
         return tid, inst
 
     def _rec(self, test, outcome, detail=""):
