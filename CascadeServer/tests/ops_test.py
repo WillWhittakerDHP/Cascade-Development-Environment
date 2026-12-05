@@ -95,7 +95,7 @@ check(rc == 0 and json.loads((Path(T) / "ops" / f"{r4['op']}.json").read_text())
 check("ops" in C.SCOPES and "ops" not in O.GRANTABLE, "ops is a permission, never offered on the approval page")
 check(all(n.startswith("ops_") and A.tool_scope(n) == "ops" for n in A.mcp._tool_manager._tools if n.startswith("ops_"))
       and {"ops_health", "ops_deploy_log", "ops_deploy", "ops_e2e", "ops_status", "ops_reconcile", "ops_backup_drill",
-           "ops_native_check"} <= set(A.mcp._tool_manager._tools), "eight ops tools, each needing ops")
+           "ops_native_check", "ops_connect_code"} <= set(A.mcp._tool_manager._tools), "nine ops tools, each needing ops")
 check(all(k in A.REST for k in ("ops_deploy", "ops_status")), "ops tools are REST operations too")
 
 tools = A.mcp._tool_manager._tools
@@ -162,4 +162,32 @@ check("ops" in r2["scope"].split(), "the earlier --ops grant still refreshes wit
 r3 = tc.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token": r2["refresh_token"], "scope": "inspect lean",
                                    "client_id": cl["client_id"]}).json()
 check("ops" not in r3["scope"].split(), "a refresh that asks for fewer scopes narrows the grant (RFC 6749 6)", r3)
+
+# ---- ops_connect_code: a connect code over the gateway, no SSH; ops only if asked; never owner
+A.PRINCIPAL.set(C.Principal("t1", "oauth:Claude", ["inspect", "lean"]))
+try:
+    asyncio.run(call("ops_connect_code")); check(False, "ops_connect_code needs ops")
+except C.Forbidden:
+    check(True, "ops_connect_code needs ops")
+A.PRINCIPAL.set(C.Principal("t2", "lead-engineer-cloud", ["ops"]))
+cc = asyncio.run(call("ops_connect_code", minutes=10, note="reconnect Claude"))
+check(re.fullmatch(r"[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}", cc["code"]) and cc["ops"] is False
+      and "lead-engineer-cloud" in cc["note"], "ops_connect_code issues a code and names who asked", cc)
+_, t5 = connect(cc["code"])
+check("ops" not in t5["scope"].split() and not C.authenticate("Bearer " + t5["access_token"]).owner,
+      "its ordinary code approves a connection without ops or owner rights", t5)
+cc2 = asyncio.run(call("ops_connect_code", ops=True))
+_, t6 = connect(cc2["code"])
+check("ops" in t6["scope"].split() and not C.authenticate("Bearer " + t6["access_token"]).owner,
+      "ops=true adds ops, still never owner", t6)
+try:
+    connect(cc2["code"]); check(False, "a code is single use")
+except Exception:
+    check(True, "a code is single use")
+for bad in (0, 31, "15"):
+    try:
+        asyncio.run(call("ops_connect_code", minutes=bad)); check(False, f"minutes={bad!r} refused")
+    except C.GatewayError:
+        check(True, f"minutes={bad!r} refused")
+check("owner" not in tools["ops_connect_code"].parameters.get("properties", {}), "the tool has no owner option")
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)
