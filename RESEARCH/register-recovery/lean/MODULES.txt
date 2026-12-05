@@ -1,0 +1,2 @@
+RegisterRecovery.Renaming
+RegisterRecovery.RenamingOrg
