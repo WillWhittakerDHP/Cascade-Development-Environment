@@ -7,7 +7,7 @@ research (workspaces, Lean, Lab, Beam, publishing), bank (case-bank draws), admi
 """
 from __future__ import annotations
 
-import contextvars, json, os, re, uuid
+import contextlib, contextvars, json, os, re, uuid
 from typing import Any
 
 from starlette.applications import Starlette
@@ -1311,7 +1311,8 @@ class Auth:
         p = C.authenticate(hdr)
         if p is None:
             r = JSONResponse({"ok": False, "error": "authentication required"}, 401,
-                             headers={"WWW-Authenticate": O.www_authenticate("invalid_token" if hdr else None)})
+                             headers={"WWW-Authenticate": O.www_authenticate("invalid_token" if hdr else None,
+                                                                             path=scope["path"])})
             return await r(scope, receive, send)
         tok = PRINCIPAL.set(p)
         try:
@@ -1321,10 +1322,29 @@ class Auth:
 
 
 hosts = ["127.0.0.1:*", "localhost:*"] + ([HOSTNAME, f"{HOSTNAME}:*"] if HOSTNAME else [])
-mcp_app = mcp.streamable_http_app(
-    streamable_http_path="/mcp", stateless_http=True, json_response=True,
-    transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=hosts,
-                                                 allowed_origins=[]))
+_security = TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=hosts, allowed_origins=[])
+mcp_app = mcp.streamable_http_app(streamable_http_path="/mcp", stateless_http=True, json_response=True,
+                                  transport_security=_security)
+
+# The Cascade Ops connector (/ops/mcp): the ops tools alone, for a claude.ai connector of its own whose OAuth grant is
+# ops-only (oauth.OPS_RESOURCE). Claude's per-tool permissions (Needs approval) then put each deploy in front of the
+# Owner, on any device; research connections never list these tools. ops_connect_code stays off it: minting
+# connection codes is not something to approve from a phone card.
+ops_mcp = MCPServer("cascade-ops", instructions=(
+    "Cascade server operations: ops_status and ops_deploy_log before anything else (other agents deploy too), "
+    "ops_deploy for a commit merged to main (e2e follows), ops_e2e, ops_health, ops_reconcile, ops_backup_drill, "
+    "ops_native_check. Research tools are on the Cascade Lab connector."), version="1.0.0")
+OPS.register(ops_mcp, me, RO)
+ops_mcp.remove_tool("ops_connect_code")
+ops_app = ops_mcp.streamable_http_app(streamable_http_path="/mcp", stateless_http=True, json_response=True,
+                                      transport_security=_security)
+
+
+@contextlib.asynccontextmanager
+async def _lifespan(app):
+    async with mcp_app.router.lifespan_context(app), ops_app.router.lifespan_context(app):
+        yield
+
 inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, *LS.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
-                          Mount("/", app=mcp_app)], lifespan=mcp_app.router.lifespan_context)
+                          Mount("/ops", app=ops_app), Mount("/", app=mcp_app)], lifespan=_lifespan)
 app = Auth(inner)

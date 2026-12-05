@@ -77,7 +77,8 @@ def register(mcp, me, RO):
         code = O.new_connect_code(minutes, note=note, ops=bool(ops))       # never an owner code: that stays server-only
         return {"code": code, "expires_in_minutes": minutes, "ops": bool(ops), "single_use": True, "note": note,
                 "use": "paste it into the approval page when connecting Claude or ChatGPT to https://api.cascadelab.dev/mcp;"
-                       " a claude.ai reconnect replaces that account's grant, so ask for ops=true if the connection had ops"}
+                       " a claude.ai reconnect replaces that account's grant, so ask for ops=true if the connection had ops."
+                       " The Cascade Ops connector (https://api.cascadelab.dev/ops/mcp) takes only an ops=true code"}
 
     @mcp.tool()
     async def ops_connect_code(minutes: int = 15, ops: bool = False, note: str = "") -> dict:

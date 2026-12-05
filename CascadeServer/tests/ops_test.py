@@ -190,4 +190,56 @@ for bad in (0, 31, "15"):
     except C.GatewayError:
         check(True, f"minutes={bad!r} refused")
 check("owner" not in tools["ops_connect_code"].parameters.get("properties", {}), "the tool has no owner option")
+
+# ---- the Cascade Ops connector (/ops/mcp): ops tools only; its OAuth grant is ops-only and needs an --ops code
+def connect_ops(code):
+    v = "w" * 50
+    ch = base64.urlsafe_b64encode(hashlib.sha256(v.encode()).digest()).rstrip(b"=").decode()
+    page = tc.get("/oauth/authorize", params={"client_id": cl["client_id"], "redirect_uri": "https://claude.ai/cb",
+                                              "response_type": "code", "code_challenge": ch, "code_challenge_method": "S256",
+                                              "resource": O.OPS_RESOURCE, "scope": "inspect lean bank"})
+    req = re.search(r'name="req" value="([^"]+)"', page.text)[1]
+    r = tc.post("/oauth/authorize", data={"req": req, "code": code, "scope": ["inspect", "bank"]}, follow_redirects=False)
+    if r.status_code != 302:
+        return page.text, r.text, None
+    authz = re.search(r"code=([^&]+)", r.headers["location"])[1]
+    t = tc.post("/oauth/token", data={"grant_type": "authorization_code", "code": authz, "client_id": cl["client_id"],
+                                      "redirect_uri": "https://claude.ai/cb", "code_verifier": v}).json()
+    return page.text, r.text, t
+
+
+plain = O.new_connect_code(5)
+page, body, t7 = connect_ops(plain)
+check("Cascade Ops connector" in page and 'name="scope"' not in page, "the Ops approval page offers no permission boxes", page[:200])
+check(t7 is None and "needs a code made with connect-code --ops" in body, "the Ops connector refuses an ordinary code", body[:200])
+_, _, t8 = connect_ops(O.new_connect_code(5, ops=True))
+check(t8 and t8["scope"].split() == ["ops"], "an --ops code gives the Ops connector ops and nothing else, whatever is asked", t8)
+_, t9 = connect(plain)
+check("ops" not in t9["scope"].split(), "the refused ordinary code was not spent, and still never grants ops on /mcp", t9)
+r8 = tc.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token": t8["refresh_token"],
+                                   "client_id": cl["client_id"]}).json()
+check(r8["scope"].split() == ["ops"], "an Ops grant refreshes ops-only", r8)
+meta = tc.get("/.well-known/oauth-protected-resource/ops/mcp").json()
+check(meta["resource"] == O.OPS_RESOURCE and meta["scopes_supported"] == ["ops"], "the Ops resource metadata", meta)
+check("oauth-protected-resource/ops/mcp" in O.www_authenticate(path="/ops/mcp")
+      and "oauth-protected-resource/mcp" in O.www_authenticate(path="/mcp"), "401s point each endpoint at its own metadata")
+ops_tools = {t.name for t in asyncio.run(A.ops_mcp.list_tools())}
+check(ops_tools == {"ops_deploy", "ops_e2e", "ops_status", "ops_health", "ops_deploy_log", "ops_reconcile",
+                    "ops_backup_drill", "ops_native_check"}, "/ops/mcp lists the ops tools and nothing else (no ops_connect_code)",
+      sorted(ops_tools))
+gw = TestClient(A.app)
+r = gw.post("/ops/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+            headers={"Accept": "application/json, text/event-stream", "Host": "localhost"})
+check(r.status_code == 401 and "ops/mcp" in r.headers.get("www-authenticate", ""), "/ops/mcp needs a token and says where to get one",
+      (r.status_code, r.headers.get("www-authenticate")))
+with TestClient(A.app) as gw:
+    r = gw.post("/ops/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+                headers={"Accept": "application/json, text/event-stream", "Host": "127.0.0.1:8471",
+                         "Authorization": "Bearer " + t8["access_token"], "MCP-Protocol-Version": "2025-06-18"})
+    names = sorted(x["name"] for x in r.json()["result"]["tools"]) if r.status_code == 200 else r.text[:300]
+    check(r.status_code == 200 and "ops_deploy" in names and "lean_check" not in names, "an Ops token lists the ops tools over /ops/mcp", names)
+    r = gw.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+                headers={"Accept": "application/json, text/event-stream", "Host": "127.0.0.1:8471",
+                         "Authorization": "Bearer " + t8["access_token"], "MCP-Protocol-Version": "2025-06-18"})
+    check(r.status_code == 200 and len(r.json()["result"]["tools"]) > 50, "/mcp still serves the full research server", r.status_code)
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)
