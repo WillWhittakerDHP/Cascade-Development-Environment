@@ -80,4 +80,19 @@ theorem incompatible_domains_separate {n np i j b : Nat} {tag : Nat → Nat} {bs
     (hi : i < n) (hj : j < n) (hb : b ∈ bs) (hne : (r i b).isSome ≠ (r j b).isSome) :
     tag i ≠ tag j := fun hij => hne ((signed_exact_iff n np tag bs r).1 hex i hi j hj hij b hb)
 
+/-- If a reader may inspect *both* sign classes, the signed structure itself
+retains every entry, regardless of the perspective grouping. The grouping
+criterion above concerns a different channel: one coverage flag per tag. -/
+theorem signed_pair_readback (n np : Nat) (tag : Nat → Nat) (bs : List Nat) (r : Record) (k b : Nat) :
+    (if (signed n np tag bs r).cls (2*k) b then some true
+     else if (signed n np tag bs r).cls (2*k+1) b then some false
+     else none) = r k b := by
+  have d₀ : 2*k/2 = k := by omega
+  have d₁ : (2*k+1)/2 = k := by omega
+  have m₀ : 2*k%2 = 0 := by omega
+  have m₁ : (2*k+1)%2 = 1 := by omega
+  cases hr : r k b with
+  | none => simp [signed, d₀, d₁, m₀, m₁, hr]
+  | some v => cases v <;> simp [signed, d₀, d₁, m₀, m₁, hr]
+
 end VersionNRecovery
