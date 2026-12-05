@@ -26,7 +26,7 @@ private theorem replace_part {In Face : V → Prop} {C₀ C P P' : WRel V}
 /-- Exact contextual equivalence above a fixed background is equality of its
 weighted port walks, including the empty walk. No positivity assumption. -/
 theorem background_exact_iff {In Face : V → Prop} {C₀ P P' : WRel V}
-    (separate : Disjoint In Face) (base : CtxOf C₀ In)
+    (separate : B3A11.Interfaces.Disjoint In Face) (base : CtxOf C₀ In)
     (part : PartOf P In Face) (part' : PartOf P' In Face) :
     (∀ C : WRel V, CtxOf C In → (∀ j x y, C₀ j x y → C j x y) →
       ∀ a b, ¬ In a → ¬ In b → ∀ k,
