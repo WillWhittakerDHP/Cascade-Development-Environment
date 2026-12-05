@@ -352,7 +352,7 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 
 **V-9. Beam on 4.36 [V] (4 Dec):** the 4.36 toolchain's bundled `lean-beam-mcp` is v0.2.0 with the same 24 tools as ours; `lean_run_at`, `lean_run_at_handle`, `lean_run_with`, `lean_run_with_linear` gain an optional `profile`. The gateway passes arguments through: compatible.
 
-**V-8. The `lake` tool can't reach `check` or `comparator`.** [V] info
+**V-8. The `lake` tool can't reach `check` or `comparator`.** [V] info — **superseded 5 Dec:** `lake check` (no options) is allowed (#175); its nested sandbox needed mount points `/root`, `/run/user`, `/var` and a system gitconfig in the job sandbox (#175, #181, #182). Research-level verification is `lean_verify` (#179), since `lake check` covers the project's default targets (Cascade itself), not research files.
 - `op_lake` allows `build, env, query, lean, check-build, print-paths`. Good while costs are unmeasured; a verify tool (1c) is the way in, not widening `lake`.
 
 **S-7. e2e put tokens on curl's command line.** [V] BLOCKS (fixed in #133)
@@ -370,6 +370,10 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 
 **S-8. Three non-expiring tokens are still live.** [V] TIME
 - `tokens.json`, 5 Dec 00:50 UTC: 5 live tokens, not the 34 `cascade-admin token list` appeared to show (it listed expired OAuth access tokens as if active; #164 marks expiry). Never expiring: `t9cb170cd` (e2e's old token; its secret appeared in `ps`, S-7), `tefd86aac` (pasted in chat), `t502efb4e` (the cloud environment's). Revoking the first two is the Owner's call.
+
+**R-1. Lake's check and Cascade's build both run close to the 6 GiB research job limit.** [V] TIME
+- 5 Dec, build 1.0.1: `lake check` in a workspace job peaked at **5,990 MiB** (442 s); `release_check` (full `lake build` of a Cascade checkout) peaked at **5,145 MiB** (411 s). The limit is `CASCADE_JOB_MEM` (6G). One more Book's worth of mathematics could push either over, and an OOM kill in a job looks like a failed check.
+- Options (the Owner's): raise the job limit for `lake`/release jobs only (the host has 11 GiB + 8 GiB swap; services use ~1 GiB), or keep `lake check` to step 50 and `ops_native_check`, where caps are set per run.
 
 **S-9. A claude.ai reconnect silently drops `ops`.** [V] TIME (not a server bug)
 - **Timeline (4 Dec, UTC; `oauth.json`, sudo journal, gateway access log):** 19:45:06 `connect-code --ops`; 19:45:37 Claude approves with it (grant with `ops`); 19:46 that connection deploys `2679fb2`. 19:52:35 a plain `connect-code` (no `--ops`), from a non-TTY admin session; 19:52:42 Claude approves again from the Owner's browser: a new grant without `ops`. claude.ai keeps one grant per connector per account, so every claude.ai chat switched to it. 00:19 (5 Dec) that grant refreshed, still without `ops`. The 19:45 `ops` grant is still valid on the server; no client holds it.
@@ -402,3 +406,4 @@ Tested in a scratch cloud container on the exact registered tarballs (4.35.0 `eb
 - 2026-12-04 13:35–16:45 UTC. Fourth lead-engineer session. Parallel session observed (P-10); e2e token on argv (S-7). Measured `lake check` and `--paranoid` on the server (V-7); nested bwrap works in jobs (V-4 refuted). Item 0: #133 (ops through the gateway, E-1 lock), #136 (release workspaces); Mac/Drive inventory (M-1).
 - 2026-12-05 ~00:40–01:20 UTC. Fifth lead-engineer session: S-9 (ops lost on a claude.ai reconnect: traced, documented, `how_to_refresh` fixed; `token list` marks expired tokens).
 - 2026-12-05 ~00:50–01:45 UTC. Fifth session: backup drill all ok; deployed d9c04eb, e2e 47/47 on a 1.0.1 pair; P-11, S-8 (corrected); #165 (RESEARCH/ Lean), #167 (per-kernel check).
+- 2026-12-05 ~14:00–15:45 UTC. Fifth session, second day: every open PR closed; lean_verify, ops_connect_code, lake check in jobs, step-50 lake_check, registry superseded/transition/candidate/pins, live-doc pointers; release_check measured (5.02 GiB peak); e2e token-revocation fix.
