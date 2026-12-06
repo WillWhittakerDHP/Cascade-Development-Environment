@@ -111,23 +111,24 @@ decl)
   jqok 'd["ok"] and d["result"]["kind"] == "theorem" and d["result"]["name"] == "B3A09.LinearRecovery.pbh_necessary" and d["result"]["state"] == "complete" and d["result"]["modules"][-1]["sha256"] == "731a2ee4750d5a31a31c13afa6ca58957bb02f91c04dda2188666536d3d34b40" and "sorryAx" not in d["result"]["axioms"]' < /tmp/e2e-exp-decl.json
   ok $? "pinned A09 theorem compiled and inspected" "$(show 'd.get("error","")' 1100 < /tmp/e2e-exp-decl.json)" ;;
 deps)
-  # Proof-level dependencies (engineering brief, Dec 2026): theorem proofs, opaque values and Lean's generated
-  # auxiliaries must be followed. Names are 1.0.1 declarations; update them if a later release renames them.
-  api trace_dependencies '{"name":"Cascade.DescriptionCount.choice_count_interval"}' > /tmp/e2e-deps1.json
-  jqok 'd["ok"] and d["result"]["complete"] and d["result"]["value"] == "proof term" and any(r["name"] == "Cascade.DescriptionCount.cntR_mono" and r["in_value"] and r.get("via") for r in d["result"]["direct_references"])' < /tmp/e2e-deps1.json
-  ok $? "uses: a lemma used inside a recursive proof's generated _f is found" "$(show 'd' 600 < /tmp/e2e-deps1.json)"
-  api trace_dependencies '{"name":"Audit.hidden"}' | jqok 'd["ok"] and d["result"]["value"] == "opaque value" and any(r["name"] == "Cascade.Answer.mentioned_agree" and r["in_value"] for r in d["result"]["direct_references"])'
-  ok $? "uses: an opaque constant's value is read"
-  api trace_dependencies '{"name":"Cascade.FinHigraph.walkLen_of_rankF"}' | jqok 'd["ok"] and any(r.get("private") and r["user_name"].endswith("foldr_max_witness") for r in d["result"]["direct_references"])'
-  ok $? "uses: a private lemma in a proof is found and named"
-  api trace_dependencies '{"name":"Cascade.DescriptionCount.cntR_mono","direction":"used_by"}' > /tmp/e2e-deps2.json
-  jqok 'd["ok"] and any(h["name"] == "Cascade.DescriptionCount.choice_count_interval" and h["in_value"] for h in d["result"]["used_by"])' < /tmp/e2e-deps2.json
-  ok $? "used_by: a proof-level user is found (was an empty answer)" "$(show 'd' 600 < /tmp/e2e-deps2.json)"
-  api trace_dependencies '{"name":"Cascade.Answer.mentioned_agree","direction":"used_by","transitive":true,"limit":2000}' > /tmp/e2e-deps3.json
-  jqok 'd["ok"] and any(h["name"] == "Audit.opaqueAgree" and h["distance"] == 2 and h["through"] == "Audit.hidden" for h in d["result"]["used_by"])' < /tmp/e2e-deps3.json
-  ok $? "used_by transitive: a user through an opaque intermediary, with distance and path" "$(show 'd["result"].get("count", d)' 300 < /tmp/e2e-deps3.json)"
-  api trace_dependencies '{"name":"Cascade.DescriptionCount.intervalCounts_exact","transitive":true,"limit":2000}' | jqok 'd["ok"] and d["result"]["complete"] and any(r["name"] == "Cascade.DescriptionCount.cntR_mono" and r["distance"] == 3 for r in d["result"]["reached"])'
-  ok $? "uses transitive: an indirect lemma reached at its distance" ;;
+  # Proof-level dependencies (decision sheet B1, Dec 2026): known answers on every verified build, then the gateway
+  # probe cross-checked against CascadeLab's DeclTrace on the ordinary build. Fixtures: tests/deps_check.py.
+  DC="python3 -I $SRC/deps_check.py"
+  builds=$(api status | $DC builds)
+  for b in $builds; do
+    for f in $($DC fixtures); do
+      api trace_dependencies "$($DC request $f $b)" > /tmp/e2e-deps-$f.json
+      msg=$($DC expect $f < /tmp/e2e-deps-$f.json); ok $? "deps [$b] $($DC label $f)" "$msg"
+    done
+  done
+  # the last build in $builds is the ordinary one, so /tmp/e2e-deps-*.json now hold its answers
+  api lab '{"workspace":"'"$WA"'","args":["dir","check"]}' | jqok 'd["ok"] and d["result"]["job"]["exit"]==0' ||
+    api lab '{"workspace":"'"$WA"'","args":["dir","build"],"timeout":1800}' > /dev/null
+  for f in $($DC fixtures); do
+    la=$($DC lab-args $f); [ "$la" = "[]" ] && continue
+    api lab '{"workspace":"'"$WA"'","args":'"$la"'}' > /tmp/e2e-lab-$f.json
+    msg=$($DC cross $f /tmp/e2e-deps-$f.json /tmp/e2e-lab-$f.json); ok $? "deps cross-check $f: gateway probe = CascadeLab DeclTrace" "$msg"
+  done ;;
 bank)
   # Draws consume families. Never against the real bank: the step runs only on a synthetic ledger.
   kind=$(api bank_status | python3 -I -c "import json,sys;print(json.load(sys.stdin)[\"result\"][\"status\"][\"kind\"])")
