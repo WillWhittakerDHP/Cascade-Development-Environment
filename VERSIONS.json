@@ -133,9 +133,10 @@
    "to": "1.0.1",
    "opened": "2026-12-04T18:58Z",
    "open": [
-    "research memory: records still marked version 1.0.0 (whether each holds on 1.0.1 is a judgment)",
-    "workspaces pinned to 1.0.0+lean4.35.0 (workspace_list: current_build false); kept on purpose ones excepted",
-    "library bridges BRG-0001 and BRG-0002 pinned to Cascade v1.0.0 (rebuild needs a library commission)",
+    "research memory: 4 records at version 1.0.0 not checked against 1.0.1, because their cited Lean fails or was not checked on 1.0.1 (a research call, CE-03 return): 2026-12-04-b2a-relevance-signature-incidence-fixed-point and 2026-12-04-b2a-relevance-existential-test-decodability (RESEARCH/RelevancePilot/Recovery.lean at exp:7b4efa5 fails on 1.0.1), 2026-12-04-b2a-relevance-anonymous-feature-compiler-comparison (CompareRoutes.lean at exp:7b4efa5 not checked), 2026-12-05-in-cascade-org-vocabulary-condition-occurrences-as-elements (its probe LexProbeA04 fails on 1.0.1)",
+    "workspaces: rr06-history and rr11-historical-inspect (pinned 1.0.0+lean4.35.0) wait on commissions RR-06 and RR-11, which are still open although their handoffs say complete; closing them is the Owner's. The other 21 stale workspaces are historical on purpose (COMMISSIONS/CE-02/WORKSPACES.md on research/book-iii)",
+    "library: FRM-0001, BRG-0001 and BRG-0002 pin Cascade v1.0.0, Mathlib 56a0058 and Lean 4.35.0 in COMMISSIONS/LIB-P01 lakefiles; their sources elaborate unchanged on 1.0.1 (CE-03), but repinning, library_rebuild and reassessment need a library commission (the Owner's)",
+    "Cascade branch experimental/book-iii-phase-a is still on v1.0.0 and Lean 4.35: on 1.0.1 its 72 files break exactly as research/book-iii did (PR #161), so the fix is #161's two one-line edits plus a rebase onto v1.0.1; only the Owner pushes experimental/*",
     "lesson books-i-ii still says it teaches Version N (cascade-teacher run is the Owner's call)"
    ],
    "note": "Owner adopted 1.0.1 on 4 Dec 2026; 1.0.0 superseded. Delete this block when `open` is empty."
