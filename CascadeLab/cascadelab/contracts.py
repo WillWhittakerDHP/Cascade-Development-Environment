@@ -166,8 +166,12 @@ def states(capabilities, root=None, active=None):
     for c in capabilities:
         x = r["instruments"].get(c["id"])
         if x is None:
+            cites = c.get("cites") or {}
             out[c["id"]] = {"state": "clear", "review": str(f.name),
-                            "note": "cites no Cascade module or declaration of this foundation"}
+                            "note": ("not in this review: the instrument was added after the move, so its contract "
+                                     "was written against this foundation and has no earlier one to compare"
+                                     if cites.get("modules") or cites.get("declarations")
+                                     else "cites no Cascade module or declaration of this foundation")}
         elif x["state"] == "review needed" and c["id"] in r["clearances"]:
             out[c["id"]] = {"state": "clear (judged)", "review": str(f.name), **r["clearances"][c["id"]]}
         elif x["state"] == "review needed":

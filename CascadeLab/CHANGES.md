@@ -1,5 +1,85 @@
 # CascadeLab changes
 
+## 1.9.0 — `relational-fuzz`: the CL-01 critic's fuzzer, promoted (2026-12-06; issue #216, CE-02 Ruling 3.2)
+
+- **New instrument `relational-fuzz SEED0 COUNT [--plant SEED] [--no-lean]`.** It draws seeded relational specs
+  and asks every one through N's `Cascade.askWith` in a single Lean file. Each reply is compared with
+  `relational-enum`: N's `invalid` refusal against `well_typed`, and its outcome and possible-set against the
+  enumeration's. The output reports counts by outcome and route, digests of the specs and of the enumeration, every
+  disagreement, and result-level warrant. `relational` had `tests: []`; it now shares the `RelationalFuzz` tests.
+- **Generator** (`finite/relational_gen.py`): the critic's draws unchanged, except that open tuples are
+  de-duplicated. Over seeds 0–4999 this leaves 3,644 specs byte-identical to the critic's; the other 1,356 differ
+  only in duplicate open tuples, which `validate_spec` refused and which crashed the critic's batches.
+- **Lean batching** (`lean.relational.lean_batch_source`): the prelude is written once, and each reply is printed
+  as `LAB {"i", "reply"}`. This replaces the script's string surgery on the prelude and the marker. `lean_source`
+  is unchanged (byte-identical on 212 specs).
+- **Tests** (`RelationalFuzz`):
+  - full answer on seeds 0–39 (`tests/fixtures/relational_fuzz/seeds_0_40.expected.json`; N on the server's
+    1.0.1 build: 17 agree by route, 23 `invalid` on ill-typed specs, none bad);
+  - two planted adverse controls, one on a typed seed and one on an ill-typed seed, each reported;
+  - every kind of disagreement detected without Lean;
+  - the generator never repeating an open tuple over 3,000 seeds.
+- **Archivist promotion review (PROCEDURE §3a): promoted**, with these changes made before merge:
+  - `status` is `incomplete`, not `agree`, when N's replies are missing (exit 2);
+  - the refusal wording is corrected: a non-`invalid` refusal on an ill-typed spec is a disagreement;
+  - `cites` now includes N's validation check `Cascade.Answer.validateRelational` (`Answer/Relational.lean`) and
+    `RelationalFamily.denote`;
+  - `research` now points to the archivist's two records of 6 December. They note that the generator never reaches
+    the implication route or an outright decline.
+- `contract-review` / `freshness`: an instrument missing from the latest review because it was added after the
+  move now says so, instead of claiming it "cites no Cascade module".
+- **Evidence beyond the fixture:** seeds 0–1999 on the same build gave 799 agreements (375 listed, 290
+  extremal, 134 enumerated), 1,201 `invalid` refusals on ill-typed specs and no disagreement, in 89 s.
+
+## 1.8.1 — the protected-bank test starts from the REAL ledger (2026-12-06; Owner ruling on issue #215, option B)
+
+- `CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory` no longer rebuilds the initial state from
+  `KNOWN_PRIOR_DRAW_METADATA.json`, which no protected venue holds. It reads the REAL ledger the venue holds
+  (`$CASCADE_BANK_LEDGER`, or the newest `CascadeBank_Ledger_REAL_*.json` in `$CASCADE_HOME/protected/` or
+  `INPUTS/`; `workflow.real_ledger_candidates`). The ledger must verify against the companion
+  (`validate_snapshot`). Before any draw, it must hold the history import (23 offered, 23 noted, exit 0), with 80
+  families excluded and the default unresolved items at that point; a restored copy's export must carry no
+  narratives and validate as real. A held companion without a REAL ledger is a failure.
+- `cascade-admin lab-protected-receipt` passes the bank's REAL ledger from `/srv/cascade-bank/inputs/`. Before
+  merging, the test was run on the server as `cascade-bank` against the companion and the 3 December REAL ledger,
+  and it passed.
+- `bank-portable`/`bank-roles` `trust`: the sentence now says where the test runs, and that the test is unverified
+  for any source without a passing receipt from there.
+
+## 1.8.0 — the Owner's CE-02 follow-up rulings (2026-12-06; commission CE-02)
+
+- **Ruling 1: the protected-bank test.** `CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory`
+  may be recorded as Skip only on a copy that doesn't hold the bank companion. Its grounds are not inapplicability
+  (the question applies everywhere) but that this venue doesn't hold the protected input, so it skips with its own
+  prefix, `PROTECTED INPUT ABSENT:`, which receipts honour only for the tests in `receipts.PROTECTED_TESTS`. "Holds
+  the companion" now means wherever the bank code looks (`$CASCADE_BANK_ARCHIVE`, `$CASCADE_HOME/protected/`, the
+  Lab's `INPUTS/`), not `INPUTS/` alone. Where the companion is held the test runs, and missing prior-draw metadata
+  (now also found through `$CASCADE_BANK_METADATA` and `protected/`) or a digest mismatch is a failure.
+  `freshness` reports `bank-portable` and `bank-roles` as `current` only when a receipt for their exact source shows
+  that test **passing**, and their `trust` sentences say the test is unverified until then. Receipts record
+  `environment.protected_inputs.bank_companion_present`. A targeted receipt of python-only instruments no longer
+  needs `--lean`, so the venue that holds the companion (the research server's bank: `cascade-admin
+  lab-protected-receipt`) can make one. Tests: `Receipts.test_protected_bank_test_needs_a_pass_where_the_companion_lives`,
+  `Receipts.test_skip_grounds_and_combination`, `Receipts.test_receipt_requires_lean`.
+- **Ruling 2: `nchecks` is required in CI's release tier**, where the scratch tree is built, and not on the research
+  server. `scripts/cascade-verify.sh release` exports `CASCADE_VERIFY_TIER=release`, and the README checks run inside
+  the receipted `selftest --lean` as `NChecksRelease`, replacing the unreceipted `native_readme_checks` step;
+  `cascade-release-verify.yml` now prints the receipt. Everywhere else the entry is Skip with the grounds "required
+  only in CI's release tier" (index field `required_in: ci-release`). If a run outside that tier is attempted with
+  the tier set, its incomplete checks fail.
+- **Ruling 3: the approved follow-ups.**
+  - `observability` gives a **failing-side certificate** whenever it answers *no*: a vector of its reported
+    unobservable basis, scaled to integers, with O·v = 0 through the horizon and F·v ≠ 0 (or v ≠ 0 for the state
+    question), checked exactly before it is returned. The five fixtures' expected answers gained only this field
+    (hand-checked: the Jordan target's v = (0,1,0), basis vector 1, reads 0 at every step and has target 1). The
+    300-system test checks every certificate independently.
+  - The `validate_spec` question for `fuzz_rel.py` is answered in `docs/critic_scripts/README.md`.
+  - (Server) `source_read`/`source_list` serve commission and recovery `.py` files to the archivist.
+- **Ruling 4 notes.** `ask`, `book1-diff`, `book1-fuzz` and `relational` now say in `lean_boundary` that 1.0.1's
+  compiled code runs Lean 4.36's `T.ctorIdx` `implemented_by` an unsafe `T.ctorIdx._impl`. No instrument text
+  asserts an axiom set for the seven cone theorems, so nothing needed changing for the axiom footprint. The
+  clearances themselves are data, in `contracts/`.
+
 ## 1.7.3 — `nchecks` follows the foundation's README (2026-12-05; CE-02, found by contract review)
 
 The first real contract review (1.0.0 → 1.0.1) flagged `nchecks` because `NATIVE/README.md` changed. The change

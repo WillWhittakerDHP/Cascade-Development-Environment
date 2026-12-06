@@ -46,6 +46,8 @@ FIX = ROOT / "tests" / "fixtures"
 FID = foundation.current()["id"]                 # the native foundation these tests exercise
 # A skip is valid only on documented grounds that do not depend on the test's outcome (release rule 1).  Such grounds
 # start with INAPPLICABLE; any other skip in a `--lean` run is reported as unperformed, which a receipt counts as failed.
+# One Owner-ruled exception (CE-02, Ruling 1): a protected test (receipts.PROTECTED_TESTS) on a copy that doesn't hold
+# its input skips with PROTECTED INPUT ABSENT, and still needs a passing receipt from where the input lives.
 INAPPLICABLE = "INAPPLICABLE: "
 N_BOUND = (INAPPLICABLE + "N-bound fixture (pins original N's bytes); applies only with original N selected "
            "(`cascadelab --foundation N selftest --lean`)")
@@ -796,6 +798,8 @@ class LabSource(unittest.TestCase):
                 if ONLY is not None and c["id"] not in ONLY:
                     continue
                 with self.subTest(instrument=c["id"]):
+                    if c.get("required_in") == "ci-release" and os.environ.get("CASCADE_VERIFY_TIER") != "release":
+                        self.skipTest(INAPPLICABLE + "required only in CI's release tier")    # Owner ruling, CE-02
                     if not c.get("example"):
                         self.skipTest(INAPPLICABLE + "the index gives no runnable example for this entry")
                     if c.get("pin") and c["pin"] != FID:
@@ -830,6 +834,66 @@ class OracleFullAnswer(unittest.TestCase):
                 got = {"exit": p.returncode,
                        "lines": [{k: v for k, v in json.loads(l).items() if k != "file"} for l in p.stdout.splitlines() if l.strip()]}
                 self.assertEqual(got, json.loads(spec.with_name(spec.stem + ".expected.json").read_text()))
+
+
+class RelationalFuzz(unittest.TestCase):
+    """relational-fuzz (CascadeLab 1.9.0, issue #216): the generator and comparison without Lean; N's full answer on
+    the fixture seeds and the planted adverse controls with Lean."""
+    FIX = ROOT / "tests" / "fixtures" / "relational_fuzz" / "seeds_0_40.expected.json"
+
+    def test_generator_and_enumeration_reproduce_the_fixture(self):
+        from cascadelab import relational_fuzz as F
+        exp = json.loads(self.FIX.read_text())
+        out, rc = F.run(0, 40, no_lean=True)
+        self.assertEqual(rc, 0)
+        for k in ("schema", "seeds", "generator", "specs_sha256", "python_sha256", "python"):
+            self.assertEqual(out[k], exp[k], k)
+
+    def test_generator_never_repeats_an_open_tuple(self):
+        """The repair over the critic's script: 27% of its seeds repeated an open tuple and crashed the batch."""
+        from cascadelab.finite import relational as fr, relational_gen as G
+        for s in range(3000):
+            fr.validate_spec(G.gen(s))
+
+    def test_comparison_reports_each_kind_of_disagreement(self):
+        from cascadelab import relational_fuzz as F
+        wt = {"well_typed": True, "field": ["determined", ["yes"]]}
+        ill = {"well_typed": False, "field": ["determined", ["yes"]]}
+        ans = {"answer": {"outcome": "determined", "answer": "yes"}, "route": "relational/listed"}
+        inv = {"refusal": {"refused": "invalid"}}
+        self.assertEqual(F.compare(wt, ans), ("agree/relational/listed", None))
+        self.assertEqual(F.compare(ill, inv)[1], None)
+        self.assertEqual(F.compare(wt, inv)[1]["why"], "validation disagreement")         # N refused a typed spec
+        self.assertEqual(F.compare(ill, ans)[1]["why"], "answer on an ill-typed spec")
+        self.assertEqual(F.compare(dict(wt, field=["determined", ["no"]]), ans)[1]["why"], "answer disagreement")
+        self.assertEqual(F.compare(wt, None), ("missing", None))
+        self.assertIsNotNone(F.compare(wt, ans, planted=True)[1])                       # planted: typed
+        self.assertIsNotNone(F.compare(ill, inv, planted=True)[1])                      # planted: ill-typed
+        dec = {"refusal": {"refused": "declined"}}
+        self.assertIsNone(F.compare(wt, dec)[1])                                         # counted, not compared
+        self.assertEqual(F.compare(ill, dec)[1]["why"], "validation disagreement")       # ill-typed: N must say invalid
+
+    @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+    def test_n_full_answer_on_fixture_seeds(self):
+        from cascadelab import relational_fuzz as F
+        exp = json.loads(self.FIX.read_text())
+        out, rc = F.run(0, 40)
+        self.assertEqual(rc, 0, out.get("bad"))
+        out.pop("n")
+        self.assertEqual(out, {k: v for k, v in exp.items() if not k.startswith("_")})
+
+    @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+    def test_planted_expectations_are_reported(self):
+        from cascadelab import relational_fuzz as F
+        from cascadelab.finite.relational_gen import gen
+        from cascadelab.finite import relational as fr
+        typed = next(s for s in range(40) if fr.well_typed(gen(s)))
+        ill = next(s for s in range(40) if not fr.well_typed(gen(s)))
+        for seed in (typed, ill):
+            with self.subTest(seed=seed):
+                out, rc = F.run(0, 40, plant=seed)
+                self.assertEqual(rc, 1)
+                self.assertEqual([b["seed"] for b in out["bad"]], [seed])
 
 
 class Observability(unittest.TestCase):
@@ -889,6 +953,20 @@ class Observability(unittest.TestCase):
                                       [[Fr(v) for v in row] for row in spec["C"]], n)
                     RO = [sum(Fr(R[0][i]) * O[i][j] for i in range(len(O))) for j in range(n)]
                     self.assertEqual(RO, [Fr(v) for v in spec["F"][0]])
+                # CE-02 Ruling 3: a failing answer carries a certificate; check it independently of the instrument
+                O = ob.obs_matrix([[Fr(v) for v in row] for row in spec["A"]],
+                                  [[Fr(v) for v in row] for row in spec["C"]], n)
+                for key, F in (("state_observable", None), ("target_recoverable", spec["F"])):
+                    q = r[key]
+                    cert = q.get("failing_certificate")
+                    if q["answer"] is False:
+                        v = [Fr(x) for x in cert["state_difference"]]
+                        self.assertTrue(all(sum(row[j] * v[j] for j in range(n)) == 0 for row in O), spec)
+                        fv = v if F is None else [sum(Fr(f[j]) * v[j] for j in range(n)) for f in F]
+                        self.assertTrue(any(x != 0 for x in fv), spec)
+                        self.assertEqual([Fr(x) for x in cert["target_difference"]], fv)
+                    else:
+                        self.assertIsNone(cert)
 
     def test_exact_modes_and_invalid_specs(self):
         from cascadelab.finite import observability as ob
@@ -901,6 +979,21 @@ class Observability(unittest.TestCase):
                 f.write_text(json.dumps(bad))
                 rc, out = self.run_cli(f)
                 self.assertEqual(rc, 4, (bad, out))
+
+
+@unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+class NChecksRelease(unittest.TestCase):
+    """Owner ruling (CE-02 follow-up, 2): `nchecks` is required in CI's release tier, where the foundation is compiled
+    fresh (a built tree, so the docs and order checks can run). The release tier exports CASCADE_VERIFY_TIER=release;
+    elsewhere this test is inapplicable, and receipts from those runs leave `nchecks` to the release tier."""
+
+    def test_release_tier_readme_checks_pass_and_controls_fail(self):
+        if os.environ.get("CASCADE_VERIFY_TIER") != "release":
+            self.skipTest(INAPPLICABLE + "required only in CI's release tier")
+        from cascadelab import nchecks
+        s = nchecks.run_all()
+        self.assertNotEqual(s.get("status"), "incompatible", json.dumps(s, default=str)[:2000])
+        self.assertFalse(s["failed"], json.dumps(s["failed"], default=str)[:2000])
 
 
 class NChecksLists(unittest.TestCase):
@@ -1036,17 +1129,22 @@ class Receipts(unittest.TestCase):
         from cascadelab import receipts as R
         self.assertEqual(R.classify_skip(N_BOUND), "skip")
         self.assertEqual(R.classify_skip("Lean/N unavailable: UNPERFORMED"), "fail")   # unable to run is a failure
+        t = "run_tests.CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory"
+        self.assertEqual(R.classify_skip(R.PROTECTED_ABSENT + "no companion", t), "skip")  # Owner ruling, CE-02
+        self.assertEqual(R.classify_skip(R.PROTECTED_ABSENT + "no companion", "run_tests.X.test_y"), "fail")
         self.assertEqual(R.combine(["pass", "skip"]), "pass")
         self.assertEqual(R.combine(["pass", "fail", "skip"]), "fail")
         self.assertEqual(R.combine(["skip"]), "skip")
 
-    def receipt(self, d, build, outcome, inst="oracle", digest=None, foundation_id="1.0.1", t="2026-12-05T10:00:00Z"):
+    def receipt(self, d, build, outcome, inst="oracle", digest=None, foundation_id="1.0.1", t="2026-12-05T10:00:00Z",
+                tests=None):
         from cascadelab import receipts as R
         from cascadelab.registry import CAPABILITIES
         cap = {c["id"]: c for c in CAPABILITIES}
         r = {"schema": R.SCHEMA, "created_at": t, "lab": "test",
              "build": {"registered": build, "exact": None, "foundation": foundation_id},
-             "instruments": {inst: {"outcome": outcome, "tested_digest": digest or R.tested_digest(cap[inst])["digest"]}}}
+             "instruments": {inst: {"outcome": outcome, "tested_digest": digest or R.tested_digest(cap[inst])["digest"],
+                                    **({"tests": tests} if tests is not None else {})}}}
         p = Path(d) / f"{build}-{inst}-{t.replace(':', '')}.json"
         p.write_text(json.dumps(r))
         return p
@@ -1074,6 +1172,36 @@ class Receipts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:                               # only skipped on the active build
             self.receipt(d, active, "skip")
             self.assertEqual(self.state(d)["execution"], "unchecked")
+
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
+    def test_protected_bank_test_needs_a_pass_where_the_companion_lives(self):
+        """Owner ruling (CE-02, 1): shared-copy receipts (which skip the real-bank test) leave the bank instruments
+        unchecked; a receipt where the companion lives, with that test passing, makes them current."""
+        from cascadelab import receipts as R
+        from cascadelab.bank import workflow as W
+        active = R.active_build()[0]
+        t = "run_tests.CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory"
+        for inst in ("bank-portable", "bank-roles"):
+            with self.subTest(inst=inst), tempfile.TemporaryDirectory() as d:
+                self.receipt(d, active, "pass", inst=inst, tests=[{"test": t, "outcome": "skip"}])
+                st = self.state(d, inst)
+                self.assertEqual(st["execution"], "unchecked")
+                self.assertIn("CE-02, 1", st["why"])
+                self.receipt(d, active, "pass", inst=inst, t="2026-12-05T11:00:00Z", tests=[{"test": t, "outcome": "pass"}])
+                self.assertEqual(self.state(d, inst)["execution"], "current")
+                self.receipt(d, active, "pass", inst=inst, t="2026-12-05T12:00:00Z", tests=[{"test": t, "outcome": "skip"}])
+                self.assertEqual(self.state(d, inst)["execution"], "current")      # a later shared-copy run keeps it
+        with tempfile.TemporaryDirectory() as d:                                   # unrelated instruments: unaffected
+            self.receipt(d, active, "pass")
+            self.assertEqual(self.state(d)["execution"], "current")
+        with tempfile.TemporaryDirectory() as d:                                   # where the companion is: not skipped
+            z = Path(d) / "companion.zip"; z.write_bytes(b"x")
+            old = os.environ.get("CASCADE_BANK_ARCHIVE")
+            os.environ["CASCADE_BANK_ARCHIVE"] = str(z)
+            try:
+                self.assertTrue(W.companion_present())
+            finally:
+                os.environ.pop("CASCADE_BANK_ARCHIVE") if old is None else os.environ.__setitem__("CASCADE_BANK_ARCHIVE", old)
 
     @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
     def test_historical_needs_an_earlier_pass_and_a_declared_pin(self):
@@ -1112,9 +1240,12 @@ class Receipts(unittest.TestCase):
         self.assertTrue(all(inst is None for _, inst, _, _ in r.records), r.records)
 
     def test_receipt_requires_lean(self):
-        p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tests" / "run_tests.py"), "--receipt", "-",
-                            "--only", "history"], capture_output=True, text=True)
-        self.assertEqual(p.returncode, 4, p.stdout[-400:])
+        """Without --lean a receipt is refused, except for a targeted run of python-only instruments (1.8.0: the
+        protected-bank receipt, made where the companion lives, needs no Lean)."""
+        for only in (["--only", "oracle"], ["--only", "history,oracle"], []):
+            p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tests" / "run_tests.py"), "--receipt", "-",
+                                *only], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 4, (only, p.stdout[-400:]))
 
 
 class FoundationSelection(unittest.TestCase):
@@ -1798,28 +1929,46 @@ class CL03Ledger(unittest.TestCase):
             self.assertFalse(bank.status(wd)["chain_ok"])
 
     def test_real_bank_initial_state_unresolved_and_exploratory(self):
-        """Real bank (metadata only): init + import of the supplied partial history; no select, no opening."""
+        """Real bank (metadata only): its initial state, read from the REAL ledger the venue holds (Owner ruling on
+        issue #215, option B; the prior-draw metadata file is no longer needed): the ledger verifies against the
+        companion; before any draw it holds the import of the supplied partial history (23 offered, 23 noted, 80
+        families excluded) and the default unresolved items; an export of it carries no narratives and validates."""
         from cascadelab.bank import portable as P
-        if not (ROOT / "INPUTS" / env.BANK_ARCHIVE_NAME).exists() or not (ROOT / "INPUTS" / "KNOWN_PRIOR_DRAW_METADATA.json").exists():
-            self.skipTest(INAPPLICABLE + "bank companion / prior-draw metadata are protected inputs, withheld by design "
-                          "from shared copies (ledger/README.md); this test needs the real companion")
+        from cascadelab.bank import workflow as W
+        if not W.companion_present():                 # Owner ruling (CE-02, 1): skipped on shared copies only
+            from cascadelab.receipts import PROTECTED_ABSENT
+            self.skipTest(PROTECTED_ABSENT + "this copy doesn't hold the bank companion, a protected input withheld "
+                          "from shared copies (ledger/README.md); the question applies everywhere, so this test needs a "
+                          "passing receipt from where the companion lives (Owner ruling, CE-02)")
+        # Where the companion is held the test runs: a missing REAL ledger or a failed verification is a failure.
+        ledger = W.default_real_ledger()
+        self.assertIsNotNone(ledger, "companion held but no REAL ledger: set CASCADE_BANK_LEDGER or put "
+                                     "CascadeBank_Ledger_REAL_*.json in $CASCADE_HOME/protected/")
+        archive = W.default_archive()
+        v = P.validate_snapshot(ledger, archive=archive)
+        self.assertTrue(v["ok"], v); self.assertEqual(v["kind"], "real")
         with tempfile.TemporaryDirectory() as td:
             wd = Path(td) / "real"
-            bank.init(wd)
-            r = bank.import_history(wd)
-            self.assertEqual((r["offered"], r["usage_notes_added"], r["excluded_families"]), (23, 23, 80))
-            self.assertEqual(bank.import_history(wd)["usage_notes_added"], 0)
-            st = bank.status(wd)
-            self.assertTrue(st["ok"])
-            self.assertEqual([u["item"] for u in st["unresolved"]], [u["item"] for u in bank.UNRESOLVED_DEFAULT])
+            P.restore(ledger, wd, archive=archive)
+            L = json.loads((wd / "LEDGER.json").read_text())
+            ev = L["events"]
+            k = next(i for i, e in enumerate(ev) if e["event"] == "import_history")
+            first = ev[k]
+            # the initial state: nothing drawn, selected or opened before the history import
+            self.assertFalse([e["event"] for e in ev[:k] if e["event"] not in ("init", "migrate", "migrated")],
+                             "events before the history import")
+            self.assertEqual((first["entries_offered"], first["usage_notes_added"], first["exit"]), (23, 23, 0))
+            L0 = dict(L, events=ev[:k + 1])
+            self.assertEqual(len(W.state(L0)["excluded"]), 80)
+            self.assertEqual([u["item"] for u in W.unresolved(L0)], [u["item"] for u in bank.UNRESOLVED_DEFAULT])
             snap = Path(td) / "real.json"
             P.export(wd, snap)
             raw = snap.read_text()
             orig = json.loads((wd / "original" / "cases" / "collection.json").read_text())["cases"]
             self.assertFalse(any(c["original"][:60] in raw for c in orig[:200]))   # no narratives
             self.assertLess(len(raw), 400_000)
-            v = P.validate_snapshot(snap)
-            self.assertTrue(v["ok"]); self.assertEqual(v["kind"], "real")
+            v2 = P.validate_snapshot(snap, archive=archive)
+            self.assertTrue(v2["ok"]); self.assertEqual(v2["kind"], "real")
 
     def test_v1_ledger_migration_keeps_history(self):
         with tempfile.TemporaryDirectory() as td:
@@ -2395,7 +2544,7 @@ class ReceiptResult(unittest.TextTestResult):
 
     def addSkip(self, test, reason):
         from cascadelab.receipts import classify_skip
-        super().addSkip(test, reason); self._rec(test, classify_skip(reason), reason)
+        super().addSkip(test, reason); self._rec(test, classify_skip(reason, test.id()), reason)
 
     def addExpectedFailure(self, test, err):
         super().addExpectedFailure(test, err); self._rec(test, "pass")
@@ -2439,9 +2588,13 @@ if __name__ == "__main__":
     print(f"Foundation: {c['id']} ({c['selected_by']}); archive {c['archive_sha256'][:16]}…")
     print(f"Lean-backed tests: {'ENABLED' if lean_ready() else 'SKIPPED (unperformed) — run with --lean'}")
     if RECEIPT is not None and not LEAN:
-        print("--receipt needs --lean: a receipt records a release-rule verdict, and Lean tests left unperformed "
-              "would make every Lean-backed instrument fail")
-        sys.exit(4)
+        from cascadelab.registry import CAPABILITIES as _C
+        _needs = {c["id"]: c.get("needs") for c in _C}
+        if ONLY is None or any(_needs.get(i) != "python" for i in ONLY):
+            print("--receipt needs --lean: a receipt records a release-rule verdict, and Lean tests left unperformed "
+                  "would make every Lean-backed instrument fail (a targeted run of python-only instruments is the "
+                  "exception, e.g. the protected-bank receipt where the companion lives)")
+            sys.exit(4)
     started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     if ONLY is not None:
         print(f"Instruments: {', '.join(ONLY)} (targeted run)")
@@ -2454,8 +2607,8 @@ if __name__ == "__main__":
     if RECEIPT is not None:
         from cascadelab import receipts
         from cascadelab.registry import CAPABILITIES
-        rc = receipts.build_receipt(r.records, CAPABILITIES, only=ONLY, started=started,
-                                    command="cascadelab selftest --lean" + (" " + " ".join(ONLY) if ONLY else ""))
+        rc = receipts.build_receipt(r.records, CAPABILITIES, only=ONLY, started=started, lean_tests=LEAN,
+                                    command="cascadelab selftest" + (" --lean" if LEAN else "") + (" " + " ".join(ONLY) if ONLY else ""))
         if RECEIPT == "-":
             print(json.dumps(rc, indent=1, ensure_ascii=False))
         else:
