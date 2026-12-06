@@ -329,6 +329,7 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
         raise C.NotFound(f"{name} is not a declaration of {bname} (try search_theorems)")
     info, secs, rec = await _probe(ident, probe_code(quote_name(row["module"])[1:], quote_name(name)))
     _check_coverage(info, row)
+    info.pop("references", None)      # the annotated list is trace_dependencies'; keep this reply compact
     info["package"] = row.get("package")
     info["source"] = excerpt(source_file(ident, row), info.get("line"), info.get("end_line"))
     info["url"] = decl_url(row, ident)
@@ -762,6 +763,7 @@ async def inspect_experimental(workspace, path, source, name):
     if job["exit"] or not report.get("ok"):
         raise C.GatewayError("experimental Lean inspection failed: " + str(report.get("error") or err)[-1800:])
     info = report["declaration"]
+    info.pop("references", None)
     if not info.get("found") or info.get("name") != name or info.get("module") != module:
         raise C.NotFound(f"{name} is not a compiled declaration of {rel} at {source}")
     receipt = {"decl": name, "source": source, "path": rel, "build": meta["build_id"],
