@@ -445,9 +445,9 @@ that anything was tested (freshness comes from receipts).
 - lean_boundary: the compiled terms of the build (`Expr` equality after renaming; `Meta.isDefEq` at default transparency)
 - limits: candidates are same-kind declarations with equal compiled-type hashes, plus named pairs: statements equal only up to unfolding or binder order are found only when named; groups over --max-group are listed, not paired; a statement match says nothing about which proof is better or whether two names mean one concept
 - origin: engineering (deductive-analysis decision sheet B3, 6 Dec 2026); Claude (engineering session); `CascadeLab/cascadelab/directory/duplicates.py@c092254`
-- trust: Each pair is decided in Lean against the compiled build, never by hash: exact = alpha-equal after renaming the declarations' own names and own auxiliaries; verified = `isDefEq` within a heartbeat budget; heuristic = exact only under a renaming the investigator named, reported apart. Tiers are never merged, `undecided` is not `different`, and the Audit controls are reported apart. A duplicate is a lead for mathematical judgment, not a recommendation.
+- trust: Each pair is decided in Lean against the compiled build, never by hash: exact = alpha-equal after renaming every constant under each declaration's own name (its auxiliaries and namespace members), each checked recursively; verified = `isDefEq` within a heartbeat budget; heuristic = exact only under a renaming the investigator named, reported apart. Tiers are never merged, `undecided` is not `different`, and the Audit controls are reported apart. A duplicate is a lead for mathematical judgment, not a recommendation.
 - cites: none (relies on no Cascade module)
-- research: `2026-12-06-owner-s-stated-design-intent-inquiry-is-not-meant`, `2026-12-06-core-and-atom-semantics-parallel-metatheory`
+- research: `2026-12-06-lawsbelow-equals-callsbelow`, `2026-12-06-core-and-atom-semantics-parallel-metatheory`
 
 ## [audit] Inheritance traces (identity, not truth) (CL-03)
 - id: `trace`

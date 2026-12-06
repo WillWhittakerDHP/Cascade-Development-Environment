@@ -24,18 +24,38 @@
   `different` included. Groups larger than `--max-group` are listed, not paired. `--named-only` skips the candidate
   search, and `--markdown` prints the report. Exit 2 when a named declaration is missing. A Prop-valued `opaque` is
   compared by statement, as a theorem is.
-- **Tests** (`DirPositionDuplicates`):
-  - without Lean: the statuses on a made-up import graph (with the rule scripts replaced), and the tiers, groups,
-    large-group listing and Markdown on made-up reports;
-  - with Lean, bound to 1.0.1, a full answer for position: Run C's law-supply question
-    (`Organization.Atoms.admissible_iff` from `Inquiry.Revision`: importable, no rule broken, no book move), the
-    adverse control (`witnessSpecBy_join` from `Cascade.Standin.Presence`: downstream, circular, R6 named), and two
-    declaration-order cases;
-  - with Lean, bound to 1.0.1, a full answer for duplicates on seven named pairs: exact with identical proofs, an exact
-    definition, a defeq pair, the fsem/fsemA pair under its renaming (different), a related-but-different adverse
-    pair, the Audit control (exact statements, different proofs) and a missing name.
-
-  Targeted run on the server's 1.0.1 build, `dir` included: 13 tests, 32 s.
+- **Tests** (`DirPositionDuplicates`, 7 tests, 24 s on the server):
+  - without Lean:
+    - statuses on a made-up import graph, with the rule scripts replaced, including a failing script reported as
+      unchecked;
+    - tiers, groups, large-group listing and Markdown on made-up reports;
+  - with Lean, bound to 1.0.1:
+    - a full answer for position: Run C's law-supply question (`Organization.Atoms.admissible_iff` from
+      `Inquiry.Revision`: importable, no rule broken, no book move); the adverse control (`witnessSpecBy_join` from
+      `Cascade.Standin.Presence`: downstream, circular, R6 named); and two declaration-order cases;
+    - a full answer for duplicates on seven named pairs: exact with identical proofs; an exact definition; a defeq
+      pair; the fsem/fsemA pair under its renaming (different); a related-but-different adverse pair; the Audit
+      control (exact statements, different proofs); and a missing name;
+    - tier 3's positive path: `InputA.candOf_addCandidate_sup` and `Inquiry.candOf_addCandidate_sup` are `renamed`
+      under the three renamings that identify `InputA` with `Input`, and `different` with one renaming short;
+  - with Lean: an exhausted budget gives `undecided`, not a crash, and `--budget 0` is refused (Lean reads 0 as no
+    limit).
+- **Archivist promotion review (PROCEDURE §3a): promoted**, with these changes made before merge:
+  - **Exhausted budget.** `defeq` uses `tryCatchRuntimeEx`: `try` re-throws runtime exceptions, so an exhausted
+    budget had aborted the whole run. The old form was confirmed to crash in the 1.0.1 build.
+  - **Failed rule scripts.** A rule script that fails, or classifies no module, makes the question `checked: false`
+    ("unchecked, not passed") for the baseline and the modified graph alike. Before, it could read as a pass or put
+    the crash under `rules_broken`.
+  - **Violation counts.** `check_imports.py` lists at most 200 violations, so position reports `violations_total`
+    before and after, and `truncated`.
+  - **Book tags.** `target_book` and `from_book` are renamed `*_book_tag`: they are `modules.toml` tags, not the
+    computed partition that `book_moves` compares.
+  - **Renaming wording.** The tier-1 wording now says that every constant under each declaration's name is
+    renamed, its auxiliaries and namespace members alike, and that each is checked recursively.
+  - **New count.** Unnamed statement candidates that differ are counted (`same_type_hash_only_statements`).
+  - **Research link.** `dir-duplicates` now cites `2026-12-06-lawsbelow-equals-callsbelow`, in place of the Owner's
+    design-intent note.
+  - **Tier 3 test.** The positive-path test above was added.
 - **Evidence beyond the fixture:** the whole 1.0.1 library in 61 s, giving:
   - 6,639 candidate pairs from 573 groups;
   - 16 exact statement groups, 38 exact definition groups and 15 verified groups;

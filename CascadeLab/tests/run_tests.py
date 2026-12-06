@@ -1026,7 +1026,8 @@ class DirPositionDuplicates(unittest.TestCase):
 
     @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
     def test_duplicates_exhausted_budget_is_undecided_not_a_crash(self):
-        """Running out of heartbeats is a runtime exception that `try` re-throws (archivist review of 1.10.0)."""
+        """Exhausting the budget raises a runtime exception (here maximum recursion depth; elsewhere heartbeats), which
+        `try … catch` re-throws: before the archivist's review of 1.10.0 it aborted the whole Lean run and the report."""
         from cascadelab.directory import duplicates as dup, query as q
         ix = dup._native(q.open_indexes(None, False))
         src = ("def labBudgetA : Nat := (List.replicate 20000 0).length\n"

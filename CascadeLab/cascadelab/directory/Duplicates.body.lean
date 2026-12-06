@@ -69,7 +69,8 @@ def defeq (a b : Name) (stmt : Bool) (budget : Nat) : TermElabM (Option Bool) :=
   let some cb := env.find? b | return none
   if ca.levelParams.length != cb.levelParams.length then return some false
   let us := ca.levelParams.map Level.param
-  -- `tryCatchRuntimeEx`, not `try`: running out of heartbeats is a runtime exception, which `try` re-throws
+  -- `tryCatchRuntimeEx`, not `try`: exhausting heartbeats or recursion depth is a runtime exception, which `try`
+  -- re-throws (it aborted the whole run before the archivist's review of 1.10.0)
   tryCatchRuntimeEx
     (withCurrHeartbeats <| withOptions (fun o => maxHeartbeats.set o budget) <| withTransparency .default do
       let r ← if stmt then isDefEq (ca.instantiateTypeLevelParams us) (cb.instantiateTypeLevelParams us)
