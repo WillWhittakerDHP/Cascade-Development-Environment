@@ -1,11 +1,11 @@
 {
  "schema": "CASCADELAB-CONTRACT-REVIEW-1",
- "lab": "CascadeLab-1.7.0",
+ "lab": "CascadeLab-1.7.2",
  "old": "1.0.0+lean4.35.0",
  "new": "1.0.1+lean4.36.0",
  "old_foundation": "N-r2",
  "new_foundation": "1.0.1",
- "created_at": "2026-12-05T23:02:17Z",
+ "created_at": "2026-12-06T00:15:45Z",
  "rule": "a flag is cleared only by a recorded judgment (meaning-unchanged or contract-updated); a passing self-test never clears it",
  "instruments": {
   "ask": {
@@ -116,6 +116,17 @@
    "cone_size": 67,
    "advisory_cone_modules_changed": []
   },
+  "observability": {
+   "state": "review needed",
+   "changed_modules": [
+    "LEAN/Cascade/Sufficiency.lean"
+   ],
+   "changed_declarations": [],
+   "vanished": [],
+   "cone_type_changes": [],
+   "cone_size": 0,
+   "advisory_cone_modules_changed": []
+  },
   "nchecks": {
    "state": "review needed",
    "changed_modules": [
@@ -137,5 +148,24 @@
    "advisory_cone_modules_changed": []
   }
  },
- "clearances": {}
+ "clearances": {
+  "observability": {
+   "judgment": "meaning-unchanged",
+   "reason": "LEAN/Cascade/Sufficiency.lean differs between N-r2 and 1.0.1 by one proof line (line 174: rw [field_view (Γ := restrict Γ e) …], an explicit implicit argument in a tactic proof). The cited declarations Cascade.Observation.Resolves, resolves_iff_factor and Cascade.Sufficiency.SuffOn have unchanged typeHashes and no cone type change; the archivist confirmed Resolves and SuffOn are textually identical in 1.0.0 and 1.0.1 (inspect_definition).",
+   "by": "CE-02 engineer (lead), with the archivist's check of Resolves/SuffOn (return 001-archivist-1-ce02-archivist-instruments-001)",
+   "at": "2026-12-06T00:17:56Z"
+  },
+  "relational-enum": {
+   "judgment": "meaning-unchanged",
+   "reason": "LEAN/Cascade/Language/Basic.lean differs between N-r2 and 1.0.1 only in line 182: Question.field became noncomputable (Owner ruling, 4 Dec 2026); its body is identical. The enumeration transcribes sat, Question.answer, Question.verdict and Listed.family, whose typeHashes are unchanged, and no declaration in its cone changed type.",
+   "by": "CE-02 engineer (lead)",
+   "at": "2026-12-06T00:17:57Z"
+  },
+  "nchecks": {
+   "judgment": "contract-updated",
+   "reason": "NATIVE/README.md in 1.0.1 adds tests/CtorIdxGenuine.lean and six controls/CtorIdx*.lean; nchecks ran a list hard-coded from N and skipped them. CascadeLab 1.7.3 reads the tests and controls from the foundation's README (NChecksLists), so the instrument now runs what the 1.0.1 README runs.",
+   "by": "CE-02 engineer (lead)",
+   "at": "2026-12-06T00:17:57Z"
+  }
+ }
 }

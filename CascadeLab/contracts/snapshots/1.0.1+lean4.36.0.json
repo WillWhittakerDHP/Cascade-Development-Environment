@@ -1,9 +1,9 @@
 {
  "schema": "CASCADELAB-CONTRACT-SNAPSHOT-1",
- "lab": "CascadeLab-1.7.0",
+ "lab": "CascadeLab-1.7.2",
  "build": "1.0.1+lean4.36.0",
  "foundation": "1.0.1",
- "created_at": "2026-12-05T22:58:07Z",
+ "created_at": "2026-12-06T00:12:57Z",
  "modules": {
   "BENCH/Bench.lean": "b12b50773573004d2f6293205a5d8be1bfd0b08a0a7e54c4054c3df12eafc377",
   "BENCH/Bench2.lean": "07297e98ff7edf04355ffe2647df171586d91e92f31ab90596bc842506fb80ad",
@@ -386,6 +386,23 @@
   "tools/gen_docs.py": "2ea4b5d02cb03492d81a681e4dfa7ced54da55e7d07934de7b25a4b490a17ae0"
  },
  "declarations": {
+  "Cascade.Sufficiency.SuffOn": {
+   "typeHash": "1224938575",
+   "module": "Cascade.Sufficiency",
+   "refs": []
+  },
+  "Cascade.Observation.resolves_iff_factor": {
+   "typeHash": "141313609",
+   "module": "Cascade.Observation",
+   "refs": [
+    "Cascade.Observation.Resolves"
+   ]
+  },
+  "Cascade.Observation.Resolves": {
+   "typeHash": "1366234194",
+   "module": "Cascade.Observation",
+   "refs": []
+  },
   "Cascade.Language.not_sat_rel_of_none": {
    "typeHash": "3675043020",
    "module": "Cascade.Language.Basic",
@@ -83898,6 +83915,17 @@
     "Cascade.Language.Question.verdict",
     "Cascade.Language.Listed.family",
     "Cascade.Language.not_sat_rel_of_none"
+   ]
+  },
+  "observability": {
+   "modules": [
+    "LEAN/Cascade/Observation.lean",
+    "LEAN/Cascade/Sufficiency.lean"
+   ],
+   "declarations": [
+    "Cascade.Observation.Resolves",
+    "Cascade.Observation.resolves_iff_factor",
+    "Cascade.Sufficiency.SuffOn"
    ]
   },
   "nchecks": {

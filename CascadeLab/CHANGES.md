@@ -1,5 +1,29 @@
 # CascadeLab changes
 
+## 1.7.3 — `nchecks` follows the foundation's README (2026-12-05; CE-02, found by contract review)
+
+The first real contract review (1.0.0 → 1.0.1) flagged `nchecks` because `NATIVE/README.md` changed. The change
+mattered: 1.0.1's README added `tests/CtorIdxGenuine.lean` and six `controls/CtorIdx*.lean` (Lean's generated
+constructor-index pairs and their lookalikes), and `nchecks` ran a list hard-coded from original N, so it silently
+skipped all seven. It now reads the test files and the control loop from the selected foundation's README, refuses
+if it can't find them, and keeps `tests/DocExamples.lean` as an explicit Lab addition. On N and N-r2 the lists are
+unchanged. Also fixed: on the research server, `check_docs`/`check_order` ran from the mounted build's parent,
+where `tools/` doesn't exist, so they failed instantly and their two must-fail plants passed vacuously; they now run
+from the scratch `NATIVE/`, and a missing tool script is a failure, never a rejected control. Recorded as `contract-updated` in `contracts/1.0.0+lean4.35.0__1.0.1+lean4.36.0.json`. Test:
+`NChecksLists`.
+
+## 1.7.2 — the archivist's custodial repairs to `observability` (2026-12-05; commission CE-02 step 4)
+
+Index only, from the archivist's promotion review (CE-02 return `001-archivist-1-ce02-archivist-instruments-001`):
+- `files` now names all five fixture pairs, so editing any of them makes the instrument `unchecked` (before, only one
+  pair was inside its tested digest).
+- `trust` no longer overclaims: the experimental Lean (B3-A06, B3-A09, on 1.0.0) proves the kernel criterion, the
+  stabilization the invariant route stops on and the sufficiency of horizon n, not the PBH state criterion over
+  the algebraic closure (standard, argued) and none of the computations.
+- `cites` names what reading an answer as Cascade's `Resolves`/`SuffOn` goes through (`Cascade.Observation.Resolves`,
+  `resolves_iff_factor`, `Cascade.Sufficiency.SuffOn`, and their modules), so its contract state means something.
+- `origin` credits each part to who made it; `research` adds the records behind its limits.
+
 ## 1.7.1 — full-answer fixtures for `oracle` (2026-12-05; commission CE-02 step 7)
 
 Fixtures only; no code change. `tests/fixtures/oracle/`: the Book I demo (five polar questions) and a `which`
