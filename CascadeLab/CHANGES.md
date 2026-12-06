@@ -1,5 +1,39 @@
 # CascadeLab changes
 
+## 1.8.0 — the Owner's CE-02 follow-up rulings (2026-12-06; commission CE-02)
+
+- **Ruling 1: the protected-bank test.** `CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory`
+  may be recorded as Skip only on a copy that doesn't hold the bank companion. Its grounds are not inapplicability
+  (the question applies everywhere) but that this venue doesn't hold the protected input, so it skips with its own
+  prefix, `PROTECTED INPUT ABSENT:`, which receipts honour only for the tests in `receipts.PROTECTED_TESTS`. "Holds
+  the companion" now means wherever the bank code looks (`$CASCADE_BANK_ARCHIVE`, `$CASCADE_HOME/protected/`, the
+  Lab's `INPUTS/`), not `INPUTS/` alone. Where the companion is held the test runs, and missing prior-draw metadata
+  (now also found through `$CASCADE_BANK_METADATA` and `protected/`) or a digest mismatch is a failure.
+  `freshness` reports `bank-portable` and `bank-roles` as `current` only when a receipt for their exact source shows
+  that test **passing**, and their `trust` sentences say the test is unverified until then. Receipts record
+  `environment.protected_inputs.bank_companion_present`. A targeted receipt of python-only instruments no longer
+  needs `--lean`, so the venue that holds the companion (the research server's bank: `cascade-admin
+  lab-protected-receipt`) can make one. Tests: `Receipts.test_protected_bank_test_needs_a_pass_where_the_companion_lives`,
+  `Receipts.test_skip_grounds_and_combination`, `Receipts.test_receipt_requires_lean`.
+- **Ruling 2: `nchecks` is required in CI's release tier**, where the scratch tree is built, and not on the research
+  server. `scripts/cascade-verify.sh release` exports `CASCADE_VERIFY_TIER=release`, and the README checks run inside
+  the receipted `selftest --lean` as `NChecksRelease`, replacing the unreceipted `native_readme_checks` step;
+  `cascade-release-verify.yml` now prints the receipt. Everywhere else the entry is Skip with the grounds "required
+  only in CI's release tier" (index field `required_in: ci-release`). If a run outside that tier is attempted with
+  the tier set, its incomplete checks fail.
+- **Ruling 3: the approved follow-ups.**
+  - `observability` gives a **failing-side certificate** whenever it answers *no*: a vector of its reported
+    unobservable basis, scaled to integers, with O·v = 0 through the horizon and F·v ≠ 0 (or v ≠ 0 for the state
+    question), checked exactly before it is returned. The five fixtures' expected answers gained only this field
+    (hand-checked: the Jordan target's v = (0,1,0), basis vector 1, reads 0 at every step and has target 1). The
+    300-system test checks every certificate independently.
+  - The `validate_spec` question for `fuzz_rel.py` is answered in `docs/critic_scripts/README.md`.
+  - (Server) `source_read`/`source_list` serve commission and recovery `.py` files to the archivist.
+- **Ruling 4 notes.** `ask`, `book1-diff`, `book1-fuzz` and `relational` now say in `lean_boundary` that 1.0.1's
+  compiled code runs Lean 4.36's `T.ctorIdx` `implemented_by` an unsafe `T.ctorIdx._impl`. No instrument text
+  asserts an axiom set for the seven cone theorems, so nothing needed changing for the axiom footprint. The
+  clearances themselves are data, in `contracts/`.
+
 ## 1.7.3 — `nchecks` follows the foundation's README (2026-12-05; CE-02, found by contract review)
 
 The first real contract review (1.0.0 → 1.0.1) flagged `nchecks` because `NATIVE/README.md` changed. The change
