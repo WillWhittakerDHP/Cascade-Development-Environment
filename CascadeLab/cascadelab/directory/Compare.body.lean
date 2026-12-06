@@ -209,18 +209,17 @@ def compareOne (rev : Std.HashMap Name (Array Name)) (scanned : Nat) (orig cand 
       ("would_newly_gain", toJson ((newly.toList.map fun (a, k) => Json.mkObj [("axiom", jstr a.toString), ("declarations", toJson k)])))]),
     ("compiler", compiler), ("csimp_lemmas_mentioning_original", jn csimp)]
 
-open CascadeLabCompare in
 /-- Reads `$CASCADELAB_JOBS` (one JSON object per line: `original`, `candidate`, optional `equiv`) and writes one JSON
 object per job to `$CASCADELAB_OUT`, in order. The reverse-reference map is built once. -/
 elab "#cascadelab_compare" : command => do
   let getv (k : String) : IO String := return ((← IO.getEnv k).getD "")
   let budget := (← getv "CASCADELAB_BUDGET").toNat?.getD 400000
   let downLimit := (← getv "CASCADELAB_DOWN_LIMIT").toNat?.getD 400
-  let (rev, scanned) := revMap (← getEnv)
+  let (rev, scanned) := CascadeLabCompare.revMap (← getEnv)
   let h ← IO.FS.Handle.mk (← getv "CASCADELAB_OUT") IO.FS.Mode.write
   for line in (← IO.FS.lines (← getv "CASCADELAB_JOBS")) do
     if line.all Char.isWhitespace then continue
     let j ← IO.ofExcept (Json.parse line)
     let g (k : String) : String := (j.getObjValAs? String k).toOption.getD ""
-    h.putStrLn (← compareOne rev scanned (g "original").toName (g "candidate").toName (g "equiv") budget downLimit).compress
+    h.putStrLn (← CascadeLabCompare.compareOne rev scanned (g "original").toName (g "candidate").toName (g "equiv") budget downLimit).compress
   h.flush
