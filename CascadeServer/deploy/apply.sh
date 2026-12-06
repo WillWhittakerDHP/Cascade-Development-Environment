@@ -37,14 +37,20 @@ flock -n 9 || { echo "refused: another deploy or an e2e run holds the deploy loc
 
 src=${CASCADE_DEPLOY_SRC:-/opt/cascade/src}
 [ -n "${CASCADE_DEPLOY_SRC:-}" ] || git config --system --get-all safe.directory | grep -qx "$src" || git config --system --add safe.directory "$src"
-# The deployment checkout is also the store `source_read`/`source_list` read pinned commits from, and the gateway
-# never fetches lazily. A partial clone (blob:none) holds every branch's commits but not their files, so a pinned
-# file on any branch other than the deployed one was "unavailable" (RR-12 report, item 3). Convert once to a full
-# clone; the repository is small (about 40 MB).
-if [ -n "$(git -C "$src" config --get remote.origin.partialclonefilter || true)" ]; then
-  git -C "$src" config --unset remote.origin.partialclonefilter
-  git -C "$src" config --unset remote.origin.promisor || true
-  git -C "$src" fetch -q --refetch origin "+refs/heads/*:refs/remotes/origin/*"
+# `source_read`/`source_list` read pinned commits first from a full mirror, $CASCADE_ROOT/shared/mirror/repo.git
+# (gateway core.MIRROR), then from this checkout. The checkout is a partial clone (blob:none) and the gateway never
+# fetches lazily, so without the mirror a file pinned on another branch (lab/rr*, recovery*/*, research/*) was
+# "unavailable" (RR-12 report, item 3). The mirror is kept here, full and read-only to the gateway; it is small.
+# (Converting the checkout itself with `fetch --refetch` left objects missing and broke repack: don't.)
+mirror="${CASCADE_ROOT:-/srv/cascade}/shared/mirror/repo.git"
+if [ -z "${CASCADE_DEPLOY_SRC:-}" ]; then
+  git config --system --get-all safe.directory | grep -qx "$mirror" || git config --system --add safe.directory "$mirror"
+  if [ -d "$mirror" ]; then
+    git -C "$mirror" fetch -q --prune origin || echo "[apply] warning: source mirror fetch failed (source_read may miss new branches)" >&2
+  else
+    git clone -q --mirror "$(git -C "$src" config --get remote.origin.url)" "$mirror" \
+      || { rm -rf "$mirror"; echo "[apply] warning: source mirror clone failed" >&2; }
+  fi
 fi
 git -C "$src" fetch -q origin "+refs/heads/*:refs/remotes/origin/*"
 sha=$(git -C "$src" rev-parse --verify "$commit^{commit}")
