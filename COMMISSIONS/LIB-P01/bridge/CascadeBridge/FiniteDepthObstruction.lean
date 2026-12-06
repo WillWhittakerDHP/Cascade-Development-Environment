@@ -32,8 +32,9 @@ Book I §6.2) and the companion
 **Exactness** (CE-03 critic-4, moved here by CE-04).  `exists_omegaCoarse_P_iff_no_pair`: for every
 system `T` and partition `p`, some language in (S) has (P) **iff** every pair kept together by all
 finite stages is bisimilar; the same holds for the finite-depth subclass
-(`exists_finiteDepth_P_iff_no_pair`), and `depthLanguage` is the witness.  `completeGraph_witness`:
-the complete graph on `ℕ` is not image-finite, yet a finite-depth language on it has (P).
+(`exists_finiteDepth_P_iff_no_pair`), and `depthLanguage` is a witness whenever one exists
+(`depthLanguage_witness`).  `completeGraph_witness`: the complete graph on `ℕ` with loops is not
+image-finite, yet a finite-depth language on it has (P).
 `finiteDepth_strict_on_counter`: on `Counter.CT` the class `FiniteDepth` is strictly smaller than
 `OmegaCoarse` (the one-question language "is this state `inf`?").
 -/
@@ -154,6 +155,13 @@ theorem exists_omegaCoarse_P_iff_no_pair (T : LTS M L) (p : Setoid M) :
     exact ⟨ℕ, Set M, depthLanguage T p,
       finiteDepth_omegaCoarse T p _ (depthLanguage_finiteDepth T p), depth_P_of_no_pair T p h⟩
 
+/-- **The depth language is a witness whenever one exists**: if some language in (S) has (P), the
+depth language (which is finite-depth) has (P). -/
+theorem depthLanguage_witness (T : LTS M L) (p : Setoid M)
+    (h : ∃ (ι α : Type) (obs : ι → M → α), OmegaCoarse T p obs ∧ AgreeIsBisimilarity T p obs) :
+    AgreeIsBisimilarity T p (depthLanguage T p) :=
+  depth_P_of_no_pair T p ((exists_omegaCoarse_P_iff_no_pair T p).1 h)
+
 /-- The same characterization for the finite-depth subclass: it attains (P) exactly when (S) does. -/
 theorem exists_finiteDepth_P_iff_no_pair (T : LTS M L) (p : Setoid M) :
     (∃ (ι α : Type) (obs : ι → M → α), FiniteDepth T p obs ∧ AgreeIsBisimilarity T p obs) ↔
@@ -171,7 +179,8 @@ theorem counter_has_pair :
   fun h => Counter.s_t_not_bisimilar
     (h _ _ ((omegaApprox_iff _ _ _ _).2 Counter.s_t_every_stage))
 
-/-- The complete graph on `ℕ` with one label. -/
+/-- The complete graph on `ℕ` with loops and one label: every state steps to every state, itself
+included. -/
 def completeGraph : LTS ℕ Unit := ⟨fun _ _ _ => True⟩
 
 theorem completeGraph_not_imageFinite : ¬ ImageFinite completeGraph := by
