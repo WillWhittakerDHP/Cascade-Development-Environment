@@ -521,11 +521,31 @@ def cmd_dir(a):
         if a.action == "assemblies":
             _p(json.loads((build.directory_root() / "ASSEMBLIES.json").read_text())); return 0
         ixs = q.open_indexes(a.index, a.allow_stale)
+        if a.action == "duplicates":
+            from .directory import duplicates as dup
+            r = dup.report(ixs, a.pair, a.rename, a.budget, a.max_group, a.named_only)
+            if a.markdown:
+                print(dup.markdown(r), end="")
+            else:
+                _p(r)
+            return 2 if any(p["verdict"] == "missing" for p in r["named_pairs"]) else 0
         if not a.term:
             raise SystemExit("this action needs a TERM/NAME")
         if a.action == "find":
             r = q.find(a.term, ixs, a.kind, a.module, a.limit, tuple(a.fields.split(",")), a.include_aux)
+            if a.from_module:
+                from .directory import position as pos
+                for h in r["hits"]:
+                    p = pos.position(h["name"], a.from_module, ixs)
+                    h["position"] = {k: p.get(k) for k in ("status", "facts", "if_imported")}
+                r["position_note"] = pos.NOTE
             _p(r); return 0
+        if a.action == "position":
+            from .directory import position as pos
+            if not a.from_module:
+                raise SystemExit("position needs --from MODULE")
+            r = pos.position(a.term, a.from_module, ixs, a.at)
+            _p(r); return 4 if r.get("status") == "not found" else 0
         r = {"show": lambda: q.show(a.term, ixs, a.source_lines), "module": lambda: q.module(a.term, ixs, a.limit, a.include_aux), "same-type": lambda: q.same_type(a.term, ixs, a.limit),
              "uses": lambda: q.uses(a.term, ixs, a.limit, not a.all_refs), "used-by": lambda: q.used_by(a.term, ixs, a.limit),
              "cites": lambda: q.cites(a.term, ixs, a.limit)}[a.action]()
@@ -687,9 +707,9 @@ def main(argv=None):
     s.add_argument("--handoff", action="store_true", help="export: MOVE authority (this WD becomes read-only)")
     s.add_argument("--cases", type=int, default=16, help="init-synthetic: number of synthetic cases (2 per family)")
     s.set_defaults(f=cmd_bank)
-    s = sp.add_parser("dir", help="source-bound directory of earlier mathematics: build|check|find|show|module|uses|used-by|cites|assemblies")
+    s = sp.add_parser("dir", help="source-bound directory of earlier mathematics: build|check|find|show|module|uses|used-by|cites|assemblies|position|duplicates")
     s.add_argument("action", choices=["build", "check", "find", "show", "module", "uses", "used-by", "cites", "same-type",
-                                      "passage", "assemblies"])
+                                      "passage", "assemblies", "position", "duplicates"])
     s.add_argument("term", nargs="?"); s.add_argument("--index", action="append", help="index directory (repeatable; default: the selected foundation + registered later assemblies built on it)")
     s.add_argument("--allow-stale", action="store_true", help="label hits STALE instead of refusing")
     s.add_argument("--limit", type=int, default=10); s.add_argument("--kind"); s.add_argument("--module")
@@ -697,6 +717,14 @@ def main(argv=None):
     s.add_argument("--all-refs", action="store_true", help="uses: include Lean/Mathlib constants")
     s.add_argument("--include-aux", action="store_true", help="find/module: also generated auxiliaries (.eq_1, match_…)")
     s.add_argument("--find", help="passage: list line numbers containing this text")
+    s.add_argument("--from", dest="from_module", help="position (and find): the module a result would be used from")
+    s.add_argument("--at", help="position: the declaration of --from at which it would be used (later declarations flagged)")
+    s.add_argument("--pair", nargs=2, action="append", default=[], metavar=("A", "B"), help="duplicates: also decide this named pair")
+    s.add_argument("--rename", action="append", default=[], metavar="A=B", help="duplicates: a renaming tried on every named pair (tier 3); repeat for several")
+    s.add_argument("--budget", type=int, default=200000, help="duplicates: heartbeats per definitional-equality check")
+    s.add_argument("--max-group", type=int, default=40, help="duplicates: larger same-type groups are listed, not paired")
+    s.add_argument("--markdown", action="store_true", help="duplicates: print the report as Markdown")
+    s.add_argument("--named-only", action="store_true", help="duplicates: decide only the --pair pairs (no candidate search)")
     s.add_argument("--deep", action="store_true", help="check: regenerate the foundation index in a scratch dir and compare (≈2 min)")
     s.add_argument("--n-root"); s.add_argument("--out"); s.add_argument("--force", action="store_true")
     s.add_argument("--assembly", help="build: a LATER assembly id (default: the selected foundation's own index)"); s.add_argument("--status", default="provisional", choices=["provisional", "canonical"])

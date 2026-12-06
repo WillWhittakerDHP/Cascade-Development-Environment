@@ -149,7 +149,7 @@ async def check(principal: C.Principal, ws: str, targets: list[str] | None = Non
 
 
 def publish(principal: C.Principal, ws: str, message: str) -> dict:
-    C.require(principal, "lean")
+    C.require(principal, "release")      # pushing to Cascade is its own grant (Owner, 6 Dec 2026), not `lean`
     m = _release_ws(ws)
     if not BRANCH_RE.match(m["branch"]):
         raise C.Forbidden("release workspaces push only candidate/* and port/* branches")
