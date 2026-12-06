@@ -44,7 +44,7 @@ TEST = os.environ.get("CASCADE_OPS_TEST") == "1"          # unit tests: no root,
 
 COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
 STEP_RE = re.compile(r"^[2-7][0-9]$")                       # 00 and 10 (admin access, SSH hardening) stay manual
-E2E_STEPS = ("auth", "commission", "ws", "check", "snippet", "probe", "beam", "lab", "decl", "bank", "research",
+E2E_STEPS = ("auth", "commission", "ws", "check", "snippet", "probe", "beam", "lab", "decl", "deps", "bank", "research",
              "concurrency", "cleanup")
 BY_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
 OP_RE = re.compile(r"^(deploy|e2e|backup|native)-\d{8}T\d{6}Z-[0-9a-f]{6}$")

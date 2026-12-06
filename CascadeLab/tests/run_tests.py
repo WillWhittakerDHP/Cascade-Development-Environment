@@ -896,6 +896,148 @@ class RelationalFuzz(unittest.TestCase):
                 self.assertEqual([b["seed"] for b in out["bad"]], [seed])
 
 
+BOUND_101 = (INAPPLICABLE + "1.0.1-bound fixture (names 1.0.1's declarations); applies only with Cascade 1.0.1 selected")
+
+
+class DirPositionDuplicates(unittest.TestCase):
+    """dir position (B2) and dir duplicates (B3), CascadeLab 1.10.0: the logic without Lean on made-up indexes; full
+    answers and adverse controls on Cascade 1.0.1 with Lean."""
+    FIXD = ROOT / "tests" / "fixtures" / "dir_b2_b3"
+
+    class _Ix:
+        def __init__(self, decls, modules, native=True, id="toy"):
+            self.decls, self.modules, self.native, self.id = decls, modules, native, id
+
+    def toy(self):
+        mods = {"A": {"imports": [], "layer": "theory"}, "B": {"imports": ["A"], "layer": "theory"},
+                "C": {"imports": ["B"], "layer": "technical"}, "D": {"imports": [], "layer": "technical"}}
+        decls = {"A.x": {"name": "A.x", "module": "A", "line": 3}, "C.y": {"name": "C.y", "module": "C", "line": 9},
+                 "C.z": {"name": "C.z", "module": "C", "line": 4},
+                 "_private.D.0.D.p": {"name": "_private.D.0.D.p", "module": "D", "line": 2}}
+        return self._Ix(decls, mods)
+
+    def test_position_statuses_without_lean(self):
+        from cascadelab.directory import position as pos
+        calls = []
+
+        def fake_rules(g):
+            calls.append(g)
+            if "BROKEN" in g:
+                raise pos.RulesUnchecked("book_partition.py exit 1")
+            v = ["R6 cycle"] if any("C" in g.get(m, []) for m in ("A", "B")) else []
+            return v, len(v), {m: "combined" for m in g}
+        old = pos._run_rules
+        pos._run_rules, ixs = fake_rules, [self.toy()]
+        pos._baseline.cache_clear()
+        try:
+            self.assertEqual(pos.position("A.x", "C", ixs)["status"], ["available"])
+            self.assertFalse(pos.position("A.x", "C", ixs)["if_imported"]["checked"])     # nothing to add
+            self.assertEqual(pos.position("A.x", "D", ixs)["status"], ["importable"])
+            down = pos.position("C.y", "A", ixs)
+            self.assertEqual(down["status"], ["downstream", "circular", "boundary"])
+            self.assertEqual(down["if_imported"]["rules_broken"], ["R6 cycle"])
+            self.assertIn("would close a cycle", down["facts"][0])
+            self.assertIn("later-in-module", pos.position("C.y", "C", ixs, at="C.z")["status"])
+            self.assertNotIn("later-in-module", pos.position("C.z", "C", ixs, at="C.y")["status"])
+            self.assertIn("private", pos.position("_private.D.0.D.p", "A", ixs)["status"])
+            self.assertEqual(pos.position("Nope", "A", ixs)["status"], "not found")
+            self.assertEqual(pos.position("A.x", "Nope", ixs)["status"], "not found")
+            self.assertEqual(down["if_imported"]["violations_total"], {"before": 0, "after": 1})
+            bad = self.toy()
+            bad.modules["BROKEN"] = {"imports": []}
+            r = pos.position("A.x", "D", [bad])                        # a failing rule script: unchecked, not passed
+            self.assertEqual((r["status"], r["if_imported"]["checked"]), (["importable"], False))
+            self.assertIn("unchecked, not passed", r["if_imported"]["why"])
+        finally:
+            pos._run_rules = old
+            pos._baseline.cache_clear()
+
+    def test_duplicates_tiers_and_markdown_without_lean(self):
+        from cascadelab.directory import duplicates as dup
+        self.assertEqual(sorted(map(sorted, dup._components([("a", "b"), ("b", "c"), ("x", "y")]))),
+                         [["a", "b", "c"], ["x", "y"]])
+        self.assertEqual(dup._mode({"kind": "opaque", "prop": True}), "statement")
+        self.assertEqual(dup._mode({"kind": "def", "prop": False}), "definition")
+        ix = self._Ix({n: {"name": n, "kind": "def", "prop": False, "typeHash": "h", "module": "M"} for n in "pqr"},
+                      {"M": {}})
+        pairs, stats = dup.candidates(ix, max_group=2)                                  # a group of 3 > 2: listed
+        self.assertEqual((pairs, stats["skipped_large_groups"][0]["size"]), ([], 3))
+        self.assertEqual(len(dup.candidates(ix, max_group=3)[0]), 3)
+        r = {"assembly": "toy", "source": {"foundation": "toy"}, "candidates": {"pairs": 1, "groups": 0,
+             "skipped_large_groups": []}, "note": dup.NOTE,
+             "tier1_exact": {"statement_groups": [{"declarations": ["a", "b"], "modules": ["M"], "books": ["None"]}],
+                             "definition_groups": [], "pairs": [{"a": "a", "b": "b", "mode": "statement",
+                                                                  "same_proof": False}]},
+             "tier2_verified": [], "tier2_groups": [], "tier3_heuristic": [], "controls": [], "undecided": [],
+             "missing": [], "same_signature_only_definitions": 0, "limits": [],
+             "named_pairs": [{"a": "u", "b": "v", "mode": "statement", "verdict": "different",
+                              "rename_tried": [["F", "G"]]}]}
+        md = dup.markdown(r)
+        self.assertIn("`u` / `v` (statement): different; renaming tried: F=G", md)
+        self.assertNotIn("books: None", md)
+        self.assertNotIn("identical proofs", md)
+
+    @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+    @unittest.skipUnless(FID == "1.0.1", BOUND_101)
+    def test_position_full_answers_on_1_0_1(self):
+        from cascadelab.directory import position as pos, query as q
+        ixs = q.open_indexes(None, False)
+        for c in json.loads((self.FIXD / "position_1.0.1.expected.json").read_text())["cases"]:
+            with self.subTest(target=c["target"], from_=c["from"]):
+                r = pos.position(c["target"], c["from"], ixs, c["at"])
+                if "expect" in c:
+                    got = {k: v for k, v in r.items() if k not in ("note", "target", "from")}
+                    self.assertEqual(got, c["expect"])
+                else:
+                    self.assertEqual(r["status"], c["expect_status"])
+
+    @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+    @unittest.skipUnless(FID == "1.0.1", BOUND_101)
+    def test_duplicates_full_answer_on_named_pairs_1_0_1(self):
+        from cascadelab.directory import duplicates as dup, query as q
+        exp = json.loads((self.FIXD / "duplicates_named_1.0.1.expected.json").read_text())
+        r = dup.report(q.open_indexes(None, False), [(p["a"], p["b"]) for p in exp["pairs"]], exp["renames"],
+                       named_only=True)
+        got = [{k: p[k] for k in ("a", "b", "mode", "verdict", "same_proof") if k in p} for p in r["named_pairs"]]
+        self.assertEqual(got, exp["pairs"])
+        t = exp["tiers"]
+        self.assertEqual([g["declarations"] for g in r["tier1_exact"]["statement_groups"]], t["statement_groups"])
+        self.assertEqual([g["declarations"] for g in r["tier1_exact"]["definition_groups"]], t["definition_groups"])
+        self.assertEqual([g["declarations"] for g in r["tier2_groups"]], t["tier2_groups"])
+        self.assertEqual([[p["a"], p["b"], p["verdict"]] for p in r["controls"]], t["controls"])
+        self.assertEqual([[p["a"], p["b"]] for p in r["missing"]], t["missing"])
+        self.assertEqual(r["tier3_heuristic"], [])                     # the named renaming made nothing equal
+
+    @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+    @unittest.skipUnless(FID == "1.0.1", BOUND_101)
+    def test_duplicates_named_renaming_is_tier_3_on_1_0_1(self):
+        """Tier 3's positive path: the law-supply lemma of the atom-supplier semantics and its Inquiry counterpart
+        are the same statement once InputA, its candOf and addCandidate are named as Input's."""
+        from cascadelab.directory import duplicates as dup, query as q
+        a, b = "Cascade.Reference.InputA.candOf_addCandidate_sup", "Inquiry.candOf_addCandidate_sup"
+        ren = ["Cascade.Reference.InputA=Cascade.Input", "Cascade.Reference.InputA.candOf=Cascade.Input.candOf",
+               "Cascade.Reference.InputA.addCandidate=Inquiry.addCandidate"]
+        ixs = q.open_indexes(None, False)
+        r = dup.report(ixs, [(a, b)], ren, named_only=True)
+        self.assertEqual([(p["a"], p["b"], p["verdict"]) for p in r["named_pairs"]], [(a, b, "renamed")])
+        self.assertEqual(r["tier3_heuristic"][0]["renaming"], [x.split("=") for x in ren])
+        r2 = dup.report(ixs, [(a, b)], ren[:2], named_only=True)                         # one renaming short
+        self.assertEqual(r2["named_pairs"][0]["verdict"], "different")
+
+    @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+    def test_duplicates_exhausted_budget_is_undecided_not_a_crash(self):
+        """Exhausting the budget raises a runtime exception (here maximum recursion depth; elsewhere heartbeats), which
+        `try … catch` re-throws: before the archivist's review of 1.10.0 it aborted the whole Lean run and the report."""
+        from cascadelab.directory import duplicates as dup, query as q
+        ix = dup._native(q.open_indexes(None, False))
+        src = ("def labBudgetA : Nat := (List.replicate 20000 0).length\n"
+               "def labBudgetB : Nat := 19999\n")
+        pair = {"a": "labBudgetA", "b": "labBudgetB", "mode": "definition"}
+        self.assertEqual(dup.decide([pair], ix, budget=1, extra_source=src)[0]["verdict"], "undecided")
+        with self.assertRaises(SystemExit):
+            dup.decide([pair], ix, budget=0, extra_source=src)
+
+
 class Observability(unittest.TestCase):
     """CascadeLab 1.6.0 (CE-02 step 4): B3-A06's exact observability machinery as a Lab instrument."""
     OBS = FIX / "observability"

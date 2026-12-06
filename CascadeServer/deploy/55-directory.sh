@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Persistent declaration index per foundation build: every non-internal constant of the build's own modules and of
 # full Mathlib (and its dependencies), with module, kind and package. Rebuilt only when the build id changes.
-# Output: $CASCADE_ROOT/shared/directory/<build_id>/{declarations.jsonl,META.json}
+# Output: $CASCADE_ROOT/shared/directory/<build_id>/{declarations.jsonl,META.json}, and the served reference index
+# in <build_id>/refs/ (second loop below).
 . "$(dirname "$0")/lib.sh"; need_root
 export ELAN_HOME="$CASCADE_ROOT/shared/elan"
 store="$CASCADE_ROOT/shared/foundations"; out_root="$CASCADE_ROOT/shared/directory"
@@ -75,5 +76,44 @@ print(json.dumps({k: meta[k] for k in ("declarations", "by_package")}))
 EOF
   install -d -o cascade-lean -g cascade-lean -m 755 "$out_root/$bid"
   install -o cascade-lean -g cascade-lean -m 444 "$work/declarations.jsonl" "$work/META.json" "$out_root/$bid/"
+  rm -rf "$work"
+done
+
+# ------------------------------------------------------------------------------------- served reference index
+# Decision sheet D1: CascadeLab's DeclTrace over the build's own modules, assembled by deploy/ref_index.py into
+# <build_id>/refs/{references.jsonl,modules.json,META.json}. Rebuilt when the build, the extractor or the assembler changes; the
+# gateway falls back to its per-query probe while an index is missing or stale, so a failure here warns and does not
+# stop the deploy.
+body="$REPO_DIR/CascadeLab/cascadelab/directory/DeclTrace.body.lean"
+[ -r "$body" ] || { log "WARNING: missing $body; no reference index"; exit 0; }
+want="$(sha256sum "$body" | cut -d' ' -f1) $(sha256sum "$SERVER_DIR/deploy/ref_index.py" | cut -d' ' -f1)"
+for link in "$store"/*; do
+  [ -L "$link" ] || continue
+  bid=$(readlink "$link"); ident="$store/$bid/identity.json"
+  [ "$(python3 -I -c "import json;print(json.load(open('$ident'))['status'])")" = verified-build ] || continue
+  refs="$out_root/$bid/refs"
+  if [ -s "$refs/META.json" ] &&
+     [ "$(python3 -I -c "import json;e=json.load(open('$refs/META.json'))['extractor'];print(e['sha256'],e.get('assembler_sha256'))")" = "$want" ]; then
+    log "$bid reference index current"; continue
+  fi
+  log "reference index for $bid"
+  work=$(sudo -u cascade-lean mktemp -d)
+  proj="$store/$bid/project"
+  install -o cascade-lean -g cascade-lean -m 444 "$body" "$work/DeclTrace.body.lean"
+  install -o cascade-lean -g cascade-lean -m 444 "$SERVER_DIR/deploy/ref_index.py" "$work/ref_index.py"
+  sudo -u cascade-lean python3 -I "$work/ref_index.py" --prepare "$proj" "$work" ||
+    { log "WARNING: reference index preparation failed for $bid; the gateway answers from its probe"; rm -rf "$work"; continue; }
+  sudo -u cascade-lean env ELAN_HOME="$ELAN_HOME" PATH="$ELAN_HOME/bin:/usr/bin:/bin" HOME="$work" \
+    CASCADELAB_ROOTS="$(cat "$work/roots.txt")" CASCADELAB_OUT="$work/trace.jsonl" \
+    bash -c "cd '$proj' && lake env lean '$work/Trace.lean'" > "$work/lean.log" 2>&1 ||
+    { tail -20 "$work/lean.log"; log "WARNING: reference index generation failed for $bid; the gateway answers from its probe"; rm -rf "$work"; continue; }
+  sudo -u cascade-lean python3 -I "$work/ref_index.py" "$work/trace.jsonl" "$ident" "$proj" \
+    "$work/DeclTrace.body.lean" "$work" ||
+    { log "WARNING: reference index assembly failed for $bid; the gateway answers from its probe"; rm -rf "$work"; continue; }
+  rm -rf "$refs.new"
+  install -d -o cascade-lean -g cascade-lean -m 755 "$refs.new"
+  install -o cascade-lean -g cascade-lean -m 444 "$work/references.jsonl" "$work/modules.json" "$work/META.json" \
+    "$refs.new/"
+  rm -rf "$refs.old"; if [ -d "$refs" ]; then mv "$refs" "$refs.old"; fi; mv "$refs.new" "$refs"; rm -rf "$refs.old"
   rm -rf "$work"
 done

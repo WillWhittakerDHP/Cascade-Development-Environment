@@ -62,8 +62,15 @@ for b, good in (("candidate/1.0.1-rc.2", True), ("port/lean4.37", True), ("main"
     check(bool(RL.BRANCH_RE.match(b)) == good, f"branch {b!r} {'allowed' if good else 'refused'}")
 
 prin = C.Principal("t1", "oauth:Claude", ["lean"])
+pub = C.Principal("t9", "oauth:Owner", ["lean", "release"])
 make_ws("res-a", kind="research")
-ok, e = refused(RL.publish, prin, "res-a", "x", want="research workspace")
+try:   # Owner, 6 Dec 2026: pushing to Cascade needs `release`, not `lean`
+    RL.publish(prin, "rel-a", "x"); check(False, "release_publish refuses a lean-only connection")
+except C.Forbidden as e:
+    check("release" in str(e), "release_publish refuses a lean-only connection, naming the permission", e)
+check(RL.create.__code__ is not None and A.tool_scope("release_workspace_create") == "lean"
+      and A.tool_scope("release_check") == "lean", "creating and checking release workspaces stay under lean")
+ok, e = refused(RL.publish, pub, "res-a", "x", want="research workspace")
 check(ok, "release_publish refuses a research workspace", e)
 ok, e = refused(C.publish, prin, "rel-a", "x", want="release_publish")
 check(ok, "workspace_publish refuses a release workspace (its origin is Cascade)", e)
@@ -74,13 +81,20 @@ try:
 except C.Forbidden:
     check(True, "push to main refused")
 check({"release_workspace_create", "release_check", "release_publish"} <= set(A.mcp._tool_manager._tools)
-      and all(A.tool_scope(n) == "lean" for n in ("release_check", "release_publish")), "three release tools, needing lean")
+      and A.tool_scope("release_check") == "lean" and A.tool_scope("release_publish") == "release",
+      "three release tools: create and check need lean, publish needs release")
+check("release" in C.SCOPES and "release" not in C.RESEARCH, "release is its own permission, not part of research")
 # REST: the e2e runs through /api/v1 with the tools' own argument names (a mismatch failed live, 4 Dec)
-A.PRINCIPAL.set(prin)
+A.PRINCIPAL.set(pub)
 try:
     A.REST["release_publish"][0](workspace="res-a", message="x"); check(False, "REST release_publish refuses a research workspace")
 except C.GatewayError as e:
     check("research workspace" in str(e), "REST release_publish takes `workspace` and reaches the guard", e)
+A.PRINCIPAL.set(prin)
+try:
+    A.REST["release_publish"][0](workspace="rel-a", message="x"); check(False, "REST release_publish needs release")
+except C.Forbidden as e:
+    check("release" in str(e), "REST release_publish refuses a lean-only connection", e)
 try:
     A.REST["release_workspace_create"][0](workspace="BAD ID", branch="candidate/x"); check(False, "REST create")
 except C.GatewayError as e:
