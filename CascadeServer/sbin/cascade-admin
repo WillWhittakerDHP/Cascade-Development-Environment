@@ -97,10 +97,13 @@ for k,v in C.load_tokens().items():
     B=${CASCADE_BANK_ROOT:-/srv/cascade-bank}
     z=$(ls "$B"/inputs/*Companion*.zip 2>/dev/null | head -1)
     [ -n "$z" ] || { echo "no bank companion under $B/inputs: cannot make the protected receipt here" >&2; exit 3; }
+    # the REAL ledger the bank was started from (Owner ruling on issue #215, option B)
+    l=$(ls -t "$B"/inputs/CascadeBank_Ledger_REAL_*.json 2>/dev/null | head -1)
+    [ -n "$l" ] || { echo "no REAL ledger under $B/inputs: cannot make the protected receipt here" >&2; exit 3; }
     t=$(sudo -u cascade-bank mktemp -d)
     set +e
     sudo -u cascade-bank env -i PATH=/usr/bin:/bin HOME="$t" CASCADE_HOME="$t" CASCADE_BANK_ARCHIVE="$z" \
-      CASCADE_BANK_METADATA="$B/inputs/KNOWN_PRIOR_DRAW_METADATA.json" PYTHONDONTWRITEBYTECODE=1 \
+      CASCADE_BANK_LEDGER="$l" PYTHONDONTWRITEBYTECODE=1 \
       python3 -I -B /opt/cascade/src/CascadeLab/bin/cascadelab selftest bank-portable bank-roles --receipt "$t/RECEIPT.json" >&2
     rc=$?
     [ -f "$t/RECEIPT.json" ] && cat "$t/RECEIPT.json"

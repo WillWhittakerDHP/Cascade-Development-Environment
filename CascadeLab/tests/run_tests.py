@@ -1869,7 +1869,10 @@ class CL03Ledger(unittest.TestCase):
             self.assertFalse(bank.status(wd)["chain_ok"])
 
     def test_real_bank_initial_state_unresolved_and_exploratory(self):
-        """Real bank (metadata only): init + import of the supplied partial history; no select, no opening."""
+        """Real bank (metadata only): its initial state, read from the REAL ledger the venue holds (Owner ruling on
+        issue #215, option B; the prior-draw metadata file is no longer needed): the ledger verifies against the
+        companion; before any draw it holds the import of the supplied partial history (23 offered, 23 noted, 80
+        families excluded) and the default unresolved items; an export of it carries no narratives and validates."""
         from cascadelab.bank import portable as P
         from cascadelab.bank import workflow as W
         if not W.companion_present():                 # Owner ruling (CE-02, 1): skipped on shared copies only
@@ -1877,24 +1880,35 @@ class CL03Ledger(unittest.TestCase):
             self.skipTest(PROTECTED_ABSENT + "this copy doesn't hold the bank companion, a protected input withheld "
                           "from shared copies (ledger/README.md); the question applies everywhere, so this test needs a "
                           "passing receipt from where the companion lives (Owner ruling, CE-02)")
-        # Where the companion is supplied the test runs: missing metadata or a digest mismatch is a failure.
+        # Where the companion is held the test runs: a missing REAL ledger or a failed verification is a failure.
+        ledger = W.default_real_ledger()
+        self.assertIsNotNone(ledger, "companion held but no REAL ledger: set CASCADE_BANK_LEDGER or put "
+                                     "CascadeBank_Ledger_REAL_*.json in $CASCADE_HOME/protected/")
+        archive = W.default_archive()
+        v = P.validate_snapshot(ledger, archive=archive)
+        self.assertTrue(v["ok"], v); self.assertEqual(v["kind"], "real")
         with tempfile.TemporaryDirectory() as td:
             wd = Path(td) / "real"
-            bank.init(wd)
-            r = bank.import_history(wd)
-            self.assertEqual((r["offered"], r["usage_notes_added"], r["excluded_families"]), (23, 23, 80))
-            self.assertEqual(bank.import_history(wd)["usage_notes_added"], 0)
-            st = bank.status(wd)
-            self.assertTrue(st["ok"])
-            self.assertEqual([u["item"] for u in st["unresolved"]], [u["item"] for u in bank.UNRESOLVED_DEFAULT])
+            P.restore(ledger, wd, archive=archive)
+            L = json.loads((wd / "LEDGER.json").read_text())
+            ev = L["events"]
+            k = next(i for i, e in enumerate(ev) if e["event"] == "import_history")
+            first = ev[k]
+            # the initial state: nothing drawn, selected or opened before the history import
+            self.assertFalse([e["event"] for e in ev[:k] if e["event"] not in ("init", "migrate", "migrated")],
+                             "events before the history import")
+            self.assertEqual((first["entries_offered"], first["usage_notes_added"], first["exit"]), (23, 23, 0))
+            L0 = dict(L, events=ev[:k + 1])
+            self.assertEqual(len(W.state(L0)["excluded"]), 80)
+            self.assertEqual([u["item"] for u in W.unresolved(L0)], [u["item"] for u in bank.UNRESOLVED_DEFAULT])
             snap = Path(td) / "real.json"
             P.export(wd, snap)
             raw = snap.read_text()
             orig = json.loads((wd / "original" / "cases" / "collection.json").read_text())["cases"]
             self.assertFalse(any(c["original"][:60] in raw for c in orig[:200]))   # no narratives
             self.assertLess(len(raw), 400_000)
-            v = P.validate_snapshot(snap)
-            self.assertTrue(v["ok"]); self.assertEqual(v["kind"], "real")
+            v2 = P.validate_snapshot(snap, archive=archive)
+            self.assertTrue(v2["ok"]); self.assertEqual(v2["kind"], "real")
 
     def test_v1_ledger_migration_keeps_history(self):
         with tempfile.TemporaryDirectory() as td:
