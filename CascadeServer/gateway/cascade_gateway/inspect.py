@@ -343,6 +343,171 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
 LIBRARY_ROOTS = {"Cascade", "Inquiry", "Prep", "Reduce", "Ops", "Combined", "Form", "Organization", "BookI",
                  "BookII", "Audit"}
 PRIVATE_RE = re.compile(r"^_private\.(.+?)\.0\.(.+)$")
+
+# ------------------------------------------------------------------- served reference index (decision sheet D1)
+#
+# Deploy step 55 runs CascadeLab's DeclTrace once per verified build and writes DIRECTORY/<build_id>/refs/ (see
+# deploy/ref_index.py). Whole-library questions (used_by, transitive closure, statement and docstring search) are
+# answered from it; a single declaration's direct references come from the probe above, which also names the
+# auxiliaries it looked through. Every answer says which it used, and why the index was not used when it wasn't.
+
+REF_SCHEMA = "CASCADE-REF-INDEX-1"
+AUX_COMPONENT = re.compile(r"^(_|match_\d|proof_\d|eq_\d)")      # Lean's Name.isInternalDetail, per component
+_REF_CACHE: dict = {}
+
+
+def is_aux(name: str) -> bool:
+    m = PRIVATE_RE.match(name)
+    parts = (m.group(2) if m else name).split(".")
+    return any(AUX_COMPONENT.match(p) or p.isdigit() for p in parts[1:])
+
+
+class RefIndex:
+    """One build's served reference index, read once per process (keyed by the file's identity)."""
+
+    def __init__(self, path: Path, meta: dict):
+        self.meta, self.decls, private = meta, {}, {}
+        with open(path / "references.jsonl", encoding="utf-8") as f:
+            for line in f:
+                d = json.loads(line)
+                self.decls[d["name"]] = d
+                m = PRIVATE_RE.match(d["name"])
+                if m:
+                    private[m.group(2)] = d["name"]
+        # DeclTrace writes a private reference as "private:<user name>"; use the constant's own name, as Lean does
+        norm = lambda xs: [private.get(x[8:], x[8:]) if x.startswith("private:") else x for x in (xs or [])]
+        for d in self.decls.values():
+            d["type_refs"], d["value_refs"] = norm(d.get("type_refs")), norm(d.get("value_refs"))
+        self.modules = json.loads((path / "modules.json").read_text())
+        self._rev = None
+
+    def refs(self, name):
+        d = self.decls.get(name) or {}
+        return d.get("type_refs") or [], d.get("value_refs") or []
+
+    def expanded(self, name):
+        """Direct references of `name`, with the auxiliaries the index keeps (matchers, equation lemmas) looked
+        through, as the probe does."""
+        out, seen = set(), set()
+        work = [r for side in self.refs(name) for r in side]
+        while work:
+            r = work.pop()
+            if r == name:
+                continue
+            if is_aux(r) and r in self.decls:
+                if r not in seen:
+                    seen.add(r)
+                    work.extend(x for side in self.refs(r) for x in side)
+            else:
+                out.add(r)
+        return out
+
+    @property
+    def rev(self):
+        if self._rev is None:
+            rev: dict = {}
+            for n, d in self.decls.items():
+                for r in d.get("type_refs") or []:
+                    rev.setdefault(r, []).append((n, False))
+                for r in d.get("value_refs") or []:
+                    rev.setdefault(r, []).append((n, True))
+            self._rev = rev
+        return self._rev
+
+    def used_by(self, name, transitive):
+        hits, seen, layer, dist = {}, {name}, [(name, name)], 0
+        while layer:
+            dist += 1
+            nxt, work = [], list(layer)
+            while work:
+                u, thr = work.pop()
+                for c, in_val in self.rev.get(u, []):
+                    if c == name:
+                        continue
+                    if is_aux(c):
+                        if c not in seen:
+                            seen.add(c)
+                            work.append((c, thr))
+                    elif c in hits:
+                        t, v, dd, th = hits[c]
+                        if dd == dist:
+                            hits[c] = (t or not in_val, v or in_val, dd, th)
+                    else:
+                        hits[c] = (not in_val, in_val, dist, thr)
+                        if transitive and c not in seen:
+                            seen.add(c)
+                            nxt.append((c, c))
+            layer = nxt
+            if not transitive:
+                break
+        return [{"name": c, "module": self.decls[c]["module"], "in_type": t, "in_value": v, "distance": dd,
+                 "through": None if th == name else th} for c, (t, v, dd, th) in hits.items()]
+
+    def reach(self, name):
+        reached, external, layer, dist = {}, set(), [name], 0
+        while layer:
+            dist += 1
+            nxt = []
+            for u in layer:
+                for r in self.expanded(u):
+                    if r == name:
+                        continue
+                    if r in self.decls:
+                        if r not in reached:
+                            reached[r] = (dist, u)
+                            nxt.append(r)
+                    else:
+                        external.add(r)
+            layer = nxt
+        return ([{"name": c, "module": self.decls[c]["module"], "kind": self.decls[c]["kind"], "distance": dd,
+                  "through": None if th == name else th} for c, (dd, th) in reached.items()], sorted(external))
+
+
+def ref_index(ident):
+    """(index or None, state). A missing, stale or unreadable index is reported, never treated as an answer."""
+    d = C.DIRECTORY / ident["build_id"] / "refs"
+    if not (d / "META.json").is_file():
+        return None, {"state": "unavailable", "why": f"no served reference index for {ident['build_id']} "
+                                                     "(deploy step 55 builds it)"}
+    try:
+        meta = json.loads((d / "META.json").read_text())
+        st = (d / "references.jsonl").stat()
+    except (OSError, ValueError) as e:
+        return None, {"state": "unavailable", "why": f"index unreadable: {e}"}
+    prov = {"schema": meta.get("schema"), "build_id": meta.get("build_id"), "release": meta.get("release"),
+            "source": meta.get("source"), "lean": meta.get("lean"), "extractor": meta.get("extractor"),
+            "generated_at": meta.get("generated_at")}
+    problems = []
+    if meta.get("schema") != REF_SCHEMA:
+        problems.append(f"schema {meta.get('schema')} is not {REF_SCHEMA}")
+    if meta.get("build_id") != ident["build_id"]:
+        problems.append(f"built for {meta.get('build_id')}, not {ident['build_id']}")
+    tree = (ident.get("lean_files") or {}).get("tree_sha256")
+    if tree and meta.get("lean_tree_sha256") and meta["lean_tree_sha256"] != tree:
+        problems.append("the build's Lean source tree differs from the one indexed")
+    key = (str(d), st.st_mtime_ns, st.st_size)
+    if not problems and key not in _REF_CACHE:
+        if hashlib.sha256((d / "references.jsonl").read_bytes()).hexdigest() != meta.get("references_sha256"):
+            problems.append("references.jsonl does not match its recorded digest")
+        else:
+            _REF_CACHE.clear()
+            _REF_CACHE[key] = RefIndex(d, meta)
+    if problems:
+        return None, {"state": "stale", "why": "; ".join(problems), **prov}
+    return _REF_CACHE[key], {"state": "served", **prov}
+
+
+def _choose(method, ident):
+    if method not in ("auto", "index", "probe"):
+        raise C.GatewayError('method is "auto", "index" or "probe"')
+    if method == "probe":
+        return None, {"state": "not consulted", "why": "method=probe"}
+    idx, state = ref_index(ident)
+    if idx is None and method == "index":
+        raise C.GatewayError(f"reference index {state['state']}: {state['why']}")
+    return idx, state
+
+
 COVERAGE = ("compiled references of the statement (type) and of the value: theorem proof terms, definition bodies and "
             "opaque values; references inside Lean's generated auxiliaries (matchers, `_proof_n`, `_f`, ...) are "
             "attributed to the declaration, with `via` naming the auxiliary. A reference means the compiled term "
@@ -396,7 +561,8 @@ def _own_first(x):
 
 
 async def trace_dependencies(name: str, direction: str = "uses", build: str | None = None,
-                             release: str | None = None, limit: int = 200, transitive: bool = False):
+                             release: str | None = None, limit: int = 200, transitive: bool = False,
+                             method: str = "auto"):
     bname, ident = resolve_build(build, release)
     row = index_row(name, ident["build_id"])
     if row is None:
@@ -404,6 +570,34 @@ async def trace_dependencies(name: str, direction: str = "uses", build: str | No
     limit = max(1, min(int(limit), 5000))
     base = {"name": name, "build": bname, "release": ident.get("release"), "direction": direction,
             "transitive": bool(transitive)}
+    if direction not in ("uses", "used_by"):
+        raise C.GatewayError('direction is "uses" or "used_by"')
+    whole_library = direction == "used_by" or transitive
+    idx, istate = _choose(method, ident) if whole_library else (None, {"state": "not consulted", "why":
+        "a single declaration's direct references come from the probe, which also names the auxiliaries it read"})
+    if idx is not None and not (direction == "uses" and name not in idx.decls):
+        base.update({"answered_from": "index", "index": istate})
+        if direction == "used_by":
+            hits = sorted(_annotate(idx.used_by(name, transitive), ident), key=lambda x: (x["distance"], x["name"]))
+            if not transitive:
+                for h in hits:
+                    h.pop("through", None)
+            return {**base, "complete": True, "used_by": hits[:limit], "count": len(hits),
+                    "truncated": len(hits) > limit, "own_constants_searched": len(idx.decls),
+                    "note": COVERAGE + f" Searched: every declaration of {bname}'s own modules, from the served "
+                            "reference index; not Mathlib, workspaces or experimental sources." +
+                            (" Transitive: `distance` counts declarations along the shortest chain and `through` "
+                             "names the declaration it used on that chain." if transitive else "")}
+        reached, external = idx.reach(name)
+        items = sorted(_annotate(reached, ident), key=_own_first)
+        return {**base, "complete": True, "reached": items[:limit], "count": len(items),
+                "truncated": len(items) > limit, "external_count": len(external), "external_sample": external[:50],
+                "note": COVERAGE + f" Transitive within {bname}'s own modules, from the served reference index: "
+                        "every declaration of this library reachable through types and values, with its distance "
+                        "and the declaration it was reached `through`; Mathlib and core constants are leaves."}
+    if whole_library and idx is not None:
+        istate = {"state": "not consulted", "why": f"{name} is not a declaration of this library's own modules"}
+    base.update({"answered_from": "probe", "index": istate})
     if direction == "uses" and not transitive:
         info, secs, _ = await _probe(ident, probe_code(quote_name(row["module"])[1:], quote_name(name)))
         _check_coverage(info, row)
@@ -442,16 +636,41 @@ async def trace_dependencies(name: str, direction: str = "uses", build: str | No
                         "Mathlib, workspaces or experimental sources." +
                         (" Transitive: `distance` counts declarations along the shortest chain and `through` names "
                          "the declaration it used on that chain." if transitive else "")}
-    raise C.GatewayError('direction is "uses" or "used_by"')
 
 
-def search_theorems(query, build=None, release=None, limit=20, package=None):
+def search_theorems(query, build=None, release=None, limit=20, package=None, match="name"):
     bname, ident = resolve_build(build, release)
+    if match in ("statement", "docstring"):
+        return search_statements(query, bname, ident, limit, match)
+    if match != "name":
+        raise C.GatewayError('match is "name", "statement" or "docstring"')
     res = C.directory_lookup(query, ident["build_id"], 2000 if package else limit)
     rows = res["results"]
     if package:
         rows = [r for r in rows if r.get("package") == package]
     return {"build": bname, "release": ident.get("release"), "results": rows[:limit]}
+
+
+def search_statements(query, bname, ident, limit, match):
+    """Every word of the query in a declaration's statement (as Lean prints it, fully qualified) or its docstring's
+    first line, over this library's own declarations in the served reference index."""
+    words = [w.lower() for w in (query or "").split()]
+    if not words or len(query) > 200:
+        raise C.GatewayError("query: 1-200 characters")
+    idx, state = ref_index(ident)
+    if idx is None:
+        raise C.GatewayError(f"statement and docstring search need the served reference index, which is "
+                             f"{state['state']} for {bname}: {state['why']}")
+    field = "type" if match == "statement" else "doc"
+    hits = [d for d in idx.decls.values() if not d.get("aux") and all(w in (d.get(field) or "").lower() for w in words)]
+    hits.sort(key=lambda d: (len(d.get(field) or ""), d["name"]))
+    rows = [{"name": d["name"], "kind": d["kind"], "module": d["module"], "book": d.get("book"),
+             "statement": (d.get("type") or "")[:400], "doc": d.get("doc") or None} for d in hits[:limit]]
+    return {"build": bname, "release": ident.get("release"), "match": match, "results": rows, "count": len(hits),
+            "index": state, "note": f"every query word occurs in the {'statement' if field == 'type' else 'docstring'} "
+            "(case-insensitive); this library's own declarations only, not Mathlib (use find_related_mathlib_results "
+            "or a Lean search tactic). A string match is a lead to open; no match is not evidence that a result is "
+            "absent."}
 
 
 def decl_url(row, ident):
