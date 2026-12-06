@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Server-side end-to-end test (run as root). Uses a throwaway token kept in a root-only file, never printed.
-#   e2e.sh [STEP...]   steps: auth commission ws check snippet probe beam lab decl bank research concurrency cleanup
+#   e2e.sh [STEP...]   steps: auth commission ws check snippet probe beam lab decl deps bank research concurrency cleanup
 #   (research is read-only against the live memory: it never commits a record)
 set -uo pipefail
 # e2e holds the deploy lock for its whole run (notes E-1): a deploy started meanwhile is refused instead of
@@ -26,7 +26,7 @@ api() { curl -sS -m 3600 -H @"$TH" -H 'Content-Type: application/json' -X POST "
 ok() { if [ "$1" = 0 ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2 ${3:-}"; fi; }
 jqok() { python3 -I -c "import json,sys;d=json.load(sys.stdin);sys.exit(0 if ($1) else 1)"; }
 show() { python3 -I -c "import json,sys;d=json.load(sys.stdin);print(json.dumps($1)[:${2:-600}])"; }
-steps=${*:-auth commission ws check snippet probe beam lab decl bank research release concurrency}   # bank skips itself on a real bank
+steps=${*:-auth commission ws check snippet probe beam lab decl deps bank research release concurrency}   # bank skips itself on a real bank
 SRC=/opt/cascade/src/CascadeServer/tests
 # Workspace names are never reusable once retired, so each series of runs gets fresh ones, kept until `cleanup`.
 WSF=/root/.cascade-e2e-workspaces; [ -s $WSF ] || { n=$(date +%s); echo "e2e-a-$n e2e-b-$n" > $WSF; }; read -r WA WB < $WSF
@@ -110,6 +110,35 @@ decl)
   done
   jqok 'd["ok"] and d["result"]["kind"] == "theorem" and d["result"]["name"] == "B3A09.LinearRecovery.pbh_necessary" and d["result"]["state"] == "complete" and d["result"]["modules"][-1]["sha256"] == "731a2ee4750d5a31a31c13afa6ca58957bb02f91c04dda2188666536d3d34b40" and "sorryAx" not in d["result"]["axioms"]' < /tmp/e2e-exp-decl.json
   ok $? "pinned A09 theorem compiled and inspected" "$(show 'd.get("error","")' 1100 < /tmp/e2e-exp-decl.json)" ;;
+deps)
+  # Proof-level dependencies (decision sheet B1, Dec 2026): known answers on every verified build, then the gateway
+  # probe cross-checked against CascadeLab's DeclTrace on the ordinary build. Fixtures: tests/deps_check.py.
+  DC="python3 -I $SRC/deps_check.py"
+  builds=$(api status | $DC builds)
+  for b in $builds; do
+    for f in $($DC fixtures); do
+      api trace_dependencies "$($DC request $f $b)" > /tmp/e2e-deps-$f.json
+      msg=$($DC expect $f < /tmp/e2e-deps-$f.json); ok $? "deps [$b] $($DC label $f)" "$msg"
+    done
+  done
+  # the last build in $builds is the ordinary one, so /tmp/e2e-deps-*.json now hold its answers
+  api lab '{"workspace":"'"$WA"'","args":["dir","check"]}' | jqok 'd["ok"] and d["result"]["job"]["exit"]==0' ||
+    api lab '{"workspace":"'"$WA"'","args":["dir","build"],"timeout":1800}' > /dev/null
+  for f in $($DC fixtures); do
+    la=$($DC lab-args $f); [ "$la" = "[]" ] && continue
+    api lab '{"workspace":"'"$WA"'","args":'"$la"'}' > /tmp/e2e-lab-$f.json
+    msg=$($DC cross $f /tmp/e2e-deps-$f.json /tmp/e2e-lab-$f.json); ok $? "deps cross-check $f: gateway probe = CascadeLab DeclTrace" "$msg"
+  done
+  # the served reference index (D1, deploy step 55) against the probe, on every verified build
+  for b in $builds; do
+    for f in $($DC whole); do
+      api trace_dependencies "$($DC request-index $f $b)" > /tmp/e2e-idx-$f.json
+      api trace_dependencies "$($DC request-probe $f $b)" > /tmp/e2e-prb-$f.json
+      msg=$($DC pair $f /tmp/e2e-idx-$f.json /tmp/e2e-prb-$f.json); ok $? "deps [$b] $f: served index = probe" "$msg"
+    done
+  done
+  api search_theorems '{"query":"cntR all any","match":"statement","limit":200}' | jqok 'd["ok"] and d["result"]["index"]["state"] == "served" and any(r["name"] == "Cascade.DescriptionCount.choice_count_interval" for r in d["result"]["results"])'
+  ok $? "statement search over the served index" ;;
 bank)
   # Draws consume families. Never against the real bank: the step runs only on a synthetic ledger.
   kind=$(api bank_status | python3 -I -c "import json,sys;print(json.load(sys.stdin)[\"result\"][\"status\"][\"kind\"])")

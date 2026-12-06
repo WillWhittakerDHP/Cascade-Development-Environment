@@ -66,6 +66,8 @@ def index_row(name: str, build_id: str):
 
 def index_rows(names: set[str], build_id: str):
     out, want = {}, set(names)
+    if not want:
+        return out
     with open(C.DIRECTORY / build_id / "declarations.jsonl", encoding="utf-8") as f:
         for line in f:
             d = json.loads(line)
@@ -102,55 +104,213 @@ def excerpt(path, start, end, pad=0, cap=200):
     return {"from_line": a, "to_line": b, "text": "\n".join(lines[a - 1:b])}
 
 
+# ------------------------------------------------------------------------- compiled-reference probes
+#
+# One extractor serves inspect_definition, inspect_experimental and trace_dependencies.  It reads values by
+# matching the ConstantInfo constructor (theorem proof, definition body, opaque value), never through
+# `ConstantInfo.value?`, whose default `allowOpaque := false` returns nothing for theorems: until December 2026
+# that made every proof-level reference invisible here (Audit.lean and CascadeLab's DeclTrace were unaffected).
+# References are expanded through the auxiliaries Lean generates (matchers, `_proof_n`, `_f`, `_unary`, ...):
+# a lemma used inside a structurally recursive proof appears only in `T._f`, not in `T` itself.
+# Placeholders are @@NAME@@ (substituted by `_fill`), so the Lean text keeps its own braces.
+
+LEAN_HELPERS = r"""
+namespace CascadeInspect
+open Lean
+
+def kindOf : ConstantInfo → String
+  | .thmInfo _ => "theorem" | .defnInfo _ => "def" | .axiomInfo _ => "axiom" | .opaqueInfo _ => "opaque"
+  | .inductInfo _ => "inductive" | .ctorInfo _ => "constructor" | .recInfo _ => "recursor" | .quotInfo _ => "quot"
+
+def valueOf? : ConstantInfo → Option (String × Expr)
+  | .thmInfo t => some ("proof term", t.value)
+  | .defnInfo d => some ("definition body", d.value)
+  | .opaqueInfo o => some ("opaque value", o.value)
+  | _ => none
+
+def isAux (n : Name) : Bool :=
+  match privateToUserName? n with
+  | some u => u.isInternalDetail
+  | none => n.isInternalDetail
+
+def typeRefs (ci : ConstantInfo) : Array Name := ci.type.getUsedConstants
+def valueRefs (ci : ConstantInfo) : Array Name := ((valueOf? ci).map (·.2.getUsedConstants)).getD #[]
+
+/-- `start` expanded through auxiliaries: each constant reached, with the auxiliaries it was reached through
+(empty when direct).  The flag is `false` if the expansion ran out of fuel. -/
+def expand (env : Environment) (self : Name) (start : Array Name) (fuel : Nat := 200000) :
+    Std.HashMap Name (Array Name) × Bool := Id.run do
+  let mut out : Std.HashMap Name (Array Name) := {}
+  let mut seen : NameSet := {}
+  let mut work : Array (Name × Array Name) := start.reverse.map (·, #[])
+  let mut fuel := fuel
+  while work.size > 0 && fuel > 0 do
+    fuel := fuel - 1
+    let (c, via) := work.back!
+    work := work.pop
+    if c == self then continue
+    match (if isAux c then env.find? c else none) with
+    | some ci =>
+      if seen.contains c then continue
+      seen := seen.insert c
+      for u in (typeRefs ci ++ valueRefs ci).reverse do work := work.push (u, via.push c)
+    | none =>
+      match out.get? c with
+      | some v => if via.size < v.size then out := out.insert c via
+      | none => out := out.insert c via
+  return (out, work.isEmpty)
+
+def moduleOf? (env : Environment) (c : Name) : Option Name :=
+  (env.getModuleIdxFor? c).map fun i => env.header.moduleNames[i.toNat]!
+
+def sortNames (xs : Array Name) : Array Name := xs.qsort (·.toString < ·.toString)
+def namesJ (xs : Array Name) : Json := toJson (xs.toList.map Name.toString)
+
+end CascadeInspect
+"""
+
 PROBE = """import Lean
-import {module}
+import @@MODULE@@
 open Lean Elab Command Meta
+""" + LEAN_HELPERS + r"""
+open CascadeInspect in
 run_cmd do
-  let n : Name := {qname}
+  let n : Name := @@QNAME@@
   let env ← getEnv
   match env.find? n with
-  | none => logInfo m!"CASCADE_INSPECT:{{(Json.mkObj [("found", toJson false)]).compress}}"
+  | none => logInfo m!"CASCADE_INSPECT:{(Json.mkObj [("found", toJson false)]).compress}"
   | some ci => do
     let ty ← liftTermElabM (do let f ← ppExpr ci.type; pure (toString f))
     let doc ← findDocString? env n
     let rng ← findDeclarationRanges? n
-    let kind := match ci with
-      | .thmInfo _ => "theorem" | .defnInfo _ => "def" | .axiomInfo _ => "axiom" | .opaqueInfo _ => "opaque"
-      | .inductInfo _ => "inductive" | .ctorInfo _ => "constructor" | .recInfo _ => "recursor" | .quotInfo _ => "quot"
-    let tyRefs := ci.type.getUsedConstants
-    let valRefs := (ci.value?.map (·.getUsedConstants)).getD #[]
+    let (tr, tok) := expand env n (typeRefs ci)
+    let (vr, vok) := expand env n (valueRefs ci)
     let axs ← liftCoreM (collectAxioms n)
-    let modName := match env.getModuleIdxFor? n with
-      | some i => (env.header.moduleNames[i.toNat]!).toString | none => ""
-    let j := Json.mkObj [("found", toJson true), ("name", toJson n.toString), ("kind", toJson kind),
-      ("module", toJson modName), ("type", toJson ty), ("doc", toJson doc),
+    let names := sortNames ((tr.toArray.map (·.1)) ++ (vr.toArray.filter (fun p => !tr.contains p.1)).map (·.1))
+    let refs := names.toList.map fun r =>
+      let via := ((vr.get? r).getD ((tr.get? r).getD #[]))
+      Json.mkObj [("name", toJson r.toString), ("in_type", toJson (tr.contains r)),
+                  ("in_value", toJson (vr.contains r)), ("via", namesJ via)]
+    let j := Json.mkObj [("found", toJson true), ("name", toJson n.toString), ("kind", toJson (kindOf ci)),
+      ("module", toJson (((moduleOf? env n).map Name.toString).getD "")), ("type", toJson ty), ("doc", toJson doc),
       ("line", toJson (rng.map (·.range.pos.line))), ("end_line", toJson (rng.map (·.range.endPos.line))),
-      ("type_refs", toJson ((tyRefs.toList.take 300).map Name.toString)),
-      ("value_refs", toJson ((valRefs.toList.take 300).map Name.toString)),
+      ("value", toJson ((valueOf? ci).map (·.1))),
+      ("type_refs", namesJ (sortNames (tr.toArray.map (·.1)))),
+      ("value_refs", namesJ (sortNames (vr.toArray.map (·.1)))),
+      ("references", toJson refs),
+      ("references_complete", toJson (tok && vok)),
       ("axioms", toJson (axs.toList.map Name.toString))]
-    logInfo m!"CASCADE_INSPECT:{{j.compress}}"
+    logInfo m!"CASCADE_INSPECT:{j.compress}"
 """
 
 USED_BY = """import Lean
-{imports}
+@@IMPORTS@@
 open Lean Elab Command
+""" + LEAN_HELPERS + r"""
+open CascadeInspect in
 run_cmd do
-  let n : Name := {qname}
+  let n : Name := @@QNAME@@
+  let transitive : Bool := @@TRANSITIVE@@
   let env ← getEnv
-  let own : NameSet := ({own_modules} : List Name).foldl (·.insert ·) {{}}
-  let mut hits : Array Json := #[]
+  let own : NameSet := (@@OWN@@ : List Name).foldl (·.insert ·) {}
+  -- reverse edges among this library's own constants (auxiliaries included); the flag: in the value
+  let mut rev : Std.HashMap Name (Array (Name × Bool)) := {}
+  let mut ownCount := 0
   for (d, ci) in env.constants.toList do
-    if d.isInternalDetail then continue
-    if let some i := env.getModuleIdxFor? d then
-      let m := env.header.moduleNames[i.toNat]!
+    if let some m := moduleOf? env d then
       if own.contains m then
-        let inTy := ci.type.getUsedConstants.contains n
-        let inVal := ((ci.value?.map (·.getUsedConstants)).getD #[]).contains n
-        if inTy || inVal then
-          hits := hits.push (Json.mkObj [("name", toJson d.toString), ("module", toJson m.toString),
-                                         ("in_type", toJson inTy), ("in_value", toJson inVal)])
-  logInfo m!"CASCADE_INSPECT:{{(Json.mkObj [("used_by", toJson hits)]).compress}}"
+        ownCount := ownCount + 1
+        for u in typeRefs ci do rev := rev.insert u ((rev.getD u #[]).push (d, false))
+        for u in valueRefs ci do rev := rev.insert u ((rev.getD u #[]).push (d, true))
+  -- breadth-first over reverse edges; auxiliaries are passed through at no distance
+  let mut hits : Std.HashMap Name (Bool × Bool × Nat × Name) := {}
+  let mut seen : NameSet := NameSet.empty.insert n
+  let mut layer : Array (Name × Name) := #[(n, n)]
+  let mut dist := 0
+  while layer.size > 0 do
+    dist := dist + 1
+    let mut next : Array (Name × Name) := #[]
+    let mut work := layer
+    while work.size > 0 do
+      let (u, thr) := work.back!
+      work := work.pop
+      for (c, inVal) in rev.getD u #[] do
+        if c == n then continue
+        if isAux c then
+          if !seen.contains c then
+            seen := seen.insert c
+            work := work.push (c, thr)
+        else
+          match hits.get? c with
+          | some (t, v, dd, th) =>
+            if dd == dist then hits := hits.insert c (t || !inVal, v || inVal, dd, th)
+          | none =>
+            hits := hits.insert c (!inVal, inVal, dist, thr)
+            if transitive && !seen.contains c then
+              seen := seen.insert c
+              next := next.push (c, c)
+    layer := next
+    if !transitive then break
+  let rows := hits.toList.map fun (c, (t, v, dd, th)) =>
+    Json.mkObj [("name", toJson c.toString), ("module", toJson (((moduleOf? env c).map Name.toString).getD "")),
+                ("in_type", toJson t), ("in_value", toJson v), ("distance", toJson dd),
+                ("through", toJson (if th == n then (none : Option String) else some th.toString))]
+  logInfo m!"CASCADE_INSPECT:{(Json.mkObj [("used_by", toJson rows), ("own_constants", toJson ownCount)]).compress}"
 """
+
+USES_TRANSITIVE = """import Lean
+import @@MODULE@@
+open Lean Elab Command
+""" + LEAN_HELPERS + r"""
+open CascadeInspect in
+run_cmd do
+  let n : Name := @@QNAME@@
+  let env ← getEnv
+  let own : NameSet := (@@OWN@@ : List Name).foldl (·.insert ·) {}
+  let isOwn (c : Name) : Bool := ((moduleOf? env c).map own.contains).getD false
+  let mut reached : Std.HashMap Name (Nat × Name) := {}
+  let mut external : NameSet := {}
+  let mut complete := true
+  let mut layer : Array Name := #[n]
+  let mut dist := 0
+  while layer.size > 0 do
+    dist := dist + 1
+    let mut next : Array Name := #[]
+    for u in layer do
+      match env.find? u with
+      | none => complete := false
+      | some ci =>
+        let (refs, ok) := expand env u (typeRefs ci ++ valueRefs ci)
+        if !ok then complete := false
+        for (r, _) in refs.toList do
+          if r == n then continue
+          if isOwn r then
+            if !reached.contains r then
+              reached := reached.insert r (dist, u)
+              next := next.push r
+          else external := external.insert r
+    layer := next
+  let rows := reached.toList.map fun (c, (dd, th)) =>
+    Json.mkObj [("name", toJson c.toString), ("module", toJson (((moduleOf? env c).map Name.toString).getD "")),
+                ("kind", toJson (((env.find? c).map kindOf).getD "")), ("distance", toJson dd),
+                ("through", toJson (if th == n then (none : Option String) else some th.toString))]
+  let ext := sortNames external.toList.toArray
+  logInfo m!"CASCADE_INSPECT:{(Json.mkObj [("reached", toJson rows), ("external", namesJ (ext.extract 0 400)), ("external_count", toJson ext.size), ("complete", toJson complete)]).compress}"
+"""
+
+
+def _fill(template: str, **subs) -> str:
+    out = template
+    for k, v in subs.items():
+        out = out.replace("@@" + k.upper() + "@@", v)
+    if "@@" in out:
+        raise C.GatewayError("internal: unfilled probe placeholder")
+    return out
+
+
+def probe_code(module_q: str, qname: str) -> str:
+    """The declaration probe; module_q is an import path already quoted («A».«B»)."""
+    return _fill(PROBE, module=module_q, qname=qname)
 
 
 async def _probe(ident, code, timeout=900):
@@ -167,7 +327,9 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
     row = index_row(name, ident["build_id"])
     if row is None:
         raise C.NotFound(f"{name} is not a declaration of {bname} (try search_theorems)")
-    info, secs, rec = await _probe(ident, PROBE.format(module=row["module"], qname=quote_name(name)))
+    info, secs, rec = await _probe(ident, probe_code(quote_name(row["module"])[1:], quote_name(name)))
+    _check_coverage(info, row)
+    info.pop("references", None)      # the annotated list is trace_dependencies'; keep this reply compact
     info["package"] = row.get("package")
     info["source"] = excerpt(source_file(ident, row), info.get("line"), info.get("end_line"))
     info["url"] = decl_url(row, ident)
@@ -178,46 +340,339 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
     return info
 
 
+LIBRARY_ROOTS = {"Cascade", "Inquiry", "Prep", "Reduce", "Ops", "Combined", "Form", "Organization", "BookI",
+                 "BookII", "Audit"}
+PRIVATE_RE = re.compile(r"^_private\.(.+?)\.0\.(.+)$")
+
+# ------------------------------------------------------------------- served reference index (decision sheet D1)
+#
+# Deploy step 55 runs CascadeLab's DeclTrace once per verified build and writes DIRECTORY/<build_id>/refs/ (see
+# deploy/ref_index.py). Whole-library questions (used_by, transitive closure, statement and docstring search) are
+# answered from it; a single declaration's direct references come from the probe above, which also names the
+# auxiliaries it looked through. Every answer says which it used, and why the index was not used when it wasn't.
+
+REF_SCHEMA = "CASCADE-REF-INDEX-1"
+AUX_COMPONENT = re.compile(r"^(_|match_\d|proof_\d|eq_\d)")      # Lean's Name.isInternalDetail, per component
+_REF_CACHE: dict = {}
+
+
+def is_aux(name: str) -> bool:
+    m = PRIVATE_RE.match(name)
+    parts = (m.group(2) if m else name).split(".")
+    return any(AUX_COMPONENT.match(p) or p.isdigit() for p in parts[1:])
+
+
+class RefIndex:
+    """One build's served reference index, read once per process (keyed by the file's identity)."""
+
+    def __init__(self, path: Path, meta: dict):
+        self.meta, self.decls, private = meta, {}, {}
+        with open(path / "references.jsonl", encoding="utf-8") as f:
+            for line in f:
+                d = json.loads(line)
+                self.decls[d["name"]] = d
+                m = PRIVATE_RE.match(d["name"])
+                if m:
+                    private[m.group(2)] = d["name"]
+        # DeclTrace writes a private reference as "private:<user name>"; use the constant's own name, as Lean does
+        norm = lambda xs: [private.get(x[8:], x[8:]) if x.startswith("private:") else x for x in (xs or [])]
+        for d in self.decls.values():
+            d["type_refs"], d["value_refs"] = norm(d.get("type_refs")), norm(d.get("value_refs"))
+        self.modules = json.loads((path / "modules.json").read_text())
+        self._rev = None
+
+    def refs(self, name):
+        d = self.decls.get(name) or {}
+        return d.get("type_refs") or [], d.get("value_refs") or []
+
+    def expanded(self, name):
+        """Direct references of `name`, with the auxiliaries the index keeps (matchers, equation lemmas) looked
+        through, as the probe does."""
+        out, seen = set(), set()
+        work = [r for side in self.refs(name) for r in side]
+        while work:
+            r = work.pop()
+            if r == name:
+                continue
+            if is_aux(r) and r in self.decls:
+                if r not in seen:
+                    seen.add(r)
+                    work.extend(x for side in self.refs(r) for x in side)
+            else:
+                out.add(r)
+        return out
+
+    @property
+    def rev(self):
+        if self._rev is None:
+            rev: dict = {}
+            for n, d in self.decls.items():
+                for r in d.get("type_refs") or []:
+                    rev.setdefault(r, []).append((n, False))
+                for r in d.get("value_refs") or []:
+                    rev.setdefault(r, []).append((n, True))
+            self._rev = rev
+        return self._rev
+
+    def used_by(self, name, transitive):
+        hits, seen, layer, dist = {}, {name}, [(name, name)], 0
+        while layer:
+            dist += 1
+            nxt, work = [], list(layer)
+            while work:
+                u, thr = work.pop()
+                for c, in_val in self.rev.get(u, []):
+                    if c == name:
+                        continue
+                    if is_aux(c):
+                        if c not in seen:
+                            seen.add(c)
+                            work.append((c, thr))
+                    elif c in hits:
+                        t, v, dd, th = hits[c]
+                        if dd == dist:
+                            hits[c] = (t or not in_val, v or in_val, dd, th)
+                    else:
+                        hits[c] = (not in_val, in_val, dist, thr)
+                        if transitive and c not in seen:
+                            seen.add(c)
+                            nxt.append((c, c))
+            layer = nxt
+            if not transitive:
+                break
+        return [{"name": c, "module": self.decls[c]["module"], "in_type": t, "in_value": v, "distance": dd,
+                 "through": None if th == name else th} for c, (t, v, dd, th) in hits.items()]
+
+    def reach(self, name):
+        reached, external, layer, dist = {}, set(), [name], 0
+        while layer:
+            dist += 1
+            nxt = []
+            for u in layer:
+                for r in self.expanded(u):
+                    if r == name:
+                        continue
+                    if r in self.decls:
+                        if r not in reached:
+                            reached[r] = (dist, u)
+                            nxt.append(r)
+                    else:
+                        external.add(r)
+            layer = nxt
+        return ([{"name": c, "module": self.decls[c]["module"], "kind": self.decls[c]["kind"], "distance": dd,
+                  "through": None if th == name else th} for c, (dd, th) in reached.items()], sorted(external))
+
+
+def ref_index(ident):
+    """(index or None, state). A missing, stale or unreadable index is reported, never treated as an answer."""
+    d = C.DIRECTORY / ident["build_id"] / "refs"
+    if not (d / "META.json").is_file():
+        return None, {"state": "unavailable", "why": f"no served reference index for {ident['build_id']} "
+                                                     "(deploy step 55 builds it)"}
+    try:
+        meta = json.loads((d / "META.json").read_text())
+        st = (d / "references.jsonl").stat()
+    except (OSError, ValueError) as e:
+        return None, {"state": "unavailable", "why": f"index unreadable: {e}"}
+    prov = {"schema": meta.get("schema"), "build_id": meta.get("build_id"), "release": meta.get("release"),
+            "source": meta.get("source"), "lean": meta.get("lean"), "extractor": meta.get("extractor"),
+            "generated_at": meta.get("generated_at")}
+    problems = []
+    if meta.get("schema") != REF_SCHEMA:
+        problems.append(f"schema {meta.get('schema')} is not {REF_SCHEMA}")
+    if meta.get("build_id") != ident["build_id"]:
+        problems.append(f"built for {meta.get('build_id')}, not {ident['build_id']}")
+    tree = (ident.get("lean_files") or {}).get("tree_sha256")
+    if tree and meta.get("lean_tree_sha256") and meta["lean_tree_sha256"] != tree:
+        problems.append("the build's Lean source tree differs from the one indexed")
+    key = (str(d), st.st_mtime_ns, st.st_size)
+    if not problems and key not in _REF_CACHE:
+        if hashlib.sha256((d / "references.jsonl").read_bytes()).hexdigest() != meta.get("references_sha256"):
+            problems.append("references.jsonl does not match its recorded digest")
+        else:
+            _REF_CACHE.clear()
+            _REF_CACHE[key] = RefIndex(d, meta)
+    if problems:
+        return None, {"state": "stale", "why": "; ".join(problems), **prov}
+    return _REF_CACHE[key], {"state": "served", **prov}
+
+
+def _choose(method, ident):
+    if method not in ("auto", "index", "probe"):
+        raise C.GatewayError('method is "auto", "index" or "probe"')
+    if method == "probe":
+        return None, {"state": "not consulted", "why": "method=probe"}
+    idx, state = ref_index(ident)
+    if idx is None and method == "index":
+        raise C.GatewayError(f"reference index {state['state']}: {state['why']}")
+    return idx, state
+
+
+COVERAGE = ("compiled references of the statement (type) and of the value: theorem proof terms, definition bodies and "
+            "opaque values; references inside Lean's generated auxiliaries (matchers, `_proof_n`, `_f`, ...) are "
+            "attributed to the declaration, with `via` naming the auxiliary. A reference means the compiled term "
+            "mentions the constant; it is not a theorem relating them, and an import is not a dependency.")
+
+
+def _check_coverage(info, row):
+    """Mark a probe result incomplete instead of letting a missing value read as 'no dependencies'."""
+    problems = []
+    if info.get("found") and info.get("kind") in ("theorem", "def", "opaque") and not info.get("value"):
+        problems.append(f"no value was readable for this {info['kind']}: proof-level references are unknown")
+    if row and row.get("kind") and info.get("kind") and row["kind"] != info["kind"]:
+        problems.append(f"the build index records a {row['kind']} but Lean presented a {info['kind']}; "
+                        "its value may be hidden from importing modules")
+    if info.get("found") and not info.get("references_complete", False):
+        problems.append("expansion through auxiliaries did not finish")
+    info["complete"] = not problems
+    if problems:
+        info["incomplete"] = problems
+    return info
+
+
+def _display(name):
+    m = PRIVATE_RE.match(name)
+    return {"private": True, "user_name": m.group(2), "private_to": m.group(1)} if m else {}
+
+
+def _own_modules(ident):
+    return sorted({json.loads(l)["module"] for l in open(C.DIRECTORY / ident["build_id"] / "declarations.jsonl",
+                                                        encoding="utf-8") if '"package": "cascade-' in l})
+
+
+def _annotate(items, ident):
+    meta = index_rows({x["name"] for x in items}, ident["build_id"])
+    for x in items:
+        x.update(_display(x["name"]))
+        m = meta.get(x["name"])
+        if m:
+            x.update({k: m.get(k) for k in ("module", "kind", "package") if m.get(k)})
+        elif x.get("private"):
+            x.setdefault("module", x["private_to"])
+            x.setdefault("package", "cascade (private)" if x["private_to"].split(".")[0] in LIBRARY_ROOTS
+                         else "private")
+        else:
+            x.setdefault("package", "internal or core")
+    return items
+
+
+def _own_first(x):
+    return (not str(x.get("package", "")).startswith("cascade"), x.get("distance", 0), x["name"])
+
+
 async def trace_dependencies(name: str, direction: str = "uses", build: str | None = None,
-                             release: str | None = None, limit: int = 200):
+                             release: str | None = None, limit: int = 200, transitive: bool = False,
+                             method: str = "auto"):
     bname, ident = resolve_build(build, release)
     row = index_row(name, ident["build_id"])
     if row is None:
         raise C.NotFound(f"{name} is not a declaration of {bname}")
+    limit = max(1, min(int(limit), 5000))
+    base = {"name": name, "build": bname, "release": ident.get("release"), "direction": direction,
+            "transitive": bool(transitive)}
+    if direction not in ("uses", "used_by"):
+        raise C.GatewayError('direction is "uses" or "used_by"')
+    whole_library = direction == "used_by" or transitive
+    idx, istate = _choose(method, ident) if whole_library else (None, {"state": "not consulted", "why":
+        "a single declaration's direct references come from the probe, which also names the auxiliaries it read"})
+    if idx is not None and not (direction == "uses" and name not in idx.decls):
+        base.update({"answered_from": "index", "index": istate})
+        if direction == "used_by":
+            hits = sorted(_annotate(idx.used_by(name, transitive), ident), key=lambda x: (x["distance"], x["name"]))
+            if not transitive:
+                for h in hits:
+                    h.pop("through", None)
+            return {**base, "complete": True, "used_by": hits[:limit], "count": len(hits),
+                    "truncated": len(hits) > limit, "own_constants_searched": len(idx.decls),
+                    "note": COVERAGE + f" Searched: every declaration of {bname}'s own modules, from the served "
+                            "reference index; not Mathlib, workspaces or experimental sources." +
+                            (" Transitive: `distance` counts declarations along the shortest chain and `through` "
+                             "names the declaration it used on that chain." if transitive else "")}
+        reached, external = idx.reach(name)
+        items = sorted(_annotate(reached, ident), key=_own_first)
+        return {**base, "complete": True, "reached": items[:limit], "count": len(items),
+                "truncated": len(items) > limit, "external_count": len(external), "external_sample": external[:50],
+                "note": COVERAGE + f" Transitive within {bname}'s own modules, from the served reference index: "
+                        "every declaration of this library reachable through types and values, with its distance "
+                        "and the declaration it was reached `through`; Mathlib and core constants are leaves."}
+    if whole_library and idx is not None:
+        istate = {"state": "not consulted", "why": f"{name} is not a declaration of this library's own modules"}
+    base.update({"answered_from": "probe", "index": istate})
+    if direction == "uses" and not transitive:
+        info, secs, _ = await _probe(ident, probe_code(quote_name(row["module"])[1:], quote_name(name)))
+        _check_coverage(info, row)
+        items = [{"name": r["name"], "in_type": r["in_type"], "in_value": r["in_value"],
+                  **({"via": r["via"]} if r.get("via") else {})} for r in info.get("references", [])]
+        items = sorted(_annotate(items, ident), key=_own_first)
+        return {**base, "kind": info.get("kind"), "value": info.get("value"), "complete": info["complete"],
+                **({"incomplete": info["incomplete"]} if "incomplete" in info else {}),
+                "direct_references": items[:limit], "count": len(items), "truncated": len(items) > limit,
+                "probe_secs": secs, "note": COVERAGE + " Direct only; pass transitive=true for the closure."}
+    own = _own_modules(ident)
+    own_q = "[" + ", ".join(quote_name(m) for m in own) + "]"
     if direction == "uses":
-        info, secs, _ = await _probe(ident, PROBE.format(module=row["module"], qname=quote_name(name)))
-        refs = set(info.get("type_refs", [])) | set(info.get("value_refs", []))
-        meta = index_rows(refs, ident["build_id"])
-        items = [{"name": r, "in_type": r in info.get("type_refs", []), "in_value": r in info.get("value_refs", []),
-                  **({k: meta[r].get(k) for k in ("module", "kind", "package")} if r in meta
-                     else {"package": "internal or core"})}
-                 for r in sorted(refs)]
-        items.sort(key=lambda x: (not str(x.get("package", "")).startswith("cascade-"), x["name"]))
-        return {"name": name, "build": bname, "direction": "uses", "direct_references": items[:limit],
-                "count": len(items), "note": "direct constant references of the type and the value (proof term), "
-                                              "as compiled; not transitive; an import is not a dependency"}
+        code = _fill(USES_TRANSITIVE, module=quote_name(row["module"])[1:], qname=quote_name(name), own=own_q)
+        info, secs, _ = await _probe(ident, code, timeout=1800)
+        items = sorted(_annotate(info.get("reached", []), ident), key=_own_first)
+        return {**base, "complete": bool(info.get("complete")),
+                **({} if info.get("complete") else {"incomplete": ["the traversal did not finish"]}),
+                "reached": items[:limit], "count": len(items), "truncated": len(items) > limit,
+                "external_count": info.get("external_count"), "external_sample": info.get("external", [])[:50],
+                "probe_secs": secs,
+                "note": COVERAGE + f" Transitive within {bname}'s own modules: every declaration of this library "
+                        "reachable through types and values, with its distance and the declaration it was "
+                        "reached `through`; Mathlib and core constants are leaves (external_count), not followed."}
     if direction == "used_by":
-        own = sorted({json.loads(l)["module"] for l in open(C.DIRECTORY / ident["build_id"] / "declarations.jsonl",
-                                                              encoding="utf-8")
-                      if '"package": "cascade-' in l})
-        imports = "\n".join(f"import {m}" for m in own)
-        mods = "[" + ", ".join(quote_name(m) for m in own) + "]"
-        info, secs, _ = await _probe(ident, USED_BY.format(imports=imports, qname=quote_name(name), own_modules=mods),
-                                     timeout=1800)
-        hits = info.get("used_by", [])
-        return {"name": name, "build": bname, "direction": "used_by", "used_by": hits[:limit], "count": len(hits),
-                "probe_secs": secs, "note": f"declarations of {bname}'s own modules whose type or value refers to "
-                                            f"{name} directly"}
-    raise C.GatewayError('direction is "uses" or "used_by"')
+        code = _fill(USED_BY, imports="\n".join(f"import {m}" for m in own), qname=quote_name(name),
+                     own=own_q, transitive="true" if transitive else "false")
+        info, secs, _ = await _probe(ident, code, timeout=1800)
+        hits = sorted(_annotate(info.get("used_by", []), ident), key=lambda x: (x.get("distance", 0), x["name"]))
+        if not transitive:
+            for h in hits:
+                h.pop("through", None)
+        return {**base, "complete": True, "used_by": hits[:limit], "count": len(hits), "truncated": len(hits) > limit,
+                "own_constants_searched": info.get("own_constants"), "probe_secs": secs,
+                "note": COVERAGE + f" Searched: every constant of {bname}'s own modules ({len(own)} modules); not "
+                        "Mathlib, workspaces or experimental sources." +
+                        (" Transitive: `distance` counts declarations along the shortest chain and `through` names "
+                         "the declaration it used on that chain." if transitive else "")}
 
 
-def search_theorems(query, build=None, release=None, limit=20, package=None):
+def search_theorems(query, build=None, release=None, limit=20, package=None, match="name"):
     bname, ident = resolve_build(build, release)
+    if match in ("statement", "docstring"):
+        return search_statements(query, bname, ident, limit, match)
+    if match != "name":
+        raise C.GatewayError('match is "name", "statement" or "docstring"')
     res = C.directory_lookup(query, ident["build_id"], 2000 if package else limit)
     rows = res["results"]
     if package:
         rows = [r for r in rows if r.get("package") == package]
     return {"build": bname, "release": ident.get("release"), "results": rows[:limit]}
+
+
+def search_statements(query, bname, ident, limit, match):
+    """Every word of the query in a declaration's statement (as Lean prints it, fully qualified) or its docstring's
+    first line, over this library's own declarations in the served reference index."""
+    words = (query or "").split()
+    if not words or len(query) > 200:
+        raise C.GatewayError("query: 1-200 characters")
+    idx, state = ref_index(ident)
+    if idx is None:
+        raise C.GatewayError(f"statement and docstring search need the served reference index, which is "
+                             f"{state['state']} for {bname}: {state['why']}")
+    field = "type" if match == "statement" else "doc"
+    pats = [re.compile(r"(?<![A-Za-z0-9])" + re.escape(w), re.I) for w in words]   # each word starts a token
+    hits = [d for d in idx.decls.values() if not d.get("aux") and all(p.search(d.get(field) or "") for p in pats)]
+    hits.sort(key=lambda d: (len(d.get(field) or ""), d["name"]))
+    rows = [{"name": d["name"], "kind": d["kind"], "module": d["module"], "book": d.get("book"),
+             "statement": (d.get("type") or "")[:400], "doc": d.get("doc") or None} for d in hits[:limit]]
+    return {"build": bname, "release": ident.get("release"), "match": match, "results": rows, "count": len(hits),
+            "index": state, "note": f"every query word begins a word or name component of the "
+            f"{'statement' if field == 'type' else 'docstring'} (case-insensitive; `Icc` matches `Set.Icc` and "
+            "`Icc_add`, not `acyclic`); this library's own declarations only, not Mathlib (use find_related_mathlib_results "
+            "or a Lean search tactic). A string match is a lead to open; no match is not evidence that a result is "
+            "absent."}
 
 
 def decl_url(row, ident):
@@ -522,13 +977,14 @@ async def inspect_experimental(workspace, path, source, name):
     if meta.get("system") or meta.get("kind") == "release":
         raise C.GatewayError("use a research workspace pinned to the desired foundation")
     url, sources = await asyncio.to_thread(pinned_lean_inputs, rel, source)
-    probe = PROBE.format(module=quote_name(module)[1:], qname=qname)
+    probe = probe_code(quote_name(module)[1:], qname)
     payload = json.dumps({"target": rel, "sources": sources, "probe": probe}, ensure_ascii=False)
     job, out, err = await C.run_job(workspace, "elab", ["inspect-pinned"], stdin=payload, timeout=1800)
     report = C.parse_json_tail(out) or {}
     if job["exit"] or not report.get("ok"):
         raise C.GatewayError("experimental Lean inspection failed: " + str(report.get("error") or err)[-1800:])
     info = report["declaration"]
+    info.pop("references", None)
     if not info.get("found") or info.get("name") != name or info.get("module") != module:
         raise C.NotFound(f"{name} is not a compiled declaration of {rel} at {source}")
     receipt = {"decl": name, "source": source, "path": rel, "build": meta["build_id"],

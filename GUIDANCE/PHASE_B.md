@@ -10,7 +10,7 @@ Work with the adopted sources, experimental mathematics, explanations, criticism
 
 Look for relationships that can simplify or strengthen the account: direct reuse, specialization, transport, composition, a common theorem, an additional premise or a separating example. Prove the useful relationship where possible. Similar statements need not be instances of one law. The Books I–II work on meeting at a middle value and meeting at a common witness was productive because it exposed exactly such differences.
 
-Read the actual Lean declarations and important downstream uses. An imported theorem may be unused, and a repeated proof may conceal a useful general result. The [inheritance tools](../CascadeLab/docs/INHERITANCE_REVIEWER.md) can locate candidates; the mathematical argument establishes their relationship. Preserve counterexamples and failed converses that explain why the hypotheses are needed.
+Read the actual Lean declarations and important downstream uses. An imported theorem may be unused, and a repeated proof may conceal a useful general result. The [inheritance tools](../CascadeLab/docs/INHERITANCE_REVIEWER.md) can locate candidates; the mathematical argument establishes their relationship. For dependencies (what a proof uses, what uses a result), use `trace_dependencies` rather than the Lab's `dir uses`/`dir used-by` until the next Lab release: the Lab commands skip private declarations and don't look through matchers (issue #245). Preserve counterexamples and failed converses that explain why the hypotheses are needed.
 
 ## Give results their natural homes
 
