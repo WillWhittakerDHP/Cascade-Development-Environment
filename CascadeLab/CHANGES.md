@@ -1,5 +1,49 @@
 # CascadeLab changes
 
+## 1.10.0 — `dir position` and `dir duplicates` (2026-12-06; deductive-analysis decision sheet B2 and B3, issue #236)
+
+- **New instrument `dir position NAME --from MODULE [--at DECL]`** (B2). It reports where a declaration of the
+  selected foundation stands relative to the place it would be used:
+  - statuses: `available`, `importable`, `downstream` and `circular`, `boundary`, `private`, `later-in-module`;
+  - the facts behind each status;
+  - what an added import would do: which of Cascade's import rules it would newly break, and which modules would
+    move between Book I, Book II and combined.
+
+  The rules are not re-implemented: the foundation's own `scripts/check_imports.py` and `scripts/book_partition.py`
+  run on the compiled import graph with the extra edge, against a cached baseline. Nothing is suppressed, and every
+  status is reported as an implication to weigh, not a prohibition. `dir find TERM --from MODULE` adds the same
+  annotation to each hit.
+- **New instrument `dir duplicates`** (B3). Same-kind declarations whose compiled types hash alike, plus any pairs
+  named with `--pair`, are each decided in Lean (`Duplicates.body.lean`), never by hash:
+  - **tier 1 exact:** alpha-equal after the declarations' own names and own auxiliaries are renamed (statements,
+    with `same_proof`; definitions: signature and body);
+  - **tier 2 verified:** `isDefEq` within a heartbeat budget;
+  - **tier 3 heuristic:** only under a renaming named with `--rename`.
+
+  Tiers are never merged, and the Audit controls are reported apart. Every named pair is reported with its verdict,
+  `different` included. Groups larger than `--max-group` are listed, not paired. `--named-only` skips the candidate
+  search, and `--markdown` prints the report. Exit 2 when a named declaration is missing. A Prop-valued `opaque` is
+  compared by statement, as a theorem is.
+- **Tests** (`DirPositionDuplicates`):
+  - without Lean: the statuses on a made-up import graph (with the rule scripts replaced), and the tiers, groups,
+    large-group listing and Markdown on made-up reports;
+  - with Lean, bound to 1.0.1, a full answer for position: Run C's law-supply question
+    (`Organization.Atoms.admissible_iff` from `Inquiry.Revision`: importable, no rule broken, no book move), the
+    adverse control (`witnessSpecBy_join` from `Cascade.Standin.Presence`: downstream, circular, R6 named), and two
+    declaration-order cases;
+  - with Lean, bound to 1.0.1, a full answer for duplicates on seven named pairs: exact with identical proofs, an exact
+    definition, a defeq pair, the fsem/fsemA pair under its renaming (different), a related-but-different adverse
+    pair, the Audit control (exact statements, different proofs) and a missing name.
+
+  Targeted run on the server's 1.0.1 build, `dir` included: 13 tests, 32 s.
+- **Evidence beyond the fixture:** the whole 1.0.1 library in 61 s, giving:
+  - 6,639 candidate pairs from 573 groups;
+  - 16 exact statement groups, 38 exact definition groups and 15 verified groups;
+  - 0 undecided;
+  - four groups over 40 listed and not paired.
+
+  The report went to the Owner for triage. Engineering triages nothing.
+
 ## 1.9.0 — `relational-fuzz`: the CL-01 critic's fuzzer, promoted (2026-12-06; issue #216, CE-02 Ruling 3.2)
 
 - **New instrument `relational-fuzz SEED0 COUNT [--plant SEED] [--no-lean]`.** It draws seeded relational specs
