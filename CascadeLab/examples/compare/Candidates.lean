@@ -1,6 +1,7 @@
 import Cascade.Reference.Varying
 import Cascade.Reference.Consequences
 import Inquiry.Which
+import Cascade.DescriptionCount
 
 /-!
 Candidates for `cascadelab dir compare` (Mode A, decision sheet B4), used by its tests and examples. Each is compiled
@@ -27,5 +28,10 @@ statement-level `defeq`-free proof). -/
 theorem has_join_classical (p q : Poss) (a : Ans) : (Poss.join p q).has a = (p.has a || q.has a) := by
   have := Classical.em True
   cases a <;> rfl
+
+/-- For `Cascade.DescriptionCount.intervalCounts_exact`, an agreement theorem of Cascade's route-independence audit: a
+proof that also mentions the other description-count agreement theorem (the adverse case: independence would break). -/
+theorem intervalCounts_exact_via_family : type_of% @Cascade.DescriptionCount.intervalCounts_exact :=
+  (And.intro @Cascade.DescriptionCount.intervalCounts_exact @Cascade.DescriptionCount.familyCounts_exact).1
 
 end CascadeLabCompareExample

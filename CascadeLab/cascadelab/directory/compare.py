@@ -36,6 +36,7 @@ from . import build, position as pos
 BODY = Path(__file__).resolve().parent / "Compare.body.lean"
 DUP_BODY = Path(__file__).resolve().parent / "Duplicates.body.lean"
 IMPORT = re.compile(r"^\s*import\s+(\S+)\s*$")
+LIB_ROOTS = ("Cascade", "Inquiry", "Prep", "Reduce", "Ops", "Combined", "Form", "Organization", "BookI", "BookII", "Audit")
 NOTE = ("Mode A compiles the candidate alongside the original and substitutes nothing: effects of a replacement are "
         "predicted, and only a real substitution and rebuild (Mode B) verifies them. A proved equivalence is evidence "
         "about the statements, not proof that the candidate can replace the original.")
@@ -163,7 +164,8 @@ def compare(original, file, candidate, ixs, equiv=None, budget=400000, downstrea
     kind = r["original"]["kind"]
     if kind in ("def", "opaque"):
         rel = r["relationship"]["class"]
-        body = {"identical": "holds (identical)", "defeq": "holds (definitionally equal)"}.get(rel, f"not established ({rel})")
+        body = {"identical": "holds (identical)", "defeq": "holds (definitionally equal)"}.get(
+            rel, f"not established (the relationship is `{rel}`)")
         comp = r["compiler"]
         cost = [x["name"] for x in d["declarations"] if re.search(r"(^|\.)Cost|[Cc]ost", x["name"] + "." + (x["module"] or ""))]
         report["obligations"] = {
@@ -192,7 +194,9 @@ def markdown(r):
          f"axioms outside the standard three: {r['admission']['outside_standard'] or 'none'}",
          f"- Relationship ({rel['compares']}): **{rel['class']}**" + (f" — {rel['note']}" if rel['note'] else ""),
          f"- Axioms added: {r['axiom_delta']['added'] or 'none'}; removed: {r['axiom_delta']['removed'] or 'none'}",
-         f"- References added: {r['reference_delta']['added'] or 'none'}; removed: {r['reference_delta']['removed'] or 'none'}"
+         f"- References added: {r['reference_delta']['added'] or 'none'}; removed: "
+         f"{[x for x in r['reference_delta']['removed'] if x.split('.')[0] in LIB_ROOTS] or 'none'} (library declarations; "
+         f"{len(r['reference_delta']['removed'])} in all, in the JSON)"
          + ("" if r["reference_delta"]["complete"] else " (INCOMPLETE)"), "",
          "## Position effects of added references (from the original's module, at the original)", ""]
     L += [f"- `{e['reference']}`: {', '.join(e['status']) if isinstance(e['status'], list) else e['status']}"
