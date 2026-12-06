@@ -121,14 +121,22 @@ deps)
       msg=$($DC expect $f < /tmp/e2e-deps-$f.json); ok $? "deps [$b] $($DC label $f)" "$msg"
     done
   done
-  # the last build in $builds is the ordinary one, so /tmp/e2e-deps-*.json now hold its answers
-  api lab '{"workspace":"'"$WA"'","args":["dir","check"]}' | jqok 'd["ok"] and d["result"]["job"]["exit"]==0' ||
-    api lab '{"workspace":"'"$WA"'","args":["dir","build"],"timeout":1800}' > /dev/null
+  # the last build in $builds is the ordinary one, so /tmp/e2e-deps-*.json now hold its answers.
+  # The cross-check runs in a fresh workspace: a reused pair keeps the checkout it was created with (on 6 Dec 2026
+  # theirs still carried CascadeLab 1.2.2 selecting N-r2, so DeclTrace never answered), and the cross-check must
+  # compare against the CascadeLab on research/book-iii now.
+  WD=e2e-deps-$(date +%s)
+  api ws_create '{"workspace":"'"$WD"'",'"$BIND"',"purpose":"deps cross-check; retired at the end of the step"}' |
+    jqok 'd["ok"]'; ok $? "fresh workspace $WD for the CascadeLab cross-check"
+  api lab '{"workspace":"'"$WD"'","args":["dir","build"],"timeout":1800}' > /tmp/e2e-deps-build.json
+  jqok 'd["ok"] and d["result"]["job"]["exit"]==0' < /tmp/e2e-deps-build.json
+  ok $? "CascadeLab directory index built in $WD" "$(show 'd.get("result",d).get("stderr_tail",d.get("error",""))' 400 < /tmp/e2e-deps-build.json)"
   for f in $($DC fixtures); do
     la=$($DC lab-args $f); [ "$la" = "[]" ] && continue
-    api lab '{"workspace":"'"$WA"'","args":'"$la"'}' > /tmp/e2e-lab-$f.json
+    api lab '{"workspace":"'"$WD"'","args":'"$la"'}' > /tmp/e2e-lab-$f.json
     msg=$($DC cross $f /tmp/e2e-deps-$f.json /tmp/e2e-lab-$f.json); ok $? "deps cross-check $f: gateway probe = CascadeLab DeclTrace" "$msg"
   done
+  api ws_retire '{"workspace":"'"$WD"'",'"$BIND"'}' > /dev/null
   # the served reference index (D1, deploy step 55) against the probe, on every verified build
   for b in $builds; do
     for f in $($DC whole); do

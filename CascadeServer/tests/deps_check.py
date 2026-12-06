@@ -162,8 +162,12 @@ def main(argv):
     if cmd == "cross":
         g = json.load(open(argv[3]))
         lab = json.load(open(argv[4]))
-        if not g.get("ok") or not lab.get("ok") or lab["result"]["job"]["exit"]:
-            print("one side failed to answer")
+        if not g.get("ok"):
+            print(f"the gateway failed to answer: {str(g.get('error'))[:300]}")
+            return 1
+        if not lab.get("ok") or lab["result"]["job"]["exit"]:
+            r = lab.get("result") or {}
+            print(f"CascadeLab failed to answer: {str(lab.get('error') or r.get('stderr_tail') or r.get('stdout'))[:300]}")
             return 1
         gs, ls = gateway_set(g["result"]), lab_set(json.loads(lab["result"]["stdout"]))
         if gs != ls:
