@@ -7,8 +7,8 @@ import Mathlib.Basic.Finite.Prod
 # CascadeCompanion.Refinement — coarsest stable refinement and bisimilarity
 
 Companion formalization for CascadeLibrary (commission LIB-P01). **This file never imports canonical
-Cascade**; it imports only Mathlib, at the revision CascadeRuntime pins
-(`56a005855ea17e0b0958f73ec801ae140b0a1679`, Lean 4.35.0).
+Cascade**; it imports only Mathlib, at the revision pinned in `COMMISSIONS/LIB-P01/lakefile.toml`
+(the same Mathlib as the CascadeRuntime lock of the Cascade release the bridges pin).
 
 It renders three external notions on a labelled transition system `T` over states `S` with labels
 `L`, relative to an initial partition `p : Setoid S` (the partition "by observation"):

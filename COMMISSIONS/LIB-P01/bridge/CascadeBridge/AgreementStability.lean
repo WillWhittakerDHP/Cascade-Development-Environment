@@ -5,7 +5,8 @@ import CascadeCompanion.Refinement
 /-!
 # CascadeBridge.AgreementStability — Book I agreement against stable refinement (LIB-P01)
 
-The only file of the bridge that meets both sides: canonical Cascade 1.0.0 (`Cascade.Agreement`,
+The only file of the bridge that meets both sides: canonical Cascade (the release pinned in
+`bridge/lakefile.toml`; `Cascade.Agreement`,
 Book I §6.2) and the companion `CascadeCompanion.Refinement`, which never imports Cascade.
 
 **Kind: correspondence.**  Situations `M` carry a family of operations `next : L → M → M` and an
