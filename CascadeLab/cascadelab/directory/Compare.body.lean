@@ -124,6 +124,9 @@ elab "#cascadelab_compare" : command => do
       else sameLevels && oT == cT && (valOf oc).isSome &&
         (valOf oc).map (·.instantiateLevelParams oc.levelParams us) ==
         (valOf cc).map (·.instantiateLevelParams cc.levelParams us)
+    -- also identical when the two are alike once each one's own name and the constants under it are renamed
+    -- (`CascadeLabDup.exactly`, the duplicate instrument's tier-1 test: auxiliaries checked recursively)
+    let identical := identical || (sameLevels && CascadeLabDup.exactly env orig cand [] (!(stmt || isPropO)))
     if identical then return ("identical", "")
     if !sameLevels then return ("unestablished", "different numbers of universe parameters")
     match ← defeq? lhs rhs budget with
@@ -140,7 +143,8 @@ elab "#cascadelab_compare" : command => do
           for t in targets do
             if (← defeq? eT t budget) == some true then return ("proved", s!"by {equivS}")
           return ("unestablished", s!"{equivS} does not have the type orig ↔ cand or orig = cand (either order)")
-      return ("unestablished", if undecided then "isDefEq undecided within the budget" else "")
+      return ("unestablished", if undecided then "isDefEq undecided within the budget" else
+        "isDefEq returned false; it is incomplete (two recursive definitions compiled with different auxiliaries can be equal without it), so name a proved equality with --equiv")
   -- axioms
   let ax (n : Name) : CommandElabM (List Name) := do
     return ((← liftCoreM (collectAxioms n)).toList.map id).mergeSort (·.toString < ·.toString)
@@ -180,12 +184,14 @@ elab "#cascadelab_compare" : command => do
       ("may_lose", jn (removed.filter dA.contains))])
   -- definitions: compiler substitutions and the body comparison
   let compiler := Json.mkObj [
-    ("implemented_by", match Compiler.getImplementedBy? env orig with | some n => jstr n.toString | none => Json.null),
-    ("candidate_implemented_by", match Compiler.getImplementedBy? env cand with | some n => jstr n.toString | none => Json.null),
+    ("implemented_by", match Compiler.implementedByAttr.getParam? env orig with | some n => jstr n.toString | none => Json.null),
+    ("candidate_implemented_by", match Compiler.implementedByAttr.getParam? env cand with | some n => jstr n.toString | none => Json.null),
     ("extern", toJson (isExtern env orig)), ("unsafe", toJson oc.isUnsafe),
-    ("partial", toJson (env.contains (orig ++ `_unsafe_rec)))]
-  let csimp := (env.constants.toList.filterMap fun (n, ci) =>
-      if (Compiler.CSimp.ext.getState env).thmNames.contains n && (ci.type.getUsedConstants.contains orig) then some n else none)
+    -- Cascade's own audit rule (`Audit.substitutionReport`): an opaque with a generated `_unsafe_rec`
+    ("partial", toJson ((oc matches .opaqueInfo _) && env.contains (orig ++ `_unsafe_rec)))]
+  -- `@[csimp]` replacements of or by the original (Cascade's audit reads the same extension)
+  let csimp := ((Compiler.CSimp.ext.getState env).map.toList.filter fun e =>
+      e.2.fromDeclName == orig || e.2.toDeclName == orig).map (·.2.thmName)
   emit <| Json.mkObj [
     ("original", Json.mkObj [("name", jstr orig.toString), ("kind", jstr (kindOf oc)), ("module", modOf orig),
       ("universe_params", toJson (oc.levelParams.map Name.toString))]),

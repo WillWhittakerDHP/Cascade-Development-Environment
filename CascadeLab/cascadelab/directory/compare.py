@@ -34,6 +34,7 @@ from .. import env, foundation
 from . import build, position as pos
 
 BODY = Path(__file__).resolve().parent / "Compare.body.lean"
+DUP_BODY = Path(__file__).resolve().parent / "Duplicates.body.lean"
 IMPORT = re.compile(r"^\s*import\s+(\S+)\s*$")
 NOTE = ("Mode A compiles the candidate alongside the original and substitutes nothing: effects of a replacement are "
         "predicted, and only a real substitution and rebuild (Mode B) verifies them. A proved equivalence is evidence "
@@ -107,7 +108,10 @@ def compare(original, file, candidate, ixs, equiv=None, budget=400000, downstrea
         mods = [m for m, v in ix.modules.items() if v.get("compiled", True) and m not in build.EXE_ROOTS_EXCLUDED]
         imports = list(dict.fromkeys(mods + ["Audit"] + cand_imports + ["Lean"]))
         f2 = td / "CascadeLabCompare.lean"
-        f2.write_text("".join(f"import {m}\n" for m in imports) + cand_body + "\n" + BODY.read_text()
+        dup = DUP_BODY.read_text()
+        dup = dup[:dup.index("end CascadeLabDup")] + "end CascadeLabDup\n"      # its helpers, not its command
+        f2.write_text("".join(f"import {m}\n" for m in imports) + cand_body + "\nopen Lean Meta Elab Command\n"
+                      + dup + "\n" + BODY.read_text()
                       + "\n#cascadelab_compare\n")
         outp = td / "out.json"
         rc2, out2 = _lean(f2, td, lp, {"CASCADELAB_ORIG": original, "CASCADELAB_CAND": candidate,
