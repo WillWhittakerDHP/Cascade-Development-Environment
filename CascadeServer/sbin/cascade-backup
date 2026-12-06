@@ -48,17 +48,28 @@ ensure_repo() {
   git -C "$OFF_DIR" remote set-url origin "$CASCADE_BACKUP_REPO"
 }
 
+latest() { ls -1t "$REPO_DIR/$1"/*.age 2>/dev/null | head -1; }   # newest archive of a kind
+
 offsite() {  # one fresh commit holding the newest $OKEEP archives of each kind + HEAD.txt, force-pushed
   [ -n "${CASCADE_BACKUP_REPO:-}" ] || return 0
-  local k f big
+  local k f n big="" skipped=""
   find "$OFF_DIR" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+  # The newest $OKEEP archives of each kind that GitHub will take (hard links: same filesystem, no copy). An older
+  # archive over the limit is skipped and named; the NEWEST over the limit fails the run, since it cannot leave.
   for k in "$REPO_DIR"/*/; do
-    k=$(basename "$k"); install -d -m 700 "$OFF_DIR/$k"
-    ls -1t "$REPO_DIR/$k"/*.age 2>/dev/null | head -n "$OKEEP" | while read -r f; do cp -p "$f" "$OFF_DIR/$k/"; done
+    k=$(basename "$k"); install -d -m 700 "$OFF_DIR/$k"; n=0
+    while read -r f; do
+      [ -n "$f" ] || continue
+      if [ "$(stat -c %s "$f")" -gt $((MAXMB * 1024 * 1024)) ]; then
+        [ "$f" = "$(latest "$k")" ] && big="$big $k/$(basename "$f") ($(stat -c %s "$f") bytes)"
+        skipped="$skipped $k/$(basename "$f")"; continue
+      fi
+      ln "$f" "$OFF_DIR/$k/" 2>/dev/null || cp -p "$f" "$OFF_DIR/$k/"; n=$((n + 1)); [ $n -ge "$OKEEP" ] && break
+    done < <(ls -1t "$REPO_DIR/$k"/*.age 2>/dev/null)
   done
   [ -f "$REPO_DIR/HEAD.txt" ] && cp -p "$REPO_DIR/HEAD.txt" "$OFF_DIR/"
-  big=$(find "$OFF_DIR" -path "$OFF_DIR/.git" -prune -o -type f -size +"${MAXMB}"M -printf '%P (%s bytes) ' 2>/dev/null)
-  if [ -n "$big" ]; then log "NOT pushed off-server: over ${MAXMB} MB, which GitHub refuses: $big"; return 1; fi
+  if [ -n "$big" ]; then log "NOT pushed off-server: the newest archive is over ${MAXMB} MB, which GitHub refuses:$big"; return 1; fi
+  [ -n "$skipped" ] && log "left off the off-server snapshot, over ${MAXMB} MB:$skipped"
   # A parentless commit of exactly this tree (plumbing: no branch juggling, nothing left half-done by a failed run).
   git -C "$OFF_DIR" add -A
   local tree c; tree=$(git -C "$OFF_DIR" write-tree)
@@ -159,7 +170,6 @@ drill() {
   MAXAGE=${CASCADE_BACKUP_MAXAGE_H:-24}; R=$(mktemp); D=$(mktemp -d); chmod 700 "$D"
   trap 'rm -rf "$D" "$R"' EXIT
   note() { printf '%s %s %s\n' "$1" "$2" "${*:3}" >> "$R"; log "$1: $2 ${*:3}"; }
-  latest() { ls -1t "$REPO_DIR/$1"/*.age 2>/dev/null | head -1; }
   open_() { local f; f=$(latest "$1"); [ -n "$f" ] || return 1; install -d -m 700 "$D/$1"
             $AGE -d "${IDS[@]}" "$f" | zstd -dq | tar -C "$D/$1" -xf - && echo "$f"; }
   fresh() { local age; age=$(( ($(date +%s) - $(stat -c %Y "$1")) / 3600 ))
