@@ -548,6 +548,24 @@ def default_metadata():
     return next((p for p in c if p.is_file()), c[-1])
 
 
+def real_ledger_candidates():
+    """The REAL ledger a protected venue was started from (Owner ruling on issue #215, option B): $CASCADE_BANK_LEDGER,
+    then the newest CascadeBank_Ledger_REAL_*.json in $CASCADE_HOME/protected/ or the Lab's INPUTS/."""
+    import os
+    if os.environ.get("CASCADE_BANK_LEDGER"):
+        return [Path(os.environ["CASCADE_BANK_LEDGER"]).expanduser()]
+    home = Path(os.environ.get("CASCADE_HOME") or Path.home() / ".cascade").expanduser()
+    out = []
+    for d in (home / "protected", LAB_ROOT / "INPUTS"):
+        out += sorted(d.glob("CascadeBank_Ledger_REAL_*.json"), reverse=True) if d.is_dir() else []
+    return out
+
+
+def default_real_ledger():
+    c = real_ledger_candidates()
+    return next((p for p in c if p.is_file()), None)
+
+
 def companion_present():
     """True where the frozen companion is supplied (a protected copy); False on a shared copy, where it is withheld."""
     return any(p.is_file() for p in protected_archive_candidates())
