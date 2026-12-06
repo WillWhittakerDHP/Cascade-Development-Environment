@@ -1,0 +1,31 @@
+import Cascade.Reference.Varying
+import Cascade.Reference.Consequences
+import Inquiry.Which
+
+/-!
+Candidates for `cascadelab dir compare` (Mode A, decision sheet B4), used by its tests and examples. Each is compiled
+alongside the original it would replace; nothing is substituted.
+-/
+
+namespace CascadeLabCompareExample
+open Cascade
+
+/-- For `Cascade.Alternatives.has_join`: the same statement, proved by the `Poss` copy (a new reference). -/
+theorem has_join_alt (p q : Poss) (a : Ans) : (Poss.join p q).has a = (p.has a || q.has a) :=
+  Cascade.Poss.has_join p q a
+
+/-- For `Inquiry.lawsBelow`: the `Reference` copy (a definition: never interchangeable on its type alone). -/
+def lawsBelowAlt := @Cascade.Reference.callsBelow
+
+/-- The two are equal as functions (the `--equiv` case). -/
+theorem lawsBelow_eq_alt : Inquiry.lawsBelow = lawsBelowAlt := by
+  funext n φ
+  induction φ <;> simp_all [Inquiry.lawsBelow, Cascade.Reference.callsBelow, lawsBelowAlt]
+
+/-- For `Cascade.Alternatives.has_join` again: the same statement through classical choice (an added axiom, and a
+statement-level `defeq`-free proof). -/
+theorem has_join_classical (p q : Poss) (a : Ans) : (Poss.join p q).has a = (p.has a || q.has a) := by
+  have := Classical.em True
+  cases a <;> rfl
+
+end CascadeLabCompareExample
