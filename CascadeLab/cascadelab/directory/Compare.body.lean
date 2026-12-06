@@ -72,7 +72,6 @@ def defeq? (a b : Expr) (budget : Nat) : TermElabM (Option Bool) := do
       return some (← isDefEq a b))
     (fun _ => return none)
 
-/-- Library declarations that use `root` (through their own auxiliaries), transitively, with their distance. -/
 /-- Library declarations (non-auxiliary) and, for each library constant, the library declarations whose type or value
 refers to it (through their own auxiliaries). Built once per run. -/
 def revMap (env : Environment) : Std.HashMap Name (Array Name) × Nat := Id.run do
@@ -221,5 +220,7 @@ elab "#cascadelab_compare" : command => do
     if line.all Char.isWhitespace then continue
     let j ← IO.ofExcept (Json.parse line)
     let g (k : String) : String := (j.getObjValAs? String k).toOption.getD ""
-    h.putStrLn (← CascadeLabCompare.compareOne rev scanned (g "original").toName (g "candidate").toName (g "equiv") budget downLimit).compress
+    let res : Json ← CascadeLabCompare.compareOne rev scanned (g "original").toName (g "candidate").toName (g "equiv")
+      budget downLimit
+    h.putStrLn res.compress
   h.flush
