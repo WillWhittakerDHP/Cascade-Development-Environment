@@ -1,4 +1,4 @@
-# CascadeRuntime 1.1.1 — start here (1.0.0 adopted by the Owner, 2026-12-01)
+# CascadeRuntime 1.1.2 — start here (1.0.0 adopted by the Owner, 2026-12-01)
 
 Exact execution resources for a **Cascade foundation**: Lean 4.35.0 (commit `eb6cafb7…`), Mathlib
 `56a00585…` and every pinned dependency, their compiled caches, and the foundation's own compiled build.
@@ -13,6 +13,8 @@ release asset). Selection, in order: `--lock PATH` · `$CASCADE_RUNTIME_LOCK` ·
 chosen by `--foundation ID` / `$CASCADE_FOUNDATION` / the source of `VERSIONS.json` `cascade.active_release`, whose lock digest is checked against
 `VERSIONS.json` · standalone, `RUNTIME_LOCK.json`. Every report carries the lock in use (`"lock": {...}`). In the
 repository the home defaults to `$CASCADE_HOME/runtime-home`, as `scripts/env.sh` sets it.
+
+**1.1.2** (6 December 2026): `verify --replay-batch N` replays N modules per `leanchecker` process, and a batch killed by a signal is replayed module by module, so a checker crash names its module (issue #220; the release tier uses 40, under an unlimited stack).
 
 **1.1.1** (4 December 2026): extraction never applies an archive's owners (a bundle packed on a CI runner records uid 1001; extracted by root, git refused the package checkouts as "dubious ownership"), and `pack` records owner 0. Each lock names its own Lean; the toolchain lines above describe the 4.35 locks.
 

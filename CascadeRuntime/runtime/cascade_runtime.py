@@ -36,7 +36,7 @@ import urllib.request
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
-KIT_VERSION = "1.1.1"
+KIT_VERSION = "1.1.2"
 LOCK = None            # set by select_lock() before any command runs
 LOCK_INFO = {}
 RT_ID = f"CascadeRuntime-{KIT_VERSION}"
@@ -134,6 +134,35 @@ def run(cmd, cwd=None, env=None, timeout=None, capture=True):
         rc, out, err = 124, (e.stdout or "") if isinstance(e.stdout, str) else "", "timeout"
     return {"cmd": [str(c) for c in cmd], "cwd": str(cwd) if cwd else os.getcwd(), "exit": rc,
             "secs": round(time.time() - t0, 2), "stdout": out, "stderr": err}
+
+
+def kernel_replay(found, proj, mods, batch=0):
+    """leanchecker kernel replay of `mods`. batch=0: one process (the old behaviour). batch=N: N modules per process,
+    and a batch that dies on a signal (exit < 0, e.g. -11) is replayed again one module at a time, so the report
+    names the module that crashes the checker rather than only the batch (1.1.2; issue #220)."""
+    env = lean_env(found) | {"LEAN_PATH": lean_path(proj)}
+    chk = Path(found["bin"]) / "leanchecker"
+
+    def one(ms):
+        r = run([chk] + ms, cwd=proj, env=env, timeout=7200)
+        return {"modules": ms, "exit": r["exit"], "secs": r["secs"], "tail": (r["stdout"] + r["stderr"])[-600:]}
+    if not batch or batch >= len(mods):
+        return one(mods)
+    runs, isolated = [], []
+    for i in range(0, len(mods), batch):
+        b = one(mods[i:i + batch])
+        runs.append({k: b[k] for k in ("exit", "secs")} | {"first": b["modules"][0], "n": len(b["modules"]),
+                                                            **({"tail": b["tail"]} if b["exit"] else {})})
+        if b["exit"] < 0:                                       # killed by a signal: find which module(s)
+            for m in b["modules"]:
+                x = one([m])
+                if x["exit"]:
+                    isolated.append(x)
+    bad = [r for r in runs if r["exit"]]
+    return {"modules": mods, "batch": batch, "batches": runs, "isolated_failures": isolated,
+            "exit": (bad[0]["exit"] if bad else 0), "secs": round(sum(r["secs"] for r in runs), 2),
+            "tail": "" if not bad else f"{len(bad)} of {len(runs)} batches failed; isolated: "
+                                       + ", ".join(f"{x['modules'][0]} (exit {x['exit']})" for x in isolated)}
 
 
 # ---------------------------------------------------------------- locations
@@ -694,11 +723,8 @@ def cmd_verify(args):
         rep["lake_no_build"] = {"exit": r["exit"], "secs": r["secs"], "tail": (r["stdout"] + r["stderr"])[-400:]}
         rep["ok"] &= r["exit"] == 0
         if args.replay:
-            mods = args.replay.split(",")
-            r = run([Path(found["bin"]) / "leanchecker"] + mods, cwd=proj,
-                    env=lean_env(found) | {"LEAN_PATH": lean_path(proj)}, timeout=7200)
-            rep["kernel_replay"] = {"modules": mods, "exit": r["exit"], "secs": r["secs"], "tail": (r["stdout"] + r["stderr"])[-600:]}
-            rep["ok"] &= r["exit"] == 0
+            rep["kernel_replay"] = kernel_replay(found, proj, args.replay.split(","), args.replay_batch)
+            rep["ok"] &= rep["kernel_replay"]["exit"] == 0
     print(json.dumps(rep, indent=1))
     return 0 if rep["ok"] else 1
 
@@ -902,7 +928,7 @@ def main(argv=None):
     s.add_argument("--fresh", action="store_true", help="ignore N build caches: recompile and kernel-check N")
     s.add_argument("--minimal", action="store_true", help="restore only N's import closure (smaller; no new Mathlib imports offline)")
     s.set_defaults(f=cmd_provision)
-    s = sp.add_parser("verify"); s.add_argument("--project"); s.add_argument("--replay", help="comma-separated modules for leanchecker kernel replay")
+    s = sp.add_parser("verify"); s.add_argument("--project"); s.add_argument("--replay", help="comma-separated modules for leanchecker kernel replay"); s.add_argument("--replay-batch", type=int, default=0, help="modules per leanchecker process (0: all in one); a batch killed by a signal is replayed module by module")
     s.set_defaults(f=cmd_verify)
     s = sp.add_parser("smoke", help="native CLI, kernel theorem, negative control, out-of-closure import")
     s.add_argument("--project", required=True); s.add_argument("--skip-new-import", action="store_true"); s.set_defaults(f=cmd_smoke)
