@@ -36,7 +36,7 @@ import urllib.request
 from pathlib import Path
 
 KIT = Path(__file__).resolve().parent.parent
-KIT_VERSION = "1.1.2"
+KIT_VERSION = "1.1.3"
 LOCK = None            # set by select_lock() before any command runs
 LOCK_INFO = {}
 RT_ID = f"CascadeRuntime-{KIT_VERSION}"
@@ -134,6 +134,29 @@ def run(cmd, cwd=None, env=None, timeout=None, capture=True):
         rc, out, err = 124, (e.stdout or "") if isinstance(e.stdout, str) else "", "timeout"
     return {"cmd": [str(c) for c in cmd], "cwd": str(cwd) if cwd else os.getcwd(), "exit": rc,
             "secs": round(time.time() - t0, 2), "stdout": out, "stderr": err}
+
+
+def export_check(found, proj, out_dir):
+    """Lean's own kernel over the whole exported environment, as `lake check` does it (1.1.3; the release tier's gate
+    by the Owner's ruling on issue #220, option a): `lake check` with LAKE_CHECK_EXPORT=1 writes the NDJSON export of
+    the default targets, then `lake check --from-export` replays it in Lean's kernel. The same check the server's
+    native check and the paranoid-check workflow run, reporting the export's digest."""
+    out = Path(out_dir); out.mkdir(parents=True, exist_ok=True)
+    exp = out / "export.ndjson"
+    env = lean_env(found)
+    lake = str(Path(found["bin"]) / "lake")
+    t0 = time.time()
+    with open(exp, "wb") as fo:
+        p = subprocess.run([lake, "check"], cwd=proj, stdout=fo, stderr=subprocess.PIPE,
+                           env=env | {"LEAN_ABORT_ON_PANIC": "1", "LAKE_CHECK_EXPORT": "1"})
+    e = {"exit": p.returncode, "secs": round(time.time() - t0, 2), "bytes": exp.stat().st_size,
+         "stderr_tail": p.stderr.decode(errors="replace")[-400:]}
+    if p.returncode != 0 or e["bytes"] == 0:
+        return {"ok": False, "export": e, "check": None}
+    e["sha256"] = sha256_file(exp)
+    r = run([lake, "check", "--from-export", str(exp)], cwd=proj, env=env | {"LEAN_ABORT_ON_PANIC": "1"}, timeout=7200)
+    c = {"exit": r["exit"], "secs": r["secs"], "tail": (r["stdout"] + r["stderr"])[-800:]}
+    return {"ok": r["exit"] == 0, "kernel": "lean (lake check --from-export)", "export": e, "check": c}
 
 
 def kernel_replay(found, proj, mods, batch=0):
@@ -722,9 +745,15 @@ def cmd_verify(args):
         r = run(["lake", "build", "--no-build"], cwd=proj, env=lean_env(found), timeout=3600)
         rep["lake_no_build"] = {"exit": r["exit"], "secs": r["secs"], "tail": (r["stdout"] + r["stderr"])[-400:]}
         rep["ok"] &= r["exit"] == 0
+        if args.export_check:
+            rep["kernel_export_check"] = export_check(found, proj, args.export_check)
+            rep["ok"] &= rep["kernel_export_check"]["ok"]
         if args.replay:
             rep["kernel_replay"] = kernel_replay(found, proj, args.replay.split(","), args.replay_batch)
-            rep["ok"] &= rep["kernel_replay"]["exit"] == 0
+            if args.replay_advisory:          # 1.1.3: recorded, never the verdict (Owner ruling on #220, option a)
+                rep["kernel_replay"]["advisory"] = True
+            else:
+                rep["ok"] &= rep["kernel_replay"]["exit"] == 0
     print(json.dumps(rep, indent=1))
     return 0 if rep["ok"] else 1
 
@@ -928,7 +957,7 @@ def main(argv=None):
     s.add_argument("--fresh", action="store_true", help="ignore N build caches: recompile and kernel-check N")
     s.add_argument("--minimal", action="store_true", help="restore only N's import closure (smaller; no new Mathlib imports offline)")
     s.set_defaults(f=cmd_provision)
-    s = sp.add_parser("verify"); s.add_argument("--project"); s.add_argument("--replay", help="comma-separated modules for leanchecker kernel replay"); s.add_argument("--replay-batch", type=int, default=0, help="modules per leanchecker process (0: all in one); a batch killed by a signal is replayed module by module")
+    s = sp.add_parser("verify"); s.add_argument("--project"); s.add_argument("--replay", help="comma-separated modules for leanchecker kernel replay"); s.add_argument("--replay-batch", type=int, default=0, help="modules per leanchecker process (0: all in one); a batch killed by a signal is replayed module by module"); s.add_argument("--replay-advisory", action="store_true", help="record the leanchecker replay without letting it decide the verdict"); s.add_argument("--export-check", metavar="DIR", help="Lean's kernel over the whole export (lake check --from-export); export written to DIR")
     s.set_defaults(f=cmd_verify)
     s = sp.add_parser("smoke", help="native CLI, kernel theorem, negative control, out-of-closure import")
     s.add_argument("--project", required=True); s.add_argument("--skip-new-import", action="store_true"); s.set_defaults(f=cmd_smoke)
