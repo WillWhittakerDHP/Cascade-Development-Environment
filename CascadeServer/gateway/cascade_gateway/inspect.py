@@ -128,10 +128,17 @@ def valueOf? : ConstantInfo → Option (String × Expr)
   | .opaqueInfo o => some ("opaque value", o.value)
   | _ => none
 
+/-- A generated component: `_…`, `match_<digit>…`, `proof_<digit>…`, `eq_<digit>…`, or a number. -/
+def auxComponent : Name → Bool
+  | .str .anonymous s => s.startsWith "_" || ["match_", "proof_", "eq_"].any fun p =>
+      s.startsWith p && ((s.toList.drop p.length).head?.any Char.isDigit)
+  | .num .anonymous _ => true
+  | _ => false
+
+/-- Generated auxiliary: some component after the first is generated (the served index's `is_aux` rule, so that
+`f.match_3.splitter` counts, which `Name.isInternalDetail` misses: it tests `match_` on the last component only). -/
 def isAux (n : Name) : Bool :=
-  match privateToUserName? n with
-  | some u => u.isInternalDetail
-  | none => n.isInternalDetail
+  (((privateToUserName? n).getD n).components.drop 1).any auxComponent
 
 def typeRefs (ci : ConstantInfo) : Array Name := ci.type.getUsedConstants
 def valueRefs (ci : ConstantInfo) : Array Name := ((valueOf? ci).map (·.2.getUsedConstants)).getD #[]
@@ -352,7 +359,8 @@ PRIVATE_RE = re.compile(r"^_private\.(.+?)\.0\.(.+)$")
 # auxiliaries it looked through. Every answer says which it used, and why the index was not used when it wasn't.
 
 REF_SCHEMA = "CASCADE-REF-INDEX-1"
-AUX_COMPONENT = re.compile(r"^(_|match_\d|proof_\d|eq_\d)")      # Lean's Name.isInternalDetail, per component
+AUX_COMPONENT = re.compile(r"^(_|match_\d|proof_\d|eq_\d)")      # Lean's internal-detail patterns, on every component
+# (not only the last, as Name.isInternalDetail does for match_/proof_/eq_); the probe's CascadeInspect.isAux is the same rule
 _REF_CACHE: dict = {}
 
 
