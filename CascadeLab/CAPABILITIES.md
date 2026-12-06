@@ -251,7 +251,7 @@ that anything was tested (freshness comes from receipts).
 - independent: -
 - bound: ~10 min
 - lean_boundary: elaboration of N tests/controls
-- limits: controls checked by exit status only; NOT the qualified N closeout rerun
+- limits: controls checked by exit status only; NOT the qualified N closeout rerun; test files and controls are read from the foundation's README (1.7.3); check_docs and check_order need a built scratch tree, so on the research server (source-only scratch) those four checks fail; no routine example (≈2–10 min), so it stays unchecked in receipts
 - origin: CL-01; CL-01 Lab builder (Claude); `CascadeLab/cascadelab/nchecks.py@7947b531`
 - trust: Runs the foundation's own README checks and requires its controls to fail, judged by exit status only; a smoke run, not the qualified closeout rerun.
 - cites: `README.md`
