@@ -56,7 +56,10 @@ if [ "$tier" = release ]; then
   mods="$(python3 -I -B -c "
 import tomllib,os,sys; L=sys.argv[1]; d=tomllib.load(open(L+'/META/modules.toml','rb'))
 print(','.join(m for m in d if os.path.exists(L+'/.lake/build/lib/lean/'+m.replace('.','/')+'.olean')))" "$PROJ")"
-  step kernel_replay_all_modules "$RT" verify --project "$PROJ" --replay "$mods"
+  # Batches of 40 modules per leanchecker process, under an unlimited main-thread stack: one process over every
+  # module died with SIGSEGV on the hosted runner (issue #220); a crashing batch is replayed module by module.
+  ulimit -s unlimited 2>/dev/null || ulimit -s 1048576 2>/dev/null || true
+  step kernel_replay_all_modules "$RT" verify --project "$PROJ" --replay "$mods" --replay-batch 40
   # nchecks (the foundation README's checks and controls) is required here (Owner ruling, CE-02): it runs inside
   # lab_selftest_lean below as NChecksRelease, so its outcome is recorded in the receipt.
   export CASCADE_VERIFY_TIER=release
