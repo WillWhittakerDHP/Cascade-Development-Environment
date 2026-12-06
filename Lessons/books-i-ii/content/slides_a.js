@@ -30,7 +30,7 @@ App.act('prs', 'I · What a question needs'); App.acts[4].short = 'I · Needs';
 
 
 /* ================= OPENING ================= */
-S({ id: 'welcome', act: 'open', title: 'A record and a question', kicker: 'Books I and II, Version N',
+S({ id: 'welcome', act: 'open', title: 'A record and a question', kicker: 'Books I and II, Cascade 1.0.1',
   html: `<p class="lede">An inspector writes: <i>“the supply line is leaking.”</i> Someone asks: <b>is pipe A leaking?</b></p>
   <p>The whole of Book I grows from taking that question seriously. We will work at a whiteboard: you try the obvious answer first, we find exactly where it fails, and the names come after the idea.</p>
   <div class="board" style="border-style:dashed"><p style="margin:.2em 0"><b>✎ Reading this to help Will?</b> Each station ends with <b>Did this land?</b> Choose an answer. If it lost you, you can mark where. A comment is optional, and you can change an answer later; Will sees each one.</p></div>
@@ -40,7 +40,7 @@ S({ id: 'welcome', act: 'open', title: 'A record and a question', kicker: 'Books
     { t: 'No. The inspector did not mention A.', why: 'Silence is not exclusion. A record that does not mention A has not said A is dry.' },
   ], {})}
   <div class="board hide" data-after="w1"><p><b>How this lesson works.</b></p><ul><li>Every interactive reruns an actual, tested model; nothing you see is a typed outcome.</li><li>The coloured chips tell you where a claim comes from: ${chip('p')} ${chip('e')} ${chip('s')} ${chip('o')} ${chip('m')}. The key is under <b>Key</b> at the top.</li><li>“Go deeper” drawers hold the exact section references and optional formal detail.</li><li>Arrow keys move between slides. Quiz rounds ask you to predict, name the premise doing the work, then transfer to a case you have not seen.</li></ul></div>`,
-  deeper: 'Source texts: Cascade Book I (hash <code>d36e3e5c…</code>) and Book II (hash <code>670edf8d…</code>), locked canonical Version N. This lesson is a teaching reading, not a replacement; where it goes beyond a book it says so.' });
+  deeper: 'Source texts: Cascade Book I (hash <code>d36e3e5c…</code>) and Book II (hash <code>cceb9088…</code>), Cascade release 1.0.1. This lesson is a teaching reading, not a replacement; where it goes beyond a book it says so.' });
 
 S({ id: 'arc', act: 'open', title: 'What you will be able to do at the end', kicker: 'The two-book argument',
   html: `<div class="cols"><div><p>Book I teaches one question to ask of any record:</p><div class="board chalk"><p class="say q">“What do the admissible situations say about this question, and what has to be supplied for that to count as an answer?”</p></div><p>Book II then makes it possible to say something exact about a question that Book I could ask but not answer: <b>where is it?</b> — in a place, in a whole, in a part, along a path.</p></div>
