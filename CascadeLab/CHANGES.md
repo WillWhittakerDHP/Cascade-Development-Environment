@@ -1,5 +1,20 @@
 # CascadeLab changes
 
+## 1.8.1 — the protected-bank test starts from the REAL ledger (2026-12-06; Owner ruling on issue #215, option B)
+
+- `CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory` no longer rebuilds the initial state from
+  `KNOWN_PRIOR_DRAW_METADATA.json`, which no protected venue holds. It reads the REAL ledger the venue holds
+  (`$CASCADE_BANK_LEDGER`, or the newest `CascadeBank_Ledger_REAL_*.json` in `$CASCADE_HOME/protected/` or
+  `INPUTS/`; `workflow.real_ledger_candidates`). The ledger must verify against the companion
+  (`validate_snapshot`). Before any draw, it must hold the history import (23 offered, 23 noted, exit 0), with 80
+  families excluded and the default unresolved items at that point; a restored copy's export must carry no
+  narratives and validate as real. A held companion without a REAL ledger is a failure.
+- `cascade-admin lab-protected-receipt` passes the bank's REAL ledger from `/srv/cascade-bank/inputs/`. Before
+  merging, the test was run on the server as `cascade-bank` against the companion and the 3 December REAL ledger,
+  and it passed.
+- `bank-portable`/`bank-roles` `trust`: the sentence now says where the test runs, and that the test is unverified
+  for any source without a passing receipt from there.
+
 ## 1.8.0 — the Owner's CE-02 follow-up rulings (2026-12-06; commission CE-02)
 
 - **Ruling 1: the protected-bank test.** `CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory`
