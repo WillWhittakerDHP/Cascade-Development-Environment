@@ -38,13 +38,18 @@ def _native(ixs):
     return ix
 
 
+def _mode(d):
+    """Theorems and proofs of propositions (an `opaque` of Prop type, say) are compared by statement."""
+    return "statement" if d.get("kind") == "theorem" or d.get("prop") else "definition"
+
+
 def candidates(ix, max_group=40):
     """(pairs, stats): same-kind, same-type-hash groups of non-auxiliary declarations."""
     groups = {}
     for d in ix.decls.values():
         if d.get("aux") or d["kind"] not in ("theorem", "def", "opaque"):
             continue
-        mode = "statement" if d["kind"] == "theorem" or d.get("prop") else "definition"
+        mode = _mode(d)
         groups.setdefault((mode, d["typeHash"]), []).append(d["name"])
     pairs, skipped = [], []
     for (mode, _), names in groups.items():
@@ -96,7 +101,7 @@ def report(ixs, named=(), renames=(), budget=200000, max_group=40, named_only=Fa
     pairs, stats = ([], {"groups": 0, "skipped_large_groups": [], "named_only": True}) if named_only else candidates(ix, max_group)
     ren = [list(r.split("=", 1)) for r in renames]
     for a, b in named:
-        mode = "statement" if ix.decls.get(a, {}).get("kind") == "theorem" else "definition"
+        mode = _mode(ix.decls.get(a, {}))
         pairs.append({"a": a, "b": b, "mode": mode, "named": True, **({"rename": ren} if ren else {})})
     results = decide(pairs, ix, budget)
     by = {(r["a"], r["b"]): r for r in results}
@@ -113,7 +118,7 @@ def report(ixs, named=(), renames=(), budget=200000, max_group=40, named_only=Fa
         row = {"a": p["a"], "b": p["b"], "mode": p["mode"], **({"same_proof": r["same_proof"]} if p["mode"] == "statement" else {}),
                **({"named": True} if p.get("named") else {})}
         if p.get("named"):   # every named pair is reported with its verdict, `different` included
-            out["named"].append({**row, "verdict": v, **({"renaming": r["renamed"]} if r.get("renamed") else {}),
+            out["named"].append({**row, "verdict": v, **({"renaming": r["renamed"]} if v == "renamed" else {}),
                                  **({"rename_tried": p["rename"]} if p.get("rename") else {})})
         if is_control(p["a"]) or is_control(p["b"]):
             out["controls"].append({**row, "verdict": v})

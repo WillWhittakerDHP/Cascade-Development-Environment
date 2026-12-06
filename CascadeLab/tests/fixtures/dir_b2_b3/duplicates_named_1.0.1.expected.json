@@ -1,0 +1,18 @@
+{
+  "_about": "dir duplicates --named-only on Cascade 1.0.1 (decision sheet B3). Full answer on the named pairs: verdict, mode and, for statements, whether the proofs are also identical. The cntR pair (related but different lemmas) and the missing name are adverse controls; the Audit pair is a deliberate control (excluded from the tiers); the fsem pair is the Owner's fsem/fsemA question under a named renaming.",
+  "renames": ["Cascade.Reference.fsemA=Cascade.fsem"],
+  "pairs": [
+    {"a": "Cascade.Alternatives.has_join", "b": "Cascade.Poss.has_join", "mode": "statement", "verdict": "exact", "same_proof": true},
+    {"a": "Cascade.Reference.callsBelow", "b": "Inquiry.lawsBelow", "mode": "definition", "verdict": "exact"},
+    {"a": "Cascade.Reference.fsemA_local", "b": "Cascade.fsem_local", "mode": "statement", "verdict": "different", "same_proof": false},
+    {"a": "Cascade.DescriptionCount.cntR_mono", "b": "Cascade.DescriptionCount.cntR_le", "mode": "statement", "verdict": "different", "same_proof": false},
+    {"a": "Audit.hidden", "b": "Audit.opaqueAgree", "mode": "statement", "verdict": "exact", "same_proof": true},
+    {"a": "Cascade.Examples.Inference.O0", "b": "Cascade.emptyOrg", "mode": "definition", "verdict": "defeq"},
+    {"a": "Cascade.noSuchDeclaration", "b": "Cascade.emptyOrg", "mode": "definition", "verdict": "missing"}
+  ],
+  "tiers": {"statement_groups": [["Cascade.Alternatives.has_join", "Cascade.Poss.has_join"]],
+            "definition_groups": [["Cascade.Reference.callsBelow", "Inquiry.lawsBelow"]],
+            "tier2_groups": [["Cascade.Examples.Inference.O0", "Cascade.emptyOrg"]],
+            "controls": [["Audit.hidden", "Audit.opaqueAgree", "exact"]],
+            "missing": [["Cascade.noSuchDeclaration", "Cascade.emptyOrg"]]}
+}

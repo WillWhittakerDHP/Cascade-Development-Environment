@@ -1,0 +1,22 @@
+{
+  "_about": "dir position on Cascade 1.0.1 (decision sheet B2). Full answers: every field but `note` and `already_broken` (the latter is compared as empty). The first case is Run C's law-supply question; the second is the adverse control (a cycle, rule R6); the third and fourth are declaration-level facts.",
+  "cases": [
+    {"target": "Organization.Atoms.admissible_iff", "from": "Inquiry.Revision", "at": null,
+     "expect": {"assembly": "1.0.1", "target_module": "Organization.Atoms", "target_layer": "theory", "target_book": null,
+                "from_layer": "technical", "from_book": null, "status": ["importable"], "facts": [],
+                "if_imported": {"checked": true, "rules_broken": [], "already_broken": [], "book_moves": []}}},
+    {"target": "Cascade.Standin.witnessSpecBy_join", "from": "Cascade.Standin.Presence", "at": null,
+     "expect": {"assembly": "1.0.1", "target_module": "Cascade.Standin.Candidates", "target_layer": "technical",
+                "target_book": null, "from_layer": "technical", "from_book": null,
+                "status": ["downstream", "circular", "boundary"],
+                "facts": ["Cascade.Standin.Candidates imports Cascade.Standin.Presence (transitively); importing it from Cascade.Standin.Presence would close a cycle"],
+                "if_imported": {"checked": true, "rules_broken": ["R6 cycle through Cascade.Standin.Candidates -> Cascade.Standin.Presence"],
+                                "already_broken": [], "book_moves": []}}},
+    {"target": "Cascade.DescriptionCount.choice_count_interval", "from": "Cascade.DescriptionCount",
+     "at": "Cascade.DescriptionCount.cntR_mono",
+     "expect_status": ["available", "later-in-module"]},
+    {"target": "Cascade.DescriptionCount.cntR_mono", "from": "Cascade.DescriptionCount",
+     "at": "Cascade.DescriptionCount.choice_count_interval",
+     "expect_status": ["available"]}
+  ]
+}
