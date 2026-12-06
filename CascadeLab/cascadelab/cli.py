@@ -523,12 +523,12 @@ def cmd_dir(a):
         ixs = q.open_indexes(a.index, a.allow_stale)
         if a.action == "duplicates":
             from .directory import duplicates as dup
-            r = dup.report(ixs, a.pair, a.rename, a.budget, a.max_group)
+            r = dup.report(ixs, a.pair, a.rename, a.budget, a.max_group, a.named_only)
             if a.markdown:
                 print(dup.markdown(r), end="")
             else:
                 _p(r)
-            return 0
+            return 2 if any(p["verdict"] == "missing" for p in r["named_pairs"]) else 0
         if not a.term:
             raise SystemExit("this action needs a TERM/NAME")
         if a.action == "find":
@@ -724,6 +724,7 @@ def main(argv=None):
     s.add_argument("--budget", type=int, default=200000, help="duplicates: heartbeats per definitional-equality check")
     s.add_argument("--max-group", type=int, default=40, help="duplicates: larger same-type groups are listed, not paired")
     s.add_argument("--markdown", action="store_true", help="duplicates: print the report as Markdown")
+    s.add_argument("--named-only", action="store_true", help="duplicates: decide only the --pair pairs (no candidate search)")
     s.add_argument("--deep", action="store_true", help="check: regenerate the foundation index in a scratch dir and compare (≈2 min)")
     s.add_argument("--n-root"); s.add_argument("--out"); s.add_argument("--force", action="store_true")
     s.add_argument("--assembly", help="build: a LATER assembly id (default: the selected foundation's own index)"); s.add_argument("--status", default="provisional", choices=["provisional", "canonical"])

@@ -91,9 +91,9 @@ def _components(edges):
     return [sorted(v) for v in comp.values()]
 
 
-def report(ixs, named=(), renames=(), budget=200000, max_group=40):
+def report(ixs, named=(), renames=(), budget=200000, max_group=40, named_only=False):
     ix = _native(ixs)
-    pairs, stats = candidates(ix, max_group)
+    pairs, stats = ([], {"groups": 0, "skipped_large_groups": [], "named_only": True}) if named_only else candidates(ix, max_group)
     ren = [list(r.split("=", 1)) for r in renames]
     for a, b in named:
         mode = "statement" if ix.decls.get(a, {}).get("kind") == "theorem" else "definition"
