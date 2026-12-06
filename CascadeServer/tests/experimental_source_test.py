@@ -59,6 +59,21 @@ with tempfile.TemporaryDirectory(prefix="exp-source-") as tmp:
             pass
         else:
             raise AssertionError((path, source))
+    # Commission Python is readable (Owner ruling, CE-02: the archivist reads check scripts); protected dirs are not.
+    script = root / "COMMISSIONS/B3-A08/state/check.py"
+    script.write_text("print('ok')\n")
+    (root / "COMMISSIONS/B3-A08/INPUTS/hidden.py").write_text("# protected fixture\n")
+    git("add", ".")
+    git("commit", "-qm", "scripts")
+    pin2 = "exp:" + git("rev-parse", "HEAD")
+    assert I.source_read(str(script.relative_to(root)), source=pin2)["text"].startswith("print")
+    assert str(script.relative_to(root)) in I.source_list("COMMISSIONS/B3-A08", source=pin2)["files"]
+    try:
+        I.source_read("COMMISSIONS/B3-A08/INPUTS/hidden.py", source=pin2)
+    except C.GatewayError:
+        pass
+    else:
+        raise AssertionError("protected Python was readable")
     print("PASS: exact historical revision, declaration candidates, line windows, digest, missing revision, protected inputs, symlinks, traversal and mutable refs")
 
 

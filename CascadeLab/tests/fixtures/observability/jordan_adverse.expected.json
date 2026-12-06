@@ -55,7 +55,23 @@
     1,
     0
    ]
-  ]
+  ],
+  "failing_certificate": {
+   "unobservable_basis_index": 0,
+   "scale": 1,
+   "state_difference": [
+    1,
+    0,
+    0
+   ],
+   "same_readings_through_step": 2,
+   "target_difference": [
+    1,
+    0,
+    0
+   ],
+   "check": "O·v = 0 (every reading of state v equals that of state 0 through the horizon) and F·v ≠ 0 (the targets differ), verified exactly here; refutes recovery from these readings on the whole state space"
+  }
  },
  "target_recoverable": {
   "answer": false,
@@ -79,6 +95,20 @@
   },
   "agree": true,
   "recovery_map": null,
+  "failing_certificate": {
+   "unobservable_basis_index": 1,
+   "scale": 1,
+   "state_difference": [
+    0,
+    1,
+    0
+   ],
+   "same_readings_through_step": 2,
+   "target_difference": [
+    1
+   ],
+   "check": "O·v = 0 (every reading of state v equals that of state 0 through the horizon) and F·v ≠ 0 (the targets differ), verified exactly here; refutes recovery from these readings on the whole state space"
+  },
   "pbh_rowspace_diagnostic": {
    "holds": true,
    "meaning": "rank[λI−A; C; F] = rank[λI−A; C] at every eigenvalue λ; NOT a recovery criterion outside the diagonalizable/lead-column class (record 2026-12-04-a06-jordan-pbh); shown for comparison only"
