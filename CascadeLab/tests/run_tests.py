@@ -869,6 +869,9 @@ class RelationalFuzz(unittest.TestCase):
         self.assertEqual(F.compare(wt, None), ("missing", None))
         self.assertIsNotNone(F.compare(wt, ans, planted=True)[1])                       # planted: typed
         self.assertIsNotNone(F.compare(ill, inv, planted=True)[1])                      # planted: ill-typed
+        dec = {"refusal": {"refused": "declined"}}
+        self.assertIsNone(F.compare(wt, dec)[1])                                         # counted, not compared
+        self.assertEqual(F.compare(ill, dec)[1]["why"], "validation disagreement")       # ill-typed: N must say invalid
 
     @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
     def test_n_full_answer_on_fixture_seeds(self):

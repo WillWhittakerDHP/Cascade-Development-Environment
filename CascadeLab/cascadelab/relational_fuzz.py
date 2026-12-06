@@ -7,7 +7,8 @@ For seeds SEED0..SEED0+COUNT-1, `finite.relational_gen.gen` draws a spec. Every 
 - N refused `invalid` ⇔ the spec is ill-typed (`well_typed` false). Otherwise it is a validation disagreement.
 - N answered: its (outcome, possible) must equal the enumeration's. An answer on an ill-typed spec is a
   disagreement too.
-- Any other refusal (a route declined, for example) is counted, not compared.
+- Any other refusal (a route declined, for example) is counted by kind. On a typed spec it is not compared; on an
+  ill-typed spec it is a validation disagreement (N should have refused `invalid`).
 
 `plant=I` is the adverse control: the enumeration's expectation for seed I is replaced by an impossible verdict,
 so a working comparison must report seed I as bad.
@@ -107,7 +108,7 @@ def run(seed0, count, plant=None, no_lean=False, timeout=3000):
     for p in py:
         if "spec_error" in p:
             stats["python_refused/spec_error"] = stats.get("python_refused/spec_error", 0) + 1
-    out.update({"stats": dict(sorted(stats.items())), "bad": bad, "planted": plant,
-                "status": "agree" if not bad else "disagree"})
     missing = stats.get("missing", 0)
+    out.update({"stats": dict(sorted(stats.items())), "bad": bad, "planted": plant,
+                "status": "disagree" if bad else "incomplete" if missing else "agree"})
     return out, (1 if bad else 2 if missing else 0)

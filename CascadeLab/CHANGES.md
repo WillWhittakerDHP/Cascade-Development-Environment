@@ -19,6 +19,13 @@
   - two planted adverse controls, one on a typed seed and one on an ill-typed seed, each reported;
   - every kind of disagreement detected without Lean;
   - the generator never repeating an open tuple over 3,000 seeds.
+- **Archivist promotion review (PROCEDURE §3a): promoted**, with these changes made before merge:
+  - `status` is `incomplete`, not `agree`, when N's replies are missing (exit 2);
+  - the refusal wording is corrected: a non-`invalid` refusal on an ill-typed spec is a disagreement;
+  - `cites` now includes N's validation check `Cascade.Answer.validateRelational` (`Answer/Relational.lean`) and
+    `RelationalFamily.denote`;
+  - `research` now points to the archivist's two records of 6 December. They note that the generator never reaches
+    the implication route or an outright decline.
 - **Evidence beyond the fixture:** seeds 0–1999 on the same build gave 799 agreements (375 listed, 290
   extremal, 134 enumerated), 1,201 `invalid` refusals on ill-typed specs and no disagreement, in 89 s.
 

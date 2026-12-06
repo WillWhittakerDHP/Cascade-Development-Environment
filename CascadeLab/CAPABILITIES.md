@@ -163,11 +163,11 @@ that anything was tested (freshness comes from receipts).
 - independent: finite.relational enumeration
 - bound: small specs: ≤3 relations of arity ≤2, ≤3 elements per sort, ≤6 open tuples; one Lean file per run
 - lean_boundary: N's compiled `Cascade.askWith` evaluated by `#eval` (no kernel check: use `relational --kernel` on a spec of interest); on 1.0.1 (Lean 4.36) the compiled code also runs `T.ctorIdx`, implemented_by an unsafe `T.ctorIdx._impl` (Owner note, CE-02 Ruling 4)
-- limits: sampled bounded specs only; shared encoding; does not compare witnesses, routes or refusal reasons beyond `invalid`; a refusal other than `invalid` is counted, not compared
+- limits: sampled bounded specs only; shared encoding; does not compare witnesses, routes or refusal reasons beyond `invalid`; a refusal other than `invalid` is counted by kind, not compared, on a typed spec, and is a validation disagreement on an ill-typed one; the generator never reaches the implication route or an outright decline, so agreement says nothing about those paths (research note 2026-12-06), and `--plant` is guaranteed only on a seed N answers or refuses `invalid`
 - origin: CL-01; CL-01 critic (attribution inferred from the script's paths and its M1 critique, not confirmed); promoted by the CE-02 follow-up (issue #216); `CascadeLab/docs/critic_scripts/fuzz_rel.py@c74bc45`
 - trust: A seeded generator feeding a comparison of N's compiled `Cascade.askWith` relational reply with `relational-enum` (an independent algorithm on the same representation): agreement is evidence on the sampled bounded specs only, shares the spec encoding, and compares outcome and possible-set (and N's `invalid` refusal against `well_typed`), not witnesses or routes. The adverse control (`--plant`) shows a wrong expectation is reported.
-- cites: `LEAN/Cascade/Ask.lean`, `LEAN/Cascade/Json.lean`, `LEAN/Cascade/Answer/RelationalQuestion.lean`, `LEAN/Cascade/Language/Basic.lean`, `LEAN/Cascade/Language/Table.lean`; declarations `Cascade.askWith`, `Cascade.Answer.RelationalAsk`, `Cascade.Language.Question.verdict`, `Cascade.Language.Listed.family`
-- research: `2026-12-01-matching-encoding-hypothesis`, `2026-12-01-kernel-ask-checker`
+- cites: `LEAN/Cascade/Ask.lean`, `LEAN/Cascade/Json.lean`, `LEAN/Cascade/Answer/Relational.lean`, `LEAN/Cascade/Answer/RelationalQuestion.lean`, `LEAN/Cascade/Language/Basic.lean`, `LEAN/Cascade/Language/Table.lean`; declarations `Cascade.askWith`, `Cascade.Answer.RelationalAsk`, `Cascade.Answer.validateRelational`, `Cascade.Answer.RelationalFamily.denote`, `Cascade.Language.Question.verdict`, `Cascade.Language.Listed.family`
+- research: `2026-12-06-n-s-relational-askwith-agreed-with-the-independent`, `2026-12-06-relational-fuzz-s-generator-never-reaches-the-implication`
 
 ## [challenge] Relational family enumeration
 - id: `relational-enum`
