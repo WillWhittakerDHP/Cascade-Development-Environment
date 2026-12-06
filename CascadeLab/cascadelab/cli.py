@@ -292,12 +292,24 @@ def cmd_relational(a):
 def cmd_relational_fuzz(a):
     """Seeded differential test of N's relational setting against the enumeration (CascadeLab 1.9.0, issue #216).
     Exit 0: every compared spec agrees. 1: a disagreement (listed in `bad`). 2: N did not run or gave no reply."""
-    from . import relational_fuzz as F
+    import os
+    from . import relational_fuzz as F, receipts
+    from .registry import CAPABILITIES
     try:
         out, rc = F.run(a.seed0, a.count, plant=a.plant, no_lean=a.no_lean, timeout=a.timeout)
     except ValueError as e:
         _p({"status": "invalid_arguments", "why": str(e)})
         return 4
+    out["warrant"] = {
+        "warrant": "cross-checked" if out.get("status") == "agree" else out.get("status"),
+        "examination": "N's compiled Cascade.askWith reply against relational-enum, an independent algorithm on the "
+                       "same representation; outcome and possible-set, and N's invalid refusal against well_typed",
+        "scope": f"the generated specs for seeds {a.seed0}..{a.seed0 + a.count - 1} only",
+        "lean": "none: #eval of compiled code; for a kernel-checked verdict on one spec use `relational --kernel`",
+        "shared_assumptions": ["the spec encoding (both sides read the same spec)"]}
+    entry = next(c for c in CAPABILITIES if c["id"] == "relational-fuzz")
+    out["environment"] = {"lab": LAB_ID, "build": os.environ.get("CASCADE_BUILD_ID") or "local (no server build)",
+                          "tested_digest": receipts.tested_digest(entry)["digest"]}
     _p(out)
     return rc
 

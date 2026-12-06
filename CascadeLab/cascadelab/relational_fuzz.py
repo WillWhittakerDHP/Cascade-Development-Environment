@@ -50,8 +50,8 @@ def digest(obj):
 
 def compare(py, reply, planted=False):
     """(key, bad-or-None) for one spec: N's reply against the enumeration."""
-    if planted:
-        py = dict(py, field=list(PLANTED))
+    if planted:                       # adverse control: an expectation no correct N reply can meet
+        py = dict(py, field=list(PLANTED)) if py["well_typed"] else dict(py, well_typed=True, field=list(PLANTED))
     if reply is None:
         return "missing", None                      # execution evidence, not a comparison: exit 2
     if "refusal" in reply:

@@ -836,6 +836,63 @@ class OracleFullAnswer(unittest.TestCase):
                 self.assertEqual(got, json.loads(spec.with_name(spec.stem + ".expected.json").read_text()))
 
 
+class RelationalFuzz(unittest.TestCase):
+    """relational-fuzz (CascadeLab 1.9.0, issue #216): the generator and comparison without Lean; N's full answer on
+    the fixture seeds and the planted adverse controls with Lean."""
+    FIX = ROOT / "tests" / "fixtures" / "relational_fuzz" / "seeds_0_40.expected.json"
+
+    def test_generator_and_enumeration_reproduce_the_fixture(self):
+        from cascadelab import relational_fuzz as F
+        exp = json.loads(self.FIX.read_text())
+        out, rc = F.run(0, 40, no_lean=True)
+        self.assertEqual(rc, 0)
+        for k in ("schema", "seeds", "generator", "specs_sha256", "python_sha256", "python"):
+            self.assertEqual(out[k], exp[k], k)
+
+    def test_generator_never_repeats_an_open_tuple(self):
+        """The repair over the critic's script: 27% of its seeds repeated an open tuple and crashed the batch."""
+        from cascadelab.finite import relational as fr, relational_gen as G
+        for s in range(3000):
+            fr.validate_spec(G.gen(s))
+
+    def test_comparison_reports_each_kind_of_disagreement(self):
+        from cascadelab import relational_fuzz as F
+        wt = {"well_typed": True, "field": ["determined", ["yes"]]}
+        ill = {"well_typed": False, "field": ["determined", ["yes"]]}
+        ans = {"answer": {"outcome": "determined", "answer": "yes"}, "route": "relational/listed"}
+        inv = {"refusal": {"refused": "invalid"}}
+        self.assertEqual(F.compare(wt, ans), ("agree/relational/listed", None))
+        self.assertEqual(F.compare(ill, inv)[1], None)
+        self.assertEqual(F.compare(wt, inv)[1]["why"], "validation disagreement")         # N refused a typed spec
+        self.assertEqual(F.compare(ill, ans)[1]["why"], "answer on an ill-typed spec")
+        self.assertEqual(F.compare(dict(wt, field=["determined", ["no"]]), ans)[1]["why"], "answer disagreement")
+        self.assertEqual(F.compare(wt, None), ("missing", None))
+        self.assertIsNotNone(F.compare(wt, ans, planted=True)[1])                       # planted: typed
+        self.assertIsNotNone(F.compare(ill, inv, planted=True)[1])                      # planted: ill-typed
+
+    @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+    def test_n_full_answer_on_fixture_seeds(self):
+        from cascadelab import relational_fuzz as F
+        exp = json.loads(self.FIX.read_text())
+        out, rc = F.run(0, 40)
+        self.assertEqual(rc, 0, out.get("bad"))
+        out.pop("n")
+        self.assertEqual(out, {k: v for k, v in exp.items() if not k.startswith("_")})
+
+    @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+    def test_planted_expectations_are_reported(self):
+        from cascadelab import relational_fuzz as F
+        from cascadelab.finite.relational_gen import gen
+        from cascadelab.finite import relational as fr
+        typed = next(s for s in range(40) if fr.well_typed(gen(s)))
+        ill = next(s for s in range(40) if not fr.well_typed(gen(s)))
+        for seed in (typed, ill):
+            with self.subTest(seed=seed):
+                out, rc = F.run(0, 40, plant=seed)
+                self.assertEqual(rc, 1)
+                self.assertEqual([b["seed"] for b in out["bad"]], [seed])
+
+
 class Observability(unittest.TestCase):
     """CascadeLab 1.6.0 (CE-02 step 4): B3-A06's exact observability machinery as a Lab instrument."""
     OBS = FIX / "observability"
