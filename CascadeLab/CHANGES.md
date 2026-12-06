@@ -30,14 +30,38 @@
 - **Examples** (`examples/compare/Candidates.lean`):
   - `has_join` by its `Poss` copy (identical; a new, importable reference);
   - `lawsBelow` as `callsBelow`, with a funext proof (`proved`; obligations listed);
-  - `intervalCounts_exact` through `familyCounts_exact` (the adverse control: route independence would break, and
-    the added references sit later in the original's module);
-  - `has_join` through `Classical.em` (the axiom delta; every downstream declaration already has those axioms).
+  - `intervalCounts_exact` through `familyCounts_exact`: an adverse control. Route independence would break, and the
+    added references sit later in the original's module;
+  - the same dependency hidden behind a helper declared in the candidate file: an adverse control. The comparison
+    looks through the file's own declarations;
+  - `lawsBelow` with a claimed equality that rests on `sorry`: an adverse control, which comes out `unestablished`;
+  - `has_join` through `Classical.em`: the axiom delta. Every listed downstream declaration already has those
+    axioms.
 - **Tests** (`DirCompare`):
   - without Lean: the import split and the failure report;
-  - with Lean, bound to 1.0.1, a full answer for the four examples and a missing original, in one Lean run.
-  
-  Targeted run on the server's 1.0.1 build: 3 tests, 35 s, the registry example included.
+  - with Lean, bound to 1.0.1: a full answer for the six examples and a missing original, in one Lean run (≈15 s).
+
+  The targeted run on the server's 1.0.1 build takes ≈31 s. The other ≈15 s is the registry example, a second
+  Lean run that `LabSource` makes for every instrument. Each run imports the whole library, which the downstream
+  prediction needs; the routine fixture itself is within the 30 s budget.
+- **Archivist promotion review (PROCEDURE §3a): promoted**, with these changes made before merge:
+  - **`--equiv`.** The named theorem's axioms are collected. If it rests on `sorryAx` the class is `unestablished`,
+    and the note says so; otherwise the note gives its axioms. The Markdown shows `sorry` both anywhere in the
+    file and in the candidate.
+  - **The candidate file's own declarations.** The reference delta looks through them, and they are listed
+    (`candidate_local_declarations`). `Audit.reach` already follows them, because Cascade's `ownModule?` counts
+    the current file as `Audit`.
+  - **Incomplete information.** It is reported under `incomplete` in each case:
+    - `Audit.reach` unfinished on a watched theorem;
+    - reference traversals that ran out of fuel in the downstream scan (`scan_unfinished`);
+    - the candidate's reference traversal or `Audit.reach` traversal running out.
+  - **Downstream wording.** It reads "k of the N listed", and the users beyond `--downstream-limit` are counted as
+    not checked. The cost-lemma search is stated to cover listed users only.
+  - **Unlocated references.** Added references outside the foundation's index (Mathlib, core, the candidate file)
+    are listed as not located.
+  - **`limits` and `cites`.** `limits` now states that the comparison run imports every library module and pastes
+    in the candidate's body. `cites` adds Cascade's import-rule scripts and `modules.toml`.
+  - **Faster scan.** The downstream scan reads only library modules' constants.
 
 ## 1.10.0 — `dir position` and `dir duplicates` (2026-12-06; deductive-analysis decision sheet B2 and B3, issue #236)
 
