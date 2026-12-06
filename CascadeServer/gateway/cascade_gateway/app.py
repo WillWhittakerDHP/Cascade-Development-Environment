@@ -758,11 +758,14 @@ async def inspect_experimental(workspace: str, source: str, path: str, name: str
 
 @mcp.tool(annotations=RO)
 async def trace_dependencies(name: str, direction: str = "uses", build: str | None = None,
-                             release: str | None = None, limit: int = 200) -> dict:
-    """Direct dependencies of a declaration ("uses": what its statement and proof refer to) or, within Cascade's
-    own modules, what refers to it ("used_by"; slower). Compiled references, not imports."""
+                             release: str | None = None, limit: int = 200, transitive: bool = False) -> dict:
+    """Compiled dependencies of a declaration. "uses": what its statement and value refer to (theorem proofs,
+    definition bodies and opaque values; references inside Lean's generated auxiliaries are attributed to it, with
+    `via`); "used_by": which declarations of Cascade's own modules refer to it (slower). transitive=true follows
+    the chain within Cascade's own modules, with each result's distance. Each reply says whether it is complete.
+    Compiled references, not imports."""
     C.require(me(), "inspect")
-    return await I.trace_dependencies(name, direction, build, release, limit)
+    return await I.trace_dependencies(name, direction, build, release, limit, transitive)
 
 
 @mcp.tool(annotations=RO)
@@ -1253,7 +1256,7 @@ REST = {
     "search_theorems": (lambda query, build=None, limit=20: (C.require(me(), "inspect"), I.search_theorems(query, build, None, limit))[1], False),
     "inspect_experimental": (inspect_experimental, True),
     "inspect_definition": (lambda name, build=None, release=None: (C.require(me(), "inspect"), I.inspect_definition(name, build, release))[1], True),
-    "trace_dependencies": (lambda name, direction="uses", build=None, release=None, limit=200: (C.require(me(), "inspect"), I.trace_dependencies(name, direction, build, release, limit))[1], True),
+    "trace_dependencies": (lambda name, direction="uses", build=None, release=None, limit=200, transitive=False: (C.require(me(), "inspect"), I.trace_dependencies(name, direction, build, release, limit, transitive))[1], True),
     "compare_versions": (lambda module_or_path, sources=None: (C.require(me(), "inspect"), I.compare_versions(module_or_path, sources))[1], False),
     "source_read": (source_read, False),
     "source_list": (lambda path="", release=None, source=None: (C.require(me(), "source"), I.source_list(path, release, source))[1], False),
