@@ -1038,6 +1038,56 @@ class DirPositionDuplicates(unittest.TestCase):
             dup.decide([pair], ix, budget=0, extra_source=src)
 
 
+class DirCompare(unittest.TestCase):
+    """dir compare (B4, Mode A), CascadeLab 1.11.0: the file split and report shape without Lean; full answers, the
+    adverse independence control and a missing original on Cascade 1.0.1 with Lean, in one Lean run."""
+    FIXC = ROOT / "tests" / "fixtures" / "dir_compare" / "candidates_1.0.1.expected.json"
+
+    def test_split_and_markdown_without_lean(self):
+        from cascadelab.directory import compare as cmp
+        imps, body = cmp._split("-- c\nimport A.B\n\nimport C\nnamespace X\nimport D\nend X\n")
+        self.assertEqual(imps, ["A.B", "C"])
+        self.assertIn("import D", body)                                 # only the leading imports are hoisted
+        md = cmp.markdown({"status": "candidate does not elaborate", "elaboration": {"ok": False}})
+        self.assertIn("candidate does not elaborate", md)
+        self.assertTrue(cmp.LIB_ROOTS and "Audit" in cmp.LIB_ROOTS)
+
+    @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+    @unittest.skipUnless(FID == "1.0.1", BOUND_101)
+    def test_full_answers_and_adverse_control_on_1_0_1(self):
+        from cascadelab.directory import compare as cmp, query as q
+        exp = json.loads(self.FIXC.read_text())
+        jobs = [(c["original"], c["candidate"], c["equiv"]) for c in exp["cases"]]
+        reps = cmp.compare_many(jobs, ROOT.parent / exp["file"], q.open_indexes(None, False))
+        for c, r in zip(exp["cases"], reps):
+            e = c["expect"]
+            with self.subTest(original=c["original"], candidate=c["candidate"]):
+                self.assertEqual(r["status"], e["status"])
+                if e["status"] != "compared":
+                    continue
+                self.assertTrue(r["elaboration"]["ok"])
+                self.assertFalse(r["admission"]["sorry"])
+                self.assertEqual(r["relationship"]["class"], e["class"])
+                if "note_contains" in e:
+                    self.assertIn(e["note_contains"], r["relationship"]["note"])
+                if "locals" in e:
+                    self.assertEqual(r["candidate_local_declarations"], e["locals"])
+                self.assertNotIn("incomplete", r)
+                self.assertEqual((r["axiom_delta"]["added"], r["axiom_delta"]["removed"]),
+                                 (e["axioms_added"], e["axioms_removed"]))
+                if "refs_added" in e:
+                    self.assertEqual(r["reference_delta"]["added"], e["refs_added"])
+                got = {x["reference"]: x["status"] for x in r["position_effects"]["references"]}
+                for ref, st in e["positions"].items():
+                    self.assertEqual(got.get(ref), st, ref)
+                self.assertTrue(r["independence"]["predicted"] and r["downstream"]["predicted"])
+                self.assertEqual(r["independence"]["would_violate"], e["would_violate"])
+                self.assertEqual("obligations" in r, e["obligations"])
+                if e["obligations"]:
+                    self.assertIn("not established", r["obligations"]["interchangeable"])
+                self.assertIn("Mode B", cmp.markdown(r))
+
+
 class Observability(unittest.TestCase):
     """CascadeLab 1.6.0 (CE-02 step 4): B3-A06's exact observability machinery as a Lab instrument."""
     OBS = FIX / "observability"

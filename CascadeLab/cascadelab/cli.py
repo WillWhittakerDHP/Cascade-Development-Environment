@@ -531,6 +531,17 @@ def cmd_dir(a):
             return 2 if any(p["verdict"] == "missing" for p in r["named_pairs"]) else 0
         if not a.term:
             raise SystemExit("this action needs a TERM/NAME")
+        if a.action == "compare":
+            from .directory import compare as cmp
+            if not (a.file and a.candidate):
+                raise SystemExit("compare needs ORIGINAL --file CANDIDATE.lean --candidate NAME")
+            r = cmp.compare(a.term, a.file, a.candidate, ixs, a.equiv, a.budget if a.budget != 200000 else 400000,
+                            a.downstream_limit)
+            if a.markdown:
+                print(cmp.markdown(r), end="")
+            else:
+                _p(r)
+            return 0 if r.get("status") == "compared" else 2
         if a.action == "find":
             r = q.find(a.term, ixs, a.kind, a.module, a.limit, tuple(a.fields.split(",")), a.include_aux)
             if a.from_module:
@@ -707,9 +718,9 @@ def main(argv=None):
     s.add_argument("--handoff", action="store_true", help="export: MOVE authority (this WD becomes read-only)")
     s.add_argument("--cases", type=int, default=16, help="init-synthetic: number of synthetic cases (2 per family)")
     s.set_defaults(f=cmd_bank)
-    s = sp.add_parser("dir", help="source-bound directory of earlier mathematics: build|check|find|show|module|uses|used-by|cites|assemblies|position|duplicates")
+    s = sp.add_parser("dir", help="source-bound directory of earlier mathematics: build|check|find|show|module|uses|used-by|cites|assemblies|position|duplicates|compare")
     s.add_argument("action", choices=["build", "check", "find", "show", "module", "uses", "used-by", "cites", "same-type",
-                                      "passage", "assemblies", "position", "duplicates"])
+                                      "passage", "assemblies", "position", "duplicates", "compare"])
     s.add_argument("term", nargs="?"); s.add_argument("--index", action="append", help="index directory (repeatable; default: the selected foundation + registered later assemblies built on it)")
     s.add_argument("--allow-stale", action="store_true", help="label hits STALE instead of refusing")
     s.add_argument("--limit", type=int, default=10); s.add_argument("--kind"); s.add_argument("--module")
@@ -725,6 +736,10 @@ def main(argv=None):
     s.add_argument("--max-group", type=int, default=40, help="duplicates: larger same-type groups are listed, not paired")
     s.add_argument("--markdown", action="store_true", help="duplicates: print the report as Markdown")
     s.add_argument("--named-only", action="store_true", help="duplicates: decide only the --pair pairs (no candidate search)")
+    s.add_argument("--file", help="compare: the Lean file holding the candidate (Mode A: compiled alongside the original)")
+    s.add_argument("--candidate", help="compare: the candidate declaration's name in --file")
+    s.add_argument("--equiv", help="compare: a theorem in --file proving orig <-> cand (statements) or orig = cand (values)")
+    s.add_argument("--downstream-limit", type=int, default=400, help="compare: downstream declarations listed with their axioms")
     s.add_argument("--deep", action="store_true", help="check: regenerate the foundation index in a scratch dir and compare (≈2 min)")
     s.add_argument("--n-root"); s.add_argument("--out"); s.add_argument("--force", action="store_true")
     s.add_argument("--assembly", help="build: a LATER assembly id (default: the selected foundation's own index)"); s.add_argument("--status", default="provisional", choices=["provisional", "canonical"])

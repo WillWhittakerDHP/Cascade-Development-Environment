@@ -1,4 +1,4 @@
-# CascadeRuntime 1.1.2 — start here (1.0.0 adopted by the Owner, 2026-12-01)
+# CascadeRuntime 1.1.3 — start here (1.0.0 adopted by the Owner, 2026-12-01)
 
 Exact execution resources for a **Cascade foundation**: Lean 4.35.0 (commit `eb6cafb7…`), Mathlib
 `56a00585…` and every pinned dependency, their compiled caches, and the foundation's own compiled build.
@@ -13,6 +13,8 @@ release asset). Selection, in order: `--lock PATH` · `$CASCADE_RUNTIME_LOCK` ·
 chosen by `--foundation ID` / `$CASCADE_FOUNDATION` / the source of `VERSIONS.json` `cascade.active_release`, whose lock digest is checked against
 `VERSIONS.json` · standalone, `RUNTIME_LOCK.json`. Every report carries the lock in use (`"lock": {...}`). In the
 repository the home defaults to `$CASCADE_HOME/runtime-home`, as `scripts/env.sh` sets it.
+
+**1.1.3** (6 December 2026): `verify --export-check DIR` runs Lean's own kernel over the whole exported environment (`lake check` with `LAKE_CHECK_EXPORT=1`, then `lake check --from-export`), and `--replay-advisory` records the `leanchecker` replay without letting it decide. By the Owner's ruling on issue #220 (option a), the release tier gates on the export check and keeps the batched `leanchecker` replay as advisory: on 1.0.1, `leanchecker` from Lean 4.36 segfaults on 21 modules that every export-based kernel accepts.
 
 **1.1.2** (6 December 2026): `verify --replay-batch N` replays N modules per `leanchecker` process, and a batch killed by a signal is replayed module by module, so a checker crash names its module (issue #220; the release tier uses 40, under an unlimited stack).
 
