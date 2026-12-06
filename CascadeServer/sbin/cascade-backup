@@ -6,8 +6,12 @@
 #                            the research memory (record repository as a git bundle, request journal, its key),
 #                            and CascadeLibrary (registry records and restricted texts);
 #                            each archive is age-encrypted to every recipient in /etc/cascade/backup-recipients and
-#                            committed to the private backup repository ($CASCADE_BACKUP_REPO) with the ledger head
-#                            in plain text (HEAD.txt) as the external checkpoint
+#                            kept here (CASCADE_BACKUP_KEEP per kind, 60); the newest CASCADE_BACKUP_OFFSITE_KEEP (4)
+#                            of each kind, with the ledger head in plain text (HEAD.txt) as the external checkpoint,
+#                            are force-pushed as ONE fresh commit to the private backup repository
+#                            ($CASCADE_BACKUP_REPO). The off-server copy is a current snapshot, not a history: every
+#                            push is the same bounded size, and GitHub's 100 MB file and 2 GiB push limits hold (#238).
+#                            A failed push prints git's error and makes the run exit non-zero.
 #   cascade-backup verify    decrypt the latest bank archive into a scratch directory, validate the snapshot against
 #                            the recorded head and restore it into a throwaway working directory (no service touched)
 #   cascade-backup drill     the restore drill: `verify`, then every other archive kind decrypted and checked the way a
@@ -21,8 +25,9 @@
 set -euo pipefail
 [ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
 . /etc/cascade/server.env 2>/dev/null || true
-BANK=/srv/cascade-bank; ROOT=/srv/cascade; KEEP=${CASCADE_BACKUP_KEEP:-60}
-REPO_DIR=/var/lib/cascade-backup/repo; RCPT=/etc/cascade/backup-recipients; ID=/etc/cascade/secrets/backup-age-key
+BANK=/srv/cascade-bank; ROOT=/srv/cascade; KEEP=${CASCADE_BACKUP_KEEP:-60}; OKEEP=${CASCADE_BACKUP_OFFSITE_KEEP:-4}
+MAXMB=${CASCADE_BACKUP_MAX_FILE_MB:-95}            # GitHub refuses files over 100 MB
+REPO_DIR=/var/lib/cascade-backup/repo; OFF_DIR=/var/lib/cascade-backup/offsite; RCPT=/etc/cascade/backup-recipients; ID=/etc/cascade/secrets/backup-age-key
 AGE=/usr/local/bin/age; [ -x $AGE ] || AGE=age
 IDS=(-i "$ID"); [ -f "$ID-classic" ] && IDS+=(-i "$ID-classic")
 KEY=/etc/cascade/secrets/backup-deploy-key
@@ -30,13 +35,42 @@ lab() { sudo -u cascade-bank env HOME=$BANK python3 -I -B /opt/cascade/bank-lab/
 log() { echo "[cascade-backup] $*"; }
 
 ensure_repo() {
-  install -d -m 700 /var/lib/cascade-backup
-  [ -n "${CASCADE_BACKUP_REPO:-}" ] || { log "CASCADE_BACKUP_REPO unset: archives kept locally only"; install -d -m 700 "$REPO_DIR"; return; }
+  # $REPO_DIR is a plain directory of archives (the local store). Until #238 it was a git clone of the backup
+  # repository, whose history kept every archive ever written and outgrew GitHub's limits; that .git is set aside
+  # once (nothing in it is lost: its newest tree is the directory itself).
+  install -d -m 700 /var/lib/cascade-backup "$REPO_DIR"
+  [ -d "$REPO_DIR/.git" ] && mv "$REPO_DIR/.git" "/var/lib/cascade-backup/repo.git.pre-238-$(date -u +%Y%m%dT%H%M%SZ)"
+  [ -n "${CASCADE_BACKUP_REPO:-}" ] || { log "CASCADE_BACKUP_REPO unset: archives kept locally only"; return; }
   export GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/etc/cascade/secrets/known_hosts"
-  if [ ! -d "$REPO_DIR/.git" ]; then
-    git clone -q "$CASCADE_BACKUP_REPO" "$REPO_DIR" 2>/dev/null || { install -d -m 700 "$REPO_DIR"; git -C "$REPO_DIR" init -q -b main; git -C "$REPO_DIR" remote add origin "$CASCADE_BACKUP_REPO"; }
+  if [ ! -d "$OFF_DIR/.git" ]; then
+    install -d -m 700 "$OFF_DIR"; git -C "$OFF_DIR" init -q -b main; git -C "$OFF_DIR" remote add origin "$CASCADE_BACKUP_REPO"
   fi
-  git -C "$REPO_DIR" pull -q --ff-only origin main 2>/dev/null || true
+  git -C "$OFF_DIR" remote set-url origin "$CASCADE_BACKUP_REPO"
+}
+
+offsite() {  # one fresh commit holding the newest $OKEEP archives of each kind + HEAD.txt, force-pushed
+  [ -n "${CASCADE_BACKUP_REPO:-}" ] || return 0
+  local k f big
+  find "$OFF_DIR" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+  for k in "$REPO_DIR"/*/; do
+    k=$(basename "$k"); install -d -m 700 "$OFF_DIR/$k"
+    ls -1t "$REPO_DIR/$k"/*.age 2>/dev/null | head -n "$OKEEP" | while read -r f; do cp -p "$f" "$OFF_DIR/$k/"; done
+  done
+  [ -f "$REPO_DIR/HEAD.txt" ] && cp -p "$REPO_DIR/HEAD.txt" "$OFF_DIR/"
+  big=$(find "$OFF_DIR" -path "$OFF_DIR/.git" -prune -o -type f -size +"${MAXMB}"M -printf '%P (%s bytes) ' 2>/dev/null)
+  if [ -n "$big" ]; then log "NOT pushed off-server: over ${MAXMB} MB, which GitHub refuses: $big"; return 1; fi
+  # A parentless commit of exactly this tree (plumbing: no branch juggling, nothing left half-done by a failed run).
+  git -C "$OFF_DIR" add -A
+  local tree c; tree=$(git -C "$OFF_DIR" write-tree)
+  c=$(git -C "$OFF_DIR" -c user.name="cascade-backup@$(hostname)" -c user.email=cascade-backup@localhost \
+      commit-tree "$tree" -m "backup snapshot $(date -u +%FT%TZ): newest $OKEEP per kind")
+  git -C "$OFF_DIR" update-ref refs/heads/main "$c"; git -C "$OFF_DIR" symbolic-ref HEAD refs/heads/main
+  local err; if err=$(git -C "$OFF_DIR" push -q --force origin main 2>&1); then
+    log "pushed off-server: $(git -C "$OFF_DIR" rev-parse --short HEAD), $(du -sh --exclude=.git "$OFF_DIR" | cut -f1)"
+    git -C "$OFF_DIR" reflog expire --expire=now --all; git -C "$OFF_DIR" gc -q --prune=now
+  else
+    log "NOT pushed off-server: $(printf %s "$err" | tr '\n' ' ' | cut -c1-600)"; return 1
+  fi
 }
 
 seal() {  # seal SRC_DIR NAME → $REPO_DIR/NAME/<stamp>.tar.zst.age
@@ -68,7 +102,13 @@ run() {
     [ -d "$w/repo" ] || continue; n=$(basename "$w"); gd=$ROOT/state/gateway/git/$n.git
     [ -d "$gd" ] || continue
     G="git --git-dir=$gd --work-tree=$w/repo -c core.hooksPath=/dev/null -c safe.directory=*"
-    $G bundle create "$t/lab/ws-$n.bundle" --branches --not --remotes >/dev/null 2>&1 || true
+    # Commits not on GitHub: exclude the remotes and the commit the workspace started from (always on GitHub;
+    # workspaces made from an exact commit have no remote-tracking refs, and their bundles carried the whole
+    # history, ~32 MB each, until #238).
+    base=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1])).get("head_at_creation") or "")' \
+      "$ROOT/state/gateway/workspaces/$n.json" 2>/dev/null || true)
+    excl=(--remotes); [ -n "$base" ] && $G cat-file -e "$base^{commit}" 2>/dev/null && excl+=("$base")
+    $G bundle create "$t/lab/ws-$n.bundle" --branches --not "${excl[@]}" >/dev/null 2>&1 || true
     $G status --porcelain=v1 -z --untracked-files=all | tr '\0' '\n' | sed -n 's/^.. //p' | grep -v '^\.lake/' > "$t/lab/ws-$n.changed" || true
     [ -s "$t/lab/ws-$n.changed" ] && tar -C "$w/repo" --no-recursion -cf "$t/lab/ws-$n-changes.tar" -T "$t/lab/ws-$n.changed" 2>/dev/null || true
   done
@@ -100,11 +140,7 @@ run() {
     seal "$t/lessons" lessons >/dev/null
     log "lessons: readers' store"
   fi
-  if [ -d "$REPO_DIR/.git" ]; then
-    git -C "$REPO_DIR" add -A
-    git -C "$REPO_DIR" -c user.name="cascade-backup@$(hostname)" -c user.email=cascade-backup@localhost commit -q -m "backup $(date -u +%FT%TZ)" || true
-    [ -n "${CASCADE_BACKUP_REPO:-}" ] && { git -C "$REPO_DIR" push -q origin main && log "pushed off-server"; } || log "NOT pushed off-server"
-  fi
+  offsite || { log "the local archives are complete; the off-server copy is NOT current"; exit 1; }
 }
 
 verify() {
@@ -138,10 +174,16 @@ drill() {
   if [ "${nr:-0}" -ge 2 ]; then note recovery ok "sealed to the server's key and the Owner's recovery key"
   else note recovery FAIL "sealed to the server's key only: add the Owner's age1pq… key to /etc/cascade/owner-recovery-recipients and run step 70"; fi
   # Off-server: the backup repository's remote holds exactly what is here.
+  # Off-server: the remote holds the last snapshot pushed, and that snapshot holds each kind's newest local archive.
   if [ -n "${CASCADE_BACKUP_REPO:-}" ]; then
-    if git -C "$REPO_DIR" fetch -q origin main 2>/dev/null; then
-      l=$(git -C "$REPO_DIR" rev-parse HEAD); o=$(git -C "$REPO_DIR" rev-parse origin/main)
-      if [ "$l" = "$o" ]; then note offsite ok "remote = local ${l:0:12}"; else note offsite FAIL "remote ${o:0:12} != local ${l:0:12}"; fi
+    if [ -d "$OFF_DIR/.git" ] && git -C "$OFF_DIR" fetch -q origin main 2>/dev/null; then
+      l=$(git -C "$OFF_DIR" rev-parse -q --verify HEAD || true); o=$(git -C "$OFF_DIR" rev-parse origin/main)
+      miss=""; have=$(git -C "$OFF_DIR" ls-tree -r --name-only origin/main)
+      for k in "$REPO_DIR"/*/; do k=$(basename "$k"); f=$(latest "$k"); [ -n "$f" ] || continue
+        printf '%s\n' "$have" | grep -qx "$k/$(basename "$f")" || miss="$miss $k/$(basename "$f")"; done
+      if [ "$l" != "$o" ]; then note offsite FAIL "remote ${o:0:12} != last pushed ${l:0:12}"
+      elif [ -n "$miss" ]; then note offsite FAIL "remote ${o:0:12} lacks the newest:$miss"
+      else note offsite ok "remote = last pushed ${o:0:12}, newest of every kind present"; fi
     else note offsite FAIL "cannot fetch the backup repository"; fi
   else note offsite FAIL "CASCADE_BACKUP_REPO unset: archives are on this host only"; fi
 
