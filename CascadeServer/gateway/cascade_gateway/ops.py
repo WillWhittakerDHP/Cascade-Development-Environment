@@ -68,26 +68,30 @@ def register(mcp, me, RO):
     async def op_backup_drill():
         p = me(); C.require(p, SCOPE); return await _ops("backup-drill", _by(p), timeout=90)
 
-    async def op_connect_code(minutes: int = 15, ops: bool = False, note: str = ""):
+    async def op_connect_code(minutes: int = 15, ops: bool = False, note: str = "", release: bool = False):
         p = me(); C.require(p, SCOPE)
         from . import oauth as O
         if not isinstance(minutes, int) or not 1 <= minutes <= 30:
             raise C.GatewayError("minutes: 1 to 30")
         note = f"issued over ops_connect_code by {_by(p)}" + (f": {note.strip()[:120]}" if note and note.strip() else "")
-        code = O.new_connect_code(minutes, note=note, ops=bool(ops))       # never an owner code: that stays server-only
-        return {"code": code, "expires_in_minutes": minutes, "ops": bool(ops), "single_use": True, "note": note,
+        code = O.new_connect_code(minutes, note=note, ops=bool(ops), release=bool(release))  # never an owner code
+        return {"code": code, "expires_in_minutes": minutes, "ops": bool(ops), "release": bool(release),
+                "single_use": True, "note": note,
                 "use": "paste it into the approval page when connecting Claude or ChatGPT to https://api.cascadelab.dev/mcp;"
-                       " a claude.ai reconnect replaces that account's grant, so ask for ops=true if the connection had ops."
+                       " a claude.ai reconnect replaces that account's grant, so ask for ops=true (release=true) if the"
+                       " connection had ops (release)."
                        " The Cascade Ops connector (https://api.cascadelab.dev/ops/mcp) takes only an ops=true code"}
 
     @mcp.tool()
-    async def ops_connect_code(minutes: int = 15, ops: bool = False, note: str = "") -> dict:
+    async def ops_connect_code(minutes: int = 15, ops: bool = False, note: str = "", release: bool = False) -> dict:
         """A one-time code to approve a Claude or ChatGPT connection (ops), so connecting needs no SSH. Valid 1–30
         minutes (default 15), single use. ops=true makes the approved connection carry `ops` too (a claude.ai reconnect
-        replaces the account's grant, so reconnect a connection that had ops with an ops code). Never an owner code:
+        replaces the account's grant, so reconnect a connection that had ops with an ops code). release=true adds
+        `release`, publishing candidate/* and port/* branches to Cascade: only for connections that publish (the
+        Owner's and the migration assistant's). Never an owner code:
         those stay `cascade-admin connect-code --owner` on the server. The code is a credential until used or expired:
         hand it only to the person approving the connection."""
-        return await op_connect_code(minutes, ops, note)
+        return await op_connect_code(minutes, ops, note, release)
 
     async def op_native_check(build: str, include_nanoda: bool = False):
         p = me(); C.require(p, SCOPE)

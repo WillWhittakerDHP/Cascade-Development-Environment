@@ -56,10 +56,13 @@ if [ "$tier" = release ]; then
   mods="$(python3 -I -B -c "
 import tomllib,os,sys; L=sys.argv[1]; d=tomllib.load(open(L+'/META/modules.toml','rb'))
 print(','.join(m for m in d if os.path.exists(L+'/.lake/build/lib/lean/'+m.replace('.','/')+'.olean')))" "$PROJ")"
-  # Batches of 40 modules per leanchecker process, under an unlimited main-thread stack: one process over every
-  # module died with SIGSEGV on the hosted runner (issue #220); a crashing batch is replayed module by module.
+  # The gate is Lean's own kernel over the whole export (lake check --from-export), the check the server's native
+  # check and the paranoid-check workflow run (Owner ruling on issue #220, option a). The per-module leanchecker
+  # replay is kept as advisory: on 1.0.1 (Lean 4.36) leanchecker segfaults on 21 modules that every export-based
+  # kernel accepts; the batched replay names them, and its result never decides the tier.
   ulimit -s unlimited 2>/dev/null || ulimit -s 1048576 2>/dev/null || true
-  step kernel_replay_all_modules "$RT" verify --project "$PROJ" --replay "$mods" --replay-batch 40
+  step kernel_check_export "$RT" verify --project "$PROJ" --export-check "$CASCADELAB_WORK/kernel-export"
+  step kernel_replay_leanchecker_advisory "$RT" verify --project "$PROJ" --replay "$mods" --replay-batch 40 --replay-advisory
   # nchecks (the foundation README's checks and controls) is required here (Owner ruling, CE-02): it runs inside
   # lab_selftest_lean below as NChecksRelease, so its outcome is recorded in the receipt.
   export CASCADE_VERIFY_TIER=release
