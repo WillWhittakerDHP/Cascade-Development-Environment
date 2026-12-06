@@ -1,0 +1,6 @@
+# System git config inside research and release job sandboxes (bound at /etc/gitconfig by cascade-job).
+# Lake runs git in the shared package checkouts, which belong to cascade-lean, not the workspace user. The job
+# already trusts them through GIT_CONFIG_* variables, but `lake check` clears the environment for its own nested
+# sandbox, so the trust must also come from the system config it can still read (5 Dec: "dubious ownership").
+[safe]
+	directory = *

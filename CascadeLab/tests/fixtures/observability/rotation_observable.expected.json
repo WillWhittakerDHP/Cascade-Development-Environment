@@ -1,0 +1,79 @@
+{
+ "schema": "CASCADELAB-OBSERVABILITY-1",
+ "name": "Rotation read on one coordinate (complex modes, observable)",
+ "n": 2,
+ "readings_per_step": 1,
+ "horizon": 2,
+ "state_observable": {
+  "answer": true,
+  "routes": {
+   "rank": {
+    "answer": true,
+    "rank_O": 2,
+    "n": 2
+   },
+   "invariant": {
+    "answer": true,
+    "dimension_chain": [
+     1,
+     0
+    ],
+    "unobservable_dimension": 0
+   },
+   "witness": {
+    "answer": null,
+    "witness": null
+   },
+   "pbh": {
+    "answer": true,
+    "unobservable_modes": [],
+    "characteristic_polynomial": "x^2 + 1",
+    "squarefree_part": "x^2 + 1",
+    "branches": [
+     {
+      "factor": "x^2 + 1",
+      "rank": 2
+     }
+    ]
+   }
+  },
+  "agree": true,
+  "unobservable_basis": []
+ },
+ "witness_search": {
+  "bound": 2,
+  "searched": 12,
+  "can_only_refute": true
+ },
+ "warrant": {
+  "state_observable": {
+   "warrant": "cross-checked",
+   "examinations": [
+    {
+     "routes": [
+      "rank",
+      "invariant"
+     ],
+     "kind": "independent algorithm on the same representation",
+     "agree": true
+    },
+    {
+     "routes": [
+      "rank",
+      "pbh"
+     ],
+     "kind": "independent method on a different representation (modal: eigenvalues as roots, decided exactly over Q[x]/(g))",
+     "agree": true
+    }
+   ]
+  },
+  "lean": "none: no route is Lean-certified; B3-A06's Lean (`resolves_univ_iff_ker_le`, `hist_resolves_iff`) proves the criteria the rank and invariant routes implement, not these computations",
+  "shared_assumptions": [
+   "discrete time",
+   "autonomous linear dynamics",
+   "exact rational coefficients",
+   "known model",
+   "the whole state space admitted (a false does not refute recovery on a restricted family)"
+  ]
+ }
+}

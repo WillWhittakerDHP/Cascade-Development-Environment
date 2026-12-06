@@ -102,6 +102,7 @@ class ResearchCheck(unittest.TestCase):
         self.assertTrue(r.current_research(p))
         self.assertFalse(r.current_research("RESEARCH/tests/Probe.lean"))
         self.assertFalse(r.current_research("COMMISSIONS/B2-A01/x.lean"))
+        self.assertTrue(r.current_research("COMMISSIONS/LIB-P01/bridge/CascadeBridge/AgreementStability.lean"))
 
     def test_deleted_helper_still_selects_importer(self):
         (self.repo / (self.root + "Helper.lean")).unlink()

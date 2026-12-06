@@ -7,7 +7,7 @@ research (workspaces, Lean, Lab, Beam, publishing), bank (case-bank draws), admi
 """
 from __future__ import annotations
 
-import contextvars, json, os, re, uuid
+import contextlib, contextvars, json, os, re, uuid
 from typing import Any
 
 from starlette.applications import Starlette
@@ -161,6 +161,16 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
     return await elaborate()
 
 
+async def op_lean_verify(workspace: str, files: list[str], paranoid: bool = False):
+    C.require(me(), "lean")
+    if not isinstance(files, list) or not 1 <= len(files) <= 32 or not all(isinstance(f, str) for f in files):
+        raise C.GatewayError("give 1-32 workspace .lean paths")
+    rec, out, err = await C.run_job(workspace, "elab", ["verify", *(["--paranoid"] if paranoid else []), *files],
+                                    timeout=3600)
+    return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
+                                        "stderr_tail": err[-2000:]})
+
+
 async def op_lean_snippet(workspace: str, code: str):
     C.require(me(), "lean")
     rec, out, err = await C.run_job(workspace, "elab", ["snippet"], stdin=code, timeout=900)
@@ -182,8 +192,19 @@ async def op_python(workspace: str, script: str, args: list[str] | None = None, 
 
 async def op_lake(workspace: str, args: list[str], timeout: int = 3600):
     C.require(me(), "lean")
-    if not args or args[0] not in ("build", "env", "query", "lean", "check-build", "print-paths"):
-        raise C.GatewayError("lake subcommands: build, env, query, lean, check-build")
+    if not args or args[0] not in ("build", "env", "query", "lean", "check-build", "print-paths", "check"):
+        raise C.GatewayError("lake subcommands: build, env, query, lean, check-build, check")
+    if args[0] == "check" and list(args) != ["check"]:
+        # The standard check only: --paranoid needs more memory than a job has (ops_native_check runs the kernels one
+        # at a time), --inadvisably-no-sandbox drops Lake's own sandbox, --from-export checks a file, not the project.
+        raise C.GatewayError("lake check takes no options here (standard check: Lean's kernel and the axiom audit "
+                             "over the workspace's project; the per-kernel check is ops_native_check)")
+    if args[0] == "check" and (C.get_ws(workspace).get("kind") or "research") != "release":
+        # #185: the whole-project check peaked at 5,990 MiB of a research job's 6 GiB and grows with every Book. Each
+        # build is already checked by Lake at deploy step 50 (identity.json), and ops_native_check runs every kernel.
+        raise C.GatewayError("lake check runs only in release workspaces: each build was Lake-checked when it was "
+                             "installed (deploy step 50). For your own files use lean_verify (fresh "
+                             "elaboration, the admission audit and an independent kernel replay, with a receipt)")
     rec, out, err = await C.run_job(workspace, "lake", list(args), timeout=min(timeout, 3600))
     return C.stamp_currency(workspace, {"job": rec, "stdout": out[-60000:], "stderr_tail": err[-8000:]})
 
@@ -477,6 +498,17 @@ async def lean_check(workspace: str, files: list[str], connected: bool = False,
 
 
 @mcp.tool()
+async def lean_verify(workspace: str, files: list[str], paranoid: bool = False) -> dict:
+    """lean_check plus a kernel replay, leaving a receipt: freshly elaborate the research files (and their local
+    imports) with the admission audit, then replay every compiled module's declarations through Lean's kernel with
+    `leanchecker` (paranoid=true adds `leanchecker-paranoid`), independently of the elaborator, which catches a
+    declaration that entered the environment without the kernel. For each entry point that passes, writes
+    RECEIPTS/verify/<path>.json in the workspace (file digests, build, Lean, kernels, axioms); publish it with the
+    work. A failing verify removes that entry point's older receipt. The foundation and Mathlib aren't replayed here."""
+    return await op_lean_verify(workspace, files, paranoid)
+
+
+@mcp.tool()
 async def lean_snippet(workspace: str, code: str) -> dict:
     """Elaborate a scratch Lean module (may `import Cascade.…`, Mathlib, …); nothing is saved."""
     return await op_lean_snippet(workspace, code)
@@ -518,7 +550,10 @@ async def python_script(workspace: str, script: str, args: list[str] | None = No
 
 @mcp.tool()
 async def lake(workspace: str, args: list[str], timeout: int = 3600) -> dict:
-    """Run Lake in the workspace's own copy-on-write foundation project (build, env, query, lean, check-build)."""
+    """Run Lake in the workspace's own copy-on-write foundation project (build, env, query, lean, check-build, check).
+    `check` (release workspaces only) is Lake's standard native check of the project (build, export, replay through
+    Lean's kernel, and the axiom audit), inside Lake's own sandbox nested in the job's; no options. Tens of minutes.
+    In a research workspace, use lean_verify for your files; the build itself was Lake-checked when installed."""
     return await op_lake(workspace, args, timeout)
 
 
@@ -1209,7 +1244,7 @@ REST = {
     "file_read": (lambda workspace, path: (C.require(me(), "lean"), {"content": C.read_file(workspace, path)})[1], False),
     "file_write": (op_file_write, True),
     "file_list": (lambda workspace, path="": (C.require(me(), "lean"), C.list_dir(workspace, path))[1], False),
-    "lean_check": (op_lean_check, True), "lean_snippet": (op_lean_snippet, True), "lab": (op_lab, True),
+    "lean_check": (op_lean_check, True), "lean_verify": (op_lean_verify, True), "lean_snippet": (op_lean_snippet, True), "lab": (op_lab, True),
     "python": (op_python, True), "lake": (op_lake, True), "beam": (op_beam, True), "beam_tools": (op_beam_tools, True),
     "decl_lookup": (lambda query, build=None, limit=20: (C.require(me(), "inspect"), I.search_theorems(query, build, None, limit))[1], False),
     "publish": (op_publish, True), "sync": (op_sync, True),
@@ -1283,7 +1318,8 @@ class Auth:
         p = C.authenticate(hdr)
         if p is None:
             r = JSONResponse({"ok": False, "error": "authentication required"}, 401,
-                             headers={"WWW-Authenticate": O.www_authenticate("invalid_token" if hdr else None)})
+                             headers={"WWW-Authenticate": O.www_authenticate("invalid_token" if hdr else None,
+                                                                             path=scope["path"])})
             return await r(scope, receive, send)
         tok = PRINCIPAL.set(p)
         try:
@@ -1293,10 +1329,29 @@ class Auth:
 
 
 hosts = ["127.0.0.1:*", "localhost:*"] + ([HOSTNAME, f"{HOSTNAME}:*"] if HOSTNAME else [])
-mcp_app = mcp.streamable_http_app(
-    streamable_http_path="/mcp", stateless_http=True, json_response=True,
-    transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=hosts,
-                                                 allowed_origins=[]))
+_security = TransportSecuritySettings(enable_dns_rebinding_protection=True, allowed_hosts=hosts, allowed_origins=[])
+mcp_app = mcp.streamable_http_app(streamable_http_path="/mcp", stateless_http=True, json_response=True,
+                                  transport_security=_security)
+
+# The Cascade Ops connector (/ops/mcp): the ops tools alone, for a claude.ai connector of its own whose OAuth grant is
+# ops-only (oauth.OPS_RESOURCE). Claude's per-tool permissions (Needs approval) then put each deploy in front of the
+# Owner, on any device; research connections never list these tools. ops_connect_code stays off it: minting
+# connection codes is not something to approve from a phone card.
+ops_mcp = MCPServer("cascade-ops", instructions=(
+    "Cascade server operations: ops_status and ops_deploy_log before anything else (other agents deploy too), "
+    "ops_deploy for a commit merged to main (e2e follows), ops_e2e, ops_health, ops_reconcile, ops_backup_drill, "
+    "ops_native_check. Research tools are on the Cascade Lab connector."), version="1.0.0")
+OPS.register(ops_mcp, me, RO)
+ops_mcp.remove_tool("ops_connect_code")
+ops_app = ops_mcp.streamable_http_app(streamable_http_path="/mcp", stateless_http=True, json_response=True,
+                                      transport_security=_security)
+
+
+@contextlib.asynccontextmanager
+async def _lifespan(app):
+    async with mcp_app.router.lifespan_context(app), ops_app.router.lifespan_context(app):
+        yield
+
 inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, *LS.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
-                          Mount("/", app=mcp_app)], lifespan=mcp_app.router.lifespan_context)
+                          Mount("/ops", app=ops_app), Mount("/", app=mcp_app)], lifespan=_lifespan)
 app = Auth(inner)

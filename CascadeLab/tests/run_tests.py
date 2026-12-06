@@ -3,7 +3,7 @@
 
 Lean-backed tests run against the SELECTED foundation (VERSIONS.json adopted; `cascadelab --foundation N selftest
 --lean` for original N) and need its built scratch source (`scripts/provision-session.sh`, or `cascadelab up`) and
-Lean 4.35.0.  Without them they are SKIPPED and reported as unperformed — never passed.  A few fixtures pin original
+the Lean of its runtime lock or server build.  Without them they are SKIPPED and reported as unperformed — never passed.  A few fixtures pin original
 N's bytes (the CL-03 worked inheritance traces): they run only with N selected and are otherwise reported skipped.
 """
 import copy
@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -25,6 +26,16 @@ sys.path.insert(0, str(ROOT))
 LEAN = "--lean" in sys.argv
 if LEAN:
     sys.argv.remove("--lean")
+ONLY = None                                      # `--only ID,ID`: just these instruments (CascadeLab 1.3.0)
+RECEIPT = None                                   # `--receipt PATH|-`: write a self-test receipt (CascadeLab 1.4.0)
+if "--receipt" in sys.argv:
+    i = sys.argv.index("--receipt")
+    RECEIPT = sys.argv[i + 1] if i + 1 < len(sys.argv) else "-"
+    del sys.argv[i:i + 2]
+if "--only" in sys.argv:
+    i = sys.argv.index("--only")
+    ONLY = [x for x in sys.argv[i + 1].split(",") if x] if i + 1 < len(sys.argv) else []
+    del sys.argv[i:i + 2]
 
 from cascadelab import env, foundation  # noqa: E402
 from cascadelab.book1 import oracle, schema, scale, transform, compare  # noqa: E402
@@ -33,7 +44,20 @@ from cascadelab.bank import workflow as bank  # noqa: E402
 
 FIX = ROOT / "tests" / "fixtures"
 FID = foundation.current()["id"]                 # the native foundation these tests exercise
-N_BOUND = "N-bound fixture (pins original N's bytes): UNPERFORMED unless run with `cascadelab --foundation N selftest --lean`"
+# A skip is valid only on documented grounds that do not depend on the test's outcome (release rule 1).  Such grounds
+# start with INAPPLICABLE; any other skip in a `--lean` run is reported as unperformed, which a receipt counts as failed.
+INAPPLICABLE = "INAPPLICABLE: "
+N_BOUND = (INAPPLICABLE + "N-bound fixture (pins original N's bytes); applies only with original N selected "
+           "(`cascadelab --foundation N selftest --lean`)")
+
+
+def example_cwd(scratch):
+    """The repository root, where the `lab` tool runs; a standalone Lab gets a stand-in root linking CascadeLab here."""
+    if (ROOT.parent / "CascadeLab").resolve() == ROOT:
+        return ROOT.parent
+    (scratch / "root").mkdir()
+    (scratch / "root" / "CascadeLab").symlink_to(ROOT)
+    return scratch / "root"
 
 
 def lean_ready():
@@ -718,16 +742,353 @@ class LabSource(unittest.TestCase):
             self.assertFalse(r["ok"])
             self.assertIn("cascadelab/book1/oracle.py", r["changed"])
 
-    def test_registry_examples_run(self):
+    def test_version_file_and_index_match_the_code(self):     # 1.3.0: VERSION and CAPABILITIES.md had drifted
+        from cascadelab import VERSION
+        from cascadelab.registry import CAPABILITIES, render
+        self.assertEqual((ROOT / "VERSION").read_text().strip(), f"CascadeLab {VERSION}")
+        if foundation.resolver():
+            v = foundation.resolver().load(foundation.repo())["cascade"]
+            active_source = v["releases"][v["active_release"]]["source"]
+        else:
+            active_source = FID
+        if FID != active_source:
+            self.skipTest(INAPPLICABLE + "the committed CAPABILITIES.md describes the active release's foundation; "
+                          f"{FID} is selected explicitly")
+        ids = [c["id"] for c in CAPABILITIES]
+        self.assertEqual(len(ids), len(set(ids)), "instrument ids must be unique")
+        self.assertEqual((ROOT / "CAPABILITIES.md").read_text(), render() + "\n",
+                         "CAPABILITIES.md is stale: regenerate with `cascadelab capabilities > CascadeLab/CAPABILITIES.md`")
+
+    def test_custody_fields(self):                           # 1.5.0 (CE-02 step 3)
         from cascadelab.registry import CAPABILITIES
+        man = Path(foundation.current()["archive_path"]).parent / "NATIVE_MANIFEST.sha256"
+        listed = {l.split(None, 1)[1].strip().removeprefix("./") for l in man.read_text().splitlines() if l.strip()} \
+            if man.is_file() else None
         for c in CAPABILITIES:
-            if not c.get("example") or (c["needs"] == "lean" and not lean_ready()):
+            with self.subTest(instrument=c["id"]):
+                for k in ("origin", "trust", "cites", "research"):
+                    self.assertIn(k, c)
+                self.assertTrue({"commission", "author", "source"} <= set(c["origin"]))
+                self.assertRegex(c["origin"]["source"], r"^\S+@[0-9a-f]{7,40}$")
+                self.assertTrue(c["trust"].strip().endswith(".") and len(c["trust"]) > 40)
+                self.assertTrue(all(d.count(".") >= 1 for d in c["cites"]["declarations"]))
+                if c["cites"]["declarations"]:
+                    self.assertTrue(c["cites"]["modules"], "declarations without their modules")
+                for r in c["research"]:
+                    self.assertRegex(r, r"^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$")
+                if listed is not None and not c["cites"].get("foundation"):
+                    missing = [m for m in c["cites"]["modules"] if m not in listed]
+                    self.assertEqual(missing, [], "cited modules not in the selected foundation's manifest")
+
+    def test_registry_examples_run(self):
+        """Every index example, verbatim, from the repository root (the `lab` tool's working directory), with
+        `cascadelab` on PATH.  One subTest per instrument, so one failure never hides the others (1.3.0)."""
+        from cascadelab.registry import CAPABILITIES
+        with tempfile.TemporaryDirectory() as td:
+            cwd = example_cwd(Path(td))
+            shim = Path(td) / "bin"
+            shim.mkdir()
+            (shim / "cascadelab").write_text(f"#!/bin/sh\nexec {sys.executable} -I -B {ROOT / 'bin' / 'cascadelab'} \"$@\"\n")
+            (shim / "cascadelab").chmod(0o755)
+            e = env.tool_env()
+            e["PATH"] = str(shim) + os.pathsep + e.get("PATH", "")
+            for c in CAPABILITIES:
+                if ONLY is not None and c["id"] not in ONLY:
+                    continue
+                with self.subTest(instrument=c["id"]):
+                    if not c.get("example"):
+                        self.skipTest(INAPPLICABLE + "the index gives no runnable example for this entry")
+                    if c.get("pin") and c["pin"] != FID:
+                        self.skipTest(INAPPLICABLE + f"pinned to foundation {c['pin']}; {FID} is selected")
+                    if c["needs"] == "lean" and not lean_ready():
+                        self.skipTest("Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+                    p = subprocess.run(c["example"], shell=True, cwd=cwd, capture_output=True, text=True, env=e)
+                    self.assertEqual(p.returncode, 0, (c["id"], p.stdout[-500:], p.stderr[-500:]))
+                    self.assertIn(c["expect"], p.stdout, (c["id"], p.stdout[-500:], p.stderr[-500:]))
+
+
+INCIDENTAL = ("environment",)                     # fields a full-answer comparison ignores (paths, build, digests)
+
+
+def full_answer(d):
+    return {k: v for k, v in d.items() if k not in INCIDENTAL}
+
+
+@unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+class OracleFullAnswer(unittest.TestCase):
+    """CascadeLab 1.7.1 (CE-02 step 7): the oracle's complete answers, under N's parse authority, for hand-checked
+    fixtures. Comparison covers everything but the incidental `file` path (and the exit status is compared too)."""
+
+    def test_full_answers(self):
+        d = FIX / "oracle"
+        for spec in sorted(d.glob("*.json")):
+            if spec.name.endswith(".expected.json"):
                 continue
-            if c["name"].startswith("Lab source manifest") and not (ROOT / "MANIFEST.sha256").exists():
+            with self.subTest(fixture=spec.stem):
+                p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "bin" / "cascadelab"), "oracle", str(spec)],
+                                   capture_output=True, text=True, env=env.tool_env())
+                got = {"exit": p.returncode,
+                       "lines": [{k: v for k, v in json.loads(l).items() if k != "file"} for l in p.stdout.splitlines() if l.strip()]}
+                self.assertEqual(got, json.loads(spec.with_name(spec.stem + ".expected.json").read_text()))
+
+
+class Observability(unittest.TestCase):
+    """CascadeLab 1.6.0 (CE-02 step 4): B3-A06's exact observability machinery as a Lab instrument."""
+    OBS = FIX / "observability"
+
+    def run_cli(self, spec, *extra):
+        p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "bin" / "cascadelab"), "observability", str(spec), *extra],
+                           capture_output=True, text=True, cwd=ROOT.parent)
+        return p.returncode, (json.loads(p.stdout) if p.stdout.strip().startswith("{") else p.stdout)
+
+    def test_full_answer_fixtures(self):
+        """Every fixture's complete answer (hand-checked against B3-A06's recorded results) is reproduced; only
+        incidental fields (environment: Lab, build, tested digest, spec path) are ignored."""
+        for spec in sorted(self.OBS.glob("*.json")):
+            if spec.name.endswith(".expected.json"):
                 continue
-            p = subprocess.run(c["example"], shell=True, cwd=ROOT, capture_output=True, text=True, env=env.tool_env())
-            self.assertEqual(p.returncode, 0, (c["name"], p.stdout[-500:], p.stderr[-500:]))
-            self.assertIn(c["expect"], p.stdout, (c["name"], p.stdout[-500:], p.stderr[-500:]))
+            with self.subTest(fixture=spec.stem):
+                rc, out = self.run_cli(spec)
+                self.assertEqual(rc, 0, out)
+                self.assertIn("environment", out)
+                expected = json.loads(spec.with_name(spec.stem + ".expected.json").read_text())
+                self.assertEqual(full_answer(out), expected)
+
+    def test_adverse_control_jordan_pbh_diagnostic_is_not_trusted(self):
+        """B3-A06's Jordan target: the row-space PBH condition holds at every eigenvalue, yet no history resolves the
+        target. An instrument that answered from that condition would say 'recoverable'; this one must not."""
+        from cascadelab.finite import observability as ob
+        spec = json.loads((self.OBS / "jordan_adverse.json").read_text())
+        t = ob.analyze(spec)["target_recoverable"]
+        self.assertTrue(t["pbh_rowspace_diagnostic"]["holds"])
+        self.assertIs(t["answer"], False)
+        self.assertEqual(t["routes"]["witness"]["witness"], [0, 1, 0])           # a refuting witness exists
+        self.assertIsNone(t["recovery_map"])
+        for h in range(1, 7):                                                     # every horizon (jordan_not_recoverable)
+            self.assertIs(ob.analyze({**spec, "horizon": h})["target_recoverable"]["answer"], False)
+
+    def test_routes_agree_on_random_rational_systems(self):
+        """Seeded sample: the rank, invariant-subspace, exact PBH and witness routes never disagree, and a recovery
+        map, when given, satisfies R·O = F exactly."""
+        import random
+        from fractions import Fraction as Fr
+        from cascadelab.finite import observability as ob
+        rng = random.Random(20261205)
+        for t in range(300):
+            n, p = rng.randint(1, 4), rng.randint(1, 2)
+            spec = {"A": [[rng.choice([0, 0, 0, 1, -1, 2, -2, 3]) for _ in range(n)] for _ in range(n)],
+                    "C": [[rng.choice([0, 0, 1, -1, 2]) for _ in range(n)] for _ in range(p)],
+                    "F": [[rng.choice([0, 0, 1, -1]) for _ in range(n)]], "witness_bound": 1}
+            r = ob.analyze(spec)
+            with self.subTest(i=t):
+                self.assertTrue(r["state_observable"]["agree"], spec)
+                self.assertTrue(r["target_recoverable"]["agree"], spec)
+                R = r["target_recoverable"]["recovery_map"]
+                if R:
+                    O = ob.obs_matrix([[Fr(v) for v in row] for row in spec["A"]],
+                                      [[Fr(v) for v in row] for row in spec["C"]], n)
+                    RO = [sum(Fr(R[0][i]) * O[i][j] for i in range(len(O))) for j in range(n)]
+                    self.assertEqual(RO, [Fr(v) for v in spec["F"][0]])
+
+    def test_exact_modes_and_invalid_specs(self):
+        from cascadelab.finite import observability as ob
+        r = ob.analyze(json.loads((self.OBS / "irrational_mode.json").read_text()))
+        self.assertEqual(r["state_observable"]["routes"]["pbh"]["unobservable_modes"], ["x^2 - 2"])
+        with tempfile.TemporaryDirectory() as td:
+            for bad in ({"A": [[1, 2]], "C": [[1, 0]]}, {"A": [[1.5]], "C": [[1]]}, {"A": [[1]], "C": [[1]], "horizon": 0},
+                        {"A": [[1]], "C": [[1]], "B": [[1]]}):
+                f = Path(td) / "bad.json"
+                f.write_text(json.dumps(bad))
+                rc, out = self.run_cli(f)
+                self.assertEqual(rc, 4, (bad, out))
+
+
+class ContractReview(unittest.TestCase):
+    """CascadeLab 1.7.0 (CE-02 step 6): a release move with a changed cited module or declaration flags exactly the
+    instruments that cite it; a passing self-test never clears the flag; freshness shows both properties apart."""
+
+    def snaps(self):
+        from cascadelab import contracts as K
+        from cascadelab.registry import CAPABILITIES
+        fid = "1.0.1"
+        names = sorted({d for c in CAPABILITIES if not c["cites"].get("foundation") for d in c["cites"]["declarations"]})
+        decls = {n: {"typeHash": f"h-{n}", "module": n.rsplit(".", 1)[0], "type_refs": [], "value_refs": []} for n in names}
+        decls["Cascade.Helper.deep"] = {"typeHash": "h-deep", "module": "Cascade.Helper", "type_refs": [], "value_refs": []}
+        decls["Cascade.Language.sat"]["value_refs"] = ["Cascade.Helper.deep"]       # a cone dependency
+        mods = {m: "0" * 64 for c in CAPABILITIES for m in c["cites"]["modules"]}
+        mods["LEAN/Cascade/Helper.lean"] = "0" * 64
+        old = K.snapshot(CAPABILITIES, decls, mods, "OLD+lean", fid)
+        return K, CAPABILITIES, decls, mods, old, fid
+
+    def citing(self, caps, module=None, decl=None):
+        return {c["id"] for c in caps if not c["cites"].get("foundation")
+                and ((module and module in c["cites"]["modules"]) or (decl and decl in c["cites"]["declarations"]))}
+
+    def test_changed_cited_module_flags_exactly_its_instruments(self):
+        K, caps, decls, mods, old, fid = self.snaps()
+        m2 = dict(mods); m2["LEAN/Cascade/Semantics.lean"] = "1" * 64
+        r = K.compare(old, K.snapshot(caps, decls, m2, "NEW+lean", fid), caps)
+        flagged = {i for i, x in r["instruments"].items() if x["state"] == "review needed"}
+        self.assertEqual(flagged, self.citing(caps, module="LEAN/Cascade/Semantics.lean"))
+        self.assertTrue(flagged)                                                  # oracle, book1-diff
+
+    def test_fake_declaration_change_and_cone(self):
+        import copy
+        K, caps, decls, mods, old, fid = self.snaps()
+        d2 = copy.deepcopy(decls); d2["Cascade.Language.Question.verdict"]["typeHash"] = "changed"
+        r = K.compare(old, K.snapshot(caps, d2, mods, "NEW+lean", fid), caps)
+        flagged = {i for i, x in r["instruments"].items() if x["state"] == "review needed"}
+        self.assertEqual(flagged, self.citing(caps, decl="Cascade.Language.Question.verdict"))
+        d3 = copy.deepcopy(decls); d3["Cascade.Helper.deep"]["typeHash"] = "changed"   # only reachable through sat
+        r = K.compare(old, K.snapshot(caps, d3, mods, "NEW+lean", fid), caps)
+        flagged = {i for i, x in r["instruments"].items() if x["state"] == "review needed"}
+        self.assertEqual(flagged, self.citing(caps, decl="Cascade.Language.sat"))
+        self.assertTrue(K.is_aux("Form.Pres.mem_ext.match_1_8") and K.is_aux("X.proof_2") and K.is_aux("_private.X"))
+        self.assertFalse(K.is_aux("Cascade.Standin.witnessSpec_join"))
+        m3 = dict(mods); m3["LEAN/Cascade/Helper.lean"] = "2" * 64                       # cone body only: advisory
+        r = K.compare(old, K.snapshot(caps, decls, m3, "NEW+lean", fid), caps)
+        self.assertFalse([i for i, x in r["instruments"].items() if x["state"] == "review needed"])
+        self.assertIn("LEAN/Cascade/Helper.lean", r["instruments"]["relational-enum"]["advisory_cone_modules_changed"])
+
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
+    def test_freshness_shows_execution_current_and_contract_review_needed(self):
+        from cascadelab import receipts as R
+        K, caps, decls, mods, old, fid = self.snaps()
+        active = R.active_build()[0]
+        m2 = dict(mods); m2["LEAN/Cascade/Semantics.lean"] = "1" * 64
+        review = K.compare(old, K.snapshot(caps, decls, m2, active, fid), caps)
+        with tempfile.TemporaryDirectory() as td:
+            K.review_path(review["old"], review["new"], td).write_text(json.dumps(review))
+            rec = {"schema": R.SCHEMA, "created_at": "2026-12-05T10:00:00Z", "lab": "t",
+                   "build": {"registered": active, "exact": None, "foundation": fid},
+                   "instruments": {"oracle": {"outcome": "pass", "tested_digest": R.tested_digest(
+                       next(c for c in caps if c["id"] == "oracle"))["digest"]}}}
+            (Path(td) / "r.json").write_text(json.dumps(rec))
+            st = K.states(caps, root=td, active=active)
+            row = R.freshness(caps, ["oracle"], [Path(td) / "r.json"], st)["instruments"]["oracle"]
+            self.assertEqual(row["execution"], "current")                 # the self-test passed …
+            self.assertEqual(row["contract"]["state"], "review needed")   # … and that clears nothing
+            self.assertIn("outstanding contract question", row["use"])
+            K.clear(review, "oracle", "meaning-unchanged", "transcription re-read against the new Semantics.lean", "test")
+            K.review_path(review["old"], review["new"], td).write_text(json.dumps(review))
+            self.assertEqual(K.states(caps, root=td, active=active)["oracle"]["state"], "clear (judged)")
+            with self.assertRaises(ValueError):
+                K.clear(review, "history", "meaning-unchanged", "x", "y")          # never flagged: nothing to clear
+
+
+class Receipts(unittest.TestCase):
+    """CascadeLab 1.4.0 (CE-02 step 2): tested digests, release-rule outcomes, freshness from receipts only."""
+
+    def lab_copy(self, td):
+        dst = Path(td) / "lab"
+        shutil.copytree(ROOT, dst, ignore=shutil.ignore_patterns("work", "__pycache__", "INPUTS", "receipts"))
+        return dst
+
+    def test_digest_covers_own_files_and_imported_shared_code_only(self):
+        from cascadelab import receipts as R
+        from cascadelab.registry import CAPABILITIES
+        cap = {c["id"]: c for c in CAPABILITIES}
+        files = R.closure(cap["book1-diff"]["files"])
+        for f in ("cascadelab/book1/oracle.py", "cascadelab/native.py", "cascadelab/env.py", "cascadelab/cli.py"):
+            self.assertIn(f, files)                      # transitive and shared entry code
+        self.assertNotIn("cascadelab/bank/workflow.py", files)   # cli.py's lazy imports are not followed
+        with tempfile.TemporaryDirectory() as td:
+            lab = self.lab_copy(td)
+            before = {i: R.tested_digest(c, lab)["digest"] for i, c in cap.items()}
+            (lab / "cascadelab/book1/oracle.py").write_text((lab / "cascadelab/book1/oracle.py").read_text() + "\n# edit\n")
+            after = {i: R.tested_digest(c, lab)["digest"] for i, c in cap.items()}
+            changed = {i for i in cap if before[i] != after[i]}
+            self.assertIn("oracle", changed); self.assertIn("book1-diff", changed); self.assertIn("gen", changed)
+            self.assertNotIn("history", changed); self.assertNotIn("bank-sealed", changed)
+            (lab / "cascadelab/env.py").write_text((lab / "cascadelab/env.py").read_text() + "\n# shared edit\n")
+            again = {i: R.tested_digest(c, lab)["digest"] for i, c in cap.items()}
+            for i in ("ask", "dir", "bank-gen9", "verify-n"):            # every instrument importing env.py
+                self.assertNotEqual(after[i], again[i], i)
+            self.assertEqual(after["history"], again["history"])        # history imports no shared module
+
+    def test_skip_grounds_and_combination(self):
+        from cascadelab import receipts as R
+        self.assertEqual(R.classify_skip(N_BOUND), "skip")
+        self.assertEqual(R.classify_skip("Lean/N unavailable: UNPERFORMED"), "fail")   # unable to run is a failure
+        self.assertEqual(R.combine(["pass", "skip"]), "pass")
+        self.assertEqual(R.combine(["pass", "fail", "skip"]), "fail")
+        self.assertEqual(R.combine(["skip"]), "skip")
+
+    def receipt(self, d, build, outcome, inst="oracle", digest=None, foundation_id="1.0.1", t="2026-12-05T10:00:00Z"):
+        from cascadelab import receipts as R
+        from cascadelab.registry import CAPABILITIES
+        cap = {c["id"]: c for c in CAPABILITIES}
+        r = {"schema": R.SCHEMA, "created_at": t, "lab": "test",
+             "build": {"registered": build, "exact": None, "foundation": foundation_id},
+             "instruments": {inst: {"outcome": outcome, "tested_digest": digest or R.tested_digest(cap[inst])["digest"]}}}
+        p = Path(d) / f"{build}-{inst}-{t.replace(':', '')}.json"
+        p.write_text(json.dumps(r))
+        return p
+
+    def state(self, d, inst="oracle"):
+        from cascadelab import receipts as R
+        from cascadelab.registry import CAPABILITIES
+        return R.freshness(CAPABILITIES, [inst], [d])["instruments"][inst]
+
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
+    def test_freshness_states_latest_wins_and_digest_bound(self):
+        from cascadelab import receipts as R
+        active = R.active_build()[0]
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.state(d)["execution"], "unchecked")
+            self.receipt(d, active, "pass", t="2026-12-05T10:00:00Z")
+            self.assertEqual(self.state(d)["execution"], "current")
+            self.receipt(d, active, "fail", t="2026-12-05T11:00:00Z")            # a later failure overrides
+            self.assertEqual(self.state(d)["execution"], "incompatible")
+            self.receipt(d, active, "pass", t="2026-12-05T12:00:00Z")
+            self.assertEqual(self.state(d)["execution"], "current")
+        with tempfile.TemporaryDirectory() as d:                               # another source: unchecked
+            self.receipt(d, active, "pass", digest="0" * 64)
+            self.assertEqual(self.state(d)["execution"], "unchecked")
+        with tempfile.TemporaryDirectory() as d:                               # only skipped on the active build
+            self.receipt(d, active, "skip")
+            self.assertEqual(self.state(d)["execution"], "unchecked")
+
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
+    def test_historical_needs_an_earlier_pass_and_a_declared_pin(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.receipt(d, "N+lean4.35.0", "pass", inst="cl03-traces", foundation_id="N")
+            self.assertEqual(self.state(d, "cl03-traces")["execution"], "historical")
+            self.receipt(d, "N+lean4.35.0", "pass", inst="oracle", foundation_id="N")   # no pin: not historical
+            self.assertEqual(self.state(d, "oracle")["execution"], "unchecked")
+            self.receipt(d, "N+lean4.35.0", "fail", inst="cl03-traces", foundation_id="N", t="2026-12-06T00:00:00Z")
+            self.assertEqual(self.state(d, "cl03-traces")["execution"], "unchecked")  # the latest there failed
+
+    def test_receipt_rolls_tests_up_per_instrument(self):
+        from cascadelab import receipts as R
+        from cascadelab.registry import CAPABILITIES
+        recs = [("LabSource.test_registry_examples_run", "oracle", "pass", ""),
+                ("OracleSemantics.test_cap_is_resource_not_answer", None, "pass", ""),
+                ("LabSource.test_registry_examples_run", "history", "pass", ""),
+                ("History.test_listed_encoding_shape", None, "fail", "boom"),
+                ("LabSource.test_registry_examples_run", "cl03-traces", "skip", N_BOUND),
+                ("Receipts.test_skip_grounds_and_combination", None, "pass", "")]
+        r = R.build_receipt(recs, CAPABILITIES, only=["oracle", "history", "cl03-traces"])
+        self.assertEqual(r["instruments"]["oracle"]["outcome"], "pass")
+        self.assertEqual(r["instruments"]["history"]["outcome"], "fail")
+        self.assertEqual(r["instruments"]["cl03-traces"]["outcome"], "skip")
+        self.assertEqual(r["shared_tests"]["outcome"], "pass")
+        self.assertEqual(r["overall"], "fail")
+        self.assertEqual(len(r["instruments"]["oracle"]["tested_digest"]), 64)
+
+    def test_only_example_subtests_speak_for_an_instrument(self):   # a 1.5.0 pre-merge regression
+        class Fake(unittest.TestCase):
+            def test_shape(self):
+                with self.subTest(instrument="nchecks"):
+                    pass
+        r = ReceiptResult(open(os.devnull, "w"), True, 0)
+        unittest.defaultTestLoader.loadTestsFromTestCase(Fake).run(r)
+        self.assertTrue(all(inst is None for _, inst, _, _ in r.records), r.records)
+
+    def test_receipt_requires_lean(self):
+        p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tests" / "run_tests.py"), "--receipt", "-",
+                            "--only", "history"], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 4, p.stdout[-400:])
 
 
 class FoundationSelection(unittest.TestCase):
@@ -738,7 +1099,7 @@ class FoundationSelection(unittest.TestCase):
         e = dict(os.environ); e.pop("CASCADE_FOUNDATION", None); e.update(extra_env or {})
         return subprocess.run(self.L + list(args), capture_output=True, text=True, env=e)
 
-    @unittest.skipUnless(foundation.resolver(), "standalone Lab: no repository registry")
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
     def test_default_is_the_recorded_adoption_and_explicit_selection_is_reported(self):
         v = foundation.resolver().load(foundation.REPO)
         st = json.loads(self.run_lab("status").stdout)["foundation"]
@@ -750,7 +1111,7 @@ class FoundationSelection(unittest.TestCase):
         p = self.run_lab("--foundation", "no-such-foundation", "status")
         self.assertEqual(p.returncode, 2); self.assertIn("unknown foundation", p.stderr)
 
-    @unittest.skipUnless(foundation.resolver(), "standalone Lab: no repository registry")
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
     def test_another_foundations_tree_never_verifies_as_the_selected_one(self):
         v = foundation.resolver().load(foundation.REPO)
         with tempfile.TemporaryDirectory() as td:
@@ -920,13 +1281,26 @@ class CL03Directory(unittest.TestCase):
         from cascadelab.directory import build, query
         cls.build, cls.q = build, query
         d = query.default_indexes()
-        if not d or query.Index(d[0]).id != FID:
-            build.build_n()                                   # ≈2 min once per foundation; reused afterwards
-            d = query.default_indexes()
+        try:
+            if not d or query.Index(d[0]).id != FID:
+                build.build_n()                               # ≈2 min once per foundation; reused afterwards
+                d = query.default_indexes()
+        except SystemExit as e:                               # a refusal fails this class, never the whole run (1.3.0)
+            raise RuntimeError(f"directory build refused: {e}") from None
         cls.nidx = d[0]
 
     def cli(self, *args):
         return subprocess.run(self.L + [str(a) for a in args], capture_output=True, text=True, env=env.tool_env())
+
+    def test_cited_declarations_exist(self):                 # 1.5.0: the index's `cites` name real declarations
+        from cascadelab.registry import CAPABILITIES
+        idx = self.q.Index(self.nidx)
+        for c in CAPABILITIES:
+            if c["cites"].get("foundation") and c["cites"]["foundation"] != FID:
+                continue
+            for d in c["cites"]["declarations"]:
+                with self.subTest(instrument=c["id"], declaration=d):
+                    self.assertIn(d, idx.decls, f"{d} is not declared in {FID}")
 
     def test_fresh_bound_and_index_md_agrees(self):
         c = self.q.check(self.nidx)
@@ -1401,7 +1775,8 @@ class CL03Ledger(unittest.TestCase):
         """Real bank (metadata only): init + import of the supplied partial history; no select, no opening."""
         from cascadelab.bank import portable as P
         if not (ROOT / "INPUTS" / env.BANK_ARCHIVE_NAME).exists() or not (ROOT / "INPUTS" / "KNOWN_PRIOR_DRAW_METADATA.json").exists():
-            self.skipTest("bank companion / prior-draw metadata withheld in this copy: UNPERFORMED")
+            self.skipTest(INAPPLICABLE + "bank companion / prior-draw metadata are protected inputs, withheld by design "
+                          "from shared copies (ledger/README.md); this test needs the real companion")
         with tempfile.TemporaryDirectory() as td:
             wd = Path(td) / "real"
             bank.init(wd)
@@ -1958,11 +2333,109 @@ class CL02CritiqueLean(unittest.TestCase):
         self.assertEqual(out["validation"]["status"], "agree")
 
 
+EXAMPLES_TEST = "LabSource.test_registry_examples_run"
+
+
+class ReceiptResult(unittest.TextTestResult):
+    """Keeps every test's (and every example subTest's) outcome under release rule 1 for the receipt."""
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.records = []
+
+    @staticmethod
+    def _key(test):
+        sub = getattr(test, "test_case", None)
+        base = sub if sub is not None else test
+        tid = ".".join(base.id().split(".")[-2:])
+        # Only the index examples' subTests speak for an instrument; other subTests (index-shape checks keyed by
+        # instrument) are checks of the index, kept with the shared tests.
+        inst = test.params.get("instrument") if sub is not None and tid == EXAMPLES_TEST else None
+        return tid, inst
+
+    def _rec(self, test, outcome, detail=""):
+        tid, inst = self._key(test)
+        if tid == EXAMPLES_TEST and inst is None:
+            return                                   # the examples test itself: its subtests are the verdicts
+        self.records.append((tid, inst, outcome, detail))
+
+    def addSuccess(self, test):
+        super().addSuccess(test); self._rec(test, "pass")
+
+    def addFailure(self, test, err):
+        super().addFailure(test, err); self._rec(test, "fail", self._exc_info_to_string(err, test))
+
+    def addError(self, test, err):
+        super().addError(test, err); self._rec(test, "fail", self._exc_info_to_string(err, test))
+
+    def addSkip(self, test, reason):
+        from cascadelab.receipts import classify_skip
+        super().addSkip(test, reason); self._rec(test, classify_skip(reason), reason)
+
+    def addExpectedFailure(self, test, err):
+        super().addExpectedFailure(test, err); self._rec(test, "pass")
+
+    def addUnexpectedSuccess(self, test):
+        super().addUnexpectedSuccess(test); self._rec(test, "fail", "unexpected success")
+
+    def addSubTest(self, test, subtest, err):
+        super().addSubTest(test, subtest, err)
+        if err is None:
+            self._rec(subtest, "pass")
+        else:
+            self._rec(subtest, "fail", self._exc_info_to_string(err, test))
+
+
+def selected_suite(ids):
+    """The example subtests of the named instruments and the tests the index maps to them."""
+    from cascadelab.registry import CAPABILITIES
+    known = {c["id"]: c for c in CAPABILITIES}
+    bad = [i for i in ids if i not in known]
+    if bad or not ids:
+        print(json.dumps({"error": "unknown instrument" if bad else "no instrument named", "unknown": bad,
+                          "known": sorted(known)}))
+        sys.exit(4)
+    names = ["LabSource.test_registry_examples_run"]
+    for i in ids:
+        names += [t for t in known[i].get("tests", []) if t not in names]
+    return unittest.defaultTestLoader.loadTestsFromNames(names, sys.modules[__name__])
+
+
 if __name__ == "__main__":
+    scratch = env.ensure_scratch()                  # 1.3.0: a fresh workspace gets its scratch source here
+    if scratch is not None:
+        print(f"Scratch source: extracted to {scratch.get('extracted')}; verifies: {scratch['ok']}"
+              + ("" if scratch["ok"] else f" ({scratch.get('error') or scratch})"))
     if LEAN and not lean_ready():
-        print("--lean requested but Lean 4.35.0 or the built N is unavailable: Lean tests UNPERFORMED; failing.")
+        e = env.expected_lean()
+        print(f"--lean requested but Lean {e['version']} or the built foundation is unavailable: Lean tests UNPERFORMED; failing.")
         sys.exit(2)
     c = foundation.current()
     print(f"Foundation: {c['id']} ({c['selected_by']}); archive {c['archive_sha256'][:16]}…")
     print(f"Lean-backed tests: {'ENABLED' if lean_ready() else 'SKIPPED (unperformed) — run with --lean'}")
-    unittest.main(verbosity=1)
+    if RECEIPT is not None and not LEAN:
+        print("--receipt needs --lean: a receipt records a release-rule verdict, and Lean tests left unperformed "
+              "would make every Lean-backed instrument fail")
+        sys.exit(4)
+    started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    if ONLY is not None:
+        print(f"Instruments: {', '.join(ONLY)} (targeted run)")
+        suite = selected_suite(ONLY)
+    elif len(sys.argv) > 1:                          # test names, as unittest.main accepted (Class or Class.method)
+        suite = unittest.defaultTestLoader.loadTestsFromNames(sys.argv[1:], sys.modules[__name__])
+    else:
+        suite = unittest.defaultTestLoader.loadTestsFromModule(sys.modules[__name__])
+    r = unittest.TextTestRunner(verbosity=1, resultclass=ReceiptResult).run(suite)
+    if RECEIPT is not None:
+        from cascadelab import receipts
+        from cascadelab.registry import CAPABILITIES
+        rc = receipts.build_receipt(r.records, CAPABILITIES, only=ONLY, started=started,
+                                    command="cascadelab selftest --lean" + (" " + " ".join(ONLY) if ONLY else ""))
+        if RECEIPT == "-":
+            print(json.dumps(rc, indent=1, ensure_ascii=False))
+        else:
+            path = receipts.write(rc, None if RECEIPT == "default" else RECEIPT)
+            print(f"Receipt: {path}")
+        print("Outcomes: " + json.dumps({i: x["outcome"] for i, x in rc["instruments"].items()}
+                                        | {"(shared tests)": rc["shared_tests"]["outcome"]}))
+        sys.exit(0 if rc["overall"] == "pass" and r.wasSuccessful() else 1)
+    sys.exit(0 if r.wasSuccessful() else 1)

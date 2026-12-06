@@ -1,0 +1,18 @@
+# LIB-P01 bridges: the only place canonical Cascade and the companion meet.
+# Cascade endpoint: WillWhittakerDHP/Cascade tag v1.0.0 (math_version 1.0.0, foundation N-r2).
+name = "lib_p01_bridge"
+defaultTargets = ["CascadeBridge"]
+
+[[require]]
+name = "cascade"
+git = "https://github.com/WillWhittakerDHP/Cascade"
+rev = "04b282e653fe54fe4cfa087ea5e3ea605a0f80c6"   # tag v1.0.0
+subDir = "NATIVE/LEAN"
+
+[[require]]
+name = "lib_p01_companion"
+path = ".."
+
+[[lean_lib]]
+name = "CascadeBridge"
+globs = ["CascadeBridge.+"]

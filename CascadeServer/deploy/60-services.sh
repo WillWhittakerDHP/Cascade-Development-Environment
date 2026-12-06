@@ -18,6 +18,7 @@ install -D -m 755 "$SERVER_DIR/bank/cascade_bank_service.py" "$CASCADE_OPT/bank/
 rsync -a --delete --exclude INPUTS/Cascade_Gen9_Case_Bank_Companion.zip "$REPO_DIR/CascadeLab/" "$CASCADE_OPT/bank-lab/"
 install -d -m 755 "$CASCADE_OPT/sandbox"
 install -m 644 "$SERVER_DIR/sandbox/elab.py" "$CASCADE_OPT/sandbox/elab.py"
+install -m 644 "$SERVER_DIR/sandbox/gitconfig" "$CASCADE_OPT/sandbox/gitconfig"   # bound at /etc/gitconfig in jobs
 install -m 644 "$REPO_DIR/scripts/research-lean.py" "$CASCADE_OPT/sandbox/research_lean.py"
 install -m 644 "$REPO_DIR/scripts/foundation.py" "$CASCADE_OPT/sandbox/foundation.py"   # research_lean resolves through it
 install -m 755 "$SERVER_DIR/sbin/cascade-job" /usr/local/sbin/cascade-job
