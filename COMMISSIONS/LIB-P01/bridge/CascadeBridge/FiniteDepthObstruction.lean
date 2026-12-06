@@ -4,7 +4,8 @@ import CascadeCompanion.Refinement
 /-!
 # CascadeBridge.FiniteDepthObstruction — what finite-depth questions cannot reach (LIB-P01)
 
-Meets canonical Cascade 1.0.0 (`Cascade.Agreement`, Book I §6.2) and the companion
+Meets canonical Cascade (the release pinned in `bridge/lakefile.toml`; `Cascade.Agreement`,
+Book I §6.2) and the companion
 `CascadeCompanion.Refinement`.
 
 **Kind: obstruction**, with its class and property stated explicitly.
@@ -23,8 +24,10 @@ Meets canonical Cascade 1.0.0 (`Cascade.Agreement`, Book I §6.2) and the compan
 * `depthLanguage` is in (S), and for **image-finite** systems it has (P) (`depth_agree_iff_bisimilar`).
 * (P) alone is always attainable by a language outside (S): one observation returning a state's
   bisimilarity class (`bisimilar_is_agreement`).  So the obstruction is not that Book I's agreement
-  cannot express bisimilarity — every equivalence is agreement on some language — but that
-  bisimilarity cannot be **generated** by finitely deep questions once branching is infinite.
+  cannot express bisimilarity — every equivalence is agreement on some language — but that on
+  **some** infinitely branching systems (`Counter.CT`) bisimilarity cannot be **generated** by
+  finitely deep questions.  Infinite branching alone is not enough: what defeats every language in
+  (S) is a pair of states that every finite stage keeps together but that are not bisimilar.
 -/
 
 namespace CascadeBridge.FiniteDepthObstruction
