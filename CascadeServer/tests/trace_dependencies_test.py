@@ -63,6 +63,14 @@ check(d == {"private": True, "user_name": "Cascade.FinHigraph.foldr_max_witness"
       "private name decoded")
 check(I._display("Cascade.FinHigraph.walkLen_of_rankF") == {}, "public name untouched")
 
+# one auxiliary rule for the probe and the served index (the 6 Dec e2e found the probe treating a private matcher's
+# splitter as a declaration, which the index looks through)
+check(I.is_aux("_private.Cascade.Semantics.0.Cascade.fsem.match_3.splitter"), "a matcher's splitter is an auxiliary")
+check(not I.is_aux("Cascade.fsem.eq_def") and I.is_aux("Cascade.fsem.eq_1") and not I.is_aux("Cascade.foo.match_x"),
+      "eq_def and match_x are declarations; eq_1 is generated")
+check("components.drop 1).any auxComponent" in I.LEAN_HELPERS and "u.isInternalDetail" not in I.LEAN_HELPERS,
+      "the probe tests every component, as the index does")
+
 # 4. trace_dependencies over a stubbed probe: proof-level references, `via`, transitive fields.
 IDENT = {"build_id": "B", "release": "1.0.1"}
 I.resolve_build = lambda build=None, release=None: ("1.0.1+lean4.36.0", IDENT)
