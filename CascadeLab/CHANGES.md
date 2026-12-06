@@ -26,6 +26,8 @@
     `RelationalFamily.denote`;
   - `research` now points to the archivist's two records of 6 December. They note that the generator never reaches
     the implication route or an outright decline.
+- `contract-review` / `freshness`: an instrument missing from the latest review because it was added after the
+  move now says so, instead of claiming it "cites no Cascade module".
 - **Evidence beyond the fixture:** seeds 0–1999 on the same build gave 799 agreements (375 listed, 290
   extremal, 134 enumerated), 1,201 `invalid` refusals on ill-typed specs and no disagreement, in 89 s.
 
