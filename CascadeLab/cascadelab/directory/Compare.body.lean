@@ -220,7 +220,7 @@ elab "#cascadelab_compare" : command => do
     if line.all Char.isWhitespace then continue
     let j ← IO.ofExcept (Json.parse line)
     let g (k : String) : String := (j.getObjValAs? String k).toOption.getD ""
-    let res : Json ← CascadeLabCompare.compareOne rev scanned (g "original").toName (g "candidate").toName (g "equiv")
+    let res : Json ← compareOne rev scanned (g "original").toName (g "candidate").toName (g "equiv")
       budget downLimit
     h.putStrLn res.compress
   h.flush
