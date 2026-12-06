@@ -128,7 +128,17 @@ deps)
     la=$($DC lab-args $f); [ "$la" = "[]" ] && continue
     api lab '{"workspace":"'"$WA"'","args":'"$la"'}' > /tmp/e2e-lab-$f.json
     msg=$($DC cross $f /tmp/e2e-deps-$f.json /tmp/e2e-lab-$f.json); ok $? "deps cross-check $f: gateway probe = CascadeLab DeclTrace" "$msg"
-  done ;;
+  done
+  # the served reference index (D1, deploy step 55) against the probe, on every verified build
+  for b in $builds; do
+    for f in $($DC whole); do
+      api trace_dependencies "$($DC request-index $f $b)" > /tmp/e2e-idx-$f.json
+      api trace_dependencies "$($DC request-probe $f $b)" > /tmp/e2e-prb-$f.json
+      msg=$($DC pair $f /tmp/e2e-idx-$f.json /tmp/e2e-prb-$f.json); ok $? "deps [$b] $f: served index = probe" "$msg"
+    done
+  done
+  api search_theorems '{"query":"cntR all any","match":"statement","limit":200}' | jqok 'd["ok"] and d["result"]["index"]["state"] == "served" and any(r["name"] == "Cascade.DescriptionCount.choice_count_interval" for r in d["result"]["results"])'
+  ok $? "statement search over the served index" ;;
 bank)
   # Draws consume families. Never against the real bank: the step runs only on a synthetic ledger.
   kind=$(api bank_status | python3 -I -c "import json,sys;print(json.load(sys.stdin)[\"result\"][\"status\"][\"kind\"])")

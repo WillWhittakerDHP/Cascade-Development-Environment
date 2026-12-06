@@ -418,7 +418,10 @@ mcp = MCPServer("cascade-lab", instructions=(
     "Cascade's persistent mathematical laboratory. Start with lab_status, then workspace_create (or "
     "workspace_list to resume). Edit with file_write, elaborate with lean_check, interact with Lean through "
     "beam (Lean Beam operations; list them with beam_tools); search and read mathematics with search_theorems, "
-    "inspect_definition, trace_dependencies, compare_versions, source_read and find_related_mathlib_results; "
+    "inspect_definition, trace_dependencies, compare_versions, source_read and find_related_mathlib_results "
+    "(search_theorems match=\"statement\" or \"docstring\" searches Cascade's statements and docstrings; "
+    "trace_dependencies used_by and transitive=true show where a result is used and what it rests on, proofs "
+    "included); "
     "run CascadeLab with lab, and use the living case bank: bank_draw (independent family draws), bank_open, "
     "bank_add (call empty for the authoring brief), bank_note, bank_flag, bank_retire, bank_exposure, bank_find (the "
     "reference shelf), and for blind examination bank_seal, bank_answers, bank_unseal, bank_amend. Nothing is published "
@@ -529,11 +532,13 @@ async def beam_tools(workspace: str) -> dict:
 
 
 @mcp.tool(annotations=RO)
-def search_theorems(query: str, build: str | None = None, limit: int = 20) -> dict:
-    """Search declarations by name in a Cascade build (default: the active release's ordinary build) and all of
-    Mathlib: exact, prefix and substring matches on fully qualified names, with module, kind and package."""
+def search_theorems(query: str, build: str | None = None, limit: int = 20, match: str = "name") -> dict:
+    """Search declarations in a Cascade build (default: the active release's ordinary build). match="name" (default):
+    exact, prefix and substring matches on fully qualified names, Cascade and all of Mathlib. match="statement" or
+    "docstring": every query word in a Cascade declaration's statement or docstring (e.g. "Icc count"), from the
+    build's served reference index. With module, kind and package."""
     C.require(me(), "inspect")
-    return I.search_theorems(query, build, None, min(max(limit, 1), 200))
+    return I.search_theorems(query, build, None, min(max(limit, 1), 200), match=match)
 
 
 @mcp.tool()
@@ -758,14 +763,17 @@ async def inspect_experimental(workspace: str, source: str, path: str, name: str
 
 @mcp.tool(annotations=RO)
 async def trace_dependencies(name: str, direction: str = "uses", build: str | None = None,
-                             release: str | None = None, limit: int = 200, transitive: bool = False) -> dict:
+                             release: str | None = None, limit: int = 200, transitive: bool = False,
+                             method: str = "auto") -> dict:
     """Compiled dependencies of a declaration. "uses": what its statement and value refer to (theorem proofs,
     definition bodies and opaque values; references inside Lean's generated auxiliaries are attributed to it, with
-    `via`); "used_by": which declarations of Cascade's own modules refer to it (slower). transitive=true follows
-    the chain within Cascade's own modules, with each result's distance. Each reply says whether it is complete.
-    Compiled references, not imports."""
+    `via`); "used_by": which declarations of Cascade's own modules refer to it. transitive=true follows the chain
+    within Cascade's own modules, with each result's distance. Whole-library questions are answered from the build's
+    served reference index when it is current, otherwise by a Lean probe (method="probe" forces the probe, "index"
+    the index); `answered_from` and `index` say which and why. Each reply says whether it is complete. Compiled
+    references, not imports."""
     C.require(me(), "inspect")
-    return await I.trace_dependencies(name, direction, build, release, limit, transitive)
+    return await I.trace_dependencies(name, direction, build, release, limit, transitive, method)
 
 
 @mcp.tool(annotations=RO)
@@ -1253,10 +1261,10 @@ REST = {
     "publish": (op_publish, True), "sync": (op_sync, True),
     "job_cancel": (lambda job: (C.require(me(), "research"), C.cancel_job(job))[1], True),
     "bank_draw": (op_bank_draw, True), "bank_status": (op_bank_status, True), "bank_close": (op_bank_close, True),
-    "search_theorems": (lambda query, build=None, limit=20: (C.require(me(), "inspect"), I.search_theorems(query, build, None, limit))[1], False),
+    "search_theorems": (lambda query, build=None, limit=20, match="name": (C.require(me(), "inspect"), I.search_theorems(query, build, None, limit, match=match))[1], False),
     "inspect_experimental": (inspect_experimental, True),
     "inspect_definition": (lambda name, build=None, release=None: (C.require(me(), "inspect"), I.inspect_definition(name, build, release))[1], True),
-    "trace_dependencies": (lambda name, direction="uses", build=None, release=None, limit=200, transitive=False: (C.require(me(), "inspect"), I.trace_dependencies(name, direction, build, release, limit, transitive))[1], True),
+    "trace_dependencies": (lambda name, direction="uses", build=None, release=None, limit=200, transitive=False, method="auto": (C.require(me(), "inspect"), I.trace_dependencies(name, direction, build, release, limit, transitive, method))[1], True),
     "compare_versions": (lambda module_or_path, sources=None: (C.require(me(), "inspect"), I.compare_versions(module_or_path, sources))[1], False),
     "source_read": (source_read, False),
     "source_list": (lambda path="", release=None, source=None: (C.require(me(), "source"), I.source_list(path, release, source))[1], False),
