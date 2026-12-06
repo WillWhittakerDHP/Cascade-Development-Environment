@@ -58,7 +58,12 @@ rm -f "$R/library/29990101T000000Z.tar.zst.age"
 check "the drill passes again once the snapshot is current" "[ $rc = 0 ] && offok 1 'newest of every kind'"
 # An archive over GitHub's file limit is refused before pushing, loudly, and the run fails.
 CASCADE_BACKUP_MAX_FILE_MB=0 "$T/cascade-backup" run > "$T/big.log" 2>&1; rc=$?
-check "an oversized archive is refused: run exits 1, file named" "[ $rc = 1 ] && grep -q 'NOT pushed off-server: over 0 MB' $T/big.log"
+check "an oversized newest archive is refused: run exits 1, file named" "[ $rc = 1 ] && grep -q 'NOT pushed off-server: the newest archive is over 0 MB' $T/big.log"
+# An OLDER archive over the limit (as on the server after #238: three 319 MB lab archives) is left off, named; the run succeeds.
+head -c 2200000 /dev/urandom > "$R/library/20000101T000000Z.tar.zst.age"; touch -d '2000-01-01' "$R/library/20000101T000000Z.tar.zst.age"
+sleep 1; CASCADE_BACKUP_OFFSITE_KEEP=100 CASCADE_BACKUP_MAX_FILE_MB=1 "$T/cascade-backup" run > "$T/old.log" 2>&1; rc=$?
+check "an older oversized archive is skipped, named, and the push succeeds" "[ $rc = 0 ] && grep -q 'left off the off-server snapshot, over 1 MB: library/20000101T000000Z' $T/old.log && grep -q 'pushed off-server' $T/old.log && ! git -C $T/remote.git ls-tree -r --name-only main | grep -q 20000101"
+rm -f "$R/library/20000101T000000Z.tar.zst.age"
 # A push the remote rejects: git's own error is logged and the run fails.
 cp "$T/etc/cascade/server.env" "$T/env.keep"; echo "CASCADE_BACKUP_REPO=$T/no-such-remote.git" > "$T/etc/cascade/server.env"
 sleep 1; "$T/cascade-backup" run > "$T/rej.log" 2>&1; rc=$?
