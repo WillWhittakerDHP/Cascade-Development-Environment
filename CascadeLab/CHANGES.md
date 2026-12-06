@@ -1,5 +1,36 @@
 # CascadeLab changes
 
+## 1.9.0 — `relational-fuzz`: the CL-01 critic's fuzzer, promoted (2026-12-06; issue #216, CE-02 Ruling 3.2)
+
+- **New instrument `relational-fuzz SEED0 COUNT [--plant SEED] [--no-lean]`.** It draws seeded relational specs
+  and asks every one through N's `Cascade.askWith` in a single Lean file. Each reply is compared with
+  `relational-enum`: N's `invalid` refusal against `well_typed`, and its outcome and possible-set against the
+  enumeration's. The output reports counts by outcome and route, digests of the specs and of the enumeration, every
+  disagreement, and result-level warrant. `relational` had `tests: []`; it now shares the `RelationalFuzz` tests.
+- **Generator** (`finite/relational_gen.py`): the critic's draws unchanged, except that open tuples are
+  de-duplicated. Over seeds 0–4999 this leaves 3,644 specs byte-identical to the critic's; the other 1,356 differ
+  only in duplicate open tuples, which `validate_spec` refused and which crashed the critic's batches.
+- **Lean batching** (`lean.relational.lean_batch_source`): the prelude is written once, and each reply is printed
+  as `LAB {"i", "reply"}`. This replaces the script's string surgery on the prelude and the marker. `lean_source`
+  is unchanged (byte-identical on 212 specs).
+- **Tests** (`RelationalFuzz`):
+  - full answer on seeds 0–39 (`tests/fixtures/relational_fuzz/seeds_0_40.expected.json`; N on the server's
+    1.0.1 build: 17 agree by route, 23 `invalid` on ill-typed specs, none bad);
+  - two planted adverse controls, one on a typed seed and one on an ill-typed seed, each reported;
+  - every kind of disagreement detected without Lean;
+  - the generator never repeating an open tuple over 3,000 seeds.
+- **Archivist promotion review (PROCEDURE §3a): promoted**, with these changes made before merge:
+  - `status` is `incomplete`, not `agree`, when N's replies are missing (exit 2);
+  - the refusal wording is corrected: a non-`invalid` refusal on an ill-typed spec is a disagreement;
+  - `cites` now includes N's validation check `Cascade.Answer.validateRelational` (`Answer/Relational.lean`) and
+    `RelationalFamily.denote`;
+  - `research` now points to the archivist's two records of 6 December. They note that the generator never reaches
+    the implication route or an outright decline.
+- `contract-review` / `freshness`: an instrument missing from the latest review because it was added after the
+  move now says so, instead of claiming it "cites no Cascade module".
+- **Evidence beyond the fixture:** seeds 0–1999 on the same build gave 799 agreements (375 listed, 290
+  extremal, 134 enumerated), 1,201 `invalid` refusals on ill-typed specs and no disagreement, in 89 s.
+
 ## 1.8.1 — the protected-bank test starts from the REAL ledger (2026-12-06; Owner ruling on issue #215, option B)
 
 - `CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory` no longer rebuilds the initial state from

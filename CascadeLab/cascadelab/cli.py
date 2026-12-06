@@ -289,6 +289,31 @@ def cmd_relational(a):
     return rc
 
 
+def cmd_relational_fuzz(a):
+    """Seeded differential test of N's relational setting against the enumeration (CascadeLab 1.9.0, issue #216).
+    Exit 0: every compared spec agrees. 1: a disagreement (listed in `bad`). 2: N did not run or gave no reply."""
+    import os
+    from . import relational_fuzz as F, receipts
+    from .registry import CAPABILITIES
+    try:
+        out, rc = F.run(a.seed0, a.count, plant=a.plant, no_lean=a.no_lean, timeout=a.timeout)
+    except ValueError as e:
+        _p({"status": "invalid_arguments", "why": str(e)})
+        return 4
+    out["warrant"] = {
+        "warrant": "cross-checked" if out.get("status") == "agree" else out.get("status"),
+        "examination": "N's compiled Cascade.askWith reply against relational-enum, an independent algorithm on the "
+                       "same representation; outcome and possible-set, and N's invalid refusal against well_typed",
+        "scope": f"the generated specs for seeds {a.seed0}..{a.seed0 + a.count - 1} only",
+        "lean": "none: #eval of compiled code; for a kernel-checked verdict on one spec use `relational --kernel`",
+        "shared_assumptions": ["the spec encoding (both sides read the same spec)"]}
+    entry = next(c for c in CAPABILITIES if c["id"] == "relational-fuzz")
+    out["environment"] = {"lab": LAB_ID, "build": os.environ.get("CASCADE_BUILD_ID") or "local (no server build)",
+                          "tested_digest": receipts.tested_digest(entry)["digest"]}
+    _p(out)
+    return rc
+
+
 def cmd_observability(a):
     """Exact linear observability (rank · invariant subspace · exact PBH · bounded witnesses), with result-level
     warrant.  Exit 0 when the routes agree, 1 if they disagree (no answer given), 4 for an invalid spec."""
@@ -617,6 +642,11 @@ def main(argv=None):
     s.add_argument("--rows", help="also write one JSON row per (document, query, mode) to this file"); s.set_defaults(f=cmd_book1_diff)
     s = sp.add_parser("legacy-convert", help="old Book I case JSON → N schema with translation log")
     s.add_argument("inp"); s.add_argument("out"); s.add_argument("--budget-as-allowance", action="store_true"); s.set_defaults(f=cmd_legacy_convert)
+    s = sp.add_parser("relational-fuzz", help="seeded differential test: N's relational setting vs the enumeration")
+    s.add_argument("seed0", type=int); s.add_argument("count", type=int)
+    s.add_argument("--plant", type=int, default=None, help="adverse control: give this seed an impossible expectation")
+    s.add_argument("--no-lean", action="store_true"); s.add_argument("--timeout", type=int, default=3000)
+    s.set_defaults(f=cmd_relational_fuzz)
     s = sp.add_parser("relational", help="relational family question: N (Lean) vs independent enumeration")
     s.add_argument("spec"); s.add_argument("--entry", default="askWith", choices=["askWith", "ask", "setting"])
     s.add_argument("--kernel", action="store_true", help="also kernel-check answer and semantic verdict")

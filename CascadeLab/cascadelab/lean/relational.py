@@ -121,6 +121,29 @@ def labRouteOut : RouteOut Verdict → Json
 '''
 
 
+def _defs(spec, name):
+    """The Lean definitions of one spec under `name` (its ask, arity, constant sorts and policy)."""
+    ar, cs, famt, q = ask_term(spec)
+    allowance = int(spec.get("allowance", 16))
+    return [f"def {name}Ar : ℕ → List ℕ := {ar}",
+            f"def {name}Cs : ℕ → Option ℕ := {cs}",
+            f"def {name} : RelationalAsk := ⟨{name}Ar, {name}Cs, {famt}, {q}⟩",
+            f"def {name}Policy : AskPolicy := {{ AskPolicy.default with openTuples := {allowance} }}"]
+
+
+def lean_batch_source(specs, prefix="q"):
+    """One Lean file asking many specs through `Cascade.askWith`, the prelude written once. Each reply is printed as
+    `LAB {"i": <index>, "reply": <labReply>}` (CascadeLab 1.9.0, for `relational-fuzz`; replaces the critic
+    script's string surgery on the prelude and the `LAB ` marker)."""
+    lines = ["import Cascade.Ask", "import Cascade.Json", PRELUDE]
+    for i, sp in enumerate(specs):
+        n = f"{prefix}{i}"
+        lines += _defs(sp, n)
+        lines.append(f'#eval IO.println ("LAB " ++ (Json.mkObj [("i", {i}), ("reply", labReply '
+                     f'(Cascade.askWith {n}Policy (.relational {n})))]).compress)')
+    return "\n".join(lines) + "\n"
+
+
 def lean_source(spec, name="labAsk", entry="askWith", kernel_check=None, trace=False):
     """Lean source asking the spec through N.  kernel_check: None or (outcome_lean, route_lean).
 
@@ -131,13 +154,8 @@ def lean_source(spec, name="labAsk", entry="askWith", kernel_check=None, trace=F
     functions, not a new route, and an exec output is never reported for an invalid input.
     (Contributed by the CL-01 T2 Lab-arm investigator; validation gate added after their own
     friction report showed an exec 'answer' on an ill-typed input.)"""
-    ar, cs, famt, q = ask_term(spec)
     allowance = int(spec.get("allowance", 16))
-    lines = ["import Cascade.Ask", "import Cascade.Json", PRELUDE,
-             f"def {name}Ar : ℕ → List ℕ := {ar}",
-             f"def {name}Cs : ℕ → Option ℕ := {cs}",
-             f"def {name} : RelationalAsk := ⟨{name}Ar, {name}Cs, {famt}, {q}⟩",
-             f"def {name}Policy : AskPolicy := {{ AskPolicy.default with openTuples := {allowance} }}"]
+    lines = ["import Cascade.Ask", "import Cascade.Json", PRELUDE] + _defs(spec, name)
     if entry == "ask":
         if allowance != 16:
             raise ValueError("entry 'ask' uses AskPolicy.default (open-tuple allowance 16); use askWith for another allowance")
