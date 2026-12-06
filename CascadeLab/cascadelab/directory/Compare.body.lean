@@ -36,10 +36,14 @@ def auxComponent : Name → Bool
 
 def isAux (n : Name) : Bool := (((privateToUserName? n).getD n).components.drop 1).any auxComponent
 
-/-- Direct references of `self`'s type and value, looking through generated auxiliaries. `false` if out of fuel. -/
-def refsOf (env : Environment) (self : Name) (fuel : Nat := 100000) : NameSet × Bool := Id.run do
-  let some ci := env.find? self | return ({}, true)
+/-- Direct references of `self`'s type and value, looking through generated auxiliaries and, with `local`, through
+the declarations of the file being elaborated (the candidate file's helpers, which have no module); the second
+component lists those local declarations. `false` if out of fuel. -/
+def refsOfL (env : Environment) (self : Name) (local : Bool) (fuel : Nat := 100000) :
+    NameSet × NameSet × Bool := Id.run do
+  let some ci := env.find? self | return ({}, {}, true)
   let mut out : NameSet := {}
+  let mut locals : NameSet := {}
   let mut seen : NameSet := {}
   let mut work : Array Name := ci.type.getUsedConstants ++ ((valOf ci).map (·.getUsedConstants)).getD #[]
   let mut fuel := fuel
@@ -48,13 +52,19 @@ def refsOf (env : Environment) (self : Name) (fuel : Nat := 100000) : NameSet ×
     let c := work.back!
     work := work.pop
     if c == self then continue
-    if isAux c then
+    let isLocal := local && (env.getModuleIdxFor? c).isNone && env.contains c
+    if isAux c || isLocal then
       if seen.contains c then continue
       seen := seen.insert c
+      if isLocal && !isAux c then locals := locals.insert c
       if let some a := env.find? c then
         work := work ++ a.type.getUsedConstants ++ ((valOf a).map (·.getUsedConstants)).getD #[]
     else out := out.insert c
-  return (out, work.isEmpty)
+  return (out, locals, work.isEmpty)
+
+def refsOf (env : Environment) (self : Name) (fuel : Nat := 100000) : NameSet × Bool :=
+  let (o, _, ok) := refsOfL env self false fuel
+  (o, ok)
 
 def moduleOf? (env : Environment) (c : Name) : Option Name :=
   (env.getModuleIdxFor? c).map fun i => env.header.moduleNames[i.toNat]!
@@ -74,15 +84,20 @@ def defeq? (a b : Expr) (budget : Nat) : TermElabM (Option Bool) := do
 
 /-- Library declarations (non-auxiliary) and, for each library constant, the library declarations whose type or value
 refers to it (through their own auxiliaries). Built once per run. -/
-def revMap (env : Environment) : Std.HashMap Name (Array Name) × Nat := Id.run do
+def revMap (env : Environment) : Std.HashMap Name (Array Name) × Nat × Nat := Id.run do
   let mut rev : Std.HashMap Name (Array Name) := {}
   let mut n := 0
-  for (c, _) in env.constants.toList do
-    if isAux c || !isLib env c then continue
-    n := n + 1
-    for r in names (refsOf env c).1 do
-      if isLib env r then rev := rev.insert r ((rev.getD r #[]).push c)
-  return (rev, n)
+  let mut unfinished := 0
+  for i in [:env.header.moduleNames.size] do
+    if !Audit.isLibraryModule env.header.moduleNames[i]! then continue
+    for c in env.header.moduleData[i]!.constNames do
+      if isAux c then continue
+      n := n + 1
+      let (rs, ok) := refsOf env c
+      if !ok then unfinished := unfinished + 1
+      for r in names rs do
+        if isLib env r then rev := rev.insert r ((rev.getD r #[]).push c)
+  return (rev, n, unfinished)
 
 /-- Library declarations that use `root`, transitively, with their distance. -/
 def usersOf (rev : Std.HashMap Name (Array Name)) (root : Name) : Std.HashMap Name Nat := Id.run do
@@ -103,7 +118,7 @@ def usersOf (rev : Std.HashMap Name (Array Name)) (root : Name) : Std.HashMap Na
 end CascadeLabCompare
 
 open CascadeLabCompare in
-def compareOne (rev : Std.HashMap Name (Array Name)) (scanned : Nat) (orig cand : Name) (equivS : String)
+def compareOne (rev : Std.HashMap Name (Array Name)) (scanned unfinishedLib : Nat) (orig cand : Name) (equivS : String)
     (budget downLimit : Nat) : CommandElabM Json := do
   let env ← getEnv
   let some oc := env.find? orig | return Json.mkObj [("error", jstr s!"original {orig} not found")]
@@ -139,7 +154,11 @@ def compareOne (rev : Std.HashMap Name (Array Name)) (scanned : Nat) (orig cand 
           let targets ← if stmt || isPropO then pure [mkIff oT cT, mkIff cT oT]
             else do pure [← mkEq lhs rhs, ← mkEq rhs lhs]
           for t in targets do
-            if (← defeq? eT t budget) == some true then return ("proved", s!"by {equivS}")
+            if (← defeq? eT t budget) == some true then
+              let eAx ← collectAxioms equivS.toName
+              if eAx.contains ``sorryAx then
+                return ("unestablished", s!"{equivS} has the right type but depends on sorryAx")
+              return ("proved", s!"by {equivS} (axioms: {eAx.toList})")
           return ("unestablished", s!"{equivS} does not have the type orig ↔ cand or orig = cand (either order)")
       return ("unestablished", if undecided then "isDefEq undecided within the budget" else
         "isDefEq returned false; it is incomplete (two recursive definitions compiled with different auxiliaries can be equal without it), so name a proved equality with --equiv")
@@ -152,7 +171,7 @@ def compareOne (rev : Std.HashMap Name (Array Name)) (scanned : Nat) (orig cand 
   let removed := oA.filter (!cA.contains ·)
   -- direct references
   let (oR, oOk) := refsOf env orig
-  let (cR, cOk) := refsOf env cand
+  let (cR, cLocals, cOk) := refsOfL env cand true
   let oL := names oR
   let cL := (names cR).filter (· != orig)
   let refAdded := cL.filter (!oR.contains ·)
@@ -162,7 +181,9 @@ def compareOne (rev : Std.HashMap Name (Array Name)) (scanned : Nat) (orig cand 
   let thms := Audit.agreementTheorems
   let watched := thms ++ Audit.genericTheorems
   let (cReach, cFin) := Audit.reach env cand
-  let affected := watched.filter fun t => t == orig || (Audit.reach env t).1.contains orig
+  let reaches := watched.map fun t => (t, Audit.reach env t)
+  let watchedUnfinished := (reaches.filter fun (_, r) => !r.2).map (·.1)
+  let affected := (reaches.filter fun (t, r) => t == orig || r.1.contains orig).map (·.1)
   let mut indep : Array Json := #[]
   for t in affected do
     let hits := thms.filter fun b => b != t && b != orig && (cReach.contains b || cand == b)
@@ -202,8 +223,10 @@ def compareOne (rev : Std.HashMap Name (Array Name)) (scanned : Nat) (orig cand 
         Json.mkObj [("name", jstr r.toString), ("module", modOf r), ("library", toJson (isLib env r))])),
       ("removed", jn refRemoved), ("original_count", toJson oL.length), ("candidate_count", toJson cL.length)]),
     ("independence", Json.mkObj [("watched", toJson watched.length), ("affected", toJson indep),
-      ("candidate_traversal_finished", toJson cFin)]),
+      ("candidate_traversal_finished", toJson cFin), ("watched_unfinished", jn watchedUnfinished)]),
+    ("candidate_local_declarations", jn (names cLocals)),
     ("downstream", Json.mkObj [("users", toJson users.size), ("scanned", toJson scanned),
+      ("scan_unfinished", toJson unfinishedLib),
       ("listed", toJson down.size), ("declarations", toJson down),
       ("would_newly_gain", toJson ((newly.toList.map fun (a, k) => Json.mkObj [("axiom", jstr a.toString), ("declarations", toJson k)])))]),
     ("compiler", compiler), ("csimp_lemmas_mentioning_original", jn csimp)]
@@ -214,13 +237,13 @@ elab "#cascadelab_compare" : command => do
   let getv (k : String) : IO String := return ((← IO.getEnv k).getD "")
   let budget := (← getv "CASCADELAB_BUDGET").toNat?.getD 400000
   let downLimit := (← getv "CASCADELAB_DOWN_LIMIT").toNat?.getD 400
-  let (rev, scanned) := CascadeLabCompare.revMap (← getEnv)
+  let (rev, scanned, unfinishedLib) := CascadeLabCompare.revMap (← getEnv)
   let h ← IO.FS.Handle.mk (← getv "CASCADELAB_OUT") IO.FS.Mode.write
   for line in (← IO.FS.lines (← getv "CASCADELAB_JOBS")) do
     if line.all Char.isWhitespace then continue
     let j ← IO.ofExcept (Json.parse line)
     let g (k : String) : String := (j.getObjValAs? String k).toOption.getD ""
-    let res : Json ← compareOne rev scanned (g "original").toName (g "candidate").toName (g "equiv")
+    let res : Json ← compareOne rev scanned unfinishedLib (g "original").toName (g "candidate").toName (g "equiv")
       budget downLimit
     h.putStrLn res.compress
   h.flush

@@ -1050,6 +1050,7 @@ class DirCompare(unittest.TestCase):
         self.assertIn("import D", body)                                 # only the leading imports are hoisted
         md = cmp.markdown({"status": "candidate does not elaborate", "elaboration": {"ok": False}})
         self.assertIn("candidate does not elaborate", md)
+        self.assertTrue(cmp.LIB_ROOTS and "Audit" in cmp.LIB_ROOTS)
 
     @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
     @unittest.skipUnless(FID == "1.0.1", BOUND_101)
@@ -1067,6 +1068,11 @@ class DirCompare(unittest.TestCase):
                 self.assertTrue(r["elaboration"]["ok"])
                 self.assertFalse(r["admission"]["sorry"])
                 self.assertEqual(r["relationship"]["class"], e["class"])
+                if "note_contains" in e:
+                    self.assertIn(e["note_contains"], r["relationship"]["note"])
+                if "locals" in e:
+                    self.assertEqual(r["candidate_local_declarations"], e["locals"])
+                self.assertNotIn("incomplete", r)
                 self.assertEqual((r["axiom_delta"]["added"], r["axiom_delta"]["removed"]),
                                  (e["axioms_added"], e["axioms_removed"]))
                 if "refs_added" in e:

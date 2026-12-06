@@ -159,29 +159,49 @@ def _assemble(report, r, ix, ixs):
     refs = r["references"]
     omod = ix.decls[original]["module"]
     effects = []
+    unlocated = []
     for a in refs["added"]:
         if a["library"] and a["name"] in ix.decls:
             p = pos.position(a["name"], omod, ixs, at=original)
             effects.append({"reference": a["name"], "module": a["module"],
                             **{k: p.get(k) for k in ("status", "facts", "if_imported")}})
+        else:
+            unlocated.append({"reference": a["name"], "module": a["module"],
+                              "why": "not located: not a declaration of the foundation's index (Mathlib, core or "
+                                     "the candidate file); its module may still need an import the original's "
+                                     "module lacks"})
     report["reference_delta"] = {"added": [a["name"] for a in refs["added"]], "removed": refs["removed"],
                                  "complete": refs["complete"], "established": "mechanically (compiled terms)"}
-    report["position_effects"] = {"from": omod, "at": original, "references": effects, "note": pos.NOTE}
+    report["position_effects"] = {"from": omod, "at": original, "references": effects, "not_located": unlocated,
+                                  "note": pos.NOTE}
+    report["candidate_local_declarations"] = r.get("candidate_local_declarations", [])
     ind = r["independence"]
     report["independence"] = {"predicted": True, "audit": "Audit.reach (Cascade's #check_route_independence)",
-                              "affected": ind["affected"],
+                              "affected": ind["affected"], "watched_unfinished": ind.get("watched_unfinished", []),
                               "would_violate": [a for a in ind["affected"] if a["would_reach"]],
                               "candidate_traversal_finished": ind["candidate_traversal_finished"]}
     d = r["downstream"]
     report["downstream"] = {"predicted": True, "users": d["users"], "listed": d["listed"],
+                            "scan_unfinished": d.get("scan_unfinished", 0),
                             "truncated": d["listed"] < d["users"], "declarations": d["declarations"],
                             "would_newly_gain": d["would_newly_gain"],
                             "note": ("users found in the compiled terms of every library declaration (through "
                                      "generated auxiliaries); 'would_gain' is predicted from the axioms each already "
                                      "has; 'may_lose' cannot be predicted (another path may keep the axiom) and "
                                      "needs Mode B")}
-    if not refs["complete"] or not ind["candidate_traversal_finished"]:
-        report["incomplete"] = ["a reference traversal ran out of fuel: reference and independence results are partial"]
+    inc = []
+    if not refs["complete"]:
+        inc.append("a reference traversal of the original or the candidate ran out of fuel: the reference delta is partial")
+    if not ind["candidate_traversal_finished"]:
+        inc.append("Audit.reach did not finish on the candidate: the independence prediction is partial")
+    if ind.get("watched_unfinished"):
+        inc.append(f"Audit.reach did not finish on {len(ind['watched_unfinished'])} watched theorems "
+                   f"({', '.join(ind['watched_unfinished'][:5])}): which of them reach the original is partial")
+    if d.get("scan_unfinished"):
+        inc.append(f"the reference traversal ran out of fuel on {d['scan_unfinished']} library declarations: the "
+                   "downstream users may be undercounted")
+    if inc:
+        report["incomplete"] = inc
     kind = r["original"]["kind"]
     if kind in ("def", "opaque"):
         rel = r["relationship"]["class"]
@@ -198,7 +218,9 @@ def _assemble(report, r, ix, ixs):
                                   "candidate_implemented_by": comp["candidate_implemented_by"],
                                   "csimp_lemmas_mentioning_original": r["csimp_lemmas_mentioning_original"]}},
                       {"obligation": "cost lemmas that mention the original",
-                       "mode_a": {"heuristic": "downstream declarations named or placed under Cost", "found": cost}}]}
+                       "mode_a": {"heuristic": "listed downstream declarations named or placed under Cost "
+                                               "(unlisted ones beyond --downstream-limit are not searched)",
+                                  "found": cost}}]}
     report["status"] = "compared"
 
 
@@ -210,7 +232,8 @@ def markdown(r):
          f"Foundation {r['foundation']} ({r['assembly']}); candidate file `{r['candidate_file']['path']}` "
          f"(sha256 {r['candidate_file']['sha256'][:12]}…). {r['note']}", "",
          "## Established mechanically", "",
-         f"- Elaboration: {'ok' if r['elaboration']['ok'] else 'FAILED'}; sorry: {r['admission']['sorry']}; "
+         f"- Elaboration of the candidate file: {'ok' if r['elaboration']['ok'] else 'FAILED'}; `sorry` anywhere in "
+         f"the file: {r['elaboration']['sorry']}; in the candidate: {r['admission']['sorry']}; "
          f"axioms outside the standard three: {r['admission']['outside_standard'] or 'none'}",
          f"- Relationship ({rel['compares']}): **{rel['class']}**" + (f" — {rel['note']}" if rel['note'] else ""),
          f"- Axioms added: {r['axiom_delta']['added'] or 'none'}; removed: {r['axiom_delta']['removed'] or 'none'}",
@@ -223,16 +246,21 @@ def markdown(r):
           + (f"; newly broken: {e['if_imported'].get('rules_broken')}" if (e.get('if_imported') or {}).get('rules_broken') else "")
           + (f"; book moves: {len(e['if_imported'].get('book_moves'))}" if (e.get('if_imported') or {}).get('book_moves') else "")
           for e in r["position_effects"]["references"]] or ["- none"]
+    L += [f"- `{u['reference']}`: not located (not in the foundation's index)" for u in r["position_effects"]["not_located"]]
+    if r.get("candidate_local_declarations"):
+        L.append(f"- looked through the candidate file's own declarations: {r['candidate_local_declarations']}")
     L += ["", "## Predicted if the candidate replaced the original (not verified: Mode B verifies)", ""]
     v = r["independence"]["would_violate"]
     L.append(f"- Route independence: {'would break: ' + json.dumps(v) if v else 'no agreement theorem would newly reach another'}"
              f" ({len(r['independence']['affected'])} watched theorems reach the original)")
     d = r["downstream"]
-    L.append(f"- Downstream: {d['users']} library declarations use the original" + (f" ({d['listed']} listed)" if d["truncated"] else ""))
+    L.append(f"- Downstream: {d['users']} library declarations use the original; {d['listed']} listed and checked"
+             + (f", {d['users'] - d['listed']} beyond --downstream-limit not checked" if d["truncated"] else ""))
     for g in d["would_newly_gain"]:
-        L.append(f"  - would newly gain `{g['axiom']}`: {g['declarations']} declarations (the rest already have it)")
+        L.append(f"  - would newly gain `{g['axiom']}`: {g['declarations']} of the {d['listed']} listed "
+                 f"(the other listed ones already have it)")
     if r["axiom_delta"]["added"] and not d["would_newly_gain"]:
-        L.append(f"  - no listed downstream declaration would newly gain an added axiom: each already has "
+        L.append(f"  - none of the {d['listed']} listed would newly gain an added axiom: each already has "
                  f"{', '.join(r['axiom_delta']['added'])}")
     if "obligations" in r:
         L += ["", "## Obligations for a definition (interchangeability not established in Mode A)", ""]
