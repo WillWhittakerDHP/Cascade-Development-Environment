@@ -1,5 +1,17 @@
 # CascadeLab changes
 
+## 1.7.2 — the archivist's custodial repairs to `observability` (2026-12-05; commission CE-02 step 4)
+
+Index only, from the archivist's promotion review (CE-02 return `001-archivist-1-ce02-archivist-instruments-001`):
+- `files` now names all five fixture pairs, so editing any of them makes the instrument `unchecked` (before, only one
+  pair was inside its tested digest).
+- `trust` no longer overclaims: the experimental Lean (B3-A06, B3-A09, on 1.0.0) proves the kernel criterion, the
+  stabilization the invariant route stops on and the sufficiency of horizon n, not the PBH state criterion over
+  the algebraic closure (standard, argued) and none of the computations.
+- `cites` names what reading an answer as Cascade's `Resolves`/`SuffOn` goes through (`Cascade.Observation.Resolves`,
+  `resolves_iff_factor`, `Cascade.Sufficiency.SuffOn`, and their modules), so its contract state means something.
+- `origin` credits each part to who made it; `research` adds the records behind its limits.
+
 ## 1.7.1 — full-answer fixtures for `oracle` (2026-12-05; commission CE-02 step 7)
 
 Fixtures only; no code change. `tests/fixtures/oracle/`: the Book I demo (five polar questions) and a `which`
