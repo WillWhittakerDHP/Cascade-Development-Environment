@@ -1,0 +1,290 @@
+{
+ "schema": "CASCADELAB-RECEIPT-1",
+ "lab": "CascadeLab-1.8.1",
+ "lab_version": "1.8.1",
+ "created_at": "2026-12-06T12:44:07Z",
+ "started_at": "2026-12-06T12:43:52Z",
+ "command": "cascadelab selftest bank-portable bank-roles",
+ "lean_tests": false,
+ "targeted": [
+  "bank-portable",
+  "bank-roles"
+ ],
+ "build": {
+  "registered": "1.0.1+lean4.36.0",
+  "is_registered": true,
+  "exact": null,
+  "where": "local runtime",
+  "foundation": "1.0.1",
+  "archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
+  "build_key": "4d236f2ee8f25343e8aa28c3a62ff28853ed5ebe76327e95203d4f49c7f28907"
+ },
+ "environment": {
+  "protected_inputs": {
+   "bank_companion_present": true
+  },
+  "lean": {
+   "reported": "no Lean 4.36.0 at commit 611c117bfaf7 (runtime lock of 1.0.1) with its Lake found (CASCADELAB_LEAN_BIN, PATH or the CascadeRuntime home); a candidate with another version, commit or Lake is refused, never used",
+   "expected_version": "4.36.0",
+   "expected_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+   "from": "runtime lock of 1.0.1"
+  },
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "dependencies": {
+   "python": "3.12.3",
+   "cascade_runtime_kit": "1.1.1",
+   "checkout_commit": "92ebf62dc9be0c41b7a7ab1e5e16ee4ef6fb6982"
+  },
+  "lab_manifest": {
+   "ok": true,
+   "changed": [],
+   "unlisted": []
+  }
+ },
+ "overall": "pass",
+ "rule": "release rule 1: pass · skip (INAPPLICABLE grounds only) · fail (incl. unperformed, timeouts); Owner exceptions are recorded with the release, never here",
+ "instruments": {
+  "bank-portable": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_B1_out_of_band_collection_change_refused",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_B2_snapshot_derived_fields_bound_to_ledger",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_B3_crash_mid_reconcile_keeps_branch_exposure",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I1_branch_prereg_collision_flagged_and_portable",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I2_header_branch_and_notice_bound",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I3_killed_restore_leaves_nothing_and_handoff_designates",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I4_history_evidence_conflicts_stay_excluded",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_batch_id_collision_preserves_both_exposures",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_branches_planted_collision_stale_and_missing_parent",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_concurrent_select_and_close_on_one_host",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_duplicate_import_is_idempotent_and_conflicts_reported",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_end_to_end_synthetic_demo_script",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_interrupted_write_recovered_exposure_kept",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_located_diagnostic_for_controls",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_minor_duplicate_reconcile_and_precut_opening",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_real_identity_mismatch_and_wrong_archive_refused",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_recheck_I3_only_a_handoff_restores_writable_and_duplicates_are_flagged",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_relocation_identical_history_and_continuation",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_roles_reader_packet_record_first_and_repair",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_rule_template_metadata_only",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_sorry_warning_detected_in_both_forms",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_tampered_events_metadata_and_rehashed_forgery",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_unresolved_history_retirement_requires_evidence_and_review",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_v1_ledger_migration_keeps_history",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "3ec8d3ff4ce48bb785f3955e328ccace903e64bf4c78e4d0104dd07232aaaaa7",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/bank/__init__.py",
+    "cascadelab/bank/portable.py",
+    "cascadelab/bank/workflow.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py"
+   ]
+  },
+  "bank-roles": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_B1_out_of_band_collection_change_refused",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_B2_snapshot_derived_fields_bound_to_ledger",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_B3_crash_mid_reconcile_keeps_branch_exposure",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I1_branch_prereg_collision_flagged_and_portable",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I2_header_branch_and_notice_bound",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I3_killed_restore_leaves_nothing_and_handoff_designates",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_I4_history_evidence_conflicts_stay_excluded",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_batch_id_collision_preserves_both_exposures",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_branches_planted_collision_stale_and_missing_parent",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_concurrent_select_and_close_on_one_host",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_duplicate_import_is_idempotent_and_conflicts_reported",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_end_to_end_synthetic_demo_script",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_interrupted_write_recovered_exposure_kept",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_located_diagnostic_for_controls",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_minor_duplicate_reconcile_and_precut_opening",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_real_identity_mismatch_and_wrong_archive_refused",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_recheck_I3_only_a_handoff_restores_writable_and_duplicates_are_flagged",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_relocation_identical_history_and_continuation",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_roles_reader_packet_record_first_and_repair",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_rule_template_metadata_only",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_sorry_warning_detected_in_both_forms",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_tampered_events_metadata_and_rehashed_forgery",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_unresolved_history_retirement_requires_evidence_and_review",
+     "outcome": "pass"
+    },
+    {
+     "test": "CL03Ledger.test_v1_ledger_migration_keeps_history",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "2305a93b089ce0b5db933a6a29dfb263386ac8c664470660f075b68a9fbfd023",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/bank/workflow.py",
+    "cascadelab/cli.py",
+    "cascadelab/env.py",
+    "cascadelab/foundation.py"
+   ]
+  }
+ },
+ "shared_tests": {
+  "outcome": null,
+  "tests": []
+ }
+}
