@@ -28,6 +28,14 @@ Book I §6.2) and the companion
   **some** infinitely branching systems (`Counter.CT`) bisimilarity cannot be **generated** by
   finitely deep questions.  Infinite branching alone is not enough: what defeats every language in
   (S) is a pair of states that every finite stage keeps together but that are not bisimilar.
+
+**Exactness** (CE-03 critic-4, moved here by CE-04).  `exists_omegaCoarse_P_iff_no_pair`: for every
+system `T` and partition `p`, some language in (S) has (P) **iff** every pair kept together by all
+finite stages is bisimilar; the same holds for the finite-depth subclass
+(`exists_finiteDepth_P_iff_no_pair`), and `depthLanguage` is the witness.  `completeGraph_witness`:
+the complete graph on `ℕ` is not image-finite, yet a finite-depth language on it has (P).
+`finiteDepth_strict_on_counter`: on `Counter.CT` the class `FiniteDepth` is strictly smaller than
+`OmegaCoarse` (the one-question language "is this state `inf`?").
 -/
 
 namespace CascadeBridge.FiniteDepthObstruction
@@ -117,5 +125,140 @@ theorem bisimilar_is_agreement (T : LTS M L) (p : Setoid M) :
     exact ⟨fun hz => (coarsestStableRefinement T p).trans'
         ((coarsestStableRefinement T p).symm' h) hz,
       fun hz => (coarsestStableRefinement T p).trans' h hz⟩
+
+/-! ### Exactness: when a language in (S) can have (P) -/
+
+/-- Bisimilarity is always below the ω-intersection. -/
+theorem bisimilar_omegaApprox (T : LTS M L) (p : Setoid M) {m m' : M} (h : Bisimilar T p m m') :
+    omegaApprox T p m m' :=
+  csr_le_omegaApprox T p ((bisimilar_iff_csr T p m m').1 h)
+
+/-- The depth language has (P) as soon as no pair is kept together by every finite stage without
+being bisimilar. -/
+theorem depth_P_of_no_pair (T : LTS M L) (p : Setoid M)
+    (h : ∀ m m', omegaApprox T p m m' → Bisimilar T p m m') :
+    AgreeIsBisimilarity T p (depthLanguage T p) := by
+  intro m m'
+  rw [agree_depth_iff, ← omegaApprox_iff]
+  exact ⟨h m m', bisimilar_omegaApprox T p⟩
+
+/-- **Exact characterization**: a language in (S) with (P) exists iff no pair is kept together by
+every finite stage without being bisimilar. -/
+theorem exists_omegaCoarse_P_iff_no_pair (T : LTS M L) (p : Setoid M) :
+    (∃ (ι α : Type) (obs : ι → M → α), OmegaCoarse T p obs ∧ AgreeIsBisimilarity T p obs) ↔
+      ∀ m m', omegaApprox T p m m' → Bisimilar T p m m' := by
+  constructor
+  · rintro ⟨ι, α, obs, hS, hP⟩ m m' h
+    exact (hP m m').1 (hS m m' h)
+  · intro h
+    exact ⟨ℕ, Set M, depthLanguage T p,
+      finiteDepth_omegaCoarse T p _ (depthLanguage_finiteDepth T p), depth_P_of_no_pair T p h⟩
+
+/-- The same characterization for the finite-depth subclass: it attains (P) exactly when (S) does. -/
+theorem exists_finiteDepth_P_iff_no_pair (T : LTS M L) (p : Setoid M) :
+    (∃ (ι α : Type) (obs : ι → M → α), FiniteDepth T p obs ∧ AgreeIsBisimilarity T p obs) ↔
+      ∀ m m', omegaApprox T p m m' → Bisimilar T p m m' := by
+  constructor
+  · rintro ⟨ι, α, obs, hS, hP⟩
+    exact (exists_omegaCoarse_P_iff_no_pair T p).1
+      ⟨ι, α, obs, finiteDepth_omegaCoarse T p obs hS, hP⟩
+  · intro h
+    exact ⟨ℕ, Set M, depthLanguage T p, depthLanguage_finiteDepth T p, depth_P_of_no_pair T p h⟩
+
+/-- `Counter.CT` has such a pair (consistency with `no_omegaCoarse_language`). -/
+theorem counter_has_pair :
+    ¬ ∀ m m', omegaApprox Counter.CT ⊤ m m' → Bisimilar Counter.CT ⊤ m m' :=
+  fun h => Counter.s_t_not_bisimilar
+    (h _ _ ((omegaApprox_iff _ _ _ _).2 Counter.s_t_every_stage))
+
+/-- The complete graph on `ℕ` with one label. -/
+def completeGraph : LTS ℕ Unit := ⟨fun _ _ _ => True⟩
+
+theorem completeGraph_not_imageFinite : ¬ ImageFinite completeGraph := by
+  intro h
+  exact Set.infinite_univ (h () 0)
+
+theorem completeGraph_bisimilar (m m' : ℕ) : Bisimilar completeGraph ⊤ m m' :=
+  ⟨fun _ _ => True, ⟨fun _ _ _ _ => ⟨fun x' _ => ⟨x', trivial, trivial⟩,
+    fun y' _ => ⟨y', trivial, trivial⟩⟩, fun _ _ _ => trivial⟩, trivial⟩
+
+/-- **Infinite branching is not enough**: an infinitely branching system on which a finite-depth
+(hence ω-coarse) language has agreement equal to bisimilarity. -/
+theorem completeGraph_witness :
+    ¬ ImageFinite completeGraph ∧ FiniteDepth completeGraph ⊤ (depthLanguage completeGraph ⊤) ∧
+      AgreeIsBisimilarity completeGraph ⊤ (depthLanguage completeGraph ⊤) :=
+  ⟨completeGraph_not_imageFinite, depthLanguage_finiteDepth completeGraph ⊤,
+    depth_P_of_no_pair completeGraph ⊤ fun m m' _ => completeGraph_bisimilar m m'⟩
+
+/-! ### Strictness of `FiniteDepth` inside `OmegaCoarse` on `Counter.CT` -/
+
+namespace CounterStrict
+
+open Counter
+
+/-- `node n` is separated from `inf` at stage `n + 1`. -/
+theorem node_sep : ∀ n, ¬ approx CT ⊤ (n + 1) (St.node n) St.inf
+  | 0 => by
+    intro h
+    rw [approx_succ, split_apply] at h
+    obtain ⟨x', hx, _⟩ := (h.2 ()).2 St.inf Step.inf_inf
+    cases hx
+  | n + 1 => by
+    intro h
+    rw [approx_succ, split_apply] at h
+    obtain ⟨x', hx, hr⟩ := (h.2 ()).2 St.inf Step.inf_inf
+    cases hx
+    exact node_sep n hr
+
+theorem s_sep : ¬ approx CT ⊤ 2 St.s St.inf := by
+  intro h
+  rw [approx_succ, split_apply] at h
+  obtain ⟨y', hy, hr⟩ := (h.2 ()).1 (St.node 0) (Step.s_node 0)
+  cases hy
+  exact node_sep 0 hr
+
+theorem t_sep : ¬ approx CT ⊤ 2 St.t St.inf := by
+  intro h
+  rw [approx_succ, split_apply] at h
+  obtain ⟨y', hy, hr⟩ := (h.2 ()).1 (St.node 0) (Step.t_node 0)
+  cases hy
+  exact node_sep 0 hr
+
+/-- Every state other than `inf` is separated from `inf` at some finite stage. -/
+theorem sep_inf : ∀ x, x ≠ St.inf → ∃ k, ¬ approx CT ⊤ k x St.inf
+  | .s, _ => ⟨2, s_sep⟩
+  | .t, _ => ⟨2, t_sep⟩
+  | .inf, h => absurd rfl h
+  | .node n, _ => ⟨n + 1, node_sep n⟩
+
+/-- The one question "is this state `inf`?". -/
+def isInfQuestion : Unit → St → Prop := fun _ x => x = St.inf
+
+theorem omega_eq_inf {m m' : St} (h : omegaApprox CT ⊤ m m') (hm : m = St.inf) : m' = St.inf := by
+  by_contra hne
+  obtain ⟨k, hk⟩ := sep_inf m' hne
+  subst hm
+  exact hk ((approx CT ⊤ k).symm' ((omegaApprox_iff CT ⊤ _ _).1 h k))
+
+end CounterStrict
+
+section
+open Counter CounterStrict
+
+/-- **Strictness on `Counter.CT`**: an ω-coarse language that is not finite-depth. -/
+theorem finiteDepth_strict_on_counter :
+    OmegaCoarse Counter.CT ⊤ CounterStrict.isInfQuestion ∧
+      ¬ FiniteDepth Counter.CT ⊤ CounterStrict.isInfQuestion := by
+  refine ⟨fun m m' h _ => propext ⟨fun hm => omega_eq_inf h hm,
+    fun hm' => omega_eq_inf ((omegaApprox CT ⊤).symm' h) hm'⟩, ?_⟩
+  intro h
+  obtain ⟨k, hk⟩ := h ()
+  have hk' := hk _ _ (node_inf k k le_rfl)
+  have e : St.node k = St.inf := by
+    change (St.node k = St.inf) = (St.inf = St.inf) at hk'
+    rw [hk']
+  cases e
+
+end
 
 end CascadeBridge.FiniteDepthObstruction
