@@ -7,7 +7,9 @@ mattered: 1.0.1's README added `tests/CtorIdxGenuine.lean` and six `controls/Cto
 constructor-index pairs and their lookalikes), and `nchecks` ran a list hard-coded from original N, so it silently
 skipped all seven. It now reads the test files and the control loop from the selected foundation's README, refuses
 if it can't find them, and keeps `tests/DocExamples.lean` as an explicit Lab addition. On N and N-r2 the lists are
-unchanged. Recorded as `contract-updated` in `contracts/1.0.0+lean4.35.0__1.0.1+lean4.36.0.json`. Test:
+unchanged. Also fixed: on the research server, `check_docs`/`check_order` ran from the mounted build's parent,
+where `tools/` doesn't exist, so they failed instantly and their two must-fail plants passed vacuously; they now run
+from the scratch `NATIVE/`, and a missing tool script is a failure, never a rejected control. Recorded as `contract-updated` in `contracts/1.0.0+lean4.35.0__1.0.1+lean4.36.0.json`. Test:
 `NChecksLists`.
 
 ## 1.7.2 — the archivist's custodial repairs to `observability` (2026-12-05; commission CE-02 step 4)

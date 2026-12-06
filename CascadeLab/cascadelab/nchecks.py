@@ -121,6 +121,12 @@ def run_all(include_docs=True):
     rows.append({"check": "verify_n_before", "ok": verify_n()["ok"]})
 
     def go(name, cmd, expect_fail=False, cwd=L, timeout=1800, diag_file=None):
+        script = next((a for a in cmd if isinstance(a, str) and a.endswith(".py")), None)
+        if script and not (Path(cwd) / script).is_file():         # a missing tool is never a rejected control
+            rows.append({"check": name, "expect": "fail" if expect_fail else "pass", "exec_class": "missing_tool",
+                         "exit": None, "wall_s": 0, "ok": False, "uses_sorry": False, "crashed": True,
+                         "first_error": f"{script} not found in {cwd}", "located_diagnostic": None})
+            return {"stdout": "", "stderr": "", "exit": None, "exec_class": "missing_tool"}
         r = run(cmd, cwd=cwd, timeout=timeout)
         preserve(d, name.replace("/", "_"), r)
         sorry = uses_sorry(r["stdout"] + r["stderr"])
@@ -151,7 +157,10 @@ def run_all(include_docs=True):
     for c in controls:
         go(f"control_{c}", ["lake", "env", "lean", f"controls/{c}.lean"], expect_fail=True, diag_file=f"controls/{c}.lean")
     if include_docs:
-        root = L.parent
+        # The docs/order tools live in the foundation's NATIVE/ tree (tools/, BOOK/), which on the research server is
+        # the scratch copy, not the mounted build's parent (1.7.3: from /lab they never ran, and the two must-fail
+        # plants "passed" because a missing script also exits nonzero).
+        root = n_root() / "NATIVE"
         go("check_docs", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "tools/check_docs.py", "--examples"], cwd=root)
         go("check_order", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "tools/check_order.py", "--no-lean"], cwd=root)
         go("check_order_plant_book_i", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "tools/check_order.py", "--no-lean", "--plant-book-i",
