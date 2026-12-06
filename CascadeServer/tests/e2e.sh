@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Server-side end-to-end test (run as root). Uses a throwaway token kept in a root-only file, never printed.
-#   e2e.sh [STEP...]   steps: auth commission ws check snippet probe beam lab decl bank research concurrency cleanup
+#   e2e.sh [STEP...]   steps: auth commission ws check snippet probe beam lab decl deps bank research concurrency cleanup
 #   (research is read-only against the live memory: it never commits a record)
 set -uo pipefail
 # e2e holds the deploy lock for its whole run (notes E-1): a deploy started meanwhile is refused instead of
@@ -26,7 +26,7 @@ api() { curl -sS -m 3600 -H @"$TH" -H 'Content-Type: application/json' -X POST "
 ok() { if [ "$1" = 0 ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2 ${3:-}"; fi; }
 jqok() { python3 -I -c "import json,sys;d=json.load(sys.stdin);sys.exit(0 if ($1) else 1)"; }
 show() { python3 -I -c "import json,sys;d=json.load(sys.stdin);print(json.dumps($1)[:${2:-600}])"; }
-steps=${*:-auth commission ws check snippet probe beam lab decl bank research release concurrency}   # bank skips itself on a real bank
+steps=${*:-auth commission ws check snippet probe beam lab decl deps bank research release concurrency}   # bank skips itself on a real bank
 SRC=/opt/cascade/src/CascadeServer/tests
 # Workspace names are never reusable once retired, so each series of runs gets fresh ones, kept until `cleanup`.
 WSF=/root/.cascade-e2e-workspaces; [ -s $WSF ] || { n=$(date +%s); echo "e2e-a-$n e2e-b-$n" > $WSF; }; read -r WA WB < $WSF
@@ -110,6 +110,24 @@ decl)
   done
   jqok 'd["ok"] and d["result"]["kind"] == "theorem" and d["result"]["name"] == "B3A09.LinearRecovery.pbh_necessary" and d["result"]["state"] == "complete" and d["result"]["modules"][-1]["sha256"] == "731a2ee4750d5a31a31c13afa6ca58957bb02f91c04dda2188666536d3d34b40" and "sorryAx" not in d["result"]["axioms"]' < /tmp/e2e-exp-decl.json
   ok $? "pinned A09 theorem compiled and inspected" "$(show 'd.get("error","")' 1100 < /tmp/e2e-exp-decl.json)" ;;
+deps)
+  # Proof-level dependencies (engineering brief, Dec 2026): theorem proofs, opaque values and Lean's generated
+  # auxiliaries must be followed. Names are 1.0.1 declarations; update them if a later release renames them.
+  api trace_dependencies '{"name":"Cascade.DescriptionCount.choice_count_interval"}' > /tmp/e2e-deps1.json
+  jqok 'd["ok"] and d["result"]["complete"] and d["result"]["value"] == "proof term" and any(r["name"] == "Cascade.DescriptionCount.cntR_mono" and r["in_value"] and r.get("via") for r in d["result"]["direct_references"])' < /tmp/e2e-deps1.json
+  ok $? "uses: a lemma used inside a recursive proof's generated _f is found" "$(show 'd' 600 < /tmp/e2e-deps1.json)"
+  api trace_dependencies '{"name":"Audit.hidden"}' | jqok 'd["ok"] and d["result"]["value"] == "opaque value" and any(r["name"] == "Cascade.Answer.mentioned_agree" and r["in_value"] for r in d["result"]["direct_references"])'
+  ok $? "uses: an opaque constant's value is read"
+  api trace_dependencies '{"name":"Cascade.FinHigraph.walkLen_of_rankF"}' | jqok 'd["ok"] and any(r.get("private") and r["user_name"].endswith("foldr_max_witness") for r in d["result"]["direct_references"])'
+  ok $? "uses: a private lemma in a proof is found and named"
+  api trace_dependencies '{"name":"Cascade.DescriptionCount.cntR_mono","direction":"used_by"}' > /tmp/e2e-deps2.json
+  jqok 'd["ok"] and any(h["name"] == "Cascade.DescriptionCount.choice_count_interval" and h["in_value"] for h in d["result"]["used_by"])' < /tmp/e2e-deps2.json
+  ok $? "used_by: a proof-level user is found (was an empty answer)" "$(show 'd' 600 < /tmp/e2e-deps2.json)"
+  api trace_dependencies '{"name":"Cascade.Answer.mentioned_agree","direction":"used_by","transitive":true,"limit":2000}' > /tmp/e2e-deps3.json
+  jqok 'd["ok"] and any(h["name"] == "Audit.opaqueAgree" and h["distance"] == 2 and h["through"] == "Audit.hidden" for h in d["result"]["used_by"])' < /tmp/e2e-deps3.json
+  ok $? "used_by transitive: a user through an opaque intermediary, with distance and path" "$(show 'd["result"].get("count", d)' 300 < /tmp/e2e-deps3.json)"
+  api trace_dependencies '{"name":"Cascade.DescriptionCount.intervalCounts_exact","transitive":true,"limit":2000}' | jqok 'd["ok"] and d["result"]["complete"] and any(r["name"] == "Cascade.DescriptionCount.cntR_mono" and r["distance"] == 3 for r in d["result"]["reached"])'
+  ok $? "uses transitive: an indirect lemma reached at its distance" ;;
 bank)
   # Draws consume families. Never against the real bank: the step runs only on a synthetic ledger.
   kind=$(api bank_status | python3 -I -c "import json,sys;print(json.load(sys.stdin)[\"result\"][\"status\"][\"kind\"])")
