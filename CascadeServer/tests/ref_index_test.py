@@ -1,0 +1,170 @@
+"""Served reference index (decision sheet D1): assembly (deploy/ref_index.py) and the gateway's reading of it.
+
+Offline: a small DeclTrace-shaped trace stands in for a build. The real index is exercised by e2e step `deps`, which
+compares index answers with the probe's.
+"""
+import asyncio
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE / "gateway"))
+from cascade_gateway import inspect as I  # noqa: E402
+
+fails = 0
+
+
+def check(cond, label):
+    global fails
+    print(("PASS " if cond else "FAIL ") + label)
+    fails += 0 if cond else 1
+
+
+BID = "9.9.9+lean4.36.0-test"
+PRIV = "_private.M.0.M.helper"
+TRACE = [
+    {"record": "module", "module": "M", "imports": ["Init"]},
+    {"record": "module", "module": "N", "imports": ["M"]},
+    # A's proof uses B directly, D only inside its matcher, and a private helper
+    {"record": "decl", "name": "M.A", "kind": "theorem", "module": "M", "type": "P", "doc": "the A theorem",
+     "type_refs": ["M.P"], "value_refs": ["M.B", "M.A.match_1", "private:M.helper", "Nat.succ"]},
+    {"record": "decl", "name": "M.A.match_1", "kind": "def", "module": "M", "type": "", "doc": "",
+     "type_refs": [], "value_refs": ["M.D", "Nat.casesOn"]},
+    {"record": "decl", "name": "M.B", "kind": "theorem", "module": "M", "type": "Icc count", "doc": "",
+     "type_refs": [], "value_refs": []},
+    {"record": "decl", "name": "M.D", "kind": "def", "module": "M", "type": "", "doc": "", "type_refs": [],
+     "value_refs": []},
+    {"record": "decl", "name": "M.P", "kind": "def", "module": "M", "type": "Prop", "doc": "", "type_refs": [],
+     "value_refs": []},
+    {"record": "decl", "name": PRIV, "kind": "theorem", "module": "M", "type": "", "doc": "", "type_refs": [],
+     "value_refs": ["M.B"]},
+    # E uses A in its statement; F uses E inside its proof
+    {"record": "decl", "name": "N.E", "kind": "theorem", "module": "N", "type": "about A", "doc": "",
+     "type_refs": ["M.A"], "value_refs": []},
+    {"record": "decl", "name": "N.F", "kind": "theorem", "module": "N", "type": "", "doc": "uses the count of Icc",
+     "type_refs": [], "value_refs": ["N.E"]},
+]
+
+with tempfile.TemporaryDirectory() as tmp:
+    tmp = Path(tmp)
+    # --- assembly
+    (tmp / "trace.jsonl").write_text("\n".join(json.dumps(r) for r in TRACE) + "\n")
+    proj = tmp / "project"
+    (proj / "META").mkdir(parents=True)
+    (proj / "META" / "modules.toml").write_text('["M"]\nlayer = "theory"\nrole = "m"\nbook = "I"\n')
+    (tmp / "body.lean").write_text("-- DeclTrace body stand-in\n")
+    ident = {"build_id": BID, "release": "9.9.9", "lean_version": "4.36.0", "source": {"id": "9.9.9"},
+             "lean_files": {"tree_sha256": "t1"}}
+    (tmp / "identity.json").write_text(json.dumps(ident))
+    out = tmp / "directory" / BID / "refs"
+    out.mkdir(parents=True)
+    r = subprocess.run([sys.executable, "-I", str(HERE / "deploy" / "ref_index.py"), str(tmp / "trace.jsonl"),
+                        str(tmp / "identity.json"), str(proj), str(tmp / "body.lean"), str(out)],
+                       capture_output=True, text=True)
+    check(r.returncode == 0, "ref_index.py assembles the index" + (f": {r.stderr[-300:]}" if r.returncode else ""))
+    meta = json.loads((out / "META.json").read_text())
+    check(meta["schema"] == I.REF_SCHEMA and meta["build_id"] == BID and meta["declarations"] == 8 and
+          meta["auxiliaries"] == 1 and meta["lean_tree_sha256"] == "t1", "META: schema, build, counts, tree")
+    recs = {json.loads(l)["name"]: json.loads(l) for l in (out / "references.jsonl").read_text().splitlines()}
+    check(recs["M.A.match_1"]["aux"] and recs[PRIV]["aux"] is False and recs["M.A"]["book"] == "I" and
+          recs["N.E"]["layer"] is None, "aux flag (matcher yes, private user lemma no) and module classification")
+    for n, want in (("M.A.match_1", True), ("M.A._f", True), ("M.A.eq_1", True), ("M.A.eq_def", False),
+                    ("Cascade.Answer.Field.eq_iff_forall", False), ("_private.M.0.M.x.match_2", True)):
+        check(I.is_aux(n) is want, f"is_aux({n}) = {want} (Lean's isInternalDetail)")
+
+    # --- prepare
+    lib = tmp / "proj2" / ".lake" / "build" / "lib" / "lean"
+    for m in ("Cascade/A", "Cascade/B/C", "Main", "Docs", "Audit"):
+        (lib / m).parent.mkdir(parents=True, exist_ok=True)
+        (lib / (m + ".olean")).write_text("")
+    w = tmp / "w"
+    w.mkdir()
+    (w / "DeclTrace.body.lean").write_text("-- body\n")
+    subprocess.run([sys.executable, "-I", str(HERE / "deploy" / "ref_index.py"), "--prepare", str(tmp / "proj2"),
+                    str(w)], check=True)
+    trace = (w / "Trace.lean").read_text()
+    check("import Cascade.B.C\n" in trace and "import Main" not in trace and "import Docs" not in trace and
+          trace.rstrip().endswith("-- body"), "--prepare: library modules imported, executables excluded, body last")
+    check((w / "roots.txt").read_text() == "Audit,Cascade", "--prepare: roots")
+
+    # --- the gateway reads it
+    I.C.DIRECTORY = tmp / "directory"
+    gident = {"build_id": BID, "release": "9.9.9", "lean_files": {"tree_sha256": "t1"}}
+    idx, st = I.ref_index(gident)
+    check(idx is not None and st["state"] == "served" and st["extractor"]["sha256"], "served, with provenance")
+    check(idx.refs("M.A")[1].count(PRIV) == 1, "private reference normalized to the constant's own name")
+    check(idx.expanded("M.A") == {"M.B", "M.D", PRIV, "Nat.succ", "Nat.casesOn", "M.P"},
+          "direct references expand through a matcher the index keeps")
+    ub = {h["name"]: h for h in idx.used_by("M.D", False)}
+    check(set(ub) == {"M.A"} and ub["M.A"]["in_value"], "used_by through a matcher")
+    ubt = {h["name"]: h for h in idx.used_by("M.B", True)}
+    check(ubt["M.A"]["distance"] == 1 and ubt["N.E"]["distance"] == 2 and ubt["N.E"]["in_type"] and
+          ubt["N.F"]["distance"] == 3 and ubt["N.F"]["through"] == "N.E" and PRIV in ubt,
+          "transitive used_by: distances, flags, path, private user")
+    reached, ext = idx.reach("N.F")
+    rd = {x["name"]: x for x in reached}
+    check(rd["N.E"]["distance"] == 1 and rd["M.A"]["distance"] == 2 and rd["M.D"]["distance"] == 3 and
+          "Nat.succ" in ext and "M.A.match_1" not in rd, "forward closure, auxiliaries looked through")
+
+    # honest states
+    check(I.ref_index({**gident, "build_id": "other"})[1]["state"] == "unavailable", "missing index: unavailable")
+    bad = {**gident, "lean_files": {"tree_sha256": "t2"}}
+    s2 = I.ref_index(bad)[1]
+    check(s2["state"] == "stale" and "source tree" in s2["why"], "changed source tree: stale")
+    m2 = dict(meta, references_sha256="0" * 64)
+    (out / "META.json").write_text(json.dumps(m2))
+    (out / "references.jsonl").write_text((out / "references.jsonl").read_text() + "\n")   # new file identity
+    s3 = I.ref_index(gident)[1]
+    check(s3["state"] == "stale" and "digest" in s3["why"], "altered file: stale, never served")
+    (out / "references.jsonl").write_text((out / "references.jsonl").read_text().rstrip("\n") + "\n")
+    meta["references_sha256"] = hashlib.sha256((out / "references.jsonl").read_bytes()).hexdigest()
+    (out / "META.json").write_text(json.dumps(meta))
+
+    # trace_dependencies / search_theorems choose the index for whole-library questions and say so
+    I.resolve_build = lambda build=None, release=None: ("9.9.9+lean4.36.0", gident)
+    I.index_row = lambda name, build_id: {"name": name, "kind": "theorem", "module": "M"}
+    I.index_rows = lambda names, build_id: {}
+    I._own_modules = lambda ident: ["M", "N"]
+    probes = []
+
+    async def fake_probe(ident, code, timeout=900):
+        probes.append(code)
+        return {"used_by": [], "own_constants": 0}, 0.1, {}
+
+    I._probe = fake_probe
+    run = asyncio.run
+    r1 = run(I.trace_dependencies("M.B", "used_by", transitive=True))
+    check(r1["answered_from"] == "index" and r1["index"]["state"] == "served" and not probes and
+          {h["name"] for h in r1["used_by"]} == {"M.A", "N.E", "N.F", PRIV}, "used_by answered from the index")
+    check(next(h for h in r1["used_by"] if h["name"] == PRIV).get("private") is True, "private user flagged")
+    r2 = run(I.trace_dependencies("M.B", "used_by", method="probe"))
+    check(r2["answered_from"] == "probe" and len(probes) == 1, "method=probe forces the probe")
+    r3 = run(I.trace_dependencies("N.F", transitive=True))
+    check(r3["answered_from"] == "index" and {x["name"] for x in r3["reached"]} >= {"N.E", "M.A", "M.B"},
+          "uses transitive from the index")
+    I.C.DIRECTORY = tmp / "nowhere"
+    r4 = run(I.trace_dependencies("M.B", "used_by"))
+    check(r4["answered_from"] == "probe" and r4["index"]["state"] == "unavailable",
+          "no index: the probe answers and the reply says why")
+    try:
+        run(I.trace_dependencies("M.B", "used_by", method="index"))
+        check(False, "method=index without an index is refused")
+    except I.C.GatewayError as e:
+        check("unavailable" in str(e), "method=index without an index is refused, naming the state")
+    I.C.DIRECTORY = tmp / "directory"
+    s = I.search_theorems("count icc", match="statement")
+    check([x["name"] for x in s["results"]] == ["M.B"] and s["index"]["state"] == "served", "statement search")
+    d = I.search_theorems("Icc count", match="docstring")
+    check([x["name"] for x in d["results"]] == ["N.F"], "docstring search (all words, any order)")
+    try:
+        I.search_theorems("x", match="vibes")
+        check(False, "unknown match refused")
+    except I.C.GatewayError:
+        check(True, "unknown match refused")
+
+print(f"{fails} failure(s)")
+sys.exit(1 if fails else 0)
