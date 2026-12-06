@@ -43,7 +43,7 @@ def lab_label(ws=None):
 
 def tool_scope(name: str) -> str:
     """The permission a tool needs (as its operation checks it), for the capability report."""
-    for prefix, scope in (("bank_", "bank"), ("retrieve_draw", "bank"), ("inspect_sampling", "bank"),
+    for prefix, scope in (("release_publish", "release"), ("bank_", "bank"), ("retrieve_draw", "bank"), ("inspect_sampling", "bank"),
                           ("research_", "memory"), ("commission_", "memory"), ("participant_", "memory"),
                           ("handoff_", "memory"), ("return_", "memory"), ("library_", "library"), ("lesson_", "lessons"), ("ops_", "ops"),
                           ("source_", "source"), ("fetch", "inspect"), ("lab_status", "any"),
