@@ -5,9 +5,10 @@ JSON object per line: `a`, `b`, `mode` = "statement" | "definition", optional `r
 one JSON line per pair to `$CASCADELAB_OUT`.
 
 Kinds of agreement, never merged:
-* `exact` — alpha-equivalent once each declaration's own name is replaced by a neutral one, and, for a definition,
-  every auxiliary it generated (`T.match_1`, `T._f`, `T._sparseCasesOn_1`, ...) is itself alpha-equivalent to its
-  counterpart in the same sense. Only a declaration's own auxiliaries are renamed; no other constant is identified.
+* `exact` — alpha-equivalent once each declaration's own name is replaced by a neutral one, and every constant under
+  that name (its generated auxiliaries `T.match_1`, `T._f`, `T._sparseCasesOn_1`, ..., and any declaration in the
+  `T.` namespace it mentions) is replaced in the same way and is itself checked, recursively, to be alpha-equivalent
+  to its counterpart. Constants outside the two names are never identified.
   For theorems the statement is compared (`same_proof` says whether the proofs are also identical in this sense).
 * `defeq` — not exact, but `isDefEq` at default transparency succeeds within a heartbeat budget: a verified
   equivalence of a weaker kind.
@@ -68,12 +69,13 @@ def defeq (a b : Name) (stmt : Bool) (budget : Nat) : TermElabM (Option Bool) :=
   let some cb := env.find? b | return none
   if ca.levelParams.length != cb.levelParams.length then return some false
   let us := ca.levelParams.map Level.param
-  try
-    withCurrHeartbeats <| withOptions (fun o => maxHeartbeats.set o budget) <| withTransparency .default do
+  -- `tryCatchRuntimeEx`, not `try`: running out of heartbeats is a runtime exception, which `try` re-throws
+  tryCatchRuntimeEx
+    (withCurrHeartbeats <| withOptions (fun o => maxHeartbeats.set o budget) <| withTransparency .default do
       let r ← if stmt then isDefEq (ca.instantiateTypeLevelParams us) (cb.instantiateTypeLevelParams us)
               else isDefEq (.const a us) (.const b us)
-      return some r
-  catch _ => return none
+      return some r)
+    (fun _ => return none)
 
 end CascadeLabDup
 

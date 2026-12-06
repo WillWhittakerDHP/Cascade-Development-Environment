@@ -922,7 +922,10 @@ class DirPositionDuplicates(unittest.TestCase):
 
         def fake_rules(g):
             calls.append(g)
-            return (["R6 cycle"] if any("C" in g.get(m, []) for m in ("A", "B")) else []), {}
+            if "BROKEN" in g:
+                raise pos.RulesUnchecked("book_partition.py exit 1")
+            v = ["R6 cycle"] if any("C" in g.get(m, []) for m in ("A", "B")) else []
+            return v, len(v), {m: "combined" for m in g}
         old = pos._run_rules
         pos._run_rules, ixs = fake_rules, [self.toy()]
         pos._baseline.cache_clear()
@@ -939,6 +942,12 @@ class DirPositionDuplicates(unittest.TestCase):
             self.assertIn("private", pos.position("_private.D.0.D.p", "A", ixs)["status"])
             self.assertEqual(pos.position("Nope", "A", ixs)["status"], "not found")
             self.assertEqual(pos.position("A.x", "Nope", ixs)["status"], "not found")
+            self.assertEqual(down["if_imported"]["violations_total"], {"before": 0, "after": 1})
+            bad = self.toy()
+            bad.modules["BROKEN"] = {"imports": []}
+            r = pos.position("A.x", "D", [bad])                        # a failing rule script: unchecked, not passed
+            self.assertEqual((r["status"], r["if_imported"]["checked"]), (["importable"], False))
+            self.assertIn("unchecked, not passed", r["if_imported"]["why"])
         finally:
             pos._run_rules = old
             pos._baseline.cache_clear()

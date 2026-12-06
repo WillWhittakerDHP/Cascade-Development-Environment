@@ -5,8 +5,9 @@ the statement; definitions: the signature), plus any pair an investigator names.
 Lean by `Duplicates.body.lean`, against the compiled build. A hash never decides anything on its own.
 
 Tiers, never merged:
-  1 exact       alpha-equivalent after replacing each declaration's own name (and, recursively, its own generated
-                auxiliaries) by a neutral one. Theorems: the statements (`same_proof` says whether the proofs also
+  1 exact       alpha-equivalent after replacing each declaration's own name, and every constant under it (its
+                generated auxiliaries and any `T.` namespace member it mentions, each checked recursively), by a
+                neutral one. Theorems: the statements (`same_proof` says whether the proofs also
                 are). Definitions: signature and body.
   2 verified    not exact, but definitionally equal (`isDefEq`, default transparency, a heartbeat budget).
   3 heuristic   exact only under a renaming of constants that the investigator named (`--rename A=B`); reported
@@ -107,7 +108,7 @@ def report(ixs, named=(), renames=(), budget=200000, max_group=40, named_only=Fa
     by = {(r["a"], r["b"]): r for r in results}
     is_control = lambda n: n.startswith(CONTROL_PREFIXES)  # noqa: E731
     out = {"exact": [], "verified": [], "heuristic": [], "controls": [], "undecided": [], "missing": [], "named": []}
-    sig_only = 0
+    sig_only = stmt_only = 0
     exact_edges = {"statement": [], "definition": []}
     for p in pairs:
         r = by.get((p["a"], p["b"]))
@@ -133,8 +134,11 @@ def report(ixs, named=(), renames=(), budget=200000, max_group=40, named_only=Fa
             out["undecided"].append(row)
         elif v == "missing":
             out["missing"].append(row)
-        elif p["mode"] == "definition" and not p.get("named"):
-            sig_only += 1
+        elif not p.get("named"):
+            if p["mode"] == "definition":
+                sig_only += 1
+            else:
+                stmt_only += 1
     verified_groups = [{"declarations": c, "modules": sorted({ix.decls[n]["module"] for n in c})}
                        for c in _components([(p["a"], p["b"]) for p in out["verified"]])]
     groups = {m: [{"declarations": c, "modules": sorted({ix.decls[n]["module"] for n in c}),
@@ -148,7 +152,7 @@ def report(ixs, named=(), renames=(), budget=200000, max_group=40, named_only=Fa
                             "pairs": out["exact"]},
             "tier2_verified": out["verified"], "tier2_groups": verified_groups, "tier3_heuristic": out["heuristic"],
             "named_pairs": out["named"], "controls": out["controls"], "undecided": out["undecided"], "missing": out["missing"],
-            "same_signature_only_definitions": sig_only,
+            "same_signature_only_definitions": sig_only, "same_type_hash_only_statements": stmt_only,
             "limits": ["candidates are same-kind declarations whose compiled types hash alike, plus named pairs: "
                        "statements equal only up to unfolding, or reordered binders, are found only when named",
                        f"groups larger than {max_group} are not paired (listed under skipped_large_groups)",
@@ -183,6 +187,8 @@ def markdown(r):
     lines += ["", "## Controls (deliberate, excluded from the tiers above)", ""]
     lines += [f"- `{p['a']}` / `{p['b']}`: {p['verdict']}" for p in r["controls"]] or ["- none"]
     lines += ["", f"Definitions sharing only a signature: {r['same_signature_only_definitions']} pairs (not listed).",
+              f"Statements whose compiled types hash alike but differ: {r.get('same_type_hash_only_statements', 0)} "
+              "pairs (not listed).",
               f"Undecided: {len(r['undecided'])}. Missing: {len(r['missing'])}.", ""]
     big = r["candidates"].get("skipped_large_groups", [])
     lines += ["## Same-type groups too large to pair", ""]
