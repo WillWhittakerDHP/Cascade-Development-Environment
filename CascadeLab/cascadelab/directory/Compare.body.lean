@@ -1,9 +1,9 @@
 /-!
 CascadeLab candidate comparison, Mode A (Lab-owned; decision sheet B4, Dec 2026). `cascadelab.compare_candidate`
-prepends the imports (every library module of the foundation, `Audit`, and the candidate file's own imports) and the
-candidate file's body, then this file. It reads `$CASCADELAB_ORIG`, `$CASCADELAB_CAND`, optionally `$CASCADELAB_EQUIV`
-(a theorem of the candidate file relating the two), `$CASCADELAB_BUDGET` (heartbeats) and `$CASCADELAB_DOWN_LIMIT`,
-and writes one JSON object to `$CASCADELAB_OUT`.
+prepends the imports (every library module of the foundation, `Audit`, and the candidate file's own imports), the
+candidate file's body and the duplicate instrument's helpers (`CascadeLabDup`), then this file. Jobs come from
+`$CASCADELAB_JOBS` (`original`, `candidate`, optional `equiv`: a theorem of the candidate file relating the two);
+`$CASCADELAB_BUDGET` (heartbeats) and `$CASCADELAB_DOWN_LIMIT` apply to all.
 
 Mode A compiles the candidate ALONGSIDE the original; it substitutes nothing. Everything said about what would happen
 if the candidate replaced the original (downstream axioms, route independence) is a PREDICTION, labelled so; only a
@@ -73,7 +73,9 @@ def defeq? (a b : Expr) (budget : Nat) : TermElabM (Option Bool) := do
     (fun _ => return none)
 
 /-- Library declarations that use `root` (through their own auxiliaries), transitively, with their distance. -/
-def usersOf (env : Environment) (root : Name) : Std.HashMap Name Nat × Nat := Id.run do
+/-- Library declarations (non-auxiliary) and, for each library constant, the library declarations whose type or value
+refers to it (through their own auxiliaries). Built once per run. -/
+def revMap (env : Environment) : Std.HashMap Name (Array Name) × Nat := Id.run do
   let mut rev : Std.HashMap Name (Array Name) := {}
   let mut n := 0
   for (c, _) in env.constants.toList do
@@ -81,6 +83,10 @@ def usersOf (env : Environment) (root : Name) : Std.HashMap Name Nat × Nat := I
     n := n + 1
     for r in names (refsOf env c).1 do
       if isLib env r then rev := rev.insert r ((rev.getD r #[]).push c)
+  return (rev, n)
+
+/-- Library declarations that use `root`, transitively, with their distance. -/
+def usersOf (rev : Std.HashMap Name (Array Name)) (root : Name) : Std.HashMap Name Nat := Id.run do
   let mut dist : Std.HashMap Name Nat := {}
   let mut frontier : Array Name := #[root]
   let mut d := 0
@@ -93,23 +99,16 @@ def usersOf (env : Environment) (root : Name) : Std.HashMap Name Nat × Nat := I
           dist := dist.insert u d
           next := next.push u
     frontier := next
-  return (dist, n)
+  return dist
 
 end CascadeLabCompare
 
 open CascadeLabCompare in
-elab "#cascadelab_compare" : command => do
+def compareOne (rev : Std.HashMap Name (Array Name)) (scanned : Nat) (orig cand : Name) (equivS : String)
+    (budget downLimit : Nat) : CommandElabM Json := do
   let env ← getEnv
-  let getv (k : String) : IO String := return ((← IO.getEnv k).getD "")
-  let orig := (← getv "CASCADELAB_ORIG").toName
-  let cand := (← getv "CASCADELAB_CAND").toName
-  let equivS ← getv "CASCADELAB_EQUIV"
-  let budget := (← getv "CASCADELAB_BUDGET").toNat?.getD 400000
-  let downLimit := (← getv "CASCADELAB_DOWN_LIMIT").toNat?.getD 400
-  let outPath ← getv "CASCADELAB_OUT"
-  let emit (j : Json) : CommandElabM Unit := IO.FS.writeFile outPath (j.compress ++ "\n")
-  let some oc := env.find? orig | emit (Json.mkObj [("error", jstr s!"original {orig} not found")])
-  let some cc := env.find? cand | emit (Json.mkObj [("error", jstr s!"candidate {cand} not found")])
+  let some oc := env.find? orig | return Json.mkObj [("error", jstr s!"original {orig} not found")]
+  let some cc := env.find? cand | return Json.mkObj [("error", jstr s!"candidate {cand} not found")]
   let us := oc.levelParams.map Level.param
   let sameLevels := oc.levelParams.length == cc.levelParams.length
   let oT := oc.instantiateTypeLevelParams us
@@ -171,7 +170,7 @@ elab "#cascadelab_compare" : command => do
     let hits := if Audit.genericTheorems.contains t then thms.filter (fun b => b != orig && cReach.contains b) else hits
     indep := indep.push (Json.mkObj [("theorem", jstr t.toString), ("would_reach", jn hits)])
   -- downstream: library declarations using the original, with their axioms (predicted effect of the added ones)
-  let (users, scanned) := usersOf env orig
+  let users := usersOf rev orig
   let sorted := (users.toList.map id).mergeSort fun a b => a.2 < b.2 || (a.2 == b.2 && a.1.toString < b.1.toString)
   let mut down : Array Json := #[]
   let mut newly : Std.HashMap Name Nat := {}
@@ -192,7 +191,7 @@ elab "#cascadelab_compare" : command => do
   -- `@[csimp]` replacements of or by the original (Cascade's audit reads the same extension)
   let csimp := ((Compiler.CSimp.ext.getState env).map.toList.filter fun e =>
       e.2.fromDeclName == orig || e.2.toDeclName == orig).map (·.2.thmName)
-  emit <| Json.mkObj [
+  return Json.mkObj [
     ("original", Json.mkObj [("name", jstr orig.toString), ("kind", jstr (kindOf oc)), ("module", modOf orig),
       ("universe_params", toJson (oc.levelParams.map Name.toString))]),
     ("candidate", Json.mkObj [("name", jstr cand.toString), ("kind", jstr (kindOf cc)),
@@ -209,3 +208,19 @@ elab "#cascadelab_compare" : command => do
       ("listed", toJson down.size), ("declarations", toJson down),
       ("would_newly_gain", toJson ((newly.toList.map fun (a, k) => Json.mkObj [("axiom", jstr a.toString), ("declarations", toJson k)])))]),
     ("compiler", compiler), ("csimp_lemmas_mentioning_original", jn csimp)]
+
+open CascadeLabCompare in
+/-- Reads `$CASCADELAB_JOBS` (one JSON object per line: `original`, `candidate`, optional `equiv`) and writes one JSON
+object per job to `$CASCADELAB_OUT`, in order. The reverse-reference map is built once. -/
+elab "#cascadelab_compare" : command => do
+  let getv (k : String) : IO String := return ((← IO.getEnv k).getD "")
+  let budget := (← getv "CASCADELAB_BUDGET").toNat?.getD 400000
+  let downLimit := (← getv "CASCADELAB_DOWN_LIMIT").toNat?.getD 400
+  let (rev, scanned) := revMap (← getEnv)
+  let h ← IO.FS.Handle.mk (← getv "CASCADELAB_OUT") IO.FS.Mode.write
+  for line in (← IO.FS.lines (← getv "CASCADELAB_JOBS")) do
+    if line.all Char.isWhitespace then continue
+    let j ← IO.ofExcept (Json.parse line)
+    let g (k : String) : String := (j.getObjValAs? String k).toOption.getD ""
+    h.putStrLn (← compareOne rev scanned (g "original").toName (g "candidate").toName (g "equiv") budget downLimit).compress
+  h.flush

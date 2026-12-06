@@ -1,0 +1,24 @@
+{
+  "_about": "dir compare (Mode A, decision sheet B4) on Cascade 1.0.1, candidates in CascadeLab/examples/compare/Candidates.lean. Full answers on the mechanical fields; predicted fields are checked for their label and content. Case 3 is the adverse control (a candidate that would break Cascade's route independence); case 5 is a missing original.",
+  "file": "CascadeLab/examples/compare/Candidates.lean",
+  "cases": [
+    {"original": "Cascade.Alternatives.has_join", "candidate": "CascadeLabCompareExample.has_join_alt", "equiv": null,
+     "expect": {"status": "compared", "class": "identical", "axioms_added": [], "axioms_removed": [],
+                "refs_added": ["Cascade.Poss.has_join"], "positions": {"Cascade.Poss.has_join": ["importable"]},
+                "would_violate": [], "obligations": false}},
+    {"original": "Inquiry.lawsBelow", "candidate": "CascadeLabCompareExample.lawsBelowAlt", "equiv": "CascadeLabCompareExample.lawsBelow_eq_alt",
+     "expect": {"status": "compared", "class": "proved", "axioms_added": [], "axioms_removed": [],
+                "refs_added": ["Cascade.Reference.callsBelow"], "positions": {"Cascade.Reference.callsBelow": ["available"]},
+                "would_violate": [], "obligations": true}},
+    {"original": "Cascade.DescriptionCount.intervalCounts_exact", "candidate": "CascadeLabCompareExample.intervalCounts_exact_via_family", "equiv": null,
+     "expect": {"status": "compared", "class": "identical", "axioms_added": [], "axioms_removed": [],
+                "would_violate": [{"theorem": "Cascade.DescriptionCount.intervalCounts_exact", "would_reach": ["Cascade.DescriptionCount.familyCounts_exact"]}],
+                "positions": {"Cascade.DescriptionCount.familyCounts_exact": ["available", "later-in-module"]}, "obligations": false}},
+    {"original": "Cascade.Alternatives.has_join", "candidate": "CascadeLabCompareExample.has_join_classical", "equiv": null,
+     "expect": {"status": "compared", "class": "identical", "axioms_added": ["Classical.choice", "Quot.sound", "propext"],
+                "axioms_removed": [], "refs_added": ["Classical.em", "Not", "Or", "True"], "positions": {},
+                "would_violate": [], "obligations": false}},
+    {"original": "Cascade.noSuchDeclaration", "candidate": "CascadeLabCompareExample.has_join_alt", "equiv": null,
+     "expect": {"status": "original Cascade.noSuchDeclaration is not a declaration of 1.0.1"}}
+  ]
+}

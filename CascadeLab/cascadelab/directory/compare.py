@@ -75,11 +75,16 @@ def _messages(out, limit=20):
 
 
 def compare(original, file, candidate, ixs, equiv=None, budget=400000, downstream_limit=400, timeout=1800):
+    """One original against one candidate of `file`."""
+    return compare_many([(original, candidate, equiv)], file, ixs, budget, downstream_limit, timeout)[0]
+
+
+def compare_many(jobs, file, ixs, budget=400000, downstream_limit=400, timeout=1800):
+    """Several (original, candidate, equiv) comparisons against one candidate file, in one Lean run (the imports and
+    the reverse-reference map are paid once). Returns one report per job, in order."""
     ix = next((j for j in ixs if j.native), None)
     if ix is None:
         raise SystemExit("compare needs the foundation's own (native) index")
-    if original not in ix.decls:
-        return {"status": "not found", "why": f"{original} is not a declaration of {ix.id}"}
     if budget < 1:
         raise SystemExit("--budget must be at least 1 (Lean reads 0 heartbeats as no limit)")
     src = Path(file).read_text()
@@ -87,12 +92,17 @@ def compare(original, file, candidate, ixs, equiv=None, budget=400000, downstrea
     lean_dir = env.n_root() / "NATIVE" / "LEAN"
     lp = build.lean_path(env.server_build() or lean_dir)
     meta = json.loads((ix.dir / "META.json").read_text())
-    report = {"mode": "A (standalone: the candidate is compiled alongside the original; nothing is substituted)",
-              "foundation": foundation.current()["id"], "assembly": ix.id, "source": meta.get("source"),
-              "compiler": meta.get("compiler"), "build": env.server_build() and str(env.server_build()),
-              "candidate_file": {"path": str(file), "sha256": hashlib.sha256(src.encode()).hexdigest(),
-                                 "imports": cand_imports},
-              "note": NOTE}
+    base = {"mode": "A (standalone: the candidate is compiled alongside the original; nothing is substituted)",
+            "foundation": foundation.current()["id"], "assembly": ix.id, "source": meta.get("source"),
+            "compiler": meta.get("compiler"), "build": env.server_build() and str(env.server_build()),
+            "candidate_file": {"path": str(file), "sha256": hashlib.sha256(src.encode()).hexdigest(),
+                               "imports": cand_imports},
+            "note": NOTE}
+    reports = [dict(base, original={"name": o}, candidate={"name": c}) for o, c, _ in jobs]
+    live = [i for i, (o, _, _) in enumerate(jobs) if o in ix.decls]
+    for i, (o, _, _) in enumerate(jobs):
+        if o not in ix.decls:
+            reports[i]["status"] = f"original {o} is not a declaration of {ix.id}"
     with tempfile.TemporaryDirectory(prefix="cascadelab-compare-") as td:
         td = Path(td)
         # 1. the candidate file on its own: elaboration and admission
@@ -100,35 +110,46 @@ def compare(original, file, candidate, ixs, equiv=None, budget=400000, downstrea
         f1.write_text(src)
         rc, out = _lean(f1, td, lp, timeout=timeout)
         msgs, n = _messages(out)
-        report["elaboration"] = {"ok": rc == 0, "exit": rc, "messages": msgs, "message_count": n,
-                                 "sorry": "declaration uses 'sorry'" in out}
-        if rc != 0:
-            report["status"] = "candidate does not elaborate"
-            return report
-        # 2. the comparison, in an environment with every library module, Audit and the candidate
+        elab = {"ok": rc == 0, "exit": rc, "messages": msgs, "message_count": n,
+                "sorry": "declaration uses 'sorry'" in out}
+        for r in reports:
+            r["elaboration"] = elab
+        if rc != 0 or not live:
+            for i in live:
+                reports[i]["status"] = "candidate does not elaborate"
+            return reports
+        # 2. the comparisons, in an environment with every library module, Audit and the candidate
         mods = [m for m, v in ix.modules.items() if v.get("compiled", True) and m not in build.EXE_ROOTS_EXCLUDED]
         imports = list(dict.fromkeys(mods + ["Audit"] + cand_imports + ["Lean"]))
-        f2 = td / "CascadeLabCompare.lean"
         dup = DUP_BODY.read_text()
         dup = dup[:dup.index("end CascadeLabDup")] + "end CascadeLabDup\n"      # its helpers, not its command
+        f2 = td / "CascadeLabCompare.lean"
         f2.write_text("".join(f"import {m}\n" for m in imports) + cand_body + "\nopen Lean Meta Elab Command\n"
-                      + dup + "\n" + BODY.read_text()
-                      + "\n#cascadelab_compare\n")
-        outp = td / "out.json"
-        rc2, out2 = _lean(f2, td, lp, {"CASCADELAB_ORIG": original, "CASCADELAB_CAND": candidate,
-                                       "CASCADELAB_EQUIV": equiv or "", "CASCADELAB_BUDGET": str(budget),
+                      + dup + "\n" + BODY.read_text() + "\n#cascadelab_compare\n")
+        (td / "jobs.jsonl").write_text("".join(json.dumps({"original": jobs[i][0], "candidate": jobs[i][1],
+                                                           "equiv": jobs[i][2] or ""}) + "\n" for i in live))
+        outp = td / "out.jsonl"
+        rc2, out2 = _lean(f2, td, lp, {"CASCADELAB_JOBS": str(td / "jobs.jsonl"), "CASCADELAB_BUDGET": str(budget),
                                        "CASCADELAB_DOWN_LIMIT": str(downstream_limit), "CASCADELAB_OUT": str(outp)},
                           timeout=timeout)
-        if rc2 != 0 or not outp.exists():
+        got = [json.loads(x) for x in outp.read_text().splitlines() if x.strip()] if outp.exists() else []
+        if rc2 != 0 or len(got) != len(live):
             msgs2, n2 = _messages(out2)
-            report["status"] = "comparison did not run"
-            report["comparison_error"] = {"exit": rc2, "messages": msgs2 or out2.splitlines()[-10:],
-                                          "message_count": n2}
-            return report
-        r = json.loads(outp.read_text())
+            for i in live:
+                reports[i]["status"] = "comparison did not run"
+                reports[i]["comparison_error"] = {"exit": rc2, "messages": msgs2 or out2.splitlines()[-10:],
+                                                  "message_count": n2}
+            return reports
+    for i, r in zip(live, got):
+        _assemble(reports[i], r, ix, ixs)
+    return reports
+
+
+def _assemble(report, r, ix, ixs):
     if "error" in r:
         report["status"] = r["error"]
-        return report
+        return
+    original = r["original"]["name"]
     report.update({k: r[k] for k in ("original", "candidate", "relationship")})
     ax = r["axioms"]
     report["admission"] = {"axioms": ax["candidate"], "sorry": "sorryAx" in ax["candidate"],
@@ -179,7 +200,6 @@ def compare(original, file, candidate, ixs, equiv=None, budget=400000, downstrea
                       {"obligation": "cost lemmas that mention the original",
                        "mode_a": {"heuristic": "downstream declarations named or placed under Cost", "found": cost}}]}
     report["status"] = "compared"
-    return report
 
 
 def markdown(r):
@@ -211,6 +231,9 @@ def markdown(r):
     L.append(f"- Downstream: {d['users']} library declarations use the original" + (f" ({d['listed']} listed)" if d["truncated"] else ""))
     for g in d["would_newly_gain"]:
         L.append(f"  - would newly gain `{g['axiom']}`: {g['declarations']} declarations (the rest already have it)")
+    if r["axiom_delta"]["added"] and not d["would_newly_gain"]:
+        L.append(f"  - no listed downstream declaration would newly gain an added axiom: each already has "
+                 f"{', '.join(r['axiom_delta']['added'])}")
     if "obligations" in r:
         L += ["", "## Obligations for a definition (interchangeability not established in Mode A)", ""]
         L += [f"- {x['obligation']}: {json.dumps(x['mode_a']) if not isinstance(x['mode_a'], str) else x['mode_a']}"
