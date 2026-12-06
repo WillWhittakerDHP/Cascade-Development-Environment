@@ -64,8 +64,11 @@ def candidates(ix, max_group=40):
     return pairs, {"groups": sum(1 for g in groups.values() if len(g) > 1), "skipped_large_groups": skipped}
 
 
-def decide(pairs, ix, budget=200000, timeout=3600):
-    """Run the Lean checker on the pairs against the compiled build of the index's foundation."""
+def decide(pairs, ix, budget=200000, timeout=3600, extra_source=""):
+    """Run the Lean checker on the pairs against the compiled build of the index's foundation. `extra_source` is Lean
+    placed before the checker (the tests use it for declarations built to exhaust the budget)."""
+    if budget < 1:
+        raise SystemExit("--budget must be at least 1 (Lean reads 0 heartbeats as no limit)")
     lean_dir = env.n_root() / "NATIVE" / "LEAN"
     compiled = env.server_build() or lean_dir
     lp = build.lean_path(compiled)
@@ -74,7 +77,7 @@ def decide(pairs, ix, budget=200000, timeout=3600):
         td = Path(td)
         (td / "pairs.jsonl").write_text("".join(json.dumps(p) + "\n" for p in pairs))
         f = td / "CascadeLabDuplicates.lean"
-        f.write_text("".join(f"import {m}\n" for m in mods) + "import Lean\n" + BODY.read_text())
+        f.write_text("".join(f"import {m}\n" for m in mods) + "import Lean\n" + extra_source + "\n" + BODY.read_text())
         build.run_lean(f, td, lp, {"CASCADELAB_PAIRS": str(td / "pairs.jsonl"), "CASCADELAB_OUT": str(td / "out.jsonl"),
                                    "CASCADELAB_BUDGET": str(budget)}, timeout=timeout)
         return [json.loads(x) for x in (td / "out.jsonl").read_text().splitlines() if x.strip()]

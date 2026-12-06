@@ -1008,6 +1008,34 @@ class DirPositionDuplicates(unittest.TestCase):
         self.assertEqual([[p["a"], p["b"]] for p in r["missing"]], t["missing"])
         self.assertEqual(r["tier3_heuristic"], [])                     # the named renaming made nothing equal
 
+    @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+    @unittest.skipUnless(FID == "1.0.1", BOUND_101)
+    def test_duplicates_named_renaming_is_tier_3_on_1_0_1(self):
+        """Tier 3's positive path: the law-supply lemma of the atom-supplier semantics and its Inquiry counterpart
+        are the same statement once InputA, its candOf and addCandidate are named as Input's."""
+        from cascadelab.directory import duplicates as dup, query as q
+        a, b = "Cascade.Reference.InputA.candOf_addCandidate_sup", "Inquiry.candOf_addCandidate_sup"
+        ren = ["Cascade.Reference.InputA=Cascade.Input", "Cascade.Reference.InputA.candOf=Cascade.Input.candOf",
+               "Cascade.Reference.InputA.addCandidate=Inquiry.addCandidate"]
+        ixs = q.open_indexes(None, False)
+        r = dup.report(ixs, [(a, b)], ren, named_only=True)
+        self.assertEqual([(p["a"], p["b"], p["verdict"]) for p in r["named_pairs"]], [(a, b, "renamed")])
+        self.assertEqual(r["tier3_heuristic"][0]["renaming"], [x.split("=") for x in ren])
+        r2 = dup.report(ixs, [(a, b)], ren[:2], named_only=True)                         # one renaming short
+        self.assertEqual(r2["named_pairs"][0]["verdict"], "different")
+
+    @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+    def test_duplicates_exhausted_budget_is_undecided_not_a_crash(self):
+        """Running out of heartbeats is a runtime exception that `try` re-throws (archivist review of 1.10.0)."""
+        from cascadelab.directory import duplicates as dup, query as q
+        ix = dup._native(q.open_indexes(None, False))
+        src = ("def labBudgetA : Nat := (List.replicate 20000 0).length\n"
+               "def labBudgetB : Nat := 19999\n")
+        pair = {"a": "labBudgetA", "b": "labBudgetB", "mode": "definition"}
+        self.assertEqual(dup.decide([pair], ix, budget=1, extra_source=src)[0]["verdict"], "undecided")
+        with self.assertRaises(SystemExit):
+            dup.decide([pair], ix, budget=0, extra_source=src)
+
 
 class Observability(unittest.TestCase):
     """CascadeLab 1.6.0 (CE-02 step 4): B3-A06's exact observability machinery as a Lab instrument."""

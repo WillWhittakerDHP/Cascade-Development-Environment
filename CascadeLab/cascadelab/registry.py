@@ -338,7 +338,7 @@ CAPABILITIES = [
      "trust": "Each pair is decided in Lean against the compiled build, never by hash: exact = alpha-equal after renaming every constant under each declaration's own name (its auxiliaries and namespace members), each checked recursively; verified = `isDefEq` within a heartbeat budget; heuristic = exact only under a renaming the investigator named, reported apart. Tiers are never merged, `undecided` is not `different`, and the Audit controls are reported apart. A duplicate is a lead for mathematical judgment, not a recommendation.",
      "cites": {"modules": [], "declarations": []},
      "research": ["2026-12-06-lawsbelow-equals-callsbelow", "2026-12-06-core-and-atom-semantics-parallel-metatheory"],
-     "tests": ["DirPositionDuplicates.test_duplicates_tiers_and_markdown_without_lean", "DirPositionDuplicates.test_duplicates_full_answer_on_named_pairs_1_0_1"],
+     "tests": ["DirPositionDuplicates.test_duplicates_tiers_and_markdown_without_lean", "DirPositionDuplicates.test_duplicates_full_answer_on_named_pairs_1_0_1", "DirPositionDuplicates.test_duplicates_named_renaming_is_tier_3_on_1_0_1", "DirPositionDuplicates.test_duplicates_exhausted_budget_is_undecided_not_a_crash"],
      "files": ["cascadelab/directory/duplicates.py", "cascadelab/directory/Duplicates.body.lean", "tests/fixtures/dir_b2_b3/duplicates_named_1.0.1.expected.json"],
      "purpose": "audit", "name": "Structural duplicates in three tiers (B3)",
      "entry": "cascadelab dir duplicates [--pair A B]... [--rename A=B]... [--named-only] [--budget H] [--max-group N] [--markdown]",
