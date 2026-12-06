@@ -192,7 +192,7 @@ CAPABILITIES = [
      "trust": "Runs the foundation's own README checks and requires its controls to fail, judged by exit status only; a smoke run, not the qualified closeout rerun.",
      "cites": {"modules": ["README.md"], "declarations": []},
      "research": ["2026-12-01-n-f1-pycache-manifest"],
-     "tests": [], "files": ["cascadelab/nchecks.py"],
+     "tests": ["NChecksLists"], "files": ["cascadelab/nchecks.py"],
      "purpose": "audit", "name": "N README checks (Lab smoke, not closeout)", "entry": "python3 -c 'from cascadelab import nchecks; nchecks.run_all()'",
      "example": None, "expect": None, "needs": "lean", "inputs": "built scratch N", "outputs": "per check exit/time; controls must fail",
      "versions": N, "independent": "-", "bound": "~10 min", "lean_boundary": "elaboration of N tests/controls",

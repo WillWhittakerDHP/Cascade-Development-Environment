@@ -1,4 +1,4 @@
-# CascadeLab 1.7.2 — start here
+# CascadeLab 1.7.3 — start here
 
 Research instruments over an **exact Cascade foundation**: in the repository, the adopted Books I–II source
 recorded in `../VERSIONS.json` (its `cascade.active_release`; `bin/cascadelab status` names it); `bin/cascadelab --foundation N ...` selects original N for

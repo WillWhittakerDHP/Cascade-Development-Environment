@@ -903,6 +903,32 @@ class Observability(unittest.TestCase):
                 self.assertEqual(rc, 4, (bad, out))
 
 
+class NChecksLists(unittest.TestCase):
+    """1.7.3: nchecks takes its tests and controls from the foundation's README (CE-02 contract review found 1.0.1's
+    README had gained a test and six controls that the hard-coded N lists skipped)."""
+    README = ("lake env lean tests/A.lean        # a\nlake env lean tests/B.lean\n"
+              "for c in X Y \\\n         Z; do\n  ! lake env lean controls/$c.lean   # must fail\ndone\n")
+
+    def test_lists_follow_the_readme_and_refuse_when_absent(self):
+        from cascadelab import nchecks
+        with tempfile.TemporaryDirectory() as td:
+            (Path(td) / "NATIVE").mkdir()
+            (Path(td) / "NATIVE" / "README.md").write_text(self.README)
+            t, c = nchecks.readme_checks(td)
+            self.assertEqual(t, ["tests/A.lean", "tests/B.lean"] + nchecks.LAB_EXTRA_TESTS)
+            self.assertEqual(c, ["X", "Y", "Z"])
+            (Path(td) / "NATIVE" / "README.md").write_text("no checks here\n")
+            with self.assertRaises(ValueError):
+                nchecks.readme_checks(td)
+        if (env.n_root() / "NATIVE" / "README.md").is_file():               # the selected foundation's own README
+            t, c = nchecks.readme_checks()
+            self.assertIn("tests/CaseBank.lean", t)
+            self.assertIn("ConflictingIdentifier", c)
+            if FID == "1.0.1":
+                self.assertIn("tests/CtorIdxGenuine.lean", t)
+                self.assertEqual(len([x for x in c if x.startswith("CtorIdx")]), 6)
+
+
 class ContractReview(unittest.TestCase):
     """CascadeLab 1.7.0 (CE-02 step 6): a release move with a changed cited module or declaration flags exactly the
     instruments that cite it; a passing self-test never clears the flag; freshness shows both properties apart."""

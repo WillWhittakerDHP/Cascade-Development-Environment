@@ -1,5 +1,15 @@
 # CascadeLab changes
 
+## 1.7.3 — `nchecks` follows the foundation's README (2026-12-05; CE-02, found by contract review)
+
+The first real contract review (1.0.0 → 1.0.1) flagged `nchecks` because `NATIVE/README.md` changed. The change
+mattered: 1.0.1's README added `tests/CtorIdxGenuine.lean` and six `controls/CtorIdx*.lean` (Lean's generated
+constructor-index pairs and their lookalikes), and `nchecks` ran a list hard-coded from original N, so it silently
+skipped all seven. It now reads the test files and the control loop from the selected foundation's README, refuses
+if it can't find them, and keeps `tests/DocExamples.lean` as an explicit Lab addition. On N and N-r2 the lists are
+unchanged. Recorded as `contract-updated` in `contracts/1.0.0+lean4.35.0__1.0.1+lean4.36.0.json`. Test:
+`NChecksLists`.
+
 ## 1.7.2 — the archivist's custodial repairs to `observability` (2026-12-05; commission CE-02 step 4)
 
 Index only, from the archivist's promotion review (CE-02 return `001-archivist-1-ce02-archivist-instruments-001`):
