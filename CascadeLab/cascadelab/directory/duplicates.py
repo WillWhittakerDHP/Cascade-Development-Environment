@@ -101,7 +101,7 @@ def report(ixs, named=(), renames=(), budget=200000, max_group=40):
     results = decide(pairs, ix, budget)
     by = {(r["a"], r["b"]): r for r in results}
     is_control = lambda n: n.startswith(CONTROL_PREFIXES)  # noqa: E731
-    out = {"exact": [], "verified": [], "heuristic": [], "controls": [], "undecided": [], "missing": []}
+    out = {"exact": [], "verified": [], "heuristic": [], "controls": [], "undecided": [], "missing": [], "named": []}
     sig_only = 0
     exact_edges = {"statement": [], "definition": []}
     for p in pairs:
@@ -112,6 +112,9 @@ def report(ixs, named=(), renames=(), budget=200000, max_group=40):
         v = r["verdict"]
         row = {"a": p["a"], "b": p["b"], "mode": p["mode"], **({"same_proof": r["same_proof"]} if p["mode"] == "statement" else {}),
                **({"named": True} if p.get("named") else {})}
+        if p.get("named"):   # every named pair is reported with its verdict, `different` included
+            out["named"].append({**row, "verdict": v, **({"renaming": r["renamed"]} if r.get("renamed") else {}),
+                                 **({"rename_tried": p["rename"]} if p.get("rename") else {})})
         if is_control(p["a"]) or is_control(p["b"]):
             out["controls"].append({**row, "verdict": v})
         elif v == "exact":
@@ -137,7 +140,7 @@ def report(ixs, named=(), renames=(), budget=200000, max_group=40):
             "tier1_exact": {"statement_groups": groups["statement"], "definition_groups": groups["definition"],
                             "pairs": out["exact"]},
             "tier2_verified": out["verified"], "tier3_heuristic": out["heuristic"],
-            "controls": out["controls"], "undecided": out["undecided"], "missing": out["missing"],
+            "named_pairs": out["named"], "controls": out["controls"], "undecided": out["undecided"], "missing": out["missing"],
             "same_signature_only_definitions": sig_only,
             "limits": ["candidates are same-kind declarations whose compiled types hash alike, plus named pairs: "
                        "statements equal only up to unfolding, or reordered binders, are found only when named",
@@ -164,6 +167,10 @@ def markdown(r):
     lines += [f"- `{p['a']}` ≡ `{p['b']}` ({p['mode']})" for p in r["tier2_verified"]] or ["- none"]
     lines += ["", "## Tier 3: heuristic (named renamings only)", ""]
     lines += [f"- `{p['a']}` ~ `{p['b']}` under {p['renaming']}" for p in r["tier3_heuristic"]] or ["- none named"]
+    lines += ["", "## Named pairs (every verdict)", ""]
+    lines += [f"- `{p['a']}` / `{p['b']}` ({p['mode']}): {p['verdict']}"
+              + (f"; renaming tried: {', '.join('='.join(x) for x in p['rename_tried'])}" if p.get("rename_tried") else "")
+              for p in r.get("named_pairs", [])] or ["- none named"]
     lines += ["", "## Controls (deliberate, excluded from the tiers above)", ""]
     lines += [f"- `{p['a']}` / `{p['b']}`: {p['verdict']}" for p in r["controls"]] or ["- none"]
     lines += ["", f"Definitions sharing only a signature: {r['same_signature_only_definitions']} pairs (not listed).",
