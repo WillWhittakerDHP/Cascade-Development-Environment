@@ -86,8 +86,8 @@ def prepare(project, work):
     """The build's own library modules, exactly as compiled (the executables' Main/Docs and bench define `main` and
     are excluded, as in the declaration index above), imported ahead of DeclTrace's body; and their roots."""
     lib, work = Path(project) / ".lake" / "build" / "lib" / "lean", Path(work)
-    mods = sorted(".".join(p.relative_to(lib).with_suffix("").parts) for p in lib.rglob("*.olean")
-                  if p.relative_to(lib).parts[0] not in ("Main", "Docs", "bench"))
+    rels = [p.relative_to(lib).with_suffix("") for p in lib.rglob("*.olean")]
+    mods = sorted(".".join(r.parts) for r in rels if r.parts[0] not in ("Main", "Docs", "bench"))
     if not mods:
         raise SystemExit(f"no compiled modules under {lib}")
     (work / "Trace.lean").write_text("".join(f"import {m}\n" for m in mods) + "import Lean\n" +
