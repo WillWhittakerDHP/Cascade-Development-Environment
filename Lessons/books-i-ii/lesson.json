@@ -3,11 +3,11 @@
  "title": "Cascade Books I and II: an interactive lesson",
  "path": "/",
  "teaches": {
-  "foundation": "N",
-  "label": "Version N",
+  "foundation": "1.0.1",
+  "label": "Cascade 1.0.1",
   "books": {
    "Book I": "d36e3e5c",
-   "Book II": "670edf8d"
+   "Book II": "cceb9088"
   }
  },
  "engine": [
