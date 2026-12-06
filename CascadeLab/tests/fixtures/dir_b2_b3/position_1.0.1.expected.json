@@ -1,0 +1,84 @@
+{
+ "_about": "dir position on Cascade 1.0.1 (decision sheet B2). Full answers: every field but `note`. The first case is Run C's law-supply question; the second is the adverse control (a cycle, rule R6); the third and fourth are declaration-level facts.",
+ "cases": [
+  {
+   "target": "Organization.Atoms.admissible_iff",
+   "from": "Inquiry.Revision",
+   "at": null,
+   "expect": {
+    "assembly": "1.0.1",
+    "target_module": "Organization.Atoms",
+    "target_layer": "theory",
+    "from_layer": "technical",
+    "status": [
+     "importable"
+    ],
+    "facts": [],
+    "if_imported": {
+     "checked": true,
+     "rules_broken": [],
+     "already_broken": [],
+     "violations_total": {
+      "before": 0,
+      "after": 0
+     },
+     "truncated": false,
+     "book_moves": []
+    },
+    "target_book_tag": null,
+    "from_book_tag": null
+   }
+  },
+  {
+   "target": "Cascade.Standin.witnessSpecBy_join",
+   "from": "Cascade.Standin.Presence",
+   "at": null,
+   "expect": {
+    "assembly": "1.0.1",
+    "target_module": "Cascade.Standin.Candidates",
+    "target_layer": "technical",
+    "from_layer": "technical",
+    "status": [
+     "downstream",
+     "circular",
+     "boundary"
+    ],
+    "facts": [
+     "Cascade.Standin.Candidates imports Cascade.Standin.Presence (transitively); importing it from Cascade.Standin.Presence would close a cycle"
+    ],
+    "if_imported": {
+     "checked": true,
+     "rules_broken": [
+      "R6 cycle through Cascade.Standin.Candidates -> Cascade.Standin.Presence"
+     ],
+     "already_broken": [],
+     "violations_total": {
+      "before": 0,
+      "after": 1
+     },
+     "truncated": false,
+     "book_moves": []
+    },
+    "target_book_tag": null,
+    "from_book_tag": null
+   }
+  },
+  {
+   "target": "Cascade.DescriptionCount.choice_count_interval",
+   "from": "Cascade.DescriptionCount",
+   "at": "Cascade.DescriptionCount.cntR_mono",
+   "expect_status": [
+    "available",
+    "later-in-module"
+   ]
+  },
+  {
+   "target": "Cascade.DescriptionCount.cntR_mono",
+   "from": "Cascade.DescriptionCount",
+   "at": "Cascade.DescriptionCount.choice_count_interval",
+   "expect_status": [
+    "available"
+   ]
+  }
+ ]
+}

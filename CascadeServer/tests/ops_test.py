@@ -163,6 +163,13 @@ r3 = tc.post("/oauth/token", data={"grant_type": "refresh_token", "refresh_token
                                    "client_id": cl["client_id"]}).json()
 check("ops" not in r3["scope"].split(), "a refresh that asks for fewer scopes narrows the grant (RFC 6749 6)", r3)
 
+# ---- release (Owner, 6 Dec 2026): like ops, added only by a server-made code, never offered by the page
+page, t7 = connect(O.new_connect_code(5, release=True), asked=("inspect", "lean", "release"))
+check('value="release"' not in page, "the approval page never offers release, even when a client asks for it")
+check("release" in t7["scope"].split() and "ops" not in t7["scope"].split(), "a --release code adds release only", t7)
+_, t8 = connect(O.new_connect_code(5), asked=("inspect", "lean", "release"))
+check("release" not in t8["scope"].split(), "an ordinary code never grants release", t8)
+
 # ---- ops_connect_code: a connect code over the gateway, no SSH; ops only if asked; never owner
 A.PRINCIPAL.set(C.Principal("t1", "oauth:Claude", ["inspect", "lean"]))
 try:
@@ -180,6 +187,10 @@ cc2 = asyncio.run(call("ops_connect_code", ops=True))
 _, t6 = connect(cc2["code"])
 check("ops" in t6["scope"].split() and not C.authenticate("Bearer " + t6["access_token"]).owner,
       "ops=true adds ops, still never owner", t6)
+cc3 = asyncio.run(call("ops_connect_code", release=True))
+_, t9 = connect(cc3["code"], asked=("inspect", "lean"))
+check(cc3["release"] is True and "release" in t9["scope"].split() and "ops" not in t9["scope"].split(),
+      "ops_connect_code release=true adds release, not ops", t9)
 try:
     connect(cc2["code"]); check(False, "a code is single use")
 except Exception:
