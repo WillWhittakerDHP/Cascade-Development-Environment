@@ -1,5 +1,69 @@
 # CascadeLab changes
 
+## 1.10.0 — `dir position` and `dir duplicates` (2026-12-06; deductive-analysis decision sheet B2 and B3, issue #236)
+
+- **New instrument `dir position NAME --from MODULE [--at DECL]`** (B2). It reports where a declaration of the
+  selected foundation stands relative to the place it would be used:
+  - statuses: `available`, `importable`, `downstream` and `circular`, `boundary`, `private`, `later-in-module`;
+  - the facts behind each status;
+  - what an added import would do: which of Cascade's import rules it would newly break, and which modules would
+    move between Book I, Book II and combined.
+
+  The rules are not re-implemented: the foundation's own `scripts/check_imports.py` and `scripts/book_partition.py`
+  run on the compiled import graph with the extra edge, against a cached baseline. Nothing is suppressed, and every
+  status is reported as an implication to weigh, not a prohibition. `dir find TERM --from MODULE` adds the same
+  annotation to each hit.
+- **New instrument `dir duplicates`** (B3). Same-kind declarations whose compiled types hash alike, plus any pairs
+  named with `--pair`, are each decided in Lean (`Duplicates.body.lean`), never by hash:
+  - **tier 1 exact:** alpha-equal after the declarations' own names and own auxiliaries are renamed (statements,
+    with `same_proof`; definitions: signature and body);
+  - **tier 2 verified:** `isDefEq` within a heartbeat budget;
+  - **tier 3 heuristic:** only under a renaming named with `--rename`.
+
+  Tiers are never merged, and the Audit controls are reported apart. Every named pair is reported with its verdict,
+  `different` included. Groups larger than `--max-group` are listed, not paired. `--named-only` skips the candidate
+  search, and `--markdown` prints the report. Exit 2 when a named declaration is missing. A Prop-valued `opaque` is
+  compared by statement, as a theorem is.
+- **Tests** (`DirPositionDuplicates`, 7 tests, 24 s on the server):
+  - without Lean:
+    - statuses on a made-up import graph, with the rule scripts replaced, including a failing script reported as
+      unchecked;
+    - tiers, groups, large-group listing and Markdown on made-up reports;
+  - with Lean, bound to 1.0.1:
+    - a full answer for position: Run C's law-supply question (`Organization.Atoms.admissible_iff` from
+      `Inquiry.Revision`: importable, no rule broken, no book move); the adverse control (`witnessSpecBy_join` from
+      `Cascade.Standin.Presence`: downstream, circular, R6 named); and two declaration-order cases;
+    - a full answer for duplicates on seven named pairs: exact with identical proofs; an exact definition; a defeq
+      pair; the fsem/fsemA pair under its renaming (different); a related-but-different adverse pair; the Audit
+      control (exact statements, different proofs); and a missing name;
+    - tier 3's positive path: `InputA.candOf_addCandidate_sup` and `Inquiry.candOf_addCandidate_sup` are `renamed`
+      under the three renamings that identify `InputA` with `Input`, and `different` with one renaming short;
+  - with Lean: an exhausted budget gives `undecided`, not a crash, and `--budget 0` is refused (Lean reads 0 as no
+    limit).
+- **Archivist promotion review (PROCEDURE §3a): promoted**, with these changes made before merge:
+  - **Exhausted budget.** `defeq` uses `tryCatchRuntimeEx`: `try` re-throws runtime exceptions, so an exhausted
+    budget had aborted the whole run. The old form was confirmed to crash in the 1.0.1 build.
+  - **Failed rule scripts.** A rule script that fails, or classifies no module, makes the question `checked: false`
+    ("unchecked, not passed") for the baseline and the modified graph alike. Before, it could read as a pass or put
+    the crash under `rules_broken`.
+  - **Violation counts.** `check_imports.py` lists at most 200 violations, so position reports `violations_total`
+    before and after, and `truncated`.
+  - **Book tags.** `target_book` and `from_book` are renamed `*_book_tag`: they are `modules.toml` tags, not the
+    computed partition that `book_moves` compares.
+  - **Renaming wording.** The tier-1 wording now says that every constant under each declaration's name is
+    renamed, its auxiliaries and namespace members alike, and that each is checked recursively.
+  - **New count.** Unnamed statement candidates that differ are counted (`same_type_hash_only_statements`).
+  - **Research link.** `dir-duplicates` now cites `2026-12-06-lawsbelow-equals-callsbelow`, in place of the Owner's
+    design-intent note.
+  - **Tier 3 test.** The positive-path test above was added.
+- **Evidence beyond the fixture:** the whole 1.0.1 library in 61 s, giving:
+  - 6,639 candidate pairs from 573 groups;
+  - 16 exact statement groups, 38 exact definition groups and 15 verified groups;
+  - 0 undecided;
+  - four groups over 40 listed and not paired.
+
+  The report went to the Owner for triage. Engineering triages nothing.
+
 ## 1.9.0 — `relational-fuzz`: the CL-01 critic's fuzzer, promoted (2026-12-06; issue #216, CE-02 Ruling 3.2)
 
 - **New instrument `relational-fuzz SEED0 COUNT [--plant SEED] [--no-lean]`.** It draws seeded relational specs
