@@ -314,14 +314,15 @@ def allowed_experimental_file(rel):
             ((parts[0] == "COMMISSIONS" and re.fullmatch(r"B\d{1,2}-[AB]\d{2,3}", parts[1])) or
              (parts[0] == "RECOVERIES" and re.fullmatch(r"RR-\d{2,3}", parts[1]))) and
             all(p and not p.startswith(".") and p.upper() not in {"INPUTS", "CASE_BANK", "CASEBANK"} for p in parts) and
-            (rel.endswith(".lean") or parts[-1] in {"README.md", "REVIEW.md", "CRITIC.md",
+            # .py: commission check scripts, readable by the archivist for instrument recovery (Owner ruling, CE-02)
+            (rel.endswith((".lean", ".py")) or parts[-1] in {"README.md", "REVIEW.md", "CRITIC.md",
                                                     "SOURCE_BOUND_VERIFICATION.json", "FOUNDATION_LOCK.md"}))
 
 
 def experimental_path(path):
     rel = _clean(path)
     if not allowed_experimental_file(rel):
-        raise C.GatewayError("experimental source access is limited to commission or recovery Lean, review, brief and verification files")
+        raise C.GatewayError("experimental source access is limited to commission or recovery Lean, Python, review, brief and verification files")
     return rel
 
 

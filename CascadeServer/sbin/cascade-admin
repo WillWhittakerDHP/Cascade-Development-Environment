@@ -13,6 +13,10 @@
 #   cascade-admin research [status|sync|key|reconcile]   research memory: status, push, public key, migration fidelity
 #   cascade-admin release key                the gateway's key for pushing release workspaces' candidate/* and port/*
 #                                            branches to Cascade (made once; prints the public half for a deploy key)
+#   cascade-admin commission close|reopen|stop ID "REASON"   the Owner's commission state change (closing is the
+#                                            Owner's, on the server: no MCP tool closes a commission)
+#   cascade-admin lab-protected-receipt      the protected-bank receipt (Owner ruling, CE-02): bank-portable and bank-roles
+#                                            run as cascade-bank against the server's companion; prints the receipt JSON
 #   cascade-admin jobs                       running sandboxed jobs
 #   cascade-admin workspaces                 workspace sizes
 #   cascade-admin backup now                 run the bank + workspace backup immediately
@@ -22,6 +26,11 @@ set -euo pipefail
 research_q() { sudo -u cascade-gw python3 -I -c "
 import socket,sys; s=socket.socket(socket.AF_UNIX); s.settimeout(300); s.connect('/run/cascade-research/research.sock')
 s.sendall(f'{sys.argv[1]} {sys.argv[2]} HTTP/1.1\r\nHost: r\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}'.encode()); d=b''
+while (c:=s.recv(65536)): d+=c
+print(d.split(b'\r\n\r\n',1)[1].decode())" "$1" "$2"; }
+research_post() { sudo -u cascade-gw python3 -I -c "
+import socket,sys; b=sys.argv[2].encode(); s=socket.socket(socket.AF_UNIX); s.settimeout(300); s.connect('/run/cascade-research/research.sock')
+s.sendall(f'POST {sys.argv[1]} HTTP/1.1\r\nHost: r\r\nContent-Type: application/json\r\nContent-Length: {len(b)}\r\nConnection: close\r\n\r\n'.encode()+b); d=b''
 while (c:=s.recv(65536)): d+=c
 print(d.split(b'\r\n\r\n',1)[1].decode())" "$1" "$2"; }
 gw() { sudo -u cascade-gw env CASCADE_ROOT=/srv/cascade CASCADE_REPO_SNAPSHOT=/opt/cascade/src \
@@ -76,6 +85,26 @@ for k,v in C.load_tokens().items():
     grep -q '^github.com ' "$sec/known_hosts" 2>/dev/null || echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" | sudo -u cascade-gw tee -a "$sec/known_hosts" >/dev/null   # GitHub's published key, as step 65
     cat "$k.pub"
     echo "(add it to WillWhittakerDHP/Cascade → Settings → Deploy keys, with write access; protect main and v* tags with a ruleset)" >&2 ;;
+  commission) # Owner: close, reopen or stop a commission (state open|stopped|closed in the research service)
+    case "${2:-}" in close) st=closed;; reopen) st=open;; stop) st=stopped;;
+      *) echo 'cascade-admin commission close|reopen|stop ID "REASON"'; exit 2;; esac
+    [ -n "${3:-}" ] && [ -n "${4:-}" ] || { echo 'cascade-admin commission close|reopen|stop ID "REASON"'; exit 2; }
+    body=$(python3 -I -c 'import json,sys,time; print(json.dumps({"commission": sys.argv[1], "state": sys.argv[2],
+      "reason": sys.argv[3], "owner": True, "principal": "cascade-admin (Owner, on the server)",
+      "request_id": "admin-%s-%s-%d" % (sys.argv[2], sys.argv[1], time.time())}))' "$3" "$st" "$4")
+    research_post /commission/state "$body" | python3 -I -m json.tool ;;
+  lab-protected-receipt) # where the companion lives: the bank's inputs (the exact archive a restore needs)
+    B=${CASCADE_BANK_ROOT:-/srv/cascade-bank}
+    z=$(ls "$B"/inputs/*Companion*.zip 2>/dev/null | head -1)
+    [ -n "$z" ] || { echo "no bank companion under $B/inputs: cannot make the protected receipt here" >&2; exit 3; }
+    t=$(sudo -u cascade-bank mktemp -d)
+    set +e
+    sudo -u cascade-bank env -i PATH=/usr/bin:/bin HOME="$t" CASCADE_HOME="$t" CASCADE_BANK_ARCHIVE="$z" \
+      CASCADE_BANK_METADATA="$B/inputs/KNOWN_PRIOR_DRAW_METADATA.json" PYTHONDONTWRITEBYTECODE=1 \
+      python3 -I -B /opt/cascade/src/CascadeLab/bin/cascadelab selftest bank-portable bank-roles --receipt "$t/RECEIPT.json" >&2
+    rc=$?
+    [ -f "$t/RECEIPT.json" ] && cat "$t/RECEIPT.json"
+    rm -rf "$t"; exit $rc ;;
   jobs) systemctl --no-pager list-units 'cascade-job-*' ;;
   archive-stage)
     [ "$#" -ge 4 ] || { echo 'archive-stage ZIP SHA256 APPROVED_LEAN_MEMBER [MEMBER ...]' >&2; exit 2; }

@@ -57,7 +57,9 @@ if [ "$tier" = release ]; then
 import tomllib,os,sys; L=sys.argv[1]; d=tomllib.load(open(L+'/META/modules.toml','rb'))
 print(','.join(m for m in d if os.path.exists(L+'/.lake/build/lib/lean/'+m.replace('.','/')+'.olean')))" "$PROJ")"
   step kernel_replay_all_modules "$RT" verify --project "$PROJ" --replay "$mods"
-  step native_readme_checks python3 -I -B -c "import sys,json; sys.path.insert(0,'$LAB'); from cascadelab import nchecks; s=nchecks.run_all(); print(json.dumps(s,indent=1,default=str)); sys.exit(0 if s.get('status') != 'incompatible' and not s['failed'] else 1)"
+  # nchecks (the foundation README's checks and controls) is required here (Owner ruling, CE-02): it runs inside
+  # lab_selftest_lean below as NChecksRelease, so its outcome is recorded in the receipt.
+  export CASCADE_VERIFY_TIER=release
 else
   b="${CASCADE_BUNDLE:-$(python3 -I -B "$here/scripts/foundation.py" get bundle_dir)}"
   if [ -z "${CASCADE_BUNDLE:-}" ]; then step fetch_runtime_minimal "$here/scripts/fetch-runtime.sh" --foundation "$fid" --minimal "$b" || { echo "runtime artifacts unavailable: stopping (no upstream fallback in routine tier)"; exit 3; }; fi
