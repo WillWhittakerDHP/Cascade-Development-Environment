@@ -86,7 +86,7 @@ elab "#cascadelab_duplicates" : command => do
   let env ← getEnv
   let mut n := (0 : Nat)
   for line in (← IO.FS.lines inp) do
-    if line.trim.isEmpty then continue
+    if line.all Char.isWhitespace then continue
     let j ← IO.ofExcept (Json.parse line)
     let a := (j.getObjValAs? String "a").toOption.getD "" |>.toName
     let b := (j.getObjValAs? String "b").toOption.getD "" |>.toName
