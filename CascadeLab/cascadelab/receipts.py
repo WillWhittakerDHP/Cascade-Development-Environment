@@ -189,9 +189,12 @@ def environment():
 
 # ----------------------------------------------------------------------------------------------- outcomes
 
-# Owner ruling (CE-02 follow-up, 1): these tests are skipped (INAPPLICABLE) on shared copies only, and an instrument
-# that owns one is `current` only when a receipt for its exact source shows the test PASSING where the protected
-# input lives. Test id suffix → the protected input it needs.
+# Owner ruling (CE-02 follow-up, 1): these tests may be recorded as Skip on copies that don't hold their protected
+# input. The grounds are not inapplicability (the question applies everywhere) but that this venue doesn't hold the
+# input, so they carry their own prefix, honoured only for the tests named here; any other test giving it fails.
+# An instrument that owns one is `current` only when a receipt for its exact source shows the test PASSING where the
+# protected input lives. Test id suffix → the protected input it needs.
+PROTECTED_ABSENT = "PROTECTED INPUT ABSENT: "
 PROTECTED_TESTS = {"CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory":
                    "the bank companion and prior-draw metadata (ledger/README.md)"}
 
@@ -201,8 +204,13 @@ def protected_tests_for(instrument_id, capabilities):
     return [t for t in PROTECTED_TESTS if instrument_id in instruments_for(t, tmap)]
 
 
-def classify_skip(reason):
-    return "skip" if str(reason).startswith(INAPPLICABLE) else "fail"
+def classify_skip(reason, test_id=""):
+    r = str(reason)
+    if r.startswith(INAPPLICABLE):
+        return "skip"
+    if r.startswith(PROTECTED_ABSENT) and any(str(test_id).endswith(t) for t in PROTECTED_TESTS):
+        return "skip"
+    return "fail"
 
 
 def combine(outcomes):

@@ -150,25 +150,26 @@ def solve_left(O, F, n):
     return R
 
 
-def failing_certificate(O, F, n, N):
-    """When recovery fails at horizon N: an integer state difference v with O v = 0 (the two states 0 and v give
-    identical readings at every step 0..N-1) and F v != 0 (they differ in the target; F = None means the state
-    itself). Checked exactly before it is returned; anyone can re-check it by two matrix products."""
+def failing_certificate(O, F, V, n, N):
+    """When recovery fails at horizon N: a vector v of the reported unobservable basis V (scaled to integers) with
+    O v = 0 (states 0 and v give identical readings at every step 0..N-1) and F v != 0 (they differ in the target;
+    F = None means the state itself). Checked exactly against O before it is returned; anyone can re-check it by
+    two matrix products. (Owner ruling, CE-02: a vector in the unobservable basis with F v != 0.)"""
     from math import lcm
-    for b in nullspace(O, n):
+    for i, b in enumerate(V):
         fv = [sum(f[j] * b[j] for j in range(n)) for f in F] if F is not None else list(b)
         if any(x != 0 for x in fv):
             m = lcm(*[x.denominator for x in b])
             v = [x * m for x in b]
-            assert all(sum(r[j] * v[j] for j in range(n)) == 0 for r in O)
+            if not all(sum(r[j] * v[j] for j in range(n)) == 0 for r in O):
+                raise AssertionError("unobservable basis vector is not in ker O: internal inconsistency")
             fv = [x * m for x in fv]
-            return {"state_difference": [_fr(x) for x in v], "same_readings_through_step": N - 1,
-                    "target_difference": [_fr(x) for x in fv],
+            return {"unobservable_basis_index": i, "scale": _fr(Q(m)), "state_difference": [_fr(x) for x in v],
+                    "same_readings_through_step": N - 1, "target_difference": [_fr(x) for x in fv],
                     "check": "O·v = 0 (every reading of state v equals that of state 0 through the horizon) and "
                              "F·v ≠ 0 (the targets differ), verified exactly here; refutes recovery from these "
                              "readings on the whole state space"}
     return None
-
 
 # ----------------------------------------------------------------------------------------------- route: invariant subspace
 
@@ -402,7 +403,7 @@ def analyze(spec):
     state = {"answer": decided[0] if len(set(decided)) == 1 else None, "routes": st, "agree": len(set(decided)) == 1,
              "unobservable_basis": [[_fr(v) for v in b] for b in V]}
     if state["answer"] is False:
-        state["failing_certificate"] = failing_certificate(O, None, n, N)
+        state["failing_certificate"] = failing_certificate(O, None, V, n, N)
     out = {"schema": SCHEMA, "name": spec.get("name"), "n": n, "readings_per_step": len(C), "horizon": N,
            "state_observable": state}
     if F is not None:
@@ -417,7 +418,7 @@ def analyze(spec):
         tgt = {"answer": dec[0] if len(set(dec)) == 1 else None, "routes": tr, "agree": len(set(dec)) == 1,
                "recovery_map": [[_fr(v) for v in r] for r in R] if R else None}
         if tgt["answer"] is False:
-            tgt["failing_certificate"] = failing_certificate(O, F, n, N)
+            tgt["failing_certificate"] = failing_certificate(O, F, V, n, N)
         if N >= n:
             tgt["pbh_rowspace_diagnostic"] = pbh_route(A, C, F)["target_rowspace_diagnostic"]
         out["target_recoverable"] = tgt

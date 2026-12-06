@@ -57,6 +57,8 @@
    ]
   ],
   "failing_certificate": {
+   "unobservable_basis_index": 0,
+   "scale": 1,
    "state_difference": [
     1,
     0,
@@ -94,6 +96,8 @@
   "agree": true,
   "recovery_map": null,
   "failing_certificate": {
+   "unobservable_basis_index": 1,
+   "scale": 1,
    "state_difference": [
     0,
     1,

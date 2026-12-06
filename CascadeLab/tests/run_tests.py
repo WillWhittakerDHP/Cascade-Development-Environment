@@ -46,6 +46,8 @@ FIX = ROOT / "tests" / "fixtures"
 FID = foundation.current()["id"]                 # the native foundation these tests exercise
 # A skip is valid only on documented grounds that do not depend on the test's outcome (release rule 1).  Such grounds
 # start with INAPPLICABLE; any other skip in a `--lean` run is reported as unperformed, which a receipt counts as failed.
+# One Owner-ruled exception (CE-02, Ruling 1): a protected test (receipts.PROTECTED_TESTS) on a copy that doesn't hold
+# its input skips with PROTECTED INPUT ABSENT, and still needs a passing receipt from where the input lives.
 INAPPLICABLE = "INAPPLICABLE: "
 N_BOUND = (INAPPLICABLE + "N-bound fixture (pins original N's bytes); applies only with original N selected "
            "(`cascadelab --foundation N selftest --lean`)")
@@ -796,6 +798,8 @@ class LabSource(unittest.TestCase):
                 if ONLY is not None and c["id"] not in ONLY:
                     continue
                 with self.subTest(instrument=c["id"]):
+                    if c.get("required_in") == "ci-release" and os.environ.get("CASCADE_VERIFY_TIER") != "release":
+                        self.skipTest(INAPPLICABLE + "required only in CI's release tier")    # Owner ruling, CE-02
                     if not c.get("example"):
                         self.skipTest(INAPPLICABLE + "the index gives no runnable example for this entry")
                     if c.get("pin") and c["pin"] != FID:
@@ -925,8 +929,7 @@ class NChecksRelease(unittest.TestCase):
 
     def test_release_tier_readme_checks_pass_and_controls_fail(self):
         if os.environ.get("CASCADE_VERIFY_TIER") != "release":
-            self.skipTest(INAPPLICABLE + "nchecks is required in CI's release tier (Owner ruling, CE-02); this run is "
-                          "not that tier")
+            self.skipTest(INAPPLICABLE + "required only in CI's release tier")
         from cascadelab import nchecks
         s = nchecks.run_all()
         self.assertNotEqual(s.get("status"), "incompatible", json.dumps(s, default=str)[:2000])
@@ -1066,6 +1069,9 @@ class Receipts(unittest.TestCase):
         from cascadelab import receipts as R
         self.assertEqual(R.classify_skip(N_BOUND), "skip")
         self.assertEqual(R.classify_skip("Lean/N unavailable: UNPERFORMED"), "fail")   # unable to run is a failure
+        t = "run_tests.CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory"
+        self.assertEqual(R.classify_skip(R.PROTECTED_ABSENT + "no companion", t), "skip")  # Owner ruling, CE-02
+        self.assertEqual(R.classify_skip(R.PROTECTED_ABSENT + "no companion", "run_tests.X.test_y"), "fail")
         self.assertEqual(R.combine(["pass", "skip"]), "pass")
         self.assertEqual(R.combine(["pass", "fail", "skip"]), "fail")
         self.assertEqual(R.combine(["skip"]), "skip")
@@ -1867,8 +1873,10 @@ class CL03Ledger(unittest.TestCase):
         from cascadelab.bank import portable as P
         from cascadelab.bank import workflow as W
         if not W.companion_present():                 # Owner ruling (CE-02, 1): skipped on shared copies only
-            self.skipTest(INAPPLICABLE + "shared copy: the bank companion is a protected input withheld by design "
-                          "(ledger/README.md); this test needs a passing receipt from where the companion lives")
+            from cascadelab.receipts import PROTECTED_ABSENT
+            self.skipTest(PROTECTED_ABSENT + "this copy doesn't hold the bank companion, a protected input withheld "
+                          "from shared copies (ledger/README.md); the question applies everywhere, so this test needs a "
+                          "passing receipt from where the companion lives (Owner ruling, CE-02)")
         # Where the companion is supplied the test runs: missing metadata or a digest mismatch is a failure.
         with tempfile.TemporaryDirectory() as td:
             wd = Path(td) / "real"
@@ -2462,7 +2470,7 @@ class ReceiptResult(unittest.TextTestResult):
 
     def addSkip(self, test, reason):
         from cascadelab.receipts import classify_skip
-        super().addSkip(test, reason); self._rec(test, classify_skip(reason), reason)
+        super().addSkip(test, reason); self._rec(test, classify_skip(reason, test.id()), reason)
 
     def addExpectedFailure(self, test, err):
         super().addExpectedFailure(test, err); self._rec(test, "pass")

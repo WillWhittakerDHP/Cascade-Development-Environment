@@ -36,7 +36,7 @@ that anything was tested (freshness comes from receipts).
 - versions: exact 1.0.1 (aef6620e…), Lean 4.36.0, Mathlib fc4f59e5…
 - independent: book1 oracle
 - bound: N policy allowances; per-file process
-- lean_boundary: compiled N executable; answers carry N's soundness theorems (ask_sound_polar/which) for the PARSED input; the JSON adapter itself is unverified syntax
+- lean_boundary: compiled N executable; answers carry N's soundness theorems (ask_sound_polar/which) for the PARSED input; the JSON adapter itself is unverified syntax; on 1.0.1 (Lean 4.36) the compiled code also runs `T.ctorIdx`, implemented_by an unsafe `T.ctorIdx._impl`, for every multi-constructor inductive (1.0.1's audit exempts it only where it matches Lean's own construction): not a change of meaning, but part of the compiled trust surface (Owner note, CE-02 Ruling 4)
 - limits: polar and which only; other settings via Lean adapters; a bad file aborts the N driver (run files separately)
 - origin: CL-01; CL-01 Lab builder (Claude); `CascadeLab/cascadelab/native.py@7947b531`
 - trust: Each answer is the output of N's compiled `Cascade.ask`, whose soundness theorems (`ask_sound_polar`, `ask_sound_which`) cover the parsed input; that is compiled evaluation of proved-sound code, not a kernel-checked result (Book I has no kernel route), and N's JSON adapter and the Lab wrapper are unverified.
@@ -72,7 +72,7 @@ that anything was tested (freshness comes from receipts).
 - versions: exact 1.0.1 (aef6620e…), Lean 4.36.0, Mathlib fc4f59e5…
 - independent: oracle vs N; transforms vs base
 - bound: oracle cap
-- lean_boundary: N compiled CLI
+- lean_boundary: N compiled CLI; on 1.0.1 (Lean 4.36) the compiled code also runs `T.ctorIdx`, implemented_by an unsafe `T.ctorIdx._impl`, for every multi-constructor inductive (1.0.1's audit exempts it only where it matches Lean's own construction): not a change of meaning, but part of the compiled trust surface (Owner note, CE-02 Ruling 4)
 - limits: transform expectations argued from semantics (not N theorems); route/cost may change
 - origin: CL-01; native parse authority CL-02; CL-01 Lab builder (Claude); `CascadeLab/cascadelab/book1/differential.py@7947b531`
 - trust: Reports agreement between N and the oracle (independent algorithm on the same representation) and under admissible representation changes whose expected invariance is argued from the semantics, not proved; agreement is evidence on the tested bounded inputs only, and both sides share the modeling assumptions of N's input schema.
@@ -108,7 +108,7 @@ that anything was tested (freshness comes from receipts).
 - versions: contributed by the CL-01 critic
 - independent: does not use the oracle (unlike scale.local)
 - bound: oracle max_worlds
-- lean_boundary: N compiled CLI
+- lean_boundary: N compiled CLI; on 1.0.1 (Lean 4.36) the compiled code also runs `T.ctorIdx`, implemented_by an unsafe `T.ctorIdx._impl`, for every multi-constructor inductive (1.0.1's audit exempts it only where it matches Lean's own construction): not a change of meaning, but part of the compiled trust surface (Owner note, CE-02 Ruling 4)
 - limits: small sizes (≤6 blobs, ≤3 descriptions); generated experiments only
 - origin: CL-01 (critic's design); CL-01 independent critic (Claude); `CascadeLab/cascadelab/book1/fuzz.py@7947b531`
 - trust: An independent generator (it does not use the oracle) covering every operator, policy and invalid form at small sizes; comparisons it feeds have the standing of `book1-diff`.
@@ -144,7 +144,7 @@ that anything was tested (freshness comes from receipts).
 - versions: exact 1.0.1 (aef6620e…), Lean 4.36.0, Mathlib fc4f59e5…
 - independent: finite.relational enumeration
 - bound: N open-tuple allowance (default 16); Python cap 2^20 members
-- lean_boundary: --kernel: theorem `q.verdict family.denote = v` proved by decide +kernel on the reply and Cascade.askWith_sound_relational; axioms printed; sorryAx = failure
+- lean_boundary: --kernel: theorem `q.verdict family.denote = v` proved by decide +kernel on the reply and Cascade.askWith_sound_relational; axioms printed; sorryAx = failure; on 1.0.1 (Lean 4.36) the compiled code also runs `T.ctorIdx`, implemented_by an unsafe `T.ctorIdx._impl`, for every multi-constructor inductive (1.0.1's audit exempts it only where it matches Lean's own construction): not a change of meaning, but part of the compiled trust surface (Owner note, CE-02 Ruling 4)
 - limits: polar questions of the relational setting only; entries: askWith (policy with the spec allowance), ask (Cascade.ask, default policy, allowance must be 16), setting; `lean.relational.kernel_snippet` gives the kernel pattern for hand-written files
 - origin: CL-01; CL-01 Lab builder (Claude); `CascadeLab/cascadelab/lean/relational.py@7947b531`
 - trust: Lean certifies each result, not the instrument: with `--kernel` every verdict is a kernel-checked theorem `q.verdict family.denote = v` (via `decide +kernel` and `Cascade.askWith_sound_relational`, axioms listed, `sorryAx` a failure); the enumeration beside it is an independent algorithm on the same representation, so an encoding error is shared, and whether the spec encodes the intended record is the user's claim.
@@ -251,7 +251,7 @@ that anything was tested (freshness comes from receipts).
 - independent: -
 - bound: ~10 min
 - lean_boundary: elaboration of N tests/controls
-- limits: controls checked by exit status only; NOT the qualified N closeout rerun; test files and controls are read from the foundation's README (1.7.3); check_docs and check_order need a built scratch tree, so on the research server (source-only scratch) those four checks fail; required in CI's release tier (Owner ruling, CE-02), whose receipt alone can make it current — routine and server runs skip it as inapplicable
+- limits: controls checked by exit status only; NOT the qualified N closeout rerun; test files and controls are read from the foundation's README (1.7.3); required in CI's release tier, where the scratch tree is built, and not on the research server (Owner ruling, CE-02): release adoption needs a passing release-tier receipt (test `NChecksRelease`); elsewhere its receipt entry is Skip, grounds "required only in CI's release tier"; check_docs and check_order need a built tree, so if a server run is ever attempted its four incomplete checks count as Fail
 - origin: CL-01; CL-01 Lab builder (Claude); `CascadeLab/cascadelab/nchecks.py@7947b531`
 - trust: Runs the foundation's own README checks and requires its controls to fail, judged by exit status only; a smoke run, not the qualified closeout rerun.
 - cites: `README.md`
@@ -356,7 +356,7 @@ that anything was tested (freshness comes from receipts).
 - lean_boundary: -
 - limits: one authoritative writable ledger per commission; a branch is not a head until reconciled; reconcile flags duplicate families and collisions but cannot certify mutual exclusion; a fully re-hashed forgery is detected only against a checkpoint recorded elsewhere (--trust)
 - origin: CL-03; CL-03 Lab engineer (Claude); `CascadeLab/cascadelab/bank/portable.py@7947b531`
-- trust: Ledger mechanics, not mathematics: every selection goes through the original Gen 9 sampler, and the hash chain, journal and exclusions are tested adversarially (tampering, interrupted writes, forgery against a recorded checkpoint) on synthetic banks; the Lab cannot judge whether questions are neutral or readings faithful.
+- trust: Ledger mechanics, not mathematics: every selection goes through the original Gen 9 sampler, and the hash chain, journal and exclusions are tested adversarially (tampering, interrupted writes, forgery against a recorded checkpoint) on synthetic banks; the Lab cannot judge whether questions are neutral or readings faithful. Until a receipt from where the bank companion lives shows CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory passing, that test is unverified: shared copies only skip it (Owner ruling, CE-02).
 - cites: none (relies on no Cascade module)
 - research: none recorded
 
@@ -373,7 +373,7 @@ that anything was tested (freshness comes from receipts).
 - lean_boundary: -
 - limits: the Lab cannot judge whether questions are neutral or a reading faithful; record-first is an ordering check of frozen records only
 - origin: CL-03; CL-03 Lab engineer (Claude); `CascadeLab/cascadelab/bank/workflow.py@7947b531`
-- trust: Ledger mechanics, not mathematics: every selection goes through the original Gen 9 sampler, and the hash chain, journal and exclusions are tested adversarially (tampering, interrupted writes, forgery against a recorded checkpoint) on synthetic banks; the Lab cannot judge whether questions are neutral or readings faithful.
+- trust: Ledger mechanics, not mathematics: every selection goes through the original Gen 9 sampler, and the hash chain, journal and exclusions are tested adversarially (tampering, interrupted writes, forgery against a recorded checkpoint) on synthetic banks; the Lab cannot judge whether questions are neutral or readings faithful. Until a receipt from where the bank companion lives shows CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory passing, that test is unverified: shared copies only skip it (Owner ruling, CE-02).
 - cites: none (relies on no Cascade module)
 - research: none recorded
 
