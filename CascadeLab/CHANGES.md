@@ -1,5 +1,44 @@
 # CascadeLab changes
 
+## 1.11.0 — `dir compare`: candidate comparison, Mode A (2026-12-06; deductive-analysis decision sheet B4, issue #236)
+
+- **New instrument `dir compare ORIGINAL --file CANDIDATE.lean --candidate NAME [--equiv THM]`** (B4, Mode A). It
+  compares a declaration of the selected foundation with a proposed replacement. The candidate is compiled alongside
+  the original; nothing is substituted. One report, with each part labelled by how it is known:
+  - **Established mechanically:**
+    - the candidate file's elaboration and admission (errors, `sorry`, axioms outside the standard three);
+    - the relationship, in four classes never merged: `identical` (alpha-equal, also modulo each declaration's own
+      names and auxiliaries, by `dir duplicates`' tier-1 test), `defeq`, `proved` (a theorem named with `--equiv`
+      whose type is `orig ↔ cand` or `orig = cand`, either order), and `unestablished`. Statements are compared for a
+      theorem, the constants for a definition or opaque;
+    - the axiom delta (`collectAxioms`);
+    - the direct-reference delta, looking through generated auxiliaries.
+  - **Located (B2):** each added library reference is placed by `dir position` from the original's module, at the
+    original. A reference declared later in that module is flagged `later-in-module`.
+  - **Predicted, never verified:**
+    - route independence, by Cascade's own `Audit.reach`, `Audit.agreementTheorems` and `Audit.genericTheorems`:
+      which watched theorem would reach which other agreement theorem;
+    - downstream: every library declaration using the original, transitively and with its distance, and for each
+      added axiom whether it already has the axiom or would newly gain it. Whether an axiom would be lost cannot be
+      predicted.
+  - **For a `def` or `opaque`:** "interchangeable" is never concluded in Mode A. The obligations are listed with what
+    Mode A found: body definitional equality; `#eval` agreement (not checked); `implemented_by`, `extern`, `unsafe`,
+    `partial` and `@[csimp]`, by Cascade's own audit rules; and cost lemmas (by name).
+  - `isDefEq` returning false is reported with its incompleteness: equal recursive definitions with different
+    auxiliaries need a proved equality.
+  - Several comparisons against one file share one Lean run (`compare_many`).
+- **Examples** (`examples/compare/Candidates.lean`):
+  - `has_join` by its `Poss` copy (identical; a new, importable reference);
+  - `lawsBelow` as `callsBelow`, with a funext proof (`proved`; obligations listed);
+  - `intervalCounts_exact` through `familyCounts_exact` (the adverse control: route independence would break, and
+    the added references sit later in the original's module);
+  - `has_join` through `Classical.em` (the axiom delta; every downstream declaration already has those axioms).
+- **Tests** (`DirCompare`):
+  - without Lean: the import split and the failure report;
+  - with Lean, bound to 1.0.1, a full answer for the four examples and a missing original, in one Lean run.
+  
+  Targeted run on the server's 1.0.1 build: 3 tests, 35 s, the registry example included.
+
 ## 1.10.0 — `dir position` and `dir duplicates` (2026-12-06; deductive-analysis decision sheet B2 and B3, issue #236)
 
 - **New instrument `dir position NAME --from MODULE [--at DECL]`** (B2). It reports where a declaration of the
