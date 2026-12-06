@@ -59,7 +59,21 @@
     1,
     0
    ]
-  ]
+  ],
+  "failing_certificate": {
+   "state_difference": [
+    1,
+    0,
+    0
+   ],
+   "same_readings_through_step": 2,
+   "target_difference": [
+    1,
+    0,
+    0
+   ],
+   "check": "O·v = 0 (every reading of state v equals that of state 0 through the horizon) and F·v ≠ 0 (the targets differ), verified exactly here; refutes recovery from these readings on the whole state space"
+  }
  },
  "witness_search": {
   "bound": 2,

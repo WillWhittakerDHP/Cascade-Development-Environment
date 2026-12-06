@@ -1,5 +1,30 @@
 # CascadeLab changes
 
+## 1.8.0 — the Owner's CE-02 follow-up rulings (2026-12-06; commission CE-02)
+
+- **Ruling 1: the protected-bank test.** `CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory` is
+  skipped (INAPPLICABLE) on shared copies only: it now asks the bank code where the companion would be
+  (`$CASCADE_BANK_ARCHIVE`, `$CASCADE_HOME/protected/`, the Lab's `INPUTS/`), so a session that has the companion
+  runs it, and a missing prior-draw metadata file or a digest mismatch there is a failure. Prior-draw metadata is
+  looked for in the same places (`$CASCADE_BANK_METADATA` first). `freshness` reports `bank-portable` and
+  `bank-roles` as `current` only when some receipt for their exact source shows that test **passing**, i.e. a run
+  where the companion lives; shared-copy receipts alone leave them `unchecked`, with the ruling as the reason.
+  Receipts record `environment.protected_inputs.bank_companion_present`. Test:
+  `Receipts.test_protected_bank_test_needs_a_pass_where_the_companion_lives`.
+- **Ruling 2: `nchecks` is required in CI's release tier.** `scripts/cascade-verify.sh release` exports
+  `CASCADE_VERIFY_TIER=release`, and the README checks run inside the receipted `selftest --lean` as
+  `NChecksRelease` (the separate `native_readme_checks` step is gone), so a release-tier receipt makes `nchecks`
+  current and a failure fails the tier. Other runs skip it as inapplicable, and a skip never overrides a pass.
+- **Ruling 3: the approved follow-ups.**
+  - `observability` gives a **failing-side certificate** whenever it answers *no*: an integer state difference v
+    with O·v = 0 through the horizon and F·v ≠ 0 (or v ≠ 0 for the state question), checked exactly before it is
+    returned. The five fixtures' expected answers gained only this field (hand-checked: the Jordan target's
+    v = (0,1,0) reads 0 at every step and has target 1). The random-system test checks every certificate
+    independently.
+  - The `validate_spec` question for `fuzz_rel.py` is answered in `docs/critic_scripts/README.md`.
+  - (Server, not the Lab) `source_read`/`source_list` now serve commission and recovery `.py` files, so the
+    archivist can read check scripts.
+
 ## 1.7.3 — `nchecks` follows the foundation's README (2026-12-05; CE-02, found by contract review)
 
 The first real contract review (1.0.0 → 1.0.1) flagged `nchecks` because `NATIVE/README.md` changed. The change

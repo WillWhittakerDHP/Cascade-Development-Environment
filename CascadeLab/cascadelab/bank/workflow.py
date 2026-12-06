@@ -531,6 +531,28 @@ def protected_archive_candidates():
     return c + [home / "protected" / BANK_ARCHIVE, LAB_ROOT / "INPUTS" / BANK_ARCHIVE]
 
 
+PRIOR_METADATA = "KNOWN_PRIOR_DRAW_METADATA.json"
+
+
+def protected_metadata_candidates():
+    """Where an authorized session keeps the prior-draw metadata: $CASCADE_BANK_METADATA, then $CASCADE_HOME/protected/,
+    then the Lab's own INPUTS/ (a private Lab copy) — the same places as the companion."""
+    import os
+    home = Path(os.environ.get("CASCADE_HOME") or Path.home() / ".cascade").expanduser()
+    c = [Path(os.environ["CASCADE_BANK_METADATA"]).expanduser()] if os.environ.get("CASCADE_BANK_METADATA") else []
+    return c + [home / "protected" / PRIOR_METADATA, LAB_ROOT / "INPUTS" / PRIOR_METADATA]
+
+
+def default_metadata():
+    c = protected_metadata_candidates()
+    return next((p for p in c if p.is_file()), c[-1])
+
+
+def companion_present():
+    """True where the frozen companion is supplied (a protected copy); False on a shared copy, where it is withheld."""
+    return any(p.is_file() for p in protected_archive_candidates())
+
+
 def default_archive():
     """The first present candidate (its digest is still checked by every user), else the conventional protected path."""
     c = protected_archive_candidates()
@@ -656,7 +678,7 @@ def import_history(wd, metadata_path=None):
     already-imported source (same SHA-256) adds an `import_history` no-op event only if something new would be
     added.  Entries naming unknown cases or mismatched original hashes are CONFLICTS: reported, never noted as
     uses, and their families stay excluded."""
-    metadata_path = Path(metadata_path) if metadata_path else LAB_ROOT / "INPUTS" / "KNOWN_PRIOR_DRAW_METADATA.json"
+    metadata_path = Path(metadata_path) if metadata_path else default_metadata()
     raw = metadata_path.read_bytes()
     meta = json.loads(raw)
     with _session(wd) as (wd, L):

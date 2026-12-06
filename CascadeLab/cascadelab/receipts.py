@@ -174,7 +174,13 @@ def environment():
     if not dep["checkout_commit"]:                              # no git in the sandbox: read the ref directly
         dep["checkout_commit"] = _git_head(foundation.repo())
     lab_ok = env.verify_lab()
-    return {"lean": {"reported": lean, "expected_version": e["version"], "expected_commit": e["commit"],
+    try:
+        from .bank import workflow as _W
+        companion = _W.companion_present()
+    except Exception:
+        companion = None
+    return {"protected_inputs": {"bank_companion_present": companion},
+            "lean": {"reported": lean, "expected_version": e["version"], "expected_commit": e["commit"],
                      "from": e["from"]},
             "mathlib": e["mathlib"], "dependencies": dep,
             "lab_manifest": {"ok": lab_ok.get("ok"), "changed": lab_ok.get("changed", [])[:50],
@@ -182,6 +188,18 @@ def environment():
 
 
 # ----------------------------------------------------------------------------------------------- outcomes
+
+# Owner ruling (CE-02 follow-up, 1): these tests are skipped (INAPPLICABLE) on shared copies only, and an instrument
+# that owns one is `current` only when a receipt for its exact source shows the test PASSING where the protected
+# input lives. Test id suffix → the protected input it needs.
+PROTECTED_TESTS = {"CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory":
+                   "the bank companion and prior-draw metadata (ledger/README.md)"}
+
+
+def protected_tests_for(instrument_id, capabilities):
+    tmap = test_map(capabilities)
+    return [t for t in PROTECTED_TESTS if instrument_id in instruments_for(t, tmap)]
+
 
 def classify_skip(reason):
     return "skip" if str(reason).startswith(INAPPLICABLE) else "fail"
@@ -209,7 +227,7 @@ def instruments_for(test_id, tmap):
     return tmap.get(f"{cls}.{meth}", []) + [i for i in tmap.get(cls, []) if i not in tmap.get(f"{cls}.{meth}", [])]
 
 
-def build_receipt(records, capabilities, only=None, command=None, started=None):
+def build_receipt(records, capabilities, only=None, command=None, started=None, lean_tests=True):
     """records: [(test_id, instrument_or_None, outcome, detail)] from the run; returns the receipt dict."""
     tmap = test_map(capabilities)
     inst = {c["id"]: {"tests": []} for c in capabilities if only is None or c["id"] in only}
@@ -233,7 +251,7 @@ def build_receipt(records, capabilities, only=None, command=None, started=None):
     shared_outcome = combine([t["outcome"] for t in shared]) if shared else None
     overall = combine([r["outcome"] for r in inst.values()] + ([shared_outcome] if shared_outcome else []))
     return {"schema": SCHEMA, "lab": LAB_ID, "lab_version": VERSION, "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "started_at": started, "command": command, "lean_tests": True, "targeted": sorted(only) if only else None,
+            "started_at": started, "command": command, "lean_tests": lean_tests, "targeted": sorted(only) if only else None,
             "build": build_identity(), "environment": environment(), "overall": "fail" if overall == "fail" else "pass",
             "rule": "release rule 1: pass · skip (INAPPLICABLE grounds only) · fail (incl. unperformed, timeouts); "
                     "Owner exceptions are recorded with the release, never here",
@@ -300,6 +318,17 @@ def freshness(capabilities, names=None, receipt_dirs=None, contract=None):
             row.update({"execution": "current" if x["outcome"] == "pass" else "incompatible",
                         "evidence": {"receipt": r["_path"], "created_at": r["created_at"], "outcome": x["outcome"],
                                      "build": r["build"]["exact"] or r["build"]["registered"]}})
+            need = protected_tests_for(c["id"], capabilities) if row["execution"] == "current" else []
+            for t in need:
+                ok = [(rr, xx) for rr, xx in on_active
+                      if any(tr["test"].endswith(t) and tr["outcome"] == "pass" for tr in xx.get("tests", []))]
+                if ok:
+                    row.setdefault("protected_evidence", {})[t] = {"receipt": ok[-1][0]["_path"],
+                                                                   "created_at": ok[-1][0]["created_at"]}
+                else:
+                    row["execution"] = "unchecked"
+                    row["why"] = (f"Owner ruling (CE-02, 1): {t} needs a passing receipt for this exact source from "
+                                  f"where {PROTECTED_TESTS[t]} live; the receipts here ran on shared copies, which skip it")
         else:
             older = [(r, x) for r, x in mine if r["build"]["registered"] != ordinary]
             latest = {}

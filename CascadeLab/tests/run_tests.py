@@ -889,6 +889,20 @@ class Observability(unittest.TestCase):
                                       [[Fr(v) for v in row] for row in spec["C"]], n)
                     RO = [sum(Fr(R[0][i]) * O[i][j] for i in range(len(O))) for j in range(n)]
                     self.assertEqual(RO, [Fr(v) for v in spec["F"][0]])
+                # CE-02 Ruling 3: a failing answer carries a certificate; check it independently of the instrument
+                O = ob.obs_matrix([[Fr(v) for v in row] for row in spec["A"]],
+                                  [[Fr(v) for v in row] for row in spec["C"]], n)
+                for key, F in (("state_observable", None), ("target_recoverable", spec["F"])):
+                    q = r[key]
+                    cert = q.get("failing_certificate")
+                    if q["answer"] is False:
+                        v = [Fr(x) for x in cert["state_difference"]]
+                        self.assertTrue(all(sum(row[j] * v[j] for j in range(n)) == 0 for row in O), spec)
+                        fv = v if F is None else [sum(Fr(f[j]) * v[j] for j in range(n)) for f in F]
+                        self.assertTrue(any(x != 0 for x in fv), spec)
+                        self.assertEqual([Fr(x) for x in cert["target_difference"]], fv)
+                    else:
+                        self.assertIsNone(cert)
 
     def test_exact_modes_and_invalid_specs(self):
         from cascadelab.finite import observability as ob
@@ -901,6 +915,22 @@ class Observability(unittest.TestCase):
                 f.write_text(json.dumps(bad))
                 rc, out = self.run_cli(f)
                 self.assertEqual(rc, 4, (bad, out))
+
+
+@unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+class NChecksRelease(unittest.TestCase):
+    """Owner ruling (CE-02 follow-up, 2): `nchecks` is required in CI's release tier, where the foundation is compiled
+    fresh (a built tree, so the docs and order checks can run). The release tier exports CASCADE_VERIFY_TIER=release;
+    elsewhere this test is inapplicable, and receipts from those runs leave `nchecks` to the release tier."""
+
+    def test_release_tier_readme_checks_pass_and_controls_fail(self):
+        if os.environ.get("CASCADE_VERIFY_TIER") != "release":
+            self.skipTest(INAPPLICABLE + "nchecks is required in CI's release tier (Owner ruling, CE-02); this run is "
+                          "not that tier")
+        from cascadelab import nchecks
+        s = nchecks.run_all()
+        self.assertNotEqual(s.get("status"), "incompatible", json.dumps(s, default=str)[:2000])
+        self.assertFalse(s["failed"], json.dumps(s["failed"], default=str)[:2000])
 
 
 class NChecksLists(unittest.TestCase):
@@ -1040,13 +1070,15 @@ class Receipts(unittest.TestCase):
         self.assertEqual(R.combine(["pass", "fail", "skip"]), "fail")
         self.assertEqual(R.combine(["skip"]), "skip")
 
-    def receipt(self, d, build, outcome, inst="oracle", digest=None, foundation_id="1.0.1", t="2026-12-05T10:00:00Z"):
+    def receipt(self, d, build, outcome, inst="oracle", digest=None, foundation_id="1.0.1", t="2026-12-05T10:00:00Z",
+                tests=None):
         from cascadelab import receipts as R
         from cascadelab.registry import CAPABILITIES
         cap = {c["id"]: c for c in CAPABILITIES}
         r = {"schema": R.SCHEMA, "created_at": t, "lab": "test",
              "build": {"registered": build, "exact": None, "foundation": foundation_id},
-             "instruments": {inst: {"outcome": outcome, "tested_digest": digest or R.tested_digest(cap[inst])["digest"]}}}
+             "instruments": {inst: {"outcome": outcome, "tested_digest": digest or R.tested_digest(cap[inst])["digest"],
+                                    **({"tests": tests} if tests is not None else {})}}}
         p = Path(d) / f"{build}-{inst}-{t.replace(':', '')}.json"
         p.write_text(json.dumps(r))
         return p
@@ -1074,6 +1106,36 @@ class Receipts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:                               # only skipped on the active build
             self.receipt(d, active, "skip")
             self.assertEqual(self.state(d)["execution"], "unchecked")
+
+    @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
+    def test_protected_bank_test_needs_a_pass_where_the_companion_lives(self):
+        """Owner ruling (CE-02, 1): shared-copy receipts (which skip the real-bank test) leave the bank instruments
+        unchecked; a receipt where the companion lives, with that test passing, makes them current."""
+        from cascadelab import receipts as R
+        from cascadelab.bank import workflow as W
+        active = R.active_build()[0]
+        t = "run_tests.CL03Ledger.test_real_bank_initial_state_unresolved_and_exploratory"
+        for inst in ("bank-portable", "bank-roles"):
+            with self.subTest(inst=inst), tempfile.TemporaryDirectory() as d:
+                self.receipt(d, active, "pass", inst=inst, tests=[{"test": t, "outcome": "skip"}])
+                st = self.state(d, inst)
+                self.assertEqual(st["execution"], "unchecked")
+                self.assertIn("CE-02, 1", st["why"])
+                self.receipt(d, active, "pass", inst=inst, t="2026-12-05T11:00:00Z", tests=[{"test": t, "outcome": "pass"}])
+                self.assertEqual(self.state(d, inst)["execution"], "current")
+                self.receipt(d, active, "pass", inst=inst, t="2026-12-05T12:00:00Z", tests=[{"test": t, "outcome": "skip"}])
+                self.assertEqual(self.state(d, inst)["execution"], "current")      # a later shared-copy run keeps it
+        with tempfile.TemporaryDirectory() as d:                                   # unrelated instruments: unaffected
+            self.receipt(d, active, "pass")
+            self.assertEqual(self.state(d)["execution"], "current")
+        with tempfile.TemporaryDirectory() as d:                                   # where the companion is: not skipped
+            z = Path(d) / "companion.zip"; z.write_bytes(b"x")
+            old = os.environ.get("CASCADE_BANK_ARCHIVE")
+            os.environ["CASCADE_BANK_ARCHIVE"] = str(z)
+            try:
+                self.assertTrue(W.companion_present())
+            finally:
+                os.environ.pop("CASCADE_BANK_ARCHIVE") if old is None else os.environ.__setitem__("CASCADE_BANK_ARCHIVE", old)
 
     @unittest.skipUnless(foundation.resolver(), INAPPLICABLE + "standalone Lab: no repository registry")
     def test_historical_needs_an_earlier_pass_and_a_declared_pin(self):
@@ -1112,9 +1174,12 @@ class Receipts(unittest.TestCase):
         self.assertTrue(all(inst is None for _, inst, _, _ in r.records), r.records)
 
     def test_receipt_requires_lean(self):
-        p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tests" / "run_tests.py"), "--receipt", "-",
-                            "--only", "history"], capture_output=True, text=True)
-        self.assertEqual(p.returncode, 4, p.stdout[-400:])
+        """Without --lean a receipt is refused, except for a targeted run of python-only instruments (1.8.0: the
+        protected-bank receipt, made where the companion lives, needs no Lean)."""
+        for only in (["--only", "oracle"], ["--only", "history,oracle"], []):
+            p = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tests" / "run_tests.py"), "--receipt", "-",
+                                *only], capture_output=True, text=True)
+            self.assertEqual(p.returncode, 4, (only, p.stdout[-400:]))
 
 
 class FoundationSelection(unittest.TestCase):
@@ -1800,9 +1865,11 @@ class CL03Ledger(unittest.TestCase):
     def test_real_bank_initial_state_unresolved_and_exploratory(self):
         """Real bank (metadata only): init + import of the supplied partial history; no select, no opening."""
         from cascadelab.bank import portable as P
-        if not (ROOT / "INPUTS" / env.BANK_ARCHIVE_NAME).exists() or not (ROOT / "INPUTS" / "KNOWN_PRIOR_DRAW_METADATA.json").exists():
-            self.skipTest(INAPPLICABLE + "bank companion / prior-draw metadata are protected inputs, withheld by design "
-                          "from shared copies (ledger/README.md); this test needs the real companion")
+        from cascadelab.bank import workflow as W
+        if not W.companion_present():                 # Owner ruling (CE-02, 1): skipped on shared copies only
+            self.skipTest(INAPPLICABLE + "shared copy: the bank companion is a protected input withheld by design "
+                          "(ledger/README.md); this test needs a passing receipt from where the companion lives")
+        # Where the companion is supplied the test runs: missing metadata or a digest mismatch is a failure.
         with tempfile.TemporaryDirectory() as td:
             wd = Path(td) / "real"
             bank.init(wd)
@@ -2439,9 +2506,13 @@ if __name__ == "__main__":
     print(f"Foundation: {c['id']} ({c['selected_by']}); archive {c['archive_sha256'][:16]}…")
     print(f"Lean-backed tests: {'ENABLED' if lean_ready() else 'SKIPPED (unperformed) — run with --lean'}")
     if RECEIPT is not None and not LEAN:
-        print("--receipt needs --lean: a receipt records a release-rule verdict, and Lean tests left unperformed "
-              "would make every Lean-backed instrument fail")
-        sys.exit(4)
+        from cascadelab.registry import CAPABILITIES as _C
+        _needs = {c["id"]: c.get("needs") for c in _C}
+        if ONLY is None or any(_needs.get(i) != "python" for i in ONLY):
+            print("--receipt needs --lean: a receipt records a release-rule verdict, and Lean tests left unperformed "
+                  "would make every Lean-backed instrument fail (a targeted run of python-only instruments is the "
+                  "exception, e.g. the protected-bank receipt where the companion lives)")
+            sys.exit(4)
     started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     if ONLY is not None:
         print(f"Instruments: {', '.join(ONLY)} (targeted run)")
@@ -2454,8 +2525,8 @@ if __name__ == "__main__":
     if RECEIPT is not None:
         from cascadelab import receipts
         from cascadelab.registry import CAPABILITIES
-        rc = receipts.build_receipt(r.records, CAPABILITIES, only=ONLY, started=started,
-                                    command="cascadelab selftest --lean" + (" " + " ".join(ONLY) if ONLY else ""))
+        rc = receipts.build_receipt(r.records, CAPABILITIES, only=ONLY, started=started, lean_tests=LEAN,
+                                    command="cascadelab selftest" + (" --lean" if LEAN else "") + (" " + " ".join(ONLY) if ONLY else ""))
         if RECEIPT == "-":
             print(json.dumps(rc, indent=1, ensure_ascii=False))
         else:
