@@ -166,6 +166,24 @@
    "reason": "NATIVE/README.md in 1.0.1 adds tests/CtorIdxGenuine.lean and six controls/CtorIdx*.lean; nchecks ran a list hard-coded from N and skipped them. CascadeLab 1.7.3 reads the tests and controls from the foundation's README (NChecksLists), so the instrument now runs what the 1.0.1 README runs.",
    "by": "CE-02 engineer (lead)",
    "at": "2026-12-06T00:17:57Z"
+  },
+  "ask": {
+   "judgment": "meaning-unchanged",
+   "reason": "The seven cone theorems whose types changed under Lean 4.36 (Cascade.Answer.mentionView_candOf, validateSplit_none, Standin.unionFamilyFrom_cons, witnessSpecBy_join, witnessSpec_join, Form.Joint.JInput.essential_iff_sel, Form.Pres.Open.Split.lside_top) were reviewed at f0497439 and judged not to change what this instrument computes or claims. Re-checked on main f049743 before recording: both snapshots, the registry's cites and the recomputed 1.0.0→1.0.1 comparison are identical to what the reviewers read.",
+   "by": "Owner ruling (CE-02 follow-up rulings, Ruling 4); recorded by CE-02 lead",
+   "at": "2026-12-06T04:46:50Z"
+  },
+  "book1-diff": {
+   "judgment": "meaning-unchanged",
+   "reason": "The seven cone theorems whose types changed under Lean 4.36 (Cascade.Answer.mentionView_candOf, validateSplit_none, Standin.unionFamilyFrom_cons, witnessSpecBy_join, witnessSpec_join, Form.Joint.JInput.essential_iff_sel, Form.Pres.Open.Split.lside_top) were reviewed at f0497439 and judged not to change what this instrument computes or claims. Re-checked on main f049743 before recording: both snapshots, the registry's cites and the recomputed 1.0.0→1.0.1 comparison are identical to what the reviewers read.",
+   "by": "Owner ruling (CE-02 follow-up rulings, Ruling 4); recorded by CE-02 lead",
+   "at": "2026-12-06T04:46:50Z"
+  },
+  "relational": {
+   "judgment": "meaning-unchanged",
+   "reason": "The seven cone theorems whose types changed under Lean 4.36 (Cascade.Answer.mentionView_candOf, validateSplit_none, Standin.unionFamilyFrom_cons, witnessSpecBy_join, witnessSpec_join, Form.Joint.JInput.essential_iff_sel, Form.Pres.Open.Split.lside_top) were reviewed at f0497439 and judged not to change what this instrument computes or claims. Re-checked on main f049743 before recording: both snapshots, the registry's cites and the recomputed 1.0.0→1.0.1 comparison are identical to what the reviewers read.",
+   "by": "Owner ruling (CE-02 follow-up rulings, Ruling 4); recorded by CE-02 lead",
+   "at": "2026-12-06T04:46:50Z"
   }
  }
 }
