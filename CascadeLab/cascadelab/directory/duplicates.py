@@ -130,6 +130,8 @@ def report(ixs, named=(), renames=(), budget=200000, max_group=40):
             out["missing"].append(row)
         elif p["mode"] == "definition" and not p.get("named"):
             sig_only += 1
+    verified_groups = [{"declarations": c, "modules": sorted({ix.decls[n]["module"] for n in c})}
+                       for c in _components([(p["a"], p["b"]) for p in out["verified"]])]
     groups = {m: [{"declarations": c, "modules": sorted({ix.decls[n]["module"] for n in c}),
                    "books": sorted({str(ix.decls[n].get("book")) for n in c})} for c in _components(e)]
               for m, e in exact_edges.items()}
@@ -139,7 +141,7 @@ def report(ixs, named=(), renames=(), budget=200000, max_group=40):
             "candidates": {"pairs": len(pairs), **stats},
             "tier1_exact": {"statement_groups": groups["statement"], "definition_groups": groups["definition"],
                             "pairs": out["exact"]},
-            "tier2_verified": out["verified"], "tier3_heuristic": out["heuristic"],
+            "tier2_verified": out["verified"], "tier2_groups": verified_groups, "tier3_heuristic": out["heuristic"],
             "named_pairs": out["named"], "controls": out["controls"], "undecided": out["undecided"], "missing": out["missing"],
             "same_signature_only_definitions": sig_only,
             "limits": ["candidates are same-kind declarations whose compiled types hash alike, plus named pairs: "
@@ -157,14 +159,16 @@ def markdown(r):
              "## Tier 1: exact", "", "### Theorems with identical statements", ""]
     for g in t1["statement_groups"]:
         sp = [p for p in t1["pairs"] if p["mode"] == "statement" and p["a"] in g["declarations"]]
+        books = [b for b in g["books"] if b not in ("None", "")]
         lines.append(f"- {' = '.join('`' + d + '`' for d in g['declarations'])} "
-                     f"(modules: {', '.join(g['modules'])}; books: {', '.join(g['books'])})"
+                     f"(modules: {', '.join(g['modules'])}" + (f"; books: {', '.join(books)}" if books else "") + ")"
                      + ("; identical proofs" if sp and all(p.get("same_proof") for p in sp) else ""))
     lines += ["", "### Definitions identical in signature and body", ""]
     for g in t1["definition_groups"]:
         lines.append(f"- {' = '.join('`' + d + '`' for d in g['declarations'])} (modules: {', '.join(g['modules'])})")
     lines += ["", "## Tier 2: verified (definitionally equal, not identical)", ""]
-    lines += [f"- `{p['a']}` ≡ `{p['b']}` ({p['mode']})" for p in r["tier2_verified"]] or ["- none"]
+    lines += [f"- {' ≡ '.join('`' + d + '`' for d in g['declarations'])} (modules: {', '.join(g['modules'])})"
+              for g in r.get("tier2_groups", [])] or ["- none"]
     lines += ["", "## Tier 3: heuristic (named renamings only)", ""]
     lines += [f"- `{p['a']}` ~ `{p['b']}` under {p['renaming']}" for p in r["tier3_heuristic"]] or ["- none named"]
     lines += ["", "## Named pairs (every verdict)", ""]
@@ -174,6 +178,11 @@ def markdown(r):
     lines += ["", "## Controls (deliberate, excluded from the tiers above)", ""]
     lines += [f"- `{p['a']}` / `{p['b']}`: {p['verdict']}" for p in r["controls"]] or ["- none"]
     lines += ["", f"Definitions sharing only a signature: {r['same_signature_only_definitions']} pairs (not listed).",
-              f"Undecided: {len(r['undecided'])}. Missing: {len(r['missing'])}.", "", "## Limits", ""]
+              f"Undecided: {len(r['undecided'])}. Missing: {len(r['missing'])}.", ""]
+    big = r["candidates"].get("skipped_large_groups", [])
+    lines += ["## Same-type groups too large to pair", ""]
+    lines += [f"- {g['mode']}, {g['size']} declarations, e.g. {', '.join('`' + n + '`' for n in g['sample'])}"
+              for g in big] or ["- none"]
+    lines += ["", "## Limits", ""]
     lines += [f"- {x}" for x in r["limits"]]
     return "\n".join(lines) + "\n"

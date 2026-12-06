@@ -720,7 +720,7 @@ def main(argv=None):
     s.add_argument("--from", dest="from_module", help="position (and find): the module a result would be used from")
     s.add_argument("--at", help="position: the declaration of --from at which it would be used (later declarations flagged)")
     s.add_argument("--pair", nargs=2, action="append", default=[], metavar=("A", "B"), help="duplicates: also decide this named pair")
-    s.add_argument("--rename", action="append", default=[], metavar="A=B", help="duplicates: a renaming for the named pairs (tier 3)")
+    s.add_argument("--rename", action="append", default=[], metavar="A=B", help="duplicates: a renaming tried on every named pair (tier 3); repeat for several")
     s.add_argument("--budget", type=int, default=200000, help="duplicates: heartbeats per definitional-equality check")
     s.add_argument("--max-group", type=int, default=40, help="duplicates: larger same-type groups are listed, not paired")
     s.add_argument("--markdown", action="store_true", help="duplicates: print the report as Markdown")
