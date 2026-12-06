@@ -39,7 +39,7 @@ def isAux (n : Name) : Bool := (((privateToUserName? n).getD n).components.drop 
 /-- Direct references of `self`'s type and value, looking through generated auxiliaries and, with `local`, through
 the declarations of the file being elaborated (the candidate file's helpers, which have no module); the second
 component lists those local declarations. `false` if out of fuel. -/
-def refsOfL (env : Environment) (self : Name) (local : Bool) (fuel : Nat := 100000) :
+def refsOfL (env : Environment) (self : Name) (useLocal : Bool) (fuel : Nat := 100000) :
     NameSet × NameSet × Bool := Id.run do
   let some ci := env.find? self | return ({}, {}, true)
   let mut out : NameSet := {}
@@ -52,7 +52,7 @@ def refsOfL (env : Environment) (self : Name) (local : Bool) (fuel : Nat := 1000
     let c := work.back!
     work := work.pop
     if c == self then continue
-    let isLocal := local && (env.getModuleIdxFor? c).isNone && env.contains c
+    let isLocal := useLocal && (env.getModuleIdxFor? c).isNone && env.contains c
     if isAux c || isLocal then
       if seen.contains c then continue
       seen := seen.insert c

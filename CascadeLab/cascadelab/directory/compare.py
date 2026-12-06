@@ -111,7 +111,7 @@ def compare_many(jobs, file, ixs, budget=400000, downstream_limit=400, timeout=1
         rc, out = _lean(f1, td, lp, timeout=timeout)
         msgs, n = _messages(out)
         elab = {"ok": rc == 0, "exit": rc, "messages": msgs, "message_count": n,
-                "sorry": "declaration uses 'sorry'" in out}
+                "sorry": bool(re.search(r"declaration uses .sorry.", out))}
         for r in reports:
             r["elaboration"] = elab
         if rc != 0 or not live:
