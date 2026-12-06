@@ -9,6 +9,9 @@ usage (stdin is a REST reply, {"ok":…, "result":…}):
   deps_check.py expect FIXTURE              < trace reply         → exit 0 when the known answer is present
   deps_check.py lab-args FIXTURE                                  → the `cascadelab dir` arguments, JSON
   deps_check.py cross FIXTURE GATEWAY.json LAB.json               → exit 0 when the two extractors agree
+  deps_check.py whole                                             → fixtures that ask a whole-library question
+  deps_check.py pair FIXTURE INDEX.json PROBE.json                → exit 0 when the served index (answered_from
+                                                                    "index") and the probe give the same answer
 
 The fixtures are declarations of Cascade 1.0.0 and 1.0.1. When a release renames them, update FIXTURES (the release
 runbook says so). The cross-check compares the gateway probe with CascadeLab's DeclTrace, which are independent
@@ -107,12 +110,41 @@ def main(argv):
     if cmd == "fixtures":
         print("\n".join(FIXTURES))
         return 0
+    if cmd == "whole":
+        print("\n".join(k for k, f in FIXTURES.items()
+                        if f["request"].get("direction") == "used_by" or f["request"].get("transitive")))
+        return 0
     f = FIXTURES[argv[2]]
     if cmd == "request":
         print(json.dumps({**f["request"], "build": argv[3]}))
         return 0
     if cmd == "label":
         print(f["label"])
+        return 0
+    if cmd == "request-probe":
+        print(json.dumps({**f["request"], "build": argv[3], "method": "probe", "limit": 5000}))
+        return 0
+    if cmd == "request-index":
+        print(json.dumps({**f["request"], "build": argv[3], "method": "index", "limit": 5000}))
+        return 0
+    if cmd == "pair":
+        a, b = json.load(open(argv[3])), json.load(open(argv[4]))
+        if not (a.get("ok") and b.get("ok")):
+            print("one side failed: " + str(a.get("error") or b.get("error"))[:400])
+            return 1
+        ra, rb = a["result"], b["result"]
+        if ra.get("answered_from") != "index" or rb.get("answered_from") != "probe":
+            print(f"answered_from {ra.get('answered_from')} / {rb.get('answered_from')}; index: {ra.get('index')}")
+            return 1
+        key = "used_by" if "used_by" in ra else "reached"
+        sig = lambda r: {(h["name"], h.get("in_type"), h.get("in_value"), h.get("distance")) for h in r[key]}
+        if ra.get("truncated") or rb.get("truncated"):
+            print("truncated; raise the limit")
+            return 1
+        if sig(ra) != sig(rb):
+            print(f"index only: {sorted(sig(ra) - sig(rb))[:10]}; probe only: {sorted(sig(rb) - sig(ra))[:10]}")
+            return 1
+        print(f"agree on {len(sig(ra))} results")
         return 0
     if cmd == "lab-args":
         print(json.dumps(f.get("lab") or []))
