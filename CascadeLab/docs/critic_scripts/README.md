@@ -3,6 +3,8 @@
 Unregistered scripts written by critics during CL-01. They are kept as history, not instruments: none is in the
 index, and none is run by `selftest`.
 
+**`fuzz_rel.py` was promoted in CascadeLab 1.9.0 as the `relational-fuzz` instrument** (issue #216): generator in `cascadelab/finite/relational_gen.py`, runner in `cascadelab/relational_fuzz.py`. This copy is kept as history.
+
 ## `fuzz_rel.py`: the `validate_spec` question (answered for the Owner's CE-02 rulings, 2026-12-06)
 
 The CE-02 archivist pilot judged `fuzz_rel.py` "not yet" and asked whether `lean.relational.ask_term`'s call to
