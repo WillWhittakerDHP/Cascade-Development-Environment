@@ -36,6 +36,9 @@ HISTORICAL = (
     "COMMISSIONS/B3-A01/preparation/",
     "COMMISSIONS/B3-A01/evidence/",
     "COMMISSIONS/B3-A01/repair/",
+    # Files preserved from retired or historical workspaces (CE-02 B2, Routine 3a): byte-exact copies of
+    # uncompiled drafts pinned to their original build; preserved, never checked against the active release.
+    "COMMISSIONS/CE-02/preserved/",
 )
 
 
