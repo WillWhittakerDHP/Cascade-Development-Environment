@@ -22,11 +22,39 @@ from . import foundation
 from .env import n_lean_dir, n_root, verify_n
 from .run import new_run_dir, preserve, run
 
-TESTS = ["tests/CaseBank.lean", "tests/ParitySetting.lean", "tests/ImplicationRoute.lean",
-         "tests/ReplyScope.lean", "tests/CellScope.lean", "tests/DocExamples.lean"]
-CONTROLS = ["ConflictingIdentifier", "InvalidEligibility", "FalseCertificate", "FalsePossibleAnswers",
-            "NeverAnswers", "FalseScopeWarranted", "FalseScopeEssential", "FalseEmptyDetermined",
-            "FalseCellListed", "FalseUnclassifiedListed", "ListingHypothesisNeeded"]
+# The test files and Lean controls come from the selected foundation's own README ("Building and checking"), so the
+# smoke run follows the foundation (1.7.3; CE-02's contract review found that 1.0.1's README added
+# tests/CtorIdxGenuine.lean and six controls/CtorIdx*.lean that a hard-coded N list silently skipped).
+LAB_EXTRA_TESTS = ["tests/DocExamples.lean"]       # the Lab's own addition since CL-01, not in the README; required
+_N_TESTS = ["tests/CaseBank.lean", "tests/ParitySetting.lean", "tests/ImplicationRoute.lean",
+            "tests/ReplyScope.lean", "tests/CellScope.lean"]
+_N_CONTROLS = ["ConflictingIdentifier", "InvalidEligibility", "FalseCertificate", "FalsePossibleAnswers",
+               "NeverAnswers", "FalseScopeWarranted", "FalseScopeEssential", "FalseEmptyDetermined",
+               "FalseCellListed", "FalseUnclassifiedListed", "ListingHypothesisNeeded"]
+
+
+def readme_checks(root=None):
+    """(tests, controls) named by the foundation's NATIVE/README.md: every `lake env lean tests/X.lean` line, and the
+    names of the `for c in …; do ! lake env lean controls/$c.lean` loop. Refuses (ValueError) if either is not found,
+    rather than guessing."""
+    import re
+    text = (Path(root or n_root()) / "NATIVE" / "README.md").read_text()
+    tests = re.findall(r"^lake env lean (tests/[A-Za-z0-9_]+\.lean)", text, re.M)
+    loops = re.findall(r"for c in ((?:[A-Za-z0-9_ ]|\\\n)+?); do\s*\n\s*! lake env lean controls/\$c\.lean", text)
+    if not tests or len(loops) != 1:
+        raise ValueError("NATIVE/README.md: could not find its test files and its single control loop")
+    controls = loops[0].replace("\\\n", " ").split()
+    return tests + [t for t in LAB_EXTRA_TESTS if t not in tests], controls
+
+
+def _lists():
+    try:
+        return readme_checks()
+    except (OSError, ValueError):
+        return _N_TESTS + LAB_EXTRA_TESTS, _N_CONTROLS
+
+
+TESTS, CONTROLS = _N_TESTS + LAB_EXTRA_TESTS, _N_CONTROLS        # original N's lists; run_all() reads the README
 
 
 SORRY_RE = __import__("re").compile(r"declaration uses [`']sorry[`']")
@@ -54,17 +82,27 @@ def first_error(text):
     return None
 
 
-REQUIRED = ([f"LEAN/{t}" for t in TESTS] + [f"LEAN/controls/{c}.lean" for c in CONTROLS] +
-            ["LEAN/scripts/ModGraph.lean", "LEAN/scripts/check_imports.py", "LEAN/scripts/check_books.py",
+def required(tests, controls):
+    return ([f"LEAN/{t}" for t in tests] + [f"LEAN/controls/{c}.lean" for c in controls] + _REQUIRED_FIXED)
+
+
+_REQUIRED_FIXED = (["LEAN/scripts/ModGraph.lean", "LEAN/scripts/check_imports.py", "LEAN/scripts/check_books.py",
              "LEAN/controls/NegBookI.lean", "LEAN/controls/NegBookIRoute.lean", "LEAN/controls/NegUntaggedRoute.lean",
              "tools/check_docs.py", "tools/check_order.py", "LEAN/controls/OrderPlantedBookI.md",
              "LEAN/controls/OrderPlantedDoc.lean"])
+REQUIRED = required(TESTS, CONTROLS)
 
 
 def compatibility(root=None):
     native = Path(root or n_root()) / "NATIVE"
-    missing = [r for r in REQUIRED if not (native / r).is_file()]
-    return {"foundation": foundation.current()["id"], "compatible": not missing, "missing": missing}
+    try:
+        tests, controls = readme_checks(root)
+        src = "NATIVE/README.md"
+    except (OSError, ValueError) as e:
+        return {"foundation": foundation.current()["id"], "compatible": False, "missing": [], "why": str(e)}
+    missing = [r for r in required(tests, controls) if not (native / r).is_file()]
+    return {"foundation": foundation.current()["id"], "compatible": not missing, "missing": missing,
+            "tests": tests, "controls": controls, "lists_from": src}
 
 
 def run_all(include_docs=True):
@@ -83,6 +121,12 @@ def run_all(include_docs=True):
     rows.append({"check": "verify_n_before", "ok": verify_n()["ok"]})
 
     def go(name, cmd, expect_fail=False, cwd=L, timeout=1800, diag_file=None):
+        script = next((a for a in cmd if isinstance(a, str) and a.endswith(".py")), None)
+        if script and not (Path(cwd) / script).is_file():         # a missing tool is never a rejected control
+            rows.append({"check": name, "expect": "fail" if expect_fail else "pass", "exec_class": "missing_tool",
+                         "exit": None, "wall_s": 0, "ok": False, "uses_sorry": False, "crashed": True,
+                         "first_error": f"{script} not found in {cwd}", "located_diagnostic": None})
+            return {"stdout": "", "stderr": "", "exit": None, "exec_class": "missing_tool"}
         r = run(cmd, cwd=cwd, timeout=timeout)
         preserve(d, name.replace("/", "_"), r)
         sorry = uses_sorry(r["stdout"] + r["stderr"])
@@ -98,7 +142,8 @@ def run_all(include_docs=True):
                      "located_diagnostic": loc})
         return r
 
-    for t in TESTS:
+    tests, controls = readme_checks()
+    for t in tests:
         go(t, ["lake", "env", "lean", t])
     g = go("ModGraph", ["lake", "env", "lean", "--run", "scripts/ModGraph.lean"])
     graph = d / "graph.tsv"
@@ -109,10 +154,13 @@ def run_all(include_docs=True):
         go(f"check_books_neg_{c}", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "scripts/check_books.py", str(graph), "--source", f"controls/{c}.lean"], expect_fail=True)
     go("check_books_neg_NegUntaggedRoute", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "scripts/check_books.py", str(graph), "--source",
                                            "controls/NegUntaggedRoute.lean", "--layer", "technical"], expect_fail=True)
-    for c in CONTROLS:
+    for c in controls:
         go(f"control_{c}", ["lake", "env", "lean", f"controls/{c}.lean"], expect_fail=True, diag_file=f"controls/{c}.lean")
     if include_docs:
-        root = L.parent
+        # The docs/order tools live in the foundation's NATIVE/ tree (tools/, BOOK/), which on the research server is
+        # the scratch copy, not the mounted build's parent (1.7.3: from /lab they never ran, and the two must-fail
+        # plants "passed" because a missing script also exits nonzero).
+        root = n_root() / "NATIVE"
         go("check_docs", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "tools/check_docs.py", "--examples"], cwd=root)
         go("check_order", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "tools/check_order.py", "--no-lean"], cwd=root)
         go("check_order_plant_book_i", [sys.executable, "-I", "-B", "-X", f"pycache_prefix={pyc}", "tools/check_order.py", "--no-lean", "--plant-book-i",
