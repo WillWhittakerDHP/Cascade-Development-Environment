@@ -12,6 +12,10 @@ import asyncio, json, os, re, uuid
 from . import core as C
 
 SOCK = os.environ.get("CASCADE_RESEARCH_SOCKET", "/run/cascade-research/research.sock")
+# The isolated digestion treatment: a second instance of the same service over branch pilot/digest-1. Reads reach it
+# with store="pilot"; writes reach it when their commission is open there. Production is never written by the pilot.
+PILOT_SOCK = os.environ.get("CASCADE_RESEARCH_PILOT_SOCKET", "/run/cascade-research-pilot/research.sock")
+_PILOT_COMS: dict = {"at": 0.0, "ids": set()}
 SCOPE = "memory"
 
 
@@ -19,11 +23,12 @@ class Unavailable(C.GatewayError):
     status = 503
 
 
-async def _request(method, path, body=None, timeout=180):
+async def _request(method, path, body=None, timeout=180, sock=None):
     try:
-        reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(SOCK), 10)
+        reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(sock or SOCK), 10)
     except (OSError, asyncio.TimeoutError):
-        raise Unavailable("the research memory service is not running")
+        raise Unavailable("the pilot research memory is not running" if sock == PILOT_SOCK
+                          else "the research memory service is not running")
     raw = json.dumps(body or {}).encode()
     writer.write(f"{method} {path} HTTP/1.1\r\nHost: research\r\nContent-Type: application/json\r\n"
                  f"Content-Length: {len(raw)}\r\nConnection: close\r\n\r\n".encode() + raw)
@@ -38,18 +43,50 @@ async def _request(method, path, body=None, timeout=180):
     return int(head.split()[1]), json.loads(payload or b"{}")
 
 
+async def pilot_commissions() -> set:
+    """Commission ids open in the pilot store (cached 30 s; empty when the pilot isn't running)."""
+    import time as _t
+    if _t.monotonic() - _PILOT_COMS["at"] > 30:
+        try:
+            code, res = await _request("POST", "/commission/list", {}, timeout=20, sock=PILOT_SOCK)
+            _PILOT_COMS["ids"] = set(res.get("ids") or []) if code == 200 else set()
+        except Exception:  # noqa: BLE001 — no pilot running means nothing routes there
+            _PILOT_COMS["ids"] = set()
+        _PILOT_COMS["at"] = _t.monotonic()
+    return _PILOT_COMS["ids"]
+
+
+async def route(body: dict):
+    """The socket a call goes to: store="pilot", or a commission open in the pilot; otherwise production."""
+    store = body.pop("store", None)
+    if store not in (None, "", "production", "pilot"):
+        raise C.GatewayError('store is "production" (default) or "pilot"')
+    if store == "pilot":
+        return PILOT_SOCK
+    for k in ("commission", "by_commission"):
+        v = body.get(k)
+        if is_commission_number(v) and canonical(v) in await pilot_commissions():
+            return PILOT_SOCK
+    return SOCK
+
+
 async def call(principal: C.Principal, path: str, body: dict | None = None, write=False, method="POST"):
     C.require(principal, SCOPE)
     body = {k: v for k, v in (body or {}).items() if v is not None}
+    sock = await route(body)
     if write:
         body["principal"] = principal.name
         body["owner"] = principal.is_owner          # asserted by the gateway; callers can't set it
         body.setdefault("request_id", f"{path.strip('/').replace('/', '.')}-{uuid.uuid4().hex[:20]}")
-    code, res = await _request(method, path, body)
+    code, res = await _request(method, path, body, sock=sock)
     if code != 200:
         err = C.NotFound if code == 404 else C.GatewayError
-        raise err(f"research memory refused ({code}): {res.get('error')}")
+        raise err(f"{'pilot ' if sock == PILOT_SOCK else ''}research memory refused ({code}): {res.get('error')}")
     res.pop("ok", None)
+    if sock == PILOT_SOCK:
+        res["store"] = "pilot"
+        if path == "/commission/open":
+            _PILOT_COMS["at"] = 0.0
     if write and "request_id" not in res:
         res["request_id"] = body["request_id"]
     return res
@@ -79,10 +116,11 @@ async def bind(principal: C.Principal, commission, participant_id, op: str, cont
     A stopped commission refuses its lead (participant `lead`); running specialists finish. Returns the binding with
     the canonical commission number (B3-A-14 -> B3-A14). Writes that preserve ideas may leave both out: the memory
     then returns an informal binding (commission None, role `informal`), and provenance is the connection itself."""
+    sock = PILOT_SOCK if (is_commission_number(commission) and canonical(commission) in await pilot_commissions()) else SOCK
     code, res = await _request("POST", "/commission/check", {"commission": commission,
                                                              "participant_id": participant_id, "op": op,
                                                              "context": context, "principal": principal.name,
-                                                             "owner": principal.is_owner})
+                                                             "owner": principal.is_owner}, sock=sock)
     if code != 200:
         where = f" under commission {commission!s:.40} / {participant_id!s:.40}" if commission else ""
         raise Unbound(f"refused{where}: {res.get('error')}")
