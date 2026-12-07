@@ -105,6 +105,40 @@ d = T / "workspaces/rel-a/repo/NATIVE/LEAN"
 (d / "A.lean").write_text("x"); (d / ".lake/build").mkdir(parents=True); (d / ".lake/build/B.lean").write_text("y")
 check(RL.lean_tree_digest(d)[1] == 1, "the receipt's tree digest counts sources, not .lake")
 
+# ---- Mode B probes (decision sheet D2): release-shaped, never published, by mechanism and not by name only
+for b, good in (("probe/swap-1", True), ("probe/", False), ("probe/../main", False), ("candidate/x", False)):
+    check(bool(RL.PROBE_RE.match(b)) == good, f"probe branch {b!r} {'allowed' if good else 'refused'}")
+check(not RL.BRANCH_RE.match("probe/swap-1"), "a probe branch is not a publishable branch name")
+ok, e = refused(RL.create, prin, "prb-x", "candidate/x", "main", "", True, want="probe/<name>")
+check(ok, "probe=true with a candidate/* branch is refused", e)
+ok, e = refused(RL.create, prin, "prb-y", "probe/x", "main", "", False, want="probe=true")
+check(ok, "a probe/* branch without probe=true is refused, and the reply names probe=true", e)
+ok, e = refused(RL.create, C.Principal("t3", "oauth:X", ["inspect"]), "prb-z", "probe/x", "main", "", True,
+                want="lean")
+check(ok or "lean" in e, "creating a probe needs lean", e)
+make_ws("prb-a")
+mp = json.loads(C.ws_meta_path("prb-a").read_text())
+mp.update(probe=True, publishable=False, branch="probe/swap-1")
+C.atomic_json(C.ws_meta_path("prb-a"), mp)
+for who, p_ in (("a lean-only connection", prin), ("the Owner with release", pub)):
+    try:
+        RL.publish(p_, "prb-a", "x"); check(False, f"release_publish refuses a probe for {who}")
+    except C.Forbidden as e:
+        check("probe" in str(e) and "never published" in str(e), f"release_publish refuses a probe for {who}", e)
+mp.update(branch="candidate/sneaky")                # flag set, branch renamed: still refused by the flag
+C.atomic_json(C.ws_meta_path("prb-a"), mp)
+try:
+    RL.push("prb-a", "candidate/sneaky"); check(False, "push refuses a probe even on a candidate/* branch name")
+except C.Forbidden as e:
+    check("probe" in str(e), "push refuses a probe even on a candidate/* branch name", e)
+s1 = RL._build_slot()
+s2 = RL._build_slot()
+check(s1 is not None and s2 is None, "release builds are serialized: a second slot is refused while one is held")
+s1.close()
+s3 = RL._build_slot()
+check(s3 is not None, "the slot is free again once the build ends")
+s3.close()
+
 # ---- cascade-job release-pin (root only): checks the gateway's answer against the host, never reads the checkout
 if os.getuid() == 0:
     J = REPO / "CascadeServer/sbin/cascade-job"

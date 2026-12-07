@@ -203,7 +203,15 @@ release)
   jqok 'd["ok"] and d["result"]["kind"] == "release" and d["result"]["ready"] and d["result"]["pins"]["shelf"].startswith("lean")' < /tmp/e2e-rel.json; ok $? "release workspace: Cascade checkout pinned to the Mathlib shelf" "$(show 'd' 300 < /tmp/e2e-rel.json)"
   api lake '{"workspace":"'"$WR"'","args":["env","lean","--version"]}' | jqok 'd["ok"] and "Lean (version" in d["result"]["stdout"]'; ok $? "release workspace: its toolchain runs in the sandbox"
   api publish '{"workspace":"'"$WR"'","message":"x",'"$BIND"'}' | jqok '(not d["ok"]) and "release_publish" in d["error"]'; ok $? "release workspace: research publishing refused"
-  api ws_retire "{\"workspace\":\"$WR\",$BIND}" >/dev/null ;;
+  api ws_retire "{\"workspace\":\"$WR\",$BIND}" >/dev/null
+  # a Mode B probe (D2): the same release-shaped checkout on a local probe/* branch; never built or published here
+  WP=e2e-mode-b-probe-$(date +%s)
+  api release_workspace_create '{"workspace":"'"$WP"'","branch":"probe/e2e","probe":true,"purpose":"e2e Mode B probe"}' > /tmp/e2e-probe.json
+  jqok 'd["ok"] and d["result"]["probe"] and d["result"]["publishable"] is False and d["result"]["ready"]' < /tmp/e2e-probe.json
+  ok $? "probe workspace: release-shaped, pinned, marked unpublishable" "$(show 'd' 300 < /tmp/e2e-probe.json)"
+  api release_publish '{"workspace":"'"$WP"'","message":"must never push"}' | jqok '(not d["ok"]) and "probe" in d["error"]'
+  ok $? "probe workspace: release_publish refuses it (before any permission check)"
+  api ws_retire "{\"workspace\":\"$WP\",$BIND}" >/dev/null ;;
 cleanup)
   for w in $WA $WB; do api ws_retire "{\"workspace\":\"$w\",$BIND}" >/dev/null; done; rm -f $WSF; echo "retired $WA $WB" ;;
 esac; done

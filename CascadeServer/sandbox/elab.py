@@ -263,12 +263,67 @@ def release_check(targets):
     audit = [ln.split("info: Audit.lean", 1)[1].split(": ", 1)[-1][:2000] for ln in lines if "info: Audit.lean" in ln]
     axioms = next((a for a in audit if a.startswith("axiom audit")), None)
     m = re.search(r"Build completed successfully \((\d+) jobs\)", log)
-    return {"ok": p.returncode == 0 and m is not None, "lean": lean, "secs": round(time.time() - t0, 1),
+    rules = _rule_checks(benv) if p.returncode == 0 and m is not None else \
+        {"imports": {"checked": False, "why": "the build failed"}, "books": None, "partition": None}
+    return {**rules, "ok": p.returncode == 0 and m is not None, "lean": lean, "secs": round(time.time() - t0, 1),
             "jobs": int(m.group(1)) if m else None, "failed": failed,
             "errors": [ln[:400] for ln in lines if ln.startswith("error")][:30],
-            "sorry_warnings": log.count("declaration uses 'sorry'"), "audit": audit, "axioms": axioms,
+            "sorry_warnings": len(re.findall(r"declaration uses .sorry.", log)), "audit": audit, "axioms": axioms,
             "fetched_anything": bool(re.search(r"\b(fetching|cloning|Downloaded: [1-9]|Updating)", log)),
             "tail": "\n".join(lines[-40:])[-6000:]}
+
+
+def _rule_checks(benv):
+    """Cascade's own import rules (scripts/check_imports.py), book boundary (scripts/check_books.py) and book
+    partition (scripts/book_partition.py) on the compiled import graph (scripts/ModGraph.lean), when the checkout
+    has them. A script that cannot run is reported as unchecked, never as passed."""
+    import re, subprocess, tempfile
+    sc = FOUNDATION / "scripts"
+    if not (sc / "ModGraph.lean").exists():
+        return {"imports": {"checked": False, "why": "no scripts/ModGraph.lean in this checkout"}, "books": None,
+                "partition": None}
+    with tempfile.TemporaryDirectory(prefix="release-rules-") as td:
+        g = os.path.join(td, "graph.tsv")
+        r = subprocess.run(["lake", "env", "lean", "--run", "scripts/ModGraph.lean"], cwd=FOUNDATION, env=benv,
+                           capture_output=True, text=True, timeout=600)
+        if r.returncode or not r.stdout.strip():
+            return {"imports": {"checked": False, "why": "ModGraph failed: " + (r.stderr or r.stdout)[-300:]},
+                    "books": None, "partition": None}
+        open(g, "w").write(r.stdout)
+
+        def run(script, *args):
+            if not (sc / script).exists():
+                return None
+            q = subprocess.run(["python3", "-I", "-B", f"scripts/{script}", *args], cwd=FOUNDATION, env=benv,
+                               capture_output=True, text=True, timeout=300)
+            return q.returncode, (q.stdout + q.stderr)
+
+        out = {}
+        ci = run("check_imports.py", g)
+        if ci is None:
+            out["imports"] = {"checked": False, "why": "no scripts/check_imports.py"}
+        else:
+            rc, txt = ci
+            tot = re.search(r"IMPORT CHECK FAILED: (\d+) violation", txt)
+            passed = "IMPORT CHECK PASSED" in txt
+            out["imports"] = ({"checked": True, "ok": True, "violations": 0} if rc == 0 and passed else
+                              {"checked": True, "ok": False, "violations": int(tot.group(1)),
+                               "listed": [ln.strip() for ln in txt.splitlines() if re.match(r"^\s*R[1-6]\b", ln)][:200]}
+                              if rc == 1 and tot else {"checked": False, "why": f"exit {rc}: {txt[-300:]}"})
+        cb = run("check_books.py", g)
+        out["books"] = None if cb is None else {"checked": cb[0] in (0, 1), "ok": cb[0] == 0, "tail": cb[1][-1500:]}
+        pt = os.path.join(td, "part.tsv")
+        bp = run("book_partition.py", g, pt)
+        if bp is None or bp[0] or not os.path.exists(pt):
+            out["partition"] = None if bp is None else {"checked": False, "why": bp[1][-300:]}
+        else:
+            part = {}
+            for ln in open(pt).read().splitlines()[1:]:
+                mod, book, *_ = ln.split("\t")
+                part[mod] = book
+            out["partition"] = {"checked": bool(part), "modules": part,
+                                "counts": {b: sum(1 for v in part.values() if v == b) for b in sorted(set(part.values()))}}
+        return out
 
 
 def main(argv):

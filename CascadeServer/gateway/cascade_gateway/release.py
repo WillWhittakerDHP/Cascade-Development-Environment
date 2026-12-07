@@ -18,6 +18,9 @@ from . import core as C
 
 RELEASE_REPO_URL = os.environ.get("CASCADE_RELEASE_REPO_URL", "https://github.com/WillWhittakerDHP/Cascade")
 BRANCH_RE = re.compile(r"^(candidate|port)/[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
+PROBE_RE = re.compile(r"^probe/[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
+NO_PUSH = "no-push://probe-workspaces-are-never-published"
+BUILD_SLOTS = max(1, int(os.environ.get("CASCADE_RELEASE_BUILD_SLOTS", "1")))
 SHELF = C.ROOT / "shared/mathlib"
 PROJECT = "NATIVE/LEAN"
 RECEIPT = "RELEASE_CHECK.json"
@@ -77,13 +80,21 @@ def _release_ws(ws: str) -> dict:
     return m
 
 
-def create(principal: C.Principal, ws: str, branch: str, base: str = "main", purpose: str = "") -> dict:
+def create(principal: C.Principal, ws: str, branch: str, base: str = "main", purpose: str = "",
+           probe: bool = False) -> dict:
+    """A release workspace, or with `probe` a release-shaped PROBE (Mode B, decision sheet D2): the same checkout,
+    pins and checks, on a local `probe/*` branch that is never published. Both need only `lean`; neither grants or
+    needs `release`."""
     C.require(principal, "lean")
     C.check_ws_id(ws)
     if C.ws_meta_path(ws).exists():
         raise C.GatewayError(f"workspace {ws} already exists")
-    if not BRANCH_RE.match(branch or ""):
-        raise C.GatewayError("branch: candidate/<name> or port/<name> (main and tags are never written)")
+    if probe:
+        if not PROBE_RE.match(branch or ""):
+            raise C.GatewayError("a probe's branch is probe/<name> (local to the server, never pushed)")
+    elif not BRANCH_RE.match(branch or ""):
+        raise C.GatewayError("branch: candidate/<name> or port/<name> (main and tags are never written); for an "
+                             "experimental substitution use probe=true with probe/<name>")
     if not C.BRANCH_RE.match(base or ""):
         raise C.GatewayError(f"invalid base branch {base}")
     with C.new_checkout(ws, RELEASE_REPO_URL, branch, base, "ws-create-release", ws) as (start, exists):
@@ -91,6 +102,9 @@ def create(principal: C.Principal, ws: str, branch: str, base: str = "main", pur
              "branch_existed": exists, "release": None, "foundation": None, "build_id": None, "toolchain": None,
              "created_by": principal.name, "created_at": C.now(), "last_used_at": C.now(), "purpose": purpose[:300],
              "commission": None, "created_by_participant": None, "head_at_creation": start}
+        if probe:
+            m.update(probe=True, publishable=False)
+            C.git(ws, "remote", "set-url", "--push", "origin", NO_PUSH)     # a second lock besides the flag
         (C.STATE / "workspaces").mkdir(exist_ok=True)
         C.atomic_json(C.ws_meta_path(ws), m)
     try:
@@ -119,6 +133,32 @@ async def check(principal: C.Principal, ws: str, targets: list[str] | None = Non
     m = _release_ws(ws)
     if targets and (len(targets) > 20 or any(not re.match(r"^[A-Za-z0-9_.+:]{1,120}$", t) for t in targets)):
         raise C.GatewayError("targets: up to 20 Lake target names (default: the project's default targets)")
+    slot = _build_slot()
+    if slot is None:
+        raise C.GatewayError(f"all {BUILD_SLOTS} release-build slot(s) are busy (substitution and release builds are "
+                             "serialized; each can take most of an hour): retry when the running build finishes")
+    try:
+        return await _check(principal, ws, m, targets)
+    finally:
+        slot.close()
+
+
+def _build_slot():
+    """One of BUILD_SLOTS exclusive locks, or None when all are held."""
+    import fcntl
+    d = C.STATE / "locks"
+    d.mkdir(exist_ok=True)
+    for i in range(BUILD_SLOTS):
+        f = open(d / f"release-build-{i}.lock", "w")
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return f
+        except BlockingIOError:
+            f.close()
+    return None
+
+
+async def _check(principal: C.Principal, ws: str, m: dict, targets) -> dict:
     p = _pin(ws)
     head = C.git(ws, "rev-parse", "HEAD").strip()
     dirty = [ln for ln in C.git(ws, "status", "--porcelain", "--", ".", *EXCLUDE).splitlines()]
@@ -139,16 +179,28 @@ async def check(principal: C.Principal, ws: str, targets: list[str] | None = Non
                "axioms": res.get("axioms"), "fetched_anything": res.get("fetched_anything"),
                "secs": round(time.time() - t0, 1), "checked_at": C.now(), "checked_by": principal.name,
                "server_job": rec.get("job"), "exit": rec.get("exit"),
+               "imports": res.get("imports"), "books": res.get("books"), "partition": res.get("partition"),
+               "probe": bool(m.get("probe")), "base": m.get("base"),
                "verification": "lake build of the checkout's Lean project in the research sandbox (no network), "
                                "Mathlib and dependencies from the server's shelf at the manifest's exact revisions; "
                                "the default targets include Cascade's Audit (route links, route independence, axioms, "
-                               "compiler substitutions). Not an adoption."}
+                               "compiler substitutions), and Cascade's own import rules, book boundary and book "
+                               "partition run on the compiled import graph. Not an adoption."
+                               + (" A PROBE: an experimental substitution, never published." if m.get("probe") else "")}
     C.write_file(ws, RECEIPT, json.dumps(receipt, indent=1) + "\n")
     C.touch_ws(ws)
     return {**receipt, "receipt": RECEIPT, "tail": res.get("tail", "")}
 
 
+def _refuse_probe(m: dict):
+    if m.get("probe") or m.get("publishable") is False or PROBE_RE.match(m.get("branch") or ""):
+        raise C.Forbidden(f"{m.get('ws')} is a probe workspace (Mode B): its substitutions are experiments and are "
+                          "never published, whatever the connection's permissions. To propose the change, make a "
+                          "release workspace on a candidate/* branch and apply it there.")
+
+
 def publish(principal: C.Principal, ws: str, message: str) -> dict:
+    _refuse_probe(C.get_ws(ws))          # before the permission check: no grant publishes a probe
     C.require(principal, "release")      # pushing to Cascade is its own grant (Owner, 6 Dec 2026), not `lean`
     m = _release_ws(ws)
     if not BRANCH_RE.match(m["branch"]):
@@ -176,6 +228,7 @@ def publish(principal: C.Principal, ws: str, message: str) -> dict:
 
 
 def push(ws: str, branch: str) -> dict:
+    _refuse_probe(C.get_ws(ws))
     if not BRANCH_RE.match(branch):
         raise C.Forbidden("refusing to push outside candidate/* and port/*")
     key = C.STATE / "secrets/cascade-release-key"
@@ -197,15 +250,20 @@ def register(mcp, me, RO):
     """Add the release tools to the gateway's MCP server; returns the REST operations."""
 
     @mcp.tool()
-    async def release_workspace_create(workspace: str, branch: str, base: str = "main", purpose: str = "") -> dict:
+    async def release_workspace_create(workspace: str, branch: str, base: str = "main", purpose: str = "",
+                                       probe: bool = False) -> dict:
         """Create a release workspace: a checkout of Cascade itself (WillWhittakerDHP/Cascade) on `branch`
         (candidate/<name> or port/<name>; an existing branch is checked out, otherwise it starts from `base`), for
         work on Cascade's own sources, e.g. proof repairs for a new toolchain. Its Lean project (NATIVE/LEAN) is where
         a foundation usually is, so file_read/file_write, lake (build …), beam and lean_snippet work on it as usual;
         the toolchain is the checkout's lean-toolchain, and Mathlib comes from the server's shelf at the manifest's
         exact revisions (offline). Says `ready: false` with the fix when the server can't serve those pins.
-        Informal: no commission; the pull request to Cascade is the review."""
-        return create(me(), workspace, branch, base, purpose)
+        Informal: no commission; the pull request to Cascade is the review.
+        probe=true (Mode B, real substitution): the same release-shaped workspace on a local probe/<name> branch,
+        for replacing a declaration in Cascade itself and rebuilding to verify what `lab dir compare` predicted.
+        A probe can be checked with release_check but is never published: release_publish refuses it whatever the
+        connection's permissions, and its checkout has no push URL."""
+        return create(me(), workspace, branch, base, purpose, probe)
 
     @mcp.tool()
     async def release_check(workspace: str, targets: list[str] | None = None) -> dict:
