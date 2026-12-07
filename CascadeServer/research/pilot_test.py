@@ -140,5 +140,35 @@ ok(not call("/revise", dict({"id": G, "grade": "formal", "claim": "z", "reason":
    "grade never raised (formal is already the top)")
 ok(not call("/revise", dict({"id": R3, "grade": "formal", "reason": "raise"}, **W))["ok"], "a grade is never raised in place")
 
+# ---- frictions reported by B1-B90
+ok(rel(K1, "carries", C12, part="certificate", preserves="reformulated", note="certificate restated as a witness table")["ok"],
+   "a second carry-over from the same pair, for another part (one as stated, one reformulated)")
+ok(len([x for x in call("/get", {"id": K1})["record"]["frontmatter"]["relations"] if x.get("carries") == C12]) == 2,
+   "both carry-overs kept")
+ok(rel(K1, "carries", C12, part="certificate", preserves="reformulated", note="again").get("committed") is False,
+   "the same part twice is a no-op")
+ok(not any(f.startswith("exposed") for f in call("/get", {"id": F, "section": "toc"})["flags"]),
+   "a retired record shows where it went, not exposure")
+W3 = rec("Another result on the consolidated account", "Uses G again.", relations=[{"depends_on": G}])
+time.sleep(1.2)
+wv = call("/revise", dict({"id": G, "claim": "## flip\nFlip sensitivity is §9.4 relevance, on correlated families too.\n\n## essential\nEssential premises (wording).\n\n## product\nThe product case.",
+                           "reason": "wording", "substantive": False}, **W))
+ok(wv["ok"] and wv["kind"] == "wording" and call("/grounds", {"id": W3})["exposed"] is None,
+   "a wording-only revision exposes nothing")
+ok(call("/grounds", {"id": W2})["exposed"] is not None, "W2 still exposed by the earlier substantive revision")
+time.sleep(1.2)
+ra = call("/revise", dict({"id": W2, "reason": "re-examined against the extended account: still holds"}, **W))
+ok(ra["ok"] and ra["kind"] == "reaffirmed" and ra["revision"] == ra["from_revision"], "nothing changed: a reaffirmation, same revision")
+ok(call("/grounds", {"id": W2})["exposed"] is None, "the reaffirmation clears exposure from the upstream revision")
+W4 = rec("Rests on W2", "Uses W2.", relations=[{"depends_on": W2}])
+time.sleep(1.2)
+call("/revise", dict({"id": W2, "reason": "re-examined again"}, **W))
+ok(call("/grounds", {"id": W4})["exposed"] is None, "and a reaffirmation exposes nothing downstream")
+la = call("/revise", dict({"id": K2, "lean_add": [{"decl": "X.cost_counted", "build": "b"}], "reason": "the counted bound"}, **W))
+ok(la["ok"] and any(x["decl"] == "X.cost_counted" for x in call("/get", {"id": K2})["record"]["frontmatter"]["lean"]),
+   "a revision can add Lean citations")
+long = call("/create", dict({"kind": "note", "title": "x" * 230, "claim": "c", "origin": "t"}, **W))
+ok(not long["ok"] and "too long" in long["error"], "an overlong title says so", long.get("error"))
+
 print(f"\n{passed} passed, {failed} failed  ({T})")
 raise SystemExit(1 if failed else 0)
