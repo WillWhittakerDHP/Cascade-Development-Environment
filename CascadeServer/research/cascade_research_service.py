@@ -744,7 +744,7 @@ def exposure(rid, recs, _memo=None, _stack=None):
             if dev.get(h, {}).get("refuted_by"):
                 cand.append({"cause": f"{h} refuted by {dev[h]['refuted_by'][0]}", "distance": 1, "via": t})
             for x in recs[h]["fm"].get("revisions") or []:
-                if isinstance(x, dict) and _ts(x.get("at")) > mine:
+                if isinstance(x, dict) and x.get("kind", "substantive") == "substantive" and _ts(x.get("at")) > mine:
                     cand.append({"cause": f"{h} revised in place since this was established ({x.get('reason', '')[:80]})",
                                  "distance": 1, "via": t})
             up = exposure(h, recs, _memo, _stack)
@@ -764,10 +764,12 @@ def current_grounds(rid, recs):
         if rel != "depends_on" or t not in recs:
             continue
         hs = heads(t, recs)
-        out.append({"original": t, "current": [{"id": h, "parts": [st[2].get("part") for st in steps if st[1] == "carries"]}
-                                              for h, steps in hs],
+        cur = {}
+        for h, steps in hs:
+            cur.setdefault(h, []).extend(st[2].get("part") for st in steps if st[1] == "carries")
+        out.append({"original": t, "current": [{"id": h, "parts": ps} for h, ps in cur.items()],
                     "continuous": all(_step_cause(*st) is None for _h, steps in hs for st in steps),
-                    **({"branches": len(hs)} if len(hs) > 1 else {})})
+                    **({"branches": len(cur)} if len(cur) > 1 else {})})
     return out
 
 
@@ -776,7 +778,7 @@ def grounds_report(b):
     rid = b.get("id", "")
     if rid not in recs:
         raise Missing(f"no record {rid!r}")
-    ex = exposure(rid, recs) if PILOT else None
+    ex = exposure(rid, recs) if PILOT and not retired(rid, recs) else None
     return {"id": rid, "pilot": PILOT, "retired": retired(rid, recs), "current_heads": [h for h, _s in heads(rid, recs)],
             "current_grounds": current_grounds(rid, recs), "exposed": ex,
             "reading": "Original grounds are the record's own depends_on; current grounds resolve them through "
@@ -796,7 +798,7 @@ def pilot_flags(rid, recs):
             bits.append(h + (f" §{parts[0]}" if parts else ""))
         out.append("retired: now in " + "; ".join(bits) + (f" (+{len(hs) - 3} more)" if len(hs) > 3 else "")
                    + (" — branches, choose by part" if len(hs) > 1 else ""))
-    ex = exposure(rid, recs)
+    ex = None if retired(rid, recs) else exposure(rid, recs)   # a retired record's grounds are its heads' business
     if ex:
         fm = recs[rid]["fm"]
         conc = isinstance(fm.get("resolution"), dict) and fm["resolution"].get("as") == "conclusion"
@@ -837,7 +839,10 @@ def now_block(rid, recs):
 
 def revise(b):
     """PILOT: improve a current account in place. Writes a new revision (reviews of the old one stop counting; a
-    conclusion is withdrawn), records why, and exposes what was established on the earlier text."""
+    conclusion is withdrawn) and records why. A substantive revision (the default) exposes what was established on
+    the earlier text; substantive=false marks a wording-only change that exposes nothing. With nothing changed, it
+    records a reaffirmation: the record was re-examined against its current grounds, which clears exposure caused
+    by earlier in-place revisions upstream and exposes nothing downstream."""
     if not PILOT:
         raise Bad("in-place revision is available only in the digestion pilot")
     who = principal(b)
@@ -860,13 +865,25 @@ def revise(b):
             if g not in GRADES or GRADES.index(g) < GRADES.index(fm.get("grade") or "remarked"):
                 raise Bad("grade may be lowered in a revision, never raised")
             fm["grade"] = g
-        fm.setdefault("revisions", []).append({"at": now(), "from_revision": before, "reason": reason,
+        add = b.get("lean_add")
+        if add is not None:
+            if not (isinstance(add, list) and 0 < len(add) <= 40 and
+                    all(isinstance(x, dict) and isinstance(x.get("decl"), str) for x in add)):
+                raise Bad("lean_add: a list of {decl, build or source, path?} citations")
+            have = {x.get("decl") for x in fm.get("lean") or [] if isinstance(x, dict)}
+            fm["lean"] = list(fm.get("lean") or []) + [x for x in add if x["decl"] not in have]
+        changed = new_body != body or g is not None or add is not None or title != title_of(body)
+        sub = b.get("substantive", True)
+        if not isinstance(sub, bool):
+            raise Bad("substantive is true or false")
+        kind = ("substantive" if sub else "wording") if changed else "reaffirmed"
+        fm.setdefault("revisions", []).append({"at": now(), "kind": kind, "from_revision": before, "reason": reason,
                                                "by": bound.get("participant_id") or who,
                                                "commission": bound.get("commission")})
         withdrawn = withdraw_if_revised(fm, new_body, before, "revised in place")
         p.write_text(render(fm, new_body))
         res = commit([p], "revise", rid, title, reason + (f"\n\n{withdrawn}" if withdrawn else ""), who, bound=bound)
-        return {"id": rid, "from_revision": before, "revision": revision_of(fm, new_body), **res,
+        return {"id": rid, "kind": kind, "from_revision": before, "revision": revision_of(fm, new_body), **res,
                 **({"acceptance_withdrawn": withdrawn} if withdrawn else {})}
     return idempotent("revise", b, do)
 
@@ -1701,7 +1718,9 @@ def _text(b, k, n, required=True):
     v = b.get(k)
     if v is None and not required:
         return None
-    if not isinstance(v, str) or not v.strip() or len(v) > n:
+    if isinstance(v, str) and len(v) > n:
+        raise Bad(f"{k} is too long ({len(v)} characters; at most {n})")
+    if not isinstance(v, str) or not v.strip():
         raise Bad(f"{k} is required (text up to {n} characters)" if required else f"{k} must be text ≤{n}")
     return v.strip()
 
@@ -1911,6 +1930,9 @@ def relate(b):
             raise Bad(f"relation must be one of {RELATIONS}")
         cur = list(fm.get("relations") or [])
         existing = [i for i, (r, t, _n) in enumerate(rels(fm)) if r == rel and t == target]
+        if rel == "carries" and not b.get("remove"):        # one carry-over per part, several parts per pair
+            existing = [i for i, it in enumerate(cur) if isinstance(it, dict) and it.get("carries") == target
+                        and it.get("part") == b.get("part")]
         if b.get("remove"):
             reason = _text(b, "reason", 2000)          # removing or retyping a relation is substantive
             if not existing:

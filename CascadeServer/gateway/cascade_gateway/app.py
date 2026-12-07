@@ -957,13 +957,18 @@ async def research_grounds(id: str, store: str | None = None) -> dict:
 
 @mcp.tool()
 async def research_revise(id: str, reason: str, commission: str, participant_id: str, claim: str | None = None,
-                          title: str | None = None, grade: str | None = None, request_id: str | None = None) -> dict:
+                          title: str | None = None, grade: str | None = None, lean_add: list[dict] | None = None,
+                          substantive: bool = True, request_id: str | None = None) -> dict:
     """Digestion pilot only: improve a current account in place (Git keeps the earlier text). Writes a new revision:
     reviews of the earlier one stop counting, a conclusion is withdrawn, and records established on the earlier text
-    become exposed. A grade may be lowered, never raised. A retired record is revised through its current account."""
+    become exposed. substantive=false marks a wording-only change: it exposes nothing. lean_add appends Lean
+    citations. Called with nothing to change, it records a reaffirmation: the record was re-examined against its
+    current grounds, which clears exposure from earlier in-place revisions upstream and exposes nothing. A grade
+    may be lowered, never raised. A retired record is revised through its current account."""
     return await R.call(me(), "/revise", {"id": id, "reason": reason, "commission": commission,
                                           "participant_id": participant_id, "claim": claim, "title": title,
-                                          "grade": grade, "request_id": request_id}, write=True)
+                                          "grade": grade, "lean_add": lean_add, "substantive": substantive,
+                                          "request_id": request_id}, write=True)
 
 
 @mcp.tool(annotations=RO)
@@ -993,11 +998,12 @@ async def research_view(name: str, book: str | None = None, author: str | None =
 
 
 @mcp.tool(annotations=RO)
-async def research_schema() -> dict:
+async def research_schema(store: str | None = None) -> dict:
     """The record format's rules: kinds, grades (kind of warrant, never raised in place), relations, version
-    pinning, what may be maintained and what may not. Read before contributing."""
+    pinning, what may be maintained and what may not. Read before contributing. store="pilot" gives the digestion
+    pilot's rules (carries, in-place revision)."""
     C.require(me(), R.SCOPE)
-    return await R.call(me(), "/schema", method="GET")
+    return await R.call(me(), "/schema", {"store": store}, method="GET")
 
 
 @mcp.tool(annotations=RO)
@@ -1085,14 +1091,14 @@ async def _bridge_check(target: str, bridge: list[dict], commission: str | None)
     """Non-circularity: a bridge must not rest on the declarations of the record it retires."""
     got = await R.call(me(), "/get", {"id": target, "section": "sources", "commission": commission})
     old = {x.get("decl") for x in (got.get("lean") or []) if isinstance(x, dict)}
-    unchecked = []
+    unchecked, identity = [], []
     for x in bridge:
         name = x.get("decl") if isinstance(x, dict) else None
         if not name:
             continue
-        if name in old:
-            raise C.GatewayError(f"bridge {name} is one of {target}'s own declarations: a carry-over must derive the "
-                                 "old statement from the new account")
+        if name in old:                       # a decomposition carries the very declaration: identity, not circularity
+            identity.append(name)
+            continue
         try:
             tr = await I.trace_dependencies(name, "uses", None, None, 5000, True, "auto")
         except Exception:  # noqa: BLE001 — not in the adopted build: experimental
@@ -1101,10 +1107,16 @@ async def _bridge_check(target: str, bridge: list[dict], commission: str | None)
         hit = sorted(old & {r.get("name") for r in tr.get("reached", [])})
         if hit:
             raise C.GatewayError(f"bridge {name} rests on {hit}, declarations of the record it would retire: circular")
+    bits = []
+    if identity:
+        bits.append("identity: " + ", ".join(identity) + " is the earlier record's own declaration, carried unchanged")
     if unchecked:
-        return ("experimental bridge " + ", ".join(unchecked) + ": non-circularity not checked by the index; check it "
-                "in the workspace (CascadeLab DeclTrace, transitive uses) and say so in the note")
-    return "adopted bridge: transitive uses checked against the retired record's declarations"
+        bits.append("experimental bridge " + ", ".join(unchecked) + ": non-circularity not checked by the index; "
+                    "check it in the workspace (CascadeLab DeclTrace, transitive uses) and say so in the note")
+    rest = [x for x in bridge if isinstance(x, dict) and x.get("decl") not in identity + unchecked]
+    if rest:
+        bits.append("adopted bridge: transitive uses checked against the earlier record's declarations")
+    return "; ".join(bits)
 
 
 @mcp.tool()
