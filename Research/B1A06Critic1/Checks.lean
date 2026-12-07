@@ -1,0 +1,1 @@
+-- Superseded: see Research/B1A06/Critic1Checks.lean (local imports resolve only within Research/B1A06).
