@@ -49,10 +49,13 @@ GRADED = {"hypothesis", "finding", "objection", "note"}           # carry a grad
 STATEFUL = {"question", "hypothesis", "obligation"}               # carry a state
 GRADES = ("formal", "argued", "conjectured", "remarked")
 STATES = ("open", "settled", "withdrawn")
+PILOT = os.environ.get("CASCADE_RESEARCH_PILOT") == "1"     # the isolated digestion treatment only (§3 of the revision)
 RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refines", "supersedes", "depends_on",
-             "relates", "same_claim_as")
+             "relates", "same_claim_as") + (("carries",) if PILOT else ())
+REL_META = {"note", "part", "preserves", "bridge", "bridge_check", "complete", "because"}
+SUPERSEDE_BECAUSE = ("narrowed", "corrected", "withdrawn")
 FIELDS = ("id", "kind", "grade", "version", "checked_against", "state", "settled_by", "author", "origin", "books",
-          "concepts", "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "historical")
+          "concepts", "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "historical", "revisions")
 REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge")   # with the body and dependencies: what a review pins
 REVISION_RELATIONS = ("depends_on",)   # what the claim rests on; supports, answers, relates… are harmless to it
 PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge", "historical")  # plus the body (title + claim)
@@ -150,7 +153,7 @@ def rels(fm):
     out = []
     for item in fm.get("relations") or []:
         if isinstance(item, dict):
-            ks = [k for k in item if k != "note"]
+            ks = [k for k in item if k not in REL_META]
             if len(ks) == 1:
                 out.append((ks[0], item[ks[0]], item.get("note")))
                 continue
@@ -290,6 +293,14 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
             add(f"{r} → itself")
         if r == "same_claim_as" and (not isinstance(note, str) or not note.strip()):
             add("same_claim_as needs a note comparing the claims and their scope")
+    for item in fm.get("relations") or []:
+        if isinstance(item, dict) and "carries" in item:
+            add_ = carry_problems(item, ids)
+            for x in add_:
+                add(x)
+        if isinstance(item, dict) and item.get("because") is not None and \
+                ("supersedes" not in item or item["because"] not in SUPERSEDE_BECAUSE):
+            add(f"because belongs to supersedes and is one of {SUPERSEDE_BECAUSE}")
         if note is not None and not isinstance(note, str):
             add("relation note must be text")
     if not title_of(body):
@@ -307,6 +318,11 @@ def validate_all(recs=None, parse_errors=None):
     errs = list(parse_errors or [])
     for rid, r in recs.items():
         errs += check_record(rid, r["fm"], r["body"], ids, active)
+        for item in r["fm"].get("relations") or []:          # a formal account carried over as stated needs its Lean
+            if isinstance(item, dict) and item.get("carries") in recs and item.get("preserves") == "as_stated" \
+                    and recs[item["carries"]]["fm"].get("grade") == "formal" and not item.get("bridge"):
+                errs.append(f"{rid}: carrying the formal record {item['carries']} over as stated needs a Lean bridge "
+                            "(declarations deriving its statement from this account, not resting on its own)")
     return errs
 
 
@@ -466,7 +482,7 @@ def summary(rid, r, active, inbound=None, recs=None):
     if inbound is not None:
         s["inbound"] = inbound
     if recs is not None and rid in recs:
-        d = dev_flags(rid, recs)
+        d = pilot_flags(rid, recs) + dev_flags(rid, recs)
         if d:
             s["developments"] = d
     return s
@@ -601,6 +617,258 @@ def entry(rid, recs, active):
     return {"id": rid, "kind": fm.get("kind"), "grade": fm.get("grade"), "title": title_of(recs[rid]["body"])[:160],
             "version": fm.get("version"), "version_flag": flag(fm, active),
             "flags": flags(fm, active, rid, recs)}
+
+
+# ----------------------------------------------------------------------------------------------- current organization
+# PILOT only (CASCADE_RESEARCH_PILOT=1, the isolated digestion treatment). Original grounds stay in each record and
+# its revision. Current placement and current grounds are derived here:
+#   carries: <old id>   stated on a successor: it takes up `part` of the old record, `preserves` as_stated or
+#                       reformulated (the note gives the translation); a formal as_stated carry-over names a Lean
+#                       `bridge`; `complete: true` on the carry-over that finishes taking the old record up.
+#   A record is retired when something supersedes it or a complete carry-over takes it up. Retrieval shows current
+#   records and moves matches on retired ones to their heads. A record is exposed when its current grounds reach a
+#   supersession, refutation, reformulation, an in-place revision made after it was established, or an exposed record.
+# Warrant continuity: every step from an original dependency to its current heads is an as_stated carry-over.
+
+def carry_problems(item, ids):
+    out = []
+    if item.get("preserves") not in ("as_stated", "reformulated"):
+        out.append("carries needs preserves: as_stated or reformulated")
+    if not isinstance(item.get("part"), str) or not item["part"].strip():
+        out.append("carries needs part: which part of the earlier record this takes up (a section, a claim, or 'all')")
+    if item.get("preserves") == "reformulated" and not (isinstance(item.get("note"), str) and item["note"].strip()):
+        out.append("a reformulated carry-over needs a note giving the translation")
+    if item.get("complete") is not None and not isinstance(item["complete"], bool):
+        out.append("complete is true or false")
+    br = item.get("bridge")
+    if br is not None and not (isinstance(br, list) and all(isinstance(x, dict) and isinstance(x.get("decl"), str) for x in br)):
+        out.append("bridge is a list of {decl, build or source, path?}")
+    return out
+
+
+def _org(recs):
+    """inbound successor steps: {old: [(successor, relation, meta)]}, cached with the read cache."""
+    key = id(recs)
+    if _READ.get("org_key") == key:
+        return _READ["org"]
+    inn = {}
+    for rid, r in recs.items():
+        for item in r["fm"].get("relations") or []:
+            if isinstance(item, dict):
+                for rel in ("carries", "supersedes"):
+                    if rel in item and item[rel] in recs:
+                        inn.setdefault(item[rel], []).append((rid, rel, {k: item[k] for k in REL_META if k in item}))
+    _READ["org_key"], _READ["org"] = key, inn
+    return inn
+
+
+def retired(rid, recs):
+    if not PILOT:
+        return False
+    return any(rel == "supersedes" or meta.get("complete") for _s, rel, meta in _org(recs).get(rid, []))
+
+
+def heads(rid, recs, _seen=None):
+    """[(head id, [steps])] where each step is (from, relation, meta, to). Never chooses between branches."""
+    _seen = _seen or set()
+    if rid in _seen:
+        return []
+    _seen = _seen | {rid}
+    if not retired(rid, recs):
+        return [(rid, [])]
+    out = []
+    for succ, rel, meta in _org(recs).get(rid, []):
+        for h, steps in heads(succ, recs, _seen):
+            out.append((h, [(rid, rel, meta, succ)] + steps))
+    return out or [(rid, [])]
+
+
+def _created(recs):
+    """When each record was created and last revised in place (Git; cached by HEAD)."""
+    if _READ.get("created_key") == _READ.get("key") and "created" in _READ:
+        return _READ["created"]
+    out, cur = {}, None
+    for line in git("log", "--diff-filter=A", "--name-only", "--format=@%aI", "--", RECS, check=False).stdout.splitlines():
+        if line.startswith("@"):
+            cur = line[1:]
+        elif line.endswith(".md") and cur:
+            out.setdefault(Path(line).stem, cur)
+    _READ["created_key"], _READ["created"] = _READ.get("key"), out
+    return out
+
+
+def _ts(x):
+    try:
+        t = dt.datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+        return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
+    except ValueError:
+        return dt.datetime.min.replace(tzinfo=dt.timezone.utc)
+
+
+def established(rid, recs):
+    revs = recs[rid]["fm"].get("revisions") or []
+    return max([_ts(_created(recs).get(rid, ""))] + [_ts(x.get("at")) for x in revs if isinstance(x, dict)])
+
+
+def _step_cause(frm, rel, meta, to):
+    if rel == "supersedes":
+        return f"{frm} superseded ({meta.get('because') or 'replaced'}) by {to}"
+    if meta.get("preserves") != "as_stated":
+        return f"{frm} carried into {to} only as reformulated"
+    return None
+
+
+def exposure(rid, recs, _memo=None, _stack=None):
+    """None, or {cause, distance, via}: the nearest reason this record's current grounds need reconsideration."""
+    if not PILOT:
+        return None
+    _memo = {} if _memo is None else _memo
+    _stack = _stack or set()
+    if rid in _memo:
+        return _memo[rid]
+    if rid in _stack:
+        return None
+    _stack = _stack | {rid}
+    best = None
+    mine = established(rid, recs)
+    dev = developments(recs)
+    for rel, t, _n in rels(recs[rid]["fm"]):
+        if rel != "depends_on" or t not in recs:
+            continue
+        cand = []
+        for h, steps in heads(t, recs):
+            for st in steps:
+                c = _step_cause(*st)
+                if c:
+                    cand.append({"cause": c, "distance": 1, "via": t})
+            if dev.get(h, {}).get("refuted_by"):
+                cand.append({"cause": f"{h} refuted by {dev[h]['refuted_by'][0]}", "distance": 1, "via": t})
+            for x in recs[h]["fm"].get("revisions") or []:
+                if isinstance(x, dict) and _ts(x.get("at")) > mine:
+                    cand.append({"cause": f"{h} revised in place since this was established ({x.get('reason', '')[:80]})",
+                                 "distance": 1, "via": t})
+            up = exposure(h, recs, _memo, _stack)
+            if up:
+                cand.append({"cause": up["cause"], "distance": up["distance"] + 1, "via": t})
+        for c in cand:
+            if best is None or c["distance"] < best["distance"]:
+                best = c
+    _memo[rid] = best
+    return best
+
+
+def current_grounds(rid, recs):
+    """Each original dependency, its current heads and whether warrant continues through every step."""
+    out = []
+    for rel, t, _n in rels(recs[rid]["fm"]):
+        if rel != "depends_on" or t not in recs:
+            continue
+        hs = heads(t, recs)
+        out.append({"original": t, "current": [{"id": h, "parts": [st[2].get("part") for st in steps if st[1] == "carries"]}
+                                              for h, steps in hs],
+                    "continuous": all(_step_cause(*st) is None for _h, steps in hs for st in steps),
+                    **({"branches": len(hs)} if len(hs) > 1 else {})})
+    return out
+
+
+def grounds_report(b):
+    recs = load_read()
+    rid = b.get("id", "")
+    if rid not in recs:
+        raise Missing(f"no record {rid!r}")
+    ex = exposure(rid, recs) if PILOT else None
+    return {"id": rid, "pilot": PILOT, "retired": retired(rid, recs), "current_heads": [h for h, _s in heads(rid, recs)],
+            "current_grounds": current_grounds(rid, recs), "exposed": ex,
+            "reading": "Original grounds are the record's own depends_on; current grounds resolve them through "
+                       "carry-overs. Warrant continues only through as_stated carry-overs. Exposure is information: "
+                       "the result may survive, need another argument, or fail; finding out is mathematical work."}
+
+
+def pilot_flags(rid, recs):
+    if not PILOT:
+        return []
+    out = []
+    if retired(rid, recs):
+        hs = heads(rid, recs)
+        bits = []
+        for h, steps in hs[:3]:
+            parts = [st[2].get("part") for st in steps if st[1] == "carries" and st[2].get("part")]
+            bits.append(h + (f" §{parts[0]}" if parts else ""))
+        out.append("retired: now in " + "; ".join(bits) + (f" (+{len(hs) - 3} more)" if len(hs) > 3 else "")
+                   + (" — branches, choose by part" if len(hs) > 1 else ""))
+    ex = exposure(rid, recs)
+    if ex:
+        fm = recs[rid]["fm"]
+        conc = isinstance(fm.get("resolution"), dict) and fm["resolution"].get("as") == "conclusion"
+        out.append(("established earlier; current warrant needs reconsideration: " if conc else "exposed: ")
+                   + ex["cause"] + (f" (distance {ex['distance']})" if ex["distance"] > 1 else ""))
+    return out
+
+
+def collapse(scored, recs):
+    """Move scores of retired records to their current heads; return {head: [former ids]}."""
+    via = {}
+    if not PILOT:
+        return via
+    for rid in [k for k in scored if retired(k, recs)]:
+        sc = scored.pop(rid)
+        for h, _steps in heads(rid, recs):
+            if h != rid:
+                scored[h] = max(scored.get(h, 0), sc)
+                via.setdefault(h, []).append(rid)
+    return via
+
+
+def now_block(rid, recs):
+    out = []
+    for h, steps in heads(rid, recs):
+        parts = [st[2].get("part") for st in steps if st[1] == "carries"]
+        e = {"id": h, "title": title_of(recs[h]["body"]), "steps": [
+            {"from": f, "relation": rel, **{k: v for k, v in meta.items() if k in ("part", "preserves", "because", "note")}, "to": t}
+            for f, rel, meta, t in steps]}
+        if parts and parts[-1] and parts[-1] != "all":
+            hit = [(hh, a, z) for hh, a, z in sections_of(recs[h]["body"]) if parts[-1].lower() in hh.lower()]
+            if hit:
+                e["section"] = hit[0][0]
+                e["text"] = recs[h]["body"][hit[0][1]:hit[0][2]].strip()[:6000]
+        out.append(e)
+    return out
+
+
+def revise(b):
+    """PILOT: improve a current account in place. Writes a new revision (reviews of the old one stop counting; a
+    conclusion is withdrawn), records why, and exposes what was established on the earlier text."""
+    if not PILOT:
+        raise Bad("in-place revision is available only in the digestion pilot")
+    who = principal(b)
+    bound = bind(b, "revise")
+    rid = b.get("id")
+    reason = _text(b, "reason", 2000)
+
+    def do():
+        p, fm, body = _load_one(rid)
+        recs = load_all()[0]
+        if retired(rid, recs):
+            raise Bad(f"{rid} is retired; revise its current account instead: {[h for h, _ in heads(rid, recs)]}")
+        before = revision_of(fm, body)
+        title = _text(b, "title", 200, False) or title_of(body)
+        claim = b.get("claim")
+        new_body = f"# {title}\n\n{claim.strip()}\n" if isinstance(claim, str) and claim.strip() else \
+            body.replace(f"# {title_of(body)}", f"# {title}", 1)
+        g = b.get("grade")
+        if g is not None:
+            if g not in GRADES or GRADES.index(g) < GRADES.index(fm.get("grade") or "remarked"):
+                raise Bad("grade may be lowered in a revision, never raised")
+            fm["grade"] = g
+        fm.setdefault("revisions", []).append({"at": now(), "from_revision": before, "reason": reason,
+                                               "by": bound.get("participant_id") or who,
+                                               "commission": bound.get("commission")})
+        withdrawn = withdraw_if_revised(fm, new_body, before, "revised in place")
+        p.write_text(render(fm, new_body))
+        res = commit([p], "revise", rid, title, reason + (f"\n\n{withdrawn}" if withdrawn else ""), who, bound=bound)
+        return {"id": rid, "from_revision": before, "revision": revision_of(fm, new_body), **res,
+                **({"acceptance_withdrawn": withdrawn} if withdrawn else {})}
+    return idempotent("revise", b, do)
 
 
 # ----------------------------------------------------------------------------------------------- declarations
@@ -763,6 +1031,17 @@ def view(name, recs=None, book=None, author=None, concept=None, record=None):
         recs, _ = load_all()
     active, _ = versions()
     hdr = f"<!-- generated by CascadeResearch from research/records; do not edit (active release {active}) -->\n"
+    if PILOT and name == "exposed":
+        allr = load_read()
+        rows = [(k, exposure(k, allr)) for k in sorted(allr) if not retired(k, allr)]
+        rows = [(k, e) for k, e in rows if e]
+        out = [hdr, "# Exposed\n", "Current records whose current grounds need reconsideration, nearest cause first. "
+               "Information, not assignments.\n"]
+        out += [f"- {k} — {e['cause']} (via {e['via']}, distance {e['distance']})" for k, e in
+                sorted(rows, key=lambda x: (x[1]["distance"], x[0]))] or ["Nothing exposed."]
+        return "\n".join(out) + "\n"
+    if PILOT and name != "history":
+        recs = {k: v for k, v in recs.items() if not retired(k, recs)}
     sel = lambda pred: [(k, recs[k]) for k in sorted(recs, key=lambda x: x) if pred(recs[k]["fm"])]  # noqa: E731
     inb = inbound_index(recs)
     if name == "register":
@@ -954,10 +1233,13 @@ def search(b, recs=None):
             hits.append((sc, rid))
     sc_map = {rid: sc for sc, rid in hits}
     demote_superseded(sc_map, recs)
+    via = collapse(sc_map, recs)
     hits = sorted(((v, k) for k, v in sc_map.items()), key=lambda x: (-x[0], x[1]))
     out = []
     for sc, rid in hits[:limit]:
         s = summary(rid, recs[rid], active, recs=recs)
+        if via.get(rid):
+            s["matched_through"] = via[rid]
         if qt:
             s["score"] = round(sc, 1)
             s["excerpt"] = excerpt(recs[rid]["body"], qt)
@@ -1024,6 +1306,12 @@ def get(b, recs=None):
         h, a, e = hit[0]
         return {"id": rid, "title": title_of(r["body"]), "section": h, "text": r["body"][a:e].strip(),
                 "flags": flags(r["fm"], active, rid, recs), "other_sections": [t["section"] for t in toc if t["section"] != h]}
+    if PILOT and retired(rid, recs):
+        return {"now": now_block(rid, recs), "record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs),
+                "frontmatter": r["fm"], "body": r["body"], "revision": revision_of(r["fm"], r["body"])},
+                "active_release": active,
+                "note": "This record is retired: its mathematics now lives in the current account(s) under `now` "
+                        "(the part it carried, and whether as stated). The original follows unchanged, as history."}
     return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs), "frontmatter": r["fm"],
                        "body": r["body"], "revision": revision_of(r["fm"], r["body"]),
                        "reviews": [{k: v for k, v in x.items() if k != "text"} for x in reviews_of(rid)]},
@@ -1071,6 +1359,7 @@ def rank(query, recs, concept=None):
         n = sum(1 for o in scored if o != rid and any(t == rid for _r, t, _n in rels(recs[o]["fm"])))
         scored[rid] += min(n, 4) * 0.75
     demote_superseded(scored, recs)
+    _READ["via"] = collapse(scored, recs)
     return sorted(((v, k) for k, v in scored.items()), key=lambda x: (-x[0], x[1]))
 
 
@@ -1100,6 +1389,7 @@ def flags(fm, active, rid=None, recs=None):
     elif fm.get("state") == "withdrawn":
         f.append("withdrawn")
     if rid is not None and recs is not None and rid in recs:
+        f.extend(pilot_flags(rid, recs))
         f.extend(dev_flags(rid, recs))
     return f
 
@@ -1205,6 +1495,8 @@ def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
             counts[k] = counts.get(k, 0) + 1
         for _sc, i in ranked[:lim]:
             ln = orient_line(i, recs[i], active, recs)
+            if _READ.get("via", {}).get(i):
+                ln += " [matched through former formulation " + ", ".join(_READ["via"][i][:2]) + "]"
             if used + len(ln) > cap:
                 break
             groups.setdefault(recs[i]["fm"].get("kind"), []).append(ln)
@@ -1228,6 +1520,8 @@ def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
     entries, used = [], 0
     for _sc, i in ranked[:lim]:
         e = dossier_entry(i, recs[i], recs, active, per)
+        if _READ.get("via", {}).get(i):
+            e["matched_through"] = _READ["via"][i]
         n = len(json.dumps(e, ensure_ascii=False))
         if entries and used + n > cap:
             break
@@ -1508,6 +1802,8 @@ def overlap_candidates(recs, added):
     """Shortlist records to read. Shared vocabulary or a declaration is not mathematical equivalence."""
     index = {}
     for rid, record in recs.items():
+        if retired(rid, recs):
+            continue
         fm = record["fm"]
         index[rid] = (normalize_text(title_of(record["body"])), {x["decl"] for x in citations(fm)},
                       {normalize_text(c) for c in fm.get("concepts") or []})
@@ -1631,9 +1927,12 @@ def relate(b):
             if existing:
                 return {"id": rid, "committed": False, "note": "relation already present"}
             item = {rel: target}
-            note = _text(b, "note", 500, False)
+            note = _text(b, "note", 2000 if rel == "carries" else 500, False)
             if note:
                 item["note"] = note
+            for k in ("part", "preserves", "bridge", "bridge_check", "complete", "because"):
+                if b.get(k) is not None:
+                    item[k] = b[k]
             cur.append(item)
             op, why = "relate", b.get("reason")
         before = revision_of(_load_one(rid)[1], body)
@@ -1903,6 +2202,8 @@ def resolution(rid, fm, body, b, bound, conclusion=False):
                            (f"; given but not qualifying: {[e.get('request_id') for e in given]}" if given else ""))
         if fails:
             missing.append(f"reviews: {fails} found that it fails at this revision")
+        if PILOT and (ex := exposure(rid, load_read())):
+            missing.append("current grounds: it is exposed (" + ex["cause"] + "); re-establish it first")
         if not good:
             stale = len(reviews_of(rid)) - len(at_rev)
             missing.append("review: at least one review (research_review, verdict stands or narrowed) from a "
@@ -2443,7 +2744,9 @@ class Handler(BaseHTTPRequestHandler):
             "/commission/state": lambda: commission_state(b),
             "/commission/check": lambda: commission_check(b),
             "/commission/transcript": lambda: commission_transcript(b),
-            "/by_decl": lambda: by_decl(b), "/commission/log": lambda: commission_log(b)}
+            "/by_decl": lambda: by_decl(b), "/commission/log": lambda: commission_log(b),
+            "/revise": lambda: revise(b), "/grounds": lambda: grounds_report(b),
+            "/commission/list": lambda: {"ids": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml"))}}
         if self.path in routes:
             return self.handle_one(routes[self.path])
         self.reply(404, {"ok": False, "error": "not found"})

@@ -907,22 +907,22 @@ async def inspect_sampling_provenance(batch_or_request_id: str) -> dict:
 
 @mcp.tool(annotations=RO)
 async def research_on(concept: str, depth: str = "orient", limit: int | None = None, offset: int = 0,
-                      budget: int | None = None) -> dict:
+                      budget: int | None = None, store: str | None = None) -> dict:
     """What the research memory holds on a concept or phrase (e.g. "bearer", "local global", "role"), ranked by
     relevance. depth="orient" (default): one line per record (id, kind, title, the claim's first sentence, flags),
     grouped by kind, with how many matched, how many are shown and how to continue. depth="dossier": the top
     records' own claims (excerpted at paragraph boundaries, cuts marked), Lean, relations and settlement grounds.
     depth="full": every match's summary. research_get(id, section=…) expands one record. Start here before an
-    investigation."""
+    investigation. store="pilot" reads the isolated digestion pilot instead of production."""
     return await R.call(me(), "/on", {"concept": concept, "depth": depth, "limit": limit, "offset": offset,
-                                      "budget": budget})
+                                      "budget": budget, "store": store})
 
 
 @mcp.tool(annotations=RO)
 async def research_search(query: str = "", kind: str | None = None, book: str | None = None,
                           state: str | None = None, concept: str | None = None, author: str | None = None,
                           grade: str | None = None, limit: int = 20, source_commission: str | None = None,
-                          origin_commission: str | None = None, decl: str | None = None) -> dict:
+                          origin_commission: str | None = None, decl: str | None = None, store: str | None = None) -> dict:
     """Search research memory by text and filters. source_commission matches an exact commission ID in origin,
     author or body; origin_commission limits to the recorded origin. A bare commission ID query also searches
     provenance. These are source associations, not evidence of participation or independent review.
@@ -930,11 +930,11 @@ async def research_search(query: str = "", kind: str | None = None, book: str | 
     Cascade.Support.shrink) is a declaration lookup: count is the records citing exactly that name, and each result
     says match=exact, same_short_name (possibly a different declaration) or mention (textual). Results carry
     `developments`: superseded by, refuted by, objected to by, refined by, reviews at the current revision, and
-    what they rest on that has since been superseded. These say a relation exists, not that a claim is invalid."""
+    what they rest on that has since been superseded. These say a relation exists, not that a claim is invalid. store="pilot" reads the isolated digestion pilot instead of production."""
     return await R.call(me(), "/search", {"query": query, "kind": kind, "book": book, "state": state,
                                           "concept": concept, "author": author, "grade": grade, "limit": limit,
                                           "source_commission": source_commission, "origin_commission": origin_commission,
-                                          "decl": decl})
+                                          "decl": decl, "store": store})
 
 
 @mcp.tool(annotations=RO)
@@ -947,27 +947,49 @@ async def research_log(commission: str, since: str | None = None) -> dict:
 
 
 @mcp.tool(annotations=RO)
-async def research_get(id: str, section: str | None = None) -> dict:
-    """One research record in full: frontmatter, body, inbound relations and version flag. Long accounts:
-    section="toc" lists the record's sections and sizes; section="<heading>" returns that section only ("claim" is
-    the part before the first heading). section="sources" returns cited source links, origin and Lean declarations
-    without expanding the full body."""
-    return await R.call(me(), "/get", {"id": id, "section": section})
+async def research_grounds(id: str, store: str | None = None) -> dict:
+    """Digestion pilot (store="pilot"): a record's original grounds (its depends_on), its current grounds (resolved
+    through carry-overs), whether warrant continues through every step, whether it is retired (and its current
+    heads), and whether it is exposed (the nearest reason its grounds need reconsideration, and how far away).
+    Exposure is information: the result may survive, need another argument or fail."""
+    return await R.call(me(), "/grounds", {"id": id, "store": store})
+
+
+@mcp.tool()
+async def research_revise(id: str, reason: str, commission: str, participant_id: str, claim: str | None = None,
+                          title: str | None = None, grade: str | None = None, request_id: str | None = None) -> dict:
+    """Digestion pilot only: improve a current account in place (Git keeps the earlier text). Writes a new revision:
+    reviews of the earlier one stop counting, a conclusion is withdrawn, and records established on the earlier text
+    become exposed. A grade may be lowered, never raised. A retired record is revised through its current account."""
+    return await R.call(me(), "/revise", {"id": id, "reason": reason, "commission": commission,
+                                          "participant_id": participant_id, "claim": claim, "title": title,
+                                          "grade": grade, "request_id": request_id}, write=True)
 
 
 @mcp.tool(annotations=RO)
-async def research_history(id: str, depth: int = 2) -> dict:
+async def research_get(id: str, section: str | None = None, store: str | None = None) -> dict:
+    """One research record in full: frontmatter, body, inbound relations and version flag. Long accounts:
+    section="toc" lists the record's sections and sizes; section="<heading>" returns that section only ("claim" is
+    the part before the first heading). section="sources" returns cited source links, origin and Lean declarations
+    without expanding the full body. store="pilot" reads the isolated digestion pilot instead of production."""
+    return await R.call(me(), "/get", {"id": id, "section": section, "store": store})
+
+
+@mcp.tool(annotations=RO)
+async def research_history(id: str, depth: int = 2, store: str | None = None) -> dict:
     """The intellectual history around a record: what it relates to and what relates to it, both directions, to
     the given depth (1-4), in date order."""
-    return await R.call(me(), "/history", {"id": id, "depth": depth})
+    return await R.call(me(), "/history", {"id": id, "depth": depth, "store": store})
 
 
 @mcp.tool(annotations=RO)
 async def research_view(name: str, book: str | None = None, author: str | None = None,
-                        concept: str | None = None, id: str | None = None) -> dict:
+                        concept: str | None = None, id: str | None = None, store: str | None = None) -> dict:
     """A generated view as Markdown: register (optionally for a book), findings, opportunities, objections,
-    cross-version, settlement-candidates, author (needs author), concept (needs concept), history (needs id)."""
-    return await R.call(me(), "/view", {"name": name, "book": book, "author": author, "concept": concept, "id": id})
+    cross-version, settlement-candidates, author (needs author), concept (needs concept), history (needs id),
+    preservation (commissions with preservation outstanding); in the pilot also exposed. store="pilot" reads the isolated digestion pilot instead of production."""
+    return await R.call(me(), "/view", {"name": name, "book": book, "author": author, "concept": concept, "id": id,
+                                        "store": store})
 
 
 @mcp.tool(annotations=RO)
@@ -1038,13 +1060,51 @@ async def research_record_batch(records: list[dict], dry_run: bool = True, commi
 async def research_relate(id: str, relation: str, target: str, commission: str | None = None, participant_id: str | None = None, context: str | None = None,
                           note: str | None = None, remove: bool = False,
                           retype_as: str | None = None, reason: str | None = None,
-                          request_id: str | None = None) -> dict:
+                          request_id: str | None = None, part: str | None = None, preserves: str | None = None,
+                          bridge: list[dict] | None = None, complete: bool | None = None,
+                          because: str | None = None) -> dict:
     """State a connection from record id to target (a newly seen connection is itself a discovery). Removing a
-    relation (remove=true) or retyping it (with retype_as) is substantive and needs a reason."""
-    return await R.call(me(), "/relate", {"id": id, "relation": relation, "target": target, "note": note,
-                                          "commission": commission, "participant_id": participant_id, "context": context,
-                                          "remove": remove, "retype_as": retype_as, "reason": reason,
-                                          "request_id": request_id}, write=True)
+    relation (remove=true) or retyping it (with retype_as) is substantive and needs a reason.
+    supersedes may say `because`: narrowed, corrected or withdrawn.
+    Digestion pilot only: relation="carries" states that record id (a current account) takes up `part` of the earlier
+    record target ("all", a section heading, or a named claim), with `preserves` = "as_stated" or "reformulated"
+    (note: the translation); `complete=true` on the carry-over that finishes taking the target up (it then retires).
+    Carrying a formal record over as_stated needs `bridge`: Lean declarations ({decl, build or source, path}) that
+    derive its statement from this account. The gateway checks that an adopted bridge does not rest on the target's
+    own declarations; an experimental bridge is marked for that check in its workspace."""
+    body = {"id": id, "relation": relation, "target": target, "note": note, "commission": commission,
+            "participant_id": participant_id, "context": context, "remove": remove, "retype_as": retype_as,
+            "reason": reason, "request_id": request_id, "part": part, "preserves": preserves, "bridge": bridge,
+            "complete": complete, "because": because}
+    if relation == "carries" and preserves == "as_stated" and bridge and not remove:
+        body["bridge_check"] = await _bridge_check(target, bridge, commission)
+    return await R.call(me(), "/relate", body, write=True)
+
+
+async def _bridge_check(target: str, bridge: list[dict], commission: str | None) -> str:
+    """Non-circularity: a bridge must not rest on the declarations of the record it retires."""
+    got = await R.call(me(), "/get", {"id": target, "section": "sources", "commission": commission})
+    old = {x.get("decl") for x in (got.get("lean") or []) if isinstance(x, dict)}
+    unchecked = []
+    for x in bridge:
+        name = x.get("decl") if isinstance(x, dict) else None
+        if not name:
+            continue
+        if name in old:
+            raise C.GatewayError(f"bridge {name} is one of {target}'s own declarations: a carry-over must derive the "
+                                 "old statement from the new account")
+        try:
+            tr = await I.trace_dependencies(name, "uses", None, None, 5000, True, "auto")
+        except Exception:  # noqa: BLE001 — not in the adopted build: experimental
+            unchecked.append(name)
+            continue
+        hit = sorted(old & {r.get("name") for r in tr.get("reached", [])})
+        if hit:
+            raise C.GatewayError(f"bridge {name} rests on {hit}, declarations of the record it would retire: circular")
+    if unchecked:
+        return ("experimental bridge " + ", ".join(unchecked) + ": non-circularity not checked by the index; check it "
+                "in the workspace (CascadeLab DeclTrace, transitive uses) and say so in the note")
+    return "adopted bridge: transitive uses checked against the retired record's declarations"
 
 
 @mcp.tool()
@@ -1145,13 +1205,14 @@ async def research_review(id: str, verdict: str, text: str, commission: str, par
 
 @mcp.tool()
 async def commission_open(commission: str, text: str, title: str | None = None, continues: str | None = None,
-                          request_id: str | None = None) -> dict:
+                          request_id: str | None = None, store: str | None = None) -> dict:
     """Register a commission in the lab when its work begins. commission: its number, B{book}-{A|B}{index} (e.g.
     B3-A14); the letter is the phase and decides the lead's skill (A: phase-a-investigator, B: phase-b-synthesizer),
     returned as phase_skill. RR-01 etc. opens a retrospective investigation without a development phase. text: the commission as written (up to 60000 characters). continues: the commission this
     one continues, so its handoff and unread returns appear in commission_status. The lead is participant `lead`."""
     return await R.call(me(), "/commission/open", {"commission": commission, "text": text, "title": title,
-                                                    "continues": continues, "request_id": request_id}, write=True)
+                                                    "continues": continues, "request_id": request_id, "store": store},
+                        write=True)
 
 
 @mcp.tool(annotations=RO)
@@ -1312,7 +1373,8 @@ REST = {
     "bank_unseal": (op_bank_unseal, True), "bank_amend": (op_bank_amend, True),
     "research_on": (research_on, True), "research_search": (research_search, True), "research_get": (research_get, True),
     "research_history": (research_history, True), "research_view": (research_view, True),
-    "research_log": (research_log, True),
+    "research_log": (research_log, True), "research_grounds": (research_grounds, True),
+    "research_revise": (research_revise, True),
     "research_schema": (research_schema, True), "research_status": (research_status, True),
     "research_validate": (research_validate, True), "research_record": (research_record, True),
     "commission_open": (commission_open, True), "commission_status": (commission_status, True),

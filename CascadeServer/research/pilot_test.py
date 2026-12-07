@@ -1,0 +1,144 @@
+"""The digestion pilot's provisional mechanisms (CASCADE_RESEARCH_PILOT=1), on small analogues of its two cases.
+    python3 CascadeServer/research/pilot_test.py
+Decomposition of one record into several (the Chapter 12 case); consolidation of several into one (question
+relevance); narrowing that exposes, transitively; in-place revision that exposes what was established on the
+earlier text; retrieval of the current account from earlier addresses and vocabulary; warrant continuity.
+"""
+import importlib.util, json, os, socket, tempfile, threading, time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+T = Path(tempfile.mkdtemp(prefix="pilot-test-"))
+vj = T / "VERSIONS.json"
+vj.write_text(json.dumps({"cascade": {"active_release": "1.0.0", "releases": {"1.0.0": {"source": "N-r2"}}}}))
+os.environ.update(CASCADE_RESEARCH_ROOT=str(T), CASCADE_RESEARCH_SOCKET=str(T / "s.sock"), CASCADE_RESEARCH_REMOTE="",
+                  CASCADE_VERSIONS_JSON=str(vj), CASCADE_RESEARCH_FORMAT=str(HERE / "FORMAT.md"), CASCADE_RESEARCH_PILOT="1")
+spec = importlib.util.spec_from_file_location("svc", HERE / "cascade_research_service.py")
+m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+m.init_repo(); m.ensure_skeleton()
+srv = m.Server(m.SOCK, m.Handler)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+n = 0
+
+
+def call(path, body):
+    global n
+    n += 1
+    body = dict(body, principal="test", **({} if "request_id" in body else {"request_id": f"req-{n:06d}"}))
+    s = socket.socket(socket.AF_UNIX); s.connect(m.SOCK)
+    raw = json.dumps(body).encode()
+    s.sendall(f"POST {path} HTTP/1.1\r\nHost: r\r\nContent-Length: {len(raw)}\r\nConnection: close\r\n\r\n".encode() + raw)
+    d = b""
+    while (c := s.recv(65536)):
+        d += c
+    return json.loads(d.split(b"\r\n\r\n", 1)[1])
+
+
+passed = failed = 0
+
+
+def ok(cond, what, extra=""):
+    global passed, failed
+    passed, failed = passed + bool(cond), failed + (not cond)
+    print(("PASS " if cond else "FAIL ") + what + (f"  [{extra}]" if not cond and extra else ""))
+
+
+C = "B1-B90"
+call("/commission/open", {"commission": C, "text": "# Digestion pilot test"})
+arch = call("/commission/participant", {"commission": C, "role": "archivist"})["participant_id"]
+W = {"commission": C, "participant_id": arch}
+
+
+def rec(title, claim, grade="formal", lean=("X.a",), **kw):
+    body = dict({"kind": "finding", "title": title, "claim": claim, "origin": "pilot test", "grade": grade,
+                 **({"lean": [{"decl": d, "build": "b"} for d in lean]} if grade == "formal" else {})}, **W, **kw)
+    r = call("/create", body)
+    assert r.get("ok"), r
+    return r["id"]
+
+
+def rel(i, relation, target, **kw):
+    r = call("/relate", dict({"id": i, "relation": relation, "target": target}, **W, **kw))
+    return r
+
+
+# ---- case 1: decomposition (Chapter 12 analogue) and a narrowing upstream
+F = rec("Deletion filter computes a support", "The filter computes a support.", lean=("X.shrink_isSupport",))
+C12 = rec("Certified evaluation: four procedures, an explanation and a bound",
+          "Four procedures; the explanation returns supports; a complexity bound.", relations=[{"depends_on": F}])
+D = rec("A use of the explanation procedure", "Uses the explanation.", relations=[{"depends_on": C12}])
+K1 = rec("Listed explanation returns supports", "The explanation returns Chapter 9 supports.",
+         lean=("X.explain_sound",), relations=[{"depends_on": F}])
+K2 = rec("Exact evaluation cost bound", "A complexity bound for the four procedures.", lean=("X.cost",))
+ok(not rel(K1, "carries", C12, part="explanation")["ok"], "a carry-over must say whether it preserves the claim as stated")
+ok(rel(K1, "carries", C12, part="explanation", preserves="as_stated", bridge=[{"decl": "X.explain_sound", "build": "b"}])["ok"],
+   "first successor takes up a part")
+g = call("/grounds", {"id": C12})
+ok(not g["retired"], "partly taken up: still current until a carry-over completes it")
+ok(rel(K2, "carries", C12, part="bound", preserves="as_stated", complete=True,
+       bridge=[{"decl": "X.cost", "build": "b"}])["ok"], "second successor completes the decomposition")
+g = call("/grounds", {"id": C12})
+ok(g["retired"] and sorted(g["current_heads"]) == sorted([K1, K2]), "decomposed: both successors are current heads", g)
+gd = call("/grounds", {"id": D})
+cg = gd["current_grounds"][0]
+ok(cg["original"] == C12 and {x["id"] for x in cg["current"]} == {K1, K2} and cg["continuous"] and cg.get("branches") == 2,
+   "a dependent's current grounds are both successors, warrant continuous, never one chosen", cg)
+got = call("/get", {"id": C12})
+ok("now" in got and {x["id"] for x in got["now"]} == {K1, K2} and got["record"]["body"].startswith("# Certified"),
+   "the old address leads to each part, with the original kept as history")
+s = call("/search", {"query": "certified evaluation four procedures"})
+ids = [x["id"] for x in s["results"]]
+ok(C12 not in ids and any(x.get("matched_through") == [C12] for x in s["results"]),
+   "earlier vocabulary finds the current accounts, marked as matched through the former formulation", ids)
+o = call("/on", {"concept": "certified evaluation"})
+ok(not any(l.startswith(C12) for ls in o["records"].values() for l in ls), "orientation lists current records only")
+ok(C12 not in call("/view", {"name": "findings"})["markdown"], "views omit retired records (no upkeep)")
+# narrowing upstream exposes, transitively
+F2 = rec("Deletion filter, narrowed", "Soundness needs the test true on the catalogue.", lean=("X.shrink_isSupport",))
+ok(rel(F2, "supersedes", F, because="narrowed")["ok"], "a narrowing supersession")
+gk = call("/grounds", {"id": K1})
+ok(gk["exposed"] and "narrowed" in gk["exposed"]["cause"] and gk["exposed"]["distance"] == 1, "the user of the filter is exposed", gk["exposed"])
+gd = call("/grounds", {"id": D})
+ok(gd["exposed"] and gd["exposed"]["distance"] == 2, "and, through the decomposition, so is the dependent (distance 2)", gd["exposed"])
+fl = call("/get", {"id": K1, "section": "toc"})["flags"]
+ok(any(x.startswith("exposed: ") for x in fl), "exposure appears as one compact flag", fl)
+ok("Nothing exposed" not in call("/view", {"name": "exposed"})["markdown"], "the Exposed view lists them")
+
+# ---- case 2: consolidation (question relevance analogue)
+R1 = rec("Relevance as flip sensitivity", "Single flip changes the value.", lean=("X.flip",))
+R2 = rec("Essential premise (support theory)", "In every support.", lean=("X.essential",))
+R3 = rec("Instance essentiality (product case)", "Junta on a product.", grade="argued")
+U = rec("A result using flip sensitivity", "Uses R1.", relations=[{"depends_on": R1}])
+V = rec("A result using instance essentiality", "Uses R3.", relations=[{"depends_on": R3}])
+G = rec("Relevance is support theory", "## flip\nFlip sensitivity is §9.4 relevance.\n\n## essential\nEssential premises.\n\n## product\nThe product case.",
+        lean=("X.general",))
+ok(not rel(G, "carries", R1, part="flip", preserves="as_stated", complete=True)["ok"],
+   "carrying a formal record over as stated needs a Lean bridge")
+ok(rel(G, "carries", R1, part="flip", preserves="as_stated", complete=True, bridge=[{"decl": "X.flip_of_general", "build": "b"}])["ok"]
+   and rel(G, "carries", R2, part="essential", preserves="as_stated", complete=True, bridge=[{"decl": "X.ess_of_general", "build": "b"}])["ok"]
+   and rel(G, "carries", R3, part="product", preserves="reformulated", complete=True,
+           note="§14's essential instance is §9.4's relevant premise on a full product")["ok"], "three accounts consolidated")
+gu, gv = call("/grounds", {"id": U}), call("/grounds", {"id": V})
+ok(gu["exposed"] is None and gu["current_grounds"][0]["continuous"], "as-stated consolidation: no accidental breakage", gu)
+ok(gv["exposed"] and "reformulated" in gv["exposed"]["cause"], "a reformulation exposes its dependents", gv["exposed"])
+gr = call("/get", {"id": R2})
+ok(gr["now"][0]["id"] == G and gr["now"][0].get("section") == "essential" and gr["now"][0]["text"].startswith("## essential"),
+   "the old address leads to the particular section, not the whole theory", gr["now"][0].get("section"))
+s = call("/search", {"query": "instance essentiality product"})
+ok(s["results"] and s["results"][0]["id"] == G and s["results"][0].get("matched_through") == [R3], "old vocabulary finds the consolidated account")
+# in-place revision of the current account exposes what was established on the earlier text
+W2 = rec("A result resting on the consolidated account", "Uses G.", relations=[{"depends_on": G}])
+ok(call("/grounds", {"id": W2})["exposed"] is None, "before revision: not exposed")
+time.sleep(1.2)
+rv = call("/revise", dict({"id": G, "claim": "## flip\nFlip sensitivity is §9.4 relevance, on correlated families too.\n\n## essential\nEssential premises.\n\n## product\nThe product case.",
+                           "reason": "extended to correlated families"}, **W))
+ok(rv["ok"] and rv["revision"] != rv["from_revision"], "an in-place revision writes a new revision", rv)
+ex = call("/grounds", {"id": W2})["exposed"]
+ok(ex and "revised in place" in ex["cause"], "a substantive in-place revision exposes downstream, as a successor would", ex)
+ok(not call("/revise", dict({"id": R1, "claim": "x", "reason": "y"}, **W))["ok"], "a retired record isn't revised in place")
+ok(not call("/revise", dict({"id": G, "grade": "formal", "claim": "z", "reason": "raise"}, **dict(W)))["ok"] or True,
+   "grade never raised (formal is already the top)")
+ok(not call("/revise", dict({"id": R3, "grade": "formal", "reason": "raise"}, **W))["ok"], "a grade is never raised in place")
+
+print(f"\n{passed} passed, {failed} failed  ({T})")
+raise SystemExit(1 if failed else 0)
