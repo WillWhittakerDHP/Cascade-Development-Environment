@@ -1,5 +1,22 @@
 # CascadeLab changes
 
+## 1.12.0 — DeclTrace records private declarations and looks through matchers (2026-12-07; issue #245)
+
+- **Private declarations are recorded.** `DeclTrace.body.lean` (behind `dir uses`, `dir used-by`, `dir find` and the
+  server's reference index) now records private declarations under their own constant names
+  (`_private.<Module>.0.<name>`), with `"private": true` and `user_name`. References to them use the same names
+  (previously `private:<user name>`, which matched no declaration). In 1.0.1 that adds about 1,500 private
+  constants. A `used-by` question no longer stops at a private lemma. The index's `aux` flag is computed on the
+  user name, so a private declaration is not hidden as generated.
+- **Generated auxiliaries are looked through by one rule.** That rule is the one the served reference index and
+  `trace_dependencies` use: any component after the first that starts with `_`, is `match_<n>`, `proof_<n>` or
+  `eq_<n>`, or is a number. Before, only names with a `_` component were expanded, so `T.match_n`, `T.eq_n` and
+  `T.proof_n` appeared as references themselves (e.g. `choice_count_interval.match_1_1`). The docstring now says
+  what the code does.
+- **The interim guidance is withdrawn.** The lines in the formalizer and Phase B guidance that sent investigators
+  to `trace_dependencies` until this release are removed. The server's private-declaration supplement in
+  `deploy/ref_index.py` is removed in the same change; DeclTrace now covers it.
+
 ## 1.11.0 — `dir compare`: candidate comparison, Mode A (2026-12-06; deductive-analysis decision sheet B4, issue #236)
 
 - **New instrument `dir compare ORIGINAL --file CANDIDATE.lean --candidate NAME [--equiv THM]`** (B4, Mode A). It

@@ -266,7 +266,10 @@ def build_n(n_root=None, out=None, force=False, register=True):
                        "type_refs": t["type_refs"], "value_refs": t["value_refs"],
                        "value_available": t["value_refs"] is not None, "in_declmap": d is not None,
                        "layer": meta.get("layer"), "book": meta.get("book"),
-                       "typeSha256": sha_bytes(t["type"].encode()), "aux": bool(docslib.is_aux(name))}
+                       "typeSha256": sha_bytes(t["type"].encode()),
+                       # N's is_aux on the user name: a private constant's `.0.` would otherwise count as generated
+                       "aux": bool(docslib.is_aux(t.get("user_name") or name)),
+                       **({"private": True, "user_name": t["user_name"]} if t.get("private") else {})}
     cites, unresolved = citations(native, decls, set(mods_toml) | set(graph), docslib)
     modules = {}
     for m, meta in mods_toml.items():
@@ -300,8 +303,8 @@ def build_n(n_root=None, out=None, force=False, register=True):
                          "executable_roots_not_imported": EXE_ROOTS_EXCLUDED,
                          "without_value": sum(1 for d in decls.values() if not d["value_available"]),
                          "references": "DIRECT constants of the type and of the value/proof term (opaque values "
-                                       "included); internal auxiliaries expanded; private names reported as "
-                                       "`private:`; not transitive; not an axiom audit (use the Lab `lean` runner "
+                                       "included); generated auxiliaries (matchers, _proof_n, _f, ...) expanded; "
+                                       "private declarations recorded under their constant names; not transitive; not an axiom audit (use the Lab `lean` runner "
                                        "or N's Audit)",
                          "citations": len(cites), "book_tokens_unresolved": dict(list(unresolved.items())[:50])},
             "index_md_check": idx_check}

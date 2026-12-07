@@ -3,9 +3,12 @@ CascadeLab directory supplement (Lab-owned; never placed in N).  Imports are pre
 `cascadelab.directory.build` from the source's module list.  For every non-internal declaration
 whose module lies under one of `$CASCADELAB_ROOTS`, write one JSON line to `$CASCADELAB_OUT`:
 declaration range, first docstring line, and the DIRECT constant references of its type and of its
-value (definition body / proof term / opaque value).  Internal auxiliary constants (matchers,
-`_proof_n`, `_aux`, equation compilers) are expanded through to the non-internal constants they
-reference; private declarations are reported as such.  Coverage, per declaration: `value_refs` is
+value (definition body / proof term / opaque value).  Generated auxiliary constants (any name with a
+component after the first that starts with `_`, is `match_<n>`, `proof_<n>` or `eq_<n>`, or is a number:
+matchers, `_proof_n`, `_f`, `_sparseCasesOn_n`, `_unary`, ...) are expanded through to the declarations
+they reference, the same rule the served reference index and `trace_dependencies` use (issue #245).
+Private declarations are recorded under their own constant names (`_private.<Module>.0.<name>`) with
+`"private": true` and their `user_name`, and references to them use the same constant names.  Coverage, per declaration: `value_refs` is
 `null` when no value is available (axioms, inductives, constructors, recursors).  Also writes one
 line per module with its direct imports.  This is a reference map, not a proof-body audit of axioms.
 -/
@@ -22,9 +25,19 @@ def kindOf : ConstantInfo → String
   | .inductInfo _ => "inductive" | .ctorInfo _ => "constructor" | .recInfo _ => "recursor"
   | .axiomInfo _ => "axiom" | .quotInfo _ => "quot"
 
+/-- A generated component: `_…`, `match_<digit>…`, `proof_<digit>…`, `eq_<digit>…`, or a number. -/
+def auxComponent : Name → Bool
+  | .str .anonymous s => s.startsWith "_" || ["match_", "proof_", "eq_"].any fun p =>
+      s.startsWith p && ((s.toList.drop p.length).head?.any Char.isDigit)
+  | .num .anonymous _ => true
+  | _ => false
+
+/-- A generated auxiliary: some component after the first (of the user name, for a private constant) is generated. -/
+def isAuxName (n : Name) : Bool := (((privateToUserName? n).getD n).components.drop 1).any auxComponent
+
 partial def expandRefs (env : Environment) (seen : IO.Ref (Std.HashSet Name)) (n : Name) : IO (Array Name) := do
-  -- a public (or private) constant is reported as itself; an internal auxiliary is expanded
-  if isPrivateName n || !n.isInternal then return #[n]
+  -- a declaration (public or private) is reported as itself; a generated auxiliary is expanded
+  if !isAuxName n then return #[n]
   if (← seen.get).contains n then return #[]
   seen.modify (·.insert n)
   match env.find? n with
@@ -44,8 +57,7 @@ def refsOf (env : Environment) (e : Expr) (self : Name) : IO (Array Name) := do
       if d != self then acc := acc.insert d
   return acc.toArray.qsort (·.toString < ·.toString)
 
-def nameJ (n : Name) : String :=
-  if isPrivateName n then jstr ("private:" ++ toString ((privateToUserName? n).getD n)) else jstr n.toString
+def nameJ (n : Name) : String := jstr n.toString
 
 elab "#cascadelab_trace" : command => do
   let env ← getEnv
@@ -61,7 +73,10 @@ elab "#cascadelab_trace" : command => do
       h.putStrLn ("{\"record\":\"module\",\"module\":" ++ jstr m.toString ++ ",\"imports\":[" ++
         ",".intercalate (imps.toList.map jstr) ++ "]}")
   for (c, ci) in env.constants.toList do
-    if c.isInternal then continue
+    -- every declaration, private ones included; generated auxiliaries with an internal (`_`) component are not
+    -- declarations of their own (matchers and equation lemmas stay recorded, as before, and are marked `aux` later)
+    let user := (privateToUserName? c).getD c
+    if user.isInternal then continue
     match env.getModuleIdxFor? c with
     | none => pure ()
     | some idx =>
@@ -88,7 +103,8 @@ elab "#cascadelab_trace" : command => do
         ",\"module\":" ++ jstr m.toString ++ ",\"line\":" ++ toString l0 ++ ",\"end_line\":" ++ toString l1 ++
         ",\"prop\":" ++ toString isProp ++ ",\"typeHash\":" ++ jstr (toString (hash ci.type)) ++
         ",\"type\":" ++ jstr ty ++ ",\"doc\":" ++ jstr d ++ ",\"type_refs\":" ++ arr tr ++ ",\"value_refs\":" ++ vj ++
-        ",\"unsafe\":" ++ toString ci.isUnsafe ++ ",\"partial\":" ++ toString ci.isPartial ++ "}")
+        ",\"unsafe\":" ++ toString ci.isUnsafe ++ ",\"partial\":" ++ toString ci.isPartial ++
+        (if isPrivateName c then ",\"private\":true,\"user_name\":" ++ jstr user.toString else "") ++ "}")
       n := n + 1
   h.flush
   logInfo m!"cascadelab trace: {n} declarations"

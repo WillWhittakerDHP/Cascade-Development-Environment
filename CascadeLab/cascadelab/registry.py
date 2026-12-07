@@ -305,7 +305,7 @@ CAPABILITIES = [
      "trust": "Declarations come from the foundation's own `DeclMap` script run on verified bytes; the Lab's reference tracing is an independent implementation of the same extraction, cross-checked against `DeclMap` with no disagreements, and references are direct, not transitive (not an axiom audit).",
      "cites": {"modules": ["LEAN/scripts/DeclMap.lean", "LEAN/META/modules.toml"], "declarations": []},
      "research": [],
-     "tests": ["CL03Directory"], "files": ["cascadelab/directory/build.py", "cascadelab/directory/query.py"],
+     "tests": ["CL03Directory", "DeclTraceCoverage"], "files": ["cascadelab/directory/build.py", "cascadelab/directory/query.py", "cascadelab/directory/DeclTrace.body.lean"],
      "purpose": "search", "name": "Source-bound directory of earlier mathematics (CL-03)",
      "entry": "cascadelab dir build|check|find TERM|show NAME|module MOD|uses NAME|used-by NAME|cites TOKEN [--limit N] [--index DIR] [--allow-stale]",
      "example": "cascadelab dir show Organization.Correspondence.cback_graph_iff --source-lines 3",

@@ -83,48 +83,6 @@ def main(trace, identity, project, body, out):
     print(json.dumps({k: meta[k] for k in ("declarations", "auxiliaries", "modules")}))
 
 
-# DeclTrace (CascadeLab 1.9.0) skips every name with an internal component, which drops private declarations although
-# other declarations' proofs refer to them ("private:<name>"). Without them a used_by answer would stop at a private
-# lemma. This supplement runs after DeclTrace's own command, with DeclTrace's own `refsOf`, `kindOf` and `jstr`, and
-# appends a record for each private constant of the library (private auxiliaries included; the gateway looks
-# through those). Remove it once DeclTrace itself records private declarations.
-PRIVATE_SUPPLEMENT = r"""
-
-elab "#cascade_private_trace" : command => do
-  let env ← getEnv
-  let roots ← rootsFromEnv
-  let some out ← IO.getEnv "CASCADELAB_OUT" | throwError "CASCADELAB_OUT unset"
-  let h ← IO.FS.Handle.mk out IO.FS.Mode.append
-  let mut n : Nat := 0
-  for (c, ci) in env.constants.toList do
-    if !isPrivateName c then continue
-    match env.getModuleIdxFor? c with
-    | none => pure ()
-    | some idx =>
-      let m := env.header.moduleNames[idx.toNat]!
-      if !roots.any (·.isPrefixOf m) then continue
-      let doc ← liftCoreM (findDocString? env c)
-      let d := ((doc.getD "").splitOn "\n").head!
-      let ty ← liftTermElabM (do
-        let fmt ← withOptions (fun o => (o.set `format.width (100 : Nat)).set `pp.fullNames true) (ppExpr ci.type)
-        pure (toString fmt))
-      let tr ← refsOf env ci.type c
-      let vr ← match ci.value? (allowOpaque := true) with
-        | some v => do pure (some (← refsOf env v c))
-        | none => pure none
-      let arr (xs : Array Name) := "[" ++ ",".intercalate (xs.toList.map nameJ) ++ "]"
-      let vj := match vr with | some xs => arr xs | none => "null"
-      h.putStrLn ("{\"record\":\"decl\",\"name\":" ++ jstr c.toString ++ ",\"kind\":" ++ jstr (kindOf ci) ++
-        ",\"module\":" ++ jstr m.toString ++ ",\"private\":true,\"type\":" ++ jstr ty ++ ",\"doc\":" ++ jstr d ++
-        ",\"type_refs\":" ++ arr tr ++ ",\"value_refs\":" ++ vj ++ "}")
-      n := n + 1
-  h.flush
-  logInfo m!"cascade private trace: {n} declarations"
-
-#cascade_private_trace
-"""
-
-
 def prepare(project, work):
     """The build's own library modules, exactly as compiled (the executables' Main/Docs and bench define `main` and
     are excluded, as in the declaration index above), imported ahead of DeclTrace's body; and their roots."""
@@ -134,7 +92,7 @@ def prepare(project, work):
     if not mods:
         raise SystemExit(f"no compiled modules under {lib}")
     (work / "Trace.lean").write_text("".join(f"import {m}\n" for m in mods) + "import Lean\n" +
-                                     (work / "DeclTrace.body.lean").read_text() + PRIVATE_SUPPLEMENT)
+                                     (work / "DeclTrace.body.lean").read_text())
     (work / "roots.txt").write_text(",".join(sorted({m.split(".")[0] for m in mods})))
 
 

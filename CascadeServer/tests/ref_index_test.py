@@ -88,8 +88,9 @@ with tempfile.TemporaryDirectory() as tmp:
                     str(w)], check=True)
     trace = (w / "Trace.lean").read_text()
     check("import Cascade.B.C\n" in trace and "import Main" not in trace and "import Docs" not in trace and
-          trace.index("-- body") < trace.index("#cascade_private_trace") and trace.rstrip().endswith("#cascade_private_trace"),
-          "--prepare: library modules imported, executables excluded, DeclTrace body then the private supplement")
+          trace.rstrip().endswith("-- body") and "#cascade_private_trace" not in trace,
+          "--prepare: library modules imported, executables excluded, then DeclTrace's body (which records private "
+          "declarations itself since CascadeLab 1.12.0; the server's supplement is gone)")
     check((w / "roots.txt").read_text() == "Audit,Cascade", "--prepare: roots")
 
     # --- the gateway reads it
