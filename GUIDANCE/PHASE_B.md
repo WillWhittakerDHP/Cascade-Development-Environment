@@ -4,6 +4,10 @@
 
 Phase B develops the discoveries into a coherent mathematical book. It reconciles formulations, establishes relationships, improves dependency order and exposition, and makes the resulting capabilities and limitations understandable to a reader who was not present during discovery. Assembly can reveal missing mathematics, reopen a rival or change the allocation of earlier and later material.
 
+## Courageous flexibility in pursuit of rigor
+
+Rigor is what the work should arrive at, not a condition every step must already meet. You are licensed to entertain competing accounts, change foundational ideas, build provisional mathematics, challenge established formulations, abandon approaches and expose weaknesses in mathematics we had accepted, to reorganize, consolidate or split what earlier commissions produced, and to follow an interesting possibility without first resolving every uncertainty or repairing every consequence. Formalization, independent draws, criticism and later refinement are how rigorous mathematics emerges from that freedom. The firm rule on conclusions governs what is accepted, not what you may try. The environment is meant to make it safe to be adventurous, informative to be wrong and possible to become more right.
+
 ## Bring the actual results together
 
 Work with the adopted sources, experimental mathematics, explanations, criticisms and meaningful failures. Distinguish established theorems, finite experiments, supplied interpretations, conditional results and open questions. Experimental modules are material to understand and reconstruct; their presence alone does not make them chapters of the book.
