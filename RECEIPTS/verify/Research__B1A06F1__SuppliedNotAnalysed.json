@@ -1,0 +1,31 @@
+{
+ "schema": "CASCADE-LEAN-VERIFY-1",
+ "entry_point": "Research/B1A06F1/SuppliedNotAnalysed.lean",
+ "foundation_build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+ "workspace_head": null,
+ "kernels": [
+  "leanchecker"
+ ],
+ "verified_at": "2026-12-07T17:42:57Z",
+ "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx; its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
+ "modules": [
+  {
+   "path": "Research/B1A06F1/SuppliedNotAnalysed.lean",
+   "module": "SuppliedNotAnalysed",
+   "sha256": "07cec0fbea429cf42df11ff54bdc7b97948566a2e4f33319d0cc66f62dd93878",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 15,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 8.1
+    }
+   }
+  }
+ ]
+}

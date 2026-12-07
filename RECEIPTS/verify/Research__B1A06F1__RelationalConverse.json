@@ -1,0 +1,65 @@
+{
+ "schema": "CASCADE-LEAN-VERIFY-1",
+ "entry_point": "Research/B1A06F1/RelationalConverse.lean",
+ "foundation_build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+ "workspace_head": null,
+ "kernels": [
+  "leanchecker"
+ ],
+ "verified_at": "2026-12-07T17:42:57Z",
+ "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx; its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
+ "modules": [
+  {
+   "path": "Research/B1A06/ScopeConverse.lean",
+   "module": "Research.B1A06.ScopeConverse",
+   "sha256": "68a6a8a42ff299d64aabbbbe1036b19605a97c6aea87113d95f02dfac34be8f2",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 43,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 8.3
+    }
+   }
+  },
+  {
+   "path": "Research/B1A06F1/RelationalKeep.lean",
+   "module": "Research.B1A06F1.RelationalKeep",
+   "sha256": "31bc4a404c1241f34557d174153359506114b385c9821789b210967df49a5620",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 36,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 8.5
+    }
+   }
+  },
+  {
+   "path": "Research/B1A06F1/RelationalConverse.lean",
+   "module": "RelationalConverse",
+   "sha256": "a8b12158f4655a137246da877887d0ed2d286342397c22cd906c37a3f69fc279",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 7,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 8.3
+    }
+   }
+  }
+ ]
+}
