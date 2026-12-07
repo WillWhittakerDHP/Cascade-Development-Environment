@@ -42,7 +42,7 @@ To compare against Mode A, the investigator runs `release_check` on a probe of t
 
 - Release builds, probes and candidates alike, are **serialized**: one at a time by default (`CASCADE_RELEASE_BUILD_SLOTS=1`).
 - A second build is refused at once with a message to retry, rather than queued, so that no tool call waits for an hour.
-- A full build of 1.0.1 against the shelf takes most of the job's one-hour limit on a cold checkout. Later builds are incremental.
+- **Measured, 7 Dec 2026.** A cold release build of Cascade `main` (1.0.1, Lean 4.36.0) against the shelf took **440 s**: 3,852 Lake jobs, no fetch, every check passing. That is about 7½ minutes, well inside the job's one-hour limit, and later builds are incremental. Memory was not measured separately. The server has 12 GB, and nothing else was running.
 - The slot count should be raised only from measured memory and CPU under real use, not from today's allocation (the server has 12 GB).
 
 ## Also fixed in passing
