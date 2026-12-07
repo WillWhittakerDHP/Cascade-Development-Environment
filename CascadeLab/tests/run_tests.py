@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import re
 import time
 import unittest
 from pathlib import Path
@@ -1036,6 +1037,32 @@ class DirPositionDuplicates(unittest.TestCase):
         self.assertEqual(dup.decide([pair], ix, budget=1, extra_source=src)[0]["verdict"], "undecided")
         with self.assertRaises(SystemExit):
             dup.decide([pair], ix, budget=0, extra_source=src)
+
+
+class DeclTraceCoverage(unittest.TestCase):
+    """CascadeLab 1.12.0 (issue #245): DeclTrace records private declarations and looks through matchers. Full
+    answers on Cascade 1.0.1."""
+
+    @unittest.skipUnless(lean_ready(), "Lean/N build unavailable or --lean not given: UNPERFORMED, not passed")
+    @unittest.skipUnless(FID == "1.0.1", BOUND_101)
+    def test_private_declarations_and_matchers_on_1_0_1(self):
+        from cascadelab.directory import query as q
+        ixs = q.open_indexes(None, False)
+        priv = "_private.Cascade.FinHigraph.0.Cascade.FinHigraph.foldr_max_witness"
+        ix = next(j for j in ixs if j.native)
+        d = ix.decls[priv]
+        self.assertEqual((d.get("private"), d.get("user_name"), d["aux"]),
+                         (True, "Cascade.FinHigraph.foldr_max_witness", False))
+        ub = q.used_by(priv, ixs)
+        self.assertEqual([x["name"] for x in ub["used_by"]], ["Cascade.FinHigraph.walkLen_of_rankF"])
+        self.assertEqual(q.resolve("Cascade.FinHigraph.foldr_max_witness", ixs)[0][0][1]["name"], priv)
+        u = q.uses("Cascade.DescriptionCount.choice_count_interval", ixs)
+        self.assertEqual(u["value_refs"], ["Cascade.DescriptionCount.cntR", "Cascade.DescriptionCount.cntR_congr",
+                                           "Cascade.DescriptionCount.cntR_mono", "Cascade.DescriptionCount.cntR_succ"])
+        everywhere = [r for x in ix.decls.values() for r in (x["type_refs"] + (x["value_refs"] or []))]
+        self.assertFalse([r for r in everywhere if r.startswith("private:")], "no private: references remain")
+        self.assertFalse([r for r in everywhere if re.search(r"\.match_\d+(_\d+)?$", r)][:5],
+                         "no matcher appears as a reference")
 
 
 class DirCompare(unittest.TestCase):
