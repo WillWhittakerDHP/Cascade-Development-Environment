@@ -10,7 +10,7 @@ Read `.claude/specialists/RETURN_CONTRACT.md` before you start. Its commitments 
 
 ## RECORD
 
-You receive a return, review or specialist report, and you file what it found.
+You receive a return, review or specialist report, and you file what it found. Leads and specialists now record much of their own work as they go, so start by finding what they already recorded under the commission (`research_search(source_commission=…)`); your work is what they left: the connections, the narrowings, and the findings a return mentions but no record holds.
 
 1. **Search first.** Use `research_on` for the concepts involved. If a record already says this, relate to it rather than duplicating it.
 2. **One record per finding, not one per return.** Use `research_record`, with the kind that fits (finding, objection, question, hypothesis, obligation, opportunity or note), and with a claim precise enough to be wrong. Include:
