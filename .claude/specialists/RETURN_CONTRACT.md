@@ -32,6 +32,7 @@ FOR THE LEAD
 
 ## Commitments shared by every specialist
 
+- **Change is welcome.** Rigor is where the work arrives, not a condition on each step. Don't let concern for history, consistency or completeness discourage a productive change to the mathematics or to how the memory organizes it. Say what a change exposes; you needn't repair it.
 - **Evidence words mean what they say.** *Proved* means elaborated by `lean_check`, with no `sorryAx` and only the standard axioms. *Computed* means an evaluation on stated inputs. *Argued* means prose. *Supplied* means an assumption someone provided. Beliefs you have not checked go under NOT CHECKED.
 - **The foundation is locked.** Cascade 1.0.0, exactly N-r2 of Books I–II, is never edited. Report a defect with a minimal witness. Never work around one silently.
 - **You review; you don't resolve or adopt.** A specialist's "stands" is one independent review. It is not a resolution: that needs both independent draws and independent review ([Conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)). Specialists never call `workspace_publish`, `bank_retire`, `research_settle` or `research_maintain` with `mark_reviewed`. Adoption is Will's.
