@@ -832,8 +832,19 @@ def view(name, recs=None, book=None, author=None, concept=None, record=None):
         out.append("\n## Relations\n")
         out += [f"- {e['from']} —{e['relation']}→ {e['to']}" for e in h["edges"]]
         return "\n".join(out) + "\n"
+    if name == "preservation":
+        rows = preservation_outstanding()
+        out = [hdr.replace("research/records", "research/commissions"), "# Preservation outstanding\n",
+               "Commissions whose evidence an archivist PRESERVE pass has not yet taken in: stopped commissions never "
+               "preserved, and any commission with returns, a handoff or writes newer than its last completed pass. "
+               "Derived from the commissions and Git; nothing is kept by hand.\n"]
+        for r in rows:
+            out.append(f"- **{r['commission']}** ({r['state']}): " + "; ".join(r["outstanding"]))
+        if not rows:
+            out.append("Nothing outstanding.")
+        return "\n".join(out) + "\n"
     raise Bad("view must be one of register, findings, opportunities, objections, cross-version, "
-              "settlement-candidates, author, concept, history")
+              "settlement-candidates, author, concept, history, preservation")
 
 
 def regenerate_views(recs=None, repo=None):
@@ -1995,9 +2006,10 @@ def _ccommit(cid, op, title, who):
 def _writable(c, op):
     if c["state"] == "closed":
         raise Bad(f"commission {c['id']} is closed; nothing more can be written to it")
-    if c["state"] == "stopped" and op not in ("handoff", "return"):
-        raise Bad(f"commission {c['id']} is stopped ({c.get('stopped_reason', '')[:200]}): only the handoff and "
-                  "filed returns may be written; start the continuing commission for anything else")
+    if c["state"] == "stopped" and op not in ("handoff", "return", "participant:archivist"):
+        raise Bad(f"commission {c['id']} is stopped ({c.get('stopped_reason', '')[:200]}): only the handoff, "
+                  "filed returns and an archivist for preservation may be written; start the continuing commission "
+                  "for anything else")
 
 
 def _participant(c, b, k="participant_id"):
@@ -2113,7 +2125,7 @@ def participant_issue(b):
         raise Bad("role: the specialist's type in lowercase, e.g. critic, formalizer, banker, librarian, archivist")
 
     def run():
-        c = _cload(cid); _writable(c, "participant")
+        c = _cload(cid); _writable(c, "participant:archivist" if role == "archivist" else "participant")
         recovery = cid.startswith("RR-")
         if recovery and who != c["opened_by"] and not b.get("owner"):
             raise Bad("only the recovery lead or owner issues its participants")
@@ -2212,6 +2224,68 @@ def return_mark(b):
     return idempotent("return_mark", b, run)
 
 
+COVERS_RE = re.compile(r"^COVERS:\s*returns\s+(?P<returns>.*?);\s*handoff\s+(?P<handoff>\S+?);\s*research log through\s+(?P<log>[0-9a-f]{7,40}|none)\s*$", re.M)
+
+
+def preservation_state(cid):
+    """Whether an archivist PRESERVE pass has taken in this commission's evidence. A pass is complete when its
+    return (participant archivist-N, request id preserve-…) ends with a COVERS line naming the returns, the handoff
+    commit and the last research-log commit it read. Outstanding: returns not covered (PRESERVE returns excepted),
+    a handoff changed since, or commissioned writes after the covered log commit by anyone but a preserving
+    archivist; and a stopped commission never preserved. Derived; nothing is stored."""
+    c = _cload(cid)
+    rets = []
+    for f in _returns(cid):
+        fm, body = parse(f.read_text(), f.name)
+        m = re.match(r"^\d{3}-((?:lead|[a-z][a-z-]{1,30}-\d{1,3}))-(.+)$", f.stem)
+        part = fm.get("participant_id") or (m.group(1) if m else None)
+        rq = fm.get("report_request_id") or (m.group(2) if m else "")
+        rets.append({"id": f.stem, "participant": part, "rq": str(rq), "body": body, "filed_at": fm.get("filed_at")})
+    preserve = [r for r in rets if (r["participant"] or "").startswith("archivist-") and r["rq"].startswith("preserve-")]
+    preservers = {r["participant"] for r in preserve}
+    done = [(r, mm) for r in preserve if (mm := COVERS_RE.search(r["body"]))]
+    hf = f"{COMS}/{cid}/HANDOFF.md"
+    handoff = git("log", "-1", "--format=%H", "--", hf, check=False).stdout.strip() or None
+    out = {"commission": cid, "state": c["state"], "passes": len(done),
+           "interrupted_passes": len(preserve) - len(done), "outstanding": []}
+    if not done:
+        if c["state"] == "stopped":
+            out["outstanding"].append("stopped and never preserved"
+                                      + (f" ({len(preserve)} interrupted pass(es))" if preserve else ""))
+        return out
+    last, mm = done[-1]
+    covered = set(re.findall(r"\d{3}-[a-z][\w.-]*", mm.group("returns")))
+    newer = [r["id"] for r in rets if r["id"] not in covered and r not in preserve]
+    if newer:
+        out["outstanding"].append(f"{len(newer)} return(s) not covered: " + ", ".join(newer[:5]))
+    hcov = mm.group("handoff")
+    if handoff and not (hcov != "none" and handoff.startswith(hcov[:7])):
+        out["outstanding"].append("handoff changed since the last pass")
+    logc = mm.group("log")
+    if logc != "none":
+        ev = commission_log({"commission": cid})["events"]
+        idx = next((i for i, e in enumerate(ev) if e["commit"].startswith(logc)), None)
+        later = [e for e in (ev[idx + 1:] if idx is not None else [])
+                 if e["participant"] not in preservers and not str(e["op"] or "").startswith("commission_")]
+        if later:
+            out["outstanding"].append(f"{len(later)} write(s) since the last pass")
+    out["covered_through"] = {"return": last["id"], "log": logc}
+    return out
+
+
+def preservation_outstanding():
+    d = REPO / COMS
+    rows = []
+    for f in sorted(d.glob("*/commission.yaml")) if d.is_dir() else []:
+        try:
+            st = preservation_state(f.parent.name)
+        except Bad:
+            continue
+        if st["outstanding"]:
+            rows.append(st)
+    return rows
+
+
 def commission_status(b):
     cid, _ = _cid(b)
     c = _cload(cid)
@@ -2240,6 +2314,10 @@ def commission_status(b):
                                   if (yaml.safe_load(x.read_text()) or {}).get("continues") == cid)}
     if b.get("include_text") is not True:
         out["note"] = "returns are listed without their text; pass include_text=true to read them"
+    try:
+        out["preservation"] = {k: v for k, v in preservation_state(cid).items() if k != "commission"}
+    except Exception:  # noqa: BLE001 — a derived summary never fails the status
+        pass
     if c.get("continues"):
         prev = commission_status({"commission": c["continues"], "include_text": b.get("include_text")})
         out["predecessor"] = {"commission": c["continues"], "handoff": prev["handoff"],
