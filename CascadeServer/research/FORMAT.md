@@ -90,11 +90,14 @@ A grade records what kind of warrant a claim has. It does not measure how import
 | `refines` | This record is a sharper version of the target. |
 | `supersedes` | This record replaces the target. |
 | `depends_on` | This record needs the target to hold. |
+| `same_claim_as` | This record states the same claim as the target. Needs a note comparing the claims and their scope. |
+| `relates` | The untyped fallback: a connection whose kind is not yet clear. |
 
 - `relates` is the untyped fallback.
 - Each relation is stated once, on the record that makes it. Views compute the inverses.
 - **Adding** a relation to an existing record is always allowed, because a newly seen connection is itself a discovery.
 - **Removing** a relation or changing its type is a substantive change. The commit message has to say why.
+- **Developments are derived, never stored.** Retrieval shows what later records say about a record (superseded by, refuted by, objected to by, refined by, answered by), its reviews at the current revision, and what it `depends_on` that has since been superseded, refuted or objected to. A flag says that a relation exists, not that a claim is invalid; it changes no state. A superseded record ranks just below its replacement and is never hidden.
 
 ## 6. Versions
 
