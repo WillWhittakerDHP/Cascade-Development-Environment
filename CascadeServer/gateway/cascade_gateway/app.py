@@ -740,9 +740,13 @@ def get_active_foundation() -> dict:
 async def inspect_definition(name: str, build: str | None = None, release: str | None = None) -> dict:
     """Lean's own reading of a declaration (Cascade or Mathlib): kind, pretty-printed statement/type, docstring,
     axioms it depends on, direct references, its module and the exact source lines. Default: active release.
-    Use inspect_experimental for a declaration in a Git or archive source."""
+    Use inspect_experimental for a declaration in a Git or archive source. With research access, `research` names
+    up to three records that cite this declaration exactly, with their developments (superseded, objected to…)."""
     C.require(me(), "inspect")
-    return await I.inspect_definition(name, build, release)
+    res = await I.inspect_definition(name, build, release)
+    if isinstance(res, dict) and (rn := await R.note(me(), name)) is not None:
+        res["research"] = rn
+    return res
 
 
 @mcp.tool(annotations=RO)
@@ -758,7 +762,11 @@ async def inspect_experimental(workspace: str, source: str, path: str, name: str
         meta = C.get_ws(workspace)
         if expected_build not in (meta.get("build_id"), meta.get("foundation")):
             raise C.GatewayError("workspace foundation differs from the cited build; select the matching workspace")
-    return await I.poll_experimental(me().name, workspace, path, source, name)
+    res = await I.poll_experimental(me().name, workspace, path, source, name)
+    if isinstance(res, dict) and (rn := await R.note(me(), name)) is not None:
+        res["research"] = rn
+        res["coverage_note"] = R.NOT_INDEXED
+    return res
 
 
 @mcp.tool(annotations=RO)
@@ -771,9 +779,23 @@ async def trace_dependencies(name: str, direction: str = "uses", build: str | No
     within Cascade's own modules, with each result's distance. Whole-library questions are answered from the build's
     served reference index when it is current, otherwise by a Lean probe (method="probe" forces the probe, "index"
     the index); `answered_from` and `index` say which and why. Each reply says whether it is complete. Compiled
-    references, not imports."""
+    references, not imports. `coverage_note` says what no index covers. With research access: direction="uses"
+    adds a short `research` block for the declaration; "used_by" marks each user with `research_records`, the
+    number of records citing it."""
     C.require(me(), "inspect")
-    return await I.trace_dependencies(name, direction, build, release, limit, transitive, method)
+    res = await I.trace_dependencies(name, direction, build, release, limit, transitive, method)
+    if not isinstance(res, dict):
+        return res
+    res["coverage_note"] = R.NOT_INDEXED
+    if direction == "used_by" and isinstance(res.get("used_by"), list):
+        found = await R.by_decl(me(), [h["name"] for h in res["used_by"] if isinstance(h, dict) and h.get("name")], per=0)
+        if found:
+            for h in res["used_by"]:
+                if isinstance(h, dict) and h.get("name") in found:
+                    h["research_records"] = found[h["name"]]["count"]
+    elif (rn := await R.note(me(), name)) is not None:
+        res["research"] = rn
+    return res
 
 
 @mcp.tool(annotations=RO)
@@ -900,14 +922,28 @@ async def research_on(concept: str, depth: str = "orient", limit: int | None = N
 async def research_search(query: str = "", kind: str | None = None, book: str | None = None,
                           state: str | None = None, concept: str | None = None, author: str | None = None,
                           grade: str | None = None, limit: int = 20, source_commission: str | None = None,
-                          origin_commission: str | None = None) -> dict:
+                          origin_commission: str | None = None, decl: str | None = None) -> dict:
     """Search research memory by text and filters. source_commission matches an exact commission ID in origin,
     author or body; origin_commission limits to the recorded origin. A bare commission ID query also searches
     provenance. These are source associations, not evidence of participation or independent review.
-    An empty query with filters lists matching records."""
+    An empty query with filters lists matching records. decl (or a query that is a qualified Lean name such as
+    Cascade.Support.shrink) is a declaration lookup: count is the records citing exactly that name, and each result
+    says match=exact, same_short_name (possibly a different declaration) or mention (textual). Results carry
+    `developments`: superseded by, refuted by, objected to by, refined by, reviews at the current revision, and
+    what they rest on that has since been superseded. These say a relation exists, not that a claim is invalid."""
     return await R.call(me(), "/search", {"query": query, "kind": kind, "book": book, "state": state,
                                           "concept": concept, "author": author, "grade": grade, "limit": limit,
-                                          "source_commission": source_commission, "origin_commission": origin_commission})
+                                          "source_commission": source_commission, "origin_commission": origin_commission,
+                                          "decl": decl})
+
+
+@mcp.tool(annotations=RO)
+async def research_log(commission: str, since: str | None = None) -> dict:
+    """Every write the research memory committed under a commission, oldest first, read from the commit trailers:
+    records created, relations, maintenance, reviews, settlements, handoff versions, returns and participants, with
+    who (participant) made each. Also names participants who wrote but filed no return. Writes made informally (no
+    commission) or outside the service are not included. since: an ISO date or time."""
+    return await R.call(me(), "/commission/log", {"commission": commission, "since": since})
 
 
 @mcp.tool(annotations=RO)
@@ -1276,6 +1312,7 @@ REST = {
     "bank_unseal": (op_bank_unseal, True), "bank_amend": (op_bank_amend, True),
     "research_on": (research_on, True), "research_search": (research_search, True), "research_get": (research_get, True),
     "research_history": (research_history, True), "research_view": (research_view, True),
+    "research_log": (research_log, True),
     "research_schema": (research_schema, True), "research_status": (research_status, True),
     "research_validate": (research_validate, True), "research_record": (research_record, True),
     "commission_open": (commission_open, True), "commission_status": (commission_status, True),

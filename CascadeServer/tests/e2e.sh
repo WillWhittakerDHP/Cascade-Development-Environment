@@ -182,6 +182,8 @@ research)
   m research_record_batch '{"records":[{"kind":"note","title":"Archive fixture","claim":"Synthetic qualification preview","origin":"e2e","version":"'"$arch"'","historical":{"vocabulary":"original N","qualification":"original definitions only","locator":"VERSIONS.json/foundations/N"}}]}' | jqok 'd["ok"] and d["result"]["dry_run"] and "nearby_records" in d["result"]'; ok $? "historical vocabulary and overlap preview reach the live memory"
   m research_status | jqok 'd["result"]["service_matches_deployment"]'; ok $? "research service runs the deployed code"
   m research_search '{"source_commission":"B99-A999","limit":1}' | jqok 'd["result"]["count"] == 0'; ok $? "commission provenance filter reaches research service"
+  m research_search '{"decl":"Cascade.Support.shrink_isSupport","limit":3}' | jqok 'd["ok"] and "counts" in d["result"] and all(x["match"] in ("exact","same_short_name","mention") for x in d["result"]["results"])'; ok $? "declaration lookup separates exact citations from short names and mentions"
+  m research_log '{"commission":"'"$COM"'"}' | jqok 'd["ok"] and isinstance(d["result"]["events"], list)'; ok $? "commission write log read from trailers"
   m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Batch preview","claim":"Synthetic preview","origin":"e2e"}]}' | jqok 'd["result"]["dry_run"] and not d["result"]["committed"] and len(d["result"]["ids"]) == 1'; ok $? "batch preview through the gateway"
   # Recording is informal since #117 (Owner, 4 Dec); a review still belongs to a commission. The gateway refuses it
   # first: commission and participant_id are required parameters ("bad arguments: ... missing ... 'commission'").

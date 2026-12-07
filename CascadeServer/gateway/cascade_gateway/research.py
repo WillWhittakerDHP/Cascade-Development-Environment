@@ -118,3 +118,41 @@ async def create(principal, **kw):
         res["lean_note"] = ("The index shows only that a name exists in the active build. Whether it establishes "
                             "the claim AS STATED is the grade's question (see research_schema).")
     return res
+
+
+# ----------------------------------------------------------------- research notes on Lean inspection (Tier 1)
+# Discoverability, not delivery: at most `per` one-line entries and a count, only for callers with `memory`.
+NOT_INDEXED = ("Compiled references come from adopted builds only. Experimental (exp:) and workspace "
+               "declarations are not in any reference index: for those, research_search(decl=NAME) finds the "
+               "records that cite them, which is citation, not compiled dependency.")
+
+
+async def by_decl(principal, names, per=3):
+    """{name: {count, records}} of exact research citations; None without `memory`; {} when unavailable."""
+    if not names or not C.has(principal, SCOPE):
+        return None
+    try:
+        res = await call(principal, "/by_decl", {"names": list(dict.fromkeys(names))[:500], "per": per})
+    except Exception:  # noqa: BLE001 — a note must never fail an inspection
+        return {}
+    return res.get("found") or {}
+
+
+def _line(e):
+    kind = e.get("kind") or "?"
+    if e.get("grade"):
+        kind += "/" + e["grade"]
+    fl = [f for f in (e.get("flags") or []) if not f.startswith("reviews:")][:2]
+    return f"{e['id']} · {kind} · {e.get('title', '')[:100]}" + (f" ({'; '.join(fl)})" if fl else "")
+
+
+async def note(principal, name):
+    """The short `research` block attached to an inspection of `name`."""
+    found = await by_decl(principal, [name])
+    if found is None:
+        return None
+    hit = found.get(name)
+    if not hit:
+        return {"count": 0, "next": f'research_search(decl="{name}") also lists same-short-name citations and mentions'}
+    return {"count": hit["count"], "records": [_line(e) for e in hit["records"]],
+            "next": f'research_search(decl="{name}") for all of them; research_get(id) for one'}

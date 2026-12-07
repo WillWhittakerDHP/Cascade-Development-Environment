@@ -444,7 +444,7 @@ def provenance(r):
     return origin, sorted(set(origin) | set(cited))
 
 
-def summary(rid, r, active, inbound=None):
+def summary(rid, r, active, inbound=None, recs=None):
     fm = r["fm"]
     s = {"id": rid, "title": title_of(r["body"]), "kind": fm.get("kind"), "grade": fm.get("grade"),
          "state": fm.get("state"), "version": fm.get("version"), "version_flag": flag(fm, active),
@@ -465,6 +465,10 @@ def summary(rid, r, active, inbound=None):
         s["settlement"] = settlement_label(fm)
     if inbound is not None:
         s["inbound"] = inbound
+    if recs is not None and rid in recs:
+        d = dev_flags(rid, recs)
+        if d:
+            s["developments"] = d
     return s
 
 
@@ -488,6 +492,249 @@ def inbound_index(recs):
         for rel, t, note in rels(r["fm"]):
             inn.setdefault(t, []).append({"from": rid, "relation": rel, **({"note": note} if note else {})})
     return inn
+
+
+# ----------------------------------------------------------------------------------------------- developments
+# What later records say about a record, derived from their relations and from filed reviews (issue #262). Nothing
+# here is stored and nothing here changes a state: a flag says that a relation exists, never that the claim is
+# invalid. Read paths use a cache keyed by HEAD and the records directory, rebuilt after every commit; writes always
+# load from disk.
+_READ = {}
+_DEV_LAST = {}
+DEV_REL = {"supersedes": "superseded_by", "refutes": "refuted_by", "objects_to": "objected_to_by",
+           "refines": "refined_by", "answers": "answered_by"}
+DEV_WORDS = {"superseded_by": "superseded by", "refuted_by": "refuted by", "objected_to_by": "objected to by",
+             "refined_by": "refined by", "answered_by": "answered by"}
+DEP_ALERT = ("superseded_by", "refuted_by", "objected_to_by")   # shown on records that depend_on the target
+
+
+def load_read():
+    d = REPO / RECS
+    try:
+        key = (head(), d.stat().st_mtime_ns)
+    except OSError:
+        key = None
+    if key is None or _READ.get("key") != key:
+        recs, _ = load_all()
+        _READ.clear()
+        _READ.update(key=key, recs=recs)
+    return _READ["recs"]
+
+
+def developments(recs):
+    """{record id: {superseded_by: [...], refuted_by: [...], objected_to_by: [...], refined_by: [...],
+    answered_by: [...], reviews: {current revision verdict counts, narrowed scopes, earlier-revision count}}}."""
+    if _READ.get("recs") is recs and "dev" in _READ:
+        return _READ["dev"]
+    if _DEV_LAST.get("recs") is recs:
+        return _DEV_LAST["dev"]
+    dev = {}
+    for rid, r in recs.items():
+        for rel, t, _n in rels(r["fm"]):
+            if rel in DEV_REL and t in recs:
+                dev.setdefault(t, {}).setdefault(DEV_REL[rel], []).append(rid)
+    rd = REPO / REVIEWS
+    for sub in (sorted(rd.iterdir()) if rd.is_dir() else []):
+        rid = sub.name
+        if rid not in recs or not sub.is_dir():
+            continue
+        cur = revision_of(recs[rid]["fm"], recs[rid]["body"])
+        counts, scopes, earlier = {}, [], 0
+        for x in reviews_of(rid):
+            if x.get("revision") != cur:
+                earlier += 1
+                continue
+            counts[x.get("verdict")] = counts.get(x.get("verdict"), 0) + 1
+            if x.get("verdict") == "narrowed" and x.get("scope"):
+                scopes.append(str(x["scope"])[:100])
+        if counts or earlier:
+            dev.setdefault(rid, {})["reviews"] = {"current": counts, "narrowed_scopes": scopes, "earlier_revision": earlier}
+    if _READ.get("recs") is recs:
+        _READ["dev"] = dev
+    _DEV_LAST.clear(); _DEV_LAST.update(recs=recs, dev=dev)
+    return dev
+
+
+def dev_flags(rid, recs, dev=None, deps=2):
+    """Short flags: later developments of this record, its reviews at the current revision, and up to `deps`
+    records it rests on (depends_on) that have since been superseded, refuted or objected to."""
+    dev = developments(recs) if dev is None else dev
+    d, out = dev.get(rid, {}), []
+    for k in ("superseded_by", "refuted_by", "objected_to_by", "refined_by", "answered_by"):
+        xs = d.get(k) or []
+        if xs:
+            out.append(f"{DEV_WORDS[k]} {xs[0]}" + (f" (+{len(xs) - 1} more)" if len(xs) > 1 else ""))
+    rv = d.get("reviews")
+    if rv:
+        c = rv["current"]
+        bits = [f"{n} {v}" for v, n in sorted(c.items())]
+        s = "reviews: " + (", ".join(bits) if bits else "none at the current revision")
+        if rv["narrowed_scopes"]:
+            s += f" (narrowed to: {rv['narrowed_scopes'][0][:80]})"
+        if rv["earlier_revision"]:
+            s += f"; {rv['earlier_revision']} of an earlier revision"
+        out.append(s)
+    shown = 0
+    for rel, t, _n in rels(recs[rid]["fm"]):
+        if rel != "depends_on" or t not in recs or shown >= deps:
+            continue
+        td = dev.get(t, {})
+        hit = next(((k, td[k][0]) for k in DEP_ALERT if td.get(k)), None)
+        if hit:
+            out.append(f"rests on {t}, since {DEV_WORDS[hit[0]]} {hit[1]}: reconsider")
+            shown += 1
+    return out
+
+
+def demote_superseded(scored, recs):
+    """A superseded record ranks just below its replacement when both match (never hidden)."""
+    dev = developments(recs)
+    for rid in list(scored):
+        for s in (dev.get(rid, {}).get("superseded_by") or []):
+            if s in scored and scored[rid] >= scored[s]:
+                scored[rid] = scored[s] - 0.01
+
+
+def entry(rid, recs, active):
+    """A compact listing entry: enough to decide whether to open the record."""
+    fm = recs[rid]["fm"]
+    return {"id": rid, "kind": fm.get("kind"), "grade": fm.get("grade"), "title": title_of(recs[rid]["body"])[:160],
+            "version": fm.get("version"), "version_flag": flag(fm, active),
+            "flags": flags(fm, active, rid, recs)}
+
+
+# ----------------------------------------------------------------------------------------------- declarations
+QUAL_RE = re.compile(r"^[^\W\d][\w'!?′]*(?:\.[^\W\d][\w'!?′]*)+$")
+
+
+def _cited(fm):
+    return {x["decl"] for x in citations(fm) if isinstance(x, dict) and isinstance(x.get("decl"), str)}
+
+
+def _mentions(body, name):
+    return re.search(r"`[^`\n]*(?<![\w'])" + re.escape(name) + r"(?![\w'])[^`\n]*`", body) is not None
+
+
+def decl_lookup(name, recs, f=None, limit=20):
+    """Records bearing on one Lean declaration, in three labelled groups: records that cite exactly this name;
+    records citing a different full name with the same last component (possibly a different declaration); records
+    that mention the name or its last component in backticks without citing it."""
+    active, _ = versions()
+    leaf = name.rsplit(".", 1)[-1]
+    dev = developments(recs)
+    exact, same_leaf, mention = [], [], []
+    for rid, r in recs.items():
+        if f and not match(rid, r, f):
+            continue
+        cited = _cited(r["fm"])
+        if name in cited:
+            exact.append((rid, None))
+        elif (lm := sorted(n for n in cited if n.rsplit(".", 1)[-1] == leaf)):
+            same_leaf.append((rid, lm))
+        elif _mentions(r["body"], name) or (leaf != name and _mentions(r["body"], leaf)):
+            mention.append((rid, None))
+    key = lambda x: (bool(dev.get(x[0], {}).get("superseded_by")), x[0])
+    out, counts = [], {}
+    for label, xs in (("exact", exact), ("same_short_name", same_leaf), ("mention", mention)):
+        counts[label] = len(xs)
+        for i, c in sorted(xs, key=key):
+            e = summary(i, recs[i], active, recs=recs)
+            e["match"] = label
+            if label == "exact":
+                e["matched_lean"] = [name]
+            elif c:
+                e["matched_lean"] = c
+            out.append(e)
+    shown = out[:limit]
+    return {"active_release": active, "decl": name, "count": len(exact), "counts": counts, "shown": len(shown),
+            "complete": len(shown) == len(out), "results": shown,
+            "reading": "Declaration lookup. match=exact: the record's Lean citations name exactly this declaration "
+                       "(count counts only these). match=same_short_name: it cites a different full name with the "
+                       "same last component, possibly a different declaration. match=mention: the name or its last "
+                       "component appears in backticks without a citation (textual, unverified). Citations are what "
+                       "records say they rest on at the build they name, not a check against the active build "
+                       "(inspect_definition does that). Within each group superseded records come last."}
+
+
+def by_decl(b, recs=None):
+    """Exact citations only, for many names at once (the gateway's note on Lean inspection)."""
+    recs = load_read() if recs is None else recs
+    names = b.get("names")
+    if not isinstance(names, list) or not 1 <= len(names) <= 500 or not all(isinstance(n, str) for n in names):
+        raise Bad("names: a list of 1..500 declaration names")
+    per = b.get("per", 3)
+    per = per if isinstance(per, int) and 0 <= per <= 10 else 3
+    active, _ = versions()
+    want = set(names)
+    hits = {}
+    for rid, r in recs.items():
+        for n in _cited(r["fm"]) & want:
+            hits.setdefault(n, []).append(rid)
+    dev = developments(recs)
+    out = {}
+    for n in names:
+        xs = sorted(hits.get(n, []), key=lambda i: (bool(dev.get(i, {}).get("superseded_by")), i))
+        if xs:
+            out[n] = {"count": len(xs), "records": [entry(i, recs, active) for i in xs[:per]]}
+    return {"active_release": active, "found": out}
+
+
+# ----------------------------------------------------------------------------------------------- write log
+LOG_FIELDS = {"Cascade-Research-Op": "op", "Cascade-Research-Record": "record", "Cascade-Research-Principal": "principal",
+              "Cascade-Research-Commission": "commission", "Cascade-Research-Participant": "participant"}
+
+
+def commission_log(b):
+    """Every write the memory service committed under a commission, read from the commit trailers: records
+    created, relations, maintenance, reviews, settlements, handoff versions, returns, participants. Derived from Git;
+    nothing is kept by hand. Writes made outside the service, or informally (no commission), are not included."""
+    cid, _ = _cid(b)
+    since = b.get("since")
+    if since is not None and (not isinstance(since, str) or not re.match(r"^\d{4}-\d{2}-\d{2}([T ][\d:.+Z-]*)?$", since)):
+        raise Bad("since: an ISO date or time")
+    args = ["log", "--format=%H%x1f%aI%x1f%s%x1f%b%x1e", "-E", f"--grep=^Cascade-Research-Commission: {re.escape(cid)}$"]
+    if since:
+        args.append(f"--since={since}")
+    raw = git(*args, check=False).stdout
+    events = []
+    for chunk in raw.split("\x1e"):
+        parts = chunk.strip("\n").split("\x1f")
+        if len(parts) < 4:
+            continue
+        sha, at, subject, bodytxt = parts[0].strip(), parts[1], parts[2], parts[3]
+        t = {}
+        for line in bodytxt.splitlines():
+            k, _, v = line.partition(": ")
+            if k in LOG_FIELDS:
+                t[LOG_FIELDS[k]] = v.strip()
+        if t.get("commission") != cid:
+            continue
+        events.append({"commit": sha, "at": at, "op": t.get("op"), "record": t.get("record"),
+                       "participant": t.get("participant"), "principal": t.get("principal"), "subject": subject[:200]})
+    events.reverse()                                   # oldest first
+    by_op, by_part = {}, {}
+    for e in events:
+        by_op[e["op"]] = by_op.get(e["op"], 0) + 1
+        if e["participant"]:
+            by_part.setdefault(e["participant"], 0)
+            by_part[e["participant"]] += 1
+    out = {"commission": cid, "since": since, "events": events, "counts_by_op": by_op,
+           "writes_by_participant": by_part,
+           "records_created": [e["record"] for e in events if e["op"] == "create" and e["record"]],
+           "handoff_versions": [e["commit"] for e in events if e["op"] == "commission_handoff"],
+           "reading": "Each event is one commit by the memory service, attributed by the commission and participant "
+                      "the writer was bound to. Participant attribution is who called the tool; a record's author "
+                      "field may credit someone else. Earlier handoff text is in Git at the listed commits."}
+    try:
+        c = _cload(cid)
+        filed = {m.group(1) for f in _returns(cid)
+                 if (m := re.match(r"^\d{3}-((?:lead|[a-z][a-z-]{1,30}-\d{1,3}))-", f.stem))}
+        quiet = [p["id"] for p in c["participants"] if p["id"] != "lead" and p["id"] not in filed]
+        out["participants_without_return"] = [{"participant": p, "writes": by_part.get(p, 0)} for p in quiet]
+        out["state"] = c["state"]
+    except Missing:
+        out["state"] = None
+    return out
 
 
 def _line(rid, r, active):
@@ -655,7 +902,7 @@ def match(rid, r, f):
 
 def search(b, recs=None):
     if recs is None:
-        recs, _ = load_all()
+        recs = load_read()
     active, _ = versions()
     q = b.get("query") or ""
     if not isinstance(q, str) or len(q) > 500:
@@ -663,6 +910,11 @@ def search(b, recs=None):
     limit = b.get("limit", 20)
     if not isinstance(limit, int) or not 1 <= limit <= 200:
         raise Bad("limit must be 1..200")
+    decl = b.get("decl")
+    if decl is not None and (not isinstance(decl, str) or not decl.strip() or len(decl) > 300):
+        raise Bad("decl: one Lean declaration name")
+    if decl or (q and QUAL_RE.fullmatch(q.strip())):
+        return decl_lookup((decl or q).strip(), recs, b, limit)
     qt = tokens(q)
     phrase = normalize_text(q).strip()
     exact_commission = source_commissions(q) if SOURCE_COMMISSION_RE.fullmatch(q.strip()) else []
@@ -689,10 +941,12 @@ def search(b, recs=None):
             sc += 4
         if sc > 0:
             hits.append((sc, rid))
-    hits.sort(key=lambda x: (-x[0], x[1]))
+    sc_map = {rid: sc for sc, rid in hits}
+    demote_superseded(sc_map, recs)
+    hits = sorted(((v, k) for k, v in sc_map.items()), key=lambda x: (-x[0], x[1]))
     out = []
     for sc, rid in hits[:limit]:
-        s = summary(rid, recs[rid], active)
+        s = summary(rid, recs[rid], active, recs=recs)
         if qt:
             s["score"] = round(sc, 1)
             s["excerpt"] = excerpt(recs[rid]["body"], qt)
@@ -713,7 +967,7 @@ def excerpt(body, qt, n=320):
 
 def get(b, recs=None):
     if recs is None:
-        recs, _ = load_all()
+        recs = load_read()
     rid = b.get("id", "")
     if rid not in recs:
         raise Missing(f"no record {rid!r}")
@@ -749,7 +1003,7 @@ def get(b, recs=None):
         secs = sections_of(r["body"])
         toc = [{"section": h, "chars": e - a} for h, a, e in secs]
         if sec in ("", "toc", "sections"):
-            return {"id": rid, "title": title_of(r["body"]), "flags": flags(r["fm"], active), "sections": toc,
+            return {"id": rid, "title": title_of(r["body"]), "flags": flags(r["fm"], active, rid, recs), "sections": toc,
                     "relations": [f"{rel} {t}" for rel, t, _n in rels(r["fm"])],
                     "inbound": len(inbound_index(recs).get(rid, []))}
         hit = [(h, a, e) for h, a, e in secs if h.lower() == str(sec).lower()] or \
@@ -758,8 +1012,8 @@ def get(b, recs=None):
             raise Missing(f"{rid} has no section {sec!r}; sections: {[t['section'] for t in toc]}")
         h, a, e = hit[0]
         return {"id": rid, "title": title_of(r["body"]), "section": h, "text": r["body"][a:e].strip(),
-                "flags": flags(r["fm"], active), "other_sections": [t["section"] for t in toc if t["section"] != h]}
-    return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, [])), "frontmatter": r["fm"],
+                "flags": flags(r["fm"], active, rid, recs), "other_sections": [t["section"] for t in toc if t["section"] != h]}
+    return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs), "frontmatter": r["fm"],
                        "body": r["body"], "revision": revision_of(r["fm"], r["body"]),
                        "reviews": [{k: v for k, v in x.items() if k != "text"} for x in reviews_of(rid)]},
             "active_release": active,
@@ -805,6 +1059,7 @@ def rank(query, recs, concept=None):
     for rid in list(scored):                      # hubs: records several matched records relate to
         n = sum(1 for o in scored if o != rid and any(t == rid for _r, t, _n in rels(recs[o]["fm"])))
         scored[rid] += min(n, 4) * 0.75
+    demote_superseded(scored, recs)
     return sorted(((v, k) for k, v in scored.items()), key=lambda x: (-x[0], x[1]))
 
 
@@ -817,7 +1072,7 @@ def lead_of(body, n=200):
     return out + ("…" if len(out) < len(text) and not m else "")
 
 
-def flags(fm, active):
+def flags(fm, active, rid=None, recs=None):
     f = []
     v = flag(fm, active)
     if v != "current":
@@ -833,10 +1088,12 @@ def flags(fm, active):
         f.append("settled: " + settlement_label(fm))
     elif fm.get("state") == "withdrawn":
         f.append("withdrawn")
+    if rid is not None and recs is not None and rid in recs:
+        f.extend(dev_flags(rid, recs))
     return f
 
 
-def orient_line(rid, r, active):
+def orient_line(rid, r, active, recs=None):
     fm = r["fm"]
     kind = "/".join(x for x in (fm.get("kind"), fm.get("grade"), fm.get("state")) if x and x != "open")
     out_rel = [f"{rel} {t}" for rel, t, _n in rels(fm) if rel in ("objects_to", "refutes", "answers", "supersedes",
@@ -844,7 +1101,7 @@ def orient_line(rid, r, active):
     bits = [f"{rid} · {kind} · {title_of(r['body'])}", f"— {lead_of(r['body'])}"]
     if out_rel:
         bits.append("[" + "; ".join(out_rel) + "]")
-    fl = flags(fm, active)
+    fl = flags(fm, active, rid, recs)
     if fl:
         bits.append("(" + "; ".join(fl) + ")")
     return " ".join(bits)
@@ -878,7 +1135,7 @@ def dossier_entry(rid, r, recs, active, per):
     text, left = excerpt_paragraphs(claim, per)
     e = {"id": rid, "title": title_of(body), "kind": fm.get("kind"), "grade": fm.get("grade"),
          "state": fm.get("state"), "author": fm.get("author"), "origin": fm.get("origin"), "books": fm.get("books"),
-         "flags": flags(fm, active), "claim": text}
+         "flags": flags(fm, active, rid, recs), "claim": text}
     if left:
         e["claim_cut"] = (f"{left} more characters of the claim not shown (qualifications may be among them): "
                           f"research_get(id, section='claim')")
@@ -901,7 +1158,7 @@ def dossier_entry(rid, r, recs, active, per):
 def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
     """What the memory holds on a concept, at a chosen depth (see the retrieval note above)."""
     if recs is None:
-        recs, _ = load_all()
+        recs = load_read()
     if not isinstance(concept, str) or not concept.strip() or len(concept) > 100:
         raise Bad("concept is required (up to 100 characters)")
     if depth not in ("orient", "dossier", "full"):
@@ -923,7 +1180,7 @@ def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
         lim = limit if isinstance(limit, int) and 1 <= limit <= 200 else 60
         by_kind = {}
         for _sc, i in ranked[:lim]:
-            by_kind.setdefault(recs[i]["fm"].get("kind"), []).append(summary(i, recs[i], active))
+            by_kind.setdefault(recs[i]["fm"].get("kind"), []).append(summary(i, recs[i], active, recs=recs))
         shown = min(lim, len(ranked))
         return dict(base, shown=shown, complete=offset + shown >= total, related_concepts=related,
                     by_kind=dict(sorted(by_kind.items(), key=lambda kv: KIND_ORDER.index(kv[0]) if kv[0] in KIND_ORDER else 99)))
@@ -936,7 +1193,7 @@ def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
             k = recs[i]["fm"].get("kind")
             counts[k] = counts.get(k, 0) + 1
         for _sc, i in ranked[:lim]:
-            ln = orient_line(i, recs[i], active)
+            ln = orient_line(i, recs[i], active, recs)
             if used + len(ln) > cap:
                 break
             groups.setdefault(recs[i]["fm"].get("kind"), []).append(ln)
@@ -975,7 +1232,7 @@ def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
 
 def history(rid, recs=None, depth=2):
     if recs is None:
-        recs, _ = load_all()
+        recs = load_read()
     if rid not in recs:
         raise Missing(f"no record {rid!r}")
     if not isinstance(depth, int) or not 1 <= depth <= 4:
@@ -996,7 +1253,7 @@ def history(rid, recs=None, depth=2):
                 if x["from"] not in seen:
                     seen.add(x["from"]); nxt.append(x["from"])
         frontier = nxt
-    nodes = [summary(i, recs[i], active) for i in sorted(seen)]       # ids begin with their date
+    nodes = [summary(i, recs[i], active, recs=recs) for i in sorted(seen)]       # ids begin with their date
     return {"record": rid, "nodes": nodes, "edges": [{"from": a, "relation": r, "to": c} for a, r, c in sorted(edges)]}
 
 
@@ -2107,7 +2364,8 @@ class Handler(BaseHTTPRequestHandler):
             "/commission/return": lambda: return_file(b), "/commission/mark": lambda: return_mark(b),
             "/commission/state": lambda: commission_state(b),
             "/commission/check": lambda: commission_check(b),
-            "/commission/transcript": lambda: commission_transcript(b)}
+            "/commission/transcript": lambda: commission_transcript(b),
+            "/by_decl": lambda: by_decl(b), "/commission/log": lambda: commission_log(b)}
         if self.path in routes:
             return self.handle_one(routes[self.path])
         self.reply(404, {"ok": False, "error": "not found"})
