@@ -75,7 +75,7 @@ A grade records what kind of warrant a claim has. It does not measure how import
 | `conjectured` | Believed for stated reasons; not yet argued. |
 | `remarked` | Said in passing; kept because it might matter. |
 
-- **A grade is never raised in place.** To strengthen a claim, write a new record at the higher grade that `supports` or `answers` the old one.
+- **A grade is never raised in place.** To strengthen a claim, write a new record at the higher grade that `supports` or `answers` the old one. A revision may lower it.
 - **Agents default low.** An agent writing during an investigation uses `remarked` or `conjectured` unless it attaches Lean that meets the `formal` test above, or a complete argument.
 
 ## 5. Relations
@@ -103,7 +103,7 @@ A grade records what kind of warrant a claim has. It does not measure how import
 ## 6. Versions
 
 - `version` is the vocabulary the record's terms mean in. It is never edited.
-- A version difference does not make a record stale. A new record is written only when the **meaning, warrant or interpretation materially changes**, not when Cascade's version number changes.
+- A version difference does not make a record stale: when a later version leaves the meaning unchanged, `checked_against` says so (below).
 - **`checked_against`** is how a record survives a version change without being restated. When someone confirms that a record still means the same thing under a later version, they add that version to the list. This is editorial maintenance (§7).
 - The **cross-version report** sorts records pinned to earlier versions into two groups: *checked* (they list the current version) and *unchecked* (nobody has looked). Without the checked/unchecked split, "version difference ≠ staleness" quietly turns into "nothing is ever re-examined."
 - `exp:<commit>` pins research done against mathematics that hasn't been released. Once that mathematics enters a release, the record can be checked against the release in the usual way.
@@ -121,7 +121,7 @@ A grade records what kind of warrant a claim has. It does not measure how import
 
 The original `lean` evidence belongs to the claim revision. Maintenance can index a declaration already named in backticks alongside its pinned Git source link. Pass its complete `inspect_experimental.lean_citation` in `research_maintain(index_citations=[...])`. The append-only `indexed_lean` field records that citation and verification time. The sources view returns the combined citations and identifies the indexed entries separately.
 
-Anything that changes the substance of a claim becomes a new record.
+Correcting a record's own claim (its wording, its scope, a mistake in it) is a **revision** (`research_revise`, with a reason). The record keeps its id; the earlier text, the reason and who revised it stay readable (`research_get(section="revisions")`); reviews stay with the revision they read, so a review of the earlier text no longer counts; a conclusion resting on it is withdrawn; a revision may lower the grade, never raise it. A genuinely different claim is a new record, related to the old one (`supersedes`, `refines`, `refutes`…). `research_validate(since=<commit>)` lists changes to preserved content made outside these operations (hand edits) under `changed_outside_rules`, and the service's own revisions and deletions under `changed_by_service`.
 
 ## 8. Settlement
 
