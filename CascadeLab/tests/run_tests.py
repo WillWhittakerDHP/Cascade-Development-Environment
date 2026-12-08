@@ -897,8 +897,26 @@ class Casebooks(unittest.TestCase):
         self.assertEqual((o[0]["commission"], o[0]["developed_for"]), ("C-A", "a claim"))
         self.assertTrue(d["provenance"]["authored_note"])
 
+    def test_a_crash_before_the_add_case_event_never_duplicates_on_retry(self):
+        import os, subprocess
+        n0 = len(self.coll()["cases"])
+        code = ("import sys; sys.path.insert(0, %r); from cascadelab.bank import living as L; "
+                "L.add(%r, {'original': 'Crash case. Q?'}, 'a', commission='C-A', developed_for='a claim', "
+                "request_id='add-crash-01')") % (str(Path(bank.__file__).resolve().parents[2]), str(self.wd))
+        env = dict(os.environ, CASCADELAB_TEST_CRASH_AFTER_SAMPLER="add_case")
+        p = subprocess.run([sys.executable, "-I", "-B", "-c", code], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 77, p.stderr[-500:])                # died between creation and its event
+        self.assertEqual(len(self.coll()["cases"]), n0 + 1)
+        again = self.L.add(self.wd, {"original": "Crash case. Q?"}, "a", commission="C-A", developed_for="a claim",
+                           request_id="add-crash-01")
+        self.assertEqual(len(self.coll()["cases"]), n0 + 1)                # the retry completed it; no second case
+        self.assertTrue(again["completed_earlier_attempt"])
+        s = bank.state(bank._ledger(self.wd))
+        self.assertEqual(s["authored"][again["family"]][0]["developed_for"], "a claim")   # origin recorded
+
     def test_casebooks_survive_export_and_restore(self):
-        from cascadelab.bank import portable
+        from cascadelab.bank import portable, surveys as SV
+        SV.start(self.wd, "survey-export", "lead", "conversation")
         self.L.draw(self.wd, "cb-draw-0004", 2, "lead", "C-1", "before export", casebook="measurement")
         snap, prot = self.root / "s.json", self.root / "prot"
         portable.export(self.wd, snap, prot, handoff=True)       # as the backup drill's restore would
@@ -907,6 +925,8 @@ class Casebooks(unittest.TestCase):
         self.assertEqual(self.CB.current(rwd)[1], self.CB.current(self.wd)[1])
         self.assertEqual(bank.close_batch(rwd, "cb-draw-0004", "completed", "lead")["exit"], 0)
         self.assertEqual(self.CB.catalogue(rwd)["casebooks"][1]["families"], 10)
+        self.assertEqual(SV.status(rwd, "survey-export")["order_sha256"], SV.status(self.wd, "survey-export")["order_sha256"])
+        self.F.find(rwd, None, "C-1", "p", "after restore", limit=3, survey="survey-export")
 
     def test_refusals(self):
         with self.assertRaises(SystemExit):

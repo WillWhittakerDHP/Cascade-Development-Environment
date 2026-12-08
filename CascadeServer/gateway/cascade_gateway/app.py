@@ -462,13 +462,14 @@ async def op_bank_casebook(action: str, casebook: str, commission: str | None = 
                            participant_id: str | None = None, title: str | None = None,
                            description: str | None = None, sketches: list[str] | None = None,
                            members: list[dict] | None = None, families: list[str] | None = None,
-                           reason: str | None = None, request_id: str | None = None):
+                           reason: str | None = None, request_id: str | None = None, coverage: str | None = None):
     b = await bank_bound(commission, participant_id, "bank_casebook")
     com, part = labels(b)
     r = rid(request_id, "casebook")
     body = {"request_id": r, "action": action, "casebook": casebook, "commission": com, "participant_id": part}
     body.update({k: v for k, v in (("title", title), ("description", description), ("sketches", sketches),
-                                   ("members", members), ("families", families), ("reason", reason)) if v is not None})
+                                   ("coverage", coverage), ("members", members), ("families", families),
+                                   ("reason", reason)) if v is not None})
     return dict(await bank_call("/casebook", body), request_id_to_retry_with=r)
 
 
@@ -767,18 +768,19 @@ async def bank_survey(action: str, survey: str, casebook: str | None = None, com
 async def bank_casebook(action: str, casebook: str, commission: str | None = None, participant_id: str | None = None,
                         title: str | None = None, description: str | None = None, sketches: list[str] | None = None,
                         members: list[dict] | None = None, families: list[str] | None = None,
-                        reason: str | None = None, request_id: str | None = None) -> dict:
+                        reason: str | None = None, request_id: str | None = None, coverage: str | None = None) -> dict:
     """Shape a casebook. `action`:
     `define` creates one (`casebook` ID of lowercase letters, digits and '-'; `title`; `description`: what kinds of
     situations it holds and why they repay thought) or revises its title, description or `sketches` (up to 12
-    one-line sketches of situations, in your own words, never quoted from a case).
+    one-line sketches of situations, in your own words, never quoted from a case) or its `coverage` (what was
+    sought, what was found, where it is thin, what was not searched).
     `assign` adds `members`: [{"family" or "case_id", "note": "what makes it interesting here"}] (up to ~50 per
     call); a family may belong to several casebooks. Notes are shown with search and reading results, never to a
     blind reader.
     `unassign` removes `families`, with a `reason`.
     Every change is kept in the ledger, so the casebook any earlier draw came from can be reconstructed."""
     return await op_bank_casebook(action, casebook, commission, participant_id, title, description, sketches,
-                                  members, families, reason, request_id)
+                                  members, families, reason, request_id, coverage)
 
 
 @mcp.tool()

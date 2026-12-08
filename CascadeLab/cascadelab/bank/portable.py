@@ -168,7 +168,7 @@ def export(wd, out, protected_out=None, handoff=False):
         prot = _protected(wd, L)
         # 1.13.0: casebook definitions hold no narratives; they travel in the snapshot, like preregistrations
         cbf = {e["stored"]: w.encode_b64((wd / e["stored"]).read_bytes())
-               for e in L["events"] if e["event"] == "casebook" and e.get("stored")}
+               for e in L["events"] if e["event"] in ("casebook", "survey") and e.get("stored")}
         S = {"schema": SNAPSHOT, "exported_by": LAB_ID, "exported_at": w.now(), "kind": L["kind"],
              "ledger_id": L["ledger_id"], "branch": L.get("branch", "main"), "base": _base(L),
              "identities": {k: L.get(k) for k in ("archive_sha256", "frozen_collection_sha256", "sampler_sha256",
@@ -299,11 +299,11 @@ def restore(snapshot, new_wd, archive=None, trust=None, branch=None, protected=N
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(raw)
             w._readonly(p)
-        for e in L["events"]:          # 1.13.0: casebook definitions, checked against the ledger
-            if e["event"] == "casebook" and e.get("stored"):
+        for e in L["events"]:          # 1.13.0: casebook definitions and survey orders, checked against the ledger
+            if e["event"] in ("casebook", "survey") and e.get("stored"):
                 raw = w.decode_b64(S.get("casebook_files", {}).get(e["stored"], ""))
-                if w.sha_bytes(raw) != e["definition_sha256"]:
-                    raise SnapshotError(f"casebook definition {e['stored']} does not match the ledger")
+                if w.sha_bytes(raw) != e.get("definition_sha256", e.get("order_sha256")):
+                    raise SnapshotError(f"{e['event']} file {e['stored']} does not match the ledger")
                 p = wd / e["stored"]
                 if not p.exists():
                     p.parent.mkdir(parents=True, exist_ok=True)

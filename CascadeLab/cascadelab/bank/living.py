@@ -29,6 +29,9 @@ A good case is short and concrete. Write it as an ordinary person or professiona
   3. What was observed, measured or documented, and what is stipulated (say which is which).
   4. A source, when a consequential premise depends on one (a standard, a manufacturer's instruction,
      a measurement method, a published report) — cite it; do any research the premise needs first.
+  5. Keep kinds of value apart: what was measured or reported, what a table or standard gives, and what is
+     stipulated for the example. An interpretation or disagreement that belongs to the record (an
+     experimenter's disputed reading, a historian's provisional identification) stays, attributed.
 
 Any field of inquiry is welcome: a house, a laboratory, a survey, an archive, a historical dispute, an
 everyday decision. Preserve the concrete situation and the questions it raised, not what anyone concluded from
@@ -37,14 +40,16 @@ and neutral questions first, and a case should stay able to teach something its 
 
 Save it by giving the same command a JSON case (file or stdin):
 
-  {"original": "<the case text, items 1-4>",                           required
+  {"original": "<the case text, items 1-5>",                           required
    "family": "<existing family>",       a sibling: another variant in that family          (optional)
    "corrects": "<case ID>",             a correction of earlier wording (keeps its family)  (optional)
    "domains": ["..."],                  recommended: draws are spread across domains
-   "scale": "...", "complexity": "...", "difficulty": "...", "source_channel": "...",
+   "scale": "component" | "assembly" | "system", "complexity": "...", "difficulty": "...",
                                         other selection labels                              (optional)
-   "sources": ["..."], "notes": "...", or any other field you need — fields are optional and need not
-                                        exist on other cases}
+   "source_channel": "documentation" | "literature" | "investigation" | "forum" | "model-variant" (constructed),
+   "source_ref": "<exactly what was read: the document, sections or pages, and what was not read or not
+                  retrieved; for a constructed case, 'none (constructed)' and any background consulted>",
+   "notes": "...", or any other field you need — fields are optional and need not exist on other cases}
 
 Alongside the case (not inside it) you may give:
   casebooks      the casebooks it belongs to: ["measurement-and-inquiry"] or {"<casebook>": "<why it belongs>"}
@@ -146,6 +151,8 @@ def add(wd, case, participant_id, commission="case-authoring", developed_for=Non
         if v is not None and (not isinstance(v, str) or not v.strip() or len(v) > n):
             raise SystemExit(f"{k}: text of 1-{n} characters")
     if request_id is not None:
+        with W._session(wd):          # recover an interrupted attempt first, so its case is visible to the lookup
+            pass
         done = _authored_by_request(wd, request_id)
         if done:
             return _complete_add(wd, done, participant_id, commission, placement, developed_for, claim_record,
@@ -207,6 +214,16 @@ def _complete_add(wd, done, participant_id, commission, placement, developed_for
     """The steps after a case exists, each skipped if already done: the authoring record, then casebook placement."""
     from . import casebooks as CB
     reason = f"authored by {participant_id}"
+    if done["kind"] == "recovered":
+        # the interrupted attempt never chained its add_case event: record the case's origin now, once
+        L = W._ledger(wd)
+        if not any(x.get("event") == "authored_origin" and x.get("case_id") == done["case_id"] for x in L["events"]):
+            with W._session(wd) as (wdd, L2):
+                W._append(wdd, L2, "authored_origin", case_id=done["case_id"], family=done["family"],
+                          participant_id=participant_id,
+                          origin={"commission": commission, **({"developed_for": developed_for} if developed_for else {}),
+                                  **({"claim_record": claim_record} if claim_record else {})},
+                          note="origin of a case whose authoring was interrupted before its add_case event")
     L = W._ledger(wd)
     op = next((x for x in L["events"] if x.get("event") == "open_case" and x.get("case_id") == done["case_id"]
                and x.get("reason") == reason and x.get("exit") == 0), None)

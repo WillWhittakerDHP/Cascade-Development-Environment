@@ -26,7 +26,8 @@ from . import workflow as W
 
 SCHEMA = "CASCADELAB-CASEBOOKS-1"
 ID_RE = re.compile(r"^[a-z][a-z0-9-]{1,47}$")
-LIMITS = {"title": 120, "description": 4000, "sketch": 300, "sketches": 12, "note": 1000, "members": 500}
+LIMITS = {"title": 120, "description": 4000, "coverage": 4000, "sketch": 300, "sketches": 12, "note": 1000,
+          "members": 500}
 LABELS = ("domains", "scale", "complexity", "difficulty", "source_channel")
 WHOLE_BANK = {"id": "(whole bank)", "title": "The whole bank",
               "description": "Every current case, whatever casebooks it belongs to. A draw that names no casebook "
@@ -110,8 +111,10 @@ def _save(wd, L, d, action, casebook, participant_id, commission, **summary):
     return {"casebook": casebook, "action": action, "definition_sha256": sha, "seq": e["seq"], **summary}
 
 
-def define(wd, casebook, participant_id, commission, title=None, description=None, sketches=None):
-    """Create a casebook, or revise its title, description or sketches (members are unchanged)."""
+def define(wd, casebook, participant_id, commission, title=None, description=None, sketches=None, coverage=None):
+    """Create a casebook, or revise its title, description, sketches or coverage account (members are unchanged).
+    `coverage`: what curators sought for it, what they found, where it is thin and what was not searched (after
+    the CasePop coverage tally), so an investigator knows what the casebook can and cannot offer."""
     if not isinstance(casebook, str) or not ID_RE.match(casebook):
         raise SystemExit("casebook: an ID of 2-48 characters: lowercase letters, digits and '-', starting with a letter")
     _who(participant_id, commission)
@@ -127,14 +130,16 @@ def define(wd, casebook, participant_id, commission, title=None, description=Non
             cb["title"] = _text(title, "title", LIMITS["title"])
             cb["description"] = _text(description, "description", LIMITS["description"])
         else:
-            if title is None and description is None and sketches is None:
-                raise SystemExit("nothing to change: give a title, description or sketches")
+            if title is None and description is None and sketches is None and coverage is None:
+                raise SystemExit("nothing to change: give a title, description, sketches or coverage")
             if title is not None:
                 cb["title"] = _text(title, "title", LIMITS["title"])
             if description is not None:
                 cb["description"] = _text(description, "description", LIMITS["description"])
         if sketches is not None:
             cb["sketches"] = sketches
+        if coverage is not None:
+            cb["coverage"] = _text(coverage, "coverage", LIMITS["coverage"])
         cb["revised_by"], cb["revised_at"] = participant_id, W.now()
         return _save(wd, L, d, "create" if new else "revise", casebook, participant_id, commission)
 
@@ -256,6 +261,7 @@ def catalogue(wd):
     for cid, cb in sorted(d["casebooks"].items()):
         books.append(entry({"id": cid, "title": cb["title"], "description": cb["description"],
                             **({"sketches": cb["sketches"]} if cb.get("sketches") else {}),
+                            **({"coverage": cb["coverage"]} if cb.get("coverage") else {}),
                             "curated_by": sorted({cb.get("created_by")} | {m.get("by") for m in cb["members"].values()}
                                                  - {None})}, set(cb["members"])))
     return {"casebooks": books, "definition_sha256": sha, "ledger_head": W.head(L),

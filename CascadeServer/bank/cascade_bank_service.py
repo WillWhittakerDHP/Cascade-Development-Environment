@@ -349,12 +349,13 @@ def casebook(body):
     if not isinstance(cbk, str) or not CASEBOOK_RE.match(cbk):
         raise Bad("casebook: an ID of 2-48 characters: lowercase letters, digits and '-', starting with a letter")
     com, part = name(body, "commission"), name(body, "participant_id")
-    params = {k: body.get(k) for k in ("action", "casebook", "title", "description", "sketches", "members",
-                                       "families", "reason")} | {"commission": com, "participant_id": part}
+    params = {k: body.get(k) for k in ("action", "casebook", "title", "description", "sketches", "coverage",
+                                       "members", "families", "reason")} | {"commission": com, "participant_id": part}
 
     def run():
         if action == "define":
-            return CB.define(WD, cbk, part, com, body.get("title"), body.get("description"), body.get("sketches"))
+            return CB.define(WD, cbk, part, com, body.get("title"), body.get("description"), body.get("sketches"),
+                             body.get("coverage"))
         if action == "assign":
             return CB.assign(WD, cbk, body.get("members"), part, com)
         return CB.unassign(WD, cbk, body.get("families"), part, com, body.get("reason"))

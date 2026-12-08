@@ -320,7 +320,7 @@ def _positioned_state(L, s):
                 s["scoped"].setdefault((e["participant_id"], e["commission"]), set()).add(e["family"])
         # add_case (authoring) and note_use (an outside use): recorded and shown by exposure; they exclude nothing by
         # themselves (1.2.1). 1.13.0: authoring is recorded with its origin, which `select` uses (see `authored_for`).
-        elif k == "add_case" and ok and e.get("family"):
+        elif k in ("add_case", "authored_origin") and ok and e.get("family"):
             s["authored"].setdefault(e["family"], []).append(
                 {"case_id": e.get("case_id"), "participant_id": e.get("participant_id"), "at": e.get("at"),
                  **{x: e["origin"][x] for x in ("commission", "developed_for", "claim_record")

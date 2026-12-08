@@ -38,6 +38,16 @@
   be corrected and retried under the same id. `rule_template` applies the claim-origin exclusions `select` applies,
   so stratification never builds a slot on families the selection will refuse (before, on a fresh synthetic bank, 7
   of 10 first draws naming an authored claim record failed and left a refused selection in the ledger).
+- **From an independent review of the branch:** a retry now looks for an earlier attempt only after crash recovery
+  has run, so a crash between a case's creation and its `add_case` event can't lead a retry to create a second case;
+  such a recovered case gets an `authored_origin` event carrying its origin. Survey orders travel in `bank export`
+  with casebook definitions and are checked on `restore`.
+- **Coverage accounts and source conventions (from the CasePop population).** A casebook may carry `coverage`: what
+  was sought, found, left thin or not searched, after the CasePop coverage tally. The authoring brief asks for the
+  population's conventions: `source_channel` (documentation, literature, investigation, forum, model-variant for a
+  constructed case) and a `source_ref` saying exactly what was read and what was not; it asks authors to keep
+  measured or reported values, tabulated or standard values and stipulated ones apart, and to keep interpretations
+  and disagreements that belong to the record, attributed.
 - **Authoring records its origin** (`living.add`). The authoring commission is the real one (it was always
   `case-authoring`), so a case's author is kept from drawing it as evaluation in that commission; `developed_for` and
   `claim_record` are kept in the ledger (never in the case). `select` excludes families authored for the draw's
