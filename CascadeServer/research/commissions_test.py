@@ -50,7 +50,7 @@ def ok(cond, what, extra=""):
 
 
 r = call("/commission/open", {"commission": "B3-a14", "text": "# x"})
-ok(not r["ok"] and "B{book}-{A|B}{index}" in r["error"], "malformed commission number refused")
+ok(not r["ok"] and "B{index}" in r["error"], "malformed commission number refused")
 r = call("/commission/open", {"commission": "B3-A14", "text": "# Placement and existence\n\nThe question."})
 ok(r["ok"] and r["phase"] == "A" and r["phase_skill"] == "phase-a-investigator", "Phase A from the number", r)
 r = call("/commission/status", {"commission": "B3-A-14"})

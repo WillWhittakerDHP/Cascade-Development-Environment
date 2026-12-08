@@ -6,7 +6,7 @@ A specialist's final message is the only thing the lead investigator sees from i
 VERDICT: <one line>
 CLAIM OR TARGET: <as you received it, verbatim>
 FOUNDATION: <release and build, e.g. 1.0.0 / 1.0.0+lean4.35.0>
-COMMISSION: <e.g. B3-A14>
+COMMISSION: <e.g. B001>
 
 DIGEST (≤ 15 lines)
 <Lead with the mathematics: what became clearer, and what changed. Name

@@ -742,7 +742,7 @@ async def bank_close(batch: str, outcome: str, commission: str, participant_id: 
     batch: the draw's request id.
     outcome: exactly one of "completed" (opened and compared), "failed" (opened, comparison could not be done) or
     "withdrawn" (abandoned; the only outcome allowed for a batch that was never opened).
-    commission: the commission the draw was made under (e.g. B3-A14), open in the lab.
+    commission: the commission the draw was made under (e.g. B001), open in the lab.
     participant_id: who closes it (the drawing participant, e.g. banker-1), issued in that commission; a stopped
     commission refuses its lead.
     note: optional free text, up to 2000 characters, recorded in the ledger with the closing.
@@ -1250,14 +1250,14 @@ async def research_review(id: str, verdict: str, text: str, commission: str, par
 
 
 # ---------------------------------------------------------------- commissions (in the research memory)
-# A commission number is B{book}-{A|B}{index}, e.g. B3-A14 (Phase A) or B3-B02 (Phase B); ChatGPT writes it with the
-# commission. The lab holds the commission's text, its participants, the lead's handoff and every filed return.
+# A commission number is a phase letter and a three-digit index, A001 (Phase A) or B001 (Phase B); ChatGPT writes it
+# with the commission. Historical numbers (B3-A14, RR-13, CE-01) keep working. The lab holds the commission's text, its participants, the lead's handoff and every filed return.
 
 @mcp.tool()
 async def commission_open(commission: str, text: str, title: str | None = None, continues: str | None = None,
                           request_id: str | None = None, store: str | None = None) -> dict:
-    """Register a commission in the lab when its work begins. commission: its number, B{book}-{A|B}{index} (e.g.
-    B3-A14); the letter is the phase and decides the lead's skill (A: phase-a-investigator, B: phase-b-synthesizer),
+    """Register a commission in the lab when its work begins. commission: its number, A001 or B001 (a phase
+    letter and an index; historical B3-A14 and the like still work); the letter is the phase and decides the lead's skill (A: phase-a-investigator, B: phase-b-synthesizer),
     returned as phase_skill. RR-01 etc. opens a retrospective investigation without a development phase. text: the commission as written (up to 60000 characters). continues: the commission this
     one continues, so its handoff and unread returns appear in commission_status. The lead is participant `lead`."""
     return await R.call(me(), "/commission/open", {"commission": commission, "text": text, "title": title,
@@ -1380,7 +1380,7 @@ COMMISSION_RULES = {
     "optional": ("Commission: optional. Informal work (a conversation, exploration) leaves `commission` and "
                  "`participant_id` out and is recorded under your connection; inside a commission give both (`lead` or "
                  "the id the lead issued you)."),
-    "required": ("Commission: required. `commission` (e.g. B3-A14, CE-01) and `participant_id` (`lead` or the id the "
+    "required": ("Commission: required. `commission` (e.g. B001, CE-01) and `participant_id` (`lead` or the id the "
                  "lead issued you); a stopped commission refuses its lead.")}
 
 
