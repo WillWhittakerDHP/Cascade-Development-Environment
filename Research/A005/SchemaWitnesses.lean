@@ -64,6 +64,19 @@ theorem witness_a :
     rw [answer_qE rfl, answer_qE rfl] at this
     simp [w1] at this
 
+/-- In witness (a) `allReduce` also holds: the only feasible outcome excludes `no`.  So for a
+non-exhaustive schema, semantic allResolve ∧ allReduce on a nonempty family does not give
+resolution on the whole admissible family (contrast `Residual.needed_iff`, functional case). -/
+theorem witness_a_reduce :
+    ∀ o, Feasible Ifree obsEF o →
+      ∃ a, PossibleAns Ifree qE a ∧ ¬ Inquiry.Field Ifree qE obsEF a o := by
+  intro o _
+  refine ⟨.no, ⟨w1 false false false, adm_free _ _ _, by rw [answer_qE rfl]; rfl⟩, ?_⟩
+  rintro ⟨W, hW, ha, hp⟩
+  have hr := ref0 hW
+  rw [answer_qE hr, if_pos ((predicts_EF hr o).mp hp).2.1] at ha
+  cases ha
+
 /-! ## (b) No feasible outcome: allReduce and allResolve vacuous, covers fails -/
 
 /-- The empty schema: no outcomes declared. -/
