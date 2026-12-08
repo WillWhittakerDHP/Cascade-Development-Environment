@@ -79,7 +79,9 @@ async def call(principal: C.Principal, path: str, body: dict | None = None, writ
         body["principal"] = principal.name
         body["owner"] = principal.is_owner          # asserted by the gateway; callers can't set it
         body.setdefault("request_id", f"{path.strip('/').replace('/', '.')}-{uuid.uuid4().hex[:20]}")
-    code, res = await _request(method, path, body, sock=sock)
+    # A batch waits behind other writes for the service's lock, then pushes; 180 s cut a queued batch off while it
+    # went on to commit, and its caller resent every record (#264). Retries now acknowledge committed items.
+    code, res = await _request(method, path, body, sock=sock, timeout=900 if path == "/batch" else 180)
     if code != 200:
         err = C.NotFound if code == 404 else C.GatewayError
         raise err(f"{'pilot ' if sock == PILOT_SOCK else ''}research memory refused ({code}): {res.get('error')}")
