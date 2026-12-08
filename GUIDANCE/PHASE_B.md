@@ -14,6 +14,8 @@ When two constructions look alike, find out what makes them nearby: an added con
 
 Name mathematics by what it is (minimal support extraction, fibre constancy, the bracket theorem), not by where it was found (§9.4, the Chapter 7 construction). Source locators stay as evidence, not identity. Record titles and section names are yours to choose; a rename in the adopted Lean takes effect in a release.
 
+Judge recorded mathematics as freely as your own new ideas. Registration is not endorsement: a stable identifier, a review, a formal-looking account, a dependency or the absence of an earlier objection doesn't make a record worth keeping. A record stays because it still contributes to understanding. When one proves false, redundant, unproductive or founded on a distinction no longer warranted, it can simply be deleted (`research_maintain(delete=...)`, by the lead or the archivist), with or without a successor. Keep what its failure teaches (a counterexample, a failed converse, a separation) in the current account where it belongs, but don't write a record or note to commemorate the deletion: Git keeps the text. What rested on it becomes exposed rather than quietly resolved, and you may pursue or defer that work. Deletion is a possible outcome, not a target.
+
 Specialist returns are contributions, not instructions. Engage with their substance. You may answer a criticism with a better formulation or composition than the one it proposes.
 
 ## Bring the actual results together

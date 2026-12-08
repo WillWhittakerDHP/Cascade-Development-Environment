@@ -57,8 +57,7 @@ RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refin
 REL_META = {"note", "part", "into", "preserves", "bridge", "bridge_check", "complete", "because"}
 SUPERSEDE_BECAUSE = ("narrowed", "corrected", "withdrawn")
 FIELDS = ("id", "kind", "grade", "version", "checked_against", "state", "settled_by", "author", "origin", "books",
-          "concepts", "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "historical", "revisions",
-          "relinquished")
+          "concepts", "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "historical", "revisions")
 REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge")   # with the body and dependencies: what a review pins
 REVISION_RELATIONS = ("depends_on",)   # what the claim rests on; supports, answers, relates… are harmless to it
 PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge", "historical")  # plus the body (title + claim)
@@ -290,7 +289,7 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
     for r, t, note in rels(fm):
         if r not in RELATIONS:
             add(f"relation must be one of {RELATIONS} (got {r!r})")
-        elif not isinstance(t, str) or t not in ids:
+        elif not isinstance(t, str) or t not in ids and not (r == "depends_on" and t in deleted()):
             add(f"{r} → {t!r}: no such record")
         elif t == rid:
             add(f"{r} → itself")
@@ -664,17 +663,32 @@ def _org(recs):
     return inn
 
 
-def relinquished(fm):
-    """A record taken out of the current theory without a successor: its reason, or None. History keeps it."""
-    x = fm.get("relinquished")
-    return (x.get("because") or "relinquished") if isinstance(x, dict) else None
+def deleted():
+    """{record id: reason} for records deleted from the corpus (Git keeps their text; cached by HEAD)."""
+    key = _READ.get("key") or head()
+    if _READ.get("deleted_key") == key and "deleted" in _READ:
+        return {**_READ["deleted"], **_PENDING_DELETE}
+    out, why = {}, ""
+    for line in git("log", "--diff-filter=D", "--name-only", "--format=@%x1f%b", "--", RECS, check=False).stdout.splitlines():
+        if line.startswith("@\x1f"):
+            why = line[2:]
+        elif line.startswith("@"):
+            why = ""
+        elif line.endswith(".md") and "/" in line:
+            out.setdefault(Path(line).stem, why.strip() or "deleted")
+        elif line.strip() and not why and not line.startswith("Cascade-Research"):
+            why = line.strip()
+    out = {k: v for k, v in out.items() if not (REPO / RECS / f"{k}.md").exists()}
+    _READ["deleted_key"], _READ["deleted"] = key, out
+    return {**out, **_PENDING_DELETE}
+
+
+_PENDING_DELETE = {}
 
 
 def retired(rid, recs):
     if not PILOT:
         return False
-    if relinquished(recs[rid]["fm"]):
-        return True
     return any(rel == "supersedes" or meta.get("complete") for _s, rel, meta in _org(recs).get(rid, []))
 
 
@@ -690,31 +704,7 @@ def heads(rid, recs, _seen=None):
     for succ, rel, meta in _org(recs).get(rid, []):
         for h, steps in heads(succ, recs, _seen):
             out.append((h, [(rid, rel, meta, succ)] + steps))
-    if not out and _ends_relinquished(rid, recs):
-        return []                            # no current account: the mathematics was relinquished
     return out or [(rid, [])]
-
-
-def _ends_relinquished(rid, recs, _seen=frozenset()):
-    if rid in _seen:
-        return False
-    if relinquished(recs[rid]["fm"]) and not _org(recs).get(rid):
-        return True
-    succ = [s for s, _r, _m in _org(recs).get(rid, [])]
-    return bool(succ) and all(_ends_relinquished(x, recs, _seen | {rid}) for x in succ)
-
-
-def _relinquish_reason(rid, recs, _seen=frozenset()):
-    if rid in _seen:
-        return None
-    r = relinquished(recs[rid]["fm"])
-    if r and not _org(recs).get(rid):
-        return f"{rid} relinquished: {r}"
-    for s, _rel, _m in _org(recs).get(rid, []):
-        x = _relinquish_reason(s, recs, _seen | {rid})
-        if x:
-            return x
-    return None
 
 
 def _created(recs):
@@ -771,13 +761,14 @@ def exposure(rid, recs, _memo=None, _stack=None):
         if isinstance(it, dict) and "depends_on" in it:
             parts.setdefault(it["depends_on"], set()).add(str(it.get("part") or "").strip().lower())
     for rel, t, _n in rels(recs[rid]["fm"]):
+        if rel == "depends_on" and t not in recs and t in deleted():
+            c = {"cause": f"{t} deleted ({deleted()[t][:120]})", "distance": 1, "via": t}
+            best = c if best is None or best["distance"] > 1 else best
+            continue
         if rel != "depends_on" or t not in recs:
             continue
         cand = []
-        hs = heads(t, recs)
-        if not hs:
-            cand.append({"cause": (_relinquish_reason(t, recs) or f"{t} relinquished")[:200], "distance": 1, "via": t})
-        for h, steps in hs:
+        for h, steps in heads(t, recs):
             if steps:                        # through a carry-over: the section it went into, if it says
                 into = str(steps[-1][2].get("into") or "").strip().lower()
                 want = {into} if into else {""}
@@ -814,6 +805,9 @@ def current_grounds(rid, recs):
     """Each original dependency, its current heads and whether warrant continues through every step."""
     out = []
     for rel, t, _n in rels(recs[rid]["fm"]):
+        if rel == "depends_on" and t not in recs and t in deleted():
+            out.append({"original": t, "current": [], "continuous": False, "deleted": deleted()[t]})
+            continue
         if rel != "depends_on" or t not in recs:
             continue
         hs = heads(t, recs)
@@ -824,8 +818,7 @@ def current_grounds(rid, recs):
                         if isinstance(it, dict) and it.get("depends_on") == t and it.get("part")})
         out.append({"original": t, **({"rests_on_parts": rests} if rests else {}),
                     "current": [{"id": h, "sections": ps} for h, ps in cur.items()],
-                    "continuous": bool(hs) and all(_step_cause(*st) is None for _h, steps in hs for st in steps),
-                    **({"relinquished": _relinquish_reason(t, recs)} if not hs else {}),
+                    "continuous": all(_step_cause(*st) is None for _h, steps in hs for st in steps),
                     **({"branches": len(cur)} if len(cur) > 1 else {})})
     return out
 
@@ -834,7 +827,8 @@ def grounds_report(b):
     recs = load_read()
     rid = b.get("id", "")
     if rid not in recs:
-        raise Missing(f"no record {rid!r}")
+        raise Missing(f"no record {rid!r}" + (f": deleted ({deleted()[rid][:200]}); Git keeps its text"
+                                               if rid in deleted() else ""))
     ex = exposure(rid, recs) if PILOT and not retired(rid, recs) else None
     return {"id": rid, "pilot": PILOT, "retired": retired(rid, recs), "current_heads": [h for h, _s in heads(rid, recs)],
             "current_grounds": current_grounds(rid, recs), "exposed": ex,
@@ -847,9 +841,7 @@ def pilot_flags(rid, recs):
     if not PILOT:
         return []
     out = []
-    if retired(rid, recs) and not heads(rid, recs):
-        out.append(_relinquish_reason(rid, recs) or "relinquished")
-    elif retired(rid, recs):
+    if retired(rid, recs):
         hs = heads(rid, recs)
         bits = []
         for h, steps in hs[:3]:
@@ -1343,7 +1335,8 @@ def get(b, recs=None):
         recs = load_read()
     rid = b.get("id", "")
     if rid not in recs:
-        raise Missing(f"no record {rid!r}")
+        raise Missing(f"no record {rid!r}" + (f": deleted ({deleted()[rid][:200]}); Git keeps its text"
+                                               if rid in deleted() else ""))
     active, _ = versions()
     r = recs[rid]
     sec = b.get("section")
@@ -1619,7 +1612,8 @@ def history(rid, recs=None, depth=2):
     if recs is None:
         recs = load_read()
     if rid not in recs:
-        raise Missing(f"no record {rid!r}")
+        raise Missing(f"no record {rid!r}" + (f": deleted ({deleted()[rid][:200]}); Git keeps its text"
+                                               if rid in deleted() else ""))
     if not isinstance(depth, int) or not 1 <= depth <= 4:
         raise Bad("depth must be 1..4")
     active, _ = versions()
@@ -2061,17 +2055,8 @@ def maintain(b):
         if not isinstance(ch, dict):
             raise Bad("set must be an object")
         bad = set(ch) - {"books", "concepts", "origin", "author"}
-        rq = b.get("relinquish")
-        if rq is not None:
-            if not PILOT:
-                raise Bad("relinquishing needs the organization mechanisms")
-            if not isinstance(rq, str) or not rq.strip() or len(rq) > 1000:
-                raise Bad("relinquish: why this no longer belongs to the current theory (1-1000 characters)")
-            fm["relinquished"] = {"because": rq.strip(), "by": who, "at": now()}
-        if b.get("restore"):
-            if not fm.get("relinquished"):
-                raise Bad("record is not relinquished")
-            fm.pop("relinquished")
+        if b.get("delete") is not None:
+            return _delete(rid, p, b, who, bound)
         if bad:
             raise Bad(f"{sorted(bad)} cannot be maintained: anything that changes the substance of a claim is a "
                       "new record; state changes go through settle; relations through relate")
@@ -2104,6 +2089,53 @@ def maintain(b):
         p.write_text(render(fm, body))
         return {"id": rid, **commit([p], "maintain", rid, title_of(body), reason, who, bound=bound)}
     return idempotent("maintain", b, do)
+
+
+def _delete(rid, p, b, who, bound):
+    """Remove a record from the corpus: Git keeps its text; nothing commemorates it. What depends_on it stays
+    pointed at it and is exposed (warrant lost); other relations to it are dropped, and anything it settled is
+    reopened, since its settlement has lost its ground."""
+    if bound.get("role") not in ("lead", "archivist", "owner"):
+        raise Bad("deletion is for a commission's lead or archivist")
+    why = b.get("delete")
+    if not isinstance(why, str) or not why.strip() or len(why) > 1000:
+        raise Bad("delete: why this mathematics goes (false, redundant, unproductive, an unwarranted distinction); "
+                  "1-1000 characters")
+    recs = load_all()[0]
+    changed, reopened, resurfaced = [p], [], []
+    before = {k for k in recs if retired(k, recs)}
+    for k, r in recs.items():
+        if k == rid:
+            continue
+        fm, body, touched = r["fm"], r["body"], False
+        keep = []
+        for it in fm.get("relations") or []:
+            if isinstance(it, dict) and any(it.get(x) == rid for x in RELATIONS) and "depends_on" not in it:
+                touched = True
+                continue
+            keep.append(it)
+        if touched:
+            fm["relations"] = keep
+        if fm.get("settled_by") == rid:
+            fm["state"] = "open"; fm.pop("settled_by", None); fm.pop("resolution", None)
+            touched = True; reopened.append(k)
+        if touched:
+            q = REPO / RECS / f"{k}.md"
+            q.write_text(render(fm, body)); changed.append(q)
+    p.unlink()
+    _PENDING_DELETE[rid] = why.strip()
+    after = load_all()[0]
+    resurfaced = sorted(k for k in before if k in after and not retired(k, after))
+    _READ.pop("deleted_key", None)
+    try:
+        res = commit(changed, "delete", rid, title_of(recs[rid]["body"]), why.strip() + "\n\n" +
+                     (_text(b, "reason", 2000, False) or ""), who, bound=bound)
+    finally:
+        _PENDING_DELETE.pop(rid, None)
+        _READ.pop("deleted_key", None)
+    exposed = sorted(k for k, r in after.items() if any(rel == "depends_on" and t == rid for rel, t, _n in rels(r["fm"])))
+    return {"id": rid, "deleted": True, "exposed": exposed, "reopened": reopened, "returned_to_current": resurfaced,
+            **res}
 
 
 SETTLERS = ("lead", "owner", "informal")   # commissioned specialists review; they never settle (design #79)
