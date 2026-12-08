@@ -1158,23 +1158,23 @@ async def research_maintain(id: str, reason: str, commission: str | None = None,
                             concepts: list[str] | None = None, origin: str | None = None,
                             author: str | None = None, add_checked_against: list[str] | None = None,
                             mark_reviewed: bool = False, request_id: str | None = None,
-                            index_citations: list[dict] | None = None, relinquish: str | None = None,
-                            restore: bool = False) -> dict:
+                            index_citations: list[dict] | None = None, delete: str | None = None) -> dict:
     """Editorial maintenance: books, concepts, origin, attribution corrections, checked_against (add a later
     version once you have confirmed the record means the same under it), mark_reviewed (clears migrated; the
     Owner's review: refused except from the Owner's own connection, issued with --owner, which may write as
     participant `owner`). index_citations appends inspect_experimental.lean_citation receipts for exact names
     and pinned source files already cited in the record body. Original proof evidence and claim revisions are preserved.
-    relinquish="<why>" takes a record out of the current theory without a successor (a decision, preference or
-    exposition that no longer belongs, or mathematics that did not survive): it leaves current views and retrieval,
-    what rested on it becomes exposed, and Git keeps it as history. restore=true puts it back."""
+    delete="<why>" (a commission's lead or archivist) removes the record from the corpus when it is false,
+    redundant, unproductive or rests on a distinction no longer warranted, with or without a successor. Git keeps
+    its text; nothing commemorates it. What depends_on it is exposed (warrant lost), anything it settled reopens, and
+    its other relations are dropped. Keep any lesson its failure teaches in the current account it belongs to."""
     ch = {k: v for k, v in (("books", books), ("concepts", concepts), ("origin", origin), ("author", author))
           if v is not None}
     return await R.call(me(), "/maintain", {"id": id, "reason": reason, "set": ch, "commission": commission,
                                             "participant_id": participant_id, "context": context,
                                             "add_checked_against": add_checked_against,
                                             "mark_reviewed": mark_reviewed, "index_citations": index_citations,
-                                            "relinquish": relinquish, "restore": restore,
+                                            "delete": delete,
                                             "request_id": request_id}, write=True)
 
 
