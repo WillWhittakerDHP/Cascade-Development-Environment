@@ -1269,7 +1269,15 @@ async def commission_open(commission: str, text: str, title: str | None = None, 
 async def commission_status(commission: str, include_text: bool = False) -> dict:
     """Start here when taking up a commission: its record (phase, phase_skill, state, participants), the lead's
     handoff, and its filed returns, unread first; for a continuing commission, the predecessor's handoff and the
-    returns no later commission has taken up. include_text=true includes the returns' text."""
+    returns no later commission has taken up. include_text=true includes the returns' text. commission="list"
+    lists every registered commission and the next free number in each phase (next_A, next_B)."""
+    if commission.strip().lower() == "list":
+        res = await R.call(me(), "/commission/list", {})
+        ids = res.get("ids") or []
+        for ph in "AB":
+            used = [int(i[1:]) for i in ids if re.fullmatch(rf"{ph}\d{{3}}", i)]
+            res[f"next_{ph}"] = f"{ph}{(max(used) if used else 0) + 1:03d}"
+        return res
     return await R.call(me(), "/commission/status", {"commission": commission, "include_text": include_text})
 
 
