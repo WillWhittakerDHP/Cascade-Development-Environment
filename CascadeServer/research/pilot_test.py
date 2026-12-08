@@ -245,5 +245,16 @@ for cid in ("B001", "A001"):
 ok(m.source_commissions("see B001 and b3-a-09 and A012") == ["A012", "B001", "B3-A09"], "new and old ids found in text",
    m.source_commissions("see B001 and b3-a-09 and A012"))
 
+# ---- finishing a carry-over that was recorded incomplete (B002)
+SRC = rec("Separator via cut", "The separator follows from the cut fibre product.")
+ACC = rec("Tree cut account", "At a cut the family image is the join.", lean=("X.cutimg",))
+_r = rel(ACC, "carries", SRC, part="all", preserves="reformulated", into="Separator", note="restated at the root")
+ok(_r["ok"] and not call("/grounds", {"id": SRC})["retired"], "carry recorded incomplete: source still current", _r)
+u = rel(ACC, "carries", SRC, part="all", into="The separator as the root-value projection", complete=True)
+ok(u["ok"] and sorted(u.get("updated", [])) == ["complete", "into"] and call("/grounds", {"id": SRC})["retired"],
+   "repeating with complete=true and a new section finishes it", u)
+ok(rel(ACC, "carries", SRC, part="all", complete=True).get("note") == "relation already present",
+   "repeating with nothing new is still a no-op")
+
 print(f"\n{passed} passed, {failed} failed  ({T})")
 raise SystemExit(1 if failed else 0)
