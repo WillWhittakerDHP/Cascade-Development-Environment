@@ -1998,12 +1998,23 @@ def relate(b):
                 p.write_text(render(fm, body))
                 return dict(commit([p], "relate", rid, title_of(body), f"depends_on {target}: rests on part "
                                    f"{b['part']!r}", who, bound=bound), id=rid, narrowed_to_part=b["part"])
-            if rel == "carries" and existing and b.get("into") and not cur[existing[0]].get("into"):
-                cur[existing[0]] = dict(cur[existing[0]], into=b["into"])
-                fm["relations"] = cur
-                p.write_text(render(fm, body))
-                return dict(commit([p], "relate", rid, title_of(body), f"carries {target}: now in section "
-                                   f"{b['into']!r}", who, bound=bound), id=rid, into=b["into"])
+            if rel == "carries" and existing:
+                # a carry-over of this part already exists: repeating it updates where it now lives, how it is
+                # preserved, its bridge, or finishes it (complete=true); nothing else about it changes
+                old = cur[existing[0]]
+                upd = {k: b[k] for k in ("into", "preserves", "bridge") if b.get(k) is not None
+                       and b[k] != old.get(k)}
+                if b.get("complete") is True and not old.get("complete"):
+                    upd["complete"] = True
+                if upd:
+                    if "preserves" in upd and upd["preserves"] not in ("as_stated", "reformulated"):
+                        raise Bad('preserves is "as_stated" or "reformulated"')
+                    cur[existing[0]] = dict(old, **upd)
+                    fm["relations"] = cur
+                    p.write_text(render(fm, body))
+                    what = ", ".join(f"{k} {v!r}" if k != "bridge" else "bridge" for k, v in upd.items())
+                    return dict(commit([p], "relate", rid, title_of(body), f"carries {target}: {what}", who,
+                                       bound=bound), id=rid, updated=sorted(upd))
         if b.get("remove"):
             reason = _text(b, "reason", 2000)          # removing or retyping a relation is substantive
             if not existing:
