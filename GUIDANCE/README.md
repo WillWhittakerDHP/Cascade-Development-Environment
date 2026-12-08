@@ -1,6 +1,6 @@
 # Research guidance
 
-These are stable resources for judgment. [Phase A](PHASE_A.md) supports exploration and understanding; [Phase B](PHASE_B.md) supports refinement and assembly. Both can produce substantial mathematics, change definitions and expose questions in earlier books. The sections offer useful perspectives rather than a sequence to complete.
+These are stable resources for judgment. [Phase A](PHASE_A.md) supports exploration and understanding; [Phase B](PHASE_B.md) supports refinement and composition. Both can produce substantial mathematics, change definitions and expose questions in earlier books. The sections offer useful perspectives rather than a sequence to complete.
 
 The [repository front door](../README.md) routes to the research memory, sources, tools and history. The [ChatGPT companion](CHATGPT.md) describes discussion and commissioning. Technical instructions live in the [environment guide](ENVIRONMENT.md), [source reference](SOURCE_AND_EVIDENCE.md) and [protected-bank guide](../ledger/README.md).
 

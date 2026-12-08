@@ -22,8 +22,8 @@ import time
 import urllib.request
 from pathlib import Path
 
-CID = re.compile(r"\b(?:B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3})\b")      # B3-A14 (B3-A-14 as ChatGPT writes it), CE-01
-CID_LINE = re.compile(r"(?im)^[\s>*#_`-]*commission(?:\s+(?:id|number|no\.?))?[\s*_`]*[:\-\u2014][\s*_`]*(B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3})\b")
+CID = re.compile(r"\b(?:B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3}|[AB]\d{3})\b")      # B3-A14 (B3-A-14 as ChatGPT writes it), CE-01
+CID_LINE = re.compile(r"(?im)^[\s>*#_`-]*commission(?:\s+(?:id|number|no\.?))?[\s*_`]*[:\-\u2014][\s*_`]*(B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3}|[AB]\d{3})\b")
 STATE = Path(os.environ.get("CASCADE_HOME") or Path.home() / ".cascade")
 STOPPED = STATE / "stopped"
 # What a stopped agent may still do: read, read the commission, post the handoff, file returns, wait for running
@@ -32,6 +32,9 @@ ALLOW_EXACT = {"Read", "Grep", "Glob", "LS", "NotebookRead", "TaskGet", "TaskLis
                "SendUserMessage", "PushNotification"}
 ALLOW_SUFFIX = ("__commission_status", "__handoff_post", "__return_file", "__return_mark", "__file_read",
                 "__file_list", "__lab_status")
+# The one exception to "dispatch nothing" (Owner, 7 Dec 2026): a stopped LEAD may issue and dispatch one archivist
+# for preservation. Specialists may not.
+ARCHIVIST = "cascade-archivist"
 
 
 def read_input():
@@ -154,7 +157,11 @@ NOTICE = """CASCADE STOP: this session was compacted and is now STOPPED (commiss
 lead's session). Work from here only to stop properly:
 1. Write or update the handoff with handoff_post (commission {cid}, participant_id lead): the state of the question,
    provisional claims and why, rivals kept apart, open threads, draw/seal/review ids.
-2. Dispatch nothing new. Wait only for specialists already running; make sure each filed its return (return_file).
+2. Hand preservation to the archivist: issue it with participant_issue (role archivist), then dispatch ONE
+   cascade-archivist with "Mode: PRESERVE", "Commission: {cid}" and its participant id. It rebuilds what it needs
+   from the commission; give it nothing else. Dispatch nothing else. Wait for specialists already running and make
+   sure each filed its return (return_file). If you can't, skip this step: the commission stays listed as
+   preservation outstanding.
 3. Tell Will the commission stopped and where the handoff is. Then end.
 Every other tool is refused until a NEW session starts (resuming this one does not clear the stop).{extra}"""
 
@@ -184,8 +191,17 @@ def sessionstart(inp, event="SessionStart"):
                 lines.append("This commission has a handoff from an earlier session; read it with commission_status.")
             if r.get("unread"):
                 lines.append(f"Unread returns: {r['unread']} (commission_status lists them, unread first).")
+            out_ = (r.get("preservation") or {}).get("outstanding")
+            if out_:
+                lines.append("Preservation outstanding here (" + "; ".join(out_) + "): an archivist can take it with "
+                             "Mode: PRESERVE when convenient.")
             p = r.get("predecessor")
             if p:
+                pp, _e = lab("commission_status", {"commission": p["commission"]})
+                pout = ((pp or {}).get("preservation") or {}).get("outstanding")
+                if pout:
+                    lines.append(f"Preservation outstanding in {p['commission']} (" + "; ".join(pout) + "): an "
+                                 "archivist can take it with Mode: PRESERVE when convenient.")
                 lines.append(f"It continues {p['commission']}: its handoff and {len(p['unread_returns'])} return(s) not "
                              f"yet taken up are in commission_status; mark them with return_mark (taken_up=true).")
         out({"hookSpecificOutput": {"hookEventName": event, "additionalContext": "\n".join(lines)}})
@@ -213,14 +229,23 @@ def pretooluse(inp):
     if name in ALLOW_EXACT or name.endswith(ALLOW_SUFFIX):
         sys.exit(0)
     st = json.loads(m.read_text())
+    if not inp.get("agent_id"):
+        ti = inp.get("tool_input") or {}
+        if name.endswith("__participant_issue") and ti.get("role") == "archivist":
+            sys.exit(0)
+        if name in ("Agent", "Task") and ti.get("subagent_type") == ARCHIVIST and not st.get("archivist_dispatched"):
+            st["archivist_dispatched"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+            m.write_text(json.dumps(st, indent=1))
+            sys.exit(0)
     who = "This specialist" if inp.get("agent_id") else "This session"
     out({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                 "permissionDecisionReason": (
                                     f"CASCADE STOP: {who} was compacted at {st.get('stopped_at')} and is stopped "
                                     f"(commission {st.get('commission')}). Refused: {name}. Allowed now: reading, "
                                     "commission_status, handoff_post, return_file, waiting for running specialists, "
-                                    "and messaging Will. Post the handoff (lead) or file your return (specialist), "
-                                    "then end.")}})
+                                    "messaging Will and (lead only, once) issuing and dispatching one "
+                                    "cascade-archivist with Mode: PRESERVE. Post the handoff (lead) or file your "
+                                    "return (specialist), then end.")}})
 
 
 if __name__ == "__main__":

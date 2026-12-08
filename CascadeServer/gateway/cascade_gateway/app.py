@@ -135,6 +135,24 @@ async def op_file_write(workspace: str, path: str, content: str, commission: str
     return C.stamp_currency(workspace, C.write_file(workspace, path, content))
 
 
+async def op_file_edit(workspace: str, path: str, edits: list[dict], commission: str | None = None,
+                       participant_id: str | None = None):
+    C.require(me(), "lean")
+    await bound(commission, participant_id, "file_edit")
+    if not isinstance(edits, list) or not 1 <= len(edits) <= 64:
+        raise C.GatewayError("edits: 1-64 {old_text, new_text} replacements")
+    text = C.read_file(workspace, path)
+    for i, e in enumerate(edits):
+        old, new = (e.get("old_text"), e.get("new_text")) if isinstance(e, dict) else (None, None)
+        if not isinstance(old, str) or not old or not isinstance(new, str):
+            raise C.GatewayError(f"edit {i + 1}: needs old_text (non-empty) and new_text")
+        n = text.count(old)
+        if n != 1:
+            raise C.GatewayError(f"edit {i + 1}: old_text occurs {n} times; it must occur exactly once (nothing written)")
+        text = text.replace(old, new, 1)
+    return C.stamp_currency(workspace, dict(C.write_file(workspace, path, text), edits=len(edits)))
+
+
 async def op_publish(workspace: str, message: str, commission: str, participant_id: str, push: bool = True):
     b = await bound(commission, participant_id, "workspace_publish")
     return C.publish(me(), workspace, message, push, bound=b)
@@ -456,10 +474,15 @@ async def workspace_create(workspace: str, commission: str | None = None, partic
 
 
 @mcp.tool(annotations=RO)
-def workspace_list() -> list:
-    """All workspaces with their branch, pinned release/build and last use. `current_build` is false, with a
-    `build_currency` notice, for a workspace pinned to a build that ordinary work no longer uses."""
-    me(); return C.list_ws()
+def workspace_list(commission: str | None = None, name_prefix: str | None = None, current_build: bool | None = None,
+                   limit: int = C.WS_LIST_LIMIT, offset: int = 0, full: bool = False) -> dict:
+    """Workspaces, compact and a page at a time: name (`ws`), kind, branch, build (`foundation`), `current_build`,
+    last use and commission; live ones first, most recently used first, then retired ones. To resume your own
+    workspace, pass its name (or the start of it) as `name_prefix`; `commission` and `current_build` narrow the list
+    too. `next_offset` gives the next page. `full=true` gives every field (created_by, purpose, release, build_id,
+    toolchain, and the `build_currency` notice). `current_build` is false for a workspace pinned to a build that
+    ordinary work no longer uses."""
+    me(); return C.list_ws_page(commission, name_prefix, current_build, limit, offset, full)
 
 
 @mcp.tool()
@@ -478,6 +501,14 @@ def file_read(workspace: str, path: str) -> str:
 async def file_write(workspace: str, path: str, content: str, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Create or replace a text file in the workspace checkout (atomic)."""
     return await op_file_write(workspace, path, content, commission, participant_id)
+
+
+@mcp.tool()
+async def file_edit(workspace: str, path: str, edits: list[dict], commission: str | None = None,
+                    participant_id: str | None = None) -> dict:
+    """Change part of a workspace text file without resending it: `edits` is a list of {old_text, new_text}, applied
+    in order; each old_text must occur exactly once at the time it is applied, or nothing is written (atomic)."""
+    return await op_file_edit(workspace, path, edits, commission, participant_id)
 
 
 @mcp.tool(annotations=RO)
@@ -565,8 +596,11 @@ async def lake(workspace: str, args: list[str], timeout: int = 3600) -> dict:
 @mcp.tool()
 async def workspace_publish(workspace: str, message: str, commission: str, participant_id: str,
                             push: bool = True) -> dict:
-    """Commit the workspace's changes and push them to its branch on GitHub. Refuses protected branches and
-    anything that looks like case-bank material. The commit carries the commission and participant as trailers."""
+    """Commit the workspace's changes and push them to its branch on GitHub, so a record can cite a durable commit.
+    Publishing is not adopting: it never touches Cascade, a release or the active release. The lead publishes any
+    workspace of the commission; a specialist publishes the workspace it created under the same commission, to its
+    own lab/* branch. Refuses protected branches and anything that looks like case-bank material. The commit
+    carries the commission and participant as trailers."""
     return await op_publish(workspace, message, commission, participant_id, push)
 
 
@@ -716,7 +750,7 @@ async def bank_close(batch: str, outcome: str, commission: str, participant_id: 
     batch: the draw's request id.
     outcome: exactly one of "completed" (opened and compared), "failed" (opened, comparison could not be done) or
     "withdrawn" (abandoned; the only outcome allowed for a batch that was never opened).
-    commission: the commission the draw was made under (e.g. B3-A14), open in the lab.
+    commission: the commission the draw was made under (e.g. B001), open in the lab.
     participant_id: who closes it (the drawing participant, e.g. banker-1), issued in that commission; a stopped
     commission refuses its lead.
     note: optional free text, up to 2000 characters, recorded in the ledger with the closing.
@@ -740,9 +774,13 @@ def get_active_foundation() -> dict:
 async def inspect_definition(name: str, build: str | None = None, release: str | None = None) -> dict:
     """Lean's own reading of a declaration (Cascade or Mathlib): kind, pretty-printed statement/type, docstring,
     axioms it depends on, direct references, its module and the exact source lines. Default: active release.
-    Use inspect_experimental for a declaration in a Git or archive source."""
+    Use inspect_experimental for a declaration in a Git or archive source. With research access, `research` names
+    up to three records that cite this declaration exactly, with their developments (superseded, objected to…)."""
     C.require(me(), "inspect")
-    return await I.inspect_definition(name, build, release)
+    res = await I.inspect_definition(name, build, release)
+    if isinstance(res, dict) and (rn := await R.note(me(), name)) is not None:
+        res["research"] = rn
+    return res
 
 
 @mcp.tool(annotations=RO)
@@ -758,7 +796,11 @@ async def inspect_experimental(workspace: str, source: str, path: str, name: str
         meta = C.get_ws(workspace)
         if expected_build not in (meta.get("build_id"), meta.get("foundation")):
             raise C.GatewayError("workspace foundation differs from the cited build; select the matching workspace")
-    return await I.poll_experimental(me().name, workspace, path, source, name)
+    res = await I.poll_experimental(me().name, workspace, path, source, name)
+    if isinstance(res, dict) and (rn := await R.note(me(), name)) is not None:
+        res["research"] = rn
+        res["coverage_note"] = R.NOT_INDEXED
+    return res
 
 
 @mcp.tool(annotations=RO)
@@ -771,9 +813,23 @@ async def trace_dependencies(name: str, direction: str = "uses", build: str | No
     within Cascade's own modules, with each result's distance. Whole-library questions are answered from the build's
     served reference index when it is current, otherwise by a Lean probe (method="probe" forces the probe, "index"
     the index); `answered_from` and `index` say which and why. Each reply says whether it is complete. Compiled
-    references, not imports."""
+    references, not imports. `coverage_note` says what no index covers. With research access: direction="uses"
+    adds a short `research` block for the declaration; "used_by" marks each user with `research_records`, the
+    number of records citing it."""
     C.require(me(), "inspect")
-    return await I.trace_dependencies(name, direction, build, release, limit, transitive, method)
+    res = await I.trace_dependencies(name, direction, build, release, limit, transitive, method)
+    if not isinstance(res, dict):
+        return res
+    res["coverage_note"] = R.NOT_INDEXED
+    if direction == "used_by" and isinstance(res.get("used_by"), list):
+        found = await R.by_decl(me(), [h["name"] for h in res["used_by"] if isinstance(h, dict) and h.get("name")], per=0)
+        if found:
+            for h in res["used_by"]:
+                if isinstance(h, dict) and h.get("name") in found:
+                    h["research_records"] = found[h["name"]]["count"]
+    elif (rn := await R.note(me(), name)) is not None:
+        res["research"] = rn
+    return res
 
 
 @mcp.tool(annotations=RO)
@@ -885,61 +941,105 @@ async def inspect_sampling_provenance(batch_or_request_id: str) -> dict:
 
 @mcp.tool(annotations=RO)
 async def research_on(concept: str, depth: str = "orient", limit: int | None = None, offset: int = 0,
-                      budget: int | None = None) -> dict:
+                      budget: int | None = None, store: str | None = None) -> dict:
     """What the research memory holds on a concept or phrase (e.g. "bearer", "local global", "role"), ranked by
     relevance. depth="orient" (default): one line per record (id, kind, title, the claim's first sentence, flags),
     grouped by kind, with how many matched, how many are shown and how to continue. depth="dossier": the top
     records' own claims (excerpted at paragraph boundaries, cuts marked), Lean, relations and settlement grounds.
     depth="full": every match's summary. research_get(id, section=…) expands one record. Start here before an
-    investigation."""
+    investigation. store="pilot" reads the isolated digestion pilot instead of production."""
     return await R.call(me(), "/on", {"concept": concept, "depth": depth, "limit": limit, "offset": offset,
-                                      "budget": budget})
+                                      "budget": budget, "store": store})
 
 
 @mcp.tool(annotations=RO)
-async def research_search(query: str = "", kind: str | None = None, book: str | None = None,
+async def research_search(query: str = "", kind: str | None = None,
                           state: str | None = None, concept: str | None = None, author: str | None = None,
                           grade: str | None = None, limit: int = 20, source_commission: str | None = None,
-                          origin_commission: str | None = None) -> dict:
+                          origin_commission: str | None = None, decl: str | None = None, store: str | None = None) -> dict:
     """Search research memory by text and filters. source_commission matches an exact commission ID in origin,
     author or body; origin_commission limits to the recorded origin. A bare commission ID query also searches
     provenance. These are source associations, not evidence of participation or independent review.
-    An empty query with filters lists matching records."""
-    return await R.call(me(), "/search", {"query": query, "kind": kind, "book": book, "state": state,
+    An empty query with filters lists matching records. decl (or a query that is a qualified Lean name such as
+    Cascade.Support.shrink) is a declaration lookup: count is the records citing exactly that name, and each result
+    says match=exact, same_short_name (possibly a different declaration) or mention (textual). Results carry
+    `developments`: superseded by, refuted by, objected to by, refined by, reviews at the current revision, and
+    what they rest on that has since been superseded. These say a relation exists, not that a claim is invalid. store="pilot" reads the isolated digestion pilot instead of production."""
+    return await R.call(me(), "/search", {"query": query, "kind": kind, "state": state,
                                           "concept": concept, "author": author, "grade": grade, "limit": limit,
-                                          "source_commission": source_commission, "origin_commission": origin_commission})
+                                          "source_commission": source_commission, "origin_commission": origin_commission,
+                                          "decl": decl, "store": store})
 
 
 @mcp.tool(annotations=RO)
-async def research_get(id: str, section: str | None = None) -> dict:
+async def research_log(commission: str, since: str | None = None) -> dict:
+    """Every write the research memory committed under a commission, oldest first, read from the commit trailers:
+    records created, relations, maintenance, reviews, settlements, handoff versions, returns and participants, with
+    who (participant) made each. Also names participants who wrote but filed no return. Writes made informally (no
+    commission) or outside the service are not included. since: an ISO date or time."""
+    return await R.call(me(), "/commission/log", {"commission": commission, "since": since})
+
+
+@mcp.tool(annotations=RO)
+async def research_grounds(id: str, store: str | None = None) -> dict:
+    """A record's original grounds (its depends_on), its current grounds (resolved
+    through carry-overs), whether warrant continues through every step, whether it is retired (and its current
+    heads), and whether it is exposed (the nearest reason its grounds need reconsideration, and how far away).
+    Exposure is information: the result may survive, need another argument or fail."""
+    return await R.call(me(), "/grounds", {"id": id, "store": store})
+
+
+@mcp.tool()
+async def research_revise(id: str, reason: str, commission: str, participant_id: str, claim: str | None = None,
+                          title: str | None = None, grade: str | None = None, lean_add: list[dict] | None = None,
+                          substantive: bool = True, request_id: str | None = None) -> dict:
+    """Improve a current account in place (Git keeps the earlier text). Writes a new revision:
+    reviews of the earlier one stop counting, a conclusion is withdrawn, and records established on the earlier text
+    become exposed. substantive=false marks a wording-only change: it exposes nothing. lean_add appends Lean
+    citations. Called with nothing to change, it records a reaffirmation: the record was re-examined against its
+    current grounds, which clears exposure from earlier in-place revisions upstream and exposes nothing. A grade
+    may be lowered, never raised. A retired record is revised through its current account."""
+    return await R.call(me(), "/revise", {"id": id, "reason": reason, "commission": commission,
+                                          "participant_id": participant_id, "claim": claim, "title": title,
+                                          "grade": grade, "lean_add": lean_add, "substantive": substantive,
+                                          "request_id": request_id}, write=True)
+
+
+@mcp.tool(annotations=RO)
+async def research_get(id: str, section: str | None = None, store: str | None = None) -> dict:
     """One research record in full: frontmatter, body, inbound relations and version flag. Long accounts:
     section="toc" lists the record's sections and sizes; section="<heading>" returns that section only ("claim" is
-    the part before the first heading). section="sources" returns cited source links, origin and Lean declarations
-    without expanding the full body."""
-    return await R.call(me(), "/get", {"id": id, "section": section})
+    the part before the first heading). section="revisions" returns each revision's text, when, why and by whom it was revised, and the reviews of that
+    revision. section="sources" returns cited source links, origin and Lean declarations
+    without expanding the full body. store="pilot" reads the isolated digestion pilot instead of production."""
+    return await R.call(me(), "/get", {"id": id, "section": section, "store": store})
 
 
 @mcp.tool(annotations=RO)
-async def research_history(id: str, depth: int = 2) -> dict:
+async def research_history(id: str, depth: int = 2, store: str | None = None) -> dict:
     """The intellectual history around a record: what it relates to and what relates to it, both directions, to
     the given depth (1-4), in date order."""
-    return await R.call(me(), "/history", {"id": id, "depth": depth})
+    return await R.call(me(), "/history", {"id": id, "depth": depth, "store": store})
 
 
 @mcp.tool(annotations=RO)
-async def research_view(name: str, book: str | None = None, author: str | None = None,
-                        concept: str | None = None, id: str | None = None) -> dict:
-    """A generated view as Markdown: register (optionally for a book), findings, opportunities, objections,
-    cross-version, settlement-candidates, author (needs author), concept (needs concept), history (needs id)."""
-    return await R.call(me(), "/view", {"name": name, "book": book, "author": author, "concept": concept, "id": id})
+async def research_view(name: str, author: str | None = None,
+                        concept: str | None = None, id: str | None = None, store: str | None = None) -> dict:
+    """A generated view as Markdown: register, findings, opportunities, objections,
+    cross-version, settlement-candidates, author (needs author), concept (needs concept), history (needs id),
+    preservation (commissions with preservation outstanding), exposed (current records whose grounds need
+    reconsideration). store="pilot" reads the isolated digestion pilot instead of production."""
+    return await R.call(me(), "/view", {"name": name, "author": author, "concept": concept, "id": id,
+                                        "store": store})
 
 
 @mcp.tool(annotations=RO)
-async def research_schema() -> dict:
+async def research_schema(store: str | None = None) -> dict:
     """The record format's rules: kinds, grades (kind of warrant, never raised in place), relations, version
-    pinning, what may be maintained and what may not. Read before contributing."""
+    pinning, what may be maintained and what may not. Read before contributing. store="pilot" gives the digestion
+    pilot's rules (carries, in-place revision)."""
     C.require(me(), R.SCOPE)
-    return await R.call(me(), "/schema", method="GET")
+    return await R.call(me(), "/schema", {"store": store}, method="GET")
 
 
 @mcp.tool(annotations=RO)
@@ -954,8 +1054,10 @@ async def research_status() -> dict:
 
 @mcp.tool(annotations=RO)
 async def research_validate(since: str | None = None) -> dict:
-    """Validate the complete record set. With since (a commit), also report edits made outside the rules
-    (changed claims, grades, versions; removed relations)."""
+    """Validate the complete record set. With since (a commit), also report changes to preserved content since
+    then: `changed_outside_rules` lists those no service operation made (hand edits to claims, grades, versions,
+    deletions, removed relations); `changed_by_service` lists revisions (research_revise) and deletions
+    (research_maintain delete) made through the service. Each entry names its commit."""
     return await R.call(me(), "/validate", {"since": since})
 
 
@@ -988,9 +1090,14 @@ async def research_record(kind: str, title: str, claim: str, origin: str, commis
 async def research_record_batch(records: list[dict], dry_run: bool = True, commission: str | None = None,
                                 participant_id: str | None = None, context: str | None = None,
                                 request_id: str | None = None, expected_head: str | None = None) -> dict:
-    """Validate up to 50 new research records together. Each item uses research_record content fields.
-    Preview returns proposed ids without writing. Set dry_run=false and supply a stable request_id to
-    register the whole batch in one commit and push. Pass the preview head as expected_head to detect concurrent writes. Relations may name existing or same-batch ids."""
+    """Register up to 50 new research records together. Each item uses research_record content fields, plus an
+    optional `request_id` of its own (otherwise one is derived from its content). Preview (dry_run, the default)
+    writes nothing and returns the proposed ids and each item's outcome. With dry_run=false and a stable request_id,
+    every item that can be written goes in one commit and push, and each item reports its outcome: written,
+    already_written (committed before: never resend it), or refused with the reason; a refused item doesn't block
+    the others. Pass the preview's head as expected_head: if others wrote meanwhile, items are written on top, and
+    an item relating to a record that changed meanwhile is refused as a conflict, naming it. Relations may name
+    existing or same-batch ids."""
     if not dry_run and not request_id:
         raise C.GatewayError("provide a stable request_id to commit a batch")
     return await R.call(me(), "/batch", {"records": records, "dry_run": dry_run, "commission": commission,
@@ -1002,13 +1109,63 @@ async def research_record_batch(records: list[dict], dry_run: bool = True, commi
 async def research_relate(id: str, relation: str, target: str, commission: str | None = None, participant_id: str | None = None, context: str | None = None,
                           note: str | None = None, remove: bool = False,
                           retype_as: str | None = None, reason: str | None = None,
-                          request_id: str | None = None) -> dict:
+                          request_id: str | None = None, part: str | None = None, preserves: str | None = None,
+                          bridge: list[dict] | None = None, complete: bool | None = None,
+                          because: str | None = None, into: str | None = None) -> dict:
     """State a connection from record id to target (a newly seen connection is itself a discovery). Removing a
-    relation (remove=true) or retyping it (with retype_as) is substantive and needs a reason."""
-    return await R.call(me(), "/relate", {"id": id, "relation": relation, "target": target, "note": note,
-                                          "commission": commission, "participant_id": participant_id, "context": context,
-                                          "remove": remove, "retype_as": retype_as, "reason": reason,
-                                          "request_id": request_id}, write=True)
+    relation (remove=true) or retyping it (with retype_as) is substantive and needs a reason.
+    supersedes may say `because`: narrowed, corrected or withdrawn.
+    relation="carries" states that record id (a current account) takes up `part` of the earlier
+    record target ("all", a section heading, or a named claim), with `preserves` = "as_stated" or "reformulated"
+    (note: the translation); `into` names the section of this account that now holds it (the earlier address then
+    opens that section, and dependents of the earlier record rest on that section only); `complete=true` on the
+    carry-over that finishes taking the target up (it then retires). Repeating an existing carry-over with `into`
+    adds the section to it.
+    Carrying a formal record over as_stated needs `bridge`: Lean declarations ({decl, build or source, path}) that
+    derive its statement from this account. depends_on may name `part`: the section of the target it rests on,
+    so that revising another section of a composed account does not expose it. A record may rest on several sections
+    of one account (one depends_on per part); relating depends_on with a part to a target it already depends on
+    as a whole narrows that dependence to the section. The gateway checks that an adopted bridge does not rest on the target's
+    own declarations; an experimental bridge is marked for that check in its workspace."""
+    body = {"id": id, "relation": relation, "target": target, "note": note, "commission": commission,
+            "participant_id": participant_id, "context": context, "remove": remove, "retype_as": retype_as,
+            "reason": reason, "request_id": request_id, "part": part, "preserves": preserves, "bridge": bridge,
+            "complete": complete, "because": because, "into": into}
+    if relation == "carries" and preserves == "as_stated" and bridge and not remove:
+        body["bridge_check"] = await _bridge_check(target, bridge, commission)
+    return await R.call(me(), "/relate", body, write=True)
+
+
+async def _bridge_check(target: str, bridge: list[dict], commission: str | None) -> str:
+    """Non-circularity: a bridge must not rest on the declarations of the record it retires."""
+    got = await R.call(me(), "/get", {"id": target, "section": "sources", "commission": commission})
+    old = {x.get("decl") for x in (got.get("lean") or []) if isinstance(x, dict)}
+    unchecked, identity = [], []
+    for x in bridge:
+        name = x.get("decl") if isinstance(x, dict) else None
+        if not name:
+            continue
+        if name in old:                       # a decomposition carries the very declaration: identity, not circularity
+            identity.append(name)
+            continue
+        try:
+            tr = await I.trace_dependencies(name, "uses", None, None, 5000, True, "auto")
+        except Exception:  # noqa: BLE001 — not in the adopted build: experimental
+            unchecked.append(name)
+            continue
+        hit = sorted(old & {r.get("name") for r in tr.get("reached", [])})
+        if hit:
+            raise C.GatewayError(f"bridge {name} rests on {hit}, declarations of the record it would retire: circular")
+    bits = []
+    if identity:
+        bits.append("identity: " + ", ".join(identity) + " is the earlier record's own declaration, carried unchanged")
+    if unchecked:
+        bits.append("experimental bridge " + ", ".join(unchecked) + ": non-circularity not checked by the index; "
+                    "check it in the workspace (CascadeLab DeclTrace, transitive uses) and say so in the note")
+    rest = [x for x in bridge if isinstance(x, dict) and x.get("decl") not in identity + unchecked]
+    if rest:
+        bits.append("adopted bridge: transitive uses checked against the earlier record's declarations")
+    return "; ".join(bits)
 
 
 @mcp.tool()
@@ -1017,18 +1174,23 @@ async def research_maintain(id: str, reason: str, commission: str | None = None,
                             concepts: list[str] | None = None, origin: str | None = None,
                             author: str | None = None, add_checked_against: list[str] | None = None,
                             mark_reviewed: bool = False, request_id: str | None = None,
-                            index_citations: list[dict] | None = None) -> dict:
+                            index_citations: list[dict] | None = None, delete: str | None = None) -> dict:
     """Editorial maintenance: books, concepts, origin, attribution corrections, checked_against (add a later
     version once you have confirmed the record means the same under it), mark_reviewed (clears migrated; the
     Owner's review: refused except from the Owner's own connection, issued with --owner, which may write as
     participant `owner`). index_citations appends inspect_experimental.lean_citation receipts for exact names
-    and pinned source files already cited in the record body. Original proof evidence and claim revisions are preserved."""
+    and pinned source files already cited in the record body. Original proof evidence and claim revisions are preserved.
+    delete="<why>" (a commission's lead or archivist) removes the record from the corpus when it is false,
+    redundant, unproductive or rests on a distinction no longer warranted, with or without a successor. Git keeps
+    its text; nothing commemorates it. What depends_on it is exposed (warrant lost), anything it settled reopens, and
+    its other relations are dropped. Keep any lesson its failure teaches in the current account it belongs to."""
     ch = {k: v for k, v in (("books", books), ("concepts", concepts), ("origin", origin), ("author", author))
           if v is not None}
     return await R.call(me(), "/maintain", {"id": id, "reason": reason, "set": ch, "commission": commission,
                                             "participant_id": participant_id, "context": context,
                                             "add_checked_against": add_checked_against,
                                             "mark_reviewed": mark_reviewed, "index_citations": index_citations,
+                                            "delete": delete,
                                             "request_id": request_id}, write=True)
 
 
@@ -1104,25 +1266,34 @@ async def research_review(id: str, verdict: str, text: str, commission: str, par
 
 
 # ---------------------------------------------------------------- commissions (in the research memory)
-# A commission number is B{book}-{A|B}{index}, e.g. B3-A14 (Phase A) or B3-B02 (Phase B); ChatGPT writes it with the
-# commission. The lab holds the commission's text, its participants, the lead's handoff and every filed return.
+# A commission number is a phase letter and a three-digit index, A001 (Phase A) or B001 (Phase B); ChatGPT writes it
+# with the commission. Historical numbers (B3-A14, RR-13, CE-01) keep working. The lab holds the commission's text, its participants, the lead's handoff and every filed return.
 
 @mcp.tool()
 async def commission_open(commission: str, text: str, title: str | None = None, continues: str | None = None,
-                          request_id: str | None = None) -> dict:
-    """Register a commission in the lab when its work begins. commission: its number, B{book}-{A|B}{index} (e.g.
-    B3-A14); the letter is the phase and decides the lead's skill (A: phase-a-investigator, B: phase-b-synthesizer),
+                          request_id: str | None = None, store: str | None = None) -> dict:
+    """Register a commission in the lab when its work begins. commission: its number, A001 or B001 (a phase
+    letter and an index; historical B3-A14 and the like still work); the letter is the phase and decides the lead's skill (A: phase-a-investigator, B: phase-b-synthesizer),
     returned as phase_skill. RR-01 etc. opens a retrospective investigation without a development phase. text: the commission as written (up to 60000 characters). continues: the commission this
     one continues, so its handoff and unread returns appear in commission_status. The lead is participant `lead`."""
     return await R.call(me(), "/commission/open", {"commission": commission, "text": text, "title": title,
-                                                    "continues": continues, "request_id": request_id}, write=True)
+                                                    "continues": continues, "request_id": request_id, "store": store},
+                        write=True)
 
 
 @mcp.tool(annotations=RO)
 async def commission_status(commission: str, include_text: bool = False) -> dict:
-    """Start here when taking up a commission: its record (phase, phase_skill, state, participants), the lead's
-    handoff, and its filed returns, unread first; for a continuing commission, the predecessor's handoff and the
-    returns no later commission has taken up. include_text=true includes the returns' text."""
+    """Start here when taking up a commission: its record (phase, phase_skill, state, participants), its brief (the
+    commission as registered: the questions asked), the lead's handoff, and its filed returns, unread first; for a continuing commission, the predecessor's handoff and the
+    returns no later commission has taken up. include_text=true includes the returns' text. commission="list"
+    lists every registered commission and the next free number in each phase (next_A, next_B)."""
+    if commission.strip().lower() == "list":
+        res = await R.call(me(), "/commission/list", {})
+        ids = res.get("ids") or []
+        for ph in "AB":
+            used = [int(i[1:]) for i in ids if re.fullmatch(rf"{ph}\d{{3}}", i)]
+            res[f"next_{ph}"] = f"{ph}{(max(used) if used else 0) + 1:03d}"
+        return res
     return await R.call(me(), "/commission/status", {"commission": commission, "include_text": include_text})
 
 
@@ -1224,7 +1395,7 @@ def document_request_ids(server):
 document_request_ids(mcp)
 
 # Commission parameters: stated once per tool, by class (design #79 step 3, and the Owner's informal-work rule).
-COMMISSION_OPTIONAL = {"workspace_create", "file_write", "workspace_sync", "workspace_retire", "bank_open", "bank_find",
+COMMISSION_OPTIONAL = {"workspace_create", "file_write", "file_edit", "workspace_sync", "workspace_retire", "bank_open", "bank_find",
                        "bank_note", "bank_add", "bank_flag", "research_record", "research_record_batch", "research_relate", "research_maintain",
                        "research_settle", "library_register"}
 COMMISSION_REQUIRED = {"workspace_publish", "bank_draw", "bank_seal", "bank_answers", "bank_unseal", "bank_amend",
@@ -1233,7 +1404,7 @@ COMMISSION_RULES = {
     "optional": ("Commission: optional. Informal work (a conversation, exploration) leaves `commission` and "
                  "`participant_id` out and is recorded under your connection; inside a commission give both (`lead` or "
                  "the id the lead issued you)."),
-    "required": ("Commission: required. `commission` (e.g. B3-A14, CE-01) and `participant_id` (`lead` or the id the "
+    "required": ("Commission: required. `commission` (e.g. B001, CE-01) and `participant_id` (`lead` or the id the "
                  "lead issued you); a stopped commission refuses its lead.")}
 
 
@@ -1251,9 +1422,10 @@ document_commissions(mcp)
 
 REST = {
     "status": (op_status, False), "ws_create": (op_ws_create, True), "ws_list": (lambda: (me(), C.list_ws())[1], False),
+    "workspace_list": (lambda **k: (me(), C.list_ws_page(**k))[1], False),
     "ws_retire": (op_ws_retire, True),
     "file_read": (lambda workspace, path: (C.require(me(), "lean"), {"content": C.read_file(workspace, path)})[1], False),
-    "file_write": (op_file_write, True),
+    "file_write": (op_file_write, True), "file_edit": (op_file_edit, True),
     "file_list": (lambda workspace, path="": (C.require(me(), "lean"), C.list_dir(workspace, path))[1], False),
     "lean_check": (op_lean_check, True), "lean_verify": (op_lean_verify, True), "lean_snippet": (op_lean_snippet, True), "lab": (op_lab, True),
     "python": (op_python, True), "lake": (op_lake, True), "beam": (op_beam, True), "beam_tools": (op_beam_tools, True),
@@ -1276,6 +1448,8 @@ REST = {
     "bank_unseal": (op_bank_unseal, True), "bank_amend": (op_bank_amend, True),
     "research_on": (research_on, True), "research_search": (research_search, True), "research_get": (research_get, True),
     "research_history": (research_history, True), "research_view": (research_view, True),
+    "research_log": (research_log, True), "research_grounds": (research_grounds, True),
+    "research_revise": (research_revise, True),
     "research_schema": (research_schema, True), "research_status": (research_status, True),
     "research_validate": (research_validate, True), "research_record": (research_record, True),
     "commission_open": (commission_open, True), "commission_status": (commission_status, True),

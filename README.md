@@ -1,21 +1,21 @@
 # Cascade Development Environment
 
-A working home for Cascade's mathematical exploration, books, research memory and tools. The environment makes it easier to find the sources, try ideas, develop Lean mathematics, learn from mistakes and understand what the work reveals.
+A working home for Cascade's mathematical exploration, research memory and tools. The environment makes it easier to find the sources, try ideas, develop Lean mathematics, learn from mistakes and understand what the work reveals.
 
 Start with the commission you were given and the advice for its phase. Follow the resources that help with that question; the guides are available for reference throughout the work.
 
-The continuing Book III workspace is [research/book-iii](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/research/book-iii). It brings the research sources together; the research memory is in CascadeResearch (below). Use that branch for ongoing questions and research; `main` provides the common environment and adopted comparison sources.
+Commissions are registered on the research server (`commission_status`), and work starts on `main`. The research memory is in CascadeResearch (below). The branch [research/book-iii](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/research/book-iii) keeps earlier research sources and the earlier register as history; cited Lean there stays readable through `source_read`.
 
 ## Find what you need
 
 | Resource | Start here |
 | --- | --- |
 | Expansive investigation, competing interpretations and mathematical discovery | [Phase A advice](GUIDANCE/PHASE_A.md) |
-| Refinement, reconciliation, exposition and assembly of a coherent book | [Phase B advice](GUIDANCE/PHASE_B.md) |
+| Refinement, reconciliation and composition into coherent theory | [Phase B advice](GUIDANCE/PHASE_B.md) |
 | Continuing questions, ideas, objections, discoveries and useful failures | Research memory: `research_on`, `research_search`, `research_view` on the [research server](CascadeServer/README.md) · [record format](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/main/CascadeServer/research/FORMAT.md) |
-| Earlier register by subject (kept unchanged as history; current: `research_view register` with a book) | [Book I](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_I.md) · [Book II](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_II.md) · [Book III](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_III.md) |
-| Collected Book III Lean, explanations and critics | [Research sources](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/SOURCES.md) |
-| Adopted Books I–II and their exact source identities | [Sources and evidence](GUIDANCE/SOURCE_AND_EVIDENCE.md) · [VERSIONS.json](VERSIONS.json) |
+| Earlier register (kept unchanged as history) | [Book I](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_I.md) · [Book II](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_II.md) · [Book III](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/BOOK_III.md) |
+| Earlier research sources: Lean, explanations and critics (history) | [Research sources](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/SOURCES.md) |
+| Adopted releases and their exact source identities | [Sources and evidence](GUIDANCE/SOURCE_AND_EVIDENCE.md) · [VERSIONS.json](VERSIONS.json) |
 | Reusable research instruments and their actual capabilities | [CascadeLab](CascadeLab/START_HERE.md) · [capability directory](CascadeLab/CAPABILITIES.md) |
 | A ready laboratory: workspaces, Lean, Beam, Lab and case draws over MCP | [Research server](CascadeServer/README.md) |
 | Adopted mathematics, releases and computational builds | [Cascade](https://github.com/WillWhittakerDHP/Cascade) · [environment guide](GUIDANCE/ENVIRONMENT.md#ordinary-research-the-research-server) |
@@ -23,7 +23,7 @@ The continuing Book III workspace is [research/book-iii](https://github.com/Will
 | Independent case-bank draws, especially for Phase A exploration | [Case-draw advice](GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) · [bank and ledger](ledger/README.md) |
 | Mathematical discussion and commissioning with ChatGPT | [ChatGPT companion](GUIDANCE/CHATGPT.md) |
 | Explaining returns and reviews | [Response advice](GUIDANCE/README.md#explaining-results) |
-| Particular assignments, earlier returns and historical receipts | [Commissions and research history](COMMISSIONS/README.md) |
+| Commissions | `commission_status` on the research server (`commission_status("list")` for every number) · [historical commissions and receipts](COMMISSIONS/README.md) |
 
 The commission holds the particular mathematical questions, motivation, context and sources. The research memory keeps what we learn available for future thought. These stable guides describe useful ways to work; an ordinary commission does not require rewriting them.
 

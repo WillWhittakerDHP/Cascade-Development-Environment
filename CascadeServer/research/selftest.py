@@ -180,7 +180,8 @@ ok(c == 200 and {e["from"] for e in hh["edges"]} >= {F, Q, O}, "history follows 
 for v in ("register", "findings", "opportunities", "objections", "cross-version", "settlement-candidates"):
     c, vv = call(m, "/view", {"name": v})
     ok(c == 200 and vv["markdown"].startswith("<!--"), f"view {v}")
-ok((m.REPO / "research/views/register-book-III.md").exists(), "views are regenerated into the repository")
+ok((m.REPO / "research/views/register.md").exists() and not list((m.REPO / "research/views").glob("register-book-*")),
+   "views are regenerated into the repository, without per-Book registers")
 
 # direct edits outside the rules are visible
 base = m.head()
@@ -188,7 +189,7 @@ p = m.REPO / m.RECS / f"{H}.md"
 p.write_text(p.read_text().replace("independently attributed", "jointly attributed").replace("grade: remarked", "grade: argued"))
 m.git("-c", "user.name=x", "-c", "user.email=x@x", "commit", "-qam", "direct edit")
 c, v = call(m, "/validate", {"since": base})
-ok(c == 200 and any("grade" in x for x in v["changed_outside_rules"]) and any("claim body" in x for x in v["changed_outside_rules"]),
+ok(c == 200 and any("grade" in x["change"] for x in v["changed_outside_rules"]) and any("claim body" in x["change"] for x in v["changed_outside_rules"]),
    "validate --since reports changed grade and claim", v)
 m.git("reset", "-q", "--hard", base)
 

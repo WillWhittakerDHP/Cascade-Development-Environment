@@ -305,6 +305,42 @@ def list_ws():
     return out
 
 
+WS_LIST_LIMIT = 50
+WS_LIST_MAX = 500
+COMPACT = ("ws", "kind", "branch", "foundation", "current_build", "last_used_at", "commission")
+
+
+def list_ws_page(commission=None, name_prefix=None, current_build=None, limit=WS_LIST_LIMIT, offset=0, full=False):
+    """workspace_list for investigators (#275): filtered, paged, compact by default. Live workspaces come first,
+    most recently used first; retired ones follow. `full` gives each entry as list_ws() has it."""
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= WS_LIST_MAX:
+        raise GatewayError(f"limit: 1–{WS_LIST_MAX}")
+    if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0:
+        raise GatewayError("offset: 0 or more")
+    if current_build is not None and not isinstance(current_build, bool):
+        raise GatewayError("current_build: true, false, or omit it")
+    rows = list_ws()
+    if commission:
+        rows = [r for r in rows if r.get("commission") == commission]
+    if name_prefix:
+        rows = [r for r in rows if r["ws"].startswith(name_prefix)]
+    if current_build is not None:
+        rows = [r for r in rows if not r.get("retired_at") and r["current_build"] is current_build]
+    live = sorted((r for r in rows if not r.get("retired_at")), key=lambda r: (r.get("last_used_at") or "", r["ws"]),
+                  reverse=True)
+    gone = sorted((r for r in rows if r.get("retired_at")), key=lambda r: (r["retired_at"], r["ws"]), reverse=True)
+    rows = live + gone
+    page = rows[offset:offset + limit]
+    if not full:
+        page = [{k: r.get(k) for k in COMPACT} | ({"retired_at": r["retired_at"]} if r.get("retired_at") else {})
+                for r in page]
+    nxt = offset + limit if offset + limit < len(rows) else None
+    return {"total": len(rows), "live": len(live), "offset": offset, "limit": limit, "next_offset": nxt,
+            "workspaces": page,
+            **({"more": f"{len(rows) - offset - len(page)} more: pass offset={nxt}, or narrow with name_prefix, "
+                        "commission or current_build"} if nxt is not None else {})}
+
+
 def git(ws, *args, check=True, env_extra=None, input=None, bare_dir=None):
     gd, wt = ws_gitdir(ws), WS_ROOT / ws / "repo"
     env = {"PATH": "/usr/bin:/bin", "HOME": str(STATE), "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0",
@@ -591,11 +627,34 @@ def parse_json_tail(out: str):
 
 # ---------------------------------------------------------------------------------------------- publish
 
+PUBLISHERS_OF_ANY_WORKSPACE = ("lead", "owner")
+
+
+def may_publish(m: dict, bound: dict | None):
+    """Who may publish this workspace (#265). The lead (and the Owner) publish any workspace under their commission,
+    as before. A specialist publishes for durable citation only the workspace it created itself under this same
+    commission, and only to that workspace's own lab/* branch. Publishing is not adopting: it never writes Cascade,
+    a release branch or a tag."""
+    role = (bound or {}).get("role")
+    if role is None or role in PUBLISHERS_OF_ANY_WORKSPACE:
+        return
+    mine = m.get("commission") == bound.get("commission") and m.get("created_by_participant") == bound.get("participant_id")
+    if not mine:
+        raise Forbidden(f"{bound.get('participant_id')} may publish only a workspace it created under "
+                        f"{bound.get('commission')}; {m['ws']} was created by "
+                        f"{m.get('created_by_participant') or 'an informal session'} under "
+                        f"{m.get('commission') or 'no commission'}. The lead publishes other workspaces.")
+    if not str(m.get("branch", "")).startswith("lab/"):
+        raise Forbidden(f"a specialist publishes only to its workspace's own lab/* branch; {m['ws']} is on "
+                        f"{m.get('branch')}. The lead publishes other branches.")
+
+
 def publish(principal, ws, message: str, push: bool = True, bound: dict | None = None):
     require(principal, "lean")
     m = get_ws(ws)
     if m.get("kind") == "release":       # its origin is Cascade; it pushes only through release_publish
         raise GatewayError(f"{ws} is a release workspace (a Cascade checkout): publish it with release_publish")
+    may_publish(m, bound)
     if not message or len(message) > 2000:
         raise GatewayError("a commit message (≤2000 chars) is required")
     git(ws, "add", "-A")

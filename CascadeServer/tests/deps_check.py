@@ -72,24 +72,29 @@ FIXTURES = {
 MATCHER = re.compile(r"(^|\.)match_\d+(_\d+)?$")
 
 
+PRIVATE = re.compile(r"^_private\.(.+?)\.0\.(.+)$")
+
+
 def own_name(name):
-    """A Cascade-own declaration name, private names by their user name; None for anything else."""
+    """A Cascade-own declaration name, private names by their user name (DeclTrace before CascadeLab 1.12.0 wrote
+    "private:<user name>"; since then, the constant's own name)."""
     if name.startswith("private:"):
         return name[len("private:"):]
-    return name
+    m = PRIVATE.match(name)
+    return m.group(2) if m else name
 
 
-def gateway_set(r):
+def gateway_set(r, through_matchers=True):
     if "direct_references" in r:
         out = set()
         for x in r["direct_references"]:
             if not str(x.get("package", "")).startswith("cascade"):
                 continue
-            if any(MATCHER.search(v) for v in x.get("via", [])):
-                continue                      # reached through a matcher, which DeclTrace does not expand
+            if not through_matchers and any(MATCHER.search(v) for v in x.get("via", [])):
+                continue                      # reached through a matcher, which DeclTrace before 1.12.0 did not expand
             out.add(x.get("user_name") or x["name"])
         return out
-    return {h["name"] for h in r["used_by"]}
+    return {own_name(h["name"]) for h in r["used_by"]}
 
 
 def lab_set(d):
@@ -169,7 +174,11 @@ def main(argv):
             r = lab.get("result") or {}
             print(f"CascadeLab failed to answer: {str(lab.get('error') or r.get('stderr_tail') or r.get('stdout'))[:300]}")
             return 1
-        gs, ls = gateway_set(g["result"]), lab_set(json.loads(lab["result"]["stdout"]))
+        ls = lab_set(json.loads(lab["result"]["stdout"]))
+        # CascadeLab 1.12.0's DeclTrace looks through matchers as the gateway does; earlier ones did not
+        gs = gateway_set(g["result"])
+        if gs != ls and gateway_set(g["result"], through_matchers=False) == ls:
+            gs = ls
         if gs != ls:
             print(f"gateway only: {sorted(gs - ls)[:20]}; DeclTrace only: {sorted(ls - gs)[:20]}")
             return 1

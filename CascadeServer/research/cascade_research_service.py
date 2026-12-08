@@ -49,10 +49,15 @@ GRADED = {"hypothesis", "finding", "objection", "note"}           # carry a grad
 STATEFUL = {"question", "hypothesis", "obligation"}               # carry a state
 GRADES = ("formal", "argued", "conjectured", "remarked")
 STATES = ("open", "settled", "withdrawn")
+# The current-organization mechanisms (carries, current grounds, exposure, in-place revision). Trialled in the
+# digestion pilot B1-B90 and adopted for production by the Owner (7 Dec 2026); either variable turns them on.
+PILOT = "1" in (os.environ.get("CASCADE_RESEARCH_PILOT"), os.environ.get("CASCADE_RESEARCH_ORGANIZATION"))
 RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refines", "supersedes", "depends_on",
-             "relates", "same_claim_as")
+             "relates", "same_claim_as") + (("carries",) if PILOT else ())
+REL_META = {"note", "part", "into", "preserves", "bridge", "bridge_check", "complete", "because"}
+SUPERSEDE_BECAUSE = ("narrowed", "corrected", "withdrawn")
 FIELDS = ("id", "kind", "grade", "version", "checked_against", "state", "settled_by", "author", "origin", "books",
-          "concepts", "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "historical")
+          "concepts", "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "historical", "revisions")
 REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge")   # with the body and dependencies: what a review pins
 REVISION_RELATIONS = ("depends_on",)   # what the claim rests on; supports, answers, relates… are harmless to it
 PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge", "historical")  # plus the body (title + claim)
@@ -61,7 +66,7 @@ REQ_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 VERSION_RE = re.compile(r"^(?:\d+\.\d+\.\d+|exp:[0-9a-f]{7,40}|archive:sha256:[0-9a-f]{64}|Gen\d+|[K-N](?:-r\d+)?)$")
 BOOK_RE = re.compile(r"^(?:[IVX]{1,6}|[A-Za-z][A-Za-z0-9 ._-]{0,39})$")
 CONCEPT_RE = re.compile(r"^[^\W_][\w .–-]{0,59}$", re.UNICODE)
-SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|(?:CE|RR)-?\d{2,3})(?![\w-])", re.I)
+SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|(?:CE|RR)-?\d{2,3}|[AB]\d{3})(?![\w-])", re.I)
 DECL_RE = re.compile(r"[^\W\d][\w'.!?′\u0300-\u036f]*")
 PLURAL = {"hypothesis": "Hypotheses", "opportunity": "Opportunities"}
 TZ = os.environ.get("CASCADE_RESEARCH_TZ", "America/New_York")   # record dates are the Owner's calendar dates
@@ -150,7 +155,7 @@ def rels(fm):
     out = []
     for item in fm.get("relations") or []:
         if isinstance(item, dict):
-            ks = [k for k in item if k != "note"]
+            ks = [k for k in item if k not in REL_META]
             if len(ks) == 1:
                 out.append((ks[0], item[ks[0]], item.get("note")))
                 continue
@@ -284,12 +289,20 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
     for r, t, note in rels(fm):
         if r not in RELATIONS:
             add(f"relation must be one of {RELATIONS} (got {r!r})")
-        elif not isinstance(t, str) or t not in ids:
+        elif not isinstance(t, str) or t not in ids and not (r == "depends_on" and t in deleted()):
             add(f"{r} → {t!r}: no such record")
         elif t == rid:
             add(f"{r} → itself")
         if r == "same_claim_as" and (not isinstance(note, str) or not note.strip()):
             add("same_claim_as needs a note comparing the claims and their scope")
+    for item in fm.get("relations") or []:
+        if isinstance(item, dict) and "carries" in item:
+            add_ = carry_problems(item, ids)
+            for x in add_:
+                add(x)
+        if isinstance(item, dict) and item.get("because") is not None and \
+                ("supersedes" not in item or item["because"] not in SUPERSEDE_BECAUSE):
+            add(f"because belongs to supersedes and is one of {SUPERSEDE_BECAUSE}")
         if note is not None and not isinstance(note, str):
             add("relation note must be text")
     if not title_of(body):
@@ -307,6 +320,11 @@ def validate_all(recs=None, parse_errors=None):
     errs = list(parse_errors or [])
     for rid, r in recs.items():
         errs += check_record(rid, r["fm"], r["body"], ids, active)
+        for item in r["fm"].get("relations") or []:          # a formal account carried over as stated needs its Lean
+            if isinstance(item, dict) and item.get("carries") in recs and item.get("preserves") == "as_stated" \
+                    and recs[item["carries"]]["fm"].get("grade") == "formal" and not item.get("bridge"):
+                errs.append(f"{rid}: carrying the formal record {item['carries']} over as stated needs a Lean bridge "
+                            "(declarations deriving its statement from this account, not resting on its own)")
     return errs
 
 
@@ -444,12 +462,11 @@ def provenance(r):
     return origin, sorted(set(origin) | set(cited))
 
 
-def summary(rid, r, active, inbound=None):
+def summary(rid, r, active, inbound=None, recs=None):
     fm = r["fm"]
     s = {"id": rid, "title": title_of(r["body"]), "kind": fm.get("kind"), "grade": fm.get("grade"),
          "state": fm.get("state"), "version": fm.get("version"), "version_flag": flag(fm, active),
-         "author": fm.get("author"), "books": fm.get("books") or [], "concepts": fm.get("concepts") or [],
-         "file": r["file"]}
+         "concepts": fm.get("concepts") or [], "file": r["file"]}
     if fm.get("checked_against"):
         s["checked_against"] = fm["checked_against"]
     if fm.get("historical"):
@@ -465,6 +482,10 @@ def summary(rid, r, active, inbound=None):
         s["settlement"] = settlement_label(fm)
     if inbound is not None:
         s["inbound"] = inbound
+    if recs is not None and rid in recs:
+        d = pilot_flags(rid, recs) + dev_flags(rid, recs)
+        if d:
+            s["developments"] = d
     return s
 
 
@@ -488,6 +509,578 @@ def inbound_index(recs):
         for rel, t, note in rels(r["fm"]):
             inn.setdefault(t, []).append({"from": rid, "relation": rel, **({"note": note} if note else {})})
     return inn
+
+
+# ----------------------------------------------------------------------------------------------- developments
+# What later records say about a record, derived from their relations and from filed reviews (issue #262). Nothing
+# here is stored and nothing here changes a state: a flag says that a relation exists, never that the claim is
+# invalid. Read paths use a cache keyed by HEAD and the records directory, rebuilt after every commit; writes always
+# load from disk.
+_READ = {}
+_DEV_LAST = {}
+DEV_REL = {"supersedes": "superseded_by", "refutes": "refuted_by", "objects_to": "objected_to_by",
+           "refines": "refined_by", "answers": "answered_by"}
+DEV_WORDS = {"superseded_by": "superseded by", "refuted_by": "refuted by", "objected_to_by": "objected to by",
+             "refined_by": "refined by", "answered_by": "answered by"}
+DEP_ALERT = ("superseded_by", "refuted_by", "objected_to_by")   # shown on records that depend_on the target
+
+
+def load_read():
+    d = REPO / RECS
+    try:
+        key = (head(), d.stat().st_mtime_ns)
+    except OSError:
+        key = None
+    if key is None or _READ.get("key") != key:
+        recs, _ = load_all()
+        _READ.clear()
+        _READ.update(key=key, recs=recs)
+    return _READ["recs"]
+
+
+def developments(recs):
+    """{record id: {superseded_by: [...], refuted_by: [...], objected_to_by: [...], refined_by: [...],
+    answered_by: [...], reviews: {current revision verdict counts, narrowed scopes, earlier-revision count}}}."""
+    if _READ.get("recs") is recs and "dev" in _READ:
+        return _READ["dev"]
+    if _DEV_LAST.get("recs") is recs:
+        return _DEV_LAST["dev"]
+    dev = {}
+    for rid, r in recs.items():
+        for rel, t, _n in rels(r["fm"]):
+            if rel in DEV_REL and t in recs:
+                dev.setdefault(t, {}).setdefault(DEV_REL[rel], []).append(rid)
+    rd = REPO / REVIEWS
+    for sub in (sorted(rd.iterdir()) if rd.is_dir() else []):
+        rid = sub.name
+        if rid not in recs or not sub.is_dir():
+            continue
+        cur = revision_of(recs[rid]["fm"], recs[rid]["body"])
+        counts, scopes, earlier = {}, [], 0
+        for x in reviews_of(rid):
+            if x.get("revision") != cur:
+                earlier += 1
+                continue
+            counts[x.get("verdict")] = counts.get(x.get("verdict"), 0) + 1
+            if x.get("verdict") == "narrowed" and x.get("scope"):
+                scopes.append(str(x["scope"])[:100])
+        if counts or earlier:
+            dev.setdefault(rid, {})["reviews"] = {"current": counts, "narrowed_scopes": scopes, "earlier_revision": earlier}
+    if _READ.get("recs") is recs:
+        _READ["dev"] = dev
+    _DEV_LAST.clear(); _DEV_LAST.update(recs=recs, dev=dev)
+    return dev
+
+
+def dev_flags(rid, recs, dev=None, deps=2):
+    """Short flags: later developments of this record, its reviews at the current revision, and up to `deps`
+    records it rests on (depends_on) that have since been superseded, refuted or objected to."""
+    dev = developments(recs) if dev is None else dev
+    d, out = dev.get(rid, {}), []
+    for k in ("superseded_by", "refuted_by", "objected_to_by", "refined_by", "answered_by"):
+        xs = d.get(k) or []
+        if xs:
+            out.append(f"{DEV_WORDS[k]} {xs[0]}" + (f" (+{len(xs) - 1} more)" if len(xs) > 1 else ""))
+    rv = d.get("reviews")
+    if rv:
+        c = rv["current"]
+        bits = [f"{n} {v}" for v, n in sorted(c.items())]
+        s = "reviews: " + (", ".join(bits) if bits else "none at the current revision")
+        if rv["narrowed_scopes"]:
+            s += f" (narrowed to: {rv['narrowed_scopes'][0][:80]})"
+        if rv["earlier_revision"]:
+            s += f"; {rv['earlier_revision']} of an earlier revision"
+        out.append(s)
+    shown = 0
+    for rel, t, _n in rels(recs[rid]["fm"]):
+        if rel != "depends_on" or t not in recs or shown >= deps:
+            continue
+        td = dev.get(t, {})
+        hit = next(((k, td[k][0]) for k in DEP_ALERT if td.get(k)), None)
+        if hit:
+            out.append(f"rests on {t}, since {DEV_WORDS[hit[0]]} {hit[1]}: reconsider")
+            shown += 1
+    return out
+
+
+def demote_superseded(scored, recs):
+    """A superseded record ranks just below its replacement when both match (never hidden)."""
+    dev = developments(recs)
+    for rid in list(scored):
+        for s in (dev.get(rid, {}).get("superseded_by") or []):
+            if s in scored and scored[rid] >= scored[s]:
+                scored[rid] = scored[s] - 0.01
+
+
+def entry(rid, recs, active):
+    """A compact listing entry: enough to decide whether to open the record."""
+    fm = recs[rid]["fm"]
+    return {"id": rid, "kind": fm.get("kind"), "grade": fm.get("grade"), "title": title_of(recs[rid]["body"])[:160],
+            "version": fm.get("version"), "version_flag": flag(fm, active),
+            "flags": flags(fm, active, rid, recs)}
+
+
+# ----------------------------------------------------------------------------------------------- current organization
+# PILOT only (CASCADE_RESEARCH_PILOT=1, the isolated digestion treatment). Original grounds stay in each record and
+# its revision. Current placement and current grounds are derived here:
+#   carries: <old id>   stated on a successor: it takes up `part` of the old record, `preserves` as_stated or
+#                       reformulated (the note gives the translation); a formal as_stated carry-over names a Lean
+#                       `bridge`; `complete: true` on the carry-over that finishes taking the old record up.
+#   A record is retired when something supersedes it or a complete carry-over takes it up. Retrieval shows current
+#   records and moves matches on retired ones to their heads. A record is exposed when its current grounds reach a
+#   supersession, refutation, reformulation, an in-place revision made after it was established, or an exposed record.
+# Warrant continuity: every step from an original dependency to its current heads is an as_stated carry-over.
+
+def carry_problems(item, ids):
+    out = []
+    if item.get("preserves") not in ("as_stated", "reformulated"):
+        out.append("carries needs preserves: as_stated or reformulated")
+    if not isinstance(item.get("part"), str) or not item["part"].strip():
+        out.append("carries needs part: which part of the earlier record this takes up (a section, a claim, or 'all')")
+    if item.get("preserves") == "reformulated" and not (isinstance(item.get("note"), str) and item["note"].strip()):
+        out.append("a reformulated carry-over needs a note giving the translation")
+    if item.get("complete") is not None and not isinstance(item["complete"], bool):
+        out.append("complete is true or false")
+    br = item.get("bridge")
+    if br is not None and not (isinstance(br, list) and all(isinstance(x, dict) and isinstance(x.get("decl"), str) for x in br)):
+        out.append("bridge is a list of {decl, build or source, path?}")
+    return out
+
+
+def _org(recs):
+    """inbound successor steps: {old: [(successor, relation, meta)]}, cached with the read cache."""
+    key = id(recs)
+    if _READ.get("org_key") == key:
+        return _READ["org"]
+    inn = {}
+    for rid, r in recs.items():
+        for item in r["fm"].get("relations") or []:
+            if isinstance(item, dict):
+                for rel in ("carries", "supersedes"):
+                    if rel in item and item[rel] in recs:
+                        inn.setdefault(item[rel], []).append((rid, rel, {k: item[k] for k in REL_META if k in item}))
+    _READ["org_key"], _READ["org"] = key, inn
+    return inn
+
+
+def deleted():
+    """{record id: reason} for records deleted from the corpus (Git keeps their text; cached by HEAD)."""
+    key = _READ.get("key") or head()
+    if _READ.get("deleted_key") == key and "deleted" in _READ:
+        return {**_READ["deleted"], **_PENDING_DELETE}
+    out, why = {}, ""
+    for line in git("log", "--diff-filter=D", "--name-only", "--format=@%x1f%b", "--", RECS, check=False).stdout.splitlines():
+        if line.startswith("@\x1f"):
+            why = line[2:]
+        elif line.startswith("@"):
+            why = ""
+        elif line.endswith(".md") and "/" in line:
+            out.setdefault(Path(line).stem, why.strip() or "deleted")
+        elif line.strip() and not why and not line.startswith("Cascade-Research"):
+            why = line.strip()
+    out = {k: v for k, v in out.items() if not (REPO / RECS / f"{k}.md").exists()}
+    _READ["deleted_key"], _READ["deleted"] = key, out
+    return {**out, **_PENDING_DELETE}
+
+
+_PENDING_DELETE = {}
+
+
+def retired(rid, recs):
+    if not PILOT:
+        return False
+    return any(rel == "supersedes" or meta.get("complete") for _s, rel, meta in _org(recs).get(rid, []))
+
+
+def heads(rid, recs, _seen=None):
+    """[(head id, [steps])] where each step is (from, relation, meta, to). Never chooses between branches."""
+    _seen = _seen or set()
+    if rid in _seen:
+        return []
+    _seen = _seen | {rid}
+    if not retired(rid, recs):
+        return [(rid, [])]
+    out = []
+    for succ, rel, meta in _org(recs).get(rid, []):
+        for h, steps in heads(succ, recs, _seen):
+            out.append((h, [(rid, rel, meta, succ)] + steps))
+    return out or [(rid, [])]
+
+
+def _created(recs):
+    """When each record was created and last revised in place (Git; cached by HEAD)."""
+    if _READ.get("created_key") == _READ.get("key") and "created" in _READ:
+        return _READ["created"]
+    out, cur = {}, None
+    for line in git("log", "--diff-filter=A", "--name-only", "--format=@%aI", "--", RECS, check=False).stdout.splitlines():
+        if line.startswith("@"):
+            cur = line[1:]
+        elif line.endswith(".md") and cur:
+            out.setdefault(Path(line).stem, cur)
+    _READ["created_key"], _READ["created"] = _READ.get("key"), out
+    return out
+
+
+def _ts(x):
+    try:
+        t = dt.datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+        return t if t.tzinfo else t.replace(tzinfo=dt.timezone.utc)
+    except ValueError:
+        return dt.datetime.min.replace(tzinfo=dt.timezone.utc)
+
+
+def established(rid, recs):
+    revs = recs[rid]["fm"].get("revisions") or []
+    return max([_ts(_created(recs).get(rid, ""))] + [_ts(x.get("at")) for x in revs if isinstance(x, dict)])
+
+
+def _step_cause(frm, rel, meta, to):
+    if rel == "supersedes":
+        return f"{frm} superseded ({meta.get('because') or 'replaced'}) by {to}"
+    if meta.get("preserves") != "as_stated":
+        return f"{frm} carried into {to} only as reformulated"
+    return None
+
+
+def exposure(rid, recs, _memo=None, _stack=None):
+    """None, or {cause, distance, via}: the nearest reason this record's current grounds need reconsideration."""
+    if not PILOT:
+        return None
+    _memo = {} if _memo is None else _memo
+    _stack = _stack or set()
+    if rid in _memo:
+        return _memo[rid]
+    if rid in _stack:
+        return None
+    _stack = _stack | {rid}
+    best = None
+    mine = established(rid, recs)
+    dev = developments(recs)
+    parts = {}
+    for it in recs[rid]["fm"].get("relations") or []:
+        if isinstance(it, dict) and "depends_on" in it:
+            parts.setdefault(it["depends_on"], set()).add(str(it.get("part") or "").strip().lower())
+    for rel, t, _n in rels(recs[rid]["fm"]):
+        if rel == "depends_on" and t not in recs and t in deleted():
+            c = {"cause": f"{t} deleted ({deleted()[t][:120]})", "distance": 1, "via": t}
+            best = c if best is None or best["distance"] > 1 else best
+            continue
+        if rel != "depends_on" or t not in recs:
+            continue
+        cand = []
+        for h, steps in heads(t, recs):
+            if steps:                        # through a carry-over: the section it went into, if it says
+                into = str(steps[-1][2].get("into") or "").strip().lower()
+                want = {into} if into else {""}
+            else:
+                want = parts.get(t) or {""}
+
+            def concerns(x):
+                secs = x.get("sections")
+                if "" in want or not isinstance(secs, list):
+                    return True
+                return any(w in str(c).lower() or str(c).lower() in w for w in want for c in secs)
+            for st in steps:
+                c = _step_cause(*st)
+                if c:
+                    cand.append({"cause": c, "distance": 1, "via": t})
+            if dev.get(h, {}).get("refuted_by"):
+                cand.append({"cause": f"{h} refuted by {dev[h]['refuted_by'][0]}", "distance": 1, "via": t})
+            for x in recs[h]["fm"].get("revisions") or []:
+                if isinstance(x, dict) and x.get("kind", "substantive") == "substantive" and _ts(x.get("at")) > mine \
+                        and concerns(x):
+                    cand.append({"cause": f"{h} revised in place since this was established ({x.get('reason', '')[:80]})",
+                                 "distance": 1, "via": t})
+            up = exposure(h, recs, _memo, _stack)
+            if up:
+                cand.append({"cause": up["cause"], "distance": up["distance"] + 1, "via": t})
+        for c in cand:
+            if best is None or c["distance"] < best["distance"]:
+                best = c
+    _memo[rid] = best
+    return best
+
+
+def current_grounds(rid, recs):
+    """Each original dependency, its current heads and whether warrant continues through every step."""
+    out = []
+    for rel, t, _n in rels(recs[rid]["fm"]):
+        if rel == "depends_on" and t not in recs and t in deleted():
+            out.append({"original": t, "current": [], "continuous": False, "deleted": deleted()[t]})
+            continue
+        if rel != "depends_on" or t not in recs:
+            continue
+        hs = heads(t, recs)
+        cur = {}
+        for h, steps in hs:
+            cur.setdefault(h, []).extend((st[2].get("into") or st[2].get("part")) for st in steps if st[1] == "carries")
+        rests = sorted({str(it.get("part")) for it in recs[rid]["fm"].get("relations") or []
+                        if isinstance(it, dict) and it.get("depends_on") == t and it.get("part")})
+        out.append({"original": t, **({"rests_on_parts": rests} if rests else {}),
+                    "current": [{"id": h, "sections": ps} for h, ps in cur.items()],
+                    "continuous": all(_step_cause(*st) is None for _h, steps in hs for st in steps),
+                    **({"branches": len(cur)} if len(cur) > 1 else {})})
+    return out
+
+
+def grounds_report(b):
+    recs = load_read()
+    rid = b.get("id", "")
+    if rid not in recs:
+        raise Missing(f"no record {rid!r}" + (f": deleted ({deleted()[rid][:200]}); Git keeps its text"
+                                               if rid in deleted() else ""))
+    ex = exposure(rid, recs) if PILOT and not retired(rid, recs) else None
+    return {"id": rid, "pilot": PILOT, "retired": retired(rid, recs), "current_heads": [h for h, _s in heads(rid, recs)],
+            "current_grounds": current_grounds(rid, recs), "exposed": ex,
+            "reading": "Original grounds are the record's own depends_on; current grounds resolve them through "
+                       "carry-overs. Warrant continues only through as_stated carry-overs. Exposure is information: "
+                       "the result may survive, need another argument, or fail; finding out is mathematical work."}
+
+
+def pilot_flags(rid, recs):
+    if not PILOT:
+        return []
+    out = []
+    if retired(rid, recs):
+        hs = heads(rid, recs)
+        bits = []
+        for h, steps in hs[:3]:
+            parts = [(st[2].get("into") or st[2].get("part")) for st in steps if st[1] == "carries"
+                     and (st[2].get("into") or st[2].get("part"))]
+            bits.append(h + (f" §{parts[0]}" if parts else ""))
+        out.append("retired: now in " + "; ".join(bits) + (f" (+{len(hs) - 3} more)" if len(hs) > 3 else "")
+                   + (" — branches, choose by part" if len(hs) > 1 else ""))
+    ex = None if retired(rid, recs) else exposure(rid, recs)   # a retired record's grounds are its heads' business
+    if ex:
+        fm = recs[rid]["fm"]
+        conc = isinstance(fm.get("resolution"), dict) and fm["resolution"].get("as") == "conclusion"
+        out.append(("established earlier; current warrant needs reconsideration: " if conc else "exposed: ")
+                   + ex["cause"] + (f" (distance {ex['distance']})" if ex["distance"] > 1 else ""))
+    return out
+
+
+def collapse(scored, recs):
+    """Move scores of retired records to their current heads; return {head: [former ids]}."""
+    via = {}
+    if not PILOT:
+        return via
+    for rid in [k for k in scored if retired(k, recs)]:
+        sc = scored.pop(rid)
+        for h, _steps in heads(rid, recs):
+            if h != rid:
+                scored[h] = max(scored.get(h, 0), sc)
+                via.setdefault(h, []).append(rid)
+    return via
+
+
+def now_block(rid, recs):
+    out = []
+    for h, steps in heads(rid, recs):
+        parts = [(st[2].get("into") or st[2].get("part")) for st in steps if st[1] == "carries"]
+        e = {"id": h, "title": title_of(recs[h]["body"]), "steps": [
+            {"from": f, "relation": rel, **{k: v for k, v in meta.items() if k in ("part", "preserves", "because", "note")}, "to": t}
+            for f, rel, meta, t in steps]}
+        if parts and parts[-1] and parts[-1] != "all":
+            hit = [(hh, a, z) for hh, a, z in sections_of(recs[h]["body"]) if parts[-1].lower() in hh.lower()]
+            if hit:
+                e["section"] = hit[0][0]
+                e["text"] = recs[h]["body"][hit[0][1]:hit[0][2]].strip()[:6000]
+        out.append(e)
+    return out
+
+
+def revise(b):
+    """PILOT: improve a current account in place. Writes a new revision (reviews of the old one stop counting; a
+    conclusion is withdrawn) and records why. A substantive revision (the default) exposes what was established on
+    the earlier text; substantive=false marks a wording-only change that exposes nothing. With nothing changed, it
+    records a reaffirmation: the record was re-examined against its current grounds, which clears exposure caused
+    by earlier in-place revisions upstream and exposes nothing downstream."""
+    if not PILOT:
+        raise Bad("in-place revision is available only in the digestion pilot")
+    who = principal(b)
+    bound = bind(b, "revise")
+    rid = b.get("id")
+    reason = _text(b, "reason", 2000)
+
+    def do():
+        p, fm, body = _load_one(rid)
+        recs = load_all()[0]
+        if retired(rid, recs):
+            raise Bad(f"{rid} is retired; revise its current account instead: {[h for h, _ in heads(rid, recs)]}")
+        before = revision_of(fm, body)
+        title = _text(b, "title", 300, False) or title_of(body)
+        claim = b.get("claim")
+        new_body = f"# {title}\n\n{claim.strip()}\n" if isinstance(claim, str) and claim.strip() else \
+            body.replace(f"# {title_of(body)}", f"# {title}", 1)
+        g = b.get("grade")
+        if g is not None:
+            if g not in GRADES or GRADES.index(g) < GRADES.index(fm.get("grade") or "remarked"):
+                raise Bad("grade may be lowered in a revision, never raised")
+            fm["grade"] = g
+        add = b.get("lean_add")
+        if add is not None:
+            if not (isinstance(add, list) and 0 < len(add) <= 40 and
+                    all(isinstance(x, dict) and isinstance(x.get("decl"), str) for x in add)):
+                raise Bad("lean_add: a list of {decl, build or source, path?} citations")
+            have = {x.get("decl") for x in fm.get("lean") or [] if isinstance(x, dict)}
+            fm["lean"] = list(fm.get("lean") or []) + [x for x in add if x["decl"] not in have]
+        changed = new_body != body or g is not None or add is not None or title != title_of(body)
+        sub = b.get("substantive", True)
+        if not isinstance(sub, bool):
+            raise Bad("substantive is true or false")
+        kind = ("substantive" if sub else "wording") if changed else "reaffirmed"
+
+        def secmap(t):
+            return {h.lower(): t[a:z].strip() for h, a, z in sections_of(t)}
+        o, nw = secmap(body), secmap(new_body)
+        touched = sorted(k for k in set(o) | set(nw) if o.get(k) != nw.get(k))
+        if g is not None or add is not None or title != title_of(body):
+            touched.append("(whole record)")          # grade, Lean or title: every dependent is concerned
+        fm.setdefault("revisions", []).append({"at": now(), "kind": kind, "from_revision": before, "reason": reason,
+                                               **({"sections": touched} if changed and "(whole record)" not in touched
+                                                  else {}),
+                                               "by": bound.get("participant_id") or who,
+                                               "commission": bound.get("commission")})
+        withdrawn = withdraw_if_revised(fm, new_body, before, "revised in place")
+        p.write_text(render(fm, new_body))
+        res = commit([p], "revise", rid, title, reason + (f"\n\n{withdrawn}" if withdrawn else ""), who, bound=bound)
+        return {"id": rid, "kind": kind, "from_revision": before, "revision": revision_of(fm, new_body), **res,
+                **({"acceptance_withdrawn": withdrawn} if withdrawn else {})}
+    return idempotent("revise", b, do)
+
+
+# ----------------------------------------------------------------------------------------------- declarations
+QUAL_RE = re.compile(r"^[^\W\d][\w'!?′]*(?:\.[^\W\d][\w'!?′]*)+$")
+
+
+def _cited(fm):
+    return {x["decl"] for x in citations(fm) if isinstance(x, dict) and isinstance(x.get("decl"), str)}
+
+
+def _mentions(body, name):
+    return re.search(r"`[^`\n]*(?<![\w'])" + re.escape(name) + r"(?![\w'])[^`\n]*`", body) is not None
+
+
+def decl_lookup(name, recs, f=None, limit=20):
+    """Records bearing on one Lean declaration, in three labelled groups: records that cite exactly this name;
+    records citing a different full name with the same last component (possibly a different declaration); records
+    that mention the name or its last component in backticks without citing it."""
+    active, _ = versions()
+    leaf = name.rsplit(".", 1)[-1]
+    dev = developments(recs)
+    exact, same_leaf, mention = [], [], []
+    for rid, r in recs.items():
+        if f and not match(rid, r, f):
+            continue
+        cited = _cited(r["fm"])
+        if name in cited:
+            exact.append((rid, None))
+        elif (lm := sorted(n for n in cited if n.rsplit(".", 1)[-1] == leaf)):
+            same_leaf.append((rid, lm))
+        elif _mentions(r["body"], name) or (leaf != name and _mentions(r["body"], leaf)):
+            mention.append((rid, None))
+    key = lambda x: (bool(dev.get(x[0], {}).get("superseded_by")), x[0])
+    out, counts = [], {}
+    for label, xs in (("exact", exact), ("same_short_name", same_leaf), ("mention", mention)):
+        counts[label] = len(xs)
+        for i, c in sorted(xs, key=key):
+            e = summary(i, recs[i], active, recs=recs)
+            e["match"] = label
+            if label == "exact":
+                e["matched_lean"] = [name]
+            elif c:
+                e["matched_lean"] = c
+            out.append(e)
+    shown = out[:limit]
+    return {"active_release": active, "decl": name, "count": len(exact), "counts": counts, "shown": len(shown),
+            "complete": len(shown) == len(out), "results": shown,
+            "reading": "Declaration lookup. match=exact: the record's Lean citations name exactly this declaration "
+                       "(count counts only these). match=same_short_name: it cites a different full name with the "
+                       "same last component, possibly a different declaration. match=mention: the name or its last "
+                       "component appears in backticks without a citation (textual, unverified). Citations are what "
+                       "records say they rest on at the build they name, not a check against the active build "
+                       "(inspect_definition does that). Within each group superseded records come last."}
+
+
+def by_decl(b, recs=None):
+    """Exact citations only, for many names at once (the gateway's note on Lean inspection)."""
+    recs = load_read() if recs is None else recs
+    names = b.get("names")
+    if not isinstance(names, list) or not 1 <= len(names) <= 500 or not all(isinstance(n, str) for n in names):
+        raise Bad("names: a list of 1..500 declaration names")
+    per = b.get("per", 3)
+    per = per if isinstance(per, int) and 0 <= per <= 10 else 3
+    active, _ = versions()
+    want = set(names)
+    hits = {}
+    for rid, r in recs.items():
+        for n in _cited(r["fm"]) & want:
+            hits.setdefault(n, []).append(rid)
+    dev = developments(recs)
+    out = {}
+    for n in names:
+        xs = sorted(hits.get(n, []), key=lambda i: (bool(dev.get(i, {}).get("superseded_by")), i))
+        if xs:
+            out[n] = {"count": len(xs), "records": [entry(i, recs, active) for i in xs[:per]]}
+    return {"active_release": active, "found": out}
+
+
+# ----------------------------------------------------------------------------------------------- write log
+LOG_FIELDS = {"Cascade-Research-Op": "op", "Cascade-Research-Record": "record", "Cascade-Research-Principal": "principal",
+              "Cascade-Research-Commission": "commission", "Cascade-Research-Participant": "participant"}
+
+
+def commission_log(b):
+    """Every write the memory service committed under a commission, read from the commit trailers: records
+    created, relations, maintenance, reviews, settlements, handoff versions, returns, participants. Derived from Git;
+    nothing is kept by hand. Writes made outside the service, or informally (no commission), are not included."""
+    cid, _ = _cid(b)
+    since = b.get("since")
+    if since is not None and (not isinstance(since, str) or not re.match(r"^\d{4}-\d{2}-\d{2}([T ][\d:.+Z-]*)?$", since)):
+        raise Bad("since: an ISO date or time")
+    args = ["log", "--format=%H%x1f%aI%x1f%s%x1f%b%x1e", "-E", f"--grep=^Cascade-Research-Commission: {re.escape(cid)}$"]
+    if since:
+        args.append(f"--since={since}")
+    raw = git(*args, check=False).stdout
+    events = []
+    for chunk in raw.split("\x1e"):
+        parts = chunk.strip("\n").split("\x1f")
+        if len(parts) < 4:
+            continue
+        sha, at, subject, bodytxt = parts[0].strip(), parts[1], parts[2], parts[3]
+        t = {}
+        for line in bodytxt.splitlines():
+            k, _, v = line.partition(": ")
+            if k in LOG_FIELDS:
+                t[LOG_FIELDS[k]] = v.strip()
+        if t.get("commission") != cid:
+            continue
+        events.append({"commit": sha, "at": at, "op": t.get("op"), "record": t.get("record"),
+                       "participant": t.get("participant"), "principal": t.get("principal"), "subject": subject[:200]})
+    events.reverse()                                   # oldest first
+    by_op, by_part = {}, {}
+    for e in events:
+        by_op[e["op"]] = by_op.get(e["op"], 0) + 1
+        if e["participant"]:
+            by_part.setdefault(e["participant"], 0)
+            by_part[e["participant"]] += 1
+    out = {"commission": cid, "since": since, "events": events, "counts_by_op": by_op,
+           "writes_by_participant": by_part,
+           "records_created": [e["record"] for e in events if e["op"] == "create" and e["record"]],
+           "handoff_versions": [e["commit"] for e in events if e["op"] == "commission_handoff"],
+           "reading": "Each event is one commit by the memory service, attributed by the commission and participant "
+                      "the writer was bound to. Participant attribution is who called the tool; a record's author "
+                      "field may credit someone else. Earlier handoff text is in Git at the listed commits."}
+    try:
+        c = _cload(cid)
+        filed = {m.group(1) for f in _returns(cid)
+                 if (m := re.match(r"^\d{3}-((?:lead|[a-z][a-z-]{1,30}-\d{1,3}))-", f.stem))}
+        quiet = [p["id"] for p in c["participants"] if p["id"] != "lead" and p["id"] not in filed]
+        out["participants_without_return"] = [{"participant": p, "writes": by_part.get(p, 0)} for p in quiet]
+        out["state"] = c["state"]
+    except Missing:
+        out["state"] = None
+    return out
 
 
 def _line(rid, r, active):
@@ -516,6 +1109,17 @@ def view(name, recs=None, book=None, author=None, concept=None, record=None):
         recs, _ = load_all()
     active, _ = versions()
     hdr = f"<!-- generated by CascadeResearch from research/records; do not edit (active release {active}) -->\n"
+    if PILOT and name == "exposed":
+        allr = load_read()
+        rows = [(k, exposure(k, allr)) for k in sorted(allr) if not retired(k, allr)]
+        rows = [(k, e) for k, e in rows if e]
+        out = [hdr, "# Exposed\n", "Current records whose current grounds need reconsideration, nearest cause first. "
+               "Information, not assignments.\n"]
+        out += [f"- {k} — {e['cause']} (via {e['via']}, distance {e['distance']})" for k, e in
+                sorted(rows, key=lambda x: (x[1]["distance"], x[0]))] or ["Nothing exposed."]
+        return "\n".join(out) + "\n"
+    if PILOT and name != "history":
+        recs = {k: v for k, v in recs.items() if not retired(k, recs)}
     sel = lambda pred: [(k, recs[k]) for k in sorted(recs, key=lambda x: x) if pred(recs[k]["fm"])]  # noqa: E731
     inb = inbound_index(recs)
     if name == "register":
@@ -529,12 +1133,8 @@ def view(name, recs=None, book=None, author=None, concept=None, record=None):
     if name in ("findings", "opportunities", "objections"):
         k = name[:-1] if name != "opportunities" else "opportunity"
         out = [hdr, f"# {name.capitalize()}\n"]
-        books = [book] if book else _books(recs) + [None]
-        for b in books:
-            rows = sel(lambda f: f.get("kind") == k and ((b in (f.get("books") or [])) if b else not f.get("books")))
-            if not rows:
-                continue
-            out.append(f"\n## {'Book ' + b if b else 'No book'}\n")
+        for _ in [None]:
+            rows = sel(lambda f: f.get("kind") == k and (not book or book in (f.get("books") or [])))
             for i, r in rows:
                 out.append(_line(i, r, active))
                 if name == "objections":
@@ -585,8 +1185,19 @@ def view(name, recs=None, book=None, author=None, concept=None, record=None):
         out.append("\n## Relations\n")
         out += [f"- {e['from']} —{e['relation']}→ {e['to']}" for e in h["edges"]]
         return "\n".join(out) + "\n"
+    if name == "preservation":
+        rows = preservation_outstanding()
+        out = [hdr.replace("research/records", "research/commissions"), "# Preservation outstanding\n",
+               "Commissions whose evidence an archivist PRESERVE pass has not yet taken in: stopped commissions never "
+               "preserved, and any commission with returns, a handoff or writes newer than its last completed pass. "
+               "Derived from the commissions and Git; nothing is kept by hand.\n"]
+        for r in rows:
+            out.append(f"- **{r['commission']}** ({r['state']}): " + "; ".join(r["outstanding"]))
+        if not rows:
+            out.append("Nothing outstanding.")
+        return "\n".join(out) + "\n"
     raise Bad("view must be one of register, findings, opportunities, objections, cross-version, "
-              "settlement-candidates, author, concept, history")
+              "settlement-candidates, author, concept, history, preservation")
 
 
 def regenerate_views(recs=None, repo=None):
@@ -595,8 +1206,6 @@ def regenerate_views(recs=None, repo=None):
     d = (repo or REPO) / VIEWS
     d.mkdir(parents=True, exist_ok=True)
     want = {"register.md": view("register", recs)}
-    for b in _books(recs):
-        want[f"register-book-{b}.md"] = view("register", recs, book=b)
     for n in ("findings", "opportunities", "objections", "cross-version", "settlement-candidates"):
         want[f"{n}.md"] = view(n, recs)
     for p in d.glob("*.md"):
@@ -655,7 +1264,7 @@ def match(rid, r, f):
 
 def search(b, recs=None):
     if recs is None:
-        recs, _ = load_all()
+        recs = load_read()
     active, _ = versions()
     q = b.get("query") or ""
     if not isinstance(q, str) or len(q) > 500:
@@ -663,6 +1272,11 @@ def search(b, recs=None):
     limit = b.get("limit", 20)
     if not isinstance(limit, int) or not 1 <= limit <= 200:
         raise Bad("limit must be 1..200")
+    decl = b.get("decl")
+    if decl is not None and (not isinstance(decl, str) or not decl.strip() or len(decl) > 300):
+        raise Bad("decl: one Lean declaration name")
+    if decl or (q and QUAL_RE.fullmatch(q.strip())):
+        return decl_lookup((decl or q).strip(), recs, b, limit)
     qt = tokens(q)
     phrase = normalize_text(q).strip()
     exact_commission = source_commissions(q) if SOURCE_COMMISSION_RE.fullmatch(q.strip()) else []
@@ -689,10 +1303,15 @@ def search(b, recs=None):
             sc += 4
         if sc > 0:
             hits.append((sc, rid))
-    hits.sort(key=lambda x: (-x[0], x[1]))
+    sc_map = {rid: sc for sc, rid in hits}
+    demote_superseded(sc_map, recs)
+    via = collapse(sc_map, recs)
+    hits = sorted(((v, k) for k, v in sc_map.items()), key=lambda x: (-x[0], x[1]))
     out = []
     for sc, rid in hits[:limit]:
-        s = summary(rid, recs[rid], active)
+        s = summary(rid, recs[rid], active, recs=recs)
+        if via.get(rid):
+            s["matched_through"] = via[rid]
         if qt:
             s["score"] = round(sc, 1)
             s["excerpt"] = excerpt(recs[rid]["body"], qt)
@@ -713,13 +1332,16 @@ def excerpt(body, qt, n=320):
 
 def get(b, recs=None):
     if recs is None:
-        recs, _ = load_all()
+        recs = load_read()
     rid = b.get("id", "")
     if rid not in recs:
-        raise Missing(f"no record {rid!r}")
+        raise Missing(f"no record {rid!r}" + (f": deleted ({deleted()[rid][:200]}); Git keeps its text"
+                                               if rid in deleted() else ""))
     active, _ = versions()
     r = recs[rid]
     sec = b.get("section")
+    if sec == "revisions":
+        return revisions_of(rid, r)
     if sec is not None:                       # targeted expansion: one section, or the table of sections
         if sec == "sources":
             fm = r["fm"]
@@ -749,7 +1371,7 @@ def get(b, recs=None):
         secs = sections_of(r["body"])
         toc = [{"section": h, "chars": e - a} for h, a, e in secs]
         if sec in ("", "toc", "sections"):
-            return {"id": rid, "title": title_of(r["body"]), "flags": flags(r["fm"], active), "sections": toc,
+            return {"id": rid, "title": title_of(r["body"]), "flags": flags(r["fm"], active, rid, recs), "sections": toc,
                     "relations": [f"{rel} {t}" for rel, t, _n in rels(r["fm"])],
                     "inbound": len(inbound_index(recs).get(rid, []))}
         hit = [(h, a, e) for h, a, e in secs if h.lower() == str(sec).lower()] or \
@@ -758,8 +1380,14 @@ def get(b, recs=None):
             raise Missing(f"{rid} has no section {sec!r}; sections: {[t['section'] for t in toc]}")
         h, a, e = hit[0]
         return {"id": rid, "title": title_of(r["body"]), "section": h, "text": r["body"][a:e].strip(),
-                "flags": flags(r["fm"], active), "other_sections": [t["section"] for t in toc if t["section"] != h]}
-    return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, [])), "frontmatter": r["fm"],
+                "flags": flags(r["fm"], active, rid, recs), "other_sections": [t["section"] for t in toc if t["section"] != h]}
+    if PILOT and retired(rid, recs):
+        return {"now": now_block(rid, recs), "record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs),
+                "frontmatter": r["fm"], "body": r["body"], "revision": revision_of(r["fm"], r["body"])},
+                "active_release": active,
+                "note": "This record is retired: its mathematics now lives in the current account(s) under `now` "
+                        "(the part it carried, and whether as stated). The original follows unchanged, as history."}
+    return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs), "frontmatter": r["fm"],
                        "body": r["body"], "revision": revision_of(r["fm"], r["body"]),
                        "reviews": [{k: v for k, v in x.items() if k != "text"} for x in reviews_of(rid)]},
             "active_release": active,
@@ -805,6 +1433,8 @@ def rank(query, recs, concept=None):
     for rid in list(scored):                      # hubs: records several matched records relate to
         n = sum(1 for o in scored if o != rid and any(t == rid for _r, t, _n in rels(recs[o]["fm"])))
         scored[rid] += min(n, 4) * 0.75
+    demote_superseded(scored, recs)
+    _READ["via"] = collapse(scored, recs)
     return sorted(((v, k) for k, v in scored.items()), key=lambda x: (-x[0], x[1]))
 
 
@@ -817,7 +1447,7 @@ def lead_of(body, n=200):
     return out + ("…" if len(out) < len(text) and not m else "")
 
 
-def flags(fm, active):
+def flags(fm, active, rid=None, recs=None):
     f = []
     v = flag(fm, active)
     if v != "current":
@@ -833,10 +1463,13 @@ def flags(fm, active):
         f.append("settled: " + settlement_label(fm))
     elif fm.get("state") == "withdrawn":
         f.append("withdrawn")
+    if rid is not None and recs is not None and rid in recs:
+        f.extend(pilot_flags(rid, recs))
+        f.extend(dev_flags(rid, recs))
     return f
 
 
-def orient_line(rid, r, active):
+def orient_line(rid, r, active, recs=None):
     fm = r["fm"]
     kind = "/".join(x for x in (fm.get("kind"), fm.get("grade"), fm.get("state")) if x and x != "open")
     out_rel = [f"{rel} {t}" for rel, t, _n in rels(fm) if rel in ("objects_to", "refutes", "answers", "supersedes",
@@ -844,7 +1477,7 @@ def orient_line(rid, r, active):
     bits = [f"{rid} · {kind} · {title_of(r['body'])}", f"— {lead_of(r['body'])}"]
     if out_rel:
         bits.append("[" + "; ".join(out_rel) + "]")
-    fl = flags(fm, active)
+    fl = flags(fm, active, rid, recs)
     if fl:
         bits.append("(" + "; ".join(fl) + ")")
     return " ".join(bits)
@@ -877,8 +1510,8 @@ def dossier_entry(rid, r, recs, active, per):
     claim = body[secs[0][1]:secs[0][2]] if secs else ""
     text, left = excerpt_paragraphs(claim, per)
     e = {"id": rid, "title": title_of(body), "kind": fm.get("kind"), "grade": fm.get("grade"),
-         "state": fm.get("state"), "author": fm.get("author"), "origin": fm.get("origin"), "books": fm.get("books"),
-         "flags": flags(fm, active), "claim": text}
+         "state": fm.get("state"), "origin": fm.get("origin"),
+         "flags": flags(fm, active, rid, recs), "claim": text}
     if left:
         e["claim_cut"] = (f"{left} more characters of the claim not shown (qualifications may be among them): "
                           f"research_get(id, section='claim')")
@@ -901,7 +1534,7 @@ def dossier_entry(rid, r, recs, active, per):
 def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
     """What the memory holds on a concept, at a chosen depth (see the retrieval note above)."""
     if recs is None:
-        recs, _ = load_all()
+        recs = load_read()
     if not isinstance(concept, str) or not concept.strip() or len(concept) > 100:
         raise Bad("concept is required (up to 100 characters)")
     if depth not in ("orient", "dossier", "full"):
@@ -923,7 +1556,7 @@ def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
         lim = limit if isinstance(limit, int) and 1 <= limit <= 200 else 60
         by_kind = {}
         for _sc, i in ranked[:lim]:
-            by_kind.setdefault(recs[i]["fm"].get("kind"), []).append(summary(i, recs[i], active))
+            by_kind.setdefault(recs[i]["fm"].get("kind"), []).append(summary(i, recs[i], active, recs=recs))
         shown = min(lim, len(ranked))
         return dict(base, shown=shown, complete=offset + shown >= total, related_concepts=related,
                     by_kind=dict(sorted(by_kind.items(), key=lambda kv: KIND_ORDER.index(kv[0]) if kv[0] in KIND_ORDER else 99)))
@@ -936,7 +1569,9 @@ def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
             k = recs[i]["fm"].get("kind")
             counts[k] = counts.get(k, 0) + 1
         for _sc, i in ranked[:lim]:
-            ln = orient_line(i, recs[i], active)
+            ln = orient_line(i, recs[i], active, recs)
+            if _READ.get("via", {}).get(i):
+                ln += " [matched through former formulation " + ", ".join(_READ["via"][i][:2]) + "]"
             if used + len(ln) > cap:
                 break
             groups.setdefault(recs[i]["fm"].get("kind"), []).append(ln)
@@ -960,6 +1595,8 @@ def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
     entries, used = [], 0
     for _sc, i in ranked[:lim]:
         e = dossier_entry(i, recs[i], recs, active, per)
+        if _READ.get("via", {}).get(i):
+            e["matched_through"] = _READ["via"][i]
         n = len(json.dumps(e, ensure_ascii=False))
         if entries and used + n > cap:
             break
@@ -975,9 +1612,10 @@ def on(concept, recs=None, limit=None, depth="orient", offset=0, budget=None):
 
 def history(rid, recs=None, depth=2):
     if recs is None:
-        recs, _ = load_all()
+        recs = load_read()
     if rid not in recs:
-        raise Missing(f"no record {rid!r}")
+        raise Missing(f"no record {rid!r}" + (f": deleted ({deleted()[rid][:200]}); Git keeps its text"
+                                               if rid in deleted() else ""))
     if not isinstance(depth, int) or not 1 <= depth <= 4:
         raise Bad("depth must be 1..4")
     active, _ = versions()
@@ -996,7 +1634,7 @@ def history(rid, recs=None, depth=2):
                 if x["from"] not in seen:
                     seen.add(x["from"]); nxt.append(x["from"])
         frontier = nxt
-    nodes = [summary(i, recs[i], active) for i in sorted(seen)]       # ids begin with their date
+    nodes = [summary(i, recs[i], active, recs=recs) for i in sorted(seen)]       # ids begin with their date
     return {"record": rid, "nodes": nodes, "edges": [{"from": a, "relation": r, "to": c} for a, r, c in sorted(edges)]}
 
 
@@ -1020,7 +1658,10 @@ def status():
 def schema():
     return {"format": "research/FORMAT.md in the record repository", "kinds": KINDS,
             "graded_kinds": sorted(GRADED), "stateful_kinds": sorted(STATEFUL), "grades": GRADES,
-            "states": STATES, "relations": RELATIONS, "preserved": list(PRESERVED) + ["body (title and claim)"],
+            "states": STATES, "relations": RELATIONS,
+            "preserved": list(PRESERVED) + ["body (title and claim)"],
+            "revised": "research_revise changes the body, title and Lean citations, and may lower the grade; id, kind, "
+                       "version, bridge and historical never change",
             "maintained": ["books", "concepts", "origin", "author", "checked_against", "migrated → false",
                            "indexed_lean (append existing inline citations with their pinned compiler receipts)",
                            "added relations", "state/settled_by via settle"],
@@ -1031,15 +1672,14 @@ def schema():
             "recovery": "RR-01 etc. is a retrospective investigation, with issued participants and no development phase.",
             "rules": [
                 "A grade records the kind of warrant, not importance. It is never raised in place: write a new record "
-                "at the higher grade that supports or answers the old one.",
+                "at the higher grade that supports or answers the old one. A revision may lower it.",
                 "formal: the claim AS STATED is established by the referenced Lean declarations at the named build, "
                 "subject to their assumptions. If an interpretation is needed to reach the claim, record it as "
                 "`bridge` and grade the record argued.",
                 "Agents writing during an investigation default to remarked or conjectured unless they attach Lean "
                 "meeting the formal test, or a complete argument.",
-                "version is the vocabulary the record's terms mean in; it never changes. Write a new record only "
-                "when meaning, warrant or interpretation materially changes; otherwise add the later version to "
-                "checked_against once someone has confirmed the meaning is unchanged.",
+                "version is the vocabulary the record's terms mean in; it never changes. When a later version leaves "
+                "the meaning unchanged, add it to checked_against once someone has confirmed that.",
                 "Adding a relation is always allowed; removing or retyping one needs a reason.",
                 "Settling (state ≠ open) names the settling record; reopening is allowed with a reason.",
                 "Settling records its grounds (FORMAT §8): reason, settling record, and any scope, ledger-verified "
@@ -1047,7 +1687,13 @@ def schema():
                 "concluded sealed examination under the settling commission, and a research_review from another "
                 "commission at the record's current revision. A later revision withdraws a conclusion and marks an "
                 "ordinary settlement as revised since. Only the lead or the Owner changes a state; adoption is Will's.",
-                "Anything that changes the substance of a claim is a new record.",
+                "Correcting a record's own claim (its wording, its scope, a mistake in it) is a revision "
+                "(research_revise, with a reason): the record keeps its id, the earlier text, the reason and who "
+                "revised it stay readable (research_get section=\"revisions\"), reviews stay with the revision they "
+                "read, and a conclusion resting on the earlier text is withdrawn. A genuinely different claim is a new "
+                "record, related to the old one (supersedes, refines, refutes…).",
+                "Deleting a record (research_maintain delete=<why>) is for a commission's lead or archivist; Git "
+                "keeps its text and the reason.",
                 "When unsure of the kind, use note."],
             "body": "Begin with '# Title', then the claim, question, opportunity or decision in a few sentences, "
                     "precise enough to be wrong. Discussion optional, after. Link to sources rather than paraphrasing."}
@@ -1139,7 +1785,9 @@ def _text(b, k, n, required=True):
     v = b.get(k)
     if v is None and not required:
         return None
-    if not isinstance(v, str) or not v.strip() or len(v) > n:
+    if isinstance(v, str) and len(v) > n:
+        raise Bad(f"{k} is too long ({len(v)} characters; at most {n})")
+    if not isinstance(v, str) or not v.strip():
         raise Bad(f"{k} is required (text up to {n} characters)" if required else f"{k} must be text ≤{n}")
     return v.strip()
 
@@ -1155,7 +1803,7 @@ def new_record(b, who, used_ids):
     kind = b.get("kind")
     if kind not in KINDS:
         raise Bad(f"kind must be one of {KINDS} (when unsure, note)")
-    title = _text(b, "title", 200)
+    title = _text(b, "title", 300)
     claim = _text(b, "claim", 50_000)
     if claim.startswith("# "):
         raise Bad("give the title in `title`; `claim` is the body after it")
@@ -1216,30 +1864,12 @@ CREATE_FIELDS = {"kind", "title", "claim", "origin", "grade", "version", "books"
                  "lean", "bridge", "author", "slug", "date", "historical"}
 
 
-def plan_batch(items, who):
-    if not isinstance(items, list) or not 1 <= len(items) <= 50:
-        raise Bad("records must contain 1 to 50 new records")
-    recs, errors = load_all()
-    added = []
-    for index, item in enumerate(items, 1):
-        if not isinstance(item, dict) or item.keys() - CREATE_FIELDS:
-            raise Bad(f"record {index}: expected creation fields only")
-        try:
-            rid, fm, body = new_record(item, who, recs)
-        except (TypeError, ValueError, AttributeError, Bad) as exc:
-            raise Bad(f"record {index}: {exc}") from exc
-        recs[rid] = {"fm": fm, "body": body, "file": f"{RECS}/{rid}.md"}
-        added.append(rid)
-    problems = validate_all(recs, errors)
-    if problems:
-        raise Bad("invalid record batch: " + "; ".join(problems[:10]))
-    return recs, added
-
-
 def overlap_candidates(recs, added):
     """Shortlist records to read. Shared vocabulary or a declaration is not mathematical equivalence."""
     index = {}
     for rid, record in recs.items():
+        if retired(rid, recs):
+            continue
         fm = record["fm"]
         index[rid] = (normalize_text(title_of(record["body"])), {x["decl"] for x in citations(fm)},
                       {normalize_text(c) for c in fm.get("concepts") or []})
@@ -1260,14 +1890,118 @@ def overlap_candidates(recs, added):
     return candidates
 
 
+ITEMS = "research/batches/items"
+
+
+def _item_receipt_path(who, irid):
+    return f"{ITEMS}/{hashlib.sha256(f'{who}\n{irid}'.encode()).hexdigest()[:40]}.json"
+
+
+def changed_since(base):
+    """Record ids whose files changed (or vanished) between `base` and HEAD: what a batch previewed at `base` may
+    have read before another writer moved the memory."""
+    if not isinstance(base, str) or not re.fullmatch(r"[0-9a-f]{7,40}", base) or \
+            git("cat-file", "-e", f"{base}^{{commit}}", check=False).returncode:
+        raise Bad("expected_head: not a commit of this memory (pass the head the preview returned)")
+    if git("merge-base", "--is-ancestor", base, "HEAD", check=False).returncode:
+        raise Bad("expected_head: not an earlier state of this memory; preview again")
+    out = git("diff", "--name-only", base, "HEAD", "--", RECS).stdout.split()
+    return {Path(x).stem for x in out if x.endswith(".md")}
+
+
+def _relation_targets(item):
+    return {v for r in item.get("relations") or [] if isinstance(r, dict)
+            for k, v in r.items() if k not in REL_META and isinstance(v, str)}
+
+
+def plan_items(items, who, base=None, commit_ok=False):
+    """Per-item plan for a batch (#264). Each item has a request identity (its own `request_id`, or one derived
+    from its content) and an outcome: written (would_write in a preview), already_written (that identity was
+    committed before, with the same content), or refused with the reason. An item is refused, and the rest go on,
+    when it is invalid, when its identity was used for different content, when it relates to a record that changed
+    since `base` (the head its author previewed), or when it relates to a refused item of the same batch."""
+    if not isinstance(items, list) or not 1 <= len(items) <= 50:
+        raise Bad("records must contain 1 to 50 new records")
+    recs, errors = load_all()
+    changed = changed_since(base) if base and base != head() else set()
+    outcomes, pending, seen = [], [], {}
+    for index, raw in enumerate(items, 1):
+        o = {"index": index}
+        outcomes.append(o)
+        if not isinstance(raw, dict):
+            o.update(outcome="refused", reason="expected an object with research_record fields"); continue
+        item = dict(raw)
+        irid = item.pop("request_id", None)
+        fp = hashlib.sha256(canon({"principal": who, **item}).encode()).hexdigest()
+        if irid is None:
+            irid = "item-" + fp[:32]
+        o["request_id"] = irid
+        if not isinstance(irid, str) or not REQ_RE.match(irid):
+            o.update(outcome="refused", reason="request_id: 6-64 characters of [A-Za-z0-9._-], starting with a letter")
+            continue
+        if item.keys() - CREATE_FIELDS:
+            o.update(outcome="refused", reason=f"unknown fields {sorted(item.keys() - CREATE_FIELDS)}"); continue
+        if irid in seen:
+            o.update(outcome="refused", reason=f"request_id repeats item {seen[irid]} of this batch"); continue
+        seen[irid] = index
+        rp = REPO / _item_receipt_path(who, irid)
+        if rp.is_file():
+            prior = json.loads(rp.read_text())
+            if prior["fingerprint"] != fp:
+                o.update(outcome="refused", reason="request_id already used for a different record; use a new id")
+            else:
+                o.update(outcome="already_written", id=prior["id"],
+                         commit=git("log", "-1", "--format=%H", "--", _item_receipt_path(who, irid)).stdout.strip())
+            continue
+        hit = sorted(_relation_targets(item) & changed)
+        if hit:
+            o.update(outcome="refused", conflict=hit,
+                     reason=f"conflict: {', '.join(hit)} changed after {base[:12]} (the head you previewed): read "
+                            "it again, then resend this item")
+            continue
+        pending.append((o, item, fp))
+    added = {}
+    for o, item, fp in pending:                 # ids are assigned together, as the preview assigned them
+        try:
+            rid, fm, body = new_record(item, who, recs)
+        except (TypeError, ValueError, AttributeError, Bad) as exc:
+            o.update(outcome="refused", reason=str(exc)[:1000]); continue
+        recs[rid] = {"fm": fm, "body": body, "file": f"{RECS}/{rid}.md"}
+        o["id"], o["_fp"] = rid, fp
+        added[rid] = o
+    for _ in range(len(added) + 1):             # drop invalid items; items resting on them fall in the next pass
+        problems = validate_all(recs, errors)
+        bad, other = {}, []
+        for x in problems:
+            rid = x.split(":", 1)[0]
+            (bad.setdefault(rid, []).append(x) if rid in added else other.append(x))
+        if other:
+            raise Bad("the record set is already invalid, so nothing can be added: " + "; ".join(other[:5]))
+        if not bad:
+            break
+        for rid, xs in bad.items():
+            o = added.pop(rid); recs.pop(rid)
+            o.pop("id"); o.pop("_fp")
+            o.update(outcome="refused", reason="; ".join(xs)[:1000])
+    for o in added.values():
+        o["outcome"] = "written" if commit_ok else "would_write"
+    return recs, outcomes, list(added), changed
+
+
+def _public(outcomes):
+    return [{k: v for k, v in o.items() if not k.startswith("_")} for o in outcomes]
+
+
 def create_batch(b):
+    """Register up to 50 records. Preview (dry_run, the default) writes nothing. A commit writes every item that can
+    be written in one commit and reports each item's outcome; a refused item never blocks the others (#264)."""
     who = principal(b)
     if not isinstance(b.get("dry_run", True), bool):
         raise Bad("dry_run must be a boolean")
     if b.get("dry_run", True):
         bind(b, "create")
-        recs, ids = plan_batch(b.get("records"), who)
-        return {"dry_run": True, "committed": False, "ids": ids, "head": head(),
+        recs, outcomes, ids, _ = plan_items(b.get("records"), who)
+        return {"dry_run": True, "committed": False, "ids": ids, "head": head(), "items": _public(outcomes),
                 "nearby_records": overlap_candidates(recs, ids)}
     key = b.get("request_id")
     if not isinstance(key, str) or not REQ_RE.fullmatch(key):
@@ -1282,43 +2016,64 @@ def create_batch(b):
             saved = json.loads((REPO / receipt).read_text())
             if saved["fingerprint"] != signature:
                 raise Conflict("batch request_id already used with different parameters")
-            ids = saved["ids"]
             revision = git("log", "-1", "--format=%H", "--", receipt).stdout.strip()
-        else:
-            bound = bind(b, "create")
-            if b.get("expected_head") and head() != b["expected_head"]:
-                raise Conflict("memory changed since preview; check for related findings and preview again")
-            recs, ids = plan_batch(b.get("records"), who)
-            # Prepare an entire revision off the live branch. Readers only see the fast-forward.
-            if git("status", "--porcelain", "--", "research").stdout:
-                raise Conflict("research checkout has pending changes; batch was not applied")
-            with tempfile.TemporaryDirectory(prefix="record-batch-", dir=ROOT) as tmp:
-                work = Path(tmp) / "work"
-                git("worktree", "add", "--detach", "-q", str(work), "HEAD")
-                try:
-                    for rid in ids:
-                        r = recs[rid]
-                        (work / r["file"]).write_text(render(r["fm"], r["body"]))
-                    regenerate_views(recs, repo=work)
-                    (work / receipt).parent.mkdir(exist_ok=True)
-                    (work / receipt).write_text(canon({"fingerprint": signature, "ids": ids}) + "\n")
-                    git("-C", str(work), "add", "--", "research")
-                    trailers = [f"Cascade-Research-Principal: {who}", "Cascade-Research-Op: batch"]
-                    if bound.get("commission"):
-                        trailers.extend([f"Cascade-Research-Commission: {bound['commission']}",
-                                         f"Cascade-Research-Participant: {bound['participant_id']}"])
-                    else:
-                        trailers.append("Cascade-Research-Via: informal (no commission)")
-                        if bound.get("context"):
-                            trailers.append(f"Cascade-Research-Context: {bound['context']}")
-                    git("-C", str(work), "-c", f"user.name={who} via CascadeResearch", "-c",
-                        "user.email=cascade-research@users.noreply.github.com", "commit", "-qm",
-                        f"research batch: {key} ({len(ids)} records)", "-m", "\n".join(trailers))
-                    revision = git("-C", str(work), "rev-parse", "HEAD").stdout.strip()
-                    git("merge", "--ff-only", revision)
-                finally:
-                    git("worktree", "remove", "--force", str(work), check=False)
-        result = {"committed": True, "ids": ids, "commit": revision}
+            items = saved.get("items") or [{"index": i, "outcome": "written", "id": x}
+                                           for i, x in enumerate(saved["ids"], 1)]
+            result = {"committed": True, "ids": saved["ids"], "commit": revision, "items": items}
+            if REMOTE:
+                result["push"] = remote_sync()
+            return result
+        bound = bind(b, "create")
+        base = b.get("expected_head")
+        if git("status", "--porcelain", "--", "research").stdout:
+            raise Conflict("research checkout has pending changes; batch was not applied")
+        recs, outcomes, ids, changed = plan_items(b.get("records"), who, base, commit_ok=True)
+        result = {"items": _public(outcomes), "ids": ids}
+        if changed:
+            result["rebased"] = {"from": base, "onto": head(), "changed_meanwhile": sorted(changed)[:50],
+                                 "note": "other writes landed after your preview; items that don't rest on them "
+                                         "were written on top"}
+        if not ids:
+            return dict(result, committed=False, note="nothing new to write: see each item's outcome")
+        # Prepare an entire revision off the live branch. Readers only see the fast-forward.
+        with tempfile.TemporaryDirectory(prefix="record-batch-", dir=ROOT) as tmp:
+            work = Path(tmp) / "work"
+            git("worktree", "add", "--detach", "-q", str(work), "HEAD")
+            try:
+                for rid in ids:
+                    r = recs[rid]
+                    (work / r["file"]).write_text(render(r["fm"], r["body"]))
+                regenerate_views(recs, repo=work)
+                (work / ITEMS).mkdir(parents=True, exist_ok=True)
+                for o in outcomes:
+                    if o.get("outcome") == "written":
+                        (work / _item_receipt_path(who, o["request_id"])).write_text(canon(
+                            {"request_id": o["request_id"], "principal": who, "fingerprint": o["_fp"],
+                             "id": o["id"], "batch": key}) + "\n")
+                (work / receipt).write_text(canon({"fingerprint": signature, "ids": ids,
+                                                   "items": _public(outcomes)}) + "\n")
+                git("-C", str(work), "add", "--", "research")
+                trailers = [f"Cascade-Research-Principal: {who}", "Cascade-Research-Op: batch"]
+                if bound.get("commission"):
+                    trailers.extend([f"Cascade-Research-Commission: {bound['commission']}",
+                                     f"Cascade-Research-Participant: {bound['participant_id']}"])
+                else:
+                    trailers.append("Cascade-Research-Via: informal (no commission)")
+                    if bound.get("context"):
+                        trailers.append(f"Cascade-Research-Context: {bound['context']}")
+                refused = sum(1 for o in outcomes if o.get("outcome") == "refused")
+                git("-C", str(work), "-c", f"user.name={who} via CascadeResearch", "-c",
+                    "user.email=cascade-research@users.noreply.github.com", "commit", "-qm",
+                    f"research batch: {key} ({len(ids)} records" + (f", {refused} refused" if refused else "") + ")",
+                    "-m", "\n".join(trailers))
+                revision = git("-C", str(work), "rev-parse", "HEAD").stdout.strip()
+                git("merge", "--ff-only", revision)
+            finally:
+                git("worktree", "remove", "--force", str(work), check=False)
+        for o in result["items"]:
+            if o.get("outcome") == "written":
+                o["commit"] = revision
+        result.update(committed=True, commit=revision)
         if REMOTE:
             result["push"] = remote_sync()
         return result
@@ -1347,6 +2102,34 @@ def relate(b):
             raise Bad(f"relation must be one of {RELATIONS}")
         cur = list(fm.get("relations") or [])
         existing = [i for i, (r, t, _n) in enumerate(rels(fm)) if r == rel and t == target]
+        if rel in ("carries", "depends_on") and not b.get("remove") and (rel == "carries" or b.get("part")):
+            # one item per part: a carry-over per part taken up, a dependence per section rested on
+            same = [i for i, it in enumerate(cur) if isinstance(it, dict) and it.get(rel) == target]
+            existing = [i for i in same if cur[i].get("part") == b.get("part")]
+            bare = [i for i in same if not cur[i].get("part")]
+            if rel == "depends_on" and not existing and bare:
+                cur[bare[0]] = dict(cur[bare[0]], part=b["part"])     # name the section a whole dependence rested on
+                fm["relations"] = cur
+                p.write_text(render(fm, body))
+                return dict(commit([p], "relate", rid, title_of(body), f"depends_on {target}: rests on part "
+                                   f"{b['part']!r}", who, bound=bound), id=rid, narrowed_to_part=b["part"])
+            if rel == "carries" and existing:
+                # a carry-over of this part already exists: repeating it updates where it now lives, how it is
+                # preserved, its bridge, or finishes it (complete=true); nothing else about it changes
+                old = cur[existing[0]]
+                upd = {k: b[k] for k in ("into", "preserves", "bridge") if b.get(k) is not None
+                       and b[k] != old.get(k)}
+                if b.get("complete") is True and not old.get("complete"):
+                    upd["complete"] = True
+                if upd:
+                    if "preserves" in upd and upd["preserves"] not in ("as_stated", "reformulated"):
+                        raise Bad('preserves is "as_stated" or "reformulated"')
+                    cur[existing[0]] = dict(old, **upd)
+                    fm["relations"] = cur
+                    p.write_text(render(fm, body))
+                    what = ", ".join(f"{k} {v!r}" if k != "bridge" else "bridge" for k, v in upd.items())
+                    return dict(commit([p], "relate", rid, title_of(body), f"carries {target}: {what}", who,
+                                       bound=bound), id=rid, updated=sorted(upd))
         if b.get("remove"):
             reason = _text(b, "reason", 2000)          # removing or retyping a relation is substantive
             if not existing:
@@ -1363,9 +2146,12 @@ def relate(b):
             if existing:
                 return {"id": rid, "committed": False, "note": "relation already present"}
             item = {rel: target}
-            note = _text(b, "note", 500, False)
+            note = _text(b, "note", 2000 if rel == "carries" else 500, False)
             if note:
                 item["note"] = note
+            for k in ("part", "into", "preserves", "bridge", "bridge_check", "complete", "because"):
+                if b.get(k) is not None:
+                    item[k] = b[k]
             cur.append(item)
             op, why = "relate", b.get("reason")
         before = revision_of(_load_one(rid)[1], body)
@@ -1395,6 +2181,8 @@ def maintain(b):
         if not isinstance(ch, dict):
             raise Bad("set must be an object")
         bad = set(ch) - {"books", "concepts", "origin", "author"}
+        if b.get("delete") is not None:
+            return _delete(rid, p, b, who, bound)
         if bad:
             raise Bad(f"{sorted(bad)} cannot be maintained: anything that changes the substance of a claim is a "
                       "new record; state changes go through settle; relations through relate")
@@ -1427,6 +2215,53 @@ def maintain(b):
         p.write_text(render(fm, body))
         return {"id": rid, **commit([p], "maintain", rid, title_of(body), reason, who, bound=bound)}
     return idempotent("maintain", b, do)
+
+
+def _delete(rid, p, b, who, bound):
+    """Remove a record from the corpus: Git keeps its text; nothing commemorates it. What depends_on it stays
+    pointed at it and is exposed (warrant lost); other relations to it are dropped, and anything it settled is
+    reopened, since its settlement has lost its ground."""
+    if bound.get("role") not in ("lead", "archivist", "owner"):
+        raise Bad("deletion is for a commission's lead or archivist")
+    why = b.get("delete")
+    if not isinstance(why, str) or not why.strip() or len(why) > 1000:
+        raise Bad("delete: why this mathematics goes (false, redundant, unproductive, an unwarranted distinction); "
+                  "1-1000 characters")
+    recs = load_all()[0]
+    changed, reopened, resurfaced = [p], [], []
+    before = {k for k in recs if retired(k, recs)}
+    for k, r in recs.items():
+        if k == rid:
+            continue
+        fm, body, touched = r["fm"], r["body"], False
+        keep = []
+        for it in fm.get("relations") or []:
+            if isinstance(it, dict) and any(it.get(x) == rid for x in RELATIONS) and "depends_on" not in it:
+                touched = True
+                continue
+            keep.append(it)
+        if touched:
+            fm["relations"] = keep
+        if fm.get("settled_by") == rid:
+            fm["state"] = "open"; fm.pop("settled_by", None); fm.pop("resolution", None)
+            touched = True; reopened.append(k)
+        if touched:
+            q = REPO / RECS / f"{k}.md"
+            q.write_text(render(fm, body)); changed.append(q)
+    p.unlink()
+    _PENDING_DELETE[rid] = why.strip()
+    after = load_all()[0]
+    resurfaced = sorted(k for k in before if k in after and not retired(k, after))
+    _READ.pop("deleted_key", None)
+    try:
+        res = commit(changed, "delete", rid, title_of(recs[rid]["body"]), why.strip() + "\n\n" +
+                     (_text(b, "reason", 2000, False) or ""), who, bound=bound)
+    finally:
+        _PENDING_DELETE.pop(rid, None)
+        _READ.pop("deleted_key", None)
+    exposed = sorted(k for k, r in after.items() if any(rel == "depends_on" and t == rid for rel, t, _n in rels(r["fm"])))
+    return {"id": rid, "deleted": True, "exposed": exposed, "reopened": reopened, "returned_to_current": resurfaced,
+            **res}
 
 
 SETTLERS = ("lead", "owner", "informal")   # commissioned specialists review; they never settle (design #79)
@@ -1475,36 +2310,79 @@ def settle(b):
     return idempotent("settle", b, do)
 
 
+SERVICE_EMAIL = "cascade-research@users.noreply.github.com"
+REVISED_BY_SERVICE = ("grade", "lean")      # beside the body: what research_revise may change (grade only downward)
+
+
+def _step_changes(path, ofm, obody, nfm, nbody):
+    """What one step did to a record's preserved content: [(field, message)]."""
+    out = []
+    for k in PRESERVED:
+        if ofm.get(k) != nfm.get(k):
+            out.append((k, f"{path}: preserved field {k} changed"))
+    was = ofm.get("indexed_lean") or []
+    if (nfm.get("indexed_lean") or [])[:len(was)] != was:
+        out.append(("indexed_lean", f"{path}: existing indexed Lean citations changed or were removed"))
+    if obody.strip() != nbody.strip():
+        out.append(("body", f"{path}: claim body changed"))
+    gone = [(r, t) for r, t, _ in rels(ofm) if (r, t) not in [(r2, t2) for r2, t2, _ in rels(nfm)]]
+    out += [("relation", f"{path}: relation {r} → {t} removed or retyped") for r, t in gone]
+    return out
+
+
+def _authorized(field, op, ofm, nfm):
+    """Whether a service operation may make this change (#263)."""
+    if op == "revise":
+        if field == "body":
+            return True
+        if field == "grade":
+            o, n = ofm.get("grade"), nfm.get("grade")
+            return o in GRADES and n in GRADES and GRADES.index(n) >= GRADES.index(o)
+        if field == "lean":
+            o = ofm.get("lean") or []
+            return (nfm.get("lean") or [])[:len(o)] == o
+        return False
+    return field == "relation"          # relate (remove/retype needs a reason there), maintain and delete drop relations
+
+
 def immutability(base: str):
-    """Preserved fields and claims that changed between BASE and HEAD (edits made outside this service)."""
+    """Changes to preserved content between BASE and HEAD that no service operation authorizes: hand edits. Each
+    commit is judged by what made it. A commit made by this service (its identity and Cascade-Research-Op trailer)
+    may revise a body, lower a grade or append Lean (research_revise), delete a record (research_maintain delete),
+    and drop or retype relations (with the reason those operations require). Anything else is reported, including
+    the same change made by hand. Returns (outside_rules, by_service)."""
     if not re.match(r"^[A-Za-z0-9][A-Za-z0-9._/~^-]{0,99}$", base or ""):
         raise Bad("since must be a commit or ref")
-    out = []
-    names = git("diff", "--name-status", base, "HEAD", "--", RECS).stdout.splitlines()
-    for ln in names:
-        st, _, path = ln.partition("\t")
+    if git("cat-file", "-e", f"{base}^{{commit}}", check=False).returncode:
+        raise Bad(f"since: {base!r} is not a commit of this memory")
+    outside, service = [], []
+    paths = [ln.partition("\t")[2] for ln in git("diff", "--name-status", base, "HEAD", "--", RECS).stdout.splitlines()]
+    for path in paths:
         if not path.endswith(".md"):
             continue
-        if st.startswith("D"):
-            out.append(f"{path}: record deleted"); continue
-        if st.startswith("A"):
-            continue
-        old = git("show", f"{base}:{path}", check=False)
-        if old.returncode:
-            continue
-        ofm, obody = parse(old.stdout, path)
-        nfm, nbody = parse((REPO / path).read_text(), path)
-        for k in PRESERVED:
-            if ofm.get(k) != nfm.get(k):
-                out.append(f"{path}: preserved field {k} changed")
-        was = ofm.get("indexed_lean") or []
-        if (nfm.get("indexed_lean") or [])[:len(was)] != was:
-            out.append(f"{path}: existing indexed Lean citations changed or were removed")
-        if obody.strip() != nbody.strip():
-            out.append(f"{path}: claim body changed (substantive change belongs in a new record)")
-        gone = [(r, t) for r, t, _ in rels(ofm) if (r, t) not in [(r2, t2) for r2, t2, _ in rels(nfm)]]
-        out += [f"{path}: relation {r} → {t} removed or retyped (needs a stated reason)" for r, t in gone]
-    return out
+        commits = git("log", "--reverse", "--format=%H%x1f%ae%x1f%(trailers:key=Cascade-Research-Op,valueonly)",
+                      f"{base}..HEAD", "--", path).stdout.split("\n")
+        for line in filter(None, (c.strip() for c in commits)):
+            c, email, op = (line.split("\x1f") + ["", ""])[:3]
+            op = op.strip() if email == SERVICE_EMAIL else ""
+            by = {"commit": c[:12], "op": op or "hand edit"}
+            old = git("show", f"{c}^:{path}", check=False)
+            new = git("show", f"{c}:{path}", check=False)
+            if old.returncode and new.returncode:
+                continue
+            if old.returncode:                  # created here
+                continue
+            if new.returncode:
+                (service if op == "delete" else outside).append(dict(by, change=f"{path}: record deleted"))
+                continue
+            ofm, obody = parse(old.stdout, path)
+            nfm, nbody = parse(new.stdout, path)
+            for field, msg in _step_changes(path, ofm, obody, nfm, nbody):
+                if op and _authorized(field, op, ofm, nfm):
+                    service.append(dict(by, change=msg))
+                else:
+                    outside.append(dict(by, change=msg + ("" if op else " (not by the service)")))
+    return outside, service
 
 
 def validate(b):
@@ -1512,7 +2390,10 @@ def validate(b):
     errs = validate_all(recs, perr)
     res = {"records": len(recs), "valid": not errs, "errors": errs}
     if b.get("since"):
-        res["changed_outside_rules"] = immutability(b["since"])
+        outside, service = immutability(b["since"])
+        res["changed_outside_rules"] = outside
+        res["changed_by_service"] = service
+        res["since"] = b["since"]
     return res
 
 
@@ -1543,6 +2424,37 @@ def reviews_of(rid):
         fm, body = parse(f.read_text(), f.name)
         out.append(dict(fm, review_id=f.stem, text=body))
     return out
+
+
+def revisions_of(rid, r):
+    """The record's revisions, oldest first (#263): for each, the text it had, when and why it was revised and by
+    whom, and the reviews that examined that text. Earlier texts come from Git, matched by revision digest."""
+    path = f"{RECS}/{rid}.md"
+    texts = {}
+    for c in git("log", "--format=%H", "--", path, check=False).stdout.split():
+        old = git("show", f"{c}:{path}", check=False)
+        if old.returncode:
+            continue
+        ofm, obody = parse(old.stdout, path)
+        texts.setdefault(revision_of(ofm, obody), {"commit": c, "title": title_of(obody), "body": obody.strip(),
+                                                    "grade": ofm.get("grade"), "lean": ofm.get("lean") or []})
+    reviews = {}
+    for x in reviews_of(rid):
+        reviews.setdefault(x.get("revision"), []).append({k: x.get(k) for k in ("review_id", "verdict", "commission",
+                                                                                 "participant_id", "filed_at")})
+    fm, body = r["fm"], r["body"]
+    out = []
+    for e in fm.get("revisions") or []:
+        rev = e.get("from_revision")
+        out.append({"revision": rev, "text": texts.get(rev), "reviews": reviews.get(rev, []),
+                    "then": {k: e.get(k) for k in ("at", "kind", "reason", "by", "commission", "sections")}})
+    cur = revision_of(fm, body)
+    out.append({"revision": cur, "current": True, "reviews": reviews.get(cur, []),
+                "text": {"title": title_of(body), "body": body.strip(), "grade": fm.get("grade"),
+                         "lean": fm.get("lean") or []}})
+    return {"id": rid, "author": fm.get("author"), "revisions": out,
+            "note": "each revision's reviews examined that text; a review of an earlier revision does not count for "
+                    "the current one"}
 
 
 def chain(cid):
@@ -1635,6 +2547,8 @@ def resolution(rid, fm, body, b, bound, conclusion=False):
                            (f"; given but not qualifying: {[e.get('request_id') for e in given]}" if given else ""))
         if fails:
             missing.append(f"reviews: {fails} found that it fails at this revision")
+        if PILOT and (ex := exposure(rid, load_read())):
+            missing.append("current grounds: it is exposed (" + ex["cause"] + "); re-establish it first")
         if not good:
             stale = len(reviews_of(rid)) - len(at_rev)
             missing.append("review: at least one review (research_review, verdict stands or narrowed) from a "
@@ -1684,11 +2598,11 @@ def withdraw_if_revised(fm, body, before, what):
 # A commission's thread in the lab: research/commissions/<ID>/ holds commission.yaml (identity, phase, state,
 # participants), COMMISSION.md (the text), HANDOFF.md (the lead's handoff, updated in place; git keeps every version),
 # returns/<NNN>-<participant>-<request id>.md (filed reports, never edited after filing) and reads.yaml (who read
-# which return, which later commission took it up). IDs are B{book}-{A|B}{index}: the letter is the phase.
+# which return, which later commission took it up).
 COMS = "research/commissions"
-# B3-A14 (ChatGPT also writes B3-A-14): a book, its phase (A or B) and an index. CE-01: an engineering commission
-# (infrastructure work; no book, no phase skill), also written CE01.
-CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|(CE|RR)-?(\d{2,3}))$")
+# A001, B001 (from 8 Dec 2026): a phase (A or B) and a three-digit index; no Book. Historical identifiers keep
+# working: B3-A14 (also written B3-A-14: a Book, its phase and an index), CE-01 (engineering; no phase skill), RR-13.
+CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|(CE|RR)-?(\d{2,3})|([AB])(\d{3}))$")
 ROLE_RE = re.compile(r"^[a-z][a-z-]{1,30}$")
 PART_RE = re.compile(r"^(?:lead|[a-z][a-z-]{1,30}-\d{1,3})$")
 PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer", "E": None}
@@ -1699,8 +2613,10 @@ def _cid(b, k="commission"):
     v = b.get(k)
     m = CID_RE.match(v or "") if isinstance(v, str) else None
     if not m:
-        raise Bad(f"{k}: a commission number B{{book}}-{{A|B}}{{index}}, e.g. B3-A14 or B3-A-14, or an engineering "
-                  f"commission CE-{{index}} or recovery RR-{{index}} (got {v!r:.60})")
+        raise Bad(f"{k}: a commission number A{{index}} or B{{index}} (phase and three digits, e.g. B001), a historical "
+                  f"one such as B3-A14, an engineering commission CE-{{index}} or recovery RR-{{index}} (got {v!r:.60})")
+    if m.group(6):
+        return f"{m.group(6)}{m.group(7)}", m                           # A001, B001
     if m.group(4):
         return f"{m.group(4)}-{m.group(5)}", m                          # one canonical form: CE-01
     return f"B{m.group(1)}-{m.group(2)}{m.group(3)}", m      # one canonical form: B3-A14
@@ -1738,9 +2654,10 @@ def _ccommit(cid, op, title, who):
 def _writable(c, op):
     if c["state"] == "closed":
         raise Bad(f"commission {c['id']} is closed; nothing more can be written to it")
-    if c["state"] == "stopped" and op not in ("handoff", "return"):
-        raise Bad(f"commission {c['id']} is stopped ({c.get('stopped_reason', '')[:200]}): only the handoff and "
-                  "filed returns may be written; start the continuing commission for anything else")
+    if c["state"] == "stopped" and op not in ("handoff", "return", "participant:archivist"):
+        raise Bad(f"commission {c['id']} is stopped ({c.get('stopped_reason', '')[:200]}): only the handoff, "
+                  "filed returns and an archivist for preservation may be written; start the continuing commission "
+                  "for anything else")
 
 
 def _participant(c, b, k="participant_id"):
@@ -1788,7 +2705,7 @@ def bind(b, op):
                 raise Bad("context: one line, up to 200 characters (e.g. 'conversation with Will about state')")
             return {"commission": None, "participant_id": None, "role": "informal", "state": None,
                     "context": (ctx or "").strip() or None}
-        raise Bad("commission: required for this write (the commission number, e.g. B3-A14, from the launch prompt "
+        raise Bad("commission: required for this write (the commission number, e.g. B001, from the launch prompt "
                   "or the lead): bank evidence, reviews, conclusions and publishing belong to a commission. Recording "
                   "ideas, sources and exploratory work doesn't need one")
     cid, _ = _cid(b)
@@ -1834,7 +2751,8 @@ def commission_open(b):
     def run():
         if (_cdir(cid) / "commission.yaml").exists():
             raise Conflict(f"commission {cid} is already open in the lab")
-        book, phase = (None, {"CE": "E", "RR": None}[m.group(4)]) if m.group(4) else (int(m.group(1)), m.group(2))
+        book, phase = ((None, m.group(6)) if m.group(6) else
+                       (None, {"CE": "E", "RR": None}[m.group(4)]) if m.group(4) else (int(m.group(1)), m.group(2)))
         c = {"id": cid, "book": book, "phase": phase, "phase_skill": PHASE_SKILL.get(phase), "title": title,
              "state": "open", "continues": cont, "opened_by": who, "opened_at": now(),
              "participants": [{"id": "lead", "role": "lead", "issued_at": now(), "issued_by": who}]}
@@ -1856,7 +2774,7 @@ def participant_issue(b):
         raise Bad("role: the specialist's type in lowercase, e.g. critic, formalizer, banker, librarian, archivist")
 
     def run():
-        c = _cload(cid); _writable(c, "participant")
+        c = _cload(cid); _writable(c, "participant:archivist" if role == "archivist" else "participant")
         recovery = cid.startswith("RR-")
         if recovery and who != c["opened_by"] and not b.get("owner"):
             raise Bad("only the recovery lead or owner issues its participants")
@@ -1955,6 +2873,68 @@ def return_mark(b):
     return idempotent("return_mark", b, run)
 
 
+COVERS_RE = re.compile(r"^COVERS:\s*returns\s+(?P<returns>.*?);\s*handoff\s+(?P<handoff>\S+?);\s*research log through\s+(?P<log>[0-9a-f]{7,40}|none)\s*$", re.M)
+
+
+def preservation_state(cid):
+    """Whether an archivist PRESERVE pass has taken in this commission's evidence. A pass is complete when its
+    return (participant archivist-N, request id preserve-…) ends with a COVERS line naming the returns, the handoff
+    commit and the last research-log commit it read. Outstanding: returns not covered (PRESERVE returns excepted),
+    a handoff changed since, or commissioned writes after the covered log commit by anyone but a preserving
+    archivist; and a stopped commission never preserved. Derived; nothing is stored."""
+    c = _cload(cid)
+    rets = []
+    for f in _returns(cid):
+        fm, body = parse(f.read_text(), f.name)
+        m = re.match(r"^\d{3}-((?:lead|[a-z][a-z-]{1,30}-\d{1,3}))-(.+)$", f.stem)
+        part = fm.get("participant_id") or (m.group(1) if m else None)
+        rq = fm.get("report_request_id") or (m.group(2) if m else "")
+        rets.append({"id": f.stem, "participant": part, "rq": str(rq), "body": body, "filed_at": fm.get("filed_at")})
+    preserve = [r for r in rets if (r["participant"] or "").startswith("archivist-") and r["rq"].startswith("preserve-")]
+    preservers = {r["participant"] for r in preserve}
+    done = [(r, mm) for r in preserve if (mm := COVERS_RE.search(r["body"]))]
+    hf = f"{COMS}/{cid}/HANDOFF.md"
+    handoff = git("log", "-1", "--format=%H", "--", hf, check=False).stdout.strip() or None
+    out = {"commission": cid, "state": c["state"], "passes": len(done),
+           "interrupted_passes": len(preserve) - len(done), "outstanding": []}
+    if not done:
+        if c["state"] == "stopped":
+            out["outstanding"].append("stopped and never preserved"
+                                      + (f" ({len(preserve)} interrupted pass(es))" if preserve else ""))
+        return out
+    last, mm = done[-1]
+    covered = set(re.findall(r"\d{3}-[a-z][\w.-]*", mm.group("returns")))
+    newer = [r["id"] for r in rets if r["id"] not in covered and r not in preserve]
+    if newer:
+        out["outstanding"].append(f"{len(newer)} return(s) not covered: " + ", ".join(newer[:5]))
+    hcov = mm.group("handoff")
+    if handoff and not (hcov != "none" and handoff.startswith(hcov[:7])):
+        out["outstanding"].append("handoff changed since the last pass")
+    logc = mm.group("log")
+    if logc != "none":
+        ev = commission_log({"commission": cid})["events"]
+        idx = next((i for i, e in enumerate(ev) if e["commit"].startswith(logc)), None)
+        later = [e for e in (ev[idx + 1:] if idx is not None else [])
+                 if e["participant"] not in preservers and not str(e["op"] or "").startswith("commission_")]
+        if later:
+            out["outstanding"].append(f"{len(later)} write(s) since the last pass")
+    out["covered_through"] = {"return": last["id"], "log": logc}
+    return out
+
+
+def preservation_outstanding():
+    d = REPO / COMS
+    rows = []
+    for f in sorted(d.glob("*/commission.yaml")) if d.is_dir() else []:
+        try:
+            st = preservation_state(f.parent.name)
+        except Bad:
+            continue
+        if st["outstanding"]:
+            rows.append(st)
+    return rows
+
+
 def commission_status(b):
     cid, _ = _cid(b)
     c = _cload(cid)
@@ -1977,15 +2957,24 @@ def commission_status(b):
                      **({"text": body} if b.get("include_text") else {"chars": len(body)})})
     rets.sort(key=lambda r: (not r["unread"], r["return_id"]))
     h = _cdir(cid) / "HANDOFF.md"
-    out = {"commission": c, "handoff": h.read_text() if h.exists() else None,
+    br = _cdir(cid) / "COMMISSION.md"
+    out = {"commission": c, "brief": br.read_text() if br.exists() else None,
+           "handoff": h.read_text() if h.exists() else None,
            "returns": rets, "unread": sum(r["unread"] for r in rets),
            "continued_by": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml")
                                   if (yaml.safe_load(x.read_text()) or {}).get("continues") == cid)}
     if b.get("include_text") is not True:
         out["note"] = "returns are listed without their text; pass include_text=true to read them"
+    try:
+        out["preservation"] = {k: v for k, v in preservation_state(cid).items() if k != "commission"}
+    except Exception:  # noqa: BLE001 — a derived summary never fails the status
+        pass
     if c.get("continues"):
         prev = commission_status({"commission": c["continues"], "include_text": b.get("include_text")})
-        out["predecessor"] = {"commission": c["continues"], "handoff": prev["handoff"],
+        out["predecessor"] = {"commission": c["continues"],
+                              "note": "background from the commission this continues; its brief was addressed to its "
+                                      "own lead, not to you",
+                              "brief": prev["brief"], "handoff": prev["handoff"],
                               "unread_returns": [r for r in prev["returns"] if not r["taken_up_by"]]}
     return out
 
@@ -2107,7 +3096,10 @@ class Handler(BaseHTTPRequestHandler):
             "/commission/return": lambda: return_file(b), "/commission/mark": lambda: return_mark(b),
             "/commission/state": lambda: commission_state(b),
             "/commission/check": lambda: commission_check(b),
-            "/commission/transcript": lambda: commission_transcript(b)}
+            "/commission/transcript": lambda: commission_transcript(b),
+            "/by_decl": lambda: by_decl(b), "/commission/log": lambda: commission_log(b),
+            "/revise": lambda: revise(b), "/grounds": lambda: grounds_report(b),
+            "/commission/list": lambda: {"ids": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml"))}}
         if self.path in routes:
             return self.handle_one(routes[self.path])
         self.reply(404, {"ok": False, "error": "not found"})
@@ -2121,6 +3113,36 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "serve"
     if cmd == "init":
         init_repo(); print(json.dumps(status(), indent=1, default=str)); return
+    if cmd == "merge":                                   # Owner-approved merge of a reviewed branch (deploy step 69)
+        br = sys.argv[2] if len(sys.argv) > 2 else ""
+        if not re.fullmatch(r"pilot/[a-z0-9-]{1,40}", br):
+            print("usage: merge pilot/<name>"); sys.exit(2)
+        print(json.dumps(remote_sync(push=True)))
+        if git("fetch", "-q", "origin", f"+refs/heads/{br}:refs/remotes/origin/{br}", check=False).returncode:
+            print(f"no branch {br} on the remote"); sys.exit(1)
+        if git("merge-base", "--is-ancestor", f"origin/{br}", "HEAD", check=False).returncode == 0:
+            print(f"{br} is already merged"); sys.exit(0)
+        before = git("rev-parse", "HEAD").stdout.strip()
+        msg = f"Merge {br} (Owner decision, adopted)\n\nCascade-Research-Op: merge\nCascade-Research-Principal: owner"
+        r = git("merge", "--no-ff", "--no-commit", f"origin/{br}", check=False)
+        clash = [x for x in git("diff", "--name-only", "--diff-filter=U", check=False).stdout.split() if x]
+        if r.returncode and (not clash or any(not x.startswith(VIEWS + "/") for x in clash)):
+            git("merge", "--abort", check=False)
+            print("merge conflict; nothing changed:\n" + (r.stdout + r.stderr)[-2000:]); sys.exit(1)
+        recs, perr = load_all()
+        errs = validate_all(recs, perr)
+        if errs:
+            git("merge", "--abort", check=False)
+            print("merged set is invalid; nothing changed:\n" + "\n".join(errs[:30])); sys.exit(1)
+        for x in clash:                                  # generated views: take ours, then regenerate from the merge
+            git("checkout", "--ours", "--", x)
+        regenerate_views(recs)
+        git("add", "-A", "research")
+        git("commit", "-q", "-m", msg)
+        if git("rev-parse", "HEAD").stdout.strip() == before:
+            print("nothing merged"); sys.exit(1)
+        print(json.dumps(remote_sync(push=True)))
+        print(f"merged {br}: {len(recs)} records, valid"); sys.exit(0)
     if cmd == "validate":
         errs = validate_all(); print("\n".join(errs) or "valid"); sys.exit(1 if errs else 0)
     if cmd == "sync":

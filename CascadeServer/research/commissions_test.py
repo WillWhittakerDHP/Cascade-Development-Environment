@@ -50,11 +50,12 @@ def ok(cond, what, extra=""):
 
 
 r = call("/commission/open", {"commission": "B3-a14", "text": "# x"})
-ok(not r["ok"] and "B{book}-{A|B}{index}" in r["error"], "malformed commission number refused")
+ok(not r["ok"] and "B{index}" in r["error"], "malformed commission number refused")
 r = call("/commission/open", {"commission": "B3-A14", "text": "# Placement and existence\n\nThe question."})
 ok(r["ok"] and r["phase"] == "A" and r["phase_skill"] == "phase-a-investigator", "Phase A from the number", r)
 r = call("/commission/status", {"commission": "B3-A-14"})
 ok(r["ok"] and r["commission"]["id"] == "B3-A14", "ChatGPT's form B3-A-14 names the same commission, B3-A14", r)
+ok("The question." in (r.get("brief") or ""), "status returns the registered brief", r.get("brief"))
 r = call("/commission/open", {"commission": "B3-B02", "text": "# Assembly"})
 ok(r["ok"] and r["phase_skill"] == "phase-b-synthesizer", "Phase B from the number", r)
 ok(not call("/commission/open", {"commission": "B3-A14", "text": "# again"})["ok"], "opening twice refused")

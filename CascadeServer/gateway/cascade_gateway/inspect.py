@@ -771,12 +771,23 @@ def source_list(path="", release=None, source=None, limit=500):
             "count": len(names)}
 
 
+# Research Lean lives in several places on lab/*, research/* and recoveries/* commits (issue #261): commission and
+# recovery trees, the formalizers' and critics' module roots, and modules at a workspace's root.
+# Module roots named after a commission (Lean names can't hold a hyphen: B1-B91 → B1B91; B001) are experimental too.
+EXP_ROOT_DIRS = re.compile(r"^(?:COMMISSIONS|RECOVERIES|Research|(?:Critic|Formal|Lab)[A-Za-z0-9_]*|B\d{1,2}[AB]\d{2,3}|[AB]\d{3}|(?:RR|CE)\d{2,3})$")
+COMMISSION_DIR = re.compile(r"^(?:B\d{1,2}-[AB]-?\d{2,3}|(?:RR|CE)-\d{2,3}|B\d{1,2}-[AB]\d{2,3}[A-Za-z0-9_-]*|[AB]\d{3})$")
+
+
 def allowed_experimental_file(rel):
     parts = rel.split("/")
-    return (len(parts) >= 3 and
-            ((parts[0] == "COMMISSIONS" and re.fullmatch(r"B\d{1,2}-[AB]\d{2,3}", parts[1])) or
-             (parts[0] == "RECOVERIES" and re.fullmatch(r"RR-\d{2,3}", parts[1]))) and
-            all(p and not p.startswith(".") and p.upper() not in {"INPUTS", "CASE_BANK", "CASEBANK"} for p in parts) and
+    if len(parts) == 1:
+        where = parts[0].endswith(".lean")                        # a workspace-root research module
+    elif parts[0] in ("COMMISSIONS", "RECOVERIES"):
+        where = len(parts) >= 3 and bool(COMMISSION_DIR.fullmatch(parts[1]))
+    else:
+        where = bool(EXP_ROOT_DIRS.fullmatch(parts[0]))
+    return (where and
+            all(p and not p.startswith(".") and p.upper() not in {"INPUTS", "CASE_BANK", "CASEBANK", "LEDGER"} for p in parts) and
             # .py: commission check scripts, readable by the archivist for instrument recovery (Owner ruling, CE-02)
             (rel.endswith((".lean", ".py")) or parts[-1] in {"README.md", "REVIEW.md", "CRITIC.md",
                                                     "SOURCE_BOUND_VERIFICATION.json", "FOUNDATION_LOCK.md"}))
@@ -785,16 +796,19 @@ def allowed_experimental_file(rel):
 def experimental_path(path):
     rel = _clean(path)
     if not allowed_experimental_file(rel):
-        raise C.GatewayError("experimental source access is limited to commission or recovery Lean, Python, review, brief and verification files")
+        raise C.GatewayError("experimental source access is limited to research Lean and Python (COMMISSIONS/, "
+                             "RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), and commission "
+                             "review, brief and verification files")
     return rel
 
 
 def experimental_source_list(path, source, limit):
     rel = _clean(path).rstrip("/")
-    if rel and rel.split("/")[0] not in {"COMMISSIONS", "RECOVERIES"}:
-        raise C.GatewayError("experimental source trees are under COMMISSIONS/ or RECOVERIES/")
+    if rel and not EXP_ROOT_DIRS.fullmatch(rel.split("/")[0]):
+        raise C.GatewayError("experimental source trees: COMMISSIONS/, RECOVERIES/, Research/, Critic*/, Formal*/, "
+                             "Lab*/ (or no path, for everything readable at the commit)")
     commit, _, git = pinned_git(source, rel, link_kind="tree")
-    entries = git("ls-tree", "-rz", commit, "--", *([rel] if rel else ["COMMISSIONS", "RECOVERIES"]))
+    entries = git("ls-tree", "-rz", commit, *(["--", rel] if rel else []))
     names = []
     for entry in entries.split(b"\0"):
         if entry.startswith((b"100644 blob ", b"100755 blob ")):
@@ -909,8 +923,8 @@ def pinned_lean_inputs(rel, source):
                 return A.read_member(z, path)
     else:
         commit, url, git = pinned_git(source, rel)
-        tree = git("ls-tree", "-rz", "--name-only", commit, "--", "COMMISSIONS", "RECOVERIES")
-        paths = {p.decode() for p in tree.split(b"\0") if p.endswith(b".lean")}
+        tree = git("ls-tree", "-rz", "--name-only", commit)
+        paths = {p.decode() for p in tree.split(b"\0") if p.endswith(b".lean") and allowed_experimental_file(p.decode())}
         def read(path):
             experimental_path(path)
             return pinned_blob(git, commit, path, url.removesuffix(rel) + path)

@@ -52,6 +52,7 @@ Steps, and what triggers each:
 | 65 | research memory | `CascadeServer/research` |
 | 66 | library | `CascadeServer/library` |
 | 67 | lessons | `Lessons/`, `CascadeServer/lessons`; also after an adoption, since lessons are checked against the active release |
+| 68 | digestion pilot memory (second research-service instance, branch pilot/digest-1) | `CascadeServer/research`, when the pilot runs |
 | 70 | backups | `70-backups.sh`, backup layout |
 
 When unsure, `git diff --stat LIVE..NEW` against `/etc/cascade/DEPLOYED_COMMIT` (from `ops_health` or the deploy log) and read each step's header. Run 65 before 60 when the gateway depends on a new memory endpoint.
