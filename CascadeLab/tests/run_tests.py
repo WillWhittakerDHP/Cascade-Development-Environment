@@ -777,17 +777,91 @@ class Casebooks(unittest.TestCase):
         whole = self.F.find(self.wd, None, "C-1", "p", "whole bank", limit=3, nonce="w1")   # whole bank, at random
         self.assertEqual((whole["mode"], len(whole["results"])), ("random", 3))
         with self.assertRaises(SystemExit):
-            self.F.find(self.wd, "synthetic", "C-1", "p", "offset needs a random reading", offset=3)
+            self.F.find(self.wd, None, "C-1", "p", "offset belongs to surveys", offset=3)
 
-    def test_paging_one_random_order_covers_the_bank_without_overlap(self):
-        seen, off = [], 0
+    def test_survey_positions_never_shift_while_the_bank_changes(self):
+        from cascadelab.bank import surveys as SV
+        SV.start(self.wd, "survey-one", "lead", "conversation")
+        start_families = {c["family"] for c in self.coll()["cases"]}
+        seen, after_hold, held, off, k = [], [], set(), 0, 0
         while off is not None:
-            r = self.F.find(self.wd, None, "C-1", f"reader-{off}", "survey", limit=7, nonce="survey-1", offset=off)
-            seen += [x["family"] for x in r["results"]]
-            off = r["next_offset"]
-        allf = {c["family"] for c in self.coll()["cases"]}
-        self.assertEqual(len(seen), len(set(seen)))                          # no family twice
-        self.assertEqual(set(seen), allf)                                    # every family once
+            r = self.F.find(self.wd, None, "C-1", f"reader-{k}", "survey", limit=4, survey="survey-one", offset=off)
+            seen += sorted({x["family"] for x in r["results"]})
+            if held:
+                after_hold += [x["family"] for x in r["results"]]
+            off, k = r["next_offset"], k + 1
+            if k == 2:                                  # authoring proceeds alongside the survey
+                for i in range(5):
+                    self.L.add(self.wd, {"original": f"Added during survey {i}. Q?"}, "author")
+            if k == 3:                                  # an examination holds some families
+                held = set(self.L.draw(self.wd, "hold-00001", 3, "lead", "C-H", "examination")["provenance"]["families"])
+        self.assertEqual(len(seen), len(set(seen)))                       # nothing read twice
+        self.assertFalse(set(after_hold) & held)                          # once held, deferred: never shown
+        st = SV.status(self.wd, "survey-one")
+        self.assertEqual(st["added_since"], 5)
+        bank.close_batch(self.wd, "hold-00001", "completed", "lead")      # released: remaining picks them up
+        r = self.F.find(self.wd, None, "C-1", "mop-up", "survey", limit=25, survey="survey-one", remaining=True)
+        seen += sorted({x["family"] for x in r["results"]})
+        self.assertEqual(set(seen), start_families)                       # every starting family, exactly once
+        self.assertEqual(len(seen), len(set(seen)))
+        ext = SV.extend(self.wd, "survey-one", "lead", "conversation")
+        self.assertEqual((ext["appended"], ext["first_new_offset"]), (5, len(start_families)))
+        r = self.F.find(self.wd, None, "C-1", "late", "survey", limit=25, survey="survey-one", offset=len(start_families))
+        self.assertEqual(len({x["family"] for x in r["results"]}), 5)    # the additions, at the end
+        self.assertEqual(SV.status(self.wd, "survey-one")["uncovered"], 0)
+
+    def test_survey_shows_every_variant(self):
+        from cascadelab.bank import surveys as SV
+        SV.start(self.wd, "survey-two", "lead", "conversation", casebook="measurement")
+        r = self.F.find(self.wd, None, "C-1", "p", "variants", limit=25, survey="survey-two", read=True)
+        by = {}
+        for x in r["results"]:
+            by.setdefault(x["family"], []).append(x["case_id"])
+        coll = self.coll()["cases"]
+        for f, ids in by.items():
+            self.assertEqual(sorted(ids), sorted(c["id"] for c in coll if c["family"] == f))
+        self.assertEqual(set(by), set(self.members))
+        one = self.F.find(self.wd, None, "C-1", "q", "one each", limit=3, casebook="measurement", nonce="v1")
+        self.assertTrue(all(x["family_variants"] == 2 for x in one["results"]))   # the count says there is more
+
+    def test_invalid_placement_creates_nothing_and_a_retry_never_duplicates(self):
+        n0 = len(self.coll()["cases"])
+        with self.assertRaises(SystemExit):
+            self.L.add(self.wd, {"original": "Two gauges. Q?"}, "a", casebooks={"measurement": "n" * 2000},
+                       request_id="add-req-0001")
+        self.assertEqual(len(self.coll()["cases"]), n0)                  # refused before anything was saved
+        real = self.CB.assign
+        calls = {"n": 0}
+
+        def flaky(*a, **k):                                              # the placement step fails once
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise SystemExit("simulated interruption")
+            return real(*a, **k)
+        self.CB.assign = flaky
+        try:
+            with self.assertRaises(SystemExit):
+                self.L.add(self.wd, {"original": "Two gauges. Q?"}, "a", casebooks={"measurement": "why"},
+                           request_id="add-req-0002")
+            again = self.L.add(self.wd, {"original": "Two gauges. Q?"}, "a", casebooks={"measurement": "why"},
+                               request_id="add-req-0002")
+        finally:
+            self.CB.assign = real
+        self.assertEqual(len(self.coll()["cases"]), n0 + 1)              # one case, not two
+        self.assertTrue(again["completed_earlier_attempt"])
+        self.assertIn(again["family"], self.CB.members(self.wd, "measurement")[0])
+        opens = [e for e in self.events("open_case") if e["case_id"] == again["id"]]
+        self.assertEqual(len(opens), 1)                                  # one authoring record
+
+    def test_stratification_skips_values_the_selection_would_exclude(self):
+        for i in range(4):                                               # a domain made only of authored cases
+            self.L.add(self.wd, {"original": f"Metrology {i}. Q?", "domains": ["metrology"]}, "lead",
+                       commission="C-A", claim_record="2026-12-08-x-claim")
+        for k in range(4):                                               # (each draw spends 3 of ~20 families)
+            d = self.L.draw(self.wd, f"strat-{k:04d}", 3, f"critic-{k}", "C-B", "examine",
+                            claim_record="2026-12-08-x-claim")
+            self.assertNotIn("metrology", json.dumps(d["provenance"]["strategy"]))
+        self.assertEqual([e for e in self.events("select") if e.get("exit") != 0], [])   # no refused selections
 
     def test_notes_never_reach_a_reader_packet(self):
         d = self.L.draw(self.wd, "cb-draw-0003", 3, "lead", "C-1", "packet", casebook="measurement")

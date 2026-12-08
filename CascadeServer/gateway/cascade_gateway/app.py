@@ -427,15 +427,17 @@ async def op_bank_amend(request_id: str, note: str, commission: str, participant
 
 async def op_bank_find(topic: str | None = None, commission: str | None = None, participant_id: str | None = None,
                        purpose: str | None = None, limit: int = 10, casebook: str | None = None, read: bool = False,
-                       request_id: str | None = None, nonce: str | None = None, offset: int = 0):
+                       request_id: str | None = None, survey: str | None = None, offset: int = 0,
+                       remaining: bool = False, variants: bool = False):
     if not purpose:
         raise C.GatewayError("purpose: required (why you are looking, in a line)")
     b = await bank_bound(commission, participant_id, "bank_find")
     com, part = labels(b)
     body = {"topic": topic, "commission": com, "participant_id": part, "purpose": purpose, "limit": limit}
-    if casebook or read or nonce or offset or not (topic or "").strip():
+    if casebook or read or survey or offset or remaining or variants or not (topic or "").strip():
         body.update(casebook=casebook, read=bool(read), request_id=rid(request_id, "read"), offset=offset,
-                    **({"nonce": nonce} if nonce else {}))
+                    remaining=bool(remaining), variants=bool(variants), random=not (topic or "").strip(),
+                    **({"survey": survey} if survey else {}))
     res = await bank_call("/find", body)
     if not b["commission"]:
         res["excluded_from"] = INFORMAL_READING
@@ -444,6 +446,16 @@ async def op_bank_find(topic: str | None = None, commission: str | None = None, 
 
 async def op_bank_catalogue():
     return await bank_call("/catalogue", {})
+
+
+async def op_bank_survey(action: str, survey: str, casebook: str | None = None, commission: str | None = None,
+                         participant_id: str | None = None):
+    if action == "status":
+        return await bank_call("/survey", {"action": "status", "survey": survey})
+    b = await bank_bound(commission, participant_id, "bank_survey")
+    com, part = labels(b)
+    return await bank_call("/survey", {"action": action, "survey": survey, "commission": com, "participant_id": part,
+                                       **({"casebook": casebook} if casebook else {})})
 
 
 async def op_bank_casebook(action: str, casebook: str, commission: str | None = None,
@@ -740,6 +752,18 @@ async def bank_catalogue() -> dict:
 
 
 @mcp.tool()
+async def bank_survey(action: str, survey: str, casebook: str | None = None, commission: str | None = None,
+                      participant_id: str | None = None) -> dict:
+    """Systematic reading of the whole bank or one casebook, for curators sharing the reading out. `action`:
+    `start` fixes the survey's families in one order (`casebook` limits it to that casebook); positions never move.
+    Read them with bank_find(survey=…, offset=…) or bank_find(survey=…, remaining=true).
+    `extend` appends families added since the survey began, at the end, so assignments already made don't shift.
+    `status` reports how many positions have been read, which remain, and whether families were added since.
+    Families held in an examination are deferred when read, and come back through `remaining` once released."""
+    return await op_bank_survey(action, survey, casebook, commission, participant_id)
+
+
+@mcp.tool()
 async def bank_casebook(action: str, casebook: str, commission: str | None = None, participant_id: str | None = None,
                         title: str | None = None, description: str | None = None, sketches: list[str] | None = None,
                         members: list[dict] | None = None, families: list[str] | None = None,
@@ -760,20 +784,23 @@ async def bank_casebook(action: str, casebook: str, commission: str | None = Non
 @mcp.tool()
 async def bank_find(topic: str | None = None, commission: str | None = None, participant_id: str | None = None,
                     purpose: str | None = None, limit: int = 10, casebook: str | None = None, read: bool = False,
-                    request_id: str | None = None, nonce: str | None = None, offset: int = 0) -> dict:
+                    request_id: str | None = None, survey: str | None = None, offset: int = 0,
+                    remaining: bool = False, variants: bool = False) -> dict:
     """Cases to think with. Reading here is not an examination and spends nothing for anyone else.
     No `topic`: a few cases chosen at random, one per family, from `casebook` (bank_catalogue lists them) or from the
-    whole bank. To read systematically, give a `nonce` (any id) and page with `offset` (the result's `next_offset`):
-    everyone using the same nonce pages one fixed order, so readers can share out a casebook or the whole bank.
-    `topic`: words to match in case text, labels and casebook notes (within `casebook` if given).
+    whole bank (the same `request_id` repeats the same selection). `topic`: words to match in case text, labels and
+    casebook notes (within `casebook` if given). `variants=true`: every current variant of each family shown (a
+    family's variants can differ in what they offer; results always say how many a family has).
+    `survey` (from bank_survey): read the survey's fixed positions `offset`.. (`next_offset` continues), or with
+    `remaining=true` its next unread ones; every variant is shown, and families held in an examination are deferred.
     `read=true` returns each case's text with its line; otherwise read one with bank_open. Results show which
     casebooks a case belongs to and the curators' notes on why. `purpose`: why you are looking, up to 300
     characters; `limit`: 1-25 (default 10).
     Exposure: the reading is recorded, and each family shown is excluded from evaluation draws by you under this
     commission only, so you cannot later count it as unseen evidence; informal reading (no commission) excludes
     nothing. Families held in an open draw or reserved are never shown."""
-    return await op_bank_find(topic, commission, participant_id, purpose, limit, casebook, read, request_id, nonce,
-                              offset)
+    return await op_bank_find(topic, commission, participant_id, purpose, limit, casebook, read, request_id, survey,
+                              offset, remaining, variants)
 
 
 @mcp.tool()
@@ -1456,7 +1483,7 @@ def document_request_ids(server):
 document_request_ids(mcp)
 
 # Commission parameters: stated once per tool, by class (design #79 step 3, and the Owner's informal-work rule).
-COMMISSION_OPTIONAL = {"workspace_create", "file_write", "file_edit", "workspace_sync", "workspace_retire", "bank_open", "bank_find", "bank_casebook",
+COMMISSION_OPTIONAL = {"workspace_create", "file_write", "file_edit", "workspace_sync", "workspace_retire", "bank_open", "bank_find", "bank_casebook", "bank_survey",
                        "bank_note", "bank_add", "bank_flag", "research_record", "research_record_batch", "research_relate", "research_maintain",
                        "research_settle", "library_register"}
 COMMISSION_REQUIRED = {"workspace_publish", "bank_draw", "bank_seal", "bank_answers", "bank_unseal", "bank_amend",
@@ -1507,6 +1534,7 @@ REST = {
     "bank_find": (op_bank_find, True), "bank_seal": (op_bank_seal, True), "bank_answers": (op_bank_answers, True),
     "bank_unseal": (op_bank_unseal, True), "bank_amend": (op_bank_amend, True),
     "bank_catalogue": (op_bank_catalogue, True), "bank_casebook": (op_bank_casebook, True),
+    "bank_survey": (op_bank_survey, True),
     "research_on": (research_on, True), "research_search": (research_search, True), "research_get": (research_get, True),
     "research_history": (research_history, True), "research_view": (research_view, True),
     "research_log": (research_log, True), "research_grounds": (research_grounds, True),

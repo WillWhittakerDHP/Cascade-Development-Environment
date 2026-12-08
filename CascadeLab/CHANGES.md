@@ -21,9 +21,23 @@
   memberships and notes. Exposure is unchanged: a reading excludes the family only from evaluation draws by that
   participant under that commission. Topic-search ties are ordered by a hash of the asker and topic, so different
   investigators don't all see the same first cases.
-- **Systematic reading.** With no topic and no casebook, a random reading comes from the whole bank. A `nonce` fixes
-  one random order shared by everyone who uses it, and `offset` pages through it (`next_offset`), so readers can share
-  out a casebook or the whole bank, each family seen once.
+- **Random reading from the whole bank** as well as a casebook (no topic, no casebook). The request id seeds it, so a
+  retry shows the same cases. `variants=True` shows every current variant of each family; results always say how many
+  variants a family has, since one variant need not show what the family offers.
+- **Surveys** (`cascadelab/bank/surveys.py`): systematic reading while the bank changes. `start` fixes the scope's
+  families (the whole bank or a casebook) in a hash order, as an immutable snapshot named in a `survey` ledger event;
+  positions never move. A survey reading shows the families at fixed positions with all their variants; a family held
+  in an open draw or reserved is deferred (only its position is reported) and returns through `remaining` once
+  released. `extend` appends families added since, at the end, so assignments already made don't shift. Coverage is
+  computed from the ledger. (Replaces an earlier draft of this release that paged a recomputed population by offset,
+  which could skip or repeat families when cases were added or held mid-survey; review of PR #292.)
+- **Repairs from the review of PR #292.** Casebook placement is validated completely before a case is saved
+  (`casebooks.check_placement`), and `living.add(request_id=…)` finds a case an interrupted earlier attempt created
+  (from its `add_case` event, or from the recovery of an interrupted one) and only completes what is missing, so a
+  request never creates two cases; the service forgets a request that was refused before the ledger moved, so it can
+  be corrected and retried under the same id. `rule_template` applies the claim-origin exclusions `select` applies,
+  so stratification never builds a slot on families the selection will refuse (before, on a fresh synthetic bank, 7
+  of 10 first draws naming an authored claim record failed and left a refused selection in the ledger).
 - **Authoring records its origin** (`living.add`). The authoring commission is the real one (it was always
   `case-authoring`), so a case's author is kept from drawing it as evaluation in that commission; `developed_for` and
   `claim_record` are kept in the ledger (never in the case). `select` excludes families authored for the draw's

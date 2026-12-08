@@ -164,6 +164,48 @@ class Casebooks(unittest.TestCase):
                                      "commission": "conversation", "participant_id": "curator"})["replayed"], True)
 
 
+class Repairs(unittest.TestCase):
+    """PR #292 review: placement validated before creation; a refused request can be corrected under its id;
+    surveys through the service."""
+
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        self.root = Path(self.td.name)
+        self.S = load_service(self.root)
+        self.S.W.init_synthetic(self.S.WD, n_cases=20)
+        self.S.casebook({"request_id": "cbk-define-02", "action": "define", "casebook": "measurement",
+                         "title": "Measurement", "description": "Readings.", "commission": "conversation",
+                         "participant_id": "curator"})
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def cases(self):
+        return json.loads((self.S.WD / "working" / "collection.json").read_text())["cases"]
+
+    def test_bad_note_then_corrected_retry_makes_one_case(self):
+        S, n0 = self.S, len(self.cases())
+        body = {"request_id": "add-req-00009", "case": {"original": "Two gauges. Q?"}, "participant_id": "a",
+                "commission": "conversation", "casebooks": {"measurement": "n" * 2000}}
+        with self.assertRaises((S.Bad, SystemExit)):
+            S.add(body)
+        self.assertEqual(len(self.cases()), n0)
+        body["casebooks"] = {"measurement": "two gauges, one question"}
+        r = S.add(body)
+        self.assertEqual(len(self.cases()), n0 + 1)
+        self.assertEqual(S.add(body)["id"], r["id"])                       # and a repeat replays it
+        self.assertEqual(len(self.cases()), n0 + 1)
+
+    def test_survey_through_the_service(self):
+        S = self.S
+        S.survey({"action": "start", "survey": "svc-survey", "commission": "conversation", "participant_id": "lead"})
+        r = S.find({"survey": "svc-survey", "offset": 0, "limit": 5, "commission": "C", "participant_id": "p",
+                    "purpose": "survey"})
+        self.assertEqual((r["mode"], r["next_offset"]), ("survey", 5))
+        st = S.survey({"action": "status", "survey": "svc-survey"})
+        self.assertEqual(st["covered"], 5)
+
+
 class Gateway(unittest.TestCase):
     """Static: every new bank operation has an MCP tool and a REST operation; bank_open requires commission."""
 
@@ -187,7 +229,7 @@ class Gateway(unittest.TestCase):
 
     def test_tools_and_rest(self):
         for n in ("bank_seal", "bank_answers", "bank_unseal", "bank_amend", "bank_find", "bank_catalogue",
-                  "bank_casebook"):
+                  "bank_casebook", "bank_survey"):
             self.tool(n)
             self.assertIn(n, self.rest)
             self.assertTrue(ast.get_docstring(self.funcs[n]))
@@ -204,7 +246,7 @@ class Gateway(unittest.TestCase):
         # every new op goes through bank_call, which requires the `bank` permission
         src = APP.read_text()
         for n in ("op_bank_seal", "op_bank_answers", "op_bank_unseal", "op_bank_amend", "op_bank_find",
-                  "op_bank_catalogue", "op_bank_casebook"):
+                  "op_bank_catalogue", "op_bank_casebook", "op_bank_survey"):
             body = ast.get_source_segment(src, self.funcs[n])
             self.assertIn("bank_call(", body, n)
         self.assertIn('C.require(me(), "bank")', ast.get_source_segment(src, self.funcs["bank_call"]))

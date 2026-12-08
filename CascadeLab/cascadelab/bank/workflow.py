@@ -1215,7 +1215,7 @@ def migrate(wd):
 # ------------------------------------------------------------------------------- prereg helper
 
 def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=(), participant_id=None, commission=None,
-                  population=None):
+                  population=None, claim_record=None):
     """A metadata-only stratified rule: `families` slots, each restricted to one distinct value of `label`
     (default: domains), chosen deterministically from the seed among values with eligible families.  Reads only
     the sampler `index` (no descriptions).  Eligibility = research use, current version, family not excluded by
@@ -1223,7 +1223,11 @@ def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=(),
     with _session(wd) as (wd, L):
         r = _require_ok(_run_sampler(wd, "index"), "index")
         rows = json.loads(r["stdout"])["index"]
-        excl = excluded_for(state(L), participant_id, commission) | collection_batch_families(_coll(wd)) | set(exclude_more)
+        s = state(L)
+        # the same exclusions `select` will apply (1.13.0: including claim-origin ones), so no slot is built on
+        # families the selection will then refuse
+        excl = (excluded_for(s, participant_id, commission) | collection_batch_families(_coll(wd)) | set(exclude_more)
+                | authored_for(s, claim_record, participant_id, commission))
     elig = [x for x in rows if x.get("use", "research") == "research" and not x.get("superseded_by")
             and x.get("family") and x["family"] not in excl and not x.get("reserved")
             and (population is None or x["family"] in population)]

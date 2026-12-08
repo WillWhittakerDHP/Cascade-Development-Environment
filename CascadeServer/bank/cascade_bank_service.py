@@ -39,10 +39,10 @@ try:                                    # CascadeLab 1.2.0: sealed claims and th
     from cascadelab.bank import sealed as SE, shelf as SH  # noqa: E402
 except ImportError:                     # an older Lab behind this service: those endpoints refuse
     SE = SH = None
-try:                                    # CascadeLab 1.13.0: casebooks
-    from cascadelab.bank import casebooks as CB  # noqa: E402
+try:                                    # CascadeLab 1.13.0: casebooks and surveys
+    from cascadelab.bank import casebooks as CB, surveys as SV  # noqa: E402
 except ImportError:
-    CB = None
+    CB = SV = None
 CASEBOOK_RE = re.compile(r"^[a-z][a-z0-9-]{1,47}$")
 
 LOCK = threading.Lock()
@@ -137,10 +137,19 @@ def idempotent(op, rid, params, fn):
         raise Conflict("request_id already used with different parameters; use a new id")
     if rec and rec.get("stage") == "complete":
         return dict(rec["result"], replayed=True)
-    if not rec:
+    fresh = not rec
+    if fresh:
         rec = {"request_id": rid, "op": op, "fingerprint": fp, "params": params, "accepted_at": now(), "stage": "accepted"}
         atomic(rf, rec)
-    result = fn()
+    head0 = W.head(W._ledger(WD))
+    try:
+        result = fn()
+    except BaseException:
+        # Refused before anything happened (the ledger did not move): forget the request, so the caller can correct
+        # it and retry under the same id. If anything was written, keep the record: a retry must resume, not redo.
+        if fresh and W.head(W._ledger(WD)) == head0:
+            rf.unlink(missing_ok=True)
+        raise
     rec.update(stage="complete", completed_at=now(), result=result)
     atomic(rf, rec)
     return dict(result, replayed=False)
@@ -191,7 +200,7 @@ def add(body):
         raise Bad("claim_record: expected a research record id")
     return idempotent("add", body.get("request_id", ""), {"case": case, "participant_id": part, "commission": com,
                                                           **extra},
-                      lambda: LV.add(WD, case, part, com, **extra))
+                      lambda: LV.add(WD, case, part, com, request_id=body.get("request_id"), **extra))
 
 
 def open_(body):
@@ -271,30 +280,56 @@ def find(body):
     cbk = body.get("casebook")
     if cbk is not None and (CB is None or not isinstance(cbk, str) or not CASEBOOK_RE.match(cbk)):
         raise Bad(f"casebook: a casebook ID from bank_catalogue (got {cbk!r:.100})")
+    survey = body.get("survey")
+    if survey is not None and (SV is None or not isinstance(survey, str) or not SV.SURVEY_RE.match(survey)):
+        raise Bad(f"survey: a survey ID from bank_survey (got {survey!r:.100})")
     raw_topic = body.get("topic")
     if isinstance(raw_topic, str) and raw_topic.strip():
         topic = text(body, "topic", 300)
-    elif cbk is None and not body.get("read") and not body.get("nonce"):
+    elif cbk is None and survey is None and not body.get("read") and not body.get("nonce") \
+            and not body.get("random"):
         topic = text(body, "topic", 300)            # the 1.2.0 search: a topic is required
     else:
-        topic = None                                # a random reading, from a casebook or the whole bank
+        topic = None                                # a random or survey reading
     com, part = name(body, "commission"), name(body, "participant_id")
     pur = text(body, "purpose", 300)
     lim = body.get("limit", 10)
     if not isinstance(lim, int) or isinstance(lim, bool) or not 1 <= lim <= SH.MAX_RESULTS:
         raise Bad(f"limit: an integer 1-{SH.MAX_RESULTS} (got {lim!r:.40})")
-    read = body.get("read", False)
-    if not isinstance(read, bool):
-        raise Bad("read: true or false")
+    flags = {}
+    for k in ("read", "remaining", "variants"):
+        v = body.get(k, False)
+        if not isinstance(v, bool):
+            raise Bad(f"{k}: true or false")
+        flags[k] = v
     off = body.get("offset", 0)
     if not isinstance(off, int) or isinstance(off, bool) or off < 0:
         raise Bad(f"offset: an integer 0 or more (got {off!r:.40})")
-    if cbk is None and not read and topic is not None and not off:     # the 1.2.0 call, unchanged
-        return SH.find(WD, topic, com, part, pur, lim)
+    if cbk is None and survey is None and topic is not None and not any(flags.values()) and not off:
+        return SH.find(WD, topic, com, part, pur, lim)                  # the 1.2.0 call, unchanged
     nonce = body.get("nonce") or body.get("request_id")
     if nonce is not None and not (isinstance(nonce, str) and ID_RE.match(nonce)):
         raise Bad("nonce: 6-64 characters of [A-Za-z0-9._-], starting with a letter")
-    return SH.find(WD, topic, com, part, pur, lim, casebook=cbk, read=read, nonce=nonce, offset=off)
+    return SH.find(WD, topic, com, part, pur, lim, casebook=cbk, nonce=nonce, survey=survey, offset=off, **flags)
+
+
+def survey(body):
+    if SV is None:
+        raise Bad("survey: this bank runs a CascadeLab without surveys (needs 1.13.0)")
+    action, sid = body.get("action"), body.get("survey")
+    if action not in ("start", "extend", "status"):
+        raise Bad(f"action: one of start, extend, status (got {action!r:.40})")
+    if not isinstance(sid, str) or not SV.SURVEY_RE.match(sid):
+        raise Bad("survey: an ID of 3-48 characters: lowercase letters, digits and '-', starting with a letter")
+    if action == "status":
+        return SV.status(WD, sid)
+    com, part = name(body, "commission"), name(body, "participant_id")
+    cbk = body.get("casebook")
+    if cbk is not None and (not isinstance(cbk, str) or not CASEBOOK_RE.match(cbk)):
+        raise Bad(f"casebook: a casebook ID from bank_catalogue (got {cbk!r:.100})")
+    if action == "start":
+        return SV.start(WD, sid, part, com, cbk)
+    return SV.extend(WD, sid, part, com)
 
 
 # ----------------------------------------------------------------- 1.13.0: casebooks
@@ -467,7 +502,7 @@ class Handler(BaseHTTPRequestHandler):
                   "/checkpoint": lambda: {"head": W.head(W._ledger(WD))},
                   "/seal": lambda: seal(b), "/answers": lambda: answers(b), "/unseal": lambda: unseal(b),
                   "/amend": lambda: amend(b), "/find": lambda: find(b),
-                  "/catalogue": lambda: catalogue(b), "/casebook": lambda: casebook(b)}
+                  "/catalogue": lambda: catalogue(b), "/casebook": lambda: casebook(b), "/survey": lambda: survey(b)}
         if self.path in routes:
             return self.handle_one(routes[self.path])
         self.reply(404, {"ok": False, "error": "not found"})

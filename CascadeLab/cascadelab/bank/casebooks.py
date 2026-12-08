@@ -152,6 +152,28 @@ def _families(wd):
     return out, {c["id"]: c.get("family") for c in d["cases"]}
 
 
+def check_note(note):
+    """A member note, validated (None if absent). Shared by assign and by bank_add's placement pre-check."""
+    return _text(note, "members[].note", LIMITS["note"], required=False)
+
+
+def check_placement(wd, casebooks):
+    """Validate a bank_add placement completely before anything is saved: {casebook: note or None}."""
+    if isinstance(casebooks, list):
+        casebooks = {c: None for c in casebooks}
+    if not isinstance(casebooks, dict) or not casebooks or not all(isinstance(k, str) for k in casebooks):
+        raise SystemExit('casebooks: a list of casebook IDs, or {"<casebook>": "<why it belongs>"}')
+    known = current(wd)[0]["casebooks"]
+    out = {}
+    for k, note in casebooks.items():
+        if k not in known:
+            raise SystemExit(f"casebooks: no casebook {k!r} (bank_catalogue lists them)")
+        if note is not None and not isinstance(note, str):
+            raise SystemExit(f"casebooks: the note for {k!r} must be text")
+        out[k] = check_note(note) if note else None
+    return out
+
+
 def assign(wd, casebook, entries, participant_id, commission):
     """Add families (or the families of case IDs) to a casebook, each with an optional note. A family already in
     the casebook gets its note replaced when a new one is given."""
@@ -171,7 +193,7 @@ def assign(wd, casebook, entries, participant_id, commission):
             f = x.get("family") or case_family.get(x.get("case_id"))
             if not f or f not in fams:
                 raise SystemExit(f"members[]: no family for {x.get('family') or x.get('case_id')!r}")
-            note = _text(x.get("note"), "members[].note", LIMITS["note"], required=False)
+            note = check_note(x.get("note"))
             m = cb["members"].get(f)
             if m is None:
                 cb["members"][f] = {"by": participant_id, "at": W.now(), **({"note": note} if note else {})}
@@ -242,7 +264,8 @@ def catalogue(wd):
                     "draw": "bank_draw(casebook=ID, ...): independent families from that casebook, for an examination "
                             "of a claim; with no casebook, from the whole bank.",
                     "grow": "bank_add (a new case; it may name casebooks), bank_casebook (define a casebook, or "
-                            "add or remove members with a note on why each belongs)."},
+                            "add or remove members with a note on why each belongs), bank_survey (read a casebook "
+                            "or the whole bank systematically, sharing it out among readers)."},
             "exposure": "Reading this catalogue is not exposure. Reading cases (bank_find, bank_open) excludes "
                         "those families only from evaluation draws by you under your commission; informal "
                         "reading excludes nothing. Draws are what spend families."}
