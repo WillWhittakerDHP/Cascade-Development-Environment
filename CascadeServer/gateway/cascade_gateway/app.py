@@ -1087,9 +1087,14 @@ async def research_record(kind: str, title: str, claim: str, origin: str, commis
 async def research_record_batch(records: list[dict], dry_run: bool = True, commission: str | None = None,
                                 participant_id: str | None = None, context: str | None = None,
                                 request_id: str | None = None, expected_head: str | None = None) -> dict:
-    """Validate up to 50 new research records together. Each item uses research_record content fields.
-    Preview returns proposed ids without writing. Set dry_run=false and supply a stable request_id to
-    register the whole batch in one commit and push. Pass the preview head as expected_head to detect concurrent writes. Relations may name existing or same-batch ids."""
+    """Register up to 50 new research records together. Each item uses research_record content fields, plus an
+    optional `request_id` of its own (otherwise one is derived from its content). Preview (dry_run, the default)
+    writes nothing and returns the proposed ids and each item's outcome. With dry_run=false and a stable request_id,
+    every item that can be written goes in one commit and push, and each item reports its outcome: written,
+    already_written (committed before: never resend it), or refused with the reason; a refused item doesn't block
+    the others. Pass the preview's head as expected_head: if others wrote meanwhile, items are written on top, and
+    an item relating to a record that changed meanwhile is refused as a conflict, naming it. Relations may name
+    existing or same-batch ids."""
     if not dry_run and not request_id:
         raise C.GatewayError("provide a stable request_id to commit a batch")
     return await R.call(me(), "/batch", {"records": records, "dry_run": dry_run, "commission": commission,

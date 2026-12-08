@@ -1854,26 +1854,6 @@ CREATE_FIELDS = {"kind", "title", "claim", "origin", "grade", "version", "books"
                  "lean", "bridge", "author", "slug", "date", "historical"}
 
 
-def plan_batch(items, who):
-    if not isinstance(items, list) or not 1 <= len(items) <= 50:
-        raise Bad("records must contain 1 to 50 new records")
-    recs, errors = load_all()
-    added = []
-    for index, item in enumerate(items, 1):
-        if not isinstance(item, dict) or item.keys() - CREATE_FIELDS:
-            raise Bad(f"record {index}: expected creation fields only")
-        try:
-            rid, fm, body = new_record(item, who, recs)
-        except (TypeError, ValueError, AttributeError, Bad) as exc:
-            raise Bad(f"record {index}: {exc}") from exc
-        recs[rid] = {"fm": fm, "body": body, "file": f"{RECS}/{rid}.md"}
-        added.append(rid)
-    problems = validate_all(recs, errors)
-    if problems:
-        raise Bad("invalid record batch: " + "; ".join(problems[:10]))
-    return recs, added
-
-
 def overlap_candidates(recs, added):
     """Shortlist records to read. Shared vocabulary or a declaration is not mathematical equivalence."""
     index = {}
@@ -1900,14 +1880,118 @@ def overlap_candidates(recs, added):
     return candidates
 
 
+ITEMS = "research/batches/items"
+
+
+def _item_receipt_path(who, irid):
+    return f"{ITEMS}/{hashlib.sha256(f'{who}\n{irid}'.encode()).hexdigest()[:40]}.json"
+
+
+def changed_since(base):
+    """Record ids whose files changed (or vanished) between `base` and HEAD: what a batch previewed at `base` may
+    have read before another writer moved the memory."""
+    if not isinstance(base, str) or not re.fullmatch(r"[0-9a-f]{7,40}", base) or \
+            git("cat-file", "-e", f"{base}^{{commit}}", check=False).returncode:
+        raise Bad("expected_head: not a commit of this memory (pass the head the preview returned)")
+    if git("merge-base", "--is-ancestor", base, "HEAD", check=False).returncode:
+        raise Bad("expected_head: not an earlier state of this memory; preview again")
+    out = git("diff", "--name-only", base, "HEAD", "--", RECS).stdout.split()
+    return {Path(x).stem for x in out if x.endswith(".md")}
+
+
+def _relation_targets(item):
+    return {v for r in item.get("relations") or [] if isinstance(r, dict)
+            for k, v in r.items() if k not in REL_META and isinstance(v, str)}
+
+
+def plan_items(items, who, base=None, commit_ok=False):
+    """Per-item plan for a batch (#264). Each item has a request identity (its own `request_id`, or one derived
+    from its content) and an outcome: written (would_write in a preview), already_written (that identity was
+    committed before, with the same content), or refused with the reason. An item is refused, and the rest go on,
+    when it is invalid, when its identity was used for different content, when it relates to a record that changed
+    since `base` (the head its author previewed), or when it relates to a refused item of the same batch."""
+    if not isinstance(items, list) or not 1 <= len(items) <= 50:
+        raise Bad("records must contain 1 to 50 new records")
+    recs, errors = load_all()
+    changed = changed_since(base) if base and base != head() else set()
+    outcomes, pending, seen = [], [], {}
+    for index, raw in enumerate(items, 1):
+        o = {"index": index}
+        outcomes.append(o)
+        if not isinstance(raw, dict):
+            o.update(outcome="refused", reason="expected an object with research_record fields"); continue
+        item = dict(raw)
+        irid = item.pop("request_id", None)
+        fp = hashlib.sha256(canon({"principal": who, **item}).encode()).hexdigest()
+        if irid is None:
+            irid = "item-" + fp[:32]
+        o["request_id"] = irid
+        if not isinstance(irid, str) or not REQ_RE.match(irid):
+            o.update(outcome="refused", reason="request_id: 6-64 characters of [A-Za-z0-9._-], starting with a letter")
+            continue
+        if item.keys() - CREATE_FIELDS:
+            o.update(outcome="refused", reason=f"unknown fields {sorted(item.keys() - CREATE_FIELDS)}"); continue
+        if irid in seen:
+            o.update(outcome="refused", reason=f"request_id repeats item {seen[irid]} of this batch"); continue
+        seen[irid] = index
+        rp = REPO / _item_receipt_path(who, irid)
+        if rp.is_file():
+            prior = json.loads(rp.read_text())
+            if prior["fingerprint"] != fp:
+                o.update(outcome="refused", reason="request_id already used for a different record; use a new id")
+            else:
+                o.update(outcome="already_written", id=prior["id"],
+                         commit=git("log", "-1", "--format=%H", "--", _item_receipt_path(who, irid)).stdout.strip())
+            continue
+        hit = sorted(_relation_targets(item) & changed)
+        if hit:
+            o.update(outcome="refused", conflict=hit,
+                     reason=f"conflict: {', '.join(hit)} changed after {base[:12]} (the head you previewed): read "
+                            "it again, then resend this item")
+            continue
+        pending.append((o, item, fp))
+    added = {}
+    for o, item, fp in pending:                 # ids are assigned together, as the preview assigned them
+        try:
+            rid, fm, body = new_record(item, who, recs)
+        except (TypeError, ValueError, AttributeError, Bad) as exc:
+            o.update(outcome="refused", reason=str(exc)[:1000]); continue
+        recs[rid] = {"fm": fm, "body": body, "file": f"{RECS}/{rid}.md"}
+        o["id"], o["_fp"] = rid, fp
+        added[rid] = o
+    for _ in range(len(added) + 1):             # drop invalid items; items resting on them fall in the next pass
+        problems = validate_all(recs, errors)
+        bad, other = {}, []
+        for x in problems:
+            rid = x.split(":", 1)[0]
+            (bad.setdefault(rid, []).append(x) if rid in added else other.append(x))
+        if other:
+            raise Bad("the record set is already invalid, so nothing can be added: " + "; ".join(other[:5]))
+        if not bad:
+            break
+        for rid, xs in bad.items():
+            o = added.pop(rid); recs.pop(rid)
+            o.pop("id"); o.pop("_fp")
+            o.update(outcome="refused", reason="; ".join(xs)[:1000])
+    for o in added.values():
+        o["outcome"] = "written" if commit_ok else "would_write"
+    return recs, outcomes, list(added), changed
+
+
+def _public(outcomes):
+    return [{k: v for k, v in o.items() if not k.startswith("_")} for o in outcomes]
+
+
 def create_batch(b):
+    """Register up to 50 records. Preview (dry_run, the default) writes nothing. A commit writes every item that can
+    be written in one commit and reports each item's outcome; a refused item never blocks the others (#264)."""
     who = principal(b)
     if not isinstance(b.get("dry_run", True), bool):
         raise Bad("dry_run must be a boolean")
     if b.get("dry_run", True):
         bind(b, "create")
-        recs, ids = plan_batch(b.get("records"), who)
-        return {"dry_run": True, "committed": False, "ids": ids, "head": head(),
+        recs, outcomes, ids, _ = plan_items(b.get("records"), who)
+        return {"dry_run": True, "committed": False, "ids": ids, "head": head(), "items": _public(outcomes),
                 "nearby_records": overlap_candidates(recs, ids)}
     key = b.get("request_id")
     if not isinstance(key, str) or not REQ_RE.fullmatch(key):
@@ -1922,43 +2006,64 @@ def create_batch(b):
             saved = json.loads((REPO / receipt).read_text())
             if saved["fingerprint"] != signature:
                 raise Conflict("batch request_id already used with different parameters")
-            ids = saved["ids"]
             revision = git("log", "-1", "--format=%H", "--", receipt).stdout.strip()
-        else:
-            bound = bind(b, "create")
-            if b.get("expected_head") and head() != b["expected_head"]:
-                raise Conflict("memory changed since preview; check for related findings and preview again")
-            recs, ids = plan_batch(b.get("records"), who)
-            # Prepare an entire revision off the live branch. Readers only see the fast-forward.
-            if git("status", "--porcelain", "--", "research").stdout:
-                raise Conflict("research checkout has pending changes; batch was not applied")
-            with tempfile.TemporaryDirectory(prefix="record-batch-", dir=ROOT) as tmp:
-                work = Path(tmp) / "work"
-                git("worktree", "add", "--detach", "-q", str(work), "HEAD")
-                try:
-                    for rid in ids:
-                        r = recs[rid]
-                        (work / r["file"]).write_text(render(r["fm"], r["body"]))
-                    regenerate_views(recs, repo=work)
-                    (work / receipt).parent.mkdir(exist_ok=True)
-                    (work / receipt).write_text(canon({"fingerprint": signature, "ids": ids}) + "\n")
-                    git("-C", str(work), "add", "--", "research")
-                    trailers = [f"Cascade-Research-Principal: {who}", "Cascade-Research-Op: batch"]
-                    if bound.get("commission"):
-                        trailers.extend([f"Cascade-Research-Commission: {bound['commission']}",
-                                         f"Cascade-Research-Participant: {bound['participant_id']}"])
-                    else:
-                        trailers.append("Cascade-Research-Via: informal (no commission)")
-                        if bound.get("context"):
-                            trailers.append(f"Cascade-Research-Context: {bound['context']}")
-                    git("-C", str(work), "-c", f"user.name={who} via CascadeResearch", "-c",
-                        "user.email=cascade-research@users.noreply.github.com", "commit", "-qm",
-                        f"research batch: {key} ({len(ids)} records)", "-m", "\n".join(trailers))
-                    revision = git("-C", str(work), "rev-parse", "HEAD").stdout.strip()
-                    git("merge", "--ff-only", revision)
-                finally:
-                    git("worktree", "remove", "--force", str(work), check=False)
-        result = {"committed": True, "ids": ids, "commit": revision}
+            items = saved.get("items") or [{"index": i, "outcome": "written", "id": x}
+                                           for i, x in enumerate(saved["ids"], 1)]
+            result = {"committed": True, "ids": saved["ids"], "commit": revision, "items": items}
+            if REMOTE:
+                result["push"] = remote_sync()
+            return result
+        bound = bind(b, "create")
+        base = b.get("expected_head")
+        if git("status", "--porcelain", "--", "research").stdout:
+            raise Conflict("research checkout has pending changes; batch was not applied")
+        recs, outcomes, ids, changed = plan_items(b.get("records"), who, base, commit_ok=True)
+        result = {"items": _public(outcomes), "ids": ids}
+        if changed:
+            result["rebased"] = {"from": base, "onto": head(), "changed_meanwhile": sorted(changed)[:50],
+                                 "note": "other writes landed after your preview; items that don't rest on them "
+                                         "were written on top"}
+        if not ids:
+            return dict(result, committed=False, note="nothing new to write: see each item's outcome")
+        # Prepare an entire revision off the live branch. Readers only see the fast-forward.
+        with tempfile.TemporaryDirectory(prefix="record-batch-", dir=ROOT) as tmp:
+            work = Path(tmp) / "work"
+            git("worktree", "add", "--detach", "-q", str(work), "HEAD")
+            try:
+                for rid in ids:
+                    r = recs[rid]
+                    (work / r["file"]).write_text(render(r["fm"], r["body"]))
+                regenerate_views(recs, repo=work)
+                (work / ITEMS).mkdir(parents=True, exist_ok=True)
+                for o in outcomes:
+                    if o.get("outcome") == "written":
+                        (work / _item_receipt_path(who, o["request_id"])).write_text(canon(
+                            {"request_id": o["request_id"], "principal": who, "fingerprint": o["_fp"],
+                             "id": o["id"], "batch": key}) + "\n")
+                (work / receipt).write_text(canon({"fingerprint": signature, "ids": ids,
+                                                   "items": _public(outcomes)}) + "\n")
+                git("-C", str(work), "add", "--", "research")
+                trailers = [f"Cascade-Research-Principal: {who}", "Cascade-Research-Op: batch"]
+                if bound.get("commission"):
+                    trailers.extend([f"Cascade-Research-Commission: {bound['commission']}",
+                                     f"Cascade-Research-Participant: {bound['participant_id']}"])
+                else:
+                    trailers.append("Cascade-Research-Via: informal (no commission)")
+                    if bound.get("context"):
+                        trailers.append(f"Cascade-Research-Context: {bound['context']}")
+                refused = sum(1 for o in outcomes if o.get("outcome") == "refused")
+                git("-C", str(work), "-c", f"user.name={who} via CascadeResearch", "-c",
+                    "user.email=cascade-research@users.noreply.github.com", "commit", "-qm",
+                    f"research batch: {key} ({len(ids)} records" + (f", {refused} refused" if refused else "") + ")",
+                    "-m", "\n".join(trailers))
+                revision = git("-C", str(work), "rev-parse", "HEAD").stdout.strip()
+                git("merge", "--ff-only", revision)
+            finally:
+                git("worktree", "remove", "--force", str(work), check=False)
+        for o in result["items"]:
+            if o.get("outcome") == "written":
+                o["commit"] = revision
+        result.update(committed=True, commit=revision)
         if REMOTE:
             result["push"] = remote_sync()
         return result
