@@ -1,8 +1,8 @@
-# Phase B — refinement, reconciliation and assembly
+# Phase B — refinement, reconciliation and composition
 
 [Repository front door](../README.md) · [Phase A](PHASE_A.md) · [Explaining results](README.md#explaining-results)
 
-Phase B develops the discoveries into a coherent mathematical book. It reconciles formulations, establishes relationships, improves dependency order and exposition, and makes the resulting capabilities and limitations understandable to a reader who was not present during discovery. Assembly can reveal missing mathematics, reopen a rival or change the allocation of earlier and later material.
+Phase B develops discoveries into coherent mathematical theory: in the research memory, as composed accounts with their internal structure, and in Lean, as a library whose results rest on one another. It reconciles formulations, establishes relationships, finds stronger foundations and reuses proofs, and makes the resulting capabilities and limitations understandable to someone who was not present during discovery. Composition can reveal missing mathematics, reopen a rival or change where a result naturally belongs. No Book or other predetermined exposition is its objective, and no earlier exposition, decision or preference has authority over the mathematics: what earlier work established is material to examine, keep, improve or relinquish on its warrant.
 
 ## Courageous flexibility in pursuit of rigor
 
@@ -12,41 +12,41 @@ Rigor is what the work should arrive at, not a condition every step must already
 
 When two constructions look alike, find out what makes them nearby: an added condition, a quantifier, a transformation, a special case, a common generalization, a change of domain or purpose, or a resemblance that is only superficial. Establishing that relationship is mathematics, and once it is established the current organization should show it: compose, consolidate or decompose accordingly. Fewer independently maintained accounts is the natural result of understanding, not a target, and a constituent with real life of its own keeps its own record. A distinction found along the way usually belongs inside the structure of the theory, as a separation, a boundary or a failed converse, rather than being a reason to split the theory apart. One account may hold established results, qualified interpretations and open questions, each with its warrant stated. Composing the mathematics beneath an interpretation doesn't settle the interpretation.
 
-Name mathematics by what it is (minimal support extraction, fibre constancy, the bracket theorem), not by where it was found (§9.4, the Chapter 7 construction). Source locators stay as evidence, not identity. Record titles and section names are yours to choose; renaming the Books or the adopted Lean is still the Owner's formal act.
+Name mathematics by what it is (minimal support extraction, fibre constancy, the bracket theorem), not by where it was found (§9.4, the Chapter 7 construction). Source locators stay as evidence, not identity. Record titles and section names are yours to choose; a rename in the adopted Lean takes effect in a release.
 
 Specialist returns are contributions, not instructions. Engage with their substance. You may answer a criticism with a better formulation or composition than the one it proposes.
 
 ## Bring the actual results together
 
-Work with the adopted sources, experimental mathematics, explanations, criticisms and meaningful failures. Distinguish established theorems, finite experiments, supplied interpretations, conditional results and open questions. Experimental modules are material to understand and reconstruct; their presence alone does not make them chapters of the book.
+Work with the adopted sources, experimental mathematics, explanations, criticisms and meaningful failures. Distinguish established theorems, finite experiments, supplied interpretations, conditional results and open questions. Experimental modules are material to understand and reconstruct; their presence alone does not make them part of the theory.
 
-Look for relationships that can simplify or strengthen the account: direct reuse, specialization, transport, composition, a common theorem, an additional premise or a separating example. Prove the useful relationship where possible. Similar statements need not be instances of one law. The Books I–II work on meeting at a middle value and meeting at a common witness was productive because it exposed exactly such differences.
+Look for relationships that can simplify or strengthen the account: direct reuse, specialization, transport, composition, a common theorem, an additional premise or a separating example. Prove the useful relationship where possible. Similar statements need not be instances of one law.
 
 Read the actual Lean declarations and important downstream uses. An imported theorem may be unused, and a repeated proof may conceal a useful general result. The [inheritance tools](../CascadeLab/docs/INHERITANCE_REVIEWER.md) can locate candidates; the mathematical argument establishes their relationship. For dependencies (what a proof uses, what uses a result), `trace_dependencies` follows proofs as well as statements. Preserve counterexamples and failed converses that explain why the hypotheses are needed.
 
 ## Give results their natural homes
 
-Organize the candidate by its subjects and dependencies. Distinguish mathematical dependence, software imports and the order that best teaches the reader. A substantial prerequisite can become an earlier theorem or lemma; a later application can then use it directly. Follow consequential implications for Books I and II while keeping the [adopted baseline](SOURCE_AND_EVIDENCE.md) reproducible.
+Organize by subjects and dependencies, not by where results were first written down. Distinguish mathematical dependence, software imports and the order that best explains. A substantial prerequisite can become a theorem or lemma that later results use directly. Follow consequential implications wherever they lead while keeping the [adopted baseline](SOURCE_AND_EVIDENCE.md) reproducible.
 
 Make operations and meanings legible: their inputs and outputs, what changes, what is preserved, and which interpretation or supply the application needs. A proof of a general operation and an account of its meaning in Cascade are both valuable. Explain the relationship with established theory and retain appropriate names and attribution.
 
-A candidate can reorganize shared mathematics into a coherent library with sensible imports. Compare it with the original sources before removing an apparently redundant result. Where earlier examples, proofs or failed approaches retain mathematical value, put that substance in an appropriate native section or companion and keep its provenance accessible. Historical crosswalks can remain outside the book.
+A candidate can reorganize shared mathematics into a coherent library with sensible imports. Compare it with the original sources before removing an apparently redundant result. Where earlier examples, proofs or failed approaches retain mathematical value, put that substance where it belongs in the current theory. History stays in Git and the original sources; current accounts don't need to carry it.
 
-## Write a book that can be understood on its own
+## Make the theory understandable on its own
 
 Build the exposition around the ideas, constructions and relationships that make the subject intelligible. Explain why a definition is useful and how the assumptions shape the conclusions. Use examples with enough variety to illuminate the distinctions. Diagrams and comparison tables can help a reader see an operation or understand where rival accounts diverge.
 
 Preserve useful conceptual landmarks. Renaming or moving a result should make its meaning or mathematical home clearer. A generalization can be substantial even when the familiar name and exposition remain.
 
-Keep the narrative readable while making proofs, executable examples and limitations easy to find. Detailed algorithms, benchmarks and declaration maps can live in companions or submodules. A later consumer should be able to understand what a result supplies and what it still needs without reading the development diary. Later applications offer possibilities rather than an assigned agenda for another book.
+Keep the narrative readable while making proofs, executable examples and limitations easy to find. Detailed algorithms, benchmarks and declaration maps can live in companions or submodules. A later consumer should be able to understand what a result supplies and what it still needs without reading the development diary. Later applications offer possibilities rather than an assigned agenda.
 
 ## Invite a fresh reading
 
-Independent readers reconstruct the book's argument, challenge important definitions and try the capabilities it claims. Give them the actual candidate so they can reach their own understanding. A reader may notice an unclear explanation; a critic may find a hidden premise, a stronger theorem or an alternative that changes the account. Those perspectives can overlap, and no fixed reviewer structure is needed.
+Independent readers reconstruct the account's argument, challenge important definitions and try the capabilities it claims. Give them the actual candidate so they can reach their own understanding. A reader may notice an unclear explanation; a critic may find a hidden premise, a stronger theorem or an alternative that changes the account. Those perspectives can overlap, and no fixed reviewer structure is needed.
 
-The research memory can help ask whether a claimed resolution has its stated scope, whether an upstream prerequisite was quietly assumed, and whether a useful connection was overlooked. When assembly clarifies or changes an account, record that as a new finding or objection related to the record it bears on, and settle a question only by naming what settles it (`research_settle`), keeping live alternatives and the actual scope of a resolution visible. Open questions can remain open in a coherent book. An unused opportunity is not a failed requirement, and the memory need not be cleared before assembly is worthwhile.
+The research memory can help ask whether a claimed resolution has its stated scope, whether an upstream prerequisite was quietly assumed, and whether a useful connection was overlooked. When composition clarifies or changes an account, record that as a new finding or objection related to the record it bears on, and settle a question only by naming what settles it (`research_settle`), keeping live alternatives and the actual scope of a resolution visible. Open questions can remain open in a coherent theory. An unused opportunity is not a failed requirement, and the memory need not be cleared before composition is worthwhile.
 
-Independent [case-bank draws](PHASE_A.md#explore-with-independent-case-bank-draws) help refine and test the assembled account, including its claims about original records or a range of applications. A critic's own draw can challenge assumptions that the author's examples did not expose. Shared-case readings, random families, generated examples and Lean regressions contribute different evidence. Preserve the adverse cases and revisit a repair where its meaning changed.
+Independent [case-bank draws](PHASE_A.md#explore-with-independent-case-bank-draws) help refine and test the composed account, including its claims about original records or a range of applications. A critic's own draw can challenge assumptions that the author's examples did not expose. Shared-case readings, random families, generated examples and Lean regressions contribute different evidence. Preserve the adverse cases and revisit a repair where its meaning changed.
 
 ## Check what the candidate claims
 
@@ -60,4 +60,4 @@ Review a repaired claim on its actual revised meaning. Keep important qualificat
 
 A useful return explains the mathematical account that emerged: what connects, what was strengthened or corrected, which assumptions remain necessary, and why the chosen organization helps. Put detailed source comparisons and verification evidence within reach. Use the [response advice](README.md#explaining-results) to keep mathematical substance at the center.
 
-Assembly, publication of research and adoption are distinct. Keep the adopted archives and their identities intact while developing a candidate. Will can decide to adopt a named result or edition with its actual qualifications. Neither green CI nor a register status silently changes the foundation. Research and ordinary authorized improvements can continue without turning every correction into another convergence cycle.
+Composition, publication of research and adoption into a Cascade release are distinct. Keep the adopted archives and their identities intact while developing a candidate. Adoption is an operational release decision; it adds no mathematical warrant beyond the result's own. Neither green CI nor a register status silently changes the foundation. Research and ordinary authorized improvements can continue without turning every correction into another convergence cycle.

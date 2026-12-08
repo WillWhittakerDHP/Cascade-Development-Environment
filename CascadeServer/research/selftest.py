@@ -180,7 +180,8 @@ ok(c == 200 and {e["from"] for e in hh["edges"]} >= {F, Q, O}, "history follows 
 for v in ("register", "findings", "opportunities", "objections", "cross-version", "settlement-candidates"):
     c, vv = call(m, "/view", {"name": v})
     ok(c == 200 and vv["markdown"].startswith("<!--"), f"view {v}")
-ok((m.REPO / "research/views/register-book-III.md").exists(), "views are regenerated into the repository")
+ok((m.REPO / "research/views/register.md").exists() and not list((m.REPO / "research/views").glob("register-book-*")),
+   "views are regenerated into the repository, without per-Book registers")
 
 # direct edits outside the rules are visible
 base = m.head()

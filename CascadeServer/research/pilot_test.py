@@ -210,5 +210,36 @@ ok(call("/create", dict({"kind": "note", "title": "y" * 260, "claim": "c", "orig
 long = call("/create", dict({"kind": "note", "title": "x" * 330, "claim": "c", "origin": "t"}, **W))
 ok(not long["ok"] and "too long" in long["error"], "an overlong title says so", long.get("error"))
 
+# ---- relinquishing without a successor; commission ids without a Book
+D = call("/create", dict({"kind": "decision", "title": "Someone prefers the fibre-product reading", "claim": "Preferred.",
+                          "origin": "t", "books": ["I"], "author": "Owner (someone)"}, **W))["id"]
+DEP = rec("Amalgamation account", "Rests on the preference.", lean=("X.amal",))
+rel(DEP, "depends_on", D)
+CH = rec("Chained account", "Rests on the amalgamation account.", lean=("X.chain",))
+rel(CH, "depends_on", DEP)
+ok("books" not in call("/get", {"id": D})["record"] and "author" not in call("/get", {"id": D})["record"],
+   "listings carry neither Book nor author (frontmatter keeps them)")
+rq = call("/maintain", dict({"id": D, "reason": "no mathematical warrant", "relinquish": "a preference, not mathematics"}, **W))
+ok(rq["ok"], "a decision can be relinquished without a successor", rq)
+g = call("/grounds", {"id": D})
+ok(g["retired"] and g["current_heads"] == [], "relinquished: retired with no current account", g)
+gd = call("/grounds", {"id": DEP})
+ok(gd["exposed"] and "relinquished" in gd["exposed"]["cause"] and not gd["current_grounds"][0]["continuous"],
+   "what rested on it is exposed, warrant discontinuous", gd)
+ok(call("/grounds", {"id": CH})["exposed"]["distance"] == 2, "transitively")
+ok(D not in {x["id"] for x in call("/search", {"query": "fibre-product reading"})["results"]}, "it leaves retrieval")
+ok(any("relinquished" in f for f in call("/get", {"id": D})["record"].get("developments", [])), "its own page says so")
+SUP = rec("Fibre product account", "The amalgamation is a fibre product.", lean=("X.fib",))
+_t = rel(SUP, "carries", DEP, part="all", preserves="reformulated", complete=True, note="restated as a fibre product")
+ok(_t["ok"], "a later account can take over a dependent", _t)
+ok(not call("/maintain", dict({"id": DEP, "reason": "x", "relinquish": ""}, **W))["ok"], "relinquishing needs a reason")
+rs = call("/maintain", dict({"id": D, "reason": "back", "restore": True}, **W))
+ok(rs["ok"] and call("/grounds", {"id": D})["current_heads"] == [D], "restore puts it back", rs)
+for cid in ("B001", "A001"):
+    o = call("/commission/open", {"commission": cid, "text": "# t"})
+    ok(o.get("ok") and o.get("id", cid) == cid and o.get("book") is None, f"commission {cid} opens without a Book", o)
+ok(m.source_commissions("see B001 and b3-a-09 and A012") == ["A012", "B001", "B3-A09"], "new and old ids found in text",
+   m.source_commissions("see B001 and b3-a-09 and A012"))
+
 print(f"\n{passed} passed, {failed} failed  ({T})")
 raise SystemExit(1 if failed else 0)

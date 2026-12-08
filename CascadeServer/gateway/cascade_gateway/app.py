@@ -945,7 +945,7 @@ async def research_on(concept: str, depth: str = "orient", limit: int | None = N
 
 
 @mcp.tool(annotations=RO)
-async def research_search(query: str = "", kind: str | None = None, book: str | None = None,
+async def research_search(query: str = "", kind: str | None = None,
                           state: str | None = None, concept: str | None = None, author: str | None = None,
                           grade: str | None = None, limit: int = 20, source_commission: str | None = None,
                           origin_commission: str | None = None, decl: str | None = None, store: str | None = None) -> dict:
@@ -957,7 +957,7 @@ async def research_search(query: str = "", kind: str | None = None, book: str | 
     says match=exact, same_short_name (possibly a different declaration) or mention (textual). Results carry
     `developments`: superseded by, refuted by, objected to by, refined by, reviews at the current revision, and
     what they rest on that has since been superseded. These say a relation exists, not that a claim is invalid. store="pilot" reads the isolated digestion pilot instead of production."""
-    return await R.call(me(), "/search", {"query": query, "kind": kind, "book": book, "state": state,
+    return await R.call(me(), "/search", {"query": query, "kind": kind, "state": state,
                                           "concept": concept, "author": author, "grade": grade, "limit": limit,
                                           "source_commission": source_commission, "origin_commission": origin_commission,
                                           "decl": decl, "store": store})
@@ -1014,13 +1014,13 @@ async def research_history(id: str, depth: int = 2, store: str | None = None) ->
 
 
 @mcp.tool(annotations=RO)
-async def research_view(name: str, book: str | None = None, author: str | None = None,
+async def research_view(name: str, author: str | None = None,
                         concept: str | None = None, id: str | None = None, store: str | None = None) -> dict:
-    """A generated view as Markdown: register (optionally for a book), findings, opportunities, objections,
+    """A generated view as Markdown: register, findings, opportunities, objections,
     cross-version, settlement-candidates, author (needs author), concept (needs concept), history (needs id),
     preservation (commissions with preservation outstanding), exposed (current records whose grounds need
     reconsideration). store="pilot" reads the isolated digestion pilot instead of production."""
-    return await R.call(me(), "/view", {"name": name, "book": book, "author": author, "concept": concept, "id": id,
+    return await R.call(me(), "/view", {"name": name, "author": author, "concept": concept, "id": id,
                                         "store": store})
 
 
@@ -1158,18 +1158,23 @@ async def research_maintain(id: str, reason: str, commission: str | None = None,
                             concepts: list[str] | None = None, origin: str | None = None,
                             author: str | None = None, add_checked_against: list[str] | None = None,
                             mark_reviewed: bool = False, request_id: str | None = None,
-                            index_citations: list[dict] | None = None) -> dict:
+                            index_citations: list[dict] | None = None, relinquish: str | None = None,
+                            restore: bool = False) -> dict:
     """Editorial maintenance: books, concepts, origin, attribution corrections, checked_against (add a later
     version once you have confirmed the record means the same under it), mark_reviewed (clears migrated; the
     Owner's review: refused except from the Owner's own connection, issued with --owner, which may write as
     participant `owner`). index_citations appends inspect_experimental.lean_citation receipts for exact names
-    and pinned source files already cited in the record body. Original proof evidence and claim revisions are preserved."""
+    and pinned source files already cited in the record body. Original proof evidence and claim revisions are preserved.
+    relinquish="<why>" takes a record out of the current theory without a successor (a decision, preference or
+    exposition that no longer belongs, or mathematics that did not survive): it leaves current views and retrieval,
+    what rested on it becomes exposed, and Git keeps it as history. restore=true puts it back."""
     ch = {k: v for k, v in (("books", books), ("concepts", concepts), ("origin", origin), ("author", author))
           if v is not None}
     return await R.call(me(), "/maintain", {"id": id, "reason": reason, "set": ch, "commission": commission,
                                             "participant_id": participant_id, "context": context,
                                             "add_checked_against": add_checked_against,
                                             "mark_reviewed": mark_reviewed, "index_citations": index_citations,
+                                            "relinquish": relinquish, "restore": restore,
                                             "request_id": request_id}, write=True)
 
 

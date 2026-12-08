@@ -22,8 +22,8 @@ import time
 import urllib.request
 from pathlib import Path
 
-CID = re.compile(r"\b(?:B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3})\b")      # B3-A14 (B3-A-14 as ChatGPT writes it), CE-01
-CID_LINE = re.compile(r"(?im)^[\s>*#_`-]*commission(?:\s+(?:id|number|no\.?))?[\s*_`]*[:\-\u2014][\s*_`]*(B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3})\b")
+CID = re.compile(r"\b(?:B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3}|[AB]\d{3})\b")      # B3-A14 (B3-A-14 as ChatGPT writes it), CE-01
+CID_LINE = re.compile(r"(?im)^[\s>*#_`-]*commission(?:\s+(?:id|number|no\.?))?[\s*_`]*[:\-\u2014][\s*_`]*(B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3}|[AB]\d{3})\b")
 STATE = Path(os.environ.get("CASCADE_HOME") or Path.home() / ".cascade")
 STOPPED = STATE / "stopped"
 # What a stopped agent may still do: read, read the commission, post the handoff, file returns, wait for running
