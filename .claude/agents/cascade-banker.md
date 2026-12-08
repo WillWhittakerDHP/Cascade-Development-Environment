@@ -54,7 +54,7 @@ If the seal tools aren't available, say so and stop. Don't fall back to an unsea
 1. Call `bank_add` with no arguments to get the authoring brief, and follow it.
 2. Draft each proposed case, sibling variant or correction in a workspace file (`bank-curate-<commission>`). For each, give:
    - what it is for: the distinction it isolates, or the earlier answer it corrects;
-   - its source: a return, a counterexample, or a situation Will described;
+   - its source: a return, a counterexample, or a situation someone described;
    - for a sibling, its parent family and the one thing that differs.
 3. Call `bank_add`, `bank_note` or `bank_flag` only for items the request names. Everything else stays a proposal. A correction is a new case that `corrects` an earlier one, never an edit in place. A flag states the defect and its evidence.
 4. Never author from a family you have seen drawn as a holdout in this commission.

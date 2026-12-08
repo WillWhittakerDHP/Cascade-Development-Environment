@@ -57,7 +57,8 @@ RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refin
 REL_META = {"note", "part", "into", "preserves", "bridge", "bridge_check", "complete", "because"}
 SUPERSEDE_BECAUSE = ("narrowed", "corrected", "withdrawn")
 FIELDS = ("id", "kind", "grade", "version", "checked_against", "state", "settled_by", "author", "origin", "books",
-          "concepts", "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "historical", "revisions")
+          "concepts", "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "historical", "revisions",
+          "relinquished")
 REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge")   # with the body and dependencies: what a review pins
 REVISION_RELATIONS = ("depends_on",)   # what the claim rests on; supports, answers, relates… are harmless to it
 PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge", "historical")  # plus the body (title + claim)
@@ -66,7 +67,7 @@ REQ_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 VERSION_RE = re.compile(r"^(?:\d+\.\d+\.\d+|exp:[0-9a-f]{7,40}|archive:sha256:[0-9a-f]{64}|Gen\d+|[K-N](?:-r\d+)?)$")
 BOOK_RE = re.compile(r"^(?:[IVX]{1,6}|[A-Za-z][A-Za-z0-9 ._-]{0,39})$")
 CONCEPT_RE = re.compile(r"^[^\W_][\w .–-]{0,59}$", re.UNICODE)
-SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|(?:CE|RR)-?\d{2,3})(?![\w-])", re.I)
+SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|(?:CE|RR)-?\d{2,3}|[AB]\d{3})(?![\w-])", re.I)
 DECL_RE = re.compile(r"[^\W\d][\w'.!?′\u0300-\u036f]*")
 PLURAL = {"hypothesis": "Hypotheses", "opportunity": "Opportunities"}
 TZ = os.environ.get("CASCADE_RESEARCH_TZ", "America/New_York")   # record dates are the Owner's calendar dates
@@ -466,8 +467,7 @@ def summary(rid, r, active, inbound=None, recs=None):
     fm = r["fm"]
     s = {"id": rid, "title": title_of(r["body"]), "kind": fm.get("kind"), "grade": fm.get("grade"),
          "state": fm.get("state"), "version": fm.get("version"), "version_flag": flag(fm, active),
-         "author": fm.get("author"), "books": fm.get("books") or [], "concepts": fm.get("concepts") or [],
-         "file": r["file"]}
+         "concepts": fm.get("concepts") or [], "file": r["file"]}
     if fm.get("checked_against"):
         s["checked_against"] = fm["checked_against"]
     if fm.get("historical"):
@@ -664,9 +664,17 @@ def _org(recs):
     return inn
 
 
+def relinquished(fm):
+    """A record taken out of the current theory without a successor: its reason, or None. History keeps it."""
+    x = fm.get("relinquished")
+    return (x.get("because") or "relinquished") if isinstance(x, dict) else None
+
+
 def retired(rid, recs):
     if not PILOT:
         return False
+    if relinquished(recs[rid]["fm"]):
+        return True
     return any(rel == "supersedes" or meta.get("complete") for _s, rel, meta in _org(recs).get(rid, []))
 
 
@@ -682,7 +690,31 @@ def heads(rid, recs, _seen=None):
     for succ, rel, meta in _org(recs).get(rid, []):
         for h, steps in heads(succ, recs, _seen):
             out.append((h, [(rid, rel, meta, succ)] + steps))
+    if not out and _ends_relinquished(rid, recs):
+        return []                            # no current account: the mathematics was relinquished
     return out or [(rid, [])]
+
+
+def _ends_relinquished(rid, recs, _seen=frozenset()):
+    if rid in _seen:
+        return False
+    if relinquished(recs[rid]["fm"]) and not _org(recs).get(rid):
+        return True
+    succ = [s for s, _r, _m in _org(recs).get(rid, [])]
+    return bool(succ) and all(_ends_relinquished(x, recs, _seen | {rid}) for x in succ)
+
+
+def _relinquish_reason(rid, recs, _seen=frozenset()):
+    if rid in _seen:
+        return None
+    r = relinquished(recs[rid]["fm"])
+    if r and not _org(recs).get(rid):
+        return f"{rid} relinquished: {r}"
+    for s, _rel, _m in _org(recs).get(rid, []):
+        x = _relinquish_reason(s, recs, _seen | {rid})
+        if x:
+            return x
+    return None
 
 
 def _created(recs):
@@ -742,7 +774,10 @@ def exposure(rid, recs, _memo=None, _stack=None):
         if rel != "depends_on" or t not in recs:
             continue
         cand = []
-        for h, steps in heads(t, recs):
+        hs = heads(t, recs)
+        if not hs:
+            cand.append({"cause": (_relinquish_reason(t, recs) or f"{t} relinquished")[:200], "distance": 1, "via": t})
+        for h, steps in hs:
             if steps:                        # through a carry-over: the section it went into, if it says
                 into = str(steps[-1][2].get("into") or "").strip().lower()
                 want = {into} if into else {""}
@@ -789,7 +824,8 @@ def current_grounds(rid, recs):
                         if isinstance(it, dict) and it.get("depends_on") == t and it.get("part")})
         out.append({"original": t, **({"rests_on_parts": rests} if rests else {}),
                     "current": [{"id": h, "sections": ps} for h, ps in cur.items()],
-                    "continuous": all(_step_cause(*st) is None for _h, steps in hs for st in steps),
+                    "continuous": bool(hs) and all(_step_cause(*st) is None for _h, steps in hs for st in steps),
+                    **({"relinquished": _relinquish_reason(t, recs)} if not hs else {}),
                     **({"branches": len(cur)} if len(cur) > 1 else {})})
     return out
 
@@ -811,7 +847,9 @@ def pilot_flags(rid, recs):
     if not PILOT:
         return []
     out = []
-    if retired(rid, recs):
+    if retired(rid, recs) and not heads(rid, recs):
+        out.append(_relinquish_reason(rid, recs) or "relinquished")
+    elif retired(rid, recs):
         hs = heads(rid, recs)
         bits = []
         for h, steps in hs[:3]:
@@ -1103,12 +1141,8 @@ def view(name, recs=None, book=None, author=None, concept=None, record=None):
     if name in ("findings", "opportunities", "objections"):
         k = name[:-1] if name != "opportunities" else "opportunity"
         out = [hdr, f"# {name.capitalize()}\n"]
-        books = [book] if book else _books(recs) + [None]
-        for b in books:
-            rows = sel(lambda f: f.get("kind") == k and ((b in (f.get("books") or [])) if b else not f.get("books")))
-            if not rows:
-                continue
-            out.append(f"\n## {'Book ' + b if b else 'No book'}\n")
+        for _ in [None]:
+            rows = sel(lambda f: f.get("kind") == k and (not book or book in (f.get("books") or [])))
             for i, r in rows:
                 out.append(_line(i, r, active))
                 if name == "objections":
@@ -1180,8 +1214,6 @@ def regenerate_views(recs=None, repo=None):
     d = (repo or REPO) / VIEWS
     d.mkdir(parents=True, exist_ok=True)
     want = {"register.md": view("register", recs)}
-    for b in _books(recs):
-        want[f"register-book-{b}.md"] = view("register", recs, book=b)
     for n in ("findings", "opportunities", "objections", "cross-version", "settlement-candidates"):
         want[f"{n}.md"] = view(n, recs)
     for p in d.glob("*.md"):
@@ -1483,7 +1515,7 @@ def dossier_entry(rid, r, recs, active, per):
     claim = body[secs[0][1]:secs[0][2]] if secs else ""
     text, left = excerpt_paragraphs(claim, per)
     e = {"id": rid, "title": title_of(body), "kind": fm.get("kind"), "grade": fm.get("grade"),
-         "state": fm.get("state"), "author": fm.get("author"), "origin": fm.get("origin"), "books": fm.get("books"),
+         "state": fm.get("state"), "origin": fm.get("origin"),
          "flags": flags(fm, active, rid, recs), "claim": text}
     if left:
         e["claim_cut"] = (f"{left} more characters of the claim not shown (qualifications may be among them): "
@@ -2029,6 +2061,17 @@ def maintain(b):
         if not isinstance(ch, dict):
             raise Bad("set must be an object")
         bad = set(ch) - {"books", "concepts", "origin", "author"}
+        rq = b.get("relinquish")
+        if rq is not None:
+            if not PILOT:
+                raise Bad("relinquishing needs the organization mechanisms")
+            if not isinstance(rq, str) or not rq.strip() or len(rq) > 1000:
+                raise Bad("relinquish: why this no longer belongs to the current theory (1-1000 characters)")
+            fm["relinquished"] = {"because": rq.strip(), "by": who, "at": now()}
+        if b.get("restore"):
+            if not fm.get("relinquished"):
+                raise Bad("record is not relinquished")
+            fm.pop("relinquished")
         if bad:
             raise Bad(f"{sorted(bad)} cannot be maintained: anything that changes the substance of a claim is a "
                       "new record; state changes go through settle; relations through relate")
@@ -2322,9 +2365,9 @@ def withdraw_if_revised(fm, body, before, what):
 # returns/<NNN>-<participant>-<request id>.md (filed reports, never edited after filing) and reads.yaml (who read
 # which return, which later commission took it up). IDs are B{book}-{A|B}{index}: the letter is the phase.
 COMS = "research/commissions"
-# B3-A14 (ChatGPT also writes B3-A-14): a book, its phase (A or B) and an index. CE-01: an engineering commission
-# (infrastructure work; no book, no phase skill), also written CE01.
-CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|(CE|RR)-?(\d{2,3}))$")
+# A001, B001 (from 8 Dec 2026): a phase (A or B) and a three-digit index; no Book. Historical identifiers keep
+# working: B3-A14 (also written B3-A-14: a Book, its phase and an index), CE-01 (engineering; no phase skill), RR-13.
+CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|(CE|RR)-?(\d{2,3})|([AB])(\d{3}))$")
 ROLE_RE = re.compile(r"^[a-z][a-z-]{1,30}$")
 PART_RE = re.compile(r"^(?:lead|[a-z][a-z-]{1,30}-\d{1,3})$")
 PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer", "E": None}
@@ -2337,6 +2380,8 @@ def _cid(b, k="commission"):
     if not m:
         raise Bad(f"{k}: a commission number B{{book}}-{{A|B}}{{index}}, e.g. B3-A14 or B3-A-14, or an engineering "
                   f"commission CE-{{index}} or recovery RR-{{index}} (got {v!r:.60})")
+    if m.group(6):
+        return f"{m.group(6)}{m.group(7)}", m                           # A001, B001
     if m.group(4):
         return f"{m.group(4)}-{m.group(5)}", m                          # one canonical form: CE-01
     return f"B{m.group(1)}-{m.group(2)}{m.group(3)}", m      # one canonical form: B3-A14
@@ -2471,7 +2516,8 @@ def commission_open(b):
     def run():
         if (_cdir(cid) / "commission.yaml").exists():
             raise Conflict(f"commission {cid} is already open in the lab")
-        book, phase = (None, {"CE": "E", "RR": None}[m.group(4)]) if m.group(4) else (int(m.group(1)), m.group(2))
+        book, phase = ((None, m.group(6)) if m.group(6) else
+                       (None, {"CE": "E", "RR": None}[m.group(4)]) if m.group(4) else (int(m.group(1)), m.group(2)))
         c = {"id": cid, "book": book, "phase": phase, "phase_skill": PHASE_SKILL.get(phase), "title": title,
              "state": "open", "continues": cont, "opened_by": who, "opened_at": now(),
              "participants": [{"id": "lead", "role": "lead", "issued_at": now(), "issued_by": who}]}
