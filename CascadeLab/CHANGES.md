@@ -1,5 +1,34 @@
 # CascadeLab changes
 
+## 1.13.0 — Casebooks; reading distinguished from examination; authoring records its origin (2026-12-08; Owner, "Cascade — Casebooks: response to engineering assessment")
+
+- **Casebooks** (`cascadelab/bank/casebooks.py`). Collections gathered by intellectual concern over the one population,
+  family identity and exposure ledger. A casebook has a title, a description of the situations it holds and why they
+  repay thought, optional curators' sketches, and member families, each with an optional note on why it belongs. A
+  family may belong to several. Every change appends a `casebook` ledger event naming an immutable definition snapshot
+  (`casebooks/def-<sha12>.json`); snapshots travel in `bank export` and are checked on `restore`. `catalogue()` is
+  metadata only (no case text, no family names, nothing about held families) and records nothing.
+- **Casebook draws** (`cascadelab/bank/casebook_sampler.py`). The original Gen 9 sampler plus one feature: a rule may
+  carry `population` = {casebook, definition_sha256, families}. Selection then considers only those families;
+  everything else is the original's, and its 34 tests pass unchanged against it. Batches record new algorithm ids
+  (`sha256-family-matching-v5-casebook-population` / `-claim-specific`); the rule carries the exact family list. The
+  digest is pinned (`BANK_CASEBOOK_SAMPLER_SHA256`). Draws that name no casebook still run the original sampler
+  unchanged; the original's `validate` accepts the new batches. `living.draw(casebook=…)` stratifies by domains
+  within the casebook where the population allows.
+- **Reading is not examination** (`shelf.find`). With a casebook and no topic it returns a random selection, one
+  current case per family, seeded by the request (a retry shows the same cases); with a topic it searches within the
+  casebook and matches curators' notes as well as case text; `read=True` returns the text. Results show casebook
+  memberships and notes. Exposure is unchanged: a reading excludes the family only from evaluation draws by that
+  participant under that commission. Topic-search ties are ordered by a hash of the asker and topic, so different
+  investigators don't all see the same first cases.
+- **Authoring records its origin** (`living.add`). The authoring commission is the real one (it was always
+  `case-authoring`), so a case's author is kept from drawing it as evaluation in that commission; `developed_for` and
+  `claim_record` are kept in the ledger (never in the case). `select` excludes families authored for the draw's
+  `claim_record` (`workflow.authored_for`); every draw lists `authored_in_bank` origins for judgment. `casebooks`
+  places a new case at once.
+- The authoring brief welcomes any field of inquiry and asks authors to keep the situation and its questions, not
+  conclusions, so a case can still teach something unanticipated.
+
 ## 1.12.0 — DeclTrace records private declarations and looks through matchers (2026-12-07; issue #245)
 
 - **Private declarations are recorded.** `DeclTrace.body.lean` (behind `dir uses`, `dir used-by`, `dir find` and the

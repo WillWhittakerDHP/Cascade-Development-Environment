@@ -20,7 +20,7 @@ Commissions are registered on the research server (`commission_status`), and wor
 | A ready laboratory: workspaces, Lean, Beam, Lab and case draws over MCP | [Research server](CascadeServer/README.md) |
 | Adopted mathematics, releases and computational builds | [Cascade](https://github.com/WillWhittakerDHP/Cascade) · [environment guide](GUIDANCE/ENVIRONMENT.md#ordinary-research-the-research-server) |
 | Session readiness, Lean, Mathlib, setup and verification | [Environment guide](GUIDANCE/ENVIRONMENT.md) · [CascadeRuntime](CascadeRuntime/START_HERE.md) |
-| Independent case-bank draws, especially for Phase A exploration | [Case-draw advice](GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) · [bank and ledger](ledger/README.md) |
+| The case bank and its casebooks: reading cases to think with, and independent draws | [Case-draw advice](GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) · [bank and ledger](ledger/README.md) |
 | Mathematical discussion and commissioning with ChatGPT | [ChatGPT companion](GUIDANCE/CHATGPT.md) |
 | Explaining returns and reviews | [Response advice](GUIDANCE/README.md#explaining-results) |
 | Commissions | `commission_status` on the research server (`commission_status("list")` for every number) · [historical commissions and receipts](COMMISSIONS/README.md) |

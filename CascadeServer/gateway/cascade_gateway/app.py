@@ -247,7 +247,7 @@ async def op_bank_draw(families: int, commission: str, participant_id: str, purp
                        request_id: str | None = None, role: str = "investigator", kind: str = "evaluation",
                        claim: str | None = None, questions: list[str] | None = None,
                        allow_exploratory_discovery: bool = False, seal_id: str | None = None,
-                       claim_record: str | None = None):
+                       claim_record: str | None = None, casebook: str | None = None):
     C.require(me(), "bank")
     b = await bound(commission, participant_id, "bank_draw")
     body = {"request_id": request_id or f"draw-{_rid_name(16)}-{uuid.uuid4().hex[:16]}", "families": families,
@@ -263,12 +263,16 @@ async def op_bank_draw(families: int, commission: str, participant_id: str, purp
         body["principal"] = me().name
         if claim_record:
             body["claim_record"] = claim_record
+    elif claim_record:                       # 1.13.0: any draw may name the record its claim is about
+        body["claim_record"] = claim_record
     if claim:
         body["claim"] = claim
     if seal_id:
         body["seal_id"] = seal_id
     if questions:
         body["questions"] = questions
+    if casebook:
+        body["casebook"] = casebook
     code, res = await C.bank_request("POST", "/draw", body)
     if code != 200:
         raise C.GatewayError(f"bank refused ({code}): {res.get('error')}")
@@ -324,13 +328,17 @@ def labels(b):
 
 
 async def op_bank_add(case: dict | None = None, commission: str | None = None, participant_id: str | None = None,
-                      request_id: str | None = None):
+                      request_id: str | None = None, casebooks: list | dict | None = None,
+                      developed_for: str | None = None, claim_record: str | None = None):
     if not case:
         return await bank_call("/brief", {})
     b = await bank_bound(commission, participant_id, "bank_add")
     r = rid(request_id, "add")
-    return dict(await bank_call("/add", {"request_id": r, "case": case, "participant_id": labels(b)[1]}),
-                request_id_to_retry_with=r, commission=b["commission"])
+    com, part = labels(b)
+    body = {"request_id": r, "case": case, "participant_id": part, "commission": com}
+    body.update({k: v for k, v in (("casebooks", casebooks), ("developed_for", developed_for),
+                                   ("claim_record", claim_record)) if v})
+    return dict(await bank_call("/add", body), request_id_to_retry_with=r, commission=b["commission"])
 
 
 async def op_bank_open(case_id: str, reason: str, commission: str | None = None, participant_id: str | None = None,
@@ -417,17 +425,40 @@ async def op_bank_amend(request_id: str, note: str, commission: str, participant
     return await bank_call("/amend", {"request_id": request_id, "note": note, "participant_id": b["participant_id"]})
 
 
-async def op_bank_find(topic: str, commission: str | None = None, participant_id: str | None = None,
-                       purpose: str | None = None, limit: int = 10):
+async def op_bank_find(topic: str | None = None, commission: str | None = None, participant_id: str | None = None,
+                       purpose: str | None = None, limit: int = 10, casebook: str | None = None, read: bool = False,
+                       request_id: str | None = None):
     if not purpose:
         raise C.GatewayError("purpose: required (why you are looking, in a line)")
+    if not (topic or "").strip() and not casebook:
+        raise C.GatewayError("topic: required unless you name a casebook (then cases are chosen at random from it)")
     b = await bank_bound(commission, participant_id, "bank_find")
     com, part = labels(b)
-    res = await bank_call("/find", {"topic": topic, "commission": com, "participant_id": part, "purpose": purpose,
-                                    "limit": limit})
+    body = {"topic": topic, "commission": com, "participant_id": part, "purpose": purpose, "limit": limit}
+    if casebook or read:
+        body.update(casebook=casebook, read=bool(read), request_id=rid(request_id, "read"))
+    res = await bank_call("/find", body)
     if not b["commission"]:
         res["excluded_from"] = INFORMAL_READING
     return res
+
+
+async def op_bank_catalogue():
+    return await bank_call("/catalogue", {})
+
+
+async def op_bank_casebook(action: str, casebook: str, commission: str | None = None,
+                           participant_id: str | None = None, title: str | None = None,
+                           description: str | None = None, sketches: list[str] | None = None,
+                           members: list[dict] | None = None, families: list[str] | None = None,
+                           reason: str | None = None, request_id: str | None = None):
+    b = await bank_bound(commission, participant_id, "bank_casebook")
+    com, part = labels(b)
+    r = rid(request_id, "casebook")
+    body = {"request_id": r, "action": action, "casebook": casebook, "commission": com, "participant_id": part}
+    body.update({k: v for k, v in (("title", title), ("description", description), ("sketches", sketches),
+                                   ("members", members), ("families", families), ("reason", reason)) if v is not None})
+    return dict(await bank_call("/casebook", body), request_id_to_retry_with=r)
 
 
 # ============================================================ MCP
@@ -440,9 +471,11 @@ mcp = MCPServer("cascade-lab", instructions=(
     "(search_theorems match=\"statement\" or \"docstring\" searches Cascade's statements and docstrings; "
     "trace_dependencies used_by and transitive=true show where a result is used and what it rests on, proofs "
     "included); "
-    "run CascadeLab with lab, and use the living case bank: bank_draw (independent family draws), bank_open, "
-    "bank_add (call empty for the authoring brief), bank_note, bank_flag, bank_retire, bank_exposure, bank_find (the "
-    "reference shelf), and for blind examination bank_seal, bank_answers, bank_unseal, bank_amend. Nothing is published "
+    "run CascadeLab with lab, and use the living case bank: bank_catalogue (its casebooks: collections on measurement, "
+    "inquiry and more, alongside the whole bank), bank_find (search, or read a few cases at random from a casebook, "
+    "to think with), bank_open, bank_draw (independent families, from the whole bank or one casebook), bank_add "
+    "(call empty for the authoring brief), bank_casebook, bank_note, bank_flag, bank_retire, bank_exposure, and for "
+    "blind examination bank_seal, bank_answers, bank_unseal, bank_amend. Nothing is published "
     "until workspace_publish. Checks are fresh elaboration against a cached, source-bound foundation build. "
     "The research memory (what has been thought, found, challenged and wondered about): research_on (everything "
     "bearing on a concept), research_search, research_get, research_history; contribute with research_record, "
@@ -613,29 +646,38 @@ async def bank_draw(families: int, commission: str, participant_id: str, purpose
                     request_id: str | None = None, role: str = "investigator", kind: str = "evaluation",
                     claim: str | None = None, questions: list[str] | None = None,
                     allow_exploratory_discovery: bool = False, seal_id: str | None = None,
-                       claim_record: str | None = None) -> dict:
-    """Draw independent case families from the protected Gen 9 bank and receive only the reader packet (original
-    narratives + neutral questions) and provenance. Retry with the returned request id after any interruption: the
-    same id never draws twice. `commission`: the commission number (B3-A14), open in the lab; `participant_id`:
-    `lead` or the id the lead issued you (e.g. banker-1); a stopped commission refuses its lead. `purpose`: free text
+                    claim_record: str | None = None, casebook: str | None = None) -> dict:
+    """Draw independent case families, for examining a claim against situations nobody chose for it. You receive
+    the reader packet (original records + neutral questions) and provenance. A draw spends its families: each is
+    kept out of every later evaluation draw. To read cases just to think with, use bank_find instead, which spends
+    nothing for anyone else.
+    `casebook`: draw from one casebook (bank_catalogue lists them, e.g. measurement and inquiry); omitted, from the
+    whole bank, spread across trade domains. `claim_record`: the research record the claim is about; families with
+    a case written for it are excluded, and provenance shows where every bank-authored case came from.
+    Retry with the returned request id after any interruption: the same id never draws twice. `purpose`: free text
     up to 300.
-    The provenance `label` is always `exploratory`, independent of `kind`: the Lab never certifies a draw as fresh or
-    unseen. `rule.lab_label` gives the reason (unresolved ledger history, or that claim-relative independence must be
-    established by evidence for the specific claim).
+    The provenance `label` is always `exploratory`: the Lab never certifies a draw as fresh or unseen, and
+    claim-relative independence is established by evidence for the specific claim (`rule.lab_label` says why).
     Blind examination: pass `seal_id` (from bank_seal) instead of `claim`; the seal must belong to the same
     `commission` and must not have been unsealed. Families you opened or found for reference under this commission
     are excluded from your draw (only yours, only in this commission)."""
     return await op_bank_draw(families, commission, participant_id, purpose, request_id, role, kind, claim,
-                              questions, allow_exploratory_discovery, seal_id, claim_record)
+                              questions, allow_exploratory_discovery, seal_id, claim_record, casebook)
 
 
 @mcp.tool()
 async def bank_add(case: dict | None = None, commission: str | None = None, participant_id: str | None = None,
-                   request_id: str | None = None) -> dict:
-    """Add a case to the living bank. Call with no case to get the authoring brief (no commission needed). With a
-    case ({"original": …, optional "family" for a sibling, "corrects" for a correction, labels and any optional
-    fields}) it is saved and its new ID returned. Authoring is recorded as your exposure."""
-    return await op_bank_add(case, commission, participant_id, request_id)
+                   request_id: str | None = None, casebooks: list | dict | None = None,
+                   developed_for: str | None = None, claim_record: str | None = None) -> dict:
+    """Add a case to the living bank: from a house, a laboratory, a survey, an archive, a historical dispute or
+    everyday reasoning, whenever a concrete situation sharpens a question. Call with no case to get the authoring
+    brief. With a case ({"original": …, optional "family" for a sibling, "corrects" for a correction, labels and any
+    optional fields}) it is saved and its new ID returned.
+    `casebooks`: place it at once, ["measurement-and-inquiry"] or {"<casebook>": "<why it belongs>"}.
+    `developed_for` / `claim_record`: if you wrote it while developing a claim, say so (kept in the ledger, never
+    shown to readers): it is then never drawn as independent evidence for that claim record, nor by you in this
+    commission, and every later draw that includes it shows its origin."""
+    return await op_bank_add(case, commission, participant_id, request_id, casebooks, developed_for, claim_record)
 
 
 @mcp.tool()
@@ -683,20 +725,53 @@ async def bank_exposure(ids: list[str] | None = None) -> dict:
 
 @mcp.tool(annotations=RO)
 async def bank_status() -> dict:
-    """Ledger head, event count, open batches and unresolved history (no narratives)."""
+    """Ledger head, event count, open batches and unresolved history (no narratives). For what the bank holds, see
+    bank_catalogue."""
     return await op_bank_status()
 
 
+@mcp.tool(annotations=RO)
+async def bank_catalogue() -> dict:
+    """What the case bank holds: its casebooks (collections such as measurement and inquiry), each with a
+    description of the situations it contains and why they are worth thinking with, its size and its spread across
+    domains and scale; and the whole bank alongside. Reading the catalogue records nothing and spends nothing.
+    From a casebook you can read a few cases at random (bank_find with `casebook` and no topic), search it
+    (bank_find with a topic), or draw independent families from it to examine a claim (bank_draw with `casebook`)."""
+    return await op_bank_catalogue()
+
+
 @mcp.tool()
-async def bank_find(topic: str, commission: str | None = None, participant_id: str | None = None, purpose: str | None = None,
-                    limit: int = 10) -> dict:
-    """Search the reference shelf: cases to think with. Returns case IDs with one-line descriptions; read one with
-    bank_open. Only families eligible for reference are searched (none in a draw that is still open, none recorded
-    as reserved). Every family listed counts as looked at: it is excluded from evaluation draws by you under this
-    commission, and nowhere else. `topic`: words to match (up to 300 characters; words of 3+ letters count);
-    `purpose`: free text up to 300; `limit`: 1-25 (default 10). The search is recorded.
-    The shelf never shows a family in an unclosed draw or reserved."""
-    return await op_bank_find(topic, commission, participant_id, purpose, limit)
+async def bank_casebook(action: str, casebook: str, commission: str | None = None, participant_id: str | None = None,
+                        title: str | None = None, description: str | None = None, sketches: list[str] | None = None,
+                        members: list[dict] | None = None, families: list[str] | None = None,
+                        reason: str | None = None, request_id: str | None = None) -> dict:
+    """Shape a casebook. `action`:
+    `define` creates one (`casebook` ID of lowercase letters, digits and '-'; `title`; `description`: what kinds of
+    situations it holds and why they repay thought) or revises its title, description or `sketches` (up to 12
+    one-line sketches of situations, in your own words, never quoted from a case).
+    `assign` adds `members`: [{"family" or "case_id", "note": "what makes it interesting here"}] (up to ~50 per
+    call); a family may belong to several casebooks. Notes are shown with search and reading results, never to a
+    blind reader.
+    `unassign` removes `families`, with a `reason`.
+    Every change is kept in the ledger, so the casebook any earlier draw came from can be reconstructed."""
+    return await op_bank_casebook(action, casebook, commission, participant_id, title, description, sketches,
+                                  members, families, reason, request_id)
+
+
+@mcp.tool()
+async def bank_find(topic: str | None = None, commission: str | None = None, participant_id: str | None = None,
+                    purpose: str | None = None, limit: int = 10, casebook: str | None = None, read: bool = False,
+                    request_id: str | None = None) -> dict:
+    """Cases to think with. Reading here is not an examination and spends nothing for anyone else.
+    `casebook` with no `topic`: a few cases chosen at random from that casebook (bank_catalogue lists them), one
+    per family. `topic`: words to match in case text, labels and casebook notes (within `casebook` if given).
+    `read=true` returns each case's text with its line; otherwise read one with bank_open. Results show which
+    casebooks a case belongs to and the curators' notes on why. `purpose`: why you are looking, up to 300
+    characters; `limit`: 1-25 (default 10).
+    Exposure: the reading is recorded, and each family shown is excluded from evaluation draws by you under this
+    commission only, so you cannot later count it as unseen evidence; informal reading (no commission) excludes
+    nothing. Families held in an open draw or reserved are never shown."""
+    return await op_bank_find(topic, commission, participant_id, purpose, limit, casebook, read, request_id)
 
 
 @mcp.tool()
@@ -1379,7 +1454,7 @@ def document_request_ids(server):
 document_request_ids(mcp)
 
 # Commission parameters: stated once per tool, by class (design #79 step 3, and the Owner's informal-work rule).
-COMMISSION_OPTIONAL = {"workspace_create", "file_write", "file_edit", "workspace_sync", "workspace_retire", "bank_open", "bank_find",
+COMMISSION_OPTIONAL = {"workspace_create", "file_write", "file_edit", "workspace_sync", "workspace_retire", "bank_open", "bank_find", "bank_casebook",
                        "bank_note", "bank_add", "bank_flag", "research_record", "research_record_batch", "research_relate", "research_maintain",
                        "research_settle", "library_register"}
 COMMISSION_REQUIRED = {"workspace_publish", "bank_draw", "bank_seal", "bank_answers", "bank_unseal", "bank_amend",
@@ -1429,6 +1504,7 @@ REST = {
     "bank_flag": (op_bank_flag, True), "bank_retire": (op_bank_retire, True), "bank_exposure": (op_bank_exposure, True),
     "bank_find": (op_bank_find, True), "bank_seal": (op_bank_seal, True), "bank_answers": (op_bank_answers, True),
     "bank_unseal": (op_bank_unseal, True), "bank_amend": (op_bank_amend, True),
+    "bank_catalogue": (op_bank_catalogue, True), "bank_casebook": (op_bank_casebook, True),
     "research_on": (research_on, True), "research_search": (research_search, True), "research_get": (research_get, True),
     "research_history": (research_history, True), "research_view": (research_view, True),
     "research_log": (research_log, True), "research_grounds": (research_grounds, True),

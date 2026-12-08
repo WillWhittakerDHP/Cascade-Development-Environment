@@ -54,8 +54,8 @@ import uuid
 import zipfile
 from pathlib import Path
 
-from .. import (BANK_ARCHIVE, BANK_ARCHIVE_SHA256, BANK_COLLECTION_SHA256, BANK_SAMPLER_SHA256,
-                BANK_TESTS_SHA256, LAB_ID)
+from .. import (BANK_ARCHIVE, BANK_ARCHIVE_SHA256, BANK_CASEBOOK_SAMPLER_SHA256, BANK_COLLECTION_SHA256,
+                BANK_SAMPLER_SHA256, BANK_TESTS_SHA256, LAB_ID)
 from ..env import LAB_ROOT, sha256_file
 
 SCHEMA = "CASCADELAB-BANK-LEDGER-2"
@@ -108,13 +108,29 @@ def _sampler(wd):
     return Path(wd).resolve() / "original" / "tools" / "case_bank.py"
 
 
+def casebook_sampler():
+    """The casebook sampler (1.13.0): the original plus a recorded population; used only for a draw whose rule names
+    one. Its digest is pinned, like the original's."""
+    p = Path(__file__).resolve().parent / "casebook_sampler.py"
+    if sha256_file(p) != BANK_CASEBOOK_SAMPLER_SHA256:
+        raise SamplerFailed("casebook sampler digest differs from the pinned BANK_CASEBOOK_SAMPLER_SHA256")
+    return p
+
+
+def _rule_population(wd, batch):
+    """A batch's recorded population, from the collection's own batch record (present after any restore)."""
+    d = json.loads(_coll(wd).read_text())
+    b = next((x for x in d.get("batches", []) if x["id"] == batch), None)
+    return (b or {}).get("rule", {}).get("population")
+
+
 def _coll(wd):
     return Path(wd).resolve() / "working" / "collection.json"
 
 
-def _run_sampler(wd, *args, collection=None):
+def _run_sampler(wd, *args, collection=None, sampler=None):
     wd = Path(wd).resolve()
-    cmd = [sys.executable, "-I", "-B", str(_sampler(wd)), str(collection or _coll(wd)), *args]
+    cmd = [sys.executable, "-I", "-B", str(sampler or _sampler(wd)), str(collection or _coll(wd)), *args]
     p = subprocess.run(cmd, capture_output=True, text=True, cwd=str(wd / "working"))
     rel = [os.path.relpath(c, wd) if os.path.isabs(c) and c.startswith(str(wd)) else c for c in cmd[2:]]
     return {"cmd": rel, "exit": p.returncode, "stdout": p.stdout, "stderr": p.stderr}
@@ -293,7 +309,7 @@ def _positioned_state(L, s):
     1.1.0 openings included, are scoped to their participant and commission; authoring and outside uses exclude
     nothing) and sealed claims."""
     s.update(scoped={}, seals={}, seal_links={}, answers={}, unseals={}, amendments={}, finds=[],
-             reserved_families=set())
+             reserved_families=set(), authored={})
     for pos, e in positioned(L):
         k = e.get("event")
         ok = e.get("exit", 0) == 0
@@ -302,7 +318,13 @@ def _positioned_state(L, s):
             # by its reader under its commission; an opening that recorded no commission excludes nothing.
             if e.get("participant_id") and e.get("commission"):
                 s["scoped"].setdefault((e["participant_id"], e["commission"]), set()).add(e["family"])
-        # add_case (authoring) and note_use (an outside use): recorded and shown by exposure; exclude nothing (1.2.1)
+        # add_case (authoring) and note_use (an outside use): recorded and shown by exposure; they exclude nothing by
+        # themselves (1.2.1). 1.13.0: authoring is recorded with its origin, which `select` uses (see `authored_for`).
+        elif k == "add_case" and ok and e.get("family"):
+            s["authored"].setdefault(e["family"], []).append(
+                {"case_id": e.get("case_id"), "participant_id": e.get("participant_id"), "at": e.get("at"),
+                 **{x: e["origin"][x] for x in ("commission", "developed_for", "claim_record")
+                    if (e.get("origin") or {}).get(x)}})
         elif k == "find" and ok:
             s["finds"].append((pos, e))
             for x in e.get("results", []):
@@ -320,6 +342,20 @@ def _positioned_state(L, s):
         if k in ("history_evidence", "reconcile") and ok:
             s["reserved_families"] |= set(e.get("families_reserved", []))
     return s
+
+
+def authored_for(s, claim_record=None, participant_id=None, commission=None):
+    """Families with a case authored in the bank for this claim record, or by this participant in this commission
+    (1.13.0, Owner: a case made to develop a claim cannot later become independent evidence for it). Claim-relative
+    independence in general is not decidable here: draw provenance shows every authored origin for judgment."""
+    out = set()
+    for f, origins in s.get("authored", {}).items():
+        for o in origins:
+            if (claim_record and o.get("claim_record") == claim_record) or \
+                    (participant_id and commission and o.get("participant_id") == participant_id
+                     and o.get("commission") == commission):
+                out.add(f)
+    return out
 
 
 def excluded_for(s, participant_id, commission):
@@ -484,9 +520,9 @@ def _journalled(wd, L, op, args, action, record, role=None, participant_id=None,
     return r, e
 
 
-def _mutate(wd, L, op, args, record, role=None, participant_id=None):
-    """Run one ORIGINAL-sampler mutation under the journal."""
-    return _journalled(wd, L, op, args, lambda: _run_sampler(wd, *args), record, role, participant_id)
+def _mutate(wd, L, op, args, record, role=None, participant_id=None, sampler=None):
+    """Run one sampler mutation under the journal (the ORIGINAL sampler unless a casebook draw names its own)."""
+    return _journalled(wd, L, op, args, lambda: _run_sampler(wd, *args, sampler=sampler), record, role, participant_id)
 
 
 @contextlib.contextmanager
@@ -814,7 +850,9 @@ def select(wd, prereg_id, allow_exploratory_discovery=False):
                              "unsealed; it can no longer be drawn blind")
         rule = json.loads(json.dumps(p["rule"]))
         scoped = s["scoped"].get((p["participant_id"], p["commission"]), set()) - s["excluded"]
-        excluded = sorted(excluded_for(s, p["participant_id"], p["commission"]) | collection_batch_families(_coll(wd)))
+        authored = authored_for(s, p.get("claim_record"), p["participant_id"], p["commission"]) - s["excluded"]
+        excluded = sorted(excluded_for(s, p["participant_id"], p["commission"]) | collection_batch_families(_coll(wd))
+                          | authored)
         unres = unresolved(L)
         label = "exploratory"
         rule["lab_label"] = (f"exploratory: CascadeLab ledger incomplete ({'; '.join(u['item'] for u in unres)})"
@@ -834,6 +872,9 @@ def select(wd, prereg_id, allow_exploratory_discovery=False):
                 ur["basis"] += (f"; {len(scoped)} famil{'y' if len(scoped) == 1 else 'ies'} opened or found for "
                                 f"reference by {p['participant_id']} under {p['commission']} (excluded for this "
                                 "participant in this commission only)")
+            if authored:
+                ur["basis"] += (f"; {len(authored)} famil{'y' if len(authored) == 1 else 'ies'} with a case authored "
+                                "for this claim record or by this participant in this commission")
             ur["excluded_families"] = sorted(set(ur.get("excluded_families", [])) | set(excluded))
             rule.setdefault("commission", p["commission"])
         elif not allow_exploratory_discovery:
@@ -850,9 +891,15 @@ def select(wd, prereg_id, allow_exploratory_discovery=False):
                     "rule_sha256": sha256_file(wd / rp), "role": p["role"], "participant_id": p["participant_id"],
                     "kind": p["kind"], "repair_of": p.get("repair_of"),
                     "discovery_exposure_accepted": p["kind"] == "discovery",
-                    **({"scoped_excluded_families": sorted(scoped)} if scoped and p["kind"] == "evaluation" else {})}
+                    **({"scoped_excluded_families": sorted(scoped)} if scoped and p["kind"] == "evaluation" else {}),
+                    **({"authored_excluded_families": sorted(authored)} if authored and p["kind"] == "evaluation" else {}),
+                    **({"casebook": pop["casebook"], "casebook_definition_sha256": pop["definition_sha256"],
+                        "population_families": len(pop["families"]), "sampler_sha256": BANK_CASEBOOK_SAMPLER_SHA256}
+                       if pop else {})}
+        pop = rule.get("population")
         r, _ = _mutate(wd, L, "select", ("select", "--rule", str(wd / rp), "--seed", str(p["seed"]), "--kind", p["kind"],
-                                          "--batch", p["batch_id"]), rec_fn, p["role"], p["participant_id"])
+                                          "--batch", p["batch_id"]), rec_fn, p["role"], p["participant_id"],
+                       sampler=casebook_sampler() if pop else None)
     return r
 
 
@@ -874,7 +921,8 @@ def open_batch(wd, batch, participant_id=None):
             return {"batch": batch, "exit": r["exit"], "stderr": r["stderr"][-400:],
                     "opened_file": str(out) if r["exit"] == 0 else None,
                     "stdout_sha256": sha_bytes(r["stdout"].encode()), "participant_id": participant_id}
-        r, e = _mutate(wd, L, "open_batch", ("open-batch", batch), rec_fn, None, participant_id)
+        r, e = _mutate(wd, L, "open_batch", ("open-batch", batch), rec_fn, None, participant_id,
+                       sampler=casebook_sampler() if _rule_population(wd, batch) else None)
     return {"exit": r["exit"], "stderr": r["stderr"], "opened_file": e["opened_file"], "stdout_sha256": e["stdout_sha256"]}
 
 
@@ -882,7 +930,8 @@ def close_batch(wd, batch, outcome, participant_id=None, note=None):
     with _session(wd) as (wd, L):
         r, _ = _mutate(wd, L, "close_batch", ("close-batch", batch, "--outcome", outcome),
                        lambda r: {"batch": batch, "outcome": outcome, "exit": r["exit"], "stderr": r["stderr"][-400:],
-                                  "participant_id": participant_id, **({"note": note} if note else {})})
+                                  "participant_id": participant_id, **({"note": note} if note else {})},
+                       sampler=casebook_sampler() if _rule_population(wd, batch) else None)
     return r
 
 
@@ -1165,7 +1214,8 @@ def migrate(wd):
 
 # ------------------------------------------------------------------------------- prereg helper
 
-def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=(), participant_id=None, commission=None):
+def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=(), participant_id=None, commission=None,
+                  population=None):
     """A metadata-only stratified rule: `families` slots, each restricted to one distinct value of `label`
     (default: domains), chosen deterministically from the seed among values with eligible families.  Reads only
     the sampler `index` (no descriptions).  Eligibility = research use, current version, family not excluded by
@@ -1175,7 +1225,8 @@ def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=(),
         rows = json.loads(r["stdout"])["index"]
         excl = excluded_for(state(L), participant_id, commission) | collection_batch_families(_coll(wd)) | set(exclude_more)
     elig = [x for x in rows if x.get("use", "research") == "research" and not x.get("superseded_by")
-            and x.get("family") and x["family"] not in excl and not x.get("reserved")]
+            and x.get("family") and x["family"] not in excl and not x.get("reserved")
+            and (population is None or x["family"] in population)]
     vals = {}
     for x in elig:
         v = x.get(label)

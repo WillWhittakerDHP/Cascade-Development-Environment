@@ -12,8 +12,9 @@ call or a restart resumes and never draws a second batch. Reusing an id with dif
 Requests are serialized (one ledger writer), and CascadeLab's own .ledger.lock still applies.
 
 Endpoints (JSON over HTTP/1.1 on the socket): GET /status; POST /draw, /add, /open, /note, /flag, /retire, /close,
-/exposure, /brief, /checkpoint, and (CascadeLab 1.2.0) /seal, /answers, /unseal, /amend, /find. The living-bank
-operations are CascadeLab's (cascadelab/bank/living.py, sealed.py, shelf.py).
+/exposure, /brief, /checkpoint, and (CascadeLab 1.2.0) /seal, /answers, /unseal, /amend, /find, and (1.13.0)
+/catalogue, /casebook. The living-bank operations are CascadeLab's (cascadelab/bank/living.py, sealed.py, shelf.py,
+casebooks.py).
 
 Refusals name the field and the rule it broke ("commission: required, …").
 """
@@ -38,6 +39,11 @@ try:                                    # CascadeLab 1.2.0: sealed claims and th
     from cascadelab.bank import sealed as SE, shelf as SH  # noqa: E402
 except ImportError:                     # an older Lab behind this service: those endpoints refuse
     SE = SH = None
+try:                                    # CascadeLab 1.13.0: casebooks
+    from cascadelab.bank import casebooks as CB  # noqa: E402
+except ImportError:
+    CB = None
+CASEBOOK_RE = re.compile(r"^[a-z][a-z0-9-]{1,47}$")
 
 LOCK = threading.Lock()
 
@@ -100,6 +106,12 @@ def validate_draw(b):
             raise Bad(f"{k} must be text up to 4000 characters")
     if b.get("claim_record") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,79}", str(b["claim_record"])):
         raise Bad("claim_record: expected a research record id")
+    cbk = b.get("casebook")
+    if cbk is not None:
+        if CB is None:
+            raise Bad("casebook: this bank runs a CascadeLab without casebooks (needs 1.13.0)")
+        if not isinstance(cbk, str) or not CASEBOOK_RE.match(cbk):
+            raise Bad(f"casebook: a casebook ID from bank_catalogue (got {cbk!r:.100})")
     return rid, {**({"claim_record": b["claim_record"]} if b.get("claim_record") else {}),
                  **({"principal": text(b, "principal", 120)} if b.get("principal") else {}),
                  "families": fam, "commission": b["commission"], "participant_id": b["participant_id"],
@@ -109,7 +121,7 @@ def validate_draw(b):
                  "scope": b.get("scope", "as described by the purpose"),
                  "counterexample_criterion": b.get("counterexample_criterion", "not stated (exploratory)"),
                  "allow_exploratory_discovery": bool(b.get("allow_exploratory_discovery", False)),
-                 **({"seal_id": seal_id} if seal_id else {})}
+                 **({"seal_id": seal_id} if seal_id else {}), **({"casebook": cbk} if cbk else {})}
 
 
 def idempotent(op, rid, params, fn):
@@ -140,7 +152,9 @@ def draw(body):
         WD, rid, p["families"], p["participant_id"], p["commission"], p["purpose"], role=p["role"], kind=p["kind"],
         claim=p["claim"], scope=p["scope"], counterexample_criterion=p["counterexample_criterion"],
         questions=p["questions"], label=p["label"], allow_exploratory_discovery=p["allow_exploratory_discovery"],
-        **({"seal_id": p["seal_id"]} if p.get("seal_id") else {})))
+        **({"seal_id": p["seal_id"]} if p.get("seal_id") else {}),
+        **({"casebook": p["casebook"]} if p.get("casebook") else {}),
+        **({"claim_record": p["claim_record"]} if p.get("claim_record") else {})))
 
 
 def name(b, k):
@@ -170,8 +184,14 @@ def add(body):
     if not isinstance(case, dict):
         raise Bad('"case" must be a JSON object (see /brief)')
     part = text(body, "participant_id", 80)
-    return idempotent("add", body.get("request_id", ""), {"case": case, "participant_id": part},
-                      lambda: LV.add(WD, case, part))
+    # 1.13.0: the authoring commission (the binding's, or `conversation`), and the case's origin and casebooks
+    com = name(body, "commission") if body.get("commission") is not None else "case-authoring"
+    extra = {k: body[k] for k in ("developed_for", "claim_record", "casebooks") if body.get(k) is not None}
+    if extra.get("claim_record") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,79}", str(extra["claim_record"])):
+        raise Bad("claim_record: expected a research record id")
+    return idempotent("add", body.get("request_id", ""), {"case": case, "participant_id": part, "commission": com,
+                                                          **extra},
+                      lambda: LV.add(WD, case, part, com, **extra))
 
 
 def open_(body):
@@ -248,12 +268,55 @@ def amend(body):
 
 def find(body):
     need_lab("topic")
-    topic, com, part = text(body, "topic", 300), name(body, "commission"), name(body, "participant_id")
+    cbk = body.get("casebook")
+    if cbk is not None and (CB is None or not isinstance(cbk, str) or not CASEBOOK_RE.match(cbk)):
+        raise Bad(f"casebook: a casebook ID from bank_catalogue (got {cbk!r:.100})")
+    raw_topic = body.get("topic")
+    if cbk is None or (isinstance(raw_topic, str) and raw_topic.strip()):
+        topic = text(body, "topic", 300)            # with a casebook and no topic: a random reading from it
+    else:
+        topic = None
+    com, part = name(body, "commission"), name(body, "participant_id")
     pur = text(body, "purpose", 300)
     lim = body.get("limit", 10)
     if not isinstance(lim, int) or isinstance(lim, bool) or not 1 <= lim <= SH.MAX_RESULTS:
         raise Bad(f"limit: an integer 1-{SH.MAX_RESULTS} (got {lim!r:.40})")
-    return SH.find(WD, topic, com, part, pur, lim)
+    read = body.get("read", False)
+    if not isinstance(read, bool):
+        raise Bad("read: true or false")
+    if cbk is None and not read:                  # the 1.2.0 call, unchanged
+        return SH.find(WD, topic, com, part, pur, lim)
+    nonce = body.get("request_id") if isinstance(body.get("request_id"), str) and ID_RE.match(body["request_id"]) else None
+    return SH.find(WD, topic, com, part, pur, lim, casebook=cbk, read=read, nonce=nonce)
+
+
+# ----------------------------------------------------------------- 1.13.0: casebooks
+
+def catalogue(body):
+    if CB is None:
+        raise Bad("catalogue: this bank runs a CascadeLab without casebooks (needs 1.13.0)")
+    return CB.catalogue(WD)
+
+
+def casebook(body):
+    if CB is None:
+        raise Bad("casebook: this bank runs a CascadeLab without casebooks (needs 1.13.0)")
+    action, cbk = body.get("action"), body.get("casebook")
+    if action not in ("define", "assign", "unassign"):
+        raise Bad(f"action: one of define, assign, unassign (got {action!r:.40})")
+    if not isinstance(cbk, str) or not CASEBOOK_RE.match(cbk):
+        raise Bad("casebook: an ID of 2-48 characters: lowercase letters, digits and '-', starting with a letter")
+    com, part = name(body, "commission"), name(body, "participant_id")
+    params = {k: body.get(k) for k in ("action", "casebook", "title", "description", "sketches", "members",
+                                       "families", "reason")} | {"commission": com, "participant_id": part}
+
+    def run():
+        if action == "define":
+            return CB.define(WD, cbk, part, com, body.get("title"), body.get("description"), body.get("sketches"))
+        if action == "assign":
+            return CB.assign(WD, cbk, body.get("members"), part, com)
+        return CB.unassign(WD, cbk, body.get("families"), part, com, body.get("reason"))
+    return idempotent("casebook", body.get("request_id", ""), params, run)
 
 
 def retrieve(body):
@@ -396,7 +459,8 @@ class Handler(BaseHTTPRequestHandler):
                   "/retrieve": lambda: retrieve(b), "/provenance": lambda: provenance(b),
                   "/checkpoint": lambda: {"head": W.head(W._ledger(WD))},
                   "/seal": lambda: seal(b), "/answers": lambda: answers(b), "/unseal": lambda: unseal(b),
-                  "/amend": lambda: amend(b), "/find": lambda: find(b)}
+                  "/amend": lambda: amend(b), "/find": lambda: find(b),
+                  "/catalogue": lambda: catalogue(b), "/casebook": lambda: casebook(b)}
         if self.path in routes:
             return self.handle_one(routes[self.path])
         self.reply(404, {"ok": False, "error": "not found"})
