@@ -1,5 +1,61 @@
 # CascadeLab changes
 
+## 1.13.0 — Casebooks; reading distinguished from examination; authoring records its origin (2026-12-08; Owner, "Cascade — Casebooks: response to engineering assessment")
+
+- **Casebooks** (`cascadelab/bank/casebooks.py`). Collections gathered by intellectual concern over the one population,
+  family identity and exposure ledger. A casebook has a title, a description of the situations it holds and why they
+  repay thought, optional curators' sketches, and member families, each with an optional note on why it belongs. A
+  family may belong to several. Every change appends a `casebook` ledger event naming an immutable definition snapshot
+  (`casebooks/def-<sha12>.json`); snapshots travel in `bank export` and are checked on `restore`. `catalogue()` is
+  metadata only (no case text, no family names, nothing about held families) and records nothing.
+- **Casebook draws** (`cascadelab/bank/casebook_sampler.py`). The original Gen 9 sampler plus one feature: a rule may
+  carry `population` = {casebook, definition_sha256, families}. Selection then considers only those families;
+  everything else is the original's, and its 34 tests pass unchanged against it. Batches record new algorithm ids
+  (`sha256-family-matching-v5-casebook-population` / `-claim-specific`); the rule carries the exact family list. The
+  digest is pinned (`BANK_CASEBOOK_SAMPLER_SHA256`). Draws that name no casebook still run the original sampler
+  unchanged; the original's `validate` accepts the new batches. `living.draw(casebook=…)` stratifies by domains
+  within the casebook where the population allows.
+- **Reading is not examination** (`shelf.find`). With a casebook and no topic it returns a random selection, one
+  current case per family, seeded by the request (a retry shows the same cases); with a topic it searches within the
+  casebook and matches curators' notes as well as case text; `read=True` returns the text. Results show casebook
+  memberships and notes. Exposure is unchanged: a reading excludes the family only from evaluation draws by that
+  participant under that commission. Topic-search ties are ordered by a hash of the asker and topic, so different
+  investigators don't all see the same first cases.
+- **Random reading from the whole bank** as well as a casebook (no topic, no casebook). The request id seeds it, so a
+  retry shows the same cases. `variants=True` shows every current variant of each family; results always say how many
+  variants a family has, since one variant need not show what the family offers.
+- **Surveys** (`cascadelab/bank/surveys.py`): systematic reading while the bank changes. `start` fixes the scope's
+  families (the whole bank or a casebook) in a hash order, as an immutable snapshot named in a `survey` ledger event;
+  positions never move. A survey reading shows the families at fixed positions with all their variants; a family held
+  in an open draw or reserved is deferred (only its position is reported) and returns through `remaining` once
+  released. `extend` appends families added since, at the end, so assignments already made don't shift. Coverage is
+  computed from the ledger. (Replaces an earlier draft of this release that paged a recomputed population by offset,
+  which could skip or repeat families when cases were added or held mid-survey; review of PR #292.)
+- **Repairs from the review of PR #292.** Casebook placement is validated completely before a case is saved
+  (`casebooks.check_placement`), and `living.add(request_id=…)` finds a case an interrupted earlier attempt created
+  (from its `add_case` event, or from the recovery of an interrupted one) and only completes what is missing, so a
+  request never creates two cases; the service forgets a request that was refused before the ledger moved, so it can
+  be corrected and retried under the same id. `rule_template` applies the claim-origin exclusions `select` applies,
+  so stratification never builds a slot on families the selection will refuse (before, on a fresh synthetic bank, 7
+  of 10 first draws naming an authored claim record failed and left a refused selection in the ledger).
+- **From an independent review of the branch:** a retry now looks for an earlier attempt only after crash recovery
+  has run, so a crash between a case's creation and its `add_case` event can't lead a retry to create a second case;
+  such a recovered case gets an `authored_origin` event carrying its origin. Survey orders travel in `bank export`
+  with casebook definitions and are checked on `restore`.
+- **Coverage accounts and source conventions (from the CasePop population).** A casebook may carry `coverage`: what
+  was sought, found, left thin or not searched, after the CasePop coverage tally. The authoring brief asks for the
+  population's conventions: `source_channel` (documentation, literature, investigation, forum, model-variant for a
+  constructed case) and a `source_ref` saying exactly what was read and what was not; it asks authors to keep
+  measured or reported values, tabulated or standard values and stipulated ones apart, and to keep interpretations
+  and disagreements that belong to the record, attributed.
+- **Authoring records its origin** (`living.add`). The authoring commission is the real one (it was always
+  `case-authoring`), so a case's author is kept from drawing it as evaluation in that commission; `developed_for` and
+  `claim_record` are kept in the ledger (never in the case). `select` excludes families authored for the draw's
+  `claim_record` (`workflow.authored_for`); every draw lists `authored_in_bank` origins for judgment. `casebooks`
+  places a new case at once.
+- The authoring brief welcomes any field of inquiry and asks authors to keep the situation and its questions, not
+  conclusions, so a case can still teach something unanticipated.
+
 ## 1.12.0 — DeclTrace records private declarations and looks through matchers (2026-12-07; issue #245)
 
 - **Private declarations are recorded.** `DeclTrace.body.lean` (behind `dir uses`, `dir used-by`, `dir find` and the

@@ -19,7 +19,8 @@ issued participant: --commission B3-A14 --participant critic-2, or CASCADE_COMMI
   cascade-lab publish NAME -m MESSAGE [--no-push] | sync NAME | cancel JOB
   cascade-lab bank draw --families 5 --commission C --participant P --purpose TEXT [--request-id ID]
                         [--role R] [--kind evaluation|discovery] [--claim TEXT] [--question Q ...] [--out FILE]
-  cascade-lab bank status | bank close BATCH OUTCOME [PARTICIPANT]
+                        [--casebook ID]
+  cascade-lab bank catalogue | bank status | bank close BATCH OUTCOME [PARTICIPANT]
 """
 import json, os, sys, urllib.error, urllib.request, uuid
 
@@ -104,12 +105,13 @@ def main(a):
                    **bind,
                    purpose=opt(rest, "--purpose"), role=opt(rest, "--role", "investigator"),
                    kind=opt(rest, "--kind", "evaluation"), claim=opt(rest, "--claim"),
-                   questions=opt(rest, "--question", many=True) or None)
+                   questions=opt(rest, "--question", many=True) or None, casebook=opt(rest, "--casebook"))
         if out and res.get("ok"):
             with open(out, "w") as f:
                 json.dump(res["result"], f, indent=1, ensure_ascii=False)
             res = {"ok": True, "result": {"written": out, "provenance": res["result"].get("provenance")}}
     elif c == "bank" and r[:1] == ["status"]: res = call("bank_status")
+    elif c == "bank" and r[:1] == ["catalogue"]: res = call("bank_catalogue")
     elif c == "bank" and r[:1] == ["close"]: res = call("bank_close", batch=r[1], outcome=r[2], commission=com,
                                                               participant_id=r[3] if len(r) > 3 else part)
     else:

@@ -166,6 +166,9 @@ def export(wd, out, protected_out=None, handoff=False):
                     if x.get("stored") and (wd / x["stored"]).exists():
                         pre[x["stored"]] = w.encode_b64((wd / x["stored"]).read_bytes())
         prot = _protected(wd, L)
+        # 1.13.0: casebook definitions hold no narratives; they travel in the snapshot, like preregistrations
+        cbf = {e["stored"]: w.encode_b64((wd / e["stored"]).read_bytes())
+               for e in L["events"] if e["event"] in ("casebook", "survey") and e.get("stored")}
         S = {"schema": SNAPSHOT, "exported_by": LAB_ID, "exported_at": w.now(), "kind": L["kind"],
              "ledger_id": L["ledger_id"], "branch": L.get("branch", "main"), "base": _base(L),
              "identities": {k: L.get(k) for k in ("archive_sha256", "frozen_collection_sha256", "sampler_sha256",
@@ -173,7 +176,7 @@ def export(wd, out, protected_out=None, handoff=False):
              "head": w.head(L), "seq": len(L["events"]) - 1,
              "unresolved": w.unresolved(L),
              "ledger": L, "collection": {"sha256": w.sha_bytes(work), "delta": collection_delta(orig, work)},
-             "prereg_files": pre, "protected": prot,
+             "prereg_files": pre, "protected": prot, **({"casebook_files": cbf} if cbf else {}),
              "protected_note": "protected artifacts (originals, readings) are NOT in this file; they travel separately "
                                "at the access level of the bank"}
         if L.get("NOTICE"):
@@ -296,6 +299,16 @@ def restore(snapshot, new_wd, archive=None, trust=None, branch=None, protected=N
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_bytes(raw)
             w._readonly(p)
+        for e in L["events"]:          # 1.13.0: casebook definitions and survey orders, checked against the ledger
+            if e["event"] in ("casebook", "survey") and e.get("stored"):
+                raw = w.decode_b64(S.get("casebook_files", {}).get(e["stored"], ""))
+                if w.sha_bytes(raw) != e.get("definition_sha256", e.get("order_sha256")):
+                    raise SnapshotError(f"{e['event']} file {e['stored']} does not match the ledger")
+                p = wd / e["stored"]
+                if not p.exists():
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_bytes(raw)
+                    w._readonly(p)
         prot_ok = None
         if protected:
             prot_ok = []

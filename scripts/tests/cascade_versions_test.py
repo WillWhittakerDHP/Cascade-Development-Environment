@@ -92,8 +92,14 @@ class SupersededAndTransition(unittest.TestCase):
 
     def test_open_transition_allows_it_and_has_rules(self):
         v = self.two()
-        v["cascade"]["transition"] = {"from": "1.0.0", "to": "1.0.1", "opened": "2026-12-04", "open": ["workspaces"]}
+        v["cascade"]["transition"] = {"from": "1.0.0", "to": "1.0.1", "opened": "2026-12-04", "deployer": "oauth:Claude",
+                                      "commission": "CE-06", "open": ["workspaces"]}
         self.assertEqual(CV.check(v), [])
+        for k, bad, why in (("deployer", " ", "transition.deployer"), ("commission", "B3-A14", "transition.commission")):
+            w = copy.deepcopy(v); w["cascade"]["transition"][k] = bad
+            self.assertTrue(any(b.startswith(why) for b in CV.check(w)), k)
+        w = copy.deepcopy(v); del w["cascade"]["transition"]["deployer"]
+        self.assertTrue(any(b.startswith("transition:") for b in CV.check(w)))
         v["cascade"]["transition"]["to"] = "1.0.0"
         self.assertTrue(any("moves to the active release" in b for b in CV.check(v)))
         v["cascade"]["transition"].update(to="1.0.1", open=[])

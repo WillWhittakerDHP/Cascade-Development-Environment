@@ -18,8 +18,10 @@ plain text fails CI. Historical text (receipts, notes, handoff history, commissi
 identities and is never rewritten.
 
 Release statuses (RELEASE_STATUSES): candidate, prerelease, adopted, superseded (with superseded_by). While a move
-between releases is open, `cascade.transition` records it: {from, to, opened, open: [what is still on `from`]}; it
-selects nothing and is deleted when `open` is empty.
+between releases is open, `cascade.transition` records it: {from, to, opened, deployer, commission, open: [what is
+still on `from`]}; it selects nothing and is deleted when `open` is empty. `deployer` names the one session or
+connection that deploys while the move is open (#191); `commission` is the one engineering commission (CE-nn) its
+sweep writes go under (#190).
 
 Importable: active_release(), release(v), build(name), ordinary_build(v), check(), source_pin(source_id),
 transition(), doc_pointers(), sync_docs().
@@ -151,13 +153,18 @@ def check(v=None):
         bad.append(f"active_release {active} has status {rels[active].get('status')}, not adopted")
     t = c.get("transition")
     if t is not None:
-        if not isinstance(t, dict) or set(t) - {"from", "to", "opened", "open", "note"} or not {"from", "to", "opened", "open"} <= set(t):
-            bad.append("transition: exactly from, to, opened, open (a list) and an optional note")
+        need = {"from", "to", "opened", "deployer", "commission", "open"}
+        if not isinstance(t, dict) or set(t) - need - {"note"} or not need <= set(t):
+            bad.append("transition: exactly from, to, opened, deployer, commission, open (a list) and an optional note")
         else:
             if t["from"] not in rels:
                 bad.append(f"transition from {t['from']}: not a registered release")
             if t["to"] != active:
                 bad.append(f"transition to {t['to']}: a transition moves to the active release ({active})")
+            if not isinstance(t["deployer"], str) or not t["deployer"].strip():
+                bad.append("transition.deployer: the one session or connection that deploys while the move is open")
+            if not isinstance(t["commission"], str) or not re.fullmatch(r"CE-\d{2,3}", t["commission"]):
+                bad.append("transition.commission: the engineering commission (CE-nn) for the move's sweep writes")
             if not isinstance(t["open"], list) or not t["open"] or not all(isinstance(x, str) and x for x in t["open"]):
                 bad.append("transition.open: a non-empty list of what is still on the old release (delete the "
                            "transition when nothing is left)")

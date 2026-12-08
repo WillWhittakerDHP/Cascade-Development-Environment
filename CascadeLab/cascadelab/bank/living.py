@@ -29,26 +29,40 @@ A good case is short and concrete. Write it as an ordinary person or professiona
   3. What was observed, measured or documented, and what is stipulated (say which is which).
   4. A source, when a consequential premise depends on one (a standard, a manufacturer's instruction,
      a measurement method, a published report) — cite it; do any research the premise needs first.
+  5. Keep kinds of value apart: what was measured or reported, what a table or standard gives, and what is
+     stipulated for the example. An interpretation or disagreement that belongs to the record (an
+     experimenter's disputed reading, a historian's provisional identification) stays, attributed.
 
-Do not include an answer, an analysis, Cascade vocabulary or an encoding: readers meet the original record and
-neutral questions first. Keep it to what the record itself would say.
+Any field of inquiry is welcome: a house, a laboratory, a survey, an archive, a historical dispute, an
+everyday decision. Preserve the concrete situation and the questions it raised, not what anyone concluded from
+it: do not include an answer, an analysis, Cascade vocabulary or an encoding. Readers meet the original record
+and neutral questions first, and a case should stay able to teach something its author did not anticipate.
 
 Save it by giving the same command a JSON case (file or stdin):
 
-  {"original": "<the case text, items 1-4>",                           required
+  {"original": "<the case text, items 1-5>",                           required
    "family": "<existing family>",       a sibling: another variant in that family          (optional)
    "corrects": "<case ID>",             a correction of earlier wording (keeps its family)  (optional)
    "domains": ["..."],                  recommended: draws are spread across domains
-   "scale": "...", "complexity": "...", "difficulty": "...", "source_channel": "...",
+   "scale": "component" | "assembly" | "system", "complexity": "...", "difficulty": "...",
                                         other selection labels                              (optional)
-   "sources": ["..."], "notes": "...", or any other field you need — fields are optional and need not
-                                        exist on other cases}
+   "source_channel": "documentation" | "literature" | "investigation" | "forum" | "model-variant" (constructed),
+   "source_ref": "<exactly what was read: the document, sections or pages, and what was not read or not
+                  retrieved; for a constructed case, 'none (constructed)' and any background consulted>",
+   "notes": "...", or any other field you need — fields are optional and need not exist on other cases}
+
+Alongside the case (not inside it) you may give:
+  casebooks      the casebooks it belongs to: ["measurement-and-inquiry"] or {"<casebook>": "<why it belongs>"}
+  developed_for  if the case was written while developing a particular claim, say which (kept in the ledger, not
+                 shown to readers): a family with such a case is never drawn as independent evidence for that
+                 claim record, nor by you in this commission.
 
 With neither "family" nor "corrects" the case starts a new family. The bank assigns and returns the ID. Your
-authoring is recorded as your exposure to the case.
+authoring is recorded, with your commission, as your exposure to the case.
 """
 LABELS = ("domains", "scale", "complexity", "difficulty", "source_channel")
-RESERVED = {"id", "original_sha256", "usage_notes", "opened_outside_batches", "use"}
+RESERVED = {"id", "original_sha256", "usage_notes", "opened_outside_batches", "use", "casebooks", "developed_for",
+            "claim_record"}
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$")
 
 
@@ -106,7 +120,43 @@ def brief():
     return {"brief": BRIEF}
 
 
-def add(wd, case, participant_id, commission="case-authoring"):
+def _authored_by_request(wd, request_id):
+    """The case an earlier attempt of this request already created, if any: from its `add_case` event, or from the
+    recovery of an interrupted attempt (whose journalled file name carries the request id)."""
+    L = W._ledger(wd)
+    for e in L["events"]:
+        if e.get("event") == "add_case" and e.get("exit") == 0 and e.get("request_id") == request_id:
+            return {"case_id": e["case_id"], "family": e["family"], "seq": e["seq"], "kind": e.get("kind"),
+                    "corrects": e.get("corrects"), "original_sha256": e.get("original_sha256")}
+        if e.get("event") == "recovered_interrupted" and e.get("op") == "add_case" and \
+                any(f".add_{request_id}.json" in str(a) for a in e.get("args", [])):
+            added = (e.get("changes") or {}).get("cases_added", [])
+            if added:
+                c = next(x for x in json.loads(W._coll(wd).read_text())["cases"] if x["id"] == added[0])
+                return {"case_id": c["id"], "family": c["family"], "seq": e["seq"], "kind": "recovered",
+                        "corrects": c.get("corrects"), "original_sha256": c["original_sha256"]}
+    return None
+
+
+def add(wd, case, participant_id, commission="case-authoring", developed_for=None, claim_record=None, casebooks=None,
+        request_id=None):
+    """Save a new case.  1.13.0: the authoring is recorded with its origin (commission, and what it was developed for,
+    if anything), which `select` uses to keep the case from serving as independent evidence for that claim; and the
+    case may be placed in casebooks at once.  Everything is validated before the case is saved.  With a
+    `request_id`, a retry after any interruption finds the case the earlier attempt created and only completes what
+    is missing (authoring record, placement): a request never creates two cases."""
+    from . import casebooks as CB
+    placement = CB.check_placement(wd, casebooks) if casebooks is not None else {}
+    for k, v, n in (("developed_for", developed_for, 1000), ("claim_record", claim_record, 120)):
+        if v is not None and (not isinstance(v, str) or not v.strip() or len(v) > n):
+            raise SystemExit(f"{k}: text of 1-{n} characters")
+    if request_id is not None:
+        with W._session(wd):          # recover an interrupted attempt first, so its case is visible to the lookup
+            pass
+        done = _authored_by_request(wd, request_id)
+        if done:
+            return _complete_add(wd, done, participant_id, commission, placement, developed_for, claim_record,
+                                 retried=True)
     if not isinstance(case, dict) or not isinstance(case.get("original"), str) or not case["original"].strip():
         raise SystemExit('a case needs "original": the case text')
     bad = sorted(RESERVED & set(case))
@@ -139,22 +189,54 @@ def add(wd, case, participant_id, commission="case-authoring"):
             c["family"] = _next_id(set(fams))
             kind = "new family"
         c["id"] = _next_id(set(cases))
-        cf = Path("working") / f".add_{c['id']}.json"
+        cf = Path("working") / f".add_{request_id or c['id']}.json"
         (wd / cf).write_text(json.dumps(c, ensure_ascii=False))
         r, e = W._mutate(wd, L, "add_case", ("add", str(wd / cf)),
                          lambda r: {"exit": r["exit"], "stderr": r["stderr"][-400:], "case_id": c["id"],
                                     "family": c["family"], "kind": kind, "corrects": c.get("corrects"),
                                     "original_sha256": _sha(c["original"].encode()),
                                     "fields": sorted(k for k in c if k != "original"),
-                                    "participant_id": participant_id}, None, participant_id)
+                                    "participant_id": participant_id,
+                                    **({"request_id": request_id} if request_id else {}),
+                                    "origin": {"commission": commission,
+                                               **({"developed_for": developed_for} if developed_for else {}),
+                                               **({"claim_record": claim_record} if claim_record else {})}},
+                         None, participant_id)
         (wd / cf).unlink(missing_ok=True)
         if r["exit"] != 0:
             raise SystemExit("the sampler refused the case: " + r["stderr"].strip()[-300:])
-    # Authoring is exposure: record it as an opening by the author.
-    op = open_case(wd, c["id"], participant_id, reason=f"authored by {participant_id}", commission=commission,
-                   purpose="case authoring", _return_case=False)
-    return {"id": c["id"], "family": c["family"], "kind": kind, "corrects": c.get("corrects"),
-            "original_sha256": e["original_sha256"], "ledger_seq": e["seq"], "authoring_recorded": op["seq"]}
+    done = {"case_id": c["id"], "family": c["family"], "seq": e["seq"], "kind": kind, "corrects": c.get("corrects"),
+            "original_sha256": e["original_sha256"]}
+    return _complete_add(wd, done, participant_id, commission, placement, developed_for, claim_record)
+
+
+def _complete_add(wd, done, participant_id, commission, placement, developed_for, claim_record, retried=False):
+    """The steps after a case exists, each skipped if already done: the authoring record, then casebook placement."""
+    from . import casebooks as CB
+    reason = f"authored by {participant_id}"
+    if done["kind"] == "recovered":
+        # the interrupted attempt never chained its add_case event: record the case's origin now, once
+        L = W._ledger(wd)
+        if not any(x.get("event") == "authored_origin" and x.get("case_id") == done["case_id"] for x in L["events"]):
+            with W._session(wd) as (wdd, L2):
+                W._append(wdd, L2, "authored_origin", case_id=done["case_id"], family=done["family"],
+                          participant_id=participant_id,
+                          origin={"commission": commission, **({"developed_for": developed_for} if developed_for else {}),
+                                  **({"claim_record": claim_record} if claim_record else {})},
+                          note="origin of a case whose authoring was interrupted before its add_case event")
+    L = W._ledger(wd)
+    op = next((x for x in L["events"] if x.get("event") == "open_case" and x.get("case_id") == done["case_id"]
+               and x.get("reason") == reason and x.get("exit") == 0), None)
+    if op is None:     # authoring is exposure: record it as an opening by the author
+        op = open_case(wd, done["case_id"], participant_id, reason=reason, commission=commission,
+                       purpose="case authoring", _return_case=False)
+    for k, why in placement.items():
+        CB.assign(wd, k, [{"family": done["family"], **({"note": why} if why else {})}], participant_id, commission)
+    return {"id": done["case_id"], "family": done["family"], "kind": done["kind"], "corrects": done["corrects"],
+            "original_sha256": done["original_sha256"], "ledger_seq": done["seq"], "authoring_recorded": op["seq"],
+            **({"casebooks": sorted(placement)} if placement else {}),
+            **({"developed_for_recorded": True} if developed_for or claim_record else {}),
+            **({"completed_earlier_attempt": True} if retried else {})}
 
 
 # ------------------------------------------------------------------------------------------- open
@@ -385,9 +467,11 @@ def exposure(wd, ids=None):
 
 def draw(wd, request_id, families, participant_id, commission, purpose, *, role="investigator",
          kind="evaluation", claim=None, scope=None, counterexample_criterion=None, questions=None,
-         label="domains", allow_exploratory_discovery=False, seal_id=None):
+         label="domains", allow_exploratory_discovery=False, seal_id=None, casebook=None, claim_record=None):
     """Preregister → select → open → reader packet, idempotent by request id (each stage is checked against the
-    ledger, so a retry resumes and never draws twice)."""
+    ledger, so a retry resumes and never draws twice).  1.13.0: `casebook` restricts the population to that
+    casebook's families (recorded in the rule; drawn by the casebook sampler); `claim_record` names the research
+    record a claim is about, so families authored for it are excluded."""
     questions = questions or ["What does this record establish, in its own words?",
                               "What does it rule out, if anything?",
                               "What does it leave open, or not address?"]
@@ -406,20 +490,30 @@ def draw(wd, request_id, families, participant_id, commission, purpose, *, role=
                 raise SystemExit(f"seal_id: no seal {seal_id!r} in this ledger (seal the claim first with bank_seal)")
             cand = s["seals"][seal_id][1]["claim_digest"]
             claim = f"(sealed claim {seal_id}: held by the bank until answers are registered)"
+        pop = None
+        if casebook is not None:
+            from . import casebooks as CB
+            fams, dsha = CB.members(wd, casebook)
+            pop = {"casebook": casebook, "definition_sha256": dsha, "families": sorted(fams)}
+        where = f" within casebook {casebook}" if casebook else ""
         try:     # spread the draw across distinct label values when the eligible population allows it
             rule = W.rule_template(wd, families=families, label=label, seed=request_id,
-                                   participant_id=participant_id, commission=commission)
+                                   participant_id=participant_id, commission=commission,
+                                   population=set(pop["families"]) if pop else None, claim_record=claim_record)
             rule.pop("lab_rule_template", None)
-            rule["lab_strategy"] = f"stratified by {label}"
+            rule["lab_strategy"] = f"stratified by {label}{where}"
         except SystemExit:   # otherwise any eligible families (unlabelled cases included)
             rule = {"slots": [{"name": f"s{i + 1}"} for i in range(families)],
-                    "lab_strategy": f"unstratified (fewer than {families} {label} values with eligible families)"}
+                    "lab_strategy": f"unstratified{where} (fewer than {families} {label} values with eligible families)"}
+        if pop:
+            rule["population"] = pop
         claim = claim or "(exploratory draw: no frozen claim supplied)"
         reg = {"prereg_id": request_id, "batch_id": request_id, "claim": claim,
                "scope": scope or "as described by the purpose", "candidate_sha256": cand or _sha(claim.encode()),
                "counterexample_criterion": counterexample_criterion or "not stated (exploratory)", "rule": rule,
                "seed": request_id, "kind": kind, "commission": commission, "role": role,
-               "participant_id": participant_id, "purpose": purpose}
+               "participant_id": participant_id, "purpose": purpose,
+               **({"casebook": casebook} if casebook else {}), **({"claim_record": claim_record} if claim_record else {})}
         if seal_id is not None:
             reg["seal_id"] = seal_id
         pf = wd / "prereg" / f".pending_{request_id}.json"
@@ -447,11 +541,24 @@ def draw(wd, request_id, families, participant_id, commission, purpose, *, role=
     L = W._ledger(wd)
     sel = W.state(L)["selections"][request_id]
     packet = json.loads(pkt.read_text())
+    rulef = json.loads((wd / "working" / f"rule_{request_id}.json").read_text())
+    s2 = W.state(L)
+    fams = [x["family"] for x in sel.get("selected", [])]
+    origins = [dict(o, family=f) for f in fams for o in s2["authored"].get(f, [])]
     return {"request_id": request_id, "batch": request_id, "packet": packet,
             "provenance": {"label": sel.get("label"), "kind": sel.get("kind"),
                            "strategy": json.loads((wd / "working" / f"rule_{request_id}.json").read_text()).get("lab_strategy"),
                            "selected_case_ids": [r["id"] for r in packet["records"]],
-                           "families": [x["family"] for x in sel.get("selected", [])],
+                           "families": fams,
+                           **({"casebook": rulef["population"]["casebook"],
+                               "casebook_definition_sha256": rulef["population"]["definition_sha256"],
+                               "population_families": len(rulef["population"]["families"])}
+                              if rulef.get("population") else {"casebook": None}),
+                           "authored_in_bank": origins,
+                           "authored_note": ("Cases written in the bank carry their origin. The bank excludes families "
+                                             "written for this claim record or by this participant in this "
+                                             "commission; whether any other authored case bears independently on "
+                                             "the claim is a judgment its origin informs.") if origins else None,
                            "ledger_head": W.head(L), "ledger_seq": L["events"][-1]["seq"],
                            "unresolved_history": [u["item"] for u in W.unresolved(L)], "ledger_kind": L.get("kind"),
                            **({"seal_id": seal_id, "sealed": "the claim is held by the bank; register answers with "

@@ -2684,7 +2684,7 @@ LEAD_AFTER_STOP = ("handoff", "return")      # what a stopped commission still a
 # (bank evidence, reviews, conclusions, library reviews and assessments, publishing) still need a commission.
 INFORMAL_OPS = {"create", "relate", "maintain", "settle",
                 "workspace_create", "file_write", "workspace_sync", "workspace_retire",
-                "bank_open", "bank_find", "bank_note", "bank_add", "bank_flag",
+                "bank_open", "bank_find", "bank_note", "bank_add", "bank_flag", "bank_casebook", "bank_survey",
                 "library_register:source", "library_register:card", "library_register:question"}
 
 
