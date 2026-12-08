@@ -112,6 +112,25 @@ theorem exLaw_not_separable : ¬ Separable (ExLaw (β := Bool) (P := Unit) (C :=
   obtain ⟨b, hb⟩ := h
   exact hb
 
+/-- **The existential law is not separable on any bearer type with two distinct bearers** (any
+`P`, `C`).  Generalization due to critic-1 (`Critic.exLaw_not_separable_general`). -/
+theorem exLaw_not_separable_general {b₁ b₂ : β} (hne : b₁ ≠ b₂) (p : P) (x : C) :
+    ¬ Separable (ExLaw (β := β) p x) := by
+  classical
+  intro hS
+  let c₁ : Classif β P C := fun q b y => q = p ∧ b = b₁ ∧ y = x
+  let c₂ : Classif β P C := fun q b y => q = p ∧ b = b₂ ∧ y = x
+  let none' : Classif β P C := fun _ _ _ => False
+  have h := (separable_iff_mixing _).1 hS none' fun b => by
+    by_cases hb : b = b₁
+    · subst hb
+      refine ⟨c₂, ⟨b₂, rfl, rfl, rfl⟩, ?_⟩
+      funext q; ext y; simp [sigC, sig, c₂, none', hne]
+    · refine ⟨c₁, ⟨b₁, rfl, rfl, rfl⟩, ?_⟩
+      funext q; ext y; simp [sigC, sig, c₁, none', hb]
+  obtain ⟨b, hb⟩ := h
+  exact hb
+
 /-- An at-most-one law: at most one bearer is in class `x` of perspective `p`.  It is universal (a
 `∀`-statement over bearers). -/
 def AtMostOneLaw (p : P) (x : C) : Law β P C := fun c => ∀ b b', c p b x → c p b' x → b = b'

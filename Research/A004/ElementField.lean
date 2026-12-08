@@ -117,7 +117,9 @@ theorem field_mono (A A' : X → Set V) (Lic : X → Prop) (R : V → Prop)
   rintro x ⟨hl, a, ha, hr⟩; exact ⟨hl, a, h x ha, hr⟩
 
 /-- **A5, locality**: if `A` and `A'` agree at every bearer except `y`, the two fields agree at
-every bearer except `y` (the field is computed bearer by bearer). -/
+every bearer except `y` (the field is computed bearer by bearer).  Both families must have every
+admissible set nonempty, **including the changed `A' y`**: emptying one bearer's set empties the
+family and changes the field everywhere (critic-1, `Critic.field_local_needs_new_nonempty`). -/
 theorem field_local (A A' : X → Set V) (Lic : X → Prop) (R : V → Prop)
     (hA : ∀ x, (A x).Nonempty) (hA' : ∀ x, (A' x).Nonempty) (y : X)
     (h : ∀ x, x ≠ y → A x = A' x) (x : X) (hx : x ≠ y) :
