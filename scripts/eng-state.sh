@@ -60,7 +60,8 @@ try:
         "ordinary_build": v.get("releases", {}).get(rel, {}).get("ordinary_build")}
     t = v.get("transition")
     if t and t.get("open"):
-        out["registry"]["transition_open"] = {"move": f"{t.get('from')} -> {t.get('to')}", "items": t["open"]}
+        out["registry"]["transition_open"] = {"move": f"{t.get('from')} -> {t.get('to')}", "items": t["open"],
+                                              "deployer": t.get("deployer"), "commission": t.get("commission")}
 except Exception as e:  # noqa: BLE001
     notes.append(f"registry: unreadable ({e})")
 
