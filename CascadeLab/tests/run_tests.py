@@ -689,6 +689,258 @@ class ReferenceShelf(unittest.TestCase):
         self.assertEqual(bank.state(bank._ledger(nwd))["scoped"], s["scoped"])
 
 
+class Casebooks(unittest.TestCase):
+    """CascadeLab 1.13.0 (Owner, 8 Dec 2026): casebooks over the one bank; casebook draws by the casebook sampler;
+    random reading that is not an examination; authoring that records its origin."""
+
+    def setUp(self):
+        from cascadelab.bank import living, shelf, casebooks
+        self.L, self.F, self.CB = living, shelf, casebooks
+        self.td = tempfile.TemporaryDirectory(); self.root = Path(self.td.name); self.wd = self.root / "wd"
+        bank.init_synthetic(self.wd, n_cases=40)
+        self.CB.define(self.wd, "measurement", "curator", "conversation", "Measurement and inquiry",
+                       "Readings, instruments and the questions they can and cannot settle.",
+                       sketches=["A reading that two mechanisms could produce."])
+        self.members = [f"syn-family-{i}" for i in range(0, 20, 2)]          # 10 of the 20 families
+        self.CB.assign(self.wd, "measurement", [{"family": f, "note": f"why {f} belongs"} for f in self.members],
+                       "curator", "conversation")
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def events(self, kind):
+        return [e for e in bank._ledger(self.wd)["events"] if e["event"] == kind]
+
+    def coll(self):
+        return json.loads((self.wd / "working" / "collection.json").read_text())
+
+    def test_catalogue_is_metadata_only(self):
+        c = self.CB.catalogue(self.wd)
+        raw = json.dumps(c)
+        self.assertEqual([b["id"] for b in c["casebooks"]], ["(whole bank)", "measurement"])
+        m = c["casebooks"][1]
+        self.assertEqual((m["families"], m["current_families"]), (10, 10))
+        self.assertEqual(m["sketches"], ["A reading that two mechanisms could produce."])
+        self.assertNotIn("Synthetic situation", raw)                      # no case text
+        self.assertNotIn("syn-family-", raw)                              # no family names
+        self.assertNotIn("why syn", raw)                                  # no member notes
+        self.assertEqual(self.events("find") + self.events("open_case"), [])  # reading it records nothing
+
+    def test_casebook_draw_stays_in_the_casebook_and_is_reconstructible(self):
+        d = self.L.draw(self.wd, "cb-draw-0001", 3, "lead", "C-1", "explore measurement", casebook="measurement")
+        fams = set(d["provenance"]["families"])
+        self.assertTrue(fams <= set(self.members))
+        self.assertEqual(d["provenance"]["casebook"], "measurement")
+        sel = next(e for e in self.events("select") if e["batch"] == "cb-draw-0001")
+        self.assertEqual(sel["casebook"], "measurement")
+        self.assertEqual(sel["sampler_sha256"], bank.BANK_CASEBOOK_SAMPLER_SHA256)
+        rule = json.loads((self.wd / "working" / "rule_cb-draw-0001.json").read_text())
+        self.assertEqual(rule["population"]["families"], sorted(self.members))      # the draw carries its population
+        snap = self.wd / self.events("casebook")[-1]["stored"]                       # and the definition it came from
+        self.assertEqual(bank.sha_bytes(snap.read_bytes()), rule["population"]["definition_sha256"])
+        b = next(x for x in self.coll()["batches"] if x["id"] == "cb-draw-0001")
+        self.assertEqual(b["algorithm"], "sha256-family-matching-v5-casebook-claim-specific")
+        self.assertEqual(bank._run_sampler(self.wd, "validate")["exit"], 0)          # the original still validates
+        self.assertEqual(bank.close_batch(self.wd, "cb-draw-0001", "completed", "lead")["exit"], 0)
+        self.assertTrue(fams <= bank.state(bank._ledger(self.wd))["excluded"])     # spent everywhere, as any draw
+        self.assertTrue(bank.verify_chain(bank._ledger(self.wd))["ok"])
+
+    def test_broad_draws_are_unchanged(self):
+        d = self.L.draw(self.wd, "broad-0001", 3, "lead", "C-1", "whole bank")
+        self.assertIsNone(d["provenance"]["casebook"])
+        b = next(x for x in self.coll()["batches"] if x["id"] == "broad-0001")
+        self.assertEqual(b["algorithm"], "sha256-family-matching-v4-claim-specific")
+        self.assertNotIn("sampler_sha256", next(e for e in self.events("select") if e["batch"] == "broad-0001"))
+
+    def test_casebook_change_does_not_alter_an_earlier_draw(self):
+        self.L.draw(self.wd, "cb-draw-0002", 2, "lead", "C-1", "before", casebook="measurement")
+        self.CB.unassign(self.wd, "measurement", self.members[:5], "curator", "conversation", "on reflection")
+        rule = json.loads((self.wd / "working" / "rule_cb-draw-0002.json").read_text())
+        self.assertEqual(rule["population"]["families"], sorted(self.members))
+        self.assertEqual(len(self.CB.current(self.wd)[0]["casebooks"]["measurement"]["members"]), 5)
+        self.assertEqual(bank._run_sampler(self.wd, "validate")["exit"], 0)
+
+    def test_random_reading_is_not_an_examination(self):
+        r = self.F.find(self.wd, None, "C-1", "p", "something to think with", limit=4, casebook="measurement",
+                        read=True, nonce="n1")
+        fams = [x["family"] for x in r["results"]]
+        self.assertEqual(len(fams), 4)
+        self.assertEqual(len(set(fams)), 4)                                  # one case per family
+        self.assertTrue(set(fams) <= set(self.members))
+        self.assertTrue(all(x["original"].startswith("Synthetic situation") for x in r["results"]))
+        self.assertTrue(all(x["casebooks"][0]["note"].startswith("why ") for x in r["results"]))
+        s = bank.state(bank._ledger(self.wd))
+        self.assertFalse(set(fams) & s["excluded"])                          # nothing spent for anyone
+        self.assertEqual(s["scoped"][("p", "C-1")], set(fams))              # only the reader, in that commission
+        again = self.F.find(self.wd, None, "C-1", "p", "again", limit=4, casebook="measurement", nonce="n1")
+        self.assertEqual([x["family"] for x in again["results"]], fams)     # the nonce makes a retry repeatable
+        whole = self.F.find(self.wd, None, "C-1", "p", "whole bank", limit=3, nonce="w1")   # whole bank, at random
+        self.assertEqual((whole["mode"], len(whole["results"])), ("random", 3))
+        with self.assertRaises(SystemExit):
+            self.F.find(self.wd, None, "C-1", "p", "offset belongs to surveys", offset=3)
+
+    def test_survey_positions_never_shift_while_the_bank_changes(self):
+        from cascadelab.bank import surveys as SV
+        SV.start(self.wd, "survey-one", "lead", "conversation")
+        start_families = {c["family"] for c in self.coll()["cases"]}
+        seen, after_hold, held, off, k = [], [], set(), 0, 0
+        while off is not None:
+            r = self.F.find(self.wd, None, "C-1", f"reader-{k}", "survey", limit=4, survey="survey-one", offset=off)
+            seen += sorted({x["family"] for x in r["results"]})
+            if held:
+                after_hold += [x["family"] for x in r["results"]]
+            off, k = r["next_offset"], k + 1
+            if k == 2:                                  # authoring proceeds alongside the survey
+                for i in range(5):
+                    self.L.add(self.wd, {"original": f"Added during survey {i}. Q?"}, "author")
+            if k == 3:                                  # an examination holds some families
+                held = set(self.L.draw(self.wd, "hold-00001", 3, "lead", "C-H", "examination")["provenance"]["families"])
+        self.assertEqual(len(seen), len(set(seen)))                       # nothing read twice
+        self.assertFalse(set(after_hold) & held)                          # once held, deferred: never shown
+        st = SV.status(self.wd, "survey-one")
+        self.assertEqual(st["added_since"], 5)
+        bank.close_batch(self.wd, "hold-00001", "completed", "lead")      # released: remaining picks them up
+        r = self.F.find(self.wd, None, "C-1", "mop-up", "survey", limit=25, survey="survey-one", remaining=True)
+        seen += sorted({x["family"] for x in r["results"]})
+        self.assertEqual(set(seen), start_families)                       # every starting family, exactly once
+        self.assertEqual(len(seen), len(set(seen)))
+        ext = SV.extend(self.wd, "survey-one", "lead", "conversation")
+        self.assertEqual((ext["appended"], ext["first_new_offset"]), (5, len(start_families)))
+        r = self.F.find(self.wd, None, "C-1", "late", "survey", limit=25, survey="survey-one", offset=len(start_families))
+        self.assertEqual(len({x["family"] for x in r["results"]}), 5)    # the additions, at the end
+        self.assertEqual(SV.status(self.wd, "survey-one")["uncovered"], 0)
+
+    def test_survey_shows_every_variant(self):
+        from cascadelab.bank import surveys as SV
+        SV.start(self.wd, "survey-two", "lead", "conversation", casebook="measurement")
+        r = self.F.find(self.wd, None, "C-1", "p", "variants", limit=25, survey="survey-two", read=True)
+        by = {}
+        for x in r["results"]:
+            by.setdefault(x["family"], []).append(x["case_id"])
+        coll = self.coll()["cases"]
+        for f, ids in by.items():
+            self.assertEqual(sorted(ids), sorted(c["id"] for c in coll if c["family"] == f))
+        self.assertEqual(set(by), set(self.members))
+        one = self.F.find(self.wd, None, "C-1", "q", "one each", limit=3, casebook="measurement", nonce="v1")
+        self.assertTrue(all(x["family_variants"] == 2 for x in one["results"]))   # the count says there is more
+
+    def test_invalid_placement_creates_nothing_and_a_retry_never_duplicates(self):
+        n0 = len(self.coll()["cases"])
+        with self.assertRaises(SystemExit):
+            self.L.add(self.wd, {"original": "Two gauges. Q?"}, "a", casebooks={"measurement": "n" * 2000},
+                       request_id="add-req-0001")
+        self.assertEqual(len(self.coll()["cases"]), n0)                  # refused before anything was saved
+        real = self.CB.assign
+        calls = {"n": 0}
+
+        def flaky(*a, **k):                                              # the placement step fails once
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise SystemExit("simulated interruption")
+            return real(*a, **k)
+        self.CB.assign = flaky
+        try:
+            with self.assertRaises(SystemExit):
+                self.L.add(self.wd, {"original": "Two gauges. Q?"}, "a", casebooks={"measurement": "why"},
+                           request_id="add-req-0002")
+            again = self.L.add(self.wd, {"original": "Two gauges. Q?"}, "a", casebooks={"measurement": "why"},
+                               request_id="add-req-0002")
+        finally:
+            self.CB.assign = real
+        self.assertEqual(len(self.coll()["cases"]), n0 + 1)              # one case, not two
+        self.assertTrue(again["completed_earlier_attempt"])
+        self.assertIn(again["family"], self.CB.members(self.wd, "measurement")[0])
+        opens = [e for e in self.events("open_case") if e["case_id"] == again["id"]]
+        self.assertEqual(len(opens), 1)                                  # one authoring record
+
+    def test_stratification_skips_values_the_selection_would_exclude(self):
+        for i in range(4):                                               # a domain made only of authored cases
+            self.L.add(self.wd, {"original": f"Metrology {i}. Q?", "domains": ["metrology"]}, "lead",
+                       commission="C-A", claim_record="2026-12-08-x-claim")
+        for k in range(4):                                               # (each draw spends 3 of ~20 families)
+            d = self.L.draw(self.wd, f"strat-{k:04d}", 3, f"critic-{k}", "C-B", "examine",
+                            claim_record="2026-12-08-x-claim")
+            self.assertNotIn("metrology", json.dumps(d["provenance"]["strategy"]))
+        self.assertEqual([e for e in self.events("select") if e.get("exit") != 0], [])   # no refused selections
+
+    def test_notes_never_reach_a_reader_packet(self):
+        d = self.L.draw(self.wd, "cb-draw-0003", 3, "lead", "C-1", "packet", casebook="measurement")
+        self.assertNotIn("why syn", json.dumps(d["packet"]))
+        self.assertNotIn("Measurement and inquiry", json.dumps(d["packet"]))
+
+    def test_authored_cases_carry_their_origin_and_cannot_test_their_own_claim(self):
+        a = self.L.add(self.wd, {"original": "Two meters disagree on one wall. Which reading answers the question?",
+                                 "domains": ["water"]}, "lead", commission="C-A",
+                       developed_for="question-relative uncertainty", claim_record="2026-12-08-moisture-claim",
+                       casebooks={"measurement": "a reading that cannot settle the question asked"})
+        self.assertEqual(a["casebooks"], ["measurement"])
+        f = a["family"]
+        self.assertNotIn("developed_for", json.dumps(self.coll()["cases"][-1]))     # origin is in the ledger only
+        s = bank.state(bank._ledger(self.wd))
+        self.assertIn(f, bank.authored_for(s, claim_record="2026-12-08-moisture-claim"))
+        self.assertIn(f, bank.authored_for(s, participant_id="lead", commission="C-A"))
+        self.assertNotIn(f, bank.authored_for(s, participant_id="lead", commission="C-B"))
+        n = len(self.CB.members(self.wd, "measurement")[0])
+        d1 = self.L.draw(self.wd, "auth-same-claim", n - 1, "critic", "C-B", "test the claim", casebook="measurement",
+                         claim_record="2026-12-08-moisture-claim")
+        self.assertNotIn(f, d1["provenance"]["families"])
+        sel = next(e for e in self.events("select") if e["batch"] == "auth-same-claim")
+        self.assertEqual(sel["authored_excluded_families"], [f])
+
+    def test_authored_origin_is_shown_when_drawn_elsewhere(self):
+        a = self.L.add(self.wd, {"original": "An authored case. Question?", "domains": ["air"]}, "lead",
+                       commission="C-A", developed_for="a claim", casebooks=["measurement"])
+        fams = set(self.CB.members(self.wd, "measurement")[0])
+        d = self.L.draw(self.wd, "auth-elsewhere", len(fams), "critic", "C-B", "all of it", casebook="measurement")
+        self.assertIn(a["family"], d["provenance"]["families"])
+        o = [x for x in d["provenance"]["authored_in_bank"] if x["family"] == a["family"]]
+        self.assertEqual((o[0]["commission"], o[0]["developed_for"]), ("C-A", "a claim"))
+        self.assertTrue(d["provenance"]["authored_note"])
+
+    def test_a_crash_before_the_add_case_event_never_duplicates_on_retry(self):
+        import os, subprocess
+        n0 = len(self.coll()["cases"])
+        code = ("import sys; sys.path.insert(0, %r); from cascadelab.bank import living as L; "
+                "L.add(%r, {'original': 'Crash case. Q?'}, 'a', commission='C-A', developed_for='a claim', "
+                "request_id='add-crash-01')") % (str(Path(bank.__file__).resolve().parents[2]), str(self.wd))
+        env = dict(os.environ, CASCADELAB_TEST_CRASH_AFTER_SAMPLER="add_case")
+        p = subprocess.run([sys.executable, "-I", "-B", "-c", code], env=env, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 77, p.stderr[-500:])                # died between creation and its event
+        self.assertEqual(len(self.coll()["cases"]), n0 + 1)
+        again = self.L.add(self.wd, {"original": "Crash case. Q?"}, "a", commission="C-A", developed_for="a claim",
+                           request_id="add-crash-01")
+        self.assertEqual(len(self.coll()["cases"]), n0 + 1)                # the retry completed it; no second case
+        self.assertTrue(again["completed_earlier_attempt"])
+        s = bank.state(bank._ledger(self.wd))
+        self.assertEqual(s["authored"][again["family"]][0]["developed_for"], "a claim")   # origin recorded
+
+    def test_casebooks_survive_export_and_restore(self):
+        from cascadelab.bank import portable, surveys as SV
+        SV.start(self.wd, "survey-export", "lead", "conversation")
+        self.L.draw(self.wd, "cb-draw-0004", 2, "lead", "C-1", "before export", casebook="measurement")
+        snap, prot = self.root / "s.json", self.root / "prot"
+        portable.export(self.wd, snap, prot, handoff=True)       # as the backup drill's restore would
+        rwd = self.root / "restored"
+        portable.restore(snap, rwd, protected=prot)
+        self.assertEqual(self.CB.current(rwd)[1], self.CB.current(self.wd)[1])
+        self.assertEqual(bank.close_batch(rwd, "cb-draw-0004", "completed", "lead")["exit"], 0)
+        self.assertEqual(self.CB.catalogue(rwd)["casebooks"][1]["families"], 10)
+        self.assertEqual(SV.status(rwd, "survey-export")["order_sha256"], SV.status(self.wd, "survey-export")["order_sha256"])
+        self.F.find(rwd, None, "C-1", "p", "after restore", limit=3, survey="survey-export")
+
+    def test_refusals(self):
+        with self.assertRaises(SystemExit):
+            self.L.draw(self.wd, "cb-none-0001", 2, "lead", "C-1", "x", casebook="no-such-book")
+        with self.assertRaises(SystemExit):
+            self.CB.define(self.wd, "Bad ID", "c", "conversation", "t", "d")
+        with self.assertRaises(SystemExit):
+            self.CB.assign(self.wd, "measurement", [{"family": "no-such-family"}], "c", "conversation")
+        with self.assertRaises(SystemExit):
+            self.L.add(self.wd, {"original": "x"}, "a", casebooks=["no-such-book"])
+        self.assertEqual(len([c for c in self.coll()["cases"] if c["original"] == "x"]), 0)  # refused before saving
+
+
+
 class LedgerCompat110(unittest.TestCase):
     """A ledger written by CascadeLab 1.1.0 (tests/fixtures/bank_1_1_0, made by make_fixture.py under 1.1.0) loads
     unchanged under 1.2.x and validates and restores. From 1.2.1 its openings are scoped to their reader and

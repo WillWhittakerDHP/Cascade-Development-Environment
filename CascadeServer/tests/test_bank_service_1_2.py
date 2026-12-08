@@ -112,6 +112,100 @@ class Service(unittest.TestCase):
         self.assertIn("with_evaluation_exposure", ex["summary"])
 
 
+class Casebooks(unittest.TestCase):
+    """CascadeLab 1.13.0 through the service: catalogue, casebook curation, reading, casebook draws, authoring."""
+
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        self.root = Path(self.td.name)
+        self.S = load_service(self.root)
+        self.S.W.init_synthetic(self.S.WD, n_cases=30)
+        S = self.S
+        S.casebook({"request_id": "cbk-define-01", "action": "define", "casebook": "measurement",
+                    "title": "Measurement and inquiry", "description": "Readings and what they can settle.",
+                    "commission": "conversation", "participant_id": "curator"})
+        S.casebook({"request_id": "cbk-assign-01", "action": "assign", "casebook": "measurement",
+                    "members": [{"case_id": f"SYN-{i}", "note": "a reading"} for i in range(0, 16, 2)],
+                    "commission": "conversation", "participant_id": "curator"})
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def test_catalogue_reading_and_draw(self):
+        S = self.S
+        c = S.catalogue({})
+        self.assertEqual([b["id"] for b in c["casebooks"]], ["(whole bank)", "measurement"])
+        self.assertEqual(c["casebooks"][1]["families"], 8)
+        r = S.find({"casebook": "measurement", "commission": "C-R", "participant_id": "p", "purpose": "think",
+                    "limit": 3, "read": True, "request_id": "read-req-0001"})
+        self.assertEqual((r["mode"], len(r["results"])), ("random", 3))
+        self.assertTrue(all("original" in x for x in r["results"]))
+        r2 = S.find({"casebook": "measurement", "commission": "C-R", "participant_id": "p", "purpose": "again",
+                     "limit": 3, "request_id": "read-req-0001"})
+        self.assertEqual([x["case_id"] for x in r2["results"]], [x["case_id"] for x in r["results"]])
+        d = S.draw({"request_id": "cbk-draw-0001", "families": 2, "commission": "C-D", "participant_id": "lead",
+                    "purpose": "examine", "casebook": "measurement"})
+        self.assertEqual(d["provenance"]["casebook"], "measurement")
+        with self.assertRaises(S.Bad):
+            S.draw({"request_id": "cbk-draw-0002", "families": 2, "commission": "C-D", "participant_id": "lead",
+                    "purpose": "examine", "casebook": "Not An ID"})
+
+    def test_authoring_with_origin_and_casebook(self):
+        S = self.S
+        a = S.add({"request_id": "add-req-00001", "case": {"original": "Two meters disagree. Which answers?"},
+                   "participant_id": "lead", "commission": "C-A", "developed_for": "a claim",
+                   "casebooks": {"measurement": "two instruments, one question"}})
+        self.assertEqual(a["casebooks"], ["measurement"])
+        self.assertTrue(a["developed_for_recorded"])
+        L, s = S.ledger_state()
+        self.assertIn(a["family"], S.W.authored_for(s, participant_id="lead", commission="C-A"))
+        self.assertEqual(S.casebook({"request_id": "cbk-assign-01", "action": "assign", "casebook": "measurement",
+                                     "members": [{"case_id": f"SYN-{i}", "note": "a reading"} for i in range(0, 16, 2)],
+                                     "commission": "conversation", "participant_id": "curator"})["replayed"], True)
+
+
+class Repairs(unittest.TestCase):
+    """PR #292 review: placement validated before creation; a refused request can be corrected under its id;
+    surveys through the service."""
+
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        self.root = Path(self.td.name)
+        self.S = load_service(self.root)
+        self.S.W.init_synthetic(self.S.WD, n_cases=20)
+        self.S.casebook({"request_id": "cbk-define-02", "action": "define", "casebook": "measurement",
+                         "title": "Measurement", "description": "Readings.", "commission": "conversation",
+                         "participant_id": "curator"})
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def cases(self):
+        return json.loads((self.S.WD / "working" / "collection.json").read_text())["cases"]
+
+    def test_bad_note_then_corrected_retry_makes_one_case(self):
+        S, n0 = self.S, len(self.cases())
+        body = {"request_id": "add-req-00009", "case": {"original": "Two gauges. Q?"}, "participant_id": "a",
+                "commission": "conversation", "casebooks": {"measurement": "n" * 2000}}
+        with self.assertRaises((S.Bad, SystemExit)):
+            S.add(body)
+        self.assertEqual(len(self.cases()), n0)
+        body["casebooks"] = {"measurement": "two gauges, one question"}
+        r = S.add(body)
+        self.assertEqual(len(self.cases()), n0 + 1)
+        self.assertEqual(S.add(body)["id"], r["id"])                       # and a repeat replays it
+        self.assertEqual(len(self.cases()), n0 + 1)
+
+    def test_survey_through_the_service(self):
+        S = self.S
+        S.survey({"action": "start", "survey": "svc-survey", "commission": "conversation", "participant_id": "lead"})
+        r = S.find({"survey": "svc-survey", "offset": 0, "limit": 5, "commission": "C", "participant_id": "p",
+                    "purpose": "survey"})
+        self.assertEqual((r["mode"], r["next_offset"]), ("survey", 5))
+        st = S.survey({"action": "status", "survey": "svc-survey"})
+        self.assertEqual(st["covered"], 5)
+
+
 class Gateway(unittest.TestCase):
     """Static: every new bank operation has an MCP tool and a REST operation; bank_open requires commission."""
 
@@ -134,19 +228,25 @@ class Gateway(unittest.TestCase):
         return [x.arg for x in a.args[: len(a.args) - len(a.defaults)]]
 
     def test_tools_and_rest(self):
-        for n in ("bank_seal", "bank_answers", "bank_unseal", "bank_amend", "bank_find"):
+        for n in ("bank_seal", "bank_answers", "bank_unseal", "bank_amend", "bank_find", "bank_catalogue",
+                  "bank_casebook", "bank_survey"):
             self.tool(n)
             self.assertIn(n, self.rest)
             self.assertTrue(ast.get_docstring(self.funcs[n]))
         # the Owner, 4 Dec: opening and searching work in conversation too (recorded as global exposure)
         self.assertEqual(self.required(self.tool("bank_open")), ["case_id", "reason"])
-        self.assertEqual(self.required(self.tool("bank_find")), ["topic"])
+        # 1.13.0: a casebook can be read at random, with no topic
+        self.assertEqual(self.required(self.tool("bank_find")), [])
+        self.assertEqual(self.required(self.tool("bank_casebook")), ["action", "casebook"])
         self.assertIn("seal_id", [x.arg for x in self.tool("bank_draw").args.args])
+        self.assertIn("casebook", [x.arg for x in self.tool("bank_draw").args.args])
+        self.assertNotIn("protected", ast.get_docstring(self.funcs["bank_draw"]))
 
     def test_permission_unchanged(self):
         # every new op goes through bank_call, which requires the `bank` permission
         src = APP.read_text()
-        for n in ("op_bank_seal", "op_bank_answers", "op_bank_unseal", "op_bank_amend", "op_bank_find"):
+        for n in ("op_bank_seal", "op_bank_answers", "op_bank_unseal", "op_bank_amend", "op_bank_find",
+                  "op_bank_catalogue", "op_bank_casebook", "op_bank_survey"):
             body = ast.get_source_segment(src, self.funcs[n])
             self.assertIn("bank_call(", body, n)
         self.assertIn('C.require(me(), "bank")', ast.get_source_segment(src, self.funcs["bank_call"]))

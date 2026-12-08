@@ -1,6 +1,6 @@
-# Protected case bank and portable ledger
+# The case bank and portable ledger
 
-The original Gen 9 sampler is available in [CascadeLab](../CascadeLab/INPUTS/bank_sampler/README.md). Case narratives, opened stages, reader packets and the real exposure ledger are protected material. They are kept outside this public repository, its releases and workflow logs. [Phase A advice](../GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) explains how independent draws support exploration and discovery; they are strongly encouraged in Phase A and remain useful in Phase B.
+The original Gen 9 sampler is available in [CascadeLab](../CascadeLab/INPUTS/bank_sampler/README.md). Case text is not secret: quoting a case in a lesson, a document or a record is fine (Owner, 4 December 2026), and reading cases to think with is encouraged. What is protected is the integrity of independent examination: the bank's own store (the population, opened stages, reader packets, sealed claims and the real exposure ledger) lives on the research server and its encrypted backups, outside this public repository, its releases and workflow logs, so that draws stay accountable and sealed claims stay sealed. [Phase A advice](../GUIDANCE/PHASE_A.md#explore-with-independent-case-bank-draws) explains how reading and independent draws support exploration and discovery.
 
 ## The living bank
 
@@ -14,7 +14,7 @@ cascadelab bank note ID --commission C --purpose "…"   # a use that happened e
 cascadelab bank flag ID "…"  ·  bank retire ID --reason "…"  ·  bank exposure [ID …]  ·  bank status
 ```
 
-CascadeLab 1.2.0 (a candidate until the Owner adopts it) adds a reference shelf and sealed claims:
+CascadeLab 1.2.0 (adopted 4 December 2026) added a reference shelf and sealed claims:
 
 ```sh
 cascadelab bank find "topic words" --commission C --purpose "…"   # cases to think with (IDs + one-line descriptions)
@@ -24,7 +24,23 @@ cascadelab bank draw families 5 --commission C --seal SEAL_ID      # a draw tied
 cascadelab bank answers REQUEST_ID answers.json  ·  bank unseal SEAL_ID REQUEST_ID  ·  bank amend REQUEST_ID "…"
 ```
 
-Looking at a family for reference, by opening it or seeing it in a `find` result, excludes it from evaluation draws only for the participant who looked, and only within that commission. In any other commission it can again be drawn for anyone, including that participant. The ledger keeps the opening permanently. Outside uses, authoring, and openings recorded before 1.2.0 still exclude the family for everyone. `find` searches only families in no open draw and not recorded as reserved. A sealed claim is released only after the blind answers for every draw tied to it are registered, and the ledger shows that order.
+Looking at a family for reference, by opening it or seeing it in a `find` result, excludes it from evaluation draws only for the participant who looked, and only within that commission. In any other commission it can again be drawn for anyone, including that participant. The ledger keeps the opening permanently. Since 1.2.1, outside uses, readings with no commission and authoring exclude nothing by themselves (1.13.0 adds the authoring exclusions below). `find` searches only families in no open draw and not recorded as reserved. A sealed claim is released only after the blind answers for every draw tied to it are registered, and the ledger shows that order.
+
+### Casebooks (CascadeLab 1.13.0)
+
+Casebooks are collections over the one population: a title, a description of the situations they hold and why they repay thought, curators' sketches, and member families with a note on why each belongs. A family may belong to several; its identity and exposure are the bank's, so a family drawn through one casebook is spent everywhere.
+
+```sh
+cascade-lab bank catalogue                                  # the casebooks and the whole bank (metadata only)
+cascadelab bank …  /  MCP: bank_find(casebook=ID)           # read a few at random (read=true; variants=true for every variant)
+MCP: bank_survey(action=start|extend|status) + bank_find(survey=…, offset=…|remaining=true)   # systematic reading
+cascade-lab bank draw --families 4 --casebook ID …          # independent families from that casebook
+MCP: bank_casebook(action=define|assign|unassign, …)        # shape a casebook; bank_add(casebooks=…) places a new case
+```
+
+A draw that names a casebook is made by `cascadelab/bank/casebook_sampler.py`, the original sampler plus a recorded population (pinned digest; algorithm ids `sha256-family-matching-v5-casebook-…`). The batch's rule carries the exact family list, and every casebook change is a `casebook` ledger event with an immutable definition snapshot (`casebooks/def-*.json`, carried in exports), so any draw's population can be reconstructed. Draws that name no casebook still go through the original sampler unchanged. Casebooks are curated on the authoritative bank; a branch's casebook changes do not change the definitions in force on main.
+
+Authoring records its origin. A case written while developing a claim names it (`developed_for`, `claim_record`): its family is excluded from draws that name that claim record and from draws by its author within the authoring commission, and every draw that includes a bank-authored case lists its origin, so claim-relative independence can be judged from the record rather than assumed from operational eligibility.
 
 With `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN` set, these commands use the server's authoritative bank. The same operations are MCP tools (`bank_draw`, `bank_open`, `bank_add`, …). Every change runs through the original sampler under the hash-chained ledger, and what a reader was shown is kept so it can be recovered exactly. A correction is a new case that `corrects` an earlier one. A retired case leaves future draws and stays openable. The service is the single canonical writer, independent of Cascade's mathematical versions; its encrypted backups carry the ledger head as an external checkpoint. The lower-level commands below remain for isolated branches and recovery (`cascadelab bank --help-ledger`).
 
