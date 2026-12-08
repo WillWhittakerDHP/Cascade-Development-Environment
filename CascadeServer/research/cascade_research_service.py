@@ -54,7 +54,7 @@ STATES = ("open", "settled", "withdrawn")
 PILOT = "1" in (os.environ.get("CASCADE_RESEARCH_PILOT"), os.environ.get("CASCADE_RESEARCH_ORGANIZATION"))
 RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refines", "supersedes", "depends_on",
              "relates", "same_claim_as") + (("carries",) if PILOT else ())
-REL_META = {"note", "part", "preserves", "bridge", "bridge_check", "complete", "because"}
+REL_META = {"note", "part", "into", "preserves", "bridge", "bridge_check", "complete", "because"}
 SUPERSEDE_BECAUSE = ("narrowed", "corrected", "withdrawn")
 FIELDS = ("id", "kind", "grade", "version", "checked_against", "state", "settled_by", "author", "origin", "books",
           "concepts", "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "historical", "revisions")
@@ -734,14 +734,26 @@ def exposure(rid, recs, _memo=None, _stack=None):
     best = None
     mine = established(rid, recs)
     dev = developments(recs)
-    parts = {it["depends_on"]: str(it.get("part") or "").strip().lower()
-             for it in recs[rid]["fm"].get("relations") or [] if isinstance(it, dict) and "depends_on" in it}
+    parts = {}
+    for it in recs[rid]["fm"].get("relations") or []:
+        if isinstance(it, dict) and "depends_on" in it:
+            parts.setdefault(it["depends_on"], set()).add(str(it.get("part") or "").strip().lower())
     for rel, t, _n in rels(recs[rid]["fm"]):
         if rel != "depends_on" or t not in recs:
             continue
         cand = []
-        want = parts.get(t) or ""
         for h, steps in heads(t, recs):
+            if steps:                        # through a carry-over: the section it went into, if it says
+                into = str(steps[-1][2].get("into") or "").strip().lower()
+                want = {into} if into else {""}
+            else:
+                want = parts.get(t) or {""}
+
+            def concerns(x):
+                secs = x.get("sections")
+                if "" in want or not isinstance(secs, list):
+                    return True
+                return any(w in str(c).lower() or str(c).lower() in w for w in want for c in secs)
             for st in steps:
                 c = _step_cause(*st)
                 if c:
@@ -750,8 +762,7 @@ def exposure(rid, recs, _memo=None, _stack=None):
                 cand.append({"cause": f"{h} refuted by {dev[h]['refuted_by'][0]}", "distance": 1, "via": t})
             for x in recs[h]["fm"].get("revisions") or []:
                 if isinstance(x, dict) and x.get("kind", "substantive") == "substantive" and _ts(x.get("at")) > mine \
-                        and not (want and h == t and isinstance(x.get("sections"), list) and
-                                 not any(want in str(c).lower() or str(c).lower() in want for c in x["sections"])):
+                        and concerns(x):
                     cand.append({"cause": f"{h} revised in place since this was established ({x.get('reason', '')[:80]})",
                                  "distance": 1, "via": t})
             up = exposure(h, recs, _memo, _stack)
@@ -773,8 +784,11 @@ def current_grounds(rid, recs):
         hs = heads(t, recs)
         cur = {}
         for h, steps in hs:
-            cur.setdefault(h, []).extend(st[2].get("part") for st in steps if st[1] == "carries")
-        out.append({"original": t, "current": [{"id": h, "parts": ps} for h, ps in cur.items()],
+            cur.setdefault(h, []).extend((st[2].get("into") or st[2].get("part")) for st in steps if st[1] == "carries")
+        rests = sorted({str(it.get("part")) for it in recs[rid]["fm"].get("relations") or []
+                        if isinstance(it, dict) and it.get("depends_on") == t and it.get("part")})
+        out.append({"original": t, **({"rests_on_parts": rests} if rests else {}),
+                    "current": [{"id": h, "sections": ps} for h, ps in cur.items()],
                     "continuous": all(_step_cause(*st) is None for _h, steps in hs for st in steps),
                     **({"branches": len(cur)} if len(cur) > 1 else {})})
     return out
@@ -801,7 +815,8 @@ def pilot_flags(rid, recs):
         hs = heads(rid, recs)
         bits = []
         for h, steps in hs[:3]:
-            parts = [st[2].get("part") for st in steps if st[1] == "carries" and st[2].get("part")]
+            parts = [(st[2].get("into") or st[2].get("part")) for st in steps if st[1] == "carries"
+                     and (st[2].get("into") or st[2].get("part"))]
             bits.append(h + (f" §{parts[0]}" if parts else ""))
         out.append("retired: now in " + "; ".join(bits) + (f" (+{len(hs) - 3} more)" if len(hs) > 3 else "")
                    + (" — branches, choose by part" if len(hs) > 1 else ""))
@@ -831,7 +846,7 @@ def collapse(scored, recs):
 def now_block(rid, recs):
     out = []
     for h, steps in heads(rid, recs):
-        parts = [st[2].get("part") for st in steps if st[1] == "carries"]
+        parts = [(st[2].get("into") or st[2].get("part")) for st in steps if st[1] == "carries"]
         e = {"id": h, "title": title_of(recs[h]["body"]), "steps": [
             {"from": f, "relation": rel, **{k: v for k, v in meta.items() if k in ("part", "preserves", "because", "note")}, "to": t}
             for f, rel, meta, t in steps]}
@@ -863,7 +878,7 @@ def revise(b):
         if retired(rid, recs):
             raise Bad(f"{rid} is retired; revise its current account instead: {[h for h, _ in heads(rid, recs)]}")
         before = revision_of(fm, body)
-        title = _text(b, "title", 200, False) or title_of(body)
+        title = _text(b, "title", 300, False) or title_of(body)
         claim = b.get("claim")
         new_body = f"# {title}\n\n{claim.strip()}\n" if isinstance(claim, str) and claim.strip() else \
             body.replace(f"# {title_of(body)}", f"# {title}", 1)
@@ -1752,7 +1767,7 @@ def new_record(b, who, used_ids):
     kind = b.get("kind")
     if kind not in KINDS:
         raise Bad(f"kind must be one of {KINDS} (when unsure, note)")
-    title = _text(b, "title", 200)
+    title = _text(b, "title", 300)
     claim = _text(b, "claim", 50_000)
     if claim.startswith("# "):
         raise Bad("give the title in `title`; `claim` is the body after it")
@@ -1946,9 +1961,23 @@ def relate(b):
             raise Bad(f"relation must be one of {RELATIONS}")
         cur = list(fm.get("relations") or [])
         existing = [i for i, (r, t, _n) in enumerate(rels(fm)) if r == rel and t == target]
-        if rel == "carries" and not b.get("remove"):        # one carry-over per part, several parts per pair
-            existing = [i for i, it in enumerate(cur) if isinstance(it, dict) and it.get("carries") == target
-                        and it.get("part") == b.get("part")]
+        if rel in ("carries", "depends_on") and not b.get("remove") and (rel == "carries" or b.get("part")):
+            # one item per part: a carry-over per part taken up, a dependence per section rested on
+            same = [i for i, it in enumerate(cur) if isinstance(it, dict) and it.get(rel) == target]
+            existing = [i for i in same if cur[i].get("part") == b.get("part")]
+            bare = [i for i in same if not cur[i].get("part")]
+            if rel == "depends_on" and not existing and bare:
+                cur[bare[0]] = dict(cur[bare[0]], part=b["part"])     # name the section a whole dependence rested on
+                fm["relations"] = cur
+                p.write_text(render(fm, body))
+                return dict(commit([p], "relate", rid, title_of(body), f"depends_on {target}: rests on part "
+                                   f"{b['part']!r}", who, bound=bound), id=rid, narrowed_to_part=b["part"])
+            if rel == "carries" and existing and b.get("into") and not cur[existing[0]].get("into"):
+                cur[existing[0]] = dict(cur[existing[0]], into=b["into"])
+                fm["relations"] = cur
+                p.write_text(render(fm, body))
+                return dict(commit([p], "relate", rid, title_of(body), f"carries {target}: now in section "
+                                   f"{b['into']!r}", who, bound=bound), id=rid, into=b["into"])
         if b.get("remove"):
             reason = _text(b, "reason", 2000)          # removing or retyping a relation is substantive
             if not existing:
@@ -1968,7 +1997,7 @@ def relate(b):
             note = _text(b, "note", 2000 if rel == "carries" else 500, False)
             if note:
                 item["note"] = note
-            for k in ("part", "preserves", "bridge", "bridge_check", "complete", "because"):
+            for k in ("part", "into", "preserves", "bridge", "bridge_check", "complete", "because"):
                 if b.get(k) is not None:
                     item[k] = b[k]
             cur.append(item)

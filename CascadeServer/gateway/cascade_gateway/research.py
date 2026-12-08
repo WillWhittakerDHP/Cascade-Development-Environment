@@ -27,7 +27,8 @@ async def _request(method, path, body=None, timeout=180, sock=None):
     try:
         reader, writer = await asyncio.wait_for(asyncio.open_unix_connection(sock or SOCK), 10)
     except (OSError, asyncio.TimeoutError):
-        raise Unavailable("the pilot research memory is not running" if sock == PILOT_SOCK
+        raise Unavailable("the digestion pilot's store is retired: its work was merged into production, which now "
+                          "has every pilot mechanism; leave out store" if sock == PILOT_SOCK
                           else "the research memory service is not running")
     raw = json.dumps(body or {}).encode()
     writer.write(f"{method} {path} HTTP/1.1\r\nHost: research\r\nContent-Type: application/json\r\n"

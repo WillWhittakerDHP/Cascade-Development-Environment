@@ -47,14 +47,18 @@ def lean_env():
     return env
 
 
+SKIP_DIRS = {".lake", "lake-packages", "node_modules", "__pycache__"}
+
+
 def available():
+    """Every workspace .lean file a local import may name (issue #280: not only COMMISSIONS/ and RESEARCH/, but
+    RECOVERIES/, Research/, critics' and formalizers' trees and module roots such as B1B91/)."""
     out = set()
-    for top in ("COMMISSIONS", "RESEARCH"):
-        for d, dirs, names in os.walk(WORK / top):
-            dirs[:] = [x for x in dirs if not x.startswith(".") and x != ".lake"]
-            for n in names:
-                if n.endswith(".lean"):
-                    out.add((Path(d) / n).relative_to(WORK).as_posix())
+    for d, dirs, names in os.walk(WORK):
+        dirs[:] = [x for x in dirs if not x.startswith(".") and x not in SKIP_DIRS]
+        for n in names:
+            if n.endswith(".lean"):
+                out.add((Path(d) / n).relative_to(WORK).as_posix())
     return out
 
 

@@ -135,6 +135,24 @@ async def op_file_write(workspace: str, path: str, content: str, commission: str
     return C.stamp_currency(workspace, C.write_file(workspace, path, content))
 
 
+async def op_file_edit(workspace: str, path: str, edits: list[dict], commission: str | None = None,
+                       participant_id: str | None = None):
+    C.require(me(), "lean")
+    await bound(commission, participant_id, "file_edit")
+    if not isinstance(edits, list) or not 1 <= len(edits) <= 64:
+        raise C.GatewayError("edits: 1-64 {old_text, new_text} replacements")
+    text = C.read_file(workspace, path)
+    for i, e in enumerate(edits):
+        old, new = (e.get("old_text"), e.get("new_text")) if isinstance(e, dict) else (None, None)
+        if not isinstance(old, str) or not old or not isinstance(new, str):
+            raise C.GatewayError(f"edit {i + 1}: needs old_text (non-empty) and new_text")
+        n = text.count(old)
+        if n != 1:
+            raise C.GatewayError(f"edit {i + 1}: old_text occurs {n} times; it must occur exactly once (nothing written)")
+        text = text.replace(old, new, 1)
+    return C.stamp_currency(workspace, dict(C.write_file(workspace, path, text), edits=len(edits)))
+
+
 async def op_publish(workspace: str, message: str, commission: str, participant_id: str, push: bool = True):
     b = await bound(commission, participant_id, "workspace_publish")
     return C.publish(me(), workspace, message, push, bound=b)
@@ -478,6 +496,14 @@ def file_read(workspace: str, path: str) -> str:
 async def file_write(workspace: str, path: str, content: str, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Create or replace a text file in the workspace checkout (atomic)."""
     return await op_file_write(workspace, path, content, commission, participant_id)
+
+
+@mcp.tool()
+async def file_edit(workspace: str, path: str, edits: list[dict], commission: str | None = None,
+                    participant_id: str | None = None) -> dict:
+    """Change part of a workspace text file without resending it: `edits` is a list of {old_text, new_text}, applied
+    in order; each old_text must occur exactly once at the time it is applied, or nothing is written (atomic)."""
+    return await op_file_edit(workspace, path, edits, commission, participant_id)
 
 
 @mcp.tool(annotations=RO)
@@ -1069,21 +1095,26 @@ async def research_relate(id: str, relation: str, target: str, commission: str |
                           retype_as: str | None = None, reason: str | None = None,
                           request_id: str | None = None, part: str | None = None, preserves: str | None = None,
                           bridge: list[dict] | None = None, complete: bool | None = None,
-                          because: str | None = None) -> dict:
+                          because: str | None = None, into: str | None = None) -> dict:
     """State a connection from record id to target (a newly seen connection is itself a discovery). Removing a
     relation (remove=true) or retyping it (with retype_as) is substantive and needs a reason.
     supersedes may say `because`: narrowed, corrected or withdrawn.
     relation="carries" states that record id (a current account) takes up `part` of the earlier
     record target ("all", a section heading, or a named claim), with `preserves` = "as_stated" or "reformulated"
-    (note: the translation); `complete=true` on the carry-over that finishes taking the target up (it then retires).
+    (note: the translation); `into` names the section of this account that now holds it (the earlier address then
+    opens that section, and dependents of the earlier record rest on that section only); `complete=true` on the
+    carry-over that finishes taking the target up (it then retires). Repeating an existing carry-over with `into`
+    adds the section to it.
     Carrying a formal record over as_stated needs `bridge`: Lean declarations ({decl, build or source, path}) that
     derive its statement from this account. depends_on may name `part`: the section of the target it rests on,
-    so that revising another section of a composed account does not expose it. The gateway checks that an adopted bridge does not rest on the target's
+    so that revising another section of a composed account does not expose it. A record may rest on several sections
+    of one account (one depends_on per part); relating depends_on with a part to a target it already depends on
+    as a whole narrows that dependence to the section. The gateway checks that an adopted bridge does not rest on the target's
     own declarations; an experimental bridge is marked for that check in its workspace."""
     body = {"id": id, "relation": relation, "target": target, "note": note, "commission": commission,
             "participant_id": participant_id, "context": context, "remove": remove, "retype_as": retype_as,
             "reason": reason, "request_id": request_id, "part": part, "preserves": preserves, "bridge": bridge,
-            "complete": complete, "because": because}
+            "complete": complete, "because": because, "into": into}
     if relation == "carries" and preserves == "as_stated" and bridge and not remove:
         body["bridge_check"] = await _bridge_check(target, bridge, commission)
     return await R.call(me(), "/relate", body, write=True)
@@ -1335,7 +1366,7 @@ def document_request_ids(server):
 document_request_ids(mcp)
 
 # Commission parameters: stated once per tool, by class (design #79 step 3, and the Owner's informal-work rule).
-COMMISSION_OPTIONAL = {"workspace_create", "file_write", "workspace_sync", "workspace_retire", "bank_open", "bank_find",
+COMMISSION_OPTIONAL = {"workspace_create", "file_write", "file_edit", "workspace_sync", "workspace_retire", "bank_open", "bank_find",
                        "bank_note", "bank_add", "bank_flag", "research_record", "research_record_batch", "research_relate", "research_maintain",
                        "research_settle", "library_register"}
 COMMISSION_REQUIRED = {"workspace_publish", "bank_draw", "bank_seal", "bank_answers", "bank_unseal", "bank_amend",
@@ -1364,7 +1395,7 @@ REST = {
     "status": (op_status, False), "ws_create": (op_ws_create, True), "ws_list": (lambda: (me(), C.list_ws())[1], False),
     "ws_retire": (op_ws_retire, True),
     "file_read": (lambda workspace, path: (C.require(me(), "lean"), {"content": C.read_file(workspace, path)})[1], False),
-    "file_write": (op_file_write, True),
+    "file_write": (op_file_write, True), "file_edit": (op_file_edit, True),
     "file_list": (lambda workspace, path="": (C.require(me(), "lean"), C.list_dir(workspace, path))[1], False),
     "lean_check": (op_lean_check, True), "lean_verify": (op_lean_verify, True), "lean_snippet": (op_lean_snippet, True), "lab": (op_lab, True),
     "python": (op_python, True), "lake": (op_lake, True), "beam": (op_beam, True), "beam_tools": (op_beam_tools, True),
