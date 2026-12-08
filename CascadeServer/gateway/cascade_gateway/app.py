@@ -1267,8 +1267,8 @@ async def commission_open(commission: str, text: str, title: str | None = None, 
 
 @mcp.tool(annotations=RO)
 async def commission_status(commission: str, include_text: bool = False) -> dict:
-    """Start here when taking up a commission: its record (phase, phase_skill, state, participants), the lead's
-    handoff, and its filed returns, unread first; for a continuing commission, the predecessor's handoff and the
+    """Start here when taking up a commission: its record (phase, phase_skill, state, participants), its brief (the
+    commission as registered: the questions asked), the lead's handoff, and its filed returns, unread first; for a continuing commission, the predecessor's handoff and the
     returns no later commission has taken up. include_text=true includes the returns' text. commission="list"
     lists every registered commission and the next free number in each phase (next_A, next_B)."""
     if commission.strip().lower() == "list":

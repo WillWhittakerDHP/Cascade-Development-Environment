@@ -2754,7 +2754,9 @@ def commission_status(b):
                      **({"text": body} if b.get("include_text") else {"chars": len(body)})})
     rets.sort(key=lambda r: (not r["unread"], r["return_id"]))
     h = _cdir(cid) / "HANDOFF.md"
-    out = {"commission": c, "handoff": h.read_text() if h.exists() else None,
+    br = _cdir(cid) / "COMMISSION.md"
+    out = {"commission": c, "brief": br.read_text() if br.exists() else None,
+           "handoff": h.read_text() if h.exists() else None,
            "returns": rets, "unread": sum(r["unread"] for r in rets),
            "continued_by": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml")
                                   if (yaml.safe_load(x.read_text()) or {}).get("continues") == cid)}
@@ -2766,7 +2768,7 @@ def commission_status(b):
         pass
     if c.get("continues"):
         prev = commission_status({"commission": c["continues"], "include_text": b.get("include_text")})
-        out["predecessor"] = {"commission": c["continues"], "handoff": prev["handoff"],
+        out["predecessor"] = {"commission": c["continues"], "brief": prev["brief"], "handoff": prev["handoff"],
                               "unread_returns": [r for r in prev["returns"] if not r["taken_up_by"]]}
     return out
 
