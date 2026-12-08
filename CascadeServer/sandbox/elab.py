@@ -274,12 +274,116 @@ def release_check(targets):
     audit = [ln.split("info: Audit.lean", 1)[1].split(": ", 1)[-1][:2000] for ln in lines if "info: Audit.lean" in ln]
     axioms = next((a for a in audit if a.startswith("axiom audit")), None)
     m = re.search(r"Build completed successfully \((\d+) jobs\)", log)
-    return {"ok": p.returncode == 0 and m is not None, "lean": lean, "secs": round(time.time() - t0, 1),
+    build_ok = p.returncode == 0 and m is not None
+    build_secs = round(time.time() - t0, 1)
+    if build_ok:
+        rules = _rule_checks(benv)
+        axmap = _axiom_map(benv)
+    else:
+        rules = {k: {"checked": False, "why": "the build failed"} for k in ("imports", "books", "partition")}
+        axmap = {"checked": False, "why": "the build failed"}
+    import resource
+    ru = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return {**rules, "build_ok": build_ok, "ok": build_ok, "lean": lean, "build_secs": build_secs,
+            "secs": round(time.time() - t0, 1), "axiom_map": axmap,
+            "resources": {"largest_process_rss_mb": round(ru.ru_maxrss / 1024), "cpu_secs": round(ru.ru_utime + ru.ru_stime, 1),
+                          "measured": "getrusage of the job's child processes: the largest single process's peak "
+                                      "resident memory (Lake runs Lean processes in parallel, so the job's total peak "
+                                      "can be higher) and total CPU time"},
             "jobs": int(m.group(1)) if m else None, "failed": failed,
             "errors": [ln[:400] for ln in lines if ln.startswith("error")][:30],
             "sorry_warnings": sorry_count(log), "audit": audit, "axioms": axioms,
             "fetched_anything": bool(re.search(r"\b(fetching|cloning|Downloaded: [1-9]|Updating)", log)),
             "tail": "\n".join(lines[-40:])[-6000:]}
+
+
+def _rule_checks(benv):
+    """Cascade's own import rules (scripts/check_imports.py), book boundary (scripts/check_books.py) and book
+    partition (scripts/book_partition.py) on the compiled import graph (scripts/ModGraph.lean), when the checkout
+    has them. A script that cannot run is reported as unchecked, never as passed."""
+    import re, subprocess, tempfile
+    sc = FOUNDATION / "scripts"
+    if not (sc / "ModGraph.lean").exists():
+        why = {"checked": False, "why": "no scripts/ModGraph.lean in this checkout"}
+        return {"imports": why, "books": why, "partition": why}
+    with tempfile.TemporaryDirectory(prefix="release-rules-") as td:
+        g = os.path.join(td, "graph.tsv")
+        r = subprocess.run(["lake", "env", "lean", "--run", "scripts/ModGraph.lean"], cwd=FOUNDATION, env=benv,
+                           capture_output=True, text=True, timeout=600)
+        if r.returncode or not r.stdout.strip():
+            why = {"checked": False, "why": "ModGraph failed: " + (r.stderr or r.stdout)[-300:]}
+            return {"imports": why, "books": why, "partition": why}
+        open(g, "w").write(r.stdout)
+
+        def run(script, *args):
+            if not (sc / script).exists():
+                return None
+            q = subprocess.run(["python3", "-I", "-B", f"scripts/{script}", *args], cwd=FOUNDATION, env=benv,
+                               capture_output=True, text=True, timeout=300)
+            return q.returncode, (q.stdout + q.stderr)
+
+        out = {}
+        ci = run("check_imports.py", g)
+        if ci is None:
+            out["imports"] = {"checked": False, "why": "no scripts/check_imports.py"}
+        else:
+            rc, txt = ci
+            tot = re.search(r"IMPORT CHECK FAILED: (\d+) violation", txt)
+            passed = "IMPORT CHECK PASSED" in txt
+            out["imports"] = ({"checked": True, "ok": True, "violations": 0} if rc == 0 and passed else
+                              {"checked": True, "ok": False, "violations": int(tot.group(1)),
+                               "listed": [ln.strip() for ln in txt.splitlines() if re.match(r"^\s*R[1-6]\b", ln)][:200]}
+                              if rc == 1 and tot else {"checked": False, "why": f"exit {rc}: {txt[-300:]}"})
+        cb = run("check_books.py", g)
+        out["books"] = ({"checked": False, "why": "no scripts/check_books.py"} if cb is None else
+                        {"checked": True, "ok": cb[0] == 0, "tail": cb[1][-1500:]} if cb[0] in (0, 1) else
+                        {"checked": False, "why": f"exit {cb[0]}: {cb[1][-300:]}"})
+        pt = os.path.join(td, "part.tsv")
+        bp = run("book_partition.py", g, pt)
+        if bp is None or bp[0] or not os.path.exists(pt):
+            out["partition"] = {"checked": False, "why": "no scripts/book_partition.py" if bp is None else bp[1][-300:]}
+        else:
+            part = {}
+            for ln in open(pt).read().splitlines()[1:]:
+                mod, book, *_ = ln.split("\t")
+                part[mod] = book
+            # The partition places modules; it has no pass/fail of its own (check_books judges the boundary).
+            out["partition"] = {"checked": bool(part), "ok": True if part else None, "modules": part,
+                                "counts": {b: sum(1 for v in part.values() if v == b) for b in sorted(set(part.values()))}}
+        return out
+
+
+def _axiom_map(benv):
+    """Per-declaration axioms of the checkout's own modules after its build (sandbox/axiom_map.py, the extractor
+    deploy step 55 runs on the adopted build), grouped by axiom set. The gateway compares it with that baseline."""
+    import subprocess, tempfile
+    spec = importlib.util.spec_from_file_location("axiom_map", Path(__file__).with_name("axiom_map.py"))
+    if spec is None or not Path(spec.origin).exists():
+        return {"checked": False, "why": "axiom_map.py is not installed in the sandbox"}
+    am = importlib.util.module_from_spec(spec); spec.loader.exec_module(am)
+    with tempfile.TemporaryDirectory(prefix="release-axioms-") as td:
+        try:
+            am.prepare(FOUNDATION, td)
+        except SystemExit as e:
+            return {"checked": False, "why": str(e)}
+        env = dict(benv, CASCADE_AXMAP_MODULES=os.path.join(td, "modules.txt"),
+                   CASCADE_AXMAP_OUT=os.path.join(td, "axioms.tsv"))
+        t0 = time.time()
+        try:
+            r = subprocess.run(["lake", "env", "lean", os.path.join(td, "AxiomMap.lean")], cwd=FOUNDATION, env=env,
+                               capture_output=True, text=True, timeout=1200)
+        except subprocess.TimeoutExpired:
+            return {"checked": False, "why": "the axiom extractor did not finish within 20 minutes"}
+        out = os.path.join(td, "axioms.tsv")
+        if r.returncode or not os.path.exists(out):
+            return {"checked": False, "why": "axiom extractor failed: " + (r.stderr or r.stdout)[-300:]}
+        data = open(out, "rb").read()
+    groups = {}
+    for name, axs in am.parse(data.decode()).items():
+        groups.setdefault(",".join(axs), []).append(name)
+    return {"checked": True, "schema": am.SCHEMA, "extractor_sha256": am.extractor_sha256(),
+            "declarations": sum(len(v) for v in groups.values()), "secs": round(time.time() - t0, 1),
+            "axioms_sha256": hashlib.sha256(data).hexdigest(), "by_axioms": groups}
 
 
 def main(argv):

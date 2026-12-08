@@ -7,7 +7,7 @@ research (workspaces, Lean, Lab, Beam, publishing), bank (case-bank draws), admi
 """
 from __future__ import annotations
 
-import contextlib, contextvars, json, os, re, uuid
+import asyncio, contextlib, contextvars, json, os, re, uuid
 from typing import Any
 
 from starlette.applications import Starlette
@@ -1481,7 +1481,7 @@ LIBRARY_REST = L.register(mcp, me, RO)
 
 LESSONS_REST = LS.register(mcp, me, RO)
 OPS_REST = OPS.register(mcp, me, RO)
-RELEASE_REST = RL.register(mcp, me, RO)
+RELEASE_REST = RL.register(mcp, me, RO, R.bind)
 
 
 # ---------------------------------------------------------------- the request-id rule, on every tool that takes one
@@ -1640,10 +1640,24 @@ ops_app = ops_mcp.streamable_http_app(streamable_http_path="/mcp", stateless_htt
                                       transport_security=_security)
 
 
+async def _probe_sweeper():
+    """Mode B probes retire after 14 days unused (#251): checked at start and every six hours."""
+    while True:
+        try:
+            await asyncio.to_thread(RL.retire_idle_probes)
+        except Exception as e:  # noqa: BLE001 — the sweep must never take the gateway down
+            print(f"probe idle retirement: {e}", flush=True)
+        await asyncio.sleep(6 * 3600)
+
+
 @contextlib.asynccontextmanager
 async def _lifespan(app):
-    async with mcp_app.router.lifespan_context(app), ops_app.router.lifespan_context(app):
-        yield
+    sweeper = asyncio.create_task(_probe_sweeper())
+    try:
+        async with mcp_app.router.lifespan_context(app), ops_app.router.lifespan_context(app):
+            yield
+    finally:
+        sweeper.cancel()
 
 inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, *LS.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
                           Mount("/ops", app=ops_app), Mount("/", app=mcp_app)], lifespan=_lifespan)

@@ -359,15 +359,21 @@ def job_cmd(*args):
     return [*JOB_CMD, *args]
 
 
-def prepare_checkout(ws, gd, repo_url, branch, base, research):
-    """Resolve the checkout in a temporary bare repository before allocating host resources."""
+def prepare_checkout(ws, gd, repo_url, branch, base, research, fixed_base=False):
+    """Resolve the checkout in a temporary bare repository before allocating host resources. A research workspace,
+    or one made with fixed_base (a Mode B probe), may start at an exact commit; fixed_base also allows a tag as
+    `tag:<name>` (e.g. tag:v1.0.1, an adopted release)."""
     def run(*args):
         return git(ws, *args, bare_dir=gd)
 
     run("init", "-q", "--bare")
     run("remote", "add", "origin", repo_url)
-    pinned = research and re.fullmatch(r"[0-9a-f]{40}", base)
-    ref = base if pinned else f"+refs/heads/{base}:refs/remotes/origin/{base}"
+    pinned = (research or fixed_base) and re.fullmatch(r"[0-9a-f]{40}", base)
+    tag = base.removeprefix("tag:") if fixed_base and base.startswith("tag:") else None
+    if tag is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,80}", tag):
+        raise GatewayError(f"invalid tag {tag!r}")
+    ref = base if pinned else f"+refs/tags/{tag}:refs/tags/{tag}" if tag else \
+        f"+refs/heads/{base}:refs/remotes/origin/{base}"
     stores = [MIRROR] if research else []
     if pinned:
         stores.append(REPO_SNAPSHOT / ".git")
@@ -380,7 +386,7 @@ def prepare_checkout(ws, gd, repo_url, branch, base, research):
                 continue
     else:
         run("fetch", "-q", "--depth=50", "origin", ref)
-    start = base if pinned else f"refs/remotes/origin/{base}"
+    start = base if pinned else f"refs/tags/{tag}^{{commit}}" if tag else f"refs/remotes/origin/{base}"
     if pinned and run("rev-parse", "--verify", "FETCH_HEAD^{commit}").strip() != base:
         raise GatewayError("the fetched object is not the requested commit")
     # An existing branch can be resumed, but cannot override a requested historical pin.
@@ -398,7 +404,7 @@ def prepare_checkout(ws, gd, repo_url, branch, base, research):
 
 
 @contextmanager
-def new_checkout(ws, repo_url, branch, base, *host_args):
+def new_checkout(ws, repo_url, branch, base, *host_args, fixed_base=False):
     # Both kinds of workspace reserve the same private Git directory. A failed
     # attempt may clean up only the reservation and host checkout that it made.
     gd = ws_gitdir(ws)
@@ -410,7 +416,7 @@ def new_checkout(ws, repo_url, branch, base, *host_args):
     with tempfile.TemporaryDirectory(dir=gd.parent, prefix="checkout-") as tmp:
         staged = Path(tmp) / "repo.git"
         staged.mkdir()
-        start, existed = prepare_checkout(ws, staged, repo_url, branch, base, host_args[0] == "ws-create")
+        start, existed = prepare_checkout(ws, staged, repo_url, branch, base, host_args[0] == "ws-create", fixed_base)
         try:
             # rename is atomic and cannot replace a populated repository.
             staged.rename(gd)

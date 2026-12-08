@@ -85,9 +85,10 @@ done
 # gateway falls back to its per-query probe while an index is missing or stale, so a failure here warns and does not
 # stop the deploy.
 body="$REPO_DIR/CascadeLab/cascadelab/directory/DeclTrace.body.lean"
-[ -r "$body" ] || { log "WARNING: missing $body; no reference index"; exit 0; }
-want="$(sha256sum "$body" | cut -d' ' -f1) $(sha256sum "$SERVER_DIR/deploy/ref_index.py" | cut -d' ' -f1)"
+[ -r "$body" ] || { log "WARNING: missing $body; no reference index"; body=""; }
+want="$( [ -n "$body" ] && sha256sum "$body" | cut -d' ' -f1) $(sha256sum "$SERVER_DIR/deploy/ref_index.py" | cut -d' ' -f1)"
 for link in "$store"/*; do
+  [ -n "$body" ] || break
   [ -L "$link" ] || continue
   bid=$(readlink "$link"); ident="$store/$bid/identity.json"
   [ "$(python3 -I -c "import json;print(json.load(open('$ident'))['status'])")" = verified-build ] || continue
@@ -115,5 +116,38 @@ for link in "$store"/*; do
   install -o cascade-lean -g cascade-lean -m 444 "$work/references.jsonl" "$work/modules.json" "$work/META.json" \
     "$refs.new/"
   rm -rf "$refs.old"; if [ -d "$refs" ]; then mv "$refs" "$refs.old"; fi; mv "$refs.new" "$refs"; rm -rf "$refs.old"
+  rm -rf "$work"
+done
+
+# ------------------------------------------------------------------------------- per-declaration axiom baseline
+# Mode B (#251): `#print axioms` for every declaration of the build's own modules, by the extractor release_check runs
+# on a probe (sandbox/axiom_map.py), so release_check compares a substitution with the adopted build. Rebuilt when the
+# build or the extractor changes; a failure warns (release_check then reports the comparison as unchecked).
+am="$SERVER_DIR/sandbox/axiom_map.py"
+want=$(python3 -I -c "import importlib.util as u;s=u.spec_from_file_location('a','$am');m=u.module_from_spec(s);s.loader.exec_module(m);print(m.extractor_sha256())")
+for link in "$store"/*; do
+  [ -L "$link" ] || continue
+  bid=$(readlink "$link"); ident="$store/$bid/identity.json"
+  [ "$(python3 -I -c "import json;print(json.load(open('$ident'))['status'])")" = verified-build ] || continue
+  axd="$out_root/$bid/axioms"
+  if [ -s "$axd/META.json" ] && [ "$(python3 -I -c "import json;print(json.load(open('$axd/META.json'))['extractor_sha256'])")" = "$want" ]; then
+    log "$bid axiom baseline current"; continue
+  fi
+  log "axiom baseline for $bid"
+  work=$(sudo -u cascade-lean mktemp -d)
+  proj="$store/$bid/project"
+  install -o cascade-lean -g cascade-lean -m 444 "$am" "$work/axiom_map.py"
+  sudo -u cascade-lean python3 -I "$work/axiom_map.py" prepare "$proj" "$work" >/dev/null ||
+    { log "WARNING: axiom baseline preparation failed for $bid"; rm -rf "$work"; continue; }
+  sudo -u cascade-lean env ELAN_HOME="$ELAN_HOME" PATH="$ELAN_HOME/bin:/usr/bin:/bin" HOME="$work" \
+    CASCADE_AXMAP_MODULES="$work/modules.txt" CASCADE_AXMAP_OUT="$work/axioms.tsv" \
+    bash -c "cd '$proj' && lake env lean '$work/AxiomMap.lean'" > "$work/lean.log" 2>&1 ||
+    { tail -20 "$work/lean.log"; log "WARNING: axiom baseline failed for $bid"; rm -rf "$work"; continue; }
+  sudo -u cascade-lean sh -c "python3 -I '$work/axiom_map.py' meta '$work/axioms.tsv' '$ident' > '$work/META.json'" ||
+    { log "WARNING: axiom baseline metadata failed for $bid"; rm -rf "$work"; continue; }
+  rm -rf "$axd.new"; install -d -o cascade-lean -g cascade-lean -m 755 "$axd.new"
+  install -o cascade-lean -g cascade-lean -m 444 "$work/axioms.tsv" "$work/META.json" "$axd.new/"
+  rm -rf "$axd.old"; if [ -d "$axd" ]; then mv "$axd" "$axd.old"; fi; mv "$axd.new" "$axd"; rm -rf "$axd.old"
+  log "$bid axiom baseline: $(python3 -I -c "import json;print(json.load(open('$axd/META.json'))['declarations'])") declarations"
   rm -rf "$work"
 done
