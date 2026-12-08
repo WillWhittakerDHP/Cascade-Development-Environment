@@ -179,7 +179,35 @@ time.sleep(1.2)
 call("/revise", dict({"id": G, "claim": "## flip\nFlip sensitivity is relevance (changed).\n\n## essential\nEssential premises (wording).\n\n## product\nThe product case, now with boxes.",
                       "reason": "flip section changed"}, **W))
 ok(call("/grounds", {"id": S1})["exposed"] is not None, "a revision of its own section does")
-long = call("/create", dict({"kind": "note", "title": "x" * 230, "claim": "c", "origin": "t"}, **W))
+# carried into a section: dependents of the retired record rest on that section only
+OLDX = rec("An old account of flips", "Flip sensitivity, old wording.", lean=("X.oldflip",))
+DX = rec("Rests on the old account", "Uses OLDX.", relations=[{"depends_on": OLDX}])
+ok(rel(G, "carries", OLDX, part="all", into="flip", preserves="as_stated", complete=True,
+       bridge=[{"decl": "X.oldflip", "build": "b"}])["ok"], "carried into a named section of the account")
+gx = call("/grounds", {"id": DX})
+ok(gx["current_grounds"][0]["current"][0]["sections"] == ["flip"], "current grounds name the section", gx["current_grounds"])
+ok(call("/get", {"id": OLDX})["now"][0].get("section") == "flip", "the old address opens that section")
+time.sleep(1.2)
+call("/revise", dict({"id": G, "claim": "## flip\nFlip sensitivity is relevance (changed).\n\n## essential\nEssential premises (wording).\n\n## product\nThe product case, boxes and more.",
+                      "reason": "product only"}, **W))
+ok(call("/grounds", {"id": DX})["exposed"] is None, "a revision elsewhere leaves a dependent of the carried record alone")
+# several sections of one account; naming the section of a whole dependence
+M = rec("Rests on two sections", "Uses flip and essential.", relations=[{"depends_on": G, "part": "flip"}])
+ok(rel(M, "depends_on", G, part="essential")["ok"], "a second section of the same account")
+ok(sorted(call("/grounds", {"id": M})["current_grounds"][0]["rests_on_parts"]) == ["essential", "flip"], "both recorded")
+up = rel(S2, "depends_on", G, part="essential")
+ok(up["ok"] and up.get("narrowed_to_part") == "essential", "a whole dependence can be narrowed to a section", up)
+time.sleep(1.2)
+call("/revise", dict({"id": G, "claim": "## flip\nFlip sensitivity is relevance (changed).\n\n## essential\nEssential premises (wording).\n\n## product\nThe product case, again.",
+                      "reason": "product again"}, **W))
+ok(call("/grounds", {"id": M})["exposed"] is None and call("/grounds", {"id": S2})["exposed"] is None,
+   "M untouched; S2, now resting on the essential section only, is no longer concerned by the flip change")
+time.sleep(1.2)
+call("/revise", dict({"id": G, "claim": "## flip\nFlip sensitivity is relevance (changed).\n\n## essential\nEssential premises, sharpened.\n\n## product\nThe product case, again.",
+                      "reason": "essential changed"}, **W))
+ok(call("/grounds", {"id": M})["exposed"] is not None, "a change to one of its sections exposes it")
+ok(call("/create", dict({"kind": "note", "title": "y" * 260, "claim": "c", "origin": "t"}, **W))["ok"], "titles up to 300 characters")
+long = call("/create", dict({"kind": "note", "title": "x" * 330, "claim": "c", "origin": "t"}, **W))
 ok(not long["ok"] and "too long" in long["error"], "an overlong title says so", long.get("error"))
 
 print(f"\n{passed} passed, {failed} failed  ({T})")

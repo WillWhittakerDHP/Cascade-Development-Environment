@@ -41,7 +41,7 @@ A token can hold any combination; `research` is shorthand for the first four (it
 | --- | --- |
 | The adopted mathematics | ◦`get_active_foundation`, ◦`lab_status` |
 | Mathematical inquiry | ◦`search_theorems`, ◦`inspect_definition`, ◦`trace_dependencies`, ◦`compare_versions`, ◦`find_related_mathlib_results`, ◦`source_list`, ◦`source_read`, ◦`search`, ◦`fetch` |
-| CascadeRuntime: Lean | `workspace_create`, ◦`workspace_list`, `file_write`, ◦`file_read`, ◦`file_list`, `lean_check` (`connected` builds importers), `lean_snippet`, `evaluate_expression`, `inspect_proof_goals`, `beam` (all Lean Beam operations; ◦`beam_tools`), `lake`, `workspace_publish`, `workspace_sync`, `job_cancel`, `workspace_retire` |
+| CascadeRuntime: Lean | `workspace_create`, ◦`workspace_list`, `file_write`, `file_edit`, ◦`file_read`, ◦`file_list`, `lean_check` (`connected` builds importers), `lean_snippet`, `evaluate_expression`, `inspect_proof_goals`, `beam` (all Lean Beam operations; ◦`beam_tools`), `lake`, `workspace_publish`, `workspace_sync`, `job_cancel`, `workspace_retire` |
 | CascadeLab | `lab` (any instrument), `experiment_with_histories`, `python_script` |
 | Release workspaces (Cascade's own sources) | `release_workspace_create`, `release_check` (`lean`); `release_publish` (the `release` permission, held only by connections that publish); with `file_*`, `lake`, `beam`, `lean_snippet` as usual |
 | Case bank | `bank_draw`, `bank_open`, `bank_add`, `bank_note`, `bank_flag`, `bank_retire`, ◦`bank_exposure`, ◦`bank_status`, ◦`retrieve_draw`, ◦`inspect_sampling_provenance`, `bank_close`; with CascadeLab 1.2.0: `bank_find`, `bank_seal`, `bank_answers`, `bank_unseal`, `bank_amend` |
