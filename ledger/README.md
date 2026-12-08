@@ -32,7 +32,7 @@ Casebooks are collections over the one population: a title, a description of the
 
 ```sh
 cascade-lab bank catalogue                                  # the casebooks and the whole bank (metadata only)
-cascadelab bank …  /  MCP: bank_find(casebook=ID)           # read a few at random (read=true for the text)
+cascadelab bank …  /  MCP: bank_find(casebook=ID)           # read a few at random (read=true; nonce + offset to page)
 cascade-lab bank draw --families 4 --casebook ID …          # independent families from that casebook
 MCP: bank_casebook(action=define|assign|unassign, …)        # shape a casebook; bank_add(casebooks=…) places a new case
 ```

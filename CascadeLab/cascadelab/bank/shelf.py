@@ -65,14 +65,16 @@ def eligible_families(wd, L, coll=None):
     return fams - held - s["reserved_families"], d
 
 
-def find(wd, topic, commission, participant_id, purpose, limit=10, casebook=None, read=False, nonce=None):
+def find(wd, topic, commission, participant_id, purpose, limit=10, casebook=None, read=False, nonce=None, offset=0):
     """Search the shelf by topic, or (1.13.0) read from a casebook.
 
     * `topic` given: the cases whose text, labels or casebook notes contain the most topic words; ties are ordered
       by a hash of the asker and topic, so different investigators do not all see the same first cases.
-    * `casebook` given: only that casebook's families. With no topic, a random selection of its families (one
-      current case each) - reading to think with, not an examination. `nonce` seeds the selection (the service
-      passes the request id, so a retry shows the same cases).
+    * no topic: a random selection of families (one current case each) from the casebook, or from the whole bank -
+      reading to think with, not an examination. `nonce` seeds the order (the service passes the request id, so a
+      retry shows the same cases); with the same nonce, `offset` pages through that one order, so readers can share
+      out the whole bank or a whole casebook without overlap.
+    * `casebook` given: only that casebook's families.
     * `read`: return each case's text with its line (a reading is recorded exactly as an opening is).
 
     Exposure is the same in every mode: each family shown is excluded from evaluation draws by this participant
@@ -85,8 +87,10 @@ def find(wd, topic, commission, participant_id, purpose, limit=10, casebook=None
     want = terms(topic) if topic else []
     if topic and not want:
         raise SystemExit("topic: needs at least one word of three or more letters (common words are ignored)")
-    if not want and casebook is None:
-        raise SystemExit("topic: required unless a casebook is named (then cases are chosen at random from it)")
+    if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0:
+        raise SystemExit("offset: an integer 0 or more")
+    if offset and (want or not nonce):
+        raise SystemExit("offset: pages through a random reading; give the same nonce (request id) and no topic")
     if not isinstance(limit, int) or not 1 <= limit <= MAX_RESULTS:
         raise SystemExit(f"limit: an integer 1-{MAX_RESULTS}")
     from . import casebooks as CB
@@ -112,11 +116,12 @@ def find(wd, topic, commission, participant_id, purpose, limit=10, casebook=None
             chosen = [(sc, c) for sc, _, c in hits[:limit]]
         else:                                   # a random reading: one current case per family
             nonce = nonce or W.now()
-            key = W.canon([commission, participant_id, casebook, nonce]).decode()
+            key = W.canon([casebook, nonce]).decode()      # one order per nonce, shared by everyone paging it
             one = {}
             for c in sorted(pool, key=lambda c: W.sha_bytes((key + c["id"]).encode())):
                 one.setdefault(c["family"], c)
-            chosen = [(0, c) for c in sorted(one.values(), key=lambda c: W.sha_bytes((key + c["family"]).encode()))][:limit]
+            order = sorted(one.values(), key=lambda c: W.sha_bytes((key + c["family"]).encode()))
+            chosen = [(0, c) for c in order[offset:offset + limit]]
         shown = [{"case_id": c["id"], "family": c["family"], "description": describe(c),
                   **{k: c[k] for k in LABELS if k in c},
                   **({"matched_terms": -sc} if want else {}),
@@ -124,8 +129,9 @@ def find(wd, topic, commission, participant_id, purpose, limit=10, casebook=None
                   **({"original": c["original"]} if read else {})}
                  for sc, c in chosen]
         view = {"topic": topic, "terms": want, "results": shown}
-        if casebook is not None:
-            view.update(casebook=casebook, mode="search" if want else "random", **({"nonce": nonce} if not want else {}))
+        if casebook is not None or not want:
+            view.update(casebook=casebook, mode="search" if want else "random",
+                        **({"nonce": nonce, "offset": offset} if not want else {}))
         raw = json.dumps(view, ensure_ascii=False, indent=1).encode()
         rel = Path("opened") / f"find-{W.sha_bytes(raw)[:12]}-{len(L['events'])}.json"
         (wd / "opened").mkdir(exist_ok=True)
@@ -134,14 +140,17 @@ def find(wd, topic, commission, participant_id, purpose, limit=10, casebook=None
         e = W._append(wd, L, "find", topic=topic, terms=want, commission=commission, participant_id=participant_id,
                       purpose=purpose, results=[{"case_id": x["case_id"], "family": x["family"]} for x in shown],
                       shown_file=str(rel), shown_sha256=W.sha_bytes(raw), exclusion=W.SCOPED,
-                      **({"casebook": casebook, "casebook_definition_sha256": dsha,
-                          "mode": view["mode"]} if casebook is not None else {}),
+                      **({"casebook": casebook, "casebook_definition_sha256": dsha} if casebook is not None else {}),
+                      **({"mode": view["mode"]} if casebook is not None or not want else {}),
+                      **({"nonce": nonce, "offset": offset} if not want else {}),
                       **({"read": True} if read else {}))
     out = {"topic": topic, "terms": want, "results": shown, "seq": e["seq"],
            "excluded_from": (f"evaluation draws by {participant_id} under {commission}: every family listed here "
                              "(seeing its line is looking at it); no one else, no other commission"),
            "next": ("each case's text is above; open one with bank_open to reread it later" if read else
                     "open a case with bank_open (same commission) to read it, or ask again with read=true")}
-    if casebook is not None:
+    if casebook is not None or not want:
         out.update(casebook=casebook, mode=view["mode"])
+    if not want:
+        out.update(nonce=nonce, offset=offset, next_offset=offset + len(shown) if len(shown) == limit else None)
     return out

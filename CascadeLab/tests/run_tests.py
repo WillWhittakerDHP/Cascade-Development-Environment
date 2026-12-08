@@ -774,8 +774,20 @@ class Casebooks(unittest.TestCase):
         self.assertEqual(s["scoped"][("p", "C-1")], set(fams))              # only the reader, in that commission
         again = self.F.find(self.wd, None, "C-1", "p", "again", limit=4, casebook="measurement", nonce="n1")
         self.assertEqual([x["family"] for x in again["results"]], fams)     # the nonce makes a retry repeatable
+        whole = self.F.find(self.wd, None, "C-1", "p", "whole bank", limit=3, nonce="w1")   # whole bank, at random
+        self.assertEqual((whole["mode"], len(whole["results"])), ("random", 3))
         with self.assertRaises(SystemExit):
-            self.F.find(self.wd, None, "C-1", "p", "no topic, no casebook")
+            self.F.find(self.wd, "synthetic", "C-1", "p", "offset needs a random reading", offset=3)
+
+    def test_paging_one_random_order_covers_the_bank_without_overlap(self):
+        seen, off = [], 0
+        while off is not None:
+            r = self.F.find(self.wd, None, "C-1", f"reader-{off}", "survey", limit=7, nonce="survey-1", offset=off)
+            seen += [x["family"] for x in r["results"]]
+            off = r["next_offset"]
+        allf = {c["family"] for c in self.coll()["cases"]}
+        self.assertEqual(len(seen), len(set(seen)))                          # no family twice
+        self.assertEqual(set(seen), allf)                                    # every family once
 
     def test_notes_never_reach_a_reader_packet(self):
         d = self.L.draw(self.wd, "cb-draw-0003", 3, "lead", "C-1", "packet", casebook="measurement")

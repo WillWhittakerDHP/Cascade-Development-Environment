@@ -272,10 +272,12 @@ def find(body):
     if cbk is not None and (CB is None or not isinstance(cbk, str) or not CASEBOOK_RE.match(cbk)):
         raise Bad(f"casebook: a casebook ID from bank_catalogue (got {cbk!r:.100})")
     raw_topic = body.get("topic")
-    if cbk is None or (isinstance(raw_topic, str) and raw_topic.strip()):
-        topic = text(body, "topic", 300)            # with a casebook and no topic: a random reading from it
+    if isinstance(raw_topic, str) and raw_topic.strip():
+        topic = text(body, "topic", 300)
+    elif cbk is None and not body.get("read") and not body.get("nonce"):
+        topic = text(body, "topic", 300)            # the 1.2.0 search: a topic is required
     else:
-        topic = None
+        topic = None                                # a random reading, from a casebook or the whole bank
     com, part = name(body, "commission"), name(body, "participant_id")
     pur = text(body, "purpose", 300)
     lim = body.get("limit", 10)
@@ -284,10 +286,15 @@ def find(body):
     read = body.get("read", False)
     if not isinstance(read, bool):
         raise Bad("read: true or false")
-    if cbk is None and not read:                  # the 1.2.0 call, unchanged
+    off = body.get("offset", 0)
+    if not isinstance(off, int) or isinstance(off, bool) or off < 0:
+        raise Bad(f"offset: an integer 0 or more (got {off!r:.40})")
+    if cbk is None and not read and topic is not None and not off:     # the 1.2.0 call, unchanged
         return SH.find(WD, topic, com, part, pur, lim)
-    nonce = body.get("request_id") if isinstance(body.get("request_id"), str) and ID_RE.match(body["request_id"]) else None
-    return SH.find(WD, topic, com, part, pur, lim, casebook=cbk, read=read, nonce=nonce)
+    nonce = body.get("nonce") or body.get("request_id")
+    if nonce is not None and not (isinstance(nonce, str) and ID_RE.match(nonce)):
+        raise Bad("nonce: 6-64 characters of [A-Za-z0-9._-], starting with a letter")
+    return SH.find(WD, topic, com, part, pur, lim, casebook=cbk, read=read, nonce=nonce, offset=off)
 
 
 # ----------------------------------------------------------------- 1.13.0: casebooks

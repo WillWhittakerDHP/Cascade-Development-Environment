@@ -427,16 +427,15 @@ async def op_bank_amend(request_id: str, note: str, commission: str, participant
 
 async def op_bank_find(topic: str | None = None, commission: str | None = None, participant_id: str | None = None,
                        purpose: str | None = None, limit: int = 10, casebook: str | None = None, read: bool = False,
-                       request_id: str | None = None):
+                       request_id: str | None = None, nonce: str | None = None, offset: int = 0):
     if not purpose:
         raise C.GatewayError("purpose: required (why you are looking, in a line)")
-    if not (topic or "").strip() and not casebook:
-        raise C.GatewayError("topic: required unless you name a casebook (then cases are chosen at random from it)")
     b = await bank_bound(commission, participant_id, "bank_find")
     com, part = labels(b)
     body = {"topic": topic, "commission": com, "participant_id": part, "purpose": purpose, "limit": limit}
-    if casebook or read:
-        body.update(casebook=casebook, read=bool(read), request_id=rid(request_id, "read"))
+    if casebook or read or nonce or offset or not (topic or "").strip():
+        body.update(casebook=casebook, read=bool(read), request_id=rid(request_id, "read"), offset=offset,
+                    **({"nonce": nonce} if nonce else {}))
     res = await bank_call("/find", body)
     if not b["commission"]:
         res["excluded_from"] = INFORMAL_READING
@@ -761,17 +760,20 @@ async def bank_casebook(action: str, casebook: str, commission: str | None = Non
 @mcp.tool()
 async def bank_find(topic: str | None = None, commission: str | None = None, participant_id: str | None = None,
                     purpose: str | None = None, limit: int = 10, casebook: str | None = None, read: bool = False,
-                    request_id: str | None = None) -> dict:
+                    request_id: str | None = None, nonce: str | None = None, offset: int = 0) -> dict:
     """Cases to think with. Reading here is not an examination and spends nothing for anyone else.
-    `casebook` with no `topic`: a few cases chosen at random from that casebook (bank_catalogue lists them), one
-    per family. `topic`: words to match in case text, labels and casebook notes (within `casebook` if given).
+    No `topic`: a few cases chosen at random, one per family, from `casebook` (bank_catalogue lists them) or from the
+    whole bank. To read systematically, give a `nonce` (any id) and page with `offset` (the result's `next_offset`):
+    everyone using the same nonce pages one fixed order, so readers can share out a casebook or the whole bank.
+    `topic`: words to match in case text, labels and casebook notes (within `casebook` if given).
     `read=true` returns each case's text with its line; otherwise read one with bank_open. Results show which
     casebooks a case belongs to and the curators' notes on why. `purpose`: why you are looking, up to 300
     characters; `limit`: 1-25 (default 10).
     Exposure: the reading is recorded, and each family shown is excluded from evaluation draws by you under this
     commission only, so you cannot later count it as unseen evidence; informal reading (no commission) excludes
     nothing. Families held in an open draw or reserved are never shown."""
-    return await op_bank_find(topic, commission, participant_id, purpose, limit, casebook, read, request_id)
+    return await op_bank_find(topic, commission, participant_id, purpose, limit, casebook, read, request_id, nonce,
+                              offset)
 
 
 @mcp.tool()

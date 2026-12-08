@@ -21,6 +21,9 @@
   memberships and notes. Exposure is unchanged: a reading excludes the family only from evaluation draws by that
   participant under that commission. Topic-search ties are ordered by a hash of the asker and topic, so different
   investigators don't all see the same first cases.
+- **Systematic reading.** With no topic and no casebook, a random reading comes from the whole bank. A `nonce` fixes
+  one random order shared by everyone who uses it, and `offset` pages through it (`next_offset`), so readers can share
+  out a casebook or the whole bank, each family seen once.
 - **Authoring records its origin** (`living.add`). The authoring commission is the real one (it was always
   `case-authoring`), so a case's author is kept from drawing it as evaluation in that commission; `developed_for` and
   `claim_record` are kept in the ledger (never in the case). `select` excludes families authored for the draw's
