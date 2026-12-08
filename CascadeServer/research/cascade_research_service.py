@@ -49,7 +49,9 @@ GRADED = {"hypothesis", "finding", "objection", "note"}           # carry a grad
 STATEFUL = {"question", "hypothesis", "obligation"}               # carry a state
 GRADES = ("formal", "argued", "conjectured", "remarked")
 STATES = ("open", "settled", "withdrawn")
-PILOT = os.environ.get("CASCADE_RESEARCH_PILOT") == "1"     # the isolated digestion treatment only (§3 of the revision)
+# The current-organization mechanisms (carries, current grounds, exposure, in-place revision). Trialled in the
+# digestion pilot B1-B90 and adopted for production by the Owner (7 Dec 2026); either variable turns them on.
+PILOT = "1" in (os.environ.get("CASCADE_RESEARCH_PILOT"), os.environ.get("CASCADE_RESEARCH_ORGANIZATION"))
 RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refines", "supersedes", "depends_on",
              "relates", "same_claim_as") + (("carries",) if PILOT else ())
 REL_META = {"note", "part", "preserves", "bridge", "bridge_check", "complete", "because"}
@@ -732,10 +734,13 @@ def exposure(rid, recs, _memo=None, _stack=None):
     best = None
     mine = established(rid, recs)
     dev = developments(recs)
+    parts = {it["depends_on"]: str(it.get("part") or "").strip().lower()
+             for it in recs[rid]["fm"].get("relations") or [] if isinstance(it, dict) and "depends_on" in it}
     for rel, t, _n in rels(recs[rid]["fm"]):
         if rel != "depends_on" or t not in recs:
             continue
         cand = []
+        want = parts.get(t) or ""
         for h, steps in heads(t, recs):
             for st in steps:
                 c = _step_cause(*st)
@@ -744,7 +749,9 @@ def exposure(rid, recs, _memo=None, _stack=None):
             if dev.get(h, {}).get("refuted_by"):
                 cand.append({"cause": f"{h} refuted by {dev[h]['refuted_by'][0]}", "distance": 1, "via": t})
             for x in recs[h]["fm"].get("revisions") or []:
-                if isinstance(x, dict) and x.get("kind", "substantive") == "substantive" and _ts(x.get("at")) > mine:
+                if isinstance(x, dict) and x.get("kind", "substantive") == "substantive" and _ts(x.get("at")) > mine \
+                        and not (want and h == t and isinstance(x.get("sections"), list) and
+                                 not any(want in str(c).lower() or str(c).lower() in want for c in x["sections"])):
                     cand.append({"cause": f"{h} revised in place since this was established ({x.get('reason', '')[:80]})",
                                  "distance": 1, "via": t})
             up = exposure(h, recs, _memo, _stack)
@@ -877,7 +884,16 @@ def revise(b):
         if not isinstance(sub, bool):
             raise Bad("substantive is true or false")
         kind = ("substantive" if sub else "wording") if changed else "reaffirmed"
+
+        def secmap(t):
+            return {h.lower(): t[a:z].strip() for h, a, z in sections_of(t)}
+        o, nw = secmap(body), secmap(new_body)
+        touched = sorted(k for k in set(o) | set(nw) if o.get(k) != nw.get(k))
+        if g is not None or add is not None or title != title_of(body):
+            touched.append("(whole record)")          # grade, Lean or title: every dependent is concerned
         fm.setdefault("revisions", []).append({"at": now(), "kind": kind, "from_revision": before, "reason": reason,
+                                               **({"sections": touched} if changed and "(whole record)" not in touched
+                                                  else {}),
                                                "by": bound.get("participant_id") or who,
                                                "commission": bound.get("commission")})
         withdrawn = withdraw_if_revised(fm, new_body, before, "revised in place")
@@ -2782,6 +2798,36 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "serve"
     if cmd == "init":
         init_repo(); print(json.dumps(status(), indent=1, default=str)); return
+    if cmd == "merge":                                   # Owner-approved merge of a reviewed branch (deploy step 69)
+        br = sys.argv[2] if len(sys.argv) > 2 else ""
+        if not re.fullmatch(r"pilot/[a-z0-9-]{1,40}", br):
+            print("usage: merge pilot/<name>"); sys.exit(2)
+        print(json.dumps(remote_sync(push=True)))
+        if git("fetch", "-q", "origin", f"+refs/heads/{br}:refs/remotes/origin/{br}", check=False).returncode:
+            print(f"no branch {br} on the remote"); sys.exit(1)
+        if git("merge-base", "--is-ancestor", f"origin/{br}", "HEAD", check=False).returncode == 0:
+            print(f"{br} is already merged"); sys.exit(0)
+        before = git("rev-parse", "HEAD").stdout.strip()
+        msg = f"Merge {br} (Owner decision, adopted)\n\nCascade-Research-Op: merge\nCascade-Research-Principal: owner"
+        r = git("merge", "--no-ff", "--no-commit", f"origin/{br}", check=False)
+        clash = [x for x in git("diff", "--name-only", "--diff-filter=U", check=False).stdout.split() if x]
+        if r.returncode and (not clash or any(not x.startswith(VIEWS + "/") for x in clash)):
+            git("merge", "--abort", check=False)
+            print("merge conflict; nothing changed:\n" + (r.stdout + r.stderr)[-2000:]); sys.exit(1)
+        recs, perr = load_all()
+        errs = validate_all(recs, perr)
+        if errs:
+            git("merge", "--abort", check=False)
+            print("merged set is invalid; nothing changed:\n" + "\n".join(errs[:30])); sys.exit(1)
+        for x in clash:                                  # generated views: take ours, then regenerate from the merge
+            git("checkout", "--ours", "--", x)
+        regenerate_views(recs)
+        git("add", "-A", "research")
+        git("commit", "-q", "-m", msg)
+        if git("rev-parse", "HEAD").stdout.strip() == before:
+            print("nothing merged"); sys.exit(1)
+        print(json.dumps(remote_sync(push=True)))
+        print(f"merged {br}: {len(recs)} records, valid"); sys.exit(0)
     if cmd == "validate":
         errs = validate_all(); print("\n".join(errs) or "valid"); sys.exit(1 if errs else 0)
     if cmd == "sync":

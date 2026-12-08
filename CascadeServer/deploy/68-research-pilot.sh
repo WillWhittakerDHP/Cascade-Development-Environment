@@ -10,6 +10,9 @@
 id cascade-research >/dev/null 2>&1 || die "run step 30-identities first"
 [ -f "$CASCADE_OPT/research/cascade_research_service.py" ] || die "run step 65-research first"
 P="$CASCADE_PILOT_ROOT"
+if [ -f /etc/cascade/research-pilot.retired ]; then
+  log "pilot retired ($(cat /etc/cascade/research-pilot.retired)); nothing to do"; exit 0
+fi
 
 log "configuration"
 cat > /etc/cascade/research-pilot.env.new <<ENV
