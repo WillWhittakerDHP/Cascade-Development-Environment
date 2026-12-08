@@ -11,7 +11,7 @@ TOKF=/root/.cascade-e2e-token; U=http://127.0.0.1:8471
 grep -q '^cgw_' $TOKF 2>/dev/null || cascade-admin token create e2e-test research,bank | grep '^cgw_' > $TOKF; chmod 600 $TOKF
 # Tokens reach curl through root-only header files (-H @file), never its command line, where `ps` shows them to
 # every user on the host (how te6c0d66b and t9cb170cd were exposed). printf is a builtin, so no argv carries them.
-HD=$(mktemp -d); chmod 700 "$HD"; trap 'rm -rf "$HD"' EXIT
+HD=$(mktemp -d); chmod 700 "$HD"; trap 'rm -rf "$HD"' EXIT   # replaced by finish() below
 hf() { printf 'Authorization: Bearer %s\n' "$2" > "$HD/$1"; echo "$HD/$1"; }
 TH=$(hf main "$(cat $TOKF)"); pass=0; fail=0
 # The stored token can be revoked (5 Dec: the Owner revoked t9cb170cd, and 22 checks failed with 401). If it no longer
@@ -28,8 +28,19 @@ jqok() { python3 -I -c "import json,sys;d=json.load(sys.stdin);sys.exit(0 if ($1
 show() { python3 -I -c "import json,sys;d=json.load(sys.stdin);print(json.dumps($1)[:${2:-600}])"; }
 steps=${*:-auth commission ws check snippet probe beam lab decl deps bank research release concurrency}   # bank skips itself on a real bank
 SRC=/opt/cascade/src/CascadeServer/tests
-# Workspace names are never reusable once retired, so each series of runs gets fresh ones, kept until `cleanup`.
-WSF=/root/.cascade-e2e-workspaces; [ -s $WSF ] || { n=$(date +%s); echo "e2e-a-$n e2e-b-$n" > $WSF; }; read -r WA WB < $WSF
+# Every run gets its own fresh workspace pair, created by `ws` and retired when the run ends, whether it passes, fails
+# or is stopped (#255). A reused pair kept the checkout it was created from: on 6 Dec 2026 the Lab steps were still
+# testing CascadeLab 1.2.2. Workspace names are never reusable once retired, so the pair is named for this run.
+n=$(date +%s); WA=e2e-a-$n; WB=e2e-b-$n; MADE=""
+WSF=/root/.cascade-e2e-workspaces   # the pair earlier versions kept between runs; `ws` retires it once
+finish() {
+  rc=$?
+  for w in $MADE; do api ws_retire "{\"workspace\":\"$w\",$BIND}" >/dev/null 2>&1 && echo "retired $w" || echo "e2e: could not retire $w" >&2; done
+  rm -rf "$HD"; exit $rc
+}
+trap finish EXIT; trap 'exit 143' TERM INT HUP
+# Steps that use the pair get it even when `ws` wasn't named.
+case " $steps " in *" ws "*) ;; *" check "*|*" snippet "*|*" probe "*|*" beam "*|*" lab "*|*" decl "*|*" concurrency "*) steps="ws $steps" ;; esac
 
 # Every write names an open commission and an issued participant (design #79 step 3). e2e works under its own
 # engineering commission, CE-99 (engineering, never research), as its lead; the `commission` step opens it once.
@@ -53,16 +64,27 @@ commission)
   api ws_create '{"workspace":"e2e-unbound-probe","commission":"'"$COM"'","participant_id":"critic-99"}' | jqok '(not d["ok"]) and "was not issued" in d["error"]'; ok $? "a write by an unissued participant is refused"
   tid=$(cascade-admin token list | awk '/e2e-commission/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null ;;
 ws)
-  # Workspaces keep the build they were created on, so after an adoption a reused pair would go on testing the old
-  # build. A pair the server marks current_build: false is retired and replaced by a fresh pair on the ordinary build.
-  if api ws_list | python3 -I -c "import json,sys;sys.exit(0 if any(x[\"ws\"] in (\"$WA\",\"$WB\") and not x[\"retired_at\"] and x.get(\"current_build\") is False for x in json.load(sys.stdin)[\"result\"]) else 1)"; then
-    for w in $WA $WB; do api ws_retire "{\"workspace\":\"$w\",$BIND}" >/dev/null; done
-    echo "retired $WA $WB: pinned to a superseded build"; n=$(date +%s); echo "e2e-a-$n e2e-b-$n" > $WSF; read -r WA WB < $WSF; fi
+  if [ -s $WSF ]; then read -r OA OB < $WSF
+    for w in $OA $OB; do api ws_retire "{\"workspace\":\"$w\",$BIND}" >/dev/null; done; rm -f $WSF; echo "retired the kept pair $OA $OB"; fi
   for w in $WA $WB; do
-    if api ws_list | python3 -I -c "import json,sys;sys.exit(0 if any(x[\"ws\"]==\"$w\" and not x[\"retired_at\"] for x in json.load(sys.stdin)[\"result\"]) else 1)"; then
-      ok 0 "workspace $w reused from an earlier run (cleanup retires it)"; continue; fi
-    t0=$(date +%s.%N); api ws_create "{\"workspace\":\"$w\",$BIND,\"purpose\":\"infrastructure smoke test\"}" | tee /tmp/e2e-$w.json | jqok 'd["ok"]'
-    ok $? "workspace $w created in $(python3 -c "print(round($(date +%s.%N)-$t0,1))")s"; show 'd.get("result",d)' 400 < /tmp/e2e-$w.json; done ;;
+    t0=$(date +%s.%N); api ws_create "{\"workspace\":\"$w\",$BIND,\"purpose\":\"e2e run $n; retired when the run ends\"}" | tee /tmp/e2e-$w.json | jqok 'd["ok"]'
+    r=$?; [ $r = 0 ] && MADE="$MADE $w"
+    ok $r "fresh workspace $w created in $(python3 -c "print(round($(date +%s.%N)-$t0,1))")s"; show 'd.get("result",d)' 400 < /tmp/e2e-$w.json; done
+  # It is on the current build and carries the CascadeLab that research/book-iii carries now.
+  api workspace_list "{\"name_prefix\":\"$WA\"}" | jqok 'd["ok"] and [w["ws"] for w in d["result"]["workspaces"]] == ["'"$WA"'"] and d["result"]["workspaces"][0]["current_build"]'
+  ok $? "workspace_list name_prefix finds $WA on the current build"
+  want=$(api file_read '{"workspace":"'"$WA"'","path":"CascadeLab/VERSION"}' | show 'd["result"]["content"].split()[-1]')
+  api lab '{"workspace":"'"$WA"'","args":["--version"]}' > /tmp/e2e-labv.json
+  jqok 'd["ok"] and '"$want"' in d["result"]["stdout"]' < /tmp/e2e-labv.json; ok $? "the pair runs the branch's CascadeLab $want" "$(show 'd.get("result",d)' 300 < /tmp/e2e-labv.json)"
+  # The investigator listing (#275): a compact page, and a workspace past page one is still found by name.
+  api workspace_list > /tmp/e2e-wsl.json
+  jqok 'd["ok"] and len(json.dumps(d)) < 15000 and "purpose" not in d["result"]["workspaces"][0]' < /tmp/e2e-wsl.json
+  ok $? "workspace_list default page is compact ($(show 'd["result"]["total"]' < /tmp/e2e-wsl.json) workspaces, $(wc -c < /tmp/e2e-wsl.json) chars)"
+  last=$(api workspace_list '{"offset":0,"limit":500}' | python3 -I -c "import json,sys;d=json.load(sys.stdin)['result'];l=[w for w in d['workspaces'] if not w.get('retired_at')];print(l[-1]['ws'] if len(l)>50 else '')")
+  if [ -n "$last" ]; then
+    api workspace_list "{\"name_prefix\":\"$last\"}" | jqok '"'"$last"'" in [w["ws"] for w in d["result"]["workspaces"]]'
+    ok $? "resume past page one: name_prefix finds $last"
+  else echo "SKIP resume past page one: 50 or fewer live workspaces"; fi ;;
 check)
   f=$(api file_list '{"workspace":"'"$WA"'","path":"COMMISSIONS/B3-A07/attribution"}' | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(next(x['name'] for x in d['result'] if x['name'].endswith('.lean')))")
   t0=$(date +%s); api lean_check "{\"workspace\":\"$WA\",\"files\":[\"COMMISSIONS/B3-A07/attribution/$f\"]}" > /tmp/e2e-check.json
@@ -127,7 +149,7 @@ deps)
   # compare against the CascadeLab on research/book-iii now.
   WD=e2e-deps-$(date +%s)
   api ws_create '{"workspace":"'"$WD"'",'"$BIND"',"purpose":"deps cross-check; retired at the end of the step"}' |
-    jqok 'd["ok"]'; ok $? "fresh workspace $WD for the CascadeLab cross-check"
+    jqok 'd["ok"]'; ok $? "fresh workspace $WD for the CascadeLab cross-check"; MADE="$MADE $WD"
   api lab '{"workspace":"'"$WD"'","args":["dir","build"],"timeout":1800}' > /tmp/e2e-deps-build.json
   jqok 'd["ok"] and d["result"]["job"]["exit"]==0' < /tmp/e2e-deps-build.json
   ok $? "CascadeLab directory index built in $WD" "$(show 'd.get("result",d).get("stderr_tail",d.get("error",""))' 400 < /tmp/e2e-deps-build.json)"
@@ -136,7 +158,7 @@ deps)
     api lab '{"workspace":"'"$WD"'","args":'"$la"'}' > /tmp/e2e-lab-$f.json
     msg=$($DC cross $f /tmp/e2e-deps-$f.json /tmp/e2e-lab-$f.json); ok $? "deps cross-check $f: gateway probe = CascadeLab DeclTrace" "$msg"
   done
-  api ws_retire '{"workspace":"'"$WD"'",'"$BIND"'}' > /dev/null
+  api ws_retire '{"workspace":"'"$WD"'",'"$BIND"'}' > /dev/null; MADE=${MADE/ $WD/}
   # the served reference index (D1, deploy step 55) against the probe, on every verified build
   for b in $builds; do
     for f in $($DC whole); do
@@ -204,12 +226,14 @@ release)
   # a release workspace (item 0b): a Cascade checkout pinned to a shelf entry; never built or published here
   WR=e2e-release-probe-aa-$(date +%s); RB=candidate/e2e-probe-never-pushed
   api release_workspace_create '{"workspace":"'"$WR"'","branch":"'"$RB"'","purpose":"e2e release probe"}' > /tmp/e2e-rel.json
+  jqok 'd["ok"]' < /tmp/e2e-rel.json && MADE="$MADE $WR"
   jqok 'd["ok"] and d["result"]["kind"] == "release" and d["result"]["ready"] and d["result"]["pins"]["shelf"].startswith("lean")' < /tmp/e2e-rel.json; ok $? "release workspace: Cascade checkout pinned to the Mathlib shelf" "$(show 'd' 300 < /tmp/e2e-rel.json)"
   api lake '{"workspace":"'"$WR"'","args":["env","lean","--version"]}' | jqok 'd["ok"] and "Lean (version" in d["result"]["stdout"]'; ok $? "release workspace: its toolchain runs in the sandbox"
   api publish '{"workspace":"'"$WR"'","message":"x",'"$BIND"'}' | jqok '(not d["ok"]) and "release_publish" in d["error"]'; ok $? "release workspace: research publishing refused"
-  api ws_retire "{\"workspace\":\"$WR\",$BIND}" >/dev/null ;;
+  api ws_retire "{\"workspace\":\"$WR\",$BIND}" >/dev/null; MADE=${MADE/ $WR/} ;;
 cleanup)
-  for w in $WA $WB; do api ws_retire "{\"workspace\":\"$w\",$BIND}" >/dev/null; done; rm -f $WSF; echo "retired $WA $WB" ;;
+  # The pair is retired when the run ends in any case (finish); this step only does it now.
+  for w in $MADE; do api ws_retire "{\"workspace\":\"$w\",$BIND}" >/dev/null; echo "retired $w"; done; MADE="" ;;
 esac; done
 echo "== $pass passed, $fail failed"
 [ "$fail" -eq 0 ]          # the exit status says whether anything failed (it was always 0)

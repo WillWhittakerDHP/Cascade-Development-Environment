@@ -305,6 +305,42 @@ def list_ws():
     return out
 
 
+WS_LIST_LIMIT = 50
+WS_LIST_MAX = 500
+COMPACT = ("ws", "kind", "branch", "foundation", "current_build", "last_used_at", "commission")
+
+
+def list_ws_page(commission=None, name_prefix=None, current_build=None, limit=WS_LIST_LIMIT, offset=0, full=False):
+    """workspace_list for investigators (#275): filtered, paged, compact by default. Live workspaces come first,
+    most recently used first; retired ones follow. `full` gives each entry as list_ws() has it."""
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= WS_LIST_MAX:
+        raise GatewayError(f"limit: 1–{WS_LIST_MAX}")
+    if not isinstance(offset, int) or isinstance(offset, bool) or offset < 0:
+        raise GatewayError("offset: 0 or more")
+    if current_build is not None and not isinstance(current_build, bool):
+        raise GatewayError("current_build: true, false, or omit it")
+    rows = list_ws()
+    if commission:
+        rows = [r for r in rows if r.get("commission") == commission]
+    if name_prefix:
+        rows = [r for r in rows if r["ws"].startswith(name_prefix)]
+    if current_build is not None:
+        rows = [r for r in rows if not r.get("retired_at") and r["current_build"] is current_build]
+    live = sorted((r for r in rows if not r.get("retired_at")), key=lambda r: (r.get("last_used_at") or "", r["ws"]),
+                  reverse=True)
+    gone = sorted((r for r in rows if r.get("retired_at")), key=lambda r: (r["retired_at"], r["ws"]), reverse=True)
+    rows = live + gone
+    page = rows[offset:offset + limit]
+    if not full:
+        page = [{k: r.get(k) for k in COMPACT} | ({"retired_at": r["retired_at"]} if r.get("retired_at") else {})
+                for r in page]
+    nxt = offset + limit if offset + limit < len(rows) else None
+    return {"total": len(rows), "live": len(live), "offset": offset, "limit": limit, "next_offset": nxt,
+            "workspaces": page,
+            **({"more": f"{len(rows) - offset - len(page)} more: pass offset={nxt}, or narrow with name_prefix, "
+                        "commission or current_build"} if nxt is not None else {})}
+
+
 def git(ws, *args, check=True, env_extra=None, input=None, bare_dir=None):
     gd, wt = ws_gitdir(ws), WS_ROOT / ws / "repo"
     env = {"PATH": "/usr/bin:/bin", "HOME": str(STATE), "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0",

@@ -86,10 +86,16 @@ check("on purpose" in r.get("build_currency", {}).get("notice", ""), "a delibera
 r = call("lean_check", workspace="rel", files=["W/A.lean"])
 check("build_currency" not in r, "release workspaces (their branch's own toolchain) get no notice", r)
 
-lst = {w["ws"]: w for w in call("workspace_list")}
+lst = {w["ws"]: w for w in call("workspace_list", full=True)["workspaces"]}
 check(lst["fresh"]["current_build"] is True and "build_currency" not in lst["fresh"], "workspace_list: current", lst["fresh"])
 check(lst["old"]["current_build"] is False and lst["old"]["build_currency"]["workspace_build"] == "1.0.0+lean4.35.0",
-      "workspace_list marks the older workspace", lst["old"])
+      "workspace_list full=true carries the notice for the older workspace", lst["old"])
+compact = {w["ws"]: w for w in call("workspace_list")["workspaces"]}
+check(compact["old"]["current_build"] is False and "build_currency" not in compact["old"],
+      "compact workspace_list still marks current_build: false", compact["old"])
+stale = call("workspace_list", current_build=False)["workspaces"]
+check({w["ws"] for w in stale} == {"old", "history", "rel"} or {w["ws"] for w in stale} == {"old", "history"},
+      "current_build=false lists only the workspaces behind the ordinary build", stale)
 
 # When the resolver can't answer (e.g. a registry mid-change), tools still work and say nothing.
 real = C.ordinary_build_name

@@ -474,10 +474,15 @@ async def workspace_create(workspace: str, commission: str | None = None, partic
 
 
 @mcp.tool(annotations=RO)
-def workspace_list() -> list:
-    """All workspaces with their branch, pinned release/build and last use. `current_build` is false, with a
-    `build_currency` notice, for a workspace pinned to a build that ordinary work no longer uses."""
-    me(); return C.list_ws()
+def workspace_list(commission: str | None = None, name_prefix: str | None = None, current_build: bool | None = None,
+                   limit: int = C.WS_LIST_LIMIT, offset: int = 0, full: bool = False) -> dict:
+    """Workspaces, compact and a page at a time: name (`ws`), kind, branch, build (`foundation`), `current_build`,
+    last use and commission; live ones first, most recently used first, then retired ones. To resume your own
+    workspace, pass its name (or the start of it) as `name_prefix`; `commission` and `current_build` narrow the list
+    too. `next_offset` gives the next page. `full=true` gives every field (created_by, purpose, release, build_id,
+    toolchain, and the `build_currency` notice). `current_build` is false for a workspace pinned to a build that
+    ordinary work no longer uses."""
+    me(); return C.list_ws_page(commission, name_prefix, current_build, limit, offset, full)
 
 
 @mcp.tool()
@@ -1406,6 +1411,7 @@ document_commissions(mcp)
 
 REST = {
     "status": (op_status, False), "ws_create": (op_ws_create, True), "ws_list": (lambda: (me(), C.list_ws())[1], False),
+    "workspace_list": (lambda **k: (me(), C.list_ws_page(**k))[1], False),
     "ws_retire": (op_ws_retire, True),
     "file_read": (lambda workspace, path: (C.require(me(), "lean"), {"content": C.read_file(workspace, path)})[1], False),
     "file_write": (op_file_write, True), "file_edit": (op_file_edit, True),
