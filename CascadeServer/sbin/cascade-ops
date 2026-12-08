@@ -233,6 +233,14 @@ def _run(op):
         log.write(b"\n[ops] === e2e after deploy\n")
         erc = subprocess.run(["bash", str(E2E)], stdout=log, stderr=subprocess.STDOUT, env=env, cwd="/").returncode
         rec.update(e2e_exit=erc, e2e_finished_at=time.strftime("%FT%TZ", time.gmtime()))
+    if rec["kind"] == "backup" and rc == 0 and not TEST:
+        # A passing drill supersedes a failed timer run: clear the weekly unit's failed state so ops_health stops
+        # showing a failure the drill has just disproved (it would otherwise stay "failed" until next Sunday).
+        u = "cascade-backup-drill.service"
+        if subprocess.run(["systemctl", "is-failed", "--quiet", u]).returncode == 0:
+            subprocess.run(["systemctl", "reset-failed", u])
+            rec["cleared"] = f"{u}: failed state from an earlier timer run cleared after this drill passed"
+            log.write(f"\n[ops] {rec['cleared']}\n".encode())
     rec["state"] = "done"
     rec["outcome"] = ("ok" if rc == 0 and rec.get("e2e_exit", 0) == 0 else
                       "deploy failed" if rc != 0 and rec["kind"] == "deploy" else
