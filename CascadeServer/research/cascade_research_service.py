@@ -1340,6 +1340,8 @@ def get(b, recs=None):
     active, _ = versions()
     r = recs[rid]
     sec = b.get("section")
+    if sec == "revisions":
+        return revisions_of(rid, r)
     if sec is not None:                       # targeted expansion: one section, or the table of sections
         if sec == "sources":
             fm = r["fm"]
@@ -1656,7 +1658,10 @@ def status():
 def schema():
     return {"format": "research/FORMAT.md in the record repository", "kinds": KINDS,
             "graded_kinds": sorted(GRADED), "stateful_kinds": sorted(STATEFUL), "grades": GRADES,
-            "states": STATES, "relations": RELATIONS, "preserved": list(PRESERVED) + ["body (title and claim)"],
+            "states": STATES, "relations": RELATIONS,
+            "preserved": list(PRESERVED) + ["body (title and claim)"],
+            "revised": "research_revise changes the body, title and Lean citations, and may lower the grade; id, kind, "
+                       "version, bridge and historical never change",
             "maintained": ["books", "concepts", "origin", "author", "checked_against", "migrated → false",
                            "indexed_lean (append existing inline citations with their pinned compiler receipts)",
                            "added relations", "state/settled_by via settle"],
@@ -1667,15 +1672,14 @@ def schema():
             "recovery": "RR-01 etc. is a retrospective investigation, with issued participants and no development phase.",
             "rules": [
                 "A grade records the kind of warrant, not importance. It is never raised in place: write a new record "
-                "at the higher grade that supports or answers the old one.",
+                "at the higher grade that supports or answers the old one. A revision may lower it.",
                 "formal: the claim AS STATED is established by the referenced Lean declarations at the named build, "
                 "subject to their assumptions. If an interpretation is needed to reach the claim, record it as "
                 "`bridge` and grade the record argued.",
                 "Agents writing during an investigation default to remarked or conjectured unless they attach Lean "
                 "meeting the formal test, or a complete argument.",
-                "version is the vocabulary the record's terms mean in; it never changes. Write a new record only "
-                "when meaning, warrant or interpretation materially changes; otherwise add the later version to "
-                "checked_against once someone has confirmed the meaning is unchanged.",
+                "version is the vocabulary the record's terms mean in; it never changes. When a later version leaves "
+                "the meaning unchanged, add it to checked_against once someone has confirmed that.",
                 "Adding a relation is always allowed; removing or retyping one needs a reason.",
                 "Settling (state ≠ open) names the settling record; reopening is allowed with a reason.",
                 "Settling records its grounds (FORMAT §8): reason, settling record, and any scope, ledger-verified "
@@ -1683,7 +1687,13 @@ def schema():
                 "concluded sealed examination under the settling commission, and a research_review from another "
                 "commission at the record's current revision. A later revision withdraws a conclusion and marks an "
                 "ordinary settlement as revised since. Only the lead or the Owner changes a state; adoption is Will's.",
-                "Anything that changes the substance of a claim is a new record.",
+                "Correcting a record's own claim (its wording, its scope, a mistake in it) is a revision "
+                "(research_revise, with a reason): the record keeps its id, the earlier text, the reason and who "
+                "revised it stay readable (research_get section=\"revisions\"), reviews stay with the revision they "
+                "read, and a conclusion resting on the earlier text is withdrawn. A genuinely different claim is a new "
+                "record, related to the old one (supersedes, refines, refutes…).",
+                "Deleting a record (research_maintain delete=<why>) is for a commission's lead or archivist; Git "
+                "keeps its text and the reason.",
                 "When unsure of the kind, use note."],
             "body": "Begin with '# Title', then the claim, question, opportunity or decision in a few sentences, "
                     "precise enough to be wrong. Discussion optional, after. Link to sources rather than paraphrasing."}
@@ -2300,36 +2310,79 @@ def settle(b):
     return idempotent("settle", b, do)
 
 
+SERVICE_EMAIL = "cascade-research@users.noreply.github.com"
+REVISED_BY_SERVICE = ("grade", "lean")      # beside the body: what research_revise may change (grade only downward)
+
+
+def _step_changes(path, ofm, obody, nfm, nbody):
+    """What one step did to a record's preserved content: [(field, message)]."""
+    out = []
+    for k in PRESERVED:
+        if ofm.get(k) != nfm.get(k):
+            out.append((k, f"{path}: preserved field {k} changed"))
+    was = ofm.get("indexed_lean") or []
+    if (nfm.get("indexed_lean") or [])[:len(was)] != was:
+        out.append(("indexed_lean", f"{path}: existing indexed Lean citations changed or were removed"))
+    if obody.strip() != nbody.strip():
+        out.append(("body", f"{path}: claim body changed"))
+    gone = [(r, t) for r, t, _ in rels(ofm) if (r, t) not in [(r2, t2) for r2, t2, _ in rels(nfm)]]
+    out += [("relation", f"{path}: relation {r} → {t} removed or retyped") for r, t in gone]
+    return out
+
+
+def _authorized(field, op, ofm, nfm):
+    """Whether a service operation may make this change (#263)."""
+    if op == "revise":
+        if field == "body":
+            return True
+        if field == "grade":
+            o, n = ofm.get("grade"), nfm.get("grade")
+            return o in GRADES and n in GRADES and GRADES.index(n) >= GRADES.index(o)
+        if field == "lean":
+            o = ofm.get("lean") or []
+            return (nfm.get("lean") or [])[:len(o)] == o
+        return False
+    return field == "relation"          # relate (remove/retype needs a reason there), maintain and delete drop relations
+
+
 def immutability(base: str):
-    """Preserved fields and claims that changed between BASE and HEAD (edits made outside this service)."""
+    """Changes to preserved content between BASE and HEAD that no service operation authorizes: hand edits. Each
+    commit is judged by what made it. A commit made by this service (its identity and Cascade-Research-Op trailer)
+    may revise a body, lower a grade or append Lean (research_revise), delete a record (research_maintain delete),
+    and drop or retype relations (with the reason those operations require). Anything else is reported, including
+    the same change made by hand. Returns (outside_rules, by_service)."""
     if not re.match(r"^[A-Za-z0-9][A-Za-z0-9._/~^-]{0,99}$", base or ""):
         raise Bad("since must be a commit or ref")
-    out = []
-    names = git("diff", "--name-status", base, "HEAD", "--", RECS).stdout.splitlines()
-    for ln in names:
-        st, _, path = ln.partition("\t")
+    if git("cat-file", "-e", f"{base}^{{commit}}", check=False).returncode:
+        raise Bad(f"since: {base!r} is not a commit of this memory")
+    outside, service = [], []
+    paths = [ln.partition("\t")[2] for ln in git("diff", "--name-status", base, "HEAD", "--", RECS).stdout.splitlines()]
+    for path in paths:
         if not path.endswith(".md"):
             continue
-        if st.startswith("D"):
-            out.append(f"{path}: record deleted"); continue
-        if st.startswith("A"):
-            continue
-        old = git("show", f"{base}:{path}", check=False)
-        if old.returncode:
-            continue
-        ofm, obody = parse(old.stdout, path)
-        nfm, nbody = parse((REPO / path).read_text(), path)
-        for k in PRESERVED:
-            if ofm.get(k) != nfm.get(k):
-                out.append(f"{path}: preserved field {k} changed")
-        was = ofm.get("indexed_lean") or []
-        if (nfm.get("indexed_lean") or [])[:len(was)] != was:
-            out.append(f"{path}: existing indexed Lean citations changed or were removed")
-        if obody.strip() != nbody.strip():
-            out.append(f"{path}: claim body changed (substantive change belongs in a new record)")
-        gone = [(r, t) for r, t, _ in rels(ofm) if (r, t) not in [(r2, t2) for r2, t2, _ in rels(nfm)]]
-        out += [f"{path}: relation {r} → {t} removed or retyped (needs a stated reason)" for r, t in gone]
-    return out
+        commits = git("log", "--reverse", "--format=%H%x1f%ae%x1f%(trailers:key=Cascade-Research-Op,valueonly)",
+                      f"{base}..HEAD", "--", path).stdout.split("\n")
+        for line in filter(None, (c.strip() for c in commits)):
+            c, email, op = (line.split("\x1f") + ["", ""])[:3]
+            op = op.strip() if email == SERVICE_EMAIL else ""
+            by = {"commit": c[:12], "op": op or "hand edit"}
+            old = git("show", f"{c}^:{path}", check=False)
+            new = git("show", f"{c}:{path}", check=False)
+            if old.returncode and new.returncode:
+                continue
+            if old.returncode:                  # created here
+                continue
+            if new.returncode:
+                (service if op == "delete" else outside).append(dict(by, change=f"{path}: record deleted"))
+                continue
+            ofm, obody = parse(old.stdout, path)
+            nfm, nbody = parse(new.stdout, path)
+            for field, msg in _step_changes(path, ofm, obody, nfm, nbody):
+                if op and _authorized(field, op, ofm, nfm):
+                    service.append(dict(by, change=msg))
+                else:
+                    outside.append(dict(by, change=msg + ("" if op else " (not by the service)")))
+    return outside, service
 
 
 def validate(b):
@@ -2337,7 +2390,10 @@ def validate(b):
     errs = validate_all(recs, perr)
     res = {"records": len(recs), "valid": not errs, "errors": errs}
     if b.get("since"):
-        res["changed_outside_rules"] = immutability(b["since"])
+        outside, service = immutability(b["since"])
+        res["changed_outside_rules"] = outside
+        res["changed_by_service"] = service
+        res["since"] = b["since"]
     return res
 
 
@@ -2368,6 +2424,37 @@ def reviews_of(rid):
         fm, body = parse(f.read_text(), f.name)
         out.append(dict(fm, review_id=f.stem, text=body))
     return out
+
+
+def revisions_of(rid, r):
+    """The record's revisions, oldest first (#263): for each, the text it had, when and why it was revised and by
+    whom, and the reviews that examined that text. Earlier texts come from Git, matched by revision digest."""
+    path = f"{RECS}/{rid}.md"
+    texts = {}
+    for c in git("log", "--format=%H", "--", path, check=False).stdout.split():
+        old = git("show", f"{c}:{path}", check=False)
+        if old.returncode:
+            continue
+        ofm, obody = parse(old.stdout, path)
+        texts.setdefault(revision_of(ofm, obody), {"commit": c, "title": title_of(obody), "body": obody.strip(),
+                                                    "grade": ofm.get("grade"), "lean": ofm.get("lean") or []})
+    reviews = {}
+    for x in reviews_of(rid):
+        reviews.setdefault(x.get("revision"), []).append({k: x.get(k) for k in ("review_id", "verdict", "commission",
+                                                                                 "participant_id", "filed_at")})
+    fm, body = r["fm"], r["body"]
+    out = []
+    for e in fm.get("revisions") or []:
+        rev = e.get("from_revision")
+        out.append({"revision": rev, "text": texts.get(rev), "reviews": reviews.get(rev, []),
+                    "then": {k: e.get(k) for k in ("at", "kind", "reason", "by", "commission", "sections")}})
+    cur = revision_of(fm, body)
+    out.append({"revision": cur, "current": True, "reviews": reviews.get(cur, []),
+                "text": {"title": title_of(body), "body": body.strip(), "grade": fm.get("grade"),
+                         "lean": fm.get("lean") or []}})
+    return {"id": rid, "author": fm.get("author"), "revisions": out,
+            "note": "each revision's reviews examined that text; a review of an earlier revision does not count for "
+                    "the current one"}
 
 
 def chain(cid):

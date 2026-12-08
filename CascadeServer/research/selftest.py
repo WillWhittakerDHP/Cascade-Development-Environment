@@ -189,7 +189,7 @@ p = m.REPO / m.RECS / f"{H}.md"
 p.write_text(p.read_text().replace("independently attributed", "jointly attributed").replace("grade: remarked", "grade: argued"))
 m.git("-c", "user.name=x", "-c", "user.email=x@x", "commit", "-qam", "direct edit")
 c, v = call(m, "/validate", {"since": base})
-ok(c == 200 and any("grade" in x for x in v["changed_outside_rules"]) and any("claim body" in x for x in v["changed_outside_rules"]),
+ok(c == 200 and any("grade" in x["change"] for x in v["changed_outside_rules"]) and any("claim body" in x["change"] for x in v["changed_outside_rules"]),
    "validate --since reports changed grade and claim", v)
 m.git("reset", "-q", "--hard", base)
 

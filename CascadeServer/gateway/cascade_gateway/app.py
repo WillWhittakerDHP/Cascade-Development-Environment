@@ -1009,7 +1009,8 @@ async def research_revise(id: str, reason: str, commission: str, participant_id:
 async def research_get(id: str, section: str | None = None, store: str | None = None) -> dict:
     """One research record in full: frontmatter, body, inbound relations and version flag. Long accounts:
     section="toc" lists the record's sections and sizes; section="<heading>" returns that section only ("claim" is
-    the part before the first heading). section="sources" returns cited source links, origin and Lean declarations
+    the part before the first heading). section="revisions" returns each revision's text, when, why and by whom it was revised, and the reviews of that
+    revision. section="sources" returns cited source links, origin and Lean declarations
     without expanding the full body. store="pilot" reads the isolated digestion pilot instead of production."""
     return await R.call(me(), "/get", {"id": id, "section": section, "store": store})
 
@@ -1053,8 +1054,10 @@ async def research_status() -> dict:
 
 @mcp.tool(annotations=RO)
 async def research_validate(since: str | None = None) -> dict:
-    """Validate the complete record set. With since (a commit), also report edits made outside the rules
-    (changed claims, grades, versions; removed relations)."""
+    """Validate the complete record set. With since (a commit), also report changes to preserved content since
+    then: `changed_outside_rules` lists those no service operation made (hand edits to claims, grades, versions,
+    deletions, removed relations); `changed_by_service` lists revisions (research_revise) and deletions
+    (research_maintain delete) made through the service. Each entry names its commit."""
     return await R.call(me(), "/validate", {"since": since})
 
 
