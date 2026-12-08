@@ -40,7 +40,7 @@ Everything else (draws through the case bank, specialists, independent review, c
 >
 > Claude, please begin at the Cascade repository README, load the phase skill named in `commission_status([number])`, and take up the commission recorded there.
 
-Will opens it in a new Claude Code cloud session on `WillWhittakerDHP/Cascade-Development-Environment`, branch `main`, with Cascade Lab on.
+Will opens it in a new Claude session with this repository (`main`) and Cascade Lab connected, as B001 and the Book I recovery were run.
 
 ## Reading a return together
 

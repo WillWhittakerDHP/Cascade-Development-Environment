@@ -2779,7 +2779,10 @@ def commission_status(b):
         pass
     if c.get("continues"):
         prev = commission_status({"commission": c["continues"], "include_text": b.get("include_text")})
-        out["predecessor"] = {"commission": c["continues"], "brief": prev["brief"], "handoff": prev["handoff"],
+        out["predecessor"] = {"commission": c["continues"],
+                              "note": "background from the commission this continues; its brief was addressed to its "
+                                      "own lead, not to you",
+                              "brief": prev["brief"], "handoff": prev["handoff"],
                               "unread_returns": [r for r in prev["returns"] if not r["taken_up_by"]]}
     return out
 
