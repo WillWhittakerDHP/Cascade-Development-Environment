@@ -2395,7 +2395,7 @@ def withdraw_if_revised(fm, body, before, what):
 # A commission's thread in the lab: research/commissions/<ID>/ holds commission.yaml (identity, phase, state,
 # participants), COMMISSION.md (the text), HANDOFF.md (the lead's handoff, updated in place; git keeps every version),
 # returns/<NNN>-<participant>-<request id>.md (filed reports, never edited after filing) and reads.yaml (who read
-# which return, which later commission took it up). IDs are B{book}-{A|B}{index}: the letter is the phase.
+# which return, which later commission took it up).
 COMS = "research/commissions"
 # A001, B001 (from 8 Dec 2026): a phase (A or B) and a three-digit index; no Book. Historical identifiers keep
 # working: B3-A14 (also written B3-A-14: a Book, its phase and an index), CE-01 (engineering; no phase skill), RR-13.
@@ -2410,8 +2410,8 @@ def _cid(b, k="commission"):
     v = b.get(k)
     m = CID_RE.match(v or "") if isinstance(v, str) else None
     if not m:
-        raise Bad(f"{k}: a commission number B{{book}}-{{A|B}}{{index}}, e.g. B3-A14 or B3-A-14, or an engineering "
-                  f"commission CE-{{index}} or recovery RR-{{index}} (got {v!r:.60})")
+        raise Bad(f"{k}: a commission number A{{index}} or B{{index}} (phase and three digits, e.g. B001), a historical "
+                  f"one such as B3-A14, an engineering commission CE-{{index}} or recovery RR-{{index}} (got {v!r:.60})")
     if m.group(6):
         return f"{m.group(6)}{m.group(7)}", m                           # A001, B001
     if m.group(4):
@@ -2502,7 +2502,7 @@ def bind(b, op):
                 raise Bad("context: one line, up to 200 characters (e.g. 'conversation with Will about state')")
             return {"commission": None, "participant_id": None, "role": "informal", "state": None,
                     "context": (ctx or "").strip() or None}
-        raise Bad("commission: required for this write (the commission number, e.g. B3-A14, from the launch prompt "
+        raise Bad("commission: required for this write (the commission number, e.g. B001, from the launch prompt "
                   "or the lead): bank evidence, reviews, conclusions and publishing belong to a commission. Recording "
                   "ideas, sources and exploratory work doesn't need one")
     cid, _ = _cid(b)

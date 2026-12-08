@@ -773,7 +773,8 @@ def source_list(path="", release=None, source=None, limit=500):
 
 # Research Lean lives in several places on lab/*, research/* and recoveries/* commits (issue #261): commission and
 # recovery trees, the formalizers' and critics' module roots, and modules at a workspace's root.
-EXP_ROOT_DIRS = re.compile(r"^(?:COMMISSIONS|RECOVERIES|Research|(?:Critic|Formal|Lab)[A-Za-z0-9_]*)$")
+# Module roots named after a commission (Lean names can't hold a hyphen: B1-B91 → B1B91; B001) are experimental too.
+EXP_ROOT_DIRS = re.compile(r"^(?:COMMISSIONS|RECOVERIES|Research|(?:Critic|Formal|Lab)[A-Za-z0-9_]*|B\d{1,2}[AB]\d{2,3}|[AB]\d{3}|(?:RR|CE)\d{2,3})$")
 COMMISSION_DIR = re.compile(r"^(?:B\d{1,2}-[AB]-?\d{2,3}|(?:RR|CE)-\d{2,3}|B\d{1,2}-[AB]\d{2,3}[A-Za-z0-9_-]*|[AB]\d{3})$")
 
 

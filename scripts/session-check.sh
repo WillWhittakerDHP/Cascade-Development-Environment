@@ -77,8 +77,9 @@ zp = next((p for p in cands if p.is_file()), None)
 if zp:
     out["case_bank"] = f"companion present at {zp} (digest checked by every bank command); ledger snapshot: see ledger/README.md"
 else:
-    out["case_bank"] = (f"companion not supplied to this session (expected at {cands[-1]} or $CASCADE_BANK_ARCHIVE); "
-                        "draws need the protected companion, snapshot and checkpoint — ledger/README.md")
+    out["case_bank"] = ("on the research server: draws, sealed examinations and openings go through the bank_* tools "
+                        "(bank_status shows it); no local copy is needed. A local companion is only for isolated "
+                        "branches (ledger/README.md)")
 out["ready"] = bool(ready)
 if a.json:
     print(json.dumps({"session": out, "next": todo}, indent=1, ensure_ascii=False))
