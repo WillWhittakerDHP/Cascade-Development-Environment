@@ -110,7 +110,7 @@ For a recovery with many findings, `research_record_batch(records)` previews the
 
 **Python sandbox (`python_script`).** Scripts run the server's system Python (3.12, Ubuntu 24.04) in the job sandbox, with no network. Besides the standard library they can import **numpy, sympy and networkx** (Ubuntu packages, installed by deploy step 20; versions <!-- sandbox-libs -->numpy 1.26.4, sympy 1.12, networkx 2.8.8 (as e2e reported on 5 Dec 2026)<!-- /sandbox-libs -->; e2e checks the imports). This is for exploratory work only (Owner, CE-02 step 8): CascadeLab instruments stay standard-library and exact wherever an exact claim depends on it, so a library being here doesn't make it allowed in the Lab. Anything heavier (GAP, SageMath) isn't installed.
 
-**Publishing.** Nothing leaves the server until `workspace_publish`. It commits the workspace and pushes its branch, refuses `main`, and refuses anything that looks like case-bank material.
+**Publishing.** Nothing leaves the server until `workspace_publish`. It commits the workspace and pushes its branch, refuses `main`, and refuses anything that looks like case-bank material. Publishing puts research Lean on a `lab/*` branch of this repository so a record can cite a durable commit; adopting is a Cascade release tag and the `active_release` pointer, and publishing never does that. The lead publishes any workspace of its commission; a specialist publishes the workspace it created under the same commission, to that workspace's own `lab/*` branch, and nothing else.
 
 ## Releases and builds
 

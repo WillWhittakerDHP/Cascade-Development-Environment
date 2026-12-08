@@ -591,8 +591,11 @@ async def lake(workspace: str, args: list[str], timeout: int = 3600) -> dict:
 @mcp.tool()
 async def workspace_publish(workspace: str, message: str, commission: str, participant_id: str,
                             push: bool = True) -> dict:
-    """Commit the workspace's changes and push them to its branch on GitHub. Refuses protected branches and
-    anything that looks like case-bank material. The commit carries the commission and participant as trailers."""
+    """Commit the workspace's changes and push them to its branch on GitHub, so a record can cite a durable commit.
+    Publishing is not adopting: it never touches Cascade, a release or the active release. The lead publishes any
+    workspace of the commission; a specialist publishes the workspace it created under the same commission, to its
+    own lab/* branch. Refuses protected branches and anything that looks like case-bank material. The commit
+    carries the commission and participant as trailers."""
     return await op_publish(workspace, message, commission, participant_id, push)
 
 
