@@ -96,7 +96,8 @@ try:
 except C.Forbidden as e:
     check("release" in str(e), "REST release_publish refuses a lean-only connection", e)
 try:
-    A.REST["release_workspace_create"][0](workspace="BAD ID", branch="candidate/x"); check(False, "REST create")
+    import asyncio
+    asyncio.run(A.REST["release_workspace_create"][0](workspace="BAD ID", branch="candidate/x")); check(False, "REST create")
 except C.GatewayError as e:
     check("workspace id" in str(e), "REST release_workspace_create takes `workspace`", e)
 lw = {w["ws"]: w for w in C.list_ws()}
@@ -131,11 +132,11 @@ try:
     RL.push("prb-a", "candidate/sneaky"); check(False, "push refuses a probe even on a candidate/* branch name")
 except C.Forbidden as e:
     check("probe" in str(e), "push refuses a probe even on a candidate/* branch name", e)
-s1 = RL._build_slot()
-s2 = RL._build_slot()
+s1 = RL._build_slot({"workspace": "prb-a"})
+s2 = RL._build_slot({"workspace": "other"})
 check(s1 is not None and s2 is None, "release builds are serialized: a second slot is refused while one is held")
 s1.close()
-s3 = RL._build_slot()
+s3 = RL._build_slot({"workspace": "prb-a"})
 check(s3 is not None, "the slot is free again once the build ends")
 s3.close()
 

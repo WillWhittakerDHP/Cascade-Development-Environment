@@ -233,9 +233,11 @@ release)
   api ws_retire "{\"workspace\":\"$WR\",$BIND}" >/dev/null; MADE=${MADE/ $WR/}
   # a Mode B probe (D2): the same release-shaped checkout on a local probe/* branch; never published
   WP=e2e-mode-b-probe-$(date +%s); MADE="$MADE $WP"
-  api release_workspace_create '{"workspace":"'"$WP"'","branch":"probe/e2e","probe":true,"purpose":"e2e Mode B probe"}' > /tmp/e2e-probe.json
-  jqok 'd["ok"] and d["result"]["probe"] and d["result"]["publishable"] is False and d["result"]["ready"]' < /tmp/e2e-probe.json
-  ok $? "probe workspace: release-shaped, pinned, marked unpublishable" "$(show 'd' 300 < /tmp/e2e-probe.json)"
+  api release_workspace_create '{"workspace":"'"$WP"'","branch":"probe/e2e","probe":true,"purpose":"e2e Mode B probe",'"$BIND"'}' > /tmp/e2e-rprobe.json
+  jqok 'd["ok"] and d["result"]["probe"] and d["result"]["publishable"] is False and d["result"]["ready"]' < /tmp/e2e-rprobe.json
+  ok $? "probe workspace: release-shaped, pinned, marked unpublishable" "$(show 'd' 300 < /tmp/e2e-rprobe.json)"
+  jqok 'r=d["result"]; r["base"].startswith("tag:v") and len(r["base_commit"]) == 40 and r["commission"] == "'"$COM"'" and r["retire_after_idle_days"] == 14' < /tmp/e2e-rprobe.json
+  ok $? "probe workspace: starts at the adopted release's tag, records its commission, retires after 14 idle days" "$(show 'd' 300 < /tmp/e2e-rprobe.json)"
   api release_publish '{"workspace":"'"$WP"'","message":"must never push"}' | jqok '(not d["ok"]) and "probe" in d["error"]'
   ok $? "probe workspace: release_publish refuses it (before any permission check)"
   api ws_retire "{\"workspace\":\"$WP\",$BIND}" >/dev/null; MADE=${MADE/ $WP/} ;;
