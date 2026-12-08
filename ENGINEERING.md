@@ -90,6 +90,7 @@ Unit suites run without a server: `python3 CascadeServer/research/*_test.py`, `C
 ## 7. Known traps
 
 - **One deployer at a time.** A deploy is refused while another deploy or e2e runs, and vice versa.
+- **A release move has one named deployer and one commission.** While `cascade.transition` is open, only its `deployer` deploys; anyone else stops and asks that session or the Owner (#191, after three connections deployed during the 1.0.1 move). Sweep writes that need a commission go under its `commission`, a `CE-nn` opened for the move and stopped when the block is deleted (#190). `scripts/cascade_versions.py --check` requires both fields.
 - **Full commit SHAs only.** A short SHA fails with exit 128.
 - **Run e2e after every deploy.** A skipped e2e once left Lean checks broken for ten minutes.
 - **Step 20 alone used to stop Caddy** (it disabled the distro Caddy unconditionally; step 60 re-enabled it). Fixed on 5 Dec 2026 (#202); if HTTPS is down after a base-only deploy on an older commit, `sudo systemctl enable --now caddy` restores it.
