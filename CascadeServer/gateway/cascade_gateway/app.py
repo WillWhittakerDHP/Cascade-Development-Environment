@@ -948,7 +948,7 @@ async def research_log(commission: str, since: str | None = None) -> dict:
 
 @mcp.tool(annotations=RO)
 async def research_grounds(id: str, store: str | None = None) -> dict:
-    """Digestion pilot (store="pilot"): a record's original grounds (its depends_on), its current grounds (resolved
+    """A record's original grounds (its depends_on), its current grounds (resolved
     through carry-overs), whether warrant continues through every step, whether it is retired (and its current
     heads), and whether it is exposed (the nearest reason its grounds need reconsideration, and how far away).
     Exposure is information: the result may survive, need another argument or fail."""
@@ -959,7 +959,7 @@ async def research_grounds(id: str, store: str | None = None) -> dict:
 async def research_revise(id: str, reason: str, commission: str, participant_id: str, claim: str | None = None,
                           title: str | None = None, grade: str | None = None, lean_add: list[dict] | None = None,
                           substantive: bool = True, request_id: str | None = None) -> dict:
-    """Digestion pilot only: improve a current account in place (Git keeps the earlier text). Writes a new revision:
+    """Improve a current account in place (Git keeps the earlier text). Writes a new revision:
     reviews of the earlier one stop counting, a conclusion is withdrawn, and records established on the earlier text
     become exposed. substantive=false marks a wording-only change: it exposes nothing. lean_add appends Lean
     citations. Called with nothing to change, it records a reaffirmation: the record was re-examined against its
@@ -992,7 +992,8 @@ async def research_view(name: str, book: str | None = None, author: str | None =
                         concept: str | None = None, id: str | None = None, store: str | None = None) -> dict:
     """A generated view as Markdown: register (optionally for a book), findings, opportunities, objections,
     cross-version, settlement-candidates, author (needs author), concept (needs concept), history (needs id),
-    preservation (commissions with preservation outstanding); in the pilot also exposed. store="pilot" reads the isolated digestion pilot instead of production."""
+    preservation (commissions with preservation outstanding), exposed (current records whose grounds need
+    reconsideration). store="pilot" reads the isolated digestion pilot instead of production."""
     return await R.call(me(), "/view", {"name": name, "book": book, "author": author, "concept": concept, "id": id,
                                         "store": store})
 
@@ -1072,11 +1073,12 @@ async def research_relate(id: str, relation: str, target: str, commission: str |
     """State a connection from record id to target (a newly seen connection is itself a discovery). Removing a
     relation (remove=true) or retyping it (with retype_as) is substantive and needs a reason.
     supersedes may say `because`: narrowed, corrected or withdrawn.
-    Digestion pilot only: relation="carries" states that record id (a current account) takes up `part` of the earlier
+    relation="carries" states that record id (a current account) takes up `part` of the earlier
     record target ("all", a section heading, or a named claim), with `preserves` = "as_stated" or "reformulated"
     (note: the translation); `complete=true` on the carry-over that finishes taking the target up (it then retires).
     Carrying a formal record over as_stated needs `bridge`: Lean declarations ({decl, build or source, path}) that
-    derive its statement from this account. The gateway checks that an adopted bridge does not rest on the target's
+    derive its statement from this account. depends_on may name `part`: the section of the target it rests on,
+    so that revising another section of a composed account does not expose it. The gateway checks that an adopted bridge does not rest on the target's
     own declarations; an experimental bridge is marked for that check in its workspace."""
     body = {"id": id, "relation": relation, "target": target, "note": note, "commission": commission,
             "participant_id": participant_id, "context": context, "remove": remove, "retype_as": retype_as,

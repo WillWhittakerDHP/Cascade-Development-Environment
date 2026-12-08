@@ -167,6 +167,18 @@ ok(call("/grounds", {"id": W4})["exposed"] is None, "and a reaffirmation exposes
 la = call("/revise", dict({"id": K2, "lean_add": [{"decl": "X.cost_counted", "build": "b"}], "reason": "the counted bound"}, **W))
 ok(la["ok"] and any(x["decl"] == "X.cost_counted" for x in call("/get", {"id": K2})["record"]["frontmatter"]["lean"]),
    "a revision can add Lean citations")
+# section-granular dependence (composed accounts don't force fragmentation)
+S1 = rec("Rests on the flip section only", "Uses G's flip part.", relations=[{"depends_on": G, "part": "flip"}])
+S2 = rec("Rests on G as a whole", "Uses all of G.", relations=[{"depends_on": G}])
+time.sleep(1.2)
+call("/revise", dict({"id": G, "claim": "## flip\nFlip sensitivity is §9.4 relevance, on correlated families too.\n\n## essential\nEssential premises (wording).\n\n## product\nThe product case, now with boxes.",
+                      "reason": "product section extended"}, **W))
+ok(call("/grounds", {"id": S1})["exposed"] is None, "a revision of another section does not expose a dependent on the flip section")
+ok(call("/grounds", {"id": S2})["exposed"] is not None, "a dependent on the whole account is exposed")
+time.sleep(1.2)
+call("/revise", dict({"id": G, "claim": "## flip\nFlip sensitivity is relevance (changed).\n\n## essential\nEssential premises (wording).\n\n## product\nThe product case, now with boxes.",
+                      "reason": "flip section changed"}, **W))
+ok(call("/grounds", {"id": S1})["exposed"] is not None, "a revision of its own section does")
 long = call("/create", dict({"kind": "note", "title": "x" * 230, "claim": "c", "origin": "t"}, **W))
 ok(not long["ok"] and "too long" in long["error"], "an overlong title says so", long.get("error"))
 
