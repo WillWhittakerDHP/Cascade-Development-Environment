@@ -627,11 +627,34 @@ def parse_json_tail(out: str):
 
 # ---------------------------------------------------------------------------------------------- publish
 
+PUBLISHERS_OF_ANY_WORKSPACE = ("lead", "owner")
+
+
+def may_publish(m: dict, bound: dict | None):
+    """Who may publish this workspace (#265). The lead (and the Owner) publish any workspace under their commission,
+    as before. A specialist publishes for durable citation only the workspace it created itself under this same
+    commission, and only to that workspace's own lab/* branch. Publishing is not adopting: it never writes Cascade,
+    a release branch or a tag."""
+    role = (bound or {}).get("role")
+    if role is None or role in PUBLISHERS_OF_ANY_WORKSPACE:
+        return
+    mine = m.get("commission") == bound.get("commission") and m.get("created_by_participant") == bound.get("participant_id")
+    if not mine:
+        raise Forbidden(f"{bound.get('participant_id')} may publish only a workspace it created under "
+                        f"{bound.get('commission')}; {m['ws']} was created by "
+                        f"{m.get('created_by_participant') or 'an informal session'} under "
+                        f"{m.get('commission') or 'no commission'}. The lead publishes other workspaces.")
+    if not str(m.get("branch", "")).startswith("lab/"):
+        raise Forbidden(f"a specialist publishes only to its workspace's own lab/* branch; {m['ws']} is on "
+                        f"{m.get('branch')}. The lead publishes other branches.")
+
+
 def publish(principal, ws, message: str, push: bool = True, bound: dict | None = None):
     require(principal, "lean")
     m = get_ws(ws)
     if m.get("kind") == "release":       # its origin is Cascade; it pushes only through release_publish
         raise GatewayError(f"{ws} is a release workspace (a Cascade checkout): publish it with release_publish")
+    may_publish(m, bound)
     if not message or len(message) > 2000:
         raise GatewayError("a commit message (≤2000 chars) is required")
     git(ws, "add", "-A")

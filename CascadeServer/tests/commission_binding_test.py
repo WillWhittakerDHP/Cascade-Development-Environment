@@ -133,6 +133,59 @@ check(r[0] == "Unbound" and "not open in the lab" in r[1], "workspace_create und
 r = run(A.op_publish("no-such-ws", "msg", "B9-A01", "lead"))
 check(r[0] != "Unbound", "workspace_publish binding passes for the lead of an open commission", r)
 
+# ------------------------------------------------------------------ specialist publication (#265)
+# A specialist publishes the workspace it created under the same commission, to its own lab/* branch; the lead's
+# route is unchanged. Workspace metadata is written directly (no foundation here) and git is a stub, so what is
+# tested is the permission, before anything is committed.
+check(svc("/commission/participant", {"commission": "B9-A01", "role": "formalizer"}).get("participant_id") == "formalizer-1",
+      "setup: formalizer-1 issued")
+check(svc("/commission/participant", {"commission": "B9-A01", "role": "critic"}).get("participant_id") == "critic-1",
+      "setup: critic-1 issued")
+
+
+def meta(ws, commission, participant, branch=None, kind=None):
+    m = {"ws": ws, "branch": branch or f"lab/{ws}", "build_id": "b-x", "commission": commission,
+         "created_by_participant": participant, "foundation": "f", "release": "1.0.1"}
+    if kind:
+        m["kind"] = kind
+    C.ws_meta_path(ws).parent.mkdir(parents=True, exist_ok=True)
+    C.ws_meta_path(ws).write_text(json.dumps(m))
+
+
+meta("formal-mine", "B9-A01", "formalizer-1")
+meta("critic-theirs", "B9-A01", "critic-1")
+meta("formal-other-com", "B9-A02", "formalizer-1")
+meta("formal-informal", None, None)
+meta("formal-rel-branch", "B9-A01", "formalizer-1", branch="release/1.0.2")
+meta("formal-release-ws", "B9-A01", "formalizer-1", branch="candidate/x", kind="release")
+calls = []
+real_git, real_get = C.git, C.get_ws
+C.git = lambda ws, *a, **k: (calls.append((ws, a)), "Research/X.lean\0" if a[:1] == ("diff",) else "c0ffee\n")[1]
+C.get_ws = lambda ws: json.loads(C.ws_meta_path(ws).read_text())
+r = run(A.op_publish("formal-mine", "durable citation", "B9-A01", "formalizer-1", push=False))
+check(r[0] == "ok" and r[1]["committed"] and r[1]["branch"] == "lab/formal-mine",
+      "a specialist publishes its own workspace under the same commission, on its own lab/* branch", r)
+msg = next((a[-1] for w, a in calls if a and a[-1:] and "Cascade-Lab-Participant" in str(a[-1])), "")
+check("Cascade-Lab-Commission: B9-A01" in msg and "Cascade-Lab-Participant: formalizer-1" in msg,
+      "the commit names the commission and the specialist", msg)
+n = len(calls)
+r = run(A.op_publish("critic-theirs", "x", "B9-A01", "formalizer-1", push=False))
+check(r[0] == "Forbidden" and "may publish only a workspace it created" in r[1] and len(calls) == n,
+      "another participant's workspace is refused before anything is committed", r)
+r = run(A.op_publish("formal-other-com", "x", "B9-A01", "formalizer-1", push=False))
+check(r[0] == "Forbidden", "its own workspace from another commission is refused", r)
+r = run(A.op_publish("formal-informal", "x", "B9-A01", "formalizer-1", push=False))
+check(r[0] == "Forbidden", "an informal workspace is the lead's to publish", r)
+r = run(A.op_publish("formal-rel-branch", "x", "B9-A01", "formalizer-1", push=False))
+check(r[0] == "Forbidden" and "lab/*" in r[1], "a specialist can't publish to a release/* destination", r)
+r = run(A.op_publish("formal-release-ws", "x", "B9-A01", "formalizer-1", push=False))
+check(r[0] != "ok" and "release_publish" in r[1], "a release workspace is refused (release_publish only)", r)
+r = run(A.op_publish("critic-theirs", "lead publishes", "B9-A01", "lead", push=False))
+check(r[0] == "ok" and r[1]["committed"], "the lead still publishes any workspace of the commission", r)
+r = run(A.op_publish("formal-rel-branch", "lead publishes", "B9-A01", "lead", push=False))
+check(r[0] == "ok", "the lead's route to other branches is unchanged", r)
+C.git, C.get_ws = real_git, real_get
+
 # informal work (the Owner, 4 Dec): no commission, provenance from the connection
 r = run(A.research_record("note", "A conjecture from a conversation", "A probe.", "conversation", context="talk about state"))
 check(r[0] == "ok" and r[1].get("id"), "an idea is recorded without a commission", r)
