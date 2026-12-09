@@ -69,6 +69,19 @@ try:
     call("/invite/revoke", {"id": w["id"], "_caller": OWNER})
     check(call("/invite/create", {"label": "x", "code": "teacher", "_caller": OWNER})[0] == 409,
           "a revoked word is not reissued")
+    # scopes: the atlas is granted on an existing invite; the reader keeps the same link
+    _, g = call("/invite/create", {"label": "Atlas reader", "_caller": OWNER})
+    check(call("/reader/check", {"token": g["token"]})[1]["scopes"] == [], "a new invite carries no scopes")
+    check(call("/invite/scope", {"id": g["id"], "scope": "atlas", "_caller": {"owner": False}})[0] == 403,
+          "granting a scope is Owner only")
+    check(call("/invite/scope", {"id": g["id"], "scope": "everything", "_caller": OWNER})[0] == 400, "unknown scope refused")
+    call("/invite/scope", {"id": g["id"], "scope": "atlas", "_caller": OWNER})
+    check(call("/reader/check", {"token": g["token"]})[1]["scopes"] == ["atlas"], "the same token now carries atlas")
+    call("/invite/scope", {"id": g["id"], "scope": "atlas", "grant": False, "_caller": OWNER})
+    check(call("/reader/check", {"token": g["token"]})[1]["scopes"] == [], "a scope can be withdrawn")
+    _, s2 = call("/invite/create", {"label": "x2", "scopes": ["atlas"], "_caller": OWNER})
+    _, lst = call("/invite/list", {"_caller": OWNER})
+    check([x["scopes"] for x in lst["invites"] if x["id"] == s2["id"]] == [["atlas"]], "created with a scope; listed")
 finally:
     svc.terminate()
 print(f"{P} passed, {F} failed"); sys.exit(1 if F else 0)

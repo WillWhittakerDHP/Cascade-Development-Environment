@@ -79,8 +79,13 @@ if [ -n "$CASCADE_LESSONS_HOSTNAME" ]; then
     enter=$(curl -s -o /dev/null -w '%{http_code}' "${RS[@]}" "$U/enter" || true)
     [ "$gate" = 401 ] && [ "$enter" = 200 ] && break; sleep 5
   done
+  atlas=$(curl -s -o /dev/null -w '%{http_code}' "${RS[@]}" "$U/atlas/" || true)
+  if [ "$atlas" = 200 ]; then
+    rm -f "$F"; systemctl reload caddy
+    die "$U/atlas/ answered 200 without an invitation: site withdrawn, the atlas gate is not working"
+  fi
   if [ "$gate" = 401 ] && [ "$enter" = 200 ]; then
-    log "serving $U/ at ${commit:0:7}: lessons need an invitation (no cookie: 401), /enter open"
+    log "serving $U/ at ${commit:0:7}: lessons need an invitation (no cookie: 401), /enter open; /atlas/ without one: $atlas"
   elif [ "$gate" = 200 ]; then
     rm -f "$F"; systemctl reload caddy
     die "$U/ answered 200 without an invitation: site withdrawn, the gate is not working"

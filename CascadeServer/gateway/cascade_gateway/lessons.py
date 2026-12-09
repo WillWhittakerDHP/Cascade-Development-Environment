@@ -171,7 +171,7 @@ async def call(p: C.Principal, path, body=None):
 
 
 async def op_invite(p, action: str = "list", label: str | None = None, id: str | None = None,
-                    code: str | None = None):
+                    code: str | None = None, scope: str | None = None):
     if action == "create":
         res = await call(p, "/invite/create", {"label": label, **({"code": code} if code else {})})
         res["link"] = link(res["token"])
@@ -182,7 +182,12 @@ async def op_invite(p, action: str = "list", label: str | None = None, id: str |
         return await call(p, "/invite/list")
     if action == "revoke":
         return await call(p, "/invite/revoke", {"id": id})
-    raise C.GatewayError("action: create, list or revoke")
+    if action in ("grant", "withdraw"):
+        res = await call(p, "/invite/scope", {"id": id, "scope": scope, "grant": action == "grant"})
+        res["note"] = ("The reader's existing link and browser keep working; the new scope applies within a minute."
+                       + (f" The atlas is at https://{HOST}/atlas/." if scope == "atlas" and HOST else ""))
+        return res
+    raise C.GatewayError("action: create, list, revoke, grant or withdraw")
 
 
 async def op_feedback(p, lesson: str | None = None, station: str | None = None, version: str | None = None,
@@ -196,12 +201,14 @@ def register(mcp, me, RO):
 
     @mcp.tool()
     async def lesson_invite(action: str = "list", label: str | None = None, id: str | None = None,
-                            code: str | None = None) -> dict:
+                            code: str | None = None, scope: str | None = None) -> dict:
         """Lesson readers (Owner only). action=create with a label ("Ken", "reading group") returns an invite link:
         https://<host>/<code> for a word you choose (`code`, e.g. "teacher": 3-40 lowercase letters, digits or
         hyphens), or a random link shown once; action=list shows every invite with when it was last used and how
-        many answers it has given; action=revoke with id (R-0001…) withdraws an invite at once."""
-        return await op_invite(me(), action, label, id, code)
+        many answers it has given; action=revoke with id (R-0001…) withdraws an invite at once. action=grant or
+        withdraw with id and scope="atlas" opens or closes the card atlas (https://<host>/atlas/) to that reader,
+        keeping their link."""
+        return await op_invite(me(), action, label, id, code, scope)
 
     @mcp.tool(annotations=RO)
     async def lesson_feedback(lesson: str | None = None, station: str | None = None, version: str | None = None,

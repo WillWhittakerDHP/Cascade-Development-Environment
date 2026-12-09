@@ -56,11 +56,16 @@ def check_route(res, route):
     return errs
 
 
+ATLAS = "https://cascadelab.dev/atlas/"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("result")
     ap.add_argument("--route")
     ap.add_argument("--out")
+    ap.add_argument("--atlas", default=ATLAS, help="the card atlas's address; each card links into it at the memory "
+                    "commit this result read (\"none\": no links)")
     a = ap.parse_args()
     data = open(a.result, "rb").read()
     raw = data.decode("utf-8")
@@ -78,7 +83,9 @@ def main():
         if errs:
             sys.exit("route refused:\n  " + "\n  ".join(errs))
     safe = lambda s: s.replace("</", "<\\/")  # noqa: E731
+    atlas = "" if a.atlas in ("", "none") else a.atlas.rstrip("/") + "/"
     page = (TEMPLATE.replace("__RESULT_B64__", base64.b64encode(data).decode("ascii")).replace("__ROUTE__", safe(json.dumps(route) if route else "null"))
+            .replace("__ATLAS__", safe(json.dumps(atlas)))
             .replace("__TITLE__", html.escape((route or {}).get("title") or
                                               ("How " + str(res["query"].get("a")) + " connects to " + str(res["query"].get("b"))
                                                if res["mode"] == "between" else "Beside " + str(res["query"].get("seed"))))))
@@ -117,11 +124,12 @@ h2{font-size:15px;margin:6px 0}h3{font-size:12px;margin:14px 0 4px;color:var(--m
 <script id="route" type="application/json">__ROUTE__</script>
 <script>
 const BYTES=Uint8Array.from(atob(document.getElementById("result-b64").textContent.trim()),c=>c.charCodeAt(0)),RAW=new TextDecoder("utf-8").decode(BYTES), R=JSON.parse(RAW), ROUTE=JSON.parse(document.getElementById("route").textContent);
+const ATLAS=__ATLAS__;
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const short=(t,n=48)=>t&&t.length>n?t.slice(0,n-1)+"…":(t||""), T=id=>(R.cards[id]||{}).title||id;
 $("#dl").href=URL.createObjectURL(new Blob([BYTES],{type:"application/json"}));
 $("#h1").textContent=document.title;
-$("#meta").innerHTML=`${esc(R.mode)} · memory head <code>${esc(String(R.head).slice(0,12))}</code> · release ${esc(R.active_release)} · schema ${esc(R.schema)} · reproduce: <code>${esc(R.mode==="between"?"research_between":"research_partners")}(${esc(JSON.stringify(Object.assign({},R.query)))})</code>`;
+$("#meta").innerHTML=`${esc(R.mode)} · memory head <code>${esc(String(R.head).slice(0,12))}</code>${ATLAS?` (<a target="_blank" rel="noopener" href="${esc(ATLAS+"e/"+String(R.query&&R.query.at||R.head)+"/")}">this memory in the atlas</a>)`:""} · release ${esc(R.active_release)} · schema ${esc(R.schema)} · reproduce: <code>${esc(R.mode==="between"?"research_between":"research_partners")}(${esc(JSON.stringify(Object.assign({},R.query)))})</code>`;
 let view="all";
 const sideA=new Set(R.mode==="between"?R.subjects.a.members:R.subjects.seed.members), sideB=new Set(R.mode==="between"?R.subjects.b.members:[]);
 function partnerSet(v){return new Set(R.mode==="partners"?R.views[v].partners.map(p=>p.partner):[])}
@@ -159,8 +167,9 @@ function hl(path,arcIdx){const set=new Set(path),A=new Set(arcIdx);
 function arcLine(i,from){const a=R.arcs[i];const meta=["part","into","preserves","because","bridge"].filter(k=>a[k]).map(k=>`${k}: ${esc(typeof a[k]==="string"?a[k]:JSON.stringify(a[k]))}`).join(" · ");
  return `<div class="s"><span class="${role(a.source,view)}">${esc(short(T(a.source),40))}</span> <span class="v">${esc(a.verb)}</span> → <span class="${role(a.target,view)}">${esc(short(T(a.target),40))}</span>${meta?"<br>"+meta:""}${a.note?`<br>“${esc(a.note)}”`:""}</div>`;}
 function stepsHtml(steps){return steps.map(st=>st.map(i=>arcLine(i)).join("")).join("")}
+function atlasLink(id){const at=String(R.query&&R.query.at||R.head);return ATLAS+"e/"+encodeURIComponent(at)+"/#card="+encodeURIComponent(id)+"&view=neighbourhood"+(view==="all"?"":"&relates=0")}
 function card(id){const c=R.cards[id];const rel=R.arcs.map((a,i)=>[a,i]).filter(([a])=>(a.source===id||a.target===id)&&(view==="all"||a.verb!=="relates"));
- $("#side").innerHTML=`<h3>Card</h3><h2>${esc(c.title)}</h2><div class="kv"><b>id</b><span><code>${esc(id)}</code></span><b>kind</b><span>${esc(c.kind)}${c.grade?" · "+esc(c.grade):""}${c.state?" · "+esc(c.state):""}</span><b>version</b><span>${esc(c.version)} (${esc(c.version_flag)})</span><b>origin</b><span>${esc((c.origin_commissions||[]).join(", ")||"—")}</span><b>degree</b><span>${c.degree.all} (${c.degree.specific} without relates)</span><b>concepts</b><span>${esc((c.concepts||[]).join(" · "))}</span></div><h3>Its relations in this result (${rel.length})</h3>${rel.map(([a,i])=>`<div class="w" data-arc="${i}">${arcLine(i)}</div>`).join("")||'<p class="note">none in this view</p>'}<p class="note">Full record: <code>research_get("${esc(id)}")</code></p><p><a href="#" id="back">← back</a></p>`;
+ $("#side").innerHTML=`<h3>Card</h3><h2>${esc(c.title)}</h2><div class="kv"><b>id</b><span><code>${esc(id)}</code>${ATLAS?` · <a target="_blank" rel="noopener" href="${esc(atlasLink(id))}">open in the atlas</a>`:""}</span><b>kind</b><span>${esc(c.kind)}${c.grade?" · "+esc(c.grade):""}${c.state?" · "+esc(c.state):""}</span><b>version</b><span>${esc(c.version)} (${esc(c.version_flag)})</span><b>origin</b><span>${esc((c.origin_commissions||[]).join(", ")||"—")}</span><b>degree</b><span>${c.degree.all} (${c.degree.specific} without relates)</span><b>concepts</b><span>${esc((c.concepts||[]).join(" · "))}</span></div><h3>Its relations in this result (${rel.length})</h3>${rel.map(([a,i])=>`<div class="w" data-arc="${i}">${arcLine(i)}</div>`).join("")||'<p class="note">none in this view</p>'}<p class="note">Full record: <code>research_get("${esc(id)}")</code></p><p><a href="#" id="back">← back</a></p>`;
  hl([id],rel.map(x=>x[1]));$("#back").onclick=e=>{e.preventDefault();summary()};}
 function between(){const V=R.views[view],c=V.counts,o=R.views[view==="all"?"specific":"all"].counts;let h="";
  h+=`<div class="kv"><b>first</b><span class="A">${esc(JSON.stringify(R.query.a))} — ${R.subjects.a.members.length} cards</span><b>second</b><span class="B">${esc(JSON.stringify(R.query.b))} — ${R.subjects.b.members.length} cards</span>${R.subjects.both.members.length?`<b>in both</b><span>${R.subjects.both.members.length}, set aside</span>`:""}<b>paths ≤${R.query.max_len}</b><span><b>${c.paths}</b> (${Object.entries(c.by_length).map(([k,n])=>`${n} of length ${k}`).join(", ")}) · ${view==="all"?`${o.paths} without relates`:`${o.paths} with relates`}</span><b>end pairs</b><span>${c.endpoint_pairs}</span><b>disjoint</b><span>${c.disjoint_witnesses_greedy} (greedy, a lower bound)</span>${V.dominant_interior?`<b>busiest card</b><span>${esc(short(T(V.dominant_interior.card),60))}: on ${V.dominant_interior.on_paths} paths (${Math.round(100*V.dominant_interior.share)}%); without it ${V.dominant_interior.paths_without_it}</span>`:""}</div>`;

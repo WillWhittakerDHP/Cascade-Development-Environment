@@ -218,6 +218,17 @@ research)
   m research_view '{"name":"outrun"}' | jqok 'd["ok"] and d["result"]["result"]["mode"] == "outrun" and all("refiners" in e for e in d["result"]["result"]["entries"])'; ok $? "discovery: accounts later cards refine, by section"
   m research_between '{"a":"bearer","b":"grain"}' | jqok 'd["ok"] and d["result"]["query"]["release"] == d["result"]["active_release"] and len(d["result"]["query"]["at"]) == 40'; ok $? "structural search records the memory commit and release it read"
   m research_log '{"commission":"'"$COM"'"}' | jqok 'd["ok"] and isinstance(d["result"]["records_created"], list)'; ok $? "write log lists created records (batches included)"
+  # The card atlas: the current memory's edition (built here if new, so the bookmark opens at once), the page's
+  # source, and the gate. Editions are read from the research socket directly; the page needs a reader's cookie.
+  RS=/run/cascade-research/research.sock
+  curl -sS -m 600 --unix-socket $RS -X POST http://r/atlas/edition -d '{}' | jqok 'd["schema"] == "cascade.atlas-edition/1" and d["counts"]["cards"] == len(d["cards"]) and all("x" in c and "n" in c for c in d["cards"])'; ok $? "atlas: the current memory's edition, every card placed"
+  curl -sS -m 60 --unix-socket $RS -X POST http://r/atlas/editions -d '{}' | jqok 'any(e["commit"] == d["head"] for e in d["editions"])'; ok $? "atlas: the edition is kept under its memory commit"
+  m atlas_info | jqok 'd["ok"] and d["result"]["source"]["page"] == "Atlas/app/index.html" and d["result"]["source"]["commit"]'; ok $? "atlas: page source on the atlas branch is reachable"
+  LH=$(sed -n 's/^CASCADE_LESSONS_HOSTNAME=//p' /etc/cascade/server.env 2>/dev/null | tr -d '"'"'"' ')
+  if [ -n "$LH" ]; then
+    c=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $LH" $U/atlas/); [ "$c" = 401 ]; ok $? "atlas: no invitation, no atlas ($c)"
+    c=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $LH" $U/atlas/data/latest); [ "$c" = 401 ]; ok $? "atlas: no invitation, no data ($c)"
+  fi
   m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Batch preview","claim":"Synthetic preview","origin":"e2e"}]}' | jqok 'd["result"]["dry_run"] and not d["result"]["committed"] and len(d["result"]["ids"]) == 1'; ok $? "batch preview through the gateway"
   # Recording is informal since #117 (Owner, 4 Dec); a review still belongs to a commission. The gateway refuses it
   # first: commission and participant_id are required parameters ("bad arguments: ... missing ... 'commission'").

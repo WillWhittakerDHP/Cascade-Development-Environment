@@ -3881,6 +3881,310 @@ def discover_markdown(res):
     return "\n".join(out)
 
 
+# ----------------------------------------------------------------------------------------------- atlas
+# Editions of the card atlas: every current card at a memory commit, its typed relations (full objects), a
+# neighbourhood partition (greedy modularity, as the December 8 generator used) and a layout. An edition is built
+# once per memory commit and kept: its JSON is the evidence a permalink returns. The layout is deterministic for its
+# inputs and starts from the positions of the nearest earlier edition already built, so a card that persists stays
+# where a reader last saw it; the edition records which edition it started from. The page that draws an edition
+# lives in Cascade-Development-Environment on branch `atlas`; nothing about the page is stored here.
+ATLAS_SCHEMA = "cascade.atlas-edition/1"
+ATLAS_LAYOUT = "fr-discs/2"
+ATLAS_DIR = ROOT / "atlas" / "editions"
+
+
+def _atlas_partition(adj):
+    """Greedy modularity on a simple undirected graph (adjacency as sets of indices); deterministic."""
+    import heapq
+    n = len(adj)
+    twice_m = sum(map(len, adj))
+    members = {i: [i] for i in range(n)}
+    degree = {i: len(a) for i, a in enumerate(adj)}
+    between = {i: {j: 1 for j in sorted(a)} for i, a in enumerate(adj)}
+    heap = []
+
+    def offer(i, j):
+        i, j = sorted((i, j))
+        gain = twice_m * between[i][j] - degree[i] * degree[j]
+        if gain > 0:
+            heapq.heappush(heap, (-gain, i, j))
+    for i in sorted(between):
+        for j in sorted(between[i]):
+            if i < j:
+                offer(i, j)
+    nxt = n
+    while heap:
+        _, i, j = heapq.heappop(heap)
+        if i not in members or j not in members:
+            continue
+        k, nxt = nxt, nxt + 1
+        members[k] = members.pop(i) + members.pop(j)
+        degree[k] = degree[i] + degree[j]
+        comb = dict(between.pop(i))
+        for x, w in between.pop(j).items():
+            comb[x] = comb.get(x, 0) + w
+        comb.pop(i, None); comb.pop(j, None)
+        between[k] = comb
+        for x in sorted(comb):
+            between[x].pop(i, None); between[x].pop(j, None)
+            between[x][k] = comb[x]
+            offer(k, x)
+    return sorted((sorted(v) for v in members.values()), key=lambda g: (-len(g), g[0]))
+
+
+def _atlas_fr(pos, nodes, edges, kk, t, iters, pull=None, cell_mult=2.0):
+    """Fruchterman-Reingold steps over `nodes` (grid-bounded repulsion), deterministic. edges: (i, j, weight).
+    pull: {i: (cx, cy, strength)} draws a node toward a point (its neighbourhood's centre)."""
+    import math as _m
+    cool = t / (iters + 1)
+    cell = cell_mult * kk
+    for _ in range(iters):
+        disp = {i: [0.0, 0.0] for i in nodes}
+        grid = {}
+        for i in nodes:
+            grid.setdefault((int(pos[i][0] // cell), int(pos[i][1] // cell)), []).append(i)
+        for (gx, gy), bucket in grid.items():
+            near = [j for dx in (-1, 0, 1) for dy in (-1, 0, 1) for j in grid.get((gx + dx, gy + dy), ())]
+            for i in bucket:
+                xi, yi = pos[i]
+                for j in near:
+                    if j == i:
+                        continue
+                    dx, dy = xi - pos[j][0], yi - pos[j][1]
+                    d2 = dx * dx + dy * dy + 1e-9
+                    if d2 < cell * cell:
+                        f = kk * kk / d2
+                        disp[i][0] += dx * f
+                        disp[i][1] += dy * f
+        for i, j, w in edges:
+            dx, dy = pos[i][0] - pos[j][0], pos[i][1] - pos[j][1]
+            d = _m.sqrt(dx * dx + dy * dy) + 1e-9
+            f = w * d / kk
+            disp[i][0] -= dx * f; disp[i][1] -= dy * f
+            disp[j][0] += dx * f; disp[j][1] += dy * f
+        for i in nodes:
+            if pull and i in pull:
+                cx, cy, g = pull[i]
+                disp[i][0] -= g * (pos[i][0] - cx) / kk
+                disp[i][1] -= g * (pos[i][1] - cy) / kk
+            dx, dy = disp[i]
+            d = _m.sqrt(dx * dx + dy * dy) + 1e-12
+            s_ = min(d, t) / d
+            pos[i][0] += dx * s_
+            pos[i][1] += dy * s_
+        t = max(t - cool, 0.0015)
+
+
+def _atlas_layout(ids, adj, groups, start=None):
+    """Two-level deterministic layout. Neighbourhoods first: discs whose area follows their card count, drawn together
+    by the relations between them and kept from overlapping. Then each card inside its own disc, drawn to its
+    neighbours (lightly across neighbourhoods). start: {id: (x, y)} from an earlier edition; persisting cards and the
+    neighbourhoods they form begin where they were, so they keep their place. Isolated cards: a band below."""
+    import math as _m
+    n = len(ids)
+    group_of = {i: g for g, members in enumerate(groups) for i in members}
+    linked = [i for i in range(n) if adj[i]]
+    alone = [i for i in range(n) if not adj[i]]
+    kk = _m.sqrt(1.0 / max(1, len(linked)))
+    # --- neighbourhood centres
+    G = len(groups)
+    R = [kk * _m.sqrt(len(g)) * 0.95 for g in groups]
+    cross = {}
+    for i in linked:
+        for j in adj[i]:
+            a, b = group_of[i], group_of[j]
+            if a < b:
+                cross[(a, b)] = cross.get((a, b), 0) + 1
+    cpos = []
+    for g, members in enumerate(groups):
+        had = [start[ids[i]] for i in members if start and ids[i] in start]
+        if had:
+            cpos.append([sum(p[0] for p in had) / len(had), sum(p[1] for p in had) / len(had)])
+        else:
+            r = 0.25 * _m.sqrt(g + 1) * kk * 6
+            cpos.append([r * _m.cos(g * 2.399963), r * _m.sin(g * 2.399963)])
+    order = sorted(range(G), key=lambda g: -len(groups[g]))
+    for step in range(400 if not start else 150):
+        t = (0.05 if not start else 0.01) * (1 - step / 400)
+        disp = [[0.0, 0.0] for _ in range(G)]
+        for x, a in enumerate(order):
+            for b in order[x + 1:]:
+                dx, dy = cpos[a][0] - cpos[b][0], cpos[a][1] - cpos[b][1]
+                d = _m.sqrt(dx * dx + dy * dy) + 1e-9
+                need = R[a] + R[b] + 1.5 * kk
+                f = (need - d) / d * 0.5 if d < need else (R[a] + R[b]) ** 2 / (d * d) * 0.002
+                disp[a][0] += dx * f; disp[a][1] += dy * f
+                disp[b][0] -= dx * f; disp[b][1] -= dy * f
+        for (a, b), w in cross.items():
+            dx, dy = cpos[a][0] - cpos[b][0], cpos[a][1] - cpos[b][1]
+            d = _m.sqrt(dx * dx + dy * dy) + 1e-9
+            need = R[a] + R[b] + 1.5 * kk
+            if d > need:
+                f = 0.02 * _m.log1p(w) * (d - need) / d
+                disp[a][0] -= dx * f; disp[a][1] -= dy * f
+                disp[b][0] += dx * f; disp[b][1] += dy * f
+        for g in range(G):
+            disp[g][0] -= 0.03 * cpos[g][0]; disp[g][1] -= 0.03 * cpos[g][1]
+            dx, dy = disp[g]
+            d = _m.sqrt(dx * dx + dy * dy) + 1e-12
+            s_ = min(d, max(t, 1e-4)) / d
+            cpos[g][0] += dx * s_; cpos[g][1] += dy * s_
+    # --- cards, each drawn to its neighbourhood's centre
+    pos = {}
+    for g, members in enumerate(groups):
+        fresh = 0
+        for i in sorted(members, key=lambda i: ids[i]):
+            if start and ids[i] in start:
+                pos[i] = list(start[ids[i]])
+            else:
+                fresh += 1
+                r = R[g] * 0.8 * _m.sqrt(fresh / (len(members) + 1))
+                pos[i] = [cpos[g][0] + r * _m.cos(fresh * 2.399963), cpos[g][1] + r * _m.sin(fresh * 2.399963)]
+    edges = sorted({(min(i, j), max(i, j)) for i in linked for j in adj[i]})
+    edges = [(i, j, 1.0 if group_of[i] == group_of[j] else 0.08) for i, j in edges]
+    pull = {i: (cpos[group_of[i]][0], cpos[group_of[i]][1], 0.25) for i in linked}
+    _atlas_fr(pos, linked, edges, kk, 0.012 if start else 0.08, 90 if start else 240, pull)
+    xs = [pos[i][0] for i in linked] or [0.0]
+    ys = [pos[i][1] for i in linked] or [0.0]
+    x0, x1, y1 = min(xs), max(xs), max(ys)
+    out = {ids[i]: [round(pos[i][0], 5), round(pos[i][1], 5)] for i in linked}
+    width = max(x1 - x0, kk * 10)
+    per_row = max(8, min(len(alone), int(_m.sqrt(len(alone)) * 2.5)))
+    gap = min(width / max(per_row, 1), kk * 1.6)
+    left = (x0 + x1) / 2 - gap * per_row / 2
+    for k, i in enumerate(sorted(alone, key=lambda i: ids[i])):  # isolated cards: a band below the graph
+        r, c = divmod(k, per_row)
+        out[ids[i]] = [round(left + gap * (c + 0.5), 5), round(y1 + 3 * kk + gap * r, 5)]
+    return out
+
+
+_ATLAS_BUILDING = threading.Lock()
+
+
+def _atlas_commit(b):
+    at = b.get("at") or "HEAD"
+    r = git("rev-parse", "--verify", "-q", str(at) + "^{commit}", check=False)
+    if r.returncode or not re.fullmatch(r"[0-9a-fA-F]{7,40}|HEAD", str(at)):
+        raise Bad(f"at: no commit {at} in the research memory")
+    return r.stdout.strip()
+
+
+def _atlas_prepare(commit):
+    """Everything an edition needs except the layout; read under the service lock (fast)."""
+    recs, c = load_at(commit)
+    g = _struct_graph(recs)
+    active, _ = versions()
+    ids = sorted(g["cur"])
+    ix = {r: i for i, r in enumerate(ids)}
+    adj = [set() for _ in ids]
+    arcs = []
+    for a in g["arcs"]:
+        i, j = ix[a["source"]], ix[a["target"]]
+        adj[i].add(j); adj[j].add(i)
+        arcs.append([i, j, a["verb"], {k: a[k] for k in sorted(a) if k not in ("source", "verb", "target")}])
+    cards = []
+    for r in ids:
+        fm = recs[r]["fm"]
+        cards.append({"id": r, "t": title_of(recs[r]["body"]), "k": fm.get("kind"), "g": fm.get("grade"),
+                      "s": fm.get("state"), "v": str(fm.get("version", "")), "f": flag(fm, active),
+                      "o": provenance(recs[r])[0], "c": [str(x) for x in (fm.get("concepts") or [])][:8]})
+    when = git("show", "-s", "--format=%cI", c, check=False).stdout.strip()
+    return {"commit": c, "commit_time": when, "release": active, "ids": ids, "adj": adj, "arcs": arcs, "cards": cards}
+
+
+def _atlas_editions():
+    out = []
+    for p in sorted(ATLAS_DIR.glob("*.json")) if ATLAS_DIR.is_dir() else []:
+        try:
+            with open(p, encoding="utf-8") as f:
+                head_ = f.read(600)
+            m = re.search(r'"commit_time":\s*"([^"]+)"', head_)
+            out.append({"commit": p.stem, "commit_time": m.group(1) if m else None, "bytes": p.stat().st_size})
+        except OSError:
+            continue
+    return sorted(out, key=lambda e: (e["commit_time"] or "", e["commit"]))
+
+
+def _atlas_build(prep):
+    """Layout, neighbourhoods and the edition file (outside the service lock)."""
+    import collections as _c
+    import math as _m
+    ids, adj = prep["ids"], prep["adj"]
+    earlier = [e for e in _atlas_editions() if e["commit"] != prep["commit"] and e["commit_time"]
+               and _ts(e["commit_time"]) <= _ts(prep["commit_time"])]
+    start, started_from = None, None
+    if earlier:
+        started_from = earlier[-1]["commit"]
+        prev = json.loads((ATLAS_DIR / f"{started_from}.json").read_text())
+        start = {c["id"]: (c["x"], c["y"]) for c in prev["cards"]}
+    groups = [g for g in _atlas_partition(adj) if len(g) > 1]
+    grouped = {i for g in groups for i in g}
+    groups += [[i] for i in range(len(ids)) if adj[i] and i not in grouped]   # connected, but left alone by modularity
+    alone = [i for i in range(len(ids)) if not adj[i]]
+    pos = _atlas_layout(ids, adj, groups, start)
+    group_of = {}
+    terms = [set(str(w).lower() for w in c["c"] if w) for c in prep["cards"]]
+    overall = _c.Counter(w for ws in terms for w in ws)
+    gl = []
+    for n, g in enumerate(groups):
+        for i in g:
+            group_of[i] = n
+        f = _c.Counter(w for i in g for w in terms[i])
+        label = sorted(f, key=lambda w: (-f[w] * _m.log(1 + len(ids) / overall[w]), w))
+        gl.append({"label": (" · ".join(label[:2]) or prep["cards"][g[0]]["k"]) if len(g) > 1 else prep["cards"][g[0]]["t"][:60],
+                   "size": len(g),
+                   "x": round(sum(pos[ids[i]][0] for i in g) / len(g), 5),
+                   "y": round(sum(pos[ids[i]][1] for i in g) / len(g), 5), "isolated": False})
+    if alone:
+        for i in alone:
+            group_of[i] = len(gl)
+        gl.append({"label": "Cards with no relations", "size": len(alone),
+                   "x": round(sum(pos[ids[i]][0] for i in alone) / len(alone), 5),
+                   "y": round(sum(pos[ids[i]][1] for i in alone) / len(alone), 5), "isolated": True})
+    for k, h in enumerate(gl):                        # each neighbourhood's reach, for drawing its disc
+        mem = [i for i in range(len(ids)) if group_of[i] == k]
+        h["r"] = round(max(_m.hypot(pos[ids[i]][0] - h["x"], pos[ids[i]][1] - h["y"]) for i in mem), 5)
+    bridges = {}
+    for a_ in prep["arcs"]:
+        x, y = sorted((group_of[a_[0]], group_of[a_[1]]))
+        if x != y:
+            bridges[(x, y)] = bridges.get((x, y), 0) + 1
+    cards = [dict(c, x=pos[c["id"]][0], y=pos[c["id"]][1], n=group_of[i]) for i, c in enumerate(prep["cards"])]
+    ed = {"schema": ATLAS_SCHEMA, "commit": prep["commit"], "commit_time": prep["commit_time"],
+          "release": prep["release"],
+          "counts": {"cards": len(ids), "relations": len(prep["arcs"]), "neighbourhoods": len(gl),
+                     "isolated": len(alone)},
+          "layout": {"algorithm": ATLAS_LAYOUT, "started_from": started_from},
+          "cards": cards, "arcs": prep["arcs"], "neighbourhoods": gl,
+          "bridges": [[x, y, w] for (x, y), w in sorted(bridges.items())],
+          "reading": ("Every current card at this memory commit, with its relations as typed in the records "
+                      "(arcs: [source index, target index, verb, {note, part, into, preserves, …}]). Neighbourhoods "
+                      "are a greedy modularity partition; bridges: [neighbourhood, neighbourhood, relations between them]. "
+                      "Coordinates come from a deterministic two-level force layout (neighbourhood discs, then cards "
+                      "within them) that started from the edition named in layout.started_from, so persisting cards keep their place. "
+                      "This file is kept unchanged: a permalink to this commit returns it.")}
+    ATLAS_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = ATLAS_DIR / f".{prep['commit']}.tmp"
+    tmp.write_text(json.dumps(ed, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    os.replace(tmp, ATLAS_DIR / f"{prep['commit']}.json")
+
+
+def atlas_card(b):
+    """One card as it stood at a memory commit: title, body and the frontmatter a reader needs."""
+    commit = _atlas_commit(b)
+    recs, _ = load_at(commit)
+    rid = b.get("id")
+    if rid not in recs:
+        raise Missing(f"no card {rid!r} at {commit[:12]}")
+    fm = recs[rid]["fm"]
+    active, _ = versions()
+    keep = ("kind", "grade", "state", "version", "checked_against", "origin", "author", "concepts", "books")
+    return {"commit": commit, "id": rid, "title": title_of(recs[rid]["body"]), "body": recs[rid]["body"],
+            "frontmatter": {k: fm[k] for k in keep if k in fm}, "version_flag": flag(fm, active),
+            "lean": [x.get("decl") for x in citations(fm) if isinstance(x, dict)][:60],
+            "retired": retired(rid, recs), "heads": [h for h, _ in heads(rid, recs)]}
+
+
 # ----------------------------------------------------------------------------------------------- server
 
 class Handler(BaseHTTPRequestHandler):
@@ -3904,6 +4208,28 @@ class Handler(BaseHTTPRequestHandler):
             traceback.print_exc()
             self.reply(500, {"ok": False, "error": f"internal error: {type(e).__name__}"})
 
+    def atlas_edition(self, b):
+        """The edition JSON for a memory commit, built on first request and kept. Its bytes, not a wrapper: a
+        permalink returns exactly the file. The layout runs outside the service lock."""
+        try:
+            with LOCK:
+                commit = _atlas_commit(b)
+                path = ATLAS_DIR / f"{commit}.json"
+                prep = None if path.exists() else _atlas_prepare(commit)
+            if prep is not None:
+                with _ATLAS_BUILDING:
+                    if not path.exists():
+                        _atlas_build(prep)
+            raw = path.read_bytes()
+        except Bad as e:
+            return self.reply(e.code, {"ok": False, "error": str(e)})
+        except Exception as e:  # noqa: BLE001
+            traceback.print_exc()
+            return self.reply(500, {"ok": False, "error": f"internal error: {type(e).__name__}"})
+        self.send_response(200); self.send_header("Content-Type", "application/json")
+        self.send_header("X-Atlas-Commit", commit)
+        self.send_header("Content-Length", str(len(raw))); self.end_headers(); self.wfile.write(raw)
+
     def body(self):
         n = int(self.headers.get("Content-Length") or 0)
         limit = {"/commission/transcript": 60_000_000, "/batch": 2_000_000}.get(self.path, 200_000)
@@ -3923,6 +4249,8 @@ class Handler(BaseHTTPRequestHandler):
             b = self.body()
         except (ValueError, Bad) as e:
             return self.reply(400, {"ok": False, "error": str(e)})
+        if self.path == "/atlas/edition":
+            return self.atlas_edition(b)
         routes = {
             "/search": lambda: search(b), "/get": lambda: get(b),
             "/on": lambda: on(b.get("concept"), limit=b.get("limit"), depth=b.get("depth") or "orient",
@@ -3944,6 +4272,8 @@ class Handler(BaseHTTPRequestHandler):
             "/by_decl": lambda: by_decl(b), "/commission/log": lambda: commission_log(b),
             "/revise": lambda: revise(b), "/grounds": lambda: grounds_report(b),
             "/between": lambda: between(b), "/partners": lambda: partners(b), "/changes": lambda: changes(b),
+            "/atlas/card": lambda: atlas_card(b), "/atlas/editions": lambda: {"editions": _atlas_editions(),
+                                                                              "head": head()},
             "/commission/list": lambda: {"ids": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml"))}}
         if self.path in routes:
             return self.handle_one(routes[self.path])
