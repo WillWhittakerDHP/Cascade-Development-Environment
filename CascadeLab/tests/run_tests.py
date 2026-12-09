@@ -1074,7 +1074,7 @@ class CasebookGuardsAndPooling(unittest.TestCase):
         self.assertEqual(len({tuple(s["where"]["domains"]) for s in unpooled["slots"]}), 5)
         self.assertNotIn("pooling", bank.rule_template(self.wd, families=4, seed="q"))        # off unless asked
 
-    def test_whole_bank_draw_records_pooling_and_casebook_draw_does_not_pool(self):
+    def test_whole_bank_draw_records_pooling_and_casebook_draw_pools_too(self):
         self.add_small_fields()
         old = self.L.POOL_BELOW
         self.L.POOL_BELOW = 5
@@ -1090,7 +1090,9 @@ class CasebookGuardsAndPooling(unittest.TestCase):
         self.assertEqual(len(set(p["families"])), 4)
         self.CB.assign(self.wd, "measurement", [{"family": f"syn-family-{i}"} for i in range(10, 16)], "c", "C")
         c = self.L.draw(self.wd, "pool-draw-0002", 2, "lead", "C-2", "casebook", casebook="measurement")
-        self.assertNotIn("pooling", c["provenance"])
+        # 1.16.0 (Owner, 9 Dec 2026): casebook draws pool too; every field of this small casebook is under 20, so
+        # pooling would leave too few values and the rule records that it was not applied
+        self.assertIn("not_applied", c["provenance"]["pooling"])
 
     def test_add_reports_domains_outside_the_vocabulary(self):
         a = self.L.add(self.wd, {"original": "Ink and parchment. Q?", "domains": ["historical-inquiry", "archives"]},
@@ -1098,6 +1100,119 @@ class CasebookGuardsAndPooling(unittest.TestCase):
         self.assertEqual(a["domains_outside_vocabulary"], ["historical-inquiry"])
         b = self.L.add(self.wd, {"original": "A pipette chain. Q?", "domains": ["metrology"]}, "author", "C-auth")
         self.assertNotIn("domains_outside_vocabulary", b)
+
+
+class SettingsAndSplits(unittest.TestCase):
+    """CascadeLab 1.16.0 (Owner, 9 Dec 2026): a case's setting (residential or other) follows from its domains unless
+    it states one, and a draw may name a setting; a split (#327) moves a variant into a family of its own that
+    carries all of the old family's exposure."""
+
+    def setUp(self):
+        from cascadelab.bank import living, casebooks
+        self.L, self.CB = living, casebooks
+        self.td = tempfile.TemporaryDirectory(); self.wd = Path(self.td.name) / "wd"
+        bank.init_synthetic(self.wd, n_cases=40)       # domains: fire (a house trade), water and air (not)
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def test_setting_of(self):
+        so = self.L.setting_of
+        self.assertEqual(so({"domains": ["plumbing", "fire"]}), "residential")
+        self.assertEqual(so({"domains": ["plumbing", "health"]}), "other")
+        self.assertEqual(so({"domains": ["metrology"]}), "other")
+        self.assertIsNone(so({"original": "no labels"}))
+        self.assertEqual(so({"domains": ["HVAC"], "setting": "other"}), "other")      # a stated setting decides
+        with self.assertRaisesRegex(SystemExit, "setting"):
+            self.L.add(self.wd, {"original": "x. Q?", "domains": ["fire"], "setting": "office"}, "a", "C")
+
+    def test_draw_within_a_setting(self):
+        cases = self.L._cases(self.wd)
+        res = self.L.families_in_setting(cases, "residential")
+        oth = self.L.families_in_setting(cases, "other")
+        self.assertTrue(res and oth)
+        d = self.L.draw(self.wd, "setting-draw-01", 2, "lead", "C-1", "residential only", setting="residential")
+        self.assertTrue(set(d["provenance"]["families"]) <= res)
+        self.assertEqual(d["provenance"]["setting"], "residential")
+        rule = json.loads((self.wd / "working" / "rule_setting-draw-01.json").read_text())
+        self.assertEqual((rule["population"]["setting"], set(rule["population"]["families"])), ("residential", res))
+        self.assertNotIn("casebook", rule["population"])
+        e = self.L.draw(self.wd, "setting-draw-02", 2, "lead", "C-1", "other only", setting="other")
+        self.assertTrue(set(e["provenance"]["families"]) <= oth)
+        # within a casebook: the intersection
+        self.CB.define(self.wd, "mixed", "c", "C", "Mixed", "Both settings.")
+        self.CB.assign(self.wd, "mixed", [{"family": f"syn-family-{i}"} for i in range(20)], "c", "C")
+        f = self.L.draw(self.wd, "setting-draw-03", 1, "lead", "C-2", "other in mixed", casebook="mixed",
+                        setting="other")
+        rule = json.loads((self.wd / "working" / "rule_setting-draw-03.json").read_text())
+        self.assertEqual(rule["population"]["casebook"], "mixed")
+        self.assertTrue(set(rule["population"]["families"]) <= oth)
+        self.assertTrue(set(f["provenance"]["families"]) <= oth)
+        with self.assertRaisesRegex(SystemExit, "setting"):
+            self.L.draw(self.wd, "setting-draw-04", 1, "lead", "C-1", "p", setting="office")
+        sp = next(b for b in self.CB.catalogue(self.wd)["casebooks"] if b["id"] == "(whole bank)")["spread"]
+        self.assertEqual(set(sp["setting"]), {"residential", "other"})
+        self.assertEqual(sp["setting"]["residential"], len(res))
+
+    def split_target(self):
+        cases = self.L._cases(self.wd)
+        fam = "syn-family-7"
+        cid = sorted(c["id"] for c in cases.values() if c["family"] == fam)[0]
+        return fam, cid
+
+    def test_split_carries_exposure(self):
+        fam, cid = self.split_target()
+        self.L.open_case(self.wd, cid, "reader", "reference", commission="C-read")     # scoped exposure
+        r = self.L.add(self.wd, {"original": "The variant, on its own. Q?", "domains": ["fire"], "split_of": cid},
+                       "author", "C-auth", request_id="split-req-0001")
+        new_fam = r["family"]
+        self.assertNotEqual(new_fam, fam)
+        self.assertEqual((r["kind"], r["split_of"], r["family_from"]), ("split", cid, fam))
+        cases = self.L._cases(self.wd)
+        self.assertEqual(cases[cid]["use"], "retired")
+        self.assertNotIn("split_of", cases[r["id"]])             # recorded in the ledger, not in the case
+        s = bank.state(bank._ledger(self.wd))
+        self.assertIn((fam, new_fam), s["splits"])
+        self.assertIn(new_fam, bank.excluded_for(s, "reader", "C-read"))     # the reader's exclusion carries over
+        self.assertNotIn(new_fam, bank.excluded_for(s, "someone", "C-read"))
+        rows = bank.rule_template(self.wd, families=1, seed="x", participant_id="reader", commission="C-read")
+        self.assertLessEqual(1, rows["lab_rule_template"]["eligible_families"])
+        x = self.L.exposure(self.wd, [r["id"]])["cases"][r["id"]]
+        self.assertEqual(x["carries_exposure_of_families"], [fam])
+        # a retry of the same request completes nothing twice
+        again = self.L.add(self.wd, {"original": "The variant, on its own. Q?", "domains": ["fire"], "split_of": cid},
+                           "author", "C-auth", request_id="split-req-0001")
+        self.assertEqual((again["id"], again["family"], again.get("completed_earlier_attempt")), (r["id"], new_fam, True))
+        self.assertEqual(sum(1 for e in bank._ledger(self.wd)["events"] if e["event"] == "retire"), 1)
+
+    def test_split_of_a_drawn_family_stays_excluded(self):
+        d = self.L.draw(self.wd, "split-draw-01", 1, "lead", "C-1", "spend one family")
+        fam = d["provenance"]["families"][0]
+        cases = self.L._cases(self.wd)
+        cid = next(c["id"] for c in cases.values() if c["family"] == fam)
+        r = self.L.add(self.wd, {"original": "Moved variant. Q?", "domains": ["air"], "split_of": cid}, "a", "C-auth")
+        s = bank.state(bank._ledger(self.wd))
+        self.assertIn(r["family"], s["excluded"])                 # an evaluation draw's exclusion is global
+        sp = self.L.add(self.wd, {"original": "Split again. Q?", "domains": ["air"], "split_of": r["id"]}, "a", "C-auth")
+        s = bank.state(bank._ledger(self.wd))
+        self.assertIn(sp["family"], s["excluded"])                # transitively
+        self.assertEqual(self.L.exposure(self.wd, [sp["id"]])["cases"][sp["id"]]["carries_exposure_of_families"],
+                         [r["family"], fam])
+
+    def test_split_refusals(self):
+        fam, cid = self.split_target()
+        for case, msg in (({"original": "x. Q?", "split_of": cid, "family": fam}, "omit"),
+                          ({"original": "x. Q?", "split_of": "NOPE-1"}, "no case"),
+                          ({"original": "x. Q?", "split_of": 7}, "split_of")):
+            with self.assertRaisesRegex(SystemExit, msg):
+                self.L.add(self.wd, case, "a", "C")
+        self.L.add(self.wd, {"original": "corrected. Q?", "corrects": cid}, "a", "C")
+        with self.assertRaisesRegex(SystemExit, "corrected"):
+            self.L.add(self.wd, {"original": "x. Q?", "split_of": cid}, "a", "C")
+        self.L.retire(self.wd, cid, "a", "withdrawn")
+        other = sorted(c["id"] for c in self.L._cases(self.wd).values() if c["family"] == fam and c.get("corrects"))[0]
+        with self.assertRaisesRegex(SystemExit, "retired"):
+            self.L.add(self.wd, {"original": "x. Q?", "split_of": other}, "a", "C")
 
 
 class LedgerCompat110(unittest.TestCase):

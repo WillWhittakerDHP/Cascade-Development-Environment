@@ -112,7 +112,11 @@ def validate_draw(b):
             raise Bad("casebook: this bank runs a CascadeLab without casebooks (needs 1.13.0)")
         if not isinstance(cbk, str) or not CASEBOOK_RE.match(cbk):
             raise Bad(f"casebook: a casebook ID from bank_catalogue (got {cbk!r:.100})")
-    return rid, {**({"claim_record": b["claim_record"]} if b.get("claim_record") else {}),
+    st = b.get("setting")
+    if st is not None and st not in getattr(LV, "SETTINGS", ()):
+        raise Bad("setting: residential or other" if hasattr(LV, "SETTINGS")
+                  else "setting: this bank runs a CascadeLab without settings (needs 1.16.0)")
+    return rid, {**({"setting": st} if st else {}),**({"claim_record": b["claim_record"]} if b.get("claim_record") else {}),
                  **({"principal": text(b, "principal", 120)} if b.get("principal") else {}),
                  "families": fam, "commission": b["commission"], "participant_id": b["participant_id"],
                  "purpose": b["purpose"], "role": b.get("role", "investigator"), "kind": b.get("kind", "evaluation"),
@@ -163,7 +167,8 @@ def draw(body):
         questions=p["questions"], label=p["label"], allow_exploratory_discovery=p["allow_exploratory_discovery"],
         **({"seal_id": p["seal_id"]} if p.get("seal_id") else {}),
         **({"casebook": p["casebook"]} if p.get("casebook") else {}),
-        **({"claim_record": p["claim_record"]} if p.get("claim_record") else {})))
+        **({"claim_record": p["claim_record"]} if p.get("claim_record") else {}),
+        **({"setting": p["setting"]} if p.get("setting") else {})))
 
 
 def name(b, k):

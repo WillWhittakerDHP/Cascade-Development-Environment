@@ -240,6 +240,20 @@ class Repairs(unittest.TestCase):
                          "description": "Readings, revised.", "expected_revision": rev, **who})
         self.assertEqual(r2["action"], "revise")
 
+    def test_setting_draw_and_split_through_the_service(self):           # 1.16.0 (Owner, 9 Dec 2026; #327)
+        S = self.S
+        with self.assertRaises(S.Bad):
+            S.draw({"request_id": "set-draw-00", "families": 1, "commission": "C-1", "participant_id": "lead",
+                    "purpose": "p", "setting": "office"})
+        d = S.draw({"request_id": "set-draw-01", "families": 1, "commission": "C-1", "participant_id": "lead",
+                    "purpose": "residential only", "setting": "residential"})
+        self.assertEqual(d["provenance"]["setting"], "residential")
+        cid = sorted(c["id"] for c in S.LV._cases(S.WD).values() if c["family"] == "syn-family-3")[0]
+        r = S.add({"request_id": "svc-split-01", "participant_id": "author", "commission": "C-auth",
+                   "case": {"original": "A variant on its own. Q?", "domains": ["fire"], "split_of": cid}})
+        self.assertEqual((r["kind"], r["family_from"]), ("split", "syn-family-3"))
+        self.assertEqual(S.LV._cases(S.WD)[cid]["use"], "retired")
+
 
 class Gateway(unittest.TestCase):
     """Static: every new bank operation has an MCP tool and a REST operation; bank_open requires commission."""

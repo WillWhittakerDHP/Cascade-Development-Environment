@@ -4,8 +4,8 @@ Authority: the selected Cascade foundation's Lean definitions (exact source, see
 authoritative for meaning.  Lab instruments call that native source, or challenge it with independently
 organized bounded methods; they never redefine its semantics. See START_HERE.md and PROCEDURE.md.
 """
-VERSION = "1.15.0"
-LAB_ID = "CascadeLab-1.15.0"
+VERSION = "1.16.0"
+LAB_ID = "CascadeLab-1.16.0"
 
 # Original N: the identity a STANDALONE Lab (no repository VERSIONS.json beside it) works with, from its INPUTS/.
 # Inside the repository the foundation comes from VERSIONS.json through foundation.py.
@@ -25,4 +25,5 @@ BANK_COLLECTION_SHA256 = "99b12c53234d72569611ec3c8f03e125e8ac058a34c093ddc6dea0
 BANK_SAMPLER_SHA256 = "9f354e50d96046e40fa21a3784a70eb8e27444950676e3d88694a550ec621701"
 BANK_TESTS_SHA256 = "90102771c32ba82e2e7cc606e0f0d1f05b77042244074e74946728717818053e"
 # CascadeLab 1.13.0: the casebook sampler (cascadelab/bank/casebook_sampler.py), the original plus a recorded population.
-BANK_CASEBOOK_SAMPLER_SHA256 = "1709d277f066eb93ca278bb316d953aa78f2f324a01ec49aaf970c570c91b1e3"
+# 1.16.0: a population may also be a setting (residential or other), alone or within a casebook.
+BANK_CASEBOOK_SAMPLER_SHA256 = "b8aaf662a6dca08277da53daae1ebc06c394d0488d5b81c4abc9c97be6752f03"

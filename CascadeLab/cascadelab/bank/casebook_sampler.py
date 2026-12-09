@@ -228,10 +228,14 @@ def population_families(rule):
     p = rule.get("population")
     if p is None:
         return None
-    require(isinstance(p, dict) and isinstance(p.get("casebook"), str) and p["casebook"].strip(),
-            "population needs a casebook ID")
-    require(isinstance(p.get("definition_sha256"), str) and len(p["definition_sha256"]) == 64,
-            "population needs the SHA-256 of the casebook definition it was taken from")
+    require(isinstance(p, dict), "population must be an object")
+    # 1.16.0: a population is a casebook's families, a setting's families, or a setting within a casebook
+    require("casebook" in p or p.get("setting") in ("residential", "other"),
+            "population needs a casebook ID or a setting (residential or other)")
+    if "casebook" in p:
+        require(isinstance(p.get("casebook"), str) and p["casebook"].strip(), "population needs a casebook ID")
+        require(isinstance(p.get("definition_sha256"), str) and len(p["definition_sha256"]) == 64,
+                "population needs the SHA-256 of the casebook definition it was taken from")
     f = p.get("families")
     require(isinstance(f, list) and f and all(isinstance(x, str) and x.strip() for x in f) and len(set(f)) == len(f),
             "population families must be a nonempty list of distinct family IDs")

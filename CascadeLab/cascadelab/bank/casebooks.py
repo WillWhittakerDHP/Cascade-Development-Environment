@@ -32,7 +32,8 @@ LABELS = ("domains", "scale", "complexity", "difficulty", "source_channel")
 WHOLE_BANK = {"id": "(whole bank)", "title": "The whole bank",
               "description": "Every current case, whatever casebooks it belongs to. A draw that names no casebook "
                              "comes from here, spread across fields: each field with enough eligible families has its own "
-                             "slot, and fields with fewer share one 'other fields' slot (1.15.0)."}
+                             "slot, and fields with fewer share one 'other fields' slot (1.15.0). A draw may name a "
+                             "setting, residential or other, to draw only families in it (1.16.0)."}
 
 
 def _empty():
@@ -324,9 +325,16 @@ def catalogue(wd):
     for c in cur:
         by_fam.setdefault(c["family"], c)
 
+    from .living import families_in_setting, SETTINGS
+    cmap = {c["id"]: c for c in coll["cases"]}
+    in_setting = {s: families_in_setting(cmap, s) for s in SETTINGS}
+
     def entry(meta, fams):
         rows = [by_fam[f] for f in fams if f in by_fam]
-        return dict(meta, families=len(fams), current_families=len(rows), spread=_spread(rows))
+        sp = _spread(rows)
+        # 1.16.0: families per setting (a family with cases in both settings counts in both)
+        sp["setting"] = {s: len(in_setting[s] & set(fams)) for s in SETTINGS}
+        return dict(meta, families=len(fams), current_families=len(rows), spread=sp)
     books = [entry(WHOLE_BANK, set(by_fam))]
     retired = []
     for cid, cb in sorted(d["casebooks"].items()):
@@ -343,7 +351,8 @@ def catalogue(wd):
             "how": {"read": "bank_find(casebook=ID) with no topic: a few cases chosen at random, to think with "
                             "(read=true returns their text). With a topic: search within the casebook.",
                     "draw": "bank_draw(casebook=ID, ...): independent families from that casebook, for an examination "
-                            "of a claim; with no casebook, from the whole bank.",
+                            "of a claim; with no casebook, from the whole bank. setting=residential or other limits "
+                            "either to families in that setting.",
                     "grow": "bank_add (a new case; it may name casebooks), bank_casebook (define a casebook, or "
                             "add or remove members with a note on why each belongs), bank_survey (read a casebook "
                             "or the whole bank systematically, sharing it out among readers)."},
