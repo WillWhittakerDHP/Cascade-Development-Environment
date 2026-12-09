@@ -29,16 +29,25 @@ with tempfile.TemporaryDirectory() as tmp:
     def outcomes(r):
         return [(o["outcome"], o.get("id")) for o in r["items"]]
 
-    item = {"kind": "note", "title": "Fixture", "claim": "Synthetic test.",
-            "date": "2026-12-04", "concepts": ["Fréchet"]}
+    item = {"kind": "note", "title": "Fixture", "claim": "Synthetic test.", "concepts": ["Fréchet"]}
     decl = "B3A08.Critic.Correlated.Γ_not_splits_g₁"
     item.update(lean=[{"decl": decl, "build": "fixture"}], concepts=["Fréchet", "Pnueli–Shalev"])
-    items = [{**item, "relations": [{"supports": "2026-12-04-fixture-2"}]}, item]
+    # keys come from each item's request identity: a preview issues the keys its commit will use, so one item
+    # can name another of the same batch once the preview has shown its key
+    second = {**item, "request_id": "item-second-01"}
+    first_key = service.create_batch({"principal": "fixture", "request_id": "fixture-batch-peek",
+                                      "records": [second]})["ids"][0]
+    items = [{**item, "relations": [{"supports": first_key}]}, second]
     batch = {"principal": "fixture", "request_id": "fixture-batch-one", "records": items}
     start = service.head()
     preview = service.create_batch(batch)
-    ok(not preview["committed"] and preview["ids"] == ["2026-12-04-fixture", "2026-12-04-fixture-2"]
-       and [o["outcome"] for o in preview["items"]] == ["would_write"] * 2, "preview: ids and per-item outcomes")
+    ok(not preview["committed"] and preview["ids"][1] == first_key and len(set(preview["ids"])) == 2
+       and all(service.KEY_RE.match(x) for x in preview["ids"])
+       and [o["outcome"] for o in preview["items"]] == ["would_write"] * 2, "preview: keys and per-item outcomes")
+    ok(service.create_batch(batch)["ids"] == preview["ids"], "a second preview issues the same keys")
+    for named in ({"date": "2026-12-04"}, {"slug": "fixture"}, {"id": "abcdefg2"}):
+        r = service.create_batch({"principal": "fixture", "request_id": "fixture-named", "records": [{**item, **named}]})
+        ok(r["items"][0]["outcome"] == "refused", f"an item naming its own id ({sorted(named)[0]}) is refused")
     ok(service.head() == start and not list((service.REPO / service.RECS).glob("*.md")), "preview writes nothing")
     submit = {**batch, "dry_run": False}
     for bad in ([], [item] * 51, "x"):
@@ -51,19 +60,25 @@ with tempfile.TemporaryDirectory() as tmp:
     ok(service.head() == start and not service.git("status", "--porcelain").stdout, "a malformed batch writes nothing")
 
     # one invalid item is refused with its reason; it does not block the others
+    bad_key = service.create_batch({"principal": "fixture", "request_id": "fixture-mixed-peek", "records": [
+        {**item, "title": "Formal without Lean", "kind": "finding", "grade": "formal", "lean": [], "request_id": "item-bad-00001"},
+        {**item, "title": "Unrelated", "request_id": "item-unrelated"}]})
+    ok(bad_key["items"][0]["outcome"] == "refused" and "id" not in bad_key["items"][0], "a refused item has no key")
+    bad_key = service.issue_key("item\nfixture\nitem-bad-00001", set())
     mixed = {"principal": "fixture", "request_id": "fixture-mixed", "dry_run": False, "records": [
         {**item, "title": "Good one", "request_id": "item-good-0001"},
         {**item, "title": "Formal without Lean", "kind": "finding", "grade": "formal", "lean": [], "request_id": "item-bad-00001"},
-        {**item, "title": "Rests on the bad one", "relations": [{"depends_on": "2026-12-04-formal-without-lean"}]},
+        {**item, "title": "Rests on the bad one", "relations": [{"depends_on": bad_key}]},
         {**item, "title": "Unknown field", "principal": "other"}]}
     r = service.create_batch(mixed)
     ok([o["outcome"] for o in r["items"]] == ["written", "refused", "refused", "refused"] and r["committed"],
        "per item: written, refused (invalid), refused (rests on a refused item), refused (unknown field)")
-    ok("formal requires lean" in r["items"][1]["reason"] and "2026-12-04-formal-without-lean" in r["items"][2]["reason"]
+    ok("formal requires lean" in r["items"][1]["reason"] and bad_key in r["items"][2]["reason"]
        and "unknown fields" in r["items"][3]["reason"], "each refusal carries its reason")
     ok(r["items"][0]["request_id"] == "item-good-0001" and r["items"][2]["request_id"].startswith("item-"),
        "each item has a request identity (given, or derived from its content)")
-    ok(r["ids"] == ["2026-12-04-good-one"] and r["items"][0]["commit"] == service.head(), "only the good item committed")
+    good = r["items"][0]["id"]
+    ok(r["ids"] == [good] and r["items"][0]["commit"] == service.head(), "only the good item committed")
 
     saved = service.create_batch(submit)
     ok(saved["push"]["pushed"] and saved["ids"] == preview["ids"] and saved["commit"] == service.head(),
@@ -92,22 +107,22 @@ with tempfile.TemporaryDirectory() as tmp:
               "records": items + [{**item, "title": "Added on resend"}]}
     before = len(service.load_all()[0])
     r = service.create_batch(resend)
-    ok(outcomes(r)[:2] == [("already_written", "2026-12-04-fixture"), ("already_written", "2026-12-04-fixture-2")]
-       and r["items"][0]["commit"] == saved["commit"] and outcomes(r)[2] == ("written", "2026-12-04-added-on-resend")
+    ok(outcomes(r)[:2] == [("already_written", saved["ids"][0]), ("already_written", saved["ids"][1])]
+       and r["items"][0]["commit"] == saved["commit"] and outcomes(r)[2][0] == "written"
        and len(service.load_all()[0]) == before + 1, "interrupted retry: committed items acknowledged once")
     r = service.create_batch({**mixed, "request_id": "fixture-mixed-again"})
-    ok(outcomes(r)[0] == ("already_written", "2026-12-04-good-one"), "an explicit item request_id is recognised")
+    ok(outcomes(r)[0] == ("already_written", good), "an explicit item request_id is recognised")
     r = service.create_batch({"principal": "fixture", "request_id": "fixture-reuse-item", "dry_run": False,
                               "records": [{**item, "title": "Different content", "request_id": "item-good-0001"}]})
     ok(r["items"][0]["outcome"] == "refused" and "different record" in r["items"][0]["reason"] and not r["committed"],
        "an item request_id reused for different content is refused")
     r = service.create_batch({"principal": "someone-else", "request_id": "other-principal", "dry_run": False,
                               "records": [{**item, "title": "Good one", "request_id": "item-good-0001"}]})
-    ok(r["items"][0]["outcome"] == "written", "item identities belong to their principal")
+    ok(r["items"][0]["outcome"] == "written" and r["items"][0]["id"] != good, "item identities belong to their principal")
 
     # two concurrent batches from different commissions' leads, both previewed at the same head
     h = service.head()
-    target = "2026-12-04-fixture"
+    target = saved["ids"][0]
     A = {"principal": "lead-a", "request_id": "conc-batch-a", "dry_run": False, "expected_head": h,
          "records": [{**item, "title": f"A{i}", "relations": [{"supports": target}]} for i in range(5)]}
     B = {"principal": "lead-b", "request_id": "conc-batch-b", "dry_run": False, "expected_head": h,
@@ -133,16 +148,17 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # a conflicting change stays visible: an item resting on a record changed since the preview is refused
     h = service.head()
-    service.git("rm", "-q", f"{service.RECS}/2026-12-04-a0.md")
+    a0 = res["a"]["ids"][0]
+    service.git("rm", "-q", f"{service.RECS}/{a0}.md")
     regen = service.load_all()[0]
     service.regenerate_views(regen)
     service.git("add", "-A", "research"); service.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "edit A0")
     r = service.create_batch({"principal": "lead-c", "request_id": "conc-batch-c", "dry_run": False, "expected_head": h,
-                              "records": [{**item, "title": "Rests on A0", "relations": [{"depends_on": "2026-12-04-a0"}]},
+                              "records": [{**item, "title": "Rests on A0", "relations": [{"depends_on": a0}]},
                                           {**item, "title": "Independent C"}]})
-    ok(outcomes(r) == [("refused", None), ("written", "2026-12-04-independent-c")]
-       and r["items"][0]["conflict"] == ["2026-12-04-a0"] and "changed after" in r["items"][0]["reason"]
-       and "2026-12-04-a0" in r["rebased"]["changed_meanwhile"], "a conflicting change is refused and named; the rest is written")
+    ok(outcomes(r)[0] == ("refused", None) and outcomes(r)[1][0] == "written"
+       and r["items"][0]["conflict"] == [a0] and "changed after" in r["items"][0]["reason"]
+       and a0 in r["rebased"]["changed_meanwhile"], "a conflicting change is refused and named; the rest is written")
     try:
         service.create_batch({**B, "request_id": "bad-head-0001", "expected_head": "0" * 40})
     except service.Bad:

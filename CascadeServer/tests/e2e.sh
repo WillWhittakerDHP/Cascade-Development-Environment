@@ -236,6 +236,10 @@ research)
     c=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $LH" "$U/_lesson/state?lesson=books-i-ii&version=x"); [ "$c" = 200 ]; ok $? "lessons: a visitor without an invitation reads ($c)"
   fi
   m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Batch preview","claim":"Synthetic preview"}]}' | jqok 'd["result"]["dry_run"] and not d["result"]["committed"] and len(d["result"]["ids"]) == 1'; ok $? "batch preview through the gateway"
+  m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Key preview","claim":"Synthetic preview","request_id":"e2e-key-preview"}]}' | jqok '__import__("re").fullmatch(r"[a-hjkmnp-tv-z][2-9a-hjkmnp-tv-z]{7}", d["result"]["ids"][0]) and sum(c.isdigit() for c in d["result"]["ids"][0]) >= 2'; ok $? "a new card gets a key issued by the service (CE-09)"
+  m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Dated","claim":"x","date":"2026-12-09"}]}' | jqok 'd["result"]["items"][0]["outcome"] == "refused"'; ok $? "a card naming its own date is refused"
+  m research_rekey '{'"$BIND"'}' | jqok 'd["ok"] and d["result"]["dry_run"] and not d["result"]["exceptions"]'; ok $? "the rekey migration's dry run reaches the live memory, without exceptions"
+  m research_validate | jqok 'd["ok"] and d["result"]["valid"]'; ok $? "research_validate: the live record set is valid"
   # Recording is informal since #117 (Owner, 4 Dec); a review still belongs to a commission. The gateway refuses it
   # first: commission and participant_id are required parameters ("bad arguments: ... missing ... 'commission'").
   m research_review '{"id":"e2e-no-such-record","verdict":"stands","text":"e2e refusal probe"}' | jqok '(not d["ok"]) and "commission" in d["error"]'; ok $? "review without a commission refused"

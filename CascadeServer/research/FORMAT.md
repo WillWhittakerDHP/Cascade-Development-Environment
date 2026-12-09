@@ -11,11 +11,25 @@
 ```
 research/                    (private repository WillWhittakerDHP/Cascade-Research-Memory, branch research-memory)
   FORMAT.md  this file
-  records/   one file per record: <YYYY-MM-DD>-<slug>.md
+  records/   one file per record: <key>.md
+  reviews/   <key>/NNN-<commission>-<participant>.md (§8)
+  keys/      former-ids.json: each former dated id and the key it became (CE-09)
   views/     generated on every write; never hand-edited
 ```
 
-- The filename stem is the record's permanent **id**.
+- The filename stem is the record's permanent **id**: a **key** the service issues when the card is created, eight
+  letters and digits (e.g. `k7q2mxwh`; no `0 1 i l o u`, at least two digits, starting with a letter). It says
+  nothing about the card: no date, creation order, Book, commission, author or grade. It is never reused, even
+  after the card is deleted. A writer never chooses it; a retry of the same creation gets the same key.
+- A card's **name** is `<key> — <current title>`: choose and cite cards by it. A retitle (`research_revise` with a
+  new title) keeps the key, so the bare key always finds the card.
+- **Former ids.** Cards created before 9 Dec 2026 had dated ids (`YYYY-MM-DD-slug`). The rekey migration (CE-09)
+  replaced each by a key in one commit, rewriting every exact reference (relations, `settled_by`, references in
+  card text outside URLs, review folders). `research/keys/former-ids.json` keeps each former id → key, outside card
+  content: a reading tool given a former id reads the card it became and says so; a write naming one is refused
+  with the key. Git history before the migration commit, pinned views and earlier citations name cards by their
+  former ids. The migration is an address change: a revision digest reads card references in their former form,
+  so no review, settlement or exposure moved.
 - Git is the audit trail. The schema does not duplicate it. **Cards carry no provenance** (Owner, 9 Dec 2026): no
   author, origin or books. Who wrote a card, when, and under which commission is in the commit and its trailers
   (`research_log`, `research_changes`; `research_search(origin_commission=…)` reads the creating commit). A card's
@@ -28,7 +42,7 @@ research/                    (private repository WillWhittakerDHP/Cascade-Resear
 
 ```yaml
 ---
-id: 2026-12-03-bearer-independent-dof
+id: k7q2mxwh                    # issued by the service
 kind: hypothesis                # §3
 grade: conjectured              # §4; omit for question/opportunity/obligation/decision
 version: 1.0.0                  # §6; or exp:<commit> for unreleased mathematics, archive:sha256:<digest> for an original archive
@@ -46,7 +60,7 @@ lean:                           # required iff grade: formal; optional evidence 
     build: <commit or tag>
 bridge:                         # if Lean establishes a formal statement that needs interpreting to reach the claim
 relations:                      # §5
-  - motivates: 2026-12-04-state-orthogonality-question
+  - motivates: q3wz8m4d
 migrated: false                 # §9
 ---
 ```
@@ -170,7 +184,7 @@ Reviewed migration by an agent is allowed. It is not required before the system 
 ## 11. Validation (over the complete record set, before every commit)
 
 - Required fields are present, and enum values are valid.
-- Ids are unique and match their filenames.
+- Ids are keys, unique, and match their filenames (a dated id is invalid once the key map exists).
 - Every referenced id exists, including records created in the same commit.
 - `formal` ⇒ `lean` is present. `bridge` present ⇒ grade ≠ `formal`.
 - `state ≠ open` ⇒ `settled_by` exists.
