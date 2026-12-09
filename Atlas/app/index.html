@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Cascade card atlas</title>
+<!--
+  The Cascade card atlas. Source: Atlas/app/index.html on the `atlas` branch of Cascade-Development-Environment.
+  This page holds no research data. The server injects <script id="atlas-config"> (mode, edition, source) and the
+  page fetches an edition (/atlas/data/…) and card bodies (/atlas/api/card). Edit freely; a data refresh never
+  touches this file. How to edit and preview: Atlas/README.md, or the "Edit this page" panel below.
+-->
+<style>
+:root{
+  --bg:#f7f5ef; --ink:#1c2230; --muted:#5f6675; --faint:#9aa0ab; --line:#dcd8cc; --panel:#fffdf8;
+  --accent:#1f5fa8; --in:#b4471f; --out:#1f5fa8; --sel:#111; --add:#2e8b57; --gone:#b23a48;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px}
+#app{display:grid;grid-template-columns:1fr 400px;grid-template-rows:auto 1fr;height:100vh;height:100dvh}
+header{grid-column:1/3;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;padding:.45rem .8rem;
+  border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font:600 1.05rem var(--serif);margin:0 .4rem 0 0;white-space:nowrap}
+#rev{font:12px var(--mono);color:var(--muted)}
+#rev a{color:inherit}
+.spacer{flex:1}
+button,select,input{font:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:.25rem .55rem;cursor:pointer;color:var(--ink)}
+button:hover{border-color:var(--faint)}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:inline-flex}
+.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+label.tog{display:inline-flex;gap:.3rem;align-items:center;white-space:nowrap;color:var(--muted)}
+#find{position:relative}
+#q{width:15rem;padding:.3rem .5rem;border:1px solid var(--line);border-radius:6px;background:#fff}
+#hits{position:absolute;top:2.1rem;left:0;width:26rem;max-width:90vw;max-height:60vh;overflow:auto;background:#fff;
+  border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 24px #0002;z-index:20;display:none}
+#hits div{padding:.35rem .6rem;cursor:pointer;border-bottom:1px solid #f0ede5}
+#hits div:hover,#hits div.k{background:#f3f0e6}
+#hits small{color:var(--muted);font-family:var(--mono)}
+#mapwrap{position:relative;overflow:hidden;min-height:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas.drag{cursor:grabbing}
+#tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--line);border-radius:6px;padding:.3rem .5rem;
+  max-width:22rem;font-size:12.5px;box-shadow:0 3px 12px #0002;display:none;z-index:5}
+#banner{position:absolute;left:.6rem;top:.6rem;right:.6rem;display:none;background:#fff8e0;border:1px solid #e8d48a;
+  border-radius:8px;padding:.4rem .6rem;z-index:6}
+#legend{position:absolute;left:.6rem;bottom:.6rem;background:#fffdf8e8;border:1px solid var(--line);border-radius:8px;
+  padding:.35rem .55rem;font-size:12px;color:var(--muted);max-width:60%}
+#legend .sw{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin:0 .25em 0 .6em;vertical-align:-.05em}
+#zoom{position:absolute;right:.6rem;bottom:.6rem;display:flex;flex-direction:column;gap:.3rem}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;min-height:0}
+aside section{padding:.7rem .9rem;border-bottom:1px solid var(--line)}
+aside h2{font:600 1rem var(--serif);margin:.1rem 0 .4rem}
+aside h3{font:600 .78rem var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:.8rem 0 .3rem}
+.meta{font:12px var(--mono);color:var(--muted);word-break:break-all}
+.chips span{display:inline-block;background:#f0ede4;border-radius:10px;padding:.05rem .45rem;margin:.1rem .15rem 0 0;font-size:12px}
+.body{font:15px/1.55 var(--serif)}
+.body h1,.body h2,.body h3{font-family:var(--serif);font-size:1.05rem;margin:.9rem 0 .3rem}
+.body pre{background:#f3f1ea;padding:.5rem;overflow:auto;font:12.5px var(--mono);border-radius:6px}
+.body code{font:12.5px var(--mono);background:#f3f1ea;padding:0 .2em;border-radius:3px}
+.rel{padding:.35rem 0;border-top:1px dashed #e6e2d6}
+.rel:first-child{border-top:0}
+.rel a{cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:#bbb}
+.rel .verb{font:12px var(--mono);padding:0 .3rem;border-radius:4px;margin-right:.3rem;color:#fff}
+.rel .in{background:var(--in)}.rel .out{background:var(--out)}
+.rel .note{color:var(--muted);font-size:12.5px;margin-top:.15rem}
+.rel .part{font:11.5px var(--mono);color:var(--muted)}
+.hoods div{display:flex;gap:.4rem;align-items:center;padding:.18rem 0;cursor:pointer}
+.hoods div:hover{text-decoration:underline}
+.hoods .sw{width:.75em;height:.75em;border-radius:50%;flex:none}
+.hoods .n{margin-left:auto;color:var(--muted);font:12px var(--mono)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.changes li{margin:.25rem 0}
+details summary{cursor:pointer;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.4rem .8rem;
+  border-radius:8px;display:none;z-index:30}
+.preview header{background:#fff3d6}
+@media (max-width: 820px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto 55% 1fr}
+  header{grid-column:1}
+  aside{border-left:0;border-top:1px solid var(--line)}
+  #q{width:10rem}
+  #legend{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>Card atlas</h1>
+  <span id="rev">loading…</span>
+  <div id="find"><input id="q" type="search" placeholder="Find a card: title, id or concept" autocomplete="off"><div id="hits"></div></div>
+  <span class="seg"><button id="v-over" title="Neighbourhoods and the relations between them">Overview</button><button id="v-map" title="Every card">Map</button><button id="v-hood" title="One neighbourhood, close up">Neighbourhood</button></span>
+  <label class="tog"><input type="checkbox" id="relates" checked> relates</label>
+  <label class="tog"><input type="checkbox" id="alledges"> all relations</label>
+  <select id="colour" title="Colour points by"><option value="hood">colour: neighbourhood</option><option value="kind">colour: kind</option></select>
+  <span class="spacer"></span>
+  <button id="copy" title="Link to this view, following the latest memory">Copy link</button>
+  <button id="perma" title="Link to this view at this memory edition, unchanged forever">Copy permalink</button>
+</header>
+<div id="mapwrap">
+  <canvas id="cv"></canvas>
+  <div id="banner"></div>
+  <div id="tip"></div>
+  <div id="legend"></div>
+  <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" title="Whole map">⤢</button></div>
+</div>
+<aside id="side">
+  <section id="cardsec"><p class="muted">Select a card on the map, or find one by name.</p></section>
+  <section id="hoodsec"><h3 style="margin-top:0">Neighbourhoods</h3><div class="hoods" id="hoods"></div></section>
+  <section id="timesec"><h3 style="margin-top:0">Editions over time</h3><div id="time"></div></section>
+  <section id="editsec"><details><summary>Edit this page</summary><div id="edit" class="small"></div></details></section>
+</aside>
+</div>
+<div id="toast"></div>
+<script>
+"use strict";
+// ------------------------------------------------------------------ configuration (injected by the server)
+const CFG = (() => { try { return JSON.parse(document.getElementById("atlas-config").textContent); }
+                     catch (e) { return { mode: "latest", base: "./", source: {} }; } })();
+const BASE = CFG.base || "/atlas/";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KIND_COL = {question:"#6b4fa3", hypothesis:"#c07a1a", finding:"#2a7d4f", objection:"#b23a48",
+  opportunity:"#1f7a8c", account:"#1f5fa8", method:"#7a6a3a", note:"#888"};
+const HOOD_COLS = ["#1f5fa8","#c0392b","#2a7d4f","#8e44ad","#d68910","#16a085","#a04000","#2c3e50","#b03a7a","#5d6d7e",
+  "#117a65","#884ea0","#ca6f1e","#1a5276","#7b241c","#196f3d","#6c3483","#9a7d0a","#0e6655","#943126","#21618c","#7d6608","#4a235a"];
+
+// ------------------------------------------------------------------ state (mirrored in the URL hash)
+const S = { E: null, cards: [], byId: new Map(), inA: [], outA: [], sel: -1, hood: -1, view: "map", relates: true, all: false,
+  colour: "hood", compare: null, cmp: null, cam: null, mapCam: null, hover: -1, building: null };
+
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  return { card: h.get("card"), hood: h.get("hood"),
+           view: { neighbourhood: "hood", overview: "over" }[h.get("view")] || "map",
+           relates: h.get("relates") !== "0", all: h.get("all") === "1", colour: h.get("colour") === "kind" ? "kind" : "hood",
+           compare: h.get("compare") };
+}
+function hashString() {
+  const h = new URLSearchParams();
+  if (S.sel >= 0) h.set("card", S.cards[S.sel].id);
+  if (S.view === "hood") h.set("view", "neighbourhood");
+  if (S.view === "over") h.set("view", "overview");
+  if (S.view === "hood" && S.hood >= 0 && (S.sel < 0 || S.cards[S.sel].n !== S.hood)) h.set("hood", S.E.neighbourhoods[S.hood].label);
+  if (!S.relates) h.set("relates", "0");
+  if (S.all) h.set("all", "1");
+  if (S.colour === "kind") h.set("colour", "kind");
+  if (S.compare) h.set("compare", S.compare);
+  return h.toString();
+}
+function writeHash() { history.replaceState(null, "", "#" + hashString()); }
+
+// ------------------------------------------------------------------ loading
+async function getJSON(url) {
+  const r = await fetch(url, { credentials: "same-origin" });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+  return [await r.json(), r];
+}
+async function loadEdition() {
+  let url;
+  if (CFG.edition) url = BASE + "data/" + CFG.edition + ".json";
+  else url = BASE + "data/latest";
+  const [E, r] = await getJSON(url);
+  S.building = r.headers.get("X-Atlas-Building");
+  return E;
+}
+function index(E) {
+  S.E = E; S.cards = E.cards; S.byId = new Map(E.cards.map((c, i) => [c.id, i]));
+  S.inA = E.cards.map(() => []); S.outA = E.cards.map(() => []);
+  E.arcs.forEach((a, k) => { S.outA[a[0]].push(k); S.inA[a[1]].push(k); });
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const c of E.cards) { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y); }
+  S.bounds = { x0, x1, y0, y1 };
+}
+
+// ------------------------------------------------------------------ camera
+const cv = $("cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = window.devicePixelRatio || 1; const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); draw();
+}
+function fitCam(x0, x1, y0, y1, pad = 0.08) {
+  const w = Math.max(x1 - x0, 1e-6), h = Math.max(y1 - y0, 1e-6);
+  const k = Math.min(W * (1 - 2 * pad) / w, H * (1 - 2 * pad) / h);
+  return { k, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+const sx = c => (c.x - S.cam.cx) * S.cam.k + W / 2;
+const sy = c => (c.y - S.cam.cy) * S.cam.k + H / 2;
+function wholeCam() { const b = S.bounds; return fitCam(b.x0, b.x1, b.y0, b.y1); }
+function hoodCam(n) {
+  if (n == null || n < 0) return wholeCam();
+  const m = S.cards.filter(c => c.n === n);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const c of m) { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y); }
+  return fitCam(x0, x1, y0, y1, 0.12);
+}
+function animateTo(cam) {
+  const a = { ...S.cam }, t0 = performance.now(), d = 320;
+  function step(t) {
+    const u = Math.min(1, (t - t0) / d), e = u * u * (3 - 2 * u);
+    const k = Math.exp(Math.log(a.k) + (Math.log(cam.k) - Math.log(a.k)) * e);
+    S.cam = { k, cx: a.cx + (cam.cx - a.cx) * e, cy: a.cy + (cam.cy - a.cy) * e }; draw();
+    if (u < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function ensureVisible(i) {
+  const c = S.cards[i], x = sx(c), y = sy(c), m = 40;
+  if (x < m || y < m || x > W - m || y > H - m) animateTo({ ...S.cam, cx: c.x, cy: c.y });
+}
+
+// ------------------------------------------------------------------ drawing
+function arcShown(a) { return S.relates || a[2] !== "relates"; }
+function colourOf(c) {
+  if (S.colour === "kind") return KIND_COL[c.k] || "#777";
+  const h = S.E.neighbourhoods[c.n];
+  return h && h.isolated ? "#999" : HOOD_COLS[c.n % HOOD_COLS.length];
+}
+function arrow(x0, y0, x1, y1, col, w, head) {
+  ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  if (!head) return;
+  const a = Math.atan2(y1 - y0, x1 - x0), L = 7 + w * 2, bx = x1 - Math.cos(a) * 5, by = y1 - Math.sin(a) * 5;
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(bx, by);
+  ctx.lineTo(bx - L * Math.cos(a - 0.4), by - L * Math.sin(a - 0.4));
+  ctx.lineTo(bx - L * Math.cos(a + 0.4), by - L * Math.sin(a + 0.4)); ctx.closePath(); ctx.fill();
+}
+function neighbours(i) {
+  const s = new Set();
+  for (const k of S.outA[i]) if (arcShown(S.E.arcs[k])) s.add(S.E.arcs[k][1]);
+  for (const k of S.inA[i]) if (arcShown(S.E.arcs[k])) s.add(S.E.arcs[k][0]);
+  return s;
+}
+function draw() {
+  if (!S.E || !S.cam) return;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (S.view === "over") return drawOverview();
+  const sel = S.sel, hood = S.hood, near = sel >= 0 ? neighbours(sel) : new Set();
+  const dimOthers = S.view === "hood" && hood >= 0;
+  // all relations, faint
+  if (S.all) {
+    ctx.globalAlpha = 0.12;
+    for (const a of S.E.arcs) if (arcShown(a)) {
+      const p = S.cards[a[0]], q = S.cards[a[1]];
+      arrow(sx(p), sy(p), sx(q), sy(q), a[2] === "relates" ? "#999" : "#555", 0.7, false);
+    }
+    ctx.globalAlpha = 1;
+  }
+  // comparison ghosts: cards in the earlier edition that are gone now
+  if (S.cmp) {
+    ctx.strokeStyle = getVar("--gone"); ctx.lineWidth = 1.2;
+    for (const g of S.cmp.gone) { ctx.beginPath(); ctx.arc(sx(g), sy(g), 3.5, 0, 7); ctx.stroke(); }
+  }
+  const r = Math.max(2.2, Math.min(6, 2 + Math.log2(S.cam.k / (wholeCam().k || 1) + 1)));
+  for (let i = 0; i < S.cards.length; i++) {
+    const c = S.cards[i];
+    ctx.globalAlpha = dimOthers && c.n !== hood && !near.has(i) ? 0.13 : (sel >= 0 && !near.has(i) && i !== sel && !dimOthers ? 0.55 : 1);
+    ctx.fillStyle = colourOf(c); ctx.beginPath(); ctx.arc(sx(c), sy(c), r, 0, 7); ctx.fill();
+    if (S.cmp && S.cmp.added.has(c.id)) { ctx.strokeStyle = getVar("--add"); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(sx(c), sy(c), r + 2.5, 0, 7); ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+  // the selected card's relations: outgoing in blue, incoming in rust, with arrowheads
+  if (sel >= 0) {
+    const s = S.cards[sel];
+    for (const k of S.outA[sel]) { const a = S.E.arcs[k]; if (!arcShown(a)) continue; const q = S.cards[a[1]];
+      arrow(sx(s), sy(s), sx(q), sy(q), getVar("--out"), 1.4, true); }
+    for (const k of S.inA[sel]) { const a = S.E.arcs[k]; if (!arcShown(a)) continue; const p = S.cards[a[0]];
+      arrow(sx(p), sy(p), sx(s), sy(s), getVar("--in"), 1.4, true); }
+    for (const j of near) { const c = S.cards[j]; ctx.fillStyle = colourOf(c); ctx.beginPath(); ctx.arc(sx(c), sy(c), r + 1, 0, 7); ctx.fill(); }
+    ctx.lineWidth = 2.5; ctx.strokeStyle = getVar("--sel"); ctx.fillStyle = colourOf(s);
+    ctx.beginPath(); ctx.arc(sx(s), sy(s), r + 4, 0, 7); ctx.fill(); ctx.stroke();
+  }
+  // labels: neighbourhood names on the map; card titles when zoomed in or in a neighbourhood
+  ctx.font = "12px " + getVar("--sans"); ctx.textBaseline = "middle";
+  const zoomed = S.cam.k > wholeCam().k * 3.2 || S.view === "hood";
+  if (!zoomed) {
+    ctx.font = "600 12.5px " + getVar("--sans");
+    for (const [n, h] of S.E.neighbourhoods.entries()) {
+      if (h.isolated || h.size < 2) continue;
+      const x = (h.x - S.cam.cx) * S.cam.k + W / 2, y = (h.y - (h.r || 0) - S.cam.cy) * S.cam.k + H / 2 - 9;
+      halo(h.label, x, y, "#333", "center");
+    }
+  } else {
+    const placed = [];
+    const order = [...S.cards.keys()].filter(i => i === sel || near.has(i) || (S.view !== "hood" || S.cards[i].n === hood));
+    order.sort((a, b) => (b === sel) - (a === sel) || near.has(b) - near.has(a));
+    for (const i of order) {
+      const c = S.cards[i], x = sx(c) + r + 4, y = sy(c);
+      if (x < 0 || y < 0 || x > W || y > H) continue;
+      const t = c.t.length > 46 ? c.t.slice(0, 44) + "…" : c.t, w = ctx.measureText(t).width;
+      if (placed.some(p => x < p[0] + p[2] && x + w > p[0] && Math.abs(y - p[1]) < 13)) continue;
+      placed.push([x, y, w]); halo(t, x, y, i === sel ? "#000" : "#333", "left");
+      if (placed.length > 160) break;
+    }
+  }
+  if (S.hover >= 0) { const c = S.cards[S.hover]; ctx.strokeStyle = "#000"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(sx(c), sy(c), r + 2, 0, 7); ctx.stroke(); }
+}
+function hoodScreen(h) {
+  return { x: (h.x - S.cam.cx) * S.cam.k + W / 2, y: (h.y - S.cam.cy) * S.cam.k + H / 2,
+           r: Math.max(5, Math.sqrt(h.size) * 2.6 * Math.sqrt(S.cam.k / wholeCam().k)) };
+}
+function drawOverview() {
+  const hs = S.E.neighbourhoods, cur = S.sel >= 0 ? S.cards[S.sel].n : -1;
+  ctx.globalAlpha = 0.18;
+  for (const c of S.cards) { ctx.fillStyle = colourOf(c); ctx.beginPath(); ctx.arc(sx(c), sy(c), 1.6, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  const max = Math.max(1, ...(S.E.bridges || []).map(b => b[2]));
+  for (const [a, b, w] of S.E.bridges || []) {
+    if (hs[a].isolated || hs[b].isolated) continue;
+    const p = hoodScreen(hs[a]), q = hoodScreen(hs[b]);
+    ctx.globalAlpha = 0.25 + 0.5 * w / max; arrow(p.x, p.y, q.x, q.y, "#8a9a8f", 0.6 + 3 * Math.sqrt(w / max), false);
+  }
+  ctx.globalAlpha = 1;
+  ctx.font = "600 12px " + getVar("--sans"); ctx.textBaseline = "middle";
+  hs.forEach((h, n) => {
+    if (h.isolated) return;
+    const p = hoodScreen(h);
+    ctx.fillStyle = HOOD_COLS[n % HOOD_COLS.length]; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+    if (n === cur || n === S.hood) { ctx.lineWidth = 3; ctx.strokeStyle = "#111"; ctx.stroke(); }
+    if (h.size > 2 || n === cur) halo(h.label + " · " + h.size, p.x, p.y - p.r - 9, "#222", "center");
+  });
+  const iso = hs.findIndex(h => h.isolated);
+  if (iso >= 0) { const h = hs[iso], p = hoodScreen(h); halo(h.size + " cards with no relations", p.x, p.y - 20, "#666", "center"); }
+  if (S.sel >= 0) { const s = S.cards[S.sel]; ctx.lineWidth = 2.5; ctx.strokeStyle = "#111"; ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(sx(s), sy(s), 5, 0, 7); ctx.fill(); ctx.stroke(); }
+}
+function pickHood(x, y) {
+  let best = -1, bd = Infinity;
+  S.E.neighbourhoods.forEach((h, n) => { if (h.isolated) return; const p = hoodScreen(h), d = Math.hypot(p.x - x, p.y - y);
+    if (d < p.r + 6 && d < bd) { bd = d; best = n; } });
+  return best;
+}
+function halo(t, x, y, col, align) {
+  ctx.textAlign = align; ctx.lineWidth = 3.5; ctx.strokeStyle = "#f7f5efdd"; ctx.strokeText(t, x, y);
+  ctx.fillStyle = col; ctx.fillText(t, x, y);
+}
+const VARS = {}; function getVar(v) { return VARS[v] || (VARS[v] = getComputedStyle(document.documentElement).getPropertyValue(v).trim()); }
+
+// ------------------------------------------------------------------ interaction: pan, zoom, pick
+function pick(x, y) {
+  let best = -1, bd = 14 * 14;
+  for (let i = 0; i < S.cards.length; i++) { const c = S.cards[i], dx = sx(c) - x, dy = sy(c) - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+  return best;
+}
+const ptrs = new Map(); let dragged = false, pinch = null;
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); dragged = false;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: S.cam.k }; } cv.classList.add("drag"); });
+cv.addEventListener("pointermove", e => {
+  const p = ptrs.get(e.pointerId);
+  if (!p) {
+    if (S.view === "over") { const n = pickHood(e.offsetX, e.offsetY), t = $("tip");
+      if (n < 0) { t.style.display = "none"; return; } const h = S.E.neighbourhoods[n];
+      t.innerHTML = `<b>${esc(h.label)}</b><br><span class="meta">${h.size} cards · click to open</span>`; t.style.display = "block";
+      t.style.left = Math.min(e.offsetX + 14, W - 300) + "px"; t.style.top = (e.offsetY + 12) + "px"; return; }
+    const i = pick(e.offsetX, e.offsetY); if (i !== S.hover) { S.hover = i; draw(); } tip(i, e.offsetX, e.offsetY); return; }
+  if (ptrs.size === 2 && pinch) { p.x = e.offsetX; p.y = e.offsetY; const [a, b] = [...ptrs.values()];
+    zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, pinch.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d / S.cam.k); dragged = true; return; }
+  const dx = e.offsetX - p.x, dy = e.offsetY - p.y; if (Math.abs(dx) + Math.abs(dy) > 3) dragged = true;
+  p.x = e.offsetX; p.y = e.offsetY; S.cam.cx -= dx / S.cam.k; S.cam.cy -= dy / S.cam.k; draw();
+});
+function endPtr(e) {
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; cv.classList.remove("drag");
+  if (!dragged && ptrs.size === 0 && e.type === "pointerup") {
+    if (S.view === "over") { const n = pickHood(e.offsetX, e.offsetY); if (n >= 0) setView("hood", n); return; }
+    const i = pick(e.offsetX, e.offsetY); if (i >= 0) select(i, { keepCam: true });
+  }
+}
+cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
+cv.addEventListener("pointerleave", () => { $("tip").style.display = "none"; if (S.hover >= 0) { S.hover = -1; draw(); } });
+cv.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+function zoomAt(x, y, f) {
+  const wx = (x - W / 2) / S.cam.k + S.cam.cx, wy = (y - H / 2) / S.cam.k + S.cam.cy;
+  S.cam.k *= f; S.cam.cx = wx - (x - W / 2) / S.cam.k; S.cam.cy = wy - (y - H / 2) / S.cam.k; draw();
+}
+$("zin").onclick = () => zoomAt(W / 2, H / 2, 1.5); $("zout").onclick = () => zoomAt(W / 2, H / 2, 1 / 1.5);
+$("zfit").onclick = () => { setView("map"); animateTo(wholeCam()); };
+function tip(i, x, y) {
+  const t = $("tip"); if (i < 0) { t.style.display = "none"; return; }
+  const c = S.cards[i], h = S.E.neighbourhoods[c.n];
+  t.innerHTML = `<b>${esc(c.t)}</b><br><span class="meta">${esc(c.id)} · ${esc(c.k)}${h ? " · " + esc(h.label) : ""}</span>`;
+  t.style.display = "block"; t.style.left = Math.min(x + 14, W - 300) + "px"; t.style.top = (y + 12) + "px";
+}
+
+// ------------------------------------------------------------------ selection, views, toggles
+function select(i, o = {}) {
+  S.sel = i;
+  if (i >= 0 && S.view === "hood" && S.cards[i].n !== S.hood) { S.hood = S.cards[i].n; animateTo(hoodCam(S.hood)); }
+  else if (i >= 0 && S.view === "over") { setView("map"); }
+  writeHash(); renderCard(); draw();
+  if (i >= 0 && !o.keepCam && S.view === "map") ensureVisible(i);
+}
+function markView() { for (const [b, v] of [["v-over", "over"], ["v-map", "map"], ["v-hood", "hood"]]) $(b).classList.toggle("on", S.view === v); }
+// Map ↔ neighbourhood ↔ overview keep the selection and, coming back to the map, the place you left it.
+function setView(v, n) {
+  if (v === "hood") {
+    const want = n ?? (S.sel >= 0 ? S.cards[S.sel].n : S.hood);
+    if (want == null || want < 0) { toast("Select a card or a neighbourhood first."); return; }
+    if (S.view === "map") S.mapCam = { ...S.cam };
+    S.hood = want; S.view = "hood"; markView(); writeHash(); renderHoods(); animateTo(hoodCam(want)); return;
+  }
+  if (v === S.view) return;
+  if (S.view === "map") S.mapCam = { ...S.cam };
+  S.view = v; markView(); writeHash(); renderHoods();
+  if (v === "over") animateTo(wholeCam());
+  else { animateTo(S.mapCam || wholeCam()); if (S.sel >= 0) setTimeout(() => ensureVisible(S.sel), 340); }
+}
+$("v-over").onclick = () => setView("over");
+$("v-map").onclick = () => setView("map"); $("v-hood").onclick = () => setView("hood", S.sel >= 0 ? S.cards[S.sel].n : undefined);
+$("relates").onchange = e => { S.relates = e.target.checked; writeHash(); renderCard(); draw(); if (S.sel >= 0) ensureVisible(S.sel); };
+$("alledges").onchange = e => { S.all = e.target.checked; writeHash(); draw(); };
+$("colour").onchange = e => { S.colour = e.target.value; writeHash(); legend(); renderHoods(); draw(); };
+window.addEventListener("hashchange", () => { const h = readHash(); const i = h.card ? S.byId.get(h.card) ?? -1 : -1; if (i !== S.sel) select(i); });
+
+// ------------------------------------------------------------------ links
+function editionCommit() { return S.E.commit; }
+function linkLatest() { return location.origin + BASE + "#" + hashString(); }
+function linkPerma() { return location.origin + BASE + "e/" + editionCommit() + "/#" + hashString(); }
+async function copy(t, what) { try { await navigator.clipboard.writeText(t); toast(what + " copied"); } catch (e) { prompt("Copy this link:", t); } }
+$("copy").onclick = () => copy(linkLatest(), "Link");
+$("perma").onclick = () => copy(linkPerma(), "Permalink to edition " + editionCommit().slice(0, 10));
+function toast(t) { const el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2200); }
+
+// ------------------------------------------------------------------ the card panel
+function relRow(k, dir) {
+  const a = S.E.arcs[k], j = dir === "out" ? a[1] : a[0], c = S.cards[j], m = a[3] || {};
+  const extra = Object.entries(m).filter(([x]) => !["note", "part"].includes(x)).map(([x, v]) => `${esc(x)}: ${esc(typeof v === "string" ? v : JSON.stringify(v))}`).join(" · ");
+  return `<div class="rel"><span class="verb ${dir}">${dir === "out" ? "→" : "←"} ${esc(a[2])}</span><a data-i="${j}">${esc(c.t)}</a>
+    <div class="meta">${esc(c.id)}</div>${m.part ? `<div class="part">section: ${esc(m.part)}</div>` : ""}
+    ${extra ? `<div class="part">${extra}</div>` : ""}${m.note ? `<div class="note">${esc(m.note)}</div>` : ""}</div>`;
+}
+function renderCard() {
+  const box = $("cardsec");
+  if (S.sel < 0) { box.innerHTML = `<p class="muted">Select a card on the map, or find one by name.</p>`; return; }
+  const c = S.cards[S.sel], h = S.E.neighbourhoods[c.n];
+  const outs = S.outA[S.sel].filter(k => arcShown(S.E.arcs[k])), ins = S.inA[S.sel].filter(k => arcShown(S.E.arcs[k]));
+  const hidden = S.outA[S.sel].length + S.inA[S.sel].length - outs.length - ins.length;
+  box.innerHTML = `<h2>${esc(c.t)}</h2>
+    <div class="meta">${esc(c.id)} · ${esc(c.k)}${c.f && c.f !== "current" ? " · " + esc(c.f) : ""} · v${esc(c.v || "?")}</div>
+    <div class="meta">neighbourhood: <a href="#" id="tohood">${esc(h ? h.label : "?")}</a></div>
+    <div class="chips">${(c.c || []).map(x => `<span>${esc(x)}</span>`).join("")}</div>
+    ${(c.o || []).length ? `<div class="meta">from ${c.o.map(esc).join(", ")}</div>` : ""}
+    <h3>Outgoing (${outs.length})</h3>${outs.map(k => relRow(k, "out")).join("") || '<div class="muted small">none</div>'}
+    <h3>Incoming (${ins.length})</h3>${ins.map(k => relRow(k, "in")).join("") || '<div class="muted small">none</div>'}
+    ${hidden ? `<div class="muted small">${hidden} relates link${hidden > 1 ? "s" : ""} hidden (relates is off)</div>` : ""}
+    <h3>Card</h3><div class="body" id="body"><span class="muted">reading…</span></div>
+    <h3>Recorded changes</h3><div id="chg"><button id="chgbtn">Show this card's recorded changes</button></div>`;
+  box.querySelectorAll("a[data-i]").forEach(a => a.onclick = () => select(+a.dataset.i));
+  $("tohood").onclick = e => { e.preventDefault(); setView("hood", c.n); };
+  $("chgbtn").onclick = () => loadChanges(c.id);
+  const want = S.sel;
+  getJSON(BASE + "api/card?id=" + encodeURIComponent(c.id) + "&at=" + editionCommit()).then(([d]) => {
+    if (S.sel !== want) return;
+    $("body").innerHTML = md(d.body || "") + (d.version_flag ? `<p class="meta">${esc(d.version_flag)}</p>` : "");
+  }).catch(e => { if (S.sel === want) $("body").innerHTML = `<span class="muted">couldn’t read the card: ${esc(e.message)}</span>`; });
+}
+// A small Markdown reader: escapes everything first, so a card's own text (even <em>…</em>) shows as written.
+function md(src) {
+  const out = []; let para = [], list = null, code = null;
+  const inline = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>");
+  const flush = () => { if (para.length) out.push("<p>" + inline(para.join(" ")) + "</p>"); para = [];
+    if (list) { out.push("<ul>" + list.map(x => "<li>" + inline(x) + "</li>").join("") + "</ul>"); list = null; } };
+  for (const line of src.split("\n")) {
+    if (code !== null) { if (/^```/.test(line)) { out.push("<pre>" + esc(code.join("\n")) + "</pre>"); code = null; } else code.push(line); continue; }
+    if (/^```/.test(line)) { flush(); code = []; continue; }
+    const hd = line.match(/^(#{1,4})\s+(.*)/); if (hd) { flush(); out.push(`<h${Math.min(3, hd[1].length)}>${inline(hd[2])}</h${Math.min(3, hd[1].length)}>`); continue; }
+    const li = line.match(/^\s*[-*]\s+(.*)/); if (li) { if (para.length) { out.push("<p>" + inline(para.join(" ")) + "</p>"); para = []; } (list = list || []).push(li[1]); continue; }
+    if (!line.trim()) { flush(); continue; }
+    if (list) { list[list.length - 1] += " " + line.trim(); continue; }
+    para.push(line.trim());
+  }
+  if (code !== null) out.push("<pre>" + esc(code.join("\n")) + "</pre>");
+  flush(); return out.join("");
+}
+async function loadChanges(id) {
+  const box = $("chg"); box.innerHTML = '<span class="muted">reading the memory’s history…</span>';
+  try {
+    const [d] = await getJSON(BASE + "api/changes?focus=" + encodeURIComponent(id));
+    const ev = d.events || [];
+    const name = r => r === id ? "this card" : esc((d.cards && d.cards[r] && d.cards[r].title) || r);
+    const say = e => e.event === "created" ? "created" + (e.commission ? " under " + esc(e.commission) : "")
+      : e.event === "deleted" ? "deleted"
+      : e.event === "revised" ? "revised: " + esc(Object.keys(e.changes || {}).join(", "))
+      : `${esc(e.event)}: ${name(e.source)} <span class="meta">${esc(e.verb)}</span> ${name(e.target)}`;
+    const lim = (d.history_limits || []).map(l => `<li>${esc(l.where)}: ${esc(l.reading)}</li>`).join("");
+    box.innerHTML = (ev.length ? `<ul class="changes small">${ev.slice(-60).reverse().map(e =>
+      `<li><span class="meta">${esc((e.at || "").slice(0, 16).replace("T", " "))} · ${esc((e.commit || "").slice(0, 10))}${e.commission ? " · " + esc(e.commission) : ""}</span><br>${say(e)}
+       · <a href="${BASE}e/${esc(e.commit)}/#card=${encodeURIComponent(id)}" title="This atlas at that memory commit (built when first opened)">that edition</a></li>`).join("")}</ul>`
+      : '<p class="muted small">No recorded change touches this card in the memory’s history.</p>')
+      + (lim ? `<p class="small muted" style="margin-bottom:.2rem">Where the history runs out:</p><ul class="small muted">${lim}</ul>` : "");
+  } catch (e) { box.innerHTML = `<span class="muted">couldn’t read the history: ${esc(e.message)}</span>`; }
+}
+
+// ------------------------------------------------------------------ neighbourhoods, legend
+function renderHoods() {
+  const el = $("hoods");
+  el.innerHTML = S.E.neighbourhoods.map((h, n) => ({ h, n })).sort((a, b) => b.h.size - a.h.size).map(({ h, n }) =>
+    `<div data-n="${n}" style="${n === S.hood && S.view === "hood" ? "font-weight:600" : ""}"><span class="sw" style="background:${h.isolated ? "#999" : HOOD_COLS[n % HOOD_COLS.length]}"></span>${esc(h.label)}<span class="n">${h.size}</span></div>`).join("");
+  el.querySelectorAll("div[data-n]").forEach(d => d.onclick = () => setView("hood", +d.dataset.n));
+}
+function legend() {
+  const el = $("legend");
+  if (S.colour === "kind") { const ks = [...new Set(S.cards.map(c => c.k))].sort();
+    el.innerHTML = ks.map(k => `<span class="sw" style="background:${KIND_COL[k] || "#777"}"></span>${esc(k)}`).join(""); }
+  else el.innerHTML = `${S.cards.length} cards · ${S.E.arcs.length} relations · ${S.E.counts.isolated} isolated (grey band) · selected: <span style="color:var(--out)">→ outgoing</span> <span style="color:var(--in)">← incoming</span>`;
+}
+
+// ------------------------------------------------------------------ editions over time
+async function renderTime() {
+  const el = $("time");
+  let eds = [];
+  try { [{ editions: eds }] = [ (await getJSON(BASE + "api/editions"))[0] ]; } catch (e) { el.innerHTML = '<span class="muted small">editions unavailable</span>'; return; }
+  eds.sort((a, b) => (b.commit_time || "").localeCompare(a.commit_time || ""));
+  const cur = editionCommit();
+  el.innerHTML = `<p class="small muted">Each edition is the whole memory at one commit, kept unchanged. Layouts start from the
+    edition before, so a card that persists stays put.</p>
+    <label class="small">Compare with <select id="cmpsel"><option value="">—</option>${eds.filter(e => e.commit !== cur).map(e =>
+      `<option value="${e.commit}" ${S.compare === e.commit ? "selected" : ""}>${esc((e.commit_time || "").slice(0, 16).replace("T", " "))} · ${e.commit.slice(0, 10)}</option>`).join("")}</select></label>
+    <div id="cmpout" class="small" style="margin-top:.4rem"></div>
+    <details style="margin-top:.4rem"><summary class="small">All editions (${eds.length})</summary><ul class="small changes">${eds.map(e =>
+      `<li><a href="${BASE}e/${e.commit}/${S.sel >= 0 ? "#card=" + encodeURIComponent(S.cards[S.sel].id) : ""}">${esc((e.commit_time || "").slice(0, 16).replace("T", " "))}</a>
+       <span class="meta">${e.commit.slice(0, 12)}</span>${e.commit === cur ? " ← this one" : ""}</li>`).join("")}</ul></details>`;
+  $("cmpsel").onchange = e => compareWith(e.target.value || null);
+  if (S.compare) compareWith(S.compare);
+}
+async function compareWith(commit) {
+  S.compare = commit; writeHash();
+  if (!commit) { S.cmp = null; $("cmpout").innerHTML = ""; draw(); return; }
+  $("cmpout").textContent = "reading that edition…";
+  try {
+    const [P] = await getJSON(BASE + "data/" + commit + ".json");
+    const before = new Map(P.cards.map(c => [c.id, c])), now = new Set(S.cards.map(c => c.id));
+    const added = new Set(S.cards.filter(c => !before.has(c.id)).map(c => c.id));
+    const gone = P.cards.filter(c => !now.has(c.id));
+    const key = (E, a) => E.cards[a[0]].id + "|" + a[2] + "|" + E.cards[a[1]].id;
+    const ra = new Set(P.arcs.map(a => key(P, a))), rb = new Set(S.E.arcs.map(a => key(S.E, a)));
+    let moved = 0; for (const c of S.cards) { const b = before.get(c.id); if (b && Math.hypot(b.x - c.x, b.y - c.y) > 0.05 * (S.bounds.x1 - S.bounds.x0)) moved++; }
+    S.cmp = { added, gone };
+    const earlier = (P.commit_time || "") < (S.E.commit_time || "");
+    $("cmpout").innerHTML = `From ${esc((earlier ? P : S.E).commit.slice(0, 10))} to ${esc((earlier ? S.E : P).commit.slice(0, 10))}:
+      <b style="color:var(--add)">${added.size}</b> cards here that aren’t there (green rings), <b style="color:var(--gone)">${gone.length}</b> there that aren’t here (red circles at their old place),
+      ${[...rb].filter(x => !ra.has(x)).length} relations added, ${[...ra].filter(x => !rb.has(x)).length} removed; ${moved} persisting cards moved noticeably.`;
+    draw();
+  } catch (e) { $("cmpout").textContent = "couldn’t read that edition: " + e.message; }
+}
+
+// ------------------------------------------------------------------ the source panel
+function renderEdit() {
+  const s = CFG.source || {};
+  $("edit").innerHTML = `<p>This page’s source is <a href="${esc(s.view_source)}" target="_blank" rel="noopener">${esc(s.page || "Atlas/app/index.html")}</a>
+    on the <b>${esc(s.branch || "atlas")}</b> branch (<a href="${esc(s.history)}" target="_blank" rel="noopener">history</a>)${s.commit ? `, served at <span class="meta">${esc(s.commit.slice(0, 12))}</span>` : ""}.
+    It holds no data, so data refreshes never undo an edit.</p>
+    <p><b>Claude Code:</b> check out <code>atlas</code>, edit, push; this URL follows within a minute.</p>
+    <p><b>ChatGPT or any Lab client:</b> <code>workspace_create(ws, base="atlas")</code> → edit <code>${esc(s.page || "Atlas/app/index.html")}</code>
+    with file_write → open <code>${esc(BASE)}preview/&lt;ws&gt;/</code> → <code>atlas_accept(ws, message)</code>.</p>
+    <p class="muted">Details: ${esc(s.readme || "Atlas/README.md")} on the same branch, or the Lab tool atlas_info.</p>`;
+}
+
+// ------------------------------------------------------------------ start
+function revLine() {
+  const E = S.E, mode = CFG.mode;
+  const when = (E.commit_time || "").slice(0, 16).replace("T", " ");
+  let s = `memory <a href="${BASE}e/${E.commit}/" title="Permalink to this edition">${E.commit.slice(0, 12)}</a> · ${esc(when)} UTC · release ${esc(E.release || "?")} · ${E.counts.cards} cards`;
+  if (mode === "edition") s += ` · <b>fixed edition</b> (<a href="${BASE}${location.hash}">latest</a>)`;
+  if (mode === "preview") s += ` · <b>preview of draft ${esc(CFG.workspace)}</b>`;
+  $("rev").innerHTML = s;
+}
+function banner(html) { const b = $("banner"); b.innerHTML = html; b.style.display = html ? "block" : "none"; }
+async function watchBuilding() {
+  if (!S.building || CFG.mode !== "latest") return;
+  banner(`The memory has moved on to <span class="meta">${esc(S.building.slice(0, 12))}</span>; its edition is being laid out (about a quarter of a minute). Showing the newest finished edition meanwhile.`);
+  for (let t = 0; t < 40; t++) {
+    await new Promise(r => setTimeout(r, 5000));
+    try { const [d] = await getJSON(BASE + "api/editions"); if (d.editions.some(e => e.commit === S.building)) {
+      banner(`The edition for the current memory is ready. <button id="reload">Refresh</button> (keeps your card and view)`);
+      $("reload").onclick = () => location.reload(); return; } } catch (e) {}
+  }
+}
+async function start() {
+  if (CFG.mode === "preview") document.body.classList.add("preview");
+  renderEdit();
+  try { index(await loadEdition()); }
+  catch (e) { $("rev").textContent = "couldn’t load the atlas: " + e.message; return; }
+  const h = readHash();
+  S.relates = h.relates; $("relates").checked = h.relates; S.all = h.all; $("alledges").checked = h.all;
+  S.colour = h.colour; $("colour").value = h.colour; S.compare = h.compare;
+  revLine(); resize(); S.cam = wholeCam(); S.mapCam = { ...S.cam };
+  legend(); renderHoods();
+  const i = h.card ? S.byId.get(h.card) : undefined;
+  if (h.card && i === undefined) toast("Card " + h.card + " isn’t in this edition");
+  S.view = "map";
+  if (i !== undefined) { S.sel = i; S.hood = S.cards[i].n; renderCard(); }
+  if (h.hood) { const n = S.E.neighbourhoods.findIndex(x => x.label === h.hood); if (n >= 0) S.hood = n; }
+  if (h.view === "hood" && S.hood >= 0) { S.view = "hood"; S.cam = hoodCam(S.hood); }
+  else if (h.view === "over") S.view = "over";
+  else if (i !== undefined) ensureVisible(i);
+  markView(); renderHoods();
+  writeHash(); draw(); renderTime(); watchBuilding();
+}
+window.addEventListener("resize", resize);
+// find a card by name
+(() => {
+  const q = $("q"), hits = $("hits"); let rows = [], k = -1;
+  const show = () => {
+    const t = q.value.trim().toLowerCase();
+    if (!t || !S.E) { hits.style.display = "none"; return; }
+    const sc = c => { const T = c.t.toLowerCase(); return T.startsWith(t) ? 0 : T.includes(t) ? 1 : c.id.toLowerCase().includes(t) ? 2 : (c.c || []).some(x => x.toLowerCase().includes(t)) ? 3 : 9; };
+    rows = S.cards.map((c, i) => [sc(c), i]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || S.cards[a[1]].t.localeCompare(S.cards[b[1]].t)).slice(0, 40).map(x => x[1]);
+    k = rows.length ? 0 : -1;
+    hits.innerHTML = rows.map((i, j) => `<div data-i="${i}" class="${j === k ? "k" : ""}">${esc(S.cards[i].t)}<br><small>${esc(S.cards[i].id)} · ${esc(S.cards[i].k)}</small></div>`).join("") || '<div class="muted">no card matches</div>';
+    hits.style.display = "block";
+    hits.querySelectorAll("div[data-i]").forEach(d => d.onmousedown = e => { e.preventDefault(); choose(+d.dataset.i); });
+  };
+  const choose = i => { hits.style.display = "none"; q.blur(); select(i); };
+  q.addEventListener("input", show); q.addEventListener("focus", show);
+  q.addEventListener("blur", () => setTimeout(() => hits.style.display = "none", 150));
+  q.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); k = Math.max(0, Math.min(rows.length - 1, k + (e.key === "ArrowDown" ? 1 : -1)));
+      hits.querySelectorAll("div[data-i]").forEach((d, j) => d.classList.toggle("k", j === k)); }
+    else if (e.key === "Enter" && k >= 0) choose(rows[k]);
+    else if (e.key === "Escape") { hits.style.display = "none"; q.blur(); }
+  });
+})();
+start();
+</script>
+</body>
+</html>
