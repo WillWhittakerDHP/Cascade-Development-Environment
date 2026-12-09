@@ -4,7 +4,8 @@
     python3 scripts/structure_page.py RESULT.json [--route ROUTE.json] [--out PAGE.html]
 
 RESULT.json is the JSON research_between or research_partners returned (schema cascade.structure/1), unchanged. The
-page embeds it byte for byte and offers it back as a download, so a reader can check that the page shows that result
+page embeds the file's original bytes (base64, so no character in a note can disturb the page), parses its display
+from them, and offers exactly those bytes back as a download, so a reader can check that the page shows that result
 and nothing else. Standard library only; the page needs no network.
 
 ROUTE.json is optional and is the teacher's (or anyone's) reading of the result: where to begin, which witnesses to
@@ -23,6 +24,7 @@ It cites the result; it never changes it:
 Every card and witness the route names must exist in the result; the script refuses a route that cites anything else.
 """
 import argparse
+import base64
 import html
 import json
 import sys
@@ -60,19 +62,23 @@ def main():
     ap.add_argument("--route")
     ap.add_argument("--out")
     a = ap.parse_args()
-    raw = open(a.result, encoding="utf-8").read()
+    data = open(a.result, "rb").read()
+    raw = data.decode("utf-8")
     res = json.loads(raw)
     if isinstance(res, dict) and "result" in res and "schema" not in res:   # an MCP envelope {"ok":…, "result":…}
         sys.exit("pass the result object itself (the value of 'result'), unchanged")
     if res.get("schema") != SCHEMA:
         sys.exit(f"not a {SCHEMA} result (schema={res.get('schema')!r})")
+    if res.get("mode") not in ("between", "partners"):
+        sys.exit(f"mode {res.get('mode')!r}: this page draws research_between and research_partners results; "
+                 "research_view returns unlinked and outrun as Markdown alongside their JSON")
     route = json.load(open(a.route, encoding="utf-8")) if a.route else None
     if route:
         errs = check_route(res, route)
         if errs:
             sys.exit("route refused:\n  " + "\n  ".join(errs))
     safe = lambda s: s.replace("</", "<\\/")  # noqa: E731
-    page = (TEMPLATE.replace("__RESULT__", safe(raw)).replace("__ROUTE__", safe(json.dumps(route) if route else "null"))
+    page = (TEMPLATE.replace("__RESULT_B64__", base64.b64encode(data).decode("ascii")).replace("__ROUTE__", safe(json.dumps(route) if route else "null"))
             .replace("__TITLE__", html.escape((route or {}).get("title") or
                                               ("How " + str(res["query"].get("a")) + " connects to " + str(res["query"].get("b"))
                                                if res["mode"] == "between" else "Beside " + str(res["query"].get("seed"))))))
@@ -107,13 +113,13 @@ h2{font-size:15px;margin:6px 0}h3{font-size:12px;margin:14px 0 4px;color:var(--m
 <p class="note">Colour: <span class="A">■ first subject / seed</span> <span class="B">■ second subject / partner</span> <span class="M">■ connecting card</span> · dashed = <span class="v">relates</span> · click a card or a witness.
 <a id="dl" download="structure-result.json">The result this page shows (unchanged JSON)</a></p></section>
 <aside id="side"></aside></main>
-<script id="result" type="application/json">__RESULT__</script>
+<script id="result-b64" type="text/plain">__RESULT_B64__</script>
 <script id="route" type="application/json">__ROUTE__</script>
 <script>
-const RAW=document.getElementById("result").textContent, R=JSON.parse(RAW), ROUTE=JSON.parse(document.getElementById("route").textContent);
+const BYTES=Uint8Array.from(atob(document.getElementById("result-b64").textContent.trim()),c=>c.charCodeAt(0)),RAW=new TextDecoder("utf-8").decode(BYTES), R=JSON.parse(RAW), ROUTE=JSON.parse(document.getElementById("route").textContent);
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const short=(t,n=48)=>t&&t.length>n?t.slice(0,n-1)+"…":(t||""), T=id=>(R.cards[id]||{}).title||id;
-$("#dl").href=URL.createObjectURL(new Blob([RAW],{type:"application/json"}));
+$("#dl").href=URL.createObjectURL(new Blob([BYTES],{type:"application/json"}));
 $("#h1").textContent=document.title;
 $("#meta").innerHTML=`${esc(R.mode)} · memory head <code>${esc(String(R.head).slice(0,12))}</code> · release ${esc(R.active_release)} · schema ${esc(R.schema)} · reproduce: <code>${esc(R.mode==="between"?"research_between":"research_partners")}(${esc(JSON.stringify(Object.assign({},R.query)))})</code>`;
 let view="all";

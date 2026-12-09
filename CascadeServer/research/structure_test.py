@@ -133,6 +133,71 @@ for bad in ("zzz", "0" * 40):
     except m.Bad:
         ok(True, f"refuses at={bad[:6]}")
 
+
+# the handoff's witness case: two 2-step paths and one 3-step path through the same first interior card
+write({"a": {"relations": [rel("supports", "w")]}, "w": {"relations": [rel("supports", "b1"), rel("supports", "b2"), rel("supports", "x")]},
+       "x": {"relations": [rel("supports", "b3")]}, "b1": {}, "b2": {}, "b3": {}})
+r = m.between({"a": "a", "b": ["b1", "b2", "b3"]})
+w = r["views"]["all"]["witnesses"]["paths"]
+ok({x["length"] for x in w} == {2, 3} and r["views"]["all"]["counts"]["by_length"] == {"1": 0, "2": 2, "3": 1},
+   "one witness reserved for each nonempty length before the diversity limit", [x["path"] for x in w])
+
+# release pinning: same memory commit, different active release → same JSON when the query's release is repeated
+write({"a": {"relations": [rel("supports", "b")]}, "b": {}})
+r1 = m.between({"a": "a", "b": "b"})
+vj.write_text(json.dumps({"cascade": {"active_release": "1.0.2", "releases": {"1.0.1": {"source": "1.0.1"}, "1.0.2": {"source": "1.0.2"}}}}))
+r2 = m.between({"a": "a", "b": "b", "at": r1["query"]["at"]})
+r3 = m.between(r1["query"])
+ok(r2["cards"]["a"]["version_flag"] != r1["cards"]["a"]["version_flag"], "the active release changes a card's flag", r2["cards"]["a"])
+ok(json.dumps(r3, sort_keys=True) == json.dumps(r1, sort_keys=True), "repeating the recorded query (at + release) reproduces the JSON")
+try:
+    m.between({"a": "a", "b": "b", "release": "9.9.9"}); ok(False, "refuses an unregistered release")
+except m.Bad:
+    ok(True, "refuses an unregistered release")
+vj.write_text(json.dumps({"cascade": {"active_release": "1.0.1", "releases": {"1.0.1": {"source": "1.0.1"}}}}))
+
+# discovery views: unlinked and outrun
+GH = "https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/"
+write({"iso": {"title": "Preservation of directness under changes of grain", "concepts": ["directness", "grain"],
+               "origin": "earlier register 698ba9569117: RESEARCH/records/R-x.md",
+               "body": "A question.\n\n- Gen 9 recovery " + "c" * 40 + ", RESEARCH/gen9/G9R-C-09.md\nSee `Org.Coarsening.ans_coarsen`.",
+               "lean": ["Org.Own.lemma"]},
+       "coarse": {"title": "Coarsening of presentations preserves old-grain route questions", "concepts": ["coarsening", "grain"],
+                  "lean": ["Org.Coarsening.ans_coarsen", "Org.Own.lemma"]},
+       "acct": {"title": "An account", "body": "Claim.\n\n## Closure\n\nText.\n\n## Zoom\n\nMore."},
+       "r1": {"relations": [rel("refines", "acct", part="Closure", note="sharper closure")]},
+       "r2": {"relations": [rel("refines", "acct", part="Nowhere")]},
+       "r3": {"relations": [rel("refines", "acct")]}})
+u = m.discover({"name": "unlinked"})
+ok(u["mode"] == "unlinked" and [e["card"] for e in u["entries"]] == ["coarse", "iso"], "unlinked lists cards with no relation",
+   [e["card"] for e in u["entries"]])
+d = m.discover({"name": "unlinked", "id": "iso"})["entries"][0]
+ok(any(x["commit"] == "c" * 40 and "source_read(" in x.get("read_with", "") for x in d["origin_sources"]),
+   "the reachable origin comes with the call that reads it", d["origin_sources"])
+ok(any(x["decl"] == "Org.Own.lemma" and x["also_cited_by"] == ["coarse"] for x in d["declarations"]) and
+   any(x["decl"] == "Org.Coarsening.ans_coarsen" and x["cited_by"] == ["coarse"] for x in d["declarations"]),
+   "exact declaration citations shared with other cards, cited or named", d["declarations"])
+ok(d["text_leads"] and d["text_leads"][0]["card"] == "coarse", "text leads ranked as research_on ranks", d["text_leads"])
+ok(all("dossier" in e and "text_leads" not in e for e in u["entries"]), "the list points to each card's dossier")
+ok("subsequent_links" in d and "history_limits" in d, "a single-card dossier reads links gained or lost from Git")
+write({**{k: v for k, v in {}.items()}, "iso": {"title": "Preservation of directness", "relations": [rel("relates", "coarse", note="later lead")]},
+       "coarse": {"title": "Coarsening"}})
+d2 = m.discover({"name": "unlinked", "id": "iso"})["entries"][0]
+ok(any(e["event"] == "relation added" and e["target"] == "coarse" for e in d2["subsequent_links"]), "a link gained after creation is shown",
+   d2["subsequent_links"])
+write({"acct": {"title": "An account", "body": "Claim.\n\n## Closure\n\nText.\n\n## Zoom\n\nMore."},
+       "r1": {"relations": [rel("refines", "acct", part="Closure", note="sharper closure")]},
+       "r2": {"relations": [rel("refines", "acct", part="Nowhere")]},
+       "r3": {"relations": [rel("refines", "acct")]}, "lone": {}})
+o = m.discover({"name": "outrun"})
+e = o["entries"][0] if o["entries"] else {}
+ok(e.get("account") == "acct" and len(e["refiners"]) == 3, "outrun lists an account refined by several later cards", o["entries"])
+ok(e.get("by_section", {}).get("Closure") == ["r1"] and any(r["part"] == "Nowhere" and r["section_found"] is False for r in e["refiners"]),
+   "refiners are grouped by section, and a missing section is flagged", e.get("by_section"))
+ok(m.discover({"name": "outrun", "min_refiners": 4})["entries"] == [], "min_refiners bounds the list")
+md = m._discover_view({"name": "outrun"})["markdown"]
+ok("refines § Closure" in md and "no such section now" in md, "the view's Markdown reads the same evidence")
+
 snap = os.environ.get("STRUCT_SNAPSHOT")
 if snap:
     s = json.load(open(snap))

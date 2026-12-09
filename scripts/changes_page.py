@@ -3,13 +3,14 @@
 
     python3 scripts/changes_page.py RESULT.json [--out PAGE.html] [--max-panels 8]
 
-RESULT.json is the JSON research_changes returned (schema cascade.changes/1), unchanged; the page embeds it and
-offers it back. The page replays the recorded events over the result's starting state. Consecutive commits under one
+RESULT.json is the JSON research_changes returned (schema cascade.changes/1), unchanged; the page embeds its original
+bytes (base64), parses its display from them and offers exactly those bytes back. The page replays the recorded events over the result's starting state. Consecutive commits under one
 commission form a stage, and each panel shows the area after a stage, on one fixed layout, with what that stage
 added, removed or re-qualified marked. Commits made outside the service are marked as unattributed. The result's
 history_limits are shown first: where the record of change runs out. Standard library only; no network.
 """
 import argparse
+import base64
 import html
 import json
 import sys
@@ -23,12 +24,13 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--max-panels", type=int, default=8)
     a = ap.parse_args()
-    raw = open(a.result, encoding="utf-8").read()
+    data = open(a.result, "rb").read()
+    raw = data.decode("utf-8")
     res = json.loads(raw)
     if res.get("schema") != SCHEMA:
         sys.exit(f"not a {SCHEMA} result (schema={res.get('schema')!r})")
     title = "How " + json.dumps(res["query"]["focus"]) + " changed"
-    page = (TEMPLATE.replace("__RESULT__", raw.replace("</", "<\\/")).replace("__TITLE__", html.escape(title))
+    page = (TEMPLATE.replace("__RESULT_B64__", base64.b64encode(data).decode("ascii")).replace("__TITLE__", html.escape(title))
             .replace("__MAXP__", str(max(1, a.max_panels))))
     out = a.out or a.result.rsplit(".", 1)[0] + ".html"
     open(out, "w", encoding="utf-8").write(page)
@@ -52,11 +54,11 @@ main{padding:10px 18px}.limits{border:1px solid var(--rem);border-radius:6px;bac
 <header><h1>__TITLE__</h1><div class="meta" id="meta"></div></header>
 <main><div class="limits" id="limits"></div><div class="panels" id="panels"></div>
 <p class="note">Green = relation added in that stage, amber = re-qualified (its note, section or preservation changed), dashed red = removed; ring = card created in that stage; grey card = outside the focus. <a id="dl" download="changes-result.json">The result this page shows (unchanged JSON)</a></p></main>
-<script id="result" type="application/json">__RESULT__</script>
+<script id="result-b64" type="text/plain">__RESULT_B64__</script>
 <script>
-const RAW=document.getElementById("result").textContent,R=JSON.parse(RAW),MAXP=__MAXP__;
+const BYTES=Uint8Array.from(atob(document.getElementById("result-b64").textContent.trim()),c=>c.charCodeAt(0)),RAW=new TextDecoder("utf-8").decode(BYTES),R=JSON.parse(RAW),MAXP=__MAXP__;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),short=(t,n)=>t&&t.length>n?t.slice(0,n-1)+"…":(t||"");
-document.getElementById("dl").href=URL.createObjectURL(new Blob([RAW],{type:"application/json"}));
+document.getElementById("dl").href=URL.createObjectURL(new Blob([BYTES],{type:"application/json"}));
 const T=id=>(R.cards[id]||{}).title||(R.start.cards[id]||{}).title||id;
 document.getElementById("meta").innerHTML=`focus ${esc(R.focus.members.length)} cards${R.focus.predecessors.length?` + ${R.focus.predecessors.length} predecessors`:""}${R.focus.neighbours.length?` + ${R.focus.neighbours.length} neighbours`:""} · ${R.range.commits_read} commits read${R.range.truncated?" (truncated)":""} · until <code>${esc(R.head.slice(0,12))}</code> · reproduce: <code>research_changes(${esc(JSON.stringify(R.query))})</code>`;
 document.getElementById("limits").innerHTML=`<b>Where the record of change runs out</b>`+(R.history_limits.length?"<ul>"+R.history_limits.map(l=>`<li class="note"><b>${esc(l.where)}</b>${l.record?": "+esc(short(T(l.record),70)):""}${l.commits?": "+l.commits.length+" commit(s)":""} — ${esc(l.reading)}</li>`).join("")+"</ul>":`<p class="note">Nothing: every event in range is attributed.</p>`);

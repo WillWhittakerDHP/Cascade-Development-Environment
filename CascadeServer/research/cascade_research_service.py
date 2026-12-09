@@ -3093,6 +3093,16 @@ def load_at(rev):
     return recs, c
 
 
+def _release(b):
+    """The release whose vocabulary flags are computed against: b["release"] if given (must be registered),
+    else the active one. Recorded in every result's query, so repeating the query reproduces the flags."""
+    active, releases = versions()
+    rel = b.get("release") or active
+    if rel != active and rel not in releases:
+        raise Bad(f"release: {rel!r} is not a registered release ({', '.join(releases) or 'none'})")
+    return rel
+
+
 def _struct_recs(b, recs):
     if recs is not None:
         return recs, head()
@@ -3245,18 +3255,27 @@ def _between_view(g, v, A, B, shared, max_len, limits):
     direct = [p for p in paths if len(p) == 2][: limits["direct"]]
     two = sorted((p for p in paths if len(p) == 3), key=lambda p: (rank_mid.get(p[1], 10 ** 6), p))
     three = sorted((p for p in paths if len(p) == 4), key=lambda p: (max(deg[p[1]], deg[p[2]]), p))
-    q3 = limits["paths"] if not direct and not two else max(3, limits["paths"] // 3)
+    # reserve one witness of each nonempty length first (the best of each), then fill under the diversity limit
     use, wit = {}, []
+    for pool in (two, three):
+        if pool and len(wit) < limits["paths"]:
+            wit.append(pool[0])
+            for x in pool[0][1:-1]:
+                use[x] = use.get(x, 0) + 1
+    q3 = limits["paths"] if not direct and not two else max(3, limits["paths"] // 3)
     for pool, cap in ((two, limits["paths"] - min(q3, len(three))), (three, q3)):
-        n = 0
+        n = sum(1 for p in wit if len(p) == len(pool[0])) if pool else 0
         for p in pool:
-            if n >= cap:
+            if n >= cap or len(wit) >= limits["paths"]:
                 break
+            if p in wit:
+                continue
             if all(use.get(x, 0) < 2 for x in p[1:-1]):
                 wit.append(p)
                 n += 1
                 for x in p[1:-1]:
                     use[x] = use.get(x, 0) + 1
+    wit.sort(key=lambda p: (len(p), (rank_mid.get(p[1], 10 ** 6) if len(p) == 3 else 0), p))
     sigs = {}
     for p in paths:
         s = " → ".join("/".join(sorted({g["arcs"][i]["verb"] for i in st})) for st in _steps(g, v, p))
@@ -3362,7 +3381,7 @@ def between(b, recs=None):
     what remains without it; for every relation and again without `relates`."""
     recs, at = _struct_recs(b, recs)
     g = _struct_graph(recs)
-    active = versions()[0]
+    active = _release(b)
     max_len = b.get("max_len", 3)
     if max_len not in (1, 2, 3):
         raise Bad("max_len: 1, 2 or 3")
@@ -3386,12 +3405,13 @@ def between(b, recs=None):
     cards, arcs, ren = _struct_pack(recs, g, ids, extra, active)
     return {
         "schema": STRUCT_SCHEMA, "mode": "between", "head": at, "active_release": active,
-        "query": {"a": b.get("a"), "b": b.get("b"), "max_len": max_len, **lim, "at": at},
+        "query": {"a": b.get("a"), "b": b.get("b"), "max_len": max_len, **lim, "at": at, "release": active},
         "subjects": {"a": {"members": sorted(A2), "resolved": how_a}, "b": {"members": sorted(B2), "resolved": how_b},
                      "both": {"members": sorted(shared),
                               "meaning": "cards in both subjects: listed here, never endpoints, path interiors or middle evidence"}},
         "views": _renumber(views, ren), "cards": cards, "arcs": arcs,
-        "reading": ("Steps index into arcs. A middle is a card adjacent to both subjects; specificity divides its "
+        "reading": ("Repeating `query` (it records the memory commit `at` and the `release` flags were read against) "
+                    "reproduces this JSON exactly. Steps index into arcs. A middle is a card adjacent to both subjects; specificity divides its "
                     "contacts with a and b by what its degree alone would give, and orders reading only (not a "
                     "probability). disjoint_witnesses_greedy is a lower bound. The specific view omits `relates`: what "
                     "survives there rests on typed relations. Cards are current at head; a subject naming a retired "
@@ -3404,7 +3424,7 @@ def partners(b, recs=None):
     the relations on each side and each shared card's shape (co-cited, co-citing or mixed)."""
     recs, at = _struct_recs(b, recs)
     g = _struct_graph(recs)
-    active = versions()[0]
+    active = _release(b)
     lim = _limits(b, partners=10, min_shared=2)
     S, how = _subject(b.get("seed"), recs, g)
     views = {v: _partners_view(g, v, S, lim) for v in STRUCT_VIEWS}
@@ -3418,10 +3438,11 @@ def partners(b, recs=None):
     cards, arcs, ren = _struct_pack(recs, g, ids, extra, active)
     return {
         "schema": STRUCT_SCHEMA, "mode": "partners", "head": at, "active_release": active,
-        "query": {"seed": b.get("seed"), **lim, "at": at},
+        "query": {"seed": b.get("seed"), **lim, "at": at, "release": active},
         "subjects": {"seed": {"members": sorted(S), "resolved": how}},
         "views": _renumber(views, ren), "cards": cards, "arcs": arcs,
-        "reading": ("A partner is a current card with no relation to the seed that shares at least min_shared "
+        "reading": ("Repeating `query` (memory commit `at`, `release`) reproduces this JSON exactly. "
+                    "A partner is a current card with no relation to the seed that shares at least min_shared "
                     "neighbours with it; score sums 1/log2(1+degree) over the shared cards, so specific neighbours "
                     "count more than hubs. Shape: co-cited = the shared card points at both; co-citing = both point at "
                     "it. Several shared cards from one commission are reading leads, not independent confirmations: "
@@ -3561,8 +3582,12 @@ def changes(b):
                "attributed": attributed, **({} if attributed else {"subject": subject})}
         for st, path in files:
             rid = Path(path).stem
-            old = _parse_or_none(blobs.get(f"{parent}:{path}") if parent and st != "A" else None, path)
-            new = _parse_or_none(blobs.get(f"{sha}:{path}") if st != "D" else None, path)
+            ot = blobs.get(f"{parent}:{path}") if parent and st != "A" else None
+            nt = blobs.get(f"{sha}:{path}") if st != "D" else None
+            if rid not in focus and not any(f in (ot or "") or f in (nt or "") for f in focus):
+                continue
+            old = _parse_or_none(ot, path)
+            new = _parse_or_none(nt, path)
             ofm, obody = old if old else ({}, "")
             nfm, nbody = new if new else ({}, "")
             orels = {k[:2]: k[2] for k in map(_rel_key, ofm.get("relations") or []) if k}
@@ -3666,6 +3691,197 @@ def changes(b):
                         "service. history_limits says where the record runs out.")}
 
 
+# ----------------------------------------------------------------------------------------------- discovery
+# Two views for cards structural search can't reach by neighbours. `unlinked`: current cards with no relation at all,
+# each with a mechanically assembled dossier: its reachable origin (the historical sources its record names, with
+# the call that reads them), links it gained or lost after creation (from Git), exact declaration citations it
+# shares with other cards, and text leads ranked as research_on ranks them. `outrun`: accounts several later cards
+# refine, with which section each refiner takes up and whether it came after the account's last revision in place,
+# so the archivist can judge whether the account's wording still holds. Both are evidence; neither judges.
+GH_LINK_RE = re.compile(r"https://github\.com/WillWhittakerDHP/([\w.-]+)/(?:blob|tree)/([0-9a-f]{7,40})/([^\s)>\]#]+)")
+SRC_LINE_RE = re.compile(r"\b([0-9a-f]{40})\b,?\s+([\w./-]+\.(?:md|lean|json|yaml))")
+QUALIFIED_RE = re.compile(r"`([A-Z][\w']*(?:\.[\w'₀-₉]+)+)`")
+
+
+def _origin_sources(fm, body):
+    """Historical sources a record names, with how to read each."""
+    out, seen = [], set()
+    text = str(fm.get("origin", "")) + "\n" + body
+    for repo, commit, path in GH_LINK_RE.findall(text):
+        key = (commit, path)
+        if key in seen:
+            continue
+        seen.add(key)
+        item = {"repository": repo, "commit": commit, "path": path,
+                "url": f"https://github.com/WillWhittakerDHP/{repo}/blob/{commit}/{path}"}
+        if repo.lower() == "cascade-development-environment":
+            item["read_with"] = (f'source_read(path="{path}", source="exp:{commit}")' if len(commit) == 40 else
+                                 "the link (the record abbreviates the commit; source_read needs the full one)")
+        out.append(item)
+    for commit, path in SRC_LINE_RE.findall(text):
+        if (commit, path) in seen:
+            continue
+        seen.add((commit, path))
+        out.append({"repository": "Cascade-Development-Environment", "commit": commit, "path": path,
+                    "url": f"https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/{commit}/{path}",
+                    "read_with": f'source_read(path="{path}", source="exp:{commit}")'})
+    return out
+
+
+def _decl_overlap(rid, recs, g):
+    fm, body = recs[rid]["fm"], recs[rid]["body"]
+    own = sorted(_cited(fm))
+    named = sorted(set(QUALIFIED_RE.findall(body)) - set(own))
+    if "cited_by" not in g:
+        g["cited_by"] = {}
+        for o in sorted(g["cur"]):
+            for d in _cited(recs[o]["fm"]):
+                g["cited_by"].setdefault(d, []).append(o)
+    cited_by = {d: [o for o in v if o != rid] for d, v in g["cited_by"].items()}
+    return ([{"decl": d, "how": "cited by this card", "also_cited_by": sorted(cited_by.get(d, []))} for d in own] +
+            [{"decl": d, "how": "named in this card's text", "cited_by": sorted(cited_by.get(d, []))}
+             for d in named if cited_by.get(d)])
+
+
+def _text_leads(rid, recs, g, n=8):
+    fm, body = recs[rid]["fm"], recs[rid]["body"]
+    q = " ".join([title_of(body)] + [str(c) for c in fm.get("concepts") or []])
+    rows = [(sc, r) for sc, r in rank(q, recs) if r in g["cur"] and r != rid][:n]
+    return [{"card": r, "score": round(sc, 2)} for sc, r in rows]
+
+
+def _dossier(rid, recs, g, full):
+    fm, body = recs[rid]["fm"], recs[rid]["body"]
+    d = {"card": rid, "degree": {v: len(g["nb"][v][rid]) for v in STRUCT_VIEWS},
+         "origin": str(fm.get("origin", "")), "author": str(fm.get("author", "")),
+         "origin_sources": _origin_sources(fm, body), "declarations": _decl_overlap(rid, recs, g),
+         **({"text_leads": _text_leads(rid, recs, g, 8)} if full else
+            {"dossier": f'research_view(name="unlinked", id="{rid}") adds text leads and links gained or lost'})}
+    if full:
+        ch = changes({"focus": rid})
+        born = next((e["commit"] for e in ch["events"] if e["event"] == "created" and e.get("record") == rid), None)
+        d["subsequent_links"] = [e for e in ch["events"] if e["event"].startswith("relation") and e["commit"] != born
+                                 and rid in (e.get("source"), e.get("target"))]
+        d["history_limits"] = [x for x in ch["history_limits"] if x.get("record") in (None, rid)]
+    return d
+
+
+def _last_revised(rid, recs, at):
+    out = git("log", "-1", "--format=%H%x1f%aI", at, "--", recs[rid]["file"], check=False).stdout.strip().split("\x1f")
+    return {"commit": out[0], "at": out[1]} if len(out) == 2 else None
+
+
+def _outrun_entry(rid, recs, g, created, at):
+    body = recs[rid]["body"]
+    last = _last_revised(rid, recs, at)
+    heads_ = [h for h, _a, _b in sections_of(body)]
+    refiners = []
+    for i in g["inc"]["specific"][rid]:
+        a = g["arcs"][i]
+        if a["verb"] != "refines" or a["target"] != rid:
+            continue
+        c = created.get(a["source"])
+        part = a.get("part")
+        refiners.append({"card": a["source"], "created": c, "part": part, "note": a.get("note"),
+                         "section_found": (part in heads_) if part else None,
+                         "after_last_revision": bool(c and last and _ts(c) > _ts(last["at"]))})
+    refiners.sort(key=lambda x: (x["created"] or "", x["card"]))
+    by_section = {}
+    for r in refiners:
+        by_section.setdefault(r["part"] or "(whole account, or unspecified)", []).append(r["card"])
+    return {"account": rid, "created": created.get(rid), "last_revised": last, "sections": heads_,
+            "refiners": refiners, "by_section": by_section,
+            "refiners_after_last_revision": sum(r["after_last_revision"] for r in refiners)}
+
+
+def discover(b, recs=None):
+    """unlinked or outrun, as a list or (with id) for one card."""
+    name = b.get("name")
+    recs, at = _struct_recs(b, recs)
+    g = _struct_graph(recs)
+    active = _release(b)
+    one = b.get("id")
+    if one is not None and one not in g["cur"]:
+        raise Bad(f"id: {one!r} is not a current card at this memory commit")
+    if name == "unlinked":
+        ids = [one] if one else sorted(r for r in g["cur"] if not g["nb"]["all"][r])
+        entries = [_dossier(r, recs, g, full=bool(one)) for r in ids]
+        counts = {"unlinked": sum(1 for r in g["cur"] if not g["nb"]["all"][r]), "current": len(g["cur"])}
+    elif name == "outrun":
+        created = _created(recs)
+        mn = b.get("min_refiners", 2)
+        if not isinstance(mn, int) or isinstance(mn, bool) or not 1 <= mn <= 50:
+            raise Bad("min_refiners: an integer from 1 to 50")
+        cand = [one] if one else sorted(r for r in g["cur"] if sum(
+            1 for i in g["inc"]["specific"][r] if g["arcs"][i]["verb"] == "refines" and g["arcs"][i]["target"] == r) >= mn)
+        entries = [_outrun_entry(r, recs, g, created, at) for r in cand]
+        entries.sort(key=lambda e: (-e["refiners_after_last_revision"], -len(e["refiners"]), e["account"]))
+        counts = {"accounts": len(entries), "min_refiners": mn}
+    else:
+        raise Bad("name: unlinked or outrun")
+    ids = set()
+    for e in entries:
+        ids |= {e.get("card") or e.get("account")}
+        ids |= {x["card"] for x in e.get("text_leads", [])} | {x["card"] for x in e.get("refiners", [])}
+        for dd in e.get("declarations", []):
+            ids |= set(dd.get("also_cited_by") or dd.get("cited_by") or [])
+        for ev in e.get("subsequent_links", []):
+            ids |= {x for x in (ev.get("source"), ev.get("target")) if x in g["cur"]}
+    cards, arcs, _ren = _struct_pack(recs, g, ids, set(), active)
+    return {"schema": STRUCT_SCHEMA, "mode": name, "head": at, "active_release": active,
+            "query": {"name": name, "id": one, **({"min_refiners": b.get("min_refiners", 2)} if name == "outrun" else {}),
+                      "at": at, "release": active},
+            "counts": counts, "entries": entries, "cards": cards, "arcs": arcs,
+            "reading": ("Evidence for the archivist, not a judgment. unlinked: origin_sources are the historical "
+                        "sources the record names, with the call that reads each; subsequent_links (single-card "
+                        "dossier) are relations gained or lost after creation, read from Git; declarations are exact "
+                        "citations shared with other cards; text_leads are ranked as research_on ranks them. outrun: "
+                        "each refiner with the section (part) it takes up and whether it came after the account's last "
+                        "revision in place. Repeating `query` reproduces this JSON exactly.")}
+
+
+def _discover_view(b):
+    res = discover(b)
+    return {"name": b.get("name"), "markdown": discover_markdown(res), "result": res}
+
+
+def discover_markdown(res):
+    C = res["cards"]
+    t = lambda r: C.get(r, {}).get("title") or r  # noqa: E731
+    out = [f"# {res['mode']}\n", f"Memory `{res['head'][:12]}` · release {res['active_release']} · {res['counts']}\n"]
+    for e in res["entries"]:
+        if res["mode"] == "unlinked":
+            out.append(f"## {t(e['card'])}\n`{e['card']}` · degree {e['degree']['all']}\n")
+            out.append(f"- origin: {e['origin'][:300] or '—'}")
+            for s_ in e["origin_sources"]:
+                out.append(f"  - source: {s_['url']}" + (f" — read with `{s_['read_with']}`" if s_.get("read_with") else ""))
+            for dd in e["declarations"]:
+                who = dd.get("also_cited_by") or dd.get("cited_by") or []
+                out.append(f"- `{dd['decl']}` ({dd['how']}): " + (", ".join(f"{t(x)} `{x}`" for x in who) or "no other card"))
+            if "text_leads" in e:
+                out.append("- text leads: " + ("; ".join(f"{t(x['card'])} `{x['card']}` ({x['score']})" for x in e["text_leads"]) or "none"))
+            else:
+                out.append(f"- full dossier: `{e['dossier']}`")
+            for ev in e.get("subsequent_links", []):
+                out.append(f"- {ev['at']} {ev['event']}: {t(ev['source'])} {ev['verb']} {t(ev['target'])} "
+                           f"({ev.get('commission') or ('informal' if ev['attributed'] else 'unattributed')})")
+            for x in e.get("history_limits", []):
+                out.append(f"- history limit: {x['where']} — {x['reading']}")
+            out.append("")
+        else:
+            lr = e["last_revised"] or {}
+            out.append(f"## {t(e['account'])}\n`{e['account']}` · {len(e['refiners'])} refiners, "
+                       f"{e['refiners_after_last_revision']} after its last revision ({lr.get('at', '?')})\n")
+            for r in e["refiners"]:
+                out.append(f"- {r['created'] or '?'} {t(r['card'])} `{r['card']}` refines "
+                           f"{('§ ' + r['part']) if r['part'] else 'the account'}"
+                           f"{' (no such section now)' if r['section_found'] is False else ''}"
+                           f"{' — after last revision' if r['after_last_revision'] else ''}"
+                           f"{(' — “' + r['note'][:200] + '”') if r['note'] else ''}")
+            out.append("")
+    return "\n".join(out)
+
+
 # ----------------------------------------------------------------------------------------------- server
 
 class Handler(BaseHTTPRequestHandler):
@@ -3713,9 +3929,10 @@ class Handler(BaseHTTPRequestHandler):
             "/on": lambda: on(b.get("concept"), limit=b.get("limit"), depth=b.get("depth") or "orient",
                               offset=b.get("offset") or 0, budget=b.get("budget")),
             "/history": lambda: history(b.get("id", ""), depth=b.get("depth", 2)),
-            "/view": lambda: {"name": b.get("name"), "markdown": view(b.get("name"), book=b.get("book"),
+            "/view": lambda: (_discover_view(b) if b.get("name") in ("unlinked", "outrun") else
+                              {"name": b.get("name"), "markdown": view(b.get("name"), book=b.get("book"),
                                                                        author=b.get("author"), concept=b.get("concept"),
-                                                                       record=b.get("id"))},
+                                                                       record=b.get("id"))}),
             "/validate": lambda: validate(b), "/create": lambda: create(b), "/batch": lambda: create_batch(b), "/relate": lambda: relate(b),
             "/maintain": lambda: maintain(b), "/settle": lambda: settle(b), "/review": lambda: review(b),
             "/sync": lambda: remote_sync(push=b.get("push", True)), "/status": status, "/schema": schema,
