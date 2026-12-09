@@ -3,8 +3,9 @@
 
   PreCompact      write a "stopped" marker for this agent (lead: session_id; specialist: session_id + agent_id),
                   file the transcript to the lab under the commission, and (lead only) stop the commission there.
-  SessionStart    matcher compact: inject the stop notice. matcher startup: list the commission's handoff and unread
-                  returns (and the predecessor's), and name the phase skill from the commission number's letter.
+  SessionStart    matcher compact: inject the stop notice. matcher startup: name the phase skill from the commission
+                  number's letter and list unread returns (and the predecessor's). Phase A and B keep their
+                  mathematics in the cards: no handoff is written or pointed to, and no lead report is filed.
   PreToolUse      while this agent's marker exists, refuse everything except what is needed to stop properly.
 
 Acts ONLY in a commission session: $CASCADE_COMMISSION, or a line "Commission: B3-A14" in the session's first user
@@ -26,12 +27,12 @@ CID = re.compile(r"\b(?:B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3}|[AB]\d{3})\b")      #
 CID_LINE = re.compile(r"(?im)^[\s>*#_`-]*commission(?:\s+(?:id|number|no\.?))?[\s*_`]*[:\-\u2014][\s*_`]*(B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3}|[AB]\d{3})\b")
 STATE = Path(os.environ.get("CASCADE_HOME") or Path.home() / ".cascade")
 STOPPED = STATE / "stopped"
-# What a stopped agent may still do: read, read the commission, post the handoff, file returns, wait for running
-# specialists, and tell Will.
+# What a stopped agent may still do: read, read the commission, file returns (a specialist's own; a lead files those of
+# specialists still running), post the handoff (not in Phase A or B), wait for running specialists, and tell Will.
 ALLOW_EXACT = {"Read", "Grep", "Glob", "LS", "NotebookRead", "TaskGet", "TaskList", "TaskOutput", "BashOutput", "ToolSearch",
                "SendUserMessage", "PushNotification"}
-ALLOW_SUFFIX = ("__commission_status", "__handoff_post", "__return_file", "__return_mark", "__file_read",
-                "__file_list", "__lab_status")
+ALLOW_SUFFIX = ("__commission_status", "__return_file", "__return_mark", "__file_read", "__file_list", "__lab_status")
+HANDOFF = "__handoff_post"                 # allowed after a stop only outside Phase A and B
 # The one exception to "dispatch nothing" (Owner, 7 Dec 2026): a stopped LEAD may issue and dispatch one archivist
 # for preservation. Specialists may not.
 ARCHIVIST = "cascade-archivist"
@@ -62,6 +63,21 @@ def first_user_text(transcript_path):
     except OSError:
         pass
     return ""
+
+
+def phase(cid):
+    """A, B, E (engineering) or None (recovery RR-…), from the number: A001/B001, B3-A14, CE-01, RR-13."""
+    if re.fullmatch(r"[AB]\d{3}", cid):
+        return cid[0]
+    m = re.fullmatch(r"B\d{1,2}-([AB])\d{2,3}", cid)
+    if m:
+        return m.group(1)
+    return "E" if cid.startswith("CE-") else None
+
+
+def cards_only(cid):
+    """Phase A and B mathematical commissions: the mathematics lives in the cards; no lead handoff or lead report."""
+    return phase(cid) in ("A", "B")
 
 
 def canonical(cid):
@@ -165,6 +181,19 @@ lead's session). Work from here only to stop properly:
 3. Tell Will the commission stopped and where the handoff is. Then end.
 Every other tool is refused until a NEW session starts (resuming this one does not clear the stop).{extra}"""
 
+# Phase A and B (Owner, 9 Dec 2026): the mathematics is in the cards, so stopping writes no handoff and no report.
+NOTICE_CARDS = """CASCADE STOP: this session was compacted and is now STOPPED (commission {cid}, Owner's rule: compaction ends a
+lead's session). Work from here only to stop properly:
+1. Hand preservation to the archivist: issue it with participant_issue (role archivist), then dispatch ONE
+   cascade-archivist with "Mode: PRESERVE", "Commission: {cid}" and its participant id. It puts the commission's
+   mathematics into the cards from the commission itself; give it nothing else (no account of your work). Dispatch
+   nothing else. If you can't, skip this step: the commission stays listed as preservation outstanding.
+2. Wait for specialists already running and make sure each filed its return (return_file, under its own id).
+3. Tell Will the commission stopped. You may list the cards you created, compressed, revised or otherwise touched
+   (current card ids; a deleted card only briefly described, unlinked). Nothing more: no handoff, no lead report,
+   no summary card or successor memo. Then end.
+Every other tool is refused until a NEW session starts (resuming this one does not clear the stop).{extra}"""
+
 
 def sessionstart(inp, event="SessionStart"):
     cid = commission(inp)
@@ -175,10 +204,16 @@ def sessionstart(inp, event="SessionStart"):
         st = json.loads(marker(inp).read_text())
         bad = [k for k, v in st.get("filed", {}).items() if isinstance(v, dict) and v.get("error")]
         extra = ("\nNOT filed to the lab (" + ", ".join(bad) + "): tell Will.") if bad else ""
-        out({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": NOTICE.format(cid=cid, extra=extra)}})
+        text = (NOTICE_CARDS if cards_only(cid) else NOTICE).format(cid=cid, extra=extra)
+        out({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}})
     if src == "startup":
-        phase = "phase-a-investigator" if cid.split("-")[1][0] == "A" else "phase-b-synthesizer"
-        lines = [f"Cascade commission {cid}: Phase {cid.split('-')[1][0]} — load the {phase} skill if you lead it."]
+        ph, cards = phase(cid), cards_only(cid)
+        skill = {"A": "phase-a-investigator", "B": "phase-b-synthesizer"}.get(ph)
+        lines = [f"Cascade commission {cid}: Phase {ph} — load the {skill} skill if you lead it." if skill else
+                 f"Cascade commission {cid}" + (" (engineering)." if ph == "E" else ".")]
+        if cards:
+            lines.append("The question is the brief in commission_status. The mathematics is in the current cards "
+                         "(research_on for the question's concepts). Leads write no handoff and file no report.")
         r, err = lab("commission_status", {"commission": cid})
         if r is None:
             lines.append(f"Could not read the commission from the lab ({err}). If it is new, register it with "
@@ -187,10 +222,11 @@ def sessionstart(inp, event="SessionStart"):
             c = r["commission"]
             lines.append(f"State: {c['state']}. Participants issued: {', '.join(p['id'] for p in c['participants'])}. "
                          f"Issue each specialist an id with participant_issue before dispatching it.")
-            if r.get("handoff"):
+            if r.get("handoff") and not cards:
                 lines.append("This commission has a handoff from an earlier session; read it with commission_status.")
             if r.get("unread"):
-                lines.append(f"Unread returns: {r['unread']} (commission_status lists them, unread first).")
+                lines.append(f"Unread {'specialist ' if cards else ''}returns: {r['unread']} (commission_status "
+                             f"lists them, unread first).")
             out_ = (r.get("preservation") or {}).get("outstanding")
             if out_:
                 lines.append("Preservation outstanding here (" + "; ".join(out_) + "): an archivist can take it with "
@@ -202,8 +238,13 @@ def sessionstart(inp, event="SessionStart"):
                 if pout:
                     lines.append(f"Preservation outstanding in {p['commission']} (" + "; ".join(pout) + "): an "
                                  "archivist can take it with Mode: PRESERVE when convenient.")
-                lines.append(f"It continues {p['commission']}: its handoff and {len(p['unread_returns'])} return(s) not "
-                             f"yet taken up are in commission_status; mark them with return_mark (taken_up=true).")
+                if cards:
+                    lines.append(f"It continues {p['commission']}: its brief and {len(p['unread_returns'])} specialist "
+                                 f"return(s) not yet taken up are in commission_status; mark those you take up with "
+                                 f"return_mark (taken_up=true).")
+                else:
+                    lines.append(f"It continues {p['commission']}: its handoff and {len(p['unread_returns'])} return(s) "
+                                 f"not yet taken up are in commission_status; mark them with return_mark (taken_up=true).")
         out({"hookSpecificOutput": {"hookEventName": event, "additionalContext": "\n".join(lines)}})
     sys.exit(0)
 
@@ -226,9 +267,10 @@ def pretooluse(inp):
     if not m.exists():
         sys.exit(0)
     name = inp.get("tool_name") or ""
-    if name in ALLOW_EXACT or name.endswith(ALLOW_SUFFIX):
-        sys.exit(0)
     st = json.loads(m.read_text())
+    cards = cards_only(st.get("commission") or "")
+    if name in ALLOW_EXACT or name.endswith(ALLOW_SUFFIX) or (name.endswith(HANDOFF) and not cards):
+        sys.exit(0)
     if not inp.get("agent_id"):
         ti = inp.get("tool_input") or {}
         if name.endswith("__participant_issue") and ti.get("role") == "archivist":
@@ -238,14 +280,19 @@ def pretooluse(inp):
             m.write_text(json.dumps(st, indent=1))
             sys.exit(0)
     who = "This specialist" if inp.get("agent_id") else "This session"
+    if cards:
+        allowed = ("reading, commission_status, return_file (specialists' returns), waiting for running specialists, "
+                   "messaging Will and (lead only, once) issuing and dispatching one cascade-archivist with Mode: "
+                   "PRESERVE. Phase A/B: no handoff and no lead report; the lead may list the cards it touched in its "
+                   "last message to Will. A specialist files its return, then ends.")
+    else:
+        allowed = ("reading, commission_status, handoff_post, return_file, waiting for running specialists, "
+                   "messaging Will and (lead only, once) issuing and dispatching one cascade-archivist with Mode: "
+                   "PRESERVE. Post the handoff (lead) or file your return (specialist), then end.")
     out({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                 "permissionDecisionReason": (
                                     f"CASCADE STOP: {who} was compacted at {st.get('stopped_at')} and is stopped "
-                                    f"(commission {st.get('commission')}). Refused: {name}. Allowed now: reading, "
-                                    "commission_status, handoff_post, return_file, waiting for running specialists, "
-                                    "messaging Will and (lead only, once) issuing and dispatching one "
-                                    "cascade-archivist with Mode: PRESERVE. Post the handoff (lead) or file your "
-                                    "return (specialist), then end.")}})
+                                    f"(commission {st.get('commission')}). Refused: {name}. Allowed now: {allowed}")}})
 
 
 if __name__ == "__main__":

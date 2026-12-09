@@ -1457,7 +1457,8 @@ async def research_review(id: str, verdict: str, text: str, commission: str, par
 
 # ---------------------------------------------------------------- commissions (in the research memory)
 # A commission number is a phase letter and a three-digit index, A001 (Phase A) or B001 (Phase B); ChatGPT writes it
-# with the commission. Historical numbers (B3-A14, RR-13, CE-01) keep working. The lab holds the commission's text, its participants, the lead's handoff and every filed return.
+# with the commission. Historical numbers (B3-A14, RR-13, CE-01) keep working. The lab holds the commission's text, its participants, every filed
+# return and, outside Phase A and B, the lead's handoff. Phase A and B keep their mathematics in the cards: no lead handoff, no lead report.
 
 @mcp.tool()
 async def commission_open(commission: str, text: str, title: str | None = None, continues: str | None = None,
@@ -1465,7 +1466,8 @@ async def commission_open(commission: str, text: str, title: str | None = None, 
     """Register a commission in the lab when its work begins. commission: its number, A001 or B001 (a phase
     letter and an index; historical B3-A14 and the like still work); the letter is the phase and decides the lead's skill (A: phase-a-investigator, B: phase-b-synthesizer),
     returned as phase_skill. RR-01 etc. opens a retrospective investigation without a development phase. text: the commission as written (up to 60000 characters). continues: the commission this
-    one continues, so its handoff and unread returns appear in commission_status. The lead is participant `lead`."""
+    one continues, so its brief and its specialists' unread returns appear in commission_status (outside Phase A and B, its
+    handoff too). The lead is participant `lead`."""
     return await R.call(me(), "/commission/open", {"commission": commission, "text": text, "title": title,
                                                     "continues": continues, "request_id": request_id, "store": store},
                         write=True)
@@ -1474,8 +1476,10 @@ async def commission_open(commission: str, text: str, title: str | None = None, 
 @mcp.tool(annotations=RO)
 async def commission_status(commission: str, include_text: bool = False) -> dict:
     """Start here when taking up a commission: its record (phase, phase_skill, state, participants), its brief (the
-    commission as registered: the questions asked), the lead's handoff, and its filed returns, unread first; for a continuing commission, the predecessor's handoff and the
-    returns no later commission has taken up. include_text=true includes the returns' text. commission="list"
+    commission as registered: the questions asked) and its specialists' filed returns, unread first; for a continuing
+    commission, the predecessor's brief and the returns no later commission has taken up. Phase A and B keep their
+    mathematics in the current cards (`cards` says how to find them): no handoff or lead report is listed. Other
+    commissions also show the lead's handoff. include_text=true includes the returns' text. commission="list"
     lists every registered commission and the next free number in each phase (next_A, next_B)."""
     if commission.strip().lower() == "list":
         res = await R.call(me(), "/commission/list", {})
@@ -1502,8 +1506,8 @@ async def participant_issue(commission: str, role: str, purpose: str = "", reque
 
 @mcp.tool()
 async def handoff_post(commission: str, participant_id: str, text: str, request_id: str | None = None) -> dict:
-    """Post or update the commission's handoff (the lead, usually `lead`): the state of the question, provisional
-    claims and why, rivals kept apart, open threads, draw/seal/review ids. Replaces the current text; every earlier
+    """Not for Phase A or B commissions, which keep no handoff (refused): their mathematics goes in the cards.
+    Engineering and other commissions: post or update the lead's handoff. Replaces the current text; every earlier
     version stays in the history. Allowed after the commission is stopped."""
     return await R.call(me(), "/commission/handoff", {"commission": commission, "participant_id": participant_id,
                                                        "text": text, "request_id": request_id}, write=True)
@@ -1512,10 +1516,12 @@ async def handoff_post(commission: str, participant_id: str, text: str, request_
 @mcp.tool()
 async def return_file(commission: str, participant_id: str, report_request_id: str, text: str,
                       compacted: bool = False, request_id: str | None = None) -> dict:
-    """File a report under the commission BEFORE the final message to the lead; put the returned return_id in
-    ARTIFACTS. Returns are never edited or deleted after filing, and are held for the next investigator if the lead
-    has stopped. participant_id: the id the lead issued (e.g. critic-2). report_request_id: the request id of the work
-    reported. compacted=true if your own context was compacted (you then stop after filing)."""
+    """A specialist files its report under the commission BEFORE its final message to the lead; put the returned
+    return_id in ARTIFACTS. A lead may file a running specialist's report for it, under the specialist's id. Returns
+    are never edited or deleted after filing, and are held for the next investigator if the lead has stopped.
+    participant_id: the id the lead issued (e.g. critic-2); in Phase A and B, `lead` is refused: the lead files no
+    report of its own. report_request_id: the request id of the work reported. compacted=true if your own context
+    was compacted (you then stop after filing)."""
     return await R.call(me(), "/commission/return", {"commission": commission, "participant_id": participant_id,
                                                       "report_request_id": report_request_id, "text": text,
                                                       "compacted": compacted, "request_id": request_id}, write=True)
@@ -1535,9 +1541,9 @@ async def return_mark(commission: str, return_ids: list[str], by_commission: str
 
 @mcp.tool()
 async def commission_stop(commission: str, reason: str, request_id: str | None = None) -> dict:
-    """Stop a commission (e.g. its lead's context was compacted): afterwards only handoff_post and return_file are
-    accepted for it; running specialists file their returns, and a continuing commission takes it up. Closing a
-    commission is the Owner's, on the server."""
+    """Stop a commission (e.g. its lead's context was compacted): afterwards only specialists' returns (and, outside
+    Phase A and B, the handoff) and one preserving archivist are accepted for it; running specialists file their
+    returns, and a continuing commission takes it up. Closing a commission is the Owner's, on the server."""
     return await R.call(me(), "/commission/state", {"commission": commission, "state": "stopped", "reason": reason,
                                                      "request_id": request_id}, write=True)
 

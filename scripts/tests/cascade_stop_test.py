@@ -58,16 +58,42 @@ ok("error" in st["filed"]["transcript"] and "error" in st["filed"]["commission_s
    "without the lab, what could not be filed is recorded")
 rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "compact", "session_id": "lead1", "transcript_path": lead_t})
 ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
-ok("CASCADE STOP" in ctx and "handoff_post" in ctx and "NOT filed to the lab" in ctx, "compact notice injected", ctx[:200])
+ok("CASCADE STOP" in ctx and "NOT filed to the lab" in ctx and "Mode: PRESERVE" in ctx, "compact notice injected", ctx[:200])
+ok("handoff_post" not in ctx and "no handoff, no lead report" in ctx and "cards you created" in ctx,
+   "Phase A/B notice: no handoff, no report; the lead may list the cards it touched", ctx)
 for tool, want in (("Bash", "deny"), ("Edit", "deny"), ("Agent", "deny"), ("mcp__Cascade_Lab__bank_draw", "deny"),
                    ("mcp__Cascade_Lab__lean_check", "deny"), ("mcp__Cascade_Lab__workspace_publish", "deny"),
                    ("Read", None), ("Grep", None), ("ToolSearch", None), ("TaskOutput", None), ("SendUserMessage", None),
-                   ("mcp__Cascade_Lab__handoff_post", None), ("mcp__Cascade_Lab__return_file", None),
+                   ("mcp__Cascade_Lab__handoff_post", "deny"), ("mcp__Cascade_Lab__return_file", None),
                    ("mcp__Cascade_Lab__commission_status", None)):
     rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "transcript_path": lead_t, "tool_name": tool})
     ok(decision(o) == want, f"stopped lead: {tool} {'refused' if want else 'allowed'}", o)
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "transcript_path": lead_t, "tool_name": "Bash"})
 ok("CASCADE STOP" in o["hookSpecificOutput"]["permissionDecisionReason"], "the refusal names the stop condition")
+
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "transcript_path": lead_t, "tool_name": "Agent",
+                 "tool_input": {"subagent_type": "cascade-archivist", "prompt": "Mode: PRESERVE"}})
+ok(o is None, "stopped Phase A lead: one preserving archivist allowed")
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "transcript_path": lead_t, "tool_name": "Agent",
+                 "tool_input": {"subagent_type": "cascade-archivist", "prompt": "Mode: PRESERVE"}})
+ok(decision(o) == "deny", "but only one")
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "transcript_path": lead_t, "tool_name": "Bash"})
+ok("no handoff" in o["hookSpecificOutput"]["permissionDecisionReason"]
+   and "handoff_post," not in o["hookSpecificOutput"]["permissionDecisionReason"], "the refusal names no handoff for Phase A/B")
+
+# 2b. Outside Phase A and B (engineering CE-, recovery RR-) the handoff stays.
+ce_t = transcript("ce.jsonl", "Commission: CE-04\n\nEngineering task.")
+hook({"hook_event_name": "PreCompact", "session_id": "ce1", "transcript_path": ce_t, "trigger": "auto"})
+rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "compact", "session_id": "ce1", "transcript_path": ce_t})
+ok("handoff_post" in (o or {}).get("hookSpecificOutput", {}).get("additionalContext", ""), "CE commission: notice keeps the handoff")
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "ce1", "transcript_path": ce_t, "tool_name": "mcp__Cascade_Lab__handoff_post"})
+ok(o is None, "CE commission: stopped lead may still post its handoff")
+for cid, want in (("B3-A14", True), ("B3-B02", True), ("A008", True), ("B007", True), ("CE-04", False), ("RR-13", False)):
+    lt = transcript(f"ph-{cid}.jsonl", f"Commission: {cid}")
+    hook({"hook_event_name": "PreCompact", "session_id": f"ph-{cid}", "transcript_path": lt, "trigger": "auto"})
+    rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": f"ph-{cid}", "transcript_path": lt,
+                     "tool_name": "mcp__Cascade_Lab__handoff_post"})
+    ok(rc == 0 and (decision(o) == "deny") == want, f"{cid}: handoff after stop {'refused' if want else 'allowed'}", o)
 
 # 3. A specialist dispatched before the compaction keeps working (its calls carry agent_id).
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "lead1", "agent_id": "a1", "agent_type": "cascade-critic",
@@ -117,6 +143,14 @@ ok(ctx.get("hookEventName") == "UserPromptSubmit" and "B9-A99" in ctx.get("addit
    and "phase-a-investigator" in ctx.get("additionalContext", ""), "first prompt: the start note, with the phase skill", o)
 rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp1", "prompt": "Commission: B9-A99 again"})
 ok(o is None, "only once per session")
+for cid, skill in (("A008", "phase-a-investigator"), ("B007", "phase-b-synthesizer")):
+    rc, o, err = hook({"hook_event_name": "UserPromptSubmit", "session_id": f"fp-{cid}", "prompt": f"Commission: {cid}\n\nGo."})
+    ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
+    ok(rc == 0 and skill in ctx and f"Phase {cid[0]}" in ctx and "current cards" in ctx and "handoff" in ctx
+       and "read it with commission_status" not in ctx, f"first prompt {cid}: phase skill and cards (no crash)", (rc, err[-300:], ctx))
+rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp-ce", "prompt": "Commission: CE-04\n\nGo."})
+ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
+ok("skill" not in ctx and "engineering" in ctx, "CE commission: no phase skill named", ctx)
 rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp2", "prompt": "Fix the deploy script."})
 ok(o is None, "a prompt without a commission line: nothing")
 print(f"\n{passed} passed, {failed} failed  ({T})")
