@@ -14,7 +14,7 @@ with tempfile.TemporaryDirectory() as tmp:
     claim = "Two existing names: `Fixture.Γ₁` and `Fixture.Γ₂`. [Source](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/" + pin + "/" + path + "#L12)"
     record = S.create({"principal": "fixture", "request_id": "fixture-claim-001", "kind": "finding",
                        "grade": "formal", "version": "exp:" + pin, "title": "Recorded claim", "claim": claim,
-                       "origin": "fixture", "lean": [{"decl": "Fixture.original", "build": pin}]})
+                       "lean": [{"decl": "Fixture.original", "build": pin}]})
     rid = record["id"]
     before = S.get({"id": rid})["record"]
     def cite(name):

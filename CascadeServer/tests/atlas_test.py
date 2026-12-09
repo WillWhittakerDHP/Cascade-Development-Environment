@@ -45,7 +45,7 @@ cards["2026-12-01-c0-0"].append("2026-12-02-c1-0")
 cards["2026-12-04-alone"] = []
 for rid, outs in cards.items():
     rels = [{{"relates" if k else "refines": t, **({{"note": "why", "part": "§2"}} if k == 0 else {{}})}} for k, t in enumerate(outs)]
-    fm = {{"id": rid, "kind": "finding", "version": "1.0.1", "origin": "test", "concepts": ["c" + rid[-3]], "relations": rels}}
+    fm = {{"id": rid, "kind": "finding", "version": "1.0.1", "concepts": ["c" + rid[-3]], "relations": rels}}
     (m.REPO / m.RECS / f"{{rid}}.md").write_text(m.render(fm, f"# Card {{rid}}\\n\\nclaim <em>example</em>\\n"))
 m.git("add", "-A"); m.git("commit", "-q", "-m", "seed")
 """

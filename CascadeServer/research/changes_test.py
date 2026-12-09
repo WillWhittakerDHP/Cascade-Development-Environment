@@ -53,7 +53,7 @@ W = {"commission": C, "participant_id": arch}
 
 def rec(title, **kw):
     r = call("/create", dict({"kind": "finding", "title": title, "claim": "A claim about " + title + ".",
-                              "origin": "fixture", "grade": "argued"}, **kw))
+                              "grade": "argued"}, **kw))
     assert r.get("ok"), r
     return r["id"]
 
@@ -64,8 +64,7 @@ start = m.head()
 t = rec("Transport", **W)
 r = call("/relate", dict({"id": t, "relation": "relates", "target": a, "note": "a clue"}, **W))
 ok(r.get("ok"), "relate", r)
-r = call("/batch", dict({"records": [{"kind": "note", "title": f"Batch {i}", "claim": "A note.", "origin": "fixture",
-                                     "grade": "remarked", "relations": [{"relates": a}]} for i in range(2)], "dry_run": False}, **W))
+r = call("/batch", dict({"records": [{"kind": "note", "title": f"Batch {i}", "claim": "A note.", "grade": "remarked", "relations": [{"relates": a}]} for i in range(2)], "dry_run": False}, **W))
 ok(r.get("ok"), "batch", r)
 batch_ids = r.get("ids") or []
 r = call("/relate", dict({"id": t, "relation": "carries", "target": old, "complete": True, "part": "all", "preserves": "reformulated", "note": "restated for transport"}, **W))

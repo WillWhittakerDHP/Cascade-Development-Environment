@@ -47,7 +47,7 @@ C = "B1-A90"
 st = lambda: call("/commission/status", {"commission": C})["preservation"]  # noqa: E731
 call("/commission/open", {"commission": C, "text": "# Test"})
 crit = call("/commission/participant", {"commission": C, "role": "critic"})["participant_id"]
-call("/create", {"kind": "note", "title": "Lead finding", "claim": "x", "origin": "t", "commission": C, "participant_id": "lead"})
+call("/create", {"kind": "note", "title": "Lead finding", "claim": "x", "commission": C, "participant_id": "lead"})
 call("/commission/return", {"commission": C, "participant_id": crit, "report_request_id": "crit-000001", "text": "R1"})
 ok(st()["outstanding"] == [], "an open commission never preserved is not outstanding")
 call("/commission/handoff", {"commission": C, "participant_id": "lead", "text": "# Handoff"})
@@ -58,10 +58,10 @@ ok(not call("/commission/participant", {"commission": C, "role": "formalizer"})[
 a1 = call("/commission/participant", {"commission": C, "role": "archivist"})
 ok(a1["ok"], "stopped: an archivist may still be issued for preservation", a1)
 arch = a1["participant_id"]
-ok(not call("/create", {"kind": "note", "title": "Lead again", "claim": "x", "origin": "t", "commission": C,
+ok(not call("/create", {"kind": "note", "title": "Lead again", "claim": "x", "commission": C,
                         "participant_id": "lead"})["ok"], "the stopped lead still can't write records")
 # interrupted pass: a record written, return without COVERS
-w = call("/create", {"kind": "note", "title": "Preserved finding", "claim": "y", "origin": "t", "commission": C, "participant_id": arch})
+w = call("/create", {"kind": "note", "title": "Preserved finding", "claim": "y", "commission": C, "participant_id": arch})
 ok(w["ok"], "the archivist writes under the stopped commission", w)
 call("/commission/return", {"commission": C, "participant_id": arch, "report_request_id": "preserve-b1a90-1",
                             "text": "Interrupted.", "compacted": True})
@@ -72,7 +72,7 @@ rets = [r["return_id"] for r in s0["returns"]]
 log = call("/commission/log", {"commission": C})
 hand = m.git("log", "-1", "--format=%H", "--", f"{m.COMS}/{C}/HANDOFF.md").stdout.strip()
 cov = f"COVERS: returns {', '.join(rets)}; handoff {hand[:12]}; research log through {log['events'][-1]['commit'][:12]}"
-w2 = call("/create", {"kind": "note", "title": "Another preserved", "claim": "z", "origin": "t", "commission": C, "participant_id": arch})
+w2 = call("/create", {"kind": "note", "title": "Another preserved", "claim": "z", "commission": C, "participant_id": arch})
 call("/commission/return", {"commission": C, "participant_id": arch, "report_request_id": "preserve-b1a90-2",
                             "text": "Done.\n\n" + cov})
 ok(st()["outstanding"] == [], "a completed pass covers it; its own writes don't reopen it", st())

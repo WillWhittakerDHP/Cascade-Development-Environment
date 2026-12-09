@@ -1065,19 +1065,20 @@ async def research_on(concept: str, depth: str = "orient", limit: int | None = N
 
 @mcp.tool(annotations=RO)
 async def research_search(query: str = "", kind: str | None = None,
-                          state: str | None = None, concept: str | None = None, author: str | None = None,
+                          state: str | None = None, concept: str | None = None,
                           grade: str | None = None, limit: int = 20, source_commission: str | None = None,
                           origin_commission: str | None = None, decl: str | None = None, store: str | None = None) -> dict:
-    """Search research memory by text and filters. source_commission matches an exact commission ID in origin,
-    author or body; origin_commission limits to the recorded origin. A bare commission ID query also searches
-    provenance. These are source associations, not evidence of participation or independent review.
+    """Search research memory by text and filters. origin_commission limits to records created under that commission
+    (read from the creating commit's trailer in Git; cards carry no provenance); source_commission also matches a
+    commission the record's text cites. A bare commission ID query searches both. These are source associations,
+    not evidence of participation or independent review.
     An empty query with filters lists matching records. decl (or a query that is a qualified Lean name such as
     Cascade.Support.shrink) is a declaration lookup: count is the records citing exactly that name, and each result
     says match=exact, same_short_name (possibly a different declaration) or mention (textual). Results carry
     `developments`: superseded by, refuted by, objected to by, refined by, reviews at the current revision, and
     what they rest on that has since been superseded. These say a relation exists, not that a claim is invalid. store="pilot" reads the isolated digestion pilot instead of production."""
     return await R.call(me(), "/search", {"query": query, "kind": kind, "state": state,
-                                          "concept": concept, "author": author, "grade": grade, "limit": limit,
+                                          "concept": concept, "grade": grade, "limit": limit,
                                           "source_commission": source_commission, "origin_commission": origin_commission,
                                           "decl": decl, "store": store})
 
@@ -1183,21 +1184,22 @@ async def research_changes(focus: str | list[str], since: str | None = None, unt
 
 
 @mcp.tool(annotations=RO)
-async def research_view(name: str, author: str | None = None,
+async def research_view(name: str,
                         concept: str | None = None, id: str | None = None, min_refiners: int = 2,
                         at: str | None = None, release: str | None = None, store: str | None = None) -> dict:
     """A generated view as Markdown: register, findings, opportunities, objections,
-    cross-version, settlement-candidates, author (needs author), concept (needs concept), history (needs id),
+    cross-version, settlement-candidates, concept (needs concept), history (needs id),
     preservation (commissions with preservation outstanding), exposed (current records whose grounds need
     reconsideration). Two discovery views also return a JSON `result` (schema cascade.structure/1):
-    unlinked — current cards with no relation at all, each with its reachable origin (the historical sources its
-    record names and the source_read call for each), exact declaration citations it shares with other cards and
+    unlinked — current cards with no relation at all, each with the commission it was created under and its
+    reachable sources (those its text names, or its first committed text gave as origin, read from Git, with the
+    source_read call for each), exact declaration citations it shares with other cards and
     text leads; with id=<card>, a full dossier for that card (any card), adding the links it gained or lost after
     creation, read from Git. outrun — accounts refined by at least min_refiners later cards, each refiner with the
     section it takes up and whether it came after the account's last revision in place; id=<card> for one
     account. at=<memory commit> and release=<release> pin both views, as for research_between. store="pilot" reads
     the isolated digestion pilot instead of production."""
-    return await R.call(me(), "/view", {"name": name, "author": author, "concept": concept, "id": id,
+    return await R.call(me(), "/view", {"name": name, "concept": concept, "id": id,
                                         "min_refiners": min_refiners, "at": at, "release": release, "store": store})
 
 
@@ -1230,28 +1232,30 @@ async def research_validate(since: str | None = None) -> dict:
 
 
 @mcp.tool()
-async def research_record(kind: str, title: str, claim: str, origin: str, commission: str | None = None, participant_id: str | None = None, context: str | None = None,
-                          grade: str | None = None,
-                          version: str | None = None, books: list[str] | None = None,
+async def research_record(kind: str, title: str, claim: str, commission: str | None = None, participant_id: str | None = None, context: str | None = None,
+                          grade: str | None = None, version: str | None = None,
+                          version_source: dict | None = None,
                           concepts: list[str] | None = None, relations: list[dict] | None = None,
-                          lean: list[dict] | None = None, bridge: str | None = None, author: str | None = None,
-                          slug: str | None = None, reason: str | None = None, request_id: str | None = None,
-                          historical: dict | None = None) -> dict:
+                          lean: list[dict] | None = None, bridge: str | None = None,
+                          slug: str | None = None, reason: str | None = None, request_id: str | None = None) -> dict:
     """Preserve a new record. kind: question, hypothesis, finding, objection, opportunity, obligation, decision
-    or note (when unsure, note). claim: the body after the title, precise enough to be wrong; link to sources.
-    origin: commission, conversation or file. grade (hypothesis/finding/objection/note only): formal (Lean
-    establishes the claim AS STATED; lean required, no bridge), argued, conjectured, remarked (default). While
+    or note (when unsure, note). claim: the body after the title, precise enough to be wrong, with its hypotheses
+    and scope (where it applies, what is proved and what is proposed); link to sources. Cards carry no provenance:
+    who wrote it, and under which commission, is kept by Git. grade (hypothesis/finding/objection/note only): formal
+    (Lean establishes the claim AS STATED; lean required, no bridge), argued, conjectured, remarked (default). While
     investigating, stay at remarked or conjectured unless you attach qualifying Lean or a complete argument.
-    historical: vocabulary, qualification, durable locator, and optional foundation or member. Archive versions use
-    archive:sha256:<digest>. Preserve inspect_experimental.lean_citation in lean for a replayable check.
-    version: vocabulary of the claim's terms (default: active release; exp:<commit> for unreleased mathematics).
+    version: vocabulary of the claim's terms (default: active release; exp:<commit> for unreleased mathematics;
+    archive:sha256:<digest> for an original archive). version_source, for an archive or exp: version: locator
+    (where the original is durably kept; required for an archive), member (the file or passage inside it) and
+    foundation (the exact earlier vocabulary an experimental result was built on). Preserve
+    inspect_experimental.lean_citation in lean for a replayable check.
     relations: [{"supports": "<id>", "note": "..."}] using motivates, supports, refutes, answers, objects_to,
     refines, supersedes, depends_on, relates. lean: [{"decl": "Name", "build": "<build or commit>"}]. Retry with
     the returned request_id after an interruption; it never writes twice."""
-    return await R.create(me(), kind=kind, title=title, claim=claim, origin=origin, commission=commission,
+    return await R.create(me(), kind=kind, title=title, claim=claim, commission=commission,
                           participant_id=participant_id, context=context, grade=grade, version=version,
-                          books=books, concepts=concepts, relations=relations, lean=lean, bridge=bridge,
-                          author=author, slug=slug, reason=reason, request_id=request_id, historical=historical)
+                          version_source=version_source, concepts=concepts, relations=relations, lean=lean,
+                          bridge=bridge, slug=slug, reason=reason, request_id=request_id)
 
 
 @mcp.tool()
@@ -1338,12 +1342,10 @@ async def _bridge_check(target: str, bridge: list[dict], commission: str | None)
 
 @mcp.tool()
 async def research_maintain(id: str, reason: str, commission: str | None = None, participant_id: str | None = None, context: str | None = None,
-                            books: list[str] | None = None,
-                            concepts: list[str] | None = None, origin: str | None = None,
-                            author: str | None = None, add_checked_against: list[str] | None = None,
+                            concepts: list[str] | None = None, add_checked_against: list[str] | None = None,
                             mark_reviewed: bool = False, request_id: str | None = None,
                             index_citations: list[dict] | None = None, delete: str | None = None) -> dict:
-    """Editorial maintenance: books, concepts, origin, attribution corrections, checked_against (add a later
+    """Editorial maintenance: concepts, checked_against (add a later
     version once you have confirmed the record means the same under it), mark_reviewed (clears migrated; the
     Owner's review: refused except from the Owner's own connection, issued with --owner, which may write as
     participant `owner`). index_citations appends inspect_experimental.lean_citation receipts for exact names
@@ -1352,14 +1354,32 @@ async def research_maintain(id: str, reason: str, commission: str | None = None,
     redundant, unproductive or rests on a distinction no longer warranted, with or without a successor. Git keeps
     its text; nothing commemorates it. What depends_on it is exposed (warrant lost), anything it settled reopens, and
     its other relations are dropped. Keep any lesson its failure teaches in the current account it belongs to."""
-    ch = {k: v for k, v in (("books", books), ("concepts", concepts), ("origin", origin), ("author", author))
-          if v is not None}
+    ch = {"concepts": concepts} if concepts is not None else {}
     return await R.call(me(), "/maintain", {"id": id, "reason": reason, "set": ch, "commission": commission,
                                             "participant_id": participant_id, "context": context,
                                             "add_checked_against": add_checked_against,
                                             "mark_reviewed": mark_reviewed, "index_citations": index_citations,
                                             "delete": delete,
                                             "request_id": request_id}, write=True)
+
+
+@mcp.tool()
+async def research_migrate_provenance(commission: str, participant_id: str, dry_run: bool = True,
+                                      qualifications_placed: dict | None = None,
+                                      request_id: str | None = None) -> dict:
+    """The provenance migration (Owner, 9 Dec 2026): cards carry no author, origin or books, and no `historical`.
+    One commit, under a commission, by its lead or the Owner. Every card loses author, origin and books. A card with
+    `historical` keeps its evidence identity (locator, member, foundation) in version_source and drops the rest,
+    once qualifications_placed ({"<card id>": "claim" or "<related card id>"}) says where its qualification now
+    lives as mathematics (revise it into the claim with research_revise first, or record it as its own related
+    card). Cards without a placement wait and are listed. dry_run (default) writes nothing: it reports the counts,
+    every historical card and what would change. Pass a stable request_id with dry_run=false."""
+    if not dry_run and not request_id:
+        raise C.GatewayError("provide a stable request_id to run the migration")
+    return await R.call(me(), "/migrate_provenance", {"commission": commission, "participant_id": participant_id,
+                                                      "dry_run": dry_run, "request_id": request_id,
+                                                      "qualifications_placed": qualifications_placed},
+                        write=True)
 
 
 async def verified_evidence(request_ids) -> list:
@@ -1568,7 +1588,8 @@ COMMISSION_OPTIONAL = {"workspace_create", "file_write", "file_edit", "workspace
                        "bank_note", "bank_add", "bank_flag", "research_record", "research_record_batch", "research_relate", "research_maintain",
                        "research_settle", "library_register"}
 COMMISSION_REQUIRED = {"workspace_publish", "bank_draw", "bank_seal", "bank_answers", "bank_unseal", "bank_amend",
-                       "bank_close", "bank_retire", "research_review", "library_rebuild", "library_export"}
+                       "bank_close", "bank_retire", "research_review", "research_migrate_provenance", "library_rebuild",
+                       "library_export"}
 COMMISSION_RULES = {
     "optional": ("Commission: optional. Informal work (a conversation, exploration) leaves `commission` and "
                  "`participant_id` out and is recorded under your connection; inside a commission give both (`lead` or "
@@ -1630,6 +1651,7 @@ REST = {
     "return_file": (return_file, True), "return_mark": (return_mark, True), "commission_stop": (commission_stop, True),
     "commission_transcript": (commission_transcript, True),
     "research_relate": (research_relate, True), "research_maintain": (research_maintain, True),
+    "research_migrate_provenance": (research_migrate_provenance, True),
     "research_record_batch": (research_record_batch, True), "research_settle": (research_settle, True), "research_review": (research_review, True),
 }
 REST.update(LIBRARY_REST)

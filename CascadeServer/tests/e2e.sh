@@ -203,7 +203,8 @@ research)
   api source_read "{\"source\":\"$arch\",\"path\":\"NATIVE/LEAN/BookI.lean\",\"start_line\":1,\"end_line\":1}" | jqok 'd["ok"] and d["result"]["from_line"] == 1 and len(d["result"]["sha256"]) == 64'; ok $? "original N archive member resolved by ZIP digest"
   api source_list '{"source":"exp:5014b89873ac318c8bf742b2ca197a08e144002b","path":"COMMISSIONS/RR-13"}' | jqok 'd["ok"] and any(f.endswith(".lean") for f in d["result"]["files"])'; ok $? "recovery commission Lean readable at its cited commit (#261)"
   api source_list '{"source":"exp:f6da3dd323dff2b504491dcc5e48600a1552594c","path":"Research"}' | jqok 'd["ok"] and any(f.startswith("Research/RR13/") for f in d["result"]["files"])'; ok $? "formalizer Research/ Lean readable at its cited commit (#261)"
-  m research_record_batch '{"records":[{"kind":"note","title":"Archive fixture","claim":"Synthetic qualification preview","origin":"e2e","version":"'"$arch"'","historical":{"vocabulary":"original N","qualification":"original definitions only","locator":"VERSIONS.json/foundations/N"}}]}' | jqok 'd["ok"] and d["result"]["dry_run"] and "nearby_records" in d["result"]'; ok $? "historical vocabulary and overlap preview reach the live memory"
+  m research_record_batch '{"records":[{"kind":"note","title":"Archive fixture","claim":"Under the original definitions only, a synthetic preview.","version":"'"$arch"'","version_source":{"locator":"VERSIONS.json/foundations/N","member":"NATIVE/LEAN/BookI.lean"}}]}' | jqok 'd["ok"] and d["result"]["dry_run"] and "nearby_records" in d["result"] and d["result"]["items"][0]["outcome"] != "refused"'; ok $? "archive version with its version_source, and overlap preview, reach the live memory"
+  m research_record_batch '{"records":[{"kind":"note","title":"Provenance probe","claim":"never stored","origin":"e2e"}]}' | jqok 'd["ok"] and d["result"]["items"][0]["outcome"] == "refused" and "no provenance" in d["result"]["items"][0]["reason"]'; ok $? "a card with provenance is refused (Git keeps who wrote what)"
   m research_status | jqok 'd["result"]["service_matches_deployment"]'; ok $? "research service runs the deployed code"
   m research_search '{"source_commission":"B99-A999","limit":1}' | jqok 'd["result"]["count"] == 0'; ok $? "commission provenance filter reaches research service"
   m research_search '{"decl":"Cascade.Support.shrink_isSupport","limit":3}' | jqok 'd["ok"] and "counts" in d["result"] and all(x["match"] in ("exact","same_short_name","mention") for x in d["result"]["results"])'; ok $? "declaration lookup separates exact citations from short names and mentions"
@@ -229,11 +230,11 @@ research)
     c=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $LH" $U/atlas/); [ "$c" = 401 ]; ok $? "atlas: no invitation, no atlas ($c)"
     c=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $LH" $U/atlas/data/latest); [ "$c" = 401 ]; ok $? "atlas: no invitation, no data ($c)"
   fi
-  m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Batch preview","claim":"Synthetic preview","origin":"e2e"}]}' | jqok 'd["result"]["dry_run"] and not d["result"]["committed"] and len(d["result"]["ids"]) == 1'; ok $? "batch preview through the gateway"
+  m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Batch preview","claim":"Synthetic preview"}]}' | jqok 'd["result"]["dry_run"] and not d["result"]["committed"] and len(d["result"]["ids"]) == 1'; ok $? "batch preview through the gateway"
   # Recording is informal since #117 (Owner, 4 Dec); a review still belongs to a commission. The gateway refuses it
   # first: commission and participant_id are required parameters ("bad arguments: ... missing ... 'commission'").
   m research_review '{"id":"e2e-no-such-record","verdict":"stands","text":"e2e refusal probe"}' | jqok '(not d["ok"]) and "commission" in d["error"]'; ok $? "review without a commission refused"
-  m research_record '{"kind":"finding","grade":"formal","title":"e2e refusal probe","claim":"never stored","origin":"e2e",'"$BIND"'}' | jqok '(not d["ok"]) and "formal requires lean" in d["error"]'; ok $? "invalid record refused (formal without Lean)"
+  m research_record '{"kind":"finding","grade":"formal","title":"e2e refusal probe","claim":"never stored",'"$BIND"'}' | jqok '(not d["ok"]) and "formal requires lean" in d["error"]'; ok $? "invalid record refused (formal without Lean)"
   [ "$(m research_status | show 'd["result"]["head"]')" = "$before" ]; ok $? "refused write left the memory unchanged"
   tid=$(cascade-admin token list | awk '/e2e-memory/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null ;;
 concurrency)

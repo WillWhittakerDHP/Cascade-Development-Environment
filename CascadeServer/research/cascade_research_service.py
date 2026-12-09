@@ -56,15 +56,20 @@ RELATIONS = ("motivates", "supports", "refutes", "answers", "objects_to", "refin
              "relates", "same_claim_as") + (("carries",) if PILOT else ())
 REL_META = {"note", "part", "into", "preserves", "bridge", "bridge_check", "complete", "because"}
 SUPERSEDE_BECAUSE = ("narrowed", "corrected", "withdrawn")
-FIELDS = ("id", "kind", "grade", "version", "checked_against", "state", "settled_by", "author", "origin", "books",
-          "concepts", "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "historical", "revisions")
+FIELDS = ("id", "kind", "grade", "version", "version_source", "checked_against", "state", "settled_by", "concepts",
+          "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "revisions")
+# Provenance is not card content (Owner, 9 Dec 2026): who wrote a card, and under which commission, lives in the
+# memory's Git history and commit trailers. These fields are what the provenance migration (migrate_provenance)
+# removes from cards written before the ruling; until it has run, validation lists them as awaiting migration
+# instead of refusing every write, and no write path sets them.
+LEGACY_FIELDS = ("author", "origin", "books", "historical")
+VERSION_SOURCE_KEYS = ("locator", "member", "foundation")
 REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge")   # with the body and dependencies: what a review pins
 REVISION_RELATIONS = ("depends_on",)   # what the claim rests on; supports, answers, relates… are harmless to it
-PRESERVED = ("id", "kind", "grade", "version", "lean", "bridge", "historical")  # plus the body (title + claim)
+PRESERVED = ("id", "kind", "grade", "version", "version_source", "lean", "bridge")  # plus the body (title + claim)
 ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
 REQ_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 VERSION_RE = re.compile(r"^(?:\d+\.\d+\.\d+|exp:[0-9a-f]{7,40}|archive:sha256:[0-9a-f]{64}|Gen\d+|[K-N](?:-r\d+)?)$")
-BOOK_RE = re.compile(r"^(?:[IVX]{1,6}|[A-Za-z][A-Za-z0-9 ._-]{0,39})$")
 CONCEPT_RE = re.compile(r"^[^\W_][\w .–-]{0,59}$", re.UNICODE)
 SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|(?:CE|RR)-?\d{2,3}|[AB]\d{3})(?![\w-])", re.I)
 DECL_RE = re.compile(r"[^\W\d][\w'.!?′\u0300-\u036f]*")
@@ -127,7 +132,7 @@ def parse(text: str, name: str = "?"):
 
 
 def render(fm: dict, body: str) -> str:
-    out = {k: fm[k] for k in FIELDS if k in fm and fm[k] not in (None, [], "")}
+    out = {k: fm[k] for k in FIELDS + LEGACY_FIELDS if k in fm and fm[k] not in (None, [], "")}  # legacy: until migrated
     if fm.get("migrated") is False:
         out.pop("migrated", None)
     head = yaml.safe_dump(out, sort_keys=False, allow_unicode=True, default_flow_style=None, width=110)
@@ -189,10 +194,35 @@ def check_indexed_citation(item, body):
         raise Bad("the compiled receipt must identify the declaration, source, module, build and hashed input")
 
 
+def version_source_errors(src, version):
+    """version_source identifies the evidence a non-release version names: where the original archive is durably
+    kept (locator), the passage or file inside it (member), and for an experimental result the exact earlier
+    vocabulary it was built on (foundation). It is part of the version, not of the claim: no qualification, no
+    attribution. An archive version needs a locator, since a digest alone cannot recover a missing original."""
+    out = []
+    if src is None:
+        if str(version).startswith("archive:"):
+            out.append("an archive version needs version_source.locator: where the original archive is durably kept "
+                       "(a digest alone cannot recover a missing original)")
+        return out
+    if not isinstance(src, dict) or not src or set(src) - set(VERSION_SOURCE_KEYS) or \
+            any(not isinstance(x, str) or not x.strip() or len(x) > 1000 for x in src.values()):
+        return [f"version_source: an object with {', '.join(VERSION_SOURCE_KEYS)} (texts of at most 1000 characters)"]
+    if str(version).startswith("archive:") and "locator" not in src:
+        out.append("an archive version needs version_source.locator")
+    if not str(version).startswith(("archive:", "exp:")):
+        out.append("version_source belongs to an archive or exp:<commit> version, not a release")
+    if "foundation" in src and not VERSION_RE.fullmatch(src["foundation"]):
+        out.append("version_source.foundation must be a vocabulary version or archive digest")
+    if "member" in src and (Path(src["member"]).is_absolute() or ".." in Path(src["member"]).parts):
+        out.append("version_source.member must be a relative path inside the source")
+    return out
+
+
 def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[str]:
     e = []
     add = lambda m: e.append(f"{rid}: {m}")  # noqa: E731
-    unknown = set(fm) - set(FIELDS)
+    unknown = set(fm) - set(FIELDS) - set(LEGACY_FIELDS)
     if unknown:
         add(f"unknown fields {sorted(unknown)}")
     if fm.get("id") != rid:
@@ -225,14 +255,9 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
             add("an open record has no settled_by")
     elif st is not None or sb is not None:
         add(f"kind {k} carries no state")
-    if not isinstance(fm.get("author"), str) or not fm["author"].strip():
-        add("author is required")
-    if not isinstance(fm.get("origin"), str) or not fm["origin"].strip():
-        add("origin is required (commission, conversation link, or file path)")
-    for f, rx in (("books", BOOK_RE), ("concepts", CONCEPT_RE)):
-        x = fm.get(f) or []
-        if not isinstance(x, list) or not all(isinstance(y, str) and rx.match(y) for y in x):
-            add(f"{f} must be a list of short labels" + (" (lowercase)" if f == "concepts" else ""))
+    x = fm.get("concepts") or []
+    if not isinstance(x, list) or not all(isinstance(y, str) and CONCEPT_RE.match(y) for y in x):
+        add("concepts must be a list of short labels (lowercase)")
     lean = fm.get("lean") or []
     if not isinstance(lean, list) or not all(isinstance(x, dict) and isinstance(x.get("decl"), str)
                                              and DECL_RE.fullmatch(x["decl"]) and isinstance(x.get("build"), str)
@@ -247,16 +272,9 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
                 check_indexed_citation(item, body)
             except Bad as exc:
                 add(str(exc))
-    hist = fm.get("historical")
-    if hist is not None or str(v).startswith("archive:"):
-        if not isinstance(hist, dict) or set(hist) - {"vocabulary", "qualification", "locator", "foundation", "member"}:
-            add("historical needs vocabulary, qualification and durable locator; foundation and member are optional")
-        elif (not all(isinstance(hist.get(k), str) and 0 < len(hist[k].strip()) <= 1000
-                      for k in ("vocabulary", "qualification", "locator")) or
-              any(not isinstance(x, str) or len(x) > 1000 for x in hist.values())):
-            add("historical requires a vocabulary label, applicability qualification and durable source locator")
-        elif "foundation" in hist and not VERSION_RE.fullmatch(hist["foundation"]):
-            add("historical.foundation must be a vocabulary version or archive digest")
+    if "historical" not in fm:                      # awaiting the provenance migration: version_source comes then
+        for m in version_source_errors(fm.get("version_source"), v):
+            add(m)
     for item in lean if isinstance(lean, list) else []:
         if not isinstance(item, dict) or not (str(item.get("source", "")).startswith(("archive:", "exp:")) or
                                               isinstance(item.get("receipt"), dict) and "verified_at" in item["receipt"]):
@@ -455,11 +473,68 @@ def source_commissions(text):
                    for m in SOURCE_COMMISSION_RE.findall(text)})
 
 
-def provenance(r):
-    fm = r["fm"]
-    origin = source_commissions(str(fm.get("origin", "")))
-    cited = source_commissions(str(fm.get("author", "")) + "\n" + r["body"])
-    return origin, sorted(set(origin) | set(cited))
+_CREATED = {}   # (repository, record id) -> its creation, read from Git once per creating commit
+
+
+def creations():
+    """{record id: {"commit", "commission", "origin_text"}} for every record file Git saw added: the commission
+    named in the creating commit's trailer, and the `origin` text its first committed version carried (cards written
+    before the provenance ruling had one; it still holds the source links of migrated and recovered cards).
+    Provenance comes from Git, never from the card. Cached per head; each creation is read once."""
+    h = head()
+    key = (str(REPO), h)
+    if _CREATED.get("key") == key:
+        return _CREATED["map"]
+    prev = _CREATED.get("key")
+    since = prev[1] if prev and prev[0] == str(REPO) and prev[1] and h and git(
+        "merge-base", "--is-ancestor", prev[1], h, check=False).returncode == 0 else None
+    raw = git("log", "--diff-filter=A", "--no-renames", "--format=%x1e%H%x1f%B%x1d", "--name-only",
+              *([f"{since}..{h}"] if since else []), "--", RECS, check=False).stdout if h else ""
+    found = dict(_CREATED.get("found", {})) if since else {}
+    first = dict(found)
+    for chunk in raw.split("\x1e"):              # newest first: the last seen is the first creation
+        if "\x1d" not in chunk:
+            continue
+        head_, files = chunk.split("\x1d", 1)
+        sha, _, body = head_.partition("\x1f")
+        m = re.findall(r"^Cascade-Research-Commission: (\S+)$", body, re.M)
+        for path in files.split():
+            if path.startswith(RECS + "/") and path.endswith(".md"):
+                if Path(path).stem not in first:         # a record recreated after deletion keeps its first creation
+                    found[Path(path).stem] = (sha.strip(), m[-1] if m else None, path)
+    old = _CREATED.get("by_commit", {}) if since else {}
+    need = [f"{sha}:{path}" for rid, (sha, c, path) in found.items() if (rid, sha) not in old]
+    blobs = _blobs(need) if need else {}
+    by_commit = {}
+    out = {}
+    for rid, (sha, c, path) in found.items():
+        if (rid, sha) in old:
+            text = old[(rid, sha)]
+        else:
+            fm = (_parse_or_none(blobs.get(f"{sha}:{path}"), path) or ({}, ""))[0]
+            text = str(fm.get("origin", "") or "")[:2000]
+        by_commit[(rid, sha)] = text
+        out[rid] = {"commit": sha, "commission": c, "origin_text": text}
+    _CREATED.update(key=key, map=out, by_commit=by_commit, found=found)
+    return out
+
+
+def card_fm(fm):
+    """A card's frontmatter as readers see it: never the provenance fields a card may still carry before the
+    provenance migration has run."""
+    return {k: v for k, v in fm.items() if k not in LEGACY_FIELDS}
+
+
+def provenance(r, rid=None):
+    """(origin commissions, source commissions) of a record. The origin is the commission its creating commit was
+    written under (the commit trailer research_log reads); for a record created without one, the commissions its
+    first text named as its origin. Source commissions add the commissions its body cites. Read from Git: cards
+    carry no provenance."""
+    rid = rid or Path(r["file"]).stem
+    c = creations().get(rid) or {}
+    origin = [c["commission"]] if c.get("commission") else source_commissions(c.get("origin_text", ""))
+    origin = source_commissions(" ".join(origin)) if origin else []
+    return origin, sorted(set(origin) | set(source_commissions(r["body"])))
 
 
 def summary(rid, r, active, inbound=None, recs=None):
@@ -469,9 +544,9 @@ def summary(rid, r, active, inbound=None, recs=None):
          "concepts": fm.get("concepts") or [], "file": r["file"]}
     if fm.get("checked_against"):
         s["checked_against"] = fm["checked_against"]
-    if fm.get("historical"):
-        s["historical"] = fm["historical"]
-    origin, associated = provenance(r)
+    if fm.get("version_source"):
+        s["version_source"] = fm["version_source"]
+    origin, associated = provenance(r, rid)
     if origin:
         s["origin_commissions"] = origin
     if associated:
@@ -1077,8 +1152,8 @@ def commission_log(b):
                                      {e["record"] for e in events if e["op"] == "create" and e["record"]}),
            "handoff_versions": [e["commit"] for e in events if e["op"] == "commission_handoff"],
            "reading": "Each event is one commit by the memory service, attributed by the commission and participant "
-                      "the writer was bound to; records_added lists the record files a commit added (a batch adds several). Participant attribution is who called the tool; a record's author "
-                      "field may credit someone else. Earlier handoff text is in Git at the listed commits."}
+                      "the writer was bound to; records_added lists the record files a commit added (a batch adds several). Participant attribution is who called the tool. "
+                      "Earlier handoff text is in Git at the listed commits."}
     try:
         c = _cload(cid)
         filed = {m.group(1) for f in _returns(cid)
@@ -1106,13 +1181,7 @@ def _line(rid, r, active):
     return f"- [{title_of(r['body'])}](../records/{rid}.md) — {', '.join(bits)}"
 
 
-def _books(recs):
-    order = {b: i for i, b in enumerate(["I", "II", "III", "IV", "V", "VI", "VII", "VIII"])}
-    bs = {b for r in recs.values() for b in (r["fm"].get("books") or [])}
-    return sorted(bs, key=lambda b: (order.get(b, 99), b))
-
-
-def view(name, recs=None, book=None, author=None, concept=None, record=None):
+def view(name, recs=None, concept=None, record=None):
     if recs is None:
         recs, _ = load_all()
     active, _ = versions()
@@ -1131,9 +1200,9 @@ def view(name, recs=None, book=None, author=None, concept=None, record=None):
     sel = lambda pred: [(k, recs[k]) for k in sorted(recs, key=lambda x: x) if pred(recs[k]["fm"])]  # noqa: E731
     inb = inbound_index(recs)
     if name == "register":
-        out = [hdr, f"# Research register — Book {book}\n" if book else "# Research register — all records\n"]
+        out = [hdr, "# Research register — all records\n"]
         for k in KINDS:
-            rows = sel(lambda f: f.get("kind") == k and (not book or book in (f.get("books") or [])))
+            rows = sel(lambda f: f.get("kind") == k)
             if rows:
                 out.append(f"\n## {PLURAL.get(k, k.capitalize() + 's')} ({len(rows)})\n")
                 out += [_line(i, r, active) for i, r in rows]
@@ -1142,7 +1211,7 @@ def view(name, recs=None, book=None, author=None, concept=None, record=None):
         k = name[:-1] if name != "opportunities" else "opportunity"
         out = [hdr, f"# {name.capitalize()}\n"]
         for _ in [None]:
-            rows = sel(lambda f: f.get("kind") == k and (not book or book in (f.get("books") or [])))
+            rows = sel(lambda f: f.get("kind") == k)
             for i, r in rows:
                 out.append(_line(i, r, active))
                 if name == "objections":
@@ -1169,14 +1238,6 @@ def view(name, recs=None, book=None, author=None, concept=None, record=None):
             if hits:
                 out.append(_line(i, r, active))
                 out += [f"  - {x['relation']} by [{x['from']}](../records/{x['from']}.md)" for x in hits]
-        return "\n".join(out) + "\n"
-    if name == "author":
-        if not author:
-            raise Bad("author view needs author")
-        out = [hdr, f"# Contributions — {author}\n"]
-        for i, r in sel(lambda f: str(f.get("author", "")).lower().startswith(author.lower())):
-            out.append(_line(i, r, active))
-            out += [f"  - {x['relation']} by [{x['from']}](../records/{x['from']}.md)" for x in inb.get(i, [])]
         return "\n".join(out) + "\n"
     if name == "concept":
         d = on(concept or "", recs=recs, limit=500)
@@ -1205,7 +1266,7 @@ def view(name, recs=None, book=None, author=None, concept=None, record=None):
             out.append("Nothing outstanding.")
         return "\n".join(out) + "\n"
     raise Bad("view must be one of register, findings, opportunities, objections, cross-version, "
-              "settlement-candidates, author, concept, history, preservation")
+              "settlement-candidates, concept, history, preservation")
 
 
 def regenerate_views(recs=None, repo=None):
@@ -1254,18 +1315,14 @@ def match(rid, r, f):
     for k in ("kind", "grade", "state", "version"):
         if f.get(k) and fm.get(k) != f[k]:
             return False
-    if f.get("book") and f["book"] not in (fm.get("books") or []):
-        return False
     if f.get("concept") and normalize_text(f["concept"]) not in [normalize_text(c) for c in fm.get("concepts") or []]:
-        return False
-    if f.get("author") and not str(fm.get("author", "")).lower().startswith(f["author"].lower()):
         return False
     if f.get("migrated") is not None and bool(fm.get("migrated")) != f["migrated"]:
         return False
     for key, index in (("origin_commission", 0), ("source_commission", 1)):
         if f.get(key):
             query = source_commissions(f[key])
-            if len(query) != 1 or query[0] not in provenance(r)[index]:
+            if len(query) != 1 or query[0] not in provenance(r, rid)[index]:
                 return False
     return True
 
@@ -1300,7 +1357,7 @@ def search(b, recs=None):
         cons = " ".join(concepts)
         sc = lean_match_score(fm, q)
         if exact_commission:
-            origin, associated = provenance(r)
+            origin, associated = provenance(r, rid)
             sc += 20 * (exact_commission[0] in origin) + 8 * (exact_commission[0] in associated)
         for t in qt:
             sc += 5 * (t in cons.split() or any(t in c.split() for c in concepts)) \
@@ -1353,7 +1410,7 @@ def get(b, recs=None):
     if sec is not None:                       # targeted expansion: one section, or the table of sections
         if sec == "sources":
             fm = r["fm"]
-            links = list(dict.fromkeys(u.rstrip(".,;") for u in re.findall(r"https://github\.com/[^\s<>\]\)]+", str(fm.get("origin", "")) + "\n" + r["body"])))
+            links = list(dict.fromkeys(u.rstrip(".,;") for u in re.findall(r"https://github\.com/[^\s<>\]\)]+", r["body"])))
             pinned = []
             for u in links:
                 m = re.fullmatch(r"https://github\.com/WillWhittakerDHP/Cascade-Development-Environment/blob/([0-9a-f]{40})/(COMMISSIONS/[^#]+)(?:#.*)?", u)
@@ -1368,9 +1425,9 @@ def get(b, recs=None):
                          and p["source_read"]["path"].endswith(".lean")]
                 if paths:
                     candidates.append({"name": item["decl"], "candidate_sources": paths[:10]})
-            return {"id": rid, "version": fm.get("version"), "origin": fm.get("origin"),
-                    "origin_commissions": provenance(r)[0], "source_commissions": provenance(r)[1],
-                    "historical": fm.get("historical"), "checked_against": fm.get("checked_against") or [],
+            return {"id": rid, "version": fm.get("version"), "version_source": fm.get("version_source"),
+                    "origin_commissions": provenance(r, rid)[0], "source_commissions": provenance(r, rid)[1],
+                    "checked_against": fm.get("checked_against") or [],
                     "inspection_candidates": candidates,
                     "compiled_inspections": [{"source": x["source"], "path": x["path"], "name": x["decl"],
                                               "expected_build": x["build"]} for x in citations(fm) if str(x.get("source", "")).startswith(("exp:", "archive:")) and x.get("path")],
@@ -1391,11 +1448,11 @@ def get(b, recs=None):
                 "flags": flags(r["fm"], active, rid, recs), "other_sections": [t["section"] for t in toc if t["section"] != h]}
     if PILOT and retired(rid, recs):
         return {"now": now_block(rid, recs), "record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs),
-                "frontmatter": r["fm"], "body": r["body"], "revision": revision_of(r["fm"], r["body"])},
+                "frontmatter": card_fm(r["fm"]), "body": r["body"], "revision": revision_of(r["fm"], r["body"])},
                 "active_release": active,
                 "note": "This record is retired: its mathematics now lives in the current account(s) under `now` "
                         "(the part it carried, and whether as stated). The original follows unchanged, as history."}
-    return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs), "frontmatter": r["fm"],
+    return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs), "frontmatter": card_fm(r["fm"]),
                        "body": r["body"], "revision": revision_of(r["fm"], r["body"]),
                        "reviews": [{k: v for k, v in x.items() if k != "text"} for x in reviews_of(rid)]},
             "active_release": active,
@@ -1430,7 +1487,7 @@ def rank(query, recs, concept=None):
         sc = lean_match_score(fm, query) + 8.0 * (c in cons) + sum(3.0 * any(t in x.split() for x in cons) for t in qt)
         sc += sum(3.0 * (t in title) + min(text.count(t), 6) * 0.5 + 1.0 * (t in rid) for t in qt)
         if exact_commission:
-            origin, associated = provenance(r)
+            origin, associated = provenance(r, rid)
             sc += 20 * (exact_commission[0] in origin) + 8 * (exact_commission[0] in associated)
         if len(qt) > 1 and phrase in text:
             sc += 5
@@ -1462,9 +1519,6 @@ def flags(fm, active, rid=None, recs=None):
         f.append(f"{fm.get('version')} {v}")
     if fm.get("checked_against"):
         f.append("checked against " + ", ".join(fm["checked_against"]))
-    if fm.get("historical"):
-        h = fm["historical"]
-        f.append(f"{h['vocabulary']}: {h['qualification']}")
     if fm.get("migrated"):
         f.append("migrated")
     if fm.get("state") == "settled":
@@ -1518,8 +1572,7 @@ def dossier_entry(rid, r, recs, active, per):
     claim = body[secs[0][1]:secs[0][2]] if secs else ""
     text, left = excerpt_paragraphs(claim, per)
     e = {"id": rid, "title": title_of(body), "kind": fm.get("kind"), "grade": fm.get("grade"),
-         "state": fm.get("state"), "origin": fm.get("origin"),
-         "flags": flags(fm, active, rid, recs), "claim": text}
+         "state": fm.get("state"), "flags": flags(fm, active, rid, recs), "claim": text}
     if left:
         e["claim_cut"] = (f"{left} more characters of the claim not shown (qualifications may be among them): "
                           f"research_get(id, section='claim')")
@@ -1660,7 +1713,8 @@ def status():
     return {"service": "cascade-research", "service_sha256": SERVICE_SHA256, "head": head(), "branch": BRANCH, "remote": REMOTE or None,
             "unpushed_commits": ahead, "last_push": ps, "records": len(recs), "by_kind": counts,
             "migrated_unreviewed": sum(bool(r["fm"].get("migrated")) for r in recs.values()),
-            "active_release": active, "valid": not errs, "errors": errs[:30]}
+            "active_release": active, "valid": not errs, "errors": errs[:30],
+            "awaiting_provenance_migration": len(awaiting_migration(recs))}
 
 
 def schema():
@@ -1669,13 +1723,20 @@ def schema():
             "states": STATES, "relations": RELATIONS,
             "preserved": list(PRESERVED) + ["body (title and claim)"],
             "revised": "research_revise changes the body, title and Lean citations, and may lower the grade; id, kind, "
-                       "version, bridge and historical never change",
-            "maintained": ["books", "concepts", "origin", "author", "checked_against", "migrated → false",
+                       "version, version_source and bridge never change",
+            "maintained": ["concepts", "checked_against", "migrated → false",
                            "indexed_lean (append existing inline citations with their pinned compiler receipts)",
                            "added relations", "state/settled_by via settle"],
-            "historical": {"version": "archive:sha256:<full digest> for archive vocabularies, exp:<commit> for Git experiments",
-                           "fields": ["vocabulary", "qualification", "locator", "foundation (optional)", "member (optional)"],
-                           "evidence": "Keep inspect_experimental.lean_citation in lean; checked_against records a later applicability check."},
+            "provenance": "Cards carry no provenance: no author, origin or books. Who wrote a card and under which "
+                          "commission is in the memory's Git history and commit trailers (research_log, research_changes; "
+                          "origin_commission in research_search reads the creating commit).",
+            "version_source": {"version": "archive:sha256:<full digest> for archive vocabularies, exp:<commit> for Git experiments",
+                               "fields": ["locator (where the original is durably kept; required for archive versions)",
+                                          "member (optional: the file or passage inside it)",
+                                          "foundation (optional: the exact earlier vocabulary an experimental result was built on)"],
+                               "evidence": "Keep inspect_experimental.lean_citation in lean; checked_against records a later applicability check.",
+                               "scope": "Where a claim applies, and what is proved versus proposed, is mathematics: state it in "
+                                        "the claim (hypotheses, scope), or as its own card related to this one."},
             "overlap": "Batch preview suggests candidates. Record independent evidence with supports; same_claim_as needs human grounds.",
             "recovery": "RR-01 etc. is a retrospective investigation, with issued participants and no development phase.",
             "rules": [
@@ -1807,7 +1868,15 @@ def _list(b, k, rx, n=20):
     return v
 
 
+NO_PROVENANCE = ("cards carry no provenance: no author, origin or books (Git keeps who wrote what, under which "
+                 "commission). Evidence identity goes in version_source (locator, member, foundation); where a claim "
+                 "applies is part of the claim, or its own card")
+
+
 def new_record(b, who, used_ids):
+    given = sorted(k for k in LEGACY_FIELDS if b.get(k) is not None)
+    if given:
+        raise Bad(f"{NO_PROVENANCE} (drop {given})")
     kind = b.get("kind")
     if kind not in KINDS:
         raise Bad(f"kind must be one of {KINDS} (when unsure, note)")
@@ -1831,12 +1900,9 @@ def new_record(b, who, used_ids):
     fm["version"] = version
     if kind in STATEFUL:
         fm["state"] = "open"
-    fm["author"] = _text(b, "author", 120, False) or who
-    fm["origin"] = _text(b, "origin", 500)
-    fm["books"] = _list(b, "books", BOOK_RE)
     fm["concepts"] = [unicodedata.normalize("NFC", c.lower()) for c in _list(b, "concepts", re.compile(r"^.{1,60}$"))]
-    if b.get("historical") is not None:
-        fm["historical"] = b["historical"]
+    if b.get("version_source") is not None:
+        fm["version_source"] = b["version_source"]
     if b.get("lean"):
         fm["lean"] = b["lean"]
     if b.get("bridge"):
@@ -1868,8 +1934,8 @@ def create(b):
     return idempotent("create", b, do)
 
 
-CREATE_FIELDS = {"kind", "title", "claim", "origin", "grade", "version", "books", "concepts", "relations",
-                 "lean", "bridge", "author", "slug", "date", "historical"}
+CREATE_FIELDS = {"kind", "title", "claim", "grade", "version", "version_source", "concepts", "relations",
+                 "lean", "bridge", "slug", "date"}
 
 
 def overlap_candidates(recs, added):
@@ -1946,6 +2012,9 @@ def plan_items(items, who, base=None, commit_ok=False):
         o["request_id"] = irid
         if not isinstance(irid, str) or not REQ_RE.match(irid):
             o.update(outcome="refused", reason="request_id: 6-64 characters of [A-Za-z0-9._-], starting with a letter")
+            continue
+        if item.keys() & set(LEGACY_FIELDS):
+            o.update(outcome="refused", reason=NO_PROVENANCE + f" (drop {sorted(item.keys() & set(LEGACY_FIELDS))})")
             continue
         if item.keys() - CREATE_FIELDS:
             o.update(outcome="refused", reason=f"unknown fields {sorted(item.keys() - CREATE_FIELDS)}"); continue
@@ -2176,8 +2245,8 @@ def relate(b):
 
 
 def maintain(b):
-    """Editorial maintenance: books, concepts, origin, author (attribution correction), checked_against (add),
-    migrated → false (review). Never the claim, kind, grade, version, lean or bridge."""
+    """Editorial maintenance: concepts, checked_against (add), indexed citations, migrated → false (review).
+    Never the claim, kind, grade, version, lean or bridge."""
     who = principal(b)
     bound = bind(b, "maintain")
 
@@ -2188,12 +2257,13 @@ def maintain(b):
         ch = b.get("set") or {}
         if not isinstance(ch, dict):
             raise Bad("set must be an object")
-        bad = set(ch) - {"books", "concepts", "origin", "author"}
+        bad = set(ch) - {"concepts"}
         if b.get("delete") is not None:
             return _delete(rid, p, b, who, bound)
         if bad:
-            raise Bad(f"{sorted(bad)} cannot be maintained: anything that changes the substance of a claim is a "
-                      "new record; state changes go through settle; relations through relate")
+            raise Bad(f"{sorted(bad)} cannot be maintained: cards carry no provenance (author, origin, books: Git "
+                      "keeps who wrote what); anything that changes the substance of a claim is a revision or a new "
+                      "record; state changes go through settle; relations through relate")
         for k, v in ch.items():
             fm[k] = [unicodedata.normalize("NFC", x.lower()) for x in v] if k == "concepts" and isinstance(v, list) else v
         for v in b.get("add_checked_against") or []:
@@ -2223,6 +2293,93 @@ def maintain(b):
         p.write_text(render(fm, body))
         return {"id": rid, **commit([p], "maintain", rid, title_of(body), reason, who, bound=bound)}
     return idempotent("maintain", b, do)
+
+
+def awaiting_migration(recs):
+    """{record id: [provenance fields it still carries]}: what migrate_provenance has yet to remove."""
+    return {rid: [k for k in LEGACY_FIELDS if k in r["fm"]] for rid, r in recs.items()
+            if any(k in r["fm"] for k in LEGACY_FIELDS)}
+
+
+def migrate_provenance(b):
+    """The provenance migration (Owner, 9 Dec 2026: "remove origin, author, and books. Not hide. Remove."). One
+    commit through the service, under a commission, by its lead or the Owner: every card loses author, origin and
+    books; a card with `historical` moves its locator, member and foundation into version_source and loses the rest
+    (the vocabulary label is provenance; the qualification is mathematics). A historical card is migrated only once
+    `qualifications_placed` says where its qualification now lives: "claim" (revised into the claim with
+    research_revise) or the id of its own card, related to this one. The others stay as they are and are listed.
+    dry_run (the default) writes nothing and reports the counts and every historical card."""
+    who = principal(b)
+    bound = bind(b, "migrate_provenance")
+    if bound.get("role") not in ("lead", "owner"):
+        raise Bad("the provenance migration is for a commission's lead or the Owner")
+    placed = b.get("qualifications_placed") or {}
+    if not isinstance(placed, dict) or not all(isinstance(k, str) and isinstance(v, str) and 0 < len(v) <= 200
+                                               for k, v in placed.items()):
+        raise Bad('qualifications_placed: {"<card id>": "claim" or "<id of the card that now states it>"}')
+    recs, _ = load_all()
+    related = lambda a, z: any(t == z for _r, t, _n in rels(recs[a]["fm"])) or \
+        any(t == a for _r, t, _n in rels(recs[z]["fm"]))  # noqa: E731
+    counts = {"records": len(recs), **{k: sum(k in r["fm"] for r in recs.values()) for k in LEGACY_FIELDS}}
+    plan, historical, pending, cannot = {}, [], [], []
+    for rid in sorted(recs):
+        fm = dict(recs[rid]["fm"])
+        if not any(k in fm for k in LEGACY_FIELDS):
+            continue
+        hist = fm.get("historical")
+        for k in ("author", "origin", "books"):
+            fm.pop(k, None)
+        if hist is not None:
+            entry = {"id": rid, "title": title_of(recs[rid]["body"]), "version": fm.get("version"), "historical": hist}
+            where = placed.get(rid)
+            src = {k: hist[k] for k in VERSION_SOURCE_KEYS if isinstance(hist, dict) and hist.get(k)}
+            problem = None
+            if where is None:
+                problem = "qualification not yet placed in theory content"
+            elif where != "claim" and (where not in recs or not related(rid, where)):
+                problem = f"{where!r} is not a card related to this one"
+            elif version_source_errors(src or None, fm.get("version")):
+                problem = "; ".join(version_source_errors(src or None, fm.get("version")))
+            if problem:
+                entry["blocked"] = problem
+                (pending if where is None else cannot).append(rid)
+                historical.append(entry)
+                if any(k in recs[rid]["fm"] for k in ("author", "origin", "books")):
+                    plan[rid] = fm                   # strip the rest now; historical waits
+                continue
+            entry["qualification_now_in"] = where
+            entry["version_source"] = src
+            historical.append(entry)
+            fm.pop("historical")
+            if src:
+                fm["version_source"] = src
+        plan[rid] = fm
+    unknown = sorted(set(placed) - {h["id"] for h in historical})
+    out = {"head": head(), "counts_before": counts, "cards_to_change": len(plan), "historical": historical,
+           "historical_waiting": pending, "historical_blocked": cannot, "placements_for_cards_without_historical": unknown}
+    if b.get("dry_run", True) is not False:
+        return dict(out, dry_run=True)
+    if cannot or unknown:
+        raise Bad("qualifications_placed names placements that cannot be used: " + "; ".join(
+            [f"{h['id']}: {h['blocked']}" for h in historical if h["id"] in cannot] +
+            [f"{x}: carries no historical" for x in unknown]) + " (nothing was written; run a dry run to see the plan)")
+
+    def do():
+        if head() != out["head"]:
+            raise Bad("the memory moved since this plan was read; run the migration again")
+        changed = []
+        for rid, fm in plan.items():
+            p = REPO / RECS / f"{rid}.md"
+            p.write_text(render(fm, recs[rid]["body"]))
+            changed.append(p)
+        lines = [f"{h['id']}: qualification now in {h['qualification_now_in']}" for h in historical
+                 if h.get("qualification_now_in")]
+        reason = ("Owner ruling, 9 Dec 2026: cards carry no provenance. Removed author, origin and books from "
+                  f"{len(plan)} cards; historical moved to version_source for {len(lines)}." +
+                  ("\n\n" + "\n".join(lines) if lines else ""))
+        res = commit(changed, "migrate_provenance", "corpus", "remove card provenance", reason, who, bound=bound)
+        return dict(out, dry_run=False, remaining=awaiting_migration(load_all()[0]), **res)
+    return idempotent("migrate_provenance", b, do)
 
 
 def _delete(rid, p, b, who, bound):
@@ -2350,6 +2507,10 @@ def _authorized(field, op, ofm, nfm):
             o = ofm.get("lean") or []
             return (nfm.get("lean") or [])[:len(o)] == o
         return False
+    if op == "migrate_provenance" and field == "version_source":     # historical's evidence identity, moved
+        h = ofm.get("historical") or {}
+        return "historical" not in nfm and ofm.get("version_source") is None and \
+            nfm.get("version_source") == {k: h[k] for k in VERSION_SOURCE_KEYS if h.get(k)}
     return field == "relation"          # relate (remove/retype needs a reason there), maintain and delete drop relations
 
 
@@ -2396,7 +2557,9 @@ def immutability(base: str):
 def validate(b):
     recs, perr = load_all()
     errs = validate_all(recs, perr)
-    res = {"records": len(recs), "valid": not errs, "errors": errs}
+    waiting = awaiting_migration(recs)
+    res = {"records": len(recs), "valid": not errs, "errors": errs,
+           "awaiting_provenance_migration": {"cards": len(waiting), "ids": sorted(waiting)[:50]}}
     if b.get("since"):
         outside, service = immutability(b["since"])
         res["changed_outside_rules"] = outside
@@ -2421,8 +2584,10 @@ def revision_of(fm, body):
     dependencies: its depends_on relations). Other relations, state, scope, tags and attribution are not part of it:
     saying what a record supports, answers or relates to doesn't change what it claims."""
     deps = sorted({t for r, t, _n in rels(fm) if r in REVISION_RELATIONS})
+    # A text written before the provenance migration that carried `historical` keeps the digest its reviews pinned.
     return hashlib.sha256(canon({**{k: fm.get(k) for k in REVISION_FIELDS}, "depends_on": deps,
-                                 **({"historical": fm["historical"]} if "historical" in fm else {}), "body": body.strip()}).encode()).hexdigest()[:16]
+                                 **({"historical": fm["historical"]} if "historical" in fm else {}),
+                                 "body": body.strip()}).encode()).hexdigest()[:16]
 
 
 def reviews_of(rid):
@@ -2460,7 +2625,7 @@ def revisions_of(rid, r):
     out.append({"revision": cur, "current": True, "reviews": reviews.get(cur, []),
                 "text": {"title": title_of(body), "body": body.strip(), "grade": fm.get("grade"),
                          "lean": fm.get("lean") or []}})
-    return {"id": rid, "author": fm.get("author"), "revisions": out,
+    return {"id": rid, "revisions": out,
             "note": "each revision's reviews examined that text; a review of an earlier revision does not count for "
                     "the current one"}
 
@@ -3598,7 +3763,7 @@ def changes(b):
             if rid in focus or (new and not old and rel_touch):
                 if not old and new:
                     events.append(dict(who, event="created", record=rid, title=title_of(nbody), kind=nfm.get("kind"),
-                                       origin=str(nfm.get("origin", ""))[:300]))
+                                       **({"origin": str(nfm["origin"])[:300]} if nfm.get("origin") else {})))
                 elif old and not new:
                     events.append(dict(who, event="deleted", record=rid, title=title_of(obody)))
                 elif old and new:
@@ -3640,7 +3805,7 @@ def changes(b):
         r = recs_u.get(rid)
         if not r:
             continue
-        origin = str(r["fm"].get("origin", ""))
+        origin = (creations().get(rid) or {}).get("origin_text", "")
         fs = first_seen.get(rid)
         if "earlier register" in origin:
             limits.append({"where": "migrated record", "record": rid, "reading": "this record came from the earlier "
@@ -3703,10 +3868,11 @@ SRC_LINE_RE = re.compile(r"\b([0-9a-f]{40})\b,?\s+([\w./-]+\.(?:md|lean|json|yam
 QUALIFIED_RE = re.compile(r"`([A-Z][\w']*(?:\.[\w'₀-₉]+)+)`")
 
 
-def _origin_sources(fm, body):
-    """Historical sources a record names, with how to read each."""
+def _origin_sources(rid, body):
+    """Historical sources a record names (in its text, or in the origin its first committed version gave, read from
+    Git), with how to read each."""
     out, seen = [], set()
-    text = str(fm.get("origin", "")) + "\n" + body
+    text = (creations().get(rid) or {}).get("origin_text", "") + "\n" + body
     for repo, commit, path in GH_LINK_RE.findall(text):
         key = (commit, path)
         if key in seen:
@@ -3752,8 +3918,8 @@ def _text_leads(rid, recs, g, n=8):
 def _dossier(rid, recs, g, full):
     fm, body = recs[rid]["fm"], recs[rid]["body"]
     d = {"card": rid, "degree": {v: len(g["nb"][v][rid]) for v in STRUCT_VIEWS},
-         "origin": str(fm.get("origin", "")), "author": str(fm.get("author", "")),
-         "origin_sources": _origin_sources(fm, body), "declarations": _decl_overlap(rid, recs, g),
+         "origin_commissions": provenance(recs[rid], rid)[0],
+         "origin_sources": _origin_sources(rid, body), "declarations": _decl_overlap(rid, recs, g),
          **({"text_leads": _text_leads(rid, recs, g, 8)} if full else
             {"dossier": f'research_view(name="unlinked", id="{rid}") adds text leads and links gained or lost'})}
     if full:
@@ -3851,7 +4017,7 @@ def discover_markdown(res):
     for e in res["entries"]:
         if res["mode"] == "unlinked":
             out.append(f"## {t(e['card'])}\n`{e['card']}` · degree {e['degree']['all']}\n")
-            out.append(f"- origin: {e['origin'][:300] or '—'}")
+            out.append(f"- created under: {', '.join(e['origin_commissions']) or '— (no commission in Git)'}")
             for s_ in e["origin_sources"]:
                 out.append(f"  - source: {s_['url']}" + (f" — read with `{s_['read_with']}`" if s_.get("read_with") else ""))
             for dd in e["declarations"]:
@@ -4178,7 +4344,7 @@ def atlas_card(b):
         raise Missing(f"no card {rid!r} at {commit[:12]}")
     fm = recs[rid]["fm"]
     active, _ = versions()
-    keep = ("kind", "grade", "state", "version", "checked_against", "origin", "author", "concepts", "books")
+    keep = ("kind", "grade", "state", "version", "version_source", "checked_against", "concepts")
     return {"commit": commit, "id": rid, "title": title_of(recs[rid]["body"]), "body": recs[rid]["body"],
             "frontmatter": {k: fm[k] for k in keep if k in fm}, "version_flag": flag(fm, active),
             "lean": [x.get("decl") for x in citations(fm) if isinstance(x, dict)][:60],
@@ -4257,11 +4423,10 @@ class Handler(BaseHTTPRequestHandler):
                               offset=b.get("offset") or 0, budget=b.get("budget")),
             "/history": lambda: history(b.get("id", ""), depth=b.get("depth", 2)),
             "/view": lambda: (_discover_view(b) if b.get("name") in ("unlinked", "outrun") else
-                              {"name": b.get("name"), "markdown": view(b.get("name"), book=b.get("book"),
-                                                                       author=b.get("author"), concept=b.get("concept"),
+                              {"name": b.get("name"), "markdown": view(b.get("name"), concept=b.get("concept"),
                                                                        record=b.get("id"))}),
             "/validate": lambda: validate(b), "/create": lambda: create(b), "/batch": lambda: create_batch(b), "/relate": lambda: relate(b),
-            "/maintain": lambda: maintain(b), "/settle": lambda: settle(b), "/review": lambda: review(b),
+            "/maintain": lambda: maintain(b), "/migrate_provenance": lambda: migrate_provenance(b), "/settle": lambda: settle(b), "/review": lambda: review(b),
             "/sync": lambda: remote_sync(push=b.get("push", True)), "/status": status, "/schema": schema,
             "/commission/open": lambda: commission_open(b), "/commission/status": lambda: commission_status(b),
             "/commission/participant": lambda: participant_issue(b), "/commission/handoff": lambda: handoff_post(b),
