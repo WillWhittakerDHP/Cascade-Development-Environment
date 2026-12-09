@@ -346,6 +346,20 @@ class LivingBank(unittest.TestCase):
         d = self.L.draw(self.wd, "lb-draw-0001", 3, "t", "T", "test")
         self.assertNotIn(fam, d["provenance"]["families"])
 
+    def test_reopening_an_unchanged_case_keeps_the_stored_view(self):
+        # 1.13.1: the shown file is content-named and read-only; a second opening rewrote it (PermissionError for
+        # the service account; root, which ignores the mode, hid the defect in these tests)
+        self.L.open_case(self.wd, "SYN-3", "t", "regression", "T")
+        opens = lambda: [e for e in bank._ledger(self.wd)["events"] if e["event"] == "open_case"]
+        f = self.wd / opens()[0]["shown_file"]
+        before = (f.stat().st_mtime_ns, f.stat().st_ino, f.stat().st_mode)
+        time.sleep(0.01)
+        r = self.L.open_case(self.wd, "SYN-3", "u", "rereading", "T")
+        self.assertEqual(len(opens()), 2)
+        self.assertEqual(opens()[1]["shown_file"], opens()[0]["shown_file"])
+        self.assertEqual((f.stat().st_mtime_ns, f.stat().st_ino, f.stat().st_mode), before)
+        self.assertEqual(json.loads(f.read_text())["original"], r["case"]["original"])
+
     def test_retire_flag_note_exposure(self):
         a = self.L.add(self.wd, {"original": "To retire."}, "t")
         c = self.L.add(self.wd, {"original": "Its correction.", "corrects": a["id"]}, "t")
