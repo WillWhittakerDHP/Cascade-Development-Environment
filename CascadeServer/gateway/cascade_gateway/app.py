@@ -490,7 +490,8 @@ mcp = MCPServer("cascade-lab", instructions=(
     "blind examination bank_seal, bank_answers, bank_unseal, bank_amend. Nothing is published "
     "until workspace_publish. Checks are fresh elaboration against a cached, source-bound foundation build. "
     "The research memory (what has been thought, found, challenged and wondered about): research_on (everything "
-    "bearing on a concept), research_search, research_get, research_history; contribute with research_record, "
+    "bearing on a concept), research_search, research_get, research_history, research_between (how two subjects connect) and research_partners "
+    "(unlinked cards beside one); contribute with research_record, "
     "research_relate, research_maintain, research_review, research_settle; research_schema gives the rules. Every result carries its "
     "Cascade version and whether it has been checked under the active release. Recording ideas and exploring need no "
     "commission; bank evidence, reviews, conclusions and publishing belong to one (each tool says which)."),
@@ -1129,6 +1130,37 @@ async def research_history(id: str, depth: int = 2, store: str | None = None) ->
 
 
 @mcp.tool(annotations=RO)
+async def research_between(a: str | list[str], b: str | list[str], max_len: int = 3, direct: int = 30,
+                           paths: int = 12, middles: int = 12, at: str | None = None,
+                           store: str | None = None) -> dict:
+    """How one subject connects to another in research memory: direct links, the cards adjacent to both (middles,
+    most specific first), witness paths of at most max_len steps (1-3) with each step's relation, the interior card
+    most paths pass through and what remains without it — computed twice, over every relation ("all") and without
+    `relates` ("specific"), so you can see which connections rest on typed relations. A subject is a record id, a
+    list of ids, commission:<ID> (cards whose origin names it), decl:<Lean name> (cards citing it exactly),
+    concept:<tag>, or a phrase (research_on's ranking, top 30). Cards in both subjects are listed apart and never
+    used as evidence. The result is one JSON document (schema cascade.structure/1): deterministic for a memory head,
+    with the cards and full relation objects its steps index (steps are positions in `arcs`), so it can be handed
+    unchanged to the teacher or rendered as a page (scripts/structure_page.py). at=<memory commit> (the `head` of an
+    earlier result) reads memory as it stood then, so the same call reproduces the same JSON."""
+    return await R.call(me(), "/between", {"a": a, "b": b, "max_len": max_len, "direct": direct, "paths": paths,
+                                           "middles": middles, "at": at, "store": store})
+
+
+@mcp.tool(annotations=RO)
+async def research_partners(seed: str | list[str], partners: int = 10, min_shared: int = 2,
+                            at: str | None = None, store: str | None = None) -> dict:
+    """Which unlinked cards keep turning up beside a subject (usually one card), and through which neighbours: each
+    partner has no relation to the seed and shares at least min_shared neighbours with it, scored so that specific
+    neighbours count more than hubs. Each shared card is shown with its relations to both sides and its shape
+    (co-cited: it points at both; co-citing: both point at it), for every relation and without `relates`. The seed
+    takes the same forms as research_between's subjects. Same portable JSON (schema cascade.structure/1); at= as
+    for research_between."""
+    return await R.call(me(), "/partners", {"seed": seed, "partners": partners, "min_shared": min_shared,
+                                            "at": at, "store": store})
+
+
+@mcp.tool(annotations=RO)
 async def research_view(name: str, author: str | None = None,
                         concept: str | None = None, id: str | None = None, store: str | None = None) -> dict:
     """A generated view as Markdown: register, findings, opportunities, objections,
@@ -1556,6 +1588,7 @@ REST = {
     "bank_survey": (op_bank_survey, True),
     "research_on": (research_on, True), "research_search": (research_search, True), "research_get": (research_get, True),
     "research_history": (research_history, True), "research_view": (research_view, True),
+    "research_between": (research_between, True), "research_partners": (research_partners, True),
     "research_log": (research_log, True), "research_grounds": (research_grounds, True),
     "research_revise": (research_revise, True),
     "research_schema": (research_schema, True), "research_status": (research_status, True),

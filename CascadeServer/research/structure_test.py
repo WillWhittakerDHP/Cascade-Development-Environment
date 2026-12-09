@@ -1,0 +1,156 @@
+"""Structural search: research_between and research_partners.
+    python3 CascadeServer/research/structure_test.py
+Against a throwaway memory whose records are written directly (read paths only). Checks the four defects found in
+review of the prototype (overlapping subjects, 3-step witnesses, relation direction, order-independent discovery),
+the two views, retired records, subject kinds, determinism and that the result carries every arc its steps cite.
+Set STRUCT_SNAPSHOT=<atlas snapshot.json> to also load a full register and report the A001/A003 counts.
+"""
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+T = Path(tempfile.mkdtemp(prefix="structure-test-"))
+vj = T / "VERSIONS.json"
+vj.write_text(json.dumps({"cascade": {"active_release": "1.0.1", "releases": {"1.0.1": {"source": "1.0.1"}}}}))
+os.environ.update(CASCADE_RESEARCH_ROOT=str(T), CASCADE_RESEARCH_SOCKET=str(T / "s.sock"), CASCADE_RESEARCH_REMOTE="",
+                  CASCADE_VERSIONS_JSON=str(vj), CASCADE_RESEARCH_FORMAT=str(HERE / "FORMAT.md"),
+                  CASCADE_RESEARCH_ORGANIZATION="1")
+spec = importlib.util.spec_from_file_location("svc", HERE / "cascade_research_service.py")
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+m.init_repo(); m.ensure_skeleton()
+
+passed = failed = 0
+
+
+def ok(cond, what, extra=""):
+    global passed, failed
+    passed, failed = passed + bool(cond), failed + (not cond)
+    print(("PASS " if cond else "FAIL ") + what + (f"  [{extra}]" if not cond and extra else ""))
+
+
+def write(records):
+    """records: {id: dict(title, kind, origin, concepts, relations, lean)}; replaces the record set and commits."""
+    d = m.REPO / m.RECS
+    for p in d.glob("*.md"):
+        p.unlink()
+    for rid, r in records.items():
+        fm = {"id": rid, "kind": r.get("kind", "finding"), "version": "1.0.1", "origin": r.get("origin", "test"),
+              "concepts": r.get("concepts", []), "relations": r.get("relations", [])}
+        if fm["kind"] in ("finding", "note", "hypothesis", "objection"):
+            fm["grade"] = "argued"
+        if fm["kind"] in ("question", "obligation", "hypothesis"):
+            fm["state"] = "open"
+        if r.get("lean"):
+            fm["lean"] = [{"decl": x, "build": "b"} for x in r["lean"]]
+        (d / f"{rid}.md").write_text(m.render(fm, f"# {r.get('title', rid)}\n\n{r.get('body', 'A claim.')}\n"))
+    m.git("add", "-A")
+    m.git("commit", "-q", "-m", "fixture", "--allow-empty")
+
+
+def R(rid, **kw):
+    return {rid: kw}
+
+
+def rel(verb, target, **meta):
+    return {verb: target, **meta}
+
+
+# 1 · overlap has one meaning: a card in both subjects is never an endpoint, interior or middle evidence
+write({"a": {}, "b": {}, "s": {}, "w": {"relations": [rel("relates", "s")]}})
+r = m.between({"a": ["a", "s"], "b": ["b", "s"]})
+ok(r["subjects"]["both"]["members"] == ["s"], "a card in both subjects is listed as such")
+ok(all(r["views"][v]["middles"] == [] and r["views"][v]["counts"]["paths"] == 0 for v in m.STRUCT_VIEWS),
+   "a neighbour of the shared card is no middle", r["views"]["all"]["middles"])
+
+# 2 · three-step connections come with witnesses and their cards
+write({"a": {"relations": [rel("supports", "x")]}, "x": {"relations": [rel("supports", "y")]},
+       "y": {"relations": [rel("supports", "b")]}, "b": {}})
+r = m.between({"a": "a", "b": "b"})
+w = r["views"]["all"]["witnesses"]["paths"]
+ok(r["views"]["all"]["counts"]["by_length"]["3"] == 1 and len(w) == 1 and w[0]["path"] == ["a", "x", "y", "b"],
+   "a 3-step connection has a witness", w)
+ok(set(r["cards"]) == {"a", "x", "y", "b"}, "the witness's cards travel with the result")
+
+# 3 · direction is data: a middle that carries both ends is co-cited (it points at both)
+write({"seed": {}, "p": {}, "m1": {"relations": [rel("supports", "seed"), rel("supports", "p")]},
+       "m2": {"relations": [rel("relates", "seed"), rel("relates", "p")]}})
+r = m.partners({"seed": "seed"})
+pa = r["views"]["all"]["partners"]
+ok(pa and pa[0]["partner"] == "p" and {v["shape"] for v in pa[0]["via"]} == {"co-cited"}, "shape read from arc direction", pa)
+st = pa[0]["via"][0]["seed_steps"][0]
+ok(r["arcs"][st]["source"] in ("m1", "m2") and r["arcs"][st]["target"] == "seed", "steps index the arcs they cite")
+
+# 4 · discovery does not depend on which id sorts first
+write({"z": {"relations": [rel("relates", "m1"), rel("relates", "m2")]},
+       "a": {"relations": [rel("relates", "m1"), rel("relates", "m2")]}, "m1": {}, "m2": {}})
+ok([p["partner"] for p in m.partners({"seed": "z"})["views"]["all"]["partners"]] == ["a"]
+   and [p["partner"] for p in m.partners({"seed": "a"})["views"]["all"]["partners"]] == ["z"], "partners are symmetric")
+
+# views: relates links vanish in the specific view; metadata survives; retired cards are not cards
+write({"a1": {"origin": "A001 work", "relations": [rel("relates", "b1", note="a clue"), rel("refines", "b2", part="Closure")]},
+       "a2": {"origin": "A001 work", "relations": [rel("depends_on", "hub")]},
+       "b1": {"origin": "A003 work", "relations": [rel("depends_on", "hub")]},
+       "b2": {"origin": "A003 work", "relations": [rel("carries", "old", complete=True)]},
+       "old": {"origin": "earlier", "relations": [rel("supports", "a2")]},
+       "hub": {}, "lone": {"concepts": ["grain"], "lean": ["X.y"]}})
+r = m.between({"a": "commission:A001", "b": "commission:A003"})
+va, vs = r["views"]["all"], r["views"]["specific"]
+ok(r["subjects"]["a"]["members"] == ["a1", "a2"] and r["subjects"]["b"]["members"] == ["b1", "b2"], "commission subjects by origin")
+ok(va["counts"]["by_length"]["1"] == 2 and vs["counts"]["by_length"]["1"] == 1, "relates counted in all, not in specific")
+d = [r["arcs"][i] for st in vs["witnesses"]["direct"][0]["steps"] for i in st]
+ok(d and d[0]["verb"] == "refines" and d[0].get("part") == "Closure", "the surviving link keeps its verb and section", d)
+ok(any(a.get("note") == "a clue" for a in r["arcs"]), "relation notes travel with the result")
+ok("old" not in r["cards"] and all(a["target"] != "old" for a in r["arcs"]), "a retired record is not a card")
+ok(m.between({"a": "old", "b": "a1"})["subjects"]["a"]["resolved"][0]["members"] == ["b2"], "a retired subject resolves to its head")
+ok(m.between({"a": "decl:X.y", "b": "a1"})["subjects"]["a"]["members"] == ["lone"], "decl subject by exact citation")
+ok(m.between({"a": "concept:grain", "b": "a1"})["subjects"]["a"]["members"] == ["lone"], "concept subject by tag")
+ok(va["middles"] and va["middles"][0]["card"] == "hub", "a card adjacent to both is a middle")
+j1 = json.dumps(m.between({"a": "commission:A001", "b": "commission:A003"}), sort_keys=True)
+ok(j1 == json.dumps(r, sort_keys=True), "deterministic at one head")
+ok(r["schema"] == "cascade.structure/1" and "computed_at" not in r, "schema id, no timestamps")
+for bad, why in (({"a": "nothing-here", "b": "a1"}, "unknown subject"), ({"a": "a1", "b": "a1"}, "coinciding subjects"),
+                 ({"a": "a1", "b": "b1", "max_len": 5}, "max_len bound")):
+    try:
+        m.between(bad); ok(False, f"refuses {why}")
+    except m.Bad:
+        ok(True, f"refuses {why}")
+
+# at=<commit>: memory as it stood then, byte-identical to the result computed at that head
+h0 = r["head"]
+write({"a1": {"origin": "A001 work"}, "b1": {"origin": "A003 work"}})
+ok(m.between({"a": "commission:A001", "b": "commission:A003"})["views"]["all"]["counts"]["paths"] == 0, "the head moved")
+ok(json.dumps(m.between({"a": "commission:A001", "b": "commission:A003", "at": h0}), sort_keys=True) == j1,
+   "at=<earlier head> reproduces the earlier result exactly")
+for bad in ("zzz", "0" * 40):
+    try:
+        m.between({"a": "a1", "b": "b1", "at": bad}); ok(False, f"refuses at={bad[:6]}")
+    except m.Bad:
+        ok(True, f"refuses at={bad[:6]}")
+
+snap = os.environ.get("STRUCT_SNAPSHOT")
+if snap:
+    s = json.load(open(snap))
+    recs = {}
+    for x in s["records"]:
+        recs[x["id"]] = {"title": x["title"], "kind": x["kind"], "concepts": x["concepts"],
+                         "origin": " ".join(x["origins"]) or "migrated",
+                         "relations": [dict({e[0]: e[1]}, **({"note": e[2]} if len(e) > 2 and e[2] else {}),
+                                            **({"part": e[3]} if len(e) > 3 and e[3] else {}))
+                                       for e in x["edges"] if e[1] != x["id"]]}
+    ids = set(recs)
+    for x in recs.values():
+        x["relations"] = [q for q in x["relations"] if next(iter(q.values())) in ids]
+    write(recs)
+    r = m.between({"a": "commission:A001", "b": "commission:A003"})
+    print("snapshot A001/A003:", {v: r["views"][v]["counts"] for v in m.STRUCT_VIEWS})
+    p = m.partners({"seed": "2026-12-02-b3-pa-a01-subject-claim-candidate-referents"})
+    print("snapshot partners:", p["views"]["all"]["counts"], p["views"]["all"]["partners"][0]["partner"])
+
+print(f"\n{passed} passed, {failed} failed")
+sys.exit(1 if failed else 0)
