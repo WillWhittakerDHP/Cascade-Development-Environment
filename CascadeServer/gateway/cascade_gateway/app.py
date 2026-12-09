@@ -117,7 +117,7 @@ async def bound(commission, participant_id, op):
     return await R.bind(me(), commission, participant_id, op)
 
 
-async def op_ws_create(workspace: str, commission: str | None = None, participant_id: str | None = None, base: str = "research/book-iii",
+async def op_ws_create(workspace: str, commission: str | None = None, participant_id: str | None = None, base: str = "main",
                        branch: str | None = None, release: str | None = None, build: str | None = None,
                        purpose: str = ""):
     b = await bound(commission, participant_id, "workspace_create")
@@ -510,12 +510,13 @@ def lab_status(my_tools: list[str] | None = None) -> dict:
 
 
 @mcp.tool()
-async def workspace_create(workspace: str, commission: str | None = None, participant_id: str | None = None, base: str = "research/book-iii",
+async def workspace_create(workspace: str, commission: str | None = None, participant_id: str | None = None, base: str = "main",
                            branch: str | None = None, release: str | None = None, build: str | None = None,
                            purpose: str = "") -> dict:
-    """Create a persistent research workspace (a checkout of `branch`, default lab/<workspace>, started from `base`)
-    on a Cascade build. The workspace id is 1–31 lowercase letters, digits or hyphens, starting with a letter or
-    digit. base accepts a branch or exact Git commit (also exp:<full commit>). Default build: the active release's ordinary build. Ready immediately — Lean, Mathlib
+    """Create a persistent research workspace (a checkout of `branch`, default lab/<workspace>, started from `base`,
+    default main: the current Lab, guidance and tools) on a Cascade build. The workspace id is 1–31 lowercase letters,
+    digits or hyphens, starting with a letter or digit. base accepts a branch or exact Git commit (also
+    exp:<full commit>); research/book-iii is frozen history. Default build: the active release's ordinary build. Ready immediately — Lean, Mathlib
     and the compiled foundation are shared, nothing is downloaded or recompiled. The workspace records the commission
     and participant that created it."""
     return await op_ws_create(workspace, commission, participant_id, base, branch, release, build, purpose)

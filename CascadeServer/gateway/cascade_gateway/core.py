@@ -444,7 +444,7 @@ def new_checkout(ws, repo_url, branch, base, *host_args, fixed_base=False):
             raise
 
 
-def create_ws(principal: Principal, ws: str, base: str = "research/book-iii", branch: str | None = None,
+def create_ws(principal: Principal, ws: str, base: str = "main", branch: str | None = None,
               release: str | None = None, build: str | None = None, purpose: str = "", bound: dict | None = None):
     if not (has(principal, "lean") or has(principal, "experiment")):
         raise Forbidden("creating a workspace needs the 'lean' or 'experiment' scope")

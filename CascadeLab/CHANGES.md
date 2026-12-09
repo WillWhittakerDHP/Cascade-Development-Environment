@@ -25,6 +25,7 @@
   initial state; **`sql diff`** compares two results part by part.
 - Exit: 0 expectations met · 1 one failed · 2 execution failed or an expected comparison unperformed · 3 exploration
   refused · 4 invalid experiment. `not_compared` without an expectation never affects the exit.
+- Promotion completes on `main` (PROCEDURE.md §3a): new workspaces start from `main` since 9 December 2026, and `research/book-iii` is frozen history.
 - Worked examples (`examples/sql/`): a family stored whole or as its two halves under insertion and deletion (projection
   maintenance versus pair reconstruction; requested deletion versus a supplied actual-deletion fact; the
   diagonal/crossed contrast); a left join read under the inside identification; structure and cell equality.

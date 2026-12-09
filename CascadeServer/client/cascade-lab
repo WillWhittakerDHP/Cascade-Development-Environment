@@ -7,7 +7,7 @@ issued participant: --commission B3-A14 --participant critic-2, or CASCADE_COMMI
 (participant default: lead).
 
   cascade-lab status
-  cascade-lab ws create NAME [--base research/book-iii] [--branch B] [--release 1.0.0] [--build B] [--purpose TEXT]
+  cascade-lab ws create NAME [--base main] [--branch B] [--release 1.0.0] [--build B] [--purpose TEXT]
   cascade-lab ws list | ws retire NAME
   cascade-lab ls NAME [DIR] | cat NAME PATH | put NAME PATH [LOCAL_FILE|-]
   cascade-lab check NAME FILE... [--connected]          fresh elaboration + admission audit
@@ -68,7 +68,7 @@ def main(a):
     if c == "status": res = call("status")
     elif c == "ws" and r[:1] == ["create"]:
         rest = r[1:]
-        res = call("ws_create", base=opt(rest, "--base", "research/book-iii"), branch=opt(rest, "--branch"),
+        res = call("ws_create", base=opt(rest, "--base", "main"), branch=opt(rest, "--branch"),
                    release=opt(rest, "--release"), build=opt(rest, "--build"), purpose=opt(rest, "--purpose", ""),
                    workspace=rest[0], **bind)
     elif c == "ws" and r[:1] == ["list"]: res = call("ws_list")

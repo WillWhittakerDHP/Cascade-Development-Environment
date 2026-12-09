@@ -45,7 +45,7 @@ Added by commission CE-02 (step 5), from what promoting B3-A06's observability m
 - **Exactness.** Exact arithmetic is expected wherever exact mathematical claims depend on it. Approximate numerical methods aren't excluded; an instrument that uses them says so, with its conditioning or convergence assumptions, in `trust` and `limits`.
 - **Required index fields.** `origin`, `trust`, `cites`, `research` (see `cascadelab/registry.py`). Where Lean certifies each result rather than the instrument, `trust` says so. New instruments report result-level warrant (cross-checked, exploratory or Lean-certified, with the kind of examination, the build and the tested digest); existing ones add it as they're maintained.
 - **Authority.** The archivist decides whether an instrument merits promotion. The engineer reviews and merges the Lab change (code, tests, receipts, index). The Owner merges agent briefs and this procedure.
-- **Completion.** A promotion is done only once it's on `research/book-iii`, with a receipt showing it `current` on the active build.
+- **Completion.** A promotion is done only once it's on `main`, with a receipt showing it `current` on the active build. New workspaces start from `main`, so that is where investigators meet it.
 
 ## 4. Keep the three kinds of cases distinct
 
