@@ -296,7 +296,6 @@ theorem viaU_not_decided : viaU (pool Fm) ∧ ¬ Poss (fun σ (_ : Unit) => viaU
     (.nil 1)⟩, ⟨1, 3, 1, 1, rfl, rfl, le_rfl, le_rfl, le_rfl, .exc (j := 1) (k := 0) pool_edge_uz
     (.nil 3)⟩⟩, ?_⟩
   rintro ⟨σ, hσ, ⟨a, c, k, n, ha, hc, -, -, -, w⟩, ⟨a', c', k', n', ha', hc', -, -, -, w'⟩⟩
-  simp only at ha hc ha' hc'
   subst ha hc ha' hc'
   rcases hσ with rfl | hσ
   · -- in member A nothing leaves `u`
