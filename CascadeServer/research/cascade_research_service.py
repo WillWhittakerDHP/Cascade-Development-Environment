@@ -59,10 +59,8 @@ SUPERSEDE_BECAUSE = ("narrowed", "corrected", "withdrawn")
 FIELDS = ("id", "kind", "grade", "version", "version_source", "checked_against", "state", "settled_by", "concepts",
           "lean", "indexed_lean", "bridge", "relations", "migrated", "resolution", "revisions")
 # Provenance is not card content (Owner, 9 Dec 2026): who wrote a card, and under which commission, lives in the
-# memory's Git history and commit trailers. These fields are what the provenance migration (migrate_provenance)
-# removes from cards written before the ruling; until it has run, validation lists them as awaiting migration
-# instead of refusing every write, and no write path sets them.
-LEGACY_FIELDS = ("author", "origin", "books", "historical")
+# memory's Git history and commit trailers. author, origin, books and historical are not fields; a card carrying
+# one is invalid like any other unknown field.
 VERSION_SOURCE_KEYS = ("locator", "member", "foundation")
 REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge")   # with the body and dependencies: what a review pins
 REVISION_RELATIONS = ("depends_on",)   # what the claim rests on; supports, answers, relates… are harmless to it
@@ -132,7 +130,7 @@ def parse(text: str, name: str = "?"):
 
 
 def render(fm: dict, body: str) -> str:
-    out = {k: fm[k] for k in FIELDS + LEGACY_FIELDS if k in fm and fm[k] not in (None, [], "")}  # legacy: until migrated
+    out = {k: fm[k] for k in FIELDS if k in fm and fm[k] not in (None, [], "")}
     if fm.get("migrated") is False:
         out.pop("migrated", None)
     head = yaml.safe_dump(out, sort_keys=False, allow_unicode=True, default_flow_style=None, width=110)
@@ -222,7 +220,7 @@ def version_source_errors(src, version):
 def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[str]:
     e = []
     add = lambda m: e.append(f"{rid}: {m}")  # noqa: E731
-    unknown = set(fm) - set(FIELDS) - set(LEGACY_FIELDS)
+    unknown = set(fm) - set(FIELDS)
     if unknown:
         add(f"unknown fields {sorted(unknown)}")
     if fm.get("id") != rid:
@@ -272,9 +270,8 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
                 check_indexed_citation(item, body)
             except Bad as exc:
                 add(str(exc))
-    if "historical" not in fm:                      # awaiting the provenance migration: version_source comes then
-        for m in version_source_errors(fm.get("version_source"), v):
-            add(m)
+    for m in version_source_errors(fm.get("version_source"), v):
+        add(m)
     for item in lean if isinstance(lean, list) else []:
         if not isinstance(item, dict) or not (str(item.get("source", "")).startswith(("archive:", "exp:")) or
                                               isinstance(item.get("receipt"), dict) and "verified_at" in item["receipt"]):
@@ -517,12 +514,6 @@ def creations():
         out[rid] = {"commit": sha, "commission": c, "origin_text": text}
     _CREATED.update(key=key, map=out, by_commit=by_commit, found=found)
     return out
-
-
-def card_fm(fm):
-    """A card's frontmatter as readers see it: never the provenance fields a card may still carry before the
-    provenance migration has run."""
-    return {k: v for k, v in fm.items() if k not in LEGACY_FIELDS}
 
 
 def provenance(r, rid=None):
@@ -1451,11 +1442,11 @@ def get(b, recs=None):
                 "flags": flags(r["fm"], active, rid, recs), "other_sections": [t["section"] for t in toc if t["section"] != h]}
     if PILOT and retired(rid, recs):
         return {"now": now_block(rid, recs), "record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs),
-                "frontmatter": card_fm(r["fm"]), "body": r["body"], "revision": revision_of(r["fm"], r["body"])},
+                "frontmatter": r["fm"], "body": r["body"], "revision": revision_of(r["fm"], r["body"])},
                 "active_release": active,
                 "note": "This record is retired: its mathematics now lives in the current account(s) under `now` "
                         "(the part it carried, and whether as stated). The original follows unchanged, as history."}
-    return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs), "frontmatter": card_fm(r["fm"]),
+    return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs), "frontmatter": r["fm"],
                        "body": r["body"], "revision": revision_of(r["fm"], r["body"]),
                        "reviews": [{k: v for k, v in x.items() if k != "text"} for x in reviews_of(rid)]},
             "active_release": active,
@@ -1716,8 +1707,7 @@ def status():
     return {"service": "cascade-research", "service_sha256": SERVICE_SHA256, "head": head(), "branch": BRANCH, "remote": REMOTE or None,
             "unpushed_commits": ahead, "last_push": ps, "records": len(recs), "by_kind": counts,
             "migrated_unreviewed": sum(bool(r["fm"].get("migrated")) for r in recs.values()),
-            "active_release": active, "valid": not errs, "errors": errs[:30],
-            "awaiting_provenance_migration": len(awaiting_migration(recs))}
+            "active_release": active, "valid": not errs, "errors": errs[:30]}
 
 
 def schema():
@@ -1871,15 +1861,14 @@ def _list(b, k, rx, n=20):
     return v
 
 
-NO_PROVENANCE = ("cards carry no provenance: no author, origin or books (Git keeps who wrote what, under which "
-                 "commission). Evidence identity goes in version_source (locator, member, foundation); where a claim "
-                 "applies is part of the claim, or its own card")
+CREATE_CONTROL = {"principal", "owner", "request_id", "commission", "participant_id", "context", "reason", "migrated",
+                  "store"}
 
 
 def new_record(b, who, used_ids):
-    given = sorted(k for k in LEGACY_FIELDS if b.get(k) is not None)
-    if given:
-        raise Bad(f"{NO_PROVENANCE} (drop {given})")
+    unknown = b.keys() - CREATE_FIELDS - CREATE_CONTROL
+    if unknown:
+        raise Bad(f"unknown fields {sorted(unknown)}")
     kind = b.get("kind")
     if kind not in KINDS:
         raise Bad(f"kind must be one of {KINDS} (when unsure, note)")
@@ -2015,9 +2004,6 @@ def plan_items(items, who, base=None, commit_ok=False):
         o["request_id"] = irid
         if not isinstance(irid, str) or not REQ_RE.match(irid):
             o.update(outcome="refused", reason="request_id: 6-64 characters of [A-Za-z0-9._-], starting with a letter")
-            continue
-        if item.keys() & set(LEGACY_FIELDS):
-            o.update(outcome="refused", reason=NO_PROVENANCE + f" (drop {sorted(item.keys() & set(LEGACY_FIELDS))})")
             continue
         if item.keys() - CREATE_FIELDS:
             o.update(outcome="refused", reason=f"unknown fields {sorted(item.keys() - CREATE_FIELDS)}"); continue
@@ -2298,93 +2284,6 @@ def maintain(b):
     return idempotent("maintain", b, do)
 
 
-def awaiting_migration(recs):
-    """{record id: [provenance fields it still carries]}: what migrate_provenance has yet to remove."""
-    return {rid: [k for k in LEGACY_FIELDS if k in r["fm"]] for rid, r in recs.items()
-            if any(k in r["fm"] for k in LEGACY_FIELDS)}
-
-
-def migrate_provenance(b):
-    """The provenance migration (Owner, 9 Dec 2026: "remove origin, author, and books. Not hide. Remove."). One
-    commit through the service, under a commission, by its lead or the Owner: every card loses author, origin and
-    books; a card with `historical` moves its locator, member and foundation into version_source and loses the rest
-    (the vocabulary label is provenance; the qualification is mathematics). A historical card is migrated only once
-    `qualifications_placed` says where its qualification now lives: "claim" (revised into the claim with
-    research_revise) or the id of its own card, related to this one. The others stay as they are and are listed.
-    dry_run (the default) writes nothing and reports the counts and every historical card."""
-    who = principal(b)
-    bound = bind(b, "migrate_provenance")
-    if bound.get("role") not in ("lead", "owner"):
-        raise Bad("the provenance migration is for a commission's lead or the Owner")
-    placed = b.get("qualifications_placed") or {}
-    if not isinstance(placed, dict) or not all(isinstance(k, str) and isinstance(v, str) and 0 < len(v) <= 200
-                                               for k, v in placed.items()):
-        raise Bad('qualifications_placed: {"<card id>": "claim" or "<id of the card that now states it>"}')
-    recs, _ = load_all()
-    related = lambda a, z: any(t == z for _r, t, _n in rels(recs[a]["fm"])) or \
-        any(t == a for _r, t, _n in rels(recs[z]["fm"]))  # noqa: E731
-    counts = {"records": len(recs), **{k: sum(k in r["fm"] for r in recs.values()) for k in LEGACY_FIELDS}}
-    plan, historical, pending, cannot = {}, [], [], []
-    for rid in sorted(recs):
-        fm = dict(recs[rid]["fm"])
-        if not any(k in fm for k in LEGACY_FIELDS):
-            continue
-        hist = fm.get("historical")
-        for k in ("author", "origin", "books"):
-            fm.pop(k, None)
-        if hist is not None:
-            entry = {"id": rid, "title": title_of(recs[rid]["body"]), "version": fm.get("version"), "historical": hist}
-            where = placed.get(rid)
-            src = {k: hist[k] for k in VERSION_SOURCE_KEYS if isinstance(hist, dict) and hist.get(k)}
-            problem = None
-            if where is None:
-                problem = "qualification not yet placed in theory content"
-            elif where != "claim" and (where not in recs or not related(rid, where)):
-                problem = f"{where!r} is not a card related to this one"
-            elif version_source_errors(src or None, fm.get("version")):
-                problem = "; ".join(version_source_errors(src or None, fm.get("version")))
-            if problem:
-                entry["blocked"] = problem
-                (pending if where is None else cannot).append(rid)
-                historical.append(entry)
-                if any(k in recs[rid]["fm"] for k in ("author", "origin", "books")):
-                    plan[rid] = fm                   # strip the rest now; historical waits
-                continue
-            entry["qualification_now_in"] = where
-            entry["version_source"] = src
-            historical.append(entry)
-            fm.pop("historical")
-            if src:
-                fm["version_source"] = src
-        plan[rid] = fm
-    unknown = sorted(set(placed) - {h["id"] for h in historical})
-    out = {"head": head(), "counts_before": counts, "cards_to_change": len(plan), "historical": historical,
-           "historical_waiting": pending, "historical_blocked": cannot, "placements_for_cards_without_historical": unknown}
-    if b.get("dry_run", True) is not False:
-        return dict(out, dry_run=True)
-    if cannot or unknown:
-        raise Bad("qualifications_placed names placements that cannot be used: " + "; ".join(
-            [f"{h['id']}: {h['blocked']}" for h in historical if h["id"] in cannot] +
-            [f"{x}: carries no historical" for x in unknown]) + " (nothing was written; run a dry run to see the plan)")
-
-    def do():
-        if head() != out["head"]:
-            raise Bad("the memory moved since this plan was read; run the migration again")
-        changed = []
-        for rid, fm in plan.items():
-            p = REPO / RECS / f"{rid}.md"
-            p.write_text(render(fm, recs[rid]["body"]))
-            changed.append(p)
-        lines = [f"{h['id']}: qualification now in {h['qualification_now_in']}" for h in historical
-                 if h.get("qualification_now_in")]
-        reason = ("Owner ruling, 9 Dec 2026: cards carry no provenance. Removed author, origin and books from "
-                  f"{len(plan)} cards; historical moved to version_source for {len(lines)}." +
-                  ("\n\n" + "\n".join(lines) if lines else ""))
-        res = commit(changed, "migrate_provenance", "corpus", "remove card provenance", reason, who, bound=bound)
-        return dict(out, dry_run=False, remaining=awaiting_migration(load_all()[0]), **res)
-    return idempotent("migrate_provenance", b, do)
-
-
 def _delete(rid, p, b, who, bound):
     """Remove a record from the corpus: Git keeps its text; nothing commemorates it. What depends_on it stays
     pointed at it and is exposed (warrant lost); other relations to it are dropped, and anything it settled is
@@ -2510,7 +2409,10 @@ def _authorized(field, op, ofm, nfm):
             o = ofm.get("lean") or []
             return (nfm.get("lean") or [])[:len(o)] == o
         return False
-    if op == "migrate_provenance" and field == "version_source":     # historical's evidence identity, moved
+    # The provenance migration (research memory commit 540f666, CE-13) moved each card's `historical` locator,
+    # member and foundation into version_source. The operation is gone, but the commit stays in history and
+    # validate(since=<earlier commit>) still has to judge it.
+    if op == "migrate_provenance" and field == "version_source":
         h = ofm.get("historical") or {}
         return "historical" not in nfm and ofm.get("version_source") is None and \
             nfm.get("version_source") == {k: h[k] for k in VERSION_SOURCE_KEYS if h.get(k)}
@@ -2560,9 +2462,7 @@ def immutability(base: str):
 def validate(b):
     recs, perr = load_all()
     errs = validate_all(recs, perr)
-    waiting = awaiting_migration(recs)
-    res = {"records": len(recs), "valid": not errs, "errors": errs,
-           "awaiting_provenance_migration": {"cards": len(waiting), "ids": sorted(waiting)[:50]}}
+    res = {"records": len(recs), "valid": not errs, "errors": errs}
     if b.get("since"):
         outside, service = immutability(b["since"])
         res["changed_outside_rules"] = outside
@@ -2587,9 +2487,7 @@ def revision_of(fm, body):
     dependencies: its depends_on relations). Other relations, state, scope, tags and attribution are not part of it:
     saying what a record supports, answers or relates to doesn't change what it claims."""
     deps = sorted({t for r, t, _n in rels(fm) if r in REVISION_RELATIONS})
-    # A text written before the provenance migration that carried `historical` keeps the digest its reviews pinned.
     return hashlib.sha256(canon({**{k: fm.get(k) for k in REVISION_FIELDS}, "depends_on": deps,
-                                 **({"historical": fm["historical"]} if "historical" in fm else {}),
                                  "body": body.strip()}).encode()).hexdigest()[:16]
 
 
@@ -4465,7 +4363,7 @@ class Handler(BaseHTTPRequestHandler):
                               {"name": b.get("name"), "markdown": view(b.get("name"), concept=b.get("concept"),
                                                                        record=b.get("id"))}),
             "/validate": lambda: validate(b), "/create": lambda: create(b), "/batch": lambda: create_batch(b), "/relate": lambda: relate(b),
-            "/maintain": lambda: maintain(b), "/migrate_provenance": lambda: migrate_provenance(b), "/settle": lambda: settle(b), "/review": lambda: review(b),
+            "/maintain": lambda: maintain(b), "/settle": lambda: settle(b), "/review": lambda: review(b),
             "/sync": lambda: remote_sync(push=b.get("push", True)), "/status": status, "/schema": schema,
             "/commission/open": lambda: commission_open(b), "/commission/status": lambda: commission_status(b),
             "/commission/participant": lambda: participant_issue(b), "/commission/handoff": lambda: handoff_post(b),

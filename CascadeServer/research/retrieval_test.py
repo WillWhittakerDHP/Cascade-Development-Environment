@@ -140,12 +140,16 @@ assert cited_record["ok"], cited_record
 cid = cited_record["id"]
 other = call("/create", {"kind": "question", "title": "An unrelated issue", "claim": "A different result."})
 assert other["ok"], other
-# a card migrated from the earlier register by hand, before the ruling: its origin is only in that first text
+# a card migrated from the earlier register by hand, with no commission trailer: its origin is only in the text of
+# its first commit, and the provenance migration later removed that field from the card
 legacy = "2026-12-01-legacy-recovery"
-(m.REPO / m.RECS / f"{legacy}.md").write_text(m.render(
-    {"id": legacy, "kind": "note", "grade": "remarked", "version": "1.0.1", "author": "Will",
-     "origin": "B3-A-09 retrospective recovery", "books": ["III"]}, "# A legacy recovery\n\nA claim."))
+(m.REPO / m.RECS / f"{legacy}.md").write_text(
+    "---\nid: 2026-12-01-legacy-recovery\nkind: note\ngrade: remarked\nversion: 1.0.1\nauthor: Will\n"
+    "origin: B3-A-09 retrospective recovery\nbooks: [III]\n---\n\n# A legacy recovery\n\nA claim.\n")
 m.git("add", "-A", m.RECS); m.git("commit", "-q", "-m", "hand-migrated card")
+(m.REPO / m.RECS / f"{legacy}.md").write_text(m.render(
+    {"id": legacy, "kind": "note", "grade": "remarked", "version": "1.0.1"}, "# A legacy recovery\n\nA claim."))
+m.git("add", "-A", m.RECS); m.git("commit", "-q", "-m", "provenance removed from the card")
 for query in ("B3-A09", "b3-a-09"):
     found = call("/search", {"query": query})
     ok(found["ok"] and {oid, cid, legacy} <= {x["id"] for x in found["results"]},
@@ -155,20 +159,11 @@ for query in ("B3-A09", "b3-a-09"):
        "origin filter: the creating commit's commission, or the first text's origin; not citations or longer IDs")
     assoc = call("/search", {"source_commission": query})
     ok(assoc["ok"] and {x["id"] for x in assoc["results"]} == {oid, cid, legacy}, "association filter includes source citations")
-got = call("/get", {"id": legacy})["record"]
-ok(not {"origin", "author", "books"} & set(got["frontmatter"]), "a card awaiting migration shows no provenance")
 v = call("/validate", {})
-ok(v["valid"] and v["awaiting_provenance_migration"]["ids"] == [legacy], "validation lists it as awaiting migration", v)
-dry = call("/migrate_provenance", {"commission": "B3-A09", "participant_id": "lead", "principal": "t"})
-ok(dry["ok"] and dry["dry_run"] and dry["counts_before"]["origin"] == 1 and dry["cards_to_change"] == 1,
-   "a dry run counts and writes nothing", dry)
-run = call("/migrate_provenance", {"commission": "B3-A09", "participant_id": "lead", "principal": "t",
-                                   "dry_run": False, "request_id": "migrate-0001"})
-ok(run["ok"] and run["remaining"] == {} and "origin" not in (m.REPO / m.RECS / f"{legacy}.md").read_text(),
-   "the migration removes provenance from the card", run)
-ok({x["id"] for x in call("/search", {"origin_commission": "B3-A09"})["results"]} == {oid, legacy},
-   "and its origin commission still comes from Git")
-ok(call("/validate", {"since": "HEAD~1"})["changed_outside_rules"] == [], "nothing preserved changed")
+ok(v["valid"] and "awaiting_provenance_migration" not in v, "the corpus is valid and has no migration state", v)
+ok("awaiting_provenance_migration" not in call("/status", {}), "status has no migration state")
+ok(call("/migrate_provenance", {"commission": "B3-A09", "participant_id": "lead", "principal": "t"}).get("ok") is not True,
+   "the migration operation is gone")
 for query in ("hölder continuity", "holder continuity"):
     found = call("/search", {"query": query, "concept": query})
     ok(found["ok"] and oid in {x["id"] for x in found["results"]}, f"accented concept retrieval: {query}")

@@ -125,7 +125,7 @@ ok(c3 == 409, "reusing a request id with other parameters refused", a3)
 
 bad = {**P, "request_id": "req-retry-000001", "kind": "note", "title": "t", "claim": "c", "author": "x"}
 c1, r1 = call(m, "/create", bad)
-ok(c1 == 400 and "no provenance" in r1["error"], "a card with author, origin or books is refused (Git keeps who wrote what)", r1)
+ok(c1 == 400 and "unknown fields ['author']" in r1["error"], "a card with author, origin or books is refused (Git keeps who wrote what)", r1)
 c2, r2 = call(m, "/create", {k: v for k, v in bad.items() if k != "author"})
 ok(c1 == 400 and c2 == 200, "a refused write's id can be retried with corrected parameters", r2)
 

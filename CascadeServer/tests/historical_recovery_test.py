@@ -135,29 +135,16 @@ with tempfile.TemporaryDirectory() as tmp:
         refuses(S.Bad, S.retrieve, {"request_id": rid, "principal": "outsider"})
         assert S.retrieve({"request_id": rid, "principal": principal})["retrieved"]
     assert M.validate_all() == []
-    # A card written before the provenance ruling: `historical` and provenance, migrated once the qualification has
-    # been placed in theory content.
+    # Provenance is not a field: a card carrying author, origin, books or historical is invalid like any other
+    # unknown field, and the provenance migration that removed them is gone.
     legacy = "2026-12-04-legacy-historical"
-    (M.REPO / M.RECS / f"{legacy}.md").write_text(M.render(
-        {"id": legacy, "kind": "finding", "grade": "argued", "version": source, "author": "Claude (RR-01)",
-         "origin": "RR-01 recovery", "books": ["II"],
-         "historical": {"vocabulary": "Historical factors", "qualification": "Original factor convention only",
-                        "locator": "custodian:fixture/Historical.zip", "member": path, "foundation": source}},
-        "# Legacy\n\nThe declared historical factor equals seven."))
-    M.git("add", "-A", M.RECS); M.git("commit", "-q", "-m", "a card from before the ruling")
-    assert M.validate_all() == [] and M.validate({})["awaiting_provenance_migration"]["ids"] == [legacy]
-    lead = {**rr, "participant_id": "lead", "principal": "alice"}
-    dry = M.migrate_provenance(lead)
-    assert dry["dry_run"] and dry["historical_waiting"] == [legacy] and dry["historical"][0]["historical"]["qualification"]
-    M.revise({**lead, "id": legacy, "reason": "the qualification is part of the claim", "request_id": "legacy-rev",
-              "claim": "Under the original factor convention only, the declared historical factor equals seven."})
-    refuses(M.Bad, M.migrate_provenance, {**lead, "qualifications_placed": {legacy: claim}, "dry_run": False,
-                                           "request_id": "unrelated-place"})
-    done = M.migrate_provenance({**lead, "qualifications_placed": {legacy: "claim"}, "dry_run": False,
-                                 "request_id": "legacy-migrate"})
-    fm = M.get({"id": legacy})["record"]["frontmatter"]
-    assert done["remaining"] == {} and "historical" not in fm and fm["version_source"] == {
-        "locator": "custodian:fixture/Historical.zip", "member": path, "foundation": source}
-    assert M.validate({"since": "HEAD~2"})["changed_outside_rules"] == []
-    assert M.provenance(M.load_all()[0][legacy], legacy)[0] == ["RR-01"]
-    print("PASS historical source after workspace removal, scope in the claim, provenance migration, theorem retrieval, independent support, duplicate links, concurrency, recovery bindings and two synthetic draws")
+    for field, value in (("author", "Claude"), ("origin", "RR-01 recovery"), ("books", ["II"]),
+                         ("historical", {"locator": "custodian:fixture/Historical.zip", "member": path})):
+        text = M.render({"id": legacy, "kind": "finding", "grade": "argued", "version": source,
+                         "version_source": {"locator": "custodian:fixture/Historical.zip", "member": path}},
+                        "# Legacy\n\nThe declared historical factor equals seven.")
+        text = text.replace("version_source:", f"{field}: {json.dumps(value)}\nversion_source:", 1)
+        fm, body = M.parse(text, legacy + ".md")
+        assert any("unknown fields" in e for e in M.check_record(legacy, fm, body, {legacy}, "1.0.1")), field
+    assert not hasattr(M, "migrate_provenance") and not hasattr(M, "LEGACY_FIELDS")
+    print("PASS historical source after workspace removal, scope in the claim, no provenance fields, theorem retrieval, independent support, duplicate links, concurrency, recovery bindings and two synthetic draws")
