@@ -20,7 +20,9 @@ A commission has two parts: the mathematics, which you write, and established la
 
 **Phase.** Phase A is exploration and understanding. Phase B is refinement, reconciliation and composition into coherent theory. There is no fixed sequence between them.
 
-**Established language.** An optional clause follows a choice Will has actually made in conversation; it isn't a menu to run past him at issuance. Use the wording given here:
+**Established language.** Every Phase B commission, including a continuation, names its starting records and includes the *Archivist first* clause below. DIGEST is the standing choice for this work. RECALL alone leaves the cards as it found them. The same cleanup applies to further cards taken up during the investigation. Name the mathematics by subject in the brief and in current cards. Remove obsolete Book, chapter and recovery framing from card titles, bodies and historical metadata. Keep the mathematical qualifications, dependencies and precise sources that warrant the claims.
+
+Use the other clauses for choices Will has made. Use the wording given here:
 
 - *Scope:* "Work on [subject]. Starting points: [record ids]." Name the records explicitly.
 - *Archivist first:* "Before relying on the starting records, dispatch the archivist in DIGEST mode on them and wait for its return. Within that scope it acts, including deletion and removal of historical metadata."
