@@ -793,10 +793,12 @@ def allowed_experimental_file(rel):
         where = len(parts) >= 3 and bool(COMMISSION_DIR.fullmatch(parts[1]))
     else:
         where = bool(EXP_ROOT_DIRS.fullmatch(parts[0]))
+    # SQL experiments (CE-12): a published experiment's JSON (spec, situations, results) and SQL are readable
+    sql_experiment = len(parts) >= 4 and parts[0] == "Research" and parts[1] == "SQL" and rel.endswith((".json", ".sql"))
     return (where and
             all(p and not p.startswith(".") and p.upper() not in {"INPUTS", "CASE_BANK", "CASEBANK", "LEDGER"} for p in parts) and
             # .py: commission check scripts, readable by the archivist for instrument recovery (Owner ruling, CE-02)
-            (rel.endswith((".lean", ".py")) or parts[-1] in {"README.md", "REVIEW.md", "CRITIC.md",
+            (rel.endswith((".lean", ".py")) or sql_experiment or parts[-1] in {"README.md", "REVIEW.md", "CRITIC.md",
                                                     "SOURCE_BOUND_VERIFICATION.json", "FOUNDATION_LOCK.md"}))
 
 
@@ -805,8 +807,8 @@ def experimental_path(path):
     if not allowed_experimental_file(rel):
         raise C.GatewayError("experimental source access is limited to research Lean and Python (COMMISSIONS/, "
                              "RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission "
-                             "review, brief and verification files, and earlier-register records (RESEARCH/records/, "
-                             "RESEARCH/gen9-recovery/records/)")
+                             "review, brief and verification files, earlier-register records (RESEARCH/records/, "
+                             "RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/…, .json and .sql)")
     return rel
 
 
