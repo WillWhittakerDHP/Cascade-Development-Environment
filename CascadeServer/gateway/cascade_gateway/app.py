@@ -1132,7 +1132,7 @@ async def research_history(id: str, depth: int = 2, store: str | None = None) ->
 @mcp.tool(annotations=RO)
 async def research_between(a: str | list[str], b: str | list[str], max_len: int = 3, direct: int = 30,
                            paths: int = 12, middles: int = 12, at: str | None = None,
-                           store: str | None = None) -> dict:
+                           release: str | None = None, store: str | None = None) -> dict:
     """How one subject connects to another in research memory: direct links, the cards adjacent to both (middles,
     most specific first), witness paths of at most max_len steps (1-3) with each step's relation, the interior card
     most paths pass through and what remains without it — computed twice, over every relation ("all") and without
@@ -1142,22 +1142,24 @@ async def research_between(a: str | list[str], b: str | list[str], max_len: int 
     used as evidence. The result is one JSON document (schema cascade.structure/1): deterministic for a memory head,
     with the cards and full relation objects its steps index (steps are positions in `arcs`), so it can be handed
     unchanged to the teacher or rendered as a page (scripts/structure_page.py). at=<memory commit> (the `head` of an
-    earlier result) reads memory as it stood then, so the same call reproduces the same JSON."""
+    earlier result) reads memory as it stood then, and release=<release> computes version flags against that
+    release; every result records both in its `query`, so repeating the query reproduces the JSON exactly."""
     return await R.call(me(), "/between", {"a": a, "b": b, "max_len": max_len, "direct": direct, "paths": paths,
-                                           "middles": middles, "at": at, "store": store})
+                                           "middles": middles, "at": at, "release": release, "store": store})
 
 
 @mcp.tool(annotations=RO)
 async def research_partners(seed: str | list[str], partners: int = 10, min_shared: int = 2,
-                            at: str | None = None, store: str | None = None) -> dict:
+                            at: str | None = None, release: str | None = None, store: str | None = None) -> dict:
     """Which unlinked cards keep turning up beside a subject (usually one card), and through which neighbours: each
     partner has no relation to the seed and shares at least min_shared neighbours with it, scored so that specific
     neighbours count more than hubs. Each shared card is shown with its relations to both sides and its shape
     (co-cited: it points at both; co-citing: both point at it), for every relation and without `relates`. The seed
-    takes the same forms as research_between's subjects. Same portable JSON (schema cascade.structure/1); at= as
-    for research_between."""
+    takes the same forms as research_between's subjects. Same portable JSON (schema cascade.structure/1); at= and
+    release= as for research_between. A card with no relations has no partners: use research_view("unlinked",
+    id=<card>) for it."""
     return await R.call(me(), "/partners", {"seed": seed, "partners": partners, "min_shared": min_shared,
-                                            "at": at, "store": store})
+                                            "at": at, "release": release, "store": store})
 
 
 @mcp.tool(annotations=RO)
@@ -1178,13 +1180,21 @@ async def research_changes(focus: str | list[str], since: str | None = None, unt
 
 @mcp.tool(annotations=RO)
 async def research_view(name: str, author: str | None = None,
-                        concept: str | None = None, id: str | None = None, store: str | None = None) -> dict:
+                        concept: str | None = None, id: str | None = None, min_refiners: int = 2,
+                        at: str | None = None, release: str | None = None, store: str | None = None) -> dict:
     """A generated view as Markdown: register, findings, opportunities, objections,
     cross-version, settlement-candidates, author (needs author), concept (needs concept), history (needs id),
     preservation (commissions with preservation outstanding), exposed (current records whose grounds need
-    reconsideration). store="pilot" reads the isolated digestion pilot instead of production."""
+    reconsideration). Two discovery views also return a JSON `result` (schema cascade.structure/1):
+    unlinked — current cards with no relation at all, each with its reachable origin (the historical sources its
+    record names and the source_read call for each), exact declaration citations it shares with other cards and
+    text leads; with id=<card>, a full dossier for that card (any card), adding the links it gained or lost after
+    creation, read from Git. outrun — accounts refined by at least min_refiners later cards, each refiner with the
+    section it takes up and whether it came after the account's last revision in place; id=<card> for one
+    account. at=<memory commit> and release=<release> pin both views, as for research_between. store="pilot" reads
+    the isolated digestion pilot instead of production."""
     return await R.call(me(), "/view", {"name": name, "author": author, "concept": concept, "id": id,
-                                        "store": store})
+                                        "min_refiners": min_refiners, "at": at, "release": release, "store": store})
 
 
 @mcp.tool(annotations=RO)

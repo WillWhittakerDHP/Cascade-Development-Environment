@@ -213,6 +213,9 @@ research)
   m research_between '{"a":"bearer","b":"grain","at":"'"$sh"'"}' | jqok 'd["ok"] and d["result"]["head"] == "'"$sh"'"'; ok $? "structural search pinned to a memory head"
   m research_partners '{"seed":"bearer","partners":3}' | jqok 'd["ok"] and d["result"]["mode"] == "partners" and len(d["result"]["views"]["all"]["partners"]) <= 3'; ok $? "structural search: unlinked partners of a subject"
   m research_changes '{"focus":"bearer","since":"2026-12-08"}' | jqok 'd["ok"] and d["result"]["schema"] == "cascade.changes/1" and isinstance(d["result"]["events"], list) and isinstance(d["result"]["history_limits"], list)'; ok $? "recorded changes of an area, with history limits"
+  m research_view '{"name":"unlinked"}' | jqok 'd["ok"] and d["result"]["result"]["mode"] == "unlinked" and d["result"]["markdown"].startswith("# unlinked")'; ok $? "discovery: cards with no relation, with dossiers"
+  m research_view '{"name":"outrun"}' | jqok 'd["ok"] and d["result"]["result"]["mode"] == "outrun" and all("refiners" in e for e in d["result"]["result"]["entries"])'; ok $? "discovery: accounts later cards refine, by section"
+  m research_between '{"a":"bearer","b":"grain"}' | jqok 'd["ok"] and d["result"]["query"]["release"] == d["result"]["active_release"] and len(d["result"]["query"]["at"]) == 40'; ok $? "structural search records the memory commit and release it read"
   m research_log '{"commission":"'"$COM"'"}' | jqok 'd["ok"] and isinstance(d["result"]["records_created"], list)'; ok $? "write log lists created records (batches included)"
   m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Batch preview","claim":"Synthetic preview","origin":"e2e"}]}' | jqok 'd["result"]["dry_run"] and not d["result"]["committed"] and len(d["result"]["ids"]) == 1'; ok $? "batch preview through the gateway"
   # Recording is informal since #117 (Owner, 4 Dec); a review still belongs to a commission. The gateway refuses it

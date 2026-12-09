@@ -55,6 +55,8 @@ Hand back:
 - the result itself, unchanged, when the lead or a teacher will use it, or say where you put it;
 - a few lines reading it: the direct links and what their notes say, which connections survive without `relates`, the connecting cards most worth opening, and anything the counts show (a busy card most paths pass through, cards set aside as in both subjects).
 
+A card with no relations has no partners. Find such cards with `research_view("unlinked")`, and assemble one card's dossier with `research_view("unlinked", id=<card>)`: its reachable origin (the historical sources its record names, and the `source_read` call for each), links it gained or lost after creation, exact declaration citations it shares with other cards, and text leads. `research_view("outrun")` lists accounts several later cards refine, by section, and whether each refiner came after the account's last revision; read the account and its refiners before you judge whether its wording still holds.
+
 Asked how an area changed across commissions, call `research_changes` with its focus (and `since`): every event is read from the memory's own history, with its commission and participant, and `history_limits` says where that history runs out. Report those limits with the events.
 
 Say what the structure suggests, and leave what it amounts to mathematically to the reader of the cards. Several shared cards from one commission are reading leads, not independent confirmations; their origins are in the result.
