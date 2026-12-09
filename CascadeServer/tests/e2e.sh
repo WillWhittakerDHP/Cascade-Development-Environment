@@ -70,7 +70,7 @@ ws)
     t0=$(date +%s.%N); api ws_create "{\"workspace\":\"$w\",$BIND,\"purpose\":\"e2e run $n; retired when the run ends\"}" | tee /tmp/e2e-$w.json | jqok 'd["ok"]'
     r=$?; [ $r = 0 ] && MADE="$MADE $w"
     ok $r "fresh workspace $w created in $(python3 -c "print(round($(date +%s.%N)-$t0,1))")s"; show 'd.get("result",d)' 400 < /tmp/e2e-$w.json; done
-  # It is on the current build and carries the CascadeLab that research/book-iii carries now.
+  # It is on the current build and carries the CascadeLab that main carries now (workspaces start from main).
   api workspace_list "{\"name_prefix\":\"$WA\"}" | jqok 'd["ok"] and [w["ws"] for w in d["result"]["workspaces"]] == ["'"$WA"'"] and d["result"]["workspaces"][0]["current_build"]'
   ok $? "workspace_list name_prefix finds $WA on the current build"
   want=$(api file_read '{"workspace":"'"$WA"'","path":"CascadeLab/VERSION"}' | show 'd["result"]["content"].split()[-1]')
@@ -86,9 +86,12 @@ ws)
     ok $? "resume past page one: name_prefix finds $last"
   else echo "SKIP resume past page one: 50 or fewer live workspaces"; fi ;;
 check)
-  f=$(api file_list '{"workspace":"'"$WA"'","path":"COMMISSIONS/B3-A07/attribution"}' | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(next(x['name'] for x in d['result'] if x['name'].endswith('.lean')))")
-  t0=$(date +%s); api lean_check "{\"workspace\":\"$WA\",\"files\":[\"COMMISSIONS/B3-A07/attribution/$f\"]}" > /tmp/e2e-check.json
-  jqok 'd["ok"] and d["result"]["report"]["ok"]' < /tmp/e2e-check.json; ok $? "existing research file B3-A07/attribution/$f elaborated in $(( $(date +%s)-t0 ))s"
+  # A research file with a local import, written fresh (workspaces start from main, which carries no historical
+  # commission Lean; historical files are checked at their own commits by inspect_experimental, step decl).
+  api file_write '{"workspace":"'"$WA"'",'"$BIND"',"path":"scratch/e2echeck/E2EBase.lean","content":"import Cascade.Family\n\ntheorem e2e_base_le (n : Nat) : n ≤ n + 1 := Nat.le_succ n\n"}' >/dev/null
+  api file_write '{"workspace":"'"$WA"'",'"$BIND"',"path":"scratch/e2echeck/E2ETop.lean","content":"import E2EBase\n\ntheorem e2e_top (n : Nat) : n ≤ n + 1 + 1 := Nat.le_trans (e2e_base_le n) (Nat.le_succ _)\n"}' >/dev/null
+  t0=$(date +%s); api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2echeck/E2ETop.lean\"],\"poll\":false}" > /tmp/e2e-check.json
+  jqok 'd["ok"] and d["result"]["report"]["ok"] and [r["module"] for m in d["result"]["report"]["modules"] for r in m["rows"]] == ["E2EBase", "E2ETop"]' < /tmp/e2e-check.json; ok $? "a research file and its local import elaborated in $(( $(date +%s)-t0 ))s"
   show '[(r["entry_point"],r["secs"],[(x.get("module"),x.get("ok"),len(x.get("warnings",[]))) for x in r["rows"]]) for r in d["result"]["report"]["modules"]]' 900 < /tmp/e2e-check.json ;;
 snippet)
   api lean_snippet '{"workspace":"'"$WA"'","code":"import Cascade.Reference\nexample : 2 + 2 = 4 := rfl\n"}' | jqok 'd["result"]["report"]["ok"]'; ok $? "snippet importing Cascade.Reference accepted"
@@ -146,7 +149,7 @@ deps)
   # the last build in $builds is the ordinary one, so /tmp/e2e-deps-*.json now hold its answers.
   # The cross-check runs in a fresh workspace: a reused pair keeps the checkout it was created with (on 6 Dec 2026
   # theirs still carried CascadeLab 1.2.2 selecting N-r2, so DeclTrace never answered), and the cross-check must
-  # compare against the CascadeLab on research/book-iii now.
+  # compare against the CascadeLab on main now.
   WD=e2e-deps-$(date +%s)
   api ws_create '{"workspace":"'"$WD"'",'"$BIND"',"purpose":"deps cross-check; retired at the end of the step"}' |
     jqok 'd["ok"]'; ok $? "fresh workspace $WD for the CascadeLab cross-check"; MADE="$MADE $WD"
