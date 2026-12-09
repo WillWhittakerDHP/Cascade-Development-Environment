@@ -84,9 +84,16 @@ def main():
         dest = a.out / lesson["path"].strip("/")
         dest.mkdir(parents=True, exist_ok=True)
         (dest / "index.html").write_text(page, encoding="utf-8")
+        if lesson["id"] == "books-i-ii":
+            slides = a.out / "slides"
+            slides.mkdir(exist_ok=True)
+            (slides / "index.html").write_text(page, encoding="utf-8")
         built.append({"id": lesson["id"], "path": lesson["path"], "version": version,
                       "teaches": lesson["teaches"]["foundation"],
                       "sha256": hashlib.sha256(page.encode("utf-8")).hexdigest()})
+    books = a.out / "books"
+    books.mkdir(exist_ok=True)
+    (books / "index.html").write_bytes((HERE / "books.html").read_bytes())
     (a.out / "enter.html").write_text((HERE / "enter.html").read_text(encoding="utf-8"), encoding="utf-8")
     (a.out / "version.json").write_text(json.dumps({"build": commit, "lessons": built}, indent=1) + "\n")
     for b in built:
