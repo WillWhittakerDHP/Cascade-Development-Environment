@@ -82,7 +82,7 @@ ok(not r["ok"] and "belongs to a commission" in r["error"], "a participant witho
 r = call("/review", {"id": "2026-12-04-an-idea-from-a-conversation", "verdict": "stands", "text": "x"})
 ok(not r["ok"] and "commission: required" in r["error"], "a review still needs a commission", r)
 ok(not chk("bank_draw")["ok"] and chk("bank_open")["ok"] and chk("library_register:source")["ok"]
-   and not chk("library_register:review")["ok"] and not chk("workspace_publish")["ok"] and chk("file_write")["ok"],
+   and not chk("library_register:review")["ok"] and not chk("workspace_publish")["ok"] and chk("file_write")["ok"] and chk("file_edit")["ok"],
    "the gateway's check: draws, library reviews and publishing need a commission; opening, sources and files don't")
 r = rec("Unknown commission", commission="B3-A99", participant_id="lead")
 ok(not r["ok"] and "not open in the lab" in r["error"], "a record under an unregistered commission is refused", r)
