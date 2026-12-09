@@ -85,7 +85,7 @@ def svc(path, body):
 REQUIRED = {"bank_draw", "bank_retire", "bank_close", "bank_answers", "bank_unseal", "bank_amend", "research_review",
             "workspace_publish", "library_rebuild", "library_export"}
 OPTIONAL = {"bank_open", "bank_note", "bank_flag", "bank_find", "research_record", "research_relate",
-            "research_maintain", "research_settle", "workspace_create", "workspace_retire", "file_write",
+            "research_maintain", "research_settle", "workspace_create", "workspace_retire", "file_write", "file_edit",
             "workspace_sync", "library_register"}
 tools = {t.name: t for t in asyncio.run(A.mcp.list_tools())}
 for name in sorted(REQUIRED):

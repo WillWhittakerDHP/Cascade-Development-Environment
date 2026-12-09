@@ -297,11 +297,10 @@ def accept(principal: C.Principal, ws: str, message: str):
     if not message or len(message) > 2000:
         raise C.GatewayError("a commit message (≤2000 chars) is required")
     C.git(ws, "fetch", "-q", "origin", f"+refs/heads/{BRANCH}:refs/remotes/origin/{BRANCH}")
-    others = [x[3:] for x in C.git(ws, "status", "--porcelain", "--untracked-files=all").splitlines()
-              if x[3:] and not x[3:].strip('"').startswith("Atlas/")]
-    if others:
-        raise C.GatewayError("only Atlas/ is accepted onto the atlas branch; these changes are outside it: "
-                             + ", ".join(others[:20]))
+    # Only Atlas/ is taken; anything else in the workspace (notes, reports) stays there, uncommitted.
+    left = [x[3:].strip('"') for x in C.git(ws, "status", "--porcelain", "--untracked-files=all").splitlines()
+            if x[3:] and not x[3:].strip('"').startswith("Atlas/")]
+    C.git(ws, "reset", "-q")
     C.git(ws, "add", "-A", "--", "Atlas")
     if C.git(ws, "diff", "--cached", "--name-only").strip():
         author = f"{principal.name} via Cascade Lab <cascade-lab@users.noreply.github.com>"
@@ -310,12 +309,13 @@ def accept(principal: C.Principal, ws: str, message: str):
               message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Atlas-Accepted-By: {principal.name}")
     tip = f"refs/remotes/origin/{BRANCH}"
     if C.git(ws, "rev-parse", "HEAD").strip() == C.git(ws, "rev-parse", tip).strip():
-        return {"accepted": False, "note": "nothing to accept: the draft matches the atlas branch"}
+        return {"accepted": False, "note": "nothing to accept: the draft's Atlas/ matches the atlas branch",
+                "left_in_workspace": left[:50]}
     rebased = False
     if _not_ancestor(ws, tip):
         # The branch moved since the draft began (someone else accepted, or Claude Code pushed): replay the draft.
         p = C.git(ws, "-c", "user.name=Cascade Lab", "-c", "user.email=cascade-lab@users.noreply.github.com",
-                  "rebase", "-q", tip, check=False)
+                  "rebase", "-q", "--autostash", tip, check=False)
         if _rebasing(ws):
             C.git(ws, "rebase", "--abort", check=False)
             raise C.GatewayError("the atlas branch changed since this draft began and the two edits conflict; "
@@ -334,6 +334,7 @@ def accept(principal: C.Principal, ws: str, message: str):
     head = C.git(ws, "rev-parse", "HEAD").strip()
     _src["at"] = 0.0                       # the bookmark shows it on the next request
     return {"accepted": True, "commit": head, "files": touched, "replayed_onto_newer_branch": rebased,
+            "left_in_workspace": left[:50],
             "url": public_url(), "history": source_info()["history"],
             "note": "Live at the atlas URL now (reload). The workspace can carry on with further edits, or be retired."}
 
@@ -374,7 +375,9 @@ def register(mcp, me, RO):
     async def atlas_accept(workspace: str, message: str) -> dict:
         """Accept a previewed atlas draft: commits the workspace's changes under Atlas/ and fast-forwards the atlas
         branch, so the page at the atlas URL (and in Claude Code's checkout of the branch) is the new one. Only
-        Atlas/ changes are accepted. The workspace must have been made with base="atlas"."""
+        Atlas/ is taken: other files in the workspace (notes, reports) stay there, uncommitted, and are listed. The
+        workspace must have been made with base="atlas". Edit with file_edit or file_write; neither needs a
+        commission."""
         return await asyncio.to_thread(accept, me(), workspace, message)
 
     return {"atlas_info": (lambda **k: info(), False),

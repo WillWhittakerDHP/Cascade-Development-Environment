@@ -183,12 +183,7 @@ m.git("commit", "-qam", "link the isolated card")
         return _git(w_, *a, **k)
     C.git = git_allowing_local_origin
     (wt / "Other.md").write_text("changed outside Atlas\n")
-    try:
-        AT.accept(OWNER, ws, "draft heading")
-        check(False, "a change outside Atlas/ is refused")
-    except C.GatewayError as e:
-        check("Other.md" in str(e), "a change outside Atlas/ is refused", e)
-    sh("git", "checkout", "--", "Other.md", cwd=wt)
+    (wt / "notes.md").write_text("a report written before accepting\n")
     # meanwhile Claude Code pushes another edit: the draft is replayed onto it
     sh("git", "pull", "-q", "origin", "atlas", cwd=dev)
     p.write_text(p.read_text().replace("<title>Cascade card atlas</title>", "<title>Cascade atlas</title>"))
@@ -196,6 +191,9 @@ m.git("commit", "-qam", "link the isolated card")
     res = AT.accept(OWNER, ws, "draft heading")
     check(res["accepted"] and res["replayed_onto_newer_branch"] and res["files"] == ["Atlas/app/index.html"],
           "accept: commits Atlas/ and fast-forwards the branch, replaying onto a newer tip", res)
+    check(sorted(res["left_in_workspace"]) == ["Other.md", "notes.md"] and (wt / "notes.md").exists()
+          and (wt / "Other.md").read_text() == "changed outside Atlas\n",
+          "files outside Atlas/ are left in the workspace, untouched and listed", res["left_in_workspace"])
     r = client.get("/atlas/").text
     check("Card atlas · draft" in r and "<title>Cascade atlas</title>" in r and "--in:#d4380d" in r,
           "the bookmark now has the accepted edit and both earlier ones")
