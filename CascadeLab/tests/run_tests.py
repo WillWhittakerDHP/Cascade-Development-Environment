@@ -756,7 +756,9 @@ class Casebooks(unittest.TestCase):
         self.assertEqual(b["algorithm"], "sha256-family-matching-v5-casebook-claim-specific")
         self.assertEqual(bank._run_sampler(self.wd, "validate")["exit"], 0)          # the original still validates
         self.assertEqual(bank.close_batch(self.wd, "cb-draw-0001", "completed", "lead")["exit"], 0)
-        self.assertTrue(fams <= bank.state(bank._ledger(self.wd))["excluded"])     # spent everywhere, as any draw
+        s = bank.state(bank._ledger(self.wd))
+        self.assertTrue(fams <= bank.draw_excluded_for(s, "C-1"))                  # used in its line of work, as any
+        self.assertFalse(fams & bank.draw_excluded_for(s, "C-2"))                  # draw (1.17.0), not elsewhere
         self.assertTrue(bank.verify_chain(bank._ledger(self.wd))["ok"])
 
     def test_broad_draws_are_unchanged(self):
@@ -1192,13 +1194,17 @@ class SettingsAndSplits(unittest.TestCase):
         cid = next(c["id"] for c in cases.values() if c["family"] == fam)
         r = self.L.add(self.wd, {"original": "Moved variant. Q?", "domains": ["air"], "split_of": cid}, "a", "C-auth")
         s = bank.state(bank._ledger(self.wd))
-        self.assertIn(r["family"], s["excluded"])                 # an evaluation draw's exclusion is global
+        self.assertIn(r["family"], bank.draw_excluded_for(s, "C-2"))   # the draw is open: held for everyone
         from cascadelab.bank import shelf
         shelved, _ = shelf.eligible_families(self.wd, bank._ledger(self.wd))
         self.assertNotIn(r["family"], shelved)                    # held off the shelf with its unclosed draw
         sp = self.L.add(self.wd, {"original": "Split again. Q?", "domains": ["air"], "split_of": r["id"]}, "a", "C-auth")
         s = bank.state(bank._ledger(self.wd))
-        self.assertIn(sp["family"], s["excluded"])                # transitively
+        self.assertIn(sp["family"], bank.draw_excluded_for(s, "C-2"))  # transitively
+        self.assertEqual(bank.close_batch(self.wd, "split-draw-01", "completed", "lead")["exit"], 0)
+        s = bank.state(bank._ledger(self.wd))
+        self.assertIn(sp["family"], bank.draw_excluded_for(s, "C-1"))  # closed: still used in its line of work
+        self.assertNotIn(sp["family"], bank.draw_excluded_for(s, "C-2"))
         self.assertEqual(self.L.exposure(self.wd, [sp["id"]])["cases"][sp["id"]]["carries_exposure_of_families"],
                          [r["family"], fam])
 
@@ -1218,19 +1224,89 @@ class SettingsAndSplits(unittest.TestCase):
             self.L.add(self.wd, {"original": "x. Q?", "split_of": other}, "a", "C")
 
 
+class DrawsMarkNotSpend(unittest.TestCase):
+    """CascadeLab 1.17.0 (Owner, 9 Dec 2026: a used case is marked, not disabled). A drawn family is excluded from
+    later draws only in the same line of work, for the same claim record, or while its draw is open."""
+
+    def setUp(self):
+        from cascadelab.bank import living
+        self.L = living
+        self.td = tempfile.TemporaryDirectory(); self.wd = Path(self.td.name) / "wd"
+        bank.init_synthetic(self.wd, n_cases=40)
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def drawn(self, rid, commission, line=None, claim_record=None, close=True):
+        d = self.L.draw(self.wd, rid, 2, "lead", commission, "test", commission_line=line, claim_record=claim_record)
+        if close:
+            self.assertEqual(bank.close_batch(self.wd, rid, "completed", "lead")["exit"], 0)
+        return set(d["provenance"]["families"])
+
+    def s(self):
+        return bank.fill_draw_claims(self.wd, bank.state(bank._ledger(self.wd)))
+
+    def test_other_commissions_may_draw_again_and_see_the_earlier_use(self):
+        fams = self.drawn("mark-0001", "C-1")
+        s = self.s()
+        self.assertFalse(fams & s["excluded"])                               # nothing is spent for everyone
+        self.assertTrue(fams <= bank.excluded_for(s, "anyone", "C-1"))       # its own commission: still used
+        self.assertFalse(fams & bank.excluded_for(s, "lead", "C-2"))         # another commission: drawable
+        rule = bank.rule_template(self.wd, families=1, label="domains", seed="x", participant_id="lead",
+                                  commission="C-2")
+        self.assertEqual(rule["lab_rule_template"]["eligible_families"],
+                         bank.rule_template(self.wd, families=1, label="domains", seed="x", participant_id="other",
+                                            commission="C-9")["lab_rule_template"]["eligible_families"])
+        self.drawn("mark-0002", "C-2")
+        sel = next(e for e in bank._ledger(self.wd)["events"] if e["event"] == "select" and e["batch"] == "mark-0002")
+        self.assertEqual(set(sel["earlier_drawn_families_drawable"]), fams)  # provenance records the earlier use
+        rule = json.loads((self.wd / "working" / "rule_mark-0002.json").read_text())
+        self.assertIn("left drawable", rule["evaluation"]["usage_review"]["basis"])
+        x = self.L.exposure(self.wd, sorted(fams)[:1])
+        self.assertIn("not spent", x["exposure_kinds"]["evaluation"])
+
+    def test_open_draw_is_held_for_everyone(self):
+        fams = self.drawn("mark-0003", "C-1", close=False)
+        self.assertTrue(fams <= bank.draw_excluded_for(self.s(), "C-2"))
+        self.assertEqual(bank._run_sampler(self.wd, "validate")["exit"], 0)
+
+    def test_line_of_work_both_ways(self):
+        fams = self.drawn("mark-0004", "C-1")
+        self.assertTrue(fams <= bank.draw_excluded_for(self.s(), "C-3", ["C-3", "C-1"]))    # C-3 continues C-1
+        later = self.drawn("mark-0005", "C-4", ["C-4", "C-1"])
+        self.assertTrue(later <= bank.draw_excluded_for(self.s(), "C-1"))                   # and back to C-1
+        self.assertFalse(later & bank.draw_excluded_for(self.s(), "C-3", ["C-3", "C-1"]))   # siblings: independent
+        pre = next(e for e in bank._ledger(self.wd)["events"] if e["event"] == "preregister"
+                   and e["prereg_id"] == "mark-0005")
+        self.assertEqual(pre["commission_line"], ["C-4", "C-1"])
+        with self.assertRaisesRegex(SystemExit, "commission_line"):
+            self.L.draw(self.wd, "mark-0006", 1, "lead", "C-5", "x", commission_line=["C-1"])
+
+    def test_same_claim_record_across_commissions(self):
+        rec = "2026-12-09-some-claim"
+        fams = self.drawn("mark-0007", "C-1", claim_record=rec)
+        self.assertTrue(fams <= bank.draw_excluded_for(self.s(), "C-8", claim_record=rec))
+        self.assertFalse(fams & bank.draw_excluded_for(self.s(), "C-8", claim_record="2026-12-09-other"))
+        s = bank.state(bank._ledger(self.wd))                     # a pre-1.17.0 event without the claim record:
+        s["draws"]["mark-0007"]["claim_record"] = None             # read from the stored preregistration
+        self.assertTrue(fams <= bank.draw_excluded_for(bank.fill_draw_claims(self.wd, s), "C-8", claim_record=rec))
+
+
 class LedgerCompat110(unittest.TestCase):
     """A ledger written by CascadeLab 1.1.0 (tests/fixtures/bank_1_1_0, made by make_fixture.py under 1.1.0) loads
     unchanged under 1.2.x and validates and restores. From 1.2.1 its openings are scoped to their reader and
-    commission and its authoring and outside use exclude nothing; its evaluation draw stays global."""
+    commission and its authoring and outside use exclude nothing; its evaluation draw stays global (1.17.0: it is
+    excluded from every draw because it was never closed; closed, it would be excluded only in its line of work)."""
     FX = FIX / "bank_1_1_0"
 
     def test_loads_unchanged_with_exclusions_intact(self):
         from cascadelab.bank import portable, living
         exp = json.loads((self.FX / "expected.json").read_text())   # what 1.1.0 derived
         # 1.2.1 (Owner rule): authoring and outside uses exclude nothing, and a 1.1.0 opening is scoped to its reader
-        # and commission (nothing, if it recorded no commission). Only the evaluation draw stays global.
+        # and commission (nothing, if it recorded no commission). Only the evaluation draw stays global, and from
+        # 1.17.0 through the scoped draw rule: the draw is still open, so it is held for everyone.
         self.assertEqual(sorted(exp["draw_families"]), ["syn-family-14", "syn-family-2", "syn-family-9"])
-        exp["excluded_families"] = sorted(exp["draw_families"])
+        exp["excluded_families"] = []
         scoped = {("author-1", "case-authoring"): {"syn-family-15"}, ("reader-1", "OLD-C"): {"syn-family-3"}}
         snap_raw = (self.FX / "snapshot.json").read_bytes()
         S = json.loads(snap_raw)
@@ -1239,6 +1315,7 @@ class LedgerCompat110(unittest.TestCase):
         s = bank.state(S["ledger"])                                       # no migration: the events as written
         self.assertEqual(sorted(s["excluded"]), exp["excluded_families"])
         self.assertEqual(s["scoped"], scoped)                             # 1.1.0 openings, scoped from 1.2.1
+        self.assertEqual(sorted(bank.draw_excluded_for(s, "NEW-C")), sorted(exp["draw_families"]))   # open: everyone
         self.assertTrue(portable.validate_snapshot(self.FX / "snapshot.json", protected=self.FX / "protected")["ok"])
         with tempfile.TemporaryDirectory() as td:
             wd = Path(td) / "wd"
@@ -1251,7 +1328,7 @@ class LedgerCompat110(unittest.TestCase):
             # evaluation draws stay global: a new participant in a new commission is still kept away from them
             living.draw(wd, "compat-draw-0001", 2, "someone-new", "NEW-C", "after upgrade")
             rule = json.loads((wd / "working" / "rule_compat-draw-0001.json").read_text())
-            self.assertTrue(set(exp["excluded_families"]) <= set(rule["evaluation"]["usage_review"]["excluded_families"]))
+            self.assertTrue(set(exp["draw_families"]) <= set(rule["evaluation"]["usage_review"]["excluded_families"]))
             self.assertTrue(bank.verify_chain(bank._ledger(wd))["ok"])
             self.assertEqual(bank._run_sampler(wd, "validate")["exit"], 0)
             snap2 = Path(td) / "again.json"

@@ -254,6 +254,26 @@ class Repairs(unittest.TestCase):
         self.assertEqual((r["kind"], r["family_from"]), ("split", "syn-family-3"))
         self.assertEqual(S.LV._cases(S.WD)[cid]["use"], "retired")
 
+    def test_commission_line_through_the_service(self):                  # 1.17.0 (Owner, 9 Dec 2026)
+        S = self.S
+        for bad in (["C-2"], "C-1", ["C-1", "C-1"], ["C-1", "bad name!"]):
+            with self.assertRaises(S.Bad):
+                S.draw({"request_id": "line-bad-01", "families": 1, "commission": "C-1", "participant_id": "lead",
+                        "purpose": "p", "commission_line": bad})
+        body = {"request_id": "line-draw-01", "families": 2, "commission": "C-7", "participant_id": "lead",
+                "purpose": "line", "commission_line": ["C-7", "C-6"]}
+        d = S.draw(body)
+        fams = set(d["provenance"]["families"])
+        pre = next(e for e in S.W._ledger(S.WD)["events"] if e["event"] == "preregister"
+                   and e["prereg_id"] == "line-draw-01")
+        self.assertEqual(pre["commission_line"], ["C-7", "C-6"])
+        again = S.draw({k: v for k, v in body.items() if k != "commission_line"})   # a pre-1.17.0 retry still matches
+        self.assertEqual(set(again["provenance"]["families"]), fams)
+        S.W.close_batch(S.WD, "line-draw-01", "completed", "lead")
+        st = S.W.state(S.W._ledger(S.WD))
+        self.assertTrue(fams <= S.W.draw_excluded_for(st, "C-6"))           # the commission it continues
+        self.assertFalse(fams & S.W.draw_excluded_for(st, "C-5"))           # any other: drawable again
+
 
 class Gateway(unittest.TestCase):
     """Static: every new bank operation has an MCP tool and a REST operation; bank_open requires commission."""

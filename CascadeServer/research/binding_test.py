@@ -167,6 +167,8 @@ ok(not call("/commission/participant", {"commission": "B3-A14", "role": "critic"
    "stopped: no new participant is issued")
 
 ok(call("/commission/open", {"commission": "B3-A15", "text": "# Continue", "continues": "B3-A14"})["ok"], "B3-A15 open")
+r = chk("bank_draw", commission="B3-A15", participant_id="lead")
+ok(r["ok"] and r.get("line") == ["B3-A15", "B3-A14"], "the binding names the line of work (the bank scopes draws to it)", r)
 rid = [x["return_id"] for x in call("/commission/status", {"commission": "B3-A14"})["returns"]][0]
 ok(not call("/commission/mark", {"commission": "B3-A14", "return_ids": [rid], "by_commission": "B3-A14"})["ok"],
    "stopped: its lead can't mark returns")

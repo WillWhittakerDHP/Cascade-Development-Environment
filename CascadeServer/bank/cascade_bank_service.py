@@ -116,7 +116,13 @@ def validate_draw(b):
     if st is not None and st not in getattr(LV, "SETTINGS", ()):
         raise Bad("setting: residential or other" if hasattr(LV, "SETTINGS")
                   else "setting: this bank runs a CascadeLab without settings (needs 1.16.0)")
+    cl = b.get("commission_line")
+    if cl is not None:      # 1.17.0: from the gateway (the research memory's chain): this commission, then its predecessors
+        if not (isinstance(cl, list) and 0 < len(cl) <= 50 and cl[0] == b["commission"]
+                and all(isinstance(x, str) and NAME_RE.match(x) for x in cl) and len(set(cl)) == len(cl)):
+            raise Bad("commission_line: the commission followed by the commissions it continues")
     return rid, {**({"setting": st} if st else {}),**({"claim_record": b["claim_record"]} if b.get("claim_record") else {}),
+                 **({"commission_line": cl} if cl else {}),
                  **({"principal": text(b, "principal", 120)} if b.get("principal") else {}),
                  "families": fam, "commission": b["commission"], "participant_id": b["participant_id"],
                  "purpose": b["purpose"], "role": b.get("role", "investigator"), "kind": b.get("kind", "evaluation"),
@@ -133,7 +139,9 @@ def idempotent(op, rid, params, fn):
     different parameters. Each operation is itself resumable against the ledger."""
     if not ID_RE.match(rid or ""):
         raise Bad(f"request_id must be 6-64 characters, starting with a letter, then [A-Za-z0-9._-] (got {rid!r:.100})")
-    fp = hashlib.sha256(canon({"op": op, **params}).encode()).hexdigest()
+    # 1.17.0: `commission_line` follows from the commission (the gateway derives it), so a retry of a request
+    # accepted before it existed still matches
+    fp = hashlib.sha256(canon({"op": op, **{k: v for k, v in params.items() if k != "commission_line"}}).encode()).hexdigest()
     REQ.mkdir(exist_ok=True)
     rf = REQ / f"{rid}.json"
     rec = json.loads(rf.read_text()) if rf.exists() else None
@@ -168,6 +176,7 @@ def draw(body):
         **({"seal_id": p["seal_id"]} if p.get("seal_id") else {}),
         **({"casebook": p["casebook"]} if p.get("casebook") else {}),
         **({"claim_record": p["claim_record"]} if p.get("claim_record") else {}),
+        **({"commission_line": p["commission_line"]} if p.get("commission_line") else {}),
         **({"setting": p["setting"]} if p.get("setting") else {})))
 
 

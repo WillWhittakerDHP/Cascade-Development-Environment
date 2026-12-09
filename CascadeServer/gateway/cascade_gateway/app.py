@@ -254,6 +254,8 @@ async def op_bank_draw(families: int, commission: str, participant_id: str, purp
     body = {"request_id": request_id or f"draw-{_rid_name(16)}-{uuid.uuid4().hex[:16]}", "families": families,
             "commission": b["commission"], "participant_id": b["participant_id"], "purpose": purpose, "role": role,
             "kind": kind, "allow_exploratory_discovery": allow_exploratory_discovery}
+    if b.get("line"):           # 1.17.0: earlier draws are excluded only within this line of work
+        body["commission_line"] = b["line"]
     if b["commission"].startswith("RR-"):
         if role in ("critic", "reviewer") and b["role"] != role:
             raise R.Unbound("the recovery critic or reviewer uses its issued participant")
@@ -679,9 +681,11 @@ async def bank_draw(families: int, commission: str, participant_id: str, purpose
                     claim_record: str | None = None, casebook: str | None = None,
                     setting: str | None = None) -> dict:
     """Draw independent case families, for examining a claim against situations nobody chose for it. You receive
-    the reader packet (original records + neutral questions) and provenance. A draw spends its families: each is
-    kept out of every later evaluation draw. To read cases just to think with, use bank_find instead, which spends
-    nothing for anyone else.
+    the reader packet (original records + neutral questions) and provenance. A draw marks its families as used:
+    each is kept out of later draws in the same line of work (this commission, those it continues and those that
+    continue it), of later draws for the same `claim_record`, and of every draw while this one is open; other
+    commissions may draw it again once it is closed, and their provenance shows the earlier use. To read cases
+    just to think with, use bank_find instead, which spends nothing for anyone else.
     `casebook`: draw from one casebook (bank_catalogue lists them, e.g. measurement and inquiry); omitted, from the
     whole bank. Either way one family per domain, with fields of fewer than 20 eligible families sharing one
     'other fields' slot (provenance shows the pooling). `setting`: `residential` (cases whose domains are all house
@@ -750,10 +754,10 @@ async def bank_exposure(ids: list[str] | None = None) -> dict:
     """Known exposure for case IDs or families (openings, draws, outside uses, flags, retirement, corrections) and
     the ledger's unresolved history; with no ids, a whole-bank summary. Missing history is not evidence of 'unseen'.
     Exposure kinds: `reference` (opened or found for reference, 1.1.0 openings included: excluded only from
-    evaluation draws by that participant under that commission), `evaluation` (drawn for evaluation: excluded from
-    every later evaluation draw) and `noted` (outside uses, authoring, openings that recorded no commission: excludes
+    evaluation draws by that participant under that commission), `evaluation` (drawn: excluded from later
+    draws in the same line of work or for the same claim record, and from every draw while it is open; 1.17.0) and `noted` (outside uses, authoring, openings that recorded no commission: excludes
     nothing). `global` is always empty since CascadeLab 1.2.1. To ask "is this family still fit to test participant
-    P in commission C?", look for evaluation exposure, or reference exposure by P in C."""
+    P in commission C?", look for evaluation exposure in C's line of work, or reference exposure by P in C."""
     return await op_bank_exposure(ids)
 
 

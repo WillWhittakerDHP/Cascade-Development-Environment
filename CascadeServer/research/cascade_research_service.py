@@ -2827,7 +2827,8 @@ def bind(b, op):
                else "post the handoff and file returns")
         raise Bad(f"commission {cid} is stopped ({c.get('stopped_reason', '')[:200]}): its lead may only {may}; "
                   "running specialists finish and file theirs; anything new belongs to the continuing commission")
-    return {"commission": cid, "participant_id": part, "role": role, "state": c["state"]}
+    # `line`: this commission and every commission it continues (the bank scopes draw exclusions to it)
+    return {"commission": cid, "participant_id": part, "role": role, "state": c["state"], "line": chain(cid)}
 
 
 def commission_check(b):
