@@ -585,7 +585,10 @@ def exposure(wd, ids=None):
             "ledger_kind": L.get("kind"), "ledger_head": W.head(L),
             "exposure_kinds": {"reference": "opened or found for reference: excluded from evaluation draws only for that "
                                             "participant within that commission",
-                               "evaluation": "drawn in a family draw (batch)",
+                               "evaluation": "drawn in a family draw (batch): excluded from later draws only in the "
+                                             "same line of work (its commission, those it continues, those that "
+                                             "continue it), for the same claim record, or while the draw is open "
+                                             "(1.17.0); otherwise recorded, not spent",
                                "global": "none since CascadeLab 1.2.1 (kept for compatibility)",
                                "noted": "outside uses, authoring, openings with no commission: excludes nothing"},
             "splits": "a family split from another (carries_exposure_of_families) is excluded wherever any of those "
@@ -599,13 +602,20 @@ def exposure(wd, ids=None):
 def draw(wd, request_id, families, participant_id, commission, purpose, *, role="investigator",
          kind="evaluation", claim=None, scope=None, counterexample_criterion=None, questions=None,
          label="domains", allow_exploratory_discovery=False, seal_id=None, casebook=None, claim_record=None,
-         setting=None):
+         setting=None, commission_line=None):
     """Preregister → select → open → reader packet, idempotent by request id (each stage is checked against the
     ledger, so a retry resumes and never draws twice).  1.13.0: `casebook` restricts the population to that
     casebook's families (recorded in the rule; drawn by the casebook sampler); `claim_record` names the research
     record a claim is about, so families authored for it are excluded.  1.16.0: `setting` (residential or other)
     restricts the population to families in that setting (within the casebook, if one is named); the families are
-    recorded in the rule, so the draw reproduces from it.  Casebook draws pool small fields too (Owner, 9 Dec 2026)."""
+    recorded in the rule, so the draw reproduces from it.  Casebook draws pool small fields too (Owner, 9 Dec 2026).
+    1.17.0: `commission_line` is the commission followed by every commission it continues (the gateway supplies it
+    from the research memory); an earlier draw's families are excluded only within that line of work, for the same
+    claim record, or while the earlier draw is open (Owner, 9 Dec 2026: a used case is marked, not disabled)."""
+    if commission_line is not None:
+        if not (isinstance(commission_line, list) and commission_line and commission_line[0] == commission
+                and all(isinstance(x, str) and x for x in commission_line)):
+            raise SystemExit("commission_line: the commission followed by the commissions it continues")
     if setting is not None and setting not in SETTINGS:
         raise SystemExit(f"setting: one of {list(SETTINGS)}")
     questions = questions or ["What does this record establish, in its own words?",
@@ -644,7 +654,7 @@ def draw(wd, request_id, families, participant_id, commission, purpose, *, role=
             rule = W.rule_template(wd, families=families, label=label, seed=request_id,
                                    participant_id=participant_id, commission=commission,
                                    population=set(pop["families"]) if pop else None, claim_record=claim_record,
-                                   pool_below=pool)
+                                   pool_below=pool, line=commission_line)
             rule.pop("lab_rule_template", None)
             pooled = (rule.get("pooling") or {}).get("pooled_values")
             rule["lab_strategy"] = f"stratified by {label}{where}" + (
@@ -661,7 +671,8 @@ def draw(wd, request_id, families, participant_id, commission, purpose, *, role=
                "counterexample_criterion": counterexample_criterion or "not stated (exploratory)", "rule": rule,
                "seed": request_id, "kind": kind, "commission": commission, "role": role,
                "participant_id": participant_id, "purpose": purpose,
-               **({"casebook": casebook} if casebook else {}), **({"claim_record": claim_record} if claim_record else {})}
+               **({"casebook": casebook} if casebook else {}), **({"claim_record": claim_record} if claim_record else {}),
+               **({"commission_line": commission_line} if commission_line else {})}
         if seal_id is not None:
             reg["seal_id"] = seal_id
         pf = wd / "prereg" / f".pending_{request_id}.json"

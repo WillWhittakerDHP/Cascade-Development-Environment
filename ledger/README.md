@@ -24,11 +24,11 @@ cascadelab bank draw families 5 --commission C --seal SEAL_ID      # a draw tied
 cascadelab bank answers REQUEST_ID answers.json  ·  bank unseal SEAL_ID REQUEST_ID  ·  bank amend REQUEST_ID "…"
 ```
 
-Looking at a family for reference, by opening it or seeing it in a `find` result, excludes it from evaluation draws only for the participant who looked, and only within that commission. In any other commission it can again be drawn for anyone, including that participant. The ledger keeps the opening permanently. Since 1.2.1, outside uses, readings with no commission and authoring exclude nothing by themselves (1.13.0 adds the authoring exclusions below). `find` searches only families in no open draw and not recorded as reserved. A sealed claim is released only after the blind answers for every draw tied to it are registered, and the ledger shows that order.
+Looking at a family for reference, by opening it or seeing it in a `find` result, excludes it from evaluation draws only for the participant who looked, and only within that commission. In any other commission it can again be drawn for anyone, including that participant. The ledger keeps the opening permanently. Drawing a family (1.17.0) marks it as used rather than spending it: it is excluded from later draws in the same line of work (the commission, those it continues and those that continue it), from later draws for the same claim record, and from every draw while its own draw is open. Other lines of work can draw it again once that draw is closed, and their provenance lists it as drawn earlier. Since 1.2.1, outside uses, readings with no commission and authoring exclude nothing by themselves (1.13.0 adds the authoring exclusions below). `find` searches only families in no open draw and not recorded as reserved. A sealed claim is released only after the blind answers for every draw tied to it are registered, and the ledger shows that order.
 
 ### Casebooks (CascadeLab 1.13.0)
 
-Casebooks are collections over the one population: a title, a description of the situations they hold and why they repay thought, curators' sketches, and member families with a note on why each belongs. A family may belong to several; its identity and exposure are the bank's, so a family drawn through one casebook is spent everywhere.
+Casebooks are collections over the one population: a title, a description of the situations they hold and why they repay thought, curators' sketches, and member families with a note on why each belongs. A family may belong to several; its identity and exposure are the bank's, so a family drawn through one casebook counts as drawn in every casebook.
 
 ```sh
 cascade-lab bank catalogue                                  # the casebooks and the whole bank (metadata only)

@@ -20,8 +20,9 @@ reader packet, and never resets usage.
 Policies enforced mechanically (bank guide, standing draw protocol, PROCEDURE.md):
   * preregistration (claim, scope, candidate SHA-256, counterexample criterion, rule, seed, kind, role,
     participant) before selection; selection reads the stored registered bytes, not the ledger;
-  * exclusions derived from events (known prior selections, families to reconcile, every earlier Lab draw,
-    reconciled branch draws) and injected into an *evaluation* rule's usage_review; a discovery draw cannot
+  * exclusions derived from events (known prior selections, families to reconcile, reconciled branch draws;
+    1.17.0: an earlier Lab draw only for draws in its line of work or for its claim record, or while it is open,
+    `draw_excluded_for`) and injected into an *evaluation* rule's usage_review; a discovery draw cannot
     exclude families in the original sampler, so it is refused unless explicitly labelled exploratory;
   * while any history item is unresolved every draw is labelled `exploratory` — never fresh, unseen or
     holdout; the unresolved list comes from code, and an item is retired only by a source-bound evidence
@@ -363,10 +364,51 @@ def authored_for(s, claim_record=None, participant_id=None, commission=None):
     return out
 
 
-def excluded_for(s, participant_id, commission):
-    """Families excluded from an evaluation draw by `participant_id` under `commission`: the global set plus what
-    this participant opened or found for reference under this commission (and nowhere else)."""
-    return set(s["excluded"]) | s["scoped"].get((participant_id, commission), set())
+def excluded_for(s, participant_id, commission, line=None, claim_record=None):
+    """Families excluded from an evaluation draw by `participant_id` under `commission`: the global set, what this
+    participant opened or found for reference under this commission (and nowhere else), and (1.17.0) the families
+    of earlier draws in this commission's line of work or for this claim record (`draw_excluded_for`)."""
+    return (set(s["excluded"]) | s["scoped"].get((participant_id, commission), set())
+            | draw_excluded_for(s, commission, line, claim_record))
+
+
+def draw_excluded_for(s, commission, line=None, claim_record=None):
+    """1.17.0 (Owner, 9 Dec 2026: a used case is marked, not disabled). A family drawn in a Lab draw is excluded
+    from a later draw only where that draw could not be independent of the earlier one:
+      - the earlier draw is still open (not closed): held for everyone, as the sampler reserves it;
+      - the two draws are in one line of work: either commission is the other's, or one it continues
+        (`line` is the drawing commission followed by every commission it continues; the research memory's
+        `chain`, the same line within which reviews do not count as independent);
+      - both name the same claim record.
+    Otherwise the family stays drawable: its earlier use is recorded and shown in provenance and exposure.
+    Draws whose claim record is only in the stored preregistration need `fill_draw_claims` first."""
+    line = set(line or ([commission] if commission else []))
+    out = set()
+    for d in s.get("draws", {}).values():
+        if (not d["closed"] or d["commission"] in line or (commission and commission in d["line"])
+                or (claim_record and d.get("claim_record") == claim_record)
+                or d.get("claim_record_unknown")):          # fail closed: a claim record we cannot read
+            out |= d["families"]
+    return out
+
+
+def draws_released_for(s, commission, line=None, claim_record=None):
+    """Families of closed earlier draws that this draw may draw again (recorded in its provenance)."""
+    every = set().union(*(d["selected"] for d in s.get("draws", {}).values())) if s.get("draws") else set()
+    return every - draw_excluded_for(s, commission, line, claim_record) - set(s["excluded"])
+
+
+def fill_draw_claims(wd, s):
+    """Draws registered before 1.17.0 keep their claim record only in the stored preregistration: read it there."""
+    for d in s.get("draws", {}).values():
+        if d.get("claim_record") is None and d.get("stored"):
+            p = Path(wd) / d["stored"]
+            try:
+                d["claim_record"] = json.loads(p.read_text()).get("claim_record") or ""
+            except (OSError, ValueError, AttributeError):
+                d["claim_record"] = ""
+                d["claim_record_unknown"] = True     # excluded from every draw rather than silently released
+    return s
 
 
 def state(L):
@@ -389,8 +431,7 @@ def state(L):
             s["preregistrations"][e["prereg_id"]] = e
         elif k == "select":
             if e.get("exit") == 0:
-                s["selections"][e["batch"]] = e
-                s["excluded"] |= {x["family"] for x in e.get("selected", [])}
+                s["selections"][e["batch"]] = e      # 1.17.0: scoped by `draw_excluded_for`, not global
             else:
                 s["select_failures"].setdefault(e.get("prereg_id"), []).append(e)
         elif k == "open_batch" and e.get("exit") == 0:
@@ -422,6 +463,15 @@ def state(L):
         elif k == "migrated_from_v1":
             s["excluded"] |= set(e.get("v1_excluded_families", []))
             s["basis"] += e.get("v1_basis", [])
+    s["draws"] = {}
+    for batch, e in s["selections"].items():
+        pre = s["preregistrations"].get(e.get("prereg_id"), {})
+        c = pre.get("commission")
+        picked = {x["family"] for x in e.get("selected", []) if x.get("family")}
+        s["draws"][batch] = {"families": set(picked), "selected": picked,   # `families` gains split descendants
+                             "commission": c, "line": pre.get("commission_line") or ([c] if c else []),
+                             "claim_record": pre.get("claim_record"), "stored": pre.get("stored"),
+                             "closed": batch in s["closings"]}
     _inherit_split_exposure(s)
     return s
 
@@ -451,6 +501,8 @@ def _inherit_split_exposure(s):
     s["excluded"] = split_descendants(s, s["excluded"])
     s["reserved_families"] = split_descendants(s, s["reserved_families"])
     s["scoped"] = {k: split_descendants(s, v) for k, v in s["scoped"].items()}
+    for d in s.get("draws", {}).values():          # 1.17.0: a draw's scoped exclusion reaches split families too
+        d["families"] = split_descendants(s, d["families"])
     for a, b in s["splits"]:
         for f in split_descendants(s, {b}):
             have = s["authored"].setdefault(f, [])
@@ -460,10 +512,13 @@ def _inherit_split_exposure(s):
                     have.append(inh)
 
 
-def collection_batch_families(path):
-    """Families in every batch recorded in a collection (metadata only; no narratives)."""
+def collection_batch_families(path, lab_draws=()):
+    """Families in every batch recorded in a collection (metadata only; no narratives).  1.17.0: batches drawn by
+    this Lab (`lab_draws`, the ledger's selections) are left out here; `draw_excluded_for` scopes them."""
     d = json.loads(Path(path).read_text())
-    return {x["family"] for b in d.get("batches", []) for x in b.get("selected", []) if x.get("family")}
+    skip = set(lab_draws)
+    return {x["family"] for b in d.get("batches", []) if b.get("id") not in skip
+            for x in b.get("selected", []) if x.get("family")}
 
 
 # --------------------------------------------------------------------------- journal and recovery
@@ -851,6 +906,10 @@ def preregister(wd, prereg_path):
                                  f"{s['unseals'][sid][0][1]['seq']}); a draw tied to it could no longer be blind")
             if p["candidate_sha256"] != s["seals"][sid][1]["claim_digest"]:
                 raise SystemExit("candidate_sha256 of a sealed draw must be the seal's claim_digest")
+        line = p.get("commission_line")
+        if line is not None and not (isinstance(line, list) and line and line[0] == p["commission"]
+                                     and all(isinstance(x, str) and x for x in line) and len(line) <= 50):
+            raise SystemExit("commission_line: the commission followed by the commissions it continues")
         store = Path("prereg") / f"{p['prereg_id']}.json"
         (wd / "prereg").mkdir(exist_ok=True)
         (wd / store).write_bytes(raw)
@@ -858,7 +917,9 @@ def preregister(wd, prereg_path):
         e = _append(wd, L, "preregister", prereg_id=p["prereg_id"], file_sha256=sha_bytes(raw), stored=str(store),
                     batch_id=p["batch_id"], kind=p["kind"], role=p["role"], participant_id=p["participant_id"],
                     commission=p["commission"], purpose=p["purpose"], repair_of=p.get("repair_of"),
-                    regressions=p.get("regressions", []), **({"seal_id": p["seal_id"]} if p.get("seal_id") else {}))
+                    regressions=p.get("regressions", []), **({"seal_id": p["seal_id"]} if p.get("seal_id") else {}),
+                    **({"claim_record": p["claim_record"]} if p.get("claim_record") else {}),
+                    **({"commission_line": line} if line else {}))
     return {"prereg_id": p["prereg_id"], "file_sha256": e["file_sha256"], "seq": e["seq"], "head": e["hash"]}
 
 
@@ -889,10 +950,14 @@ def select(wd, prereg_id, allow_exploratory_discovery=False):
             raise SystemExit(f"seal_id: this draw is tied to seal {spent_seal(s, prereg_id)}, which was already "
                              "unsealed; it can no longer be drawn blind")
         rule = json.loads(json.dumps(p["rule"]))
+        fill_draw_claims(wd, s)
+        line, cr = p.get("commission_line"), p.get("claim_record")
         scoped = s["scoped"].get((p["participant_id"], p["commission"]), set()) - s["excluded"]
-        authored = authored_for(s, p.get("claim_record"), p["participant_id"], p["commission"]) - s["excluded"]
-        excluded = sorted(split_descendants(s, excluded_for(s, p["participant_id"], p["commission"])
-                                            | collection_batch_families(_coll(wd)) | authored))
+        authored = authored_for(s, cr, p["participant_id"], p["commission"]) - s["excluded"]
+        drawn = draw_excluded_for(s, p["commission"], line, cr) - s["excluded"]
+        released = draws_released_for(s, p["commission"], line, cr)
+        excluded = sorted(split_descendants(s, excluded_for(s, p["participant_id"], p["commission"], line, cr)
+                                            | collection_batch_families(_coll(wd), s["selections"]) | authored))
         unres = unresolved(L)
         label = "exploratory"
         rule["lab_label"] = (f"exploratory: CascadeLab ledger incomplete ({'; '.join(u['item'] for u in unres)})"
@@ -915,6 +980,12 @@ def select(wd, prereg_id, allow_exploratory_discovery=False):
             if authored:
                 ur["basis"] += (f"; {len(authored)} famil{'y' if len(authored) == 1 else 'ies'} with a case authored "
                                 "for this claim record or by this participant in this commission")
+            if drawn:
+                ur["basis"] += (f"; {len(drawn)} famil{'y' if len(drawn) == 1 else 'ies'} drawn earlier in this line "
+                                "of work, for this claim record, or in a draw still open")
+            if released:
+                ur["basis"] += (f"; {len(released)} famil{'y' if len(released) == 1 else 'ies'} drawn earlier by "
+                                "other lines of work for other claims, left drawable (recorded, not spent)")
             ur["excluded_families"] = sorted(set(ur.get("excluded_families", [])) | set(excluded))
             rule.setdefault("commission", p["commission"])
         elif not allow_exploratory_discovery:
@@ -933,6 +1004,10 @@ def select(wd, prereg_id, allow_exploratory_discovery=False):
                     "discovery_exposure_accepted": p["kind"] == "discovery",
                     **({"scoped_excluded_families": sorted(scoped)} if scoped and p["kind"] == "evaluation" else {}),
                     **({"authored_excluded_families": sorted(authored)} if authored and p["kind"] == "evaluation" else {}),
+                    **({"draw_excluded_families": sorted(drawn)} if drawn and p["kind"] == "evaluation" else {}),
+                    **({"earlier_drawn_families_drawable": sorted(released)}
+                       if released and p["kind"] == "evaluation" else {}),
+                    **({"commission_line": line} if line else {}),
                     **({**({"casebook": pop["casebook"], "casebook_definition_sha256": pop["definition_sha256"]}
                            if pop.get("casebook") else {}), **({"setting": pop["setting"]} if pop.get("setting") else {}),
                         "population_families": len(pop["families"]), "sampler_sha256": BANK_CASEBOOK_SAMPLER_SHA256}
@@ -1205,6 +1280,10 @@ def status(wd, trust=None):
            "validate": v["stdout"].strip()[-300:], "validate_exit": v["exit"],
            "unresolved": unresolved(L) if ch["ok"] else "unknown (chain broken)",
            "excluded_families": len(s["excluded"]) if s else None,
+           "drawn_families": (len(set().union(*(d["families"] for d in s["draws"].values())))
+                              if s and s.get("draws") else 0),
+           "draw_exclusion": "1.17.0: a drawn family is excluded only from later draws in its line of work, for its "
+                             "claim record, or while its draw is open; `excluded_families` counts global exclusions",
            "preregistrations": sorted(s["preregistrations"]) if s else None, "batches": batches,
            "conflicts": s["conflicts"] if s else None,
            "sealed_claims": ({"seals": len(s["seals"]), "unsealed": len(s["unseals"]),
@@ -1259,7 +1338,7 @@ POOLED = "other fields"
 
 
 def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=(), participant_id=None, commission=None,
-                  population=None, claim_record=None, pool_below=None):
+                  population=None, claim_record=None, pool_below=None, line=None):
     """A metadata-only stratified rule: `families` slots, each restricted to one distinct value of `label`
     (default: domains), chosen deterministically from the seed among values with eligible families.  Reads only
     the sampler `index` (no descriptions).  Eligibility = research use, current version, family not excluded by
@@ -1276,7 +1355,9 @@ def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=(),
         s = state(L)
         # the same exclusions `select` will apply (1.13.0: including claim-origin ones), so no slot is built on
         # families the selection will then refuse
-        excl = split_descendants(s, excluded_for(s, participant_id, commission) | collection_batch_families(_coll(wd))
+        fill_draw_claims(wd, s)
+        excl = split_descendants(s, excluded_for(s, participant_id, commission, line, claim_record)
+                                 | collection_batch_families(_coll(wd), s["selections"])
                                  | set(exclude_more) | authored_for(s, claim_record, participant_id, commission))
     elig = [x for x in rows if x.get("use", "research") == "research" and not x.get("superseded_by")
             and x.get("family") and x["family"] not in excl and not x.get("reserved")

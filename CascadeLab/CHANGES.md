@@ -1,5 +1,38 @@
 # CascadeLab changes
 
+## 1.17.0 — A draw marks its families, it does not spend them (2026-12-09; Owner, after CE-11)
+
+Owner rules, 9 December 2026: a case that has been used is marked with who used it, never disabled. Before 1.17.0
+every family drawn in a Lab draw was excluded from every later evaluation draw by anyone, permanently; by CE-11's
+close that was 254 of 1,346 families, and the small fields would have run out first.
+
+- **Draw exclusion is scoped** (`workflow.draw_excluded_for`). A family drawn in a Lab draw is excluded from a later
+  draw only where the later draw could not be independent of it:
+  - the earlier draw is still open (held for everyone, as the sampler's reservation already did);
+  - the two draws are in one line of work: either commission is the other's or one it continues (the research
+    memory's `chain`, the same line within which reviews do not count as independent for a conclusion);
+  - both name the same `claim_record`.
+  Otherwise the family is drawable again. The earlier use stays in the ledger and in `bank_exposure`, and the new
+  draw's provenance lists it (`earlier_drawn_families_drawable`, and a sentence in `usage_review.basis`).
+  Families excluded by the scoped rule are listed in the select event (`draw_excluded_families`).
+- **Where the line comes from.** The research memory's commission check returns `line` (the commission and every
+  commission it continues); the gateway passes it to the bank as `commission_line`; the preregistration records
+  it with the claim record, so each draw's scope is fixed when it is registered. A draw without a line (CLI, older
+  callers) is its commission alone. The line is left out of the request fingerprint, so a retry of a request
+  accepted before 1.17.0 still matches.
+- **Fails closed.** The gateway refuses a commissioned draw when the research memory returns no line, rather than
+  scoping it to the commission alone; the bank service refuses `commission_line` when its CascadeLab predates
+  1.17.0; an earlier draw whose stored preregistration cannot be read is excluded from every draw
+  (`claim_record_unknown`) rather than released. Provenance lists only families actually drawn earlier, not
+  their split descendants. Reviewed independently before merge.
+- **Earlier draws** are read under the new rule: their commission comes from their preregistration, and a claim
+  record stored only in the preregistration file is read from it (`fill_draw_claims`). Past rules are unchanged:
+  each records the exclusions it was drawn under.
+- **Unchanged:** imports, reconciliations, recoveries and migrations keep their global exclusions (their context
+  is unknown); collection batches not drawn by this Lab stay excluded everywhere; reference openings and searches
+  stay scoped to their reader and commission; authored-origin exclusions; split families inherit a draw's scoped
+  exclusion as they inherit everything else. `bank_status` adds `drawn_families`.
+
 ## 1.16.0 — Settings and a setting filter for draws; casebook draws pool small fields; family splits carry exposure (2026-12-09; Owner, CE-11)
 
 - **Setting** (`living.setting_of`, `SETTINGS`; Owner: "a `setting` label with a draw filter"). A case is
