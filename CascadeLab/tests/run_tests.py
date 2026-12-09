@@ -1193,6 +1193,9 @@ class SettingsAndSplits(unittest.TestCase):
         r = self.L.add(self.wd, {"original": "Moved variant. Q?", "domains": ["air"], "split_of": cid}, "a", "C-auth")
         s = bank.state(bank._ledger(self.wd))
         self.assertIn(r["family"], s["excluded"])                 # an evaluation draw's exclusion is global
+        from cascadelab.bank import shelf
+        shelved, _ = shelf.eligible_families(self.wd, bank._ledger(self.wd))
+        self.assertNotIn(r["family"], shelved)                    # held off the shelf with its unclosed draw
         sp = self.L.add(self.wd, {"original": "Split again. Q?", "domains": ["air"], "split_of": r["id"]}, "a", "C-auth")
         s = bank.state(bank._ledger(self.wd))
         self.assertIn(sp["family"], s["excluded"])                # transitively

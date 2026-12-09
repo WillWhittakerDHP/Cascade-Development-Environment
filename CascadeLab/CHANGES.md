@@ -27,6 +27,7 @@
   does not flow back. `bank_exposure` lists `carries_exposure_of_families` for a split family's cases. A retry
   with the same request id completes what is missing (ledger record, retirement) and never splits twice; a
   recovered, interrupted add gets a `split_family` event. `split_of` is reserved: it is never stored on a case.
+  A family split from one in an unclosed draw is held off the shelf (`bank_find`, surveys) with it.
 
 ## 1.15.0 — Small fields pooled in whole-bank draws; casebook revisions guarded; casebooks retirable; one domain vocabulary (2026-12-09; Owner, CE-11 brief)
 

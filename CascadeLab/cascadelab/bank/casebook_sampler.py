@@ -230,8 +230,9 @@ def population_families(rule):
         return None
     require(isinstance(p, dict), "population must be an object")
     # 1.16.0: a population is a casebook's families, a setting's families, or a setting within a casebook
-    require("casebook" in p or p.get("setting") in ("residential", "other"),
-            "population needs a casebook ID or a setting (residential or other)")
+    require("casebook" in p or "setting" in p, "population needs a casebook ID or a setting")
+    require("setting" not in p or p["setting"] in ("residential", "other"),
+            "population setting must be residential or other")
     if "casebook" in p:
         require(isinstance(p.get("casebook"), str) and p["casebook"].strip(), "population needs a casebook ID")
         require(isinstance(p.get("definition_sha256"), str) and len(p["definition_sha256"]) == 64,

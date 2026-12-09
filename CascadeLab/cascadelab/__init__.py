@@ -26,4 +26,4 @@ BANK_SAMPLER_SHA256 = "9f354e50d96046e40fa21a3784a70eb8e27444950676e3d88694a550e
 BANK_TESTS_SHA256 = "90102771c32ba82e2e7cc606e0f0d1f05b77042244074e74946728717818053e"
 # CascadeLab 1.13.0: the casebook sampler (cascadelab/bank/casebook_sampler.py), the original plus a recorded population.
 # 1.16.0: a population may also be a setting (residential or other), alone or within a casebook.
-BANK_CASEBOOK_SAMPLER_SHA256 = "b8aaf662a6dca08277da53daae1ebc06c394d0488d5b81c4abc9c97be6752f03"
+BANK_CASEBOOK_SAMPLER_SHA256 = "043860390d1584ecf804a300cb52e2fed5a5d50a4ab669da0c613d8fcb34be68"
