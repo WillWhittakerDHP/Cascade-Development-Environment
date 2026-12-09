@@ -85,8 +85,9 @@ ok((m.REPO / "Cascade/Basic.lean").exists(), "records live beside the mathematic
 
 c, h = call(m, "/create", {**P, "request_id": rid(), "kind": "hypothesis", "title": "Bearers carry independent degrees of freedom",
                             "claim": "Existence, identity, organization and state are independently attributed.", "concepts": ["Bearer", "attribution"]})
-ok(c == 200 and h["grade"] == "remarked" and h["id"].endswith("bearers-carry-independent-degrees-of-freedom"),
-   "create: hypothesis, grade defaults to remarked, id from date + title", h)
+ok(c == 200 and h["grade"] == "remarked" and m.KEY_RE.match(h["id"])
+   and h["name"] == f"{h['id']} — Bearers carry independent degrees of freedom",
+   "create: hypothesis, grade defaults to remarked, a key issued by the service, named key — title", h)
 H = h["id"]
 ok(h.get("push", {}).get("pushed") is True, "create pushes to research-memory", h.get("push"))
 

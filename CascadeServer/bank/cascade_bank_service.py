@@ -48,6 +48,10 @@ CASEBOOK_RE = re.compile(r"^[a-z][a-z0-9-]{1,47}$")
 LOCK = threading.Lock()
 
 
+# A research card's id: its key (CE-09), or the dated id a card had before the rekey migration (kept in the ledger
+# as written; the research service reads it through its key map).
+CLAIM_RECORD_RE = re.compile(r"[a-hjkmnp-tv-z][2-9a-hjkmnp-tv-z]{7}|\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,79}")
+
 def now():
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -104,7 +108,7 @@ def validate_draw(b):
     for k in ("claim", "scope", "counterexample_criterion"):
         if k in b and (not isinstance(b[k], str) or len(b[k]) > 4000):
             raise Bad(f"{k} must be text up to 4000 characters")
-    if b.get("claim_record") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,79}", str(b["claim_record"])):
+    if b.get("claim_record") and not CLAIM_RECORD_RE.fullmatch(str(b["claim_record"])):
         raise Bad("claim_record: expected a research record id")
     cbk = b.get("casebook")
     if cbk is not None:
@@ -201,7 +205,7 @@ def add(body):
     # 1.13.0: the authoring commission (the binding's, or `conversation`), and the case's origin and casebooks
     com = name(body, "commission") if body.get("commission") is not None else "case-authoring"
     extra = {k: body[k] for k in ("developed_for", "claim_record", "casebooks") if body.get(k) is not None}
-    if extra.get("claim_record") and not re.fullmatch(r"\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,79}", str(extra["claim_record"])):
+    if extra.get("claim_record") and not CLAIM_RECORD_RE.fullmatch(str(extra["claim_record"])):
         raise Bad("claim_record: expected a research record id")
     return idempotent("add", body.get("request_id", ""), {"case": case, "participant_id": part, "commission": com,
                                                           **extra},

@@ -30,7 +30,7 @@ You receive a return, review or specialist report, and you file what it found.
 
 The lead says how deep to go, in a line `Depth: consult`, `Depth: focused` or `Depth: full`. Without one, take `focused`.
 
-- `consult`: one remembered thing, or one connection. Find a thing with `research_on` (orientation) or `research_search`, read just that record or section (`research_get(id, section=…)`), and answer in a few lines with its ID. For "how do these two connect?" or "what keeps turning up beside this card?", one `research_between` or `research_partners` call and a few lines on the direct links and what survives without `relates` (CONNECT).
+- `consult`: one remembered thing, or one connection. Find a thing with `research_on` (orientation) or `research_search`, read just that record or section (`research_get(id, section=…)`), and answer in a few lines with its name (`<key> — <title>`; the key alone finds it after a retitle). For "how do these two connect?" or "what keeps turning up beside this card?", one `research_between` or `research_partners` call and a few lines on the direct links and what survives without `relates` (CONNECT).
 - `focused`: RECALL as below, from `research_on(…, depth="dossier")` and the records it points to.
 - `full`: SYNTHESIZE, below.
 
@@ -72,7 +72,7 @@ When the lead asks what the accumulated research says about a subject ("What hav
 
 ## EXPAND
 
-When a record is a rich account holding several discoveries (for example `2026-12-02-bearer-degrees-of-freedom`), propose the independently meaningful records inside it: findings, counterexamples and failed converses, hypotheses, questions, objections, opportunities, and connections to other records.
+When a record is a rich account holding several discoveries (for example the account of bearers' degrees of freedom), propose the independently meaningful records inside it: findings, counterexamples and failed converses, hypotheses, questions, objections, opportunities, and connections to other records.
 
 - For each proposal, give its kind, a title, the claim in the account's own words (quoted or closely restated, with the section it comes from), its grade by the schema's test (never higher than the account supports), its version, and its relation back to the account (`refines` or `relates`), plus any other records it bears on.
 - Where formal mathematics is involved, recover the exact Lean declaration, its build and its hypotheses with `inspect_definition`. State the theorem separately from what it is taken to mean.

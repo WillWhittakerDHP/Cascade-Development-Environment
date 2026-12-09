@@ -25,10 +25,9 @@ participant (bind()).
 """
 from __future__ import annotations
 
-import datetime as dt, hashlib, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, traceback, unicodedata
+import copy, datetime as dt, hashlib, hmac, json, os, re, socketserver, subprocess, sys, tempfile, threading, time, traceback, unicodedata
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -65,14 +64,24 @@ VERSION_SOURCE_KEYS = ("locator", "member", "foundation")
 REVISION_FIELDS = ("kind", "grade", "version", "lean", "bridge")   # with the body and dependencies: what a review pins
 REVISION_RELATIONS = ("depends_on",)   # what the claim rests on; supports, answers, relates… are harmless to it
 PRESERVED = ("id", "kind", "grade", "version", "version_source", "lean", "bridge")  # plus the body (title + claim)
-ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
+# A card's identity is a short opaque key issued by the service (CE-09): eight characters, no date, order, Book,
+# commission, author or grade in it. Its readable name is "<key> — <current title>"; a retitle keeps the key.
+# Keys use letters and digits without the confusable 0, 1, i, l, o, u; every key holds at least two digits and a
+# letter beyond hex (so it is never a word, a date or a short commit), and starts with a letter.
+KEY_ALPHABET = "23456789abcdefghjkmnpqrstvwxyz"
+KEY_RE = re.compile(r"^(?=(?:[^0-9]*[0-9]){2})(?=.*[g-z])[a-hjkmnp-tv-z][2-9a-hjkmnp-tv-z]{7}$")
+# The dated ids cards had before the rekey migration (YYYY-MM-DD-slug). Valid only until that migration has run; a
+# former id stays traceable through the key map (KEYS_FILE), outside card content.
+DATED_ID_RE = re.compile(r"^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*$")
+KEYS_FILE = "research/keys/former-ids.json"
+KEYS_SCHEMA = "cascade.card-keys/1"
+REKEY_TRAILER_RE = re.compile(r"^Cascade-Research-Op: rekey$", re.M)
 REQ_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 VERSION_RE = re.compile(r"^(?:\d+\.\d+\.\d+|exp:[0-9a-f]{7,40}|archive:sha256:[0-9a-f]{64}|Gen\d+|[K-N](?:-r\d+)?)$")
 CONCEPT_RE = re.compile(r"^[^\W_][\w .–-]{0,59}$", re.UNICODE)
 SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|(?:CE|RR)-?\d{2,3}|[AB]\d{3})(?![\w-])", re.I)
 DECL_RE = re.compile(r"[^\W\d][\w'.!?′\u0300-\u036f]*")
 PLURAL = {"hypothesis": "Hypotheses", "opportunity": "Opportunities"}
-TZ = os.environ.get("CASCADE_RESEARCH_TZ", "America/New_York")   # record dates are the Owner's calendar dates
 LOCK = threading.Lock()
 SERVICE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
@@ -154,6 +163,139 @@ def load_all():
     return recs, errors
 
 
+# ----------------------------------------------------------------------------------------------- identity
+# Card keys (CE-09). The key map (KEYS_FILE) records every former dated id and the key it became; it is written once
+# by the rekey migration, in the same commit that renames the cards, and only grows. Through it:
+#   - a former id read by a reading tool resolves to its card (with the former name said), and a write naming it is
+#     refused with the key to use;
+#   - a card's revision digest reads its own and its dependencies' references in their former form, so the rename is
+#     an address change: reviews, settlements and exposure stay exactly where they were;
+#   - Git history read by path (creation, deletion, revisions, changes) follows a card across the rename.
+_KEYS = {}
+_KEYS_OVERRIDE = []          # the rekey migration's planned map, while it checks its own plan
+_OVR_RX = {}
+
+
+def key_map():
+    """{former id: key}, from the working tree's key map (cached by its mtime)."""
+    if _KEYS_OVERRIDE:
+        return _KEYS_OVERRIDE[-1]
+    f = REPO / KEYS_FILE
+    try:
+        st = f.stat().st_mtime_ns
+    except OSError:
+        _KEYS.clear()
+        return {}
+    if _KEYS.get("mtime") != st:
+        try:
+            keys = json.loads(f.read_text()).get("keys") or {}
+        except (OSError, ValueError):
+            keys = {}
+        _KEYS.clear()
+        _KEYS.update(mtime=st, map=dict(keys), inverse={}, fwd_rx=None, back_rx=None)
+        for old, k in keys.items():
+            _KEYS["inverse"].setdefault(k, []).append(old)
+    return _KEYS["map"]
+
+
+def former_ids(key):
+    """The dated ids a card had before it was rekeyed (usually one; none for a card created with its key)."""
+    m = key_map()
+    if _KEYS_OVERRIDE:
+        return sorted(o for o, k in m.items() if k == key)
+    return list(_KEYS.get("inverse", {}).get(key, []))
+
+
+def current_id(rid):
+    """A card's current id for any id it ever had."""
+    return key_map().get(rid, rid) if isinstance(rid, str) else rid
+
+
+def _ref_rx(names):
+    names = sorted(set(names), key=len, reverse=True)
+    return re.compile(r"(?<![\w-])(" + "|".join(map(re.escape, names)) + r")(?![\w-])") if names else None
+
+
+def _rx(which):
+    m = key_map()
+    if _KEYS_OVERRIDE:
+        key = (hash(frozenset(m.items())), which)
+        if key not in _OVR_RX:
+            if len(_OVR_RX) > 8:
+                _OVR_RX.clear()
+            _OVR_RX[key] = _ref_rx(m if which == "fwd" else m.values())
+        return _OVR_RX[key]
+    if _KEYS.get(which + "_rx") is None and m:
+        _KEYS[which + "_rx"] = _ref_rx(m if which == "fwd" else m.values())
+    return _KEYS.get(which + "_rx")
+
+
+URL_RE = re.compile(r"https?://[^\s<>\])]+")
+
+
+def rekey_text(text):
+    """Former ids in a text replaced by their keys: exact, whole references only. URLs are left alone: a link pins
+    an object (a commit's file, the earlier register's record) whose name is not ours to change."""
+    rx = _rx("fwd")
+    if not rx or not isinstance(text, str) or not text:
+        return text
+    m = key_map()
+    out, pos = [], 0
+    for u in URL_RE.finditer(text):
+        out.append(rx.sub(lambda x: m[x.group(1)], text[pos:u.start()]))
+        out.append(u.group(0))
+        pos = u.end()
+    out.append(rx.sub(lambda x: m[x.group(1)], text[pos:]))
+    return "".join(out)
+
+
+def unkey_text(text):
+    """Keys in a text written back to the dated id each card had: the form a revision digest reads."""
+    rx = _rx("back")
+    if not rx or not isinstance(text, str) or not text:
+        return text
+    inv = {k: o for o, k in key_map().items()}
+    return rx.sub(lambda x: inv[x.group(1)], text)
+
+
+def _key_secret():
+    f = SECRETS / "card-key-secret"
+    if not f.exists():
+        SECRETS.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(f), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as h:
+            h.write(os.urandom(32).hex())
+    return bytes.fromhex(f.read_text().strip())
+
+
+def taken_ids(recs):
+    """Every id that may not be issued again: live cards, deleted cards (Git keeps them), former ids and keys."""
+    m = key_map()
+    return set(recs) | set(deleted()) | set(m) | set(m.values())
+
+
+def issue_key(seed, taken):
+    """A fresh key for a creation identity (seed). Derived with the service's secret from the seed, so a retry of
+    the same creation (or a preview and its commit) gets the same key, and the key says nothing about the seed;
+    a collision with anything ever issued moves to the next candidate."""
+    secret = _key_secret()
+    for n in range(10_000):
+        x = int.from_bytes(hmac.new(secret, f"{seed}\n{n}".encode(), hashlib.sha256).digest(), "big")
+        k = ""
+        for _ in range(8):
+            x, d = divmod(x, len(KEY_ALPHABET))
+            k += KEY_ALPHABET[d]
+        if KEY_RE.match(k) and k not in taken:
+            return k
+    raise Bad("could not issue a card key")
+
+
+def card_name(rid, body):
+    """How people choose and cite a card: its key, then its current title."""
+    t = title_of(body)
+    return f"{rid} — {t}" if t else rid
+
+
 def rels(fm):
     out = []
     for item in fm.get("relations") or []:
@@ -225,8 +367,9 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
         add(f"unknown fields {sorted(unknown)}")
     if fm.get("id") != rid:
         add("id does not match the filename")
-    if not ID_RE.match(rid) or len(rid) > 90:
-        add("id must be YYYY-MM-DD-slug (lowercase letters, digits, hyphens)")
+    if not KEY_RE.match(rid) and not (DATED_ID_RE.match(rid) and len(rid) <= 90 and not key_map()):
+        add("id must be a card key issued by the service (eight letters and digits)" +
+            ("; dated ids were replaced by keys (see research/keys)" if DATED_ID_RE.match(rid) else ""))
     k = fm.get("kind")
     if k not in KINDS:
         add(f"kind must be one of {KINDS}")
@@ -495,6 +638,8 @@ def creations():
         head_, files = chunk.split("\x1d", 1)
         sha, _, body = head_.partition("\x1f")
         m = re.findall(r"^Cascade-Research-Commission: (\S+)$", body, re.M)
+        if REKEY_TRAILER_RE.search(body):        # the rekey migration renames cards; it creates none
+            continue
         for path in files.split():
             if path.startswith(RECS + "/") and path.endswith(".md"):
                 if Path(path).stem not in first:         # a record recreated after deletion keeps its first creation
@@ -512,6 +657,9 @@ def creations():
             text = str(fm.get("origin", "") or "")[:2000]
         by_commit[(rid, sha)] = text
         out[rid] = {"commit": sha, "commission": c, "origin_text": text}
+    for old, k in key_map().items():             # a rekeyed card was created under its former id
+        if old in out:
+            out.setdefault(k, out[old])
     _CREATED.update(key=key, map=out, by_commit=by_commit, found=found)
     return out
 
@@ -530,7 +678,7 @@ def provenance(r, rid=None):
 
 def summary(rid, r, active, inbound=None, recs=None):
     fm = r["fm"]
-    s = {"id": rid, "title": title_of(r["body"]), "kind": fm.get("kind"), "grade": fm.get("grade"),
+    s = {"id": rid, "name": card_name(rid, r["body"]), "title": title_of(r["body"]), "kind": fm.get("kind"), "grade": fm.get("grade"),
          "state": fm.get("state"), "version": fm.get("version"), "version_flag": flag(fm, active),
          "concepts": fm.get("concepts") or [], "file": r["file"]}
     if fm.get("checked_against"):
@@ -744,7 +892,8 @@ def deleted():
             out.setdefault(Path(line).stem, why.strip() or "deleted")
         elif line.strip() and not why and not line.startswith("Cascade-Research"):
             why = line.strip()
-    out = {k: v for k, v in out.items() if not (REPO / RECS / f"{k}.md").exists()}
+    km = key_map()
+    out = {k: v for k, v in out.items() if not (REPO / RECS / f"{k}.md").exists() and k not in km}  # rekeyed: renamed
     _READ["deleted_key"], _READ["deleted"] = key, out
     return {**out, **_PENDING_DELETE}
 
@@ -780,12 +929,17 @@ def _created(recs, at=None):
     if _READ.get("created_key") == key and "created" in _READ:
         return _READ["created"]
     out, cur = {}, None
-    for line in git("log", "--diff-filter=A", "--name-only", "--format=@%aI", at or "HEAD", "--", RECS,
-                    check=False).stdout.splitlines():
+    for line in git("log", "--diff-filter=A", "--no-renames", "--name-only",
+                    "--format=@%aI %(trailers:key=Cascade-Research-Op,valueonly,separator=%x2c)", at or "HEAD",
+                    "--", RECS, check=False).stdout.splitlines():
         if line.startswith("@"):
-            cur = line[1:]
+            when, _, op = line[1:].partition(" ")
+            cur = None if op.strip() == "rekey" else when    # the rekey migration created nothing
         elif line.endswith(".md") and cur:
             out.setdefault(Path(line).stem, cur)
+    for old, k in key_map().items():                 # a rekeyed card was created under its former id
+        if old in out:
+            out.setdefault(k, out[old])
     _READ["created_key"], _READ["created"] = key, out
     return out
 
@@ -1134,6 +1288,14 @@ def commission_log(b):
                        "participant": t.get("participant"), "principal": t.get("principal"), "subject": subject[:200],
                        **({"records_added": added} if added else {})})
     events.reverse()                                   # oldest first
+    km = key_map()
+    renamed = {}
+    for e in events:                                   # cards cited by a former (dated) id read under today's key
+        if e.get("record") in km:
+            renamed[e["record"]] = km[e["record"]]; e["record"] = km[e["record"]]
+        if e.get("records_added"):
+            renamed.update({x: km[x] for x in e["records_added"] if x in km})
+            e["records_added"] = [km.get(x, x) for x in e["records_added"]]
     by_op, by_part = {}, {}
     for e in events:
         by_op[e["op"]] = by_op.get(e["op"], 0) + 1
@@ -1145,6 +1307,7 @@ def commission_log(b):
            "records_created": sorted({r for e in events for r in (e.get("records_added") or [])} |
                                      {e["record"] for e in events if e["op"] == "create" and e["record"]}),
            "handoff_versions": [e["commit"] for e in events if e["op"] == "commission_handoff"],
+           **({"former_ids": dict(sorted(renamed.items()))} if renamed else {}),
            "reading": "Each event is one commit by the memory service, attributed by the commission and participant "
                       "the writer was bound to; records_added lists the record files a commit added (a batch adds several). Participant attribution is who called the tool. "
                       "Earlier handoff text is in Git at the listed commits."}
@@ -1172,7 +1335,7 @@ def _line(rid, r, active):
         bits.append(f"{fm.get('version')} · {v}")
     if fm.get("migrated"):
         bits.append("migrated · unreviewed")
-    return f"- [{title_of(r['body'])}](../records/{rid}.md) — {', '.join(bits)}"
+    return f"- [{card_name(rid, r['body'])}](../records/{rid}.md) — {', '.join(bits)}"
 
 
 def view(name, recs=None, concept=None, record=None):
@@ -1191,7 +1354,8 @@ def view(name, recs=None, concept=None, record=None):
         return "\n".join(out) + "\n"
     if PILOT and name != "history":
         recs = {k: v for k, v in recs.items() if not retired(k, recs)}
-    sel = lambda pred: [(k, recs[k]) for k in sorted(recs, key=lambda x: x) if pred(recs[k]["fm"])]  # noqa: E731
+    sel = lambda pred: [(k, recs[k]) for k in sorted(recs, key=lambda x: (title_of(recs[x]["body"]).casefold(), x))  # noqa: E731
+                        if pred(recs[k]["fm"])]
     inb = inbound_index(recs)
     if name == "register":
         out = [hdr, "# Research register — all records\n"]
@@ -1446,7 +1610,9 @@ def get(b, recs=None):
                 "active_release": active,
                 "note": "This record is retired: its mathematics now lives in the current account(s) under `now` "
                         "(the part it carried, and whether as stated). The original follows unchanged, as history."}
-    return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs), "frontmatter": r["fm"],
+    formers = former_ids(rid)
+    return {"record": {**summary(rid, r, active, inbound_index(recs).get(rid, []), recs),
+                       **({"former_ids": formers} if formers else {}), "frontmatter": r["fm"],
                        "body": r["body"], "revision": revision_of(r["fm"], r["body"]),
                        "reviews": [{k: v for k, v in x.items() if k != "text"} for x in reviews_of(rid)]},
             "active_release": active,
@@ -1689,7 +1855,8 @@ def history(rid, recs=None, depth=2):
                 if x["from"] not in seen:
                     seen.add(x["from"]); nxt.append(x["from"])
         frontier = nxt
-    nodes = [summary(i, recs[i], active, recs=recs) for i in sorted(seen)]       # ids begin with their date
+    made = _created(recs)                     # in the order the cards were made (keys carry no order)
+    nodes = [summary(i, recs[i], active, recs=recs) for i in sorted(seen, key=lambda i: (made.get(i, ""), i))]
     return {"record": rid, "nodes": nodes, "edges": [{"from": a, "relation": r, "to": c} for a, r, c in sorted(edges)]}
 
 
@@ -1730,6 +1897,10 @@ def schema():
                                "evidence": "Keep inspect_experimental.lean_citation in lean; checked_against records a later applicability check.",
                                "scope": "Where a claim applies, and what is proved versus proposed, is mathematics: state it in "
                                         "the claim (hypotheses, scope), or as its own card related to this one."},
+            "ids": "Each card's id is a key the service issues (eight letters and digits, e.g. k7q2mxwh): no date, order, "
+                   "Book, commission, author or grade, never reused. Cite a card as '<key> — <title>'; a retitle keeps "
+                   "the key. Former dated ids (YYYY-MM-DD-slug) are kept in research/keys/former-ids.json: reading "
+                   "tools resolve them, writes refuse them.",
             "overlap": "Batch preview suggests candidates. Record independent evidence with supports; same_claim_as needs human grounds.",
             "recovery": "RR-01 etc. is a retrospective investigation, with issued participants and no development phase.",
             "rules": [
@@ -1763,15 +1934,6 @@ def schema():
 
 # ----------------------------------------------------------------------------------------------- writes
 
-def slugify(s):
-    words, out = [w for w in re.sub(r"[^a-z0-9]+", "-", s.lower()).split("-") if w], []
-    for w in words[:9]:
-        if len("-".join(out + [w])) > 60:
-            break
-        out.append(w)
-    return "-".join(out) or (words[0][:60] if words else "record")
-
-
 def idempotent(op, b, fn):
     rid = b.get("request_id", "")
     if not REQ_RE.match(rid or ""):
@@ -1787,7 +1949,7 @@ def idempotent(op, b, fn):
     if rec and rec["fingerprint"] != fp:
         raise Conflict("request_id already used with different parameters; use a new id")
     if rec and rec.get("stage") == "complete":
-        return dict(rec["result"], replayed=True)
+        return dict(_rekeyed(rec["result"]), replayed=True)
     if not rec:
         rec = {"request_id": rid, "op": op, "principal": b.get("principal"), "fingerprint": fp,
                "params": params, "accepted_at": now(), "stage": "accepted"}
@@ -1801,6 +1963,15 @@ def idempotent(op, b, fn):
     rec.update(stage="complete", completed_at=now(), result=result)
     atomic(rf, json.dumps(rec, indent=1, default=str))
     return dict(result, replayed=False)
+
+
+def _rekeyed(x):
+    """A stored result as it reads now: any value that is exactly a former card id becomes the card's key."""
+    if isinstance(x, dict):
+        return {k: _rekeyed(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_rekeyed(v) for v in x]
+    return current_id(x) if isinstance(x, str) else x
 
 
 def principal(b):
@@ -1865,7 +2036,12 @@ CREATE_CONTROL = {"principal", "owner", "request_id", "commission", "participant
                   "store"}
 
 
-def new_record(b, who, used_ids):
+def new_record(b, who, used_ids, seed):
+    """A new card from research_record fields. Its key is issued from `seed`, the creation's identity (the request
+    for a single record, the item's request identity in a batch), so a retry or a preview gets the same key."""
+    named = sorted(k for k in ("date", "slug", "id") if b.get(k) is not None)
+    if named:
+        raise Bad(f"the service issues every card's key; the title is its readable name (drop {named})")
     unknown = b.keys() - CREATE_FIELDS - CREATE_CONTROL
     if unknown:
         raise Bad(f"unknown fields {sorted(unknown)}")
@@ -1877,13 +2053,7 @@ def new_record(b, who, used_ids):
     if claim.startswith("# "):
         raise Bad("give the title in `title`; `claim` is the body after it")
     version = b.get("version") or versions()[0]
-    date = b.get("date") or dt.datetime.now(ZoneInfo(TZ)).strftime("%Y-%m-%d")
-    if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(date)):
-        raise Bad("date must be YYYY-MM-DD")
-    base = f"{date}-{slugify(b.get('slug') or title)}"
-    rid, n = base, 2
-    while rid in used_ids:
-        rid, n = f"{base}-{n}", n + 1
+    rid = issue_key(seed, used_ids)
     fm = {"id": rid, "kind": kind}
     if kind in GRADED:
         fm["grade"] = b.get("grade") or "remarked"
@@ -1915,19 +2085,19 @@ def create(b):
 
     def do():
         recs, _ = load_all()
-        rid, fm, body = new_record(b, who, recs)
+        rid, fm, body = new_record(b, who, taken_ids(recs), f"create\n{who}\n{b.get('request_id')}")
         errs = check_record(rid, fm, body, set(recs) | {rid}, versions()[0])
         if errs:
             raise Bad("; ".join(errs))
         p = REPO / RECS / f"{rid}.md"
         p.write_text(render(fm, body))
         res = commit([p], "create", rid, title_of(body), b.get("reason"), who, bound=bound)
-        return {"id": rid, "file": f"{RECS}/{rid}.md", "grade": fm.get("grade"), **res}
+        return {"id": rid, "name": card_name(rid, body), "file": f"{RECS}/{rid}.md", "grade": fm.get("grade"), **res}
     return idempotent("create", b, do)
 
 
 CREATE_FIELDS = {"kind", "title", "claim", "grade", "version", "version_source", "concepts", "relations",
-                 "lean", "bridge", "slug", "date"}
+                 "lean", "bridge"}
 
 
 def overlap_candidates(recs, added):
@@ -2016,7 +2186,7 @@ def plan_items(items, who, base=None, commit_ok=False):
             if prior["fingerprint"] != fp:
                 o.update(outcome="refused", reason="request_id already used for a different record; use a new id")
             else:
-                o.update(outcome="already_written", id=prior["id"],
+                o.update(outcome="already_written", id=current_id(prior["id"]),
                          commit=git("log", "-1", "--format=%H", "--", _item_receipt_path(who, irid)).stdout.strip())
             continue
         hit = sorted(_relation_targets(item) & changed)
@@ -2027,9 +2197,11 @@ def plan_items(items, who, base=None, commit_ok=False):
             continue
         pending.append((o, item, fp))
     added = {}
-    for o, item, fp in pending:                 # ids are assigned together, as the preview assigned them
+    taken = taken_ids(recs)
+    for o, item, fp in pending:                 # keys come from each item's identity, as the preview issued them
         try:
-            rid, fm, body = new_record(item, who, recs)
+            rid, fm, body = new_record(item, who, taken, f"item\n{who}\n{o['request_id']}")
+            taken.add(rid)
         except (TypeError, ValueError, AttributeError, Bad) as exc:
             o.update(outcome="refused", reason=str(exc)[:1000]); continue
         recs[rid] = {"fm": fm, "body": body, "file": f"{RECS}/{rid}.md"}
@@ -2085,7 +2257,9 @@ def create_batch(b):
             revision = git("log", "-1", "--format=%H", "--", receipt).stdout.strip()
             items = saved.get("items") or [{"index": i, "outcome": "written", "id": x}
                                            for i, x in enumerate(saved["ids"], 1)]
-            result = {"committed": True, "ids": saved["ids"], "commit": revision, "items": items}
+            items = [dict(o, id=current_id(o["id"])) if o.get("id") else o for o in items]   # a card since rekeyed
+            result = {"committed": True, "ids": [current_id(x) for x in saved["ids"]], "commit": revision,
+                      "items": items}
             if REMOTE:
                 result["push"] = remote_sync()
             return result
@@ -2148,8 +2322,13 @@ def create_batch(b):
 
 
 def _load_one(rid):
-    p = REPO / RECS / f"{rid}.md"
-    if not isinstance(rid, str) or not ID_RE.match(rid) or not p.exists():
+    if isinstance(rid, str) and rid in key_map():
+        k = key_map()[rid]
+        q = REPO / RECS / f"{k}.md"
+        name = card_name(k, parse(q.read_text(), q.name)[1]) if q.exists() else k
+        raise Missing(f"{rid!r} is a former name: the card is now {name}; write to it by its key {k}")
+    p = REPO / RECS / f"{rid}.md" if isinstance(rid, str) else None
+    if not isinstance(rid, str) or not (KEY_RE.match(rid) or DATED_ID_RE.match(rid)) or not p.exists():
         raise Missing(f"no record {rid!r}")
     fm, body = parse(p.read_text(), p.name)
     return p, fm, body
@@ -2282,6 +2461,226 @@ def maintain(b):
         p.write_text(render(fm, body))
         return {"id": rid, **commit([p], "maintain", rid, title_of(body), reason, who, bound=bound)}
     return idempotent("maintain", b, do)
+
+
+# ----------------------------------------------------------------------------------------------- rekey (CE-09)
+# One commit through the service renames every card with a dated id to a key: the card's file, its id, every exact
+# reference to it (relations, settled_by, exact references in its text and other cards' texts, its reviews' folder)
+# and the key map, research/keys/former-ids.json, which keeps each former id traceable outside card content. A
+# revision digest reads references in their former form (revision_of), so no review goes stale, no conclusion is
+# withdrawn and nothing becomes exposed; Git history follows each card through the map. Dry run first (the default):
+# it writes nothing and returns the plan, its checks and the head it read; apply names that head.
+
+def _rx_count(rx, text):
+    return len(rx.findall(text)) if rx and isinstance(text, str) else 0
+
+
+def rekey_record(fm, body, km):
+    """(frontmatter, body, counts) of a card with former ids replaced by keys under the key map km. Field-aware:
+    exact values where a field holds an id, whole references outside URLs where it holds text. Genuine dates, Lean
+    citations, sources, digests and other objects' identifiers are untouched."""
+    _KEYS_OVERRIDE.append(km)
+    try:
+        rx = _rx("fwd")
+        n = {"id": 0, "relations": 0, "settled_by": 0, "text_references": 0, "references_in_urls_kept": 0}
+
+        def text(t):
+            if not isinstance(t, str) or not rx:
+                return t
+            new = rekey_text(t)
+            if new != t:
+                n["text_references"] += _rx_count(rx, t) - _rx_count(rx, new)
+            n["references_in_urls_kept"] += _rx_count(rx, new)
+            return new
+        nfm = copy.deepcopy(fm)
+        if nfm.get("id") in km:
+            nfm["id"] = km[nfm["id"]]; n["id"] = 1
+        items = []
+        for it in nfm.get("relations") or []:
+            if isinstance(it, dict):
+                it = dict(it)
+                for k in list(it):
+                    if k not in REL_META and isinstance(it[k], str) and it[k] in km:
+                        it[k] = km[it[k]]; n["relations"] += 1
+                if "note" in it:
+                    it["note"] = text(it["note"])
+            items.append(it)
+        if "relations" in nfm:
+            nfm["relations"] = items
+        if isinstance(nfm.get("settled_by"), str) and nfm["settled_by"] in km:
+            nfm["settled_by"] = km[nfm["settled_by"]]; n["settled_by"] = 1
+
+        def walk(x, k=None):
+            if isinstance(x, dict):
+                return {kk: walk(v, kk) for kk, v in x.items()}
+            if isinstance(x, list):
+                return [walk(v, k) for v in x]
+            if isinstance(x, str):
+                return km[x] if x in km else text(x) if k in ("why", "scope", "reason", "context") else x
+            return x
+        for k in ("resolution", "revisions"):
+            if k in nfm:
+                nfm[k] = walk(nfm[k])
+        if isinstance(nfm.get("bridge"), str):
+            nfm["bridge"] = text(nfm["bridge"])
+        return nfm, text(body), n
+    finally:
+        _KEYS_OVERRIDE.pop()
+
+
+DATED_REF_RE = re.compile(r"(?<![\w-])\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*(?![\w-])")
+
+
+def _graph(recs, f=lambda x: x):
+    return sorted({(f(rid), r, f(t)) for rid, rec in recs.items() for r, t, _n in rels(rec["fm"])}, key=str)
+
+
+def _rekey_state(recs, f=lambda x: x):
+    """What the rekey must leave unchanged, in current names: each card's revision, state, settled_by, reviews that
+    count at its revision, exposure and retirement."""
+    out = {}
+    for rid, r in recs.items():
+        fm = r["fm"]
+        rev = revision_of(fm, r["body"])
+        out[f(rid)] = {"revision": rev, "state": fm.get("state"), "settled_by": f(fm.get("settled_by")),
+                       "resolution_as": (fm.get("resolution") or {}).get("as") if isinstance(fm.get("resolution"), dict) else None,
+                       "reviews_current": sorted(x["review_id"] for x in reviews_of(rid) if x.get("revision") == rev),
+                       "reviews": len(reviews_of(rid)), "title": title_of(r["body"]),
+                       "exposed": (exposure(rid, recs) or {}).get("cause") is not None if PILOT else None,
+                       "retired": retired(rid, recs)}
+    return out
+
+
+def rekey_plan(recs=None):
+    """The rekey migration's plan over the live records: the key map (existing assignments kept, new ones issued
+    deterministically, so a retry or a second dry run gives the same map), every card's new text, and the checks."""
+    recs = recs if recs is not None else load_all()[0]
+    prior = dict(key_map())
+    dated = sorted(r for r in recs if DATED_ID_RE.match(r) and not KEY_RE.match(r))
+    taken = taken_ids(recs)
+    km = dict(prior)
+    for old in dated:
+        if old not in km:
+            km[old] = issue_key(f"rekey\n{old}", taken)
+            taken.add(km[old])
+    if len(set(km.values())) != len(km) or any(k in recs and k not in km.values() for k in km.values()):
+        raise Bad("the key map is not one-to-one; nothing was written")
+    new, counts, exceptions = {}, {"cards": len(recs), "renamed": len(dated), "cards_rewritten": 0}, []
+    unresolved, deleted_refs = {}, {}
+    dels = deleted()
+    for rid, r in recs.items():
+        nfm, nbody, n = rekey_record(r["fm"], r["body"], km)
+        for k, v in n.items():
+            counts[k] = counts.get(k, 0) + v
+        nid = km.get(rid, rid)
+        if nfm != r["fm"] or nbody != r["body"] or nid != rid:
+            counts["cards_rewritten"] += 1
+        new[nid] = {"fm": nfm, "body": nbody, "file": f"{RECS}/{nid}.md", "from": rid}
+        _KEYS_OVERRIDE.append(km)
+        try:
+            if unkey_text(rekey_text(r["body"])) != unkey_text(r["body"]):
+                exceptions.append(f"{rid}: its text holds a string equal to an issued key; the digest would move")
+        finally:
+            _KEYS_OVERRIDE.pop()
+        for t in DATED_REF_RE.findall(nbody):    # dated references left in text: inside URLs, deleted, or unknown
+            if t in km:
+                continue
+            (deleted_refs if t in dels else unresolved).setdefault(t, set()).add(nid)
+    reviews = sorted(old for old in km if old in recs and (REPO / REVIEWS / old).is_dir())
+    f = lambda x: km.get(x, x) if isinstance(x, str) else x  # noqa: E731
+    before_graph = _graph(recs, f)
+    _KEYS_OVERRIDE.append(km)
+    try:
+        after_graph = _graph(new)
+        after_revs = {k: revision_of(v["fm"], v["body"]) for k, v in new.items()}
+    finally:
+        _KEYS_OVERRIDE.pop()
+    rev_moved = sorted(f(rid) for rid, r in recs.items() if revision_of(r["fm"], r["body"]) != after_revs[f(rid)])
+    if before_graph != after_graph:
+        exceptions.append("the typed relation graph would change under the map")
+    if rev_moved:
+        exceptions.append(f"revision digests would move for {rev_moved[:20]}")
+    sample = [{"former_id": o, "key": km[o], "name": card_name(km[o], recs[o]["body"])} for o in dated[:5]]
+    return {"head": head(), "map": km, "new": new, "dated": dated, "review_folders": reviews,
+            "counts": dict(counts, relations_in_graph=len(before_graph), review_folders=len(reviews)),
+            "exceptions": exceptions, "sample": sample,
+            "references_to_deleted_cards_kept": {k: sorted(v) for k, v in sorted(deleted_refs.items())},
+            "unresolved_dated_references": {k: sorted(v) for k, v in sorted(unresolved.items())}}
+
+
+def rekey(b):
+    """The rekey migration (CE-09), by a commission's lead or the Owner. dry_run (the default) returns the plan:
+    counts, a sample of former id → key and name, references left as they are (to deleted cards, inside URLs,
+    unresolved before the migration), and any exception. Applying needs expected_head, the head the dry run read:
+    if the memory moved since, run the dry run again. A second run with nothing left to rename does nothing."""
+    who = principal(b)
+    bound = bind(b, "rekey")
+    if bound.get("role") not in ("lead", "owner"):
+        raise Bad("the rekey migration is for a commission's lead or the Owner")
+    plan = rekey_plan()
+    public = {k: plan[k] for k in ("head", "counts", "exceptions", "sample", "references_to_deleted_cards_kept",
+                                   "unresolved_dated_references")}
+    public["key_map"] = {"file": KEYS_FILE, "entries": len(plan["map"]), "new_entries": len(plan["dated"])}
+    if b.get("include_map"):
+        public["key_map"]["map"] = {o: plan["map"][o] for o in plan["dated"]}
+    if b.get("dry_run", True) is not False:
+        return dict(public, dry_run=True, nothing_to_do=not plan["dated"])
+
+    def do():
+        if not plan["dated"]:
+            return dict(public, dry_run=False, nothing_to_do=True, committed=False,
+                        note="no card has a dated id: the migration has nothing left to do")
+        if b.get("expected_head") != plan["head"]:
+            raise Conflict(f"expected_head: the dry run must read the head the migration applies to "
+                           f"({plan['head']}); run the dry run again and pass its head")
+        if plan["exceptions"]:
+            raise Bad("not applied: " + "; ".join(plan["exceptions"]))
+        if head() != plan["head"]:
+            raise Conflict("the memory moved since the plan was read; run the dry run again")
+        if git("status", "--porcelain", "--", "research").stdout:
+            raise Conflict("research checkout has pending changes; nothing was written")
+        recs = load_all()[0]
+        before = _rekey_state(recs, lambda x: plan["map"].get(x, x) if isinstance(x, str) else x)
+        try:
+            for nid, r in plan["new"].items():
+                if r["from"] != nid:
+                    (REPO / RECS / f"{r['from']}.md").unlink()
+            for nid, r in plan["new"].items():
+                (REPO / RECS / f"{nid}.md").write_text(render(r["fm"], r["body"]))
+            for old in plan["review_folders"]:
+                (REPO / REVIEWS / old).rename(REPO / REVIEWS / plan["map"][old])
+            (REPO / KEYS_FILE).parent.mkdir(parents=True, exist_ok=True)
+            prior = json.loads((REPO / KEYS_FILE).read_text()) if (REPO / KEYS_FILE).exists() else {}
+            atomic(REPO / KEYS_FILE, json.dumps({
+                "schema": KEYS_SCHEMA,
+                "reading": "Each former (dated) card id and the key the card has had since. Cards are cited by key; "
+                           "a former id stays traceable here, and Git history before each migration commit names "
+                           "cards by their former ids.",
+                "migrations": (prior.get("migrations") or []) + [{
+                    "before": plan["head"], "at": now(), "commission": bound.get("commission"),
+                    "renamed": len(plan["dated"])}],
+                "keys": dict(sorted(plan["map"].items()))}, indent=1, ensure_ascii=False) + "\n")
+            _KEYS.clear(); _READ.clear(); _CREATED.clear()
+            after_recs = load_all()[0]
+            after = _rekey_state(after_recs)
+            moved = sorted(k for k in before if before[k] != after.get(k))
+            if moved or set(before) != set(after):
+                raise Bad("not applied: the rekey would change what it must leave alone for "
+                          f"{moved[:10] or sorted(set(before) ^ set(after))[:10]}: " +
+                          "; ".join(f"{k}: {before.get(k)} → {after.get(k)}" for k in moved[:3]))
+            reason = (f"Card keys (CE-09): {len(plan['dated'])} cards renamed from dated ids to keys; former ids in "
+                      f"{KEYS_FILE}. An address change: no claim, revision, review, settlement or exposure changed.")
+            res = commit([], "rekey", "corpus", "dated ids become card keys", reason, who, bound=bound)
+        except Exception:
+            git("checkout", "-q", "--", "research", check=False)
+            git("clean", "-q", "-fd", "--", "research", check=False)
+            _KEYS.clear(); _READ.clear(); _CREATED.clear()
+            raise
+        return dict(public, dry_run=False, committed=res.get("committed"), commit=res.get("commit"),
+                    **({"push": res["push"]} if "push" in res else {}),
+                    unchanged={"cards": len(after), "revisions": "all", "reviews_current": "all",
+                               "settlements": "all", "exposure": "all" if PILOT else "pilot off"})
+    return idempotent("rekey", {k: v for k, v in b.items() if k != "include_map"}, do)
 
 
 def _delete(rid, p, b, who, bound):
@@ -2430,7 +2829,8 @@ def immutability(base: str):
     if git("cat-file", "-e", f"{base}^{{commit}}", check=False).returncode:
         raise Bad(f"since: {base!r} is not a commit of this memory")
     outside, service = [], []
-    paths = [ln.partition("\t")[2] for ln in git("diff", "--name-status", base, "HEAD", "--", RECS).stdout.splitlines()]
+    paths = [ln.partition("\t")[2] for ln in git("diff", "--name-status", "--no-renames", base, "HEAD", "--",
+                                                   RECS).stdout.splitlines()]
     for path in paths:
         if not path.endswith(".md"):
             continue
@@ -2447,16 +2847,52 @@ def immutability(base: str):
             if old.returncode:                  # created here
                 continue
             if new.returncode:
+                if op == "rekey":               # an address change: the card lives on under its key, unchanged
+                    moved = _rekey_faithful(c, path)
+                    if moved is True:
+                        service.append(dict(by, change=f"{path}: renamed to its key (address change; content "
+                                                       "unchanged but for card references)"))
+                    else:
+                        outside.append(dict(by, change=f"{path}: rekey not faithful ({moved})"))
+                    continue
                 (service if op == "delete" else outside).append(dict(by, change=f"{path}: record deleted"))
                 continue
             ofm, obody = parse(old.stdout, path)
             nfm, nbody = parse(new.stdout, path)
+            if op == "rekey":                   # card references rewritten in a card that kept its id
+                moved = _rekey_faithful(c, path, path)
+                (service if moved is True else outside).append(dict(by, change=f"{path}: card references rewritten"
+                                                                    if moved is True else f"{path}: rekey not faithful ({moved})"))
+                continue
             for field, msg in _step_changes(path, ofm, obody, nfm, nbody):
                 if op and _authorized(field, op, ofm, nfm):
                     service.append(dict(by, change=msg))
                 else:
                     outside.append(dict(by, change=msg + ("" if op else " (not by the service)")))
     return outside, service
+
+
+def _rekey_faithful(c, path, to=None):
+    """True when the rekey commit `c` moved the card at `path` to its key with nothing changed but card references
+    (its own id, its relations' targets, exact references in its text); otherwise why not."""
+    keys = git("show", f"{c}:{KEYS_FILE}", check=False)
+    if keys.returncode:
+        return "no key map at the rekey commit"
+    km = json.loads(keys.stdout).get("keys") or {}
+    old = Path(path).stem
+    if to is None and old not in km:
+        return f"{old} is not in the key map"
+    before = git("show", f"{c}^:{path}", check=False)
+    after = git("show", f"{c}:{to or f'{RECS}/{km[old]}.md'}", check=False)
+    if before.returncode or after.returncode:
+        return "the card's text is missing on one side of the rename"
+    _KEYS_OVERRIDE.append(km)
+    try:
+        ofm, obody = parse(before.stdout, path)
+        want = render(*rekey_record(ofm, obody, km)[:2])
+    finally:
+        _KEYS_OVERRIDE.pop()
+    return True if want == after.stdout else "its content changed beyond card references"
 
 
 def validate(b):
@@ -2486,9 +2922,14 @@ def revision_of(fm, body):
     """The claim's revision: a digest of what a review is about (body, kind, grade, version, Lean, bridge,
     dependencies: its depends_on relations). Other relations, state, scope, tags and attribution are not part of it:
     saying what a record supports, answers or relates to doesn't change what it claims."""
-    deps = sorted({t for r, t, _n in rels(fm) if r in REVISION_RELATIONS})
-    return hashlib.sha256(canon({**{k: fm.get(k) for k in REVISION_FIELDS}, "depends_on": deps,
-                                 "body": body.strip()}).encode()).hexdigest()[:16]
+    # Card references are read in their former (dated) form, so the rekey migration changes no revision: renaming
+    # a card, or a card it depends on, is an address change, not a change to what the claim says (CE-09).
+    deps = sorted({unkey_text(t) if isinstance(t, str) else t for r, t, _n in rels(fm) if r in REVISION_RELATIONS})
+    fields = {k: fm.get(k) for k in REVISION_FIELDS}
+    if isinstance(fields.get("bridge"), str):
+        fields["bridge"] = unkey_text(fields["bridge"])
+    return hashlib.sha256(canon({**fields, "depends_on": deps,
+                                 "body": unkey_text(body.strip())}).encode()).hexdigest()[:16]
 
 
 def reviews_of(rid):
@@ -2503,13 +2944,13 @@ def reviews_of(rid):
 def revisions_of(rid, r):
     """The record's revisions, oldest first (#263): for each, the text it had, when and why it was revised and by
     whom, and the reviews that examined that text. Earlier texts come from Git, matched by revision digest."""
-    path = f"{RECS}/{rid}.md"
+    paths = record_paths(rid)
     texts = {}
-    for c in git("log", "--format=%H", "--", path, check=False).stdout.split():
-        old = git("show", f"{c}:{path}", check=False)
-        if old.returncode:
+    for c in git("log", "--format=%H", "--", *paths, check=False).stdout.split():
+        old = next((x for x in (git("show", f"{c}:{q}", check=False) for q in paths) if not x.returncode), None)
+        if old is None:
             continue
-        ofm, obody = parse(old.stdout, path)
+        ofm, obody = parse(old.stdout, paths[0])
         texts.setdefault(revision_of(ofm, obody), {"commit": c, "title": title_of(obody), "body": obody.strip(),
                                                     "grade": ofm.get("grade"), "lean": ofm.get("lean") or []})
     reviews = {}
@@ -2540,9 +2981,16 @@ def chain(cid):
     return seen or [cid]
 
 
+def record_paths(rid):
+    """Every path a card's file has had: its key's, then its former ids' (CE-09)."""
+    return [f"{RECS}/{rid}.md"] + [f"{RECS}/{o}.md" for o in former_ids(rid)]
+
+
 def creator_commission(rid):
-    log = git("log", "--diff-filter=A", "--format=%B", "--", f"{RECS}/{rid}.md", check=False).stdout
-    m = re.findall(r"^Cascade-Research-Commission: (\S+)$", log, re.M)
+    log = git("log", "--diff-filter=A", "--no-renames", "--format=%x1e%B", "--", *record_paths(rid), check=False).stdout
+    m = [re.findall(r"^Cascade-Research-Commission: (\S+)$", c, re.M) for c in log.split("\x1e")
+         if c.strip() and not REKEY_TRAILER_RE.search(c)]
+    m = [x[-1] for x in m if x]
     return m[-1] if m else None
 
 
@@ -2599,7 +3047,7 @@ def resolution(rid, fm, body, b, bound, conclusion=False):
     given = [e for e in (b.get("_evidence") or []) if isinstance(e, dict)]
     ev = [e for e in given if e.get("commission") in line and e.get("kind") in ("closed-draw", "sealed-examination")
           and not e.get("rejected") and (not str(e.get("commission")).startswith("RR-")
-              or e.get("claim_record") in {rid, b.get("settled_by")} - {None})]
+              or current_id(e.get("claim_record")) in {rid, b.get("settled_by")} - {None})]
     rev = revision_of(fm, body)
     origin = creator_commission(rid)
     own = set(line) | ({origin} if origin else set())
@@ -3211,6 +3659,27 @@ def load_at(rev):
     return recs, c
 
 
+def load_at_current(rev):
+    """load_at, with cards named by their current keys: a state from before the rekey migration read in today's
+    names (its texts' card references too), so it can be compared with today's (CE-09)."""
+    recs, c = load_at(rev)
+    km = key_map()
+    if not km or not any(k in km for k in recs):
+        return recs, c
+    ck = ("current", c, len(km))
+    if ck in _AT:
+        return _AT[ck], c
+    out = {}
+    for rid, r in recs.items():
+        fm, body, _n = rekey_record(r["fm"], r["body"], km)
+        nid = km.get(rid, rid)
+        out[nid] = {"fm": fm, "body": body, "file": f"{RECS}/{nid}.md"}
+    if len(_AT) >= 8:
+        _AT.pop(next(iter(_AT)))
+    _AT[ck] = out
+    return out, c
+
+
 def _release(b):
     """The release whose vocabulary flags are computed against: b["release"] if given (must be registered),
     else the active one. Recorded in every result's query, so repeating the query reproduces the flags."""
@@ -3463,6 +3932,8 @@ def _struct_cards(recs, g, ids, active):
                   "state": fm.get("state"), "version": str(fm.get("version", "")), "version_flag": flag(fm, active),
                   "origin_commissions": origin, "concepts": list(fm.get("concepts") or [])[:10],
                   "degree": {v: len(g["nb"][v][r]) for v in STRUCT_VIEWS}}
+        if r in key_map():              # a pinned view from before the rekey names cards by their former ids
+            out[r]["current_key"] = key_map()[r]
     return out
 
 
@@ -3691,7 +4162,7 @@ def changes(b):
     """How a focus area changed between two memory commits: recorded events, oldest first, each with its commit,
     time and attribution, plus the focus's starting state so a reader can replay it."""
     until = b.get("until") or "HEAD"
-    recs_u, cu = load_at(until)
+    recs_u, cu = load_at_current(until)        # in today's names: history before the rekey reads as the same cards
     g = _struct_graph(recs_u)
     F, how = _subject(b.get("focus"), recs_u, g)
     lineage = set()                                     # retired predecessors carried or superseded into the focus
@@ -3729,21 +4200,42 @@ def changes(b):
     blobs = _blobs(specs)
     root = git("rev-list", "--max-parents=0", cu, check=False).stdout.split()
     events, touched = [], set()
+    km = key_map()
+
+    def current(text, path):
+        """A historical card text parsed and read in today's names."""
+        x = _parse_or_none(text, path)
+        if x is None or not km:
+            return x
+        return rekey_record(x[0], x[1], km)[:2]
     for sha, parent, at, t, subject, files in commits:
         attributed = bool(t.get("op"))
         who = {"commit": sha, "at": at, "op": t.get("op"), "commission": t.get("commission"),
                "participant": t.get("participant"), "principal": t.get("principal"),
                "attributed": attributed, **({} if attributed else {"subject": subject})}
+        sides = {}                                   # card (today's key) -> [text before, text after, path]
         for st, path in files:
-            rid = Path(path).stem
-            ot = blobs.get(f"{parent}:{path}") if parent and st != "A" else None
-            nt = blobs.get(f"{sha}:{path}") if st != "D" else None
-            if rid not in focus and not any(f in (ot or "") or f in (nt or "") for f in focus):
+            rid = current_id(Path(path).stem)
+            e = sides.setdefault(rid, [None, None, path])
+            if parent and st != "A":
+                e[0] = blobs.get(f"{parent}:{path}")
+            if st != "D":
+                e[1], e[2] = blobs.get(f"{sha}:{path}"), path
+        for rid, (ot, nt, path) in sides.items():
+            if rid not in focus and not any(f in rekey_text(ot or "") or f in rekey_text(nt or "") for f in focus):
                 continue
-            old = _parse_or_none(ot, path)
-            new = _parse_or_none(nt, path)
+            old = current(ot, path)
+            new = current(nt, path)
             ofm, obody = old if old else ({}, "")
             nfm, nbody = new if new else ({}, "")
+            if t.get("op") == "rekey" and old and new and rid in focus:
+                formers = [o for o in former_ids(rid) if f"/{o}.md" in "".join(p for _s, p in files)]
+                if render(ofm, obody) == render(nfm, nbody):
+                    events.append(dict(who, event="renamed", record=rid, former_id=formers[0] if formers else None,
+                                       reading="an address change: the card's dated id became its key; nothing in "
+                                               "it changed"))
+                    touched.add(rid)
+                    continue
             orels = {k[:2]: k[2] for k in map(_rel_key, ofm.get("relations") or []) if k}
             nrels = {k[:2]: k[2] for k in map(_rel_key, nfm.get("relations") or []) if k}
             rel_touch = any(rid in focus or tgt in focus for (_v, tgt) in set(orels) | set(nrels))
@@ -3810,7 +4302,7 @@ def changes(b):
     start = commits[0][1] if commits else cu
     base_cards, base_arcs = {}, []
     if start:
-        recs_s, _ = load_at(start)
+        recs_s, _ = load_at_current(start)
         for rid in sorted(focus & set(recs_s)):
             base_cards[rid] = {"title": title_of(recs_s[rid]["body"]), "kind": recs_s[rid]["fm"].get("kind")}
             for item in recs_s[rid]["fm"].get("relations") or []:
@@ -4242,7 +4734,8 @@ def _atlas_prepare(commit):
         fm = recs[r]["fm"]
         cards.append({"id": r, "t": title_of(recs[r]["body"]), "k": fm.get("kind"), "g": fm.get("grade"),
                       "s": fm.get("state"), "v": str(fm.get("version", "")), "f": flag(fm, active),
-                      "o": provenance(recs[r])[0], "c": [str(x) for x in (fm.get("concepts") or [])][:8]})
+                      "o": provenance(recs[r])[0], "c": [str(x) for x in (fm.get("concepts") or [])][:8],
+                      **({"was": former_ids(r)} if former_ids(r) else {})})   # former dated ids (CE-09)
     when = git("show", "-s", "--format=%cI", c, check=False).stdout.strip()
     return {"commit": c, "commit_time": when, "release": active, "ids": ids, "adj": adj, "arcs": arcs, "cards": cards}
 
@@ -4271,7 +4764,7 @@ def _atlas_build(prep):
     if earlier:
         started_from = earlier[-1]["commit"]
         prev = json.loads((ATLAS_DIR / f"{started_from}.json").read_text())
-        start = {c["id"]: (c["x"], c["y"]) for c in prev["cards"]}
+        start = {current_id(c["id"]): (c["x"], c["y"]) for c in prev["cards"]}   # a rekeyed card keeps its place
     groups = [g for g in _atlas_partition(adj) if len(g) > 1]
     grouped = {i for g in groups for i in g}
     groups += [[i] for i in range(len(ids)) if adj[i] and i not in grouped]   # connected, but left alone by modularity
@@ -4313,7 +4806,8 @@ def _atlas_build(prep):
           "cards": cards, "arcs": prep["arcs"], "neighbourhoods": gl,
           "bridges": [[x, y, w] for (x, y), w in sorted(bridges.items())],
           "reading": ("Every current card at this memory commit, with its relations as typed in the records "
-                      "(arcs: [source index, target index, verb, {note, part, into, preserves, …}]). Neighbourhoods "
+                      "(arcs: [source index, target index, verb, {note, part, into, preserves, …}]); `was` lists a "
+                      "card's former dated ids (CE-09). Neighbourhoods "
                       "are a greedy modularity partition; bridges: [neighbourhood, neighbourhood, relations between them]. "
                       "Coordinates come from a deterministic two-level force layout (neighbourhood discs, then cards "
                       "within them) that started from the edition named in layout.started_from, so persisting cards keep their place. "
@@ -4406,6 +4900,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {"ok": False, "error": str(e)})
         if self.path == "/atlas/edition":
             return self.atlas_edition(b)
+        former = None
+        if self.path in ("/get", "/history", "/grounds") and isinstance(b.get("id"), str) and b["id"] in key_map():
+            former, b["id"] = b["id"], key_map()[b["id"]]       # a former name reads its card, and says so
         routes = {
             "/search": lambda: search(b), "/get": lambda: get(b),
             "/on": lambda: on(b.get("concept"), limit=b.get("limit"), depth=b.get("depth") or "orient",
@@ -4415,7 +4912,7 @@ class Handler(BaseHTTPRequestHandler):
                               {"name": b.get("name"), "markdown": view(b.get("name"), concept=b.get("concept"),
                                                                        record=b.get("id"))}),
             "/validate": lambda: validate(b), "/create": lambda: create(b), "/batch": lambda: create_batch(b), "/relate": lambda: relate(b),
-            "/maintain": lambda: maintain(b), "/settle": lambda: settle(b), "/review": lambda: review(b),
+            "/maintain": lambda: maintain(b), "/rekey": lambda: rekey(b), "/settle": lambda: settle(b), "/review": lambda: review(b),
             "/sync": lambda: remote_sync(push=b.get("push", True)), "/status": status, "/schema": schema,
             "/commission/open": lambda: commission_open(b), "/commission/status": lambda: commission_status(b),
             "/commission/participant": lambda: participant_issue(b), "/commission/handoff": lambda: handoff_post(b),
@@ -4430,7 +4927,12 @@ class Handler(BaseHTTPRequestHandler):
                                                                               "head": head()},
             "/commission/list": lambda: {"ids": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml"))}}
         if self.path in routes:
-            return self.handle_one(routes[self.path])
+            fn = routes[self.path]
+            if former:
+                fn = (lambda f: lambda: dict(f(), resolved_from={
+                    "former_id": former, "id": b["id"],
+                    "note": "a former (dated) name of this card; cite it by its key"}))(fn)
+            return self.handle_one(fn)
         self.reply(404, {"ok": False, "error": "not found"})
 
 

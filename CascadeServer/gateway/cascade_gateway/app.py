@@ -1139,7 +1139,8 @@ async def research_revise(id: str, reason: str, commission: str, participant_id:
 
 @mcp.tool(annotations=RO)
 async def research_get(id: str, section: str | None = None, store: str | None = None) -> dict:
-    """One research record in full: frontmatter, body, inbound relations and version flag. Long accounts:
+    """One research record in full: frontmatter, body, inbound relations and version flag. id is the card's key;
+    a former dated id reads the card it became, and says so (resolved_from). Long accounts:
     section="toc" lists the record's sections and sizes; section="<heading>" returns that section only ("claim" is
     the part before the first heading). section="revisions" returns each revision's text, when, why and by whom it was revised, and the reviews of that
     revision. section="sources" returns cited source links, origin and Lean declarations
@@ -1150,7 +1151,7 @@ async def research_get(id: str, section: str | None = None, store: str | None = 
 @mcp.tool(annotations=RO)
 async def research_history(id: str, depth: int = 2, store: str | None = None) -> dict:
     """The intellectual history around a record: what it relates to and what relates to it, both directions, to
-    the given depth (1-4), in date order."""
+    the given depth (1-4), in the order the cards were made. A former dated id reads the card it became."""
     return await R.call(me(), "/history", {"id": id, "depth": depth, "store": store})
 
 
@@ -1258,7 +1259,7 @@ async def research_record(kind: str, title: str, claim: str, commission: str | N
                           version_source: dict | None = None,
                           concepts: list[str] | None = None, relations: list[dict] | None = None,
                           lean: list[dict] | None = None, bridge: str | None = None,
-                          slug: str | None = None, reason: str | None = None, request_id: str | None = None) -> dict:
+                          reason: str | None = None, request_id: str | None = None) -> dict:
     """Preserve a new record. kind: question, hypothesis, finding, objection, opportunity, obligation, decision
     or note (when unsure, note). claim: the body after the title, precise enough to be wrong, with its hypotheses
     and scope (where it applies, what is proved and what is proposed); link to sources. Cards carry no provenance:
@@ -1270,13 +1271,15 @@ async def research_record(kind: str, title: str, claim: str, commission: str | N
     (where the original is durably kept; required for an archive), member (the file or passage inside it) and
     foundation (the exact earlier vocabulary an experimental result was built on). Preserve
     inspect_experimental.lean_citation in lean for a replayable check.
-    relations: [{"supports": "<id>", "note": "..."}] using motivates, supports, refutes, answers, objects_to,
-    refines, supersedes, depends_on, relates. lean: [{"decl": "Name", "build": "<build or commit>"}]. Retry with
-    the returned request_id after an interruption; it never writes twice."""
+    relations: [{"supports": "<key>", "note": "..."}] using motivates, supports, refutes, answers, objects_to,
+    refines, supersedes, depends_on, relates. lean: [{"decl": "Name", "build": "<build or commit>"}]. The service
+    issues the card's key (eight letters and digits, e.g. k7q2mxwh) and returns its name, "<key> — <title>": cite
+    the card by its key, which a later retitle keeps. Retry with the returned request_id after an interruption; it
+    never writes twice, and the retry gets the same key."""
     return await R.create(me(), kind=kind, title=title, claim=claim, commission=commission,
                           participant_id=participant_id, context=context, grade=grade, version=version,
                           version_source=version_source, concepts=concepts, relations=relations, lean=lean,
-                          bridge=bridge, slug=slug, reason=reason, request_id=request_id)
+                          bridge=bridge, reason=reason, request_id=request_id)
 
 
 @mcp.tool()
@@ -1382,6 +1385,23 @@ async def research_maintain(id: str, reason: str, commission: str | None = None,
                                             "mark_reviewed": mark_reviewed, "index_citations": index_citations,
                                             "delete": delete,
                                             "request_id": request_id}, write=True)
+
+
+@mcp.tool()
+async def research_rekey(commission: str, participant_id: str, dry_run: bool = True, expected_head: str | None = None,
+                         include_map: bool = False, request_id: str | None = None) -> dict:
+    """The card-key migration (CE-09): every card with a dated id (YYYY-MM-DD-slug) gets a permanent key issued by
+    the service, in one commit, by a commission's lead or the Owner. Its file, id, relations, settled_by, exact
+    references in card text (not inside URLs) and its reviews' folder move to the key; the former ids are kept in
+    research/keys/former-ids.json. An address change only: no revision, review, settlement or exposure changes, and
+    history follows each card. dry_run (default) writes nothing: counts, a sample (former id → key — title),
+    references kept (to deleted cards, inside URLs), any exception, and the head it read (include_map for the whole
+    map). Apply with dry_run=false, expected_head (that head) and a stable request_id. Nothing left: nothing done."""
+    if not dry_run and not (request_id and expected_head):
+        raise C.GatewayError("provide expected_head (from the dry run) and a stable request_id to run the migration")
+    return await R.call(me(), "/rekey", {"commission": commission, "participant_id": participant_id,
+                                         "dry_run": dry_run, "expected_head": expected_head,
+                                         "include_map": include_map, "request_id": request_id}, write=True)
 
 
 async def verified_evidence(request_ids) -> list:
@@ -1596,7 +1616,7 @@ COMMISSION_OPTIONAL = {"workspace_create", "file_write", "file_edit", "workspace
                        "bank_note", "bank_add", "bank_flag", "research_record", "research_record_batch", "research_relate", "research_maintain",
                        "research_settle", "library_register"}
 COMMISSION_REQUIRED = {"workspace_publish", "bank_draw", "bank_seal", "bank_answers", "bank_unseal", "bank_amend",
-                       "bank_close", "bank_retire", "research_review", "library_rebuild",
+                       "bank_close", "bank_retire", "research_review", "research_rekey", "library_rebuild",
                        "library_export"}
 COMMISSION_RULES = {
     "optional": ("Commission: optional. Informal work (a conversation, exploration) leaves `commission` and "
@@ -1659,6 +1679,7 @@ REST = {
     "return_file": (return_file, True), "return_mark": (return_mark, True), "commission_stop": (commission_stop, True),
     "commission_transcript": (commission_transcript, True),
     "research_relate": (research_relate, True), "research_maintain": (research_maintain, True),
+    "research_rekey": (research_rekey, True),
     "research_record_batch": (research_record_batch, True), "research_settle": (research_settle, True), "research_review": (research_review, True),
 }
 REST.update(LIBRARY_REST)
