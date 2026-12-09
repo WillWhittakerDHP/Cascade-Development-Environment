@@ -46,7 +46,13 @@ systemctl daemon-reload
 systemctl enable --now cascade-research >/dev/null; systemctl restart cascade-research
 for i in $(seq 20); do [ -S /run/cascade-research/research.sock ] && break; sleep 0.5; done
 sudo -u cascade-gw python3 -I -c "
-import socket,json; s=socket.socket(socket.AF_UNIX); s.settimeout(60); s.connect('/run/cascade-research/research.sock')
+import socket,json,time
+for i in range(15):   # a busy service may briefly refuse new connections: retry for about 30 s
+    s=socket.socket(socket.AF_UNIX); s.settimeout(60)
+    try: s.connect('/run/cascade-research/research.sock'); break
+    except (BlockingIOError, ConnectionRefusedError, FileNotFoundError):
+        s.close(); time.sleep(2)
+else: raise SystemExit('research socket refused connections for 30 s')
 s.sendall(b'GET /status HTTP/1.1\r\nHost: r\r\nConnection: close\r\n\r\n'); d=b''
 while (c:=s.recv(65536)): d+=c
 r=json.loads(d.split(b'\r\n\r\n',1)[1]); print('research memory:', r['records'], 'records, valid' if r['valid'] else 'INVALID', 'head', (r['head'] or '')[:12], 'push', (r.get('last_push') or {}).get('pushed'))" \

@@ -4285,6 +4285,7 @@ class Handler(BaseHTTPRequestHandler):
 
 class Server(socketserver.ThreadingMixIn, socketserver.UnixStreamServer):
     daemon_threads = True
+    request_queue_size = 128               # a burst of clients after a restart waits instead of getting EAGAIN
 
 
 def main():
@@ -4328,11 +4329,13 @@ def main():
     if not (REPO / ".git").exists():
         sys.exit(f"no record repository at {REPO} (run `init` first)")
     ensure_skeleton()                      # FORMAT.md follows the deployed code
+    # Read the status before binding: it loads every record, and a bound socket that isn't accepting yet fills its
+    # queue, so clients (the deploy's own probe included) got EAGAIN (deploy-20261209T172602Z-5e79aa).
+    st = status()
     if os.path.exists(SOCK):
         os.unlink(SOCK)
     srv = Server(SOCK, Handler)
     os.chmod(SOCK, 0o660)                  # group = cascade-researchclient via the unit's Group=
-    st = status()
     print(f"cascade-research listening on {SOCK}; {st['records']} records at {st['head']}; "
           f"remote {REMOTE or 'none'} ({BRANCH})", flush=True)
     srv.serve_forever()
