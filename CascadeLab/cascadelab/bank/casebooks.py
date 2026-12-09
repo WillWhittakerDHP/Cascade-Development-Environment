@@ -1,4 +1,4 @@
-"""Casebooks (CascadeLab 1.13.0): distinct intellectual collections over the one bank.
+"""Casebooks (CascadeLab 1.13.0; 1.13.1: the population's documentation): distinct intellectual collections over the one bank.
 
 Owner, 8 Dec 2026: one population, one family identity and one exposure ledger; casebooks are collections an
 investigator can discover, read from, and draw from, alongside draws from the whole bank.
@@ -274,4 +274,92 @@ def catalogue(wd):
                             "or the whole bank systematically, sharing it out among readers)."},
             "exposure": "Reading this catalogue is not exposure. Reading cases (bank_find, bank_open) excludes "
                         "those families only from evaluation draws by you under your commission; informal "
-                        "reading excludes nothing. Draws are what spend families."}
+                        "reading excludes nothing. Draws are what spend families.",
+            "population_documents": _documents_brief(wd)}
+
+
+def _documents_brief(wd):
+    _, mem = _original_members(wd)
+    return {"status": "historical", "members": [rel for rel, _ in mem],
+            "read": "bank_catalogue(document=PATH): the original Gen 9 population's own documentation (its guide "
+                    "and freeze notes among them), with its source identity. Historical, not current guidance."}
+
+
+# ----------------------------------------------------------------- 1.13.1: the original population's documentation
+
+POPULATION = "cases/collection.json"          # the population itself: read it through bank_find, not here
+DOC_CHARS = 40000
+HISTORICAL = ("Historical documentation of the original Gen 9 population, read from the frozen companion this bank "
+              "was started from (the archive digest below is the one CascadeLab pins). It records how that "
+              "population was written, labelled, frozen and sampled at the time. It is not current operating "
+              "guidance: for authoring now, call bank_add with no arguments for the brief; for the bank's current "
+              "rules, see ledger/README.md and GUIDANCE/PHASE_A.md.")
+
+
+def _original_members(wd):
+    """Every regular file the companion extracted into WD/original, except the population itself, sorted.
+    Symlinks and anything resolving outside original/ are ignored."""
+    root = (Path(wd).resolve() / "original")
+    if not root.is_dir():
+        return root, []
+    out = []
+    for p in sorted(root.rglob("*")):
+        if p.is_symlink() or not p.is_file():
+            continue
+        rel = p.relative_to(root).as_posix()
+        if rel == POPULATION or not p.resolve().is_relative_to(root):
+            continue
+        out.append((rel, p))
+    return root, out
+
+
+def _source(wd):
+    L = W._ledger(Path(wd).resolve())
+    return {"archive": W.BANK_ARCHIVE, "archive_sha256": L.get("archive_sha256"),
+            "pinned_archive_sha256": W.BANK_ARCHIVE_SHA256,
+            "matches_pin": L.get("archive_sha256") == W.BANK_ARCHIVE_SHA256, "ledger_kind": L.get("kind")}
+
+
+def documents(wd):
+    """The original population's own documentation: each companion member other than the population, with its size,
+    SHA-256 and whether it is text. Reading this records nothing."""
+    _, mem = _original_members(wd)
+    rows = []
+    for rel, p in mem:
+        b = p.read_bytes()
+        try:
+            b.decode("utf-8")
+            text = True
+        except UnicodeDecodeError:
+            text = False
+        rows.append({"path": rel, "bytes": len(b), "sha256": W.sha_bytes(b), "text": text})
+    return {"status": "historical", "note": HISTORICAL, "source": _source(wd), "members": rows,
+            "read": "bank_catalogue(document=PATH) returns one member's text; start_line pages a long one."}
+
+
+def document(wd, path, start_line=1):
+    """One member of the companion's documentation, by its path in `documents`, from `start_line` (1-based), up to
+    DOC_CHARS characters of whole lines. The member's SHA-256 is of the whole file, so a citation is exact."""
+    _, mem = _original_members(wd)
+    known = dict(mem)
+    if path == POPULATION:
+        raise SystemExit("document: the population itself is read through bank_find (search, or read at random)")
+    if path not in known:
+        raise SystemExit(f"document: no member {path!r:.200} (bank_catalogue lists the population's documents)")
+    if not isinstance(start_line, int) or start_line < 1:
+        raise SystemExit("document: start_line is a line number from 1")
+    b = known[path].read_bytes()
+    try:
+        s = b.decode("utf-8")
+    except UnicodeDecodeError:
+        raise SystemExit(f"document: {path} is not text ({len(b)} bytes, sha256 {W.sha_bytes(b)})")
+    lines = s.splitlines(keepends=True)
+    if start_line > max(len(lines), 1):
+        raise SystemExit(f"document: {path} has {len(lines)} lines")
+    out, n, i = [], 0, start_line - 1
+    while i < len(lines) and (n + len(lines[i]) <= DOC_CHARS or not out):
+        out.append(lines[i]); n += len(lines[i]); i += 1
+    return {"status": "historical", "note": HISTORICAL, "source": _source(wd),
+            "path": path, "bytes": len(b), "sha256": W.sha_bytes(b), "lines": len(lines),
+            "from_line": start_line, "to_line": i, "next_start_line": i + 1 if i < len(lines) else None,
+            "text": "".join(out)}

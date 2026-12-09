@@ -914,6 +914,37 @@ class Casebooks(unittest.TestCase):
         s = bank.state(bank._ledger(self.wd))
         self.assertEqual(s["authored"][again["family"]][0]["developed_for"], "a claim")   # origin recorded
 
+    def test_population_documents_are_readable_and_historical(self):     # 1.13.1
+        import os
+        orig = self.wd / "original"
+        os.chmod(orig, 0o755)
+        (orig / "docs").mkdir()
+        (orig / "docs" / "POPULATION_GUIDE.md").write_text("# Guide\n" + "line\n" * 20000)
+        (orig / "FREEZE_NOTES.txt").write_text("frozen 18 Nov\n")
+        (orig / "blob.bin").write_bytes(b"\xff\xfe\x00")
+        (orig / "link.md").symlink_to(orig / "FREEZE_NOTES.txt")
+        c = self.CB.catalogue(self.wd)["population_documents"]
+        self.assertEqual(c["status"], "historical")
+        self.assertIn("docs/POPULATION_GUIDE.md", c["members"])
+        self.assertNotIn("cases/collection.json", c["members"])         # the population is read through find
+        self.assertNotIn("link.md", c["members"])                       # symlinks are not followed
+        d = self.CB.documents(self.wd)
+        self.assertEqual(d["source"]["archive_sha256"], bank._ledger(self.wd)["archive_sha256"])
+        self.assertIn("not current operating guidance", d["note"])
+        row = {r["path"]: r for r in d["members"]}
+        self.assertFalse(row["blob.bin"]["text"])
+        r = self.CB.document(self.wd, "FREEZE_NOTES.txt")
+        self.assertEqual((r["text"], r["next_start_line"]), ("frozen 18 Nov\n", None))
+        self.assertEqual(r["sha256"], row["FREEZE_NOTES.txt"]["sha256"])
+        g = self.CB.document(self.wd, "docs/POPULATION_GUIDE.md")
+        self.assertLessEqual(len(g["text"]), self.CB.DOC_CHARS)
+        g2 = self.CB.document(self.wd, "docs/POPULATION_GUIDE.md", g["next_start_line"])
+        self.assertEqual(g2["from_line"], g["to_line"] + 1)
+        for bad in ("cases/collection.json", "../LEDGER.json", "link.md", "blob.bin", "nope.md"):
+            with self.assertRaises(SystemExit):
+                self.CB.document(self.wd, bad)
+        self.assertEqual(self.events("find") + self.events("open_case"), [])  # reading them records nothing
+
     def test_casebooks_survive_export_and_restore(self):
         from cascadelab.bank import portable, surveys as SV
         SV.start(self.wd, "survey-export", "lead", "conversation")

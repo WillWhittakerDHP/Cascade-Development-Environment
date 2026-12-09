@@ -1,5 +1,15 @@
 # CascadeLab changes
 
+## 1.13.1 — The original population's documentation, readable through the bank (2026-12-09)
+
+- `casebooks.documents(wd)` lists every member the frozen companion extracted into `WD/original/` other than the
+  population itself (`cases/collection.json`, read through `find`), with size, SHA-256 and whether it is text;
+  `casebooks.document(wd, path, start_line)` returns one member's text in pages of whole lines (40,000 characters).
+  Both report the source identity (archive name, the ledger's archive digest and CascadeLab's pin) and say plainly
+  that the material is historical: how the Gen 9 population was written and frozen, not current guidance.
+  `catalogue()` lists the member paths under `population_documents`. Symlinks and anything outside `original/` are
+  ignored; reading records nothing.
+
 ## 1.13.0 — Casebooks; reading distinguished from examination; authoring records its origin (2026-12-08; Owner, "Cascade — Casebooks: response to engineering assessment")
 
 - **Casebooks** (`cascadelab/bank/casebooks.py`). Collections gathered by intellectual concern over the one population,
