@@ -178,6 +178,11 @@ function index(E) {
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   for (const c of E.cards) { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y); }
   S.bounds = { x0, x1, y0, y1 };
+  // Each neighbourhood's reach for labels: the distance within which 80% of its cards lie (one far card shouldn't
+  // push the label onto a neighbour).
+  const ds = E.neighbourhoods.map(() => []);
+  for (const c of E.cards) { const h = E.neighbourhoods[c.n]; if (h) ds[c.n].push(Math.hypot(c.x - h.x, c.y - h.y)); }
+  E.neighbourhoods.forEach((h, n) => { const d = ds[n].sort((a, b) => a - b); h.reach = d.length ? d[Math.min(d.length - 1, Math.floor(d.length * 0.8))] : 0; });
 }
 
 // ------------------------------------------------------------------ camera
@@ -284,7 +289,7 @@ function draw() {
     ctx.font = "600 12.5px " + getVar("--sans");
     for (const [n, h] of S.E.neighbourhoods.entries()) {
       if (h.isolated || h.size < 2) continue;
-      const x = (h.x - S.cam.cx) * S.cam.k + W / 2, y = (h.y - (h.r || 0) - S.cam.cy) * S.cam.k + H / 2 - 9;
+      const x = (h.x - S.cam.cx) * S.cam.k + W / 2, y = (h.y - (h.reach || 0) - S.cam.cy) * S.cam.k + H / 2 - 9;
       halo(h.label, x, y, "#333", "center");
     }
   } else {
