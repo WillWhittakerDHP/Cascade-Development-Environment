@@ -20,7 +20,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 
 from mcp.types import ToolAnnotations
 
-from . import checks, core as C, inspect as I, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
+from . import atlas as AT, checks, core as C, inspect as I, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -46,7 +46,8 @@ def tool_scope(name: str) -> str:
     for prefix, scope in (("release_publish", "release"), ("bank_", "bank"), ("retrieve_draw", "bank"), ("inspect_sampling", "bank"),
                           ("research_", "memory"), ("commission_", "memory"), ("participant_", "memory"),
                           ("handoff_", "memory"), ("return_", "memory"), ("library_", "library"), ("lesson_", "lessons"), ("ops_", "ops"),
-                          ("source_", "source"), ("fetch", "inspect"), ("lab_status", "any"),
+                          ("source_", "source"), ("fetch", "inspect"), ("lab_status", "any"), ("atlas_info", "any"),
+                          ("atlas_accept", "lean"),
                           ("lab", "experiment"), ("python_script", "experiment"), ("experiment_", "experiment"),
                           ("job_cancel", "lean"), ("search", "inspect"), ("inspect_definition", "inspect"),
                           ("trace_", "inspect"), ("compare_", "inspect"), ("find_related", "inspect"),
@@ -487,7 +488,8 @@ mcp = MCPServer("cascade-lab", instructions=(
     "inquiry and more, alongside the whole bank), bank_find (search, or read a few cases at random from a casebook, "
     "to think with), bank_open, bank_draw (independent families, from the whole bank or one casebook), bank_add "
     "(call empty for the authoring brief), bank_casebook, bank_note, bank_flag, bank_retire, bank_exposure, and for "
-    "blind examination bank_seal, bank_answers, bank_unseal, bank_amend. Nothing is published "
+    "blind examination bank_seal, bank_answers, bank_unseal, bank_amend. The card atlas (every memory card on "
+    "one map, at a private URL) and how to edit its page: atlas_info. Nothing is published "
     "until workspace_publish. Checks are fresh elaboration against a cached, source-bound foundation build. "
     "The research memory (what has been thought, found, challenged and wondered about): research_on (everything "
     "bearing on a concept), research_search, research_get, research_history, research_between (how two subjects connect), research_partners "
@@ -1540,6 +1542,7 @@ LIBRARY_REST = L.register(mcp, me, RO)
 # ---------------------------------------------------------------- CascadeLessons (lessons.py; its own service)
 
 LESSONS_REST = LS.register(mcp, me, RO)
+ATLAS_REST = AT.register(mcp, me, RO)
 OPS_REST = OPS.register(mcp, me, RO)
 RELEASE_REST = RL.register(mcp, me, RO, R.bind)
 
@@ -1631,6 +1634,7 @@ REST = {
 }
 REST.update(LIBRARY_REST)
 REST.update(LESSONS_REST)
+REST.update(ATLAS_REST)
 REST.update(OPS_REST)
 REST.update(RELEASE_REST)
 
@@ -1667,7 +1671,8 @@ class Auth:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["path"].startswith(O.PUBLIC_PREFIXES + (LS.PUBLIC_PREFIX,)):
+        if scope["type"] != "http" or scope["path"] == "/atlas" or \
+                scope["path"].startswith(O.PUBLIC_PREFIXES + (LS.PUBLIC_PREFIX, AT.PUBLIC_PREFIX)):
             return await self.app(scope, receive, send)
         hdr = dict(scope["headers"]).get(b"authorization", b"").decode()
         p = C.authenticate(hdr)
@@ -1721,6 +1726,6 @@ async def _lifespan(app):
     finally:
         sweeper.cancel()
 
-inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, *LS.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
+inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, *LS.ROUTES, *AT.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
                           Mount("/ops", app=ops_app), Mount("/", app=mcp_app)], lifespan=_lifespan)
 app = Auth(inner)

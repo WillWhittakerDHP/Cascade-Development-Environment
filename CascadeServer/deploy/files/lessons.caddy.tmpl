@@ -6,11 +6,16 @@
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
 		X-Frame-Options DENY
-		Cache-Control "private, no-cache"
+		?Cache-Control "private, no-cache"
 		-Server
 	}
 	# Reader routes (the gateway checks the Host and the invite cookie itself).
 	handle /_lesson/* {
+		reverse_proxy 127.0.0.1:8471
+	}
+	# The card atlas: the gateway serves the page (from the atlas branch) and its data, behind the same invite
+	# cookie with the invite's atlas scope (CascadeServer/gateway/cascade_gateway/atlas.py).
+	handle /atlas* {
 		reverse_proxy 127.0.0.1:8471
 	}
 	# Links made before invitation words (/enter#token) still work.

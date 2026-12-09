@@ -62,5 +62,7 @@ Read the cards a step rests on (`research_get`) before you say what it shows.
 
 For a change ("show me how this area changed"), call `research_changes` with the area as its focus (a commission, card ids, a phrase), usually with `since`, and build the page with `python3 scripts/changes_page.py RESULT.json --out PAGE.html`. Every event there is a recorded change with its commission and participant. Lead the reader through the stages that matter, and say plainly where `history_limits` says the record runs out; don't fill those gaps with a story.
 
+Both pages link each card into the card atlas (every memory card on one map) at the memory commit the result read, so a reader can step from your route into the surrounding map and back. To point at a card yourself, write `https://cascadelab.dev/atlas/e/<the result's query.at>/#card=<card id>`; add `&view=neighbourhood` for its neighbourhood and `&relates=0` for the view without relates. The commit in the link keeps the reader on the same memory your walkthrough describes.
+
 Write the route as a small JSON file (format in `scripts/structure_page.py`) and build the page with `python3 scripts/structure_page.py RESULT.json --route ROUTE.json --out PAGE.html`. The script refuses a route that cites a card or witness the result doesn't have. The page embeds the result's original bytes and offers exactly those back, so a reader can check what it rests on. Don't claim a connection the result and the cards don't show; where the only link is `relates`, say that the connection is a lead, not a stated relation.
 

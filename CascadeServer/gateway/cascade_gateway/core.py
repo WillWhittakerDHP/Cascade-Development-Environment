@@ -374,7 +374,9 @@ def prepare_checkout(ws, gd, repo_url, branch, base, research, fixed_base=False)
         raise GatewayError(f"invalid tag {tag!r}")
     ref = base if pinned else f"+refs/tags/{tag}:refs/tags/{tag}" if tag else \
         f"+refs/heads/{base}:refs/remotes/origin/{base}"
-    stores = [MIRROR] if research else []
+    # The mirror is refreshed only by deploys; the atlas page changes between them (atlas.py), so its drafts start
+    # from GitHub's tip.
+    stores = [MIRROR] if research and base != "atlas" else []
     if pinned:
         stores.append(REPO_SNAPSHOT / ".git")
     for db in stores:

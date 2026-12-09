@@ -23,6 +23,8 @@ def main():
     ap.add_argument("result")
     ap.add_argument("--out")
     ap.add_argument("--max-panels", type=int, default=8)
+    ap.add_argument("--atlas", default="https://cascadelab.dev/atlas/", help="the card atlas's address: each event "
+                    "links to the atlas at its commit (\"none\": no links)")
     a = ap.parse_args()
     data = open(a.result, "rb").read()
     raw = data.decode("utf-8")
@@ -31,7 +33,8 @@ def main():
         sys.exit(f"not a {SCHEMA} result (schema={res.get('schema')!r})")
     title = "How " + json.dumps(res["query"]["focus"]) + " changed"
     page = (TEMPLATE.replace("__RESULT_B64__", base64.b64encode(data).decode("ascii")).replace("__TITLE__", html.escape(title))
-            .replace("__MAXP__", str(max(1, a.max_panels))))
+            .replace("__MAXP__", str(max(1, a.max_panels)))
+            .replace("__ATLAS__", json.dumps("" if a.atlas in ("", "none") else a.atlas.rstrip("/") + "/").replace("</", "<\\/")))
     out = a.out or a.result.rsplit(".", 1)[0] + ".html"
     open(out, "w", encoding="utf-8").write(page)
     print(out)
@@ -56,7 +59,7 @@ main{padding:10px 18px}.limits{border:1px solid var(--rem);border-radius:6px;bac
 <p class="note">Green = relation added in that stage, amber = re-qualified (its note, section or preservation changed), dashed red = removed; ring = card created in that stage; grey card = outside the focus. <a id="dl" download="changes-result.json">The result this page shows (unchanged JSON)</a></p></main>
 <script id="result-b64" type="text/plain">__RESULT_B64__</script>
 <script>
-const BYTES=Uint8Array.from(atob(document.getElementById("result-b64").textContent.trim()),c=>c.charCodeAt(0)),RAW=new TextDecoder("utf-8").decode(BYTES),R=JSON.parse(RAW),MAXP=__MAXP__;
+const BYTES=Uint8Array.from(atob(document.getElementById("result-b64").textContent.trim()),c=>c.charCodeAt(0)),RAW=new TextDecoder("utf-8").decode(BYTES),R=JSON.parse(RAW),MAXP=__MAXP__,ATLAS=__ATLAS__;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),short=(t,n)=>t&&t.length>n?t.slice(0,n-1)+"…":(t||"");
 document.getElementById("dl").href=URL.createObjectURL(new Blob([BYTES],{type:"application/json"}));
 const T=id=>(R.cards[id]||{}).title||(R.start.cards[id]||{}).title||id;
@@ -93,7 +96,7 @@ document.getElementById("panels").innerHTML=snaps.map((s,n)=>{let g=`<svg viewBo
  [...s.removed.values()].forEach(a=>{const p=pos(a.source),q=pos(a.target);g+=`<line class="e rem" x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"><title>removed: ${esc(a.verb)}</title></line>`});
  s.cards.forEach(id=>{const [x,y]=pos(id);const lab=s.created.has(id)||n===0&&inFocus(id);g+=`<g class="n">${s.created.has(id)?`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="var(--add)" stroke-width="1.6"/>`:""}<circle cx="${x}" cy="${y}" r="5" fill="${inFocus(id)?"var(--f)":"var(--o)"}"><title>${esc(T(id))}</title></circle>${lab?`<text x="${x}" y="${y+16}" text-anchor="middle">${esc(short(T(id),26))}</text>`:""}</g>`});
  g+="</svg>";const un=s.events.filter(e=>!e.attributed).length;
- const evs=s.events.map(e=>`<div class="ev ${e.attributed?"":"un"}"><span class="tag">${esc(e.event)}</span>${e.record?esc(short(T(e.record),60)):`${esc(short(T(e.source),34))} <b>${esc(e.verb)}</b> → ${esc(short(T(e.target),34))}`}${e.event==="relation qualified"?` <span class="note">${esc(JSON.stringify(e.before))} → ${esc(JSON.stringify(e.after))}</span>`:""}${e.changes?` <span class="note">${esc(Object.keys(e.changes).join(", "))}</span>`:""}<div class="note">${esc(e.at)} · ${e.attributed?esc((e.commission||"informal")+(e.participant?" · "+e.participant:"")+" · "+e.op):"<b>unattributed</b>: "+esc(e.subject||"")} · <code>${esc(e.commit.slice(0,10))}</code></div></div>`).join("");
+ const evs=s.events.map(e=>`<div class="ev ${e.attributed?"":"un"}"><span class="tag">${esc(e.event)}</span>${e.record?esc(short(T(e.record),60)):`${esc(short(T(e.source),34))} <b>${esc(e.verb)}</b> → ${esc(short(T(e.target),34))}`}${e.event==="relation qualified"?` <span class="note">${esc(JSON.stringify(e.before))} → ${esc(JSON.stringify(e.after))}</span>`:""}${e.changes?` <span class="note">${esc(Object.keys(e.changes).join(", "))}</span>`:""}<div class="note">${esc(e.at)} · ${e.attributed?esc((e.commission||"informal")+(e.participant?" · "+e.participant:"")+" · "+e.op):"<b>unattributed</b>: "+esc(e.subject||"")} · <code>${esc(e.commit.slice(0,10))}</code>${ATLAS?` · <a target="_blank" rel="noopener" href="${esc(ATLAS+"e/"+e.commit+"/#card="+encodeURIComponent(e.record||e.source||""))}">atlas at this commit</a>`:""}</div></div>`).join("");
  return `<div class="p"><h4>${n===0?"Start":"After "+esc(s.label)}</h4><div class="s">${n===0?"the focus at "+esc((s.when||"").slice(0,12)):esc(s.when)} · ${s.cards.size} cards · ${s.arcs.size} links${n?` · +${s.added.size} −${s.removed.size} ~${s.qual.size}`:""}${un?` · ${un} unattributed`:""}</div>${g}${n?`<details><summary>${s.events.length} recorded events</summary>${evs}</details>`:""}</div>`}).join("");
 </script></body></html>
 """
