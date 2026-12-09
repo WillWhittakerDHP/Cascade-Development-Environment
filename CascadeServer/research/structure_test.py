@@ -185,6 +185,16 @@ write({**{k: v for k, v in {}.items()}, "iso": {"title": "Preservation of direct
 d2 = m.discover({"name": "unlinked", "id": "iso"})["entries"][0]
 ok(any(e["event"] == "relation added" and e["target"] == "coarse" for e in d2["subsequent_links"]), "a link gained after creation is shown",
    d2["subsequent_links"])
+# replay: a single-card dossier read at commit A stays A's after later commits (Owner's reproduction, 9 Dec 2026)
+write({"ra": {"title": "Card a"}, "rb": {"title": "Card b"}})
+first = m.discover({"name": "unlinked", "id": "ra"})
+q = dict(first["query"])
+write({"ra": {"title": "Card a", "relations": [rel("supports", "rb")]}, "rb": {"title": "Card b"}})
+again = m.discover(dict(q, name="unlinked"))
+ok(json.dumps(again, sort_keys=True) == json.dumps(first, sort_keys=True),
+   "the returned query replays a single-card dossier exactly after a later commit adds a link",
+   again["entries"][0].get("subsequent_links"))
+ok(not again["entries"][0]["subsequent_links"], "a dossier's history stops at its own memory commit")
 write({"acct": {"title": "An account", "body": "Claim.\n\n## Closure\n\nText.\n\n## Zoom\n\nMore."},
        "r1": {"relations": [rel("refines", "acct", part="Closure", note="sharper closure")]},
        "r2": {"relations": [rel("refines", "acct", part="Nowhere")]},
@@ -195,6 +205,17 @@ ok(e.get("account") == "acct" and len(e["refiners"]) == 3, "outrun lists an acco
 ok(e.get("by_section", {}).get("Closure") == ["r1"] and any(r["part"] == "Nowhere" and r["section_found"] is False for r in e["refiners"]),
    "refiners are grouped by section, and a missing section is flagged", e.get("by_section"))
 ok(m.discover({"name": "outrun", "min_refiners": 4})["entries"] == [], "min_refiners bounds the list")
+oq = dict(o["query"])
+import time as _time; _time.sleep(1.1)
+d_ = m.REPO / m.RECS
+(d_ / "r1.md").unlink(); m.git("add", "-A"); m.git("commit", "-q", "-m", "delete r1")
+_time.sleep(1.1)
+(d_ / "r1.md").write_text(m.render({"id": "r1", "kind": "finding", "grade": "argued", "version": "1.0.1", "origin": "test",
+                                     "relations": [{"refines": "acct", "part": "Closure", "note": "sharper closure"}]}, "# r1\n\nA claim.\n"))
+m.git("add", "-A"); m.git("commit", "-q", "-m", "re-create r1")
+m._READ.clear()                     # as after a service restart: no cached creation dates
+ok(json.dumps(m.discover(dict(oq, name="outrun")), sort_keys=True) == json.dumps(o, sort_keys=True),
+   "outrun replays exactly after a refiner is deleted and re-created later")
 md = m._discover_view({"name": "outrun"})["markdown"]
 ok("refines § Closure" in md and "no such section now" in md, "the view's Markdown reads the same evidence")
 

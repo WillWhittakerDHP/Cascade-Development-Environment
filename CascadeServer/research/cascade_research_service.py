@@ -707,17 +707,20 @@ def heads(rid, recs, _seen=None):
     return out or [(rid, [])]
 
 
-def _created(recs):
-    """When each record was created and last revised in place (Git; cached by HEAD)."""
-    if _READ.get("created_key") == _READ.get("key") and "created" in _READ:
+def _created(recs, at=None):
+    """When each record was created (Git, up to memory commit `at`, default HEAD; cached per commit). Log order is
+    newest first, so a record deleted and re-created keeps its latest creation at or before `at`."""
+    key = at or ("HEAD", _READ.get("key"))
+    if _READ.get("created_key") == key and "created" in _READ:
         return _READ["created"]
     out, cur = {}, None
-    for line in git("log", "--diff-filter=A", "--name-only", "--format=@%aI", "--", RECS, check=False).stdout.splitlines():
+    for line in git("log", "--diff-filter=A", "--name-only", "--format=@%aI", at or "HEAD", "--", RECS,
+                    check=False).stdout.splitlines():
         if line.startswith("@"):
             cur = line[1:]
         elif line.endswith(".md") and cur:
             out.setdefault(Path(line).stem, cur)
-    _READ["created_key"], _READ["created"] = _READ.get("key"), out
+    _READ["created_key"], _READ["created"] = key, out
     return out
 
 
@@ -3749,7 +3752,7 @@ def _text_leads(rid, recs, g, n=8):
     return [{"card": r, "score": round(sc, 2)} for sc, r in rows]
 
 
-def _dossier(rid, recs, g, full):
+def _dossier(rid, recs, g, full, at):
     fm, body = recs[rid]["fm"], recs[rid]["body"]
     d = {"card": rid, "degree": {v: len(g["nb"][v][rid]) for v in STRUCT_VIEWS},
          "origin": str(fm.get("origin", "")), "author": str(fm.get("author", "")),
@@ -3757,7 +3760,7 @@ def _dossier(rid, recs, g, full):
          **({"text_leads": _text_leads(rid, recs, g, 8)} if full else
             {"dossier": f'research_view(name="unlinked", id="{rid}") adds text leads and links gained or lost'})}
     if full:
-        ch = changes({"focus": rid})
+        ch = changes({"focus": rid, "until": at})        # history up to the dossier's own memory commit, never past it
         born = next((e["commit"] for e in ch["events"] if e["event"] == "created" and e.get("record") == rid), None)
         d["subsequent_links"] = [e for e in ch["events"] if e["event"].startswith("relation") and e["commit"] != born
                                  and rid in (e.get("source"), e.get("target"))]
@@ -3804,10 +3807,10 @@ def discover(b, recs=None):
         raise Bad(f"id: {one!r} is not a current card at this memory commit")
     if name == "unlinked":
         ids = [one] if one else sorted(r for r in g["cur"] if not g["nb"]["all"][r])
-        entries = [_dossier(r, recs, g, full=bool(one)) for r in ids]
+        entries = [_dossier(r, recs, g, full=bool(one), at=at) for r in ids]
         counts = {"unlinked": sum(1 for r in g["cur"] if not g["nb"]["all"][r]), "current": len(g["cur"])}
     elif name == "outrun":
-        created = _created(recs)
+        created = _created(recs, at)
         mn = b.get("min_refiners", 2)
         if not isinstance(mn, int) or isinstance(mn, bool) or not 1 <= mn <= 50:
             raise Bad("min_refiners: an integer from 1 to 50")
