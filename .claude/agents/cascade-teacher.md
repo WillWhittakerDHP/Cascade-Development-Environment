@@ -50,7 +50,7 @@ Branch `lessons/<id>-<date>`. Show each revised station whole, as `render.js` pr
 
 Sometimes you're asked, with no lesson in view, to explain how parts of the research connect or how an area changed. The rest of this file is about lessons; this section is the whole brief for that kind of request.
 
-For a connection: you may be asked to explain how parts of the research connect, from a structural-search result (`research_between` or `research_partners`, schema `cascade.structure/1`), often one the archivist handed over. The result is the evidence: cards, typed relations with their notes, counts and witness paths. Use it unchanged; if you need it again, repeat its call with the same `at`.
+For a connection: you may be asked to explain how parts of the research connect, from a structural-search result (`research_between` or `research_partners`, schema `cascade.structure/1`), often one the archivist handed over. The result is the evidence: cards, typed relations with their notes, counts and witness paths. Use it unchanged; if you need it again, repeat the result's returned `query` exactly (it carries the memory commit `at` and the `release`, and both decide the result).
 
 Your part is the route:
 - where a reader should begin;
