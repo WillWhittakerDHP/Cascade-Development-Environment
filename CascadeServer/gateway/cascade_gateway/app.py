@@ -7,7 +7,7 @@ research (workspaces, Lean, Lab, Beam, publishing), bank (case-bank draws), admi
 """
 from __future__ import annotations
 
-import asyncio, contextlib, contextvars, json, os, re, uuid
+import asyncio, contextlib, contextvars, inspect as pyinspect, json, os, re, time, uuid
 from typing import Any
 
 from starlette.applications import Starlette
@@ -21,6 +21,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 
 from . import atlas as AT, checks, core as C, inspect as I, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
+from . import usage as U
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -46,7 +47,7 @@ def tool_scope(name: str) -> str:
     for prefix, scope in (("release_publish", "release"), ("bank_", "bank"), ("retrieve_draw", "bank"), ("inspect_sampling", "bank"),
                           ("research_", "memory"), ("commission_", "memory"), ("participant_", "memory"),
                           ("handoff_", "memory"), ("return_", "memory"), ("library_", "library"), ("lesson_", "lessons"), ("ops_", "ops"),
-                          ("source_", "source"), ("fetch", "inspect"), ("lab_status", "any"), ("atlas_info", "any"),
+                          ("source_", "source"), ("fetch", "inspect"), ("lab_status", "any"), ("lab_usage", "any"), ("atlas_info", "any"),
                           ("atlas_accept", "lean"),
                           ("lab", "experiment"), ("python_script", "experiment"), ("experiment_", "experiment"),
                           ("job_cancel", "lean"), ("search", "inspect"), ("inspect_definition", "inspect"),
@@ -486,7 +487,27 @@ async def op_bank_casebook(action: str, casebook: str, commission: str | None = 
 
 # ============================================================ MCP
 
-mcp = MCPServer("cascade-lab", instructions=(
+class RecordedMCP(MCPServer):
+    """MCPServer that records every tool call (usage.py) where it enters: one place for every tool."""
+
+    async def call_tool(self, name, arguments, context=None):
+        t0, outcome, err = time.time(), "ok", None
+        try:
+            res = await super().call_tool(name, arguments, context)
+            if getattr(res, "is_error", False):
+                outcome = "error"
+            return res
+        except asyncio.CancelledError:
+            outcome = "cancelled"
+            raise
+        except Exception as e:  # noqa: BLE001 — recorded, then raised unchanged
+            outcome, err = "error", str(e)
+            raise
+        finally:
+            U.record("mcp", name, arguments, PRINCIPAL.get(), outcome, err, time.time() - t0)
+
+
+mcp = RecordedMCP("cascade-lab", instructions=(
     "Cascade's persistent mathematical laboratory. Start with lab_status, then workspace_create (or "
     "workspace_list to resume). Edit with file_write, elaborate with lean_check, interact with Lean through "
     "beam (Lean Beam operations; list them with beam_tools); search and read mathematics with search_theorems, "
@@ -505,7 +526,9 @@ mcp = MCPServer("cascade-lab", instructions=(
     "bearing on a concept), research_search, research_get, research_history, research_between (how two subjects connect), research_partners "
     "(unlinked cards beside one) and research_changes (how an area changed, commit by commit); contribute with research_record, "
     "research_relate, research_maintain, research_review, research_settle; research_schema gives the rules. Every result carries its "
-    "Cascade version and whether it has been checked under the active release. Recording ideas and exploring need no "
+    "Cascade version and whether it has been checked under the active release. Every call is recorded (lab_usage shows "
+    "what the Lab is used for); inside a commission, pass commission and participant_id on reads as well as writes, so the "
+    "use is attributed. Recording ideas and exploring need no "
     "commission; bank evidence, reviews, conclusions and publishing belong to one (each tool says which)."),
     version="1.0.0")
 
@@ -517,6 +540,18 @@ def lab_status(my_tools: list[str] | None = None) -> dict:
     so pass `my_tools` (the Cascade tool names your client lists) to learn whether your copy is current and which
     tools you are missing; the result says how to refresh."""
     return op_status(my_tools)
+
+
+@mcp.tool(annotations=RO)
+def lab_usage(days: int = 7, since: str | None = None, until: str | None = None) -> dict:
+    """What the Lab has been used for: every tool call through the gateway (recorded since CE-15) by tool,
+    commission, participant (when the call supplied one; otherwise counted as unattributed), connection and class
+    (research, engineering, test), with recent failures; Lab and Python jobs by instrument back to the start of the
+    job log (commissions and workspace creators taken from the workspace's own record); and the advertised Lab
+    instruments with no run in the period, overall and in research. since/until: ISO times (UTC); default the last
+    `days` days."""
+    me()
+    return U.report(since=since, until=until, days=days)
 
 
 @mcp.tool()
@@ -551,7 +586,7 @@ async def workspace_retire(workspace: str, commission: str | None = None, partic
 
 
 @mcp.tool(annotations=RO)
-def file_read(workspace: str, path: str) -> str:
+def file_read(workspace: str, path: str, commission: str | None = None, participant_id: str | None = None) -> str:
     """Read a text file from the workspace checkout (path relative to the repository root)."""
     C.require(me(), "lean"); return C.read_file(workspace, path)
 
@@ -571,14 +606,14 @@ async def file_edit(workspace: str, path: str, edits: list[dict], commission: st
 
 
 @mcp.tool(annotations=RO)
-def file_list(workspace: str, path: str = "") -> list:
+def file_list(workspace: str, path: str = "", commission: str | None = None, participant_id: str | None = None) -> list:
     """List a directory of the workspace checkout."""
     C.require(me(), "lean"); return C.list_dir(workspace, path)
 
 
 @mcp.tool()
 async def lean_check(workspace: str, files: list[str], connected: bool = False,
-                     poll: bool | None = None, check_id: str | None = None) -> dict:
+                     poll: bool | None = None, check_id: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Freshly elaborate research Lean files (and their local imports) against the workspace's foundation, with the
     research admission audit (no sorryAx). connected=true also checks every workspace module importing them.
     Returns per-module diagnostics, axioms and timings. If the workspace's build is no longer the ordinary one, the
@@ -591,7 +626,7 @@ async def lean_check(workspace: str, files: list[str], connected: bool = False,
 
 
 @mcp.tool()
-async def lean_verify(workspace: str, files: list[str], paranoid: bool = False) -> dict:
+async def lean_verify(workspace: str, files: list[str], paranoid: bool = False, commission: str | None = None, participant_id: str | None = None) -> dict:
     """lean_check plus a kernel replay, leaving a receipt: freshly elaborate the research files (and their local
     imports) with the admission audit, then replay every compiled module's declarations through Lean's kernel with
     `leanchecker` (paranoid=true adds `leanchecker-paranoid`), independently of the elaborator, which catches a
@@ -602,13 +637,13 @@ async def lean_verify(workspace: str, files: list[str], paranoid: bool = False) 
 
 
 @mcp.tool()
-async def lean_snippet(workspace: str, code: str) -> dict:
+async def lean_snippet(workspace: str, code: str, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Elaborate a scratch Lean module (may `import Cascade.…`, Mathlib, …); nothing is saved."""
     return await op_lean_snippet(workspace, code)
 
 
 @mcp.tool()
-async def beam(workspace: str, tool: str, arguments: dict | None = None) -> dict:
+async def beam(workspace: str, tool: str, arguments: dict | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Call a Lean Beam operation (lean_sync, lean_goals, lean_run_at, lean_hover, lean_workspace_symbols, …) in
     the workspace's warm Lean session. Paths are relative to the workspace's foundation project; research files are
     under W/ (the workspace checkout). The `workspace` argument of Beam itself is supplied by the gateway."""
@@ -622,7 +657,7 @@ async def beam_tools(workspace: str) -> dict:
 
 
 @mcp.tool(annotations=RO)
-def search_theorems(query: str, build: str | None = None, limit: int = 20, match: str = "name") -> dict:
+def search_theorems(query: str, build: str | None = None, limit: int = 20, match: str = "name", commission: str | None = None, participant_id: str | None = None) -> dict:
     """Search declarations in a Cascade build (default: the active release's ordinary build). match="name" (default):
     exact, prefix and substring matches on fully qualified names, Cascade and all of Mathlib. match="statement" or
     "docstring": every query word in a Cascade declaration's statement or docstring (e.g. "Icc count"), from the
@@ -632,19 +667,19 @@ def search_theorems(query: str, build: str | None = None, limit: int = 20, match
 
 
 @mcp.tool()
-async def lab(workspace: str, args: list[str], timeout: int = 1800) -> dict:
+async def lab(workspace: str, args: list[str], timeout: int = 1800, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Run a CascadeLab instrument from the workspace checkout (e.g. ["capabilities"], ["selftest"]), sandboxed."""
     return await op_lab(workspace, args, timeout)
 
 
 @mcp.tool()
-async def python_script(workspace: str, script: str, args: list[str] | None = None, timeout: int = 1800) -> dict:
+async def python_script(workspace: str, script: str, args: list[str] | None = None, timeout: int = 1800, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Run a Python experiment script that lives in the workspace (sandboxed: no network, workspace-only)."""
     return await op_python(workspace, script, args, timeout)
 
 
 @mcp.tool()
-async def lake(workspace: str, args: list[str], timeout: int = 3600) -> dict:
+async def lake(workspace: str, args: list[str], timeout: int = 3600, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Run Lake in the workspace's own copy-on-write foundation project (build, env, query, lean, check-build, check).
     `check` (release workspaces only) is Lake's standard native check of the project (build, export, replay through
     Lean's kernel, and the axiom audit), inside Lake's own sandbox nested in the job's; no options. Tens of minutes.
@@ -752,7 +787,7 @@ async def bank_retire(case_id: str, reason: str, commission: str, participant_id
 
 
 @mcp.tool(annotations=RO)
-async def bank_exposure(ids: list[str] | None = None) -> dict:
+async def bank_exposure(ids: list[str] | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Known exposure for case IDs or families (openings, draws, outside uses, flags, retirement, corrections) and
     the ledger's unresolved history; with no ids, a whole-bank summary. Missing history is not evidence of 'unseen'.
     Exposure kinds: `reference` (opened or found for reference, 1.1.0 openings included: excluded only from
@@ -771,7 +806,7 @@ async def bank_status() -> dict:
 
 
 @mcp.tool(annotations=RO)
-async def bank_catalogue(document: str | None = None, start_line: int = 1) -> dict:
+async def bank_catalogue(document: str | None = None, start_line: int = 1, commission: str | None = None, participant_id: str | None = None) -> dict:
     """What the case bank holds: its casebooks (collections such as measurement and inquiry), each with a
     description of the situations it contains and why they are worth thinking with, its size and its spread across
     domains and scale; and the whole bank alongside. Reading the catalogue records nothing and spends nothing.
@@ -906,7 +941,7 @@ def get_active_foundation() -> dict:
 
 
 @mcp.tool(annotations=RO)
-async def inspect_definition(name: str, build: str | None = None, release: str | None = None) -> dict:
+async def inspect_definition(name: str, build: str | None = None, release: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Lean's own reading of a declaration (Cascade or Mathlib): kind, pretty-printed statement/type, docstring,
     axioms it depends on, direct references, its module and the exact source lines. Default: active release.
     Use inspect_experimental for a declaration in a Git or archive source. With research access, `research` names
@@ -919,7 +954,7 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
 
 
 @mcp.tool(annotations=RO)
-async def inspect_experimental(workspace: str, source: str, path: str, name: str, expected_build: str | None = None) -> dict:
+async def inspect_experimental(workspace: str, source: str, path: str, name: str, expected_build: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Compile a pinned commission or recovery Lean file (exp:<full commit>) or an approved archive member
     (archive:sha256:<digest>) in a research workspace. expected_build guards the original build pin.
     Use the workspace foundation matching the historical investigation. Returns the named declaration's type,
@@ -941,7 +976,7 @@ async def inspect_experimental(workspace: str, source: str, path: str, name: str
 @mcp.tool(annotations=RO)
 async def trace_dependencies(name: str, direction: str = "uses", build: str | None = None,
                              release: str | None = None, limit: int = 200, transitive: bool = False,
-                             method: str = "auto") -> dict:
+                             method: str = "auto", commission: str | None = None, participant_id: str | None = None) -> dict:
     """Compiled dependencies of a declaration. "uses": what its statement and value refer to (theorem proofs,
     definition bodies and opaque values; references inside Lean's generated auxiliaries are attributed to it, with
     `via`); "used_by": which declarations of Cascade's own modules refer to it. transitive=true follows the chain
@@ -968,14 +1003,14 @@ async def trace_dependencies(name: str, direction: str = "uses", build: str | No
 
 
 @mcp.tool(annotations=RO)
-def find_related_mathlib_results(query: str, limit: int = 20) -> dict:
+def find_related_mathlib_results(query: str, limit: int = 20, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Search Mathlib (as pinned by the active build) by declaration name fragment, e.g. "Finset.card_le"."""
     C.require(me(), "inspect")
     return I.search_theorems(query, limit=limit, package="mathlib")
 
 
 @mcp.tool(annotations=RO)
-def compare_versions(module_or_path: str, sources: list[str] | None = None) -> dict:
+def compare_versions(module_or_path: str, sources: list[str] | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Compare one module (e.g. "Cascade.Reference") or file across registered source identities (historical N,
     N-r2 = release 1.0.0, …): digests and unified diffs against the active release."""
     C.require(me(), "inspect")
@@ -983,7 +1018,7 @@ def compare_versions(module_or_path: str, sources: list[str] | None = None) -> d
 
 
 @mcp.tool(annotations=RO)
-def source_list(path: str = "", release: str | None = None, source: str | None = None) -> dict:
+def source_list(path: str = "", release: str | None = None, source: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """List release files, approved archive members, or commission and recovery files at source='exp:<full commit>'.
     For Git, path is a file or directory such as COMMISSIONS/B3-A08/organized; count gives the total."""
     C.require(me(), "source")
@@ -992,7 +1027,7 @@ def source_list(path: str = "", release: str | None = None, source: str | None =
 
 @mcp.tool(annotations=RO)
 def source_read(path: str, release: str | None = None, source: str | None = None,
-                declaration: str | None = None, start_line: int | None = None, end_line: int | None = None) -> dict:
+                declaration: str | None = None, start_line: int | None = None, end_line: int | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Read a pinned release file, or a commission file or earlier-register record (RESEARCH/records/,
     RESEARCH/gen9-recovery/records/) at source="exp:<commit>" (full, or an abbreviation naming one commit) in the
     development mirror.
@@ -1021,7 +1056,7 @@ async def fetch(id: str) -> dict:
 # ---------------------------------------------------------------- Lean conveniences
 
 @mcp.tool()
-async def evaluate_expression(workspace: str, expression: str, imports: list[str] | None = None) -> dict:
+async def evaluate_expression(workspace: str, expression: str, imports: list[str] | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Evaluate a Lean expression with #eval (sandboxed) against the workspace's foundation, e.g.
     expression "List.range 5", imports ["Cascade.Reference"]."""
     C.require(me(), "lean")
@@ -1036,7 +1071,7 @@ async def evaluate_expression(workspace: str, expression: str, imports: list[str
 
 
 @mcp.tool()
-async def inspect_proof_goals(workspace: str, path: str, line: int, character: int = 0) -> dict:
+async def inspect_proof_goals(workspace: str, path: str, line: int, character: int = 0, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Proof state at a position of a workspace Lean file (0-based line/character), via Lean Beam: syncs the file,
     then reads the goals before that position."""
     C.require(me(), "lean")
@@ -1051,7 +1086,7 @@ async def inspect_proof_goals(workspace: str, path: str, line: int, character: i
 
 
 @mcp.tool()
-async def experiment_with_histories(workspace: str, args: list[str] | None = None) -> dict:
+async def experiment_with_histories(workspace: str, args: list[str] | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """CascadeLab's finite history instrument (update systems: word enumeration vs pair exploration vs descent),
     e.g. args ["--system", "…", "--seed", "3"]. Source-independent; sandboxed."""
     return await op_lab(workspace, ["history", *(args or [])])
@@ -1060,14 +1095,14 @@ async def experiment_with_histories(workspace: str, args: list[str] | None = Non
 # ---------------------------------------------------------------- case bank: earlier draws
 
 @mcp.tool(annotations=RO)
-async def retrieve_draw(request_id: str) -> dict:
+async def retrieve_draw(request_id: str, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Retrieve exactly what an earlier draw returned (reader packet and provenance) by its request id; nothing is
     drawn and no new exposure is recorded (the packet's readers were recorded when it was first opened)."""
     return await bank_call("/retrieve", {"request_id": request_id, "principal": me().name})
 
 
 @mcp.tool(annotations=RO)
-async def inspect_sampling_provenance(batch_or_request_id: str) -> dict:
+async def inspect_sampling_provenance(batch_or_request_id: str, commission: str | None = None, participant_id: str | None = None) -> dict:
     """The ledger's record of one draw: preregistration, selection rule and strategy, selected families, opening,
     reader packets and closing, with digests and the ledger head (no narratives). For a sealed draw, also the seal,
     answers, unsealings and amendments, and `sealed_order`: whether the answers precede the unsealing."""
@@ -1078,7 +1113,7 @@ async def inspect_sampling_provenance(batch_or_request_id: str) -> dict:
 
 @mcp.tool(annotations=RO)
 async def research_on(concept: str, depth: str = "orient", limit: int | None = None, offset: int = 0,
-                      budget: int | None = None, store: str | None = None) -> dict:
+                      budget: int | None = None, store: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """What the research memory holds on a concept or phrase (e.g. "bearer", "local global", "role"), ranked by
     relevance. depth="orient" (default): one line per record (id, kind, title, the claim's first sentence, flags),
     grouped by kind, with how many matched, how many are shown and how to continue. depth="dossier": the top
@@ -1093,7 +1128,7 @@ async def research_on(concept: str, depth: str = "orient", limit: int | None = N
 async def research_search(query: str = "", kind: str | None = None,
                           state: str | None = None, concept: str | None = None,
                           grade: str | None = None, limit: int = 20, source_commission: str | None = None,
-                          origin_commission: str | None = None, decl: str | None = None, store: str | None = None) -> dict:
+                          origin_commission: str | None = None, decl: str | None = None, store: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Search research memory by text and filters. origin_commission limits to records created under that commission
     (read from the creating commit's trailer in Git; cards carry no provenance); source_commission also matches a
     commission the record's text cites. A bare commission ID query searches both. These are source associations,
@@ -1110,7 +1145,7 @@ async def research_search(query: str = "", kind: str | None = None,
 
 
 @mcp.tool(annotations=RO)
-async def research_log(commission: str, since: str | None = None) -> dict:
+async def research_log(commission: str, since: str | None = None, participant_id: str | None = None) -> dict:
     """Every write the research memory committed under a commission, oldest first, read from the commit trailers:
     records created, relations, maintenance, reviews, settlements, handoff versions, returns and participants, with
     who (participant) made each. Also names participants who wrote but filed no return. Writes made informally (no
@@ -1119,7 +1154,7 @@ async def research_log(commission: str, since: str | None = None) -> dict:
 
 
 @mcp.tool(annotations=RO)
-async def research_grounds(id: str, store: str | None = None) -> dict:
+async def research_grounds(id: str, store: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """A record's original grounds (its depends_on), its current grounds (resolved
     through carry-overs), whether warrant continues through every step, whether it is retired (and its current
     heads), and whether it is exposed (the nearest reason its grounds need reconsideration, and how far away).
@@ -1144,7 +1179,7 @@ async def research_revise(id: str, reason: str, commission: str, participant_id:
 
 
 @mcp.tool(annotations=RO)
-async def research_get(id: str, section: str | None = None, store: str | None = None) -> dict:
+async def research_get(id: str, section: str | None = None, store: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """One research record in full: frontmatter, body, inbound relations and version flag. id is the card's key;
     a former dated id reads the card it became, and says so (resolved_from). Long accounts:
     section="toc" lists the record's sections and sizes; section="<heading>" returns that section only ("claim" is
@@ -1155,7 +1190,7 @@ async def research_get(id: str, section: str | None = None, store: str | None = 
 
 
 @mcp.tool(annotations=RO)
-async def research_history(id: str, depth: int = 2, store: str | None = None) -> dict:
+async def research_history(id: str, depth: int = 2, store: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """The intellectual history around a record: what it relates to and what relates to it, both directions, to
     the given depth (1-4), in the order the cards were made. A former dated id reads the card it became."""
     return await R.call(me(), "/history", {"id": id, "depth": depth, "store": store})
@@ -1164,7 +1199,7 @@ async def research_history(id: str, depth: int = 2, store: str | None = None) ->
 @mcp.tool(annotations=RO)
 async def research_between(a: str | list[str], b: str | list[str], max_len: int = 3, direct: int = 30,
                            paths: int = 12, middles: int = 12, at: str | None = None,
-                           release: str | None = None, store: str | None = None) -> dict:
+                           release: str | None = None, store: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """How one subject connects to another in research memory: direct links, the cards adjacent to both (middles,
     most specific first), witness paths of at most max_len steps (1-3) with each step's relation, the interior card
     most paths pass through and what remains without it — computed twice, over every relation ("all") and without
@@ -1182,7 +1217,7 @@ async def research_between(a: str | list[str], b: str | list[str], max_len: int 
 
 @mcp.tool(annotations=RO)
 async def research_partners(seed: str | list[str], partners: int = 10, min_shared: int = 2,
-                            at: str | None = None, release: str | None = None, store: str | None = None) -> dict:
+                            at: str | None = None, release: str | None = None, store: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Which unlinked cards keep turning up beside a subject (usually one card), and through which neighbours: each
     partner has no relation to the seed and shares at least min_shared neighbours with it, scored so that specific
     neighbours count more than hubs. Each shared card is shown with its relations to both sides and its shape
@@ -1197,7 +1232,7 @@ async def research_partners(seed: str | list[str], partners: int = 10, min_share
 
 @mcp.tool(annotations=RO)
 async def research_changes(focus: str | list[str], since: str | None = None, until: str | None = None,
-                           neighbours: str | None = None, store: str | None = None) -> dict:
+                           neighbours: str | None = None, store: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """How an area of research memory changed, as recorded events read from the memory's Git history: each
     changed record is compared before and after its commit, so records created, revised (title, claim, grade,
     state) and deleted, and relations added, removed or re-qualified (note, part, preserves…) are events with their
@@ -1214,7 +1249,7 @@ async def research_changes(focus: str | list[str], since: str | None = None, unt
 @mcp.tool(annotations=RO)
 async def research_view(name: str,
                         concept: str | None = None, id: str | None = None, min_refiners: int = 2,
-                        at: str | None = None, release: str | None = None, store: str | None = None) -> dict:
+                        at: str | None = None, release: str | None = None, store: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """A generated view as Markdown: register, findings, opportunities, objections,
     cross-version, settlement-candidates, concept (needs concept), history (needs id),
     preservation (commissions with preservation outstanding), exposed (current records whose grounds need
@@ -1251,7 +1286,7 @@ async def research_status() -> dict:
 
 
 @mcp.tool(annotations=RO)
-async def research_validate(since: str | None = None) -> dict:
+async def research_validate(since: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Validate the complete record set. With since (a commit), also report changes to preserved content since
     then: `changed_outside_rules` lists those no service operation made (hand edits to claims, grades, versions,
     deletions, removed relations); `changed_by_service` lists revisions (research_revise) and deletions
@@ -1645,7 +1680,8 @@ document_commissions(mcp)
 # ============================================================ REST (CLI) and auth
 
 REST = {
-    "status": (op_status, False), "ws_create": (op_ws_create, True), "ws_list": (lambda: (me(), C.list_ws())[1], False),
+    "status": (op_status, False), "lab_usage": (lambda days=7, since=None, until=None: (me(), U.report(since=since, until=until, days=days))[1], False),
+    "ws_create": (op_ws_create, True), "ws_list": (lambda: (me(), C.list_ws())[1], False),
     "workspace_list": (lambda **k: (me(), C.list_ws_page(**k))[1], False),
     "ws_retire": (op_ws_retire, True),
     "file_read": (lambda workspace, path: (C.require(me(), "lean"), {"content": C.read_file(workspace, path)})[1], False),
@@ -1688,6 +1724,7 @@ REST = {
     "research_rekey": (research_rekey, True),
     "research_record_batch": (research_record_batch, True), "research_settle": (research_settle, True), "research_review": (research_review, True),
 }
+ATTRIBUTION_ONLY = ("commission", "participant_id")
 REST.update(LIBRARY_REST)
 REST.update(LESSONS_REST)
 REST.update(ATLAS_REST)
@@ -1700,20 +1737,38 @@ async def rest(request: Request):
     if name not in REST:
         return JSONResponse({"ok": False, "error": "unknown operation"}, 404)
     fn, is_async = REST[name]
+    t0, outcome, err, args = time.time(), "ok", None, {}
     try:
         args = await request.json() if request.method == "POST" else {}
         if not isinstance(args, dict):
             raise C.GatewayError("body must be a JSON object")
-        res = fn(**args)
+        call = dict(args)
+        try:                                   # attribution fields are recorded; an operation that has no use for them
+            params = pyinspect.signature(fn).parameters        # doesn't receive them
+            if not any(p.kind == p.VAR_KEYWORD for p in params.values()):
+                for k in ATTRIBUTION_ONLY:
+                    if k not in params:
+                        call.pop(k, None)
+        except (TypeError, ValueError):
+            pass
+        res = fn(**call)
         if is_async or hasattr(res, "__await__"):
             res = await res
         return JSONResponse({"ok": True, "result": res})
     except TypeError as e:
+        outcome, err = "error", f"bad arguments: {e}"
         return JSONResponse({"ok": False, "error": f"bad arguments: {e}"}, 400)
     except C.GatewayError as e:
+        outcome, err = "error", str(e)
         return JSONResponse({"ok": False, "error": str(e)}, e.status)
+    except asyncio.CancelledError:
+        outcome = "cancelled"
+        raise
     except Exception as e:  # noqa: BLE001
+        outcome, err = "error", f"internal error: {type(e).__name__}"
         return JSONResponse({"ok": False, "error": f"internal error: {type(e).__name__}"}, 500)
+    finally:
+        U.record("rest", name, args, PRINCIPAL.get(), outcome, err, time.time() - t0)
 
 
 async def healthz(request: Request):
@@ -1753,7 +1808,7 @@ mcp_app = mcp.streamable_http_app(streamable_http_path="/mcp", stateless_http=Tr
 # ops-only (oauth.OPS_RESOURCE). Claude's per-tool permissions (Needs approval) then put each deploy in front of the
 # Owner, on any device; research connections never list these tools. ops_connect_code stays off it: minting
 # connection codes is not something to approve from a phone card.
-ops_mcp = MCPServer("cascade-ops", instructions=(
+ops_mcp = RecordedMCP("cascade-ops", instructions=(
     "Cascade server operations: ops_status and ops_deploy_log before anything else (other agents deploy too), "
     "ops_deploy for a commit merged to main (e2e follows), ops_e2e, ops_health, ops_reconcile, ops_backup_drill, "
     "ops_native_check. Research tools are on the Cascade Lab connector."), version="1.0.0")
