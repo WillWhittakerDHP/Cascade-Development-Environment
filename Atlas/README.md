@@ -4,8 +4,8 @@ Every current card in CascadeResearch on one map, at a private address:
 
 **https://cascadelab.dev/atlas/**
 
-Open it in a browser that has a lessons invitation with the `atlas` scope (the Owner grants it with the Lab tool
-`lesson_invite action=grant id=R-… scope=atlas`; the reader keeps their link).
+It is open: anyone can read it, with no invitation (Owner, 9 Dec 2026). Laying out an edition that hasn't been built
+yet is limited per address, which only matters to someone requesting many old commits at once.
 
 ## What is where
 
