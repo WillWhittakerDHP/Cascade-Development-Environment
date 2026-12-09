@@ -333,6 +333,49 @@ def cmd_observability(a):
     return 0 if agree else 1
 
 
+def cmd_sql(a):
+    """SQL experiments (CE-12): run · explore · replay · diff.  Exit 0 expectations met, 1 an expectation failed
+    (or a replay differs), 2 execution failed or an expected comparison was not performed, 3 exploration refused
+    (ceiling, uncontrolled), 4 invalid experiment."""
+    from .sql import core as S, explore as E
+    try:
+        if a.action == "run":
+            r = S.run_path(a.path, a.situation, a.keep)
+            code = r["exit"]
+            if a.out:
+                with open(a.out, "w", encoding="utf-8") as f:
+                    json.dump(r, f, indent=1, sort_keys=False)
+                    f.write("\n")
+                _p(dict(S.summary(r), result=a.out))
+            else:
+                _p(r)
+            return code
+        if a.action == "explore":
+            r = E.explore_path(a.path, a.max_len, a.sample, a.seed, a.allow_uncontrolled, a.ceiling)
+            if a.out:
+                with open(a.out, "w", encoding="utf-8") as f:
+                    json.dump(r, f, indent=1)
+                    f.write("\n")
+            _p(r if not a.out else {"label": r["label"], "domain": r["domain"],
+                                    "targets": {t: v["claim"] for t, v in r["targets"].items()}, "result": a.out})
+            return 0
+        if a.action == "replay":
+            r, code = S.replay(a.path, a.experiment)
+            _p(r)
+            return code
+        if a.action == "diff":
+            if not a.other:
+                _p({"error": "diff needs two result files"}); return 4
+            _p(S.diff(a.path, a.other))
+            return 0
+    except S.SpecError as e:
+        _p({"error": "invalid experiment", "why": str(e)}); return 4
+    except E.Refused as e:
+        _p({"error": "refused", "why": str(e)}); return 3
+    except (OSError, ValueError) as e:
+        _p({"error": "execution failed", "why": f"{type(e).__name__}: {e}"}); return 2
+
+
 def cmd_contract_review(a):
     """Contract review at a release move (1.7.0): snapshot · compare · clear.  See cascadelab/contracts.py."""
     from . import contracts as K, env, receipts
@@ -691,6 +734,14 @@ def main(argv=None):
     s.set_defaults(f=cmd_contract_review)
     s = sp.add_parser("observability", help="exact linear observability of x'=Ax, y=Cx (and target F): four routes, result-level warrant")
     s.add_argument("spec"); s.add_argument("--witness-bound", type=int); s.set_defaults(f=cmd_observability)
+    s = sp.add_parser("sql", help="SQL experiments: run EXP.json · explore EXP.json · replay RESULT.json · diff R1 R2 "
+                                  "(realizations of a finite situation in SQLite; raw observations; explicit comparisons)")
+    s.add_argument("action", choices=["run", "explore", "replay", "diff"]); s.add_argument("path"); s.add_argument("other", nargs="?")
+    s.add_argument("--out"); s.add_argument("--situation", help="run: replace the situation's relations from this JSON")
+    s.add_argument("--keep", help="run: write each realization's final database here"); s.add_argument("--experiment", help="replay: the experiment file, if moved")
+    s.add_argument("--max-len", type=int); s.add_argument("--sample", type=int); s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--allow-uncontrolled", action="store_true"); s.add_argument("--ceiling", type=int)
+    s.set_defaults(f=cmd_sql)
     s = sp.add_parser("history", help="update systems: word enumeration vs pair exploration vs descent")
     s.add_argument("--system"); s.add_argument("--seed", type=int, default=0); s.add_argument("--states", type=int, default=4)
     s.add_argument("--labels", type=int, default=2); s.add_argument("--keys", type=int, default=2); s.add_argument("--p-disabled", type=float, default=0.2)

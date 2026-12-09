@@ -84,53 +84,49 @@ ok(c == 200 and st["valid"] and st["records"] == 0, "fresh memory is valid and e
 ok((m.REPO / "Cascade/Basic.lean").exists(), "records live beside the mathematics (branched from main)")
 
 c, h = call(m, "/create", {**P, "request_id": rid(), "kind": "hypothesis", "title": "Bearers carry independent degrees of freedom",
-                            "claim": "Existence, identity, organization and state are independently attributed.",
-                            "origin": "conversation 2026-12-03", "books": ["I", "III"], "concepts": ["Bearer", "attribution"]})
+                            "claim": "Existence, identity, organization and state are independently attributed.", "concepts": ["Bearer", "attribution"]})
 ok(c == 200 and h["grade"] == "remarked" and h["id"].endswith("bearers-carry-independent-degrees-of-freedom"),
    "create: hypothesis, grade defaults to remarked, id from date + title", h)
 H = h["id"]
 ok(h.get("push", {}).get("pushed") is True, "create pushes to research-memory", h.get("push"))
 
-c, r = call(m, "/create", {**P, "request_id": rid(), "kind": "finding", "grade": "formal", "title": "x", "claim": "y",
-                            "origin": "o"})
+c, r = call(m, "/create", {**P, "request_id": rid(), "kind": "finding", "grade": "formal", "title": "x", "claim": "y"})
 ok(c == 400 and "formal requires lean" in r["error"], "formal without Lean refused", r)
-c, r = call(m, "/create", {**P, "request_id": rid(), "kind": "finding", "grade": "formal", "title": "x", "claim": "y",
-                            "origin": "o", "lean": [{"decl": "Cascade.t", "build": "1.0.0+lean4.35.0"}], "bridge": "reading"})
+c, r = call(m, "/create", {**P, "request_id": rid(), "kind": "finding", "grade": "formal", "title": "x", "claim": "y", "lean": [{"decl": "Cascade.t", "build": "1.0.0+lean4.35.0"}], "bridge": "reading"})
 ok(c == 400 and "bridge" in r["error"], "formal with a bridge refused (it is argued)", r)
-c, r = call(m, "/create", {**P, "request_id": rid(), "kind": "question", "grade": "argued", "title": "x", "claim": "y", "origin": "o"})
+c, r = call(m, "/create", {**P, "request_id": rid(), "kind": "question", "grade": "argued", "title": "x", "claim": "y"})
 ok(c == 400, "question carries no grade", r)
-c, r = call(m, "/create", {**P, "request_id": rid(), "kind": "note", "title": "x", "claim": "y", "origin": "o",
+c, r = call(m, "/create", {**P, "request_id": rid(), "kind": "note", "title": "x", "claim": "y",
                             "relations": [{"supports": "2099-01-01-nothing"}]})
 ok(c == 400 and "no such record" in r["error"], "relation to a missing record refused", r)
 ok(len(list((m.REPO / m.RECS).glob("*.md"))) == 1, "refused writes leave nothing behind")
 
 c, f = call(m, "/create", {**P, "request_id": rid(), "kind": "finding", "grade": "argued", "title": "Placement transport preserves answers",
-                            "claim": "Under organizational refinement, placement transport preserves certain answers.",
-                            "origin": "B3-A08 return", "books": ["II"], "concepts": ["placement"],
+                            "claim": "Under organizational refinement, placement transport preserves certain answers.", "concepts": ["placement"],
                             "lean": [{"decl": "Cascade.Organization.placement_transport", "build": "1.0.0+lean4.35.0"}],
                             "bridge": "the Lean construction models placement as a relation on blobs",
                             "relations": [{"supports": H, "note": "for organization"}]})
 ok(c == 200 and f["grade"] == "argued", "finding with Lean evidence and a bridge, graded argued", f)
 F = f["id"]
 c, q = call(m, "/create", {**P, "request_id": rid(), "kind": "question", "title": "Is state orthogonal to organization?",
-                            "claim": "Can state vary independently of organization?", "origin": "B3-A01",
-                            "books": ["III"], "concepts": ["state", "organization"], "relations": [{"motivates": H}]})
+                            "claim": "Can state vary independently of organization?", "concepts": ["state", "organization"], "relations": [{"motivates": H}]})
 Q = q["id"]
 c, o = call(m, "/create", {**P, "request_id": rid(), "kind": "opportunity", "title": "A richer mathematics of attribution",
-                            "claim": "Independent degrees of freedom may yield a richer attribution mathematics in Book I.",
-                            "origin": "ChatGPT review", "author": "ChatGPT", "books": ["I"], "concepts": ["attribution"],
+                            "claim": "Independent degrees of freedom may yield a richer attribution mathematics in Book I.", "concepts": ["attribution"],
                             "relations": [{"motivates": H}]})
 ok(c == 200 and o.get("grade") is None, "opportunity carries no grade", o)
 
 # idempotency
-body = {**P, "request_id": "req-idem-000001", "kind": "note", "title": "A remark about grain", "claim": "Grain matters.", "origin": "chat"}
+body = {**P, "request_id": "req-idem-000001", "kind": "note", "title": "A remark about grain", "claim": "Grain matters."}
 c1, a1 = call(m, "/create", body); c2, a2 = call(m, "/create", body)
 ok(c1 == 200 and a2.get("replayed") and a1["id"] == a2["id"], "repeating a request id replays, never duplicates")
 c3, a3 = call(m, "/create", {**body, "title": "Different"})
 ok(c3 == 409, "reusing a request id with other parameters refused", a3)
 
-bad = {**P, "request_id": "req-retry-000001", "kind": "note", "title": "t", "claim": "c", "origin": "o", "author": "x" * 200}
-c1, _ = call(m, "/create", bad); c2, r2 = call(m, "/create", {**bad, "author": "short"})
+bad = {**P, "request_id": "req-retry-000001", "kind": "note", "title": "t", "claim": "c", "author": "x"}
+c1, r1 = call(m, "/create", bad)
+ok(c1 == 400 and "no provenance" in r1["error"], "a card with author, origin or books is refused (Git keeps who wrote what)", r1)
+c2, r2 = call(m, "/create", {k: v for k, v in bad.items() if k != "author"})
 ok(c1 == 400 and c2 == 200, "a refused write's id can be retried with corrected parameters", r2)
 
 # settlement
@@ -165,9 +161,11 @@ ok(c == 200 and {"supports": Q} in g["record"]["frontmatter"]["relations"], "ret
 # maintenance
 c, r = call(m, "/maintain", {**P, "request_id": rid(), "id": H, "set": {"grade": "formal"}, "reason": "upgrade"})
 ok(c == 400 and "new record" in r["error"], "grade cannot be maintained", r)
-c, r = call(m, "/maintain", {**P, "request_id": rid(), "id": H, "set": {"books": ["I", "II", "III"]},
-                             "add_checked_against": ["1.1.0"], "reason": "belongs to II too; checked under 1.1.0"})
-ok(c == 200, "books and checked_against are maintained", r)
+c, r = call(m, "/maintain", {**P, "request_id": rid(), "id": H, "set": {"books": ["I", "II", "III"]}, "reason": "x"})
+ok(c == 400 and "no provenance" in r["error"], "books cannot be maintained: cards carry no provenance", r)
+c, r = call(m, "/maintain", {**P, "request_id": rid(), "id": H, "set": {"concepts": ["bearer", "attribution", "state"]},
+                             "add_checked_against": ["1.1.0"], "reason": "about state too; checked under 1.1.0"})
+ok(c == 200, "concepts and checked_against are maintained", r)
 
 # reads
 c, s = call(m, "/search", {"query": "placement transport"})
@@ -205,7 +203,7 @@ srv2 = serve(m2)
 call(m2, "/commission/open", {"principal": "selftest", "request_id": "req-selftest-open2", "commission": "B9-A01",
                               "text": "# Selftest"})
 c, r = call(m2, "/create", {**P, "request_id": rid(), "kind": "note", "title": "Written before GitHub access",
-                             "claim": "A local record.", "origin": "selftest"})
+                             "claim": "A local record."})
 ok(c == 200 and r["push"]["pushed"] is False, "without remote access, writes commit locally", r)
 srv2.shutdown(); srv2.server_close()
 remote2 = T / "Cascade2.git"                     # a repository whose research branch does not exist yet

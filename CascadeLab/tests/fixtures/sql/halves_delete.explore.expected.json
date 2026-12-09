@@ -1,0 +1,124 @@
+{
+ "label": "exhaustive",
+ "runs": 336,
+ "targets": {
+  "counts whole~counted-delta": {
+   "by_length": {
+    "0": {
+     "agree": 16,
+     "runs": 16
+    },
+    "1": {
+     "agree": 64,
+     "runs": 64
+    },
+    "2": {
+     "agree": 256,
+     "runs": 256
+    }
+   },
+   "claim": "no separation for any selected situation and any word up to length 2 (exhaustive within the declared domain)",
+   "first_separation": null,
+   "situations_selected": 16
+  },
+  "counts whole~counted-requested": {
+   "by_length": {
+    "0": {
+     "agree": 16,
+     "runs": 16
+    },
+    "1": {
+     "agree": 48,
+     "disagree": 16,
+     "runs": 64
+    },
+    "2": {
+     "agree": 168,
+     "disagree": 88,
+     "runs": 256
+    }
+   },
+   "claim": "shortest separating word within the declared domain has length 1; the situation is the first in order (total rows, then lexicographic) that separates at that length",
+   "first_separation": {
+    "length": 1,
+    "situation": {
+     "G": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    "word": [
+     "delete[0,1]"
+    ]
+   },
+   "situations_selected": 16
+  },
+  "inside whole~halves-reread": {
+   "by_length": {
+    "0": {
+     "agree": 16,
+     "runs": 16
+    },
+    "1": {
+     "agree": 64,
+     "runs": 64
+    },
+    "2": {
+     "agree": 256,
+     "runs": 256
+    }
+   },
+   "claim": "no separation for any selected situation and any word up to length 2 (exhaustive within the declared domain)",
+   "first_separation": null,
+   "situations_selected": 16
+  },
+  "pairs whole~halves-reread": {
+   "by_length": {
+    "0": {
+     "agree": 10,
+     "runs": 10
+    },
+    "1": {
+     "agree": 36,
+     "disagree": 4,
+     "runs": 40
+    },
+    "2": {
+     "agree": 152,
+     "disagree": 8,
+     "runs": 160
+    }
+   },
+   "claim": "shortest separating word within the declared domain has length 1; the situation is the first in order (total rows, then lexicographic) that separates at that length",
+   "first_separation": {
+    "length": 1,
+    "situation": {
+     "G": [
+      [
+       0,
+       0
+      ],
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       1,
+       1
+      ]
+     ]
+    },
+    "word": [
+     "delete[0,0]"
+    ]
+   },
+   "situations_selected": 10
+  }
+ }
+}

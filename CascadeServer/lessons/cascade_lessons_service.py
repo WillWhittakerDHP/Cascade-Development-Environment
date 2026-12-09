@@ -87,6 +87,9 @@ def init():
         CREATE INDEX IF NOT EXISTS answers_by_reader ON answers(invite, lesson, version, station, seq);
         CREATE INDEX IF NOT EXISTS answers_by_station ON answers(lesson, station, version);
         """)
+        cols = {r[1] for r in c.execute("PRAGMA table_info(invites)")}
+        if "scopes" not in cols:   # an invite reads lessons; scopes add other private pages (e.g. the atlas)
+            c.execute("ALTER TABLE invites ADD COLUMN scopes TEXT NOT NULL DEFAULT ''")
 
 
 def short(s, name, n=120):
@@ -110,13 +113,27 @@ def reader(c, b):
     return row
 
 
+SCOPES = ("atlas",)
+
+
+def scopes_of(row):
+    return sorted({x for x in (row["scopes"] or "").split(",") if x})
+
+
+def scope_arg(b):
+    s = b.get("scope")
+    if s not in SCOPES:
+        raise Bad(f"scope: one of {', '.join(SCOPES)}")
+    return s
+
+
 # ------------------------------------------------------------------------------------------- reader operations
 
 def reader_check(b):
     with db() as c:
         r = reader(c, b)
         c.execute("UPDATE invites SET last_seen=? WHERE id=?", (now(), r["id"]))
-        return {"invite": r["id"]}
+        return {"invite": r["id"], "scopes": scopes_of(r)}
 
 
 def reader_state(b):
@@ -164,6 +181,18 @@ def reader_answer(b):
 
 # ------------------------------------------------------------------------------------------- owner operations
 
+def reader_visitor(b):
+    """A visitor without an invitation (the site is open): an anonymous reader, V-####, whose token the gateway keeps
+    in the same cookie an invitation would. The gateway limits how many one address can make."""
+    token = secrets.token_urlsafe(32)
+    with LOCK, db() as c:
+        n = c.execute("SELECT COUNT(*) FROM invites WHERE id LIKE 'V-%'").fetchone()[0]
+        vid = f"V-{n + 1:05d}"
+        c.execute("INSERT INTO invites(id, label, token_hash, created_at, created_by) VALUES (?,?,?,?,?)",
+                  (vid, "visitor", h(token), now(), "visitor"))
+    return {"invite": vid, "token": token}
+
+
 def invite_create(b):
     owner(b)
     label = short(b.get("label"), "label", 80)
@@ -173,25 +202,48 @@ def invite_create(b):
         if not CODE.match(code) or code in RESERVED:
             raise Bad("code: 3-40 lowercase letters, digits or hyphens, starting with a letter or digit, and not "
                       + ", ".join(sorted(RESERVED)))
+    want = b.get("scopes") or []
+    if not isinstance(want, list) or any(x not in SCOPES for x in want):
+        raise Bad(f"scopes: a list drawn from {', '.join(SCOPES)}")
     token = code or secrets.token_urlsafe(32)
     with LOCK, db() as c:
         if c.execute("SELECT 1 FROM invites WHERE token_hash=?", (h(token),)).fetchone():
             raise Taken(f"“{code}” is already an invite (revoked ones too); choose another word")
-        n = c.execute("SELECT COUNT(*) FROM invites").fetchone()[0]
+        n = c.execute("SELECT COUNT(*) FROM invites WHERE id NOT LIKE 'V-%'").fetchone()[0]
         iid = f"R-{n + 1:04d}"
-        c.execute("INSERT INTO invites(id, label, token_hash, created_at, created_by) VALUES (?,?,?,?,?)",
-                  (iid, label, h(token), now(), (b.get("_caller") or {}).get("principal", "?")))
-    return {"id": iid, "label": label, "token": token,
+        c.execute("INSERT INTO invites(id, label, token_hash, created_at, created_by, scopes) VALUES (?,?,?,?,?,?)",
+                  (iid, label, h(token), now(), (b.get("_caller") or {}).get("principal", "?"),
+                   ",".join(sorted(set(want)))))
+    return {"id": iid, "label": label, "token": token, "scopes": sorted(set(want)),
             "note": "The link is https://<lessons host>/<token>." + ("" if code else " It is shown once.")}
 
 
 def invite_list(b):
     owner(b)
     with db() as c:
-        rows = c.execute("""SELECT i.id, i.label, i.created_at, i.revoked_at, i.last_seen,
+        rows = c.execute("""SELECT i.id, i.label, i.scopes, i.created_at, i.revoked_at, i.last_seen,
                               (SELECT COUNT(*) FROM answers a WHERE a.invite=i.id) AS answers
                             FROM invites i ORDER BY i.id""").fetchall()
-    return {"invites": [dict(x) for x in rows]}
+    visitors = [x for x in rows if x["id"].startswith("V-")]
+    keep = rows if b.get("visitors") else [x for x in rows if not x["id"].startswith("V-")]
+    return {"invites": [dict(x, scopes=scopes_of(x)) for x in keep],
+            "visitors": {"count": len(visitors), "with_answers": sum(1 for x in visitors if x["answers"]),
+                         "listed": bool(b.get("visitors"))}}
+
+
+def invite_scope(b):
+    """Grant or withdraw a scope on an existing invite: the reader keeps the same link and cookie."""
+    owner(b)
+    iid, scope = short(b.get("id"), "id", 20), scope_arg(b)
+    grant = b.get("grant", True) is not False
+    with LOCK, db() as c:
+        row = c.execute("SELECT scopes, revoked_at FROM invites WHERE id=?", (iid,)).fetchone()
+        if row is None:
+            raise Missing(f"no invite {iid}")
+        have = set(scopes_of(row))
+        have = have | {scope} if grant else have - {scope}
+        c.execute("UPDATE invites SET scopes=? WHERE id=?", (",".join(sorted(have)), iid))
+    return {"id": iid, "scopes": sorted(have), "revoked": bool(row["revoked_at"])}
 
 
 def invite_revoke(b):
@@ -242,9 +294,10 @@ def feedback(b):
 
 def status():
     with db() as c:
-        inv = c.execute("SELECT COUNT(*), SUM(revoked_at IS NULL) FROM invites").fetchone()
+        inv = c.execute("SELECT COUNT(*), SUM(revoked_at IS NULL) FROM invites WHERE id NOT LIKE 'V-%'").fetchone()
+        vis = c.execute("SELECT COUNT(*) FROM invites WHERE id LIKE 'V-%'").fetchone()[0]
         ans = c.execute("SELECT COUNT(*), MAX(at) FROM answers").fetchone()
-    return {"service": "cascade-lessons", "invites": inv[0], "active_invites": inv[1] or 0,
+    return {"service": "cascade-lessons", "invites": inv[0], "active_invites": inv[1] or 0, "visitors": vis,
             "answers": ans[0], "last_answer": ans[1]}
 
 
@@ -287,8 +340,9 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("body must be an object")
         except ValueError as e:
             return self.reply(400, {"ok": False, "error": str(e)})
-        ops = {"/reader/check": reader_check, "/reader/state": reader_state, "/reader/answer": reader_answer,
+        ops = {"/reader/check": reader_check, "/reader/visitor": reader_visitor, "/reader/state": reader_state, "/reader/answer": reader_answer,
                "/invite/create": invite_create, "/invite/list": invite_list, "/invite/revoke": invite_revoke,
+               "/invite/scope": invite_scope,
                "/feedback": feedback}
         if self.path in ops:
             return self.run(lambda: ops[self.path](b))

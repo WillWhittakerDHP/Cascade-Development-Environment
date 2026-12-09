@@ -1,0 +1,37 @@
+{
+ "compare": {
+  "1 vs 1.0 sql-distinct": {
+   "initial": "agree"
+  },
+  "1 vs 1.0 typed": {
+   "initial": "disagree"
+  },
+  "duplicates as bags": {
+   "initial": "disagree"
+  },
+  "duplicates as sets": {
+   "initial": "agree"
+  },
+  "nulls sql-distinct": {
+   "initial": "agree"
+  },
+  "nulls typed": {
+   "initial": "agree"
+  },
+  "ordered sequence": {
+   "initial": "agree"
+  },
+  "unordered sequence": {
+   "initial": "not_compared"
+  }
+ },
+ "controlled": true,
+ "exit": 0,
+ "expectations": {
+  "failed": [],
+  "met": 7,
+  "unperformed": []
+ },
+ "interpretations": {},
+ "title": "Structure and cell equality are separate choices"
+}

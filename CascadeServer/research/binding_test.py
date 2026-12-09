@@ -53,7 +53,7 @@ def ok(cond, what, extra=""):
 
 
 def rec(title, **kw):
-    return call("/create", dict({"kind": "note", "title": title, "claim": "A probe.", "origin": "binding test"}, **kw))
+    return call("/create", dict({"kind": "note", "title": title, "claim": "A probe."}, **kw))
 
 
 def chk(op, **kw):
@@ -72,17 +72,16 @@ ok(r["ok"] and "Cascade-Research-Commission: CE-01" in m.git("log", "-1", "--for
 ok(chk("file_write", commission="CE-01", participant_id="lead")["commission"] == "CE-01", "and binds for gateway writes")
 
 # informal writes (the Owner, 4 Dec): recording an idea needs no commission; provenance is the connection
-r = call("/create", {"kind": "note", "title": "An idea from a conversation", "claim": "A probe.", "origin": "conversation",
-                     "context": "conversation with Will about state"})
+r = call("/create", {"kind": "note", "title": "An idea from a conversation", "claim": "A probe.", "context": "conversation with Will about state"})
 log = m.git("log", "-1", "--format=%B").stdout
 ok(r["ok"] and "Cascade-Research-Via: informal" in log and "Cascade-Research-Context: conversation with Will about state" in log
    and "Cascade-Research-Principal: test" in log, "an idea is recorded without a commission, stamped with the connection", r)
-r = call("/create", {"kind": "note", "title": "Half bound", "claim": "x", "origin": "c", "participant_id": "critic-1"})
+r = call("/create", {"kind": "note", "title": "Half bound", "claim": "x", "participant_id": "critic-1"})
 ok(not r["ok"] and "belongs to a commission" in r["error"], "a participant without its commission is refused", r)
 r = call("/review", {"id": "2026-12-04-an-idea-from-a-conversation", "verdict": "stands", "text": "x"})
 ok(not r["ok"] and "commission: required" in r["error"], "a review still needs a commission", r)
 ok(not chk("bank_draw")["ok"] and chk("bank_open")["ok"] and chk("library_register:source")["ok"]
-   and not chk("library_register:review")["ok"] and not chk("workspace_publish")["ok"] and chk("file_write")["ok"],
+   and not chk("library_register:review")["ok"] and not chk("workspace_publish")["ok"] and chk("file_write")["ok"] and chk("file_edit")["ok"],
    "the gateway's check: draws, library reviews and publishing need a commission; opening, sources and files don't")
 r = rec("Unknown commission", commission="B3-A99", participant_id="lead")
 ok(not r["ok"] and "not open in the lab" in r["error"], "a record under an unregistered commission is refused", r)

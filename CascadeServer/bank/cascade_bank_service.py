@@ -13,7 +13,7 @@ Requests are serialized (one ledger writer), and CascadeLab's own .ledger.lock s
 
 Endpoints (JSON over HTTP/1.1 on the socket): GET /status; POST /draw, /add, /open, /note, /flag, /retire, /close,
 /exposure, /brief, /checkpoint, and (CascadeLab 1.2.0) /seal, /answers, /unseal, /amend, /find, and (1.13.0)
-/catalogue (1.13.1: also the original population's documents), /casebook. The living-bank operations are CascadeLab's (cascadelab/bank/living.py, sealed.py, shelf.py,
+/catalogue (1.14.1: also the original population's documents), /casebook. The living-bank operations are CascadeLab's (cascadelab/bank/living.py, sealed.py, shelf.py,
 casebooks.py).
 
 Refusals name the field and the rule it broke ("commission: required, …").
@@ -341,7 +341,7 @@ def catalogue(body):
     if doc is None:
         return CB.catalogue(WD)
     if not hasattr(CB, "document"):
-        raise Bad("document: this bank runs a CascadeLab without the population's documents (needs 1.13.1)")
+        raise Bad("document: this bank runs a CascadeLab without the population's documents (needs 1.14.1)")
     if not isinstance(doc, str) or not doc or len(doc) > 300:
         raise Bad("document: a member path from bank_catalogue's population_documents")
     start = body.get("start_line", 1)
@@ -357,13 +357,13 @@ def casebook(body):
     if action not in ("define", "assign", "unassign", "retire"):
         raise Bad(f"action: one of define, assign, unassign, retire (got {action!r:.40})")
     if action == "retire" and not hasattr(CB, "retire"):
-        raise Bad("action: retire needs CascadeLab 1.14.0")
+        raise Bad("action: retire needs CascadeLab 1.15.0")
     if not isinstance(cbk, str) or not CASEBOOK_RE.match(cbk):
         raise Bad("casebook: an ID of 2-48 characters: lowercase letters, digits and '-', starting with a letter")
     com, part = name(body, "commission"), name(body, "participant_id")
     params = {k: body.get(k) for k in ("action", "casebook", "title", "description", "sketches", "coverage",
                                        "members", "families", "reason")} | {"commission": com, "participant_id": part}
-    # 1.14.0 fields join the fingerprint only when given, so a retry of an earlier request still matches
+    # 1.15.0 fields join the fingerprint only when given, so a retry of an earlier request still matches
     params |= {k: body[k] for k in ("expected_revision", "merged_into") if body.get(k) is not None}
 
     def run():

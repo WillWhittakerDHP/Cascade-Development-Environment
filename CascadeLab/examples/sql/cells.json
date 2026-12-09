@@ -1,0 +1,131 @@
+{
+ "schema": "CASCADELAB-SQL-1",
+ "title": "Structure and cell equality are separate choices",
+ "realizations": {
+  "a": {
+   "ddl": "CREATE TABLE t(v ANY) STRICT; INSERT INTO t VALUES (2), (1), (1);"
+  },
+  "b": {
+   "ddl": "CREATE TABLE t(v ANY) STRICT; INSERT INTO t VALUES (1), (2), (1);"
+  }
+ },
+ "observations": {
+  "duplicates": {
+   "sql": {
+    "a": "SELECT 1 UNION ALL SELECT 1",
+    "b": "SELECT 1"
+   }
+  },
+  "nulls": {
+   "sql": {
+    "a": "SELECT NULL",
+    "b": "SELECT NULL"
+   }
+  },
+  "integer-real": {
+   "sql": {
+    "a": "SELECT 1",
+    "b": "SELECT 1.0"
+   }
+  },
+  "ordered": {
+   "sql": {
+    "a": "SELECT v FROM t ORDER BY v",
+    "b": "SELECT v FROM t ORDER BY v"
+   },
+   "order": [
+    [
+     0,
+     "asc"
+    ]
+   ]
+  },
+  "unordered": {
+   "sql": {
+    "a": "SELECT v FROM t",
+    "b": "SELECT v FROM t"
+   }
+  }
+ },
+ "compare": {
+  "duplicates as sets": {
+   "observation": "duplicates",
+   "realizations": [
+    "a",
+    "b"
+   ],
+   "structure": "set",
+   "equality": "typed",
+   "expect": "agree"
+  },
+  "duplicates as bags": {
+   "observation": "duplicates",
+   "realizations": [
+    "a",
+    "b"
+   ],
+   "structure": "bag",
+   "equality": "typed",
+   "expect": "disagree"
+  },
+  "nulls typed": {
+   "observation": "nulls",
+   "realizations": [
+    "a",
+    "b"
+   ],
+   "structure": "bag",
+   "equality": "typed",
+   "expect": "agree"
+  },
+  "nulls sql-distinct": {
+   "observation": "nulls",
+   "realizations": [
+    "a",
+    "b"
+   ],
+   "structure": "bag",
+   "equality": "sql-distinct",
+   "expect": "agree"
+  },
+  "1 vs 1.0 typed": {
+   "observation": "integer-real",
+   "realizations": [
+    "a",
+    "b"
+   ],
+   "structure": "bag",
+   "equality": "typed",
+   "expect": "disagree"
+  },
+  "1 vs 1.0 sql-distinct": {
+   "observation": "integer-real",
+   "realizations": [
+    "a",
+    "b"
+   ],
+   "structure": "bag",
+   "equality": "sql-distinct",
+   "expect": "agree"
+  },
+  "ordered sequence": {
+   "observation": "ordered",
+   "realizations": [
+    "a",
+    "b"
+   ],
+   "structure": "sequence",
+   "equality": "typed",
+   "expect": "agree"
+  },
+  "unordered sequence": {
+   "observation": "unordered",
+   "realizations": [
+    "a",
+    "b"
+   ],
+   "structure": "sequence",
+   "equality": "typed"
+  }
+ }
+}

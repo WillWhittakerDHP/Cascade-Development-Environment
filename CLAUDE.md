@@ -1,5 +1,9 @@
 # Claude entry point
 
+**Will’s advice for working with him**
+
+> Once you understand what I mean, if you think I’m wrong, tell me plainly and show me why. Finding where the idea fails can be the whole contribution.
+
 **Engineering sessions** (server, gateway, services, CI, deploys, releases) start at [ENGINEERING.md](ENGINEERING.md) instead.
 
 Start with [README.md](README.md), the advice for the phase, and the particular commission supplied in the launch prompt. Follow the sources and tools that help the investigation. Phase advice supports independent mathematical judgment; the commission contains the questions.

@@ -1,0 +1,37 @@
+{
+ "compare": {
+  "counts whole~counted-delta": {
+   "delete[0,0]": "agree",
+   "initial": "agree"
+  },
+  "counts whole~counted-requested": {
+   "delete[0,0]": "agree",
+   "initial": "agree"
+  },
+  "inside whole~halves-payload": {
+   "delete[0,0]": "disagree",
+   "initial": "agree"
+  },
+  "inside whole~halves-reread": {
+   "delete[0,0]": "agree",
+   "initial": "agree"
+  },
+  "pairs whole~counted-delta": {
+   "delete[0,0]": "disagree",
+   "initial": "agree"
+  },
+  "pairs whole~halves-reread": {
+   "delete[0,0]": "disagree",
+   "initial": "agree"
+  }
+ },
+ "controlled": true,
+ "exit": 0,
+ "expectations": {
+  "failed": [],
+  "met": 12,
+  "unperformed": []
+ },
+ "interpretations": {},
+ "title": "Storing a family of pairs whole or as its two halves: deletion, and what each realization can answer"
+}

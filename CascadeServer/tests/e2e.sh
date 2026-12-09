@@ -70,7 +70,7 @@ ws)
     t0=$(date +%s.%N); api ws_create "{\"workspace\":\"$w\",$BIND,\"purpose\":\"e2e run $n; retired when the run ends\"}" | tee /tmp/e2e-$w.json | jqok 'd["ok"]'
     r=$?; [ $r = 0 ] && MADE="$MADE $w"
     ok $r "fresh workspace $w created in $(python3 -c "print(round($(date +%s.%N)-$t0,1))")s"; show 'd.get("result",d)' 400 < /tmp/e2e-$w.json; done
-  # It is on the current build and carries the CascadeLab that research/book-iii carries now.
+  # It is on the current build and carries the CascadeLab that main carries now (workspaces start from main).
   api workspace_list "{\"name_prefix\":\"$WA\"}" | jqok 'd["ok"] and [w["ws"] for w in d["result"]["workspaces"]] == ["'"$WA"'"] and d["result"]["workspaces"][0]["current_build"]'
   ok $? "workspace_list name_prefix finds $WA on the current build"
   want=$(api file_read '{"workspace":"'"$WA"'","path":"CascadeLab/VERSION"}' | show 'd["result"]["content"].split()[-1]')
@@ -86,9 +86,12 @@ ws)
     ok $? "resume past page one: name_prefix finds $last"
   else echo "SKIP resume past page one: 50 or fewer live workspaces"; fi ;;
 check)
-  f=$(api file_list '{"workspace":"'"$WA"'","path":"COMMISSIONS/B3-A07/attribution"}' | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(next(x['name'] for x in d['result'] if x['name'].endswith('.lean')))")
-  t0=$(date +%s); api lean_check "{\"workspace\":\"$WA\",\"files\":[\"COMMISSIONS/B3-A07/attribution/$f\"]}" > /tmp/e2e-check.json
-  jqok 'd["ok"] and d["result"]["report"]["ok"]' < /tmp/e2e-check.json; ok $? "existing research file B3-A07/attribution/$f elaborated in $(( $(date +%s)-t0 ))s"
+  # A research file with a local import, written fresh (workspaces start from main, which carries no historical
+  # commission Lean; historical files are checked at their own commits by inspect_experimental, step decl).
+  api file_write '{"workspace":"'"$WA"'",'"$BIND"',"path":"scratch/e2echeck/E2EBase.lean","content":"import Cascade.Family\n\ntheorem e2e_base_le (n : Nat) : n ≤ n + 1 := Nat.le_succ n\n"}' >/dev/null
+  api file_write '{"workspace":"'"$WA"'",'"$BIND"',"path":"scratch/e2echeck/E2ETop.lean","content":"import E2EBase\n\ntheorem e2e_top (n : Nat) : n ≤ n + 1 + 1 := Nat.le_trans (e2e_base_le n) (Nat.le_succ _)\n"}' >/dev/null
+  t0=$(date +%s); api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2echeck/E2ETop.lean\"],\"poll\":false}" > /tmp/e2e-check.json
+  jqok 'd["ok"] and d["result"]["report"]["ok"] and [r["module"] for m in d["result"]["report"]["modules"] for r in m["rows"]] == ["E2EBase", "E2ETop"]' < /tmp/e2e-check.json; ok $? "a research file and its local import elaborated in $(( $(date +%s)-t0 ))s"
   show '[(r["entry_point"],r["secs"],[(x.get("module"),x.get("ok"),len(x.get("warnings",[]))) for x in r["rows"]]) for r in d["result"]["report"]["modules"]]' 900 < /tmp/e2e-check.json ;;
 snippet)
   api lean_snippet '{"workspace":"'"$WA"'","code":"import Cascade.Reference\nexample : 2 + 2 = 4 := rfl\n"}' | jqok 'd["result"]["report"]["ok"]'; ok $? "snippet importing Cascade.Reference accepted"
@@ -146,7 +149,7 @@ deps)
   # the last build in $builds is the ordinary one, so /tmp/e2e-deps-*.json now hold its answers.
   # The cross-check runs in a fresh workspace: a reused pair keeps the checkout it was created with (on 6 Dec 2026
   # theirs still carried CascadeLab 1.2.2 selecting N-r2, so DeclTrace never answered), and the cross-check must
-  # compare against the CascadeLab on research/book-iii now.
+  # compare against the CascadeLab on main now.
   WD=e2e-deps-$(date +%s)
   api ws_create '{"workspace":"'"$WD"'",'"$BIND"',"purpose":"deps cross-check; retired at the end of the step"}' |
     jqok 'd["ok"]'; ok $? "fresh workspace $WD for the CascadeLab cross-check"; MADE="$MADE $WD"
@@ -203,16 +206,40 @@ research)
   api source_read "{\"source\":\"$arch\",\"path\":\"NATIVE/LEAN/BookI.lean\",\"start_line\":1,\"end_line\":1}" | jqok 'd["ok"] and d["result"]["from_line"] == 1 and len(d["result"]["sha256"]) == 64'; ok $? "original N archive member resolved by ZIP digest"
   api source_list '{"source":"exp:5014b89873ac318c8bf742b2ca197a08e144002b","path":"COMMISSIONS/RR-13"}' | jqok 'd["ok"] and any(f.endswith(".lean") for f in d["result"]["files"])'; ok $? "recovery commission Lean readable at its cited commit (#261)"
   api source_list '{"source":"exp:f6da3dd323dff2b504491dcc5e48600a1552594c","path":"Research"}' | jqok 'd["ok"] and any(f.startswith("Research/RR13/") for f in d["result"]["files"])'; ok $? "formalizer Research/ Lean readable at its cited commit (#261)"
-  m research_record_batch '{"records":[{"kind":"note","title":"Archive fixture","claim":"Synthetic qualification preview","origin":"e2e","version":"'"$arch"'","historical":{"vocabulary":"original N","qualification":"original definitions only","locator":"VERSIONS.json/foundations/N"}}]}' | jqok 'd["ok"] and d["result"]["dry_run"] and "nearby_records" in d["result"]'; ok $? "historical vocabulary and overlap preview reach the live memory"
+  m research_record_batch '{"records":[{"kind":"note","title":"Archive fixture","claim":"Under the original definitions only, a synthetic preview.","version":"'"$arch"'","version_source":{"locator":"VERSIONS.json/foundations/N","member":"NATIVE/LEAN/BookI.lean"}}]}' | jqok 'd["ok"] and d["result"]["dry_run"] and "nearby_records" in d["result"] and d["result"]["items"][0]["outcome"] != "refused"'; ok $? "archive version with its version_source, and overlap preview, reach the live memory"
+  m research_record_batch '{"records":[{"kind":"note","title":"Provenance probe","claim":"never stored","origin":"e2e"}]}' | jqok 'd["ok"] and d["result"]["items"][0]["outcome"] == "refused" and "no provenance" in d["result"]["items"][0]["reason"]'; ok $? "a card with provenance is refused (Git keeps who wrote what)"
   m research_status | jqok 'd["result"]["service_matches_deployment"]'; ok $? "research service runs the deployed code"
   m research_search '{"source_commission":"B99-A999","limit":1}' | jqok 'd["result"]["count"] == 0'; ok $? "commission provenance filter reaches research service"
   m research_search '{"decl":"Cascade.Support.shrink_isSupport","limit":3}' | jqok 'd["ok"] and "counts" in d["result"] and all(x["match"] in ("exact","same_short_name","mention") for x in d["result"]["results"])'; ok $? "declaration lookup separates exact citations from short names and mentions"
   m research_log '{"commission":"'"$COM"'"}' | jqok 'd["ok"] and isinstance(d["result"]["events"], list)'; ok $? "commission write log read from trailers"
-  m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Batch preview","claim":"Synthetic preview","origin":"e2e"}]}' | jqok 'd["result"]["dry_run"] and not d["result"]["committed"] and len(d["result"]["ids"]) == 1'; ok $? "batch preview through the gateway"
+  m research_between '{"a":"bearer","b":"grain"}' | jqok 'd["ok"] and d["result"]["schema"] == "cascade.structure/1" and set(d["result"]["views"]) == {"all","specific"} and all(i < len(d["result"]["arcs"]) for w in d["result"]["views"]["all"]["witnesses"]["paths"] for st in w["steps"] for i in st)'; ok $? "structural search: between two subjects, both views, steps index arcs"
+  sh=$(m research_between '{"a":"bearer","b":"grain"}' | show 'd["result"]["head"]' | tr -d '"')
+  m research_between '{"a":"bearer","b":"grain","at":"'"$sh"'"}' | jqok 'd["ok"] and d["result"]["head"] == "'"$sh"'"'; ok $? "structural search pinned to a memory head"
+  m research_partners '{"seed":"bearer","partners":3}' | jqok 'd["ok"] and d["result"]["mode"] == "partners" and len(d["result"]["views"]["all"]["partners"]) <= 3'; ok $? "structural search: unlinked partners of a subject"
+  m research_changes '{"focus":"bearer","since":"2026-12-08"}' | jqok 'd["ok"] and d["result"]["schema"] == "cascade.changes/1" and isinstance(d["result"]["events"], list) and isinstance(d["result"]["history_limits"], list)'; ok $? "recorded changes of an area, with history limits"
+  m research_view '{"name":"unlinked"}' | jqok 'd["ok"] and d["result"]["result"]["mode"] == "unlinked" and d["result"]["markdown"].startswith("# unlinked")'; ok $? "discovery: cards with no relation, with dossiers"
+  api source_read '{"source":"exp:698ba9569117","path":"RESEARCH/records/R-20261201-directness-at-grain.md","end_line":5}' | jqok 'd["ok"] and d["result"]["from_line"] == 1 and "698ba9569117" in d["result"]["url"]'; ok $? "an unlinked card's earlier-register origin reads by its abbreviated commit"
+  m research_view '{"name":"outrun"}' | jqok 'd["ok"] and d["result"]["result"]["mode"] == "outrun" and all("refiners" in e for e in d["result"]["result"]["entries"])'; ok $? "discovery: accounts later cards refine, by section"
+  m research_between '{"a":"bearer","b":"grain"}' | jqok 'd["ok"] and d["result"]["query"]["release"] == d["result"]["active_release"] and len(d["result"]["query"]["at"]) == 40'; ok $? "structural search records the memory commit and release it read"
+  m research_log '{"commission":"'"$COM"'"}' | jqok 'd["ok"] and isinstance(d["result"]["records_created"], list)'; ok $? "write log lists created records (batches included)"
+  # The card atlas: the current memory's edition (built here if new, so the bookmark opens at once), the page's
+  # source, and that it is open (no invitation). Editions are also read from the research socket directly.
+  RS=/run/cascade-research/research.sock
+  curl -sS -m 600 --unix-socket $RS -X POST http://r/atlas/edition -d '{}' | jqok 'd["schema"] == "cascade.atlas-edition/1" and d["counts"]["cards"] == len(d["cards"]) and all("x" in c and "n" in c for c in d["cards"])'; ok $? "atlas: the current memory's edition, every card placed"
+  curl -sS -m 60 --unix-socket $RS -X POST http://r/atlas/editions -d '{}' | jqok 'any(e["commit"] == d["head"] for e in d["editions"])'; ok $? "atlas: the edition is kept under its memory commit"
+  m atlas_info | jqok 'd["ok"] and d["result"]["source"]["page"] == "Atlas/app/index.html" and d["result"]["source"]["commit"]'; ok $? "atlas: page source on the atlas branch is reachable"
+  LH=$(sed -n 's/^CASCADE_LESSONS_HOSTNAME=//p' /etc/cascade/server.env 2>/dev/null | tr -d '"'"'"' ')
+  if [ -n "$LH" ]; then
+    # Open site (Owner, 9 Dec 2026): no invitation needed.
+    curl -s -H "Host: $LH" $U/atlas/ | grep -q 'id="atlas-config"'; ok $? "atlas: open, the page from the atlas branch"
+    curl -s -H "Host: $LH" $U/atlas/data/latest | jqok 'd["schema"] == "cascade.atlas-edition/1"'; ok $? "atlas: open, the latest edition"
+    c=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $LH" "$U/_lesson/state?lesson=books-i-ii&version=x"); [ "$c" = 200 ]; ok $? "lessons: a visitor without an invitation reads ($c)"
+  fi
+  m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Batch preview","claim":"Synthetic preview"}]}' | jqok 'd["result"]["dry_run"] and not d["result"]["committed"] and len(d["result"]["ids"]) == 1'; ok $? "batch preview through the gateway"
   # Recording is informal since #117 (Owner, 4 Dec); a review still belongs to a commission. The gateway refuses it
   # first: commission and participant_id are required parameters ("bad arguments: ... missing ... 'commission'").
   m research_review '{"id":"e2e-no-such-record","verdict":"stands","text":"e2e refusal probe"}' | jqok '(not d["ok"]) and "commission" in d["error"]'; ok $? "review without a commission refused"
-  m research_record '{"kind":"finding","grade":"formal","title":"e2e refusal probe","claim":"never stored","origin":"e2e",'"$BIND"'}' | jqok '(not d["ok"]) and "formal requires lean" in d["error"]'; ok $? "invalid record refused (formal without Lean)"
+  m research_record '{"kind":"finding","grade":"formal","title":"e2e refusal probe","claim":"never stored",'"$BIND"'}' | jqok '(not d["ok"]) and "formal requires lean" in d["error"]'; ok $? "invalid record refused (formal without Lean)"
   [ "$(m research_status | show 'd["result"]["head"]')" = "$before" ]; ok $? "refused write left the memory unchanged"
   tid=$(cascade-admin token list | awk '/e2e-memory/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null ;;
 concurrency)
@@ -236,7 +263,7 @@ release)
   api release_workspace_create '{"workspace":"'"$WP"'","branch":"probe/e2e","probe":true,"purpose":"e2e Mode B probe",'"$BIND"'}' > /tmp/e2e-rprobe.json
   jqok 'd["ok"] and d["result"]["probe"] and d["result"]["publishable"] is False and d["result"]["ready"]' < /tmp/e2e-rprobe.json
   ok $? "probe workspace: release-shaped, pinned, marked unpublishable" "$(show 'd' 300 < /tmp/e2e-rprobe.json)"
-  jqok 'r=d["result"]; r["base"].startswith("tag:v") and len(r["base_commit"]) == 40 and r["commission"] == "'"$COM"'" and r["retire_after_idle_days"] == 14' < /tmp/e2e-rprobe.json
+  jqok '(lambda r: r["base"].startswith("tag:v") and len(r["base_commit"]) == 40 and r["commission"] == "'"$COM"'" and r["retire_after_idle_days"] == 14)(d["result"])' < /tmp/e2e-rprobe.json
   ok $? "probe workspace: starts at the adopted release's tag, records its commission, retires after 14 idle days" "$(show 'd' 300 < /tmp/e2e-rprobe.json)"
   api release_publish '{"workspace":"'"$WP"'","message":"must never push"}' | jqok '(not d["ok"]) and "probe" in d["error"]'
   ok $? "probe workspace: release_publish refuses it (before any permission check)"

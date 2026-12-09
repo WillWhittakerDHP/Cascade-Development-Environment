@@ -55,7 +55,7 @@ W, V = {"commission": C, "participant_id": arch}, {"commission": R, "participant
 
 
 def rec(title, claim, grade="argued"):
-    r = call("/create", dict({"kind": "finding", "title": title, "claim": claim, "origin": "fixture", "grade": grade}, **W))
+    r = call("/create", dict({"kind": "finding", "title": title, "claim": claim, "grade": grade}, **W))
     assert r.get("ok"), r
     return r["id"]
 
@@ -117,7 +117,7 @@ ok(revs[0]["text"]["body"].endswith("Every bounded chain stabilizes.") and revs[
    "the earlier text and grade are recovered", revs[0])
 ok(revs[0]["then"]["reason"] == "the length-one case was never argued" and revs[0]["then"]["by"] == arch
    and revs[0]["then"]["commission"] == C, "with the reason, the reviser and the commission", revs[0]["then"])
-ok(g["author"] == "test", "and the record's author", g)
+ok("author" not in g, "and no author: Git keeps who wrote it", g)
 ok([x["verdict"] for x in revs[0]["reviews"]] == ["stands"] and revs[-1]["current"] and revs[-1]["reviews"] == [],
    "the review stays attached to the revision it read; none counts for the current one", revs)
 ok(revs[-1]["text"]["grade"] == "conjectured", "the grade fell", revs[-1])

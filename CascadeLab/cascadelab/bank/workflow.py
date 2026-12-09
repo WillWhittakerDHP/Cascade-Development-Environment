@@ -1224,7 +1224,7 @@ def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=(),
     the sampler `index` (no descriptions).  Eligibility = research use, current version, family not excluded by
     this ledger (for `participant_id` under `commission`, when given: 1.2.0 scoped exclusions) and not reserved.
 
-    1.14.0 `pool_below` (Owner, 9 Dec 2026: pool small fields): values with fewer than `pool_below` eligible
+    1.15.0 `pool_below` (Owner, 9 Dec 2026: pool small fields): values with fewer than `pool_below` eligible
     families share one slot whose `where` lists them all (POOLED), which competes for a place like any other value.
     A field graduates to its own slot once it reaches the threshold. The pooled values are recorded in the rule
     (`pooling`), so the draw is reproducible from the rule alone, as before. If pooling leaves fewer values than

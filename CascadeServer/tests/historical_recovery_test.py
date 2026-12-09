@@ -35,7 +35,7 @@ def load(name, script):
 with tempfile.TemporaryDirectory() as tmp:
     root = Path(tmp)
     C.ROOT, C.STATE, C.REPO_SNAPSHOT = root, root / "gateway", REPO
-    os.environ.update(CASCADE_RESEARCH_ROOT=str(root / "memory"), CASCADE_RESEARCH_REMOTE="",
+    os.environ.update(CASCADE_RESEARCH_ROOT=str(root / "memory"), CASCADE_RESEARCH_REMOTE="", CASCADE_RESEARCH_ORGANIZATION="1",
                       CASCADE_VERSIONS_JSON=str(REPO / "VERSIONS.json"), CASCADE_BANK_ROOT=str(root / "bank"),
                       CASCADE_BANK_LAB=str(REPO / "CascadeLab"))
     M = load("memory", REPO / "CascadeServer/research/cascade_research_service.py")
@@ -79,28 +79,37 @@ with tempfile.TemporaryDirectory() as tmp:
         pin = result["lean_citation"]
         print("compiled", pin["decl"], source, pin["build"], pin["receipt"]["sha256"])
         assert result["kind"] == "theorem" and len(pin["receipt"]["inputs"]) == 2 and pin["receipt"]["axioms"] == []
+    # Where the claim applies is mathematics, stated in the claim; the version_source identifies the evidence.
     original_claim = {"kind": "finding", "grade": "formal", "title": "A historical fixture",
-                      "version": source, "origin": "original historical investigation", "concepts": ["portions"],
-                      "claim": "The declared historical factor equals seven.", "lean": [pin],
-                      "historical": {"vocabulary": "Historical factors", "qualification": "Original factor convention only",
-                                     "locator": "custodian:fixture/Historical.zip", "member": path, "foundation": source}}
+                      "version": source, "concepts": ["portions"],
+                      "claim": "Under the original factor convention only, the declared historical factor equals seven.",
+                      "lean": [pin],
+                      "version_source": {"locator": "custodian:fixture/Historical.zip", "member": path}}
     alice = {"principal": "alice", "request_id": "history-base"}
+    refuses(M.Bad, M.create, {**alice, **original_claim, "request_id": "no-locator", "version_source": {"member": path}})
+    refuses(M.Bad, M.create, {**alice, **original_claim, "request_id": "with-historical",
+                               "historical": {"qualification": "x"}})
+    refuses(M.Bad, M.create, {**alice, **original_claim, "request_id": "with-origin", "origin": "a commission"})
     claim = M.create({**alice, **original_claim})["id"]
     search = M.search({"query": pin["decl"]})["results"][0]
-    assert search["id"] == claim and search["version_flag"] == "historical" and search["historical"] == original_claim["historical"]
+    assert search["id"] == claim and search["version_flag"] == "historical"
+    assert search["version_source"] == original_claim["version_source"] and "historical" not in search
     assert M.get({"id": claim, "section": "sources"})["compiled_inspections"][0]["expected_build"] == pin["build"]
-    assert "Original factor convention only" in str(M.on("portions"))
+    assert M.get({"id": claim, "section": "sources"})["version_source"]["locator"] == "custodian:fixture/Historical.zip"
+    assert "original factor convention only" in str(M.on("portions")).lower()
     note = {"kind": "note", "grade": "argued", "title": "Independent argument",
-            "claim": "An alternative derivation under the same factor convention.", "origin": "independent comparison",
+            "claim": "An alternative derivation under the same factor convention.",
             "concepts": ["portions"], "relations": [{"supports": claim, "note": "same historical convention"}]}
     preview = M.create_batch({"principal": "bob", "records": [note]})
     assert preview["nearby_records"][preview["ids"][0]][0]["id"] == claim
     second = M.create({"principal": "bob", "request_id": "second-proof", **note})["id"]
-    refuses(M.Conflict, M.create_batch, {"principal": "bob", "records": [note], "expected_head": preview["head"],
-                                        "dry_run": False, "request_id": "stale-batch"})
+    stale = M.create_batch({"principal": "bob", "records": [note], "expected_head": preview["head"],
+                            "dry_run": False, "request_id": "stale-batch"})
+    # #264: a batch previewed before others wrote is written on top, and says what changed meanwhile
+    assert stale["rebased"]["changed_meanwhile"] == [second] and stale["items"][0]["outcome"] == "written"
     before = M.get({"id": claim})["record"]["revision"]
     duplicate = M.create({**alice, **original_claim, "title": "Independently rediscovered",
-                          "request_id": "duplicate-claim", "author": "Carol"})["id"]
+                          "request_id": "duplicate-claim"})["id"]
     M.relate({**alice, "id": duplicate, "relation": "same_claim_as", "target": claim, "note": "Identical convention and conclusion.",
               "request_id": "link-duplicate"})
     assert M.get({"id": claim})["record"]["revision"] == before
@@ -126,4 +135,29 @@ with tempfile.TemporaryDirectory() as tmp:
         refuses(S.Bad, S.retrieve, {"request_id": rid, "principal": "outsider"})
         assert S.retrieve({"request_id": rid, "principal": principal})["retrieved"]
     assert M.validate_all() == []
-    print("PASS historical source after workspace removal, qualification, theorem retrieval, independent support, duplicate links, concurrency, recovery bindings and two synthetic draws")
+    # A card written before the provenance ruling: `historical` and provenance, migrated once the qualification has
+    # been placed in theory content.
+    legacy = "2026-12-04-legacy-historical"
+    (M.REPO / M.RECS / f"{legacy}.md").write_text(M.render(
+        {"id": legacy, "kind": "finding", "grade": "argued", "version": source, "author": "Claude (RR-01)",
+         "origin": "RR-01 recovery", "books": ["II"],
+         "historical": {"vocabulary": "Historical factors", "qualification": "Original factor convention only",
+                        "locator": "custodian:fixture/Historical.zip", "member": path, "foundation": source}},
+        "# Legacy\n\nThe declared historical factor equals seven."))
+    M.git("add", "-A", M.RECS); M.git("commit", "-q", "-m", "a card from before the ruling")
+    assert M.validate_all() == [] and M.validate({})["awaiting_provenance_migration"]["ids"] == [legacy]
+    lead = {**rr, "participant_id": "lead", "principal": "alice"}
+    dry = M.migrate_provenance(lead)
+    assert dry["dry_run"] and dry["historical_waiting"] == [legacy] and dry["historical"][0]["historical"]["qualification"]
+    M.revise({**lead, "id": legacy, "reason": "the qualification is part of the claim", "request_id": "legacy-rev",
+              "claim": "Under the original factor convention only, the declared historical factor equals seven."})
+    refuses(M.Bad, M.migrate_provenance, {**lead, "qualifications_placed": {legacy: claim}, "dry_run": False,
+                                           "request_id": "unrelated-place"})
+    done = M.migrate_provenance({**lead, "qualifications_placed": {legacy: "claim"}, "dry_run": False,
+                                 "request_id": "legacy-migrate"})
+    fm = M.get({"id": legacy})["record"]["frontmatter"]
+    assert done["remaining"] == {} and "historical" not in fm and fm["version_source"] == {
+        "locator": "custodian:fixture/Historical.zip", "member": path, "foundation": source}
+    assert M.validate({"since": "HEAD~2"})["changed_outside_rules"] == []
+    assert M.provenance(M.load_all()[0][legacy], legacy)[0] == ["RR-01"]
+    print("PASS historical source after workspace removal, scope in the claim, provenance migration, theorem retrieval, independent support, duplicate links, concurrency, recovery bindings and two synthetic draws")

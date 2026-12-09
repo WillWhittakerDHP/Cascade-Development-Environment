@@ -85,7 +85,7 @@ def svc(path, body):
 REQUIRED = {"bank_draw", "bank_retire", "bank_close", "bank_answers", "bank_unseal", "bank_amend", "research_review",
             "workspace_publish", "library_rebuild", "library_export"}
 OPTIONAL = {"bank_open", "bank_note", "bank_flag", "bank_find", "research_record", "research_relate",
-            "research_maintain", "research_settle", "workspace_create", "workspace_retire", "file_write",
+            "research_maintain", "research_settle", "workspace_create", "workspace_retire", "file_write", "file_edit",
             "workspace_sync", "library_register"}
 tools = {t.name: t for t in asyncio.run(A.mcp.list_tools())}
 for name in sorted(REQUIRED):
@@ -187,7 +187,7 @@ check(r[0] == "ok", "the lead's route to other branches is unchanged", r)
 C.git, C.get_ws = real_git, real_get
 
 # informal work (the Owner, 4 Dec): no commission, provenance from the connection
-r = run(A.research_record("note", "A conjecture from a conversation", "A probe.", "conversation", context="talk about state"))
+r = run(A.research_record("note", "A conjecture from a conversation", "A probe.", context="talk about state"))
 check(r[0] == "ok" and r[1].get("id"), "an idea is recorded without a commission", r)
 log = RS.git("log", "-1", "--format=%B").stdout
 check("Cascade-Research-Via: informal" in log and "Cascade-Research-Principal: binding-test" in log,
@@ -209,7 +209,7 @@ try:
 except Exception as e:  # noqa: BLE001 - no foundation in this test: getting past the binding is the point
     r = (type(e).__name__, str(e))
 check(r[0] != "Unbound", "a workspace can be created informally (stops here only for lack of a foundation)", r)
-r = run(A.research_record("note", "Bound probe", "A probe.", "test", "B9-A01", "banker-1"))
+r = run(A.research_record("note", "Bound probe", "A probe.", "B9-A01", "banker-1"))
 check(r[0] == "ok" and r[1].get("id"), "research_record with a binding is accepted", r)
 
 r = run(A.L.op_register(A.me(), "question", {"question": "x"}, "B9-A01", "critic-4"))
@@ -226,8 +226,8 @@ check(ev.get("gate-draw-0001", {}).get("kind") == "closed-draw" and ev["gate-dra
       "the ledger shows a completed draw under B9-A01", r)
 check(ev.get("bind-draw-0001", {}).get("rejected") and ev.get("no-such-draw-01", {}).get("rejected"),
       "an unclosed draw and an unknown id don't qualify", r)
-hy = run(A.research_record("hypothesis", "Gate probe", "A probe.", "test", "B9-A01", "lead"))
-dc = run(A.research_record("decision", "Gate decision", "Accept.", "test", "B9-A01", "lead"))
+hy = run(A.research_record("hypothesis", "Gate probe", "A probe.", "B9-A01", "lead"))
+dc = run(A.research_record("decision", "Gate decision", "Accept.", "B9-A01", "lead"))
 check(hy[0] == dc[0] == "ok", "setup: a hypothesis and a decision")
 r = run(A.research_settle(hy[1]["id"], "settled", "accept", "B9-A01", "lead", settled_by=dc[1]["id"],
                           scope="the probe", evidence=["gate-draw-0001"], conclusion=True, claim_type="interpretive"))
@@ -253,7 +253,7 @@ check(r[0] != "ok", "(a decision has no state; the gateway's tool never forwards
 # ------------------------------------------------------------------ role rules over the gateway: the Owner connection
 PLAIN = C.Principal("t11111111", "oauth:Claude", ["memory", "bank", "lean", "library"])
 OWNER = C.Principal("t22222222", "oauth:owner:Claude", ["memory", "bank", "lean", "library"], True)
-mg = svc("/create", {"kind": "note", "title": "Migrated", "claim": "x", "origin": "t", "migrated": True,
+mg = svc("/create", {"kind": "note", "title": "Migrated", "claim": "x", "migrated": True,
                      "commission": "B9-A01", "participant_id": "lead"})
 check(mg.get("ok"), "setup: a migrated record", mg)
 A.PRINCIPAL.set(PLAIN)

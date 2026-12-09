@@ -50,7 +50,7 @@ W = {"commission": C, "participant_id": arch}
 
 
 def rec(title, claim, grade="formal", lean=("X.a",), **kw):
-    body = dict({"kind": "finding", "title": title, "claim": claim, "origin": "pilot test", "grade": grade,
+    body = dict({"kind": "finding", "title": title, "claim": claim, "grade": grade,
                  **({"lean": [{"decl": d, "build": "b"} for d in lean]} if grade == "formal" else {})}, **W, **kw)
     r = call("/create", body)
     assert r.get("ok"), r
@@ -206,23 +206,27 @@ time.sleep(1.2)
 call("/revise", dict({"id": G, "claim": "## flip\nFlip sensitivity is relevance (changed).\n\n## essential\nEssential premises, sharpened.\n\n## product\nThe product case, again.",
                       "reason": "essential changed"}, **W))
 ok(call("/grounds", {"id": M})["exposed"] is not None, "a change to one of its sections exposes it")
-ok(call("/create", dict({"kind": "note", "title": "y" * 260, "claim": "c", "origin": "t"}, **W))["ok"], "titles up to 300 characters")
-long = call("/create", dict({"kind": "note", "title": "x" * 330, "claim": "c", "origin": "t"}, **W))
+ok(call("/create", dict({"kind": "note", "title": "y" * 260, "claim": "c"}, **W))["ok"], "titles up to 300 characters")
+long = call("/create", dict({"kind": "note", "title": "x" * 330, "claim": "c"}, **W))
 ok(not long["ok"] and "too long" in long["error"], "an overlong title says so", long.get("error"))
 
 # ---- deletion; commission ids without a Book
 D = call("/create", dict({"kind": "finding", "title": "Someone prefers the fibre-product reading", "claim": "Preferred.",
-                          "origin": "t", "grade": "argued", "books": ["I"], "author": "Owner (someone)"}, **W))["id"]
+                          "grade": "argued"}, **W))["id"]
 DEP = rec("Amalgamation account", "Rests on the preference.", lean=("X.amal",))
 rel(DEP, "depends_on", D)
 CH = rec("Chained account", "Rests on the amalgamation account.", lean=("X.chain",))
 rel(CH, "depends_on", DEP)
-Q = call("/create", dict({"kind": "question", "title": "Is the preference right?", "claim": "?", "origin": "t"}, **W))["id"]
+Q = call("/create", dict({"kind": "question", "title": "Is the preference right?", "claim": "?"}, **W))["id"]
 call("/settle", {"id": Q, "state": "settled", "settled_by": D, "reason": "answered", "commission": C, "participant_id": "lead"})
 NB = rec("Neighbour", "Related.", lean=("X.nb",))
 rel(NB, "relates", D, note="near")
-ok("books" not in call("/get", {"id": D})["record"] and "author" not in call("/get", {"id": D})["record"],
-   "listings carry neither Book nor author (frontmatter keeps them)")
+refused = call("/create", dict({"kind": "note", "title": "With provenance", "claim": "c", "books": ["I"],
+                                "author": "Owner (someone)"}, **W))
+ok(not refused["ok"] and "no provenance" in refused["error"], "a card with author or books is refused",
+   refused.get("error"))
+got = call("/get", {"id": D})["record"]
+ok(not {"books", "author", "origin"} & (set(got) | set(got["frontmatter"])), "cards carry no Book, author or origin")
 crit = call("/commission/participant", {"commission": C, "role": "critic"})["participant_id"]
 ok(not call("/maintain", {"id": D, "reason": "x", "delete": "false", "commission": C, "participant_id": crit})["ok"],
    "a critic does not delete")

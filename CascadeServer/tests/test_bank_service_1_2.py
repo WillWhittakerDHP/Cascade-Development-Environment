@@ -131,7 +131,7 @@ class Casebooks(unittest.TestCase):
     def tearDown(self):
         self.td.cleanup()
 
-    def test_population_documents(self):                     # 1.13.1
+    def test_population_documents(self):                     # 1.14.1
         import os
         S = self.S
         orig = S.WD / "original"
@@ -222,7 +222,7 @@ class Repairs(unittest.TestCase):
         st = S.survey({"action": "status", "survey": "svc-survey"})
         self.assertEqual(st["covered"], 5)
 
-    def test_define_guard_and_retire_through_the_service(self):          # 1.14.0, issues #307 and #308
+    def test_define_guard_and_retire_through_the_service(self):          # 1.15.0, issues #307 and #308
         S = self.S
         who = {"commission": "conversation", "participant_id": "curator"}
         with self.assertRaises((S.Bad, SystemExit)):                     # a revision that names none is refused

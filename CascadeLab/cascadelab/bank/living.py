@@ -71,7 +71,7 @@ With neither "family" nor "corrects" the case starts a new family. The bank assi
 authoring is recorded, with your commission, as your exposure to the case.
 """
 LABELS = ("domains", "scale", "complexity", "difficulty", "source_channel")
-# 1.14.0 (Owner, 9 Dec 2026). Whole-bank draws: a domain with fewer eligible families than this shares one
+# 1.15.0 (Owner, 9 Dec 2026). Whole-bank draws: a domain with fewer eligible families than this shares one
 # 'other fields' slot. 20 keeps every house trade (smallest: pests, 94) and water-quality (22) in its own slot as
 # before, pools every field added since (each under 10 families), and lets a field graduate to its own slot once
 # 20 eligible families can bear the per-slot rate of use; see CHANGES.md for the arithmetic.
@@ -122,7 +122,7 @@ def _next_id(existing, prefix_hint=None):
 
 def _store_shown(wd, kind, key, shown):
     """Keep exactly what was shown (protected area) and return its digest for the ledger.  The file is named by its
-    content, so a repeat opening of an unchanged case shows the same bytes: 1.13.1 keeps the stored (read-only) copy
+    content, so a repeat opening of an unchanged case shows the same bytes: 1.14.1 keeps the stored (read-only) copy
     instead of rewriting it, which raised PermissionError on every second opening."""
     raw = json.dumps(shown, ensure_ascii=False, indent=1).encode()
     p = Path("opened") / f"{kind}-{key}-{_sha(raw)[:12]}.json"
@@ -237,7 +237,7 @@ def add(wd, case, participant_id, commission="case-authoring", developed_for=Non
             "original_sha256": e["original_sha256"]}
     out = _complete_add(wd, done, participant_id, commission, placement, developed_for, claim_record)
     off = sorted(set(c.get("domains") or []) - set(DOMAINS))
-    if off:   # 1.14.0: the case is saved; the warning says the labels are outside the shared vocabulary
+    if off:   # 1.15.0: the case is saved; the warning says the labels are outside the shared vocabulary
         out = dict(out, domains_outside_vocabulary=off,
                    domains_note="These domain values are outside the shared vocabulary (bank_add with no arguments "
                                 "lists it). Whole-bank draws spread by domain, so an ad hoc value splits a field; "
@@ -531,7 +531,7 @@ def draw(wd, request_id, families, participant_id, commission, purpose, *, role=
             fams, dsha = CB.members(wd, casebook)
             pop = {"casebook": casebook, "definition_sha256": dsha, "families": sorted(fams)}
         where = f" within casebook {casebook}" if casebook else ""
-        # 1.14.0 (Owner, 9 Dec 2026): a whole-bank draw pools small fields into one 'other fields' slot
+        # 1.15.0 (Owner, 9 Dec 2026): a whole-bank draw pools small fields into one 'other fields' slot
         pool = POOL_BELOW if casebook is None else None
         try:     # spread the draw across distinct label values when the eligible population allows it
             rule = W.rule_template(wd, families=families, label=label, seed=request_id,
