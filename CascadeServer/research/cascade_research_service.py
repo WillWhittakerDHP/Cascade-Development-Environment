@@ -1038,16 +1038,22 @@ def commission_log(b):
     since = b.get("since")
     if since is not None and (not isinstance(since, str) or not re.match(r"^\d{4}-\d{2}-\d{2}([T ][\d:.+Z-]*)?$", since)):
         raise Bad("since: an ISO date or time")
-    args = ["log", "--format=%H%x1f%aI%x1f%s%x1f%b%x1e", "-E", f"--grep=^Cascade-Research-Commission: {re.escape(cid)}$"]
+    args = ["log", "--format=%x1e%H%x1f%aI%x1f%s%x1f%b%x1d", "--name-status", "--no-renames", "-E",
+            f"--grep=^Cascade-Research-Commission: {re.escape(cid)}$"]
     if since:
         args.append(f"--since={since}")
     raw = git(*args, check=False).stdout
     events = []
     for chunk in raw.split("\x1e"):
-        parts = chunk.strip("\n").split("\x1f")
+        if "\x1d" not in chunk:
+            continue
+        head_, files = chunk.split("\x1d", 1)
+        parts = head_.strip("\n").split("\x1f")
         if len(parts) < 4:
             continue
         sha, at, subject, bodytxt = parts[0].strip(), parts[1], parts[2], parts[3]
+        added = sorted(Path(p).stem for st, _, p in (x.partition("\t") for x in files.splitlines())
+                       if st == "A" and p.startswith(RECS + "/") and p.endswith(".md"))
         t = {}
         for line in bodytxt.splitlines():
             k, _, v = line.partition(": ")
@@ -1056,7 +1062,8 @@ def commission_log(b):
         if t.get("commission") != cid:
             continue
         events.append({"commit": sha, "at": at, "op": t.get("op"), "record": t.get("record"),
-                       "participant": t.get("participant"), "principal": t.get("principal"), "subject": subject[:200]})
+                       "participant": t.get("participant"), "principal": t.get("principal"), "subject": subject[:200],
+                       **({"records_added": added} if added else {})})
     events.reverse()                                   # oldest first
     by_op, by_part = {}, {}
     for e in events:
@@ -1066,10 +1073,11 @@ def commission_log(b):
             by_part[e["participant"]] += 1
     out = {"commission": cid, "since": since, "events": events, "counts_by_op": by_op,
            "writes_by_participant": by_part,
-           "records_created": [e["record"] for e in events if e["op"] == "create" and e["record"]],
+           "records_created": sorted({r for e in events for r in (e.get("records_added") or [])} |
+                                     {e["record"] for e in events if e["op"] == "create" and e["record"]}),
            "handoff_versions": [e["commit"] for e in events if e["op"] == "commission_handoff"],
            "reading": "Each event is one commit by the memory service, attributed by the commission and participant "
-                      "the writer was bound to. Participant attribution is who called the tool; a record's author "
+                      "the writer was bound to; records_added lists the record files a commit added (a batch adds several). Participant attribution is who called the tool; a record's author "
                       "field may credit someone else. Earlier handoff text is in Git at the listed commits."}
     try:
         c = _cload(cid)
@@ -3421,6 +3429,243 @@ def partners(b, recs=None):
     }
 
 
+# ----------------------------------------------------------------------------------------------- changes
+# How an area of research memory changed, read from the memory's own Git history: each commit's changed record files
+# are parsed before and after, so relations added, removed or re-qualified, records created, revised, settled and
+# deleted are recorded events, attributed by the commit's trailers (commission, participant, principal). Nothing is
+# inferred from creation dates. Where the history runs out it says so: before the memory's first commit, for a record
+# migrated from the earlier register, and for commits written outside the service (no trailers).
+CHANGES_SCHEMA = "cascade.changes/1"
+CHANGES_COMMIT_CAP = 3000
+
+
+def _trailers(text):
+    t = {}
+    for line in text.splitlines():
+        k, _, v = line.partition(": ")
+        if k in LOG_FIELDS:
+            t[LOG_FIELDS[k]] = v.strip()
+        elif k == "Cascade-Research-Via":
+            t["via"] = v.strip()
+    return t
+
+
+def _log_commits(rev_range, since=None):
+    """[(sha, first parent or None, iso time, trailers, subject, [(status, path)])], oldest first, for commits
+    touching the records directory."""
+    args = ["log", "--reverse", "--first-parent", "-m", "--format=%x1e%H%x1f%P%x1f%cI%x1f%s%x1f%B%x1d",
+            "--name-status", "--no-renames"]
+    if since:
+        args.append(f"--since={since}")
+    args += [rev_range, "--", RECS]
+    out = []
+    for chunk in git(*args, check=False).stdout.split("\x1e"):
+        if "\x1d" not in chunk:
+            continue
+        head_, files = chunk.split("\x1d", 1)
+        sha, parents, at, subject, body = (head_.split("\x1f") + [""] * 5)[:5]
+        fl = []
+        for line in files.splitlines():
+            st, _, path = line.partition("\t")
+            if st[:1] in "AMD" and path.startswith(RECS + "/") and path.endswith(".md"):
+                fl.append((st[:1], path))
+        out.append((sha.strip(), (parents.split() or [None])[0], at, _trailers(body), subject[:200], fl))
+    return out
+
+
+def _blobs(specs):
+    """{'<commit>:<path>': text} for the given specs, in one cat-file pass; missing objects are absent."""
+    specs = list(dict.fromkeys(specs))
+    if not specs:
+        return {}
+    raw = subprocess.run(["git", "-C", str(REPO), "cat-file", "--batch"], input="".join(s + "\n" for s in specs).encode(),
+                         capture_output=True, check=True).stdout
+    out, pos = {}, 0
+    for s in specs:
+        nl = raw.index(b"\n", pos)
+        head_ = raw[pos:nl].split()
+        if len(head_) == 2 and head_[1] == b"missing":
+            pos = nl + 1
+            continue
+        size = int(head_[2])
+        out[s] = raw[nl + 1: nl + 1 + size].decode("utf-8", errors="replace")
+        pos = nl + 1 + size + 1
+    return out
+
+
+def _rel_key(item):
+    if not isinstance(item, dict):
+        return None
+    ks = [k for k in item if k not in REL_META]
+    if len(ks) != 1:
+        return None
+    meta = {k: item[k] for k in sorted(REL_META) if k in item and item[k] not in (None, "", [])}
+    return ks[0], str(item[ks[0]]), meta
+
+
+def _parse_or_none(text, name):
+    if text is None:
+        return None
+    try:
+        return parse(text, name)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def changes(b):
+    """How a focus area changed between two memory commits: recorded events, oldest first, each with its commit,
+    time and attribution, plus the focus's starting state so a reader can replay it."""
+    until = b.get("until") or "HEAD"
+    recs_u, cu = load_at(until)
+    g = _struct_graph(recs_u)
+    F, how = _subject(b.get("focus"), recs_u, g)
+    lineage = set()                                     # retired predecessors carried or superseded into the focus
+    stack = list(F)
+    while stack:
+        x = stack.pop()
+        for item in recs_u.get(x, {"fm": {}})["fm"].get("relations") or []:
+            k = _rel_key(item)
+            if k and k[0] in ("carries", "supersedes") and k[1] in recs_u and k[1] not in F and k[1] not in lineage:
+                lineage.add(k[1])
+                stack.append(k[1])
+    if b.get("neighbours"):
+        nb = set().union(*(g["nb"]["specific" if b.get("neighbours") == "specific" else "all"][x] for x in F)) - F
+    else:
+        nb = set()
+    focus = F | lineage | nb
+    since = b.get("since")
+    rng, since_date = cu, None
+    if since:
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}([T ][\d:.+Z-]*)?", str(since)):
+            since_date = since
+        else:
+            _, cs = load_at(since)
+            rng = f"{cs}..{cu}"
+    commits = _log_commits(rng, since_date)
+    truncated = len(commits) > CHANGES_COMMIT_CAP
+    commits = commits[-CHANGES_COMMIT_CAP:]
+    specs = []
+    for sha, parent, _at, _t, _s, files in commits:
+        for st, path in files:
+            if st != "A" and parent:
+                specs.append(f"{parent}:{path}")
+            if st != "D":
+                specs.append(f"{sha}:{path}")
+    blobs = _blobs(specs)
+    root = git("rev-list", "--max-parents=0", cu, check=False).stdout.split()
+    events, touched = [], set()
+    for sha, parent, at, t, subject, files in commits:
+        attributed = bool(t.get("op"))
+        who = {"commit": sha, "at": at, "op": t.get("op"), "commission": t.get("commission"),
+               "participant": t.get("participant"), "principal": t.get("principal"),
+               "attributed": attributed, **({} if attributed else {"subject": subject})}
+        for st, path in files:
+            rid = Path(path).stem
+            old = _parse_or_none(blobs.get(f"{parent}:{path}") if parent and st != "A" else None, path)
+            new = _parse_or_none(blobs.get(f"{sha}:{path}") if st != "D" else None, path)
+            ofm, obody = old if old else ({}, "")
+            nfm, nbody = new if new else ({}, "")
+            orels = {k[:2]: k[2] for k in map(_rel_key, ofm.get("relations") or []) if k}
+            nrels = {k[:2]: k[2] for k in map(_rel_key, nfm.get("relations") or []) if k}
+            rel_touch = any(rid in focus or tgt in focus for (_v, tgt) in set(orels) | set(nrels))
+            if rid not in focus and not rel_touch:
+                continue
+            if rid in focus or (new and not old and rel_touch):
+                if not old and new:
+                    events.append(dict(who, event="created", record=rid, title=title_of(nbody), kind=nfm.get("kind"),
+                                       origin=str(nfm.get("origin", ""))[:300]))
+                elif old and not new:
+                    events.append(dict(who, event="deleted", record=rid, title=title_of(obody)))
+                elif old and new:
+                    ch = {}
+                    if title_of(obody) != title_of(nbody):
+                        ch["title"] = [title_of(obody), title_of(nbody)]
+                    if obody != nbody and "title" not in ch:
+                        ch["body"] = "changed"
+                    for k in ("grade", "state", "kind", "version"):
+                        if ofm.get(k) != nfm.get(k):
+                            ch[k] = [ofm.get(k), nfm.get(k)]
+                    if ch:
+                        events.append(dict(who, event="revised", record=rid, changes=ch))
+            for key in sorted(set(orels) | set(nrels)):
+                v, tgt = key
+                if rid not in focus and tgt not in focus:
+                    continue
+                if key in nrels and key not in orels and not (old is None and rid not in focus and tgt not in focus):
+                    events.append(dict(who, event="relation added", source=rid, verb=v, target=tgt, meta=nrels[key]))
+                elif key in orels and key not in nrels:
+                    events.append(dict(who, event="relation removed", source=rid, verb=v, target=tgt, meta=orels[key],
+                                       **({"with_record": "deleted"} if new is None else {})))
+                elif key in orels and key in nrels and orels[key] != nrels[key]:
+                    events.append(dict(who, event="relation qualified", source=rid, verb=v, target=tgt,
+                                       before=orels[key], after=nrels[key]))
+            touched.add(rid)
+    # where the history runs out
+    first_seen = {}
+    for e in events:
+        for k in ("record", "source", "target"):
+            if e.get(k) and e[k] not in first_seen:
+                first_seen[e[k]] = e
+    limits = []
+    if root and not since:
+        limits.append({"where": "memory begins", "commit": root[0],
+                       "reading": "the research memory's first commit; anything earlier is in the earlier register "
+                                  "(RESEARCH/ on research/book-iii) and is not read here"})
+    for rid in sorted(focus):
+        r = recs_u.get(rid)
+        if not r:
+            continue
+        origin = str(r["fm"].get("origin", ""))
+        fs = first_seen.get(rid)
+        if "earlier register" in origin:
+            limits.append({"where": "migrated record", "record": rid, "reading": "this record came from the earlier "
+                           "register; its history before migration is there, not in these events", "origin": origin[:300]})
+        if not fs or fs.get("event") != "created":
+            limits.append({"where": "created before the range", "record": rid,
+                           "reading": "its creation lies before the events shown; the starting state includes it"})
+    unattributed = sorted({e["commit"] for e in events if not e["attributed"]})
+    if unattributed:
+        limits.append({"where": "written outside the service", "commits": unattributed,
+                       "reading": "these commits carry no service trailers: who and under which commission is unknown"})
+    # starting state: the focus at the parent of the first commit read (or empty before the memory began)
+    start = commits[0][1] if commits else cu
+    base_cards, base_arcs = {}, []
+    if start:
+        recs_s, _ = load_at(start)
+        for rid in sorted(focus & set(recs_s)):
+            base_cards[rid] = {"title": title_of(recs_s[rid]["body"]), "kind": recs_s[rid]["fm"].get("kind")}
+            for item in recs_s[rid]["fm"].get("relations") or []:
+                k = _rel_key(item)
+                if k and (k[1] in focus):
+                    base_arcs.append({"source": rid, "verb": k[0], "target": k[1], **k[2]})
+    cards = {}
+    for rid in sorted(focus | {e.get("source") for e in events if e.get("source")} |
+                      {e.get("target") for e in events if e.get("target")} | {e.get("record") for e in events if e.get("record")}):
+        if not rid:
+            continue
+        r = recs_u.get(rid)
+        cards[rid] = {"title": title_of(r["body"]) if r else None, "kind": r["fm"].get("kind") if r else None,
+                      "in_focus": rid in focus, "role": "focus" if rid in F else "predecessor" if rid in lineage
+                      else "neighbour" if rid in nb else "outside",
+                      "current_at_until": bool(r) and rid in g["cur"], "exists_at_until": bool(r)}
+    by = {}
+    for e in events:
+        key = e["commission"] or ("informal" if e["attributed"] else "unattributed")
+        by[key] = by.get(key, 0) + 1
+    return {"schema": CHANGES_SCHEMA, "head": cu, "query": {"focus": b.get("focus"), "since": since, "until": cu,
+                                                              "neighbours": b.get("neighbours") or False},
+            "focus": {"members": sorted(F), "resolved": how, "predecessors": sorted(lineage), "neighbours": sorted(nb)},
+            "range": {"from_parent_of": commits[0][0] if commits else None, "start_state_at": start, "commits_read": len(commits),
+                      "truncated": truncated},
+            "start": {"cards": base_cards, "arcs": base_arcs},
+            "events": events, "events_by_commission": dict(sorted(by.items(), key=lambda x: (-x[1], x[0]))),
+            "cards": cards, "history_limits": limits,
+            "reading": ("Events are read from Git: each changed record file is parsed before and after its commit. "
+                        "Replaying the events over `start` gives the focus's relations after any commit. Attribution "
+                        "comes from the service's commit trailers; `attributed: false` means a commit made outside the "
+                        "service. history_limits says where the record runs out.")}
+
+
 # ----------------------------------------------------------------------------------------------- server
 
 class Handler(BaseHTTPRequestHandler):
@@ -3482,7 +3727,7 @@ class Handler(BaseHTTPRequestHandler):
             "/commission/transcript": lambda: commission_transcript(b),
             "/by_decl": lambda: by_decl(b), "/commission/log": lambda: commission_log(b),
             "/revise": lambda: revise(b), "/grounds": lambda: grounds_report(b),
-            "/between": lambda: between(b), "/partners": lambda: partners(b),
+            "/between": lambda: between(b), "/partners": lambda: partners(b), "/changes": lambda: changes(b),
             "/commission/list": lambda: {"ids": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml"))}}
         if self.path in routes:
             return self.handle_one(routes[self.path])

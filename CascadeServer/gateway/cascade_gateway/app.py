@@ -490,8 +490,8 @@ mcp = MCPServer("cascade-lab", instructions=(
     "blind examination bank_seal, bank_answers, bank_unseal, bank_amend. Nothing is published "
     "until workspace_publish. Checks are fresh elaboration against a cached, source-bound foundation build. "
     "The research memory (what has been thought, found, challenged and wondered about): research_on (everything "
-    "bearing on a concept), research_search, research_get, research_history, research_between (how two subjects connect) and research_partners "
-    "(unlinked cards beside one); contribute with research_record, "
+    "bearing on a concept), research_search, research_get, research_history, research_between (how two subjects connect), research_partners "
+    "(unlinked cards beside one) and research_changes (how an area changed, commit by commit); contribute with research_record, "
     "research_relate, research_maintain, research_review, research_settle; research_schema gives the rules. Every result carries its "
     "Cascade version and whether it has been checked under the active release. Recording ideas and exploring need no "
     "commission; bank evidence, reviews, conclusions and publishing belong to one (each tool says which)."),
@@ -1161,6 +1161,22 @@ async def research_partners(seed: str | list[str], partners: int = 10, min_share
 
 
 @mcp.tool(annotations=RO)
+async def research_changes(focus: str | list[str], since: str | None = None, until: str | None = None,
+                           neighbours: str | None = None, store: str | None = None) -> dict:
+    """How an area of research memory changed, as recorded events read from the memory's Git history: each
+    changed record is compared before and after its commit, so records created, revised (title, claim, grade,
+    state) and deleted, and relations added, removed or re-qualified (note, part, preserves…) are events with their
+    commit, time, commission and participant. focus takes research_between's subject forms, resolved at `until`;
+    records the focus carries or supersedes join it, and neighbours="all" or "specific" adds the cards adjacent to
+    it. since: a memory commit or ISO date (default: the whole history); until: a commit (default HEAD). The result
+    (schema cascade.changes/1) includes the focus's starting state, so replaying the events gives its relations
+    after any commit, and history_limits says where the record runs out (before the memory began, migration from
+    the earlier register, commits written outside the service). Render with scripts/changes_page.py."""
+    return await R.call(me(), "/changes", {"focus": focus, "since": since, "until": until, "neighbours": neighbours,
+                                           "store": store})
+
+
+@mcp.tool(annotations=RO)
 async def research_view(name: str, author: str | None = None,
                         concept: str | None = None, id: str | None = None, store: str | None = None) -> dict:
     """A generated view as Markdown: register, findings, opportunities, objections,
@@ -1589,6 +1605,7 @@ REST = {
     "research_on": (research_on, True), "research_search": (research_search, True), "research_get": (research_get, True),
     "research_history": (research_history, True), "research_view": (research_view, True),
     "research_between": (research_between, True), "research_partners": (research_partners, True),
+    "research_changes": (research_changes, True),
     "research_log": (research_log, True), "research_grounds": (research_grounds, True),
     "research_revise": (research_revise, True),
     "research_schema": (research_schema, True), "research_status": (research_status, True),
