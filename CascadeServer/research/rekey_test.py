@@ -185,6 +185,12 @@ ok(ch["events"][0]["record"] == km[B] and ch["events"][0]["commission"] == C, "e
 log = call("/commission/log", {"commission": C})
 ok(km[A] in log["records_created"] and A not in log["records_created"] and log["former_ids"][A] == km[A],
    "an old commission's log names its cards by key, with their former ids", log.get("former_ids"))
+elog = call("/commission/log", {"commission": E})
+ok(not elog["records_created"] and all("records_added" not in e for e in elog["events"]),
+   "the rekey commission's log claims no card as created", elog)
+out = call("/view", {"name": "outrun"})
+ok(out.get("ok") and m._last_revised(km[A], m.load_read(), "HEAD")["commit"] != post,
+   "the rekey commit is not a card's last revision", m._last_revised(km[A], m.load_read(), "HEAD"))
 g = call("/get", {"id": A})
 ok(g.get("ok") and g["record"]["id"] == km[A] and g["resolved_from"]["former_id"] == A
    and g["record"]["former_ids"] == [A], "a former id reads its card and says so", g)
@@ -195,6 +201,32 @@ ok(not w.get("ok"), "a relation to a former id is refused", w)
 pinned = call("/between", {"a": A, "b": B, "at": pre_head})
 ok(pinned.get("ok") and A in pinned["cards"] and pinned["cards"][A]["current_key"] == km[A],
    "a pinned view from before reads the history it identifies, with today's keys beside", pinned)
+
+# a failed apply leaves the checkout clean, even after commit() has staged everything
+h0 = m.head()
+m.git("checkout", "-q", "-b", "scratch-rollback", h0)
+m.git("reset", "-q", "--hard", pre_head)
+m._KEYS.clear(); m._READ.clear(); m._CREATED.clear()
+real_git = m.git
+def failing_git(*a, **k):
+    if a[:1] == ("-c",) and "commit" in a:
+        raise m.Bad("injected commit failure")
+    return real_git(*a, **k)
+m.git = failing_git
+failure = ""
+try:
+    dd = m.rekey(dict(L, principal="test", request_id="rekey-fail-0001"))
+    m.rekey(dict(L, principal="test", request_id="rekey-fail-0002", dry_run=False, expected_head=dd["head"]))
+except m.Bad as e:
+    failure = str(e)
+m.git = real_git
+ok("injected commit failure" in failure, "the injected failure struck at the commit", failure)
+ok(m.head() == pre_head and not m.git("status", "--porcelain").stdout, "a failed apply leaves the checkout clean")
+m.git("checkout", "-q", m.BRANCH)
+m.git("branch", "-q", "-D", "scratch-rollback")
+m.git("reset", "-q", "--hard", h0)
+m._KEYS.clear(); m._READ.clear(); m._CREATED.clear(); m._AT.clear()
+ok(m.head() == h0 and m.key_map() == km, "back to the migrated memory")
 
 # ------------------------------------------------------------------ retry, idempotence, second run
 r = call("/rekey", dict(L, dry_run=False, expected_head=D["head"], request_id=rq))

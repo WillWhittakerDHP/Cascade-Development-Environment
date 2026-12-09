@@ -1284,6 +1284,8 @@ def commission_log(b):
                 t[LOG_FIELDS[k]] = v.strip()
         if t.get("commission") != cid:
             continue
+        if t.get("op") == "rekey":                     # renamed cards; it created none
+            added = []
         events.append({"commit": sha, "at": at, "op": t.get("op"), "record": t.get("record"),
                        "participant": t.get("participant"), "principal": t.get("principal"), "subject": subject[:200],
                        **({"records_added": added} if added else {})})
@@ -2672,7 +2674,8 @@ def rekey(b):
                       f"{KEYS_FILE}. An address change: no claim, revision, review, settlement or exposure changed.")
             res = commit([], "rekey", "corpus", "dated ids become card keys", reason, who, bound=bound)
         except Exception:
-            git("checkout", "-q", "--", "research", check=False)
+            git("reset", "-q", "HEAD", "--", "research", check=False)     # commit() may have staged everything
+            git("checkout", "-q", "HEAD", "--", "research", check=False)
             git("clean", "-q", "-fd", "--", "research", check=False)
             _KEYS.clear(); _READ.clear(); _CREATED.clear()
             raise
@@ -4413,8 +4416,14 @@ def _dossier(rid, recs, g, full, at):
 
 
 def _last_revised(rid, recs, at):
-    out = git("log", "-1", "--format=%H%x1f%aI", at, "--", recs[rid]["file"], check=False).stdout.strip().split("\x1f")
-    return {"commit": out[0], "at": out[1]} if len(out) == 2 else None
+    """The last commit that changed the card, across its former paths; the rekey migration is not a revision."""
+    paths = list(dict.fromkeys([recs[rid]["file"]] + record_paths(rid)))
+    for line in git("log", "--format=%H%x1f%aI%x1f%(trailers:key=Cascade-Research-Op,valueonly,separator=%x2c)", at,
+                    "--", *paths, check=False).stdout.splitlines():
+        out = line.split("\x1f")
+        if len(out) >= 2 and (out[2:] or [""])[0].strip() != "rekey":
+            return {"commit": out[0], "at": out[1]}
+    return None
 
 
 def _outrun_entry(rid, recs, g, created, at):
