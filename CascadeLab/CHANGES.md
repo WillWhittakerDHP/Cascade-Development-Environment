@@ -1,5 +1,35 @@
 # CascadeLab changes
 
+## 1.14.0 — SQL experiments (2026-12-09; CE-12, Owner-approved scope with corrections)
+
+- **`cascadelab sql`** (`cascadelab/sql/`): experiments (`CASCADELAB-SQL-1`) that build several database realizations of
+  a finite situation in SQLite, change them by steps, observe them at checkpoints and compare them. Raw results are
+  kept as returned, each cell with its storage class. Comparisons choose structure (sequence · bag · set) and cell
+  equality (typed · sql-distinct) separately and report every combination with witnesses; a sequence comparison needs
+  a declared ORDER BY basis, checked on the returned rows, with ties compared as bags.
+- **Information access is part of the experiment.** A step declares what each realization receives: its own database
+  (`retained`), the payload, the source situation (attached read-only, reads logged by table), or facts the runner
+  supplies from the source (recorded as such). The runner enforces this for SQL (attachments, bound parameters, an
+  authorizer refusing ATTACH, DETACH, PRAGMA and transaction control). Custom Python encodings, updaters, decoders and
+  references receive only their permitted inputs and are identified by digest; they are not confined, and results
+  say so. Dependence on an available source is not tested.
+- **Transactions.** Each step runs per realization in one transaction; a failing statement rolls the step back and is
+  recorded as an outcome. rowcount is sqlite3_changes() per statement.
+- **Interpretations** decode an observation (declarative or custom; the decoder receives the rows only) and compare it
+  with a reference: a relational-algebra term over the situation (set or bag) or custom code. Assumptions are checked
+  on the situation; a failed assumption gives `assumption_failed`, with the raw comparison kept.
+- **`sql explore`**: every situation over a declared domain and every step word up to a length, each run from the
+  initial state, with per-target initial-agreement selection; reports the shortest separating word and the first
+  situation in a stated order. Exhaustive claims only for controlled experiments; a ceiling refuses oversize runs.
+- **`sql replay`** checks the digests of the experiment, custom code and prebuilt databases and reruns from the
+  initial state; **`sql diff`** compares two results part by part.
+- Exit: 0 expectations met · 1 one failed · 2 execution failed or an expected comparison unperformed · 3 exploration
+  refused · 4 invalid experiment. `not_compared` without an expectation never affects the exit.
+- Worked examples (`examples/sql/`): a family stored whole or as its two halves under insertion and deletion (projection
+  maintenance versus pair reconstruction; requested deletion versus a supplied actual-deletion fact; the
+  diagonal/crossed contrast); a left join read under the inside identification; structure and cell equality.
+  Full-answer fixtures and adverse controls in `SQLExperiments`.
+
 ## 1.13.0 — Casebooks; reading distinguished from examination; authoring records its origin (2026-12-08; Owner, "Cascade — Casebooks: response to engineering assessment")
 
 - **Casebooks** (`cascadelab/bank/casebooks.py`). Collections gathered by intellectual concern over the one population,

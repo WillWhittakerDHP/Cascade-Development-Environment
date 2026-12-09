@@ -1,0 +1,35 @@
+{
+ "label": "exhaustive",
+ "runs": 56,
+ "targets": {
+  "pairs whole~halves": {
+   "by_length": {
+    "0": {
+     "agree": 10,
+     "runs": 10
+    },
+    "1": {
+     "agree": 28,
+     "disagree": 12,
+     "runs": 40
+    }
+   },
+   "claim": "shortest separating word within the declared domain has length 1; the situation is the first in order (total rows, then lexicographic) that separates at that length",
+   "first_separation": {
+    "length": 1,
+    "situation": {
+     "G": [
+      [
+       0,
+       0
+      ]
+     ]
+    },
+    "word": [
+     "insert[1,1]"
+    ]
+   },
+   "situations_selected": 10
+  }
+ }
+}

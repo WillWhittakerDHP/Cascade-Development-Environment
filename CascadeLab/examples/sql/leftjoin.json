@@ -1,0 +1,248 @@
+{
+ "schema": "CASCADELAB-SQL-1",
+ "title": "Unmatched rows of a left join read as side values the family does not realize (under the inside identification)",
+ "universe": {
+  "X": [
+   0,
+   1
+  ],
+  "Y": [
+   0,
+   1
+  ],
+  "I": [
+   0,
+   1
+  ]
+ },
+ "situation": {
+  "relations": {
+   "G": {
+    "sorts": [
+     "X",
+     "Y"
+    ],
+    "rows": [
+     [
+      0,
+      0
+     ]
+    ]
+   },
+   "S1": {
+    "sorts": [
+     "X"
+    ],
+    "rows": [
+     [
+      0
+     ],
+     [
+      1
+     ]
+    ]
+   },
+   "S2": {
+    "sorts": [
+     "Y"
+    ],
+    "rows": [
+     [
+      0
+     ]
+    ]
+   }
+  },
+  "maps": {
+   "iota": {
+    "from": "X",
+    "to": "I",
+    "pairs": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "kappa": {
+    "from": "Y",
+    "to": "I",
+    "pairs": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   }
+  }
+ },
+ "realizations": {
+  "sides": {
+   "ddl": "CREATE TABLE s1(x INTEGER PRIMARY KEY, i INTEGER NOT NULL) STRICT; CREATE TABLE s2(y INTEGER PRIMARY KEY, i INTEGER NOT NULL) STRICT; CREATE TABLE g(x INTEGER NOT NULL, y INTEGER NOT NULL, PRIMARY KEY (x, y)) STRICT;",
+   "load": [
+    {
+     "table": "s1",
+     "from": "S1",
+     "columns": [
+      0,
+      {
+       "map": "iota",
+       "col": 0
+      }
+     ]
+    },
+    {
+     "table": "s2",
+     "from": "S2",
+     "columns": [
+      0,
+      {
+       "map": "kappa",
+       "col": 0
+      }
+     ]
+    },
+    {
+     "table": "g",
+     "from": "G",
+     "columns": [
+      0,
+      1
+     ]
+    }
+   ]
+  }
+ },
+ "observations": {
+  "unmatched": {
+   "sql": {
+    "sides": "SELECT s1.x FROM s1 LEFT JOIN s2 ON s1.i = s2.i WHERE s2.y IS NULL"
+   }
+  },
+  "padded": {
+   "sql": {
+    "sides": "SELECT s1.x, s2.y FROM s1 LEFT JOIN s2 ON s1.i = s2.i"
+   }
+  }
+ },
+ "interpretations": {
+  "unmatched = side values not realized": {
+   "observation": "unmatched",
+   "realization": "sides",
+   "decode": {
+    "columns": [
+     0
+    ],
+    "as": "set"
+   },
+   "reference": {
+    "ra": [
+     "diff",
+     [
+      "rel",
+      "S1"
+     ],
+     [
+      "project",
+      [
+       "rel",
+       "G"
+      ],
+      [
+       0
+      ]
+     ]
+    ]
+   },
+   "assumes": [
+    {
+     "name": "inside identification",
+     "eq": [
+      [
+       "project",
+       [
+        "rel",
+        "G"
+       ],
+       [
+        0
+       ]
+      ],
+      [
+       "project",
+       [
+        "join",
+        [
+         "extend",
+         [
+          "rel",
+          "S1"
+         ],
+         "iota",
+         0
+        ],
+        [
+         "extend",
+         [
+          "rel",
+          "S2"
+         ],
+         "kappa",
+         0
+        ],
+        [
+         [
+          1,
+          1
+         ]
+        ]
+       ],
+       [
+        0
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": "agree"
+  },
+  "padding read as an unknown partner": {
+   "observation": "padded",
+   "realization": "sides",
+   "decode": {
+    "columns": [
+     0,
+     1
+    ],
+    "as": "set"
+   },
+   "reference": {
+    "ra": [
+     "join",
+     [
+      "rel",
+      "S1"
+     ],
+     [
+      "rel",
+      "S2"
+     ],
+     [
+      [
+       0,
+       0
+      ]
+     ]
+    ]
+   }
+  }
+ }
+}

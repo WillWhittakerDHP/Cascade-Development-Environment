@@ -61,6 +61,8 @@ checked example, its bounds and its Lean boundary. The common ones:
 | generate seeded or full-grammar families | `bin/cascadelab gen small OUT.json --seed S` · `book1-diff --fuzz 0:50` |
 | a question over a finite relational family (Book II/III) with a kernel proof | `bin/cascadelab relational SPEC.json --kernel` (format: `cascadelab/lean/relational.py`) |
 | is a linear system observable, or a linear target recoverable, and by which routes? (exact; with result-level warrant) | `bin/cascadelab observability SPEC.json` (format: `cascadelab/finite/observability.py`) |
+| do two database designs answer the same questions, before and after changes? (raw rows; explicit structure × cell equality; what each update could see) | `bin/cascadelab sql run EXP.json` · `sql replay R.json` · `sql diff R1 R2` (format: `cascadelab/sql/core.py`; examples: `examples/sql/`) |
+| does a SQL query compute a mathematical operation under an explicit encoding, and where do realizations that agree now separate later? | `bin/cascadelab sql run EXP.json` (interpretations against the reference algebra) · `bin/cascadelab sql explore EXP.json` (every situation, every step word up to a length) |
 | rival observation notions on a finite update system | `bin/cascadelab history --system S.json --obs trace,final_key,each_key` |
 | run any Lean file against N (kept outside N) | `bin/cascadelab lean FILE.lean` |
 | Gen 9 case bank | `bin/cascadelab bank init WD` → `selftest` → `import-history` → `status` (see §4) |
