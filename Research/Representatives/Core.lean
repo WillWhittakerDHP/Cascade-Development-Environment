@@ -375,7 +375,7 @@ theorem member_decides_inter {t : M} {e : Q} (ht : t ∈ Γ) (h : Decides sat Γ
     (he : e ∈ Qs) (hp : Poss sat Γ e) :
     t ∈ Γ ∩ {x | sat x e} ∧ Decides sat (Γ ∩ {x | sat x e}) Qs (sat t) := by
   have hte : sat t e := (h e he).1 hp
-  refine ⟨⟨ht, hte⟩, (member_decides_iff ⟨ht, hte⟩).2 fun x hx q hq hs => ?_⟩
+  refine ⟨⟨ht, hte⟩, (member_decides_iff (Γ := Γ ∩ {x | sat x e}) ⟨ht, hte⟩).2 fun x hx q hq hs => ?_⟩
   exact (member_decides_iff ht).1 h x hx.1 q hq hs
 
 end Cascade.Research.Representatives
