@@ -290,7 +290,7 @@ function draw() {
     for (const [n, h] of S.E.neighbourhoods.entries()) {
       if (h.isolated || h.size < 2) continue;
       const x = (h.x - S.cam.cx) * S.cam.k + W / 2, y = (h.y - (h.reach || 0) - S.cam.cy) * S.cam.k + H / 2 - 9;
-      halo(h.label, x, y, "#333", "center");
+      halo(h.label, x, y, HOOD_COLS[n % HOOD_COLS.length], "center");
     }
   } else {
     const placed = [];
