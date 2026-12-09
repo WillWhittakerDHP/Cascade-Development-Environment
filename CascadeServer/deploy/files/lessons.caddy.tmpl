@@ -33,7 +33,8 @@
 				uri /_lesson/check
 			}
 			@notfile {
-				not path /
+				# Let file_server serve these sections and canonicalize their bare paths.
+				not path / /slides /slides/ /books /books/
 				not file
 			}
 			redir @notfile / 302
