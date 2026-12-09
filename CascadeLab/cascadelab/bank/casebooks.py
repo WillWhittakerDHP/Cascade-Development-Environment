@@ -359,7 +359,10 @@ def document(wd, path, start_line=1):
     out, n, i = [], 0, start_line - 1
     while i < len(lines) and (n + len(lines[i]) <= DOC_CHARS or not out):
         out.append(lines[i]); n += len(lines[i]); i += 1
-    return {"status": "historical", "note": HISTORICAL, "source": _source(wd),
+    truncated = n > DOC_CHARS                   # one line longer than a page: its first DOC_CHARS characters
+    if truncated:
+        out = [out[0][:DOC_CHARS]]
+    return {**({"truncated_line": start_line} if truncated else {}),"status": "historical", "note": HISTORICAL, "source": _source(wd),
             "path": path, "bytes": len(b), "sha256": W.sha_bytes(b), "lines": len(lines),
             "from_line": start_line, "to_line": i, "next_start_line": i + 1 if i < len(lines) else None,
             "text": "".join(out)}

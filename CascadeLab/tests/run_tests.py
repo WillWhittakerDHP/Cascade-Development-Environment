@@ -940,6 +940,9 @@ class Casebooks(unittest.TestCase):
         self.assertLessEqual(len(g["text"]), self.CB.DOC_CHARS)
         g2 = self.CB.document(self.wd, "docs/POPULATION_GUIDE.md", g["next_start_line"])
         self.assertEqual(g2["from_line"], g["to_line"] + 1)
+        (orig / "wide.txt").write_text("x" * (self.CB.DOC_CHARS + 5) + "\nend\n")
+        w = self.CB.document(self.wd, "wide.txt")
+        self.assertEqual((len(w["text"]), w["truncated_line"], w["next_start_line"]), (self.CB.DOC_CHARS, 1, 2))
         for bad in ("cases/collection.json", "../LEDGER.json", "link.md", "blob.bin", "nope.md"):
             with self.assertRaises(SystemExit):
                 self.CB.document(self.wd, bad)
