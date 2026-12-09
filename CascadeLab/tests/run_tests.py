@@ -1388,7 +1388,7 @@ class LabSource(unittest.TestCase):
                 if c["cites"]["declarations"]:
                     self.assertTrue(c["cites"]["modules"], "declarations without their modules")
                 for r in c["research"]:
-                    self.assertRegex(r, r"^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$")
+                    self.assertRegex(r, r"^[a-hjkmnp-tv-z][2-9a-hjkmnp-tv-z]{7}$")  # a research card key (CE-09)
                 if listed is not None and not c["cites"].get("foundation"):
                     missing = [m for m in c["cites"]["modules"] if m not in listed]
                     self.assertEqual(missing, [], "cited modules not in the selected foundation's manifest")
