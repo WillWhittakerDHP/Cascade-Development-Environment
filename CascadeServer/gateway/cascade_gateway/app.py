@@ -1379,25 +1379,6 @@ async def research_maintain(id: str, reason: str, commission: str | None = None,
                                             "request_id": request_id}, write=True)
 
 
-@mcp.tool()
-async def research_migrate_provenance(commission: str, participant_id: str, dry_run: bool = True,
-                                      qualifications_placed: dict | None = None,
-                                      request_id: str | None = None) -> dict:
-    """The provenance migration (Owner, 9 Dec 2026): cards carry no author, origin or books, and no `historical`.
-    One commit, under a commission, by its lead or the Owner. Every card loses author, origin and books. A card with
-    `historical` keeps its evidence identity (locator, member, foundation) in version_source and drops the rest,
-    once qualifications_placed ({"<card id>": "claim" or "<related card id>"}) says where its qualification now
-    lives as mathematics (revise it into the claim with research_revise first, or record it as its own related
-    card). Cards without a placement wait and are listed. dry_run (default) writes nothing: it reports the counts,
-    every historical card and what would change. Pass a stable request_id with dry_run=false."""
-    if not dry_run and not request_id:
-        raise C.GatewayError("provide a stable request_id to run the migration")
-    return await R.call(me(), "/migrate_provenance", {"commission": commission, "participant_id": participant_id,
-                                                      "dry_run": dry_run, "request_id": request_id,
-                                                      "qualifications_placed": qualifications_placed},
-                        write=True)
-
-
 async def verified_evidence(request_ids) -> list:
     """What the bank's ledger shows for each named draw: a completed close (`closed-draw`) or a concluded sealed
     examination (`sealed-examination`: the claim unsealed after the answers), and the commission it was drawn under.
@@ -1604,7 +1585,7 @@ COMMISSION_OPTIONAL = {"workspace_create", "file_write", "file_edit", "workspace
                        "bank_note", "bank_add", "bank_flag", "research_record", "research_record_batch", "research_relate", "research_maintain",
                        "research_settle", "library_register"}
 COMMISSION_REQUIRED = {"workspace_publish", "bank_draw", "bank_seal", "bank_answers", "bank_unseal", "bank_amend",
-                       "bank_close", "bank_retire", "research_review", "research_migrate_provenance", "library_rebuild",
+                       "bank_close", "bank_retire", "research_review", "library_rebuild",
                        "library_export"}
 COMMISSION_RULES = {
     "optional": ("Commission: optional. Informal work (a conversation, exploration) leaves `commission` and "
@@ -1667,7 +1648,6 @@ REST = {
     "return_file": (return_file, True), "return_mark": (return_mark, True), "commission_stop": (commission_stop, True),
     "commission_transcript": (commission_transcript, True),
     "research_relate": (research_relate, True), "research_maintain": (research_maintain, True),
-    "research_migrate_provenance": (research_migrate_provenance, True),
     "research_record_batch": (research_record_batch, True), "research_settle": (research_settle, True), "research_review": (research_review, True),
 }
 REST.update(LIBRARY_REST)

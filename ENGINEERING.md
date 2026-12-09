@@ -103,6 +103,7 @@ Unit suites run without a server: `python3 CascadeServer/research/*_test.py`, `C
 - **Token listings:** OAuth tokens expire hourly and show as `EXPIRED`. Only `live` ones count.
 - **Merges through the Mac's `gh` appear under the Owner's name.** Check a PR's branch and title before merging.
 - **Hooks and agents load only on `main`-based branches.** A session on a stale branch gets no stop hook and no specialists.
+- **A running session keeps the tool list it connected with.** After a gateway deploy that adds or changes tools, a session that connected before it still lists the old tools, and reconnecting the connector does not refresh it. Start a fresh session to use the new tools (CE-08 lost its lead session to this).
 - **One server name everywhere:** `Cascade_Lab` (tools `mcp__Cascade_Lab__*`).
 
 ## 8. How engineering needs stay live

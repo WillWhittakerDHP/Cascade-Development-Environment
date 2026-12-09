@@ -223,7 +223,7 @@ NB = rec("Neighbour", "Related.", lean=("X.nb",))
 rel(NB, "relates", D, note="near")
 refused = call("/create", dict({"kind": "note", "title": "With provenance", "claim": "c", "books": ["I"],
                                 "author": "Owner (someone)"}, **W))
-ok(not refused["ok"] and "no provenance" in refused["error"], "a card with author or books is refused",
+ok(not refused["ok"] and "unknown fields ['author', 'books']" in refused["error"], "a card with author or books is refused",
    refused.get("error"))
 got = call("/get", {"id": D})["record"]
 ok(not {"books", "author", "origin"} & (set(got) | set(got["frontmatter"])), "cards carry no Book, author or origin")
