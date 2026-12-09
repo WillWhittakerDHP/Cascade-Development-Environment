@@ -602,18 +602,29 @@ async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 
     JOBS[job] = proc
     try:
         out, err = await asyncio.wait_for(proc.communicate(stdin.encode() if stdin is not None else None), timeout)
-    except (asyncio.TimeoutError, asyncio.CancelledError):
+    except (asyncio.TimeoutError, asyncio.CancelledError) as e:
+        stopped = "timeout" if isinstance(e, asyncio.TimeoutError) else "cancelled"
+        _job_log({"job": job, "ws": ws, "profile": profile, "exit": None, "outcome": stopped,
+                  "secs": round(time.time() - t0, 2)}, args)
         await cancel_job(job)
         raise GatewayError(f"job {job} cancelled (timeout or client disconnect)")
     finally:
         JOBS.pop(job, None)
     touch_ws(ws)
     rec = {"job": job, "ws": ws, "profile": profile, "exit": proc.returncode, "secs": round(time.time() - t0, 2)}
-    jd = ROOT / "state/jobs"
-    if jd.exists():
-        with open(jd / time.strftime("%Y-%m-%d.jsonl", time.gmtime()), "a") as f:
-            f.write(json.dumps({**rec, "at": now(), "args": args[:8]}) + "\n")
+    _job_log(dict(rec, outcome="completed"), args)
     return rec, out.decode(errors="replace"), err.decode(errors="replace")
+
+
+def _job_log(rec, args):
+    """One line per Lab/Python job in state/jobs/<UTC date>.jsonl, completed or stopped (timeout, cancelled)."""
+    try:
+        jd = ROOT / "state/jobs"
+        if jd.exists():
+            with open(jd / time.strftime("%Y-%m-%d.jsonl", time.gmtime()), "a") as f:
+                f.write(json.dumps({**rec, "at": now(), "args": args[:8]}) + "\n")
+    except OSError as e:
+        print(f"job log failed: {e}", flush=True)
 
 
 async def cancel_job(job):

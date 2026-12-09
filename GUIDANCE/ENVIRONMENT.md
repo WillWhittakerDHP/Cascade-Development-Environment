@@ -14,6 +14,8 @@ Everything else — CascadeLab, CascadeRuntime, the session scripts, the researc
 
 **Where work starts.** New workspaces start from `main`, so they carry the current CascadeLab, guidance and tools. Each workspace works on its own `lab/<name>` branch; `workspace_publish` pushes there, and records cite the published commit (`exp:<commit>` with a path), which `source_read` and `inspect_experimental` read at that commit. Nothing is merged back into a shared research branch. [research/book-iii](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/tree/research/book-iii) is frozen history: the earlier research sources (its [source guide](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/research/book-iii/RESEARCH/SOURCES.md)) and the earlier register, readable at their commits.
 
+**Usage is recorded.** The gateway records every tool call: tool, connection, workspace, commission and participant (when the call gives them), the Lab instrument, outcome and duration, never text or bank arguments. `lab_usage` reports it. Inside a commission, leads and specialists pass `commission` and `participant_id` on reads too, so the record shows which instruments served which investigation.
+
 ## Is the session ready?
 
 ```sh

@@ -121,7 +121,13 @@ beam)
   api beam "{\"workspace\":\"$WA\",\"tool\":\"lean_goals\",\"arguments\":{\"path\":\"W/scratch/BeamProbe.lean\",\"version\":$v,\"line\":3,\"character\":2,\"mode\":\"before\"}}" > /tmp/e2e-beam-goals.json
   jqok 'd["ok"] and not d["result"]["result"].get("isError")' < /tmp/e2e-beam-goals.json; ok $? "Beam lean_goals (version $v)"; show 'd["result"]["result"].get("structuredContent", d)' 700 < /tmp/e2e-beam-goals.json ;;
 lab)
-  api lab '{"workspace":"'"$WA"'","args":["--help"]}' | jqok 'd["ok"] and d["result"]["job"]["exit"]==0'; ok $? "CascadeLab runs remotely in the sandbox" ;;
+  api lab '{"workspace":"'"$WA"'","args":["--help"]}' | jqok 'd["ok"] and d["result"]["job"]["exit"]==0'; ok $? "CascadeLab runs remotely in the sandbox"
+  # Usage (CE-15): a read carrying attribution is recorded with it, and lab_usage reports calls and Lab jobs.
+  api search_theorems '{"query":"Nat.add_comm","limit":1,"commission":"'"$COM"'","participant_id":"lead"}' | jqok 'd["ok"]'
+  ok $? "a read accepts commission and participant_id"
+  api lab_usage '{"days":1}' > /tmp/e2e-usage.json
+  jqok 'd["ok"] and d["result"]["calls"]["by_tool"].get("search_theorems",0) >= 1 and d["result"]["calls"]["by_participant"].get("'"$COM"'/lead",0) >= 1 and d["result"]["lab_jobs"]["by_instrument"] and d["result"]["calls"]["by_class"].get("test",0) >= 1' < /tmp/e2e-usage.json
+  ok $? "lab_usage: calls recorded and attributed, Lab jobs counted" "$(show 'd.get("result",d)' 400 < /tmp/e2e-usage.json)" ;;
 decl)
   api decl_lookup '{"query":"Cascade.Reference","limit":3}' | tee /tmp/e2e-decl.json | jqok 'd["ok"] and d["result"]["results"]'; ok $? "declaration lookup (Cascade)"; show 'd' 400 < /tmp/e2e-decl.json
   api decl_lookup '{"query":"Nat.add_comm","limit":2}' | jqok 'd["ok"] and d["result"]["results"]'; ok $? "declaration lookup (Mathlib/core)"
