@@ -3587,6 +3587,40 @@ def between(b, recs=None):
     }
 
 
+def _partners_next(g, S, views, lim, at, active):
+    """For a view with no partners, why, and the call that goes on from there. A seed card with no recorded relation
+    at all has no neighbours to share: its dossier in research_view("unlinked") recovers where it came from, exact
+    declaration matches and text leads, at the same memory commit and release. A connected seed whose neighbours
+    share no unlinked card is a different case, said differently."""
+    out = {}
+    for v in STRUCT_VIEWS:
+        if views[v]["partners"]:
+            continue
+        nb = g["nb"][v]
+        alone = sorted(s for s in S if not g["nb"]["all"][s])
+        here = sorted(s for s in S if not nb[s])
+        if alone:
+            out[v] = {"why": "no recorded relations", "cards": alone[:20],
+                      "reading": "These seed cards have no relation of any kind, so no card can share a neighbour "
+                                 "with them. Their dossier says where each came from, which declarations it names "
+                                 "exactly, and text leads to cards it could be related to.",
+                      "calls": [{"tool": "research_view", "args": {"name": "unlinked", "id": s, "at": at,
+                                                                     "release": active}} for s in alone[:5]]}
+            if len(alone) < len(S):
+                out[v]["reading"] += " The other seed cards are connected but share no unlinked card."
+        elif here:
+            out[v] = {"why": "only relates links", "cards": here[:20],
+                      "reading": "In this view (typed relations only) these seed cards have no neighbours: all their "
+                                 "links are relates. The 'all' view counts those."}
+        else:
+            shared = len(set().union(*(nb[s] for s in S)))
+            out[v] = {"why": "no shared neighbours", "neighbours": shared, "min_shared": lim["min_shared"],
+                      "reading": f"The seed has {shared} neighbour card(s), but no unlinked card shares "
+                                 f"{lim['min_shared']} or more of them. min_shared=1 lists cards sharing one; "
+                                 "research_between with a candidate subject shows longer routes."}
+    return out
+
+
 def partners(b, recs=None):
     """Which unlinked cards share neighbours with a subject (usually one card), best first, with the shared cards,
     the relations on each side and each shared card's shape (co-cited, co-citing or mixed)."""
@@ -3604,11 +3638,13 @@ def partners(b, recs=None):
                 ids.add(w["card"])
                 extra |= set(w["seed_steps"]) | set(w["partner_steps"])
     cards, arcs, ren = _struct_pack(recs, g, ids, extra, active)
+    nxt = _partners_next(g, S, views, lim, at, active)
     return {
         "schema": STRUCT_SCHEMA, "mode": "partners", "head": at, "active_release": active,
         "query": {"seed": b.get("seed"), **lim, "at": at, "release": active},
         "subjects": {"seed": {"members": sorted(S), "resolved": how}},
         "views": _renumber(views, ren), "cards": cards, "arcs": arcs,
+        **({"next": nxt} if nxt else {}),
         "reading": ("Repeating `query` (memory commit `at`, `release`) reproduces this JSON exactly. "
                     "A partner is a current card with no relation to the seed that shares at least min_shared "
                     "neighbours with it; score sums 1/log2(1+degree) over the shared cards, so specific neighbours "
