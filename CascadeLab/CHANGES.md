@@ -1,5 +1,34 @@
 # CascadeLab changes
 
+## 1.16.0 — Settings and a setting filter for draws; casebook draws pool small fields; family splits carry exposure (2026-12-09; Owner, CE-11)
+
+- **Setting** (`living.setting_of`, `SETTINGS`; Owner: "a `setting` label with a draw filter"). A case is
+  `residential` when every domain it carries is a house trade and `other` when it carries any other field; a case
+  may state its own `setting` (`residential` or `other`), which then decides (a house trade outside a house, say).
+  No stored case changes: the setting follows from the labels the bank already holds, so normalizing domains (CE-11)
+  normalized settings too. A family is in a setting when any of its current cases is.
+  `bank_draw(setting=…)` draws only families in that setting, from the whole bank or within a casebook; the rule
+  records the population (`setting`, and `casebook` with its definition digest when one is named, and the families),
+  so the draw reproduces from its rule. The casebook sampler accepts a setting population (re-pinned:
+  `BANK_CASEBOOK_SAMPLER_SHA256`); earlier casebook rules validate unchanged. `bank_catalogue` shows each
+  casebook's and the whole bank's families per setting.
+- **Casebook draws pool small fields** (Owner, 9 Dec 2026). The 1.15.0 rule now applies to every draw: within a
+  casebook, domains with fewer than 20 eligible families share one `other fields` slot. In a small casebook pooling
+  usually leaves too few values, and the rule records `not_applied` and draws unpooled, as before. Rules recorded
+  before 1.16.0 are untouched.
+- **Splits keep their exposure** (issue #327). `bank_add` with `"split_of": "<case ID>"` moves a current research
+  case into a family of its own: the reviewed text is added as a new case in a new family, the `add_case` event
+  records `split_of` (the old case and its family), and the old case is retired with its correction chain.
+  From then on the new family carries every exposure of the family it left: global exclusions (evaluation draws,
+  reconciled history), each reference opening's scoped exclusion (for its reader and commission), reserved
+  families and authored origins (marked `inherited_from_family`), transitively through later splits
+  (`workflow.split_descendants`). Inheritance is conservative and permanent: exposure the old family gains after
+  the split reaches the new one too, since the two shared variants until the split; the new family's own exposure
+  does not flow back. `bank_exposure` lists `carries_exposure_of_families` for a split family's cases. A retry
+  with the same request id completes what is missing (ledger record, retirement) and never splits twice; a
+  recovered, interrupted add gets a `split_family` event. `split_of` is reserved: it is never stored on a case.
+  A family split from one in an unclosed draw is held off the shelf (`bank_find`, surveys) with it.
+
 ## 1.15.0 — Small fields pooled in whole-bank draws; casebook revisions guarded; casebooks retirable; one domain vocabulary (2026-12-09; Owner, CE-11 brief)
 
 - **Pooling small fields** (`workflow.rule_template(pool_below=…)`, `living.POOL_BELOW = 20`). A draw that names no

@@ -309,10 +309,15 @@ def _positioned_state(L, s):
     1.1.0 openings included, are scoped to their participant and commission; authoring and outside uses exclude
     nothing) and sealed claims."""
     s.update(scoped={}, seals={}, seal_links={}, answers={}, unseals={}, amendments={}, finds=[],
-             reserved_families=set(), authored={})
+             reserved_families=set(), authored={}, splits=[])
     for pos, e in positioned(L):
         k = e.get("event")
         ok = e.get("exit", 0) == 0
+        # 1.16.0 (#327): a split moves a case into a new family that carries the old family's exposure
+        if k == "add_case" and ok and e.get("split_of") and e.get("family"):
+            s["splits"].append((e["split_of"].get("family"), e["family"]))
+        elif k == "split_family" and e.get("family_from") and e.get("family_to"):
+            s["splits"].append((e["family_from"], e["family_to"]))
         if k == "open_case" and ok and e.get("family"):
             # 1.2.1 (Owner rule): every opening, 1.1.0 ones included, excludes the family only from evaluation draws
             # by its reader under its commission; an opening that recorded no commission excludes nothing.
@@ -417,7 +422,42 @@ def state(L):
         elif k == "migrated_from_v1":
             s["excluded"] |= set(e.get("v1_excluded_families", []))
             s["basis"] += e.get("v1_basis", [])
+    _inherit_split_exposure(s)
     return s
+
+
+def split_descendants(s, families):
+    """`families` with every family split from them, transitively (1.16.0, #327)."""
+    kids = {}
+    for a, b in s.get("splits", []):
+        kids.setdefault(a, set()).add(b)
+    out, todo = set(families), list(families)
+    while todo:
+        for b in kids.get(todo.pop(), ()):
+            if b not in out:
+                out.add(b)
+                todo.append(b)
+    return out
+
+
+def _inherit_split_exposure(s):
+    """A family split from another carries all of that family's exposure (1.16.0, #327; Owner, 9 Dec 2026):
+    global exclusions, each reference opening's scoped exclusion (for its reader and commission), reserved families
+    and authored origins. Inheritance is conservative and permanent: exposure the old family gains after the split
+    also reaches the new one, since the two shared variants until the split. Exposure of the new family does not
+    flow back. Earlier draws are untouched: their rules recorded their exclusions."""
+    if not s.get("splits"):
+        return
+    s["excluded"] = split_descendants(s, s["excluded"])
+    s["reserved_families"] = split_descendants(s, s["reserved_families"])
+    s["scoped"] = {k: split_descendants(s, v) for k, v in s["scoped"].items()}
+    for a, b in s["splits"]:
+        for f in split_descendants(s, {b}):
+            have = s["authored"].setdefault(f, [])
+            for o in list(s["authored"].get(a, [])):
+                inh = dict(o, inherited_from_family=o.get("inherited_from_family", a))
+                if inh not in have:
+                    have.append(inh)
 
 
 def collection_batch_families(path):
@@ -851,8 +891,8 @@ def select(wd, prereg_id, allow_exploratory_discovery=False):
         rule = json.loads(json.dumps(p["rule"]))
         scoped = s["scoped"].get((p["participant_id"], p["commission"]), set()) - s["excluded"]
         authored = authored_for(s, p.get("claim_record"), p["participant_id"], p["commission"]) - s["excluded"]
-        excluded = sorted(excluded_for(s, p["participant_id"], p["commission"]) | collection_batch_families(_coll(wd))
-                          | authored)
+        excluded = sorted(split_descendants(s, excluded_for(s, p["participant_id"], p["commission"])
+                                            | collection_batch_families(_coll(wd)) | authored))
         unres = unresolved(L)
         label = "exploratory"
         rule["lab_label"] = (f"exploratory: CascadeLab ledger incomplete ({'; '.join(u['item'] for u in unres)})"
@@ -893,7 +933,8 @@ def select(wd, prereg_id, allow_exploratory_discovery=False):
                     "discovery_exposure_accepted": p["kind"] == "discovery",
                     **({"scoped_excluded_families": sorted(scoped)} if scoped and p["kind"] == "evaluation" else {}),
                     **({"authored_excluded_families": sorted(authored)} if authored and p["kind"] == "evaluation" else {}),
-                    **({"casebook": pop["casebook"], "casebook_definition_sha256": pop["definition_sha256"],
+                    **({**({"casebook": pop["casebook"], "casebook_definition_sha256": pop["definition_sha256"]}
+                           if pop.get("casebook") else {}), **({"setting": pop["setting"]} if pop.get("setting") else {}),
                         "population_families": len(pop["families"]), "sampler_sha256": BANK_CASEBOOK_SAMPLER_SHA256}
                        if pop else {})}
         pop = rule.get("population")
@@ -1235,8 +1276,8 @@ def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=(),
         s = state(L)
         # the same exclusions `select` will apply (1.13.0: including claim-origin ones), so no slot is built on
         # families the selection will then refuse
-        excl = (excluded_for(s, participant_id, commission) | collection_batch_families(_coll(wd)) | set(exclude_more)
-                | authored_for(s, claim_record, participant_id, commission))
+        excl = split_descendants(s, excluded_for(s, participant_id, commission) | collection_batch_families(_coll(wd))
+                                 | set(exclude_more) | authored_for(s, claim_record, participant_id, commission))
     elig = [x for x in rows if x.get("use", "research") == "research" and not x.get("superseded_by")
             and x.get("family") and x["family"] not in excl and not x.get("reserved")
             and (population is None or x["family"] in population)]

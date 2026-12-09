@@ -43,6 +43,9 @@ Save it by giving the same command a JSON case (file or stdin):
   {"original": "<the case text, items 1-5>",                           required
    "family": "<existing family>",       a sibling: another variant in that family          (optional)
    "corrects": "<case ID>",             a correction of earlier wording (keeps its family)  (optional)
+   "split_of": "<case ID>",             a variant that belongs in a family of its own: the reviewed text
+                                        starts a new family carrying all of the old family's exposure, and the
+                                        named case (with its corrections) is retired                (optional)
    "domains": ["..."],                  recommended: draws are spread across domains; use one or two from
                                         the vocabulary below
    "scale": "component" | "assembly" | "system", "complexity": "...", "difficulty": "...",
@@ -59,7 +62,9 @@ analysis, chemistry included), experimental-physics, surveying (land and geodeti
 (records, documents and collections as sources; provenance), health (clinical practice, pharmacy, public
 health), law-and-regulation (permits, codes as legal instruments, land use), field-science (environmental,
 ecological and geological observation outside a lab), social-research (surveys, interviews, people as
-observers). Another value is accepted but reported back, since draws spread by domain.
+observers). Another value is accepted but reported back, since draws spread by domain. A case's setting
+(residential or other, used by draws that name one) follows from its domains: residential when all are house
+trades. Give "setting" only where that would be wrong (a house trade outside a house, say).
 
 Alongside the case (not inside it) you may give:
   casebooks      the casebooks it belongs to: ["measurement-and-inquiry"] or {"<casebook>": "<why it belongs>"}
@@ -82,8 +87,13 @@ DOMAINS = ("structure", "plumbing", "finished-surfaces", "appliances", "HVAC", "
            "landscaping", "pests", "water-quality",
            "metrology", "laboratory", "experimental-physics", "surveying", "archives", "health", "law-and-regulation",
            "field-science", "social-research")
+HOUSE_TRADES = DOMAINS[:17]
+# 1.16.0 (Owner, 9 Dec 2026: a `setting` label with a draw filter). A case's setting is `residential` when every
+# domain it carries is a house trade, `other` when it carries any other field; a case may state its own `setting`
+# (one of SETTINGS), which then decides. A family is in a setting when any of its current cases is.
+SETTINGS = ("residential", "other")
 RESERVED = {"id", "original_sha256", "usage_notes", "opened_outside_batches", "use", "casebooks", "developed_for",
-            "claim_record"}
+            "claim_record", "split_of"}
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$")
 
 
@@ -137,6 +147,24 @@ def _store_shown(wd, kind, key, shown):
     return str(p), _sha(raw)
 
 
+def setting_of(case):
+    """The case's setting: its own `setting` if it states one, otherwise derived from its domains (residential when
+    every domain is a house trade, other when any is not); None for a case with neither."""
+    if case.get("setting") in SETTINGS:
+        return case["setting"]
+    d = [x for x in (case.get("domains") or []) if isinstance(x, str)]
+    if not d:
+        return None
+    return "residential" if set(d) <= set(HOUSE_TRADES) else "other"
+
+
+def families_in_setting(cases, setting):
+    """Families with a current research case in `setting`."""
+    old = {c["corrects"] for c in cases.values() if c.get("corrects")}
+    return {c["family"] for c in cases.values() if c.get("family") and c["id"] not in old
+            and c.get("use", "research") == "research" and setting_of(c) == setting}
+
+
 def _shown(case):
     """What a reader is shown when opening a case: the original and its authored fields, not usage history."""
     return {k: v for k, v in case.items() if k not in ("usage_notes", "opened_outside_batches")}
@@ -174,6 +202,14 @@ def add(wd, case, participant_id, commission="case-authoring", developed_for=Non
     `request_id`, a retry after any interruption finds the case the earlier attempt created and only completes what
     is missing (authoring record, placement): a request never creates two cases."""
     from . import casebooks as CB
+    split_of = None
+    if isinstance(case, dict) and "split_of" in case:      # 1.16.0 (#327): a split, not an ordinary field
+        case = dict(case)
+        split_of = case.pop("split_of")
+        if not isinstance(split_of, str) or not ID_RE.match(split_of):
+            raise SystemExit('"split_of": the ID of the current case being moved into a family of its own')
+        if "family" in case or "corrects" in case:
+            raise SystemExit('"split_of" starts a new family: omit "family" and "corrects"')
     placement = CB.check_placement(wd, casebooks) if casebooks is not None else {}
     for k, v, n in (("developed_for", developed_for, 1000), ("claim_record", claim_record, 120)):
         if v is not None and (not isinstance(v, str) or not v.strip() or len(v) > n):
@@ -183,8 +219,9 @@ def add(wd, case, participant_id, commission="case-authoring", developed_for=Non
             pass
         done = _authored_by_request(wd, request_id)
         if done:
-            return _complete_add(wd, done, participant_id, commission, placement, developed_for, claim_record,
-                                 retried=True)
+            out = _complete_add(wd, done, participant_id, commission, placement, developed_for, claim_record,
+                                retried=True)
+            return _complete_split(wd, out, split_of, participant_id, commission) if split_of else out
     if not isinstance(case, dict) or not isinstance(case.get("original"), str) or not case["original"].strip():
         raise SystemExit('a case needs "original": the case text')
     bad = sorted(RESERVED & set(case))
@@ -194,10 +231,23 @@ def add(wd, case, participant_id, commission="case-authoring", developed_for=Non
         raise SystemExit("case too large")
     if "domains" in case and not (isinstance(case["domains"], list) and all(isinstance(x, str) for x in case["domains"])):
         raise SystemExit('"domains" must be a list of strings')
+    if "setting" in case and case["setting"] not in SETTINGS:
+        raise SystemExit(f'"setting" must be one of {list(SETTINGS)} (or omitted: derived from "domains")')
     with W._session(wd) as (wd, L):
         cases = _cases(wd)
         c = dict(case)
-        if "corrects" in c:
+        if split_of is not None:
+            prev = cases.get(split_of)
+            if prev is None:
+                raise SystemExit(f"split_of: no case {split_of}")
+            if any(x.get("corrects") == split_of for x in cases.values()):
+                raise SystemExit(f"split_of: {split_of} has been corrected; split its current version")
+            if prev.get("use", "research") != "research":
+                raise SystemExit(f"split_of: {split_of} is {prev.get('use')}; only a current research case is split")
+            fams = sorted({x["family"] for x in cases.values() if x.get("family")})
+            c["family"] = _next_id(set(fams))
+            kind = "split"
+        elif "corrects" in c:
             prev = cases.get(c["corrects"])
             if prev is None:
                 raise SystemExit(f"no case {c['corrects']} to correct")
@@ -226,6 +276,8 @@ def add(wd, case, participant_id, commission="case-authoring", developed_for=Non
                                     "fields": sorted(k for k in c if k != "original"),
                                     "participant_id": participant_id,
                                     **({"request_id": request_id} if request_id else {}),
+                                    **({"split_of": {"case_id": split_of, "family": cases[split_of].get("family")}}
+                                       if split_of else {}),
                                     "origin": {"commission": commission,
                                                **({"developed_for": developed_for} if developed_for else {}),
                                                **({"claim_record": claim_record} if claim_record else {})}},
@@ -236,6 +288,8 @@ def add(wd, case, participant_id, commission="case-authoring", developed_for=Non
     done = {"case_id": c["id"], "family": c["family"], "seq": e["seq"], "kind": kind, "corrects": c.get("corrects"),
             "original_sha256": e["original_sha256"]}
     out = _complete_add(wd, done, participant_id, commission, placement, developed_for, claim_record)
+    if split_of:
+        out = _complete_split(wd, out, split_of, participant_id, commission)
     off = sorted(set(c.get("domains") or []) - set(DOMAINS))
     if off:   # 1.15.0: the case is saved; the warning says the labels are outside the shared vocabulary
         out = dict(out, domains_outside_vocabulary=off,
@@ -272,6 +326,33 @@ def _complete_add(wd, done, participant_id, commission, placement, developed_for
             **({"casebooks": sorted(placement)} if placement else {}),
             **({"developed_for_recorded": True} if developed_for or claim_record else {}),
             **({"completed_earlier_attempt": True} if retried else {})}
+
+
+def _complete_split(wd, out, split_of, participant_id, commission):
+    """1.16.0 (#327, Owner 9 Dec 2026). After the split's new case exists in its new family: make sure the ledger
+    records the split (the `add_case` event carries it; a recovered, interrupted add gets a `split_family` event),
+    then retire the moved case with its correction chain. Each step is skipped if already done. From the split on,
+    the new family carries every exposure of the family it left (see workflow.split_descendants)."""
+    L = W._ledger(wd)
+    cid, fam = out["id"], out["family"]
+    rec = any((e.get("event") == "add_case" and e.get("exit") == 0 and e.get("case_id") == cid and e.get("split_of"))
+              or (e.get("event") == "split_family" and e.get("family_to") == fam) for e in L["events"])
+    from_family = _cases(wd)[split_of].get("family")
+    if not rec:
+        with W._session(wd) as (wdd, L2):
+            W._append(wdd, L2, "split_family", case_id=split_of, family_from=from_family, new_case_id=cid,
+                      family_to=fam, participant_id=participant_id, commission=commission,
+                      note="split recorded after an interrupted add")
+    cases = _cases(wd)
+    ret = None
+    if cases[split_of].get("use", "research") != "retired":
+        ret = retire(wd, split_of, participant_id, f"split into family {fam} as {cid} (CascadeLab split, #327); "
+                                                   f"the new family carries the exposure of {from_family}")
+    return dict(out, split_of=split_of, family_from=from_family,
+                retired=(ret or {}).get("retired", _chain(cases, split_of)),
+                split_note=f"{cid} starts family {fam}, which carries every exposure of {from_family}: evaluation "
+                           f"draws, reference openings (for their reader and commission) and authored origins. "
+                           f"{split_of} and its corrections are retired (still openable).")
 
 
 # ------------------------------------------------------------------------------------------- open
@@ -479,6 +560,18 @@ def exposure(wd, ids=None):
                                                        "text": e["text"]})
     out = {}
     lx = ledger_exposure(L)
+    parents = {}                                     # 1.16.0 (#327): split family -> the families it came from
+    for a, b in W.state(L).get("splits", []):
+        parents.setdefault(b, []).append(a)
+
+    def ancestry(f):
+        seen, todo = [], list(parents.get(f, []))
+        while todo:
+            a = todo.pop(0)
+            if a not in seen:
+                seen.append(a)
+                todo += parents.get(a, [])
+        return seen
     for x in (sel or sorted(cases)):
         c = cases[x]
         u = usage.get(x, {}).get("uses", [])
@@ -486,7 +579,8 @@ def exposure(wd, ids=None):
                   "drawable": c.get("use", "research") == "research" and x not in old,
                   "corrects": c.get("corrects"), "superseded_by": old.get(x, []),
                   "known_uses": len(u), "uses": u, "flags": flags.get(x, []),
-                  "exposure_by_kind": lx.get(x, {"reference": [], "evaluation": [], "global": [], "noted": []})}
+                  "exposure_by_kind": lx.get(x, {"reference": [], "evaluation": [], "global": [], "noted": []}),
+                  **({"carries_exposure_of_families": ancestry(c.get("family"))} if ancestry(c.get("family")) else {})}
     return {"cases": out, "unresolved_history": [u["item"] for u in W.unresolved(L)],
             "ledger_kind": L.get("kind"), "ledger_head": W.head(L),
             "exposure_kinds": {"reference": "opened or found for reference: excluded from evaluation draws only for that "
@@ -494,6 +588,8 @@ def exposure(wd, ids=None):
                                "evaluation": "drawn in a family draw (batch)",
                                "global": "none since CascadeLab 1.2.1 (kept for compatibility)",
                                "noted": "outside uses, authoring, openings with no commission: excludes nothing"},
+            "splits": "a family split from another (carries_exposure_of_families) is excluded wherever any of those "
+                      "families is: their exposure is listed under their own cases (1.16.0)",
             "qualification": "Known exposure only. Missing history is not evidence that a case is unseen; "
                              "establish claim-relative independence by evidence for the specific claim."}
 
@@ -502,11 +598,16 @@ def exposure(wd, ids=None):
 
 def draw(wd, request_id, families, participant_id, commission, purpose, *, role="investigator",
          kind="evaluation", claim=None, scope=None, counterexample_criterion=None, questions=None,
-         label="domains", allow_exploratory_discovery=False, seal_id=None, casebook=None, claim_record=None):
+         label="domains", allow_exploratory_discovery=False, seal_id=None, casebook=None, claim_record=None,
+         setting=None):
     """Preregister → select → open → reader packet, idempotent by request id (each stage is checked against the
     ledger, so a retry resumes and never draws twice).  1.13.0: `casebook` restricts the population to that
     casebook's families (recorded in the rule; drawn by the casebook sampler); `claim_record` names the research
-    record a claim is about, so families authored for it are excluded."""
+    record a claim is about, so families authored for it are excluded.  1.16.0: `setting` (residential or other)
+    restricts the population to families in that setting (within the casebook, if one is named); the families are
+    recorded in the rule, so the draw reproduces from it.  Casebook draws pool small fields too (Owner, 9 Dec 2026)."""
+    if setting is not None and setting not in SETTINGS:
+        raise SystemExit(f"setting: one of {list(SETTINGS)}")
     questions = questions or ["What does this record establish, in its own words?",
                               "What does it rule out, if anything?",
                               "What does it leave open, or not address?"]
@@ -530,9 +631,15 @@ def draw(wd, request_id, families, participant_id, commission, purpose, *, role=
             from . import casebooks as CB
             fams, dsha = CB.members(wd, casebook)
             pop = {"casebook": casebook, "definition_sha256": dsha, "families": sorted(fams)}
-        where = f" within casebook {casebook}" if casebook else ""
-        # 1.15.0 (Owner, 9 Dec 2026): a whole-bank draw pools small fields into one 'other fields' slot
-        pool = POOL_BELOW if casebook is None else None
+        if setting is not None:
+            sf = families_in_setting(_cases(wd), setting)
+            fams = sf & set(pop["families"]) if pop else sf
+            if not fams:
+                raise SystemExit(f"setting: no {setting} families" + (f" in casebook {casebook}" if casebook else ""))
+            pop = dict(pop or {}, setting=setting, families=sorted(fams))
+        where = (f" within casebook {casebook}" if casebook else "") + (f" in the {setting} setting" if setting else "")
+        # 1.15.0 / 1.16.0 (Owner, 9 Dec 2026): small fields share one 'other fields' slot, in every draw
+        pool = POOL_BELOW
         try:     # spread the draw across distinct label values when the eligible population allows it
             rule = W.rule_template(wd, families=families, label=label, seed=request_id,
                                    participant_id=participant_id, commission=commission,
@@ -592,9 +699,11 @@ def draw(wd, request_id, families, participant_id, commission, purpose, *, role=
                            **({"pooling": rulef["pooling"]} if rulef.get("pooling") else {}),
                            "selected_case_ids": [r["id"] for r in packet["records"]],
                            "families": fams,
-                           **({"casebook": rulef["population"]["casebook"],
-                               "casebook_definition_sha256": rulef["population"]["definition_sha256"],
-                               "population_families": len(rulef["population"]["families"])}
+                           **({"casebook": rulef["population"].get("casebook"),
+                               "casebook_definition_sha256": rulef["population"].get("definition_sha256"),
+                               "population_families": len(rulef["population"]["families"]),
+                               **({"setting": rulef["population"]["setting"]}
+                                  if rulef["population"].get("setting") else {})}
                               if rulef.get("population") else {"casebook": None}),
                            "authored_in_bank": origins,
                            "authored_note": ("Cases written in the bank carry their origin. The bank excludes families "

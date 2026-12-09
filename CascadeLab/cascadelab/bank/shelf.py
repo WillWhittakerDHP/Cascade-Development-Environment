@@ -57,10 +57,12 @@ def describe(c, n=160):
 
 
 def eligible_families(wd, L, coll=None):
-    """Families on the shelf: not in any unclosed draw, not recorded as reserved."""
+    """Families on the shelf: not in any unclosed draw, not recorded as reserved.  1.16.0 (#327): a family split from
+    a family in an unclosed draw is held with it."""
     s = W.state(L)
     d = coll or json.loads(W._coll(wd).read_text())
-    held = {x["family"] for b in d.get("batches", []) if b.get("state") != "closed" for x in b.get("selected", [])}
+    held = W.split_descendants(s, {x["family"] for b in d.get("batches", []) if b.get("state") != "closed"
+                                   for x in b.get("selected", [])})
     fams = {c.get("family") for c in d["cases"] if c.get("family")}
     return fams - held - s["reserved_families"], d
 

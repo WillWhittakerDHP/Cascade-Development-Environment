@@ -248,7 +248,7 @@ async def op_bank_draw(families: int, commission: str, participant_id: str, purp
                        request_id: str | None = None, role: str = "investigator", kind: str = "evaluation",
                        claim: str | None = None, questions: list[str] | None = None,
                        allow_exploratory_discovery: bool = False, seal_id: str | None = None,
-                       claim_record: str | None = None, casebook: str | None = None):
+                       claim_record: str | None = None, casebook: str | None = None, setting: str | None = None):
     C.require(me(), "bank")
     b = await bound(commission, participant_id, "bank_draw")
     body = {"request_id": request_id or f"draw-{_rid_name(16)}-{uuid.uuid4().hex[:16]}", "families": families,
@@ -274,6 +274,8 @@ async def op_bank_draw(families: int, commission: str, participant_id: str, purp
         body["questions"] = questions
     if casebook:
         body["casebook"] = casebook
+    if setting:
+        body["setting"] = setting
     code, res = await C.bank_request("POST", "/draw", body)
     if code != 200:
         raise C.GatewayError(f"bank refused ({code}): {res.get('error')}")
@@ -674,14 +676,16 @@ async def bank_draw(families: int, commission: str, participant_id: str, purpose
                     request_id: str | None = None, role: str = "investigator", kind: str = "evaluation",
                     claim: str | None = None, questions: list[str] | None = None,
                     allow_exploratory_discovery: bool = False, seal_id: str | None = None,
-                    claim_record: str | None = None, casebook: str | None = None) -> dict:
+                    claim_record: str | None = None, casebook: str | None = None,
+                    setting: str | None = None) -> dict:
     """Draw independent case families, for examining a claim against situations nobody chose for it. You receive
     the reader packet (original records + neutral questions) and provenance. A draw spends its families: each is
     kept out of every later evaluation draw. To read cases just to think with, use bank_find instead, which spends
     nothing for anyone else.
     `casebook`: draw from one casebook (bank_catalogue lists them, e.g. measurement and inquiry); omitted, from the
-    whole bank, one family per domain, with fields of fewer than 20 eligible families sharing one 'other fields'
-    slot (provenance shows the pooling). `claim_record`: the research record the claim is about; families with
+    whole bank. Either way one family per domain, with fields of fewer than 20 eligible families sharing one
+    'other fields' slot (provenance shows the pooling). `setting`: `residential` (cases whose domains are all house
+    trades) or `other`, to draw only families in that setting; with `casebook`, within it. `claim_record`: the research record the claim is about; families with
     a case written for it are excluded, and provenance shows where every bank-authored case came from.
     Retry with the returned request id after any interruption: the same id never draws twice. `purpose`: free text
     up to 300.
@@ -691,7 +695,7 @@ async def bank_draw(families: int, commission: str, participant_id: str, purpose
     `commission` and must not have been unsealed. Families you opened or found for reference under this commission
     are excluded from your draw (only yours, only in this commission)."""
     return await op_bank_draw(families, commission, participant_id, purpose, request_id, role, kind, claim,
-                              questions, allow_exploratory_discovery, seal_id, claim_record, casebook)
+                              questions, allow_exploratory_discovery, seal_id, claim_record, casebook, setting)
 
 
 @mcp.tool()
@@ -700,8 +704,9 @@ async def bank_add(case: dict | None = None, commission: str | None = None, part
                    developed_for: str | None = None, claim_record: str | None = None) -> dict:
     """Add a case to the living bank: from a house, a laboratory, a survey, an archive, a historical dispute or
     everyday reasoning, whenever a concrete situation sharpens a question. Call with no case to get the authoring
-    brief. With a case ({"original": …, optional "family" for a sibling, "corrects" for a correction, labels and any
-    optional fields}) it is saved and its new ID returned.
+    brief. With a case ({"original": …, optional "family" for a sibling, "corrects" for a correction, "split_of"
+    to move a variant into a family of its own, labels and any optional fields}) it is saved and its new ID
+    returned. A split's new family carries all the exposure of the family it left; the named case is retired.
     `casebooks`: place it at once, ["measurement-and-inquiry"] or {"<casebook>": "<why it belongs>"}.
     `developed_for` / `claim_record`: if you wrote it while developing a claim, say so (kept in the ledger, never
     shown to readers): it is then never drawn as independent evidence for that claim record, nor by you in this
