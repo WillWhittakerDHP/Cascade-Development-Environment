@@ -3038,6 +3038,389 @@ def commission_state(b):
     return idempotent("commission_state", b, run)
 
 
+# ----------------------------------------------------------------------------------------------- structure
+# What joins two subjects, and which unlinked cards keep turning up beside one (structural search). Computed from the
+# current register only: a record retired by carry-over or supersession is not a card here; a subject naming one is
+# resolved to its current heads. Nothing is stored. A result is deterministic for a HEAD (no timestamps, every list
+# sorted) and self-contained: the cards and full relation objects it cites travel with it, under a schema id, so an
+# investigator, the archivist, the teacher or a page renderer can read the same JSON unchanged. Two views are always
+# computed: "all" (every relation) and "specific" (every relation except `relates`), so a reader can see what a
+# connection rests on.
+STRUCT_SCHEMA = "cascade.structure/1"
+STRUCT_VIEWS = ("all", "specific")
+STRUCT_PATH_CAP = 20000          # enumerated paths per view; beyond this the result says it is truncated
+STRUCT_PHRASE_SEEDS = 30         # a phrase subject is its top-ranked current records, at most this many
+
+
+_AT = {}
+
+
+def load_at(rev):
+    """(records, commit) as they stood at a memory commit, read from Git in one cat-file pass (cached, 4 commits)."""
+    if not isinstance(rev, str) or not re.fullmatch(r"[0-9a-fA-F]{7,40}|HEAD(~\d{1,4})?", rev):
+        raise Bad("at: a commit of the research memory (hex), or HEAD~n")
+    r = git("rev-parse", "--verify", "-q", rev + "^{commit}", check=False)
+    if r.returncode:
+        raise Bad(f"at: no commit {rev} in the research memory")
+    c = r.stdout.strip()
+    if c in _AT:
+        return _AT[c], c
+    names = [x for x in git("ls-tree", "-r", "--name-only", c, "--", RECS).stdout.splitlines() if x.endswith(".md")]
+    out = subprocess.run(["git", "-C", str(REPO), "cat-file", "--batch"], input="".join(f"{c}:{n}\n" for n in names).encode(),
+                         capture_output=True, check=True).stdout
+    recs, pos = {}, 0
+    for n in names:
+        nl = out.index(b"\n", pos)
+        size = int(out[pos:nl].split()[2])
+        text = out[nl + 1: nl + 1 + size].decode("utf-8", errors="replace")
+        pos = nl + 1 + size + 1
+        try:
+            fm, body = parse(text, n)
+        except Exception:  # noqa: BLE001 — a record unreadable at that commit is skipped, as load_all does
+            continue
+        recs[Path(n).stem] = {"fm": fm, "body": body, "file": n}
+    if len(_AT) >= 4:
+        _AT.pop(next(iter(_AT)))
+    _AT[c] = recs
+    return recs, c
+
+
+def _struct_recs(b, recs):
+    if recs is not None:
+        return recs, head()
+    if b.get("at"):
+        return load_at(b["at"])
+    return load_read(), head()
+
+
+def _struct_graph(recs):
+    """Current cards and their relations as full objects, cached with the read cache."""
+    if _READ.get("struct_key") == id(recs):
+        return _READ["struct"]
+    cur = sorted(r for r in recs if not retired(r, recs))
+    cs = set(cur)
+    arcs = []
+    for rid in cur:
+        for item in recs[rid]["fm"].get("relations") or []:
+            if not isinstance(item, dict):
+                continue
+            ks = [k for k in item if k not in REL_META]
+            if len(ks) != 1 or item[ks[0]] not in cs or item[ks[0]] == rid:
+                continue
+            a = {"source": rid, "verb": ks[0], "target": item[ks[0]]}
+            a.update({k: item[k] for k in sorted(REL_META) if k in item and item[k] not in (None, "", [])})
+            arcs.append(a)
+    arcs.sort(key=lambda a: (a["source"], a["verb"], a["target"]))
+    g = {"cur": cs, "arcs": arcs, "inc": {}, "nb": {}}
+    for v in STRUCT_VIEWS:
+        inc = {r: [] for r in cur}
+        for i, a in enumerate(arcs):
+            if v == "specific" and a["verb"] == "relates":
+                continue
+            inc[a["source"]].append(i)
+            inc[a["target"]].append(i)
+        g["inc"][v] = inc
+        g["nb"][v] = {r: {arcs[i]["target"] if arcs[i]["source"] == r else arcs[i]["source"] for i in inc[r]} for r in cur}
+    _READ["struct_key"], _READ["struct"] = id(recs), g
+    return g
+
+
+def _between_arcs(g, v, x, y):
+    return [i for i in g["inc"][v][x] if {g["arcs"][i]["source"], g["arcs"][i]["target"]} == {x, y}]
+
+
+def _subject(spec, recs, g):
+    """Resolve a subject to current card ids. spec: a string or a list of strings, each one of
+    <record id> | commission:<ID> (origin) | decl:<qualified Lean name> (exact citation) | concept:<tag> |
+    query:<phrase> (or any other text: a phrase, via the same ranking as research_on)."""
+    parts = spec if isinstance(spec, list) else [spec]
+    if not parts or not all(isinstance(p, str) and p.strip() for p in parts) or len(parts) > 50:
+        raise Bad("subject: a non-empty string, or a list of at most 50")
+    members, how = set(), []
+    for p in (x.strip() for x in parts):
+        kind, _, val = p.partition(":")
+        kind = kind.lower()
+        if p in recs:
+            hs = sorted({h for h, _ in heads(p, recs)} & g["cur"])
+            members |= set(hs)
+            how.append({"spec": p, "as": "record" if hs == [p] else "record, resolved to its current heads", "members": hs})
+        elif kind == "commission" and val:
+            want = source_commissions(val)
+            if not want:
+                raise Bad(f"subject {p}: not a commission ID")
+            hs = sorted(r for r in g["cur"] if want[0] in provenance(recs[r])[0])
+            members |= set(hs)
+            how.append({"spec": p, "as": f"cards whose origin names {want[0]}", "members": hs})
+        elif kind == "decl" and val:
+            hs = sorted(r for r in g["cur"] if val.strip() in _cited(recs[r]["fm"]))
+            members |= set(hs)
+            how.append({"spec": p, "as": "cards citing exactly this declaration", "members": hs})
+        elif kind == "concept" and val:
+            c = normalize_text(val).strip()
+            hs = sorted(r for r in g["cur"] if c in [normalize_text(x).strip() for x in recs[r]["fm"].get("concepts") or []])
+            members |= set(hs)
+            how.append({"spec": p, "as": "cards tagged with this concept", "members": hs})
+        else:
+            q = val if kind == "query" and val else p
+            ranked = [(sc, r) for sc, r in rank(q, recs) if r in g["cur"]][:STRUCT_PHRASE_SEEDS]
+            hs = [r for _, r in ranked]
+            members |= set(hs)
+            how.append({"spec": p, "as": f"top {len(hs)} current cards ranked for this phrase (research_on's ranking)",
+                        "members": sorted(hs), "scores": {r: round(sc, 2) for sc, r in ranked}})
+    if not members:
+        raise Bad(f"subject {spec!r} matches no current card")
+    return members, how
+
+
+def _paths(g, v, A, B, avoid, max_len):
+    """Simple paths from A to B of length <= max_len whose interior avoids A, B and `avoid`."""
+    nb, out, trunc = g["nb"][v], [], False
+    for a in sorted(A):
+        stack = [[a]]
+        while stack:
+            path = stack.pop()
+            for m in sorted(nb[path[-1]], reverse=True):
+                if m in path or m in avoid:
+                    continue
+                if m in B:
+                    out.append(path + [m])
+                elif m not in A and len(path) < max_len:
+                    stack.append(path + [m])
+                if len(out) >= STRUCT_PATH_CAP:
+                    trunc = True
+                    break
+            if trunc:
+                break
+        if trunc:
+            break
+    out.sort(key=lambda p: (len(p), p))
+    return out, trunc
+
+
+def _steps(g, v, path):
+    return [_between_arcs(g, v, x, y) for x, y in zip(path, path[1:])]
+
+
+def _greedy_disjoint(paths):
+    used, n = set(), 0
+    for p in paths:
+        inner = set(p[1:-1])
+        if not inner & used:
+            n += 1
+            used |= inner
+    return n
+
+
+def _between_view(g, v, A, B, shared, max_len, limits):
+    import math as _m
+    N = len(g["cur"])
+    paths, trunc = _paths(g, v, A, B, shared, max_len)
+    deg = {r: len(g["nb"][v][r]) for r in g["cur"]}
+    mids = []
+    for w in sorted(g["cur"] - A - B - shared):
+        na, nb_ = g["nb"][v][w] & A, g["nb"][v][w] & B
+        if na and nb_:
+            spec = len(na) * len(nb_) / (deg[w] ** 2 * len(A) * len(B) / N ** 2)
+            mids.append({"card": w, "degree": deg[w], "reaches_a": sorted(na), "reaches_b": sorted(nb_),
+                         "specificity": round(spec, 1),
+                         "score": round((len(na) + len(nb_)) * _m.log(max(spec, 1.0)), 3)})
+    mids.sort(key=lambda m: (-m["score"], m["degree"], m["card"]))
+    interior = {}
+    for p in paths:
+        for w in set(p[1:-1]):
+            interior[w] = interior.get(w, 0) + 1
+    hub = min(interior, key=lambda w: (-interior[w], w)) if interior else None
+    without = [p for p in paths if hub not in p[1:-1]] if hub else paths
+    # witnesses: every direct link; 2-step paths through the most specific middles (each middle at most twice);
+    # 3-step paths by their least-connected interior, always present when nothing shorter connects the subjects
+    rank_mid = {m["card"]: i for i, m in enumerate(mids)}
+    direct = [p for p in paths if len(p) == 2][: limits["direct"]]
+    two = sorted((p for p in paths if len(p) == 3), key=lambda p: (rank_mid.get(p[1], 10 ** 6), p))
+    three = sorted((p for p in paths if len(p) == 4), key=lambda p: (max(deg[p[1]], deg[p[2]]), p))
+    q3 = limits["paths"] if not direct and not two else max(3, limits["paths"] // 3)
+    use, wit = {}, []
+    for pool, cap in ((two, limits["paths"] - min(q3, len(three))), (three, q3)):
+        n = 0
+        for p in pool:
+            if n >= cap:
+                break
+            if all(use.get(x, 0) < 2 for x in p[1:-1]):
+                wit.append(p)
+                n += 1
+                for x in p[1:-1]:
+                    use[x] = use.get(x, 0) + 1
+    sigs = {}
+    for p in paths:
+        s = " → ".join("/".join(sorted({g["arcs"][i]["verb"] for i in st})) for st in _steps(g, v, p))
+        sigs[s] = sigs.get(s, 0) + 1
+    return {
+        "counts": {"paths": len(paths), "truncated": trunc,
+                   "by_length": {str(n): sum(1 for p in paths if len(p) - 1 == n) for n in range(1, max_len + 1)},
+                   "endpoint_pairs": len({(p[0], p[-1]) for p in paths}), "interior_cards": len(interior),
+                   "disjoint_witnesses_greedy": _greedy_disjoint(paths), "middles": len(mids)},
+        "dominant_interior": None if not hub else {
+            "card": hub, "degree": deg[hub], "on_paths": interior[hub], "share": round(interior[hub] / len(paths), 3),
+            "paths_without_it": len(without), "disjoint_witnesses_without_it": _greedy_disjoint(without),
+            "is_middle": hub in rank_mid},
+        "middles": mids[: limits["middles"]],
+        "witnesses": {"direct": [{"path": p, "steps": _steps(g, v, p)} for p in direct],
+                      "paths": [{"path": p, "length": len(p) - 1, "steps": _steps(g, v, p)} for p in wit]},
+        "verb_sequences": [{"sequence": s, "paths": n} for s, n in sorted(sigs.items(), key=lambda x: (-x[1], x[0]))[:8]],
+    }
+
+
+def _partners_view(g, v, S, limits):
+    import math as _m
+    nb = g["nb"][v]
+    deg = {r: len(nb[r]) for r in g["cur"]}
+    linked = set().union(*(nb[s] for s in S)) | S
+    cand = {}
+    for s in sorted(S):
+        for w in nb[s]:
+            for o in nb[w]:
+                if o not in linked:
+                    cand.setdefault(o, set()).add(w)
+    rows = []
+    for o, ws in cand.items():
+        if len(ws) < limits["min_shared"]:
+            continue
+        sc = sum(1 / _m.log2(1 + deg[w]) for w in ws)
+        rows.append((sc, o, sorted(ws, key=lambda w: (deg[w], w))))
+    rows.sort(key=lambda x: (-x[0], x[1]))
+
+    def shape(w, o):
+        ends = []
+        for end in [o] + sorted(S):
+            for i in _between_arcs(g, v, w, end):
+                ends.append((end == o, g["arcs"][i]["source"] == w))
+        part_o = {d for is_o, d in ends if is_o}
+        part_s = {d for is_o, d in ends if not is_o}
+        if part_o == {True} and part_s == {True}:
+            return "co-cited"           # the shared card points at both
+        if part_o == {False} and part_s == {False}:
+            return "co-citing"          # both point at the shared card
+        return "mixed"
+    out = []
+    for sc, o, ws in rows[: limits["partners"]]:
+        via = [{"card": w, "degree": deg[w], "shape": shape(w, o),
+                "seed_steps": sorted(i for s in sorted(S) for i in _between_arcs(g, v, s, w)),
+                "partner_steps": _between_arcs(g, v, o, w)} for w in ws]
+        out.append({"partner": o, "score": round(sc, 3), "shared": len(ws), "via": via})
+    return {"counts": {"partners": len(rows), "shown": len(out), "min_shared": limits["min_shared"]}, "partners": out}
+
+
+def _struct_cards(recs, g, ids, active):
+    out = {}
+    for r in sorted(ids):
+        fm = recs[r]["fm"]
+        origin, _ = provenance(recs[r])
+        out[r] = {"title": title_of(recs[r]["body"]), "kind": fm.get("kind"), "grade": fm.get("grade"),
+                  "state": fm.get("state"), "version": str(fm.get("version", "")), "version_flag": flag(fm, active),
+                  "origin_commissions": origin, "concepts": list(fm.get("concepts") or [])[:10],
+                  "degree": {v: len(g["nb"][v][r]) for v in STRUCT_VIEWS}}
+    return out
+
+
+def _struct_pack(recs, g, ids, extra_arcs, active):
+    """Cards plus every arc among them (full relation objects), renumbered; step indices are rewritten to match."""
+    ids = set(ids)
+    keep = sorted({i for i, a in enumerate(g["arcs"]) if a["source"] in ids and a["target"] in ids} | set(extra_arcs))
+    ren = {i: n for n, i in enumerate(keep)}
+    return _struct_cards(recs, g, ids, active), [g["arcs"][i] for i in keep], ren
+
+
+def _renumber(obj, ren):
+    if isinstance(obj, dict):
+        return {k: (_renumber(x, ren) if k not in ("steps", "seed_steps", "partner_steps") else
+                    ([[ren[i] for i in st] for st in x] if k == "steps" else [ren[i] for i in x])) for k, x in obj.items()}
+    if isinstance(obj, list):
+        return [_renumber(x, ren) for x in obj]
+    return obj
+
+
+def _limits(b, **d):
+    out = {}
+    for k, dv in d.items():
+        x = b.get(k, dv)
+        if not isinstance(x, int) or isinstance(x, bool) or not 1 <= x <= 200:
+            raise Bad(f"{k}: an integer from 1 to 200")
+        out[k] = x
+    return out
+
+
+def between(b, recs=None):
+    """How subject a connects to subject b: paths of at most max_len steps (1-3), the cards adjacent to both
+    (middles, in specificity order), witnesses with their relations, the interior card most paths pass through and
+    what remains without it; for every relation and again without `relates`."""
+    recs, at = _struct_recs(b, recs)
+    g = _struct_graph(recs)
+    active = versions()[0]
+    max_len = b.get("max_len", 3)
+    if max_len not in (1, 2, 3):
+        raise Bad("max_len: 1, 2 or 3")
+    lim = _limits(b, direct=30, paths=12, middles=12)
+    A, how_a = _subject(b.get("a"), recs, g)
+    B, how_b = _subject(b.get("b"), recs, g)
+    shared = A & B
+    A2, B2 = A - shared, B - shared
+    if not A2 or not B2:
+        raise Bad("the two subjects coincide once cards in both are set aside")
+    views = {v: _between_view(g, v, A2, B2, shared, max_len, lim) for v in STRUCT_VIEWS}
+    ids, extra = set(shared), set()
+    for v, r in views.items():
+        for kind in ("direct", "paths"):
+            for w in r["witnesses"][kind]:
+                ids |= set(w["path"])
+                extra |= {i for st in w["steps"] for i in st}
+        ids |= {m["card"] for m in r["middles"]}
+        if r["dominant_interior"]:
+            ids.add(r["dominant_interior"]["card"])
+    cards, arcs, ren = _struct_pack(recs, g, ids, extra, active)
+    return {
+        "schema": STRUCT_SCHEMA, "mode": "between", "head": at, "active_release": active,
+        "query": {"a": b.get("a"), "b": b.get("b"), "max_len": max_len, **lim, "at": at},
+        "subjects": {"a": {"members": sorted(A2), "resolved": how_a}, "b": {"members": sorted(B2), "resolved": how_b},
+                     "both": {"members": sorted(shared),
+                              "meaning": "cards in both subjects: listed here, never endpoints, path interiors or middle evidence"}},
+        "views": _renumber(views, ren), "cards": cards, "arcs": arcs,
+        "reading": ("Steps index into arcs. A middle is a card adjacent to both subjects; specificity divides its "
+                    "contacts with a and b by what its degree alone would give, and orders reading only (not a "
+                    "probability). disjoint_witnesses_greedy is a lower bound. The specific view omits `relates`: what "
+                    "survives there rests on typed relations. Cards are current at head; a subject naming a retired "
+                    "record is resolved to its current heads."),
+    }
+
+
+def partners(b, recs=None):
+    """Which unlinked cards share neighbours with a subject (usually one card), best first, with the shared cards,
+    the relations on each side and each shared card's shape (co-cited, co-citing or mixed)."""
+    recs, at = _struct_recs(b, recs)
+    g = _struct_graph(recs)
+    active = versions()[0]
+    lim = _limits(b, partners=10, min_shared=2)
+    S, how = _subject(b.get("seed"), recs, g)
+    views = {v: _partners_view(g, v, S, lim) for v in STRUCT_VIEWS}
+    ids, extra = set(S), set()
+    for r in views.values():
+        for p in r["partners"]:
+            ids.add(p["partner"])
+            for w in p["via"]:
+                ids.add(w["card"])
+                extra |= set(w["seed_steps"]) | set(w["partner_steps"])
+    cards, arcs, ren = _struct_pack(recs, g, ids, extra, active)
+    return {
+        "schema": STRUCT_SCHEMA, "mode": "partners", "head": at, "active_release": active,
+        "query": {"seed": b.get("seed"), **lim, "at": at},
+        "subjects": {"seed": {"members": sorted(S), "resolved": how}},
+        "views": _renumber(views, ren), "cards": cards, "arcs": arcs,
+        "reading": ("A partner is a current card with no relation to the seed that shares at least min_shared "
+                    "neighbours with it; score sums 1/log2(1+degree) over the shared cards, so specific neighbours "
+                    "count more than hubs. Shape: co-cited = the shared card points at both; co-citing = both point at "
+                    "it. Several shared cards from one commission are reading leads, not independent confirmations: "
+                    "see each card's origin_commissions. Steps index into arcs."),
+    }
+
+
 # ----------------------------------------------------------------------------------------------- server
 
 class Handler(BaseHTTPRequestHandler):
@@ -3099,6 +3482,7 @@ class Handler(BaseHTTPRequestHandler):
             "/commission/transcript": lambda: commission_transcript(b),
             "/by_decl": lambda: by_decl(b), "/commission/log": lambda: commission_log(b),
             "/revise": lambda: revise(b), "/grounds": lambda: grounds_report(b),
+            "/between": lambda: between(b), "/partners": lambda: partners(b),
             "/commission/list": lambda: {"ids": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml"))}}
         if self.path in routes:
             return self.handle_one(routes[self.path])

@@ -208,6 +208,10 @@ research)
   m research_search '{"source_commission":"B99-A999","limit":1}' | jqok 'd["result"]["count"] == 0'; ok $? "commission provenance filter reaches research service"
   m research_search '{"decl":"Cascade.Support.shrink_isSupport","limit":3}' | jqok 'd["ok"] and "counts" in d["result"] and all(x["match"] in ("exact","same_short_name","mention") for x in d["result"]["results"])'; ok $? "declaration lookup separates exact citations from short names and mentions"
   m research_log '{"commission":"'"$COM"'"}' | jqok 'd["ok"] and isinstance(d["result"]["events"], list)'; ok $? "commission write log read from trailers"
+  m research_between '{"a":"bearer","b":"grain"}' | jqok 'd["ok"] and d["result"]["schema"] == "cascade.structure/1" and set(d["result"]["views"]) == {"all","specific"} and all(i < len(d["result"]["arcs"]) for w in d["result"]["views"]["all"]["witnesses"]["paths"] for st in w["steps"] for i in st)'; ok $? "structural search: between two subjects, both views, steps index arcs"
+  sh=$(m research_between '{"a":"bearer","b":"grain"}' | show 'd["result"]["head"]' | tr -d '"')
+  m research_between '{"a":"bearer","b":"grain","at":"'"$sh"'"}' | jqok 'd["ok"] and d["result"]["head"] == "'"$sh"'"'; ok $? "structural search pinned to a memory head"
+  m research_partners '{"seed":"bearer","partners":3}' | jqok 'd["ok"] and d["result"]["mode"] == "partners" and len(d["result"]["views"]["all"]["partners"]) <= 3'; ok $? "structural search: unlinked partners of a subject"
   m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Batch preview","claim":"Synthetic preview","origin":"e2e"}]}' | jqok 'd["result"]["dry_run"] and not d["result"]["committed"] and len(d["result"]["ids"]) == 1'; ok $? "batch preview through the gateway"
   # Recording is informal since #117 (Owner, 4 Dec); a review still belongs to a commission. The gateway refuses it
   # first: commission and participant_id are required parameters ("bad arguments: ... missing ... 'commission'").
