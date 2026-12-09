@@ -3715,8 +3715,7 @@ def _origin_sources(fm, body):
         item = {"repository": repo, "commit": commit, "path": path,
                 "url": f"https://github.com/WillWhittakerDHP/{repo}/blob/{commit}/{path}"}
         if repo.lower() == "cascade-development-environment":
-            item["read_with"] = (f'source_read(path="{path}", source="exp:{commit}")' if len(commit) == 40 else
-                                 "the link (the record abbreviates the commit; source_read needs the full one)")
+            item["read_with"] = f'source_read(path="{path}", source="exp:{commit}")'
         out.append(item)
     for commit, path in SRC_LINE_RE.findall(text):
         if (commit, path) in seen:
