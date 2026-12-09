@@ -5,7 +5,8 @@
 
 REGISTER_DIR holds the earlier register's records (RESEARCH/records at the migration snapshot, R-YYYYMMDD-slug.md, TOML
 frontmatter between +++ lines). MEMORY_RECORDS_DIR holds the memory's records (research/records, YYYY-MM-DD-slug.md,
-YAML frontmatter). Read-only: it never writes to either.
+YAML frontmatter). Read-only: it never writes to either. Origin and books are checked only where the memory still has
+them: cards lost both in the provenance migration (9 Dec 2026), so check those against a memory checkout from before it.
 
 It separates three things, so that nobody has to reread hundreds of records to learn whether the copy is faithful:
   1. transcription (mechanical, checked here): the original's title, body, sources, aliases, relations, books,
@@ -139,7 +140,9 @@ def compare(oid, o, n, new_by_id):
     missing_alias = [a for a in ofm.get("aliases") or [] if a not in nbody]
     if missing_alias:
         issues.append({"aliases_missing": missing_alias})
-    if oid not in str(nfm.get("origin", "")) and oid not in nbody:
+    # Cards lost origin and books in the provenance migration (Owner, 9 Dec 2026); against a memory from before it,
+    # both are still checked. Git keeps them either way.
+    if "origin" in nfm and oid not in str(nfm.get("origin", "")) and oid not in nbody:
         issues.append({"origin": f"neither origin nor body names {oid}"})
     # disposition
     if ofm.get("disposition") and norm(ofm["disposition"]) not in text:
@@ -159,7 +162,7 @@ def compare(oid, o, n, new_by_id):
                 interp.append({"relation_retyped": f"{k} {t} → {[r for r, t2 in have if t2 == target]}"})
     # books
     want_books = sorted({re.sub(r"^Book\s+", "", b) for b in ofm.get("targets") or []})
-    if sorted(nfm.get("books") or []) != want_books:
+    if "books" in nfm and sorted(nfm.get("books") or []) != want_books:
         interp.append({"books": [ofm.get("targets"), nfm.get("books")]})
     # interpretive assignments
     ok, nk = ofm.get("kind"), nfm.get("kind")

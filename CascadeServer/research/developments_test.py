@@ -50,8 +50,7 @@ def ok(cond, what, extra=""):
 
 
 def rec(title, claim="A claim about the deletion filter.", **kw):
-    r = call("/create", dict({"kind": "finding", "title": title, "claim": claim, "origin": "developments test",
-                              "grade": "formal", "lean": [{"decl": "Fx.Support.shrink_sound", "build": "b"}]}, **kw))
+    r = call("/create", dict({"kind": "finding", "title": title, "claim": claim, "grade": "formal", "lean": [{"decl": "Fx.Support.shrink_sound", "build": "b"}]}, **kw))
     assert r.get("ok"), r
     return r["id"]
 
@@ -61,13 +60,11 @@ old = rec("The deletion filter, first account")
 new = rec("The deletion filter, qualified account", relations=[{"supersedes": old}])
 ref = rec("The deletion filter reaches every support", relations=[{"refines": old}])
 obj = call("/create", {"kind": "objection", "title": "The first account omits a hypothesis", "grade": "argued",
-                       "claim": "Soundness needs the test true on the catalogue.", "origin": "developments test",
-                       "relations": [{"objects_to": old}]})["id"]
+                       "claim": "Soundness needs the test true on the catalogue.", "relations": [{"objects_to": old}]})["id"]
 dep = rec("Certified evaluation uses the filter", claim="The explanation uses `shrink_sound`.",
           lean=[{"decl": "Fx.Language.explain_sound", "build": "b"}], relations=[{"depends_on": old}])
 other = rec("A different shrink_sound", lean=[{"decl": "Other.shrink_sound", "build": "b"}])
-mention = call("/create", {"kind": "note", "title": "Mentions only", "claim": "Compare `Fx.Support.shrink_sound`.",
-                           "origin": "developments test"})["id"]
+mention = call("/create", {"kind": "note", "title": "Mentions only", "claim": "Compare `Fx.Support.shrink_sound`."})["id"]
 
 # --- flags on the superseded record and its dependent
 g = call("/get", {"id": old, "section": "toc"})
@@ -126,7 +123,7 @@ ok(call("/search", {"query": D})["count"] == 4, "a new record is visible at once
 
 # --- write log from trailers
 w = call("/create", {"kind": "note", "title": "Archivist close-out note", "claim": "Recorded at close.",
-                     "origin": "B1-A99 close-out", "commission": "B1-A99", "participant_id": arch})
+                     "commission": "B1-A99", "participant_id": arch})
 ok(w.get("ok"), "a commissioned write", w)
 call("/commission/return", {"commission": "B1-A99", "participant_id": crit, "report_request_id": "crit-000001",
                             "text": "Return."})

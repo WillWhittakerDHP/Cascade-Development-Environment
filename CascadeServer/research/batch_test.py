@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as tmp:
     def outcomes(r):
         return [(o["outcome"], o.get("id")) for o in r["items"]]
 
-    item = {"kind": "note", "title": "Fixture", "origin": "fixture", "claim": "Synthetic test.",
+    item = {"kind": "note", "title": "Fixture", "claim": "Synthetic test.",
             "date": "2026-12-04", "concepts": ["Fréchet"]}
     decl = "B3A08.Critic.Correlated.Γ_not_splits_g₁"
     item.update(lean=[{"decl": decl, "build": "fixture"}], concepts=["Fréchet", "Pnueli–Shalev"])

@@ -35,22 +35,35 @@ def ok(cond, what, extra=""):
 
 
 def write(records):
-    """records: {id: dict(title, kind, origin, concepts, relations, lean)}; replaces the record set and commits."""
+    """records: {id: dict(title, kind, origin, concepts, relations, lean)}; replaces the record set and commits.
+    Cards carry no provenance: an origin naming a commission becomes the creating commit's commission trailer, as
+    the service writes it; any other origin is kept only in the card's first text, as a card from before the
+    provenance ruling."""
     d = m.REPO / m.RECS
     for p in d.glob("*.md"):
         p.unlink()
+    groups = {}
     for rid, r in records.items():
-        fm = {"id": rid, "kind": r.get("kind", "finding"), "version": "1.0.1", "origin": r.get("origin", "test"),
-              "concepts": r.get("concepts", []), "relations": r.get("relations", [])}
-        if fm["kind"] in ("finding", "note", "hypothesis", "objection"):
-            fm["grade"] = "argued"
-        if fm["kind"] in ("question", "obligation", "hypothesis"):
-            fm["state"] = "open"
-        if r.get("lean"):
-            fm["lean"] = [{"decl": x, "build": "b"} for x in r["lean"]]
-        (d / f"{rid}.md").write_text(m.render(fm, f"# {r.get('title', rid)}\n\n{r.get('body', 'A claim.')}\n"))
+        groups.setdefault(r.get("origin", "test"), []).append(rid)
+    for origin, rids in groups.items():
+        named = m.source_commissions(origin)
+        for rid in rids:
+            r = records[rid]
+            fm = {"id": rid, "kind": r.get("kind", "finding"), "version": "1.0.1",
+                  **({} if named else {"origin": origin}),
+                  "concepts": r.get("concepts", []), "relations": r.get("relations", [])}
+            if fm["kind"] in ("finding", "note", "hypothesis", "objection"):
+                fm["grade"] = "argued"
+            if fm["kind"] in ("question", "obligation", "hypothesis"):
+                fm["state"] = "open"
+            if r.get("lean"):
+                fm["lean"] = [{"decl": x, "build": "b"} for x in r["lean"]]
+            (d / f"{rid}.md").write_text(m.render(fm, f"# {r.get('title', rid)}\n\n{r.get('body', 'A claim.')}\n"))
+        m.git("add", "-A")
+        m.git("commit", "-q", "-m", "fixture" + (f"\n\nCascade-Research-Commission: {named[0]}" if named else ""),
+              "--allow-empty")
     m.git("add", "-A")
-    m.git("commit", "-q", "-m", "fixture", "--allow-empty")
+    m.git("commit", "-q", "-m", "fixture deletions", "--allow-empty")
 
 
 def R(rid, **kw):
