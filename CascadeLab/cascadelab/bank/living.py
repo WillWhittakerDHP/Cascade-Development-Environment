@@ -101,7 +101,7 @@ def _next_id(existing, prefix_hint=None):
 
 def _store_shown(wd, kind, key, shown):
     """Keep exactly what was shown (protected area) and return its digest for the ledger.  The file is named by its
-    content, so a repeat opening of an unchanged case shows the same bytes: 1.13.1 keeps the stored (read-only) copy
+    content, so a repeat opening of an unchanged case shows the same bytes: 1.14.1 keeps the stored (read-only) copy
     instead of rewriting it, which raised PermissionError on every second opening."""
     raw = json.dumps(shown, ensure_ascii=False, indent=1).encode()
     p = Path("opened") / f"{kind}-{key}-{_sha(raw)[:12]}.json"

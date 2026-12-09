@@ -347,7 +347,7 @@ class LivingBank(unittest.TestCase):
         self.assertNotIn(fam, d["provenance"]["families"])
 
     def test_reopening_an_unchanged_case_keeps_the_stored_view(self):
-        # 1.13.1: the shown file is content-named and read-only; a second opening rewrote it (PermissionError for
+        # 1.14.1: the shown file is content-named and read-only; a second opening rewrote it (PermissionError for
         # the service account; root, which ignores the mode, hid the defect in these tests)
         self.L.open_case(self.wd, "SYN-3", "t", "regression", "T")
         opens = lambda: [e for e in bank._ledger(self.wd)["events"] if e["event"] == "open_case"]
@@ -928,7 +928,7 @@ class Casebooks(unittest.TestCase):
         s = bank.state(bank._ledger(self.wd))
         self.assertEqual(s["authored"][again["family"]][0]["developed_for"], "a claim")   # origin recorded
 
-    def test_population_documents_are_readable_and_historical(self):     # 1.13.1
+    def test_population_documents_are_readable_and_historical(self):     # 1.14.1
         import os
         orig = self.wd / "original"
         os.chmod(orig, 0o755)
@@ -1413,6 +1413,205 @@ class DirCompare(unittest.TestCase):
                 if e["obligations"]:
                     self.assertIn("not established", r["obligations"]["interchangeable"])
                 self.assertIn("Mode B", cmp.markdown(r))
+
+
+class SQLExperiments(unittest.TestCase):
+    """CE-12: `cascadelab sql`. Full-answer fixtures for the worked examples, the mathematically meaningful values
+    stated by hand (so the fixtures are not the only check), and adverse controls."""
+    EX = ROOT / "examples" / "sql"
+    FX = ROOT / "tests" / "fixtures" / "sql"
+
+    @classmethod
+    def setUpClass(cls):
+        from cascadelab.sql import core, explore
+        cls.core, cls.explore = core, explore
+
+    def _summary(self, name, situation=None):
+        r = self.core.run_path(self.EX / f"{name}.json", self.EX / f"{situation}.json" if situation else None)
+        s = self.core.summary(r)
+        return r, s
+
+    def _write(self, d, spec, files=None):
+        d = Path(d)
+        (d / "exp.json").write_text(json.dumps(spec))
+        for k, v in (files or {}).items():
+            (d / k).write_text(v)
+        return d / "exp.json"
+
+    def test_full_answer_fixtures(self):
+        for name in ("halves_insert", "halves_delete", "leftjoin", "cells"):
+            r, s = self._summary(name)
+            s.pop("result", None)
+            self.assertEqual(json.loads(json.dumps(s)), json.loads((self.FX / f"{name}.expected.json").read_text()), name)
+            self.assertEqual(r["exit"], 0, name)
+        for name, sit in (("halves_delete", "diagonal"), ("halves_delete", "crossed"),
+                          ("leftjoin", "leftjoin_identification_fails")):
+            r, s = self._summary(name, sit)
+            s["observations"] = ({k: v.get("counts") for k, v in r["observations"].items()} if name == "halves_delete" else None)
+            self.assertEqual(json.loads(json.dumps(s)), json.loads((self.FX / f"{name}__{sit}.expected.json").read_text()), sit)
+
+    def test_mathematical_values_by_hand(self):
+        # deletion from the full rectangle (one-point interface): reread halves keep the projections, not the pairs
+        r, s = self._summary("halves_delete")
+        self.assertEqual(s["compare"]["inside whole~halves-reread"], {"initial": "agree", "delete[0,0]": "agree"})
+        self.assertEqual(s["compare"]["pairs whole~halves-reread"], {"initial": "agree", "delete[0,0]": "disagree"})
+        whole = r["observations"]["delete[0,0]"]["pairs"]["whole"]["rows"]
+        joined = r["observations"]["delete[0,0]"]["pairs"]["halves-reread"]["rows"]
+        self.assertEqual((len(whole), len(joined)), (3, 4))
+        self.assertEqual(r["steps"]["halves-reread"][0]["source_tables_read"], ["G"])
+        self.assertEqual(r["steps"]["counted-delta"][0]["available"]["supplied_from_source"], ["removed"])
+        # diagonal and crossed: equal counted summaries before, different true summaries after deleting (0,0)
+        cnt = lambda res, lab, n: [[c[1] for c in row] for row in res["observations"][lab]["counts"][n]["rows"]]  # noqa: E731
+        D, _ = self._summary("halves_delete", "diagonal")
+        C, _ = self._summary("halves_delete", "crossed")
+        self.assertEqual(cnt(D, "initial", "whole"), cnt(C, "initial", "whole"))
+        self.assertEqual(cnt(D, "delete[0,0]", "whole"), [[1, 1]])
+        self.assertEqual(cnt(C, "delete[0,0]", "whole"), [[0, 1], [1, 1]])
+        self.assertEqual(cnt(D, "delete[0,0]", "counted-requested"), cnt(C, "delete[0,0]", "counted-requested"))
+        self.assertEqual(cnt(C, "delete[0,0]", "counted-delta"), [[0, 1], [1, 1]])
+        # explorations
+        e = self.explore.explore_path(self.EX / "halves_insert.json")["targets"]["pairs whole~halves"]
+        self.assertEqual(e["situations_selected"], 10)              # the rectangles of {0,1}x{0,1}, the empty one included
+        self.assertEqual((e["first_separation"]["situation"], e["first_separation"]["word"]),
+                         ({"G": [[0, 0]]}, ["insert[1,1]"]))
+        e = self.explore.explore_path(self.EX / "halves_delete.json")["targets"]
+        self.assertIsNone(e["counts whole~counted-delta"]["first_separation"])
+        self.assertIn("exhaustive", e["counts whole~counted-delta"]["claim"])
+        f = e["counts whole~counted-requested"]["first_separation"]
+        self.assertEqual((f["length"], f["situation"], f["word"]), (1, {"G": [[0, 0]]}, ["delete[0,1]"]))
+        f = e["pairs whole~halves-reread"]["first_separation"]
+        self.assertEqual((f["length"], f["word"]), (1, ["delete[0,0]"]))
+        self.assertEqual(len(f["situation"]["G"]), 4)
+        # left join: agree under the identification, assumption_failed when it fails, raw disagreement kept
+        r, s = self._summary("leftjoin", "leftjoin_identification_fails")
+        x = r["interpretations"]["unmatched = side values not realized"]["at"]["initial"]
+        self.assertEqual((x["verdict"], x["raw"]), ("assumption_failed", "disagree"))
+        # cells
+        r, s = self._summary("cells")
+        self.assertEqual(s["compare"]["duplicates as sets"]["initial"], "agree")
+        self.assertEqual(s["compare"]["duplicates as bags"]["initial"], "disagree")
+        self.assertEqual(s["compare"]["1 vs 1.0 typed"]["initial"], "disagree")
+        self.assertEqual(s["compare"]["1 vs 1.0 sql-distinct"]["initial"], "agree")
+        self.assertEqual(s["compare"]["unordered sequence"]["initial"], "not_compared")
+        self.assertEqual(r["exit"], 0)                              # not_compared without an expectation never fails a run
+
+    BASE = {"schema": "CASCADELAB-SQL-1", "universe": {"X": [0, 1]},
+            "situation": {"relations": {"G": {"sorts": ["X"], "rows": [[0]]}}}}
+
+    def _base(self, **kw):
+        x = json.loads(json.dumps(self.BASE))
+        x.update(kw)
+        return x
+
+    def test_information_access_enforced(self):
+        with tempfile.TemporaryDirectory() as d:
+            rz = {"r": {"ddl": "CREATE TABLE t(x INTEGER) STRICT;", "load": [{"table": "t", "from": "G", "columns": [0]}]}}
+            obs = {"t": {"sql": {"r": "SELECT x FROM t"}}}
+            for receives, outcome in (("payload", "rolled_back"), ("source", "committed")):
+                spec = self._base(realizations=rz, observations=obs, steps=[{"id": "s", "realizations": {"r": {
+                    "sql": "INSERT INTO t SELECT c0 + 1 FROM source.\"G\";", "receives": receives}}}])
+                r = self.core.run_path(self._write(d, spec))
+                st = r["steps"]["r"][0]
+                self.assertEqual(st["outcome"], outcome, receives)
+                self.assertEqual(st["source_tables_read"], [] if receives == "payload" else ["G"])
+            for bad in ("ATTACH DATABASE 'x.db' AS y;", "BEGIN;", "PRAGMA foreign_keys = OFF;"):
+                spec = self._base(realizations=rz, observations=obs, steps=[{"id": "s", "realizations": {"r": {
+                    "sql": bad, "receives": "retained"}}}])
+                st = self.core.run_path(self._write(d, spec))["steps"]["r"][0]
+                self.assertEqual(st["outcome"], "rolled_back", bad)
+            spec = self._base(realizations=rz, observations=obs, steps=[{"id": "s", "payload": {"v": 5}, "realizations": {
+                "r": {"sql": "INSERT INTO t VALUES (:v);", "receives": "retained"}}}])
+            st = self.core.run_path(self._write(d, spec))["steps"]["r"][0]
+            self.assertEqual((st["outcome"], st["error"]["class"]), ("rolled_back", "binding"))   # retained: no payload
+
+    def test_failed_statement_rolls_the_step_back(self):
+        with tempfile.TemporaryDirectory() as d:
+            spec = self._base(realizations={"r": {"ddl": "CREATE TABLE t(x INTEGER PRIMARY KEY) STRICT;",
+                                                  "load": [{"table": "t", "from": "G", "columns": [0]}]}},
+                              observations={"t": {"sql": {"r": "SELECT x FROM t"}}},
+                              steps=[{"id": "s", "realizations": {"r": {"sql": "INSERT INTO t VALUES (1); INSERT INTO t VALUES (0);",
+                                                                       "receives": "retained"}}}])
+            r = self.core.run_path(self._write(d, spec))
+            st = r["steps"]["r"][0]
+            self.assertEqual((st["outcome"], st["error"]["class"], st["error"]["statement"]), ("rolled_back", "constraint", 1))
+            self.assertEqual(st["statements"][0]["rowcount"], 1)
+            self.assertEqual(r["observations"]["s"]["t"]["r"]["rows"], [[["integer", 0]]])
+
+    def test_custom_code_inputs_and_digest(self):
+        code = ("import json, os\nSEEN = {}\n"
+                "def _save():\n    open(os.path.join(os.path.dirname(__file__), 'seen.json'), 'w').write(json.dumps(SEEN))\n"
+                "def enc(sit):\n    SEEN['enc'] = sorted(sit)\n    return {'t': [[r[0]] for r in sit['relations']['G']]}\n"
+                "def upd(conn, inputs):\n    SEEN['upd'] = inputs\n    conn.execute('INSERT INTO t VALUES (7)')\n"
+                "def dec(*args):\n    SEEN['dec'] = [len(args), args[0]]\n    _save()\n    return [[c[1] for c in r] for r in args[0]]\n"
+                "def ref(sit):\n    return [[0], [7]]\n")
+        with tempfile.TemporaryDirectory() as d:
+            spec = self._base(realizations={"r": {"ddl": "CREATE TABLE t(x INTEGER) STRICT;", "load": [{"custom": "code.py:enc"}]}},
+                              steps=[{"id": "s", "payload": {"v": 1}, "realizations": {"r": {"custom": "code.py:upd", "receives": "retained"}}}],
+                              observations={"t": {"sql": {"r": "SELECT x FROM t ORDER BY x"}}},
+                              interpretations={"i": {"observation": "t", "realization": "r", "at": ["s"],
+                                                     "decode": {"custom": "code.py:dec", "as": "set"}, "reference": {"custom": "code.py:ref"}}})
+            p = self._write(d, spec, {"code.py": code})
+            r = self.core.run_path(p)
+            seen = json.loads((Path(d) / "seen.json").read_text())
+            self.assertEqual(seen["enc"], ["maps", "relations"])          # the encoding receives the situation
+            self.assertEqual((seen["upd"]["payload"], seen["upd"]["source"]), (None, None))   # retained: both withheld
+            self.assertEqual(seen["dec"][0], 1)                          # the decoder gets one argument: the rows
+            self.assertEqual(seen["dec"][1], [[["integer", 0]], [["integer", 7]]])
+            self.assertEqual(r["interpretations"]["i"]["at"]["s"]["verdict"], "agree")
+            self.assertFalse(r["determinism"]["controlled"])            # custom code not declared deterministic
+            self.assertEqual(r["determinism"]["custom_code"][0]["sha256"], hashlib.sha256(code.encode()).hexdigest())
+            self.assertIn("not confined", r["policy"]["information_access"])
+
+    def test_planted_separating_word_and_controls(self):
+        with tempfile.TemporaryDirectory() as d:
+            rz = {n: {"ddl": "CREATE TABLE t(n INTEGER NOT NULL) STRICT; INSERT INTO t VALUES (0);"} for n in ("a", "b")}
+            steps = [{"id": "inc", "realizations": {"a": {"sql": "UPDATE t SET n = n + 1;", "receives": "retained"},
+                                                    "b": {"sql": "UPDATE t SET n = CASE WHEN n = 1 THEN n + 2 ELSE n + 1 END;",
+                                                          "receives": "retained"}}},
+                     {"id": "noop", "realizations": {"a": "skip", "b": "skip"}}]
+            spec = {"schema": "CASCADELAB-SQL-1", "realizations": rz, "steps": steps,
+                    "observations": {"n": {"sql": {"a": "SELECT n FROM t", "b": "SELECT n FROM t"}}},
+                    "compare": {"n": {"observation": "n", "realizations": ["a", "b"], "structure": "bag", "equality": "typed"}},
+                    "explore": {"max_len": 3}}
+            e = self.explore.explore_path(self._write(d, spec))["targets"]["n"]["first_separation"]
+            self.assertEqual((e["length"], e["word"]), (2, ["inc", "inc"]))
+            spec["steps"][0]["realizations"]["a"]["sql"] = "UPDATE t SET n = n + 1 + (random() % 1);"
+            with self.assertRaises(self.explore.Refused):
+                self.explore.explore_path(self._write(d, spec))
+            spec["explore"]["ceiling"] = 3
+            spec["steps"][0]["realizations"]["a"]["sql"] = "UPDATE t SET n = n + 1;"
+            with self.assertRaises(self.explore.Refused):
+                self.explore.explore_path(self._write(d, spec))
+
+    def test_ordering_and_unperformed_expectation(self):
+        with tempfile.TemporaryDirectory() as d:
+            rz = {n: {"ddl": "CREATE TABLE t(v INTEGER) STRICT; INSERT INTO t VALUES (2), (1);"} for n in ("a", "b")}
+            spec = {"schema": "CASCADELAB-SQL-1", "realizations": rz,
+                    "observations": {"o": {"sql": {"a": "SELECT v FROM t ORDER BY v DESC", "b": "SELECT v FROM t ORDER BY v DESC"},
+                                           "order": [[0, "asc"]]}},
+                    "compare": {"c": {"observation": "o", "realizations": ["a", "b"], "structure": "sequence",
+                                      "equality": "typed", "expect": "agree"}}}
+            r = self.core.run_path(self._write(d, spec))
+            self.assertEqual(r["compare"]["c"]["at"]["initial"]["verdict"], "not_compared")   # declared basis not honoured
+            self.assertEqual(r["exit"], 2)                                                     # an expected comparison unperformed
+
+    def test_replay_and_diff(self):
+        with tempfile.TemporaryDirectory() as d:
+            res = Path(d) / "r.json"
+            res.write_text(json.dumps(self.core.run_path(self.EX / "halves_delete.json")))
+            out, code = self.core.replay(res)
+            self.assertEqual((code, out["identical"]), (0, True))
+            tampered = json.loads(res.read_text())
+            tampered["experiment"]["sha256"] = "0" * 64
+            res.write_text(json.dumps(tampered))
+            out, code = self.core.replay(res)
+            self.assertEqual((code, out["replayed"]), (2, False))
+            a, b = Path(d) / "a.json", Path(d) / "b.json"
+            a.write_text(json.dumps(self.core.run_path(self.EX / "halves_delete.json", self.EX / "diagonal.json")))
+            b.write_text(json.dumps(self.core.run_path(self.EX / "halves_delete.json", self.EX / "crossed.json")))
+            dd = self.core.diff(a, b)
+            self.assertEqual(dd["experiment_parts"]["situation"], "differs")
+            self.assertIn("compare/counts whole~counted-requested@delete[0,0]", dd["differing_verdicts"])
 
 
 class Observability(unittest.TestCase):

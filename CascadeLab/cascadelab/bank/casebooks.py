@@ -1,4 +1,4 @@
-"""Casebooks (CascadeLab 1.13.0; 1.13.1: the population's documentation): distinct intellectual collections over the one bank.
+"""Casebooks (CascadeLab 1.13.0; 1.14.1: the population's documentation): distinct intellectual collections over the one bank.
 
 Owner, 8 Dec 2026: one population, one family identity and one exposure ledger; casebooks are collections an
 investigator can discover, read from, and draw from, alongside draws from the whole bank.
@@ -285,7 +285,7 @@ def _documents_brief(wd):
                     "and freeze notes among them), with its source identity. Historical, not current guidance."}
 
 
-# ----------------------------------------------------------------- 1.13.1: the original population's documentation
+# ----------------------------------------------------------------- 1.14.1: the original population's documentation
 
 POPULATION = "cases/collection.json"          # the population itself: read it through bank_find, not here
 DOC_CHARS = 40000

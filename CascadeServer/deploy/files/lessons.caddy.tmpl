@@ -6,11 +6,17 @@
 		X-Content-Type-Options nosniff
 		Referrer-Policy no-referrer
 		X-Frame-Options DENY
-		Cache-Control "private, no-cache"
+		?Cache-Control "private, no-cache"
 		-Server
 	}
-	# Reader routes (the gateway checks the Host and the invite cookie itself).
+	# The site is open (Owner, 9 Dec 2026): lessons, slides, books and the atlas need no invitation.
+	# Reader routes ("Did this land?" answers; invitation words) go to the gateway.
 	handle /_lesson/* {
+		reverse_proxy 127.0.0.1:8471
+	}
+	# The card atlas: the gateway serves the page (from the atlas branch) and its data
+	# (CascadeServer/gateway/cascade_gateway/atlas.py).
+	handle /atlas* {
 		reverse_proxy 127.0.0.1:8471
 	}
 	# Links made before invitation words (/enter#token) still work.
@@ -19,20 +25,18 @@
 		rewrite * /enter.html
 		file_server
 	}
-	# Everything else needs a valid invite cookie. Without one, the gateway's invitation page answers; it takes an
-	# invitation word from the path (cascadelab.dev/teacher). With one, a path that isn't a file goes to the lesson.
+	# Files are served as they are. Any other path may be an invitation word (cascadelab.dev/teacher): the gateway's
+	# page remembers it, so that reader's answers carry their name, and goes on to /.
 	handle {
 		root * @SITE@
-		route {
-			forward_auth 127.0.0.1:8471 {
-				uri /_lesson/check
-			}
-			@notfile {
-				not path /
-				not file
-			}
-			redir @notfile / 302
-			file_server
+		@notfile {
+			not path / /slides /slides/ /books /books/
+			not file
 		}
+		handle @notfile {
+			rewrite * /_lesson/word
+			reverse_proxy 127.0.0.1:8471
+		}
+		file_server
 	}
 }

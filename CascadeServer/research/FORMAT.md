@@ -16,7 +16,10 @@ research/                    (private repository WillWhittakerDHP/Cascade-Resear
 ```
 
 - The filename stem is the record's permanent **id**.
-- Git is the audit trail. The schema does not duplicate it.
+- Git is the audit trail. The schema does not duplicate it. **Cards carry no provenance** (Owner, 9 Dec 2026): no
+  author, origin or books. Who wrote a card, when, and under which commission is in the commit and its trailers
+  (`research_log`, `research_changes`; `research_search(origin_commission=…)` reads the creating commit). A card's
+  standing is its mathematics, so nothing on it should make an agent hesitate to revise or delete it.
 - The CascadeResearch service on the research server (MCP tools `research_*`, scope `memory`) is the ordinary
   writer. It enforces this format, validates the complete set before every commit, regenerates the views and pushes.
   Direct Git edits are possible; `research_validate` with `since` reports any that broke the rules of §7.
@@ -28,14 +31,15 @@ research/                    (private repository WillWhittakerDHP/Cascade-Resear
 id: 2026-12-03-bearer-independent-dof
 kind: hypothesis                # §3
 grade: conjectured              # §4; omit for question/opportunity/obligation/decision
-version: 1.0.0                  # §6; or exp:<commit> for unreleased mathematics
+version: 1.0.0                  # §6; or exp:<commit> for unreleased mathematics, archive:sha256:<digest> for an original archive
+version_source:                 # §6; only for archive and exp: versions: the evidence the version names
+  locator: <custodian or URL>   #   where the original is durably kept (required for an archive version)
+  member: LEAN/BookIIA/Refine.lean  # optional: the file or passage inside it
+  foundation: archive:sha256:<digest>  # optional: the exact earlier vocabulary an experimental result was built on
 checked_against: [1.1.0]        # §6; later versions under which the meaning was confirmed unchanged
 state: open                     # question/hypothesis/obligation: open | settled | withdrawn
 settled_by:                     # required when state ≠ open
 resolution:                     # written by settle (§8): how it was settled and on what grounds
-author: Will                    # Will | ChatGPT | Claude (+ instance/commission)
-origin: B3-A01 return §4        # commission, conversation link, or file path
-books: [I, III]                 # optional
 concepts: [bearer, attribution] # optional, free vocabulary; aids retrieval by concept
 lean:                           # required iff grade: formal; optional evidence otherwise
   - decl: Cascade.Organization.placement_transport
@@ -47,7 +51,7 @@ migrated: false                 # §9
 ---
 ```
 
-**Body.** A `# Title` line, then the claim, question, opportunity or decision, in a few sentences, precise enough to be wrong. Discussion is optional and comes after it. Link to sources rather than paraphrasing them.
+**Body.** A `# Title` line, then the claim, question, opportunity or decision, in a few sentences, precise enough to be wrong. Its hypotheses and scope belong to it: where it applies, and what is proved versus proposed. A scope substantive enough to stand alone is its own card, related to this one. Discussion is optional and comes after it. Link to sources rather than paraphrasing them.
 
 ## 3. Kinds (eight)
 
@@ -98,11 +102,12 @@ A grade records what kind of warrant a claim has. It does not measure how import
 - **Adding** a relation to an existing record is always allowed, because a newly seen connection is itself a discovery.
 - **Removing** a relation or changing its type is a substantive change. The commit message has to say why.
 - **Developments are derived, never stored.** Retrieval shows what later records say about a record (superseded by, refuted by, objected to by, refined by, answered by), its reviews at the current revision, and what it `depends_on` that has since been superseded, refuted or objected to. A flag says that a relation exists, not that a claim is invalid; it changes no state. A superseded record ranks just below its replacement and is never hidden.
-- **Deletion.** A commission's lead or archivist may delete a record (`research_maintain(delete="<why>")`) that is false, redundant, mathematically unproductive or founded on a distinction no longer warranted, whether or not a successor exists. The file goes; Git keeps its text and the reason; nothing in the corpus commemorates it. A `depends_on` naming it stays and exposes its holder (warrant lost), a record it settled reopens, and other relations to it are dropped. Listings no longer show a record's `books` or `author`; the full record keeps them.
+- **Deletion.** A commission's lead or archivist may delete a record (`research_maintain(delete="<why>")`) that is false, redundant, mathematically unproductive or founded on a distinction no longer warranted, whether or not a successor exists. The file goes; Git keeps its text and the reason; nothing in the corpus commemorates it. A `depends_on` naming it stays and exposes its holder (warrant lost), a record it settled reopens, and other relations to it are dropped.
 
 ## 6. Versions
 
 - `version` is the vocabulary the record's terms mean in. It is never edited.
+- `version_source` identifies the evidence an `archive:` or `exp:` version names: `locator` (where the original is durably kept; an archive version needs it, since a digest alone cannot recover a missing original), `member` (the file or passage inside it) and `foundation` (the exact earlier vocabulary an experimental result was built on). It is part of the version, set when the record is written and never edited. It holds no qualification and no attribution: where a claim applies is in the claim. It is not part of the revision a review pins.
 - A version difference does not make a record stale: when a later version leaves the meaning unchanged, `checked_against` says so (below).
 - **`checked_against`** is how a record survives a version change without being restated. When someone confirms that a record still means the same thing under a later version, they add that version to the list. This is editorial maintenance (§7).
 - The **cross-version report** sorts records pinned to earlier versions into two groups: *checked* (they list the current version) and *unchecked* (nobody has looked). Without the checked/unchecked split, "version difference ≠ staleness" quietly turns into "nothing is ever re-examined."
@@ -112,12 +117,10 @@ A grade records what kind of warrant a claim has. It does not measure how import
 
 | Preserved | Maintained editorially |
 |---|---|
-| id | books, concepts |
-| original substantive claim | origin / source references |
-| grade | attribution corrections |
-| version | added relations |
-| intellectual provenance | `checked_against` |
-| | state and `settled_by` (§8) |
+| id | concepts |
+| original substantive claim | added relations |
+| grade | `checked_against` |
+| version, version_source | state and `settled_by` (§8) |
 
 The original `lean` evidence belongs to the claim revision. Maintenance can index a declaration already named in backticks alongside its pinned Git source link. Pass its complete `inspect_experimental.lean_citation` in `research_maintain(index_citations=[...])`. The append-only `indexed_lean` field records that citation and verification time. The sources view returns the combined citations and identifies the indexed entries separately.
 
@@ -144,7 +147,7 @@ Correcting a record's own claim (its wording, its scope, a mistake in it) is a *
 
 Reviewed migration by an agent is allowed. It is not required before the system is usable.
 
-- **Copy, don't interpret.** Original wording, identifiers, attribution and provenance are copied verbatim. `origin` points at the source document.
+- **Copy, don't interpret.** Original wording and identifiers are copied verbatim, and the claim links its source document. Provenance is not copied onto the card: the migrating commit records it.
 - **Assigning kind and grade *is* interpretation.** The agent assigns them conservatively, never above `conjectured` unless the source itself cites Lean or a complete argument, and it records any uncertainty in the body.
 - **`migrated: true`** marks the record until Will reviews it and clears the flag. Migrated records show up in every view, marked as unreviewed.
 - The existing register stays authoritative until the generated views demonstrably preserve its contents.
@@ -154,13 +157,13 @@ Reviewed migration by an agent is allowed. It is not required before the system 
 
 | view | purpose |
 |---|---|
-| Register by Book | All research for a Book, by kind, filterable by state. |
-| Findings by Book | What we have learned, including negative results. |
+| Register | All research, by kind. |
+| Findings | What we have learned, including negative results. |
 | Opportunities | Promising directions, open-ended by design. |
 | Objections | Criticisms, limitations and challenges, and what (if anything) answered them. |
 | Concept dossier | Every record touching a concept (by `concepts` and full text), across kinds and versions, with version flags. |
 | History of a record | Its relation graph in both directions, in date order. |
-| Author view | Individual contributions and what later became of them. |
+| Commission write log | What each commission wrote, read from commit trailers (`research_log`). |
 | Cross-version report | Checked versus unchecked records from earlier versions. |
 | Settlement candidates | Open records that something now `answers` or `refutes`. |
 

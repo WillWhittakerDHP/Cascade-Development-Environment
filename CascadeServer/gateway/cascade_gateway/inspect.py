@@ -782,14 +782,23 @@ def allowed_experimental_file(rel):
     parts = rel.split("/")
     if len(parts) == 1:
         where = parts[0].endswith(".lean")                        # a workspace-root research module
+    elif parts[0] == "RESEARCH":
+        # The earlier register and the Gen 9 recovery: the records research memory's migrated cards name as their
+        # origin (research_view unlinked offers these reads). Markdown records only.
+        return (rel.endswith(".md") and all(p and not p.startswith(".") and p.upper() not in
+                                            {"INPUTS", "CASE_BANK", "CASEBANK", "LEDGER"} for p in parts) and
+                ((len(parts) == 3 and parts[1] == "records") or
+                 (len(parts) >= 4 and parts[1] == "gen9-recovery" and parts[2] == "records")))
     elif parts[0] in ("COMMISSIONS", "RECOVERIES"):
         where = len(parts) >= 3 and bool(COMMISSION_DIR.fullmatch(parts[1]))
     else:
         where = bool(EXP_ROOT_DIRS.fullmatch(parts[0]))
+    # SQL experiments (CE-12): a published experiment's JSON (spec, situations, results) and SQL are readable
+    sql_experiment = len(parts) >= 4 and parts[0] == "Research" and parts[1] == "SQL" and rel.endswith((".json", ".sql"))
     return (where and
             all(p and not p.startswith(".") and p.upper() not in {"INPUTS", "CASE_BANK", "CASEBANK", "LEDGER"} for p in parts) and
             # .py: commission check scripts, readable by the archivist for instrument recovery (Owner ruling, CE-02)
-            (rel.endswith((".lean", ".py")) or parts[-1] in {"README.md", "REVIEW.md", "CRITIC.md",
+            (rel.endswith((".lean", ".py")) or sql_experiment or parts[-1] in {"README.md", "REVIEW.md", "CRITIC.md",
                                                     "SOURCE_BOUND_VERIFICATION.json", "FOUNDATION_LOCK.md"}))
 
 
@@ -797,8 +806,9 @@ def experimental_path(path):
     rel = _clean(path)
     if not allowed_experimental_file(rel):
         raise C.GatewayError("experimental source access is limited to research Lean and Python (COMMISSIONS/, "
-                             "RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), and commission "
-                             "review, brief and verification files")
+                             "RECOVERIES/, Research/, Critic*/, Formal*/, Lab*/ and root modules), commission "
+                             "review, brief and verification files, earlier-register records (RESEARCH/records/, "
+                             "RESEARCH/gen9-recovery/records/), and SQL experiments (Research/SQL/<name>/…, .json and .sql)")
     return rel
 
 
@@ -842,10 +852,23 @@ def source_git_stores(commit):
 
 def pinned_git(source, rel, link_kind="blob"):
     commit = source.removeprefix("exp:")
-    if source != "exp:" + commit or not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise C.GatewayError("experimental source requires exp:<full 40-character commit>")
-    url = f"https://github.com/WillWhittakerDHP/Cascade-Development-Environment/{link_kind}/{commit}/{rel}"
+    if source != "exp:" + commit or not re.fullmatch(r"[0-9a-f]{7,40}", commit):
+        raise C.GatewayError("experimental source requires exp:<commit>, as 7 to 40 hexadecimal characters")
     env = {"PATH": "/usr/bin:/bin", "HOME": str(C.STATE), "GIT_NO_REPLACE_OBJECTS": "1", "GIT_NO_LAZY_FETCH": "1"}
+    if len(commit) < 40:
+        # An abbreviated commit, as earlier-register origins write them: resolved only when it names exactly one
+        # commit in the development mirror or the deployment checkout (an ambiguous prefix is refused).
+        short = commit
+        for db in (C.MIRROR, C.REPO_SNAPSHOT / ".git"):
+            r = subprocess.run(["git", f"--git-dir={db}", "rev-parse", "--verify", "-q", short + "^{commit}"],
+                               env=env, capture_output=True, timeout=15)
+            if r.returncode == 0 and re.fullmatch(rb"[0-9a-f]{40}\n?", r.stdout):
+                commit = r.stdout.decode().strip()
+                break
+        else:
+            raise C.NotFound(f"no single commit {short} in the local mirror or deployment checkout; use "
+                             f"https://github.com/WillWhittakerDHP/Cascade-Development-Environment/{link_kind}/{short}/{rel}")
+    url = f"https://github.com/WillWhittakerDHP/Cascade-Development-Environment/{link_kind}/{commit}/{rel}"
     for db in source_git_stores(commit):
         argv = ["git", f"--git-dir={db}", "-c", "core.hooksPath=/dev/null", "--literal-pathspecs"]
         result = subprocess.run([*argv, "cat-file", "-t", commit], env=env, capture_output=True, timeout=15)

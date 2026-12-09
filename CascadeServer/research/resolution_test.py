@@ -55,8 +55,7 @@ def ok(cond, what, extra=""):
 
 
 def rec(title, com="B3-A14", part="lead", **kw):
-    return call("/create", dict({"kind": "note", "title": title, "claim": "A probe.", "origin": "resolution test",
-                                 "commission": com, "participant_id": part}, **kw))
+    return call("/create", dict({"kind": "note", "title": title, "claim": "A probe.", "commission": com, "participant_id": part}, **kw))
 
 
 def settle(rid, by, com="B3-A14", part="lead", **kw):
