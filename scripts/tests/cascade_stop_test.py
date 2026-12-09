@@ -61,6 +61,8 @@ ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
 ok("CASCADE STOP" in ctx and "NOT filed to the lab" in ctx and "Mode: PRESERVE" in ctx, "compact notice injected", ctx[:200])
 ok("handoff_post" not in ctx and "no handoff, no lead report" in ctx and "cards you created" in ctx,
    "Phase A/B notice: no handoff, no report; the lead may list the cards it touched", ctx)
+ok("report_request_id openings-1" in ctx and ctx.index("openings-1") < ctx.index("Mode: PRESERVE")
+   and "successors never see it" in ctx, "Phase A/B notice: openings go to the archivist before the PRESERVE dispatch", ctx)
 for tool, want in (("Bash", "deny"), ("Edit", "deny"), ("Agent", "deny"), ("mcp__Cascade_Lab__bank_draw", "deny"),
                    ("mcp__Cascade_Lab__lean_check", "deny"), ("mcp__Cascade_Lab__workspace_publish", "deny"),
                    ("Read", None), ("Grep", None), ("ToolSearch", None), ("TaskOutput", None), ("SendUserMessage", None),

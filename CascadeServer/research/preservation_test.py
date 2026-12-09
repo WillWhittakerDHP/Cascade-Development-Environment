@@ -1,6 +1,6 @@
 """Preservation state and the post-stop archivist (engineering revision §6).
     python3 CascadeServer/research/preservation_test.py
-A stopped commission is outstanding until a PRESERVE pass covers it; the pass's own writes don't make it outstanding
+A commission with a return no pass covers is outstanding (stopped or not); a stopped commission is outstanding until a PRESERVE pass covers it; the pass's own writes don't make it outstanding
 again; a later return, handoff or write does; an interrupted pass (no COVERS line) leaves it outstanding; a stopped
 commission accepts one archivist but no other new participant.
 """
@@ -48,8 +48,11 @@ st = lambda: call("/commission/status", {"commission": C})["preservation"]  # no
 call("/commission/open", {"commission": C, "text": "# Test"})
 crit = call("/commission/participant", {"commission": C, "role": "critic"})["participant_id"]
 call("/create", {"kind": "note", "title": "Lead finding", "claim": "x", "commission": C, "participant_id": "lead"})
+ok(st()["outstanding"] == [], "an open commission with only its own writes is not outstanding", st())
 call("/commission/return", {"commission": C, "participant_id": crit, "report_request_id": "crit-000001", "text": "R1"})
-ok(st()["outstanding"] == [], "an open commission never preserved is not outstanding")
+o0 = st()["outstanding"]
+ok(len(o0) == 1 and o0[0].startswith("1 return(s) never preserved"),
+   "an open commission whose return no pass covers is outstanding, stopped or not", o0)
 call("/commission/state", {"commission": C, "state": "stopped", "reason": "lead compacted"})
 ok(st()["outstanding"] == ["stopped and never preserved"], "a stopped commission is outstanding", st())
 ok(C in call("/view", {"name": "preservation"})["markdown"], "it appears in the Preservation outstanding view")

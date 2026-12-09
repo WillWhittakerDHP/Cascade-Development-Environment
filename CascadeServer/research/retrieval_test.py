@@ -173,6 +173,32 @@ for query in ("hölder continuity", "holder continuity"):
 source = call("/get", {"id": cid, "section": "sources"})
 ok(source["ok"] and source["source_commissions"] == ["B3-A09"] and len(source["source_links"]) == 1,
    "compact sources dossier retains pinned citation")
+# Openings: open=true finds open cards and accounts' Open sections, which a kind filter cannot see.
+acct = call("/create", {"kind": "finding", "title": "Pooling theorem for zebra excursions", "grade": "argued",
+    "claim": "Pooling zebra excursions is exact at budget one.\n\n## 1. Proof\n\nBy splicing.\n\n## Open\n\n"
+             "- Whether the restricted zebra family commutes with pooling; it matters because updates need it.\n"
+             "- A sharper bank test of the budget."})
+assert acct["ok"], acct
+q_open = call("/create", {"kind": "question", "title": "Do zebra pools commute with restriction?",
+    "claim": "For which zebra families does pooling commute with restriction?"})
+assert q_open["ok"], q_open
+plain = call("/create", {"kind": "finding", "title": "A zebra lemma with nothing open", "grade": "argued",
+    "claim": "Zebras commute with restriction trivially here."})
+assert plain["ok"], plain
+ok(acct["id"] not in {x["id"] for x in call("/search", {"query": "zebra restricted commutes", "kind": "question"})["results"]},
+   "a kind filter cannot see an account's Open section (the gap)")
+found = call("/search", {"query": "zebra restricted commutes", "open": True})
+ids = {x["id"]: x for x in found["results"]}
+ok(found["ok"] and acct["id"] in ids and q_open["id"] in ids and plain["id"] not in ids,
+   "open=true finds the open question and the account's Open section, not a finding with nothing open", found)
+ok(ids.get(acct["id"], {}).get("matched_section") == "Open" and ids[acct["id"]].get("open_items") == 2
+   and "restricted zebra" in ids[acct["id"]].get("excerpt", ""), "with the section, its item count and an excerpt from it", ids.get(acct["id"]))
+ok(acct["id"] not in {x["id"] for x in call("/search", {"query": "splicing", "open": True})["results"]},
+   "an account matches open=true only through its Open section")
+ok(acct["id"] in {x["id"] for x in call("/search", {"query": "", "open": True, "limit": 200})["results"]},
+   "an empty query with open=true lists accounts with Open sections")
+orient = json.dumps(call("/on", {"concept": "zebra excursions"}))
+ok("[open: 2 in section 'Open']" in orient, "research_on marks an account's Open section", orient[:400])
 srv.shutdown()
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)
