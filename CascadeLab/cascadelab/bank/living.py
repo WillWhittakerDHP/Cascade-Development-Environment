@@ -43,13 +43,23 @@ Save it by giving the same command a JSON case (file or stdin):
   {"original": "<the case text, items 1-5>",                           required
    "family": "<existing family>",       a sibling: another variant in that family          (optional)
    "corrects": "<case ID>",             a correction of earlier wording (keeps its family)  (optional)
-   "domains": ["..."],                  recommended: draws are spread across domains
+   "domains": ["..."],                  recommended: draws are spread across domains; use one or two from
+                                        the vocabulary below
    "scale": "component" | "assembly" | "system", "complexity": "...", "difficulty": "...",
                                         other selection labels                              (optional)
    "source_channel": "documentation" | "literature" | "investigation" | "forum" | "model-variant" (constructed),
    "source_ref": "<exactly what was read: the document, sections or pages, and what was not read or not
                   retrieved; for a constructed case, 'none (constructed)' and any background consulted>",
    "notes": "...", or any other field you need — fields are optional and need not exist on other cases}
+
+Domain vocabulary. House trades: structure, plumbing, finished-surfaces, appliances, HVAC, drainage,
+ventilation, thermal-envelope, combustion, roofing, fire, electrical, condensation, exteriors, landscaping,
+pests, water-quality. Other fields: metrology (standards, units, calibration chains), laboratory (laboratory
+analysis, chemistry included), experimental-physics, surveying (land and geodetic survey, datums), archives
+(records, documents and collections as sources; provenance), health (clinical practice, pharmacy, public
+health), law-and-regulation (permits, codes as legal instruments, land use), field-science (environmental,
+ecological and geological observation outside a lab), social-research (surveys, interviews, people as
+observers). Another value is accepted but reported back, since draws spread by domain.
 
 Alongside the case (not inside it) you may give:
   casebooks      the casebooks it belongs to: ["measurement-and-inquiry"] or {"<casebook>": "<why it belongs>"}
@@ -61,6 +71,17 @@ With neither "family" nor "corrects" the case starts a new family. The bank assi
 authoring is recorded, with your commission, as your exposure to the case.
 """
 LABELS = ("domains", "scale", "complexity", "difficulty", "source_channel")
+# 1.14.0 (Owner, 9 Dec 2026). Whole-bank draws: a domain with fewer eligible families than this shares one
+# 'other fields' slot. 20 keeps every house trade (smallest: pests, 94) and water-quality (22) in its own slot as
+# before, pools every field added since (each under 10 families), and lets a field graduate to its own slot once
+# 20 eligible families can bear the per-slot rate of use; see CHANGES.md for the arithmetic.
+POOL_BELOW = 20
+# The domain vocabulary (Owner, 9 Dec 2026: normalize labels). bank_add accepts other values but says so.
+DOMAINS = ("structure", "plumbing", "finished-surfaces", "appliances", "HVAC", "drainage", "ventilation",
+           "thermal-envelope", "combustion", "roofing", "fire", "electrical", "condensation", "exteriors",
+           "landscaping", "pests", "water-quality",
+           "metrology", "laboratory", "experimental-physics", "surveying", "archives", "health", "law-and-regulation",
+           "field-science", "social-research")
 RESERVED = {"id", "original_sha256", "usage_notes", "opened_outside_batches", "use", "casebooks", "developed_for",
             "claim_record"}
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$")
@@ -214,7 +235,14 @@ def add(wd, case, participant_id, commission="case-authoring", developed_for=Non
             raise SystemExit("the sampler refused the case: " + r["stderr"].strip()[-300:])
     done = {"case_id": c["id"], "family": c["family"], "seq": e["seq"], "kind": kind, "corrects": c.get("corrects"),
             "original_sha256": e["original_sha256"]}
-    return _complete_add(wd, done, participant_id, commission, placement, developed_for, claim_record)
+    out = _complete_add(wd, done, participant_id, commission, placement, developed_for, claim_record)
+    off = sorted(set(c.get("domains") or []) - set(DOMAINS))
+    if off:   # 1.14.0: the case is saved; the warning says the labels are outside the shared vocabulary
+        out = dict(out, domains_outside_vocabulary=off,
+                   domains_note="These domain values are outside the shared vocabulary (bank_add with no arguments "
+                                "lists it). Whole-bank draws spread by domain, so an ad hoc value splits a field; "
+                                "if a vocabulary value fits, correct the case (corrects=) to use it.")
+    return out
 
 
 def _complete_add(wd, done, participant_id, commission, placement, developed_for, claim_record, retried=False):
@@ -503,12 +531,18 @@ def draw(wd, request_id, families, participant_id, commission, purpose, *, role=
             fams, dsha = CB.members(wd, casebook)
             pop = {"casebook": casebook, "definition_sha256": dsha, "families": sorted(fams)}
         where = f" within casebook {casebook}" if casebook else ""
+        # 1.14.0 (Owner, 9 Dec 2026): a whole-bank draw pools small fields into one 'other fields' slot
+        pool = POOL_BELOW if casebook is None else None
         try:     # spread the draw across distinct label values when the eligible population allows it
             rule = W.rule_template(wd, families=families, label=label, seed=request_id,
                                    participant_id=participant_id, commission=commission,
-                                   population=set(pop["families"]) if pop else None, claim_record=claim_record)
+                                   population=set(pop["families"]) if pop else None, claim_record=claim_record,
+                                   pool_below=pool)
             rule.pop("lab_rule_template", None)
-            rule["lab_strategy"] = f"stratified by {label}{where}"
+            pooled = (rule.get("pooling") or {}).get("pooled_values")
+            rule["lab_strategy"] = f"stratified by {label}{where}" + (
+                f"; {label} values with fewer than {pool} eligible families pooled into one '{W.POOLED}' slot "
+                f"({len(pooled)} values)" if pooled else "")
         except SystemExit:   # otherwise any eligible families (unlabelled cases included)
             rule = {"slots": [{"name": f"s{i + 1}"} for i in range(families)],
                     "lab_strategy": f"unstratified{where} (fewer than {families} {label} values with eligible families)"}
@@ -554,7 +588,8 @@ def draw(wd, request_id, families, participant_id, commission, purpose, *, role=
     origins = [dict(o, family=f) for f in fams for o in s2["authored"].get(f, [])]
     return {"request_id": request_id, "batch": request_id, "packet": packet,
             "provenance": {"label": sel.get("label"), "kind": sel.get("kind"),
-                           "strategy": json.loads((wd / "working" / f"rule_{request_id}.json").read_text()).get("lab_strategy"),
+                           "strategy": rulef.get("lab_strategy"),
+                           **({"pooling": rulef["pooling"]} if rulef.get("pooling") else {}),
                            "selected_case_ids": [r["id"] for r in packet["records"]],
                            "families": fams,
                            **({"casebook": rulef["population"]["casebook"],

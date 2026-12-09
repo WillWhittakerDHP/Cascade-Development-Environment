@@ -989,6 +989,117 @@ class Casebooks(unittest.TestCase):
 
 
 
+class CasebookGuardsAndPooling(unittest.TestCase):
+    """CascadeLab 1.14.0 (Owner, 9 Dec 2026; issues #307, #308): a revision must name the revision it replaces;
+    casebooks can be retired (merged_into); whole-bank draws pool small fields into one 'other fields' slot;
+    bank_add reports domain values outside the vocabulary."""
+
+    def setUp(self):
+        from cascadelab.bank import living, casebooks
+        self.L, self.CB = living, casebooks
+        self.td = tempfile.TemporaryDirectory(); self.wd = Path(self.td.name) / "wd"
+        bank.init_synthetic(self.wd, n_cases=40)
+        self.CB.define(self.wd, "measurement", "curator", "conversation", "Measurement", "Readings.")
+        self.CB.define(self.wd, "states", "curator", "conversation", "States", "What a state is.")
+        self.CB.assign(self.wd, "measurement", [{"family": "syn-family-0"}], "curator", "conversation")
+        self.CB.assign(self.wd, "states", [{"family": "syn-family-1"}], "curator", "conversation")
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def book(self, cid):
+        return next(b for b in self.CB.catalogue(self.wd)["casebooks"] if b["id"] == cid)
+
+    def test_revision_needs_the_current_revision(self):
+        rev = self.book("measurement")["revision"]
+        with self.assertRaisesRegex(SystemExit, "expected_revision"):        # names none: refused, nothing changes
+            self.CB.define(self.wd, "measurement", "b", "C", description="Someone else's words.")
+        with self.assertRaisesRegex(SystemExit, "expected_revision"):        # names a stale one: refused
+            self.CB.define(self.wd, "measurement", "b", "C", description="x", expected_revision="000000000000")
+        self.assertEqual(self.book("measurement")["description"], "Readings.")
+        r = self.CB.define(self.wd, "measurement", "a", "C", description="Readings, revised.", expected_revision=rev)
+        self.assertNotEqual(r["revision"], rev)
+        self.assertEqual(self.book("measurement")["revision"], r["revision"])
+        with self.assertRaisesRegex(SystemExit, "now at revision"):          # the second writer saw the old one
+            self.CB.define(self.wd, "measurement", "b", "C", description="Overwrite.", expected_revision=rev)
+        with self.assertRaisesRegex(SystemExit, "no casebook"):              # creating takes no revision
+            self.CB.define(self.wd, "fresh", "a", "C", "T", "D", expected_revision=rev)
+        # assigning members does not change the revision (it describes the casebook, not its membership)
+        self.CB.assign(self.wd, "measurement", [{"family": "syn-family-2"}], "a", "C")
+        self.assertEqual(self.book("measurement")["revision"], r["revision"])
+
+    def test_retire_merged_into(self):
+        rev = self.book("states")["revision"]
+        with self.assertRaisesRegex(SystemExit, "expected_revision"):
+            self.CB.retire(self.wd, "states", "a", "C", "merged")
+        with self.assertRaisesRegex(SystemExit, "no casebook"):
+            self.CB.retire(self.wd, "states", "a", "C", "merged", merged_into="nowhere", expected_revision=rev)
+        r = self.CB.retire(self.wd, "states", "a", "C", "merged into measurement", merged_into="measurement",
+                           expected_revision=rev)
+        self.assertEqual((r["action"], r["merged_into"], r["members_at_retirement"]), ("retire", "measurement", 1))
+        c = self.CB.catalogue(self.wd)
+        self.assertNotIn("states", [b["id"] for b in c["casebooks"]])
+        self.assertEqual([(x["id"], x["merged_into"]) for x in c["retired"]], [("states", "measurement")])
+        for call in (lambda: self.CB.members(self.wd, "states"),
+                     lambda: self.CB.assign(self.wd, "states", [{"family": "syn-family-3"}], "a", "C"),
+                     lambda: self.CB.unassign(self.wd, "states", ["syn-family-1"], "a", "C", "why"),
+                     lambda: self.CB.define(self.wd, "states", "a", "C", description="back", expected_revision=rev),
+                     lambda: self.CB.define(self.wd, "states", "a", "C", "Again", "Reuse the id"),
+                     lambda: self.CB.check_placement(self.wd, ["states"]),
+                     lambda: self.L.draw(self.wd, "retired-draw-01", 1, "lead", "C", "p", casebook="states")):
+            with self.assertRaisesRegex(SystemExit, "retired"):
+                call()
+        self.assertEqual(self.CB.membership(self.wd, ["syn-family-1"]), {})
+        # the definition in force before retirement is still in its snapshot
+        ev = [e for e in bank._ledger(self.wd)["events"] if e["event"] == "casebook"]
+        before = json.loads((self.wd / ev[-2]["stored"]).read_text())
+        self.assertIn("syn-family-1", before["casebooks"]["states"]["members"])
+
+    def add_small_fields(self):
+        for d in ("metrology", "metrology", "archives", "archives"):
+            self.L.add(self.wd, {"original": f"A {d} situation. Question?", "domains": [d]}, "author", "C-auth")
+
+    def test_pooling_rule(self):
+        self.add_small_fields()
+        r = bank.rule_template(self.wd, families=4, seed="q", pool_below=5)
+        self.assertEqual(r["pooling"]["pooled_values"], ["archives", "metrology"])
+        self.assertEqual((r["pooling"]["pooled_families"], r["pooling"]["own_slot_values"]), (4, 3))
+        wheres = sorted(tuple(s["where"]["domains"]) for s in r["slots"])
+        self.assertIn(("archives", "metrology"), wheres)                   # all four values: the pool takes one
+        self.assertTrue(any(s["name"].endswith("other-fields") for s in r["slots"]))
+        self.assertEqual(r, bank.rule_template(self.wd, families=4, seed="q", pool_below=5))   # deterministic
+        unpooled = bank.rule_template(self.wd, families=5, seed="q", pool_below=5)   # pooling would leave 4 < 5
+        self.assertEqual(unpooled["pooling"]["pooled_values"], [])
+        self.assertIn("not_applied", unpooled["pooling"])
+        self.assertEqual(len({tuple(s["where"]["domains"]) for s in unpooled["slots"]}), 5)
+        self.assertNotIn("pooling", bank.rule_template(self.wd, families=4, seed="q"))        # off unless asked
+
+    def test_whole_bank_draw_records_pooling_and_casebook_draw_does_not_pool(self):
+        self.add_small_fields()
+        old = self.L.POOL_BELOW
+        self.L.POOL_BELOW = 5
+        try:
+            d = self.L.draw(self.wd, "pool-draw-0001", 4, "lead", "C-1", "whole bank")
+        finally:
+            self.L.POOL_BELOW = old
+        p = d["provenance"]
+        self.assertEqual(p["pooling"]["pooled_values"], ["archives", "metrology"])
+        self.assertIn("pooled into one 'other fields' slot", p["strategy"])
+        rule = json.loads((self.wd / "working" / "rule_pool-draw-0001.json").read_text())
+        self.assertEqual(rule["pooling"], p["pooling"])                    # the rule alone reproduces the draw
+        self.assertEqual(len(set(p["families"])), 4)
+        self.CB.assign(self.wd, "measurement", [{"family": f"syn-family-{i}"} for i in range(10, 16)], "c", "C")
+        c = self.L.draw(self.wd, "pool-draw-0002", 2, "lead", "C-2", "casebook", casebook="measurement")
+        self.assertNotIn("pooling", c["provenance"])
+
+    def test_add_reports_domains_outside_the_vocabulary(self):
+        a = self.L.add(self.wd, {"original": "Ink and parchment. Q?", "domains": ["historical-inquiry", "archives"]},
+                       "author", "C-auth")
+        self.assertEqual(a["domains_outside_vocabulary"], ["historical-inquiry"])
+        b = self.L.add(self.wd, {"original": "A pipette chain. Q?", "domains": ["metrology"]}, "author", "C-auth")
+        self.assertNotIn("domains_outside_vocabulary", b)
+
+
 class LedgerCompat110(unittest.TestCase):
     """A ledger written by CascadeLab 1.1.0 (tests/fixtures/bank_1_1_0, made by make_fixture.py under 1.1.0) loads
     unchanged under 1.2.x and validates and restores. From 1.2.1 its openings are scoped to their reader and

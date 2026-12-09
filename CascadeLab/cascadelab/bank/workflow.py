@@ -1214,12 +1214,21 @@ def migrate(wd):
 
 # ------------------------------------------------------------------------------- prereg helper
 
+POOLED = "other fields"
+
+
 def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=(), participant_id=None, commission=None,
-                  population=None, claim_record=None):
+                  population=None, claim_record=None, pool_below=None):
     """A metadata-only stratified rule: `families` slots, each restricted to one distinct value of `label`
     (default: domains), chosen deterministically from the seed among values with eligible families.  Reads only
     the sampler `index` (no descriptions).  Eligibility = research use, current version, family not excluded by
-    this ledger (for `participant_id` under `commission`, when given: 1.2.0 scoped exclusions) and not reserved."""
+    this ledger (for `participant_id` under `commission`, when given: 1.2.0 scoped exclusions) and not reserved.
+
+    1.14.0 `pool_below` (Owner, 9 Dec 2026: pool small fields): values with fewer than `pool_below` eligible
+    families share one slot whose `where` lists them all (POOLED), which competes for a place like any other value.
+    A field graduates to its own slot once it reaches the threshold. The pooled values are recorded in the rule
+    (`pooling`), so the draw is reproducible from the rule alone, as before. If pooling leaves fewer values than
+    `families`, the unpooled spread is used (and the rule says so)."""
     with _session(wd) as (wd, L):
         r = _require_ok(_run_sampler(wd, "index"), "index")
         rows = json.loads(r["stdout"])["index"]
@@ -1236,11 +1245,33 @@ def rule_template(wd, families=5, label="domains", seed="rule", exclude_more=(),
         v = x.get(label)
         for vv in (v if isinstance(v, list) else [v] if v else []):
             vals.setdefault(vv, set()).add(x["family"])
-    order = sorted(vals, key=lambda v: sha_bytes(canon([str(seed), label, v])))
-    chosen = [v for v in order if len(vals[v]) >= 2][:families]
+    def pick(groups):
+        order = sorted(groups, key=lambda v: sha_bytes(canon([str(seed), label, v])))
+        return [v for v in order if len(groups[v]) >= 2][:families]
+    pooling = None
+    if pool_below:
+        small = sorted(v for v in vals if len(vals[v]) < pool_below)
+        if small:
+            groups = {v: f for v, f in vals.items() if v not in small}
+            groups[POOLED] = set().union(*(vals[v] for v in small))
+            if len(pick(groups)) >= families:
+                pooling = {"threshold": pool_below, "label": label, "pooled_values": small,
+                           "pooled_families": len(groups[POOLED]),
+                           "own_slot_values": len([v for v in groups if v != POOLED])}
+            else:
+                pooling = {"threshold": pool_below, "label": label, "pooled_values": [],
+                           "not_applied": f"pooling would leave fewer than {families} values"}
+    if pooling and pooling["pooled_values"]:
+        chosen = pick(groups)
+        where = {v: [v] for v in chosen if v != POOLED} | ({POOLED: small} if POOLED in chosen else {})
+    else:
+        chosen = pick(vals)
+        where = {v: [v] for v in chosen}
     if len(chosen) < families:
         raise SystemExit(f"only {len(chosen)} {label} values with ≥2 eligible families; reduce --families")
-    return {"slots": [{"name": f"s{i + 1}-{v}", "where": {label: [v]}} for i, v in enumerate(chosen)],
+    slug = lambda v: "other-fields" if v == POOLED else v
+    return {"slots": [{"name": f"s{i + 1}-{slug(v)}", "where": {label: where[v]}} for i, v in enumerate(chosen)],
+            **({"pooling": pooling} if pooling else {}),
             "lab_rule_template": {"label": label, "seed": str(seed), "eligible_families": len({x['family'] for x in elig}),
                                   "values_considered": len(vals),
                                   "note": "metadata-only; the sampler still enforces distinct families"}}

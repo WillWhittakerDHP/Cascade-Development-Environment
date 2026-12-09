@@ -31,7 +31,8 @@ LIMITS = {"title": 120, "description": 4000, "coverage": 4000, "sketch": 300, "s
 LABELS = ("domains", "scale", "complexity", "difficulty", "source_channel")
 WHOLE_BANK = {"id": "(whole bank)", "title": "The whole bank",
               "description": "Every current case, whatever casebooks it belongs to. A draw that names no casebook "
-                             "comes from here, spread across trade domains as before."}
+                             "comes from here, spread across fields: each field with enough eligible families has its own "
+                             "slot, and fields with fewer share one 'other fields' slot (1.14.0)."}
 
 
 def _empty():
@@ -58,13 +59,34 @@ def current(wd, L=None):
     return json.loads(raw), last["definition_sha256"]
 
 
-def members(wd, casebook, L=None):
-    """(families, definition_sha256) of one casebook; refuses an unknown or empty casebook."""
-    d, sha = current(wd, L)
+def revision(cb):
+    """A casebook's descriptive revision: the first 12 hex digits of the SHA-256 of its title, description,
+    sketches, coverage and retirement (members excluded). 1.14.0: `define` on an existing casebook must name it
+    (`expected_revision`), so a writer cannot silently overwrite a revision it has not seen (issue #307)."""
+    return W.sha_bytes(W.canon({k: cb.get(k) for k in ("title", "description", "sketches", "coverage", "retired")}))[:12]
+
+
+def _retired_refusal(casebook, cb):
+    r = cb["retired"]
+    into = f"; its successor is {r['merged_into']!r}" if r.get("merged_into") else ""
+    return SystemExit(f"casebook: {casebook!r} was retired on {r['at'][:10]} ({r['reason']}){into}")
+
+
+def _live(d, casebook):
+    """The live (not retired) casebook, or a refusal naming the known ones."""
     cb = d["casebooks"].get(casebook)
     if cb is None:
-        known = ", ".join(sorted(d["casebooks"])) or "none yet"
+        known = ", ".join(sorted(k for k, v in d["casebooks"].items() if not v.get("retired"))) or "none yet"
         raise SystemExit(f"casebook: no casebook {casebook!r} (casebooks: {known}); bank_catalogue lists them")
+    if cb.get("retired"):
+        raise _retired_refusal(casebook, cb)
+    return cb
+
+
+def members(wd, casebook, L=None):
+    """(families, definition_sha256) of one casebook; refuses an unknown, retired or empty casebook."""
+    d, sha = current(wd, L)
+    cb = _live(d, casebook)
     fams = set(cb["members"])
     if not fams:
         raise SystemExit(f"casebook: {casebook!r} has no members yet")
@@ -76,6 +98,8 @@ def membership(wd, families, L=None):
     d, _ = current(wd, L)
     out = {}
     for cid, cb in sorted(d["casebooks"].items()):
+        if cb.get("retired"):
+            continue
         for f in families:
             m = cb["members"].get(f)
             if m is not None:
@@ -111,10 +135,14 @@ def _save(wd, L, d, action, casebook, participant_id, commission, **summary):
     return {"casebook": casebook, "action": action, "definition_sha256": sha, "seq": e["seq"], **summary}
 
 
-def define(wd, casebook, participant_id, commission, title=None, description=None, sketches=None, coverage=None):
+def define(wd, casebook, participant_id, commission, title=None, description=None, sketches=None, coverage=None,
+           expected_revision=None):
     """Create a casebook, or revise its title, description, sketches or coverage account (members are unchanged).
     `coverage`: what curators sought for it, what they found, where it is thin and what was not searched (after
-    the CasePop coverage tally), so an investigator knows what the casebook can and cannot offer."""
+    the CasePop coverage tally), so an investigator knows what the casebook can and cannot offer.
+    1.14.0 (issue #307): revising an existing casebook needs `expected_revision`, its current `revision` as
+    bank_catalogue shows it; a define that names no revision, or one that is no longer current, is refused and
+    changes nothing, so two curators cannot overwrite each other's revision unseen. Creating needs none."""
     if not isinstance(casebook, str) or not ID_RE.match(casebook):
         raise SystemExit("casebook: an ID of 2-48 characters: lowercase letters, digits and '-', starting with a letter")
     _who(participant_id, commission)
@@ -125,6 +153,21 @@ def define(wd, casebook, participant_id, commission, title=None, description=Non
     with W._session(wd) as (wd, L):
         d, _ = current(wd, L)
         new = casebook not in d["casebooks"]
+        if not new:
+            old = d["casebooks"][casebook]
+            if old.get("retired"):
+                raise _retired_refusal(casebook, old)
+            have = revision(old)
+            if expected_revision is None:
+                raise SystemExit(f"expected_revision: {casebook!r} already exists (revision {have}, last revised by "
+                                 f"{old.get('revised_by') or old.get('created_by')}); read it in bank_catalogue and "
+                                 f"pass expected_revision={have!r} to revise it")
+            if expected_revision != have:
+                raise SystemExit(f"expected_revision: {casebook!r} is now at revision {have} (last revised by "
+                                 f"{old.get('revised_by') or old.get('created_by')} at {old.get('revised_at')}), not "
+                                 f"{expected_revision!r}; read it again and merge your change into what is there")
+        elif expected_revision is not None:
+            raise SystemExit(f"expected_revision: there is no casebook {casebook!r} yet; omit it to create one")
         cb = d["casebooks"].setdefault(casebook, {"members": {}, "created_by": participant_id, "created_at": W.now()})
         if new:
             cb["title"] = _text(title, "title", LIMITS["title"])
@@ -141,7 +184,34 @@ def define(wd, casebook, participant_id, commission, title=None, description=Non
         if coverage is not None:
             cb["coverage"] = _text(coverage, "coverage", LIMITS["coverage"])
         cb["revised_by"], cb["revised_at"] = participant_id, W.now()
-        return _save(wd, L, d, "create" if new else "revise", casebook, participant_id, commission)
+        return _save(wd, L, d, "create" if new else "revise", casebook, participant_id, commission,
+                     revision=revision(cb))
+
+
+def retire(wd, casebook, participant_id, commission, reason, merged_into=None, expected_revision=None):
+    """1.14.0 (issue #308): retire a casebook (merged into another, or made by mistake). It leaves the catalogue's
+    list (a short `retired` list names it, why, and any successor), can no longer be drawn from, read from,
+    surveyed, assigned or revised, and its ID is not reused. Its definition and members stay in the ledger's
+    snapshots, so every earlier draw from it is still reconstructible. `merged_into` names a live casebook.
+    `expected_revision` is required, as for a revision."""
+    _who(participant_id, commission)
+    reason = _text(reason, "reason", 1000)
+    with W._session(wd) as (wd, L):
+        d, _ = current(wd, L)
+        cb = _live(d, casebook)
+        have = revision(cb)
+        if expected_revision != have:
+            raise SystemExit(f"expected_revision: {casebook!r} is at revision {have}; pass expected_revision={have!r}"
+                             f" to retire it" + ("" if expected_revision is None else f" (got {expected_revision!r})"))
+        if merged_into is not None:
+            if merged_into == casebook:
+                raise SystemExit("merged_into: a casebook cannot be merged into itself")
+            _live(d, merged_into)
+        held = len(cb["members"])
+        cb["retired"] = {"at": W.now(), "by": participant_id, "reason": reason,
+                         **({"merged_into": merged_into} if merged_into else {})}
+        return _save(wd, L, d, "retire", casebook, participant_id, commission, reason=reason,
+                     members_at_retirement=held, **({"merged_into": merged_into} if merged_into else {}))
 
 
 def _families(wd):
@@ -173,6 +243,8 @@ def check_placement(wd, casebooks):
     for k, note in casebooks.items():
         if k not in known:
             raise SystemExit(f"casebooks: no casebook {k!r} (bank_catalogue lists them)")
+        if known[k].get("retired"):
+            raise _retired_refusal(k, known[k])
         if note is not None and not isinstance(note, str):
             raise SystemExit(f"casebooks: the note for {k!r} must be text")
         out[k] = check_note(note) if note else None
@@ -187,9 +259,9 @@ def assign(wd, casebook, entries, participant_id, commission):
         raise SystemExit(f"members: a list of 1-{LIMITS['members']} entries, each {{\"family\" or \"case_id\", \"note\"}}")
     with W._session(wd) as (wd, L):
         d, _ = current(wd, L)
-        cb = d["casebooks"].get(casebook)
-        if cb is None:
+        if casebook not in d["casebooks"]:
             raise SystemExit(f"casebook: no casebook {casebook!r}; create it first (action=define)")
+        cb = _live(d, casebook)
         fams, case_family = _families(wd)
         added, renoted = [], []
         for x in entries:
@@ -219,9 +291,7 @@ def unassign(wd, casebook, families, participant_id, commission, reason):
         raise SystemExit("families: a nonempty list of family IDs")
     with W._session(wd) as (wd, L):
         d, _ = current(wd, L)
-        cb = d["casebooks"].get(casebook)
-        if cb is None:
-            raise SystemExit(f"casebook: no casebook {casebook!r}")
+        cb = _live(d, casebook)
         gone = sorted(f for f in families if cb["members"].pop(f, None) is not None)
         if not gone:
             return {"casebook": casebook, "action": "unassign", "unchanged": True}
@@ -258,13 +328,18 @@ def catalogue(wd):
         rows = [by_fam[f] for f in fams if f in by_fam]
         return dict(meta, families=len(fams), current_families=len(rows), spread=_spread(rows))
     books = [entry(WHOLE_BANK, set(by_fam))]
+    retired = []
     for cid, cb in sorted(d["casebooks"].items()):
-        books.append(entry({"id": cid, "title": cb["title"], "description": cb["description"],
+        if cb.get("retired"):
+            retired.append({"id": cid, "title": cb["title"], **cb["retired"]})
+            continue
+        books.append(entry({"id": cid, "title": cb["title"], "revision": revision(cb), "description": cb["description"],
                             **({"sketches": cb["sketches"]} if cb.get("sketches") else {}),
                             **({"coverage": cb["coverage"]} if cb.get("coverage") else {}),
                             "curated_by": sorted({cb.get("created_by")} | {m.get("by") for m in cb["members"].values()}
                                                  - {None})}, set(cb["members"])))
-    return {"casebooks": books, "definition_sha256": sha, "ledger_head": W.head(L),
+    return {"casebooks": books, **({"retired": retired} if retired else {}), "definition_sha256": sha,
+            "ledger_head": W.head(L),
             "how": {"read": "bank_find(casebook=ID) with no topic: a few cases chosen at random, to think with "
                             "(read=true returns their text). With a topic: search within the casebook.",
                     "draw": "bank_draw(casebook=ID, ...): independent families from that casebook, for an examination "

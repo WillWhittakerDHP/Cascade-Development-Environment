@@ -1,5 +1,42 @@
 # CascadeLab changes
 
+## 1.14.0 — Small fields pooled in whole-bank draws; casebook revisions guarded; casebooks retirable; one domain vocabulary (2026-12-09; Owner, CE-11 brief)
+
+- **Pooling small fields** (`workflow.rule_template(pool_below=…)`, `living.POOL_BELOW = 20`). A draw that names no
+  casebook gave every domain value with ≥2 eligible families one slot, so a field of 5 families had the same
+  chance of a slot as structure with 380; B007's 12-family draw (b007-banker1-exam-001) took 4 of the 23 new
+  non-residential families, permanently spending them for evaluation. Now domain values with fewer than 20 eligible
+  families share one `other fields` slot whose `where` lists them all; that slot competes for a place like any
+  other value (by the same seed hash). The rule records `pooling` (threshold, pooled values, pooled family count)
+  and `lab_strategy` says so, so every draw stays reproducible from its rule; draws before 1.14.0 are untouched
+  (their rules were recorded). Casebook draws do not pool (the ruling is about undirected draws). If pooling would
+  leave fewer values than the families asked for, the unpooled spread is used and the rule says `not_applied`.
+  *The threshold.* With V values and k slots, each value loses k/V families per draw, whatever its size. At the
+  bank's state on 9 Dec (17 values of ≥22 families, from water-quality 22 to structure 380, and 15 fields of 1-8
+  families, ~33 families together), a 12-family draw took each small field with probability ~1/2, spending ~3.5
+  non-residential families per draw against a proportional share of ~0.3. With the threshold at 20: every house
+  trade and water-quality keep their own slot exactly as before; the small fields pool into one slot that a
+  12-family draw includes with probability 12/18 (and a 5-family draw 5/18), spending ~0.7 families per 12-family
+  draw: about twice proportional rather than ten times, and present in most large undirected draws. A field
+  graduates to its own slot once it has 20 eligible families, the size at which one slot per draw still leaves it
+  ~30 large draws of life; so undirected draws grow more diverse as the material grows. Eligibility is counted
+  per draw (after the requester's exclusions), so a field depleted below 20 rejoins the pool.
+- **A casebook revision names the revision it replaces** (issue #307). `catalogue()` shows each casebook's
+  `revision` (12 hex digits of the SHA-256 of its title, description, sketches, coverage and retirement; members
+  excluded). `define` on an existing casebook needs `expected_revision`; none, or a stale one, is refused with the
+  current revision and its last writer, and nothing changes. Creating needs none. (In CE-06 banker-4's and
+  banker-12's defines of layers-and-interfaces silently overwrote each other.)
+- **Retiring a casebook** (issue #308). `retire(casebook, reason, merged_into=None, expected_revision)` withdraws a
+  merged or mistaken casebook: it leaves the catalogue's list for a short `retired` list (who, when, why,
+  successor), and drawing, reading, surveying, assigning, unassigning, revising and placing (`bank_add casebooks`)
+  are refused with the reason and successor. Its ID is not reused. Its definition and members stay in the ledger's
+  snapshots, so earlier draws from it remain reconstructible. `merged_into` must be a live casebook.
+- **One domain vocabulary** (Owner: normalize labels). `living.DOMAINS`: the 17 house-trade values plus metrology,
+  laboratory, experimental-physics, surveying, archives, health, law-and-regulation, field-science and
+  social-research. The authoring brief lists them; `add` still accepts any value but returns
+  `domains_outside_vocabulary` with a note, since draws spread by domain. The existing ad hoc labels are corrected
+  in the bank (CE-11), not aliased here.
+
 ## 1.13.1 — The original population's documentation, readable through the bank (2026-12-09)
 
 - `casebooks.documents(wd)` lists every member the frozen companion extracted into `WD/original/` other than the
