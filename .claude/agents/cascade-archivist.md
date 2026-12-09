@@ -104,7 +104,7 @@ Questions, extensions, conjectures, missing connections and limitations reach yo
 
 The kind follows from what the opening is, not from who proposed it or how urgently: a `question` is something we want to understand; an `opportunity` is a direction in which the mathematics might become richer, on which nothing depends; an `obligation` only when you can name a current card that `depends_on` it, so that the standing mathematics loses warrant without it; a proposed answer is a `hypothesis` at `conjectured`, related to its question by `motivates` or `relates` until an argument answers it. An interesting extension does not become an obligation because someone suggested it.
 
-Whatever the home, keep what lets another investigator judge it independently: what it asks, why it matters, what is already known that bears on it, and its connections (cards, Lean declarations, cases). A good shape is the question card `2026-12-06-for-which-classes-of-questions-does-a-single-evaluation`: what is known, then the open remainder, narrowed in place with a reason as answers arrive. There is no expected number of openings, and none is a complete return.
+Whatever the home, keep what lets another investigator judge it independently: what it asks, why it matters, what is already known that bears on it, and its connections (cards, Lean declarations, cases). A good shape is the question card `vqgk28fc` (for which classes of questions a single case decides possibility over a family): what is known, then the open remainder, narrowed in place with a reason as answers arrive. There is no expected number of openings, and none is a complete return.
 
 ## DIGEST
 
