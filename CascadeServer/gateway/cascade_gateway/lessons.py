@@ -2,10 +2,11 @@
 owner tools (lesson_invite, lesson_feedback).
 
 Reader routes live under /_lesson/ and answer only when the request's Host is CASCADE_LESSONS_HOSTNAME (Caddy
-forwards that site's /_lesson/ requests and its forward_auth checks here). A reader is identified by the invite
-token in an HttpOnly cookie. An invite link is https://<host>/<word>: a word the Owner chose ("teacher") or a random
-token. A visitor without the cookie gets the invitation page, whose script posts the word once to /_lesson/enter and
-returns to /. Wrong words are rate-limited per client address (MISSES per hour).
+forwards that site's /_lesson/ requests here). The site is open (Owner, 9 Dec 2026: no invite restrictions on the
+atlas, slides or books): anyone reads. A reader who answers "Did this land?" is identified by a token in an HttpOnly
+cookie: an invitation's, if they opened one (https://<host>/<word>, posted once to /_lesson/enter), so their answers
+carry the name the Owner gave it; otherwise an anonymous visitor's (V-#####), made at their first answer, at most
+VISITORS per client address per hour. Wrong invitation words are rate-limited per client address (MISSES per hour).
 """
 from __future__ import annotations
 
@@ -22,29 +23,26 @@ HOST = os.environ.get("CASCADE_LESSONS_HOSTNAME", "")
 COOKIE = "cascade_reader"
 MAX_AGE = 180 * 24 * 3600
 MISSES = 10                                  # wrong invitation words per client address per hour
+VISITORS = 20                                # anonymous readers made per client address per hour
 _misses: dict[str, collections.deque] = {}
+_visitors: dict[str, collections.deque] = {}
 
-DENIED = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+WORD = r"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
-<title>Cascade lessons</title>
-<style>body{font-family:Georgia,serif;background:#f7f5ef;color:#1c2230;max-width:34rem;margin:18vh auto;padding:0 1.2rem;
-line-height:1.55;font-size:18px}</style></head><body><h1 style="font-size:1.6rem">Cascade lessons</h1>
-<p id="msg">These lessons are open by invitation. If you have an invitation link, open it in this browser.</p>
+<title>Cascade</title></head><body>
 <script>
+/* A path that isn't a page: if it is an invitation word (cascadelab.dev/teacher), remember it so this reader's answers
+   carry their name; either way, go on to the lessons. */
 (async function () {
-  var word = decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g, '')), msg = document.getElementById('msg');
-  if (!word || word.indexOf('/') >= 0 || word.length > 200) return;
-  msg.textContent = 'Opening your invitation…';
-  try {
-    var r = await fetch('/_lesson/enter', { method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: word }) });
-    if (r.ok) { location.replace('/'); return; }
-    msg.textContent = r.status === 429 ? 'Too many tries from here. Wait an hour and open your link again.'
-      : r.status === 403 ? 'That isn’t an invitation (or it has been withdrawn). Check the link, or ask Will for one.'
-      : 'Something went wrong opening your invitation. Try the link again in a minute.';
-  } catch (e) { msg.textContent = 'Couldn’t reach the server. Check your connection and try again.'; }
+  var word = decodeURIComponent(location.pathname.replace(/^\/+|\/+$/g, ''));
+  if (word && word.indexOf('/') < 0 && word.length <= 200) {
+    try { await fetch('/_lesson/enter', { method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: word }) }); } catch (e) {}
+  }
+  location.replace('/');
 })();
-</script></body></html>"""
+</script><noscript><a href="/">Cascade lessons</a></noscript></body></html>"""
+
 
 
 async def request(method, path, body=None, timeout=30):
@@ -73,19 +71,25 @@ def _token(r: Request):
     return r.cookies.get(COOKIE) or ""
 
 
+def _limited(table, ip, per_hour):
+    now = time.time()
+    seen = table.setdefault(ip, collections.deque())
+    while seen and seen[0] < now - 3600:
+        seen.popleft()
+    if len(seen) >= per_hour:
+        return True
+    seen.append(now)
+    if len(table) > 10000:                          # keep the table small
+        for k in [k for k, v in table.items() if not v or v[-1] < now - 3600]:
+            table.pop(k, None)
+    return False
+
+
 async def check(r: Request):
-    """forward_auth for every lesson file: 204 with a valid invite cookie, else the invitation page."""
+    """The site is open: kept so an older Caddy configuration with forward_auth still serves every page."""
     if not _ours(r):
         return Response(status_code=404)
-    t = _token(r)
-    if t:
-        try:
-            code, _ = await request("POST", "/reader/check", {"token": t})
-            if code == 200:
-                return Response(status_code=204)
-        except C.GatewayError:
-            return HTMLResponse(DENIED.replace("open by invitation", "unavailable for a moment"), 503)
-    return HTMLResponse(DENIED, 401, headers={"Cache-Control": "no-store"})
+    return Response(status_code=204)
 
 
 async def enter(r: Request):
@@ -126,9 +130,15 @@ async def enter(r: Request):
 async def state(r: Request):
     if not _ours(r):
         return Response(status_code=404)
-    code, res = await request("POST", "/reader/state", {"token": _token(r), "lesson": r.query_params.get("lesson"),
-                                                         "version": r.query_params.get("version")})
-    return JSONResponse(res, code, headers={"Cache-Control": "no-store"})
+    q = {"lesson": r.query_params.get("lesson"), "version": r.query_params.get("version")}
+    if _token(r):
+        code, res = await request("POST", "/reader/state", dict(q, token=_token(r)))
+        if code != 403:
+            return JSONResponse(res, code, headers={"Cache-Control": "no-store"})
+    # a visitor who hasn't answered yet (or whose invitation was withdrawn): nothing saved, answering is open
+    if not (isinstance(q["lesson"], str) and q["lesson"] and isinstance(q["version"], str) and q["version"]):
+        return JSONResponse({"ok": False, "error": "lesson and version are required"}, 400)
+    return JSONResponse({"ok": True, "answers": {}}, headers={"Cache-Control": "no-store"})
 
 
 async def answer(r: Request):
@@ -144,11 +154,31 @@ async def answer(r: Request):
     if not isinstance(b, dict):
         return JSONResponse({"ok": False, "error": "bad request"}, 400)
     b = {k: b.get(k) for k in ("lesson", "version", "station", "answer", "where", "comment")}
-    code, res = await request("POST", "/reader/answer", dict(b, token=_token(r)))
-    return JSONResponse(res, code)
+    token, minted = _token(r), None
+    if token:
+        code, res = await request("POST", "/reader/answer", dict(b, token=token))
+        if code != 403:
+            return JSONResponse(res, code)
+    # no reader yet (or a withdrawn invitation): an anonymous visitor, kept in the same cookie
+    if _limited(_visitors, r.client.host if r.client else "?", VISITORS):
+        return JSONResponse({"ok": False, "error": "too many new readers from here; try again later"}, 429)
+    _, v = await request("POST", "/reader/visitor", {})
+    minted = v["token"]
+    code, res = await request("POST", "/reader/answer", dict(b, token=minted))
+    resp = JSONResponse(res, code)
+    resp.set_cookie(COOKIE, minted, max_age=MAX_AGE, path="/", secure=True, httponly=True, samesite="lax")
+    return resp
+
+
+async def word(r: Request):
+    """Caddy sends any path that isn't a file here (the site's own sections excepted)."""
+    if not _ours(r):
+        return Response(status_code=404)
+    return HTMLResponse(WORD, headers={"Cache-Control": "no-store"})
 
 
 ROUTES = [Route("/_lesson/check", check, methods=["GET", "HEAD"]), Route("/_lesson/enter", enter, methods=["POST"]),
+          Route("/_lesson/word", word, methods=["GET"]),
           Route("/_lesson/state", state, methods=["GET"]), Route("/_lesson/answer", answer, methods=["POST"])]
 PUBLIC_PREFIX = "/_lesson/"
 
@@ -205,9 +235,9 @@ def register(mcp, me, RO):
         """Lesson readers (Owner only). action=create with a label ("Ken", "reading group") returns an invite link:
         https://<host>/<code> for a word you choose (`code`, e.g. "teacher": 3-40 lowercase letters, digits or
         hyphens), or a random link shown once; action=list shows every invite with when it was last used and how
-        many answers it has given; action=revoke with id (R-0001…) withdraws an invite at once. action=grant or
-        withdraw with id and scope="atlas" opens or closes the card atlas (https://<host>/atlas/) to that reader,
-        keeping their link."""
+        many answers it has given; action=revoke with id (R-0001…) withdraws an invite at once. The site is open to
+        everyone (lessons, slides, books, the atlas): an invitation only names a reader's feedback; action=list counts
+        anonymous visitors apart. (action=grant/withdraw scope="atlas" remain for older notes and change nothing now.)"""
         return await op_invite(me(), action, label, id, code, scope)
 
     @mcp.tool(annotations=RO)

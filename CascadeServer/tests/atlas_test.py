@@ -1,4 +1,4 @@
-"""The card atlas through the gateway: invite scope, the page from the atlas branch, editions, previews, accepting a
+"""The card atlas and the open lesson site through the gateway: no invitation needed, visitors, the page from the atlas branch, editions, previews, accepting a
 draft, and an edit that survives a data refresh. Real research and lessons services; a local Git repository stands
 in for GitHub.
     python3 CascadeServer/tests/atlas_test.py          (needs the gateway's requirements)
@@ -91,15 +91,47 @@ def run(coro):
 
 
 try:
-    # --- access ---------------------------------------------------------------------------------------------------
-    check(client.get("/atlas/").status_code == 401, "no cookie: the invitation page, not the atlas")
-    inv = run(A.LS.op_invite(OWNER, "create", label="Will"))
-    client.cookies.set("cascade_reader", inv["token"], domain=HOST)
+    # --- the site is open (Owner, 9 Dec 2026) ------------------------------------------------------------------------
     r = client.get("/atlas/")
-    check(r.status_code == 403 and "ask Will" in r.text, "an invite without the atlas scope is refused", r.status_code)
-    g = run(A.LS.op_invite(OWNER, "grant", id=inv["id"], scope="atlas"))
-    check(g["scopes"] == ["atlas"] and "/atlas/" in g["note"], "lesson_invite grant opens the atlas on the same invite", g)
-    AT._seen.clear()
+    check(r.status_code == 200 and not client.cookies.get("cascade_reader"), "no invitation needed for the atlas")
+    LESSON = {"lesson": "books-i-ii", "version": "v1"}
+    r = client.get("/_lesson/state", params=LESSON)
+    check(r.status_code == 200 and r.json()["answers"] == {}, "a visitor reads lesson state without an invitation", r.text)
+    hdr = {"X-Lesson-Reader": "1"}
+    r = client.post("/_lesson/answer", json=dict(LESSON, station="s1", answer="got"), headers=hdr)
+    vtok = client.cookies.get("cascade_reader")
+    check(r.status_code == 200 and vtok, "a visitor's first answer makes them an anonymous reader (cookie set)", r.text)
+    r = client.get("/_lesson/state", params=LESSON)
+    check(r.json()["answers"].get("s1", {}).get("answer") == "got", "the visitor sees their answer again", r.text)
+    fb = run(A.LS.op_feedback(OWNER))
+    check([a["invite"][:2] for a in fb["answers"]] == ["V-"] and fb["answers"][0]["reader"] == "visitor",
+          "feedback names the visitor anonymously", fb["answers"])
+    client.cookies.clear()
+    inv = run(A.LS.op_invite(OWNER, "create", label="Will", code="willword"))
+    w = client.get("/_lesson/word")
+    check(w.status_code == 200 and "/_lesson/enter" in w.text, "any other path: the invitation-word page")
+    r = client.post("/_lesson/enter", json={"token": "willword"})
+    check(r.status_code == 200 and client.cookies.get("cascade_reader") == "willword", "an invitation word names its reader")
+    client.post("/_lesson/answer", json=dict(LESSON, station="s2", answer="mostly"), headers=hdr)
+    fb = run(A.LS.op_feedback(OWNER, reader="Will"))
+    check(fb["total"] == 1 and fb["answers"][0]["invite"] == inv["id"], "a named reader's answers carry the name", fb)
+    run(A.LS.op_invite(OWNER, "revoke", id=inv["id"]))
+    r = client.post("/_lesson/answer", json=dict(LESSON, station="s3", answer="got"), headers=hdr)
+    check(r.status_code == 200 and client.cookies.get("cascade_reader") != "willword",
+          "a withdrawn invitation reads on as a visitor", r.text)
+    lst = run(A.LS.op_invite(OWNER, "list"))
+    check(all(x["id"].startswith("R-") for x in lst["invites"]) and lst["visitors"]["count"] == 2,
+          "invite list keeps visitors apart, counted", lst)
+    import cascade_gateway.lessons as LSM
+    LSM._visitors.clear(); LSM.VISITORS = 1
+    client.cookies.clear()
+    client.post("/_lesson/answer", json=dict(LESSON, station="s4", answer="got"), headers=hdr)
+    client.cookies.clear()
+    r = client.post("/_lesson/answer", json=dict(LESSON, station="s4", answer="got"), headers=hdr)
+    check(r.status_code == 429, "new anonymous readers are rate-limited per address", r.status_code)
+    LSM.VISITORS = 20
+    check(client.post("/_lesson/answer", json=dict(LESSON, station="s5", answer="got")).status_code == 400,
+          "answers still need the same-site header")
     r = client.get("/atlas/")
     check(r.status_code == 200 and 'id="atlas-config"' in r.text and "Card atlas" in r.text, "the page, from the atlas branch")
     cfg = json.loads(r.text.split('<script id="atlas-config" type="application/json">')[1].split("</script>")[0])
@@ -141,6 +173,12 @@ m.git("commit", "-qam", "link the isolated card")
     check(c2 != c1 and E2["counts"]["isolated"] == 0 and E2["layout"]["started_from"] == c1,
           "the new edition: warm-started from the previous one", E2["layout"])
     check(client.get(f"/atlas/data/{c1}.json").content == raw1, "the earlier edition is unchanged")
+    AT._builds.clear(); AT.BUILDS = 0
+    check(client.get(f"/atlas/data/{c1}.json").status_code == 200, "a built edition opens whatever the build limit")
+    first = subprocess.run(["git", "-C", str(T / "research" / "repo"), "rev-list", "--max-parents=0", "HEAD"],
+                           capture_output=True, text=True).stdout.strip()
+    check(client.get(f"/atlas/data/{first}.json").status_code == 429, "a new edition past the per-address limit: 429")
+    AT.BUILDS = 12
 
     # --- a visual edit (Claude Code's path: push to the branch) survives the data refresh ---------------------------
     sh("git", "pull", "-q", "origin", "atlas", cwd=dev)

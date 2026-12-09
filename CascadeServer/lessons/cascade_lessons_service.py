@@ -181,6 +181,18 @@ def reader_answer(b):
 
 # ------------------------------------------------------------------------------------------- owner operations
 
+def reader_visitor(b):
+    """A visitor without an invitation (the site is open): an anonymous reader, V-####, whose token the gateway keeps
+    in the same cookie an invitation would. The gateway limits how many one address can make."""
+    token = secrets.token_urlsafe(32)
+    with LOCK, db() as c:
+        n = c.execute("SELECT COUNT(*) FROM invites WHERE id LIKE 'V-%'").fetchone()[0]
+        vid = f"V-{n + 1:05d}"
+        c.execute("INSERT INTO invites(id, label, token_hash, created_at, created_by) VALUES (?,?,?,?,?)",
+                  (vid, "visitor", h(token), now(), "visitor"))
+    return {"invite": vid, "token": token}
+
+
 def invite_create(b):
     owner(b)
     label = short(b.get("label"), "label", 80)
@@ -197,7 +209,7 @@ def invite_create(b):
     with LOCK, db() as c:
         if c.execute("SELECT 1 FROM invites WHERE token_hash=?", (h(token),)).fetchone():
             raise Taken(f"“{code}” is already an invite (revoked ones too); choose another word")
-        n = c.execute("SELECT COUNT(*) FROM invites").fetchone()[0]
+        n = c.execute("SELECT COUNT(*) FROM invites WHERE id NOT LIKE 'V-%'").fetchone()[0]
         iid = f"R-{n + 1:04d}"
         c.execute("INSERT INTO invites(id, label, token_hash, created_at, created_by, scopes) VALUES (?,?,?,?,?,?)",
                   (iid, label, h(token), now(), (b.get("_caller") or {}).get("principal", "?"),
@@ -212,7 +224,11 @@ def invite_list(b):
         rows = c.execute("""SELECT i.id, i.label, i.scopes, i.created_at, i.revoked_at, i.last_seen,
                               (SELECT COUNT(*) FROM answers a WHERE a.invite=i.id) AS answers
                             FROM invites i ORDER BY i.id""").fetchall()
-    return {"invites": [dict(x, scopes=scopes_of(x)) for x in rows]}
+    visitors = [x for x in rows if x["id"].startswith("V-")]
+    keep = rows if b.get("visitors") else [x for x in rows if not x["id"].startswith("V-")]
+    return {"invites": [dict(x, scopes=scopes_of(x)) for x in keep],
+            "visitors": {"count": len(visitors), "with_answers": sum(1 for x in visitors if x["answers"]),
+                         "listed": bool(b.get("visitors"))}}
 
 
 def invite_scope(b):
@@ -278,9 +294,10 @@ def feedback(b):
 
 def status():
     with db() as c:
-        inv = c.execute("SELECT COUNT(*), SUM(revoked_at IS NULL) FROM invites").fetchone()
+        inv = c.execute("SELECT COUNT(*), SUM(revoked_at IS NULL) FROM invites WHERE id NOT LIKE 'V-%'").fetchone()
+        vis = c.execute("SELECT COUNT(*) FROM invites WHERE id LIKE 'V-%'").fetchone()[0]
         ans = c.execute("SELECT COUNT(*), MAX(at) FROM answers").fetchone()
-    return {"service": "cascade-lessons", "invites": inv[0], "active_invites": inv[1] or 0,
+    return {"service": "cascade-lessons", "invites": inv[0], "active_invites": inv[1] or 0, "visitors": vis,
             "answers": ans[0], "last_answer": ans[1]}
 
 
@@ -323,7 +340,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("body must be an object")
         except ValueError as e:
             return self.reply(400, {"ok": False, "error": str(e)})
-        ops = {"/reader/check": reader_check, "/reader/state": reader_state, "/reader/answer": reader_answer,
+        ops = {"/reader/check": reader_check, "/reader/visitor": reader_visitor, "/reader/state": reader_state, "/reader/answer": reader_answer,
                "/invite/create": invite_create, "/invite/list": invite_list, "/invite/revoke": invite_revoke,
                "/invite/scope": invite_scope,
                "/feedback": feedback}

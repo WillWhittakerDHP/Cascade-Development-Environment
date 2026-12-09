@@ -1,21 +1,20 @@
 # Lessons
 
-Teaching pages for Cascade, served at `https://cascadelab.dev` to invited readers. A lesson is a teaching page, not a research record.
+Teaching pages for Cascade, served openly at `https://cascadelab.dev`: anyone can read the lessons, `/slides/`, `/books/` and the [card atlas](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/atlas/Atlas/README.md) at `/atlas/`, with no invitation (Owner, 9 Dec 2026). A lesson is a teaching page, not a research record.
 
 The existing interactive slide deck opens at `/slides/` and `/` with the same station links and reader feedback.
 The `/books/` page currently says “Coming soon.” Its source is `Lessons/books.html`.
 
 ## Readers
 
-Readers come by invite: no accounts, no passwords. Each reader gets a link, `https://cascadelab.dev/WORD`, where the word is one the Owner chooses (`teacher`, `ken`) or, when none is given, a long random one. A visitor without an invitation gets a short "open by invitation" page and nothing else. If the address carries a word, that page posts it once to `/_lesson/enter`; a valid word sets an HttpOnly cookie for 180 days and returns the reader to `/`. Each client address gets 10 wrong words an hour, then has to wait. Revoking an invite closes the lesson to that reader on their next page load. Links of the earlier form, `/enter#TOKEN`, still work.
+No accounts, no passwords, no invitation needed to read. An invitation now only gives a reader a name: a link `https://cascadelab.dev/WORD`, where the word is one the Owner chooses (`teacher`, `ken`) or a long random one. Any path that isn't a page goes to a small page that posts the word once to `/_lesson/enter`; a valid word sets an HttpOnly cookie for 180 days, and either way the reader lands on `/`. That reader's "Did this land?" answers then carry the invitation's label. Anyone else who answers becomes an anonymous visitor (`V-#####`, in the same cookie) at their first answer; one client address can make 20 such readers an hour, and 10 wrong words an hour. Revoking an invitation only removes the name: that reader goes on as a visitor. Links of the earlier form, `/enter#TOKEN`, still work.
 
-Through the gateway (permission `lessons`, the Owner's): `lesson_invite` (`action` = `create` with a `label` and optional `code`, `list`, `revoke` with an `id`, or `grant`/`withdraw` with an `id` and `scope="atlas"` for the [card atlas](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/atlas/Atlas/README.md)) and `lesson_feedback` (filters `station`, `version`, `reader`, `lesson`, `history`). The server's own CLI does the same and is for when the gateway is down (break-glass, over SSH):
+Through the gateway (permission `lessons`, the Owner's): `lesson_invite` (`action` = `create` with a `label` and optional `code`, `list`, or `revoke` with an `id`; `list` counts visitors apart from invitations) and `lesson_feedback` (filters `station`, `version`, `reader`, `lesson`, `history`). The server's own CLI does the same and is for when the gateway is down (break-glass, over SSH):
 
 ```sh
 cascade-lessons invite "Ken" ken          # https://cascadelab.dev/ken (no word: a random link, shown once)
 cascade-lessons invites                   # who, when last seen, how many answers
 cascade-lessons revoke R-0001
-cascade-lessons grant R-0001 atlas        # also open the card atlas (https://cascadelab.dev/atlas/) to that reader; same link
 cascade-lessons feedback station=closure  # also version=…, reader=Ken, lesson=…, history=1
 ```
 
@@ -27,7 +26,7 @@ At each station a reader answers **Did this land?** with *Got it* · *Mostly* ·
 Lessons/
   build.py                  builds every lesson into one static directory
   check.py, check/          the checked build (below)
-  enter.html                the one public page: it takes an invitation
+  enter.html                takes an invitation from /enter#TOKEN (older links)
   books-i-ii/               "Cascade Books I and II: an interactive lesson", served at /
     lesson.json             title, what it teaches (foundation), and the files below in load order
     shell.html              the page frame
@@ -67,7 +66,7 @@ Not checked: whether each model's answers still match the mathematics. The lesso
 
 ## Deploy
 
-Deploy step `67-lessons` installs the `cascade-lessons` service and CLI and restarts the gateway. It builds `Lessons/` at the deployed commit into `/srv/cascade-lessons/builds/…`, switches `/srv/cascade-lessons/site` to it, and writes the Caddy site block for `CASCADE_LESSONS_HOSTNAME` (in `/etc/cascade/server.env`). It then checks the gate from the server itself: `/` without an invite must answer 401 and `/enter` 200. If `/` answers 200, the step withdraws the site and fails.
+Deploy step `67-lessons` installs the `cascade-lessons` service and CLI and restarts the gateway. It builds `Lessons/` at the deployed commit into `/srv/cascade-lessons/builds/…`, switches `/srv/cascade-lessons/site` to it, and writes the Caddy site block for `CASCADE_LESSONS_HOSTNAME` (in `/etc/cascade/server.env`). It then checks from the server itself that `/`, `/slides/`, `/books/`, `/atlas/` and `/enter` all answer 200 without an invitation, and warns if not.
 
 ```sh
 cd /opt/cascade/src && sudo git fetch -q origin main && sudo CascadeServer/deploy/apply.sh <commit> 30-identities 60-services 67-lessons 70-backups
