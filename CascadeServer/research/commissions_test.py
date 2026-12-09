@@ -145,7 +145,8 @@ ok("Older question" in p["brief"] and "no longer applies" in p["note"], "its bri
 own = call("/commission/status", {"commission": "B097"})
 ok(own["unread"] == 2 and "handoff" not in own and all(r["participant_id"] != "lead" for r in own["returns"]),
    "the older commission's own status lists specialists only", own)
-ok(own["preservation"]["outstanding"] == [], "an old lead return or handoff is not preservation outstanding", own["preservation"])
+ok(not any("lead" in o or "handoff" in o for o in own["preservation"]["outstanding"]),
+   "an old lead return or handoff is not preservation outstanding", own["preservation"])
 ok((d / "HANDOFF.md").exists() and (d / "returns" / "003-lead-b097-lead-return-001.md").exists()
    and "B097" in m.git("log", "--format=%s", "--", f"{m.COMS}/B097/HANDOFF.md").stdout, "both stay in the history")
 ok(call("/commission/mark", {"commission": "B097", "return_ids": ["001-formalizer-1-b097-form-001"], "by_commission": "B098",
@@ -160,6 +161,36 @@ stored = list((T / "transcripts" / "B3-A14").glob("*.jsonl.gz"))
 ok(len(stored) == 1 and gzip.decompress(stored[0].read_bytes()).decode() == tr, "stored intact on the server")
 ok("transcript" not in m.git("log", "--name-only", "--format=").stdout and "reader packet" not in m.git("grep", "-c", "reader packet", "HEAD", check=False).stdout,
    "and never in the record repository")
+# Openings (9 Dec 2026): a Phase A/B lead files questions it could not put in cards, for the archivist only.
+call("/commission/open", {"commission": "A097", "text": "# A question\n\nWhat does it open?"})
+r = call("/commission/return", {"commission": "A097", "participant_id": "lead", "report_request_id": "openings-1",
+                                "text": "# Openings\n\n- Does the union of the restricted family serve as the updated case? "
+                                        "It matters because ...; known: ...; connects to card X."})
+ok(r["ok"] and r["return_id"].endswith("lead-openings-1"), "Phase A: the lead's openings return is accepted", r)
+r = call("/commission/return", {"commission": "A097", "participant_id": "lead", "report_request_id": "lead-ret-097", "text": "x"})
+ok(not r["ok"] and "openings" in r["error"], "any other lead return is still refused, naming the openings route", r)
+st = call("/commission/status", {"commission": "A097", "include_text": True})
+ok(all(x["participant_id"] != "lead" for x in st["returns"]) and "updated case" not in json.dumps(st),
+   "the openings return is not presented in an ordinary status, even with text", st)
+ok(any("never preserved" in o for o in st["preservation"]["outstanding"]),
+   "an unpreserved openings return is outstanding in a commission that never stopped", st["preservation"])
+sa = call("/commission/status", {"commission": "A097", "include_text": True, "include_openings": True})
+ok([x["return_id"] for x in sa["returns"]] == [r0 := sa["returns"][0]["return_id"]] and "updated case" in r0 + sa["returns"][0]["text"]
+   and "openings_note" in sa, "include_openings lists it with its text, for preservation", sa)
+call("/commission/open", {"commission": "A098", "text": "# Continuing\n\nContinues A097.", "continues": "A097"})
+sc = call("/commission/status", {"commission": "A098", "include_text": True, "include_openings": True})
+ok("updated case" not in json.dumps(sc["predecessor"]), "a successor never sees the predecessor's openings", sc["predecessor"])
+iss = call("/commission/participant", {"commission": "A097", "role": "archivist"})
+aid = iss.get("participant_id") or iss.get("id")
+r = call("/commission/return", {"commission": "A097", "participant_id": aid, "report_request_id": "preserve-A097-1",
+                                "text": f"Preserved.\nCOVERS: returns 001-lead-openings-1; handoff none; research log through none"})
+ok(r["ok"] and call("/commission/status", {"commission": "A097"})["preservation"]["outstanding"] == [],
+   "a PRESERVE pass that covers the openings clears it", call("/commission/status", {"commission": "A097"})["preservation"])
+call("/commission/state", {"commission": "A097", "state": "stopped", "reason": "lead compacted"})
+r = call("/commission/return", {"commission": "A097", "participant_id": "lead", "report_request_id": "openings-2", "text": "- one more"})
+ok(r["ok"], "a stopped lead can still file an openings return", r)
+pv = call("/commission/status", {"commission": "A097"})["preservation"]
+ok(any("not covered" in o for o in pv["outstanding"]), "and it is outstanding until covered", pv)
 srv.shutdown()
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)

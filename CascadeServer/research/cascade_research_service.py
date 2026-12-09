@@ -1505,14 +1505,22 @@ def search(b, recs=None):
     qt = tokens(q)
     phrase = normalize_text(q).strip()
     exact_commission = source_commissions(q) if SOURCE_COMMISSION_RE.fullmatch(q.strip()) else []
-    hits = []
+    want_open = b.get("open") is True
+    hits, in_open = [], {}
     for rid, r in recs.items():
         if not match(rid, r, b):
             continue
         fm, body = r["fm"], r["body"]
+        sec = None
+        if want_open:
+            if not open_card(fm):
+                sec = open_sections(body)
+                if not sec:
+                    continue
+                in_open[rid] = sec
         if not qt:
             hits.append((0, rid)); continue
-        title, text = normalize_text(title_of(body)), normalize_text(body)
+        title, text = normalize_text(title_of(body)), normalize_text(sec[1] if sec else body)
         concepts = [normalize_text(x) for x in fm.get("concepts") or []]
         cons = " ".join(concepts)
         sc = lean_match_score(fm, q)
@@ -1537,14 +1545,36 @@ def search(b, recs=None):
         s = summary(rid, recs[rid], active, recs=recs)
         if via.get(rid):
             s["matched_through"] = via[rid]
+        if rid in in_open:
+            s["matched_section"] = in_open[rid][0]
+            s["open_items"] = open_items(in_open[rid][1])
         if qt:
             s["score"] = round(sc, 1)
-            s["excerpt"] = excerpt(recs[rid]["body"], qt)
+            s["excerpt"] = excerpt(in_open[rid][1] if rid in in_open else recs[rid]["body"], qt)
             cited = lean_matches(recs[rid]["fm"], q)
             if cited:
                 s["matched_lean"] = cited
         out.append(s)
     return {"active_release": active, "count": len(hits), "shown": len(out), "complete": len(out) == len(hits), "results": out}
+
+
+def open_card(fm):
+    """A card that is itself open: an open question, hypothesis or obligation, or an opportunity."""
+    return fm.get("kind") == "opportunity" or (fm.get("kind") in STATEFUL and fm.get("state", "open") == "open")
+
+
+def open_sections(body):
+    """(heading, text) of an account's openings: its sections headed Open… (## Open, ## Open questions), joined;
+    None if it has none."""
+    found = [(h, body[a:z].strip()) for h, a, z in sections_of(body) if re.match(r"(?i)(?:[\d.]+\s*)?open\b", h)]
+    if not found:
+        return None
+    return found[0][0], "\n\n".join(t for _h, t in found)
+
+
+def open_items(text):
+    """How many openings an Open section lists (its bullets, or 1 for prose)."""
+    return max(1, len(re.findall(r"(?m)^\s*[-*]\s+\S", text)))
 
 
 def excerpt(body, qt, n=320):
@@ -1704,6 +1734,9 @@ def orient_line(rid, r, active, recs=None):
     fl = flags(fm, active, rid, recs)
     if fl:
         bits.append("(" + "; ".join(fl) + ")")
+    sec = None if open_card(fm) else open_sections(r["body"])
+    if sec:
+        bits.append(f"[open: {open_items(sec[1])} in section {sec[0]!r}]")
     return " ".join(bits)
 
 
@@ -3144,7 +3177,17 @@ CARDS_NOTE = ("Phase A and B keep their mathematics in the current cards. Start 
 NO_LEAD_NARRATIVE = ("Phase A and B commissions keep no lead handoff or lead report: put findings, arguments, "
                      "qualifications, objections and open questions in the relevant cards (research_record, "
                      "research_revise, research_relate). At the end the lead may list, in its final message, the "
-                     "cards it created, compressed, revised or touched; nothing else is filed.")
+                     "cards it created, compressed, revised or touched. A question or opening worth keeping that the "
+                     "lead can no longer put in a card goes to the archivist as an openings return "
+                     "(report_request_id openings-…); nothing else is filed.")
+# A lead's openings return (Phase A and B): questions, extensions, conjectures and limitations the lead could not
+# itself put into cards, addressed to the archivist. Successors never see it (commission_status hides it unless
+# include_openings=true, which is for preservation); PRESERVE turns it into cards, and it counts as outstanding until a
+# pass covers it. It is not a report: the harm of a handoff was that successors read it.
+OPENINGS_PREFIX = "openings-"
+# Returns filed from this time on count as outstanding preservation even in a commission that never stopped; earlier
+# ones are history, for the recovery program rather than for every successor's startup note.
+UNCOVERED_SINCE = "2026-12-09T23:00:00Z"
 
 
 def cards_only(c):
@@ -3154,6 +3197,11 @@ def cards_only(c):
 
 def _lead_return(part):
     return part == "lead"
+
+
+def _openings(part, rq):
+    """A lead's openings return: for the archivist, never presented to successors."""
+    return _lead_return(part) and str(rq or "").startswith(OPENINGS_PREFIX)
 
 
 def _cid(b, k="commission"):
@@ -3202,7 +3250,7 @@ def _writable(c, op):
     if c["state"] == "closed":
         raise Bad(f"commission {c['id']} is closed; nothing more can be written to it")
     if c["state"] == "stopped" and op not in ("handoff", "return", "participant:archivist"):
-        what = ("specialists' returns" if cards_only(c) else "the handoff, filed returns")
+        what = ("specialists' returns, the lead's openings return" if cards_only(c) else "the handoff, filed returns")
         raise Bad(f"commission {c['id']} is stopped ({c.get('stopped_reason', '')[:200]}): only {what} "
                   "and an archivist for preservation may be written; start the continuing commission "
                   "for anything else")
@@ -3274,7 +3322,8 @@ def bind(b, op):
     if op == "handoff" and cards_only(c):
         raise Bad(f"commission {cid} is Phase {c['phase']}: no handoff. " + NO_LEAD_NARRATIVE)
     if c["state"] == "stopped" and part == "lead" and op not in LEAD_AFTER_STOP:
-        may = ("file the returns of specialists already running" if cards_only(c)
+        may = ("file the returns of specialists already running, and its own openings return (openings-…)"
+               if cards_only(c)
                else "post the handoff and file returns")
         raise Bad(f"commission {cid} is stopped ({c.get('stopped_reason', '')[:200]}): its lead may only {may}; "
                   "running specialists finish and file theirs; anything new belongs to the continuing commission")
@@ -3378,9 +3427,10 @@ def return_file(b):
 
     def run():
         c = _cload(cid); _writable(c, "return"); part = _participant(c, b)
-        if cards_only(c) and _lead_return(part):
+        if cards_only(c) and _lead_return(part) and not _openings(part, rq):
             raise Bad(f"commission {cid} is Phase {c['phase']}: return_file is for specialists' reports, filed "
-                      "under their issued ids, not a report from the lead. " + NO_LEAD_NARRATIVE)
+                      "under their issued ids, and for the lead's openings for the archivist (report_request_id "
+                      f"{OPENINGS_PREFIX}…), not a report from the lead. " + NO_LEAD_NARRATIVE)
         for f in _returns(cid):
             if f.name.split("-", 1)[1] == f"{part}-{rq}.md":
                 raise Conflict(f"a return for {part} / {rq} was already filed as {f.stem}; returns are never edited")
@@ -3441,7 +3491,9 @@ def preservation_state(cid):
     a handoff changed since, or commissioned writes after the covered log commit by anyone but a preserving
     archivist; and a stopped commission never preserved. Derived; nothing is stored.
     Phase A and B: preservation is of mathematics into cards, from specialists' returns and the commission's own
-    writes; an earlier lead handoff or lead return is history, so neither counts as outstanding."""
+    writes, and from the lead's openings returns; an earlier lead handoff or lead return is history, so neither
+    counts as outstanding. A return filed since UNCOVERED_SINCE that no pass covers is outstanding whether or not the
+    commission stopped: a commission that simply ended leaves its specialists' returns and openings to preserve."""
     c = _cload(cid)
     narrative_free = cards_only(c)
     rets = []
@@ -3450,7 +3502,7 @@ def preservation_state(cid):
         m = re.match(r"^\d{3}-((?:lead|[a-z][a-z-]{1,30}-\d{1,3}))-(.+)$", f.stem)
         part = fm.get("participant_id") or (m.group(1) if m else None)
         rq = fm.get("report_request_id") or (m.group(2) if m else "")
-        if narrative_free and _lead_return(part):
+        if narrative_free and _lead_return(part) and not _openings(part, rq):
             continue
         rets.append({"id": f.stem, "participant": part, "rq": str(rq), "body": body, "filed_at": fm.get("filed_at")})
     preserve = [r for r in rets if (r["participant"] or "").startswith("archivist-") and r["rq"].startswith("preserve-")]
@@ -3464,6 +3516,10 @@ def preservation_state(cid):
         if c["state"] == "stopped":
             out["outstanding"].append("stopped and never preserved"
                                       + (f" ({len(preserve)} interrupted pass(es))" if preserve else ""))
+        else:
+            recent = [r["id"] for r in rets if r not in preserve and str(r["filed_at"] or "") >= UNCOVERED_SINCE]
+            if recent:
+                out["outstanding"].append(f"{len(recent)} return(s) never preserved: " + ", ".join(recent[:5]))
         return out
     last, mm = done[-1]
     covered = set(re.findall(r"\d{3}-[a-z][\w.-]*", mm.group("returns")))
@@ -3504,10 +3560,11 @@ def commission_status(b):
     gives the question and the cards hold the mathematics. Other commissions keep the handoff and every return."""
     cid, _ = _cid(b)
     c = _cload(cid)
-    return _status(cid, c, b.get("include_text") is True, narrative_free=cards_only(c))
+    return _status(cid, c, b.get("include_text") is True, narrative_free=cards_only(c),
+                   include_openings=b.get("include_openings") is True)
 
 
-def _status(cid, c, include_text, narrative_free):
+def _status(cid, c, include_text, narrative_free, include_openings=False):
     reads = _reads(cid)
     rets = []
     for f in _returns(cid):
@@ -3520,7 +3577,9 @@ def _status(cid, c, include_text, narrative_free):
                       filed_at=when, filed_by=(by or "").replace(" via CascadeResearch", "") or None,
                       metadata="recovered from the return id and the git history")
         if narrative_free and _lead_return(fm.get("participant_id")):
-            continue                          # a lead's own report: history, not something a successor is handed
+            # a lead's own report is history, never handed to a successor; its openings go to the archivist only
+            if not (include_openings and _openings(fm.get("participant_id"), fm.get("report_request_id"))):
+                continue
         e = reads.get(f.stem, {})
         rets.append({"return_id": f.stem, "participant_id": fm.get("participant_id"), "filed_at": fm.get("filed_at"),
                      "report_request_id": fm.get("report_request_id"), "compacted": fm.get("compacted", False),
@@ -3537,6 +3596,9 @@ def _status(cid, c, include_text, narrative_free):
                                   if (yaml.safe_load(x.read_text()) or {}).get("continues") == cid)}
     if narrative_free:
         out["cards"] = CARDS_NOTE
+        if include_openings:
+            out["openings_note"] = ("the lead's openings returns are listed for preservation: material for the "
+                                    "cards, reconciled with what the cards now hold; not a brief for a successor")
     if not include_text:
         out["note"] = "returns are listed without their text; pass include_text=true to read them"
     try:

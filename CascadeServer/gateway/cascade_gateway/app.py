@@ -1128,7 +1128,8 @@ async def research_on(concept: str, depth: str = "orient", limit: int | None = N
 async def research_search(query: str = "", kind: str | None = None,
                           state: str | None = None, concept: str | None = None,
                           grade: str | None = None, limit: int = 20, source_commission: str | None = None,
-                          origin_commission: str | None = None, decl: str | None = None, store: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
+                          origin_commission: str | None = None, decl: str | None = None, store: str | None = None, commission: str | None = None, participant_id: str | None = None,
+                          open: bool = False) -> dict:
     """Search research memory by text and filters. origin_commission limits to records created under that commission
     (read from the creating commit's trailer in Git; cards carry no provenance); source_commission also matches a
     commission the record's text cites. A bare commission ID query searches both. These are source associations,
@@ -1137,8 +1138,11 @@ async def research_search(query: str = "", kind: str | None = None,
     Cascade.Support.shrink) is a declaration lookup: count is the records citing exactly that name, and each result
     says match=exact, same_short_name (possibly a different declaration) or mention (textual). Results carry
     `developments`: superseded by, refuted by, objected to by, refined by, reviews at the current revision, and
-    what they rest on that has since been superseded. These say a relation exists, not that a claim is invalid. store="pilot" reads the isolated digestion pilot instead of production."""
-    return await R.call(me(), "/search", {"query": query, "kind": kind, "state": state,
+    what they rest on that has since been superseded. These say a relation exists, not that a claim is invalid. store="pilot" reads the isolated digestion pilot instead of production.
+    open=true asks what is still open near the query: open questions, hypotheses and obligations, opportunities, and
+    any account whose sections headed Open… match (those carry matched_section, open_items and an excerpt from that
+    section). Use it when developing a related question; leave kind unset to include accounts' Open sections."""
+    return await R.call(me(), "/search", {"query": query, "kind": kind, "state": state, "open": open,
                                           "concept": concept, "grade": grade, "limit": limit,
                                           "source_commission": source_commission, "origin_commission": origin_commission,
                                           "decl": decl, "store": store})
@@ -1519,7 +1523,8 @@ async def research_review(id: str, verdict: str, text: str, commission: str, par
 # ---------------------------------------------------------------- commissions (in the research memory)
 # A commission number is a phase letter and a three-digit index, A001 (Phase A) or B001 (Phase B); ChatGPT writes it
 # with the commission. Historical numbers (B3-A14, RR-13, CE-01) keep working. The lab holds the commission's text, its participants, every filed
-# return and, outside Phase A and B, the lead's handoff. Phase A and B keep their mathematics in the cards: no lead handoff, no lead report.
+# return and, outside Phase A and B, the lead's handoff. Phase A and B keep their mathematics in the cards: no lead handoff, no lead report;
+# a lead's openings return (openings-…) goes to the archivist only.
 
 @mcp.tool()
 async def commission_open(commission: str, text: str, title: str | None = None, continues: str | None = None,
@@ -1535,13 +1540,16 @@ async def commission_open(commission: str, text: str, title: str | None = None, 
 
 
 @mcp.tool(annotations=RO)
-async def commission_status(commission: str, include_text: bool = False) -> dict:
+async def commission_status(commission: str, include_text: bool = False, include_openings: bool = False) -> dict:
     """Start here when taking up a commission: its record (phase, phase_skill, state, participants), its brief (the
     commission as registered: the questions asked) and its specialists' filed returns, unread first; for a continuing
     commission, the predecessor's brief and the returns no later commission has taken up. Phase A and B keep their
     mathematics in the current cards (`cards` says how to find them): no handoff or lead report is listed. Other
     commissions also show the lead's handoff. include_text=true includes the returns' text. commission="list"
-    lists every registered commission and the next free number in each phase (next_A, next_B)."""
+    lists every registered commission and the next free number in each phase (next_A, next_B).
+    include_openings=true (for an archivist preserving a Phase A or B commission) also lists the lead's openings
+    returns: questions and openings the lead could not put into cards itself. They are material for the cards, never
+    a brief for a successor."""
     if commission.strip().lower() == "list":
         res = await R.call(me(), "/commission/list", {})
         ids = res.get("ids") or []
@@ -1549,7 +1557,8 @@ async def commission_status(commission: str, include_text: bool = False) -> dict
             used = [int(i[1:]) for i in ids if re.fullmatch(rf"{ph}\d{{3}}", i)]
             res[f"next_{ph}"] = f"{ph}{(max(used) if used else 0) + 1:03d}"
         return res
-    return await R.call(me(), "/commission/status", {"commission": commission, "include_text": include_text})
+    return await R.call(me(), "/commission/status", {"commission": commission, "include_text": include_text,
+                                                      "include_openings": include_openings})
 
 
 @mcp.tool()
@@ -1580,9 +1589,12 @@ async def return_file(commission: str, participant_id: str, report_request_id: s
     """A specialist files its report under the commission BEFORE its final message to the lead; put the returned
     return_id in ARTIFACTS. A lead may file a running specialist's report for it, under the specialist's id. Returns
     are never edited or deleted after filing, and are held for the next investigator if the lead has stopped.
-    participant_id: the id the lead issued (e.g. critic-2); in Phase A and B, `lead` is refused: the lead files no
-    report of its own. report_request_id: the request id of the work reported. compacted=true if your own context
-    was compacted (you then stop after filing)."""
+    participant_id: the id the lead issued (e.g. critic-2). In Phase A and B the lead files no report of its own;
+    `lead` is accepted only for an openings return (report_request_id openings-…): questions, extensions, conjectures
+    or limitations worth keeping that the lead could not put into cards itself (at the end, or stopped), each with
+    what it asks, why it matters, what is known and what it connects to. Mathematics only, no account of the run; the
+    archivist reconciles it with the cards and successors never see it. report_request_id: the request id of the
+    work reported. compacted=true if your own context was compacted (you then stop after filing)."""
     return await R.call(me(), "/commission/return", {"commission": commission, "participant_id": participant_id,
                                                       "report_request_id": report_request_id, "text": text,
                                                       "compacted": compacted, "request_id": request_id}, write=True)
@@ -1603,7 +1615,7 @@ async def return_mark(commission: str, return_ids: list[str], by_commission: str
 @mcp.tool()
 async def commission_stop(commission: str, reason: str, request_id: str | None = None) -> dict:
     """Stop a commission (e.g. its lead's context was compacted): afterwards only specialists' returns (and, outside
-    Phase A and B, the handoff) and one preserving archivist are accepted for it; running specialists file their
+    Phase A and B, the handoff; in Phase A and B, the lead's openings return) and one preserving archivist are accepted for it; running specialists file their
     returns, and a continuing commission takes it up. Closing a commission is the Owner's, on the server."""
     return await R.call(me(), "/commission/state", {"commission": commission, "state": "stopped", "reason": reason,
                                                      "request_id": request_id}, write=True)

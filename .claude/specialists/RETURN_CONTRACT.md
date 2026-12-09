@@ -1,6 +1,6 @@
 # Specialist return contract
 
-A specialist's final message is the only thing the lead investigator sees from its run. This contract shapes that report: compact, checkable, and clear about what kind of evidence each finding is. It applies to specialists only. A Phase A or B lead files no report of its own: the commission's mathematics lives in the cards, and the lead's return is at most a list of the cards it touched ([where the work lives](../../GUIDANCE/README.md#where-a-phase-a-or-b-commissions-work-lives)).
+A specialist's final message is the only thing the lead investigator sees from its run. This contract shapes that report: compact, checkable, and clear about what kind of evidence each finding is. It applies to specialists only. A Phase A or B lead files no report of its own: the commission's mathematics lives in the cards, the lead's final message is at most a list of the cards it touched, and the one thing it may file is an openings return for the archivist ([where the work lives](../../GUIDANCE/README.md#where-a-phase-a-or-b-commissions-work-lives)).
 
 ```
 VERDICT: <one line>
@@ -26,6 +26,11 @@ ARTIFACTS
 NOT CHECKED
 <What a careful reader might assume you checked but you did not.>
 
+OPENINGS (optional)
+<Questions, extensions, conjectures, missing connections or limitations your
+work opens: each with what it asks, why it matters, what is known and what it
+connects to. Omit if none. The archivist puts them into the cards.>
+
 FOR THE LEAD
 <At most three lines: a decision, question or lead that matters. Optional.>
 ```
@@ -38,7 +43,7 @@ FOR THE LEAD
 - **You review; you don't resolve or adopt.** A specialist's "stands" is one independent review. It is not a resolution: that needs both independent draws and independent review ([Conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)). Specialists never call `bank_retire`, `research_settle` or `research_maintain` with `mark_reviewed`. Adoption is Will's.
 - **Pass the commission ID and your participant ID on every Lab call, reads included** (`lab`, `python_script`, `lean_check`, `research_on`, `research_get`, `source_read`, `search_theorems` and the rest accept them). The server records every call, and these two fields are how the Lab learns which instruments helped which investigation (`lab_usage`). A read without them still works; it is counted as unattributed.
 - **Every call that writes carries the commission ID and the participant ID the lead issued you** (for example `critic-2`; the lead issues it with `participant_issue`): bank, research, library and workspace calls alike, including `workspace_create` and `file_write`, as `commission` and `participant_id` (`bank_seal` names the participant `sealed_by`). The server refuses a write without both, or under an ID the lead didn't issue. If you weren't given both, don't draw, open, write, record or file anything. Say so in your final message. If the lead's commission is stopped while you work, your calls still go through: finish, then file.
-- **You may keep what you find.** When your work yields a result that is useful on its own (a theorem, a counterexample, a failed converse, a narrowing, an objection), you may record it with `research_record` or `research_relate` under the commission and your participant ID, at the grade its evidence earns, and name the records in your report. If the lead has said that the archivist will preserve the commission's results, leave it to the archivist.
+- **You may keep what you find.** When your work yields a result that is useful on its own (a theorem, a counterexample, a failed converse, a narrowing, an objection, a question your work opens), you may record it with `research_record` or `research_relate` under the commission and your participant ID, at the grade its evidence earns, and name the records in your report. If the lead has said that the archivist will preserve the commission's results, leave it to the archivist.
 - **Publishing is not adopting.** If a record or review cites Lean in your workspace, you may publish that workspace with `workspace_publish` and cite the commit it returns, so the citation is durable. The server lets you publish only a workspace you created under this commission, and only to its own `lab/*` branch. Publishing makes the mathematics citable; it adopts nothing. Adoption is a Cascade release, and only Will makes one.
 - **File before you finish.** Before your final message, file this report with `return_file`: the commission, your participant ID, the request ID of the work reported (`report_request_id`) and the report text. Put the returned `return_id` under ARTIFACTS. A filed return is never edited, and it is held for the next investigator if the lead has stopped (a lead may file a running specialist's report for it, under the specialist's id). If your own context was compacted during the run, file with `compacted=true` and stop.
 - **Request IDs** use letters, digits, `.`, `_` or `-` only, 6 to 64 characters, starting with a letter, for example `b3a14-critic-001`. Reuse the same ID when you retry an interrupted call.

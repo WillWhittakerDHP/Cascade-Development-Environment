@@ -184,12 +184,17 @@ Every other tool is refused until a NEW session starts (resuming this one does n
 # Phase A and B (Owner, 9 Dec 2026): the mathematics is in the cards, so stopping writes no handoff and no report.
 NOTICE_CARDS = """CASCADE STOP: this session was compacted and is now STOPPED (commission {cid}, Owner's rule: compaction ends a
 lead's session). Work from here only to stop properly:
-1. Hand preservation to the archivist: issue it with participant_issue (role archivist), then dispatch ONE
+1. If a question or opening worth keeping is not yet in a card (a question, extension, conjecture, missing
+   connection or limitation), file it for the archivist: return_file (commission {cid}, participant_id lead,
+   report_request_id openings-1). For each: what it asks, why it matters, what is known, what it connects to.
+   Mathematics only, no account of the run; successors never see it. If there is none, skip this.
+2. Hand preservation to the archivist: issue it with participant_issue (role archivist), then dispatch ONE
    cascade-archivist with "Mode: PRESERVE", "Commission: {cid}" and its participant id. It puts the commission's
-   mathematics into the cards from the commission itself; give it nothing else (no account of your work). Dispatch
-   nothing else. If you can't, skip this step: the commission stays listed as preservation outstanding.
-2. Wait for specialists already running and make sure each filed its return (return_file, under its own id).
-3. Tell Will the commission stopped. You may list the cards you created, compressed, revised or otherwise touched
+   mathematics, your openings included, into the cards from the commission itself; give it nothing else (no account
+   of your work). Dispatch nothing else. If you can't, skip this step: the commission stays listed as preservation
+   outstanding.
+3. Wait for specialists already running and make sure each filed its return (return_file, under its own id).
+4. Tell Will the commission stopped. You may list the cards you created, compressed, revised or otherwise touched
    (current card ids; a deleted card only briefly described, unlinked). Nothing more: no handoff, no lead report,
    no summary card or successor memo. Then end.
 Every other tool is refused until a NEW session starts (resuming this one does not clear the stop).{extra}"""
@@ -281,9 +286,11 @@ def pretooluse(inp):
             sys.exit(0)
     who = "This specialist" if inp.get("agent_id") else "This session"
     if cards:
-        allowed = ("reading, commission_status, return_file (specialists' returns), waiting for running specialists, "
+        allowed = ("reading, commission_status, return_file (specialists' returns, and the lead's openings return "
+                   "with report_request_id openings-…), waiting for running specialists, "
                    "messaging Will and (lead only, once) issuing and dispatching one cascade-archivist with Mode: "
-                   "PRESERVE. Phase A/B: no handoff and no lead report; the lead may list the cards it touched in its "
+                   "PRESERVE. Phase A/B: no handoff and no lead report; questions the lead could not put in cards go "
+                   "in its openings return; the lead may list the cards it touched in its "
                    "last message to Will. A specialist files its return, then ends.")
     else:
         allowed = ("reading, commission_status, handoff_post, return_file, waiting for running specialists, "
