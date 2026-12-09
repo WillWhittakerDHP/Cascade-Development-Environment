@@ -1161,8 +1161,9 @@ async def research_partners(seed: str | list[str], partners: int = 10, min_share
     neighbours count more than hubs. Each shared card is shown with its relations to both sides and its shape
     (co-cited: it points at both; co-citing: both point at it), for every relation and without `relates`. The seed
     takes the same forms as research_between's subjects. Same portable JSON (schema cascade.structure/1); at= and
-    release= as for research_between. A card with no relations has no partners: use research_view("unlinked",
-    id=<card>) for it."""
+    release= as for research_between. A view with no partners carries `next`: why (no recorded relations, only
+    relates links, or neighbours no unlinked card shares) and, for a card with no relations, the exact
+    research_view("unlinked", id=…, at=…, release=…) call for its dossier."""
     return await R.call(me(), "/partners", {"seed": seed, "partners": partners, "min_shared": min_shared,
                                             "at": at, "release": release, "store": store})
 

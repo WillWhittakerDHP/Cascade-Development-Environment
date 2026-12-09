@@ -105,6 +105,22 @@ write({"z": {"relations": [rel("relates", "m1"), rel("relates", "m2")]},
 ok([p["partner"] for p in m.partners({"seed": "z"})["views"]["all"]["partners"]] == ["a"]
    and [p["partner"] for p in m.partners({"seed": "a"})["views"]["all"]["partners"]] == ["z"], "partners are symmetric")
 
+# 5 · an empty result says why, and where to go: a card with no relations is not a connected card without partners
+write({"lone": {}, "c": {"relations": [rel("relates", "h")]}, "h": {}, "q": {"relations": [rel("supports", "h2")]},
+       "h2": {}})
+r = m.partners({"seed": "lone"})
+nx = r.get("next", {})
+call = (nx.get("all") or {}).get("calls", [{}])[0]
+ok(nx.get("all", {}).get("why") == "no recorded relations" and call.get("tool") == "research_view"
+   and call["args"] == {"name": "unlinked", "id": "lone", "at": r["query"]["at"], "release": r["query"]["release"]},
+   "a card with no relations points to its unlinked dossier, at the same commit and release", nx)
+r = m.partners({"seed": "c"})
+nx = r.get("next", {})
+ok(nx.get("all", {}).get("why") == "no shared neighbours" and "calls" not in nx["all"]
+   and nx.get("specific", {}).get("why") == "only relates links", "a connected card without partners is told otherwise", nx)
+ok("next" not in m.partners({"seed": "q"}) or m.partners({"seed": "q"})["next"].get("all", {}).get("why") == "no shared neighbours",
+   "next appears only for views with no partners")
+
 # views: relates links vanish in the specific view; metadata survives; retired cards are not cards
 write({"a1": {"origin": "A001 work", "relations": [rel("relates", "b1", note="a clue"), rel("refines", "b2", part="Closure")]},
        "a2": {"origin": "A001 work", "relations": [rel("depends_on", "hub")]},
