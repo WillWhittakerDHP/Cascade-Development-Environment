@@ -1,0 +1,26 @@
+{
+ "compare": {
+  "pairs whole~halves": {
+   "initial": "agree",
+   "insert[1,1]": "disagree"
+  }
+ },
+ "controlled": true,
+ "exit": 0,
+ "expectations": {
+  "failed": [],
+  "met": 6,
+  "unperformed": []
+ },
+ "interpretations": {
+  "halves read as the family": {
+   "initial": "agree",
+   "insert[1,1]": "disagree"
+  },
+  "whole read as the family": {
+   "initial": "agree",
+   "insert[1,1]": "agree"
+  }
+ },
+ "title": "Storing a family of pairs whole or as its two halves: insertion (one-point interface)"
+}
