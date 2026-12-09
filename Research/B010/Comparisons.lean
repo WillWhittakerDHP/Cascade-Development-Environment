@@ -728,4 +728,247 @@ theorem minimal_criterion_needs_upper :
 
 end T6
 
+/-! ## 7. What whole-source comparisons cannot see (S1)
+
+Sources as in the T5 example: `srcEx = ![0, 1, 1]` (premise 0 from source A, premises 1 and 2
+from source B).  critic-1 observed that the T5 example is not source-specific: deleting source B
+is the pair deletion `{1, 2}` (`retEx_A_is_pair_deletion`), so deletions of at most two premises
+already separate `U₁, U₂` (`not_agree_delMenu_two_U₁U₂`).  Here the converse direction. -/
+
+section S1
+
+/-- `Ua`: the answer is warranted exactly when premises 0 and 1 are both retained. -/
+def Ua : Set F3 := {K | ({0, 1} : F3) ⊆ K}
+
+/-- `Ub`: the answer is warranted exactly when premises 0 and 2 are both retained. -/
+def Ub : Set F3 := {K | ({0, 2} : F3) ⊆ K}
+
+theorem isUpperSet_Ua : IsUpperSet Ua := fun _ _ hab ha => Finset.Subset.trans ha hab
+
+theorem isUpperSet_Ub : IsUpperSet Ub := fun _ _ hab ha => Finset.Subset.trans ha hab
+
+theorem retEx_pair_iff : ∀ T : Finset (Fin 2),
+    (({0, 1} : F3) ⊆ retEx T ↔ ({0, 2} : F3) ⊆ retEx T) := by
+  decide
+
+/-- `Ua` and `Ub` agree on every whole-source comparison. -/
+theorem agree_wholeSource_UaUb : Agree (Set.range retEx) Ua Ub := by
+  rintro K ⟨T, rfl⟩
+  exact retEx_pair_iff T
+
+/-- … equivalently, their source-level pullbacks are equal. -/
+theorem lift_UaUb : lift retEx Ua = lift retEx Ub :=
+  agree_range_iff.1 agree_wholeSource_UaUb
+
+/-- They disagree on "survives losing premise 2" (the comparison `{0, 1}`). -/
+theorem survives_two : ({0, 1} : F3) ∈ Ua ∧ ({0, 1} : F3) ∉ Ub := by
+  refine ⟨Finset.Subset.refl _, ?_⟩
+  show ¬ ({0, 2} : F3) ⊆ {0, 1}
+  decide
+
+/-- Hence the whole-source menu does not settle that decision on `{Ua, Ub}`. -/
+theorem not_settles_wholeSource_survives :
+    ¬ Settles ({Ua, Ub} : Set (Set F3)) (Set.range retEx) (fun U => ({0, 1} : F3) ∈ U) := by
+  intro h
+  have := h Ua (Or.inl rfl) Ub (Or.inr rfl) agree_wholeSource_UaUb
+  exact survives_two.2 (Eq.mp this survives_two.1)
+
+/-- The single-deletion menu (`h = 1`) separates `Ua` and `Ub`. -/
+theorem not_agree_delMenu_one_UaUb : ¬ Agree (delMenu 1) Ua Ub := by
+  intro h
+  have hm : ({0, 1} : F3) ∈ (delMenu 1 : Set F3) :=
+    show ({0, 1}ᶜ : F3).card ≤ 1 by decide
+  exact survives_two.2 ((h _ hm).1 survives_two.1)
+
+/-- … and so settles the identity of the family on `{Ua, Ub}`. -/
+theorem settles_delMenu_one_UaUb : Settles ({Ua, Ub} : Set (Set F3)) (delMenu 1) id := by
+  intro U hU V hV h
+  rcases hU with rfl | rfl <;> rcases hV with rfl | rfl
+  · rfl
+  · exact absurd h not_agree_delMenu_one_UaUb
+  · exact absurd h.symm not_agree_delMenu_one_UaUb
+  · rfl
+
+/-- critic-1: the whole-source comparison "delete source B" is the pair deletion `{1, 2}`. -/
+theorem retEx_A_is_pair_deletion : retEx {0} = ({1, 2}ᶜ : F3) := by decide
+
+/-- So deletions of at most two premises already separate `U₁, U₂`. -/
+theorem not_agree_delMenu_two_U₁U₂ : ¬ Agree (delMenu 2) U₁ U₂ := by
+  intro h
+  have hm : ({0} : F3) ∈ (delMenu 2 : Set F3) := show ({0}ᶜ : F3).card ≤ 2 by decide
+  exact differ_at_zero.2 ((h _ hm).1 differ_at_zero.1)
+
+end S1
+
+/-! ## 8. `Finset (Fin 3)` ↔ `Set (Fin 3)` transfer for the T4 rival classes (S2) -/
+
+section S2
+
+/-- Agreement transfers along any order isomorphism of comparison spaces (pullback form). -/
+theorem agree_preimage {X Y : Type} [Preorder X] [Preorder Y] (e : X ≃o Y) {M U V : Set Y} :
+    Agree (e ⁻¹' M) (e ⁻¹' U) (e ⁻¹' V) ↔ Agree M U V := by
+  constructor
+  · intro h K hK
+    have := h (e.symm K) (show e (e.symm K) ∈ M by rw [OrderIso.apply_symm_apply]; exact hK)
+    simpa only [Set.mem_preimage, OrderIso.apply_symm_apply] using this
+  · intro h K hK
+    exact h (e K) hK
+
+open Classical in
+/-- Finsets of three premises are exactly the sets of three premises, order included. -/
+noncomputable def finSet : F3 ≃o Set (Fin 3) where
+  toFun K := (K : Set (Fin 3))
+  invFun S := Finset.univ.filter (· ∈ S)
+  left_inv K := by ext i; simp
+  right_inv S := by ext i; simp
+  map_rel_iff' := Finset.coe_subset
+
+theorem finSet_apply (K : F3) : finSet K = (K : Set (Fin 3)) := rfl
+
+theorem symm_preimage_preimage (𝒰 : Set (Set (Fin 3))) :
+    finSet.symm ⁻¹' (finSet ⁻¹' 𝒰) = 𝒰 := by
+  ext S
+  show finSet (finSet.symm S) ∈ 𝒰 ↔ S ∈ 𝒰
+  rw [OrderIso.apply_symm_apply]
+
+/-- Set reading of `U₁`. -/
+def U₁S : Set (Set (Fin 3)) := {S | S.Nonempty}
+
+/-- Set reading of `U₂`. -/
+def U₂S : Set (Set (Fin 3)) := {S | 2 ≤ S.ncard}
+
+/-- Set reading of the full set and all single deletions. -/
+def topMenuS : Set (Set (Fin 3)) := {S | S = Set.univ ∨ S.ncard = 2}
+
+theorem preimage_U₁S : finSet ⁻¹' U₁S = U₁ := by
+  ext K; simp [U₁S, U₁, finSet_apply]
+
+theorem preimage_U₂S : finSet ⁻¹' U₂S = U₂ := by
+  ext K; simp [U₂S, U₂, finSet_apply, Set.ncard_coe_finset]
+
+theorem preimage_topMenuS : finSet ⁻¹' topMenuS = topMenu := by
+  ext K; simp [topMenuS, topMenu, finSet_apply, Set.ncard_coe_finset]
+
+theorem isUpperSet_U₁S : IsUpperSet U₁S := by
+  rw [← symm_preimage_preimage U₁S, preimage_U₁S]
+  exact fun _ _ hab ha => isUpperSet_U₁ (finSet.symm.monotone hab) ha
+
+theorem isUpperSet_U₂S : IsUpperSet U₂S := by
+  rw [← symm_preimage_preimage U₂S, preimage_U₂S]
+  exact fun _ _ hab ha => isUpperSet_U₂ (finSet.symm.monotone hab) ha
+
+/-- T4 on sets: `U₁S, U₂S` agree on the full set and every single deletion … -/
+theorem agree_topMenuS : Agree topMenuS U₁S U₂S := by
+  rw [← agree_preimage finSet, preimage_topMenuS, preimage_U₁S, preimage_U₂S]
+  exact agree_topMenu
+
+/-- … and differ at `{0}`. -/
+theorem differ_at_zeroS : ({0} : Set (Fin 3)) ∈ U₁S ∧ ({0} : Set (Fin 3)) ∉ U₂S := by
+  simp [U₁S, U₂S]
+
+theorem settles_pair_idS : Settles ({U₁S, U₂S} : Set (Set (Set (Fin 3)))) {{0}} id := by
+  intro U hU V hV h
+  have h0 := h {0} (Set.mem_singleton _)
+  rcases hU with rfl | rfl <;> rcases hV with rfl | rfl
+  · rfl
+  · exact absurd (h0.1 differ_at_zeroS.1) differ_at_zeroS.2
+  · exact absurd (h0.2 differ_at_zeroS.1) differ_at_zeroS.2
+  · rfl
+
+/-- Set reading of `R₈`. -/
+def R₈S : Set (Set (Set (Fin 3))) :=
+  {𝒰 | IsUpperSet 𝒰 ∧ (∅ : Set (Fin 3)) ∉ 𝒰 ∧ ∀ S : Set (Fin 3), S.ncard = 2 → S ∈ 𝒰}
+
+theorem preimage_mem_R₈ {𝒰 : Set (Set (Fin 3))} (h : 𝒰 ∈ R₈S) : finSet ⁻¹' 𝒰 ∈ R₈ := by
+  refine ⟨fun _ _ hab ha => h.1 (finSet.monotone hab) ha, ?_, fun K hK => h.2.2 _ ?_⟩
+  · show finSet ∅ ∉ 𝒰
+    rw [finSet_apply, Finset.coe_empty]
+    exact h.2.1
+  · rw [finSet_apply, Set.ncard_coe_finset]
+    exact hK
+
+theorem symm_preimage_mem_R₈S {U : Set F3} (h : U ∈ R₈) : finSet.symm ⁻¹' U ∈ R₈S := by
+  refine ⟨fun _ _ hab ha => h.1 (finSet.symm.monotone hab) ha, ?_, fun S hS => h.2.2 _ ?_⟩
+  · show finSet.symm ∅ ∉ U
+    have he : finSet.symm (∅ : Set (Fin 3)) = ∅ := by
+      apply finSet.injective
+      rw [OrderIso.apply_symm_apply, finSet_apply, Finset.coe_empty]
+    rw [he]
+    exact h.2.1
+  · have hc : ((finSet.symm S : F3) : Set (Fin 3)) = S := by
+      rw [← finSet_apply, OrderIso.apply_symm_apply]
+    rw [← Set.ncard_coe_finset, hc]
+    exact hS
+
+/-- `R₈S ≃ R₈` by pulling back along `finSet`. -/
+noncomputable def equivR₈S : R₈S ≃ R₈ where
+  toFun 𝒰 := ⟨finSet ⁻¹' 𝒰.1, preimage_mem_R₈ 𝒰.2⟩
+  invFun U := ⟨finSet.symm ⁻¹' U.1, symm_preimage_mem_R₈S U.2⟩
+  left_inv 𝒰 := Subtype.ext (by
+    ext S
+    show finSet (finSet.symm S) ∈ 𝒰.1 ↔ S ∈ 𝒰.1
+    rw [OrderIso.apply_symm_apply])
+  right_inv U := Subtype.ext (by
+    ext K
+    show finSet.symm (finSet K) ∈ U.1 ↔ K ∈ U.1
+    rw [OrderIso.symm_apply_apply])
+
+theorem card_R₈S : Nat.card R₈S = 8 := by
+  rw [Nat.card_congr equivR₈S, card_R₈]
+
+theorem U₁S_mem_R₈S : U₁S ∈ R₈S := by
+  rw [← symm_preimage_preimage U₁S, preimage_U₁S]
+  exact symm_preimage_mem_R₈S U₁_mem_R₈
+
+theorem U₂S_mem_R₈S : U₂S ∈ R₈S := by
+  rw [← symm_preimage_preimage U₂S, preimage_U₂S]
+  exact symm_preimage_mem_R₈S U₂_mem_R₈
+
+theorem finSet_zero : finSet ({0} : F3) = {0} := by
+  rw [finSet_apply, Finset.coe_singleton]
+
+theorem finSet_symm_zero : finSet.symm ({0} : Set (Fin 3)) = {0} := by
+  rw [← finSet_zero, OrderIso.symm_apply_apply]
+
+noncomputable def equivR₈S_in :
+    {𝒰 // 𝒰 ∈ R₈S ∧ ({0} : Set (Fin 3)) ∈ 𝒰} ≃ {U // U ∈ R₈ ∧ ({0} : F3) ∈ U} where
+  toFun 𝒰 := ⟨finSet ⁻¹' 𝒰.1, preimage_mem_R₈ 𝒰.2.1,
+    show finSet {0} ∈ 𝒰.1 by rw [finSet_zero]; exact 𝒰.2.2⟩
+  invFun U := ⟨finSet.symm ⁻¹' U.1, symm_preimage_mem_R₈S U.2.1,
+    show finSet.symm {0} ∈ U.1 by rw [finSet_symm_zero]; exact U.2.2⟩
+  left_inv 𝒰 := Subtype.ext (by
+    ext S
+    show finSet (finSet.symm S) ∈ 𝒰.1 ↔ S ∈ 𝒰.1
+    rw [OrderIso.apply_symm_apply])
+  right_inv U := Subtype.ext (by
+    ext K
+    show finSet.symm (finSet K) ∈ U.1 ↔ K ∈ U.1
+    rw [OrderIso.symm_apply_apply])
+
+noncomputable def equivR₈S_out :
+    {𝒰 // 𝒰 ∈ R₈S ∧ ({0} : Set (Fin 3)) ∉ 𝒰} ≃ {U // U ∈ R₈ ∧ ({0} : F3) ∉ U} where
+  toFun 𝒰 := ⟨finSet ⁻¹' 𝒰.1, preimage_mem_R₈ 𝒰.2.1,
+    show finSet {0} ∉ 𝒰.1 by rw [finSet_zero]; exact 𝒰.2.2⟩
+  invFun U := ⟨finSet.symm ⁻¹' U.1, symm_preimage_mem_R₈S U.2.1,
+    show finSet.symm {0} ∉ U.1 by rw [finSet_symm_zero]; exact U.2.2⟩
+  left_inv 𝒰 := Subtype.ext (by
+    ext S
+    show finSet (finSet.symm S) ∈ 𝒰.1 ↔ S ∈ 𝒰.1
+    rw [OrderIso.apply_symm_apply])
+  right_inv U := Subtype.ext (by
+    ext K
+    show finSet.symm (finSet K) ∈ U.1 ↔ K ∈ U.1
+    rw [OrderIso.symm_apply_apply])
+
+theorem card_R₈S_bit_in : Nat.card {𝒰 // 𝒰 ∈ R₈S ∧ ({0} : Set (Fin 3)) ∈ 𝒰} = 4 := by
+  rw [Nat.card_congr equivR₈S_in, card_R₈_bit_in]
+
+theorem card_R₈S_bit_out : Nat.card {𝒰 // 𝒰 ∈ R₈S ∧ ({0} : Set (Fin 3)) ∉ 𝒰} = 4 := by
+  rw [Nat.card_congr equivR₈S_out, card_R₈_bit_out]
+
+theorem settles_R₈S_bit : Settles R₈S {{0}} (fun 𝒰 => ({0} : Set (Fin 3)) ∈ 𝒰) :=
+  settles_mem_of_mem (Set.mem_singleton _)
+
+end S2
+
 end B010.Comparisons
