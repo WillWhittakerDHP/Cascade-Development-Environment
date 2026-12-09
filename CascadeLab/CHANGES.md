@@ -20,6 +20,11 @@ close that was 254 of 1,346 families, and the small fields would have run out fi
   it with the claim record, so each draw's scope is fixed when it is registered. A draw without a line (CLI, older
   callers) is its commission alone. The line is left out of the request fingerprint, so a retry of a request
   accepted before 1.17.0 still matches.
+- **Fails closed.** The gateway refuses a commissioned draw when the research memory returns no line, rather than
+  scoping it to the commission alone; the bank service refuses `commission_line` when its CascadeLab predates
+  1.17.0; an earlier draw whose stored preregistration cannot be read is excluded from every draw
+  (`claim_record_unknown`) rather than released. Provenance lists only families actually drawn earlier, not
+  their split descendants. Reviewed independently before merge.
 - **Earlier draws** are read under the new rule: their commission comes from their preregistration, and a claim
   record stored only in the preregistration file is read from it (`fill_draw_claims`). Past rules are unchanged:
   each records the exclusions it was drawn under.

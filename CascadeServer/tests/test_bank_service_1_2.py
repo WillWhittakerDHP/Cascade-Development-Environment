@@ -269,6 +269,7 @@ class Repairs(unittest.TestCase):
         self.assertEqual(pre["commission_line"], ["C-7", "C-6"])
         again = S.draw({k: v for k, v in body.items() if k != "commission_line"})   # a pre-1.17.0 retry still matches
         self.assertEqual(set(again["provenance"]["families"]), fams)
+        self.assertTrue(again.get("replayed"))
         S.W.close_batch(S.WD, "line-draw-01", "completed", "lead")
         st = S.W.state(S.W._ledger(S.WD))
         self.assertTrue(fams <= S.W.draw_excluded_for(st, "C-6"))           # the commission it continues

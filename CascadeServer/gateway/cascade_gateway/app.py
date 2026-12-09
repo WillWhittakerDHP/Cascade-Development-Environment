@@ -254,8 +254,10 @@ async def op_bank_draw(families: int, commission: str, participant_id: str, purp
     body = {"request_id": request_id or f"draw-{_rid_name(16)}-{uuid.uuid4().hex[:16]}", "families": families,
             "commission": b["commission"], "participant_id": b["participant_id"], "purpose": purpose, "role": role,
             "kind": kind, "allow_exploratory_discovery": allow_exploratory_discovery}
-    if b.get("line"):           # 1.17.0: earlier draws are excluded only within this line of work
-        body["commission_line"] = b["line"]
+    if not b.get("line"):       # 1.17.0: earlier draws are excluded only within this line of work; fail closed
+        raise C.GatewayError("the research memory did not return this commission's line of work; the draw is "
+                             "refused rather than scoped to the commission alone (deploy the research service)")
+    body["commission_line"] = b["line"]
     if b["commission"].startswith("RR-"):
         if role in ("critic", "reviewer") and b["role"] != role:
             raise R.Unbound("the recovery critic or reviewer uses its issued participant")

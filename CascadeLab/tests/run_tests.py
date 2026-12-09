@@ -1261,6 +1261,7 @@ class DrawsMarkNotSpend(unittest.TestCase):
         sel = next(e for e in bank._ledger(self.wd)["events"] if e["event"] == "select" and e["batch"] == "mark-0002")
         self.assertEqual(set(sel["earlier_drawn_families_drawable"]), fams)  # provenance records the earlier use
         rule = json.loads((self.wd / "working" / "rule_mark-0002.json").read_text())
+        self.assertFalse(fams & set(rule["evaluation"]["usage_review"]["excluded_families"]))   # and they were eligible
         self.assertIn("left drawable", rule["evaluation"]["usage_review"]["basis"])
         x = self.L.exposure(self.wd, sorted(fams)[:1])
         self.assertIn("not spent", x["exposure_kinds"]["evaluation"])
@@ -1290,6 +1291,9 @@ class DrawsMarkNotSpend(unittest.TestCase):
         s = bank.state(bank._ledger(self.wd))                     # a pre-1.17.0 event without the claim record:
         s["draws"]["mark-0007"]["claim_record"] = None             # read from the stored preregistration
         self.assertTrue(fams <= bank.draw_excluded_for(bank.fill_draw_claims(self.wd, s), "C-8", claim_record=rec))
+        s = bank.state(bank._ledger(self.wd))                     # unreadable: fail closed, never released
+        s["draws"]["mark-0007"].update(claim_record=None, stored="prereg/missing.json")
+        self.assertTrue(fams <= bank.draw_excluded_for(bank.fill_draw_claims(self.wd, s), "C-9"))
 
 
 class LedgerCompat110(unittest.TestCase):

@@ -18,7 +18,7 @@ casebooks.py).
 
 Refusals name the field and the rule it broke ("commission: required, …").
 """
-import hashlib, json, os, re, socketserver, sys, threading, time, traceback
+import hashlib, inspect, json, os, re, socketserver, sys, threading, time, traceback
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
@@ -121,6 +121,8 @@ def validate_draw(b):
         if not (isinstance(cl, list) and 0 < len(cl) <= 50 and cl[0] == b["commission"]
                 and all(isinstance(x, str) and NAME_RE.match(x) for x in cl) and len(set(cl)) == len(cl)):
             raise Bad("commission_line: the commission followed by the commissions it continues")
+        if "commission_line" not in inspect.signature(LV.draw).parameters:
+            raise Bad("commission_line: this bank runs a CascadeLab without scoped draw exclusion (needs 1.17.0)")
     return rid, {**({"setting": st} if st else {}),**({"claim_record": b["claim_record"]} if b.get("claim_record") else {}),
                  **({"commission_line": cl} if cl else {}),
                  **({"principal": text(b, "principal", 120)} if b.get("principal") else {}),

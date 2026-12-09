@@ -386,14 +386,15 @@ def draw_excluded_for(s, commission, line=None, claim_record=None):
     out = set()
     for d in s.get("draws", {}).values():
         if (not d["closed"] or d["commission"] in line or (commission and commission in d["line"])
-                or (claim_record and d.get("claim_record") == claim_record)):
+                or (claim_record and d.get("claim_record") == claim_record)
+                or d.get("claim_record_unknown")):          # fail closed: a claim record we cannot read
             out |= d["families"]
     return out
 
 
 def draws_released_for(s, commission, line=None, claim_record=None):
     """Families of closed earlier draws that this draw may draw again (recorded in its provenance)."""
-    every = set().union(*(d["families"] for d in s.get("draws", {}).values())) if s.get("draws") else set()
+    every = set().union(*(d["selected"] for d in s.get("draws", {}).values())) if s.get("draws") else set()
     return every - draw_excluded_for(s, commission, line, claim_record) - set(s["excluded"])
 
 
@@ -404,8 +405,9 @@ def fill_draw_claims(wd, s):
             p = Path(wd) / d["stored"]
             try:
                 d["claim_record"] = json.loads(p.read_text()).get("claim_record") or ""
-            except (OSError, ValueError):
+            except (OSError, ValueError, AttributeError):
                 d["claim_record"] = ""
+                d["claim_record_unknown"] = True     # excluded from every draw rather than silently released
     return s
 
 
@@ -465,7 +467,8 @@ def state(L):
     for batch, e in s["selections"].items():
         pre = s["preregistrations"].get(e.get("prereg_id"), {})
         c = pre.get("commission")
-        s["draws"][batch] = {"families": {x["family"] for x in e.get("selected", []) if x.get("family")},
+        picked = {x["family"] for x in e.get("selected", []) if x.get("family")}
+        s["draws"][batch] = {"families": set(picked), "selected": picked,   # `families` gains split descendants
                              "commission": c, "line": pre.get("commission_line") or ([c] if c else []),
                              "claim_record": pre.get("claim_record"), "stored": pre.get("stored"),
                              "closed": batch in s["closings"]}
