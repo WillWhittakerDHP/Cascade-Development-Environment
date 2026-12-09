@@ -222,6 +222,24 @@ class Repairs(unittest.TestCase):
         st = S.survey({"action": "status", "survey": "svc-survey"})
         self.assertEqual(st["covered"], 5)
 
+    def test_define_guard_and_retire_through_the_service(self):          # 1.15.0, issues #307 and #308
+        S = self.S
+        who = {"commission": "conversation", "participant_id": "curator"}
+        with self.assertRaises((S.Bad, SystemExit)):                     # a revision that names none is refused
+            S.casebook({"request_id": "cbk-revise-01", "action": "define", "casebook": "measurement",
+                        "description": "Overwritten.", **who})
+        rev = next(b for b in S.catalogue({})["casebooks"] if b["id"] == "measurement")["revision"]
+        S.casebook({"request_id": "cbk-define-03", "action": "define", "casebook": "merged", "title": "M",
+                    "description": "D", **who})
+        mrev = next(b for b in S.catalogue({})["casebooks"] if b["id"] == "merged")["revision"]
+        r = S.casebook({"request_id": "cbk-retire-01", "action": "retire", "casebook": "merged",
+                        "reason": "merged", "merged_into": "measurement", "expected_revision": mrev, **who})
+        self.assertEqual(r["merged_into"], "measurement")
+        self.assertEqual([x["id"] for x in S.catalogue({})["retired"]], ["merged"])
+        r2 = S.casebook({"request_id": "cbk-revise-02", "action": "define", "casebook": "measurement",
+                         "description": "Readings, revised.", "expected_revision": rev, **who})
+        self.assertEqual(r2["action"], "revise")
+
 
 class Gateway(unittest.TestCase):
     """Static: every new bank operation has an MCP tool and a REST operation; bank_open requires commission."""

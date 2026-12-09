@@ -465,14 +465,16 @@ async def op_bank_casebook(action: str, casebook: str, commission: str | None = 
                            participant_id: str | None = None, title: str | None = None,
                            description: str | None = None, sketches: list[str] | None = None,
                            members: list[dict] | None = None, families: list[str] | None = None,
-                           reason: str | None = None, request_id: str | None = None, coverage: str | None = None):
+                           reason: str | None = None, request_id: str | None = None, coverage: str | None = None,
+                           expected_revision: str | None = None, merged_into: str | None = None):
     b = await bank_bound(commission, participant_id, "bank_casebook")
     com, part = labels(b)
     r = rid(request_id, "casebook")
     body = {"request_id": r, "action": action, "casebook": casebook, "commission": com, "participant_id": part}
     body.update({k: v for k, v in (("title", title), ("description", description), ("sketches", sketches),
                                    ("coverage", coverage), ("members", members), ("families", families),
-                                   ("reason", reason)) if v is not None})
+                                   ("reason", reason), ("expected_revision", expected_revision),
+                                   ("merged_into", merged_into)) if v is not None})
     return dict(await bank_call("/casebook", body), request_id_to_retry_with=r)
 
 
@@ -678,7 +680,8 @@ async def bank_draw(families: int, commission: str, participant_id: str, purpose
     kept out of every later evaluation draw. To read cases just to think with, use bank_find instead, which spends
     nothing for anyone else.
     `casebook`: draw from one casebook (bank_catalogue lists them, e.g. measurement and inquiry); omitted, from the
-    whole bank, spread across trade domains. `claim_record`: the research record the claim is about; families with
+    whole bank, one family per domain, with fields of fewer than 20 eligible families sharing one 'other fields'
+    slot (provenance shows the pooling). `claim_record`: the research record the claim is about; families with
     a case written for it are excluded, and provenance shows where every bank-authored case came from.
     Retry with the returned request id after any interruption: the same id never draws twice. `purpose`: free text
     up to 300.
@@ -786,19 +789,24 @@ async def bank_survey(action: str, survey: str, casebook: str | None = None, com
 async def bank_casebook(action: str, casebook: str, commission: str | None = None, participant_id: str | None = None,
                         title: str | None = None, description: str | None = None, sketches: list[str] | None = None,
                         members: list[dict] | None = None, families: list[str] | None = None,
-                        reason: str | None = None, request_id: str | None = None, coverage: str | None = None) -> dict:
+                        reason: str | None = None, request_id: str | None = None, coverage: str | None = None,
+                        expected_revision: str | None = None, merged_into: str | None = None) -> dict:
     """Shape a casebook. `action`:
     `define` creates one (`casebook` ID of lowercase letters, digits and '-'; `title`; `description`: what kinds of
     situations it holds and why they repay thought) or revises its title, description or `sketches` (up to 12
     one-line sketches of situations, in your own words, never quoted from a case) or its `coverage` (what was
-    sought, what was found, where it is thin, what was not searched).
+    sought, what was found, where it is thin, what was not searched). A revision needs `expected_revision`: the
+    casebook's `revision` from bank_catalogue; if someone revised it since, the define is refused and nothing
+    changes, so read it again and merge.
     `assign` adds `members`: [{"family" or "case_id", "note": "what makes it interesting here"}] (up to ~50 per
     call); a family may belong to several casebooks. Notes are shown with search and reading results, never to a
     blind reader.
     `unassign` removes `families`, with a `reason`.
+    `retire` withdraws a casebook (merged or mistaken), with a `reason`, its `expected_revision` and, if merged,
+    `merged_into` (a live casebook). It leaves the catalogue's list and can't be drawn from, read or changed.
     Every change is kept in the ledger, so the casebook any earlier draw came from can be reconstructed."""
     return await op_bank_casebook(action, casebook, commission, participant_id, title, description, sketches,
-                                  members, families, reason, request_id, coverage)
+                                  members, families, reason, request_id, coverage, expected_revision, merged_into)
 
 
 @mcp.tool()

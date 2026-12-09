@@ -354,18 +354,26 @@ def casebook(body):
     if CB is None:
         raise Bad("casebook: this bank runs a CascadeLab without casebooks (needs 1.13.0)")
     action, cbk = body.get("action"), body.get("casebook")
-    if action not in ("define", "assign", "unassign"):
-        raise Bad(f"action: one of define, assign, unassign (got {action!r:.40})")
+    if action not in ("define", "assign", "unassign", "retire"):
+        raise Bad(f"action: one of define, assign, unassign, retire (got {action!r:.40})")
+    if action == "retire" and not hasattr(CB, "retire"):
+        raise Bad("action: retire needs CascadeLab 1.15.0")
     if not isinstance(cbk, str) or not CASEBOOK_RE.match(cbk):
         raise Bad("casebook: an ID of 2-48 characters: lowercase letters, digits and '-', starting with a letter")
     com, part = name(body, "commission"), name(body, "participant_id")
     params = {k: body.get(k) for k in ("action", "casebook", "title", "description", "sketches", "coverage",
                                        "members", "families", "reason")} | {"commission": com, "participant_id": part}
+    # 1.15.0 fields join the fingerprint only when given, so a retry of an earlier request still matches
+    params |= {k: body[k] for k in ("expected_revision", "merged_into") if body.get(k) is not None}
 
     def run():
         if action == "define":
+            rev = {"expected_revision": body["expected_revision"]} if body.get("expected_revision") is not None else {}
             return CB.define(WD, cbk, part, com, body.get("title"), body.get("description"), body.get("sketches"),
-                             body.get("coverage"))
+                             body.get("coverage"), **rev)
+        if action == "retire":
+            return CB.retire(WD, cbk, part, com, body.get("reason"), merged_into=body.get("merged_into"),
+                             expected_revision=body.get("expected_revision"))
         if action == "assign":
             return CB.assign(WD, cbk, body.get("members"), part, com)
         return CB.unassign(WD, cbk, body.get("families"), part, com, body.get("reason"))
