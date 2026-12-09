@@ -53,7 +53,7 @@ theorem future_absorption_iff {S Op O : Type} (act : S → Op → S) (obs : S �
     exact (h _ _).1 (fut_act ((h _ _).2 hst) (Set.mem_union_right _ ho))
   · intro stable s t
     refine ⟨fut_anti Set.subset_union_left, ?_⟩
-    exact le_fut (Fut act obs A) (fun _ _ h => fut_obs h)
+    exact le_fut (act := act) (obs := obs) (Ω := A ∪ B) (Fut act obs A) (fun _ _ h => fut_obs h)
       (fun x y o ho h => ho.elim (fun ha => fut_act h ha) (fun hb => stable o hb x y h))
 
 open B3A11.Interfaces.Trap B3A11.Critic.TrapTime
