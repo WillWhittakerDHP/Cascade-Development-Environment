@@ -68,7 +68,10 @@ ok(not call("/commission/participant", {"commission": "B3-A14", "role": "lead"})
 r = call("/commission/return", {"commission": "B3-A14", "participant_id": "critic-9", "report_request_id": "crit-0001", "text": "x"})
 ok(not r["ok"] and "was not issued" in r["error"], "an unissued participant cannot file")
 r = call("/commission/handoff", {"commission": "B3-A14", "participant_id": "lead", "text": "# Handoff v1\n\nState."})
-ok(r["ok"], "lead posts the handoff")
+ok(not r["ok"] and "no handoff" in r["error"] and "cards" in r["error"], "Phase A: the lead's handoff is refused", r)
+r = call("/commission/return", {"commission": "B3-A14", "participant_id": "lead", "report_request_id": "lead-ret-001",
+                                "text": "# Lead return\n\nWhat became intelligible."})
+ok(not r["ok"] and "not a report from the lead" in r["error"], "Phase A: a lead report through return_file is refused", r)
 r = call("/commission/state", {"commission": "B3-A14", "state": "stopped", "reason": "lead context compacted"})
 ok(r["ok"] and r["state"] == "stopped", "commission stopped")
 ok(not call("/commission/participant", {"commission": "B3-A14", "role": "formalizer"})["ok"], "stopped: no new dispatch")
@@ -77,13 +80,16 @@ r = call("/commission/return", {"commission": "B3-A14", "participant_id": "criti
 ok(r["ok"] and r["return_id"] == "001-critic-2-crit-0002", "a specialist files its return after the stop", r)
 r = call("/commission/return", {"commission": "B3-A14", "participant_id": "critic-2", "report_request_id": "crit-0002", "text": "changed"})
 ok(not r["ok"] and "never edited" in r["error"], "a filed return cannot be replaced")
-ok(call("/commission/handoff", {"commission": "B3-A14", "participant_id": "lead", "text": "# Handoff v2"})["ok"],
-   "stopped: the handoff can still be updated")
+r = call("/commission/handoff", {"commission": "B3-A14", "participant_id": "lead", "text": "# Handoff v2"})
+ok(not r["ok"] and "no handoff" in r["error"], "stopped Phase A: still no handoff (the compaction case)", r)
+r = call("/commission/return", {"commission": "B3-A14", "participant_id": "lead", "report_request_id": "lead-ret-002", "text": "x"})
+ok(not r["ok"] and "not a report from the lead" in r["error"], "stopped Phase A: still no lead report", r)
 r = call("/commission/open", {"commission": "B3-A15", "text": "# Continue placement", "continues": "B3-A14"})
 ok(r["ok"] and r["continues"] == "B3-A14", "a follow-on commission names the one it continues")
 st = call("/commission/status", {"commission": "B3-A15"})
 pred = st.get("predecessor", {})
-ok(pred.get("handoff", "").find("Handoff v2") >= 0, "the new session sees the predecessor's latest handoff")
+ok("handoff" not in pred and "handoff" not in st and "current cards" in st.get("cards", ""),
+   "the new Phase A session is handed no handoff, and told where the mathematics is", st)
 ok([x["return_id"] for x in pred.get("unread_returns", [])] == ["001-critic-2-crit-0002"]
    and pred["unread_returns"][0]["unread"], "and the held return, unread", pred)
 ok(call("/commission/mark", {"commission": "B3-A14", "return_ids": ["001-critic-2-crit-0002"], "by_commission": "B3-A15",
@@ -98,8 +104,53 @@ ok((r0["participant_id"], r0["report_request_id"]) == ("critic-2", "crit-0002") 
 ok(st["returns"][0]["text"].startswith("# Critic report") and st["continued_by"] == ["B3-A15"],
    "the stopped commission keeps its return and knows who continued it")
 log = m.git("log", "--format=%s", "--", m.COMS).stdout
-ok("commission handoff: B3-A14" in log and log.count("commission handoff: B3-A14") == 2,
-   "every handoff version is in the history")
+ok("commission handoff: B3-A14" not in log, "no Phase A handoff was written")
+
+# Outside Phase A and B (engineering), the lead's handoff is unchanged.
+call("/commission/open", {"commission": "CE-90", "text": "# Engineering"})
+ok(call("/commission/handoff", {"commission": "CE-90", "participant_id": "lead", "text": "# CE handoff v1"})["ok"], "CE: lead posts the handoff")
+call("/commission/state", {"commission": "CE-90", "state": "stopped", "reason": "compacted"})
+ok(call("/commission/handoff", {"commission": "CE-90", "participant_id": "lead", "text": "# CE handoff v2"})["ok"],
+   "CE stopped: the handoff can still be updated")
+ok(call("/commission/return", {"commission": "CE-90", "participant_id": "lead", "report_request_id": "ce-lead-001", "text": "CE lead report"})["ok"],
+   "CE: a lead may still file a return")
+call("/commission/open", {"commission": "CE-91", "text": "# Engineering, continued", "continues": "CE-90"})
+st = call("/commission/status", {"commission": "CE-91"})
+ok("CE handoff v2" in (st["predecessor"].get("handoff") or "") and len(st["predecessor"]["unread_returns"]) == 1
+   and "cards" not in st, "CE continuation still sees the predecessor's handoff and lead return", st)
+log = m.git("log", "--format=%s", "--", m.COMS).stdout
+ok(log.count("commission handoff: CE-90") == 2, "every CE handoff version is in the history")
+
+# An OLDER Phase B commission with a lead handoff, a lead report filed through return_file and specialist returns
+# (the shape of B003-B007, A003), continued by a new Phase B commission. Written as history, as the server did then.
+call("/commission/open", {"commission": "B097", "text": "# Older question\n\nYour handoff should say what you found."})
+f1 = call("/commission/participant", {"commission": "B097", "role": "formalizer"})["participant_id"]
+call("/commission/return", {"commission": "B097", "participant_id": f1, "report_request_id": "b097-form-001", "text": "# Formalizer\n\nLemma L proved."})
+call("/commission/return", {"commission": "B097", "participant_id": f1, "report_request_id": "b097-form-002", "text": "# Formalizer 2"})
+d = m._cdir("B097")
+(d / "HANDOFF.md").write_text("<!-- handoff for B097 -->\nHANDOFF / RETURN: the predecessor's reading. See lead return 003.\n")
+(d / "returns" / "003-lead-b097-lead-return-001.md").write_text(
+    "---\ncommission: B097\nreturn_id: 003-lead-b097-lead-return-001\nparticipant_id: lead\nreport_request_id: "
+    "b097-lead-return-001\nfiled_at: '2026-12-09T16:57:01Z'\n---\n\n# Lead return\n\nThe predecessor's interpretation.\n")
+m._ccommit("B097", "handoff", "history", "test")
+call("/commission/open", {"commission": "B098", "text": "# Newer question\n\nThis continues B097.", "continues": "B097"})
+st = call("/commission/status", {"commission": "B098", "include_text": True})
+blob = json.dumps(st)
+p = st["predecessor"]
+ok("handoff" not in p and "predecessor's reading" not in blob and "predecessor's interpretation" not in blob,
+   "continuation of an older commission: neither its handoff nor its lead report is presented, even with text", st)
+ok([r["return_id"] for r in p["unread_returns"]] == ["001-formalizer-1-b097-form-001", "002-formalizer-1-b097-form-002"]
+   and "Lemma L proved." in p["unread_returns"][0]["text"], "its specialist returns are, with their text", p["unread_returns"])
+ok("Older question" in p["brief"] and "no longer applies" in p["note"], "its brief stays, and a handoff instruction in it is void", p)
+own = call("/commission/status", {"commission": "B097"})
+ok(own["unread"] == 2 and "handoff" not in own and all(r["participant_id"] != "lead" for r in own["returns"]),
+   "the older commission's own status lists specialists only", own)
+ok(own["preservation"]["outstanding"] == [], "an old lead return or handoff is not preservation outstanding", own["preservation"])
+ok((d / "HANDOFF.md").exists() and (d / "returns" / "003-lead-b097-lead-return-001.md").exists()
+   and "B097" in m.git("log", "--format=%s", "--", f"{m.COMS}/B097/HANDOFF.md").stdout, "both stay in the history")
+ok(call("/commission/mark", {"commission": "B097", "return_ids": ["001-formalizer-1-b097-form-001"], "by_commission": "B098",
+                              "taken_up": True})["ok"], "the successor takes up a specialist return")
+ok(len(call("/commission/status", {"commission": "B098"})["predecessor"]["unread_returns"]) == 1, "and one remains")
 import base64, gzip
 tr = "\n".join(json.dumps({"type": "user", "message": {"content": f"line {i} with a reader packet"}}) for i in range(2000))
 r = call("/commission/transcript", {"commission": "B3-A14", "session_id": "sess-1", "trigger": "auto",

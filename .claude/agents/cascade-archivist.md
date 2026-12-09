@@ -81,14 +81,16 @@ When a record is a rich account holding several discoveries (for example `2026-1
 
 ## PRESERVE
 
-You receive a commission ID (and the participant ID the lead issued you). Nobody needs to brief you: rebuild what you need from the commission.
+You receive a commission ID (and the participant ID the lead issued you). Nobody needs to brief you: rebuild what you need from the commission. What you preserve is mathematics, into the cards where it belongs, never an account of the commission.
 
-1. **Start from the last coverage.** `commission_status` (handoff, returns) shows whether an earlier PRESERVE return exists; its `COVERS:` line says what it took in. Read only what is newer: returns filed after it, the handoff if it changed, and `research_log(commission, since=…)` for records written since. A first pass reads everything once. If nothing is newer, say so and stop: that is a complete return.
-2. **Find what isn't recorded yet.** Compare the handoff and returns with what the commission already registered (`research_log`, `research_search(origin_commission=…)`). Before writing each item, check that it isn't already there (`research_search(decl=…)` for its Lean, `research_record_batch` with `dry_run` for nearby records). That check, not the return's request ID, is what makes a repeated or resumed pass safe.
+In a Phase A or B commission there is no handoff and no lead report. Your sources are the specialists' returns that `commission_status` lists, the commission's own writes (`research_log`) and the Lean and draws they cite. A lead handoff or lead return from before 9 December 2026 is history: don't go looking for it or carry its narrative into a card. Don't write a card that summarizes the commission or addresses a successor; the lead's own list of touched cards is its whole return.
+
+1. **Start from the last coverage.** `commission_status` (returns; outside Phase A and B, also the handoff) shows whether an earlier PRESERVE return exists; its `COVERS:` line says what it took in. Read only what is newer: returns filed after it, the handoff if it changed (outside Phase A and B), and `research_log(commission, since=…)` for records written since. A first pass reads everything once. If nothing is newer, say so and stop: that is a complete return.
+2. **Find what isn't recorded yet.** Compare the returns (and, outside Phase A and B, the handoff) with what the commission already registered (`research_log`, `research_search(origin_commission=…)`). Before writing each item, check that it isn't already there (`research_search(decl=…)` for its Lean, `research_record_batch` with `dry_run` for nearby records). That check, not the return's request ID, is what makes a repeated or resumed pass safe.
 3. **Record at honest grades** (RECORD rules), relate new records outward to what they bear on, and keep provisional mathematics provisional. A stopped session is not a concluded investigation: never settle, never write that a question is answered unless the evidence answers it, and never consolidate or supersede in this mode. A consolidation you notice goes under FOR THE LEAD as a candidate for a later digestion.
 4. **Note exposure, don't assign it.** If the commission changed something others rest on, list the exposed records in the return. Don't create an obligation for each; record one only for a substantive matter.
 5. **Never read compacted transcripts.** They may hold reader packets.
-6. **File** with `report_request_id` `preserve-<commission>-<n>` and end the return with one line: `COVERS: returns <ids>; handoff <commit or "none">; research log through <latest commit>`. Write it only when the pass finished; an interrupted pass files with `compacted=true` and no COVERS line, so the work stays outstanding.
+6. **File** with `report_request_id` `preserve-<commission>-<n>` and end the return with one line: `COVERS: returns <ids>; handoff <commit or "none">; research log through <latest commit>` (Phase A and B: `handoff none`). Write it only when the pass finished; an interrupted pass files with `compacted=true` and no COVERS line, so the work stays outstanding.
 
 ## DIGEST
 

@@ -79,11 +79,11 @@ ok(any(x.startswith(f"rests on {old}, since superseded by {new}") for x in gd["f
    "a dependent shows that what it rests on has since been superseded", gd["flags"])
 
 # --- reviews at the current revision
-call("/commission/open", {"commission": "B1-A99", "text": "# Test commission"})
-crit = call("/commission/participant", {"commission": "B1-A99", "role": "critic"})["participant_id"]
-arch = call("/commission/participant", {"commission": "B1-A99", "role": "archivist"})["participant_id"]
+call("/commission/open", {"commission": "CE-99", "text": "# Test commission"})
+crit = call("/commission/participant", {"commission": "CE-99", "role": "critic"})["participant_id"]
+arch = call("/commission/participant", {"commission": "CE-99", "role": "archivist"})["participant_id"]
 rv = call("/review", {"id": new, "verdict": "narrowed", "scope": "monotone tests only", "text": "Narrowed.",
-                      "commission": "B1-A99", "participant_id": crit})
+                      "commission": "CE-99", "participant_id": crit})
 ok(rv.get("ok"), "a review is filed", rv)
 gn = call("/get", {"id": new, "section": "toc"})
 ok(any(x.startswith("reviews: 1 narrowed (narrowed to: monotone tests only") for x in gn["flags"]),
@@ -123,13 +123,13 @@ ok(call("/search", {"query": D})["count"] == 4, "a new record is visible at once
 
 # --- write log from trailers
 w = call("/create", {"kind": "note", "title": "Archivist close-out note", "claim": "Recorded at close.",
-                     "commission": "B1-A99", "participant_id": arch})
+                     "commission": "CE-99", "participant_id": arch})
 ok(w.get("ok"), "a commissioned write", w)
-call("/commission/return", {"commission": "B1-A99", "participant_id": crit, "report_request_id": "crit-000001",
+call("/commission/return", {"commission": "CE-99", "participant_id": crit, "report_request_id": "crit-000001",
                             "text": "Return."})
-call("/commission/handoff", {"commission": "B1-A99", "participant_id": "lead", "text": "# Handoff v1"})
-call("/commission/handoff", {"commission": "B1-A99", "participant_id": "lead", "text": "# Handoff v2"})
-lg = call("/commission/log", {"commission": "B1-A-99"})
+call("/commission/handoff", {"commission": "CE-99", "participant_id": "lead", "text": "# Handoff v1"})
+call("/commission/handoff", {"commission": "CE-99", "participant_id": "lead", "text": "# Handoff v2"})
+lg = call("/commission/log", {"commission": "CE99"})
 ops = [e["op"] for e in lg["events"]]
 ok(lg["ok"] and "review" in ops and "create" in ops and ops.count("commission_handoff") == 2,
    "the log lists the commission's writes, oldest first", ops)
@@ -138,7 +138,7 @@ ok(lg["participants_without_return"] == [{"participant": arch, "writes": 1}],
    "a participant who wrote but filed no return is named", lg.get("participants_without_return"))
 ok(all(e["commission"] if False else True for e in lg["events"]) and
    not any(e["record"] == late for e in lg["events"]), "informal writes are not attributed to the commission")
-ok(call("/commission/log", {"commission": "B1-A98"})["events"] == [], "another commission's log is empty")
+ok(call("/commission/log", {"commission": "CE-98"})["events"] == [], "another commission's log is empty")
 
 print(f"\n{passed} passed, {failed} failed  ({T})")
 raise SystemExit(1 if failed else 0)

@@ -50,7 +50,6 @@ crit = call("/commission/participant", {"commission": C, "role": "critic"})["par
 call("/create", {"kind": "note", "title": "Lead finding", "claim": "x", "commission": C, "participant_id": "lead"})
 call("/commission/return", {"commission": C, "participant_id": crit, "report_request_id": "crit-000001", "text": "R1"})
 ok(st()["outstanding"] == [], "an open commission never preserved is not outstanding")
-call("/commission/handoff", {"commission": C, "participant_id": "lead", "text": "# Handoff"})
 call("/commission/state", {"commission": C, "state": "stopped", "reason": "lead compacted"})
 ok(st()["outstanding"] == ["stopped and never preserved"], "a stopped commission is outstanding", st())
 ok(C in call("/view", {"name": "preservation"})["markdown"], "it appears in the Preservation outstanding view")
@@ -70,8 +69,7 @@ ok(st()["outstanding"] and st()["interrupted_passes"] == 1, "an interrupted pass
 s0 = call("/commission/status", {"commission": C})
 rets = [r["return_id"] for r in s0["returns"]]
 log = call("/commission/log", {"commission": C})
-hand = m.git("log", "-1", "--format=%H", "--", f"{m.COMS}/{C}/HANDOFF.md").stdout.strip()
-cov = f"COVERS: returns {', '.join(rets)}; handoff {hand[:12]}; research log through {log['events'][-1]['commit'][:12]}"
+cov = f"COVERS: returns {', '.join(rets)}; handoff none; research log through {log['events'][-1]['commit'][:12]}"
 w2 = call("/create", {"kind": "note", "title": "Another preserved", "claim": "z", "commission": C, "participant_id": arch})
 call("/commission/return", {"commission": C, "participant_id": arch, "report_request_id": "preserve-b1a90-2",
                             "text": "Done.\n\n" + cov})
@@ -81,7 +79,27 @@ ok(C not in call("/view", {"name": "preservation"})["markdown"], "and it leaves 
 call("/commission/return", {"commission": C, "participant_id": crit, "report_request_id": "crit-000002", "text": "Late."})
 o = st()["outstanding"]
 ok(len(o) == 1 and o[0].startswith("1 return(s) not covered"), "a later return makes it outstanding again", o)
-call("/commission/handoff", {"commission": C, "participant_id": "lead", "text": "# Handoff v2"})
-ok(any("handoff changed" in x for x in st()["outstanding"]), "a changed handoff too")
+# A lead report or handoff left from before (history) never makes a Phase A commission outstanding.
+d = m._cdir(C)
+(d / "HANDOFF.md").write_text("old narrative\n")
+(d / "returns" / "099-lead-old-lead-return.md").write_text("---\nparticipant_id: lead\nreport_request_id: old-lead-return\n---\n\nold\n")
+m._ccommit(C, "handoff", "history", "test")
+o2 = st()["outstanding"]
+ok(len(o2) == 1 and o2[0].startswith("1 return(s) not covered") and "lead" not in o2[0], "Phase A: old lead narrative is not outstanding", o2)
+
+# Outside Phase A and B the handoff still counts.
+E = "CE-90"
+ste = lambda: call("/commission/status", {"commission": E})["preservation"]  # noqa: E731
+call("/commission/open", {"commission": E, "text": "# Eng"})
+call("/commission/handoff", {"commission": E, "participant_id": "lead", "text": "# Handoff"})
+call("/commission/state", {"commission": E, "state": "stopped", "reason": "lead compacted"})
+ae = call("/commission/participant", {"commission": E, "role": "archivist"})["participant_id"]
+hand = m.git("log", "-1", "--format=%H", "--", f"{m.COMS}/{E}/HANDOFF.md").stdout.strip()
+loge = call("/commission/log", {"commission": E})
+call("/commission/return", {"commission": E, "participant_id": ae, "report_request_id": "preserve-ce90-1",
+                            "text": f"Done.\n\nCOVERS: returns none; handoff {hand[:12]}; research log through {loge['events'][-1]['commit'][:12]}"})
+ok(ste()["outstanding"] == [], "CE: a pass covering the handoff clears it", ste())
+call("/commission/handoff", {"commission": E, "participant_id": "lead", "text": "# Handoff v2"})
+ok(any("handoff changed" in x for x in ste()["outstanding"]), "CE: a changed handoff makes it outstanding", ste())
 print(f"\n{passed} passed, {failed} failed  ({T})")
 raise SystemExit(1 if failed else 0)

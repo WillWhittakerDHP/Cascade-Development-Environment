@@ -2670,9 +2670,14 @@ def withdraw_if_revised(fm, body, before, what):
 
 # ----------------------------------------------------------------------------------------------- commissions
 # A commission's thread in the lab: research/commissions/<ID>/ holds commission.yaml (identity, phase, state,
-# participants), COMMISSION.md (the text), HANDOFF.md (the lead's handoff, updated in place; git keeps every version),
-# returns/<NNN>-<participant>-<request id>.md (filed reports, never edited after filing) and reads.yaml (who read
-# which return, which later commission took it up).
+# participants), COMMISSION.md (the text), HANDOFF.md (the lead's handoff, updated in place; git keeps every version;
+# not for Phase A and B), returns/<NNN>-<participant>-<request id>.md (filed reports, never edited after filing) and
+# reads.yaml (who read which return, which later commission took it up).
+#
+# Phase A and B mathematical commissions keep their mathematics in the current cards (Owner, 9 Dec 2026). Their lead
+# writes no handoff and files no report of its own: a predecessor's narrative steered successors toward its reading
+# before they had met the question. Specialists still file returns (the lead's evidence, held if the lead stopped).
+# Lead handoffs and lead returns filed before this stay in Git history; commission_status no longer presents them.
 COMS = "research/commissions"
 # A001, B001 (from 8 Dec 2026): a phase (A or B) and a three-digit index; no Book. Historical identifiers keep
 # working: B3-A14 (also written B3-A-14: a Book, its phase and an index), CE-01 (engineering; no phase skill), RR-13.
@@ -2681,6 +2686,23 @@ ROLE_RE = re.compile(r"^[a-z][a-z-]{1,30}$")
 PART_RE = re.compile(r"^(?:lead|[a-z][a-z-]{1,30}-\d{1,3})$")
 PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer", "E": None}
 COM_STATES = ("open", "stopped", "closed")
+CARDS_ONLY_PHASES = ("A", "B")         # mathematical commissions: no lead handoff, no lead return
+CARDS_NOTE = ("Phase A and B keep their mathematics in the current cards. Start from the question in the brief: "
+              "research_on for its concepts; research_search(origin_commission=<id>) finds the current cards first "
+              "written under a commission. Specialist returns are listed for the lead to examine and use.")
+NO_LEAD_NARRATIVE = ("Phase A and B commissions keep no lead handoff or lead report: put findings, arguments, "
+                     "qualifications, objections and open questions in the relevant cards (research_record, "
+                     "research_revise, research_relate). At the end the lead may list, in its final message, the "
+                     "cards it created, compressed, revised or touched; nothing else is filed.")
+
+
+def cards_only(c):
+    """A Phase A or B mathematical commission (A001, B001, historical B3-A14): its record is the cards."""
+    return (c or {}).get("phase") in CARDS_ONLY_PHASES
+
+
+def _lead_return(part):
+    return part == "lead"
 
 
 def _cid(b, k="commission"):
@@ -2729,8 +2751,9 @@ def _writable(c, op):
     if c["state"] == "closed":
         raise Bad(f"commission {c['id']} is closed; nothing more can be written to it")
     if c["state"] == "stopped" and op not in ("handoff", "return", "participant:archivist"):
-        raise Bad(f"commission {c['id']} is stopped ({c.get('stopped_reason', '')[:200]}): only the handoff, "
-                  "filed returns and an archivist for preservation may be written; start the continuing commission "
+        what = ("specialists' returns" if cards_only(c) else "the handoff, filed returns")
+        raise Bad(f"commission {c['id']} is stopped ({c.get('stopped_reason', '')[:200]}): only {what} "
+                  "and an archivist for preservation may be written; start the continuing commission "
                   "for anything else")
 
 
@@ -2797,10 +2820,13 @@ def bind(b, op):
         role = participant["role"]
     if c["state"] == "closed":
         raise Bad(f"commission {cid} is closed; nothing more can be written under it")
+    if op == "handoff" and cards_only(c):
+        raise Bad(f"commission {cid} is Phase {c['phase']}: no handoff. " + NO_LEAD_NARRATIVE)
     if c["state"] == "stopped" and part == "lead" and op not in LEAD_AFTER_STOP:
-        raise Bad(f"commission {cid} is stopped ({c.get('stopped_reason', '')[:200]}): its lead may only post the "
-                  "handoff and file returns; running specialists finish and file theirs; anything new belongs to the "
-                  "continuing commission")
+        may = ("file the returns of specialists already running" if cards_only(c)
+               else "post the handoff and file returns")
+        raise Bad(f"commission {cid} is stopped ({c.get('stopped_reason', '')[:200]}): its lead may only {may}; "
+                  "running specialists finish and file theirs; anything new belongs to the continuing commission")
     return {"commission": cid, "participant_id": part, "role": role, "state": c["state"]}
 
 
@@ -2869,7 +2895,10 @@ def handoff_post(b):
     text = _text(b, "text", 100000)
 
     def run():
-        c = _cload(cid); _writable(c, "handoff"); part = _participant(c, b)
+        c = _cload(cid)
+        if cards_only(c):
+            raise Bad(f"commission {cid} is Phase {c['phase']}: no handoff. " + NO_LEAD_NARRATIVE)
+        _writable(c, "handoff"); part = _participant(c, b)
         hdr = f"<!-- handoff for {cid}, posted {now()} by {part} ({who}); earlier versions: git history -->\n"
         atomic(_cdir(cid) / "HANDOFF.md", hdr + text.rstrip() + "\n")
         return {"commission": cid, **_ccommit(cid, "handoff", f"handoff by {part}", who)}
@@ -2897,6 +2926,9 @@ def return_file(b):
 
     def run():
         c = _cload(cid); _writable(c, "return"); part = _participant(c, b)
+        if cards_only(c) and _lead_return(part):
+            raise Bad(f"commission {cid} is Phase {c['phase']}: return_file is for specialists' reports, filed "
+                      "under their issued ids, not a report from the lead. " + NO_LEAD_NARRATIVE)
         for f in _returns(cid):
             if f.name.split("-", 1)[1] == f"{part}-{rq}.md":
                 raise Conflict(f"a return for {part} / {rq} was already filed as {f.stem}; returns are never edited")
@@ -2955,20 +2987,25 @@ def preservation_state(cid):
     return (participant archivist-N, request id preserve-…) ends with a COVERS line naming the returns, the handoff
     commit and the last research-log commit it read. Outstanding: returns not covered (PRESERVE returns excepted),
     a handoff changed since, or commissioned writes after the covered log commit by anyone but a preserving
-    archivist; and a stopped commission never preserved. Derived; nothing is stored."""
+    archivist; and a stopped commission never preserved. Derived; nothing is stored.
+    Phase A and B: preservation is of mathematics into cards, from specialists' returns and the commission's own
+    writes; an earlier lead handoff or lead return is history, so neither counts as outstanding."""
     c = _cload(cid)
+    narrative_free = cards_only(c)
     rets = []
     for f in _returns(cid):
         fm, body = parse(f.read_text(), f.name)
         m = re.match(r"^\d{3}-((?:lead|[a-z][a-z-]{1,30}-\d{1,3}))-(.+)$", f.stem)
         part = fm.get("participant_id") or (m.group(1) if m else None)
         rq = fm.get("report_request_id") or (m.group(2) if m else "")
+        if narrative_free and _lead_return(part):
+            continue
         rets.append({"id": f.stem, "participant": part, "rq": str(rq), "body": body, "filed_at": fm.get("filed_at")})
     preserve = [r for r in rets if (r["participant"] or "").startswith("archivist-") and r["rq"].startswith("preserve-")]
     preservers = {r["participant"] for r in preserve}
     done = [(r, mm) for r in preserve if (mm := COVERS_RE.search(r["body"]))]
     hf = f"{COMS}/{cid}/HANDOFF.md"
-    handoff = git("log", "-1", "--format=%H", "--", hf, check=False).stdout.strip() or None
+    handoff = None if narrative_free else (git("log", "-1", "--format=%H", "--", hf, check=False).stdout.strip() or None)
     out = {"commission": cid, "state": c["state"], "passes": len(done),
            "interrupted_passes": len(preserve) - len(done), "outstanding": []}
     if not done:
@@ -3010,8 +3047,15 @@ def preservation_outstanding():
 
 
 def commission_status(b):
+    """The commission, its brief, its filed returns (unread first) and, for a continuation, its predecessor's.
+    Phase A and B (cards_only): no handoff and no lead returns are presented, its own or a predecessor's; the brief
+    gives the question and the cards hold the mathematics. Other commissions keep the handoff and every return."""
     cid, _ = _cid(b)
     c = _cload(cid)
+    return _status(cid, c, b.get("include_text") is True, narrative_free=cards_only(c))
+
+
+def _status(cid, c, include_text, narrative_free):
     reads = _reads(cid)
     rets = []
     for f in _returns(cid):
@@ -3023,32 +3067,40 @@ def commission_status(b):
             fm = dict(fm, participant_id=m.group(1) if m else None, report_request_id=m.group(2) if m else None,
                       filed_at=when, filed_by=(by or "").replace(" via CascadeResearch", "") or None,
                       metadata="recovered from the return id and the git history")
+        if narrative_free and _lead_return(fm.get("participant_id")):
+            continue                          # a lead's own report: history, not something a successor is handed
         e = reads.get(f.stem, {})
         rets.append({"return_id": f.stem, "participant_id": fm.get("participant_id"), "filed_at": fm.get("filed_at"),
                      "report_request_id": fm.get("report_request_id"), "compacted": fm.get("compacted", False),
                      "read_by": e.get("read_by", []), "taken_up_by": e.get("taken_up_by"),
                      "unread": not e.get("read_by"), **({"metadata": fm["metadata"]} if fm.get("metadata") else {}),
-                     **({"text": body} if b.get("include_text") else {"chars": len(body)})})
+                     **({"text": body} if include_text else {"chars": len(body)})})
     rets.sort(key=lambda r: (not r["unread"], r["return_id"]))
     h = _cdir(cid) / "HANDOFF.md"
     br = _cdir(cid) / "COMMISSION.md"
     out = {"commission": c, "brief": br.read_text() if br.exists() else None,
-           "handoff": h.read_text() if h.exists() else None,
+           **({} if narrative_free else {"handoff": h.read_text() if h.exists() else None}),
            "returns": rets, "unread": sum(r["unread"] for r in rets),
            "continued_by": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml")
                                   if (yaml.safe_load(x.read_text()) or {}).get("continues") == cid)}
-    if b.get("include_text") is not True:
+    if narrative_free:
+        out["cards"] = CARDS_NOTE
+    if not include_text:
         out["note"] = "returns are listed without their text; pass include_text=true to read them"
     try:
         out["preservation"] = {k: v for k, v in preservation_state(cid).items() if k != "commission"}
     except Exception:  # noqa: BLE001 — a derived summary never fails the status
         pass
     if c.get("continues"):
-        prev = commission_status({"commission": c["continues"], "include_text": b.get("include_text")})
+        pc = _cload(c["continues"])
+        prev = _status(c["continues"], pc, include_text, narrative_free=narrative_free or cards_only(pc))
         out["predecessor"] = {"commission": c["continues"],
                               "note": "background from the commission this continues; its brief was addressed to its "
-                                      "own lead, not to you",
-                              "brief": prev["brief"], "handoff": prev["handoff"],
+                                      "own lead, not to you"
+                                      + ("; any instruction there to write a handoff or report no longer applies"
+                                         if narrative_free else ""),
+                              "brief": prev["brief"],
+                              **({} if narrative_free else {"handoff": prev.get("handoff")}),
                               "unread_returns": [r for r in prev["returns"] if not r["taken_up_by"]]}
     return out
 

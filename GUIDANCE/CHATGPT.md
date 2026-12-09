@@ -26,15 +26,15 @@ Use the other clauses for choices Will has made. Use the wording given here:
 
 - *Scope:* "Work on [subject]. Starting points: [record ids]." Name the records explicitly.
 - *Archivist first:* "Before relying on the starting records, dispatch the archivist in DIGEST mode on them and wait for its return. Within that scope it acts, including deletion and removal of historical metadata."
-- *Continues:* "This continues [commission]." Register with `continues` so its handoff and unread returns appear.
+- *Continues:* "This continues [commission]." Register with `continues` so its brief and its specialists' unread returns appear. The mathematics it reached is in the cards; name the ones to start from under *Scope*.
 - *Constraint:* only a real practical limit, stated plainly ("No token ceiling" is the default and needn't be said; "Token ceiling: 1.2M" when Will sets one).
 - *Comparison foundation:* only when it isn't the active release.
 
-Everything else (draws through the case bank, specialists, independent review, compaction, recording and deletion) is already standing, so a commission doesn't repeat it.
+Everything else (draws through the case bank, specialists, independent review, compaction, recording and deletion) is already standing, so a commission doesn't repeat it. Don't ask the lead for a handoff, a report or a summary of what it did: in Phase A and B the mathematics goes into the cards, and the lead's return is at most a list of the cards it touched ([where the work lives](README.md#where-a-phase-a-or-b-commissions-work-lives)).
 
 **Commission identity.** A commission number is the phase letter and a three-digit index: `A001`, `A002`, … for Phase A and `B001`, `B002`, … for Phase B. `commission_status("list")` lists every registered commission and gives the next free number in each phase (`next_A`, `next_B`); registration refuses a number already used. Historical numbers (`B3-A14`, `RR-13`, `CE-01`) keep their identity and are never reused or renamed. Revisions and resumptions keep their number. A separately issued continuation receives a new number and names its predecessor.
 
-**Issuing.** Once Will authorizes it, register the commission with `commission_open(commission, title, text)`, where the text is the whole commission. The registration is the one authoritative copy: `commission_status` returns the brief with the commission's handoff and returns, so an investigator in a fresh session recovers both what was asked and what was done. If the research server is unavailable, don't issue a numbered commission.
+**Issuing.** Once Will authorizes it, register the commission with `commission_open(commission, title, text)`, where the text is the whole commission. The registration is the one authoritative copy: `commission_status` returns the brief with the specialists' returns, so an investigator in a fresh session recovers what was asked; what was found is in the cards. If the research server is unavailable, don't issue a numbered commission.
 
 **Launch prompt.** Give Will this, with the number filled in and nothing else added:
 
@@ -44,8 +44,8 @@ Everything else (draws through the case bank, specialists, independent review, c
 
 Will opens it in a new Claude session with this repository (`main`) and Cascade Lab connected, as B001 and the Book I recovery were run.
 
-## Reading a return together
+## Reading the work together
 
-Lead with what the mathematics now lets us understand: how the ideas developed, what was proved or learned, what remains supplied or open, where rivals differ and which questions have become more interesting. Relate the result to Will's full question. Technical verification supports that explanation at its actual scope. A checked theorem establishes its statement under its hypotheses. Treat the larger research question as settled only when independent case-family draws and substantive independent review support the conclusion at its stated scope ([conclusions and resolution](README.md#conclusions-and-resolution); grades in the [record format](../CascadeServer/research/FORMAT.md)). Pending examination needn't stop the next question.
+A Phase A or B commission leaves its mathematics in the cards, and its lead's last message lists at most the cards it touched. Read those cards with Will (`research_get`, `research_on`, `research_changes` for how an area moved); specialists' reports are in `commission_status` when the evidence behind a card matters. Lead with what the mathematics now lets us understand: how the ideas developed, what was proved or learned, what remains supplied or open, where rivals differ and which questions have become more interesting. Relate the result to Will's full question. Technical verification supports that explanation at its actual scope. A checked theorem establishes its statement under its hypotheses. Treat the larger research question as settled only when independent case-family draws and substantive independent review support the conclusion at its stated scope ([conclusions and resolution](README.md#conclusions-and-resolution); grades in the [record format](../CascadeServer/research/FORMAT.md)). Pending examination needn't stop the next question.
 
 Keep administration proportionate and leave researchers room to choose methods, disagree, explore substantial alternatives and be provisionally wrong. Adoption into a release is a separate operational decision.

@@ -1,5 +1,7 @@
 # Commissions, handoffs and held returns in the lab: design
 
+> **Amendment, 9 December 2026 (Owner).** Phase A and B mathematical commissions keep no lead handoff and file no lead report: their mathematics lives in the current cards. The server refuses `handoff_post` for them and `return_file` from participant `lead`; `commission_status` no longer presents a handoff or lead return (its own or a predecessor's); the compaction notice drops the handoff step and keeps the one preserving archivist; a stopped lead's final message may list the cards it touched. Specialists' returns, held returns and preservation are unchanged. Engineering (`CE-`) and recovery (`RR-`) commissions keep the design below unchanged. Where this design says "handoff" for Phase A or B, read it as superseded.
+
 **Status:** the Owner approved this design on 4 December 2026, with the decisions below. Building is in progress; each step is a PR for the Owner (the author doesn't merge).
 **Answers:** the engineering commission "compaction as a stop condition, and returns held in the lab", and the identity question from the design-pressure notes (S-1, L-5, W-1).
 

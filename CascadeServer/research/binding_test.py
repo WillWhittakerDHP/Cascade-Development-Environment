@@ -155,11 +155,14 @@ for op in ("bank_draw", "file_write", "workspace_publish", "library_register", "
     ok(chk(op, commission="B3-A14", participant_id="critic-1")["ok"], f"stopped: a running specialist's {op} passes")
 ok(rec("Critic after stop", commission="B3-A14", participant_id="critic-1")["ok"],
    "stopped: a running specialist still records")
-ok(call("/commission/handoff", {"commission": "B3-A14", "participant_id": "lead", "text": "# H"})["ok"],
-   "stopped: the lead still posts the handoff")
-ok(call("/commission/return", {"commission": "B3-A14", "participant_id": "lead", "report_request_id": "lead-transcript-1",
-                               "text": "lead's return"})["ok"], "stopped: the lead still files a return")
-ok(chk("handoff", commission="B3-A14", participant_id="lead")["ok"], "the check agrees: handoff allowed after stop")
+ok(not call("/commission/handoff", {"commission": "B3-A14", "participant_id": "lead", "text": "# H"})["ok"],
+   "stopped Phase A: no lead handoff (the mathematics is in the cards)")
+ok(not call("/commission/return", {"commission": "B3-A14", "participant_id": "lead", "report_request_id": "lead-transcript-1",
+                                   "text": "lead's return"})["ok"], "stopped Phase A: no lead report")
+ok(call("/commission/return", {"commission": "B3-A14", "participant_id": "critic-1", "report_request_id": "crit1-after-stop",
+                               "text": "critic's return, filed by the lead"})["ok"], "stopped: the lead files a running specialist's return")
+ok(not chk("handoff", commission="B3-A14", participant_id="lead")["ok"], "the check agrees: no handoff in Phase A")
+ok(chk("return", commission="B3-A14", participant_id="lead")["ok"], "the check allows return filing after stop")
 ok(not call("/commission/participant", {"commission": "B3-A14", "role": "critic"})["ok"],
    "stopped: no new participant is issued")
 
