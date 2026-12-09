@@ -445,8 +445,10 @@ async def op_bank_find(topic: str | None = None, commission: str | None = None, 
     return res
 
 
-async def op_bank_catalogue():
-    return await bank_call("/catalogue", {})
+async def op_bank_catalogue(document: str | None = None, start_line: int = 1):
+    if document is None:
+        return await bank_call("/catalogue", {})
+    return await bank_call("/catalogue", {"document": document, "start_line": start_line})
 
 
 async def op_bank_survey(action: str, survey: str, casebook: str | None = None, commission: str | None = None,
@@ -755,13 +757,17 @@ async def bank_status() -> dict:
 
 
 @mcp.tool(annotations=RO)
-async def bank_catalogue() -> dict:
+async def bank_catalogue(document: str | None = None, start_line: int = 1) -> dict:
     """What the case bank holds: its casebooks (collections such as measurement and inquiry), each with a
     description of the situations it contains and why they are worth thinking with, its size and its spread across
     domains and scale; and the whole bank alongside. Reading the catalogue records nothing and spends nothing.
     From a casebook you can read a few cases at random (bank_find with `casebook` and no topic), search it
-    (bank_find with a topic), or draw independent families from it to examine a claim (bank_draw with `casebook`)."""
-    return await op_bank_catalogue()
+    (bank_find with a topic), or draw independent families from it to examine a claim (bank_draw with `casebook`).
+    `population_documents` lists the original Gen 9 population's own documentation (its guide and freeze notes
+    among them); `document=PATH` returns one, with the companion archive's digest and the member's SHA-256, from
+    `start_line` (long ones page by `next_start_line`). They are historical: how that population was made, not
+    current guidance (for authoring now, call bank_add with no arguments)."""
+    return await op_bank_catalogue(document, start_line)
 
 
 @mcp.tool()

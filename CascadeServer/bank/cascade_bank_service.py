@@ -13,7 +13,7 @@ Requests are serialized (one ledger writer), and CascadeLab's own .ledger.lock s
 
 Endpoints (JSON over HTTP/1.1 on the socket): GET /status; POST /draw, /add, /open, /note, /flag, /retire, /close,
 /exposure, /brief, /checkpoint, and (CascadeLab 1.2.0) /seal, /answers, /unseal, /amend, /find, and (1.13.0)
-/catalogue, /casebook. The living-bank operations are CascadeLab's (cascadelab/bank/living.py, sealed.py, shelf.py,
+/catalogue (1.14.1: also the original population's documents), /casebook. The living-bank operations are CascadeLab's (cascadelab/bank/living.py, sealed.py, shelf.py,
 casebooks.py).
 
 Refusals name the field and the rule it broke ("commission: required, …").
@@ -337,7 +337,17 @@ def survey(body):
 def catalogue(body):
     if CB is None:
         raise Bad("catalogue: this bank runs a CascadeLab without casebooks (needs 1.13.0)")
-    return CB.catalogue(WD)
+    doc = body.get("document")
+    if doc is None:
+        return CB.catalogue(WD)
+    if not hasattr(CB, "document"):
+        raise Bad("document: this bank runs a CascadeLab without the population's documents (needs 1.14.1)")
+    if not isinstance(doc, str) or not doc or len(doc) > 300:
+        raise Bad("document: a member path from bank_catalogue's population_documents")
+    start = body.get("start_line", 1)
+    if isinstance(start, bool) or not isinstance(start, int) or start < 1:
+        raise Bad("start_line: a line number from 1")
+    return CB.document(WD, doc, start)
 
 
 def casebook(body):

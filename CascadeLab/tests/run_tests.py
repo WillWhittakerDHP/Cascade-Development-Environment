@@ -346,6 +346,20 @@ class LivingBank(unittest.TestCase):
         d = self.L.draw(self.wd, "lb-draw-0001", 3, "t", "T", "test")
         self.assertNotIn(fam, d["provenance"]["families"])
 
+    def test_reopening_an_unchanged_case_keeps_the_stored_view(self):
+        # 1.14.1: the shown file is content-named and read-only; a second opening rewrote it (PermissionError for
+        # the service account; root, which ignores the mode, hid the defect in these tests)
+        self.L.open_case(self.wd, "SYN-3", "t", "regression", "T")
+        opens = lambda: [e for e in bank._ledger(self.wd)["events"] if e["event"] == "open_case"]
+        f = self.wd / opens()[0]["shown_file"]
+        before = (f.stat().st_mtime_ns, f.stat().st_ino, f.stat().st_mode)
+        time.sleep(0.01)
+        r = self.L.open_case(self.wd, "SYN-3", "u", "rereading", "T")
+        self.assertEqual(len(opens()), 2)
+        self.assertEqual(opens()[1]["shown_file"], opens()[0]["shown_file"])
+        self.assertEqual((f.stat().st_mtime_ns, f.stat().st_ino, f.stat().st_mode), before)
+        self.assertEqual(json.loads(f.read_text())["original"], r["case"]["original"])
+
     def test_retire_flag_note_exposure(self):
         a = self.L.add(self.wd, {"original": "To retire."}, "t")
         c = self.L.add(self.wd, {"original": "Its correction.", "corrects": a["id"]}, "t")
@@ -913,6 +927,40 @@ class Casebooks(unittest.TestCase):
         self.assertTrue(again["completed_earlier_attempt"])
         s = bank.state(bank._ledger(self.wd))
         self.assertEqual(s["authored"][again["family"]][0]["developed_for"], "a claim")   # origin recorded
+
+    def test_population_documents_are_readable_and_historical(self):     # 1.14.1
+        import os
+        orig = self.wd / "original"
+        os.chmod(orig, 0o755)
+        (orig / "docs").mkdir()
+        (orig / "docs" / "POPULATION_GUIDE.md").write_text("# Guide\n" + "line\n" * 20000)
+        (orig / "FREEZE_NOTES.txt").write_text("frozen 18 Nov\n")
+        (orig / "blob.bin").write_bytes(b"\xff\xfe\x00")
+        (orig / "link.md").symlink_to(orig / "FREEZE_NOTES.txt")
+        c = self.CB.catalogue(self.wd)["population_documents"]
+        self.assertEqual(c["status"], "historical")
+        self.assertIn("docs/POPULATION_GUIDE.md", c["members"])
+        self.assertNotIn("cases/collection.json", c["members"])         # the population is read through find
+        self.assertNotIn("link.md", c["members"])                       # symlinks are not followed
+        d = self.CB.documents(self.wd)
+        self.assertEqual(d["source"]["archive_sha256"], bank._ledger(self.wd)["archive_sha256"])
+        self.assertIn("not current operating guidance", d["note"])
+        row = {r["path"]: r for r in d["members"]}
+        self.assertFalse(row["blob.bin"]["text"])
+        r = self.CB.document(self.wd, "FREEZE_NOTES.txt")
+        self.assertEqual((r["text"], r["next_start_line"]), ("frozen 18 Nov\n", None))
+        self.assertEqual(r["sha256"], row["FREEZE_NOTES.txt"]["sha256"])
+        g = self.CB.document(self.wd, "docs/POPULATION_GUIDE.md")
+        self.assertLessEqual(len(g["text"]), self.CB.DOC_CHARS)
+        g2 = self.CB.document(self.wd, "docs/POPULATION_GUIDE.md", g["next_start_line"])
+        self.assertEqual(g2["from_line"], g["to_line"] + 1)
+        (orig / "wide.txt").write_text("x" * (self.CB.DOC_CHARS + 5) + "\nend\n")
+        w = self.CB.document(self.wd, "wide.txt")
+        self.assertEqual((len(w["text"]), w["truncated_line"], w["next_start_line"]), (self.CB.DOC_CHARS, 1, 2))
+        for bad in ("cases/collection.json", "../LEDGER.json", "link.md", "blob.bin", "nope.md"):
+            with self.assertRaises(SystemExit):
+                self.CB.document(self.wd, bad)
+        self.assertEqual(self.events("find") + self.events("open_case"), [])  # reading them records nothing
 
     def test_casebooks_survive_export_and_restore(self):
         from cascadelab.bank import portable, surveys as SV

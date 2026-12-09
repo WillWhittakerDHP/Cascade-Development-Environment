@@ -38,6 +38,8 @@ cascade-lab bank draw --families 4 --casebook ID …          # independent fami
 MCP: bank_casebook(action=define|assign|unassign, …)        # shape a casebook; bank_add(casebooks=…) places a new case
 ```
 
+**The original population's documentation** (CascadeLab 1.14.1). The frozen companion's own documents, among them the population guide and the freeze notes, are read through `bank_catalogue`: its `population_documents` lists them, and `bank_catalogue(document=PATH)` returns one with the companion archive's digest and the member's SHA-256. They are history: how the Gen 9 population was written, labelled, frozen and sampled. Current authoring guidance is `bank_add`'s brief and this file.
+
 A draw that names a casebook is made by `cascadelab/bank/casebook_sampler.py`, the original sampler plus a recorded population (pinned digest; algorithm ids `sha256-family-matching-v5-casebook-…`). The batch's rule carries the exact family list, and every casebook change is a `casebook` ledger event with an immutable definition snapshot (`casebooks/def-*.json`, carried in exports), so any draw's population can be reconstructed. Draws that name no casebook still go through the original sampler unchanged. Casebooks are curated on the authoritative bank; a branch's casebook changes do not change the definitions in force on main.
 
 Authoring records its origin. A case written while developing a claim names it (`developed_for`, `claim_record`): its family is excluded from draws that name that claim record and from draws by its author within the authoring commission, and every draw that includes a bank-authored case lists its origin, so claim-relative independence can be judged from the record rather than assumed from operational eligibility.

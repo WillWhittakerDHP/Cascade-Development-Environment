@@ -131,6 +131,23 @@ class Casebooks(unittest.TestCase):
     def tearDown(self):
         self.td.cleanup()
 
+    def test_population_documents(self):                     # 1.14.1
+        import os
+        S = self.S
+        orig = S.WD / "original"
+        os.chmod(orig, 0o755)
+        (orig / "GUIDE.md").write_text("a\nb\n")
+        c = S.catalogue({})
+        self.assertIn("GUIDE.md", c["population_documents"]["members"])
+        d = S.catalogue({"document": "GUIDE.md", "start_line": 2})
+        self.assertEqual((d["text"], d["status"]), ("b\n", "historical"))
+        for bad in ({"document": ""}, {"document": "GUIDE.md", "start_line": 0},
+                    {"document": "GUIDE.md", "start_line": True}):
+            with self.assertRaises(S.Bad):
+                S.catalogue(bad)
+        with self.assertRaises(SystemExit):
+            S.catalogue({"document": "cases/collection.json"})
+
     def test_catalogue_reading_and_draw(self):
         S = self.S
         c = S.catalogue({})

@@ -1,5 +1,21 @@
 # CascadeLab changes
 
+## 1.14.1 — The original population's documentation, readable through the bank (2026-12-09)
+
+- `casebooks.documents(wd)` lists every member the frozen companion extracted into `WD/original/` other than the
+  population itself (`cases/collection.json`, read through `find`), with size, SHA-256 and whether it is text;
+  `casebooks.document(wd, path, start_line)` returns one member's text in pages of whole lines (40,000 characters).
+  Both report the source identity (archive name, the ledger's archive digest and CascadeLab's pin) and say plainly
+  that the material is historical: how the Gen 9 population was written and frozen, not current guidance.
+  `catalogue()` lists the member paths under `population_documents`. Symlinks and anything outside `original/` are
+  ignored; reading records nothing.
+- **Fix: a case could be opened only once.** `open_case` stores exactly what it showed under a content-named, read-only
+  file (`opened/case-<id>-<sha12>.json`). A second opening of an unchanged case rewrote that file, which the service
+  account cannot do, so every repeat opening (by anyone, in any commission) failed with `500 internal error:
+  PermissionError`. Found live in CE-06 on `CP11-PB-001` and `CP11-PB-001-c1`. The stored copy is now kept when it
+  already exists (and its bytes are checked to match), as surveys and casebook snapshots already did. The tests run
+  as root, which ignores the file mode; the new test checks that the stored file is not rewritten.
+
 ## 1.14.0 — SQL experiments (2026-12-09; CE-12, Owner-approved scope with corrections)
 
 - **`cascadelab sql`** (`cascadelab/sql/`): experiments (`CASCADELAB-SQL-1`) that build several database realizations of
