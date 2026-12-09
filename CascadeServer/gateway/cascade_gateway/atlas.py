@@ -11,13 +11,13 @@ Two things, kept apart so each can change without the other:
              (ROOT/atlas/editions/<commit>.json, never rewritten). The page fetches it; nothing in the page is data,
              so a refresh of the data never touches a visual edit.
 
-Readers: the lessons site's invite cookie, with the invite's `atlas` scope (lesson_invite action=grant).
+Readers: anyone (the site is open, Owner 9 Dec 2026). Laying out a new edition is limited per address (BUILDS).
 URLs: /atlas/ (latest), /atlas/e/<commit>/ (an edition, for permalinks), /atlas/preview/<ws>/ (a draft);
 #card=<id> selects a card, &view=neighbourhood|map, &relates=0 hides relates.
 """
 from __future__ import annotations
 
-import asyncio, hashlib, html, json, os, re, subprocess, time
+import asyncio, collections, html, json, os, re, subprocess, time
 from pathlib import Path
 
 from starlette.requests import Request
@@ -32,10 +32,8 @@ README = "Atlas/README.md"
 SOURCE_URL = os.environ.get("CASCADE_ATLAS_SOURCE_URL", C.REPO_URL)
 SOURCE_GIT = C.STATE / "atlas" / "source.git"
 REFETCH = 60                                    # seconds between looks at the branch
-SCOPE = "atlas"
 HEX = re.compile(r"[0-9a-f]{7,40}")
 _src = {"at": 0.0, "commit": None, "lock": None}
-_seen: dict[str, tuple[float, list]] = {}       # token hash -> (when, scopes), 30 s
 _building: dict[str, asyncio.Task] = {}
 
 
@@ -105,33 +103,31 @@ def _inject(page: str, config: dict):
 
 # ------------------------------------------------------------------------------------------- access
 
-async def _allowed(r: Request):
-    if not LS._ours(r):
-        return Response(status_code=404)
-    t = LS._token(r)
-    if not t:
-        return HTMLResponse(LS.DENIED, 401, headers={"Cache-Control": "no-store"})
-    k = hashlib.sha256(t.encode()).hexdigest()
-    hit = _seen.get(k)
-    if not hit or time.monotonic() - hit[0] > 30:
-        try:
-            code, res = await LS.request("POST", "/reader/check", {"token": t})
-        except C.GatewayError:
-            return HTMLResponse(LS.DENIED.replace("open by invitation", "unavailable for a moment"), 503)
-        if code != 200:
-            return HTMLResponse(LS.DENIED, 401, headers={"Cache-Control": "no-store"})
-        hit = _seen[k] = (time.monotonic(), res.get("scopes") or [])
-    if SCOPE not in hit[1]:
-        return HTMLResponse(LS.DENIED.replace(
-            "These lessons are open by invitation. If you have an invitation link, open it in this browser.",
-            "The card atlas is open to invitations that include it. Yours doesn’t yet: ask Will."), 403,
-            headers={"Cache-Control": "no-store"})
-    return None
+# The atlas is open (Owner, 9 Dec 2026): anyone on the lessons host reads it. What is limited is cost: laying out an
+# edition that doesn't exist yet takes seconds of the research service, so one address may start BUILDS an hour.
+BUILDS = 12
+_builds: dict[str, "collections.deque"] = {}
+
+
+def _ours(r: Request):
+    return None if LS._ours(r) else Response(status_code=404)
+
+
+async def _new_build_allowed(r: Request, at):
+    """True when the edition at `at` (None: the head) exists, or this address may start one more build."""
+    try:
+        eds = await _json("/atlas/editions", {})
+    except C.GatewayError:
+        return True
+    want = (eds["head"] if at is None else at).lower()
+    if any(e["commit"].startswith(want) for e in eds["editions"]):
+        return True
+    return not LS._limited(_builds, r.client.host if r.client else "?", BUILDS)
 
 
 def gated(fn):
     async def h(r: Request):
-        denied = await _allowed(r)
+        denied = _ours(r)
         if denied is not None:
             return denied
         try:
@@ -198,6 +194,9 @@ async def data_latest(r: Request):
     the head being built (?wait=1 waits for it instead)."""
     eds = await _json("/atlas/editions", {})
     head, built = eds["head"], eds["editions"]
+    if (r.query_params.get("wait") or not built) and not any(e["commit"] == head for e in built) \
+            and not await _new_build_allowed(r, None):
+        return JSONResponse({"ok": False, "error": "too many new editions requested from here; try again later"}, 429)
     if r.query_params.get("wait") or not built or any(e["commit"] == head for e in built):
         c, p = await _edition(None)
         return _data_response(c, p, {"X-Atlas-Head": head})
@@ -211,6 +210,9 @@ async def data_at(r: Request):
     at = r.path_params["commit"].lower()
     if not HEX.fullmatch(at):
         raise C.GatewayError("an edition is named by its memory commit (7-40 hex digits)")
+    if not await _new_build_allowed(r, at):
+        return JSONResponse({"ok": False, "error": "too many new editions requested from here; try again later "
+                                                    "(editions already laid out open at once)"}, 429)
     c, p = await _edition(at)
     if len(at) < 40:            # a short name may grow ambiguous: don't let a cache keep it forever
         return _data_response(c, p, {"X-Atlas-Resolved": c})
@@ -357,8 +359,7 @@ async def info():
         pass
     return {"url": public_url(), "edition_permalink": public_url("e/<memory commit>/#card=<card id>"),
             "preview": public_url("preview/<workspace>/"), "source": source_info(commit),
-            "access": "a lessons invite with the atlas scope (the Owner grants it with lesson_invite "
-                      "action=grant scope=atlas)"}
+            "access": "open: anyone can read it"}
 
 
 def register(mcp, me, RO):

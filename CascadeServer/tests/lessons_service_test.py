@@ -82,6 +82,17 @@ try:
     _, s2 = call("/invite/create", {"label": "x2", "scopes": ["atlas"], "_caller": OWNER})
     _, lst = call("/invite/list", {"_caller": OWNER})
     check([x["scopes"] for x in lst["invites"] if x["id"] == s2["id"]] == [["atlas"]], "created with a scope; listed")
+    # visitors: the open site's anonymous readers, kept apart from invitations
+    _, v = call("/reader/visitor", {})
+    check(v["invite"].startswith("V-") and call("/reader/check", {"token": v["token"]})[0] == 200, "a visitor is a reader", v)
+    check(call("/reader/answer", {"token": v["token"], "lesson": "books-i-ii", "version": "v1", "station": "s9",
+                                  "answer": "got"})[0] == 200, "a visitor can answer")
+    _, lst = call("/invite/list", {"_caller": OWNER})
+    check(not any(x["id"].startswith("V-") for x in lst["invites"]) and lst["visitors"]["count"] == 1,
+          "the invite list keeps visitors apart", lst["visitors"])
+    _, nxt = call("/invite/create", {"label": "after a visitor", "_caller": OWNER})
+    check(nxt["id"].startswith("R-") and int(nxt["id"][2:]) == len(lst["invites"]) + 1, "invite numbering ignores visitors", nxt)
+    check(call("/status", method="GET")[1]["visitors"] == 1, "status counts visitors")
 finally:
     svc.terminate()
 print(f"{P} passed, {F} failed"); sys.exit(1 if F else 0)

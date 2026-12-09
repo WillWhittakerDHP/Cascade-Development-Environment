@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Lessons: the invited-reader service (cascade-lessons) and the static lesson site at $CASCADE_LESSONS_HOSTNAME.
+# Lessons: the readers' service (cascade-lessons) and the static lesson site at $CASCADE_LESSONS_HOSTNAME.
 # A build goes live only if Lessons/check.py passes it against the active release (declarations, sections, a
 # headless run of every station).
-# Every lesson file is behind Caddy's forward_auth to the gateway's /_lesson/check, which asks cascade-lessons whether
-# the reader's invite cookie is valid; only /enter (which takes the invite) and /_lesson/ are reachable without one.
+# The site is open (Owner, 9 Dec 2026): lessons, /slides/, /books/ and the atlas need no invitation. Invitations
+# remain only as names: a reader who opens one has their "Did this land?" answers carry it; anyone else answers as an
+# anonymous visitor.
 # cascade-backup covers the readers' store; the site is rebuilt from Git.
 . "$(dirname "$0")/lib.sh"; need_root
 
@@ -73,24 +74,17 @@ if [ -n "$CASCADE_LESSONS_HOSTNAME" ]; then
   caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null || die "Caddy rejects $F"
   systemctl reload caddy || systemctl restart caddy
   U="https://$CASCADE_LESSONS_HOSTNAME"; RS=(--resolve "$CASCADE_LESSONS_HOSTNAME:443:127.0.0.1")
-  gate=; enter=
+  # The site is open (Owner, 9 Dec 2026): every section answers without an invitation.
+  codes=
   for i in 1 2 3 4 5 6; do
-    gate=$(curl -s -o /dev/null -w '%{http_code}' "${RS[@]}" "$U/" || true)
-    enter=$(curl -s -o /dev/null -w '%{http_code}' "${RS[@]}" "$U/enter" || true)
-    [ "$gate" = 401 ] && [ "$enter" = 200 ] && break; sleep 5
+    codes=$(for p in / /slides/ /books/ /atlas/ /enter; do printf '%s=%s ' "$p" \
+      "$(curl -s -o /dev/null -w '%{http_code}' "${RS[@]}" "$U$p" || true)"; done)
+    [ "$codes" = "/=200 /slides/=200 /books/=200 /atlas/=200 /enter=200 " ] && break; sleep 5
   done
-  atlas=$(curl -s -o /dev/null -w '%{http_code}' "${RS[@]}" "$U/atlas/" || true)
-  if [ "$atlas" = 200 ]; then
-    rm -f "$F"; systemctl reload caddy
-    die "$U/atlas/ answered 200 without an invitation: site withdrawn, the atlas gate is not working"
-  fi
-  if [ "$gate" = 401 ] && [ "$enter" = 200 ]; then
-    log "serving $U/ at ${commit:0:7}: lessons need an invitation (no cookie: 401), /enter open; /atlas/ without one: $atlas"
-  elif [ "$gate" = 200 ]; then
-    rm -f "$F"; systemctl reload caddy
-    die "$U/ answered 200 without an invitation: site withdrawn, the gate is not working"
+  if [ "$codes" = "/=200 /slides/=200 /books/=200 /atlas/=200 /enter=200 " ]; then
+    log "serving $U/ at ${commit:0:7}, open: $codes"
   else
-    log "WARNING: $U/ not answering as expected yet (/ → $gate, /enter → $enter; certificate? DNS?)"
+    log "WARNING: $U not answering as expected yet ($codes; certificate? DNS? the atlas branch?)"
   fi
 else
   rm -f "$F"; systemctl reload caddy 2>/dev/null || true
