@@ -2,6 +2,9 @@
 
 Teaching pages for Cascade, served at `https://cascadelab.dev` to invited readers. A lesson is a teaching page, not a research record.
 
+The existing interactive slide deck opens at `/slides/` and `/` with the same station links and reader feedback.
+The `/books/` page currently says “Coming soon.” Its source is `Lessons/books.html`.
+
 ## Readers
 
 Readers come by invite: no accounts, no passwords. Each reader gets a link, `https://cascadelab.dev/WORD`, where the word is one the Owner chooses (`teacher`, `ken`) or, when none is given, a long random one. A visitor without an invitation gets a short "open by invitation" page and nothing else. If the address carries a word, that page posts it once to `/_lesson/enter`; a valid word sets an HttpOnly cookie for 180 days and returns the reader to `/`. Each client address gets 10 wrong words an hour, then has to wait. Revoking an invite closes the lesson to that reader on their next page load. Links of the earlier form, `/enter#TOKEN`, still work.
