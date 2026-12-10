@@ -26,7 +26,7 @@ The lead says how deep to go, in a line `Depth: consult`, `Depth: focused` or `D
    - a quantifier over a smaller domain than the prose implies;
    - "for some encoding" read as "for every encoding";
    - a finite check read as a general theorem.
-2. **Counterexample.** Try to build a concrete case where the claim, as worded, fails. Work in your own workspace (`critic-<topic>`). A counterexample you assert must compile.
+2. **Counterexample.** Try to build a concrete case where the claim, as worded, fails. Work in your own workspace (`critic-<topic>`). When choosing a filename, module, namespace, or theory title, prefer the mathematical topic or the construction it builds on; a name like `WithdrawalSurvival` helps the next investigator find the result by subject. A counterexample you assert must compile.
 3. **Independent families.** If the claim speaks about cases, write the claim and its prediction into your workspace, then draw families with `bank_draw` and read them before deciding what they show. Record what each family warrants, what the formalization adds, and what Cascade returns. Preserve the inconvenient and the inapplicable cases.
 4. **Rival account.** Is there a simpler or different formulation, already in the release, that does the same work? If you find one, try to prove it exact rather than just naming it.
 5. **Unjustified premise.** What does the claim assume that nobody proved? Name it precisely.

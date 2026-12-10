@@ -676,7 +676,11 @@ def provenance(r, rid=None):
     return origin, sorted(set(origin) | set(source_commissions(r["body"])))
 
 
-def summary(rid, r, active, inbound=None, recs=None):
+def summary(rid, r, active, inbound=None, recs=None, commissions=False):
+    """A card as listings show it. Commission associations (origin_commissions, source_commissions) are shown only
+    when the caller asks about commissions (commissions=True: a commission search, or history); an ordinary lookup
+    shows the mathematics without a commission badge (CE-10). research_get(section="sources"), research_log and
+    the structural views keep them."""
     fm = r["fm"]
     s = {"id": rid, "name": card_name(rid, r["body"]), "title": title_of(r["body"]), "kind": fm.get("kind"), "grade": fm.get("grade"),
          "state": fm.get("state"), "version": fm.get("version"), "version_flag": flag(fm, active),
@@ -685,11 +689,12 @@ def summary(rid, r, active, inbound=None, recs=None):
         s["checked_against"] = fm["checked_against"]
     if fm.get("version_source"):
         s["version_source"] = fm["version_source"]
-    origin, associated = provenance(r, rid)
-    if origin:
-        s["origin_commissions"] = origin
-    if associated:
-        s["source_commissions"] = associated
+    if commissions:
+        origin, associated = provenance(r, rid)
+        if origin:
+            s["origin_commissions"] = origin
+        if associated:
+            s["source_commissions"] = associated
     if fm.get("migrated"):
         s["migrated_unreviewed"] = True
     if fm.get("state") == "settled":
@@ -1541,8 +1546,9 @@ def search(b, recs=None):
     via = collapse(sc_map, recs)
     hits = sorted(((v, k) for k, v in sc_map.items()), key=lambda x: (-x[0], x[1]))
     out = []
+    about_commissions = bool(exact_commission or b.get("origin_commission") or b.get("source_commission"))
     for sc, rid in hits[:limit]:
-        s = summary(rid, recs[rid], active, recs=recs)
+        s = summary(rid, recs[rid], active, recs=recs, commissions=about_commissions)
         if via.get(rid):
             s["matched_through"] = via[rid]
         if rid in in_open:
@@ -1891,7 +1897,7 @@ def history(rid, recs=None, depth=2):
                     seen.add(x["from"]); nxt.append(x["from"])
         frontier = nxt
     made = _created(recs)                     # in the order the cards were made (keys carry no order)
-    nodes = [summary(i, recs[i], active, recs=recs) for i in sorted(seen, key=lambda i: (made.get(i, ""), i))]
+    nodes = [summary(i, recs[i], active, recs=recs, commissions=True) for i in sorted(seen, key=lambda i: (made.get(i, ""), i))]
     return {"record": rid, "nodes": nodes, "edges": [{"from": a, "relation": r, "to": c} for a, r, c in sorted(edges)]}
 
 
