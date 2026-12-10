@@ -297,14 +297,15 @@ queue)
   mkdir -p /tmp/e2e-q; qok=0
   for i in 1 2 3 4 5 6; do
     api file_write "{\"workspace\":\"$WA\",\"path\":\"scratch/e2eq/Q$i.lean\",\"content\":\"theorem e2eq$i : $i + $i = 2 * $i := by omega\\n\",$BIND}" >/dev/null
-    api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2eq/Q$i.lean\"]}" > /tmp/e2e-q/$i.json &
+    # poll=true: the REST route still defaults to a synchronous check (only the MCP tool defaults to pollable)
+    api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2eq/Q$i.lean\"],\"poll\":true}" > /tmp/e2e-q/$i.json &
   done
   wait
   for i in 1 2 3 4 5 6; do
     for n in $(seq 1 20); do
       jqok 'd["result"]["state"] == "complete"' < /tmp/e2e-q/$i.json && break
       cid=$(python3 -I -c 'import json,sys;print(json.load(sys.stdin)["result"]["check_id"])' < /tmp/e2e-q/$i.json 2>/dev/null) || break
-      api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2eq/Q$i.lean\"],\"check_id\":\"$cid\"}" > /tmp/e2e-q/$i.json
+      api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2eq/Q$i.lean\"],\"poll\":true,\"check_id\":\"$cid\"}" > /tmp/e2e-q/$i.json
     done
     jqok 'd["ok"] and d["result"]["state"] == "complete" and d["result"]["report"]["ok"] and d["result"]["check_id"]' < /tmp/e2e-q/$i.json || qok=1
   done
