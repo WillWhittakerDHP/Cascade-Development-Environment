@@ -41,7 +41,7 @@ that anything was tested (freshness comes from receipts).
 - origin: CL-01; CL-01 Lab builder (Claude); `CascadeLab/cascadelab/native.py@7947b531`
 - trust: Each answer is the output of N's compiled `Cascade.ask`, whose soundness theorems (`ask_sound_polar`, `ask_sound_which`) cover the parsed input; that is compiled evaluation of proved-sound code, not a kernel-checked result (Book I has no kernel route), and N's JSON adapter and the Lab wrapper are unverified.
 - cites: `LEAN/Main.lean`, `LEAN/Cascade/Json.lean`, `LEAN/Cascade/Ask.lean`; declarations `Cascade.ask`, `Cascade.askWith`, `Cascade.ask_sound_polar`, `Cascade.ask_sound_which`, `Cascade.Json.parseInput`, `Cascade.Json.parseQuery`
-- research: `2026-12-01-kernel-ask-checker`, `2026-12-01-json-adapter-spec`
+- research: `m2ng9sse`, `tp5ds9v9`
 
 ## [challenge] Book I independent oracle (N's parser is the authority)
 - id: `oracle`
@@ -59,7 +59,7 @@ that anything was tested (freshness comes from receipts).
 - origin: CL-01 (ported from the Stabilization-return oracle); CL-01 Lab builder (Claude); `CascadeLab/cascadelab/book1/oracle.py@7947b531`
 - trust: Independent algorithm on the same representation: an explicit enumeration transcribed from N's declarative semantics, compared with N's closure and search routes by `book1-diff` and the CL-01 fuzz on bounded inputs; it shares N's JSON representation and parser authority, and its reduction for unread bits is argued, not proved, so it is evidence against N, never an authority.
 - cites: `LEAN/Cascade/Semantics.lean`, `LEAN/Cascade/Reference.lean`, `LEAN/Cascade/Answer/Which.lean`, `LEAN/Cascade/Pipeline.lean`, `LEAN/Cascade/Org.lean`, `LEAN/Cascade/Json.lean`; declarations `Cascade.fsem`, `Cascade.Admissible`, `Cascade.answerOf`, `Cascade.semanticAnswer`, `Cascade.World`, `Cascade.reportHolds`, `Cascade.Answer.statusSem`, `Cascade.Input.checkWF`, `Cascade.Input.checkQ`, `Cascade.Input.fmlOK`, `Cascade.Org.wellFormed`, `Cascade.Json.parseInput`, `Cascade.Json.parseQuery`
-- research: `2026-12-01-json-adapter-spec`
+- research: `tp5ds9v9`
 
 ## [compare] Book I differential + representation changes
 - id: `book1-diff`
@@ -77,7 +77,7 @@ that anything was tested (freshness comes from receipts).
 - origin: CL-01; native parse authority CL-02; CL-01 Lab builder (Claude); `CascadeLab/cascadelab/book1/differential.py@7947b531`
 - trust: Reports agreement between N and the oracle (independent algorithm on the same representation) and under admissible representation changes whose expected invariance is argued from the semantics, not proved; agreement is evidence on the tested bounded inputs only, and both sides share the modeling assumptions of N's input schema.
 - cites: `LEAN/Cascade/Answer/Which.lean`, `LEAN/Cascade/Ask.lean`, `LEAN/Cascade/Json.lean`, `LEAN/Cascade/Org.lean`, `LEAN/Cascade/Pipeline.lean`, `LEAN/Cascade/Reference.lean`, `LEAN/Cascade/Semantics.lean`, `LEAN/Main.lean`; declarations `Cascade.Admissible`, `Cascade.Answer.statusSem`, `Cascade.Input.checkQ`, `Cascade.Input.checkWF`, `Cascade.Input.fmlOK`, `Cascade.Json.parseInput`, `Cascade.Json.parseQuery`, `Cascade.Org.wellFormed`, `Cascade.World`, `Cascade.answerOf`, `Cascade.ask`, `Cascade.fsem`, `Cascade.reportHolds`, `Cascade.semanticAnswer`
-- research: `2026-12-01-kernel-ask-checker`
+- research: `m2ng9sse`
 
 ## [construct] Book I seeded generators
 - id: `gen`
@@ -149,7 +149,7 @@ that anything was tested (freshness comes from receipts).
 - origin: CL-01; CL-01 Lab builder (Claude); `CascadeLab/cascadelab/lean/relational.py@7947b531`
 - trust: Lean certifies each result, not the instrument: with `--kernel` every verdict is a kernel-checked theorem `q.verdict family.denote = v` (via `decide +kernel` and `Cascade.askWith_sound_relational`, axioms listed, `sorryAx` a failure); the enumeration beside it is an independent algorithm on the same representation, so an encoding error is shared, and whether the spec encodes the intended record is the user's claim.
 - cites: `LEAN/Cascade/Answer/RelationalQuestion.lean`, `LEAN/Cascade/Ask.lean`, `LEAN/Cascade/Json.lean`, `LEAN/Cascade/Language/Basic.lean`, `LEAN/Cascade/Language/Table.lean`; declarations `Cascade.askWith`, `Cascade.askWith_sound_relational`, `Cascade.Answer.RelationalAsk`, `Cascade.Language.Question.verdict`, `Cascade.Language.Listed.family`
-- research: `2026-12-01-kernel-ask-checker`, `2026-12-01-matching-encoding-hypothesis`
+- research: `m2ng9sse`, `wn7twxf2`
 
 ## [challenge] Relational differential fuzz (N vs enumeration)
 - id: `relational-fuzz`
@@ -167,7 +167,7 @@ that anything was tested (freshness comes from receipts).
 - origin: CL-01; CL-01 critic (attribution inferred from the script's paths and its M1 critique, not confirmed); promoted by the CE-02 follow-up (issue #216); `CascadeLab/docs/critic_scripts/fuzz_rel.py@c74bc45`
 - trust: A seeded generator feeding a comparison of N's compiled `Cascade.askWith` relational reply with `relational-enum` (an independent algorithm on the same representation): agreement is evidence on the sampled bounded specs only, shares the spec encoding, and compares outcome and possible-set (and N's `invalid` refusal against `well_typed`), not witnesses or routes. The adverse control (`--plant`) shows a wrong expectation is reported.
 - cites: `LEAN/Cascade/Ask.lean`, `LEAN/Cascade/Json.lean`, `LEAN/Cascade/Answer/Relational.lean`, `LEAN/Cascade/Answer/RelationalQuestion.lean`, `LEAN/Cascade/Language/Basic.lean`, `LEAN/Cascade/Language/Table.lean`; declarations `Cascade.askWith`, `Cascade.Answer.RelationalAsk`, `Cascade.Answer.validateRelational`, `Cascade.Answer.RelationalFamily.denote`, `Cascade.Language.Question.verdict`, `Cascade.Language.Listed.family`
-- research: `2026-12-06-n-s-relational-askwith-agreed-with-the-independent`, `2026-12-06-relational-fuzz-s-generator-never-reaches-the-implication`
+- research: `y2q6f3vd`, `wsa9jyb8`
 
 ## [challenge] Relational family enumeration
 - id: `relational-enum`
@@ -185,7 +185,7 @@ that anything was tested (freshness comes from receipts).
 - origin: CL-01; CL-01 Lab builder (Claude); `CascadeLab/cascadelab/finite/relational.py@7947b531`
 - trust: Independent algorithm on the same representation as N's relational setting, written from the declarative definitions (`sat`, `Question.verdict`, `Listed.family`); agreement with N protects against algorithmic errors, not against a wrong encoding, which both reproduce.
 - cites: `LEAN/Cascade/Language/Basic.lean`, `LEAN/Cascade/Language/Table.lean`; declarations `Cascade.Language.sat`, `Cascade.Language.Question.verdict`, `Cascade.Language.Listed.family`, `Cascade.Language.not_sat_rel_of_none`
-- research: `2026-12-01-matching-encoding-hypothesis`
+- research: `wn7twxf2`
 
 ## [search] Update systems: words vs pairs vs descent
 - id: `history`
@@ -203,7 +203,7 @@ that anything was tested (freshness comes from receipts).
 - origin: CL-01; group keys from the T3 Lab-arm investigator; CL-01 Lab builder (Claude); `CascadeLab/cascadelab/finite/history.py@7947b531`
 - trust: Three independent algorithms on one finite representation (word enumeration, product search, one-step descent) that agree exhaustively on small systems in the tests; it adopts no Cascade semantics and has no Lean route, so its results are exploratory.
 - cites: none (relies on no Cascade module)
-- research: `2026-12-01-t3-rival-log-semantics`
+- research: `bt83khkp`
 
 ## [compare] Exact linear observability and target recovery (rank · invariant subspace · exact PBH · witnesses)
 - id: `observability`
@@ -221,7 +221,7 @@ that anything was tested (freshness comes from receipts).
 - origin: B3-A06 (promoted under CE-02); B3-A06 investigator (Claude): rank and observability-matrix routes; B3-A06 critic: exact re-check of the flagged PBH draws; CE-02 engineer (Claude): the Lab instrument, the invariant-subspace route and exact PBH by dynamic evaluation; `COMMISSIONS/B3-A06/observability/check.py@30276c78`
 - trust: Each answer is cross-checked, not certified: the rank route (B3-A06's Eq. 3 test) and the invariant-subspace iteration are independent algorithms on the same representation, exact PBH over every eigenvalue is an independent method on a modal representation, and the bounded witness search can only refute; all share the modeling assumptions of a known, discrete-time, autonomous linear model on the whole rational state space, and experimental Lean on 1.0.0 (B3-A06, B3-A09) proves the kernel criterion, the stabilization the invariant route stops on, and the sufficiency of horizon n, but not the PBH state criterion over the algebraic closure (standard, argued) and none of these computations.
 - cites: `LEAN/Cascade/Observation.lean`, `LEAN/Cascade/Sufficiency.lean`; declarations `Cascade.Observation.Resolves`, `Cascade.Observation.resolves_iff_factor`, `Cascade.Sufficiency.SuffOn`
-- research: `2026-12-04-a06-kernel-linear`, `2026-12-04-a06-history-kernel`, `2026-12-04-a06-jordan-pbh`, `2026-12-04-a09-pbh-exactness`, `2026-12-04-a09-finite-horizon`, `2026-12-04-a06-structural-search`, `2026-12-05-exact-pbh-over-every-eigenvalue-and-what-four-observability`, `2026-12-04-a06-global-plateau`, `2026-12-04-a06-target-history`, `2026-12-04-a09-submodule-recovery`, `2026-12-04-a09-known-input`, `2026-12-04-a06-restricted-nonlinear`
+- research: `dbs72p77`, `dvw8h9j3`, `v5p6dq8w`, `d46gapez`, `avgt4fh3`, `ppv383cp`, `n3tsn65e`, `pp659w8c`, `m23s3sfm`, `h66n9zy6`, `mb9qn9yh`, `g4pf9pzm`
 
 ## [compare] SQL realizations of a finite situation: raw observations, explicit comparisons, interpretations against a reference
 - id: `sql`
@@ -239,7 +239,7 @@ that anything was tested (freshness comes from receipts).
 - origin: CE-12; CE-12 engineer (Claude); `CascadeLab/cascadelab/sql/core.py@dd130c9f`
 - trust: SQL results are SQLite's own (exact version recorded) and are kept raw; comparisons between realizations are rerunning plus explicit normalization, and agreement with the reference algebra is an independent method on a different representation (no planner or SQL syntax shared), established only on the runs made and under the stated encoding and interpretation, which are the investigator's claims.
 - cites: none (relies on no Cascade module)
-- research: `2026-12-08-image-is-join-iff-amalgamation-and-two-identifications`, `2026-12-06-amalgamation-is-a-multivalued-dependency-saturation-is-a`, `2026-12-08-future-equivalence-for-a-declared-report-and-deterministic`, `2026-12-02-summaries-under-revision`
+- research: `h2m89gmt`, `gc35qens`, `pg9r8kkf`, `s8mxa5b9`
 
 ## [search] SQL realizations: agree now, separate later (every situation in a declared domain, every step word up to a length)
 - id: `sql-explore`
@@ -257,7 +257,7 @@ that anything was tested (freshness comes from receipts).
 - origin: CE-12; CE-12 engineer (Claude); `CascadeLab/cascadelab/sql/explore.py@dd130c9f`
 - trust: Exhaustive enumeration of every situation and every word up to the declared length, each run from its initial state; a separation found is a counterexample within the declared domain and encoding, agreement holds only within those bounds, and runs are refused unless the experiment is controlled.
 - cites: none (relies on no Cascade module)
-- research: `2026-12-08-image-is-join-iff-amalgamation-and-two-identifications`, `2026-12-06-amalgamation-is-a-multivalued-dependency-saturation-is-a`, `2026-12-08-future-equivalence-for-a-declared-report-and-deterministic`, `2026-12-02-summaries-under-revision`
+- research: `h2m89gmt`, `gc35qens`, `pg9r8kkf`, `s8mxa5b9`
 
 ## [execute] Lean client runner
 - id: `lean`
@@ -309,7 +309,7 @@ that anything was tested (freshness comes from receipts).
 - origin: CL-01; CL-01 Lab builder (Claude); `CascadeLab/cascadelab/nchecks.py@7947b531`
 - trust: Runs the foundation's own README checks and requires its controls to fail, judged by exit status only; a smoke run, not the qualified closeout rerun.
 - cites: `README.md`
-- research: `2026-12-01-n-f1-pycache-manifest`
+- research: `j5zyn7yg`
 
 ## [audit] Lab source manifest / mutation detection
 - id: `verify-lab`
@@ -465,7 +465,7 @@ that anything was tested (freshness comes from receipts).
 - origin: engineering (deductive-analysis decision sheet B2, 6 Dec 2026); Claude (engineering session); `CascadeLab/cascadelab/directory/position.py@c092254`
 - trust: Mechanical: statuses come from the directory index's compiled import graph, and the rules from the foundation's OWN `scripts/check_imports.py` and `scripts/book_partition.py` run on that graph with one added edge (the Lab re-implements no rule). It describes the library as organized now; it never decides whether a result should move, and none of its statuses hides a result.
 - cites: `LEAN/scripts/check_imports.py`, `LEAN/scripts/book_partition.py`, `LEAN/META/modules.toml`
-- research: `2026-12-06-run-c-s-law-supply-re-derivation-inquiry-revision`
+- research: `yb6dg8jc`
 
 ## [audit] Structural duplicates in three tiers (B3)
 - id: `dir-duplicates`
@@ -483,7 +483,7 @@ that anything was tested (freshness comes from receipts).
 - origin: engineering (deductive-analysis decision sheet B3, 6 Dec 2026); Claude (engineering session); `CascadeLab/cascadelab/directory/duplicates.py@c092254`
 - trust: Each pair is decided in Lean against the compiled build, never by hash: exact = alpha-equal after renaming every constant under each declaration's own name (its auxiliaries and namespace members), each checked recursively; verified = `isDefEq` within a heartbeat budget; heuristic = exact only under a renaming the investigator named, reported apart. Tiers are never merged, `undecided` is not `different`, and the Audit controls are reported apart. A duplicate is a lead for mathematical judgment, not a recommendation.
 - cites: none (relies on no Cascade module)
-- research: `2026-12-06-lawsbelow-equals-callsbelow`, `2026-12-06-core-and-atom-semantics-parallel-metatheory`
+- research: `s6wrv7zb`, `fr7aqp5t`
 
 ## [challenge] Candidate comparison, Mode A: an original against a proposed replacement (B4)
 - id: `dir-compare`
@@ -501,7 +501,7 @@ that anything was tested (freshness comes from receipts).
 - origin: engineering (deductive-analysis decision sheet B4, Mode A, 6 Dec 2026); Claude (engineering session); `CascadeLab/cascadelab/directory/compare.py@28510cd`
 - trust: Mechanical comparisons in Lean against the compiled build, each labelled by how it is known. ESTABLISHED: elaboration and `sorry`; the statement (theorem) or constant (definition) relationship in four classes never merged (identical, defeq, proved by a named theorem, unestablished); axioms (`collectAxioms`); direct references through generated auxiliaries. LOCATED by `dir position` (B2). PREDICTED, never verified: route independence under Cascade's own `Audit.reach` and agreement-theorem lists, and downstream axiom effects. Mode A substitutes nothing: only Mode B (a real substitution and rebuild) verifies a replacement, and a proved equivalence is evidence, not a licence to replace.
 - cites: `LEAN/Audit.lean`, `LEAN/scripts/check_imports.py`, `LEAN/scripts/book_partition.py`, `LEAN/META/modules.toml`; declarations `Audit.reach`, `Audit.agreementTheorems`, `Audit.genericTheorems`, `Audit.isLibraryModule`
-- research: `2026-12-06-core-and-atom-semantics-parallel-metatheory`, `2026-12-06-lawsbelow-equals-callsbelow`
+- research: `fr7aqp5t`, `s6wrv7zb`
 
 ## [audit] Inheritance traces (identity, not truth) (CL-03)
 - id: `trace`
