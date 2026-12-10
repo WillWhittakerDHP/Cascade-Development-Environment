@@ -130,7 +130,7 @@ theorem pairwiseWitnessed_of_pairCriterion {I : Issue X} (hI : DownClosed I) (h0
   rcases S.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
   · exact h0
   · have hsuff : Sufficient I t ∅ S := (h S).2 fun a ha b hb hab => absurd (hS a ha b hb) hab
-    exact hI _ S (fun y hy => ⟨hy, fun i hi => hi.elim⟩) (hsuff x hx)
+    exact hI (jointCell t ∅ S x) S (fun y hy => ⟨hy, fun i hi => hi.elim⟩) (hsuff x hx)
 
 end Pairs
 
