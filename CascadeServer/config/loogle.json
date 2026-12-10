@@ -1,0 +1,14 @@
+{
+ "schema": "CASCADE-LOOGLE-1",
+ "note": "Loogle pattern search over Mathlib (find_related_mathlib_results(pattern=...)). Deploy step 46 stages the pinned binary; step 47 builds the Mathlib index only when index_build_for names the current shelf key (an explicit request, never a side effect of an ordinary deploy). The gateway answers pattern queries only when pattern_search is true AND a current index exists; otherwise it says unavailable and why. See CascadeServer/OPERATIONS.md, 'Loogle'.",
+ "upstream": "https://github.com/nomeata/loogle",
+ "commit": "9f11169aaebf1ed1e7dcc4077f2aafe0fcf66fd0",
+ "toolchain": "leanprover/lean4:v4.36.0",
+ "adaptation": "lean-toolchain set to leanprover/lean4:v4.36.0 (upstream pins v4.30.0-rc1); no source change. Built and queried on 4.36.0 on 10 Dec 2026 (CE-17): 52 jobs, 2 linter warnings, 0 errors. Loogle has no Mathlib dependency since upstream d88678c (24 May 2026); it reads any module tree from LEAN_PATH.",
+ "pattern_search": false,
+ "index_build_for": null,
+ "index_min_available_gib": 15,
+ "index_memory_max": "14G",
+ "query_timeout_secs": 120,
+ "max_results_cap": 50
+}
