@@ -1150,8 +1150,17 @@ def revise(b):
             if not (isinstance(add, list) and 0 < len(add) <= 40 and
                     all(isinstance(x, dict) and isinstance(x.get("decl"), str) for x in add)):
                 raise Bad("lean_add: a list of {decl, build or source, path?} citations")
-            have = {x.get("decl") for x in fm.get("lean") or [] if isinstance(x, dict)}
-            fm["lean"] = list(fm.get("lean") or []) + [x for x in add if x["decl"] not in have]
+            # A citation is the declaration at a build and source: the same name re-cited on another build or
+            # source (a port, a re-pin) is a new citation. Only an exact repeat is skipped, and it is reported.
+            key = lambda x: (x.get("decl"), x.get("build"), x.get("source"), x.get("path"))
+            have = {key(x) for x in fm.get("lean") or [] if isinstance(x, dict)}
+            fresh, skipped = [], []
+            for x in add:
+                (skipped if key(x) in have else fresh).append(x)
+                have.add(key(x))
+            fm["lean"] = list(fm.get("lean") or []) + fresh
+            if not fresh:
+                add = None
         changed = new_body != body or g is not None or add is not None or title != title_of(body)
         sub = b.get("substantive", True)
         if not isinstance(sub, bool):
@@ -1173,6 +1182,8 @@ def revise(b):
         p.write_text(render(fm, new_body))
         res = commit([p], "revise", rid, title, reason + (f"\n\n{withdrawn}" if withdrawn else ""), who, bound=bound)
         return {"id": rid, "kind": kind, "from_revision": before, "revision": revision_of(fm, new_body), **res,
+                **({"lean_added": len(fresh), "lean_skipped": [x["decl"] for x in skipped]}
+                   if b.get("lean_add") is not None else {}),
                 **({"acceptance_withdrawn": withdrawn} if withdrawn else {})}
     return idempotent("revise", b, do)
 
@@ -3531,7 +3542,9 @@ def preservation_state(cid):
                 out["outstanding"].append(f"{len(recent)} return(s) never preserved: " + ", ".join(recent[:5]))
         return out
     last, mm = done[-1]
-    covered = set(re.findall(r"\d{3}-[a-z][\w.-]*", mm.group("returns")))
+    # Passes are incremental: a return any completed pass covered stays covered (B011: pass 008 covered 001-006,
+    # pass 012 covered 007-011, and reading only the last pass listed 001-006 as outstanding again).
+    covered = {x for _r, m in done for x in re.findall(r"\d{3}-[a-z][\w.-]*", m.group("returns"))}
     newer = [r["id"] for r in rets if r["id"] not in covered and r not in preserve]
     if newer:
         out["outstanding"].append(f"{len(newer)} return(s) not covered: " + ", ".join(newer[:5]))
@@ -4957,8 +4970,22 @@ def _rref(s):
     m = REUSE_REF_RX.match((s or "").strip())
     if not m:
         return None
-    secs = [x.strip().lstrip("§").strip(" .") for x in re.split(r"\s*(?:,|&|\band\b)\s*", m.group(2) or "") if x.strip()]
-    return {"card": current_id(m.group(1)), "sections": [x for x in secs if x]}
+    raw = (m.group(2) or "").strip()
+    # Several sections are separated by ',', '&' or 'and' only where the next item is itself a section reference
+    # ('§2, §3', '§§3, 5', '§2 and §3'); a heading's own comma ('4. Where the form fails, hypothesis by hypothesis')
+    # does not split it.
+    secs = [x.strip().lstrip("§").strip(" .") for x in re.split(r"\s*(?:,|&|\band\b)\s*(?=§|\d)", raw) if x.strip()]
+    return {"card": current_id(m.group(1)), "sections": [x for x in secs if x], "raw": raw.lstrip("§").strip(" .")}
+
+
+def _ref_sections(body, ref):
+    """The sections a reference names in this card body: its split items, or, when an item is not found and the whole
+    text is one heading (a heading that contains ', 2' or ' and 3'), that heading."""
+    secs = ref["sections"]
+    if all(_find_section(body, s) for s in secs):
+        return secs
+    raw = ref.get("raw") or ""
+    return [raw] if raw and len(secs) > 1 and _find_section(body, raw) else secs
 
 
 def _seclabel(h):
@@ -5062,6 +5089,12 @@ def reuse_lines_report(cid, text):
     filed; never refuses it, since a return is never edited: a fixing line goes in a later return and counts once)."""
     items, problems = parse_reuse_lines(text)
     if not items and not problems:
+        if COVERS_RE.search(text or ""):          # a preservation pass that named nothing: unknown, not "nothing reused"
+            return {"recognized": {}, "problems": [],
+                    "note": ("this preservation pass wrote no reuse line. That is recorded as unknown, not as nothing "
+                             "reused. If you checked a proposed finding against a card, applied a card as stated, or "
+                             "answered a question raised in the commission from cards the deck held, add the line in a "
+                             "later return (only for what you checked).")}
         return None
     recs, _ = load_all()
     out = {"recognized": {}, "problems": list(problems)}
@@ -5080,7 +5113,7 @@ def reuse_lines_report(cid, text):
             if r and r["card"] not in recs:
                 errs.append(f"{r['card']} is not a card in the memory")
             elif r:
-                for sec in r["sections"]:
+                for sec in _ref_sections(recs[r["card"]]["body"], r):
                     if not _find_section(recs[r["card"]]["body"], sec):
                         errs.append(f"{r['card']} has no section {sec!r}")
         for p in it["parts"]:
@@ -5203,7 +5236,7 @@ def _pin(commit, ref, recs_cache):
     if not r:
         return {"card": ref["card"], "existed": False}
     secs = []
-    for s in ref["sections"]:
+    for s in _ref_sections(r["body"], ref):
         f = _find_section(r["body"], s)
         secs.append({"ref": s, "heading": f[0] if f else None, "found": bool(f)})
     return {"card": ref["card"], "existed": True, "title": title_of(r["body"]), "revision": revision_of(r["fm"], r["body"]),
@@ -5279,7 +5312,7 @@ def _dup_event(out, base, it, pin_at, pins, unestablished, recs_now):
         return
     recs = pins[pin_at]
     r = recs[ref["card"]]
-    covered = (" ".join(_find_section(r["body"], s)[1] for s in ref["sections"]) if ref["sections"] else r["body"])
+    covered = (" ".join(_find_section(r["body"], s)[1] for s in _ref_sections(r["body"], ref)) if ref["sections"] else r["body"])
     names = set(re.findall(r"`([^`\s]{3,80})`", it["text"]))
     shared = sorted(n for n in names if n in covered)
     key = ("dup", base["commission"], _qkey(it["text"]))
@@ -5330,10 +5363,11 @@ def _deck_event(out, base, it, pins, unestablished, problems, recs_now):
         src_text, src_label = (parse(p.read_text(), p.name)[1] if p.exists() else ""), src
     else:
         q = _rref(src)
-        sb = git("show", f"{deck}:{RECS}/{q['card']}.md", check=False)
-        src_text, src_label = (parse(sb.stdout, q["card"])[1] if sb.returncode == 0 else ""), f"question card {q['card']}"
-    if _rnorm(it["text"]) not in _rnorm(src_text):
-        unestablished.append({"outcome": "answered_from_deck", "return": base["return"], "commission": cid, "question": it["text"],
+        qr = load_at_current(deck)[0].get(q["card"])      # as the deck stood, read under today's keys (a rekey since is no obstacle)
+        src_text, src_label = (qr["body"] if qr else ""), f"question card {q['card']}"
+    qtext = re.sub(r"^\s*question\s*:\s*", "", it["text"], flags=re.I)      # the label is not part of the question
+    if _rnorm(qtext) not in _rnorm(src_text):
+        unestablished.append({"outcome": "answered_from_deck", "return": base["return"], "commission": cid, "question": qtext,
                               "reason": f"the question text was not found in {src_label}; quote it as it was raised"})
         return
     parts, now_recs = [], recs_now
@@ -5362,12 +5396,12 @@ def _deck_event(out, base, it, pins, unestablished, problems, recs_now):
     answered = [x for x in parts if x["status"] == "answered_from_deck"]
     status = "complete" if len(answered) == len(parts) else "partial" if any(x["status"] in ("answered_from_deck", "deck_supplied_work_remained") for x in parts) else None
     if status is None:
-        unestablished.append({"outcome": "answered_from_deck", "return": base["return"], "commission": cid, "question": it["text"],
+        unestablished.append({"outcome": "answered_from_deck", "return": base["return"], "commission": cid, "question": qtext,
                               "reason": "no part was answered by a result the deck held then"})
         return
-    qk = _qkey(it["text"])
+    qk = _qkey(qtext)
     key = ("deck", cid, qk)
-    ev = out.setdefault(key, {"outcome": "answered_from_deck", "commission": cid, "question": it["text"], "question_key": qk,
+    ev = out.setdefault(key, {"outcome": "answered_from_deck", "commission": cid, "question": qtext, "question_key": qk,
                               "question_source": src_label, "repeat_of": f.get("repeat of"), "deck_commit": deck,
                               "parts": parts, "status": status, "judgments": [], "at": base["filed_at"]})
     ev["judgments"].append({"return": base["return"], "participant": base["participant"], "filed_at": base["filed_at"],

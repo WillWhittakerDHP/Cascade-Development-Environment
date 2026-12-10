@@ -82,6 +82,13 @@ ok(C not in call("/view", {"name": "preservation"})["markdown"], "and it leaves 
 call("/commission/return", {"commission": C, "participant_id": crit, "report_request_id": "crit-000002", "text": "Late."})
 o = st()["outstanding"]
 ok(len(o) == 1 and o[0].startswith("1 return(s) not covered"), "a later return makes it outstanding again", o)
+# an incremental second pass covering only the late return: earlier passes still count (B011, 10 Dec)
+late = [r["return_id"] for r in call("/commission/status", {"commission": C})["returns"] if "crit-000002" in r["return_id"]]
+log2 = call("/commission/log", {"commission": C})
+call("/commission/return", {"commission": C, "participant_id": arch, "report_request_id": "preserve-b1a90-3",
+     "text": f"Incremental.\n\nCOVERS: returns {late[0]}; handoff none; research log through {log2['events'][-1]['commit'][:12]}"})
+ok(st()["outstanding"] == [], "an incremental pass covering only the late return leaves nothing outstanding", st())
+call("/commission/return", {"commission": C, "participant_id": crit, "report_request_id": "crit-000003", "text": "Later."})
 # A lead report or handoff left from before (history) never makes a Phase A commission outstanding.
 d = m._cdir(C)
 (d / "HANDOFF.md").write_text("old narrative\n")

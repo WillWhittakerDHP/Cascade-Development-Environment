@@ -190,7 +190,15 @@ deps)
   # CE-16: shape search (1.0.1 has an exact duplicate in two Examples modules; a later build may differ, so the check
   # asks only for a served, labelled answer that finds the declaration's own group when it has one)
   api search_theorems '{"query":"Cascade.Examples.Supplied.verdictOver_of","match":"shape","limit":20}' | jqok 'd["ok"] and d["result"]["match"] == "shape" and d["result"]["index"]["state"] == "served" and "establishes no equivalence" in d["result"]["note"] and (d["result"]["count"] == 0 or all(r["name"] != "Cascade.Examples.Supplied.verdictOver_of" for r in d["result"]["results"]))'
-  ok $? "shape search over the served index, labelled" ;;
+  ok $? "shape search over the served index, labelled"
+  # CE-16: pairwise unfolding (a declaration against itself: identical structure and definitionally equal; the call
+  # long-polls, so it is repeated while running)
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    api compare_unfolded '{"a":"Cascade.Assembly.eqRep_iff_difunctional","b":"Cascade.Assembly.eqRep_iff_difunctional","depth":1}' > /tmp/e2e-cmp.json
+    jqok 'd["ok"] and d["result"]["state"] == "running"' < /tmp/e2e-cmp.json || break
+  done
+  jqok 'd["ok"] and d["result"]["state"] == "complete" and d["result"]["same_structure_unfolded"]["same"] and d["result"]["definitionally_equal"] is True and d["result"]["a"]["unfolds"] >= 1 and "establishes nothing" in d["result"]["note"]' < /tmp/e2e-cmp.json
+  ok $? "pairwise unfolding: a declaration against itself" "$(show 'd' 400 < /tmp/e2e-cmp.json)" ;;
 bank)
   # Draws consume families. Never against the real bank: the step runs only on a synthetic ledger.
   kind=$(api bank_status | python3 -I -c "import json,sys;print(json.load(sys.stdin)[\"result\"][\"status\"][\"kind\"])")
@@ -244,8 +252,10 @@ research)
   # The card atlas: the current memory's edition (built here if new, so the bookmark opens at once), the page's
   # source, and that it is open (no invitation). Editions are also read from the research socket directly.
   RS=/run/cascade-research/research.sock
-  curl -sS -m 600 --unix-socket $RS -X POST http://r/atlas/edition -d '{}' | jqok 'd["schema"] == "cascade.atlas-edition/1" and d["counts"]["cards"] == len(d["cards"]) and all("x" in c and "n" in c for c in d["cards"])'; ok $? "atlas: the current memory's edition, every card placed"
-  curl -sS -m 60 --unix-socket $RS -X POST http://r/atlas/editions -d '{}' | jqok 'any(e["commit"] == d["head"] for e in d["editions"])'; ok $? "atlas: the edition is kept under its memory commit"
+  curl -sS -m 600 -D /tmp/e2e-atlas.hdr --unix-socket $RS -X POST http://r/atlas/edition -d '{}' | jqok 'd["schema"] == "cascade.atlas-edition/1" and d["counts"]["cards"] == len(d["cards"]) and all("x" in c and "n" in c for c in d["cards"])'; ok $? "atlas: the current memory's edition, every card placed"
+  # the edition just built, by the commit it was built for (live research writes can move the head in between)
+  AC=$(tr -d '\r' < /tmp/e2e-atlas.hdr | sed -n 's/^[Xx]-[Aa]tlas-[Cc]ommit: *//p')
+  curl -sS -m 60 --unix-socket $RS -X POST http://r/atlas/editions -d '{}' | AC="$AC" python3 -I -c "import json,os,sys;d=json.load(sys.stdin);c=os.environ['AC'];sys.exit(0 if c and any(e['commit'] == c for e in d['editions']) else 1)"; ok $? "atlas: the edition is kept under its memory commit" "built for ${AC:-no X-Atlas-Commit header}"
   m atlas_info | jqok 'd["ok"] and d["result"]["source"]["page"] == "Atlas/app/index.html" and d["result"]["source"]["commit"]'; ok $? "atlas: page source on the atlas branch is reachable"
   LH=$(sed -n 's/^CASCADE_LESSONS_HOSTNAME=//p' /etc/cascade/server.env 2>/dev/null | tr -d '"'"'"' ')
   if [ -n "$LH" ]; then

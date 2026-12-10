@@ -1101,8 +1101,8 @@ def pinned_lean_inputs(rel, source):
 _INSPECTIONS = {}
 
 
-async def poll_experimental(principal, workspace, path, source, name):
-    key = principal, workspace, path, source, name
+def _long_poll_entry(key, make):
+    """The retained task for `key` (started by make() when absent): repeated calls with the same inputs share one job."""
     now = time.monotonic()
     for old_key, entry in list(_INSPECTIONS.items()):
         if entry["task"].done() and now - entry["last_used"] > 900:
@@ -1112,24 +1112,34 @@ async def poll_experimental(principal, workspace, path, source, name):
         done = [k for k, v in _INSPECTIONS.items() if v["task"].done()]
         if len(_INSPECTIONS) >= 64 and done:
             del _INSPECTIONS[min(done, key=lambda k: _INSPECTIONS[k]["last_used"])]
-        task = asyncio.create_task(inspect_experimental(workspace, path, source, name))
+        task = asyncio.create_task(make())
         task.add_done_callback(lambda t: None if t.cancelled() else t.exception())
         _INSPECTIONS[key] = {"task": task, "started_at": C.now(), "last_used": now}
     entry = _INSPECTIONS[key]
     entry["last_used"] = now
+    return entry
+
+
+async def _long_poll(key, make, running):
+    entry = _long_poll_entry(key, make)
     task = entry["task"]
     await asyncio.wait([task], timeout=checks.LONG_POLL)
     if not task.done():
-        return {"state": "running", "started_at": entry["started_at"], "workspace": workspace,
-                "source": source, "path": path, "name": name, "poll_after_seconds": 1,
-                "note": "accepted; repeat this call with the same inputs to retrieve the compiled result (each call "
-                        "waits up to 40 s; repeating never starts a second inspection)"}
+        return {"state": "running", "started_at": entry["started_at"], **running, "poll_after_seconds": 1,
+                "note": "accepted; repeat this call with the same inputs to retrieve the result (each call waits up "
+                        "to 40 s; repeating never starts a second job)"}
     if task.cancelled() or task.exception() is not None:
         if _INSPECTIONS.get(key) is entry:
             del _INSPECTIONS[key]
         if task.cancelled():
-            raise C.GatewayError("inspection interrupted; repeat this call to restart it")
+            raise C.GatewayError("interrupted; repeat this call to restart it")
     return {**task.result(), "state": "complete", "started_at": entry["started_at"]}
+
+
+async def poll_experimental(principal, workspace, path, source, name):
+    return await _long_poll(("inspect", principal, workspace, path, source, name),
+                            lambda: inspect_experimental(workspace, path, source, name),
+                            {"workspace": workspace, "source": source, "path": path, "name": name})
 
 
 async def inspect_experimental(workspace, path, source, name):
@@ -1161,6 +1171,279 @@ async def inspect_experimental(workspace, path, source, name):
             "verification": "fresh compilation of the pinned commission module and its local imports in the named "
                             "workspace; declaration read from its compiled module against the workspace foundation"}
 
+
+
+# ------------------------------------------------------------------------- pairwise unfolding (CE-16 Tier 2)
+
+# Bounded unfolding, as evaluated in proposals/shape-search/tier2 (Unfold.lean): each round delta-expands, once, every
+# application headed by an owned definition that is not recursive, an instance, a projection or irreducible; rounds
+# stop at `depth` or when nothing changes. Mathlib and core constants are never unfolded.
+UNFOLD_HELPERS = r"""
+namespace CascadeUnfold
+
+structure Cfg where
+  roots : List String
+  mods : List Name
+
+def owned (cfg : Cfg) (env : Environment) (n : Name) : Bool :=
+  cfg.roots.contains n.getRoot.toString ||
+    match env.getModuleIdxFor? n with
+    | some i => cfg.mods.contains env.header.moduleNames[i.toNat]!
+    | none => false
+
+def unfoldable (cfg : Cfg) (c : Name) : MetaM Bool := do
+  let env ← getEnv
+  if !owned cfg env c || c.isInternal then return false
+  let some (.defnInfo info) := env.find? c | return false
+  if isInstanceCore env c then return false
+  if (← isProjectionFn c) then return false
+  if (← getReducibilityStatus c) == .irreducible then return false
+  if info.value.find? (fun e => match e with
+      | .const n _ => n == c || n == ``WellFounded.fix
+          || (n.toString.endsWith ".brecOn") || n.toString.endsWith "._unary"
+      | _ => false) |>.isSome then return false
+  return true
+
+def round (cfg : Cfg) (used : IO.Ref (Array Name)) (e : Expr) : MetaM (Expr × Nat) := do
+  let cnt ← IO.mkRef 0
+  let e' ← Meta.transform e (pre := fun x => do
+    match x.getAppFn with
+    | .const c us =>
+      if ← unfoldable cfg c then
+        let some info := (← getEnv).find? c | return .continue
+        let some v := info.value? | return .continue
+        cnt.modify (· + 1)
+        used.modify fun a => if a.contains c then a else a.push c
+        return .done ((v.instantiateLevelParams info.levelParams us).beta x.getAppArgs).headBeta
+      else return .continue
+    | _ => return .continue)
+  return (e', ← cnt.get)
+
+def unfoldN (cfg : Cfg) (used : IO.Ref (Array Name)) (e : Expr) (depth : Nat) : MetaM (Expr × Nat × Nat) := do
+  let mut e := e; let mut total := 0; let mut rounds := 0
+  for _ in [0:depth] do
+    let (e', n) ← round cfg used e
+    if n == 0 then break
+    e := e'; total := total + n; rounds := rounds + 1
+  return (e, total, rounds)
+
+def pp (e : Expr) : MetaM String := do
+  let f ← withOptions (fun o => o.setBool `pp.fullNames true |>.setBool `pp.deepTerms true) (ppExpr e)
+  return (toString f).replace "\n" " "
+
+def budget {α} (x : MetaM α) : MetaM α :=
+  withTheReader Core.Context (fun ctx => { ctx with maxHeartbeats := 400000 * 1000 }) (withCurrHeartbeats x)
+
+def side (cfg : Cfg) (n : Name) (depth : Nat) : MetaM (Json × Option (Expr × Expr)) := do
+  let env ← getEnv
+  let some ci := env.find? n | return (Json.mkObj [("name", toJson n.toString), ("found", toJson false)], none)
+  let mod := ((env.getModuleIdxFor? n).map fun i => env.header.moduleNames[i.toNat]!.toString).getD ""
+  let kind := match ci with
+    | .thmInfo _ => "theorem" | .defnInfo _ => "definition" | .axiomInfo _ => "axiom"
+    | .opaqueInfo _ => "opaque" | .inductInfo _ => "inductive" | .ctorInfo _ => "constructor"
+    | _ => "other"
+  let base := [("name", toJson n.toString), ("found", toJson true), ("module", toJson mod), ("kind", toJson kind)]
+  let r : Except String (List (String × Json) × Expr) ← tryCatchRuntimeEx (do
+      let used ← IO.mkRef #[]
+      let (e, k, rounds) ← budget (unfoldN cfg used ci.type depth)
+      let names := (← used.get).toList.map Name.toString
+      pure (.ok ([("statement", toJson (← pp ci.type)), ("unfolded", toJson (← pp e)), ("unfolds", toJson k),
+                  ("rounds", toJson rounds), ("unfolded_constants", toJson names)], e)))
+    (fun ex => do pure (.error (← ex.toMessageData.toString)))
+  match r with
+  | .ok (fields, e) => return (Json.mkObj (base ++ fields), some (ci.type, e))
+  | .error msg => return (Json.mkObj (base ++ [("error", toJson msg)]), none)
+
+/-- Constant correspondences seen so far, kept one-to-one in both directions. -/
+abbrev Bij := List (Name × Name)
+
+def bij (p : Bij) (x y : Name) : Option Bij :=
+  match p.find? (·.1 == x), p.find? (·.2 == y) with
+  | some (_, y'), some (x', _) => if y' == y && x' == x then some p else none
+  | none, none => some ((x, y) :: p)
+  | _, _ => none
+
+/-- The same term up to a one-to-one renaming of constants: bound variables compared by de Bruijn index (binding
+scope, not name), binder names and universe levels ignored, binder kinds, literals and projection indices kept. -/
+partial def same (p : Bij) : Expr → Expr → Option Bij
+  | .mdata _ e, f => same p e f
+  | e, .mdata _ f => same p e f
+  | .bvar i, .bvar j => if i == j then some p else none
+  | .fvar i, .fvar j => if i == j then some p else none
+  | .mvar i, .mvar j => if i == j then some p else none
+  | .sort _, .sort _ => some p
+  | .const x _, .const y _ => bij p x y
+  | .app f a, .app g b => (same p f g).bind (same · a b)
+  | .lam _ t b i, .lam _ u c j => if i != j then none else (same p t u).bind (same · b c)
+  | .forallE _ t b i, .forallE _ u c j => if i != j then none else (same p t u).bind (same · b c)
+  | .letE _ t v b _, .letE _ u w c _ => ((same p t u).bind (same · v w)).bind (same · b c)
+  | .lit l, .lit m => if l == m then some p else none
+  | .proj s i e, .proj t j f => if i != j then none else (bij p s t).bind (same · e f)
+  | _, _ => none
+
+def structureJ : Option (Expr × Expr) → Option (Expr × Expr) → (Expr × Expr → Expr) → Json
+  | some x, some y, pick => match same [] (pick x) (pick y) with
+    | some p => Json.mkObj [("same", toJson true), ("constants", toJson p.length),
+        ("renamed", toJson ((p.reverse.filter fun q => q.1 != q.2).map fun q => [q.1.toString, q.2.toString]))]
+    | none => Json.mkObj [("same", toJson false)]
+  | _, _, _ => Json.null
+
+/-- Meta-level `isDefEq` of the two statements at default transparency, universe parameters made fresh; none when
+the budget runs out or either declaration is missing. -/
+def defeq (a b : Name) : MetaM (Option Bool) := do
+  let env ← getEnv
+  let (some ca, some cb) := (env.find? a, env.find? b) | return none
+  let r : Except String Bool ← tryCatchRuntimeEx (do
+      let la ← ca.levelParams.mapM fun _ => mkFreshLevelMVar
+      let lb ← cb.levelParams.mapM fun _ => mkFreshLevelMVar
+      let ok ← budget <| withTransparency .default <|
+        isDefEq (ca.type.instantiateLevelParams ca.levelParams la) (cb.type.instantiateLevelParams cb.levelParams lb)
+      pure (.ok ok))
+    (fun ex => do pure (.error (← ex.toMessageData.toString)))
+  return match r with | .ok v => some v | .error _ => none
+
+end CascadeUnfold
+"""
+
+COMPARE = """import Lean
+@@IMPORTS@@
+open Lean Elab Command Meta
+""" + UNFOLD_HELPERS + r"""
+open CascadeUnfold in
+run_cmd liftTermElabM do
+  let cfg : Cfg := { roots := @@ROOTS@@, mods := @@MODS@@ }
+  let a : Name := @@A@@
+  let b : Name := @@B@@
+  let (ja, ea) ← side cfg a @@DEPTH@@
+  let (jb, eb) ← side cfg b @@DEPTH@@
+  let d ← defeq a b
+  logInfo m!"CASCADE_INSPECT:{(Json.mkObj [("a", ja), ("b", jb), ("defeq", toJson d),
+    ("structure_original", structureJ ea eb (·.1)), ("structure_unfolded", structureJ ea eb (·.2))]).compress}"
+"""
+
+UNFOLD_ROOTS = sorted(LIBRARY_ROOTS | {"CascadeResearch"})
+MAX_DEPTH = 4
+COMPARE_NOTE = (
+    "Bounded unfolding (CE-16 Tier 2): each round delta-expands, once, every application of a Cascade-owned definition "
+    "(roots listed in `owned`, plus the pinned experimental modules) that is not recursive, an instance, a projection "
+    "or irreducible; Mathlib and core constants are kept. `same_shape_unfolded` compares the unfolded statements as "
+    "Lean prints them, with bound-variable and constant names abstracted (search_theorems match=\"shape\" rules; "
+    "bound names are matched by name, not scope). `same_structure_unfolded` compares the unfolded terms themselves: "
+    "the same term once constants are renamed one-to-one (`renamed` lists the pairs), bound variables matched by "
+    "binding position, implicit and instance arguments included, binder names and universe levels ignored. Either "
+    "agreement means the statements have the same form after unfolding and establishes nothing about the renamed "
+    "constants; disagreement can be argument order, a missing round or notation. `definitionally_equal` is Lean's Meta-level isDefEq of the two statements at "
+    "default transparency (null when undecided within the budget). True means either theorem's proof proves the "
+    "other's statement as written; to rely on it, check `example : <a's statement> := <b>` with lean_check. False "
+    "says only that the statements as written (argument order included) are not definitionally equal.")
+
+
+def _first_difference(sa, sb):
+    ta, tb = sa.split(" "), sb.split(" ")
+    for i, (x, y) in enumerate(zip(ta, tb)):
+        if x != y:
+            return {"token": i, "a": " ".join(ta[max(0, i - 6):i + 6]), "b": " ".join(tb[max(0, i - 6):i + 6])}
+    if len(ta) != len(tb):
+        i = min(len(ta), len(tb))
+        return {"token": i, "a": " ".join(ta[max(0, i - 6):i + 6]), "b": " ".join(tb[max(0, i - 6):i + 6])}
+    return None
+
+
+def compare_code(imports, a, b, depth, mods=()):
+    """The pairwise probe. imports: module names (validated, quoted here); a, b: declaration names; mods: modules
+    whose declarations count as owned whatever their namespace (pinned experimental files)."""
+    if not isinstance(depth, int) or isinstance(depth, bool) or not 0 <= depth <= MAX_DEPTH:
+        raise C.GatewayError(f"depth: an integer from 0 to {MAX_DEPTH}")
+    lean_list = lambda xs: "[" + ", ".join(xs) + "]"
+    return _fill(COMPARE, imports="\n".join("import " + quote_name(m)[1:] for m in sorted(set(imports))),
+                 roots=lean_list(json.dumps(r) for r in UNFOLD_ROOTS), mods=lean_list(quote_name(m) for m in mods),
+                 a=quote_name(a), b=quote_name(b), depth=str(depth))
+
+
+def compare_result(payload, a, b, depth):
+    sides = []
+    for key, name in (("a", a), ("b", b)):
+        s = dict(payload.get(key) or {})
+        if not s.get("found") or s.get("name") != name:
+            raise C.NotFound(f"{name} was not found by the compiled probe")
+        if s.get("error"):
+            raise C.GatewayError(f"unfolding {name} failed within its budget: {s['error'][:800]}")
+        s["shape"], s["tokens"] = SH.shape(s["statement"])
+        s["unfolded_shape"], s["unfolded_tokens"] = SH.shape(s["unfolded"])
+        sides.append(s)
+    sa, sb = sides
+    same_u = sa["unfolded_shape"] == sb["unfolded_shape"]
+    out = {"a": sa, "b": sb, "depth": depth,
+           "same_shape_original": sa["shape"] == sb["shape"], "same_shape_unfolded": same_u,
+           "same_structure_original": payload.get("structure_original"),
+           "same_structure_unfolded": payload.get("structure_unfolded"),
+           "definitionally_equal": payload.get("defeq"),
+           "first_difference_unfolded": None if same_u else _first_difference(sa["unfolded_shape"], sb["unfolded_shape"]),
+           "owned": UNFOLD_ROOTS, "note": COMPARE_NOTE}
+    for s in sides:
+        for k in ("shape", "unfolded_shape", "statement", "unfolded"):
+            if len(s[k]) > 6000:
+                s[k] = s[k][:6000] + " …"
+    return out
+
+
+async def compare_unfolded(a, b, depth=2, build=None, release=None):
+    """Two declarations of a verified build, compared after bounded unfolding (read from the compiled build)."""
+    bname, ident = resolve_build(build, release)
+    rows = index_rows({a, b}, ident["build_id"])
+    for n in (a, b):
+        if n not in rows:
+            raise C.NotFound(f"{n} is not a declaration of {bname} (try search_theorems; for a workspace or "
+                             "experimental declaration pass workspace, source and path)")
+    code = compare_code([rows[a]["module"], rows[b]["module"]], a, b, depth)
+    payload, secs, rec = await _probe(ident, code, timeout=900)
+    return {**compare_result(payload, a, b, depth), "build": bname, "release": ident.get("release"),
+            "probe_secs": secs, "verification": "read from the compiled build by Lean; not a fresh proof check"}
+
+
+async def compare_unfolded_experimental(workspace, source, path, a, b, depth=2):
+    """At least one declaration in a pinned experimental file (exp:<commit> or archive member), compiled fresh in a
+    research workspace; a name that is a declaration of the workspace's build is imported from the build instead."""
+    rel = A.member_path(path) if source.startswith(A.PREFIX) else experimental_path(path)
+    if not rel.endswith(".lean"):
+        raise C.GatewayError("pairwise comparison of an experimental declaration requires a commission Lean file")
+    meta = C.get_ws(workspace)
+    if meta.get("system") or meta.get("kind") == "release":
+        raise C.GatewayError("use a research workspace pinned to the desired foundation")
+    for n in (a, b):
+        quote_name(n)
+    try:
+        rows = index_rows({a, b}, meta["build_id"])
+    except FileNotFoundError:
+        rows = {}
+    module = Path(rel).stem
+    url, sources = await asyncio.to_thread(pinned_lean_inputs, rel, source)
+    pinned_mods = sorted({Path(p).stem for p in sources})
+    code = compare_code([module] + [r["module"] for r in rows.values()], a, b, depth, mods=pinned_mods)
+    payload = json.dumps({"target": rel, "sources": sources, "probe": code}, ensure_ascii=False)
+    job, out, err = await C.run_job(workspace, "elab", ["inspect-pinned"], stdin=payload, timeout=1800)
+    report = C.parse_json_tail(out) or {}
+    if job["exit"] or not report.get("ok"):
+        raise C.GatewayError("experimental Lean comparison failed: " + str(report.get("error") or err)[-1800:])
+    res = compare_result(report["declaration"], a, b, depth)
+    for s in (res["a"], res["b"]):
+        s["from"] = "build" if s["name"] in rows else "pinned"
+    return {**res, "source": source, "path": rel, "url": url, "workspace": workspace, "build_id": meta["build_id"],
+            "modules": report["modules"],
+            "verification": "fresh compilation of the pinned module and its local imports in the named workspace; "
+                            "build declarations read from the workspace foundation"}
+
+
+async def poll_compare(principal, a, b, depth=2, build=None, release=None, workspace=None, source=None, path=None):
+    if (workspace, source, path) != (None, None, None):
+        if not (workspace and source and path):
+            raise C.GatewayError("an experimental side needs workspace, source and path together")
+        key = ("compare", principal, workspace, source, path, a, b, depth)
+        return await _long_poll(key, lambda: compare_unfolded_experimental(workspace, source, path, a, b, depth),
+                                {"workspace": workspace, "source": source, "path": path, "a": a, "b": b})
+    key = ("compare", principal, build, release, a, b, depth)
+    return await _long_poll(key, lambda: compare_unfolded(a, b, depth, build, release),
+                            {"build": build, "release": release, "a": a, "b": b})
 
 
 def source_read(path, release=None, source=None, declaration=None, start_line=None, end_line=None):
