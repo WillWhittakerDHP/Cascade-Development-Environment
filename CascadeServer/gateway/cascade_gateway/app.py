@@ -1547,9 +1547,10 @@ async def commission_status(commission: str, include_text: bool = False, include
     mathematics in the current cards (`cards` says how to find them): no handoff or lead report is listed. Other
     commissions also show the lead's handoff. include_text=true includes the returns' text. commission="list"
     lists every registered commission and the next free number in each phase (next_A, next_B).
-    include_openings=true (for an archivist preserving a Phase A or B commission) also lists the lead's openings
-    returns: questions and openings the lead could not put into cards itself. They are material for the cards, never
-    a brief for a successor."""
+    In Phase A and B the commission's own status also lists the lead's openings returns, marked `openings`: questions
+    the lead could not put into cards itself, for an archivist's PRESERVE pass to give homes in the cards. They are
+    never shown in a successor's view of its predecessor. include_openings is accepted for compatibility and changes
+    nothing."""
     if commission.strip().lower() == "list":
         res = await R.call(me(), "/commission/list", {})
         ids = res.get("ids") or []
