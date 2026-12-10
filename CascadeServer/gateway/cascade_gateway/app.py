@@ -650,7 +650,9 @@ async def lean_verify(workspace: str, files: list[str], paranoid: bool = False, 
     """lean_check plus a kernel replay, leaving a receipt: freshly elaborate the research files (and their local
     imports) with the admission audit, then replay every compiled module's declarations through Lean's kernel with
     `leanchecker` (paranoid=true adds `leanchecker-paranoid`), independently of the elaborator, which catches a
-    declaration that entered the environment without the kernel. For each entry point that passes, writes
+    declaration that entered the environment without the kernel. A proof may depend only on the axioms propext,
+    Classical.choice and Quot.sound (through any import); any other axiom (a declared one, or native_decide's
+    Lean.ofReduceBool) refuses the entry point and is named in `axiom_policy.rejected`. For each entry point that passes, writes
     RECEIPTS/verify/<path>.json in the workspace (file digests, build, Lean, kernels, axioms); publish it with the
     work. A failing verify removes that entry point's older receipt. The foundation and Mathlib aren't replayed here."""
     return await op_lean_verify(workspace, files, paranoid)

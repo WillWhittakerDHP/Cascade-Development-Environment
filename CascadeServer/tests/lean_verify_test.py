@@ -58,6 +58,39 @@ check(rec["schema"] == "CASCADE-LEAN-VERIFY-1" and rec["modules"][0]["sha256"] =
       and rec["kernels"] == ["leanchecker"] and rec["foundation_build"].startswith("1.0.1") and rec["workspace_head"] == "abc123"
       and "4.36.0" in rec["lean"], "the receipt names files, build, Lean, kernels and head", rec)
 check(not old.exists(), "a failing verify removes that entry point's older receipt")
+
+# The axiom rule (CE-18): only propext, Classical.choice and Quot.sound; every other axiom is named, and a refused
+# entry point loses its older passing receipt. The first case is CE-17's eng/VerifyBadAxiom.lean, which got a passing
+# receipt (RECEIPTS/verify/eng__VerifyBadAxiom.json) before the rule.
+def mod(ep, axs, path=None):
+    return {"entry_point": ep, "rows": [{**row, "path": path or ep, "entry_point": ep,
+                                         "axioms": {"axioms": axs, "declarations": 2}}]}
+stale = E.receipt_path("eng/VerifyBadAxiom.lean"); stale.write_text('{"schema": "CASCADE-LEAN-VERIFY-1"}')
+helper = {**row, "path": "eng/Helper.lean", "module": "Helper", "entry_point": "eng/Uses.lean",
+          "axioms": {"axioms": ["propext", "Eng.myAxiom"], "declarations": 1}}
+uses = mod("eng/Uses.lean", ["propext", "Eng.myAxiom"]); uses["rows"].insert(0, helper)
+report = {"ok": True, "modules": [mod("eng/VerifyBadAxiom.lean", ["Eng.madeUp", "propext"]),
+                                  mod("eng/TwoBad.lean", ["Classical.choice", "Lean.ofReduceBool", "Eng.other"]),
+                                  mod("eng/Good.lean", ["propext", "Classical.choice", "Quot.sound"]),
+                                  mod("eng/NoAxioms.lean", []), uses]}
+E.enforce_axioms(report)
+pol = report["axiom_policy"]
+check(not report["ok"] and pol["allowed"] == ["propext", "Classical.choice", "Quot.sound"], "a forbidden axiom fails the verify", pol)
+check(pol["rejected"].get("eng/VerifyBadAxiom.lean") == ["Eng.madeUp"], "CE-17's made-up axiom is named", pol)
+check(pol["rejected"].get("eng/TwoBad.lean") == ["Eng.other", "Lean.ofReduceBool"], "two forbidden axioms are both named", pol)
+check(pol["rejected"].get("eng/Uses.lean") == ["Eng.myAxiom"], "an axiom reached through an imported helper counts", pol)
+check("eng/Good.lean" not in pol["rejected"] and "eng/NoAxioms.lean" not in pol["rejected"], "allowed axioms pass", pol)
+bad = report["modules"][0]["rows"]
+check(bad[0]["forbidden_axioms"] == ["Eng.madeUp"] and "Eng.madeUp" in bad[-1]["refused"], "the row and the refusal name it", bad)
+written = E.write_receipts(report, ("leanchecker",))
+check(not stale.exists(), "the refused entry point's stale passing receipt is removed")
+check(sorted(written) == ["RECEIPTS/verify/eng__Good.json", "RECEIPTS/verify/eng__NoAxioms.json"],
+      "only the allowed entry points get receipts", written)
+good = json.loads((W / "RECEIPTS/verify/eng__Good.json").read_text())
+check("Quot.sound" in good["meaning"] and good["modules"][0]["axioms"] == ["propext", "Classical.choice", "Quot.sound"],
+      "the receipt states the rule and lists the axioms", good)
+check("enforce_axioms(out)" in (REPO / "CascadeServer/sandbox/elab.py").read_text().split('elif cmd == "verify":')[1]
+      .split("elif cmd")[0], "verify applies the rule before writing receipts; check and build do not")
 src_app = (REPO / "CascadeServer/gateway/cascade_gateway/app.py").read_text()
 check("async def lean_verify(" in src_app and '"lean_verify": (op_lean_verify, True)' in src_app, "lean_verify is an MCP tool and REST op")
 print(f"\n{P} passed, {F} failed"); sys.exit(1 if F else 0)
