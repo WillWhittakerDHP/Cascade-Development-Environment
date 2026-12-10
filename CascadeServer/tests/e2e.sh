@@ -263,7 +263,11 @@ research)
   # first: commission and participant_id are required parameters ("bad arguments: ... missing ... 'commission'").
   m research_review '{"id":"e2e-no-such-record","verdict":"stands","text":"e2e refusal probe"}' | jqok '(not d["ok"]) and "commission" in d["error"]'; ok $? "review without a commission refused"
   m research_record '{"kind":"finding","grade":"formal","title":"e2e refusal probe","claim":"never stored",'"$BIND"'}' | jqok '(not d["ok"]) and "formal requires lean" in d["error"]'; ok $? "invalid record refused (formal without Lean)"
-  [ "$(m research_status | show 'd["result"]["head"]')" = "$before" ]; ok $? "refused write left the memory unchanged"
+  # Live research writes during the run move the head (10 Dec: research_settle/revise mid-run), so the head check
+  # alone races real writers: pass if the head is unchanged, or if no record of the refused probe exists.
+  after=$(m research_status | show 'd["result"]["head"]')
+  { [ "$after" = "$before" ] || m research_search '{"query":"e2e refusal probe"}' | jqok 'not any(r.get("title") == "e2e refusal probe" for r in d["result"]["results"])'; }
+  ok $? "refused write left the memory unchanged (head $before -> $after)"
   tid=$(cascade-admin token list | awk '/e2e-memory/ && !/REVOKED/{print $1}' | tail -1); cascade-admin token revoke "$tid" >/dev/null ;;
 concurrency)
   t0=$(date +%s)
@@ -292,19 +296,19 @@ release)
   ok $? "probe workspace: release_publish refuses it (before any permission check)"
   api ws_retire "{\"workspace\":\"$WP\",$BIND}" >/dev/null; MADE=${MADE/ $WP/} ;;
 queue)
-  # CE-16: pollable checks are accepted with a check_id and wait their turn instead of being refused; repeating a
+  # CE-16: pollable checks (REST lean_check stays synchronous unless poll=true) are accepted with a check_id and wait their turn instead of being refused; repeating a
   # call never starts a second job; the gateway publishes what is running and queued.
   mkdir -p /tmp/e2e-q; qok=0
   for i in 1 2 3 4 5 6; do
     api file_write "{\"workspace\":\"$WA\",\"path\":\"scratch/e2eq/Q$i.lean\",\"content\":\"theorem e2eq$i : $i + $i = 2 * $i := by omega\\n\",$BIND}" >/dev/null
-    api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2eq/Q$i.lean\"]}" > /tmp/e2e-q/$i.json &
+    api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2eq/Q$i.lean\"],\"poll\":true}" > /tmp/e2e-q/$i.json &
   done
   wait
   for i in 1 2 3 4 5 6; do
     for n in $(seq 1 20); do
       jqok 'd["result"]["state"] == "complete"' < /tmp/e2e-q/$i.json && break
       cid=$(python3 -I -c 'import json,sys;print(json.load(sys.stdin)["result"]["check_id"])' < /tmp/e2e-q/$i.json 2>/dev/null) || break
-      api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2eq/Q$i.lean\"],\"check_id\":\"$cid\"}" > /tmp/e2e-q/$i.json
+      api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2eq/Q$i.lean\"],\"poll\":true,\"check_id\":\"$cid\"}" > /tmp/e2e-q/$i.json
     done
     jqok 'd["ok"] and d["result"]["state"] == "complete" and d["result"]["report"]["ok"] and d["result"]["check_id"]' < /tmp/e2e-q/$i.json || qok=1
   done
