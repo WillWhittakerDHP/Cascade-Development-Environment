@@ -8,7 +8,7 @@ gateway execute it.
 """
 from __future__ import annotations
 
-import asyncio, errno, hashlib, hmac, json, os, re, secrets, shutil, socket, stat, subprocess, tempfile, time, uuid
+import asyncio, contextvars, errno, hashlib, hmac, json, os, re, secrets, shutil, socket, stat, subprocess, tempfile, time, uuid
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -550,6 +550,23 @@ def read_file(ws, path, max_bytes=MAX_FILE):
     return data.decode("utf-8", errors="replace")
 
 
+def lean_tree_stamp(ws) -> str:
+    """A cheap fingerprint of every .lean file in the workspace checkout (path, size, mtime; no symlinks followed,
+    .git and .lake skipped): changes when any module a check could import, or import it, is edited."""
+    root = WS_ROOT / ws / "repo"
+    h = hashlib.sha256()
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        dirnames[:] = sorted(d for d in dirnames if d not in (".git", ".lake", "lake-packages", "node_modules"))
+        for fn in sorted(filenames):
+            if fn.endswith(".lean"):
+                try:
+                    st = os.lstat(os.path.join(dirpath, fn))
+                except OSError:
+                    continue
+                h.update(f"{os.path.relpath(dirpath, root)}/{fn}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
+    return h.hexdigest()
+
+
 def write_file(ws, path, content: str):
     get_ws(ws)
     parts = _rel_parts(path)
@@ -591,28 +608,188 @@ def list_dir(ws, path=""):
 
 JOBS: dict[str, asyncio.subprocess.Process] = {}
 
+# Who is calling, set by the gateway where a call enters (app.RecordedMCP.call_tool, app.rest): (tool, connection,
+# commission). Admission uses it to order work (research before engineering before tests) and to attribute it.
+CALL: contextvars.ContextVar[tuple | None] = contextvars.ContextVar("cascade_call", default=None)
+CLASS_RANK = {"research": 0, "engineering": 1, "test": 2}
 
-async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 3600):
-    get_ws(ws)
-    job = f"{ws}-{uuid.uuid4().hex[:12]}"
-    t0 = time.time()
-    proc = await asyncio.create_subprocess_exec(*job_cmd("run", job, ws, profile, *args),
-                                                stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
-                                                stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
-    JOBS[job] = proc
+
+def job_class(ws, tool=None, connection=None, commission=None):
+    """The same three classes the usage record uses (usage.classify), with the workspace's own commission when the
+    call named none: test (e2e), engineering (eng-* workspaces, CE commissions), research (the rest)."""
+    w = ws or ""
+    if commission is None and w:
+        try:
+            commission = get_ws(w).get("commission")
+        except GatewayError:
+            pass
+    if w.startswith("e2e-") or commission == "CE-99" or "e2e" in (connection or ""):
+        return "test"
+    if w.startswith("eng-") or (commission or "").startswith("CE-") or (tool or "").startswith("ops_"):
+        return "engineering"
+    return "research"
+
+
+class Ticket:
+    """One compute job's place in admission: queued, then running, then gone."""
+    __slots__ = ("id", "ws", "profile", "klass", "connection", "commission", "tool", "seq", "queued_at",
+                 "started_at", "state", "event")
+
+    def __init__(self, ws, profile, klass, connection, commission, tool, seq):
+        self.id, self.ws, self.profile, self.klass = f"{ws}-{uuid.uuid4().hex[:12]}", ws, profile, klass
+        self.connection, self.commission, self.tool, self.seq = connection, commission, tool, seq
+        self.queued_at, self.started_at, self.state, self.event = time.time(), None, "queued", asyncio.Event()
+
+    def public(self, now_=None):
+        t = now_ or time.time()
+        d = {"job": self.id, "workspace": self.ws, "profile": self.profile, "class": self.klass,
+             "connection": self.connection, "commission": self.commission, "tool": self.tool, "state": self.state,
+             "queued_secs": round((self.started_at or t) - self.queued_at, 1)}
+        if self.started_at:
+            d["running_secs"] = round(t - self.started_at, 1)
+        return d
+
+
+class Admission:
+    """One admission limit for every compute job the gateway starts (CE-16): checks, verifies, snippets, inspection,
+    Lab, Python, lake, release checks (all through run_job) and each Beam call. A job over the limit waits in a queue
+    instead of being refused. Order: research, then engineering, then test work; within a class, the workspace with
+    the fewest running jobs first, then arrival. A running job is never preempted, and a waiting job rises one class
+    for every AGE seconds it has waited, so lower-priority work always finishes. A slot is released however the job
+    ends (completion, timeout, cancellation or client disconnect, process death)."""
+
+    AGE = float(os.environ.get("CASCADE_JOB_QUEUE_AGE_SECS", "300"))
+    FILE = STATE / "jobs-active.json"
+
+    def __init__(self, slots: int):
+        self.slots = max(1, slots)
+        self.running: dict[str, Ticket] = {}
+        self.waiting: list[Ticket] = []
+        self.seq = 0
+        self.counts = {"admitted": 0, "queued": 0, "released": 0}
+        self.publishing = False
+
+    def start_publishing(self):
+        """Called once by the serving gateway at startup (app lifespan): from then on this process's queue is the
+        record, replacing whatever a previous process left. Other importers of core (cascade-admin, tests) never
+        write it."""
+        self.publishing = True
+        self._publish()
+
+    def _rank(self, t: Ticket, now_):
+        aged = int((now_ - t.queued_at) // self.AGE) if self.AGE > 0 else 0
+        per_ws = sum(1 for r in self.running.values() if r.ws == t.ws)
+        return (max(0, CLASS_RANK[t.klass] - aged), per_ws, t.seq)
+
+    def order(self):
+        n = time.time()
+        return sorted(self.waiting, key=lambda t: self._rank(t, n))
+
+    def position(self, t: Ticket):
+        """1 = next to start. None once running."""
+        if t.state != "queued" or t not in self.waiting:
+            return None
+        return self.order().index(t) + 1
+
+    def _dispatch(self):
+        while self.waiting and len(self.running) < self.slots:
+            t = self.order()[0]
+            self.waiting.remove(t)
+            t.state, t.started_at = "running", time.time()
+            self.running[t.id] = t
+            t.event.set()
+        self._publish()
+
+    def ticket(self, ws, profile):
+        call = CALL.get() or (None, None, None)
+        tool, connection, commission = call
+        self.seq += 1
+        return Ticket(ws, profile, job_class(ws, tool, connection, commission), connection, commission, tool, self.seq)
+
+    async def acquire(self, t: Ticket):
+        self.waiting.append(t)
+        if len(self.running) >= self.slots:
+            self.counts["queued"] += 1
+        self._dispatch()
+        try:
+            await t.event.wait()
+        except BaseException:
+            if t in self.waiting:
+                self.waiting.remove(t)
+                t.state = "gone"
+                self._publish()
+            else:
+                self.release(t)
+            raise
+        self.counts["admitted"] += 1
+
+    def release(self, t: Ticket):
+        if self.running.pop(t.id, None) is not None:
+            self.counts["released"] += 1
+        t.state = "gone"
+        self._dispatch()
+
+    def snapshot(self):
+        n = time.time()
+        by = lambda xs: {k: sum(1 for x in xs if x.klass == k) for k in CLASS_RANK}
+        return {"at": now(), "slots": self.slots, "running": len(self.running), "queued": len(self.waiting),
+                "running_by_class": by(self.running.values()), "queued_by_class": by(self.waiting),
+                "jobs": [t.public(n) for t in self.running.values()] + [dict(t.public(n), position=i + 1)
+                                                                       for i, t in enumerate(self.order())],
+                "since_start": dict(self.counts), "pid": os.getpid()}
+
+    def _publish(self):
+        """state/gateway/jobs-active.json: what a gateway restart would interrupt now (read by ops_status and
+        deploy steps 60 and 67). Never fails a job."""
+        if not self.publishing:
+            return
+        try:
+            atomic_json(self.FILE, self.snapshot())
+        except OSError as e:
+            print(f"jobs-active write failed: {e}", flush=True)
+
+
+def _slots():
     try:
-        out, err = await asyncio.wait_for(proc.communicate(stdin.encode() if stdin is not None else None), timeout)
-    except (asyncio.TimeoutError, asyncio.CancelledError) as e:
-        stopped = "timeout" if isinstance(e, asyncio.TimeoutError) else "cancelled"
-        _job_log({"job": job, "ws": ws, "profile": profile, "exit": None, "outcome": stopped,
-                  "secs": round(time.time() - t0, 2)}, args)
-        await cancel_job(job)
-        raise GatewayError(f"job {job} cancelled (timeout or client disconnect)")
+        return int(os.environ.get("CASCADE_JOB_SLOTS", "4"))
+    except ValueError:
+        return 4
+
+
+ADMISSION = Admission(_slots())
+
+
+async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 3600, ticket: Ticket | None = None):
+    """Run one sandboxed job once admitted (ADMISSION). `timeout` bounds the run, not the wait in the queue; a caller
+    that disconnects while queued leaves the queue. Pass `ticket` (ADMISSION.ticket) to watch the job's queue state."""
+    get_ws(ws)
+    t = ticket or ADMISSION.ticket(ws, profile)
+    job = t.id
+    await ADMISSION.acquire(t)
+    t0 = time.time()
+    waited = round(t0 - t.queued_at, 2)
+    try:
+        proc = await asyncio.create_subprocess_exec(*job_cmd("run", job, ws, profile, *args),
+                                                    stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
+                                                    stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
+        JOBS[job] = proc
+        try:
+            out, err = await asyncio.wait_for(proc.communicate(stdin.encode() if stdin is not None else None), timeout)
+        except (asyncio.TimeoutError, asyncio.CancelledError) as e:
+            stopped = "timeout" if isinstance(e, asyncio.TimeoutError) else "cancelled"
+            _job_log({"job": job, "ws": ws, "profile": profile, "exit": None, "outcome": stopped,
+                      "secs": round(time.time() - t0, 2), "queue_secs": waited, "class": t.klass,
+                      "connection": t.connection}, args)
+            await cancel_job(job)
+            raise GatewayError(f"job {job} cancelled (timeout or client disconnect)")
+        finally:
+            JOBS.pop(job, None)
     finally:
-        JOBS.pop(job, None)
+        ADMISSION.release(t)
     touch_ws(ws)
-    rec = {"job": job, "ws": ws, "profile": profile, "exit": proc.returncode, "secs": round(time.time() - t0, 2)}
-    _job_log(dict(rec, outcome="completed"), args)
+    rec = {"job": job, "ws": ws, "profile": profile, "exit": proc.returncode, "secs": round(time.time() - t0, 2),
+           "queue_secs": waited}
+    _job_log(dict(rec, outcome="completed", **{"class": t.klass, "connection": t.connection}), args)
     return rec, out.decode(errors="replace"), err.decode(errors="replace")
 
 
@@ -813,13 +990,28 @@ class BeamSession:
         self.started = now()
 
     async def call(self, tool, arguments, timeout=900):
+        # The Beam server stays up between calls (warm workers), but it computes only while a call runs: each call
+        # takes one admission slot for its duration (CE-16), after this workspace's earlier Beam call.
         async with self.lock:
-            if self.proc is None or self.proc.returncode is not None:
-                await self.start()
-            args = dict(arguments or {})
-            args["workspace"] = {"root": "/lab/foundation"}
-            r = await self.request("tools/call", {"name": tool, "arguments": args}, timeout)
-            return r.get("result", r.get("error"))
+            t = ADMISSION.ticket(self.ws, "beam")
+            await ADMISSION.acquire(t)
+            try:
+                args = dict(arguments or {})
+                args["workspace"] = {"root": "/lab/foundation"}
+                try:
+                    if self.proc is None or self.proc.returncode is not None:
+                        await self.start()
+                    r = await self.request("tools/call", {"name": tool, "arguments": args}, timeout)
+                except BaseException:
+                    # Abandoned (timeout, disconnect, Beam died): Beam would keep computing outside the slot, so stop
+                    # it before the slot goes back; the next call starts a fresh session.
+                    proc, self.proc = self.proc, None
+                    if proc is not None and proc.returncode is None:
+                        await asyncio.shield(cancel_job(self.job))
+                    raise
+                return r.get("result", r.get("error"))
+            finally:
+                ADMISSION.release(t)
 
     async def stop(self):
         if self.proc and self.proc.returncode is None:

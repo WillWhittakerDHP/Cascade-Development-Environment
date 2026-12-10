@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio, difflib, hashlib, importlib.util, json, os, re, subprocess, time, zipfile
 from pathlib import Path
 
-from . import archives as A, core as C, shapes as SH
+from . import archives as A, checks, core as C, shapes as SH
 
 NAME_RE = re.compile(r"^[^\s`«»\x00-\x1f]{1,300}$")
 PACKAGE_DIRS = {"mathlib": "mathlib", "batteries": "batteries", "aesop": "aesop", "Qq": "Qq",
@@ -1108,25 +1108,22 @@ async def poll_experimental(principal, workspace, path, source, name):
         if entry["task"].done() and now - entry["last_used"] > 900:
             del _INSPECTIONS[old_key]
     if key not in _INSPECTIONS:
-        active = [k for k, v in _INSPECTIONS.items() if not v["task"].done()]
-        if any(k[1] == workspace for k in active):
-            raise C.GatewayError("another pinned inspection is running in this workspace")
-        if len(active) >= 8:
-            raise C.GatewayError("eight historical inspections are running; retry shortly")
-        if len(_INSPECTIONS) >= 64:
-            oldest = min((k for k in _INSPECTIONS if k not in active), key=lambda k: _INSPECTIONS[k]["last_used"])
-            del _INSPECTIONS[oldest]
+        # Never refused for load (CE-16): the job waits for an admission slot in core.run_job.
+        done = [k for k, v in _INSPECTIONS.items() if v["task"].done()]
+        if len(_INSPECTIONS) >= 64 and done:
+            del _INSPECTIONS[min(done, key=lambda k: _INSPECTIONS[k]["last_used"])]
         task = asyncio.create_task(inspect_experimental(workspace, path, source, name))
         task.add_done_callback(lambda t: None if t.cancelled() else t.exception())
         _INSPECTIONS[key] = {"task": task, "started_at": C.now(), "last_used": now}
     entry = _INSPECTIONS[key]
     entry["last_used"] = now
     task = entry["task"]
-    await asyncio.wait([task], timeout=1)
+    await asyncio.wait([task], timeout=checks.LONG_POLL)
     if not task.done():
         return {"state": "running", "started_at": entry["started_at"], "workspace": workspace,
-                "source": source, "path": path, "name": name, "poll_after_seconds": 10,
-                "note": "repeat this call with the same inputs to retrieve the compiled result"}
+                "source": source, "path": path, "name": name, "poll_after_seconds": 1,
+                "note": "accepted; repeat this call with the same inputs to retrieve the compiled result (each call "
+                        "waits up to 40 s; repeating never starts a second inspection)"}
     if task.cancelled() or task.exception() is not None:
         if _INSPECTIONS.get(key) is entry:
             del _INSPECTIONS[key]

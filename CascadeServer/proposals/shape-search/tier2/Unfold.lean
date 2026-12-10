@@ -68,20 +68,23 @@ def extract (out : System.FilePath) (depth : Nat) (onlyNames : List Name := []) 
     if !owned c || c.isInternal then continue
     if !onlyNames.isEmpty && !onlyNames.contains c then continue
     n := n + 1
-    try
-      let (e, k, used) ← withTheReader Core.Context (fun ctx => { ctx with maxHeartbeats := 2000000 }) <|
-        unfoldN info.type depth
-      let fmt ← withOptions (fun o => o.setBool `pp.fullNames true |>.setNat `pp.deepTerms.threshold 1000000
-          |>.setBool `pp.oneline true) (ppExpr e)
-      let mod := match env.getModuleIdxFor? c with
-        | some i => env.header.moduleNames[i.toNat]!.toString | none => "(this file)"
-      if k > 0 then changed := changed + 1
-      h.putStrLn s!"\{\"name\":{jsonStr c.toString},\"module\":{jsonStr mod},\"unfolds\":{k},\"rounds\":{used},\"type\":{jsonStr (toString fmt)}}"
-    catch ex =>
-      failed := failed + 1
-      h.putStrLn s!"\{\"name\":{jsonStr c.toString},\"error\":{jsonStr (← ex.toMessageData.toString)}}"
+    let r : Except String (Nat × String) ← tryCatchRuntimeEx (do
+        let (e, k, used) ← withTheReader Core.Context (fun ctx => { ctx with maxHeartbeats := 400000 * 1000 }) <|
+          withCurrHeartbeats (unfoldN info.type depth)
+        let fmt ← withOptions (fun o => o.setBool `pp.fullNames true |>.setBool `pp.deepTerms true) (ppExpr e)
+        let mod := match env.getModuleIdxFor? c with
+          | some i => env.header.moduleNames[i.toNat]!.toString | none => "(this file)"
+        pure (.ok (k, s!"\{\"name\":{jsonStr c.toString},\"module\":{jsonStr mod},\"unfolds\":{k},\"rounds\":{used},\"type\":{jsonStr ((toString fmt).replace "\n" " ")}}")))
+      (fun ex => do pure (.error (← ex.toMessageData.toString)))
+    match r with
+    | .ok (k, line) => if k > 0 then changed := changed + 1
+                        h.putStrLn line
+    | .error msg => failed := failed + 1
+                    h.putStrLn s!"\{\"name\":{jsonStr c.toString},\"error\":{jsonStr msg}}"
   h.flush
   let t1 ← IO.monoMsNow
-  IO.println s!"theorems {n} changed {changed} failed {failed} ms {t1 - t0}"
+  let st ← IO.FS.readFile "/proc/self/status"
+  let hwm := (st.splitOn "\n").filter (·.startsWith "VmHWM") |>.headD "VmHWM: ?"
+  IO.println s!"theorems {n} changed {changed} failed {failed} ms {t1 - t0} {hwm}"
 
 end CE16

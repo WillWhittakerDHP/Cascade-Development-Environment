@@ -54,6 +54,7 @@ if [ -e "$CASCADE_BANK_ROOT/wd/LEDGER.json" ]; then
   if [ "$(bank_sum)" != "$bank_before" ]; then log "bank code changed: restarting bank"; systemctl restart cascade-bank
   else log "bank code unchanged: bank left running"; fi
 fi
+gateway_jobs_note
 systemctl enable --now cascade-gateway >/dev/null; systemctl restart cascade-gateway
 
 log "HTTPS"

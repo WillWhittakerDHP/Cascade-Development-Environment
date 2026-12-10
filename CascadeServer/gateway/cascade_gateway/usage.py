@@ -27,7 +27,8 @@ USAGE = C.ROOT / "state/usage"
 JOBS = C.ROOT / "state/jobs"
 SAFE_KEYS = {"workspace", "commission", "participant_id", "name", "id", "concept", "query", "path", "source",
              "release", "build", "section", "seed", "a", "b", "focus", "since", "until", "at", "store", "script",
-             "direction", "match", "decl", "kind", "grade", "state", "depth", "mode", "view", "files", "module_or_path"}
+             "direction", "match", "decl", "kind", "grade", "state", "depth", "mode", "view", "files", "module_or_path",
+             "check_id", "poll", "connected"}
 NO_VALUES = ("bank_", "retrieve_draw", "inspect_sampling", "provenance", "library_read", "lesson_")
 ATTRIBUTION = ("commission", "participant_id")
 

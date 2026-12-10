@@ -134,7 +134,7 @@ def register(mcp, me, RO):
     async def ops_e2e(steps: list[str] | None = None) -> dict:
         """Run the server's end-to-end test (ops), about 12 minutes, in its own unit; returns an operation id at once.
         It holds the deploy lock, so it never runs beside a deploy; it never draws genuine bank families. Steps
-        (default all): auth commission ws check snippet probe beam lab decl bank research concurrency cleanup."""
+        (default all): auth commission ws check snippet probe beam lab decl bank research concurrency queue cleanup."""
         return await op_e2e(steps)
 
     @mcp.tool(annotations=RO)

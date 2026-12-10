@@ -338,7 +338,10 @@ def run(job, ws, profile, args):
         r = subprocess.run(sandbox, preexec_fn=demote)
         sys.exit(r.returncode)
     unit = f"cascade-job-{job}"
-    cmd = ["systemd-run", "--quiet", "--collect", "--wait", "--pipe", f"--unit={unit}",
+    # e2e's own workspaces run below research on the CPU (CE-16): a quarter of the default weight, and niced.
+    # Decided here from the workspace id, never from anything the gateway passes.
+    prio = (["--property=CPUWeight=25", "--property=Nice=10"] if ws.startswith("e2e-") else [])
+    cmd = ["systemd-run", "--quiet", "--collect", "--wait", "--pipe", f"--unit={unit}", *prio,
            f"--uid={u}", f"--gid={u}", "--slice=cascade-research.slice",
            f"--property=MemoryMax={L['CASCADE_JOB_MEM']}", "--property=MemorySwapMax=2G",
            f"--property=CPUQuota={L['CASCADE_JOB_CPU']}", f"--property=TasksMax={L['CASCADE_JOB_TASKS']}",
