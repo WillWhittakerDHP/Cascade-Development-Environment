@@ -429,6 +429,14 @@ def check_record(rid: str, fm: dict, body: str, ids: set, active: str) -> list[s
                 for k in ("decl", "source", "path", "build")) or
                 not re.fullmatch("[a-f0-9]{64}", str(proof.get("sha256", "")))):
             add("verification receipt must match the cited declaration, source, path, build and contain a source SHA-256")
+        vr = item.get("verify_receipt")
+        if vr is not None and (not isinstance(vr, dict) or vr.get("source") != item.get("source")
+                               or not re.fullmatch("[a-f0-9]{64}", str(vr.get("sha256", "")))
+                               or not str(vr.get("receipt_path", "")).startswith("RECEIPTS/verify/")
+                               or not isinstance(vr.get("foundation_build"), str)
+                               or not set(vr.get("axioms") or []) <= {"propext", "Classical.choice", "Quot.sound"}):
+            add("verify_receipt is attached by the gateway from the lean_verify receipt published at the cited "
+                "source: same source, a file SHA-256, a RECEIPTS/verify/ path, a build and only allowed axioms")
     if g == "formal" and not lean:
         add("grade formal requires lean declarations")
     if fm.get("bridge") and g == "formal":

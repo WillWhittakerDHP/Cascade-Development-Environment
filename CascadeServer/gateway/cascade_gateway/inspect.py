@@ -1564,3 +1564,108 @@ def fetch(id: str):
                 + f"\n\n-- module {row['module']} · package {row['package']} · build {bname}",
                 "url": decl_url(row, ident), "metadata": row}
     raise C.NotFound("ids are decl:<name> or src:<path>")
+
+
+# ------------------------------------------------------------- verification-receipt links (CE-18 item 7, #369)
+# A pinned exp: citation acquires the lean_verify receipt published at the same commit, for the same file digest and
+# build, with only the allowed axioms. Computed here, never taken from the caller; attaching it never changes a grade.
+VERIFY_ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+VERIFY_DIR = "RECEIPTS/verify/"
+
+
+def receipt_name(path):
+    return VERIFY_DIR + path.removesuffix(".lean").replace("/", "__") + ".json"
+
+
+def build_matches(cited, verified):
+    """The citation names the receipt's build: its full id, or the build name that id begins with."""
+    return isinstance(cited, str) and isinstance(verified, str) and bool(cited) and (
+        verified == cited or verified.startswith(cited + "-") and "+" in cited)
+
+
+def match_verify_receipt(item, read, listdir):
+    """(verify_receipt, None) or (None, reason) for one citation. `read(path)` returns the blob at the citation's
+    commit or None; `listdir()` the receipt file names there."""
+    source, path, build = item.get("source"), item.get("path"), item.get("build")
+    if not (isinstance(source, str) and re.fullmatch(r"exp:[0-9a-f]{40}", source) and isinstance(path, str)
+            and path.endswith(".lean")):
+        return None, "not a pinned exp:<commit> citation with a .lean path"
+    src = read(path)
+    if src is None:
+        return None, f"{path} is not at {source}"
+    digest = hashlib.sha256(src).hexdigest()
+    own = receipt_name(path)
+    names = [own] + sorted(n for n in listdir() if n != own)
+    reasons = []
+    for name in names:
+        raw = read(name)
+        if raw is None:
+            continue
+        try:
+            rec = json.loads(raw)
+        except ValueError:
+            reasons.append(f"{name}: unreadable"); continue
+        rows = [r for r in rec.get("modules") or [] if isinstance(r, dict) and r.get("path") == path]
+        if not rows:
+            continue
+        row = rows[0]
+        if rec.get("schema") != "CASCADE-LEAN-VERIFY-1":
+            reasons.append(f"{name}: not a lean_verify receipt"); continue
+        if row.get("sha256") != digest:
+            reasons.append(f"{name}: verified a different version of {path} (source changed)"); continue
+        if not build_matches(build, rec.get("foundation_build")):
+            reasons.append(f"{name}: verified on build {rec.get('foundation_build')}, not {build}"); continue
+        if row.get("module") != Path(path).stem:
+            reasons.append(f"{name}: module {row.get('module')} is not {Path(path).stem}"); continue
+        mods = rec.get("modules")
+        if not all(isinstance(r, dict) and r.get("replay") and all(v.get("accepted") for v in r["replay"].values())
+                   for r in mods):
+            reasons.append(f"{name}: a module's kernel replay is not recorded as accepted"); continue
+        bad = sorted({a for r in mods for a in (r.get("axioms") or [])} - VERIFY_ALLOWED_AXIOMS)
+        if bad:
+            reasons.append(f"{name}: depends on axioms outside the rule: {', '.join(bad)}"); continue
+        return {"source": source, "receipt_path": name, "receipt_sha256": hashlib.sha256(raw).hexdigest(),
+                "entry_point": rec.get("entry_point"), "foundation_build": rec.get("foundation_build"),
+                "lean": rec.get("lean"), "kernels": rec.get("kernels"), "verified_at": rec.get("verified_at"),
+                "axioms": sorted({a for r in mods for a in (r.get("axioms") or [])}), "sha256": digest}, None
+    return None, "; ".join(reasons) or f"no lean_verify receipt at {source} covers {path}"
+
+
+def attach_verify_receipts(lean):
+    """Return (citations with verify_receipt where one matches, notes). Caller-supplied verify_receipt is dropped."""
+    if not isinstance(lean, list):
+        return lean, []
+    out, notes = [], []
+    for item in lean:
+        if not isinstance(item, dict):
+            out.append(item); continue
+        item = {k: v for k, v in item.items() if k != "verify_receipt"}
+        if not str(item.get("source", "")).startswith("exp:"):
+            out.append(item); continue
+        try:
+            commit, url, git = pinned_git(item["source"], item.get("path") or "")
+
+            def read(p, git=git, commit=commit):
+                try:
+                    return pinned_blob(git, commit, p, url)
+                except C.NotFound:
+                    return None
+
+            def listdir(git=git, commit=commit):
+                try:
+                    tree = git("ls-tree", "-z", "--name-only", commit + ":" + VERIFY_DIR.rstrip("/"))
+                except C.NotFound:
+                    return []
+                return [VERIFY_DIR + n.decode() for n in tree.split(b"\0") if n.endswith(b".json")][:200]
+
+            rec, why = match_verify_receipt(item, read, listdir)
+        except Exception as e:  # noqa: BLE001 — evidence lookup must never fail a write
+            rec, why = None, f"receipt lookup unavailable ({type(e).__name__}: {str(e)[:160]})"
+        if rec:
+            item["verify_receipt"] = rec
+            notes.append({"decl": item.get("decl"), "verify_receipt": rec["receipt_path"], "source": rec["source"]})
+        else:
+            notes.append({"decl": item.get("decl"), "verify_receipt": None,
+                          "why": "no matching verification receipt: " + why})
+        out.append(item)
+    return out, notes

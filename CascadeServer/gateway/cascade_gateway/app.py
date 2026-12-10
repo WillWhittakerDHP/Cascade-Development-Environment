@@ -1248,11 +1248,17 @@ async def research_revise(id: str, reason: str, commission: str, participant_id:
     become exposed. substantive=false marks a wording-only change: it exposes nothing. lean_add appends Lean
     citations. Called with nothing to change, it records a reaffirmation: the record was re-examined against its
     current grounds, which clears exposure from earlier in-place revisions upstream and exposes nothing. A grade
-    may be lowered, never raised. A retired record is revised through its current account."""
-    return await R.call(me(), "/revise", {"id": id, "reason": reason, "commission": commission,
-                                          "participant_id": participant_id, "claim": claim, "title": title,
-                                          "grade": grade, "lean_add": lean_add, "substantive": substantive,
-                                          "request_id": request_id}, write=True)
+    may be lowered, never raised. A retired record is revised through its current account. A pinned exp: citation
+    in lean_add acquires the lean_verify receipt published at that commit for the same file digest and build
+    (verify_receipt; see verify_receipts in the answer); attaching it never changes the grade."""
+    lean_add, receipts = await asyncio.to_thread(I.attach_verify_receipts, lean_add)
+    res = await R.call(me(), "/revise", {"id": id, "reason": reason, "commission": commission,
+                                         "participant_id": participant_id, "claim": claim, "title": title,
+                                         "grade": grade, "lean_add": lean_add, "substantive": substantive,
+                                         "request_id": request_id}, write=True)
+    if receipts:
+        res["verify_receipts"] = receipts
+    return res
 
 
 @mcp.tool(annotations=RO)
@@ -1394,16 +1400,22 @@ async def research_record(kind: str, title: str, claim: str, commission: str | N
     archive:sha256:<digest> for an original archive). version_source, for an archive or exp: version: locator
     (where the original is durably kept; required for an archive), member (the file or passage inside it) and
     foundation (the exact earlier vocabulary an experimental result was built on). Preserve
-    inspect_experimental.lean_citation in lean for a replayable check.
+    inspect_experimental.lean_citation in lean for a replayable check. A pinned exp: citation acquires the
+    lean_verify receipt published at that commit for the same file digest and build (verify_receipt, reported in
+    verify_receipts); evidence only, it never sets the grade.
     relations: [{"supports": "<key>", "note": "..."}] using motivates, supports, refutes, answers, objects_to,
     refines, supersedes, depends_on, relates. lean: [{"decl": "Name", "build": "<build or commit>"}]. The service
     issues the card's key (eight letters and digits, e.g. k7q2mxwh) and returns its name, "<key> — <title>": cite
     the card by its key, which a later retitle keeps. Retry with the returned request_id after an interruption; it
     never writes twice, and the retry gets the same key."""
-    return await R.create(me(), kind=kind, title=title, claim=claim, commission=commission,
-                          participant_id=participant_id, context=context, grade=grade, version=version,
-                          version_source=version_source, concepts=concepts, relations=relations, lean=lean,
-                          bridge=bridge, reason=reason, request_id=request_id)
+    lean, receipts = await asyncio.to_thread(I.attach_verify_receipts, lean)
+    res = await R.create(me(), kind=kind, title=title, claim=claim, commission=commission,
+                         participant_id=participant_id, context=context, grade=grade, version=version,
+                         version_source=version_source, concepts=concepts, relations=relations, lean=lean,
+                         bridge=bridge, reason=reason, request_id=request_id)
+    if receipts:
+        res["verify_receipts"] = receipts
+    return res
 
 
 @mcp.tool()
@@ -1420,9 +1432,19 @@ async def research_record_batch(records: list[dict], dry_run: bool = True, commi
     existing or same-batch ids."""
     if not dry_run and not request_id:
         raise C.GatewayError("provide a stable request_id to commit a batch")
-    return await R.call(me(), "/batch", {"records": records, "dry_run": dry_run, "commission": commission,
-                        "participant_id": participant_id, "context": context, "request_id": request_id,
-                        "expected_head": expected_head}, write=True)
+    receipts = []
+    if isinstance(records, list):
+        records = [dict(r) for r in records]
+        for r in records:
+            if isinstance(r, dict) and r.get("lean"):
+                r["lean"], notes = await asyncio.to_thread(I.attach_verify_receipts, r["lean"])
+                receipts += notes
+    res = await R.call(me(), "/batch", {"records": records, "dry_run": dry_run, "commission": commission,
+                       "participant_id": participant_id, "context": context, "request_id": request_id,
+                       "expected_head": expected_head}, write=True)
+    if receipts:
+        res["verify_receipts"] = receipts
+    return res
 
 
 @mcp.tool()
