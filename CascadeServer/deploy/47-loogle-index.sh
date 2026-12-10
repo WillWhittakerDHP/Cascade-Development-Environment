@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Loogle's Mathlib index (CE-17 L5). HELD: does nothing unless config/loogle.json `index_build_for` names the current
+# Mathlib shelf key (lean<ver>--<mathlib rev>) of the active release's ordinary build, so an ordinary deploy never
+# starts this heavy job and a pin change never rebuilds by itself (it needs a new, explicit request).
+# When requested it is an ops job, not a research job: preflight requires MemAvailable >= index_min_available_gib, no
+# research job running or queued, a staged binary (step 46) built with the shelf's toolchain and a Lake trace for
+# Mathlib (Loogle keys the index to Mathlib's depHash and refuses a stale one). It repairs the shelf's .hash files
+# (#350) first, then builds under systemd with MemoryMax=index_memory_max, below research on the CPU, and records the
+# measured time and memory peak in index.json. The index is versioned by shelf key and Loogle commit.
+. "$(dirname "$0")/lib.sh"; need_root
+CFG="$SERVER_DIR/config/loogle.json"; L="$CASCADE_ROOT/shared/loogle"
+want=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("index_build_for") or "")' "$CFG")
+[ -n "$want" ] || { log "Mathlib index: held (config/loogle.json index_build_for is null)"; exit 0; }
+key=$(python3 -I - "$REPO_DIR" "$CASCADE_ROOT/shared/foundations" <<'PY'
+import json, sys, os
+repo, store = sys.argv[1:3]
+sys.path.insert(0, os.path.join(repo, "scripts"))
+import cascade_versions as cv
+b = cv.ordinary_build(None, cv.load(repo))["name"]
+ident = json.load(open(os.path.join(store, b, "identity.json")))
+man = json.load(open(os.path.join(os.path.realpath(os.path.join(store, b)), "project", "lake-manifest.json")))
+rev = next(p["rev"] for p in man["packages"] if p["name"] == "mathlib")
+print(f"lean{ident['toolchain']['elan'].split(':v')[1]}--{rev}")
+PY
+)
+[ "$want" = "$key" ] || { log "WARNING Mathlib index: requested for $want but the ordinary build's shelf is $key; nothing built (request the current key)"; exit 0; }
+cur="$L/current.json"; [ -f "$cur" ] || { log "WARNING Mathlib index: no staged Loogle binary (run step 46); nothing built"; exit 0; }
+read -r BIN COMMIT SEL < <(python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); print(c["bin"], c["commit"], c["toolchain"])' "$cur")
+shelf="$CASCADE_ROOT/shared/mathlib/$key"
+[ -f "$shelf/shelf.json" ] || { log "WARNING Mathlib index: no shelf $key (step 52); nothing built"; exit 0; }
+[ "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["toolchain"])' "$shelf/shelf.json")" = "$SEL" ] \
+  || { log "WARNING Mathlib index: shelf $key was built with another toolchain than Loogle ($SEL); nothing built"; exit 0; }
+dir="$L/index/$key--loogle-${COMMIT:0:12}"
+if [ -f "$dir/index.json" ] && [ -f "$dir/Mathlib.loogle-index" ]; then log "Mathlib index $(basename "$dir") present"; exit 0; fi
+trace="$shelf/packages/mathlib/.lake/build/lib/lean/Mathlib.trace"
+[ -f "$trace" ] || { log "WARNING Mathlib index: no Lake trace at $trace (Loogle cannot key the index); nothing built"; exit 0; }
+
+# preflight: memory and a quiet research window, read at the moment of starting
+min=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["index_min_available_gib"])' "$CFG")
+avail=$(awk '/MemAvailable/ {printf "%d", $2/1048576}' /proc/meminfo)
+[ "$avail" -ge "$min" ] || { log "WARNING Mathlib index deferred: MemAvailable ${avail} GiB < ${min} GiB required (config/loogle.json)"; exit 0; }
+busy=$(python3 -I -c 'import json,sys
+try: d=json.load(open(sys.argv[1]))
+except Exception as e: print("unknown"); sys.exit()
+print(d.get("running",0)+d.get("queued",0))' "$CASCADE_ROOT/state/gateway/jobs-active.json")
+[ "$busy" = 0 ] || { log "WARNING Mathlib index deferred: $busy gateway job(s) running or queued; retry in a quiet window"; exit 0; }
+
+python3 -I -B "$DEPLOY_DIR/lake_hashes.py" "$shelf/packages" > /tmp/cascade-loogle-hashes.json \
+  || die "the shelf has .hash files Lake cannot read (see /tmp/cascade-loogle-hashes.json)"
+mem=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["index_memory_max"])' "$CFG")
+lp=$(find "$shelf/packages" -mindepth 4 -maxdepth 4 -path '*/.lake/build/lib' -printf '%p/lean:' 2>/dev/null)
+tcl="$CASCADE_ROOT/shared/elan/toolchains/$(echo "$SEL" | sed 's#/#--#; s#:#---#')/lib/lean"
+tmp="$dir.tmp"; rm -rf "$tmp"; install -d -o cascade-lean -g cascade-lean "$tmp"
+log "building the Mathlib index $(basename "$dir") (MemoryMax=$mem, MemAvailable ${avail} GiB)"
+t0=$(date +%s)
+systemd-run --quiet --wait --pipe --collect --unit="cascade-loogle-index-$(date +%s)" --uid=cascade-lean --gid=cascade-lean \
+  --property=MemoryMax="$mem" --property=MemorySwapMax=0 --property=CPUWeight=25 --property=Nice=10 \
+  --property=RuntimeMaxSec=7200 --setenv=LEAN_PATH="${lp}${tcl}" --setenv=HOME=/tmp \
+  "$BIN" --module Mathlib --index-mode write --index-file "$tmp/Mathlib.loogle-index" 2>&1 | tee /tmp/cascade-loogle-index.log | tail -5
+secs=$(( $(date +%s) - t0 ))
+[ -s "$tmp/Mathlib.loogle-index" ] || die "the index build produced no index (see /tmp/cascade-loogle-index.log)"
+peak=$(grep -o 'Memory peak: [^,]*' /tmp/cascade-loogle-index.log | tail -1 | cut -d' ' -f3- || true)
+python3 -I - "$tmp/index.json" "$key" "$COMMIT" "$SEL" "$secs" "${peak:-unrecorded}" "$trace" "$tmp/Mathlib.loogle-index" <<'PY'
+import json, sys, os, time
+out, key, commit, sel, secs, peak, trace, idx = sys.argv[1:9]
+json.dump({"schema": "CASCADE-LOOGLE-INDEX-1", "key": key, "loogle_commit": commit, "toolchain": sel,
+           "mathlib_rev": key.split("--", 1)[1], "module": "Mathlib",
+           "mathlib_dep_hash": json.load(open(trace)).get("depHash"), "build_secs": int(secs), "memory_peak": peak,
+           "bytes": os.path.getsize(idx), "built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
+          open(out, "w"), indent=1)
+PY
+chown -R cascade-lean:cascade-lean "$tmp"; chmod -R a+rX,go-w "$tmp"; rm -rf "$dir"; mv "$tmp" "$dir"
+log "Mathlib index $(basename "$dir"): ${secs}s, memory peak ${peak:-unrecorded}, $(du -sh "$dir" | cut -f1)"
