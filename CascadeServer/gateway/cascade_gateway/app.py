@@ -171,8 +171,8 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
     if not isinstance(files, list) or not 1 <= len(files) <= 64 or not all(isinstance(f, str) for f in files):
         raise C.GatewayError("give 1-64 workspace .lean paths")
 
-    async def elaborate():
-        rec, out, err = await C.run_job(workspace, "elab", ["build" if connected else "check", *files])
+    async def elaborate(ticket=None):
+        rec, out, err = await C.run_job(workspace, "elab", ["build" if connected else "check", *files], ticket=ticket)
         return C.stamp_currency(workspace, {"job": rec, "report": C.parse_json_tail(out) or {"raw_stdout": out[-4000:]},
                                             "stderr_tail": err[-2000:]})
 
@@ -487,11 +487,19 @@ async def op_bank_casebook(action: str, casebook: str, commission: str | None = 
 
 # ============================================================ MCP
 
+def _set_call(name, args):
+    """Who is calling, for job admission (core.ADMISSION orders research before engineering before tests)."""
+    a = args if isinstance(args, dict) else {}
+    p = PRINCIPAL.get()
+    C.CALL.set((name, getattr(p, "name", None), a.get("commission") if isinstance(a.get("commission"), str) else None))
+
+
 class RecordedMCP(MCPServer):
     """MCPServer that records every tool call (usage.py) where it enters: one place for every tool."""
 
     async def call_tool(self, name, arguments, context=None):
         t0, outcome, err = time.time(), "ok", None
+        _set_call(name, arguments)
         try:
             res = await super().call_tool(name, arguments, context)
             if getattr(res, "is_error", False):
@@ -617,11 +625,13 @@ async def lean_check(workspace: str, files: list[str], connected: bool = False,
     """Freshly elaborate research Lean files (and their local imports) against the workspace's foundation, with the
     research admission audit (no sorryAx). connected=true also checks every workspace module importing them.
     Returns per-module diagnostics, axioms and timings. If the workspace's build is no longer the ordinary one, the
-    result carries `build_currency`. Multiple entry points and connected checks are pollable by default. A running
-    reply gives check_id and poll_after_seconds. Repeat the same inputs and check_id until complete for the full
-    report. A fresh call after delivery starts a new check. poll=false waits synchronously; poll=true works for one file."""
+    result carries `build_currency`. A check is never refused because the server is busy: it is accepted with a
+    check_id and waits its turn. Each call waits up to 40 s for the result, so short checks complete in one call. If
+    the reply's state is `queued` (with its position) or `running`, call again with the same inputs and the check_id
+    until `complete`; repeating never starts a second check. A fresh call after delivery starts a new check.
+    poll=false waits for the result in one call, however long."""
     if poll is None:
-        poll = len(files) > 1 or connected
+        poll = True
     return await op_lean_check(workspace, files, connected, poll, check_id)
 
 
@@ -1782,6 +1792,7 @@ async def rest(request: Request):
         if not isinstance(args, dict):
             raise C.GatewayError("body must be a JSON object")
         call = dict(args)
+        _set_call(name, args)
         try:                                   # attribution fields are recorded; an operation that has no use for them
             params = pyinspect.signature(fn).parameters        # doesn't receive them
             if not any(p.kind == p.VAR_KEYWORD for p in params.values()):

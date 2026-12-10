@@ -24,12 +24,25 @@ CASCADE_ENV=/etc/cascade/server.env
 : "${CASCADE_JOB_CPU:=400%}"
 : "${CASCADE_JOB_TASKS:=512}"
 : "${CASCADE_JOB_SECS:=3600}"
+: "${CASCADE_JOB_SLOTS:=4}"                  # compute jobs at once (gateway admission, CE-16)
 
 DEPLOY_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SERVER_DIR="$(dirname "$DEPLOY_DIR")"
 REPO_DIR="$(dirname "$SERVER_DIR")"
 
 log() { printf '[cascade-deploy %s] %s\n' "$(basename "$0")" "$*"; }
+# What a gateway restart interrupts (CE-16): the gateway's record of running and queued compute jobs, logged before
+# every restart so the deploy log says what was dropped.
+gateway_jobs_note() {
+  python3 -I -c 'import json,sys
+try: d=json.load(open(sys.argv[1]))
+except Exception as e: print("active jobs unknown (%s)" % e); sys.exit()
+r=[j for j in d.get("jobs",[]) if j.get("class")=="research"]
+print("restart interrupts %s running and %s queued job(s) (as of %s; by class running %s, queued %s; research commissions: %s)" % (
+  d.get("running"), d.get("queued"), d.get("at"), d.get("running_by_class"), d.get("queued_by_class"),
+  ", ".join(sorted({j.get("commission") or "(none)" for j in r})) or "none"))' \
+    "${CASCADE_ROOT:-/srv/cascade}/state/gateway/jobs-active.json" | while read -r l; do log "$l"; done
+}
 die() { log "ERROR: $*"; exit 1; }
 need_root() { [ "$(id -u)" = 0 ] || die "run as root (sudo)"; }
 
