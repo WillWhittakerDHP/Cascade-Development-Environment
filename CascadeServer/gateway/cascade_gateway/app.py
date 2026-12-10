@@ -183,6 +183,8 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
                 h.update(f.encode() + b"\0" + C.read_file(workspace, f).encode() + b"\0")
             except (C.GatewayError, OSError):
                 h.update(f.encode() + b"\0<unreadable>\0")
+        # local imports and importers: every other workspace Lean file's size and modification time
+        h.update(C.lean_tree_stamp(workspace).encode())
         return await checks.RUNS.poll(me().name, workspace, files, connected, check_id, elaborate,
                                       digest=h.hexdigest())
     return await elaborate()

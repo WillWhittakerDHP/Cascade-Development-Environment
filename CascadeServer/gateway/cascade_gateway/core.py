@@ -550,6 +550,23 @@ def read_file(ws, path, max_bytes=MAX_FILE):
     return data.decode("utf-8", errors="replace")
 
 
+def lean_tree_stamp(ws) -> str:
+    """A cheap fingerprint of every .lean file in the workspace checkout (path, size, mtime; no symlinks followed,
+    .git and .lake skipped): changes when any module a check could import, or import it, is edited."""
+    root = WS_ROOT / ws / "repo"
+    h = hashlib.sha256()
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        dirnames[:] = sorted(d for d in dirnames if d not in (".git", ".lake", "lake-packages", "node_modules"))
+        for fn in sorted(filenames):
+            if fn.endswith(".lean"):
+                try:
+                    st = os.lstat(os.path.join(dirpath, fn))
+                except OSError:
+                    continue
+                h.update(f"{os.path.relpath(dirpath, root)}/{fn}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
+    return h.hexdigest()
+
+
 def write_file(ws, path, content: str):
     get_ws(ws)
     parts = _rel_parts(path)
@@ -979,11 +996,11 @@ class BeamSession:
             t = ADMISSION.ticket(self.ws, "beam")
             await ADMISSION.acquire(t)
             try:
-                if self.proc is None or self.proc.returncode is not None:
-                    await self.start()
                 args = dict(arguments or {})
                 args["workspace"] = {"root": "/lab/foundation"}
                 try:
+                    if self.proc is None or self.proc.returncode is not None:
+                        await self.start()
                     r = await self.request("tools/call", {"name": tool, "arguments": args}, timeout)
                 except BaseException:
                     # Abandoned (timeout, disconnect, Beam died): Beam would keep computing outside the slot, so stop
