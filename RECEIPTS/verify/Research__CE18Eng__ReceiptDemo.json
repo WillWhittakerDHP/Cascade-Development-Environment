@@ -1,0 +1,27 @@
+{
+ "schema": "CASCADE-LEAN-VERIFY-1",
+ "entry_point": "Research/CE18Eng/ReceiptDemo.lean",
+ "foundation_build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+ "workspace_head": null,
+ "kernels": [
+  "leanchecker"
+ ],
+ "verified_at": "2026-12-10T17:44:44Z",
+ "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx), depends on no axiom outside propext, Classical.choice, Quot.sound (its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
+ "modules": [
+  {
+   "path": "Research/CE18Eng/ReceiptDemo.lean",
+   "module": "ReceiptDemo",
+   "sha256": "65b29402c8bb57acdad2edc831f442389f2d23e8f456396f7140102f0a112535",
+   "axioms": [],
+   "declarations": 1,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 9.8
+    }
+   }
+  }
+ ]
+}
