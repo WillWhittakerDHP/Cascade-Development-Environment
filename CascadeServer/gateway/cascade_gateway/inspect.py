@@ -1446,6 +1446,145 @@ async def poll_compare(principal, a, b, depth=2, build=None, release=None, works
                             {"build": build, "release": release, "a": a, "b": b})
 
 
+
+# ------------------------------------------------------------------------------------------------ Loogle (CE-17)
+# Pattern search over Mathlib with Loogle (https://github.com/nomeata/loogle): unification-style queries such as
+# `(?a + ?b = ?b + ?a)`, `Real.sqrt, Real.pi` or `|- _ < _ → _`. Deploy step 46 stages the pinned binary; step 47
+# builds the Mathlib index only when requested in config/loogle.json. Until both exist and config enables pattern
+# search, every query answers `unavailable` with the reason; it never answers an empty match it did not compute.
+
+LOOGLE_DIR = C.ROOT / "shared/loogle"
+LOOGLE_NOTE = ("Loogle unifies the pattern against the statements of Mathlib and its dependencies (Lean core, "
+               "Batteries, Aesop, Qq, Plausible, ...) as imported by `Mathlib` at the pinned revision. It does not "
+               "cover Cascade, workspaces or experimental sources. A hit is a lead to read and check; no hit says only "
+               "that nothing in that corpus matched this pattern, not that the result is absent from mathematics or "
+               "from Mathlib under another formulation.")
+
+
+def loogle_config():
+    try:
+        return json.loads((C.REPO_SNAPSHOT / "CascadeServer/config/loogle.json").read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def loogle_key(ident):
+    """The Mathlib shelf key of a build (deploy step 52's naming): lean<version>--<mathlib rev>."""
+    rev = (ident.get("packages") or {}).get("mathlib")
+    sel = (ident.get("toolchain") or {}).get("elan", "")
+    if not rev or ":v" not in sel:
+        return None
+    return f"lean{sel.split(':v', 1)[1]}--{rev}"
+
+
+def loogle_state(ident, bname):
+    """Whether pattern search can run for this build, and the labels every answer carries. Never runs anything."""
+    cfg = loogle_config()
+    out = {"build": bname, "corpus": "Mathlib (with its dependencies) as pinned by " + bname, "kind": "Loogle pattern",
+           "covers_cascade": False, "covers_workspaces": False}
+    def unavailable(why):
+        return {**out, "state": "unavailable", "reason": why}
+    if not cfg:
+        return unavailable("Loogle is not configured on this server (config/loogle.json missing)")
+    try:
+        cur = json.loads((LOOGLE_DIR / "current.json").read_text())
+    except (OSError, ValueError):
+        cur = None
+    if cur:
+        out["loogle"] = {"commit": cur.get("commit"), "toolchain": cur.get("toolchain"),
+                         "upstream": cfg.get("upstream"), "adaptation": cfg.get("adaptation")}
+    if not cfg.get("pattern_search"):
+        return unavailable("pattern search is disabled on this server (config/loogle.json pattern_search is false; "
+                           "the Mathlib index needs more memory than this host has spare). Name lookup still works: "
+                           "pass query instead of pattern")
+    if not cur or not cur.get("probe", {}).get("ok"):
+        return unavailable("no working Loogle binary is staged (deploy step 46)")
+    if cur.get("commit") != cfg.get("commit"):
+        return unavailable(f"the staged Loogle ({str(cur.get('commit'))[:12]}) is not the pinned one "
+                           f"({str(cfg.get('commit'))[:12]}); re-run deploy step 46")
+    tc = (ident.get("toolchain") or {}).get("elan")
+    if cur.get("toolchain") != tc:
+        return unavailable(f"Loogle was built with {cur.get('toolchain')}; {bname} uses {tc}")
+    key = loogle_key(ident)
+    if not key:
+        return unavailable(f"{bname} records no Mathlib revision")
+    index_key = f"{key}--loogle-{cur['commit'][:12]}"
+    try:
+        meta = json.loads((LOOGLE_DIR / "index" / index_key / "index.json").read_text())
+    except (OSError, ValueError):
+        return unavailable(f"no Mathlib index for {key} built by this Loogle (deploy step 47 is held until "
+                           "requested in config/loogle.json)")
+    if meta.get("key") != key or meta.get("loogle_commit") != cur.get("commit"):
+        return unavailable("the Mathlib index does not match this build's pins; it must be rebuilt (step 47)")
+    out["mathlib_rev"] = meta.get("mathlib_rev")
+    out["index"] = {k: meta.get(k) for k in ("key", "built_at", "build_secs", "memory_peak", "bytes")}
+    return {**out, "state": "available", "index_key": index_key}
+
+
+LOOGLE_PATTERN_RE = re.compile(r"^[^\x00-\x1f\x7f]{1,500}$")
+
+
+def parse_loogle(out: str):
+    """The JSON answer Loogle prints after 'Loogle is ready.' in --interactive mode, or None."""
+    for line in out.splitlines():
+        line = line.strip()
+        if line.startswith("{"):
+            try:
+                d = json.loads(line)
+            except ValueError:
+                return None
+            return d if isinstance(d, dict) else None
+    return None
+
+
+def loogle_result(d, state, limit):
+    """A parsed Loogle answer as the tool's reply. Raises on anything that is not a well-formed answer."""
+    if d is None:
+        raise C.GatewayError("Loogle's output could not be read; nothing is concluded from this query")
+    labels = {k: v for k, v in state.items() if k not in ("state", "index_key")}
+    if "error" in d:
+        return {**labels, "outcome": "query_error", "error": str(d["error"])[:600],
+                "suggestions": [str(x)[:200] for x in (d.get("suggestions") or [])[:10]],
+                "note": "Loogle could not read this pattern (the query was not run). " + LOOGLE_NOTE}
+    hits = d.get("hits")
+    if not isinstance(hits, list) or not isinstance(d.get("count"), int):
+        raise C.GatewayError("Loogle's answer is malformed; nothing is concluded from this query")
+    rows = [{"name": h.get("name"), "module": h.get("module"), "statement": (h.get("type") or "").strip()[:600],
+             "doc": (h.get("doc") or "").split("\n")[0][:300] or None}
+            for h in hits[:limit] if isinstance(h, dict) and h.get("name")]
+    return {**labels, "outcome": "matches" if d["count"] else "no_match", "count": d["count"],
+            "shown": len(rows), "results": rows, "header": str(d.get("header") or "").strip()[:600],
+            "heartbeats": d.get("heartbeats"),
+            "note": LOOGLE_NOTE + " `count` is Loogle's total; at most `limit` are shown."}
+
+
+async def loogle_search(pattern, limit=20, build=None, release=None):
+    bname, ident = resolve_build(build, release)
+    state = loogle_state(ident, bname)
+    if state["state"] != "available":
+        return state
+    cfg = loogle_config() or {}
+    n = max(1, min(int(limit), int(cfg.get("max_results_cap", 50))))
+    ws = ensure_inspect_ws(ident)
+    # One admission ticket (core.run_job), like every compute job; the query goes on stdin, never into argv or logs.
+    rec, out, err = await C.run_job(ws, "loogle", [state["index_key"], str(n)], stdin=pattern + "\n\n",
+                                    timeout=float(cfg.get("query_timeout_secs", 120)))
+    if rec.get("exit"):
+        raise C.GatewayError(f"the Loogle job failed (exit {rec.get('exit')}): " + (err or out)[-600:])
+    return {**loogle_result(parse_loogle(out), state, n), "limit": n, "secs": rec.get("secs"),
+            "queue_secs": rec.get("queue_secs")}
+
+
+async def poll_loogle(principal, pattern, limit=20, build=None, release=None):
+    if not isinstance(pattern, str) or not LOOGLE_PATTERN_RE.match(pattern) or not pattern.strip():
+        raise C.GatewayError("pattern: one line of 1-500 characters")
+    bname, ident = resolve_build(build, release)
+    state = loogle_state(ident, bname)
+    if state["state"] != "available":
+        return state                                   # answered at once; nothing is queued or run
+    key = ("loogle", principal, bname, pattern, limit)
+    return await _long_poll(key, lambda: loogle_search(pattern, limit, build, release), {"build": bname})
+
 def source_read(path, release=None, source=None, declaration=None, start_line=None, end_line=None):
     if source and source.startswith(A.PREFIX):
         archive, paths = archive_files(source)
