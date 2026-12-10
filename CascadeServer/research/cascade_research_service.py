@@ -3448,7 +3448,9 @@ def return_file(b):
         (_cdir(cid) / "returns").mkdir(parents=True, exist_ok=True)
         head = yaml.safe_dump(fm, sort_keys=False, allow_unicode=True)   # not render(): that keeps record fields only
         atomic(_cdir(cid) / "returns" / f"{rid}.md", f"---\n{head}---\n\n{text.strip()}\n")
-        return {"commission": cid, "return_id": rid, **_ccommit(cid, "return", rid, who)}
+        out = {"commission": cid, "return_id": rid, **_ccommit(cid, "return", rid, who)}
+        lines = reuse_lines_report(cid, text)       # additive: what the reuse lines in this return say (never refuses)
+        return dict(out, reuse_lines=lines) if lines else out
     return idempotent("return_file", b, run)
 
 
@@ -4172,14 +4174,14 @@ def _trailers(text):
     return t
 
 
-def _log_commits(rev_range, since=None):
+def _log_commits(rev_range, since=None, extra=()):
     """[(sha, first parent or None, iso time, trailers, subject, [(status, path)])], oldest first, for commits
-    touching the records directory."""
+    touching the records directory. extra: more `git log` selection arguments (--grep, -G)."""
     args = ["log", "--reverse", "--first-parent", "-m", "--format=%x1e%H%x1f%P%x1f%cI%x1f%s%x1f%B%x1d",
             "--name-status", "--no-renames"]
     if since:
         args.append(f"--since={since}")
-    args += [rev_range, "--", RECS]
+    args += [*extra, rev_range, "--", RECS]
     out = []
     for chunk in git(*args, check=False).stdout.split("\x1e"):
         if "\x1d" not in chunk:
@@ -4918,6 +4920,661 @@ def atlas_card(b):
 
 # ----------------------------------------------------------------------------------------------- server
 
+# ----------------------------------------------------------------------------------------------- reuse ledger
+# When did the deck do work that would otherwise have been done again? Three outcomes, never mutually exclusive:
+#   reused_unchanged   an existing card was used as stated in later work (a dependency, a citation, or an explicit
+#                      application), and the commission did not change it;
+#   duplicate_avoided  a finding brought forward to file was found already stated, at the proposed scope, by a card;
+#   answered_from_deck a question raised in a commission was answered by results the deck already held, in full
+#                      (complete) or in part with what remained to be done (partial).
+# Derived wherever git, the commit trailers and the relations already establish an event (reused_unchanged from
+# depends_on and citations). Mathematical judgment is captured once, as a strict line in the return an archivist or
+# investigator already files (as COVERS: is), and pinned here: the card revisions, the deck as it stood, the question
+# as raised. Nothing is stored and nothing is written; a card is never edited to register reuse. Silence, a blocked
+# read and a search that led nowhere stay unknown. An event is counted once however many returns, retries or
+# preservation passes restate it.
+REUSE_SCHEMA = "cascade.reuse/1"
+REUSE_LINE_RX = re.compile(r"^\s*(DUPLICATE-AVOIDED|USED-AS-STATED|ANSWERED-FROM-DECK|PART):\s*(.+?)\s*$")
+REUSE_KW_RX = re.compile(r"^(covered by|scope|at|from|in|did|source|deck|repeat of|by|needs)\b[:\s]*(.*)$", re.I | re.S)
+REUSE_REF_RX = re.compile(r"^([A-Za-z0-9][A-Za-z0-9-]*)(?:\s*§+\s*(.+?))?$")
+REUSE_COVER = ("same", "broader")
+REUSE_NEEDS = ("lemma", "hypothesis", "inference")
+REUSE_OUTCOMES = ("duplicate_avoided", "reused_unchanged", "answered_from_deck")
+REUSE_DEFAULT_DAYS = 14
+
+
+def _rnorm(s):
+    """A text as compared for identity: case, width, whitespace, markdown emphasis and edge punctuation ignored."""
+    s = unicodedata.normalize("NFKC", str(s or "")).casefold().replace("*", "").replace("`", "")
+    return re.sub(r"\s+", " ", s).strip(" .;:,\"'“”‘’")
+
+
+def _qkey(text):
+    return hashlib.sha256(_rnorm(text).encode()).hexdigest()[:12]
+
+
+def _rref(s):
+    m = REUSE_REF_RX.match((s or "").strip())
+    if not m:
+        return None
+    secs = [x.strip().lstrip("§").strip(" .") for x in re.split(r"\s*(?:,|&|\band\b)\s*", m.group(2) or "") if x.strip()]
+    return {"card": current_id(m.group(1)), "sections": [x for x in secs if x]}
+
+
+def _seclabel(h):
+    m = re.match(r"^(\d+(?:\.\d+)*)[.\s]", h + " ")
+    return m.group(1) if m else h
+
+
+def _find_section(body, sec):
+    """(heading, text) of the section a reference names: '3', '§3', a heading or its start, or 'claim'."""
+    secs = sections_of(body)
+    s = _rnorm(sec).lstrip("§").strip()
+    for h, a, b in secs:
+        if _rnorm(h) == s:
+            return h, body[a:b]
+    m = re.fullmatch(r"(\d+(?:\.\d+)*)", s)
+    if m:
+        for h, a, b in secs:
+            if re.match(rf"^{re.escape(m.group(1))}(?:\.(?!\d)|\s|$)", h):
+                return h, body[a:b]
+    for h, a, b in secs:
+        if s and _rnorm(h).startswith(s):
+            return h, body[a:b]
+    return None
+
+
+def parse_reuse_lines(text):
+    """The strict lines of a return: [items], [problems]. One line each, fields separated by ' | ':
+      DUPLICATE-AVOIDED: <the finding as it would have been filed> | covered by <card> [§<section>] | scope same|broader [| at <commit>] [| from <who>]
+      USED-AS-STATED: <card> [§<sections>] | in <card> [§<section>] or return <id> | did <what it did> [| at <commit>]
+      ANSWERED-FROM-DECK: <the question as raised> | source brief|return <id>|<card> | deck open|<commit> [| repeat of <question key>]
+      PART: <a substantive part> | by <card> [§<section>] [as stated|explained] [| needs lemma|hypothesis|inference: <work that remained>]
+      PART: <a substantive part> | needs lemma|hypothesis|inference: <work that remained>
+    PART lines directly follow their ANSWERED-FROM-DECK line."""
+    items, problems, deck = [], [], None
+    for n, raw in enumerate((text or "").splitlines(), 1):
+        m = REUSE_LINE_RX.match(raw)
+        if not m:
+            deck = None
+            continue
+        kind, rest = m.groups()
+        fields = re.split(r"\s+\|\s+", rest)
+        kws, errs = {}, []
+        for f in fields[1:]:
+            k = REUSE_KW_RX.match(f.strip())
+            if k:
+                kws[k.group(1).lower()] = k.group(2).strip()
+            else:
+                errs.append(f"unrecognised field {f.strip()[:40]!r}")
+        it = {"kind": kind, "line": n, "text": fields[0].strip(), "fields": kws, "errors": errs, "parts": []}
+        if kind == "PART":
+            if deck is None:
+                problems.append({"line": n, "problem": "PART line without an ANSWERED-FROM-DECK line directly above"})
+            else:
+                deck["parts"].append(it)
+            continue
+        items.append(it)
+        deck = it if kind == "ANSWERED-FROM-DECK" else None
+    return items, problems
+
+
+def _scope_word(s):
+    return (s or "").strip().lower().split()[0] if (s or "").strip() else ""
+
+
+def _check_reuse_item(it):
+    """Structural errors of one parsed item (what the line itself must say)."""
+    e, f = it["errors"], it["fields"]
+    if it["kind"] == "DUPLICATE-AVOIDED":
+        if len(it["text"]) < 12:
+            e.append("the proposed finding is missing or too short to identify it")
+        if not (f.get("covered by") and _rref(f["covered by"])):
+            e.append("covered by <card> [§section] is required")
+        if not f.get("scope"):
+            e.append("scope same|broader is required (a card that states less than was proposed does not cover it)")
+    elif it["kind"] == "USED-AS-STATED":
+        if not _rref(it["text"]):
+            e.append("first field must be the card used: <card> [§sections]")
+        if not f.get("in"):
+            e.append("in <card §section | return id> is required: where it was used")
+    elif it["kind"] == "ANSWERED-FROM-DECK":
+        if len(it["text"]) < 12:
+            e.append("the question as raised is missing")
+        src = f.get("source", "")
+        if not (src.lower() == "brief" or re.match(r"^return\s+\S+$", src, re.I) or _rref(src)):
+            e.append("source brief | return <id> | <question card> is required")
+        if not (f.get("deck", "").lower() == "open" or re.fullmatch(r"[0-9a-f]{7,40}", f.get("deck", ""))):
+            e.append("deck open | <memory commit> is required: the deck as it stood when the question was raised")
+        if not it["parts"]:
+            e.append("at least one PART line is required")
+        for p in it["parts"]:
+            pf = p["fields"]
+            if not (pf.get("by") and _rref(re.sub(r"\s+(as stated|explained)$", "", pf["by"], flags=re.I))) and not pf.get("needs"):
+                p["errors"].append("a PART names the card that answered it (by) or what remained (needs)")
+            if pf.get("needs") and _scope_word(pf["needs"]).rstrip(":") not in REUSE_NEEDS:
+                p["errors"].append("needs lemma|hypothesis|inference: <work that remained>")
+    return e
+
+
+def reuse_lines_report(cid, text):
+    """What a return's reuse lines say, checked against the memory as it now stands (returned when a return is
+    filed; never refuses it, since a return is never edited: a fixing line goes in a later return and counts once)."""
+    items, problems = parse_reuse_lines(text)
+    if not items and not problems:
+        return None
+    recs, _ = load_all()
+    out = {"recognized": {}, "problems": list(problems)}
+    for it in items:
+        errs = _check_reuse_item(it)
+        refs = []
+        if it["kind"] == "DUPLICATE-AVOIDED":
+            refs = [it["fields"].get("covered by", "")]
+        elif it["kind"] == "USED-AS-STATED":
+            refs = [it["text"]]
+        elif it["kind"] == "ANSWERED-FROM-DECK":
+            refs = [re.sub(r"\s+(as stated|explained)$", "", p["fields"].get("by", ""), flags=re.I)
+                    for p in it["parts"] if p["fields"].get("by")]
+        for s in refs:
+            r = _rref(s)
+            if r and r["card"] not in recs:
+                errs.append(f"{r['card']} is not a card in the memory")
+            elif r:
+                for sec in r["sections"]:
+                    if not _find_section(recs[r["card"]]["body"], sec):
+                        errs.append(f"{r['card']} has no section {sec!r}")
+        for p in it["parts"]:
+            errs += p["errors"]
+        if errs:
+            out["problems"].append({"line": it["line"], "kind": it["kind"], "problem": "; ".join(errs)})
+        else:
+            out["recognized"][it["kind"]] = out["recognized"].get(it["kind"], 0) + 1
+    out["note"] = ("Recognized lines are pinned to this return's commit and counted once however often they are "
+                   "restated. A line with a problem is not counted; correct it in a later return.")
+    return out
+
+
+# ---- derivation from git
+def _rev_in(recs, rid):
+    r = recs.get(rid)
+    return revision_of(r["fm"], r["body"]) if r else None
+
+
+def _cite_map(body, rx, self_id):
+    """{(section label, cited card): set of cited section numbers}: where a body names another card, read in keys."""
+    if not rx:
+        return {}
+    body, out = rekey_text(body), {}
+    for h, a, b in sections_of(body):
+        text = body[a:b]
+        for m in rx.finditer(text):
+            if m.group(1) == self_id:
+                continue
+            ms = re.match(r"\s*§+\s*([0-9][0-9.,\s§&]*(?:and\s+\d[\d.]*)?)", text[m.end(): m.end() + 40])
+            secs = set(re.findall(r"\d+(?:\.\d+)*", ms.group(1))) if ms else set()
+            out.setdefault((_seclabel(h), m.group(1)), set()).update(secs)
+    return out
+
+
+def _dep_set(fm):
+    out = {}
+    for item in fm.get("relations") or []:
+        k = _rel_key(item)
+        if k and k[0] == "depends_on":
+            out[(current_id(k[1]), k[2].get("part") or "")] = k[2].get("note") or ""
+    return out
+
+
+def _use_candidates(commits, recs_now):
+    """Evidence of use from commits: depends_on relations and citations that a commit introduced into a card, by the
+    commission and participant the writer was bound to. Merged to one candidate per (commission, consumer, target)."""
+    rx = _ref_rx(set(recs_now))
+    specs = []
+    for sha, parent, _at, tr, _s, files in commits:
+        if tr.get("op") in ("rekey", "delete") or not files:
+            continue
+        for st, path in files:
+            if st in "AM":
+                specs.append(f"{sha}:{path}")
+                if parent and st == "M":
+                    specs.append(f"{parent}:{path}")
+    blobs = _blobs(specs)
+    cands = {}
+    for sha, parent, at, tr, _s, files in commits:
+        if tr.get("op") in ("rekey", "delete"):
+            continue
+        for st, path in files:
+            after = _parse_or_none(blobs.get(f"{sha}:{path}"), path)
+            if st not in "AM" or not after:
+                continue
+            before = _parse_or_none(blobs.get(f"{parent}:{path}"), path) if parent and st == "M" else None
+            y = current_id(Path(path).stem)
+            new_deps = {k: n for k, n in _dep_set(after[0]).items() if not before or k not in _dep_set(before[0])}
+            a_cites = _cite_map(after[1], rx, y)
+            b_cites = _cite_map(before[1], rx, y) if before else {}
+            hits = []                                   # (target, consumer section, target sections, kind, detail)
+            for (x, part), note in new_deps.items():
+                ms = re.match(r"\s*§+\s*(\S+?)[\s,.;]", note + " ")
+                hits.append((x, ms.group(1) if ms else None, [part] if part else [], "dependency",
+                             {"target_part": part or None, "consumer_note": note or None}))
+            for (label, x), secs in a_cites.items():
+                if (label, x) not in b_cites:
+                    hits.append((x, label, sorted(secs), "citation", {}))
+            for x, csec, tsecs, kind, detail in hits:
+                if x == y or x not in recs_now:
+                    continue
+                key = (tr.get("commission"), y, x)
+                c = cands.setdefault(key, {"commission": tr.get("commission"), "consumer": y, "target": x,
+                                           "consumer_sections": set(), "target_sections": set(), "evidence": [],
+                                           "commit": sha, "at": at, "participant": tr.get("participant"),
+                                           "principal": tr.get("principal"), "op": tr.get("op")})
+                if csec:
+                    c["consumer_sections"].add(csec)
+                c["target_sections"].update(s for s in tsecs if s)
+                if not any(e["kind"] == kind and e["commit"] == sha for e in c["evidence"]):
+                    c["evidence"].append({"kind": kind, "commit": sha, "at": at, **detail})
+    return cands
+
+
+def _changed_under(x, cid):
+    """Commits by `cid` that changed what card x claims (its revision), rekeys excepted."""
+    if not cid:
+        return []
+    paths = record_paths(x)
+    shas = git("log", "--format=%H", "--first-parent", "-m", "-E",
+               f"--grep=^Cascade-Research-Commission: {re.escape(cid)}$", "--", *paths, check=False).stdout.split()
+    out = []
+    for c in shas:
+        if re.search(r"^Cascade-Research-Op: rekey$", git("log", "-1", "--format=%B", c).stdout, re.M):
+            continue
+        blobs = _blobs([f"{c}:{p}" for p in paths] + [f"{c}^:{p}" for p in paths])
+        new = next((b for p in paths if (b := blobs.get(f"{c}:{p}"))), None)
+        old = next((b for p in paths if (b := blobs.get(f"{c}^:{p}"))), None)
+        pn, po = _parse_or_none(new, "x"), _parse_or_none(old, "x")
+        if pn and (not po or revision_of(*pn) != revision_of(*po)):
+            out.append(c)
+    return out
+
+
+def _pin(commit, ref, recs_cache):
+    """A card (and the sections named) as it stood at a memory commit."""
+    recs = recs_cache.setdefault(commit, load_at_current(commit)[0])
+    r = recs.get(ref["card"])
+    if not r:
+        return {"card": ref["card"], "existed": False}
+    secs = []
+    for s in ref["sections"]:
+        f = _find_section(r["body"], s)
+        secs.append({"ref": s, "heading": f[0] if f else None, "found": bool(f)})
+    return {"card": ref["card"], "existed": True, "title": title_of(r["body"]), "revision": revision_of(r["fm"], r["body"]),
+            "sections": secs, "commit": commit}
+
+
+def _bare_commit(spec):
+    r = git("rev-parse", "--verify", "-q", f"{spec}^{{commit}}", check=False)
+    return r.stdout.strip() if r.returncode == 0 and git("merge-base", "--is-ancestor", r.stdout.strip(), "HEAD", check=False).returncode == 0 else None
+
+
+def _return_commit(cid, rid):
+    return git("log", "-1", "--format=%H", "--", f"{COMS}/{cid}/returns/{rid}.md", check=False).stdout.strip() or None
+
+
+def _brief_title(cid):
+    try:
+        return _cload(cid).get("title")
+    except Bad:
+        return None
+
+
+def _line_events(cids, recs_now, problems, unestablished):
+    """Judgments filed as lines in returns, verified and pinned. {key: event} for the three line kinds."""
+    out, pins = {}, {}
+    scanned = with_lines = 0
+    for cid in cids:
+        for f in _returns(cid):
+            fm, body = parse(f.read_text(), f.name)
+            scanned += 1
+            items, probs = parse_reuse_lines(body)
+            for p in probs:
+                problems.append({"commission": cid, "return": f.stem, **p})
+            if not items:
+                continue
+            with_lines += 1
+            rc = _return_commit(cid, f.stem)
+            who = fm.get("participant_id") or re.match(r"^\d{3}-((?:lead|[a-z][a-z-]{1,30}-\d{1,3}))-", f.stem).group(1)
+            base = {"commission": cid, "return": f.stem, "participant": who, "filed_at": fm.get("filed_at"),
+                    "return_commit": rc}
+            for it in items:
+                errs = _check_reuse_item(it) + [x for p in it["parts"] for x in p["errors"]]
+                if errs:
+                    problems.append({**{k: base[k] for k in ("commission", "return")}, "line": it["line"],
+                                     "kind": it["kind"], "problem": "; ".join(errs)})
+                    continue
+                at = it["fields"].get("at")
+                pin_at = (_bare_commit(at) if at else rc)
+                if not pin_at:
+                    problems.append({**{k: base[k] for k in ("commission", "return")}, "line": it["line"],
+                                     "kind": it["kind"], "problem": f"at {at}: not a commit of this memory"})
+                    continue
+                if it["kind"] == "DUPLICATE-AVOIDED":
+                    _dup_event(out, base, it, pin_at, pins, unestablished, recs_now)
+                elif it["kind"] == "USED-AS-STATED":
+                    _used_event(out, base, it, pin_at, pins)
+                else:
+                    _deck_event(out, base, it, pins, unestablished, problems, recs_now)
+    return out, {"returns_scanned": scanned, "returns_with_reuse_lines": with_lines}
+
+
+def _dup_event(out, base, it, pin_at, pins, unestablished, recs_now):
+    ref = _rref(it["fields"]["covered by"])
+    scope = _scope_word(it["fields"]["scope"])
+    pin = _pin(pin_at, ref, pins)
+    why = (None if scope in REUSE_COVER and pin["existed"] and all(s["found"] for s in pin["sections"]) else
+           f"scope {scope!r}: a card that states less than was proposed does not cover it" if scope not in REUSE_COVER else
+           f"{ref['card']} did not exist at {pin_at[:12]}" if not pin["existed"] else
+           "a named section was not found in the card as it stood then")
+    if why:
+        unestablished.append({"outcome": "duplicate_avoided", "return": base["return"], "commission": base["commission"],
+                              "proposed": it["text"], "reason": why})
+        return
+    recs = pins[pin_at]
+    r = recs[ref["card"]]
+    covered = (" ".join(_find_section(r["body"], s)[1] for s in ref["sections"]) if ref["sections"] else r["body"])
+    names = set(re.findall(r"`([^`\s]{3,80})`", it["text"]))
+    shared = sorted(n for n in names if n in covered)
+    key = ("dup", base["commission"], _qkey(it["text"]))
+    ev = out.setdefault(key, {"outcome": "duplicate_avoided", "commission": base["commission"], "proposed": it["text"],
+                              "question_key": _qkey(it["text"]), "covered_by": [], "judgments": [], "at": base["filed_at"]})
+    if not any(c["card"] == ref["card"] and c["sections"] == ref["sections"] for c in ev["covered_by"]):
+        ev["covered_by"].append({"card": ref["card"], "title": pin["title"], "sections": pin["sections"],
+                                 "revision_when_judged": pin["revision"], "scope": scope, "judged_at": pin_at,
+                                 "revision_now": _rev_in(recs_now, ref["card"]),
+                                 "corroboration": {"declarations_named_in_proposal": sorted(names),
+                                                   "found_in_covering_text": shared,
+                                                   "note": ("every declaration the proposal names is in the covering text" if names and len(shared) == len(names)
+                                                            else "judgment only: the proposal names no declaration" if not names
+                                                            else "judgment only: some named declarations are not in the covering text")}})
+    ev["judgments"].append({k: base[k] for k in ("return", "participant", "filed_at", "return_commit")} | {"from": it["fields"].get("from")})
+
+
+def _used_event(out, base, it, pin_at, pins):
+    ref = _rref(it["text"])
+    pin = _pin(pin_at, ref, pins)
+    where = it["fields"]["in"]
+    wref = _rref(where) if not re.match(r"^return\s", where, re.I) else None
+    key = ("use", base["commission"], wref["card"] if wref else None, ref["card"], _rnorm(where) if not wref else "")
+    out.setdefault(key, {"outcome": "reused_unchanged", "commission": base["commission"], "consumer": wref["card"] if wref else None,
+                         "consumer_sections": wref["sections"] if wref else [], "target": ref["card"],
+                         "target_sections": ref["sections"], "evidence": [], "judgments": [], "pin": pin, "pin_commit": pin_at,
+                         "used_in": where, "at": base["filed_at"], "commit": pin_at, "participant": base["participant"]})
+    ev = out[key]
+    ev["evidence"].append({"kind": "applied", "return": base["return"], "commit": base["return_commit"],
+                           "did": it["fields"].get("did"), "in": where})
+    ev["judgments"].append({k: base[k] for k in ("return", "participant", "filed_at", "return_commit")})
+
+
+def _deck_event(out, base, it, pins, unestablished, problems, recs_now):
+    cid, f = base["commission"], it["fields"]
+    deck = (git("log", "--diff-filter=A", "--format=%H", "--", f"{COMS}/{cid}/COMMISSION.md", check=False).stdout.split() or [None])[-1] \
+        if f["deck"].lower() == "open" else _bare_commit(f["deck"])
+    if not deck:
+        problems.append({"commission": cid, "return": base["return"], "line": it["line"], "kind": it["kind"],
+                         "problem": f"deck {f['deck']}: not a commit of this memory"})
+        return
+    src = f["source"]
+    if src.lower() == "brief":
+        sb = git("show", f"{deck}:{COMS}/{cid}/COMMISSION.md", check=False)
+        src_text, src_label = sb.stdout, f"brief of {cid}"
+    elif src.lower().startswith("return "):
+        p = _cdir(cid) / "returns" / (src.split(None, 1)[1] + ".md")
+        src_text, src_label = (parse(p.read_text(), p.name)[1] if p.exists() else ""), src
+    else:
+        q = _rref(src)
+        sb = git("show", f"{deck}:{RECS}/{q['card']}.md", check=False)
+        src_text, src_label = (parse(sb.stdout, q["card"])[1] if sb.returncode == 0 else ""), f"question card {q['card']}"
+    if _rnorm(it["text"]) not in _rnorm(src_text):
+        unestablished.append({"outcome": "answered_from_deck", "return": base["return"], "commission": cid, "question": it["text"],
+                              "reason": f"the question text was not found in {src_label}; quote it as it was raised"})
+        return
+    parts, now_recs = [], recs_now
+    for p in it["parts"]:
+        pf = p["fields"]
+        by = re.sub(r"\s+(as stated|explained)$", "", pf.get("by", ""), flags=re.I)
+        mode = "as stated" if re.search(r"\bas stated$", pf.get("by", ""), re.I) else "explained"
+        need = None
+        if pf.get("needs"):
+            kind, _, work = pf["needs"].partition(":")
+            need = {"kind": _scope_word(kind).rstrip(":"), "work_that_remained": work.strip()}
+        part = {"part": p["text"], "mode": mode if by else None, "needs": need}
+        if by:
+            ref = _rref(by)
+            pin_d = _pin(deck, ref, pins)
+            rev_now = _rev_in(now_recs, ref["card"])
+            part["deck_result"] = {"card": ref["card"], "title": pin_d.get("title"), "sections": pin_d.get("sections", []),
+                                   "existed_in_deck_then": pin_d["existed"], "revision_in_deck": pin_d.get("revision"),
+                                   "revision_now": rev_now, "unchanged_since_deck": pin_d.get("revision") == rev_now}
+            sec_ok = all(s["found"] for s in pin_d.get("sections", []))
+            part["status"] = ("not_in_deck_then" if not pin_d["existed"] or not sec_ok else
+                              "deck_supplied_work_remained" if need else "answered_from_deck")
+        else:
+            part["status"] = "work_remained"
+        parts.append(part)
+    answered = [x for x in parts if x["status"] == "answered_from_deck"]
+    status = "complete" if len(answered) == len(parts) else "partial" if any(x["status"] in ("answered_from_deck", "deck_supplied_work_remained") for x in parts) else None
+    if status is None:
+        unestablished.append({"outcome": "answered_from_deck", "return": base["return"], "commission": cid, "question": it["text"],
+                              "reason": "no part was answered by a result the deck held then"})
+        return
+    qk = _qkey(it["text"])
+    key = ("deck", cid, qk)
+    ev = out.setdefault(key, {"outcome": "answered_from_deck", "commission": cid, "question": it["text"], "question_key": qk,
+                              "question_source": src_label, "repeat_of": f.get("repeat of"), "deck_commit": deck,
+                              "parts": parts, "status": status, "judgments": [], "at": base["filed_at"]})
+    ev["judgments"].append({"return": base["return"], "participant": base["participant"], "filed_at": base["filed_at"],
+                            "return_commit": base["return_commit"], "status": status})
+    if ev["judgments"][-1]["return"] != ev["judgments"][0]["return"]:      # a later pass restated it: latest judgment stands
+        ev.update(parts=parts, status=status)
+    ev["judgments_agree"] = len({j["status"] for j in ev["judgments"]}) == 1
+
+
+def _canon_cid(v):
+    try:
+        return _cid({"commission": v})[0]
+    except Bad:
+        return None
+
+
+def _consult_index(consults, recs_now):
+    """Opens of a card by a commission (the call recorder), blocked reads kept apart: they establish nothing."""
+    ok, blocked = {}, []
+    for c in consults or []:
+        if not isinstance(c, dict) or not isinstance(c.get("id"), str):
+            continue
+        x = current_id(c["id"])
+        if c.get("outcome") == "ok":
+            ok.setdefault((_canon_cid(c.get("commission")), x), []).append(c)
+        else:
+            blocked.append({k: c.get(k) for k in ("at", "tool", "id", "commission", "participant", "outcome")})
+    return ok, blocked
+
+
+def reuse(b):
+    """The reuse ledger: which outcomes the memory's own evidence establishes, with the evidence to inspect."""
+    f = {k: b.get(k) for k in ("in_commission", "card", "question", "topic", "since", "until", "outcome")}
+    limit = b.get("limit") if isinstance(b.get("limit"), int) and 1 <= b["limit"] <= 200 else 10
+    internal = b.get("include_internal") is True
+    if f["outcome"] not in (None, "all") + REUSE_OUTCOMES:
+        raise Bad(f"outcome: one of {', '.join(REUSE_OUTCOMES)}, or all")
+    for k in ("since", "until"):
+        if f[k] is not None and (not isinstance(f[k], str) or not re.match(r"^\d{4}-\d{2}-\d{2}([T ][\d:.+Z-]*)?$", f[k])):
+            raise Bad(f"{k}: an ISO date or time")
+    cid = _cid(b, "in_commission")[0] if f["in_commission"] else None
+    recs, _ = load_all()
+    cards = None
+    if f["card"]:
+        cards = {current_id(f["card"])}
+        if not cards <= set(recs):
+            raise Missing(f"card: no card {f['card']}")
+    if f["topic"]:
+        cards = (cards or set()) | {rid for _s, rid in rank(f["topic"], recs)[:30]}
+    since = f["since"] or (None if (cid or cards) else (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=REUSE_DEFAULT_DAYS)).strftime("%Y-%m-%d"))
+    extra = []
+    if cid:
+        extra += ["-E", f"--grep=^Cascade-Research-Commission: {re.escape(cid)}$"]
+    if cards:
+        names = sorted({n for c in cards for n in [c] + former_ids(c)})
+        extra += ["-G", "|".join(re.escape(n) for n in names)]
+    commits = [c for c in _log_commits("HEAD", since, extra) if not f["until"] or c[2][:len(f["until"])] <= f["until"]]
+    cands = _use_candidates(commits, recs)
+    pins, events, unestablished, problems = {}, [], [], []
+    cache = {}
+    for (c, y, x), cand in cands.items():
+        origin = creator_commission(x)
+        internal_use = bool(c) and origin in chain(c)
+        if internal_use and not internal:
+            continue
+        sup = _pin(cand["commit"], {"card": x, "sections": []}, pins)
+        if not sup["existed"]:
+            continue
+        changed = cache.setdefault((x, c), _changed_under(x, c))
+        cand.update(outcome="reused_unchanged", consumer_sections=sorted(cand["consumer_sections"]),
+                    target_sections=sorted(cand["target_sections"]), judgments=[],
+                    pin={"revision_supplied": sup["revision"], "at_commit": cand["commit"]})
+        cand["target_origin_commission"] = origin
+        cand["from_prior_work"] = not internal_use
+        cand["_changed"] = changed
+        events.append(cand)
+    # explicit applications and the judgment lines
+    scope_cids = [cid] if cid else sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml"))
+    lines, scan = _line_events(scope_cids, recs, problems, unestablished)
+    for key, ev in lines.items():
+        if key[0] == "use":
+            twin = next((e for e in events if e["outcome"] == "reused_unchanged" and e["commission"] == ev["commission"]
+                         and e["target"] == ev["target"] and (ev["consumer"] is None or e["consumer"] == ev["consumer"])), None)
+            if twin:
+                twin["evidence"].append(ev["evidence"][0]); twin["judgments"] += ev["judgments"]
+                continue
+            sup = ev["pin"]
+            ev.update(pin={"revision_supplied": sup.get("revision"), "at_commit": ev["pin_commit"]})
+            ev["_changed"] = cache.setdefault((ev["target"], ev["commission"]), _changed_under(ev["target"], ev["commission"]))
+            ev["from_prior_work"] = creator_commission(ev["target"]) not in chain(ev["commission"]) if ev["commission"] else True
+            if not sup.get("existed"):
+                unestablished.append({"outcome": "reused_unchanged", "commission": ev["commission"], "target": ev["target"],
+                                      "reason": "the card did not exist at the commit pinned"}); continue
+        events.append(ev)
+    ledger = []
+    for e in events:
+        if e["outcome"] == "reused_unchanged":
+            if not e.get("from_prior_work", True) and not internal:
+                continue
+            ch = e.pop("_changed", [])
+            e["unchanged_by_commission"] = not ch
+            e["changed_by_commission_at"] = ch
+            e["revision_now"] = _rev_in(recs, e["target"])
+            e["supplied_revision_is_current"] = e["pin"]["revision_supplied"] == e["revision_now"]
+            e["target_title"] = title_of(recs[e["target"]]["body"]) if e["target"] in recs else None
+            e["how_established"] = ("derived: " + " + ".join(sorted({x["kind"] for x in e["evidence"]})) +
+                                    (", with a judgment line" if e["judgments"] else ""))
+        ledger.append(e)
+    ledger.sort(key=lambda e: (str(e.get("at") or ""), e["outcome"]))
+    consults, blocked = _consult_index(b.get("consults"), recs)
+    for e in ledger:
+        if e["outcome"] == "reused_unchanged":
+            opens = consults.get((e["commission"], e["target"]), [])
+            e["consulted"] = {"opens": len(opens), "first_open": min((o["at"] for o in opens), default=None),
+                              "note": "an open establishes that the card was consulted, not that it was used"}
+    # filters
+    def involves(e, ids):
+        s = {e.get("target"), e.get("consumer")}
+        s |= {c["card"] for c in e.get("covered_by", [])}
+        s |= {p["deck_result"]["card"] for p in e.get("parts", []) if p.get("deck_result")}
+        return bool(s & ids)
+    sel = ledger
+    if f["in_commission"]:
+        sel = [e for e in sel if e["commission"] == cid]
+    if cards:
+        sel = [e for e in sel if involves(e, cards)]
+    if f["question"]:
+        qn = _rnorm(f["question"])
+        sel = [e for e in sel if e.get("question_key") == f["question"] or qn in _rnorm(e.get("question") or e.get("proposed") or "")]
+    if f["outcome"] not in (None, "all"):
+        sel = [e for e in sel if e["outcome"] == f["outcome"]]
+    if f["since"]:
+        sel = [e for e in sel if str(e.get("at") or "")[:len(f["since"])] >= f["since"]]
+    if f["until"]:
+        sel = [e for e in sel if str(e.get("at") or "")[:len(f["until"])] <= f["until"]]
+    counts = {"duplicate_avoided": sum(e["outcome"] == "duplicate_avoided" for e in sel),
+              "reused_unchanged": sum(e["outcome"] == "reused_unchanged" and e["unchanged_by_commission"] for e in sel),
+              "reused_but_changed_by_the_commission": sum(e["outcome"] == "reused_unchanged" and not e["unchanged_by_commission"] for e in sel),
+              "answered_from_deck": {"complete": sum(e.get("status") == "complete" for e in sel),
+                                     "partial": sum(e.get("status") == "partial" for e in sel)}}
+    by_card = _reuse_by_card(sel, recs)
+    comms = {}
+    for e in sel:
+        c = e["commission"]
+        if c and c not in comms:
+            try:
+                lg = commission_log({"commission": c})
+                comms[c] = {"title": _brief_title(c), "line_of_work": chain(c)[-1],
+                            "produced": {"records_created": lg["records_created"],
+                                         "records_revised": sorted({x["record"] for x in lg["events"] if x["op"] == "revise" and x["record"]}),
+                                         "writes": len(lg["events"])}}
+            except Bad:
+                comms[c] = {"title": None}
+    for e in sel:
+        e["new_work_alongside"] = bool(e["commission"] in comms and (comms[e["commission"]].get("produced") or {}).get("records_created"))
+    touched = {(e["commission"], e.get("target")) for e in ledger if e["outcome"] == "reused_unchanged"}
+    consulted_only = sorted({(c, x) for (c, x) in consults if c and (not cid or c == cid) and (c, x) not in touched
+                             and x not in set((comms.get(c, {}).get("produced") or {}).get("records_created", []))})
+    return {"schema": REUSE_SCHEMA, "head": head(), "query": {**{k: v for k, v in f.items() if v}, "include_internal": internal},
+            "counts": counts, "examples_shown": min(limit, len(sel)), "events": sel[:limit], "by_card": by_card[:limit],
+            "commissions": comms,
+            "unknown": {"consulted_without_evidence_of_use": [{"commission": c, "card": x, "opens": len(consults[(c, x)])}
+                                                            for c, x in consulted_only][:25],
+                        "blocked_reads": {"count": len(blocked), "examples": blocked[:5]},
+                        "judgment_lines_with_problems": problems[:25],
+                        "judgments_not_established": unestablished[:25],
+                        "scan": {"commits_scanned": len(commits), **scan}},
+            "reading": ("reused_unchanged is derived: a depends_on relation or a citation in work a commission wrote, "
+                        "with the card's revision at that commit, and `unchanged_by_commission` true when the commission "
+                        "wrote no revision of the card (the commission may still have produced new mathematics: see "
+                        "`commissions[*].produced` and `new_work_alongside`). duplicate_avoided and answered_from_deck "
+                        "exist only where a return carries the judgment lines (research_reuse is read-only; see the "
+                        "archivist's PRESERVE); each is pinned to the commit it was judged at and counted once. An open "
+                        "of a card establishes consultation only; a blocked read, an abandoned search or silence is "
+                        "unknown and is not counted either way. Events from before the judgment lines existed show "
+                        "only what git and the relations establish.")}
+
+
+def _reuse_by_card(events, recs):
+    """For each card: the different questions it has answered or served as stated, and the revisions that did it.
+    A question raised again (the same text) is one question; a commission that continues another is one line of work."""
+    cards = {}
+    for e in events:
+        if e["outcome"] == "reused_unchanged":
+            c = cards.setdefault(e["target"], {})
+            line = chain(e["commission"])[-1] if e["commission"] else None
+            q = c.setdefault(("commission-line", line), {"question": {"kind": "commission", "line_of_work": line,
+                             "title": _brief_title(line) if line else None}, "revisions": set(), "occasions": []})
+            q["revisions"].add(e["pin"]["revision_supplied"])
+            q["occasions"].append({"commission": e["commission"], "consumer": e["consumer"], "unchanged": e["unchanged_by_commission"]})
+        elif e["outcome"] == "answered_from_deck":
+            for p in e["parts"]:
+                if p["status"] == "answered_from_deck" and p["mode"] == "as stated":
+                    c = cards.setdefault(p["deck_result"]["card"], {})
+                    q = c.setdefault(("question", e["question_key"]), {"question": {"kind": "question", "key": e["question_key"],
+                                     "text": e["question"]}, "revisions": set(), "occasions": []})
+                    q["revisions"].add(p["deck_result"]["revision_in_deck"])
+                    q["occasions"].append({"commission": e["commission"], "part": p["part"], "unchanged_since_deck": p["deck_result"]["unchanged_since_deck"]})
+    out = []
+    for x, qs in cards.items():
+        out.append({"card": x, "title": title_of(recs[x]["body"]) if x in recs else None,
+                    "distinct_questions_answered_as_stated": len(qs),
+                    "questions": [{**q["question"], "revisions": sorted(q["revisions"]), "times": len(q["occasions"]),
+                                   "occasions": q["occasions"]} for q in qs.values()]})
+    return sorted(out, key=lambda r: (-r["distinct_questions_answered_as_stated"], r["card"]))
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "cascade-research/1"
 
@@ -5007,6 +5664,7 @@ class Handler(BaseHTTPRequestHandler):
             "/between": lambda: between(b), "/partners": lambda: partners(b), "/changes": lambda: changes(b),
             "/atlas/card": lambda: atlas_card(b), "/atlas/editions": lambda: {"editions": _atlas_editions(),
                                                                               "head": head()},
+            "/reuse": lambda: reuse(b),
             "/commission/list": lambda: {"ids": sorted(x.parent.name for x in (REPO / COMS).glob("*/commission.yaml"))}}
         if self.path in routes:
             fn = routes[self.path]

@@ -1160,6 +1160,30 @@ async def research_log(commission: str, since: str | None = None, participant_id
 
 
 @mcp.tool(annotations=RO)
+async def research_reuse(in_commission: str | None = None, card: str | None = None, question: str | None = None,
+                         topic: str | None = None, since: str | None = None, until: str | None = None,
+                         outcome: str | None = None, limit: int = 10, include_internal: bool = False,
+                         commission: str | None = None, participant_id: str | None = None) -> dict:
+    """When did the deck do work that would otherwise be done again? Three outcomes, which can coexist:
+    duplicate_avoided (a finding brought forward to file was already stated, at that scope, by a card or section),
+    reused_unchanged (an existing card was used as stated in later work, by a depends_on relation, a citation or an
+    explicit application, and the commission did not change it) and answered_from_deck (a question was answered by
+    results the deck already held, in full or in part, with what work remained). Ask by in_commission, card (and its
+    former ids), question (key or words of the question as raised), topic, since/until (ISO dates; the default is the
+    last 14 days when nothing narrows it) or outcome. Each event carries its pins: the card revisions supplied, the
+    deck commit, the question as raised, where it was used. by_card shows which different questions each card has
+    answered as stated (the same question asked again counts once). reused_unchanged is derived from git and the
+    relations alone; the other two exist only where a return carries the judgment lines (see the archivist). An open
+    of a card is consultation, not use; a blocked read, an abandoned search or silence stays unknown. Read-only.
+    (commission and participant_id only attribute this read.)"""
+    from . import usage
+    cons = usage.consults(since=None, commission=in_commission)
+    return await R.call(me(), "/reuse", {"in_commission": in_commission, "card": card, "question": question,
+                                         "topic": topic, "since": since, "until": until, "outcome": outcome,
+                                         "limit": limit, "include_internal": include_internal, "consults": cons})
+
+
+@mcp.tool(annotations=RO)
 async def research_grounds(id: str, store: str | None = None, commission: str | None = None, participant_id: str | None = None) -> dict:
     """A record's original grounds (its depends_on), its current grounds (resolved
     through carry-overs), whether warrant continues through every step, whether it is retired (and its current
@@ -1727,7 +1751,7 @@ REST = {
     "research_history": (research_history, True), "research_view": (research_view, True),
     "research_between": (research_between, True), "research_partners": (research_partners, True),
     "research_changes": (research_changes, True),
-    "research_log": (research_log, True), "research_grounds": (research_grounds, True),
+    "research_log": (research_log, True), "research_reuse": (research_reuse, True), "research_grounds": (research_grounds, True),
     "research_revise": (research_revise, True),
     "research_schema": (research_schema, True), "research_status": (research_status, True),
     "research_validate": (research_validate, True), "research_record": (research_record, True),

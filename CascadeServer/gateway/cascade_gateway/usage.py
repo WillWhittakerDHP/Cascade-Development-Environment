@@ -111,6 +111,24 @@ def _read(dirpath, since, until):
     return out, first
 
 
+OPEN_TOOLS = ("research_get", "research_view", "research_grounds", "research_history")
+
+
+def consults(since=None, until=None, commission=None, days=30, limit=5000):
+    """Opens of research cards by commission, from the call recorder: [{at, tool, id, commission, participant,
+    outcome}]. Establishes only that a card was opened (or that the open was blocked), never that it was used."""
+    now = datetime.now(timezone.utc)
+    until = until or now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    since = since or (now - timedelta(days=days)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rows, _ = _read(USAGE, since, until)
+    out = []
+    for r in rows:
+        if r.get("tool") in OPEN_TOOLS and r.get("id") and r.get("commission") and (not commission or r["commission"] == commission):
+            out.append({"at": r.get("at"), "tool": r["tool"], "id": r["id"], "commission": r["commission"],
+                        "participant": r.get("participant_id"), "outcome": r.get("outcome")})
+    return out[-limit:]
+
+
 def capability_index(repo=None):
     """(id, command words) for each advertised Lab instrument, read from the deployed registry's syntax (not executed)."""
     p = Path(repo or C.REPO_SNAPSHOT) / "CascadeLab/cascadelab/registry.py"
