@@ -274,6 +274,39 @@ ok(d16["counts"]["duplicate_avoided"] == 3 and heads == ["2. Instances", "3. Cas
                                                          "6. Bounds, 2 cases"],
    "the ledger pins the whole heading", d16["events"])
 
+# the label "Question:" is not part of the question
+ok(qq["events"] and qq["events"][0]["question"] == f"{QC_TEXT}?", "the Question: label is not part of the stored question", qq["events"])
+
+# a preservation pass that names nothing is told so, and is not counted as having found nothing
+nudge = ret("B015", a15, "preserve-B015-2", "Checked everything.\nCOVERS: returns 001; handoff none; research log through abc1234")
+ok("recorded as unknown" in (nudge.get("reuse_lines") or {}).get("note", ""), "a PRESERVE return with no reuse line is reminded, not counted", nudge)
+plain = ret("B015", a15, "formalize-B015-3", "A return that is not a preservation pass.")
+ok("reuse_lines" not in plain, "an ordinary return is not nagged", plain)
+
+# the rekey case: a question card with a dated id, written before the commission opened, renamed to a key afterwards
+def dated(rid, kind, title, claim):
+    pth = m.REPO / m.RECS / f"{rid}.md"
+    pth.write_text(m.render({"id": rid, "kind": kind, "version": "1.0.1", "state": "open", "concepts": []}, f"# {title}\n\n{claim}"))
+    res = m.commit([pth], "create", rid, title, None, "test", bound={"commission": "B007", "participant_id": a7})
+    assert res.get("committed"), res
+    return rid
+DQ_TEXT = "does the support family determine every answer the comparisons can give"
+DQ = dated("2026-12-06-support-family-and-answers", "question", "Does the family determine the answers?",
+           f"Question: {DQ_TEXT}? Candidate: yes.")
+call("/commission/open", {"commission": "B018", "text": "# Sixth line\n\nBefore the rename of its question card."})
+a18 = part("B018", "archivist")
+call("/commission/open", {"commission": "CE-91", "text": "# Rekey fixture"})
+d = call("/rekey", {"commission": "CE-91", "participant_id": "lead", "include_map": True})
+ok(d.get("ok") and DQ in d["key_map"]["map"], "the dry run renames the question card", d)
+DQK = d["key_map"]["map"][DQ]
+r = call("/rekey", {"commission": "CE-91", "participant_id": "lead", "dry_run": False, "expected_head": d["head"]})
+ok(r.get("ok") and r["committed"], "the migration applies after B018 opened", r)
+ret("B018", a18, "preserve-B018-1",
+    f"ANSWERED-FROM-DECK: {DQ_TEXT}? | source {DQK} | deck open\nPART: the finite case | by {D} §2 as stated\n")
+rk = reuse(in_commission="B018", outcome="answered_from_deck")
+ok(len(rk["events"]) == 1 and rk["events"][0]["question_source"] == f"question card {DQK}",
+   "a question card renamed after the commission opened is still found as it stood", rk["unknown"])
+
 # ================================================================== 4. line of work, silence
 ok(row["questions"][0]["occasions"][0]["commission"] in ("B012", "B013"), "occasions say which commissions")
 quiet = reuse(in_commission="B011")
