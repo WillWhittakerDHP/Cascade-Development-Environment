@@ -5332,8 +5332,8 @@ def _deck_event(out, base, it, pins, unestablished, problems, recs_now):
         src_text, src_label = (parse(p.read_text(), p.name)[1] if p.exists() else ""), src
     else:
         q = _rref(src)
-        sb = git("show", f"{deck}:{RECS}/{q['card']}.md", check=False)
-        src_text, src_label = (parse(sb.stdout, q["card"])[1] if sb.returncode == 0 else ""), f"question card {q['card']}"
+        qr = load_at_current(deck)[0].get(q["card"])      # as the deck stood, read under today's keys (a rekey since is no obstacle)
+        src_text, src_label = (qr["body"] if qr else ""), f"question card {q['card']}"
     if _rnorm(it["text"]) not in _rnorm(src_text):
         unestablished.append({"outcome": "answered_from_deck", "return": base["return"], "commission": cid, "question": it["text"],
                               "reason": f"the question text was not found in {src_label}; quote it as it was raised"})
