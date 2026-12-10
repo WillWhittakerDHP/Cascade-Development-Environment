@@ -1150,8 +1150,17 @@ def revise(b):
             if not (isinstance(add, list) and 0 < len(add) <= 40 and
                     all(isinstance(x, dict) and isinstance(x.get("decl"), str) for x in add)):
                 raise Bad("lean_add: a list of {decl, build or source, path?} citations")
-            have = {x.get("decl") for x in fm.get("lean") or [] if isinstance(x, dict)}
-            fm["lean"] = list(fm.get("lean") or []) + [x for x in add if x["decl"] not in have]
+            # A citation is the declaration at a build and source: the same name re-cited on another build or
+            # source (a port, a re-pin) is a new citation. Only an exact repeat is skipped, and it is reported.
+            key = lambda x: (x.get("decl"), x.get("build"), x.get("source"), x.get("path"))
+            have = {key(x) for x in fm.get("lean") or [] if isinstance(x, dict)}
+            fresh, skipped = [], []
+            for x in add:
+                (skipped if key(x) in have else fresh).append(x)
+                have.add(key(x))
+            fm["lean"] = list(fm.get("lean") or []) + fresh
+            if not fresh:
+                add = None
         changed = new_body != body or g is not None or add is not None or title != title_of(body)
         sub = b.get("substantive", True)
         if not isinstance(sub, bool):
@@ -1173,6 +1182,8 @@ def revise(b):
         p.write_text(render(fm, new_body))
         res = commit([p], "revise", rid, title, reason + (f"\n\n{withdrawn}" if withdrawn else ""), who, bound=bound)
         return {"id": rid, "kind": kind, "from_revision": before, "revision": revision_of(fm, new_body), **res,
+                **({"lean_added": len(fresh), "lean_skipped": [x["decl"] for x in skipped]}
+                   if b.get("lean_add") is not None else {}),
                 **({"acceptance_withdrawn": withdrawn} if withdrawn else {})}
     return idempotent("revise", b, do)
 
