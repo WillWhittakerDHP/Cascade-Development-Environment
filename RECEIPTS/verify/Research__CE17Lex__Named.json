@@ -1,0 +1,47 @@
+{
+ "schema": "CASCADE-LEAN-VERIFY-1",
+ "entry_point": "Research/CE17Lex/Named.lean",
+ "foundation_build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+ "workspace_head": null,
+ "kernels": [
+  "leanchecker"
+ ],
+ "verified_at": "2026-12-10T17:43:53Z",
+ "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx), depends on no axiom outside propext, Classical.choice, Quot.sound (its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
+ "modules": [
+  {
+   "path": "Research/CE17Lex/Bridges.lean",
+   "module": "Research.CE17Lex.Bridges",
+   "sha256": "fc508c39d3ec184f230d1d3a0d4d3da490cb3017ab66ab29ccc34f569718d794",
+   "axioms": [
+    "Quot.sound",
+    "propext"
+   ],
+   "declarations": 10,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 12.7
+    }
+   }
+  },
+  {
+   "path": "Research/CE17Lex/Named.lean",
+   "module": "Named",
+   "sha256": "93bd28883e79c1d8a3aca384bbb9d743e5116fe9a4f910bdc6d920fa7b02436f",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 5,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 14.4
+    }
+   }
+  }
+ ]
+}
