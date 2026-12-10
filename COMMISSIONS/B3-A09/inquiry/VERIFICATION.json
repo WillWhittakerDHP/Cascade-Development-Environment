@@ -1,0 +1,117 @@
+{
+ "command": "python3 -I -B scripts/research-lean.py check --base a55503a78af2507dab09d974972ab513afb0ce70 --full",
+ "ok": true,
+ "research_verification": "fresh elaboration of exactly the listed modules; inherited foundation/dependency builds may be cached",
+ "comparison_base": "a55503a78af2507dab09d974972ab513afb0ce70",
+ "checked_head": "03335b706dc8a03fa85adc1094ac3816ffd2c1e0",
+ "foundation": {
+  "id": "N-r2",
+  "status": "adopted and locked for Book III",
+  "receipt": "COMMISSIONS/B3-A01/FOUNDATION_LOCK.md",
+  "source_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
+  "archive": "sources/N-r2-candidate/Cascade_Books_I_II_Version_N_Repair_Candidate_r2_2026-12-02.zip",
+  "archive_sha256": "4af9ec4a88af1b456d7c8780567b2c86bfcac7ac2cdcf71c7f304e43083d5ec4",
+  "native_manifest_sha256": "3d348586edf5eb4eb9b4612e385a5260d4c61c40475501bdc74a31bd137239a8",
+  "native_files": 372,
+  "build_key": "0100a243e0214a15e1591280e1b01fbb808584aa33212ffb53b0edb3c2629dea",
+  "runtime_commit": "1487703e509dd1acffe533448e7d486028aa15e1",
+  "cache_key": "0c26a80f3ccbe332b0ae80d114e63eabc6e814b5ee2300257aaf0f1cddf50cb3"
+ },
+ "foundation_build_in_session": "fresh: 438 N-r2 modules compiled and kernel-checked from source in this session (lake build 768 s; Mathlib and dependencies from the pinned cache); later runs reused that verified build",
+ "compiler_controls_ok": true,
+ "modules": {
+  "COMMISSIONS/B3-A09/inquiry/Experiments.lean": {
+   "module": "Experiments",
+   "sha256": "a7a1873e663f1cad1f5436c43052b30abe9932cacb2384765f90d9586b6d17b0",
+   "ok": true,
+   "warnings": 0,
+   "errors": 0,
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "declarations": 156
+  },
+  "COMMISSIONS/B3-A06/observability/Filter.lean": {
+   "module": "«B3-A06».observability.Filter",
+   "sha256": "02822058f8b6f161963045704694fd5582fd3e6204adcdbef41414132345993c",
+   "ok": true,
+   "warnings": 0,
+   "errors": 0,
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "declarations": 37
+  },
+  "COMMISSIONS/B3-A09/inquiry/InformationStates.lean": {
+   "module": "InformationStates",
+   "sha256": "c60dc8119fc6612bd6884edbdbdbd1e403b3b3cfcca9212babfb717c0f156703",
+   "ok": true,
+   "warnings": 0,
+   "errors": 0,
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "declarations": 89
+  },
+  "COMMISSIONS/B3-A09/inquiry/LinearRecovery.lean": {
+   "module": "LinearRecovery",
+   "sha256": "731a2ee4750d5a31a31c13afa6ca58957bb02f91c04dda2188666536d3d34b40",
+   "ok": true,
+   "warnings": 0,
+   "errors": 0,
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "declarations": 52
+  },
+  "COMMISSIONS/B3-A09/inquiry/Observers.lean": {
+   "module": "Observers",
+   "sha256": "6a1d5cb4ad2573a9aa123df627d978eed3df9478e7ab140de8499a6eaa1e88f9",
+   "ok": true,
+   "warnings": 0,
+   "errors": 0,
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "declarations": 55
+  },
+  "COMMISSIONS/B3-A09/inquiry/Probabilistic.lean": {
+   "module": "Probabilistic",
+   "sha256": "1685d9f211f5559768677da12e92b71759bad045950f782fe1cbcefa5a1f0af7",
+   "ok": true,
+   "warnings": 0,
+   "errors": 0,
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "declarations": 38
+  },
+  "COMMISSIONS/B3-A09/inquiry/critic/CriticProbe.lean": {
+   "module": "CriticProbe",
+   "sha256": "573c78bd94a3ebb8a7a91c00a986342a66e49e57a49b3e66fc7d0f5a4aca662f",
+   "ok": true,
+   "warnings": 0,
+   "errors": 0,
+   "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+   ],
+   "declarations": 54
+  }
+ },
+ "python_checks": "python3 -I -B COMMISSIONS/B3-A09/inquiry/check.py: 12/12 passed (seed 20261202)",
+ "scope": "Formal consequences of the stated definitions on N-r2. External source theorems, physical models and numerical behaviour beyond the tested cases are not verified."
+}
