@@ -112,4 +112,73 @@ theorem undetermined :
 
 end CapUndetermined
 
+/-! Nested histories do not give `reuse = max fresh`: members u = 0, v = 1, w = 2; questions
+q0 = {u, w}, q1 = {v, w}, q2 = {w}; histories E false = {u, v} ⊆ E true = {u, v, w}.
+fresh(E false) ≤ 2, fresh(E true) ≤ 1, but reuse ≥ 3 (so reuse = 3 = Σ fresh). -/
+namespace NestedGap
+
+def sat (x q : Fin 3) : Prop :=
+  (x, q) ∈ ({(0, 0), (2, 0), (1, 1), (2, 1), (2, 2)} : Finset (Fin 3 × Fin 3))
+
+instance (x q : Fin 3) : Decidable (sat x q) := by unfold sat; infer_instance
+
+def Ef : Bool → Finset (Fin 3)
+  | false => {0, 1}
+  | true => Finset.univ
+
+def E (j : Bool) : Set (Fin 3) := ↑(Ef j)
+
+def G : Finset (Fin 3) := Finset.univ
+
+def J : Finset Bool := Finset.univ
+
+theorem nested : E false ⊆ E true := by intro x _; simp [E, Ef]
+
+theorem fresh_small_le : fresh sat univ E G false ≤ 2 := by
+  have hw : Witness sat univ ((↑G : Set (Fin 3)) ∩ E false) ↑({0, 1} : Finset (Fin 3)) := by
+    refine (witness_iff ?_).2 ?_
+    · intro y hy; exact ⟨by simp [G], hy⟩
+    · rintro q - ⟨x, ⟨-, hx⟩, hq⟩
+      have key : ∀ x q : Fin 3, x ∈ Ef false → sat x q →
+          ∃ y ∈ ({0, 1} : Finset (Fin 3)), sat y q := by decide
+      obtain ⟨y, hy, hyq⟩ := key x q hx hq
+      exact ⟨y, by exact_mod_cast hy, hyq⟩
+  exact Nat.sInf_le ⟨_, hw, rfl⟩
+
+theorem fresh_large_le : fresh sat univ E G true ≤ 1 := by
+  have hw : Witness sat univ ((↑G : Set (Fin 3)) ∩ E true) ↑({2} : Finset (Fin 3)) := by
+    refine (witness_iff ?_).2 ?_
+    · intro y _; exact ⟨by simp [G], by simp [E, Ef]⟩
+    · rintro q - ⟨x, ⟨-, hx⟩, hq⟩
+      have key : ∀ x q : Fin 3, x ∈ Ef true → sat x q →
+          ∃ y ∈ ({2} : Finset (Fin 3)), sat y q := by decide
+      obtain ⟨y, hy, hyq⟩ := key x q hx hq
+      exact ⟨y, by exact_mod_cast hy, hyq⟩
+  exact Nat.sInf_le ⟨_, hw, rfl⟩
+
+theorem reuse_ge : 3 ≤ reuse sat univ E G J := by
+  refine le_csInf (reuse_nonempty G J) ?_
+  rintro n ⟨W, hW, rfl⟩
+  have h := (serves_iff hW.1).1 hW
+  have mem : ∀ (j : Bool) (q x : Fin 3), x ∈ Ef j → sat x q →
+      (∀ y, y ∈ Ef j → sat y q → y = x) → x ∈ W := by
+    intro j q x hx hq huniq
+    obtain ⟨y, hyW, hyE, hyq⟩ :=
+      h j (Finset.mem_univ _) q (mem_univ _) ⟨x, Finset.mem_univ _, hx, hq⟩
+    exact huniq y hyE hyq ▸ hyW
+  have h0 : (0 : Fin 3) ∈ W := mem false 0 0 (by decide) (by decide) (by decide)
+  have h1 : (1 : Fin 3) ∈ W := mem false 1 1 (by decide) (by decide) (by decide)
+  have h2 : (2 : Fin 3) ∈ W := mem true 2 2 (by decide) (by decide) (by decide)
+  have hsub : (Finset.univ : Finset (Fin 3)) ⊆ W := by
+    intro x _; fin_cases x <;> assumption
+  simpa using Finset.card_le_card hsub
+
+/-- Nested histories, yet reuse exceeds the largest fresh value. -/
+theorem nested_gap :
+    E false ⊆ E true ∧ fresh sat univ E G false ≤ 2 ∧ fresh sat univ E G true ≤ 1 ∧
+      3 ≤ reuse sat univ E G J :=
+  ⟨nested, fresh_small_le, fresh_large_le, reuse_ge⟩
+
+end NestedGap
+
 end WitnessExtremes.Critique
