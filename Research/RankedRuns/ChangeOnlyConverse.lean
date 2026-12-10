@@ -22,11 +22,11 @@ def jump (i : Fin n) (w w' : W) : Run W n := fun k => if k ≤ i.castSucc then w
 
 theorem jump_castSucc (i k : Fin n) (w w' : W) :
     jump i w w' k.castSucc = if k ≤ i then w else w' := by
-  unfold jump; rw [Fin.castSucc_le_castSucc_iff]
+  simp only [jump, Fin.castSucc_le_castSucc_iff]
 
 theorem jump_succ (i k : Fin n) (w w' : W) :
     jump i w w' k.succ = if k < i then w else w' := by
-  unfold jump; rw [Fin.succ_le_castSucc_iff]
+  simp only [jump, Fin.succ_le_castSucc_iff]
 
 theorem jump_step_of_lt {i k : Fin n} (hk : k < i) (w w' : W) :
     jump i w w' k.castSucc = w ∧ jump i w w' k.succ = w := by
