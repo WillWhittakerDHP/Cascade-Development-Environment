@@ -233,6 +233,35 @@ bb = reuse(in_commission="B010", outcome="answered_from_deck")
 ok(len(bb["events"]) == 1 and len(bb["events"][0]["judgments"]) == 2,
    "a later pass over the same question is one event with two judgments; the latest stands", bb["events"])
 
+# ================================================================== 3b. section references whose headings contain commas
+BODY = ("## 2. Instances\nTwo.\n\n## 3. Cases\nThree.\n\n"
+        "## 4. Where the form fails, hypothesis by hypothesis\nFour.\n\n## 5. Bounds and limits\nFive.\n\n## 6. Bounds, 2 cases\nSix.")
+ok(m._rref("abcd1234 §4. Where the form fails, hypothesis by hypothesis")["sections"]
+   == ["4. Where the form fails, hypothesis by hypothesis"], "a heading's own comma does not split the reference")
+ok(m._rref("abcd1234 §5. Bounds and limits")["sections"] == ["5. Bounds and limits"], "a heading's own 'and' does not split it")
+ok(m._rref("abcd1234 §§3, 5")["sections"] == ["3", "5"] and m._rref("abcd1234 §2, §3")["sections"] == ["2", "3"]
+   and m._rref("abcd1234 §2 and §3")["sections"] == ["2", "3"] and m._rref("abcd1234 §2 & 3")["sections"] == ["2", "3"],
+   "several sections still split: '§§3, 5', '§2, §3', '§2 and §3', '§2 & 3'")
+ok(m._rref("abcd1234 §4")["sections"] == ["4"], "a bare number is one section")
+r6 = m._rref("abcd1234 §6. Bounds, 2 cases")
+ok(r6["sections"] == ["6. Bounds", "2 cases"] and m._ref_sections(BODY, r6) == ["6. Bounds, 2 cases"],
+   "a heading whose comma is followed by a digit resolves as one heading when its pieces do not", m._ref_sections(BODY, r6))
+ok(m._ref_sections(BODY, m._rref("abcd1234 §§3, 5")) == ["3", "5"], "resolvable pieces are kept as several sections")
+call("/commission/open", {"commission": "B015", "text": "# Headings with commas\n\nFixture for section references."})
+a15 = part("B015", "archivist")
+E = call("/create", w("B015", a15, kind="finding", title="Where a form fails", grade="argued", claim=BODY))["id"]
+rt15 = ret("B015", a15, "preserve-B015-1",
+           f"DUPLICATE-AVOIDED: compactness needs local resolution | covered by {E} §4. Where the form fails, hypothesis by hypothesis | scope same\n"
+           f"DUPLICATE-AVOIDED: bounds come in two cases | covered by {E} §6. Bounds, 2 cases | scope same\n"
+           f"DUPLICATE-AVOIDED: instances and cases together | covered by {E} §2, §3 | scope same\n")
+ok(rt15["reuse_lines"]["recognized"].get("DUPLICATE-AVOIDED") == 3 and not rt15["reuse_lines"]["problems"],
+   "a return citing comma headings in full is recognized", rt15.get("reuse_lines"))
+d15 = reuse(in_commission="B015", outcome="duplicate_avoided")
+heads = sorted(s["heading"] for ev in d15["events"] for c in ev["covered_by"] for s in c["sections"])
+ok(d15["counts"]["duplicate_avoided"] == 3 and heads == ["2. Instances", "3. Cases", "4. Where the form fails, hypothesis by hypothesis",
+                                                         "6. Bounds, 2 cases"],
+   "the ledger pins the whole heading", d15["events"])
+
 # ================================================================== 4. line of work, silence
 ok(row["questions"][0]["occasions"][0]["commission"] in ("B012", "B013"), "occasions say which commissions")
 quiet = reuse(in_commission="B011")

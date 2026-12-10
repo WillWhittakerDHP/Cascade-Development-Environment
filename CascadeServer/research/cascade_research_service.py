@@ -4957,8 +4957,22 @@ def _rref(s):
     m = REUSE_REF_RX.match((s or "").strip())
     if not m:
         return None
-    secs = [x.strip().lstrip("§").strip(" .") for x in re.split(r"\s*(?:,|&|\band\b)\s*", m.group(2) or "") if x.strip()]
-    return {"card": current_id(m.group(1)), "sections": [x for x in secs if x]}
+    raw = (m.group(2) or "").strip()
+    # Several sections are separated by ',', '&' or 'and' only where the next item is itself a section reference
+    # ('§2, §3', '§§3, 5', '§2 and §3'); a heading's own comma ('4. Where the form fails, hypothesis by hypothesis')
+    # does not split it.
+    secs = [x.strip().lstrip("§").strip(" .") for x in re.split(r"\s*(?:,|&|\band\b)\s*(?=§|\d)", raw) if x.strip()]
+    return {"card": current_id(m.group(1)), "sections": [x for x in secs if x], "raw": raw.lstrip("§").strip(" .")}
+
+
+def _ref_sections(body, ref):
+    """The sections a reference names in this card body: its split items, or, when an item is not found and the whole
+    text is one heading (a heading that contains ', 2' or ' and 3'), that heading."""
+    secs = ref["sections"]
+    if all(_find_section(body, s) for s in secs):
+        return secs
+    raw = ref.get("raw") or ""
+    return [raw] if raw and len(secs) > 1 and _find_section(body, raw) else secs
 
 
 def _seclabel(h):
@@ -5080,7 +5094,7 @@ def reuse_lines_report(cid, text):
             if r and r["card"] not in recs:
                 errs.append(f"{r['card']} is not a card in the memory")
             elif r:
-                for sec in r["sections"]:
+                for sec in _ref_sections(recs[r["card"]]["body"], r):
                     if not _find_section(recs[r["card"]]["body"], sec):
                         errs.append(f"{r['card']} has no section {sec!r}")
         for p in it["parts"]:
@@ -5203,7 +5217,7 @@ def _pin(commit, ref, recs_cache):
     if not r:
         return {"card": ref["card"], "existed": False}
     secs = []
-    for s in ref["sections"]:
+    for s in _ref_sections(r["body"], ref):
         f = _find_section(r["body"], s)
         secs.append({"ref": s, "heading": f[0] if f else None, "found": bool(f)})
     return {"card": ref["card"], "existed": True, "title": title_of(r["body"]), "revision": revision_of(r["fm"], r["body"]),
@@ -5279,7 +5293,7 @@ def _dup_event(out, base, it, pin_at, pins, unestablished, recs_now):
         return
     recs = pins[pin_at]
     r = recs[ref["card"]]
-    covered = (" ".join(_find_section(r["body"], s)[1] for s in ref["sections"]) if ref["sections"] else r["body"])
+    covered = (" ".join(_find_section(r["body"], s)[1] for s in _ref_sections(r["body"], ref)) if ref["sections"] else r["body"])
     names = set(re.findall(r"`([^`\s]{3,80})`", it["text"]))
     shared = sorted(n for n in names if n in covered)
     key = ("dup", base["commission"], _qkey(it["text"]))
