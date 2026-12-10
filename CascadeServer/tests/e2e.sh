@@ -252,8 +252,10 @@ research)
   # The card atlas: the current memory's edition (built here if new, so the bookmark opens at once), the page's
   # source, and that it is open (no invitation). Editions are also read from the research socket directly.
   RS=/run/cascade-research/research.sock
-  curl -sS -m 600 --unix-socket $RS -X POST http://r/atlas/edition -d '{}' | jqok 'd["schema"] == "cascade.atlas-edition/1" and d["counts"]["cards"] == len(d["cards"]) and all("x" in c and "n" in c for c in d["cards"])'; ok $? "atlas: the current memory's edition, every card placed"
-  curl -sS -m 60 --unix-socket $RS -X POST http://r/atlas/editions -d '{}' | jqok 'any(e["commit"] == d["head"] for e in d["editions"])'; ok $? "atlas: the edition is kept under its memory commit"
+  curl -sS -m 600 -D /tmp/e2e-atlas.hdr --unix-socket $RS -X POST http://r/atlas/edition -d '{}' | jqok 'd["schema"] == "cascade.atlas-edition/1" and d["counts"]["cards"] == len(d["cards"]) and all("x" in c and "n" in c for c in d["cards"])'; ok $? "atlas: the current memory's edition, every card placed"
+  # the edition just built, by the commit it was built for (live research writes can move the head in between)
+  AC=$(tr -d '\r' < /tmp/e2e-atlas.hdr | sed -n 's/^[Xx]-[Aa]tlas-[Cc]ommit: *//p')
+  curl -sS -m 60 --unix-socket $RS -X POST http://r/atlas/editions -d '{}' | AC="$AC" python3 -I -c "import json,os,sys;d=json.load(sys.stdin);c=os.environ['AC'];sys.exit(0 if c and any(e['commit'] == c for e in d['editions']) else 1)"; ok $? "atlas: the edition is kept under its memory commit" "built for ${AC:-no X-Atlas-Commit header}"
   m atlas_info | jqok 'd["ok"] and d["result"]["source"]["page"] == "Atlas/app/index.html" and d["result"]["source"]["commit"]'; ok $? "atlas: page source on the atlas branch is reachable"
   LH=$(sed -n 's/^CASCADE_LESSONS_HOSTNAME=//p' /etc/cascade/server.env 2>/dev/null | tr -d '"'"'"' ')
   if [ -n "$LH" ]; then
