@@ -97,7 +97,7 @@ theorem exists_small_aObstruction [Nonempty Y] {R : X → Y → Prop} {t : ι �
   by_contra hTI
   have hne : T.Nonempty :=
     Set.nonempty_iff_ne_empty.2 fun h => hTI (h ▸ empty_mem_mentionSome R)
-  exact hcon ⟨T, hT, ⟨hne, hΔ.2.1.mono hT, hTI⟩, hTk⟩
+  exact hcon ⟨T, hT, ⟨hne, Inseparable.mono hΔ.2.1 hT, hTI⟩, hTk⟩
 
 /-- **Witness bound, certificate form.** If `Γ` contains an A-obstruction, it contains one of size
 at most `k`, which by A009 certifies that no allowance settles `Γ` under access `A`. -/
@@ -118,7 +118,7 @@ theorem exists_small_aObstruction' {R : X → Y → Prop} {t : ι → X → O} {
   · have hk1 : 1 ≤ k := hYk.resolve_left hY
     obtain ⟨x, hx⟩ := hΔ.1
     refine ⟨{x}, Set.singleton_subset_iff.2 hx,
-      ⟨Set.singleton_nonempty x, hΔ.2.1.mono (Set.singleton_subset_iff.2 hx), ?_⟩, ?_⟩
+      ⟨Set.singleton_nonempty x, Inseparable.mono hΔ.2.1 (Set.singleton_subset_iff.2 hx), ?_⟩, ?_⟩
     · rintro ⟨y, -⟩; exact hY ⟨y⟩
     · rw [Set.encard_singleton]; exact_mod_cast hk1
 
@@ -134,7 +134,7 @@ theorem witness_bound_needs_response :
   · obtain ⟨b, _⟩ := h ∅ (Set.empty_subset _) (by simp)
     exact b.elim
   · rintro ⟨T, ⟨hne, -, -⟩, hT⟩
-    have : T.encard = 0 := le_antisymm hT (zero_le _)
+    have : T.encard = 0 := nonpos_iff_eq_zero.1 hT
     rw [Set.encard_eq_zero] at this
     exact hne.ne_empty this
 
@@ -164,7 +164,7 @@ theorem minimal_aObstruction_iff [Nonempty Y] (R : X → Y → Prop) (t : ι →
     by_contra hTI
     have hne : T.Nonempty :=
       Set.nonempty_iff_ne_empty.2 fun h => hTI (h ▸ empty_mem_mentionSome R)
-    exact hT.2 (hmin ⟨hne, hΔ.2.1.mono hT.1, hTI⟩ hT.1)
+    exact hT.2 (hmin ⟨hne, Inseparable.mono hΔ.2.1 hT.1, hTI⟩ hT.1)
   · rintro ⟨hsep, hI, hsub⟩
     have hne : Δ.Nonempty :=
       Set.nonempty_iff_ne_empty.2 fun h => hI (h ▸ empty_mem_mentionSome R)
