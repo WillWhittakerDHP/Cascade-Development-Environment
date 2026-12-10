@@ -233,6 +233,18 @@ bb = reuse(in_commission="B010", outcome="answered_from_deck")
 ok(len(bb["events"]) == 1 and len(bb["events"][0]["judgments"]) == 2,
    "a later pass over the same question is one event with two judgments; the latest stands", bb["events"])
 
+# a question card as the source, written before the commission opened and read as the deck stood then
+QC_TEXT = "does a retained set warrant the answer exactly when it contains some minimal ground"
+QC = call("/create", w("B007", a7, kind="question", title="When does a retained set warrant an answer?",
+                       claim=f"Question: {QC_TEXT}? Candidate: yes for finite catalogues."))["id"]
+call("/commission/open", {"commission": "B015", "text": "# Fifth line\n\nContinues from the open question card."})
+a15 = part("B015", "archivist")
+ret("B015", a15, "preserve-B015-1",
+    f"ANSWERED-FROM-DECK: Question: {QC_TEXT}? | source {QC} | deck open\nPART: the finite case | by {D} §2 as stated\n")
+qq = reuse(in_commission="B015", outcome="answered_from_deck")
+ok(len(qq["events"]) == 1 and qq["events"][0]["question_source"] == f"question card {QC}",
+   "a question quoted from a card that existed when the commission opened is pinned to that card", qq["unknown"])
+
 # ================================================================== 3b. section references whose headings contain commas
 BODY = ("## 2. Instances\nTwo.\n\n## 3. Cases\nThree.\n\n"
         "## 4. Where the form fails, hypothesis by hypothesis\nFour.\n\n## 5. Bounds and limits\nFive.\n\n## 6. Bounds, 2 cases\nSix.")
@@ -247,20 +259,20 @@ r6 = m._rref("abcd1234 §6. Bounds, 2 cases")
 ok(r6["sections"] == ["6. Bounds", "2 cases"] and m._ref_sections(BODY, r6) == ["6. Bounds, 2 cases"],
    "a heading whose comma is followed by a digit resolves as one heading when its pieces do not", m._ref_sections(BODY, r6))
 ok(m._ref_sections(BODY, m._rref("abcd1234 §§3, 5")) == ["3", "5"], "resolvable pieces are kept as several sections")
-call("/commission/open", {"commission": "B015", "text": "# Headings with commas\n\nFixture for section references."})
-a15 = part("B015", "archivist")
-E = call("/create", w("B015", a15, kind="finding", title="Where a form fails", grade="argued", claim=BODY))["id"]
-rt15 = ret("B015", a15, "preserve-B015-1",
+call("/commission/open", {"commission": "B016", "text": "# Headings with commas\n\nFixture for section references."})
+a16 = part("B016", "archivist")
+E = call("/create", w("B016", a16, kind="finding", title="Where a form fails", grade="argued", claim=BODY))["id"]
+rt16 = ret("B016", a16, "preserve-B016-1",
            f"DUPLICATE-AVOIDED: compactness needs local resolution | covered by {E} §4. Where the form fails, hypothesis by hypothesis | scope same\n"
            f"DUPLICATE-AVOIDED: bounds come in two cases | covered by {E} §6. Bounds, 2 cases | scope same\n"
            f"DUPLICATE-AVOIDED: instances and cases together | covered by {E} §2, §3 | scope same\n")
-ok(rt15["reuse_lines"]["recognized"].get("DUPLICATE-AVOIDED") == 3 and not rt15["reuse_lines"]["problems"],
-   "a return citing comma headings in full is recognized", rt15.get("reuse_lines"))
-d15 = reuse(in_commission="B015", outcome="duplicate_avoided")
-heads = sorted(s["heading"] for ev in d15["events"] for c in ev["covered_by"] for s in c["sections"])
-ok(d15["counts"]["duplicate_avoided"] == 3 and heads == ["2. Instances", "3. Cases", "4. Where the form fails, hypothesis by hypothesis",
+ok(rt16["reuse_lines"]["recognized"].get("DUPLICATE-AVOIDED") == 3 and not rt16["reuse_lines"]["problems"],
+   "a return citing comma headings in full is recognized", rt16.get("reuse_lines"))
+d16 = reuse(in_commission="B016", outcome="duplicate_avoided")
+heads = sorted(s["heading"] for ev in d16["events"] for c in ev["covered_by"] for s in c["sections"])
+ok(d16["counts"]["duplicate_avoided"] == 3 and heads == ["2. Instances", "3. Cases", "4. Where the form fails, hypothesis by hypothesis",
                                                          "6. Bounds, 2 cases"],
-   "the ledger pins the whole heading", d15["events"])
+   "the ledger pins the whole heading", d16["events"])
 
 # ================================================================== 4. line of work, silence
 ok(row["questions"][0]["occasions"][0]["commission"] in ("B012", "B013"), "occasions say which commissions")

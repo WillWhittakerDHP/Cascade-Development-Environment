@@ -11,7 +11,8 @@ Run as cascade-lean with ELAN_HOME set. Steps, each recorded in the identity fil
   3. copy NATIVE/LEAN to a deployment project and apply ONLY the registered adaptation (toolchain and Mathlib
      pins); .lean files are never edited — a content check proves it;
   4. fetch Mathlib's official compiled cache (the complete library, not only the import closure) and run
-     `lake build` for the project's default targets, recording every failing module;
+     `lake build` for the project's default targets, recording every failing module; zero-pad any `.hash` file
+     the cache wrote short (lake_hashes.py), which Lake would otherwise rewrite in the read-only store;
   5. publish atomically as STORE/<build_id> (read-only) and point STORE/<name> at it.
 
 The build id binds source archive, native manifest, toolchain commit and the exact Lake inputs. A failed
@@ -159,6 +160,13 @@ def main():
         ident["lean_path"] = [rel(p) for p in lp.split(os.pathsep) if p]
         ident["verification_kind"] = ("fresh compile of the foundation's own modules on this host; Mathlib and "
                                       "dependencies restored from Mathlib's official cache (trusted, not replayed)")
+        # Before the tree is sealed: zero-pad `.hash` files the cache unpack wrote short, or Lake rewrites them on
+        # first use and fails on the read-only store (lake_hashes.py).
+        lh = importlib.util.spec_from_file_location("lake_hashes", Path(__file__).with_name("lake_hashes.py"))
+        lake_hashes = importlib.util.module_from_spec(lh); lh.loader.exec_module(lake_hashes)
+        hn = lake_hashes.normalize(project)
+        ident["hash_files"] = {"scanned": hn["scanned"], "repaired": [r["file"] for r in hn["repaired"]],
+                               "unrepairable": hn["unrepairable"]}
         if ok:
             # The standard native check while the project is still writable (Lake writes its export under .lake).
             ident["lake_check"] = lake_check(project, env, stage / "lake-check.log")

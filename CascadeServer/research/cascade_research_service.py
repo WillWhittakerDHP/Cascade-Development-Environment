@@ -3531,7 +3531,9 @@ def preservation_state(cid):
                 out["outstanding"].append(f"{len(recent)} return(s) never preserved: " + ", ".join(recent[:5]))
         return out
     last, mm = done[-1]
-    covered = set(re.findall(r"\d{3}-[a-z][\w.-]*", mm.group("returns")))
+    # Passes are incremental: a return any completed pass covered stays covered (B011: pass 008 covered 001-006,
+    # pass 012 covered 007-011, and reading only the last pass listed 001-006 as outstanding again).
+    covered = {x for _r, m in done for x in re.findall(r"\d{3}-[a-z][\w.-]*", m.group("returns"))}
     newer = [r["id"] for r in rets if r["id"] not in covered and r not in preserve]
     if newer:
         out["outstanding"].append(f"{len(newer)} return(s) not covered: " + ", ".join(newer[:5]))
@@ -5344,8 +5346,8 @@ def _deck_event(out, base, it, pins, unestablished, problems, recs_now):
         src_text, src_label = (parse(p.read_text(), p.name)[1] if p.exists() else ""), src
     else:
         q = _rref(src)
-        sb = git("show", f"{deck}:{RECS}/{q['card']}.md", check=False)
-        src_text, src_label = (parse(sb.stdout, q["card"])[1] if sb.returncode == 0 else ""), f"question card {q['card']}"
+        qr = load_at_current(deck)[0].get(q["card"])      # as the deck stood, read under today's keys (a rekey since is no obstacle)
+        src_text, src_label = (qr["body"] if qr else ""), f"question card {q['card']}"
     if _rnorm(it["text"]) not in _rnorm(src_text):
         unestablished.append({"outcome": "answered_from_deck", "return": base["return"], "commission": cid, "question": it["text"],
                               "reason": f"the question text was not found in {src_label}; quote it as it was raised"})

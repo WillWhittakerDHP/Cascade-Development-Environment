@@ -46,6 +46,18 @@ PY
   fi
   rm -rf "$w"
 done
+# Lake `.hash` files the Mathlib cache wrote without their leading zero: Lake rejects them, tries to rewrite them in
+# this read-only store and fails with EACCES (Beam's setup-file for `import Mathlib`, 10 Dec 2026). Builds made
+# since are normalized before sealing; this repairs earlier ones in place (same inode, so the shelf's hard links
+# are repaired too). Idempotent; an unrepairable file is reported, not fatal.
+for n in $names; do
+  [ -L "$store/$n" ] || continue
+  d=$(readlink -f "$store/$n")
+  [ -d "$d/project/.lake" ] || continue
+  python3 -I -B "$REPO_DIR/CascadeServer/deploy/lake_hashes.py" "$d/project" > /tmp/cascade-lake-hashes.json \
+    || log "WARNING $n: .hash files Lake cannot read remain (see /tmp/cascade-lake-hashes.json)"
+  python3 -I -c "import json,sys;r=json.load(open(sys.argv[1]))[0];[print('[50] $n: repaired', x['file']) for x in r['repaired']]" /tmp/cascade-lake-hashes.json
+done
 # T-2: the registry's build statuses must agree with what this server built (a contradiction stops the deploy).
 python3 -I "$REPO_DIR/scripts/cascade_versions.py" --reconcile "$store" > /tmp/cascade-reconcile.json || {
   cat /tmp/cascade-reconcile.json; die "registry and server disagree about a build's status (VERSIONS.json vs identity.json)"; }

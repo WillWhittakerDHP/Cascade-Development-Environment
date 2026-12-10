@@ -19,7 +19,12 @@ rev = next(p["rev"] for p in man["packages"] if p["name"] == "mathlib")
 print(f"lean{sel.split(':v')[1]}--{rev}")
 PY
 )
-  if [ -f "$shelf/$key/shelf.json" ]; then log "shelf $key present"; continue; fi
+  if [ -f "$shelf/$key/shelf.json" ]; then
+    # hard links from step 50's repair usually fix the shelf too; this covers an entry that is not linked
+    python3 -I -B "$REPO_DIR/CascadeServer/deploy/lake_hashes.py" "$shelf/$key/packages" > /tmp/cascade-shelf-hashes.json \
+      || log "WARNING shelf $key: .hash files Lake cannot read remain (see /tmp/cascade-shelf-hashes.json)"
+    log "shelf $key present"; continue
+  fi
   log "shelf $key from $(basename "$link") (hard links)"
   tmp="$shelf/.tmp-$key"; rm -rf "$tmp"; install -d -o cascade-lean -g cascade-lean "$tmp"
   sudo -u cascade-lean cp -al "$proj/.lake/packages" "$tmp/packages"
