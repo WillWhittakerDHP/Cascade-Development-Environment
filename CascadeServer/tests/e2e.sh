@@ -122,7 +122,13 @@ beam)
   jqok 'd["ok"] and not (d["result"]["result"] or {}).get("isError")' < /tmp/e2e-beam-sync.json; ok $? "Beam lean_sync of a workspace file importing Cascade"; show 'd' 700 < /tmp/e2e-beam-sync.json
   v=$(python3 -I -c "import json;d=json.load(open('/tmp/e2e-beam-sync.json'));r=d['result']['result'];sc=r.get('structuredContent') or json.loads(r['content'][0]['text']);print(sc.get('version',0))")
   api beam "{\"workspace\":\"$WA\",\"tool\":\"lean_goals\",\"arguments\":{\"path\":\"W/scratch/BeamProbe.lean\",\"version\":$v,\"line\":3,\"character\":2,\"mode\":\"before\"}}" > /tmp/e2e-beam-goals.json
-  jqok 'd["ok"] and not d["result"]["result"].get("isError")' < /tmp/e2e-beam-goals.json; ok $? "Beam lean_goals (version $v)"; show 'd["result"]["result"].get("structuredContent", d)' 700 < /tmp/e2e-beam-goals.json ;;
+  jqok 'd["ok"] and not d["result"]["result"].get("isError")' < /tmp/e2e-beam-goals.json; ok $? "Beam lean_goals (version $v)"; show 'd["result"]["result"].get("structuredContent", d)' 700 < /tmp/e2e-beam-goals.json
+  # Lake rewrites a .hash it can't read, and the store is read-only: one short Mathlib hash failed Beam's setup-file
+  # for `import Mathlib` with EACCES (10 Dec 2026). Every published foundation and shelf entry must read cleanly.
+  R=/srv/cascade/shared; hb=0
+  for d in $(readlink -f $R/foundations/* | sort -u); do [ -d "$d/project/.lake" ] && { python3 -I -B /opt/cascade/src/CascadeServer/deploy/lake_hashes.py --check "$d/project" > /tmp/e2e-hashes.json || { hb=1; show 'd' 500 < /tmp/e2e-hashes.json; }; }; done
+  for d in $R/mathlib/*/packages; do [ -d "$d" ] && { python3 -I -B /opt/cascade/src/CascadeServer/deploy/lake_hashes.py --check "$d" > /tmp/e2e-hashes.json || { hb=1; show 'd' 500 < /tmp/e2e-hashes.json; }; }; done
+  ok $hb "every foundation and shelf .hash is one Lake reads (no rewrite in the read-only store)" ;;
 lab)
   api lab '{"workspace":"'"$WA"'","args":["--help"]}' | jqok 'd["ok"] and d["result"]["job"]["exit"]==0'; ok $? "CascadeLab runs remotely in the sandbox"
   # Usage (CE-15): a read carrying attribution is recorded with it, and lab_usage reports calls and Lab jobs.
