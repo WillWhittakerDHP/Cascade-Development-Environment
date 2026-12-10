@@ -31,6 +31,7 @@ async def main():
     # 1. cap two, five checks in one workspace, a snippet in another, a test job: all finish, nothing refused, and
     #    research (the snippet) starts before the earlier-queued test job.
     adm = C.ADMISSION = C.Admission(2)
+    adm.start_publishing()
     adm.AGE = 3600
     log = []
     tasks = [asyncio.create_task(job(adm, "ws-a", "elab", 0.3, log)) for _ in range(5)]
@@ -134,6 +135,21 @@ async def main():
     assert all(r["state"] == "complete" for r in results) and sorted(started) == [f"F{i}" for i in range(5)]
     quick = await runs.poll("p", "ws-q", ["Q.lean"], False, None, elaborate_for("Q", 0.05), long_poll=2)
     assert quick["state"] == "complete" and quick["calls"] == 1
+    # 6. a changed source replaces the pending run instead of returning the old run's result
+    adm = C.ADMISSION = C.Admission(1)
+    runs = checks.CheckRuns()
+    a = await runs.poll("p", "ws-s", ["S.lean"], False, None, elaborate_for("S-old", 1.0), long_poll=0.05, digest="d1")
+    b = await runs.poll("p", "ws-s", ["S.lean"], False, None, elaborate_for("S-new", 0.05), long_poll=2, digest="d2")
+    assert b["check_id"] != a["check_id"] and b["state"] == "complete" and b["report"]["file"] == "S-new", b
+    assert "S-old" not in started or len(adm.running) == 0
+
+    # 7. only a publishing process (the serving gateway) writes jobs-active.json
+    C.Admission.FILE.unlink(missing_ok=True)
+    quiet = C.Admission(1)
+    t = quiet.ticket("ws-a", "elab"); await quiet.acquire(t); quiet.release(t)
+    assert not C.Admission.FILE.exists()
+    quiet.start_publishing()
+    assert C.Admission.FILE.exists()
     print("PASS admission: queue not refusal, cap held, class order and workspace fairness, aging, cancellation and "
           "failure release slots, lean_check receipts with positions and long poll")
 

@@ -650,6 +650,14 @@ class Admission:
         self.waiting: list[Ticket] = []
         self.seq = 0
         self.counts = {"admitted": 0, "queued": 0, "released": 0}
+        self.publishing = False
+
+    def start_publishing(self):
+        """Called once by the serving gateway at startup (app lifespan): from then on this process's queue is the
+        record, replacing whatever a previous process left. Other importers of core (cascade-admin, tests) never
+        write it."""
+        self.publishing = True
+        self._publish()
 
     def _rank(self, t: Ticket, now_):
         aged = int((now_ - t.queued_at) // self.AGE) if self.AGE > 0 else 0
@@ -716,6 +724,8 @@ class Admission:
     def _publish(self):
         """state/gateway/jobs-active.json: what a gateway restart would interrupt now (read by ops_status and
         deploy steps 60 and 67). Never fails a job."""
+        if not self.publishing:
+            return
         try:
             atomic_json(self.FILE, self.snapshot())
         except OSError as e:
@@ -730,7 +740,6 @@ def _slots():
 
 
 ADMISSION = Admission(_slots())
-ADMISSION._publish()          # a restarted gateway has nothing running: replace the previous process's record
 
 
 async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 3600, ticket: Ticket | None = None):
@@ -974,7 +983,15 @@ class BeamSession:
                     await self.start()
                 args = dict(arguments or {})
                 args["workspace"] = {"root": "/lab/foundation"}
-                r = await self.request("tools/call", {"name": tool, "arguments": args}, timeout)
+                try:
+                    r = await self.request("tools/call", {"name": tool, "arguments": args}, timeout)
+                except BaseException:
+                    # Abandoned (timeout, disconnect, Beam died): Beam would keep computing outside the slot, so stop
+                    # it before the slot goes back; the next call starts a fresh session.
+                    proc, self.proc = self.proc, None
+                    if proc is not None and proc.returncode is None:
+                        await asyncio.shield(cancel_job(self.job))
+                    raise
                 return r.get("result", r.get("error"))
             finally:
                 ADMISSION.release(t)

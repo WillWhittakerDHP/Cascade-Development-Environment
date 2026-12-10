@@ -7,7 +7,7 @@ research (workspaces, Lean, Lab, Beam, publishing), bank (case-bank draws), admi
 """
 from __future__ import annotations
 
-import asyncio, contextlib, contextvars, inspect as pyinspect, json, os, re, time, uuid
+import asyncio, contextlib, contextvars, hashlib, inspect as pyinspect, json, os, re, time, uuid
 from typing import Any
 
 from starlette.applications import Starlette
@@ -177,7 +177,14 @@ async def op_lean_check(workspace: str, files: list[str], connected: bool = Fals
                                             "stderr_tail": err[-2000:]})
 
     if poll or check_id is not None:
-        return await checks.RUNS.poll(me().name, workspace, files, connected, check_id, elaborate)
+        h = hashlib.sha256()
+        for f in files:   # the listed files' current source; a changed file never gets the earlier run's result
+            try:
+                h.update(f.encode() + b"\0" + C.read_file(workspace, f).encode() + b"\0")
+            except (C.GatewayError, OSError):
+                h.update(f.encode() + b"\0<unreadable>\0")
+        return await checks.RUNS.poll(me().name, workspace, files, connected, check_id, elaborate,
+                                      digest=h.hexdigest())
     return await elaborate()
 
 
@@ -1880,6 +1887,7 @@ async def _probe_sweeper():
 
 @contextlib.asynccontextmanager
 async def _lifespan(app):
+    C.ADMISSION.start_publishing()   # only the serving gateway writes jobs-active.json (never cascade-admin or tests)
     sweeper = asyncio.create_task(_probe_sweeper())
     try:
         async with mcp_app.router.lifespan_context(app), ops_app.router.lifespan_context(app):

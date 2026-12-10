@@ -202,6 +202,14 @@ def gateway_jobs():
     except (OSError, json.JSONDecodeError) as e:
         return {"error": f"no record of active jobs: {e}"}
     jobs = d.get("jobs") or []
+    if not TEST:
+        r = subprocess.run(["systemctl", "show", "-p", "MainPID", "--value", "cascade-gateway"], capture_output=True,
+                           text=True)
+        main = (r.stdout or "").strip()
+        if main != str(d.get("pid")):
+            return {"stale": True, "why": f"written by pid {d.get('pid')}; the gateway's main pid is now "
+                                          f"{main or 'unknown'} (stopped, restarting or replaced): nothing is running "
+                                          "in it", "at": d.get("at")}
     return {"at": d.get("at"), "slots": d.get("slots"), "running": d.get("running"), "queued": d.get("queued"),
             "running_by_class": d.get("running_by_class"), "queued_by_class": d.get("queued_by_class"),
             "research_commissions": sorted({j.get("commission") or "(none)" for j in jobs if j.get("class") == "research"}),

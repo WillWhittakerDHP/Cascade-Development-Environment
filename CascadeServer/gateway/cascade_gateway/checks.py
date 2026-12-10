@@ -40,8 +40,10 @@ class CheckRuns:
                 break
             self.discard(min(done, key=lambda i: self.runs[i]["last_used"]))
 
-    async def poll(self, principal, workspace, files, connected, check_id, elaborate, long_poll=None):
-        """elaborate(ticket) runs the check once admitted. Returns queued, running or complete."""
+    async def poll(self, principal, workspace, files, connected, check_id, elaborate, long_poll=None, digest=None):
+        """elaborate(ticket) runs the check once admitted. Returns queued, running or complete. `digest` identifies
+        the listed files' current source: a call without check_id whose source differs from the pending run's
+        replaces that run (cancelling it) instead of returning a result for the old source."""
         key = principal, workspace, tuple(files), connected
         now = time.monotonic()
         self._prune(now)
@@ -52,12 +54,18 @@ class CheckRuns:
                 raise C.NotFound("no retained Lean check for these inputs and this connection")
         else:
             check_id = self.pending.get(key)
+            if check_id is not None and digest is not None and self.runs[check_id].get("digest") not in (None, digest):
+                old = self.runs[check_id]
+                if not old["task"].done():
+                    old["task"].cancel()          # its job leaves the queue or is stopped (run_job cancels it)
+                self.discard(check_id)
+                check_id = None
             if check_id is None:
                 ticket = C.ADMISSION.ticket(workspace, "elab")
                 check_id = uuid.uuid4().hex
                 task = asyncio.create_task(elaborate(ticket))
                 entry = {"task": task, "key": key, "ticket": ticket, "started_at": C.now(), "last_used": now,
-                         "calls": 0}
+                         "calls": 0, "digest": digest}
 
                 def finished(done):
                     entry["last_used"] = time.monotonic()
@@ -79,6 +87,9 @@ class CheckRuns:
         t = run["ticket"]
         receipt = {"check_id": check_id, "submitted_at": run["started_at"], "workspace": workspace,
                    "calls": run["calls"], "new_submission": submitted}
+        if digest is not None and run.get("digest") not in (None, digest):
+            receipt["source_changed"] = ("the listed files changed after this check was submitted: this result is "
+                                         "for the earlier source; call without check_id to check the current source")
         if not task.done():
             pos = C.ADMISSION.position(t)
             state = "running" if t.started_at else "queued"
@@ -87,6 +98,7 @@ class CheckRuns:
                  "note": "Accepted; call lean_check again with the same inputs and this check_id (each call waits up "
                          f"to {int(wait)} s for the result). Repeating never starts a second check."}
             if pos is not None:
+                # jobs ahead right now; research arriving later can move ahead of engineering and test work
                 r.update(position=pos, running=len(C.ADMISSION.running), slots=C.ADMISSION.slots)
             elif t.started_at:
                 r["running_secs"] = round(time.time() - t.started_at, 1)
