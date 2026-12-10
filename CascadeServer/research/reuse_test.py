@@ -98,6 +98,8 @@ New = call("/create", w("B010", a1, kind="question", title="Comparisons that rep
 
 # ================================================================== 1. derived: reused unchanged, new work beside it
 r = reuse(in_commission="B010")
+if os.environ.get("SHOW_REUSE"):
+    print(json.dumps({k: r[k] for k in ("counts", "events", "commissions")}, indent=1, default=str))
 ev = [e for e in r["events"] if e["outcome"] == "reused_unchanged"]
 ok(len(ev) == 1 and ev[0]["target"] == P and ev[0]["consumer"] == Z, "the dependency and citation surface as one reuse of P by Z", r["events"])
 e = ev[0] if ev else {}
