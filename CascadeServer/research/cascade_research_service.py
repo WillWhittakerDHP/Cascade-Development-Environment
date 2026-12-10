@@ -3531,7 +3531,9 @@ def preservation_state(cid):
                 out["outstanding"].append(f"{len(recent)} return(s) never preserved: " + ", ".join(recent[:5]))
         return out
     last, mm = done[-1]
-    covered = set(re.findall(r"\d{3}-[a-z][\w.-]*", mm.group("returns")))
+    # Passes are incremental: a return any completed pass covered stays covered (B011: pass 008 covered 001-006,
+    # pass 012 covered 007-011, and reading only the last pass listed 001-006 as outstanding again).
+    covered = {x for _r, m in done for x in re.findall(r"\d{3}-[a-z][\w.-]*", m.group("returns"))}
     newer = [r["id"] for r in rets if r["id"] not in covered and r not in preserve]
     if newer:
         out["outstanding"].append(f"{len(newer)} return(s) not covered: " + ", ".join(newer[:5]))
