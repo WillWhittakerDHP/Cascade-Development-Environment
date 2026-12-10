@@ -997,6 +997,25 @@ async def inspect_experimental(workspace: str, source: str, path: str, name: str
 
 
 @mcp.tool(annotations=RO)
+async def compare_unfolded(a: str, b: str, depth: int = 2, build: str | None = None, release: str | None = None,
+                           workspace: str | None = None, source: str | None = None, path: str | None = None,
+                           commission: str | None = None, participant_id: str | None = None) -> dict:
+    """Do two declarations agree once Cascade-owned definitions are unfolded? Each statement is unfolded for up to
+    `depth` rounds (0-4; Cascade-owned, non-recursive, non-instance, non-projection, non-irreducible definitions only;
+    Mathlib kept) and the two are compared: `same_structure_unfolded` (the same term up to a one-to-one renaming of
+    constants, listed in `renamed`), `same_shape_unfolded` (printed text, search_theorems match="shape" rules), and
+    `definitionally_equal` (Lean's isDefEq of the statements as written). Agreement of form establishes nothing by
+    itself. Default: both names in the active build. For a declaration in a pinned commission file give workspace (a
+    research workspace on the intended foundation), source (exp:<full commit> or archive:sha256:...) and path; the
+    other name may be in that file or in the workspace's build. While state is running, repeat the same call."""
+    C.require(me(), "inspect")
+    if workspace or source or path:
+        C.require(me(), "lean")
+        C.require(me(), "source")
+    return await I.poll_compare(me().name, a, b, depth, build, release, workspace, source, path)
+
+
+@mcp.tool(annotations=RO)
 async def trace_dependencies(name: str, direction: str = "uses", build: str | None = None,
                              release: str | None = None, limit: int = 200, transitive: bool = False,
                              method: str = "auto", commission: str | None = None, participant_id: str | None = None) -> dict:
@@ -1769,6 +1788,7 @@ REST = {
     "search_theorems": (lambda query, build=None, limit=20, match="name": (C.require(me(), "inspect"), I.search_theorems(query, build, None, limit, match=match))[1], False),
     "inspect_experimental": (inspect_experimental, True),
     "inspect_definition": (lambda name, build=None, release=None: (C.require(me(), "inspect"), I.inspect_definition(name, build, release))[1], True),
+    "compare_unfolded": (compare_unfolded, True),
     "trace_dependencies": (lambda name, direction="uses", build=None, release=None, limit=200, transitive=False, method="auto": (C.require(me(), "inspect"), I.trace_dependencies(name, direction, build, release, limit, transitive, method))[1], True),
     "compare_versions": (lambda module_or_path, sources=None: (C.require(me(), "inspect"), I.compare_versions(module_or_path, sources))[1], False),
     "source_read": (source_read, False),
