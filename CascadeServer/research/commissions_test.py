@@ -170,8 +170,9 @@ ok(r["ok"] and r["return_id"].endswith("lead-openings-1"), "Phase A: the lead's 
 r = call("/commission/return", {"commission": "A097", "participant_id": "lead", "report_request_id": "lead-ret-097", "text": "x"})
 ok(not r["ok"] and "openings" in r["error"], "any other lead return is still refused, naming the openings route", r)
 st = call("/commission/status", {"commission": "A097", "include_text": True})
-ok(all(x["participant_id"] != "lead" for x in st["returns"]) and "updated case" not in json.dumps(st),
-   "the openings return is not presented in an ordinary status, even with text", st)
+ok([x["return_id"] for x in st["returns"]] == ["001-lead-openings-1"] and st["returns"][0].get("openings")
+   and "updated case" in st["returns"][0]["text"] and "openings_note" in st,
+   "its own commission's status lists the openings return by default, marked for preservation (no new parameter needed)", st)
 ok(any("never preserved" in o for o in st["preservation"]["outstanding"]),
    "an unpreserved openings return is outstanding in a commission that never stopped", st["preservation"])
 sa = call("/commission/status", {"commission": "A097", "include_text": True, "include_openings": True})
@@ -179,6 +180,8 @@ ok([x["return_id"] for x in sa["returns"]] == [r0 := sa["returns"][0]["return_id
    and "openings_note" in sa, "include_openings lists it with its text, for preservation", sa)
 call("/commission/open", {"commission": "A098", "text": "# Continuing\n\nContinues A097.", "continues": "A097"})
 sc = call("/commission/status", {"commission": "A098", "include_text": True, "include_openings": True})
+sc2 = call("/commission/status", {"commission": "A098", "include_text": True})
+ok("updated case" not in json.dumps(sc2), "nor by default", sc2)
 ok("updated case" not in json.dumps(sc["predecessor"]), "a successor never sees the predecessor's openings", sc["predecessor"])
 iss = call("/commission/participant", {"commission": "A097", "role": "archivist"})
 aid = iss.get("participant_id") or iss.get("id")

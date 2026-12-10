@@ -3181,9 +3181,10 @@ NO_LEAD_NARRATIVE = ("Phase A and B commissions keep no lead handoff or lead rep
                      "lead can no longer put in a card goes to the archivist as an openings return "
                      "(report_request_id openings-…); nothing else is filed.")
 # A lead's openings return (Phase A and B): questions, extensions, conjectures and limitations the lead could not
-# itself put into cards, addressed to the archivist. Successors never see it (commission_status hides it unless
-# include_openings=true, which is for preservation); PRESERVE turns it into cards, and it counts as outstanding until a
-# pass covers it. It is not a report: the harm of a handoff was that successors read it.
+# itself put into cards, addressed to the archivist. commission_status lists it for its own commission (its lead and its
+# archivist), marked for preservation, and never in a successor's view of its predecessor; PRESERVE turns it into cards,
+# and it counts as outstanding until a pass covers it. (Listed by default: archivists dispatched from sessions that
+# started before 9 Dec could not see a new parameter, and every PRESERVE pass of openings missed them.) It is not a report: the harm of a handoff was that successors read it.
 OPENINGS_PREFIX = "openings-"
 # Returns filed from this time on count as outstanding preservation even in a commission that never stopped; earlier
 # ones are history, for the recovery program rather than for every successor's startup note.
@@ -3560,11 +3561,11 @@ def commission_status(b):
     gives the question and the cards hold the mathematics. Other commissions keep the handoff and every return."""
     cid, _ = _cid(b)
     c = _cload(cid)
-    return _status(cid, c, b.get("include_text") is True, narrative_free=cards_only(c),
-                   include_openings=b.get("include_openings") is True)
+    return _status(cid, c, b.get("include_text") is True, narrative_free=cards_only(c), include_openings=True)
 
 
 def _status(cid, c, include_text, narrative_free, include_openings=False):
+    """include_openings: list the lead's openings returns (a commission's own status; never a predecessor's)."""
     reads = _reads(cid)
     rets = []
     for f in _returns(cid):
@@ -3581,7 +3582,10 @@ def _status(cid, c, include_text, narrative_free, include_openings=False):
             if not (include_openings and _openings(fm.get("participant_id"), fm.get("report_request_id"))):
                 continue
         e = reads.get(f.stem, {})
+        is_open = narrative_free and _openings(fm.get("participant_id"), fm.get("report_request_id"))
         rets.append({"return_id": f.stem, "participant_id": fm.get("participant_id"), "filed_at": fm.get("filed_at"),
+                     **({"openings": "the lead's openings, for preservation: give each a home in the cards"}
+                        if is_open else {}),
                      "report_request_id": fm.get("report_request_id"), "compacted": fm.get("compacted", False),
                      "read_by": e.get("read_by", []), "taken_up_by": e.get("taken_up_by"),
                      "unread": not e.get("read_by"), **({"metadata": fm["metadata"]} if fm.get("metadata") else {}),
@@ -3596,7 +3600,7 @@ def _status(cid, c, include_text, narrative_free, include_openings=False):
                                   if (yaml.safe_load(x.read_text()) or {}).get("continues") == cid)}
     if narrative_free:
         out["cards"] = CARDS_NOTE
-        if include_openings:
+        if any(r.get("openings") for r in rets):
             out["openings_note"] = ("the lead's openings returns are listed for preservation: material for the "
                                     "cards, reconciled with what the cards now hold; not a brief for a successor")
     if not include_text:
