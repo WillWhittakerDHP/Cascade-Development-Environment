@@ -190,7 +190,15 @@ deps)
   # CE-16: shape search (1.0.1 has an exact duplicate in two Examples modules; a later build may differ, so the check
   # asks only for a served, labelled answer that finds the declaration's own group when it has one)
   api search_theorems '{"query":"Cascade.Examples.Supplied.verdictOver_of","match":"shape","limit":20}' | jqok 'd["ok"] and d["result"]["match"] == "shape" and d["result"]["index"]["state"] == "served" and "establishes no equivalence" in d["result"]["note"] and (d["result"]["count"] == 0 or all(r["name"] != "Cascade.Examples.Supplied.verdictOver_of" for r in d["result"]["results"]))'
-  ok $? "shape search over the served index, labelled" ;;
+  ok $? "shape search over the served index, labelled"
+  # CE-16: pairwise unfolding (a declaration against itself: identical structure and definitionally equal; the call
+  # long-polls, so it is repeated while running)
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    api compare_unfolded '{"a":"Cascade.Assembly.eqRep_iff_difunctional","b":"Cascade.Assembly.eqRep_iff_difunctional","depth":1}' > /tmp/e2e-cmp.json
+    jqok 'd["ok"] and d["result"]["state"] == "running"' < /tmp/e2e-cmp.json || break
+  done
+  jqok 'd["ok"] and d["result"]["state"] == "complete" and d["result"]["same_structure_unfolded"]["same"] and d["result"]["definitionally_equal"] is True and d["result"]["a"]["unfolds"] >= 1 and "establishes nothing" in d["result"]["note"]' < /tmp/e2e-cmp.json
+  ok $? "pairwise unfolding: a declaration against itself" "$(show 'd' 400 < /tmp/e2e-cmp.json)" ;;
 bank)
   # Draws consume families. Never against the real bank: the step runs only on a synthetic ledger.
   kind=$(api bank_status | python3 -I -c "import json,sys;print(json.load(sys.stdin)[\"result\"][\"status\"][\"kind\"])")
