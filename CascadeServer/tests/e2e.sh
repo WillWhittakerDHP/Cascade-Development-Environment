@@ -180,7 +180,11 @@ deps)
     done
   done
   api search_theorems '{"query":"cntR all any","match":"statement","limit":200}' | jqok 'd["ok"] and d["result"]["index"]["state"] == "served" and any(r["name"] == "Cascade.DescriptionCount.choice_count_interval" for r in d["result"]["results"])'
-  ok $? "statement search over the served index" ;;
+  ok $? "statement search over the served index"
+  # CE-16: shape search (1.0.1 has an exact duplicate in two Examples modules; a later build may differ, so the check
+  # asks only for a served, labelled answer that finds the declaration's own group when it has one)
+  api search_theorems '{"query":"Cascade.Examples.Supplied.verdictOver_of","match":"shape","limit":20}' | jqok 'd["ok"] and d["result"]["match"] == "shape" and d["result"]["index"]["state"] == "served" and "establishes no equivalence" in d["result"]["note"] and (d["result"]["count"] == 0 or all(r["name"] != "Cascade.Examples.Supplied.verdictOver_of" for r in d["result"]["results"]))'
+  ok $? "shape search over the served index, labelled" ;;
 bank)
   # Draws consume families. Never against the real bank: the step runs only on a synthetic ledger.
   kind=$(api bank_status | python3 -I -c "import json,sys;print(json.load(sys.stdin)[\"result\"][\"status\"][\"kind\"])")
