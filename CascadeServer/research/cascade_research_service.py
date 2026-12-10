@@ -1150,8 +1150,17 @@ def revise(b):
             if not (isinstance(add, list) and 0 < len(add) <= 40 and
                     all(isinstance(x, dict) and isinstance(x.get("decl"), str) for x in add)):
                 raise Bad("lean_add: a list of {decl, build or source, path?} citations")
-            have = {x.get("decl") for x in fm.get("lean") or [] if isinstance(x, dict)}
-            fm["lean"] = list(fm.get("lean") or []) + [x for x in add if x["decl"] not in have]
+            # A citation is the declaration at a build and source: the same name re-cited on another build or
+            # source (a port, a re-pin) is a new citation. Only an exact repeat is skipped, and it is reported.
+            key = lambda x: (x.get("decl"), x.get("build"), x.get("source"), x.get("path"))
+            have = {key(x) for x in fm.get("lean") or [] if isinstance(x, dict)}
+            fresh, skipped = [], []
+            for x in add:
+                (skipped if key(x) in have else fresh).append(x)
+                have.add(key(x))
+            fm["lean"] = list(fm.get("lean") or []) + fresh
+            if not fresh:
+                add = None
         changed = new_body != body or g is not None or add is not None or title != title_of(body)
         sub = b.get("substantive", True)
         if not isinstance(sub, bool):
@@ -1173,6 +1182,8 @@ def revise(b):
         p.write_text(render(fm, new_body))
         res = commit([p], "revise", rid, title, reason + (f"\n\n{withdrawn}" if withdrawn else ""), who, bound=bound)
         return {"id": rid, "kind": kind, "from_revision": before, "revision": revision_of(fm, new_body), **res,
+                **({"lean_added": len(fresh), "lean_skipped": [x["decl"] for x in skipped]}
+                   if b.get("lean_add") is not None else {}),
                 **({"acceptance_withdrawn": withdrawn} if withdrawn else {})}
     return idempotent("revise", b, do)
 
@@ -5078,6 +5089,12 @@ def reuse_lines_report(cid, text):
     filed; never refuses it, since a return is never edited: a fixing line goes in a later return and counts once)."""
     items, problems = parse_reuse_lines(text)
     if not items and not problems:
+        if COVERS_RE.search(text or ""):          # a preservation pass that named nothing: unknown, not "nothing reused"
+            return {"recognized": {}, "problems": [],
+                    "note": ("this preservation pass wrote no reuse line. That is recorded as unknown, not as nothing "
+                             "reused. If you checked a proposed finding against a card, applied a card as stated, or "
+                             "answered a question raised in the commission from cards the deck held, add the line in a "
+                             "later return (only for what you checked).")}
         return None
     recs, _ = load_all()
     out = {"recognized": {}, "problems": list(problems)}
@@ -5348,8 +5365,9 @@ def _deck_event(out, base, it, pins, unestablished, problems, recs_now):
         q = _rref(src)
         qr = load_at_current(deck)[0].get(q["card"])      # as the deck stood, read under today's keys (a rekey since is no obstacle)
         src_text, src_label = (qr["body"] if qr else ""), f"question card {q['card']}"
-    if _rnorm(it["text"]) not in _rnorm(src_text):
-        unestablished.append({"outcome": "answered_from_deck", "return": base["return"], "commission": cid, "question": it["text"],
+    qtext = re.sub(r"^\s*question\s*:\s*", "", it["text"], flags=re.I)      # the label is not part of the question
+    if _rnorm(qtext) not in _rnorm(src_text):
+        unestablished.append({"outcome": "answered_from_deck", "return": base["return"], "commission": cid, "question": qtext,
                               "reason": f"the question text was not found in {src_label}; quote it as it was raised"})
         return
     parts, now_recs = [], recs_now
@@ -5378,12 +5396,12 @@ def _deck_event(out, base, it, pins, unestablished, problems, recs_now):
     answered = [x for x in parts if x["status"] == "answered_from_deck"]
     status = "complete" if len(answered) == len(parts) else "partial" if any(x["status"] in ("answered_from_deck", "deck_supplied_work_remained") for x in parts) else None
     if status is None:
-        unestablished.append({"outcome": "answered_from_deck", "return": base["return"], "commission": cid, "question": it["text"],
+        unestablished.append({"outcome": "answered_from_deck", "return": base["return"], "commission": cid, "question": qtext,
                               "reason": "no part was answered by a result the deck held then"})
         return
-    qk = _qkey(it["text"])
+    qk = _qkey(qtext)
     key = ("deck", cid, qk)
-    ev = out.setdefault(key, {"outcome": "answered_from_deck", "commission": cid, "question": it["text"], "question_key": qk,
+    ev = out.setdefault(key, {"outcome": "answered_from_deck", "commission": cid, "question": qtext, "question_key": qk,
                               "question_source": src_label, "repeat_of": f.get("repeat of"), "deck_commit": deck,
                               "parts": parts, "status": status, "judgments": [], "at": base["filed_at"]})
     ev["judgments"].append({"return": base["return"], "participant": base["participant"], "filed_at": base["filed_at"],
