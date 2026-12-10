@@ -175,7 +175,10 @@ ok(not call("/commission/mark", {"commission": "B3-A14", "return_ids": [rid], "b
 ok(call("/commission/mark", {"commission": "B3-A14", "return_ids": [rid], "by_commission": "B3-A15",
                               "taken_up": True})["ok"], "the continuing commission's lead takes them up")
 
-ok(call("/commission/state", {"commission": "B3-A14", "state": "closed", "reason": "Owner closed"})["ok"], "closed")
+ok(not call("/commission/state", {"commission": "B3-A14", "state": "closed", "reason": "not the Owner"})["ok"],
+   "closing without the Owner flag is refused")
+ok(call("/commission/state", {"commission": "B3-A14", "state": "closed", "reason": "Owner closed", "owner": True})["ok"],
+   "closed (Owner)")
 r = rec("Critic after close", commission="B3-A14", participant_id="critic-1")
 ok(not r["ok"] and "is closed" in r["error"], "closed: a specialist's record is refused too", r)
 ok(not chk("bank_close", commission="B3-A14", participant_id="critic-1")["ok"], "closed: the check refuses everyone")

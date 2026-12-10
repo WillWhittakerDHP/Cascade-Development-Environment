@@ -40,7 +40,7 @@ Your rule: workers are identified by commission number. Specialists under a comm
 
 | Kind | Key | Written by | Mutability |
 |---|---|---|---|
-| `commission` | its ID (`B3-A14`) | Owner (or `cascade-admin`) | state changes only: open, closed; `continues: B3-A13` |
+| `commission` | its ID (`B3-A14`) | Owner (`commission_close` from the Owner's `--owner` connection, or `cascade-admin`); a lead may stop it | state changes only: open, stopped, closed (close and reopen: Owner only, checked by the gateway and the research service); `continues: B3-A13` |
 | `handoff` | commission ID | the lead | updated in place; git keeps every version |
 | `return` | commission + specialist + request ID | a specialist or the lead | **never edited or deleted after filing**; `taken_up_by: <later commission>` may be added once |
 | `review` | the reviewed record + reviewer | a participant other than the author, from another commission | immutable; pinned to the claim's revision |
