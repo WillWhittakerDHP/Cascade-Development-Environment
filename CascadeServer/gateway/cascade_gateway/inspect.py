@@ -398,8 +398,9 @@ class RefIndex:
         if self._shapes is None:
             t0 = time.time()
             of, by = {}, {}
+            ctors = {n for n, d in self.decls.items() if d.get("kind") == "constructor"}
             for n, d in self.decls.items():
-                if d.get("kind") not in ("theorem", "def") or SH.is_generated(d) or not d.get("type"):
+                if d.get("kind") not in ("theorem", "def") or SH.is_generated(d, ctors) or not d.get("type"):
                     continue
                 sh = SH.shape(d["type"])
                 of[n] = sh

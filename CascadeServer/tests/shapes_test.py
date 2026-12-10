@@ -31,6 +31,9 @@ check("C3 V1 . C4" in sh("∀ (I : Inp), (F I (T I.org).val).work ≤ 3"),
 check(S.is_generated({"name": "X.Y.injEq"}) and S.is_generated({"name": "X.sizeOf_spec"}) and
       S.is_generated({"name": "X.f", "aux": True}) and not S.is_generated({"name": "X.inj_lemma"}),
       "generated lemmas excluded by name and by the index's aux flag")
+check(S.is_generated({"name": "T.F.brecOn.go"}) and S.is_generated({"name": "T.F.brecOn.eq"}) and
+      S.is_generated({"name": "T.R.answered.elim"}, {"T.R.answered"}) and
+      not S.is_generated({"name": "T.R.elim"}, {"T.R.answered"}), "brecOn helpers and per-constructor elim excluded")
 
 # search over a small index
 long = lambda c, v: (f"∀ ({v} : {c}.T) ({v}2 : {c}.T), {c}.f {v} {v}2 = {c}.f {v}2 {v} ∧ {c}.g {v} = {c}.g {v} ∧ "
