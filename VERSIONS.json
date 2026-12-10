@@ -95,8 +95,8 @@
  },
  "lab": {
   "path": "CascadeLab",
-  "version": "1.2.2",
-  "status": "1.2.2 (the expected Lean follows the foundation in use: server build toolchain or runtime lock; for 1.0.1 on Lean 4.36; adopted on merge); 1.2.1 (outside uses, authoring and 1.1.0 openings no longer exclude for everyone; Owner rules 2026-12-04, adopted on merge); 1.2.0 (sealed claims, reference shelf) adopted by the Owner 2026-12-04 (COMMISSIONS/CascadeLab-1.2.0/ADOPTION.md); 1.1.1 resolves its foundation from cascade.active_release (Owner-approved 2026-12-04); 1.1.0 living case bank; CascadeLab 1.0.0 adopted 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
+  "version": "1.17.0",
+  "status": "1.17.0 (a draw marks its families, it does not spend them; Owner rules 2026-12-09, after CE-11); 1.3.0–1.16.0 released on merge as recorded in CascadeLab/CHANGES.md (CE-02 onward); 1.2.2 (the expected Lean follows the foundation in use: server build toolchain or runtime lock; for 1.0.1 on Lean 4.36; adopted on merge); 1.2.1 (outside uses, authoring and 1.1.0 openings no longer exclude for everyone; Owner rules 2026-12-04, adopted on merge); 1.2.0 (sealed claims, reference shelf) adopted by the Owner 2026-12-04 (COMMISSIONS/CascadeLab-1.2.0/ADOPTION.md); 1.1.1 resolves its foundation from cascade.active_release (Owner-approved 2026-12-04); 1.1.0 living case bank; CascadeLab 1.0.0 adopted 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md)",
   "manifest": "CascadeLab/MANIFEST.sha256",
   "withheld_inputs": [
    "Cascade_Gen9_Case_Bank_Companion.zip (case narratives: supplied only to sessions authorized to draw; see ledger/README.md)"
@@ -104,8 +104,8 @@
  },
  "runtime": {
   "path": "CascadeRuntime",
-  "version": "1.1.1",
-  "status": "1.1.1: extraction ignores archived owners, pack records owner 0 (needed for bundles packed on CI runners, e.g. foundation 1.0.1); each foundation's Lean comes from its own lock (scripts/foundation.py); the lean_version/lean_commit/mathlib_rev here are the default for locks of the 4.35 family. CascadeRuntime 1.0.0 adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md); 1.1.0 selects a foundation's lock instead of assuming original N",
+  "version": "1.1.3",
+  "status": "1.1.3 (2026-12-06): verify --export-check runs Lean's own kernel over the exported environment and the leanchecker replay is advisory (Owner ruling on issue #220, option a); 1.1.2 (2026-12-06): verify --replay-batch, a crashed batch replays module by module; 1.1.1: extraction ignores archived owners, pack records owner 0 (needed for bundles packed on CI runners, e.g. foundation 1.0.1); each foundation's Lean comes from its own lock (scripts/foundation.py); the lean_version/lean_commit/mathlib_rev here are the default for locks of the 4.35 family. CascadeRuntime 1.0.0 adopted by the Owner 2026-12-01 (COMMISSIONS/CL-03/ADOPTION.md); 1.1.0 selects a foundation's lock instead of assuming original N",
   "lean_version": "4.35.0",
   "lean_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
   "target": "x86_64-unknown-linux-gnu",
