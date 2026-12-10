@@ -30,6 +30,8 @@ The lead says how deep to go, in a line `Depth: consult`, `Depth: focused` or `D
 
 Two instruments and a search tip, if they help. `lab` runs CascadeLab in your workspace: `dir duplicates` finds declarations of the release that are the same statement under another name, and `dir compare ORIGINAL --file CANDIDATE.lean --candidate NAME` compares a proposed statement with the release's own. When `exact?` finds nothing, introduce the hypotheses and state the goal with Mathlib's own predicate (`Function.Injective f`, not the unfolded `∀`); a plausible fragment of the lemma's name in `search_theorems` can find a result the tactic misses.
 
+Two more optional tips. Before proving a decidable property, `by plausible` (Plausible, in Mathlib) can look for a counterexample: on `∀ n : Nat, n < n * n` it reports `n := 0`. When it finds none it closes the goal with `sorry`, so it is a search, never a proof, and the check refuses it. To split off an intermediate step, write `extract_goal` at that point: it prints the current goal as a standalone `theorem … := sorry` with its hypotheses, which you can state and prove as its own lemma.
+
 ## Standards
 
 - Anything reported as proved elaborates with no `sorryAx` and only `propext`, `Classical.choice` and `Quot.sound`.
