@@ -22,7 +22,9 @@ if [ "$(curl -s -o /dev/null -w '%{http_code}' -H @"$TH" -H 'Content-Type: appli
   TH=$(hf main "$(cat $TOKF)")
   [ "$(curl -s -o /dev/null -w '%{http_code}' -H @"$TH" -H 'Content-Type: application/json' -X POST $U/api/v1/status -d '{}')" = 200 ] || { echo "e2e: fresh token refused" >&2; exit 4; }
 fi
-api() { curl -sS -m 3600 -H @"$TH" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
+# One call may take at most E2E_CALL_SECS (default 2100 s: the gateway's longest job timeout, 1800 s, plus queueing); a
+# call that hangs past it fails its check instead of holding the deploy lock (cascade-ops also bounds the whole run).
+api() { curl -sS -m "${E2E_CALL_SECS:-2100}" -H @"$TH" -H 'Content-Type: application/json' -X POST "$U/api/v1/$1" -d "${2:-{\}}"; }
 ok() { if [ "$1" = 0 ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2 ${3:-}"; fi; }
 jqok() { python3 -I -c "import json,sys;d=json.load(sys.stdin);sys.exit(0 if ($1) else 1)"; }
 show() { python3 -I -c "import json,sys;d=json.load(sys.stdin);print(json.dumps($1)[:${2:-600}])"; }
@@ -35,6 +37,7 @@ n=$(date +%s); WA=e2e-a-$n; WB=e2e-b-$n; MADE=""
 WSF=/root/.cascade-e2e-workspaces   # the pair earlier versions kept between runs; `ws` retires it once
 finish() {
   rc=$?
+  [ "$rc" = 143 ] && echo "e2e: stopped (TERM: the run's time limit or an operator); retiring this run's workspaces"
   for w in $MADE; do api ws_retire "{\"workspace\":\"$w\",$BIND}" >/dev/null 2>&1 && echo "retired $w" || echo "e2e: could not retire $w" >&2; done
   rm -rf "$HD"; exit $rc
 }

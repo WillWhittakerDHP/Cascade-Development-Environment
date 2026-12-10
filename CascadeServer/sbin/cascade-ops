@@ -34,6 +34,14 @@ OPS = Path(os.environ.get("CASCADE_OPS_DIR", "/var/log/cascade/ops"))
 SRC = Path(os.environ.get("CASCADE_OPS_SRC", "/opt/cascade/src"))
 APPLY = SRC / "CascadeServer/deploy/apply.sh"
 E2E = SRC / "CascadeServer/tests/e2e.sh"
+# A stuck e2e must fail and release the deploy lock (9 Dec 2026: deploy-20261209T232952Z-801f57's e2e hung on one probe
+# and held the lock for 42 minutes until stopped by hand). A full run takes 12-40 minutes. On expiry `timeout` sends
+# TERM to the whole process group (curl included), e2e's trap retires its workspaces, and KILL follows 120 s later.
+E2E_MAX_SECS = int(os.environ.get("CASCADE_E2E_MAX_SECS", "4500"))
+
+
+def e2e_argv(*steps):
+    return ["timeout", "--kill-after=120", str(E2E_MAX_SECS), "bash", str(E2E), *steps]
 BACKUP = os.environ.get("CASCADE_OPS_BACKUP", "/usr/local/sbin/cascade-backup")
 DRILL_JSON = Path(os.environ.get("CASCADE_OPS_DRILL_JSON", "/var/lib/cascade-backup/DRILL.json"))
 ADMIN = os.environ.get("CASCADE_OPS_ADMIN", "/usr/local/sbin/cascade-admin")
@@ -147,7 +155,7 @@ def e2e(by, steps):
         die("by: 1-64 of [A-Za-z0-9._:-]")
     if any(s not in E2E_STEPS for s in steps):
         die(f"e2e steps: {', '.join(E2E_STEPS)}")
-    op, rec = new_op("e2e", by, ["bash", str(E2E), *steps])
+    op, rec = new_op("e2e", by, e2e_argv(*steps))
     launch(op)
     out({"ok": True, "op": op, "started": True, "note": "about 12 minutes; follow it with ops_status"})
 
@@ -231,7 +239,7 @@ def _run(op):
     if rec["kind"] == "deploy" and rc == 0 and rec.get("then_e2e"):
         rec["state"] = "e2e"; save(op, rec)
         log.write(b"\n[ops] === e2e after deploy\n")
-        erc = subprocess.run(["bash", str(E2E)], stdout=log, stderr=subprocess.STDOUT, env=env, cwd="/").returncode
+        erc = subprocess.run(e2e_argv(), stdout=log, stderr=subprocess.STDOUT, env=env, cwd="/").returncode
         rec.update(e2e_exit=erc, e2e_finished_at=time.strftime("%FT%TZ", time.gmtime()))
     if rec["kind"] == "backup" and rc == 0 and not TEST:
         # A passing drill supersedes a failed timer run: clear the weekly unit's failed state so ops_health stops
