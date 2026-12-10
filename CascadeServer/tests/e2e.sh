@@ -103,7 +103,7 @@ check)
   api lean_verify "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2echeck/E2EAxTop.lean\",\"scratch/e2echeck/E2ETop.lean\"]}" > /tmp/e2e-verify.json
   jqok '(r := d["result"]["report"]) is not None and not r["ok"] and r["axiom_policy"]["rejected"] == {"scratch/e2echeck/E2EAxTop.lean": ["e2eAxA", "e2eAxB"]} and r["receipts"] == ["RECEIPTS/verify/scratch__e2echeck__E2ETop.json"]' < /tmp/e2e-verify.json
   ok $? "lean_verify names both forbidden axioms (one through an import), refuses that entry point, and verifies the allowed one"
-  show 'd["result"]["report"].get("axiom_policy"), d["result"]["report"].get("receipts")' 600 < /tmp/e2e-verify.json ;;
+  show '[d["result"]["report"].get("axiom_policy"), d["result"]["report"].get("receipts")]' 600 < /tmp/e2e-verify.json ;;
 snippet)
   api lean_snippet '{"workspace":"'"$WA"'","code":"import Cascade.Reference\nexample : 2 + 2 = 4 := rfl\n"}' | jqok 'd["result"]["report"]["ok"]'; ok $? "snippet importing Cascade.Reference accepted"
   api lean_snippet '{"workspace":"'"$WA"'","code":"theorem bad : False := by sorry\n"}' | jqok 'not d["result"]["report"]["ok"]'; ok $? "sorry snippet rejected by admission audit" ;;
