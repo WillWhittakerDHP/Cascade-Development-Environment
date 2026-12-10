@@ -1,0 +1,278 @@
+"""CE-17 Loogle pattern search: availability states and labels, answer parsing, the real job path (admission, stdin,
+timeout, cancellation) against a fake Loogle executable, the sandbox profile's argv, and that the query is never
+logged. Runs without a server."""
+import asyncio
+import importlib.machinery
+import importlib.util
+import json
+import os
+import sys
+import tempfile
+import textwrap
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+T = Path(tempfile.mkdtemp(prefix="loogle-test-"))
+os.environ["CASCADE_ROOT"] = str(T / "root")
+os.environ["CASCADE_GW_STATE"] = str(T / "state")
+sys.path.insert(0, str(HERE.parent / "gateway"))
+from cascade_gateway import checks, core as C, inspect as I, usage as U  # noqa: E402
+
+fails = 0
+
+
+def check(cond, label, detail=None):
+    global fails
+    print(("PASS " if cond else "FAIL ") + label + ("" if cond or detail is None else f"  [{detail}]"))
+    fails += 0 if cond else 1
+
+
+COMMIT = "9f11169aaebf1ed1e7dcc4077f2aafe0fcf66fd0"
+REV = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+SEL = "leanprover/lean4:v4.36.0"
+KEY = f"lean4.36.0--{REV}"
+IKEY = f"{KEY}--loogle-{COMMIT[:12]}"
+IDENT = {"build_id": "1.0.1+lean4.36.0-x", "toolchain": {"elan": SEL}, "packages": {"mathlib": REV}, "release": "1.0.1"}
+
+# ------------------------------------------------------------------ a scratch server: config, staged binary, index
+snap = T / "snap"
+(snap / "CascadeServer/config").mkdir(parents=True)
+cfg = json.loads((REPO / "CascadeServer/config/loogle.json").read_text())
+check(cfg["pattern_search"] is False and cfg["index_build_for"] is None and cfg["commit"] == COMMIT,
+      "the committed config ships disabled and held, pinned to the tested commit")
+I.C.REPO_SNAPSHOT = snap
+I.LOOGLE_DIR = T / "root/shared/loogle"
+
+
+def write_cfg(**kw):
+    (snap / "CascadeServer/config/loogle.json").write_text(json.dumps({**cfg, **kw}))
+
+
+FAKE = T / "fake-loogle"
+FAKE.write_text(textwrap.dedent(f"""\
+    #!{sys.executable}
+    # A stand-in for `loogle --json --interactive`: canned answers keyed by the query on stdin.
+    import json, sys, time
+    print("Loogle is ready.", flush=True)
+    q = sys.stdin.readline().strip()
+    if q == "SLEEP":
+        time.sleep(30)
+    if q == "GARBAGE":
+        print("{{not json"); sys.exit(0)
+    if q == "CRASH":
+        sys.exit(3)
+    if q.startswith("Nat.nope"):
+        print(json.dumps({{"error": "unknown identifier 'Nat.nope'", "heartbeats": 0, "suggestions": ["Nat.not"]}})); sys.exit(0)
+    if q == "(?a * ?b = ?b + ?a + 7777)":
+        print(json.dumps({{"count": 0, "header": "Found 201 declarations mentioning HMul.hMul ...\\nOf these, 0 match", "heartbeats": 1213, "hits": []}})); sys.exit(0)
+    hits = [{{"name": f"Nat.add_comm{{i}}", "module": "Init.Data.Nat.Basic", "type": " (n m : Nat) : n + m = m + n", "doc": "Commutativity.\\nMore."}} for i in range(5)]
+    print(json.dumps({{"count": 22, "header": "Found 3089 declarations ...", "heartbeats": 13707, "hits": hits}}))
+"""))
+FAKE.chmod(0o755)
+
+
+def stage(binary=True, probe_ok=True, commit=COMMIT, toolchain=SEL, index=True, index_key=KEY):
+    d = I.LOOGLE_DIR
+    (d / "index").mkdir(parents=True, exist_ok=True)
+    cur = d / "current.json"
+    if binary:
+        cur.write_text(json.dumps({"bin": str(FAKE), "commit": commit, "toolchain": toolchain, "probe": {"ok": probe_ok}}))
+    elif cur.exists():
+        cur.unlink()
+    meta = d / "index" / IKEY / "index.json"
+    if index:
+        meta.parent.mkdir(parents=True, exist_ok=True)
+        meta.write_text(json.dumps({"key": index_key, "loogle_commit": commit, "mathlib_rev": REV, "built_at": "x",
+                                    "build_secs": 1, "memory_peak": "1G", "bytes": 1}))
+    elif meta.exists():
+        meta.unlink()
+
+
+# ------------------------------------------------------------------------------------- availability and labels
+def st():
+    return I.loogle_state(IDENT, "1.0.1+lean4.36.0")
+
+
+(snap / "CascadeServer/config/loogle.json").unlink(missing_ok=True)
+check(st()["state"] == "unavailable" and "not configured" in st()["reason"], "no config: unavailable")
+write_cfg()
+stage()
+s = st()
+check(s["state"] == "unavailable" and "disabled" in s["reason"] and "query instead" in s["reason"],
+      "disabled by config (the shipped default): unavailable, says name lookup still works")
+check(s["covers_cascade"] is False and s["covers_workspaces"] is False and "Mathlib" in s["corpus"]
+      and s["loogle"]["commit"] == COMMIT, "unavailable answers still carry corpus and version labels")
+write_cfg(pattern_search=True)
+stage(binary=False)
+check(st()["state"] == "unavailable" and "step 46" in st()["reason"], "enabled but no binary: unavailable")
+stage(probe_ok=False)
+check(st()["state"] == "unavailable" and "step 46" in st()["reason"], "binary whose probe failed: unavailable")
+stage(commit="0" * 40)
+check(st()["state"] == "unavailable" and "not the pinned one" in st()["reason"], "binary of another commit: unavailable")
+stage(toolchain="leanprover/lean4:v4.35.0")
+check(st()["state"] == "unavailable" and "v4.35.0" in st()["reason"], "binary for another toolchain: unavailable")
+stage(index=False)
+check(st()["state"] == "unavailable" and "no Mathlib index" in st()["reason"], "no index: unavailable")
+stage(index_key="lean4.36.0--" + "1" * 40)
+check(st()["state"] == "unavailable" and "pins" in st()["reason"], "index for other pins: unavailable")
+stage()
+s = st()
+check(s["state"] == "available" and s["index_key"] == IKEY and s["mathlib_rev"] == REV and s["index"]["key"] == KEY,
+      "binary, config and current index: available, keyed by toolchain, Mathlib revision and Loogle commit")
+check(I.loogle_state({**IDENT, "packages": {}}, "b")["state"] == "unavailable", "a build without a Mathlib revision: unavailable")
+
+# --------------------------------------------------------------------------------------------- answer parsing
+pos = I.loogle_result(I.parse_loogle('Loogle is ready.\n{"count": 2, "header": "h", "hits": ['
+                                     '{"name": "A.b", "module": "M", "type": " T", "doc": "one\\ntwo"},'
+                                     '{"name": "A.c", "module": "M", "type": "U", "doc": null}]}\n'), s, 1)
+check(pos["outcome"] == "matches" and pos["count"] == 2 and pos["shown"] == 1 and pos["results"][0]["doc"] == "one"
+      and pos["results"][0]["statement"] == "T", "known positive: hits listed, limited, docstrings to first line")
+check("index_key" not in pos and pos["corpus"] and "does not cover Cascade" in pos["note"]
+      and "absent" in pos["note"], "answers carry corpus and the lead/miss caution")
+emp = I.loogle_result({"count": 0, "header": "Found 201 ... 0 match", "hits": []}, s, 5)
+check(emp["outcome"] == "no_match" and emp["count"] == 0 and emp["results"] == [], "a real empty answer is no_match, labelled")
+qe = I.loogle_result({"error": "unknown identifier", "suggestions": ["X"]}, s, 5)
+check(qe["outcome"] == "query_error" and qe["suggestions"] == ["X"] and "results" not in qe, "a pattern Loogle cannot read: query_error, not empty")
+for bad in (None, {"hits": "x", "count": 1}, {"count": 1}):
+    try:
+        I.loogle_result(bad, s, 5); ok = False
+    except C.GatewayError:
+        ok = True
+    check(ok, f"malformed output raises, never reads as empty: {bad!r}")
+check(I.parse_loogle("Loogle is ready.\n{oops\n") is None and I.parse_loogle("") is None, "unreadable output parses to None")
+
+
+# ---------------------------------------------------- the real job path: run_job, admission, stdin, timeout, cancel
+FAKE_JOB = T / "fake-job.py"
+FAKE_JOB.write_text(textwrap.dedent(f"""\
+    #!{sys.executable}
+    # Stands in for `sudo cascade-job`: `run JOB WS loogle KEY MAX` execs the fake Loogle; `cancel JOB` succeeds.
+    import json, os, sys
+    a = sys.argv[1:]
+    open({str(T / 'argv.log')!r}, "a").write(json.dumps(a) + "\\n")
+    if a[0] == "cancel":
+        sys.exit(0)
+    assert a[0] == "run" and a[3] == "loogle" and len(a) == 6, a
+    os.execv({str(FAKE)!r}, [{str(FAKE)!r}])
+"""))
+FAKE_JOB.chmod(0o755)
+C.JOB_CMD = [str(FAKE_JOB)]
+C.get_ws = lambda ws, principal=None: {"ws": ws, "system": True}
+C.touch_ws = lambda ws: None
+I.ensure_inspect_ws = lambda ident: "inspect-test"
+I.resolve_build = lambda build=None, release=None: ("1.0.1+lean4.36.0", IDENT)
+checks.LONG_POLL = 5
+
+
+async def jobs():
+    before = dict(C.ADMISSION.counts)
+    r = await I.poll_loogle("p", "(?a + ?b = ?b + ?a)", 3)
+    check(r["state"] == "complete" and r["outcome"] == "matches" and r["shown"] == 3 and r["count"] == 22,
+          "a positive query through run_job", r)
+    check(C.ADMISSION.counts["admitted"] - before["admitted"] == 1 and C.ADMISSION.counts["released"] - before["released"] == 1,
+          "one query takes exactly one admission slot and releases it", C.ADMISSION.counts)
+    argv = [json.loads(x) for x in (T / "argv.log").read_text().splitlines()]
+    check(argv[-1][4:] == [IKEY, "3"] and not any("?a" in w for w in argv[-1]),
+          "the job gets only the index key and limit; the pattern is not in argv", argv[-1])
+    r = await I.poll_loogle("p", "(?a * ?b = ?b + ?a + 7777)", 5)
+    check(r["outcome"] == "no_match" and r["count"] == 0, "a real empty answer through the job path")
+    r = await I.poll_loogle("p", "Nat.nope", 5)
+    check(r["outcome"] == "query_error", "a query error through the job path")
+    for q in ("GARBAGE", "CRASH"):
+        try:
+            await I.poll_loogle("p", q, 5); ok = False
+        except C.GatewayError:
+            ok = True
+        check(ok, f"{q.lower()} output is an error, not an empty match")
+    r = await I.poll_loogle("p", "x", 500)
+    check(r["limit"] == cfg["max_results_cap"], "the limit is capped by config", r.get("limit"))
+    for q in ("", "a\nb", "x" * 501, "\x00"):
+        try:
+            await I.poll_loogle("p", q, 5); ok = False
+        except C.GatewayError:
+            ok = True
+        check(ok, f"pattern refused: {q[:8]!r}")
+    # timeout: the job is cancelled and its slot released
+    write_cfg(pattern_search=True, query_timeout_secs=1)
+    try:
+        await I.loogle_search("SLEEP", 5); ok = False
+    except C.GatewayError as e:
+        ok = "cancelled" in str(e)
+    check(ok and not C.ADMISSION.running, "a query over the timeout is cancelled and releases its slot")
+    check(any(a[0] == "cancel" for a in (json.loads(x) for x in (T / "argv.log").read_text().splitlines())),
+          "the timed-out job is stopped with cascade-job cancel")
+    # client disconnect while running: cancellation releases the slot
+    write_cfg(pattern_search=True)
+    t = asyncio.create_task(I.loogle_search("SLEEP", 5))
+    await asyncio.sleep(0.5)
+    t.cancel()
+    try:
+        await t
+    except (asyncio.CancelledError, C.GatewayError):
+        pass
+    check(not C.ADMISSION.running and not C.ADMISSION.waiting, "a cancelled query leaves admission empty")
+    # disabled: answered at once, nothing queued
+    write_cfg()
+    n = (T / "argv.log").read_text().count("\n")
+    r = await I.poll_loogle("p", "(?a + ?b = ?b + ?a)", 3)
+    check(r["state"] == "unavailable" and (T / "argv.log").read_text().count("\n") == n,
+          "disabled: unavailable at once, no job started")
+
+asyncio.run(jobs())
+
+# ------------------------------------------------------------------------------------- the query is never logged
+summ = U.summarize("find_related_mathlib_results", {"pattern": "(?secret + ?b)", "limit": 5, "commission": "CE-17"})
+check("pattern" not in json.dumps(summ) and "secret" not in json.dumps(summ) and summ["commission"] == "CE-17",
+      "usage records the caller and commission, not the pattern", summ)
+
+# ------------------------------------------------------------------------------------- the sandbox profile (argv)
+os.environ["CASCADE_ROOT_OVERRIDE"] = str(T / "jobroot")
+ld = importlib.machinery.SourceFileLoader("cascade_job", str(REPO / "CascadeServer/sbin/cascade-job"))
+J = importlib.util.module_from_spec(importlib.util.spec_from_loader("cascade_job", ld)); ld.exec_module(J)
+jr = T / "jobroot/shared"
+tc = jr / "elan/toolchains/leanprover--lean4---v4.36.0"
+(tc / "bin").mkdir(parents=True); (tc / "bin/lean").write_text("")
+lb = jr / "loogle"; (lb / "x/bin").mkdir(parents=True); (lb / "x/bin/loogle").write_text("")
+(lb / "current.json").write_text(json.dumps({"bin": str(lb / "x/bin/loogle"), "commit": COMMIT, "toolchain": SEL}))
+(lb / "index" / IKEY).mkdir(parents=True); (lb / "index" / IKEY / "Mathlib.loogle-index").write_text("")
+merged = T / "merged"
+for pkg in ("mathlib", "batteries"):
+    (merged / ".lake/packages" / pkg / ".lake/build/lib/lean").mkdir(parents=True)
+(merged / ".lake/packages/notbuilt").mkdir(parents=True)
+J.LOOGLE = lb
+argv, env = J.loogle_argv(IDENT, merged, [IKEY, "7"])
+check(argv[0] == str((lb / "x/bin/loogle").resolve()) and argv[-2:] == ["--max-results", "7"]
+      and "--interactive" in argv and argv[argv.index("--module") + 1] == "Mathlib"
+      and argv[argv.index("--index-mode") + 1] == "read", "profile argv: staged binary, Mathlib, read-only index, limit", argv)
+lp = env[env.index("LEAN_PATH") + 1].split(":")
+check(lp[:2] == ["/lab/foundation/.lake/packages/batteries/.lake/build/lib/lean",
+                 "/lab/foundation/.lake/packages/mathlib/.lake/build/lib/lean"]
+      and lp[-1].endswith("v4.36.0/lib/lean") and not any("notbuilt" in x for x in lp),
+      "LEAN_PATH: the foundation's built packages and the toolchain library", lp)
+
+
+def refused(fn):
+    try:
+        fn(); return False
+    except SystemExit:
+        return True
+
+
+check(refused(lambda: J.loogle_argv(IDENT, merged, ["../x", "7"])) and refused(lambda: J.loogle_argv(IDENT, merged, [IKEY, "0"]))
+      and refused(lambda: J.loogle_argv(IDENT, merged, [IKEY, "101"])) and refused(lambda: J.loogle_argv(IDENT, merged, [IKEY]))
+      and refused(lambda: J.loogle_argv(IDENT, merged, [IKEY, "7", "--extra"])), "profile refuses bad keys, limits and extra args")
+check(refused(lambda: J.loogle_argv({**IDENT, "toolchain": {"elan": "leanprover/lean4:v4.35.0"}}, merged, [IKEY, "7"])),
+      "profile refuses a build on another toolchain")
+other = f"{KEY}--loogle-{'a' * 12}"
+check(refused(lambda: J.loogle_argv(IDENT, merged, [other, "7"])), "profile refuses an index from another Loogle")
+check(refused(lambda: J.loogle_argv(IDENT, merged, [f"lean4.36.0--{'b' * 40}--loogle-{COMMIT[:12]}", "7"])),
+      "profile refuses a missing index")
+check(refused(lambda: J.loogle_argv({**IDENT, "kind": "release"}, merged, [IKEY, "7"])), "profile refuses release workspaces")
+(lb / "current.json").write_text(json.dumps({"bin": "/usr/bin/env", "commit": COMMIT, "toolchain": SEL}))
+check(refused(lambda: J.loogle_argv(IDENT, merged, [IKEY, "7"])), "profile refuses a binary outside shared/loogle")
+check("loogle" in J.PROFILES and '"--ro-bind", str(LOOGLE), str(LOOGLE)' in (REPO / "CascadeServer/sbin/cascade-job").read_text(),
+      "the profile is registered and shared/loogle is bound read-only")
+
+print("fails:", fails)
+sys.exit(1 if fails else 0)

@@ -198,7 +198,31 @@ deps)
     jqok 'd["ok"] and d["result"]["state"] == "running"' < /tmp/e2e-cmp.json || break
   done
   jqok 'd["ok"] and d["result"]["state"] == "complete" and d["result"]["same_structure_unfolded"]["same"] and d["result"]["definitionally_equal"] is True and d["result"]["a"]["unfolds"] >= 1 and "establishes nothing" in d["result"]["note"]' < /tmp/e2e-cmp.json
-  ok $? "pairwise unfolding: a declaration against itself" "$(show 'd' 400 < /tmp/e2e-cmp.json)" ;;
+  ok $? "pairwise unfolding: a declaration against itself" "$(show 'd' 400 < /tmp/e2e-cmp.json)"
+  # CE-17: Mathlib name lookup is unchanged; pattern search (Loogle) answers `unavailable` with a reason while
+  # config/loogle.json disables it or no current index exists, and never an empty match it did not compute. Once
+  # enabled: a known positive self-match and a known negative labelled no_match.
+  api find_related_mathlib_results '{"query":"Finset.card_le_card","limit":5}' | jqok 'd["ok"] and any(r["name"] == "Finset.card_le_card" for r in d["result"]["results"])'
+  ok $? "Mathlib name lookup (unchanged)"
+  api find_related_mathlib_results '{"pattern":"(?a + ?b = ?b + ?a)","limit":5}' > /tmp/e2e-loogle.json
+  if jqok 'd["ok"] and d["result"]["state"] == "unavailable"' < /tmp/e2e-loogle.json; then
+    jqok 'd["result"]["reason"] and "Mathlib" in d["result"]["corpus"] and d["result"]["covers_cascade"] is False and "results" not in d["result"]' < /tmp/e2e-loogle.json
+    ok $? "pattern search unavailable, with its reason and corpus (not an empty match)" "$(show 'd' 400 < /tmp/e2e-loogle.json)"
+  else
+    for i in 1 2 3 4 5; do
+      jqok 'd["ok"] and d["result"]["state"] == "running"' < /tmp/e2e-loogle.json || break
+      api find_related_mathlib_results '{"pattern":"(?a + ?b = ?b + ?a)","limit":5}' > /tmp/e2e-loogle.json
+    done
+    jqok 'd["ok"] and d["result"]["outcome"] == "matches" and d["result"]["count"] > 0 and d["result"]["mathlib_rev"] and "does not cover Cascade" in d["result"]["note"]' < /tmp/e2e-loogle.json
+    ok $? "pattern search: known positive (commutativity of +)" "$(show 'd' 400 < /tmp/e2e-loogle.json)"
+    api find_related_mathlib_results '{"pattern":"(?a * ?b = ?b + ?a + 7777)","limit":5}' > /tmp/e2e-loogle2.json
+    for i in 1 2 3 4 5; do
+      jqok 'd["ok"] and d["result"]["state"] == "running"' < /tmp/e2e-loogle2.json || break
+      api find_related_mathlib_results '{"pattern":"(?a * ?b = ?b + ?a + 7777)","limit":5}' > /tmp/e2e-loogle2.json
+    done
+    jqok 'd["ok"] and d["result"]["outcome"] == "no_match" and d["result"]["count"] == 0' < /tmp/e2e-loogle2.json
+    ok $? "pattern search: known negative is no_match, labelled" "$(show 'd' 400 < /tmp/e2e-loogle2.json)"
+  fi ;;
 bank)
   # Draws consume families. Never against the real bank: the step runs only on a synthetic ledger.
   kind=$(api bank_status | python3 -I -c "import json,sys;print(json.load(sys.stdin)[\"result\"][\"status\"][\"kind\"])")

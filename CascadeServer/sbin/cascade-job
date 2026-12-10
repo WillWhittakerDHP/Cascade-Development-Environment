@@ -23,6 +23,8 @@ Profiles (argv is fixed here; ARGs are passed to the fixed program, never interp
   lab      python3 /work/CascadeLab/bin/cascadelab ARG…
   python   python3 /work/SCRIPT ARG…               a script inside the workspace
   lake     lake ARG…                                in /lab/foundation (the workspace's overlay)
+  loogle   KEY MAX                                  the staged Loogle binary (shared/loogle/current.json), Mathlib index
+                                                    KEY, at most MAX hits; one query on stdin (never in argv or logs)
 """
 import hashlib, json, os, pwd, re, shutil, subprocess, sys, time
 from pathlib import Path
@@ -30,6 +32,7 @@ from pathlib import Path
 ROOT = Path(os.environ.get("CASCADE_ROOT_OVERRIDE", "/srv/cascade"))
 WS_ROOT, MOUNTS, SHARED = ROOT / "workspaces", ROOT / "mounts", ROOT / "shared"
 FOUNDATIONS, ELAN, BEAM, SHELF = SHARED / "foundations", SHARED / "elan", SHARED / "beam", SHARED / "mathlib"
+LOOGLE = SHARED / "loogle"
 SANDBOX_CODE = Path("/opt/cascade/sandbox")
 ENV_FILE = Path("/etc/cascade/server.env")
 WS_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,30}$")
@@ -37,7 +40,8 @@ JOB_RE = re.compile(r"^[a-z0-9][a-z0-9-]{5,63}$")
 BUILD_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+-]{0,90}$")
 SEL_RE = re.compile(r"^leanprover/lean4:v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$")
 SHELF_RE = re.compile(r"^lean4\.[0-9]+\.[0-9]+(-rc[0-9]+)?--[0-9a-f]{40}$")
-PROFILES = ("elab", "beam", "lab", "python", "lake")
+LOOGLE_KEY_RE = re.compile(r"^lean4\.[0-9]+\.[0-9]+(-rc[0-9]+)?--[0-9a-f]{40}--loogle-[0-9a-f]{12}$")
+PROFILES = ("elab", "beam", "lab", "python", "lake", "loogle")
 DIRECT = os.environ.get("CASCADE_JOB_DIRECT") == "1"   # tests without systemd only; refused when sudo'ed
 
 
@@ -252,6 +256,8 @@ def bwrap_argv(ws, ident, merged, cwd):
         a += ["--ro-bind", str(directory), "/lab/directory"]
     if BEAM.is_dir():
         a += ["--ro-bind", str(BEAM), str(BEAM)]
+    if LOOGLE.is_dir():
+        a += ["--ro-bind", str(LOOGLE), str(LOOGLE)]
     a += ["--chdir", cwd, "--clearenv",
           "--setenv", "PATH", f"{tc_bin(ident)}:{ELAN}/bin:/usr/bin:/bin", "--setenv", "ELAN_HOME", str(ELAN),
           "--setenv", "HOME", "/home/lab", "--setenv", "TMPDIR", "/tmp", "--setenv", "LANG", "C.UTF-8",
@@ -301,6 +307,38 @@ def release_bwrap_argv(ws, ident, packages, cwd):
     return a
 
 
+def loogle_argv(ident, merged, args):
+    """The `loogle` profile (CE-17): the binary staged by deploy step 46, reading the Mathlib index KEY built by step
+    47, over the workspace foundation's own package tree. Everything is fixed here; the gateway passes only the index
+    key and a result limit, and the query arrives on stdin."""
+    if ident.get("kind") == "release":
+        die("loogle runs in a foundation workspace, not a release workspace")
+    if len(args) != 2 or not LOOGLE_KEY_RE.match(args[0]) or not re.match(r"^[0-9]{1,3}$", args[1]) \
+            or not 1 <= int(args[1]) <= 100:
+        die("loogle profile needs INDEX_KEY MAX_RESULTS (1-100)")
+    try:
+        cur = json.loads((LOOGLE / "current.json").read_text())
+    except (OSError, ValueError):
+        die("no staged Loogle binary (deploy step 46)")
+    binary = Path(cur.get("bin", "")).resolve()
+    if LOOGLE.resolve() not in binary.parents or not binary.is_file():
+        die("the staged Loogle binary is missing")
+    if cur.get("toolchain") != ident["toolchain"]["elan"]:
+        die(f"Loogle was built with {cur.get('toolchain')}; this build uses {ident['toolchain']['elan']}")
+    if not args[0].endswith("--loogle-" + cur.get("commit", "")[:12]):
+        die("this index was built by another Loogle version")
+    index = LOOGLE / "index" / args[0] / "Mathlib.loogle-index"
+    if not index.is_file():
+        die("no Mathlib index " + args[0])
+    pk = merged / ".lake" / "packages"
+    libs = [f"/lab/foundation/.lake/packages/{d.name}/.lake/build/lib/lean"
+            for d in sorted(pk.iterdir()) if (d / ".lake/build/lib/lean").is_dir()] if pk.is_dir() else []
+    libs.append(str(tc_bin(ident).parent / "lib" / "lean"))
+    argv = [str(binary), "--json", "--interactive", "--module", "Mathlib", "--index-mode", "read",
+            "--index-file", str(index), "--max-results", args[1]]
+    return argv, ["--setenv", "LEAN_PATH", ":".join(libs)]
+
+
 def run(job, ws, profile, args):
     if not JOB_RE.match(job or ""):
         die("invalid job id")
@@ -310,6 +348,7 @@ def run(job, ws, profile, args):
     if len(args) > 256 or any(len(x) > 4096 or "\0" in x for x in args):
         die("arguments too long")
     p, ident, merged = ensure_overlay(ws)
+    env = []
     if profile == "elab":
         argv, cwd = ["python3", "-I", "-B", "/opt/sandbox/elab.py", *args], "/work"
     elif profile == "beam":
@@ -324,9 +363,11 @@ def run(job, ws, profile, args):
         if not args or not re.match(r"^[A-Za-z0-9_./-]+\.py$", args[0]) or ".." in args[0].split("/"):
             die("python profile needs a workspace-relative .py path")
         argv, cwd = ["python3", "-I", "-B", "/work/" + args[0].lstrip("/"), *args[1:]], "/work"
+    elif profile == "loogle":
+        (argv, env), cwd = loogle_argv(ident, merged, args), "/lab/foundation"
     else:
         argv, cwd = ["lake", *args], "/lab/foundation"
-    sandbox = bwrap_argv(ws, ident, merged, cwd) + ["--", *argv]
+    sandbox = bwrap_argv(ws, ident, merged, cwd) + env + ["--", *argv]
     L = limits(release=ident.get("kind") == "release")
     u = ws_user(ws)
     if DIRECT:

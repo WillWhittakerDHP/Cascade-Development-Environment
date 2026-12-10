@@ -1045,10 +1045,23 @@ async def trace_dependencies(name: str, direction: str = "uses", build: str | No
 
 
 @mcp.tool(annotations=RO)
-def find_related_mathlib_results(query: str, limit: int = 20, commission: str | None = None, participant_id: str | None = None) -> dict:
-    """Search Mathlib (as pinned by the active build) by declaration name fragment, e.g. "Finset.card_le"."""
+async def find_related_mathlib_results(query: str = "", limit: int = 20, pattern: str | None = None,
+                                       build: str | None = None, commission: str | None = None,
+                                       participant_id: str | None = None) -> dict:
+    """Search Mathlib (as pinned by the active build). `query`: a declaration name fragment, e.g. "Finset.card_le".
+    `pattern` (instead of query): a Loogle pattern, matched by unification against Mathlib's statements, e.g.
+    "(?a + ?b = ?b + ?a)", "Real.sqrt, Real.pi" or "|- _ < _ → _". Pattern search covers Mathlib and its
+    dependencies only (not Cascade, workspaces or experimental sources); when the server cannot run it the reply says
+    `unavailable` and why, never an empty match. A hit is a lead to read; no hit is not evidence of absence. While
+    state is running, repeat the same call."""
     C.require(me(), "inspect")
-    return I.search_theorems(query, limit=limit, package="mathlib")
+    if pattern is not None:
+        if query:
+            raise C.GatewayError("give query (a name fragment) or pattern (a Loogle pattern), not both")
+        return await I.poll_loogle(me().name, pattern, limit, build)
+    if not query:
+        raise C.GatewayError("give query (a name fragment) or pattern (a Loogle pattern)")
+    return I.search_theorems(query, build=build, limit=limit, package="mathlib")
 
 
 @mcp.tool(annotations=RO)
@@ -1789,6 +1802,7 @@ REST = {
     "inspect_experimental": (inspect_experimental, True),
     "inspect_definition": (lambda name, build=None, release=None: (C.require(me(), "inspect"), I.inspect_definition(name, build, release))[1], True),
     "compare_unfolded": (compare_unfolded, True),
+    "find_related_mathlib_results": (find_related_mathlib_results, True),
     "trace_dependencies": (lambda name, direction="uses", build=None, release=None, limit=200, transitive=False, method="auto": (C.require(me(), "inspect"), I.trace_dependencies(name, direction, build, release, limit, transitive, method))[1], True),
     "compare_versions": (lambda module_or_path, sources=None: (C.require(me(), "inspect"), I.compare_versions(module_or_path, sources))[1], False),
     "source_read": (source_read, False),
