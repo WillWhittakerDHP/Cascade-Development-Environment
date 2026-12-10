@@ -25,6 +25,8 @@ The two reviewers disagreed on 5 of 148 verdicts. In each case the archivist sai
 
 **Threshold.** The brief requires at least 1/4 of reviewed groups to yield a previously unrecognized, defensible candidate. Both reviewers clear that. **Automatic leads are retained.**
 
+**What is on the commission's record (correction, 10 December 2026, at close).** Only one blind review is filed under CE-16: critic-1's return `001-critic-1-ce16-critic1-blind-review`. archivist-1 filed no return. `verdicts_archivist.txt` was transcribed from the archivist's final message to the lead. It is kept here as working evidence, but it is not a filed review, so the precision test rests on **one reviewer on record**. The decision still stands on that review alone: the critic's verdicts give 95 / 148 = 64% previously unrecognized, defensible candidates, against a threshold of 25%. Still, the brief asked for an archivist **and** a critic, and the second independent review is not on record. Two remedies exist. Automatic leads can be switched off with `CASCADE_SHAPE_LEADS=0` until a second review is filed. Alternatively, a later commission can run a fresh blind archivist review from the packets and `review_key.json` here. The archivist column in the table above and the five disagreements come from that unfiled transcription.
+
 ## Caveats
 
 - **The yield comes in families.** Each group counts once, but the candidates fall into a few refactors. By the critic's notes, the 95 groups split as follows:
