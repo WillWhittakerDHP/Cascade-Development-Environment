@@ -233,6 +233,18 @@ bb = reuse(in_commission="B010", outcome="answered_from_deck")
 ok(len(bb["events"]) == 1 and len(bb["events"][0]["judgments"]) == 2,
    "a later pass over the same question is one event with two judgments; the latest stands", bb["events"])
 
+# a question card as the source, written before the commission opened and read as the deck stood then
+QC_TEXT = "does a retained set warrant the answer exactly when it contains some minimal ground"
+QC = call("/create", w("B007", a7, kind="question", title="When does a retained set warrant an answer?",
+                       claim=f"Question: {QC_TEXT}? Candidate: yes for finite catalogues."))["id"]
+call("/commission/open", {"commission": "B015", "text": "# Fifth line\n\nContinues from the open question card."})
+a15 = part("B015", "archivist")
+ret("B015", a15, "preserve-B015-1",
+    f"ANSWERED-FROM-DECK: Question: {QC_TEXT}? | source {QC} | deck open\nPART: the finite case | by {D} §2 as stated\n")
+qq = reuse(in_commission="B015", outcome="answered_from_deck")
+ok(len(qq["events"]) == 1 and qq["events"][0]["question_source"] == f"question card {QC}",
+   "a question quoted from a card that existed when the commission opened is pinned to that card", qq["unknown"])
+
 # ================================================================== 4. line of work, silence
 ok(row["questions"][0]["occasions"][0]["commission"] in ("B012", "B013"), "occasions say which commissions")
 quiet = reuse(in_commission="B011")
