@@ -32,7 +32,7 @@ def Breaks (t : ι → X → O) (i : ι) (S : Set X) : Prop :=
 
 theorem inseparable_iff_not_breaks (t : ι → X → O) (A : Set ι) (Δ : Set X) :
     Inseparable t A Δ ↔ ∀ i ∈ A, ¬ Breaks t i Δ := by
-  unfold Inseparable Breaks
+  unfold A009.Settle.Inseparable Breaks
   constructor
   · rintro h i hi ⟨x, hx, x', hx', hne⟩
     exact hne (h i hi x hx x' hx')
