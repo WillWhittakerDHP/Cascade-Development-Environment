@@ -70,3 +70,5 @@ The lexicographer was not given shape search. Its scope was `Cascade.Language.*`
 - A bounded cold DETECT did better in scope.
 
 **The one clear gain is a pairwise question:** do two named declarations agree once Cascade-owned definitions are unfolded? That gain is the difunctionality example, which concerns an experimental declaration in a workspace. A small on-demand tool could answer it for two names, given a build or a workspace file, at the cost of one elaboration (seconds for a single module). Adding that would change research-tool behaviour, so it is proposed here (issue #348) rather than built.
+
+**Built afterwards, with Owner approval:** `compare_unfolded` (#357), live since 10 December 2026. On the difunctionality pair it reports the same structure after one round of unfolding, with no constants renamed, and `definitionally_equal: true` (Meta isDefEq of the statements as written). No kernel check has confirmed this yet. It compares unfolded terms structurally, by binding position, which removes the bound-name limitation noted above.
