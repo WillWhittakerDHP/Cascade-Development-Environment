@@ -12,20 +12,20 @@ async def main():
     ready = asyncio.Event()
     calls = 0
     args = ("fixture", "work", ["A.lean", "B.lean"], False)
-    async def elaborate():
+    async def elaborate(ticket=None):
         nonlocal calls
         calls += 1
         await ready.wait()
         return {"job": {"exit": 0}, "report": {"ok": True, "generation": calls}}
     async def poll(ident=None):
-        return await runs.poll(*args, ident, elaborate)
+        return await runs.poll(*args, ident, elaborate, long_poll=0.2)
 
     first, again = await asyncio.gather(poll(), poll())
     ident = first["check_id"]
-    assert first["state"] == "running" and again["check_id"] == ident and calls == 1
+    assert first["state"] in ("queued", "running") and again["check_id"] == ident and calls == 1
     for wrong in (("other", *args[1:]), (*args[:2], ["B.lean"], False), (*args[:3], True)):
         try:
-            await runs.poll(*wrong, ident, elaborate)
+            await runs.poll(*wrong, ident, elaborate, long_poll=0.2)
         except C.NotFound:
             pass
         else:
@@ -40,12 +40,13 @@ async def main():
     ready.set()
     done = await poll()
     assert done["check_id"] == ident and done["state"] == "complete" and done["report"]["ok"]
-    assert await poll(ident) == done
+    strip = lambda d: {k: v for k, v in d.items() if k not in ("calls", "new_submission")}
+    assert strip(await poll(ident)) == strip(done)
     fresh = await poll()
     assert fresh["check_id"] != ident and fresh["report"]["generation"] == 2
-    async def failed():
+    async def failed(ticket=None):
         return {"job": {"exit": 1}, "report": {"ok": False, "errors": ["fixture"]}}
-    assert not (await runs.poll(*args, None, failed))["report"]["ok"]
+    assert not (await runs.poll(*args, None, failed, long_poll=0.2))["report"]["ok"]
     print("PASS input-bound polling, simultaneous callers, disconnect, retained completion, fresh runs and compiler errors")
 
 

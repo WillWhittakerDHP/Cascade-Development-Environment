@@ -55,7 +55,7 @@ ws("history", "1.0.0+lean4.35.0", "1.0.0", pinned="explicit")
 ws("rel", "1.0.0+lean4.35.0", "1.0.0", kind="release")
 
 
-async def fake_job(w, profile, args, stdin=None, timeout=3600):
+async def fake_job(w, profile, args, stdin=None, timeout=3600, ticket=None):
     C.get_ws(w)
     return {"job": f"{w}-j", "exit": 0}, json.dumps({"ok": True, "modules": []}), ""
 
