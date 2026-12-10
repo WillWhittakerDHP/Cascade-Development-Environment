@@ -44,6 +44,7 @@ def e2e_argv(*steps):
     return ["timeout", "--kill-after=120", str(E2E_MAX_SECS), "bash", str(E2E), *steps]
 BACKUP = os.environ.get("CASCADE_OPS_BACKUP", "/usr/local/sbin/cascade-backup")
 DRILL_JSON = Path(os.environ.get("CASCADE_OPS_DRILL_JSON", "/var/lib/cascade-backup/DRILL.json"))
+JOBS_ACTIVE = Path(os.environ.get("CASCADE_OPS_JOBS_ACTIVE", "/srv/cascade/state/gateway/jobs-active.json"))
 ADMIN = os.environ.get("CASCADE_OPS_ADMIN", "/usr/local/sbin/cascade-admin")
 NATIVE = os.environ.get("CASCADE_OPS_NATIVE", "/usr/local/sbin/cascade-native-check")
 NATIVE_OUT = Path(os.environ.get("CASCADE_OPS_NATIVE_OUT", "/srv/cascade/scratch/native-check"))
@@ -53,7 +54,7 @@ TEST = os.environ.get("CASCADE_OPS_TEST") == "1"          # unit tests: no root,
 COMMIT_RE = re.compile(r"^[0-9a-f]{7,40}$")
 STEP_RE = re.compile(r"^[2-7][0-9]$")                       # 00 and 10 (admin access, SSH hardening) stay manual
 E2E_STEPS = ("auth", "commission", "ws", "check", "snippet", "probe", "beam", "lab", "decl", "deps", "bank", "research",
-             "concurrency", "cleanup")
+             "concurrency", "queue", "cleanup")
 BY_RE = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
 OP_RE = re.compile(r"^(deploy|e2e|backup|native)-\d{8}T\d{6}Z-[0-9a-f]{6}$")
 BUILD_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?\+lean[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$")
@@ -201,10 +202,36 @@ def reconcile(snap=None):
     out({"ok": rc == 0, "output": so[-20000:], "stderr": se[-2000:], **report})
 
 
+def gateway_jobs():
+    """What a gateway restart (deploy steps 60, 67) would interrupt now: the gateway's own record of running and
+    queued compute jobs (CE-16), by class and commission."""
+    try:
+        d = json.loads(JOBS_ACTIVE.read_text())
+    except (OSError, json.JSONDecodeError) as e:
+        return {"error": f"no record of active jobs: {e}"}
+    jobs = d.get("jobs") or []
+    if not TEST:
+        r = subprocess.run(["systemctl", "show", "-p", "MainPID", "--value", "cascade-gateway"], capture_output=True,
+                           text=True)
+        main = (r.stdout or "").strip()
+        if main != str(d.get("pid")):
+            return {"stale": True, "why": f"written by pid {d.get('pid')}; the gateway's main pid is now "
+                                          f"{main or 'unknown'} (stopped, restarting or replaced): nothing is running "
+                                          "in it", "at": d.get("at")}
+    return {"at": d.get("at"), "slots": d.get("slots"), "running": d.get("running"), "queued": d.get("queued"),
+            "running_by_class": d.get("running_by_class"), "queued_by_class": d.get("queued_by_class"),
+            "research_commissions": sorted({j.get("commission") or "(none)" for j in jobs if j.get("class") == "research"}),
+            "jobs": [{k: j.get(k) for k in ("job", "state", "class", "profile", "tool", "commission", "workspace",
+                                             "queued_secs", "running_secs", "position") if j.get(k) is not None}
+                     for j in jobs[:40]],
+            "a_restart_would_interrupt": (d.get("running") or 0) + (d.get("queued") or 0)}
+
+
 def status(op=None):
     if op is None:
         recs = sorted(OPS.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)[:20] if OPS.is_dir() else []
-        out({"ok": True, "ops": [{k: v for k, v in json.loads(p.read_text()).items() if k != "argv"} for p in recs]})
+        out({"ok": True, "gateway_jobs": gateway_jobs(),
+             "ops": [{k: v for k, v in json.loads(p.read_text()).items() if k != "argv"} for p in recs]})
     if not OP_RE.match(op):
         die("op: an operation id from ops_deploy, ops_e2e, ops_backup_drill or ops_native_check")
     if not (OPS / f"{op}.json").is_file():

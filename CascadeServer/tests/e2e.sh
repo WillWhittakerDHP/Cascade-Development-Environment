@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Server-side end-to-end test (run as root). Uses a throwaway token kept in a root-only file, never printed.
-#   e2e.sh [STEP...]   steps: auth commission ws check snippet probe beam lab decl deps bank research concurrency cleanup
+#   e2e.sh [STEP...]   steps: auth commission ws check snippet probe beam lab decl deps bank research concurrency queue cleanup
 #   (research is read-only against the live memory: it never commits a record)
 set -uo pipefail
 # e2e holds the deploy lock for its whole run (notes E-1): a deploy started meanwhile is refused instead of
@@ -28,7 +28,7 @@ api() { curl -sS -m "${E2E_CALL_SECS:-2100}" -H @"$TH" -H 'Content-Type: applica
 ok() { if [ "$1" = 0 ]; then pass=$((pass+1)); echo "PASS $2"; else fail=$((fail+1)); echo "FAIL $2 ${3:-}"; fi; }
 jqok() { python3 -I -c "import json,sys;d=json.load(sys.stdin);sys.exit(0 if ($1) else 1)"; }
 show() { python3 -I -c "import json,sys;d=json.load(sys.stdin);print(json.dumps($1)[:${2:-600}])"; }
-steps=${*:-auth commission ws check snippet probe beam lab decl deps bank research release concurrency}   # bank skips itself on a real bank
+steps=${*:-auth commission ws check snippet probe beam lab decl deps bank research release concurrency queue}   # bank skips itself on a real bank
 SRC=/opt/cascade/src/CascadeServer/tests
 # Every run gets its own fresh workspace pair, created by `ws` and retired when the run ends, whether it passes, fails
 # or is stopped (#255). A reused pair kept the checkout it was created from: on 6 Dec 2026 the Lab steps were still
@@ -43,7 +43,7 @@ finish() {
 }
 trap finish EXIT; trap 'exit 143' TERM INT HUP
 # Steps that use the pair get it even when `ws` wasn't named.
-case " $steps " in *" ws "*) ;; *" check "*|*" snippet "*|*" probe "*|*" beam "*|*" lab "*|*" decl "*|*" concurrency "*) steps="ws $steps" ;; esac
+case " $steps " in *" ws "*) ;; *" check "*|*" snippet "*|*" probe "*|*" beam "*|*" lab "*|*" decl "*|*" concurrency "*|*" queue "*) steps="ws $steps" ;; esac
 
 # Every write names an open commission and an issued participant (design #79 step 3). e2e works under its own
 # engineering commission, CE-99 (engineering, never research), as its lead; the `commission` step opens it once.
@@ -285,6 +285,26 @@ release)
   api release_publish '{"workspace":"'"$WP"'","message":"must never push"}' | jqok '(not d["ok"]) and "probe" in d["error"]'
   ok $? "probe workspace: release_publish refuses it (before any permission check)"
   api ws_retire "{\"workspace\":\"$WP\",$BIND}" >/dev/null; MADE=${MADE/ $WP/} ;;
+queue)
+  # CE-16: pollable checks are accepted with a check_id and wait their turn instead of being refused; repeating a
+  # call never starts a second job; the gateway publishes what is running and queued.
+  mkdir -p /tmp/e2e-q; qok=0
+  for i in 1 2 3 4 5 6; do
+    api file_write "{\"workspace\":\"$WA\",\"path\":\"scratch/e2eq/Q$i.lean\",\"content\":\"theorem e2eq$i : $i + $i = 2 * $i := by omega\\n\",$BIND}" >/dev/null
+    api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2eq/Q$i.lean\"]}" > /tmp/e2e-q/$i.json &
+  done
+  wait
+  for i in 1 2 3 4 5 6; do
+    for n in $(seq 1 20); do
+      jqok 'd["result"]["state"] == "complete"' < /tmp/e2e-q/$i.json && break
+      cid=$(python3 -I -c 'import json,sys;print(json.load(sys.stdin)["result"]["check_id"])' < /tmp/e2e-q/$i.json 2>/dev/null) || break
+      api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2eq/Q$i.lean\"],\"check_id\":\"$cid\"}" > /tmp/e2e-q/$i.json
+    done
+    jqok 'd["ok"] and d["result"]["state"] == "complete" and d["result"]["report"]["ok"] and d["result"]["check_id"]' < /tmp/e2e-q/$i.json || qok=1
+  done
+  ok $qok "six concurrent pollable checks in one workspace (more than the slots): all accepted and complete, none refused" "$(show 'd' 300 < /tmp/e2e-q/1.json)"
+  python3 -I -c 'import json;d=json.load(open("/srv/cascade/state/gateway/jobs-active.json"));assert {"slots","running","queued","jobs"}<=set(d)'
+  ok $? "the gateway publishes its running and queued jobs (jobs-active.json)" ;;
 cleanup)
   # The pair is retired when the run ends in any case (finish); this step only does it now.
   for w in $MADE; do api ws_retire "{\"workspace\":\"$w\",$BIND}" >/dev/null; echo "retired $w"; done; MADE="" ;;
