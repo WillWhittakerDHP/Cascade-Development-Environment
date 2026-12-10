@@ -167,6 +167,17 @@ ok(call("/grounds", {"id": W4})["exposed"] is None, "and a reaffirmation exposes
 la = call("/revise", dict({"id": K2, "lean_add": [{"decl": "X.cost_counted", "build": "b"}], "reason": "the counted bound"}, **W))
 ok(la["ok"] and any(x["decl"] == "X.cost_counted" for x in call("/get", {"id": K2})["record"]["frontmatter"]["lean"]),
    "a revision can add Lean citations")
+time.sleep(1.2)
+lb = call("/revise", dict({"id": K2, "lean_add": [{"decl": "X.cost_counted", "build": "b2", "source": "exp:" + "a" * 40, "path": "X/Cost.lean"}],
+                           "reason": "re-pinned to a ported build", "substantive": False}, **W))
+cc = [x for x in call("/get", {"id": K2})["record"]["frontmatter"]["lean"] if x["decl"] == "X.cost_counted"]
+ok(lb["ok"] and lb["lean_added"] == 1 and len(cc) == 2 and {x.get("build") for x in cc} == {"b", "b2"},
+   "the same declaration re-cited on another build is added, not silently dropped")
+time.sleep(1.2)
+ld = call("/revise", dict({"id": K2, "lean_add": [{"decl": "X.cost_counted", "build": "b2", "source": "exp:" + "a" * 40, "path": "X/Cost.lean"}],
+                           "reason": "repeat", "substantive": False}, **W))
+ok(ld["ok"] and ld["lean_added"] == 0 and ld["lean_skipped"] == ["X.cost_counted"] and ld["kind"] == "reaffirmed",
+   "an exact repeat is skipped, reported, and changes nothing")
 # section-granular dependence (composed accounts don't force fragmentation)
 S1 = rec("Rests on the flip section only", "Uses G's flip part.", relations=[{"depends_on": G, "part": "flip"}])
 S2 = rec("Rests on G as a whole", "Uses all of G.", relations=[{"depends_on": G}])
