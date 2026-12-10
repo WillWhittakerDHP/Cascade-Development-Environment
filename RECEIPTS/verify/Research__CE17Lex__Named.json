@@ -7,7 +7,7 @@
  "kernels": [
   "leanchecker"
  ],
- "verified_at": "2026-12-10T17:43:53Z",
+ "verified_at": "2026-12-10T18:31:34Z",
  "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx), depends on no axiom outside propext, Classical.choice, Quot.sound (its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
  "modules": [
   {
@@ -22,24 +22,24 @@
    "replay": {
     "leanchecker": {
      "accepted": true,
-     "secs": 12.7
+     "secs": 18.6
     }
    }
   },
   {
    "path": "Research/CE17Lex/Named.lean",
    "module": "Named",
-   "sha256": "93bd28883e79c1d8a3aca384bbb9d743e5116fe9a4f910bdc6d920fa7b02436f",
+   "sha256": "38feab75619e0a3923d0f56455620b427b083b2131e78f33a597d1052f1edf49",
    "axioms": [
     "Quot.sound",
     "Classical.choice",
     "propext"
    ],
-   "declarations": 5,
+   "declarations": 9,
    "replay": {
     "leanchecker": {
      "accepted": true,
-     "secs": 14.4
+     "secs": 10.2
     }
    }
   }

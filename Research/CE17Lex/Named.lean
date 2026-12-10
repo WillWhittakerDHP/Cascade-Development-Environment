@@ -22,7 +22,8 @@ theorem possNo_iff_via_sat {P : Pres} (hs : P.struct = true) (hr : P.resolved = 
   rw [← ans_iff_sat (P.bot_completes hr)]
   exact P.possNo_iff hs hr S T ℓ
 
-/-- `ans_top_of_hom` is `Form.Pres.ans_top` with an extra, unused hypothesis. -/
+/-- `ans_top_of_hom` is `Form.Pres.ans_top` with an extra hypothesis that its statement does not need (the release
+proof of `ans_top_of_hom` uses `htop`; this proof shows the statement holds without it). -/
 theorem ans_top_of_completes_top {P : Pres} {G : Comp} (hG : P.Completes G) (_htop : P.Completes P.top)
     {S T : List ℕ} {ℓ : ℕ} (h : P.Ans G S T ℓ) : P.Ans P.top S T ℓ :=
   P.ans_top hG h
@@ -33,5 +34,22 @@ theorem possYes_iff_via_sat (P : Pres) (h1 : P.presOK = true) (h2 : P.knownOK = 
       Cascade.Language.sat (compInterp P P.top) Assign.empty (routeFml S T ℓ) := by
   rw [← ans_iff_sat (P.top_completes h1 h2), P.possYes_iff]
   exact ⟨fun h => h.2.2, fun h => ⟨h1, h2, h⟩⟩
+
+/-! ### The named statements are the release declarations' statements
+
+Each theorem below is `rfl` on the two declarations' types, so the identification of the bridges above with the
+release's `Cascade.Language.Completions` lemmas is checked by the kernel rather than by reading. -/
+
+/-- `possNo_iff_via_sat` states exactly `possNo_iff_of_hom`. -/
+theorem possNo_iff_of_hom_type_eq : type_of% @possNo_iff_of_hom = type_of% @possNo_iff_via_sat := rfl
+
+/-- `possYes_iff_via_sat` states exactly `possYes_iff_of_hom`. -/
+theorem possYes_iff_of_hom_type_eq : type_of% @possYes_iff_of_hom = type_of% @possYes_iff_via_sat := rfl
+
+/-- `ans_top_of_completes_top` states exactly `ans_top_of_hom`. -/
+theorem ans_top_of_hom_type_eq : type_of% @ans_top_of_hom = type_of% @ans_top_of_completes_top := rfl
+
+/-- `ans_of_ans_bot_of_struct` states exactly `ans_of_ans_bot`. -/
+theorem ans_of_ans_bot_type_eq' : type_of% @ans_of_ans_bot = type_of% @ans_of_ans_bot_of_struct := rfl
 
 end CE17Lex.Bridges

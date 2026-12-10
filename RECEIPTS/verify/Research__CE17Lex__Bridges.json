@@ -7,7 +7,7 @@
  "kernels": [
   "leanchecker"
  ],
- "verified_at": "2026-12-10T17:43:53Z",
+ "verified_at": "2026-12-10T18:31:34Z",
  "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx), depends on no axiom outside propext, Classical.choice, Quot.sound (its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
  "modules": [
   {
@@ -22,7 +22,7 @@
    "replay": {
     "leanchecker": {
      "accepted": true,
-     "secs": 15.3
+     "secs": 16.0
     }
    }
   }
