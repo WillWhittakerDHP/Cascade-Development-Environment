@@ -159,6 +159,18 @@ for query in ("B3-A09", "b3-a-09"):
        "origin filter: the creating commit's commission, or the first text's origin; not citations or longer IDs")
     assoc = call("/search", {"source_commission": query})
     ok(assoc["ok"] and {x["id"] for x in assoc["results"]} == {oid, cid, legacy}, "association filter includes source citations")
+    ok(all(x.get("origin_commissions") or x.get("source_commissions") for x in found["results"] + direct["results"]
+           if x["id"] in (oid, legacy)), "a commission search shows each card's commissions")
+# CE-10: an ordinary lookup shows the mathematics without a commission badge; history and sources keep them
+plain = call("/search", {"query": "continuity"})
+ok(plain["ok"] and oid in {x["id"] for x in plain["results"]}
+   and not any("origin_commissions" in x or "source_commissions" in x for x in plain["results"]),
+   "an ordinary search adds no commission badge")
+got = call("/get", {"id": oid})
+ok(got["ok"] and "origin_commissions" not in got["record"] and "source_commissions" not in got["record"],
+   "research_get shows no commission badge")
+ok(call("/get", {"id": oid, "section": "sources"}).get("origin_commissions") == ["B3-A09"],
+   "the sources section keeps the origin commission")
 v = call("/validate", {})
 ok(v["valid"] and "awaiting_provenance_migration" not in v, "the corpus is valid and has no migration state", v)
 ok("awaiting_provenance_migration" not in call("/status", {}), "status has no migration state")

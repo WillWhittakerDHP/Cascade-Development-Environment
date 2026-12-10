@@ -1133,7 +1133,9 @@ async def research_search(query: str = "", kind: str | None = None,
     """Search research memory by text and filters. origin_commission limits to records created under that commission
     (read from the creating commit's trailer in Git; cards carry no provenance); source_commission also matches a
     commission the record's text cites. A bare commission ID query searches both. These are source associations,
-    not evidence of participation or independent review.
+    not evidence of participation or independent review. Results carry origin_commissions and source_commissions
+    only for such a commission search; an ordinary search shows the mathematics without them (research_log and
+    research_get section="sources" give a card's commissions).
     An empty query with filters lists matching records. decl (or a query that is a qualified Lean name such as
     Cascade.Support.shrink) is a declaration lookup: count is the records citing exactly that name, and each result
     says match=exact, same_short_name (possibly a different declaration) or mention (textual). Results carry
