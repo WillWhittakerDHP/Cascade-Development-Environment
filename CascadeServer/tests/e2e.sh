@@ -95,7 +95,15 @@ check)
   api file_write '{"workspace":"'"$WA"'",'"$BIND"',"path":"scratch/e2echeck/E2ETop.lean","content":"import E2EBase\n\ntheorem e2e_top (n : Nat) : n ≤ n + 1 + 1 := Nat.le_trans (e2e_base_le n) (Nat.le_succ _)\n"}' >/dev/null
   t0=$(date +%s); api lean_check "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2echeck/E2ETop.lean\"],\"poll\":false}" > /tmp/e2e-check.json
   jqok 'd["ok"] and d["result"]["report"]["ok"] and [r["module"] for m in d["result"]["report"]["modules"] for r in m["rows"]] == ["E2EBase", "E2ETop"]' < /tmp/e2e-check.json; ok $? "a research file and its local import elaborated in $(( $(date +%s)-t0 ))s"
-  show '[(r["entry_point"],r["secs"],[(x.get("module"),x.get("ok"),len(x.get("warnings",[]))) for x in r["rows"]]) for r in d["result"]["report"]["modules"]]' 900 < /tmp/e2e-check.json ;;
+  show '[(r["entry_point"],r["secs"],[(x.get("module"),x.get("ok"),len(x.get("warnings",[]))) for x in r["rows"]]) for r in d["result"]["report"]["modules"]]' 900 < /tmp/e2e-check.json
+  # lean_verify's axiom rule (CE-18): only propext, Classical.choice, Quot.sound. Two declared axioms, one reached through
+  # a local import, are both named and get no receipt; the allowed E2ETop verifies and gets one.
+  api file_write '{"workspace":"'"$WA"'",'"$BIND"',"path":"scratch/e2echeck/E2EAxHelper.lean","content":"axiom e2eAxA : 1 = 2\n\ntheorem e2e_ax_helper : 1 = 2 := e2eAxA\n"}' >/dev/null
+  api file_write '{"workspace":"'"$WA"'",'"$BIND"',"path":"scratch/e2echeck/E2EAxTop.lean","content":"import E2EAxHelper\n\naxiom e2eAxB : 2 = 3\n\ntheorem e2e_ax_top : 1 = 2 ∧ 2 = 3 := ⟨e2e_ax_helper, e2eAxB⟩\n"}' >/dev/null
+  api lean_verify "{\"workspace\":\"$WA\",\"files\":[\"scratch/e2echeck/E2EAxTop.lean\",\"scratch/e2echeck/E2ETop.lean\"]}" > /tmp/e2e-verify.json
+  jqok '(r := d["result"]["report"]) is not None and not r["ok"] and r["axiom_policy"]["rejected"] == {"scratch/e2echeck/E2EAxTop.lean": ["e2eAxA", "e2eAxB"]} and r["receipts"] == ["RECEIPTS/verify/scratch__e2echeck__E2ETop.json"]' < /tmp/e2e-verify.json
+  ok $? "lean_verify names both forbidden axioms (one through an import), refuses that entry point, and verifies the allowed one"
+  show 'd["result"]["report"].get("axiom_policy"), d["result"]["report"].get("receipts")' 600 < /tmp/e2e-verify.json ;;
 snippet)
   api lean_snippet '{"workspace":"'"$WA"'","code":"import Cascade.Reference\nexample : 2 + 2 = 4 := rfl\n"}' | jqok 'd["result"]["report"]["ok"]'; ok $? "snippet importing Cascade.Reference accepted"
   api lean_snippet '{"workspace":"'"$WA"'","code":"theorem bad : False := by sorry\n"}' | jqok 'not d["result"]["report"]["ok"]'; ok $? "sorry snippet rejected by admission audit" ;;

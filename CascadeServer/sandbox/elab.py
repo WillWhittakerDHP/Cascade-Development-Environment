@@ -6,8 +6,9 @@
     elab.py verify [--paranoid] FILE...
                                      check, plus a replay of every compiled module through Lean's kernel
                                      (leanchecker; with --paranoid also leanchecker-paranoid), independent of the
-                                     elaborator; writes a receipt per entry point under RECEIPTS/verify/ in the
-                                     workspace checkout (lean_verify)
+                                     elaborator; refuses any axiom outside propext, Classical.choice and
+                                     Quot.sound (named); writes a receipt per entry point under RECEIPTS/verify/
+                                     in the workspace checkout (lean_verify)
     elab.py snippet                  elaborate Lean read from stdin as a scratch module (imports allowed)
     elab.py controls                 the research runner's compiler controls against this foundation
     elab.py inspect                  run Lean read from stdin once (no admission audit): inspection probes and #eval;
@@ -83,6 +84,40 @@ def receipt_path(target):
     return WORK / "RECEIPTS" / "verify" / (target.removesuffix(".lean").replace("/", "__") + ".json")
 
 
+# lean_verify's axiom rule (Owner, CE-18, 10 Dec 2026): a verified proof may depend on these and nothing else.
+# The admission audit's collectAxioms is transitive, so axioms reached through imported helpers (local or foundation)
+# count. sorryAx was already refused by the audit; Lean.ofReduceBool / Lean.trustCompiler (native_decide) and any
+# user-declared axiom are refused here. `check` and `build` only report axioms, as before.
+ALLOWED_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
+
+
+def enforce_axioms(report):
+    """Refuse every entry point whose modules depend on an axiom outside ALLOWED_AXIOMS, naming each one. A refused
+    entry point gets a `refused` row, so write_receipts removes any older passing receipt for it."""
+    rejected = {}
+    for m in report["modules"]:
+        bad = set()
+        for r in m["rows"]:
+            axs = (r.get("axioms") or {}).get("axioms")
+            if axs is None:
+                continue
+            forbidden = sorted(set(axs) - set(ALLOWED_AXIOMS))
+            if forbidden:
+                r["ok"] = False
+                r["forbidden_axioms"] = forbidden
+                bad.update(forbidden)
+        if bad:
+            names = sorted(bad)
+            rejected[m["entry_point"]] = names
+            m["rows"].append({"entry_point": m["entry_point"],
+                              "refused": "lean_verify accepts only the axioms " + ", ".join(ALLOWED_AXIOMS)
+                                         + "; this entry point depends on " + ", ".join(names)})
+    report["axiom_policy"] = {"allowed": list(ALLOWED_AXIOMS), "rejected": rejected}
+    if rejected:
+        report["ok"] = False
+    return report
+
+
 def write_receipts(report, kernels):
     """One receipt per entry point: what was verified (file digests), against which build and Lean, with which
     kernels, and the result. Written only for entry points whose every module passed; a failed verify removes an
@@ -98,8 +133,9 @@ def write_receipts(report, kernels):
         rec = {"schema": "CASCADE-LEAN-VERIFY-1", "entry_point": m["entry_point"],
                "foundation_build": os.environ.get("CASCADE_BUILD_ID"), "lean": lean, "workspace_head": head or None,
                "kernels": list(kernels), "verified_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-               "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx; "
-                          "its axioms listed), and its declarations were replayed through the named kernels, "
+               "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx), "
+                          "depends on no axiom outside " + ", ".join(ALLOWED_AXIOMS) + " (its axioms listed), "
+                          "and its declarations were replayed through the named kernels, "
                           "independently of the elaborator, against the cached foundation build. The foundation and "
                           "Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
                "modules": [{"path": r["path"], "module": r["module"], "sha256": r["sha256"],
@@ -405,6 +441,7 @@ def main(argv):
             out = elaborate(targets, available() | set(targets), replay_kernels=kernels)
             out["verification"] = ("fresh elaboration, admission audit, and a replay of every compiled module through "
                                    + " and ".join(kernels) + ", independent of the elaborator")
+            enforce_axioms(out)
             out["receipts"] = write_receipts(out, kernels)
         elif cmd == "snippet":
             code = sys.stdin.read()
