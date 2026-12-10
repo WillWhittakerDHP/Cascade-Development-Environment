@@ -450,7 +450,6 @@ function renderCard() {
     <div class="meta">${esc(c.id)} · ${esc(c.k)}${c.f && c.f !== "current" ? " · " + esc(c.f) : ""} · v${esc(c.v || "?")}</div>
     <div class="meta">neighbourhood: <a href="#" id="tohood">${esc(h ? h.label : "?")}</a></div>
     <div class="chips">${(c.c || []).map(x => `<span>${esc(x)}</span>`).join("")}</div>
-    ${(c.o || []).length ? `<div class="meta">from ${c.o.map(esc).join(", ")}</div>` : ""}
     <h3>Outgoing (${outs.length})</h3>${outs.map(k => relRow(k, "out")).join("") || '<div class="muted small">none</div>'}
     <h3>Incoming (${ins.length})</h3>${ins.map(k => relRow(k, "in")).join("") || '<div class="muted small">none</div>'}
     ${hidden ? `<div class="muted small">${hidden} relates link${hidden > 1 ? "s" : ""} hidden (relates is off)</div>` : ""}
