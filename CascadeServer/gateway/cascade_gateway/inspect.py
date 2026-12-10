@@ -7,10 +7,10 @@ identities kept), read without executing anything.
 """
 from __future__ import annotations
 
-import asyncio, difflib, hashlib, importlib.util, json, re, subprocess, time, zipfile
+import asyncio, difflib, hashlib, importlib.util, json, os, re, subprocess, time, zipfile
 from pathlib import Path
 
-from . import archives as A, checks, core as C
+from . import archives as A, checks, core as C, shapes as SH
 
 NAME_RE = re.compile(r"^[^\s`«»\x00-\x1f]{1,300}$")
 PACKAGE_DIRS = {"mathlib": "mathlib", "batteries": "batteries", "aesop": "aesop", "Qq": "Qq",
@@ -388,6 +388,25 @@ class RefIndex:
             d["type_refs"], d["value_refs"] = norm(d.get("type_refs")), norm(d.get("value_refs"))
         self.modules = json.loads((path / "modules.json").read_text())
         self._rev = None
+        self._shapes = None
+
+    @property
+    def shapes(self):
+        """Statement shapes (CE-16; shapes.py) of this build's own theorems and definitions, generated lemmas
+        excluded: {"of": name -> (shape, tokens), "by": shape -> [names], "secs": build time}. Built on first use and
+        kept with the index."""
+        if self._shapes is None:
+            t0 = time.time()
+            of, by = {}, {}
+            ctors = {n for n, d in self.decls.items() if d.get("kind") == "constructor"}
+            for n, d in self.decls.items():
+                if d.get("kind") not in ("theorem", "def") or SH.is_generated(d, ctors) or not d.get("type"):
+                    continue
+                sh = SH.shape(d["type"])
+                of[n] = sh
+                by.setdefault(sh[0], []).append(n)
+            self._shapes = {"of": of, "by": by, "secs": round(time.time() - t0, 2)}
+        return self._shapes
 
     def refs(self, name):
         d = self.decls.get(name) or {}
@@ -650,8 +669,10 @@ def search_theorems(query, build=None, release=None, limit=20, package=None, mat
     bname, ident = resolve_build(build, release)
     if match in ("statement", "docstring"):
         return search_statements(query, bname, ident, limit, match)
+    if match == "shape":
+        return search_shapes(query, bname, ident, limit)
     if match != "name":
-        raise C.GatewayError('match is "name", "statement" or "docstring"')
+        raise C.GatewayError('match is "name", "statement", "docstring" or "shape"')
     res = C.directory_lookup(query, ident["build_id"], 2000 if package else limit)
     rows = res["results"]
     if package:
@@ -681,6 +702,108 @@ def search_statements(query, bname, ident, limit, match):
             "`Icc_add`, not `acyclic`); this library's own declarations only, not Mathlib (use find_related_mathlib_results "
             "or a Lean search tactic). A string match is a lead to open; no match is not evidence that a result is "
             "absent."}
+
+
+SHAPE_NOTE = ("Same shape: the statements, as Lean prints them, are identical once every bound-variable name and every "
+              "constant name is replaced by a numbered placeholder (repeated occurrences, binders, notation, numerals "
+              "and connectives kept). This compares printed text. It suggests statements to read together and "
+              "establishes no equivalence, synonymy or relationship. `same_type` marks an exact duplicate of the "
+              "queried statement. Covered: this build's own theorems and definitions, compiler- and "
+              "attribute-generated lemmas excluded; not Mathlib, workspaces or experimental sources. An empty result "
+              "says only that nothing in that coverage has this shape.")
+
+
+def shape_group(idx, name):
+    """The declarations sharing `name`'s statement shape, with the Tier 1 group filters (shapes.py) evaluated."""
+    of = idx.shapes["of"]
+    if name not in of:
+        return None
+    s, n = of[name]
+    mates = idx.shapes["by"].get(s, [])
+    mods = {idx.decls[m]["module"] for m in mates}
+    qualifies = n >= SH.MIN_TOKENS and len(mods) >= SH.MIN_MODULES and 2 <= len(mates) <= SH.MAX_MEMBERS
+    return {"shape": s, "tokens": n, "members": mates, "modules": len(mods), "qualifies": qualifies}
+
+
+SHAPE_LEADS = os.environ.get("CASCADE_SHAPE_LEADS", "1") != "0"   # automatic dossier leads; CE-16 blind review passed (set 0 to disable)
+MAX_LEADS = 5
+
+
+def shape_leads(cards):
+    """For dossier reads: cards = {card id: [cited declaration names]}. Declarations of the active build cited by a
+    card whose statement shape forms a qualifying Tier 1 group (shapes.py filters) get the group's other members
+    to read with them, at most MAX_LEADS in all. Never raises; a lead is text-level and establishes nothing."""
+    try:
+        bname, ident = resolve_build(None, None)
+        idx, state = ref_index(ident)
+        if idx is None:
+            return {"state": state["state"], "why": state["why"]}
+        cited_all = {n for ns in cards.values() for n in ns}
+        leads, unindexed = [], set()
+        for card, names in cards.items():
+            for n in names:
+                if n not in idx.decls:
+                    unindexed.add(n)
+                    continue
+                g = shape_group(idx, n)
+                if not g or not g["qualifies"]:
+                    continue
+                others = [m for m in g["members"] if m != n and m not in cited_all]
+                if not others:
+                    continue
+                th = idx.decls[n].get("typeHash")
+                leads.append({"card": card, "cited": n, "read_with": [
+                    {"name": m, "module": idx.decls[m]["module"], "same_type": idx.decls[m].get("typeHash") == th}
+                    for m in others[:3]], "group_size": len(g["members"])})
+        leads.sort(key=lambda x: (-len(x["read_with"]), x["cited"]))
+        return {"build": bname, "comparison": "text-level (pretty-printed statements, names abstracted)",
+                "leads": leads[:MAX_LEADS], "more": max(0, len(leads) - MAX_LEADS),
+                "not_indexed": sorted(unindexed)[:20], "not_indexed_count": len(unindexed),
+                "note": "Statements of the same shape, to read together. A lead establishes no equivalence, "
+                        "synonymy or card relationship; not_indexed citations (experimental or workspace "
+                        "declarations, other builds) were not compared. search_theorems(match=\"shape\", "
+                        "query=<declaration>) gives the whole group."}
+    except Exception as e:  # noqa: BLE001 — a lead block must never fail a read
+        return {"state": "unavailable", "why": f"{type(e).__name__}"}
+
+
+def search_shapes(query, bname, ident, limit):
+    """query: a declaration of this build (its statement's shape is used), or a Lean statement as Lean would print it
+    (fully qualified names; any names: they are abstracted the same way)."""
+    q = (query or "").strip()
+    if not q or len(q) > 4000:
+        raise C.GatewayError("query: a declaration name or a statement, 1-4000 characters")
+    idx, state = ref_index(ident)
+    if idx is None:
+        raise C.GatewayError(f"shape search needs the served reference index, which is {state['state']} for "
+                             f"{bname}: {state['why']}")
+    t0 = time.time()
+    of = idx.shapes["of"]
+    me = None
+    if q in idx.decls:
+        if q not in of:
+            raise C.GatewayError(f"{q} is a {idx.decls[q].get('kind')} or a generated declaration: shapes cover this "
+                                 "build's own theorems and definitions")
+        me = idx.decls[q]
+        s, n = of[q]
+    else:
+        s, n = SH.shape(q)
+    mates = [m for m in idx.shapes["by"].get(s, []) if m != q]
+    th = (me or {}).get("typeHash")
+    rows = sorted(({"name": m, "kind": idx.decls[m]["kind"], "module": idx.decls[m]["module"],
+                    "book": idx.decls[m].get("book"), "statement": (idx.decls[m].get("type") or "")[:400],
+                    **({"same_type": idx.decls[m].get("typeHash") == th} if me else {})} for m in mates),
+                  key=lambda r: (r["module"], r["name"]))
+    mods = {r["module"] for r in rows} | ({me["module"]} if me else set())
+    return {"build": bname, "release": ident.get("release"), "match": "shape", "query_kind": "declaration" if me
+            else "statement", "shape": s, "tokens": n, "results": rows[:limit], "count": len(rows),
+            "group": {"members": len(rows) + (1 if me else 0), "modules": len(mods),
+                      "qualifies": bool(me) and n >= SH.MIN_TOKENS and len(mods) >= SH.MIN_MODULES
+                      and 2 <= len(rows) + 1 <= SH.MAX_MEMBERS,
+                      "filters": {"min_tokens": SH.MIN_TOKENS, "min_modules": SH.MIN_MODULES,
+                                  "max_members": SH.MAX_MEMBERS}},
+            "index": state, "comparison": "text-level (pretty-printed statements)",
+            "secs": round(time.time() - t0, 3), "shape_index_build_secs": idx.shapes["secs"], "note": SHAPE_NOTE}
 
 
 def decl_url(row, ident):

@@ -529,7 +529,8 @@ mcp = RecordedMCP("cascade-lab", instructions=(
     "workspace_list to resume). Edit with file_write, elaborate with lean_check, interact with Lean through "
     "beam (Lean Beam operations; list them with beam_tools); search and read mathematics with search_theorems, "
     "inspect_definition, trace_dependencies, compare_versions, source_read and find_related_mathlib_results "
-    "(search_theorems match=\"statement\" or \"docstring\" searches Cascade's statements and docstrings; "
+    "(search_theorems match=\"statement\" or \"docstring\" searches Cascade's statements and docstrings, "
+    "match=\"shape\" finds statements of the same form; "
     "trace_dependencies used_by and transitive=true show where a result is used and what it rests on, proofs "
     "included); "
     "run CascadeLab with lab, and use the living case bank: bank_catalogue (its casebooks: collections on measurement, "
@@ -680,7 +681,10 @@ def search_theorems(query: str, build: str | None = None, limit: int = 20, match
     """Search declarations in a Cascade build (default: the active release's ordinary build). match="name" (default):
     exact, prefix and substring matches on fully qualified names, Cascade and all of Mathlib. match="statement" or
     "docstring": every query word in a Cascade declaration's statement or docstring (e.g. "Icc count"), from the
-    build's served reference index. With module, kind and package."""
+    build's served reference index. match="shape": declarations whose statements have the same form once every
+    bound-variable and constant name is replaced by a placeholder; query is a Cascade declaration name (e.g.
+    "Cascade.FinHigraph.walkLen_of_rankF") or a statement as Lean prints it. A same shape is a lead to read the two
+    together, never a claim that they are related. With module, kind and package."""
     C.require(me(), "inspect")
     return I.search_theorems(query, build, None, min(max(limit, 1), 200), match=match)
 
@@ -1139,8 +1143,13 @@ async def research_on(concept: str, depth: str = "orient", limit: int | None = N
     records' own claims (excerpted at paragraph boundaries, cuts marked), Lean, relations and settlement grounds.
     depth="full": every match's summary. research_get(id, section=…) expands one record. Start here before an
     investigation. store="pilot" reads the isolated digestion pilot instead of production."""
-    return await R.call(me(), "/on", {"concept": concept, "depth": depth, "limit": limit, "offset": offset,
-                                      "budget": budget, "store": store})
+    res = await R.call(me(), "/on", {"concept": concept, "depth": depth, "limit": limit, "offset": offset,
+                                     "budget": budget, "store": store})
+    if I.SHAPE_LEADS and depth == "dossier" and not store and isinstance(res, dict):
+        cards = {r["id"]: [x for x in (r.get("lean") or []) if isinstance(x, str)]
+                 for r in res.get("records") or [] if isinstance(r, dict) and r.get("id")}
+        res["shape_leads"] = await asyncio.to_thread(I.shape_leads, cards)
+    return res
 
 
 @mcp.tool(annotations=RO)
@@ -1311,8 +1320,14 @@ async def research_view(name: str,
     section it takes up and whether it came after the account's last revision in place; id=<card> for one
     account. at=<memory commit> and release=<release> pin both views, as for research_between. store="pilot" reads
     the isolated digestion pilot instead of production."""
-    return await R.call(me(), "/view", {"name": name, "concept": concept, "id": id,
-                                        "min_refiners": min_refiners, "at": at, "release": release, "store": store})
+    res = await R.call(me(), "/view", {"name": name, "concept": concept, "id": id,
+                                       "min_refiners": min_refiners, "at": at, "release": release, "store": store})
+    if I.SHAPE_LEADS and name == "unlinked" and id and not (at or release or store) and isinstance(res, dict):
+        st = (res.get("result") or {})
+        cards = {e["card"]: [x["decl"] for x in e.get("declarations") or [] if isinstance(x, dict) and x.get("decl")]
+                 for e in st.get("entries") or [] if isinstance(e, dict) and e.get("card")}
+        res["shape_leads"] = await asyncio.to_thread(I.shape_leads, cards)
+    return res
 
 
 @mcp.tool(annotations=RO)
@@ -1887,15 +1902,27 @@ async def _probe_sweeper():
         await asyncio.sleep(6 * 3600)
 
 
+async def _warm_shapes():
+    """Build the active build's statement shapes (about 4 s, 4 MB) off the event loop at startup."""
+    try:
+        def warm():
+            idx, _ = I.ref_index(I.resolve_build(None, None)[1])
+            return idx.shapes["secs"] if idx is not None else None
+        print(f"shape index ready in {await asyncio.to_thread(warm)} s", flush=True)
+    except Exception as e:  # noqa: BLE001 — a cold cache only makes the first shape search slower
+        print(f"shape index warm-up skipped: {type(e).__name__}: {e}", flush=True)
+
+
 @contextlib.asynccontextmanager
 async def _lifespan(app):
     C.ADMISSION.start_publishing()   # only the serving gateway writes jobs-active.json (never cascade-admin or tests)
     sweeper = asyncio.create_task(_probe_sweeper())
+    warming = asyncio.create_task(_warm_shapes())
     try:
         async with mcp_app.router.lifespan_context(app), ops_app.router.lifespan_context(app):
             yield
     finally:
-        sweeper.cancel()
+        sweeper.cancel(); warming.cancel()
 
 inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, *LS.ROUTES, *AT.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
                           Mount("/ops", app=ops_app), Mount("/", app=mcp_app)], lifespan=_lifespan)
