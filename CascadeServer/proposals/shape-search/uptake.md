@@ -46,6 +46,7 @@ The decisive pair: `Cascade.Alternatives.has_join` and `Cascade.Poss.has_join` (
 | `compare_unfolded(has_join, Poss.has_join)` | `same_shape`, `same_structure` and `definitionally_equal` all true, with nothing renamed | Proofs and axioms; it compares types only | first call `running`; 51 s probe |
 | `lab dir compare Cascade.Alternatives.has_join --file …/Candidates.lean --candidate …has_join_classical` | relationship **identical** (statements); **axiom_delta adds `Classical.choice`, `Quot.sound`, `propext`**; reference_delta adds `Classical.em`, `Not`, `Or`, `True`; predicted position effects | Real replacement effects, which only Mode B substitution and a rebuild check | 49.6 s, after `dir build` |
 | `lab dir build` (once per workspace) | the directory index that `dir compare` and `dir duplicates` read | — | longer than the 60 s an MCP client waits; it finished anyway |
+| `lab dir compare Inquiry.lawsBelow … --candidate …lawsBelowAlt` (definitions) | not collected: two attempts ran on the server, but `lab` is synchronous and the result was lost when the client (MCP at 60 s; a REST call through the session proxy) stopped waiting. Each retry queued another job, and two were cancelled to free slots for B019's research jobs | — | queued 200–250 s behind research jobs |
 
 What each step adds:
 - Shape search finds the twin, but cannot see that the candidate's identical statement comes with three added axioms.
