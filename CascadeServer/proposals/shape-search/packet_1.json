@@ -1,0 +1,756 @@
+[
+ {
+  "id": "R001",
+  "members": [
+   {
+    "name": "Cascade.Answer.preparedClosureRun_sound",
+    "module": "Cascade.Answer.Request",
+    "statement": "∀ {S : Prep.Catalogue} {I : Cascade.Input} {r : Prep.Request} {b : Option ℕ} {v : Cascade.Verdict}, Cascade.Answer.preparedClosureRun S I r b = Combined.Public.GenOut.general (Cascade.Outcome.verdict v) → ∀ (σ : Prep.SlotInterp), Prep.ExtendsAt σ S I → v = Prep.rSemanticAnswer σ I r",
+    "doc": "**Soundness.**  Every verdict is the request's semantic answer under every interpretation that"
+   },
+   {
+    "name": "Combined.Public.generalT_sound",
+    "module": "Combined.Public",
+    "statement": "∀ {S : Prep.Catalogue} {I : Cascade.Input} {r : Prep.Request} {budget : Option ℕ} {v : Cascade.Verdict}, Combined.Public.generalT S I r budget = Combined.Public.GenOut.general (Cascade.Outcome.verdict v) → ∀ (σ : Prep.SlotInterp), Prep.ExtendsAt σ S I → v = Prep.rSemanticAnswer σ I r",
+    "doc": "**Soundness of the general route.**"
+   }
+  ]
+ },
+ {
+  "id": "R002",
+  "members": [
+   {
+    "name": "Cascade.Standin.HandoffExec.bottom_mem",
+    "module": "Cascade.Standin.HandoffExec",
+    "statement": "∀ {n : ℕ} (p : Cascade.Standin n), p.loOK = Bool.true → (p.upSlots, p.known) ∈ p.Γ",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Standin.HandoffExec.top_mem",
+    "module": "Cascade.Standin.HandoffExec",
+    "statement": "∀ {n : ℕ} (p : Cascade.Standin n), p.loOK = Bool.true → (p.upSlots, p.hiN) ∈ p.Γ",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Standin.bot_mem",
+    "module": "Cascade.Standin.Presence",
+    "statement": "∀ {n : ℕ} (p : Cascade.Standin n), p.loOK = Bool.true → (p.minSlots, p.known) ∈ p.Γ",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Standin.mid_mem",
+    "module": "Cascade.Standin.Presence",
+    "statement": "∀ {n : ℕ} (p : Cascade.Standin n), p.loOK = Bool.true → (p.upSlots, p.known) ∈ p.Γ",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Standin.top_mem",
+    "module": "Cascade.Standin.Presence",
+    "statement": "∀ {n : ℕ} (p : Cascade.Standin n), p.loOK = Bool.true → (p.upSlots, p.hiN) ∈ p.Γ",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R003",
+  "members": [
+   {
+    "name": "Combined.Public.routeOptT_mono",
+    "module": "Combined.Public",
+    "statement": "∀ {I : Cascade.Input} {sh : Ops.Shape} {m m' : ℕ}, Ops.MaskLE (Combined.Public.occT I sh) m m' → ∀ {rx ry : Option ℕ}, Combined.Public.routeOptT I sh rx ry m = Bool.true → Combined.Public.routeOptT I sh rx ry m' = Bool.true",
+    "doc": ""
+   },
+   {
+    "name": "Ops.routeOpt_mono",
+    "module": "Ops.Direct",
+    "statement": "∀ {I : Cascade.Input} {sh : Ops.Shape} {m m' : ℕ}, Ops.MaskLE (Ops.occ I sh) m m' → ∀ {rx ry : Option ℕ}, Ops.routeOpt I sh rx ry m = Bool.true → Ops.routeOpt I sh rx ry m' = Bool.true",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R004",
+  "members": [
+   {
+    "name": "Cascade.FinHigraph.acyclicCheck_iff",
+    "module": "Cascade.FinHigraph",
+    "statement": "∀ {n : ℕ} (H : Cascade.FinHigraph n), H.acyclicCheck = Bool.true ↔ H.Acyclic",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Language.Formula.isPosEx_iff",
+    "module": "Cascade.Language.Preservation",
+    "statement": "∀ {σ : Cascade.Language.Signature} (φ : Cascade.Language.Formula σ), φ.isPosEx = Bool.true ↔ φ.PosEx",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R005",
+  "members": [
+   {
+    "name": "Combined.Public.rdT_fbs",
+    "module": "Combined.Public",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape) (CT : ℕ), (Combined.Public.rdTOf I sh CT).fbs = Ops.FBS I (Reduce.known I) (Combined.Public.gdsT I sh)",
+    "doc": ""
+   },
+   {
+    "name": "Ops.rd_fbs",
+    "module": "Ops.Certified",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape) (CT : ℕ), (Ops.rdOf I sh CT).fbs = Ops.FBS I (Reduce.known I) (Ops.gds I sh)",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R006",
+  "members": [
+   {
+    "name": "Cascade.Reference.corefA_trans",
+    "module": "Cascade.Reference.Consequences",
+    "statement": "∀ {W : Cascade.World} {d e f : ℕ}, Cascade.Reference.corefA W d e → Cascade.Reference.corefA W e f → Cascade.Reference.corefA W d f",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.corefIn_trans",
+    "module": "Cascade.Relations",
+    "statement": "∀ {W : Cascade.World} {d e f : ℕ}, Cascade.corefIn W d e → Cascade.corefIn W e f → Cascade.corefIn W d f",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R007",
+  "members": [
+   {
+    "name": "Cascade.Input.mem_bearers_of_ref",
+    "module": "Cascade.Ground",
+    "statement": "∀ (I : Cascade.Input) {w : Cascade.GV → ℕ}, I.InDom w → ∀ {d b : ℕ}, Cascade.decOpt (w (Cascade.GV.ref d)) = Option.some b → b ∈ I.bearers d",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Reference.InputA.mem_bearers_of_ref",
+    "module": "Cascade.Reference.Compile",
+    "statement": "∀ (I : Cascade.Reference.InputA) {w : Cascade.GV → ℕ}, I.InDom w → ∀ {d b : ℕ}, Cascade.decOpt (w (Cascade.GV.ref d)) = Option.some b → b ∈ I.bearers d",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R008",
+  "members": [
+   {
+    "name": "Form.Pres.lt_hub",
+    "module": "Form.Pres",
+    "statement": "∀ (P : Form.Pres) {x : ℕ}, x ∈ P.refs → x < P.hub",
+    "doc": ""
+   },
+   {
+    "name": "Form.Pres.botLeaves_lt",
+    "module": "Form.Witness",
+    "statement": "∀ (P : Form.Pres) {a : ℕ}, a ∈ P.botLeaves → a < P.freshBase",
+    "doc": ""
+   },
+   {
+    "name": "Form.Pres.refs_lt_freshBase",
+    "module": "Form.Witness",
+    "statement": "∀ (P : Form.Pres) {x : ℕ}, x ∈ P.refs → x < P.freshBase",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R009",
+  "members": [
+   {
+    "name": "Combined.Public.routeT_mono",
+    "module": "Combined.Public",
+    "statement": "∀ {I : Cascade.Input} {sh : Ops.Shape} {m m' : ℕ}, Ops.MaskLE (Combined.Public.occT I sh) m m' → ∀ {b c : ℕ}, Combined.Public.routeT I sh b c m = Bool.true → Combined.Public.routeT I sh b c m' = Bool.true",
+    "doc": ""
+   },
+   {
+    "name": "Ops.route_mono",
+    "module": "Ops.Direct",
+    "statement": "∀ {I : Cascade.Input} {sh : Ops.Shape} {m m' : ℕ}, Ops.MaskLE (Ops.occ I sh) m m' → ∀ {b c : ℕ}, Ops.route I sh b c m = Bool.true → Ops.route I sh b c m' = Bool.true",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R010",
+  "members": [
+   {
+    "name": "Cascade.Examples.Supplied.verdictOver_of",
+    "module": "Cascade.Examples.Supplied",
+    "statement": "∀ {𝒜 : Set Cascade.Reference.Atoms} {I : Cascade.Reference.InputA} {q : Cascade.Question} (p : Cascade.Poss), (∀ (a : Cascade.Ans), p.has a = Bool.true ↔ Cascade.Reference.PossibleAnsOver 𝒜 I q a) → Cascade.Reference.semanticAnswerOver 𝒜 I q = Cascade.Verdict.ofPoss p",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Examples.SuppliedLanding.verdictOver_of",
+    "module": "Cascade.Examples.SuppliedLanding",
+    "statement": "∀ {𝒜 : Set Cascade.Reference.Atoms} {I : Cascade.Reference.InputA} {q : Cascade.Question} (p : Cascade.Poss), (∀ (a : Cascade.Ans), p.has a = Bool.true ↔ Cascade.Reference.PossibleAnsOver 𝒜 I q a) → Cascade.Reference.semanticAnswerOver 𝒜 I q = Cascade.Verdict.ofPoss p",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R011",
+  "members": [
+   {
+    "name": "Combined.Public.es2T_len",
+    "module": "Combined.Public",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape), (Combined.es2T I sh).length ≤ sh.edges.length",
+    "doc": ""
+   },
+   {
+    "name": "Ops.es1_len",
+    "module": "Ops.Certified",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape), (Ops.es1 I sh).length ≤ sh.edges.length",
+    "doc": ""
+   },
+   {
+    "name": "Ops.es2_len",
+    "module": "Ops.Certified",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape), (Ops.es2 I sh).length ≤ sh.edges.length",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R012",
+  "members": [
+   {
+    "name": "Form.Joint.JInput.crSpace_repackage",
+    "module": "Form.JointPotential",
+    "statement": "∀ (J : Form.Joint.JInput) (cs : List Form.Joint.JF), (∀ (s : Form.Joint.JSit) (σ : String → List ℕ → Prop), (∀ c ∈ J.constraints, J.jholdsS s σ c) ↔ ∀ c ∈ cs, J.jholdsS s σ c) → ∀ (q : Form.Joint.JQ), { pres := J.pres, nDesc := J.nDesc, cands := J.cands, reports := J.reports, policy := J.policy, rejected := J.rejected, constraints := cs, interp := J.interp, tdefs := J.tdefs, typing := J.typing, meanings := J.meanings, contracts := J.contracts }.crSpace q = J.crSpace q",
+    "doc": "**The reading space is a function of the meaning of the constraint list**: two lists that hold"
+   },
+   {
+    "name": "Form.Joint.JInput.repackage_jVerdict",
+    "module": "Form.JointSlots",
+    "statement": "∀ (J : Form.Joint.JInput) (cs : List Form.Joint.JF), (∀ (s : Form.Joint.JSit) (σ : String → List ℕ → Prop), (∀ c ∈ J.constraints, J.jholdsS s σ c) ↔ ∀ c ∈ cs, J.jholdsS s σ c) → ∀ (q : Form.Joint.JQ), { pres := J.pres, nDesc := J.nDesc, cands := J.cands, reports := J.reports, policy := J.policy, rejected := J.rejected, constraints := cs, interp := J.interp, tdefs := J.tdefs, typing := J.typing, meanings := J.meanings, contracts := J.contracts }.jVerdict q = J.jVerdict q",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R013",
+  "members": [
+   {
+    "name": "Form.Joint.JInput.possibleP_eq",
+    "module": "Form.JointPotential",
+    "statement": "∀ (J : Form.Joint.JInput), J.pres.struct = Bool.true → ∀ (q : Form.Joint.JQ), J.possibleP q = { yes := Decidable.decide ((J.crSpace q).Possible Cascade.Ans.yes), no := Decidable.decide ((J.crSpace q).Possible Cascade.Ans.no), inap := Decidable.decide ((J.crSpace q).Possible Cascade.Ans.inapplicable) }",
+    "doc": ""
+   },
+   {
+    "name": "Form.Joint.JInput.listedPossibleP_eq",
+    "module": "Form.JointSlots",
+    "statement": "∀ (J : Form.Joint.JInput), J.pres.struct = Bool.true → ∀ (q : Form.Joint.JQ), J.listedPossibleP q = { yes := Decidable.decide ((J.listedSpace q).Possible Cascade.Ans.yes), no := Decidable.decide ((J.listedSpace q).Possible Cascade.Ans.no), inap := Decidable.decide ((J.listedSpace q).Possible Cascade.Ans.inapplicable) }",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R014",
+  "members": [
+   {
+    "name": "Cascade.Language.NameFamily.upset_not_definable",
+    "module": "Cascade.Language.Canonical",
+    "statement": "¬∃ ψ, ψ.PosEx ∧ ∀ (J : Cascade.Language.Interp Cascade.Language.bareSig ℕ), Cascade.Language.sat J Cascade.Language.Assign.empty ψ ↔ ∃ I ∈ Cascade.Language.NameFamily.family, Cascade.Language.HomLE I J",
+    "doc": "**No positive existential sentence defines the homomorphism upset of the family**: otherwise"
+   },
+   {
+    "name": "Cascade.Language.OddCycle.upset_not_definable",
+    "module": "Cascade.Language.Locality",
+    "statement": "¬∃ ψ, ψ.PosEx ∧ ∀ (J : Cascade.Language.Interp Cascade.Language.OddCycle.sig ℕ), Cascade.Language.sat J Cascade.Language.Assign.empty ψ ↔ ∃ I ∈ Cascade.Language.OddCycle.family, Cascade.Language.HomLE I J",
+    "doc": "**No positive existential sentence defines the homomorphism upset of the odd cycles**: it would"
+   }
+  ]
+ },
+ {
+  "id": "R015",
+  "members": [
+   {
+    "name": "Cascade.mkIn_ref_allowed",
+    "module": "Cascade.Ground",
+    "statement": "∀ (I : Cascade.Input) (d : ℕ) (ks : List ℕ), ∀ u ∈ (Cascade.G.mkIn (I.refDom d) (Cascade.GV.ref d) ks).vars, Cascade.GV.Allowed I u",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Supplied.mkIn_ref_allowed",
+    "module": "Cascade.Reference.Compile",
+    "statement": "∀ (I : Cascade.Reference.InputA) (d : ℕ) (ks : List ℕ), ∀ u ∈ (Cascade.G.mkIn (I.refDom d) (Cascade.GV.ref d) ks).vars, Cascade.Supplied.Allowed I u",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R016",
+  "members": [
+   {
+    "name": "Combined.raw_view_any_context",
+    "module": "Combined.Provenance",
+    "statement": "∀ {n : ℕ} (K' : List Reduce.Lit) (es : List Prep.GEdge) (S T : List (Fin n)) (ℓ : ℕ), Combined.tcone n (Reduce.ctxEdges K' (Combined.tcone n es S T ℓ)) S T ℓ = Combined.tcone n (Reduce.ctxEdges K' es) S T ℓ",
+    "doc": ""
+   },
+   {
+    "name": "Combined.tcone_settle_absorb",
+    "module": "Combined.Semantics",
+    "statement": "∀ {n : ℕ} (K : List Reduce.Lit) (es : List Prep.GEdge) (S T : List (Fin n)) (ℓ : ℕ), Combined.tcone n (Reduce.ctxEdges K (Combined.tcone n es S T ℓ)) S T ℓ = Combined.tcone n (Reduce.ctxEdges K es) S T ℓ",
+    "doc": "**Settlement law**: recomputing `T` after settlement makes a `T` applied before settlement"
+   }
+  ]
+ },
+ {
+  "id": "R017",
+  "members": [
+   {
+    "name": "Combined.Public.rdT_K",
+    "module": "Combined.Public",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape) (CT : ℕ), (Combined.Public.rdTOf I sh CT).K = Reduce.known I",
+    "doc": ""
+   },
+   {
+    "name": "Combined.Public.rdT_SL",
+    "module": "Combined.Public",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape) (CT : ℕ), (Combined.Public.rdTOf I sh CT).SL = Ops.SLof I",
+    "doc": ""
+   },
+   {
+    "name": "Ops.rd_K",
+    "module": "Ops.Certified",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape) (CT : ℕ), (Ops.rdOf I sh CT).K = Reduce.known I",
+    "doc": ""
+   },
+   {
+    "name": "Ops.rd_SL",
+    "module": "Ops.Certified",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape) (CT : ℕ), (Ops.rdOf I sh CT).SL = Ops.SLof I",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R018",
+  "members": [
+   {
+    "name": "Cascade.Answer.Examples.splice_inside_listed",
+    "module": "Cascade.Answer.Examples",
+    "statement": "Cascade.Alternatives.semanticAnswerF Cascade.Examples.Alternatives.I0 Cascade.Answer.Examples.spliceOrgs Cascade.Examples.Alternatives.qIn = Cascade.Verdict.underdetermined { yes := Bool.true, no := Bool.true, inap := Bool.false }",
+    "doc": "[kernel] **\"Is the splice inside the wall cavity?\" over the listed organizations:"
+   },
+   {
+    "name": "Cascade.Examples.Supplied.room_semantic",
+    "module": "Cascade.Examples.Supplied",
+    "statement": "Cascade.Reference.semanticAnswerA Cascade.Examples.Supplied.Troom.toAtoms Cascade.Examples.Supplied.Iroom Cascade.Examples.Supplied.qRoom = Cascade.Verdict.underdetermined { yes := Bool.true, no := Bool.true, inap := Bool.false }",
+    "doc": "**The incidence table leaves the room open**: both answers occur."
+   },
+   {
+    "name": "Cascade.Examples.Supplied.varying_semantic",
+    "module": "Cascade.Examples.Supplied",
+    "statement": "Cascade.Reference.semanticAnswerOver Cascade.Examples.Supplied.Fpair.denote Cascade.Examples.Supplied.Ione Cascade.Examples.Supplied.qExt = Cascade.Verdict.underdetermined { yes := Bool.true, no := Bool.true, inap := Bool.false }",
+    "doc": "**Over the family the extended question is open.**"
+   }
+  ]
+ },
+ {
+  "id": "R019",
+  "members": [
+   {
+    "name": "Organization.Indispensable.und",
+    "module": "Organization.Indispensable",
+    "statement": "∀ {Γ' : Set Organization.Indispensable.Sit} {s₁ s₂ : Organization.Indispensable.Sit}, s₁ ∈ Γ' → s₂ ∈ Γ' → s₁.land ≠ s₂.land → Cascade.Answer.Field.Underdetermined Γ' Organization.Indispensable.Sit.land",
+    "doc": ""
+   },
+   {
+    "name": "Organization.Integrated.und",
+    "module": "Organization.Integrated",
+    "statement": "∀ {Γ' : Set Organization.Integrated.Sit} {s₁ s₂ : Organization.Integrated.Sit}, s₁ ∈ Γ' → s₂ ∈ Γ' → s₁.land ≠ s₂.land → Cascade.Answer.Field.Underdetermined Γ' Organization.Integrated.Sit.land",
+    "doc": ""
+   },
+   {
+    "name": "Organization.Integrated.zund",
+    "module": "Organization.Integrated",
+    "statement": "∀ {Γ' : Set Organization.Integrated.ZSit} {s₁ s₂ : Organization.Integrated.ZSit}, s₁ ∈ Γ' → s₂ ∈ Γ' → s₁.land ≠ s₂.land → Cascade.Answer.Field.Underdetermined Γ' Organization.Integrated.ZSit.land",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R020",
+  "members": [
+   {
+    "name": "Combined.Public.occT_lt",
+    "module": "Combined.Public",
+    "statement": "∀ {I : Cascade.Input} {sh : Ops.Shape}, ∀ o ∈ Combined.Public.occT I sh, o.1 < (Combined.Public.UT I sh).length",
+    "doc": ""
+   },
+   {
+    "name": "Ops.occ_lt",
+    "module": "Ops.Direct",
+    "statement": "∀ {I : Cascade.Input} {sh : Ops.Shape}, ∀ o ∈ Ops.occ I sh, o.1 < (Ops.Uof I sh).length",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R021",
+  "members": [
+   {
+    "name": "Combined.Public.rdT_fixOK",
+    "module": "Combined.Public",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape) (CT : ℕ), (Combined.Public.rdTOf I sh CT).fixOK = Bool.true → ∀ e ∈ Combined.es2T I sh, ∀ d ∈ e.gate.descs, (Ops.fb I d).isSome = Bool.true",
+    "doc": ""
+   },
+   {
+    "name": "Ops.rd_fixOK",
+    "module": "Ops.Certified",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape) (CT : ℕ), (Ops.rdOf I sh CT).fixOK = Bool.true → ∀ e ∈ Ops.es2 I sh, ∀ d ∈ e.gate.descs, (Ops.fb I d).isSome = Bool.true",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R022",
+  "members": [
+   {
+    "name": "Cascade.Answer.oneDescription_answers",
+    "module": "Cascade.Answer.Polar",
+    "statement": "∀ (a : Cascade.Answer.PolarAsk), Cascade.Answer.oneDescriptionCls a = Bool.true → ∃ v, Cascade.Answer.oneDescriptionExec a = Cascade.Answer.RouteOut.answer v",
+    "doc": "On its class the route always answers."
+   },
+   {
+    "name": "Cascade.Answer.qualified_answers",
+    "module": "Cascade.Answer.Polar",
+    "statement": "∀ (a : Cascade.Answer.PolarAsk), Cascade.Answer.qualifiedCls a = Bool.true → ∃ v, Cascade.Answer.qualifiedExec a = Cascade.Answer.RouteOut.answer v",
+    "doc": "On its class the route always answers."
+   },
+   {
+    "name": "Cascade.Answer.unaryQuantifier_answers",
+    "module": "Cascade.Answer.Polar",
+    "statement": "∀ (a : Cascade.Answer.PolarAsk), Cascade.Answer.unaryQuantifierCls a = Bool.true → ∃ v, Cascade.Answer.unaryQuantifierExec a = Cascade.Answer.RouteOut.answer v",
+    "doc": "On its class the route always answers."
+   },
+   {
+    "name": "Cascade.Answer.presentationBoolean_answers",
+    "module": "Cascade.Answer.Presentation",
+    "statement": "∀ (a : Cascade.Answer.PresentationAsk), Cascade.Answer.presentationOK a = Bool.true → ∃ v, Cascade.Answer.presentationExec a = Cascade.Answer.RouteOut.answer v",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Answer.relationalExtremal_answers",
+    "module": "Cascade.Answer.Relational",
+    "statement": "∀ (a : Cascade.Answer.RelationalAsk), Cascade.Answer.relationalExtremalCls a = Bool.true → ∃ v, Cascade.Answer.relationalExtremalExec a = Cascade.Answer.RouteOut.answer v",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Answer.relationalListed_answers",
+    "module": "Cascade.Answer.Relational",
+    "statement": "∀ (a : Cascade.Answer.RelationalAsk), Cascade.Answer.relationalListedCls a = Bool.true → ∃ v, Cascade.Answer.relationalListedExec a = Cascade.Answer.RouteOut.answer v",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Answer.relationalImplication_answers",
+    "module": "Cascade.Answer.RelationalImplication",
+    "statement": "∀ (a : Cascade.Answer.RelationalAsk), Cascade.Answer.relationalImplicationCls a = Bool.true → ∃ v, Cascade.Answer.relationalImplicationExec a = Cascade.Answer.RouteOut.answer v",
+    "doc": "**In its class the route answers.**"
+   },
+   {
+    "name": "Cascade.Answer.splitWhole_answers",
+    "module": "Cascade.Answer.Split",
+    "statement": "∀ (q : Cascade.Answer.SplitAsk), Cascade.Answer.splitWholeCls q = Bool.true → ∃ v, Cascade.Answer.splitWholeExec q = Cascade.Answer.RouteOut.answer v",
+    "doc": "**The whole-presentation route answers every validated question.**"
+   }
+  ]
+ },
+ {
+  "id": "R023",
+  "members": [
+   {
+    "name": "Combined.CostP.allP_work_le",
+    "module": "Combined.CostP",
+    "statement": "∀ {α : Type u} (p : α → Ops.Costed Bool) (c : ℕ) (l : List α), (∀ a ∈ l, (p a).work ≤ c) → (Combined.CostP.allP p l).work ≤ l.length * (c + 1) + 1",
+    "doc": ""
+   },
+   {
+    "name": "Ops.Costed.anyC_work_le",
+    "module": "Ops.Costed",
+    "statement": "∀ {α : Type u} (p : α → Ops.Costed Bool) (c : ℕ) (l : List α), (∀ a ∈ l, (p a).work ≤ c) → (Ops.Costed.anyC p l).work ≤ l.length * (c + 1) + 1",
+    "doc": ""
+   },
+   {
+    "name": "Ops.Costed.filterC_work_le",
+    "module": "Ops.Costed",
+    "statement": "∀ {α : Type u} (p : α → Ops.Costed Bool) (c : ℕ) (l : List α), (∀ a ∈ l, (p a).work ≤ c) → (Ops.Costed.filterC p l).work ≤ l.length * (c + 1) + 1",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R024",
+  "members": [
+   {
+    "name": "Combined.Public.UT_fbs",
+    "module": "Combined.Public",
+    "statement": "∀ {I : Cascade.Input} {sh : Ops.Shape}, ∀ k ∈ Combined.Public.UT I sh, k.2 ∈ Ops.FBS I (Reduce.known I) (Combined.Public.gdsT I sh)",
+    "doc": ""
+   },
+   {
+    "name": "Ops.Uof_fbs",
+    "module": "Ops.Direct",
+    "statement": "∀ {I : Cascade.Input} {sh : Ops.Shape}, ∀ k ∈ Ops.Uof I sh, k.2 ∈ Ops.FBS I (Reduce.known I) (Ops.gds I sh)",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R025",
+  "members": [
+   {
+    "name": "Cascade.possSem_has",
+    "module": "Cascade.Semantics",
+    "statement": "∀ (I : Cascade.Input) (q : Cascade.Question) (a : Cascade.Ans), (Cascade.possSem I q).has a = Bool.true ↔ Cascade.PossibleAns I q a",
+    "doc": ""
+   },
+   {
+    "name": "Inquiry.semanticAnswer_poss_has",
+    "module": "Inquiry.Basic",
+    "statement": "∀ (I : Cascade.Input) (q : Cascade.Question) (a : Cascade.Ans), (Cascade.semanticAnswer I q).poss.has a = Bool.true ↔ Cascade.PossibleAns I q a",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R026",
+  "members": [
+   {
+    "name": "Form.Joint.JInput.slotAdequacy_complete",
+    "module": "Form.JointPotential",
+    "statement": "∀ (J : Form.Joint.JInput) {q : Form.Joint.JQ}, J.NeededSupplied q → J.SuppliedRelative q → J.CRInvariant q → J.slotAdequacy q = Form.Joint.JInput.SlotAdqOut.adequate (J.jVerdict q)",
+    "doc": "**Completeness**: with the needed supplies in place, a faithful supplied meaning and"
+   },
+   {
+    "name": "Form.Joint.JInput.listedAdequacy_complete",
+    "module": "Form.JointSlots",
+    "statement": "∀ (J : Form.Joint.JInput) {q : Form.Joint.JQ}, J.Supplied q → J.ListedSuppliedRelative q → J.ListedInvariant q → J.listedAdequacy q = Form.Joint.JInput.SlotAdqOut.adequate (J.jVerdict q)",
+    "doc": "**Completeness**: with the supplies in place, a faithful supplied meaning and completion-relative"
+   }
+  ]
+ },
+ {
+  "id": "R027",
+  "members": [
+   {
+    "name": "Form.Joint.JInput.jVerdict_of_adequate",
+    "module": "Form.JointPotential",
+    "statement": "∀ (J : Form.Joint.JInput) {q : Form.Joint.JQ} {v : Cascade.Verdict}, J.SuppliedRelative q → J.CRAdequate q v → J.jVerdict q = v",
+    "doc": "Under adequacy the joint verdict is the adequate verdict."
+   },
+   {
+    "name": "Form.Joint.JInput.jVerdict_of_listedAdequate",
+    "module": "Form.JointSlots",
+    "statement": "∀ (J : Form.Joint.JInput) {q : Form.Joint.JQ} {v : Cascade.Verdict}, J.ListedSuppliedRelative q → J.ListedAdequate q v → J.jVerdict q = v",
+    "doc": "Under adequacy the joint verdict is the adequate verdict."
+   }
+  ]
+ },
+ {
+  "id": "R028",
+  "members": [
+   {
+    "name": "Cascade.Answer.Field.eq_iff_forall",
+    "module": "Cascade.Answer.Field",
+    "statement": "∀ {M : Type} {Γ Γ' : Set M}, (∀ (B : Type) (q : M → B), Cascade.Answer.Field Γ q = Cascade.Answer.Field Γ' q) ↔ Γ = Γ'",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Approximation.settled_all_iff",
+    "module": "Cascade.Approximation",
+    "statement": "∀ {M : Type} {L U : Set M}, (∀ (B : Type) (q : M → B), Cascade.Answer.Field L q = Cascade.Answer.Field U q) ↔ L = U",
+    "doc": "**Over every question, the bounds settle every field only when they coincide** (the identity"
+   }
+  ]
+ },
+ {
+  "id": "R029",
+  "members": [
+   {
+    "name": "Cascade.Alternatives.has_join",
+    "module": "Cascade.Alternatives",
+    "statement": "∀ (p q : Cascade.Poss) (a : Cascade.Ans), (p.join q).has a = (p.has a || q.has a)",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Poss.has_join",
+    "module": "Cascade.Reference.Varying",
+    "statement": "∀ (p q : Cascade.Poss) (a : Cascade.Ans), (p.join q).has a = (p.has a || q.has a)",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R030",
+  "members": [
+   {
+    "name": "Form.Joint.JInput.slotAdequacy_supplied",
+    "module": "Form.JointPotential",
+    "statement": "∀ (J : Form.Joint.JInput) {q : Form.Joint.JQ} {o : Form.Joint.JInput.SlotAdqOut}, J.slotAdequacy q = o → ((∃ ps, o = Form.Joint.JInput.SlotAdqOut.unfaithful ps) ∨ (∃ ps cs, o = Form.Joint.JInput.SlotAdqOut.unresolvedMeaning ps cs) ∨ ∃ v, o = Form.Joint.JInput.SlotAdqOut.adequate v) → J.NeededSupplied q",
+    "doc": "The gate: an outcome past the supply stages has its needed supplies in place."
+   },
+   {
+    "name": "Form.Joint.JInput.listedAdequacy_supplied",
+    "module": "Form.JointSlots",
+    "statement": "∀ (J : Form.Joint.JInput) {q : Form.Joint.JQ} {o : Form.Joint.JInput.SlotAdqOut}, J.listedAdequacy q = o → ((∃ ns, o = Form.Joint.JInput.SlotAdqOut.unfaithful ns) ∨ (∃ ns cs, o = Form.Joint.JInput.SlotAdqOut.unresolvedMeaning ns cs) ∨ ∃ v, o = Form.Joint.JInput.SlotAdqOut.adequate v) → J.Supplied q",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R031",
+  "members": [
+   {
+    "name": "Form.Joint.JInput.progress_suppliedRelative",
+    "module": "Form.JointPotential",
+    "statement": "∀ (J : Form.Joint.JInput) {q : Form.Joint.JQ} {v : Cascade.Verdict}, J.progress q = Form.Joint.JInput.ProgOut.verdict v → J.SuppliedRelative q",
+    "doc": "**Book I's slot-free verdicts come with a relative supplied reading.**"
+   },
+   {
+    "name": "Form.Joint.JInput.progress_listedSupplied",
+    "module": "Form.JointSlots",
+    "statement": "∀ (J : Form.Joint.JInput) {q : Form.Joint.JQ} {v : Cascade.Verdict}, J.progress q = Form.Joint.JInput.ProgOut.verdict v → J.ListedSuppliedRelative q",
+    "doc": "**Book I's slot-free verdicts come with a relative supplied reading**: `progress` checks"
+   }
+  ]
+ },
+ {
+  "id": "R032",
+  "members": [
+   {
+    "name": "Cascade.Org.acyclic_of_wellFormed",
+    "module": "Cascade.Org",
+    "statement": "∀ (O : Cascade.Org), O.wellFormed = Bool.true → O.H.acyclicCheck = Bool.true",
+    "doc": ""
+   },
+   {
+    "name": "Form.Joint.JInput.wf_struct",
+    "module": "Form.Joint",
+    "statement": "∀ (J : Form.Joint.JInput), J.wf = Bool.true → J.pres.struct = Bool.true",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R033",
+  "members": [
+   {
+    "name": "Form.Joint.JInput.unfaithfulB_iff",
+    "module": "Form.JointPotential",
+    "statement": "∀ (J : Form.Joint.JInput), J.pres.struct = Bool.true → ∀ (q : Form.Joint.JQ), J.unfaithfulB q = Bool.true ↔ ¬J.SuppliedRelative q",
+    "doc": ""
+   },
+   {
+    "name": "Form.Joint.JInput.listedUnfaithfulB_iff",
+    "module": "Form.JointSlots",
+    "statement": "∀ (J : Form.Joint.JInput), J.pres.struct = Bool.true → ∀ (q : Form.Joint.JQ), J.listedUnfaithfulB q = Bool.true ↔ ¬J.ListedSuppliedRelative q",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R034",
+  "members": [
+   {
+    "name": "Form.Joint.JInput.NeededSupplied.qok",
+    "module": "Form.JointPotential",
+    "statement": "∀ {J : Form.Joint.JInput} {q : Form.Joint.JQ}, J.NeededSupplied q → J.qOK q = Bool.true",
+    "doc": ""
+   },
+   {
+    "name": "Form.Joint.JInput.Supplied.qok",
+    "module": "Form.JointSlots",
+    "statement": "∀ {J : Form.Joint.JInput} {q : Form.Joint.JQ}, J.Supplied q → J.qOK q = Bool.true",
+    "doc": ""
+   },
+   {
+    "name": "Form.Joint.JInput.Entry.qok",
+    "module": "Form.Progress",
+    "statement": "∀ {J : Form.Joint.JInput} {q : Form.Joint.JQ}, J.Entry q → J.qOK q = Bool.true",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R035",
+  "members": [
+   {
+    "name": "Combined.Public.es2T_gsize",
+    "module": "Combined.Public",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape), ∀ e ∈ Combined.es2T I sh, e.gate.gsize ≤ (Ops.pOf I sh).GM",
+    "doc": ""
+   },
+   {
+    "name": "Ops.es1_gsize",
+    "module": "Ops.Certified",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape), ∀ e ∈ Ops.es1 I sh, e.gate.gsize ≤ (Ops.pOf I sh).GM",
+    "doc": ""
+   },
+   {
+    "name": "Ops.es2_gsize",
+    "module": "Ops.Certified",
+    "statement": "∀ (I : Cascade.Input) (sh : Ops.Shape), ∀ e ∈ Ops.es2 I sh, e.gate.gsize ≤ (Ops.pOf I sh).GM",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R036",
+  "members": [
+   {
+    "name": "Form.Pres.agree_route_of_generated",
+    "module": "Form.Generated",
+    "statement": "∀ {P : Form.Pres} {G H : Form.Comp}, P.Generated G H → Cascade.Agreement.Agree P.routeObs G H",
+    "doc": "**The generated equivalence is inside route agreement.**"
+   },
+   {
+    "name": "Form.Pres.agree_route_of_isoLeaf",
+    "module": "Form.Identity",
+    "statement": "∀ {P : Form.Pres} {G H : Form.Comp}, P.IsoLeafEquiv G H → Cascade.Agreement.Agree P.routeObs G H",
+    "doc": ""
+   }
+  ]
+ },
+ {
+  "id": "R037",
+  "members": [
+   {
+    "name": "Combined.Public.evalPossT_correct",
+    "module": "Combined.Public",
+    "statement": "∀ {S : Prep.Catalogue} {I : Cascade.Input} {r : Prep.Request} {sh : Ops.Shape} {h : Array ℕ}, Combined.Public.ClassT S I r sh h → ∀ (p : Ops.DPlan), Combined.Public.DPlan.OKT I sh p → ∀ (feas : Bool), (feas = Bool.true ↔ Ops.Feasible I (Reduce.known I)) → ∀ (σ : Prep.SlotInterp), Prep.ExtendsAt σ S I → Cascade.Verdict.ofPoss (Combined.Public.evalPossT I sh p feas) = Prep.rSemanticAnswer σ I r",
+    "doc": "**Exactness of the direct evaluator on the T-view**: for every applicable plan, the verdict"
+   },
+   {
+    "name": "Ops.evalPoss_correct",
+    "module": "Ops.Direct",
+    "statement": "∀ {S : Prep.Catalogue} {I : Cascade.Input} {r : Prep.Request} {sh : Ops.Shape} {h : Array ℕ}, Ops.ClassOK S I r sh h → ∀ (p : Ops.DPlan), Ops.DPlan.OK I sh p → ∀ (feas : Bool), (feas = Bool.true ↔ Ops.Feasible I (Reduce.known I)) → ∀ (σ : Prep.SlotInterp), Prep.ExtendsAt σ S I → Cascade.Verdict.ofPoss (Ops.evalPoss I sh p feas) = Prep.rSemanticAnswer σ I r",
+    "doc": "**Exactness of the direct evaluator**: for every applicable plan, the evaluator's verdict is"
+   }
+  ]
+ },
+ {
+  "id": "R038",
+  "members": [
+   {
+    "name": "Cascade.Answer.standinCandidates_declines_supply",
+    "module": "Cascade.Answer.StandinCandidates",
+    "statement": "∀ {n : ℕ} (k b : ℕ) (a : Cascade.Answer.StandinAsk n) {d : Cascade.Answer.Decline}, Cascade.Answer.standinCandidatesExec k b a = Cascade.Answer.RouteOut.decline d → d.isSupplyOrResource = Bool.true",
+    "doc": ""
+   },
+   {
+    "name": "Cascade.Answer.standinUnion_declines_supply",
+    "module": "Cascade.Answer.Standins",
+    "statement": "∀ {n : ℕ} (k b : ℕ) (a : Cascade.Answer.StandinAsk n) {d : Cascade.Answer.Decline}, Cascade.Answer.standinExec k b a = Cascade.Answer.RouteOut.decline d → d.isSupplyOrResource = Bool.true",
+    "doc": "The route declines only at an allowance or for an unsupplied gate meaning."
+   }
+  ]
+ }
+]

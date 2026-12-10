@@ -1,4 +1,5 @@
 """CE-16 Tier 1: statement shapes and search_theorems(match="shape"). Runs without a server."""
+import os
 import sys
 from pathlib import Path
 
@@ -69,6 +70,6 @@ lb2 = I.shape_leads({"card1": ["A.comm", "B.comm", "B.dup"]})
 check(lb2["leads"] == [], "no lead when the card already cites every mate")
 I.ref_index = lambda ident: (None, {"state": "unavailable", "why": "x"})
 check(I.shape_leads({"c": ["A.comm"]})["state"] == "unavailable", "no index: says so, never raises")
-check(I.SHAPE_LEADS is False, "the automatic block is off unless CASCADE_SHAPE_LEADS=1")
+check(I.SHAPE_LEADS is (os.environ.get("CASCADE_SHAPE_LEADS", "1") != "0"), "automatic leads on by default; CASCADE_SHAPE_LEADS=0 turns them off")
 print(f"{'==' } {fails} failure(s)")
 sys.exit(1 if fails else 0)

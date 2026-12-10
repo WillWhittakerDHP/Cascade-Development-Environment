@@ -1,0 +1,162 @@
+R001 | COINCIDENCE | no | medium | preparedClosureRun (prepareW then closureRun) and generalT (admT then runAdmitted) are distinct routes; they share only the soundness skeleton
+R002 | SAME | yes | high | HandoffExec.bottom_mem = Standin.mid_mem and HandoffExec.top_mem = Standin.top_mem verbatim; delete the HandoffExec copies
+R003 | PARALLEL | yes | high | T-view copy of Ops.routeOpt_mono over es2T; prove once with the edge list as a parameter (as routeG already does)
+R004 | COINCIDENCE | no | high | Unrelated reflection lemmas (acyclicity check, positive-existential flag)
+R005 | PARALLEL | yes | medium | rdTOf/rdOf fbs field; share one preparation core between prepT and prep, parametrised by the retained edges
+R006 | SAME | yes | high | corefA and corefIn have identical bodies; transitivity is proved twice; keep one definition
+R007 | PARALLEL | yes | medium | Ground compile lemma duplicated for Input and Reference.InputA; derive through an Input→InputA translation or a shared input interface
+R008 | COINCIDENCE | no | low | Small bounds on refs/leaves; refs_lt_freshBase probably follows from lt_hub, too trivial to matter
+R009 | PARALLEL | yes | high | route_mono over es2T vs es2; same edge-list parametrisation as R003
+R010 | SAME | yes | high | Verbatim duplicate helper in Examples.Supplied and Examples.SuppliedLanding; share one
+R011 | PARALLEL | yes | medium | Length bounds follow from the sublist chain es2T ⊆ es2 ⊆ es1 ⊆ edges; one sublist lemma
+R012 | PARALLEL | yes | medium | Repackaging invariance for crSpace and jVerdict; part of the JointPotential/JointSlots twin development
+R013 | PARALLEL | yes | high | crSpace vs listedSpace possible-sets; one reading-space theory with the stratum as a parameter
+R014 | PARALLEL | yes | medium | Both are non-definability arguments from a decider for "everywhere"; one generic lemma: decider outside the upset ⇒ upset not PosEx-definable
+R015 | PARALLEL | yes | medium | Input vs InputA compile duplication (as R007)
+R016 | SAME | yes | high | Identical statements up to K'/K; settlement law duplicated in Provenance and Semantics
+R017 | PARALLEL | yes | medium | rdTOf/rdOf field equations (K, SL); shared preparation core
+R018 | COINCIDENCE | no | high | Different example computations that happen to share a verdict value
+R019 | PARALLEL | yes | high | Three instances of one Field lemma: two members with distinct q-values ⇒ Underdetermined; state once for any Γ, q
+R020 | PARALLEL | yes | high | occT/occ bound; T-view duplication
+R021 | PARALLEL | yes | high | fixOK; T-view duplication
+R022 | COINCIDENCE | no | medium | Per-route "answers on class" obligations; distinct routes with distinct proofs
+R023 | PARALLEL | yes | medium | Same cost bound for allP/anyC/filterC; one fold-cost lemma, with allP moved beside anyC
+R024 | PARALLEL | yes | high | UT/Uof membership; T-view duplication
+R025 | SAME | yes | medium | (semanticAnswer I q).poss is presumably possSem I q; second is a one-step restatement (unchecked)
+R026 | PARALLEL | yes | high | slotAdequacy vs listedAdequacy completeness; stratum-parametric analysis
+R027 | PARALLEL | yes | high | Stratum twin (crSpace vs listed)
+R028 | SAME | yes | high | Identical up to renaming Γ,Γ' ↔ L,U; keep one and alias the other
+R029 | SAME | yes | high | The same lemma about Cascade.Poss.join, proved in two modules
+R030 | PARALLEL | yes | high | Stratum twin
+R031 | PARALLEL | yes | high | Stratum twin; suppliedRelative_of_listed already links the two strata
+R032 | COINCIDENCE | no | high | Unrelated "wf flag implies component flag" facts
+R033 | PARALLEL | yes | high | Stratum twin
+R034 | PARALLEL | yes | medium | Entry→Supplied→NeededSupplied implications exist; qok needs proving only for NeededSupplied
+R035 | PARALLEL | yes | medium | gsize bound transfers along es2T ⊆ es2 ⊆ es1; prove for es1 and derive
+R036 | COINCIDENCE | no | low | Two equivalences each inside route agreement; consolidate only if IsoLeafEquiv ⊆ Generated (lookup timed out)
+R037 | PARALLEL | yes | high | Evaluator exactness, T-view vs Ops; the largest T-view duplication
+R038 | PARALLEL | yes | medium | Standin candidates route mirrors the union route; generalise the stand-in development over the endpoint mode
+R039 | PARALLEL | yes | high | Stratum twin (soundness)
+R040 | PARALLEL | yes | medium | Decider-for-everywhere instances (as R014)
+R041 | PARALLEL | yes | medium | rankOK field; T-view duplication
+R042 | SAME | yes | high | Identical statements in Form.Adequacy and Form.JointSlots
+R043 | PARALLEL | yes | high | Gate agreement over UT vs Uof; T-view duplication
+R044 | COINCIDENCE | no | medium | Correctness obligations of distinct routes in the route framework
+R045 | PARALLEL | yes | high | Stratum twin
+R046 | COINCIDENCE | no | high | Concrete no-route facts for different examples
+R047 | PARALLEL | yes | high | extremes, T-view vs Ops; the yes/no pair is also dual
+R048 | PARALLEL | yes | high | Stratum twin (contested and unfaithful, two each)
+R049 | PARALLEL | yes | medium | Input/InputA duplication
+R050 | SAME | no | medium | Identical statement, but the docstring says the second is a deliberate re-derivation through the generic evaluator: a check, not redundancy
+R051 | PARALLEL | yes | medium | regs field; T-view duplication
+R052 | PARALLEL | yes | high | Stratum twin
+R053 | COINCIDENCE | no | medium | Soundness of two different procedures (implication, extremal)
+R054 | COINCIDENCE | no | high | Unrelated
+R055 | SAME | yes | high | Verbatim duplicate example helper
+R056 | COINCIDENCE | no | high | Auto-generated brecOn equation lemmas
+R057 | PARALLEL | yes | medium | Standin candidates/union twin
+R058 | PARALLEL | no | low | Order-dual results for Horn rules vs implications; unifying them needs implications encoded as rules, and the payoff is unclear
+R059 | COINCIDENCE | no | high | Example verdict patterns
+R060 | COINCIDENCE | no | high | Concrete determinacy facts about different organizations
+R061 | SAME | no | high | The Audit members are intentional negative controls duplicating mentioned_agree
+R062 | PARALLEL | yes | medium | WithinK vs WithinAll formula translations; stratum twin
+R063 | COINCIDENCE | no | high | Unrelated implications between predicates
+R064 | COINCIDENCE | no | high | Unrelated .val lemmas
+R065 | PARALLEL | yes | high | Stratum twin
+R066 | PARALLEL | yes | high | ClassT documented as identical to ClassOK except fixed/iso; factor a shared base structure
+R067 | COINCIDENCE | no | medium | Route decline obligations
+R068 | COINCIDENCE | no | high | Auto-generated brecOn equation lemmas
+R069 | PARALLEL | yes | high | ClassT/ClassOK projection
+R070 | PARALLEL | yes | high | ClassT/ClassOK shared field
+R071 | COINCIDENCE | no | high | Unrelated
+R072 | PARALLEL | yes | medium | T-view duplication; Sx/Ty pairs
+R073 | PARALLEL | yes | medium | Transfers along the edge sublist chain
+R074 | PARALLEL | yes | high | T-view duplication
+R075 | PARALLEL | yes | low | Rule vs Implication closure and interior; one shared closure-operator lemma
+R076 | PARALLEL | yes | medium | Prove routeGCap = routeG under the rank hypotheses once; derive the capped version
+R077 | PARALLEL | yes | medium | Standin candidates/presence twin
+R078 | PARALLEL | yes | medium | Standin candidates/union twin
+R079 | COINCIDENCE | no | medium | Route obligations with trivial class
+R080 | PARALLEL | yes | medium | route_cap is derivable from route_eq_routeG plus a routeG = routeGCap lemma
+R081 | PARALLEL | yes | high | T-view duplication
+R082 | PARALLEL | yes | high | T-view duplication
+R083 | PARALLEL | yes | medium | Standin candidates/presence twin
+R084 | PARALLEL | no | medium | Docstrings say these already instantiate the general redescription theorem; little left to consolidate
+R085 | PARALLEL | yes | medium | JAdm/Frame/Base repeat fields; a common base structure via extends
+R086 | PARALLEL | yes | high | Stratum twin
+R087 | PARALLEL | yes | medium | Two preparations with the same fidelity; prepareS is likely prepareR on the folded request
+R088 | COINCIDENCE | no | high | Counted-wrapper .val lemmas for unrelated functions
+R089 | PARALLEL | yes | high | Stratum twin
+R090 | PARALLEL | yes | high | Stratum twin
+R091 | PARALLEL | yes | high | ClassT/ClassOK shared field
+R092 | PARALLEL | yes | medium | T-view duplication
+R093 | PARALLEL | yes | medium | Standin twin settings
+R094 | PARALLEL | yes | high | T-view duplication
+R095 | COINCIDENCE | no | medium | Two operations each preserving the frame
+R096 | COINCIDENCE | no | high | Unrelated inverse pairs
+R097 | COINCIDENCE | no | medium | Projections of one flag
+R098 | SAME | yes | high | Identical up to renaming Γ'/N
+R099 | PARALLEL | yes | medium | JAdm/Frame/Base shared fields
+R100 | PARALLEL | yes | high | Stratum twin
+R101 | COINCIDENCE | no | high | Unrelated translation lemmas
+R102 | PARALLEL | yes | medium | Entry.supplied repeats Supplied.needs via supplied_of_entry; a common supply structure
+R103 | PARALLEL | yes | low | allP vs anyC values; dual combinators sharing a fold lemma
+R104 | COINCIDENCE | no | medium | Two different table lookups
+R105 | SAME | yes | high | corefA = corefIn (identical definitions)
+R106 | COINCIDENCE | no | medium | Trivial value lemmas
+R107 | COINCIDENCE | no | low | The product construction preserves rank; a different hierarchy
+R108 | PARALLEL | yes | medium | Stratum twin
+R109 | PARALLEL | yes | high | Stratum twin
+R110 | PARALLEL | yes | high | T-view duplication
+R111 | PARALLEL | yes | medium | T-view duplication
+R112 | PARALLEL | yes | medium | The rep trio is a shared field; JAdm.cons is an extra member
+R113 | PARALLEL | yes | high | T-view duplication
+R114 | PARALLEL | yes | high | Stratum twin
+R115 | COINCIDENCE | no | high | Unrelated
+R116 | PARALLEL | yes | high | Top-level T-view duplication of the certified run
+R117 | PARALLEL | yes | medium | Follows along the Entry→Supplied→NeededSupplied chain
+R118 | PARALLEL | yes | medium | T-view duplication
+R119 | PARALLEL | yes | high | Stratum twin
+R120 | PARALLEL | yes | low | The typ trio as R085; the Entry members are unrelated fields
+R121 | PARALLEL | yes | medium | Input/InputA duplication
+R122 | PARALLEL | yes | high | ClassT/ClassOK shared field
+R123 | COINCIDENCE | no | medium | Route obligations
+R124 | PARALLEL | yes | high | Stratum twin
+R125 | PARALLEL | yes | medium | Input/InputA duplication
+R126 | PARALLEL | yes | medium | Edge sublist transfer
+R127 | PARALLEL | yes | high | ClassT/ClassOK shared field
+R128 | PARALLEL | yes | high | Stratum twin across modules; the forced/possible pairs within one module are coincidence
+R129 | PARALLEL | yes | medium | T-view duplication
+R130 | PARALLEL | yes | medium | As R087; then_run follows generically from fidelity plus the end-to-end theorem
+R131 | PARALLEL | yes | medium | T-view duplication
+R132 | COINCIDENCE | no | medium | Setting.registry is a field of each setting; these are separate per-setting checks
+R133 | SAME | yes | high | corefA = corefIn
+R134 | SAME | yes | high | Identical statements in Reference.Consequences and Relations
+R135 | PARALLEL | yes | medium | T-view duplication
+R136 | PARALLEL | yes | medium | T-view duplication
+R137 | COINCIDENCE | no | high | Unrelated example verdicts
+R138 | PARALLEL | yes | high | T-view duplication of the possible-answers characterisation
+R139 | PARALLEL | yes | high | es2T_sub is the composite of es2T_sub_es2 and es2_sub; derive it
+R140 | PARALLEL | yes | medium | T-view duplication
+R141 | COINCIDENCE | no | high | Unrelated
+R142 | COINCIDENCE | no | low | Two formula languages, each tree-invariant
+R143 | PARALLEL | yes | medium | Stratum twin (consLf vs baseLf characterisation)
+R144 | COINCIDENCE | no | medium | Standard congruence lemmas for two syntaxes
+R145 | COINCIDENCE | no | medium | Route decline obligations
+R146 | PARALLEL | yes | medium | SameFrame = SameTree fields + unsettled; use extends and derive struct_frame from SameTree.struct; ListingExtension members are unrelated
+R147 | PARALLEL | yes | medium | JAdm/Frame/Base shared field
+R148 | PARALLEL | yes | high | Stratum twin
+R149 | PARALLEL | yes | medium | T-view duplication plus the sublist bound
+R150 | PARALLEL | yes | medium | tcone and Reduce.cone are both walk-preserving edge filters; share one filter-preservation lemma
+R151 | COINCIDENCE | no | medium | Per-setting "Correct is functional" obligations
+
+Observations:
+1. The candidate groups are mostly five refactor clusters. (a) The Combined.Public T-view copies Ops.Direct/Ops.Certified. ClassT is documented as "identical to Ops.ClassOK except fixed/iso", and es2T is tcone applied to es1. Fix: parametrise Ops by the retained edge list.
+2. (b) Form.JointPotential (crSpace / NeededSupplied / SuppliedRelative) and Form.JointSlots (listedSpace / Supplied / ListedSuppliedRelative) are twin developments over two strata. Fix: one reading-space theory with the stratum as a parameter. About 30 groups fall here.
+3. (c) Input vs Reference.InputA compile lemmas; (d) the Standin candidates vs union/presence routes; (e) structures repeating fields (JAdm/Frame/Base; SameTree/SameFrame, where SameFrame is SameTree plus `unsettled`). Fix (e) with `extends`.
+4. True duplicates I checked against the definitions: corefA and corefIn have identical bodies (R006, R105, R133). The rest come from the statements: R002, R010, R016, R028, R029, R042, R055, R098, R134.
+5. R050 and R061 have the same statements, but they are deliberate (a re-derivation check and Audit negative controls), so they are not worth acting on.
+6. The procedure's noise: auto-generated brecOn equations (R056, R068), per-route framework obligations (_answers/_agree/_declines/_functional, strict_directed), concrete example verdicts, and unrelated pairs (R054, R071, R115, R141).
+7. Many PARALLEL members are structure-field projections (ClassT.*, JAdm.*, NeededSupplied.*, SameFrame.*). Removing them means refactoring the structures, not merging lemmas.
+8. Lookups for IsoLeafEquiv, answerAtCandidates and routeGCap timed out ("tool inspect_definition timed out after 60s"), so R036, R076–R080 and the standin groups rest on statements alone. I did not write to the workspace or to research memory.
+9. Return filed: 001-critic-1-ce16-critic1-blind-review. Release 1.0.1, build 1.0.1+lean4.36.0.

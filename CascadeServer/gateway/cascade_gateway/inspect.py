@@ -725,7 +725,7 @@ def shape_group(idx, name):
     return {"shape": s, "tokens": n, "members": mates, "modules": len(mods), "qualifies": qualifies}
 
 
-SHAPE_LEADS = os.environ.get("CASCADE_SHAPE_LEADS", "0") == "1"   # the automatic dossier block (CE-16 evaluation)
+SHAPE_LEADS = os.environ.get("CASCADE_SHAPE_LEADS", "1") != "0"   # automatic dossier leads; CE-16 blind review passed (set 0 to disable)
 MAX_LEADS = 5
 
 
