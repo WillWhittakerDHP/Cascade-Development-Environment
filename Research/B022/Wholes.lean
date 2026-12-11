@@ -114,8 +114,11 @@ theorem whole_family_not_stable :
 /-- **Retention for later operations.** A retained description `r` of the states in `Γ` supports
 every later answer (the answer to `q` after operation `o`, where `o` may be a correction, a
 withdrawal or any sequence of revisions coded as one operation) exactly when states with equal
-retained descriptions agree on every later answer.  Any description with that kernel works; none is
-uniquely necessary. -/
+retained descriptions agree on every later answer.  This is the release's
+`Cascade.Observation.resolves_iff_factor` with the later-answer profile as readout; the profile itself
+is the coarsest supporting description.  The operations do no work here; the case where an
+identification has already merged states is in `Correction.lean`, where no coarsest description
+need exist. -/
 theorem retained_supports_iff {S D O Q A : Type} [Nonempty A] (Γ : Set S) (r : S → D)
     (run : O → S → S) (ans : S → Q → A) :
     (∃ F : D → O → Q → A, ∀ σ ∈ Γ, ∀ o q, ans (run o σ) q = F (r σ) o q) ↔
@@ -187,8 +190,9 @@ theorem retraction_not_injective (r : Option W → W)
   ⟨(hfix _).symm, by simp⟩
 
 /-- After adjoining contents with two distinct members, any old whole containing them violates the
-pair law together with the new whole.  So a positive-incidence retraction can exist exactly when the
-adjoined structure breaks the pair law at those two members. -/
+pair law together with the new whole.  Only this direction holds: the pair law can fail after
+adjoining while no retraction exists (an old whole may contain two members of `S` without
+containing `S`); see `adjoin_pairLaw_iff` in `Correction.lean` for the exact criterion. -/
 theorem adjoin_pairLaw_fails (I : M → W → Prop) (S : Set M) {a b : M} (hab : a ≠ b)
     (ha : a ∈ S) (hb : b ∈ S) (w : W) (hw : S ⊆ C I w) : ¬ PairLaw (adjoin I S) := by
   intro h
