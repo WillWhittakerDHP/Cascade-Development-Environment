@@ -114,6 +114,35 @@ def _read(dirpath, since, until):
 
 OPEN_TOOLS = ("research_get", "research_view", "research_grounds", "research_history")
 
+# CE-19: structural instruments, the argument that sets each one's mode, and that argument's default. The defaults
+# are those of every signature since the recorder began (search_theorems: match="name" since CE-15; compare_unfolded:
+# depth=2 since it was added), so a call that supplied none ran with it; the report still labels it as not given.
+MODE_ARG = {"search_theorems": ("match", "name"), "compare_unfolded": ("depth", 2)}
+STRUCTURAL = ("search_theorems", "compare_unfolded", "trace_dependencies", "find_related_mathlib_results",
+              "research_between", "research_partners", "research_changes")
+ISSUED = re.compile(r"^([a-z][a-z-]{1,30})-(\d+)$")     # participant_issue's ids: <role>-<n>
+
+
+def role_of(participant):
+    """lead, the role of an issued id (critic-2 -> critic), (unrecognized) for any other string, (unattributed) when
+    the call supplied none. Never inferred from the connection."""
+    if not participant:
+        return "(unattributed)"
+    if participant == "lead":
+        return "lead"
+    m = ISSUED.match(participant)
+    return m.group(1) if m else "(unrecognized)"
+
+
+def mode_of(r):
+    """The recorded mode of a structural call: 'match=shape', 'depth=3', 'match=(not given; default name)'; None for
+    tools without a mode argument."""
+    if r.get("tool") not in MODE_ARG:
+        return None
+    k, default = MODE_ARG[r["tool"]]
+    args = r.get("args") if isinstance(r.get("args"), dict) else {}
+    return f"{k}={args[k]}" if args.get(k) is not None else f"{k}=(not given; default {default})"
+
 
 def consults(since=None, until=None, commission=None, days=30, limit=5000):
     """Opens of research cards by commission, from the call recorder: [{at, tool, id, commission, participant,
@@ -178,7 +207,20 @@ def report(since=None, until=None, days=7, failures=20, repo=None):
     jobs, jobs_from = _read(JOBS, since, until)
     by = {k: Counter() for k in ("tool", "class", "commission", "participant", "connection", "outcome")}
     fails = []
+    by_mode = {t: Counter() for t in MODE_ARG}
+    by_role = Counter()
+    structural_by_role = defaultdict(Counter)
+    grouped = Counter()
     for r in calls:
+        role, mode = role_of(r.get("participant")), mode_of(r)
+        by_role[role] += 1
+        if mode:
+            by_mode[r["tool"]][mode] += 1
+        if r["tool"] in STRUCTURAL:
+            label = r["tool"] + (f" {mode}" if r["tool"] == "search_theorems" else "")
+            structural_by_role[role][label] += 1
+            grouped[(r.get("commission") or "(none given)", r.get("class") or "?", role, r["tool"], mode or "",
+                     r.get("outcome") or "?")] += 1
         by["tool"][r["tool"]] += 1
         by["class"][r.get("class") or "?"] += 1
         by["commission"][r.get("commission") or "(none given)"] += 1
@@ -227,7 +269,13 @@ def report(since=None, until=None, days=7, failures=20, repo=None):
         "period": {"since": since, "until": until},
         "record_begins": {"calls": calls_from, "lab_jobs": jobs_from},
         "calls": {"total": len(calls), **{f"by_{k}": dict(v.most_common()) for k, v in by.items()},
-                  "recent_failures": fails[-failures:]},
+                  "recent_failures": fails[-failures:],
+                  "by_tool_match": {f"{t} by {MODE_ARG[t][0]}": dict(c.most_common()) for t, c in by_mode.items()},
+                  "by_role": dict(by_role.most_common()),
+                  "structural_by_role": {k: dict(v.most_common()) for k, v in sorted(structural_by_role.items())},
+                  "structural_grouped": {
+                      "columns": ["commission", "class", "role", "tool", "mode", "outcome", "calls"],
+                      "rows": [[*k, n] for k, n in sorted(grouped.items(), key=lambda kv: (kv[0], -kv[1]))]}},
         "lab_jobs": {"total": len(jobs), "by_instrument": instruments},
         "instruments": {"advertised": len(caps), "not_run_in_period": unused_any,
                         "not_run_in_research_in_period": unused_research},
@@ -239,4 +287,16 @@ def report(since=None, until=None, days=7, failures=20, repo=None):
                     "commissions, research = the rest. not_run_in_period matches instruments by their command words, "
                     "so instruments sharing a command (book1-diff/book1-fuzz, relational/relational-enum) count "
                     "together; runs inside `selftest` count as tests of an instrument, not uses of it."),
+        "reading_structural": (
+            "by_tool_match, by_role, structural_by_role and structural_grouped count recorded calls, not searches or "
+            "uses: polls of a running compare_unfolded, retries and errors are each a call (structural_grouped keeps "
+            "the outcome apart), and a count says nothing about what a result changed. mode is the recorded argument; "
+            "'(not given; default …)' marks a call that supplied none and so ran with the signature's default. role "
+            "is read from the participant id the call supplied: lead, the role of an issued id (critic-2 → critic), "
+            "'(unrecognized)' for any other string and '(unattributed)' when none was given; it is never inferred from "
+            "the connection, so unattributed calls are not evidence of no use by any role. class 'research' is what "
+            "the test and engineering rules leave over, so unattributed engineering work outside eng-* workspaces and "
+            "CE commissions counts there. structural_grouped is the joint breakdown (commission × class × role × tool "
+            "× mode × outcome) that per-commission comparisons need; Lab instruments such as dir compare and dir "
+            "duplicates are counted under lab_jobs, not here."),
     }

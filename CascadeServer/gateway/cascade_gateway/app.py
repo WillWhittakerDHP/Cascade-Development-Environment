@@ -566,8 +566,10 @@ def lab_usage(days: int = 7, since: str | None = None, until: str | None = None)
     commission, participant (when the call supplied one; otherwise counted as unattributed), connection and class
     (research, engineering, test), with recent failures; Lab and Python jobs by instrument back to the start of the
     job log (commissions and workspace creators taken from the workspace's own record); and the advertised Lab
-    instruments with no run in the period, overall and in research. since/until: ISO times (UTC); default the last
-    `days` days."""
+    instruments with no run in the period, overall and in research. Structural tools (search_theorems by match,
+    compare_unfolded by depth, trace_dependencies, find_related_mathlib_results, research_between/partners/changes)
+    are also counted by role and in a joint commission × class × role × tool × mode × outcome table; these are calls,
+    polls and errors included, not uses. since/until: ISO times (UTC); default the last `days` days."""
     me()
     return U.report(since=since, until=until, days=days)
 
