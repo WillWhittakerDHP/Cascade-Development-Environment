@@ -31,7 +31,7 @@ Other measures for the same window:
 - Commissions: all; no class filter.
 - Client tool lists: these vary by client. A ChatGPT session on 10 Dec lacked `compare_unfolded`, `lab_usage`, `research_rekey` and `research_reuse`, and its cached `search_theorems` description had no shape mode (#381). This Claude Code session listed all 107.
 
-**What this baseline cannot show yet.** Per-tool counts by role, the `match` and `depth` splits, and the joint commission × role × tool table need PR #382's `lab_usage` views, which are not yet deployed. The call files are append-only, so after deployment `lab_usage(since="2026-12-07T00:00:00", until="2026-12-10T20:59:09")` gives those views for exactly this window. Run it then; don't reconstruct them from the marginals above.
+**What this baseline cannot show yet.** Per-tool counts by role, the `match` and `depth` splits, and the joint commission × role × tool table need the `lab_usage` views in PR #385 (E8, split out of #382), which are not yet deployed. The call files are append-only, so after deployment `lab_usage(since="2026-12-07T00:00:00", until="2026-12-10T20:59:09")` gives those views for exactly this window. Run it then; don't reconstruct them from the marginals above.
 
 **Contamination after the window.** On 10 Dec at about 23:20 UTC, a faulty local script in this CE-19 session sent a burst of read-only `lab_usage` REST calls. They came from the `cloud-env-cascade` connection with no commission, so the classifier counts them as research. They fall outside the baseline window. Leave out `lab_usage` calls from that connection between 23:15 and 23:30 UTC on 10 Dec when reading later windows.
 

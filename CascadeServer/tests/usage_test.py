@@ -2,7 +2,6 @@
 instruments, attributes by participant only when supplied, and lists advertised instruments with no run.
     python3 CascadeServer/tests/usage_test.py"""
 import asyncio, json, os, sys, tempfile
-from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -66,65 +65,6 @@ ok("sql" not in r["instruments"]["not_run_in_period"],
 ok("observability" in r["instruments"]["not_run_in_period"], "an instrument with no run is listed")
 ok("relational" not in r["instruments"]["not_run_in_period"] and "relational" in r["instruments"]["not_run_in_research_in_period"],
    "a run only in tests is unused in research")
-
-# CE-19: structural views. A fresh period of its own: records written straight to a dated file.
-S = Path(tempfile.mkdtemp(prefix="usage-structural-"))
-U.USAGE = S
-recs = [
-    # tool, commission, participant, class, args, outcome
-    ("search_theorems", "B019", "lead", "research", {"match": "shape", "query": "X"}, "ok"),
-    ("search_theorems", "B019", "formalizer-3", "research", {"match": "shape"}, "ok"),
-    ("search_theorems", "B019", "formalizer-12", "research", {"query": "Y"}, "ok"),                 # match not given
-    ("search_theorems", "B019", "critic-1", "research", {"match": "statement"}, "error"),
-    ("compare_unfolded", "B019", "critic-1", "research", {"a": "A", "b": "B"}, "ok"),               # depth not given
-    ("compare_unfolded", "B019", "critic-1", "research", {"a": "A", "b": "B"}, "ok"),               # its repeated poll
-    ("compare_unfolded", "A020", "lexicographer-2", "research", {"a": "A", "b": "B", "depth": 3}, "ok"),
-    ("trace_dependencies", "A020", None, "research", {"name": "N"}, "ok"),                          # unattributed
-    ("research_between", "A020", "Critic One", "research", {"a": "x", "b": "y"}, "ok"),             # unrecognized
-    ("research_partners", "CE-19", "lead", "engineering", {"id": "c"}, "ok"),
-    ("research_changes", "CE-99", None, "test", {"focus": "f"}, "ok"),
-    ("find_related_mathlib_results", None, None, "research", {"query": "q"}, "ok"),
-    ("search_theorems", None, None, "research", {"match": "name"}, "ok"),
-    ("research_get", "B019", "archivist-1", "research", {"id": "c"}, "ok"),                         # not structural
-]
-day = __import__("time").strftime("%Y-%m-%d", __import__("time").gmtime())
-stamp = C.now()
-(S / f"{day}.jsonl").write_text("".join(json.dumps({"at": stamp, "via": "mcp", "tool": t, "commission": c,
-    "participant": p_, "class": k, "args": a, "outcome": o, "connection": "x"}) + "\n" for t, c, p_, k, a, o in recs))
-r = U.report(days=1)["calls"]
-ok(r["total"] == len(recs), "structural fixture: every record counted", r["total"])
-st = r["by_tool_match"]["search_theorems by match"]
-ok(st == {"match=shape": 2, "match=(not given; default name)": 1, "match=statement": 1, "match=name": 1},
-   "search_theorems by match: missing kept apart from an explicit name", st)
-cu = r["by_tool_match"]["compare_unfolded by depth"]
-ok(cu == {"depth=(not given; default 2)": 2, "depth=3": 1}, "compare_unfolded by depth; a repeated poll is a second call", cu)
-ok(r["by_role"] == {"lead": 2, "formalizer": 2, "critic": 3, "lexicographer": 1, "(unattributed)": 4,
-                    "(unrecognized)": 1, "archivist": 1}, "roles: numeric suffix dropped, lead kept, missing and "
-   "unrecognized apart", r["by_role"])
-ok(sum(r["by_role"].values()) == r["total"], "by_role sums to the total")
-sbr = r["structural_by_role"]
-ok(sbr["formalizer"] == {"search_theorems match=shape": 1, "search_theorems match=(not given; default name)": 1}
-   and sbr["critic"] == {"search_theorems match=statement": 1, "compare_unfolded": 2}
-   and sbr["(unrecognized)"] == {"research_between": 1} and "archivist" not in sbr,
-   "structural_by_role: search by match, other tools whole, non-structural tools left out", sbr)
-g = r["structural_grouped"]
-rows = [dict(zip(g["columns"], row)) for row in g["rows"]]
-ok(sum(x["calls"] for x in rows) == len(recs) - 1, "grouped rows sum to the structural calls", len(rows))
-ok(any(x["commission"] == "B019" and x["role"] == "critic" and x["tool"] == "search_theorems" and x["outcome"] == "error"
-       for x in rows), "grouped: an error stays distinguishable by outcome")
-ok([x["calls"] for x in rows if x["commission"] == "B019" and x["tool"] == "compare_unfolded"] == [2],
-   "grouped: repeated calls are counted, not deduplicated")
-by_cls = Counter()
-for x in rows:
-    by_cls[x["class"]] += x["calls"]
-ok(by_cls == {"research": 11, "engineering": 1, "test": 1}, "grouped: classes kept apart", by_cls)
-ok({x["commission"] for x in rows} == {"B019", "A020", "CE-19", "CE-99", "(none given)"}, "grouped: per commission")
-for t in ("search_theorems", "compare_unfolded"):
-    ok(sum(x["calls"] for x in rows if x["tool"] == t) == sum(r["by_tool_match"][f"{t} by {U.MODE_ARG[t][0]}"].values()),
-       f"grouped agrees with by_tool_match for {t}")
-ok("not uses" in U.report(days=1)["reading_structural"] or "not searches or uses" in U.report(days=1)["reading_structural"],
-   "the reading says calls are not uses")
-U.USAGE = T / "state/usage"
 
 # the MCP recorder: one record per call, errors included
 os.environ.setdefault("CASCADE_HOSTNAME", "localhost")
