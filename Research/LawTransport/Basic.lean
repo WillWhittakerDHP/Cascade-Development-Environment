@@ -117,7 +117,7 @@ theorem collapse_conjunction_failure :
 /-! ## Evidence -/
 
 /-- A fixed translation is correct after every restriction of the background iff it
-decides the law case by case (singleton restrictions suffice). -/
+decides the law case by case. (The proof uses only singleton restrictions.) -/
 theorem forall_restrict_iff {Γ : Set X} {f : X → Y} {L : Set X} {L' : Set Y} :
     (∀ E ⊆ Γ, f '' (E ∩ L) = f '' E ∩ L') ↔ ∀ x ∈ Γ, x ∈ L ↔ f x ∈ L' := by
   constructor
@@ -160,7 +160,9 @@ theorem restrict_saturated (Γ : Set X) (f : X → Y) (L : Set X) (B : Set Y) :
   exact ⟨x', ⟨⟨hx', by rw [Set.mem_preimage, ← hfx]; exact hB⟩, hL⟩, hfx.symm⟩
 
 /-- An invisible contribution: a law can shrink the detailed family while leaving the coarse
-family unchanged; then it has no effect on any answer factoring through `f`. -/
+family unchanged. Then the answer field `q '' (Γ ∩ L)` of any question `q = q' ∘ f` equals
+`q '' Γ` (the law does not shrink any such field); answers that are not functions of the coarse
+family, such as counts of detailed cases, can still change. -/
 theorem invisible_iff (Γ : Set X) (f : X → Y) (L : Set X) :
     lawImage Γ f L = f '' Γ ↔ ∀ x ∈ Γ, ∃ x' ∈ Γ ∩ L, f x' = f x := by
   constructor
