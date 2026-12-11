@@ -707,10 +707,15 @@ def search_statements(query, bname, ident, limit, match):
 SHAPE_NOTE = ("Same shape: the statements, as Lean prints them, are identical once every bound-variable name and every "
               "constant name is replaced by a numbered placeholder (repeated occurrences, binders, notation, numerals "
               "and connectives kept). This compares printed text. It suggests statements to read together and "
-              "establishes no equivalence, synonymy or relationship. `same_type` marks an exact duplicate of the "
-              "queried statement. Covered: this build's own theorems and definitions, compiler- and "
+              "establishes no equivalence, synonymy or relationship. For definitions the statement is the signature, "
+              "not the body. `same_type` (declaration queries only) says the index's hashes of the two elaborated "
+              "types agree: a hash, not a check that the statements are identical, and for definitions it says "
+              "nothing about bodies. Covered: this build's own theorems and definitions, compiler- and "
               "attribute-generated lemmas excluded; not Mathlib, workspaces or experimental sources. An empty result "
               "says only that nothing in that coverage has this shape.")
+SHAPE_NEXT = ("Optional next step: when a pair's statements hide their content behind differently named definitions, "
+              "compare_unfolded(a, b) compares their types after bounded unfolding (a Lean probe; repeat the call "
+              "while it is running).")
 
 
 def shape_group(idx, name):
@@ -756,13 +761,17 @@ def shape_leads(cards):
                     {"name": m, "module": idx.decls[m]["module"], "same_type": idx.decls[m].get("typeHash") == th}
                     for m in others[:3]], "group_size": len(g["members"])})
         leads.sort(key=lambda x: (-len(x["read_with"]), x["cited"]))
-        return {"build": bname, "comparison": "text-level (pretty-printed statements, names abstracted)",
+        out = {"build": bname, "comparison": "text-level (pretty-printed statements, names abstracted)",
                 "leads": leads[:MAX_LEADS], "more": max(0, len(leads) - MAX_LEADS),
                 "not_indexed": sorted(unindexed)[:20], "not_indexed_count": len(unindexed),
                 "note": "Statements of the same shape, to read together. A lead establishes no equivalence, "
                         "synonymy or card relationship; not_indexed citations (experimental or workspace "
-                        "declarations, other builds) were not compared. search_theorems(match=\"shape\", "
-                        "query=<declaration>) gives the whole group."}
+                        "declarations, other builds) were not compared. `same_type` says the index's hashes of "
+                        "the two elaborated types agree, not that the statements are identical. "
+                        "search_theorems(match=\"shape\", query=<declaration>) gives the whole group."}
+        if leads:
+            out["next"] = SHAPE_NEXT
+        return out
     except Exception as e:  # noqa: BLE001 — a lead block must never fail a read
         return {"state": "unavailable", "why": f"{type(e).__name__}"}
 
@@ -803,7 +812,8 @@ def search_shapes(query, bname, ident, limit):
                       "filters": {"min_tokens": SH.MIN_TOKENS, "min_modules": SH.MIN_MODULES,
                                   "max_members": SH.MAX_MEMBERS}},
             "index": state, "comparison": "text-level (pretty-printed statements)",
-            "secs": round(time.time() - t0, 3), "shape_index_build_secs": idx.shapes["secs"], "note": SHAPE_NOTE}
+            "secs": round(time.time() - t0, 3), "shape_index_build_secs": idx.shapes["secs"], "note": SHAPE_NOTE,
+            **({"next": SHAPE_NEXT} if rows else {})}
 
 
 def decl_url(row, ident):

@@ -682,13 +682,17 @@ async def beam_tools(workspace: str) -> dict:
 
 @mcp.tool(annotations=RO)
 def search_theorems(query: str, build: str | None = None, limit: int = 20, match: str = "name", commission: str | None = None, participant_id: str | None = None) -> dict:
-    """Search declarations in a Cascade build (default: the active release's ordinary build). match="name" (default):
-    exact, prefix and substring matches on fully qualified names, Cascade and all of Mathlib. match="statement" or
-    "docstring": every query word in a Cascade declaration's statement or docstring (e.g. "Icc count"), from the
-    build's served reference index. match="shape": declarations whose statements have the same form once every
-    bound-variable and constant name is replaced by a placeholder; query is a Cascade declaration name (e.g.
-    "Cascade.FinHigraph.walkLen_of_rankF") or a statement as Lean prints it. A same shape is a lead to read the two
-    together, never a claim that they are related. With module, kind and package."""
+    """When you have a candidate statement and want earlier formulations of it, or a declaration whose name you half
+    know: search a Cascade build (default: the active release's ordinary build) by name, wording, docstring or printed
+    shape. match="name" (default): exact, prefix and substring matches on fully qualified names, Cascade and all of
+    Mathlib. match="statement" or "docstring": every query word in a Cascade declaration's statement or docstring
+    (e.g. "Icc count"), from the build's served reference index. match="shape": one index lookup for declarations
+    whose statements, as Lean prints them, have the same form once every bound-variable and constant name is replaced
+    by a placeholder; query is a Cascade declaration name (e.g. "Cascade.FinHigraph.walkLen_of_rankF") or a statement
+    as Lean prints it (fully qualified names). Shape covers this build's own theorems and definitions (a definition's
+    signature, not its body), not Mathlib, workspaces or experimental files. A same shape is a lead to read the two
+    together, never a claim that they are related; an empty result says only what this index holds. Results give
+    each declaration's name, kind and module."""
     C.require(me(), "inspect")
     return I.search_theorems(query, build, None, min(max(limit, 1), 200), match=match)
 
@@ -1004,14 +1008,20 @@ async def inspect_experimental(workspace: str, source: str, path: str, name: str
 async def compare_unfolded(a: str, b: str, depth: int = 2, build: str | None = None, release: str | None = None,
                            workspace: str | None = None, source: str | None = None, path: str | None = None,
                            commission: str | None = None, participant_id: str | None = None) -> dict:
-    """Do two declarations agree once Cascade-owned definitions are unfolded? Each statement is unfolded for up to
-    `depth` rounds (0-4; Cascade-owned, non-recursive, non-instance, non-projection, non-irreducible definitions only;
-    Mathlib kept) and the two are compared: `same_structure_unfolded` (the same term up to a one-to-one renaming of
-    constants, listed in `renamed`), `same_shape_unfolded` (printed text, search_theorems match="shape" rules), and
-    `definitionally_equal` (Lean's isDefEq of the statements as written). Agreement of form establishes nothing by
-    itself. Default: both names in the active build. For a declaration in a pinned commission file give workspace (a
-    research workspace on the intended foundation), source (exp:<full commit> or archive:sha256:...) and path; the
-    other name may be in that file or in the workspace's build. While state is running, repeat the same call."""
+    """When two declarations may express the same claim through differently named definitions: compare their types
+    (statements; for definitions, signatures) after unfolding Cascade-owned definitions. A bounded Lean comparison:
+    the first call may return state "running"; repeat the same call to collect the result. Each statement is unfolded
+    for up to `depth` rounds (0-4; Cascade-owned, non-recursive, non-instance, non-projection, non-irreducible
+    definitions only; Mathlib kept) and the two are compared three ways, each with its own warrant:
+    `same_shape_unfolded` (printed text, search_theorems match="shape" rules) and `same_structure_unfolded` (the same
+    term up to a one-to-one renaming of constants, listed in `renamed`) are agreements of form and establish nothing
+    by themselves; `definitionally_equal` is Lean's isDefEq of the statements as written: true means either theorem's
+    proof proves the other's statement (confirm with `example : <a's statement> := <b>` in lean_check before relying on
+    it), false says only that the statements as written are not definitionally equal (it refutes no equivalence by
+    proof or translation), and null is undecided, not a negative result. For definitions only signatures are
+    compared, which settle neither bodies nor meanings. Default: both names in the active build. For a declaration in a pinned commission file give
+    workspace (a research workspace on the intended foundation), source (exp:<full commit> or archive:sha256:...)
+    and path; the other name may be in that file or in the workspace's build."""
     C.require(me(), "inspect")
     if workspace or source or path:
         C.require(me(), "lean")
