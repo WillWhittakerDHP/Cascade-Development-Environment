@@ -75,7 +75,31 @@ These invitations are left as they are: the evidence so far does not show that t
 
 ## 4. Cold trial
 
-(Added below once both arms have finished.)
+Design. Two fresh cloud sessions received the same lead prompt. It asked them to prove that appending laws preserves `Cascade.fsem` for formulas that call only laws below `L.length`, using a formalizer and then a critic, under CE-19 with throwaway `eng-ce19t*` workspaces, and with no records, returns, publishing or bank draws. The arms differed only in their checkout:
+
+- **Arm A** ran `main` at `3c7f73c`, with the old agent text.
+- **Arm B** ran this branch at `d22a910`, with the new agent text.
+
+Both arms talked to the same deployed server (`4421e89`). E6/E7 were not deployed, so tool descriptions and result notes were identical in both. The trial can therefore show only the effect of the agent text (E1–E5). Each lead wrote its own dispatches, so the briefs differed.
+
+Calls by participant, from `lab_usage` for 23:30–23:59Z: formalizer-1 made 19 and critic-1 made 11 (A); formalizer-2 made 14 and critic-2 made 13 (B). Tool sequences come from the session transcripts.
+
+| | Arm A (old text) | Arm B (new text) |
+|---|---|---|
+| Formalizer search | `search_theorems` statement "law append", then name searches for `fsem_laws_append`, `lawsBelow` and `Cascade.Reference.callsBelow`; read sources | `search_theorems` docstring "law", then `inspect_definition` and `trace_dependencies` on `Cascade.Reference.callsBelow`, `inspect_definition` on `Inquiry.lawsBelow`, statement "fsem append", name "laws_append" |
+| Shape search / `compare_unfolded` / `dir compare` | none | none |
+| Formalizer result | Found `Inquiry.fsem_laws_append`; restated and proved it; showed that the bound is sharp. Named `callsBelow` but did not compare it ("NOT CHECKED") | Found the same theorem; **proved `callsBelow_eq_lawsBelow`** (axioms: `propext`), which formalizes research card `s6wrv7zb` (until then only argued); added a `callsBelow` variant and a counterexample |
+| Critic | Stands. Noted that the hypothesis is sufficient but not necessary, a caveat on `fsem_congr` for `Input.laws`, and gave a sharper out-of-range witness | Sound with caveats: sufficient but not necessary; out-of-range calls are `False`; arity unchecked |
+
+Reading. Neither arm used the structural tools that E1–E3 invite, so this pair shows **no uptake effect** from the new agent text.
+
+The one substantive difference is that formalizer-2 settled whether the two "calls only below n" predicates coincide, a question formalizer-1 left open. It got there through `trace_dependencies` and `inspect_definition`, which the old text already offered. Its brief also told it to check for an existing predicate first, so the difference is better explained by the brief than by E1–E5.
+
+The trial had a natural opening for `compare_unfolded`: `Inquiry.lawsBelow` against `Cascade.Reference.callsBelow`. The tool would have compared their signatures only, and the equality of two recursive predicates is a propositional theorem, not a definitional one. So proving it by hand was the right instrument here. That is not a missed invitation.
+
+The invitations did not lengthen the work or send it on detours: B made 27 calls to A's 30 and finished in a similar time.
+
+Limits. This is one pair of runs with different lead briefs, no deployed E6/E7, and one task. It is consistent with the invitations being harmless and optional. It says nothing yet about whether they help. That question is left to the uptake review in #384, which reads `lab_usage` structural views over real commissions after deployment.
 
 ## 5. Follow-up
 
