@@ -15,11 +15,14 @@
 #   cascade-backup verify    decrypt the latest bank archive into a scratch directory, validate the snapshot against
 #                            the recorded head and restore it into a throwaway working directory (no service touched)
 #   cascade-backup drill     the restore drill: `verify`, then every other archive kind decrypted and checked the way a
-#                            restore would use it (research bundle cloned and its HEAD found, library unpacked, lessons
+#                            restore would use it (research bundle restored and its recorded HEAD and refs found, library unpacked, lessons
 #                            store integrity-checked, lab tars and bundles read), the off-server copy compared with the
 #                            local one, and each kind's newest archive checked for age (CASCADE_BACKUP_MAXAGE_H, 24);
 #                            writes /var/lib/cascade-backup/DRILL.json and exits 1 on any failure. Touches no service.
 #                            Weekly, by cascade-backup-drill.timer; on demand through ops_backup_drill.
+#   cascade-backup inventory measured storage of every data root, classified by how each part comes back (sealed,
+#                            GitHub, rebuilt by deploy, or NOT covered); /var/lib/cascade-backup/INVENTORY.json. The
+#                            drill runs it and puts it in DRILL.json (CASCADE_BACKUP_INVENTORY=0 skips it).
 #
 # Adopted mathematics and published research are NOT copied here: GitHub is their durable home.
 set -euo pipefail
@@ -93,8 +96,29 @@ seal() {  # seal SRC_DIR NAME → $REPO_DIR/NAME/<stamp>.tar.zst.age
   echo "$REPO_DIR/$name/$stamp.tar.zst.age"
 }
 
+snap_research() {  # snap_research REPO OUT → OUT/records.bundle, OUT/HEAD, OUT/refs, consistent with each other
+  local m; m=$(mktemp -d); rm -f "$2/records.bundle" "$2/HEAD" "$2/refs"
+  # The memory belongs to cascade-research; upload-pack refuses a repository it doesn't own unless told otherwise
+  # (a -c on clone alone does not reach it).
+  if git -c safe.directory='*' clone -q --mirror --no-local --upload-pack="git -c safe.directory='*' upload-pack" \
+       "$1" "$m/m.git" 2>"$m/err" \
+     && git -C "$m/m.git" rev-parse -q --verify 'HEAD^{commit}' > "$2/HEAD" \
+     && git -C "$m/m.git" show-ref > "$2/refs" \
+     && git -C "$m/m.git" bundle create "$2/records.bundle" --all HEAD >/dev/null 2>>"$m/err" \
+     && bundle_holds "$2/records.bundle" "$2/HEAD" "$2/refs" >>"$m/err"; then rm -rf "$m"; return 0; fi
+  log "research memory: no consistent bundle: $(tr '\n' ' ' < "$m/err" | cut -c1-400)"; rm -rf "$m"; return 1
+}
+
+bundle_holds() {  # bundle_holds BUNDLE HEADFILE REFSFILE: the bundle carries the recorded HEAD and every recorded ref
+  local heads want miss=""; heads=$(git bundle list-heads "$1" 2>/dev/null) || { echo "bundle unreadable"; return 1; }
+  want=$(cat "$2"); printf '%s\n' "$heads" | grep -q "^$want HEAD$" || miss=" HEAD=${want:0:12}"
+  [ -f "$3" ] && while read -r sha ref; do
+    printf '%s\n' "$heads" | grep -qx "$sha $ref" || miss="$miss $ref=${sha:0:12}"; done < "$3"
+  [ -z "$miss" ] || { echo "bundle lacks:$miss"; return 1; }
+}
+
 run() {
-  ensure_repo
+  ensure_repo; failed=""
   t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; chmod 700 "$t"
   if [ -e $BANK/wd/LEDGER.json ]; then
     s=$(sudo -u cascade-bank mktemp -d)
@@ -130,11 +154,15 @@ run() {
   MEM=${CASCADE_MEMORY_ROOT:-/srv/cascade-research}
   if [ -d "$MEM/repo/.git" ]; then
     install -d "$t/research"
-    git -c safe.directory='*' -C "$MEM/repo" bundle create "$t/research/records.bundle" --all >/dev/null 2>&1
+    # One consistent point (#386). The service commits at any moment; the bundle, the recorded HEAD and the ref list
+    # are all read from one mirror clone, whose refs are fixed when it is made, so they cannot disagree. (Until #386
+    # the bundle was made from the live repository and HEAD read after the state tar: a write in between was recorded
+    # but not bundled, and the drill of 12 Dec 2026 failed on it.) --no-local goes through the pack protocol: refs
+    # advertised once, every object they reach sent. The run checks the bundle against what it records before sealing.
+    snap_research "$MEM/repo" "$t/research" || { snap_research "$MEM/repo" "$t/research" || failed="$failed research"; }
     tar -C "$MEM" -cf "$t/research/state.tar" requests secrets push-state.json transcripts 2>/dev/null || true
-    git -c safe.directory='*' -C "$MEM/repo" rev-parse HEAD > "$t/research/HEAD"
     seal "$t/research" research >/dev/null
-    log "research memory $(cut -c1-12 "$t/research/HEAD")"
+    log "research memory $(cut -c1-12 "$t/research/HEAD") ($(wc -l < "$t/research/refs") refs)"
   fi
   # CascadeLibrary: the registry is authoritative here until exported, and restricted texts must never reach a
   # public repository; both are sealed like everything else.
@@ -152,6 +180,7 @@ run() {
     log "lessons: readers' store"
   fi
   offsite || { log "the local archives are complete; the off-server copy is NOT current"; exit 1; }
+  [ -z "$failed" ] || { log "archives made, but NOT consistent:$failed"; exit 1; }
 }
 
 verify() {
@@ -163,6 +192,93 @@ verify() {
   lab bank restore "$s/snapshot.json" "$s/restored" --trust "$want" --protected "$s/protected" "${arch[@]}" >/dev/null
   got=$(lab bank status "$s/restored" | python3 -I -c "import json,sys;d=json.load(sys.stdin);print(d.get('head') or d.get('chain',{}).get('head',''))")
   log "verified $(basename "$f"): snapshot validates against recorded head ${want:0:16}…; restored into a scratch reference copy (head ${got:0:16}… = that head + its reference_copy event)"
+}
+
+inventory() {  # measured storage, classified by how each part would come back (#386); writes INVENTORY.json
+  install -d -m 700 /var/lib/cascade-backup
+  timeout "${CASCADE_BACKUP_INVENTORY_S:-2400}" nice -n 19 ionice -c3 python3 -I - "$ROOT" "$BANK" \
+    "${CASCADE_MEMORY_ROOT:-/srv/cascade-research}" /var/lib/cascade-backup/INVENTORY.json "${CASCADE_BACKUP_INVENTORY_DISK:-/}" <<'PY'
+import json, os, re, shutil, subprocess, sys, time
+ROOT, BANK, MEM, OUT, DISK = sys.argv[1:6]
+t0 = time.time()
+def du(path, *excl):
+    if not os.path.lexists(path): return None
+    a = ["du", "-sxB1", *[f"--exclude={e}" for e in excl], path]
+    o = subprocess.run(a, capture_output=True, text=True).stdout.split()
+    return int(o[0]) if o else None
+def children(path, *excl):
+    if not os.path.isdir(path): return {}
+    return {c: du(os.path.join(path, c), *excl) for c in sorted(os.listdir(path))}
+G = lambda b: None if b is None else round(b / 2**20, 1)   # MiB
+# How each part comes back. sealed: in the encrypted archives (local + off-server); github: pushed to GitHub;
+# rebuild: made again by deploy steps from GitHub and upstream releases; unique: on this disk ONLY.
+cover = {  # data roots: child -> coverage, as `run` takes them
+  BANK: {"wd": "sealed (bank export)", "requests": "sealed", "packets": "sealed", "inputs": "sealed"},
+  MEM: {"repo": "sealed (bundle) + github (pushed commits)", "requests": "sealed", "secrets": "sealed",
+        "push-state.json": "sealed", "transcripts": "sealed"},
+  "/srv/cascade-library": {"inbox": "NOT sealed (inbox)", "*": "sealed"},
+  "/srv/cascade-lessons": {"state": "sealed (lessons.db only)", "builds": "rebuild (step 67)", "site": "rebuild (step 67)"},
+  f"{ROOT}/state": {"gateway": "sealed, except gateway/git (unpublished commits of ACTIVE workspaces only, as bundles)"},
+}
+roots = {}
+for r, cov in cover.items():
+    kids = children(r)
+    roots[r] = {"bytes": du(r), "children": {c: {"mib": G(b), "covered": cov.get(c, cov.get("*", "NOT sealed"))}
+                                              for c, b in kids.items()}}
+gw = f"{ROOT}/state/gateway"
+if os.path.isdir(gw):
+    roots[gw] = {"bytes": du(gw), "children": {c: {"mib": G(b), "covered": "bundles of unpublished commits only" if c == "git" else "sealed"}
+                                                for c, b in children(gw).items()}}
+# Workspaces: sources vs build output (.lake is rebuilt from the pinned foundation), active vs retired.
+W = f"{ROOT}/workspaces"; R = f"{W}/.retired"
+act = [d for d in os.listdir(W) if not d.startswith(".")] if os.path.isdir(W) else []
+ret = sorted(d for d in os.listdir(R) if os.path.isdir(os.path.join(R, d))) if os.path.isdir(R) else []
+ws = {"active": len(act), "retired": len(ret),
+      "active_mib": G((du(W, ".retired") or 0)), "active_without_lake_mib": G(du(W, ".retired", ".lake")),
+      "retired_mib": G(du(R)), "retired_without_lake_mib": G(du(R, ".lake"))}
+# Retired workspaces are not in the backup (the loop takes workspaces/*/ only). How much unpublished work do they hold?
+unpub = []
+for d in ret:
+    n = re.sub(r"-\d{8}T\d{6}Z$", "", d); gd = f"{gw}/git/{n}.git"; wt = f"{R}/{d}/repo"
+    if not (os.path.isdir(gd) and os.path.isdir(wt)): continue
+    g = ["git", f"--git-dir={gd}", f"--work-tree={wt}", "-c", "safe.directory=*", "-c", "core.hooksPath=/dev/null"]
+    base = ""
+    try: base = json.load(open(f"{gw}/workspaces/{n}.json")).get("head_at_creation") or ""
+    except Exception: pass
+    ex = ["--remotes"] + ([base] if base and subprocess.run(g + ["cat-file", "-e", base + "^{commit}"], capture_output=True).returncode == 0 else [])
+    c = subprocess.run(g + ["rev-list", "--count", "--branches", "--not", *ex], capture_output=True, text=True).stdout.strip()
+    st = subprocess.run(g + ["status", "--porcelain=v1", "-z", "--untracked-files=all"], capture_output=True, text=True).stdout
+    files = [e[3:] for e in st.split("\0") if len(e) > 3 and not e[3:].startswith(".lake/")]
+    b = sum(os.path.getsize(os.path.join(wt, f)) for f in files if os.path.isfile(os.path.join(wt, f)))
+    if (c.isdigit() and int(c)) or files:
+        unpub.append({"ws": d, "commits": int(c) if c.isdigit() else None, "changed_files": len(files), "changed_bytes": b})
+ws["retired_with_unpublished_work"] = len(unpub)
+ws["retired_unpublished_commits"] = sum(u["commits"] or 0 for u in unpub)
+ws["retired_unpublished_changed_bytes"] = sum(u["changed_bytes"] for u in unpub)
+ws["retired_unpublished_examples"] = sorted(unpub, key=lambda u: -(u["changed_bytes"] + 10**6 * (u["commits"] or 0)))[:15]
+# The whole disk, three levels deep (one filesystem), so nothing large goes unnamed.
+o = subprocess.run(["du", "-xB1", "-d3", DISK], capture_output=True, text=True).stdout
+tree = {p: int(b) for b, p in (l.split("\t", 1) for l in o.splitlines() if "\t" in l)}
+depth = lambda p: os.path.relpath(p, DISK).count("/") + 1 if p != DISK else 0
+big = sorted(((p, b) for p, b in tree.items() if b >= 2**30 and depth(p) == 3), key=lambda x: -x[1])
+shared = children(f"{ROOT}/shared")
+rebuild = {"foundations": "rebuild (step 50; a build is re-made from Cascade + Mathlib releases)",
+           "elan": "rebuild (step 40)", "mathlib": "rebuild (step 52)", "mirror": "rebuild (git mirror of GitHub)",
+           "loogle": "rebuild (steps 46-47)", "directory": "rebuild (step 55)", "beam": "rebuild (step 45)",
+           "historical-archives": "rebuild? (cache of historical Cascade archives; check)"}
+total, used, free = shutil.disk_usage(DISK)
+r = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(time.time() - t0),
+     "disk": {"total_mib": G(total), "used_mib": G(used), "free_mib": G(free)},
+     "data_roots": {k: {"mib": G(v["bytes"]), "children": v["children"]} for k, v in roots.items()},
+     "workspaces": ws,
+     "shared": {c: {"mib": G(b), "covered": rebuild.get(c, "NOT classified")} for c, b in shared.items()},
+     "etc_cascade_mib": G(du("/etc/cascade")), "research_pilot_mib": G(du("/srv/cascade-research-pilot")),
+     "backups": {c: G(b) for c, b in children("/var/lib/cascade-backup").items()},
+     "opt_mib": G(du("/opt")), "home": {c: G(b) for c, b in children("/home").items()}, "root_mib": G(du("/root")),
+     "largest_dirs_depth3": [{"path": p, "mib": G(b)} for p, b in big[:40]],
+     "top_level": {p: G(b) for p, b in sorted(tree.items(), key=lambda x: -x[1]) if depth(p) == 1}}
+json.dump(r, open(OUT, "w"), indent=1); print(json.dumps({"inventory": OUT, "seconds": r["seconds"]}))
+PY
 }
 
 drill() {
@@ -188,12 +304,17 @@ drill() {
   if [ -n "${CASCADE_BACKUP_REPO:-}" ]; then
     if [ -d "$OFF_DIR/.git" ] && git -C "$OFF_DIR" fetch -q origin main 2>/dev/null; then
       l=$(git -C "$OFF_DIR" rev-parse -q --verify HEAD || true); o=$(git -C "$OFF_DIR" rev-parse origin/main)
-      miss=""; have=$(git -C "$OFF_DIR" ls-tree -r --name-only origin/main)
+      # Byte for byte (#386): the remote's blob for each kind's newest archive hashes to the local file, so decrypting
+      # the local archive is decrypting what GitHub holds.
+      miss=""; diff=""
       for k in "$REPO_DIR"/*/; do k=$(basename "$k"); f=$(latest "$k"); [ -n "$f" ] || continue
-        printf '%s\n' "$have" | grep -qx "$k/$(basename "$f")" || miss="$miss $k/$(basename "$f")"; done
+        rb=$(git -C "$OFF_DIR" rev-parse -q --verify "origin/main:$k/$(basename "$f")" 2>/dev/null || true)
+        if [ -z "$rb" ]; then miss="$miss $k/$(basename "$f")"
+        elif [ "$rb" != "$(git -C "$OFF_DIR" hash-object "$f")" ]; then diff="$diff $k/$(basename "$f")"; fi; done
       if [ "$l" != "$o" ]; then note offsite FAIL "remote ${o:0:12} != last pushed ${l:0:12}"
       elif [ -n "$miss" ]; then note offsite FAIL "remote ${o:0:12} lacks the newest:$miss"
-      else note offsite ok "remote = last pushed ${o:0:12}, newest of every kind present"; fi
+      elif [ -n "$diff" ]; then note offsite FAIL "remote ${o:0:12} holds different bytes for:$diff"
+      else note offsite ok "remote = last pushed ${o:0:12}, newest of every kind present, byte-identical"; fi
     else note offsite FAIL "cannot fetch the backup repository"; fi
   else note offsite FAIL "CASCADE_BACKUP_REPO unset: archives are on this host only"; fi
 
@@ -209,13 +330,20 @@ drill() {
   MEM=${CASCADE_MEMORY_ROOT:-/srv/cascade-research}
   if [ -d "$MEM/repo/.git" ]; then
     if f=$(open_ research); then
-      if git clone -q "$D/research/records.bundle" "$D/research/clone" 2>/dev/null; then
-        want=$(cat "$D/research/HEAD"); got=$(git -C "$D/research/clone" rev-parse -q --verify "$want^{commit}" 2>/dev/null || true)
-        n=$(git -C "$D/research/clone" ls-files | grep -c '\.md$' || true)
+      # Restored the way a new host would: every ref the bundle carries fetched into an empty repository, its
+      # history checked complete, then compared with what the archive recorded beside it.
+      C=$D/research/restored.git
+      if git init -q --bare "$C" && git -C "$C" fetch -q "$D/research/records.bundle" '+refs/*:refs/*' 2>/dev/null \
+         && git -C "$C" fsck --no-dangling --no-progress --connectivity-only >/dev/null 2>&1; then
+        want=$(cat "$D/research/HEAD"); got=$(git -C "$C" rev-parse -q --verify "$want^{commit}" 2>/dev/null || true)
+        n=$(git -C "$C" ls-tree -r --name-only "$want" 2>/dev/null | grep -c '\.md$' || true)
         live=$(git -c safe.directory='*' -C "$MEM/repo" cat-file -t "$want" 2>/dev/null || true)
-        if [ "$got" = "$want" ] && [ "$live" = commit ]; then done_ research "$f" "HEAD ${want:0:12}, $n Markdown files"
-        else note research FAIL "recorded HEAD ${want:0:12}: in bundle '${got:0:12}', in live repo '$live'"; fi
-      else note research FAIL "$(basename "$f"): the bundle does not clone"; fi
+        miss=""; [ -f "$D/research/refs" ] && while read -r sha ref; do
+          [ "$(git -C "$C" rev-parse -q --verify "$ref" 2>/dev/null)" = "$sha" ] || miss="$miss $ref=${sha:0:12}"; done < "$D/research/refs"
+        if [ "$got" = "$want" ] && [ "$live" = commit ] && [ -z "$miss" ]; then
+          done_ research "$f" "HEAD ${want:0:12}, $n Markdown files$([ -f "$D/research/refs" ] && echo ", $(wc -l < "$D/research/refs") refs as recorded")"
+        else note research FAIL "recorded HEAD ${want:0:12}: in bundle '${got:0:12}', in live repo '$live'${miss:+; recorded refs missing from the bundle:$miss}"; fi
+      else note research FAIL "$(basename "$f"): the bundle does not restore into a complete repository"; fi
     else note research FAIL "no archive, or it does not decrypt"; fi
   else note research ok "no research memory on this host"; fi
 
@@ -246,16 +374,22 @@ drill() {
   else note lab FAIL "no archive, or it does not decrypt"; fi
 
   install -d -m 700 /var/lib/cascade-backup
+  # The storage inventory rides along (reported in DRILL.json, through ops_status); it never fails the drill.
+  [ "${CASCADE_BACKUP_INVENTORY:-1}" = 1 ] && { inventory >/dev/null 2>&1 || log "inventory: not measured (exit $?)"; }
   python3 -I -c '
-import json, sys, time
+import json, os, sys, time
 checks = {}
 for l in open(sys.argv[1]).read().splitlines():
     n, s, d = (l.split(" ", 2) + ["", ""])[:3]
     if n: checks[n] = {"ok": s == "ok", "detail": d}
 r = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": sys.argv[3],
      "ok": bool(checks) and all(c["ok"] for c in checks.values()), "checks": checks}
+i = "/var/lib/cascade-backup/INVENTORY.json"
+if os.path.exists(i) and time.time() - os.path.getmtime(i) < 3600:
+    try: r["inventory"] = json.load(open(i))
+    except Exception as e: r["inventory"] = {"error": str(e)}
 open(sys.argv[2], "w").write(json.dumps(r, indent=1) + "\n"); print(json.dumps(r))' "$R" /var/lib/cascade-backup/DRILL.json "$(hostname)"
   if grep -q '^[a-z]* FAIL ' "$R"; then exit 1; fi
 }
 
-case "${1:-run}" in run) run ;; verify) verify ;; drill) drill ;; *) sed -n 2,20p "$0"; exit 2 ;; esac
+case "${1:-run}" in run) run ;; verify) verify ;; drill) drill ;; inventory) inventory ;; *) sed -n 2,20p "$0"; exit 2 ;; esac

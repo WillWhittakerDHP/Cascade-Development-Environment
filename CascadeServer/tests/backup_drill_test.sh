@@ -13,6 +13,7 @@ for b in age age-keygen zstd git python3; do command -v $b >/dev/null || { echo 
 sed -e "s#/srv/#$T/srv/#g" -e "s#/etc/cascade#$T/etc/cascade#g" -e "s#/var/lib/cascade-backup#$T/var/lib/cascade-backup#g" \
     -e "s#tar -C /etc -cf#tar -C $T/etc -cf#" -e 's#^\[ "$(id -u)" = 0 \] || exec sudo .*#:#' "$SRC" > "$T/cascade-backup"
 chmod +x "$T/cascade-backup"
+export CASCADE_BACKUP_INVENTORY=0          # measured once, below; it walks the whole disk
 export GIT_CONFIG_GLOBAL=$T/gitconfig; git config --global init.defaultBranch main
 git config --global user.name t; git config --global user.email t@t
 mkdir -p "$T/etc/cascade/secrets" "$T/srv/cascade/state/gateway" "$T/srv/cascade-library/records" \
@@ -56,6 +57,13 @@ check "a newest archive missing off-server fails offsite, named" "[ $rc = 1 ] &&
 rm -f "$R/library/29990101T000000Z.tar.zst.age"
 "$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
 check "the drill passes again once the snapshot is current" "[ $rc = 0 ] && offok 1 'newest of every kind'"
+# Same name, different bytes off-server (#386): the drill compares blob hashes, not names.
+f=$(ls -1t "$R"/library/*.age | head -1); cp -p "$f" "$f.keep"; { cat "$f.keep"; echo x; } > "$f.new"; touch -r "$f.keep" "$f.new"; mv "$f.new" "$f"
+"$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
+check "an off-server archive with different bytes fails offsite, named" "[ $rc = 1 ] && offok 0 'different bytes for: library/'"
+mv "$f.keep" "$f"
+"$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
+check "byte-identical off-server copy passes" "[ $rc = 0 ] && offok 1 'byte-identical'"
 # An archive over GitHub's file limit is refused before pushing, loudly, and the run fails.
 CASCADE_BACKUP_MAX_FILE_MB=0 "$T/cascade-backup" run > "$T/big.log" 2>&1; rc=$?
 check "an oversized newest archive is refused: run exits 1, file named" "[ $rc = 1 ] && grep -q 'NOT pushed off-server: the newest archive is over 0 MB' $T/big.log"
@@ -87,6 +95,45 @@ check "a research archive that doesn't decrypt fails" "[ $rc = 1 ] && python3 -I
 git -C "$T/srv/cascade-research/repo" commit -q --amend -m rewritten && git -C "$T/srv/cascade-research/repo" reflog expire --expire=now --all && git -C "$T/srv/cascade-research/repo" gc -q --prune=now
 "$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
 check "a recorded HEAD missing from the live memory fails" "[ $rc = 1 ] && python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))[\"checks\"][\"research\"];sys.exit(0 if not c[\"ok\"] and \"live repo\" in c[\"detail\"] else 1)' $J"
+
+# #386: a research write landing while the backup runs. The service commits at any moment; before the fix the bundle
+# was made first and HEAD read afterwards, so a commit in between was recorded but not in the bundle (drill of
+# 12 Dec 2026: "recorded HEAD 31ab1bcd74fc: in bundle '', in live repo 'commit'"). A shim stands in for the writer:
+# the first tar of the research state commits to the memory, exactly between the two reads.
+M=$T/srv/cascade-research/repo
+git -C "$M" checkout -q -b research-memory
+# As on the server, the memory belongs to its service's user, not to root (git's safe.directory applies).
+id nobody >/dev/null 2>&1 && chown -R nobody "$M"; GM="git -c safe.directory=* -C $M"
+mkdir -p "$T/shim"; cat > "$T/shim/tar" <<SH
+#!/usr/bin/env bash
+if [ "\$2" = "$T/srv/cascade-research" ] && [ ! -e "$T/shim/fired" ]; then
+  : > "$T/shim/fired"; echo w >> "$M/w.md"; $GM add -A; $GM commit -qm "write during backup"
+fi
+exec /usr/bin/env -u PATH PATH=/usr/bin:/bin tar "\$@"
+SH
+chmod +x "$T/shim/tar"
+sleep 1; PATH=$T/shim:$PATH "$T/cascade-backup" run > "$T/race.log" 2>&1; rc=$?
+check "a write during the backup happened (the shim fired)" "[ -e $T/shim/fired ]"
+check "a write during the backup: the run succeeds" "[ $rc = 0 ]"
+"$T/cascade-backup" drill > "$T/race-d.log" 2>&1; rc=$?
+check "a write during the backup: the archive is consistent and the drill passes" "[ $rc = 0 ] && python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))[\"checks\"][\"research\"];sys.exit(0 if c[\"ok\"] else 1)' $J"
+f=$(ls -1t "$R"/research/*.age | head -1); X=$T/resx; mkdir -p "$X"
+age -d -i "$T/etc/cascade/secrets/backup-age-key" "$f" | zstd -dq | tar -C "$X" -xf -
+check "the recorded HEAD is the branch tip the bundle carries" "[ -s $X/refs ] && $GM rev-parse -q --verify \$(cat $X/HEAD)^{commit} >/dev/null && git bundle list-heads $X/records.bundle | grep -q \"^\$(cat $X/HEAD) refs/heads/research-memory\""
+# A ref the archive lists but the bundle lacks fails the drill (a bundle that is not the recorded state).
+python3 -I - "$T" "$X" <<'PY'
+import subprocess, sys
+T, X = sys.argv[1:3]
+with open(f"{X}/refs", "a") as f: f.write("1111111111111111111111111111111111111111 refs/heads/lost\n")
+rcpt = open(f"{T}/etc/cascade/backup-recipients").read().strip().splitlines()[0]
+tar = subprocess.run(["tar", "-C", X, "-cf", "-", "."], capture_output=True).stdout
+z = subprocess.run(["zstd", "-q"], input=tar, capture_output=True).stdout
+open(f"{T}/var/lib/cascade-backup/repo/research/29991231T000000Z.tar.zst.age", "wb").write(
+    subprocess.run(["age", "-r", rcpt], input=z, capture_output=True).stdout)
+PY
+"$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
+check "a ref recorded beside the bundle but missing from it fails the drill, named" "[ $rc = 1 ] && python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))[\"checks\"][\"research\"];sys.exit(0 if not c[\"ok\"] and \"refs/heads/lost\" in c[\"detail\"] else 1)' $J"
+rm -f "$T/var/lib/cascade-backup/repo/research/29991231T000000Z.tar.zst.age"
 
 # Corrupt lessons store inside a valid archive.
 "$T/cascade-backup" run > /dev/null 2>&1
@@ -124,4 +171,16 @@ age -d -i "$T/etc/cascade/secrets/backup-age-key" "$f" | zstd -dq | tar -C "$X" 
 check "a workspace with nothing unpublished bundles nothing" "[ ! -s $X/ws-w1.bundle ]"
 check "a workspace's unpublished commit is bundled, its starting commit excluded" "[ -s $X/ws-w2.bundle ] && head -c 2000 $X/ws-w2.bundle | grep -aq -- "^-$b2" && [ \$(git --git-dir=$GD/w2.git rev-list --count $b2..HEAD) = 1 ]"
 
-echo "== $P passed, $F failed"; rm -rf "$T"; [ $F = 0 ]
+# The storage inventory (#386): measured, classified, embedded in DRILL.json; retired workspaces' unpublished work is
+# counted (the backup loop takes workspaces/*/ only).
+mkdir -p "$W/.retired/w3-20261201T000000Z/repo"; git --git-dir="$GD/w3.git" init -q
+mk3() { echo "$1" > "$W/.retired/w3-20261201T000000Z/repo/f$1"; git --git-dir="$GD/w3.git" --work-tree="$W/.retired/w3-20261201T000000Z/repo" add -A; git --git-dir="$GD/w3.git" --work-tree="$W/.retired/w3-20261201T000000Z/repo" commit -qm "c$1"; }
+mk3 1; echo "{\"head_at_creation\": \"$(git --git-dir="$GD/w3.git" rev-parse HEAD)\"}" > "$WM/w3.json"; mk3 2
+echo draft > "$W/.retired/w3-20261201T000000Z/repo/Draft.lean"
+CASCADE_BACKUP_INVENTORY=1 CASCADE_BACKUP_INVENTORY_DISK=$T "$T/cascade-backup" drill > /dev/null 2>&1
+check "the drill reports a storage inventory, with retired workspaces' unpublished work counted" "python3 -I -c '
+import json,sys; i=json.load(open(sys.argv[1]))[\"inventory\"]; w=i[\"workspaces\"]
+sys.exit(0 if w[\"active\"] == 2 and w[\"retired\"] == 1 and w[\"retired_with_unpublished_work\"] == 1 and w[\"retired_unpublished_commits\"] == 1
+  and w[\"retired_unpublished_examples\"][0][\"changed_files\"] == 1 and i[\"disk\"][\"total_mib\"] > 0 and i[\"data_roots\"] else 1)' $J"
+
+echo "== $P passed, $F failed"; [ -n "${KEEP_T:-}" ] || rm -rf "$T"; [ $F = 0 ]
