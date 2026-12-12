@@ -12,6 +12,7 @@ records arrived intact. What stays true lives here. Current sizes, drill results
 | Adopted mathematics | GitHub `Cascade` (tags) | Owner's mirror (below) | clone |
 | Environment, server code, lessons source, guidance | GitHub `Cascade-Development-Environment` | Owner's mirror | clone; `apply.sh` |
 | Research memory (records, history) | server `/srv/cascade-research/repo`, pushed after every write to private `Cascade-Research-Memory` | sealed `research/` archive (bundle of every ref, as one consistent snapshot, plus the request journal, transcripts and key); Owner's mirror | step 65 clones GitHub; the archive adds anything unpushed |
+| Research atlas editions (historical coordinates and stable permalinks) | server `/srv/cascade-research/atlas/editions/` | sealed `atlas/` archive with SHA-256 manifest | decrypt, verify, and copy completed edition JSONs unchanged before starting the research service |
 | Case bank (ledger, protected artifacts, requests, packets, inputs) | server `/srv/cascade-bank` | sealed `bank/` archive (+ `HEAD.txt` checkpoint) | `cascadelab bank restore --trust HEAD` |
 | Library registry and restricted texts | server `/srv/cascade-library` | sealed `library/` archive (the `inbox` is not sealed: it holds uploads not yet registered) | unpack |
 | Lessons readers' store | server `/srv/cascade-lessons/state/lessons.db` | sealed `lessons/` archive | copy in |
@@ -39,7 +40,7 @@ while the server lives. It is worth having because it survives the loss of both 
    Both paths are examples: use wherever the key and the copy actually live. The script does three things:
    - refreshes the encrypted snapshot, and keeps every archive it has ever seen under `archives/`;
    - refreshes bare mirrors of `Cascade`, `Cascade-Development-Environment` and `Cascade-Research-Memory` under `git/`;
-   - decrypts the newest archive of every kind **with the key you gave it**, restores each one as a new host would, then deletes the plaintext.
+   - decrypts the newest required archives **with the key you gave it** and verifies their contents (including retired-workspace bundles and atlas-edition checksums), then deletes the plaintext.
 4. Paste `last-check.txt` into the owner-action issue. It contains stamps, commit ids and counts, and no secrets or case text. `RESULT ok` with a `research: … HEAD <id>` line is the evidence that the Owner's key can recover Cascade.
 5. Then eject the key. Repeat monthly, and before any host move.
 
@@ -54,6 +55,7 @@ The key file is read only by `age -d`; the script never copies or prints it. A k
 3. Stop the services, then restore the data:
    - **Bank.** Decrypt `bank/`. Run `cascadelab bank validate-snapshot` and then `bank restore snapshot.json /srv/cascade-bank/wd --protected protected --archive inputs/<…>.zip --trust <HEAD.txt head>` as `cascade-bank`; this is the same pair `cascade-backup verify` runs every drill. Copy `requests`, `packets` and `inputs` back. [ledger/README.md](../ledger/README.md) says which copy is writable and how the writer's authority passes. Before any draw, compare the restored head with `HEAD.txt` and with the Owner's last check.
    - **Research.** Decrypt `research/`. If its `HEAD` is not on GitHub (unpushed writes), run `git fetch records.bundle 'refs/heads/*:refs/remotes/backup/*'` in `/srv/cascade-research/repo` and fast-forward. Unpack `state.tar` into `/srv/cascade-research`.
+   - **Atlas.** Decrypt `atlas/`; verify `SHA256SUMS` over all `editions/*.json` before restoring. Copy the exact immutable editions to `/srv/cascade-research/atlas/editions/` with `cascade-research` ownership before starting services. Do not recalculate their layouts: historical permalinks must return the same edition bytes.
    - **Library.** Unpack `library.tar` into `/srv/cascade-library`.
    - **Lessons.** Copy `lessons.db` into `/srv/cascade-lessons/state/`.
    - **Gateway state.** Unpack `gateway-state.tar` into `/srv/cascade/state/`.
@@ -67,8 +69,8 @@ The key file is read only by `age -d`; the script never copies or prints it. A k
 The disk is copied whole, so nothing is rebuilt from backups. The backups are the fallback; the manifest is the proof.
 
 **Before ordering anything**
-- [ ] The latest drill passes: every check `ok`; research shows `refs as recorded`; offsite shows `byte-identical`.
-- [ ] The Owner's key drill (above) gives `RESULT ok` within the last week.
+- [ ] The latest drill passes: every check `ok`, including `atlas` with the expected historical editions, research `refs as recorded`, and offsite `byte-identical`.
+- [ ] The Owner's key drill (above) gives `RESULT ok` within the last week, including `atlas` and `retired` lines.
 - [ ] The inventory shows no unique data outside the sealed set that we have not accepted as a loss. In particular, check the retired workspaces' unpublished work.
 - [ ] Ask Contabo how the chosen upgrade is done, and write the answers in the issue:
   - Is the disk carried over byte for byte, or is the server reinstalled?
@@ -84,7 +86,7 @@ The disk is copied whole, so nothing is rebuilt from backups. The backups are th
 2. Stop the gateway, which stops every outside write, then lessons, research, library and bank, then the backup timers.
 3. `cascade-backup run`, then `cascade-backup manifest`, then `cascade-backup drill`. Keep `MANIFEST.json` and the last archive id. Check that the research memory shows `unpushed 0` in `cascade-admin health`.
 4. Provider move. If the disk carries over, nothing more is needed. If it is a new server, copy `/srv`, `/etc/cascade`, `/var/lib/cascade-backup`, `/opt/cascade` and `/etc/caddy` with `rsync -aHAX --numeric-ids` from the old host while it is still quiet, then run `apply.sh` on the new one.
-5. On the new host, before starting the services: run `cascade-backup manifest` and compare it section by section with the one from step 3. **Every section must match.** Any difference names its section (bank, research, library, lessons, gateway_state, workspaces, etc_cascade), and that section is restored from the old host or the archives before going on.
+5. On the new host, before starting the services: run `cascade-backup manifest` and compare it section by section with the one from step 3. **Every section must match, including `atlas`.** Any difference names its section (bank, research, library, lessons, gateway_state, workspaces, etc_cascade), and that section is restored from the old host or the archives before going on.
 6. Start the services. Repoint DNS if the IP changed (`api.cascadelab.dev` and the lessons host; Caddy renews its certificates on its own). Then run `ops_e2e`, then `ops_backup_drill`. The new host's first drill must pass, and its first off-server push replaces the snapshot.
 7. Keep the old host, stopped, until the new one has run for a week and the Owner's key drill passes against it.
 
