@@ -45,6 +45,15 @@ check "the atlas seals completed historical editions and SHA-256 hashes, not in-
   "[ -s $X/SHA256SUMS ] && (cd $X && sha256sum -c --status SHA256SUMS) && cmp $X/editions/old.json $T/srv/cascade-research/atlas/editions/old.json && [ ! -e $X/editions/.building.tmp ]"
 check "the server drill verifies the atlas edition archive" \
   "python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))[\"checks\"][\"atlas\"];sys.exit(0 if c[\"ok\"] and \"1 immutable editions\" in c[\"detail\"] else 1)' $J"
+
+# A different edition body with the old SHA-256 manifest must be rejected, not treated as recovered history.
+cp -a "$X" "$T/atlas-corrupt"
+echo changed >> "$T/atlas-corrupt/editions/old.json"
+tar -C "$T/atlas-corrupt" -cf - . | zstd -q | age -R "$T/etc/cascade/backup-recipients" > "$R/atlas/29990101T000000Z.tar.zst.age"
+"$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
+check "an atlas edition with a corrupted layout fails the restore drill" \
+  "[ $rc = 1 ] && python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))[\"checks\"][\"atlas\"];sys.exit(0 if not c[\"ok\"] and \"hashes\" in c[\"detail\"] else 1)' $J"
+rm -f "$R/atlas/29990101T000000Z.tar.zst.age"
 offok() { python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))["checks"]["offsite"];sys.exit(0 if c["ok"] == (sys.argv[2] == "1") and sys.argv[3] in c["detail"] else 1)' $J "$1" "$2"; }
 check "the local store is a plain directory; the off-server copy is one parentless commit" \
   "[ ! -d $R/.git ] && [ \$(git -C $T/remote.git rev-list --count main) = 1 ]"
