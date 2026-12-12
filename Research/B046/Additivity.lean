@@ -431,4 +431,208 @@ theorem withdrawal_vs_fault :
 
 end FaultWitness
 
+/-! ## Part 4: kinds of additivity of a ground -/
+
+section KindsOfAdditivity
+
+variable {G M U : Type*} [DecidableEq U] [DecidableEq G]
+variable (c : G → Set M) (u : G → U) (C : Set M)
+
+/-- `b` is needed now: the present grounds entail `C`, and without `b` they do not. -/
+def PresentAdditive (b : G) (T : Finset G) : Prop :=
+  Entails c C T ∧ ¬ Entails c C (T.erase b)
+
+/-- `b` raises fault resistance at some level. -/
+def FaultAdditive (b : G) (T : Finset G) : Prop :=
+  ∃ k, Established c u C k T ∧ ¬ Established c u C k (T.erase b)
+
+/-- `b` becomes indispensable after some withdrawal not touching `b`. -/
+def Reserve (b : G) (T : Finset G) : Prop :=
+  ∃ W ⊆ T, b ∉ W ∧ Entails c C (T \ W) ∧ ¬ Entails c C ((T \ W).erase b)
+
+/-- With fault bound `0`, establishment is entailment. -/
+theorem established_zero_iff (T : Finset G) :
+    Established c u C 0 T ↔ Entails c C T := by
+  rw [established_iff_survives]
+  constructor
+  · intro h
+    simpa using h ∅ (by simp)
+  · intro h F hF
+    rw [Finset.card_eq_zero.1 (Nat.le_zero.1 hF)]
+    simpa using h
+
+/-- Reserve, restated: `b` is indispensable in some entailing subset of `T`. -/
+theorem reserve_iff {b : G} {T : Finset G} :
+    Reserve c C b T ↔
+      ∃ S ⊆ T, b ∈ S ∧ Entails c C S ∧ ¬ Entails c C (S.erase b) := by
+  constructor
+  · rintro ⟨W, -, -, hE, hn⟩
+    refine ⟨T \ W, sdiff_subset, ?_, hE, hn⟩
+    by_contra hb
+    rw [Finset.erase_eq_self.2 hb] at hn
+    exact hn hE
+  · rintro ⟨S, hS, hb, hE, hn⟩
+    refine ⟨T \ S, sdiff_subset, fun h => (mem_sdiff.1 h).2 hb, ?_, ?_⟩ <;>
+      rwa [Finset.sdiff_sdiff_eq_self hS]
+
+/-- (4a) Needed now implies raising fault resistance (at bound `0`). -/
+theorem PresentAdditive.faultAdditive {b : G} {T : Finset G}
+    (h : PresentAdditive c C b T) : FaultAdditive c u C b T :=
+  ⟨0, (established_zero_iff c u C T).2 h.1,
+    fun h' => h.2 ((established_zero_iff c u C _).1 h')⟩
+
+/-- (4b) Raising fault resistance implies being a reserve (for any unit assignment). -/
+theorem FaultAdditive.reserve {b : G} {T : Finset G} (h : FaultAdditive c u C b T) :
+    Reserve c C b T := by
+  obtain ⟨k, hT, hTb⟩ := h
+  rw [established_iff_survives] at hT hTb
+  obtain ⟨F, hF⟩ := not_forall.1 hTb
+  rw [Classical.not_imp] at hF
+  obtain ⟨hFk, hne⟩ := hF
+  have hE := hT F hFk
+  have hub : u b ∉ F := by
+    intro hb
+    apply hne
+    have : (T.erase b).filter (fun g => u g ∉ F) = T.filter (fun g => u g ∉ F) := by
+      ext g
+      simp only [mem_filter, mem_erase]
+      constructor
+      · rintro ⟨⟨_, hg⟩, hu⟩
+        exact ⟨hg, hu⟩
+      · rintro ⟨hg, hu⟩
+        refine ⟨⟨fun e => hu ?_, hg⟩, hu⟩
+        rw [e]
+        exact hb
+    rw [this]
+    exact hE
+  refine ⟨T.filter (fun g => u g ∈ F), filter_subset _ _,
+    fun hb => hub (mem_filter.1 hb).2, ?_, ?_⟩
+  · have : T \ T.filter (fun g => u g ∈ F) = T.filter (fun g => u g ∉ F) := by
+      ext g
+      simp only [mem_sdiff, mem_filter]
+      tauto
+    rw [this]
+    exact hE
+  · have : (T \ T.filter (fun g => u g ∈ F)).erase b =
+        (T.erase b).filter (fun g => u g ∉ F) := by
+      ext g
+      simp only [mem_sdiff, mem_filter, mem_erase]
+      tauto
+    rw [this]
+    exact hne
+
+/-- (4d) Copy lemma: a ground `b` from the same unit as a present ground `a ≠ b`, saying
+no more than `a` (`c a ⊆ c b`), never changes establishment at any fault bound. -/
+theorem established_erase_copy {a b : G} {T : Finset G} (k : ℕ) (hu : u b = u a)
+    (ha : a ∈ T) (hab : a ≠ b) (hc : c a ⊆ c b) :
+    Established c u C k T ↔ Established c u C k (T.erase b) := by
+  refine ⟨fun h => ?_, established_of_subset c u C (erase_subset _ _)⟩
+  rintro m F ⟨hF, hm⟩
+  refine h m F ⟨hF, fun g hg hg' => ?_⟩
+  by_cases hgb : g = b
+  · subst hgb
+    exact hc (hm a (mem_erase.2 ⟨hab, ha⟩) (by rw [← hu]; exact hg'))
+  · exact hm g (mem_erase.2 ⟨hgb, hg⟩) hg'
+
+/-- (4d) Hence such a `b` is never fault-additive. -/
+theorem not_faultAdditive_of_copy {a b : G} {T : Finset G} (hu : u b = u a)
+    (ha : a ∈ T) (hab : a ≠ b) (hc : c a ⊆ c b) : ¬ FaultAdditive c u C b T :=
+  fun ⟨k, h1, h2⟩ => h2 ((established_erase_copy c u C k hu ha hab hc).1 h1)
+
+end KindsOfAdditivity
+
+/-! ### (4c), (4e) Witnesses -/
+
+section KindsWitness
+
+/-- (4c) In the 2-of-3 model with each ground its own producer, every ground is
+fault-additive and none is present-additive. -/
+theorem triple_faultAdditive_not_present (g : Fin 3) :
+    FaultAdditive c3 id C3 g univ ∧ ¬ PresentAdditive c3 C3 g univ := by
+  have key : ∀ g : Fin 3,
+      ¬ ∀ W : Finset (Fin 3), W.card ≤ 1 → 2 ≤ ((univ.erase g) \ W).card := by
+    decide
+  have key2 : ∀ g : Fin 3, 2 ≤ (univ.erase g).card := by decide
+  refine ⟨⟨1, triple_injective_established, fun h => key g ?_⟩, fun h => ?_⟩
+  · rw [established_iff_withdrawals c3 id C3 Function.injective_id] at h
+    intro W hW
+    exact (c3_entails_iff _).1 (h W hW)
+  · exact h.2 ((c3_entails_iff _).2 (key2 g))
+
+/-- Shared support: `a` (ground 0) is a photograph on which the alternative reports
+`b` (1) and `c` (2) both rest; the conclusion holds iff `a` and one of `b`, `c` hold. -/
+def CS : Set World3 := {m | m 0 && (m 1 || m 2)}
+
+theorem cS_entails_iff (T : Finset (Fin 3)) :
+    Entails c3 CS T ↔ 0 ∈ T ∧ (1 ∈ T ∨ 2 ∈ T) := by
+  revert T
+  unfold Entails c3 CS
+  decide
+
+theorem shared_not_established_succ (k : ℕ) (T : Finset (Fin 3)) :
+    ¬ Established c3 id CS (k + 1) T := by
+  rw [established_iff_survives]
+  intro h
+  have := h {0} (by simp)
+  rw [cS_entails_iff] at this
+  simp at this
+
+/-- (4c) Shared support: `b` is a reserve but not fault-additive; at every bound,
+establishment with and without `b` agree. -/
+theorem shared_support_reserve_not_fault :
+    Reserve c3 CS 1 univ ∧
+      (∀ k, Established c3 id CS k univ ↔ Established c3 id CS k (univ.erase 1)) ∧
+      ¬ FaultAdditive c3 id CS 1 univ := by
+  have hk : ∀ k, Established c3 id CS k univ ↔ Established c3 id CS k (univ.erase 1) := by
+    intro k
+    cases k with
+    | zero =>
+      rw [established_zero_iff, established_zero_iff, cS_entails_iff, cS_entails_iff]
+      decide
+    | succ k =>
+      exact iff_of_false (shared_not_established_succ k _) (shared_not_established_succ k _)
+  refine ⟨?_, hk, fun ⟨k, h1, h2⟩ => h2 ((hk k).1 h1)⟩
+  rw [reserve_iff]
+  refine ⟨{0, 1}, subset_univ _, by decide, ?_, ?_⟩
+  · rw [cS_entails_iff]; decide
+  · rw [cS_entails_iff]; decide
+
+/-- (4c) Copy under one producer: `r1` is a reserve but not fault-additive. -/
+theorem copy_one_producer_reserve_not_fault :
+    Reserve cc Cc 1 univ ∧ ¬ FaultAdditive cc (fun _ => ()) Cc 1 univ := by
+  refine ⟨?_, not_faultAdditive_of_copy cc (fun _ => ()) Cc (a := 0) rfl (mem_univ _)
+    (by decide) (fun _ h => h)⟩
+  rw [reserve_iff]
+  refine ⟨{1}, subset_univ _, mem_singleton_self _, ?_, ?_⟩
+  · rw [cc_entails_iff]; decide
+  · rw [cc_entails_iff]; decide
+
+/-- Shared identification: `x` (0) "the photographed pipe is cracked", `y` (1) "the
+photographed pipe is in service", `i` (2) "both photographs are of the same pipe";
+the conclusion "some in-service pipe is cracked" needs all three. -/
+def CI : Set World3 := {m | m 0 && m 1 && m 2}
+
+/-- `x` and `i` share a producing unit. -/
+def uI : Fin 3 → Fin 2 := ![0, 1, 0]
+
+theorem cI_entails_iff (T : Finset (Fin 3)) :
+    Entails c3 CI T ↔ 0 ∈ T ∧ 1 ∈ T ∧ 2 ∈ T := by
+  revert T
+  unfold Entails c3 CI
+  decide
+
+/-- (4e) Sharing a producer does not preclude additivity: `i` shares its unit with `x`,
+yet is present-additive and fault-additive; the copy lemma does not apply because
+`i`'s content is not implied by `x`'s. -/
+theorem shared_identification_additive :
+    uI 2 = uI 0 ∧ PresentAdditive c3 CI 2 univ ∧ FaultAdditive c3 uI CI 2 univ ∧
+      ¬ c3 0 ⊆ c3 2 := by
+  have hp : PresentAdditive c3 CI 2 univ := by
+    refine ⟨?_, ?_⟩ <;> rw [cI_entails_iff] <;> decide
+  refine ⟨rfl, hp, hp.faultAdditive c3 uI CI, fun h => ?_⟩
+  have := @h (fun j => decide (j ≠ 2)) (by simp [c3])
+  simp [c3] at this
+
+end KindsWitness
+
 end CascadeResearch.Additivity
