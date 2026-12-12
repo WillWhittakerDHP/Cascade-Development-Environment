@@ -27,7 +27,7 @@ KEY=${1:?usage: owner-recovery-check.sh KEYFILE [DIR]}; DIR=${2:-$HOME/CascadeRe
 GH=${CASCADE_RECOVERY_GITHUB:-git@github.com:WillWhittakerDHP}
 BACKUP_REPO=${CASCADE_RECOVERY_BACKUP_REPO:-$GH/Cascade-Case-Bank.git}
 REPOS=${CASCADE_RECOVERY_REPOS-"Cascade Cascade-Development-Environment Cascade-Research-Memory"}
-REQUIRE=" ${CASCADE_RECOVERY_REQUIRE:-bank research library lessons lab} "   # kinds that must be present
+REQUIRE=" ${CASCADE_RECOVERY_REQUIRE:-bank research library lessons lab retired atlas} "   # kinds that must be present
 [ -r "$KEY" ] || { echo "cannot read $KEY"; exit 2; }
 for b in git age zstd sqlite3 tar python3; do command -v $b >/dev/null || { echo "missing: $b (brew install age zstd)"; exit 2; }; done
 umask 077; mkdir -p "$DIR/archives" "$DIR/git"
@@ -101,6 +101,60 @@ if f=$(open_ lab); then
   nb=$(ls "$T"/lab/*.bundle 2>/dev/null | wc -l | tr -d ' ')
   [ -z "$b" ] && say "lab: $f decrypts; gateway state, /etc/cascade and $nb workspace bundles read" || bad "lab: unreadable:$b"
 fi
+# Retired workspaces: verify the sealed unpublished commits and changed-file archives.
+if f=$(open_ retired); then
+  b=""
+  for t in "$T"/retired/*.tar; do
+    [ -e "$t" ] || continue
+    tar -tf "$t" >/dev/null 2>&1 || b="$b $(basename "$t")"
+  done
+  for t in "$T"/retired/*.bundle; do
+    [ -s "$t" ] || continue
+    git bundle list-heads "$t" >/dev/null 2>&1 || b="$b $(basename "$t")"
+  done
+  if [ -z "$b" ]; then
+    nb=$(find "$T/retired" -maxdepth 1 -name '*.bundle' | wc -l | tr -d ' ')
+    nc=$(find "$T/retired" -maxdepth 1 -name '*-changes.tar' | wc -l | tr -d ' ')
+    nu=$(find "$T/retired" -maxdepth 1 -name '*.uncopied' | wc -l | tr -d ' ')
+    say "retired: $f decrypts; $nb bundles and $nc change sets readable; $nu oversized-file lists"
+  else bad "retired: $f has unreadable files:$b"; fi
+fi
+
+# Atlas: check the immutable edition bytes against their sealed SHA-256 manifest.
+if f=$(open_ atlas); then
+  if n=$(python3 -I - "$T/atlas" <<'PY'
+import hashlib, pathlib, re, sys
+root = pathlib.Path(sys.argv[1])
+manifest = root / "SHA256SUMS"
+if not manifest.is_file():
+    sys.exit(1)
+entries = manifest.read_text().splitlines()
+if not entries:
+    sys.exit(1)
+seen = set()
+for line in entries:
+    digest, sep, rel = line.partition("  ")
+    parts = pathlib.PurePosixPath(rel).parts
+    if not sep or not re.fullmatch(r"[0-9a-f]{64}", digest) or len(parts) != 2 or parts[0] != "editions" or not parts[1].endswith(".json"):
+        sys.exit(1)
+    path = root.joinpath(*parts)
+    if path.is_symlink() or not path.is_file() or path.name in seen:
+        sys.exit(1)
+    seen.add(path.name)
+    h = hashlib.sha256()
+    with path.open("rb") as file:
+        for chunk in iter(lambda: file.read(1 << 20), b""):
+            h.update(chunk)
+    if h.hexdigest() != digest:
+        sys.exit(1)
+if seen != {p.name for p in (root / "editions").glob("*.json")}:
+    sys.exit(1)
+print(len(seen))
+PY
+  ); then say "atlas: $f decrypts; $n immutable edition files match SHA-256"
+  else bad "atlas: $f edition checksums or manifest failed"; fi
+fi
+
 rm -rf "$T"
 if grep -q '^FAIL' "$OUT"; then say "RESULT FAILED (lines above)"; exit 1; fi
-say "RESULT ok: every kind decrypts with the Owner's key and restores"
+say "RESULT ok: every required archive kind decrypts with the Owner's key and passes its checks"
