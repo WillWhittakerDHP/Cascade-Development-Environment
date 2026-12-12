@@ -192,7 +192,8 @@ run() {
     mv "$r" "$r.over-limit"; log "retired: archive over ${MAXMB} MB set aside ($(basename "$r").over-limit); lower CASCADE_BACKUP_RETIRED_*_MB"
     failed="$failed retired(over ${MAXMB} MB)"
   fi
-  tar -C $ROOT/state -cf "$t/lab/gateway-state.tar" --exclude=gateway/git gateway 2>/dev/null || true
+  # usage (the lab_usage history) and jobs (job logs) are this server's own records too (#386: found unsealed).
+  tar -C $ROOT/state -cf "$t/lab/gateway-state.tar" --exclude=gateway/git gateway usage jobs 2>/dev/null || true
   tar -C /etc -cf "$t/lab/etc-cascade.tar" cascade
   seal "$t/lab" lab >/dev/null
   # Research memory: GitHub holds what has been pushed; the bundle also carries anything not yet pushed.
@@ -261,10 +262,12 @@ G = lambda b: None if b is None else round(b / 2**20, 1)   # MiB
 cover = {  # data roots: child -> coverage, as `run` takes them
   BANK: {"wd": "sealed (bank export)", "requests": "sealed", "packets": "sealed", "inputs": "sealed"},
   MEM: {"repo": "sealed (bundle) + github (pushed commits)", "requests": "sealed", "secrets": "sealed",
-        "push-state.json": "sealed", "transcripts": "sealed"},
+        "push-state.json": "sealed", "transcripts": "sealed",
+        "atlas": "NOT sealed: editions chain their layouts and permalinks promise them unchanged (#386 follow-up)"},
   "/srv/cascade-library": {"inbox": "NOT sealed (inbox)", "*": "sealed"},
   "/srv/cascade-lessons": {"state": "sealed (lessons.db only)", "builds": "rebuild (step 67)", "site": "rebuild (step 67)"},
-  f"{ROOT}/state": {"gateway": "sealed, except gateway/git (unpublished commits of ACTIVE workspaces only, as bundles)"},
+  f"{ROOT}/state": {"gateway": "sealed, except gateway/git (unpublished commits only, as bundles)", "usage": "sealed",
+                    "jobs": "sealed"},
 }
 roots = {}
 for r, cov in cover.items():
@@ -325,6 +328,9 @@ r = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(
      "shared": {c: {"mib": G(b), "covered": rebuild.get(c, "NOT classified")} for c, b in shared.items()},
      "etc_cascade_mib": G(du("/etc/cascade")), "research_pilot_mib": G(du("/srv/cascade-research-pilot")),
      "backups": {c: G(b) for c, b in children("/var/lib/cascade-backup").items()},
+     "newest_archive_mib": {k: G(os.path.getsize(max((os.path.join(d, f) for f in os.listdir(d) if f.endswith(".age")), key=os.path.getmtime)))
+                            for k in sorted(os.listdir("/var/lib/cascade-backup/repo")) if os.path.isdir(d := f"/var/lib/cascade-backup/repo/{k}")
+                            and any(f.endswith(".age") for f in os.listdir(d))} if os.path.isdir("/var/lib/cascade-backup/repo") else {},
      "opt_mib": G(du("/opt")), "home": {c: G(b) for c, b in children("/home").items()}, "root_mib": G(du("/root")),
      "largest_dirs_depth3": [{"path": p, "mib": G(b)} for p, b in big[:40]],
      "top_level": {p: G(b) for p, b in sorted(tree.items(), key=lambda x: -x[1]) if depth(p) == 1}}
