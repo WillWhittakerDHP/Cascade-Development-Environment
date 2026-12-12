@@ -23,6 +23,10 @@
 #   cascade-backup inventory measured storage of every data root, classified by how each part comes back (sealed,
 #                            GitHub, rebuilt by deploy, or NOT covered); /var/lib/cascade-backup/INVENTORY.json. The
 #                            drill runs it and puts it in DRILL.json (CASCADE_BACKUP_INVENTORY=0 skips it).
+#   cascade-backup manifest  read-only fingerprints of every authoritative store (bank files, research refs, library,
+#                            lessons by content, gateway state, each workspace's refs and uncommitted sources,
+#                            /etc/cascade); MANIFEST.json. Equal at a quiet point on two hosts = the same records. The
+#                            drill embeds its section digests (CASCADE_BACKUP_MANIFEST=0 skips it).
 #
 # Adopted mathematics and published research are NOT copied here: GitHub is their durable home.
 set -euo pipefail
@@ -281,6 +285,84 @@ json.dump(r, open(OUT, "w"), indent=1); print(json.dumps({"inventory": OUT, "sec
 PY
 }
 
+manifest() {  # fingerprints of every authoritative store, read-only (#386). Identical on two hosts = same records.
+  # Taken at a quiet point (gateway and services stopped) before a move and again on the new host, the two must match
+  # section by section; taken live it is informative only (writes move it). Writes MANIFEST.json; the drill embeds it.
+  install -d -m 700 /var/lib/cascade-backup
+  timeout "${CASCADE_BACKUP_MANIFEST_S:-1800}" nice -n 19 ionice -c3 python3 -I - "$ROOT" "$BANK" \
+    "${CASCADE_MEMORY_ROOT:-/srv/cascade-research}" /var/lib/cascade-backup/MANIFEST.json <<'PY'
+import hashlib, json, os, re, sqlite3, subprocess, sys, time
+ROOT, BANK, MEM, OUT = sys.argv[1:5]
+t0 = time.time()
+def tree(path, skip=()):
+    """sha256 over (relative path, mode bits, content sha256) of every regular file and symlink, sorted."""
+    if not os.path.isdir(path): return None
+    h = hashlib.sha256(); n = 0; size = 0
+    for d, ds, fs in os.walk(path):
+        ds[:] = sorted(x for x in ds if os.path.relpath(os.path.join(d, x), path) not in skip)
+        for f in sorted(fs):
+            p = os.path.join(d, f); r = os.path.relpath(p, path)
+            if r in skip: continue
+            if os.path.islink(p): c = b"L" + os.readlink(p).encode()
+            elif os.path.isfile(p):
+                fh = hashlib.sha256()
+                with open(p, "rb") as fo:
+                    for b in iter(lambda: fo.read(1 << 20), b""): fh.update(b)
+                c = fh.digest(); size += os.path.getsize(p)
+            else: continue
+            h.update(r.encode() + b"\0" + c + b"\0"); n += 1
+    return {"sha256": h.hexdigest(), "files": n, "bytes": size}
+def git(gd, *a, wt=None):
+    g = ["git", f"--git-dir={gd}", "-c", "safe.directory=*", "-c", "core.hooksPath=/dev/null"] + ([f"--work-tree={wt}"] if wt else [])
+    return subprocess.run(g + list(a), capture_output=True, text=True).stdout
+m = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": os.uname().nodename, "sections": {}}
+S = m["sections"]
+# Case bank: its files, byte for byte (read only; no bank command runs).
+S["bank"] = {d: tree(f"{BANK}/{d}") for d in ("wd", "requests", "packets", "inputs") if os.path.isdir(f"{BANK}/{d}")}
+# Research memory: every ref, a clean checkout, and its service state.
+if os.path.isdir(f"{MEM}/repo/.git"):
+    gd = f"{MEM}/repo/.git"
+    refs = git(gd, "show-ref"); dirty = git(gd, "status", "--porcelain", wt=f"{MEM}/repo")
+    S["research"] = {"head": git(gd, "rev-parse", "HEAD").strip(), "refs_sha256": hashlib.sha256(refs.encode()).hexdigest(),
+                     "refs": len(refs.splitlines()), "clean": dirty == "",
+                     "records": len(git(gd, "ls-tree", "-r", "--name-only", "HEAD", "research/records").split()),
+                     **{d: tree(f"{MEM}/{d}") for d in ("requests", "transcripts") if os.path.isdir(f"{MEM}/{d}")}}
+# Library: registry and restricted texts.
+S["library"] = {d: tree(f"/srv/cascade-library/{d}") for d in ("records", "restricted", "requests") if os.path.isdir(f"/srv/cascade-library/{d}")}
+# Lessons: the readers' store, by content (a file hash would differ across a consistent copy).
+db = "/srv/cascade-lessons/state/lessons.db"
+if os.path.isfile(db):
+    c = sqlite3.connect(f"file:{db}?mode=ro", uri=True); h = hashlib.sha256()
+    for line in c.iterdump(): h.update(line.encode() + b"\n")
+    S["lessons"] = {"dump_sha256": h.hexdigest(), "tables": {t: c.execute(f'select count(*) from "{t}"').fetchone()[0]
+                    for (t,) in c.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' order by name")}}
+# Gateway state (tokens, workspace metadata, receipts), without the git dirs, which are fingerprinted per workspace.
+S["gateway_state"] = tree(f"{ROOT}/state/gateway", skip=("git", "jobs-active.json"))
+# Workspaces, active and retired: each one's commits (every ref) and its uncommitted sources (.lake excluded).
+ws = {}
+for base, retired in ((f"{ROOT}/workspaces", False), (f"{ROOT}/workspaces/.retired", True)):
+    if not os.path.isdir(base): continue
+    for d in sorted(os.listdir(base)):
+        if d.startswith(".") or not os.path.isdir(f"{base}/{d}/repo"): continue
+        n = re.sub(r"-\d{8}T\d{6}Z$", "", d) if retired else d; gd = f"{ROOT}/state/gateway/git/{n}.git"
+        if not os.path.isdir(gd): ws[("retired/" if retired else "") + d] = {"git": "missing"}; continue
+        st = git(gd, "status", "--porcelain=v1", "-z", "--untracked-files=all", wt=f"{base}/{d}/repo")
+        files = sorted(e[3:] for e in st.split("\0") if len(e) > 3 and not e[3:].startswith(".lake/"))
+        h = hashlib.sha256()
+        for f in files:
+            p = f"{base}/{d}/repo/{f}"
+            h.update(f.encode() + b"\0" + (open(p, "rb").read() if os.path.isfile(p) else b"-") + b"\0")
+        ws[("retired/" if retired else "") + d] = {"refs_sha256": hashlib.sha256(git(gd, "show-ref").encode()).hexdigest(),
+                                                   "changed": len(files), "changed_sha256": h.hexdigest()}
+S["workspaces"] = {"count": len(ws), "sha256": hashlib.sha256(json.dumps(ws, sort_keys=True).encode()).hexdigest(), "each": ws}
+S["etc_cascade"] = tree("/etc/cascade")
+m["digest"] = hashlib.sha256(json.dumps(S, sort_keys=True).encode()).hexdigest()
+m["seconds"] = round(time.time() - t0)
+json.dump(m, open(OUT, "w"), indent=1)
+print(json.dumps({"manifest": OUT, "digest": m["digest"], "seconds": m["seconds"]}))
+PY
+}
+
 drill() {
   # Each check appends one line "NAME ok|FAIL DETAIL"; DRILL.json is written whatever happens.
   MAXAGE=${CASCADE_BACKUP_MAXAGE_H:-24}; R=$(mktemp); D=$(mktemp -d); chmod 700 "$D"
@@ -376,6 +458,7 @@ drill() {
   install -d -m 700 /var/lib/cascade-backup
   # The storage inventory rides along (reported in DRILL.json, through ops_status); it never fails the drill.
   [ "${CASCADE_BACKUP_INVENTORY:-1}" = 1 ] && { inventory >/dev/null 2>&1 || log "inventory: not measured (exit $?)"; }
+  [ "${CASCADE_BACKUP_MANIFEST:-1}" = 1 ] && { manifest >/dev/null 2>&1 || log "manifest: not taken (exit $?)"; }
   python3 -I -c '
 import json, os, sys, time
 checks = {}
@@ -384,12 +467,16 @@ for l in open(sys.argv[1]).read().splitlines():
     if n: checks[n] = {"ok": s == "ok", "detail": d}
 r = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": sys.argv[3],
      "ok": bool(checks) and all(c["ok"] for c in checks.values()), "checks": checks}
-i = "/var/lib/cascade-backup/INVENTORY.json"
-if os.path.exists(i) and time.time() - os.path.getmtime(i) < 3600:
-    try: r["inventory"] = json.load(open(i))
-    except Exception as e: r["inventory"] = {"error": str(e)}
+for k in ("inventory", "manifest"):
+    i = f"/var/lib/cascade-backup/{k.upper()}.json"
+    if os.path.exists(i) and time.time() - os.path.getmtime(i) < 3600:
+        try:
+            r[k] = json.load(open(i))
+            if k == "manifest":   # per-workspace lines stay in MANIFEST.json; the section digests come here
+                r[k]["sections"]["workspaces"].pop("each", None)
+        except Exception as e: r[k] = {"error": str(e)}
 open(sys.argv[2], "w").write(json.dumps(r, indent=1) + "\n"); print(json.dumps(r))' "$R" /var/lib/cascade-backup/DRILL.json "$(hostname)"
   if grep -q '^[a-z]* FAIL ' "$R"; then exit 1; fi
 }
 
-case "${1:-run}" in run) run ;; verify) verify ;; drill) drill ;; inventory) inventory ;; *) sed -n 2,20p "$0"; exit 2 ;; esac
+case "${1:-run}" in run) run ;; verify) verify ;; drill) drill ;; inventory) inventory ;; manifest) manifest ;; *) sed -n 2,20p "$0"; exit 2 ;; esac

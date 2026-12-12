@@ -13,14 +13,14 @@ for b in age age-keygen zstd git python3; do command -v $b >/dev/null || { echo 
 sed -e "s#/srv/#$T/srv/#g" -e "s#/etc/cascade#$T/etc/cascade#g" -e "s#/var/lib/cascade-backup#$T/var/lib/cascade-backup#g" \
     -e "s#tar -C /etc -cf#tar -C $T/etc -cf#" -e 's#^\[ "$(id -u)" = 0 \] || exec sudo .*#:#' "$SRC" > "$T/cascade-backup"
 chmod +x "$T/cascade-backup"
-export CASCADE_BACKUP_INVENTORY=0          # measured once, below; it walks the whole disk
+export CASCADE_BACKUP_INVENTORY=0 CASCADE_BACKUP_MANIFEST=0   # each taken once, below
 export GIT_CONFIG_GLOBAL=$T/gitconfig; git config --global init.defaultBranch main
 git config --global user.name t; git config --global user.email t@t
 mkdir -p "$T/etc/cascade/secrets" "$T/srv/cascade/state/gateway" "$T/srv/cascade-library/records" \
          "$T/srv/cascade-library/restricted" "$T/srv/cascade-lessons/state" "$T/srv/cascade-research"
 age-keygen -o "$T/etc/cascade/secrets/backup-age-key" 2>/dev/null
 age-keygen -y "$T/etc/cascade/secrets/backup-age-key" > "$T/etc/cascade/backup-recipients"
-age-keygen 2>/dev/null | age-keygen -y >> "$T/etc/cascade/backup-recipients"     # stands in for the Owner's recovery key
+age-keygen -o "$T/owner-key" 2>/dev/null; age-keygen -y "$T/owner-key" >> "$T/etc/cascade/backup-recipients"   # the Owner's recovery key
 git init -q --bare "$T/remote.git"
 echo "CASCADE_BACKUP_REPO=$T/remote.git" > "$T/etc/cascade/server.env"
 git init -q "$T/srv/cascade-research/repo" && echo "# r" > "$T/srv/cascade-research/repo/r.md" \
@@ -135,6 +135,21 @@ PY
 check "a ref recorded beside the bundle but missing from it fails the drill, named" "[ $rc = 1 ] && python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))[\"checks\"][\"research\"];sys.exit(0 if not c[\"ok\"] and \"refs/heads/lost\" in c[\"detail\"] else 1)' $J"
 rm -f "$T/var/lib/cascade-backup/repo/research/29991231T000000Z.tar.zst.age"
 
+# The Owner's own drill (scripts/owner-recovery-check.sh, run on his Mac): fetch the off-server snapshot, decrypt the
+# newest of every kind with HIS key, restore. A key that is not a recipient fails, named.
+OWN=$HERE/../../scripts/owner-recovery-check.sh; mkdir -p "$T/gh"
+sleep 1; "$T/cascade-backup" run > /dev/null 2>&1
+git -c safe.directory='*' clone -q --bare --no-local --upload-pack="git -c safe.directory='*' upload-pack" "$M" "$T/gh/Cascade-Research-Memory.git"
+oc() { CASCADE_RECOVERY_GITHUB=$T/gh CASCADE_RECOVERY_BACKUP_REPO=$T/remote.git CASCADE_RECOVERY_REPOS=Cascade-Research-Memory \
+       CASCADE_RECOVERY_REQUIRE="research library lessons lab" bash "$OWN" "$1" "$T/mac" > "$T/own.log" 2>&1; }
+oc "$T/owner-key"; rc=$?
+check "the Owner's key decrypts and restores every kind from the off-server copy" "[ $rc = 0 ] && grep -q 'RESULT ok' $T/mac/last-check.txt && grep -q '^research: .*restored repository complete.*on GitHub too' $T/mac/last-check.txt && grep -q '^lessons: .*integrity ok' $T/mac/last-check.txt"
+check "the Owner's copy keeps the archives and mirrors the memory" "[ \$(find $T/mac/archives -name '*.age' | wc -l) -ge 4 ] && [ -d $T/mac/git/Cascade-Research-Memory.git ]"
+oc "$T/owner-key"; rc=$?
+check "a second check copies nothing again" "[ $rc = 0 ] && grep -q '^archives: 0 new' $T/mac/last-check.txt"
+age-keygen -o "$T/wrong-key" 2>/dev/null; oc "$T/wrong-key"; rc=$?
+check "a key that is not a recipient fails, named" "[ $rc = 1 ] && grep -q 'FAIL research: .*does not decrypt with this key' $T/mac/last-check.txt && ! grep -q 'AGE-SECRET' $T/own.log"
+
 # Corrupt lessons store inside a valid archive.
 "$T/cascade-backup" run > /dev/null 2>&1
 python3 -I - "$T" <<'PY'
@@ -182,5 +197,27 @@ check "the drill reports a storage inventory, with retired workspaces' unpublish
 import json,sys; i=json.load(open(sys.argv[1]))[\"inventory\"]; w=i[\"workspaces\"]
 sys.exit(0 if w[\"active\"] == 2 and w[\"retired\"] == 1 and w[\"retired_with_unpublished_work\"] == 1 and w[\"retired_unpublished_commits\"] == 1
   and w[\"retired_unpublished_examples\"][0][\"changed_files\"] == 1 and i[\"disk\"][\"total_mib\"] > 0 and i[\"data_roots\"] else 1)' $J"
+
+# The manifest (#386): fingerprints of every authoritative store. A faithful copy on another "host" matches it
+# section for section; any change to a record shows up in its section.
+MF=$T/var/lib/cascade-backup/MANIFEST.json
+"$T/cascade-backup" manifest > /dev/null 2>&1; d1=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["digest"])' $MF)
+"$T/cascade-backup" manifest > /dev/null 2>&1; d2=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["digest"])' $MF)
+check "the manifest is stable at rest" "[ -n '$d1' ] && [ '$d1' = '$d2' ]"
+T2=$T/host2; mkdir -p "$T2"
+sed "s#$T/#$T2/#g" "$T/cascade-backup" > "$T2/cascade-backup"; chmod +x "$T2/cascade-backup"
+cp -a "$T/srv" "$T/etc" "$T2/"; mkdir -p "$T2/var/lib"
+python3 -I -c 'import sqlite3,sys; d=sqlite3.connect(sys.argv[2]); sqlite3.connect(sys.argv[1]).backup(d); d.close()' \
+  "$T/srv/cascade-lessons/state/lessons.db" "$T2/srv/cascade-lessons/state/lessons.db"      # copied the way a backup copies it
+"$T2/cascade-backup" manifest > /dev/null 2>&1
+mcmp() { python3 -I -c '
+import json,sys; a=json.load(open(sys.argv[1]))["sections"]; b=json.load(open(sys.argv[2]))["sections"]
+diff=sorted(k for k in a if json.dumps(a[k],sort_keys=True)!=json.dumps(b.get(k),sort_keys=True)); print(" ".join(diff))' "$MF" "$T2/var/lib/cascade-backup/MANIFEST.json"; }
+check "a faithful copy on another host has the same manifest, every section" "[ -z \"\$(mcmp)\" ]"
+echo '{"x":1}' > "$T2/srv/cascade-library/records/LIB-2.json"; echo more >> "$T2/srv/cascade-research/repo/r.md"
+"$T2/cascade-backup" manifest > /dev/null 2>&1
+check "a missing record and an uncommitted change are named by section" "[ \"\$(mcmp)\" = 'library research' ]"
+CASCADE_BACKUP_MANIFEST=1 "$T/cascade-backup" drill > /dev/null 2>&1
+check "the drill carries the manifest's section digests" "python3 -I -c 'import json,sys;m=json.load(open(sys.argv[1]))[\"manifest\"];sys.exit(0 if m[\"digest\"] and \"each\" not in m[\"sections\"][\"workspaces\"] and m[\"sections\"][\"workspaces\"][\"count\"]==3 else 1)' $J"
 
 echo "== $P passed, $F failed"; [ -n "${KEEP_T:-}" ] || rm -rf "$T"; [ $F = 0 ]
