@@ -169,6 +169,7 @@ check "a lessons store that fails its integrity check fails" "[ $rc = 1 ] && pyt
 head -1 "$T/etc/cascade/backup-recipients" > "$T/r1" && cp "$T/etc/cascade/backup-recipients" "$T/r2" && mv "$T/r1" "$T/etc/cascade/backup-recipients"
 "$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
 check "archives sealed to the server's key only fail recovery" "[ $rc = 1 ] && python3 -I -c 'import json,sys;sys.exit(0 if not json.load(open(sys.argv[1]))[\"checks\"][\"recovery\"][\"ok\"] else 1)' $J"
+cp "$T/r2" "$T/etc/cascade/backup-recipients"
 
 # Workspace bundles carry only commits not on GitHub: the starting commit (head_at_creation) and its ancestors are
 # excluded even when the workspace has no remote-tracking refs (#238: such bundles carried the whole history).
@@ -197,6 +198,14 @@ check "the drill reports a storage inventory, with retired workspaces' unpublish
 import json,sys; i=json.load(open(sys.argv[1]))[\"inventory\"]; w=i[\"workspaces\"]
 sys.exit(0 if w[\"active\"] == 2 and w[\"retired\"] == 1 and w[\"retired_with_unpublished_work\"] == 1 and w[\"retired_unpublished_commits\"] == 1
   and w[\"retired_unpublished_examples\"][0][\"changed_files\"] == 1 and i[\"disk\"][\"total_mib\"] > 0 and i[\"data_roots\"] else 1)' $J"
+
+# Retired workspaces' unpublished work is sealed as its own kind (#386), and the drill reads it back.
+sleep 1; "$T/cascade-backup" run > "$T/ret.log" 2>&1
+f=$(ls -1t "$R"/retired/*.age | head -1); X=$T/retx; mkdir -p "$X"
+age -d -i "$T/etc/cascade/secrets/backup-age-key" "$f" | zstd -dq | tar -C "$X" -xf -
+check "a retired workspace's unpublished commit and draft are sealed" "[ -s $X/ws-w3-20261201T000000Z.bundle ] && tar -tf $X/ws-w3-20261201T000000Z-changes.tar | grep -qx Draft.lean && [ \$(git --git-dir=$GD/w3.git bundle list-heads $X/ws-w3-20261201T000000Z.bundle | wc -l) -ge 1 ] && grep -q 'retired workspaces: 1 with unpublished commits, 1 with changed files' $T/ret.log"
+"$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
+check "the drill reads the retired archive back" "[ $rc = 0 ] && python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))[\"checks\"][\"retired\"];sys.exit(0 if c[\"ok\"] and \"1 bundles\" in c[\"detail\"] else 1)' $J"
 
 # The manifest (#386): fingerprints of every authoritative store. A faithful copy on another "host" matches it
 # section for section; any change to a record shows up in its section.

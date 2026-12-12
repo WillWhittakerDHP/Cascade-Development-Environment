@@ -16,7 +16,7 @@ records arrived intact. What stays true lives here. Current sizes, drill results
 | Library registry and restricted texts | server `/srv/cascade-library` | sealed `library/` archive (the `inbox` is not sealed: it holds uploads not yet registered) | unpack |
 | Lessons readers' store | server `/srv/cascade-lessons/state/lessons.db` | sealed `lessons/` archive | copy in |
 | Gateway state (tokens, workspace metadata, receipts), `/etc/cascade` | server | sealed `lab/` archive | unpack |
-| Workspaces' unpublished work | server workspaces | sealed `lab/` archive: commits not on GitHub as bundles, changed files as tars, **active workspaces only** (see the inventory's `retired_*`) | per workspace, by hand |
+| Workspaces' unpublished work | server workspaces | sealed `lab/` archive (active workspaces) and `retired/` archive (retired ones, under `workspaces/.retired`): commits not on GitHub as bundles, changed files as tars | per workspace, by hand |
 | Toolchains, foundation builds, Mathlib, Loogle index, directory, Beam | rebuilt | none needed | deploy steps 40–55 |
 | Lesson site builds | rebuilt | none needed | step 67 |
 
@@ -59,7 +59,7 @@ The key file is read only by `age -d`; the script never copies or prints it. A k
    - **Gateway state.** Unpack `gateway-state.tar` into `/srv/cascade/state/`.
 
    In every case, `chown` to the service's user.
-4. Workspaces: their published branches are on GitHub. Unpublished commits are in `ws-<name>.bundle` and changed files in `ws-<name>-changes.tar`. Recreate a workspace and fetch or unpack into it when its owner needs it.
+4. Workspaces: their published branches are on GitHub. Unpublished commits are in `ws-<name>.bundle` and changed files in `ws-<name>-changes.tar` (`lab/`; retired workspaces in `retired/`, named with their retirement stamp). Recreate a workspace and fetch or unpack into it when its owner needs it.
 5. Start the services; run e2e and `ops_backup_drill`; repoint DNS.
 
 ## Moving to a new or resized host (planned)

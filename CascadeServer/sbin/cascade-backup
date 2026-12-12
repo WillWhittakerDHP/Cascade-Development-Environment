@@ -2,7 +2,8 @@
 # cascade-backup — encrypted off-server backups of what GitHub does not already hold, and restore verification.
 #
 #   cascade-backup run       bank snapshot (+ protected artifacts, request journal, packets), unpublished workspace
-#                            work (sources + gateway git dirs, no build caches), gateway state and /etc/cascade,
+#                            work (sources + gateway git dirs, no build caches; retired workspaces' as the kind
+#                            `retired`), gateway state and /etc/cascade,
 #                            the research memory (record repository as a git bundle, request journal, its key),
 #                            and CascadeLibrary (registry records and restricted texts);
 #                            each archive is age-encrypted to every recipient in /etc/cascade/backup-recipients and
@@ -121,6 +122,21 @@ bundle_holds() {  # bundle_holds BUNDLE HEADFILE REFSFILE: the bundle carries th
   [ -z "$miss" ] || { echo "bundle lacks:$miss"; return 1; }
 }
 
+ws_work() {  # ws_work WORKTREE NAME OUT: OUT.bundle (commits not on GitHub), OUT.changed + OUT-changes.tar (edits)
+  local w=$1 n=$2 o=$3 gd=$ROOT/state/gateway/git/$2.git base excl G
+  [ -d "$gd" ] || return 0
+  G="git --git-dir=$gd --work-tree=$w/repo -c core.hooksPath=/dev/null -c safe.directory=*"
+  # Commits not on GitHub: exclude the remotes and the commit the workspace started from (always on GitHub;
+  # workspaces made from an exact commit have no remote-tracking refs, and their bundles carried the whole
+  # history, ~32 MB each, until #238).
+  base=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1])).get("head_at_creation") or "")' \
+    "$ROOT/state/gateway/workspaces/$n.json" 2>/dev/null || true)
+  excl=(--remotes); [ -n "$base" ] && $G cat-file -e "$base^{commit}" 2>/dev/null && excl+=("$base")
+  $G bundle create "$o.bundle" --branches --not "${excl[@]}" >/dev/null 2>&1 || true
+  $G status --porcelain=v1 -z --untracked-files=all | tr '\0' '\n' | sed -n 's/^.. //p' | grep -v '^\.lake/' > "$o.changed" || true
+  [ -s "$o.changed" ] && tar -C "$w/repo" --no-recursion -cf "$o-changes.tar" -T "$o.changed" 2>/dev/null || true
+}
+
 run() {
   ensure_repo; failed=""
   t=$(mktemp -d); trap 'rm -rf "$t"' EXIT; chmod 700 "$t"
@@ -138,19 +154,21 @@ run() {
   install -d "$t/lab"
   # Unpublished work only (GitHub holds the rest): commits not on any remote branch, plus modified/untracked files.
   for w in $ROOT/workspaces/*/; do
-    [ -d "$w/repo" ] || continue; n=$(basename "$w"); gd=$ROOT/state/gateway/git/$n.git
-    [ -d "$gd" ] || continue
-    G="git --git-dir=$gd --work-tree=$w/repo -c core.hooksPath=/dev/null -c safe.directory=*"
-    # Commits not on GitHub: exclude the remotes and the commit the workspace started from (always on GitHub;
-    # workspaces made from an exact commit have no remote-tracking refs, and their bundles carried the whole
-    # history, ~32 MB each, until #238).
-    base=$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1])).get("head_at_creation") or "")' \
-      "$ROOT/state/gateway/workspaces/$n.json" 2>/dev/null || true)
-    excl=(--remotes); [ -n "$base" ] && $G cat-file -e "$base^{commit}" 2>/dev/null && excl+=("$base")
-    $G bundle create "$t/lab/ws-$n.bundle" --branches --not "${excl[@]}" >/dev/null 2>&1 || true
-    $G status --porcelain=v1 -z --untracked-files=all | tr '\0' '\n' | sed -n 's/^.. //p' | grep -v '^\.lake/' > "$t/lab/ws-$n.changed" || true
-    [ -s "$t/lab/ws-$n.changed" ] && tar -C "$w/repo" --no-recursion -cf "$t/lab/ws-$n-changes.tar" -T "$t/lab/ws-$n.changed" 2>/dev/null || true
+    [ -d "$w/repo" ] || continue; n=$(basename "$w"); ws_work "$w" "$n" "$t/lab/ws-$n"
   done
+  # Retired workspaces (moved to workspaces/.retired/NAME-STAMP; their git dir stays at state/gateway/git/NAME.git)
+  # keep their unpublished work on this disk only, so it is sealed too, as its own kind (#386: until then the loop
+  # above, which takes workspaces/*/ only, missed it). A name reused by a live workspace is skipped: its git dir now
+  # belongs to that workspace.
+  install -d "$t/retired"
+  for w in $ROOT/workspaces/.retired/*/; do
+    [ -d "$w/repo" ] || continue; d=$(basename "$w"); n=${d%-[0-9]*T[0-9]*Z}
+    [ -d "$ROOT/workspaces/$n" ] && { echo "$d" >> "$t/retired/skipped-name-reused"; continue; }
+    ws_work "$w" "$n" "$t/retired/ws-$d"
+  done
+  find "$t/retired" -name '*.bundle' -size 0 -delete; find "$t/retired" -name '*.changed' -size 0 -delete
+  seal "$t/retired" retired >/dev/null
+  log "retired workspaces: $(ls "$t/retired" | grep -c '\.bundle$') with unpublished commits, $(ls "$t/retired" | grep -c 'changes\.tar$') with changed files"
   tar -C $ROOT/state -cf "$t/lab/gateway-state.tar" --exclude=gateway/git gateway 2>/dev/null || true
   tar -C /etc -cf "$t/lab/etc-cascade.tar" cascade
   seal "$t/lab" lab >/dev/null
@@ -240,7 +258,7 @@ ret = sorted(d for d in os.listdir(R) if os.path.isdir(os.path.join(R, d))) if o
 ws = {"active": len(act), "retired": len(ret),
       "active_mib": G((du(W, ".retired") or 0)), "active_without_lake_mib": G(du(W, ".retired", ".lake")),
       "retired_mib": G(du(R)), "retired_without_lake_mib": G(du(R, ".lake"))}
-# Retired workspaces are not in the backup (the loop takes workspaces/*/ only). How much unpublished work do they hold?
+# Retired workspaces: how much unpublished work they hold (sealed as the kind `retired` since #386).
 unpub = []
 for d in ret:
     n = re.sub(r"-\d{8}T\d{6}Z$", "", d); gd = f"{gw}/git/{n}.git"; wt = f"{R}/{d}/repo"
@@ -444,6 +462,17 @@ drill() {
       done_ lessons "$f" "integrity ok"
     else note lessons FAIL "no archive, or integrity check: ${ic:-not run}"; fi
   else note lessons ok "no lessons store on this host"; fi
+
+  # Retired workspaces' unpublished work: every tar and bundle reads back.
+  if [ -d $ROOT/workspaces/.retired ] || [ -n "$(latest retired)" ]; then
+    if f=$(open_ retired); then
+      bad=""; for t in "$D"/retired/*.tar; do [ -e "$t" ] || continue; tar -tf "$t" >/dev/null 2>&1 || bad="$bad $(basename "$t")"; done
+      git init -q "$D/ret-chk" 2>/dev/null
+      for b in "$D"/retired/*.bundle; do [ -s "$b" ] || continue; git -C "$D/ret-chk" bundle list-heads "$b" >/dev/null 2>&1 || bad="$bad $(basename "$b")"; done
+      if [ -z "$bad" ]; then done_ retired "$f" "$(ls "$D"/retired | grep -c '\.bundle$') bundles, $(ls "$D"/retired | grep -c 'changes\.tar$') change sets read back"
+      else note retired FAIL "unreadable:$bad"; fi
+    else note retired FAIL "no archive, or it does not decrypt"; fi
+  else note retired ok "no retired workspaces on this host"; fi
 
   # Gateway state, /etc/cascade and unpublished workspace work: every tar and bundle reads back.
   if f=$(open_ lab); then
