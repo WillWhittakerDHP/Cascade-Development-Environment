@@ -1,0 +1,434 @@
+import Mathlib
+import Cascade.Support
+
+/-!
+# Additivity of warrants over classes of grounds, and fault units (commission B046)
+
+Part 1. Faces of a monotone warrant on two classes of grounds `R` and `P`
+(a present set of grounds is represented as a pair `(r, p) : Finset R × Finset P`).
+
+Part 2. Fault resistance (a bound `k` on faulty producing units) is withdrawal
+resistance after projecting grounds to their units.
+
+Part 3. Withdrawing a ground versus establishing that a unit is faulty.
+-/
+
+set_option linter.unusedSectionVars false
+
+namespace CascadeResearch.Additivity
+
+open Finset
+
+/-! ## Part 1: faces -/
+
+section Faces
+
+variable {R P : Type*} [Fintype R] [Fintype P]
+
+/-- A warrant on two classes is monotone when adding grounds of either class keeps it. -/
+def Mono2 (f : Finset R → Finset P → Prop) : Prop :=
+  ∀ ⦃r r' : Finset R⦄ ⦃p p' : Finset P⦄, r ⊆ r' → p ⊆ p' → f r p → f r' p'
+
+/-- The `R`-face: dependence on reports with every photograph present. -/
+def rface (f : Finset R → Finset P → Prop) (r : Finset R) : Prop := f r univ
+
+/-- The `P`-face: dependence on photographs with every report present. -/
+def pface (f : Finset R → Finset P → Prop) (p : Finset P) : Prop := f univ p
+
+/-- `f'` has the same faces as `f`. -/
+def SameFaces (f f' : Finset R → Finset P → Prop) : Prop :=
+  (∀ r, f' r univ ↔ f r univ) ∧ (∀ p, f' univ p ↔ f univ p)
+
+/-- The product of the faces, `F(r,p) = g(r) ∧ h(p)`. -/
+def prodOf (f : Finset R → Finset P → Prop) (r : Finset R) (p : Finset P) : Prop :=
+  rface f r ∧ pface f p
+
+/-- The least monotone warrant with the faces of `f`:
+`L(r,p) = (p = all ∧ g r) ∨ (r = all ∧ h p)`. -/
+def edgeOf (f : Finset R → Finset P → Prop) (r : Finset R) (p : Finset P) : Prop :=
+  (p = univ ∧ rface f r) ∨ (r = univ ∧ pface f p)
+
+/-- `f` is determined by its faces among monotone warrants: every monotone warrant
+with the same faces agrees with `f` everywhere. -/
+def DeterminedByFaces (f : Finset R → Finset P → Prop) : Prop :=
+  ∀ f' : Finset R → Finset P → Prop, Mono2 f' → SameFaces f f' → ∀ r p, (f' r p ↔ f r p)
+
+variable {f : Finset R → Finset P → Prop}
+
+/-- (1a) A monotone warrant implies both of its faces. -/
+theorem faces_of_mono (hf : Mono2 f) {r : Finset R} {p : Finset P} (h : f r p) :
+    rface f r ∧ pface f p :=
+  ⟨hf subset_rfl (subset_univ _) h, hf (subset_univ _) subset_rfl h⟩
+
+/-- (1b) The product of the faces is monotone. -/
+theorem prodOf_mono (hf : Mono2 f) : Mono2 (prodOf f) :=
+  fun _ _ _ _ hr hp h => ⟨hf hr subset_rfl h.1, hf subset_rfl hp h.2⟩
+
+/-- (1b) The product of the faces has the same faces as `f` (no hypothesis on `f univ univ`). -/
+theorem prodOf_sameFaces (hf : Mono2 f) : SameFaces f (prodOf f) :=
+  ⟨fun _ => ⟨fun h => h.1, fun h => ⟨h, hf (subset_univ _) subset_rfl h⟩⟩,
+   fun _ => ⟨fun h => h.2, fun h => ⟨hf subset_rfl (subset_univ _) h, h⟩⟩⟩
+
+/-- (1b) If the warrant fails with everything present it fails everywhere, and so does
+the product of its faces. -/
+theorem all_false_of_top_false (hf : Mono2 f) (h0 : ¬ f univ univ) (r : Finset R)
+    (p : Finset P) : ¬ f r p ∧ ¬ prodOf f r p :=
+  ⟨fun h => h0 (hf (subset_univ _) (subset_univ _) h),
+   fun h => h0 (hf (subset_univ _) subset_rfl h.1)⟩
+
+/-- The least warrant with the faces of `f` is monotone. -/
+theorem edgeOf_mono (hf : Mono2 f) : Mono2 (edgeOf f) := by
+  intro r r' p p' hr hp h
+  rcases h with ⟨rfl, h⟩ | ⟨rfl, h⟩
+  · exact Or.inl ⟨eq_univ_of_forall fun x => hp (mem_univ x), hf hr subset_rfl h⟩
+  · exact Or.inr ⟨eq_univ_of_forall fun x => hr (mem_univ x), hf subset_rfl hp h⟩
+
+/-- The least warrant with the faces of `f` has the faces of `f`. -/
+theorem edgeOf_sameFaces : SameFaces f (edgeOf f) := by
+  refine ⟨fun r => ⟨?_, fun h => Or.inl ⟨rfl, h⟩⟩, fun p => ⟨?_, fun h => Or.inr ⟨rfl, h⟩⟩⟩
+  · rintro (⟨_, h⟩ | ⟨rfl, h⟩) <;> exact h
+  · rintro (⟨rfl, h⟩ | ⟨_, h⟩) <;> exact h
+
+/-- The monotone warrants with the faces of `f` are exactly those lying between
+`edgeOf f` and `prodOf f`. -/
+theorem sameFaces_iff_between {f' : Finset R → Finset P → Prop} (hf' : Mono2 f') :
+    SameFaces f f' ↔
+      (∀ r p, edgeOf f r p → f' r p) ∧ (∀ r p, f' r p → prodOf f r p) := by
+  constructor
+  · rintro ⟨hr, hp⟩
+    refine ⟨?_, fun r p h => ?_⟩
+    · rintro r p (⟨rfl, h⟩ | ⟨rfl, h⟩)
+      · exact (hr r).2 h
+      · exact (hp p).2 h
+    · exact ⟨(hr r).1 (hf' subset_rfl (subset_univ _) h),
+        (hp p).1 (hf' (subset_univ _) subset_rfl h)⟩
+  · rintro ⟨hlo, hhi⟩
+    exact ⟨fun r => ⟨fun h => (hhi _ _ h).1, fun h => hlo _ _ (Or.inl ⟨rfl, h⟩)⟩,
+      fun p => ⟨fun h => (hhi _ _ h).2, fun h => hlo _ _ (Or.inr ⟨rfl, h⟩)⟩⟩
+
+/-- (1c, forward direction) A warrant determined by its faces is the product of its faces. -/
+theorem determined_imp_prod (hf : Mono2 f) (hd : DeterminedByFaces f) (r : Finset R)
+    (p : Finset P) : f r p ↔ prodOf f r p :=
+  (hd _ (prodOf_mono hf) (prodOf_sameFaces hf) r p).symm
+
+/-- (1c, corrected) A monotone warrant is determined by its faces iff the product of its
+faces equals the least warrant with those faces. -/
+theorem determined_iff_prod_le_edge (hf : Mono2 f) :
+    DeterminedByFaces f ↔ ∀ r p, prodOf f r p → edgeOf f r p := by
+  constructor
+  · intro hd r p h
+    have h1 := (hd _ (prodOf_mono hf) (prodOf_sameFaces hf) r p).1 h
+    exact (hd _ (edgeOf_mono hf) edgeOf_sameFaces r p).2 h1
+  · intro hpe f' hf' hs r p
+    obtain ⟨lo', hi'⟩ := (sameFaces_iff_between hf').1 hs
+    have hself : SameFaces f f := ⟨fun _ => Iff.rfl, fun _ => Iff.rfl⟩
+    obtain ⟨lo, hi⟩ := (sameFaces_iff_between hf).1 hself
+    exact ⟨fun h => lo _ _ (hpe _ _ (hi' _ _ h)), fun h => lo' _ _ (hpe _ _ (hi _ _ h))⟩
+
+/-- (1c, corrected) A monotone warrant is determined by its faces iff one of its faces is
+rigid: the warrant needs every report (with all photographs present), or needs every
+photograph (with all reports present). -/
+theorem determined_iff_rigid (hf : Mono2 f) :
+    DeterminedByFaces f ↔
+      (∀ r, rface f r → r = univ) ∨ (∀ p, pface f p → p = univ) := by
+  rw [determined_iff_prod_le_edge hf]
+  constructor
+  · intro h
+    by_contra hc
+    rw [not_or] at hc
+    obtain ⟨r, hr⟩ := not_forall.1 hc.1
+    obtain ⟨p, hp⟩ := not_forall.1 hc.2
+    rw [Classical.not_imp] at hr hp
+    obtain ⟨hr, hr'⟩ := hr
+    obtain ⟨hp, hp'⟩ := hp
+    rcases h r p ⟨hr, hp⟩ with ⟨e, _⟩ | ⟨e, _⟩
+    · exact hp' e
+    · exact hr' e
+  · rintro (h | h) r p ⟨hr, hp⟩
+    · exact Or.inr ⟨h r hr, hp⟩
+    · exact Or.inl ⟨h p hp, hr⟩
+
+end Faces
+
+/-! ### (1d) Witnesses -/
+
+section Witness
+
+/-- Reports. -/
+inductive Report | A | B
+  deriving DecidableEq
+
+/-- Photographs. -/
+inductive Photo | p | q
+  deriving DecidableEq
+
+instance : Fintype Report := ⟨{Report.A, Report.B}, by intro x; cases x <;> simp⟩
+
+instance : Fintype Photo := ⟨{Photo.p, Photo.q}, by intro x; cases x <;> simp⟩
+
+open Report Photo
+
+/-- `f1 = (A ∧ p) ∨ (B ∧ q)`. -/
+def f1 (r : Finset Report) (s : Finset Photo) : Prop := (A ∈ r ∧ p ∈ s) ∨ (B ∈ r ∧ q ∈ s)
+
+/-- `f2 = (A ∧ p) ∨ (A ∧ q) ∨ (B ∧ q)`. -/
+def f2 (r : Finset Report) (s : Finset Photo) : Prop :=
+  (A ∈ r ∧ p ∈ s) ∨ (A ∈ r ∧ q ∈ s) ∨ (B ∈ r ∧ q ∈ s)
+
+theorem f1_mono : Mono2 f1 := by
+  intro r r' s s' hr hs h
+  rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact Or.inl ⟨hr h1, hs h2⟩
+  · exact Or.inr ⟨hr h1, hs h2⟩
+
+theorem f2_mono : Mono2 f2 := by
+  intro r r' s s' hr hs h
+  rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · exact Or.inl ⟨hr h1, hs h2⟩
+  · exact Or.inr (Or.inl ⟨hr h1, hs h2⟩)
+  · exact Or.inr (Or.inr ⟨hr h1, hs h2⟩)
+
+/-- (1d) `f1` and `f2` have the same faces. -/
+theorem f1_f2_sameFaces : SameFaces f1 f2 := by
+  unfold SameFaces f1 f2
+  decide
+
+/-- (1d) They differ at `{A} ∪ {q}`. -/
+theorem f1_f2_differ : ¬ f1 {A} {q} ∧ f2 {A} {q} := by
+  unfold f1 f2
+  decide
+
+/-- (1d) After withdrawing photograph `p`, report `B` is indispensable for `f1`
+but not for `f2`. -/
+theorem f1_B_indispensable_f2_not :
+    (f1 {A, B} {q} ∧ ¬ f1 {A} {q}) ∧ (f2 {A, B} {q} ∧ f2 {A} {q}) := by
+  unfold f1 f2
+  decide
+
+/-- (1c) `f1` is not determined by its faces (`f2` shares them). -/
+theorem f1_not_determined : ¬ DeterminedByFaces f1 := fun hd =>
+  f1_f2_differ.1 ((hd f2 f2_mono f1_f2_sameFaces {A} {q}).1 f1_f2_differ.2)
+
+/-- (1c) The converse of `determined_imp_prod` fails: the product of `f1`'s faces,
+`(A ∨ B) ∧ (p ∨ q)`, is monotone and equals the product of its own faces, yet it is not
+determined by its faces (`f1` has the same faces and differs from it). -/
+theorem prod_form_not_determined :
+    Mono2 (prodOf f1) ∧ (∀ r s, prodOf f1 r s ↔ prodOf (prodOf f1) r s) ∧
+      ¬ DeterminedByFaces (prodOf f1) := by
+  have hm := prodOf_mono f1_mono
+  have hs := prodOf_sameFaces f1_mono
+  refine ⟨hm, fun r s => ?_, fun hd => ?_⟩
+  · show f1 r univ ∧ f1 univ s ↔ prodOf f1 r univ ∧ prodOf f1 univ s
+    exact and_congr (hs.1 r).symm (hs.2 s).symm
+  · -- `f1` has the faces of `prodOf f1`
+    have hs' : SameFaces (prodOf f1) f1 :=
+      ⟨fun r => (hs.1 r).symm, fun s => (hs.2 s).symm⟩
+    have key := (hd f1 f1_mono hs' {A} {q}).2
+    apply f1_f2_differ.1
+    apply key
+    exact ⟨by show f1 {A} univ; unfold f1; decide, by show f1 univ {q}; unfold f1; decide⟩
+
+end Witness
+
+/-! ## Part 2: fault units -/
+
+section Faults
+
+variable {G M U : Type*} [DecidableEq U]
+variable (c : G → Set M) (u : G → U) (C : Set M)
+
+/-- The entailment warrant: the contents of the grounds in `T` jointly entail `C`. -/
+def Entails (T : Finset G) : Prop := ∀ m, (∀ g ∈ T, m ∈ c g) → m ∈ C
+
+theorem entails_mono {T T' : Finset G} (h : T ⊆ T') : Entails c C T → Entails c C T' :=
+  fun hE m hm => hE m fun g hg => hm g (h hg)
+
+/-- An admitted state: at most `k` faulty units, and every present ground whose unit is
+sound is true at `m`. -/
+def Admitted (k : ℕ) (T : Finset G) (m : M) (F : Finset U) : Prop :=
+  F.card ≤ k ∧ ∀ g ∈ T, u g ∉ F → m ∈ c g
+
+/-- `C` is established by the present grounds `T` under fault bound `k`. -/
+def Established (k : ℕ) (T : Finset G) : Prop :=
+  ∀ m F, Admitted c u k T m F → m ∈ C
+
+/-- (2a) Established iff the entailment warrant survives the withdrawal of the grounds of
+every set of at most `k` units. -/
+theorem established_iff_survives (k : ℕ) (T : Finset G) :
+    Established c u C k T ↔
+      ∀ F : Finset U, F.card ≤ k → Entails c C (T.filter (fun g => u g ∉ F)) := by
+  constructor
+  · intro h F hF m hm
+    exact h m F ⟨hF, fun g hg hu => hm g (mem_filter.2 ⟨hg, hu⟩)⟩
+  · rintro h m F ⟨hF, hm⟩
+    exact h F hF m fun g hg => hm g (mem_filter.1 hg).1 (mem_filter.1 hg).2
+
+/-- Fault resistance always implies resistance to withdrawing any `≤ k` grounds. -/
+theorem established_imp_withdrawals [DecidableEq G] {k : ℕ} {T : Finset G}
+    (h : Established c u C k T) (W : Finset G) (hW : W.card ≤ k) : Entails c C (T \ W) := by
+  have := (established_iff_survives c u C k T).1 h (W.image u) ((card_image_le).trans hW)
+  refine entails_mono c C (fun g hg => ?_) this
+  rw [mem_filter] at hg
+  rw [mem_sdiff]
+  exact ⟨hg.1, fun hgW => hg.2 (mem_image_of_mem u hgW)⟩
+
+/-- (2b) When each ground is its own producer (`u` injective), established iff the
+entailment warrant survives every withdrawal of at most `k` grounds. -/
+theorem established_iff_withdrawals [DecidableEq G] (hu : Function.Injective u) (k : ℕ)
+    (T : Finset G) :
+    Established c u C k T ↔ ∀ W : Finset G, W.card ≤ k → Entails c C (T \ W) := by
+  refine ⟨fun h => established_imp_withdrawals c u C h, fun h => ?_⟩
+  rw [established_iff_survives]
+  intro F hF
+  have hW : (T.filter (fun g => u g ∈ F)).card ≤ k :=
+    (card_le_card_of_injOn u (fun g hg => (mem_filter.1 hg).2) hu.injOn).trans hF
+  refine entails_mono c C (fun g hg => ?_) (h _ hW)
+  rw [mem_sdiff, mem_filter] at hg
+  rw [mem_filter]
+  exact ⟨hg.1, fun hF' => hg.2 ⟨hg.1, hF'⟩⟩
+
+/-! ## Part 3: withdrawing a ground, establishing a fault -/
+
+/-- Established given that unit `v` is faulty: only states with `v ∈ F` are admitted. -/
+def EstablishedGiven (v : U) (k : ℕ) (T : Finset G) : Prop :=
+  ∀ m F, v ∈ F → Admitted c u k T m F → m ∈ C
+
+/-- (3a) Withdrawing grounds can only lose establishment. -/
+theorem established_of_subset {k : ℕ} {T T' : Finset G} (hT : T ⊆ T')
+    (h : Established c u C k T) : Established c u C k T' :=
+  fun m F ⟨hF, hm⟩ => h m F ⟨hF, fun g hg hu => hm g (hT hg) hu⟩
+
+/-- Learning a fault never loses establishment. -/
+theorem establishedGiven_of_established {v : U} {k : ℕ} {T : Finset G}
+    (h : Established c u C k T) : EstablishedGiven c u C v k T :=
+  fun m F _ hA => h m F hA
+
+/-- With bound `0`, a fault cannot be admitted, so everything is established given it. -/
+theorem establishedGiven_zero (v : U) (T : Finset G) : EstablishedGiven c u C v 0 T := by
+  rintro m F hv ⟨hF, -⟩
+  exact absurd (card_pos.2 ⟨v, hv⟩) (by omega)
+
+/-- (3b) Establishing that unit `v` is faulty = withdrawing all of `v`'s grounds and spending
+one unit of the fault bound. -/
+theorem establishedGiven_succ_iff (v : U) (k : ℕ) (T : Finset G) :
+    EstablishedGiven c u C v (k + 1) T ↔
+      Established c u C k (T.filter (fun g => u g ≠ v)) := by
+  constructor
+  · rintro h m F ⟨hF, hm⟩
+    refine h m (insert v F) (mem_insert_self _ _)
+      ⟨(card_insert_le _ _).trans (by omega), fun g hg hu => ?_⟩
+    refine hm g (mem_filter.2 ⟨hg, fun e => hu (e ▸ mem_insert_self _ _)⟩) ?_
+    exact fun h' => hu (mem_insert_of_mem h')
+  · rintro h m F hv ⟨hF, hm⟩
+    refine h m (F.erase v) ⟨?_, fun g hg hu => ?_⟩
+    · rw [card_erase_of_mem hv]; omega
+    · rw [mem_filter] at hg
+      exact hm g hg.1 fun h' => hu (mem_erase.2 ⟨hg.2, h'⟩)
+
+/-- (3b) in the form `k ≥ 1`, `k - 1`. -/
+theorem establishedGiven_iff (v : U) {k : ℕ} (hk : 1 ≤ k) (T : Finset G) :
+    EstablishedGiven c u C v k T ↔
+      Established c u C (k - 1) (T.filter (fun g => u g ≠ v)) := by
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
+  simpa using establishedGiven_succ_iff c u C v j T
+
+end Faults
+
+/-- Bridge to the release: the entailment warrant is `Cascade.Support.Excludes` with base
+`univ`, premises the contents, `q = id`, and excluded answers `Cᶜ`. -/
+theorem entails_iff_excludes {G M : Type} (c : G → Set M) (C : Set M) (T : Finset G) :
+    Entails c C T ↔
+      Cascade.Support.Excludes Set.univ (fun g m => m ∈ c g) id Cᶜ (↑T : Set G) := by
+  simp [Entails, Cascade.Support.Excludes, Cascade.Support.fam]
+
+/-! ### (2c), (3c) Witnesses -/
+
+section FaultWitness
+
+/-- Three grounds; a world says which are true; the conclusion is "at least two true". -/
+abbrev World3 := Fin 3 → Bool
+
+def c3 (g : Fin 3) : Set World3 := {m | m g = true}
+
+def C3 : Set World3 := {m | (m 0 && m 1) || (m 0 && m 2) || (m 1 && m 2)}
+
+/-- The triple's entailment warrant holds exactly on the sets with at least two grounds. -/
+theorem c3_entails_iff (T : Finset (Fin 3)) : Entails c3 C3 T ↔ 2 ≤ T.card := by
+  revert T
+  unfold Entails c3 C3
+  decide
+
+/-- (2c) Each ground its own producer, `k = 1`: established. -/
+theorem triple_injective_established : Established c3 id C3 1 univ := by
+  rw [established_iff_withdrawals c3 id C3 Function.injective_id]
+  intro W hW
+  rw [c3_entails_iff]
+  revert W
+  decide
+
+/-- The shared-producer assignment: `a` and `b` share unit `0`, `c` has unit `1`. -/
+def u3 : Fin 3 → Fin 2 := ![0, 0, 1]
+
+/-- (2c) `a` and `b` share a producer, `k = 1`: not established. -/
+theorem triple_shared_not_established : ¬ Established c3 u3 C3 1 univ := by
+  rw [established_iff_survives]
+  intro h
+  have := h {0} (by decide)
+  rw [c3_entails_iff] at this
+  revert this
+  decide
+
+/-- Copies: two grounds, each alone entailing the conclusion. -/
+def cc (_ : Fin 2) : Set Bool := {true}
+
+def Cc : Set Bool := {true}
+
+theorem cc_entails_iff (T : Finset (Fin 2)) : Entails cc Cc T ↔ T.Nonempty := by
+  constructor
+  · intro h
+    by_contra hT
+    rw [not_nonempty_iff_eq_empty] at hT
+    subst hT
+    have := h false (by simp)
+    simp [Cc] at this
+  · rintro ⟨g, hg⟩ m hm
+    simpa [cc, Cc] using hm g hg
+
+/-- (2c, 3c) Copies with distinct producers, `k = 1`: established. -/
+theorem copies_distinct_established : Established cc id Cc 1 univ := by
+  rw [established_iff_withdrawals cc id Cc Function.injective_id]
+  intro W hW
+  rw [cc_entails_iff]
+  revert W
+  decide
+
+/-- (2c) Copies with one producer, `k = 1`: not established. -/
+theorem copies_same_not_established : ¬ Established cc (fun _ => ()) Cc 1 univ := by
+  intro h
+  have := h false {()} ⟨by decide, fun g _ hu => absurd (mem_singleton_self _) hu⟩
+  simp [Cc] at this
+
+/-- (3c) Withdrawing `r0` reopens the question. -/
+theorem copies_withdraw_reopens : ¬ Established cc id Cc 1 {1} := by
+  intro h
+  have := h false {1} ⟨by decide, fun g hg hu => by
+    rw [mem_singleton] at hg; subst hg; exact absurd (mem_singleton_self _) hu⟩
+  simp [Cc] at this
+
+/-- (3c) Establishing that `r0`'s producer is faulty leaves the conclusion established:
+the other producer is thereby sound. -/
+theorem copies_fault_keeps : EstablishedGiven cc id Cc 0 1 univ := by
+  rw [establishedGiven_succ_iff, established_iff_survives]
+  intro F hF
+  rw [Finset.card_eq_zero.1 (Nat.le_zero.1 hF), cc_entails_iff]
+  decide
+
+/-- (3c) Summary: withdrawing `r0` and establishing its producer faulty come apart. -/
+theorem withdrawal_vs_fault :
+    Established cc id Cc 1 univ ∧ ¬ Established cc id Cc 1 {1} ∧
+      EstablishedGiven cc id Cc 0 1 univ :=
+  ⟨copies_distinct_established, copies_withdraw_reopens, copies_fault_keeps⟩
+
+end FaultWitness
+
+end CascadeResearch.Additivity
