@@ -18,6 +18,10 @@ Main results:
 * `fiberFerrers_iff_retains_and_compFerrers`, `compFerrers_iff_noSplit`,
   `not_compFerrers_box_splits`, `descent_all_targets_iff_retains_and_noSplit` (Theorem 3b).
 * Examples `E1`, `E2`, `E3`.
+* Theorem 4 (answer field): `fieldStable_iff`, `verdictStable_iff`,
+  `absorbing_iff_equal_readings`, `FieldStable.descentStable`, `fieldStable_all_targets_iff`,
+  separation `E2_separates`.
+* Bridge to B3-A06 `Zigzag`: `Bridge.zigzag_iff_retainsComp`.
 
 Compatibility `∀ x y, R x y → I x = J y` is used only where a component must lie in one
 interface fiber (`fiberFerrers_iff_retains_and_compFerrers` and its corollaries).
@@ -391,6 +395,170 @@ theorem E3_restriction_splits :
 /-- E3 fails stable descent for some Boolean target (consistent with Theorem 2). -/
 theorem E3_not_all_targets : ¬ ∀ q : Fin 3 → Bool, DescentStable E3 (fun _ => ()) q := by
   rw [descent_all_bool_targets_iff]; exact E3_not_ferrers
+
+/-! ## Theorem 4: the answer field at a reading, stable under evidence -/
+
+/-- The answers the inside values admitted at reading `y` give. -/
+def FieldAt (R : X → Y → Prop) (q : X → B) (y : Y) : Set B :=
+  {b | ∃ x, R x y ∧ q x = b}
+
+/-- The answers of realized inside values with interface value `v`. -/
+def IfaceField (R : X → Y → Prop) (I : X → V) (q : X → B) (v : V) : Set B :=
+  {b | ∃ x y', R x y' ∧ I x = v ∧ q x = b}
+
+/-- Under every restriction, the answer field at each surviving reading equals the answer field
+of its interface value. -/
+def FieldStable (R : X → Y → Prop) (I : X → V) (J : Y → V) (q : X → B) : Prop :=
+  ∀ (U : Set X) (W : Set Y) y, (∃ x, Restrict R U W x y) →
+    FieldAt (Restrict R U W) q y = IfaceField (Restrict R U W) I q (J y)
+
+/-- Verdict-only form: whenever a surviving reading settles `q` uniformly, every realized inside
+value with that reading's interface value has the settled answer. -/
+def VerdictStable (R : X → Y → Prop) (I : X → V) (J : Y → V) (q : X → B) : Prop :=
+  ∀ (U : Set X) (W : Set Y) y x, Restrict R U W x y →
+    (∀ x', Restrict R U W x' y → q x' = q x) →
+    ∀ x' y', Restrict R U W x' y' → I x' = J y → q x' = q x
+
+/-- The characterizing condition of Theorem 4: in one interface fiber, an inside value with a
+different answer reads every reading the other one reads. -/
+def Absorbing (R : X → Y → Prop) (I : X → V) (q : X → B) : Prop :=
+  ∀ x x' y y', R x y → R x' y' → I x = I x' → q x ≠ q x' → R x' y
+
+theorem Compatible.restrict {R : X → Y → Prop} {I : X → V} {J : Y → V}
+    (hc : Compatible R I J) (U : Set X) (W : Set Y) : Compatible (Restrict R U W) I J :=
+  fun x y h => hc x y h.1
+
+/-- Under compatibility the inclusion `FieldAt ⊆ IfaceField` always holds. -/
+theorem fieldAt_subset_ifaceField {R : X → Y → Prop} {I : X → V} {J : Y → V}
+    (hc : Compatible R I J) (q : X → B) (y : Y) :
+    FieldAt R q y ⊆ IfaceField R I q (J y) := by
+  rintro b ⟨x, hxy, rfl⟩; exact ⟨x, y, hxy, hc x y hxy, rfl⟩
+
+/-- **Theorem 4.** Field stability under every restriction is the absorbing condition. -/
+theorem fieldStable_iff {R : X → Y → Prop} {I : X → V} {J : Y → V}
+    (hc : Compatible R I J) (q : X → B) : FieldStable R I J q ↔ Absorbing R I q := by
+  constructor
+  · intro h x x' y y' hxy hx'y' hI hq
+    by_contra hn
+    have hfield := h {x, x'} {y, y'} y ⟨x, hxy, by simp, by simp⟩
+    have hmem : q x' ∈ IfaceField (Restrict R {x, x'} {y, y'}) I q (J y) :=
+      ⟨x', y', ⟨hx'y', by simp, by simp⟩, hI.symm.trans (hc x y hxy), rfl⟩
+    rw [← hfield] at hmem
+    obtain ⟨z, ⟨hzy, hz, -⟩, hqz⟩ := hmem
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+    rcases hz with rfl | rfl
+    · exact hq hqz
+    · exact hn hzy
+  · rintro h U W y ⟨x0, hx0y, hx0, hy⟩
+    refine Set.Subset.antisymm (fieldAt_subset_ifaceField (hc.restrict U W) q y) ?_
+    rintro b ⟨x', y', ⟨hx'y', hx', -⟩, hI, rfl⟩
+    by_cases hq : q x0 = q x'
+    · exact ⟨x0, ⟨hx0y, hx0, hy⟩, hq⟩
+    · exact ⟨x', ⟨h x0 x' y y' hx0y hx'y' ((hc x0 y hx0y).trans hI.symm) hq, hx', hy⟩, rfl⟩
+
+/-- **Theorem 4, verdict-only form.** Same characterization. -/
+theorem verdictStable_iff {R : X → Y → Prop} {I : X → V} {J : Y → V}
+    (hc : Compatible R I J) (q : X → B) : VerdictStable R I J q ↔ Absorbing R I q := by
+  constructor
+  · intro h x x' y y' hxy hx'y' hI hq
+    by_contra hn
+    refine hq (h {x, x'} {y, y'} y x ⟨hxy, by simp, by simp⟩ ?_ x' y'
+      ⟨hx'y', by simp, by simp⟩ (hI.symm.trans (hc x y hxy))).symm
+    rintro z ⟨hzy, hz, -⟩
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+    rcases hz with rfl | rfl
+    · rfl
+    · exact absurd hzy hn
+  · rintro h U W y x ⟨hxy, hx, hy⟩ huni x' y' ⟨hx'y', hx', -⟩ hI
+    by_contra hq
+    exact hq (huni x' ⟨h x x' y y' hxy hx'y' ((hc x y hxy).trans hI.symm) (Ne.symm hq), hx', hy⟩)
+
+theorem fieldStable_iff_verdictStable {R : X → Y → Prop} {I : X → V} {J : Y → V}
+    (hc : Compatible R I J) (q : X → B) : FieldStable R I J q ↔ VerdictStable R I J q := by
+  rw [fieldStable_iff hc, verdictStable_iff hc]
+
+/-- **Theorem 4, neighbourhood form.** Realized inside values in one fiber with different
+answers have equal reading sets. -/
+theorem absorbing_iff_equal_readings (R : X → Y → Prop) (I : X → V) (q : X → B) :
+    Absorbing R I q ↔
+      ∀ x x', (∃ y, R x y) → (∃ y, R x' y) → I x = I x' → q x ≠ q x' →
+        {y | R x y} = {y | R x' y} := by
+  constructor
+  · rintro h x x' ⟨y0, hy0⟩ ⟨y1, hy1⟩ hI hq
+    ext y; constructor
+    · intro hy; exact h x x' y y1 hy hy1 hI hq
+    · intro hy; exact h x' x y y0 hy hy0 hI.symm (Ne.symm hq)
+  · intro h x x' y y' hxy hx'y' hI hq
+    have he := h x x' ⟨y, hxy⟩ ⟨y', hx'y'⟩ hI hq
+    have hy : y ∈ {y | R x y} := hxy
+    rw [he] at hy; exact hy
+
+theorem Absorbing.crossing {R : X → Y → Prop} {I : X → V} {q : X → B}
+    (h : Absorbing R I q) : Crossing R I q :=
+  fun x x' y y' hxy hx'y' hI hq => Or.inr (h x x' y y' hxy hx'y' hI hq)
+
+/-- Field stability implies stable descent. -/
+theorem FieldStable.descentStable {R : X → Y → Prop} {I : X → V} {J : Y → V}
+    (hc : Compatible R I J) {q : X → B} (h : FieldStable R I J q) : DescentStable R I q :=
+  (descent_all_restrictions_iff R I q).mpr ((fieldStable_iff hc q).mp h).crossing
+
+/-- Each interface fiber's realized part is a full rectangle. -/
+def FiberRect (R : X → Y → Prop) (I : X → V) : Prop :=
+  ∀ x x' y y', R x y → R x' y' → I x = I x' → R x' y
+
+theorem fiberRect_iff_equal_readings (R : X → Y → Prop) (I : X → V) :
+    FiberRect R I ↔
+      ∀ x x', (∃ y, R x y) → (∃ y, R x' y) → I x = I x' → {y | R x y} = {y | R x' y} := by
+  constructor
+  · rintro h x x' ⟨y0, hy0⟩ ⟨y1, hy1⟩ hI
+    ext y; constructor
+    · intro hy; exact h x x' y y1 hy hy1 hI
+    · intro hy; exact h x' x y y0 hy hy0 hI.symm
+  · intro h x x' y y' hxy hx'y' hI
+    have he := h x x' ⟨y, hxy⟩ ⟨y', hx'y'⟩ hI
+    have hy : y ∈ {y | R x y} := hxy
+    rw [he] at hy; exact hy
+
+/-- **Theorem 4, all targets.** Field stability for every target into a nontrivial type iff each
+interface fiber's realized part is a full rectangle. -/
+theorem fieldStable_all_targets_iff [Nontrivial B] {R : X → Y → Prop} {I : X → V} {J : Y → V}
+    (hc : Compatible R I J) : (∀ q : X → B, FieldStable R I J q) ↔ FiberRect R I := by
+  simp only [fieldStable_iff hc]
+  constructor
+  · intro h x x' y y' hxy hx'y' hI
+    classical
+    by_cases hxx : x = x'
+    · subst hxx; exact hxy
+    obtain ⟨b0, b1, hb⟩ := exists_pair_ne B
+    exact h (fun z => if z = x then b0 else b1) x x' y y' hxy hx'y' hI
+      (by simp [Ne.symm hxx, hb])
+  · intro h q x x' y y' hxy hx'y' hI _
+    exact h x x' y y' hxy hx'y' hI
+
+/-- E2 separation witness: with no restriction (`U = W = univ`), the answer `0` is in the
+interface field but not in the field at reading `1`. -/
+theorem E2_field_gap :
+    (0 : Fin 2) ∈ IfaceField (Restrict E2 Set.univ Set.univ) (fun _ => ()) id () ∧
+      (0 : Fin 2) ∉ FieldAt (Restrict E2 Set.univ Set.univ) id 1 := by
+  refine ⟨⟨0, 0, ⟨by unfold E2; decide, trivial, trivial⟩, rfl, rfl⟩, ?_⟩
+  rintro ⟨z, ⟨hz, -, -⟩, hz0⟩
+  simp only [id] at hz0
+  subst hz0
+  exact absurd hz (by unfold E2; decide)
+
+theorem E2_not_fieldStable :
+    ¬ FieldStable E2 (fun _ => ()) (fun _ => ()) (id : Fin 2 → Fin 2) := by
+  intro h
+  have he := h Set.univ Set.univ 1 ⟨1, by unfold E2; decide, trivial, trivial⟩
+  have := E2_field_gap
+  rw [← he] at this
+  exact this.2 this.1
+
+/-- E2 separates Theorem 1 from Theorem 4: stable descent holds, field stability fails. -/
+theorem E2_separates :
+    DescentStable E2 (fun _ => ()) (id : Fin 2 → Fin 2) ∧
+      ¬ FieldStable E2 (fun _ => ()) (fun _ => ()) (id : Fin 2 → Fin 2) :=
+  ⟨E2_stableDescent _ _, E2_not_fieldStable⟩
 
 /-! ## Bridge to the B3-A06 zigzag condition
 
