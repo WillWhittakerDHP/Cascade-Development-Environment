@@ -28,6 +28,9 @@ git init -q "$T/srv/cascade-research/repo" && echo "# r" > "$T/srv/cascade-resea
 echo '{}' > "$T/srv/cascade-library/records/LIB-1.json"
 python3 -I -c 'import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);c.execute("create table t(x)");c.commit()' "$T/srv/cascade-lessons/state/lessons.db"
 echo s > "$T/srv/cascade/state/gateway/x"
+mkdir -p "$T/srv/cascade-research/atlas/editions"
+printf '%s\n' '{"commit":"old","cards":[{"x":1,"y":2}]}' > "$T/srv/cascade-research/atlas/editions/old.json"
+echo unfinished > "$T/srv/cascade-research/atlas/editions/.building.tmp"
 
 "$T/cascade-backup" run > "$T/run.log" 2>&1
 check "run makes every archive and pushes" "grep -q 'pushed off-server' $T/run.log"
@@ -36,6 +39,12 @@ J=$T/var/lib/cascade-backup/DRILL.json
 check "a fresh, complete backup passes the drill" "[ $rc = 0 ] && python3 -I -c 'import json,sys;r=json.load(open(sys.argv[1]));sys.exit(0 if r[\"ok\"] and set(r[\"checks\"])>={\"recovery\",\"offsite\",\"research\",\"library\",\"lessons\",\"lab\"} else 1)' $J"
 
 R=$T/var/lib/cascade-backup/repo; O=$T/var/lib/cascade-backup/offsite
+f=$(ls -1t "$R"/atlas/*.age | head -1); X=$T/atlas-x; mkdir -p "$X"
+age -d -i "$T/etc/cascade/secrets/backup-age-key" "$f" | zstd -dq | tar -C "$X" -xf -
+check "the atlas seals completed historical editions and SHA-256 hashes, not in-progress writes" \
+  "[ -s $X/SHA256SUMS ] && (cd $X && sha256sum -c --status SHA256SUMS) && cmp $X/editions/old.json $T/srv/cascade-research/atlas/editions/old.json && [ ! -e $X/editions/.building.tmp ]"
+check "the server drill verifies the atlas edition archive" \
+  "python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))[\"checks\"][\"atlas\"];sys.exit(0 if c[\"ok\"] and \"1 immutable editions\" in c[\"detail\"] else 1)' $J"
 offok() { python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))["checks"]["offsite"];sys.exit(0 if c["ok"] == (sys.argv[2] == "1") and sys.argv[3] in c["detail"] else 1)' $J "$1" "$2"; }
 check "the local store is a plain directory; the off-server copy is one parentless commit" \
   "[ ! -d $R/.git ] && [ \$(git -C $T/remote.git rev-list --count main) = 1 ]"
@@ -141,9 +150,9 @@ OWN=$HERE/../../scripts/owner-recovery-check.sh; mkdir -p "$T/gh"
 sleep 1; "$T/cascade-backup" run > /dev/null 2>&1
 git -c safe.directory='*' clone -q --bare --no-local --upload-pack="git -c safe.directory='*' upload-pack" "$M" "$T/gh/Cascade-Research-Memory.git"
 oc() { CASCADE_RECOVERY_GITHUB=$T/gh CASCADE_RECOVERY_BACKUP_REPO=$T/remote.git CASCADE_RECOVERY_REPOS=Cascade-Research-Memory \
-       CASCADE_RECOVERY_REQUIRE="research library lessons lab" bash "$OWN" "$1" "$T/mac" > "$T/own.log" 2>&1; }
+       CASCADE_RECOVERY_REQUIRE="research library lessons lab retired atlas" bash "$OWN" "$1" "$T/mac" > "$T/own.log" 2>&1; }
 oc "$T/owner-key"; rc=$?
-check "the Owner's key decrypts and restores every kind from the off-server copy" "[ $rc = 0 ] && grep -q 'RESULT ok' $T/mac/last-check.txt && grep -q '^research: .*restored repository complete.*on GitHub too' $T/mac/last-check.txt && grep -q '^lessons: .*integrity ok' $T/mac/last-check.txt"
+check "the Owner's key decrypts and restores every kind from the off-server copy" "[ $rc = 0 ] && grep -q 'RESULT ok' $T/mac/last-check.txt && grep -q '^research: .*restored repository complete.*on GitHub too' $T/mac/last-check.txt && grep -q '^lessons: .*integrity ok' $T/mac/last-check.txt && grep -q '^atlas: .*edition files match SHA-256' $T/mac/last-check.txt && grep -q '^retired: .*readable' $T/mac/last-check.txt"
 check "the Owner's copy keeps the archives and mirrors the memory" "[ \$(find $T/mac/archives -name '*.age' | wc -l) -ge 4 ] && [ -d $T/mac/git/Cascade-Research-Memory.git ]"
 oc "$T/owner-key"; rc=$?
 check "a second check copies nothing again" "[ $rc = 0 ] && grep -q '^archives: 0 new' $T/mac/last-check.txt"
@@ -236,9 +245,9 @@ mcmp() { python3 -I -c '
 import json,sys; a=json.load(open(sys.argv[1]))["sections"]; b=json.load(open(sys.argv[2]))["sections"]
 diff=sorted(k for k in a if json.dumps(a[k],sort_keys=True)!=json.dumps(b.get(k),sort_keys=True)); print(" ".join(diff))' "$MF" "$T2/var/lib/cascade-backup/MANIFEST.json"; }
 check "a faithful copy on another host has the same manifest, every section" "[ -z \"\$(mcmp)\" ]"
-echo '{"x":1}' > "$T2/srv/cascade-library/records/LIB-2.json"; echo more >> "$T2/srv/cascade-research/repo/r.md"
+echo '{"x":1}' > "$T2/srv/cascade-library/records/LIB-2.json"; echo more >> "$T2/srv/cascade-research/repo/r.md"; echo changed >> "$T2/srv/cascade-research/atlas/editions/old.json"
 "$T2/cascade-backup" manifest > /dev/null 2>&1
-check "a missing record and an uncommitted change are named by section" "[ \"\$(mcmp)\" = 'library research' ]"
+check "a missing record and an uncommitted change are named by section" "[ \"\$(mcmp)\" = 'atlas library research' ]"
 CASCADE_BACKUP_MANIFEST=1 "$T/cascade-backup" drill > /dev/null 2>&1
 check "the drill carries the manifest's section digests" "python3 -I -c 'import json,sys;m=json.load(open(sys.argv[1]))[\"manifest\"];sys.exit(0 if m[\"digest\"] and \"each\" not in m[\"sections\"][\"workspaces\"] and m[\"sections\"][\"workspaces\"][\"count\"]==3 else 1)' $J"
 
