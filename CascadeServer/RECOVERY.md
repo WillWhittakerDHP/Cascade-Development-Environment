@@ -23,7 +23,7 @@ records arrived intact. What stays true lives here. Current sizes, drill results
 Every archive is age-encrypted to the server's key **and** the Owner's offline recovery key, kept on the server (60 per kind)
 and force-pushed as a snapshot (the newest 4 per kind) to the private backup repository `Cascade-Case-Bank`. The
 server's drill shows that the server's key decrypts and restores every kind, and that the remote holds byte-identical
-archives. Only the Owner can show that *his* key decrypts them (next section).
+archives. Only the Owner can show that their own key decrypts them (next section).
 
 ## The Owner's copy and key drill
 
