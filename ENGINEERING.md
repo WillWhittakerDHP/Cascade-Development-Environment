@@ -27,6 +27,7 @@ This file holds what stays true. It never holds current state; current state is 
 | Thing | Where | Notes |
 | --- | --- | --- |
 | Research server | Contabo VPS, `api.cascadelab.dev` | 6 vCPU, 11 GiB RAM, 8 GiB swap, ~300 GB disk |
+| Recovery, the Owner's copy and key drill, host moves | [CascadeServer/RECOVERY.md](CascadeServer/RECOVERY.md) | live state from `ops_backup_drill` → `ops_status`: checks, storage `inventory`, `manifest` digests |
 | Architecture, services, deploy steps, toolchains | [CascadeServer/OPERATIONS.md](CascadeServer/OPERATIONS.md) | gateway (`cascade-gw`) + bank, research, library, lessons services over Unix sockets; workspace jobs in bwrap + systemd limits |
 | Researcher-facing server guide | [CascadeServer/README.md](CascadeServer/README.md) | |
 | Versions, builds, release transitions | [VERSIONS.json](VERSIONS.json), `scripts/cascade_versions.py` | `ordinary_build` is explicit per release; `cascade.transition` lists a release move's open items until they're done |
