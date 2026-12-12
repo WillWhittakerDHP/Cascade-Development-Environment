@@ -207,6 +207,17 @@ check "a retired workspace's unpublished commit and draft are sealed" "[ -s $X/w
 "$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
 check "the drill reads the retired archive back" "[ $rc = 0 ] && python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))[\"checks\"][\"retired\"];sys.exit(0 if c[\"ok\"] and \"1 bundles\" in c[\"detail\"] else 1)' $J"
 
+# Caps: a retired workspace's big untracked file is listed (size, path), not copied; an archive over the file limit
+# is set aside, named, and the run fails, rather than stopping every kind's off-server push.
+head -c 3000000 /dev/urandom > "$W/.retired/w3-20261201T000000Z/repo/big.olean"
+sleep 1; "$T/cascade-backup" run > "$T/cap.log" 2>&1
+f=$(ls -1t "$R"/retired/*.age | head -1); X=$T/capx; mkdir -p "$X"
+age -d -i "$T/etc/cascade/secrets/backup-age-key" "$f" | zstd -dq | tar -C "$X" -xf -
+check "a retired file over the cap is listed with its size, not copied; the draft still is" "grep -qx '3000000 big.olean' $X/ws-w3-20261201T000000Z.uncopied && ! tar -tf $X/ws-w3-20261201T000000Z-changes.tar | grep -q big.olean && tar -tf $X/ws-w3-20261201T000000Z-changes.tar | grep -qx Draft.lean && grep -q '1 with files listed but not copied' $T/cap.log"
+sleep 1; CASCADE_BACKUP_RETIRED_FILE_MB=5 CASCADE_BACKUP_MAX_FILE_MB=1 "$T/cascade-backup" run > "$T/over.log" 2>&1; rc=$?
+check "a retired archive over the file limit is set aside, named, and the run fails" "[ $rc = 1 ] && ls $R/retired/*.over-limit >/dev/null 2>&1 && grep -q 'retired: archive over 1 MB set aside' $T/over.log && grep -q 'NOT consistent: retired(over 1 MB)' $T/over.log"
+rm -f "$R"/retired/*.over-limit "$W/.retired/w3-20261201T000000Z/repo/big.olean"; sleep 1; "$T/cascade-backup" run > /dev/null 2>&1
+
 # The manifest (#386): fingerprints of every authoritative store. A faithful copy on another "host" matches it
 # section for section; any change to a record shows up in its section.
 MF=$T/var/lib/cascade-backup/MANIFEST.json
