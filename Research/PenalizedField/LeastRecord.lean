@@ -403,6 +403,48 @@ theorem field_eq_bounded_iff_sameRecord {c c' : Q → B → ℕ∞} (K : ℕ)
         bounded_pr b₁ b₂ (m_le_of_bound hc' a) (m_le_of_bound hc' a')⟩) h,
     fun h ρ _ => field_eq_of_sameRecord h ρ⟩
 
+/-! ## Rankings on arbitrary explanation types (the B028 setting) -/
+
+section General
+
+variable {E E' α β : Type*}
+
+/-- The joint `(q, r)` min-marginal of a B028 ranking, as a cost table. -/
+noncomputable def joint (κ : E → ℕ∞) (q : E → α) (r : E → β) : α → β → ℕ∞ :=
+  fun a b => B028.Discrimination.projCost κ (fun e => (q e, r e)) (a, b)
+
+/-- **Bridge.** The B028 revised field `field (κ + ρ ∘ r) q` is the penalized field of the
+joint min-marginal table. -/
+theorem B028_field_add_eq (κ : E → ℕ∞) (q : E → α) (r : E → β) (ρ : β → ℕ∞) :
+    B028.Discrimination.field (κ + ρ ∘ r) q = field (joint κ q r) ρ := by
+  rw [field_eq_B028]
+  apply B028.Discrimination.field_eq_of_projCost_eq
+  funext a
+  rw [B028.Discrimination.projCost_add_comp, B028.Discrimination.projCost_add_comp]
+  congr 1
+  funext b
+  congr 1
+  symm
+  apply B028.Discrimination.projCost_eq_of
+  · exact ⟨(a, b), rfl, rfl⟩
+  · rintro ⟨a', b'⟩ h
+    simp only [Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact le_rfl
+
+/-- **Exactness for B028 rankings.** Two rankings, on any explanation types, give the same
+revised `q`-field under every penalty on `r` iff their joint min-marginal tables have the same
+least record. -/
+theorem B028_field_add_eq_iff (κ : E → ℕ∞) (q : E → α) (r : E → β)
+    (κ' : E' → ℕ∞) (q' : E' → α) (r' : E' → β) :
+    (∀ ρ : β → ℕ∞, B028.Discrimination.field (κ + ρ ∘ r) q =
+        B028.Discrimination.field (κ' + ρ ∘ r') q') ↔
+      SameRecord (joint κ q r) (joint κ' q' r') := by
+  simp only [B028_field_add_eq]
+  exact field_eq_iff_sameRecord _ _
+
+end General
+
 /-! ## Separating example: the penalty bound must reach the cost spread -/
 
 /-- At `r = true` both answers cost `0`; at `r = false` only the answer `true` is feasible, at
