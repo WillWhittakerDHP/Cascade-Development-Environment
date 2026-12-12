@@ -24,7 +24,8 @@
 #   cascade-backup inventory measured storage of every data root, classified by how each part comes back (sealed,
 #                            GitHub, rebuilt by deploy, or NOT covered); /var/lib/cascade-backup/INVENTORY.json. The
 #                            drill runs it and puts it in DRILL.json (CASCADE_BACKUP_INVENTORY=0 skips it).
-#   cascade-backup manifest  read-only fingerprints of every authoritative store (bank files, research refs, library,
+#   cascade-backup manifest  read-only fingerprints of every authoritative store (bank files, research refs, atlas,
+#                            library,
 #                            lessons by content, gateway state, each workspace's refs and uncommitted sources,
 #                            /etc/cascade); MANIFEST.json. Equal at a quiet point on two hosts = the same records. The
 #                            drill embeds its section digests (CASCADE_BACKUP_MANIFEST=0 skips it).
@@ -210,6 +211,22 @@ run() {
     seal "$t/research" research >/dev/null
     log "research memory $(cut -c1-12 "$t/research/HEAD") ($(wc -l < "$t/research/refs") refs)"
   fi
+  # The atlas's edition files are immutable once os.replace publishes them. Preserve the completed JSON editions,
+  # never in-progress .tmp files: their layout chain and permalinks cannot be regenerated exactly from card history.
+  # Its own archive kind avoids growing the research bundle near GitHub's per-file limit.
+  if [ -d "$MEM/atlas/editions" ]; then
+    install -d "$t/atlas/editions"
+    find "$MEM/atlas/editions" -maxdepth 1 -type f -name '*.json' -exec cp -p -- {} "$t/atlas/editions/" \;
+    (cd "$t/atlas"; find editions -maxdepth 1 -type f -name '*.json' -print0 | sort -z |
+       xargs -0 -r sha256sum > SHA256SUMS)
+    f=$(seal "$t/atlas" atlas)
+    log "atlas: $(wc -l < "$t/atlas/SHA256SUMS") completed editions sealed"
+    if [ "$(stat -c %s "$f")" -gt $((MAXMB * 1024 * 1024)) ]; then
+      mv "$f" "$f.over-limit"
+      log "atlas: archive over file limit set aside; cannot push this edition set off-server"
+      failed="$failed atlas(over-limit)"
+    fi
+  fi
   # CascadeLibrary: the registry is authoritative here until exported, and restricted texts must never reach a
   # public repository; both are sealed like everything else.
   if [ -d /srv/cascade-library/records ]; then
@@ -263,7 +280,7 @@ cover = {  # data roots: child -> coverage, as `run` takes them
   BANK: {"wd": "sealed (bank export)", "requests": "sealed", "packets": "sealed", "inputs": "sealed"},
   MEM: {"repo": "sealed (bundle) + github (pushed commits)", "requests": "sealed", "secrets": "sealed",
         "push-state.json": "sealed", "transcripts": "sealed",
-        "atlas": "NOT sealed: editions chain their layouts and permalinks promise them unchanged (#386 follow-up)"},
+        "atlas": "sealed (atlas archive: immutable, checksum-verified editions)"},
   "/srv/cascade-library": {"inbox": "NOT sealed (inbox)", "*": "sealed"},
   "/srv/cascade-lessons": {"state": "sealed (lessons.db only)", "builds": "rebuild (step 67)", "site": "rebuild (step 67)"},
   f"{ROOT}/state": {"gateway": "sealed, except gateway/git (unpublished commits only, as bundles)", "usage": "sealed",
@@ -380,6 +397,8 @@ if os.path.isdir(f"{MEM}/repo/.git"):
                      "refs": len(refs.splitlines()), "clean": dirty == "",
                      "records": len(git(gd, "ls-tree", "-r", "--name-only", "HEAD", "research/records").split()),
                      **{d: tree(f"{MEM}/{d}") for d in ("requests", "transcripts") if os.path.isdir(f"{MEM}/{d}")}}
+# Atlas: immutable editions and their exact historical layouts. Compare at the quiet point.
+S["atlas"] = tree(f"{MEM}/atlas/editions")
 # Library: registry and restricted texts.
 S["library"] = {d: tree(f"/srv/cascade-library/{d}") for d in ("records", "restricted", "requests") if os.path.isdir(f"/srv/cascade-library/{d}")}
 # Lessons: the readers' store, by content (a file hash would differ across a consistent copy).
@@ -481,6 +500,18 @@ drill() {
       else note research FAIL "$(basename "$f"): the bundle does not restore into a complete repository"; fi
     else note research FAIL "no archive, or it does not decrypt"; fi
   else note research ok "no research memory on this host"; fi
+
+  # Atlas: restore the exact completed edition files and verify every file against the sealed manifest.
+  # New editions made since the backup do not invalidate the archived historical layout.
+  if [ -d "$MEM/atlas/editions" ] || [ -n "$(latest atlas)" ]; then
+    if f=$(open_ atlas); then
+      if [ -s "$D/atlas/SHA256SUMS" ] &&
+         (cd "$D/atlas" && sha256sum -c --status SHA256SUMS); then
+        n=$(wc -l < "$D/atlas/SHA256SUMS")
+        done_ atlas "$f" "$n immutable editions restored and SHA-256 verified"
+      else note atlas FAIL "$(basename "$f"): edition hashes or manifest invalid"; fi
+    else note atlas FAIL "no archive, or it does not decrypt"; fi
+  else note atlas ok "no atlas editions on this host"; fi
 
   # Library: the registry and restricted texts unpack, with records inside.
   if [ -d /srv/cascade-library/records ]; then
