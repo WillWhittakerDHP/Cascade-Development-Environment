@@ -635,4 +635,208 @@ theorem shared_identification_additive :
 
 end KindsWitness
 
+/-! ## Part 5: inconsistency as evidence of fault, soundness, unit transversals -/
+
+section UnitEvidence
+
+variable {G M U : Type*} [DecidableEq U]
+variable (c : G → Set M) (u : G → U) (C : Set M)
+
+/-- The present grounds of unit `v` are jointly inconsistent. -/
+def UnitInconsistent (v : U) (T : Finset G) : Prop :=
+  ∀ m, ¬ ∀ g ∈ T, u g = v → m ∈ c g
+
+/-- The present grounds of units `v` and `w` are jointly inconsistent. -/
+def PairInconsistent (v w : U) (T : Finset G) : Prop :=
+  ∀ m, ¬ ∀ g ∈ T, (u g = v ∨ u g = w) → m ∈ c g
+
+/-- `C` is established given that unit `v` is sound: states with `v ∉ F` only. -/
+def EstablishedSound (v : U) (k : ℕ) (T : Finset G) : Prop :=
+  ∀ m F, v ∉ F → Admitted c u k T m F → m ∈ C
+
+/-- (5a) A unit whose present grounds are inconsistent is faulty in every admitted state. -/
+theorem mem_of_unitInconsistent {v : U} {k : ℕ} {T : Finset G} {m : M} {F : Finset U}
+    (hv : UnitInconsistent c u v T) (hA : Admitted c u k T m F) : v ∈ F := by
+  by_contra hvF
+  exact hv m fun g hg hgv => hA.2 g hg (by rw [hgv]; exact hvF)
+
+/-- (5a) Hence establishment equals establishment given `v` faulty. -/
+theorem established_iff_given_of_unitInconsistent {v : U} {k : ℕ} {T : Finset G}
+    (hv : UnitInconsistent c u v T) :
+    Established c u C k T ↔ EstablishedGiven c u C v k T :=
+  ⟨establishedGiven_of_established c u C,
+    fun h m F hA => h m F (mem_of_unitInconsistent c u hv hA) hA⟩
+
+/-- (5a) For `k ≥ 1`: an internally inconsistent unit is withdrawn and costs one unit of
+the bound. -/
+theorem established_iff_withdraw_of_unitInconsistent {v : U} {k : ℕ} {T : Finset G}
+    (hv : UnitInconsistent c u v T) (hk : 1 ≤ k) :
+    Established c u C k T ↔ Established c u C (k - 1) (T.filter (fun g => u g ≠ v)) :=
+  (established_iff_given_of_unitInconsistent c u C hv).trans
+    (establishedGiven_iff c u C v hk T)
+
+/-- (5a) With bound `0`, an internally inconsistent unit leaves no admitted state. -/
+theorem not_admitted_zero_of_unitInconsistent {v : U} {T : Finset G}
+    (hv : UnitInconsistent c u v T) (m : M) (F : Finset U) : ¬ Admitted c u 0 T m F := by
+  intro hA
+  have h1 := card_pos.2 ⟨v, mem_of_unitInconsistent c u hv hA⟩
+  have h2 := hA.1
+  omega
+
+/-- (5a) ... so at bound `0` every conclusion is (vacuously) established. -/
+theorem established_zero_of_unitInconsistent {v : U} {T : Finset G}
+    (hv : UnitInconsistent c u v T) : Established c u C 0 T :=
+  fun m F hA => absurd hA (not_admitted_zero_of_unitInconsistent c u hv m F)
+
+/-- (5b) Joint inconsistency of two units: every admitted state counts one of them faulty. -/
+theorem mem_or_mem_of_pairInconsistent {v w : U} {k : ℕ} {T : Finset G} {m : M}
+    {F : Finset U} (h : PairInconsistent c u v w T) (hA : Admitted c u k T m F) :
+    v ∈ F ∨ w ∈ F := by
+  by_contra hc
+  rw [not_or] at hc
+  refine h m fun g hg hgvw => hA.2 g hg ?_
+  rcases hgvw with e | e
+  · rw [e]; exact hc.1
+  · rw [e]; exact hc.2
+
+/-- (5b) Joint inconsistency licenses reasoning by cases: established iff established
+given `v` faulty and established given `w` faulty. -/
+theorem established_iff_both_given {v w : U} {k : ℕ} {T : Finset G}
+    (h : PairInconsistent c u v w T) :
+    Established c u C k T ↔ EstablishedGiven c u C v k T ∧ EstablishedGiven c u C w k T :=
+  ⟨fun h' => ⟨establishedGiven_of_established c u C h', establishedGiven_of_established c u C h'⟩,
+    fun ⟨h1, h2⟩ m F hA => (mem_or_mem_of_pairInconsistent c u h hA).elim
+      (fun hv => h1 m F hv hA) (fun hw => h2 m F hw hA)⟩
+
+/-- (5b) "At least one of two is faulty": established at bound `k + 1` iff established at
+bound `k` after withdrawing `v`'s grounds AND after withdrawing `w`'s grounds. -/
+theorem established_succ_iff_of_pairInconsistent {v w : U} {k : ℕ} {T : Finset G}
+    (h : PairInconsistent c u v w T) :
+    Established c u C (k + 1) T ↔
+      Established c u C k (T.filter (fun g => u g ≠ v)) ∧
+        Established c u C k (T.filter (fun g => u g ≠ w)) := by
+  rw [established_iff_both_given c u C h, establishedGiven_succ_iff, establishedGiven_succ_iff]
+
+/-- (5c) Establishing `v` sound: survival of every withdrawal of at most `k` units other
+than `v`. -/
+theorem establishedSound_iff (v : U) (k : ℕ) (T : Finset G) :
+    EstablishedSound c u C v k T ↔
+      ∀ F : Finset U, F.card ≤ k → v ∉ F → Entails c C (T.filter (fun g => u g ∉ F)) := by
+  constructor
+  · intro h F hF hv m hm
+    exact h m F hv ⟨hF, fun g hg hu => hm g (mem_filter.2 ⟨hg, hu⟩)⟩
+  · rintro h m F hv ⟨hF, hm⟩
+    exact h F hF hv m fun g hg => hm g (mem_filter.1 hg).1 (mem_filter.1 hg).2
+
+/-- (5c) Same, as: `v`'s grounds are hard constraints, the bound `k` acts on the rest. -/
+theorem establishedSound_iff_erase (v : U) (k : ℕ) (T : Finset G) :
+    EstablishedSound c u C v k T ↔
+      ∀ F : Finset U, F.card ≤ k → Entails c C (T.filter (fun g => u g ∉ F.erase v)) := by
+  rw [establishedSound_iff]
+  constructor
+  · intro h F hF
+    exact h (F.erase v) ((card_erase_le).trans hF) (fun h' => (mem_erase.1 h').1 rfl)
+  · intro h F hF hv
+    have := h F hF
+    rwa [Finset.erase_eq_self.2 hv] at this
+
+/-- (5c) Established iff established in both cases: `v` sound and `v` faulty. -/
+theorem established_iff_sound_and_given (v : U) (k : ℕ) (T : Finset G) :
+    Established c u C k T ↔ EstablishedSound c u C v k T ∧ EstablishedGiven c u C v k T := by
+  constructor
+  · intro h
+    exact ⟨fun m F _ hA => h m F hA, fun m F _ hA => h m F hA⟩
+  · rintro ⟨h1, h2⟩ m F hA
+    by_cases hv : v ∈ F
+    · exact h2 m F hv hA
+    · exact h1 m F hv hA
+
+/-- (5c) Combined with (3b). -/
+theorem established_succ_iff_sound_and_withdraw (v : U) (k : ℕ) (T : Finset G) :
+    Established c u C (k + 1) T ↔
+      EstablishedSound c u C v (k + 1) T ∧ Established c u C k (T.filter (fun g => u g ≠ v)) := by
+  rw [established_iff_sound_and_given c u C v, establishedGiven_succ_iff]
+
+/-- (5d) Unit-transversal form: established iff every set of units meeting (through `u`)
+every entailing subset of `T` has more than `k` units. -/
+theorem established_iff_transversal (k : ℕ) (T : Finset G) :
+    Established c u C k T ↔
+      ∀ F : Finset U, (∀ S ⊆ T, Entails c C S → ∃ g ∈ S, u g ∈ F) → k < F.card := by
+  rw [established_iff_survives]
+  constructor
+  · intro h F hF
+    by_contra hk
+    obtain ⟨g, hg, hgF⟩ := hF _ (filter_subset _ _) (h F (not_lt.1 hk))
+    exact (mem_filter.1 hg).2 hgF
+  · intro h F hFk
+    by_contra hE
+    have hlt : k < F.card := h F fun S hS hSE => by
+      by_contra hno
+      apply hE
+      exact entails_mono c C
+        (fun g hg => mem_filter.2 ⟨hS hg, fun hgF => hno ⟨g, hg, hgF⟩⟩) hSE
+    omega
+
+end UnitEvidence
+
+/-! ### (5b), (5c) Witnesses -/
+
+section UnitEvidenceWitness
+
+/-- Worlds `(P, Q)`. Ground 0 says `P`, ground 1 says `¬P`, ground 2 says `Q`; each its own
+unit. -/
+def cX (g : Fin 3) : Set (Bool × Bool) :=
+  {m | if g = 0 then m.1 = true else if g = 1 then m.1 = false else m.2 = true}
+
+/-- Conclusion `Q`. -/
+def CX : Set (Bool × Bool) := {m | m.2 = true}
+
+theorem cX_entails_iff (T : Finset (Fin 3)) :
+    Entails cX CX T ↔ 2 ∈ T ∨ (0 ∈ T ∧ 1 ∈ T) := by
+  revert T
+  unfold Entails cX CX
+  decide
+
+theorem cX_pairInconsistent : PairInconsistent cX id 0 1 univ := by
+  intro m h
+  have h0 := h 0 (mem_univ _) (Or.inl rfl)
+  have h1 := h 1 (mem_univ _) (Or.inr rfl)
+  simp [cX] at h0 h1
+  simp [h0] at h1
+
+/-- (5b) The conflict between units 0 and 1 spends one unit of the bound, so with `k = 1`
+unit 2 is sound and `Q` is established; but neither conflicting unit may be withdrawn
+on its own: withdrawing either one's grounds at the same bound loses `Q`. -/
+theorem conflict_witness :
+    Established cX id CX 1 univ ∧
+      ¬ Established cX id CX 1 (univ.filter (fun g => id g ≠ 0)) ∧
+      ¬ Established cX id CX 1 (univ.filter (fun g => id g ≠ 1)) := by
+  refine ⟨(established_succ_iff_of_pairInconsistent cX id CX (k := 0) cX_pairInconsistent).2
+    ⟨(established_zero_iff cX id CX _).2 ?_, (established_zero_iff cX id CX _).2 ?_⟩, ?_, ?_⟩
+  · rw [cX_entails_iff]; decide
+  · rw [cX_entails_iff]; decide
+  · rw [established_iff_survives]
+    intro h
+    have := h {2} (by decide)
+    rw [cX_entails_iff] at this
+    revert this
+    decide
+  · rw [established_iff_survives]
+    intro h
+    have := h {2} (by decide)
+    rw [cX_entails_iff] at this
+    revert this
+    decide
+
+/-- (5c) One report, `k = 1`: not established, but established once its producer is
+established sound. -/
+theorem one_report_sound :
+    ¬ Established cc id Cc 1 {1} ∧ EstablishedSound cc id Cc 1 1 {1} := by
+  refine ⟨copies_withdraw_reopens, ?_⟩
+  rintro m F hv ⟨-, hm⟩
+  have := hm 1 (mem_singleton_self _) hv
+  simpa [cc, Cc] using this
+
+end UnitEvidenceWitness
+
 end CascadeResearch.Additivity
