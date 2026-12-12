@@ -153,4 +153,40 @@ theorem reference_reveals (z : Bool) (d d' : Fin 3 → Bool)
     (h : triple z d = triple z d') : d = d' := by
   funext k; have := congrFun h k; simp [triple] at this; exact this
 
+/-- Two (subject, change-vector) pairs give the same triple iff they are equal or mirror images. -/
+theorem triple_eq_iff (x x' : Bool) (d d' : Fin 3 → Bool) :
+    triple x d = triple x' d' ↔ (x = x' ∧ d = d') ∨ (x' = !x ∧ d' = fun k => !d k) := by
+  constructor
+  · intro h
+    cases x <;> cases x'
+    · left; refine ⟨rfl, ?_⟩; funext k; have := congrFun h k; simpa [triple] using this
+    · right; refine ⟨rfl, ?_⟩; funext k; have := congrFun h k; simp [triple] at this; simp [this]
+    · right; refine ⟨rfl, ?_⟩; funext k; have := congrFun h k; simp [triple] at this; simp [this]
+    · left; refine ⟨rfl, ?_⟩; funext k; have := congrFun h k; simpa [triple] using this
+  · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · rfl
+    · exact (flip_preserves x d).symm
+
+/-- An account (a set of admitted change vectors) settles the subject from the corrected triple iff
+it never admits both a change vector and its complement (coset-leader decoding for the repetition
+code). -/
+theorem account_settles_iff (D : Set (Fin 3 → Bool)) :
+    (∀ x x' d d', d ∈ D → d' ∈ D → triple x d = triple x' d' → x = x') ↔
+      ∀ d ∈ D, (fun k => !d k) ∉ D := by
+  constructor
+  · intro h d hd hd'
+    have := h false true d (fun k => !d k) hd hd' (by
+      rw [triple_eq_iff]; right; exact ⟨rfl, rfl⟩)
+    exact absurd this (by decide)
+  · intro h x x' d d' hd hd' e
+    rcases (triple_eq_iff x x' d d').1 e with ⟨hx, _⟩ | ⟨_, rfl⟩
+    · exact hx
+    · exact absurd hd' (h d hd)
+
+/-- Mirror accounts give mirror answers: if `D'` is the complement-image of `D`, every history under
+`D` has a history under `D'` with the same triple and the opposite subject. -/
+theorem mirror_account (D : Set (Fin 3 → Bool)) (x : Bool) (d : Fin 3 → Bool) (hd : d ∈ D) :
+    (fun k => !d k) ∈ (fun e => fun k => !e k) '' D ∧ triple (!x) (fun k => !d k) = triple x d :=
+  ⟨⟨d, hd, rfl⟩, flip_preserves x d⟩
+
 end B042.Mirror

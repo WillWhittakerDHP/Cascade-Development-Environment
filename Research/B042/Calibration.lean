@@ -53,6 +53,17 @@ theorem trivial_sufficient_iff :
   · rintro ⟨σ, h⟩; exact ⟨σ (), fun m => h m () trivial⟩
   · rintro ⟨π, h⟩; exact ⟨fun _ => π, fun m _ _ => h m⟩
 
+/-- Converse (possibilistic Blackwell): `R` refines `R'` iff `R` is sufficient for every decision
+problem for which `R'` is. So refinement is not a convenience: it is exactly "never worse for
+worst-case use". -/
+theorem refines_iff_forall_sufficient.{u} {O : Type*} {O' : Type u} (R : M → O → Prop)
+    (R' : M → O' → Prop) :
+    Refines R R' ↔ ∀ (S' : Type u) (w : S' → M → Prop), Sufficient w R' → Sufficient w R := by
+  constructor
+  · intro h S' w h'; exact sufficient_of_refines w h h'
+  · intro h
+    exact h O' (fun o' m => R' m o') ⟨id, fun _ _ hmo => hmo⟩
+
 end General
 
 /-! ## Three modes, one reading -/
