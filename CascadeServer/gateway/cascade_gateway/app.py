@@ -1745,9 +1745,23 @@ async def return_mark(commission: str, return_ids: list[str], by_commission: str
 async def commission_stop(commission: str, reason: str, request_id: str | None = None) -> dict:
     """Stop a commission (e.g. its lead's context was compacted): afterwards only specialists' returns (and, outside
     Phase A and B, the handoff; in Phase A and B, the lead's openings return) and one preserving archivist are accepted for it; running specialists file their
-    returns, and a continuing commission takes it up. Closing a commission is the Owner's, on the server."""
+    returns, and a continuing commission takes it up. Closing a commission is the Owner's (commission_close, from
+    the Owner's own connection, or cascade-admin on the server)."""
     return await R.call(me(), "/commission/state", {"commission": commission, "state": "stopped", "reason": reason,
                                                      "request_id": request_id}, write=True)
+
+
+@mcp.tool()
+async def commission_close(commission: str, reason: str, reopen: bool = False, request_id: str | None = None) -> dict:
+    """OWNER TOOL. Close a commission: afterwards nothing more can be written under it, by anyone. reopen=true
+    reopens a closed (or stopped) one. Refused except from the Owner's own connection (issued with --owner) or an
+    admin token; the research service checks the same. reason: why, kept on the record."""
+    p = me()
+    if not p.is_owner:
+        raise C.Forbidden("commission_close: only the Owner's own connection (issued with --owner) closes or reopens "
+                          "a commission; a lead stops one with commission_stop")
+    return await R.call(p, "/commission/state", {"commission": commission, "state": "open" if reopen else "closed",
+                                                 "reason": reason, "request_id": request_id}, write=True)
 
 
 async def commission_transcript(commission: str, session_id: str, transcript: str | None = None,
@@ -1862,7 +1876,7 @@ REST = {
     "commission_open": (commission_open, True), "commission_status": (commission_status, True),
     "participant_issue": (participant_issue, True), "handoff_post": (handoff_post, True),
     "return_file": (return_file, True), "return_mark": (return_mark, True), "commission_stop": (commission_stop, True),
-    "commission_transcript": (commission_transcript, True),
+    "commission_close": (commission_close, True), "commission_transcript": (commission_transcript, True),
     "research_relate": (research_relate, True), "research_maintain": (research_maintain, True),
     "research_rekey": (research_rekey, True),
     "research_record_batch": (research_record_batch, True), "research_settle": (research_settle, True), "research_review": (research_review, True),

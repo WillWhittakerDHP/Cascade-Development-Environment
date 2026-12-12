@@ -3705,6 +3705,8 @@ def commission_state(b):
             raise Bad("only the recovery lead or owner changes the investigation state")
         if c["state"] == "closed" and to != "closed" and not b.get("owner"):
             raise Bad("a closed commission is reopened only by the Owner")
+        if to == "closed" and not b.get("owner"):
+            raise Bad("a commission is closed only by the Owner")
         c.update(state=to, **{f"{to}_reason": reason, f"{to}_at": now(), f"{to}_by": who})
         _csave(c)
         return {"commission": cid, "state": to, **_ccommit(cid, to, reason[:80], who)}

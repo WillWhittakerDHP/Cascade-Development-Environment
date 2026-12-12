@@ -14,7 +14,7 @@
 #   cascade-admin release key                the gateway's key for pushing release workspaces' candidate/* and port/*
 #                                            branches to Cascade (made once; prints the public half for a deploy key)
 #   cascade-admin commission close|reopen|stop ID "REASON"   the Owner's commission state change (closing is the
-#                                            Owner's, on the server: no MCP tool closes a commission)
+#                                            Owner's: here, or commission_close from the Owner's own --owner connection)
 #   cascade-admin lab-protected-receipt      the protected-bank receipt (Owner ruling, CE-02): bank-portable and bank-roles
 #                                            run as cascade-bank against the server's companion; prints the receipt JSON
 #   cascade-admin jobs                       running sandboxed jobs
