@@ -50,6 +50,36 @@ theorem pump_breached_failure_with_org_failure :
   refine ⟨by simp [pumpΓ], by simp [pumpW4, final4], ?_, pump_guarantee_fails⟩
   ext i; cases i <;> simp [pumpDuty]
 
+/-! ## A. Naming the linkage "settings agree" as a third constituent, keeping the inlet and
+outlet duties, makes the joint compliant set empty: the guarantee then holds vacuously for every
+success set, and every admitted history carries a breach. -/
+
+inductive Station3 | inlet | outlet | link
+
+def pumpDuty3 : Station3 → Set (ℤ × ℤ)
+  | .inlet => {h | h.1 = 11}
+  | .outlet => {h | h.2 = 9}
+  | .link => {h | h.1 = h.2}
+
+theorem pumpDuty3_infeasible : pumpΓ ∩ (⋂ i, pumpDuty3 i) = ∅ := by
+  apply Set.eq_empty_of_forall_notMem
+  rintro h ⟨-, hP⟩
+  have h1 : h.1 = 11 := mem_iInter.1 hP .inlet
+  have h2 : h.2 = 9 := mem_iInter.1 hP .outlet
+  have h3 : h.1 = h.2 := mem_iInter.1 hP .link
+  omega
+
+theorem pumpDuty3_vacuous_guarantee (W : Set (ℤ × ℤ)) :
+    pumpΓ ∩ (⋂ i, pumpDuty3 i) ⊆ W := by
+  rw [pumpDuty3_infeasible]; exact empty_subset W
+
+theorem pumpDuty3_every_history_breached :
+    ∀ h ∈ pumpΓ, breaches pumpDuty3 h ≠ ∅ := by
+  intro h hΓ hF
+  have hm : h ∈ pumpΓ ∩ (⋂ i, pumpDuty3 i) := ⟨hΓ, breaches_eq_empty_iff.1 hF⟩
+  rw [pumpDuty3_infeasible] at hm
+  exact hm
+
 /-! ## C. Exactness: a sound catalogue certificate for `R` exists iff `hull R ⊆ S`. -/
 
 theorem catalogue_certifiable_iff {α β : Type*} (S R : Set (α × β)) :
