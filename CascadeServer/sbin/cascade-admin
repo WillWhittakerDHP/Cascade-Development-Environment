@@ -43,7 +43,11 @@ case "${1:-health}" in
     # Resource limits as they are in force (CE-21): the research slice's systemd properties, the per-job settings
     # cascade-job reads from server.env (only these named keys are printed), swap, and the gateway's admission slots
     # and any admission hold (state/gateway/jobs-active.json). Unset server.env keys show the built-in default.
-    echo "limits: research slice $(systemctl show cascade-research.slice -p MemoryMax -p MemoryHigh -p MemorySwapMax -p CPUWeight 2>/dev/null | tr '\n' ' ')"
+    echo "limits: research slice $(systemctl show cascade-research.slice -p MemoryMax -p MemoryHigh -p MemorySwapMax -p CPUWeight -p MemoryCurrent -p MemoryPeak 2>/dev/null | tr '\n' ' ')"
+    # Pressure the slice has met since it was created (memory.events: high = throttled, max = at the cap, oom_kill = a
+    # job killed): the evidence for or against changing CASCADE_RESEARCH_MEM, read before any change (CE-21 D3).
+    cg=$(systemctl show cascade-research.slice -p ControlGroup --value 2>/dev/null)
+    [ -n "$cg" ] && [ -r "/sys/fs/cgroup$cg/memory.events" ] && echo "limits: research slice events $(tr '\n' ' ' < "/sys/fs/cgroup$cg/memory.events")since $(systemctl show cascade-research.slice -p ActiveEnterTimestamp --value 2>/dev/null)"
     python3 -I - /etc/cascade/server.env /srv/cascade/state/gateway/jobs-active.json <<'PY' 2>/dev/null || echo "limits: unreadable"
 import json, re, sys
 keys = {"CASCADE_RESEARCH_MEM": "8G", "CASCADE_JOB_MEM": "6G", "CASCADE_RELEASE_JOB_MEM": "8G", "CASCADE_JOB_CPU": "400%",
