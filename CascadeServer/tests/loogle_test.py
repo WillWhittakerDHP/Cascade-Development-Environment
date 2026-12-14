@@ -43,6 +43,7 @@ check(cfg["pattern_search"] is False and cfg["index_build_for"] is None and cfg[
       "the committed config ships disabled and held, pinned to the tested commit")
 I.C.REPO_SNAPSHOT = snap
 I.LOOGLE_DIR = T / "root/shared/loogle"
+I.LOOGLE_SHELVES = T / "root/shared/mathlib"      # isolated fixtures: never the server's shelves or index
 
 
 def write_cfg(**kw):
@@ -72,7 +73,20 @@ FAKE.write_text(textwrap.dedent(f"""\
 FAKE.chmod(0o755)
 
 
-def stage(binary=True, probe_ok=True, commit=COMMIT, toolchain=SEL, index=True, index_key=KEY):
+DEP = "13265426189213958446"
+
+
+def stage(binary=True, probe_ok=True, commit=COMMIT, toolchain=SEL, index=True, index_key=KEY, index_file=True,
+          dep_hash=DEP, trace_hash=DEP):
+    """A scratch Loogle tree: staged binary, index record and file, and the shelf's Mathlib trace. dep_hash is what
+    the index record says it was built for (None: the record has no hash); trace_hash what the shelf's trace says
+    now (None: no trace)."""
+    trace = I.LOOGLE_SHELVES / KEY / "packages/mathlib/.lake/build/lib/lean/Mathlib.trace"
+    if trace_hash is None:
+        trace.unlink(missing_ok=True)
+    else:
+        trace.parent.mkdir(parents=True, exist_ok=True)
+        trace.write_text(json.dumps({"depHash": trace_hash, "log": []}))
     d = I.LOOGLE_DIR
     (d / "index").mkdir(parents=True, exist_ok=True)
     cur = d / "current.json"
@@ -83,8 +97,16 @@ def stage(binary=True, probe_ok=True, commit=COMMIT, toolchain=SEL, index=True, 
     meta = d / "index" / IKEY / "index.json"
     if index:
         meta.parent.mkdir(parents=True, exist_ok=True)
-        meta.write_text(json.dumps({"key": index_key, "loogle_commit": commit, "mathlib_rev": REV, "built_at": "x",
-                                    "build_secs": 1, "memory_peak": "1G", "bytes": 1}))
+        rec = {"key": index_key, "loogle_commit": commit, "mathlib_rev": REV, "built_at": "x",
+               "build_secs": 1, "memory_peak": "1G", "bytes": 1}
+        if dep_hash is not None:
+            rec["mathlib_dep_hash"] = dep_hash
+        meta.write_text(json.dumps(rec))
+        f = meta.parent / "Mathlib.loogle-index"
+        if index_file:
+            f.write_bytes(b"x")
+        else:
+            f.unlink(missing_ok=True)
     elif meta.exists():
         meta.unlink()
 
@@ -99,8 +121,10 @@ check(st()["state"] == "unavailable" and "not configured" in st()["reason"], "no
 write_cfg()
 stage()
 s = st()
-check(s["state"] == "unavailable" and "disabled" in s["reason"] and "query instead" in s["reason"],
-      "disabled by config (the shipped default): unavailable, says name lookup still works")
+check(s["state"] == "unavailable" and "disabled" in s["reason"] and "by configuration" in s["reason"]
+      and "query instead" in s["reason"] and "memory" not in s["reason"],
+      "disabled by config (the shipped default): unavailable, says why without a stale capacity claim, and that name "
+      "lookup still works")
 check(s["covers_cascade"] is False and s["covers_workspaces"] is False and "Mathlib" in s["corpus"]
       and s["loogle"]["commit"] == COMMIT, "unavailable answers still carry corpus and version labels")
 write_cfg(pattern_search=True)
@@ -116,8 +140,23 @@ stage(index=False)
 check(st()["state"] == "unavailable" and "no Mathlib index" in st()["reason"], "no index: unavailable")
 stage(index_key="lean4.36.0--" + "1" * 40)
 check(st()["state"] == "unavailable" and "pins" in st()["reason"], "index for other pins: unavailable")
+stage(index_file=False)
+check(st()["state"] == "unavailable" and "index file is missing" in st()["reason"],
+      "index record without its index file: unavailable, rebuild")
+stage(trace_hash="999")
+s = st()
+check(s["state"] == "unavailable" and "stale" in s["reason"] and DEP in s["reason"] and "999" in s["reason"]
+      and "step 47" in s["reason"], "index built for another Mathlib depHash than the shelf's trace: stale, unavailable",
+      s.get("reason"))
+stage(trace_hash=None)
+check(st()["state"] == "unavailable" and "cannot be confirmed current" in st()["reason"] and "trace" in st()["reason"],
+      "shelf trace missing: the index cannot be confirmed current, unavailable")
+stage(dep_hash=None)
+check(st()["state"] == "unavailable" and "no Mathlib depHash" in st()["reason"],
+      "an index record from before depHash was recorded: unavailable until rebuilt")
 stage()
 s = st()
+check(s["index"]["mathlib_dep_hash"] == DEP, "an available index reports the Mathlib depHash it was built for")
 check(s["state"] == "available" and s["index_key"] == IKEY and s["mathlib_rev"] == REV and s["index"]["key"] == KEY,
       "binary, config and current index: available, keyed by toolchain, Mathlib revision and Loogle commit")
 check(I.loogle_state({**IDENT, "packages": {}}, "b")["state"] == "unavailable", "a build without a Mathlib revision: unavailable")

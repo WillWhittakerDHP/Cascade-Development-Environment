@@ -1464,6 +1464,7 @@ async def poll_compare(principal, a, b, depth=2, build=None, release=None, works
 # search, every query answers `unavailable` with the reason; it never answers an empty match it did not compute.
 
 LOOGLE_DIR = C.ROOT / "shared/loogle"
+LOOGLE_SHELVES = C.ROOT / "shared/mathlib"           # deploy step 52's Mathlib shelves, keyed like the index
 LOOGLE_NOTE = ("Loogle unifies the pattern against the statements of Mathlib and its dependencies (Lean core, "
                "Batteries, Aesop, Qq, Plausible, ...) as imported by `Mathlib` at the pinned revision. It does not "
                "cover Cascade, workspaces or experimental sources. A hit is a lead to read and check; no hit says only "
@@ -1504,9 +1505,8 @@ def loogle_state(ident, bname):
         out["loogle"] = {"commit": cur.get("commit"), "toolchain": cur.get("toolchain"),
                          "upstream": cfg.get("upstream"), "adaptation": cfg.get("adaptation")}
     if not cfg.get("pattern_search"):
-        return unavailable("pattern search is disabled on this server (config/loogle.json pattern_search is false; "
-                           "the Mathlib index needs more memory than this host has spare). Name lookup still works: "
-                           "pass query instead of pattern")
+        return unavailable("pattern search is disabled on this server by configuration (config/loogle.json "
+                           "pattern_search is false). Name lookup still works: pass query instead of pattern")
     if not cur or not cur.get("probe", {}).get("ok"):
         return unavailable("no working Loogle binary is staged (deploy step 46)")
     if cur.get("commit") != cfg.get("commit"):
@@ -1526,8 +1526,27 @@ def loogle_state(ident, bname):
                            "requested in config/loogle.json)")
     if meta.get("key") != key or meta.get("loogle_commit") != cur.get("commit"):
         return unavailable("the Mathlib index does not match this build's pins; it must be rebuilt (step 47)")
+    if not (LOOGLE_DIR / "index" / index_key / "Mathlib.loogle-index").is_file():
+        return unavailable("the Mathlib index's record exists but its index file is missing; it must be rebuilt "
+                           "(step 47)")
+    # Stale: the shelf's Mathlib was rebuilt after the index (a repaired or re-unpacked shelf keeps its key). Loogle
+    # itself refuses such an index, but only inside the job, as a failure; this says so before anything runs.
+    built_for = meta.get("mathlib_dep_hash")
+    try:
+        now_hash = json.loads((LOOGLE_SHELVES / key / "packages/mathlib/.lake/build/lib/lean/Mathlib.trace")
+                              .read_text()).get("depHash")
+    except (OSError, ValueError, AttributeError):
+        now_hash = None
+    if built_for is None or now_hash is None:
+        return unavailable("the Mathlib index cannot be confirmed current: "
+                           + ("its record has no Mathlib depHash" if built_for is None
+                              else f"the shelf {key} has no readable Mathlib trace")
+                           + "; it must be rebuilt (step 47) or the shelf restored (step 52)")
+    if str(built_for) != str(now_hash):
+        return unavailable(f"the Mathlib index is stale: built for Mathlib depHash {built_for}, but the shelf's "
+                           f"trace now records {now_hash}; it must be rebuilt (step 47)")
     out["mathlib_rev"] = meta.get("mathlib_rev")
-    out["index"] = {k: meta.get(k) for k in ("key", "built_at", "build_secs", "memory_peak", "bytes")}
+    out["index"] = {k: meta.get(k) for k in ("key", "built_at", "build_secs", "memory_peak", "bytes", "mathlib_dep_hash")}
     return {**out, "state": "available", "index_key": index_key}
 
 

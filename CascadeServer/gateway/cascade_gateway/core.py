@@ -13,6 +13,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import hold as H
+
 ROOT = Path(os.environ.get("CASCADE_ROOT", "/srv/cascade"))
 STATE = Path(os.environ.get("CASCADE_GW_STATE", ROOT / "state/gateway"))
 WS_ROOT = ROOT / "workspaces"
@@ -656,10 +658,17 @@ class Admission:
     instead of being refused. Order: research, then engineering, then test work; within a class, the workspace with
     the fewest running jobs first, then arrival. A running job is never preempted, and a waiting job rises one class
     for every AGE seconds it has waited, so lower-priority work always finishes. A slot is released however the job
-    ends (completion, timeout, cancellation or client disconnect, process death)."""
+    ends (completion, timeout, cancellation or client disconnect, process death).
+
+    An admission hold (CE-21 L0; `admission-hold.json`, written by a heavy ops job such as deploy step 47) keeps
+    `reserve` slots idle (all of them by default) for as long as it is valid (hold.validity): running jobs finish,
+    new ones wait in the queue. Waiting jobs re-check every RECHECK seconds, so the queue moves again as soon as the
+    hold is removed or lapses, even when nothing else happens."""
 
     AGE = float(os.environ.get("CASCADE_JOB_QUEUE_AGE_SECS", "300"))
+    RECHECK = float(os.environ.get("CASCADE_HOLD_RECHECK_SECS", "10"))
     FILE = STATE / "jobs-active.json"
+    HOLD_FILE = STATE / "admission-hold.json"
 
     def __init__(self, slots: int):
         self.slots = max(1, slots)
@@ -668,6 +677,29 @@ class Admission:
         self.seq = 0
         self.counts = {"admitted": 0, "queued": 0, "released": 0}
         self.publishing = False
+        self._hold_cache = (0.0, None)
+
+    def hold(self):
+        """The admission hold in force now, as {"record", "valid", "why", "reserve"}, or None when there is no hold
+        file. Read at most once a second."""
+        at, cached = self._hold_cache
+        n = time.time()
+        if n - at < 1.0:
+            return cached
+        rec = H.read(self.HOLD_FILE) if self.HOLD_FILE.exists() else None
+        if rec is None and not self.HOLD_FILE.exists():
+            out = None
+        else:
+            valid, why = H.validity(rec, n)
+            out = {"record": rec, "valid": valid, "why": why,
+                   "reserve": H.reserve_of(rec, self.slots) if valid else 0}
+        self._hold_cache = (n, out)
+        return out
+
+    def capacity(self):
+        """Slots that may run now: all of them, less what a valid hold reserves."""
+        h = self.hold()
+        return self.slots - (h["reserve"] if h else 0)
 
     def start_publishing(self):
         """Called once by the serving gateway at startup (app lifespan): from then on this process's queue is the
@@ -692,7 +724,8 @@ class Admission:
         return self.order().index(t) + 1
 
     def _dispatch(self):
-        while self.waiting and len(self.running) < self.slots:
+        cap = self.capacity()
+        while self.waiting and len(self.running) < cap:
             t = self.order()[0]
             self.waiting.remove(t)
             t.state, t.started_at = "running", time.time()
@@ -708,11 +741,16 @@ class Admission:
 
     async def acquire(self, t: Ticket):
         self.waiting.append(t)
-        if len(self.running) >= self.slots:
+        if len(self.running) >= self.capacity():
             self.counts["queued"] += 1
         self._dispatch()
         try:
-            await t.event.wait()
+            while True:
+                try:
+                    await asyncio.wait_for(t.event.wait(), timeout=self.RECHECK)
+                    break
+                except asyncio.TimeoutError:
+                    self._dispatch()                    # a hold may have ended with nothing else to wake the queue
         except BaseException:
             if t in self.waiting:
                 self.waiting.remove(t)
@@ -732,7 +770,11 @@ class Admission:
     def snapshot(self):
         n = time.time()
         by = lambda xs: {k: sum(1 for x in xs if x.klass == k) for k in CLASS_RANK}
+        h = self.hold()
+        hold = None if h is None else {"valid": h["valid"], "why": h["why"], "reserve": h["reserve"],
+                                       **{k: (h["record"] or {}).get(k) for k in ("unit", "reason", "since", "until")}}
         return {"at": now(), "slots": self.slots, "running": len(self.running), "queued": len(self.waiting),
+                "capacity": self.slots - (h["reserve"] if h else 0), "hold": hold,
                 "running_by_class": by(self.running.values()), "queued_by_class": by(self.waiting),
                 "jobs": [t.public(n) for t in self.running.values()] + [dict(t.public(n), position=i + 1)
                                                                        for i, t in enumerate(self.order())],

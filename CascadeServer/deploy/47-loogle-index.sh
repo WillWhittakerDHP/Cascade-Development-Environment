@@ -2,11 +2,16 @@
 # Loogle's Mathlib index (CE-17 L5). HELD: does nothing unless config/loogle.json `index_build_for` names the current
 # Mathlib shelf key (lean<ver>--<mathlib rev>) of the active release's ordinary build, so an ordinary deploy never
 # starts this heavy job and a pin change never rebuilds by itself (it needs a new, explicit request).
-# When requested it is an ops job, not a research job: preflight requires MemAvailable >= index_min_available_gib, no
-# research job running or queued, a staged binary (step 46) built with the shelf's toolchain and a Lake trace for
-# Mathlib (Loogle keys the index to Mathlib's depHash and refuses a stale one). It repairs the shelf's .hash files
-# (#350) first, then builds under systemd with MemoryMax=index_memory_max, below research on the CPU, and records the
-# measured time and memory peak in index.json. The index is versioned by shelf key and Loogle commit.
+# When requested it is an ops job, not a research job: preflight requires MemAvailable >= index_min_available_gib, a
+# staged binary (step 46) built with the shelf's toolchain and a Lake trace for Mathlib (Loogle keys the index to
+# Mathlib's depHash and refuses a stale one). It then holds gateway admission for the whole build (CE-21 L0; see
+# admission_hold.py): new compute jobs wait in the gateway's queue, running ones finish (up to index_drain_secs, else
+# the build is deferred). The hold ends however this step ends: the EXIT trap stops the build's unit and removes the
+# hold; if this shell is killed outright, the hold lapses when the unit ends, and at the latest at its ceiling. It
+# repairs the shelf's .hash files (#350), then builds under systemd with MemoryMax=index_memory_max, below research on
+# the CPU, and records the measured time, memory peak and Mathlib depHash in index.json (the gateway compares that
+# hash with the shelf's trace and reports a stale index as unavailable). The index is versioned by shelf key and
+# Loogle commit.
 . "$(dirname "$0")/lib.sh"; need_root
 CFG="$SERVER_DIR/config/loogle.json"; L="$CASCADE_ROOT/shared/loogle"
 want=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("index_build_for") or "")' "$CFG")
@@ -39,24 +44,48 @@ trace="$shelf/packages/mathlib/.lake/build/lib/lean/Mathlib.trace"
 min=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["index_min_available_gib"])' "$CFG")
 avail=$(awk '/MemAvailable/ {printf "%d", $2/1048576}' /proc/meminfo)
 [ "$avail" -ge "$min" ] || { log "WARNING Mathlib index deferred: MemAvailable ${avail} GiB < ${min} GiB required (config/loogle.json)"; exit 0; }
-busy=$(python3 -I -c 'import json,sys
-try: d=json.load(open(sys.argv[1]))
-except Exception as e: print("unknown"); sys.exit()
-print(d.get("running",0)+d.get("queued",0))' "$CASCADE_ROOT/state/gateway/jobs-active.json")
-[ "$busy" = 0 ] || { log "WARNING Mathlib index deferred: $busy gateway job(s) running or queued; retry in a quiet window"; exit 0; }
+cfgv() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get(sys.argv[2], sys.argv[3]))' "$CFG" "$1" "$2"; }
+drain=$(cfgv index_drain_secs 1800); runmax=$(cfgv index_runtime_max_secs 7200)
+GWS="$CASCADE_ROOT/state/gateway"; HOLD="$GWS/admission-hold.json"; JOBS="$GWS/jobs-active.json"
+AH="python3 -I -B $DEPLOY_DIR/admission_hold.py"
+unit="cascade-loogle-index-$(date +%s)"; tmp="$dir.tmp"
+cleanup() {
+  local rc=$?
+  systemctl stop "$unit" 2>/dev/null || true             # an interrupted build must not keep running unheld
+  $AH release "$HOLD" --pid $$ || true
+  [ "$rc" = 0 ] || rm -rf "$tmp"
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+# The ceiling covers the drain, the build's own RuntimeMaxSec and ten minutes for recording; it is the latest the
+# hold can last even if this shell and the unit both vanish without cleaning up.
+$AH acquire "$HOLD" --unit "$unit" --pid $$ --secs $((drain + runmax + 600)) --reserve all \
+  --reason "Loogle Mathlib index build (deploy step 47)" \
+  || { log "WARNING Mathlib index deferred: another admission hold is in force"; trap - EXIT; exit 0; }
+log "admission held for the Mathlib index: waiting up to ${drain}s for running jobs to finish (new ones queue)"
+if ! $AH drained "$HOLD" "$JOBS" --secs "$drain"; then
+  log "WARNING Mathlib index deferred: gateway jobs still running after ${drain}s; hold released, retry in a quiet window"
+  exit 0
+fi
+avail=$(awk '/MemAvailable/ {printf "%d", $2/1048576}' /proc/meminfo)
+[ "$avail" -ge "$min" ] || { log "WARNING Mathlib index deferred: MemAvailable ${avail} GiB < ${min} GiB after draining"; exit 0; }
 
 python3 -I -B "$DEPLOY_DIR/lake_hashes.py" "$shelf/packages" > /tmp/cascade-loogle-hashes.json \
   || die "the shelf has .hash files Lake cannot read (see /tmp/cascade-loogle-hashes.json)"
 mem=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["index_memory_max"])' "$CFG")
 lp=$(find "$shelf/packages" -mindepth 4 -maxdepth 4 -path '*/.lake/build/lib' -printf '%p/lean:' 2>/dev/null)
 tcl="$CASCADE_ROOT/shared/elan/toolchains/$(echo "$SEL" | sed 's#/#--#; s#:#---#')/lib/lean"
-tmp="$dir.tmp"; rm -rf "$tmp"; install -d -o cascade-lean -g cascade-lean "$tmp"
+rm -rf "$tmp"; install -d -o cascade-lean -g cascade-lean "$tmp"
 log "building the Mathlib index $(basename "$dir") (MemoryMax=$mem, MemAvailable ${avail} GiB)"
 t0=$(date +%s)
-systemd-run --quiet --wait --pipe --collect --unit="cascade-loogle-index-$(date +%s)" --uid=cascade-lean --gid=cascade-lean \
+# In the background with `wait`: bash runs a trapped signal's handler only after a *foreground* child exits, which
+# here could be two hours; `wait` returns at once on the signal, so the trap stops the unit and releases the hold.
+( systemd-run --quiet --wait --pipe --collect --unit="$unit" --uid=cascade-lean --gid=cascade-lean \
   --property=MemoryMax="$mem" --property=MemorySwapMax=0 --property=CPUWeight=25 --property=Nice=10 \
-  --property=RuntimeMaxSec=7200 --setenv=LEAN_PATH="${lp}${tcl}" --setenv=HOME=/tmp \
-  "$BIN" --module Mathlib --index-mode write --index-file "$tmp/Mathlib.loogle-index" 2>&1 | tee /tmp/cascade-loogle-index.log | tail -5
+  --property=RuntimeMaxSec="$runmax" --setenv=LEAN_PATH="${lp}${tcl}" --setenv=HOME=/tmp \
+  "$BIN" --module Mathlib --index-mode write --index-file "$tmp/Mathlib.loogle-index" 2>&1 | tee /tmp/cascade-loogle-index.log | tail -5 ) &
+wait $!
 secs=$(( $(date +%s) - t0 ))
 [ -s "$tmp/Mathlib.loogle-index" ] || die "the index build produced no index (see /tmp/cascade-loogle-index.log)"
 peak=$(grep -o 'Memory peak: [^,]*' /tmp/cascade-loogle-index.log | tail -1 | cut -d' ' -f3- || true)
