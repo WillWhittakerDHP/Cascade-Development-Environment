@@ -5,9 +5,12 @@
 # When requested it is an ops job, not a research job: preflight requires MemAvailable >= index_min_available_gib, a
 # staged binary (step 46) built with the shelf's toolchain and a Lake trace for Mathlib (Loogle keys the index to
 # Mathlib's depHash and refuses a stale one). It then holds gateway admission for the whole build (CE-21 L0; see
-# admission_hold.py): new compute jobs wait in the gateway's queue, running ones finish (up to index_drain_secs, else
-# the build is deferred). The hold ends however this step ends: the EXIT trap stops the build's unit and removes the
-# hold; if this shell is killed outright, the hold lapses when the unit ends, and at the latest at its ceiling. It
+# admission_hold.py): new compute jobs wait in the gateway's queue, running ones finish, and the build starts only
+# once the serving gateway has acknowledged this hold by id and runs nothing (up to index_drain_secs, else the build
+# is deferred; a gateway that does not know holds never acknowledges). The hold ends however this step ends: the EXIT
+# trap stops the build's unit and removes the hold once the unit has ended (if the stop fails, the hold is kept and
+# lapses when the unit ends); if this shell is killed outright, the hold lapses when the unit ends, and at the latest
+# at its ceiling. It
 # repairs the shelf's .hash files (#350), then builds under systemd with MemoryMax=index_memory_max, below research on
 # the CPU, and records the measured time, memory peak and Mathlib depHash in index.json (the gateway compares that
 # hash with the shelf's trace and reports a stale index as unavailable). The index is versioned by shelf key and
@@ -52,7 +55,9 @@ unit="cascade-loogle-index-$(date +%s)"; tmp="$dir.tmp"
 cleanup() {
   local rc=$?
   systemctl stop "$unit" 2>/dev/null || true             # an interrupted build must not keep running unheld
-  $AH release "$HOLD" --pid $$ || true
+  # release refuses while the unit is still there: if the stop failed, the hold stays in force (the running unit
+  # keeps it valid) and lapses when the unit ends, at the latest at its ceiling
+  $AH release "$HOLD" --pid $$ --wait-unit 60 || log "WARNING admission hold kept: build unit $unit did not end" || true
   [ "$rc" = 0 ] || rm -rf "$tmp"
   exit "$rc"
 }
@@ -63,9 +68,9 @@ trap 'exit 130' INT TERM HUP
 $AH acquire "$HOLD" --unit "$unit" --pid $$ --secs $((drain + runmax + 600)) --reserve all \
   --reason "Loogle Mathlib index build (deploy step 47)" \
   || { log "WARNING Mathlib index deferred: another admission hold is in force"; trap - EXIT; exit 0; }
-log "admission held for the Mathlib index: waiting up to ${drain}s for running jobs to finish (new ones queue)"
-if ! $AH drained "$HOLD" "$JOBS" --secs "$drain"; then
-  log "WARNING Mathlib index deferred: gateway jobs still running after ${drain}s; hold released, retry in a quiet window"
+log "admission held for the Mathlib index: waiting up to ${drain}s for the gateway to acknowledge the hold and for running jobs to finish (new ones queue)"
+if ! $AH drained "$HOLD" "$JOBS" --pid $$ --secs "$drain"; then
+  log "WARNING Mathlib index deferred: the gateway did not acknowledge the hold or jobs still ran after ${drain}s; hold released, retry in a quiet window"
   exit 0
 fi
 avail=$(awk '/MemAvailable/ {printf "%d", $2/1048576}' /proc/meminfo)

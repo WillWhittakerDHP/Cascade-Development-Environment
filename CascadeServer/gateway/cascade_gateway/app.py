@@ -2032,11 +2032,12 @@ async def _lifespan(app):
     C.ADMISSION.start_publishing()   # only the serving gateway writes jobs-active.json (never cascade-admin or tests)
     sweeper = asyncio.create_task(_probe_sweeper())
     warming = asyncio.create_task(_warm_shapes())
+    holds = asyncio.create_task(C.ADMISSION.watch())   # acknowledges admission holds even while idle (CE-21 L0)
     try:
         async with mcp_app.router.lifespan_context(app), ops_app.router.lifespan_context(app):
             yield
     finally:
-        sweeper.cancel(); warming.cancel()
+        sweeper.cancel(); warming.cancel(); holds.cancel()
 
 inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, *LS.ROUTES, *AT.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
                           Mount("/ops", app=ops_app), Mount("/", app=mcp_app)], lifespan=_lifespan)

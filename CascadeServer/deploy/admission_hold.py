@@ -2,7 +2,7 @@
 """An admission hold: how a heavy ops job outside the gateway (deploy step 47, the Loogle Mathlib index) keeps the
 gateway from starting compute jobs for as long as it runs (CE-21 L0).
 
-The hold is a file, `state/gateway/admission-hold.json`, that the gateway reads before it starts any queued job
+The hold is a file, `state/gateway/admission-hold.json`, that the gateway reads afresh at every admission decision
 (core.Admission). While the hold is valid the gateway starts at most `slots - reserve` jobs; with reserve "all" it
 starts none, and everything that arrives waits in the queue, as it does when the slots are full. A hold is valid only
 while all of these are true, so it cannot outlive its owner:
@@ -11,13 +11,26 @@ while all of these are true, so it cannot outlive its owner:
 - its owner is alive: the owning process (pid with the same kernel start time, so a reused pid does not count) or
   the transient systemd unit the owner started (`/run/systemd/transient/<unit>`), whichever is still there.
 
-So a clean exit, a failure, an interruption (the owner's trap removes the file and stops the unit) and even a SIGKILL
-of the owner (the unit is still running: the hold stays valid until it ends, then lapses) all end the hold. The rule
-itself is in gateway/cascade_gateway/hold.py, which the gateway uses too.
+So a clean exit, a failure, an interruption (the owner's trap stops the unit, then removes the file) and even a
+SIGKILL of the owner (the unit is still running: the hold stays valid until it ends, then lapses) all end the hold.
+
+`drained` does not trust a running count by itself. Each hold has a fresh random id; it waits until the serving
+gateway's own snapshot (`jobs-active.json`, written by a process that is still running) names this id as the hold its
+last admission decision enforced, and shows no more running jobs than the hold allows (hold.acknowledged). A count
+published before the hold existed, by a gateway that has stopped, or by an older gateway that knows nothing of holds
+never counts; the step then waits, and defers when the drain time runs out.
+
+`release` removes the hold only once the unit it names has ended. If stopping the unit failed, the hold stays in
+force (the running unit keeps it valid) and lapses when the unit ends, at the latest at its ceiling. The rule itself
+is in gateway/cascade_gateway/hold.py, which the gateway uses too.
 
     admission_hold.py acquire  FILE --unit UNIT --pid PID --secs N [--reserve all|K] [--reason TEXT]
-    admission_hold.py drained  FILE JOBS_FILE --secs N [--poll S]   exit 0 once the gateway runs <= slots-reserve jobs
-    admission_hold.py release  FILE --pid PID                        removes the hold only if PID owns it
+    admission_hold.py drained  FILE JOBS_FILE --pid PID --secs N [--poll S]
+                               exit 0 once the gateway has acknowledged PID's hold and runs <= slots-reserve jobs;
+                               1 on timeout (with the reason); 4 if the hold has ended or is no longer PID's
+    admission_hold.py release  FILE --pid PID [--wait-unit S]
+                               removes the hold if PID owns it and its unit has ended (waiting up to S seconds);
+                               3 if another process owns it; 5 if the unit is still running (the hold is kept)
     admission_hold.py show     FILE                                  the hold and whether it is valid now
 """
 import json
@@ -27,7 +40,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
-from cascade_gateway.hold import proc_start, read, reserve_of, validity  # noqa: E402  (standard library only)
+from cascade_gateway.hold import acknowledged, new_id, proc_start, read, unit_alive, validity  # noqa: E402  (standard library only)
 
 
 def write(path, obj):
@@ -64,37 +77,42 @@ def main(argv):
             print(f"another valid hold exists: {json.dumps(cur)}", file=sys.stderr)
             return 3
         now = time.time()
-        write(f, {"schema": "CASCADE-ADMISSION-HOLD-1", "unit": o["unit"], "pid": pid, "pid_start": proc_start(pid),
+        write(f, {"schema": "CASCADE-ADMISSION-HOLD-1", "id": new_id(), "unit": o["unit"], "pid": pid, "pid_start": proc_start(pid),
                   "reserve": o.get("reserve", "all"), "reason": o.get("reason", ""),
                   "since": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), "until": now + float(o["secs"])})
         return 0
     if cmd == "drained":
-        (f, jobs), o = args(rest, {"secs", "poll"})
+        (f, jobs), o = args(rest, {"pid", "secs", "poll"})
+        pid = int(o["pid"])
         deadline = time.time() + float(o["secs"])
-        poll = float(o.get("poll", 5))
+        poll = float(o.get("poll", 2))
         while True:
-            hold, state = read(f), read(jobs)
-            if not hold or not validity(hold)[0]:
-                print("the hold is gone or no longer valid", file=sys.stderr)
+            hold = read(f)
+            if not hold or hold.get("pid") != pid or not validity(hold)[0]:
+                print("the hold has ended, is no longer valid or is no longer this process's", file=sys.stderr)
                 return 4
-            if isinstance(state, dict):
-                slots = int(state.get("slots") or 0)
-                allowed = slots - reserve_of(hold, slots) if slots else 0
-                if int(state.get("running") or 0) <= allowed:
-                    return 0
+            ok, why = acknowledged(read(jobs), hold)
+            if ok:
+                return 0
             if time.time() >= deadline:
-                running = state.get("running") if isinstance(state, dict) else "unknown"
-                print(f"not drained after {o['secs']}s ({running} job(s) still running)", file=sys.stderr)
+                print(f"not drained after {o['secs']}s: {why}", file=sys.stderr)
                 return 1
             time.sleep(poll)
     if cmd == "release":
-        (f,), o = args(rest, {"pid"})
+        (f,), o = args(rest, {"pid", "wait-unit"})
         cur = read(f)
         if cur is None:
             return 0
         if cur.get("pid") != int(o["pid"]):
             print(f"not releasing a hold owned by pid {cur.get('pid')}", file=sys.stderr)
             return 3
+        deadline = time.time() + float(o.get("wait-unit", 0))
+        while unit_alive(cur.get("unit")):
+            if time.time() >= deadline:
+                print(f"unit {cur.get('unit')} is still running: the admission hold stays in force and lapses when the "
+                      "unit ends (at the latest at its ceiling)", file=sys.stderr)
+                return 5
+            time.sleep(0.2)
         Path(f).unlink(missing_ok=True)
         return 0
     if cmd == "show":
