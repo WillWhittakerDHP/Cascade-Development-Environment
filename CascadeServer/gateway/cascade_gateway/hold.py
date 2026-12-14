@@ -28,10 +28,27 @@ def proc_start(pid):
     return stat.rsplit(")", 1)[1].split()[19]
 
 
-def unit_alive(unit):
+def transient_units():
+    """The names in systemd's transient unit directory, or None when it cannot be listed (missing, unreadable, not a
+    directory): an inventory that cannot be read is never taken for an empty one."""
+    try:
+        return set(os.listdir(TRANSIENT))
+    except OSError:
+        return None
+
+
+def unit_state(unit):
+    """True: the transient unit exists; False: it does not (or the name is not a unit name); None: unknown, because
+    the transient directory cannot be listed."""
     if not isinstance(unit, str) or not unit or "/" in unit:
         return False
-    return (TRANSIENT / (unit if "." in unit else unit + ".service")).exists()
+    names = transient_units()
+    return None if names is None else (unit if "." in unit else unit + ".service") in names
+
+
+def unit_alive(unit):
+    """Conservative: an unknown state counts as alive."""
+    return unit_state(unit) is not False
 
 
 def validity(hold, now=None):
@@ -47,8 +64,11 @@ def validity(hold, now=None):
         return False, "expired"
     if hold.get("pid") is not None and hold.get("pid_start") is not None and proc_start(hold["pid"]) == hold["pid_start"]:
         return True, "owner running"
-    if unit_alive(hold.get("unit")):
+    st = unit_state(hold.get("unit"))
+    if st is True:
         return True, "unit running"
+    if st is None:
+        return True, "unit state unknown (transient units cannot be listed)"
     return False, "owner gone"
 
 
@@ -59,10 +79,8 @@ def new_id():
 def live_job_units():
     """Compute jobs systemd is running now (`cascade-job-<id>.service` transient units, sbin/cascade-job), whatever
     the gateway believes: a job whose unit outlived a gateway restart, or whose cancel failed, is still counted."""
-    try:
-        return sum(1 for _ in TRANSIENT.glob("cascade-job-*.service"))
-    except OSError:
-        return None
+    names = transient_units()
+    return None if names is None else sum(1 for n in names if n.startswith("cascade-job-") and n.endswith(".service"))
 
 
 def acknowledged(snap, hold, live=0):

@@ -26,18 +26,26 @@ than the hold allows, so a job whose unit outlived a gateway restart, or whose c
 `extend` moves the ceiling to N seconds from now, keeping the hold's id; step 47 calls it just before the build
 starts, so the ceiling is counted from the build's start and not from the drain.
 
+`guard` runs inside the build's own unit, as root, before the build (ExecStartPre=+): it exits non-zero, so systemd
+never starts the build, unless the hold is still in force for this unit and id and has not been marked released.
+`release` marks the hold released (atomically, still enforced by the gateway) *before* it looks for the unit. So a
+launch still pending when the step is interrupted either registers its unit before that look (release then keeps
+the hold) or runs its guard after the mark (and refuses to build): the build never starts unheld.
+
 `release` removes the hold only once the unit it names has ended. If stopping the unit failed, the hold stays in
 force (the running unit keeps it valid) and lapses when the unit ends, at the latest at its ceiling. The rule itself
 is in gateway/cascade_gateway/hold.py, which the gateway uses too.
 
-    admission_hold.py acquire  FILE --unit UNIT --pid PID --secs N [--reserve all|K] [--reason TEXT]
+    admission_hold.py acquire  FILE --unit UNIT --pid PID --secs N [--reserve all|K] [--reason TEXT]   prints the id
+    admission_hold.py guard    FILE --unit UNIT --id ID             exit 0 only if that hold is in force, unreleased
     admission_hold.py drained  FILE JOBS_FILE --pid PID --secs N [--poll S]
                                exit 0 once the gateway has acknowledged PID's hold and runs <= slots-reserve jobs;
                                1 on timeout (with the reason); 4 if the hold has ended or is no longer PID's
     admission_hold.py extend   FILE --pid PID --secs N           ceiling = now + N, if PID owns a valid hold (else 4)
     admission_hold.py release  FILE --pid PID [--wait-unit S]
-                               removes the hold if PID owns it and its unit has ended (waiting up to S seconds);
-                               3 if another process owns it; 5 if the unit is still running (the hold is kept)
+                               marks PID's hold released, then removes it once its unit has ended (waiting up to
+                               S seconds); 3 if another process owns it; 5 if the unit is still there or its state
+                               cannot be read (the hold is kept, still enforced, and lapses with the unit)
     admission_hold.py show     FILE                                  the hold and whether it is valid now
 """
 import json
@@ -47,7 +55,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
-from cascade_gateway.hold import acknowledged, live_job_units, new_id, proc_start, read, unit_alive, validity  # noqa: E402  (standard library only)
+from cascade_gateway.hold import acknowledged, live_job_units, new_id, proc_start, read, unit_state, validity  # noqa: E402  (standard library only)
 
 
 def write(path, obj):
@@ -84,10 +92,21 @@ def main(argv):
             print(f"another valid hold exists: {json.dumps(cur)}", file=sys.stderr)
             return 3
         now = time.time()
-        write(f, {"schema": "CASCADE-ADMISSION-HOLD-1", "id": new_id(), "unit": o["unit"], "pid": pid, "pid_start": proc_start(pid),
+        hid = new_id()
+        write(f, {"schema": "CASCADE-ADMISSION-HOLD-1", "id": hid, "unit": o["unit"], "pid": pid, "pid_start": proc_start(pid),
                   "reserve": o.get("reserve", "all"), "reason": o.get("reason", ""),
                   "since": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)), "until": now + float(o["secs"])})
+        print(hid)
         return 0
+    if cmd == "guard":
+        (f,), o = args(rest, {"unit", "id"})
+        cur = read(f)
+        ok = (isinstance(cur, dict) and cur.get("unit") == o["unit"] and cur.get("id") == o["id"]
+              and not cur.get("released") and validity(cur)[0])
+        if not ok:
+            print(f"admission hold for {o['unit']} is not in force (released, replaced or gone): not starting",
+                  file=sys.stderr)
+        return 0 if ok else 1
     if cmd == "drained":
         (f, jobs), o = args(rest, {"pid", "secs", "poll"})
         pid = int(o["pid"])
@@ -121,11 +140,16 @@ def main(argv):
         if cur.get("pid") != int(o["pid"]):
             print(f"not releasing a hold owned by pid {cur.get('pid')}", file=sys.stderr)
             return 3
+        # Mark first, then look: a pending launch's guard runs after its unit is registered, so it either sees the
+        # mark (and refuses) or its unit is already there when we look (and the hold is kept).
+        if not cur.get("released"):
+            write(f, dict(cur, released=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())))
         deadline = time.time() + float(o.get("wait-unit", 0))
-        while unit_alive(cur.get("unit")):
+        while (st := unit_state(cur.get("unit"))) is not False:
             if time.time() >= deadline:
-                print(f"unit {cur.get('unit')} is still running: the admission hold stays in force and lapses when the "
-                      "unit ends (at the latest at its ceiling)", file=sys.stderr)
+                why = "is still there" if st else "cannot be checked (transient units cannot be listed)"
+                print(f"unit {cur.get('unit')} {why}: the admission hold stays in force and lapses when the unit ends "
+                      "(at the latest at its ceiling)", file=sys.stderr)
                 return 5
             time.sleep(0.2)
         Path(f).unlink(missing_ok=True)

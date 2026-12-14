@@ -274,6 +274,36 @@ check(H.live_job_units() == 1 and H.acknowledged(good, rec, H.live_job_units())[
       and "outside the gateway's count" in H.acknowledged(good, rec, 1)[1],
       "an orphaned job unit blocks drainage even when the gateway reports running 0", H.acknowledged(good, rec, 1))
 check(H.acknowledged(good, rec, None)[0] is False, "unreadable job units never count as drained")
+# an inventory that cannot be read is unavailable, never empty: missing, not a directory, unreadable
+real = H.TRANSIENT
+H.TRANSIENT = T / "no-such-dir"
+check(H.live_job_units() is None and H.acknowledged(good, rec, H.live_job_units())[0] is False,
+      "missing transient directory: job units unavailable (None), not zero, and not drained", H.live_job_units())
+(T / "a-file").write_text("")
+H.TRANSIENT = T / "a-file"
+check(H.live_job_units() is None, "transient path that is not a directory: unavailable")
+H.TRANSIENT = real
+_listdir = os.listdir
+def _denied(path):
+    if Path(path) == real:
+        raise PermissionError(13, "Permission denied", str(path))
+    return _listdir(path)
+os.listdir = _denied
+check(H.live_job_units() is None and H.unit_state("cascade-loogle-index-x") is None,
+      "unreadable transient directory (EACCES): job units and unit state unavailable")
+check(H.validity({"pid": 2 ** 22 + 7, "pid_start": "1", "unit": "cascade-loogle-index-x", "until": time.time() + 60})
+      == (True, "unit state unknown (transient units cannot be listed)"),
+      "a hold whose owner is gone stays in force while its unit's state cannot be read (until its ceiling)")
+os.listdir = _listdir
+(T / "empty-transient").mkdir()
+H.TRANSIENT = T / "empty-transient"
+check(H.live_job_units() == 0, "an empty, readable transient directory: zero job units (a verified empty inventory)")
+H.TRANSIENT = real
+JOBS.write_text(json.dumps(good))
+r = subprocess.run(AH + ["drained", str(HOLD), str(JOBS), "--pid", str(os.getpid()), "--secs", "0.3", "--poll", "0.05"],
+                   capture_output=True, text=True, env={**os.environ, "CASCADE_SYSTEMD_TRANSIENT": str(T / "no-such-dir")})
+check(r.returncode == 1 and "cannot read the running job units" in r.stderr,
+      "drained: with the transient directory missing, the step defers with the reason", r.stderr)
 JOBS.write_text(json.dumps(good))
 r = ah("drained", HOLD, JOBS, "--pid", os.getpid(), "--secs", 0.3, "--poll", 0.05)
 check(r.returncode == 1 and "outside the gateway's count" in r.stderr,
@@ -325,6 +355,37 @@ r = ah("release", HOLD, "--pid", other.pid, "--wait-unit", 5)
 rm.wait()
 check(r.returncode == 0 and not HOLD.exists(), "release waits for the unit to end, then removes the hold", r.stderr)
 check(ah("release", HOLD, "--pid", other.pid).returncode == 0, "release with no hold is a no-op")
+r = ah("acquire", HOLD, "--unit", "u-other", "--pid", other.pid, "--secs", 60)
+r = subprocess.run(AH + ["release", str(HOLD), "--pid", str(other.pid), "--wait-unit", "0.3"], capture_output=True,
+                   text=True, env={**os.environ, "CASCADE_SYSTEMD_TRANSIENT": str(T / "no-such-dir")})
+check(r.returncode == 5 and HOLD.exists() and "cannot be checked" in r.stderr,
+      "release when the unit's state cannot be read: refused, the hold kept", r.stderr)
+HOLD.unlink()
+
+# guard: the build unit's own ExecStartPre, and the interruption window before the unit is registered
+r = ah("acquire", HOLD, "--unit", "u-guard", "--pid", other.pid, "--secs", 60)
+hid = r.stdout.strip()
+check(r.returncode == 0 and hid == json.loads(HOLD.read_text())["id"], "acquire prints the hold's id", r.stdout)
+check(ah("guard", HOLD, "--unit", "u-guard", "--id", hid).returncode == 0, "guard: passes for its own hold in force")
+check(ah("guard", HOLD, "--unit", "u-guard", "--id", "0" * 16).returncode == 1
+      and ah("guard", HOLD, "--unit", "u-elsewhere", "--id", hid).returncode == 1,
+      "guard: refuses another hold's id or another unit")
+# interrupted before the unit registered: release marks, sees no unit, removes; the late launch's guard refuses
+r = ah("release", HOLD, "--pid", other.pid)
+check(r.returncode == 0 and not HOLD.exists() and ah("guard", HOLD, "--unit", "u-guard", "--id", hid).returncode == 1,
+      "a launch registering after release has looked: its guard finds no hold and the build never starts")
+# the unit registered before release looked: release keeps the hold (marked), and the guard refuses the mark
+hid = ah("acquire", HOLD, "--unit", "u-guard", "--pid", other.pid, "--secs", 60).stdout.strip()
+(T / "transient/u-guard.service").write_text("[Unit]\n")
+r = ah("release", HOLD, "--pid", other.pid, "--wait-unit", 0.3)
+rec = json.loads(HOLD.read_text())
+check(r.returncode == 5 and rec.get("released") and H.validity(rec)[0]
+      and ah("guard", HOLD, "--unit", "u-guard", "--id", hid).returncode == 1,
+      "a launch registered before release looked: the hold is kept in force (marked released) and its guard refuses",
+      (r.stderr, rec))
+(T / "transient/u-guard.service").unlink()
+check(ah("release", HOLD, "--pid", other.pid).returncode == 0 and not HOLD.exists(),
+      "...and the marked hold is released once the unit has gone")
 other.kill(); other.wait()
 
 # ------------------------------------------------------------------------- 5. step 47's trap, run for real
@@ -334,6 +395,9 @@ check(m is not None and 'systemctl stop "$unit"' in m.group(0) and "release \"$H
       and m.group(0).index("systemctl stop") < m.group(0).index("release"),
       "step 47 defines a cleanup that stops the build unit, then releases its own hold only once the unit has ended")
 check('drained "$HOLD" "$JOBS" --pid $$' in src, "step 47 waits for the gateway to acknowledge its own hold")
+check('--property=ExecStartPre="+/usr/bin/python3 -I -B $DEPLOY_DIR/admission_hold.py guard $HOLD --unit $unit --id $hid"'
+      in src and 'hid=$($AH acquire' in src,
+      "the build unit starts only through its guard (as root, before the build), keyed to this hold's id")
 check('--unit="$unit"' in src and "--property=RuntimeMaxSec=\"$runmax\"" in src
       and src.index("cleanup()") < src.index("systemd-run --quiet --wait")
       and re.search(r"tail -5 \) &\nwait \$!", src) is not None,
@@ -354,7 +418,7 @@ def run_trap(body, sig=None):
               f'AH="{sys.executable} -I -B {SERVER}/deploy/admission_hold.py"\n'
               f'HOLD="{HOLD}"; unit="cascade-loogle-index-test"; tmp="{T}/tmp-index"; mkdir -p "$tmp"\n'
               + m.group(0).replace("--wait-unit 60", "--wait-unit 1") +   # the production wait, shortened
-              '$AH acquire "$HOLD" --unit "$unit" --pid $$ --secs 60\n'
+              '$AH acquire "$HOLD" --unit "$unit" --pid $$ --secs 60 >/dev/null\n'
               f'touch {T}/acquired\n' + body + "\n")
     (T / "acquired").unlink(missing_ok=True)
     p = subprocess.Popen(["bash", "-c", script], env={**os.environ, "PATH": f"{stub}:{os.environ['PATH']}"})
@@ -383,6 +447,17 @@ check(held and rc == 130 and not HOLD.exists() and "stop cascade-loogle-index-te
       "SIGTERM during the build: the hold was in force, then the unit is stopped and the hold released", (rc, held, log))
 rc, held = run_trap("( sleep 30 ) &\nwait $!", sig=signal.SIGINT)
 check(held and rc == 130 and not HOLD.exists(), "SIGINT: likewise", rc)
+# SIGTERM while the background launch is still pending: the unit registers only after the trap has run
+launch = (f'( sleep 0.6; touch {T}/transient/cascade-loogle-index-test.service; '
+          f'hid=$(python3 -c "import json;print(json.load(open(\'{HOLD}\'))[\'id\'])" 2>/dev/null || echo none); '
+          f'if $AH guard "$HOLD" --unit "$unit" --id "$hid" 2>/dev/null; then touch {T}/built; fi; '
+          f'rm -f {T}/transient/cascade-loogle-index-test.service ) &\nwait $!')
+(T / "built").unlink(missing_ok=True)
+rc, held = run_trap(launch, sig=signal.SIGTERM)
+time.sleep(1.2)
+check(held and rc == 130 and not HOLD.exists() and not (T / "built").exists(),
+      "SIGTERM before the build unit registers: the hold is released, and the late launch's guard refuses to build",
+      (rc, held, (T / "built").exists()))
 (T / "transient/cascade-loogle-index-test.service").write_text("[Unit]\n")
 (T / "stop-fails").write_text("")
 rc, held = run_trap("( sleep 30 ) &\nwait $!", sig=signal.SIGTERM)

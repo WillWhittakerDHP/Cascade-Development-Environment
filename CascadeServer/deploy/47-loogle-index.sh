@@ -66,8 +66,8 @@ trap cleanup EXIT
 trap 'exit 130' INT TERM HUP
 # The ceiling covers the drain, the build's own RuntimeMaxSec and ten minutes for recording; it is the latest the
 # hold can last even if this shell and the unit both vanish without cleaning up.
-$AH acquire "$HOLD" --unit "$unit" --pid $$ --secs $((drain + runmax + 600)) --reserve all \
-  --reason "Loogle Mathlib index build (deploy step 47)" \
+hid=$($AH acquire "$HOLD" --unit "$unit" --pid $$ --secs $((drain + runmax + 600)) --reserve all \
+  --reason "Loogle Mathlib index build (deploy step 47)") \
   || { log "WARNING Mathlib index deferred: another admission hold is in force"; trap - EXIT; exit 0; }
 log "admission held for the Mathlib index: waiting up to ${drain}s for the gateway to acknowledge the hold and for running jobs to finish (new ones queue)"
 if ! $AH drained "$HOLD" "$JOBS" --pid $$ --secs "$drain"; then
@@ -87,11 +87,15 @@ tcl="$CASCADE_ROOT/shared/elan/toolchains/$(echo "$SEL" | sed 's#/#--#; s#:#---#
 rm -rf "$tmp"; install -d -o cascade-lean -g cascade-lean "$tmp"
 log "building the Mathlib index $(basename "$dir") (MemoryMax=$mem, MemAvailable ${avail} GiB)"
 t0=$(date +%s)
+# The unit's own ExecStartPre (as root, `+`) refuses to start the build unless this hold is still in force and not
+# marked released, so a launch still pending when this step is interrupted can never build unheld (see release).
 # In the background with `wait`: bash runs a trapped signal's handler only after a *foreground* child exits, which
 # here could be two hours; `wait` returns at once on the signal, so the trap stops the unit and releases the hold.
 ( systemd-run --quiet --wait --pipe --collect --unit="$unit" --uid=cascade-lean --gid=cascade-lean \
   --property=MemoryMax="$mem" --property=MemorySwapMax=0 --property=CPUWeight=25 --property=Nice=10 \
-  --property=RuntimeMaxSec="$runmax" --setenv=LEAN_PATH="${lp}${tcl}" --setenv=HOME=/tmp \
+  --property=RuntimeMaxSec="$runmax" \
+  --property=ExecStartPre="+/usr/bin/python3 -I -B $DEPLOY_DIR/admission_hold.py guard $HOLD --unit $unit --id $hid" \
+  --setenv=LEAN_PATH="${lp}${tcl}" --setenv=HOME=/tmp \
   "$BIN" --module Mathlib --index-mode write --index-file "$tmp/Mathlib.loogle-index" 2>&1 | tee /tmp/cascade-loogle-index.log | tail -5 ) &
 wait $!
 secs=$(( $(date +%s) - t0 ))
