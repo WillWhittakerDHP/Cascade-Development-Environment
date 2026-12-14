@@ -266,6 +266,29 @@ cases = {
 for label, snap in cases.items():
     check(H.acknowledged(snap, rec)[0] is False, f"not evidence of drainage: {label}", H.acknowledged(snap, rec))
 check(H.acknowledged(good, dict(rec, id=None))[0] is False, "a hold without an id is never acknowledged")
+# systemd's own count: job units the gateway no longer counts (outlived a restart, or a cancel that failed)
+check(H.live_job_units() == 0, "setup: no job units")
+orphan = T / "transient/cascade-job-orphan1.service"
+orphan.write_text("[Unit]\n")
+check(H.live_job_units() == 1 and H.acknowledged(good, rec, H.live_job_units())[0] is False
+      and "outside the gateway's count" in H.acknowledged(good, rec, 1)[1],
+      "an orphaned job unit blocks drainage even when the gateway reports running 0", H.acknowledged(good, rec, 1))
+check(H.acknowledged(good, rec, None)[0] is False, "unreadable job units never count as drained")
+JOBS.write_text(json.dumps(good))
+r = ah("drained", HOLD, JOBS, "--pid", os.getpid(), "--secs", 0.3, "--poll", 0.05)
+check(r.returncode == 1 and "outside the gateway's count" in r.stderr,
+      "drained: waits for an orphaned job unit, then defers with the reason", r.stderr)
+rm = subprocess.Popen(["sh", "-c", f"sleep 0.3; rm {orphan}"])
+r = ah("drained", HOLD, JOBS, "--pid", os.getpid(), "--secs", 5, "--poll", 0.05)
+rm.wait()
+check(r.returncode == 0, "drained: succeeds once the orphaned unit has ended", r.stderr)
+# extend: the ceiling restarts at the build's start, keeping the id the gateway acknowledged
+before = json.loads(HOLD.read_text())
+r = ah("extend", HOLD, "--pid", os.getpid(), "--secs", 600)
+after = json.loads(HOLD.read_text())
+check(r.returncode == 0 and after["id"] == before["id"] and after["until"] > before["until"] + 400,
+      "extend moves the ceiling and keeps the acknowledged id", (r.stderr, before, after))
+check(ah("extend", HOLD, "--pid", 2 ** 22 + 9, "--secs", 600).returncode == 4, "extend by a non-owner is refused")
 JOBS.write_text("{not json")
 r = ah("drained", HOLD, JOBS, "--pid", os.getpid(), "--secs", 0.3, "--poll", 0.05)
 check(r.returncode == 1 and "no readable gateway snapshot" in r.stderr,

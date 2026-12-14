@@ -56,7 +56,16 @@ def new_id():
     return secrets.token_hex(8)
 
 
-def acknowledged(snap, hold):
+def live_job_units():
+    """Compute jobs systemd is running now (`cascade-job-<id>.service` transient units, sbin/cascade-job), whatever
+    the gateway believes: a job whose unit outlived a gateway restart, or whose cancel failed, is still counted."""
+    try:
+        return sum(1 for _ in TRANSIENT.glob("cascade-job-*.service"))
+    except OSError:
+        return None
+
+
+def acknowledged(snap, hold, live=0):
     """(drained, why) from the gateway's published snapshot (`jobs-active.json`) and the hold record. True only when
     all of these hold, so a snapshot written before the hold, by a gateway that has since stopped, or by a gateway
     that does not know about holds (an older version still serving during a deploy) never counts:
@@ -65,7 +74,8 @@ def acknowledged(snap, hold):
     - the process that wrote it is still running (pid with the same kernel start time);
     - it names this hold's id as valid: the admission decision that wrote it enforced this hold, and every later
       decision reads the hold afresh, so from then on nothing starts beyond what the hold allows;
-    - its capacity is within the hold's reserve, and its running count is too."""
+    - its capacity is within the hold's reserve, and so is the larger of its running count and `live`, the job
+      units systemd is running (`live_job_units`; None, unreadable, never counts as drained)."""
     hid = hold.get("id") if isinstance(hold, dict) else None
     if not hid:
         return False, "the hold has no id"
@@ -83,8 +93,12 @@ def acknowledged(snap, hold):
     allowed = slots - reserve_of(hold, slots)
     if cap > allowed:
         return False, "the gateway acknowledged the hold but is not enforcing its reserve"
+    if live is None:
+        return False, "cannot read the running job units"
     if running > allowed:
         return False, f"{running} job(s) still running"
+    if live > allowed:
+        return False, f"{live} job unit(s) still running outside the gateway's count (orphaned or not stopped)"
     return True, "acknowledged and drained"
 
 

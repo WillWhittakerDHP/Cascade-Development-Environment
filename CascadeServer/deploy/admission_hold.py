@@ -20,6 +20,12 @@ last admission decision enforced, and shows no more running jobs than the hold a
 published before the hold existed, by a gateway that has stopped, or by an older gateway that knows nothing of holds
 never counts; the step then waits, and defers when the drain time runs out.
 
+The running count is also checked against systemd itself: no more `cascade-job-*` transient units may be running
+than the hold allows, so a job whose unit outlived a gateway restart, or whose cancel failed, is waited for too.
+
+`extend` moves the ceiling to N seconds from now, keeping the hold's id; step 47 calls it just before the build
+starts, so the ceiling is counted from the build's start and not from the drain.
+
 `release` removes the hold only once the unit it names has ended. If stopping the unit failed, the hold stays in
 force (the running unit keeps it valid) and lapses when the unit ends, at the latest at its ceiling. The rule itself
 is in gateway/cascade_gateway/hold.py, which the gateway uses too.
@@ -28,6 +34,7 @@ is in gateway/cascade_gateway/hold.py, which the gateway uses too.
     admission_hold.py drained  FILE JOBS_FILE --pid PID --secs N [--poll S]
                                exit 0 once the gateway has acknowledged PID's hold and runs <= slots-reserve jobs;
                                1 on timeout (with the reason); 4 if the hold has ended or is no longer PID's
+    admission_hold.py extend   FILE --pid PID --secs N           ceiling = now + N, if PID owns a valid hold (else 4)
     admission_hold.py release  FILE --pid PID [--wait-unit S]
                                removes the hold if PID owns it and its unit has ended (waiting up to S seconds);
                                3 if another process owns it; 5 if the unit is still running (the hold is kept)
@@ -40,7 +47,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
-from cascade_gateway.hold import acknowledged, new_id, proc_start, read, unit_alive, validity  # noqa: E402  (standard library only)
+from cascade_gateway.hold import acknowledged, live_job_units, new_id, proc_start, read, unit_alive, validity  # noqa: E402  (standard library only)
 
 
 def write(path, obj):
@@ -91,13 +98,21 @@ def main(argv):
             if not hold or hold.get("pid") != pid or not validity(hold)[0]:
                 print("the hold has ended, is no longer valid or is no longer this process's", file=sys.stderr)
                 return 4
-            ok, why = acknowledged(read(jobs), hold)
+            ok, why = acknowledged(read(jobs), hold, live_job_units())
             if ok:
                 return 0
             if time.time() >= deadline:
                 print(f"not drained after {o['secs']}s: {why}", file=sys.stderr)
                 return 1
             time.sleep(poll)
+    if cmd == "extend":
+        (f,), o = args(rest, {"pid", "secs"})
+        cur = read(f)
+        if not cur or cur.get("pid") != int(o["pid"]) or not validity(cur)[0]:
+            print("no valid hold owned by this process", file=sys.stderr)
+            return 4
+        write(f, dict(cur, until=time.time() + float(o["secs"])))
+        return 0
     if cmd == "release":
         (f,), o = args(rest, {"pid", "wait-unit"})
         cur = read(f)

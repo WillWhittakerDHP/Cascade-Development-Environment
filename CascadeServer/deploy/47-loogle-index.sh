@@ -6,7 +6,8 @@
 # staged binary (step 46) built with the shelf's toolchain and a Lake trace for Mathlib (Loogle keys the index to
 # Mathlib's depHash and refuses a stale one). It then holds gateway admission for the whole build (CE-21 L0; see
 # admission_hold.py): new compute jobs wait in the gateway's queue, running ones finish, and the build starts only
-# once the serving gateway has acknowledged this hold by id and runs nothing (up to index_drain_secs, else the build
+# once the serving gateway has acknowledged this hold by id and runs nothing, and systemd runs no cascade-job unit
+# either (up to index_drain_secs, else the build
 # is deferred; a gateway that does not know holds never acknowledges). The hold ends however this step ends: the EXIT
 # trap stops the build's unit and removes the hold once the unit has ended (if the stop fails, the hold is kept and
 # lapses when the unit ends); if this shell is killed outright, the hold lapses when the unit ends, and at the latest
@@ -76,6 +77,8 @@ fi
 avail=$(awk '/MemAvailable/ {printf "%d", $2/1048576}' /proc/meminfo)
 [ "$avail" -ge "$min" ] || { log "WARNING Mathlib index deferred: MemAvailable ${avail} GiB < ${min} GiB after draining"; exit 0; }
 
+# the ceiling now counts from the build's start: its RuntimeMaxSec plus ten minutes for stopping and recording
+$AH extend "$HOLD" --pid $$ --secs $((runmax + 600)) || die "the admission hold ended before the build started"
 python3 -I -B "$DEPLOY_DIR/lake_hashes.py" "$shelf/packages" > /tmp/cascade-loogle-hashes.json \
   || die "the shelf has .hash files Lake cannot read (see /tmp/cascade-loogle-hashes.json)"
 mem=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["index_memory_max"])' "$CFG")
