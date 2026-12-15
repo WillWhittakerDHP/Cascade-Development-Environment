@@ -309,7 +309,9 @@ research)
   LH=$(sed -n 's/^CASCADE_LESSONS_HOSTNAME=//p' /etc/cascade/server.env 2>/dev/null | tr -d '"'"'"' ')
   if [ -n "$LH" ]; then
     # Open site (Owner, 9 Dec 2026): no invitation needed.
-    curl -s -H "Host: $LH" $U/atlas/ | grep -q 'id="atlas-config"'; ok $? "atlas: open, the page from the atlas branch"
+    # Fetch whole, then test: with pipefail, `curl | grep -q` fails once the page outgrows a pipe buffer (grep exits
+    # at the first match and curl dies writing the rest). Match the config the server injects, not the page's comment.
+    curl -sS -m 60 -o /tmp/e2e-atlas.html -H "Host: $LH" $U/atlas/ && grep -q '<script id="atlas-config" type="application/json">' /tmp/e2e-atlas.html; ok $? "atlas: open, the page from the atlas branch"
     curl -s -H "Host: $LH" $U/atlas/data/latest | jqok 'd["schema"] == "cascade.atlas-edition/1"'; ok $? "atlas: open, the latest edition"
     curl -fsS -m 90 -H "Host: $LH" "$U/atlas/data/$AC/citations.json" | AC="$AC" python3 -I -c 'import json,os,sys; d=json.load(sys.stdin); sys.exit(0 if d["schema"]=="cascade.atlas-citations/1" and d["commit"]==os.environ["AC"] and d["cards"] else 1)'; ok $? "atlas: one complete citation index at the saved edition"
     c=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $LH" "$U/_lesson/state?lesson=books-i-ii&version=x"); [ "$c" = 200 ]; ok $? "lessons: a visitor without an invitation reads ($c)"
