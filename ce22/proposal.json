@@ -1,0 +1,123 @@
+{
+  "meta": {
+    "commission": "CE-22",
+    "mode": "proposal only; nothing written to the research memory",
+    "build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+    "memory_head_read": "3c0705edd3520986a7e7eb814bee5449e628dbbd",
+    "date": "2026-12-15",
+    "schema": "see the top of ce22/proposal.md",
+    "companion_files": ["ce22/proposal.md", "ce22/architect/structure.json", "ce22/architect/report.md", "ce22/ProjFibre.lean"]
+  },
+  "evidence": [
+    {"id": "E1", "what": "inspect_definition Form.Pres.Open.Cut.fibre_product + source_read LEAN/Form/OpenGlue.lean 546-579 (1.0.1, sha256 e280e4923e43944569bfd16e860315e0ca43741c0fecc7df10d646895d7976a7): side sets C.ins '' C.fam nm, C.out '' C.fam nm; proof uses C.amalg and face_compat only; pre: ins := C.ins, out := C.out, iota = kappa := C.face"},
+    {"id": "E2", "what": "inspect_definition Cascade.TreeFamily.Tree.amalg_cut: value_refs fits_append, len_of_fits, splitAt_append; no cut_image"},
+    {"id": "E3", "what": "trace_dependencies Cascade.TreeFamily.Tree.cut_image used_by: count 0, complete (1.0.1)"},
+    {"id": "E4", "what": "inspect_experimental B1B91Lex.amalg_iff_image_eq_join @ exp:14e3483a73508e72db705ac994ab1426335c807d B1B91/Lex1Probes.lean 124-148, build 1.0.1+lean4.36.0-1657eb89fad5eb75, sha256 e846af2f67d84849e3a3544ceb3fde217db5f9fb2cc0fc2ab4d6e97cebf0ad30, axioms propext Quot.sound; statement: Amalg S <-> image = join of own projections, for every PreSurgery S"},
+    {"id": "E5", "what": "ce22-3a926e:ce22/ProjFibre.lean (unpublished), lean_check ok on 1.0.1+lean4.36.0-1657eb89fad5eb75, 3 declarations, axioms Quot.sound Classical.choice propext, sha256 0223b1feece803ed5d8216773f7b18ff1753c2f318975ab6bb1c2b74f740a056: CE22.image_eq_join_proj_iff, CE22.cut_fibre_product_of_amalg, CE22.cut_amalg_of_fibre_product"},
+    {"id": "E6", "what": "card texts: eatw8ek2 rev daefb0c0da6ac6eb, wc6w95nz rev 987f3047ee217baa, h2m89gmt rev b6bcee0b16666e22, kgmk83rg, pby9dm6q, a49zgm4a (full); rka6yn9p section 1 and section 5 (verbatim confirmed 2026-12-15), vhh3gh9e claim; rka6yn9p has no depends_on inbound, refined by k7jfzej7"},
+    {"id": "E7", "what": "architect report ce22/architect/report.md and ce22/architect/structure.json (F1-F6, P1-P5, D1-D11)"}
+  ],
+  "changes": [
+    {
+      "id": "C1", "order": 1, "op": "revise", "card": "eatw8ek2", "revision_kind": "substantive",
+      "expect_revision": "daefb0c0da6ac6eb",
+      "reason": "CE-22: §3's fibre_product is the projection form, equivalent to Cut.amalg (B1B91Lex.amalg_iff_image_eq_join, recompiled on 1.0.1; fibre_product's proof uses only Cut.amalg and face_compat); distinguished from Tree.cut_image's independent-sides fibre product; §Open gains the presentation counterpart of cut_image.",
+      "replacements": [
+        {"section": "claim (warrant paragraph)",
+         "current_text": "except `RR14C2.Reentry.plain_locality_fails`, which is experimental Lean at the commit named in §4.",
+         "replacement_text": "except `RR14C2.Reentry.plain_locality_fails` (§4) and `B1B91Lex.amalg_iff_image_eq_join` (§3), which are experimental Lean at the commits named there."},
+        {"section": "3. Sealed cuts with a naming discipline amalgamate",
+         "current_text": "The family is the fibre product of its parts over face values (`Form.Pres.Open.Cut.fibre_product`), and every inside question is local at the face (`Form.Pres.Open.Cut.field_local`).",
+         "replacement_text": "The pair image of the family is the compatible join, over face values, of the family's own inside parts and its own outside parts (`Form.Pres.Open.Cut.fibre_product`). This restates amalgamation and adds nothing to it. `fibre_product` is proved from `Cut.amalg` and `face_compat` alone. Conversely, for any `Cascade.Assembly.PreSurgery`, the image equals the join of its own projections iff `Amalg` holds (`B1B91Lex.amalg_iff_image_eq_join`, B1B91/Lex1Probes.lean @ exp:14e3483a73508e72db705ac994ab1426335c807d, build 1.0.1+lean4.36.0-1657eb89fad5eb75: the projection case, h2m89gmt item 4, `Cascade.Assembly.irect_iff`). Applied at `C.pre nm`, whose halves and interfaces are `C.ins`, `C.out` and `C.face` by definition, that lemma gives `Cut.amalg` back from `fibre_product` (argued: a direct application, checked in an unpublished CE-22 workspace). It is not a fibre product over side sets defined independently of the completions, as `Cascade.TreeFamily.Tree.cut_image` is for tree families (wc6w95nz §1, §7). The release has no notion of an inside or outside part that is admissible without being part of a completion, and `recomb_completes` recombines two whole completions. Every inside question is local at the face (`Form.Pres.Open.Cut.field_local`)."},
+        {"section": "Open",
+         "current_text": null,
+         "replacement_text": "- Fibre product over side sets independent of the completions. `Tree.cut_image` joins side families defined without reference to the whole family, and its backward direction glues side-feasible halves that occur in no member (wc6w95nz §1, §3). The sealed-cut counterpart would define `insAdm, outAdm : Set Form.Pres.Open.Cut.Part` without reference to `C.fam nm` (for instance from the inside and outside sub-presentations) and prove that the pair image of `C.fam nm` is `join insAdm outAdm` over face equality. Since `Cut.amalg` holds, by `Research.B002.image_eq_join_iff` (h2m89gmt) this amounts to the two identifications for those sets. It needs a recombination lemma from admissible parts, not from two completions (`recomb_completes` assumes `R.Completes G₁` and `R.Completes G₂`). Whether such side sets exist, and whether the identifications hold for them, is open."}
+      ],
+      "lean_add": [
+        {"decl": "B1B91Lex.amalg_iff_image_eq_join", "source": "exp:14e3483a73508e72db705ac994ab1426335c807d", "path": "B1B91/Lex1Probes.lean", "build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+         "receipt": {"decl": "B1B91Lex.amalg_iff_image_eq_join", "source": "exp:14e3483a73508e72db705ac994ab1426335c807d", "path": "B1B91/Lex1Probes.lean", "build": "1.0.1+lean4.36.0-1657eb89fad5eb75", "sha256": "e846af2f67d84849e3a3544ceb3fde217db5f9fb2cc0fc2ab4d6e97cebf0ad30", "verified_at": "2026-12-15T03:26:40Z", "module": "Lex1Probes", "axioms": ["propext", "Quot.sound"]}}
+      ],
+      "grade": "unchanged (formal)",
+      "evidence": ["E1", "E4", "E5", "E7"]
+    },
+    {
+      "id": "C2", "order": 2, "op": "revise", "card": "wc6w95nz", "revision_kind": "substantive",
+      "expect_revision": "987f3047ee217baa",
+      "reason": "CE-22: §7 sharpened. The two classes are parallel at the level of Amalg, not at the fibre-product level: Cut.fibre_product is the projection form, equivalent to Cut.amalg (B1B91Lex.amalg_iff_image_eq_join), while Tree.cut_image joins independently defined sides. The §8 item points to eatw8ek2 §Open; the §1 pointer is corrected (vhh3gh9e has items, not sections).",
+      "replacements": [
+        {"section": "1. What the construction supplies at a root cut",
+         "current_text": "(`Research.A007.TwoNode.tree_cut_field`, vhh3gh9e §5)",
+         "replacement_text": "(`Research.A007.TwoNode.tree_cut_field`, vhh3gh9e item 5)"},
+        {"section": "7. Sealed cuts of presentations (parallel)",
+         "current_text": "Warrant: formal (adopted 1.0.1, `Form/OpenGlue.lean`). That the two are unrelated is a statement about the absence of Lean.\n\n`Form.Pres.Open.Cut.amalg C nm : Cascade.Assembly.Amalg (C.pre nm)` concludes the same predicate for sealed cuts of presentations. It is proved by recombination (`C.recomb`, `recomb_completes`, `ins_recomb`, `out_recomb`).\n\nNo Lean relates it to `Tree.cut_image` or `Tree.amalg_cut`. These are parallel derivations of Amalg for two constructed classes, and neither is known to imply the other.",
+         "replacement_text": "Warrant: formal for the declarations (adopted 1.0.1, `Form/OpenGlue.lean`; `B1B91Lex.amalg_iff_image_eq_join` experimental at exp:14e3483a73508e72db705ac994ab1426335c807d). The comparison is argued from the statements and the proofs.\n\n`Form.Pres.Open.Cut.amalg C nm : Cascade.Assembly.Amalg (C.pre nm)` concludes the same predicate for sealed cuts of presentations. It is proved by recombining two completions with equal face values (`C.recomb`, `recomb_completes`, `ins_recomb`, `out_recomb`).\n\n- At the level of Amalg the two are parallel. `Tree.amalg_cut` recombines two members by `fits_append`, and `Cut.amalg` recombines two completions by `recomb_completes`: both recombine realized members. Both feed the same field-locality step (`Tree.fieldEq_cut` through `fieldEq_iff_amalg`; `Cut.field_local` through `field_of_amalg`).\n- At the level of the fibre product they are not parallel. `Form.Pres.Open.Cut.fibre_product` joins the family's own projections `C.ins '' C.fam nm` and `C.out '' C.fam nm`. It is proved from `Cut.amalg` and is equivalent to it: this is the projection case (h2m89gmt item 4; `B1B91Lex.amalg_iff_image_eq_join`; eatw8ek2 §3). `Tree.cut_image` joins side families defined without reference to the whole family, which is the content identified in §3. The release has no presentation counterpart of `cut_image`. `recomb_completes` corresponds to `fits_append` as used in `amalg_cut`, not to `fits_append` as used in `cut_image`'s backward direction, which glues side-feasible halves that occur in no member.\n- No Lean relates the two classes, and neither is known to imply the other."},
+        {"section": "8. Open",
+         "current_text": "- Whether there is any relation between tree cuts and sealed presentation cuts (§7).",
+         "replacement_text": "- A presentation counterpart of `cut_image` (§7): side sets for sealed cuts defined without reference to the completions, with the two identifications for them. Stated in eatw8ek2 §Open."}
+      ],
+      "lean_add_optional": ["same B1B91Lex.amalg_iff_image_eq_join citation as C1"],
+      "grade": "unchanged (argued)",
+      "evidence": ["E1", "E2", "E4", "E5", "E7"]
+    },
+    {
+      "id": "C3", "order": 3, "op": "revise", "card": "rka6yn9p", "revision_kind": "substantive",
+      "expect_revision": "read with research_get before revising (section text confirmed verbatim 2026-12-15)",
+      "precondition": "U3: check k7jfzej7 (refines rka6yn9p) for the same 'through cut_image' sentence",
+      "reason": "CE-22: §5 said amalg_cut/amalg_at are proved 'through the fibre product Tree.cut_image'. That is false in 1.0.1: amalg_cut is proved directly from fits_append (value_refs), and cut_image has no users (trace_dependencies). The retired pointers tc39pgka and qwz9zeh5 are replaced by their current account, wc6w95nz. Cut.fibre_product is identified as §1's fibre-product form.",
+      "replacements": [
+        {"section": "5. Constructions that amalgamate",
+         "current_text": "The results above are characterizations; whether a family built from constructors amalgamates is proved family by family. Proved: cuts of tree families at a node (`Cascade.TreeFamily.Tree.amalg_cut`, `Tree.amalg_at`) through the fibre product `Tree.cut_image`, which also yields the separator (record tc39pgka); edge cuts are not derived (qwz9zeh5). Sealed cuts of presentations (`Form.Pres.Open.Cut.amalg`). Surgeries with a gluing map (`ISurgery.amalg`). Failures and limits: record d73zg246.",
+         "replacement_text": "The results above are characterizations; whether a family built from constructors amalgamates is proved family by family. Proved: cuts of tree families at a node (`Cascade.TreeFamily.Tree.amalg_cut`, `Tree.amalg_at`), directly from `Forest.fits_append`. `Tree.cut_image`, the fibre product over side families defined independently of the whole family, is a separate adopted theorem with no users in 1.0.1. Amalg at node cuts and the separator are re-derived from it and its identifications experimentally (wc6w95nz §1, §4, §5). Amalg at edge cuts is not stated; an edge cut is a node cut once the parent value is duplicated (wc6w95nz §6). Sealed cuts of presentations (`Form.Pres.Open.Cut.amalg`); their `Cut.fibre_product` is the fibre-product form of §1 at `C.pre nm`, equivalent to `Cut.amalg` (eatw8ek2 §3). Surgeries with a gluing map (`ISurgery.amalg`). Failures and limits: record d73zg246."}
+      ],
+      "evidence": ["E2", "E3", "E6"]
+    },
+    {"id": "C4", "order": 4, "op": "relate", "card": "eatw8ek2", "relation_type": "relates", "target": "rka6yn9p",
+     "note": "§3: Cut.fibre_product is §1's fibre-product form (B1B91Lex.amalg_iff_image_eq_join) at C.pre nm, so it restates Cut.amalg (listed in §5).",
+     "reason": "CE-22: link the projection-form theorem to the card holding the general PreSurgery lemma.",
+     "evidence": ["E1", "E4", "E5"]},
+    {"id": "C5", "order": 5, "op": "relate", "card": "eatw8ek2", "relation_type": "relates", "target": "h2m89gmt",
+     "note": "§3: Cut.fibre_product is item 4 (projection side sets, identifications automatic). A fibre product over side sets independent of the completions is §Open; it would need the two identifications. recomb_completes does not supply them.",
+     "reason": "CE-22: eatw8ek2 does not rest on h2m89gmt (so not depends_on/refines), but its §3 and §Open are placed by it.",
+     "evidence": ["E1", "E5", "E7"]},
+    {"id": "C6a", "order": 6, "op": "relate_note_fix", "card": "wc6w95nz", "relation_type": "relates", "target": "eatw8ek2",
+     "old_note": "§6: the parallel derivation of Amalg for sealed cuts",
+     "note": "§7: parallel at the level of Amalg (recombination of realized members); Cut.fibre_product is the projection form, not a counterpart of Tree.cut_image",
+     "reason": "section renumbered; §7 is the parallel.",
+     "fallback": "if a duplicate relation is refused: research_relate remove=true with the same reason, then add with the new note",
+     "evidence": ["E6", "E7"]},
+    {"id": "C6b", "order": 7, "op": "relate_note_fix", "card": "wc6w95nz", "relation_type": "relates", "target": "pby9dm6q",
+     "old_note": "message passing and Tree.separator in their own account; §3 gives the separator's root-value derivation from cut_image",
+     "note": "message passing and Tree.separator in their own account; §5 derives the separator as a cut fact plus message exactness",
+     "reason": "section renumbered; the separator is §5.",
+     "fallback": "as C6a",
+     "evidence": ["E6"]},
+    {"id": "C6c", "order": 8, "op": "relate_note_fix", "card": "wc6w95nz", "relation_type": "relates", "target": "cak2y76n",
+     "old_note": "§5: eqRep_iff_difunctional separates edge cuts from node cuts",
+     "note": "§6: eqRep_iff_difunctional separates edge cuts from node cuts",
+     "reason": "section renumbered; the boundary is §6.",
+     "fallback": "as C6a",
+     "evidence": ["E6"]}
+  ],
+  "rejected": [
+    {"direction": "D7 split wc6w95nz", "reason": "a difference in kinds of warrant is not by itself a reason to split; warrant is already stated per section; §3's restatement is managed by depends_on h2m89gmt; about 50 Lean citations would be duplicated; the real defect (§7) is fixed by C2", "evidence": ["E6", "E7"]},
+    {"direction": "D1 target kgmk83rg", "reason": "rka6yn9p §1 holds the exact PreSurgery lemma; kgmk83rg's irect_iff needs amalg_iff_irect_image to transfer; rka6yn9p already relates to kgmk83rg", "evidence": ["E4", "E6"]},
+    {"direction": "D2 as depends_on/refines", "reason": "eatw8ek2 does not rest on h2m89gmt; relates only (C5)", "evidence": ["E1"]},
+    {"direction": "D6 redirect pby9dm6q->hwz85gr5", "reason": "the retired id resolves through its carry into wc6w95nz §1; the edge wc6w95nz->pby9dm6q exists; C6b fixes its note", "evidence": ["E6"]},
+    {"direction": "D8 retype wc6w95nz->cak2y76n as depends_on", "reason": "§6 cites the release theorem eqRep_iff_difunctional directly; a card depends_on would create false exposure", "evidence": ["E6"]},
+    {"direction": "D10 vhh3gh9e->h2m89gmt", "reason": "the architect and the archivist argue opposite readings, both unchecked in Lean; the comparison is open question a49zgm4a (a); see U4", "evidence": ["E6", "E7"]},
+    {"direction": "record CE22.image_eq_join_proj_iff as a finding", "reason": "duplicates B1B91Lex.amalg_iff_image_eq_join", "evidence": ["E4", "E5"]}
+  ],
+  "must_not": [
+    "merge h2m89gmt into kgmk83rg or eatw8ek2 (loses Indep.*, Diag.separation, Empty.separation and the projection/independent-sides distinction)",
+    "say that recomb_completes supplies h2m89gmt's identifications, or that Cut.fibre_product is an instance of image_eq_join_iff with independent sides",
+    "describe Tree.amalg_cut as proved through cut_image",
+    "cite ce22-3a926e declarations in any card's lean list (unpublished; CE-22 forbids publishing)",
+    "raise wc6w95nz's grade, or settle a49zgm4a or any other question"
+  ],
+  "unresolved": [
+    "U1: formal citation for C1(b)'s instance step; the CE22.* instances are checked but unpublished; a later published re-proof can be lean_added, with a wording revision replacing the argued parenthesis",
+    "U2 (D11): wc6w95nz frontmatter B1A02.SeparatorBridge entries give a commit as the build, with no path or source; the file at exp:bb9b8843 was not located; research_revise only appends citations",
+    "U3: k7jfzej7 (refines rka6yn9p) not read; check it for the 'through cut_image' sentence before C3",
+    "U4: open Research.A007.TwoNode (lab/a007-twonode @ 84c73757) to decide whether cut_field_of_glueClosed is an independent-sides fibre product and whether constrained_carrier_breaks is Amalg failing (Diag.separation shape); record in a49zgm4a Known, not in a relation note"
+  ]
+}
