@@ -1,0 +1,61 @@
+{
+  "schema": "ce22.structure/1",
+  "build": {"release": "1.0.1", "build_id": "1.0.1+lean4.36.0-1657eb89fad5eb75"},
+  "declarations": [
+    {"name": "Cascade.Assembly.join", "kind": "def", "module": "Cascade.Assembly", "origin": "release", "axioms": [], "statement": "join G1 G2 K = {(x,y) | x in G1, y in G2, K x y}", "role": "common target form"},
+    {"name": "Cascade.Assembly.PreSurgery", "kind": "structure", "module": "Cascade.Assembly", "origin": "release", "axioms": [], "statement": "a cut: ins, out, interfaces iota, kappa agreeing on the family", "role": "notion of cut"},
+    {"name": "Cascade.Assembly.Amalg", "kind": "def", "module": "Cascade.Assembly", "origin": "release", "axioms": [], "statement": "matching inside and outside halves co-occur in one member", "role": "amalgamation"},
+    {"name": "Cascade.Assembly.irect_iff", "kind": "theorem", "module": "Cascade.Assembly", "origin": "release", "axioms": ["propext", "Quot.sound"], "statement": "a set of pairs is recombination-closed at matching interface values iff it is the interface-equality join of its projections", "role": "projection-case characterization"},
+    {"name": "Cascade.Assembly.eqRep_iff_difunctional", "kind": "theorem", "module": "Cascade.Assembly", "origin": "release", "axioms": [], "statement": "a relation is an equality of single-valued readouts iff difunctional", "role": "separates edge joins from interface joins"},
+    {"name": "Form.Pres.Open.Cut.amalg", "kind": "theorem", "module": "Form.OpenGlue", "origin": "release", "axioms": [], "statement": "sealed cuts under a naming discipline amalgamate (via recomb)", "role": "content of fibre_product"},
+    {"name": "Form.Pres.Open.Cut.fibre_product", "kind": "theorem", "module": "Form.OpenGlue", "origin": "release", "axioms": ["propext", "Classical.choice", "Quot.sound"], "statement": "image of fam = join of the projections over face equality", "role": "P1 item; projection case"},
+    {"name": "Cascade.TreeFamily.Tree.amalg_cut", "kind": "theorem", "module": "Cascade.Assembly.JoinTree", "origin": "release", "axioms": ["propext"], "statement": "a tree family amalgamates at a root cut", "role": "P2 premise"},
+    {"name": "Cascade.TreeFamily.Tree.cut_image", "kind": "theorem", "module": "Cascade.Assembly.JoinTree", "origin": "release", "axioms": ["propext", "Quot.sound"], "statement": "image at a root cut = join of the two subtree families over root-value equality", "role": "P1 item; independent side sets"},
+    {"name": "Cascade.TreeFamily.Tree.fits_edge_join", "kind": "theorem", "module": "Cascade.Assembly.JoinTree", "origin": "release", "axioms": ["propext"], "statement": "pointwise: whole fits iff reparametrized pair in join of subtree family and rest family over edge relation c", "role": "P1 item; join over a relation"},
+    {"name": "Cascade.TreeFamily.Forest.fits_append", "kind": "theorem", "module": "Cascade.TreeFamily", "origin": "release", "axioms": [], "statement": "fits of a concatenated forest are concatenations of fits", "role": "content of tree identifications"},
+    {"name": "CE22.image_eq_join_iff", "kind": "theorem", "module": "ce22/Cut.lean", "origin": "workspace:ce22-a4d6c7", "axioms": ["module: propext, Quot.sound, Classical.choice"], "statement": "image = join G1 G2 (iota = kappa) iff Amalg and inside and outside identifications", "role": "corrected P2; re-proof of memory h2m89gmt on 1.0.1"},
+    {"name": "CE22.image_eq_join_proj", "kind": "theorem", "module": "ce22/Cut.lean", "origin": "workspace:ce22-a4d6c7", "axioms": ["module-level"], "statement": "Amalg implies image = join of projections", "role": "projection case"},
+    {"name": "CE22.fibre_product_via", "kind": "theorem", "module": "ce22/Cut.lean", "origin": "workspace:ce22-a4d6c7", "axioms": ["module-level"], "statement": "fibre_product from image_eq_join_proj and Cut.amalg", "role": "shows fibre_product is the projection instance"},
+    {"name": "CE22.P2Statement", "kind": "def", "module": "ce22/Cut.lean", "origin": "workspace:ce22-a4d6c7", "axioms": [], "statement": "P2 as proposed", "role": "proposal"},
+    {"name": "CE22.p2_false", "kind": "theorem", "module": "ce22/Cut.lean", "origin": "workspace:ce22-a4d6c7", "axioms": ["module-level"], "statement": "not P2Statement (Gamma={false}, ins=id, trivial out/interface, side sets univ)", "role": "refutation"},
+    {"name": "CE22.tree_ins_ident", "kind": "theorem", "module": "ce22/Cut.lean", "origin": "workspace:ce22-a4d6c7", "axioms": ["module-level"], "statement": "realized inside halves at a root cut = F-fits matched by some G-fit at the root value", "role": "identification"},
+    {"name": "CE22.tree_out_ident", "kind": "theorem", "module": "ce22/Cut.lean", "origin": "workspace:ce22-a4d6c7", "axioms": ["module-level"], "statement": "mirror of tree_ins_ident", "role": "identification"},
+    {"name": "CE22.cut_image_via", "kind": "theorem", "module": "ce22/Cut.lean", "origin": "workspace:ce22-a4d6c7", "axioms": ["module-level"], "statement": "cut_image from amalg_cut + both identifications via image_eq_join_iff", "role": "corrected P2 route"},
+    {"name": "CE22.edge_compat_not_eqRep", "kind": "theorem", "module": "ce22/Cut.lean", "origin": "workspace:ce22-a4d6c7", "axioms": ["module-level"], "statement": "<= on Bool is not an equality of single interface values", "role": "edge joins are not interface joins in general"}
+  ],
+  "relations": [
+    {"from": "Form.Pres.Open.Cut.fibre_product", "to": "CE22.image_eq_join_iff", "type": "instance_of", "evidence": "lean:CE22.fibre_product_via (projection side sets)"},
+    {"from": "Cascade.TreeFamily.Tree.cut_image", "to": "CE22.image_eq_join_iff", "type": "instance_of", "evidence": "lean:CE22.cut_image_via (independent side sets)"},
+    {"from": "Cascade.TreeFamily.Tree.fits_edge_join", "to": "CE22.image_eq_join_iff", "type": "not_instance_of", "evidence": "argued: compatibility c arbitrary (lean:CE22.edge_compat_not_eqRep), pointwise iff, no PreSurgery"},
+    {"from": "Form.Pres.Open.Cut.fibre_product", "to": "Form.Pres.Open.Cut.amalg", "type": "uses", "evidence": "trace_dependencies"},
+    {"from": "Cascade.TreeFamily.Tree.cut_image", "to": "Cascade.TreeFamily.Forest.fits_append", "type": "uses", "evidence": "trace_dependencies"},
+    {"from": "Cascade.TreeFamily.Tree.cut_image", "to": "Cascade.TreeFamily.Tree.amalg_cut", "type": "not_instance_of", "evidence": "trace_dependencies: cut_image's proof does not reference amalg_cut"},
+    {"from": "Cascade.TreeFamily.Forest.fits_append", "to": "CE22.tree_ins_ident", "type": "content_of", "evidence": "lean"},
+    {"from": "CE22.image_eq_join_proj", "to": "Cascade.Assembly.irect_iff", "type": "rederived_by", "evidence": "argued: same content in image form"},
+    {"from": "CE22.p2_false", "to": "CE22.P2Statement", "type": "refutes", "evidence": "lean:CE22.p2_false"}
+  ],
+  "classification": [
+    {"decl": "Form.Pres.Open.Cut.fibre_product", "side_sets": "projections", "compatibility": "interface equality (face)", "needs_amalg": true, "form": "image equality", "content": "Form.Pres.Open.Cut.amalg"},
+    {"decl": "Cascade.TreeFamily.Tree.cut_image", "side_sets": "independent (subtree families)", "compatibility": "interface equality (root value, shared node)", "needs_amalg": "implied by the identifications for trees", "form": "image equality", "content": "two identifications, from Forest.fits_append"},
+    {"decl": "Cascade.TreeFamily.Tree.fits_edge_join", "side_sets": "independent (subtree and rest)", "compatibility": "arbitrary Boolean relation c (no shared node)", "needs_amalg": false, "form": "pointwise iff under label reparametrization", "content": "unfolding (simp; tauto)"}
+  ],
+  "memory_cards": [
+    {"id": "h2m89gmt", "kind": "finding", "grade": "formal", "version": "exp:50ea1fbd...", "bearing": "abstract characterization; corrected P2"},
+    {"id": "wc6w95nz", "kind": "finding", "grade": "argued", "version": "exp:bb9b8843...", "bearing": "tree account; presents cut_image and edge cuts separately (section 6)"},
+    {"id": "eatw8ek2", "kind": "finding", "grade": "formal", "bearing": "presentation account; cites fibre_product"},
+    {"id": "kgmk83rg", "kind": "finding", "grade": "formal", "bearing": "irect_iff account; refined by h2m89gmt"},
+    {"id": "j247awyz", "kind": "obligation", "grade": null, "state": "open", "version": "N", "depends_on": ["bq5dg7c9", "tpgx49y2", "d2rzre4v"]},
+    {"id": "d2rzre4v", "kind": "obligation", "grade": null, "state": "open", "version": "1.0.0", "depends_on": ["j247awyz", "tpgx49y2"]}
+  ],
+  "proposals": {
+    "P1": {"verdict": "reject merge", "action": "keep accounts separate; add relates eatw8ek2 -> h2m89gmt (projection case) and a note that fits_edge_join is a join over a relation"},
+    "P2": {"verdict": "false as stated", "evidence": "lean:CE22.p2_false", "correction": "lean:CE22.image_eq_join_iff", "cut_image_route": "lean:CE22.cut_image_via needs the identifications, not amalg_cut alone"},
+    "P3": {"verdict": "reject edge removal", "reason": "both cards are ungraded open obligations; mutual depends_on records co-requisite discharge, not circular warrant", "action": "keep both edges; optionally annotate as co-requisite; audit graded dependants"}
+  },
+  "open": [
+    "kinds/grades of rng9y58n, z68empv6, k7b2axyg, j7cw4tr3 not audited",
+    "edge-to-node re-encoding (wc6w95nz section 6) not formalized",
+    "identification of ins '' C.fam nm with an independently defined family for sealed cuts",
+    "no case-bank draws or independent review; conclusions provisional"
+  ]
+}
