@@ -1,0 +1,76 @@
+{
+  "schema": "ce22.correspondence/1",
+  "commission": "CE-22",
+  "build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+  "memory_head": "3c0705edd3520986a7e7eb814bee5449e628dbbd",
+  "seed": {
+    "id": "cy559xr7",
+    "version": "exp:63fcec7a8a839ea02992378a6926aa83a9ddda19",
+    "checked_on_active_release": false,
+    "sections": {
+      "S1": {"claim": "Represents R Cr <-> Cr = Union_m box R m; points always represent", "grade": "formal", "decls": ["B3A12.Modes.represents_iff_boxes", "B3A12.Modes.represents_points"]},
+      "S2": {"claim": "one mode <-> IsBox Cr <-> Cr = canon (singles) (familyOf Cr); argued: = singleton-window local hull", "grade": "formal", "decls": ["B3A12.Modes.represents_unit_iff", "B3A12.Modes.box_iff_closed"]},
+      "S3": {"claim": "diagonal on X needs and attains |X| modes", "grade": "formal", "decls": ["B3A12.Modes.matched_modes_injective", "B3A12.Modes.matched_three_not_two", "B3A12.Recovery.matched_upper"]},
+      "S4": {"claim": "upward-closed Boolean criterion needs one mode per minimal accepted set; threshold k of n needs C(n,k)", "grade": "argued", "decls": []},
+      "S5": {"claim": "mode count depends on presentation: coordinatewise recoding preserves it, regrouping can lower it", "grade": "argued", "decls": []}
+    },
+    "existing_relations": ["craxn98c", "df25qa4g", "e24v8w23", "gpv5y936", "sb54h9s2", "yjz2x2tj", "pf5tbk8p", "wtv4j5cc", "azr8get3", "k5fjmbk5", "am6vc59s", "qpr93w2a", "dfzvkz47", "k7b2axyg"]
+  },
+  "cards": {
+    "akn89d8z": {"title": "Retained witness information for unary question languages", "kind": "finding", "grade": "formal", "version": "exp:ff6bb098576f6fa3ce74b1870e0e6e46905d9315", "checked_on": "1.0.1+lean4.36.0", "decls": ["Research.PatternLadder.realizable_iff_rectCover", "Research.PatternLadder.exclusive_realizable_iff"]},
+    "mq28rkmj": {"title": "Laws as constraints on admitted families ... separable <-> box", "kind": "finding", "grade": "argued account with formal sections", "version": "exp:de2f238f (SeparableLaws)", "decls": ["Organization.SeparableLaws.separable_iff_mixing", "Organization.SeparableLaws.sigMap_image_eq_pi", "Critic.exLaw_not_separable_general", "atMostOneLaw_not_separable"]},
+    "axp6q42f": {"title": "Locating an added duty (section 2)", "kind": "finding", "grade": "formal (section 2)", "version": "exp:94903be40c6627ddcee5f5730c5fc86e62e57c32", "decls": ["Duty.product_separable_iff_rect", "Duty.product_separable_iff_mixing", "Duty.separable_iff", "Duty.Bridges.hull2_eq_H", "Duty.conjAccepted_eq_iff", "Duty.Example.rect_not_conjAccepted"]},
+    "qnkpv7m3": {"title": "Determined negatives ... mix-closure = product (or empty)", "kind": "finding", "grade": "formal", "reviews": "1 stands", "version": "exp:e88f52cf6918bc15a09cab121793cbf2fc745990", "decls": ["PartialClassification.Marginals.mixClosed_iff_pi", "PartialClassification.Marginals.detNeg_iff_prodHull", "PartialClassification.Marginals.marginalAdequate_iff_clause", "PartialClassification.Marginals.Witness.diag_not_product"]},
+    "jpm9hqx8": {"title": "Inclusion-minimal routes form the unique least exact submenu", "kind": "finding", "grade": "argued (Lean cofinality step)", "version": "exp:13ad24ad8b5921404bb1d86c048fbbfbe4d12597", "decls": ["B3A05.Recovery.exact_submenu_iff"]},
+    "n3tdcmj8": {"title": "Exclusive classifications need one leaf per realized pair", "kind": "finding", "grade": "formal", "checked_on": "1.0.1+lean4.36.0-1657eb89fad5eb75", "decls": ["IntegratedRecovery.realizesPairs_iff", "IntegratedRecovery.allPairs_iff"]},
+    "j52km5bk": {"title": "Recoding a Boolean product: box-preserving bijections are signed permutations", "kind": "finding", "grade": "formal", "version": "exp:56610acb99ace1ae608ef05bada45fdf534c4fd3", "decls": ["RR18.HypercubeRecoding", "RR18.XorRecoding"]},
+    "tdz2bzw3": {"title": "Joint identification ... one-trial vs two-trial is a rectangle question", "kind": "finding", "grade": "formal", "version": "exp:d397851e4924e276f54ff1aa5d8d11ed092c896e", "decls": ["JointIdentification.Trials.twoTrial_imp_oneTrial_iff_rectangle"]},
+    "mh3yy3cg": {"title": "Splitting a criterion on a product into AND or OR of block conditions", "kind": "finding", "grade": "formal", "version": "exp:5527db8e96987a98d45e7d52a043065be5180bd2", "decls": ["B3A08.Grouping.conj_iff_splits", "B3A08.Grouping.splits_two_iff_rect"]},
+    "e2a4v8xa": {"title": "Outdoor isolation criterion fails unary disjunctive factorization", "kind": "finding", "grade": "formal", "version": "exp:13ad24ad8b5921404bb1d86c048fbbfbe4d12597", "decls": ["B3A05.Recovery.whole_not_unary_or"]},
+    "zt8vvn8w": {"title": "A box being closed under singleton reconstruction does not determine it", "kind": "finding", "grade": "argued", "version": "exp:63fcec7a8a839ea02992378a6926aa83a9ddda19", "decls": []},
+    "wjq8zk5t": {"title": "Gluing over an admitted carrier; for two coordinates gluing is rectangularity", "kind": "finding", "grade": "formal", "decls": ["Research.WindowGluing.coord_glue_iff_rectangle"]},
+    "d79mgs2k": {"title": "Marginal product is the Galois closure of projections/products", "kind": "finding", "grade": "formal", "decls": ["hull_least"]}
+  },
+  "release_decls": {
+    "Cascade.Assembly.Rect": "def Rect (G : Set (X x Y)) : Prop := forall p in G, forall p' in G, (p.1, p'.2) in G",
+    "Cascade.Assembly.rect_iff_product": "Rect G <-> G = (Prod.fst '' G) xs (Prod.snd '' G)"
+  },
+  "correspondences": [
+    {"card": "akn89d8z", "seed_section": "S1", "type": "identical", "scope": "parts = Bool", "dictionary": {"constituent i": "mode m", "A_i": "{v | R m false v}", "B_i": "{v | R m true v}", "k": "|Mode| with Mode = Fin k", "exclusive case": "point boxes (represents_points)"}, "evidence": "formal-via-ce22-bridge", "bridge_decls": ["CE22.realized_iff_represents", "CE22.representsPair_iff_rectUnion", "CE22.rect_subset"], "existing_link": "indirect: akn89d8z <-relates- e24v8w23 -relates-> cy559xr7", "recommended_relation": {"verb": "relates", "from": "akn89d8z", "to": "cy559xr7"}, "strength": 1},
+    {"card": "mq28rkmj", "seed_section": "S2", "type": "identical", "scope": "parts = bearers, values = signatures", "dictionary": {"Separable law": "Unit-moded representation", "A b": "R () p", "box": "IsBox", "bearerwise mixing": "box_iff_closed"}, "evidence": "statements compared; mq28rkmj Lean names read from card only", "existing_link": "indirect via am6vc59s", "recommended_relation": {"verb": "relates", "from": "mq28rkmj", "to": "cy559xr7"}, "strength": 2},
+    {"card": "axp6q42f", "seed_section": "S2", "type": "special_case", "scope": "two parts", "dictionary": {"exact pair (SA,SB)": "one-mode reading", "canonical pair": "canon (singles) (familyOf Cr)", "hull2": "singleton-window local hull"}, "evidence": "formal-via-ce22-bridge (CE22.unit_iff_rect, CE22.unit_iff_product)", "adds": ["formal link Duty.Bridges.hull2_eq_H to RR18.LocalHull, contradicting seed S2 remark in spirit", "weakest-sufficient conjunction strictly stronger than one mode"], "existing_link": "indirect via e24v8w23 and am6vc59s", "recommended_relation": {"verb": "relates", "from": "axp6q42f", "to": "cy559xr7"}, "strength": 3},
+    {"card": "qnkpv7m3", "seed_section": "S2", "type": "variant", "caveats": ["empty set: seed IsBox excludes empty set when P empty; qnkpv7m3 writes 'empty or pi' with Empty-index boundary", "two-point mix-closure equals box only for finite index; counterexample eventually-zero sequences in Bool^N"], "adds": ["complement form: marginalAdequate_iff_clause (unary OR clause)"], "evidence": "statements compared", "existing_link": "none within two steps", "recommended_relation": {"verb": "relates", "from": "qnkpv7m3", "to": "cy559xr7"}, "strength": 4},
+    {"card": "jpm9hqx8", "seed_section": "S4", "type": "special_case", "scope": "principal boxes {W | s subset W}", "evidence": "argued; key lemma formal in bridge", "bridge_decls": ["CE22.box_minimal_forces"], "existing_link": "none within two steps", "recommended_relation": {"verb": "relates", "from": "jpm9hqx8", "to": "cy559xr7"}, "strength": 5},
+    {"card": "n3tdcmj8", "seed_section": "S1,S3", "type": "special_case", "scope": "point boxes (exclusive witnesses)", "evidence": "formal-via-ce22-bridge", "bridge_decls": ["CE22.representsPair_points", "CE22.diag_rect_subsingleton", "CE22.diag_injective", "CE22.diag_upper"], "existing_link": "via akn89d8z only", "recommended_relation": {"verb": "relates", "from": "n3tdcmj8", "to": "cy559xr7"}, "strength": 6},
+    {"card": "j52km5bk", "seed_section": "S5", "type": "converse", "scope": "Boolean n-cube", "evidence": "statements compared", "existing_link": "none", "recommended_relation": {"verb": "relates", "from": "j52km5bk", "to": "cy559xr7"}, "strength": 7},
+    {"card": "zt8vvn8w", "seed_section": "S2", "type": "qualification", "evidence": "argued", "existing_link": "none", "recommended_relation": {"verb": "carries", "from": "cy559xr7", "to": "zt8vvn8w", "into": "2. One mode suffices exactly for a box (formal)", "alt": "relates"}, "strength": 8},
+    {"card": "tdz2bzw3", "seed_section": "S2", "type": "instance", "evidence": "formal-via-ce22-bridge (CE22.unit_iff_product)", "existing_link": "none", "recommended_relation": {"verb": "relates"}, "strength": 9},
+    {"card": "mh3yy3cg", "seed_section": "S2", "type": "variant", "evidence": "statements compared", "existing_link": "indirect", "recommended_relation": {"verb": "relates"}, "strength": 10},
+    {"card": "e2a4v8xa", "seed_section": "S2", "type": "dual", "note": "unary OR <-> complement is a box", "evidence": "statements compared", "existing_link": "indirect via wtv4j5cc", "recommended_relation": {"verb": "relates"}, "strength": 11},
+    {"card": "wjq8zk5t", "seed_section": "S2", "type": "generalization", "note": "hull side; already reaches seed via am6vc59s", "recommended_relation": null, "strength": 12},
+    {"card": "d79mgs2k", "seed_section": "S2", "type": "special_case", "note": "product hull is least product; two coordinates", "recommended_relation": null, "strength": 13}
+  ],
+  "seed_revisions_proposed": [
+    "S2: replace 'No declaration links B3A12.Modes to RR18.LocalHull' with a note that Duty.Bridges.hull2_eq_H (axp6q42f) links the two-part analogue",
+    "Open: record that a 1.0.1-checked two-part proof of S1 exists (akn89d8z) and that release Cascade.Assembly.rect_iff_product gives S2's two-part form",
+    "concepts: add separable law, mix-closed, Boolean rank, biclique cover, minimal routes"
+  ],
+  "bridge": {
+    "workspace": "ce22-46687a",
+    "file": "ce22/Bridge.lean",
+    "sha256": "070dba6d3a8f175c90de0dc6f345bbbe5eee695650911e1f87b9e64442b92082",
+    "imports": ["Mathlib", "Cascade.Assembly"],
+    "check": {"check_id": "6902e4167f54404bb5063b4300a98820", "ok": true, "exit": 0, "declarations": 16, "axioms": ["propext", "Classical.choice", "Quot.sound"], "sorry": false},
+    "decls": ["CE22.Represents", "CE22.box", "CE22.represents_iff_boxes", "CE22.RepresentsPair", "CE22.representsPair_iff_rectUnion", "CE22.realized_iff_represents", "CE22.rect_subset", "CE22.representsPair_points", "CE22.unit_iff_rect", "CE22.unit_iff_product", "CE22.diag", "CE22.diag_injective", "CE22.diag_rect_subsingleton", "CE22.diag_upper", "CE22.box_minimal_forces"],
+    "caveat": "seed and partner definitions restated from card text, not imported"
+  },
+  "open": [
+    "dependent Bool-indexed bridge Represents <-> RepresentsPair",
+    "S4 corollary: distinct minimal sets cannot share a box; binomial count",
+    "finite-index coincidence of two-point mix-closure and IsBox; infinite counterexample in Lean",
+    "re-elaborate B3A12.Modes on 1.0.1 and replace restatements by imports",
+    "no compiled-constant identity checked across experimental modules",
+    "unread leads: mte2q4s5, ypw2d7by, k7b4qheq, gbvvq3b4",
+    "no critic review or case-bank draws: all correspondences provisional"
+  ]
+}
