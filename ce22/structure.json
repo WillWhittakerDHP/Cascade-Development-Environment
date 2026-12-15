@@ -1,0 +1,151 @@
+{
+  "schema": "ce22-structure-1 (described in ce22/account.md, section 'Schema of structure.json'); evidence values: proved-release | proved-ce22 | computed | argued",
+  "release": "1.0.1",
+  "build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+  "construction": {
+    "generic": {
+      "decl": "Cascade.Answer.Readings.Space",
+      "module": "Cascade.Answer.Readings",
+      "fields": ["base", "within", "cons", "ans"],
+      "generic_lemmas_release": ["Space.invariant_iff", "Space.contested", "Space.verdict_of_invariant", "Space.invariant_of_verdicts", "Space.verdict_noAdmissible_iff", "Space.verdict_determined_iff", "Space.AgreeOn", "Space.AgreeOn.relative_iff", "Space.AgreeOn.invariant_iff", "Space.AgreeOn.verdict_eq", "Space.AgreeOn.possible_iff (declared in Form.JointPotential)", "Space.AgreeOn.forced_iff (declared in Form.JointPotential)"],
+      "generic_lemmas_ce22": ["CE22.Space.exists_adequate_iff_rel", "CE22.Space.verdict_of_adequate_rel", "CE22.Space.adequate_iff_of_repair"]
+    },
+    "parameterized": {
+      "decl": "CE22.jSpace",
+      "file": "ce22/Factor.lean",
+      "signature": "jSpace (J : JInput) (q : JQ) (B : JSit → Prop) (W : JSit → String × List Nat → Prop) : Space JSit (String → List Nat → Prop) Ans",
+      "parameters": {
+        "B": "stratum on which fidelity is judged",
+        "W": "fidelity sites: instances at which a reading must lie within its contract"
+      },
+      "fixed_fields": {"cons": "J.ConsUnder s σ", "ans": "J.jAnsS s q σ"}
+    }
+  },
+  "instances": [
+    {
+      "module": "Form.JointSlots",
+      "space": "Form.Joint.JInput.listedSpace",
+      "base": "Form.Joint.JInput.Base",
+      "within": "Form.Joint.JInput.WithinAll (sites: readInsts)",
+      "cons": "∀ c ∈ slotCons, jholdsS",
+      "ans": "jAnsS",
+      "supplied_relative": "ListedSuppliedRelative",
+      "invariant": "ListedInvariant",
+      "adequate": "ListedAdequate",
+      "procedure": "listedAdequacy",
+      "supply_gate": "Supplied",
+      "tie_to_jSpace": {"decl": "CE22.listedSpace_agreeOn_jSpace", "relation": "AgreeOn (jSpace Base readSites)", "evidence": "proved-ce22"}
+    },
+    {
+      "module": "Form.JointPotential",
+      "space": "Form.Joint.JInput.crSpace",
+      "base": "Form.Joint.JInput.Potential",
+      "within": "Form.Joint.JInput.WithinEss (sites: Essential)",
+      "cons": "ConsUnder",
+      "ans": "jAnsS",
+      "supplied_relative": "SuppliedRelative",
+      "invariant": "CRInvariant",
+      "adequate": "CRAdequate",
+      "procedure": "slotAdequacy",
+      "supply_gate": "NeededSupplied",
+      "tie_to_jSpace": {"decl": "CE22.crSpace_eq_jSpace", "relation": "= jSpace Potential essSites (rfl)", "evidence": "proved-ce22"}
+    }
+  ],
+  "field_comparison": {
+    "base": {"status": "differ; Potential ⊆ Base ⊆ Frame; immaterial at essential sites; at any sites changes no field and, given a relative reference reading, no certified verdict", "evidence": ["Form.Joint.JInput.potential_base", "Form.Joint.JInput.potential_iff", "Form.Joint.JInput.stratum_insensitive", "CE22.potential_base_grid", "CE22.field_base_potential", "CE22.adequate_base_iff_potential"], "grade": "proved-release + proved-ce22"},
+    "within": {"status": "differ, materially: read sites ⊇ essential sites; strict separation on a release input at equal stratum", "evidence": ["Form.Joint.JInput.essential_mem", "Form.Joint.JInput.relative_of_listed", "CE22.relative_mono", "CE22.stratum_parameter_insufficient", "CE22.listed_not_base_ess", "Form.Joint.JInput.arch_essential_least (architect)"], "grade": "proved-release + proved-ce22"},
+    "cons": {"status": "agree on the stratum (written differently)", "evidence": ["Form.Joint.JInput.consUnder_iff_slotCons"], "grade": "proved-release"},
+    "ans": {"status": "identical (jAnsS)", "evidence": ["definitions"], "grade": "computed (source_read)"}
+  },
+  "declarations": [
+    {"name": "Form.Joint.JInput.jholdsS_local", "module": "Form.JointSlots", "kind": "theorem", "role": "shared-definition"},
+    {"name": "Form.Joint.JInput.Base", "module": "Form.JointSlots", "kind": "structure", "role": "shared-definition"},
+    {"name": "Form.Joint.JInput.AdmUnder", "module": "Form.JointSlots", "kind": "structure", "role": "shared-definition"},
+    {"name": "Form.Joint.JInput.base_cons_iff", "module": "Form.JointSlots", "kind": "theorem", "role": "shared-definition"},
+    {"name": "Form.Joint.JInput.readInsts", "module": "Form.JointSlots", "kind": "def", "role": "shared-definition"},
+    {"name": "Form.Joint.JInput.selLf / selσ / slotConsLf / ansIs / baseLf / assignOf", "module": "Form.JointSlots", "kind": "def", "role": "shared-definition"},
+    {"name": "Form.Joint.JInput.SlotAdqOut", "module": "Form.JointSlots", "kind": "inductive", "role": "shared-definition"},
+    {"name": "Form.Joint.JInput.Supplied", "module": "Form.JointSlots", "kind": "structure", "role": "listed-only"},
+    {"name": "Form.Joint.JInput.WithinAll", "module": "Form.JointSlots", "kind": "def", "role": "listed-only"},
+    {"name": "Form.Joint.JInput.listedSpace", "module": "Form.JointSlots", "kind": "def", "role": "listed-only"},
+    {"name": "Form.Joint.JInput.listedAdequacy", "module": "Form.JointSlots", "kind": "def", "role": "procedure"},
+    {"name": "Form.Joint.JInput.progress_listedSupplied", "module": "Form.JointSlots", "kind": "theorem", "role": "bridge"},
+    {"name": "Form.Joint.JInput.progress_listedAdequate", "module": "Form.JointSlots", "kind": "theorem", "role": "bridge"},
+    {"name": "Form.Joint.JInput.listedAdequacy_of_progress", "module": "Form.JointSlots", "kind": "theorem", "role": "bridge"},
+    {"name": "Form.Joint.JInput.Potential", "module": "Form.JointPotential", "kind": "def", "role": "cr-only"},
+    {"name": "Form.Joint.JInput.Frame", "module": "Form.JointPotential", "kind": "structure", "role": "cr-only"},
+    {"name": "Form.Joint.JInput.Essential", "module": "Form.JointPotential", "kind": "def", "role": "cr-only"},
+    {"name": "Form.Joint.JInput.WithinEss", "module": "Form.JointPotential", "kind": "def", "role": "cr-only"},
+    {"name": "Form.Joint.JInput.crSpace", "module": "Form.JointPotential", "kind": "def", "role": "cr-only"},
+    {"name": "Form.Joint.JInput.crSpace_repackage / crSpace_agreeOn", "module": "Form.JointPotential", "kind": "theorem", "role": "cr-only"},
+    {"name": "Form.Joint.JInput.stratum_insensitive", "module": "Form.JointPotential", "kind": "theorem", "role": "cr-only"},
+    {"name": "Form.Joint.JInput.repairBy / field_repair / field_listed / relative_of_listed", "module": "Form.JointPotential", "kind": "def/theorem", "role": "bridge"},
+    {"name": "Form.Joint.JInput.crAdequate_iff_listed", "module": "Form.JointPotential", "kind": "theorem", "role": "bridge"},
+    {"name": "Form.Joint.JInput.listed_conservative", "module": "Form.JointPotential", "kind": "theorem", "role": "bridge"},
+    {"name": "Form.Joint.JInput.neededSupplied_of_supplied", "module": "Form.JointPotential", "kind": "theorem", "role": "bridge"},
+    {"name": "Form.Joint.JInput.progress_suppliedRelative", "module": "Form.JointPotential", "kind": "theorem", "role": "bridge"},
+    {"name": "Form.Joint.JInput.progress_crAdequate", "module": "Form.JointPotential", "kind": "theorem", "role": "bridge"},
+    {"name": "Form.Joint.JInput.slotAdequacy", "module": "Form.JointPotential", "kind": "def", "role": "procedure"},
+    {"name": "Form.JointSlotsDemo.packaging_listed", "module": "Form.JointLimits", "kind": "theorem", "role": "demo-separation"},
+    {"name": "Form.JointPotentialDemo.idle_routes", "module": "Form.JointPotentialDemo", "kind": "theorem", "role": "demo-separation"},
+    {"name": "Form.JointPotentialDemo.two_slots", "module": "Form.JointPotentialDemo", "kind": "theorem", "role": "demo-separation"}
+  ],
+  "parallel_pairs": [
+    {"listed": "exists_listedAdequate_iff", "cr": "exists_adequate_iff", "generic_form": "CE22.Space.exists_adequate_iff_rel", "transfers": true},
+    {"listed": "jVerdict_of_listedAdequate", "cr": "jVerdict_of_adequate", "generic_form": "CE22.Space.verdict_of_adequate_rel", "transfers": true},
+    {"listed": "jVerdict_eq_listed", "cr": "jVerdict_eq", "generic_form": null, "transfers": true},
+    {"listed": "listedAdequacy_noAdmissible", "cr": "adequate_noAdmissible", "generic_form": "Space.verdict_noAdmissible_iff", "transfers": true},
+    {"listed": "listedAdequacy_determined", "cr": "adequate_determined", "generic_form": "Space.verdict_determined_iff", "transfers": true},
+    {"listed": "listedContested_nil_iff", "cr": "contested_nil_iff", "generic_form": "Space.invariant_iff (given mem lemma)", "transfers": true},
+    {"listed": "listed_rule_verdict", "cr": "rule_verdict", "generic_form": "adequacy + verdict_of_adequate", "transfers": true},
+    {"listed": "listedAdequacy_{supplied,sound,complete,unfaithful,unresolved,answers_iff,decides}", "cr": "slotAdequacy_{same}", "generic_form": "open obligation O2 (generic decider)", "transfers": "pipeline yes; exactness inputs differ"},
+    {"listed": "listedPossibleP_has/_eq, mem_listedContested, listedUnfaithfulInsts_nil_iff, mem_listedWhere", "cr": "possibleP_has/_eq, mem_contested, unfaithfulInsts_nil_iff, mem_essWhere", "generic_form": "O2", "transfers": "pipeline yes"},
+    {"listed": "listedPossibleB_iff / listedForcedB_iff (via withinLf)", "cr": "possibleB_iff / forcedB_iff (via WithinK, Coherent, fillEss, possible_at, forced_at, essLf)", "generic_form": null, "transfers": false},
+    {"listed": "listed_repackage_family / listed_repackage_field", "cr": "crSpace_repackage / crSpace_agreeOn", "generic_form": null, "transfers": false, "note": "listed space is not a function of the meaning of the constraint list (packaging_listed)"},
+    {"listed": "base_supply", "cr": "potential_supply", "generic_form": null, "transfers": true},
+    {"listed": "Supplied", "cr": "NeededSupplied", "generic_form": null, "transfers": false, "note": "joined by neededSupplied_of_supplied"}
+  ],
+  "relations": [
+    {"from": "Form.JointPotential", "to": "Form.JointSlots", "type": "imports", "evidence": "source_read"},
+    {"from": "Form.Joint.JInput.crSpace", "to": "CE22.jSpace", "type": "instance_of", "evidence": "CE22.crSpace_eq_jSpace"},
+    {"from": "Form.Joint.JInput.listedSpace", "to": "CE22.jSpace", "type": "agree_on_stratum", "evidence": "CE22.listedSpace_agreeOn_jSpace"},
+    {"from": "Form.Joint.JInput.ListedSuppliedRelative", "to": "Form.Joint.JInput.SuppliedRelative", "type": "implies", "evidence": "Form.Joint.JInput.suppliedRelative_of_listed"},
+    {"from": "Form.Joint.JInput.ListedAdequate", "to": "Form.Joint.JInput.CRAdequate", "type": "implies", "evidence": "Form.Joint.JInput.crAdequate_iff_listed (under ListedSuppliedRelative, iff)"},
+    {"from": "Form.Joint.JInput.ListedInvariant", "to": "Form.Joint.JInput.CRInvariant", "type": "implies", "evidence": "CE22.listedInvariant_iff_crInvariant (under ListedSuppliedRelative, iff)"},
+    {"from": "Form.Joint.JInput.listedAdequacy", "to": "Form.Joint.JInput.slotAdequacy", "type": "implies", "evidence": "CE22.slotAdequacy_of_listedAdequacy (adequate v ⇒ adequate v); iff under Supplied ∧ ListedSuppliedRelative: CE22.listed_slot_same_answers"},
+    {"from": "Form.JointPotentialDemo.idle_routes", "to": "converse of slotAdequacy_of_listedAdequacy", "type": "separates", "evidence": "CE22.listed_refuses_where_slot_answers"},
+    {"from": "CE22.stratum_parameter_insufficient", "to": "research card x8bjd7rp (stratum-only consolidation)", "type": "separates", "evidence": "proved-ce22"},
+    {"from": "Form.Joint.JInput.progress_suppliedRelative", "to": "Form.Joint.JInput.progress_listedSupplied", "type": "uses_in_proof", "evidence": "trace_dependencies"},
+    {"from": "Form.Joint.JInput.progress_crAdequate", "to": "Form.Joint.JInput.crAdequate_iff_listed", "type": "uses_in_proof", "evidence": "trace_dependencies"},
+    {"from": "Form.Joint.JInput.progress_crAdequate", "to": "Form.Joint.JInput.progress_listedAdequate", "type": "uses_in_proof", "evidence": "trace_dependencies"},
+    {"from": "Cascade.Answer.jointInquiry_agree", "to": "Form.Joint.JInput.listedSpace", "type": "uses_in_proof", "evidence": "trace_dependencies transitive, distance 3"},
+    {"from": "Cascade.Answer.jointSlotsExec", "to": "Form.Joint.JInput.slotAdequacy", "type": "uses_in_proof", "evidence": "inspect_definition"},
+    {"from": "CE22.crAdequate_iff_listed'", "to": "Form.Joint.JInput.crAdequate_iff_listed", "type": "restates", "evidence": "proved-ce22 via CE22.Space.adequate_iff_of_repair"}
+  ],
+  "usage_counts": {
+    "listedAdequacy_used_by_direct": {"count": 18, "outside_JointSlots_and_demos": 0, "evidence": "trace_dependencies (complete)"},
+    "slotAdequacy_used_by_direct": {"count": 63, "evidence": "trace_dependencies (complete)"},
+    "listedSpace_used_by_transitive": {"count": 137, "reaches": ["Cascade.Answer.Joint", "Cascade.Ask", "Audit"], "evidence": "trace_dependencies (complete)"}
+  },
+  "new_lean": [
+    {"file": "ce22/Factor.lean", "check": "lean_check ok; 16 declarations; axioms propext, Classical.choice, Quot.sound; 3 linter warnings", "decls": ["CE22.Space.exists_adequate_iff_rel", "CE22.Space.verdict_of_adequate_rel", "CE22.Space.adequate_iff_of_repair", "CE22.jSpace", "CE22.readSites", "CE22.essSites", "CE22.crSpace_eq_jSpace", "CE22.listedSpace_agreeOn_jSpace", "CE22.potential_base_grid", "CE22.relative_mono", "CE22.relative_read_to_ess", "CE22.stratum_parameter_insufficient", "CE22.listed_not_base_ess", "CE22.crAdequate_iff_listed'", "CE22.slotAdequacy_of_listedAdequacy", "CE22.listed_refuses_where_slot_answers"]},
+    {"file": "ce22/Grid.lean", "check": "lean_check ok; 5 declarations; axioms propext, Classical.choice, Quot.sound; 3 deprecation warnings", "decls": ["CE22.field_base_potential", "CE22.adequate_base_iff_potential", "CE22.listedInvariant_iff_crInvariant", "CE22.listed_slot_same_answers"]},
+    {"file": "ce22/architect/StratumCheck.lean", "check": "pass (architect-12 report); standard axioms", "decls": ["Form.Joint.JInput.arch_base_immaterial", "Form.Joint.JInput.arch_listed_agreeOn", "Cascade.Answer.Readings.Space.arch_exists_adequate_iff", "Form.Joint.JInput.arch_essential_least"]}
+  ],
+  "open_obligations": [
+    {"id": "O1", "statement": "J.progress q = .verdict v → J.SuppliedRelative q ∧ J.CRAdequate q v, proved without listedSpace", "purpose": "remove the listed standard from the warrant closure of Cascade.Ask"},
+    {"id": "O2", "statement": "generic decider: exact Boolean tests for Possible, Forced, ¬Relative R on any Space X Sig Ans give sound/complete/answers_iff/decides/unresolved once", "purpose": "collapse procedure-level twins"},
+    {"id": "O3", "statement": "∃ J q, (jSpace J q Potential readSites).Relative slotSem ∧ ¬ J.ListedSuppliedRelative q", "purpose": "witness that the stratum axis alone moves the gate"},
+    {"id": "O4", "statement": "decide whether idle_routes' listed culprits occur at Potential members", "purpose": "classify the release witness as pure site effect"},
+    {"id": "O5", "statement": "under Supplied ∧ ListedSuppliedRelative: do listedContested = contestedAns and the latitude lists coincide as sets?", "purpose": "full outcome agreement, beyond adequate outcomes"}
+  ],
+  "memory": [
+    {"card": "x8bjd7rp", "kind": "opportunity", "bearing": "answered: stratum parameter insufficient (proved); restate with two parameters (B, W); correction: AgreeOn is in Cascade.Answer.Readings"},
+    {"card": "af3k9nqr", "kind": "finding", "bearing": "consistent; its worked examples are the release witnesses of the site effect"},
+    {"card": "cn79gemc", "kind": "finding", "bearing": "consistent; AgreeOn congruence used here"},
+    {"card": "t72pqxzb", "kind": "finding", "bearing": "consistent; supply side (Supplied ⇒ NeededSupplied)"},
+    {"card": "zykq47n4", "kind": "note/finding", "bearing": "Frame/Base field sharing is the first refactor layer"},
+    {"card": "m8mktjz8", "kind": "opportunity", "bearing": "untouched; consolidation does not change cost"}
+  ],
+  "grade_note": "All conclusions provisional: no case-bank draws, no independent review of this account."
+}
