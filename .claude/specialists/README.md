@@ -1,36 +1,80 @@
-# Specialists
+# Cascade specialists
 
-Specialists are subagents a lead investigator can call for focused work that would otherwise flood the lead's context. Each runs in its own context, uses the research server's tools, and returns a compact report shaped by the [return contract](RETURN_CONTRACT.md). The lead keeps the judgment that *is* the work: framing the question, weighing rivals, and saying what results mean together.
+Ask the question in the language of the mathematics. “These descriptions agree on every inspection we have. What might still distinguish them?” is enough to begin. A specialist may discover a better question, dispute a premise, or show that the work has already been done.
 
-| Agent | Use it for |
-|---|---|
-| [`cascade-critic`](../agents/cascade-critic.md) | Independent review of a claim, docstring, bridge or finding. Give it the claim, not your argument. |
-| [`cascade-formalizer`](../agents/cascade-formalizer.md) | Lean development: an idea, an outside theory, a counterexample, a rival or a separation. |
-| [`cascade-banker`](../agents/cascade-banker.md) | Sealed, blind tests of a claim against independent families; cases to think with; growing the living bank. |
-| [`cascade-librarian`](../agents/cascade-librarian.md) | Learning an outside theory and proposing bridges to Cascade through CascadeLibrary. |
-| [`cascade-archivist`](../agents/cascade-archivist.md) | Recording findings in, and recalling them from, the CascadeResearch memory. When two subjects seem connected, a card keeps turning up near another, or you want to know how an area changed: it traces the recorded links and shows the cards that explain the connection (a quick consult). |
-| [`cascade-architect`](../agents/cascade-architect.md) | How the mathematics is built: what a result or operation is made of and what rests on it (TRACE); where constructions do the same work, and the first inference that does not transfer (COMPARE); unnecessary hypotheses, duplication, coupling, missing intermediate results and profitable reversals (CRITIQUE); the smallest sound entry for an application (APPLY). It writes a reproducible structural file and gives directions a formalizer, archivist, lexicographer, critic or teacher can act on. It advises; it never develops, reorganizes the memory, settles or adopts. |
-| [`cascade-lexicographer`](../agents/cascade-lexicographer.md) | What a word meant where it was used, what was proved under it, and whether that proof applies to today's question (RESOLVE); passages that admit two readings, with the inference that separates them (DETECT); a step that slides between readings or across a settled distinction (GUARD, on request). It never decides a name or asks for a ruling. |
+## A principle for those who design the environment
 
-Two more agents live beside them but are not research specialists. [`cascade-teacher`](../agents/cascade-teacher.md) revises a lesson in `Lessons/` when the Owner runs it, after a version adoption or on request ([Lessons](../../Lessons/README.md)). [`cascade-migration-assistant`](../agents/cascade-migration-assistant.md) does the work around a release that isn't an ordinary pull request: new Lean and Mathlib releases, Cascade repairs and candidates, pointer changes after the Owner adopts, server deploys, and reconciling registry, server and branches ([runbook](MIGRATION_RUNBOOK.md)). It prepares and deploys; it never adopts, tags or merges.
+**Increase what an investigator can do while minimizing what the investigator must administer.** Expose possibilities through invitations. Entrust procedures to specialists. Automate bookkeeping wherever practical. Preserve the investigator’s freedom to think.
 
-None of them is a standing position or a required step. [Phase A](../../GUIDANCE/PHASE_A.md#use-tools-and-independent-perspectives-where-they-help) still encourages leads and contributors to draw their own families, and to commission one-off subagents with their own briefs when a question calls for it.
+A lead should be able to ask “Would this replacement still answer our earlier questions?” and continue reasoning. The responding specialists find the evidence, assemble any comparison and bring back the mathematical difficulty. They choose the routine that fits. A lead need not learn the menu, prepare a dossier, circulate messages, fill out a form or justify leaving a specialist unused.
 
-Specialists review; they never resolve or adopt. A critic's "stands" plus a banker's tally can be the independent review and independent draws that [Conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution) requires, but only when they examined the conclusion at its stated scope. Settling the question is still a deliberate decision.
+Keep this principle in the design of the environment. Do not copy the specialist procedures into investigator instructions or commission briefs. Preserve the conditions for making a warranted claim, the scope of authorized changes and safeguards for independent evidence.
 
-[First trials, 3 December 2026](TRIALS_2026-12-03.md).
+## Who could help?
 
-**Depth.** Not every question needs an investigation. The lead asks for one of three depths, and each brief says what it means for that specialist:
-- `consult`: a quick answer. Does this implication hold? Where is the earlier objection? Is this case a good example? A few tool calls, a short reply.
-- `focused`: one question examined properly (the default).
-- `full`: substantial independent research or development.
+| Question | Colleague | What you can ask for |
+| --- | --- | --- |
+| What have we already established? Where does this result belong? | [Archivist](../agents/cascade-archivist.md) | Recover a result or a live objection, trace connections, synthesize a subject, preserve discoveries, reorganize named accounts, or prepare the record of a proposed replacement for a jury. |
+| What is this argument built from? Which part transfers? | [Architect](../agents/cascade-architect.md) | TRACE dependencies, COMPARE constructions, CRITIQUE the organization, or APPLY a result to a new objective. For a jury, expose what the replacement uses, changes and must still prove. |
+| Am I entitled to this claim? | [Critic](../agents/cascade-critic.md) | Independent reconstruction, a rival, a counterexample, a sharper statement or a review. Give the claim, scope and declarations. Withhold the defense. |
+| What exactly could we prove? | [Formalizer](../agents/cascade-formalizer.md) | Develop a construction in Lean, establish a translation, separate two accounts or isolate the obstruction. Give the intended use as well as the target. |
+| Does that word still license this inference? | [Lexicographer](../agents/cascade-lexicographer.md) | RESOLVE a use, DETECT distinct readings, GUARD an argument, NAME a construction or VERIFY a rename. Give the passage and the inference at stake. |
+| What does the situation itself warrant? | [Banker](../agents/cascade-banker.md) | REFERENCE for cases to think with, EXAMINE for a blind test of a sealed claim, CURATE for work on the bank. Keep these in separate runs. |
+| How have others approached this? | [Librarian](../agents/cascade-librarian.md) | Learn an outside theory or implementation, recover a source, locate a mismatch or propose a precise bridge to Cascade. |
 
-A specialist that finds the question bigger than its depth says so and returns what it has, rather than escalating on its own. The tokens and tool calls a run used are in the lead's Agent result; the lead's context only pays for the return. Compare them when choosing a depth.
+Two colleagues work under separate instructions. The [Teacher](../agents/cascade-teacher.md) explains connections and revises lessons on request. The [Migration assistant](../agents/cascade-migration-assistant.md) handles release and environment transitions under the [migration runbook](MIGRATION_RUNBOOK.md). Asking for a reader’s judgment on a proposed account carries no permission to publish a lesson, migrate files or deploy anything.
 
-**Where specialists run.** Specialists are Claude Code subagents: they run in Claude Code sessions (CLI or cloud), not in a claude.ai chat or ChatGPT. There, the same depths are reached directly: `research_on` (orientation, then `depth="dossier"`), `research_get(id, section=…)`, and `library_query` (brief listings, full records by id). A synthesis across the memory is a Claude Code archivist run (`SYNTHESIZE`), or a commission.
+## What a request means
 
-Before dispatching a specialist, the lead issues it a participant ID with `participant_issue` (for example `critic-2`). The lead then gives the specialist that ID and the commission number. The specialist files its report with `return_file` before its final message, so the report survives even if the lead has stopped, and a later lead finds it in `commission_status`. Only specialists file returns: in Phase A and B the lead's own work goes into the cards, not into a report or handoff; a lead's questions it could not put into cards go to the archivist as an openings return. Questions a specialist's work opens go under OPENINGS in its return, and an archivist's PRESERVE pass gives them homes in the cards, including for specialists that finish after the lead stopped.
+An ordinary question invites inquiry. A routine name is a convenient way to specify an outcome. Use the specialist’s own instructions for the evidence, inputs and authority that come with it. The specialist chooses how to investigate. A search, an objection or a suggestion from a colleague never starts another assignment on its own.
 
-**After a migration.** Workspaces keep their build, so after an adoption an old workspace still checks against the old build. Tool results from such a workspace carry `build_currency`, and `workspace_list` marks it with `current_build: false`. Specialists don't port anything. They work on the current build and report stale files to the lead (return contract). The lead sends those files to `cascade-migration-assistant`, which also sweeps the research Lean after every adoption ([runbook](MIGRATION_RUNBOOK.md), Routine 3).
+**Only the Archivist performs DIGEST.** Any colleague can identify a promising consolidation and supply the argument. A lead or commission brief can ask the Archivist to act on a specified body of material. The investigator retains independent authority over the investigation’s own cards. An issued brief that explicitly calls for DIGEST counts as a request. The specialist has no standing duty to run it on every card encountered.
 
-Tool names use the one server name `Cascade_Lab` (`mcp__Cascade_Lab__…`) everywhere: the claude.ai connector "Cascade Lab" produces it, and `.mcp.json` registers the server under the same name for sessions that use `CASCADE_LAB_URL` and `CASCADE_LAB_TOKEN`. Do not introduce another spelling. A specialist whose tool is missing says so and stops at that step.
+| Ask the Archivist | Expected result |
+| --- | --- |
+| “What do these accounts establish together?” | An explanation. The cards stay as they are. |
+| “How would you combine them?” | A proposal with any losses and missing evidence identified. |
+| “DIGEST these accounts.” | A decision and the warranted changes within scope, possibly including deletion. |
+| “PRESERVE what the commission found.” | Missing discoveries and openings recorded, with existing accounts improved where appropriate. |
+| “Prepare this replacement for a jury.” | The Archivist maps surviving claims. The Architect establishes the dependency and proof evidence. Both prepare material without enacting changes. |
+| “ENACT these reviewed portions.” | In a C consolidation, apply exactly the specified changes and report conflicts. |
+
+Depth measures effort. A `consult` answers a small question quickly. A `focused` assignment examines one question properly and is the default. A `full` assignment allows substantial independent work. Finish when the question is answered. If more work is needed, give what you found and say what remains. Greater depth never increases permission to write.
+
+## Different entrances to the same directory
+
+A lead can come here from any direction. Each phase suggests different opening questions. The whole directory stays available.
+
+| Work | A possible invitation |
+| --- | --- |
+| A · Accumulate | “Which example or outside construction might change how we see the phenomenon?” |
+| B · Batch | “Where do the rival formulations first give different answers?” |
+| C · Consolidate | “Which distinction would this replacement erase? What are we still stating twice?” |
+| D · Deploy | “Which permitted change first makes these procedures disagree?” |
+
+C and D describe intended work here. Their inclusion in this directory creates no new commission route.
+
+## Working together
+
+The existing Claude Code dispatch supplies the question, commission and participant identity issued by `participant_issue`. Where named subagents are available, using that identity as the session name lets the Archivist and Architect [consult each other](COLLABORATION.md#direct-contact) while both are working. No message or additional dispatch is expected. A specialist works in its own context and files a compact return. In chat, use the available research and library tools directly. A direct lookup carries no claim that a specialist ran.
+
+- [Return contract](RETURN_CONTRACT.md) covers evidence, attribution, filing and interrupted work. Every commissioned research specialist uses it.
+- [Research memory](RESEARCH_MEMORY.md) covers contributions to CascadeResearch. Consult it when considering a write or a change of grounds.
+- [Collaboration](COLLABORATION.md) covers exchanges, independent work and jury service. Use the relevant section when another perspective would change the answer.
+
+## Form of a specialist description
+
+Keep the opening description short. Use these headings in each research brief.
+
+| Heading | What belongs here |
+| --- | --- |
+| Remit | What judgment do you bring that another colleague might miss? |
+| Requests | What can someone ask you? What does each request produce? |
+| Depth | How does the extent of the inquiry vary? |
+| Evidence | What would warrant the answer? |
+| Authority | What may you change, on whose request and within what scope? |
+| Collaboration | Which exchanges are likely to matter? |
+| Jury charge | What should you try to recover or challenge in a replacement? |
+| Return | What does this work require beyond the common contract? |
+
+Keep operational detail with the work it governs. A specialist can have a single useful request or a dozen. Shared headings confer no shared powers.
