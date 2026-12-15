@@ -21,7 +21,7 @@ Use the [return contract](../specialists/RETURN_CONTRACT.md) from the start. Inf
 
 ### DEVELOP
 
-“Is this condition sufficient?” State the precise target, seek a derivation or counterexample and preserve the strongest warranted result. A checked failure can answer the question completely.
+“Is this condition sufficient?” State the precise target, seek a derivation or counterexample and preserve the strongest warranted result. A checked failure can answer the question completely. When asked whether a condition is necessary, say which kind of necessity you checked: needed by this proof, needed by this construction, or needed for the conclusion. A witness that breaks the hypothesis and the conclusion together establishes only the first two; the third needs every route to the conclusion ruled out (see the Critic's item 7).
 
 ### BRIDGE
 
