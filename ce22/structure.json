@@ -1,0 +1,92 @@
+{
+  "schema": "ce22-structure/1 (described in ce22/account.md, section 0)",
+  "provenance": {
+    "release": "1.0.1",
+    "build_id": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+    "source_archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
+    "native_manifest_sha256": "385de38018e0bcf059cffccc200704bda87460ff3b932054d06386cabc6188e6",
+    "reference_index": {"schema": "CASCADE-REF-INDEX-1", "generated_at": "2026-12-07T20:33:22Z"},
+    "memory_head": "3c0705edd3520986a7e7eb814bee5449e628dbbd",
+    "workspace": "ce22-7bc3e0 (lab/ce22-7bc3e0, created at main 1c73a65035d132b44d447e8ca9606be6563f3771, unpublished)",
+    "lean_check": {"file": "ce22/Shared.lean", "sha256": "9d31d6b4f87a552c186982d33003edd065e51d88d207aca7cc67065705971d8f", "check_id": "cf382edde7674503aed0d298e3fa5f02", "ok": true, "sorryAx": false, "module_axioms": ["propext", "Quot.sound", "Classical.choice"], "declarations": 11, "warnings": "4 deprecation warnings (Set.mem_setOf_eq -> Set.mem_ofPred_eq), no errors"},
+    "date": "2026-12-15"
+  },
+  "declarations": [
+    {"name": "Cascade.TreeFamily.Tree.cut_image", "kind": "theorem", "module": "Cascade.Assembly.JoinTree", "lines": "76-91", "axioms": ["propext", "Quot.sound"], "role": "tree root cut: image = join of the side trees' OWN families over root value"},
+    {"name": "Form.Pres.Open.Cut.fibre_product", "kind": "theorem", "module": "Form.OpenGlue", "lines": "569-579", "axioms": ["propext", "Classical.choice", "Quot.sound"], "role": "sealed cut: image = join of the PROJECTIONS of the image over face value"},
+    {"name": "Cascade.Assembly.join", "kind": "def", "module": "Cascade.Assembly", "lines": "118-120", "role": "compatible join {p | p.1 ∈ Γ₁ ∧ p.2 ∈ Γ₂ ∧ K p.1 p.2}"},
+    {"name": "Cascade.Assembly.PreSurgery", "kind": "structure", "module": "Cascade.Assembly", "lines": "155-161", "role": "readouts ins/out, interfaces ι/κ, compat on the family"},
+    {"name": "Cascade.Assembly.Amalg", "kind": "def", "module": "Cascade.Assembly", "lines": "169-172", "role": "realized halves with matching interface occur together"},
+    {"name": "Cascade.Assembly.irect_iff", "kind": "theorem", "module": "Cascade.Assembly", "lines": "126-136", "role": "a set of pairs is the join of its projections iff IRect"},
+    {"name": "Cascade.Assembly.amalg_iff_exchange", "kind": "theorem", "module": "Cascade.Assembly", "lines": "207-224", "role": "Amalg = middle exchange of the interface value"},
+    {"name": "Cascade.TreeFamily.Tree.cut", "kind": "def", "module": "Cascade.Assembly.JoinTree", "lines": "52-57", "role": "PreSurgery at a root cut; ι = κ = Prod.fst (root value)"},
+    {"name": "Cascade.TreeFamily.Tree.amalg_cut", "kind": "theorem", "module": "Cascade.Assembly.JoinTree", "lines": "59-74", "role": "Amalg at a root cut, by explicit recombination (a, l₁ ++ l₂')"},
+    {"name": "Cascade.TreeFamily.Forest.fits_append", "kind": "theorem", "module": "Cascade.TreeFamily (not inspected for lines)", "role": "independence of subtree blocks given the root value"},
+    {"name": "Form.Pres.Open.Cut.pre", "kind": "def", "module": "Form.OpenGlue", "lines": "546-552", "role": "PreSurgery of the disciplined family; ι = κ = C.face"},
+    {"name": "Form.Pres.Open.Cut.amalg", "kind": "theorem", "module": "Form.OpenGlue", "lines": "554-560", "role": "Amalg at a sealed cut, by explicit recombination C.recomb G₁ G₂"},
+    {"name": "Form.Pres.Open.Cut.fam", "kind": "def", "module": "Form.OpenGlue", "lines": "263-264", "role": "completions of R obeying naming discipline nm"},
+    {"name": "Form.Pres.Open.Cut.face", "kind": "def", "module": "Form.OpenGlue", "lines": "226-228", "role": "interface value of a part: face leaves with owners"},
+    {"name": "Form.Pres.Open.Cut.field_local", "kind": "theorem", "module": "Form.OpenGlue", "lines": "562-567", "role": "field locality at the face, from Cut.amalg via field_of_amalg"},
+    {"name": "CE22.FibreProduct", "kind": "def", "module": "workspace ce22-7bc3e0: ce22/Shared.lean", "role": "THE COMMON CONSTRUCTION: (ins,out) '' Γ = join Γ₁ Γ₂ (ι x = κ y)"},
+    {"name": "CE22.fibreProduct_iff", "kind": "theorem", "module": "ce22/Shared.lean", "role": "FibreProduct S Γ₁ Γ₂ ↔ Amalg S ∧ inside identification ∧ outside identification"},
+    {"name": "CE22.fibreProduct_proj_iff", "kind": "theorem", "module": "ce22/Shared.lean", "role": "over the projections, FibreProduct ↔ Amalg"},
+    {"name": "CE22.FibreProduct.proj", "kind": "theorem", "module": "ce22/Shared.lean", "role": "any-side-set fibre product ⇒ projection form"},
+    {"name": "CE22.proj_not_sufficient", "kind": "theorem", "module": "ce22/Shared.lean", "role": "projection form does not give fibre product over given side sets (empty-family witness)"},
+    {"name": "CE22.sealed_fibre_iff_amalg", "kind": "theorem", "module": "ce22/Shared.lean", "role": "statement of Cut.fibre_product ↔ Amalg (C.pre nm)"},
+    {"name": "CE22.tree_cut_fibre", "kind": "theorem", "module": "ce22/Shared.lean", "role": "Tree.cut_image restated as FibreProduct (proof term: Tree.cut_image)"},
+    {"name": "CE22.tree_cut_fibre_proj", "kind": "theorem", "module": "ce22/Shared.lean", "role": "tree counterpart of the sealed fibre_product, from Tree.amalg_cut"},
+    {"name": "CE22.tree_ins_ident", "kind": "theorem", "module": "ce22/Shared.lean", "role": "inside identification at a root cut, from Tree.cut_image"}
+  ],
+  "edges": {
+    "extracted": [
+      {"id": "X1", "from": "Cascade.TreeFamily.Tree.cut_image", "to": "Cascade.Assembly.join", "kind": "statement", "call": "inspect_definition(Cascade.TreeFamily.Tree.cut_image).type_refs"},
+      {"id": "X2", "from": "Cascade.TreeFamily.Tree.cut_image", "to": "Cascade.TreeFamily.Tree.cut", "kind": "statement", "call": "inspect_definition(Cascade.TreeFamily.Tree.cut_image).type_refs"},
+      {"id": "X3", "from": "Cascade.TreeFamily.Tree.cut_image", "to": "Cascade.TreeFamily.Forest.fits_append", "kind": "proof", "call": "inspect_definition(Cascade.TreeFamily.Tree.cut_image).value_refs"},
+      {"id": "X4", "from": "Cascade.TreeFamily.Tree.cut_image", "to": "Cascade.TreeFamily.Forest.fits_append_split", "kind": "proof", "call": "inspect_definition(Cascade.TreeFamily.Tree.cut_image).value_refs"},
+      {"id": "X5", "from": "Cascade.TreeFamily.Tree.cut_image", "to": "Cascade.TreeFamily.Labels.splitAt_append", "kind": "proof", "call": "inspect_definition(Cascade.TreeFamily.Tree.cut_image).value_refs"},
+      {"id": "X6", "from": "Form.Pres.Open.Cut.fibre_product", "to": "Cascade.Assembly.join", "kind": "statement", "call": "inspect_definition(Form.Pres.Open.Cut.fibre_product).type_refs"},
+      {"id": "X7", "from": "Form.Pres.Open.Cut.fibre_product", "to": "Form.Pres.Open.Cut.amalg", "kind": "proof", "call": "inspect_definition(Form.Pres.Open.Cut.fibre_product).value_refs"},
+      {"id": "X8", "from": "Form.Pres.Open.Cut.fibre_product", "to": "Form.Pres.Open.Cut.face_compat", "kind": "proof", "call": "inspect_definition(Form.Pres.Open.Cut.fibre_product).value_refs"},
+      {"id": "X9", "from": "Form.Pres.Open.Cut.fibre_product", "to": "Form.Pres.Open.Cut.face", "kind": "statement", "call": "inspect_definition(Form.Pres.Open.Cut.fibre_product).type_refs"},
+      {"id": "X10", "from": "Form.Pres.Open.Cut.pre", "to": "Form.Pres.Open.Cut.face", "kind": "body", "call": "inspect_definition(Form.Pres.Open.Cut.pre).value_refs (ι := C.face, κ := C.face)"},
+      {"id": "X11", "from": "Cascade.TreeFamily.Tree.cut", "to": "Cascade.Assembly.PreSurgery.mk", "kind": "body", "call": "inspect_definition(Cascade.TreeFamily.Tree.cut).value_refs (ι = κ = Prod.fst)"},
+      {"id": "X12", "from": "Form.Pres.Open.Cut.pre", "to": "Cascade.Assembly.PreSurgery.mk", "kind": "body", "call": "inspect_definition(Form.Pres.Open.Cut.pre).value_refs"},
+      {"id": "X13", "from": "Form.Pres.Open.Cut.amalg", "to": "Form.Pres.Open.Cut.recomb_completes", "kind": "proof", "call": "inspect_definition(Form.Pres.Open.Cut.amalg).value_refs"},
+      {"id": "X14", "from": "Cascade.TreeFamily.Tree.amalg_cut", "to": "Cascade.TreeFamily.Forest.fits_append", "kind": "proof", "call": "inspect_definition(Cascade.TreeFamily.Tree.amalg_cut).value_refs"},
+      {"id": "X15", "from": "Form.Pres.Open.Cut.field_local", "to": "Form.Pres.Open.Cut.amalg", "kind": "proof", "call": "inspect_definition(Form.Pres.Open.Cut.field_local).value_refs"},
+      {"id": "X16", "from": "Form.Pres.Open.Cut.field_local", "to": "Cascade.Assembly.field_of_amalg", "kind": "proof", "call": "inspect_definition(Form.Pres.Open.Cut.field_local).value_refs"},
+      {"id": "X17", "from": "Cascade.Assembly.irect_iff", "to": "Cascade.Assembly.join", "kind": "statement", "call": "inspect_definition(Cascade.Assembly.irect_iff).type_refs"},
+      {"id": "X18", "from": "CE22.tree_cut_fibre", "to": "Cascade.TreeFamily.Tree.cut_image", "kind": "proof", "call": "source ce22/Shared.lean (lean_check cf382edde7674503aed0d298e3fa5f02); workspace Lean is in no reference index"},
+      {"id": "X19", "from": "CE22.sealed_fibre_iff_amalg", "to": "CE22.fibreProduct_proj_iff", "kind": "proof", "call": "source ce22/Shared.lean (lean_check cf382edde7674503aed0d298e3fa5f02)"},
+      {"id": "X20", "from": "CE22.tree_cut_fibre_proj", "to": "Cascade.TreeFamily.Tree.amalg_cut", "kind": "proof", "call": "source ce22/Shared.lean (lean_check cf382edde7674503aed0d298e3fa5f02)"}
+    ],
+    "extracted_absences": [
+      {"decl": "Cascade.TreeFamily.Tree.cut_image", "used_by_count": 0, "call": "trace_dependencies(Cascade.TreeFamily.Tree.cut_image, used_by, transitive=true); complete, own_constants_searched 23580"},
+      {"decl": "Form.Pres.Open.Cut.fibre_product", "used_by_count": 0, "call": "trace_dependencies(Form.Pres.Open.Cut.fibre_product, used_by, transitive=true); complete"},
+      {"decl": "Cascade.TreeFamily.Tree.cut_image", "note": "value_refs do not include Tree.amalg_cut", "call": "inspect_definition(Cascade.TreeFamily.Tree.cut_image).value_refs"}
+    ],
+    "interpreted": [
+      {"id": "I1", "from": "CE22.FibreProduct", "to": "Cascade.TreeFamily.Tree.cut_image", "relation": "common-generalization", "evidence": "proved", "argument": "account.md §5 ¶1", "rests_on": ["X1", "X2", "X11", "X18", "ce22/Shared.lean:tree_cut_fibre"]},
+      {"id": "I2", "from": "CE22.FibreProduct", "to": "Form.Pres.Open.Cut.fibre_product", "relation": "common-generalization", "evidence": "proved", "argument": "account.md §5 ¶1", "rests_on": ["X6", "X9", "X10", "X12", "X19", "ce22/Shared.lean:sealed_fibre_iff_amalg"]},
+      {"id": "I3", "from": "Form.Pres.Open.Cut.fibre_product", "to": "Form.Pres.Open.Cut.amalg", "relation": "instance-of", "qualifier": "equivalent: fibre_product is the projection case of FibreProduct, which says exactly Amalg (C.pre nm)", "evidence": "proved", "argument": "account.md §5 ¶2", "rests_on": ["X7", "X19", "ce22/Shared.lean:fibreProduct_proj_iff"]},
+      {"id": "I4", "from": "Cascade.TreeFamily.Tree.cut_image", "to": "Form.Pres.Open.Cut.fibre_product", "relation": "separated-by", "qualifier": "different strengths of the same construction: side sets independent (tree) vs projections (sealed); projection form does not imply the independent form", "evidence": "proved", "argument": "account.md §5 ¶3", "rests_on": ["ce22/Shared.lean:proj_not_sufficient", "ce22/Shared.lean:fibreProduct_iff", "card h2m89gmt item 4 (experimental)", "Research.B002.Example.feasible_not_realized (experimental, tree witness; not recompiled here)"]},
+      {"id": "I5", "from": "Cascade.TreeFamily.Tree.amalg_cut", "to": "Form.Pres.Open.Cut.amalg", "relation": "shares-argument", "qualifier": "both prove Amalg by exhibiting an explicit recombinant (tree: (a, l₁ ++ l₂'); sealed: C.recomb G₁ G₂) — the middle-exchange form of amalg_iff_exchange; the ingredients that make the recombinant admissible differ (fits_append vs sealing + naming discipline)", "evidence": "argued", "argument": "account.md §5 ¶4", "rests_on": ["X13", "X14"]},
+      {"id": "I6", "from": "Cascade.TreeFamily.Forest.fits_append", "to": "Cascade.TreeFamily.Tree.cut_image", "relation": "discharges", "qualifier": "supplies both identifications (realized halves = independently feasible halves the other side admits) — what cut_image has beyond Amalg", "evidence": "argued", "argument": "account.md §5 ¶3", "rests_on": ["X3", "X4", "ce22/Shared.lean:tree_ins_ident"]},
+      {"id": "I7", "from": "Form.Pres.Open.Cut.fibre_product", "to": "inside/outside identifications", "relation": "does-not-need", "evidence": "proved", "argument": "account.md §5 ¶2", "rests_on": ["ce22/Shared.lean:fibreProduct_proj_iff"]},
+      {"id": "I8", "from": "CE22.tree_cut_fibre_proj", "to": "Form.Pres.Open.Cut.fibre_product", "relation": "common-generalization", "qualifier": "the like-for-like comparison: tree projection form ↔ sealed fibre_product, both = Amalg of their PreSurgery", "evidence": "proved", "argument": "account.md §5 ¶2", "rests_on": ["X20", "X19"]},
+      {"id": "I9", "from": "Form.Pres.Open.Cut.pre", "to": "independently defined side families of Parts", "relation": "needs", "qualifier": "to state a sealed analogue of cut_image; no such family exists in release 1.0.1 (found by name search of Form.Pres.Open.Cut.*); whether one exists for which the identifications hold is open", "evidence": "argued", "argument": "account.md §6 F2", "rests_on": ["search_theorems(Form.Pres.Open.Cut., name)"]}
+    ]
+  },
+  "cards": {
+    "wc6w95nz": {"grade": "argued", "version": "exp:bb9b8843…", "belongs": "tree-family fibre product account; cites Tree.cut_image; §7 calls the sealed derivation of Amalg 'parallel', §8 lists 'any relation between tree cuts and sealed presentation cuts' as open"},
+    "eatw8ek2": {"grade": "formal", "version": "1.0.1", "belongs": "presentation-gluing account; cites Cut.fibre_product in §3 as a further consequence beside Cut.amalg"},
+    "existing_relation": {"from": "wc6w95nz", "to": "eatw8ek2", "verb": "relates", "note": "'§6: the parallel derivation of Amalg for sealed cuts' — section pointer stale, the parallel section is now §7", "call": "research_between(wc6w95nz, eatw8ek2, max_len=2) at head 3c0705ed"},
+    "abstract_cards": ["h2m89gmt (image_eq_join_iff, experimental; item 4 = projection case)", "kgmk83rg (irect_iff)", "q5h377qr (extraction/reconstruction reading)", "rka6yn9p (Amalg forms)"]
+  },
+  "missing": [
+    {"id": "F1", "for": "formalizer", "what": "release-level FibreProduct, fibreProduct_iff, fibreProduct_proj_iff in Cascade.Assembly; restate both theorems as instances", "status": "proved in workspace ce22-7bc3e0, not in release"},
+    {"id": "F2", "for": "formalizer", "what": "independently defined side families for sealed cuts and FibreProduct (C.pre nm) over them", "status": "open; may be false because admissibility (Completes) carries global checks"},
+    {"id": "M1", "for": "archivist", "what": "relation eatw8ek2 §3 fibre_product → h2m89gmt item 4 / kgmk83rg: projection case, equivalent to Cut.amalg"},
+    {"id": "M2", "for": "archivist", "what": "fix stale '§6' in wc6w95nz→eatw8ek2 relation note (now §7)"}
+  ]
+}
