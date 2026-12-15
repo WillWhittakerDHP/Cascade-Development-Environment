@@ -12,7 +12,8 @@ yet is limited per address, which only matters to someone requesting many old co
 | | |
 |---|---|
 | The page | `Atlas/app/index.html` on this branch, `atlas`. This is the only copy. It is one HTML file, no build step, no libraries. |
-| The data | An *edition* per research-memory commit, built by the research service on first request and kept unchanged (`/srv/cascade-research/atlas/editions/<commit>.json`). The page fetches it. The page holds no data. |
+| The research data | An *edition* per research-memory commit, built by the research service on first request and kept unchanged (`/srv/cascade-research/atlas/editions/<commit>.json`). The page fetches it. The page holds no data. |
+| The Lean graph | A separately versioned [release index](lean/1.0.1/) fetched on demand. |
 | The serving code | `CascadeServer/gateway/cascade_gateway/atlas.py` and the atlas section of `CascadeServer/research/cascade_research_service.py`, on `main`. |
 
 Because the page holds no data, a data refresh never touches a visual edit, and an edit applies to every edition at
@@ -22,7 +23,7 @@ once, old ones included.
 
 - `/atlas/`: the latest memory. If the memory has moved since the last edition was built, the newest finished
   edition opens at once, and a banner offers a refresh when the new one is laid out (a few seconds).
-- `/atlas/e/<memory commit>/`: one edition, unchanged forever (a permalink).
+- `/atlas/e/<memory commit>/`: a fixed address for one memory edition.
 - `/atlas/preview/<workspace>/`: a draft of the page from a Lab workspace (see below), shown against live data.
 - After `#`: `card=<card id>` selects a card; `view=overview|neighbourhood`; `relates=0` hides relates;
   `all=1` draws every relation; `colour=kind`; `compare=<commit>` compares with another edition.
@@ -43,6 +44,26 @@ Select a card on the map or from search. The four reading modes share the card s
 Add `&reader=lean`, `&reader=book` or `&reader=slides` to a card hash. Add `&expand=1` to open it wide. [Try the first slide sequence](https://cascadelab.dev/atlas/#card=wc6w95nz&reader=slides&expand=1). A fixed memory URL fixes the research data. Authored teaching examples identify their own source release and can change with the page.
 
 The gateway serves one HTML file. The page's `teaching` map associates a card ID with a function producing the available guide, entry and slides. See `treeCut` for an example. Keep the research data on the service. Only trusted page code supplies HTML. Always escape card and citation text. A missing teaching item leaves its tab visible with a plain explanation.
+
+## Moving between editions
+
+The header arrows and picker navigate saved editions in order of memory commit time. **Latest** returns to the most recent completed map and watches for an announced build. A new edition is offered above the map. Opening an edition keeps the old map visible until the new data arrives. Failed requests leave it in place. The most recent choice wins if replies arrive out of order.
+
+The card map interpolates positions by card identity, including available former IDs. Other cards fade in or out. Overview uses a crossfade. The browser’s reduced-motion setting skips these transitions. A fixed address retains the edition’s data and coordinates. It still uses the current reader, group labels, Lean index and teaching content. Only editions that have been built appear in the picker.
+
+Neighbourhood membership and layout come from the service. The page ranks terms from titles and concept lists by local support and distinctiveness, counting a term once per card. A second term must add coverage. The sidebar shows how many cards mention at least one displayed term. Below 40% combined coverage the map uses a neutral group number. Numbers belong to that edition. Treat terms as browsing suggestions. Original labels remain readable in old links.
+
+## Lean relationships
+
+The **Cards / Lean** switch changes the map. Each card also has a separate Lean reading tab with citations and any prepared guide. **Trace these names in Lean** opens the dependency map. Exact, unique names resolve against the indexed build. With several matches the map starts on a worked subject if possible, then prefers a theorem. Other matches and unresolved names stay in the sidebar. Without a selected card the map starts on [Join trees](https://cascadelab.dev/atlas/#layer=lean&focus=d1343).
+
+Use **Subjects** for the three worked examples, the namespace browser and the comparison of Amalg with join. Search includes module names, declaration names and the worked subjects’ keywords. The three examples use the original mock-up’s coordinates when all displayed links match its geometry. The page computes the links, counts and declaration witnesses from the index. Other graphs use dependency levels. In graphs of over 36 modules the drawing shows up to 12 direct neighbours. The complete direct list and full traversal counts remain available.
+
+Select a circle to inspect its module in place. The warm circle starts the traversal. The ring marks the selection. Arrows run from a user to its dependency. The core counts direct connections and the outer area counts distinct reachable modules, with a minimum and cap for visibility. **Used by** explores the reverse direction. **Compiled use** combines type and value references. **Statements** follows types. **Proofs & bodies** follows values. **Module imports** follows file imports, including when a declaration is the starting point. A declaration graph is restricted to references actually reached from that declaration, grouped by owning module. Whole-module traversal combines all declarations in each encountered module.
+
+The release index covers 281 project modules and 17,481 declaration entries in Cascade 1.0.1. Experimental Lean, Mathlib and core are outside its scope. Changing a research edition changes the selected card and its citations. The compiled graph remains tied to its own build. The page fetches the fixed public asset from GitHub on demand, verifies SHA-256 and decompresses it in the browser. No card content or query is sent. See [the generator and coverage](lean/1.0.1/README.md). When updating the index, verify any numbered focus links and examples against the new build.
+
+Add `layer=lean` to the hash, with optional `focus=d1343` (declaration) or `focus=m23` (module), `edge=type|body|imports`, `dir=up`, or `subjects=all`. These indices belong to this build.
 
 ## Editing the page
 

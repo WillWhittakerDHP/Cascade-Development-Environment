@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<title>Cascade card atlas</title>
+<title>Cascade Atlas</title>
 <!--
   The Cascade card atlas. Source: Atlas/app/index.html on the `atlas` branch of Cascade-Development-Environment.
   This page holds no research data. The server injects <script id="atlas-config"> (mode, edition, source) and the
@@ -114,8 +114,6 @@ details summary{cursor:pointer;color:var(--muted)}
 #readerDialog #readbar [data-tab]{flex:0 1 auto;padding:.6rem 1.2rem;font-size:15px}
 #readbar svg{display:block}
 #readerDialog #readbar .readsize{color:var(--jade)}
-#readbar #copyreading{display:none}
-#readerDialog #readbar #copyreading{display:block}
 #cardsec .readhint{font-size:12px;line-height:1.45;color:var(--muted);margin:8px 0}
 #cardsec .readhint a{color:var(--jade)}
 #cardsec [hidden]{display:none!important}
@@ -169,38 +167,209 @@ details summary{cursor:pointer;color:var(--muted)}
   #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
   #readerDialog{width:100vw;height:100dvh;border:0;border-radius:0}
   #readerDialog #readbar [data-tab],#readbar button{font-size:13px;padding:8px 4px}
-  #readerDialog #readbar #copyreading{display:none}
   #readbar{gap:1px}
   #readbar [data-tab]{gap:3px;flex-shrink:1}
   #cardsec{padding-inline:10px}
 }
+/* Tree-cut palette, map frame and controls */
+:root{--bg:#f6f5ef;--ink:#153936;--muted:#4c6662;--line:#cad6ce;--panel:#fffefa;--accent:#116257;--in:#a64527;--out:#156957;--sel:#153936;--sans:system-ui,-apple-system,sans-serif;--serif:Georgia,"Times New Roman",serif}
+[hidden]{display:none!important}
+body{line-height:1.48}
+#app{grid-template-columns:minmax(0,1fr) clamp(365px,31vw,475px);grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+header,.preview header{display:block;padding:0;background:var(--panel);min-width:0}
+.mast,.toolbar,.tools,.brand,.timeline{display:flex;align-items:center;gap:12px}
+.mast{padding:13px 24px;background:var(--ink);color:white;flex-wrap:wrap}
+.brand svg{width:29px;height:29px}
+.brand h1{font:normal 26px var(--serif);letter-spacing:-.8px}
+.brand em{font-style:normal;color:#bce2d4}
+#rev{color:#cfdfd7;font:13px var(--sans);border-left:1px solid #ffffff45;padding-left:20px}
+#rev a{color:white;text-underline-offset:3px}
+.timeline{margin-left:auto;gap:5px}
+button,select,#q,#readbar button{font:550 13px/1.4 var(--sans);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:7px;cursor:pointer}
+button:not(:disabled):hover,select:hover{border-color:var(--accent);background:#edf6ef}
+button:disabled{opacity:.43;cursor:default}
+:focus-visible{outline:3px solid #e5a44c;outline-offset:2px}
+button.on,button.on:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.timeline button,.timeline select{color:white;background:#ffffff0a;border-color:#ffffff42;padding:7px 10px}
+.timeline button:hover:not(:disabled),.timeline select:hover{background:#ffffff28;border-color:#ddd}
+.timeline select{max-width:19rem;font-weight:450}
+.timeline option{background:white;color:var(--ink)}
+.timeline #older,.timeline #newer{font:23px/1 var(--serif);padding:4px 12px 5px}
+.timeline #latest{color:#ffe4a5}
+.toolbar{padding:12px 21px;gap:18px;flex-wrap:wrap}
+.tools{gap:16px;flex-wrap:wrap}
+.seg{gap:2px;background:#eef1ea;border-radius:9px;padding:3px}
+.seg button,.seg button:first-child,.seg button:last-child{border-radius:6px;border:0;background:transparent;padding:7px 12px;color:var(--muted)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px #123b341b}
+.seg.mode button.on{background:var(--accent);color:white}
+label.tog{gap:6px;font-size:13px}
+input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
+#find{margin-left:auto}
+#q{width:clamp(205px,19vw,370px);cursor:text;font-weight:400;padding:10px 12px}
+#hits{top:calc(100% + 6px);right:0;width:min(460px,92vw)}
+#hits div{padding:11px 14px}
+#banner{position:static;border:0;border-radius:0;background:#fff0d9;padding:8px 24px;color:#653821;font-size:13px}
+#banner button{padding:4px 10px;margin-left:8px}
+#surface{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0}
+#mapwrap{background:radial-gradient(ellipse at center,#fffefa 0%,#f6f5ef 80%)}
+#legend{position:static;display:block;max-width:none;padding:11px 22px;border:0;border-top:1px solid var(--line);border-radius:0;font-size:12px;line-height:1.6;background:var(--panel)}
+#zoom{right:16px;bottom:16px;gap:5px}
+#zoom button{width:36px;height:36px;padding:0;font-size:19px;box-shadow:0 2px 5px #143a3110}
+#side{min-width:0}
+#side>section,#side>#cardsec{padding:21px 22px}
+#side>#cardsec:has(#readbar){padding-top:0}
+#side h2,#cardsec h2{font:normal 24px/1.16 var(--serif);letter-spacing:-.55px;margin:4px 0 12px}
+#side h3,.eyebrow{font:650 11px/1.5 var(--sans);letter-spacing:1.2px;color:var(--accent);text-transform:uppercase}
+#side p.sub,.sub{font-size:13px;color:var(--muted);line-height:1.55;margin:7px 0 12px}
+#side .body h1,#side .body h2,#side .body h3,#wide .body h3{font:normal 20px/1.25 var(--serif);color:var(--ink);text-transform:none;letter-spacing:-.25px}
+.body{font-size:16px;line-height:1.6}
+#side a, #wide a{color:var(--accent);text-underline-offset:3px}
+#side .hoods button,.listBtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 5px;border-radius:0;border:0;border-top:1px solid #e1e7df;font-weight:480;background:transparent;overflow-wrap:anywhere}
+#side .hoods button:hover,.listBtn:hover{background:#f0f6ee}
+#side .hoods .sw{width:11px;height:11px}
+.hoods .n{padding-left:8px}
+#cardsec .readhint,.meta,.small{line-height:1.55}
+#cardsec .readhint{font-size:13px}
+.chips span{background:#e6eee5;color:#2b584c;padding:3px 8px}
+#readbar{gap:3px}
+#readbar button{padding:8px 5px;border-color:transparent;background:transparent}
+#readbar button[aria-pressed=true]{background:var(--accent);color:white}
+#readerDialog #readbar .readsize{margin-left:auto}
+#time select{max-width:100%;display:block;margin:8px 0}
+#time ul{list-style:none;padding:0}
+#time li{padding:4px 0}
+#time li a{display:inline-block}
+#time .changes{max-height:20rem;overflow:auto}
+#side .examples{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+#side .examples button{font-size:12px;padding:6px 9px}
+#leanDetails{background:#f5f8f1}
+#graph{min-width:0;min-height:0;overflow:auto;padding:clamp(15px,2vw,32px);scrollbar-gutter:stable}
+#graph h2{font:normal clamp(24px,2.4vw,36px)/1.13 var(--serif);letter-spacing:-.7px;margin:8px 0;overflow-wrap:anywhere}
+#graph .sub{max-width:76ch}
+#graph .groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:13px;margin:18px 0}
+#graph .group{display:flex;flex-direction:column;gap:6px;padding:15px 17px;text-align:left;background:var(--panel);border-radius:14px;overflow-wrap:anywhere}
+.group b{font:normal 21px var(--serif)}
+.group small,.listBtn small{color:var(--muted);font:12px var(--sans)}
+#graph .group:hover,.listBtn:hover{border-color:var(--accent)}
+#graph .strip{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#graph details,#leanDetails details{margin:12px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+#graph summary,#leanDetails summary{font-weight:560;color:var(--accent)}
+.listBtn{display:block;overflow-wrap:anywhere;white-space:normal;min-width:0}
+.listBtn small{display:block;margin-top:3px}
+#graph .listBtn{font:14px var(--mono);line-height:1.5}
+#graph .columns{columns:2 250px;column-gap:20px}
+#graph .columns>*{break-inside:avoid}
+#graph .witness{padding:6px 0;border-top:1px solid var(--line);font:13px/1.6 var(--mono);overflow-wrap:anywhere}
+.witness button{border:0;padding:2px 4px;white-space:normal;overflow-wrap:anywhere;text-align:left;color:var(--accent)}
+#graph a{color:var(--accent)}
+@media(max-width:1180px){.mast{gap:10px;padding:9px 14px}.toolbar{padding:9px 14px;gap:8px}.tools{gap:9px}.seg button{padding:6px 8px}#rev{font-size:12px;padding-left:12px}#q{width:200px}#side>section,#side>#cardsec{padding-inline:15px}}
+@media(max-width:900px){#rev{display:none}.toolbar{gap:7px}.tools{order:3;width:100%;gap:9px}#app{grid-template-columns:minmax(0,1fr) 340px}}
+@media(max-width:760px){
+ #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1.16fr) minmax(0,1fr)}
+ header{grid-column:1}.brand h1{font-size:22px}.brand{gap:6px}.mast{padding:9px 12px}.timeline{gap:3px}.timeline select{width:min(48vw,215px)}
+ .timeline button,.timeline select{font-size:12px;padding:6px}.timeline #older,.timeline #newer{padding:2px 9px}
+ .toolbar{padding:7px 11px}#q{width:min(50vw,260px);font-size:14px;padding:8px 9px}
+ #side{border-left:0;border-top:1px solid var(--line)}
+ .tools{gap:7px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px}.tools>*{flex:none}
+ .seg button,.seg button:first-child,.seg button:last-child,.tools select,.tools button{font-size:12px;padding:6px 8px}
+ #legend{padding:5px 10px;font-size:11px;max-height:48px;overflow:auto}
+ #banner{font-size:12px;padding:5px 12px}
+ #zoom{right:8px;bottom:9px}#zoom button{width:30px;height:30px}
+ #graph{padding:12px}
+ #readbar{gap:1px}#readbar button{padding:7px 3px}
+}
+@media(max-width:560px){.timeline{margin:0;width:100%}.timeline select{flex:1}.brand{width:100%;justify-content:center}.brand svg{width:22px;height:22px}.mast{gap:6px}.brand h1{font-size:20px}#graph .groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:761px){header{grid-column:1/3}}
+#hits{left:auto;overflow-wrap:anywhere}
+#hits div.k{background:#deeee5}
+#side .hoods .sub{display:block;cursor:default;text-decoration:none;padding:0 10px 5px 26px}
+#side .hoods button[aria-pressed=true]{background:#e8f1e9}
+#side .hoods .sample{display:block;font-size:12px;color:var(--muted);font-weight:400;line-height:1.5;margin-top:2px}
+#side .hoods .sw{align-self:flex-start;margin-top:4px}
+#readbar #resizeReader{margin-left:auto;flex:none}
+#side .body,.readhint,.meta,#leanDetails{overflow-wrap:anywhere}
+#cardsec button.toGraph{margin:5px 0;color:var(--accent)}
+@media(max-width:500px){#readerDialog #readbar [data-tab]{font-size:12px;padding:7px 4px}#readerDialog #readbar{gap:2px}#readerDialog #readbar button{font-size:12px}}
+#graph .plotbox{max-width:100%;overflow-x:auto;overflow-y:hidden}
+#graph .plot{position:relative;margin:0 auto}
+.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#graph .moduleDot{border:0;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%);background:none}
+.moduleDot .disk{aspect-ratio:1;position:relative;border-radius:50%;background:#b9d5e5;display:grid;place-items:center}
+.moduleDot .disk:before{content:"";display:block;width:var(--core);height:var(--core);background:#235d91;border-radius:50%}
+.moduleDot[data-seed=true] .disk{background:#edc8b8}
+.moduleDot[data-seed=true] .disk:before{background:#9d482c}
+.moduleDot[aria-pressed=true] .disk:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.6px solid var(--ink)}
+.moduleDot .disk>span{position:absolute;top:calc(100% + 4px);background:var(--bg);font:560 12.5px/18px var(--sans);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moduleDot:hover .disk>span{color:#235d91;text-decoration:underline}
+#leanDetails{background:var(--panel)}
+#leanDetails .sblock{border-top:1px solid var(--line);margin-top:16px;padding-top:15px}
+#leanDetails .sblock:first-child{margin:0;padding:0;border:0}
+#leanDetails .eyebrow{margin-bottom:8px}
+#leanDetails code,#leanDetails .witness button{font:12px/1.5 var(--mono);overflow-wrap:anywhere}
+#leanDetails .witness{display:grid;padding-left:8px;border-left:2px solid var(--line);margin:9px 0}
+#leanDetails .witness button{color:#235d91;text-align:left}
+#leanDetails details.edge{border:0;padding:0;margin:7px 0}
+#leanDetails summary{font-size:13px}
+#leanDetails .statline{display:flex;justify-content:space-between;gap:8px;margin:4px 0;font-size:14px}
+#leanDetails .statline b{font-variant-numeric:tabular-nums}
+#leanDetails .jump,#graph .backSubjects{border:0;background:transparent;color:#235d91;padding:7px 0;text-align:left}
+#leanDetails .jump:hover,#graph .backSubjects:hover{text-decoration:underline}
+#graph h3{font:normal 21px/1.3 var(--serif);margin:15px 0 10px}
+#graph .bubbles{display:flex;align-items:center;justify-content:space-evenly;gap:15px;flex-wrap:wrap;padding:22px 0}
+#graph .bubble{border:1px solid #235d91;background:#b9d5e5;color:#1c3446;display:flex;flex-direction:column;justify-content:center;align-items:center;aspect-ratio:1;border-radius:50%;gap:6px}
+#graph .bubble strong{font:normal 17px/1.12 var(--serif)}
+#graph .bubble small{font-size:12px}
+#graph .bubble:hover{outline:1px solid #235d91;outline-offset:3px}
+#graph .families{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 24px}
+#graph .families small{color:var(--muted)}
+#graph .families [aria-pressed=true]{background:#e8f2ee}
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-  <h1>Card atlas</h1>
-  <span id="rev">loading…</span>
-  <div id="find"><input id="q" type="search" placeholder="Find a card: title, id or concept" autocomplete="off"><div id="hits"></div></div>
-  <span class="seg"><button id="v-over" title="Neighbourhoods and the relations between them">Overview</button><button id="v-map" title="Every card">Map</button><button id="v-hood" title="One neighbourhood, close up">Neighbourhood</button></span>
-  <label class="tog"><input type="checkbox" id="relates" checked> relates</label>
-  <label class="tog"><input type="checkbox" id="alledges"> all relations</label>
-  <select id="colour" title="Colour points by"><option value="hood">colour: neighbourhood</option><option value="kind">colour: kind</option></select>
-  <span class="spacer"></span>
-  <button id="copy" title="Link to this view, following the latest memory">Copy link</button>
-  <button id="perma" title="Link to this view at this memory edition, unchanged forever">Copy permalink</button>
+  <div class="mast">
+    <div class="brand"><svg aria-hidden="true" viewBox="0 0 30 30"><path d="M6 24V16H24V24M15 16V6" fill="none" stroke="#fff" stroke-width="1.6"/><g fill="#f6c879"><circle cx="15" cy="5" r="4"/><circle cx="6" cy="24" r="4"/><circle cx="24" cy="24" r="4"/></g></svg><h1>Cascade <em>Atlas</em></h1></div>
+    <div id="rev">Reading the latest edition…</div>
+    <div class="timeline">
+      <button id="older" aria-label="Older edition" title="Older edition" disabled>‹</button>
+      <select id="editions" aria-label="Choose memory edition"><option>Loading editions…</option></select>
+      <button id="newer" aria-label="Newer edition" title="Newer edition" disabled>›</button>
+      <button id="latest" title="Load the latest available edition">Latest</button>
+    </div>
+  </div>
+  <div id="banner" role="status" aria-live="polite"></div>
+  <div class="toolbar">
+    <div role="group" aria-label="Relationships" class="seg mode"><button id="cardsMode" class="on" aria-pressed="true">Cards</button><button id="leanMode" aria-pressed="false">Lean</button></div>
+    <div id="cardTools" class="tools">
+      <div class="seg"><button id="v-over" title="Neighbourhoods and their connections">Overview</button><button id="v-map">Map</button><button id="v-hood">Neighbourhood</button></div>
+      <label class="tog" title="Include the general relates link"><input type="checkbox" id="relates" checked> Relates</label>
+      <label class="tog"><input type="checkbox" id="alledges"> All edges</label>
+      <select id="colour" aria-label="Colour by"><option value="hood">By group</option><option value="kind">By kind</option></select>
+    </div>
+    <div id="leanTools" class="tools" hidden>
+      <select id="edgeType" aria-label="Lean relationship"><option value="both">Compiled use</option><option value="type">Statements</option><option value="body">Proofs &amp; bodies</option><option value="imports">Module imports</option></select>
+      <select id="direction" aria-label="Dependency direction"><option value="down">Uses</option><option value="up">Used by</option></select>
+      <button id="leanHome">Subjects</button>
+      <button id="leanBack" disabled>Back</button>
+    </div>
+    <div id="find"><input id="q" type="search" placeholder="Find a card, ID or concept" aria-label="Find a card" autocomplete="off"><div id="hits"></div></div>
+  </div>
 </header>
-<div id="mapwrap">
-  <canvas id="cv"></canvas>
-  <div id="banner"></div>
+<div id="surface">
+ <div id="mapwrap">
+  <canvas id="cv" aria-label="Interactive map of research cards"></canvas>
   <div id="tip"></div>
-  <div id="legend"></div>
-  <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" title="Whole map">⤢</button></div>
+  <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit map">⤢</button></div>
+ </div>
+ <div id="graph" hidden></div>
+ <div id="legend"></div>
 </div>
 <aside id="side">
-  <section id="cardsec"><p class="muted">Select a card on the map, or find one by name.</p></section>
-  <section id="hoodsec"><h3 style="margin-top:0">Neighbourhoods</h3><div class="hoods" id="hoods"></div></section>
-  <section id="timesec"><h3 style="margin-top:0">Editions over time</h3><div id="time"></div></section>
+  <section id="leanDetails" hidden></section>
+  <section id="cardsec"></section>
+  <section id="hoodsec"><h2>Neighbourhoods</h2><p class="sub">Recorded links form each group. Counts show how many cards mention a suggested term in their title or tags. Below 40%, the map uses a group number.</p><div class="hoods" id="hoods"></div></section>
+  <section id="timesec"><h2>Editions</h2><div id="time"></div></section>
   <section id="editsec"><details><summary>Edit this page</summary><div id="edit" class="small"></div></details></section>
 </aside>
 </div>
@@ -216,11 +385,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KIND_COL = {question:"#6b4fa3", hypothesis:"#c07a1a", finding:"#2a7d4f", objection:"#b23a48",
   opportunity:"#1f7a8c", account:"#1f5fa8", method:"#7a6a3a", note:"#888"};
-const HOOD_COLS = ["#1f5fa8","#c0392b","#2a7d4f","#8e44ad","#d68910","#16a085","#a04000","#2c3e50","#b03a7a","#5d6d7e",
-  "#117a65","#884ea0","#ca6f1e","#1a5276","#7b241c","#196f3d","#6c3483","#9a7d0a","#0e6655","#943126","#21618c","#7d6608","#4a235a"];
-
+const HOOD_COLS = ["#186e61","#b15332","#336a9d","#8671a4","#a87619","#248499","#963e5a","#607837","#5a5688","#987454","#0d827a","#ab4d27","#77578e","#48703f","#996332","#286c8a"];
 // ------------------------------------------------------------------ state (mirrored in the URL hash)
-const S = { E: null, cards: [], byId: new Map(), inA: [], outA: [], sel: -1, reader: "cards", lesson: null, hood: -1, view: "map", relates: true, all: false,
+const S = { layer:"cards", cites:null, citeFail:false, E: null, cards: [], byId: new Map(), inA: [], outA: [], sel: -1, reader: "cards", lesson: null, hood: -1, view: "map", relates: true, all: false,
   colour: "hood", compare: null, cmp: null, cam: null, mapCam: null, hover: -1, building: null };
 
 function readHash() {
@@ -228,7 +395,8 @@ function readHash() {
   return { card: h.get("card"), reader: currentTab(h.get("reader")), expand: h.get("expand") === "1", hood: h.get("hood"),
            view: { neighbourhood: "hood", overview: "over" }[h.get("view")] || "map",
            relates: h.get("relates") !== "0", all: h.get("all") === "1", colour: h.get("colour") === "kind" ? "kind" : "hood",
-           compare: h.get("compare") };
+           compare:fixed(h.get("compare"))?h.get("compare"):null,
+           layer:h.get("layer")==="lean"?"lean":"cards", focus:h.get("focus"), subjects:h.get("subjects"), mode:h.get("edge"), up:h.get("dir")==="up" };
 }
 function hashString() {
   const h = new URLSearchParams();
@@ -244,9 +412,15 @@ function hashString() {
   if (S.all) h.set("all", "1");
   if (S.colour === "kind") h.set("colour", "kind");
   if (S.compare) h.set("compare", S.compare);
+  if(S.layer==="lean"){
+    h.set("layer","lean");
+    if(L.focus)h.set("focus",L.focus);else if(L.fresh===false&&!L.waitCard)h.set("subjects","all");
+    if(L.mode!=="both")h.set("edge",L.mode);
+    if(L.up)h.set("dir","up");
+  }
   return h.toString();
 }
-function writeHash() { history.replaceState(null, "", "#" + hashString()); }
+function writeHash() { if(!S.E)return; history.replaceState(null, "", "#" + hashString());revLine(); }
 
 // ------------------------------------------------------------------ loading
 async function getJSON(url) {
@@ -263,7 +437,7 @@ async function loadEdition() {
   return E;
 }
 function index(E) {
-  S.E = E; S.cards = E.cards; S.byId = new Map(E.cards.map((c, i) => [c.id, i]));
+  labelGroups(E); S.E = E; S.cards = E.cards; S.byId = new Map(E.cards.map((c, i) => [c.id, i]));
   S.inA = E.cards.map(() => []); S.outA = E.cards.map(() => []);
   E.arcs.forEach((a, k) => { S.outA[a[0]].push(k); S.inA[a[1]].push(k); });
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
@@ -280,8 +454,10 @@ function index(E) {
 const cv = $("cv"), ctx = cv.getContext("2d");
 let W = 0, H = 0, DPR = 1;
 function resize() {
+  if(S.layer==="lean")return;
+  const last=S.cam&&S.E&&W&&H?wholeCam().k:0;
   DPR = window.devicePixelRatio || 1; const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
-  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); draw();
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); if(last>0&&W&&H){const ratio=wholeCam().k/last;S.cam={...S.cam,k:S.cam.k*ratio};if(S.mapCam)S.mapCam={...S.mapCam,k:S.mapCam.k*ratio};} draw();
 }
 function fitCam(x0, x1, y0, y1, pad = 0.08) {
   const w = Math.max(x1 - x0, 1e-6), h = Math.max(y1 - y0, 1e-6);
@@ -298,9 +474,14 @@ function hoodCam(n) {
   for (const c of m) { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y); }
   return fitCam(x0, x1, y0, y1, 0.12);
 }
+let cameraRun=0;
 function animateTo(cam) {
+  ++tween;
+  const id=++cameraRun;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){S.cam=cam;draw();return;}
   const a = { ...S.cam }, t0 = performance.now(), d = 320;
   function step(t) {
+    if(id!==cameraRun)return;
     const u = Math.min(1, (t - t0) / d), e = u * u * (3 - 2 * u);
     const k = Math.exp(Math.log(a.k) + (Math.log(cam.k) - Math.log(a.k)) * e);
     S.cam = { k, cx: a.cx + (cam.cx - a.cx) * e, cy: a.cy + (cam.cy - a.cy) * e }; draw();
@@ -358,11 +539,11 @@ function draw() {
   for (let i = 0; i < S.cards.length; i++) {
     const c = S.cards[i];
     ctx.globalAlpha = dimOthers && c.n !== hood && !near.has(i) ? 0.13 : (sel >= 0 && !near.has(i) && i !== sel && !dimOthers ? 0.55 : 1);
-    ctx.fillStyle = colourOf(c); ctx.beginPath(); ctx.arc(sx(c), sy(c), r, 0, 7); ctx.fill();
+    ctx.globalAlpha*=c.fade??1;ctx.fillStyle = colourOf(c); ctx.beginPath(); ctx.arc(sx(c), sy(c), r, 0, 7); ctx.fill();
     if (S.cmp && S.cmp.added.has(c.id)) { ctx.strokeStyle = getVar("--add"); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(sx(c), sy(c), r + 2.5, 0, 7); ctx.stroke(); }
   }
   ctx.globalAlpha = 1;
-  // the selected card's relations: outgoing in blue, incoming in rust, with arrowheads
+  // the selected card's relations: outgoing in teal, incoming in rust, with arrowheads
   if (sel >= 0) {
     const s = S.cards[sel];
     for (const k of S.outA[sel]) { const a = S.E.arcs[k]; if (!arcShown(a)) continue; const q = S.cards[a[1]];
@@ -378,11 +559,13 @@ function draw() {
   const zoomed = S.cam.k > wholeCam().k * 3.2 || S.view === "hood";
   if (!zoomed) {
     ctx.font = "600 12.5px " + getVar("--sans");
+    const labels=[];
     for (const [n, h] of S.E.neighbourhoods.entries()) {
       if (h.isolated || h.size < 2) continue;
       const x = (h.x - S.cam.cx) * S.cam.k + W / 2, y = (h.y - (h.reach || 0) - S.cam.cy) * S.cam.k + H / 2 - 9;
-      halo(h.label, x, y, HOOD_COLS[n % HOOD_COLS.length], "center");
+      labels.push([h.label, x, y, HOOD_COLS[n % HOOD_COLS.length]]);
     }
+    placeLabels(labels);
   } else {
     const placed = [];
     const order = [...S.cards.keys()].filter(i => i === sel || near.has(i) || (S.view !== "hood" || S.cards[i].n === hood));
@@ -415,13 +598,15 @@ function drawOverview() {
   }
   ctx.globalAlpha = 1;
   ctx.font = "600 12px " + getVar("--sans"); ctx.textBaseline = "middle";
+  const labels=[];
   hs.forEach((h, n) => {
     if (h.isolated) return;
     const p = hoodScreen(h);
     ctx.fillStyle = HOOD_COLS[n % HOOD_COLS.length]; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
     if (n === cur || n === S.hood) { ctx.lineWidth = 3; ctx.strokeStyle = "#111"; ctx.stroke(); }
-    if (h.size > 2 || n === cur) halo(h.label + " · " + h.size, p.x, p.y - p.r - 9, "#222", "center");
+    if (h.size > 2 || n === cur) labels.push([h.label+" · "+h.size,p.x,p.y-p.r-10,"#153936"]);
   });
+  placeLabels(labels);
   const iso = hs.findIndex(h => h.isolated);
   if (iso >= 0) { const h = hs[iso], p = hoodScreen(h); halo(h.size + " cards with no relations", p.x, p.y - 20, "#666", "center"); }
   if (S.sel >= 0) { const s = S.cards[S.sel]; ctx.lineWidth = 2.5; ctx.strokeStyle = "#111"; ctx.fillStyle = "#fff";
@@ -446,9 +631,10 @@ function pick(x, y) {
   return best;
 }
 const ptrs = new Map(); let dragged = false, pinch = null;
-cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); dragged = false;
+cv.addEventListener("pointerdown", e => { if(!S.cam)return; ++tween;++cameraRun;cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); dragged = false;
   if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: S.cam.k }; } cv.classList.add("drag"); });
 cv.addEventListener("pointermove", e => {
+  if(!S.cam)return;
   const p = ptrs.get(e.pointerId);
   if (!p) {
     if (S.view === "over") { const n = pickHood(e.offsetX, e.offsetY), t = $("tip");
@@ -462,6 +648,7 @@ cv.addEventListener("pointermove", e => {
   p.x = e.offsetX; p.y = e.offsetY; S.cam.cx -= dx / S.cam.k; S.cam.cy -= dy / S.cam.k; draw();
 });
 function endPtr(e) {
+  if(!S.cam)return;
   ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; cv.classList.remove("drag");
   if (!dragged && ptrs.size === 0 && e.type === "pointerup") {
     if (S.view === "over") { const n = pickHood(e.offsetX, e.offsetY); if (n >= 0) setView("hood", n); return; }
@@ -472,6 +659,7 @@ cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", e
 cv.addEventListener("pointerleave", () => { $("tip").style.display = "none"; if (S.hover >= 0) { S.hover = -1; draw(); } });
 cv.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.offsetX, e.offsetY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
 function zoomAt(x, y, f) {
+  if(!S.cam)return; ++tween;++cameraRun;
   const wx = (x - W / 2) / S.cam.k + S.cam.cx, wy = (y - H / 2) / S.cam.k + S.cam.cy;
   S.cam.k *= f; S.cam.cx = wx - (x - W / 2) / S.cam.k; S.cam.cy = wy - (y - H / 2) / S.cam.k; draw();
 }
@@ -486,15 +674,16 @@ function tip(i, x, y) {
 
 // ------------------------------------------------------------------ selection, views, toggles
 function select(i, o = {}) {
-  S.sel = i; S.reader = currentTab(o.reader);
+  S.sel = i; S.reader = currentTab(o.reader);L.focus="";L.group="";L.stack=[];L.fresh=true;L.waitCard=false;L.picked=null;S.cites=null;S.citeFail=false;
   if (i >= 0 && S.view === "hood" && S.cards[i].n !== S.hood) { S.hood = S.cards[i].n; animateTo(hoodCam(S.hood)); }
   else if (i >= 0 && S.view === "over") { setView("map"); }
-  writeHash(); renderCard(); draw();
+  writeHash(); renderCard();renderHoods(); draw();
   if (i >= 0 && !o.keepCam && S.view === "map") ensureVisible(i);
 }
 function markView() { for (const [b, v] of [["v-over", "over"], ["v-map", "map"], ["v-hood", "hood"]]) $(b).classList.toggle("on", S.view === v); }
 // Map ↔ neighbourhood ↔ overview keep the selection and, coming back to the map, the place you left it.
 function setView(v, n) {
+  if(!S.cam)return;
   if (v === "hood") {
     const want = n ?? (S.sel >= 0 ? S.cards[S.sel].n : S.hood);
     if (want == null || want < 0) { toast("Select a card or a neighbourhood first."); return; }
@@ -505,25 +694,21 @@ function setView(v, n) {
   if (S.view === "map") S.mapCam = { ...S.cam };
   S.view = v; markView(); writeHash(); renderHoods();
   if (v === "over") animateTo(wholeCam());
-  else { animateTo(S.mapCam || wholeCam()); if (S.sel >= 0) setTimeout(() => ensureVisible(S.sel), 340); }
+  else { animateTo(S.mapCam || wholeCam()); if (S.sel >= 0) setTimeout(() => {if(S.sel>=0&&S.view==="map")ensureVisible(S.sel);},340); }
 }
 $("v-over").onclick = () => setView("over");
 $("v-map").onclick = () => setView("map"); $("v-hood").onclick = () => setView("hood", S.sel >= 0 ? S.cards[S.sel].n : undefined);
-$("relates").onchange = e => { S.relates = e.target.checked; writeHash(); renderCard(); draw(); if (S.sel >= 0) ensureVisible(S.sel); };
+$("relates").onchange = e => { S.relates = e.target.checked; legend();writeHash(); renderCard(); draw(); if (S.sel >= 0) ensureVisible(S.sel); };
 $("alledges").onchange = e => { S.all = e.target.checked; writeHash(); draw(); };
 $("colour").onchange = e => { S.colour = e.target.value; writeHash(); legend(); renderHoods(); draw(); };
 window.addEventListener("hashchange", () => { const h = readHash(); const i = h.card ? S.byId.get(h.card) ?? -1 : -1; if (!S.E) return;
   if (i !== S.sel) select(i, {reader:h.reader});
   else if (i >= 0 && S.reader !== h.reader) switchReading(h.reader);
-  if (i >= 0 && h.expand !== readerDialog.open) setExpanded(h.expand); });
+  if(i>=0&&h.expand!==readerDialog.open)setExpanded(h.expand);
+  restoreLayer(h); });
 
 // ------------------------------------------------------------------ links
 function editionCommit() { return S.E.commit; }
-function linkLatest() { return location.origin + BASE + "#" + hashString(); }
-function linkPerma() { return location.origin + BASE + "e/" + editionCommit() + "/#" + hashString(); }
-async function copy(t, what) { try { await navigator.clipboard.writeText(t); toast(what + " copied"); } catch (e) { prompt("Copy this link:", t); } }
-$("copy").onclick = () => copy(linkLatest(), "Link");
-$("perma").onclick = () => copy(linkPerma(), "Permalink to edition " + editionCommit().slice(0, 10));
 function toast(t) { const el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", 2200); }
 
 // ------------------------------------------------------------------ the card panel
@@ -590,6 +775,8 @@ function fillCitations(d) {
   const list = $("citations");
   if (!Array.isArray(d.lean)) throw Error("The citation field is unavailable");
   const names = [...new Set(d.lean.filter(n => typeof n === "string" && n.trim()))];
+  S.cites=names; S.citeFail=false;
+  citationsArrived();
   if (!names.length) {
     markContent("lean", S.lesson?.lean ? "ready" : "missing", S.lesson?.lean ? "Prepared proof guide" : "No citations listed");
     list.innerHTML = emptyReading("No Lean citations listed", "This edition lists no Lean declaration for this card. Other formal work may exist.");
@@ -601,6 +788,8 @@ function fillCitations(d) {
     ' listed for this card. ' + (d.lean.length >= 60 ? 'The reader receives up to 60 citations. More may exist. ' : '') +
     (S.lesson?.lean ? 'The guide above covers one result.' : 'No proof walkthrough is attached. A citation alone does not show what a proof uses.') +
     '</p><ol>' + names.map((n,i) => '<li><code>' + esc(n) + '</code><button data-cite="' + i + '">Copy</button></li>').join("") + '</ol>';
+  list.insertAdjacentHTML("afterbegin",'<button type="button" class="toGraph">Trace these names in Lean →</button>');
+  list.querySelector(".toGraph").onclick=()=>{if(readerDialog.open)setExpanded(false);L.focus="";L.group="";L.stack=[];L.fresh=true;L.picked=null;layer("lean");};
   list.querySelectorAll("[data-cite]").forEach(b => b.onclick = async () => {
     const name = names[Number(b.dataset.cite)];
     try { await navigator.clipboard.writeText(name); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1400); }
@@ -612,7 +801,8 @@ function renderCard() {
   if (S.sel < 0) {
     box.onclick = null;
     if (readerDialog.open) setExpanded(false);
-    box.innerHTML = '<p class="muted">Select a card on the map, or find one by name.</p>';
+    box.innerHTML = '<div class="eyebrow">Research memory</div><h2>Explore the cards</h2><p class="sub">Choose a point to read its card and follow its connections. Switch to Lean to trace definitions and proofs.</p><div class="examples"><button id="sampleTree">Try a tree cut →</button></div>';
+    $("sampleTree").onclick=()=>{const i=S.byId.get("wc6w95nz");if(i!==undefined)select(i);else toast("Tree-cut card absent from this edition");};
     S.lesson = null;
     return;
   }
@@ -623,11 +813,12 @@ function renderCard() {
   const tabs = readerTabs.map((t,i) => '<button data-tab="' + t + '" id="tab-' + t +
     '" aria-controls="panel-' + t + '">' + ["Cards","Lean","Book","Slides"][i] + '</button>').join("");
   box.innerHTML = `<nav id="readbar" aria-label="Card reader">${tabs}
-      <button id="resizeReader"></button><button id="copyreading">Copy link</button></nav>
+      <button id="resizeReader"></button></nav>
     <div class="meta">${esc(c.id)} · ${esc(c.k)}${c.f && c.f !== "current" ? " · " + esc(c.f) : ""} · ${esc(c.v || "?")}</div>
     <h2 id="readtitle">${esc(c.t)}</h2>
     <div id="panel-cards" aria-labelledby="tab-cards">
       <div class="meta">neighbourhood: <a href="#" id="tohood">${esc(h ? h.label : "?")}</a></div>
+      <div class="readhint">${esc(groupHint(h,c))}</div>
       <div class="chips">${(c.c || []).map(x => `<span>${esc(x)}</span>`).join("")}</div>
       ${lesson?.intro || ""}
       <details class="links"><summary>Connections · ${outs.length} outgoing · ${ins.length} incoming</summary>
@@ -663,11 +854,6 @@ function renderCard() {
     const b = e.target.closest("button");
     if (!b || !box.contains(b)) return;
     if (b.id === "resizeReader") return setExpanded(!readerDialog.open);
-    if (b.id === "copyreading") {
-      navigator.clipboard.writeText(linkPerma()).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy link", 1600); })
-        .catch(() => prompt("Copy link", linkPerma()));
-      return;
-    }
     if (b.dataset.tab || b.dataset.read) return switchReading(b.dataset.tab || b.dataset.read, true);
     if (b.dataset.key && lesson) {
       const key = b.dataset.key, i = Number(b.dataset.index);
@@ -697,9 +883,10 @@ function renderCard() {
       $("body").innerHTML = md(d.body) + (d.version_flag ? `<p class="meta">${esc(d.version_flag)}</p>` : "");
       markContent("cards","ready","Read the card and explore its connections");
       if (Array.isArray(d.lean)) fillCitations(d);
-      else { markContent("lean","error","Citations unavailable"); $("citations").textContent = "Citation information unavailable in this response."; }
+      else { S.citeFail=true;if(S.layer==="lean"&&L.data)renderLeanSide();markContent("lean","error","Citations unavailable"); $("citations").textContent = "Citation information unavailable in this response."; }
     }).catch(e => {
       if (serial !== requestNumber) return;
+      S.citeFail=true;if(S.layer==="lean"&&L.data)renderLeanSide();
       for (const [t,id] of [["cards","body"],["lean","citations"]]) {
         markContent(t,"error","Could not load from this edition");
         $(id).innerHTML = '<p>Could not load ' + (t === "cards" ? 'the card' : 'citations') + ' · ' + esc(e.message) + '</p><button>Retry</button>';
@@ -819,50 +1006,627 @@ async function loadChanges(id) {
     const lim = (d.history_limits || []).map(l => `<li>${esc(l.where)}: ${esc(l.reading)}</li>`).join("");
     box.innerHTML = (ev.length ? `<ul class="changes small">${ev.slice(-60).reverse().map(e =>
       `<li><span class="meta">${esc((e.at || "").slice(0, 16).replace("T", " "))} · ${esc((e.commit || "").slice(0, 10))}${e.commission ? " · " + esc(e.commission) : ""}</span><br>${say(e)}
-       · <a href="${BASE}e/${esc(e.commit)}/#card=${encodeURIComponent(id)}" title="This atlas at that memory commit (built when first opened)">that edition</a></li>`).join("")}</ul>`
+       · <a data-edition="${esc(e.commit)}" href="${BASE}e/${esc(e.commit)}/#card=${encodeURIComponent(id)}" title="This atlas at that memory commit (built when first opened)">that edition</a></li>`).join("")}</ul>`
       : '<p class="muted small">No recorded change touches this card in the memory’s history.</p>')
       + (lim ? `<p class="small muted" style="margin-bottom:.2rem">Where the history runs out:</p><ul class="small muted">${lim}</ul>` : "");
   } catch (e) { box.innerHTML = `<span class="muted">couldn’t read the history: ${esc(e.message)}</span>`; }
 }
 
 // ------------------------------------------------------------------ neighbourhoods, legend
+// Name groups using support AND distinctiveness, keeping the original labels for old links.
+function labelGroups(E){
+  const skip=new Set("how what when where does with from have cannot into there than other between which these that then this only they their given iff both exact every under each case same some open also even after before once without enough just first iff over admits one two whether exactly precisely finite while three proof formal general shows proved implies hypothesis condition statement example conditions result requirements supplied version adopted recovery chapter book question questions reading form true possible holds work lead using via need needs used uses".split(" "));
+  const generic=/^(?:adopted recovery|proof reuse|lean|cascade|[a-z]\d+.*|book [ivx]+|organization|general|proof|hypothesis|implementation|deployment|case study|source|statement)$/i;
+  const tally=()=>({counts:new Map(),ids:[],words:new Map()});
+  const sets=E.neighbourhoods.map(tally), totals=new Map();
+  const inc=(m,k)=>m.set(k,(m.get(k)||0)+1);
+  for(const [i,c] of E.cards.entries()){
+    const grp=sets[c.n];grp.ids.push(i);
+    const tags=new Set((c.c||[]).map(x=>String(x).toLowerCase().trim()).filter(t=>t.length>=3&&t.length<=38&&!generic.test(t)));
+    const terms=(c.t.toLowerCase().match(/[a-z][a-z-]{3,}/g)||[]).filter(x=>!skip.has(x)&&!generic.test(x));
+    const phrases=new Set(terms);
+    for(const tag of tags)for(const word of tag.split(/\s+/))if(word.length>=4&&!skip.has(word))phrases.add(word);
+    for(const x of tags)inc(grp.words,x);
+    for(const x of new Set([...tags,...phrases])){inc(grp.counts,x);inc(totals,x);}
+    c.terms=new Set([...tags,...phrases]);
+  }
+  E.neighbourhoods.forEach((h,i)=>{
+    const g=sets[i],size=g.ids.length;
+    h.original=h.label;
+    const rank=([x,n])=>Math.pow(n,1.1)*Math.log(1+(E.cards.length-size+10)/(size+10)*n/(totals.get(x)-n+3))*(1+0.35*(g.words.get(x)||0)/n);
+    const top=[...g.counts].filter(([t,n])=>n>=Math.max(2,Math.ceil(.045*size))&&t.length<29)
+      .sort((a,b)=>rank(b)-rank(a)||a[0].localeCompare(b[0]));
+    const picked=[];
+    for(const [t,n] of top){
+      if(picked.some(([v])=>v.includes(t)||t.includes(v)))continue;
+      picked.push([t,n]);if(picked.length===6)break;
+    }
+    h.top=picked;
+    if(h.isolated){h.label="Unlinked cards";return;}
+    let cover=0, terms=[];
+    for(const [t] of picked){
+      const next=g.ids.filter(j=>[...terms,t].some(v=>E.cards[j].terms.has(v))).length;
+      if(terms.length&&next-cover<Math.max(1,.045*size))continue;
+      terms.push(t);cover=next;
+      if(terms.length===2)break;
+    }
+    h.cover=cover;
+    h.label=terms.length?terms.join(" · "):"Group "+(i+1);
+    h.label=h.label[0].toUpperCase()+h.label.slice(1);
+    h.terms=terms;h.sample=terms.join(" · ");
+    h.mixed=cover<size*.4;
+    if(h.mixed)h.label="Group "+(i+1);
+  });
+}
+function groupHint(h,c){
+ if(!h?.cover)return "";
+ const match=h.terms.some(t=>c.terms.has(t));
+ const scope=h.terms.length===1?"this term":"at least one of these terms";
+ return (h.mixed?"Recurring terms · "+h.sample+". ":"")+h.cover+" of "+h.size+" cards mention "+scope+"."+(match?"":" This card belongs by its links.");
+}
 function renderHoods() {
-  const el = $("hoods");
-  el.innerHTML = S.E.neighbourhoods.map((h, n) => ({ h, n })).sort((a, b) => b.h.size - a.h.size).map(({ h, n }) =>
-    `<div data-n="${n}" style="${n === S.hood && S.view === "hood" ? "font-weight:600" : ""}"><span class="sw" style="background:${h.isolated ? "#999" : HOOD_COLS[n % HOOD_COLS.length]}"></span>${esc(h.label)}<span class="n">${h.size}</span></div>`).join("");
-  el.querySelectorAll("div[data-n]").forEach(d => d.onclick = () => setView("hood", +d.dataset.n));
+ const el=$("hoods");
+ const rows=S.E.neighbourhoods.map((h,n)=>({h,n})).sort((a,b)=>b.h.size-a.h.size);
+ el.innerHTML=rows.map(({h,n})=>{
+   const here=n===S.hood&&S.view==="hood";
+   const detail=here&&!h.isolated?'<div class="sub">'+(h.mixed?'Mixed group. ':'')+
+     (h.cover?'These terms occur in '+h.cover+' of '+h.size+' titles or concept lists. ':'No consistent term spans these titles or tags. ')+
+     h.top.map(([t,num])=>esc(t)+' ('+num+')').join(' · ')+'</div>':'';
+   return '<button data-n="'+n+'" aria-pressed="'+here+'"><span class="sw" style="background:'+(h.isolated?'#999':HOOD_COLS[n%HOOD_COLS.length])+'"></span><span>'+esc(h.label)+(h.mixed?' <small class="muted">· mixed</small>':'')+(h.sample?'<span class="sample">'+(h.mixed?esc(h.sample)+' · ':'')+h.cover+' of '+h.size+' cards</span>':'')+'</span><span class="n">'+h.size+'</span></button>'+detail;
+ }).join("");
+ el.querySelectorAll("button[data-n]").forEach(d=>d.onclick=()=>setView("hood",+d.dataset.n));
 }
 function legend() {
-  const el = $("legend");
-  if (S.colour === "kind") { const ks = [...new Set(S.cards.map(c => c.k))].sort();
-    el.innerHTML = ks.map(k => `<span class="sw" style="background:${KIND_COL[k] || "#777"}"></span>${esc(k)}`).join(""); }
-  else el.innerHTML = `${S.cards.length} cards · ${S.E.arcs.length} relations · ${S.E.counts.isolated} isolated (grey band) · selected: <span style="color:var(--out)">→ outgoing</span> <span style="color:var(--in)">← incoming</span>`;
+ if(S.layer==="lean")return;
+ const el=$("legend");
+ if(S.colour==="kind")el.innerHTML=[...new Set(S.cards.map(c=>c.k))].sort().map(k=>'<span class="sw" style="background:'+(KIND_COL[k]||"#777")+'"></span>'+esc(k)).join("");
+ else el.innerHTML=S.cards.length+' cards &nbsp; · &nbsp; '+S.E.arcs.filter(arcShown).length+' relations &nbsp; · &nbsp; '+S.E.counts.isolated+' isolated &nbsp; &nbsp; <b style="color:var(--out)">→ Outgoing</b> &nbsp; <b style="color:var(--in)">← Incoming</b>';
+}
+function placeLabels(items){
+ const placed=[];
+ for(const [title,x,y,colour] of items){
+   if(x<0||x>W||y<-24||y>H)continue;
+   let name=title;
+   const max=Math.min(230,W*.43);
+   while(name.length>4&&ctx.measureText(name).width>max)name=name.slice(0,-1);
+   if(name!==title)name=name.slice(0,-1)+"…";
+   const width=ctx.measureText(name).width+12;
+   const px=Math.max(width/2+3,Math.min(x,W-width/2-3));
+   const yy=[0,-19,19,-38].map(k=>Math.max(11,y)+k).find(py=>py>8&&py<H-9&&!placed.some(([a,b,w])=>Math.abs(px-a)<(width+w)/2&&Math.abs(py-b)<18));
+   if(yy===undefined)continue;
+   placed.push([px,yy,width]);halo(name,px,yy,colour,"center");
+ }
+}
+// Edition navigation never clears the displayed map. Only a complete response may replace it.
+let editions = [], navigating = 0, followHead = !CFG.edition, noticeTimer, tween = 0, comparing = 0;
+const fixed = id => /^[a-f0-9]{7,40}$/.test(id || "");
+const momentLabel = e => (e.commit_time || "").slice(0,16).replace("T"," ") + " UTC · " + e.commit.slice(0,7);
+function banner(html) { $("banner").innerHTML=html; $("banner").style.display=html?"block":"none"; }
+function revLine() {
+  const e=S.E;
+  $("rev").innerHTML = '<a data-edition="'+e.commit+'" title="Open this fixed memory edition" href="'+BASE+'e/'+e.commit+'/#'+hashString()+'">'+e.commit.slice(0,9)+'</a> · '+e.cards.length+' cards · '+esc(e.release)+(CFG.mode==="preview"?" · Preview":followHead?"":" · Fixed");
+}
+function refreshPicker() {
+  if(!S.E) return;
+  const cur=editionCommit(), i=editions.findIndex(e=>e.commit===cur);
+  $("older").disabled=i<0||i>=editions.length-1; $("newer").disabled=i<=0;
+  $("editions").innerHTML=editions.map(e=>'<option value="'+e.commit+'" '+(e.commit===cur?'selected':'')+'>'+esc(momentLabel(e))+'</option>').join("");
+}
+function editionURL(id) {
+  if(CFG.mode==="preview")return location.pathname+(id?"?at="+id:"");
+  return BASE+(id?'e/'+id+'/':'');
+}
+async function renderTime(refresh=true) {
+  const cur=editionCommit();
+  try {
+    const [{editions:items}] = refresh||!editions.length ? await getJSON(BASE+"api/editions") : [{editions}];
+    if(cur!==editionCommit())return;
+    editions=items.filter(e=>fixed(e.commit)).sort((a,b)=>(b.commit_time||"").localeCompare(a.commit_time||""));
+  } catch { if(cur!==editionCommit())return; }
+  if(!editions.some(e=>e.commit===cur)) editions.unshift({commit:cur,commit_time:S.E.commit_time});
+  refreshPicker();
+  $("time").innerHTML='<p class="sub">Each saved edition keeps its cards, relationships and coordinates. Use the arrows above to move through time. The reader and teaching guides can change.</p>'+
+    '<label>Compare with<select id="cmpsel"><option value="">No comparison</option>'+editions.filter(e=>e.commit!==cur).map(e=>'<option value="'+e.commit+'" '+(e.commit===S.compare?'selected':'')+'>'+esc(momentLabel(e))+'</option>').join("")+'</select></label><div id="cmpout" class="sub"></div>'+
+    '<details><summary>All editions ('+editions.length+')</summary><ul class="changes small">'+editions.map(e=>'<li><a href="'+editionURL(e.commit)+'#'+hashString()+'" data-edition="'+e.commit+'">'+esc(momentLabel(e))+'</a>'+(e.commit===cur?" · current":"")+'</li>').join("")+'</ul></details>';
+  $("cmpsel").onchange=e=>compareWith(e.target.value||null);
+  if(S.compare)compareWith(S.compare);
+}
+function watchBuilding() {
+  clearTimeout(noticeTimer);
+  const target=S.building;
+  if(!target||!followHead)return;
+  banner('A new edition is being laid out. You can keep exploring this one.');
+  async function poll(){
+    if(!followHead||S.building!==target)return;
+    try{
+      const [data]=await getJSON(BASE+"api/editions");
+      if(!followHead||S.building!==target)return;
+      if(data.editions.some(e=>e.commit===target)){
+        banner('A newer edition is ready. <button id="shownew">Open edition</button><button id="later">Stay here</button>');
+        $("shownew").onclick=()=>goEdition(target,true);
+        $("later").onclick=()=>{banner("");S.building=null;renderTime();};
+        return;
+      }
+    }catch{}
+    noticeTimer=setTimeout(poll,7000);
+  }
+  noticeTimer=setTimeout(poll,5000);
+}
+function transition(old,cam,oldView){
+  if(!old||!cam||S.layer==="lean"||matchMedia("(prefers-reduced-motion: reduce)").matches){draw();return;}
+  const key=++tween, start=performance.now(), pts=new Map(),keep=new Set();
+  for (const c of old.cards) for(const id of [c.id,...(c.was||[])])pts.set(id,c);
+  const coords=S.cards.map(c=>{
+    const prev=pts.get(c.id)||(c.was||[]).map(id=>pts.get(id)).find(Boolean);
+    if(prev)keep.add(prev);
+    return [c,c.x,c.y,prev];
+  });
+  const exits=old.cards.filter(c=>!keep.has(c));
+  const target={...S.cam};
+  function frame(now){
+    if(key!==tween)return;
+    const t=Math.min(1,Math.max(0,now-start)/820), u=t*t*(3-2*t);
+    if(t>=1){draw();return;}
+    const endCam=S.cam;
+    S.cam={cx:cam.cx+(target.cx-cam.cx)*u,cy:cam.cy+(target.cy-cam.cy)*u,k:cam.k*Math.pow(target.k/cam.k,u)};
+    for(const [c,x,y,p] of coords){
+      if(p){c.x=p.x+(x-p.x)*u;c.y=p.y+(y-p.y)*u;}
+      else c.fade=u;
+    }
+    draw();
+    for(const [c,x,y] of coords){c.x=x;c.y=y;delete c.fade;}
+    S.cam=endCam;
+    ctx.save();ctx.globalAlpha=1-u;
+    if(S.view==="over"||oldView==="over")ctx.drawImage(old.screen,0,0,W,H);
+    else{
+      ctx.fillStyle=getVar("--gone");
+      for(const p of exits){ctx.beginPath();ctx.arc((p.x-cam.cx)*cam.k+W/2,(p.y-cam.cy)*cam.k+H/2,3,0,7);ctx.fill();}
+    }
+    ctx.restore();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+async function goEdition(id,latest=false,pop=false) {
+  if(!S.E||id&&!fixed(id))return;
+  const key=++navigating, before=editionCommit(), backTarget=pop?readHash():null;
+  clearTimeout(noticeTimer);S.building=null;
+  $("editions").value=before;
+  banner("Opening "+(id?esc(id.slice(0,9)):"the latest edition")+"…");
+  try{
+    const [e,r]=await getJSON(BASE+"data/"+(id?id+".json":"latest"));
+    if(key!==navigating)return;
+    if(!fixed(e.commit)||!e.commit.startsWith(id||"")||!e.cards?.length||!e.neighbourhoods?.length||!Array.isArray(e.arcs))throw Error("Incomplete edition");
+    followHead=latest;
+    S.building=r.headers.get("X-Atlas-Building");
+    banner("");
+    const same=e.commit===before;
+    const url=editionURL(latest?null:e.commit);
+    if(!pop&&url!==location.pathname+location.search)history.pushState(null,"",url+"#"+hashString());
+    const hash=backTarget;
+    if(!same||pop){
+      ++tween; ++cameraRun; ++comparing;
+      const old=S.E, cam=S.cam, view=S.view, prior=S.cards[S.sel], prev=hash?hash.card:prior?.id;
+      const oldFocus = S.cards.filter(c=>c.n===S.hood).map(c=>c.id);
+      if(view==="over"){old.screen=document.createElement("canvas");old.screen.width=cv.width;old.screen.height=cv.height;old.screen.getContext("2d").drawImage(cv,0,0);}
+      S.cmp=null;S.compare=null;S.hover=-1;$("tip").style.display="none";$("hits").style.display="none";
+      index(e);
+      S.sel=S.byId.get(prev)??S.cards.findIndex(c=>prev&&c.was?.includes(prev));
+      if(S.sel<0&&prev===prior?.id&&prior?.was)for(const name of prior.was){if(S.byId.has(name)){S.sel=S.byId.get(name);break;}}
+      S.hood=S.cards[S.sel]?.n??-1;
+      if(S.hood<0&&S.view==="hood"){
+        const hist=new Map();
+        for(const id of oldFocus){const n=S.cards[S.byId.get(id)]?.n;if(n!==undefined)hist.set(n,(hist.get(n)||0)+1);}
+        S.hood=[...hist].sort((a,b)=>b[1]-a[1])[0]?.[0]??-1;
+        if(S.hood<0)S.view="map";
+      }
+      if(S.sel<0){S.reader="cards";if(prev)banner("The selected card is absent from this edition. <button id='clearNote'>Dismiss</button>");}
+      if($("clearNote"))$("clearNote").onclick=()=>banner("");
+      if(hash){
+        if(hash.hood){const n=S.E.neighbourhoods.findIndex(h=>h.label===hash.hood||h.original===hash.hood);if(n>=0)S.hood=n;}
+        S.reader=hash.reader;S.view=hash.view==="hood"&&S.hood<0?"map":hash.view;
+        S.compare=hash.compare;
+        $("relates").checked=S.relates=hash.relates;$("alledges").checked=S.all=hash.all;$("colour").value=S.colour=hash.colour;
+      }
+      S.mapCam=wholeCam();
+      S.cam=S.view==="hood"?hoodCam(S.hood):wholeCam();
+      if(S.view==="map"&&S.sel>=0&&cam.k>1.5*S.cam.k)S.cam={...cam,cx:S.cards[S.sel].x,cy:S.cards[S.sel].y};
+      S.cites=null;S.citeFail=false;
+      renderCard();renderHoods();markView();legend();writeHash();
+      if(hash)restoreLayer(hash);else if(S.layer==="lean")showLean();
+      transition(old,cam,view);
+    }
+    revLine();
+    const missing=!editions.some(item=>item.commit===e.commit);
+    if(missing)editions.unshift({commit:e.commit,commit_time:e.commit_time});
+    refreshPicker();renderTime(latest||missing);watchBuilding();
+  }catch(err){
+    if(key!==navigating)return;
+    if(pop)history.replaceState(null,"",editionURL(followHead?null:before)+"#"+hashString());
+    banner("Couldn’t open that edition. The current map is unchanged. <button id='again'>Retry</button>");
+    $("again").onclick=()=>goEdition(id,latest);
+    refreshPicker();
+  }
+}
+$("editions").onchange=e=>goEdition(e.target.value);
+for(const [id,d] of [["older",1],["newer",-1]])$(id).onclick=()=>{
+ const e=editions[editions.findIndex(e=>e.commit===editionCommit())+d];if(e)goEdition(e.commit);
+};
+$("latest").onclick=()=>{if(S.E)goEdition(null,true);};
+document.addEventListener("click",e=>{
+ const a=e.target.closest("a[data-edition]"); if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();goEdition(a.dataset.edition);
+});
+window.addEventListener("popstate",()=>{
+ if(!S.E)return;
+ const id=location.pathname.match(/\/e\/([a-f\d]+)\//)?.[1]||new URLSearchParams(location.search).get("at");
+ if(id!==editionCommit()&&(id||!followHead))goEdition(id,!id,true);
+});
+// The Lean graph is an independent public release asset. No memory record is sent to GitHub.
+const releasePath="https://github.com/WillWhittakerDHP/Cascade/blob/v1.0.1/NATIVE/LEAN/";
+const assetRef="820e6e361f402cec64f39f1e83187b75e911fc1f", ownerRepo="WillWhittakerDHP/Cascade-Development-Environment";
+const assetFile="Atlas/lean/1.0.1/index.gz.b64";
+const L={data:null,loading:null,mode:"both",up:false,focus:"",stack:[],group:"",source:null};
+function moduleURL(i){return releasePath+L.data.modules[i][0].split(".").map(encodeURIComponent).join("/")+".lean";}
+const leanSource=i=>'<a href="'+moduleURL(i)+'" target="_blank" rel="noopener">Module source ↗</a>';
+async function fetchIndex(){
+  let error;
+  for(const url of ["https://raw.githubusercontent.com/"+ownerRepo+"/"+assetRef+"/"+assetFile,
+     "https://api.github.com/repos/"+ownerRepo+"/contents/"+assetFile+"?ref="+assetRef]){
+    try{
+      const r=await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(22000)});
+      if(!r.ok)throw Error("Index unavailable ("+r.status+")");
+      const text=url.includes("api.github")?atob((await r.json()).content):await r.text();
+      const bytes=Uint8Array.from(atob(text),ch=>ch.charCodeAt(0));
+      const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
+      if(digest!=="98ecdc0ea3814ae5927da75d14f6d4b6a35f40298e9867bf3b69cf4913496a4d")throw Error("Release data could not be verified");
+      return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+    }catch(e){error=e;}
+  }
+  throw error;
+}
+function prepareIndex(d){
+ const {modules:m,declarations:a}=d; L.data=d;
+ L.byName=new Map();L.members=m.map(()=>[]);L.sources=m.map(()=>new Set());
+ L.variants=new Map();
+ a.forEach(([n,k],i)=>{
+   if(!L.byName.has(n))L.byName.set(n,[]);
+   L.byName.get(n).push(i);L.members[k].push(i);
+ });
+}
+function edges(type){
+ if(L.variants.has(type))return L.variants.get(type);
+ const {modules:m,declarations:a}=L.data;
+ const used=m.map(()=>new Set()), users=m.map(()=>new Set()), pairs=new Map();
+ const from=[],to=a.map(()=>[]);
+ if(type==="imports")m.forEach(([,ks],i)=>ks.forEach(j=>{used[i].add(j);users[j].add(i);}));
+ else a.forEach(([,i,,ty,body],k)=>{
+   from[k]=type==="type"?ty:type==="body"?body:[...new Set([...ty,...body])];
+   for(const v of from[k]){
+     to[v].push(k);
+     const j=a[v][1];
+     if(i===j)continue;
+     used[i].add(j);users[j].add(i);
+     const key=i+":"+j;
+     if(!pairs.has(key))pairs.set(key,[]);
+     pairs.get(key).push([k,v]);
+   }
+ });
+ const result={used,users,pairs,from,to};
+ L.variants.set(type,result);return result;
+}
+function matchingCites(){
+ const found=[];
+ for(const name of S.cites||[]){ const ids=L.byName.get(name); if(ids?.length===1)found.push(ids[0]); }
+ return found;
+}
+function leafBtn(i,label){
+ const [name,k,kind]=L.data.declarations[i];
+ return '<button class="listBtn" data-lean="d'+i+'">'+esc(name)+'<small>'+esc(label||kind)+' · '+esc(L.data.modules[k][0])+'</small></button>';
+}
+function moduleBtn(i){
+ const name=L.data.modules[i][0];
+ return '<button class="listBtn" data-lean="m'+i+'">'+esc(name)+'<small>'+L.members[i].length+' declarations</small></button>';
+}
+// Display coordinates from the original three subject studies. Every edge and count is checked against the current index.
+const topics={"d1343":{"title":"Join trees","focus":"Field equality at a node cut","keys":["join tree","tree cut","tree family","amalgamation","field locality","fibre product","separator","interface","edge cut","difunctional"],"proof":{"w":283.5,"h":226.0,"nodes":{"2":[49.5,205.0],"22":[149.5,132.0],"23":[195.5,40.0],"4":[149.5,205.0],"12":[241.5,205.0]},"edges":[[22,2,[[149.5,165.0],[149.5,210.24],[49.5,138.76],[49.5,184.0]]],[22,4,[[149.5,165.0],[149.5,173.44],[149.5,175.56],[149.5,184.0]]],[23,22,[[195.5,80.0],[195.5,102.12],[149.5,76.88],[149.5,99.0]]],[23,12,[[195.5,80.0],[195.5,130.54],[241.5,133.46],[241.5,184.0]]]]},"imports":{"w":319.74,"h":767.0,"nodes":{"14":[164.21,508.0],"2":[80.21,677.5],"22":[149.21,174.5],"23":[223.21,52.5],"13":[236.21,597.0],"4":[80.21,597.0],"1":[156.21,746.0],"19":[149.21,292.5],"15":[129.21,406.0],"12":[259.21,677.5]},"edges":[[14,13,[[164.21,545.0],[164.21,578.1],[236.21,530.9],[236.21,564.0]]],[14,1,[[164.21,545.0],[164.21,625.08],[156.21,644.92],[156.21,725.0]]],[2,1,[[80.21,706.0],[80.21,740.82],[156.21,690.18],[156.21,725.0]]],[22,13,[[149.21,225.0],[149.21,248.77],[184.6,225.24],[199.21,244.0],[287.14,356.98],[236.21,420.83],[236.21,564.0]]],[22,4,[[149.21,225.0],[149.21,249.19],[113.96,225.64],[98.21,244.0],[63.92,283.96],[79.57,307.63],[74.21,360.0],[65.83,441.81],[69.45,463.13],[77.21,545.0],[78.01,553.51],[80.21,555.45],[80.21,564.0]]],[22,1,[[149.21,225.0],[149.21,260.68],[98.32,220.8],[71.21,244.0],[12.31,294.38],[4.21,327.5],[4.21,405.0],[4.21,405.0],[4.21,405.0],[4.21,598.0],[4.21,646.66],[-12.62,672.01],[22.21,706.0],[43.73,727.01],[156.21,694.92],[156.21,725.0]]],[22,19,[[149.21,225.0],[149.21,233.44],[149.21,235.56],[149.21,244.0]]],[23,22,[[223.21,105.0],[223.21,138.96],[149.21,90.04],[149.21,124.0]]],[23,12,[[223.21,105.0],[223.21,197.62],[316.21,198.88],[316.21,291.5],[316.21,291.5],[316.21,291.5],[316.21,509.0],[316.21,563.37],[330.35,586.15],[298.21,630.0],[286.81,645.55],[259.21,629.72],[259.21,649.0]]],[13,1,[[236.21,630.0],[236.21,645.04],[218.86,638.39],[208.21,649.0],[208.21,649.0],[156.21,725.0],[156.21,725.0]]],[13,12,[[236.21,630.0],[236.21,643.26],[259.21,635.74],[259.21,649.0]]],[4,2,[[80.21,630.0],[80.21,638.44],[80.21,640.56],[80.21,649.0]]],[19,14,[[149.21,341.0],[149.21,358.31],[174.45,345.07],[183.21,360.0],[203.9,395.27],[198.85,414.22],[183.21,452.0],[178.64,463.03],[164.21,459.06],[164.21,471.0]]],[19,15,[[149.21,341.0],[149.21,353.26],[129.21,347.74],[129.21,360.0]]],[15,14,[[129.21,452.0],[129.21,469.7],[164.21,453.3],[164.21,471.0]]],[15,4,[[129.21,452.0],[129.21,464.26],[115.68,460.59],[109.21,471.0],[86.33,507.76],[80.21,520.7],[80.21,564.0]]],[12,1,[[259.21,706.0],[259.21,752.55],[156.21,678.45],[156.21,725.0]]]]}},"d518":{"title":"Premise supports","focus":"When a premise belongs to every support","keys":["support","essential premise","relevant premise","single-premise ablation","withdrawal","finite catalogue","adopted recovery","hull","two-search","response set","answer field","uniformly acceptable","possibly acceptable","premise presentation","joint structure","retained description","current account"],"proof":{"w":66.0,"h":42.0,"nodes":{"9":[33.0,21.0]},"edges":[]},"imports":{"w":99.0,"h":395.0,"nodes":{"2":[49.5,305.5],"4":[49.5,225.0],"1":[49.5,374.0],"7":[49.5,136.0],"9":[49.5,40.0]},"edges":[[2,1,[[49.5,334.0],[49.5,342.44],[49.5,344.56],[49.5,353.0]]],[4,2,[[49.5,258.0],[49.5,266.44],[49.5,268.56],[49.5,277.0]]],[7,4,[[49.5,173.0],[49.5,181.44],[49.5,183.56],[49.5,192.0]]],[9,7,[[49.5,80.0],[49.5,88.44],[49.5,90.56],[49.5,99.0]]]]}},"d270":{"title":"Reading invariance","focus":"When every relative reading gives the same field","keys":["reading","invariance","answer field","forced answer","possible answer","reading space","stratum","contract","completion-relative reading","invariance criterion","contested answer","open parameter"],"proof":{"w":99.0,"h":118.0,"nodes":{"2":[49.5,97.0],"3":[49.5,28.5]},"edges":[[3,2,[[49.5,57.0],[49.5,65.44],[49.5,67.56],[49.5,76.0]]]]},"imports":{"w":161.5,"h":211.0,"nodes":{"2":[49.5,121.5],"3":[87.5,37.0],"1":[45.5,190.0],"0":[128.5,190.0]},"edges":[[2,1,[[49.5,150.0],[49.5,158.63],[45.5,160.37],[45.5,169.0]]],[3,2,[[87.5,74.0],[87.5,92.88],[49.5,74.12],[49.5,93.0]]],[3,0,[[87.5,74.0],[87.5,86.26],[101.19,82.49],[107.5,93.0],[125.53,123.05],[128.5,133.96],[128.5,169.0]]]]}}}, notes={"23":["tree families as assemblies; join trees of relations",[]],"3":["answer fields under readings of an open parameter",[]],"13":["projections, products and coupled chains of listed families",["Mathlib.Data.List.Basic"]],"9":["what an answer rests on: supports, essential and relevant premises",["Mathlib.Data.Set.Finite.Basic","Mathlib.Data.Finset.Card","Mathlib.Tactic.FinCases"]],"22":["families assembled from parts through an interface",[]],"12":["tree-structured families of listed parts",["Mathlib.Data.List.Basic"]],"2":["what an answer is: the possible answers over a family of completions",["Mathlib.Data.Set.Lattice.Order","Mathlib.Data.Set.Lattice.Indexed","Mathlib.Data.Set.Prod"]],"0":["answers, possible-answer sets, semantic verdicts, procedure outcomes",[]],"1":["guarded verdicts over an explicitly listed finite family",["Mathlib.Data.List.Dedup","Mathlib.Data.List.Basic"]],"7":["acts on families as maps with traces, and what each preserves",[]],"19":["composites through identified middles",[]],"4":["operations on families of completions, and what they do to answer fields",["Mathlib.Data.Set.Lattice.Order","Mathlib.Data.Set.Lattice.Indexed","Mathlib.Data.Set.Prod"]],"14":["views, products of local families, zoom, and hub coupling",["Mathlib.Logic.Relation","Mathlib.Data.Fintype.Fin","Mathlib.Tactic.FinCases"]],"15":["three sufficiencies of a view: answering, recognizing evidence, updating",[]]};
+function focusForCard(){
+ const ids=matchingCites(),hit=ids.find(i=>topics["d"+i])??ids.find(i=>L.data.declarations[i][2]==="theorem")??ids[0];
+ L.focus=hit!==undefined?"d"+hit:"";L.waitCard=false;L.picked=null;
+}
+function citationsArrived(){
+ if(S.layer!=="lean"||!L.data)return;
+ if(L.waitCard){focusForCard();showLean();writeHash();}
+ else if(!L.focus&&!L.group)showLean();else renderLeanSide();
+}
+const shortMod=i=>L.data.modules[i][0].replace(/^Cascade\.(Assembly\.|Answer\.)?(JoinTree|Readings)$/,"$2").replace(/^Cascade\./,"");
+const diskSize=n=>Math.min(86,Math.sqrt(220+660*n));
+const stat=(s,v)=>'<div class="statline"><span>'+esc(s)+'</span><b>'+v+'</b></div>';
+function renderLeanSide(){
+ const card=S.cards[S.sel], matched=matchingCites(),{modules:m,declarations:a}=L.data, T=L.graph;
+ let body="";
+ if(T){
+   const i=L.picked, root=i===T.root, adj=T.next[i], count=reach(T.next,i).size, note=notes[i];
+   body='<div class="eyebrow">'+(root?'Starting module':L.up?'Dependent module':'Supporting module')+'</div><h2>'+esc(m[i][0])+'</h2>'+
+    (note?'<p class="sub">'+esc(note[0])+'</p>':'')+leanSource(i)+
+    '<div class="sblock"><div class="eyebrow">Modules '+(L.up?'above':'below')+' this one</div>'+stat('Direct',adj.size)+stat('Indirect only',count-adj.size)+stat('Distinct total',count)+'</div>';
+   if(adj.size){
+     body+='<div class="sblock"><div class="eyebrow">'+(L.mode==='imports'?L.up?'Imported by':'Direct imports':'Declaration witnesses')+'</div>';
+     for(const j of adj){
+       const [p,q]=L.up?[j,i]:[i,j];
+       const pairs=T.decl?T.pathLinks.get(i+":"+j):T.G.pairs.get(p+":"+q);
+       body+='<details class="edge" data-src="'+i+'" data-dst="'+j+'"><summary>'+esc(shortMod(j))+(pairs?' <small>· '+pairs.length+'</small>':'')+'</summary><div></div></details>';
+     }
+     body+='</div>';
+   }
+   if(T.decl){
+     const ds=T.byModule.get(i)||[];
+     body+='<div class="sblock"><div class="eyebrow">Compiled trace</div><details><summary>'+ds.length+' reached in this module</summary>'+ds.map(k=>leafBtn(k)).join("")+'</details></div>';
+   }
+   if(L.mode==="imports"&&note?.[1].length)body+='<div class="sblock"><div class="eyebrow">External imports</div><p class="sub">'+note[1].map(esc).join(" · ")+'</p></div>';
+   if(root&&T.di>=0)body+='<div class="sblock"><div class="eyebrow">Starting '+esc(a[T.di][2])+'</div><code>'+esc(a[T.di][0])+'</code></div>';
+   if(!root||T.di>=0)body+='<button class="jump" data-lean="m'+i+'">Start from this whole module →</button>';
+ }
+ if(card){
+   body+='<div class="sblock"><div class="eyebrow">Selected card · '+esc(card.id)+'</div><p class="sub">'+esc(card.t)+'</p>';
+   if(S.cites===null)body+='<p class="sub">'+(S.citeFail?'Card citations unavailable.':'Looking up citations…')+'</p>';
+   else if(!S.cites.length)body+='<p class="sub">No Lean names listed for this card. Search the build above.</p>';
+   else body+='<details'+(T?'':' open')+'><summary>'+matched.length+' of '+S.cites.length+' listed names match</summary><p class="sub">Exact names in this build. Experimental sources may differ. The card service lists up to 60.</p>'+matched.map(i=>leafBtn(i)).join('')+'</details>';
+   const rest=(S.cites||[]).filter(n=>L.byName.get(n)?.length!==1);
+   if(rest.length)body+='<details><summary>Outside this index or ambiguous ('+rest.length+')</summary>'+rest.map(n=>'<p class="sub">'+esc(n)+'</p>').join("")+'</details>';
+   body+='</div>';
+ }
+ body+='<div class="sblock"><div class="eyebrow">Compiled library · Cascade 1.0.1</div><p class="sub">Lean 4.36.0 · '+m.length+' modules · '+a.length.toLocaleString('en-US')+' declaration entries. Core, Mathlib and experimental work are outside this graph.</p>';
+ if(!card)body+='<p class="sub">Select a research card before switching to Lean to start from a citation. You can also search for a module or declaration.</p>';
+ body+='<details><summary>How to read the graph</summary><p class="sub">Arrows point down to dependencies. The core counts direct neighbours and the outer area counts all distinct modules reached in the chosen direction. Sizes have a minimum and a cap for readability. The warm circle is the starting module. A ring marks your selection.</p><p class="sub">Statements use declaration types. Values include theorem proofs and definition bodies. Generated auxiliaries are expanded. Imports link whole files. A card can cite results from a different build.</p><a href="https://github.com/'+ownerRepo+'/tree/'+assetRef+'/Atlas/lean/1.0.1" target="_blank" rel="noopener">Build and coverage ↗</a></details></div>';
+ const side=$("leanDetails");side.innerHTML=body;
+ side.querySelectorAll("details.edge").forEach(el=>el.ontoggle=()=>{
+   if(!el.open||el.dataset.ready)return;el.dataset.ready="1";
+   const i=+el.dataset.src,j=+el.dataset.dst,[p,q]=L.up?[j,i]:[i,j];
+   let s="";
+   if(L.mode==="imports")s='<p class="sub">'+esc(m[p][0])+' imports '+esc(m[q][0])+'</p>';
+   else{
+    const pairs=[...(T.decl?T.pathLinks.get(i+":"+j):T.G.pairs.get(p+":"+q))].sort((x,y)=>Number(y[0]===T.di)-Number(x[0]===T.di)||Number(a[y[1]][2]==='theorem')-Number(a[x[1]][2]==='theorem'));
+    const witness=([x,y])=>'<div class="witness"><button data-lean="d'+x+'">'+esc(a[x][0])+'</button><small>references</small><button data-lean="d'+y+'">'+esc(a[y][0])+'</button></div>';
+    s=witness(pairs[0])+(pairs.length>1?'<details><summary>'+(pairs.length-1)+' more</summary>'+pairs.slice(1).map(witness).join("")+'</details>':'');
+   }
+   el.querySelector("div").innerHTML=s+'<button class="jump" '+(T.visible.has(j)?'data-inspect="'+j+'"':'data-lean="m'+j+'"')+'>'+(T.visible.has(j)?'Inspect ':'Start from ')+esc(shortMod(j))+' →</button>';
+ });
+}
+function graphChoices(){
+ const matched=matchingCites();
+ let text='<div class="eyebrow">Lean dependencies</div><h2>Subjects</h2>';
+ if(S.sel>=0)text+=matched.length?'<p class="sub">Start from a citation on the selected card or choose another subject.</p>'+matched.slice(0,3).map(i=>leafBtn(i)).join(""):'<p class="sub">'+(S.cites===null&&!S.citeFail?'Checking the selected card’s citations…':'No exact match from this card in the indexed release. Choose an example or search the build.')+'</p>';
+ const imp=edges("imports").used;
+ text+='<div class="bubbles">'+Object.entries(topics).map(([id,t])=>{
+   const n=reach(imp,L.data.declarations[+id.slice(1)][1]).size+1;
+   return '<button class="bubble" style="width:'+Math.round(Math.sqrt(n)*62)+'px" data-lean="'+id+'"><strong>'+esc(t.title)+'</strong><small>'+n+' modules</small></button>';
+ }).join("")+'</div><p class="sub">Three worked subjects. Bubble area counts modules in the import graph, including the starting module. A module can occur in several subjects.</p>';
+ const groups=new Map();
+ L.data.modules.forEach(([name],i)=>{
+   const root=name.split(".")[0];if(!groups.has(root))groups.set(root,[]);groups.get(root).push(i);
+ });
+ text+='<div class="eyebrow">Browse all modules by namespace</div><div class="families">'+[...groups].sort((a,b)=>b[1].length-a[1].length).map(([name,ids])=>
+  '<button data-group="'+esc(name)+'" aria-pressed="'+(name===L.group)+'">'+esc(name)+' <small>'+ids.length+'</small></button>').join("")+'</div>';
+ if(!L.group)text+='<div class="eyebrow">Try a comparison</div><p class="sub">Select Amalg or join, then choose Statements and Used by to compare the applications.</p>'+["Cascade.Assembly.Amalg","Cascade.Assembly.join"].map(s=>leafBtn(L.byName.get(s)[0])).join("");
+ else text+='<div class="eyebrow" id="groupStart">'+esc(L.group)+' modules</div><div class="columns">'+(groups.get(L.group)||[]).map(moduleBtn).join("")+'</div>';
+ return text;
+}
+function reach(adj,i){
+ const seen=new Set([i]);for(const x of seen)for(const y of adj[x])seen.add(y);seen.delete(i);return seen;
+}
+function focusGraph(){
+ const {modules:m,declarations:a}=L.data, G=edges(L.mode);
+ const di=L.focus.startsWith("d")?+L.focus.slice(1):-1;
+ const root=di>=0?a[di][1]:+L.focus.slice(1);
+ const decl=di>=0&&L.mode!=="imports";
+ const adj=L.up?G.users:G.used, direct=L.up?G.to:G.from;
+ const byModule=new Map();let reached=0;
+ const actual=new Map(), pathLinks=new Map(), touched=new Set();
+ let first;
+ if(decl){
+   first=direct[di];const seen=new Set([di]);
+   for(const x of seen)for(const y of direct[x]){
+     const p=a[x][1],q=a[y][1];
+     if(!actual.has(p))actual.set(p,new Set());
+     if(p!==q){
+       actual.get(p).add(q);
+       const key=p+":"+q;
+       if(!pathLinks.has(key))pathLinks.set(key,[]);
+       pathLinks.get(key).push(L.up?[y,x]:[x,y]);
+     }
+     seen.add(y);
+   }
+   for(const id of seen){
+     const owner=a[id][1];touched.add(owner);
+     if(id===di)continue;
+     if(!byModule.has(owner))byModule.set(owner,[]);
+     byModule.get(owner).push(id);reached++;
+   }
+ }else{
+   first=[...adj[root]];touched.add(root);for(const x of touched)for(const y of adj[x])touched.add(y);
+ }
+ const next=decl?m.map((_,i)=>actual.get(i)||new Set()):adj;
+ const levels=new Map(),busy=new Set();
+ function depth(x){
+   if(levels.has(x))return levels.get(x);
+   if(busy.has(x))return 0;
+   busy.add(x);let t=0;
+   for(const y of next[x])t=Math.max(t,depth(y)+1);
+   busy.delete(x);levels.set(x,t);return t;
+ }
+ depth(root);
+ const layers=[],paths=[];
+ for(const i of touched){
+   const l=L.up?depth(i):depth(root)-depth(i);
+   (layers[l]??=[]).push(i);
+   for(const j of next[i]) paths.push(L.up?[j,i]:[i,j]);
+ }
+ const big=touched.size>36;
+ const shown=big?(L.up?[[...next[root]].slice(0,12),[root]]:[[root],[...next[root]].slice(0,12)]):layers;
+
+ const visible=new Set(shown.flat());
+ if(!visible.has(L.picked))L.picked=root;
+ const topic=topics[L.focus];
+ const original=(!L.up&&topic&&(L.mode==="both"?topic.proof:L.mode==="imports"?topic.imports:null))||null;
+ const preset=original&&original.edges.length===paths.length&&Object.keys(original.nodes).length===touched.size&&original.edges.every(([p,q])=>next[p]?.has(q))?original:null;
+ L.graph={root,di,decl,next,first,shown,paths,touched,visible,byModule,reached,G,pathLinks,preset};
+ let html='<button data-lean="" class="backSubjects">← Subjects</button><h2>'+esc(topic?.title||(di>=0?a[di][0]:m[root][0]))+'</h2>'+
+  '<div class="sub">'+(topic?esc(topic.focus)+' · ':'')+(L.up?'Used by':'Uses')+' · '+touched.size+' module'+(touched.size===1?'':'s')+(decl?' · '+reached+' reached declarations':'')+'</div>';
+ if(di>=0&&!decl)html+='<p class="sub">File imports for '+esc(m[root][0])+'.</p>';
+ if(big)html+='<p class="sub">Large graph. Showing up to 12 directly connected modules. Use the sidebar or the list below to keep exploring. Counts use the full graph.</p>';
+ html+='<div class="plotbox"><div class="plot" role="group" aria-label="Lean modules ordered from results to dependencies"></div></div>';
+ if(decl){
+   const direction=L.up?"Direct users":"Direct references";
+   html+='<h3>'+direction+' · '+first.length+'</h3>';
+   if(!first.length)html+='<p class="sub">No direct match within this build and filter.</p>';
+   html+=first.slice().sort((x,y)=>(a[y][2]==="theorem")-(a[x][2]==="theorem")||a[x][0].localeCompare(a[y][0])).map(i=>{
+     const p=L.up?i:di,q=L.up?di:i;
+     const role=[a[p][3].includes(q)?"statement":"",a[p][4].includes(q)?a[p][2]==="theorem"?"proof":"body":""].filter(Boolean).join(" + ");
+     return leafBtn(i,a[i][2]+" · "+role);
+   }).join("");
+ }else{
+   html+='<h3>Directly connected modules · '+first.length+'</h3><div class="columns">'+first.map(moduleBtn).join("")+'</div>';
+   if(!first.length)html+='<p class="sub">No direct module link within this scope.</p>';
+   html+='<details><summary>Declarations in this module · '+L.members[root].length+'</summary>'+L.members[root].map(i=>leafBtn(i)).join("")+'</details>';
+ }
+ return html;
 }
 
-// ------------------------------------------------------------------ editions over time
-async function renderTime() {
-  const el = $("time");
-  let eds = [];
-  try { [{ editions: eds }] = [ (await getJSON(BASE + "api/editions"))[0] ]; } catch (e) { el.innerHTML = '<span class="muted small">editions unavailable</span>'; return; }
-  eds.sort((a, b) => (b.commit_time || "").localeCompare(a.commit_time || ""));
-  const cur = editionCommit();
-  el.innerHTML = `<p class="small muted">Each edition is the whole memory at one commit, kept unchanged. Layouts start from the
-    edition before, so a card that persists stays put.</p>
-    <label class="small">Compare with <select id="cmpsel"><option value="">—</option>${eds.filter(e => e.commit !== cur).map(e =>
-      `<option value="${e.commit}" ${S.compare === e.commit ? "selected" : ""}>${esc((e.commit_time || "").slice(0, 16).replace("T", " "))} · ${e.commit.slice(0, 10)}</option>`).join("")}</select></label>
-    <div id="cmpout" class="small" style="margin-top:.4rem"></div>
-    <details style="margin-top:.4rem"><summary class="small">All editions (${eds.length})</summary><ul class="small changes">${eds.map(e =>
-      `<li><a href="${BASE}e/${e.commit}/${S.sel >= 0 ? "#card=" + encodeURIComponent(S.cards[S.sel].id) : ""}">${esc((e.commit_time || "").slice(0, 16).replace("T", " "))}</a>
-       <span class="meta">${e.commit.slice(0, 12)}</span>${e.commit === cur ? " ← this one" : ""}</li>`).join("")}</ul></details>`;
-  $("cmpsel").onchange = e => compareWith(e.target.value || null);
-  if (S.compare) compareWith(S.compare);
+function drawLines(){
+ const T=L.graph,box=$("graph").querySelector(".plotbox"),plot=box?.querySelector(".plot");
+ if(!T||!plot||!box.clientWidth||S.layer!=="lean")return;
+ const {preset,root,visible,shown,paths,next}=T;
+ const w=box.clientWidth, small=w<470, positions=new Map(), routes=[];
+ const rad=i=>diskSize(reach(next,i).size)/2;
+ let width=w,height;
+ if(preset){
+   const scale=Math.min((w-(small?14:72))/preset.w,small?1.34:2.14);
+   const sy=Math.max(1.11,Math.min(1.48,($("graph").clientHeight-235)/preset.h));
+   width=Math.max(w,Math.min(340,preset.w+26));height=Math.max(small?185:250,preset.h*sy+54);
+   const X=x=>(width-preset.w*scale)/2+x*scale,Y=y=>(height-preset.h*sy)/2+y*sy-11;
+   for(const [i,[x,y]] of Object.entries(preset.nodes))positions.set(+i,[X(x),Y(y)]);
+   for(const [i,j,pts] of preset.edges){
+     const p=pts.map(([x,y])=>[X(x),Y(y)+11]);
+     p[0][1]=positions.get(i)[1]+rad(i)+24;
+     p[p.length-1][1]=positions.get(j)[1]-rad(j)-6;
+     routes.push([i,j,'M'+p[0].join(' ')+' C'+p.slice(1).map(q=>q.join(' ')).join(' ')]);
+   }
+ }else{
+   const levels=shown.filter(g=>g?.length);
+   const span=Math.max(...levels.map(g=>g.length)), gap=small?112:142;
+   width=Math.max(w,span*gap+20);
+   height=Math.max(small?190:245,levels.length*142+12);
+   levels.forEach((g,k)=>{
+     const step=Math.min(215,(width-12)/g.length);
+     g.forEach((i,j)=>positions.set(i,[width/2+(j-(g.length-1)/2)*step,(k+.5)*height/levels.length-10]));
+   });
+   for(const [i,j] of paths){
+     if(!visible.has(i)||!visible.has(j))continue;
+     const [x,y]=positions.get(i),[xx,yy]=positions.get(j),start=y+rad(i)+24,end=yy-rad(j)-6;
+     const mid=(start+end)/2;
+     const d=end-start>156?'M'+x+' '+start+' C'+(x+72)+' '+(start+25)+' '+(xx+72)+' '+(end-25)+' '+xx+' '+end:'M'+x+' '+start+' C'+x+' '+mid+' '+xx+' '+mid+' '+xx+' '+end;
+     routes.push([i,j,d]);
+   }
+ }
+ plot.style.height=height+'px';plot.style.width=width+'px';
+ const grid=[...new Set([...positions.values()].map(p=>p[1]))];
+ let s='<svg aria-hidden="true" viewBox="0 0 '+width+' '+height+'"><defs>'+['#235d91','#83918b'].map((c,k)=>'<marker id="arr'+k+'" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" stroke="'+c+'" stroke-width="1.45" fill="none"/></marker>').join("")+'</defs>';
+ for(const y of grid)s+='<path d="M6 '+y+'H'+(width-6)+'" stroke="#c5d1c8" stroke-dasharray="2 6" fill="none"/>';
+ for(const [i,j,d] of routes){
+   const active=i===L.picked||j===L.picked;
+   s+='<path d="'+d+'" stroke="'+(active?'#235d91':'#83918b')+'" stroke-width="'+(active?1.9:1.2)+'" opacity="'+(active?1:.78)+'" marker-end="url(#arr'+(active?0:1)+')" fill="none"/>';
+ }
+ s+='</svg>';
+ const names=new Map();
+ for(const i of visible){const n=shortMod(i).split(".").pop();names.set(n,(names.get(n)||0)+1);}
+ for(const [i,[x,y]] of positions){
+   const total=reach(next,i).size,direct=next[i].size,full=L.data.modules[i][0];
+   const tiny=shortMod(i).split(".").pop(),name=shortMod(i).length>16&&names.get(tiny)===1?tiny:shortMod(i);
+   const extent=Math.max(74,Math.min(196,2*Math.min(x,width-x)-4,...[...positions.values()].filter(([a,b])=>b===y&&a!==x).map(([a])=>Math.abs(a-x)-4)));
+   s+='<button class="moduleDot" style="left:'+x+'px;top:'+y+'px;width:'+Math.max(44,2*rad(i))+'px;height:'+Math.max(44,2*rad(i))+'px" data-inspect="'+i+'" data-mod="'+i+'" data-seed="'+(i===root)+'" aria-pressed="'+(i===L.picked)+'" title="'+esc(full)+'" aria-label="'+esc(full)+', '+direct+' direct, '+total+' reachable"><span class="disk" style="width:'+diskSize(total)+'px;--core:'+diskSize(direct)+'px"><span style="max-width:'+extent+'px">'+esc(name)+'</span></span></button>';
+ }
+ plot.innerHTML=s;
+}
+function inspectModule(i){
+ if(!L.graph?.visible.has(i))return;
+ L.picked=i;drawLines();renderLeanSide();$("side").scrollTop=0;
+ $("graph").querySelector('.moduleDot[aria-pressed="true"]')?.focus({preventScroll:true});
+}
+function showLean(){
+ if(S.layer!=="lean"||!L.data)return;
+ $("leanBack").disabled=!L.stack.length;
+ L.graph=null;
+ $("graph").innerHTML=L.focus?focusGraph():graphChoices();$("graph").scrollTop=0;
+ renderLeanSide();$("side").scrollTop=0;
+ $("legend").innerHTML=L.graph?'<span class="sw" style="background:#235d91"></span> Core · direct &nbsp; <span class="sw" style="background:#b9d5e5"></span> Outer area · all reachable &nbsp; ↓ depends on &nbsp; · &nbsp; Cascade 1.0.1':"Cascade 1.0.1 · Choose a subject or search the compiled library.";
+ drawLines();
+ const scroller=$("graph").querySelector(".plotbox");if(scroller)scroller.scrollLeft=(scroller.scrollWidth-scroller.clientWidth)/2;
+}
+function chooseLean(id,group=""){
+ if(L.focus!==id||L.group!==group)L.stack.push([L.focus,L.group]);
+ L.focus=id;L.group=group;L.picked=null;L.waitCard=false;L.fresh=false;$("q").value="";$("hits").style.display="none";
+ showLean();writeHash();
+ if(group)$("groupStart")?.scrollIntoView({block:"nearest"});
+}
+
+async function layer(mode,auto=true){
+ S.layer=mode;const lean=mode==="lean";
+ for(const id of ["mapwrap","cardTools","cardsec","hoodsec"])$(id).hidden=lean;
+ for(const id of ["graph","leanTools","leanDetails"])$(id).hidden=!lean;
+ for(const v of ["cards","lean"]){$(v+"Mode").classList.toggle("on",mode===v);$(v+"Mode").setAttribute("aria-pressed",String(mode===v));}
+ $("q").value="";$("q").placeholder=lean?"Find a module or declaration":"Find a card, ID or concept";
+ $("q").setAttribute("aria-label",$("q").placeholder);$("hits").style.display="none";$("side").scrollTop=0;
+ if(!S.E)return;
+ writeHash();
+ if(!lean){legend();resize();return;}
+ if(!L.data){
+   $("legend").textContent="Loading compiled relationships…";
+   $("graph").innerHTML="<h2>Opening the Lean library…</h2>";
+   try{await (L.loading??=fetchIndex().then(prepareIndex));}
+   catch(e){L.loading=null;$("graph").innerHTML='<h2>Couldn’t load the Lean index</h2><p>'+esc(e.message)+'</p><button id="leanRetry">Retry</button>';$("leanRetry").onclick=()=>layer("lean");if(S.layer==="lean")$("legend").textContent="The card map is still available.";return;}
+ }
+ if(S.layer!=="lean")return;
+ if(auto&&!L.focus&&!L.group&&L.fresh!==false){
+    L.fresh=false;
+    if(S.sel<0)L.focus=Object.keys(topics)[0];
+    else if(S.cites)focusForCard();
+    else L.waitCard=true;
+ }
+ showLean();writeHash();
+}
+$("leanMode").onclick=()=>layer("lean");$("cardsMode").onclick=()=>layer("cards");
+$("edgeType").onchange=e=>{L.mode=e.target.value;showLean();writeHash();};
+$("direction").onchange=e=>{L.up=e.target.value==="up";showLean();writeHash();};
+$("leanBack").onclick=()=>{if(L.stack.length){[L.focus,L.group]=L.stack.pop();L.picked=null;showLean();writeHash();}};
+$("leanHome").onclick=()=>{if(L.data)chooseLean("");};
+for(const id of ["graph","leanDetails"])$(id).addEventListener("click",e=>{
+ const hit=e.target.closest("button[data-inspect]");if(hit){inspectModule(+hit.dataset.inspect);return;}
+ const b=e.target.closest('button[data-lean],button[data-group]');if(b)chooseLean(b.dataset.lean||"",b.dataset.group||"");
+});
+new ResizeObserver(drawLines).observe($("graph"));
+
+async function restoreLayer(h){
+ if(h.layer!=="lean"){
+   if(S.layer==="lean")await layer("cards");
+   return;
+ }
+ if(readerDialog.open)setExpanded(false);
+ L.mode=["type","body","imports","both"].includes(h.mode)?h.mode:"both";
+ L.up=h.up;$("direction").value=L.up?"up":"down";$("edgeType").value=L.mode;
+ L.focus="";L.group="";L.stack=[];L.picked=null;L.waitCard=false;L.fresh=false;
+ await layer("lean",false);
+ if(S.layer!=="lean"||!L.data)return;
+ if(!h.focus&&h.subjects!=="all"){if(S.sel<0)chooseLean(Object.keys(topics)[0]);else if(S.cites){focusForCard();showLean();writeHash();}else L.waitCard=true;}
+ if(/^[md][0-9]+$/.test(h.focus||"")&&(h.focus[0]==="m"?L.data.modules:L.data.declarations)[+h.focus.slice(1)])chooseLean(h.focus);
 }
 async function compareWith(commit) {
-  S.compare = commit; writeHash();
+  const request=++comparing; S.compare = commit; writeHash();
   if (!commit) { S.cmp = null; $("cmpout").innerHTML = ""; draw(); return; }
   $("cmpout").textContent = "reading that edition…";
   try {
     const [P] = await getJSON(BASE + "data/" + commit + ".json");
+    if(request!==comparing)return;
     const before = new Map(P.cards.map(c => [c.id, c])), now = new Set(S.cards.map(c => c.id));
     const added = new Set(S.cards.filter(c => !before.has(c.id)).map(c => c.id));
     const gone = P.cards.filter(c => !now.has(c.id));
@@ -875,7 +1639,7 @@ async function compareWith(commit) {
       <b style="color:var(--add)">${added.size}</b> cards here that aren’t there (green rings), <b style="color:var(--gone)">${gone.length}</b> there that aren’t here (red circles at their old place),
       ${[...rb].filter(x => !ra.has(x)).length} relations added, ${[...ra].filter(x => !rb.has(x)).length} removed; ${moved} persisting cards moved noticeably.`;
     draw();
-  } catch (e) { $("cmpout").textContent = "couldn’t read that edition: " + e.message; }
+  } catch (e) { if(request!==comparing)return;$("cmpout").textContent = "couldn’t read that edition: " + e.message; }
 }
 
 // ------------------------------------------------------------------ the source panel
@@ -891,31 +1655,14 @@ function renderEdit() {
 }
 
 // ------------------------------------------------------------------ start
-function revLine() {
-  const E = S.E, mode = CFG.mode;
-  const when = (E.commit_time || "").slice(0, 16).replace("T", " ");
-  let s = `memory <a href="${BASE}e/${E.commit}/" title="Permalink to this edition">${E.commit.slice(0, 12)}</a> · ${esc(when)} UTC · release ${esc(E.release || "?")} · ${E.counts.cards} cards`;
-  if (mode === "edition") s += ` · <b>fixed edition</b> (<a href="${BASE}${location.hash}">latest</a>)`;
-  if (mode === "preview") s += ` · <b>preview of draft ${esc(CFG.workspace)}</b>`;
-  $("rev").innerHTML = s;
-}
-function banner(html) { const b = $("banner"); b.innerHTML = html; b.style.display = html ? "block" : "none"; }
-async function watchBuilding() {
-  if (!S.building || CFG.mode !== "latest") return;
-  banner(`The memory has moved on to <span class="meta">${esc(S.building.slice(0, 12))}</span>; its edition is being laid out (about a quarter of a minute). Showing the newest finished edition meanwhile.`);
-  for (let t = 0; t < 40; t++) {
-    await new Promise(r => setTimeout(r, 5000));
-    try { const [d] = await getJSON(BASE + "api/editions"); if (d.editions.some(e => e.commit === S.building)) {
-      banner(`The edition for the current memory is ready. <button id="reload">Refresh</button> (keeps your card and view)`);
-      $("reload").onclick = () => location.reload(); return; } } catch (e) {}
-  }
-}
 async function start() {
   if (CFG.mode === "preview") document.body.classList.add("preview");
   renderEdit();
+  $("cardTools").inert=true;$("leanMode").disabled=true;
   try { index(await loadEdition()); }
   catch (e) { $("rev").textContent = "couldn’t load the atlas: " + e.message; return; }
-  const h = readHash();
+  $("cardTools").inert=false;$("leanMode").disabled=false;
+  const h=readHash();
   S.relates = h.relates; $("relates").checked = h.relates; S.all = h.all; $("alledges").checked = h.all;
   S.colour = h.colour; $("colour").value = h.colour; S.compare = h.compare;
   revLine(); resize(); S.cam = wholeCam(); S.mapCam = { ...S.cam };
@@ -923,21 +1670,38 @@ async function start() {
   const i = h.card ? S.byId.get(h.card) : undefined;
   if (h.card && i === undefined) toast("Card " + h.card + " isn’t in this edition");
   S.view = "map";
-  if (i !== undefined) { S.sel = i; S.reader = h.reader; S.hood = S.cards[i].n; renderCard(); if (h.expand) setExpanded(true); }
-  if (h.hood) { const n = S.E.neighbourhoods.findIndex(x => x.label === h.hood); if (n >= 0) S.hood = n; }
+  if (i !== undefined) { S.sel = i; S.reader = h.reader; S.hood = S.cards[i].n; renderCard(); if (h.expand&&h.layer==="cards") setExpanded(true); }else renderCard();
+  if (h.hood) { const n = S.E.neighbourhoods.findIndex(x => x.label === h.hood || x.original===h.hood); if (n >= 0) S.hood = n; }
   if (h.view === "hood" && S.hood >= 0) { S.view = "hood"; S.cam = hoodCam(S.hood); }
   else if (h.view === "over") S.view = "over";
   else if (i !== undefined) ensureVisible(i);
   markView(); renderHoods();
   writeHash(); draw(); renderTime(); watchBuilding();
+  if(h.layer==="lean"||S.layer==="lean")await restoreLayer({...h,layer:"lean"});
 }
-window.addEventListener("resize", resize);
+new ResizeObserver(resize).observe($("mapwrap"));
 // find a card by name
 (() => {
   const q = $("q"), hits = $("hits"); let rows = [], k = -1;
   const show = () => {
     const t = q.value.trim().toLowerCase();
-    if (!t || !S.E) { hits.style.display = "none"; return; }
+    if (!t || !S.E) { rows=[];k=-1;hits.style.display = "none"; return; }
+    if(S.layer==="lean"){
+      if(!L.data)return;
+      const matches=[];
+      for(const [type,data] of [["m",L.data.modules],["d",L.data.declarations]])data.forEach(([name],i)=>{
+        const low=name.toLowerCase(), pos=low.indexOf(t);if(pos<0)return;
+        const rank=low===t?0:low.endsWith("."+t)?1:pos===0?2:3;
+        matches.push({id:type+i,name,rank,kind:type==="m"?"Module":L.data.modules[data[i][1]][0]});
+      });
+      for(const [id,item] of Object.entries(topics)){
+        if(t.split(/\s+/).every(w=>[item.title,item.focus,...item.keys].join(" ").toLowerCase().includes(w)))matches.push({id,name:item.title,rank:0,kind:item.focus});
+      }
+      const out=matches.sort((a,b)=>a.rank-b.rank||a.name.length-b.name.length).slice(0,40);
+      rows=out.map(m=>m.id);k=rows.length?0:-1;
+      hits.innerHTML=out.map(({name,kind},i)=>'<div class="'+(i===0?'k':'')+'" data-choice="'+i+'">'+esc(name)+'<br><small>'+esc(kind)+'</small></div>').join("")||'<div>No declaration or module found</div>';
+      hits.style.display="block";hits.querySelectorAll("[data-choice]").forEach(el=>el.onmousedown=e=>{e.preventDefault();choose(rows[+el.dataset.choice]);});return;
+    }
     const sc = c => { const T = c.t.toLowerCase(); return T.startsWith(t) ? 0 : T.includes(t) ? 1 : c.id.toLowerCase().includes(t) ? 2 : (c.c || []).some(x => x.toLowerCase().includes(t)) ? 3 : 9; };
     rows = S.cards.map((c, i) => [sc(c), i]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || S.cards[a[1]].t.localeCompare(S.cards[b[1]].t)).slice(0, 40).map(x => x[1]);
     k = rows.length ? 0 : -1;
@@ -945,13 +1709,13 @@ window.addEventListener("resize", resize);
     hits.style.display = "block";
     hits.querySelectorAll("div[data-i]").forEach(d => d.onmousedown = e => { e.preventDefault(); choose(+d.dataset.i); });
   };
-  const choose = i => { hits.style.display = "none"; q.blur(); select(i); };
+  const choose = i => { hits.style.display = "none"; q.blur(); if(S.layer==="lean")chooseLean(i);else select(i); };
   q.addEventListener("input", show); q.addEventListener("focus", show);
   q.addEventListener("blur", () => setTimeout(() => hits.style.display = "none", 150));
   q.addEventListener("keydown", e => {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); k = Math.max(0, Math.min(rows.length - 1, k + (e.key === "ArrowDown" ? 1 : -1)));
-      hits.querySelectorAll("div[data-i]").forEach((d, j) => d.classList.toggle("k", j === k)); }
-    else if (e.key === "Enter" && k >= 0) choose(rows[k]);
+      hits.querySelectorAll("div[data-i],div[data-choice]").forEach((d,j)=>{d.classList.toggle("k",j===k);if(j===k)d.scrollIntoView({block:"nearest"});}); }
+    else if (e.key === "Enter" && hits.style.display==="block" && k >= 0 && k<rows.length) choose(rows[k]);
     else if (e.key === "Escape") { hits.style.display = "none"; q.blur(); }
   });
 })();
