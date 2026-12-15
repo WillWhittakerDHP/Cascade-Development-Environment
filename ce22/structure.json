@@ -1,0 +1,95 @@
+{
+  "schema": "ce22-structure/1 — see account.md §0. construction: the shared construction and its parameters; instances: each module's choice of parameters; layers: what each module contributes, by layer; links: Lean-level connections, each with kind (import | compiled_reference | theorem | definitional | verbatim_duplicate) and status (release | workspace_checked | unverified); separations: examples showing a parameter matters; consolidation: what a refactor could and could not do; open: unestablished points",
+  "release": "1.0.1",
+  "build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+  "workspace_files": {
+    "ce22/Ce22Construction.lean": "lean_check ok, 14 declarations, axioms propext/Classical.choice/Quot.sound, no warnings",
+    "ce22/Ce22Separation.lean": "lean_check ok (check 79a7d4c1), 3 declarations (2 theorems + docstring block), axioms propext/Classical.choice/Quot.sound, no warnings"
+  },
+  "construction": {
+    "generic": "Cascade.Answer.Readings.Space (fields base, within, cons, ans); theory: Relative, Invariant, Possible, Forced, invariant_iff, verdict_of_invariant, AgreeOn",
+    "joint_specialization": {
+      "name": "CE22.spaceOn J B R q (workspace)",
+      "members": "Form.Joint.JSit",
+      "readings": "String → List Nat → Prop",
+      "answers": "Cascade.Ans via Form.Joint.JInput.jAnsS s q σ",
+      "cons": "Form.Joint.JInput.ConsUnder (all constraints under σ)",
+      "parameters": {
+        "B": "stratum JSit → Prop",
+        "R": "required instances JSit → String × List Nat → Prop; within = contract bounds at every p with R s p (CE22.WithinOn)"
+      }
+    }
+  },
+  "instances": {
+    "Form.JointSlots": {
+      "space": "Form.Joint.JInput.listedSpace",
+      "B": "Form.Joint.JInput.Base (frame + slot-free constraints as written)",
+      "R": "p ∈ Form.Joint.JInput.readInsts s.ref q (every instance read by question or constraints, as written)",
+      "cons": "∀ c ∈ slotCons, jholdsS — equals ConsUnder on Base (consUnder_iff_slotCons)",
+      "relation_to_construction": "AgreeOn spaceOn J Base (readR J q) q — CE22.listedSpace_agreeOn (workspace_checked)",
+      "standard": "ListedSuppliedRelative, ListedInvariant, ListedAdequate",
+      "procedure": "listedAdequacy (gate Supplied: every mentioned slot)"
+    },
+    "Form.JointPotential": {
+      "space": "Form.Joint.JInput.crSpace",
+      "B": "Form.Joint.JInput.Potential (∃ σ, AdmUnder s σ)",
+      "R": "Form.Joint.JInput.Essential s q p (single-flip sensitivity)",
+      "cons": "ConsUnder",
+      "relation_to_construction": "equal by rfl — CE22.crSpace_eq_spaceOn (workspace_checked)",
+      "standard": "SuppliedRelative, CRInvariant, CRAdequate",
+      "procedure": "slotAdequacy (gate NeededSupplied: instances essential somewhere on the stratum)"
+    }
+  },
+  "layers": [
+    {"layer": "generic reading-space theory", "owner": "Cascade.Answer.Readings", "shared": true},
+    {"layer": "syntax facts: locality, slot-free, Base, AdmUnder, readInsts, repackaging of family/field", "owner": "Form.JointSlots", "used_by": "Form.JointPotential (import)", "shared": true},
+    {"layer": "expansion helpers selLf, selσ, withinLf, slotConsLf, ansIs, assignOf, badLf, openLf, SlotAdqOut", "owner": "Form.JointSlots", "used_by": "Form.JointPotential", "shared": true},
+    {"layer": "space-level wrappers (jVerdict_eq*, exists_*adequate_iff, jVerdict_of_*adequate, *rule_verdict)", "owner": "both", "shared": false, "note": "parallel one-liners over Space; generic in B,R"},
+    {"layer": "Book I only: Potential, Frame, ConsEquiv, SameOut, Essential, WithinEss, stratum_insensitive, repackaging of the standard, Needed/NeededSupplied, supply_congr, GloballyFaithful", "owner": "Form.JointPotential", "shared": false},
+    {"layer": "decision procedure: possible/forced/unfaithful formulas + Bool checks + outcome assembly + soundness/completeness", "owner": "both", "shared": false, "note": "parallel; listed* vs unprimed; differ in stratum formula (baseLf vs potLf) and within formula (withinLf vs withinKLf/coherence)"}
+  ],
+  "links": [
+    {"from": "Form.JointPotential", "to": "Form.JointSlots", "kind": "import", "status": "release"},
+    {"name": "Form.Joint.JInput.crAdequate_iff_listed", "kind": "theorem", "status": "release", "says": "if ListedSuppliedRelative q then CRAdequate q v ↔ ListedAdequate q v"},
+    {"name": "Form.Joint.JInput.listed_conservative", "kind": "theorem", "status": "release"},
+    {"name": "Form.Joint.JInput.relative_of_listed", "kind": "theorem", "status": "release", "says": "listed-relative ⇒ Book-I-relative"},
+    {"name": "Form.Joint.JInput.field_listed", "kind": "theorem", "status": "release", "says": "the two spaces give every reading the same field"},
+    {"name": "Form.Joint.JInput.repairBy / listed_relative_of_repair / field_repair", "kind": "theorem", "status": "release"},
+    {"name": "Form.Joint.JInput.neededSupplied_of_supplied", "kind": "theorem", "status": "release", "says": "listed supply gate ⇒ Book I supply gate"},
+    {"name": "Form.Joint.JInput.listed_field_congr_open", "kind": "theorem", "status": "release"},
+    {"name": "Form.Joint.JInput.stratum_insensitive", "kind": "theorem", "status": "release", "says": "for R = Essential the stratum is immaterial between Potential and Frame"},
+    {"name": "CE22.crSpace_eq_spaceOn", "kind": "definitional", "status": "workspace_checked"},
+    {"name": "CE22.listedSpace_agreeOn", "kind": "theorem", "status": "workspace_checked"},
+    {"name": "CE22.crAdequate_iff_on", "kind": "theorem", "status": "workspace_checked", "says": "conservativity for every B with Potential ⊆ B ⊆ Frame and every R ⊇ Essential on Potential, given the supplied reading is (B,R)-relative"},
+    {"name": "CE22.crAdequate_iff_listed'", "kind": "theorem", "status": "workspace_checked", "says": "release crAdequate_iff_listed recovered as an instance"},
+    {"a": "Form.Joint.JInput.jholdsS_local (Form.JointSlots)", "b": "Form.Joint.JInput.jholdsS_congr_insts (Form.Adequacy)", "kind": "verbatim_duplicate", "status": "release", "evidence": "compare_unfolded: same structure, definitionally_equal true"},
+    {"name": "Cascade.Answer.jointSlotsExec", "kind": "compiled_reference", "status": "release", "says": "the Answer layer routes only Book I's slotAdequacy; listedAdequacy has no route"}
+  ],
+  "separations": [
+    {"name": "CE22.idle_read_refused", "status": "workspace_checked", "axis": "R", "grid_cell": "(Potential, readInsts) refuses where (Potential, Essential) answers determined yes", "input": "release Form.JointPotentialDemo.cIdle = [A ∧ S, T ∨ ¬T] with JpackT, qAttr; release already proves Book I answers and listed refuses (idle_routes, idle_inessential); new here: the (Potential, readInsts) cell also refuses"},
+    {"name": "CE22.packaged_potential_relative", "status": "workspace_checked", "axis": "B", "grid_cell": "(Base, readInsts) refuses; (Potential, readInsts) accepts", "input": "Jpack cJoined, qAttr"},
+    {"name": "Form.JointSlotsDemo.packaging_listed", "status": "release", "axis": "B (written-form dependence of Base)"},
+    {"name": "Form.JointPotentialDemo.packaging_classes / inconsistent_routes / occ_routes / two_slots / supply_needed_not_written / pipe_routes", "status": "release", "axis": "computed Book I vs listed outcomes on equivalent lists; listed differs in 6 demo families"},
+    {"name": "Form.JointPotential.stratum_insensitive", "status": "release", "axis": "B immaterial once R = Essential"}
+  ],
+  "verdict": "specializations of one construction (Space over JSit with parameters B,R), not duplicates and not different theories; Book I's standard is the R-minimal, B-minimal instance and conservative over every instance with R ⊇ Essential; duplication is confined to space-level wrappers, the procedure layer, and one verbatim lemma",
+  "consolidation": {
+    "could": [
+      "define spaceOn once; derive both spaces and both conservativity theorems from crAdequate_iff_on",
+      "generate the wrapper lemmas once (exists_adequate_iff, jVerdict_of_adequate, rule_verdict) for any (B,R) with supplied reading's verdict = jVerdict",
+      "delete jholdsS_congr_insts or jholdsS_local",
+      "parameterize the procedure by a stratum formula and a required-instance formula (decidability lemmas possibleB_iff/forcedB_iff become one) — not attempted"
+    ],
+    "could_not": [
+      "a stratum parameter alone does not suffice (opportunity x8bjd7rp's premise): the two spaces also differ in R, and R is the decisive axis",
+      "cannot merge the two standards: they certify different inputs (CE22.idle_read_refused, packaging_listed)",
+      "cannot make the listed gate Supplied and the needed gate NeededSupplied coincide; only the implication holds",
+      "the representation-independence theorems (crAdequate_repackage etc.) are Book I specific and fail for the listed instance"
+    ]
+  },
+  "open": [
+    "whether the procedure layer can be parameterized without losing decidability by `decide` in demos",
+    "whether Essential is the least R for which the standard is representation independent (stated for the stratum in the docstring, not proved for R)",
+    "independent review and case-bank draws not done (study rules forbid bank writes; none drawn)"
+  ]
+}
