@@ -12,6 +12,8 @@ This adds the module classification from the build's own `META/modules.toml` and
   references.jsonl  one declaration per line, as DeclTrace wrote it, plus `aux` (a generated auxiliary the gateway
                     expands through) and the module's layer/book
   modules.json      module → imports, layer, role, book
+  structure.jsonl   per declaration, its statement tree and unused theorem binders (CASCADE-STREE-1), when the
+                    extractor ran with CASCADELAB_STREE=1: the input of structural search and the sweep
   META.json         schema, build and source identity, toolchain, extractor digest, counts, generated_at
 
 Nothing here interprets mathematics; the gateway reads these files (inspect.RefIndex) and says when it did.
@@ -44,7 +46,7 @@ def main(trace, identity, project, body, out):
     out = Path(out)
     meta_toml = Path(project) / "META" / "modules.toml"
     classes = tomllib.loads(meta_toml.read_text()) if meta_toml.exists() else {}
-    decls, modules = [], {}
+    decls, modules, structure = [], {}, []
     for line in Path(trace).read_text(encoding="utf-8").splitlines():
         r = json.loads(line)
         kind = r.pop("record")
@@ -54,6 +56,9 @@ def main(trace, identity, project, body, out):
                                     "book": c.get("book")}
         else:
             r["aux"] = is_aux(r["name"])
+            if "stree" in r:
+                structure.append({"name": r["name"], "stree": r.pop("stree"), "unused": r.pop("unused", []),
+                                  **({"truncated": True} if r.pop("stree_truncated", False) else {})})
             decls.append(r)
     for d in decls:
         m = modules.get(d["module"], {})
@@ -63,6 +68,10 @@ def main(trace, identity, project, body, out):
         for d in decls:
             f.write(json.dumps(d, ensure_ascii=False) + "\n")
     (out / "modules.json").write_text(json.dumps(modules, indent=1, sort_keys=True) + "\n")
+    structure.sort(key=lambda d: d["name"])
+    with open(out / "structure.jsonl", "w", encoding="utf-8") as f:
+        for d in structure:
+            f.write(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n")
     meta = {
         "schema": SCHEMA,
         "build_id": ident["build_id"], "release": ident.get("release"),
@@ -74,6 +83,11 @@ def main(trace, identity, project, body, out):
         "modules_toml_sha256": sha(meta_toml) if meta_toml.exists() else None,
         "declarations": len(decls), "auxiliaries": sum(d["aux"] for d in decls), "modules": len(modules),
         "references_sha256": sha(out / "references.jsonl"),
+        # CASCADE-STREE-1 statement trees and unused theorem binders (structure.py, sweep.py); empty when the
+        # extractor ran without CASCADELAB_STREE=1
+        "structure": {"schema": "CASCADE-STREE-1", "records": len(structure),
+                      "truncated": sum(1 for d in structure if d.get("truncated")),
+                      "sha256": sha(out / "structure.jsonl")},
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "scope": "every declaration of the build's own library modules: statement, docstring, direct references of "
                  "the type and of the value (theorem proofs, definition bodies, opaque values) with internal "

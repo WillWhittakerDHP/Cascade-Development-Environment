@@ -735,8 +735,15 @@ def search_theorems(query: str, build: str | None = None, limit: int = 20, match
     by a placeholder; query is a Cascade declaration name (e.g. "Cascade.FinHigraph.walkLen_of_rankF") or a statement
     as Lean prints it (fully qualified names). Shape covers this build's own theorems and definitions (a definition's
     signature, not its body), not Mathlib, workspaces or experimental files. A same shape is a lead to read the two
-    together, never a claim that they are related; an empty result says only what this index holds. Results give
-    each declaration's name, kind and module."""
+    together, never a claim that they are related; an empty result says only what this index holds.
+    match="pattern": Loogle-style search of the build's own statements for a pattern written like Lean, e.g.
+    "?a + ?b = ?b + ?a", "Relation.ReflTransGen ?E ?a ?b → ?P ?a" (hypotheses → conclusion, in any order),
+    "Cascade.Relational.comp ?R ?S" (anywhere in a statement); ?x variables, _ anything, constants by full name or
+    unique suffix, implicit arguments omitted. match="related": query is a declaration; returns the statements it
+    follows from by instantiation (generalizations), those that follow from it (specializations, with the extra
+    hypotheses they carry), equivalent and identical statements, and the theorem's unused hypotheses. Pattern and
+    related compare elaborated statements modulo binder names and instances, without unfolding definitions.
+    Results give each declaration's name, kind and module."""
     C.require(me(), "inspect")
     return I.search_theorems(query, build, None, min(max(limit, 1), 200), match=match)
 

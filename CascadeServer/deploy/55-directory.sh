@@ -105,7 +105,7 @@ for link in "$store"/*; do
   sudo -u cascade-lean python3 -I "$work/ref_index.py" --prepare "$proj" "$work" ||
     { log "WARNING: reference index preparation failed for $bid; the gateway answers from its probe"; rm -rf "$work"; continue; }
   sudo -u cascade-lean env ELAN_HOME="$ELAN_HOME" PATH="$ELAN_HOME/bin:/usr/bin:/bin" HOME="$work" \
-    CASCADELAB_ROOTS="$(cat "$work/roots.txt")" CASCADELAB_OUT="$work/trace.jsonl" \
+    CASCADELAB_ROOTS="$(cat "$work/roots.txt")" CASCADELAB_OUT="$work/trace.jsonl" CASCADELAB_STREE=1 \
     bash -c "cd '$proj' && lake env lean '$work/Trace.lean'" > "$work/lean.log" 2>&1 ||
     { tail -20 "$work/lean.log"; log "WARNING: reference index generation failed for $bid; the gateway answers from its probe"; rm -rf "$work"; continue; }
   sudo -u cascade-lean python3 -I "$work/ref_index.py" "$work/trace.jsonl" "$ident" "$proj" \
@@ -114,7 +114,7 @@ for link in "$store"/*; do
   rm -rf "$refs.new"
   install -d -o cascade-lean -g cascade-lean -m 755 "$refs.new"
   install -o cascade-lean -g cascade-lean -m 444 "$work/references.jsonl" "$work/modules.json" "$work/META.json" \
-    "$refs.new/"
+    "$work/structure.jsonl" "$refs.new/"
   rm -rf "$refs.old"; if [ -d "$refs" ]; then mv "$refs" "$refs.old"; fi; mv "$refs.new" "$refs"; rm -rf "$refs.old"
   rm -rf "$work"
 done
