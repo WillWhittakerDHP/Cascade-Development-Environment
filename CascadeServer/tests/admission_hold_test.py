@@ -401,10 +401,13 @@ check('--property=ExecStartPre="+/usr/bin/python3 -I -B $DEPLOY_DIR/admission_ho
       in src and 'hid=$($AH acquire' in src,
       "the build unit starts only through its guard (as root, before the build), keyed to this hold's id")
 check('--unit="$unit"' in src and "--property=RuntimeMaxSec=\"$runmax\"" in src
-      and src.index("cleanup()") < src.index("systemd-run --quiet --wait")
+      and src.index("cleanup()") < src.index("systemd-run --wait")
       and re.search(r"tail -5 \) &\nwait \$!", src) is not None,
       "the build runs under the named unit the trap stops, with the configured ceiling, in the background with "
       "`wait` (a foreground child would defer the trap until the build ends)")
+check("systemd-run --quiet" not in src and "'Memory peak: [^,]*'" in src,
+      "the build's systemd-run keeps its closing summary, the only record of the build's memory peak (L1 logged "
+      "\"unrecorded\" under --quiet)")
 pre = SERVER / "deploy/loogle_preflight.sh"
 ptxt = pre.read_text() if pre.exists() else ""
 check(pre.exists() and subprocess.run(["bash", "-n", str(pre)]).returncode == 0
