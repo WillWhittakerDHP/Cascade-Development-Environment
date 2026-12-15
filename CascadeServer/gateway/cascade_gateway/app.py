@@ -1936,6 +1936,7 @@ REST = {
     "job_cancel": (lambda job: (C.require(me(), "research"), C.cancel_job(job))[1], True),
     "bank_draw": (op_bank_draw, True), "bank_status": (op_bank_status, True), "bank_close": (op_bank_close, True),
     "search_theorems": (lambda query, build=None, limit=20, match="name": (C.require(me(), "inspect"), I.search_theorems(query, build, None, limit, match=match))[1], False),
+    "sweep_candidates": (sweep_candidates, False), "sweep_mark": (sweep_mark, False),
     "inspect_experimental": (inspect_experimental, True),
     "inspect_definition": (lambda name, build=None, release=None: (C.require(me(), "inspect"), I.inspect_definition(name, build, release))[1], True),
     "compare_unfolded": (compare_unfolded, True),

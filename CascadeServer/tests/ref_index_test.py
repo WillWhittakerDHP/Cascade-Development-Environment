@@ -255,6 +255,9 @@ with tempfile.TemporaryDirectory() as tmp:
     kinds = {c["kind"] for c in CA.latest_run()["candidates"]}
     check({"generalization", "unused_assumption", "answers_question"} <= kinds,
           f"sweep: generalization, unused assumption and question leads found ({sorted(kinds)})")
+    lone = [c for c in CA.latest_run()["candidates"]
+            if c["kind"] == "duplicate" and len({m["name"] for m in c["members"]}) < 2]
+    check(not lone, f"sweep: no duplicate has a single declaration ({lone[:2]})")
     l1 = CA.list_candidates(limit=100, by="t")
     l2 = CA.list_candidates(limit=100, by="t")
     check(l1["total"] == s1["candidates"] and l2["total"] == 0 and
