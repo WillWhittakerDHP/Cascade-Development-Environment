@@ -186,6 +186,85 @@ with tempfile.TemporaryDirectory() as tmp:
             check(False, f"bad pattern refused ({why})")
         except I.C.GatewayError as e:
             check(why in str(e), f"bad pattern refused ({why})")
+
+    # --- experimental overlay (CASCADE-EXPINDEX-1): compiled commission Lean beside the adopted statements
+    EX = I.EX
+    EX.ROOT = tmp / "expindex"; EX.UNITS = EX.ROOT / "units"; EX.POINTERS = EX.ROOT / "pointers.json"
+    EX.STATUS = EX.ROOT / "status.json"
+    jobs = []
+    files = {"COMMISSIONS/CE-01/X.lean": "import Y\ntheorem Exp.G : True := trivial\n", "COMMISSIONS/CE-01/Y.lean": ""}
+    I.pinned_lean_inputs = lambda rel, source: (
+        f"https://example/blob/{source[4:]}/{rel}", dict(files) if rel.endswith("X.lean") else
+        (_ for _ in ()).throw(I.C.GatewayError("experimental import closure exceeds 80 files or 8 MB")))
+
+    async def fake_job(ws, profile, args, stdin=None, timeout=0):
+        req = json.loads(stdin)
+        jobs.append((ws, args, req["target"], "body" in req))
+        if "Bad" in req["target"]:
+            return {"exit": 1}, json.dumps({"ok": False, "error": "Research Lean failed: sorry"}), ""
+        # ∀ (y : M.T), M.R y y : a specialization of M.B, from a commission file
+        return {"exit": 0}, json.dumps({"ok": True, "records": [
+            {"record": "decl", "name": "Exp.G", "kind": "theorem", "module": "X", "line": 2, "type": "∀ y, R y y",
+             "value_refs": ["M.B"], "stree": ["A", "d", "M.T", ["@", "M.R", 0, 0]], "unused": []}]}), ""
+    I.C.run_job = fake_job
+    run(EX.build_unit(gident | {"name": "9.9.9+lean4.36.0"}, "eng-expindex-x", "exp:" + "a" * 40,
+                      "COMMISSIONS/CE-01/X.lean", ["rec-1"], body="BODY", ext="e1"))
+    run(EX.build_unit(gident | {"name": "9.9.9+lean4.36.0"}, "eng-expindex-x", "exp:" + "b" * 40,
+                      "COMMISSIONS/CE-01/X.lean", ["rec-2"], body="BODY", ext="e1"))
+    check(len(jobs) == 1 and jobs[0][1] == ["trace-pinned"] and jobs[0][3],
+          "expindex: one compile for a file identical at two commits (content-addressed)")
+    files["COMMISSIONS/CE-01/Bad.lean"] = "theorem z : False := sorry"
+    run(EX.build_unit(gident | {"name": "9.9.9+lean4.36.0"}, "eng-expindex-x", "exp:" + "c" * 40,
+                      "COMMISSIONS/CE-01/Bad.lean", [], body="BODY", ext="e1"))
+    run(EX.build_unit(gident | {"name": "9.9.9+lean4.36.0"}, "eng-expindex-x", "exp:" + "c" * 40,
+                      "COMMISSIONS/CE-01/Huge.lean", [], body="BODY", ext="e1"))
+    st = EX.status(BID)
+    check(st["units_indexed"] == 2 and st["units_not_compiled"] == 2, "expindex: failures recorded as results")
+    rel3 = I.search_theorems("M.B", match="related")
+    sp = {x["name"]: x for x in rel3["specializations"]}
+    check(set(sp) == {"N.F", "Exp.G"} and sp["Exp.G"]["corpus"] == "experimental:" + "a" * 40 + ":COMMISSIONS/CE-01/X.lean"
+          and "self-reported" in sp["Exp.G"]["provenance"] and sp["Exp.G"]["cites"] and sp["N.F"]["corpus"].startswith("adopted:"),
+          "related: the experimental specialization appears, labelled experimental, citing M.B")
+    rel4 = I.search_theorems("Exp.G", match="related")
+    check(rel4["corpus"].startswith("experimental:") and [x["name"] for x in rel4["generalizations"]] == ["M.B"],
+          "related on an experimental declaration")
+    pat2 = I.search_theorems("R ?x ?x", match="pattern")
+    check([x["name"] for x in pat2["results"]] == ["N.F", "Exp.G"], "pattern: adopted first, then experimental")
+
+    # --- the sweep store: deterministic runs, a ledger, candidates offered once
+    CA = __import__("cascade_gateway.candidates", fromlist=["x"])
+    CA.ROOT = tmp / "sweep"; CA.RUNS = CA.ROOT / "runs"; CA.LATEST = CA.ROOT / "latest.json"
+    CA.LEDGER = CA.ROOT / "ledger.json"
+
+    async def fake_questions():
+        return [{"id": "q-1", "title": "R and T together?", "names": ["M.R", "M.T"], "cites": []}]
+    CA.open_questions = fake_questions
+    CA.SW.MIN_NODES = 1
+    s1 = run(CA.run_sweep())
+    s2 = run(CA.run_sweep())
+    check(s1["candidates"] > 0 and s2.get("unchanged") and s2["run"] == s1["run"],
+          "sweep: a run is identified by its inputs; unchanged inputs do not run again")
+    kinds = {c["kind"] for c in CA.latest_run()["candidates"]}
+    check({"generalization", "unused_assumption", "answers_question"} <= kinds,
+          f"sweep: generalization, unused assumption and question leads found ({sorted(kinds)})")
+    l1 = CA.list_candidates(limit=100, by="t")
+    l2 = CA.list_candidates(limit=100, by="t")
+    check(l1["total"] == s1["candidates"] and l2["total"] == 0 and
+          CA.list_candidates(state="presented", present=False)["total"] == s1["candidates"],
+          "sweep: new candidates are offered once, then listed as presented")
+    fp = l1["results"][0]["fingerprint"]
+    m = CA.mark(fp, "rejected", "read both statements: unrelated", "t")
+    check(m["state"] == "rejected" and CA.list_candidates(state="rejected", present=False)["total"] == 1,
+          "sweep_mark records a rejection with its note")
+    names = [x["name"] for x in l1["results"][0]["members"]]
+    check(all(x["fingerprint"] != fp for x in CA.for_names(names)), "rejected leads are not surfaced again")
+    check(any("Exp.G" in " ".join(x["members"]) for x in CA.for_names(["Exp.G"])) or
+          not any("Exp.G" in json.dumps(c) for c in CA.latest_run()["candidates"]), "surfacing by declaration name")
+    try:
+        CA.mark(fp, "accepted", "x", "t")
+        check(False, "sweep_mark refuses an unknown state")
+    except I.C.GatewayError:
+        check(True, "sweep_mark refuses an unknown state (nothing is ever 'accepted')")
     try:
         I.search_theorems("x", match="vibes")
         check(False, "unknown match refused")

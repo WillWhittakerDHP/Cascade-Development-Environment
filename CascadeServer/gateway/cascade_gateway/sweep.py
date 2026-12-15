@@ -34,8 +34,9 @@ GENERATED = re.compile(r"\.(sizeOf_spec|inj|injEq|eq_def|eq_\d+|ofNat_ctorIdx|co
                        r"noConfusion|noConfusionType|ctorIdx|ext_iff|ext|_sunfold|_unfold|proof_\d+|match_\d+|"
                        r"mk\.injEq|sizeOf|rec|brecOn|binductionOn|induct|mutual_induct|fun_cases|eq_1|"
                        r"go|elim|fixpoint_induct|partial_correctness)$|^inst|\.inst[A-Z]|_private\.")
-KIND_WEIGHT = {"duplicate": 10, "equivalent": 9, "experimental_in_adopted": 9, "generalization": 7,
-               "unused_assumption": 6, "repeated_construction": 5, "shared_proof": 4, "mathlib_shaped": 3}
+KIND_WEIGHT = {"duplicate": 10, "equivalent": 9, "experimental_in_adopted": 9, "answers_question": 8,
+               "generalization": 7, "unused_assumption": 6, "shared_proof": 4, "repeated_construction": 3,
+               "mathlib_shaped": 2}
 MIN_NODES = 8          # statements smaller than this are too generic to report (x = x, True, ...)
 
 
@@ -68,9 +69,11 @@ def top(module):
     return (module or "").split(".")[0]
 
 
-def run(decls, own_roots, limit_per_kind=2000, log=print):
+def run(decls, own_roots, limit_per_kind=2000, log=print, questions=()):
     """decls: list of records (dicts) with `corpus`. own_roots: top-level module names of the adopted build
-    (Cascade, Organization, ...). Returns {"schema", "counts", "secs", "candidates": [...]}, ranked."""
+    (Cascade, Organization, ...). questions: open research questions as {"id", "title", "names" (identifiers the
+    question writes in backticks), "cites" (declarations it already cites)}. Returns {"schema", "counts", "secs",
+    "candidates": [...]}, ranked."""
     t0 = time.time()
     by_name = {}
     for d in decls:
@@ -86,6 +89,8 @@ def run(decls, own_roots, limit_per_kind=2000, log=print):
 
     def add(kind, members, detail, bonus=0.0):
         items = [(f"{c}|{n}", idx.stmts[(c, n)].key) if (c, n) in idx.stmts else (f"{c}|{n}", "") for c, n in members]
+        if "question" in detail:
+            items.append(("question|" + detail["question"], ""))
         sz = max((size(by_name[m]["stree"]) for m in members if m in by_name), default=0)
         mods = {by_name[m]["module"] for m in members if m in by_name}
         score = KIND_WEIGHT[kind] + min(sz, 200) / 50 + (1.5 if len(mods) > 1 else 0) + \
@@ -98,11 +103,27 @@ def run(decls, own_roots, limit_per_kind=2000, log=print):
     big = {k for k, st in idx.stmts.items() if size(by_name[k]["stree"]) >= MIN_NODES}
     thm = {k for k in big if by_name[k]["kind"] == "theorem"}
 
-    # duplicates: same statement key
+    # duplicates: same statement key. An experimental statement identical to an adopted one is already in the
+    # foundation; versions of one experimental declaration (same name, several commits) are not duplicates; two
+    # definitions with the same signature are reported only when their bodies use the same constants.
     for key, names in idx.by_key.items():
         names = sorted(n for n in names if n in big)
-        if len(names) > 1:
-            add("duplicate", names, {"statement_key": key})
+        if len({n for _, n in names}) < 2 and not any(c.startswith("adopted") for c, _ in names):
+            continue
+        adopted = [n for n in names if n[0].startswith("adopted")]
+        exp = [n for n in names if not n[0].startswith("adopted")]
+        if adopted and exp:
+            add("experimental_in_adopted", adopted + exp, {"statement_key": key, "exact": True}, bonus=1.0)
+            continue
+        if all(by_name[n]["kind"] == "def" for n in names):
+            groups = defaultdict(list)
+            for n in names:
+                groups[tuple(sorted(set(by_name[n].get("value_refs") or []) - {n[1]}))].append(n)
+            for vr, ns in groups.items():
+                if len({x for _, x in ns}) > 1:
+                    add("duplicate", ns, {"statement_key": key, "same_body_constants": True})
+            continue
+        add("duplicate", names, {"statement_key": key})
     log(f"sweep: duplicates done {time.time() - t0:.1f}s")
 
     # generalizations / equivalences among theorems
@@ -112,7 +133,7 @@ def run(decls, own_roots, limit_per_kind=2000, log=print):
         g = idx.stmts[gk]
         cset = idx.candidates(g.consts)
         for sk in sorted(cset):
-            if sk == gk or sk not in thm:
+            if sk == gk or sk not in thm or sk[1] == gk[1]:
                 continue
             s = idx.stmts[sk]
             if g.head is not None and s.head != g.head:
@@ -151,7 +172,9 @@ def run(decls, own_roots, limit_per_kind=2000, log=print):
     for k in sorted(thm):
         un = by_name[k].get("unused") or []
         if un:
-            add("unused_assumption", [k], {"binders": un}, bonus=0.3 * len(un))
+            # an unused instance argument is a lint, an unused hypothesis is mathematics: rank the first lower
+            props = [b for b in un if b[2] != "c"]
+            add("unused_assumption", [k], {"binders": un}, bonus=0.3 * len(props) - (0 if props else 2.0))
 
     # shared proofs and repeated constructions (same reference sets, different modules)
     by_refs = defaultdict(list)
@@ -166,12 +189,33 @@ def run(decls, own_roots, limit_per_kind=2000, log=print):
         if len({by_name[k]["module"] for k in ks}) > 1 and len(ks) <= 12:
             add(kind, sorted(ks), {"common_refs": list(vr)})
 
+    # results that may bear on open questions: theorems whose statements mention every constant (at least two) a
+    # question names, when there are few of them and the question does not already cite them
+    consts = sorted(idx.by_const)
+    for q in questions:
+        need = set()
+        for tok in dict.fromkeys(q.get("names") or []):
+            tok = tok.strip().strip("`")
+            if tok in idx.by_const:
+                need.add(tok)
+            else:
+                hits = [c for c in consts if c.endswith("." + tok)] if tok and "." not in tok[:1] else []
+                if len(hits) == 1:
+                    need.add(hits[0])
+        if len(need) < 2:
+            continue
+        cited = set(q.get("cites") or [])
+        found = sorted(k for k in idx.candidates(need) if k in thm and k[1] not in cited)
+        if 1 <= len(found) <= 5:
+            add("answers_question", found, {"question": q["id"], "title": (q.get("title") or "")[:200],
+                                            "constants": sorted(need)}, bonus=(5 - len(found)) * 0.3)
+
     # Mathlib-shaped: adopted theorems whose statements mention no constant of the build's own roots
     for k in sorted(thm):
         if not k[0].startswith("adopted"):
             continue
         cs = idx.stmts[k].consts
-        if cs and not any(top(c) in own_roots for c in cs):
+        if cs and idx.stmts[k].nb > 0 and not any(top(c) in own_roots for c in cs):
             add("mathlib_shaped", [k], {"constants": sorted(cs)})
 
     # rank, cap per kind

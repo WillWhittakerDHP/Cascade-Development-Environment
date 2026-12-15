@@ -13,6 +13,8 @@
     elab.py controls                 the research runner's compiler controls against this foundation
     elab.py inspect                  run Lean read from stdin once (no admission audit): inspection probes and #eval;
                                      returns its diagnostics and any CASCADE_INSPECT:{json} payloads
+    elab.py trace-pinned             compile gateway-supplied pinned experimental files (stdin JSON) and return the
+                                     target module's DeclTrace records with statement trees (experimental index)
     elab.py env                      foundation identity as seen from inside the sandbox
     elab.py lakebuild DIR            `lake build` of the workspace package whose lakefile.toml is in DIR, offline:
                                      a scratch copy whose `cascade` requirement is re-pointed at this workspace's
@@ -191,6 +193,34 @@ def inspect_pinned(request):
         if len(messages) != 1:
             raise rl.Refused("compiled declaration probe did not return a unique result")
         return {"ok": True, "declaration": json.loads(messages[0].removeprefix("CASCADE_INSPECT:")),
+                "modules": [{k: row[k] for k in ("module", "path", "sha256")} for row in rows[:-1]]}
+
+
+def trace_pinned(request):
+    """Compile a pinned experimental file and its local imports (as inspect_pinned does: fresh elaboration and the
+    admission audit), then run CascadeLab's DeclTrace (body supplied by the gateway) over the target module only,
+    with statement trees. Returns the declaration records; a file that does not compile is a refusal."""
+    with tempfile.TemporaryDirectory(prefix="tracepin-", dir="/tmp") as tmp:
+        root = Path(tmp)
+        target, sources, body = request["target"], request["sources"], request["body"]
+        if target not in sources:
+            raise rl.Refused("missing pinned entry point")
+        for rel, content in sources.items():
+            if Path(rel).is_absolute() or ".." in Path(rel).parts or not rel.endswith(".lean"):
+                raise rl.Refused("invalid pinned Lean path")
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+        module = Path(target).stem
+        probe = Path(target).with_name("ExpTrace" + os.urandom(12).hex() + ".lean").as_posix()
+        (root / probe).write_text(f"import «{module}»\nimport Lean\n" + body)
+        out = root / "trace.jsonl"
+        env = lean_env() | {"CASCADELAB_ROOTS": module, "CASCADELAB_OUT": str(out), "CASCADELAB_STREE": "1"}
+        t0 = time.time()
+        rows = rl.compile_target(root, probe, set(sources) | {probe}, FOUNDATION, env, root)
+        recs = [json.loads(x) for x in out.read_text().splitlines() if x.strip()] if out.exists() else []
+        return {"ok": True, "module": module, "secs": round(time.time() - t0, 1),
+                "records": [r for r in recs if r.get("record") == "decl"],
                 "modules": [{k: row[k] for k in ("module", "path", "sha256")} for row in rows[:-1]]}
 
 
@@ -460,6 +490,8 @@ def main(argv):
             out = {"ok": ok, "verification": "scratch elaboration; nothing persisted", "rows": rows}
         elif cmd == "inspect-pinned":
             out = inspect_pinned(json.load(sys.stdin))
+        elif cmd == "trace-pinned":
+            out = trace_pinned(json.load(sys.stdin))
         elif cmd == "inspect":
             code = sys.stdin.read()
             if len(code) > 100_000:

@@ -21,7 +21,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 
 from . import atlas as AT, checks, core as C, inspect as I, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
-from . import usage as U
+from . import candidates as CA, expindex as EX, usage as U
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -52,7 +52,7 @@ def tool_scope(name: str) -> str:
                           ("lab", "experiment"), ("python_script", "experiment"), ("experiment_", "experiment"),
                           ("job_cancel", "lean"), ("search", "inspect"), ("inspect_definition", "inspect"),
                           ("trace_", "inspect"), ("compare_", "inspect"), ("find_related", "inspect"),
-                          ("get_active", "inspect")):
+                          ("get_active", "inspect"), ("sweep_candidates", "inspect"), ("sweep_mark", "memory")):
         if name.startswith(prefix):
             return scope
     return "lean"
@@ -150,7 +150,16 @@ def op_status(my_tools: list[str] | None = None):
     return {"cascade": C.foundations_summary(), "workspaces": len([w for w in C.list_ws() if not w.get("retired_at")]),
             "disk_free_gb": round(du.free / 1e9, 1), "load": [round(x, 2) for x in load],
             "mem": {k: v.strip() for k, v in mem.items()}, "principal": me().name, "scopes": me().scopes,
-            "capabilities": capabilities(my_tools)}
+            "structural_index": _structural_status(), "capabilities": capabilities(my_tools)}
+
+
+def _structural_status():
+    """The experimental index's worker and the latest sweep, in a few lines (never fails lab_status)."""
+    try:
+        run = CA.latest_run()
+        return {"experimental": EX.status(), "sweep": CA.summary(run) if run else None}
+    except Exception as e:  # noqa: BLE001
+        return {"error": f"{type(e).__name__}: {e}"[:300]}
 
 
 # Design #79, step 3: every bank, research, library and workspace write names an open commission and a participant
@@ -199,7 +208,9 @@ async def op_file_edit(workspace: str, path: str, edits: list[dict], commission:
 
 async def op_publish(workspace: str, message: str, commission: str, participant_id: str, push: bool = True):
     b = await bound(commission, participant_id, "workspace_publish")
-    return C.publish(me(), workspace, message, push, bound=b)
+    res = C.publish(me(), workspace, message, push, bound=b)
+    EX.kick()          # the experimental structural index picks up the published Lean on its next pass, now
+    return res
 
 
 async def op_sync(workspace: str, commission: str | None = None, participant_id: str | None = None):
@@ -725,6 +736,33 @@ async def beam_tools(workspace: str) -> dict:
 
 
 @mcp.tool(annotations=RO)
+def sweep_candidates(kind: str | None = None, state: str = "new", query: str | None = None, limit: int = 20,
+                     offset: int = 0, commission: str | None = None, participant_id: str | None = None) -> dict:
+    """Ranked structural leads from the latest deterministic sweep of Cascade's own statements (the adopted build and
+    the experimental index of compiled commission Lean) and the open research questions. kind: duplicate,
+    equivalent, experimental_in_adopted (an experimental result already in the adopted foundation), answers_question
+    (theorems mentioning every constant an open question names), generalization, unused_assumption, shared_proof,
+    repeated_construction, mathlib_shaped (statements mentioning no Cascade constant: Mathlib may have them).
+    state="new" (default) lists only candidates never presented or marked, and marks the ones it returns presented,
+    so an unchanged lead is offered once; "presented", "promising", "examined", "rejected" or "all" list the others.
+    query filters by declaration or module name. Each candidate has a fingerprint (its kind and its members'
+    statements): mark what you examined with sweep_mark. A lead is never a finding."""
+    C.require(me(), "inspect")
+    return CA.list_candidates(kind, state, query, limit, offset, by=me().name)
+
+
+@mcp.tool()
+def sweep_mark(fingerprint: str, state: str, note: str, commission: str | None = None,
+               participant_id: str | None = None) -> dict:
+    """Record what was done about a sweep candidate (sweep_candidates): state "examined" (read; nothing to do or
+    done), "rejected" (not a real relation, or not worth pursuing: never offered again while its statements are
+    unchanged), "promising" (worth a commission's attention; kept in the surfaced leads), or "new" (offer again).
+    note says what was read and why. Changes no mathematics and writes no research memory."""
+    C.require(me(), "memory")
+    return CA.mark(fingerprint, state, note, by=me().name)
+
+
+@mcp.tool(annotations=RO)
 def search_theorems(query: str, build: str | None = None, limit: int = 20, match: str = "name", commission: str | None = None, participant_id: str | None = None) -> dict:
     """When you have a candidate statement and want earlier formulations of it, or a declaration whose name you half
     know: search a Cascade build (default: the active release's ordinary build) by name, wording, docstring or printed
@@ -743,6 +781,9 @@ def search_theorems(query: str, build: str | None = None, limit: int = 20, match
     follows from by instantiation (generalizations), those that follow from it (specializations, with the extra
     hypotheses they carry), equivalent and identical statements, and the theorem's unused hypotheses. Pattern and
     related compare elaborated statements modulo binder names and instances, without unfolding definitions.
+    Pattern and related also search the experimental index: commission Lean (cited by research memory or published
+    from a workspace) compiled in the sandbox against the active build; those rows carry corpus
+    "experimental:<commit>:<path>", source, path and provenance, and are never part of the adopted build.
     Results give each declaration's name, kind and module."""
     C.require(me(), "inspect")
     return I.search_theorems(query, build, None, min(max(limit, 1), 200), match=match)
@@ -1032,6 +1073,8 @@ async def inspect_definition(name: str, build: str | None = None, release: str |
     res = await I.inspect_definition(name, build, release)
     if isinstance(res, dict) and (rn := await R.note(me(), name)) is not None:
         res["research"] = rn
+    if isinstance(res, dict) and not build and not release and (leads := CA.for_names([name])):
+        res["structural_leads"] = leads
     return res
 
 
@@ -1246,6 +1289,9 @@ async def research_on(concept: str, depth: str = "orient", limit: int | None = N
         cards = {r["id"]: [x for x in (r.get("lean") or []) if isinstance(x, str)]
                  for r in res.get("records") or [] if isinstance(r, dict) and r.get("id")}
         res["shape_leads"] = await asyncio.to_thread(I.shape_leads, cards)
+    if not store and isinstance(res, dict) and (leads := CA.for_text(concept)):
+        res["structural_leads"] = {"leads": leads, "next": "sweep_candidates(query=…) for the full candidates; "
+                                   "leads are syntactic matches to read, never findings"}
     return res
 
 
@@ -1713,9 +1759,13 @@ async def commission_open(commission: str, text: str, title: str | None = None, 
     returned as phase_skill. RR-01 etc. opens a retrospective investigation without a development phase. text: the commission as written (up to 60000 characters). continues: the commission this
     one continues, so its brief and its specialists' unread returns appear in commission_status (outside Phase A and B, its
     handoff too). The lead is participant `lead`."""
-    return await R.call(me(), "/commission/open", {"commission": commission, "text": text, "title": title,
-                                                    "continues": continues, "request_id": request_id, "store": store},
-                        write=True)
+    res = await R.call(me(), "/commission/open", {"commission": commission, "text": text, "title": title,
+                                                   "continues": continues, "request_id": request_id, "store": store},
+                       write=True)
+    if not store and isinstance(res, dict) and (leads := CA.for_text(text, limit=8)):
+        res["structural_leads"] = {"leads": leads, "next": "sweep_candidates(query=…) for the full candidates; "
+                                   "leads are syntactic matches to read, never findings"}
+    return res
 
 
 @mcp.tool(annotations=RO)
@@ -2032,6 +2082,10 @@ async def _warm_shapes():
         print(f"shape index ready in {await asyncio.to_thread(warm)} s", flush=True)
     except Exception as e:  # noqa: BLE001 — a cold cache only makes the first shape search slower
         print(f"shape index warm-up skipped: {type(e).__name__}: {e}", flush=True)
+    try:
+        print(f"structural sweep: {(await CA.run_sweep())['run']}", flush=True)    # no-op when inputs are unchanged
+    except Exception as e:  # noqa: BLE001 — the sweep reruns after the next experimental pass
+        print(f"structural sweep skipped: {type(e).__name__}: {e}", flush=True)
 
 
 @contextlib.asynccontextmanager
@@ -2040,11 +2094,12 @@ async def _lifespan(app):
     sweeper = asyncio.create_task(_probe_sweeper())
     warming = asyncio.create_task(_warm_shapes())
     holds = asyncio.create_task(C.ADMISSION.watch())   # acknowledges admission holds even while idle (CE-21 L0)
+    expindex = asyncio.create_task(EX.worker())        # experimental structural index (CASCADE-EXPINDEX-1)
     try:
         async with mcp_app.router.lifespan_context(app), ops_app.router.lifespan_context(app):
             yield
     finally:
-        sweeper.cancel(); warming.cancel(); holds.cancel()
+        sweeper.cancel(); warming.cancel(); holds.cancel(); expindex.cancel()
 
 inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, *LS.ROUTES, *AT.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
                           Mount("/ops", app=ops_app), Mount("/", app=mcp_app)], lifespan=_lifespan)
