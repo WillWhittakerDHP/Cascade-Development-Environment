@@ -150,5 +150,14 @@ A.PRINCIPAL.reset(tok)
 recs = [json.loads(l) for f in sorted((T / "state/usage").glob("*.jsonl")) for l in f.read_text().splitlines()][before:]
 ok([(r["tool"], r["outcome"], r["participant"]) for r in recs] == [("echo", "ok", "formalizer-1"), ("echo", "error", None)],
    "the MCP entry point records each call with its outcome", recs)
+# A tool model can silently drop undeclared keys. Refuse them on the raw MCP request.
+# Supplying only an unknown field makes the fixture incapable of creating a real record.
+for op in ("research_record", "research_record_batch", "research_revise"):
+    try:
+        asyncio.run(A.mcp.call_tool(op, {"discussion": "must be in claim"}))
+    except A.C.GatewayError as e:
+        ok("unknown fields" in str(e) and "discussion" in str(e), f"{op} refuses lost material", e)
+    else:
+        ok(False, f"{op} silently discarded an unsupported field")
 print(f"\n{P} passed, {F} failed")
 sys.exit(1 if F else 0)

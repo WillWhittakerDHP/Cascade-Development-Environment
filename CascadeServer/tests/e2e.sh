@@ -307,6 +307,8 @@ research)
     curl -s -H "Host: $LH" $U/atlas/data/latest | jqok 'd["schema"] == "cascade.atlas-edition/1"'; ok $? "atlas: open, the latest edition"
     c=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $LH" "$U/_lesson/state?lesson=books-i-ii&version=x"); [ "$c" = 200 ]; ok $? "lessons: a visitor without an invitation reads ($c)"
   fi
+  m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Read-back","claim":"A.\n\n## Open\nB."}]}' | jqok 'd["result"]["items"][0]["preview"]["sections"] == ["claim","Open"]'; ok $? "preview includes all body sections"
+  m research_record_batch '{"dry_run":true,"records":[],"body":"misplaced"}' | jqok 'not d["ok"] and "unknown fields" in d["error"]'; ok $? "extra card fields refused before dispatch"
   m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Batch preview","claim":"Synthetic preview"}]}' | jqok 'd["result"]["dry_run"] and not d["result"]["committed"] and len(d["result"]["ids"]) == 1'; ok $? "batch preview through the gateway"
   m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Key preview","claim":"Synthetic preview","request_id":"e2e-key-preview"}]}' | jqok '__import__("re").fullmatch(r"[a-hjkmnp-tv-z][2-9a-hjkmnp-tv-z]{7}", d["result"]["ids"][0]) and sum(c.isdigit() for c in d["result"]["ids"][0]) >= 2'; ok $? "a new card gets a key issued by the service (CE-09)"
   m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Dated","claim":"x","date":"2026-12-09"}]}' | jqok 'd["result"]["items"][0]["outcome"] == "refused"'; ok $? "a card naming its own date is refused"

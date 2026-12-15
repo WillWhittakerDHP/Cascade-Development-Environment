@@ -7,7 +7,7 @@ non-binding index checks for Lean declarations cited by a record.
 """
 from __future__ import annotations
 
-import asyncio, json, os, re, uuid
+import asyncio, inspect, json, os, re, uuid
 
 from . import core as C
 
@@ -152,6 +152,16 @@ def lean_index_notes(lean):
         except Exception as e:  # noqa: BLE001 — a note must never fail a completed write
             notes.append({"decl": name, "in_active_build_index": None, "why": f"index unavailable ({type(e).__name__})"})
     return notes
+
+
+def check_card_fields(fn, arguments):
+    """Both transports use the published Python signature. Do not echo the supplied research text."""
+    if not isinstance(arguments, dict):
+        raise C.GatewayError("card arguments must be an object")
+    unknown = arguments.keys() - inspect.signature(fn).parameters.keys()
+    if unknown:
+        raise C.GatewayError(f"unknown fields {sorted(unknown)}. Put the full body, including all sections, "
+                             "in claim (inside each record for a batch).")
 
 
 async def create(principal, **kw):

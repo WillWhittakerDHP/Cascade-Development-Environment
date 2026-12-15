@@ -1125,6 +1125,55 @@ def now_block(rid, recs):
     return out
 
 
+def write_summary(fm, body):
+    """Small read-back of the serialized card, including the title and final newline."""
+    return {"revision": revision_of(fm, body), "body_chars": len(body),
+            "body_sha256": hashlib.sha256(body.encode()).hexdigest(),
+            "sections": [h for h, _, _ in sections_of(body)], "lean_count": len(fm.get("lean") or [])}
+
+
+def citation_key(item):
+    return tuple(item.get(k) for k in ("decl", "build", "source", "path"))
+
+
+def correct_citations(original, changes):
+    """Replace exact citations in one pass. Never match an edit against the result of another edit."""
+    if not isinstance(changes, list) or not 1 <= len(changes) <= 40:
+        raise Bad("lean_correct requires 1–40 {old, new} pairs")
+    keys = [citation_key(x) for x in original]
+    edits = {}
+    for pair in changes:
+        if not isinstance(pair, dict) or set(pair) != {"old", "new"}:
+            raise Bad("each lean_correct entry needs exactly old and new")
+        for side, item in pair.items():
+            allowed = {"decl", "build", "source", "path"}
+            if side == "new":
+                allowed.add("verify_receipt")  # attached by the gateway, never copied from the old citation
+            if (not isinstance(item, dict) or item.keys() - allowed or
+                    not all(isinstance(item.get(k), str) and item[k].strip() for k in ("decl", "build")) or
+                    any(k in item and (not isinstance(item[k], str) or not item[k].strip())
+                        for k in ("source", "path"))):
+                raise Bad(f"lean_correct {side}: give decl, build and the exact source and path when present")
+        old, new = citation_key(pair["old"]), citation_key(pair["new"])
+        if keys.count(old) != 1 or old in edits:
+            raise Bad("lean_correct: old must match exactly one current citation and appear only once")
+        if old == new:
+            raise Bad("lean_correct: unchanged citation")
+        edits[old] = pair["new"]
+    if any(citation_key(v) in edits for v in edits.values()):
+        raise Bad("lean_correct: a replacement cannot itself be a correction target")
+    # Prefer an already present good citation, including its original evidence.
+    kept = {k for k in keys if k not in edits}
+    out = []
+    for old, item in zip(keys, original):
+        if old not in edits:
+            out.append(item)
+        elif citation_key(edits[old]) not in kept:
+            out.append(edits[old])
+            kept.add(citation_key(edits[old]))
+    return out
+
+
 def revise(b):
     """PILOT: improve a current account in place. Writes a new revision (reviews of the old one stop counting; a
     conclusion is withdrawn) and records why. A substantive revision (the default) exposes what was established on
@@ -1135,6 +1184,10 @@ def revise(b):
         raise Bad("in-place revision is available only in the digestion pilot")
     who = principal(b)
     bound = bind(b, "revise")
+    unknown = b.keys() - {"principal", "owner", "commission", "participant_id", "id", "reason", "request_id",
+                          "title", "claim", "grade", "lean_add", "lean_correct", "expected_revision", "substantive"}
+    if unknown:
+        raise Bad(f"unknown fields {sorted(unknown)}. Put every body section in claim.")
     rid = b.get("id")
     reason = _text(b, "reason", 2000)
 
@@ -1144,9 +1197,18 @@ def revise(b):
         if retired(rid, recs):
             raise Bad(f"{rid} is retired; revise its current account instead: {[h for h, _ in heads(rid, recs)]}")
         before = revision_of(fm, body)
+        if b.get("expected_revision") is not None and b["expected_revision"] != before:
+            raise Conflict("expected_revision no longer matches. Read the current card before editing.")
+        corrections = b.get("lean_correct")
+        if corrections is not None:
+            if not b.get("expected_revision") or b.get("substantive", True) is not True or b.get("lean_add") is not None:
+                raise Bad("lean_correct needs expected_revision, a substantive revision and no lean_add")
+            fm["lean"] = correct_citations(fm.get("lean") or [], corrections)
         title = _text(b, "title", 300, False) or title_of(body)
         claim = b.get("claim")
-        new_body = f"# {title}\n\n{claim.strip()}\n" if isinstance(claim, str) and claim.strip() else \
+        if claim is not None and (not isinstance(claim, str) or not claim.strip()):
+            raise Bad("claim must be nonempty text. Omit it to retain the current body.")
+        new_body = f"# {title}\n\n{claim.strip()}\n" if claim is not None else \
             body.replace(f"# {title_of(body)}", f"# {title}", 1)
         g = b.get("grade")
         if g is not None:
@@ -1160,16 +1222,17 @@ def revise(b):
                 raise Bad("lean_add: a list of {decl, build or source, path?} citations")
             # A citation is the declaration at a build and source: the same name re-cited on another build or
             # source (a port, a re-pin) is a new citation. Only an exact repeat is skipped, and it is reported.
-            key = lambda x: (x.get("decl"), x.get("build"), x.get("source"), x.get("path"))
-            have = {key(x) for x in fm.get("lean") or [] if isinstance(x, dict)}
+            have = {citation_key(x) for x in fm.get("lean") or [] if isinstance(x, dict)}
             fresh, skipped = [], []
             for x in add:
-                (skipped if key(x) in have else fresh).append(x)
-                have.add(key(x))
+                key = citation_key(x)
+                (skipped if key in have else fresh).append(x)
+                have.add(key)
             fm["lean"] = list(fm.get("lean") or []) + fresh
             if not fresh:
                 add = None
-        changed = new_body != body or g is not None or add is not None or title != title_of(body)
+        whole = g is not None or add is not None or corrections is not None or title != title_of(body)
+        changed = new_body != body or whole
         sub = b.get("substantive", True)
         if not isinstance(sub, bool):
             raise Bad("substantive is true or false")
@@ -1179,9 +1242,10 @@ def revise(b):
             return {h.lower(): t[a:z].strip() for h, a, z in sections_of(t)}
         o, nw = secmap(body), secmap(new_body)
         touched = sorted(k for k in set(o) | set(nw) if o.get(k) != nw.get(k))
-        if g is not None or add is not None or title != title_of(body):
+        if whole:
             touched.append("(whole record)")          # grade, Lean or title: every dependent is concerned
         fm.setdefault("revisions", []).append({"at": now(), "kind": kind, "from_revision": before, "reason": reason,
+                                               **({"lean_correct": corrections} if corrections else {}),
                                                **({"sections": touched} if changed and "(whole record)" not in touched
                                                   else {}),
                                                "by": bound.get("participant_id") or who,
@@ -1190,6 +1254,7 @@ def revise(b):
         p.write_text(render(fm, new_body))
         res = commit([p], "revise", rid, title, reason + (f"\n\n{withdrawn}" if withdrawn else ""), who, bound=bound)
         return {"id": rid, "kind": kind, "from_revision": before, "revision": revision_of(fm, new_body), **res,
+                **({"lean_corrected": len(corrections)} if corrections else {}),
                 **({"lean_added": len(fresh), "lean_skipped": [x["decl"] for x in skipped]}
                    if b.get("lean_add") is not None else {}),
                 **({"acceptance_withdrawn": withdrawn} if withdrawn else {})}
@@ -2025,8 +2090,13 @@ def schema():
                 "Deleting a record (research_maintain delete=<why>) is for a commission's lead or archivist; Git "
                 "keeps its text and the reason.",
                 "When unsure of the kind, use note."],
-            "body": "Begin with '# Title', then the claim, question, opportunity or decision in a few sentences, "
-                    "precise enough to be wrong. Discussion optional, after. Link to sources rather than paraphrasing."}
+            "body": "Give title separately. Put the entire Markdown body in claim, including all discussion, "
+                    "examples, sections and open questions. Check stored.sections and stored.body_chars on writes.",
+            "outside_body": "context is informal attribution only (ignored within a commission). A reason is "
+                            "recorded in history. Neither contributes text to the body.",
+            "citation_correction": "research_revise with expected_revision, reason and lean_correct pairs of old "
+                                   "and new (decl, build, exact source and path when present). Omit receipts. "
+                                   "This is substantive and separate from lean_add."}
 
 
 # ----------------------------------------------------------------------------------------------- writes
@@ -2106,6 +2176,8 @@ def commit(paths_changed, op, rid, title, reason, who, push=True, bound=None):
     git("-c", f"user.name={who} via CascadeResearch", "-c", "user.email=cascade-research@users.noreply.github.com",
         "commit", "-q", "-m", msg)
     out = {"committed": True, "commit": head()}
+    if op in ("create", "revise"):
+        out["stored"] = write_summary(recs[rid]["fm"], recs[rid]["body"])
     if push and REMOTE:
         out["push"] = remote_sync()
     return out
@@ -2189,6 +2261,8 @@ def create(b):
         p = REPO / RECS / f"{rid}.md"
         p.write_text(render(fm, body))
         res = commit([p], "create", rid, title_of(body), b.get("reason"), who, bound=bound)
+        if b.get("context") or b.get("reason"):
+            res["outside_body"] = [k for k in ("context", "reason") if b.get(k)]
         return {"id": rid, "name": card_name(rid, body), "file": f"{RECS}/{rid}.md", "grade": fm.get("grade"), **res}
     return idempotent("create", b, do)
 
@@ -2320,6 +2394,9 @@ def plan_items(items, who, base=None, commit_ok=False):
             o.update(outcome="refused", reason="; ".join(xs)[:1000])
     for o in added.values():
         o["outcome"] = "written" if commit_ok else "would_write"
+        if not commit_ok:
+            r = recs[o["id"]]
+            o["preview"] = write_summary(*parse(render(r["fm"], r["body"])))
     return recs, outcomes, list(added), changed
 
 
@@ -2331,12 +2408,17 @@ def create_batch(b):
     """Register up to 50 records. Preview (dry_run, the default) writes nothing. A commit writes every item that can
     be written in one commit and reports each item's outcome; a refused item never blocks the others (#264)."""
     who = principal(b)
+    unknown = b.keys() - {"principal", "owner", "commission", "participant_id", "context", "request_id",
+                          "records", "dry_run", "expected_head"}
+    if unknown:
+        raise Bad(f"unknown batch fields {sorted(unknown)}")
     if not isinstance(b.get("dry_run", True), bool):
         raise Bad("dry_run must be a boolean")
     if b.get("dry_run", True):
         bind(b, "create")
         recs, outcomes, ids, _ = plan_items(b.get("records"), who)
         return {"dry_run": True, "committed": False, "ids": ids, "head": head(), "items": _public(outcomes),
+                **({"outside_body": ["context"]} if b.get("context") else {}),
                 "nearby_records": overlap_candidates(recs, ids)}
     key = b.get("request_id")
     if not isinstance(key, str) or not REQ_RE.fullmatch(key):
@@ -2384,9 +2466,12 @@ def create_batch(b):
                 (work / ITEMS).mkdir(parents=True, exist_ok=True)
                 for o in outcomes:
                     if o.get("outcome") == "written":
+                        p = work / recs[o["id"]]["file"]
+                        o["stored"] = write_summary(*parse(p.read_text()))
                         (work / _item_receipt_path(who, o["request_id"])).write_text(canon(
                             {"request_id": o["request_id"], "principal": who, "fingerprint": o["_fp"],
                              "id": o["id"], "batch": key}) + "\n")
+                result["items"] = _public(outcomes)
                 (work / receipt).write_text(canon({"fingerprint": signature, "ids": ids,
                                                    "items": _public(outcomes)}) + "\n")
                 git("-C", str(work), "add", "--", "research")
@@ -2415,7 +2500,10 @@ def create_batch(b):
             result["push"] = remote_sync()
         return result
 
-    return idempotent("batch", {**b, "batch_principal": who}, apply)
+    result = idempotent("batch", {**b, "batch_principal": who}, apply)
+    if b.get("context"):
+        result["outside_body"] = ["context"]
+    return result
 
 
 def _load_one(rid):
@@ -2904,7 +2992,19 @@ def _authorized(field, op, ofm, nfm):
             return o in GRADES and n in GRADES and GRADES.index(n) >= GRADES.index(o)
         if field == "lean":
             o = ofm.get("lean") or []
-            return (nfm.get("lean") or [])[:len(o)] == o
+            n = nfm.get("lean") or []
+            if n[:len(o)] == o:
+                return True
+            # Only a fresh, substantive revision with an exactly replayable correction may replace evidence.
+            prev, now_revs = ofm.get("revisions") or [], nfm.get("revisions") or []
+            if len(now_revs) != len(prev) + 1 or now_revs[:-1] != prev:
+                return False
+            entry = now_revs[-1]
+            try:
+                return (entry.get("kind") == "substantive" and bool(entry.get("reason"))
+                        and correct_citations(o, entry.get("lean_correct")) == n)
+            except (Bad, AttributeError, TypeError):
+                return False
         return False
     # The provenance migration (research memory commit 540f666, CE-13) moved each card's `historical` locator,
     # member and foundation into version_source. The operation is gone, but the commit stays in history and

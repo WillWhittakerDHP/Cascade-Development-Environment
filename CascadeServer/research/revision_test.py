@@ -6,7 +6,7 @@ baseline commit; research_validate(since=baseline) reports only the hand edits u
 from overall validity. A researcher can recover the earlier text, the reason and who revised it; a review stays with
 the revision it read; a grade can fall and cannot rise.
 """
-import importlib.util, json, os, socket, tempfile, threading
+import hashlib, importlib.util, json, os, socket, tempfile, threading
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -123,6 +123,50 @@ ok([x["verdict"] for x in revs[0]["reviews"]] == ["stands"] and revs[-1]["curren
 ok(revs[-1]["text"]["grade"] == "conjectured", "the grade fell", revs[-1])
 full = call("/get", {"id": SVC_REV})
 ok(full.get("ok"), "the ordinary read still works", full)
+
+# A body split over an unsupported field must not turn into a successful partial write.
+old = {"decl": "Example.win", "build": "b", "source": "exp:" + "a"*40, "path": "Wrong.lean"}
+good = {**old, "path": "Proof.lean", "source": "exp:" + "b"*40}
+short = {"decl": "Check.win", "build": "b"}
+qualified = {**short, "decl": "Example.Check.win"}
+data = dict(W, kind="finding", title="Proof", claim="∃ a.\n\n## Examples\nA.\n\n## Open\nB.", grade="formal",
+            lean=[old, short, good])
+start = m.head()
+ok(not call("/create", dict(data, sections="lost"))["ok"] and m.head() == start, "unknown create field refused")
+created = call("/create", dict(data, context="commission context", reason="fixture"))
+ok(created["outside_body"] == ["context", "reason"], "attribution and reason explicitly outside body")
+key, saved = created["id"], created["stored"]
+actual = call("/get", {"id": key})["record"]
+ok(saved["sections"] == ["claim", "Examples", "Open"] and saved["body_chars"] == len(actual["body"])
+   and saved["body_sha256"] == hashlib.sha256(actual["body"].encode()).hexdigest()
+   and saved["revision"] == actual["revision"], "write receipt describes the complete saved body", saved)
+call("/review", dict(V, id=key, verdict="stands", text="Read this revision."))
+fixes = [{"old": old, "new": good}, {"old": short, "new": qualified}]
+edit = dict(W, id=key, reason="repair paths and names", expected_revision=saved["revision"], lean_correct=fixes)
+start = m.head()
+for bad in ({"sections": "lost"}, {"claim": " "}, {"substantive": False}, {"lean_add": [old]},
+            {"expected_revision": None}, {"expected_revision": "stale"}, {"lean_correct": []},
+            {"lean_correct": fixes + [fixes[0]]}, {"lean_correct": [fixes[0], {"old": good, "new": old}]},
+            {"lean_correct": [fixes[0], {"old": qualified, "new": short}]},
+            {"lean_correct": [{"old": old, "new": {**good, "path": "../bad.lean"}}]}):
+    r = call("/revise", {**edit, **bad})
+    ok(not r["ok"] and m.head() == start, "invalid correction refused atomically: " + str(bad)[:45], r)
+edit["request_id"] = "correction-test"
+r = call("/revise", edit)
+ok(r.get("ok") and r["lean_corrected"] == 2 and r["stored"]["lean_count"] == 2
+   and r["stored"]["revision"] != saved["revision"] and r["stored"]["body_sha256"] == saved["body_sha256"],
+   "correct and coalesce the existing target without rewriting the body", r)
+ok(call("/revise", edit).get("replayed") and not call("/revise", dict(edit, request_id="stale-retry"))["ok"],
+   "same request replays and a new stale write fails")
+history = call("/get", {"id": key, "section": "revisions"})["revisions"]
+ok(history[0]["text"]["lean"] == data["lean"] and history[0]["reviews"] and not history[-1]["reviews"]
+   and history[-1]["text"]["lean"] == [qualified, good], "preserve original citations and reviews in history", history)
+audit = call("/validate", {"since": start})
+ok(audit["valid"] and audit["changed_by_service"] and not audit["changed_outside_rules"],
+   "the audit recognizes the precise correction", audit)
+after = call("/get", {"id": key})["record"]["frontmatter"]
+ok(not m._authorized("lean", "revise", actual["frontmatter"], {**after, "lean": [qualified]}),
+   "correction does not authorize an unrelated deletion")
 
 # the schema now says how a claim is corrected
 sch = json.dumps(call("/schema", {}) if False else m.schema())
