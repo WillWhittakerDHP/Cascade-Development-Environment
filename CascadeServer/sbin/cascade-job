@@ -16,6 +16,7 @@ systemd unit with memory, CPU, task and wall-clock limits.
   cascade-job run JOBID  WS PROFILE [ARG…] run a sandboxed job; stdin/stdout/stderr are piped through
   cascade-job cancel JOBID                 stop a running job unit
   cascade-job usage WS                     bytes used by the workspace
+  cascade-job id-census                    the uid/gid allocation around the workspace-user range (JSON; deploy logs it)
 
 Profiles (argv is fixed here; ARGs are passed to the fixed program, never interpreted by a shell):
   elab     python3 /opt/sandbox/elab.py ARG…       research elaboration / builds / snippets (JSON out)
@@ -26,7 +27,7 @@ Profiles (argv is fixed here; ARGs are passed to the fixed program, never interp
   loogle   KEY MAX                                  the staged Loogle binary (shared/loogle/current.json), Mathlib index
                                                     KEY, at most MAX hits; one query on stdin (never in argv or logs)
 """
-import hashlib, json, os, pwd, re, shutil, subprocess, sys, time
+import grp, hashlib, json, os, pwd, re, shutil, subprocess, sys, time
 from pathlib import Path
 
 ROOT = Path(os.environ.get("CASCADE_ROOT_OVERRIDE", "/srv/cascade"))
@@ -64,6 +65,73 @@ def limits(release=False):
     if release:
         d["CASCADE_JOB_MEM"] = d["CASCADE_RELEASE_JOB_MEM"]
     return d
+
+
+# Workspace users get uids and gids from their own range (#400). Each workspace has a system user, kept after
+# retirement because it still owns the retired files, and Debian's system range (SYS_UID_MIN..SYS_UID_MAX,
+# 100..999) holds fewer than 900: it ran out on 15 Dec 2026 (useradd exit 4). 20000..59999 lies inside the
+# login range (UID_MIN..UID_MAX, 1000..60000) far above where login users are numbered from, below Debian's
+# reserved 60000..65535 (systemd: homed 60001+, dynamic users 61184+, nobody 65534) and below the subordinate-id
+# ranges that useradd hands out from 100000. Existing users keep their ids. Allocation is refused if a subordinate-id
+# range ever overlaps it (ids_in_range_conflicts); other accounts inside it only narrow it (useradd never reuses an id).
+WS_ID_MIN, WS_ID_MAX = 20000, 59999
+WS_USER_PREFIXES = ("cascade-w-", "cascade-h-")
+SUBID_FILES = (Path("/etc/subuid"), Path("/etc/subgid"))
+
+
+def subid_ranges(path):
+    out = []
+    try:
+        lines = path.read_text().splitlines()
+    except OSError:
+        return out
+    for ln in lines:
+        f = ln.strip().split(":")
+        if len(f) == 3 and f[1].isdigit() and f[2].isdigit():
+            out.append((f[0], int(f[1]), int(f[1]) + int(f[2]) - 1))
+    return out
+
+
+def others_in_range():
+    """Accounts and groups in WS_ID_MIN..WS_ID_MAX that are not workspace users. Harmless: useradd never reuses an
+    id, so they only narrow the range. Reported by id-census."""
+    inr = lambda n: WS_ID_MIN <= n <= WS_ID_MAX
+    return ([f"uid {p.pw_uid} {p.pw_name}" for p in pwd.getpwall()
+             if inr(p.pw_uid) and not p.pw_name.startswith(WS_USER_PREFIXES)]
+            + [f"gid {g.gr_gid} {g.gr_name}" for g in grp.getgrall()
+               if inr(g.gr_gid) and not g.gr_name.startswith(WS_USER_PREFIXES)])
+
+
+def ids_in_range_conflicts():
+    """Subordinate-id ranges overlapping WS_ID_MIN..WS_ID_MAX. These refuse allocation: a container user namespace
+    could then map an id onto a workspace user's files."""
+    return [f"{f.name} {n}:{lo}-{hi}" for f in SUBID_FILES for n, lo, hi in subid_ranges(f)
+            if lo <= WS_ID_MAX and hi >= WS_ID_MIN]
+
+
+def id_census():
+    users = pwd.getpwall()
+    ws = [p for p in users if p.pw_name.startswith(WS_USER_PREFIXES)]
+    defs = {}
+    try:
+        for ln in Path("/etc/login.defs").read_text().splitlines():
+            f = ln.split()
+            if len(f) >= 2 and f[0] in ("UID_MIN", "UID_MAX", "SYS_UID_MIN", "SYS_UID_MAX",
+                                         "GID_MIN", "GID_MAX", "SYS_GID_MIN", "SYS_GID_MAX"):
+                defs[f[0]] = f[1]
+    except OSError:
+        pass
+    sys_lo, sys_hi = int(defs.get("SYS_UID_MIN", 100)), int(defs.get("SYS_UID_MAX", 999))
+    print(json.dumps({
+        "ok": True, "login_defs": defs, "workspace_range": [WS_ID_MIN, WS_ID_MAX],
+        "users": len(users), "groups": len(grp.getgrall()),
+        "system_uids_used": sum(sys_lo <= p.pw_uid <= sys_hi for p in users),
+        "system_range_size": sys_hi - sys_lo + 1,
+        "workspace_users": len(ws), "workspace_users_in_new_range": sum(WS_ID_MIN <= p.pw_uid <= WS_ID_MAX for p in ws),
+        "login_users": sorted(p.pw_name for p in users if 1000 <= p.pw_uid < WS_ID_MIN),
+        "highest_uid_below_65534": max((p.pw_uid for p in users if p.pw_uid < 65534), default=None),
+        "subordinate_ranges": {f.name: [f"{n}:{lo}-{hi}" for n, lo, hi in subid_ranges(f)] for f in SUBID_FILES},
+        "other_accounts_in_range": others_in_range(), "conflicts": ids_in_range_conflicts()}))
 
 
 def ws_user(ws):
@@ -162,8 +230,13 @@ def make_tree(ws):
     try:
         pwd.getpwnam(u)
     except KeyError:
-        sh("useradd", "--system", "--no-create-home", "--home-dir", "/home/lab", "--shell", "/usr/sbin/nologin",
-           "--user-group", "--groups", "cascade-run", u)
+        bad = ids_in_range_conflicts()
+        if bad:
+            die("workspace uid/gid range %d..%d is not free (%s); see cascade-job id-census"
+                % (WS_ID_MIN, WS_ID_MAX, "; ".join(bad[:5])))
+        rng = (f"SYS_UID_MIN={WS_ID_MIN}", f"SYS_UID_MAX={WS_ID_MAX}", f"SYS_GID_MIN={WS_ID_MIN}", f"SYS_GID_MAX={WS_ID_MAX}")
+        sh("useradd", "--system", *[x for kv in rng for x in ("-K", kv)], "--no-create-home", "--home-dir", "/home/lab",
+           "--shell", "/usr/sbin/nologin", "--user-group", "--groups", "cascade-run", u)
     pw = pwd.getpwnam(u)
     base = WS_ROOT / ws
     # Workspace tree: owned by the workspace user (0770, no group/other access). The gateway gets access by ACL
@@ -437,6 +510,7 @@ def main(a):
     if c == "run" and len(a) >= 4: return run(a[1], a[2], a[3], a[4:])
     if c == "cancel" and len(a) == 2: return cancel(a[1])
     if c == "usage" and len(a) == 2: return usage(a[1])
+    if c == "id-census" and len(a) == 1: return id_census()
     die("bad command")
 
 
