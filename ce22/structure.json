@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "commission": "CE-22",
+    "release": "1.0.1",
+    "build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+    "workspace": "ce22-495ff7",
+    "lean_file": "ce22/Common.lean",
+    "lean_check": {"ok": true, "check_id": "9553fe77521346b7b48ed760108c4d86", "declarations": 14, "sorryAx": false, "axioms": ["propext", "Quot.sound", "Classical.choice"]},
+    "evidence_status": "provisional: no case-bank draws, no independent review",
+    "schema": "see account.md section 0"
+  },
+  "construction": {
+    "name": "fibre product at a cut",
+    "lean": "CE22.FibreProduct",
+    "definition": "For S : Cascade.Assembly.PreSurgery Γ X Y I and side sets Γ₁ ⊆ X, Γ₂ ⊆ Y: (S.ins, S.out) '' Γ = Cascade.Assembly.join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y)",
+    "forms": {
+      "projection": {"side_sets": "S.ins '' Γ, S.out '' Γ", "equivalent_to": "Cascade.Assembly.Amalg S", "lean": "CE22.fibreProduct_proj_iff"},
+      "independent": {"side_sets": "defined without reference to Γ", "equivalent_to": "Amalg S ∧ inside identification ∧ outside identification", "lean": "Research.B002.image_eq_join_iff (experimental, exp:50ea1fbdff63b481d6ee9b5b07a3672ebd89fe24)"}
+    }
+  },
+  "nodes": [
+    {"id": "cut_image", "kind": "release_decl", "name": "Cascade.TreeFamily.Tree.cut_image", "where": "Cascade.Assembly.JoinTree", "statement": "image of tree family at root cut F|G = join of ⟨vals,F⟩.Fits and ⟨vals,G⟩.Fits over equal root value", "warrant": "formal-release"},
+    {"id": "fibre_product", "kind": "release_decl", "name": "Form.Pres.Open.Cut.fibre_product", "where": "Form.OpenGlue", "statement": "image of disciplined completions = join of C.ins '' fam and C.out '' fam over equal face", "warrant": "formal-release"},
+    {"id": "join", "kind": "release_decl", "name": "Cascade.Assembly.join", "where": "Cascade.Assembly", "statement": "{p | p.1 ∈ Γ₁ ∧ p.2 ∈ Γ₂ ∧ K p.1 p.2}", "warrant": "formal-release"},
+    {"id": "PreSurgery", "kind": "release_decl", "name": "Cascade.Assembly.PreSurgery", "where": "Cascade.Assembly", "statement": "ins, out, ι, κ, compat", "warrant": "formal-release"},
+    {"id": "Amalg", "kind": "release_decl", "name": "Cascade.Assembly.Amalg", "where": "Cascade.Assembly", "statement": "matching realized halves recombine", "warrant": "formal-release"},
+    {"id": "irect_iff", "kind": "release_decl", "name": "Cascade.Assembly.irect_iff", "where": "Cascade.Assembly", "statement": "IRect ι κ Γ ↔ Γ = join of projections", "warrant": "formal-release"},
+    {"id": "Tree.cut", "kind": "release_decl", "name": "Cascade.TreeFamily.Tree.cut", "where": "Cascade.Assembly.JoinTree", "statement": "PreSurgery splitting child labels at n; ι = κ = Prod.fst (root value)", "warrant": "formal-release"},
+    {"id": "Cut.pre", "kind": "release_decl", "name": "Form.Pres.Open.Cut.pre", "where": "Form.OpenGlue", "statement": "PreSurgery (C.fam nm) Part Part (Set (ℕ×ℕ)); ι = κ = C.face", "warrant": "formal-release"},
+    {"id": "Tree.amalg_cut", "kind": "release_decl", "name": "Cascade.TreeFamily.Tree.amalg_cut", "where": "Cascade.Assembly.JoinTree", "statement": "Amalg (Tree.cut ⟨vals, F.append G⟩ F.len)", "warrant": "formal-release"},
+    {"id": "Cut.amalg", "kind": "release_decl", "name": "Form.Pres.Open.Cut.amalg", "where": "Form.OpenGlue", "statement": "Amalg (C.pre nm)", "warrant": "formal-release"},
+    {"id": "recomb_completes", "kind": "release_decl", "name": "Form.Pres.Open.Cut.recomb_completes", "where": "Form.OpenGlue", "statement": "recombining parts with equal faces gives a completion (sealed cut)", "warrant": "formal-release"},
+    {"id": "fits_append", "kind": "release_decl", "name": "Cascade.TreeFamily.Forest.fits_append", "where": "Cascade.TreeFamily", "statement": "given the root value, child blocks fit independently", "warrant": "formal-release"},
+    {"id": "field_local", "kind": "release_decl", "name": "Form.Pres.Open.Cut.field_local", "where": "Form.OpenGlue", "statement": "inside fields are local through the face (from Cut.amalg via field_of_amalg)", "warrant": "formal-release"},
+    {"id": "field_inside_route", "kind": "release_decl", "name": "Form.Pres.Open.Cut.field_inside_route", "where": "Form.OpenGlue.Excursion", "statement": "inside routes local through (face, excursion summary)", "warrant": "formal-release"},
+    {"id": "image_eq_join_iff", "kind": "experimental_decl", "name": "Research.B002.image_eq_join_iff", "where": "Research/B002/CutAbstract.lean @ exp:50ea1fbdff63b481d6ee9b5b07a3672ebd89fe24", "statement": "fibre product over Γ₁,Γ₂ ↔ Amalg ∧ two identifications; independent", "warrant": "formal-experimental"},
+    {"id": "node_cut_image", "kind": "experimental_decl", "name": "Research.B002.Reroot.node_cut_image", "where": "Research/B002/Reroot.lean @ exp:59291e64f9ee2f5e7f5c0d1abe3dc045e6cc44cc", "statement": "fibre product at a non-root node on T's own family", "warrant": "formal-experimental"},
+    {"id": "CE22.FibreProduct", "kind": "workspace_decl", "name": "CE22.FibreProduct", "where": "ce22/Common.lean", "statement": "img S = join Γ₁ Γ₂ (ι = κ)", "warrant": "formal-workspace"},
+    {"id": "CE22.amalg_of_fibreProduct", "kind": "workspace_decl", "name": "CE22.amalg_of_fibreProduct", "where": "ce22/Common.lean", "statement": "FibreProduct S Γ₁ Γ₂ → Amalg S", "warrant": "formal-workspace"},
+    {"id": "CE22.ins_image_of_fibreProduct", "kind": "workspace_decl", "name": "CE22.ins_image_of_fibreProduct", "where": "ce22/Common.lean", "statement": "FibreProduct S Γ₁ Γ₂ → ins '' Γ = {x ∈ Γ₁ | ∃ y ∈ Γ₂, ι x = κ y}", "warrant": "formal-workspace"},
+    {"id": "CE22.fibreProduct_proj_iff", "kind": "workspace_decl", "name": "CE22.fibreProduct_proj_iff", "where": "ce22/Common.lean", "statement": "FibreProduct S (ins '' Γ) (out '' Γ) ↔ Amalg S", "warrant": "formal-workspace"},
+    {"id": "CE22.fibreProduct_proj_of", "kind": "workspace_decl", "name": "CE22.fibreProduct_proj_of", "where": "ce22/Common.lean", "statement": "any fibre product → projection-form fibre product", "warrant": "formal-workspace"},
+    {"id": "CE22.tree_fibreProduct", "kind": "workspace_decl", "name": "CE22.tree_fibreProduct", "where": "ce22/Common.lean", "statement": "Tree.cut_image as FibreProduct over side-tree families", "warrant": "formal-workspace"},
+    {"id": "CE22.tree_amalg", "kind": "workspace_decl", "name": "CE22.tree_amalg", "where": "ce22/Common.lean", "statement": "statement of Tree.amalg_cut, from cut_image", "warrant": "formal-workspace"},
+    {"id": "CE22.tree_fibreProduct_proj", "kind": "workspace_decl", "name": "CE22.tree_fibreProduct_proj", "where": "ce22/Common.lean", "statement": "tree cut in the projection form of Cut.fibre_product", "warrant": "formal-workspace"},
+    {"id": "CE22.tree_ins_ident", "kind": "workspace_decl", "name": "CE22.tree_ins_ident", "where": "ce22/Common.lean", "statement": "realized inside halves = ⟨vals,F⟩-feasible halves whose root value some ⟨vals,G⟩-assignment shares", "warrant": "formal-workspace"},
+    {"id": "CE22.form_fibreProduct", "kind": "workspace_decl", "name": "CE22.form_fibreProduct", "where": "ce22/Common.lean", "statement": "Cut.fibre_product as FibreProduct over projections", "warrant": "formal-workspace"},
+    {"id": "CE22.form_fibreProduct_of_amalg", "kind": "workspace_decl", "name": "CE22.form_fibreProduct_of_amalg", "where": "ce22/Common.lean", "statement": "Cut.fibre_product's statement from Cut.amalg alone", "warrant": "formal-workspace"},
+    {"id": "CE22.form_amalg_of_fibreProduct", "kind": "workspace_decl", "name": "CE22.form_amalg_of_fibreProduct", "where": "ce22/Common.lean", "statement": "Cut.amalg's statement from Cut.fibre_product", "warrant": "formal-workspace"},
+    {"id": "wc6w95nz", "kind": "memory_card", "name": "The fibre product at a cut of a tree family", "where": "research memory", "statement": "finding/argued; cites cut_image, amalg_cut, Cut.amalg; §7 calls the sealed-cut Amalg a parallel derivation with no Lean relating them", "warrant": "card"},
+    {"id": "eatw8ek2", "kind": "memory_card", "name": "Gluing presentations along an interface", "where": "research memory", "statement": "finding/formal; §3 cites Cut.fibre_product as 'the family is the fibre product of its parts over face values'", "warrant": "card"},
+    {"id": "h2m89gmt", "kind": "memory_card", "name": "Image of a cut is the join of two side sets iff Amalg and both identifications", "where": "research memory", "statement": "finding/formal (experimental); the abstract fact separating the two strengths", "warrant": "card"},
+    {"id": "kgmk83rg", "kind": "memory_card", "name": "A family of pairs is the compatible join of its projections iff it recombines", "where": "research memory", "statement": "finding/formal; irect_iff (projection form)", "warrant": "card"}
+  ],
+  "edges": [
+    {"from": "cut_image", "to": "CE22.FibreProduct", "relation": "instance_of", "warrant": "formal-workspace", "note": "CE22.tree_fibreProduct := Tree.cut_image (definitional)"},
+    {"from": "fibre_product", "to": "CE22.FibreProduct", "relation": "instance_of", "warrant": "formal-workspace", "note": "CE22.form_fibreProduct := Cut.fibre_product (definitional); projection form"},
+    {"from": "fibre_product", "to": "Cut.amalg", "relation": "equivalent", "warrant": "formal-workspace", "note": "form_fibreProduct_of_amalg and form_amalg_of_fibreProduct"},
+    {"from": "fibre_product", "to": "Cut.amalg", "relation": "proved_from", "warrant": "formal-release", "note": "release proof uses C.amalg, C.face_compat"},
+    {"from": "Cut.amalg", "to": "recomb_completes", "relation": "proved_from", "warrant": "formal-release", "note": ""},
+    {"from": "field_local", "to": "Cut.amalg", "relation": "proved_from", "warrant": "formal-release", "note": "via Cascade.Assembly.field_of_amalg"},
+    {"from": "cut_image", "to": "fits_append", "relation": "proved_from", "warrant": "formal-release", "note": "with fits_append_split, len_of_fits, splitAt_append"},
+    {"from": "Tree.amalg_cut", "to": "fits_append", "relation": "proved_from", "warrant": "formal-release", "note": "not from cut_image"},
+    {"from": "cut_image", "to": "Tree.amalg_cut", "relation": "implies", "warrant": "formal-workspace", "note": "CE22.tree_amalg has exactly Tree.amalg_cut's statement"},
+    {"from": "cut_image", "to": "CE22.tree_ins_ident", "relation": "implies", "warrant": "formal-workspace", "note": ""},
+    {"from": "cut_image", "to": "CE22.tree_fibreProduct_proj", "relation": "implies", "warrant": "formal-workspace", "note": "tree result implies the presentation-shaped statement for trees"},
+    {"from": "CE22.fibreProduct_proj_iff", "to": "irect_iff", "relation": "equivalent", "warrant": "argued", "note": "same content read through Amalg (cf. B002 amalg_iff_irect_image)"},
+    {"from": "CE22.FibreProduct", "to": "image_eq_join_iff", "relation": "card_relation", "warrant": "formal-experimental", "note": "full characterization; not in release"},
+    {"from": "node_cut_image", "to": "CE22.FibreProduct", "relation": "instance_of", "warrant": "argued", "note": "experimental; non-root tree cut, outside half in rerooted coordinates"},
+    {"from": "wc6w95nz", "to": "cut_image", "relation": "cites", "warrant": "card", "note": ""},
+    {"from": "wc6w95nz", "to": "Cut.amalg", "relation": "cites", "warrant": "card", "note": "§7"},
+    {"from": "eatw8ek2", "to": "fibre_product", "relation": "cites", "warrant": "card", "note": "§3"},
+    {"from": "wc6w95nz", "to": "eatw8ek2", "relation": "card_relation", "warrant": "card", "note": "relates: '§6: the parallel derivation of Amalg for sealed cuts'"},
+    {"from": "wc6w95nz", "to": "h2m89gmt", "relation": "card_relation", "warrant": "card", "note": "depends_on"},
+    {"from": "h2m89gmt", "to": "kgmk83rg", "relation": "card_relation", "warrant": "card", "note": "refines"}
+  ],
+  "supplies": {
+    "tree_root_cut": {
+      "family": "{s | ⟨vals, F.append G⟩.Fits s}",
+      "presurgery": "Tree.cut ⟨vals, F.append G⟩ F.len",
+      "interface": {"type": "α", "iota_kappa": "Prod.fst (root value)"},
+      "side_sets": {"form": "independent", "inside": "{x | ⟨vals,F⟩.Fits x}", "outside": "{y | ⟨vals,G⟩.Fits y}"},
+      "hypotheses": [],
+      "proof_source": "Forest.fits_append (conditional independence of child blocks given root value)",
+      "strength": "Amalg + both identifications",
+      "leaves_out": ["non-root nodes (experimental only)", "arbitrary edges", "non-contiguous child divisions", "two-node cuts (ef2dv683)", "no release users"]
+    },
+    "sealed_presentation_cut": {
+      "family": "C.fam nm = {G | R.Completes G ∧ C.Disc nm G}",
+      "presurgery": "C.pre nm",
+      "interface": {"type": "Set (ℕ × ℕ)", "iota_kappa": "C.face (interface leaves with owners)"},
+      "side_sets": {"form": "projection", "inside": "C.ins '' C.fam nm", "outside": "C.out '' C.fam nm"},
+      "hypotheses": ["sealed licensing", "faces at bottom, containment-compatible sides", "naming discipline nm"],
+      "proof_source": "Cut.amalg ← recomb_completes (gluing theorem)",
+      "strength": "exactly Amalg",
+      "leaves_out": ["independently defined side families and the identifications", "non-inside questions (inside routes need excursion summary)", "unsealed cuts, straddling splits", "no release users"]
+    }
+  },
+  "missing": [
+    {"id": "M1", "audience": "formalizer", "what": "the construction in a shared module", "lean_statement": "def FibreProduct (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y) : Prop := (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y); plus amalg_of_fibreProduct, ins/out identifications, fibreProduct_proj_iff, image_eq_join_iff; restate Tree.cut_image and Cut.fibre_product through it", "status": "proved in ce22/Common.lean and B002 (experimental); needs promotion only"},
+    {"id": "M2", "audience": "formalizer", "what": "presentation analogue of the independent-side-set form", "lean_statement": "def Cut.InsAdm (C : Cut R) (nm) : Set Part; def Cut.OutAdm (C : Cut R) (nm) : Set Part (defined from R, C without Completes of whole R); theorem Cut.fibre_product_adm : CE22.FibreProduct (C.pre nm) (C.InsAdm nm) (C.OutAdm nm)  — equivalently, given Cut.amalg, C.ins '' C.fam nm = {x ∈ InsAdm | ∃ y ∈ OutAdm, C.face x = C.face y} and the mirror", "status": "open; possible outcome is a separation if global checks do not localize"},
+    {"id": "M3", "audience": "formalizer", "what": "outside identification as its own lemma", "lean_statement": "FibreProduct S Γ₁ Γ₂ → S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y}", "status": "mirror of ins_image_of_fibreProduct; not written"},
+    {"id": "M4", "audience": "formalizer", "what": "tree-side gaps from wc6w95nz §8", "lean_statement": "T-oriented pruned tree; edge-join at an arbitrary edge; join-tree edge as FibreProduct over separator tuple", "status": "open"},
+    {"id": "A1", "audience": "archivist", "what": "eatw8ek2 §3 should say Cut.fibre_product is the projection form, equivalent to Cut.amalg", "status": "recommended"},
+    {"id": "A2", "audience": "archivist", "what": "wc6w95nz §7 'No Lean relates it' to be sharpened: related as instances of one construction; tree form implies projection form; families themselves unrelated", "status": "recommended"},
+    {"id": "A3", "audience": "archivist", "what": "route wc6w95nz–eatw8ek2 relation through h2m89gmt; card for the construction naming both instances", "status": "recommended"}
+  ],
+  "open": [
+    "Do sealed presentation cuts admit locally defined side families satisfying the identifications (M2)?",
+    "Is there any embedding between tree families and presentation families beyond sharing the abstract construction?",
+    "Does the face-plus-excursion interface for inside routes admit its own fibre-product statement (an enriched PreSurgery whose ι records the excursion summary)?"
+  ]
+}
