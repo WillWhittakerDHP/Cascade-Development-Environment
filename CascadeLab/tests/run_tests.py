@@ -2058,6 +2058,34 @@ class ToyBoxAndTrials(unittest.TestCase):
         stopped = json.loads(next((d / "runs").glob("*search-forward@1__interrupted.json")).read_text())
         self.assertEqual(stopped["checkpoints"][0]["got"]["kind"], "stopped")
 
+    def test_review_guards(self):
+        """Code review of 1.18.0: overrides are not current verdicts; certificates must cover the reference's
+        domain; a check that raises is an error; inconsistent evidence determines nothing; names are not paths."""
+        d = self._copy("relation-from-counts")
+        self.trial.run(str(d), alt="search-forward@1", workload="balanced")
+        self.trial.run(str(d), alt="search-forward@1", workload="balanced", limits={"budget": 1})
+        st = {(x["alternative"], x["workload"]): x for x in self.trial.status(str(d))["status"]}
+        self.assertEqual(st[("search-forward@1", "balanced")]["verdict"], "pass")   # the budget-1 run is a variant
+        bad = {"kind": "obstruction", "certificate": {"exhaustive": True, "searched": 0, "domain": 0}}
+        ref = {"kind": "obstruction", "certificate": {"exhaustive": True, "searched": 16, "domain": 16}}
+        self.assertEqual(self.out.judge({"by": "check"}, bad, ref)["verdict"], "not_comparable")
+        small = {"kind": "obstruction", "certificate": {"exhaustive": True, "searched": 4, "domain": 4}}
+        self.assertEqual(self.out.judge({"by": "check"}, small, ref)["verdict"], "not_comparable")
+        boom = lambda i, w: w[0][0]
+        self.assertEqual(self.out.judge({"by": "check"}, {"kind": "witness", "value": [1]}, None, boom)["verdict"],
+                         "error")
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "s.json").write_text(json.dumps({"schema": "CASCADELAB-TOY-DETERMINE-1", "sorts": [[0, 1], [0, 1]],
+                                                "observed": [[5, 5]], "evidence": {"rows": True},
+                                                "targets": {"t": {"counts_by": 0}}}))
+        r = self.toy.determine(tmp / "s.json")
+        self.assertEqual((r["exit"], r["targets"]["t"]["kind"]), (1, "error"))
+        for bad_name in ("../x", "a/b", ".hidden"):
+            with self.assertRaises(self.trial.TrialError):
+                self.trial.new(bad_name, where=tmp)
+            with self.assertRaises(self.toy.ToyError):
+                self.toy.keep([tmp / "s.json"], bad_name, where=tmp)
+
     def test_keep_refuses_protected_and_keeps_readings_apart(self):
         tmp = Path(tempfile.mkdtemp())
         bad = tmp / "packet.json"

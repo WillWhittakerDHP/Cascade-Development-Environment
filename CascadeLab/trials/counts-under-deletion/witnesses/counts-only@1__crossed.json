@@ -2,7 +2,7 @@
  "schema": "CASCADELAB-TRIAL-WITNESS-1",
  "capability": "counts-under-deletion",
  "alternative": "counts-only@1",
- "from_run": "CascadeLab/trials/counts-under-deletion/runs/20261215T202247541001Z__counts-only@1__crossed.json",
+ "from_run": "CascadeLab/trials/counts-under-deletion/runs/20261215T204909623733Z__counts-only@1__crossed.json",
  "demand": "counts-after-deletions",
  "disputed_promise": {
   "statement": "After loading a finite family G of pairs (x, y) and applying any sequence of deletion requests, answer the current counts by x: for each x with at least one pair, the number of pairs in G with that x.",

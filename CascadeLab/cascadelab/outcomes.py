@@ -55,9 +55,16 @@ def valid(o):
     return None
 
 
-def certified(o):
+def _count(v):
+    return isinstance(v, int) and not isinstance(v, bool) and v > 0
+
+
+def certified(o, reference=None):
+    """Exhaustive over a non-empty declared domain; when the reference states its domain, the same domain."""
     c = o.get("certificate") or {}
-    return bool(c.get("exhaustive")) and isinstance(c.get("searched"), int) and c.get("searched") == c.get("domain")
+    ok = c.get("exhaustive") is True and _count(c.get("domain")) and c.get("searched") == c.get("domain")
+    rd = ((reference or {}).get("certificate") or {}).get("domain")
+    return ok and (rd is None or rd == c.get("domain"))
 
 
 def judge(success, got, reference=None, check=None, check_input=None):
@@ -71,9 +78,9 @@ def judge(success, got, reference=None, check=None, check_input=None):
     if k == "stopped":
         return {"verdict": "inconclusive", "why": f"the method stopped ({got.get('reason', 'unstated')}) before "
                                                    "deciding; this is not an obstruction and not a failure"}
-    if k == "obstruction" and not certified(got):
+    if k == "obstruction" and not certified(got, reference):
         return {"verdict": "not_comparable", "why": "an obstruction without a certificate of exhaustive search "
-                                                     "over the whole declared domain"}
+                                                     "over the whole declared (and the reference's) domain"}
     if by == "check":
         if k != "witness":
             rk = (reference or {}).get("kind")
@@ -84,7 +91,10 @@ def judge(success, got, reference=None, check=None, check_input=None):
             return {"verdict": "not_comparable", "why": f"the demand asks for a witness; got {k}"}
         if check is None:
             return {"verdict": "error", "why": "success by check, but no check was supplied"}
-        r = check(check_input, got["value"])
+        try:
+            r = check(check_input, got["value"])
+        except Exception as e:              # the check could not judge this witness: an error, not a verdict
+            return {"verdict": "error", "why": f"the check raised {type(e).__name__}: {e}"}
         ok, why = (r.get("ok"), r.get("why")) if isinstance(r, dict) else (bool(r), None)
         return {"verdict": "pass" if ok else "fail", "why": why or ("the check accepts this witness" if ok
                                                                      else "the check rejects this witness")}

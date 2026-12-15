@@ -77,7 +77,21 @@ class TrialError(ValueError):
 # ------------------------------------------------------------------------------------------------ finding
 
 def repo_root():
-    return Path(os.environ.get("CASCADELAB_REPO") or Path.cwd())
+    """$CASCADELAB_REPO, else the nearest directory at or above the working directory that holds CascadeLab/
+    (the repository root, where the `lab` tool runs), else the working directory."""
+    if os.environ.get("CASCADELAB_REPO"):
+        return Path(os.environ["CASCADELAB_REPO"])
+    here = Path.cwd().resolve()
+    for p in (here, *here.parents):
+        if (p / "CascadeLab" / "cascadelab").is_dir():
+            return p
+    return here
+
+
+def safe_name(name):
+    if not name or "/" in name or "\\" in name or name.startswith(".") or name in ("..",):
+        raise TrialError(f"{name!r}: a name, not a path")
+    return name
 
 
 def roots():
@@ -238,23 +252,34 @@ def demand_chain(t, name):
     return out
 
 
-def keys_for(d, t, a, v, vd, wfile, fixture):
-    demand = t["demands"][vd["demand"]]
-    k = {"demand": digest(demand_chain(t, vd["demand"])), "alternative": sha(d / vd["file"]), "reference": sha(d / t["reference"]["file"]),
-         "workload": sha(d / wfile), "driver": sha(DRIVER)}
+JUDGING = [Path(__file__).resolve().parent / f for f in ("outcomes.py", "trial.py", "trial_driver.py",
+                                                         "sql/core.py")]
+
+
+def keys_for(d, t, a, v, vd, wfile, fixture, limits=None, timeout=60):
+    """Everything a verdict depends on.  `support` covers every .py at the trial's top level (the reference, the
+    check and what they load); `judging` covers the Lab code that runs and judges (runner, driver, outcomes, the
+    SQL authorizer); `limits` and `timeout` are the effective ones."""
+    w, _ = load_workload(d, wfile)
+    eff = dict(w.get("limits") or {}, **(limits or {}))
+    k = {"demand": digest(demand_chain(t, vd["demand"])), "alternative": sha(d / vd["file"]),
+         "reference": sha(d / t["reference"]["file"]), "workload": sha(d / wfile),
+         "support": digest({p.name: sha(p) for p in sorted(d.glob("*.py"))}),
+         "judging": digest([sha(p) for p in JUDGING]),
+         "limits": digest(eff), "timeout": timeout}
     if fixture:
         k["fixture"] = fixture["sha256"]
-    if demand.get("check"):
-        k["check"] = sha(d / demand["check"].split(":")[0])
     return k
 
 
 def run_one(d, t, a, v, vd, wfile, timeout=60, limits=None, save_run=True):
     demand = t["demands"][vd["demand"]]
     w, fixture = load_workload(d, wfile)
+    if limits is not None and not isinstance(limits, dict):
+        raise TrialError("limits must be a JSON object")
+    keys = keys_for(d, t, a, v, vd, wfile, fixture, limits, timeout)
     if limits:
         w = dict(w, limits=dict(w.get("limits") or {}, **limits))
-    keys = keys_for(d, t, a, v, vd, wfile, fixture)
     ref_cps, lawful, why_not = reference_run(d, t, demand, w)
     rec = {"schema": RUN_SCHEMA, "capability": t["capability"], "alternative": a, "version": v,
            "demand": vd["demand"], "demand_text": demand_chain(t, vd["demand"]), "workload": wfile,
@@ -274,12 +299,15 @@ def run_one(d, t, a, v, vd, wfile, timeout=60, limits=None, save_run=True):
         p = subprocess.run([sys.executable, "-I", "-B", str(DRIVER), str((d / vd["file"]).resolve())],
                            input=json.dumps(req), capture_output=True, text=True, timeout=timeout)
         reply = json.loads(p.stdout) if p.stdout.strip() else {"checkpoints": [], "error": p.stderr[-2000:]}
+        if not isinstance(reply, dict) or not isinstance(reply.get("checkpoints", []), list):
+            reply = {"checkpoints": [], "error": "the driver's reply is not an object with a checkpoints list"}
     except subprocess.TimeoutExpired:
         reply = {"checkpoints": [], "timeout": True}
     except ValueError:
         reply = {"checkpoints": [], "error": "unreadable reply: " + p.stdout[-500:]}
     wall = time.monotonic() - t0
-    got = list(reply.get("checkpoints") or [])
+    got = [g if isinstance(g, dict) else {"kind": "error", "why": f"not an outcome object: {g!r}"[:300]}
+           for g in reply.get("checkpoints") or []]
     for i in range(len(got), len(ref_cps)):        # checkpoints the alternative never reached
         got.append({"kind": "stopped", "reason": "timeout", "after_s": round(wall, 3)} if reply.get("timeout")
                    else {"kind": "error", "why": reply.get("error") or "no outcome"})
@@ -382,7 +410,7 @@ def status(cap):
         retired = ad.get("status") == "retired" or vd.get("status") == "retired"
         for wf in workloads_of(t):
             w, fixture = load_workload(d, wf)
-            cur = keys_for(d, t, a, v, vd, wf, fixture)
+            cur = keys_for(d, t, a, v, vd, wf, fixture)          # the workload's own limits, default timeout
             mine = [r for _, r in runs if r.get("alternative") == a and r.get("version") == v
                     and r.get("workload") == wf]
             match = [r for r in mine if r.get("keys") == cur]
@@ -506,9 +534,12 @@ def replay(run_path):
     t = json.loads((d / "TRIAL.json").read_text())
     vd = t["alternatives"][r["alternative"]]["versions"][r["version"]]
     w, fixture = load_workload(d, r["workload"])
-    cur = keys_for(d, t, r["alternative"], r["version"], vd, r["workload"], fixture)
+    w0, _ = load_workload(d, r["workload"])
+    over = {k: v for k, v in (r.get("limits") or {}).items() if (w0.get("limits") or {}).get(k) != v}
+    cur = keys_for(d, t, r["alternative"], r["version"], vd, r["workload"], fixture, over or None,
+                   r.get("timeout_s", 60))
     changed = sorted(k for k in set(cur) | set(r["keys"]) if cur.get(k) != r["keys"].get(k))
-    if set(changed) - {"driver"}:
+    if set(changed) - {"judging"}:
         return {"replayed": False, "why": f"recorded inputs changed since the run: {changed}; the old run stands "
                                          "as evidence about the old files. To rerun it, check out its commit "
                                          "(`git_head`) in a workspace (workspace_create base=<commit>) and replay "
@@ -516,7 +547,7 @@ def replay(run_path):
                 "changed": changed, "git_head": r.get("git_head"),
                 "demand_then": r.get("demand_text"), "demand_now": demand_chain(t, vd["demand"])}, 1
     again = run_one(d, t, r["alternative"], r["version"], vd, r["workload"], r.get("timeout_s", 60),
-                    r.get("limits") or None, save_run=False)
+                    over or None, save_run=False)
     same = [outcomes.canon(c["got"]) for c in again.get("checkpoints", [])] == \
            [outcomes.canon(c["got"]) for c in r.get("checkpoints", [])]
     env_now = again.get("environment") or {}
@@ -542,8 +573,10 @@ def witness(run_path, minimize=True, out=None, timeout=30):
     t = json.loads((d / "TRIAL.json").read_text())
     vd = t["alternatives"][r["alternative"]]["versions"][r["version"]]
     w, _ = load_workload(d, r["workload"])
-    init = list(w["initial"])
+    init = w["initial"]
     ops = list(r["first_divergence"]["ops_prefix"])
+    want_verdict = next((c["verdict"] for c in r["checkpoints"] if c["at"] == r["first_divergence"]["checkpoint"]),
+                        "fail")
     tmp = d / "witnesses" / ".probe.json"
     tmp.parent.mkdir(exist_ok=True)
 
@@ -551,7 +584,9 @@ def witness(run_path, minimize=True, out=None, timeout=30):
         tmp.write_text(json.dumps({"schema": WORKLOAD_SCHEMA, "initial": i_, "ops": o_,
                                    "limits": w.get("limits") or {}}))
         rr = run_one(d, t, r["alternative"], r["version"], vd, str(tmp.relative_to(d)), timeout, save_run=False)
-        return rr.get("verdict") in ("fail", "error"), rr
+        fd = rr.get("first_divergence") or {}
+        same = next((c["verdict"] for c in rr.get("checkpoints") or [] if c["at"] == fd.get("checkpoint")), None)
+        return same == want_verdict, rr                 # the same kind of divergence, not any failure
     try:
         ok, last = diverges(init, ops)
         if not ok:
@@ -568,7 +603,7 @@ def witness(run_path, minimize=True, out=None, timeout=30):
                         break
                 if changed:
                     continue
-                for k in range(len(init)):
+                for k in range(len(init) if isinstance(init, list) else 0):   # only list initials shrink
                     i2 = init[:k] + init[k + 1:]
                     hit, rr = diverges(i2, ops)
                     if hit:
@@ -595,7 +630,7 @@ def regress(cap, witness_path, name=None):
     wit = json.loads(Path(witness_path).read_text())
     if wit.get("schema") != WITNESS_SCHEMA:
         raise TrialError("not a trial witness")
-    nm = name or Path(witness_path).stem.replace("@", "-v")
+    nm = safe_name(name or Path(witness_path).stem.replace("@", "-v"))
     dst = Path("regressions") / f"{nm}.json"
     (d / dst).parent.mkdir(exist_ok=True)
     (d / dst).write_text(json.dumps(dict(wit["workload"], origin={"witness": _rel(Path(witness_path)),
@@ -672,7 +707,7 @@ def grounds(cap, check=False, accept=None, by=None):
 
 def new(name, where=None):
     root = Path(where) if where else repo_root() / "Research" / "Trials"
-    d = root / name
+    d = root / safe_name(name)
     if d.exists():
         raise TrialError(f"{d} exists")
     (d / "alternatives" / "first").mkdir(parents=True)

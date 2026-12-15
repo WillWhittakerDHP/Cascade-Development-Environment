@@ -69,8 +69,11 @@ cascadelab trial new NAME                                 # scaffold Research/Tr
 - **tradeoffs, limits, costs, rebuild**: kept current by whoever changes the trial.
 
 **What a verdict means.** Each run records the digests of the demand entry, the alternative file, the reference,
-the workload (and fixture), the check and the runner. `trial status` reports a verdict only when every digest
-matches the current files; otherwise the row is `stale` with the keys that changed. So a changed demand, reference
+the workload (and fixture), the trial's support code (reference, check and what they load), the Lab code that runs
+and judges, and the effective limits and timeout. `trial status` reports a verdict only when every key matches the
+current files and the workload's own limits with the default timeout (runs with `--limits` or `--timeout`
+overrides are kept as variants, never as the current verdict); otherwise the row is `stale` with the keys that
+changed. `trial run` exits 0 only when every run passed or was not applicable. So a changed demand, reference
 or alternative can never inherit an earlier pass. A `stopped` outcome is `inconclusive`; an obstruction counts only
 with a certificate of exhaustive search over the declared domain.
 

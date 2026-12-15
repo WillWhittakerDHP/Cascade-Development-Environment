@@ -658,6 +658,8 @@ def cmd_toy(a):
                 _p({"error": "toy reinterpret DIR --by WHO --text TEXT"}); return 4
             r = T.reinterpret(a.args[0], a.by, a.text, a.claim)
         else:
+            if not a.args:
+                _p({"error": "toy show DIR"}); return 4
             r = T.show(a.args[0])
     except (T.ToyError, KeyError) as e:
         _p({"error": "refused" if "protected" in str(e) else "invalid", "why": str(e)}); return 4
@@ -667,12 +669,12 @@ def cmd_toy(a):
         Path(a.out).write_text(json.dumps(r, indent=1) + "\n")
         r = {"result": a.out, **{k: r[k] for k in ("targets", "find") if k in r}}
     _p(r)
-    return 0
+    return r.get("exit", 0) if isinstance(r, dict) else 0
 
 
 def cmd_trial(a):
-    """Implementation trials (CE-24).  Exit 0 ok (run: every judged checkpoint passed or was not applicable), 1 a run
-    failed or a replay differs, 2 execution failed, 4 invalid trial or arguments."""
+    """Implementation trials (CE-24).  Exit 0 ok (run: every run passed or was not applicable), 1 any run that did not
+    (fail, error, inconclusive, not_comparable) or a replay differs, 2 execution failed, 4 invalid trial or arguments."""
     from . import trial as T
     try:
         act, args = a.action, a.args
@@ -691,7 +693,7 @@ def cmd_trial(a):
             lim = json.loads(a.limits) if a.limits else None
             r = T.run(args[0], a.alt, a.workload, a.timeout, lim, not a.no_save)
             _p(r)
-            return 1 if any(x["verdict"] in ("fail", "error") for x in r["runs"]) else 0
+            return 0 if all(x["verdict"] in ("pass", "not_applicable") for x in r["runs"]) else 1
         if act == "replay":
             r, code = T.replay(args[0]); _p(r); return code
         if act == "branch":
@@ -710,8 +712,8 @@ def cmd_trial(a):
         if act == "new":
             _p(T.new(args[0], a.dir)); return 0
     except (T.TrialError, KeyError) as e:
-        _p({"error": "invalid", "why": str(e)}); return 4
-    except (OSError, ValueError) as e:
+        _p({"error": "invalid", "why": f"{type(e).__name__}: {e}"}); return 4
+    except (OSError, ValueError, TypeError, AttributeError) as e:
         _p({"error": "execution failed", "why": f"{type(e).__name__}: {e}"}); return 2
 
 

@@ -119,6 +119,8 @@ def determine(path, budget=None):
         fixture = {"path": obs["situation"], "sha256": hashlib.sha256(sp.read_bytes()).hexdigest()}
     else:
         obs_rows = obs
+    if "evidence" in x and obs_rows is None:
+        raise ToyError("evidence needs the observed situation it was read from (`observed`)")
     budget = budget if budget is not None else x.get("budget")
     domain = 2 ** len(universe)
     ev_val = read(base, x["evidence"], obs_rows) if obs_rows is not None and "evidence" in x else None
@@ -152,6 +154,13 @@ def determine(path, budget=None):
                            "consistent_situations": consistent if not stopped else None,
                            "consistent_count": len(consistent) if not stopped else None}
     out["targets"] = {}
+    if ev_val is not None and not stopped and not consistent:
+        out["evidence"]["inconsistent"] = ("no situation over the declared rows gives this evidence (is the observed "
+                                           "situation outside them?): nothing is determined")
+        for name in x.get("targets") or {}:
+            out["targets"][name] = {"kind": "error", "why": "the evidence is inconsistent with the declared rows"}
+        out["exit"] = 1
+        return out
     for name, r in (x.get("targets") or {}).items():
         if stopped:
             out["targets"][name] = {"kind": "stopped", "reason": "budget", "searched": searched, "domain": domain,
@@ -221,7 +230,10 @@ def _protected(data):
 
 
 def keep(files, name, claim=None, interpretation=None, by=None, cmd=None, where=None):
-    root = Path(where) if where else Path.cwd() / "Research" / "Toys"
+    if not name or "/" in name or name.startswith("."):
+        raise ToyError(f"{name!r}: a name, not a path")
+    from .trial import repo_root
+    root = Path(where) if where else repo_root() / "Research" / "Toys"
     d = root / name
     if (d / "KEPT.json").exists():
         raise ToyError(f"{d}/KEPT.json exists: keep a new name, or add a reading with `toy reinterpret`")
