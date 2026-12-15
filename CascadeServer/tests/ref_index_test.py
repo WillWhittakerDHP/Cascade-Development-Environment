@@ -228,6 +228,10 @@ with tempfile.TemporaryDirectory() as tmp:
     st = EX.status(BID)
     check(st["units_indexed"] == 2 and st["units_not_compiled"] == 2 and st["units_to_retry"] == 1,
           "expindex: Lean refusals and oversized closures are results; an unreachable commit is retried later")
+    fl = st["failures"]
+    check(len(fl) == 3 and sum(f["state"] == "not_compiled" for f in fl) == 2 and
+          all(f["source"] and f["path"].endswith(".lean") and f["error"] for f in fl),
+          f"expindex: every unit that did not compile is listed with its commit, path and error ({fl})")
     rel3 = I.search_theorems("M.B", match="related")
     sp = {x["name"]: x for x in rel3["specializations"]}
     check(set(sp) == {"N.F", "Exp.G"} and sp["Exp.G"]["corpus"] == "experimental:" + "a" * 40 + ":COMMISSIONS/CE-01/X.lean"
