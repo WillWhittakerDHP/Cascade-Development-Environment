@@ -271,6 +271,12 @@ research)
   m research_on '{"concept":"bearer"}' | jqok 'd["ok"] and d["result"]["depth"] == "orient" and len(json.dumps(d)) < 12000'; ok $? "memory orientation is compact"
   m research_on '{"concept":"bearer","depth":"dossier"}' | jqok 'd["ok"] and d["result"]["records"] and "claim" in d["result"]["records"][0]'; ok $? "memory dossier carries the claims' own text"
   m research_view '{"name":"cross-version"}' | jqok 'd["ok"] and d["result"]["markdown"].startswith("<!--")'; ok $? "memory view"
+  # Working editions (CE-23, step 71): each listed edition answers as itself, on its own branch, and a read routed
+  # there says so; production's head does not move for it.
+  for ed in $(sed -e 's/#.*//' -e 's/[[:space:]]//g' /opt/cascade/src/CascadeServer/deploy/files/editions.txt | grep -v '^$'); do
+    curl -sS -m 60 --unix-socket /run/cascade-research-edition-$ed/research.sock http://r/status | jqok 'd["edition"] == "'"$ed"'" and d["branch"] == "consolidation/'"$ed"'" and d["valid"]'; ok $? "edition $ed: its own service and branch"
+    m research_on '{"concept":"bearer","store":"edition:'"$ed"'"}' | jqok 'd["ok"] and d["result"]["store"] == "edition:'"$ed"'"'; ok $? "edition $ed: a read with store=edition reaches it"
+  done
   before=$(m research_status | show 'd["result"]["head"]')
   arch=archive:sha256:023f045e45a3603fd3925efcbc02cd70dac1260d7e9bbb3f71edf159da025e91
   api source_read "{\"source\":\"$arch\",\"path\":\"NATIVE/LEAN/BookI.lean\",\"start_line\":1,\"end_line\":1}" | jqok 'd["ok"] and d["result"]["from_line"] == 1 and len(d["result"]["sha256"]) == 64'; ok $? "original N archive member resolved by ZIP digest"

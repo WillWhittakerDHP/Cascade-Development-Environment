@@ -1,6 +1,6 @@
 # Research guidance
 
-These are stable resources for judgment. [Phase A](PHASE_A.md) supports exploration and understanding; [Phase B](PHASE_B.md) supports refinement and composition. Both can produce substantial mathematics, change definitions and expose questions in earlier books. The sections offer useful perspectives rather than a sequence to complete.
+These are stable resources for judgment. [Phase A](PHASE_A.md) supports exploration and understanding; [Phase B](PHASE_B.md) supports refinement and composition; [Phase C](PHASE_C.md) supports bounded consolidation of a subject. Both can produce substantial mathematics, change definitions and expose questions in earlier books. The sections offer useful perspectives rather than a sequence to complete.
 
 The [repository front door](../README.md) routes to the research memory, sources, tools and history. The [ChatGPT companion](CHATGPT.md) describes discussion and commissioning. Technical instructions live in the [environment guide](ENVIRONMENT.md), [source reference](SOURCE_AND_EVIDENCE.md) and [protected-bank guide](../ledger/README.md).
 
@@ -12,9 +12,9 @@ Conclusions reached without both draws and independent review will be rejected a
 
 If case-bank access or independent review is unavailable, conclusions remain unaccepted. Exploration can continue while those comparisons are outstanding. A checked proof establishes its formal statement under its hypotheses; acceptance of research conclusions and resolution claims still requires both forms of scrutiny.
 
-## Where a Phase A or B commission's work lives
+## Where a Phase A, B or C commission's work lives
 
-The mathematics of a Phase A or Phase B commission lives in the current cards in CascadeResearch, and only there. Findings, arguments, qualifications, objections and open questions worth keeping go into the relevant cards as the work develops; where the mathematics belongs together, improve or compress existing cards rather than add beside them. Lean proofs, workspaces, draws and other evidence stay at their own sources, and the cards cite them.
+The mathematics of a Phase A, B or C commission lives in the current cards in CascadeResearch, and only there (for C, the cards of its working edition). Findings, arguments, qualifications, objections and open questions worth keeping go into the relevant cards as the work develops; where the mathematics belongs together, improve or compress existing cards rather than add beside them. Lean proofs, workspaces, draws and other evidence stay at their own sources, and the cards cite them.
 
 A lead leaves no narrative of its own: no handoff, no commission report, no card written as a commission summary or a memo to a successor. A predecessor's account of its work steers the next investigator toward its interpretation before they have met the question and the mathematics themselves. At the end of a run, including one ended by compaction or interruption, the lead may list the cards it created, compressed, revised or otherwise touched, linking the current cards and describing deleted ones briefly without links. That optional list, in the final message, is the most a lead returns. There is no need to create a card just to have something to list.
 

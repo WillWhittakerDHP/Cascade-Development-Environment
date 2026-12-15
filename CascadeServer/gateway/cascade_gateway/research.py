@@ -15,12 +15,38 @@ SOCK = os.environ.get("CASCADE_RESEARCH_SOCKET", "/run/cascade-research/research
 # The isolated digestion treatment: a second instance of the same service over branch pilot/digest-1. Reads reach it
 # with store="pilot"; writes reach it when their commission is open there. Production is never written by the pilot.
 PILOT_SOCK = os.environ.get("CASCADE_RESEARCH_PILOT_SOCKET", "/run/cascade-research-pilot/research.sock")
+# Working editions (CE-23): one instance of the same service per Phase C reconstruction, over its own branch
+# consolidation/<name> started from production, at <EDITIONS_RUN>-<name>/research.sock (deploy step 68 provisions the
+# editions listed in deploy/files/editions.txt). A call reaches an edition with store="edition:<name>", or when the
+# commission it names (in its body or as the call's attribution) is open there. Production is never written by an
+# edition; an edition never reads production after it was started.
+EDITIONS_RUN = os.environ.get("CASCADE_RESEARCH_EDITIONS_RUN", "/run/cascade-research-edition")
+EDITION_RE = re.compile(r"^[a-z][a-z0-9-]{1,30}$")
 _PILOT_COMS: dict = {"at": 0.0, "ids": set()}
+_EDITION_COMS: dict = {"at": 0.0, "by": {}}       # commission id -> edition socket
 SCOPE = "memory"
 
 
 class Unavailable(C.GatewayError):
     status = 503
+
+
+def edition_sock(name: str) -> str:
+    return f"{EDITIONS_RUN}-{name}/research.sock"
+
+
+def edition_of(sock) -> str | None:
+    """The edition a socket belongs to, or None for production and the pilot."""
+    pre = EDITIONS_RUN + "-"
+    if isinstance(sock, str) and sock.startswith(pre) and sock.endswith("/research.sock"):
+        return sock[len(pre):-len("/research.sock")]
+    return None
+
+
+def editions() -> list[str]:
+    """The editions running now (their sockets exist)."""
+    import glob
+    return sorted(n for n in (edition_of(x) for x in glob.glob(edition_sock("*"))) if n and EDITION_RE.match(n))
 
 
 async def _request(method, path, body=None, timeout=180, sock=None):
@@ -29,6 +55,8 @@ async def _request(method, path, body=None, timeout=180, sock=None):
     except (OSError, asyncio.TimeoutError):
         raise Unavailable("the digestion pilot's store is retired: its work was merged into production, which now "
                           "has every pilot mechanism; leave out store" if sock == PILOT_SOCK
+                          else f"working edition {edition_of(sock)} is not running (editions running: "
+                          f"{', '.join(editions()) or 'none'})" if edition_of(sock)
                           else "the research memory service is not running")
     raw = json.dumps(body or {}).encode()
     writer.write(f"{method} {path} HTTP/1.1\r\nHost: research\r\nContent-Type: application/json\r\n"
@@ -57,17 +85,63 @@ async def pilot_commissions() -> set:
     return _PILOT_COMS["ids"]
 
 
+async def edition_commissions() -> dict:
+    """{commission id: edition socket} for every running edition (cached 30 s). A commission open in production is
+    never routed away: production is listed last and wins."""
+    import time as _t
+    if _t.monotonic() - _EDITION_COMS["at"] > 30:
+        by = {}
+        for name in editions():
+            try:
+                code, res = await _request("POST", "/commission/list", {}, timeout=20, sock=edition_sock(name))
+            except Exception:  # noqa: BLE001 — an edition that doesn't answer routes nothing
+                continue
+            for cid in (res.get("ids") or []) if code == 200 else []:
+                by.setdefault(cid, edition_sock(name))
+        if by:
+            try:
+                code, res = await _request("POST", "/commission/list", {}, timeout=20, sock=SOCK)
+                for cid in (res.get("ids") or []) if code == 200 else []:
+                    by.pop(cid, None)
+            except Exception:  # noqa: BLE001 — without production's list, keep the editions' own
+                pass
+        _EDITION_COMS["by"], _EDITION_COMS["at"] = by, _t.monotonic()
+    return _EDITION_COMS["by"]
+
+
+async def commission_sock(v):
+    """The socket that holds commission v's record: an edition, the pilot, or production."""
+    if not is_commission_number(v):
+        return SOCK
+    cid = canonical(v)
+    by = await edition_commissions()
+    if cid in by:
+        return by[cid]
+    return PILOT_SOCK if cid in await pilot_commissions() else SOCK
+
+
 async def route(body: dict):
-    """The socket a call goes to: store="pilot", or a commission open in the pilot; otherwise production."""
+    """The socket a call goes to: store="pilot" or "edition:<name>", or the store where the commission it names (in
+    its body, else as the call's attribution) is open; otherwise production."""
     store = body.pop("store", None)
-    if store not in (None, "", "production", "pilot"):
-        raise C.GatewayError('store is "production" (default) or "pilot"')
-    if store == "pilot":
+    if store in ("pilot",):
         return PILOT_SOCK
-    for k in ("commission", "by_commission"):
-        v = body.get(k)
-        if is_commission_number(v) and canonical(v) in await pilot_commissions():
-            return PILOT_SOCK
+    if isinstance(store, str) and store.startswith("edition:"):
+        name = store[len("edition:"):]
+        if not EDITION_RE.match(name):
+            raise C.GatewayError('store="edition:<name>": a working edition\'s name (lowercase letters, digits, hyphens)')
+        return edition_sock(name)
+    if store not in (None, "", "production"):
+        raise C.GatewayError('store is "production" (default), "edition:<name>" (a working edition) or "pilot"')
+    named = [body.get(k) for k in ("commission", "by_commission")]
+    call_ = C.CALL.get()
+    if store is None and call_ and len(call_) > 2:
+        named.append(call_[2])
+    for v in named:
+        if is_commission_number(v):
+            sock = await commission_sock(v)
+            if sock != SOCK:
+                return sock
     return SOCK
 
 
@@ -84,12 +158,17 @@ async def call(principal: C.Principal, path: str, body: dict | None = None, writ
     code, res = await _request(method, path, body, sock=sock, timeout=900 if path == "/batch" else 180)
     if code != 200:
         err = C.NotFound if code == 404 else C.GatewayError
-        raise err(f"{'pilot ' if sock == PILOT_SOCK else ''}research memory refused ({code}): {res.get('error')}")
+        where = "pilot " if sock == PILOT_SOCK else f"edition {edition_of(sock)} " if edition_of(sock) else ""
+        raise err(f"{where}research memory refused ({code}): {res.get('error')}")
     res.pop("ok", None)
     if sock == PILOT_SOCK:
         res["store"] = "pilot"
         if path == "/commission/open":
             _PILOT_COMS["at"] = 0.0
+    elif edition_of(sock):
+        res["store"] = f"edition:{edition_of(sock)}"
+        if path == "/commission/open":
+            _EDITION_COMS["at"] = 0.0
     if write and "request_id" not in res:
         res["request_id"] = body["request_id"]
     return res
@@ -100,7 +179,7 @@ class Unbound(C.Forbidden):
 
 
 REQ_RE = C.REQUEST_ID_RE
-CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|(CE|RR)-?(\d{2,3})|([AB])(\d{3}))$")   # as the memory service
+CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|(CE|CT|RR)-?(\d{2,3})|([ABC])(\d{3}))$")   # as the memory service
 
 
 def is_commission_number(v) -> bool:
@@ -121,7 +200,7 @@ async def bind(principal: C.Principal, commission, participant_id, op: str, cont
     A stopped commission refuses its lead (participant `lead`); running specialists finish. Returns the binding with
     the canonical commission number (B3-A-14 -> B3-A14). Writes that preserve ideas may leave both out: the memory
     then returns an informal binding (commission None, role `informal`), and provenance is the connection itself."""
-    sock = PILOT_SOCK if (is_commission_number(commission) and canonical(commission) in await pilot_commissions()) else SOCK
+    sock = await commission_sock(commission)
     code, res = await _request("POST", "/commission/check", {"commission": commission,
                                                              "participant_id": participant_id, "op": op,
                                                              "context": context, "principal": principal.name,

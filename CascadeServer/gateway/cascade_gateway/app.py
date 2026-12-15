@@ -1285,7 +1285,7 @@ async def research_on(concept: str, depth: str = "orient", limit: int | None = N
     grouped by kind, with how many matched, how many are shown and how to continue. depth="dossier": the top
     records' own claims (excerpted at paragraph boundaries, cuts marked), Lean, relations and settlement grounds.
     depth="full": every match's summary. research_get(id, section=…) expands one record. Start here before an
-    investigation. store="pilot" reads the isolated digestion pilot instead of production."""
+    investigation. store="edition:<name>" reads a working edition instead of production (a call naming a Phase C commission reads its edition without it)."""
     res = await R.call(me(), "/on", {"concept": concept, "depth": depth, "limit": limit, "offset": offset,
                                      "budget": budget, "store": store})
     if I.SHAPE_LEADS and depth == "dossier" and not store and isinstance(res, dict):
@@ -1314,7 +1314,7 @@ async def research_search(query: str = "", kind: str | None = None,
     Cascade.Support.shrink) is a declaration lookup: count is the records citing exactly that name, and each result
     says match=exact, same_short_name (possibly a different declaration) or mention (textual). Results carry
     `developments`: superseded by, refuted by, objected to by, refined by, reviews at the current revision, and
-    what they rest on that has since been superseded. These say a relation exists, not that a claim is invalid. store="pilot" reads the isolated digestion pilot instead of production.
+    what they rest on that has since been superseded. These say a relation exists, not that a claim is invalid. store="edition:<name>" reads a working edition instead of production (a call naming a Phase C commission reads its edition without it).
     open=true asks what is still open near the query: open questions, hypotheses and obligations, opportunities, and
     any account whose sections headed Open… match (those carry matched_section, open_items and an excerpt from that
     section). Use it when developing a related question; leave kind unset to include accounts' Open sections."""
@@ -1403,7 +1403,7 @@ async def research_get(id: str, section: str | None = None, store: str | None = 
     section="toc" lists the record's sections and sizes; section="<heading>" returns that section only ("claim" is
     the part before the first heading). section="revisions" returns each revision's text, when, why and by whom it was revised, and the reviews of that
     revision. section="sources" returns cited source links, origin and Lean declarations
-    without expanding the full body. store="pilot" reads the isolated digestion pilot instead of production."""
+    without expanding the full body. store="edition:<name>" reads a working edition instead of production (a call naming a Phase C commission reads its edition without it)."""
     return await R.call(me(), "/get", {"id": id, "section": section, "store": store})
 
 
@@ -1478,8 +1478,8 @@ async def research_view(name: str,
     text leads; with id=<card>, a full dossier for that card (any card), adding the links it gained or lost after
     creation, read from Git. outrun — accounts refined by at least min_refiners later cards, each refiner with the
     section it takes up and whether it came after the account's last revision in place; id=<card> for one
-    account. at=<memory commit> and release=<release> pin both views, as for research_between. store="pilot" reads
-    the isolated digestion pilot instead of production."""
+    account. at=<memory commit> and release=<release> pin both views, as for research_between. store="edition:<name>"
+    reads a working edition instead of production (a call naming a Phase C commission reads its edition without it)."""
     res = await R.call(me(), "/view", {"name": name, "concept": concept, "id": id,
                                        "min_refiners": min_refiners, "at": at, "release": release, "store": store})
     if I.SHAPE_LEADS and name == "unlinked" and id and not (at or release or store) and isinstance(res, dict):
@@ -1493,8 +1493,8 @@ async def research_view(name: str,
 @mcp.tool(annotations=RO)
 async def research_schema(store: str | None = None) -> dict:
     """The record format's rules: kinds, grades (kind of warrant, never raised in place), relations, version
-    pinning, what may be maintained and what may not. Read before contributing. store="pilot" gives the digestion
-    pilot's rules (carries, in-place revision)."""
+    pinning, what may be maintained and what may not. Read before contributing. store="edition:<name>" gives a
+    working edition's rules (the same as production's)."""
     C.require(me(), R.SCOPE)
     return await R.call(me(), "/schema", {"store": store}, method="GET")
 
@@ -1768,9 +1768,10 @@ async def research_review(id: str, verdict: str, text: str, commission: str, par
 @mcp.tool()
 async def commission_open(commission: str, text: str, title: str | None = None, continues: str | None = None,
                           request_id: str | None = None, store: str | None = None) -> dict:
-    """Register a commission in the lab when its work begins. commission: its number, A001 or B001 (a phase
-    letter and an index; historical B3-A14 and the like still work); the letter is the phase and decides the lead's skill (A: phase-a-investigator, B: phase-b-synthesizer),
-    returned as phase_skill. RR-01 etc. opens a retrospective investigation without a development phase. text: the commission as written (up to 60000 characters). continues: the commission this
+    """Register a commission in the lab when its work begins. commission: its number, A001, B001 or C001 (a phase
+    letter and an index; historical B3-A14 and the like still work); the letter is the phase and decides the lead's skill (A: phase-a-investigator, B: phase-b-synthesizer,
+    C: phase-c-consolidator), returned as phase_skill. CT-01 etc. is a trial of Phase C, numbered apart from live C. RR-01 etc. opens a retrospective investigation without a development phase.
+    store="edition:<name>" opens it in a working edition of the memory (Phase C): every later call naming it reaches the edition, never production. text: the commission as written (up to 60000 characters). continues: the commission this
     one continues, so its brief and its specialists' unread returns appear in commission_status (outside Phase A and B, its
     handoff too). The lead is participant `lead`."""
     res = await R.call(me(), "/commission/open", {"commission": commission, "text": text, "title": title,

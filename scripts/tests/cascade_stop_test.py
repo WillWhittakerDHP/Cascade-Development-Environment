@@ -155,5 +155,47 @@ ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
 ok("skill" not in ctx and "engineering" in ctx, "CE commission: no phase skill named", ctx)
 rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp2", "prompt": "Fix the deploy script."})
 ok(o is None, "a prompt without a commission line: nothing")
+# 8. Phase C (CE-23): live C001 and trials CT-01, from the environment and from the first message; lead and specialist
+# stops; the archivist is allowed for preservation; a fresh session recovers; A, B and CE unchanged (above).
+for cid, canon in (("C001", "C001"), ("CT-01", "CT-01"), ("CT07", "CT-07")):
+    rc, o, err = hook({"hook_event_name": "UserPromptSubmit", "session_id": f"fp-{cid}", "prompt": f"Commission: {cid}\n\nGo."})
+    ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
+    ok(rc == 0 and "phase-c-consolidator" in ctx and "Phase C" in ctx and canon in ctx and "working edition" in ctx
+       and ("trial" in ctx) == cid.startswith("CT"), f"first prompt {cid}: Phase C skill, edition, trial said iff CT", (rc, err[-300:], ctx))
+rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "startup", "session_id": "c-env", "transcript_path": eng_t},
+                env=dict(ENV, CASCADE_COMMISSION="CT-02"))
+ok("phase-c-consolidator" in (o or {}).get("hookSpecificOutput", {}).get("additionalContext", ""), "startup: Phase C via env")
+c_lead = transcript("c-lead.jsonl", "Commission: CT-03\n\nReconstruct the subject.")
+c_spec = transcript("c-spec.jsonl", "You are cascade-formalizer. Commission: CT-03. participant_id: formalizer-1. Repair callers.")
+rc, o, _ = hook({"hook_event_name": "PreCompact", "session_id": "clead", "transcript_path": c_lead, "trigger": "auto"})
+mk = T / "home/stopped/clead.json"
+ok(mk.exists() and json.loads(mk.read_text())["commission"] == "CT-03", "C lead compaction writes its marker")
+rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "compact", "session_id": "clead", "transcript_path": c_lead})
+ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
+ok("STOPPED" in ctx and "openings-1" in ctx and "never enacts" in ctx and "handoff_post" not in ctx,
+   "C stop notice: cards-only stop, PRESERVE never enacts", ctx)
+for tool, ti, want in (("Bash", {}, "deny"), ("mcp__Cascade_Lab__file_edit", {}, "deny"),
+                       ("mcp__Cascade_Lab__handoff_post", {}, "deny"), ("mcp__Cascade_Lab__return_file", {}, None),
+                       ("mcp__Cascade_Lab__participant_issue", {"role": "archivist"}, None),
+                       ("mcp__Cascade_Lab__participant_issue", {"role": "formalizer"}, "deny"),
+                       ("Agent", {"subagent_type": "cascade-archivist"}, None),
+                       ("Agent", {"subagent_type": "cascade-archivist"}, "deny")):
+    rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "clead", "transcript_path": c_lead,
+                     "tool_name": tool, "tool_input": ti})
+    ok(decision(o) == want, f"stopped C lead: {tool} {ti or ''} -> {want or 'allowed'}", o)
+rc, o, _ = hook({"hook_event_name": "PreCompact", "session_id": "clead", "agent_id": "f1", "agent_transcript_path": c_spec,
+                 "transcript_path": c_lead, "trigger": "auto"})
+mk = T / "home/stopped/clead__f1.json"
+ok(mk.exists() and json.loads(mk.read_text())["participant_id"] == "formalizer-1", "C specialist compaction: its own marker and id")
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "clead", "agent_id": "f1", "agent_transcript_path": c_spec,
+                 "transcript_path": c_lead, "tool_name": "mcp__Cascade_Lab__lean_check"})
+ok(decision(o) == "deny", "stopped C specialist: refused work", o)
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "clead", "agent_id": "f1", "agent_transcript_path": c_spec,
+                 "transcript_path": c_lead, "tool_name": "Agent", "tool_input": {"subagent_type": "cascade-archivist"}})
+ok(decision(o) == "deny", "stopped C specialist: may not dispatch the archivist", o)
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "clead-fresh", "transcript_path": c_lead, "tool_name": "Bash"})
+ok(o is None, "a fresh C session is not stopped")
+rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp-c-text", "prompt": "Compare C001-style numbering with A001."})
+ok(o is None, "C001 in prose without a commission line: nothing")
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)
