@@ -1,0 +1,146 @@
+{
+  "schema": "CE22-WHICH-ECONOMY-1 (described in ce22/account.md, section 'The structural file')",
+  "provenance": {
+    "release": "1.0.1",
+    "build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+    "source_files_checked": {
+      "LEAN/Cascade/Answer/Which.lean": "323f5ce584a7c7997e992dfeddd8ea8ff0a78b68d0f8f4bb30e8c9ad0e4a6413",
+      "LEAN/Inquiry/Which.lean": "c1907d8b3a0bc0d91120c764ac1fd68a46848ebcb965bfdb7fc24eceac041480"
+    },
+    "methods": {
+      "import_closure": "transitive closure of `import` lines over the pinned 1.0.1 source tree (local copy whose file hashes match source_read); Cascade-internal modules counted; Lean/Std/Mathlib modules are leaves and counted only as direct imports. architect-8 obtained the same counts independently from env.header.moduleNames.",
+      "declaration_reach": "trace_dependencies(direction=uses, transitive=true) from the served reference index of build 1.0.1+lean4.36.0 (complete=true); modules aggregated from the reached declarations. Covers statement and value (proof/body) references, auxiliaries attributed to their parent. Workspace declarations (ce22/*.lean) are not in any index."
+    },
+    "lean_checks": {
+      "ce22/WhichLite.lean": {"ok": true, "declarations": 58, "axioms": ["propext", "Classical.choice", "Quot.sound"], "sha256": "e97f977d0c75029d47105a2fd6dfff734d21e9c1216a4a3f8525518e5693adef"},
+      "ce22/Bridge.lean": {"ok": true, "declarations": 32, "axioms": ["propext", "Classical.choice", "Quot.sound"], "sha256": "421620a785d082b48fcae797deb1c413738a140b5b3eeefeb74886e68cd178f5"},
+      "ce22/Examples.lean": {"ok": true, "declarations": 19, "axioms": ["propext", "Classical.choice", "Quot.sound"], "sha256": "9eeea6502fc374c96247a7a0e7dd05491497a2dce4635d9eccc00dfc1d3cf529"},
+      "ce22/architect/WhichLight.lean": {"ok": true, "declarations": 30, "axioms": ["propext", "Classical.choice", "Quot.sound"], "author": "architect-8", "rechecked_by": "investigator-24", "sha256": "660e67ba88c0c6fc1b8e486bbddd9c5f3258711709e31cff64c246bc2d28159d"}
+    }
+  },
+
+  "modules": {
+    "Cascade.Pipeline":        {"closure": 14, "role": "syntax, semantics, verdicts, grounding, frontier search, Reference.run; checkWF, checkWF_acyclic"},
+    "Cascade.Core":            {"closure": 24, "role": "umbrella: Pipeline + Json, Cost, EndToEndCost, Exact, Extension, Invariance, Listed, Relations, Reference.Consequences"},
+    "Inquiry.Which":           {"closure": 28, "role": "WhichHolds, withWhich, whichQ, whichOK, possible_whichQ_iff, whichStatus (reference per description), whichStatus_sound, whichFamily"},
+    "Inquiry.Closure":         {"closure": 31, "role": "closureRun, closureRun_sound (acyclicity only), closureRun_complete; contains Inquiry.Which"},
+    "Cascade.Answer.Which":    {"closure": 39, "role": "statusSem, WhichCorrect, closure route whichExec/whichStatus_agree, reference route, Setting.which, Setting.Account.which"},
+    "Cascade.Ask":             {"closure": 153, "role": "public entry Cascade.ask over all 13 settings"},
+    "Cascade.Checked":         {"closure": 154, "role": "CheckedInput.askWhich (skips the entry's checkWF only)"},
+    "Cascade.Public":          {"closure": 226, "role": "both books and asking"}
+  },
+  "closure_differences": {
+    "Answer.Which minus Inquiry.Closure": ["Cascade.Answer.Contract", "Cascade.Answer.Setting", "Cascade.Answer.Search", "Cascade.Answer.Which", "Cascade.Answer.Unary", "Cascade.Answer.View", "Inquiry.Supply", "Inquiry.Revision"],
+    "of_which_only_for_Setting.Account.which": ["Cascade.Answer.Unary", "Cascade.Answer.View", "Inquiry.Supply", "Inquiry.Revision"],
+    "Core minus Pipeline": ["Cascade.Core", "Cascade.Cost", "Cascade.EndToEndCost", "Cascade.Exact", "Cascade.Extension", "Cascade.Invariance", "Cascade.Json", "Cascade.Listed", "Cascade.Reference.Consequences", "Cascade.Relations"]
+  },
+
+  "declaration_reach": {
+    "Cascade.Answer.whichStatus_agree": {"declarations": 566, "modules": 21,
+      "module_list": ["Cascade.Answer.Contract", "Cascade.Answer.Which", "Cascade.Chain", "Cascade.FinHigraph", "Cascade.FinHigraph.Meaning", "Cascade.Frontier", "Cascade.Ground", "Cascade.Org", "Cascade.Pipeline", "Cascade.Reference", "Cascade.Reference.Ground", "Cascade.Reference.Search", "Cascade.Semantics", "Cascade.Syntax", "Cascade.Syntax.Core", "Cascade.Verdict", "Inquiry.Apparent", "Inquiry.Closure", "Inquiry.Locality", "Inquiry.Schema", "Inquiry.Which"],
+      "note": "computation (whichExec, through the statement) and warrant together"},
+    "Inquiry.whichStatus_sound": {"declarations": 489, "modules": 16,
+      "module_list": ["Cascade.Chain", "Cascade.FinHigraph", "Cascade.FinHigraph.Meaning", "Cascade.Frontier", "Cascade.Ground", "Cascade.Org", "Cascade.Pipeline", "Cascade.Reference", "Cascade.Reference.Ground", "Cascade.Reference.Search", "Cascade.Semantics", "Cascade.Syntax", "Cascade.Syntax.Core", "Cascade.Verdict", "Inquiry.Basic", "Inquiry.Which"]},
+    "Cascade.Answer.Setting.which": {"declarations": 633, "modules": 24, "extra_over_whichStatus_agree": ["Cascade.Answer.Search", "Cascade.Answer.Setting", "Inquiry.Basic"]},
+    "Cascade.ask": {"declarations": 4772, "modules": 105, "note": "one constant whose body is the match over every setting; packaging, not requirement"},
+    "imported_but_not_reached_by_whichStatus_agree": ["Cascade.Json", "Cascade.Cost", "Cascade.EndToEndCost", "Cascade.Exact", "Cascade.Extension", "Cascade.Invariance", "Cascade.Listed", "Cascade.Relations", "Cascade.Reference.Consequences", "Cascade.Core", "Inquiry.Basic", "Cascade.Answer.Field", "Cascade.Answer.Setting", "Cascade.Answer.Search", "Cascade.Answer.Unary", "Cascade.Answer.View", "Inquiry.Revision", "Inquiry.Supply"]
+  },
+
+  "declarations": [
+    {"name": "Inquiry.WhichHolds", "module": "Inquiry.Which", "kind": "def", "role": "meaning: x < nDesc ∧ κ[x] ∧ p[x] in interpretation W"},
+    {"name": "Inquiry.withWhich", "module": "Inquiry.Which", "kind": "def", "role": "encoding: append the law λx. κ x ∧ p x"},
+    {"name": "Inquiry.whichQ", "module": "Inquiry.Which", "kind": "def", "role": "status question of x: polar `law ℓ [d x]`, presupposition tt"},
+    {"name": "Inquiry.whichOK", "module": "Inquiry.Which", "kind": "def", "role": "scope check of κ, p (one bound variable v 0)"},
+    {"name": "Inquiry.admissible_withWhich_iff", "module": "Inquiry.Which", "kind": "theorem", "hyps": ["I.checkWF"], "role": "the appended law does not change the admissible family"},
+    {"name": "Inquiry.possible_whichQ_iff", "module": "Inquiry.Which", "kind": "theorem", "hyps": ["I.checkWF", "x < nDesc"], "role": "status question's possible answers = the two existentials of statusSem"},
+    {"name": "Inquiry.whichStatus", "module": "Inquiry.Which", "kind": "def", "role": "reference search per description (strict map over all nDesc)"},
+    {"name": "Inquiry.whichStatus_sound", "module": "Inquiry.Which", "kind": "theorem", "hyps": ["I.checkWF", "Inquiry.whichOK"]},
+    {"name": "Inquiry.closureRun", "module": "Inquiry.Closure", "kind": "def", "role": "relevance-closure solve of one polar question (re-grounds the whole input on each call)"},
+    {"name": "Inquiry.closureRun_sound", "module": "Inquiry.Closure", "kind": "theorem", "hyps": ["org.H.acyclicCheck"]},
+    {"name": "Inquiry.closureRun_complete", "module": "Inquiry.Closure", "kind": "theorem", "hyps": ["org.H.acyclicCheck"], "role": "allowance none ⇒ verdict"},
+    {"name": "Cascade.checkWF_acyclic", "module": "Cascade.Pipeline", "kind": "theorem"},
+    {"name": "Cascade.Answer.statusSem", "module": "Cascade.Answer.Which", "kind": "def (noncomputable)", "role": "the declarative status"},
+    {"name": "Cascade.Answer.WhichCorrect", "module": "Cascade.Answer.Which", "kind": "def", "role": "st = [(x, statusSem x) | x < nDesc]; functional"},
+    {"name": "Cascade.Answer.closureStatus_verdict", "module": "Cascade.Answer.Which", "kind": "theorem", "hyps": ["I.checkWF", "x < nDesc"], "note": "no whichOK"},
+    {"name": "Cascade.Answer.whichExec", "module": "Cascade.Answer.Which", "kind": "def", "role": "closure per description, strict list, then statusExec"},
+    {"name": "Cascade.Answer.whichStatus_agree", "module": "Cascade.Answer.Which", "kind": "theorem", "hyps": ["I.checkWF ∧ whichOK"], "note": "proof uses only the first conjunct"},
+    {"name": "Cascade.Answer.whichReferenceExec", "module": "Cascade.Answer.Which", "kind": "def", "role": "fallback: reference search per description, from scratch"},
+    {"name": "Cascade.Answer.whichReference_agree", "module": "Cascade.Answer.Which", "kind": "theorem", "hyps": ["I.checkWF ∧ whichOK"], "note": "uses whichOK via checkWF_withWhich"},
+    {"name": "Cascade.Answer.Setting.which", "module": "Cascade.Answer.Which", "kind": "def", "role": "setting value: validate, registry [status] ++ (fallback? [reference])"},
+    {"name": "Cascade.Answer.Setting.Account.which", "module": "Cascade.Answer.Which", "kind": "def", "role": "coverage classification; the only user of Unary/View (uf, freeFamily)"},
+    {"name": "Cascade.ask", "module": "Cascade.Ask", "kind": "def", "role": "public entry"},
+    {"name": "Cascade.ask_sound_which", "module": "Cascade.Ask", "kind": "theorem", "hyps": []},
+    {"name": "Cascade.CheckedInput.askWhich", "module": "Cascade.Checked", "kind": "def", "role": "skips the entry's checkWF; route class test still evaluates checkWF"},
+    {"name": "Cascade.Reference.run_which_reason", "module": "Cascade.Reference / Pipeline", "kind": "theorem", "role": "the polar reference evaluator declines every which"},
+    {"name": "CE22.whichLite", "module": "ce22/WhichLite (workspace)", "kind": "def", "role": "closure per description, short-circuit on first stop, no validation"},
+    {"name": "CE22.whichLite_sound", "module": "ce22/WhichLite", "kind": "theorem", "hyps": ["I.checkWF"]},
+    {"name": "CE22.whichLite_complete", "module": "ce22/WhichLite", "kind": "theorem", "hyps": ["I.checkWF"]},
+    {"name": "CE22.whichLite_stop_exhausted", "module": "ce22/WhichLite", "kind": "theorem", "hyps": []},
+    {"name": "CE22.CheckedIn", "module": "ce22/WhichLite", "kind": "structure", "role": "input + proof of checkWF, carried once"},
+    {"name": "CE22.whichLite_iff_whichExec", "module": "ce22/Bridge", "kind": "theorem", "hyps": [], "role": "same answers, same answering condition as the library's closure route"},
+    {"name": "CE22.strict_iff", "module": "ce22/Bridge", "kind": "theorem", "hyps": [], "role": "askWith strict answers st ⇔ (checkWF ∧ whichOK) ∧ whichLite answers st"},
+    {"name": "CE22.default_of_lite", "module": "ce22/Bridge", "kind": "theorem", "hyps": ["checkWF ∧ whichOK"]},
+    {"name": "CE22.ask_agrees", "module": "ce22/Bridge", "kind": "theorem", "hyps": ["checkWF"]},
+    {"name": "CE22.Examples.status_pBad", "module": "ce22/Examples", "kind": "theorem", "role": "an ill-scoped body is read as a different question"},
+    {"name": "CE22Arch.whichExec_sound_min", "module": "ce22/architect/WhichLight", "kind": "theorem", "hyps": ["org.H.acyclicCheck", "∀ c ∈ constraints, lawsBelow laws.length c"]},
+    {"name": "CE22Arch.Ibad_not_correct", "module": "ce22/architect/WhichLight", "kind": "theorem", "role": "with the constraint condition dropped, the closure route's (evaluated) answer is not WhichCorrect"},
+    {"name": "CE22Arch.whichMixed_sound", "module": "ce22/architect/WhichLight", "kind": "theorem", "hyps": ["checkWF ∧ whichOK"], "role": "fallback only for stopped descriptions"}
+  ],
+
+  "edges": [
+    {"from": "Cascade.Answer.whichStatus_agree", "to": "Cascade.Answer.closureStatus_verdict", "kind": "proof", "extracted": true},
+    {"from": "Cascade.Answer.closureStatus_verdict", "to": "Inquiry.closureRun_sound", "kind": "proof", "extracted": true},
+    {"from": "Cascade.Answer.closureStatus_verdict", "to": "Inquiry.possible_whichQ_iff", "kind": "proof", "extracted": true},
+    {"from": "Cascade.Answer.closureStatus_verdict", "to": "Cascade.checkWF_acyclic", "kind": "proof", "extracted": true},
+    {"from": "Inquiry.possible_whichQ_iff", "to": "Inquiry.admissible_withWhich_iff", "kind": "proof", "extracted": true},
+    {"from": "Cascade.Answer.whichReference_agree", "to": "Inquiry.checkWF_withWhich", "kind": "proof", "extracted": true, "note": "the place where whichOK is used"},
+    {"from": "Cascade.Answer.Setting.which", "to": "Cascade.Answer.whichRoutes", "kind": "body", "extracted": true},
+    {"from": "Cascade.ask", "to": "Cascade.Answer.Setting.which", "kind": "body", "extracted": true, "note": "ask_which: ask (.which a) = .which (askIn Setting.which a) by rfl"},
+    {"from": "Cascade.ask_sound_which", "to": "Cascade.Answer.Setting.askWith_sound", "kind": "proof", "extracted": true},
+    {"from": "Cascade.Answer.Setting.Account.which", "to": "Cascade.Answer.uf", "kind": "body", "extracted": true, "note": "the only reason for import Cascade.Answer.Unary"},
+    {"from": "Inquiry.Basic", "to": "Cascade.Core", "kind": "import", "extracted": true, "note": "umbrella import that brings Json, Cost, ... into every which closure"},
+    {"from": "CE22.whichLite_iff_whichExec", "to": "Cascade.Answer.whichExec", "kind": "statement", "extracted": true}
+  ],
+
+  "obligations": [
+    {"obligation": "I.org.H.acyclicCheck = true", "used_by": "Inquiry.closureRun_sound", "status": "needed by the present proof; mathematical necessity OPEN", "discharge": "part of checkWF; by construction (decide) or at runtime"},
+    {"obligation": "∀ c ∈ I.constraints, lawsBelow I.laws.length c", "used_by": "Inquiry.admissible_withWhich_iff (through checkWF)", "status": "needed for the withWhich encoding: witness CE22Arch.Ibad (constraint calling an undeclared law 0 is captured by the appended which-law)", "discharge": "part of checkWF"},
+    {"obligation": "rest of checkWF (org.wellFormed beyond acyclicity, cands length, report range, law-body scopes)", "used_by": "none in the closure route's warrant beyond the two above (CE22Arch.whichExec_sound_min)", "status": "not needed for closure-route soundness (proved)"},
+    {"obligation": "Inquiry.whichOK", "used_by": "reference route only (checkWF_withWhich); public-entry validation", "status": "not needed for soundness of the closure route (proved: closureStatus_verdict, CE22.whichLite_sound); it IS a meaning guard: ill-scoped bodies get a default reading (CE22.Examples.status_pBad)", "discharge": "by construction of κ, p, or a runtime check; keep it if κ, p are built from user data"},
+    {"obligation": "x < nDesc", "used_by": "closureStatus_verdict", "status": "discharged by the definition (List.range nDesc)"}
+  ],
+
+  "entries": [
+    {"entry": "Cascade.ask (.which a) / Cascade.askWith p", "module": "Cascade.Ask", "import_closure": 153, "decl_reach_of_entry_constant": "4772 / 105 modules", "caller_obligations": "none (validation at runtime)", "serves": true,
+     "work_per_question": "validateWhich: checkWF + whichOK; class test of which/status: checkWF + whichOK again; nDesc closureRun calls (strict, all run even after a stop), each re-grounding the whole extended input, state allowance 100000 each; on any resource stop (default policy): class test again (3rd checkWF) and nDesc fresh Reference.runPolar searches, including descriptions already settled"},
+    {"entry": "Cascade.CheckedInput.askWhich", "module": "Cascade.Checked", "import_closure": 154, "caller_obligations": "none", "serves": true, "work_per_question": "as ask minus one checkWF (the route class test still evaluates checkWF)"},
+    {"entry": "Cascade.askIn Cascade.Answer.Setting.which / Setting.which.askWith", "module": "Cascade.Answer.Which", "import_closure": 39, "decl_reach": "633 / 24", "caller_obligations": "none", "serves": true, "work_per_question": "identical to ask's which branch (ask_which is rfl)", "recommended_by": "architect-8 when the client wants the library's own refusals"},
+    {"entry": "Cascade.Answer.whichExec + whichStatus_agree", "module": "Cascade.Answer.Which", "import_closure": 39, "decl_reach": "566 / 21", "caller_obligations": "checkWF ∧ whichOK as stated (checkWF alone suffices: CE22Arch.whichExec_sound_wf)", "serves": true, "work_per_question": "nDesc closure searches, no validation"},
+    {"entry": "Inquiry.whichStatus + whichStatus_sound", "module": "Inquiry.Which", "import_closure": 28, "decl_reach": "489 / 16", "caller_obligations": "checkWF ∧ whichOK", "serves": "yes, but per-description outcomes rather than an answer list, and by the whole-problem reference search (no relevance closure); no completeness at finite allowance beyond whichStatus_complete (allowance none)"},
+    {"entry": "CE22.whichLite / CE22.CheckedIn.which", "module": "workspace ce22/WhichLite (imports Inquiry.Closure)", "import_closure": 31, "caller_obligations": "checkWF, once per input (CheckedIn)", "serves": true, "work_per_question": "≤ nDesc closure searches, stops at the first resource stop; no validation", "equivalence": "CE22.whichLite_iff_whichExec, CE22.strict_iff"}
+  ],
+  "non_entries": [
+    {"entry": "Cascade.Reference.run (.which κ p)", "why": "declines every which (run_which_reason)"},
+    {"entry": "Cascade.askScoped", "why": "returns notOffered (ask q) for which: the same reply from a heavier import"},
+    {"entry": "polar question with body someQ κ p", "why": "answers the definite disjunction, not the status list"},
+    {"entry": "Inquiry.whichFamily", "why": "answers a different object (the joint answer-set family; exponential, capped)"},
+    {"entry": "Inquiry.whichIssue / Inquiry.Mention", "why": "issue semantics, not executable"}
+  ],
+
+  "findings": [
+    "F1 (proved): the closure route's warrant needs checkWF (more exactly acyclicity + constraint law-scope) and not whichOK; whichOK guards meaning, not soundness.",
+    "F2 (measured): the public entry's 153-module closure and 4772-declaration reach are packaging; a which-only client can enter at 31 modules (Inquiry.Closure + 1 workspace module) with proved equal answers; declarations actually reached by the closure route's warrant span 21 modules.",
+    "F3 (argued from definitions, not timed): per-question work in the public entry repeats input validation 2–3 times, never shares grounding across descriptions or questions, runs all nDesc searches after a stop, and the fallback redoes settled descriptions.",
+    "F4 (proved with evaluated witness, architect-8): the constraint half of checkWF is needed for the withWhich encoding.",
+    "F5 (open): whether acyclicity is mathematically needed."
+  ],
+
+  "specs_for_formalizer": [
+    {"id": "S1", "statement": "theorem whichStatus_agree' (n) (a) (st) (hwf : a.I.checkWF = true) (h : whichExec n a = .answer st) : WhichCorrect a st", "status": "proved in workspace (CE22Arch.whichExec_sound_wf); proposal: make it the route's Pre and class test, i.e. Pre := checkWF, cls := checkWF"},
+    {"id": "S2", "statement": "Split Cascade.Answer.Which into Cascade.Answer.WhichCore (statusSem, WhichCorrect, closureStatus_verdict, whichExec, whichStatus_agree) importing only Inquiry.Closure and Cascade.Answer.Contract, and Cascade.Answer.Which (setting, account).", "status": "not done; expected closure ≈ 32"},
+    {"id": "S3", "statement": "Inquiry.Basic (and whatever needs only Pipeline) should import Cascade.Pipeline (+Semantics) instead of the umbrella Cascade.Core.", "status": "not attempted; declaration reach suggests no which declaration uses Json/Cost/EndToEndCost/Exact/Extension/Invariance/Listed/Relations/Consequences"},
+    {"id": "S4", "statement": "theorem closureRun_sound_cyclic? : either remove hc : I.org.H.acyclicCheck = true from closureRun_sound, or give an Input with a cyclic organization where closureRun returns a verdict ≠ semanticAnswer.", "status": "open"},
+    {"id": "S5", "statement": "A shared-grounding which evaluator: ground withWhich-free constraints once, solve per description on the answer block only; theorem: equal to whichLite whenever both answer (functional correctness gives it from soundness).", "status": "open; the soundness half reduces to WhichCorrect functionality"},
+    {"id": "S6", "statement": "whichMixed: fallback only on stopped descriptions (CE22Arch.whichMixed_sound) and, under the default policy, theorem: it answers whenever askWith default answers.", "status": "soundness proved by architect-8; the coverage comparison is open"}
+  ]
+}
