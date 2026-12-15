@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio, difflib, hashlib, importlib.util, json, os, re, subprocess, time, zipfile
 from pathlib import Path
 
-from . import archives as A, checks, core as C, shapes as SH, structure as ST, sweep as SW
+from . import archives as A, checks, core as C, expindex as EX, shapes as SH, structure as ST, sweep as SW
 
 NAME_RE = re.compile(r"^[^\s`«»\x00-\x1f]{1,300}$")
 PACKAGE_DIRS = {"mathlib": "mathlib", "batteries": "batteries", "aesop": "aesop", "Qq": "Qq",
@@ -417,9 +417,27 @@ class RefIndex:
                         continue
                     recs.append(((corpus, r["name"]), r["stree"], {"unused": r.get("unused") or []}))
                 t0 = time.time()
+                self._struct_recs = recs
                 self._struct = ST.StructIndex(recs)
                 self._struct.secs = round(time.time() - t0, 2)
         return self._struct or None
+
+    def struct_with_experimental(self):
+        """The adopted statements together with the experimental overlay (expindex, compiled commission Lean, each
+        keyed by its own corpus "experimental:<commit>:<path>"); rebuilt only when the overlay changes. Falls back to
+        the adopted index alone when there is no overlay."""
+        base = self.struct
+        if base is None:
+            return None
+        gen, extra = EX.overlay(self.meta.get("build_id", ""))
+        if not extra:
+            return base
+        if getattr(self, "_merged", (None,))[0] != gen:
+            t0 = time.time()
+            merged = ST.StructIndex(list(self._struct_recs) + extra)
+            merged.secs = round(time.time() - t0, 2)
+            self._merged = (gen, merged)       # one assignment: a concurrent reader sees the old or the new pair
+        return self._merged[1]
 
     @property
     def shapes(self):
@@ -854,7 +872,9 @@ STRUCT_NOTE = ("Structural matching (CASCADE-STRUCT-1) on the elaborated stateme
                "arguments, first-order and syntactic: nothing is unfolded, so a statement that says the same thing "
                "through a different definition is not found. A match is a lead to read the two statements together, "
                "never a finding that they are related as stated; no match says only that nothing in this index "
-               "matched. Not Mathlib (find_related_mathlib_results) and not experimental sources.")
+               "matched. Not Mathlib (find_related_mathlib_results). Rows with corpus experimental:<commit>:<path> come from the "
+               "experimental index: commission Lean compiled in the sandbox against this build and self-reported, not "
+               "part of the adopted build (see `provenance`); `experimental_index` says how much of it is compiled.")
 RELATED_NOTE = ("`generalizations`: statements from which this one follows by instantiating their variables and "
                 "hypotheses (each of their hypotheses is among this one's, after instantiation). `specializations`: "
                 "statements that follow from this one that way; `extra` lists the binders (often hypotheses) the "
@@ -863,11 +883,24 @@ RELATED_NOTE = ("`generalizations`: statements from which this one follows by in
                 "A specialization whose proof already cites the general statement is marked `cites`.")
 
 
-def _row(idx, key, **extra):
+def _row(idx, key, si=None, **extra):
     corpus, name = key
+    m = (si.meta.get(key) if si is not None else None) or {}
+    if m.get("experimental"):
+        return {"name": name, "kind": m.get("kind"), "module": m.get("module"), "statement": (m.get("type") or "")[:400],
+                "corpus": corpus, "source": m.get("source"), "path": m.get("path"),
+                "url": (m["url"] + f"#L{m['line']}") if m.get("url") and m.get("line") else m.get("url"),
+                "provenance": m.get("provenance"), **extra}
     d = idx.decls.get(name) or {}
     return {"name": name, "kind": d.get("kind"), "module": d.get("module"), "book": d.get("book"),
             "statement": (d.get("type") or "")[:400], "corpus": corpus, **extra}
+
+
+def _refs_of(idx, si, key):
+    m = si.meta.get(key) or {}
+    if m.get("experimental"):
+        return set(m.get("value_refs") or [])
+    return set((idx.decls.get(key[1]) or {}).get("value_refs") or [])
 
 
 def _resolver(si):
@@ -888,7 +921,7 @@ def _resolver(si):
     return resolve
 
 
-def search_structure(query, bname, ident, limit, match):
+def search_structure(query, bname, ident, limit, match, experimental=True):
     q = (query or "").strip()
     if not q or len(q) > 2000:
         raise C.GatewayError("query: a pattern or a declaration name, 1-2000 characters")
@@ -896,7 +929,7 @@ def search_structure(query, bname, ident, limit, match):
     if idx is None:
         raise C.GatewayError(f"structural search needs the served reference index, which is {state['state']} for "
                              f"{bname}: {state['why']}")
-    si = idx.struct
+    si = idx.struct_with_experimental() if experimental else idx.struct
     if si is None:
         raise C.GatewayError(f"the reference index of {bname} predates structural trees (CASCADE-STREE-1); it is "
                              "rebuilt by deploy step 55")
@@ -913,35 +946,44 @@ def search_structure(query, bname, ident, limit, match):
                                  "= ≠ ↔ → ∧ ∨ ¬ ≤ < ∈ ∉ ⊆ + - * / ++ ∘ and numerals; e.g. "
                                  "\"Relation.ReflTransGen ?E ?a ?b → ?P ?a\".")
         hits = si.pattern(pat, nv, limit=limit + 1)
-        rows = [_row(idx, k, where=w) for k, w in hits[:limit]]
+        order = lambda kw: (not kw[0][0].startswith("adopted:"),)     # adopted first, then experimental
+        rows = [_row(idx, k, si, where=w) for k, w in sorted(hits[:limit], key=order)]
         return {**base, "pattern": ST.show(pat), "results": rows, "count": len(rows),
-                "truncated": len(hits) > limit, "secs": round(time.time() - t0, 3), "note": STRUCT_NOTE}
+                "truncated": len(hits) > limit, "secs": round(time.time() - t0, 3), "note": STRUCT_NOTE,
+                "experimental_index": EX.status(ident["build_id"]) if experimental else "not searched"}
     key = (corpus, q)
     if key not in si.stmts:
-        if q in idx.decls:
+        exp = sorted(k for k in si.stmts if k[1] == q and k[0].startswith("experimental:"))
+        if exp:
+            key = exp[0]
+        elif q in idx.decls:
             raise C.GatewayError(f"{q} is a {idx.decls[q].get('kind')} or a generated declaration: structural "
                                  "relations cover this build's own theorems and definitions")
-        raise C.GatewayError(f"{q} is not a declaration of {bname} (fully qualified name)")
+        else:
+            raise C.GatewayError(f"{q} is not a declaration of {bname} or of an indexed experimental file "
+                                 "(fully qualified name)")
     st = si.stmts[key]
-    me = idx.decls[q]
-    vr = set(me.get("value_refs") or [])
+    me = _row(idx, key, si)
+    vr = _refs_of(idx, si, key)
     gens = si.generalizations(st, limit=200)
     specs = si.specializations(st, limit=200)
     spec_names = {k for k, _ in specs}
     equivalent = sorted(k for k, _ in gens if k in spec_names)
     eqs = set(equivalent)
     same = sorted(k for k in si.by_key.get(st.key, []) if k != key)
-    rows_g = [_row(idx, k, binding=r["binding"], cites=k[1] in vr) for k, r in gens if k not in eqs and k not in same]
-    rows_s = [_row(idx, k, extra=r["extra"], cites=q in (idx.decls.get(k[1]) or {}).get("value_refs", []))
+    rows_g = [_row(idx, k, si, binding=r["binding"], cites=k[1] in vr) for k, r in gens if k not in eqs and k not in same]
+    rows_s = [_row(idx, k, si, extra=r["extra"], cites=q in _refs_of(idx, si, k))
               for k, r in specs if k not in eqs and k not in same]
-    return {**base, "declaration": q, "statement": (me.get("type") or "")[:400],
+    return {**base, "declaration": q, "corpus": key[0], "statement": me["statement"],
+            **({"provenance": me.get("provenance"), "url": me.get("url")} if me.get("provenance") else {}),
             "unused_binders": (si.meta.get(key) or {}).get("unused") or [],
-            "same_statement": [_row(idx, k) for k in same][:limit],
-            "equivalent": [_row(idx, k) for k in equivalent][:limit],
+            "same_statement": [_row(idx, k, si) for k in same][:limit],
+            "equivalent": [_row(idx, k, si) for k in equivalent][:limit],
             "generalizations": rows_g[:limit], "specializations": rows_s[:limit],
             "counts": {"same_statement": len(same), "equivalent": len(equivalent), "generalizations": len(rows_g),
                        "specializations": len(rows_s)},
             "secs": round(time.time() - t0, 3), "struct_index_build_secs": getattr(si, "secs", None),
+            "experimental_index": EX.status(ident["build_id"]) if experimental else "not searched",
             "note": STRUCT_NOTE + " " + RELATED_NOTE}
 
 

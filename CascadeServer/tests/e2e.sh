@@ -201,10 +201,13 @@ deps)
   ok $? "shape search over the served index, labelled"
   # Structural search (CASCADE-STRUCT-1): a Loogle-style pattern over the build's own statements, and a declaration's
   # structural relations (1.0.1: zoom_exact_via_exchange restates Abstraction.zoom_exact with binders reordered)
-  api search_theorems '{"query":"Relation.ReflTransGen ?E ?a ?b","match":"pattern","limit":50}' | jqok 'd["ok"] and d["result"]["match"] == "pattern" and d["result"]["count"] > 0 and all(r["corpus"].startswith("adopted:") for r in d["result"]["results"]) and "never a finding" in d["result"]["note"]'
-  ok $? "structural pattern search over Cascade's own statements"
+  api search_theorems '{"query":"Relation.ReflTransGen ?E ?a ?b","match":"pattern","limit":50}' | jqok 'd["ok"] and d["result"]["match"] == "pattern" and d["result"]["count"] > 0 and any(r["corpus"].startswith("adopted:") for r in d["result"]["results"]) and all(r["corpus"].startswith(("adopted:", "experimental:")) and (r["corpus"].startswith("adopted:") or "self-reported" in r["provenance"]) for r in d["result"]["results"]) and "never a finding" in d["result"]["note"] and "experimental_index" in d["result"]'
+  ok $? "structural pattern search over Cascade's own statements (experimental rows labelled)"
   api search_theorems '{"query":"Cascade.Abstraction.zoom_exact","match":"related","limit":50}' | jqok 'd["ok"] and set(d["result"]["counts"]) == {"same_statement","equivalent","generalizations","specializations"} and "unused_binders" in d["result"]'
   ok $? "structural relations of a declaration"
+  # The sweep store (CASCADE-SWEEP-1): state="all" lists without marking anything presented
+  api sweep_candidates '{"state":"all","limit":3}' | jqok 'd["ok"] and "results" in d["result"] and (d["result"]["run"] is None or (d["result"]["inputs"]["build_id"] and all(c["fingerprint"] and c["members"] for c in d["result"]["results"])))'
+  ok $? "sweep candidates listed from the latest deterministic run"
   # CE-16: pairwise unfolding (a declaration against itself: identical structure and definitionally equal; the call
   # long-polls, so it is repeated while running)
   for i in 1 2 3 4 5 6 7 8 9 10; do

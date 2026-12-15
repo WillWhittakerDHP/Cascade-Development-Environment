@@ -1272,6 +1272,43 @@ def by_decl(b, recs=None):
     return {"active_release": active, "found": out}
 
 
+def exp_units(b, recs=None):
+    """The experimental Lean files the memory cites, for the gateway's experimental structural index: every
+    (commit, path) named by a pinned citation (`lean`/`indexed_lean` with an exp: source and a path) or linked from a
+    record body as a blob URL of this repository at a full commit, with up to five citing records each."""
+    recs = load_read() if recs is None else recs
+    link = re.compile(r"https://github\.com/WillWhittakerDHP/Cascade-Development-Environment/blob/([0-9a-f]{40})/([^\s<>\]\)#?]+\.lean)")
+    units = {}
+    for rid, r in recs.items():
+        found = set()
+        for item in citations(r["fm"]):
+            src, path = str(item.get("source", "")), item.get("path")
+            if re.fullmatch(r"exp:[0-9a-f]{40}", src) and isinstance(path, str) and path.endswith(".lean"):
+                found.add((src[4:], path))
+        for m in link.finditer(r["body"]):
+            found.add((m[1], m[2]))
+        for key in found:
+            units.setdefault(key, []).append(rid)
+    out = [{"source": "exp:" + c, "path": p, "count": len(ids), "records": sorted(ids)[:5]}
+           for (c, p), ids in sorted(units.items())]
+    return {"units": out, "count": len(out)}
+
+
+def open_questions(b, recs=None):
+    """Open questions with the identifiers each writes in backticks and the declarations it already cites: the
+    input of the gateway sweep's `answers_question` leads (constants a question names, matched structurally)."""
+    recs = load_read() if recs is None else recs
+    out = []
+    for rid, r in sorted(recs.items()):
+        fm = r["fm"]
+        if fm.get("kind") != "question" or fm.get("state", "open") != "open":
+            continue
+        names = re.findall(r"`([A-Za-z_][\w'.]*[\w'])`", r["body"])
+        out.append({"id": rid, "title": title_of(r["body"])[:200], "names": list(dict.fromkeys(names))[:40],
+                    "cites": sorted(_cited(fm))})
+    return {"questions": out, "count": len(out)}
+
+
 # ----------------------------------------------------------------------------------------------- write log
 LOG_FIELDS = {"Cascade-Research-Op": "op", "Cascade-Research-Record": "record", "Cascade-Research-Principal": "principal",
               "Cascade-Research-Commission": "commission", "Cascade-Research-Participant": "participant"}
@@ -5701,7 +5738,8 @@ class Handler(BaseHTTPRequestHandler):
             "/commission/state": lambda: commission_state(b),
             "/commission/check": lambda: commission_check(b),
             "/commission/transcript": lambda: commission_transcript(b),
-            "/by_decl": lambda: by_decl(b), "/commission/log": lambda: commission_log(b),
+            "/by_decl": lambda: by_decl(b), "/exp_units": lambda: exp_units(b),
+            "/open_questions": lambda: open_questions(b), "/commission/log": lambda: commission_log(b),
             "/revise": lambda: revise(b), "/grounds": lambda: grounds_report(b),
             "/between": lambda: between(b), "/partners": lambda: partners(b), "/changes": lambda: changes(b),
             "/atlas/card": lambda: atlas_card(b), "/atlas/editions": lambda: {"editions": _atlas_editions(),
