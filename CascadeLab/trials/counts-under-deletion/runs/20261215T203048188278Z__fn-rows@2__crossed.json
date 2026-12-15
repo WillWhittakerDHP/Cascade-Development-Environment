@@ -1,0 +1,130 @@
+{
+ "schema": "CASCADELAB-TRIAL-RUN-1",
+ "capability": "counts-under-deletion",
+ "alternative": "fn-rows",
+ "version": "2",
+ "demand": "counts-after-deletions",
+ "workload": "workloads/crossed.json",
+ "fixture": {
+  "path": "CascadeLab/examples/sql/crossed.json",
+  "relation": "G",
+  "sha256": "36529243103d5622aa602e1ef2580b567e915d5e16bbeb63caab4ceea9acb398"
+ },
+ "keys": {
+  "demand": "abfeea08340419390afccaf91491dfa837d1e5b6ac67afdbdddfbb15a6931016",
+  "alternative": "2df7444aebd4bc99fb94785fe13102a81e02b2e4ffe80189b16a2bb7fc24675d",
+  "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
+  "workload": "0653a82b86cc8e505371e9ad140bf8cc8c054de389e93fb38fad45b9412df1a0",
+  "driver": "1897b3f1487f0aac88af0576d00fa37a0b485bcd5a652475caf479b34873603e",
+  "fixture": "36529243103d5622aa602e1ef2580b567e915d5e16bbeb63caab4ceea9acb398"
+ },
+ "files": {
+  "alternative": "alternatives/fn-rows/v2.py",
+  "reference": "reference.py"
+ },
+ "environment": {
+  "lab": "CascadeLab-1.18.0",
+  "python": "3.12.3",
+  "sqlite": "3.45.1"
+ },
+ "access": {
+  "passed_to_alternative": "initial and limits once (make), then each operation alone (apply), then the query name (observe); never the reference, the demand, the workload file or the source after loading",
+  "enforced": [
+   "what the runner passes (separate process, request on stdin)",
+   "wall-clock timeout per run (reported as a stopped outcome, never as an obstruction)",
+   "SQL alternatives: the Lab's SQLite authorizer (no ATTACH, PRAGMA, transaction control)"
+  ],
+  "assumed": [
+   "the alternative does not read files or the network on its own (not confined beyond the research server's job sandbox)",
+   "search budgets in `limits` are honoured by the alternative itself"
+  ]
+ },
+ "limits": {},
+ "timeout_s": 60,
+ "started": "2026-12-15T20:30:48Z",
+ "applicable": true,
+ "verdict": "pass",
+ "checkpoints": [
+  {
+   "at": "initial",
+   "op": null,
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  },
+  {
+   "at": "op1",
+   "op": [
+    "delete",
+    0,
+    0
+   ],
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  }
+ ],
+ "first_divergence": null,
+ "error": null,
+ "traceback": null,
+ "costs": {
+  "observed": true,
+  "wall_s": 0.0427,
+  "children_max_rss_kb": 25480,
+  "state_sizes": [
+   4,
+   4
+  ],
+  "note": "observed on this machine for this workload; not a bound"
+ }
+}

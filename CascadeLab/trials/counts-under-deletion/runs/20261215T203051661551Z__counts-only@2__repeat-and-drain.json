@@ -1,0 +1,44 @@
+{
+ "schema": "CASCADELAB-TRIAL-RUN-1",
+ "capability": "counts-under-deletion",
+ "alternative": "counts-only",
+ "version": "2",
+ "demand": "counts-after-present-deletions",
+ "workload": "workloads/repeat-and-drain.json",
+ "fixture": null,
+ "keys": {
+  "demand": "1e0d4a74540412f3d7866b6ff95452e7404c0cf4ca65c5f2300c4e666014f9b3",
+  "alternative": "2688a161e80d0a8a57000a085fb52ec356b604dbc5d49d1fb005b66195cc8318",
+  "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
+  "workload": "27b81f28077bac8256dc3756f18d95cda98a2d1153c9e751b11291d76972e788",
+  "driver": "1897b3f1487f0aac88af0576d00fa37a0b485bcd5a652475caf479b34873603e"
+ },
+ "files": {
+  "alternative": "alternatives/counts-only/v2.py",
+  "reference": "reference.py"
+ },
+ "environment": {
+  "lab": "CascadeLab-1.18.0",
+  "python": "3.12.3",
+  "sqlite": "3.45.1"
+ },
+ "access": {
+  "passed_to_alternative": "initial and limits once (make), then each operation alone (apply), then the query name (observe); never the reference, the demand, the workload file or the source after loading",
+  "enforced": [
+   "what the runner passes (separate process, request on stdin)",
+   "wall-clock timeout per run (reported as a stopped outcome, never as an obstruction)",
+   "SQL alternatives: the Lab's SQLite authorizer (no ATTACH, PRAGMA, transaction control)"
+  ],
+  "assumed": [
+   "the alternative does not read files or the network on its own (not confined beyond the research server's job sandbox)",
+   "search budgets in `limits` are honoured by the alternative itself"
+  ]
+ },
+ "limits": {},
+ "timeout_s": 60,
+ "started": "2026-12-15T20:30:51Z",
+ "applicable": false,
+ "why": "operation 6 ['delete', 0, 1] violates the precondition 'present'",
+ "verdict": "not_applicable",
+ "checkpoints": []
+}

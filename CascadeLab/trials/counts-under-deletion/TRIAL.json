@@ -55,6 +55,20 @@
      "file": "alternatives/fn-rows/v1.py",
      "demand": "counts-after-deletions",
      "note": "adjacency map x -> set of y"
+    },
+    "2": {
+     "file": "alternatives/fn-rows/v2.py",
+     "demand": "counts-after-deletions",
+     "inherits": "fn-rows@1",
+     "note": "flat pair set plus maintained Counter by x; O(1) counts update",
+     "changed": {
+      "demand": "unchanged",
+      "evidence": "unchanged",
+      "access": "unchanged: the updater still receives only the request",
+      "representation": "changed: flat set of pairs plus a maintained count by x (instead of an adjacency map x -> set of y)",
+      "procedure": "changed: decrement the stored count only when the pair was in the set; counts read directly",
+      "resources": "|G| pairs plus |X| counts"
+     }
     }
    }
   },
@@ -91,7 +105,8 @@
  "workloads": [
   "workloads/diagonal.json",
   "workloads/crossed.json",
-  "workloads/rectangle.json"
+  "workloads/rectangle.json",
+  "workloads/repeat-and-drain.json"
  ],
  "regressions": [
   "regressions/absent-pair-delete.json"
