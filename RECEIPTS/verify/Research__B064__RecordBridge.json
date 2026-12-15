@@ -1,0 +1,82 @@
+{
+ "schema": "CASCADE-LEAN-VERIFY-1",
+ "entry_point": "Research/B064/RecordBridge.lean",
+ "foundation_build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+ "workspace_head": null,
+ "kernels": [
+  "leanchecker"
+ ],
+ "verified_at": "2026-12-15T17:24:24Z",
+ "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx), depends on no axiom outside propext, Classical.choice, Quot.sound (its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
+ "modules": [
+  {
+   "path": "Research/B032/FutureTests.lean",
+   "module": "Research.B032.FutureTests",
+   "sha256": "49ff07e127dbb003b357e9f27d35ad9df70bdbe2c07552ac01d166abad45e9a1",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 61,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 11.2
+    }
+   }
+  },
+  {
+   "path": "Research/B032/TestCalculus.lean",
+   "module": "Research.B032.TestCalculus",
+   "sha256": "4e6b5ac9203f120eb1d51569d769f243dfbea08bc606cabe6aa790522a0a3c73",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 46,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 9.4
+    }
+   }
+  },
+  {
+   "path": "Research/B064/PoolingCertificates.lean",
+   "module": "Research.B064.PoolingCertificates",
+   "sha256": "ec2f09c584908635bc0697e49535ef188cf2ebed23f7bacd4ba07fd49251543e",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 132,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 12.6
+    }
+   }
+  },
+  {
+   "path": "Research/B064/RecordBridge.lean",
+   "module": "RecordBridge",
+   "sha256": "09bf38cf2ab9707c382293ead7bc233c00ccc832b37dab998871355d24f1aa82",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 12,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 12.9
+    }
+   }
+  }
+ ]
+}
