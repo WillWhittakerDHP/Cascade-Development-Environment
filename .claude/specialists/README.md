@@ -21,10 +21,11 @@ The [callable routines](ROUTINES.md) give examples, the limits of each assignmen
 | Am I entitled to this claim? | [Critic](../agents/cascade-critic.md) | Independent reconstruction, a rival, a counterexample, a sharper statement or a review. Give the claim, scope and declarations. Withhold the defense. |
 | What exactly could we prove? | [Formalizer](../agents/cascade-formalizer.md) | Develop a construction in Lean, establish a translation, separate two accounts or isolate the obstruction. Give the intended use as well as the target. |
 | Does that word still license this inference? | [Lexicographer](../agents/cascade-lexicographer.md) | RESOLVE a use, DETECT distinct readings, GUARD an argument, NAME a construction or VERIFY a rename. Give the passage and the inference at stake. |
-| What does the situation itself warrant? | [Banker](../agents/cascade-banker.md) | REFERENCE for cases to think with, EXAMINE for a blind test of a sealed claim, CURATE for work on the bank. Keep these in separate runs. |
+| What does the situation itself warrant? | [Banker](../agents/cascade-banker.md) | Find examples in the bank, locate new situations across systems and whole houses, extract supported data for an experiment, curate cases or examine a sealed claim blind. Keep these in separate runs. |
 | How have others approached this? | [Librarian](../agents/cascade-librarian.md) | Learn an outside theory or implementation, recover a source, locate a mismatch or propose a precise bridge to Cascade. |
+| How could someone understand and use this? | [Teacher](../agents/cascade-teacher.md) | Explain a connection, create slides, write a teaching entry on adopted mathematics, build a card or Lean Atlas view, revise a lesson or try an argument as a fresh reader. |
 
-Two colleagues also have specialized responsibilities. The [Teacher](../agents/cascade-teacher.md) explains connections and revises lessons on request. The [Migration assistant](../agents/cascade-migration-assistant.md) handles release and environment transitions under the [migration runbook](MIGRATION_RUNBOOK.md). Asking for a reader’s judgment on a proposed account carries no permission to publish a lesson, migrate files or deploy anything.
+The [Migration assistant](../agents/cascade-migration-assistant.md) handles release and environment transitions under the [migration runbook](MIGRATION_RUNBOOK.md). Asking for a reader’s judgment on a proposed account carries no permission to publish a lesson, migrate files or deploy anything.
 
 ## What a request means
 
