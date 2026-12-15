@@ -91,7 +91,9 @@ t0=$(date +%s)
 # marked released, so a launch still pending when this step is interrupted can never build unheld (see release).
 # In the background with `wait`: bash runs a trapped signal's handler only after a *foreground* child exits, which
 # here could be two hours; `wait` returns at once on the signal, so the trap stops the unit and releases the hold.
-( systemd-run --quiet --wait --pipe --collect --unit="$unit" --uid=cascade-lean --gid=cascade-lean \
+# Not --quiet: with --wait, systemd-run's closing summary ("Memory peak: …") is the only record of the build's peak
+# (--collect removes the unit, so it cannot be read afterwards); --quiet suppressed it and L1 logged "unrecorded".
+( systemd-run --wait --pipe --collect --unit="$unit" --uid=cascade-lean --gid=cascade-lean \
   --property=MemoryMax="$mem" --property=MemorySwapMax=0 --property=CPUWeight=25 --property=Nice=10 \
   --property=RuntimeMaxSec="$runmax" \
   --property=ExecStartPre="+/usr/bin/python3 -I -B $DEPLOY_DIR/admission_hold.py guard $HOLD --unit $unit --id $hid" \
