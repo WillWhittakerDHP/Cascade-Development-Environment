@@ -5060,6 +5060,38 @@ def _atlas_build(prep):
     os.replace(tmp, ATLAS_DIR / f"{prep['commit']}.json")
 
 
+def atlas_citations(b):
+    """Immutable citation index for the exact public members of a saved Atlas edition. Called under LOCK."""
+    commit = b.get("at")
+    if not isinstance(commit, str) or not re.fullmatch("[0-9a-f]{40}", commit):
+        raise Bad("at: a complete memory commit is required")
+    edition = ATLAS_DIR / f"{commit}.json"
+    if not edition.is_file():
+        raise Missing("this Atlas edition has not been built")
+    cache = ATLAS_DIR.parent / "citations-v1" / edition.name
+    if cache.is_file():
+        return cache.read_bytes()
+    records, _ = load_at(commit)
+    cards = {}
+    for card in json.loads(edition.read_bytes())["cards"]:
+        rid = card["id"]
+        names = {}
+        for item in citations(records[rid]["fm"]):
+            if not isinstance(item, dict):
+                continue
+            name = item.get("decl")
+            if isinstance(name, str) and name.strip():
+                experimental = any(str(item.get(field, "")).startswith("exp:") for field in ("source", "build"))
+                names[name] = names.get(name, 0) | (2 if experimental else 1)
+        cards[rid] = names
+    # Flags describe the citation's provenance, independently of a name match in the compiled release.
+    raw = json.dumps({"schema": "cascade.atlas-citations/1", "commit": commit, "cards": cards},
+                     ensure_ascii=False, separators=(",", ":"))
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    atomic(cache, raw)
+    return raw.encode("utf-8")
+
+
 def atlas_card(b):
     """One card as it stood at a memory commit: title, body and the frontmatter a reader needs."""
     commit = _atlas_commit(b)
@@ -5818,6 +5850,20 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {"ok": False, "error": str(e)})
         if self.path == "/atlas/edition":
             return self.atlas_edition(b)
+        if self.path == "/atlas/citations":
+            try:
+                with LOCK:
+                    raw = atlas_citations(b)
+            except Bad as e:
+                return self.reply(e.code, {"ok": False, "error": str(e)})
+            except Exception as e:
+                traceback.print_exc()
+                return self.reply(500, {"ok": False, "error": f"internal error: {type(e).__name__}"})
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            return self.wfile.write(raw)
         former = None
         if self.path in ("/get", "/history", "/grounds") and isinstance(b.get("id"), str) and b["id"] in key_map():
             former, b["id"] = b["id"], key_map()[b["id"]]       # a former name reads its card, and says so

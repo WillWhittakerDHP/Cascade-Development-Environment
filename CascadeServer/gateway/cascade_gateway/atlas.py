@@ -219,6 +219,16 @@ async def data_at(r: Request):
     return _data_response(c, p)
 
 
+async def edition_citations(r: Request):
+    commit = r.path_params["commit"]
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        return JSONResponse({"error": "A full memory commit is required."}, 400)
+    code, _, raw = await _raw("/atlas/citations", {"at": commit})
+    if code != 200:
+        return Response(raw, status_code=code, media_type="application/json", headers={"Cache-Control": "no-store"})
+    return _data_response(commit, raw)
+
+
 async def api_card(r: Request):
     q = r.query_params
     return JSONResponse(await _json("/atlas/card", {k: q.get(k) for k in ("id", "at") if q.get(k)}),
@@ -283,6 +293,7 @@ ROUTES = [Route("/atlas", to_slash), Route("/atlas/", gated(page_latest)),
           Route("/atlas/e/{commit}", to_slash), Route("/atlas/e/{commit}/", gated(page_edition)),
           Route("/atlas/preview/{ws}", to_slash), Route("/atlas/preview/{ws}/", gated(page_preview)),
           Route("/atlas/data/latest", gated(data_latest)), Route("/atlas/data/{commit}.json", gated(data_at)),
+          Route("/atlas/data/{commit}/citations.json", gated(edition_citations)),
           Route("/atlas/api/card", gated(api_card)), Route("/atlas/api/editions", gated(api_editions)),
           Route("/atlas/api/changes", gated(api_changes)), Route("/atlas/api/source", gated(api_source))]
 PUBLIC_PREFIX = "/atlas/"         # and "/atlas" itself (app.Auth): the cookie gate above guards them
