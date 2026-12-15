@@ -1,0 +1,54 @@
+{
+  "schema": "ce22-structure-1 (described in account.md §0)",
+  "seed": {"card": "q5h377qr", "requested_memory_commit": "36dbaafd", "revision_read": "81f901d4fe0a039f (current); mathematics identical to 68839c33fff8addc (wording-only revision between them)", "note": "research_get accepts no `at`; the revision in force at 36dbaafd could not be pinned by tool"},
+  "release": {"id": "1.0.1", "build": "1.0.1+lean4.36.0-1657eb89fad5eb75"},
+  "setting": {
+    "carrier": "S ⊆ X",
+    "descriptions": "r i : X → L i, i ∈ ι",
+    "E": "E A i = r i '' A",
+    "R": "R e = {x ∈ S | ∀ i, r i x ∈ e i}"
+  },
+  "concepts": [
+    {"id": "gc", "statement": "A ⊆ S → ((∀ i, E A i ⊆ e i) ↔ A ⊆ R e)", "in_release": "absent (no E/R pair; Mathlib Set.image_preimage is the one-description case)", "workspace_decl": "CE22.gc", "card_decl": "Research.B026.Recon.gc (exp:07ea2371)"},
+    {"id": "closure_laws", "statement": "E∘R∘E = E on A ⊆ S; R∘E∘R = R", "in_release": "absent in general", "workspace_decl": ["CE22.E_R_E", "CE22.R_E_R"]},
+    {"id": "realization", "statement": "(∃ A ⊆ S, E A = e) ↔ E(R e) = e", "in_release": "instances only", "workspace_decl": "CE22.realize_iff"},
+    {"id": "recovery", "statement": "R(E A) = A", "in_release": "instances only (two descriptions)"},
+    {"id": "recon_eq_iff", "statement": "A = R e ↔ A = R(E A) ∧ E A = E(R e)", "in_release": "absent", "workspace_decl": "CE22.recon_eq_iff"},
+    {"id": "separation", "statement": "E injective on subsets of S ↔ ∀ A ⊆ S, R(E A) = A", "in_release": "absent", "workspace_decl": "CE22.separates_iff"},
+    {"id": "locally_settled", "statement": "∀ x ∈ S, ∃ i, ∀ a ∈ S, r i a = r i x → v a = v x", "in_release": "absent; uniform special case is Cascade.Observation.Resolves S (r i) v", "workspace_decl": ["CE22.LocallySettled", "CE22.locallySettled_of_resolves"]},
+    {"id": "preserves_all_iff", "statement": "(∀ A ⊆ S, v '' R(E A) = v '' A) ↔ LocallySettled S r v", "in_release": "absent", "workspace_decl": "CE22.preserves_all_iff"},
+    {"id": "profile_vs_each", "statement": "joint profile preserved ↔ one description settles all questions per case; each field ↔ one per question per case", "in_release": "absent in this setting; analogous gap in Organization.Redescription.Joint.Atomic.single_not_joint (different setting)", "workspace_decl": null, "lean_work": "corollaries of CE22.preserves_all_iff with v := profile / v := w q"}
+  ],
+  "release_instances": [
+    {"release_decl": "Cascade.Assembly.join", "reading": "R on carrier matched ι κ with descriptions fst,snd", "relation": "equal", "bridge": "CE22.join_eq_R", "grade": "formal (this workspace)"},
+    {"release_decl": "Cascade.Assembly.irect_iff / IRect", "reading": "recovery Γ = R(E Γ) on matched carrier", "relation": "equivalent", "bridge": "CE22.irect_iff_recovery", "grade": "formal (this workspace)"},
+    {"release_decl": "Cascade.Assembly.rect_iff_product / Rect", "reading": "recovery on the full carrier", "relation": "equivalent", "bridge": "CE22.rect_iff_recovery", "grade": "formal (this workspace)"},
+    {"release_decl": "Cascade.Assembly.Amalg", "reading": "recovery of the realized pairs (ins,out)''Γ on matched carrier", "relation": "equivalent", "bridge": "CE22.amalg_iff_recovery", "grade": "formal (this workspace)"},
+    {"release_decl": "Cascade.Assembly.fieldEq_iff_amalg", "reading": "interface field locality for every evidence ↔ recovery of realized pairs", "relation": "composition with amalg_iff_recovery", "bridge": null, "grade": "formal by composition (not stated as one theorem)"},
+    {"release_decl": "Cascade.Assembly.EmptyJoin.no_admissible", "reading": "realization failure: supplied sides {true},{false}, R e = ∅", "relation": "instance", "bridge": "CE22.emptyJoin_not_realized", "grade": "formal (this workspace)"},
+    {"release_decl": "Cascade.Decomposition.marginalProduct", "reading": "R(E W) on full carrier, list form", "relation": "membership-equal", "bridge": "CE22.mem_marginalProduct_iff", "grade": "formal (this workspace)"},
+    {"release_decl": "Cascade.Decomposition.subset_marginalProduct", "reading": "le_R_E", "relation": "instance (via mem_marginalProduct_iff)", "bridge": null, "grade": "argued-immediate"},
+    {"release_decl": "Cascade.Decomposition.marginal_product_sound", "reading": "consequence of v''A ⊆ v''R(E A): a determined answer on R(E A) is determined on A", "relation": "instance of image_subset_image_R_E (list evaluator)", "bridge": null, "grade": "argued"},
+    {"release_decl": "Cascade.Decomposition.corr_cross_query", "reading": "answer loss for v = (x0 = x1) on the diagonal", "relation": "list-form twin of CE22.diag_answer_lost", "bridge": "CE22.diag_answer_lost (set form)", "grade": "formal set form; list link argued"},
+    {"release_decl": "Cascade.Decomposition.corr_unary_query", "reading": "a coordinate question is preserved (that coordinate's description settles it everywhere)", "relation": "instance of preserves_all_iff ← direction", "bridge": null, "grade": "argued"},
+    {"release_decl": "Cascade.Family.pair_field_sub", "reading": "le_R_E for the joint field read through fst,snd", "relation": "instance", "bridge": "CE22.pair_field_eq_R", "grade": "formal (this workspace)"},
+    {"release_decl": "Cascade.Family.pair_field_strict", "reading": "recovery failure of the diagonal joint field", "relation": "instance", "bridge": "CE22.diag_not_recovered", "grade": "formal (this workspace)"},
+    {"release_decl": "Cascade.Family.pair_field_product", "reading": "recovery holds for product families", "relation": "instance", "bridge": null, "grade": "argued-immediate"},
+    {"release_decl": "Cascade.JoinTree.RelTree.FullJoin", "reading": "R on full carrier K → V with descriptions 'restriction to schema' (tuple agreement on schema, not literal restriction maps)", "relation": "argued identification", "bridge": null, "grade": "argued", "lean_work": "FullJoin = R univ (restrict to U.S) (relations) up to the schema-agreement encoding"},
+    {"release_decl": "Cascade.JoinTree.RelTree.projection_eq", "reading": "realization E(R e) = e under running intersection + edge consistency (gluing)", "relation": "argued instance", "bridge": null, "grade": "argued"},
+    {"release_decl": "Cascade.JoinTree.Gap.consistent_without_join, Triangle.path_consistent_without_join, Cascade.Assembly.CyclicMarginals.cyclic", "reading": "realization failures without running intersection", "relation": "argued instances", "bridge": null, "grade": "argued"},
+    {"release_decl": "Cascade.Observation.Resolves", "reading": "uniform (single-description) settling", "relation": "sufficient for LocallySettled", "bridge": "CE22.locallySettled_of_resolves", "grade": "formal (this workspace)"}
+  ],
+  "release_lookalikes_not_instances": [
+    {"release_decl": "Cascade.Family.hull_gc (Cascade.Family.Hull)", "why": "a different Galois connection: family of sets ↦ (⋂, ⋃) interval vs concretization; not extraction through local descriptions"},
+    {"release_decl": "Cascade.Assembly.order_exact_iff", "why": "compares assembling vs redescribing order; related in spirit (a back condition) but not an E/R exactness demand as stated"},
+    {"release_decl": "Organization.Redescription.Joint.Atomic.single_not_joint", "why": "coarse/fine presentations under a point split, not A vs R(E A); same shape as each-field vs joint-profile only by analogy (the card says so too)"}
+  ],
+  "absent_from_release": ["general E/R pair and gc", "recon_eq_iff", "realize_iff", "separation ↔ recovery of every family", "LocallySettled / preserves_all_iff / profile and each-question forms", "B002 T1 (Research.B002.image_eq_join_iff) and its B026 restatements", "RR18.LocalHull", "IntegratedRecovery.finite_closure_criterion"],
+  "memory_relations_proposed": [
+    {"from": "q5h377qr", "to": "kgmk83rg", "relation": "relates", "note": "release irect_iff is recovery for two descriptions on the matched carrier (CE22.irect_iff_recovery)"},
+    {"from": "q5h377qr", "to": "xhjd8g2v", "relation": "relates", "note": "marginalProduct = R(E W); marginal_product_sound is v''A ⊆ v''R(E A); corr_cross_query is answer loss"},
+    {"from": "q5h377qr", "to": "pwz9d29f", "relation": "relates", "note": "join-tree projection_eq is realization (gluing) under running intersection, argued"}
+  ],
+  "lean_files": [{"path": "ce22/ReconBridge.lean", "lean_check": "ok", "build": "1.0.1+lean4.36.0-1657eb89fad5eb75", "declarations": 38, "axioms": ["propext", "Classical.choice", "Quot.sound"], "warnings": "deprecations only (Set.mem_setOf_eq, push_neg)"}]
+}
