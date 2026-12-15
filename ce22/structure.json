@@ -1,0 +1,66 @@
+{
+  "schema": "ce22.structure/1 (described in ce22/account.md §0)",
+  "build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+  "workspace": "ce22-830322",
+  "lean_file": "ce22/CutJoin.lean",
+  "declarations": [
+    {"name": "Cascade.Assembly.join", "kind": "def", "source": "release", "statement": "join Γ₁ Γ₂ K = {p | p.1 ∈ Γ₁ ∧ p.2 ∈ Γ₂ ∧ K p.1 p.2}"},
+    {"name": "Cascade.Assembly.IRect", "kind": "def", "source": "release", "statement": "(∀ p ∈ Γ, ι p.1 = κ p.2) ∧ (∀ p p' ∈ Γ, ι p.1 = κ p'.2 → (p.1, p'.2) ∈ Γ)"},
+    {"name": "Cascade.Assembly.PreSurgery", "kind": "structure", "source": "release", "statement": "ins : M → X, out : M → Y, ι : X → I, κ : Y → I, compat : ∀ m ∈ Γ, ι (ins m) = κ (out m)"},
+    {"name": "Cascade.Assembly.Amalg", "kind": "def", "source": "release", "statement": "∀ m m' ∈ Γ, ι (ins m) = κ (out m') → ∃ m'' ∈ Γ, ins m'' = ins m ∧ out m'' = out m'"},
+    {"name": "Cascade.Assembly.irect_iff", "kind": "theorem", "source": "release", "axioms": ["propext", "Quot.sound"], "statement": "IRect ι κ Γ ↔ Γ = join (fst '' Γ) (snd '' Γ) (ι x = κ y)", "used_by": ["Cascade.Assembly.rect_iff_product"]},
+    {"name": "Cascade.TreeFamily.Tree.cut", "kind": "def", "source": "release", "statement": "root cut at n: ins/out = root value with first n / remaining subtree labels; ι = κ = Prod.fst"},
+    {"name": "Cascade.TreeFamily.Tree.amalg_cut", "kind": "theorem", "source": "release", "axioms": ["propext"], "statement": "Amalg (Tree.cut ⟨vals, F.append G⟩ F.len)", "proved_from": ["Cascade.TreeFamily.Forest.fits_append", "Cascade.TreeFamily.Forest.len_of_fits", "Cascade.TreeFamily.Labels.splitAt_append"]},
+    {"name": "Cascade.TreeFamily.Tree.cut_image", "kind": "theorem", "source": "release", "axioms": ["propext", "Quot.sound"], "statement": "(ins,out) '' Fits⟨vals,F.append G⟩ = join (Fits⟨vals,F⟩) (Fits⟨vals,G⟩) (x.1 = y.1)", "proved_from": ["Cascade.TreeFamily.Forest.fits_append", "Cascade.TreeFamily.Forest.fits_append_split", "Cascade.TreeFamily.Forest.len_of_fits", "Cascade.TreeFamily.Labels.splitAt_append"], "used_by": []},
+    {"name": "Cascade.TreeFamily.Tree.fits_edge_join", "kind": "theorem", "source": "release", "axioms": ["propext"], "statement": "⟨vals, cons c t.vals t.kids rest⟩.Fits (p, cons a ka ra) ↔ ((a,ka),(p,ra)) ∈ join (t.Fits) (⟨vals,rest⟩.Fits) (c y.1 x.1)", "proof": "simp [Tree.Fits, Forest.Fits, join]; tauto (unfolding)", "used_by": []},
+    {"name": "Form.Pres.Open.Cut.amalg", "kind": "theorem", "source": "release", "statement": "Amalg (C.pre nm)", "proved_from": ["Form.Pres.Open.Cut.recomb_completes", "Form.Pres.Open.Cut.recomb_disc", "Form.Pres.Open.Cut.ins_recomb", "Form.Pres.Open.Cut.out_recomb"]},
+    {"name": "Form.Pres.Open.Cut.fibre_product", "kind": "theorem", "source": "release", "axioms": ["propext", "Classical.choice", "Quot.sound"], "statement": "(ins,out) '' C.fam nm = join (ins '' fam) (out '' fam) (face x = face y)", "proved_from": ["Form.Pres.Open.Cut.amalg", "Form.Pres.Open.Cut.face_compat"], "used_by": []},
+
+    {"name": "CE22.join_trivial", "kind": "theorem", "source": "workspace", "statement": "Γ = join (fst '' Γ) (snd '' Γ) (fun x y => (x,y) ∈ Γ) for every Γ"},
+    {"name": "CE22.img", "kind": "def", "source": "workspace", "statement": "img S = (ins, out) '' Γ"},
+    {"name": "CE22.fibre_product_of_amalg", "kind": "theorem", "source": "workspace", "statement": "Amalg S → img S = join (ins '' Γ) (out '' Γ) (ι x = κ y)"},
+    {"name": "CE22.amalg_of_fibre_product", "kind": "theorem", "source": "workspace", "statement": "converse of fibre_product_of_amalg"},
+    {"name": "CE22.fibre_product_of_amalg'", "kind": "theorem", "source": "workspace", "statement": "same, proved through Cascade.Assembly.irect_iff"},
+    {"name": "CE22.fibre_product_via_general", "kind": "theorem", "source": "workspace", "statement": "exact statement of Form.Pres.Open.Cut.fibre_product, as fibre_product_of_amalg (C.pre nm) (C.amalg nm)"},
+    {"name": "CE22.P2", "kind": "def", "source": "workspace", "statement": "P2 formalized: Amalg ∧ ins''Γ ⊆ Γ₁ ∧ out''Γ ⊆ Γ₂ ∧ ι''Γ₁ = κ''Γ₂ → img = join Γ₁ Γ₂"},
+    {"name": "CE22.P2_fails", "kind": "theorem", "source": "workspace", "statement": "¬ P2 (one-point family, Γ₁ = univ ⊋ {false})"},
+    {"name": "CE22.P2_fails'", "kind": "theorem", "source": "workspace", "statement": "¬ P2 under the reading 'each side set has the realized interface values'"},
+    {"name": "CE22.image_eq_join_iff_matched", "kind": "theorem", "source": "workspace", "statement": "Amalg, containment ⊢ img = join Γ₁ Γ₂ ↔ ∀ x∈Γ₁ y∈Γ₂, ι x = κ y → x ∈ ins''Γ ∧ y ∈ out''Γ"},
+    {"name": "CE22.image_eq_join_of_pairs", "kind": "theorem", "source": "workspace", "statement": "containment ∧ (matched pairs realized by one member) → img = join Γ₁ Γ₂ (no Amalg)"},
+    {"name": "CE22.amalg_of_image_eq_join", "kind": "theorem", "source": "workspace", "statement": "containment ∧ img = join Γ₁ Γ₂ → Amalg"},
+    {"name": "CE22.Tree.cut_image'", "kind": "theorem", "source": "workspace", "statement": "statement of Tree.cut_image, via image_eq_join_of_pairs + fits_append; no amalg_cut"},
+    {"name": "CE22.Tree.edge_as_node_cut", "kind": "theorem", "source": "workspace", "statement": "fits_edge_join's membership ↔ ((p,[a,ka]),(p,ra)) ∈ join of ⟨vals,[c,t]⟩.Fits and ⟨vals,rest⟩.Fits over root-value equality"},
+    {"name": "CE22.Tree.tree_iface_differ", "kind": "theorem", "source": "workspace", "statement": "root values of ⟨[f,t], nil⟩ ≠ root values of ⟨[f,t], G1⟩ (child forcing true)"},
+    {"name": "CE22.edge_rel_not_eq_iface", "kind": "theorem", "source": "workspace", "statement": "no I, ι, κ with (!p || a) = true ↔ κ p = ι a"}
+  ],
+  "relations": [
+    {"from": "Form.Pres.Open.Cut.fibre_product", "to": "CE22.fibre_product_of_amalg", "type": "instance_of", "evidence": "CE22.fibre_product_via_general (checked)"},
+    {"from": "CE22.fibre_product_of_amalg", "to": "Cascade.Assembly.irect_iff", "type": "equivalent_route", "evidence": "CE22.fibre_product_of_amalg' (checked)"},
+    {"from": "Cascade.TreeFamily.Tree.cut_image", "to": "CE22.image_eq_join_of_pairs", "type": "instance_of", "evidence": "CE22.Tree.cut_image' (checked)"},
+    {"from": "Cascade.TreeFamily.Tree.cut_image", "to": "Cascade.TreeFamily.Tree.amalg_cut", "type": "implies", "evidence": "CE22.amalg_of_image_eq_join; experimental Research.B002.amalg_cut_of_cut_image"},
+    {"from": "Cascade.TreeFamily.Tree.amalg_cut", "to": "Cascade.TreeFamily.Tree.cut_image", "type": "does_not_imply_alone", "evidence": "CE22.P2_fails (abstract); needs fits_append-level side information"},
+    {"from": "Cascade.TreeFamily.Tree.fits_edge_join", "to": "Cascade.TreeFamily.Tree.cut_image", "type": "reshapes_to_node_cut_at_n=1", "evidence": "CE22.Tree.edge_as_node_cut (checked, pointwise); experimental Research.B002.Reroot.edge_cut_iff_node_cut"},
+    {"from": "Cascade.TreeFamily.Tree.fits_edge_join", "to": "Cascade.Assembly.irect_iff", "type": "not_instance_in_general", "evidence": "CE22.edge_rel_not_eq_iface; release Cascade.Assembly.eqRep_iff_difunctional"},
+    {"from": "Cascade.TreeFamily.Tree.cut_image", "to": "Form.Pres.Open.Cut.fibre_product", "type": "share_only_generic_step", "evidence": "sides projected (fibre_product) vs independently defined (cut_image); derivations of Amalg unrelated (recomb vs fits_append)"}
+  ],
+  "axes": {
+    "description": "the three statements differ along four independent axes",
+    "rows": [
+      {"decl": "Form.Pres.Open.Cut.fibre_product", "form": "image", "sides": "projections of the family", "compatibility": "equality of interface map (face)", "cut": "sealed presentation cut", "content_source": "Amalg from recombination"},
+      {"decl": "Cascade.TreeFamily.Tree.cut_image", "form": "image", "sides": "independently defined side trees", "compatibility": "equality of root value", "cut": "root node cut (prefix/suffix of subtrees)", "content_source": "pair realization from Forest.fits_append"},
+      {"decl": "Cascade.TreeFamily.Tree.fits_edge_join", "form": "pointwise iff (after reshaping labels)", "sides": "independently defined (child subtree, rest)", "compatibility": "arbitrary Bool relation c parent child", "cut": "edge root–first child", "content_source": "definitional unfolding of Fits"}
+    ]
+  },
+  "proposals": {
+    "P1": {"verdict": "reject merge; keep separate accounts; add comparison note and relations", "key_evidence": ["CE22.join_trivial", "CE22.edge_rel_not_eq_iface", "CE22.fibre_product_via_general", "CE22.Tree.cut_image'"]},
+    "P2": {"verdict": "false as stated; corrected form proved", "counterexamples": ["CE22.P2_fails", "CE22.P2_fails'", "experimental Research.B002.Empty.separation (empty family)"], "correct_forms": ["CE22.image_eq_join_iff_matched", "CE22.image_eq_join_of_pairs", "experimental Research.B002.image_eq_join_iff (h2m89gmt)"], "example_claim": "cut_image does not follow from amalg_cut directly: amalg_cut carries no information about ⟨vals,F⟩/⟨vals,G⟩ families; and P2's interface-value hypothesis fails at tree cuts (CE22.Tree.tree_iface_differ)"},
+    "P3": {"verdict": "diagnosis wrong (no warrant circulates); do not remove an edge arbitrarily; retype j247awyz→d2rzre4v to relates (or split j247awyz) with a reason, keep d2rzre4v→j247awyz",
+      "cards": {
+        "j247awyz": {"kind": "obligation", "grade": null, "state": "open", "version": "N", "version_flag": "unchecked", "depends_on": ["bq5dg7c9", "tpgx49y2", "d2rzre4v"], "depended_on_by": ["d2rzre4v", "k7b2axyg", "rng9y58n", "z68empv6"], "supported_by": ["tm2sdcb6", "xcsc63rp"]},
+        "d2rzre4v": {"kind": "obligation", "grade": null, "state": "open", "version": "1.0.0", "checked_against": ["1.0.1"], "depends_on": ["j247awyz", "tpgx49y2"], "depended_on_by": ["j247awyz", "j7cw4tr3"], "supported_by": ["bc6hrn3j", "c5mn48n9", "e2a4v8xa", "g54h9dw5", "mf6y7y54", "tnw6x3fm", "wtv4j5cc", "xcsc63rp"]}
+      },
+      "facts": ["both open, ungraded, unsettled, no reviews", "research_grounds: exposed = null for both", "no finding depends_on either; findings only support them", "edges come from the migrated Book III register prerequisite lists (PA-A02, PA-B05)", "removing or retyping depends_on changes the record's revision digest (FORMAT §5, §157)"]
+    }
+  },
+  "memory_cards_consulted": ["wc6w95nz", "h2m89gmt", "kgmk83rg", "eatw8ek2", "j247awyz", "d2rzre4v", "tpgx49y2", "j7cw4tr3"]
+}
