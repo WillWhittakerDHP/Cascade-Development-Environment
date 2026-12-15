@@ -138,6 +138,14 @@ A grade records what kind of warrant a claim has. It does not measure how import
 
 The original `lean` evidence belongs to the claim revision. Maintenance can index a declaration already named in backticks alongside its pinned Git source link. Pass its complete `inspect_experimental.lean_citation` in `research_maintain(index_citations=[...])`. The append-only `indexed_lean` field records that citation and verification time. The sources view returns the combined citations and identifies the indexed entries separately.
 
+**Check a write.** Put all body sections in `claim`, including open questions. The service supplies the title heading. `context` is informal attribution and `reason` explains a change. Neither adds text to the card. For creation the result lists supplied context and reason under `outside_body`. Commissioned work ignores informal context. A successful creation or revision returns `stored` with the revision, character count and UTF-8 SHA-256 of the saved Markdown body (including title and final newline), section names and Lean citation count. Batch items report `preview` before writing and `stored` when written. A retry reports the original write. Use `research_get` for the current text.
+
+**Repairing a citation.** Use `research_revise` with the current `expected_revision`, a reason and `lean_correct`. Each pair identifies one erroneous citation and its replacement. Copy only the exact declaration, build, source and path where present. The gateway looks up verification evidence afresh. The service keeps an already cited destination with its existing evidence and retains the old revision in Git. A stale revision, ambiguous match, chain of corrections, wording-only change or concurrent `lean_add` in the same request refuses the entire correction. This operation concerns `lean` only. It never edits `indexed_lean`, changes the grade upward or carries a prior review forward.
+
+```json
+{"lean_correct":[{"old":{"decl":"Example.ok","build":"b","path":"Old.lean"},"new":{"decl":"Example.ok","build":"b","path":"Correct.lean"}}]}
+```
+
 Correcting a record's own claim (its wording, its scope, a mistake in it) is a **revision** (`research_revise`, with a reason). The record keeps its id; the earlier text, the reason and who revised it stay readable (`research_get(section="revisions")`); reviews stay with the revision they read, so a review of the earlier text no longer counts; a conclusion resting on it is withdrawn; a revision may lower the grade, never raise it. A genuinely different claim is a new record, related to the old one (`supersedes`, `refines`, `refutes`…). `research_validate(since=<commit>)` lists changes to preserved content made outside these operations (hand edits) under `changed_outside_rules`, and the service's own revisions and deletions under `changed_by_service`.
 
 ## 8. Settlement

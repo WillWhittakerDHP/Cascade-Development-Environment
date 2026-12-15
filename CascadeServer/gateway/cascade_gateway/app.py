@@ -563,6 +563,9 @@ class RecordedMCP(MCPServer):
         t0, outcome, err = time.time(), "ok", None
         _set_call(name, arguments)
         try:
+            # Validate the original keys before SDK argument conversion can discard extra fields.
+            if name in CARD_WRITES:
+                R.check_card_fields(REST[name][0], arguments)
             res = await super().call_tool(name, arguments, context)
             if getattr(res, "is_error", False):
                 outcome = "error"
@@ -1366,19 +1369,27 @@ async def research_grounds(id: str, store: str | None = None, commission: str | 
 @mcp.tool()
 async def research_revise(id: str, reason: str, commission: str, participant_id: str, claim: str | None = None,
                           title: str | None = None, grade: str | None = None, lean_add: list[dict] | None = None,
-                          substantive: bool = True, request_id: str | None = None) -> dict:
+                          substantive: bool = True, request_id: str | None = None,
+                          expected_revision: str | None = None, lean_correct: list[dict] | None = None) -> dict:
     """Improve a current account in place (Git keeps the earlier text). Writes a new revision:
     reviews of the earlier one stop counting, a conclusion is withdrawn, and records established on the earlier text
     become exposed. substantive=false marks a wording-only change: it exposes nothing. lean_add appends Lean
-    citations. Called with nothing to change, it records a reaffirmation: the record was re-examined against its
+    citations. To repair a citation use lean_correct=[{"old": {...}, "new": {...}}] with expected_revision from
+    research_get. Each side gives decl, build and the exact source and path if present. Omit receipts. This is
+    substantive and separate from lean_add. An existing matching replacement keeps its evidence. Put all body
+    sections in claim. Check stored.sections and stored.body_chars in the result. Called with nothing to change, it records a reaffirmation: the record was re-examined against its
     current grounds, which clears exposure from earlier in-place revisions upstream and exposes nothing. A grade
     may be lowered, never raised. A retired record is revised through its current account. A pinned exp: citation
     in lean_add acquires the lean_verify receipt published at that commit for the same file digest and build
     (verify_receipt; see verify_receipts in the answer); attaching it never changes the grade."""
     lean_add, receipts = await asyncio.to_thread(I.attach_verify_receipts, lean_add)
+    if lean_correct is not None:
+        lean_correct, notes = await asyncio.to_thread(I.attach_correction_receipts, lean_correct)
+        receipts += notes
     res = await R.call(me(), "/revise", {"id": id, "reason": reason, "commission": commission,
                                          "participant_id": participant_id, "claim": claim, "title": title,
                                          "grade": grade, "lean_add": lean_add, "substantive": substantive,
+                                         "lean_correct": lean_correct, "expected_revision": expected_revision,
                                          "request_id": request_id}, write=True)
     if receipts:
         res["verify_receipts"] = receipts
@@ -1515,7 +1526,9 @@ async def research_record(kind: str, title: str, claim: str, commission: str | N
                           lean: list[dict] | None = None, bridge: str | None = None,
                           reason: str | None = None, request_id: str | None = None) -> dict:
     """Preserve a new record. kind: question, hypothesis, finding, objection, opportunity, obligation, decision
-    or note (when unsure, note). claim: the body after the title, precise enough to be wrong, with its hypotheses
+    or note (when unsure, note). Put every section in claim, including examples and open questions. Context and
+    reason are outside the body. Check stored.sections and stored.body_chars in the result.
+    claim: the body after the title, precise enough to be wrong, with its hypotheses
     and scope (where it applies, what is proved and what is proposed); link to sources. Cards carry no provenance:
     who wrote it, and under which commission, is kept by Git. grade (hypothesis/finding/objection/note only): formal
     (Lean establishes the claim AS STATED; lean required, no bridge), argued, conjectured, remarked (default). While
@@ -1553,7 +1566,8 @@ async def research_record_batch(records: list[dict], dry_run: bool = True, commi
     already_written (committed before: never resend it), or refused with the reason; a refused item doesn't block
     the others. Pass the preview's head as expected_head: if others wrote meanwhile, items are written on top, and
     an item relating to a record that changed meanwhile is refused as a conflict, naming it. Relations may name
-    existing or same-batch ids."""
+    existing or same-batch ids. Each successful item reports preview or stored with body size, sections and
+    revision. Put every section in that item's claim."""
     if not dry_run and not request_id:
         raise C.GatewayError("provide a stable request_id to commit a batch")
     receipts = []
@@ -1969,6 +1983,7 @@ REST = {
     "research_rekey": (research_rekey, True),
     "research_record_batch": (research_record_batch, True), "research_settle": (research_settle, True), "research_review": (research_review, True),
 }
+CARD_WRITES = {"research_record", "research_record_batch", "research_revise"}
 ATTRIBUTION_ONLY = ("commission", "participant_id")
 REST.update(LIBRARY_REST)
 REST.update(LESSONS_REST)
@@ -1989,6 +2004,8 @@ async def rest(request: Request):
             raise C.GatewayError("body must be a JSON object")
         call = dict(args)
         _set_call(name, args)
+        if name in CARD_WRITES:
+            R.check_card_fields(fn, args)
         try:                                   # attribution fields are recorded; an operation that has no use for them
             params = pyinspect.signature(fn).parameters        # doesn't receive them
             if not any(p.kind == p.VAR_KEYWORD for p in params.values()):

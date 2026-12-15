@@ -1970,6 +1970,17 @@ def match_verify_receipt(item, read, listdir):
     return None, "; ".join(reasons) or f"no lean_verify receipt at {source} covers {path}"
 
 
+def attach_correction_receipts(changes):
+    """Resolve fresh evidence for the replacements only. Old entries are exact selectors."""
+    if (not isinstance(changes, list) or not 1 <= len(changes) <= 40 or
+            any(not isinstance(c, dict) or set(c) != {"old", "new"} or
+                not all(isinstance(v, dict) and not v.keys() - {"decl", "build", "source", "path"}
+                        for v in c.values()) for c in changes)):
+        raise C.GatewayError("lean_correct requires 1–40 old/new pairs of decl, build, source and path. Omit receipts.")
+    replacements, notes = attach_verify_receipts([c["new"] for c in changes])
+    return [{"old": c["old"], "new": updated} for c, updated in zip(changes, replacements)], notes
+
+
 def attach_verify_receipts(lean):
     """Return (citations with verify_receipt where one matches, notes). Caller-supplied verify_receipt is dropped."""
     if not isinstance(lean, list):

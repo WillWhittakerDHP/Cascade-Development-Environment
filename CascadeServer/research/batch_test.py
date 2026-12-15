@@ -81,6 +81,8 @@ with tempfile.TemporaryDirectory() as tmp:
     ok(r["ids"] == [good] and r["items"][0]["commit"] == service.head(), "only the good item committed")
 
     saved = service.create_batch(submit)
+    ok([x["stored"] for x in saved["items"]] == [x["preview"] for x in preview["items"]],
+       "stored card summaries match the preview")
     ok(saved["push"]["pushed"] and saved["ids"] == preview["ids"] and saved["commit"] == service.head(),
        "a batch commits in one commit and pushes")
     ok(len(service.search({"concept": "Frechet"})["results"]) == 3
@@ -90,6 +92,7 @@ with tempfile.TemporaryDirectory() as tmp:
     # The Git transaction succeeded but its completion journal was lost.
     (service.REQ / "fixture-batch-one.json").unlink()
     r = service.create_batch(submit)
+    ok(r["items"][0]["stored"] == saved["items"][0]["stored"], "Git receipt preserves the original summary")
     ok(r["commit"] == saved["commit"] == service.head() and outcomes(r) == outcomes(saved),
        "after journal loss the receipt in the commit answers, with the same per-item outcomes")
     for changed in ({**submit, "records": [item]}, {**submit, "principal": "other"}):

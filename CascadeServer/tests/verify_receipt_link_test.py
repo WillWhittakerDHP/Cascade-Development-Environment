@@ -67,6 +67,28 @@ out, notes = I.attach_verify_receipts([{**cit, "verify_receipt": {"forged": True
 check("verify_receipt" not in out[0] and notes[0]["verify_receipt"] is None and "unavailable" in notes[0]["why"],
       "a caller-supplied verify_receipt is dropped; a failed lookup is a note", (out, notes))
 check(out[1] == {"decl": "Nat.add_comm", "build": "1.0.1"} and len(notes) == 1, "release citations pass through untouched", out)
+from cascade_gateway import research as R
+
+def example_write(claim, reason=None):
+    pass
+
+
+R.check_card_fields(example_write, {"claim": "all sections"})
+try:
+    R.check_card_fields(example_write, {"claim": "text", "body": "omitted examples"})
+except I.C.GatewayError as e:
+    check("body" in str(e) and "omitted examples" not in str(e), "unknown fields refused before conversion")
+else:
+    check(False, "silently ignored field")
+update = {"old": {"decl": "Example.x", "build": BUILD}, "new": cit}
+out, notes = I.attach_correction_receipts([update])
+check(out == [update] and len(notes) == 1, "only the replacement needs a new lookup")
+try:
+    I.attach_correction_receipts([{**update, "new": {**cit, "verify_receipt": {"forged": True}}}])
+except I.C.GatewayError:
+    check(True, "correction refuses supplied evidence")
+else:
+    check(False, "accepted supplied evidence")
 app = (Path(__file__).resolve().parents[1] / "gateway/cascade_gateway/app.py").read_text()
 check(app.count("I.attach_verify_receipts") == 3, "research_record, research_revise(lean_add) and research_record_batch attach")
 svc = (Path(__file__).resolve().parents[1] / "research/cascade_research_service.py").read_text()
