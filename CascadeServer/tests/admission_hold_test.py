@@ -12,7 +12,8 @@ job ends but never while its build unit still runs. Runs without a server:
 4. admission_hold.py acquire and release: one holder, release only by the owner and only once its unit has ended;
 5. step 47's own EXIT/TERM trap, extracted from the script and run in bash with a stub systemctl: a clean exit, a
    failure and a SIGTERM each stop the build unit and remove the hold; a stop that fails leaves the hold in force;
-   SIGKILL of the owner leaves a file that lapses when the unit ends.
+   SIGKILL of the owner leaves a file that lapses when the unit ends; SIGKILL before the unit registers, with a
+   research job admitted in the gap, does not let the late unit revive the hold (its guard refuses).
     python3 CascadeServer/tests/admission_hold_test.py
 """
 import asyncio
@@ -313,10 +314,11 @@ r = ah("drained", HOLD, JOBS, "--pid", os.getpid(), "--secs", 5, "--poll", 0.05)
 rm.wait()
 check(r.returncode == 0, "drained: succeeds once the orphaned unit has ended", r.stderr)
 # extend: the ceiling restarts at the build's start, keeping the id the gateway acknowledged
+HOLD.write_text(json.dumps(dict(json.loads(HOLD.read_text()), until=time.time() + 300)))  # as in production: >60 s left
 before = json.loads(HOLD.read_text())
 r = ah("extend", HOLD, "--pid", os.getpid(), "--secs", 600)
 after = json.loads(HOLD.read_text())
-check(r.returncode == 0 and after["id"] == before["id"] and after["until"] > before["until"] + 400,
+check(r.returncode == 0 and after["id"] == before["id"] and after["until"] > before["until"] + 200,
       "extend moves the ceiling and keeps the acknowledged id", (r.stderr, before, after))
 check(ah("extend", HOLD, "--pid", 2 ** 22 + 9, "--secs", 600).returncode == 4, "extend by a non-owner is refused")
 JOBS.write_text("{not json")
@@ -403,6 +405,14 @@ check('--unit="$unit"' in src and "--property=RuntimeMaxSec=\"$runmax\"" in src
       and re.search(r"tail -5 \) &\nwait \$!", src) is not None,
       "the build runs under the named unit the trap stops, with the configured ceiling, in the background with "
       "`wait` (a foreground child would defer the trap until the build ends)")
+pre = SERVER / "deploy/loogle_preflight.sh"
+ptxt = pre.read_text() if pre.exists() else ""
+check(pre.exists() and subprocess.run(["bash", "-n", str(pre)]).returncode == 0
+      and not re.match(r"[2-9][0-9]-", pre.name)
+      and 'ExecStartPre="+$AH guard' in ptxt and "admission-hold.json" not in ptxt.split("\n. ", 1)[1]
+      and all(f"P{i}" in ptxt for i in range(1, 7)),
+      "the L1 host preflight parses, is not a deploy step, drives the real guard as a root ExecStartPre, and never "
+      "names the real hold file")
 stub = T / "bin"
 stub.mkdir()
 (stub / "systemctl").write_text(f"#!/bin/sh\necho \"$@\" >> {T}/systemctl.log\n"
@@ -472,6 +482,64 @@ check(held and rec is not None and H.validity(rec) == (True, "unit running"),
       "SIGKILL of the owner: no trap runs, but the hold stays in force while the build unit runs", rec)
 (T / "transient/cascade-loogle-index-test.service").unlink()
 check(H.validity(rec) == (False, "owner gone"), "...and lapses as soon as the unit has ended")
+
+# SIGKILL of the owner while the launch is still pending: no trap runs; the hold lapses ("owner gone"), the gateway
+# admits a research job in the gap, then the late unit registers, which makes the old hold read valid again ("unit
+# running"). The guard must refuse it: a hold that was broken is not revived by its unit.
+(T / "built").unlink(missing_ok=True)
+launch = (f'( sleep 1.0; touch {T}/transient/cascade-loogle-index-test.service; touch {T}/registered; '
+          f'hid=$(python3 -c "import json;print(json.load(open(\'{HOLD}\'))[\'id\'])" 2>/dev/null || echo none); '
+          f'if $AH guard "$HOLD" --unit "$unit" --id "$hid" 2>/dev/null; then touch {T}/built; fi; '
+          f'touch {T}/guarded ) &\nwait $!')
+for f in ("registered", "guarded"):
+    (T / f).unlink(missing_ok=True)
+rc, held = run_trap(launch, sig=signal.SIGKILL)
+lapsed = json.loads(HOLD.read_text()) if HOLD.exists() else None
+
+
+async def intervening_admission():
+    adm = C.Admission(2)
+    log = []
+    await asyncio.wait_for(job(adm, "ws-gap", 0.01, log), 2)
+    return log, adm.snapshot()
+
+gap_log, gap_snap = asyncio.run(intervening_admission())
+admitted_in_gap = bool(gap_log) and not (T / "registered").exists()
+for _ in range(60):
+    if (T / "guarded").exists():
+        break
+    time.sleep(0.05)
+check(held and lapsed is not None and admitted_in_gap and gap_snap["hold"]["why"] == "owner gone"
+      and H.validity(lapsed) == (True, "unit running") and (T / "guarded").exists() and not (T / "built").exists(),
+      "SIGKILL of the owner before the build unit registers, with a research job admitted in the gap: the late "
+      "unit makes the lapsed hold read valid again, but its guard refuses and the build never starts",
+      (held, admitted_in_gap, gap_snap.get("hold"), lapsed and H.validity(lapsed), (T / "built").exists()))
+(T / "transient/cascade-loogle-index-test.service").unlink()
+check(H.validity(lapsed) == (False, "owner gone"), "...and the revived-looking hold lapses again when the refused unit ends")
+# the same guard still passes in the preserved case: a hold never broken, its owner alive, the unit registered
+keeper = subprocess.Popen(["sleep", "60"])
+hid = ah("acquire", HOLD, "--unit", "u-keep", "--pid", keeper.pid, "--secs", 600).stdout.strip()
+(T / "transient/u-keep.service").write_text("[Unit]\n")
+check(ah("guard", HOLD, "--unit", "u-keep", "--id", hid).returncode == 0,
+      "guard passes for an unbroken hold whose owner is alive while its unit is registered")
+keeper.kill(); keeper.wait()
+check(H.validity(json.loads(HOLD.read_text())) == (True, "unit running")
+      and ah("guard", HOLD, "--unit", "u-keep", "--id", hid).returncode == 1,
+      "after the guard has passed, the owner's death leaves the hold in force while the build unit runs "
+      "(and a second guard run, i.e. a restart, would refuse)")
+(T / "transient/u-keep.service").unlink()
+HOLD.unlink()
+# extend moves the ceiling only with time to spare, so it cannot revive a hold that expires as it is extended
+ext = subprocess.Popen(["sleep", "60"])
+ah("acquire", HOLD, "--unit", "u-ext", "--pid", ext.pid, "--secs", 30)
+r1 = ah("extend", HOLD, "--pid", ext.pid, "--secs", 600)
+ah("acquire", HOLD, "--unit", "u-ext", "--pid", ext.pid, "--secs", 600)
+rec = json.loads(HOLD.read_text()); rec["until"] = time.time() + 5; HOLD.write_text(json.dumps(rec))
+r2 = ah("extend", HOLD, "--pid", ext.pid, "--secs", 600)
+check(r1.returncode == 4 and r2.returncode == 4 and json.loads(HOLD.read_text())["until"] < time.time() + 10,
+      "extend refuses a hold too close to its ceiling (under 60 s left)", (r1.stderr, r2.stderr))
+ext.kill(); ext.wait()
+HOLD.unlink()
 
 print(f"\n{'FAILED' if fails else 'ok'}: {fails} failure(s)")
 sys.exit(1 if fails else 0)

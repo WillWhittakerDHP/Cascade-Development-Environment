@@ -7,6 +7,13 @@ the same kernel start time, so a reused pid does not count) or the transient sys
 exit, a failure or an interruption ends it (the owner removes the file and stops its unit); a SIGKILL of the owner
 leaves the file, which lapses as soon as the unit it started has ended, and at the latest at `until`.
 
+The unit keeps a hold in force only once the build is running; it never revives one. A unit can register after its
+owner has died and the hold has lapsed (and the gateway has admitted work in between), and the hold reads valid
+again from then on. So the build's launch guard (`admission_hold.py guard`) does not ask whether the hold is valid
+now but whether it has been in force without a break since it was acquired, and the only witness of that is the
+owner itself (`owner_running`): the owner alive, the ceiling not passed and only ever extended while in force, and
+no release mark.
+
 Each hold carries a fresh random `id`. The gateway publishes, in `jobs-active.json`, the id of the hold its last
 admission decision enforced; `acknowledged` is how the deploy step knows that the serving gateway has seen *this*
 hold and runs no more jobs than it allows, rather than trusting a running count published before the hold existed."""
@@ -51,6 +58,14 @@ def unit_alive(unit):
     return unit_state(unit) is not False
 
 
+def owner_running(hold):
+    """The hold's owning process is still the process that acquired it (same pid, same kernel start time). Unlike a
+    unit's presence, this cannot become true again once it is false: a process that is running now with the recorded
+    start time has been running continuously since the hold was acquired."""
+    return (isinstance(hold, dict) and hold.get("pid") is not None and hold.get("pid_start") is not None
+            and proc_start(hold["pid"]) == hold["pid_start"])
+
+
 def validity(hold, now=None):
     """(valid, why) for a hold record."""
     now = time.time() if now is None else now
@@ -62,7 +77,7 @@ def validity(hold, now=None):
         return False, "no ceiling"
     if now >= until:
         return False, "expired"
-    if hold.get("pid") is not None and hold.get("pid_start") is not None and proc_start(hold["pid"]) == hold["pid_start"]:
+    if owner_running(hold):
         return True, "owner running"
     st = unit_state(hold.get("unit"))
     if st is True:

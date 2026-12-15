@@ -27,7 +27,11 @@ than the hold allows, so a job whose unit outlived a gateway restart, or whose c
 starts, so the ceiling is counted from the build's start and not from the drain.
 
 `guard` runs inside the build's own unit, as root, before the build (ExecStartPre=+): it exits non-zero, so systemd
-never starts the build, unless the hold is still in force for this unit and id and has not been marked released.
+never starts the build, unless the hold is in force for this unit and id, has not been marked released, AND its
+owner is still the process that acquired it. The last condition matters: by the time the guard runs the unit is
+registered, and a registered unit makes a hold read valid ("unit running") even if the owner was killed before the
+launch completed and the hold lapsed meanwhile, letting the gateway admit work. The unit preserves a hold that was
+never broken (the owner dying after the guard has passed); it must not revive one that was.
 `release` marks the hold released (atomically, still enforced by the gateway) *before* it looks for the unit. So a
 launch still pending when the step is interrupted either registers its unit before that look (release then keeps
 the hold) or runs its guard after the mark (and refuses to build): the build never starts unheld.
@@ -37,11 +41,13 @@ force (the running unit keeps it valid) and lapses when the unit ends, at the la
 is in gateway/cascade_gateway/hold.py, which the gateway uses too.
 
     admission_hold.py acquire  FILE --unit UNIT --pid PID --secs N [--reserve all|K] [--reason TEXT]   prints the id
-    admission_hold.py guard    FILE --unit UNIT --id ID             exit 0 only if that hold is in force, unreleased
+    admission_hold.py guard    FILE --unit UNIT --id ID             exit 0 only if that hold is in force, unreleased,
+                                                                    and its owner has been alive throughout
     admission_hold.py drained  FILE JOBS_FILE --pid PID --secs N [--poll S]
                                exit 0 once the gateway has acknowledged PID's hold and runs <= slots-reserve jobs;
                                1 on timeout (with the reason); 4 if the hold has ended or is no longer PID's
-    admission_hold.py extend   FILE --pid PID --secs N           ceiling = now + N, if PID owns a valid hold (else 4)
+    admission_hold.py extend   FILE --pid PID --secs N           ceiling = now + N, if PID owns a hold in force for at
+                                                                    least 60 s more (else 4)
     admission_hold.py release  FILE --pid PID [--wait-unit S]
                                marks PID's hold released, then removes it once its unit has ended (waiting up to
                                S seconds); 3 if another process owns it; 5 if the unit is still there or its state
@@ -55,7 +61,11 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gateway"))
-from cascade_gateway.hold import acknowledged, live_job_units, new_id, proc_start, read, unit_state, validity  # noqa: E402  (standard library only)
+from cascade_gateway.hold import (acknowledged, live_job_units, new_id, owner_running, proc_start, read, unit_state,
+                                  validity)  # noqa: E402  (standard library only)
+
+
+EXTEND_MARGIN = 60  # seconds the hold must still have before its ceiling for `extend` to move it
 
 
 def write(path, obj):
@@ -101,11 +111,14 @@ def main(argv):
     if cmd == "guard":
         (f,), o = args(rest, {"unit", "id"})
         cur = read(f)
+        # Not `validity`: the unit being guarded is registered by now, so a hold whose owner died before the launch
+        # would read valid again ("unit running") although it lapsed, and the gateway may have admitted work in the
+        # gap. Only the owner, alive since it acquired the hold, shows the hold was never broken.
         ok = (isinstance(cur, dict) and cur.get("unit") == o["unit"] and cur.get("id") == o["id"]
-              and not cur.get("released") and validity(cur)[0])
+              and not cur.get("released") and owner_running(cur) and validity(cur)[0])
         if not ok:
-            print(f"admission hold for {o['unit']} is not in force (released, replaced or gone): not starting",
-                  file=sys.stderr)
+            print(f"admission hold for {o['unit']} is not in force without a break (released, replaced, gone or its "
+                  "owner has died): not starting", file=sys.stderr)
         return 0 if ok else 1
     if cmd == "drained":
         (f, jobs), o = args(rest, {"pid", "secs", "poll"})
@@ -127,8 +140,11 @@ def main(argv):
     if cmd == "extend":
         (f,), o = args(rest, {"pid", "secs"})
         cur = read(f)
-        if not cur or cur.get("pid") != int(o["pid"]) or not validity(cur)[0]:
-            print("no valid hold owned by this process", file=sys.stderr)
+        # The ceiling moves only while the hold is in force with time to spare, so an extension can never revive a
+        # hold that expired between the check and the write.
+        if (not cur or cur.get("pid") != int(o["pid"]) or not owner_running(cur) or not validity(cur)[0]
+                or float(cur["until"]) - time.time() < EXTEND_MARGIN):
+            print("no hold owned by this process in force with time to spare", file=sys.stderr)
             return 4
         write(f, dict(cur, until=time.time() + float(o["secs"])))
         return 0
