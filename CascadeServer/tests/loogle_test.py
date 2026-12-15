@@ -39,8 +39,9 @@ IDENT = {"build_id": "1.0.1+lean4.36.0-x", "toolchain": {"elan": SEL}, "packages
 snap = T / "snap"
 (snap / "CascadeServer/config").mkdir(parents=True)
 cfg = json.loads((REPO / "CascadeServer/config/loogle.json").read_text())
-check(cfg["pattern_search"] is False and cfg["index_build_for"] is None and cfg["commit"] == COMMIT,
-      "the committed config ships disabled and held, pinned to the tested commit")
+check(cfg["pattern_search"] is False and cfg["index_build_for"] in (None, KEY) and cfg["commit"] == COMMIT,
+      "the committed config ships pattern search disabled, the index held or requested only for the tested shelf (L1), "
+      "pinned to the tested commit")
 I.C.REPO_SNAPSHOT = snap
 I.LOOGLE_DIR = T / "root/shared/loogle"
 I.LOOGLE_SHELVES = T / "root/shared/mathlib"      # isolated fixtures: never the server's shelves or index
