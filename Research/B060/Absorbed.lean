@@ -1,4 +1,5 @@
 import Research.B060.Withdrawal
+import Research.B060.Direction
 
 /-!
 # B060, item 4: an absorbed branch breaks the one-blocker-set hypothesis
@@ -216,5 +217,30 @@ theorem merged_obeys_bound :
       M 2 (m + 2) = m + 2 :=
   ⟨(merged m).minimal_encard_le (m + 2) merged_H1 merged_H2 merged_H3 merged_card,
     by rw [M_two_eq]; omega⟩
+
+/-! ## Lengthening instead of widening: a tight one-blocker description -/
+
+/-- The all-up binary chain of length `m` (`Direction.chain m (fun _ => true)`, report `r_j`
+blocking link `j`'s change) is a one-blocker-set description with internal layers of size `2`
+satisfying H1–H3, whose availability is exactly that of the absorbed path under `ρ_j ↔ r_j`,
+and whose `m` minimal withdrawals meet `M m 2 = m` with equality. -/
+theorem lengthened_representation (m : ℕ) :
+    (Direction.chain m fun _ => true).H1 ∧ (Direction.chain m fun _ => true).H2 ∧
+      ¬ (Direction.chain m fun _ => true).Avail ∅ ∧
+      (Direction.chain m fun _ => true).InternalCardLe 2 ∧
+      (∀ W : Finset (Fin m), (Direction.chain m fun _ => true).Avail W ↔ PathAvail W) ∧
+      {W : Finset (Fin m) | Minimal (Direction.chain m fun _ => true).Avail W}.encard = M m 2 ∧
+      M m 2 = m := by
+  have hav : ∀ W : Finset (Fin m), (Direction.chain m fun _ => true).Avail W ↔ NE W := by
+    intro W; rw [Direction.avail_iff]; simp [NE]
+  refine ⟨⟨fun _ => false, fun i => (Direction.table_empty _ i false false).2 rfl, rfl⟩,
+    ⟨fun _ => true, fun i => (Direction.table_empty _ i true true).2 rfl, rfl⟩,
+    fun h => by obtain ⟨j, hj⟩ := (hav ∅).1 h; simp at hj, ?_,
+    fun W => (hav W).trans (pathAvail_iff W).symm, ?_, M_two m⟩
+  · intro l _ _
+    show Fintype.card Bool ≤ 2
+    simp
+  · have : (Direction.chain m fun _ => true).Avail = NE := funext fun W => propext (hav W)
+    rw [this, minimal_NE_encard, M_two]
 
 end Research.B060.Absorbed

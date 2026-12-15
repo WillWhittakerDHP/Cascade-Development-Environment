@@ -296,6 +296,17 @@ theorem minimal_ncard_le (k : ℕ) (H1 : S.H1) (H2 : S.H2) (H3 : ¬ S.Avail ∅)
   rw [← (S.minimal_finite k H1 H2 H3 hk).cast_ncard_eq] at h
   exact_mod_cast h
 
+/-- For `n ≥ 2` and `k ≤ 1` the hypotheses H1–H3 and `InternalCardLe k` cannot hold together:
+the two `∅`-paths must differ at layer 1 (`disj`), so layer 1 has at least two values. -/
+theorem hyps_inconsistent_small_k {k : ℕ} (hn : 2 ≤ n) (hk : k ≤ 1) :
+    ¬ (S.H1 ∧ S.H2 ∧ ¬ S.Avail ∅ ∧ S.InternalCardLe k) := by
+  rintro ⟨⟨P1, h1, hlo⟩, ⟨P2, h2, hro⟩, H3, hc⟩
+  obtain ⟨l, hl⟩ : ∃ l : Fin (n+1), (l : ℕ) = 1 := ⟨⟨1, by omega⟩, rfl⟩
+  have h0 : l ≠ 0 := fun h => by rw [h] at hl; simp at hl
+  have hn' : l ≠ Fin.last n := fun h => by rw [h, Fin.val_last] at hl; omega
+  have hcard := (hc l h0 hn').trans hk
+  exact S.disj H3 h1 hlo h2 hro l (Fintype.card_le_one_iff.1 hcard _ _)
+
 end Layered
 
 /-! ## Theorem 3: closed forms -/
