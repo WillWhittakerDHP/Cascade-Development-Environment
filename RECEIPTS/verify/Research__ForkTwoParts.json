@@ -1,0 +1,65 @@
+{
+ "schema": "CASCADE-LEAN-VERIFY-1",
+ "entry_point": "Research/ForkTwoParts.lean",
+ "foundation_build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+ "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+ "workspace_head": null,
+ "kernels": [
+  "leanchecker"
+ ],
+ "verified_at": "2026-12-15T20:01:12Z",
+ "meaning": "every module below was freshly elaborated, passed the research admission audit (no sorryAx), depends on no axiom outside propext, Classical.choice, Quot.sound (its axioms listed), and its declarations were replayed through the named kernels, independently of the elaborator, against the cached foundation build. The foundation and Mathlib themselves were not replayed here (see the build's lake_check and ops_native_check).",
+ "modules": [
+  {
+   "path": "Research/AdaptiveChoice.lean",
+   "module": "Research.AdaptiveChoice",
+   "sha256": "b550f2ffcc0f548ab7076379f9137c74cd7d909d3e54c4276b6d646d0cc81188",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 88,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 10.0
+    }
+   }
+  },
+  {
+   "path": "Research/AdaptiveRounds.lean",
+   "module": "Research.AdaptiveRounds",
+   "sha256": "bc4ca8551bdd8d9f86bb59a56fdbda177b91ecf93e4c64982ef2fd39d8bfcbee",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 262,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 14.5
+    }
+   }
+  },
+  {
+   "path": "Research/ForkTwoParts.lean",
+   "module": "ForkTwoParts",
+   "sha256": "4a38a3fb7397da2fda30fefec5d3b3154679d99bda00181f8e36759e061481f5",
+   "axioms": [
+    "Quot.sound",
+    "Classical.choice",
+    "propext"
+   ],
+   "declarations": 51,
+   "replay": {
+    "leanchecker": {
+     "accepted": true,
+     "secs": 14.2
+    }
+   }
+  }
+ ]
+}
