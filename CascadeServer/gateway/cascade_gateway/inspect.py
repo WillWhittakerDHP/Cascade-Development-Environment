@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio, difflib, hashlib, importlib.util, json, os, re, subprocess, time, zipfile
 from pathlib import Path
 
-from . import archives as A, checks, core as C, shapes as SH
+from . import archives as A, checks, core as C, shapes as SH, structure as ST, sweep as SW
 
 NAME_RE = re.compile(r"^[^\s`«»\x00-\x1f]{1,300}$")
 PACKAGE_DIRS = {"mathlib": "mathlib", "batteries": "batteries", "aesop": "aesop", "Qq": "Qq",
@@ -387,8 +387,39 @@ class RefIndex:
         for d in self.decls.values():
             d["type_refs"], d["value_refs"] = norm(d.get("type_refs")), norm(d.get("value_refs"))
         self.modules = json.loads((path / "modules.json").read_text())
+        self.path = path
         self._rev = None
         self._shapes = None
+        self._struct = None
+
+    @property
+    def struct(self):
+        """This build's own statements as a structure.StructIndex (CASCADE-STRUCT-1), keyed ("adopted:<build>",
+        name); None when the index carries no structure.jsonl (an index built before CASCADE-STREE-1). Built on first
+        use, after checking the file against its recorded digest."""
+        if self._struct is None:
+            sm = self.meta.get("structure") or {}
+            f = self.path / "structure.jsonl"
+            if not sm.get("records") or not f.is_file():
+                self._struct = False
+            else:
+                raw = f.read_bytes()
+                if hashlib.sha256(raw).hexdigest() != sm.get("sha256"):
+                    raise C.GatewayError("structure.jsonl does not match its recorded digest; the reference index "
+                                         "must be rebuilt (deploy step 55)")
+                corpus = "adopted:" + self.meta.get("build_id", "")
+                recs, unused = [], {}
+                for line in raw.decode("utf-8").splitlines():
+                    r = json.loads(line)
+                    d = self.decls.get(r["name"])
+                    if not d or d.get("aux") or not SW.own(r["name"]) or \
+                            d.get("kind") not in ("theorem", "def", "opaque", "axiom"):
+                        continue
+                    recs.append(((corpus, r["name"]), r["stree"], {"unused": r.get("unused") or []}))
+                t0 = time.time()
+                self._struct = ST.StructIndex(recs)
+                self._struct.secs = round(time.time() - t0, 2)
+        return self._struct or None
 
     @property
     def shapes(self):
@@ -671,8 +702,10 @@ def search_theorems(query, build=None, release=None, limit=20, package=None, mat
         return search_statements(query, bname, ident, limit, match)
     if match == "shape":
         return search_shapes(query, bname, ident, limit)
+    if match in ("pattern", "related"):
+        return search_structure(query, bname, ident, limit, match)
     if match != "name":
-        raise C.GatewayError('match is "name", "statement", "docstring" or "shape"')
+        raise C.GatewayError('match is "name", "statement", "docstring", "shape", "pattern" or "related"')
     res = C.directory_lookup(query, ident["build_id"], 2000 if package else limit)
     rows = res["results"]
     if package:
@@ -814,6 +847,102 @@ def search_shapes(query, bname, ident, limit):
             "index": state, "comparison": "text-level (pretty-printed statements)",
             "secs": round(time.time() - t0, 3), "shape_index_build_secs": idx.shapes["secs"], "note": SHAPE_NOTE,
             **({"next": SHAPE_NEXT} if rows else {})}
+
+
+STRUCT_NOTE = ("Structural matching (CASCADE-STRUCT-1) on the elaborated statements of this build's own declarations "
+               "(theorems and definitions; generated lemmas excluded), compared modulo binder names and instance "
+               "arguments, first-order and syntactic: nothing is unfolded, so a statement that says the same thing "
+               "through a different definition is not found. A match is a lead to read the two statements together, "
+               "never a finding that they are related as stated; no match says only that nothing in this index "
+               "matched. Not Mathlib (find_related_mathlib_results) and not experimental sources.")
+RELATED_NOTE = ("`generalizations`: statements from which this one follows by instantiating their variables and "
+                "hypotheses (each of their hypotheses is among this one's, after instantiation). `specializations`: "
+                "statements that follow from this one that way; `extra` lists the binders (often hypotheses) the "
+                "specialization carries and the general statement does without. `equivalent`: each follows from the "
+                "other (the same statement up to naming and order of binders). `same_statement`: identical trees. "
+                "A specialization whose proof already cites the general statement is marked `cites`.")
+
+
+def _row(idx, key, **extra):
+    corpus, name = key
+    d = idx.decls.get(name) or {}
+    return {"name": name, "kind": d.get("kind"), "module": d.get("module"), "book": d.get("book"),
+            "statement": (d.get("type") or "")[:400], "corpus": corpus, **extra}
+
+
+def _resolver(si):
+    """A constant written in a pattern: its full name, or a unique dotted suffix of a constant the index's
+    statements mention (Cascade's own and the Mathlib/core constants they use)."""
+    names = set(si.by_const)
+
+    def resolve(tok):
+        if tok in names:
+            return tok
+        hits = sorted(n for n in names if n.endswith("." + tok))
+        if len(hits) == 1:
+            return hits[0]
+        if not hits:
+            raise ValueError(f"{tok!r} is not a constant mentioned by any statement in this index (write the full "
+                             "name; a constant no statement mentions cannot match)")
+        raise ValueError(f"{tok!r} is ambiguous: " + ", ".join(hits[:8]) + (" …" if len(hits) > 8 else ""))
+    return resolve
+
+
+def search_structure(query, bname, ident, limit, match):
+    q = (query or "").strip()
+    if not q or len(q) > 2000:
+        raise C.GatewayError("query: a pattern or a declaration name, 1-2000 characters")
+    idx, state = ref_index(ident)
+    if idx is None:
+        raise C.GatewayError(f"structural search needs the served reference index, which is {state['state']} for "
+                             f"{bname}: {state['why']}")
+    si = idx.struct
+    if si is None:
+        raise C.GatewayError(f"the reference index of {bname} predates structural trees (CASCADE-STREE-1); it is "
+                             "rebuilt by deploy step 55")
+    t0 = time.time()
+    corpus = "adopted:" + ident["build_id"]
+    base = {"build": bname, "release": ident.get("release"), "match": match, "index": state,
+            "comparison": "structural (elaborated statements, modulo binder names and instances)"}
+    if match == "pattern":
+        try:
+            pat, nv = ST.parse_pattern(q, _resolver(si))
+        except ValueError as e:
+            raise C.GatewayError(f"pattern: {e}. Syntax: ?x for a variable, _ for anything, constants by full name "
+                                 "or unique suffix, application by juxtaposition (implicit arguments omitted), "
+                                 "= ≠ ↔ → ∧ ∨ ¬ ≤ < ∈ ∉ ⊆ + - * / ++ ∘ and numerals; e.g. "
+                                 "\"Relation.ReflTransGen ?E ?a ?b → ?P ?a\".")
+        hits = si.pattern(pat, nv, limit=limit + 1)
+        rows = [_row(idx, k, where=w) for k, w in hits[:limit]]
+        return {**base, "pattern": ST.show(pat), "results": rows, "count": len(rows),
+                "truncated": len(hits) > limit, "secs": round(time.time() - t0, 3), "note": STRUCT_NOTE}
+    key = (corpus, q)
+    if key not in si.stmts:
+        if q in idx.decls:
+            raise C.GatewayError(f"{q} is a {idx.decls[q].get('kind')} or a generated declaration: structural "
+                                 "relations cover this build's own theorems and definitions")
+        raise C.GatewayError(f"{q} is not a declaration of {bname} (fully qualified name)")
+    st = si.stmts[key]
+    me = idx.decls[q]
+    vr = set(me.get("value_refs") or [])
+    gens = si.generalizations(st, limit=200)
+    specs = si.specializations(st, limit=200)
+    spec_names = {k for k, _ in specs}
+    equivalent = sorted(k for k, _ in gens if k in spec_names)
+    eqs = set(equivalent)
+    same = sorted(k for k in si.by_key.get(st.key, []) if k != key)
+    rows_g = [_row(idx, k, binding=r["binding"], cites=k[1] in vr) for k, r in gens if k not in eqs and k not in same]
+    rows_s = [_row(idx, k, extra=r["extra"], cites=q in (idx.decls.get(k[1]) or {}).get("value_refs", []))
+              for k, r in specs if k not in eqs and k not in same]
+    return {**base, "declaration": q, "statement": (me.get("type") or "")[:400],
+            "unused_binders": (si.meta.get(key) or {}).get("unused") or [],
+            "same_statement": [_row(idx, k) for k in same][:limit],
+            "equivalent": [_row(idx, k) for k in equivalent][:limit],
+            "generalizations": rows_g[:limit], "specializations": rows_s[:limit],
+            "counts": {"same_statement": len(same), "equivalent": len(equivalent), "generalizations": len(rows_g),
+                       "specializations": len(rows_s)},
+            "secs": round(time.time() - t0, 3), "struct_index_build_secs": getattr(si, "secs", None),
+            "note": STRUCT_NOTE + " " + RELATED_NOTE}
 
 
 def decl_url(row, ident):

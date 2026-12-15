@@ -35,7 +35,9 @@ TRACE = [
     {"record": "decl", "name": "M.A.match_1", "kind": "def", "module": "M", "type": "", "doc": "",
      "type_refs": [], "value_refs": ["M.D", "Nat.casesOn"]},
     {"record": "decl", "name": "M.B", "kind": "theorem", "module": "M", "type": "Icc count", "doc": "",
-     "type_refs": [], "value_refs": []},
+     "type_refs": [], "value_refs": [],
+     # ∀ (a b : M.T), M.R a b   (structural fields, CASCADE-STREE-1)
+     "stree": ["A", "d", "M.T", ["A", "d", "M.T", ["@", "M.R", 1, 0]]], "unused": []},
     {"record": "decl", "name": "M.D", "kind": "def", "module": "M", "type": "", "doc": "", "type_refs": [],
      "value_refs": []},
     {"record": "decl", "name": "M.P", "kind": "def", "module": "M", "type": "Prop", "doc": "", "type_refs": [],
@@ -46,7 +48,9 @@ TRACE = [
     {"record": "decl", "name": "N.E", "kind": "theorem", "module": "N", "type": "about A", "doc": "",
      "type_refs": ["M.A"], "value_refs": []},
     {"record": "decl", "name": "N.F", "kind": "theorem", "module": "N", "type": "", "doc": "uses the count of Icc",
-     "type_refs": [], "value_refs": ["N.E"]},
+     "type_refs": [], "value_refs": ["N.E"],
+     # ∀ (x : M.T), M.Q → M.R x x, whose proof never uses the hypothesis
+     "stree": ["A", "d", "M.T", ["A", "d", "M.Q", ["@", "M.R", 1, 1]]], "unused": [[1, "h", "d"]]},
 ]
 
 with tempfile.TemporaryDirectory() as tmp:
@@ -72,6 +76,11 @@ with tempfile.TemporaryDirectory() as tmp:
     recs = {json.loads(l)["name"]: json.loads(l) for l in (out / "references.jsonl").read_text().splitlines()}
     check(recs["M.A.match_1"]["aux"] and recs[PRIV]["aux"] is False and recs["M.A"]["book"] == "I" and
           recs["N.E"]["layer"] is None, "aux flag (matcher yes, private user lemma no) and module classification")
+    check(not any("stree" in r or "unused" in r for r in recs.values()), "structural fields leave references.jsonl")
+    srec = {json.loads(l)["name"]: json.loads(l) for l in (out / "structure.jsonl").read_text().splitlines()}
+    check(set(srec) == {"M.B", "N.F"} and srec["N.F"]["unused"] == [[1, "h", "d"]] and
+          meta["structure"]["records"] == 2 and meta["structure"]["sha256"] ==
+          hashlib.sha256((out / "structure.jsonl").read_bytes()).hexdigest(), "structure.jsonl and its META entry")
     for n, want in (("M.A.match_1", True), ("M.A._f", True), ("M.A.eq_1", True), ("M.A.eq_def", False),
                     ("Cascade.Answer.Field.eq_iff_forall", False), ("_private.M.0.M.x.match_2", True)):
         check(I.is_aux(n) is want, f"is_aux({n}) = {want} (Lean's isInternalDetail)")
@@ -162,6 +171,21 @@ with tempfile.TemporaryDirectory() as tmp:
     check([x["name"] for x in s["results"]] == ["M.B"] and s["index"]["state"] == "served", "statement search")
     d = I.search_theorems("Icc count", match="docstring")
     check([x["name"] for x in d["results"]] == ["N.F"], "docstring search (all words, any order)")
+    rel = I.search_theorems("M.B", match="related")
+    check([x["name"] for x in rel["specializations"]] == ["N.F"] and rel["specializations"][0]["extra"] == [1] and
+          not rel["generalizations"], "related: N.F is a specialization of M.B, carrying one extra hypothesis")
+    rel2 = I.search_theorems("N.F", match="related")
+    check([x["name"] for x in rel2["generalizations"]] == ["M.B"] and rel2["unused_binders"] == [[1, "h", "d"]],
+          "related: M.B generalizes N.F; N.F's unused hypothesis reported")
+    pat = I.search_theorems("R ?x ?x", match="pattern")
+    check([x["name"] for x in pat["results"]] == ["N.F"] and pat["results"][0]["where"] == "conclusion",
+          "pattern: a non-linear pattern (constant by unique suffix) finds N.F only")
+    for bad_q, why in (("Nope ?x", "not a constant"), ("(M.R ?x", "parentheses")):
+        try:
+            I.search_theorems(bad_q, match="pattern")
+            check(False, f"bad pattern refused ({why})")
+        except I.C.GatewayError as e:
+            check(why in str(e), f"bad pattern refused ({why})")
     try:
         I.search_theorems("x", match="vibes")
         check(False, "unknown match refused")

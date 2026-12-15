@@ -1,5 +1,15 @@
 # CascadeLab changes
 
+## Unreleased — structural trees from DeclTrace, opt-in (2026-12-15; Owner, structural indexing of Cascade)
+
+- `DeclTrace.body.lean` writes two more fields per declaration **only when `CASCADELAB_STREE=1`** (set by the
+  server's reference index, deploy step 55, and its experimental cache): `stree`, the elaborated type as a
+  CASCADE-STREE-1 tree (instance arguments erased, universe levels dropped, at most 4000 nodes), and `unused`, a
+  theorem's leading binders that its proof never uses and its statement does not otherwise mention (structure
+  projections excepted). Without the variable the output is byte-for-byte as before, so `dir build` and every Lab
+  instrument are unchanged. The trees feed the gateway's structural search (`search_theorems` match="pattern" and
+  "related") and the deterministic sweep (CascadeServer/gateway/cascade_gateway/structure.py, sweep.py).
+
 ## 1.17.0 — A draw marks its families, it does not spend them (2026-12-09; Owner, after CE-11)
 
 Owner rules, 9 December 2026: a case that has been used is marked with who used it, never disabled. Before 1.17.0
