@@ -111,6 +111,15 @@ def run(decls, own_roots, limit_per_kind=2000, log=print, questions=()):
         adopted = [n for n in names if n[0].startswith("adopted")]
         exp = [n for n in names if not n[0].startswith("adopted")]
         if adopted and exp:
+            if all(by_name[n]["kind"] == "def" for n in names):   # definitions: a signature is not a body
+                body = lambda n: tuple(sorted(set(by_name[n].get("value_refs") or []) - {n[1]}))
+                same = {body(a) for a in adopted} & {body(e) for e in exp}
+                if not same:
+                    continue
+                ns = [n for n in adopted + exp if body(n) in same]
+                add("experimental_in_adopted", ns, {"statement_key": key, "exact": True, "same_body_constants": True},
+                    bonus=1.0)
+                continue
             add("experimental_in_adopted", adopted + exp, {"statement_key": key, "exact": True}, bonus=1.0)
             continue
         if len({n for _, n in names}) < 2:   # one declaration (possibly in several experimental commits)
