@@ -58,6 +58,8 @@ Your part is the route:
 - which card is the example that makes the connection visible;
 - what still needs mathematical judgment.
 
+For how a piece of mathematics is built: you may be handed an architect's structural file (under `Research/Architecture/` in a published workspace, cited by commit) and its directions to you. The file is the evidence: its `extracted` edges are instrument facts, each with the call that produced it; its `interpreted` edges are the architect's mathematical judgments, each pointing to the paragraph that argues it. Keep the two visibly different in what you draw or write. The architect suggests a route (where to begin, which spine to draw first, the example, where the picture would mislead); the explanation and the drawing are yours.
+
 Read the cards a step rests on (`research_get`) before you say what it shows.
 
 For a change ("show me how this area changed"), call `research_changes` with the area as its focus (a commission, card ids, a phrase), usually with `since`, and build the page with `python3 scripts/changes_page.py RESULT.json --out PAGE.html`. Every event there is a recorded change with its commission and participant. Lead the reader through the stages that matter, and say plainly where `history_limits` says the record runs out; don't fill those gaps with a story.
