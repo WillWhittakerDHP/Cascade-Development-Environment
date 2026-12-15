@@ -1,0 +1,1785 @@
+{
+ "schema": "ce22-structure-1",
+ "description": "See ce22/account.md §0 for the schema. extracted and interpreted edges are separate lists and must not be merged.",
+ "provenance": {
+  "commission": "CE-22",
+  "participant": "investigator-23",
+  "release": "1.0.1",
+  "build_id": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+  "lean": "4.36.0 (611c117bfaf7)",
+  "source_archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
+  "native_manifest_sha256": "385de38018e0bcf059cffccc200704bda87460ff3b932054d06386cabc6188e6",
+  "reference_index": {
+   "schema": "CASCADE-REF-INDEX-1",
+   "generated_at": "2026-12-07T20:33:22Z"
+  },
+  "memory_head": "c0a5e03eee64b77e12c8a4312f15c1939ec2c9f1",
+  "workspace": "ce22-7a420f",
+  "workspace_base": "1c73a65035d132b44d447e8ca9606be6563f3771",
+  "date": "2026-12-15",
+  "published": false
+ },
+ "declarations": [
+  {
+   "id": "Inquiry.WhichHolds",
+   "name": "Inquiry.WhichHolds",
+   "kind": "def",
+   "module": "Inquiry.Which",
+   "lines": null,
+   "role": "meaning of which",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.withWhich",
+   "name": "Inquiry.withWhich",
+   "kind": "def",
+   "module": "Inquiry.Which",
+   "lines": null,
+   "role": "append law λx.κ x∧p x",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.whichQ",
+   "name": "Inquiry.whichQ",
+   "kind": "def",
+   "module": "Inquiry.Which",
+   "lines": null,
+   "role": "status question of x",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.whichOK",
+   "name": "Inquiry.whichOK",
+   "kind": "def",
+   "module": "Inquiry.Which",
+   "lines": null,
+   "role": "scope check (per question)",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.admissible_withWhich_iff",
+   "name": "Inquiry.admissible_withWhich_iff",
+   "kind": "theorem",
+   "module": "Inquiry.Which",
+   "lines": null,
+   "role": "law append conservative on admissibility",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.possible_whichQ_iff",
+   "name": "Inquiry.possible_whichQ_iff",
+   "kind": "theorem",
+   "module": "Inquiry.Which",
+   "lines": null,
+   "role": "bridge: polar status ↔ which meaning",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.checkWF_withWhich",
+   "name": "Inquiry.checkWF_withWhich",
+   "kind": "theorem",
+   "module": "Inquiry.Which",
+   "lines": null,
+   "role": "extended input well formed (needs whichOK)",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.whichStatus",
+   "name": "Inquiry.whichStatus",
+   "kind": "def",
+   "module": "Inquiry.Which",
+   "lines": null,
+   "role": "reference status list",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.whichStatus_sound",
+   "name": "Inquiry.whichStatus_sound",
+   "kind": "theorem",
+   "module": "Inquiry.Which",
+   "lines": null,
+   "role": "reference statuses sound",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.whichFamily",
+   "name": "Inquiry.whichFamily",
+   "kind": "def",
+   "module": "Inquiry.Which",
+   "lines": null,
+   "role": "joint family enumerator (capped)",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.whichFamily_correct",
+   "name": "Inquiry.whichFamily_correct",
+   "kind": "theorem",
+   "module": "Inquiry.Which",
+   "lines": null,
+   "role": "joint family sound/complete given hC, hall",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.closureRun",
+   "name": "Inquiry.closureRun",
+   "kind": "def",
+   "module": "Inquiry.Closure",
+   "lines": null,
+   "role": "relevance closure (procedure)",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.closureRun_sound",
+   "name": "Inquiry.closureRun_sound",
+   "kind": "theorem",
+   "module": "Inquiry.Closure",
+   "lines": "787-797",
+   "role": "closure verdicts are semanticAnswer",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.closureRun_complete",
+   "name": "Inquiry.closureRun_complete",
+   "kind": "theorem",
+   "module": "Inquiry.Closure",
+   "lines": "835-844",
+   "role": "no allowance ⇒ verdict",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.checkWF_acyclic",
+   "name": "Cascade.checkWF_acyclic",
+   "kind": "theorem",
+   "module": "Cascade.Pipeline",
+   "lines": null,
+   "role": "checkWF ⇒ acyclic",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.statusSem",
+   "name": "Cascade.Answer.statusSem",
+   "kind": "def",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "declarative status",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.WhichCorrect",
+   "name": "Cascade.Answer.WhichCorrect",
+   "kind": "def",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "the contract",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.whichCorrect_functional",
+   "name": "Cascade.Answer.whichCorrect_functional",
+   "kind": "theorem",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "one answer per question",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.closureStatus",
+   "name": "Cascade.Answer.closureStatus",
+   "kind": "def",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "closure per description",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.whichExec",
+   "name": "Cascade.Answer.whichExec",
+   "kind": "def",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "which/status computation",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.statusExec",
+   "name": "Cascade.Answer.statusExec",
+   "kind": "def",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "reads outcomes",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.closureStatus_verdict",
+   "name": "Cascade.Answer.closureStatus_verdict",
+   "kind": "theorem",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "closure verdict = statusSem (checkWF only)",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.statusExec_correct",
+   "name": "Cascade.Answer.statusExec_correct",
+   "kind": "theorem",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "assembly",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.whichStatus_agree",
+   "name": "Cascade.Answer.whichStatus_agree",
+   "kind": "theorem",
+   "module": "Cascade.Answer.Which",
+   "lines": "208-211",
+   "role": "route warrant (hp: checkWF ∧ whichOK; uses hp.1)",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.whichReferenceExec",
+   "name": "Cascade.Answer.whichReferenceExec",
+   "kind": "def",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "reference fallback computation",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.whichReference_agree",
+   "name": "Cascade.Answer.whichReference_agree",
+   "kind": "theorem",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "fallback warrant (uses whichOK)",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.status_verdict_eq",
+   "name": "Cascade.Answer.status_verdict_eq",
+   "kind": "theorem",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "reference verdict = statusSem",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.validateWhich",
+   "name": "Cascade.Answer.validateWhich",
+   "kind": "def",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "validation",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.whichStatusRoute",
+   "name": "Cascade.Answer.whichStatusRoute",
+   "kind": "def",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "route value",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.whichReferenceRoute",
+   "name": "Cascade.Answer.whichReferenceRoute",
+   "kind": "def",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "fallback route value",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Answer.Setting.which",
+   "name": "Cascade.Answer.Setting.which",
+   "kind": "def",
+   "module": "Cascade.Answer.Which",
+   "lines": null,
+   "role": "setting value",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.askIn",
+   "name": "Cascade.askIn",
+   "kind": "def",
+   "module": "Cascade.Answer.Setting",
+   "lines": null,
+   "role": "generic entry",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.askIn_sound",
+   "name": "Cascade.askIn_sound",
+   "kind": "theorem",
+   "module": "Cascade.Answer.Setting",
+   "lines": null,
+   "role": "generic soundness",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.ask",
+   "name": "Cascade.ask",
+   "kind": "def",
+   "module": "Cascade.Ask",
+   "lines": null,
+   "role": "public entry, 13 settings",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.ask_sound_which",
+   "name": "Cascade.ask_sound_which",
+   "kind": "theorem",
+   "module": "Cascade.Ask",
+   "lines": "359-360",
+   "role": "public which soundness",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.CheckedInput.askWhich",
+   "name": "Cascade.CheckedInput.askWhich",
+   "kind": "def",
+   "module": "Cascade.Checked",
+   "lines": null,
+   "role": "checked-input entry",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.CheckedInput.askWhich_eq",
+   "name": "Cascade.CheckedInput.askWhich_eq",
+   "kind": "theorem",
+   "module": "Cascade.Checked",
+   "lines": null,
+   "role": "= askWith",
+   "origin": "release"
+  },
+  {
+   "id": "Inquiry.Examples.which_marginals_lose_joint",
+   "name": "Inquiry.Examples.which_marginals_lose_joint",
+   "kind": "theorem",
+   "module": "Inquiry.Countermodels",
+   "lines": "434-501",
+   "role": "statuses ≠ joint family",
+   "origin": "release"
+  },
+  {
+   "id": "Cascade.Reference.run_which_reason",
+   "name": "Cascade.Reference.run_which_reason",
+   "kind": "theorem",
+   "module": "Cascade.Reference",
+   "lines": null,
+   "role": "polar evaluator declines which",
+   "origin": "release"
+  },
+  {
+   "id": "CE22.whichStatus_agree_wf",
+   "name": "CE22.whichStatus_agree_wf",
+   "kind": "theorem",
+   "module": "ce22/WhichDirect.lean",
+   "lines": null,
+   "role": "route warrant without whichOK",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.whichDirect",
+   "name": "CE22.whichDirect",
+   "kind": "def",
+   "module": "ce22/WhichDirect.lean",
+   "lines": null,
+   "role": "direct total entry",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.closureStatus_none",
+   "name": "CE22.closureStatus_none",
+   "kind": "theorem",
+   "module": "ce22/WhichDirect.lean",
+   "lines": null,
+   "role": "no allowance ⇒ verdict per description",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.whichDirect_correct",
+   "name": "CE22.whichDirect_correct",
+   "kind": "theorem",
+   "module": "ce22/WhichDirect.lean",
+   "lines": null,
+   "role": "direct entry exact",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.WfInput",
+   "name": "CE22.WfInput",
+   "kind": "structure",
+   "module": "ce22/WhichDirect.lean",
+   "lines": null,
+   "role": "checked input without Cascade.Ask",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.WfInput.which_correct",
+   "name": "CE22.WfInput.which_correct",
+   "kind": "theorem",
+   "module": "ce22/WhichDirect.lean",
+   "lines": null,
+   "role": "its correctness",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.askIn_which_sound",
+   "name": "CE22.askIn_which_sound",
+   "kind": "theorem",
+   "module": "ce22/WhichDirect.lean",
+   "lines": null,
+   "role": "generic soundness at Setting.which",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.Min.statusSemMin",
+   "name": "CE22.Min.statusSemMin",
+   "kind": "def",
+   "module": "ce22/WhichMin.lean",
+   "lines": null,
+   "role": "status (= statusSem by rfl)",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.Min.WhichCorrectMin",
+   "name": "CE22.Min.WhichCorrectMin",
+   "kind": "def",
+   "module": "ce22/WhichMin.lean",
+   "lines": null,
+   "role": "contract (= WhichCorrect by Iff.rfl)",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.Min.whichMin",
+   "name": "CE22.Min.whichMin",
+   "kind": "def",
+   "module": "ce22/WhichMin.lean",
+   "lines": null,
+   "role": "direct entry, minimal imports",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.Min.whichMin_correct",
+   "name": "CE22.Min.whichMin_correct",
+   "kind": "theorem",
+   "module": "ce22/WhichMin.lean",
+   "lines": null,
+   "role": "its correctness",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.statusSemMin_eq",
+   "name": "CE22.statusSemMin_eq",
+   "kind": "theorem",
+   "module": "ce22/Bridge.lean",
+   "lines": null,
+   "role": "bridge",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.whichCorrectMin_iff",
+   "name": "CE22.whichCorrectMin_iff",
+   "kind": "theorem",
+   "module": "ce22/Bridge.lean",
+   "lines": null,
+   "role": "bridge",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.whichMin_eq_whichDirect",
+   "name": "CE22.whichMin_eq_whichDirect",
+   "kind": "theorem",
+   "module": "ce22/Bridge.lean",
+   "lines": null,
+   "role": "bridge",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.askWith_which_eq_direct",
+   "name": "CE22.askWith_which_eq_direct",
+   "kind": "theorem",
+   "module": "ce22/Bridge.lean",
+   "lines": null,
+   "role": "public answers = direct answers",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.checkedWhich",
+   "name": "CE22.checkedWhich",
+   "kind": "def",
+   "module": "ce22/Bridge.lean",
+   "lines": null,
+   "role": "direct entry over release CheckedInput (imports Cascade.Checked)",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.checkedWhich_correct",
+   "name": "CE22.checkedWhich_correct",
+   "kind": "theorem",
+   "module": "ce22/Bridge.lean",
+   "lines": null,
+   "role": "its correctness",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.possibleAnswers",
+   "name": "CE22.possibleAnswers",
+   "kind": "def",
+   "module": "ce22/Joint.lean",
+   "lines": null,
+   "role": "yes-possible descriptions",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.possibleAnswers_cover",
+   "name": "CE22.possibleAnswers_cover",
+   "kind": "theorem",
+   "module": "ce22/Joint.lean",
+   "lines": null,
+   "role": "discharges hC",
+   "origin": "workspace"
+  },
+  {
+   "id": "CE22.whichFamily_direct_correct",
+   "name": "CE22.whichFamily_direct_correct",
+   "kind": "theorem",
+   "module": "ce22/Joint.lean",
+   "lines": null,
+   "role": "joint family from direct statuses",
+   "origin": "workspace"
+  }
+ ],
+ "modules": [
+  {
+   "name": "Cascade.FinHigraph",
+   "imports_own": [],
+   "imports_mathlib_direct": 19
+  },
+  {
+   "name": "Inquiry.Basic",
+   "imports_own": [
+    "Cascade.Core"
+   ],
+   "imports_mathlib_direct": 0
+  },
+  {
+   "name": "Cascade.Core",
+   "imports_own": [
+    "Cascade.Verdict",
+    "Cascade.Syntax",
+    "Cascade.Semantics",
+    "Cascade.Org",
+    "Cascade.Ground",
+    "Cascade.Frontier",
+    "Cascade.Chain",
+    "Cascade.Pipeline",
+    "Cascade.Cost",
+    "Cascade.EndToEndCost",
+    "Cascade.Extension",
+    "Cascade.Relations",
+    "Cascade.Invariance",
+    "Cascade.Exact",
+    "Cascade.Json"
+   ],
+   "imports_mathlib_direct": 0
+  },
+  {
+   "name": "Inquiry.Schema",
+   "imports_own": [
+    "Inquiry.Basic",
+    "Cascade.Answer.Field"
+   ],
+   "imports_mathlib_direct": 0
+  },
+  {
+   "name": "Inquiry.Which",
+   "imports_own": [
+    "Inquiry.Schema"
+   ],
+   "imports_mathlib_direct": 0
+  },
+  {
+   "name": "Inquiry.Locality",
+   "imports_own": [
+    "Inquiry.Which"
+   ],
+   "imports_mathlib_direct": 0
+  },
+  {
+   "name": "Inquiry.Apparent",
+   "imports_own": [
+    "Inquiry.Locality"
+   ],
+   "imports_mathlib_direct": 0
+  },
+  {
+   "name": "Inquiry.Closure",
+   "imports_own": [
+    "Inquiry.Apparent"
+   ],
+   "imports_mathlib_direct": 0
+  },
+  {
+   "name": "Cascade.Answer.Which",
+   "imports_own": [
+    "Cascade.Answer.Search",
+    "Cascade.Answer.Unary",
+    "Inquiry.Which",
+    "Inquiry.Closure"
+   ],
+   "imports_mathlib_direct": null
+  },
+  {
+   "name": "Cascade.Checked",
+   "imports_own": [
+    "Cascade.Ask"
+   ],
+   "imports_mathlib_direct": 0
+  },
+  {
+   "name": "Cascade.Answer.Field",
+   "imports_own": [
+    "Cascade.Listed"
+   ],
+   "imports_mathlib_direct": 3
+  },
+  {
+   "name": "note",
+   "imports_own": "the full own-module import graph of the direct entry's scope is the output of R3 (ce22/MeasureLib.lean)",
+   "imports_mathlib_direct": null
+  }
+ ],
+ "edges": {
+  "extracted": [
+   {
+    "id": "X1",
+    "from": "Cascade.Answer.whichStatus_agree",
+    "to": "Inquiry.whichOK",
+    "kind": "statement",
+    "call": "inspect_definition(name=\"Cascade.Answer.whichStatus_agree\")"
+   },
+   {
+    "id": "X2",
+    "from": "Cascade.Answer.whichStatus_agree",
+    "to": "Cascade.Input.checkWF",
+    "kind": "statement",
+    "call": "inspect_definition(name=\"Cascade.Answer.whichStatus_agree\")"
+   },
+   {
+    "id": "X3",
+    "from": "Cascade.Answer.whichStatus_agree",
+    "to": "Cascade.Answer.whichExec",
+    "kind": "statement",
+    "call": "inspect_definition(name=\"Cascade.Answer.whichStatus_agree\")"
+   },
+   {
+    "id": "X4",
+    "from": "Cascade.Answer.whichStatus_agree",
+    "to": "Cascade.Answer.WhichCorrect",
+    "kind": "statement",
+    "call": "inspect_definition(name=\"Cascade.Answer.whichStatus_agree\")"
+   },
+   {
+    "id": "X5",
+    "from": "Cascade.Answer.whichStatus_agree",
+    "to": "Cascade.Answer.closureStatus_verdict",
+    "kind": "proof",
+    "call": "inspect_definition(name=\"Cascade.Answer.whichStatus_agree\")"
+   },
+   {
+    "id": "X6",
+    "from": "Cascade.Answer.whichStatus_agree",
+    "to": "Cascade.Answer.statusExec_correct",
+    "kind": "proof",
+    "call": "inspect_definition(name=\"Cascade.Answer.whichStatus_agree\")"
+   },
+   {
+    "id": "X7",
+    "from": "Cascade.Answer.whichStatus_agree",
+    "to": "And.left",
+    "kind": "proof",
+    "call": "inspect_definition(name=\"Cascade.Answer.whichStatus_agree\")"
+   },
+   {
+    "id": "X8",
+    "from": "Inquiry.closureRun_sound",
+    "to": "Cascade.FinHigraph.acyclicCheck",
+    "kind": "statement",
+    "call": "inspect_definition(name=\"Inquiry.closureRun_sound\")"
+   },
+   {
+    "id": "X9",
+    "from": "Inquiry.closureRun_sound",
+    "to": "Cascade.semanticAnswer",
+    "kind": "statement",
+    "call": "inspect_definition(name=\"Inquiry.closureRun_sound\")"
+   },
+   {
+    "id": "X10",
+    "from": "Inquiry.closureRun_sound",
+    "to": "Inquiry.closureRun",
+    "kind": "statement",
+    "call": "inspect_definition(name=\"Inquiry.closureRun_sound\")"
+   },
+   {
+    "id": "X11",
+    "from": "Inquiry.closureRun_sound",
+    "to": "Inquiry.closureCore_sound",
+    "kind": "proof",
+    "call": "inspect_definition(name=\"Inquiry.closureRun_sound\")"
+   },
+   {
+    "id": "X12",
+    "from": "Inquiry.closureRun_complete",
+    "to": "Inquiry.closureRun_sound",
+    "kind": "proof",
+    "call": "inspect_definition(name=\"Inquiry.closureRun_complete\")"
+   },
+   {
+    "id": "X13",
+    "from": "Inquiry.closureRun_complete",
+    "to": "Inquiry.closureCore_none_verdict",
+    "kind": "proof",
+    "call": "inspect_definition(name=\"Inquiry.closureRun_complete\")"
+   },
+   {
+    "id": "X14",
+    "from": "Cascade.ask_sound_which",
+    "to": "Cascade.ask",
+    "kind": "statement",
+    "call": "inspect_definition(name=\"Cascade.ask_sound_which\")"
+   },
+   {
+    "id": "X15",
+    "from": "Cascade.ask_sound_which",
+    "to": "Cascade.askWith_sound_which",
+    "kind": "proof",
+    "call": "inspect_definition(name=\"Cascade.ask_sound_which\")"
+   },
+   {
+    "id": "X16",
+    "from": "Cascade.CheckedInput.askWhich",
+    "to": "Cascade.Answer.Setting.which",
+    "kind": "body",
+    "call": "trace_dependencies(name=\"Cascade.CheckedInput.askWhich\", direction=\"uses\")"
+   },
+   {
+    "id": "X17",
+    "from": "Cascade.CheckedInput.askWhich",
+    "to": "Cascade.Answer.dispatch",
+    "kind": "body",
+    "call": "trace_dependencies(name=\"Cascade.CheckedInput.askWhich\", direction=\"uses\")"
+   },
+   {
+    "id": "X18",
+    "from": "Cascade.CheckedInput.askWhich",
+    "to": "Cascade.AskPolicy.toSearchPolicy",
+    "kind": "body",
+    "call": "trace_dependencies(name=\"Cascade.CheckedInput.askWhich\", direction=\"uses\")"
+   },
+   {
+    "id": "X19",
+    "from": "Cascade.CheckedInput.askWhich",
+    "to": "Cascade.Reply.which",
+    "kind": "body",
+    "call": "trace_dependencies(name=\"Cascade.CheckedInput.askWhich\", direction=\"uses\")"
+   },
+   {
+    "id": "X20",
+    "from": "Cascade.CheckedInput.askWhich",
+    "to": "Cascade.CheckedInput.validateWhich",
+    "kind": "body",
+    "call": "trace_dependencies(name=\"Cascade.CheckedInput.askWhich\", direction=\"uses\")"
+   },
+   {
+    "id": "X21",
+    "from": "Cascade.CheckedInput.askWhich",
+    "to": "Cascade.AskPolicy",
+    "kind": "statement",
+    "call": "trace_dependencies(name=\"Cascade.CheckedInput.askWhich\", direction=\"uses\")"
+   },
+   {
+    "id": "X22",
+    "from": "Cascade.CheckedInput.askWhich",
+    "to": "Cascade.Reply",
+    "kind": "statement",
+    "call": "trace_dependencies(name=\"Cascade.CheckedInput.askWhich\", direction=\"uses\")"
+   },
+   {
+    "id": "X23",
+    "from": "Cascade.CheckedInput.askWhich_eq",
+    "to": "Cascade.Answer.WhichCorrect",
+    "kind": "proof",
+    "call": "trace_dependencies(name=\"Cascade.Answer.WhichCorrect\", direction=\"used_by\")"
+   },
+   {
+    "id": "X24",
+    "from": "Cascade.ask_sound_which",
+    "to": "Cascade.Answer.WhichCorrect",
+    "kind": "statement",
+    "call": "trace_dependencies(name=\"Cascade.Answer.WhichCorrect\", direction=\"used_by\")"
+   },
+   {
+    "id": "X25",
+    "from": "Cascade.Answer.closureStatus",
+    "to": "Inquiry.closureRun",
+    "kind": "body",
+    "call": "source_read(path=\"LEAN/Cascade/Answer/Which.lean\")"
+   },
+   {
+    "id": "X26",
+    "from": "Cascade.Answer.closureStatus",
+    "to": "Inquiry.withWhich",
+    "kind": "body",
+    "call": "source_read(path=\"LEAN/Cascade/Answer/Which.lean\")"
+   },
+   {
+    "id": "X27",
+    "from": "Cascade.Answer.whichExec",
+    "to": "Cascade.Answer.statusExec",
+    "kind": "body",
+    "call": "source_read(path=\"LEAN/Cascade/Answer/Which.lean\")"
+   },
+   {
+    "id": "X28",
+    "from": "Cascade.Answer.whichExec",
+    "to": "Cascade.Answer.statusList",
+    "kind": "body",
+    "call": "source_read(path=\"LEAN/Cascade/Answer/Which.lean\")"
+   },
+   {
+    "id": "X29",
+    "from": "Cascade.Answer.closureStatus_verdict",
+    "to": "Inquiry.closureRun_sound",
+    "kind": "proof",
+    "call": "source_read(path=\"LEAN/Cascade/Answer/Which.lean\")"
+   },
+   {
+    "id": "X30",
+    "from": "Cascade.Answer.closureStatus_verdict",
+    "to": "Inquiry.possible_whichQ_iff",
+    "kind": "proof",
+    "call": "source_read(path=\"LEAN/Cascade/Answer/Which.lean\")"
+   },
+   {
+    "id": "X31",
+    "from": "Cascade.Answer.whichReference_agree",
+    "to": "Cascade.Answer.status_verdict_eq",
+    "kind": "proof",
+    "call": "source_read(path=\"LEAN/Cascade/Answer/Which.lean\")"
+   },
+   {
+    "id": "X32",
+    "from": "Cascade.Answer.status_verdict_eq",
+    "to": "Inquiry.checkWF_withWhich",
+    "kind": "proof",
+    "call": "source_read(path=\"LEAN/Cascade/Answer/Which.lean\")"
+   },
+   {
+    "id": "X33",
+    "from": "Inquiry.possible_whichQ_iff",
+    "to": "Inquiry.admissible_withWhich_iff",
+    "kind": "proof",
+    "call": "source_read(path=\"LEAN/Inquiry/Which.lean\")"
+   },
+   {
+    "id": "X34",
+    "from": "Inquiry.whichFamily_correct",
+    "to": "Inquiry.checkWF_withWhich",
+    "kind": "proof",
+    "call": "source_read(path=\"LEAN/Inquiry/Which.lean\")"
+   },
+   {
+    "id": "X35",
+    "from": "Cascade.ask",
+    "to": "Cascade.askWith",
+    "kind": "body",
+    "call": "source_read(path=\"LEAN/Cascade/Ask.lean\")"
+   },
+   {
+    "id": "X36",
+    "from": "Cascade.Checked",
+    "to": "Cascade.Ask",
+    "kind": "import",
+    "call": "source_read(path=\"LEAN/Cascade/Checked.lean\")"
+   },
+   {
+    "id": "X37",
+    "from": "Cascade.Answer.Which",
+    "to": "Cascade.Answer.Search",
+    "kind": "import",
+    "call": "source_read(path=\"LEAN/Cascade/Answer/Which.lean\")"
+   },
+   {
+    "id": "X38",
+    "from": "Cascade.Answer.Which",
+    "to": "Cascade.Answer.Unary",
+    "kind": "import",
+    "call": "source_read(path=\"LEAN/Cascade/Answer/Which.lean\")"
+   },
+   {
+    "id": "X39",
+    "from": "Cascade.Answer.Which",
+    "to": "Inquiry.Which",
+    "kind": "import",
+    "call": "source_read(path=\"LEAN/Cascade/Answer/Which.lean\")"
+   },
+   {
+    "id": "X40",
+    "from": "Cascade.Answer.Which",
+    "to": "Inquiry.Closure",
+    "kind": "import",
+    "call": "source_read(path=\"LEAN/Cascade/Answer/Which.lean\")"
+   },
+   {
+    "id": "X41",
+    "from": "Inquiry.Which",
+    "to": "Inquiry.Schema",
+    "kind": "import",
+    "call": "lean_check(files=[\"ce22/MeasureLib.lean\"])"
+   },
+   {
+    "id": "X42",
+    "from": "Inquiry.Basic",
+    "to": "Cascade.Core",
+    "kind": "import",
+    "call": "lean_check(files=[\"ce22/MeasureLib.lean\"])"
+   },
+   {
+    "id": "X43",
+    "from": "Inquiry.Locality",
+    "to": "Inquiry.Which",
+    "kind": "import",
+    "call": "lean_check(files=[\"ce22/MeasureLib.lean\"])"
+   },
+   {
+    "id": "X44",
+    "from": "Cascade.FinHigraph",
+    "to": "Mathlib (19 modules)",
+    "kind": "import",
+    "call": "lean_check(files=[\"ce22/MeasureLib.lean\"])"
+   },
+   {
+    "id": "X45",
+    "from": "Inquiry.local_eq_semanticAnswer",
+    "to": "Inquiry.run_eq_runPolar",
+    "kind": "proof",
+    "call": "lean_snippet(R6 scan of Inquiry.Locality/Apparent/Closure)"
+   },
+   {
+    "id": "X46",
+    "from": "CE22.whichDirect",
+    "to": "Cascade.Answer.closureStatus",
+    "kind": "body",
+    "call": "file ce22/WhichDirect.lean (lean_check R5)"
+   },
+   {
+    "id": "X47",
+    "from": "CE22.whichDirect_correct",
+    "to": "Inquiry.closureRun_complete",
+    "kind": "proof",
+    "call": "file ce22/WhichDirect.lean (via CE22.closureStatus_none; lean_check R5)"
+   },
+   {
+    "id": "X48",
+    "from": "CE22.whichDirect_correct",
+    "to": "Cascade.Answer.closureStatus_verdict",
+    "kind": "proof",
+    "call": "file ce22/WhichDirect.lean (lean_check R5)"
+   },
+   {
+    "id": "X49",
+    "from": "CE22.possibleAnswers_cover",
+    "to": "Cascade.Answer.statusSem",
+    "kind": "proof",
+    "call": "file ce22/Joint.lean (lean_check R5)"
+   }
+  ],
+  "interpreted": [
+   {
+    "id": "N1",
+    "from": "CE22.whichDirect",
+    "to": "Inquiry.closureRun",
+    "relation": "computation",
+    "evidence": "proved",
+    "argument": "I1",
+    "rests_on": [
+     "X46",
+     "X25"
+    ]
+   },
+   {
+    "id": "N2",
+    "from": "Cascade.Answer.whichExec",
+    "to": "Inquiry.closureRun",
+    "relation": "computation",
+    "evidence": "argued",
+    "argument": "I1",
+    "rests_on": [
+     "X28",
+     "X25"
+    ]
+   },
+   {
+    "id": "N3",
+    "from": "Cascade.Answer.whichReferenceExec",
+    "to": "Cascade.Reference.runPolar",
+    "relation": "computation",
+    "evidence": "argued",
+    "argument": "I1",
+    "rests_on": [
+     "source_read LEAN/Cascade/Answer/Which.lean"
+    ]
+   },
+   {
+    "id": "N4",
+    "from": "CE22.whichDirect_correct",
+    "to": "Inquiry.closureRun_complete",
+    "relation": "warrant",
+    "evidence": "proved",
+    "argument": "I2",
+    "rests_on": [
+     "X47"
+    ]
+   },
+   {
+    "id": "N5",
+    "from": "Cascade.Answer.closureStatus_verdict",
+    "to": "Inquiry.possible_whichQ_iff",
+    "relation": "warrant",
+    "evidence": "proved",
+    "argument": "I2",
+    "rests_on": [
+     "X30"
+    ]
+   },
+   {
+    "id": "N6",
+    "from": "Cascade.Answer.closureStatus_verdict",
+    "to": "Inquiry.closureRun_sound",
+    "relation": "warrant",
+    "evidence": "proved",
+    "argument": "I2",
+    "rests_on": [
+     "X29"
+    ]
+   },
+   {
+    "id": "N7",
+    "from": "Inquiry.closureRun",
+    "to": "Inquiry.possible_whichQ_iff",
+    "relation": "shares-argument",
+    "evidence": "argued",
+    "argument": "I3",
+    "rests_on": [
+     "X9"
+    ]
+   },
+   {
+    "id": "N8",
+    "from": "Cascade.Input.checkWF",
+    "to": "CE22.whichDirect_correct",
+    "relation": "precondition",
+    "evidence": "proved",
+    "argument": "I4",
+    "rests_on": [
+     "CE22.whichDirect_correct"
+    ]
+   },
+   {
+    "id": "N9",
+    "from": "Cascade.checkWF_acyclic",
+    "to": "Inquiry.closureRun_sound",
+    "relation": "discharges",
+    "evidence": "proved",
+    "argument": "I4",
+    "rests_on": [
+     "CE22.closureStatus_none"
+    ]
+   },
+   {
+    "id": "N10",
+    "from": "CE22.possibleAnswers_cover",
+    "to": "Inquiry.whichFamily_correct",
+    "relation": "discharges",
+    "evidence": "proved",
+    "argument": "F6",
+    "rests_on": [
+     "CE22.whichFamily_direct_correct"
+    ]
+   },
+   {
+    "id": "N11",
+    "from": "Cascade.Answer.whichStatus_agree",
+    "to": "Inquiry.whichOK",
+    "relation": "does-not-need",
+    "evidence": "proved",
+    "argument": "I5/F1",
+    "rests_on": [
+     "X7",
+     "CE22.whichStatus_agree_wf"
+    ]
+   },
+   {
+    "id": "N12",
+    "from": "Cascade.Answer.whichReference_agree",
+    "to": "Inquiry.whichOK",
+    "relation": "precondition",
+    "evidence": "argued",
+    "argument": "I5",
+    "rests_on": [
+     "X31",
+     "X32"
+    ]
+   },
+   {
+    "id": "N13",
+    "from": "CE22.whichDirect_correct",
+    "to": "Cascade.Input.checkWF",
+    "relation": "needs",
+    "evidence": "argued",
+    "argument": "I6",
+    "rests_on": [
+     "Inquiry.admissible_withWhich_iff",
+     "Inquiry.closureRun_sound"
+    ]
+   },
+   {
+    "id": "N14",
+    "from": "CE22.askIn_which_sound",
+    "to": "Cascade.askIn_sound",
+    "relation": "specializes",
+    "evidence": "proved",
+    "argument": "F3",
+    "rests_on": [
+     "CE22.askIn_which_sound"
+    ]
+   },
+   {
+    "id": "N15",
+    "from": "Cascade.ask_sound_which",
+    "to": "Cascade.Answer.WhichCorrect",
+    "relation": "common-generalization",
+    "evidence": "proved",
+    "argument": "I7/F3",
+    "rests_on": [
+     "X14",
+     "CE22.askWith_which_eq_direct"
+    ]
+   },
+   {
+    "id": "N16",
+    "from": "Cascade.CheckedInput.askWhich",
+    "to": "CE22.whichDirect",
+    "relation": "specializes",
+    "evidence": "proved",
+    "argument": "C2",
+    "rests_on": [
+     "CE22.askWith_which_eq_direct",
+     "Cascade.CheckedInput.askWhich_eq"
+    ]
+   },
+   {
+    "id": "N17",
+    "from": "Cascade.Answer.whichStatusRoute",
+    "to": "Cascade.Answer.whichReferenceRoute",
+    "relation": "shares-argument",
+    "evidence": "argued",
+    "argument": "C1",
+    "rests_on": [
+     "X27",
+     "X31"
+    ]
+   },
+   {
+    "id": "N18",
+    "from": "Cascade.Answer.whichStatusRoute",
+    "to": "Cascade.Answer.whichReferenceRoute",
+    "relation": "separated-by",
+    "evidence": "argued",
+    "argument": "C1",
+    "rests_on": [
+     "Inquiry.closureRun_sound",
+     "Cascade.Reference.run_sound",
+     "Inquiry.run_eq_runPolar"
+    ]
+   },
+   {
+    "id": "N19",
+    "from": "Cascade.Answer.WhichStatus",
+    "to": "Inquiry.whichFamily",
+    "relation": "separated-by",
+    "evidence": "proved",
+    "argument": "C3",
+    "rests_on": [
+     "Inquiry.Examples.which_marginals_lose_joint"
+    ]
+   },
+   {
+    "id": "N20",
+    "from": "Inquiry.Locality",
+    "to": "Inquiry.Which",
+    "relation": "reverse-to",
+    "evidence": "argued",
+    "argument": "I9/F5",
+    "rests_on": [
+     "X43",
+     "X45",
+     "R6"
+    ]
+   },
+   {
+    "id": "N21",
+    "from": "Inquiry.Basic",
+    "to": "Cascade.Core",
+    "relation": "does-not-need",
+    "evidence": "computed",
+    "argument": "I8/F4",
+    "rests_on": [
+     "X42",
+     "R2",
+     "R3"
+    ]
+   },
+   {
+    "id": "N22",
+    "from": "Cascade.Checked",
+    "to": "Cascade.Ask",
+    "relation": "does-not-need",
+    "evidence": "argued",
+    "argument": "F2",
+    "rests_on": [
+     "X36",
+     "X21",
+     "X22"
+    ]
+   },
+   {
+    "id": "N23",
+    "from": "CE22.Min.WhichCorrectMin",
+    "to": "Cascade.Answer.WhichCorrect",
+    "relation": "instance-of",
+    "evidence": "proved",
+    "argument": "§2 (Bridge)",
+    "rests_on": [
+     "CE22.whichCorrectMin_iff",
+     "CE22.statusSemMin_eq"
+    ]
+   },
+   {
+    "id": "N24",
+    "from": "Inquiry.Examples.which_marginals_lose_joint",
+    "to": "Cascade.Answer.WhichCorrect",
+    "relation": "separated-by",
+    "evidence": "proved",
+    "argument": "C3",
+    "rests_on": [
+     "Inquiry.Examples.which_marginals_lose_joint"
+    ]
+   }
+  ]
+ },
+ "measures": {
+  "import_closure": {
+   "method": "Lean environment header of a module importing only the entry (and ce22.Closure, subtracted); R2",
+   "rows": [
+    {
+     "import": "Cascade.Answer.Setting",
+     "own_modules": 2,
+     "mathlib_modules": 0,
+     "own_decls_in_scope": 509
+    },
+    {
+     "import": "Inquiry.Which",
+     "own_modules": 28,
+     "mathlib_modules": 745,
+     "own_decls_in_scope": 3011
+    },
+    {
+     "import": "Inquiry.Closure",
+     "own_modules": 31,
+     "mathlib_modules": 745,
+     "own_decls_in_scope": 3287
+    },
+    {
+     "import": "Cascade.Answer.Which",
+     "own_modules": 39,
+     "mathlib_modules": 745,
+     "own_decls_in_scope": 4373
+    },
+    {
+     "import": "Cascade.Ask",
+     "own_modules": 153,
+     "mathlib_modules": 746,
+     "own_decls_in_scope": 23354
+    },
+    {
+     "import": "Cascade.Checked",
+     "own_modules": 154,
+     "mathlib_modules": 746,
+     "own_decls_in_scope": 23430
+    },
+    {
+     "import": "Cascade.Public",
+     "own_modules": 226,
+     "mathlib_modules": 749,
+     "own_decls_in_scope": 29397
+    }
+   ],
+   "unused_by_direct_entry": [
+    "Cascade.Cost",
+    "Cascade.EndToEndCost",
+    "Cascade.Extension",
+    "Cascade.Reference.Consequences",
+    "Cascade.Relations",
+    "Cascade.Invariance",
+    "Cascade.Listed",
+    "Cascade.Exact",
+    "Cascade.Json",
+    "Cascade.Core",
+    "Inquiry.Basic",
+    "Cascade.Answer.Field",
+    "Inquiry.Schema"
+   ]
+  },
+  "declaration_closure": {
+   "method": "ce22/Closure.lean ownClosure; modes computation (1) and everything (0); module counts exclude workspace modules; R1, R2",
+   "rows": [
+    {
+     "root": "Inquiry.closureRun",
+     "mode": "computation",
+     "own_decls": 337,
+     "own_modules": 14,
+     "mathlib_touched": 1
+    },
+    {
+     "root": "Inquiry.closureRun_sound",
+     "mode": "everything",
+     "own_decls": 964,
+     "own_modules": 17,
+     "mathlib_touched": 29
+    },
+    {
+     "root": "Inquiry.closureRun_complete",
+     "mode": "everything",
+     "own_decls": 971,
+     "own_modules": 17,
+     "mathlib_touched": 29
+    },
+    {
+     "root": "Inquiry.possible_whichQ_iff",
+     "mode": "everything",
+     "own_decls": 199,
+     "own_modules": 10,
+     "mathlib_touched": 13
+    },
+    {
+     "root": "Cascade.Answer.WhichCorrect",
+     "mode": "everything",
+     "own_decls": 140,
+     "own_modules": 9,
+     "mathlib_touched": 2
+    },
+    {
+     "root": "CE22.Min.whichMin",
+     "mode": "computation",
+     "own_decls": 351,
+     "own_modules": 15,
+     "mathlib_touched": 1
+    },
+    {
+     "root": "CE22.Min.whichMin_correct",
+     "mode": "everything",
+     "own_decls": 1024,
+     "own_modules": 18,
+     "mathlib_touched": 32
+    },
+    {
+     "root": "CE22.whichDirect",
+     "mode": "computation",
+     "own_decls": 352,
+     "own_modules": 16,
+     "mathlib_touched": 1
+    },
+    {
+     "root": "CE22.whichDirect_correct",
+     "mode": "everything",
+     "own_decls": 1032,
+     "own_modules": 19,
+     "mathlib_touched": 32
+    },
+    {
+     "root": "CE22.whichStatus_agree_wf",
+     "mode": "everything",
+     "own_decls": 1057,
+     "own_modules": 21,
+     "mathlib_touched": 32
+    },
+    {
+     "root": "Cascade.Answer.whichExec",
+     "mode": "computation",
+     "own_decls": 380,
+     "own_modules": 18,
+     "mathlib_touched": 1
+    },
+    {
+     "root": "Cascade.Answer.whichStatus_agree",
+     "mode": "everything",
+     "own_decls": 1058,
+     "own_modules": 21,
+     "mathlib_touched": 32
+    },
+    {
+     "root": "Inquiry.whichStatus",
+     "mode": "computation",
+     "own_decls": 303,
+     "own_modules": 12,
+     "mathlib_touched": 3
+    },
+    {
+     "root": "Inquiry.whichStatus_sound",
+     "mode": "everything",
+     "own_decls": 932,
+     "own_modules": 16,
+     "mathlib_touched": 32
+    },
+    {
+     "root": "Cascade.Answer.whichReferenceExec",
+     "mode": "computation",
+     "own_decls": 341,
+     "own_modules": 15,
+     "mathlib_touched": 3
+    },
+    {
+     "root": "Cascade.Answer.whichReference_agree",
+     "mode": "everything",
+     "own_decls": 974,
+     "own_modules": 19,
+     "mathlib_touched": 32
+    },
+    {
+     "root": "Cascade.Answer.validateWhich",
+     "mode": "computation",
+     "own_decls": 83,
+     "own_modules": 8,
+     "mathlib_touched": 0
+    },
+    {
+     "root": "Cascade.Answer.whichRoutes",
+     "mode": "computation",
+     "own_decls": 467,
+     "own_modules": 22,
+     "mathlib_touched": 4
+    },
+    {
+     "root": "Cascade.Answer.Setting.which",
+     "mode": "everything",
+     "own_decls": 1145,
+     "own_modules": 24,
+     "mathlib_touched": 32
+    },
+    {
+     "root": "Cascade.askIn+Cascade.Answer.Setting.which",
+     "mode": "computation",
+     "own_decls": 513,
+     "own_modules": 23,
+     "mathlib_touched": 4
+    },
+    {
+     "root": "CE22.askIn_which_sound",
+     "mode": "everything",
+     "own_decls": 1192,
+     "own_modules": 24,
+     "mathlib_touched": 32
+    },
+    {
+     "root": "Cascade.CheckedInput.askWhich",
+     "mode": "computation",
+     "own_decls": 528,
+     "own_modules": 25,
+     "mathlib_touched": 4
+    },
+    {
+     "root": "Cascade.CheckedInput.askWhich_eq",
+     "mode": "everything",
+     "own_decls": 8265,
+     "own_modules": 107,
+     "mathlib_touched": 95
+    },
+    {
+     "root": "Cascade.ask",
+     "mode": "computation",
+     "own_decls": 3466,
+     "own_modules": 98,
+     "mathlib_touched": 8
+    },
+    {
+     "root": "Cascade.ask",
+     "mode": "everything",
+     "own_decls": 8258,
+     "own_modules": 106,
+     "mathlib_touched": 95
+    },
+    {
+     "root": "Cascade.ask_sound_which",
+     "mode": "everything",
+     "own_decls": 8303,
+     "own_modules": 106,
+     "mathlib_touched": 95
+    },
+    {
+     "root": "Inquiry.whichFamily",
+     "mode": "computation",
+     "own_decls": 306,
+     "own_modules": 12,
+     "mathlib_touched": 3
+    },
+    {
+     "root": "Inquiry.whichFamily_correct",
+     "mode": "everything",
+     "own_decls": 956,
+     "own_modules": 17,
+     "mathlib_touched": 33
+    }
+   ],
+   "mathlib_touched_by_direct_computation": [
+    "Mathlib.Data.List.Defs"
+   ]
+  },
+  "work_per_question": {
+   "evidence": "argued from definitions",
+   "Cascade.ask": "validate (checkWF, whichOK) + status class test (checkWF, whichOK) + nDesc closure searches with allowance; on decline: fallback class test + nDesc reference searches",
+   "Cascade.CheckedInput.askWhich": "whichOK + status class test (checkWF, whichOK) + nDesc closure searches; same fallback",
+   "CE22.whichDirect": "nDesc closure searches, no allowance; checkWF once per input by the caller",
+   "Inquiry.whichFamily": "one reference run per subset of the candidate list (2^|C|), capped"
+  },
+  "observed_time": {
+   "environment": "CascadeLab server, #eval inside lean_check, build 1.0.1+lean4.36.0-1657eb89fad5eb75",
+   "input": "Inquiry.Examples.IB, κw, pw (2 descriptions), 200 repetitions on rebuilt copies",
+   "CE22.whichDirect_total_us": 336103,
+   "Cascade.ask_total_us": 309109,
+   "checkWF_total_us": 735,
+   "call": "lean_check(files=[\"ce22/Run.lean\"])",
+   "claim": "one tiny input only; no generalization"
+  }
+ },
+ "obligations": [
+  {
+   "hypothesis": "I.checkWF = true",
+   "of": [
+    "closureStatus_verdict",
+    "whichDirect_correct",
+    "whichStatus_agree",
+    "whichReference_agree",
+    "whichFamily_correct"
+   ],
+   "discharged_by": {
+    "Cascade.ask": "validation + class tests, every question",
+    "Cascade.CheckedInput.askWhich": "Input.checked once; class tests re-evaluate per question",
+    "CE22.whichDirect": "caller, once per input value (proof)",
+    "constants": "decide / rfl (checked on IA, IB)"
+   },
+   "evidence": "proved (use); checked on finite cases (decide)"
+  },
+  {
+   "hypothesis": "Inquiry.whichOK I κ p = true",
+   "of": [
+    "whichReference_agree (present proof)",
+    "whichFamily_correct",
+    "validateWhich",
+    "route class tests"
+   ],
+   "not_of": [
+    "whichStatus_agree (unused, proved)",
+    "CE22.whichDirect_correct"
+   ],
+   "discharged_by": "validation, per question",
+   "evidence": "proved for non-use by the status route"
+  },
+  {
+   "hypothesis": "acyclicCheck",
+   "of": [
+    "closureRun_sound",
+    "closureRun_complete"
+   ],
+   "discharged_by": "checkWF via Cascade.checkWF_acyclic",
+   "evidence": "proved"
+  },
+  {
+   "hypothesis": "hC: every possible answer in C",
+   "of": [
+    "Inquiry.whichFamily_correct"
+   ],
+   "discharged_by": "CE22.possibleAnswers_cover from any WhichCorrect status list",
+   "evidence": "proved"
+  },
+  {
+   "hypothesis": "hall: every enumerated run returned a verdict",
+   "of": [
+    "Inquiry.whichFamily_correct"
+   ],
+   "discharged_by": "runtime Boolean test by the caller",
+   "evidence": "supplied"
+  },
+  {
+   "hypothesis": "state allowance n",
+   "of": [],
+   "note": "resource only; no warrant uses it; dropping it gives totality (CE22.closureStatus_none) and no work bound",
+   "evidence": "proved"
+  }
+ ],
+ "entry_points": [
+  {
+   "name": "Cascade.ask",
+   "serves": true,
+   "import_modules": 153,
+   "computation_decls": 3466,
+   "warrant_decls": 8303,
+   "obligations": "none by hand",
+   "verdict": "serves; largest carriage"
+  },
+  {
+   "name": "Cascade.CheckedInput.askWhich",
+   "serves": true,
+   "import_modules": 154,
+   "computation_decls": 528,
+   "warrant_decls": 8265,
+   "obligations": "Input.checked once",
+   "verdict": "serves; packaging-heavy (F2)"
+  },
+  {
+   "name": "Cascade.askIn Setting.which",
+   "serves": true,
+   "import_modules": 39,
+   "computation_decls": 513,
+   "warrant_decls": 1192,
+   "obligations": "none by hand",
+   "verdict": "recommended when declines/bounds are wanted"
+  },
+  {
+   "name": "Cascade.Answer.whichExec",
+   "serves": true,
+   "import_modules": 39,
+   "computation_decls": 380,
+   "warrant_decls": 1057,
+   "obligations": "checkWF",
+   "verdict": "serves"
+  },
+  {
+   "name": "CE22.whichDirect / CE22.WfInput.which",
+   "serves": true,
+   "import_modules": 39,
+   "computation_decls": 352,
+   "warrant_decls": 1032,
+   "obligations": "checkWF once per input",
+   "verdict": "smallest found among listed; total; no work bound"
+  },
+  {
+   "name": "CE22.checkedWhich",
+   "serves": true,
+   "import_modules": 154,
+   "computation_decls": 352,
+   "warrant_decls": 1032,
+   "obligations": "release CheckedInput",
+   "verdict": "serves; lives in ce22/Bridge.lean which imports Cascade.Checked"
+  },
+  {
+   "name": "CE22.Min.whichMin",
+   "serves": true,
+   "import_modules": 31,
+   "computation_decls": 351,
+   "warrant_decls": 1024,
+   "obligations": "checkWF",
+   "verdict": "smallest import found"
+  },
+  {
+   "name": "Inquiry.whichStatus",
+   "serves": "statuses, per-description warrant",
+   "import_modules": 28,
+   "computation_decls": 303,
+   "warrant_decls": 932,
+   "obligations": "checkWF, whichOK",
+   "verdict": "serves with assembly"
+  },
+  {
+   "name": "Inquiry.whichFamily",
+   "serves": "joint family only",
+   "import_modules": 28,
+   "computation_decls": 306,
+   "warrant_decls": 956,
+   "obligations": "checkWF, whichOK, hC (now by lemma), hall, cap",
+   "verdict": "only entry for joint answers"
+  },
+  {
+   "name": "Cascade.Reference.run",
+   "serves": false,
+   "verdict": "declines every which (run_which_reason)"
+  },
+  {
+   "name": "Cascade.Public",
+   "serves": true,
+   "import_modules": 226,
+   "verdict": "nothing beyond Cascade.Ask for this application"
+  }
+ ],
+ "coverage_gaps": [
+  "workspace declarations are in no reference index; their edges come from ce22/Closure.lean",
+  "computation mode over-approximates (proof fields in definition bodies)",
+  "Mathlib internals not traced",
+  "Inquiry/Closure.lean read only lines 1-60 plus two theorems; Reference.run_sound and tests/CaseBank.lean not read",
+  "used_by of Cascade.CheckedInput not traced",
+  "timings: one input, interpreter only",
+  "kernel reducibility of whichDirect not tested"
+ ],
+ "reproduce": {
+  "R1": "lean_check(files=[\"ce22/MeasureAsk.lean\"])",
+  "R2": "lean_check(files=[\"ce22/imp/Baseline.lean\",\"ce22/imp/InquiryWhich.lean\",\"ce22/imp/InquiryClosure.lean\",\"ce22/imp/AnswerSetting.lean\",\"ce22/imp/AnswerWhich.lean\",\"ce22/imp/Ask.lean\",\"ce22/imp/Checked.lean\",\"ce22/imp/Public.lean\",\"ce22/MeasureEntries.lean\"])",
+  "R3": "lean_check(files=[\"ce22/MeasureLib.lean\"])",
+  "R4": "lean_check(files=[\"ce22/Run.lean\"])",
+  "R5": "lean_check(files=[\"ce22/WhichDirect.lean\",\"ce22/WhichMin.lean\",\"ce22/Bridge.lean\",\"ce22/Joint.lean\",\"ce22/MeasureLib.lean\"]) check_id 894c1944f318498e83716c1d02ffd906",
+  "R6": "lean_snippet: import Inquiry.Closure; scan env.constants whose module is Inquiry.Locality, Inquiry.Apparent or Inquiry.Closure; report getUsedConstantsAsSet members whose module is Inquiry.Which, Inquiry.Schema, Inquiry.Basic, Cascade.Answer.Field, Cascade.Core, Cascade.Cost, Cascade.EndToEndCost, Cascade.Extension, Cascade.Relations, Cascade.Invariance, Cascade.Exact, Cascade.Json, Cascade.Listed or Cascade.Reference.Consequences. Result: 276 scanned, 1 hit (Inquiry.local_eq_semanticAnswer -> Inquiry.run_eq_runPolar).",
+  "R7": "lean_snippet: import Inquiry.Countermodels; example : IA.checkWF = true := by decide; example : IB.checkWF = true := by rfl; example : Inquiry.whichOK IA κw pw = true := by decide",
+  "regenerate_this_file": "python_script(script=\"ce22/gen_structure.py\")"
+ },
+ "directions": {
+  "formalizer": [
+   "whichStatus_agree' (checkWF only) — done in workspace",
+   "whichDirect + whichDirect_correct — done in workspace",
+   "possibleAnswers_cover — done in workspace",
+   "OPEN: whichReference_agree' without whichOK, or counterexample",
+   "OPEN: whichDirect_correct from acyclic ∧ constraints lawsBelow",
+   "OPEN: shared grounding variant, proved equal to whichDirect"
+  ],
+  "archivist": [
+   "relate z3rkd9pw to F1/F6; askIn_sound at Setting.which as smaller warrant",
+   "opportunity: whichOK unused by status route (keep soundness vs well-posedness distinct)",
+   "opportunity: reverse Inquiry.Locality ← Inquiry.Which import; packaging F2/F3",
+   "never merge status list with joint family"
+  ],
+  "critic": [
+   "whichOK unnecessary for which/status soundness",
+   "whichDirect exact for every checkWF input and all κ,p",
+   "closure modules independent of Inquiry.Which",
+   "13 of 31 imported modules unused by direct entry"
+  ],
+  "lexicographer": [
+   "'validation' (input vs question scope)",
+   "'answer' of which (statuses vs issue vs joint family)"
+  ],
+  "investigator": [
+   "WfInput.which (import Cascade.Answer.Which) or askIn Setting.which",
+   "whichFamily + whichFamily_direct_correct for joint answers",
+   "745 Mathlib modules at build time regardless"
+  ],
+  "teacher": [
+   "start at WhichHolds/WhichCorrect",
+   "two spines: computation (body) and warrant (proof); meet at semanticAnswer(withWhich, whichQ x)",
+   "the one carrying edge: appending the which-law",
+   "example IA/IB",
+   "misleading: Closure→Which import arrow; ask_sound_which closure; smaller import ≠ faster; statuses ≠ answer set"
+  ]
+ }
+}
