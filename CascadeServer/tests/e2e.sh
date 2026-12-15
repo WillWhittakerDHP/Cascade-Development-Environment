@@ -305,6 +305,7 @@ research)
     # Open site (Owner, 9 Dec 2026): no invitation needed.
     curl -s -H "Host: $LH" $U/atlas/ | grep -q 'id="atlas-config"'; ok $? "atlas: open, the page from the atlas branch"
     curl -s -H "Host: $LH" $U/atlas/data/latest | jqok 'd["schema"] == "cascade.atlas-edition/1"'; ok $? "atlas: open, the latest edition"
+    curl -fsS -m 90 -H "Host: $LH" "$U/atlas/data/$AC/citations.json" | AC="$AC" python3 -I -c 'import json,os,sys; d=json.load(sys.stdin); sys.exit(0 if d["schema"]=="cascade.atlas-citations/1" and d["commit"]==os.environ["AC"] and d["cards"] else 1)'; ok $? "atlas: one complete citation index at the saved edition"
     c=$(curl -s -o /dev/null -w '%{http_code}' -H "Host: $LH" "$U/_lesson/state?lesson=books-i-ii&version=x"); [ "$c" = 200 ]; ok $? "lessons: a visitor without an invitation reads ($c)"
   fi
   m research_record_batch '{"dry_run":true,"records":[{"kind":"note","title":"Read-back","claim":"A.\n\n## Open\nB."}]}' | jqok 'd["result"]["items"][0]["preview"]["sections"] == ["claim","Open"]'; ok $? "preview includes all body sections"
