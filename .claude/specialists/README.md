@@ -10,6 +10,8 @@ A lead should be able to ask “Would this replacement still answer our earlier 
 
 Keep this principle in the design of the environment. Do not copy the specialist procedures into investigator instructions or commission briefs. Preserve the conditions for making a warranted claim, the scope of authorized changes and safeguards for independent evidence.
 
+The [callable routines](ROUTINES.md) give examples, the limits of each assignment and the work deliberately left inside it. No special syntax is required.
+
 ## Who could help?
 
 | Question | Colleague | What you can ask for |
@@ -22,7 +24,7 @@ Keep this principle in the design of the environment. Do not copy the specialist
 | What does the situation itself warrant? | [Banker](../agents/cascade-banker.md) | REFERENCE for cases to think with, EXAMINE for a blind test of a sealed claim, CURATE for work on the bank. Keep these in separate runs. |
 | How have others approached this? | [Librarian](../agents/cascade-librarian.md) | Learn an outside theory or implementation, recover a source, locate a mismatch or propose a precise bridge to Cascade. |
 
-Two colleagues work under separate instructions. The [Teacher](../agents/cascade-teacher.md) explains connections and revises lessons on request. The [Migration assistant](../agents/cascade-migration-assistant.md) handles release and environment transitions under the [migration runbook](MIGRATION_RUNBOOK.md). Asking for a reader’s judgment on a proposed account carries no permission to publish a lesson, migrate files or deploy anything.
+Two colleagues also have specialized responsibilities. The [Teacher](../agents/cascade-teacher.md) explains connections and revises lessons on request. The [Migration assistant](../agents/cascade-migration-assistant.md) handles release and environment transitions under the [migration runbook](MIGRATION_RUNBOOK.md). Asking for a reader’s judgment on a proposed account carries no permission to publish a lesson, migrate files or deploy anything.
 
 ## What a request means
 
@@ -56,7 +58,7 @@ C and D describe intended work here. Their inclusion in this directory creates n
 
 ## Working together
 
-The existing Claude Code dispatch supplies the question, commission and participant identity issued by `participant_issue`. Where named subagents are available, using that identity as the session name lets the Archivist and Architect [consult each other](COLLABORATION.md#direct-contact) while both are working. No message or additional dispatch is expected. A specialist works in its own context and files a compact return. In chat, use the available research and library tools directly. A direct lookup carries no claim that a specialist ran.
+The existing Claude Code dispatch supplies the question, commission and participant identity issued by `participant_issue`. Where named subagents are available, using that identity as the session name lets eligible colleagues [consult each other](COLLABORATION.md#direct-contact) while both are working. No message or additional dispatch is expected. A specialist works in its own context and files a compact return. In chat, use the available research and library tools directly. A direct lookup carries no claim that a specialist ran.
 
 - [Return contract](RETURN_CONTRACT.md) covers evidence, attribution, filing and interrupted work. Every commissioned research specialist uses it.
 - [Research memory](RESEARCH_MEMORY.md) covers contributions to CascadeResearch. Consult it when considering a write or a change of grounds.
@@ -64,7 +66,7 @@ The existing Claude Code dispatch supplies the question, commission and particip
 
 ## Form of a specialist description
 
-Keep the opening description short. Use these headings in each research brief.
+Keep the opening description short. Use these headings in each specialist brief.
 
 | Heading | What belongs here |
 | --- | --- |

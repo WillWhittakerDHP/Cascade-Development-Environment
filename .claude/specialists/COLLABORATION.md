@@ -14,7 +14,7 @@ A useful exchange is a short question one colleague can answer from work already
 
 ### Current scope
 
-In this draft, direct messaging is available to the **Archivist and Architect** only for each other, when already assigned compatible work in the same commission and live Claude Code session. It uses the built-in `SendMessage` where the client offers it. It requires neither a new colleague nor a separate team. This scope is an instruction to these two specialists. Their tool lists alone cannot enforce it.
+The **Archivist, Architect, Formalizer, Lexicographer and Librarian** may contact one another when already assigned compatible work in the same commission and live Claude Code session. Both ends must be eligible. Keep the Critic, Banker, Teacher and Migration assistant outside this channel. Use filed evidence for independent criticism, protected work, teaching and release operations. During jury preparation only the two preparers may exchange evidence. Jurors stay separate until first readings are filed. It uses the built-in `SendMessage` where the client offers it. It requires neither a new colleague nor a separate team. This scope is an rule for these specialists. Their tool lists alone cannot enforce it.
 
 Use only the intended peer’s confirmed session name or agent ID. A Cascade participant ID is an address only when the run was actually named that way. A roster is a snapshot. A visible name alone does not establish that its owner is still working. A message can resume a finished agent. If the identity, activity, scope or independence of the recipient is uncertain, leave the question in your ordinary return. Never send a test ping.
 
@@ -54,6 +54,8 @@ A `research_review` concerns the actual current revision of a card. The supporte
 For a conclusion, the service requires a qualifying review at that revision from outside the creating commission and the settling commission’s continuation line. A fresh participant in the same commission can still discover an error. Their contribution alone cannot meet that requirement. Respect the project’s [conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution) rule for independent draws and substantive review as well as the service’s claim-specific requirements. Specialists do not settle questions.
 
 ## Jury service in C
+
+Two invitations have distinct purposes. **PREPARE** asks the Archivist and Architect for their complementary materials. Each assignment covers that specialist’s part and never dispatches the other. **JUDGE** asks an eligible specialist for a fresh reading of a named part. A Teacher uses RECONSTRUCT first. A Banker uses only disclosed evidence, outside any sealed run. For a later response to a specific objection, use a separate return identifying the earlier reading. Neither invitation changes live records. In these capacities the jury instructions take precedence over ordinary specialist procedures for filing reviews, drawing cases, contributing to registries, marking sweeps or changing cards. The ordinary return remains available. If a specialist lacks the relevant material, name the precise gap without asking C to compile a dossier.
 
 This is the proposed procedure for a consequential consolidation. A jury considers a complete provisional replacement before the Archivist changes the current account. A routine correction can receive proportionate attention. Choose the perspectives that bear on what might be lost. There is no fixed panel, quorum or tally.
 

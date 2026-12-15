@@ -14,7 +14,7 @@ Everyone may point out a mistake, propose a change or recommend a deletion. Give
 | Archivist | RECORD and PRESERVE may add, relate and improve accounts. Only DIGEST and the proposed C routine ENACT authorize the Archivist to retire, supersede, consolidate or delete. See [authority by request](../agents/cascade-archivist.md#authority). |
 | Critic | Record and relate an independent result, objection or counterexample. File an appropriate review of the exact revision examined. Leave the subject of criticism intact. |
 | Formalizer | Record and relate a result worth using independently, with the checked statement and precise Lean evidence. Propose corrections to an existing account. |
-| Architect | When asked, record and relate a question, an opportunity or a note identifying a structural obstacle. Give the mathematical grounds for any proposed reorganization to the Archivist through the lead. |
+| Architect | When asked, record and relate a question, an opportunity or a note identifying a structural obstacle. Give the mathematical grounds for any proposed reorganization to the Archivist by a permitted exchange or in the return. |
 | Lexicographer | When asked, record a question about witnessed readings or a `lexicon` note about a relied-on sense, with its links. Offer wording and naming proposals. |
 | Banker or Librarian | Work in the case bank or CascadeLibrary respectively. Send research discoveries in the return. A library extraction card belongs to CascadeLibrary. |
 | Jury preparer, juror, witness or reader of a provisional replacement | Examine and return evidence. Leave the candidate and current deck untouched in that capacity. A separate assignment is needed to implement a decision. |
@@ -28,6 +28,10 @@ A lead can give the Archivist responsibility for recording the commission’s di
 **Look for the existing account.** Use the current card, its section and underlying evidence. Where available, `research_on`, `research_search`, `research_get` and `research_grounds` help. Follow a retired address to its current destinations. When a passage depends on a particular version, check it there. Read the schema with `research_schema` when needed. If the service and these instructions disagree, respect the service constraints, retain the narrower assignment and report the discrepancy.
 
 **Write what a reader can use.** State the claim or question, domain, hypotheses, warrant, limits and the example or objection that makes a distinction matter. Use mathematical titles. Refer to a card as `<key> — <title>` and name the section when relevant. Keep the proof source, version, case or return locator. The commission’s chronology and personal endorsements belong outside the mathematics. Supply required attribution to the tools.
+
+**Check what survived.** Send title separately. Put every paragraph, heading, example and open question in `claim`. Context, reason and relation notes cannot carry the body. Check the returned `stored` sections, length and citation count against the intended result, including each written batch item. If absent or doubtful, read the card back with `research_get`. A preview alone proves nothing was saved. Verify any section you refer to by name.
+
+**Repair an incorrect source.** Check each full Lean name against the file at its cited commit. A corrected paragraph can leave the old citation active. An authorized reviser can use `research_revise` with `expected_revision` and `lean_correct` when the live tool supports them. Give old and new locators as specified by `research_schema`. Confirm the erroneous entry disappeared and the correct evidence remains. This is a substantive revision. If the tool lacks correction support, report the unresolved entry precisely. Adding another citation alone does not correct it. A colleague without revision authority returns the proposed correction.
 
 **Choose the smallest adequate change.**
 
