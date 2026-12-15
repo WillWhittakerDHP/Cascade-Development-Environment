@@ -3516,6 +3516,13 @@ def commission_open(b):
         cont, _ = _cid(b, "continues")
         _cload(cont)
 
+    phase_c = bool(re.fullmatch(r"C\d{3}|CT-\d{2,3}", cid))
+    if phase_c and not EDITION:
+        raise Bad(f"commission {cid} is Phase C: it opens only in a working edition (commission_open with "
+                  "store=\"edition:<name>\"), never in production")
+    if EDITION and not phase_c:
+        raise Bad(f"this is working edition {EDITION}: only Phase C commissions (C001, CT-01) open here")
+
     def run():
         if (_cdir(cid) / "commission.yaml").exists():
             raise Conflict(f"commission {cid} is already open in the lab")
@@ -3526,6 +3533,8 @@ def commission_open(b):
              "participants": [{"id": "lead", "role": "lead", "issued_at": now(), "issued_by": who}]}
         if cid.startswith("CT-"):
             c["kind"] = "trial"
+        if EDITION:
+            c["edition"] = EDITION
         if cid.startswith("RR-"):
             c["kind"] = "retrospective-recovery"
             c["participants"][0]["principal"] = who

@@ -197,5 +197,28 @@ rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "clead-fresh", "
 ok(o is None, "a fresh C session is not stopped")
 rc, o, _ = hook({"hook_event_name": "UserPromptSubmit", "session_id": "fp-c-text", "prompt": "Compare C001-style numbering with A001."})
 ok(o is None, "C001 in prose without a commission line: nothing")
+# 9. In a Phase C session, commission-scoped Cascade Lab calls must name a Phase C commission (CE-23).
+g_lead = transcript("g-lead.jsonl", "Commission: CT-05\n\nReconstruct.")
+for tool, ti, want in (("mcp__Cascade_Lab__sweep_candidates", {"state": "new"}, "deny"),
+                       ("mcp__Cascade_Lab__sweep_candidates", {"state": "new", "commission": "CT-05"}, None),
+                       ("mcp__Cascade_Lab__sweep_mark", {"commission": "A001"}, "deny"),
+                       ("mcp__Cascade_Lab__research_on", {"concept": "x"}, "deny"),
+                       ("mcp__Cascade_Lab__research_on", {"concept": "x", "commission": "CT-05"}, None),
+                       ("mcp__Cascade_Lab__commission_status", {"commission": "CT-04"}, None),
+                       ("mcp__Cascade_Lab__research_schema", {}, None),
+                       ("mcp__Cascade_Lab__lean_check", {"workspace": "w"}, None),
+                       ("mcp__Cascade_Lab__bank_status", {}, None),
+                       ("mcp__Cascade_Lab__bank_open", {"case": "x"}, "deny"),
+                       ("Bash", {}, None)):
+    rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "glead", "transcript_path": g_lead,
+                     "tool_name": tool, "tool_input": ti})
+    ok(decision(o) == want, f"C session guard: {tool.split('__')[-1]} {ti} -> {want or 'allowed'}", o)
+g_spec = transcript("g-spec.jsonl", "You are cascade-critic. Commission: CT-05. participant_id: critic-1.")
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "glead", "agent_id": "c1", "agent_transcript_path": g_spec,
+                 "transcript_path": g_lead, "tool_name": "mcp__Cascade_Lab__research_get", "tool_input": {"id": "k"}})
+ok(decision(o) == "deny", "C specialist guard: an unattributed read is refused", o)
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "alead", "transcript_path": lead_t,
+                 "tool_name": "mcp__Cascade_Lab__sweep_candidates", "tool_input": {}})
+ok(o is None, "a Phase A session is not guarded", o)
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)

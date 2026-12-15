@@ -85,70 +85,150 @@ async def pilot_commissions() -> set:
     return _PILOT_COMS["ids"]
 
 
+class Unrouted(C.GatewayError):
+    """A Phase C commission whose working edition cannot be established: refused, never sent to production."""
+    status = 409
+
+
+PHASE_C_RE = re.compile(r"^(?:C\d{3}|CT-\d{2,3})$")
+REGISTRY = C.STATE / "editions" / "registry.json"     # Phase C commission -> its edition; entries are never dropped
+
+
+def is_phase_c(v) -> bool:
+    return is_commission_number(v) and bool(PHASE_C_RE.match(canonical(v)))
+
+
+def _registry() -> dict:
+    try:
+        d = json.loads(REGISTRY.read_text())
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _register(cid: str, name: str):
+    reg = _registry()
+    if reg.get(cid) not in (None, name):
+        raise Unrouted(f"commission {cid} is registered in edition {reg[cid]}, not {name}: refused")
+    if reg.get(cid) != name:
+        reg[cid] = name
+        REGISTRY.parent.mkdir(parents=True, exist_ok=True)
+        C.atomic_json(REGISTRY, reg)
+
+
 async def edition_commissions() -> dict:
-    """{commission id: edition socket} for every running edition (cached 30 s). A commission open in production is
-    never routed away: production is listed last and wins."""
+    """{commission id: [edition names]} as the running editions list them now (cached 30 s). Discovery only adds to
+    the durable registry; an edition that stops answering takes nothing out of it."""
     import time as _t
     if _t.monotonic() - _EDITION_COMS["at"] > 30:
-        by = {}
+        by: dict = {}
         for name in editions():
             try:
                 code, res = await _request("POST", "/commission/list", {}, timeout=20, sock=edition_sock(name))
-            except Exception:  # noqa: BLE001 — an edition that doesn't answer routes nothing
+            except Exception:  # noqa: BLE001 — an edition that doesn't answer lists nothing; the registry keeps its own
                 continue
             for cid in (res.get("ids") or []) if code == 200 else []:
-                by.setdefault(cid, edition_sock(name))
-        if by:
-            try:
-                code, res = await _request("POST", "/commission/list", {}, timeout=20, sock=SOCK)
-                for cid in (res.get("ids") or []) if code == 200 else []:
-                    by.pop(cid, None)
-            except Exception:  # noqa: BLE001 — without production's list, keep the editions' own
-                pass
+                by.setdefault(cid, []).append(name)
+        for cid, names in by.items():
+            if len(names) == 1 and PHASE_C_RE.match(cid) and cid not in _registry():
+                _register(cid, names[0])
         _EDITION_COMS["by"], _EDITION_COMS["at"] = by, _t.monotonic()
     return _EDITION_COMS["by"]
 
 
+async def edition_for(v) -> str:
+    """The one working edition a Phase C commission lives in. Fails closed: a C or CT commission with no edition, two
+    editions, or a registry that disagrees with what the editions list is refused, never routed to production."""
+    cid = canonical(v)
+    reg = _registry().get(cid)
+    seen = (await edition_commissions()).get(cid) or []
+    if len(seen) > 1:
+        raise Unrouted(f"commission {cid} is open in more than one working edition ({', '.join(seen)}): refused "
+                       "until the Owner resolves it")
+    if reg and seen and seen[0] != reg:
+        raise Unrouted(f"commission {cid} is registered in edition {reg} but listed by edition {seen[0]}: refused")
+    name = reg or (seen[0] if seen else None)
+    if not name:
+        raise Unrouted(f"commission {cid} is a Phase C commission and is not open in any working edition: Phase C "
+                       "works only in an edition (commission_open with store=\"edition:<name>\"); nothing was sent "
+                       "to production")
+    return name
+
+
 async def commission_sock(v):
-    """The socket that holds commission v's record: an edition, the pilot, or production."""
+    """The socket that holds commission v's record: a Phase C commission's edition (or a refusal), the pilot, or
+    production. Production never holds a Phase C commission: the memory service refuses to open one there."""
     if not is_commission_number(v):
         return SOCK
-    cid = canonical(v)
-    by = await edition_commissions()
-    if cid in by:
-        return by[cid]
-    return PILOT_SOCK if cid in await pilot_commissions() else SOCK
+    if is_phase_c(v):
+        return edition_sock(await edition_for(v))
+    return PILOT_SOCK if canonical(v) in await pilot_commissions() else SOCK
 
 
-async def route(body: dict):
-    """The socket a call goes to: store="pilot" or "edition:<name>", or the store where the commission it names (in
-    its body, else as the call's attribution) is open; otherwise production."""
+def _named(body: dict, attribution=True) -> list:
+    out = [body.get(k) for k in ("commission", "by_commission", "continues")]
+    call_ = C.CALL.get()
+    if attribution and call_ and len(call_) > 2:
+        out.append(call_[2])
+    return [canonical(v) for v in out if is_commission_number(v)]
+
+
+async def route(body: dict, write: bool = False, path: str = ""):
+    """The socket a call goes to. A call that names a Phase C commission (in its body, as the commission a successor
+    continues, or only as the call's attribution) goes to that commission's edition and nowhere else: a store naming
+    anything else is refused, and so is a call naming commissions in two different stores. Otherwise
+    store="edition:<name>" or "pilot" choose; then the commission named; then production."""
     store = body.pop("store", None)
-    if store in ("pilot",):
+    if store not in (None, "", "production", "pilot") and not (isinstance(store, str) and store.startswith("edition:")):
+        raise C.GatewayError('store is "production" (default), "edition:<name>" (a working edition) or "pilot"')
+    if isinstance(store, str) and store.startswith("edition:") and not EDITION_RE.match(store[len("edition:"):]):
+        raise C.GatewayError('store="edition:<name>": a working edition\'s name (lowercase letters, digits, hyphens)')
+    named = _named(body)
+    phase_c = sorted({v for v in named if PHASE_C_RE.match(v)})
+    if phase_c:
+        homes = {v: await edition_for(v) for v in phase_c}
+        if len(set(homes.values())) > 1 or any(not PHASE_C_RE.match(v) for v in named):
+            raise Unrouted("this call names commissions in different stores (" + ", ".join(sorted(set(named))) +
+                           "): a Phase C commission's calls stay in its edition")
+        name = next(iter(homes.values()))
+        if store not in (None, "", f"edition:{name}"):
+            raise Unrouted(f"commission {phase_c[0]} works in edition {name}; store={store!r} is refused for its calls")
+        return edition_sock(name)
+    if path == "/commission/open" and isinstance(store, str) and store.startswith("edition:"):
+        raise C.GatewayError("only Phase C commissions (C001, CT-01) open in a working edition")
+    if store == "pilot":
         return PILOT_SOCK
     if isinstance(store, str) and store.startswith("edition:"):
-        name = store[len("edition:"):]
-        if not EDITION_RE.match(name):
-            raise C.GatewayError('store="edition:<name>": a working edition\'s name (lowercase letters, digits, hyphens)')
-        return edition_sock(name)
-    if store not in (None, "", "production"):
-        raise C.GatewayError('store is "production" (default), "edition:<name>" (a working edition) or "pilot"')
-    named = [body.get(k) for k in ("commission", "by_commission")]
-    call_ = C.CALL.get()
-    if store is None and call_ and len(call_) > 2:
-        named.append(call_[2])
-    for v in named:
-        if is_commission_number(v):
-            sock = await commission_sock(v)
-            if sock != SOCK:
-                return sock
+        if write:
+            raise Unrouted("a write to a working edition names its Phase C commission")
+        return edition_sock(store[len("edition:"):])
+    if store is None:
+        for v in named:
+            if v in await pilot_commissions():
+                return PILOT_SOCK
     return SOCK
 
 
 async def call(principal: C.Principal, path: str, body: dict | None = None, write=False, method="POST"):
     C.require(principal, SCOPE)
     body = {k: v for k, v in (body or {}).items() if v is not None}
-    sock = await route(body)
+    opening = path == "/commission/open" and is_phase_c(body.get("commission"))
+    if opening:
+        store = body.get("store") or ""
+        if not (isinstance(store, str) and store.startswith("edition:") and EDITION_RE.match(store[8:])):
+            raise Unrouted("a Phase C commission (C001, CT-01) opens only in a working edition: "
+                           'commission_open(..., store="edition:<name>"); nothing was sent to production')
+        reg = _registry().get(canonical(body["commission"]))
+        _EDITION_COMS["at"] = 0.0
+        elsewhere = [n for n in (await edition_commissions()).get(canonical(body["commission"])) or [] if n != store[8:]]
+        if elsewhere:
+            raise Unrouted(f"commission {canonical(body['commission'])} is already open in edition {elsewhere[0]}")
+        if reg and reg != store[8:]:
+            raise Unrouted(f"commission {canonical(body['commission'])} is already registered in edition {reg}")
+        sock = edition_sock(store[8:])
+        body.pop("store")
+    else:
+        sock = await route(body, write=write, path=path)
     if write:
         body["principal"] = principal.name
         body["owner"] = principal.is_owner          # asserted by the gateway; callers can't set it
@@ -169,6 +249,8 @@ async def call(principal: C.Principal, path: str, body: dict | None = None, writ
         res["store"] = f"edition:{edition_of(sock)}"
         if path == "/commission/open":
             _EDITION_COMS["at"] = 0.0
+            if opening:
+                _register(canonical(body["commission"]), edition_of(sock))
     if write and "request_id" not in res:
         res["request_id"] = body["request_id"]
     return res
@@ -176,6 +258,12 @@ async def call(principal: C.Principal, path: str, body: dict | None = None, writ
 
 class Unbound(C.Forbidden):
     pass
+
+
+# What a trial of the C route (CT-nn) may do in the real bank: read cases for reference. Their exposure is recorded
+# under the trial's own line, so it excludes those cases only from the trial's own draws. Draws, seals, answers and
+# every contribution are refused (ENGINEERING.md §5: never draw genuine families to test).
+TRIAL_BANK_OPS = {"bank_find", "bank_open"}
 
 
 REQ_RE = C.REQUEST_ID_RE
@@ -200,6 +288,10 @@ async def bind(principal: C.Principal, commission, participant_id, op: str, cont
     A stopped commission refuses its lead (participant `lead`); running specialists finish. Returns the binding with
     the canonical commission number (B3-A-14 -> B3-A14). Writes that preserve ideas may leave both out: the memory
     then returns an informal binding (commission None, role `informal`), and provenance is the connection itself."""
+    if is_commission_number(commission) and canonical(commission).startswith("CT-") and (
+            op.startswith("library_") or (op.startswith("bank_") and op not in TRIAL_BANK_OPS)):
+        raise Unbound(f"refused under trial commission {canonical(commission)}: a trial of the C route never writes the "
+                      f"real bank or library ({op}); bank_find and bank_open (reading cases for reference) are allowed")
     sock = await commission_sock(commission)
     code, res = await _request("POST", "/commission/check", {"commission": commission,
                                                              "participant_id": participant_id, "op": op,

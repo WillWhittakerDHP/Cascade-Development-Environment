@@ -738,9 +738,19 @@ async def beam_tools(workspace: str) -> dict:
     return await op_beam_tools(workspace)
 
 
+async def sweep_ledger(commission):
+    """The ledger a sweep call reads and marks: a Phase C commission's (named, or as the call's attribution) is its
+    edition's own copy, never production's; refused if the commission's edition can't be established."""
+    named = [commission] + [(C.CALL.get() or (None, None, None))[2]]
+    for v in named:
+        if R.is_phase_c(v):
+            return CA.edition_ledger(await R.edition_for(v))
+    return None
+
+
 @mcp.tool(annotations=RO)
-def sweep_candidates(kind: str | None = None, state: str = "new", query: str | None = None, limit: int = 20,
-                     offset: int = 0, commission: str | None = None, participant_id: str | None = None) -> dict:
+async def sweep_candidates(kind: str | None = None, state: str = "new", query: str | None = None, limit: int = 20,
+                           offset: int = 0, commission: str | None = None, participant_id: str | None = None) -> dict:
     """Ranked structural leads from the latest deterministic sweep of Cascade's own statements (the adopted build and
     the experimental index of compiled commission Lean) and the open research questions. kind: duplicate,
     equivalent, experimental_in_adopted (an experimental result already in the adopted foundation), answers_question
@@ -751,18 +761,18 @@ def sweep_candidates(kind: str | None = None, state: str = "new", query: str | N
     query filters by declaration or module name. Each candidate has a fingerprint (its kind and its members'
     statements): mark what you examined with sweep_mark. A lead is never a finding."""
     C.require(me(), "inspect")
-    return CA.list_candidates(kind, state, query, limit, offset, by=me().name)
+    return CA.list_candidates(kind, state, query, limit, offset, by=me().name, ledger=await sweep_ledger(commission))
 
 
 @mcp.tool()
-def sweep_mark(fingerprint: str, state: str, note: str, commission: str | None = None,
+async def sweep_mark(fingerprint: str, state: str, note: str, commission: str | None = None,
                participant_id: str | None = None) -> dict:
     """Record what was done about a sweep candidate (sweep_candidates): state "examined" (read; nothing to do or
     done), "rejected" (not a real relation, or not worth pursuing: never offered again while its statements are
     unchanged), "promising" (worth a commission's attention; kept in the surfaced leads), or "new" (offer again).
     note says what was read and why. Changes no mathematics and writes no research memory."""
     C.require(me(), "memory")
-    return CA.mark(fingerprint, state, note, by=me().name)
+    return CA.mark(fingerprint, state, note, by=me().name, ledger=await sweep_ledger(commission))
 
 
 @mcp.tool(annotations=RO)

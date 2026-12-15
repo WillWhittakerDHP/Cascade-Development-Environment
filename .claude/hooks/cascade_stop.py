@@ -282,9 +282,35 @@ def first_prompt(inp):
     sessionstart(dict(inp, source="startup"), event="UserPromptSubmit")
 
 
+# In a Phase C session, the Cascade Lab tools that read or write commission-scoped state must name a Phase C
+# commission: the gateway routes such a call to the commission's working edition (and its own sweep ledger), while
+# a call naming none would reach production (CE-23). Tools without a commission parameter are not listed.
+C_SCOPED = re.compile(r"__(?:research_(?!schema$|status$)\w+|sweep_\w+|bank_(?!status$)\w+|workspace_(?:create|publish|retire|sync)"
+                      r"|file_(?:write|edit)|commission_(?:open|status|stop)|participant_issue|return_(?:file|mark))$")
+
+
+def phase_c_guard(inp):
+    """Deny a commission-scoped Cascade Lab call from a Phase C session unless it names a Phase C commission."""
+    name = inp.get("tool_name") or ""
+    if "Cascade_Lab__" not in name or not C_SCOPED.search(name):
+        return
+    cid = commission(inp)
+    if not cid or phase(cid) != "C":
+        return
+    named = (inp.get("tool_input") or {}).get("commission")
+    if isinstance(named, str) and CID.fullmatch(named.strip()) and phase(canonical(named.strip())) == "C":
+        return
+    out({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                "permissionDecisionReason": (
+                                    f"CASCADE PHASE C: this session works in commission {cid}'s working edition. "
+                                    f"{name.split('__')[-1]} must name it: pass commission=\"{cid}\" (and your "
+                                    "participant_id). Without it the call would reach production.")}})
+
+
 def pretooluse(inp):
     m = marker(inp)
     if not m.exists():
+        phase_c_guard(inp)
         sys.exit(0)
     name = inp.get("tool_name") or ""
     st = json.loads(m.read_text())
