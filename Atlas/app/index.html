@@ -88,6 +88,92 @@ details summary{cursor:pointer;color:var(--muted)}
   #q{width:10rem}
   #legend{display:none}
 }
+/* Card reader. The same section moves between the map and a wide reading desk. */
+#readerDialog{border:1px solid var(--line);background:var(--panel);padding:0;color:var(--ink);
+  width:min(1120px,96vw);max-width:100%;height:94dvh;max-height:100dvh;border-radius:14px;box-shadow:0 12px 58px #162b2750}
+#readerDialog::backdrop{background:#14262385}
+#wide{height:100%;border:0;overscroll-behavior:contain}
+#cardsec{--jade:#116257;--soft:#e4f1e9;overflow-wrap:anywhere;container-type:inline-size;padding-top:0}
+#readerDialog #cardsec{padding:0 clamp(14px,3vw,40px) 32px}
+#cardsec h2{font:normal 1.35rem/1.17 var(--serif);margin:.55rem 0}
+#readerDialog #cardsec h2{font-size:clamp(21px,2.5vw,32px)}
+#readerDialog #cardsec .body{font-size:18px;max-width:78ch;margin:0 auto}
+#readbar{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:3px;padding:9px 0;
+  background:var(--panel);border-bottom:1px solid var(--line);margin-bottom:10px}
+#readbar button{background:transparent;padding:.55rem .4rem;border:1px solid transparent;font-size:13px;font-weight:550}
+#readbar button:hover,#cardsec button:focus-visible{border-color:var(--jade)}
+#readbar [aria-pressed=true]{color:white;background:var(--jade)}
+#readbar [data-tab]{display:flex;gap:5px;align-items:center;justify-content:center;flex:1 0 auto}
+#readbar [data-status]::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--jade)}
+#readbar [data-status=missing]::after{background:none;border:1px solid var(--muted)}
+#readbar [data-status=loading]::after{background:var(--faint)}
+#readbar [data-status=error]::after{background:var(--in)}
+#readbar [aria-pressed=true]::after{background:white}
+#readbar [aria-pressed=true][data-status=missing]::after{background:none;border-color:white}
+#readbar .readsize{border-color:var(--line);margin-left:auto;flex-shrink:0}
+#readerDialog #readbar [data-tab]{flex:0 1 auto;padding:.6rem 1.2rem;font-size:15px}
+#readbar svg{display:block}
+#readerDialog #readbar .readsize{color:var(--jade)}
+#readbar #copyreading{display:none}
+#readerDialog #readbar #copyreading{display:block}
+#cardsec .readhint{font-size:12px;line-height:1.45;color:var(--muted);margin:8px 0}
+#cardsec .readhint a{color:var(--jade)}
+#cardsec [hidden]{display:none!important}
+#cardsec .links{margin:.9rem 0;border-block:1px solid var(--line);padding:.7rem 0}
+#cardsec summary{font-size:14px;color:var(--jade);font-weight:550}
+#cardsec .links[open] summary{margin-bottom:9px}
+#cardsec .cardjump{color:var(--jade);margin-top:6px;background:var(--soft);border:0;padding:.55rem .7rem}
+#cardsec .missing{padding:16px 0;max-width:62ch}
+#cardsec .missing p{line-height:1.55;color:var(--muted)}
+#cardsec h3.subhead{color:var(--ink);text-transform:none;letter-spacing:normal;font:normal 22px/1.2 var(--serif)}
+#citations{margin-top:18px}
+#citations li{padding:9px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line)}
+#citations ol{list-style:none;padding:0}
+#citations code{font:13px/1.45 var(--mono);min-width:0}
+#citations button{font-size:12px;flex:none}
+.lesson{display:grid;gap:14px;line-height:1.5;margin-top:14px;color:#153936}
+.lesson .panel{min-width:0;padding:16px;border:1px solid #cad6ce;border-radius:10px;background:#fffefa}
+.lesson .panel+.panel{background:#edf2eb}
+.lesson .stack>*{margin:0}
+.lesson .stack>*+*{margin-top:14px}
+.lesson .kicker,.lesson small{font:600 11px/1.4 var(--sans);letter-spacing:1px;color:var(--jade);text-transform:uppercase}
+#cardsec .lesson h2,#cardsec .lesson h3{font:normal 24px/1.15 var(--serif);color:inherit;letter-spacing:-.02em;text-transform:none;margin:12px 0}
+#cardsec .lesson h3{font-size:21px}
+.lesson a{color:var(--jade);text-underline-offset:3px}
+.lesson .note{font:14px/1.5 var(--sans);color:#4c6662}
+.lesson .book{font:17px/1.55 var(--serif)}
+.lesson .row,.lesson .footline{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lesson .footline{justify-content:space-between}
+.lesson button{font:550 13px var(--sans);color:var(--jade);padding:9px}
+.lesson button:hover{border-color:var(--jade)}
+.lesson button[aria-pressed=true],.lesson button.go{background:var(--jade);color:white}
+.lesson .theorem{background:#153936;color:white;padding:14px 8px;border-radius:7px;text-align:center}
+.lesson .fork{width:100%;height:38px;display:block;margin:0}
+.lesson .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lesson .split strong{display:block;font:normal 16px var(--serif);margin-top:5px}
+.lesson button.pick[aria-pressed=true]{background:var(--soft);border-color:var(--jade);color:#153936}
+.lesson table{font:14px/1.4 var(--sans);width:100%;text-align:left;border-collapse:collapse}
+.lesson td,.lesson th{padding:10px 4px;border-bottom:1px solid #cad6ce}
+.lesson .focus{background:var(--soft)}
+.lesson .dim{color:#61706c;text-decoration:line-through}
+.lesson hr{border:0;border-top:1px solid var(--line)}
+@container (min-width:700px){
+  .lesson{grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);font-size:16px}
+  .lesson .panel{padding:24px}
+  .lesson .book{font-size:19px}
+  .lesson .split strong{font-size:19px}
+  #cardsec .lesson h2{font-size:31px}
+  #cardsec .lesson h3{font-size:24px}
+}
+@media(max-width:820px){
+  #app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
+  #readerDialog{width:100vw;height:100dvh;border:0;border-radius:0}
+  #readerDialog #readbar [data-tab],#readbar button{font-size:13px;padding:8px 4px}
+  #readerDialog #readbar #copyreading{display:none}
+  #readbar{gap:1px}
+  #readbar [data-tab]{gap:3px;flex-shrink:1}
+  #cardsec{padding-inline:10px}
+}
 </style>
 </head>
 <body>
@@ -118,6 +204,7 @@ details summary{cursor:pointer;color:var(--muted)}
   <section id="editsec"><details><summary>Edit this page</summary><div id="edit" class="small"></div></details></section>
 </aside>
 </div>
+<dialog id="readerDialog" aria-labelledby="readtitle"><aside id="wide"></aside></dialog>
 <div id="toast"></div>
 <script>
 "use strict";
@@ -133,19 +220,23 @@ const HOOD_COLS = ["#1f5fa8","#c0392b","#2a7d4f","#8e44ad","#d68910","#16a085","
   "#117a65","#884ea0","#ca6f1e","#1a5276","#7b241c","#196f3d","#6c3483","#9a7d0a","#0e6655","#943126","#21618c","#7d6608","#4a235a"];
 
 // ------------------------------------------------------------------ state (mirrored in the URL hash)
-const S = { E: null, cards: [], byId: new Map(), inA: [], outA: [], sel: -1, hood: -1, view: "map", relates: true, all: false,
+const S = { E: null, cards: [], byId: new Map(), inA: [], outA: [], sel: -1, reader: "cards", lesson: null, hood: -1, view: "map", relates: true, all: false,
   colour: "hood", compare: null, cmp: null, cam: null, mapCam: null, hover: -1, building: null };
 
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  return { card: h.get("card"), hood: h.get("hood"),
+  return { card: h.get("card"), reader: currentTab(h.get("reader")), expand: h.get("expand") === "1", hood: h.get("hood"),
            view: { neighbourhood: "hood", overview: "over" }[h.get("view")] || "map",
            relates: h.get("relates") !== "0", all: h.get("all") === "1", colour: h.get("colour") === "kind" ? "kind" : "hood",
            compare: h.get("compare") };
 }
 function hashString() {
   const h = new URLSearchParams();
-  if (S.sel >= 0) h.set("card", S.cards[S.sel].id);
+  if (S.sel >= 0) {
+    h.set("card", S.cards[S.sel].id);
+    if (S.reader !== "cards") h.set("reader", S.reader);
+    if (readerDialog.open) h.set("expand", "1");
+  }
   if (S.view === "hood") h.set("view", "neighbourhood");
   if (S.view === "over") h.set("view", "overview");
   if (S.view === "hood" && S.hood >= 0 && (S.sel < 0 || S.cards[S.sel].n !== S.hood)) h.set("hood", S.E.neighbourhoods[S.hood].label);
@@ -395,7 +486,7 @@ function tip(i, x, y) {
 
 // ------------------------------------------------------------------ selection, views, toggles
 function select(i, o = {}) {
-  S.sel = i;
+  S.sel = i; S.reader = currentTab(o.reader);
   if (i >= 0 && S.view === "hood" && S.cards[i].n !== S.hood) { S.hood = S.cards[i].n; animateTo(hoodCam(S.hood)); }
   else if (i >= 0 && S.view === "over") { setView("map"); }
   writeHash(); renderCard(); draw();
@@ -421,7 +512,10 @@ $("v-map").onclick = () => setView("map"); $("v-hood").onclick = () => setView("
 $("relates").onchange = e => { S.relates = e.target.checked; writeHash(); renderCard(); draw(); if (S.sel >= 0) ensureVisible(S.sel); };
 $("alledges").onchange = e => { S.all = e.target.checked; writeHash(); draw(); };
 $("colour").onchange = e => { S.colour = e.target.value; writeHash(); legend(); renderHoods(); draw(); };
-window.addEventListener("hashchange", () => { const h = readHash(); const i = h.card ? S.byId.get(h.card) ?? -1 : -1; if (i !== S.sel) select(i); });
+window.addEventListener("hashchange", () => { const h = readHash(); const i = h.card ? S.byId.get(h.card) ?? -1 : -1; if (!S.E) return;
+  if (i !== S.sel) select(i, {reader:h.reader});
+  else if (i >= 0 && S.reader !== h.reader) switchReading(h.reader);
+  if (i >= 0 && h.expand !== readerDialog.open) setExpanded(h.expand); });
 
 // ------------------------------------------------------------------ links
 function editionCommit() { return S.E.commit; }
@@ -440,30 +534,259 @@ function relRow(k, dir) {
     <div class="meta">${esc(c.id)}</div>${m.part ? `<div class="part">section: ${esc(m.part)}</div>` : ""}
     ${extra ? `<div class="part">${extra}</div>` : ""}${m.note ? `<div class="note">${esc(m.note)}</div>` : ""}</div>`;
 }
+// The Atlas owns the interaction. Card text and Lean citations come from this edition's API.
+// Only reviewed page code can supply teaching content. A card can never supply HTML or JS.
+const readerTabs = ["cards", "lean", "book", "slides"];
+const readerDialog = $("readerDialog");
+let requestNumber = 0;
+
+function currentTab(value) { return readerTabs.includes(value) ? value : "cards"; }
+function readPane() { return readerDialog.open ? $("wide") : $("side"); }
+function setExpanded(open, focus = true) {
+  if (open && S.sel < 0) return;
+  const pane = readPane(), top = pane.scrollTop;
+  if (open && !readerDialog.open) {
+    $("wide").append($("cardsec"));
+    readerDialog.showModal();
+  } else if (!open && readerDialog.open) {
+    readerDialog.close();
+    $("side").prepend($("cardsec"));
+  }
+  if ($("resizeReader")) {
+    const button = $("resizeReader");
+    button.title = open ? "Back to map (Esc)" : "Expand reader";
+    button.setAttribute("aria-label", button.title);
+    button.innerHTML = open ? "← Map" : '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2H6M10 2H14V6M14 10V14H10M6 14H2V10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    if (focus) button.focus({preventScroll:true});
+  }
+  readPane().scrollTop = top;
+  writeHash();
+}
+readerDialog.addEventListener("cancel", e => { e.preventDefault(); setExpanded(false); });
+readerDialog.addEventListener("click", e => { if (e.target === readerDialog) setExpanded(false); });
+
+function switchReading(value, focus = false) {
+  S.reader = currentTab(value);
+  for (const t of readerTabs) {
+    const active = S.reader === t;
+    $("tab-" + t).setAttribute("aria-pressed", String(active));
+    $("panel-" + t).hidden = !active;
+  }
+  if (focus) $("tab-" + S.reader).focus({preventScroll:true});
+  readPane().scrollTop = 0;
+  writeHash();
+}
+function markContent(key, status, description) {
+  const b = $("tab-" + key);
+  b.dataset.status = status;
+  b.title = description;
+  b.setAttribute("aria-label", b.textContent + " · " + description);
+}
+function emptyReading(title, note) {
+  return '<div class="missing"><h3 class="subhead">' + esc(title) + '</h3><p>' + esc(note) +
+    '</p><button data-read="cards">Back to card</button></div>';
+}
+function fillCitations(d) {
+  const list = $("citations");
+  if (!Array.isArray(d.lean)) throw Error("The citation field is unavailable");
+  const names = [...new Set(d.lean.filter(n => typeof n === "string" && n.trim()))];
+  if (!names.length) {
+    markContent("lean", S.lesson?.lean ? "ready" : "missing", S.lesson?.lean ? "Prepared proof guide" : "No citations listed");
+    list.innerHTML = emptyReading("No Lean citations listed", "This edition lists no Lean declaration for this card. Other formal work may exist.");
+    return;
+  }
+  const count = names.length + (names.length === 1 ? " declaration" : " declarations");
+  markContent("lean", "ready", count + " cited" + (S.lesson?.lean ? " and a prepared guide" : ""));
+  list.innerHTML = '<h3 class="subhead">Lean citations</h3><p class="readhint">' + count +
+    ' listed for this card. ' + (d.lean.length >= 60 ? 'The reader receives up to 60 citations. More may exist. ' : '') +
+    (S.lesson?.lean ? 'The guide above covers one result.' : 'No proof walkthrough is attached. A citation alone does not show what a proof uses.') +
+    '</p><ol>' + names.map((n,i) => '<li><code>' + esc(n) + '</code><button data-cite="' + i + '">Copy</button></li>').join("") + '</ol>';
+  list.querySelectorAll("[data-cite]").forEach(b => b.onclick = async () => {
+    const name = names[Number(b.dataset.cite)];
+    try { await navigator.clipboard.writeText(name); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1400); }
+    catch { prompt("Copy declaration name", name); }
+  });
+}
 function renderCard() {
-  const box = $("cardsec");
-  if (S.sel < 0) { box.innerHTML = `<p class="muted">Select a card on the map, or find one by name.</p>`; return; }
+  const box = $("cardsec"), serial = ++requestNumber;
+  if (S.sel < 0) {
+    box.onclick = null;
+    if (readerDialog.open) setExpanded(false);
+    box.innerHTML = '<p class="muted">Select a card on the map, or find one by name.</p>';
+    S.lesson = null;
+    return;
+  }
   const c = S.cards[S.sel], h = S.E.neighbourhoods[c.n];
   const outs = S.outA[S.sel].filter(k => arcShown(S.E.arcs[k])), ins = S.inA[S.sel].filter(k => arcShown(S.E.arcs[k]));
   const hidden = S.outA[S.sel].length + S.inA[S.sel].length - outs.length - ins.length;
-  box.innerHTML = `<h2>${esc(c.t)}</h2>
-    <div class="meta">${esc(c.id)} · ${esc(c.k)}${c.f && c.f !== "current" ? " · " + esc(c.f) : ""} · v${esc(c.v || "?")}</div>
-    <div class="meta">neighbourhood: <a href="#" id="tohood">${esc(h ? h.label : "?")}</a></div>
-    <div class="chips">${(c.c || []).map(x => `<span>${esc(x)}</span>`).join("")}</div>
-    <h3>Outgoing (${outs.length})</h3>${outs.map(k => relRow(k, "out")).join("") || '<div class="muted small">none</div>'}
-    <h3>Incoming (${ins.length})</h3>${ins.map(k => relRow(k, "in")).join("") || '<div class="muted small">none</div>'}
-    ${hidden ? `<div class="muted small">${hidden} relates link${hidden > 1 ? "s" : ""} hidden (relates is off)</div>` : ""}
-    <h3>Card</h3><div class="body" id="body"><span class="muted">reading…</span></div>
-    <h3>Recorded changes</h3><div id="chg"><button id="chgbtn">Show this card's recorded changes</button></div>`;
+  const lesson = S.lesson = teaching.get(c.id)?.() || null;
+  const tabs = readerTabs.map((t,i) => '<button data-tab="' + t + '" id="tab-' + t +
+    '" aria-controls="panel-' + t + '">' + ["Cards","Lean","Book","Slides"][i] + '</button>').join("");
+  box.innerHTML = `<nav id="readbar" aria-label="Card reader">${tabs}
+      <button id="resizeReader"></button><button id="copyreading">Copy link</button></nav>
+    <div class="meta">${esc(c.id)} · ${esc(c.k)}${c.f && c.f !== "current" ? " · " + esc(c.f) : ""} · ${esc(c.v || "?")}</div>
+    <h2 id="readtitle">${esc(c.t)}</h2>
+    <div id="panel-cards" aria-labelledby="tab-cards">
+      <div class="meta">neighbourhood: <a href="#" id="tohood">${esc(h ? h.label : "?")}</a></div>
+      <div class="chips">${(c.c || []).map(x => `<span>${esc(x)}</span>`).join("")}</div>
+      ${lesson?.intro || ""}
+      <details class="links"><summary>Connections · ${outs.length} outgoing · ${ins.length} incoming</summary>
+        <h3>Outgoing (${outs.length})</h3>${outs.map(k => relRow(k, "out")).join("") || '<div class="muted small">none</div>'}
+        <h3>Incoming (${ins.length})</h3>${ins.map(k => relRow(k, "in")).join("") || '<div class="muted small">none</div>'}
+        ${hidden ? `<div class="muted small">${hidden} relates link${hidden > 1 ? "s" : ""} hidden (relates is off)</div>` : ""}
+      </details>
+      <div class="body" id="body"><span class="muted">Reading the card…</span></div>
+      <h3>Recorded changes</h3><div id="chg"><button id="chgbtn">Show this card's recorded changes</button></div>
+    </div>
+    <div id="panel-lean" aria-labelledby="tab-lean" hidden>
+      <div id="guide-lean"></div><div id="citations" aria-live="polite">Loading Lean citations…</div>
+    </div>
+    <div id="panel-book" aria-labelledby="tab-book" hidden><div id="guide-book"></div></div>
+    <div id="panel-slides" aria-labelledby="tab-slides" hidden><div id="guide-slides"></div></div>`;
+  markContent("cards", "ready", "Read the card and explore its connections");
+  markContent("lean", "loading", "Loading citations");
+  for (const t of ["book","slides"]) {
+    const title = t === "book" ? "No book entry yet" : "No slides yet";
+    markContent(t, lesson?.[t] ? "ready" : "missing", lesson?.[t] ? lesson.title : title);
+    if (!lesson?.[t]) $("guide-" + t).innerHTML = emptyReading(title, t === "book"
+      ? "No teaching entry is linked to this card. Book entries cover adopted mathematics only."
+      : "No slide sequence has been prepared for this card.");
+  }
+  function drawGuide(t) {
+    if (!lesson?.[t]) return;
+    const slot = $("guide-" + t);
+    slot.className = "lesson";
+    slot.innerHTML = lesson[t]();
+  }
+  for (const t of ["lean","book","slides"]) drawGuide(t);
+  box.onclick = e => {
+    const b = e.target.closest("button");
+    if (!b || !box.contains(b)) return;
+    if (b.id === "resizeReader") return setExpanded(!readerDialog.open);
+    if (b.id === "copyreading") {
+      navigator.clipboard.writeText(linkPerma()).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy link", 1600); })
+        .catch(() => prompt("Copy link", linkPerma()));
+      return;
+    }
+    if (b.dataset.tab || b.dataset.read) return switchReading(b.dataset.tab || b.dataset.read, true);
+    if (b.dataset.key && lesson) {
+      const key = b.dataset.key, i = Number(b.dataset.index);
+      if (key === "view") return switchReading(readerTabs[i], true);
+      if (key === "root") return switchReading("cards", true);
+      if (key === "proof") { lesson.resetProof(); drawGuide("lean"); return switchReading("lean", true); }
+      lesson.change(key,i);
+      drawGuide(S.reader);
+      const area = $("guide-" + S.reader);
+      area.querySelector('[data-key="' + key + '"][data-index="' + i + '"]')?.focus({preventScroll:true});
+      if (key === "step" || key === "restart") readPane().scrollTop = 0;
+    }
+  };
   box.querySelectorAll("a[data-i]").forEach(a => a.onclick = () => select(+a.dataset.i));
-  $("tohood").onclick = e => { e.preventDefault(); setView("hood", c.n); };
+  $("tohood").onclick = e => { e.preventDefault(); if (readerDialog.open) setExpanded(false); setView("hood", c.n); };
   $("chgbtn").onclick = () => loadChanges(c.id);
-  const want = S.sel;
-  getJSON(BASE + "api/card?id=" + encodeURIComponent(c.id) + "&at=" + editionCommit()).then(([d]) => {
-    if (S.sel !== want) return;
-    $("body").innerHTML = md(d.body || "") + (d.version_flag ? `<p class="meta">${esc(d.version_flag)}</p>` : "");
-  }).catch(e => { if (S.sel === want) $("body").innerHTML = `<span class="muted">couldn’t read the card: ${esc(e.message)}</span>`; });
+  setExpanded(readerDialog.open, false);
+  switchReading(S.reader);
+  const at = editionCommit();
+  const read = () => {
+    $("body").textContent = "Reading the card…";
+    $("citations").textContent = "Loading Lean citations…";
+    markContent("lean","loading","Loading citations");
+    getJSON(BASE + "api/card?id=" + encodeURIComponent(c.id) + "&at=" + at).then(([d]) => {
+      if (serial !== requestNumber) return;
+      if (d.id !== c.id || d.commit !== at || typeof d.body !== "string") throw Error("Mismatched card or edition");
+      $("body").innerHTML = md(d.body) + (d.version_flag ? `<p class="meta">${esc(d.version_flag)}</p>` : "");
+      markContent("cards","ready","Read the card and explore its connections");
+      if (Array.isArray(d.lean)) fillCitations(d);
+      else { markContent("lean","error","Citations unavailable"); $("citations").textContent = "Citation information unavailable in this response."; }
+    }).catch(e => {
+      if (serial !== requestNumber) return;
+      for (const [t,id] of [["cards","body"],["lean","citations"]]) {
+        markContent(t,"error","Could not load from this edition");
+        $(id).innerHTML = '<p>Could not load ' + (t === "cards" ? 'the card' : 'citations') + ' · ' + esc(e.message) + '</p><button>Retry</button>';
+        $(id).querySelector("button").onclick = read;
+      }
+    });
+  };
+  read();
 }
+
+// Authored teaching example. These are links to adopted sources, not a copy of the research record.
+const teaching = new Map([["wc6w95nz", treeCut]]);
+function treeCut() {
+  const data = {
+  "def": {
+    "name": "Cascade.TreeFamily.Tree.fieldEq_cut",
+    "url": "https://github.com/WillWhittakerDHP/Cascade/blob/v1.0.1/NATIVE/LEAN/Cascade/Assembly/JoinTree.lean",
+    "line": 93,
+    "end_line": 98
+  },
+  "amalg": {
+    "name": "Cascade.TreeFamily.Tree.amalg_cut",
+    "url": "https://github.com/WillWhittakerDHP/Cascade/blob/v1.0.1/NATIVE/LEAN/Cascade/Assembly/JoinTree.lean",
+    "line": 59,
+    "end_line": 74
+  },
+  "eq": {
+    "name": "Cascade.Assembly.FieldEq",
+    "url": "https://github.com/WillWhittakerDHP/Cascade/blob/v1.0.1/NATIVE/LEAN/Cascade/Assembly.lean",
+    "line": 163,
+    "end_line": 167
+  },
+  "equiv": {
+    "name": "Cascade.Assembly.fieldEq_iff_amalg",
+    "url": "https://github.com/WillWhittakerDHP/Cascade/blob/v1.0.1/NATIVE/LEAN/Cascade/Assembly.lean",
+    "line": 174,
+    "end_line": 196
+  }
+};
+  const state = {mode:0,node:0,step:0,lamp:0};
+const ext=(url,t)=>'<a target="_blank" rel="noopener" href="'+esc(url)+'">'+t+' ↗</a>';
+const cite=(k,t)=>ext(data[k].url+'#L'+data[k].line+'-L'+data[k].end_line,t);
+const btn=(key,i,t,on,cls='')=>'<button data-key="'+key+'" data-index="'+i+'" class="'+cls+'"'+(on===undefined?'':' aria-pressed="'+on+'"')+'>'+t+'</button>';
+const page=(i,t)=>btn('view',i,t,undefined,'go');
+const K=t=>'<div class="kicker">'+t+'</div>';
+const paths=[
+ [['amalg_cut','Same module','Inside and outside fit','The proof splits the labelled subtrees of two valid assignments with equal root values. It takes the first inside and the second outside and joins them into a valid assignment.','amalg'],['fieldEq_iff_amalg','Assembly','From gluing to the field equation','The proof uses the reverse direction of this equivalence. Once gluing is established, the field equation follows for any inside and outside evidence.','equiv']],
+ [['FieldEq','Assembly','What equality says','On the left are the inside possibilities under both pieces of evidence. On the right are the inside possibilities grouped by root values that the outside still allows.','eq'],['Tree.cut','JoinTree','Where the cut is made','The root’s ordered list of subtrees is divided immediately after the first group. Both sides retain the root value.','def']],
+ [['Cascade.Assembly','Imported module','The general construction','This file supplies the general field equation and its equivalence with amalgamation. The import makes the module available to the file.','equiv'],['Cascade.TreeFamily','Imported module','The underlying tree family','The file imports the tree family definitions. To find which declarations this theorem refers to, inspect the compiled references.','def']]
+];
+function lean(){
+ let m=state.mode,n=state.node,arr=paths[m],[name,mod,t,p,key]=arr[n];
+ const more = m===2 ? '<p>'+ext(data.def.url+'#L1-L2','Read both import lines')+'</p>'
+    : '<p>'+cite(key,'Read the source')+'</p>';
+ return '<div class="panel stack">'+K('Proof guide · Cascade 1.0.1')+'<h2>Follow a dependency</h2><div class="row">'+['Proof','Statement','Imports'].map((x,i)=>btn('mode',i,x,i===m)).join('')+'</div><div class="theorem"><code>'+(m===2?'Cascade.Assembly.JoinTree':data.def.name)+'</code></div><svg class="fork" aria-hidden="true" viewBox="0 0 400 46" preserveAspectRatio="none"><path d="M200 0V18H98V41M200 18H302V41M93 35L98 42L103 35M297 35L302 42L307 35" fill="none" stroke="#618e7c" stroke-width="1.7"/></svg><div class="split" style="margin-top:0">'+arr.map(([a,b],i)=>btn('node',i,'<small>'+b+'</small><strong>'+a+'</strong>',n===i,'pick')).join('')+'</div><p class="note">'+['The proof directly references two Cascade theorems. Other references include definitions, types and Lean core.','Two selected names from the theorem’s type. ','Both direct imports of the source file. This view describes the entire module.'][m]+'</p><p>'+cite('def','Open the root theorem')+'</p></div><div class="panel stack">'+K(['Proof reference','Statement reference','Module import'][m])+'<h3>'+t+'</h3><p>'+p+'</p>'+more+'<hr><p class="note">This guide follows the proof in Cascade 1.0.1 with Lean 4.36.0. The citations below belong to the selected card edition.</p><div class="row">'+btn('root',0,'← Card')+page(2,'Read the entry →')+'</div></div>';
+}
+const rows=[['A','Off or green','White'],['B','Amber','Blue']];
+function table(sel=0,lit=false){return '<table><thead><tr><th>Switch</th><th>Left lamp</th><th>Right lamp</th></tr></thead><tbody>'+rows.map((row,i)=>'<tr class="'+(sel===0?'':sel===i+1?'focus':'dim')+'">'+row.map(c=>'<td>'+(lit&&c==='Off or green'?'<s>Off</s> green':c)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+function book(){
+ return '<article class="panel stack book">'+K('Teaching edition · Cascade 1.0.1 · Draft')+'<h2>Which inside states remain possible?</h2><p>Split the branches of a tree into two groups at the root. Each side includes the root. Suppose we know something about each side and want all the possible states of the inside.</p><h3>What the outside must tell us</h3><p>List the root values compatible with the outside evidence. For each value on that list, collect the inside states with that value that meet the inside evidence. Their union is exactly the set of inside states compatible with both pieces of evidence.</p><h3>Why that is enough</h3><p>Every possible whole contributes an inside state on the list. Conversely, each listed state has a valid inside and a possible outside with the same root value. Join those branches at their common root. The resulting tree realizes the state and meets both pieces of evidence.</p><h3>Two lamps, one switch</h3><p>In this example the switch is the root. Every combination allowed in its row can occur. The left lamp is inside.</p>'+table()+'<p>A white right lamp leaves only setting A. The left lamp can still be off or green. If we also know it is lit, only green remains.</p><p class="note"><b>Limit.</b> The joining step needs every matching pair of realized halves to fit. If a further constraint rules out a combination after the root has been fixed, the list can overstate what is possible.</p></article><div class="panel stack">'+K('Adopted sources')+'<h3>Field locality at the root</h3><p>'+cite('eq','The field equation')+'</p><p>'+cite('amalg','Gluing branches')+'</p><p>'+cite('equiv','The general equivalence')+'</p><p>'+cite('def','The tree result')+'</p><hr><div class="row">'+page(3,'Try the slides →')+btn('proof',0,'Inspect Lean')+'</div><p class="note">The lamps illustrate the theorem. Their allowed settings are stipulated here.</p></div>';
+}
+const slideText=[
+ ['Which lamp states go together?','One switch governs two lamps. All combinations within a row are possible. Cover the left lamp. How much could the right lamp tell you about it?','Look across each row. Setting A leaves a choice on the left, even when you can see the right lamp.'],
+ ['What did you see on the right?','Try each reading. Follow the switch setting to the left lamp.','The right lamp tells us which switch settings remain possible. The inside can then use its own list.'],
+ ['Now the left lamp is lit.','Keep the same reading on the right. Remove every unlit option from the left.','First take the switch settings still possible outside. Then keep the inside states compatible with those settings and your own evidence.']
+];
+function slides(){
+ let i=state.step,sel=state.lamp,[title,body,guide]=slideText[i];
+ let answer=[['Off, green or amber','Off or green','Amber'],['Green or amber','Green','Amber']];
+ return '<div class="panel stack slide">'+K('Slide 0'+(i+1)+' / 03 · Two lamps')+'<h2>'+title+'</h2><p>'+body+'</p>'+(i?'<div class="row">'+['Unseen','White','Blue'].map((x,j)=>btn('lamp',j,x,sel===j)).join('')+'</div>':'')+table(i?sel:0,i===2)+(i?'<p aria-live="polite">Possible left lamp states &nbsp; <b>'+answer[i-1][sel]+'</b></p>':'')+'<hr><div class="footline">'+(i?btn('step',i-1,'← Back'):'<span>1 of 3</span>')+(i<2?btn('step',i+1,'Next →',undefined,'go'):btn('restart',0,'Start over'))+'</div></div><div class="panel stack">'+K('A question to keep')+'<h3>What did we need from the other side?</h3><p>'+guide+'</p><hr><p class="note">The switch is the shared root. The left and right lamps are the branches on either side of the cut.</p><div class="row">'+page(2,'Read the entry')+btn('proof',0,'Follow the proof')+'</div></div>'
+}
+
+  return {
+    title: "What crosses a tree cut?",
+    intro: '<p class="readhint">What crosses a tree cut? · Cascade 1.0.1 teaching example · <a href="/atlas/e/81abb4db0391a15b7af264c558f896839ae18600/#card=wc6w95nz" target="_blank" rel="noopener">Source edition ↗</a></p><button class="cardjump" data-read="lean">Explore the proof →</button>',
+    lean, book, slides,
+    resetProof() { state.mode = state.node = 0; },
+    change(key,i) {
+      if (key === "restart") state.step = state.lamp = 0;
+      else if (["mode","node","step","lamp"].includes(key)) {
+        state[key] = i;
+        if (key === "mode") state.node = 0;
+      }
+    }
+  };
+}
+
 // A small Markdown reader: escapes everything first, so a card's own text (even <em>…</em>) shows as written.
 function md(src) {
   const out = []; let para = [], list = null, code = null;
@@ -560,7 +883,7 @@ function renderEdit() {
   const s = CFG.source || {};
   $("edit").innerHTML = `<p>This page’s source is <a href="${esc(s.view_source)}" target="_blank" rel="noopener">${esc(s.page || "Atlas/app/index.html")}</a>
     on the <b>${esc(s.branch || "atlas")}</b> branch (<a href="${esc(s.history)}" target="_blank" rel="noopener">history</a>)${s.commit ? `, served at <span class="meta">${esc(s.commit.slice(0, 12))}</span>` : ""}.
-    It holds no data, so data refreshes never undo an edit.</p>
+    Research records load separately. The page includes the reader and authored teaching examples.</p>
     <p><b>Claude Code:</b> check out <code>atlas</code>, edit, push; this URL follows within a minute.</p>
     <p><b>ChatGPT or any Lab client:</b> <code>workspace_create(ws, base="atlas")</code> → edit <code>${esc(s.page || "Atlas/app/index.html")}</code>
     with file_write → open <code>${esc(BASE)}preview/&lt;ws&gt;/</code> → <code>atlas_accept(ws, message)</code>.</p>
@@ -600,7 +923,7 @@ async function start() {
   const i = h.card ? S.byId.get(h.card) : undefined;
   if (h.card && i === undefined) toast("Card " + h.card + " isn’t in this edition");
   S.view = "map";
-  if (i !== undefined) { S.sel = i; S.hood = S.cards[i].n; renderCard(); }
+  if (i !== undefined) { S.sel = i; S.reader = h.reader; S.hood = S.cards[i].n; renderCard(); if (h.expand) setExpanded(true); }
   if (h.hood) { const n = S.E.neighbourhoods.findIndex(x => x.label === h.hood); if (n >= 0) S.hood = n; }
   if (h.view === "hood" && S.hood >= 0) { S.view = "hood"; S.cam = hoodCam(S.hood); }
   else if (h.view === "over") S.view = "over";

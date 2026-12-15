@@ -1,6 +1,6 @@
 # The Cascade card atlas
 
-Every current card in CascadeResearch on one map, at a private address:
+Every current card in CascadeResearch on one map, at a public address:
 
 **https://cascadelab.dev/atlas/**
 
@@ -30,6 +30,19 @@ once, old ones included.
 
 The page also reads `/atlas/data/latest`, `/atlas/data/<commit>.json`, `/atlas/api/card?id=&at=`,
 `/atlas/api/editions`, `/atlas/api/changes?focus=` and `/atlas/api/source`.
+
+## Reading a card
+
+Select a card on the map or from search. The four reading modes share the card selection and the map behind it. Open the expand control to read at full width. Escape or **Map** returns to the same place. A filled dot indicates material, a ring marks an empty view. Open a view for the reason. A loading or fetch failure leaves availability unresolved.
+
+- **Cards** reads the body, connections and history. The card body and Lean list are requested together at the selected edition. Recorded changes use the existing history service.
+- **Lean** shows citations supplied by the card endpoint (up to 60). These are names. A separate prepared walkthrough can explain a specific proof and cite its adopted sources.
+- **Book** is for teaching entries limited to adopted mathematics.
+- **Slides** is for prepared teaching sequences. Neither teaching view infers missing material from card prose.
+
+Add `&reader=lean`, `&reader=book` or `&reader=slides` to a card hash. Add `&expand=1` to open it wide. [Try the first slide sequence](https://cascadelab.dev/atlas/#card=wc6w95nz&reader=slides&expand=1). A fixed memory URL fixes the research data. Authored teaching examples identify their own source release and can change with the page.
+
+The gateway serves one HTML file. The page's `teaching` map associates a card ID with a function producing the available guide, entry and slides. See `treeCut` for an example. Keep the research data on the service. Only trusted page code supplies HTML. Always escape card and citation text. A missing teaching item leaves its tab visible with a plain explanation.
 
 ## Editing the page
 
