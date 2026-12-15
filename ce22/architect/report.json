@@ -1,0 +1,134 @@
+{
+  "schema": "architect-structural-file/plain-1",
+  "subject": "Cascade.Support (release 1.0.1, LEAN/Cascade/Support.lean)",
+  "modes": ["TRACE (brief)", "CRITIQUE", "APPLY"],
+  "depth": "focused",
+  "provenance": {
+    "release": "1.0.1",
+    "build": "1.0.1+lean4.36.0 (server build 1.0.1+lean4.36.0-1657eb89fad5eb75)",
+    "source_archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
+    "native_manifest_sha256": "385de38018e0bcf059cffccc200704bda87460ff3b932054d06386cabc6188e6",
+    "reference_index": "CASCADE-REF-INDEX-1, generated 2026-12-07T20:33:22Z",
+    "file_sha256": {"Support.lean": "4ba11365e4596618bd69c6698bf4a170da49ee92d647d803f68cd5b148c7ecd4", "Answer/Scope.lean": "34a78a8a9f18b910f24cec2e9d2c76d265e133df8245dec595f80b5a66318e54", "Language/Explain.lean": "13825f000c52a2cd41e11c03cffe21a266e13a8c3ef5d72cd38dff0928aa30fa", "Supply.lean": "bdc99fb00a00b18425583edbc5e402e4d93346d48e982416cd06166e08d1791d"},
+    "memory_head": "not consulted (trial override: no research memory used)",
+    "date": "2026-12-15",
+    "workspace": "ce22-f0e506 (scratch lean_snippet elaborations only; nothing persisted except this file)"
+  },
+  "declarations": [
+    {"name": "Cascade.Support.fam", "kind": "def", "module": "Cascade.Support", "role": "family admitted by a premise set: {m ∈ base | ∀ p ∈ S, prem p m}"},
+    {"name": "Cascade.Support.Excludes", "kind": "def", "module": "Cascade.Support", "role": "upward-closed exclusion predicate on premise sets"},
+    {"name": "Cascade.Support.IsSupport", "kind": "def", "module": "Cascade.Support", "role": "minimal excluding subset of catalogue C (hand-rolled minimality)"},
+    {"name": "Cascade.Support.Essential", "kind": "def", "module": "Cascade.Support", "role": "single-premise ablation loses exclusion"},
+    {"name": "Cascade.Support.Relevant", "kind": "def", "module": "Cascade.Support", "role": "member of some support"},
+    {"name": "Cascade.Support.exists_support", "kind": "theorem", "module": "Cascade.Support", "role": "finite catalogue: excluding set contains a support (strong induction)"},
+    {"name": "Cascade.Support.shrink / shrink_sound / shrink_minimal / shrinkC_snd", "kind": "def/theorems", "module": "Cascade.Support", "role": "executable deletion filter, warrant, cost (one test per candidate)"},
+    {"name": "Cascade.Support.excludesB / excludesB_iff / excludesB_mono / shrink_isSupport", "kind": "def/theorems", "module": "Cascade.Support", "role": "executable exclusion over a listed background, its warrant, the computed-support bridge"},
+    {"name": "Cascade.Supply.famOf", "kind": "def", "module": "Cascade.Supply", "lines": "164-165", "role": "list-of-premises family; = fam by rfl (famOf_eq_fam)"},
+    {"name": "Cascade.Supply.withdraw_field_sup", "kind": "theorem", "module": "Cascade.Supply", "lines": "177-181", "role": "withdrawal enlarges fields: an instance of field_anti, proved independently via Field.mono"},
+    {"name": "Cascade.Family.restrict", "kind": "def", "module": "Cascade.Family", "lines": "42-43", "role": "one-premise admission; famOf_cons: famOf = iterated restrict"},
+    {"name": "Cascade.Answer.Field.mono", "kind": "theorem", "module": "Cascade.Answer.Field", "role": "field monotone in family; Support.field_anti reproves via Set.image_mono"},
+    {"name": "Cascade.Answer.Catalogue / Setting.ablate / Setting.ablations / Setting.scopeOf / askScoped / Ablation / Scope", "kind": "structure/defs", "module": "Cascade.Answer.Scope", "role": "parallel premise-deletion analysis on a general Setting: single-premise ablation (needed/dispensable) and 'rests on added supply'; does not import Cascade.Support (prose reference only)"},
+    {"name": "Cascade.askScoped", "kind": "def", "module": "Cascade.AskScoped", "lines": "57-65", "role": "public entry: scope report for polar/relational/supplied asks"},
+    {"name": "Cascade.Language.Listed.explain / explain_sound / excludes / excludes_iff / admitsAt / Explanation.Sound", "kind": "defs/theorems", "module": "Cascade.Language.Explain", "role": "the only executable consumer; restates minimality per clause instead of using IsSupport"},
+    {"name": "Organization.Indispensable.drop_evA (and drop_compatA, drop_compatB, drop_evB, drop_lawA, drop_lic, drop_perspA, drop_perspB)", "kind": "theorems", "module": "Organization.Indispensable", "role": "concrete single-premise-deletion results (each Field.Underdetermined after dropping one premise), stated without Support"},
+    {"name": "Inquiry.Examples.drop_remote_unsound", "kind": "theorem", "module": "Inquiry.Countermodels", "lines": "518-545", "role": "concrete deletion that changes the verdict (noAdmissible -> determined yes), stated on semanticAnswer"},
+    {"name": "Cascade.Substitution.Indispensable", "kind": "def", "module": "Cascade.Substitution", "lines": "81-84", "role": "different notion: no single entailed fact replaces deleted information (substitution grammar), not premise deletion"},
+    {"name": "Form.Joint.JInput.Essential", "kind": "def", "module": "Form.JointPotential", "role": "different notion: an instance on which the output depends (sensitivity of a reading), not premise ablation of an exclusion"},
+    {"name": "Inquiry (Closure) relevance closure", "kind": "module", "module": "Inquiry.Closure", "role": "different notion: syntactic connected component of the constraint hypergraph, not support-membership"},
+    {"name": "Cascade.Family.MonoQ", "kind": "def", "module": "Cascade.Family.Hull", "role": "upward-closed predicate on sets; Excludes base prem q X is MonoQ (Excludes.mono)"},
+    {"name": "Mathlib Minimal / minimal_iff_forall_lt / Set.minimal_iff_forall_sdiff_singleton / exists_minimal_le_of_wellFoundedLT", "kind": "Mathlib", "module": "Mathlib.Order.Minimal", "role": "replacements for IsSupport minimality, isSupport_iff_single, exists_support"}
+  ],
+  "edges": {
+    "extracted": [
+      {"id": "E1", "from": "Cascade.Language.Listed.explain_sound", "to": "Cascade.Support.shrink_sound", "kind": "proof", "call": "trace_dependencies(name='Cascade.Language.Listed.explain_sound', direction='uses')"},
+      {"id": "E2", "from": "Cascade.Language.Listed.explain_sound", "to": "Cascade.Support.shrink_minimal", "kind": "proof", "call": "same as E1"},
+      {"id": "E3", "from": "Cascade.Language.Listed.explain_sound", "to": "Cascade.Support.shrink", "kind": "proof", "call": "same as E1"},
+      {"id": "E4", "from": "Cascade.Support.shrink_isSupport", "to": "(no users)", "kind": "proof", "call": "trace_dependencies(name='Cascade.Support.shrink_isSupport', direction='used_by') -> count 0, complete"},
+      {"id": "E5", "from": "Cascade.Language.Listed.explain_sound", "to": "Cascade.Support.IsSupport / excludesB_iff / determined_of_support", "kind": "proof", "call": "same as E1: none of these appear among the 161 direct references (absence in a complete probe listing)"},
+      {"id": "E6", "from": "Cascade.Supply.withdraw_field_sup", "to": "Cascade.Answer.Field.mono", "kind": "proof", "call": "inspect_definition(name='Cascade.Supply.withdraw_field_sup')"},
+      {"id": "E7", "from": "Cascade.Supply.Frame.Matters", "to": "Cascade.Answer.Field, Frame.accepted, Frame.rejected", "kind": "body", "call": "inspect_definition(name='Cascade.Supply.Frame.Matters')"},
+      {"id": "E8", "from": "Cascade.Answer.Scope (module)", "to": "Cascade.Answer.Setting", "kind": "import", "call": "source_read(path='LEAN/Cascade/Answer/Scope.lean'): sole import; no import of Cascade.Support"},
+      {"id": "E9", "from": "Cascade.Support (module)", "to": "Cascade.Supply, Mathlib.Data.Set.Finite.Basic, Mathlib.Data.Finset.Card, Mathlib.Tactic.FinCases", "kind": "import", "call": "source_read(path='LEAN/Cascade/Support.lean')"},
+      {"id": "E10", "from": "Cascade.Support (import closure)", "to": "Mathlib.Order.Minimal", "kind": "import", "call": "lean_snippet(import Cascade.Support only): 'Unknown identifier minimal_iff_forall_lt' / 'exists_minimal_le_of_wellFoundedLT' -> Mathlib.Order.Minimal is NOT in Support's closure"},
+      {"id": "E11", "from": "Cascade.Substitution.Indispensable", "to": "Cascade.Substitution.FactDetermines", "kind": "body", "call": "inspect_definition(name='Cascade.Substitution.Indispensable')"},
+      {"id": "E12", "from": "Organization.Indispensable.drop_evA", "to": "Cascade.Answer.Field.Underdetermined", "kind": "statement", "call": "inspect_definition(name='Organization.Indispensable.drop_evA')"},
+      {"id": "E13", "from": "Cascade.Language.Listed.excludes", "to": "Cascade.Support.excludesB", "kind": "body", "call": "source_read(path='LEAN/Cascade/Language/Explain.lean')"}
+    ],
+    "interpreted": [
+      {"id": "I1", "from": "Cascade.Support.IsSupport", "to": "Mathlib Minimal", "relation": "instance-of", "evidence": "proved", "argument": "Interpretation 1", "rests_on": ["lean_snippet isSupport_iff_minimal"]},
+      {"id": "I2", "from": "Cascade.Support.isSupport_iff_single", "to": "Set.minimal_iff_forall_sdiff_singleton", "relation": "specializes", "evidence": "proved", "argument": "Interpretation 1", "rests_on": ["lean_snippet isSupport_iff_single'"]},
+      {"id": "I3", "from": "Cascade.Support.exists_support", "to": "exists_minimal_le_of_wellFoundedLT", "relation": "specializes", "evidence": "proved", "argument": "Interpretation 1", "rests_on": ["lean_snippet exists_support'"]},
+      {"id": "I4", "from": "Cascade.Supply.withdraw_field_sup", "to": "Cascade.Support.field_anti", "relation": "instance-of", "evidence": "proved", "argument": "Findings C1", "rests_on": ["E6", "lean_snippet example (withdraw via field_anti)"]},
+      {"id": "I5", "from": "Cascade.Answer.Setting.ablate", "to": "Cascade.Support.Essential", "relation": "shares-argument", "evidence": "argued", "argument": "Findings C2", "rests_on": ["E8"]},
+      {"id": "I6", "from": "Cascade.Answer.Setting.scopeOf (restsOnAdded)", "to": "Cascade.Support.recorded_iff_support", "relation": "shares-argument", "evidence": "argued", "argument": "Findings C2", "rests_on": ["E8"]},
+      {"id": "I7", "from": "Cascade.Language.Listed.explain_sound", "to": "Cascade.Support.shrink_isSupport", "relation": "shares-argument", "evidence": "argued", "argument": "Findings C3", "rests_on": ["E1", "E2", "E4", "E5"]},
+      {"id": "I8", "from": "Organization.Indispensable.drop_*", "to": "Cascade.Support.Essential", "relation": "instance-of", "evidence": "argued", "argument": "Findings C4", "rests_on": ["E12"]},
+      {"id": "I9", "from": "Cascade.Substitution.Indispensable, Form.Joint.JInput.Essential, Inquiry relevance closure, Supply.Frame.Matters", "to": "Cascade.Support", "relation": "separated-by", "evidence": "argued", "argument": "Findings C5", "rests_on": ["E7", "E11"]},
+      {"id": "I10", "from": "Cascade.Support.Essential (listed background)", "to": "essentialB (workspace)", "relation": "computation", "evidence": "proved", "argument": "Findings A2", "rests_on": ["lean_snippet essentialB_iff"]},
+      {"id": "I11", "from": "Cascade.Support.Excludes (listed)", "to": "hitting set of violation sets E_m = {p ∈ C | ¬prem p m}, m ∈ bs, q m ∈ X", "relation": "common-generalization", "evidence": "argued", "argument": "Interpretation 3", "rests_on": ["lean_snippet essential_iff_witness (proved special case)"]}
+    ]
+  },
+  "reproduce": [
+    "source_read(path='LEAN/Cascade/Support.lean'); source_read(path='LEAN/Cascade/Answer/Scope.lean'); source_read(path='LEAN/Cascade/Language/Explain.lean'); source_read(path='LEAN/Cascade/Supply.lean', 150-260)",
+    "search_theorems(query='minimal'|'essential'|'relevant'|'removing'|'dispensable'|'rests on', match='docstring')",
+    "search_theorems(query='Cascade.Supply'|'Cascade.Family'|'Cascade.Answer.Field'|'Indispensable'|'Sufficien'|'Inquiry.')",
+    "inspect_definition for: Cascade.Supply.famOf, withdraw_field_sup, Frame.Matters, report_matters_iff, Cascade.Family.restrict, Cascade.Answer.Field.determined_iff, Cascade.Substitution.Indispensable, Organization.Indispensable.drop_evA, Inquiry.Examples.drop_remote_unsound, Cascade.askScoped, Cascade.Language.Examples.Correlation.explained, Set.minimal_iff_forall_diff_singleton, exists_minimal_le_of_wellFoundedLT",
+    "trace_dependencies(Cascade.Support.shrink_isSupport, used_by); trace_dependencies(Cascade.Language.Listed.explain_sound, uses)",
+    "lean_snippet x3 in ce22-f0e506 (code reproduced in report and in 'snippets' below)"
+  ],
+  "snippets": {
+    "S1 (import Cascade.Support + Mathlib.Order.Minimal)": "isSupport_iff_minimal : IsSupport base prem q X C S ↔ S ⊆ C ∧ Minimal (Excludes base prem q X) S  [by minimal_iff_forall_lt]; isSupport_iff_single' via Set.minimal_iff_forall_sdiff_singleton (fun _ _ h hts => h.mono hts); exists_support' via exists_minimal_le_of_wellFoundedLT on Finset P + isSupport_iff_single. All: axioms propext, Classical.choice, Quot.sound.",
+    "S2 (import Cascade.Support only)": "relevant_iff_pivot (C : Finset P) : Relevant base prem q X ↑C p ↔ p ∈ C ∧ ∃ T : Finset P, T ⊆ C.erase p ∧ ¬Excludes ↑T ∧ Excludes ↑(insert p T); essentialB bs prem q X C p := decide (p ∈ C) && excludesB .. C && !excludesB .. (C.filter (· ≠ p)); essentialB_iff : essentialB .. = true ↔ Essential {m | m ∈ bs} (fun p m => prem p m = true) q {a | X a = true} {r | r ∈ C} p. Both standard axioms. #eval: Synergy-like catalogue -> essentials [0,1], shrink [0,1]; Alternatives-like -> essentials [], shrink [1].",
+    "S3 (import Cascade.Support only)": "example: withdraw_field_sup restated and proved by rw [famOf_eq_fam, famOf_eq_fam]; exact field_anti (List.erase_sublist).subset; essential_iff_witness : Essential base prem q X C p ↔ p ∈ C ∧ Excludes .. C ∧ ∃ m ∈ base, (∀ r ∈ C, r ≠ p → prem r m) ∧ q m ∈ X. Standard axioms."
+  },
+  "interpretation": [
+    "1. [proved] IsSupport is exactly Mathlib's `Minimal (Excludes base prem q X)` restricted to subsets of C; isSupport_iff_single is Set.minimal_iff_forall_sdiff_singleton applied to the upward-closure Excludes.mono; exists_support is exists_minimal_le_of_wellFoundedLT on (Finset P, ⊆). The cost: Support's import closure lacks Mathlib.Order.Minimal (computed, E10), so adopting Minimal adds one Mathlib import (closure size of that import not measured).",
+    "2. [argued] Computation vs warrant: computation = excludesB (a double List.all over bs × S) driven by shrink; warrant = excludesB_iff + shrink_sound/shrink_minimal, met in shrink_isSupport. The only consumer (explain_sound) takes the warrant from shrink_sound/shrink_minimal + its own excludes_iff, never from shrink_isSupport, so the Set-level notion IsSupport never reaches the consumer's statement (E1-E5).",
+    "3. [argued; special case proved] Over a listed background, Excludes S holds iff S hits every violation set E_m = {p ∈ C | prem p m false} for listed m with X (q m); supports are minimal transversals of this hypergraph, Essential p iff {p} is (the C-trace of) some E_m (essential_iff_witness, proved), Relevant p iff p lies in some minimal transversal. Hence essentials are computable with one pass (|C| excludes tests, or one pass over bs), while relevance in general requires search: relevant_iff_pivot (proved) reduces it to an existential over subsets of C \\ {p}. That deciding membership of a vertex in some minimal transversal is NP-hard is a recalled literature fact, NOT checked here.",
+    "4. [argued] Obligations: shrink_isSupport needs only excludesB h : excludesB bs prem q X C = true (discharged by evaluation) and DecidableEq P; finiteness is discharged by the list type. For determinations, nonemptiness (determined_of_support's hne) is the caller's obligation; explain discharges it by carrying a witness table."
+  ],
+  "findings": {
+    "CRITIQUE": [
+      "C1 [proved] Cascade.Supply.withdraw_field_sup duplicates Cascade.Support.field_anti at S = {p ∈ ps.erase p} ⊆ {p ∈ ps}; bridge: rw [famOf_eq_fam, famOf_eq_fam]; exact field_anti (List.erase_sublist).subset. Reversal would need Supply to import Support (today Support imports Supply), so the economical fix is to move fam/fam_anti/field_anti down into Supply (or Family) and let both use it; alternatively leave as is: the duplication is 3 lines. Similarly Support.field_anti reproves Answer.Field.mono via Set.image_mono (packaging only). Cascade.Supply.famOf_cons expresses fam as iterated Cascade.Family.restrict; no lemma `fam_insert : fam base prem (insert p S) = restrict (fam base prem S) (prem p)` exists in Support (searched by name list of Cascade.Support in source).",
+      "C2 [argued] Cascade.Answer.Scope is the substantial parallel: Setting.ablate/ablations (single-premise removal: needed/dispensable) is Essential's ablation on answers, and scopeOf's restsOnAdded is the 'rests on added supply' of recorded_iff_support, both on an abstract Setting with a Catalogue.keep and index sets (Nat → Bool), without importing Support (E8; its docstring cites Support in prose). Bridge to state: for a Setting whose Correct q a is Field.Determined (fam base prem {i | K i}) qq a, `ablate .. i = .dispensable ↔ Excludes base prem qq {b | b ≠ a} (C \\ {i})` given nonemptiness of the full family, i.e. needed ⇔ Essential for X = {b ≠ a} (modulo refusal and the Functional hypothesis for 'needed b' to imply not-a). First non-transferring inference: Scope compares answers of a reply procedure (askWith) that may refuse; Support compares exclusions of a family. A refusal (`notRun`) has no Support analogue, and 'needed b' asserts a different answer, which is stronger than loss of exclusion only when the Setting is Functional.",
+      "C3 [argued] Duplicated reasoning inside the executable path: Language.Listed.explain_sound re-derives minimality three times from shrink_minimal + Listed.excludes_iff (itself a restatement of excludesB_iff), while Cascade.Support.shrink_isSupport (zero users, E4) already packages exactly this. Explanation.Sound is list-level; a corollary `explain_isSupport` stating that each returned index list is an IsSupport for X = {all}, {b ≠ a}, {unwitnessed} would connect Explain to the Set-level theory (Essential.mem_support, essential_iff_forall_support, determined_of_support) which today no consumer reaches.",
+      "C4 [argued] Organization.Indispensable.drop_* and Inquiry.Examples.drop_remote_unsound are hand-instantiated single-deletion facts (Essential witnesses / ¬Essential) stated as Field.Underdetermined or semanticAnswer equalities. They could be stated as `Essential base prem Sit.land {b | b ≠ v} univ p` instances, but this is packaging: the content is the countermodel, which they already supply. No change recommended beyond an optional docstring pointer.",
+      "C5 [argued] Not parallels (separated): Cascade.Substitution.Indispensable (replacement by one entailed fact in a grammar, not deletion), Form.Joint.JInput.Essential (output sensitivity to an instance of a reading), Inquiry.Closure's relevance closure (syntactic connectivity, sound over-approximation, not support membership), Cascade.Supply.Frame.Matters (accept vs reject readings of one report, i.e. adding p vs adding ¬p, not deleting p), Cascade.Sufficiency.SuffOn (view factorization). Cascade.Family.Hull.MonoQ is the generic 'upward closed' notion Excludes satisfies; Hull gives no minimal-element theory. Cascade.Reference.*: only relevantKeys/relevantOpen (key-locality of a verdict, semanticAnswerA_congr), a syntactic relevance, not support-based. Cascade.Exact, Cascade.Approximation: not inspected in detail (name search only), see coverage.",
+      "C6 [proved] Mathlib replacement: IsSupport ↔ ⊆ C ∧ Minimal; isSupport_iff_single and exists_support are one-line corollaries of Mathlib (S1). Keeping IsSupport as a named def is reasonable (it carries C); restating its third conjunct as Minimal would let Mathlib's Minimal API (Minimal.mono, minimal_iff_forall_sdiff_singleton, finite existence) apply. Distinction that must survive: Infinite.no_support shows finiteness is essential to existence; Mathlib's lemma carries it as WellFoundedLT on Finset, which is the same obligation."
+    ],
+    "APPLY": [
+      "A1 Objective: finite list of Boolean constraints prem : P → M → Bool, finite candidate list bs, explain why answers in X are excluded, and which constraints are essential/relevant. Smallest sound entry found (search: module read of Support and Explain, docstring/name searches above): Cascade.Support.excludesB + excludesB_iff (decide Excludes) and shrink + shrink_isSupport (one support, |C| excludesB calls by shrinkC_snd), all in module Cascade.Support, without Cascade.Language. Cascade.Language.Listed.explain is larger (needs Signature/Table/Formula) and only for the general language's tables; it does choose X per verdict for you.",
+      "A2 Missing, now shown easy [proved in scratch]: essentialB with essentialB_iff (Essential over listed background), essentialsB = C.filter (essentialB ..) (|C|+1 excludesB calls). Essential also has a one-pass witness form (essential_iff_witness).",
+      "A3 Missing, not easy: executable relevance. relevant_iff_pivot (proved) gives a correct exhaustive test over subsets of C.erase p (2^(|C|-1) excludesB calls); no polynomial procedure is expected in general (argued via the minimal-transversal reading; hardness not checked). Enumeration of all supports (all minimal transversals) is likewise absent; any enumerator needs a completeness theorem `∀ S, IsSupport .. S → S ∈ enum` in addition to soundness.",
+      "A4 Missing: a counted twin for excludesB (cost argued from the body: at most |bs|·|S| prem evaluations, short-circuiting); shrinkC counts tests, not prem evaluations, so total cost of shrink with excludesB is argued ≤ |C|·|bs|·|C|. Unmeasured performance.",
+      "A5 Bridge from Set-valued premises: excludesB_iff already gives Excludes {m | m ∈ bs} (fun p m => prem p m = true) q {a | X a = true} {p | p ∈ S}. For Set/Prop premises the application must supply decidability (prem p m = decide ...) and a listing of base; the remaining obligation is `{m | m ∈ bs} = base` (caller's, by hand). No general Set→listed transfer lemma exists; one would be `Excludes base prem q X S ↔ excludesB bs (fun p m => decide (prem p m)) q (fun a => decide (a ∈ X)) S` under `∀ m, m ∈ base ↔ m ∈ bs`.",
+      "A6 Alternative reading: if 'which constraints are relevant' means 'appear in the explanation returned', shrink's output (one support) suffices; but a constraint outside it may still be relevant (Alternatives.alternatives), and inessential constraints may be jointly needed. An application must not report the shrink output as 'the relevant constraints'."
+    ]
+  },
+  "coverage": [
+    "Cascade.Exact, Cascade.Approximation, Form.* (beyond JointPotential), Inquiry.Resolution/Revision/Evidence: name searches only; no module read. A parallel there would be missed by docstring searches that did not use its vocabulary.",
+    "Docstring/statement searches match word prefixes; no hit is not absence.",
+    "Mathlib: only the four lemmas named were inspected; no hypergraph-transversal API searched beyond name fragments.",
+    "Workspace snippets are scratch elaborations (proved under build 1.0.1+lean4.36.0), not persisted Lean files.",
+    "NP-hardness of relevance: literature recall, not checked."
+  ],
+  "directions": {
+    "formalizer": [
+      "theorem Cascade.Support.isSupport_iff_minimal : IsSupport base prem q X C S ↔ S ⊆ C ∧ Minimal (Excludes base prem q X) S (needs import Mathlib.Order.Minimal) — done when it elaborates; then derive isSupport_iff_single and exists_support from Mathlib as in S1.",
+      "def Cascade.Support.essentialB + theorem essentialB_iff (statement in S2) — done as in S2.",
+      "theorem Cascade.Support.relevant_iff_pivot (statement in S2) and an executable relevantB over C.erase p sublists with relevantB_iff.",
+      "theorem Cascade.Language.Listed.explain_isSupport: for each constructor of L.explain q, the index list is IsSupport (with X the corresponding answer set) of {i | i < L.constraints.length}, proved from shrink_isSupport; would let explain_sound's minimality clauses be corollaries.",
+      "Bridge for Answer.Scope (C2): for a Setting built from fam, ablate .. i = dispensable ↔ ¬Essential .. {b | b ≠ a} .. i, under nonemptiness and no refusal."
+    ],
+    "archivist": [
+      "Relate (instance-of) Cascade.Supply.withdraw_field_sup to Cascade.Support.field_anti: Lean evidence S3. Do not merge: Supply's version is about List.erase on a premise record, which keeps the provenance distinction Supply exists for.",
+      "Relate (shares-argument) Cascade.Answer.Scope ablations/restsOnAdded to Support.Essential/recorded_iff_support, keeping the distinction: Scope compares answers of a possibly-refusing procedure; Support compares exclusions of a family."
+    ],
+    "critic": [
+      "Claim: over a listed background every Cascade.Support.Essential premise is detected by one listed situation violating only it (essential_iff_witness), and Relevant has no single-pass characterization of the same kind."
+    ],
+    "teacher": [
+      "Start with the hitting-set picture (Interpretation 3): each bad listed state m names the constraints it violates; Excludes S = S hits all of them; supports = minimal hitting sets; essential = some bad state violates only p. Draw computation (excludesB, shrink) and warrant (excludesB_iff, shrink_sound/minimal, shrink_isSupport) as two spines meeting at shrink_isSupport; mark E4 (no users) so the drawing does not suggest Explain goes through it. Examples: Support.Alternatives (two singletons, no essentials) and Support.Synergy (one support of size two, both essential)."
+    ]
+  }
+}
