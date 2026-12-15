@@ -1,0 +1,6 @@
+{
+ "schema": "CASCADELAB-TOY-DETERMINE-1",
+ "title": "Three pairs at x = 0 with only two values of y: no family exists (certified by exhaustive search); with --budget 5 the search stops instead",
+ "sorts": [[0, 1], [0, 1]],
+ "find": {"check": {"counts_by": 0}, "value": [[0, 3]]}
+}

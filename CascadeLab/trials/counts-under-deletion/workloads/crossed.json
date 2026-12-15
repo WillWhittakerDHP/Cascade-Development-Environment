@@ -1,0 +1,2 @@
+{"schema": "CASCADELAB-TRIAL-WORKLOAD-1", "note": "the crossed family {(0,1),(1,0)}: the same counts by x as the diagonal; delete (0,0), which is absent",
+ "initial": {"situation": "../../../examples/sql/crossed.json", "relation": "G"}, "ops": [["delete", 0, 0]]}

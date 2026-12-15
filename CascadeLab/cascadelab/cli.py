@@ -635,6 +635,86 @@ def cmd_trace(a):
     return 0 if res["valid"] else 1
 
 
+def cmd_toy(a):
+    """The Toy Box (CE-24): `toy` alone shows the entrance.  Exit 0 ok, 4 invalid input or refused material."""
+    from . import toybox as T
+    try:
+        if not a.action:
+            _p(T.ENTRANCE); return 0
+        if a.action == "determine":
+            if not a.args:
+                _p({"error": "toy determine SPEC.json"}); return 4
+            r = T.determine(a.args[0], a.budget)
+        elif a.action == "witness":
+            if not a.args or not a.compare:
+                _p({"error": "toy witness RESULT.json --compare NAME"}); return 4
+            r = T.witness(a.args[0], a.compare)
+        elif a.action == "keep":
+            if not a.args or not a.name:
+                _p({"error": "toy keep FILE... --name N [--claim TEXT] [--interpretation TEXT --by WHO]"}); return 4
+            r = T.keep(a.args, a.name, a.claim, a.interpretation, a.by, a.cmd_line, a.dir)
+        elif a.action == "reinterpret":
+            if not a.args or not a.text or not a.by:
+                _p({"error": "toy reinterpret DIR --by WHO --text TEXT"}); return 4
+            r = T.reinterpret(a.args[0], a.by, a.text, a.claim)
+        else:
+            r = T.show(a.args[0])
+    except (T.ToyError, KeyError) as e:
+        _p({"error": "refused" if "protected" in str(e) else "invalid", "why": str(e)}); return 4
+    except (OSError, ValueError) as e:
+        _p({"error": "execution failed", "why": f"{type(e).__name__}: {e}"}); return 2
+    if a.out:
+        Path(a.out).write_text(json.dumps(r, indent=1) + "\n")
+        r = {"result": a.out, **{k: r[k] for k in ("targets", "find") if k in r}}
+    _p(r)
+    return 0
+
+
+def cmd_trial(a):
+    """Implementation trials (CE-24).  Exit 0 ok (run: every judged checkpoint passed or was not applicable), 1 a run
+    failed or a replay differs, 2 execution failed, 4 invalid trial or arguments."""
+    from . import trial as T
+    try:
+        act, args = a.action, a.args
+        need = {"show": 1, "status": 1, "run": 1, "replay": 1, "branch": 2, "retire": 2, "witness": 1, "regress": 2,
+                "grounds": 1, "find": 1, "new": 1}
+        if act != "list" and len(args) < need[act]:
+            _p({"error": f"trial {act} needs {need[act]} argument(s)"}); return 4
+        if act == "list":
+            _p({"trials": T.listing(), "roots": [T._rel(r) for r in T.roots()],
+                "next": "cascadelab trial show CAPABILITY"}); return 0
+        if act == "show":
+            _p(T.show(args[0])); return 0
+        if act == "status":
+            _p(T.status(args[0])); return 0
+        if act == "run":
+            lim = json.loads(a.limits) if a.limits else None
+            r = T.run(args[0], a.alt, a.workload, a.timeout, lim, not a.no_save)
+            _p(r)
+            return 1 if any(x["verdict"] in ("fail", "error") for x in r["runs"]) else 0
+        if act == "replay":
+            r, code = T.replay(args[0]); _p(r); return code
+        if act == "branch":
+            _p(T.branch(args[0], args[1], a.as_name, a.note, a.demand)); return 0
+        if act == "retire":
+            _p(T.retire(args[0], args[1], a.reason, a.by)); return 0
+        if act == "witness":
+            _p(T.witness(args[0], not a.no_minimize, a.out)); return 0
+        if act == "regress":
+            _p(T.regress(args[0], args[1], a.as_name)); return 0
+        if act == "grounds":
+            r = T.grounds(args[0], a.check, a.accept, a.by); _p(r)
+            return 1 if any(g["state"] != "current" for g in r["grounds"]) else 0
+        if act == "find":
+            _p(T.search(args[0])); return 0
+        if act == "new":
+            _p(T.new(args[0], a.dir)); return 0
+    except (T.TrialError, KeyError) as e:
+        _p({"error": "invalid", "why": str(e)}); return 4
+    except (OSError, ValueError) as e:
+        _p({"error": "execution failed", "why": f"{type(e).__name__}: {e}"}); return 2
+
+
 def cmd_capabilities(a):
     from .registry import render
     print(render())
@@ -742,6 +822,25 @@ def main(argv=None):
     s.add_argument("--max-len", type=int); s.add_argument("--sample", type=int); s.add_argument("--seed", type=int, default=0)
     s.add_argument("--allow-uncontrolled", action="store_true"); s.add_argument("--ceiling", type=int)
     s.set_defaults(f=cmd_sql)
+    s = sp.add_parser("toy", help="the Toy Box: determine (what evidence determines; witnesses by your check) · "
+                                  "witness (first disagreement of a saved SQL run) · keep/reinterpret/show (retain a run "
+                                  "and its readings); `toy` alone shows the entrance")
+    s.add_argument("action", nargs="?", choices=["determine", "witness", "keep", "reinterpret", "show"])
+    s.add_argument("args", nargs="*"); s.add_argument("--budget", type=int); s.add_argument("--compare")
+    s.add_argument("--name"); s.add_argument("--claim"); s.add_argument("--interpretation"); s.add_argument("--by")
+    s.add_argument("--text"); s.add_argument("--cmd", dest="cmd_line"); s.add_argument("--dir"); s.add_argument("--out")
+    s.set_defaults(f=cmd_toy)
+    s = sp.add_parser("trial", help="implementation trials: list · show CAP · status CAP · run CAP [--alt A@V] "
+                                    "[--workload W] · replay RUN · branch CAP A@V · retire CAP A[@V] --reason · "
+                                    "witness RUN · regress CAP WITNESS · grounds CAP [--check] · find TERM · new NAME")
+    s.add_argument("action", choices=["list", "show", "status", "run", "replay", "branch", "retire", "witness",
+                                      "regress", "grounds", "find", "new"])
+    s.add_argument("args", nargs="*"); s.add_argument("--alt"); s.add_argument("--workload")
+    s.add_argument("--timeout", type=int, default=60); s.add_argument("--limits", help="JSON merged into the workload's limits")
+    s.add_argument("--no-save", action="store_true"); s.add_argument("--as", dest="as_name"); s.add_argument("--note")
+    s.add_argument("--demand"); s.add_argument("--reason"); s.add_argument("--by"); s.add_argument("--no-minimize", action="store_true")
+    s.add_argument("--out"); s.add_argument("--check", action="store_true"); s.add_argument("--accept"); s.add_argument("--dir")
+    s.set_defaults(f=cmd_trial)
     s = sp.add_parser("history", help="update systems: word enumeration vs pair exploration vs descent")
     s.add_argument("--system"); s.add_argument("--seed", type=int, default=0); s.add_argument("--states", type=int, default=4)
     s.add_argument("--labels", type=int, default=2); s.add_argument("--keys", type=int, default=2); s.add_argument("--p-disabled", type=float, default=0.2)

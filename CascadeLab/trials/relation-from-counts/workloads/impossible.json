@@ -1,0 +1,2 @@
+{"schema": "CASCADELAB-TRIAL-WORKLOAD-1", "note": "three pairs at x = 0 with two values of y: no family exists",
+ "initial": {"xs": [0, 1], "ys": [0, 1], "by_x": [[0, 3]], "by_y": [[0, 2], [1, 1]]}, "ops": []}

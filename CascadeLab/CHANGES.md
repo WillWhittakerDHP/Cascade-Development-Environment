@@ -1,5 +1,33 @@
 # CascadeLab changes
 
+## 1.18.0 — The Toy Box and implementation trials (2026-12-15; CE-24, engineering issue #418)
+
+Two tracks told apart by purpose (guide: `docs/TOYBOX_AND_TRIALS.md`; entrance in START_HERE §2):
+
+- **`cascadelab toy`** (`cascadelab/toybox.py`). `toy determine` enumerates the situations over a small declared set
+  of rows that are consistent with some evidence, and reports per target a determination or exact alternatives
+  (each with a witness situation); with `find`, a witness accepted by a caller-supplied check, a certified
+  obstruction, or `stopped` when a budget runs out. `toy witness` isolates the first disagreement of a saved
+  `sql run` comparison with the raw rows on both sides. `toy keep` retains a run that supports a claim (inputs and
+  the inputs a saved result names, verbatim, under a behaviour digest; refuses protected case-bank material);
+  interpretations are kept apart and `toy reinterpret` adds another reader's.
+- **`cascadelab trial`** (`cascadelab/trial.py`, `trial_driver.py`). A trial directory (`trials/<capability>/` or a
+  workspace's `Research/Trials/<capability>/`) names demands (lawful inputs, reads, operations, continuations,
+  success by equality, a caller check or kind; optional preconditions), an independent reference, versioned
+  alternatives (Python or SQL), workloads (Lab fixtures by reference), regressions and grounds. Each run is recorded
+  with the digests of everything it depended on; `trial status` reports a verdict only while they match, so a changed
+  demand can never inherit a pass. `branch`, `retire`, `replay`, `witness` (minimal failing input and the disputed
+  promise), `regress`, `grounds` (Lean evidence specific to an alternative, checked and recorded against the build;
+  a change lists the affected versions for review), `find`, `new`.
+- **`cascadelab/outcomes.py`**: the outcome kinds (determination, witness, alternatives, exclusion, bound,
+  certified obstruction, stopped, error) and the judgement shared by both tracks. A stopped search is inconclusive,
+  never an obstruction.
+- Worked trials: `trials/counts-under-deletion` (SQL and function realizations; a counts-only shortcut that fails on
+  the crossed family, its minimal witness as a regression, its narrowing with a Lean ground) and
+  `trials/relation-from-counts` (distinct acceptable witnesses; a certified obstruction; an interrupted search).
+- Trial `runs/` and `witnesses/` are evidence, outside MANIFEST.sha256 (like receipts).
+- No existing instrument, format or exit code changed.
+
 ## Unreleased — structural trees from DeclTrace, opt-in (2026-12-15; Owner, structural indexing of Cascade)
 
 - `DeclTrace.body.lean` writes two more fields per declaration **only when `CASCADELAB_STREE=1`** (set by the

@@ -1,0 +1,60 @@
+{
+ "schema": "CASCADELAB-TRIAL-WITNESS-1",
+ "capability": "counts-under-deletion",
+ "alternative": "counts-only@1",
+ "from_run": "CascadeLab/trials/counts-under-deletion/runs/20261215T202247541001Z__counts-only@1__crossed.json",
+ "demand": "counts-after-deletions",
+ "disputed_promise": {
+  "statement": "After loading a finite family G of pairs (x, y) and applying any sequence of deletion requests, answer the current counts by x: for each x with at least one pair, the number of pairs in G with that x.",
+  "lawful_inputs": "any finite set of integer pairs; any sequence of deletion requests (x, y), whether or not the pair is present",
+  "reads": "the initial family once, at load; afterwards only each deletion request (x, y), with no indication whether the pair existed; no reread of the source",
+  "continuations": "after every request, counts answers for the family as it now is, and stays answerable after any further lawful requests",
+  "success": {
+   "by": "equal"
+  }
+ },
+ "workload": {
+  "schema": "CASCADELAB-TRIAL-WORKLOAD-1",
+  "initial": [
+   [
+    0,
+    1
+   ]
+  ],
+  "ops": [
+   [
+    "delete",
+    0,
+    0
+   ]
+  ],
+  "limits": {},
+  "note": "minimal witness against counts-only@1"
+ },
+ "divergence": {
+  "checkpoint": "op1",
+  "index": 1,
+  "ops_prefix": [
+   [
+    "delete",
+    0,
+    0
+   ]
+  ],
+  "reference": {
+   "kind": "determination",
+   "value": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  "got": {
+   "kind": "determination",
+   "value": []
+  },
+  "why": "differs from the reference"
+ },
+ "minimized": true
+}

@@ -1,0 +1,78 @@
+{
+ "schema": "CASCADELAB-TRIAL-RUN-1",
+ "capability": "relation-from-counts",
+ "alternative": "search-forward",
+ "version": "1",
+ "demand": "family-with-counts",
+ "workload": "workloads/interrupted.json",
+ "fixture": null,
+ "keys": {
+  "demand": "21bdfddb797ba75184994d869498df01011b7d5645da3255d8cbbac9d1785b32",
+  "alternative": "452cb9dd24e8b26eddcde7b57c172333bf70ecb2b0916a7d898cf5ff531adad1",
+  "reference": "a27658bd66b2565fb7c70cc7cfc6ba4f627ff36e25685093ce349b5affbcfa87",
+  "workload": "8f230aec6fb9cba2812ad9bbafa577cd990633d3c946f1716e0017a1e9ac0f56",
+  "driver": "1897b3f1487f0aac88af0576d00fa37a0b485bcd5a652475caf479b34873603e",
+  "check": "567eb0b54a403bac3a25c492a5793101441389115d19b923b875320f82a218d9"
+ },
+ "files": {
+  "alternative": "alternatives/search-forward/v1.py",
+  "reference": "reference.py"
+ },
+ "environment": {
+  "lab": "CascadeLab-1.18.0",
+  "python": "3.13.18",
+  "sqlite": "3.53.1"
+ },
+ "access": {
+  "passed_to_alternative": "initial and limits once (make), then each operation alone (apply), then the query name (observe); never the reference, the demand, the workload file or the source after loading",
+  "enforced": [
+   "what the runner passes (separate process, request on stdin)",
+   "wall-clock timeout per run (reported as a stopped outcome, never as an obstruction)",
+   "SQL alternatives: the Lab's SQLite authorizer (no ATTACH, PRAGMA, transaction control)"
+  ],
+  "assumed": [
+   "the alternative does not read files or the network on its own (not confined beyond the research server's job sandbox)",
+   "search budgets in `limits` are honoured by the alternative itself"
+  ]
+ },
+ "limits": {
+  "budget": 5
+ },
+ "timeout_s": 60,
+ "started": "2026-12-15T20:22:48Z",
+ "applicable": true,
+ "verdict": "inconclusive",
+ "checkpoints": [
+  {
+   "at": "initial",
+   "op": null,
+   "reference": {
+    "kind": "obstruction",
+    "certificate": {
+     "exhaustive": true,
+     "searched": 16,
+     "domain": 16,
+     "method": "every subset of xs x ys"
+    }
+   },
+   "got": {
+    "kind": "stopped",
+    "reason": "budget",
+    "searched": 5,
+    "domain": 16
+   },
+   "verdict": "inconclusive",
+   "why": "the method stopped (budget) before deciding; this is not an obstruction and not a failure"
+  }
+ ],
+ "first_divergence": null,
+ "error": null,
+ "traceback": null,
+ "costs": {
+  "observed": true,
+  "wall_s": 0.0255,
+  "children_max_rss_kb": 23928,
+  "state_sizes": null,
+  "note": "observed on this machine for this workload; not a bound"
+ }
+}
