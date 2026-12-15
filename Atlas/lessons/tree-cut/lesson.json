@@ -1,0 +1,10 @@
+{
+  "id": "tree-cut",
+  "cards": ["wc6w95nz", "2026-12-08-tree-family-cut-fibre-product-amalgamation-separator"],
+  "question": "What must the outside tell us about the inside at a tree cut?",
+  "current": "2",
+  "revisions": [
+    {"id": "1", "file": "original.js", "factory": "treeCut"},
+    {"id": "2", "file": "prediction.js", "factory": "treeCutPrediction"}
+  ]
+}

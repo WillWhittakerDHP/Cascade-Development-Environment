@@ -43,7 +43,7 @@ Select a card on the map or from search. The four reading modes share the card s
 
 Add `&reader=lean`, `&reader=book` or `&reader=slides` to a card hash. Add `&expand=1` to open it wide. [Try the first slide sequence](https://cascadelab.dev/atlas/#card=wc6w95nz&reader=slides&expand=1). A fixed memory URL fixes the research data. Authored teaching examples identify their own source release and can change with the page.
 
-The gateway serves one HTML file. The page's `teaching` map associates a card ID with a function producing the available guide, entry and slides. See `treeCut` for an example. Keep the research data on the service. Only trusted page code supplies HTML. Always escape card and citation text. A missing teaching item leaves its tab visible with a plain explanation.
+The gateway serves one HTML file. Edit the versioned sources in `Atlas/lessons/`, then run `python3 Atlas/build_lessons.py` to assemble the reader for preview. The tree-cut manifest names each revision and its source file. Link with `#lesson=tree-cut&reader=slides&expand=1` for the current lesson, or add `&revision=1` to revisit the original. Only trusted project code supplies teaching HTML. A missing teaching item leaves its tab visible.
 
 ## Moving between editions
 
@@ -55,7 +55,9 @@ Neighbourhood membership and layout come from the service. The page ranks terms 
 
 ## Lean relationships
 
-The **Cards / Lean** switch changes the map. Each card also has a separate Lean reading tab with citations and any prepared guide. **Trace these names in Lean** opens the dependency map. Exact, unique names resolve against the indexed build. With several matches the map starts on a worked subject if possible, then prefers a theorem. Other matches and unresolved names stay in the sidebar. Without a selected card the map starts on [Join trees](https://cascadelab.dev/atlas/#layer=lean&focus=d1343).
+The **Cards / Lean** switch follows the current map, neighbourhood or card. The scope buttons let readers change scale explicitly. Every listed declaration that resolves uniquely in the indexed release starts a trace, and the diagram merges shared dependencies. Select a module to inspect its witnesses, or a starting declaration to follow one proof. Empty and unresolved scopes show their coverage. The three worked examples remain available under **Subjects**.
+
+The reader loads one immutable citation index at `/atlas/data/<full memory commit>/citations.json` when Lean is first opened. Card, neighbourhood and whole-Atlas traces share the same request. The index includes every named citation on each card in that saved edition. The 60-entry limit applies only to the individual card reader. Coverage identifies cards with no citations, names absent from the release (including those cited from experimental work), and ambiguous names. An unavailable index offers a retry. A name match identifies a declaration in the indexed release; the recorded experimental proof can belong to a different build.
 
 Use **Subjects** for the three worked examples, the namespace browser and the comparison of Amalg with join. Search includes module names, declaration names and the worked subjects’ keywords. The three examples use the original mock-up’s coordinates when all displayed links match its geometry. The page computes the links, counts and declaration witnesses from the index. Other graphs use dependency levels. In graphs of over 36 modules the drawing shows up to 12 direct neighbours. The complete direct list and full traversal counts remain available.
 

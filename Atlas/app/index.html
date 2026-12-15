@@ -392,17 +392,18 @@ const S = { layer:"cards", cites:null, citeFail:false, E: null, cards: [], byId:
 
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  return { card: h.get("card"), reader: currentTab(h.get("reader")), expand: h.get("expand") === "1", hood: h.get("hood"),
+  return { card: h.get("card") || lessonList.find(x=>x.id===h.get("lesson"))?.cards[0], reader: currentTab(h.get("reader")), expand: h.get("expand") === "1", hood: h.get("hood"),
            view: { neighbourhood: "hood", overview: "over" }[h.get("view")] || "map",
            relates: h.get("relates") !== "0", all: h.get("all") === "1", colour: h.get("colour") === "kind" ? "kind" : "hood",
            compare:fixed(h.get("compare"))?h.get("compare"):null,
-           layer:h.get("layer")==="lean"?"lean":"cards", focus:h.get("focus"), subjects:h.get("subjects"), mode:h.get("edge"), up:h.get("dir")==="up" };
+           layer:h.get("layer")==="lean"?"lean":"cards", scope:h.get("scope"), focus:h.get("focus"), subjects:h.get("subjects"), mode:h.get("edge"), up:h.get("dir")==="up" };
 }
 function hashString() {
   const h = new URLSearchParams();
   if (S.sel >= 0) {
     h.set("card", S.cards[S.sel].id);
     if (S.reader !== "cards") h.set("reader", S.reader);
+    if(S.reader==="slides"&&S.lesson?.address){h.set("lesson",S.lesson.address);if(S.lesson.pinned)h.set("revision",S.lesson.revision);}
     if (readerDialog.open) h.set("expand", "1");
   }
   if (S.view === "hood") h.set("view", "neighbourhood");
@@ -414,7 +415,7 @@ function hashString() {
   if (S.compare) h.set("compare", S.compare);
   if(S.layer==="lean"){
     h.set("layer","lean");
-    if(L.focus)h.set("focus",L.focus);else if(L.fresh===false&&!L.waitCard)h.set("subjects","all");
+    if(L.focus==="scope")h.set("scope",scopeKind());else if(L.focus)h.set("focus",L.focus);else if(L.fresh===false&&!L.waitCard)h.set("subjects","all");
     if(L.mode!=="both")h.set("edge",L.mode);
     if(L.up)h.set("dir","up");
   }
@@ -674,10 +675,11 @@ function tip(i, x, y) {
 
 // ------------------------------------------------------------------ selection, views, toggles
 function select(i, o = {}) {
-  S.sel = i; S.reader = currentTab(o.reader);L.focus="";L.group="";L.stack=[];L.fresh=true;L.waitCard=false;L.picked=null;S.cites=null;S.citeFail=false;
+  S.sel = i; S.reader = currentTab(o.reader);S.leanIntent=i>=0?"card":null;L.scale=null;L.focus="";L.group="";L.stack=[];L.fresh=true;L.waitCard=false;L.picked=null;S.cites=null;S.citeFail=false;
   if (i >= 0 && S.view === "hood" && S.cards[i].n !== S.hood) { S.hood = S.cards[i].n; animateTo(hoodCam(S.hood)); }
   else if (i >= 0 && S.view === "over") { setView("map"); }
-  writeHash(); renderCard();renderHoods(); draw();
+  renderCard();writeHash();renderHoods(); draw();
+  if(i>=0)S.leanIntent="card";
   if (i >= 0 && !o.keepCam && S.view === "map") ensureVisible(i);
 }
 function markView() { for (const [b, v] of [["v-over", "over"], ["v-map", "map"], ["v-hood", "hood"]]) $(b).classList.toggle("on", S.view === v); }
@@ -688,8 +690,10 @@ function setView(v, n) {
     const want = n ?? (S.sel >= 0 ? S.cards[S.sel].n : S.hood);
     if (want == null || want < 0) { toast("Select a card or a neighbourhood first."); return; }
     if (S.view === "map") S.mapCam = { ...S.cam };
-    S.hood = want; S.view = "hood"; markView(); writeHash(); renderHoods(); animateTo(hoodCam(want)); return;
+    if(S.sel>=0&&S.cards[S.sel].n!==want)select(-1);
+    S.leanIntent="hood";S.hood = want; S.view = "hood"; markView(); writeHash(); renderHoods(); animateTo(hoodCam(want)); return;
   }
+  S.leanIntent=v==="over"?"atlas":S.sel>=0?"card":"atlas";
   if (v === S.view) return;
   if (S.view === "map") S.mapCam = { ...S.cam };
   S.view = v; markView(); writeHash(); renderHoods();
@@ -702,7 +706,7 @@ $("relates").onchange = e => { S.relates = e.target.checked; legend();writeHash(
 $("alledges").onchange = e => { S.all = e.target.checked; writeHash(); draw(); };
 $("colour").onchange = e => { S.colour = e.target.value; writeHash(); legend(); renderHoods(); draw(); };
 window.addEventListener("hashchange", () => { const h = readHash(); const i = h.card ? S.byId.get(h.card) ?? -1 : -1; if (!S.E) return;
-  if (i !== S.sel) select(i, {reader:h.reader});
+  if (i !== S.sel || (i>=0 && h.reader==="slides" && (new URLSearchParams(location.hash.slice(1)).get("revision") || "") !== (S.lesson?.pinned ? S.lesson.revision : ""))) select(i, {reader:h.reader});
   else if (i >= 0 && S.reader !== h.reader) switchReading(h.reader);
   if(i>=0&&h.expand!==readerDialog.open)setExpanded(h.expand);
   restoreLayer(h); });
@@ -809,7 +813,7 @@ function renderCard() {
   const c = S.cards[S.sel], h = S.E.neighbourhoods[c.n];
   const outs = S.outA[S.sel].filter(k => arcShown(S.E.arcs[k])), ins = S.inA[S.sel].filter(k => arcShown(S.E.arcs[k]));
   const hidden = S.outA[S.sel].length + S.inA[S.sel].length - outs.length - ins.length;
-  const lesson = S.lesson = teaching.get(c.id)?.() || null;
+  const lesson = S.lesson = openLesson(c);
   const tabs = readerTabs.map((t,i) => '<button data-tab="' + t + '" id="tab-' + t +
     '" aria-controls="panel-' + t + '">' + ["Cards","Lean","Book","Slides"][i] + '</button>').join("");
   box.innerHTML = `<nav id="readbar" aria-label="Card reader">${tabs}
@@ -897,8 +901,7 @@ function renderCard() {
   read();
 }
 
-// Authored teaching example. These are links to adopted sources, not a copy of the research record.
-const teaching = new Map([["wc6w95nz", treeCut]]);
+// BEGIN BUILT LESSONS
 function treeCut() {
   const data = {
   "def": {
@@ -973,6 +976,54 @@ function slides(){
     }
   };
 }
+
+function treeCutPrediction(){
+  const original=treeCut();
+  let step=0,answer=-1;
+  const options=[
+    ["Green only","A white right lamp does tell you which row you are in. In row A, could the left lamp also be off?"],
+    ["Off or green","Yes. White selects row A, and both left-lamp states in that row occur."],
+    ["Off, green or amber","Amber requires setting B. Look at the right lamp in row B and compare it with your white reading."]
+  ];
+  return {
+    ...original,
+    change(key,i){
+      if(key==="prediction"){answer=i;return;}
+      if(key==="restart"){step=0;answer=-1;}
+      const previous=step;
+      if(key==="step")step=i;
+      original.change(key,i);
+      if(key==="step" && previous===0 && i===1)original.change("lamp",1);
+    },
+    slides(){
+      if(step!==0)return original.slides();
+      const clues='<table><thead><tr><th>Switch</th><th>Left lamp</th><th>Right lamp</th></tr></thead><tbody><tr><td>A</td><td>Off or green</td><td>White</td></tr><tr><td>B</td><td>Amber</td><td>Blue</td></tr></tbody></table>';
+      const choices=options.map(([label],i)=>'<button data-key="prediction" data-index="'+i+'" aria-pressed="'+(answer===i)+'">'+label+'</button>').join('');
+      const result=answer<0?'':'<p role="status">'+options[answer][1]+'</p><div class="row"><button data-key="step" data-index="1" class="go">Try another reading →</button></div>';
+      return '<div class="panel stack slide"><div class="kicker">Slide 01 / 03 · Two lamps</div><h2>The right lamp is white. What can the left lamp be?</h2><p>One switch governs both lamps. Every combination in a row can occur. Choose all the possibilities that survive the reading.</p>'+clues+'<div class="row">'+choices+'</div>'+result+'</div>';
+    }
+  };
+}
+
+const lessonList=[{"id": "tree-cut", "cards": ["wc6w95nz", "2026-12-08-tree-family-cut-fibre-product-amalgamation-separator"], "current": "2","factories":{"1":treeCut,"2":treeCutPrediction}}];
+
+function openLesson(card){
+  const item=lessonList.find(x=>x.cards.includes(card.id));
+  if(!item)return null;
+  const hash=new URLSearchParams(location.hash.slice(1));
+  const requested=hash.get("lesson")===item.id?hash.get("revision"):null;
+  const revision=requested || item.current, factory=Object.hasOwn(item.factories,revision)?item.factories[revision]:null;
+  if(!factory)return {title:"Unknown lesson revision",slides:()=>'<p>This revision is unavailable.</p>'};
+  const entry=factory(), slides=entry.slides;
+  return {...entry,address:item.id,revision,pinned:!!requested,slides(){
+    const links=Object.keys(item.factories).map(v=>{
+      const h=new URLSearchParams({card:card.id,reader:"slides",expand:"1",lesson:item.id,revision:v});
+      return '<a href="#'+esc(h.toString())+'">Revision '+esc(v)+'</a>';
+    }).join(' · ');
+    return slides()+'<p class="sub">Lesson revision '+esc(revision)+' · '+links+'</p>';
+  }};
+}
+// END BUILT LESSONS
 
 // A small Markdown reader: escapes everything first, so a card's own text (even <em>…</em>) shows as written.
 function md(src) {
@@ -1233,7 +1284,7 @@ async function goEdition(id,latest=false,pop=false) {
       if(S.view==="map"&&S.sel>=0&&cam.k>1.5*S.cam.k)S.cam={...cam,cx:S.cards[S.sel].x,cy:S.cards[S.sel].y};
       S.cites=null;S.citeFail=false;
       renderCard();renderHoods();markView();legend();writeHash();
-      if(hash)restoreLayer(hash);else if(S.layer==="lean")showLean();
+      if(hash)restoreLayer(hash);else if(S.layer==="lean"){++scopeRun;scopeData=null;activeScope=null;L.scale=null;S.leanIntent=null;showLean();}
       transition(old,cam,view);
     }
     revLine();
@@ -1336,6 +1387,7 @@ function focusForCard(){
 }
 function citationsArrived(){
  if(S.layer!=="lean"||!L.data)return;
+ if(L.focus==="scope")return;
  if(L.waitCard){focusForCard();showLean();writeHash();}
  else if(!L.focus&&!L.group)showLean();else renderLeanSide();
 }
@@ -1346,7 +1398,7 @@ function renderLeanSide(){
  const card=S.cards[S.sel], matched=matchingCites(),{modules:m,declarations:a}=L.data, T=L.graph;
  let body="";
  if(T){
-   const i=L.picked, root=i===T.root, adj=T.next[i], count=reach(T.next,i).size, note=notes[i];
+   const i=L.picked, root=i===T.root||T.roots?.has(i), adj=T.next[i], count=reach(T.next,i).size, note=notes[i];
    body='<div class="eyebrow">'+(root?'Starting module':L.up?'Dependent module':'Supporting module')+'</div><h2>'+esc(m[i][0])+'</h2>'+
     (note?'<p class="sub">'+esc(note[0])+'</p>':'')+leanSource(i)+
     '<div class="sblock"><div class="eyebrow">Modules '+(L.up?'above':'below')+' this one</div>'+stat('Direct',adj.size)+stat('Indirect only',count-adj.size)+stat('Distinct total',count)+'</div>';
@@ -1367,7 +1419,7 @@ function renderLeanSide(){
    if(root&&T.di>=0)body+='<div class="sblock"><div class="eyebrow">Starting '+esc(a[T.di][2])+'</div><code>'+esc(a[T.di][0])+'</code></div>';
    if(!root||T.di>=0)body+='<button class="jump" data-lean="m'+i+'">Start from this whole module →</button>';
  }
- if(card){
+ if(card && (L.focus!=="scope" || scopeKind()==="card")){
    body+='<div class="sblock"><div class="eyebrow">Selected card · '+esc(card.id)+'</div><p class="sub">'+esc(card.t)+'</p>';
    if(S.cites===null)body+='<p class="sub">'+(S.citeFail?'Card citations unavailable.':'Looking up citations…')+'</p>';
    else if(!S.cites.length)body+='<p class="sub">No Lean names listed for this card. Search the build above.</p>';
@@ -1377,8 +1429,8 @@ function renderLeanSide(){
    body+='</div>';
  }
  body+='<div class="sblock"><div class="eyebrow">Compiled library · Cascade 1.0.1</div><p class="sub">Lean 4.36.0 · '+m.length+' modules · '+a.length.toLocaleString('en-US')+' declaration entries. Core, Mathlib and experimental work are outside this graph.</p>';
- if(!card)body+='<p class="sub">Select a research card before switching to Lean to start from a citation. You can also search for a module or declaration.</p>';
- body+='<details><summary>How to read the graph</summary><p class="sub">Arrows point down to dependencies. The core counts direct neighbours and the outer area counts all distinct modules reached in the chosen direction. Sizes have a minimum and a cap for readability. The warm circle is the starting module. A ring marks your selection.</p><p class="sub">Statements use declaration types. Values include theorem proofs and definition bodies. Generated auxiliaries are expanded. Imports link whole files. A card can cite results from a different build.</p><a href="https://github.com/'+ownerRepo+'/tree/'+assetRef+'/Atlas/lean/1.0.1" target="_blank" rel="noopener">Build and coverage ↗</a></details></div>';
+ if(!card && L.focus!=="scope")body+='<p class="sub">Select a research card before switching to Lean to start from a citation. You can also search for a module or declaration.</p>';
+ body+='<details><summary>How to read the graph</summary><p class="sub">Arrows point down to dependencies. The core counts direct neighbours and the outer area counts all distinct modules reached in the chosen direction. Sizes have a minimum and a cap for readability. Warm circles contain starting declarations or mark the starting module. A ring marks your selection.</p><p class="sub">Statements use declaration types. Values include theorem proofs and definition bodies. Generated auxiliaries are expanded. Imports link whole files. A card can cite results from a different build.</p><a href="https://github.com/'+ownerRepo+'/tree/'+assetRef+'/Atlas/lean/1.0.1" target="_blank" rel="noopener">Build and coverage ↗</a></details></div>';
  const side=$("leanDetails");side.innerHTML=body;
  side.querySelectorAll("details.edge").forEach(el=>el.ontoggle=()=>{
    if(!el.open||el.dataset.ready)return;el.dataset.ready="1";
@@ -1393,6 +1445,137 @@ function renderLeanSide(){
    el.querySelector("div").innerHTML=s+'<button class="jump" '+(T.visible.has(j)?'data-inspect="'+j+'"':'data-lean="m'+j+'"')+'>'+(T.visible.has(j)?'Inspect ':'Start from ')+esc(shortMod(j))+' →</button>';
  });
 }
+let scopeRun = 0;
+let activeScope = null;
+let scopeData = null;
+let citationEdition = null;
+function scopeKind(){
+  return L.scale || S.leanIntent || (S.view === "over" ? "atlas" : S.sel >= 0 && (S.view !== "hood" || S.cards[S.sel].n === S.hood) ? "card" : S.view === "hood" && S.hood >= 0 ? "hood" : "atlas");
+}
+function scopeSpec(){
+  const kind=scopeKind(), card=S.cards[S.sel], hood=S.E.neighbourhoods[S.hood];
+  if(kind==="card" && card)return {key:card.id,title:card.t,cards:[card]};
+  if(kind==="hood" && hood)return {key:"hood:"+S.hood,title:hood.label,cards:S.cards.filter(c=>c.n===S.hood)};
+  return {key:"atlas",title:"Whole Atlas",cards:S.cards};
+}
+function scopePicker(){
+  const choices=[["atlas","Whole Atlas"]];
+  if(S.hood>=0)choices.push(["hood","Neighbourhood"]);
+  if(S.sel>=0)choices.push(["card","Selected card"]);
+  return '<div class="row" role="group" aria-label="Dependency scope">'+choices.map(([k,label])=>'<button data-scope="'+k+'" aria-pressed="'+(k===scopeKind())+'">'+label+'</button>').join("")+'</div>';
+}
+function editionCitations(commit){
+  if(citationEdition?.commit===commit)return citationEdition.request;
+  const request=fetch(BASE+"data/"+commit+"/citations.json",{credentials:"same-origin"}).then(async response=>{
+    if(response.status===404 || (response.ok && !(response.headers.get("Content-Type")||"").includes("application/json"))){
+      const error=new Error("The server has no citation index for this edition yet.");
+      error.indexMissing=true;
+      throw error;
+    }
+    if(!response.ok)throw Error("The citation service returned HTTP "+response.status+".");
+    const data=await response.json();
+    if(data.schema!=="cascade.atlas-citations/1" || data.commit!==commit || !data.cards || Array.isArray(data.cards))
+      throw Error("The citation index could not be verified for this edition.");
+    return data.cards;
+  }).catch(error=>{
+    if(citationEdition?.request===request)citationEdition=null;
+    throw error;
+  });
+  citationEdition={commit,request};
+  return request;
+}
+async function loadScope(spec,key){
+  const serial=++scopeRun,commit=S.E.commit;
+  activeScope=key;scopeData=null;
+  let result;
+  try{
+    let cards,cardOnly=false;
+    try{cards=await editionCitations(commit);}
+    catch(error){
+      if(!error.indexMissing || scopeKind()!=="card" || spec.cards.length!==1)throw error;
+      const id=spec.cards[0].id;
+      let names=S.E.commit===commit && S.cards[S.sel]?.id===id ? S.cites : null;
+      if(!names){
+        const [entry]=await getJSON(BASE+"api/card?id="+encodeURIComponent(id)+"&at="+commit);
+        if(entry.id!==id || entry.commit!==commit || !Array.isArray(entry.lean))throw Error("Could not verify the selected card.");
+        names=entry.lean;
+      }
+      cards=Object.fromEntries([[id,Object.fromEntries(names.filter(n=>typeof n==="string").map(n=>[n,1]))]]);
+      cardOnly=true;
+    }
+    const seeds=new Set(),flags=new Map();
+    let matchedCards=0,uncited=0;
+    for(const card of spec.cards){
+      if(!Object.hasOwn(cards,card.id))throw Error("The citation index is missing a card in this edition.");
+      const citations=Object.entries(cards[card.id]);
+      if(!citations.length)uncited++;
+      let matched=false;
+      for(const [name,provenance] of citations){
+        flags.set(name,(flags.get(name)||0)|provenance);
+        const ids=L.byName.get(name);
+        if(ids?.length===1){seeds.add(ids[0]);matched=true;}
+      }
+      if(matched)matchedCards++;
+    }
+    const experimental=[],absent=[],ambiguous=[];
+    for(const [name,mask] of flags){
+      const count=L.byName.get(name)?.length||0;
+      if(count>1)ambiguous.push(name);
+      else if(!count)((mask&2)?experimental:absent).push(name);
+    }
+    result={key,seeds,matchedCards,uncited,experimental,absent,ambiguous,cardOnly};
+  }catch(error){result={key,error:error.message||"The citation index could not be opened."};}
+  if(serial!==scopeRun || S.layer!=="lean" || L.focus!=="scope" || S.E.commit!==commit)return;
+  scopeData=result;
+  showLean();
+}
+function nameList(title,names){
+  return names.length?'<details><summary>'+esc(title)+' · '+names.length+'</summary>'+names.sort().map(n=>'<p class="sub">'+esc(n)+'</p>').join("")+'</details>':'';
+}
+function scopedGraph(){
+  const spec=scopeSpec(),key=S.E.commit+"/"+spec.key;
+  const head=scopePicker()+'<h2>'+esc(spec.title)+'</h2>';
+  if(activeScope!==key)queueMicrotask(()=>{if(S.layer==="lean" && L.focus==="scope" && key===S.E.commit+"/"+scopeSpec().key && activeScope!==key)loadScope(spec,key);});
+  if(scopeData?.key!==key)return head+'<p role="status">Reading the citation index for this edition…</p>';
+  if(scopeData.error)return head+'<p role="status">'+esc(scopeData.error)+'</p><p class="sub">Individual cards can still open their cited names. Subjects opens the compiled release browser.</p><button data-scope="'+scopeKind()+'">Retry</button>';
+  const {seeds,matchedCards,uncited,experimental,absent,ambiguous}=scopeData;
+  const n=spec.cards.length,unmatched=n-matchedCards-uncited;
+  const report=(scopeData.cardOnly?'<p class="sub">Card reader coverage · up to 60 names. The complete edition index and citation provenance are unavailable.</p>':'')+'<p class="sub">'+n+' card'+(n===1?'':'s')+' · '+matchedCards+' with a match · '+seeds.size+' distinct starting declarations in Cascade 1.0.1.</p>'+
+    '<p class="sub">'+uncited+' without a recorded citation · '+unmatched+' with citations but no unique release match. The diagram traces declarations by exact name in the release build.</p>';
+  const sources='<details><summary>Starting declarations · '+seeds.size+'</summary>'+[...seeds].sort((a,b)=>L.data.declarations[a][0].localeCompare(L.data.declarations[b][0])).map(i=>leafBtn(i)).join("")+'</details>'+
+    nameList('Cited from experimental work and absent from this release',experimental)+
+    nameList(scopeData.cardOnly?'Cited names absent from this release':'Other cited names absent from this release',absent)+nameList('Ambiguous names in the release',ambiguous);
+  if(!seeds.size)return head+report+'<p>'+(uncited<n?'No cited declaration resolves uniquely in the indexed release.':'These cards have no recorded Lean citations in this edition.')+'</p>'+sources;
+  const {modules:m,declarations:a}=L.data,G=edges(L.mode),imports=L.mode==="imports";
+  const next=m.map(()=>new Set()),pathLinks=new Map(),byModule=new Map(),roots=new Set([...seeds].map(i=>a[i][1]));
+  const touched=new Set(roots), seen=new Set(seeds);
+  if(imports){
+    const adj=L.up?G.users:G.used;
+    for(const i of touched)for(const j of adj[i]){next[i].add(j);touched.add(j);}
+  }else{
+    const adj=L.up?G.to:G.from;
+    for(const i of seen){
+      const p=a[i][1];touched.add(p);
+      if(!byModule.has(p))byModule.set(p,[]);
+      byModule.get(p).push(i);
+      for(const j of adj[i]){
+        seen.add(j);const q=a[j][1];if(p===q)continue;
+        next[p].add(q);const pair=p+":"+q;
+        if(!pathLinks.has(pair))pathLinks.set(pair,[]);
+        pathLinks.get(pair).push(L.up?[j,i]:[i,j]);
+      }
+    }
+  }
+  const depths=new Map();
+  function depth(i){if(depths.has(i))return depths.get(i);depths.set(i,0);let d=0;for(const j of next[i])d=Math.max(d,1+depth(j));depths.set(i,d);return d;}
+  const max=Math.max(...[...touched].map(depth)),shown=[],paths=[];
+  for(const i of touched){const level=L.up?depth(i):max-depth(i);(shown[level]??=[]).push(i);for(const j of next[i])paths.push(L.up?[j,i]:[i,j]);}
+  for(const row of shown)row.sort((i,j)=>m[i][0].localeCompare(m[j][0]));
+  if(!touched.has(L.picked))L.picked=[...roots].sort((i,j)=>next[j].size-next[i].size)[0];
+  L.graph={root:-1,roots,di:-1,decl:!imports,next,first:[],shown,paths,touched,visible:touched,byModule,reached:seen.size,G,pathLinks,preset:null};
+  return head+report+'<p class="sub">'+touched.size+' modules · '+paths.length+' module links'+(imports?' · file imports':' · '+seen.size+' declarations in the trace')+'. Select a module to inspect its witnesses.</p><div class="plotbox"><div class="plot" role="group" aria-label="Dependency chains for this Atlas scope"></div></div>'+sources;
+}
+
 function graphChoices(){
  const matched=matchingCites();
  let text='<div class="eyebrow">Lean dependencies</div><h2>Subjects</h2>';
@@ -1544,7 +1727,7 @@ function drawLines(){
    const total=reach(next,i).size,direct=next[i].size,full=L.data.modules[i][0];
    const tiny=shortMod(i).split(".").pop(),name=shortMod(i).length>16&&names.get(tiny)===1?tiny:shortMod(i);
    const extent=Math.max(74,Math.min(196,2*Math.min(x,width-x)-4,...[...positions.values()].filter(([a,b])=>b===y&&a!==x).map(([a])=>Math.abs(a-x)-4)));
-   s+='<button class="moduleDot" style="left:'+x+'px;top:'+y+'px;width:'+Math.max(44,2*rad(i))+'px;height:'+Math.max(44,2*rad(i))+'px" data-inspect="'+i+'" data-mod="'+i+'" data-seed="'+(i===root)+'" aria-pressed="'+(i===L.picked)+'" title="'+esc(full)+'" aria-label="'+esc(full)+', '+direct+' direct, '+total+' reachable"><span class="disk" style="width:'+diskSize(total)+'px;--core:'+diskSize(direct)+'px"><span style="max-width:'+extent+'px">'+esc(name)+'</span></span></button>';
+   s+='<button class="moduleDot" style="left:'+x+'px;top:'+y+'px;width:'+Math.max(44,2*rad(i))+'px;height:'+Math.max(44,2*rad(i))+'px" data-inspect="'+i+'" data-mod="'+i+'" data-seed="'+(i===root||!!T.roots?.has(i))+'" aria-pressed="'+(i===L.picked)+'" title="'+esc(full)+'" aria-label="'+esc(full)+', '+direct+' direct, '+total+' reachable"><span class="disk" style="width:'+diskSize(total)+'px;--core:'+diskSize(direct)+'px"><span style="max-width:'+extent+'px">'+esc(name)+'</span></span></button>';
  }
  plot.innerHTML=s;
 }
@@ -1557,14 +1740,15 @@ function showLean(){
  if(S.layer!=="lean"||!L.data)return;
  $("leanBack").disabled=!L.stack.length;
  L.graph=null;
- $("graph").innerHTML=L.focus?focusGraph():graphChoices();$("graph").scrollTop=0;
+ $("graph").innerHTML=L.focus==="scope"?scopedGraph():L.focus?focusGraph():graphChoices();$("graph").scrollTop=0;
  renderLeanSide();$("side").scrollTop=0;
- $("legend").innerHTML=L.graph?'<span class="sw" style="background:#235d91"></span> Core · direct &nbsp; <span class="sw" style="background:#b9d5e5"></span> Outer area · all reachable &nbsp; ↓ depends on &nbsp; · &nbsp; Cascade 1.0.1':"Cascade 1.0.1 · Choose a subject or search the compiled library.";
+ $("legend").innerHTML=L.graph?'<span class="sw" style="background:#235d91"></span> Core · direct &nbsp; <span class="sw" style="background:#b9d5e5"></span> Outer area · all reachable &nbsp; ↓ depends on &nbsp; · &nbsp; Cascade 1.0.1':L.focus==="scope"?"Cascade 1.0.1 · Atlas citation coverage":"Cascade 1.0.1 · Choose a subject or search the compiled library.";
  drawLines();
  const scroller=$("graph").querySelector(".plotbox");if(scroller)scroller.scrollLeft=(scroller.scrollWidth-scroller.clientWidth)/2;
 }
 function chooseLean(id,group=""){
  if(L.focus!==id||L.group!==group)L.stack.push([L.focus,L.group]);
+ if(L.focus==="scope" && id!=="scope"){++scopeRun;activeScope=null;scopeData=null;}
  L.focus=id;L.group=group;L.picked=null;L.waitCard=false;L.fresh=false;$("q").value="";$("hits").style.display="none";
  showLean();writeHash();
  if(group)$("groupStart")?.scrollIntoView({block:"nearest"});
@@ -1579,7 +1763,7 @@ async function layer(mode,auto=true){
  $("q").setAttribute("aria-label",$("q").placeholder);$("hits").style.display="none";$("side").scrollTop=0;
  if(!S.E)return;
  writeHash();
- if(!lean){legend();resize();return;}
+ if(!lean){++scopeRun;activeScope=null;scopeData=null;legend();resize();return;}
  if(!L.data){
    $("legend").textContent="Loading compiled relationships…";
    $("graph").innerHTML="<h2>Opening the Lean library…</h2>";
@@ -1587,12 +1771,7 @@ async function layer(mode,auto=true){
    catch(e){L.loading=null;$("graph").innerHTML='<h2>Couldn’t load the Lean index</h2><p>'+esc(e.message)+'</p><button id="leanRetry">Retry</button>';$("leanRetry").onclick=()=>layer("lean");if(S.layer==="lean")$("legend").textContent="The card map is still available.";return;}
  }
  if(S.layer!=="lean")return;
- if(auto&&!L.focus&&!L.group&&L.fresh!==false){
-    L.fresh=false;
-    if(S.sel<0)L.focus=Object.keys(topics)[0];
-    else if(S.cites)focusForCard();
-    else L.waitCard=true;
- }
+ if(auto){L.focus="scope";L.scale=null;L.group="";L.stack=[];L.picked=null;L.fresh=false;}
  showLean();writeHash();
 }
 $("leanMode").onclick=()=>layer("lean");$("cardsMode").onclick=()=>layer("cards");
@@ -1601,6 +1780,7 @@ $("direction").onchange=e=>{L.up=e.target.value==="up";showLean();writeHash();};
 $("leanBack").onclick=()=>{if(L.stack.length){[L.focus,L.group]=L.stack.pop();L.picked=null;showLean();writeHash();}};
 $("leanHome").onclick=()=>{if(L.data)chooseLean("");};
 for(const id of ["graph","leanDetails"])$(id).addEventListener("click",e=>{
+ const scope=e.target.closest("button[data-scope]");if(scope){++scopeRun;activeScope=null;scopeData=null;L.scale=scope.dataset.scope;L.picked=null;chooseLean("scope");return;}
  const hit=e.target.closest("button[data-inspect]");if(hit){inspectModule(+hit.dataset.inspect);return;}
  const b=e.target.closest('button[data-lean],button[data-group]');if(b)chooseLean(b.dataset.lean||"",b.dataset.group||"");
 });
@@ -1617,7 +1797,7 @@ async function restoreLayer(h){
  L.focus="";L.group="";L.stack=[];L.picked=null;L.waitCard=false;L.fresh=false;
  await layer("lean",false);
  if(S.layer!=="lean"||!L.data)return;
- if(!h.focus&&h.subjects!=="all"){if(S.sel<0)chooseLean(Object.keys(topics)[0]);else if(S.cites){focusForCard();showLean();writeHash();}else L.waitCard=true;}
+ if(!h.focus&&h.subjects!=="all"){L.scale=["card","hood","atlas"].includes(h.scope)?h.scope:null;chooseLean("scope");}
  if(/^[md][0-9]+$/.test(h.focus||"")&&(h.focus[0]==="m"?L.data.modules:L.data.declarations)[+h.focus.slice(1)])chooseLean(h.focus);
 }
 async function compareWith(commit) {
