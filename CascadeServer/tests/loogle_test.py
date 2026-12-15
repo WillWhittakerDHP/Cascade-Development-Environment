@@ -39,9 +39,10 @@ IDENT = {"build_id": "1.0.1+lean4.36.0-x", "toolchain": {"elan": SEL}, "packages
 snap = T / "snap"
 (snap / "CascadeServer/config").mkdir(parents=True)
 cfg = json.loads((REPO / "CascadeServer/config/loogle.json").read_text())
-check(cfg["pattern_search"] is False and cfg["index_build_for"] in (None, KEY) and cfg["commit"] == COMMIT,
-      "the committed config ships pattern search disabled, the index held or requested only for the tested shelf (L1), "
-      "pinned to the tested commit")
+check(cfg["commit"] == COMMIT and cfg["index_build_for"] in (None, KEY)
+      and (cfg["pattern_search"] is False or cfg["index_build_for"] == KEY),
+      "the committed config is pinned to the tested commit, requests the index only for the tested shelf (L1), and "
+      "enables pattern search only together with that request (L2)")
 I.C.REPO_SNAPSHOT = snap
 I.LOOGLE_DIR = T / "root/shared/loogle"
 I.LOOGLE_SHELVES = T / "root/shared/mathlib"      # isolated fixtures: never the server's shelves or index
@@ -119,12 +120,12 @@ def st():
 
 (snap / "CascadeServer/config/loogle.json").unlink(missing_ok=True)
 check(st()["state"] == "unavailable" and "not configured" in st()["reason"], "no config: unavailable")
-write_cfg()
+write_cfg(pattern_search=False)
 stage()
 s = st()
 check(s["state"] == "unavailable" and "disabled" in s["reason"] and "by configuration" in s["reason"]
       and "query instead" in s["reason"] and "memory" not in s["reason"],
-      "disabled by config (the shipped default): unavailable, says why without a stale capacity claim, and that name "
+      "disabled by config (the rollback state): unavailable, says why without a stale capacity claim, and that name "
       "lookup still works")
 check(s["covers_cascade"] is False and s["covers_workspaces"] is False and "Mathlib" in s["corpus"]
       and s["loogle"]["commit"] == COMMIT, "unavailable answers still carry corpus and version labels")
@@ -253,7 +254,7 @@ async def jobs():
         pass
     check(not C.ADMISSION.running and not C.ADMISSION.waiting, "a cancelled query leaves admission empty")
     # disabled: answered at once, nothing queued
-    write_cfg()
+    write_cfg(pattern_search=False)
     n = (T / "argv.log").read_text().count("\n")
     r = await I.poll_loogle("p", "(?a + ?b = ?b + ?a)", 3)
     check(r["state"] == "unavailable" and (T / "argv.log").read_text().count("\n") == n,
