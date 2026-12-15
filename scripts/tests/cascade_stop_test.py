@@ -204,7 +204,9 @@ for tool, ti, want in (("mcp__Cascade_Lab__sweep_candidates", {"state": "new"}, 
                        ("mcp__Cascade_Lab__sweep_mark", {"commission": "A001"}, "deny"),
                        ("mcp__Cascade_Lab__research_on", {"concept": "x"}, "deny"),
                        ("mcp__Cascade_Lab__research_on", {"concept": "x", "commission": "CT-05"}, None),
-                       ("mcp__Cascade_Lab__commission_status", {"commission": "CT-04"}, None),
+                       ("mcp__Cascade_Lab__commission_status", {"commission": "CT-05"}, None),
+                       ("mcp__Cascade_Lab__commission_status", {"commission": "CT-04"}, "deny"),
+                       ("mcp__Cascade_Lab__research_record", {"commission": "C001"}, "deny"),
                        ("mcp__Cascade_Lab__research_schema", {}, None),
                        ("mcp__Cascade_Lab__lean_check", {"workspace": "w"}, None),
                        ("mcp__Cascade_Lab__bank_status", {}, None),
@@ -223,5 +225,59 @@ ok(decision(o) == "deny", "C specialist guard: an unattributed read is refused",
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "alead", "transcript_path": lead_t,
                  "tool_name": "mcp__Cascade_Lab__sweep_candidates", "tool_input": {}})
 ok(o is None, "a Phase A session is not guarded", o)
+# 10. Only this reconstruction: the session's own commission and the ones it continues (CE-23 follow-up). A successor
+# may name its predecessor; it may not attribute work to an unrelated reconstruction, nor to a later one.
+chains = Path(ENV["CASCADE_HOME"]) / "c-chains"
+chains.mkdir(parents=True, exist_ok=True)
+(chains / "CT-07.json").write_text(json.dumps({"chain": ["CT-07", "CT-06"]}))
+s_lead = transcript("s-lead.jsonl", "Commission: CT-07\n\nContinue the reconstruction.")
+for ti, want, what in (({"commission": "CT-07", "participant_id": "lead"}, None, "its own commission"),
+                       ({"commission": "CT-06", "return_ids": ["001-x"]}, None, "its predecessor"),
+                       ({"commission": "CT-05"}, "deny", "an unrelated reconstruction"),
+                       ({"commission": "CT-08"}, "deny", "a later reconstruction"),
+                       ({"commission": "CE-23"}, "deny", "an engineering commission")):
+    rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "slead", "transcript_path": s_lead,
+                     "tool_name": "mcp__Cascade_Lab__return_mark", "tool_input": ti})
+    ok(decision(o) == want, f"successor guard: {what} -> {want or 'allowed'}", o)
+s_spec = transcript("s-spec.jsonl", "Mode: JUDGE. Commission: CT-07. participant_id: critic-1.")
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "slead", "agent_id": "c7", "agent_transcript_path": s_spec,
+                 "transcript_path": s_lead, "tool_name": "mcp__Cascade_Lab__research_record",
+                 "tool_input": {"commission": "CT-05", "participant_id": "critic-1"}})
+ok(decision(o) == "deny" and "CT-05" in str(o), "successor specialist: cross-reconstruction attribution refused", o)
+# Fails closed: no cached chain and no lab -> only the session's own commission.
+u_lead = transcript("u-lead.jsonl", "Commission: CT-09\n\nContinue.")
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "ulead", "transcript_path": u_lead,
+                 "tool_name": "mcp__Cascade_Lab__commission_status", "tool_input": {"commission": "CT-08"}})
+ok(decision(o) == "deny" and not (chains / "CT-09.json").exists(), "no lab, no cache: predecessor refused, nothing cached", o)
+# The chain is walked through the lab's REST commission_status and cached.
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+CONT = {"CT-12": "CT-11", "CT-11": "CT-10", "CT-10": None}
+
+
+class Lab(BaseHTTPRequestHandler):
+    def do_POST(self):
+        b = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        c = b.get("commission")
+        body = json.dumps({"ok": True, "result": {"commission": {"id": c, "continues": CONT.get(c)}}}).encode()
+        self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
+srv = HTTPServer(("127.0.0.1", 0), Lab)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+LENV = dict(ENV, CASCADE_LAB_URL=f"http://127.0.0.1:{srv.server_port}", CASCADE_LAB_TOKEN="test")
+w_lead = transcript("w-lead.jsonl", "Commission: CT-12\n\nContinue.")
+for named, want in (("CT-10", None), ("CT-11", None), ("CT-13", "deny")):
+    rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "wlead", "transcript_path": w_lead,
+                     "tool_name": "mcp__Cascade_Lab__commission_status", "tool_input": {"commission": named}}, env=LENV)
+    ok(decision(o) == want, f"chain walked through the lab: {named} -> {want or 'allowed'}", o)
+cached = json.loads((chains / "CT-12.json").read_text()).get("chain")
+ok(cached == ["CT-12", "CT-11", "CT-10"], "the walked chain is cached", cached)
+srv.shutdown()
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)

@@ -290,8 +290,44 @@ C_SCOPED = re.compile(r"__(?:research_(?!schema$|status$)\w+|sweep_\w+|bank_(?!s
                       r"|release_workspace_create)$")
 
 
+CHAINS = STATE / "c-chains"
+
+
+def c_chain(cid):
+    """The session's own Phase C commission and the ones it continues (its predecessors in the same reconstruction),
+    nearest first. Read from commission_status(...).commission.continues, walked back, and cached under
+    $CASCADE_HOME/c-chains/<cid>.json: a commission's `continues` is fixed when it is opened. If the lab cannot be
+    reached the chain is the session's own commission only and nothing is cached (fails closed: a predecessor is
+    refused until the lab answers, never a stranger accepted)."""
+    f = CHAINS / f"{re.sub(r'[^A-Za-z0-9_.-]', '_', cid)}.json"
+    try:
+        chain = json.loads(f.read_text()).get("chain")
+        if isinstance(chain, list) and chain and chain[0] == cid:
+            return chain
+    except (OSError, ValueError, AttributeError):
+        pass
+    chain, cur = [cid], cid
+    while len(chain) < 20:
+        r, err = lab("commission_status", {"commission": cur}, timeout=20)
+        if err or not isinstance(r, dict):
+            return [cid] if len(chain) == 1 else chain  # partial walks are not cached
+        nxt = ((r.get("commission") or {}).get("continues") or "").strip()
+        if not nxt or not CID.fullmatch(nxt) or phase(canonical(nxt)) != "C" or canonical(nxt) in chain:
+            break
+        cur = canonical(nxt)
+        chain.append(cur)
+    try:
+        CHAINS.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"chain": chain, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
+    except OSError:
+        pass
+    return chain
+
+
 def phase_c_guard(inp):
-    """Deny a commission-scoped Cascade Lab call from a Phase C session unless it names a Phase C commission."""
+    """Deny a commission-scoped Cascade Lab call from a Phase C session unless it names the session's own commission
+    or one it continues (a predecessor in the same reconstruction). Any other commission, Phase C or not, is refused:
+    it would attribute this reconstruction's work to another one (or, naming none, reach production)."""
     name = inp.get("tool_name") or ""
     if "Cascade_Lab__" not in name or not C_SCOPED.search(name):
         return
@@ -299,13 +335,23 @@ def phase_c_guard(inp):
     if not cid or phase(cid) != "C":
         return
     named = (inp.get("tool_input") or {}).get("commission")
-    if isinstance(named, str) and CID.fullmatch(named.strip()) and phase(canonical(named.strip())) == "C":
+    named = canonical(named.strip()) if isinstance(named, str) and CID.fullmatch(named.strip()) else None
+    if named == cid:
         return
+    chain = c_chain(cid) if named and phase(named) == "C" else [cid]
+    if named in chain:
+        return
+    if named:
+        why = (f"{name.split('__')[-1]} names {named}, which is not this reconstruction: this session works in "
+               f"{cid}" + (f", continuing {', '.join(chain[1:])}" if len(chain) > 1 else "") +
+               f". Pass commission=\"{cid}\" (or a predecessor's, to read or mark its returns). Naming another "
+               "commission would attribute this work to it.")
+    else:
+        why = (f"{name.split('__')[-1]} must name it: pass commission=\"{cid}\" (and your participant_id). Without "
+               "it the call would reach production.")
     out({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                 "permissionDecisionReason": (
-                                    f"CASCADE PHASE C: this session works in commission {cid}'s working edition. "
-                                    f"{name.split('__')[-1]} must name it: pass commission=\"{cid}\" (and your "
-                                    "participant_id). Without it the call would reach production.")}})
+                                    f"CASCADE PHASE C: this session works in commission {cid}'s working edition. " + why)}})
 
 
 def pretooluse(inp):
