@@ -80,6 +80,41 @@ Enforced: what is passed, a wall-clock timeout (reported as `stopped`), the SQLi
 Assumed: that an alternative does not read files on its own (the server's job sandbox confines it to the workspace)
 and honours its own search budget. Costs in runs are observations on one machine, not bounds.
 
+## Formats at a glance
+
+A **python alternative** (and the reference) is a file with
+`make(initial, limits) -> state`, `apply(state, op) -> state`, `observe(state, query) -> outcome`, and optionally
+`size(state) -> int`. The reference may add `lawful(precondition, state, op) -> bool`. Outcomes are JSON objects
+with a `kind` (`cascadelab/outcomes.py`), e.g. `{"kind": "determination", "value": [[0, 1], [1, 1]]}`.
+
+A **SQL alternative** is `NAME.sql.json`:
+
+```json
+{"ddl": "CREATE TABLE g(x INTEGER NOT NULL, y INTEGER NOT NULL, PRIMARY KEY (x, y)) STRICT;",
+ "load": {"sql": "INSERT INTO g(x, y) VALUES (?, ?)"},
+ "ops": {"delete": "DELETE FROM g WHERE x = ? AND y = ?"},
+ "observe": {"counts": "SELECT x, COUNT(*) FROM g GROUP BY x ORDER BY x"},
+ "outcome": "determination"}
+```
+
+A **workload** is a file listed under `workloads` in TRIAL.json (add it there by hand; `trial regress` does it
+for witnesses):
+
+```json
+{"schema": "CASCADELAB-TRIAL-WORKLOAD-1", "note": "what it exercises",
+ "initial": [[0, 0], [1, 1]]  or  {"situation": "../../../examples/sql/diagonal.json", "relation": "G"},
+ "ops": [["delete", 0, 0], ["delete", 0, 0]], "limits": {"budget": 100}}
+```
+
+A demand stated relative to another names it with `"extends"`: changing the parent's text then makes the child's
+verdicts stale too. Version files are immutable by convention, not by lock: editing a cited file shows every run of
+it as `stale` with `changed: ["alternative"]`; make a new version with `trial branch` instead. A run that can no
+longer be replayed here (its demand or files changed) records its `git_head`: replay it in a workspace created
+from that commit.
+
+To add an operation (say, insertion), change the reference and the demand first (a new demand, or a new version of
+the reference with every affected verdict going stale), then branch the alternatives that should support it.
+
 ## Connecting the tracks
 
 - A toy fixture is reused by reference in a trial workload (both acceptance workloads use `examples/sql/*.json`).

@@ -11,9 +11,11 @@ TRIAL.json
   title        one line
   demands      {id: {"statement", "lawful_inputs", "reads", "operations": [...], "continuations",
                      "query", "success": {"by": "equal" | "check" | "kind"}, "check"?: "file.py:function",
-                     "precondition"?: name passed to the reference's lawful()}}
-               A demand's digest is the canonical JSON of its whole entry: change any word of it and every
-               verdict recorded against the old text stops applying (`status` shows it as stale, never as pass).
+                     "precondition"?: name passed to the reference's lawful(),
+                     "extends"?: another demand this one is stated relative to}}
+               A demand's digest is the canonical JSON of its whole entry and of every demand it extends: change
+               any word of them and every verdict recorded against the old text stops applying (`status` shows it
+               as stale, never as pass).  Each run also keeps the demand text it was judged against.
   reference    {"file": "reference.py", "note"}         independent, explicit finite semantics: the same
                interface as a python alternative, plus optional lawful(precondition, state, op) -> bool
   alternatives {name: {"status": "active" | "retired", "reason"?: text, "kind": text?,
@@ -191,8 +193,8 @@ def reference_run(d, t, demand, w):
     lawful = True
     why = None
     for i, op in enumerate(w.get("ops") or []):
-        if pre and not ref.lawful(pre, st, list(op)):
-            lawful, why = False, f"operation {i + 1} {op} violates the precondition {pre!r}"
+        if lawful and pre and not ref.lawful(pre, st, list(op)):
+            lawful, why = False, f"operation {i + 1} {op} violates the precondition {pre!r} (the first that does)"
         st = ref.apply(st, list(op))
         cps.append(ref.observe(st, demand["query"]))
     return cps, lawful, why
@@ -224,9 +226,21 @@ def versions_of(t, alt=None, include_retired=False):
     return out
 
 
+def demand_chain(t, name):
+    """A demand and every demand it `extends`, in order: a demand defined relative to another depends on its text."""
+    out, seen = [], set()
+    while name and name not in seen:
+        if name not in t["demands"]:
+            raise TrialError(f"unknown demand {name!r}")
+        seen.add(name)
+        out.append({name: t["demands"][name]})
+        name = t["demands"][name].get("extends")
+    return out
+
+
 def keys_for(d, t, a, v, vd, wfile, fixture):
     demand = t["demands"][vd["demand"]]
-    k = {"demand": digest(demand), "alternative": sha(d / vd["file"]), "reference": sha(d / t["reference"]["file"]),
+    k = {"demand": digest(demand_chain(t, vd["demand"])), "alternative": sha(d / vd["file"]), "reference": sha(d / t["reference"]["file"]),
          "workload": sha(d / wfile), "driver": sha(DRIVER)}
     if fixture:
         k["fixture"] = fixture["sha256"]
@@ -243,7 +257,8 @@ def run_one(d, t, a, v, vd, wfile, timeout=60, limits=None, save_run=True):
     keys = keys_for(d, t, a, v, vd, wfile, fixture)
     ref_cps, lawful, why_not = reference_run(d, t, demand, w)
     rec = {"schema": RUN_SCHEMA, "capability": t["capability"], "alternative": a, "version": v,
-           "demand": vd["demand"], "workload": wfile, "fixture": fixture, "keys": keys,
+           "demand": vd["demand"], "demand_text": demand_chain(t, vd["demand"]), "workload": wfile,
+           "fixture": fixture, "keys": keys, "git_head": _git_head(d),
            "files": {"alternative": vd["file"], "reference": t["reference"]["file"]},
            "environment": {"lab": LAB_ID, "python": platform.python_version(), "sqlite": sqlite3.sqlite_version},
            "access": ACCESS, "limits": w.get("limits") or {}, "timeout_s": timeout,
@@ -290,6 +305,16 @@ def run_one(d, t, a, v, vd, wfile, timeout=60, limits=None, save_run=True):
                       "state_sizes": reply.get("sizes"),
                       "note": "observed on this machine for this workload; not a bound"})
     return _store(d, rec, save_run)
+
+
+def _git_head(d):
+    try:
+        p = subprocess.run(["git", "-C", str(d), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=10)
+        dirty = subprocess.run(["git", "-C", str(d), "status", "--porcelain", "--", "."], capture_output=True,
+                               text=True, timeout=10).stdout.strip()
+        return {"commit": p.stdout.strip() or None, "trial_dir_uncommitted": bool(dirty)}
+    except Exception:
+        return None
 
 
 def _children_rss():
@@ -385,6 +410,9 @@ def show(cap):
     return {"capability": t["capability"], "title": t.get("title"), "path": _rel(d), "readme": readme,
             "demands": t["demands"], "reference": t["reference"],
             "alternatives": {a: {"status": ad.get("status", "active"), "reason": ad.get("reason"),
+                                 "active_versions": [v for v, vd in ad["versions"].items()
+                                                     if ad.get("status", "active") == "active"
+                                                     and vd.get("status", "active") == "active"],
                                  "kind": ad.get("kind"),
                                  "versions": {v: {k: vd.get(k) for k in ("file", "demand", "note", "inherits",
                                                                          "changed", "status", "reason") if vd.get(k)}
@@ -437,6 +465,8 @@ def branch(cap, src, as_name=None, note=None, demand=None):
     (d / dst).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src_file, d / dst)
     ad["versions"][nv] = {"file": str(dst), "demand": demand or vd["demand"], "inherits": src,
+                          "changed": {k: "state what changed, or 'unchanged'" for k in
+                                      ("evidence", "demand", "access", "representation", "procedure", "resources")},
                           "note": note or f"branched from {src}; edit {dst}, then `trial run {t['capability']} "
                                           f"--alt {na}@{nv}`"}
     save(d, t)
@@ -480,14 +510,22 @@ def replay(run_path):
     changed = sorted(k for k in set(cur) | set(r["keys"]) if cur.get(k) != r["keys"].get(k))
     if set(changed) - {"driver"}:
         return {"replayed": False, "why": f"recorded inputs changed since the run: {changed}; the old run stands "
-                                         "as evidence about the old files (see git history for them)",
-                "changed": changed}, 1
+                                         "as evidence about the old files. To rerun it, check out its commit "
+                                         "(`git_head`) in a workspace (workspace_create base=<commit>) and replay "
+                                         "there",
+                "changed": changed, "git_head": r.get("git_head"),
+                "demand_then": r.get("demand_text"), "demand_now": demand_chain(t, vd["demand"])}, 1
     again = run_one(d, t, r["alternative"], r["version"], vd, r["workload"], r.get("timeout_s", 60),
                     r.get("limits") or None, save_run=False)
     same = [outcomes.canon(c["got"]) for c in again.get("checkpoints", [])] == \
            [outcomes.canon(c["got"]) for c in r.get("checkpoints", [])]
+    env_now = again.get("environment") or {}
+    env_diff = {k: [(r.get("environment") or {}).get(k), env_now.get(k)] for k in env_now
+                if (r.get("environment") or {}).get(k) != env_now.get(k)}
     return {"replayed": True, "same_outcomes": same, "verdict_then": r["verdict"], "verdict_now": again["verdict"],
-            "changed_keys": changed}, 0 if same else 1
+            "changed_keys": changed, "environment_differs": env_diff,
+            "note": "environment differences (Python, SQLite, Lab) are reported, not part of the keys"
+            if env_diff else None}, 0 if same else 1
 
 
 # ------------------------------------------------------------------------------------------------ witnesses

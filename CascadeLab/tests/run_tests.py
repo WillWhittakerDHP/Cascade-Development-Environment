@@ -2009,7 +2009,24 @@ class ToyBoxAndTrials(unittest.TestCase):
         st = {(x["alternative"], x["workload"]): x for x in self.trial.status(str(d))["status"]}
         self.assertEqual(st[("fn-rows@1", "crossed")]["verdict"], "stale")
         self.assertEqual(st[("fn-rows@1", "crossed")]["changed"], ["demand"])
-        self.assertEqual(st[("counts-only@2", "rectangle")]["verdict"], "pass")   # its own demand is unchanged
+        # counts-after-present-deletions extends the changed demand, so its verdicts go stale too
+        self.assertEqual(st[("counts-only@2", "rectangle")]["verdict"], "stale")
+        rep, code = self.trial.replay(next((d / "runs").glob("*fn-rows@1__crossed.json")))
+        self.assertFalse(rep["replayed"])
+        self.assertNotEqual(rep["demand_then"], rep["demand_now"])
+        self.assertEqual(code, 1)
+
+    def test_not_applicable_names_the_first_violation(self):
+        d = self._copy("counts-under-deletion")
+        (d / "workloads" / "two.json").write_text(json.dumps({
+            "schema": "CASCADELAB-TRIAL-WORKLOAD-1", "initial": [[0, 0]],
+            "ops": [["delete", 0, 0], ["delete", 0, 0], ["delete", 5, 5]]}))
+        t = json.loads((d / "TRIAL.json").read_text())
+        t["workloads"].append("workloads/two.json")
+        (d / "TRIAL.json").write_text(json.dumps(t))
+        r = self.trial.run(str(d), alt="counts-only@2", workload="two", save_run=False)["runs"][0]
+        self.assertEqual(r["verdict"], "not_applicable")
+        self.assertIn("operation 2 ", r["why"])
 
     def test_branch_retire_and_grounds(self):
         d = self._copy("counts-under-deletion")

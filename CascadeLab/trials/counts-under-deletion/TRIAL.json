@@ -28,7 +28,8 @@
    "success": {
     "by": "equal"
    },
-   "precondition": "present"
+   "precondition": "present",
+   "extends": "counts-after-deletions"
   }
  },
  "reference": {
