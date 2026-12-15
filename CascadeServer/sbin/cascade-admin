@@ -40,6 +40,36 @@ case "${1:-health}" in
     systemctl --no-pager --plain list-units 'cascade-*' caddy.service | head -20
     echo; df -h /srv | tail -1; free -h | head -2; uptime
     echo; curl -fsS http://127.0.0.1:8471/healthz && echo
+    # Resource limits as they are in force (CE-21): the research slice's systemd properties, the per-job settings
+    # cascade-job reads from server.env (only these named keys are printed), swap, and the gateway's admission slots
+    # and any admission hold (state/gateway/jobs-active.json). Unset server.env keys show the built-in default.
+    echo "limits: research slice $(systemctl show cascade-research.slice -p MemoryMax -p MemoryHigh -p MemorySwapMax -p CPUWeight -p MemoryCurrent -p MemoryPeak 2>/dev/null | tr '\n' ' ')"
+    # Pressure the slice has met since it was created (memory.events: high = throttled, max = at the cap, oom_kill = a
+    # job killed): the evidence for or against changing CASCADE_RESEARCH_MEM, read before any change (CE-21 D3).
+    cg=$(systemctl show cascade-research.slice -p ControlGroup --value 2>/dev/null)
+    [ -n "$cg" ] && [ -r "/sys/fs/cgroup$cg/memory.events" ] && echo "limits: research slice events $(tr '\n' ' ' < "/sys/fs/cgroup$cg/memory.events")since $(systemctl show cascade-research.slice -p ActiveEnterTimestamp --value 2>/dev/null)"
+    python3 -I - /etc/cascade/server.env /srv/cascade/state/gateway/jobs-active.json <<'PY' 2>/dev/null || echo "limits: unreadable"
+import json, re, sys
+keys = {"CASCADE_RESEARCH_MEM": "8G", "CASCADE_JOB_MEM": "6G", "CASCADE_RELEASE_JOB_MEM": "8G", "CASCADE_JOB_CPU": "400%",
+        "CASCADE_JOB_TASKS": "512", "CASCADE_JOB_SECS": "3600", "CASCADE_JOB_SLOTS": "4", "CASCADE_SWAP": "8G"}
+got = {}
+try:
+    for line in open(sys.argv[1]).read().splitlines():
+        m = re.match(r"^(CASCADE_[A-Z_]+)=([0-9A-Za-z%]+)\b", line)
+        if m and m[1] in keys:
+            got[m[1]] = m[2]
+except OSError:
+    pass
+print("limits: " + " ".join(f"{k}={got.get(k, keys[k] + '(default)')}" for k in keys) + " (job swap 2G, fixed in cascade-job)")
+swap = sum(int(l.split()[2]) for l in open("/proc/swaps").read().splitlines()[1:]) // 1048576
+try:
+    j = json.load(open(sys.argv[2]))
+    h = j.get("hold")
+    hold = "none" if not h else ("%s (%s, reserve %s, until %s)" % ("in force" if h.get("valid") else "lapsed", h.get("why"), h.get("reserve"), h.get("until")))
+    print(f"limits: swap {swap} GiB; gateway slots {j.get('slots')} capacity {j.get('capacity', j.get('slots'))} running {j.get('running')} queued {j.get('queued')}; admission hold {hold}")
+except (OSError, ValueError):
+    print(f"limits: swap {swap} GiB; gateway admission state unreadable")
+PY
     for l in /srv/cascade/shared/foundations/*; do [ -L "$l" ] && python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]+'/identity.json'));print(sys.argv[2],d['status'],d['build_id'])" "$l" "$(basename "$l")"; done
     sudo -u cascade-gw python3 -I -c "
 import socket,json; s=socket.socket(socket.AF_UNIX); s.settimeout(30); s.connect('/run/cascade-bank/bank.sock')

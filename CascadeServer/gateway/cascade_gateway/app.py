@@ -88,15 +88,57 @@ def capabilities(my_tools: list[str] | None = None) -> dict:
                               "missing permissions": "reconnect, ticking the permissions on the approval page (ops "
                                                      "comes only from a `connect-code --ops` code)"}}
     if my_tools is not None:
-        mine = {t.rsplit("__", 1)[-1] for t in my_tools if isinstance(t, str)}
-        out["missing_from_your_client"] = sorted(set(names) - mine)
-        out["unknown_to_server"] = sorted(mine - set(names))      # renamed or removed since your client listed them
-        out["current"] = not out["missing_from_your_client"]
+        mine, params = parse_my_tools(my_tools)
+        out["missing_from_your_client"] = sorted(set(names) - set(mine))
+        out["unknown_to_server"] = sorted(set(mine) - set(names))  # renamed or removed since your client listed them
+        # Parameters (CE-21 L0): a client that refreshed its tool names can still hold an older parameter schema (a
+        # parameter added to an existing tool changes no name, so neither the names nor `tools_digest` show it). Only
+        # the client knows what it holds, so the comparison needs the client to say: entries written name(p1, p2).
+        server_params = {t.name: sorted((t.parameters or {}).get("properties", {})) for t in mcp._tool_manager.list_tools()}
+        stale = {}
+        for n, ps in params.items():
+            if n in server_params:
+                gap = {"missing_from_your_client": sorted(set(server_params[n]) - set(ps)),
+                       "unknown_to_server": sorted(set(ps) - set(server_params[n]))}
+                if gap["missing_from_your_client"] or gap["unknown_to_server"]:
+                    stale[n] = gap
+        out["stale_parameters"] = stale
+        out["current"] = not out["missing_from_your_client"] and not stale
+        out["compared"] = (f"tool names, and the parameter names of {len(params)} tool(s) you listed with parameters"
+                           if params else
+                           "tool names only: list a tool as name(param, ...) to compare its parameters too (a tool "
+                           "can gain a parameter without changing its name)")
+        if stale:
+            out["stale_parameters_note"] = ("your client holds an older parameter list for these tools; refresh it "
+                                            "(how_to_refresh) before relying on the parameters it lacks")
     else:
         out["names"] = names
-        out["check"] = ("pass my_tools (the Cascade tool names your client lists) to compare, or compare `tools` and "
-                        "`tools_digest` with your own list")
+        out["check"] = ("pass my_tools (the Cascade tool names your client lists; write a tool as name(param, ...) to "
+                        "compare its parameters too) to compare, or compare `tools` and `tools_digest` (names only) "
+                        "with your own list")
     return out
+
+
+MY_TOOL_RE = re.compile(r"^\s*(?:mcp__[A-Za-z0-9_\-]+__)?([a-z][a-z0-9_]*)\s*(?:\((.*)\))?\s*$", re.S)
+
+
+def parse_my_tools(my_tools):
+    """A client's own tool list as it reported it: names (with or without an mcp__<server>__ prefix), each optionally
+    followed by its parameter names, e.g. "find_related_mathlib_results(build, query, limit)". Returns (names,
+    {name: [params]}) for the entries that listed parameters; "name()" lists none. Unreadable entries are kept as
+    given, so they show up as unknown to the server."""
+    names, params = [], {}
+    for t in my_tools:
+        if not isinstance(t, str):
+            continue
+        m = MY_TOOL_RE.match(t)
+        if not m:
+            names.append(t.rsplit("__", 1)[-1])
+            continue
+        names.append(m[1])
+        if m[2] is not None:
+            params[m[1]] = [p.strip().split(":")[0].strip() for p in m[2].split(",") if p.strip()]
+    return names, params
 
 
 def op_status(my_tools: list[str] | None = None):
@@ -556,7 +598,9 @@ def lab_status(my_tools: list[str] | None = None) -> dict:
     """Server health, the active Cascade release and its builds, your token's scopes, and `capabilities`: the deployed
     commit, the server's tool count and digest, and the tools your permissions don't cover. Clients cache tool lists,
     so pass `my_tools` (the Cascade tool names your client lists) to learn whether your copy is current and which
-    tools you are missing; the result says how to refresh."""
+    tools you are missing; write a tool as name(param, ...) with the parameters your client shows for it to learn
+    whether its parameter list is current too (a tool can gain a parameter without changing its name). The result
+    says how to refresh."""
     return op_status(my_tools)
 
 
@@ -1988,11 +2032,12 @@ async def _lifespan(app):
     C.ADMISSION.start_publishing()   # only the serving gateway writes jobs-active.json (never cascade-admin or tests)
     sweeper = asyncio.create_task(_probe_sweeper())
     warming = asyncio.create_task(_warm_shapes())
+    holds = asyncio.create_task(C.ADMISSION.watch())   # acknowledges admission holds even while idle (CE-21 L0)
     try:
         async with mcp_app.router.lifespan_context(app), ops_app.router.lifespan_context(app):
             yield
     finally:
-        sweeper.cancel(); warming.cancel()
+        sweeper.cancel(); warming.cancel(); holds.cancel()
 
 inner = Starlette(routes=[Route("/healthz", healthz), *O.ROUTES, *LS.ROUTES, *AT.ROUTES, Route("/api/v1/{op}", rest, methods=["GET", "POST"]),
                           Mount("/ops", app=ops_app), Mount("/", app=mcp_app)], lifespan=_lifespan)

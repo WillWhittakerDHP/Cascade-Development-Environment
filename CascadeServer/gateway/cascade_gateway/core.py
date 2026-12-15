@@ -13,6 +13,8 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import hold as H
+
 ROOT = Path(os.environ.get("CASCADE_ROOT", "/srv/cascade"))
 STATE = Path(os.environ.get("CASCADE_GW_STATE", ROOT / "state/gateway"))
 WS_ROOT = ROOT / "workspaces"
@@ -650,16 +652,28 @@ class Ticket:
         return d
 
 
+_UNSET = object()
+
+
 class Admission:
     """One admission limit for every compute job the gateway starts (CE-16): checks, verifies, snippets, inspection,
     Lab, Python, lake, release checks (all through run_job) and each Beam call. A job over the limit waits in a queue
     instead of being refused. Order: research, then engineering, then test work; within a class, the workspace with
     the fewest running jobs first, then arrival. A running job is never preempted, and a waiting job rises one class
     for every AGE seconds it has waited, so lower-priority work always finishes. A slot is released however the job
-    ends (completion, timeout, cancellation or client disconnect, process death)."""
+    ends (completion, timeout, cancellation or client disconnect, process death).
+
+    An admission hold (CE-21 L0; `admission-hold.json`, written by a heavy ops job such as deploy step 47) keeps
+    `reserve` slots idle (all of them by default) for as long as it is valid (hold.validity): running jobs finish,
+    new ones wait in the queue. Every admission decision reads the hold file afresh (never a cached absence), and
+    the snapshot it publishes carries the id of the hold that decision enforced, which is the acknowledgment the
+    holder waits for (hold.acknowledged). In the serving gateway, `watch` looks once every POLL seconds, so an idle
+    gateway acknowledges a new hold, and restarts the queue when one ends, with no job event."""
 
     AGE = float(os.environ.get("CASCADE_JOB_QUEUE_AGE_SECS", "300"))
+    POLL = float(os.environ.get("CASCADE_HOLD_POLL_SECS", "1"))
     FILE = STATE / "jobs-active.json"
+    HOLD_FILE = STATE / "admission-hold.json"
 
     def __init__(self, slots: int):
         self.slots = max(1, slots)
@@ -668,6 +682,38 @@ class Admission:
         self.seq = 0
         self.counts = {"admitted": 0, "queued": 0, "released": 0}
         self.publishing = False
+        self._seen = None                   # (id, valid) of the hold the last published decision enforced
+        self._pid_start = H.proc_start(os.getpid())
+
+    def hold(self):
+        """The admission hold in force now, as {"record", "valid", "why", "reserve"}, or None when there is no hold
+        file. Read afresh every time: a small file, read once per admission decision and once per POLL."""
+        if not self.HOLD_FILE.exists():
+            return None
+        rec = H.read(self.HOLD_FILE)
+        valid, why = H.validity(rec)
+        return {"record": rec, "valid": valid, "why": why, "reserve": H.reserve_of(rec, self.slots) if valid else 0}
+
+    @staticmethod
+    def _key(h):
+        return None if h is None else ((h["record"] or {}).get("id") if isinstance(h["record"], dict) else None,
+                                       h["valid"])
+
+    def capacity(self, h=_UNSET):
+        """Slots that may run now: all of them, less what a valid hold reserves."""
+        h = self.hold() if h is _UNSET else h
+        return self.slots - (h["reserve"] if h else 0)
+
+    async def watch(self):
+        """Serving gateway only (app lifespan): notice a hold appearing, changing or ending with no job event, so the
+        published snapshot acknowledges it promptly and the queue moves again when it ends."""
+        while True:
+            try:
+                if self._key(self.hold()) != self._seen:
+                    self._dispatch()
+            except Exception as e:  # noqa: BLE001 — the watch must never take the gateway down
+                print(f"admission hold watch: {type(e).__name__}: {e}", flush=True)
+            await asyncio.sleep(self.POLL)
 
     def start_publishing(self):
         """Called once by the serving gateway at startup (app lifespan): from then on this process's queue is the
@@ -692,13 +738,18 @@ class Admission:
         return self.order().index(t) + 1
 
     def _dispatch(self):
-        while self.waiting and len(self.running) < self.slots:
+        # One reading of the hold for the decision and the snapshot it publishes, so an acknowledgment in the
+        # snapshot always describes the decision that was actually taken.
+        h = self.hold()
+        cap = self.capacity(h)
+        while self.waiting and len(self.running) < cap:
             t = self.order()[0]
             self.waiting.remove(t)
             t.state, t.started_at = "running", time.time()
             self.running[t.id] = t
             t.event.set()
-        self._publish()
+        self._seen = self._key(h)
+        self._publish(h)
 
     def ticket(self, ws, profile):
         call = CALL.get() or (None, None, None)
@@ -708,7 +759,7 @@ class Admission:
 
     async def acquire(self, t: Ticket):
         self.waiting.append(t)
-        if len(self.running) >= self.slots:
+        if len(self.running) >= self.capacity():
             self.counts["queued"] += 1
         self._dispatch()
         try:
@@ -729,22 +780,27 @@ class Admission:
         t.state = "gone"
         self._dispatch()
 
-    def snapshot(self):
+    def snapshot(self, h=_UNSET):
         n = time.time()
         by = lambda xs: {k: sum(1 for x in xs if x.klass == k) for k in CLASS_RANK}
+        h = self.hold() if h is _UNSET else h
+        rec = h["record"] if h and isinstance(h["record"], dict) else {}
+        hold = None if h is None else {"valid": h["valid"], "why": h["why"], "reserve": h["reserve"],
+                                       **{k: rec.get(k) for k in ("id", "unit", "reason", "since", "until")}}
         return {"at": now(), "slots": self.slots, "running": len(self.running), "queued": len(self.waiting),
+                "capacity": self.capacity(h), "hold": hold,
                 "running_by_class": by(self.running.values()), "queued_by_class": by(self.waiting),
                 "jobs": [t.public(n) for t in self.running.values()] + [dict(t.public(n), position=i + 1)
                                                                        for i, t in enumerate(self.order())],
-                "since_start": dict(self.counts), "pid": os.getpid()}
+                "since_start": dict(self.counts), "pid": os.getpid(), "pid_start": self._pid_start}
 
-    def _publish(self):
+    def _publish(self, h=_UNSET):
         """state/gateway/jobs-active.json: what a gateway restart would interrupt now (read by ops_status and
         deploy steps 60 and 67). Never fails a job."""
         if not self.publishing:
             return
         try:
-            atomic_json(self.FILE, self.snapshot())
+            atomic_json(self.FILE, self.snapshot(h))
         except OSError as e:
             print(f"jobs-active write failed: {e}", flush=True)
 

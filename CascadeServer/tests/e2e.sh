@@ -221,7 +221,7 @@ deps)
       jqok 'd["ok"] and d["result"]["state"] == "running"' < /tmp/e2e-loogle.json || break
       api find_related_mathlib_results '{"pattern":"(?a + ?b = ?b + ?a)","limit":5}' > /tmp/e2e-loogle.json
     done
-    jqok 'd["ok"] and d["result"]["outcome"] == "matches" and d["result"]["count"] > 0 and d["result"]["mathlib_rev"] and "does not cover Cascade" in d["result"]["note"]' < /tmp/e2e-loogle.json
+    jqok 'd["ok"] and d["result"]["outcome"] == "matches" and d["result"]["count"] > 0 and d["result"]["mathlib_rev"] and d["result"]["index"]["mathlib_dep_hash"] and "does not cover Cascade" in d["result"]["note"]' < /tmp/e2e-loogle.json
     ok $? "pattern search: known positive (commutativity of +)" "$(show 'd' 400 < /tmp/e2e-loogle.json)"
     api find_related_mathlib_results '{"pattern":"(?a * ?b = ?b + ?a + 7777)","limit":5}' > /tmp/e2e-loogle2.json
     for i in 1 2 3 4 5; do
