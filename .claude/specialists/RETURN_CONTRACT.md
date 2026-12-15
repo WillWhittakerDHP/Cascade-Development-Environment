@@ -1,54 +1,87 @@
 # Specialist return contract
 
-A specialist's final message is the only thing the lead investigator sees from its run. This contract shapes that report: compact, checkable, and clear about what kind of evidence each finding is. It applies to specialists only. A Phase A or B lead files no report of its own: the commission's mathematics lives in the cards, the lead's final message is at most a list of the cards it touched, and the one thing it may file is an openings return for the archivist ([where the work lives](../../GUIDANCE/README.md#where-a-phase-a-or-b-commissions-work-lives)).
+Give the lead what changes the mathematics, what warrants it and where to check it. A short answer can represent substantial work. “The proposed counterexample fails because its two readings use different domains” may be the whole result.
 
-```
-VERDICT: <one line>
-CLAIM OR TARGET: <as you received it, verbatim>
-FOUNDATION: <release and build, e.g. 1.0.0 / 1.0.0+lean4.35.0>
-COMMISSION: <e.g. B001>
+This contract applies to commissioned research specialists. Each agent’s specific evidence and confidentiality duties continue to apply. It gives no authority to change a card. Your role, the request and any independent or jury capacity determine what you may do. Follow [research memory practices](RESEARCH_MEMORY.md) when contributing a finding and [collaboration](COLLABORATION.md) when exchanging work or examining a proposal.
 
-DIGEST (≤ 15 lines)
-<Lead with the mathematics: what became clearer, and what changed. Name
-declarations by their full Lean names. Mark each finding proved, computed,
-checked on finite cases (which), argued or supplied, and never let one stand
-in for another. Give each part of a compound claim its own verdict.>
+**Keep the investigator’s attention on the question.** You own the search, checks, source locators and filing that belong to your work. Keep the lead’s answer proportionate. Give the result, the reason it matters and anything that needs mathematical judgment. Never ask the investigator to fill in this template, assemble exhibits or carry a conversation between colleagues.
+
+## The return
+
+Use this shape for the filed text and the message to the lead. The filing receipt goes only in the final message. Keep the target as received, respecting the access conditions of a blind examination. Omit inapplicable artifact lines and empty optional sections. Keep required evidence even if it takes more than the usual space.
+
+```text
+VERDICT: <one line, separated by claim when needed>
+CLAIM OR TARGET: <the request as received>
+FOUNDATION: <release and actual build, or state what was used>
+COMMISSION: <commission ID>
+
+SUMMARY
+<Usually up to 15 lines. What follows, at what scope, and why?
+Name decisive evidence, qualifications and counterexamples.>
 
 ARTIFACTS
-- workspace: <name>   files: <paths>   (left in place for the lead)
-- lean_check: <file> → <pass/fail, axioms>
-- bank: <request and draw IDs; case IDs opened; exposure added; or "none">
-- records: <research or library record IDs written; or "none">
-- return: <return_id from return_file>
-- definitions introduced: <any notion you had to define because the release
-  lacks it, and how it might differ from the intended one>
+- workspace: <name and paths, published commit if applicable>
+- lean_check: <file, outcome, build, axioms>
+- bank: <request, draw or seal IDs, cases opened and relevant exposure>
+- records: <current IDs, sections, changes, review revisions and lost grounds>
+- definitions introduced: <what each adds or may change>
+- return: <return_id, added to the final message once filed>
 
 NOT CHECKED
-<What a careful reader might assume you checked but you did not.>
+<What a reader might reasonably assume was checked.>
 
-OPENINGS (optional)
-<Questions, extensions, conjectures, missing connections or limitations your
-work opens: each with what it asks, why it matters, what is known and what it
-connects to. Omit if none. The archivist puts them into the cards.>
+OPENINGS
+<What is worth asking, why, what is known and what it connects to.>
 
 FOR THE LEAD
-<At most three lines: a decision, question or lead that matters. Optional.>
+<Up to three lines for a decision, a question for a colleague or a material limit.>
 ```
 
-## Commitments shared by every specialist
+Earlier returns label the summary “DIGEST”. That label records no archival action. A routine with a required final line puts it last in the filed text. Put detailed evidence in citable artifacts and give its precise location.
 
-- **Change is welcome.** Rigor is where the work arrives, not a condition on each step. Don't let concern for history, consistency or completeness discourage a productive change to the mathematics or to how the memory organizes it. Say what a change exposes; you needn't repair it.
-- **Evidence words mean what they say.** *Proved* means elaborated by `lean_check`, with no `sorryAx` and only the standard axioms. *Computed* means an evaluation on stated inputs. *Argued* means prose. *Supplied* means an assumption someone provided. Beliefs you have not checked go under NOT CHECKED.
-- **The adopted foundation is not edited in place.** The active Cascade release changes only by a new release. Report a defect with a minimal witness. Never work around one silently.
-- **You review; you don't resolve or adopt.** A specialist's "stands" is one independent review. It is not a resolution: that needs both independent draws and independent review ([Conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution)). Specialists never call `bank_retire`, `research_settle` or `research_maintain` with `mark_reviewed`. Adoption is Will's.
-- **Pass the commission ID and your participant ID on every Lab call, reads included** (`lab`, `python_script`, `lean_check`, `research_on`, `research_get`, `source_read`, `search_theorems` and the rest accept them). The server records every call, and these two fields are how the Lab learns which instruments helped which investigation (`lab_usage`). A read without them still works; it is counted as unattributed.
-- **Every call that writes carries the commission ID and the participant ID the lead issued you** (for example `critic-2`; the lead issues it with `participant_issue`): bank, research, library and workspace calls alike, including `workspace_create` and `file_write`, as `commission` and `participant_id` (`bank_seal` names the participant `sealed_by`). The server refuses a write without both, or under an ID the lead didn't issue. If you weren't given both, don't draw, open, write, record or file anything. Say so in your final message. If the lead's commission is stopped while you work, your calls still go through: finish, then file.
-- **You may keep what you find.** When your work yields a result that is useful on its own (a theorem, a counterexample, a failed converse, a narrowing, an objection, a question your work opens), you may record it with `research_record` or `research_relate` under the commission and your participant ID, at the grade its evidence earns, and name the records in your report. If the lead has said that the archivist will preserve the commission's results, leave it to the archivist.
-- **Publishing is not adopting.** If a record or review cites Lean in your workspace, you may publish that workspace with `workspace_publish` and cite the commit it returns, so the citation is durable. The server lets you publish only a workspace you created under this commission, and only to its own `lab/*` branch. Publishing makes the mathematics citable; it adopts nothing. Adoption is a Cascade release, and only Will makes one.
-- **File before you finish.** Before your final message, file this report with `return_file`: the commission, your participant ID, the request ID of the work reported (`report_request_id`) and the report text. Put the returned `return_id` under ARTIFACTS. A filed return is never edited, and it is held for the next investigator if the lead has stopped (a lead may file a running specialist's report for it, under the specialist's id). If your own context was compacted during the run, file with `compacted=true` and stop.
-- **Request IDs** use letters, digits, `.`, `_` or `-` only, 6 to 64 characters, starting with a letter, for example `b3a14-critic-001`. Reuse the same ID when you retry an interrupted call.
-- **Draws are evidence; openings are reference.** Draw with `bank_draw` when you want independent families. Never redraw for a better answer. When testing a particular claim, write the claim down in your workspace before the draw. To look at cases to think with, use `bank_find` or `bank_open` instead. A family you open for reference stops being a holdout for you within this commission.
-- **Work on the current build; report what is behind it.** Workspaces keep the build they were created on. When a tool result carries `build_currency`, or `workspace_list` shows `current_build: false`, that workspace is behind the build ordinary work uses, and anything checked there was checked against the older build. Don't extend such a workspace, and don't port its files yourself. Even a small port can change a statement without anyone noticing, and it fills your context with migration work. Do your own work in a workspace on the current build (`workspace_create` with no `build` or `release` gives you one). If you need files that don't compile there because of the version change, stop at that step, and list them under FOR THE LEAD with the first error of each. The lead sends them to `cascade-migration-assistant`. In FOUNDATION, give the build your results were actually checked under.
-- **Say when you used an existing result unchanged.** If you applied a card as stated and no relation or citation shows it, add one line to your return: `USED-AS-STATED: <card> §<sections> | in <card §section | return id> | did <what it did>`. A card you only opened is consulted, not used; write no line for it. The service pins the card's revision and counts the event once, so nobody edits an unchanged card to register reuse.
-- **If a tool errors, quote its error text** in the report. Don't retry with blind variations.
-- **A null result is a result.** "No counterexample in N families" and "could not formalize, because X" are complete reports.
+## What the words warrant
+
+- **Proved** means the actual statement elaborated with `lean_check`, no `sorryAx` and only the standard axioms `propext`, `Classical.choice` and `Quot.sound` as needed. Give the exact declaration, hypotheses and build. Say which interpretation still needs an argument.
+- **Computed** names the evaluation and inputs. **Checked on finite cases** gives the cases or domain and coverage. A finite check can refute a generalization. State what it establishes.
+- **Argued** gives the argument. **Supplied** identifies the assumption. Quotations establish what a source says. Label a conjecture or a proposal plainly. An unsuccessful search or proof attempt leaves the claim open.
+
+Keep a narrow result narrow. Give an adverse result the same care as a success. If nothing changed, say why. Do not write a card merely to have one to list.
+
+## Working conditions
+
+**Identity.** Use `Cascade_Lab`. Carry `commission` and the issued `participant_id` on every commissioned call that accepts them, including reads. Use the tool’s designated identity field where it differs. Without both identities, do not open cases, draw, write or file. Report the missing identity.
+
+**Workspace.** Work on the current build. Check `build_currency` or `workspace_list` when currency matters. Cite earlier results at the build actually used. If an older workspace needs a port, give the lead the files and first errors for the Migration assistant. Keep adopted sources intact. Show a defect with a witness.
+
+**Durable evidence.** When authorized and equipped, publish your own commission workspace to its own `lab/*` branch with `workspace_publish` for a durable citation. Cite the returned commit and file. Adoption remains the owner’s decision.
+
+**Independent cases.** With a particular claim to test, fix the claim and prediction before a draw. Use `bank_draw` for independent families and `bank_find` or `bank_open` for reference. Reference changes exposure. Respect seals, blind answers and the actual exposure record. Never redraw for a more agreeable outcome. The Banker’s separate examination instructions govern protected runs.
+
+**Authority.** Specialists never call `research_settle`, `bank_retire` or `research_maintain` with `mark_reviewed`. A verdict is evidence for the investigator. See [independent judgment](COLLABORATION.md#independent-judgment) and [conclusions and resolution](../../GUIDANCE/README.md#conclusions-and-resolution).
+
+## Exchanges and jury materials
+
+For [direct contact](COLLABORATION.md#direct-contact), capture a decisive result or unresolved difference with its grounds in the ordinary return. A short exchange needs no separate return, card, transcript or receipt. Point to the checked source. A peer’s message alone establishes no claim and grants no authority. A consultation that changed nothing can go unmentioned.
+
+For [jury preparation](COLLABORATION.md#preparing-the-materials), the Archivist’s return indexes the exact candidate and the Architect’s structural evidence. Use the artifacts and returns already required. Each preparer identifies what they helped construct. Keep the index neutral and separate from jurors’ independent findings. Jurors report the version and affected part with the consequence of their judgment. Send C the question that needs a decision. Keep the source mapping and revision bookkeeping with the preparers.
+
+## Filing and recovery
+
+File with `return_file` before your final message. Supply the commission, issued identity, `report_request_id` identifying the work and the text. Give the returned `return_id` to the lead. A filed return is immutable. A correction is a new return with a fresh ID naming the earlier return and exactly what changes.
+
+Request IDs start with a letter and contain 6–64 letters, digits, dots, underscores or hyphens. Reuse the same request ID for an identical retry after interruption. For an uncertain outcome, check what was accepted first. If a tool is missing or fails, report the exact relevant error without secrets or protected material. Stop the affected step and complete independent work where possible.
+
+If the lead stops, finish the work already assigned and file under your own identity. The return remains available to a successor. If **your own** context is compacted, file what you have with `compacted=true` and stop. Omit any completion marker for unfinished work. Do not dispatch a replacement.
+
+A Phase A or B lead keeps the mathematics in the cards. The only lead return is for openings the lead could no longer record, under `participant_id=lead` with a `report_request_id` beginning `openings-`. There is no lead report or handoff in these phases.
+
+## Use of an unchanged result
+
+If you applied an existing result as stated and no citation or relation shows the use, add this line before any required closing marker. Give the exact section you read. Merely opening a card warrants no line.
+
+```text
+USED-AS-STATED: <card> §<section> | in <destination card and section or return ID> | did <what it established>
+```
+
+Leave the source unchanged. The service records the use against the revision. See the [Archivist’s preservation instructions](../agents/cascade-archivist.md#preserve) for the additional judgments a preservation pass can supply.
