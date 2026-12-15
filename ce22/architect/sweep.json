@@ -1,0 +1,145 @@
+{
+  "schema": "architect-sweep/1 (CE-22, architect-10, mode COMPARE)",
+  "provenance": {
+    "release": "1.0.1",
+    "build": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+    "archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
+    "native_manifest_sha256": "385de38018e0bcf059cffccc200704bda87460ff3b932054d06386cabc6188e6",
+    "ref_index": "CASCADE-REF-INDEX-1 generated 2026-12-07T20:33:22Z",
+    "date": "2026-12-15",
+    "memory_head": "not read (memory not consulted beyond inspect_definition research counts)"
+  },
+  "target_notation": {
+    "S": "carrier S subset X", "r": "r i : X -> L i (any index type, dependent codomain)",
+    "E": "E(A)_i = r i '' A (per-index marginal images)",
+    "R": "R(e) = {x in S | forall i, r i x in e i}",
+    "Rj": "joint-profile variant: Rj(V) = {x in S | (fun i => r i x) in V}",
+    "facts": ["gc", "ERE=E, RER=R", "realization iff E(R e)=e", "recovery R(E A)=A", "recon_eq_iff", "preservation v''R(E A)=v''A forall A iff LocallySettled", "per-question vs joint-profile"]
+  },
+  "already_known_to_lead": ["Cascade.Assembly.join/irect_iff/rect_iff_product/Amalg/fieldEq_iff_amalg/field_of_amalg/diag_not_fieldEq/shareMsg_loses_correlation", "Organization.Incidence.img_gc, polarity_gc", "Cascade.Family.hull_gc"],
+  "hits": [
+    {"id": "H1", "decl": "Cascade.Decomposition.marginalProduct", "module": "Cascade.Decomposition", "lines": "188-190",
+     "statement": "marginalProduct W = lprod (W.map Prod.fst) (W.map Prod.snd)",
+     "relation": "identical instance of R∘E", "instance": "X = α×β, S = univ, ι = two indices, r = (fst, snd), list-valued families",
+     "first_nontransfer": "lists, two non-dependent coordinates; no general ι, no S",
+     "users": ["subset_marginalProduct (A ⊆ R(E A), the GC unit)", "marginal_product_sound (definite verdict on R(E W) transfers to W)", "corr_unary_query (v = fst preserved: v settled by view fst everywhere)", "corr_cross_query (v = (fst == snd) not preserved: per-question preservation fails)"]},
+    {"id": "H2", "decl": "Cascade.Abstraction.marginals", "module": "Cascade.Abstraction", "lines": "48-50",
+     "statement": "dedup product of the two marginals of a List (Bool×Bool)",
+     "relation": "identical instance of R∘E, Bool-specialized duplicate of H1", "instance": "X = Bool×Bool, S = univ, r = (fst, snd)",
+     "first_nontransfer": "Bool only; used only by marginals_not_sufficient (cross question changes verdict)", "note": "duplicate of H1 (extracted: one user each; interpretation: same operation)"},
+    {"id": "H3", "decl": "Cascade.Sufficiency.upper_attained / upperS / imgAdmit", "module": "Cascade.Sufficiency",
+     "statement": "S ⊆ α''D -> ∃ Γ ⊆ D, α''Γ = S ∧ ...; witness Γ = {m | m ∈ D ∧ α m ∈ S}",
+     "relation": "special case: the witness IS R(e) and α''Γ = S IS E(R e) = e under realizability",
+     "instance": "ι = Unit, r = α, carrier S := D, e := S; realizability e ⊆ α''D",
+     "first_nontransfer": "one view only: for one view realization is e ⊆ image; with several views E(R e) = e fails without joint realizability (Assembly/Perspectives witnesses)",
+     "evidence": "proved (lean_snippet ex.2, ce22-fbaf68, no axioms)"},
+    {"id": "H4", "decl": "Cascade.Sufficiency.Recognizes, recognizes_iff_factor, image_update_iff, same_image_different_survivors; Cascade.Sufficiency.cache_sound_iff", "module": "Cascade.Sufficiency",
+     "statement": "Recognizes D α e := ∀ m m' ∈ D, α m = α m' -> (e m ↔ e m')",
+     "relation": "special case of LocallySettled", "instance": "ι = Unit: LocallySettled(v) on S with one view r = α is exactly Recognizes S α v (for Prop v; cache_sound_iff for general codomain but no carrier)",
+     "first_nontransfer": "the conclusion differs: image_update_iff characterizes updating the image under restriction, not v''R(E A) = v''A; and the per-x choice of index i (the content of LocallySettled for |ι|>1) has no analogue"},
+    {"id": "H5", "decl": "Cascade.Agreement.view / Agree / factors_iff / field_eq_of_image / field_eq_of_image' / image_eq_iff_fields / image_restrict", "module": "Cascade.Agreement",
+     "statement": "view obs m = fun i => obs i m; questions constant on Agree-classes have Field depending only on view''Γ",
+     "relation": "joint-profile version of the target, with S = univ and non-dependent codomain α",
+     "instance": "obs := r (requires L i ≡ α), Rj(view''A) = {x | view x ∈ view''A}; Field (Rj(view''A)) q = Field A q for q Agree-invariant",
+     "first_nontransfer": "(a) ι → M → α is non-dependent (target L i dependent); (b) no carrier S: hq quantifies over all of M; (c) joint image, not per-index images (E); (d) only the ⇐ half of a preservation iff (factors_iff gives the iff on the question side, not 'for all A')",
+     "evidence": "proved (lean_snippet ex.1: Field {x | view obs x ∈ view obs '' A} q = Field A q from field_eq_of_image')"},
+    {"id": "H6", "decl": "Cascade.Agreement.Separating.marginals_not_joint", "module": "Cascade.Agreement",
+     "statement": "diag and anti have equal per-coordinate fields, different joint images, opposite answers to p.1 != p.2",
+     "relation": "witness that per-question E does not determine joint image: R(E diag) = univ ≠ diag (recovery fails), and v = (p.1 != p.2) is not LocallySettled",
+     "first_nontransfer": "witness only, no general theorem"},
+    {"id": "H7", "decl": "Cascade.Family.pair_field_sub / pair_field_strict / pair_field_product; field_view", "module": "Cascade.Family",
+     "statement": "Field Γ (q1,q2) ⊆ Field Γ q1 ×ˢ Field Γ q2; strict example; equality on Γ1 ×ˢ Γ2",
+     "relation": "special case (two views): pair_field_sub is E_joint ⊆ product of E (i.e., joint image ⊆ image of R(E Γ)); pair_field_product = recovery on rectangles",
+     "first_nontransfer": "stated on answer fields, not on families; R itself not named; two indices"},
+    {"id": "H8", "decl": "Cascade.JoinTree.RelTree.FullJoin, projection_eq, project_fullJoin; RelForest.glue", "module": "Cascade.Assembly.JoinTree",
+     "statement": "FullJoin = {u | T.Sat u} (global tuples whose restriction to each schema lies in that relation); under RunningIntersection + pairwise Consistent, projection of FullJoin onto each node relation is that relation",
+     "relation": "special case of realization: FullJoin = R(e) with X = K → V, S = univ, ι = tree nodes, r_U u = u|U.S, e_U = U.R; projection_eq = E(R e) = e (sufficient condition for realizability on acyclic schemes)",
+     "first_nontransfer": "sufficient condition (running intersection, local consistency), not the iff; r is restriction to a schema, not arbitrary"},
+    {"id": "H9", "decl": "Cascade.Decomposition.mem_proj_cartesian (also proj, mem_proj)", "module": "Cascade.Decomposition",
+     "statement": "all factors nonempty -> coordinate i of cartesian fs = fs[i]",
+     "relation": "special case: R(e) = product, E(R e) = e iff every e_i nonempty, S = all tuples", "first_nontransfer": "list tuples, product carrier"},
+    {"id": "H10", "decl": "Form.Pres.Open.Cut.fibre_product; Cascade.TreeFamily.Tree.cut_image; Organization.Integrated.surg", "module": "Form.OpenGlue; Cascade.Assembly.JoinTree; Organization.Integrated",
+     "statement": "joint image under (ins,out) = Assembly.join of the two images with face-compatibility",
+     "relation": "instances of the already-known Cascade.Assembly.join/Amalg (recovery with a compatibility relation)",
+     "first_nontransfer": "fibre product over interface values, not plain product; R of the target is the join with K ≡ True"},
+    {"id": "H11", "decl": "Organization.Perspectives.sig / RSig / AllowedUnrealized.allowed_unrealized / org3_no_A1F2 / ParityAllowed.pairwise_not_joint", "module": "Organization.Perspectives",
+     "statement": "sig b : (p:P) → Set (Cl p); realized signatures = image of sig; marginals inhabited but cross-combination unrealized; pairwise allowed, jointly excluded",
+     "relation": "analogue: the only dependent-codomain joint profile in the release; witnesses that per-perspective marginals over-approximate the joint image (R(E) ⊋), and pairwise realizability ≠ joint realizability",
+     "first_nontransfer": "classification is relational (sig valued in Set (Cl p)), no reconstruction operator, no theorem"},
+    {"id": "H12", "decl": "Inquiry.sol_split", "module": "Inquiry.Locality",
+     "statement": "separated constraint system: solutions with w u0 = k iff inside part has one and outside part satisfiable",
+     "relation": "analogue: rectangle/product gluing for two views (restriction to P and to ¬P); recovery on a product-shaped family",
+     "first_nontransfer": "specific to constraint lists; no E/R"},
+    {"id": "H13", "decl": "Cascade.Answer.semanticAnswer_mentionView, qsem_local, answerOf_transfer, semanticAnswer_reuse", "module": "Cascade.Answer.View",
+     "statement": "on a free guarded family, a fragment question's answer is that of the input with unmentioned candidate lists replaced by [none]",
+     "relation": "analogue: per-question locality (the question reads only its mentioned descriptions) on a product family; preservation under a view",
+     "first_nontransfer": "family is a product of candidate lists (plus existence coupling); no reconstruction from images"}
+  ],
+  "unrelated_checked": [
+    "Organization.Redescription (+Joint, WithoutSection by name): coarsening of completions, route-field equality under a Coarsening/Section — preservation along a map of families, not reconstruction from views",
+    "Organization.Grain: ExT/Inh/Homog/coarsen — existential transport along a relation (exImg-type), not reconstruction",
+    "Organization.Lift: Ex/All/Cov relational lifts (matching, Hall) — unrelated",
+    "Cascade.Exact: AnswerExact — answer-preserving finite sublist; analogue at most (preservation of v-image by a subfamily)",
+    "Cascade.Approximation.settled_iff: 'settled' = bounds L ⊆ Γ ⊆ U fix the field; different sense of 'settled'",
+    "Form.OpenGlue.Local settledB/askLocal_unsettled: 'settled' = settled existence of a referent; different sense",
+    "Cascade.Language.Locality (small witnesses), Cascade.Language.Preservation (homomorphism preservation), Cascade.Reference.Locality (formula locality in referenced bearers): unrelated",
+    "Cascade.Answer.Joint, Cascade.Answer.Split: route settings; unrelated",
+    "Cascade.Relational (push, Back, zoom_exact_via_exchange): image of relations along a map; unrelated"
+  ],
+  "absent": [
+    "A general reconstruction operator R(e) = {x ∈ S | ∀ i, r i x ∈ e i} over an arbitrary index type (found only two-coordinate list instances H1/H2 and single-view H3, plus FullJoin H8 for schema restrictions)",
+    "The Galois connection E A ≤ e ↔ A ⊆ R e relative to a carrier S, for per-index images (Incidence.img_gc is exImg ⊣ allPre for one relation; Family.hull_gc is a different hull)",
+    "E∘R∘E = E, R∘E∘R = R",
+    "Realization criterion (∃ A ⊆ S, E A = e) ↔ E(R e) = e (only sufficient conditions: H3 one view, H8 acyclic join, H9 products)",
+    "recon_eq_iff",
+    "LocallySettled (per-x choice of a settling view) and the preservation iff, in any form with more than one view; per-question (marginal) preservation theorem absent — only witnesses of failure (H1 corr_cross_query, H2, H6) and one positive instance (corr_unary_query)",
+    "Any dependent-codomain version (r i : X → L i) of the view/agreement machinery (Agreement uses ι → M → α)"
+  ],
+  "edges": {
+    "extracted": [
+      {"id": "x1", "from": "Cascade.Decomposition.marginalProduct", "to": "Prod.fst/Prod.snd/lprod", "kind": "body", "call": "inspect_definition(Cascade.Decomposition.marginalProduct)"},
+      {"id": "x2", "from": "Cascade.Decomposition.{subset_marginalProduct,marginal_product_sound,corr_unary_query,corr_cross_query}", "to": "Cascade.Decomposition.marginalProduct", "kind": "statement", "call": "trace_dependencies(Cascade.Decomposition.marginalProduct, used_by)"},
+      {"id": "x3", "from": "Cascade.Abstraction.marginals_not_sufficient", "to": "Cascade.Abstraction.marginals", "kind": "statement", "call": "trace_dependencies(Cascade.Abstraction.marginals, used_by)"},
+      {"id": "x4", "from": "Cascade.JoinTree.RelTree.FullJoin", "to": "Cascade.JoinTree.RelTree.Sat", "kind": "body", "call": "inspect_definition(Cascade.JoinTree.RelTree.FullJoin)"},
+      {"id": "x5", "from": "Cascade.JoinTree.RelTree.projection_eq", "to": "Cascade.JoinTree.RelTree.FullJoin", "kind": "statement", "call": "inspect_definition(Cascade.JoinTree.RelTree.projection_eq)"},
+      {"id": "x6", "from": "Form.Pres.Open.Cut.fibre_product", "to": "Cascade.Assembly.join", "kind": "statement", "call": "inspect_definition(Form.Pres.Open.Cut.fibre_product)"},
+      {"id": "x7", "from": "Form.Pres.Open.Cut.fibre_product", "to": "Form.Pres.Open.Cut.amalg", "kind": "proof", "call": "inspect_definition(Form.Pres.Open.Cut.fibre_product)"},
+      {"id": "x8", "from": "Cascade.Agreement.field_eq_of_image'", "to": "Cascade.Agreement.factors_iff", "kind": "proof", "call": "source_read(LEAN/Cascade/Agreement.lean)"}
+    ],
+    "interpreted": [
+      {"id": "i1", "from": "Cascade.Decomposition.marginalProduct", "to": "target R∘E", "relation": "instance-of", "evidence": "argued", "argument": "H1", "rests_on": ["x1"]},
+      {"id": "i2", "from": "Cascade.Abstraction.marginals", "to": "Cascade.Decomposition.marginalProduct", "relation": "shares-argument (duplicate operation, Bool-specialized, dedup)", "evidence": "argued", "argument": "H2", "rests_on": ["x1", "x3"]},
+      {"id": "i3", "from": "Cascade.Sufficiency.upper_attained", "to": "target realization E(R e)=e", "relation": "specializes (ι = Unit)", "evidence": "proved", "argument": "H3", "rests_on": ["lean_snippet ce22-fbaf68 ex.2"]},
+      {"id": "i4", "from": "Cascade.Sufficiency.Recognizes", "to": "target LocallySettled", "relation": "specializes (ι = Unit, Prop-valued v)", "evidence": "argued", "argument": "H4", "rests_on": []},
+      {"id": "i5", "from": "Cascade.Agreement.field_eq_of_image'", "to": "target joint-profile preservation (⇐ half, S = univ)", "relation": "specializes", "evidence": "proved", "argument": "H5", "rests_on": ["x8", "lean_snippet ce22-fbaf68 ex.1"]},
+      {"id": "i6", "from": "Cascade.JoinTree.RelTree.projection_eq", "to": "target realization", "relation": "specializes (sufficient condition)", "evidence": "argued", "argument": "H8", "rests_on": ["x4", "x5"]},
+      {"id": "i7", "from": "Form.Pres.Open.Cut.fibre_product", "to": "Cascade.Assembly.join", "relation": "instance-of", "evidence": "argued", "argument": "H10", "rests_on": ["x6", "x7"]},
+      {"id": "i8", "from": "Cascade.Agreement.Separating.marginals_not_joint", "to": "target recovery R(E A)=A", "relation": "separated-by (witness of failure for per-index E)", "evidence": "argued", "argument": "H6", "rests_on": []}
+    ]
+  },
+  "reproduce": [
+    "search_theorems(query in {GaloisConnection}, match=statement)",
+    "search_theorems(query in {image, realiz, projection, glue, marginal, fibre, recover, reconstruct}, match=docstring)",
+    "source_read(LEAN/Cascade/{Agreement,Sufficiency,Family,Answer/View,Answer/Joint,Answer/Split,Exact,Language/Locality,Language/Preservation,Reference/Locality}.lean), LEAN/Inquiry/Locality.lean, LEAN/Organization/{Redescription,Grain,Perspectives}.lean",
+    "inspect_definition on FullJoin, projection_eq, marginalProduct, Abstraction.marginals, Cut.fibre_product, Approximation.settled_iff",
+    "trace_dependencies(used_by) on Decomposition.marginalProduct, Abstraction.marginals",
+    "lean_snippet(ce22-fbaf68) two examples, ok, axioms []"
+  ],
+  "coverage": [
+    "Read in full: Agreement, Sufficiency, Family, Answer/View, Answer/Joint, Answer/Split, Exact, Language/Locality, Language/Preservation, Reference/Locality, Inquiry/Locality, Grain, Perspectives, Redescription (declaration list).",
+    "Name/docstring level only: Redescription/Joint, Redescription/WithoutSection, Lift, PerspectiveCells, Integrated(+Laws), Form/Glue, Form/OpenGlue/Local, Assembly/JoinTree (beyond FullJoin/projection_eq/cut_image), Relational, Decomposition (beyond marginal*/proj*).",
+    "Docstring/statement search is word-prefix; statements print images as `f '' A`, so 'Set.image' statement search returns nothing — an index limitation, not absence.",
+    "Mathlib not swept."
+  ],
+  "directions": {
+    "formalizer": [
+      "Generalize Cascade.Agreement to a carrier S and dependent codomains, and add R/E with the GC; then Decomposition.marginalProduct, Abstraction.marginals, Sufficiency.upperS (ι=Unit) and JoinTree.FullJoin become instances (each needs a list↔set or restriction bridge lemma)."
+    ],
+    "archivist": [
+      "Relate as instances: Decomposition.marginalProduct and Abstraction.marginals (duplicate operations) to the target R∘E; Sufficiency.upper_attained witness to target R with ι = Unit; JoinTree.projection_eq as sufficient realization criterion. Keep distinct: Assembly.join (fibre product with compatibility) vs target R (plain product)."
+    ],
+    "lexicographer": [
+      "'settled' has at least three senses in the release (Form.Pres settled existence; Approximation.settled_iff bounds fixing a field; target LocallySettled per-case view). Naming the target notion 'LocallySettled' collides."
+    ]
+  }
+}
