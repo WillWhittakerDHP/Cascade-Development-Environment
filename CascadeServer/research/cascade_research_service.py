@@ -36,6 +36,7 @@ REPO, REQ, SECRETS = ROOT / "repo", ROOT / "requests", ROOT / "secrets"
 SOCK = os.environ.get("CASCADE_RESEARCH_SOCKET", "/run/cascade-research/research.sock")
 REMOTE = os.environ.get("CASCADE_RESEARCH_REMOTE", "")          # e.g. git@github.com:Owner/Cascade-Research-Memory.git; empty: local
 BRANCH = os.environ.get("CASCADE_RESEARCH_BRANCH", "research-memory")
+EDITION = os.environ.get("CASCADE_RESEARCH_EDITION") or None   # a working edition (CE-23): not production
 BASE = os.environ.get("CASCADE_RESEARCH_BASE", "main")
 VERSIONS_JSON = Path(os.environ.get("CASCADE_VERSIONS_JSON", "/opt/cascade/src/VERSIONS.json"))
 FORMAT_SRC = Path(os.environ.get("CASCADE_RESEARCH_FORMAT", Path(__file__).with_name("FORMAT.md")))
@@ -79,7 +80,7 @@ REKEY_TRAILER_RE = re.compile(r"^Cascade-Research-Op: rekey$", re.M)
 REQ_RE = re.compile(r"^[A-Za-z][A-Za-z0-9._-]{5,63}$")
 VERSION_RE = re.compile(r"^(?:\d+\.\d+\.\d+|exp:[0-9a-f]{7,40}|archive:sha256:[0-9a-f]{64}|Gen\d+|[K-N](?:-r\d+)?)$")
 CONCEPT_RE = re.compile(r"^[^\W_][\w .–-]{0,59}$", re.UNICODE)
-SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|(?:CE|RR)-?\d{2,3}|[AB]\d{3})(?![\w-])", re.I)
+SOURCE_COMMISSION_RE = re.compile(r"(?<![\w-])(B\d{1,2}-[AB]-?\d{2,3}|(?:CE|CT|RR)-?\d{2,3}|[ABC]\d{3})(?![\w-])", re.I)
 DECL_RE = re.compile(r"[^\W\d][\w'.!?′\u0300-\u036f]*")
 PLURAL = {"hypothesis": "Hypotheses", "opportunity": "Opportunities"}
 LOCK = threading.Lock()
@@ -617,7 +618,7 @@ def normalize_text(s):
 
 
 def source_commissions(text):
-    return sorted({re.sub(r"^(CE|RR)-?", r"\1-", re.sub(r"(?<=[AB])-(?=\d)", "", m.upper()))
+    return sorted({re.sub(r"^(CE|CT|RR)-?", r"\1-", re.sub(r"(?<=[AB])-(?=\d)", "", m.upper()))
                    for m in SOURCE_COMMISSION_RE.findall(text)})
 
 
@@ -2033,7 +2034,7 @@ def status():
     ahead = None
     if REMOTE and git("rev-parse", "--verify", "-q", f"origin/{BRANCH}", check=False).returncode == 0:
         ahead = int(git("rev-list", "--count", f"origin/{BRANCH}..HEAD").stdout.strip() or 0)
-    return {"service": "cascade-research", "service_sha256": SERVICE_SHA256, "head": head(), "branch": BRANCH, "remote": REMOTE or None,
+    return {"service": "cascade-research", "service_sha256": SERVICE_SHA256, "edition": EDITION, "head": head(), "branch": BRANCH, "remote": REMOTE or None,
             "unpushed_commits": ahead, "last_push": ps, "records": len(recs), "by_kind": counts,
             "migrated_unreviewed": sum(bool(r["fm"].get("migrated")) for r in recs.values()),
             "active_release": active, "valid": not errs, "errors": errs[:30]}
@@ -3327,12 +3328,14 @@ def withdraw_if_revised(fm, body, before, what):
 COMS = "research/commissions"
 # A001, B001 (from 8 Dec 2026): a phase (A or B) and a three-digit index; no Book. Historical identifiers keep
 # working: B3-A14 (also written B3-A-14: a Book, its phase and an index), CE-01 (engineering; no phase skill), RR-13.
-CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|(CE|RR)-?(\d{2,3})|([AB])(\d{3}))$")
+CID_RE = re.compile(r"^(?:B(\d{1,2})-([AB])-?(\d{2,3})|(CE|CT|RR)-?(\d{2,3})|([ABC])(\d{3}))$")
 ROLE_RE = re.compile(r"^[a-z][a-z-]{1,30}$")
 PART_RE = re.compile(r"^(?:lead|[a-z][a-z-]{1,30}-\d{1,3})$")
-PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer", "E": None}
+# C001 (from 15 Dec 2026, CE-23): Phase C consolidation, one bounded reconstruction of a subject. CT-01 is a trial of
+# Phase C (engineering tests of the C route), numbered apart so trials never take a live C number.
+PHASE_SKILL = {"A": "phase-a-investigator", "B": "phase-b-synthesizer", "C": "phase-c-consolidator", "E": None}
 COM_STATES = ("open", "stopped", "closed")
-CARDS_ONLY_PHASES = ("A", "B")         # mathematical commissions: no lead handoff, no lead return
+CARDS_ONLY_PHASES = ("A", "B", "C")    # mathematical commissions: no lead handoff, no lead return
 CARDS_NOTE = ("Phase A and B keep their mathematics in the current cards. Start from the question in the brief: "
               "research_on for its concepts; research_search(origin_commission=<id>) finds the current cards first "
               "written under a commission. Specialist returns are listed for the lead to examine and use.")
@@ -3371,8 +3374,9 @@ def _cid(b, k="commission"):
     v = b.get(k)
     m = CID_RE.match(v or "") if isinstance(v, str) else None
     if not m:
-        raise Bad(f"{k}: a commission number A{{index}} or B{{index}} (phase and three digits, e.g. B001), a historical "
-                  f"one such as B3-A14, an engineering commission CE-{{index}} or recovery RR-{{index}} (got {v!r:.60})")
+        raise Bad(f"{k}: a commission number A{{index}}, B{{index}} or C{{index}} (phase and three digits, e.g. B001), a "
+                  f"historical one such as B3-A14, an engineering commission CE-{{index}}, a Phase C trial CT-{{index}} "
+                  f"or recovery RR-{{index}} (got {v!r:.60})")
     if m.group(6):
         return f"{m.group(6)}{m.group(7)}", m                           # A001, B001
     if m.group(4):
@@ -3512,14 +3516,25 @@ def commission_open(b):
         cont, _ = _cid(b, "continues")
         _cload(cont)
 
+    phase_c = bool(re.fullmatch(r"C\d{3}|CT-\d{2,3}", cid))
+    if phase_c and not EDITION:
+        raise Bad(f"commission {cid} is Phase C: it opens only in a working edition (commission_open with "
+                  "store=\"edition:<name>\"), never in production")
+    if EDITION and not phase_c:
+        raise Bad(f"this is working edition {EDITION}: only Phase C commissions (C001, CT-01) open here")
+
     def run():
         if (_cdir(cid) / "commission.yaml").exists():
             raise Conflict(f"commission {cid} is already open in the lab")
         book, phase = ((None, m.group(6)) if m.group(6) else
-                       (None, {"CE": "E", "RR": None}[m.group(4)]) if m.group(4) else (int(m.group(1)), m.group(2)))
+                       (None, {"CE": "E", "CT": "C", "RR": None}[m.group(4)]) if m.group(4) else (int(m.group(1)), m.group(2)))
         c = {"id": cid, "book": book, "phase": phase, "phase_skill": PHASE_SKILL.get(phase), "title": title,
              "state": "open", "continues": cont, "opened_by": who, "opened_at": now(),
              "participants": [{"id": "lead", "role": "lead", "issued_at": now(), "issued_by": who}]}
+        if cid.startswith("CT-"):
+            c["kind"] = "trial"
+        if EDITION:
+            c["edition"] = EDITION
         if cid.startswith("RR-"):
             c["kind"] = "retrospective-recovery"
             c["participants"][0]["principal"] = who

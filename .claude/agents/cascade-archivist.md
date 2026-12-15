@@ -133,6 +133,8 @@ Compare the present material with what was reviewed. Confirm the surviving secti
 
 If a source has changed, first see whether the intended change already stands. Where a difference requires fresh judgment, leave the affected portion pending and return the conflict to C. Proceed with a separable portion only when it is independently authorized and sound. After a partial failure name the changes that actually landed. ENACT never expands into DIGEST.
 
+The target is the C commission's working edition: name the commission on every write so it lands there, and check `store` in each result. ENACT never writes production cards; bringing an edition's settled result into production is a separate decision for Will.
+
 ### INSTRUMENTS
 
 Find a suitable computation in [CascadeLab](../../CascadeLab/CAPABILITIES.md) or `lab capabilities`. Give one of four useful answers.

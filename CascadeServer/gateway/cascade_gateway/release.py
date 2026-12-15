@@ -341,6 +341,8 @@ def retire_idle_probes(now: datetime.datetime | None = None) -> list[dict]:
             continue
         if not m.get("probe") or m.get("retired_at"):
             continue
+        if re.fullmatch(r"C\d{3}|CT-\d{2,3}", str(m.get("commission") or "")):
+            continue          # a Phase C candidate foundation lives as long as its reconstruction (CE-23)
         try:
             last = datetime.datetime.fromisoformat(str(m.get("last_used_at") or m.get("created_at")).replace("Z", "+00:00"))
         except ValueError:
@@ -440,7 +442,8 @@ def register(mcp, me, RO, bind=None):
         probe=true (Mode B, real substitution): the same release-shaped workspace on a local probe/<name> branch,
         for replacing a declaration in Cascade itself and rebuilding to verify what `lab dir compare` predicted.
         A probe starts at the adopted release's tag (base: a branch, tag:<name> or a full commit), records the
-        commission and participant given, and is retired after 14 days unused (receipts are kept). It can be checked
+        commission and participant given, and is retired after 14 days unused (receipts are kept); a Phase C
+        commission's probe (its candidate foundation) is not retired for idleness. It can be checked
         with release_check but is never published: release_publish refuses it whatever the connection's
         permissions, and its checkout has no push URL. Adoption stays the Owner's."""
         return await _create(workspace, branch, base, purpose, probe, commission, participant_id)

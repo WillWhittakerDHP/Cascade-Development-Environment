@@ -1,0 +1,23 @@
+# Phase C: consolidation
+
+A accumulates, B batches, C consolidates, D deploys. A Phase C commission reconstructs one bounded subject as a mathematician would want to find it today, and owes a decision about every mathematical commitment assigned to it. The lead's skill is [`phase-c-consolidator`](../.claude/skills/phase-c-consolidator/SKILL.md); this page is depth for when a question arises, not a sequence.
+
+## A reconstruction is bounded
+
+The brief names the subject and the commitments. Inside that boundary everything may change: organizing concepts, common definitions, the direction of dependencies, which declarations exist. Outside it nothing does. When the work shows that the boundary is wrong, say so in the cards and let a successor take the wider or narrower subject; a subject can split, combine or outlive several reconstructions. Nothing reopens automatically.
+
+## Decide every commitment
+
+For each assigned commitment say which it is: established (and where, at what scope), answered elsewhere, ruled out (by what), required and missing, suggested, or outside scope. A redundant declaration is removed only after its uses are re-established on the replacement. A tempting merger is tested before it is made: if a separating case exists, two results survive, perhaps as two cases of one section. Keep the witness, the alternative proof that teaches something and the motivating problem, even when the formulation that carried them goes.
+
+## Leads from the structural sweep are not findings
+
+`sweep_candidates`, Loogle, related-statement search and unfolded comparisons propose where to look. A duplicate lead may be a genuine duplicate, two results that only print alike, or one result that is a special case of another. Read `sweep_candidates` with `state="all"` or another explicit state when you only want to see leads: the default `state="new"` marks what it returns as presented. Reconcile a lead with the current declarations before acting: an examined lead does not mean a fix landed, and a fix that landed is regression evidence, not work to repeat.
+
+## Isolation and recovery
+
+The cards are in the commission's working edition. The Lean is a probe: a release-shaped checkout of Cascade at the adopted release, on a `probe/*` branch that is never pushed, built offline against the server's shelf. In it you can change or remove an inherited declaration, watch its callers fail (`lake build`), repair them, and show with `release_check` that the whole candidate foundation builds and passes the Audit, with every axiom change named. Building and verifying a candidate needs only the ordinary `lean` permission; publishing a branch to Cascade needs `release`, and a probe can't be published at all. Adoption is the Owner's. A change may leave callers broken for a while. Write that down where it matters, in the card that depends on it, so a fresh lead can pick it up: what changed, which callers are broken, what each needs. A fresh lead works from the brief, the edition's cards, the workspaces and the specialists' returns; a return that arrives after a stop is held, against the version it was made on, for the next lead.
+
+## Juries and enactment
+
+For a consequential replacement, [jury service in C](../.claude/specialists/COLLABORATION.md#jury-service-in-c) describes the readings. Preparers are witnesses for what they built; jurors read independently first. Judgment is by part, and integration is a part. A counterexample defeats the affected claim whatever else agrees. The Archivist's ENACT applies exactly the settled parts, in the edition only, and names what landed after a partial failure. Bringing an edition's result into production, and accepting conclusions under the [one firm rule](README.md#conclusions-and-resolution), are separate steps.

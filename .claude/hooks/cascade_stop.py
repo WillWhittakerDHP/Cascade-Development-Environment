@@ -23,8 +23,8 @@ import time
 import urllib.request
 from pathlib import Path
 
-CID = re.compile(r"\b(?:B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3}|[AB]\d{3})\b")      # B3-A14 (B3-A-14 as ChatGPT writes it), CE-01
-CID_LINE = re.compile(r"(?im)^[\s>*#_`-]*commission(?:\s+(?:id|number|no\.?))?[\s*_`]*[:\-\u2014][\s*_`]*(B\d{1,2}-[AB]-?\d{2,3}|CE-?\d{2,3}|[AB]\d{3})\b")
+CID = re.compile(r"\b(?:B\d{1,2}-[AB]-?\d{2,3}|C[ET]-?\d{2,3}|[ABC]\d{3})\b")  # B3-A14 (B3-A-14 as ChatGPT writes it), CE-01, C001, CT-01
+CID_LINE = re.compile(r"(?im)^[\s>*#_`-]*commission(?:\s+(?:id|number|no\.?))?[\s*_`]*[:\-\u2014][\s*_`]*(B\d{1,2}-[AB]-?\d{2,3}|C[ET]-?\d{2,3}|[ABC]\d{3})\b")
 STATE = Path(os.environ.get("CASCADE_HOME") or Path.home() / ".cascade")
 STOPPED = STATE / "stopped"
 # What a stopped agent may still do: read, read the commission, file returns (a specialist's own; a lead files those of
@@ -66,9 +66,12 @@ def first_user_text(transcript_path):
 
 
 def phase(cid):
-    """A, B, E (engineering) or None (recovery RR-…), from the number: A001/B001, B3-A14, CE-01, RR-13."""
-    if re.fullmatch(r"[AB]\d{3}", cid):
+    """A, B, C, E (engineering) or None (recovery RR-…), from the number: A001/B001/C001, B3-A14, CE-01, CT-01 (a
+    Phase C trial), RR-13."""
+    if re.fullmatch(r"[ABC]\d{3}", cid):
         return cid[0]
+    if cid.startswith("CT-"):
+        return "C"
     m = re.fullmatch(r"B\d{1,2}-([AB])\d{2,3}", cid)
     if m:
         return m.group(1)
@@ -76,14 +79,15 @@ def phase(cid):
 
 
 def cards_only(cid):
-    """Phase A and B mathematical commissions: the mathematics lives in the cards; no lead handoff or lead report."""
-    return phase(cid) in ("A", "B")
+    """Phase A, B and C mathematical commissions: the mathematics lives in the cards (for C, in its working edition's
+    cards); no lead handoff or lead report."""
+    return phase(cid) in ("A", "B", "C")
 
 
 def canonical(cid):
     """One form for a commission number: B3-A-14 and B3-A14 are the same commission, stored as B3-A14; CE01 is
     CE-01."""
-    return re.sub(r"^CE(\d)", r"CE-\1", re.sub(r"^(B\d{1,2}-[AB])-(\d)", r"\1\2", cid))
+    return re.sub(r"^(C[ET])(\d)", r"\1-\2", re.sub(r"^(B\d{1,2}-[AB])-(\d)", r"\1\2", cid))
 
 
 def commission(inp):
@@ -210,15 +214,26 @@ def sessionstart(inp, event="SessionStart"):
         bad = [k for k, v in st.get("filed", {}).items() if isinstance(v, dict) and v.get("error")]
         extra = ("\nNOT filed to the lab (" + ", ".join(bad) + "): tell Will.") if bad else ""
         text = (NOTICE_CARDS if cards_only(cid) else NOTICE).format(cid=cid, extra=extra)
+        if phase(cid) == "C":
+            text += ("\nPhase C: the archivist's PRESERVE keeps partial work, broken callers and late returns in the "
+                     "edition against the versions they were made on; it never enacts. A fresh lead of the "
+                     "continuing commission finishes the reconstruction.")
         out({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}})
     if src == "startup":
         ph, cards = phase(cid), cards_only(cid)
-        skill = {"A": "phase-a-investigator", "B": "phase-b-synthesizer"}.get(ph)
+        skill = {"A": "phase-a-investigator", "B": "phase-b-synthesizer", "C": "phase-c-consolidator"}.get(ph)
         lines = [f"Cascade commission {cid}: Phase {ph} — load the {skill} skill if you lead it." if skill else
                  f"Cascade commission {cid}" + (" (engineering)." if ph == "E" else ".")]
         if cards:
             lines.append("The question is the brief in commission_status. The mathematics is in the current cards "
                          "(research_on for the question's concepts). Leads write no handoff and file no report.")
+        if ph == "C":
+            lines.append("Phase C works in its working edition: every call that names this commission reaches the "
+                         "edition's cards (commission_status shows its store), never production. Its Lean lives in "
+                         "the commission's workspaces (workspace_list). Unfinished work is recovered from the "
+                         "edition, the workspaces and the returns, not from any transcript"
+                         + (" (a trial of the C route: CT numbers never take a live C number)." if cid.startswith("CT-")
+                            else "."))
         r, err = lab("commission_status", {"commission": cid})
         if r is None:
             lines.append(f"Could not read the commission from the lab ({err}). If it is new, register it with "
@@ -267,9 +282,36 @@ def first_prompt(inp):
     sessionstart(dict(inp, source="startup"), event="UserPromptSubmit")
 
 
+# In a Phase C session, the Cascade Lab tools that read or write commission-scoped state must name a Phase C
+# commission: the gateway routes such a call to the commission's working edition (and its own sweep ledger), while
+# a call naming none would reach production (CE-23). Tools without a commission parameter are not listed.
+C_SCOPED = re.compile(r"__(?:research_(?!schema$|status$)\w+|sweep_\w+|bank_(?!status$)\w+|workspace_(?:create|publish|retire|sync)"
+                      r"|file_(?:write|edit)|commission_(?:open|status|stop)|participant_issue|return_(?:file|mark)"
+                      r"|release_workspace_create)$")
+
+
+def phase_c_guard(inp):
+    """Deny a commission-scoped Cascade Lab call from a Phase C session unless it names a Phase C commission."""
+    name = inp.get("tool_name") or ""
+    if "Cascade_Lab__" not in name or not C_SCOPED.search(name):
+        return
+    cid = commission(inp)
+    if not cid or phase(cid) != "C":
+        return
+    named = (inp.get("tool_input") or {}).get("commission")
+    if isinstance(named, str) and CID.fullmatch(named.strip()) and phase(canonical(named.strip())) == "C":
+        return
+    out({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                "permissionDecisionReason": (
+                                    f"CASCADE PHASE C: this session works in commission {cid}'s working edition. "
+                                    f"{name.split('__')[-1]} must name it: pass commission=\"{cid}\" (and your "
+                                    "participant_id). Without it the call would reach production.")}})
+
+
 def pretooluse(inp):
     m = marker(inp)
     if not m.exists():
+        phase_c_guard(inp)
         sys.exit(0)
     name = inp.get("tool_name") or ""
     st = json.loads(m.read_text())

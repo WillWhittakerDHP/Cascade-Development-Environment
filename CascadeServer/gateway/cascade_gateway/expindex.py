@@ -92,6 +92,11 @@ async def cited_units():
     return [(u["source"], u["path"], u.get("records") or []) for u in res.get("units") or []]
 
 
+def _phase_c(cid) -> bool:
+    """A Phase C commission (C001, CT-01): its workspaces never feed the production experimental index or sweep."""
+    return isinstance(cid, str) and bool(re.fullmatch(r"C\d{3}|CT-\d{2,3}", cid))
+
+
 def published_units():
     """Lean files each published research workspace added or changed (its latest published commit against the commit
     it started from), newest workspace first."""
@@ -104,6 +109,8 @@ def published_units():
         except (OSError, ValueError):
             continue
         ws, mt = rec.get("workspace"), m.stat().st_mtime
+        if _phase_c(rec.get("commission")):           # Phase C work stays in its edition (CE-23)
+            continue
         if ws and (ws not in latest or mt > latest[ws][0]):
             latest[ws] = (mt, rec["commit"])
     out = []
@@ -111,6 +118,8 @@ def published_units():
         try:
             C.check_ws_id(ws)
             meta = json.loads(C.ws_meta_path(ws).read_text())       # retired workspaces too: their Git survives
+            if _phase_c(meta.get("commission")):
+                continue
             base = meta.get("head_at_creation")
             if not base:
                 continue

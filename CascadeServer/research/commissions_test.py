@@ -194,6 +194,33 @@ r = call("/commission/return", {"commission": "A097", "participant_id": "lead", 
 ok(r["ok"], "a stopped lead can still file an openings return", r)
 pv = call("/commission/status", {"commission": "A097"})["preservation"]
 ok(any("not covered" in o for o in pv["outstanding"]), "and it is outstanding until covered", pv)
+
+# Phase C (CE-23): live C001 and trials CT-01 are Phase C, cards-only, with the consolidator's skill; a successor
+# continues one and a split opens two successors of the same predecessor.
+r = call("/commission/open", {"commission": "C001", "text": "# Consolidate\n\nA subject."})
+ok(not r["ok"] and "working edition" in r["error"], "production refuses to open a Phase C commission", r)
+r = call("/commission/open", {"commission": "CT-09", "text": "# x"})
+ok(not r["ok"] and "working edition" in r["error"], "production refuses to open a Phase C trial", r)
+m.EDITION = "c-test"          # from here the service is a working edition
+r = call("/commission/open", {"commission": "A555", "text": "# x"})
+ok(not r["ok"] and "only Phase C" in r["error"], "an edition refuses to open a non-C commission", r)
+r = call("/commission/open", {"commission": "C001", "text": "# Consolidate\n\nA subject."})
+ok(r["ok"] and r["phase"] == "C" and r["phase_skill"] == "phase-c-consolidator", "Phase C from the number C001", r)
+r = call("/commission/open", {"commission": "ct01", "text": "# x"})
+ok(not r["ok"], "a lower-case trial number is refused", r)
+r = call("/commission/open", {"commission": "CT01", "text": "# Trial\n\nA trial of the C route."})
+ok(r["ok"] and r["commission"] == "CT-01" and r["phase"] == "C" and r["phase_skill"] == "phase-c-consolidator",
+   "a Phase C trial CT01 is CT-01, Phase C", r)
+st = call("/commission/status", {"commission": "CT-01"})
+ok(st["ok"] and st["commission"].get("kind") == "trial" and st["commission"].get("edition") == "c-test",
+   "a trial is marked kind trial, apart from live C, with its edition", st.get("commission"))
+r = call("/commission/handoff", {"commission": "CT-01", "participant_id": "lead", "text": "# Handoff"})
+ok(not r["ok"] and "no handoff" in r["error"], "Phase C: no lead handoff", r)
+r = call("/commission/return", {"commission": "C001", "participant_id": "lead", "report_request_id": "lead-1", "text": "x"})
+ok(not r["ok"], "Phase C: no lead report", r)
+for k in ("CT-02", "CT-03"):
+    r = call("/commission/open", {"commission": k, "text": "# Successor", "continues": "CT-01"})
+    ok(r["ok"] and r["continues"] == "CT-01", f"{k} continues CT-01 (a subject may split into successors)", r)
 srv.shutdown()
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)

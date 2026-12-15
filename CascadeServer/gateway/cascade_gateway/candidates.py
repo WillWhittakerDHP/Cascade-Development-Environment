@@ -27,6 +27,7 @@ ROOT = C.STATE / "sweep"
 RUNS = ROOT / "runs"
 LATEST = ROOT / "latest.json"
 LEDGER = ROOT / "ledger.json"
+EDITIONS = ROOT / "editions"            # one ledger per working edition (Phase C), never production's
 STATES = ("new", "presented", "promising", "examined", "rejected")
 MARKS = ("promising", "examined", "rejected", "new")
 NOTE = ("Structural leads from a deterministic sweep of the adopted build's own statements, the experimental index "
@@ -64,9 +65,20 @@ def _code_digest():
     return h.hexdigest()[:16]
 
 
-def load_ledger() -> dict:
+def edition_ledger(name: str) -> Path:
+    """A working edition's own ledger (CE-23): a copy of the production ledger taken the first time the edition's
+    Phase C work reads the sweep. Its listing and marks change only this copy; production's ledger never sees them."""
+    path = EDITIONS / f"{name}.json"
+    with _LEDGER_LOCK:
+        if not path.exists():
+            EDITIONS.mkdir(parents=True, exist_ok=True)
+            C.atomic_json(path, {"__snapshot__": {"from": "production", "at": C.now()}, **(_cached_json(LEDGER) or {})})
+    return path
+
+
+def load_ledger(path: Path | None = None) -> dict:
     """A private copy (callers modify it under _LEDGER_LOCK and write it back)."""
-    led = _cached_json(LEDGER)
+    led = _cached_json(path or LEDGER)
     return json.loads(json.dumps(led)) if led else {}
 
 
@@ -167,7 +179,7 @@ def _matches(c, query):
         q in json.dumps(c.get("detail") or {}).lower()
 
 
-def list_candidates(kind=None, state="new", query=None, limit=20, offset=0, present=True, by=None):
+def list_candidates(kind=None, state="new", query=None, limit=20, offset=0, present=True, by=None, ledger=None):
     """Ranked candidates of the latest run. state: new (never presented or marked; the default), presented,
     promising, examined, rejected, or all. Listing new candidates marks them presented (present=False doesn't)."""
     run = latest_run()
@@ -179,8 +191,9 @@ def list_candidates(kind=None, state="new", query=None, limit=20, offset=0, pres
         raise C.GatewayError(f"kind: one of {', '.join(SW.KIND_WEIGHT)}")
     limit = max(1, min(int(limit or 20), 100))
     offset = max(0, int(offset or 0))
+    path = ledger or LEDGER
     with _LEDGER_LOCK:
-        led = load_ledger()
+        led = load_ledger(path)
         rows = [c for c in run["candidates"]
                 if (kind is None or c["kind"] == kind)
                 and (state == "all" or (led.get(c["fingerprint"]) or {}).get("state", "new") == state)
@@ -190,30 +203,32 @@ def list_candidates(kind=None, state="new", query=None, limit=20, offset=0, pres
             for c in page:
                 e = led.setdefault(c["fingerprint"], {"state": "new", "kind": c["kind"], "marks": []})
                 e["state"], e["presented_at"], e["presented_to"] = "presented", C.now(), by
-            C.atomic_json(LEDGER, led)
+            C.atomic_json(path, led)
     out = []
     for c in page:
         e = led.get(c["fingerprint"]) or {}
         out.append({**c, "members": [{k: v for k, v in m.items() if v is not None} for m in c["members"]],
                     "ledger": {"state": e.get("state", "new"), "marks": e.get("marks", [])[-3:]}})
     return {"run": run["run"], "at": run["at"], "inputs": run["inputs"], "kind": kind, "state": state,
-            "total": len(rows), "offset": offset, "results": out, "note": NOTE}
+            "total": len(rows), "offset": offset, "results": out, "note": NOTE,
+            **({"ledger": f"edition:{path.stem}"} if path != LEDGER else {})}
 
 
-def mark(fingerprint, state, note, by):
+def mark(fingerprint, state, note, by, ledger=None):
     if state not in MARKS:
         raise C.GatewayError(f"state: one of {', '.join(MARKS)}")
     if not isinstance(note, str) or not note.strip() or len(note) > 2000:
         raise C.GatewayError("note: what was examined and why this state, 1-2000 characters")
+    path = ledger or LEDGER
     with _LEDGER_LOCK:
-        led = load_ledger()
+        led = load_ledger(path)
         if fingerprint not in led:
             raise C.NotFound(f"no candidate {fingerprint} in the ledger")
         e = led[fingerprint]
         e["state"] = state
         e.setdefault("marks", []).append({"state": state, "note": note.strip(), "by": by, "at": C.now()})
-        C.atomic_json(LEDGER, led)
-    return {"fingerprint": fingerprint, **e}
+        C.atomic_json(path, led)
+    return {"fingerprint": fingerprint, **e, **({"ledger": f"edition:{path.stem}"} if path != LEDGER else {})}
 
 
 def for_names(names, limit=5):

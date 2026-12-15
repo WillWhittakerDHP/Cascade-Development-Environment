@@ -153,6 +153,7 @@ now = datetime.datetime(2026, 12, 30, tzinfo=datetime.timezone.utc)
 make_probe("prb-old", "2026-12-15T00:00:00Z")
 make_probe("prb-recent", "2026-12-17T00:00:00Z")
 make_probe("rel-old", "2026-11-01T00:00:00Z", probe=False)
+make_probe("prb-c", "2026-11-01T00:00:00Z", commission="CT-01")     # a Phase C candidate foundation
 RETIRED = []
 
 
@@ -163,6 +164,7 @@ def fake_retire(principal, ws, bound=None):
 C.retire_ws = fake_retire
 done = RL.retire_idle_probes(now)
 # prb-1 (checked above, today) is 22 days before this `now`; prb-old 15 days; prb-recent 13; rel-old is no probe
+check("prb-c" not in RETIRED, "a Phase C commission's probe is not retired for idleness (CE-23)", done)
 check(sorted(d["ws"] for d in done) == ["prb-1", "prb-old"] and "prb-recent" not in RETIRED and "rel-old" not in RETIRED,
       "probes unused for 14 days or more are retired; one unused for 13 days and a release workspace are not", done)
 check("14 days" in json.loads(C.ws_meta_path("prb-old").read_text())["retired_because"], "the retirement says why")

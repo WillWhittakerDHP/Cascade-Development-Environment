@@ -932,7 +932,8 @@ def publish(principal, ws, message: str, push: bool = True, bound: dict | None =
         res["push"] = push_branch(ws, m["branch"])
         if res["push"]["pushed"]:
             (STATE / "published").mkdir(exist_ok=True)
-            atomic_json(STATE / "published" / (head + ".json"), {"workspace": ws, "commit": head})
+            atomic_json(STATE / "published" / (head + ".json"), {"workspace": ws, "commit": head,
+                                                                 "commission": (bound or {}).get("commission")})
     return res
 
 

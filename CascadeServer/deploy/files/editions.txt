@@ -1,0 +1,8 @@
+# Working editions of the research memory (CE-23): one isolated instance of CascadeResearch per Phase C
+# reconstruction, over its own branch consolidation/<name> of the memory, started from production the first time.
+# One name per line (lowercase letters, digits, hyphens; 2-31 characters), then optional text after "#".
+# Step 71 provisions each name listed here and stops any edition no longer listed (its branch and files stay).
+# A commission opened with commission_open(store="edition:<name>") lives in that edition: every call naming it is
+# routed there, and nothing it writes reaches production. Adding an edition is a material resource decision for the
+# Owner (each instance is a service of up to 512 MB); the trial edition below was named in CE-23.
+c-trial-1  # CE-23: trials of the Phase C route (CT-nn commissions)
