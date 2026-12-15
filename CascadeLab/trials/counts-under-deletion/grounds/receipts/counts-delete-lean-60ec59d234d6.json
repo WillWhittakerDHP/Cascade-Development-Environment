@@ -25,10 +25,10 @@
   "CascadeLab.Trials.CountsUnderDeletion.shortcut_exact_of_mem": "kernel_checked",
   "CascadeLab.Trials.CountsUnderDeletion.shortcut_wrong_without_presence": "kernel_checked"
  },
- "wall_s": 1.295,
+ "wall_s": 4.457,
  "lab": [],
  "file": "grounds/CountsDelete.lean",
  "sha256": "60ec59d234d6ee4b7646d917af83cdf1aa779391855ce8e2a9de6e3b3554a23c",
  "build": "1.0.1+lean4.36.0 (build key 4d236f2ee8f25343)",
- "at": "2026-12-15T20:14:31Z"
+ "at": "2026-12-15T20:39:04Z"
 }
