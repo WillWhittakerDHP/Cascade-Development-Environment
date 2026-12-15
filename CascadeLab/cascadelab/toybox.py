@@ -30,6 +30,7 @@ import hashlib
 import importlib.util
 import itertools
 import json
+import os
 import platform
 from collections import Counter
 from pathlib import Path
@@ -240,8 +241,8 @@ def keep(files, name, claim=None, interpretation=None, by=None, cmd=None, where=
             if r.get("fixture"):
                 named.append(str(Path(r["spec"]["path"]).parent / r["fixture"]["path"]))
         for n in named:
-            if n and Path(n).is_file() and str(Path(n)) not in map(str, map(Path, files)):
-                files.append(n)
+            if n and Path(n).is_file() and os.path.normpath(n) not in {os.path.normpath(str(x)) for x in files}:
+                files.append(os.path.normpath(n))
     for f in files:
         b = Path(f).read_bytes()
         if _protected(b):
@@ -262,7 +263,7 @@ def keep(files, name, claim=None, interpretation=None, by=None, cmd=None, where=
     (d / "KEPT.json").write_text(json.dumps(kept, indent=1) + "\n")
     if interpretation:
         reinterpret(d, by or "unnamed", interpretation, claim)
-    return {"kept": str(d), "behaviour_sha256": kept["behaviour_sha256"], "files": [i["path"] for i in items]}
+    return {"kept": os.path.relpath(d), "behaviour_sha256": kept["behaviour_sha256"], "files": [i["path"] for i in items]}
 
 
 def reinterpret(d, by, text, reading_of=None):
