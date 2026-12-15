@@ -286,7 +286,8 @@ def first_prompt(inp):
 # commission: the gateway routes such a call to the commission's working edition (and its own sweep ledger), while
 # a call naming none would reach production (CE-23). Tools without a commission parameter are not listed.
 C_SCOPED = re.compile(r"__(?:research_(?!schema$|status$)\w+|sweep_\w+|bank_(?!status$)\w+|workspace_(?:create|publish|retire|sync)"
-                      r"|file_(?:write|edit)|commission_(?:open|status|stop)|participant_issue|return_(?:file|mark))$")
+                      r"|file_(?:write|edit)|commission_(?:open|status|stop)|participant_issue|return_(?:file|mark)"
+                      r"|release_workspace_create)$")
 
 
 def phase_c_guard(inp):

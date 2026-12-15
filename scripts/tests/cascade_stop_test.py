@@ -209,6 +209,9 @@ for tool, ti, want in (("mcp__Cascade_Lab__sweep_candidates", {"state": "new"}, 
                        ("mcp__Cascade_Lab__lean_check", {"workspace": "w"}, None),
                        ("mcp__Cascade_Lab__bank_status", {}, None),
                        ("mcp__Cascade_Lab__bank_open", {"case": "x"}, "deny"),
+                       ("mcp__Cascade_Lab__release_workspace_create", {"probe": True}, "deny"),
+                       ("mcp__Cascade_Lab__release_workspace_create", {"probe": True, "commission": "CT-05"}, None),
+                       ("mcp__Cascade_Lab__release_check", {"workspace": "p"}, None),
                        ("Bash", {}, None)):
     rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "glead", "transcript_path": g_lead,
                      "tool_name": tool, "tool_input": ti})

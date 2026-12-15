@@ -16,7 +16,7 @@ For each assigned commitment say which it is: established (and where, at what sc
 
 ## Isolation and recovery
 
-The cards are in the commission's working edition; the Lean is in its workspaces, with the reconstructed modules copied in under the commission's namespace. A change to a definition may leave callers broken for a while. Write that down where it matters, in the card that depends on it, so a fresh lead can pick it up: what changed, which callers are broken, what each needs. A fresh lead works from the brief, the edition's cards, the workspaces and the specialists' returns; a return that arrives after a stop is held, against the version it was made on, for the next lead.
+The cards are in the commission's working edition. The Lean is a probe: a release-shaped checkout of Cascade at the adopted release, on a `probe/*` branch that is never pushed, built offline against the server's shelf. In it you can change or remove an inherited declaration, watch its callers fail (`lake build`), repair them, and show with `release_check` that the whole candidate foundation builds and passes the Audit, with every axiom change named. Building and verifying a candidate needs only the ordinary `lean` permission; publishing a branch to Cascade needs `release`, and a probe can't be published at all. Adoption is the Owner's. A change may leave callers broken for a while. Write that down where it matters, in the card that depends on it, so a fresh lead can pick it up: what changed, which callers are broken, what each needs. A fresh lead works from the brief, the edition's cards, the workspaces and the specialists' returns; a return that arrives after a stop is held, against the version it was made on, for the next lead.
 
 ## Juries and enactment
 
