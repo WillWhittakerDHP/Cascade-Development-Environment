@@ -108,12 +108,12 @@ def run(decls, own_roots, limit_per_kind=2000, log=print, questions=()):
     # definitions with the same signature are reported only when their bodies use the same constants.
     for key, names in idx.by_key.items():
         names = sorted(n for n in names if n in big)
-        if len({n for _, n in names}) < 2 and not any(c.startswith("adopted") for c, _ in names):
-            continue
         adopted = [n for n in names if n[0].startswith("adopted")]
         exp = [n for n in names if not n[0].startswith("adopted")]
         if adopted and exp:
             add("experimental_in_adopted", adopted + exp, {"statement_key": key, "exact": True}, bonus=1.0)
+            continue
+        if len({n for _, n in names}) < 2:   # one declaration (possibly in several experimental commits)
             continue
         if all(by_name[n]["kind"] == "def" for n in names):
             groups = defaultdict(list)
