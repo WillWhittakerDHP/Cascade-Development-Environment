@@ -22,7 +22,7 @@ workspace, and only while research work has room: it waits whenever any job is q
 """
 from __future__ import annotations
 
-import asyncio, hashlib, json, os, subprocess, time
+import asyncio, hashlib, json, os, re, subprocess, time
 from pathlib import Path
 
 from . import core as C
@@ -32,6 +32,9 @@ ROOT = C.STATE / "expindex"
 UNITS = ROOT / "units"
 POINTERS = ROOT / "pointers.json"
 STATUS = ROOT / "status.json"
+GENERATION = ROOT / "generation.json"      # bumped at the end of a pass and every GEN_EVERY units: the overlay's key
+GEN_EVERY = 20
+RETRY_SECS = 6 * 3600                      # a transient failure (unreachable commit, killed job) is retried after this
 BODY = "CascadeLab/cascadelab/directory/DeclTrace.body.lean"
 PASS_SECS = float(os.environ.get("CASCADE_EXPINDEX_PASS_SECS", "1800"))
 ENABLED = os.environ.get("CASCADE_EXPINDEX", "1") == "1"
@@ -111,14 +114,16 @@ def published_units():
             base = meta.get("head_at_creation")
             if not base:
                 continue
-            r = subprocess.run(["git", f"--git-dir={C.ws_gitdir(ws)}", "diff", "--name-only", "--diff-filter=AM",
+            if not all(isinstance(x, str) and re.fullmatch(r"[0-9a-f]{40}", x) for x in (base, commit)):
+                continue
+            r = subprocess.run(["git", f"--git-dir={C.ws_gitdir(ws)}", "diff", "-z", "--name-only", "--diff-filter=AM",
                                 base, commit, "--", "*.lean"], capture_output=True, text=True, timeout=30,
                                env={"PATH": "/usr/bin:/bin", "HOME": str(C.STATE)})
         except Exception:  # noqa: BLE001 — a retired or unreadable workspace contributes nothing
             continue
         if r.returncode:
             continue
-        files = [p for p in r.stdout.splitlines() if I.allowed_experimental_file(p)][:MAX_PUBLISHED_FILES]
+        files = [p for p in r.stdout.split("\0") if p and I.allowed_experimental_file(p)][:MAX_PUBLISHED_FILES]
         out += [("exp:" + commit, p, [f"published:{ws}"]) for p in files]
     return out
 
@@ -140,19 +145,40 @@ def ensure_ws(ident):
     return ws
 
 
+def _transient(pid, cited, why):
+    """An infrastructure failure (commit not yet in the mirror, job killed or timed out, git timeout): recorded with
+    a retry time, never as the unit's result."""
+    old = load_pointers().get(pid) or {}
+    entry = {"error": str(why)[:600], "transient": True, "failures": old.get("failures", 0) + 1,
+             "retry_after": time.time() + RETRY_SECS, "at": C.now(), "cited": cited[:5]}
+    _save_pointer(pid, entry)
+    return entry
+
+
 async def build_unit(ident, ws, source, path, cited, body=None, ext=None):
-    """Compile and trace one unit (or find it already compiled under its content key); returns the pointer entry."""
+    """Compile and trace one unit (or find it already compiled under its content key); returns the pointer entry.
+    Only a sandbox report (compiled, or refused by Lean or the admission audit) becomes the unit's result; a closure
+    the gateway refuses to assemble (too large, not a research path) is a permanent pointer error; anything else is
+    transient and retried later."""
     from . import inspect as I
     if body is None:
-        body, ext = extractor()
+        body, ext = await asyncio.to_thread(extractor)
     bid = ident["build_id"]
     pid = pointer_id(bid, source, path)
     try:
         url, sources = await asyncio.to_thread(I.pinned_lean_inputs, path, source)
+    except C.NotFound as e:
+        return _transient(pid, cited, e)
     except C.GatewayError as e:
         entry = {"error": str(e)[:600], "at": C.now(), "cited": cited[:5]}
         _save_pointer(pid, entry)
         return entry
+    except Exception as e:  # noqa: BLE001 — undecodable file, git timeout: never stall the pass
+        if isinstance(e, UnicodeDecodeError):
+            entry = {"error": "a file of the closure is not UTF-8", "at": C.now(), "cited": cited[:5]}
+            _save_pointer(pid, entry)
+            return entry
+        return _transient(pid, cited, f"{type(e).__name__}: {e}")
     key = unit_key(bid, ext, sources)
     f = UNITS / f"{key}.json"
     if not f.exists():
@@ -160,14 +186,16 @@ async def build_unit(ident, ws, source, path, cited, body=None, ext=None):
         t0 = time.time()
         try:
             job, out, err = await C.run_job(ws, "elab", ["trace-pinned"], stdin=payload, timeout=1800)
-            rep = C.parse_json_tail(out) or {}
-            ok, error = bool(rep.get("ok")) and not job["exit"], rep.get("error") or (err[-1500:] if job["exit"] else None)
-        except C.GatewayError as e:
-            rep, ok, error = {}, False, str(e)
+        except Exception as e:  # noqa: BLE001 — timeout, cancellation by a restart, admission: retry later
+            return _transient(pid, cited, f"{type(e).__name__}: {e}")
+        rep = C.parse_json_tail(out)
+        if not isinstance(rep, dict) or "ok" not in rep:
+            return _transient(pid, cited, f"no sandbox report (exit {job.get('exit')}): {err[-400:]}")
+        ok = bool(rep.get("ok")) and not job["exit"]
         unit = {"schema": SCHEMA, "key": key, "build_id": bid, "build": ident["name"], "extractor": ext,
                 "source": source, "path": path, "url": url, "module": Path(path).stem,
                 "closure": {p: hashlib.sha256(t.encode()).hexdigest() for p, t in sorted(sources.items())},
-                "ok": ok, "error": None if ok else str(error or "no result")[-1500:],
+                "ok": ok, "error": None if ok else str(rep.get("error") or "refused")[-1500:],
                 "secs": round(time.time() - t0, 1), "compiled_at": C.now(),
                 "records": [{k: r[k] for k in KEEP if k in r} for r in rep.get("records") or []] if ok else []}
         UNITS.mkdir(parents=True, exist_ok=True)
@@ -177,6 +205,11 @@ async def build_unit(ident, ws, source, path, cited, body=None, ext=None):
     return entry
 
 
+def bump_generation():
+    ROOT.mkdir(parents=True, exist_ok=True)
+    C.atomic_json(GENERATION, {"at": C.now(), "ns": time.time_ns()})
+
+
 def _quiet():
     a = C.ADMISSION
     return not a.waiting and len(a.running) <= a.capacity() - 2
@@ -184,33 +217,53 @@ def _quiet():
 
 async def run_pass(log=print):
     from . import inspect as I
-    bname, ident = I.resolve_build(None, None)
-    ws = ensure_ws(ident)
-    body, ext = extractor()
+    bname, ident = await asyncio.to_thread(I.resolve_build, None, None)
+    ws = await asyncio.to_thread(ensure_ws, ident)
+    body, ext = await asyncio.to_thread(extractor)
     units, seen = [], set()
     for u in await cited_units() + await asyncio.to_thread(published_units):
         if (u[0], u[1]) not in seen:
             seen.add((u[0], u[1]))
             units.append(u)
-    ptrs = load_pointers()
-    todo = [u for u in units if pointer_id(ident["build_id"], u[0], u[1]) not in ptrs]
+    ptrs, now = load_pointers(), time.time()
+
+    def due(u):
+        e = ptrs.get(pointer_id(ident["build_id"], u[0], u[1]))
+        return e is None or (e.get("transient") and e.get("retry_after", 0) <= now)
+    todo = [u for u in units if due(u)]
     st = {"schema": SCHEMA, "build": bname, "pass_started": C.now(), "units": len(units), "pending": len(todo),
-          "done_this_pass": 0, "failed_this_pass": 0}
+          "done_this_pass": 0, "failed_this_pass": 0, "transient_this_pass": 0}
     ROOT.mkdir(parents=True, exist_ok=True)
     C.atomic_json(STATUS, st)
-    for source, path, cited in todo:
+    for n, (source, path, cited) in enumerate(todo, 1):
         while not _quiet():
             await asyncio.sleep(20)
-        entry = await build_unit(ident, ws, source, path, cited, body, ext)
-        ok = "key" in entry and read_unit(entry["key"]).get("ok")
+        try:
+            entry = await build_unit(ident, ws, source, path, cited, body, ext)
+            ok = "key" in entry and read_unit(entry["key"]).get("ok")
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:  # noqa: BLE001 — one unit never stops the pass
+            entry, ok = _transient(pointer_id(ident["build_id"], source, path), cited, f"{type(e).__name__}: {e}"), False
         st["done_this_pass"] += 1
-        st["failed_this_pass"] += 0 if ok else 1
+        st["transient_this_pass"] += 1 if entry.get("transient") else 0
+        st["failed_this_pass"] += 0 if ok or entry.get("transient") else 1
         st["pending"] -= 1
         st["last_unit"] = {"source": source, "path": path, "ok": bool(ok), "at": C.now()}
         C.atomic_json(STATUS, st)
+        if n % GEN_EVERY == 0:
+            bump_generation()
+    bump_generation()
     st["pass_finished"] = C.now()
     C.atomic_json(STATUS, st)
-    log(f"expindex: pass done, {st['done_this_pass']} units ({st['failed_this_pass']} not compiled)")
+    log(f"expindex: pass done, {st['done_this_pass']} units ({st['failed_this_pass']} not compiled, "
+        f"{st['transient_this_pass']} to retry)")
+    try:
+        idx, _ = await asyncio.to_thread(I.ref_index, ident)       # build the merged index off the event loop
+        if idx is not None:
+            await asyncio.to_thread(idx.struct_with_experimental)
+    except Exception as e:  # noqa: BLE001
+        log(f"expindex: merged index warm-up skipped: {type(e).__name__}: {e}")
     from . import candidates as CA
     await CA.run_sweep()          # a no-op when nothing the sweep reads has changed
 
@@ -245,11 +298,11 @@ async def worker():
 
 def overlay(build_id: str):
     """(generation, [(key, tree, meta)]) of every compiled experimental declaration for this build, one copy per
-    content key (the first citing (commit, path) names it). Cached on pointers.json's identity."""
+    content key (the first citing (commit, path) names it). Cached on the pass generation (generation.json), which
+    the worker bumps every GEN_EVERY units and at the end of a pass, so searches are not rebuilt after every unit."""
     try:
-        s = POINTERS.stat()
-        gen = (s.st_mtime_ns, s.st_size)
-    except OSError:
+        gen = (json.loads(GENERATION.read_text())["ns"],)
+    except (OSError, ValueError, KeyError):
         return None, []
     c = _CACHE.get(build_id)
     if c and c[0] == gen:
@@ -296,15 +349,18 @@ def status(build_id: str | None = None):
     except OSError:
         gen = None
     if gen is None or _STATUS_CACHE.get("gen") != gen:
-        ok = fail = 0
+        ok = fail = retry = 0
         for pid, e in load_pointers().items():
             if build_id is not None and not pid.startswith(build_id + " "):
+                continue
+            if e.get("transient"):
+                retry += 1
                 continue
             try:
                 good = bool(e.get("key")) and read_unit(e["key"]).get("ok")
             except (OSError, ValueError):
                 good = False
             ok, fail = ok + bool(good), fail + (not good)
-        _STATUS_CACHE.update(gen=gen, counts=(ok, fail))
-    ok, fail = _STATUS_CACHE["counts"]
-    return {**st, "enabled": ENABLED, "units_indexed": ok, "units_not_compiled": fail}
+        _STATUS_CACHE.update(gen=gen, counts=(ok, fail, retry))
+    ok, fail, retry = _STATUS_CACHE["counts"]
+    return {**st, "enabled": ENABLED, "units_indexed": ok, "units_not_compiled": fail, "units_to_retry": retry}

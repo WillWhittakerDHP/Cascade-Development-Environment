@@ -86,7 +86,7 @@ def now():
 
 
 def atomic_json(path: Path, obj):
-    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.{uuid.uuid4().hex[:8]}.tmp")   # unique per writer, threads too
     with open(tmp, "w") as f:
         json.dump(obj, f, indent=1)
         f.flush(); os.fsync(f.fileno())

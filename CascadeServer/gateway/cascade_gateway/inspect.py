@@ -436,7 +436,7 @@ class RefIndex:
             t0 = time.time()
             merged = ST.StructIndex(list(self._struct_recs) + extra)
             merged.secs = round(time.time() - t0, 2)
-            self._merged = (gen, merged)
+            self._merged = (gen, merged)       # one assignment: a concurrent reader sees the old or the new pair
         return self._merged[1]
 
     @property

@@ -18,7 +18,7 @@ examine, never a finding: nothing here accepts an equivalence, changes mathemati
 """
 from __future__ import annotations
 
-import asyncio, hashlib, json, time
+import asyncio, hashlib, json, threading, time
 from pathlib import Path
 
 from . import core as C, expindex as EX, sweep as SW
@@ -35,6 +35,26 @@ NOTE = ("Structural leads from a deterministic sweep of the adopted build's own 
         "names and instances), nothing is unfolded, and an equivalence or generalization is a hypothesis until a "
         "person reads both statements. Mark what you examine (sweep_mark) so it is not offered again.")
 _LOCK = asyncio.Lock()
+_LEDGER_LOCK = threading.RLock()        # every ledger read-modify-write, from the loop or a worker thread
+_READ_CACHE: dict = {}
+
+
+def _cached_json(path):
+    """A JSON file, parsed once per file identity (mtime, size)."""
+    try:
+        s = path.stat()
+    except OSError:
+        return None
+    ident = (s.st_mtime_ns, s.st_size)
+    hit = _READ_CACHE.get(path)
+    if hit and hit[0] == ident:
+        return hit[1]
+    try:
+        val = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+    _READ_CACHE[path] = (ident, val)
+    return val
 
 
 def _code_digest():
@@ -45,18 +65,19 @@ def _code_digest():
 
 
 def load_ledger() -> dict:
-    try:
-        return json.loads(LEDGER.read_text())
-    except (OSError, ValueError):
-        return {}
+    """A private copy (callers modify it under _LEDGER_LOCK and write it back)."""
+    led = _cached_json(LEDGER)
+    return json.loads(json.dumps(led)) if led else {}
+
+
+def _ledger_view() -> dict:
+    """The ledger for reading only (shared, do not modify)."""
+    return _cached_json(LEDGER) or {}
 
 
 def latest_run():
-    try:
-        rid = json.loads(LATEST.read_text())["run"]
-        return json.loads((RUNS / f"{rid}.json").read_text())
-    except (OSError, ValueError, KeyError):
-        return None
+    lt = _cached_json(LATEST)
+    return _cached_json(RUNS / f"{lt['run']}.json") if lt and lt.get("run") else None
 
 
 async def open_questions():
@@ -101,24 +122,37 @@ async def run_sweep(force=False, log=print):
                   "code": _code_digest(), "questions": qd, "question_count": len(questions)}
         rid = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()[:16]
         if not force and (RUNS / f"{rid}.json").exists():
-            return summary(json.loads((RUNS / f"{rid}.json").read_text()), unchanged=True)
+            run = json.loads((RUNS / f"{rid}.json").read_text())
+            _record(run)                       # backfill, should an earlier run have stopped before its ledger
+            C.atomic_json(LATEST, {"run": rid, "at": run["at"]})
+            return summary(run, unchanged=True)
         roots = set(I.LIBRARY_ROOTS)
         res = await asyncio.to_thread(SW.run, decls, roots, 2000, lambda m: None, questions)
         run = {"schema": SW.SCHEMA, "run": rid, "at": C.now(), "inputs": inputs, **res}
         RUNS.mkdir(parents=True, exist_ok=True)
         C.atomic_json(RUNS / f"{rid}.json", run)
+        _record(run)                           # the ledger before the run becomes the latest
         C.atomic_json(LATEST, {"run": rid, "at": run["at"]})
-        led = load_ledger()
-        for c in run["candidates"]:
-            e = led.setdefault(c["fingerprint"], {"state": "new", "kind": c["kind"], "first_seen": rid, "marks": []})
-            e["last_seen"] = rid
-        C.atomic_json(LEDGER, led)
         log(f"sweep {rid}: {len(run['candidates'])} candidates in {res['secs']} s")
         return summary(run)
 
 
+def _record(run):
+    with _LEDGER_LOCK:
+        led = load_ledger()
+        changed = False
+        for c in run["candidates"]:
+            e = led.get(c["fingerprint"])
+            if e is None:
+                e = led[c["fingerprint"]] = {"state": "new", "kind": c["kind"], "first_seen": run["run"], "marks": []}
+            if e.get("last_seen") != run["run"]:
+                e["last_seen"], changed = run["run"], True
+        if changed:
+            C.atomic_json(LEDGER, led)
+
+
 def summary(run, unchanged=False):
-    led = load_ledger()
+    led = _ledger_view()
     fresh = sum(1 for c in run["candidates"] if (led.get(c["fingerprint"]) or {}).get("state", "new") == "new")
     return {"run": run["run"], "at": run["at"], "inputs": run["inputs"], "counts": run["counts"],
             "candidates": len(run["candidates"]), "not_yet_presented": fresh, "secs": run.get("secs"),
@@ -144,17 +178,19 @@ def list_candidates(kind=None, state="new", query=None, limit=20, offset=0, pres
     if kind is not None and kind not in SW.KIND_WEIGHT:
         raise C.GatewayError(f"kind: one of {', '.join(SW.KIND_WEIGHT)}")
     limit = max(1, min(int(limit or 20), 100))
-    led = load_ledger()
-    rows = [c for c in run["candidates"]
-            if (kind is None or c["kind"] == kind)
-            and (state == "all" or (led.get(c["fingerprint"]) or {}).get("state", "new") == state)
-            and _matches(c, query)]
-    page = rows[offset:offset + limit]
-    if present and state == "new" and page:
-        for c in page:
-            e = led.setdefault(c["fingerprint"], {"state": "new", "kind": c["kind"], "marks": []})
-            e["state"], e["presented_at"], e["presented_to"] = "presented", C.now(), by
-        C.atomic_json(LEDGER, led)
+    offset = max(0, int(offset or 0))
+    with _LEDGER_LOCK:
+        led = load_ledger()
+        rows = [c for c in run["candidates"]
+                if (kind is None or c["kind"] == kind)
+                and (state == "all" or (led.get(c["fingerprint"]) or {}).get("state", "new") == state)
+                and _matches(c, query)]
+        page = rows[offset:offset + limit]
+        if present and state == "new" and page:
+            for c in page:
+                e = led.setdefault(c["fingerprint"], {"state": "new", "kind": c["kind"], "marks": []})
+                e["state"], e["presented_at"], e["presented_to"] = "presented", C.now(), by
+            C.atomic_json(LEDGER, led)
     out = []
     for c in page:
         e = led.get(c["fingerprint"]) or {}
@@ -169,13 +205,14 @@ def mark(fingerprint, state, note, by):
         raise C.GatewayError(f"state: one of {', '.join(MARKS)}")
     if not isinstance(note, str) or not note.strip() or len(note) > 2000:
         raise C.GatewayError("note: what was examined and why this state, 1-2000 characters")
-    led = load_ledger()
-    if fingerprint not in led:
-        raise C.NotFound(f"no candidate {fingerprint} in the ledger")
-    e = led[fingerprint]
-    e["state"] = state
-    e.setdefault("marks", []).append({"state": state, "note": note.strip(), "by": by, "at": C.now()})
-    C.atomic_json(LEDGER, led)
+    with _LEDGER_LOCK:
+        led = load_ledger()
+        if fingerprint not in led:
+            raise C.NotFound(f"no candidate {fingerprint} in the ledger")
+        e = led[fingerprint]
+        e["state"] = state
+        e.setdefault("marks", []).append({"state": state, "note": note.strip(), "by": by, "at": C.now()})
+        C.atomic_json(LEDGER, led)
     return {"fingerprint": fingerprint, **e}
 
 
@@ -186,7 +223,7 @@ def for_names(names, limit=5):
     if run is None or not names:
         return []
     want = set(names)
-    led = load_ledger()
+    led = _ledger_view()
     out = []
     for c in run["candidates"]:
         st = (led.get(c["fingerprint"]) or {}).get("state", "new")
@@ -210,7 +247,7 @@ def for_text(text, limit=5):
     words = {w.lower() for w in re.findall(r"[A-Za-z][A-Za-z0-9_]{3,}", text)} - STOP
     if not words:
         return []
-    led = load_ledger()
+    led = _ledger_view()
     out = []
     for c in run["candidates"]:
         st = (led.get(c["fingerprint"]) or {}).get("state", "new")

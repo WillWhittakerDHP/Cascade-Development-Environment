@@ -190,12 +190,16 @@ with tempfile.TemporaryDirectory() as tmp:
     # --- experimental overlay (CASCADE-EXPINDEX-1): compiled commission Lean beside the adopted statements
     EX = I.EX
     EX.ROOT = tmp / "expindex"; EX.UNITS = EX.ROOT / "units"; EX.POINTERS = EX.ROOT / "pointers.json"
-    EX.STATUS = EX.ROOT / "status.json"
+    EX.STATUS = EX.ROOT / "status.json"; EX.GENERATION = EX.ROOT / "generation.json"
     jobs = []
     files = {"COMMISSIONS/CE-01/X.lean": "import Y\ntheorem Exp.G : True := trivial\n", "COMMISSIONS/CE-01/Y.lean": ""}
-    I.pinned_lean_inputs = lambda rel, source: (
-        f"https://example/blob/{source[4:]}/{rel}", dict(files) if rel.endswith("X.lean") else
-        (_ for _ in ()).throw(I.C.GatewayError("experimental import closure exceeds 80 files or 8 MB")))
+    def fake_inputs(rel, source):
+        if rel.endswith("Huge.lean"):
+            raise I.C.GatewayError("experimental import closure exceeds 80 files or 8 MB")
+        if rel.endswith("Gone.lean"):
+            raise I.C.NotFound("pinned source not available in the local mirror")
+        return f"https://example/blob/{source[4:]}/{rel}", dict(files)
+    I.pinned_lean_inputs = fake_inputs
 
     async def fake_job(ws, profile, args, stdin=None, timeout=0):
         req = json.loads(stdin)
@@ -218,8 +222,12 @@ with tempfile.TemporaryDirectory() as tmp:
                       "COMMISSIONS/CE-01/Bad.lean", [], body="BODY", ext="e1"))
     run(EX.build_unit(gident | {"name": "9.9.9+lean4.36.0"}, "eng-expindex-x", "exp:" + "c" * 40,
                       "COMMISSIONS/CE-01/Huge.lean", [], body="BODY", ext="e1"))
+    run(EX.build_unit(gident | {"name": "9.9.9+lean4.36.0"}, "eng-expindex-x", "exp:" + "c" * 40,
+                      "COMMISSIONS/CE-01/Gone.lean", [], body="BODY", ext="e1"))
+    EX.bump_generation()
     st = EX.status(BID)
-    check(st["units_indexed"] == 2 and st["units_not_compiled"] == 2, "expindex: failures recorded as results")
+    check(st["units_indexed"] == 2 and st["units_not_compiled"] == 2 and st["units_to_retry"] == 1,
+          "expindex: Lean refusals and oversized closures are results; an unreachable commit is retried later")
     rel3 = I.search_theorems("M.B", match="related")
     sp = {x["name"]: x for x in rel3["specializations"]}
     check(set(sp) == {"N.F", "Exp.G"} and sp["Exp.G"]["corpus"] == "experimental:" + "a" * 40 + ":COMMISSIONS/CE-01/X.lean"
