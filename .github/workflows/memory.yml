@@ -1,12 +1,16 @@
 name: Mathematical memory (maintained subjects)
-# Cheap invariants of CascadeMemory: every reference resolves against the committed facts, one home per
-# statement, every inherited card has a disposition, the committed views are current, and the tool's own
-# behaviours hold. No Lean runs here: the corpus is elaborated by `memory.py facts` (session or Lab workspace).
+# Two jobs.  `memory` is cheap and runs on every change under CascadeMemory: every reference resolves against the
+# committed facts, one home per statement across all subjects, every inherited card has a disposition, the
+# committed views are current, and the tool's own behaviours hold.  `lean` runs only when a subject's Lean (or
+# what its facts are generated from) differs from the base: it elaborates those subjects afresh on the adopted
+# foundation, regenerates their facts and fails when a module does not elaborate or the committed facts.json is
+# not what the sources give.  Run it by hand (workflow_dispatch) to verify every subject.
 on:
   pull_request:
     branches: [main]
     paths:
       - 'CascadeMemory/**'
+      - 'VERSIONS.json'
       - '.github/workflows/memory.yml'
   workflow_dispatch:
 permissions:
@@ -26,3 +30,33 @@ jobs:
         run: python3 -I -B CascadeMemory/memory.py check all
       - name: Tool behaviours and current views
         run: python3 -I -B CascadeMemory/tools/selftest.py
+  lean:
+    name: Lean and facts (affected subjects)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}          # downloads the pinned runtime release assets
+      BASE: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Which subjects does this change touch?
+        id: plan
+        run: |
+          if [ -z "$BASE" ]; then
+            printf 'subjects=all\nneeds_lean=true\n' | tee -a "$GITHUB_OUTPUT"
+          else
+            python3 -I -B CascadeMemory/memory.py verify all --changed "$BASE" --plan | tee -a "$GITHUB_OUTPUT"
+          fi
+      - name: Provision the adopted foundation (verified runtime and compiled build; no compilation)
+        if: steps.plan.outputs.needs_lean == 'true'
+        run: |
+          export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh
+          scripts/provision-session.sh --no-directory --by "memory verification (CI)"
+      - name: Elaborate afresh, regenerate the facts, compare with the committed facts
+        if: steps.plan.outputs.needs_lean == 'true'
+        run: |
+          export CASCADE_HOME="$RUNNER_TEMP/cascade"; . scripts/env.sh
+          python3 -I -B CascadeMemory/memory.py verify all ${BASE:+--changed "$BASE"}

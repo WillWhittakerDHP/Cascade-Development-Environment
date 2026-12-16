@@ -1389,9 +1389,13 @@ def cmd_verify(ids, args):
                 continue
             a, b = {x["name"]: x for x in old.get("decls", [])}, {x["name"]: x for x in new["decls"]}
             diff = sorted(n for n in set(a) | set(b) if a.get(n) != b.get(n))
-            print(f"FAILED {sid}: the committed facts.json is stale (committed digest {old.get('digest')}, the sources give "
-                  f"{new['digest']}; {len(diff)} declarations differ" + (": " + ", ".join(diff[:8]) if diff else "")
-                  + f"). Run `memory.py facts {sid}`, then `build`, and commit.")
+            files = sorted(f for f in set(old.get("sources", {})) | set(new["sources"])
+                           if old.get("sources", {}).get(f) != new["sources"].get(f))
+            what = (f"committed digest {old.get('digest')}, the sources give {new['digest']}; {len(diff)} declarations differ: "
+                    + ", ".join(diff[:8]) + (" …" if len(diff) > 8 else "")) if diff else \
+                   ("the declarations agree, but it was generated from other text of " + ", ".join(files))
+            print(f"FAILED {sid}: the committed facts.json is stale ({what}). "
+                  f"Run `memory.py facts {sid}`, then `build`, and commit.")
             bad.append(sid)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
