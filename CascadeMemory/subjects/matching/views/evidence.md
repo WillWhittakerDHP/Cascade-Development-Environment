@@ -1243,7 +1243,8 @@ Each row is an inherited or adopted statement that the corpus proves again from 
 
 Where and when the Lean of this subject was last elaborated as a whole. The statuses above are computed from `facts.json`, whose build is named at the top of this page.
 
-- Research server, ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75, 16 December 2026, at commit 3eb32c82: every corpus, recovery and inherited module of both subjects elaborates afresh with the three standard axioms and no others (job eng-ce30-memory-735d2a0041cd). `memory.py verify all` run in the Lab sandbox regenerated the facts with digest 0f7eca3fb3fbb649, the same as in the cloud session and in the GitHub workflow (job eng-ce30-memory-b1a365e626a9; Actions run 49891480497). The account was edited after that commit; the Lean was not.
+- Research server, ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75, 16 December 2026, at commit 3eb32c82: every corpus, recovery and inherited module of both subjects elaborates afresh with the three standard axioms and no others (job eng-ce30-memory-735d2a0041cd). `memory.py verify all` run in the Lab sandbox regenerated the facts with digest 0f7eca3fb3fbb649, the same as in the cloud session and in the GitHub workflow (job eng-ce30-memory-b1a365e626a9; Actions run 49891480497).
+- After the independent reading (CE-30), at commit 893b8e7: the Lean added or changed in `Corpus/Withdrawal/Generated.lean`, `Corpus/Matching/Pairs.lean` and `Corpus/Matching/Edges.lean`, with the modules that import them, elaborates afresh on the research server's ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75 with no axiom beyond the three standard ones (job eng-ce30-memory-8b65ad4fc359). The facts digest a95f5002f7adb122 is the cloud session's and the GitHub workflow's; `memory.py verify` was not run again in the Lab sandbox for this commit.
 
 ## Material this treatment could not reach
 
