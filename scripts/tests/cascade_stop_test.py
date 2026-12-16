@@ -264,6 +264,14 @@ for tool, ti, want, what in (
     if want:
         ok("CT-07" in str(o) and ("predecessor" in str(o) or "not this reconstruction" in str(o)),
            f"successor: refusal of {tool} names the session's own commission", o)
+# return_mark is attributed to by_commission: only this session's own commission may take returns up.
+for ti, want, what in (({"commission": "CT-06", "by_commission": "CT-05", "taken_up": True}, "deny", "predecessor's, by an unrelated one"),
+                       ({"commission": "CT-07", "by_commission": "CT-05"}, "deny", "own, by an unrelated one"),
+                       ({"commission": "CT-06", "by_commission": "CT-06", "taken_up": True}, "deny", "predecessor's, by itself"),
+                       ({"commission": "CT-06", "by_commission": "CT-07", "taken_up": True}, None, "predecessor's, by this one")):
+    rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "slead", "transcript_path": s_lead,
+                     "tool_name": "mcp__Cascade_Lab__return_mark", "tool_input": ti})
+    ok(decision(o) == want, f"return_mark: {what} -> {want or 'allowed'}", o)
 s_spec = transcript("s-spec.jsonl", "Mode: JUDGE. Commission: CT-07. participant_id: critic-1.")
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "slead", "agent_id": "c7", "agent_transcript_path": s_spec,
                  "transcript_path": s_lead, "tool_name": "mcp__Cascade_Lab__return_file",
@@ -308,5 +316,27 @@ for named, want in (("CT-10", None), ("CT-11", None), ("CT-13", "deny")):
 cached = json.loads((chains / "CT-12.json").read_text()).get("chain")
 ok(cached == ["CT-12", "CT-11", "CT-10"], "the walked chain is cached", cached)
 srv.shutdown()
+# A slow lab: the walk gives up inside the hook's 10 s limit and fails closed (a timed-out hook would let the call through).
+import time as _t
+
+
+class SlowLab(Lab):
+    def do_POST(self):
+        _t.sleep(4)
+        super().do_POST()
+
+
+slow = HTTPServer(("127.0.0.1", 0), SlowLab)
+threading.Thread(target=slow.serve_forever, daemon=True).start()
+SENV = dict(ENV, CASCADE_LAB_URL=f"http://127.0.0.1:{slow.server_port}", CASCADE_LAB_TOKEN="test")
+CONT.update({"CT-15": "CT-14", "CT-14": "CT-13", "CT-13": None})
+x_lead = transcript("x-lead.jsonl", "Commission: CT-15\n\nContinue.")
+t0 = _t.monotonic()
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "xlead", "transcript_path": x_lead,
+                 "tool_name": "mcp__Cascade_Lab__commission_status", "tool_input": {"commission": "CT-13"}}, env=SENV)
+took = _t.monotonic() - t0
+ok(decision(o) == "deny" and took < 9 and not (chains / "CT-15.json").exists(),
+   f"slow lab: walk gives up in {took:.1f}s (< 9), refuses, caches nothing", o)
+slow.shutdown()
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)

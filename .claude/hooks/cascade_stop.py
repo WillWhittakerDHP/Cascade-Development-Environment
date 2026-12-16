@@ -291,6 +291,7 @@ C_SCOPED = re.compile(r"__(?:research_(?!schema$|status$)\w+|sweep_\w+|bank_(?!s
 
 
 CHAINS = STATE / "c-chains"
+WALK_SECS = 6.0
 # What a successor may do under a predecessor's commission: read its material and mark its returns as taken up.
 # Everything else (records, revisions, relations, reviews, returns, participants, workspace and file writes, sweep
 # marks, bank calls) is attributed to whoever it names, so it must name the session's own commission. An inherited
@@ -314,8 +315,12 @@ def c_chain(cid):
     except (OSError, ValueError, AttributeError):
         pass
     chain, cur = [cid], cid
+    deadline = time.monotonic() + WALK_SECS  # well inside the PreToolUse hook's 10 s: a timed-out hook lets the call through
     while len(chain) < 20:
-        r, err = lab("commission_status", {"commission": cur}, timeout=20)
+        left = deadline - time.monotonic()
+        if left < 0.5:
+            return [cid] if len(chain) == 1 else chain  # out of time: fail closed, cache nothing
+        r, err = lab("commission_status", {"commission": cur}, timeout=min(3.0, left))
         if err or not isinstance(r, dict):
             return [cid] if len(chain) == 1 else chain  # partial walks are not cached
         nxt = ((r.get("commission") or {}).get("continues") or "").strip()
@@ -344,10 +349,23 @@ def phase_c_guard(inp):
         return
     named = (inp.get("tool_input") or {}).get("commission")
     named = canonical(named.strip()) if isinstance(named, str) and CID.fullmatch(named.strip()) else None
+    tool = name.split("__")[-1]
+    ti = inp.get("tool_input") or {}
+    if tool == "return_mark" and ti.get("by_commission") is not None:
+        # return_mark attributes the uptake to by_commission (first come, then Conflict on the server): it must be
+        # this session's own commission, whichever commission's returns are being marked.
+        by = ti.get("by_commission")
+        by = canonical(by.strip()) if isinstance(by, str) and CID.fullmatch(by.strip()) else by
+        if by != cid:
+            out({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                        "permissionDecisionReason": (
+                                            f"CASCADE PHASE C: this session works in commission {cid}. return_mark "
+                                            f"records the uptake under by_commission={by!r}; pass "
+                                            f"by_commission=\"{cid}\". Returns are taken up only by the commission "
+                                            "that uses them.")}})
     if named == cid:
         return
     chain = c_chain(cid) if named and phase(named) == "C" else [cid]
-    tool = name.split("__")[-1]
     if named in chain and PRED_OK.search(name):
         return
     if named in chain:
