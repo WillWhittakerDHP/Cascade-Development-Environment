@@ -42,7 +42,7 @@
         "Research/B004/OverlapResolution.lean"
       ],
       "shows": "The B005 to B007 vocabulary (IsMinU, Min, MinComplete, Compact) is the corpus vocabulary by definition; B006's D is the corpus Resolving cut down to a catalogue; B007's demand-level criterion follows, with its own statement, from survives_iff.",
-      "checked": "not run on this text"
+      "checked": "passed on the research server, build 1.0.1+lean4.36.0-1657eb89fad5eb75, job eng-ce28-bridge-a121c6213d4a, 16 December 2026, on the corpus text of e84a00d8"
     }
   ],
   "missing_material": [

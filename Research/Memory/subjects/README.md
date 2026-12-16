@@ -3,4 +3,4 @@
 
 | Subject | Statements with a home | Open items | Inherited cards | Read |
 | --- | --- | --- | --- | --- |
-| Support, exclusion and withdrawal (`withdrawal`) | 116 | 33 | 38 | [mathematics](withdrawal/views/mathematics.md) · [investigation](withdrawal/views/investigation.md) · [evidence](withdrawal/views/evidence.md) · [lists](withdrawal/views/lists.md) |
+| Support, exclusion and withdrawal (`withdrawal`) | 116 | 32 | 38 | [mathematics](withdrawal/views/mathematics.md) · [investigation](withdrawal/views/investigation.md) · [evidence](withdrawal/views/evidence.md) · [lists](withdrawal/views/lists.md) |

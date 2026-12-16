@@ -7,7 +7,6 @@
 
 ## Open questions
 
-- `recovery-server-check` (§exclusion) The statement-identity checks of the recovered results have been elaborated on a session copy of the foundation, not on the research server at a pinned commit. From s8eg9qwr.
 - `instance-ties-unbuilt` (§exclusion) Two inherited withdrawal criteria are instances of `exclusion_survives_iff` by reading only, with no Lean tie: the form in which the withdrawn set is everything depending on a withdrawn entry, and the hitting form for readings that extend after windows are withdrawn. From n56gptr9, jnpnxd45, s8eg9qwr.
 - `finite-bridges-unbuilt` (§two-criteria) Two inherited finite criteria are tied to their corpus counterparts by reading only: the per-response criterion `B006.CriticGrounds.withdraw_bridge_finite` to `response_survives_iff` with `minComplete_of_finite`, and the resolution criterion `B007.CriticGroundsReview.withdraw_resolves_iff_finite` to `resolution_survives_iff_finite`. From s8eg9qwr, v5fwewt6, w7z4evk3.
 - `ground-of-every-warranted-response` (§levels) A minimal resolving set is a ground of every response it warrants; the corpus states this for some response only. Settled in part by `ground_resolving_ground_response`. From e6587cgm, mvt27zp8.

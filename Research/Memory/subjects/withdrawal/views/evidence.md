@@ -563,9 +563,9 @@ theorem recorded_iff_support {M A P : Type} {base : Set M} {prem : P → M → P
 
 The corpus proves the adopted finite statements, and the inherited restatements of them, again from the general development, and Lean checks that each recovered statement is the same type as the original. The evidence view lists them.
 
-> **Open question** (`recovery-server-check`)
+> **Note** (`recovery-server-check`)
 >
-> The statement-identity checks of the recovered results have been elaborated on a session copy of the foundation, not on the research server at a pinned commit.
+> The statement-identity checks of the recovered results were elaborated on the research server's ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75 at commit e84a00d8 (job eng-ce28-final-90e769ec33e9, 16 December 2026): every module passes with the three standard axioms and no others. The bridge to B005–B007 passed on the same build in a tree holding the inherited files of its pin (job eng-ce28-bridge-a121c6213d4a). The fact digest computed on the server equals the one computed in the session.
 >
 > Inherited from: s8eg9qwr
 
@@ -2204,7 +2204,7 @@ A bridge is checked in a tree that holds the inherited files of one pin at their
 
 | Bridge | Inherited tree | What it shows | Last check |
 | --- | --- | --- | --- |
-| `Research/Memory/bridges/B007Bridge.lean` | `exp:a3d42b5b43007797` | The B005 to B007 vocabulary (IsMinU, Min, MinComplete, Compact) is the corpus vocabulary by definition; B006's D is the corpus Resolving cut down to a catalogue; B007's demand-level criterion follows, with its own statement, from survives_iff. | not run on this text |
+| `Research/Memory/bridges/B007Bridge.lean` | `exp:a3d42b5b43007797` | The B005 to B007 vocabulary (IsMinU, Min, MinComplete, Compact) is the corpus vocabulary by definition; B006's D is the corpus Resolving cut down to a catalogue; B007's demand-level criterion follows, with its own statement, from survives_iff. | passed on the research server, build 1.0.1+lean4.36.0-1657eb89fad5eb75, job eng-ce28-bridge-a121c6213d4a, 16 December 2026, on the corpus text of e84a00d8 |
 
 ## Material this treatment could not reach
 
