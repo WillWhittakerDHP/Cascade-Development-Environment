@@ -88,6 +88,7 @@ def describe (n : Name) (origin : String) (withRefs : Bool) : CommandElabM Json 
     ("module", toJson ((moduleOf env n).getD .anonymous)),
     ("signature", sig), ("doc", toJson doc),
     ("line", toJson (range.map (·.range.pos.line))),
+    ("endLine", toJson (range.map (·.range.endPos.line))),
     ("axioms", toJson (axioms.qsort (·.toString < ·.toString))),
     ("body", toJson (body.map (·.toNat))),
     ("refs", toJson (rs.map (·.toString) |>.toArray.qsort (· < ·))),

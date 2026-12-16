@@ -387,12 +387,18 @@ def status_line(S, d):
     return f"{label} · elaborated on `{S.facts.get('build')}` · {axs} · `{where}`"
 
 
+def statement_text(S, d):
+    """What a reader is shown for a declaration: a definition in full, a theorem by its statement."""
+    if d.get("source"):
+        return d["source"]
+    return (d.get("kind", "") + " " + S.display(d.get("signature", d["name"]))).strip()
+
+
 def lean_block_md(S, names, evidence=False):
     out = []
     for n in names:
         d = S.decls[n]
-        sig = S.display(d.get("signature", n))
-        out.append(f"```lean\n{d.get('kind', '')} {sig}\n```")
+        out.append(f"```lean\n{statement_text(S, d)}\n```")
         line = f"<sub>`{n}` · {status_line(S, d)}"
         rec = S.recovers.get(n)
         if rec:
@@ -423,7 +429,7 @@ def block_md(S, b):
 def section_md(S, s, view):
     out = []
     if s["title"]:
-        out.append("#" * s["level"] + " " + s["title"])
+        out.append(f'<a id="{s["id"]}"></a>\n\n' + "#" * s["level"] + " " + s["title"])
     for kind, v in s["items"]:
         if kind == "p":
             out.append(v)
@@ -563,60 +569,176 @@ def lists_md(S):
 # ---------------------------------------------------------------- rendering (HTML explorer)
 
 def md_inline(S, t, link=True):
-    t = html.escape(t, quote=False)
+    """Inline Markdown: code spans, strong, emphasis, links, backslash escapes.  With `link`, a code span that
+    names a declaration or a block opens it, and `§id` points to that section of the account."""
+    keep = []
+
+    def stash(h):
+        keep.append(h)
+        return f"\x00{len(keep) - 1}\x00"
 
     def code(m):
-        raw = html.unescape(m.group(1))
+        raw = m.group(2).strip() if m.group(2).strip() else m.group(2)
         full = S.resolve(raw) if link else None
         if full:
-            return f'<a class="decl" href="#" data-decl="{html.escape(full)}"><code>{html.escape(S.display(raw))}</code></a>'
-        return f"<code>{m.group(1)}</code>"
-    t = re.sub(r"`([^`]+)`", code, t)
-    t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
-    t = re.sub(r"(?<![\w*])\*([^*\n]+)\*(?![\w*])", r"<em>\1</em>", t)
-    t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', t)
-    return t
+            return stash(f'<a class="decl" href="#" data-decl="{html.escape(full)}"><code>{html.escape(S.display(raw), quote=False)}</code></a>')
+        if link and raw in S.blocks:
+            return stash(f'<a class="blk" href="#b-{html.escape(raw)}"><code>{html.escape(raw, quote=False)}</code></a>')
+        return stash(f"<code>{html.escape(raw, quote=False)}</code>")
+
+    def anchor(m):
+        url = html.unescape(m.group(2))
+        scheme = re.match(r"([A-Za-z][\w+.-]*):", url)
+        if scheme and scheme.group(1).lower() not in ("http", "https", "mailto"):
+            return m.group(0)
+        return stash(f'<a href="{html.escape(url)}">') + m.group(1) + stash("</a>")
+
+    def section(m):
+        sid = m.group(1).rstrip("-")
+        if not S.section(sid):
+            return m.group(0)
+        return stash(f'<a class="sec" href="#{html.escape(sid)}">§{html.escape(sid)}</a>') + m.group(1)[len(sid):]
+    t = re.sub(r"(`+)(.+?)\1(?!`)", code, t)
+    t = re.sub(r"\\([\\`*_{}\[\]()#+.!|>§-])", lambda m: stash(html.escape(m.group(1))), t)
+    t = html.escape(t, quote=False)
+    t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", anchor, t)
+    if link:
+        t = re.sub(r"§([\w-]+)", section, t)
+    t = re.sub(r"\*\*(?=\S)(.+?)(?<=\S)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"(?<![\w*])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\w*])", r"<em>\1</em>", t)
+    return re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m.group(1))], t)
 
 
 def md_html(S, text):
-    """The small Markdown subset the accounts use: paragraphs, lists, tables, fenced code."""
+    """The small Markdown subset the accounts use: headings, paragraphs, nested lists, tables, quotations, rules
+    and fenced code.  Not handled: images, raw HTML (it is shown as text), hard line breaks, TeX."""
+    ITEM = re.compile(r"(\s*)([-*+]|\d+[.)])\s+(.*)")
+    HEAD = re.compile(r"(#{1,6})\s+(.*\S)\s*$")
+    RULE = re.compile(r"\s*([-*_])(\s*\1){2,}\s*$")
+    SEP = re.compile(r"\s*:?-+:?\s*$")
     out, lines, i = [], text.split("\n"), 0
+
+    def cells(row):
+        """Split a table row on `|`, leaving `\\|` and pipes inside code spans alone."""
+        row, cs, cur, tick, k = row.strip(), [], "", False, 0
+        while k < len(row):
+            ch = row[k]
+            if ch == "\\" and row[k + 1:k + 2] == "|":
+                cur += "|"; k += 2; continue
+            if ch == "`":
+                tick = not tick
+            if ch == "|" and not tick:
+                cs.append(cur); cur = ""
+            else:
+                cur += ch
+            k += 1
+        cs.append(cur)
+        if cs and not cs[0].strip():
+            cs = cs[1:]
+        if cs and not cs[-1].strip():
+            cs = cs[:-1]
+        return [c.strip() for c in cs]
+
+    def nest(items, k):
+        """items[k:] at one indentation -> one list; deeper items nest inside the item before them."""
+        base, (tag, start) = items[k][0], items[k][1]
+        h = [f"<{tag}" + (f' start="{start}"' if tag == "ol" and start != 1 else "") + ">"]
+        while k < len(items) and items[k][0] >= base:
+            ind, _, txt = items[k]
+            k += 1
+            sub = ""
+            if k < len(items) and items[k][0] > ind:
+                sub, k = nest(items, k)
+            h.append(f"<li>{md_inline(S, txt)}{sub}</li>")
+        return "".join(h) + f"</{tag}>", k
+
+    def starts_block(l):
+        return l.startswith(("```", "|", ">")) or ITEM.match(l) or HEAD.match(l) or RULE.match(l)
     while i < len(lines):
         l = lines[i]
+        if l.strip() == "":
+            i += 1; continue
         if l.startswith("```"):
             j = i + 1
             while j < len(lines) and not lines[j].startswith("```"):
                 j += 1
-            out.append("<pre><code>" + html.escape("\n".join(lines[i + 1:j])) + "</code></pre>"); i = j + 1; continue
-        if l.startswith("|"):
+            out.append('<pre class="code"><code>' + html.escape("\n".join(lines[i + 1:j]), quote=False) + "</code></pre>"); i = j + 1; continue
+        if RULE.match(l):
+            out.append("<hr>"); i += 1; continue
+        m = HEAD.match(l)
+        if m:
+            n = min(max(len(m.group(1)), 2), 5)
+            out.append(f"<h{n}>{md_inline(S, m.group(2))}</h{n}>"); i += 1; continue
+        if l.startswith(">"):
             j = i
-            rows = []
+            while j < len(lines) and lines[j].startswith(">"):
+                j += 1
+            out.append("<blockquote>" + md_html(S, "\n".join(re.sub(r"^> ?", "", x) for x in lines[i:j])) + "</blockquote>"); i = j; continue
+        if l.startswith("|"):
+            j, rows = i, []
             while j < len(lines) and lines[j].startswith("|"):
-                rows.append([c.strip() for c in lines[j].strip().strip("|").split("|")]); j += 1
-            body = "".join("<tr>" + "".join(f"<td>{md_inline(S, c)}</td>" for c in r) + "</tr>" for r in rows[2:])
-            head = "".join(f"<th>{md_inline(S, c)}</th>" for c in rows[0])
-            out.append(f'<div class="scroll"><table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'); i = j; continue
-        if re.match(r"\s*([-*]|\d+\.)\s+", l):
-            tag = "ol" if re.match(r"\s*\d+\.", l) else "ul"
+                rows.append(cells(lines[j])); j += 1
+            head, align = "", []
+            if len(rows) > 1 and rows[1] and all(SEP.match(c) for c in rows[1]):
+                align = ["c" if c.startswith(":") and c.endswith(":") else "r" if c.endswith(":") else "" for c in rows[1]]
+                head, rows = rows[0], rows[2:]
+
+            def row(r, tag):
+                return "<tr>" + "".join(f"<{tag}" + (f' class="{align[k]}"' if k < len(align) and align[k] else "")
+                                        + f">{md_inline(S, c)}</{tag}>" for k, c in enumerate(r)) + "</tr>"
+            out.append('<div class="scroll"><table>' + (f"<thead>{row(head, 'th')}</thead>" if head else "")
+                       + "<tbody>" + "".join(row(r, "td") for r in rows) + "</tbody></table></div>"); i = j; continue
+        if ITEM.match(l):
             items = []
-            while i < len(lines) and (re.match(r"\s*([-*]|\d+\.)\s+", lines[i]) or (lines[i].startswith("  ") and items)):
-                m = re.match(r"\s*([-*]|\d+\.)\s+(.*)", lines[i])
+            while i < len(lines) and lines[i].strip():
+                m = ITEM.match(lines[i])
                 if m:
-                    items.append(m.group(2))
+                    num = re.match(r"\d+", m.group(2))
+                    items.append([len(m.group(1).expandtabs(4)), ("ol", int(num.group(0))) if num else ("ul", 1), m.group(3)])
+                elif lines[i].startswith((" ", "\t")):
+                    items[-1][2] += " " + lines[i].strip()
                 else:
-                    items[-1] += " " + lines[i].strip()
+                    break
                 i += 1
-            out.append(f"<{tag}>" + "".join(f"<li>{md_inline(S, x)}</li>" for x in items) + f"</{tag}>"); continue
-        if l.strip() == "":
-            i += 1; continue
-        j = i
-        while j < len(lines) and lines[j].strip() and not lines[j].startswith(("```", "|")) and not re.match(r"\s*([-*]|\d+\.)\s+", lines[j]):
+            k = 0
+            while k < len(items):
+                h, k = nest(items, k)
+                out.append(h)
+            continue
+        j = i + 1
+        while j < len(lines) and lines[j].strip() and not starts_block(lines[j]):
             j += 1
         out.append("<p>" + md_inline(S, " ".join(x.strip() for x in lines[i:j])) + "</p>"); i = j
     return "\n".join(out)
 
 
 def explorer_html(S):
+    """views/index.html: tools/explorer.html with the account, the lists and the declaration data filled in."""
+    esc = html.escape
+
+    def lean_lines(d):
+        """A statement as one block per source line, so the page can hang wrapped lines under their indentation."""
+        short, out = S.display(d["name"]), []
+        for k, ln in enumerate(S.display(d.get("signature") or d["name"]).split("\n")):
+            body = esc(ln, quote=False)
+            if k == 0:
+                if ln.startswith(short):
+                    body = f"<b>{esc(short, quote=False)}</b>" + esc(ln[len(short):], quote=False)
+                if d.get("kind"):
+                    body = f'<span class="kw">{esc(d["kind"])}</span> ' + body
+            out.append(f'<span class="ln" data-i="{0 if k == 0 else len(ln) - len(ln.lstrip(" "))}">{body}</span>')
+        return "".join(out)
+
+    def evidence(n, d):
+        line = status_line(S, d)
+        rec = S.recovers.get(n)
+        if rec:
+            line += f" · recovers `{rec[0]}` @ `{rec[1][:16]}`"
+        return md_inline(S, line, link=False)
+
+    def doc_html(d):
+        doc = re.sub(r"^\s*recovers:[^\n]*\n?", "", d.get("doc") or "").strip()
+        return md_html(S, doc) if doc else ""
     secs = []
     for s in S.sections:
         parts = []
@@ -628,53 +750,58 @@ def explorer_html(S):
                     d = S.decls[n]
                     role = S.role(d)
                     parts.append(
-                        f'<div class="stmt" data-decl="{html.escape(n)}" tabindex="0" role="button">'
-                        f'<pre><code>{html.escape(d.get("kind", "") + " " + S.display(d.get("signature", n)))}</code></pre>'
-                        f'<div class="status"><span class="pill {role}">{html.escape(role)}</span>'
-                        f'<span class="ev">{md_inline(S, status_line(S, d), link=False)}</span></div></div>')
+                        f'<div class="stmt" data-decl="{esc(n)}" tabindex="0" role="button">'
+                        f'<pre><code>{lean_lines(d)}</code></pre>'
+                        f'<div class="status"><span class="pill {esc(role)}">{esc(role)}</span>'
+                        f'<span class="ev">{evidence(n, d)}</span></div></div>')
             else:
                 b = v
                 extra = ""
                 if b["grounds"]:
-                    extra += "<p class='meta'>Shown by " + ", ".join(md_inline(S, f"`{g}`") for g in b["grounds"]) + "</p>"
+                    extra += '<p class="meta">Shown by ' + ", ".join(md_inline(S, f"`{g}`") for g in b["grounds"]) + "</p>"
                 if b["partial"]:
-                    extra += "<p class='meta'>Settled in part by " + ", ".join(md_inline(S, f"`{g}`") for g in b["partial"]) + "</p>"
+                    extra += '<p class="meta">Settled in part by ' + ", ".join(md_inline(S, f"`{g}`") for g in b["partial"]) + "</p>"
                 if b["from"]:
-                    extra += "<p class='meta ev'>Inherited from " + ", ".join(f"<code>{html.escape(c)}</code>" for c in b["from"]) + "</p>"
-                parts.append(f'<aside class="block {b["kind"]}" id="b-{html.escape(b["id"])}"><div class="label">{BLOCK_KINDS[b["kind"]]}</div>'
-                             f'{md_html(S, b["text"])}{extra}</aside>')
+                    extra += '<p class="meta ev">Inherited from ' + ", ".join(f"<code>{esc(c)}</code>" for c in b["from"]) + "</p>"
+                parts.append(f'<aside class="block {b["kind"]}" id="b-{esc(b["id"])}"><div class="label">{BLOCK_KINDS[b["kind"]]}'
+                             f'<span class="ev"> · <code>{esc(b["id"])}</code></span></div>{md_html(S, b["text"])}{extra}</aside>')
         cards = [(c, v) for c, v in sorted(S.legacy.get("cards", {}).items()) if s["id"] in v.get("sections", [])]
         if cards:
-            rows = "".join(f"<tr><td><code>{c}</code></td><td>{html.escape((S.seed.get('cards', {}).get(c, {}).get('title') or '')[:120])}</td>"
-                           f"<td>{v['disposition']}</td><td>{md_inline(S, v.get('note', ''))}</td></tr>" for c, v in cards)
-            parts.append(f'<div class="ev scroll"><table><thead><tr><th>Inherited card</th><th>Title</th><th>Became</th><th>Note</th></tr></thead>'
+            rows = "".join(f"<tr><td><code>{esc(c)}</code></td><td>{esc((S.seed.get('cards', {}).get(c, {}).get('title') or '')[:120])}</td>"
+                           f"<td>{esc(str(v.get('disposition')))}</td><td>{md_inline(S, v.get('note', ''))}</td></tr>" for c, v in cards)
+            parts.append('<div class="ev scroll"><table><thead><tr><th>Inherited card</th><th>Title</th><th>Became</th><th>Note</th></tr></thead>'
                          f'<tbody>{rows}</tbody></table></div>')
-        tag = f"h{min(s['level'] + 0, 4)}"
-        head = f'<{tag} id="{s["id"]}">{html.escape(s["title"])}</{tag}>' if s["title"] else ""
-        secs.append(f'<section data-sec="{s["id"]}">{head}{"".join(parts)}</section>')
+        tag = f"h{min(max(s['level'], 2), 4)}"
+        head = f'<{tag}>{md_inline(S, s["title"], link=False)}</{tag}>' if s["title"] else ""
+        secs.append(f'<section id="{esc(s["id"])}" data-sec="{esc(s["id"])}">{head}{"".join(parts)}</section>')
     data = {
-        "decls": {n: {"sig": S.display(d.get("signature", n)), "kind": d.get("kind"), "role": S.role(d), "module": d.get("module"),
-                      "line": d.get("line"), "doc": d.get("doc"), "axioms": d.get("axioms", []),
+        "decls": {n: {"sig": S.display(d.get("signature") or n), "kind": d.get("kind"), "role": S.role(d), "module": d.get("module"),
+                      "line": d.get("line"), "doc": d.get("doc"), "docHtml": doc_html(d), "status": evidence(n, d),
+                      "axioms": d.get("axioms", []),
                       "refs": [r for r in d.get("refs", []) if r in S.decls], "usedBy": sorted(S.used_by.get(n, ())),
                       "home": S.homes.get(n), "mentions": sorted(S.mentions.get(n, ())),
                       "recovers": S.recovers.get(n), "short": S.display(n)} for n, d in S.decls.items()},
         "sections": [{"id": s["id"], "title": s["title"], "level": s["level"]} for s in S.sections if s["title"]],
         "blocks": [{"id": b["id"], "kind": b["kind"], "section": b["section"], "grounds": b["grounds"] + b["partial"]} for b in S.blocks.values()],
+        "blockKinds": BLOCK_KINDS,
     }
-    nav = "".join(f'<a href="#{s["id"]}" class="l{s["level"]}">{html.escape(s["title"])}</a>' for s in S.sections if s["title"] and s["level"] <= 3)
-    lists = md_html(S, lists_md(S).replace("## ", "### "))
-    rec = md_html(S, recovery_md(S).replace("## ", "### "))
+    nav = "".join(f'<a href="#{esc(s["id"])}" class="l{s["level"]}">{md_inline(S, s["title"], link=False)}</a>'
+                  for s in S.sections if s["title"] and s["level"] <= 3)
+    lists = md_html(S, re.sub(r"(?m)^## ", "### ", lists_md(S)))
+    rec = md_html(S, re.sub(r"(?m)^## ", "### ", recovery_md(S)))
     n_sub = sum(1 for d in S.facts["decls"] if d.get("origin") == "subject" and S.role(d) in ("corpus", "example"))
     n_open = sum(1 for b in S.blocks.values() if b["kind"] in ("open", "argued"))
-    tpl = open(os.path.join(HERE, "tools", "explorer.html"), encoding="utf-8").read()
-    rep = {"TITLE": html.escape(S.title), "BUILD": html.escape(str(S.facts.get("build"))), "NAV": nav, "BODY": "\n".join(secs),
-           "LISTS": lists, "RECOVERY": rec, "DATA": json.dumps(data, ensure_ascii=False).replace("</", "<\\/"),
+    with open(os.path.join(HERE, "tools", "explorer.html"), encoding="utf-8") as f:
+        tpl = f.read()
+    rep = {"TITLE": esc(S.title), "BUILD": esc(str(S.facts.get("build"))), "NAV": nav, "BODY": "\n".join(secs),
+           "LISTS": lists, "RECOVERY": rec,
+           # `<` is escaped so that nothing in a docstring can end or confuse the script element that carries the data
+           "DATA": json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"),
            "COUNTS": f"{n_sub} corpus declarations · {len(S.recovers)} inherited statements recovered · {n_open} open items · "
                      f"{len(S.legacy.get('cards', {}))} inherited cards accounted for",
-           "SUBJECT": html.escape(S.id)}
-    for k, v in rep.items():
-        tpl = tpl.replace("{{" + k + "}}", v)
-    return tpl
+           "SUBJECT": esc(S.id)}
+    # one pass, so text that happens to contain a placeholder is not filled in a second time
+    return re.sub(r"\{\{([A-Z]+)\}\}", lambda m: rep.get(m.group(1), m.group(0)), tpl)
 
 
 # ---------------------------------------------------------------- commands
@@ -928,6 +1055,15 @@ def cmd_facts(sid, args):
     if not m:
         sys.stdout.write(p.stdout[-4000:] + p.stderr[-2000:]); sys.exit("the fact extractor failed")
     decls = sorted(json.loads(m.group(1)), key=lambda x: x["name"])
+    texts = {}
+    for x in decls:                       # a definition is read in full: keep its source text beside its signature
+        if x.get("origin") == "subject" and x.get("kind") in ("def", "inductive", "opaque") and x.get("line") and x.get("endLine"):
+            path = os.path.join(ROOT, module_path(x["module"]))
+            texts.setdefault(path, open(path, encoding="utf-8").read().split("\n"))
+            src = "\n".join(texts[path][x["line"] - 1:x["endLine"]]).strip()
+            src = re.sub(r"\A/--.*?-/\s*", "", src, flags=re.S)
+            if len(src) < 1500 and not src.startswith("deriving"):
+                x["source"] = src
     versions = load_json(os.path.join(ROOT, "VERSIONS.json"), {})
     release = (versions.get("cascade") or {}).get("active_release")
     ordinary = (((versions.get("cascade") or {}).get("releases") or {}).get(release) or {}).get("ordinary_build")
@@ -1210,7 +1346,7 @@ def cmd_new(sid, args):
 def cmd_decl(S, raw):
     n = S.resolve(raw) or sys.exit(f"'{raw}' names no declaration of this subject (try `find`)")
     d = S.decls[n]
-    print(f"{d.get('kind', '')} {S.display(d.get('signature', n))}\n")
+    print(statement_text(S, d) + "\n")
     print(re.sub(r"</?sub>|`", "", f"{n} · {status_line(S, d)}"))
     if d.get("doc"):
         print("\n" + d["doc"].strip())

@@ -6,7 +6,8 @@
     "Cascade.Support"
   ],
   "display_strip": [
-    "Corpus.Withdrawal."
+    "Corpus.Withdrawal.",
+    "Cascade.Support."
   ],
   "modules": {
     "Research.Memory.Corpus.Withdrawal.Core": "corpus",
@@ -20,7 +21,11 @@
   },
   "also_describe": [
     "Cascade.Support.exists_support",
-    "Cascade.Support.recorded_iff_support"
+    "Cascade.Support.recorded_iff_support",
+    "Cascade.Support.essential_iff_forall_support",
+    "Cascade.Support.Infinite.none_essential",
+    "Cascade.Support.Infinite.relevant_fails",
+    "Cascade.Support.Infinite.no_support"
   ],
   "bridges": [
     {
