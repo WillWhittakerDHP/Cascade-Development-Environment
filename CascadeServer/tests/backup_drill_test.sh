@@ -270,6 +270,7 @@ mkdir -p "$PW/NATIVE/LEAN" "$T/srv/cascade/state/gateway/workspaces"; git init -
 echo "theorem a : True := trivial" > "$PW/NATIVE/LEAN/A.lean"
 git --git-dir="$PG" --work-tree="$PW" add -A && git --git-dir="$PG" --work-tree="$PW" commit -qm base
 echo "theorem a : True := by trivial" > "$PW/NATIVE/LEAN/A.lean"; echo "-- witness" > "$PW/NATIVE/LEAN/W.lean"
+mkdir -p "$PW/NATIVE/LEAN/.lake/build"; echo olean > "$PW/NATIVE/LEAN/.lake/build/A.olean"   # nested build output: never sealed
 echo '{"ws": "probe-x", "probe": true}' > "$T/srv/cascade/state/gateway/workspaces/probe-x.json"
 sleep 1; "$T/cascade-backup" run > "$T/ed.log" 2>&1
 check "run seals the working edition in the research archive" "grep -q '1 working edition' $T/ed.log"

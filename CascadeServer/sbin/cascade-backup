@@ -137,7 +137,7 @@ ws_work() {  # ws_work WORKTREE NAME OUT [FILECAP WSCAP]: OUT.bundle (commits no
     "$ROOT/state/gateway/workspaces/$n.json" 2>/dev/null || true)
   excl=(--remotes); [ -n "$base" ] && $G cat-file -e "$base^{commit}" 2>/dev/null && excl+=("$base")
   $G bundle create "$o.bundle" --branches --not "${excl[@]}" >/dev/null 2>&1 || true
-  $G status --porcelain=v1 -z --untracked-files=all | tr '\0' '\n' | sed -n 's/^.. //p' | grep -v '^\.lake/' > "$o.changed" || true
+  $G status --porcelain=v1 -z --untracked-files=all | tr '\0' '\n' | sed -n 's/^.. //p' | grep -Ev '(^|/)\.lake/' > "$o.changed" || true   # any .lake: release checkouts build in NATIVE/LEAN/.lake
   if [ -n "$fcap" ] && [ -s "$o.changed" ]; then
     python3 -I - "$w/repo" "$o" "$fcap" "$wcap" <<'PY'
 import os, sys
