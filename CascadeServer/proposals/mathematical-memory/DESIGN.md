@@ -20,11 +20,11 @@ Will wants a working reasoning system. An investigator should be able to take an
 | Minimize LLM work on the first pass | Inspect the formal population before imposing the old deck’s boundaries. Spend judgment where the machinery cannot decide. |
 | Keep it reversible and affordable | Maintain a verified recovery copy on Will’s Mac, protect subsequent work, use bounded checks and learn from ordinary research. |
 
-**Proposed defaults, open to challenge.** A maintained research corpus, one principal explanatory home per substantive declaration, shared provisional editing and three separately authorized stages. Claude has discretion over storage, packaging, APIs, indexes and algorithms. Explain material changes in cost, recoverability, mathematical meaning or everyday use before committing to them.
+**Proposed defaults, open to challenge.** A maintained research corpus, identify the objects before assigning principal homes to declarations, shared provisional editing and three separately authorized stages. Claude has discretion over storage, packaging, APIs, indexes and algorithms. Explain material changes in cost, recoverability, mathematical meaning or everyday use before committing to them.
 
 **Unsettled.** How much organization can be discovered automatically, which edits need independent scrutiny, and where human judgment remains essential. We can proceed with structural discovery while these questions remain open. No automatic composition of finished accounts is assumed.
 
-[Worked inquiry](#2-a-worked-inquiry) · [Mathematical memory](#3-the-maintained-mathematics) · [Collaboration](#5-how-an-investigation-should-feel) · [Reconstruction](#6-reconstruct-from-the-mathematics) · [Recovery](#7-recovery-and-transition) · [Cost and testing](#8-cost-and-testing-limits) · [Commission roadmap](#9-commission-roadmap) · [Stage I scope](#10-stage-i-scope)
+[Worked inquiry](#2-a-worked-inquiry) · [Mathematical memory](#3-the-maintained-mathematics) · [Collaboration](#5-how-an-investigation-should-feel) · [Reconstruction](#6-reconstruct-from-the-mathematics) · [Recovery](#7-recovery-and-transition) · [Cost and testing](#8-cost-and-testing-limits) · [Commission roadmap](#9-commission-roadmap) · [First reconstruction](#10-first-reconstruction)
 
 ## 2. A worked inquiry
 
@@ -76,13 +76,15 @@ Keep time explicit. The original stain, initial test, later moisture and arrival
 | Corpus | Selected research Lean maintained in a coherent build against the adopted foundation. Available to use before adoption. Check affected material when dependencies change. |
 | Foundation | Will’s deliberately adopted, versioned mathematics. Moving a result into the corpus confers no adoption. |
 
-Start with the existing research-memory Git repository, account files in a new directory in an isolated edition, and a Lake package in a pinned, published research workspace for the corpus. Reuse the existing edition machinery, experimental index, sweep and dependency tools. Confirm isolation and durability before relying on them in Stage II. No separate repository or service is presumed.
+A possible implementation uses the existing research-memory Git repository, account files in a new directory in an isolated edition, and a Lake package in a pinned, published research workspace for the corpus. Reuse the existing edition machinery, experimental index, sweep and dependency tools. Confirm isolation and durability before relying on them in Stage II. No separate repository or service is presumed.
 
-Seed the candidate corpus with experimental declarations cited by current formal records plus their transitive dependencies. Preserve the exact cited revision and build. Group comparable revisions by repository and path, preferring the latest cited descendant that preserves the required declarations and their meaning. Keep unresolved pins visible when ancestry, names, statements or definitions conflict. A path or timestamp alone cannot establish equivalence. Distinguish the candidate inventory from successful admission to a joint build.
+Seed the candidate corpus from the selected subject’s cited experimental mathematics and necessary dependencies. Look in workspaces and archived sources as well as published commits. Preserve exact evidence pins. Resolve a conflicting version where it matters. Avoid a general revision-sorting project. Recovery from a backup, visibility to an index and successful elaboration in the maintained build are three different facts.
 
-Test whether existing tooling can provide these statuses cheaply. A set of files that compile individually may have collisions or inconsistent assumptions when built together. A pinned old proof establishes something about its original build. Show that status until its current applicability is established.
+### Identify the objects before assigning homes
 
-### One home, many uses
+What construction is each investigator using? Determine whether two local definitions are copies, equivalent under an explicit translation, specializations, generalizations or genuinely distinct. Prefer the shared construction when warranted. Check the relevant hypotheses and users. Where the mathematics cannot yet decide, expose the question and keep the distinction. A theorem relating multiple objects can belong to the treatment of their relationship.
+
+Let declarations inherit their principal homes from the resulting developments. Giving each independently named copy its own explanation would preserve the fragmentation.
 
 Require exactly one principal explanatory home for each substantive public corpus declaration and every declaration embedded in the maintained accounts, including embedded foundation results. Show other foundation declarations in a generated coverage view. Missing exposition for those declarations does not block migration. Secondary uses refer to the primary home. Classify helpers, generated declarations, imported results, temporary verification and implementation infrastructure separately. Expose unowned and disputed declarations in the working edition. Never publish two competing primary homes. Transfer ownership and affected references in a single coherent change.
 
@@ -144,14 +146,23 @@ Use the common specialist guidance when revising instructions. Keep invitations 
 
 ## 6. Reconstruct from the mathematics
 
-**The first pass should be predominantly mechanical.** Legacy records contain valuable mathematics and demonstrate conventions we want to leave behind. Keep them available for recovery. First discover a candidate organization without using their boundaries as the answer.
+### What Stage I established
 
-1. **Inventory.** Run deterministic scripts over an authorized, pinned memory clone and read-only index snapshots. Read compact outputs instead of paging through card bodies via MCP. Pin versions, enumerate declarations, exact evidence and source locations. Distinguish adopted, experimental, unindexed, private, generated, failing and missing material. Reuse cached results. Check a useful combined slice for collisions before assuming a common build. Report scope honestly.
-2. **Discover.** Count distinct source revisions separately from distinct mathematical candidates. Report repeated file revisions, ambiguous pins and unresolved citations. Preserve raw counts alongside reconciled counts. Examine objects appearing in statements separately from proof dependencies. Compare shared users, nontrivial definitions, substitutions, candidate equivalences and witnesses. Reuse existing structural tools and available search. Discount ubiquitous helpers and accidental commission namespaces.
-3. **Show Will the shape.** Produce one simple Markdown or static HTML artifact at three resolutions, from an overview to candidate developments to representative declarations. Compare one structural grouping with namespace and citation groupings side by side. Show representative groupings, uncertainty, material missed and how inherited accounts agree or cut across them. No replacement accounts yet.
-4. **Assemble after direction.** Generate provisional accounts from checked declarations, dependency order, suitable existing docstrings and verified links. Show missing and contested ownership. Keep history and unresolved work recoverable.
-5. **Recover selectively.** Compare the old material against this structure. Recover surviving explanations, applications, arguments, separating cases, hypotheses and open questions. Prioritize material that cannot be derived from Lean. Group exceptions for review. No LLM call per declaration, card or provisional account by default.
-6. **Make good work easy to imitate.** Give investigators a substantial body of consistently shaped material and some complete, varied examples. Ordinary retrieval should reinforce the new treatment. Keep legacy search explicit. Let actual use expose where further editorial work is needed.
+[CE-25 findings and method](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/blob/1531b7e169a588c994e80cf051534c4d1475774c/CascadeServer/proposals/mathematical-memory/stage-i/FINDINGS.md) describe memory `601ef8fe` and Cascade 1.0.1. These figures concern the survey’s cited research mathematics. They do not estimate redundancy across all indexed Lean.
+
+| Observation | Consequence for reconstruction |
+| --- | --- |
+| 2,565 of 4,178 cited research declarations used only commission-local definitions in their statements. Only 291 used adopted objects alone. | Look first for shared constructions and independent re-derivations. Local vocabulary alone is no evidence of error. |
+| Only 11 of 600 cited files and 16 declaration names appeared at multiple revisions. Three pairs of cards cited identical sets of declarations. | Retain provenance. Spend the effort comparing mathematical content instead of matching whole cards or sorting revisions. |
+| Observability and compound guard largely followed formal groups. One large neighborhood distributed 183 formal cards across 61 groups. Two thirds of formal-card `relates` links shared neither a resolved statement object nor a declaration. | Use links, clusters and neighborhoods as discovery leads. Follow the mathematics across their boundaries. |
+| The text-based survey left 424 cited declarations without a resolved object and omitted 467 cards without Lean. The index refused 58 cited files, frequently for path reasons. | Seek relevant questions, arguments, witnesses and missing evidence outside the grouping. Index rejection does not establish a failed proof. |
+| Nine files elaborated separately. A combined import encountered duplicate `B3A13.Replacement`. | Check coexistence in the actual selected development. No inference about a full corpus build follows. |
+
+Recovery through an observation is scattered across general, linear and restricted treatments. Viability illustrates the converse problem. Similar names conceal several independent definitions whose relationship needs mathematical examination. Neither subject is an additional assignment in the first reconstruction.
+
+### Reusable approach
+
+Reuse the survey and existing structural tools. Mechanically assemble provisional treatments from checked statements and links wherever possible. Keep statement objects distinct from proof conveniences. Examine consequential ambiguities selectively. Recover arguments, applications and unanswered questions from the inherited material before judging coverage. Avoid model calls per card or declaration. Show the new account by default within the successor and retain explicit legacy lookup. No new survey or prescribed grouping algorithm is required.
 
 Distinguish exact transformations from constrained candidates, heuristic groupings and genuine mathematical decisions. A shared citation, identical statement, unused declaration, carry flag or failed build cannot alone justify deletion. A record may contain several contributions with different destinations.
 
@@ -161,7 +172,7 @@ Check coverage mechanically where cheap. Track unresolved interpretation, unsupp
 
 **Preferred recovery.** Keep the existing production system usable while its successor is built beside it. Use isolated editions where they suffice. Check boundaries for code, databases, jobs, indexes, tools, published views and credentials. An isolated memory branch alone does not isolate the server.
 
-**Stage I reads available recovery evidence only.** Check what the latest drill inventory covers, including retired workspaces, old `archive:sha256` vocabularies, unpublished work and the sources needed to rebuild the index. Distinguish verified coverage from assumptions. Record omissions and unavailable evidence. Do not run a new drill or require Mac access to begin discovery.
+[CE-26’s recovery check](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/433#issuecomment-7777428729) verified the off-site snapshot `4625e6627616`, including workspace recovery. Will’s 16 December Mac check passed against that snapshot. The older [historical archives](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/435) were absent from that check. Treat any needed archive-only evidence as unresolved until recovered. This is a bounded exception, not grounds to discard the corresponding work. No need to repeat the drill for isolated work.
 
 **Before risking production data**, use [the Owner’s copy and key drill](../../RECOVERY.md#the-owners-copy-and-key-drill) and the [existing Mac script](../../../scripts/owner-recovery-check.sh) on an encrypted volume. Require a `RESULT ok` within the preceding week with the expected research HEAD, atlas and retired entries. Check archive timestamps and intervening writes against the intended recovery point. Review the latest inventory and seal uncovered unique work or obtain Will’s explicit acceptance of any loss. Preserve the relevant archive stamps, refs and check output for the baseline. Avoid separate ZIP engineering.
 
@@ -207,10 +218,12 @@ The Mac copy accumulates archives, refreshes Git mirrors and verifies the latest
 
 The three stages are a forecast. Will can stop, narrow or redirect the next one. Keep the actual commission status on its issue and in Cascade. If the destination changes, revise this roadmap before issuing work against the changed goal.
 
-## 10. Stage I scope
+## 10. First reconstruction
 
-Claude has discretion over the sources, tools, grouping and presentation. Prefer existing evidence and inexpensive computation. A simple private artifact with a few revealing disagreements is sufficient. The examples in §6 are suggestions. Distinguish historical repeats from genuine alternatives and be candid about missing evidence.
+**Stage II begins with support, exclusion and withdrawal.** Build a usable part of the successor alongside the current deck. CE-25’s group 4, roughly 40 cards across 15 commissions, is a starting point. Its membership is neither a quota nor the subject boundary. Aim for machinery another subject can use without a fresh engineering project.
 
-Production stays read-only apart from ordinary commission administration. Keep analysis and outputs in an authorized private workspace or branch. Review available recovery evidence, including the [working-edition coverage question](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/422), before drawing conclusions about Stage II. No backup work or migration is needed to examine the shape.
+A reader should be able to follow the shared objects in `Cascade.Support` to the survival criterion, see exactly which assumptions make it true and understand what fails beyond them. Compare the re-derivations in RR-13, B3-A10, B005 and B007. In particular, `yvt587dt` concerns a particular exclusion and `w7z4evk3` concerns continued resolution of a demand. Retaining the ability to give some answer can differ from retaining a specific answer. Recover the finite case, the role of minimal-ground completeness and the infinite obstruction. Preserve substantive differences wherever they belong.
 
-Keep this to one lead and aim for one working session. Use at most a small representative joint build if it resolves a real uncertainty. Leave failures visible. Avoid reading the deck card by card through an LLM, algorithm tuning, polished Atlas work and repeated test exercises. If the inexpensive evidence runs out, show Will what it does and does not establish before committing further expense.
+A useful demonstration could withdraw a premise in the stain inquiry. Which exclusion depended on it? Which independent ground still suffices? Can the reader trace the answer, revise the treatment and find the remaining question? Choose an equally revealing example if preferable. Avoid building a general inference application merely to show the memory works.
+
+**Decision for Will.** Is the treatment easier to reason with, trustworthy to revise and economical to extend? Show the working result, any material uncovered gaps and the implications for extending it. Broader migration and transition remain separate decisions. §8 governs cost and testing.
