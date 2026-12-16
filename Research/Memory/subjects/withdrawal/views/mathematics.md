@@ -20,7 +20,7 @@ The question comes in two forms. In the first the conclusion is a particular ans
 The setting is the adopted one of `Cascade.Support`. There is a type M of situations with a background set base ⊆ M, a type P of premises with `prem p m` saying that premise p holds in situation m, and a question q : M → A assigning each situation its answer. A set S of premises admits the situations of the background in which every premise of S holds. More premises admit fewer situations.
 
 ```lean
-def fam {M P : Type} (base : Set M) (prem : P → M → Prop) (S : Set P) : Set M
+def fam (S : Set P) : Set M := {m | m ∈ base ∧ ∀ p ∈ S, prem p m}
 ```
 
 <sub>`Cascade.Support.fam` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
@@ -35,8 +35,7 @@ theorem fam_anti {M P : Type} {base : Set M} {prem : P → M → Prop} {S T : Se
 S excludes a set X of answers when no situation it admits answers in X. An exclusion is kept when premises are added.
 
 ```lean
-def Excludes {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A) (X : Set A)
-  (S : Set P) : Prop
+def Excludes (X : Set A) (S : Set P) : Prop := ∀ m ∈ fam base prem S, q m ∉ X
 ```
 
 <sub>`Cascade.Support.Excludes` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
@@ -52,15 +51,15 @@ theorem Excludes.mono {M A P : Type} {base : Set M} {prem : P → M → Prop} {q
 A catalogue C is the stock of premises on record. A support of the exclusion within C is a subset of C that excludes X and has no proper subset that does. A premise p of C is essential when C excludes X and C ∖ {p} does not.
 
 ```lean
-def IsSupport {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A)
-  (X : Set A) (C S : Set P) : Prop
+def IsSupport (C S : Set P) : Prop :=
+  S ⊆ C ∧ Excludes base prem q X S ∧ ∀ T, T ⊂ S → ¬ Excludes base prem q X T
 ```
 
 <sub>`Cascade.Support.IsSupport` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
 
 ```lean
-def Essential {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A)
-  (X : Set A) (C : Set P) (p : P) : Prop
+def Essential (C : Set P) (p : P) : Prop :=
+  p ∈ C ∧ Excludes base prem q X C ∧ ¬ Excludes base prem q X (C \ {p})
 ```
 
 <sub>`Cascade.Support.Essential` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
@@ -402,7 +401,7 @@ So on a complete excluding catalogue the essential premises are the premises com
 A set Γ of situations determines the answer a when Γ is not empty and every situation in it answers a. A premise set determines a when the situations it admits do; equivalently, when it admits a situation and excludes every answer other than a.
 
 ```lean
-def Cascade.Answer.Field.Determined {M A : Type} (Γ : Set M) (q : M → A) (a : A) : Prop
+def Field.Determined (Γ : Set M) (q : M → A) (a : A) : Prop := Γ.Nonempty ∧ ∀ m ∈ Γ, q m = a
 ```
 
 <sub>`Cascade.Answer.Field.Determined` · adopted · Cascade 1.0.1 · `Cascade.Answer.Field`</sub>

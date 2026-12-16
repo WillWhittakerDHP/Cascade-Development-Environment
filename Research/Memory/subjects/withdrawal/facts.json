@@ -1084,6 +1084,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Answer.Field.Determined {M A : Type} (Γ : Set M) (q : M → A) (a : A) : Prop",
+"source": "def Field.Determined (Γ : Set M) (q : M → A) (a : A) : Prop := Γ.Nonempty ∧ ∀ m ∈ Γ, q m = a",
 "srefs": []
 },
 {
@@ -1098,6 +1099,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Substitution.Entailed {M V : Type} (G : Set (V → Prop)) (Γ : Set M) (v : M → V) :\n  Set (V → Prop)",
+"source": "def Entailed (G : Set (V → Prop)) (Γ : Set M) (v : M → V) : Set (V → Prop) :=\n  {φ | φ ∈ G ∧ ∀ s ∈ Γ, φ (v s)}",
 "srefs": []
 },
 {
@@ -1112,6 +1114,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Substitution.FactDetermines {M V A : Type} (G : Set (V → Prop)) (Γ Rest : Set M) (v : M → V)\n  (q : M → A) : Prop",
+"source": "def FactDetermines (G : Set (V → Prop)) (Γ Rest : Set M) (v : M → V) (q : M → A) : Prop :=\n  ∃ φ ∈ Entailed G Γ v, ∃ a, Field.Determined (withFact Rest v φ) q a",
 "srefs": []
 },
 {
@@ -1126,6 +1129,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Substitution.Indispensable {M V A : Type} (G : Set (V → Prop)) (Γ Rest : Set M) (v : M → V)\n  (q : M → A) : Prop",
+"source": "def Indispensable (G : Set (V → Prop)) (Γ Rest : Set M) (v : M → V) (q : M → A) : Prop :=\n  Γ ⊆ Rest ∧ Γ.Nonempty ∧ ¬ FactDetermines G Γ Rest v q",
 "srefs": []
 },
 {
@@ -1140,6 +1144,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Substitution.Replaceable {M V A : Type} (G : Set (V → Prop)) (Γ Rest : Set M) (v : M → V)\n  (q : M → A) : Prop",
+"source": "def Replaceable (G : Set (V → Prop)) (Γ Rest : Set M) (v : M → V) (q : M → A) : Prop :=\n  Γ ⊆ Rest ∧ Γ.Nonempty ∧ FactDetermines G Γ Rest v q",
 "srefs": []
 },
 {
@@ -1196,6 +1201,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Substitution.withFact {M V : Type} (Rest : Set M) (v : M → V) (φ : V → Prop) : Set M",
+"source": "def withFact (Rest : Set M) (v : M → V) (φ : V → Prop) : Set M := {s | s ∈ Rest ∧ φ (v s)}",
 "srefs": []
 },
 {
@@ -1210,6 +1216,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Supply.famOf {M : Type} (base : Set M) (ps : List (M → Prop)) : Set M",
+"source": "def famOf (base : Set M) (ps : List (M → Prop)) : Set M := {m | m ∈ base ∧ ∀ p ∈ ps, p m}",
 "srefs": []
 },
 {
@@ -1224,6 +1231,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Support.Essential {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A)\n  (X : Set A) (C : Set P) (p : P) : Prop",
+"source": "def Essential (C : Set P) (p : P) : Prop :=\n  p ∈ C ∧ Excludes base prem q X C ∧ ¬ Excludes base prem q X (C \\ {p})",
 "srefs": []
 },
 {
@@ -1256,6 +1264,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Support.Excludes {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A) (X : Set A)\n  (S : Set P) : Prop",
+"source": "def Excludes (X : Set A) (S : Set P) : Prop := ∀ m ∈ fam base prem S, q m ∉ X",
 "srefs": []
 },
 {
@@ -1356,6 +1365,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Support.Infinite.prem : ℕ → ℕ → Prop",
+"source": "def prem : ℕ → ℕ → Prop := fun n m => n ≤ m",
 "srefs": []
 },
 {
@@ -1370,6 +1380,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Support.Infinite.q : ℕ → Unit",
+"source": "def q : ℕ → Unit := fun _ => ()",
 "srefs": []
 },
 {
@@ -1406,6 +1417,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Support.IsSupport {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A)\n  (X : Set A) (C S : Set P) : Prop",
+"source": "def IsSupport (C S : Set P) : Prop :=\n  S ⊆ C ∧ Excludes base prem q X S ∧ ∀ T, T ⊂ S → ¬ Excludes base prem q X T",
 "srefs": []
 },
 {
@@ -1424,6 +1436,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Support.Relevant {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A) (X : Set A)\n  (C : Set P) (p : P) : Prop",
+"source": "def Relevant (C : Set P) (p : P) : Prop := ∃ S, IsSupport base prem q X C S ∧ p ∈ S",
 "srefs": []
 },
 {
@@ -1474,6 +1487,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Support.excludesB {M A P : Type} (bs : List M) (prem : P → M → Bool) (q : M → A)\n  (X : A → Bool) (S : List P) : Bool",
+"source": "def excludesB (bs : List M) (prem : P → M → Bool) (q : M → A) (X : A → Bool) (S : List P) : Bool :=\n  bs.all fun m => !(S.all fun p => prem p m) || !(X (q m))",
 "srefs": []
 },
 {
@@ -1524,6 +1538,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Support.fam {M P : Type} (base : Set M) (prem : P → M → Prop) (S : Set P) : Set M",
+"source": "def fam (S : Set P) : Set M := {m | m ∈ base ∧ ∀ p ∈ S, prem p m}",
 "srefs": []
 },
 {
@@ -1570,6 +1585,7 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Support.shrink {P : Type} (test : List P → Bool) : List P → List P → List P",
+"source": "def shrink (test : List P → Bool) : List P → List P → List P\n  | kept, [] => kept\n  | kept, p :: rest => if test (kept ++ rest) then shrink test kept rest else shrink test (kept ++ [p]) rest",
 "srefs": []
 },
 {
@@ -5239,7 +5255,7 @@
 ]
 }
 ],
-"digest": "3431d7893b86e6fd",
+"digest": "7623885e2dada066",
 "format": "MEMORY-FACTS-2",
 "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
 "release": "1.0.1",

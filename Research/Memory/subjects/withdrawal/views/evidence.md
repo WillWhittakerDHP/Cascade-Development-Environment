@@ -33,7 +33,7 @@ The question comes in two forms. In the first the conclusion is a particular ans
 The setting is the adopted one of `Cascade.Support`. There is a type M of situations with a background set base ⊆ M, a type P of premises with `prem p m` saying that premise p holds in situation m, and a question q : M → A assigning each situation its answer. A set S of premises admits the situations of the background in which every premise of S holds. More premises admit fewer situations.
 
 ```lean
-def fam {M P : Type} (base : Set M) (prem : P → M → Prop) (S : Set P) : Set M
+def fam (S : Set P) : Set M := {m | m ∈ base ∧ ∀ p ∈ S, prem p m}
 ```
 
 <sub>`Cascade.Support.fam` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
@@ -52,8 +52,7 @@ theorem fam_anti {M P : Type} {base : Set M} {prem : P → M → Prop} {S T : Se
 S excludes a set X of answers when no situation it admits answers in X. An exclusion is kept when premises are added.
 
 ```lean
-def Excludes {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A) (X : Set A)
-  (S : Set P) : Prop
+def Excludes (X : Set A) (S : Set P) : Prop := ∀ m ∈ fam base prem S, q m ∉ X
 ```
 
 <sub>`Cascade.Support.Excludes` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
@@ -73,8 +72,8 @@ theorem Excludes.mono {M A P : Type} {base : Set M} {prem : P → M → Prop} {q
 A catalogue C is the stock of premises on record. A support of the exclusion within C is a subset of C that excludes X and has no proper subset that does. A premise p of C is essential when C excludes X and C ∖ {p} does not.
 
 ```lean
-def IsSupport {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A)
-  (X : Set A) (C S : Set P) : Prop
+def IsSupport (C S : Set P) : Prop :=
+  S ⊆ C ∧ Excludes base prem q X S ∧ ∀ T, T ⊂ S → ¬ Excludes base prem q X T
 ```
 
 <sub>`Cascade.Support.IsSupport` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
@@ -82,8 +81,8 @@ def IsSupport {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M →
 <sub>used by: `B005.WithdrawalSurvival.FutureEquiv.supports`, `B005.WithdrawalSurvival.Realize.isSupport_iff`, `B005.WithdrawalSurvival.Realize.relevant₁`, `B005.WithdrawalSurvival.Realize.relevant₂`, `B005.WithdrawalSurvival.Realize.supports₁`, `B005.WithdrawalSurvival.Realize.supports₂`, `B005.WithdrawalSurvival.essential_iff_mem_sInter`, `B005.WithdrawalSurvival.excludes_iff_exists_support`, `B005.WithdrawalSurvival.futureEquiv_iff_restricted_supports`, `B005.WithdrawalSurvival.futureEquiv_iff_supports`, `B005.WithdrawalSurvival.future_needs_finite`, `B005.WithdrawalSurvival.isSupport_sub_iff`, `B005.WithdrawalSurvival.isSupport_withdraw_iff`, `B005.WithdrawalSurvival.single_withdraw_iff`, `B005.WithdrawalSurvival.supports_coarsest`, `B005.WithdrawalSurvival.survival`, `B005.WithdrawalSurvival.withdraw_irrelevant_essential`, `B005.WithdrawalSurvival.withdraw_irrelevant_excludes`, `B005.WithdrawalSurvival.withdraw_irrelevant_relevant`, `B005.WithdrawalSurvival.withdraw_irrelevant_supports`, `B005.WithdrawalSurvival.withdraw_kills_iff`, `B005.WithdrawalSurvival.withdraw_survives_iff`, `Recovers.b005_isSupport_withdraw_iff`, `Recovers.b005_survival`, `Recovers.b005_withdraw_kills_iff`, `Recovers.b005_withdraw_survives_iff`, `Recovers.essential_iff_forall_support`, `Recovers.recorded_iff_support`, `Recovers.rr13_delete_keeps_iff`, `Recovers.rr13_delete_loses_iff`, `Recovers.rr13_determined_sub_iff_support`, `Stain.Sup`, `Stain.support_meter`, `Stain.support_nextDay`, `Stain.support_seen`, `Stain.withdraw_nextDay`, `Stain.withdraw_visible_survives`, `determined_sub_iff`, `determined_survives_iff`, `essential_iff_forall_support'`, `excludes_sub_iff`, `excluding_minComplete_iff`, `exclusion_dies_iff`, `exclusion_survives_iff`, `exclusion_survives_iff_finite`, `grounds_excluding_iff`, `isSupport_sdiff_iff`, `RR13.delete_keeps_iff`, `RR13.delete_loses_iff`, `RR13.determined_sub_iff_support`</sub>
 
 ```lean
-def Essential {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A)
-  (X : Set A) (C : Set P) (p : P) : Prop
+def Essential (C : Set P) (p : P) : Prop :=
+  p ∈ C ∧ Excludes base prem q X C ∧ ¬ Excludes base prem q X (C \ {p})
 ```
 
 <sub>`Cascade.Support.Essential` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
@@ -568,7 +567,7 @@ So on a complete excluding catalogue the essential premises are the premises com
 A set Γ of situations determines the answer a when Γ is not empty and every situation in it answers a. A premise set determines a when the situations it admits do; equivalently, when it admits a situation and excludes every answer other than a.
 
 ```lean
-def Cascade.Answer.Field.Determined {M A : Type} (Γ : Set M) (q : M → A) (a : A) : Prop
+def Field.Determined (Γ : Set M) (q : M → A) (a : A) : Prop := Γ.Nonempty ∧ ∀ m ∈ Γ, q m = a
 ```
 
 <sub>`Cascade.Answer.Field.Determined` · adopted · Cascade 1.0.1 · `Cascade.Answer.Field`</sub>

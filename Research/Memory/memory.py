@@ -994,6 +994,7 @@ def lean_setup(args):
         sys.exit("Lean or the compiled foundation was not found. In a Lab workspace run this through python_script; "
                  "elsewhere pass --lean BIN --foundation DIR.")
     path = [os.path.join(proj, ".lake", "build", "lib", "lean")] + sorted(glob.glob(os.path.join(proj, ".lake", "packages", "*", ".lake", "build", "lib", "lean")))
+    lean_setup.foundation = proj                   # where the adopted sources are, for showing adopted definitions in full
     return lean, path
 
 
@@ -1069,8 +1070,11 @@ def cmd_facts(sid, args):
     decls = sorted(json.loads(m.group(1)), key=lambda x: x["name"])
     texts = {}
     for x in decls:                       # a definition is read in full: keep its source text beside its signature
-        if x.get("origin") == "subject" and x.get("kind") in ("def", "inductive", "opaque") and x.get("line") and x.get("endLine"):
-            path = os.path.join(ROOT, module_path(x["module"]))
+        if x.get("kind") in ("def", "inductive", "opaque") and x.get("line") and x.get("endLine"):
+            base = ROOT if x.get("origin") == "subject" else getattr(lean_setup, "foundation", ROOT)
+            path = os.path.join(base, module_path(x["module"]))
+            if not os.path.exists(path):
+                continue
             texts.setdefault(path, open(path, encoding="utf-8").read().split("\n"))
             src = "\n".join(texts[path][x["line"] - 1:x["endLine"]]).strip()
             src = re.sub(r"\A/--.*?-/\s*", "", src, flags=re.S)
@@ -1414,7 +1418,7 @@ def main():
     ap.add_argument("--residue"); ap.add_argument("--note"); ap.add_argument("--verdict")
     ap.add_argument("--title"); ap.add_argument("--module", action="append")
     ap.add_argument("--dry-run", action="store_true")
-    a = ap.parse_args()
+    a = ap.parse_intermixed_args()        # options may come before the text of an item (Python 3.12 needs this)
     if a.command == "new":
         return cmd_new(a.subject, a)
     if a.subject == "all":
