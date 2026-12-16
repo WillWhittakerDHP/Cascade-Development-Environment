@@ -60,6 +60,43 @@ def module_path(module):
     return module.replace(".", "/") + ".lean"
 
 
+def _h(parts):
+    return hashlib.sha256("\x1f".join(str(x) for x in parts).encode("utf-8")).hexdigest()
+
+
+def digests(decls):
+    """name -> digest, twice.  `meaning` changes when what the declaration SAYS changes: its statement, its own
+    definition, or the definition of anything it is stated with (a theorem's proof does not count).  `grounding`
+    also changes when anything its proof rests on changes."""
+    M, G = {}, {}
+
+    def meaning(n):
+        if n not in M:
+            M[n] = "cycle"
+            d = decls.get(n)
+            if d is None or d.get("missing"):
+                M[n] = "absent"
+            else:
+                rs = d.get("srefs", d.get("refs", [])) if d.get("kind") == "theorem" else d.get("refs", [])
+                M[n] = _h([d.get("kind"), d.get("signature"), d.get("body")] + sorted(meaning(r) for r in rs if r in decls and r != n))
+        return M[n]
+
+    def grounding(n):
+        if n not in G:
+            G[n] = "cycle"
+            d = decls.get(n) or {}
+            G[n] = _h([meaning(n)] + sorted(grounding(r) for r in d.get("refs", []) if r in decls and r != n))
+        return G[n]
+    for n in decls:
+        meaning(n); grounding(n)
+    return M, G
+
+
+def subject_ids():
+    d = os.path.join(HERE, "subjects")
+    return sorted(x for x in os.listdir(d) if not x.startswith(("_", ".")) and os.path.exists(os.path.join(d, x, "subject.json"))) if os.path.isdir(d) else []
+
+
 # ---------------------------------------------------------------- the subject
 
 class Subject:
@@ -75,9 +112,11 @@ class Subject:
         self.decls = {d["name"]: d for d in self.facts["decls"]}
         with open(os.path.join(self.dir, "account.md"), encoding="utf-8") as f:
             self.text = f.read()
+        self.reviews = load_json(os.path.join(self.dir, "reviews.json"), {"reviews": []})["reviews"]
         self.errors, self.warnings = [], []
         self._index()
         self._parse()
+        self.meaning, self.grounding = digests(self.decls)
 
     # -- declarations
 
@@ -220,6 +259,31 @@ class Subject:
                 return s
         return None
 
+    def section_digest(self, s):
+        """Changes when the passage's words change, or the meaning of a statement it embeds, cites or mentions."""
+        parts = []
+        for kind, v in s["items"]:
+            if kind == "p":
+                parts.append(" ".join(v.split()))
+            elif kind == "lean":
+                parts += [n + ":" + self.meaning[n] for n in v]
+            else:
+                parts.append(json.dumps([v["kind"], v["id"], " ".join(v["text"].split()), v["from"],
+                                         [g + ":" + self.meaning[g] for g in v["grounds"] + v["partial"]]]))
+        parts += sorted(n + ":" + self.meaning[n] for n, secs in self.mentions.items() if s["id"] in secs)
+        return _h(parts)[:16]
+
+    def review_state(self, sid=None):
+        """Each recorded review with whether the passage still reads as it did when examined."""
+        out = []
+        for r in self.reviews:
+            s = self.section(r.get("section"))
+            if sid and r.get("section") != sid:
+                continue
+            state = "passage gone" if not s else "current" if self.section_digest(s) == r.get("digest") else "outrun"
+            out.append(dict(r, state=state))
+        return out
+
     # -- checks
 
     def check(self):
@@ -269,6 +333,9 @@ class Subject:
             for c in b["from"]:
                 if seed_cards and c not in seed_cards and c not in self.legacy.get("cards", {}):
                     W.append(f"account [{b['kind']} {b['id']}]: from '{c}' is not a card of this subject's seed")
+        for r in self.review_state():
+            if r["state"] != "current":
+                W.append(f"review of §{r.get('section')} by {r.get('by')} ({r.get('on')}) examined an earlier version: {r['state']}")
         return not E
 
     # -- derived lists
@@ -374,7 +441,16 @@ def section_md(S, s, view):
                 title = (S.seed.get("cards", {}).get(c, {}).get("title") or "")[:90]
                 rows.append(f"| `{c}` {title} | {v['disposition']} | {v.get('note', '')} |")
             out.append("\n".join(rows))
+        for r in S.review_state(s["id"]):
+            out.append(review_line(r))
     return "\n\n".join(out)
+
+
+def review_line(r):
+    how = {"current": "examined this version", "outrun": "examined an earlier version: the passage, or the meaning of a "
+           "statement in it, has changed since", "passage gone": "the passage it examined no longer exists"}[r["state"]]
+    return (f"<sub>Review · {r.get('by')} · {r.get('on')} · {r.get('verdict', 'read')} · {how}"
+            + (f" · {r['note']}" if r.get("note") else "") + "</sub>")
 
 
 def header_md(S, view):
@@ -439,6 +515,11 @@ def lists_md(S):
         if b["kind"] in ("limit", "premise"):
             g = (" Shown by " + ", ".join(f"`{S.display(x)}`" for x in b["grounds"]) + ".") if b["grounds"] else ""
             out.append(f"- {BLOCK_KINDS[b['kind']]} `{b['id']}` (§{b['section']}) {b['text'].split(chr(10))[0]}{g}")
+    out += ["", "## Reviews", ""]
+    rs = S.review_state()
+    out += [f"- §{r.get('section')} · {r.get('by')} · {r.get('on')} · {r.get('verdict', 'read')} · "
+            + {"current": "current", "outrun": "**outrun by a later change**", "passage gone": "**its passage is gone**"}[r["state"]]
+            + (f" · {r['note']}" if r.get("note") else "") for r in rs] or ["None recorded."]
     un = S.unplaced()
     out += ["", "## Corpus declarations without a home", "",
             "A corpus declaration belongs to the passage that embeds it with `{{lean …}}`. These have none yet "
@@ -711,26 +792,43 @@ def cmd_impact(S, names):
 
 
 def cmd_changes(S, against):
-    rel = os.path.relpath(os.path.join(S.dir, "facts.json"), ROOT)
-    p = subprocess.run(["git", "-C", ROOT, "show", f"{against}:{rel}"], capture_output=True, text=True)
-    if p.returncode:
-        sys.exit(f"no facts.json at {against}")
-    old = {d["name"]: d for d in json.loads(p.stdout)["decls"]}
-    changed = []
-    for n, d in S.decls.items():
-        o = old.get(n)
+    """What changed since an earlier facts.json (a Git revision, or a file): statements, definitions, and statements
+    that read the same and now mean something else because a definition under them changed."""
+    if os.path.isfile(against):
+        oldf = load_json(against)
+    else:
+        rel = os.path.relpath(os.path.join(S.dir, "facts.json"), ROOT)
+        p = subprocess.run(["git", "-C", ROOT, "show", f"{against}:{rel}"], capture_output=True, text=True)
+        if p.returncode:
+            sys.exit(f"no facts.json at {against}")
+        oldf = json.loads(p.stdout)
+    old = {d["name"]: d for d in oldf["decls"]}
+    comparable = oldf.get("format") == S.facts.get("format")
+    oldM = digests(old)[0] if comparable else {}
+    changed, n = [], 0
+    for name, d in sorted(S.decls.items()):
+        o = old.get(name)
         if o is None:
-            print("added      ", n)
+            print("added      ", name); n += 1
         elif o.get("signature") != d.get("signature"):
-            print("statement  ", n); changed.append(n)
+            print("statement  ", name); changed.append(name)
         elif o.get("body") != d.get("body"):
-            print("definition ", n, "(its statement reads the same; what it means changed)"); changed.append(n)
-    for n in old:
-        if n not in S.decls:
-            print("removed    ", n)
+            print("definition ", name, "(its statement reads the same; what it means changed)"); changed.append(name)
+        elif comparable and oldM.get(name) != S.meaning.get(name):
+            print("meaning    ", name, "(reads the same; a definition it is stated with changed)")
+    for name in sorted(old):
+        if name not in S.decls:
+            print("removed    ", name); n += 1
+    if not comparable:
+        print("(the earlier facts.json has another format: meaning changes under unchanged statements are not compared)")
+    stale = [r for r in S.review_state() if r["state"] != "current"]
+    if stale:
+        print("\nReviews that examined an earlier version:")
+        for r in stale:
+            print(f"  §{r.get('section')} by {r.get('by')} on {r.get('on')}: {r['state']}")
     if changed:
         print(); cmd_impact(S, changed)
-    else:
+    elif not n:
         print("no statement or definition changed")
 
 
@@ -814,7 +912,8 @@ def cmd_facts(sid, args):
     modules = list(meta["modules"])
     build, env, order = compile_modules(lean, lean_path, modules)
     # names the account embeds that are not the subject's own (adopted statements shown beside the corpus)
-    text = open(os.path.join(d, "account.md"), encoding="utf-8").read()
+    apath = os.path.join(d, "account.md")
+    text = open(apath, encoding="utf-8").read() if os.path.exists(apath) else ""
     extra = sorted({x for m in re.findall(r"\{\{lean\s+(.+?)\}\}", text) for x in m.split() if x.split(".")[0] in ADOPTED_ROOTS}
                    | set(meta.get("also_describe", [])))
     tpl = open(os.path.join(HERE, "tools", "Facts.lean.in"), encoding="utf-8").read()
@@ -831,17 +930,20 @@ def cmd_facts(sid, args):
     decls = sorted(json.loads(m.group(1)), key=lambda x: x["name"])
     versions = load_json(os.path.join(ROOT, "VERSIONS.json"), {})
     release = (versions.get("cascade") or {}).get("active_release")
+    ordinary = (((versions.get("cascade") or {}).get("releases") or {}).get(release) or {}).get("ordinary_build")
     facts = {"subject": sid,
-             "build": os.environ.get("CASCADE_BUILD_ID") or ((versions.get("cascade") or {}).get("ordinary_build") or "unknown") + " (session copy of the foundation)",
-             "release": release,
+             "build": args.build or os.environ.get("CASCADE_BUILD_ID") or (ordinary or "unknown"),
+             "release": release, "format": "MEMORY-FACTS-2",
              "lean": subprocess.run([lean, "--version"], capture_output=True, text=True).stdout.strip(),
              "sources": {module_path(mo): sha256_file(os.path.join(ROOT, module_path(mo))) for mo in order},
              "decls": decls}
+    facts["digest"] = _h([json.dumps(decls, ensure_ascii=False, sort_keys=True)])[:16]
     with open(os.path.join(d, "facts.json"), "w", encoding="utf-8") as f:
         json.dump(facts, f, ensure_ascii=False, indent=0, sort_keys=True)
         f.write("\n")
     print(f"facts.json: {sum(1 for x in decls if x.get('origin') == 'subject')} subject declarations, "
-          f"{sum(1 for x in decls if x.get('origin') == 'outside')} referred to outside it, build {facts['build']}")
+          f"{sum(1 for x in decls if x.get('origin') == 'outside')} referred to outside it, build {facts['build']}, "
+          f"digest {facts['digest']} (the same sources on the same release give the same digest anywhere)")
 
 
 def cmd_bridge(S, name, args):
@@ -928,19 +1030,266 @@ def cmd_seed(sid, args):
     print(f"seed.json: {len(done)} cards, {sum(len(c['lean']) for c in done.values())} cited declarations")
 
 
+# ---------------------------------------------------------------- contributing and revising
+
+HEADING = re.compile(r"(#{1,4})\s+(.*?)(?:\s*\{#([\w-]+)\})?\s*$")
+META = re.compile(r">\s*(from|grounds|partial):\s*(.*)$")
+
+
+def section_spans(text):
+    """[(section id, first line, line after its last)] of account.md, as `_parse` names the sections."""
+    lines, spans, fence = text.split("\n"), [], False
+    for i, line in enumerate(lines):
+        if line.startswith("```"):
+            fence = not fence
+        h = None if fence else HEADING.match(line)
+        if h and len(h.group(1)) > 1:
+            if spans:
+                spans[-1][2] = i
+            spans.append([h.group(3) or re.sub(r"[^a-z0-9]+", "-", h.group(2).lower()).strip("-"), i, len(lines)])
+    return lines, spans
+
+
+def block_span(lines, block_id):
+    for i, line in enumerate(lines):
+        m = re.match(r">\s*\[!(\w+)\]\s*([\w-]*)\s*$", line)
+        if m and m.group(2) == block_id:
+            j = i + 1
+            while j < len(lines) and lines[j].startswith(">"):
+                j += 1
+            return i, j
+    return None
+
+
+def norm(t):
+    return " ".join(re.sub(r"[^a-z0-9 ]+", " ", t.lower()).split())
+
+
+def nearest(subjects, text, limit=4):
+    """Existing passages and items closest to a new contribution, by shared uncommon words."""
+    words = {w for w in norm(text).split() if len(w) > 3}
+    rows = []
+    for S in subjects:
+        for sec in S.sections:
+            for kind, v in sec["items"]:
+                t = v if kind == "p" else v["text"] if kind == "block" else " ".join(S.decls[n].get("signature", "") + " " + (S.decls[n].get("doc") or "") for n in v)
+                have = {w for w in norm(t).split() if len(w) > 3}
+                score = len(words & have) / (len(words) or 1)
+                if score > 0.25:
+                    label = f"[{v['kind']} {v['id']}]" if kind == "block" else "statement" if kind == "lean" else "passage"
+                    rows.append((score, f"{S.id} §{sec['id']} {label}: {' '.join(t.split())[:110]}"))
+    return [r for _, r in sorted(rows, reverse=True)[:limit]]
+
+
+def write_account(S, lines):
+    with open(os.path.join(S.dir, "account.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+
+def cmd_add(S, args):
+    """Leave an open question, an unformalized argument, a limit, a premise or a note at the passage it concerns."""
+    text = " ".join(args.rest).strip() or sys.exit("add: give the text of the item")
+    kind = args.kind or "open"
+    everyone = [S] + [Subject(x) for x in subject_ids() if x != S.id]
+    for T in everyone:                                    # an item already recorded is returned, not repeated
+        for b in T.blocks.values():
+            if norm(b["text"]) == norm(text):
+                sys.exit(f"already recorded: {T.id} §{b['section']} [{b['kind']} {b['id']}]. Nothing written.")
+    near = nearest(everyone, text)
+    if near:
+        print("Nearest existing material (improve it there if it is the same matter):")
+        for r in near:
+            print("  " + r)
+    if not args.section:
+        print("\nNo --section given. Sections of this subject: " + ", ".join(x["id"] for x in S.sections if x["title"]))
+        sys.exit(1)
+    S.section(args.section) or sys.exit(f"no section '{args.section}'")
+    bid = args.id or re.sub(r"[^a-z0-9]+", "-", " ".join(text.lower().split()[:6])).strip("-")
+    if bid in S.blocks:
+        sys.exit(f"a block with the id '{bid}' exists in §{S.blocks[bid]['section']}; choose another --id")
+    for key in ("grounds", "partial"):
+        for raw in getattr(args, key) or []:
+            S.resolve(raw) or sys.exit(f"--{key} {raw}: no such declaration in facts.json")
+    if kind == "limit" and not args.grounds:
+        sys.exit("a limit is a demonstrated boundary: name its Lean witness with --grounds (or record it as open or argued)")
+    block = [f"> [!{kind}] {bid}"] + ["> " + t for t in text.split("\n")]
+    for key, vals in (("from", args.origin), ("grounds", args.grounds), ("partial", args.partial)):
+        if vals:
+            block.append(f"> {key}: " + " ".join(vals))
+    lines, spans = section_spans(S.text)
+    end = next(e for sid, _, e in spans if sid == args.section)
+    while end > 0 and lines[end - 1].strip() == "":
+        end -= 1
+    if args.dry_run:
+        print(f"\nWould add to §{args.section}:\n" + "\n".join(block)); return
+    lines[end:end] = [""] + block
+    if end + len(block) + 1 < len(lines) and lines[end + len(block) + 1].strip():
+        lines.insert(end + len(block) + 1, "")
+    write_account(S, lines)
+    print(f"\nadded [{kind} {bid}] to §{args.section}. Run `memory.py build {S.id}` to regenerate the views.")
+
+
+def cmd_answer(S, args):
+    """Record that an open item is answered.  With --residue the part still open stays, under the same id, and the
+    views show what settled the rest; without it the item leaves the live lists (Git keeps what it said)."""
+    bid = args.rest[0] if args.rest else sys.exit("answer: name the block id")
+    b = S.blocks.get(bid) or sys.exit(f"no block '{bid}'; open items: " + ", ".join(k for k, v in S.blocks.items() if v["kind"] in ("open", "argued")))
+    if b["kind"] not in ("open", "argued"):
+        sys.exit(f"'{bid}' is a {b['kind']}, not an open item")
+    by = args.by or sys.exit("answer: name the declaration(s) that answer it with --by")
+    full = []
+    for raw in by:
+        n = S.resolve(raw) or sys.exit(f"--by {raw}: no such declaration in facts.json (elaborate it and run `facts` first)")
+        d = S.decls[n]
+        if "sorryAx" in d.get("axioms", []) or d.get("missing"):
+            sys.exit(f"{n} is not established in this build")
+        if not args.residue and n not in S.homes and S.role(d) != "adopted":
+            sys.exit(f"{n} has no home in the account: state it with {{{{lean {raw}}}}} where it belongs first, so the answer can be found")
+        full.append(n)
+    lines = S.text.split("\n")
+    i, j = block_span(lines, bid)
+    if args.residue:
+        meta = [l for l in lines[i + 1:j] if META.match(l)]
+        partial = next((l for l in meta if META.match(l).group(1) == "partial"), None)
+        have = META.match(partial).group(2).replace(",", " ").split() if partial else []
+        names = have + [r for r in by if S.resolve(r) not in {S.resolve(h) for h in have}]
+        meta = [l for l in meta if l is not partial] + ["> partial: " + " ".join(names)]
+        lines[i:j] = [lines[i]] + ["> " + t for t in args.residue.split("\n")] + meta
+        write_account(S, lines)
+        print(f"[{b['kind']} {bid}] now states the residue; settled in part by {', '.join(S.display(n) for n in full)}.")
+    else:
+        del lines[i:j]
+        while i < len(lines) and i > 0 and lines[i].strip() == "" and lines[i - 1].strip() == "":
+            del lines[i]
+        write_account(S, lines)
+        print(f"[{b['kind']} {bid}] answered by {', '.join(S.display(n) + ' (§' + str(S.homes.get(n, 'adopted')) + ')' for n in full)}; it leaves the live lists.")
+    print(f"Run `memory.py build {S.id}` to regenerate the views.")
+
+
+def cmd_review(S, args):
+    """Record that someone examined a passage as it reads now.  A later change to its words, or to the meaning of
+    a statement in it, marks the review as outrun; nothing is deleted."""
+    sid = args.rest[0] if args.rest else sys.exit("review: name the section id")
+    sec = S.section(sid) or sys.exit(f"no section '{sid}'")
+    who = args.by[0] if args.by else sys.exit("review: say who examined it with --by")
+    r = {"section": sid, "by": who, "on": subprocess.run(["date", "-u", "+%Y-%m-%d"], capture_output=True, text=True).stdout.strip(),
+         "verdict": args.verdict or "read", "note": args.note or "", "digest": S.section_digest(sec)}
+    path = os.path.join(S.dir, "reviews.json")
+    data = load_json(path, {"reviews": []})
+    data["reviews"].append(r)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1); f.write("\n")
+    print(f"review of §{sid} by {who} recorded at version {r['digest']}")
+
+
+def cmd_new(sid, args):
+    """Start a subject: the files a treatment needs, empty."""
+    if not re.fullmatch(r"[a-z][a-z0-9-]{1,40}", sid):
+        sys.exit("a subject id is lowercase letters, digits and hyphens")
+    d = os.path.join(HERE, "subjects", sid)
+    if os.path.exists(d):
+        sys.exit(f"subject '{sid}' exists")
+    os.makedirs(d)
+    title = args.title or sid.replace("-", " ").capitalize()
+    mods = {}
+    for m in args.module or []:
+        name, _, role = m.partition(":")
+        mods[name] = role or "corpus"
+        if not os.path.exists(os.path.join(ROOT, module_path(name))):
+            print(f"note: {module_path(name)} does not exist yet")
+    dump = lambda name, obj: json.dump(obj, open(os.path.join(d, name), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    dump("subject.json", {"title": title, "namespaces": [], "display_strip": [], "modules": mods, "also_describe": []})
+    dump("legacy.json", {"cards": {}, "declarations": {}})
+    dump("seed.json", {"cards": {}})
+    with open(os.path.join(d, "account.md"), "w", encoding="utf-8") as f:
+        f.write(f"# {title}\n\n## The objects {{#objects}}\n\nWhat is this subject about, and which constructions does it use?\n")
+    print(f"created subjects/{sid}/. Next: write the Lean under Research/Memory/Corpus/, list its modules in subject.json,\n"
+          f"`memory.py facts {sid}`, `memory.py seed {sid} --card ID ...`, write account.md, `memory.py build {sid}`.")
+
+
+def cmd_decl(S, raw):
+    n = S.resolve(raw) or sys.exit(f"'{raw}' names no declaration of this subject (try `find`)")
+    d = S.decls[n]
+    print(f"{d.get('kind', '')} {S.display(d.get('signature', n))}\n")
+    print(re.sub(r"</?sub>|`", "", f"{n} · {status_line(S, d)}"))
+    if d.get("doc"):
+        print("\n" + d["doc"].strip())
+    print("\nhome: " + (f"§{S.homes[n]}" if n in S.homes else "none") + ("; mentioned in §" + ", §".join(sorted(S.mentions[n])) if n in S.mentions else ""))
+    if n in S.recovers:
+        print(f"recovers: {S.recovers[n][0]} @ {S.recovers[n][1]}")
+    uses = [r for r in d.get("refs", []) if r in S.decls]
+    print("rests on: " + (", ".join(S.display(u) for u in uses) or "nothing of this subject"))
+    print("used by: " + (", ".join(S.display(u) for u in sorted(S.used_by.get(n, ()))) or "nothing"))
+    cited = [b for b in S.blocks.values() if n in b["grounds"] + b["partial"]]
+    if cited:
+        print("cited by: " + ", ".join(f"[{b['kind']} {b['id']}] §{b['section']}" for b in cited))
+
+
+def cross_check(subjects):
+    """One principal home per declaration across the whole memory."""
+    errs, seen = [], {}
+    for S in subjects:
+        for n, sec in S.homes.items():
+            if n in seen:
+                errs.append(f"{n} has two homes: {seen[n]} and {S.id} §{sec}")
+            seen[n] = f"{S.id} §{sec}"
+    return errs
+
+
+def index_md(subjects):
+    out = ["<!-- generated by Research/Memory/memory.py build all -->", "# Maintained subjects", "",
+           "| Subject | Statements with a home | Open items | Inherited cards | Read |", "| --- | --- | --- | --- | --- |"]
+    for S in subjects:
+        n_open = sum(1 for b in S.blocks.values() if b["kind"] in ("open", "argued"))
+        out.append(f"| {S.title} (`{S.id}`) | {len(S.homes)} | {n_open} | {len(S.legacy.get('cards', {}))} | "
+                   f"[mathematics]({S.id}/views/mathematics.md) · [investigation]({S.id}/views/investigation.md) · "
+                   f"[evidence]({S.id}/views/evidence.md) · [lists]({S.id}/views/lists.md) |")
+    return "\n".join(out) + "\n"
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["facts", "build", "check", "show", "find", "impact", "changes", "seed", "bridge"])
+    ap.add_argument("command", choices=["facts", "build", "check", "show", "find", "impact", "changes", "seed", "bridge",
+                                        "add", "answer", "review", "new"])
     ap.add_argument("subject")
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--view", default="mathematics", choices=VIEWS)
-    ap.add_argument("--section")
+    ap.add_argument("--section"); ap.add_argument("--decl-name", dest="decl_name")
     ap.add_argument("--against", default="HEAD")
-    ap.add_argument("--lean"); ap.add_argument("--foundation")
+    ap.add_argument("--lean"); ap.add_argument("--foundation"); ap.add_argument("--build")
     ap.add_argument("--card", action="append"); ap.add_argument("--decl", action="append")
     ap.add_argument("--neighbours", action="store_true")
     ap.add_argument("--commission"); ap.add_argument("--participant", default="lead")
+    ap.add_argument("--kind", choices=sorted(BLOCK_KINDS)); ap.add_argument("--id")
+    ap.add_argument("--from", dest="origin", action="append"); ap.add_argument("--grounds", action="append")
+    ap.add_argument("--partial", action="append"); ap.add_argument("--by", action="append")
+    ap.add_argument("--residue"); ap.add_argument("--note"); ap.add_argument("--verdict")
+    ap.add_argument("--title"); ap.add_argument("--module", action="append")
+    ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
+    if a.command == "new":
+        return cmd_new(a.subject, a)
+    if a.subject == "all":
+        ids = subject_ids()
+        if a.command == "facts":
+            for sid in ids:
+                cmd_facts(sid, a)
+            return
+        subjects = [Subject(x) for x in ids]
+        if a.command == "find":
+            for S in subjects:
+                print(f"== {S.id}"); cmd_find(S, a.rest)
+            return
+        if a.command in ("check", "build"):
+            cross = cross_check(subjects)
+            for e in cross:
+                print("ERROR:", e)
+            ok = all([(cmd_build(S) if a.command == "build" else cmd_check(S)) for S in subjects]) and not cross
+            if ok and a.command == "build":
+                with open(os.path.join(HERE, "subjects", "README.md"), "w", encoding="utf-8") as f:
+                    f.write(index_md(subjects))
+            sys.exit(0 if ok else 1)
+        sys.exit(f"`{a.command} all` is not a thing: name a subject ({', '.join(ids)})")
     if a.command == "facts":
         return cmd_facts(a.subject, a)
     if a.command == "seed":
@@ -951,7 +1300,7 @@ def main():
     if a.command == "build":
         sys.exit(0 if cmd_build(S) else 1)
     if a.command == "show":
-        return cmd_show(S, a.view, a.section)
+        return cmd_decl(S, a.decl_name) if a.decl_name else cmd_show(S, a.view, a.section)
     if a.command == "find":
         return cmd_find(S, a.rest)
     if a.command == "impact":
@@ -960,6 +1309,12 @@ def main():
         return cmd_changes(S, a.against)
     if a.command == "bridge":
         return cmd_bridge(S, a.rest[0], a)
+    if a.command == "add":
+        return cmd_add(S, a)
+    if a.command == "answer":
+        return cmd_answer(S, a)
+    if a.command == "review":
+        return cmd_review(S, a)
 
 
 if __name__ == "__main__":
