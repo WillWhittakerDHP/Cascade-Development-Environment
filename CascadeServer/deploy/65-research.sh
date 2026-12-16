@@ -44,6 +44,10 @@ log "service"
 install -m 644 "$DEPLOY_DIR/files/cascade-research.service" /etc/systemd/system/
 systemctl daemon-reload
 systemctl enable --now cascade-research >/dev/null; systemctl restart cascade-research
+# Working editions (step 71) run this same code: restart them too, or they keep serving the old service (CE-23).
+for u in $(systemctl list-units 'cascade-research-edition-*.service' --no-legend --plain 2>/dev/null | awk '{print $1}'); do
+  systemctl restart "$u" && log "restarted $u on the new code"
+done
 for i in $(seq 20); do [ -S /run/cascade-research/research.sock ] && break; sleep 0.5; done
 sudo -u cascade-gw python3 -I -c "
 import socket,json,time
