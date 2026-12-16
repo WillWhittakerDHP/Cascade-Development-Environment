@@ -8,6 +8,10 @@
                   mathematics in the cards: no handoff is written or pointed to, and no lead report is filed.
   PreToolUse      while this agent's marker exists, refuse everything except what is needed to stop properly.
 
+Engineering (CE) leads: before stopping, PreCompact saves the session's unfinished repository work (uncommitted edits,
+new files, deletions and unpushed commits) as one WIP commit on top of HEAD, pushes it to the session's branch, and
+files a `wip-save-…` return naming it (see save_wip). The local branch, index and working tree are left as they were.
+
 Acts ONLY in a commission session: $CASCADE_COMMISSION, or a line "Commission: B3-A14" in the session's first user
 message. Any other session (engineering, chat) is untouched. Talks to the lab over REST with $CASCADE_LAB_URL and
 $CASCADE_LAB_TOKEN; without them the marker and the guard still work and the notice says what could not be filed.
@@ -18,7 +22,9 @@ import gzip
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -134,6 +140,182 @@ def lab(op, body, timeout=60):
     return (d.get("result"), None) if d.get("ok") else (None, str(d.get("error"))[:300])
 
 
+# ---- Engineering: saving unfinished work at the stop (CE-29) ------------------------------------------------------
+WIP_TRAILER = "Cascade-WIP"
+WIP_MAX_BYTES = 1_000_000                  # a larger new or changed file is listed as skipped, not saved
+WIP_MAX_FILES = 400
+# New (untracked) files never saved: credentials and build products, beyond what .gitignore already excludes.
+WIP_SKIP_NAME = re.compile(r"(?i)(^|/)(\.env(\.[^/]*)?|[^/]*\.(pem|key|p12|pfx|keystore|jks|olean|ilean|pyc)|id_(rsa|dsa|ecdsa|ed25519)"
+                           r"[^/]*|[^/]*(token|secret|credential|password|passwd)[^/]*)$"
+                           r"|(^|/)(\.lake|node_modules|__pycache__|\.venv|venv|dist|build|\.cache)/")
+# Content that looks like a live credential: the file is skipped (and listed), whether new or changed.
+WIP_SECRET = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,}|gh[ousr]_[A-Za-z0-9]{30,}"
+                        rb"|github_pat_[A-Za-z0-9_]{30,}|sk-ant-[A-Za-z0-9_-]{20,}|xox[abposr]-[A-Za-z0-9-]{10,}"
+                        rb"|AKIA[0-9A-Z]{16}")
+WIP_DEFAULT_BRANCHES = ("main", "master")
+
+
+def git(repo, *args, env=None, timeout=30, input=None):
+    r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, timeout=timeout, input=input,
+                       env=dict(os.environ, **(env or {}), GIT_TERMINAL_PROMPT="0", GIT_LITERAL_PATHSPECS="1"))
+    if r.returncode:
+        raise RuntimeError(f"git {args[0]}: {r.stderr.decode(errors='replace').strip()[-300:]}")
+    return r.stdout.decode(errors="replace")
+
+
+def wip_repos(inp):
+    """The repositories a session's work lives in: the project's, and the hook's working directory's if different."""
+    roots = []
+    for d in (os.environ.get("CLAUDE_PROJECT_DIR"), inp.get("cwd"), str(Path(__file__).resolve().parents[2])):
+        if not d:
+            continue
+        try:
+            top = git(d, "rev-parse", "--show-toplevel", timeout=10).strip()
+        except Exception:  # noqa: BLE001
+            continue
+        if top and top not in roots:
+            roots.append(top)
+    return roots[:2]
+
+
+def save_wip_repo(repo, cid, sid, budget):
+    """Save one repository's unfinished work as a WIP commit whose parent is HEAD (or this session's previous save),
+    pushed (never forced) to the current branch, or to claude/wip-<cid>-<sid> when on a default branch or detached.
+    Uses a temporary index: HEAD, the real index and the working tree are not touched. Returns a plain record."""
+    t0 = time.monotonic()
+    rec = {"repo": repo}
+    head = git(repo, "rev-parse", "--verify", "HEAD").strip()
+    branch = subprocess.run(["git", "-C", repo, "symbolic-ref", "--short", "-q", "HEAD"], capture_output=True,
+                            text=True).stdout.strip()
+    sid8 = re.sub(r"[^A-Za-z0-9]", "", sid)[:12] or "unknown"
+    target = branch if branch and branch not in WIP_DEFAULT_BRANCHES else f"claude/wip-{cid}-{sid8}"
+    rec.update(base=head, branch=branch or None, target=target)
+    local = f"refs/cascade-wip/{sid8}"
+    parent = head
+    prev = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "-q", local], capture_output=True,
+                          text=True).stdout.strip()
+    if prev and subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", head, prev]).returncode == 0:
+        parent = prev                       # a second stop in one session builds on its first save
+    # What changed: tracked edits and deletions against HEAD, and new files .gitignore does not exclude.
+    changed = [p for p in git(repo, "diff", "--name-only", "-z", "--no-renames", "HEAD").split("\0") if p]
+    new = [p for p in git(repo, "ls-files", "-o", "--exclude-standard", "-z").split("\0") if p]
+    take, skipped = [], []
+    for p in changed + new:
+        f = Path(repo) / p
+        if p in new and WIP_SKIP_NAME.search(p):
+            skipped.append(f"{p} (credential or build-product name)")
+            continue
+        if f.is_file() and not f.is_symlink():
+            if f.stat().st_size > WIP_MAX_BYTES:
+                skipped.append(f"{p} (over {WIP_MAX_BYTES // 1000} kB)")
+                continue
+            if WIP_SECRET.search(f.read_bytes()):
+                skipped.append(f"{p} (looks like it holds a credential)")
+                continue
+        take.append(p)
+    if len(take) > WIP_MAX_FILES:
+        skipped += [f"{p} (over {WIP_MAX_FILES} files)" for p in take[WIP_MAX_FILES:]]
+        take = take[:WIP_MAX_FILES]
+    with tempfile.TemporaryDirectory(prefix="cascade-wip-") as tmp:
+        env = {"GIT_INDEX_FILE": str(Path(tmp) / "index")}
+        git(repo, "read-tree", parent, env=env)
+        if take:
+            git(repo, "add", "-A", "--pathspec-from-file=-", "--pathspec-file-nul", env=env,
+                input="\0".join(take).encode())
+        tree = git(repo, "write-tree", env=env).strip()
+        status = git(repo, "diff", "--cached", "--name-status", "--no-renames", parent, env=env).strip()
+    rec["files"] = status.splitlines()
+    rec["skipped"] = skipped
+    if tree == git(repo, "rev-parse", f"{parent}^{{tree}}").strip():
+        sha = parent                        # nothing uncommitted: still push any unpushed commits
+    else:
+        ident = {}
+        if not subprocess.run(["git", "-C", repo, "config", "user.email"], capture_output=True, text=True).stdout.strip():
+            ident = {"GIT_AUTHOR_NAME": "Cascade stop hook", "GIT_AUTHOR_EMAIL": "cascade-stop@invalid",
+                     "GIT_COMMITTER_NAME": "Cascade stop hook", "GIT_COMMITTER_EMAIL": "cascade-stop@invalid"}
+        msg = (f"WIP-SAVE {cid}: unfinished, unreviewed work saved at the compaction stop\n\n"
+               f"Saved automatically by .claude/hooks/cascade_stop.py when session {sid} was compacted. Not reviewed,\n"
+               f"not tested, not for merging as it stands: a successor recovers it (ENGINEERING.md §7) and finishes it.\n\n"
+               f"{WIP_TRAILER}: {cid}\nCascade-WIP-Session: {sid}\nCascade-WIP-Base: {head}\n")
+        sha = git(repo, "commit-tree", tree, "-p", parent, "-m", msg, env=ident).strip()
+        git(repo, "update-ref", local, sha)  # kept locally too, so a failed push can be retried while the container lives
+    rec["commit"] = sha
+    if sha == head and git(repo, "for-each-ref", "--contains", sha, "--count=1", "refs/remotes/origin").strip():
+        rec["state"] = "nothing to save"     # clean, and every commit is already on the remote
+        return rec
+    err = None
+    for attempt in range(3):
+        left = budget - (time.monotonic() - t0)
+        if left < 5:
+            err = err or "out of time"
+            break
+        try:
+            git(repo, "push", "origin", f"{sha}:refs/heads/{target}", timeout=min(30, left))
+            err = None
+            break
+        except Exception as e:  # noqa: BLE001
+            err = str(e)[-300:]
+            if "rejected" in err or "non-fast-forward" in err:
+                break                       # never forced: a diverged branch needs a person
+            time.sleep(min(2 ** attempt, 4))
+    rec["state"] = "pushed" if err is None else "NOT PUSHED"
+    if err:
+        rec["error"] = err
+    return rec
+
+
+def save_wip(inp, cid, budget=60.0):
+    sid = inp.get("session_id") or "unknown"
+    t0, recs = time.monotonic(), []
+    for repo in wip_repos(inp):
+        try:
+            recs.append(save_wip_repo(repo, cid, sid, budget - (time.monotonic() - t0)))
+        except Exception as e:  # noqa: BLE001 — a failure is recorded and shouted, never raised
+            recs.append({"repo": repo, "state": "NOT SAVED", "error": f"{type(e).__name__}: {e}"[:400]})
+    return recs
+
+
+def wip_failed(recs):
+    return [r for r in recs or [] if r.get("state") not in ("pushed", "nothing to save")]
+
+
+def wip_text(cid, recs):
+    """The return a successor finds in commission_status: where the work is, what it holds, how to recover it."""
+    lines = [f"Unfinished engineering work of {cid}, saved by the stop hook at compaction. It is NOT reviewed or "
+             "approved: recover it, check it, and finish it. Recovery (exact state, on the original base):",
+             "", "    git fetch origin <target> && git checkout -B <your-branch> <commit> && git reset --mixed HEAD~1",
+             "", "(the reset is only for a WIP-SAVE commit; when `commit` equals `base` the work was already "
+             "committed and only needed pushing). To carry it onto a newer base instead: "
+             "`git cherry-pick --no-commit <commit>`.", ""]
+    for r in recs:
+        lines.append(f"- repo {Path(r['repo']).name}: {r.get('state')}"
+                     + (f"; target `{r['target']}`, commit `{r['commit']}`, base `{r['base']}`" if r.get("commit") else "")
+                     + (f"; error: {r['error']}" if r.get("error") else ""))
+        lines += [f"    {x}" for x in r.get("files", [])[:200]]
+        lines += [f"    not saved: {x}" for x in r.get("skipped", [])]
+    return "\n".join(lines)
+
+
+def wip_notice(recs):
+    if not recs:
+        return ""
+    bad = wip_failed(recs)
+    skipped = [x for r in recs for x in r.get("skipped", [])]
+    if not bad:
+        text = "\nUnfinished repository work was saved for a successor: " + "; ".join(
+            f"{Path(r['repo']).name} → {r.get('target')} @ {r.get('commit', '')[:12]} ({r['state']})" for r in recs)
+        text += ". Name it in the handoff (target branch and commit)."
+    else:
+        text = ("\nUNFINISHED WORK NOT SAVED (" + "; ".join(f"{Path(r['repo']).name}: {r.get('error', r.get('state'))}"
+                for r in bad) + "). It survives only in this container. Retry once with the Bash command\n"
+                "    python3 -I .claude/hooks/cascade_stop.py wip-save\n"
+                "(the only shell command allowed now); if it still fails, tell Will at once (PushNotification) so it "
+                "can be recovered before the container goes, and list the files in the handoff.")
+    if skipped:
+        text += "\nNot saved, deliberately (credentials, build products, size): " + "; ".join(skipped[:20])
+    return text
+
+
 def out(obj):
     print(json.dumps(obj))
     sys.exit(0)
@@ -149,6 +331,15 @@ def precompact(inp):
     rec = {"commission": cid, "session_id": inp.get("session_id"), "agent_id": inp.get("agent_id"),
            "participant_id": who, "trigger": inp.get("trigger"), "stopped_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "filed": {}}
+    t0 = time.monotonic()
+    if not inp.get("agent_id") and phase(cid) == "E":
+        # First, while the container is sure to be alive: the session's unfinished repository work (CE-29).
+        rec["wip"] = save_wip(inp, cid)
+        m.write_text(json.dumps(rec, indent=1))
+        r, err = lab("return_file", {"commission": cid, "participant_id": "lead", "compacted": True,
+                                     "report_request_id": "wip-save-" + re.sub(r"[^A-Za-z0-9]", "", inp.get("session_id") or "x")[:12],
+                                     "text": wip_text(cid, rec["wip"])}, timeout=20)
+        rec["filed"]["wip_return"] = r or {"error": err}
     path = inp.get("agent_transcript_path") or inp.get("transcript_path")
     try:
         raw = Path(path).read_text(encoding="utf-8", errors="ignore") if path else ""
@@ -163,7 +354,8 @@ def precompact(inp):
         r, err = lab("commission_transcript", {"commission": cid, "session_id": inp.get("session_id") or "unknown",
                                                "agent_id": inp.get("agent_id"), "participant_id": who,
                                                "trigger": inp.get("trigger"), "truncated_head_chars": cut,
-                                               "transcript_gz_b64": base64.b64encode(gz).decode()}, timeout=120)
+                                               "transcript_gz_b64": base64.b64encode(gz).decode()},
+                 timeout=max(20, 120 - (time.monotonic() - t0)))   # the PreCompact hook has 150 s in all
         rec["filed"]["transcript"] = r or {"error": err}
     if not inp.get("agent_id"):
         r, err = lab("commission_stop", {"commission": cid, "reason": f"lead session {inp.get('session_id')} compacted "
@@ -213,6 +405,7 @@ def sessionstart(inp, event="SessionStart"):
         st = json.loads(marker(inp).read_text())
         bad = [k for k, v in st.get("filed", {}).items() if isinstance(v, dict) and v.get("error")]
         extra = ("\nNOT filed to the lab (" + ", ".join(bad) + "): tell Will.") if bad else ""
+        extra += wip_notice(st.get("wip"))
         text = (NOTICE_CARDS if cards_only(cid) else NOTICE).format(cid=cid, extra=extra)
         if phase(cid) == "C":
             text += ("\nPhase C: the archivist's PRESERVE keeps partial work, broken callers and late returns in the "
@@ -394,6 +587,9 @@ def pretooluse(inp):
     name = inp.get("tool_name") or ""
     st = json.loads(m.read_text())
     cards = cards_only(st.get("commission") or "")
+    if (name == "Bash" and not inp.get("agent_id") and wip_failed(st.get("wip"))
+            and WIP_RETRY.fullmatch(((inp.get("tool_input") or {}).get("command") or "").strip())):
+        sys.exit(0)                         # the one shell command a stopped CE lead may run: retry a failed save
     if name in ALLOW_EXACT or name.endswith(ALLOW_SUFFIX) or (name.endswith(HANDOFF) and not cards):
         sys.exit(0)
     if not inp.get("agent_id"):
@@ -422,7 +618,35 @@ def pretooluse(inp):
                                     f"(commission {st.get('commission')}). Refused: {name}. Allowed now: {allowed}")}})
 
 
+WIP_RETRY = re.compile(r'python3 -I (?:"?\$CLAUDE_PROJECT_DIR"?/)?\.claude/hooks/cascade_stop\.py wip-save')
+
+
+def wip_retry():
+    """`cascade_stop.py wip-save`: a stopped CE lead retries a failed save (the only shell command allowed then).
+    Finds its own marker (the newest one with a failed save), saves again, files the return, updates the marker."""
+    marks = sorted((p for p in STOPPED.glob("*.json") if "__" not in p.name), key=lambda p: p.stat().st_mtime,
+                   reverse=True)
+    for mk in marks:
+        st = json.loads(mk.read_text())
+        if wip_failed(st.get("wip")):
+            break
+    else:
+        print("No failed save to retry.")
+        sys.exit(0)
+    cid, sid = st["commission"], st.get("session_id") or "unknown"
+    st["wip"] = save_wip({"session_id": sid}, cid, budget=90.0)
+    r, err = lab("return_file", {"commission": cid, "participant_id": "lead", "compacted": True,
+                                 "report_request_id": "wip-retry-" + re.sub(r"[^A-Za-z0-9]", "", sid)[:12],
+                                 "text": wip_text(cid, st["wip"])}, timeout=20)
+    st["filed"]["wip_return"] = r or {"error": err}
+    mk.write_text(json.dumps(st, indent=1))
+    print(wip_notice(st["wip"]).strip() + (f"\nReturn NOT filed to the lab: {err}" if err else ""))
+    sys.exit(0)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["wip-save"]:
+        wip_retry()
     inp = read_input()
     {"PreCompact": precompact, "SessionStart": sessionstart, "PreToolUse": pretooluse,
      "UserPromptSubmit": first_prompt}.get(
