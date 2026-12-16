@@ -18,6 +18,7 @@ records arrived intact. What stays true lives here. Current sizes, drill results
 | Lessons readers' store | server `/srv/cascade-lessons/state/lessons.db` | sealed `lessons/` archive | copy in |
 | Gateway state (tokens, workspace metadata, receipts), `/etc/cascade` | server | sealed `lab/` archive | unpack |
 | Workspaces' unpublished work | server workspaces | sealed `lab/` archive (active workspaces) and `retired/` archive (retired ones, under `workspaces/.retired`): commits not on GitHub as bundles, changed files as tars | per workspace, by hand |
+| Historical archives (originals that `archive:sha256:` citations name) | server `shared/historical-archives/<sha256>/`, staged by `cascade-admin archive-stage` | sealed `historical/` archive; the drill checks every ZIP against its digest | unpack into `/srv/cascade/shared/` |
 | Toolchains, foundation builds, Mathlib, Loogle index, directory, Beam | rebuilt | none needed | deploy steps 40–55 |
 | Lesson site builds | rebuilt | none needed | step 67 |
 
@@ -61,7 +62,7 @@ The key file is read only by `age -d`; the script never copies or prints it. A k
    - **Gateway state.** Unpack `gateway-state.tar` into `/srv/cascade/state/`.
 
    In every case, `chown` to the service's user.
-4. Workspaces: their published branches are on GitHub. Unpublished commits are in `ws-<name>.bundle` and changed files in `ws-<name>-changes.tar` (`lab/`; retired workspaces in `retired/`, named with their retirement stamp). Recreate a workspace and fetch or unpack into it when its owner needs it.
+4. Workspaces: their published branches are on GitHub. Cards cite workspace Lean by workspace and path, so the unpublished work is the evidence behind those citations; the drill's `workspaces` check shows every live workspace's unpublished branch heads and uncommitted files come back from `lab/`, by name (`workspaces` in DRILL.json). Unpublished commits are in `ws-<name>.bundle` and changed files in `ws-<name>-changes.tar` (`lab/`; retired workspaces in `retired/`, named with their retirement stamp). Recreate a workspace and fetch or unpack into it when its owner needs it.
 5. Start the services; run e2e and `ops_backup_drill`; repoint DNS.
 
 ## Moving to a new or resized host (planned)

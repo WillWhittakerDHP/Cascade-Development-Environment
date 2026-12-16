@@ -5,7 +5,8 @@
 #                            work (sources + gateway git dirs, no build caches; retired workspaces' as the kind
 #                            `retired`), gateway state and /etc/cascade,
 #                            the research memory (record repository as a git bundle, request journal, its key),
-#                            and CascadeLibrary (registry records and restricted texts);
+#                            CascadeLibrary (registry records and restricted texts), and the staged historical
+#                            archives that `archive:sha256:` citations name (the kind `historical`);
 #                            each archive is age-encrypted to every recipient in /etc/cascade/backup-recipients and
 #                            kept here (CASCADE_BACKUP_KEEP per kind, 60); the newest CASCADE_BACKUP_OFFSITE_KEEP (4)
 #                            of each kind, with the ledger head in plain text (HEAD.txt) as the external checkpoint,
@@ -238,6 +239,19 @@ run() {
       failed="$failed atlas(over-limit)"
     fi
   fi
+  # Historical archives (#433): the exact ZIPs that `archive:sha256:` citations name, staged by `cascade-admin
+  # archive-stage` into shared/historical-archives/<sha256>/ (source.zip + members.json). They are originals that exist
+  # nowhere else the server knows of, so they are sealed, not rebuilt. Each entry's directory name is its digest.
+  HIST=$ROOT/shared/historical-archives
+  if [ -n "$(ls -A "$HIST" 2>/dev/null)" ]; then
+    install -d "$t/historical"; tar -C "$ROOT/shared" -cf "$t/historical/historical.tar" historical-archives
+    f=$(seal "$t/historical" historical)
+    log "historical archives: $(find "$HIST" -mindepth 1 -maxdepth 1 -type d | wc -l) staged originals sealed"
+    if [ "$(stat -c %s "$f")" -gt $((MAXMB * 1024 * 1024)) ]; then
+      mv "$f" "$f.over-limit"; log "historical: archive over ${MAXMB} MB set aside; cannot push it off-server"
+      failed="$failed historical(over-limit)"
+    fi
+  fi
   # CascadeLibrary: the registry is authoritative here until exported, and restricted texts must never reach a
   # public repository; both are sealed like everything else.
   if [ -d /srv/cascade-library/records ]; then
@@ -352,7 +366,7 @@ shared = children(f"{ROOT}/shared")
 rebuild = {"foundations": "rebuild (step 50; a build is re-made from Cascade + Mathlib releases)",
            "elan": "rebuild (step 40)", "mathlib": "rebuild (step 52)", "mirror": "rebuild (git mirror of GitHub)",
            "loogle": "rebuild (steps 46-47)", "directory": "rebuild (step 55)", "beam": "rebuild (step 45)",
-           "historical-archives": "rebuild? (cache of historical Cascade archives; check)"}
+           "historical-archives": "sealed (historical archive: staged originals cited as archive:sha256)"}
 total, used, free = shutil.disk_usage(DISK)
 r = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(time.time() - t0),
      "disk": {"total_mib": G(total), "used_mib": G(used), "free_mib": G(free)},
@@ -577,6 +591,24 @@ drill() {
     else note retired FAIL "no archive, or it does not decrypt"; fi
   else note retired ok "no retired workspaces on this host"; fi
 
+  # Historical archives (#433): every staged original comes back with the digest it is cited by.
+  if [ -n "$(ls -A "$ROOT/shared/historical-archives" 2>/dev/null)" ] || [ -n "$(latest historical)" ]; then
+    if f=$(open_ historical) && tar -C "$D/historical" -xf "$D/historical/historical.tar"; then
+      bad=""; n=0
+      for e in "$D"/historical/historical-archives/*/; do
+        [ -d "$e" ] || continue; n=$((n + 1)); h=$(basename "$e")
+        [ "$(sha256sum < "$e/source.zip" 2>/dev/null | cut -c1-64)" = "$h" ] && [ -s "$e/members.json" ] || bad="$bad ${h:0:12}"
+      done
+      miss=""; new=""   # staged since the archive: reported; staged before it yet absent: failed
+      for e in "$ROOT"/shared/historical-archives/*/; do
+        [ -d "$e" ] || continue; h=$(basename "$e"); [ -d "$D/historical/historical-archives/$h" ] && continue
+        if [ "$e" -nt "$f" ]; then new="$new ${h:0:12}"; else miss="$miss ${h:0:12}"; fi
+      done
+      if [ -n "$bad$miss" ]; then note historical FAIL "$(basename "$f"):${bad:+ digest or member list wrong for$bad;}${miss:+ staged but not sealed:$miss}"
+      else done_ historical "$f" "$n staged originals restored, each matching its SHA-256${new:+; staged since the archive:$new}"; fi
+    else note historical FAIL "no archive, or it does not decrypt or unpack"; fi
+  fi
+
   # Gateway state, /etc/cascade and unpublished workspace work: every tar and bundle reads back.
   if f=$(open_ lab); then
     bad=""
@@ -587,45 +619,71 @@ drill() {
     if [ -z "$bad" ]; then done_ lab "$f" "gateway state, /etc/cascade and workspace work read back"; else note lab FAIL "unreadable:$bad"; fi
   else note lab FAIL "no archive, or it does not decrypt"; fi
 
-  # Probes (#422): a live probe's uncommitted work (its candidate foundation) comes back from the lab archive. Each
-  # file the archive holds is compared with the live one; one changed since the archive is reported, not failed.
-  if [ -d "$D/lab" ]; then
-    pok=""; pbad=""
-    for n in $(python3 -I - "$ROOT/state/gateway/workspaces" <<'PY'
-import json, pathlib, sys
-for f in sorted(pathlib.Path(sys.argv[1]).glob("*.json")):
-    try: m = json.loads(f.read_text())
-    except (OSError, ValueError): continue
-    if not (m.get("probe") and not m.get("retired_at")): continue
-    import calendar, time
+  # Workspaces (#422, #433): every live workspace's unpublished work comes back from the lab archive, by name: each
+  # branch head not on GitHub is in its bundle, and each uncommitted source file (.lake excluded) is in its change set,
+  # byte-identical. Cards cite workspace files by path, so this is the evidence behind those citations. Work changed
+  # or made since the newest archive is reported, not failed. Per-workspace results go into DRILL.json (`workspaces`).
+  if [ -d "$D/lab" ] && [ -d "$ROOT/workspaces" ]; then
+    la=$(latest lab); la_t=$([ -n "$la" ] && stat -c %Y "$la" || echo 0)
+    if out=$(python3 -I - "$ROOT" "$D/lab" "$la_t" "$D/workspaces.json" <<'PY'
+import calendar, json, os, re, subprocess, sys, tarfile, time
+root, lab, la_t, out = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+LAKE = re.compile(r"(^|/)\.lake/")
+def git(gd, wt, *a):
+    return subprocess.run(["git", f"--git-dir={gd}", f"--work-tree={wt}", "-c", "safe.directory=*",
+                           "-c", "core.hooksPath=/dev/null", *a], capture_output=True, text=True)
+each, bad, since, made_since = {}, [], [], []
+heads_n = files_n = 0
+for d in sorted(os.listdir(f"{root}/workspaces")):
+    w, gd = f"{root}/workspaces/{d}/repo", f"{root}/state/gateway/git/{d}.git"
+    if d.startswith(".") or not (os.path.isdir(w) and os.path.isdir(gd)): continue
+    try: m = json.load(open(f"{root}/state/gateway/workspaces/{d}.json"))
+    except (OSError, ValueError): m = {}
+    if m.get("retired_at"): continue
     try: made = calendar.timegm(time.strptime(m.get("created_at") or "", "%Y-%m-%dT%H:%M:%SZ"))
     except ValueError: made = 0
-    print(f"{f.stem}:{made}")
+    base = m.get("head_at_creation") or ""
+    excl = ["--remotes"] + ([base] if base and git(gd, w, "cat-file", "-e", base + "^{commit}").returncode == 0 else [])
+    live = {}
+    for line in git(gd, w, "for-each-ref", "--format=%(objectname) %(refname)", "refs/heads").stdout.splitlines():
+        sha, ref = line.split(" ", 1)
+        if git(gd, w, "rev-list", "--count", sha, "--not", *excl).stdout.strip() not in ("", "0"): live[ref] = sha
+    st = git(gd, w, "status", "--porcelain=v1", "-z", "--untracked-files=all").stdout
+    files = [e[3:] for e in st.split("\0") if len(e) > 3 and not LAKE.search(e[3:])]
+    if not live and not files: continue
+    if made > la_t: each[d] = "made since the newest archive"; made_since.append(d); continue
+    b = f"{lab}/ws-{d}.bundle"
+    have = {}
+    if os.path.isfile(b) and os.path.getsize(b):
+        for line in git(gd, w, "bundle", "list-heads", b).stdout.splitlines():
+            sha, ref = line.split(" ", 1); have[ref] = sha
+    listed = set(open(f"{lab}/ws-{d}.changed").read().splitlines()) if os.path.isfile(f"{lab}/ws-{d}.changed") else set()
+    tf = f"{lab}/ws-{d}-changes.tar"
+    tar = tarfile.open(tf) if os.path.isfile(tf) else None
+    members = {i.name.removeprefix("./"): i for i in tar.getmembers()} if tar else {}
+    h_ok = h_new = f_ok = f_new = 0; missing = []
+    for ref, sha in live.items():
+        if have.get(ref) == sha: h_ok += 1
+        elif int(git(gd, w, "log", "-1", "--format=%ct", sha).stdout.strip() or 0) > la_t: h_new += 1
+        else: missing.append(f"{ref.removeprefix('refs/heads/')}@{sha[:12]}")
+    for f in files:
+        p = f"{w}/{f}"
+        if not os.path.lexists(p): f_ok += 1   # a deletion: nothing to restore
+        elif f in members and members[f].isfile() and tar.extractfile(members[f]).read() == open(p, "rb").read(): f_ok += 1
+        elif os.path.getmtime(p) > la_t: f_new += 1
+        else: missing.append(f)
+    heads_n += h_ok; files_n += f_ok
+    r = f"{h_ok} branch head(s), {f_ok} file(s) restored identical"
+    if h_new or f_new: r += f"; {h_new} head(s), {f_new} file(s) changed since"; since.append(d)
+    if missing: r += "; MISSING from the archive: " + " ".join(missing[:5]) + (" …" if len(missing) > 5 else ""); bad.append(f"{d}({len(missing)} missing)")
+    each[d] = r
+json.dump(each, open(out, "w"), indent=1)
+msg = (f"{len(each) - len(made_since)} workspace(s) with unpublished work restored: {heads_n} branch heads, "
+       f"{files_n} files identical" + (f"; changed since the archive: {' '.join(since)}" if since else "")
+       + (f"; made since the newest archive: {' '.join(made_since)}" if made_since else ""))
+print(("FAIL " + " ".join(bad) + "; " + msg) if bad else ("ok " + msg))
 PY
-); do
-      made=${n##*:}; n=${n%:*}
-      w="$ROOT/workspaces/$n/repo"; [ -d "$w" ] || continue
-      live=$(git --git-dir="$ROOT/state/gateway/git/$n.git" --work-tree="$w" -c safe.directory='*' status --porcelain=v1 \
-             --untracked-files=all 2>/dev/null | grep -vc ' \.lake/\|/\.lake/' || true)
-      if [ ! -f "$D/lab/ws-$n.changed" ]; then
-        la=$(latest lab); la_t=$([ -n "$la" ] && stat -c %Y "$la" || echo 0)
-        if [ "${live:-0}" -eq 0 ]; then pok="$pok $n(clean)"
-        elif [ "$made" -gt "$la_t" ]; then pok="$pok $n(made since the newest archive)"
-        else pbad="$pbad $n($live changed file(s), none in the archive)"; fi
-        continue; fi
-      x="$D/lab-probe-$n"; install -d "$x"
-      [ -f "$D/lab/ws-$n-changes.tar" ] && { tar -C "$x" -xf "$D/lab/ws-$n-changes.tar" 2>/dev/null || true; }
-      same=0; diff=0; miss=0
-      while IFS= read -r fpath; do [ -n "$fpath" ] || continue
-        if [ ! -e "$x/$fpath" ] && [ ! -e "$w/$fpath" ]; then same=$((same + 1))   # a deletion: absent in both
-        elif [ ! -f "$x/$fpath" ]; then miss=$((miss + 1)); elif cmp -s "$x/$fpath" "$w/$fpath"; then same=$((same + 1)); else diff=$((diff + 1)); fi
-      done < "$D/lab/ws-$n.changed"
-      if [ "$miss" -gt 0 ]; then pbad="$pbad $n($miss listed file(s) missing from the archive)"
-      else since=""; [ "$diff" -gt 0 ] && since=", $diff changed since"
-        pok="$pok $n($same file(s) restored identical$since)"; fi
-    done
-    if [ -n "$pbad" ]; then note probes FAIL "${pbad# }${pok:+; ok:$pok}"
-    elif [ -n "$pok" ]; then note probes ok "uncommitted candidate work restored:$pok"; fi
+    ); then note workspaces "${out%% *}" "${out#* }"; else note workspaces FAIL "check did not run: $(printf %s "$out" | tail -1)"; fi
   fi
 
   install -d -m 700 /var/lib/cascade-backup
@@ -640,6 +698,7 @@ for l in open(sys.argv[1]).read().splitlines():
     if n: checks[n] = {"ok": s == "ok", "detail": d}
 r = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "host": sys.argv[3],
      "ok": bool(checks) and all(c["ok"] for c in checks.values()), "checks": checks}
+if os.path.isfile(sys.argv[4]): r["workspaces"] = json.load(open(sys.argv[4]))
 for k in ("inventory", "manifest"):
     i = f"/var/lib/cascade-backup/{k.upper()}.json"
     if os.path.exists(i) and time.time() - os.path.getmtime(i) < 3600:
@@ -648,7 +707,7 @@ for k in ("inventory", "manifest"):
             if k == "manifest":   # per-workspace lines stay in MANIFEST.json; the section digests come here
                 r[k]["sections"]["workspaces"].pop("each", None)
         except Exception as e: r[k] = {"error": str(e)}
-open(sys.argv[2], "w").write(json.dumps(r, indent=1) + "\n"); print(json.dumps(r))' "$R" /var/lib/cascade-backup/DRILL.json "$(hostname)"
+open(sys.argv[2], "w").write(json.dumps(r, indent=1) + "\n"); print(json.dumps(r))' "$R" /var/lib/cascade-backup/DRILL.json "$(hostname)" "$D/workspaces.json"
   if grep -q '^[a-z]* FAIL ' "$R"; then exit 1; fi
 }
 
