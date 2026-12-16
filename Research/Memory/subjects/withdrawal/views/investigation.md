@@ -409,12 +409,6 @@ theorem recorded_iff_support {M A P : Type} {base : Set M} {prem : P → M → P
 
 The corpus proves the adopted finite statements, and the inherited restatements of them, again from the general development, and Lean checks that each recovered statement is the same type as the original. The evidence view lists them.
 
-> **Note** (`recovery-server-check`)
->
-> The statement-identity checks of the recovered results were elaborated on the research server's ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75 at commit e84a00d8 (job eng-ce28-final-90e769ec33e9, 16 December 2026): every module passes with the three standard axioms and no others. The bridge to B005–B007 passed on the same build in a tree holding the inherited files of its pin (job eng-ce28-bridge-a121c6213d4a). The fact digest computed on the server equals the one computed in the session.
->
-> Inherited from: s8eg9qwr
-
 > **Open question** (`instance-ties-unbuilt`)
 >
 > Two inherited withdrawal criteria are instances of `exclusion_survives_iff` by reading only, with no Lean tie: the form in which the withdrawn set is everything depending on a withdrawn entry, and the hitting form for readings that extend after windows are withdrawn.

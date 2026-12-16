@@ -59,5 +59,8 @@
     "Three seed entries of card z29bmxvs (`B012.UpperBoundary.*`, `B012.AccessWitness.*`) carry no source; the card body gives the pins (a5dca7c1, e9f4a8b2) and both files resolve there.",
     "Card cpa2hbm8 rests on card tsz3v5qw, which is not in this subject's seed; its pin (exp:4c0d5712) is listed by the source index.",
     "123 of the 260 Lean entries in the seed (cards akqgq8k2, e6587cgm, h8p6tkmv, jnpnxd45, pmhb26r4, sdk4kk7t, szj6ew66, v5fwewt6, w7z4evk3) have a pin and no path: each declaration was found by searching its pin, and the seed does not say which file holds it."
+  ],
+  "checks": [
+    "Research server, ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75, 16 December 2026, at commit e84a00d8: every corpus, recovery and inherited module elaborates with the three standard axioms and no others (job eng-ce28-final-90e769ec33e9). A module containing `sorry` was refused (job eng-ce28-final-fa37deaa8d6a). `memory.py facts` run in the Lab sandbox gave digest 0ae2405c38aa7a9c, the same as in the cloud session (job eng-ce28-final-a5ac65901340)."
   ]
 }

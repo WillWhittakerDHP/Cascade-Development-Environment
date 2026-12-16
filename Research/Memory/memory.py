@@ -508,6 +508,11 @@ def recovery_md(S):
                 "| Bridge | Inherited tree | What it shows | Last check |", "| --- | --- | --- | --- |"]
         for b in br:
             out.append(f"| `{b['file']}` | `{b['base'][:20]}` | {b['shows']} | {b.get('checked', 'not run')} |")
+    if S.meta.get("checks"):
+        out += ["", "## Checks of the whole corpus", "",
+                "Where and when the Lean of this subject was last elaborated as a whole. The statuses above are computed "
+                "from `facts.json`, whose build is named at the top of this page.", ""]
+        out += [f"- {c}" for c in S.meta["checks"]]
     miss = S.meta.get("missing_material", [])
     out += ["", "## Material this treatment could not reach", ""]
     out += [f"- {m}" for m in miss] if miss else ["None recorded."]
