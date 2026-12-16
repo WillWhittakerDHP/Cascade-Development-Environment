@@ -1088,6 +1088,37 @@
 "srefs": []
 },
 {
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**What added supply determines need not be determined without it.**  Over two situations, the\nrecorded premises leave the question open, while one added premise determines it.",
+"endLine": 243,
+"kind": "theorem",
+"line": 234,
+"module": "Cascade.Approximation",
+"name": "Cascade.Approximation.added_supply_determines_not_record",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Approximation.added_supply_determines_not_record :\n  ∃ base rs hs,\n    Cascade.Answer.Field.Determined (Cascade.Supply.famOf base (rs ++ hs)) id true ∧\n      Cascade.Answer.Field.Underdetermined (Cascade.Supply.famOf base rs) id",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**Fewer premises give an outer family, more premises an inner one.**  On a premise record, the\nfamily under a sublist `ps` of the premises `rs` bounds it from outside, and the family under added\npremises `rs ++ hs` bounds it from inside.",
+"endLine": 232,
+"kind": "theorem",
+"line": 226,
+"module": "Cascade.Approximation",
+"name": "Cascade.Approximation.famOf_bounds",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Approximation.famOf_bounds {M : Type} (base : Set M) {ps rs : List (M → Prop)}\n  (hs : List (M → Prop)) (hsub : ∀ p ∈ ps, p ∈ rs) :\n  Cascade.Approximation.Bounds (Cascade.Supply.famOf base (rs ++ hs)) (Cascade.Supply.famOf base rs)\n    (Cascade.Supply.famOf base ps)",
+"srefs": []
+},
+{
 "axioms": [],
 "body": 3077349833,
 "doc": "The facts of the grammar `G` about the view `v` that every member of `Γ` satisfies.",
@@ -1217,6 +1248,95 @@
 "refs": [],
 "signature": "Cascade.Supply.famOf {M : Type} (base : Set M) (ps : List (M → Prop)) : Set M",
 "source": "def famOf (base : Set M) (ps : List (M → Prop)) : Set M := {m | m ∈ base ∧ ∀ p ∈ ps, p m}",
+"srefs": []
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "Admission order is irrelevant on a premise record.",
+"endLine": 175,
+"kind": "theorem",
+"line": 171,
+"module": "Cascade.Supply",
+"name": "Cascade.Supply.famOf_perm",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Supply.famOf_perm {M : Type} (base : Set M) {ps ps' : List (M → Prop)} (h : ps.Perm ps') :\n  Cascade.Supply.famOf base ps = Cascade.Supply.famOf base ps'",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**No function on families undoes admission.**",
+"endLine": 162,
+"kind": "theorem",
+"line": 156,
+"module": "Cascade.Supply",
+"name": "Cascade.Supply.no_withdraw_on_families",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Supply.no_withdraw_on_families :\n  ¬∃ W, ∀ (Γ : Set Bool) (e : Bool → Prop), W (Cascade.Family.restrict Γ e) e = Γ",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Withdrawal on a premise record** can only enlarge every field.",
+"endLine": 181,
+"kind": "theorem",
+"line": 177,
+"module": "Cascade.Supply",
+"name": "Cascade.Supply.withdraw_field_sup",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Supply.withdraw_field_sup {M A : Type} [DecidableEq (M → Prop)] (base : Set M)\n  (ps : List (M → Prop)) (p : M → Prop) (q : M → A) :\n  Cascade.Answer.Field (Cascade.Supply.famOf base ps) q ⊆\n    Cascade.Answer.Field (Cascade.Supply.famOf base (ps.erase p)) q",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "Two supports, neither premise essential, and the two together needed.",
+"endLine": 258,
+"kind": "theorem",
+"line": 247,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Alternatives.alternatives",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Alternatives.alternatives :\n  Cascade.Support.IsSupport Set.univ Cascade.Support.Alternatives.prem\n      Cascade.Support.Alternatives.q Cascade.Support.Alternatives.X Cascade.Support.Alternatives.C\n      {0} ∧\n    Cascade.Support.IsSupport Set.univ Cascade.Support.Alternatives.prem\n        Cascade.Support.Alternatives.q Cascade.Support.Alternatives.X Cascade.Support.Alternatives.C\n        {1} ∧\n      (∀ (i : Fin 2),\n          ¬Cascade.Support.Essential Set.univ Cascade.Support.Alternatives.prem\n              Cascade.Support.Alternatives.q Cascade.Support.Alternatives.X\n              Cascade.Support.Alternatives.C i) ∧\n        ¬Cascade.Support.Excludes Set.univ Cascade.Support.Alternatives.prem\n            Cascade.Support.Alternatives.q Cascade.Support.Alternatives.X\n            (Cascade.Support.Alternatives.C \\ {0, 1})",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "Removing a member of a support from the **catalogue** can keep the exclusion.",
+"endLine": 265,
+"kind": "theorem",
+"line": 260,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Alternatives.member_removal_keeps",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Alternatives.member_removal_keeps :\n  Cascade.Support.IsSupport Set.univ Cascade.Support.Alternatives.prem\n      Cascade.Support.Alternatives.q Cascade.Support.Alternatives.X Cascade.Support.Alternatives.C\n      {0} ∧\n    0 ∈ {0} ∧\n      Cascade.Support.Excludes Set.univ Cascade.Support.Alternatives.prem\n        Cascade.Support.Alternatives.q Cascade.Support.Alternatives.X\n        (Cascade.Support.Alternatives.C \\ {0})",
 "srefs": []
 },
 {
@@ -1426,6 +1546,24 @@
 "Quot.sound",
 "propext"
 ],
+"body": null,
+"doc": "Removing a member of a support from the **support** loses the exclusion.",
+"endLine": 160,
+"kind": "theorem",
+"line": 157,
+"module": "Cascade.Support",
+"name": "Cascade.Support.IsSupport.remove_member",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.IsSupport.remove_member {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} {S C : Set P} (h : Cascade.Support.IsSupport base prem q X C S) {p : P}\n  (hp : p ∈ S) : ¬Cascade.Support.Excludes base prem q X (S \\ {p})",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
 "body": 869853267,
 "doc": "A premise is **relevant**: it lies in some support.",
 "endLine": 141,
@@ -1446,6 +1584,38 @@
 "propext"
 ],
 "body": null,
+"doc": null,
+"endLine": 302,
+"kind": "theorem",
+"line": 295,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Synergy.synergy",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Synergy.synergy :\n  Cascade.Support.IsSupport Set.univ Cascade.Support.Synergy.prem Cascade.Support.Synergy.q\n      Cascade.Support.Synergy.X Set.univ Set.univ ∧\n    ∀ (i : Fin 2),\n      Cascade.Support.Essential Set.univ Cascade.Support.Synergy.prem Cascade.Support.Synergy.q\n        Cascade.Support.Synergy.X Set.univ i",
+"srefs": []
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**Conflicting premises exclude everything** — and so \"support\" every determination.",
+"endLine": 118,
+"kind": "theorem",
+"line": 116,
+"module": "Cascade.Support",
+"name": "Cascade.Support.conflict_excludes_everything",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.conflict_excludes_everything {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {S : Set P} (h : Cascade.Support.fam base prem S = ∅) (X : Set A) :\n  Cascade.Support.Excludes base prem q X S",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
 "doc": "*Determined `a`* is the exclusion of every other answer, with a member.",
 "endLine": 114,
 "kind": "theorem",
@@ -1455,6 +1625,24 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Support.determined_iff_excludes {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {S : Set P} {a : A} :\n  Cascade.Answer.Field.Determined (Cascade.Support.fam base prem S) q a ↔\n    (Cascade.Support.fam base prem S).Nonempty ∧ Cascade.Support.Excludes base prem q {b | b ≠ a} S",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**A support explains a determination only with a member of the full family**, which every\nsubfamily inherits: then both the support's family and the full family determine `a`.",
+"endLine": 126,
+"kind": "theorem",
+"line": 120,
+"module": "Cascade.Support",
+"name": "Cascade.Support.determined_of_support",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.determined_of_support {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {S C : Set P} {a : A} (hS : S ⊆ C)\n  (hx : Cascade.Support.Excludes base prem q {b | b ≠ a} S)\n  (hne : (Cascade.Support.fam base prem C).Nonempty) :\n  Cascade.Answer.Field.Determined (Cascade.Support.fam base prem S) q a ∧\n    Cascade.Answer.Field.Determined (Cascade.Support.fam base prem C) q a",
 "srefs": []
 },
 {
@@ -1515,6 +1703,59 @@
 "propext"
 ],
 "body": null,
+"doc": null,
+"endLine": 96,
+"kind": "theorem",
+"line": 92,
+"module": "Cascade.Support",
+"name": "Cascade.Support.excludes_iff_field",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.excludes_iff_field {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {X : Set A} {S : Set P} :\n  Cascade.Support.Excludes base prem q X S ↔\n    Disjoint (Cascade.Answer.Field (Cascade.Support.fam base prem S) q) X",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Removing every irrelevant premise at once keeps the exclusion** (finite catalogues).",
+"endLine": 203,
+"kind": "theorem",
+"line": 199,
+"module": "Cascade.Support",
+"name": "Cascade.Support.excludes_relevant",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.excludes_relevant {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {X : Set A} [DecidableEq P] (C : Finset P) (hx : Cascade.Support.Excludes base prem q X ↑C) :\n  Cascade.Support.Excludes base prem q X {p | p ∈ C ∧ Cascade.Support.Relevant base prem q X (↑C) p}",
+"srefs": []
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "*No admissible situation* is the exclusion of every answer.",
+"endLine": 106,
+"kind": "theorem",
+"line": 102,
+"module": "Cascade.Support",
+"name": "Cascade.Support.excludes_univ_iff",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.excludes_univ_iff {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {S : Set P} :\n  Cascade.Support.Excludes base prem q Set.univ S ↔ Cascade.Support.fam base prem S = ∅",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
 "doc": "**In a finite catalogue every excluding subset contains a support.**",
 "endLine": 177,
 "kind": "theorem",
@@ -1553,6 +1794,42 @@
 "origin": "outside",
 "refs": [],
 "signature": "Cascade.Support.fam_anti {M P : Type} {base : Set M} {prem : P → M → Prop} {S T : Set P}\n  (h : S ⊆ T) : Cascade.Support.fam base prem T ⊆ Cascade.Support.fam base prem S",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Every answer field is antitone in the premises.**",
+"endLine": 75,
+"kind": "theorem",
+"line": 73,
+"module": "Cascade.Support",
+"name": "Cascade.Support.field_anti",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.field_anti {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {S T : Set P} (h : S ⊆ T) :\n  Cascade.Answer.Field (Cascade.Support.fam base prem T) q ⊆\n    Cascade.Answer.Field (Cascade.Support.fam base prem S) q",
+"srefs": []
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Minimality by single deletions.**  An excluding set is a support iff no single premise can be\nremoved from it.",
+"endLine": 155,
+"kind": "theorem",
+"line": 145,
+"module": "Cascade.Support",
+"name": "Cascade.Support.isSupport_iff_single",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.isSupport_iff_single {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {X : Set A} {S C : Set P} (hSC : S ⊆ C) (hx : Cascade.Support.Excludes base prem q X S) :\n  Cascade.Support.IsSupport base prem q X C S ↔\n    ∀ p ∈ S, ¬Cascade.Support.Excludes base prem q X (S \\ {p})",
 "srefs": []
 },
 {
@@ -5255,7 +5532,7 @@
 ]
 }
 ],
-"digest": "7623885e2dada066",
+"digest": "0ae2405c38aa7a9c",
 "format": "MEMORY-FACTS-2",
 "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
 "release": "1.0.1",

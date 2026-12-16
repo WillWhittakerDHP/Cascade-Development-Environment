@@ -1065,9 +1065,19 @@ def cmd_facts(sid, args):
     cited = {x for m in re.findall(r"\{\{lean\s+(.+?)\}\}", text) for x in m.split()}
     cited |= {x for m in re.findall(r"^>\s*(?:grounds|partial):\s*(.*)$", text, re.M) for x in m.replace(",", " ").split()}
     cited |= set(re.findall(r"`([A-Z][\w.']*\.[\w.']+)`", text))
-    extra = sorted({x for x in cited if x.split(".")[0] in ADOPTED_ROOTS} | set(meta.get("also_describe", [])))
+    extra, also = set(), set()
+    for x in {x for x in cited if x.split(".")[0] in ADOPTED_ROOTS} | set(meta.get("also_describe", [])):
+        parts = x.split(".")
+        home = next((".".join(parts[:i]) for i in range(len(parts), 0, -1)
+                     if os.path.exists(os.path.join(lean_setup.foundation, *parts[:i]) + ".lean")), None)
+        if home == x:
+            continue                                       # the name of an adopted module, not of a statement
+        extra.add(x)
+        if home:
+            also.add(home)                                 # so that a cited adopted statement is found even when no
+    extra = sorted(extra)                                  # corpus module happens to import its module
     tpl = open(os.path.join(HERE, "tools", "Facts.lean.in"), encoding="utf-8").read()
-    tpl = (tpl.replace("/-IMPORTS-/", "\n".join("import " + m for m in modules))
+    tpl = (tpl.replace("/-IMPORTS-/", "\n".join("import " + m for m in modules + sorted(also - set(modules))))
               .replace("/-MODULES-/", ", ".join("`" + m for m in modules))
               .replace("/-EXTRA-/", ", ".join("`" + x for x in extra)))
     fpath = os.path.join(HERE, "build", f"Facts_{sid}.lean")
