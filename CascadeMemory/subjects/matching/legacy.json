@@ -1,0 +1,173 @@
+{
+ "cards": {
+  "t28hjgfy": {
+   "disposition": "partly",
+   "sections": [
+    "lifts-four",
+    "lifts-implications",
+    "two-readings",
+    "hall-assignment",
+    "composition"
+   ],
+   "note": "Stated here: the four lifts, the implications between them with the failed converses that have adopted witnesses, the scope of Hall's criterion, and composition of matchings. Stays with the card: variance, duality and distribution of the lifts, their image forms, composition of some-pair, every-pair and coverage through a middle region (the meeting theorem and its witnesses), that a converse route is not symmetry, region routes, and the edge reading. The card now also carries the retired obligation smqpg49a."
+  },
+  "dc49m9zp": {
+   "disposition": "partly",
+   "sections": [
+    "hall-equal-size",
+    "pairs-family",
+    "pairs-tests",
+    "laws"
+   ],
+   "note": "Argued on the card, Lean here: existence (matching_iff_hall_card), a possible pair (possible_iff_remainder, possible_iff_hall_remainder), a necessary pair (necessary_iff_deletion), the empty family, and the scope under further laws. Stays with the card: its closing matter, the documentation wording and a native interface for the selected bijection, which it leaves open (the objection is sh79jsfg). The card's linked written proof (packet 09) is in a chat library the research server cannot read and was not consulted."
+  },
+  "rdkntp38": {
+   "disposition": "incorporated",
+   "sections": [
+    "two-readings",
+    "hall-assignment",
+    "hall-equal-size"
+   ],
+   "note": "All four statements of the A001 research proof are proved again in Corpus/Matching/Recovers.lean, where Lean checks that each has the inherited statement up to unfolding the two definitions of the injective reading and of the restricted relation. The file itself is kept under Inherited/A001."
+  },
+  "sh79jsfg": {
+   "disposition": "partly",
+   "sections": [
+    "two-readings",
+    "composition"
+   ],
+   "note": "Stated here: both readings, their separation, and composition in both readings; the card's argued example of a composite assignment with neither factor an assignment is now Lean (composite_assignment_neither_factor). Stays with the card: the objection to the adopted prose of Book II §4.1 and the choice of repair, which belong to the release process."
+  },
+  "smqpg49a": {
+   "disposition": "partly",
+   "sections": [
+    "two-readings",
+    "hall-assignment",
+    "pairs-family",
+    "pairs-tests"
+   ],
+   "note": "Stated here: the restricted relation and the size premise for Hall, the three grades of a pair, the two tests, and the convention for the empty family. The card is retired and carried in t28hjgfy; what remains open on the adopted text is the objection sh79jsfg, and the Lab's two-member encoding is wn7twxf2."
+  },
+  "wj7yn3df": {
+   "disposition": "incorporated",
+   "sections": [
+    "laws"
+   ],
+   "note": "Argued by enumeration on the card; Lean here (remainder_test_fails_under_a_law)."
+  },
+  "j9ge9cfa": {
+   "disposition": "referenced",
+   "sections": [
+    "laws"
+   ],
+   "note": "Carried as the open item laws-keeping-the-pair-test. The A008 results the card reports (Research.A008.Obstruct) are not carried."
+  },
+  "tdtx2qd2": {
+   "disposition": "referenced",
+   "sections": [
+    "beyond"
+   ],
+   "note": "Only the count of matchings by the permanent touches this subject (note counting-matchings). The account of span multiplicity stays with the card; its Lean is research Lean and is not carried."
+  },
+  "dpdy99y2": {
+   "disposition": "referenced",
+   "sections": [
+    "beyond"
+   ],
+   "note": "The note's claim that matching lies outside the relational calculus is pointed to (note matching-outside-the-relational-calculus); the incidence calculus stays with the card."
+  },
+  "zc5q4spz": {
+   "disposition": "referenced",
+   "sections": [
+    "beyond"
+   ],
+   "note": "The invariance tier of the matching lift is pointed to; the three tiers stay with the card."
+  },
+  "sx9vtkb3": {
+   "disposition": "referenced",
+   "sections": [
+    "beyond"
+   ],
+   "note": "The lifts as faces of the two Galois connections of a relation; stays with the card."
+  },
+  "wn7twxf2": {
+   "disposition": "referenced",
+   "sections": [
+    "beyond"
+   ],
+   "note": "Carried as the open item matching-as-a-first-order-sentence; the obligation stays open on the card."
+  },
+  "bn6h2c67": {
+   "disposition": "referenced",
+   "sections": [
+    "pairs-tests",
+    "beyond"
+   ],
+   "note": "The Hall violator as a readable obstruction is stated for pairs (possible_iff_hall_remainder); the general account of readable obstructions stays with the card."
+  },
+  "pb5tb7x7": {
+   "disposition": "referenced",
+   "sections": [
+    "lifts-implications"
+   ],
+   "note": "Passage through a middle whole belongs with composition of some-pair and coverage, which this subject leaves with t28hjgfy (note lifts-kept-with-the-card)."
+  },
+  "srt7j5nf": {
+   "disposition": "referenced",
+   "sections": [
+    "lifts-implications"
+   ],
+   "note": "Region routes; left with t28hjgfy (note lifts-kept-with-the-card)."
+  },
+  "bhzkk762": {
+   "disposition": "referenced",
+   "sections": [
+    "lifts-implications"
+   ],
+   "note": "Some-pair composition as middle exchange; left with t28hjgfy (note lifts-kept-with-the-card)."
+  },
+  "ap98epcf": {
+   "disposition": "referenced",
+   "sections": [
+    "lifts-implications"
+   ],
+   "note": "Zoom exactness as middle exchange; left with t28hjgfy (note lifts-kept-with-the-card)."
+  },
+  "tbsd8b56": {
+   "disposition": "outside",
+   "sections": [],
+   "note": "Read: an objection to how the hypothesis of the region-route theorem is described. Region routes are not in this subject."
+  },
+  "e2qbg5wr": {
+   "disposition": "outside",
+   "sections": [],
+   "note": "Read: whole-level relations do not fix member relations. It concerns what any lift leaves undetermined, not matching; it belongs with the calculus of the lifts."
+  },
+  "f4ns3qtt": {
+   "disposition": "outside",
+   "sections": [],
+   "note": "Read: case evidence that the four lifts do not exhaust the whole-level relations cases need. It bears on the lifts as a list, not on matching, and belongs with the calculus of the lifts."
+  },
+  "hx5fyn7n": {
+   "disposition": "outside",
+   "sections": [],
+   "note": "Read: occurrence structures and span composition. Reached as a neighbour of tdtx2qd2; not about matching."
+  },
+  "jqv4v9qh": {
+   "disposition": "outside",
+   "sections": [],
+   "note": "Read: joint participation of several members in one occurrence. Not about matching of two selections."
+  },
+  "km9xe2rn": {
+   "disposition": "outside",
+   "sections": [],
+   "note": "Read: constituency and meaning membership. It touches the lifts through the edge reading (which lift an edge between wholes means is supplied), and that reading stays with t28hjgfy; nothing in it is about matching."
+  },
+  "qr6a3mg6": {
+   "disposition": "outside",
+   "sections": [],
+   "note": "Read: occurrence, witness and fitting as relational composites. It refines the calculus of the lifts, which this subject leaves with t28hjgfy; nothing in it is about matching."
+  }
+ },
+ "declarations": {}
+}

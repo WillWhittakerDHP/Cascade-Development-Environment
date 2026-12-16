@@ -1,0 +1,69 @@
+{
+  "title": "Support, exclusion and withdrawal",
+  "namespaces": [
+    "Corpus.Withdrawal",
+    "Corpus.Withdrawal.Stain",
+    "Cascade.Support"
+  ],
+  "display_strip": [
+    "Corpus.Withdrawal.",
+    "Cascade.Support."
+  ],
+  "modules": {
+    "CascadeMemory.Corpus.Withdrawal.Core": "corpus",
+    "CascadeMemory.Corpus.Withdrawal.Infinite": "corpus",
+    "CascadeMemory.Corpus.Withdrawal.Generated": "corpus",
+    "CascadeMemory.Corpus.Withdrawal.Exclusion": "corpus",
+    "CascadeMemory.Corpus.Withdrawal.Resolution": "corpus",
+    "CascadeMemory.Corpus.Withdrawal.Stain": "example",
+    "CascadeMemory.Corpus.Withdrawal.Recovers": "recovers",
+    "CascadeMemory.Inherited.B005.WithdrawalSurvival": "inherited",
+    "CascadeMemory.Inherited.RR13.Ch9Relations": "inherited"
+  },
+  "also_describe": [
+    "Cascade.Support.exists_support",
+    "Cascade.Support.recorded_iff_support",
+    "Cascade.Support.essential_iff_forall_support",
+    "Cascade.Support.Infinite.none_essential",
+    "Cascade.Support.Infinite.relevant_fails",
+    "Cascade.Support.Infinite.no_support"
+  ],
+  "bridges": [
+    {
+      "name": "b007",
+      "file": "CascadeMemory/bridges/B007Bridge.lean",
+      "base": "exp:a3d42b5b430077971d14888c7a4cb1d9cbea367a",
+      "inherited": [
+        "Research/B007/CriticGroundsReview.lean",
+        "Research/B006/CriticGrounds.lean",
+        "Research/B006/Grounds.lean",
+        "Research/B005/MeetFutures.lean",
+        "Research/B005/WithdrawalSurvival.lean",
+        "Research/B005/RestrictionFutures.lean",
+        "Research/B004/OverlapResolution.lean"
+      ],
+      "shows": "The B005 to B007 vocabulary (IsMinU, Min, MinComplete, Compact) is the corpus vocabulary by definition; B006's D is the corpus Resolving cut down to a catalogue; B007's demand-level criterion follows, with its own statement, from survives_iff.",
+      "checked": "passed on the research server, build 1.0.1+lean4.36.0-1657eb89fad5eb75, job eng-ce28-bridge-a121c6213d4a, 16 December 2026, on the corpus text of e84a00d8"
+    }
+  ],
+  "missing_material": [
+    "Overall: no inherited card cites an archive-only (`archive:sha256…`) source and none depends on archive-only material; all 34 release declarations cited without a pin resolve in the active foundation, all 26 pins of the seed's Lean entries resolve with every path they give, and the two inherited copies in the corpus (`Inherited/B005/WithdrawalSurvival.lean`, `Inherited/RR13/Ch9Relations.lean`) are byte-identical to their pins.",
+    "`ce22/SupportArchitecture.lean` at exp:8ad4a06e, the only Lean of card a27vemxb (`compactIn_of_finite_bad`, `relevant_suffice_of_compact`), is on GitHub at that pin but refused by the source index, which does not serve the `ce22/` tree.",
+    "`RESEARCH/gen9-coverage/lean/Gen9Coverage/Withdrawal.lean` at 1c8cc4ac, the Lean of the discharged part of card zd22mvpb (`stands_or_reopens`, `reopened_iff_essential`), is on GitHub at that pin but refused by the source index.",
+    "`COMMISSIONS/B3-REOPENED/README.md` at 698ba956, cited by card zd22mvpb, is on GitHub at that pin but refused by the source index.",
+    "`RESEARCH/BOOK_III_OWNER_PROPOSALS.md` and `OPPORTUNITIES_AND_OBLIGATIONS.md` at 698ba956, cited by card vy4264r4, are on GitHub at that pin but refused by the source index.",
+    "`sources/planning/CCR_M-VI_Consumer_Capability_Baseline.md`, cited by card zd22mvpb from the Gen 9 folder, is a read-only source held on the Owner's own machine, outside the server and outside both repositories; the card quotes one finding from it.",
+    "The full proof text of card ckd32fjw (\"packet 06\") is a link to a chat library held outside the server; the card carries a proof sketch, and its other source (G9R-B-04) resolves.",
+    "The evidence of cards s8eg9qwr and zbfs7jg6 is the CE-27 handoff in the private research-memory repository (commits 6912b7f3, 44e3df77) and an unpublished workspace, at no `exp:` commit; it is reachable once this corpus is committed, since the corpus is the Lean those cards describe.",
+    "The library entries SRC-0105, SRC-0106, SRC-0107 and BRG-0029 named by card fa63nbjq exist as records on the research server; their texts were not consulted, as the card itself says.",
+    "Eight seed entries of card yjwn47ft (`Research.A008.Obstruct.*`) carry no source; `Research/A008/Obstruct.lean` resolves at exp:2e6fcaf1, and the last revision of that Lean never passed a check.",
+    "Three seed entries of card z29bmxvs (`B012.UpperBoundary.*`, `B012.AccessWitness.*`) carry no source; the card body gives the pins (a5dca7c1, e9f4a8b2) and both files resolve there.",
+    "Card cpa2hbm8 rests on card tsz3v5qw, which is not in this subject's seed; its pin (exp:4c0d5712) is listed by the source index.",
+    "123 of the 260 Lean entries in the seed (cards akqgq8k2, e6587cgm, h8p6tkmv, jnpnxd45, pmhb26r4, sdk4kk7t, szj6ew66, v5fwewt6, w7z4evk3) have a pin and no path: each declaration was found by searching its pin, and the seed does not say which file holds it."
+  ],
+  "checks": [
+    "Research server, ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75, 16 December 2026, at commit e84a00d8: every corpus, recovery and inherited module elaborates with the three standard axioms and no others (job eng-ce28-final-90e769ec33e9). A module containing `sorry` was refused (job eng-ce28-final-fa37deaa8d6a). `memory.py facts` run in the Lab sandbox gave digest 0ae2405c38aa7a9c, the same as in the cloud session (job eng-ce28-final-a5ac65901340).",
+    "Research server, ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75, 16 December 2026, at commit 3eb32c82 (CE-30, after the tree moved to `CascadeMemory/` and `Generated.lean` was added): every corpus, recovery and inherited module elaborates afresh with the three standard axioms and no others (job eng-ce30-memory-735d2a0041cd). `memory.py verify all` in the Lab sandbox gave digest 83fc9a07d3ccbf0a, the same as in the cloud session and in the GitHub workflow (job eng-ce30-memory-b1a365e626a9; Actions run 49891480497). The digest differs from CE-28's because module names are part of the facts.",
+    "After the independent reading (CE-30), at commit 893b8e7: the Lean added or changed in `Corpus/Withdrawal/Generated.lean`, `Corpus/Matching/Pairs.lean` and `Corpus/Matching/Edges.lean`, with the modules that import them, elaborates afresh on the research server's ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75 with no axiom beyond the three standard ones (job eng-ce30-memory-8b65ad4fc359). The facts digest b15c0bc705da2451 is the cloud session's and the GitHub workflow's; `memory.py verify` was not run again in the Lab sandbox for this commit."
+  ]
+}

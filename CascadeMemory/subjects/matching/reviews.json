@@ -1,0 +1,92 @@
+{
+ "reviews": [
+  {
+   "section": "lifts-four",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "1 sentence false as worded",
+   "note": "One reading of every sentence, embedded statement and block against Corpus/Matching, Corpus/Withdrawal Core and Generated, the adopted Organization/Lift.lean, the inherited A001 proof and the cards, at commit 069934b; scratch checks by lean_snippet with corpus definitions inlined. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: 'Two stronger conditions' beside Matching: Func strengthens coverage, not matching (Func and Matching are incomparable); only RelBij strengthens Matching. Which four lifts the heading counts (the adopted header's Ex, All, Cov, CovR, or Book II's with matching) is a wording choice.",
+   "digest": "7013c1695cf41234"
+  },
+  {
+   "section": "lifts-implications",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "1 sentence false as worded; 1 partly uncited",
+   "note": "One reading of every sentence, embedded statement and block against Corpus/Matching, Corpus/Withdrawal Core and Generated, the adopted Organization/Lift.lean, the inherited A001 proof and the cards, at commit 069934b; scratch checks by lean_snippet with corpus definitions inlined. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: 'No lift follows from another without a premise' is false for matching, which gives coverage both ways outright. 'None of these has a converse' has no cited witness for some-pair not giving coverage; coverage not giving an assignment is cited only in §hall-assignment. The note's list of what stays with t28hjgfy disagrees with legacy.json and omits every-pair composition, converse-is-not-symmetry and the edge reading; four cards named in its text are not in its from: line.",
+   "digest": "d27a0b68efbc5766"
+  },
+  {
+   "section": "two-readings",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "no false statement about the corpus; 1 record out of date",
+   "note": "One reading of every sentence, embedded statement and block against Corpus/Matching, Corpus/Withdrawal Core and Generated, the adopted Organization/Lift.lean, the inherited A001 proof and the cards, at commit 069934b; scratch checks by lean_snippet with corpus definitions inlined. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: smqpg49a is retired by carry-over into t28hjgfy; the residue on the adopted text is sh79jsfg alone.",
+   "digest": "740e4c8388bc3663"
+  },
+  {
+   "section": "hall-assignment",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "no false statement; 2 wordings",
+   "note": "One reading of every sentence, embedded statement and block against Corpus/Matching, Corpus/Withdrawal Core and Generated, the adopted Organization/Lift.lean, the inherited A001 proof and the cards, at commit 069934b; scratch checks by lean_snippet with corpus definitions inlined. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: 'a whole finite carrier' should be two finite carriers; 'it fails on the two sources' describes the proof of hall_fails, not its statement.",
+   "digest": "5fb2ab63fa9d9cb8"
+  },
+  {
+   "section": "hall-equal-size",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "1 dropped hypothesis; 2 uncited claims",
+   "note": "One reading of every sentence, embedded statement and block against Corpus/Matching, Corpus/Withdrawal Core and Generated, the adopted Organization/Lift.lean, the inherited A001 proof and the cards, at commit 069934b; scratch checks by lean_snippet with corpus definitions inlined. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: The sentence stating the main criterion drops 'on finite selections'. 'Neither implies the other' has no Lean beside it. The note on infinite selections is a true, standard claim with no ground and no witness given; it should be argued with the witness (one source allowed every target, each other source allowed its own).",
+   "digest": "04112ac546172ad7"
+  },
+  {
+   "section": "pairs-family",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "2 overclaims; 1 definition and prose differ",
+   "note": "One reading of every sentence, embedded statement and block against Corpus/Matching, Corpus/Withdrawal Core and Generated, the adopted Organization/Lift.lean, the inherited A001 proof and the cards, at commit 069934b; scratch checks by lean_snippet with corpus definitions inlined. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: 'the other diagonal is necessary' says more than allowed_not_possible states (one pair). 'A possible pair need not be necessary' cites a conjunct that states only non-necessity. Possible, Necessary and Carrying take any family of equivalences; 'inside Allowed' is a hypothesis of two theorems only, and §grounds uses the family of all equivalences.",
+   "digest": "dfe44c10223fb7d7"
+  },
+  {
+   "section": "pairs-tests",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "1 sentence false as worded; 3 sentences without scope words",
+   "note": "One reading of every sentence, embedded statement and block against Corpus/Matching, Corpus/Withdrawal Core and Generated, the adopted Organization/Lift.lean, the inherited A001 proof and the cards, at commit 069934b; scratch checks by lean_snippet with corpus definitions inlined. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: 'a test that looks only at whether some smaller pair of selections can be matched' misdescribes the deletion test, which is the same selections under a smaller relation. Three sentences state the tests without 'among all allowed matchings' and fail under a law if quoted alone.",
+   "digest": "53de3abaa9f30071"
+  },
+  {
+   "section": "laws",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "no false statement; 1 gap; 2 readings not in Lean",
+   "note": "One reading of every sentence, embedded statement and block against Corpus/Matching, Corpus/Withdrawal Core and Generated, the adopted Organization/Lift.lean, the inherited A001 proof and the cards, at commit 069934b; scratch checks by lean_snippet with corpus definitions inlined. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: What becomes of the deletion test under a law is never said: it still confirms when something is admitted, no longer refutes, and is exact for every law once the law is kept in the family. 'Even permutations' and 'parity' are readings of a family that is the identity alone; no statement mentions sign. The open item reads as more open than j9ge9cfa leaves it.",
+   "digest": "253bd36c34563229"
+  },
+  {
+   "section": "grounds",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "2 sentences false as worded; 3 dropped hypotheses",
+   "note": "One reading of every sentence, embedded statement and block against Corpus/Matching, Corpus/Withdrawal Core and Generated, the adopted Organization/Lift.lean, the inherited A001 proof and the cards, at commit 069934b; scratch checks by lean_snippet with corpus definitions inlined. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: The note says the tests of §pairs-tests remove both endpoints: only the remainder test does; the deletion test is the single-withdrawal criterion read on the stock of allowed pairs, and in that form is exact under every law (checked: edges (without R a b) = edges R minus the pair; Necessary (Γ ∩ Allowed) a b iff edges R carries Γ and edges R minus the pair does not). 'Hall's condition as a certificate that a ground exists' needs equal size, finite selections and the family of all matchings. The criterion sentence drops upward closure and completeness, says 'loses' where the statement is vacuous when nothing suffices, and counts possible as an end of single_dies_iff, which it is not. 'some generating set avoids it' drops 'inside the stock'. The limit speaks of 'every set that carries a matching' where the statement is for all equivalences of the naturals. IsGround, Grounds, MinComplete and Compact are used without being shown.",
+   "digest": "77993105e869cfbf"
+  },
+  {
+   "section": "composition",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "no discrepancy found",
+   "note": "One reading of every sentence, embedded statement and block against Corpus/Matching, Corpus/Withdrawal Core and Generated, the adopted Organization/Lift.lean, the inherited A001 proof and the cards, at commit 069934b; scratch checks by lean_snippet with corpus definitions inlined. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: none. Recovers.lean was read, not re-elaborated.",
+   "digest": "fd93d61015d63328"
+  },
+  {
+   "section": "beyond",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "1 dropped hypothesis; 1 from: line",
+   "note": "One reading of every sentence, embedded statement and block against Corpus/Matching, Corpus/Withdrawal Core and Generated, the adopted Organization/Lift.lean, the inherited A001 proof and the cards, at commit 069934b; scratch checks by lean_snippet with corpus definitions inlined. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: The permanent criterion needs carriers of equal size and is for whole carriers. sx9vtkb3 is in a from: line whose text takes nothing identifiable from it. The restricted-family claim from wn7twxf2 is a version-N record the reviewer could not check at 1.0.1. Research Lean behind the notes (SpanMult, A008.Obstruct) was not read.",
+   "digest": "489e5094d155032b"
+  }
+ ]
+}
