@@ -1,6 +1,6 @@
 # Cascade · Destination for mathematical memory and research
 
-**Shared design for Will, Claude and ChatGPT · 16 December 2026 · Reviewed proposal · Stage I ready to scope**
+**Shared design for Will, Claude and ChatGPT · 16 December 2026 · Working proposal · Three separately authorized stages**
 
 This is the working master for the reconstruction. Revise this file in place. The earlier master and mathematical memory notes in Will’s Library are reference copies. Use the draft pull request for disagreements and proposed changes. Once merged, follow this path on `main`. Keep one live specification.
 
@@ -24,7 +24,7 @@ Will wants a working reasoning system. An investigator should be able to take an
 
 **Unsettled.** How much organization can be discovered automatically, which edits need independent scrutiny, and where human judgment remains essential. We can proceed with structural discovery while these questions remain open. No automatic composition of finished accounts is assumed.
 
-[Worked inquiry](#2-a-worked-inquiry) · [Mathematical memory](#3-the-maintained-mathematics) · [Collaboration](#5-how-an-investigation-should-feel) · [Reconstruction](#6-reconstruct-from-the-mathematics) · [Recovery](#7-recovery-and-transition) · [Cost and testing](#8-cost-and-testing-limits) · [Stages](#9-three-separately-authorized-stages) · [Stage I limits](#10-stage-i-limits)
+[Worked inquiry](#2-a-worked-inquiry) · [Mathematical memory](#3-the-maintained-mathematics) · [Collaboration](#5-how-an-investigation-should-feel) · [Reconstruction](#6-reconstruct-from-the-mathematics) · [Recovery](#7-recovery-and-transition) · [Cost and testing](#8-cost-and-testing-limits) · [Commission roadmap](#9-commission-roadmap) · [Stage I scope](#10-stage-i-scope)
 
 ## 2. A worked inquiry
 
@@ -189,20 +189,28 @@ The Mac copy accumulates archives, refreshes Git mirrors and verifies the latest
 | Shared editing | An ordinary contribution and a real or small representative conflict without lost work |
 | Practical use | A worked inquiry with the relevant variations from §2. Use existing cases where they suffice. |
 
-## 9. Three separately authorized stages
+## 9. Commission roadmap
 
-| Future commission | Deliverable and stop point |
-| --- | --- |
-| I · Recovery review and discovery | Review existing recovery evidence and gaps. Inventory the formal material. Show proposed mathematical organization, uncertainties and costs. **Stop for Will to examine the shape before reconstruction.** |
-| II · Memory reconstruction | Build the successor alongside production, incorporate the mathematics, provide useful retrieval, editing, views and Atlas access. **Stop for Will to inspect the resulting environment before transition.** |
-| III · Research practice and transition | Adapt specialist guidance, shared work, Phase D and Laboratory interfaces. Reconcile new work and confirm rollback. Switch ordinary work only with Will’s authorization. Resume useful research. |
+**The destination is a reasoning system that can use and revise what Cascade establishes.** Each commission should leave Will able to make one decision about getting there. The questions below set the bounds of the work. Claude chooses the engineering and may simplify, combine or omit proposed mechanisms when a better route serves the same purpose. Sections 2–8 explain the intended behavior and the reasons behind it. They are not a backlog to clear on every commission.
 
-If a cheaper route achieves the same result, recommend it. Avoid unrelated infrastructure changes, renames, a general Lean cleanup or a wholesale rewrite of the Laboratory. A problem discovered in one stage does not silently enlarge the commission.
+| Stage and approximate commission goal | What Will should be able to see | Decision that ends the stage | Leave for later |
+| --- | --- | --- | --- |
+| **I · Discover the shape of the mathematics** | An affordable view from the whole population down to actual results. Where do formal relationships support or contradict the deck’s organization? How much is revision noise? What recovery and build uncertainties matter? | Will chooses whether and where to start reconstruction, or concludes the proposed organization is unhelpful. | Repairs, account generation, migration, production changes and Atlas development |
+| **II · Build a usable successor alongside the deck** | Follow a worked subject from declarations to a coherent treatment, retrieve and revise it, see its questions and boundaries, and identify any loss or unresolved coverage. Inspect how far the approved scope has transferred. | Will decides whether the successor is useful enough for ordinary research, needs a specific correction or should be set aside. | Switching live work, retiring the old environment, wholesale changes to investigative practice |
+| **III · Put the successor to work** | A real inquiry can be pursued, continued by someone else and revised when a ground changes. Investigator guidance, specialist contributions and Laboratory use agree with the mathematics. Concurrent work and a way back are accounted for. | Will decides whether to switch. After an authorized transition, return to ordinary research and judge further changes by actual use. | Unrelated renames, general theory cleanup, a full deployed reasoning product and speculative research infrastructure |
 
-## 10. Stage I limits
+### How to use the roadmap
 
-- Read production only. Keep scripts, intermediate data and the generated view in an authorized workspace or private artifact. No changes to live stores, services, shared indexes, tools, published views or guidance. No card migration. Do not expose protected case material, secrets or private repository contents in public output.
-- Use one lead and no subagents. The review estimate was one to three working sessions, not a spending authorization. Aim for one. Report progress, cost where available and remaining effort before expanding the agreed allowance.
-- Reuse cached results. One grouping method and two simple comparisons suffice. No tuning loop, new index, Atlas engineering or model pass over the individual records.
-- Try at most one small joint-build slice from a relevant subject. Report failures, incompatible pins and coverage limits. No repairs or full joint build. Where access is unavailable, state the exact gap and finish the independent work.
-- Return the view and a short decision for Will. Explain which apparent structure survives removal of repeat revisions, where the groupings disagree and which uncertainty would materially change Stage II. Stop.
+- **Before issuing a commission**, choose the stage and the decision it serves. Use the next available CE number. Put the purpose, relevant context, useful outcome and genuine limits in the GitHub engineering issue. Register the same assignment in Cascade. The launch message points Claude to those two places and `ENGINEERING.md`. Link the shared design instead of copying its procedures.
+- **During the work**, ask whether an unexpected task is needed to make that decision responsibly. Claude may handle it within the agreed cost, authority and production boundaries. If it can wait without affecting the decision, leave it out. Raise a material change in cost, risk or purpose with Will before expanding the assignment.
+- **At the return**, use the issue to show the result, what remains uncertain and the decision it supports. A negative finding can finish a stage. Extra work needs a fresh reason. No automatic follow-up commission, deployment or adoption.
+
+The three stages are a forecast. Will can stop, narrow or redirect the next one. Keep the actual commission status on its issue and in Cascade. If the destination changes, revise this roadmap before issuing work against the changed goal.
+
+## 10. Stage I scope
+
+Claude has discretion over the sources, tools, grouping and presentation. Prefer existing evidence and inexpensive computation. A simple private artifact with a few revealing disagreements is sufficient. The examples in §6 are suggestions. Distinguish historical repeats from genuine alternatives and be candid about missing evidence.
+
+Production stays read-only apart from ordinary commission administration. Keep analysis and outputs in an authorized private workspace or branch. Review available recovery evidence, including the [working-edition coverage question](https://github.com/WillWhittakerDHP/Cascade-Development-Environment/issues/422), before drawing conclusions about Stage II. No backup work or migration is needed to examine the shape.
+
+Keep this to one lead and aim for one working session. Use at most a small representative joint build if it resolves a real uncertainty. Leave failures visible. Avoid reading the deck card by card through an LLM, algorithm tuning, polished Atlas work and repeated test exercises. If the inexpensive evidence runs out, show Will what it does and does not establish before committing further expense.
