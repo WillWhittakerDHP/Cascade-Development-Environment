@@ -252,13 +252,18 @@ def report(since=None, until=None, days=7, failures=20, repo=None):
             d["stopped"] += 1
         d["by_class"][cls] += 1
         d["workspaces"].add(ws)
-        if m.get("commission"):
-            d["commissions"].add(m["commission"])
+        # The caller's commission when the job recorded it (CE-23 #423.6); the workspace's own commission otherwise
+        # (jobs logged before callers were recorded). The workspace's origin stays in workspace_creators.
+        if j.get("commission") or m.get("commission"):
+            d["commissions"].add(j.get("commission") or m["commission"])
+        if j.get("commission") and j.get("participant"):
+            d.setdefault("callers", set()).add(f"{j['commission']}/{j['participant']}")
         if m.get("created_by_participant"):
             d["participants_by_workspace"].add(f"{m.get('commission')}/{m['created_by_participant']}")
     instruments = {k: {"runs": v["runs"], "failed": v["failed"], "stopped": v.get("stopped", 0),
                        "by_class": dict(v["by_class"]), "workspaces": len(v["workspaces"]),
-                       "commissions": sorted(v["commissions"]), "workspace_creators": sorted(v["participants_by_workspace"])}
+                       "commissions": sorted(v["commissions"]), "callers": sorted(v.get("callers", ())),
+                       "workspace_creators": sorted(v["participants_by_workspace"])}
                    for k, v in sorted(inst.items(), key=lambda kv: -kv[1]["runs"])}
 
     def used(words, classes=None):

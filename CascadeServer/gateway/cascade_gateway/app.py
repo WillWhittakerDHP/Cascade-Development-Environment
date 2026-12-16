@@ -554,6 +554,7 @@ def _set_call(name, args):
     a = args if isinstance(args, dict) else {}
     p = PRINCIPAL.get()
     C.CALL.set((name, getattr(p, "name", None), a.get("commission") if isinstance(a.get("commission"), str) else None))
+    C.CALL_PARTICIPANT.set(a.get("participant_id") if isinstance(a.get("participant_id"), str) else None)
 
 
 class RecordedMCP(MCPServer):
@@ -1139,7 +1140,8 @@ async def compare_unfolded(a: str, b: str, depth: int = 2, build: str | None = N
 @mcp.tool(annotations=RO)
 async def trace_dependencies(name: str, direction: str = "uses", build: str | None = None,
                              release: str | None = None, limit: int = 200, transitive: bool = False,
-                             method: str = "auto", commission: str | None = None, participant_id: str | None = None) -> dict:
+                             method: str = "auto", commission: str | None = None, participant_id: str | None = None,
+                             experimental: bool = False) -> dict:
     """Compiled dependencies of a declaration. "uses": what its statement and value refer to (theorem proofs,
     definition bodies and opaque values; references inside Lean's generated auxiliaries are attributed to it, with
     `via`); "used_by": which declarations of Cascade's own modules refer to it. transitive=true follows the chain
@@ -1148,11 +1150,17 @@ async def trace_dependencies(name: str, direction: str = "uses", build: str | No
     the index); `answered_from` and `index` say which and why. Each reply says whether it is complete. Compiled
     references, not imports. `coverage_note` says what no index covers. With research access: direction="uses"
     adds a short `research` block for the declaration; "used_by" marks each user with `research_records`, the
-    number of records citing it."""
+    number of records citing it. experimental=true with "used_by" also searches the experimental index (commission
+    Lean compiled against this build): `experimental.compiled` lists experimental declarations that refer to it,
+    `experimental.textual` the files that name it with no compiled reference (anonymous examples, files that no
+    longer compile), to re-elaborate against a candidate. Use it before changing an inherited declaration."""
     C.require(me(), "inspect")
     res = await I.trace_dependencies(name, direction, build, release, limit, transitive, method)
     if not isinstance(res, dict):
         return res
+    if experimental and direction == "used_by":
+        _bn, ident = I.resolve_build(build, release)
+        res["experimental"] = await asyncio.to_thread(EX.users, ident["build_id"], name, True, limit)
     res["coverage_note"] = R.NOT_INDEXED
     if direction == "used_by" and isinstance(res.get("used_by"), list):
         found = await R.by_decl(me(), [h["name"] for h in res["used_by"] if isinstance(h, dict) and h.get("name")], per=0)

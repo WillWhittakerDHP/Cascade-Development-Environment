@@ -40,6 +40,7 @@ REPO_DIR=/var/lib/cascade-backup/repo; OFF_DIR=/var/lib/cascade-backup/offsite; 
 AGE=/usr/local/bin/age; [ -x $AGE ] || AGE=age
 IDS=(-i "$ID"); [ -f "$ID-classic" ] && IDS+=(-i "$ID-classic")
 KEY=/etc/cascade/secrets/backup-deploy-key
+EDITIONS=${CASCADE_EDITIONS_ROOT:-/srv/cascade-research-editions}
 lab() { sudo -u cascade-bank env HOME=$BANK python3 -I -B /opt/cascade/bank-lab/bin/cascadelab "$@"; }
 log() { echo "[cascade-backup] $*"; }
 
@@ -208,8 +209,18 @@ run() {
     # advertised once, every object they reach sent. The run checks the bundle against what it records before sealing.
     snap_research "$MEM/repo" "$t/research" || { snap_research "$MEM/repo" "$t/research" || failed="$failed research"; }
     tar -C "$MEM" -cf "$t/research/state.tar" requests secrets push-state.json transcripts 2>/dev/null || true
+    # Working editions (Phase C, step 71): each its own clone of the memory on consolidation/<name>, sealed in the
+    # same archive the same way (#422). Their pushed commits are also on GitHub; this keeps the unpushed ones and the
+    # edition's own requests and transcripts.
+    ne=0
+    for e in "$EDITIONS"/*/; do
+      [ -d "$e/repo/.git" ] || continue; n=$(basename "$e"); install -d "$t/research/editions/$n"
+      snap_research "$e/repo" "$t/research/editions/$n" || { snap_research "$e/repo" "$t/research/editions/$n" || failed="$failed edition:$n"; }
+      tar -C "$e" -cf "$t/research/editions/$n/state.tar" requests secrets push-state.json transcripts 2>/dev/null || true
+      ne=$((ne + 1))
+    done
     seal "$t/research" research >/dev/null
-    log "research memory $(cut -c1-12 "$t/research/HEAD") ($(wc -l < "$t/research/refs") refs)"
+    log "research memory $(cut -c1-12 "$t/research/HEAD") ($(wc -l < "$t/research/refs") refs); $ne working edition(s)"
   fi
   # The atlas's edition files are immutable once os.replace publishes them. Preserve the completed JSON editions,
   # never in-progress .tmp files: their layout chain and permalinks cannot be regenerated exactly from card history.
@@ -291,6 +302,11 @@ for r, cov in cover.items():
     kids = children(r)
     roots[r] = {"bytes": du(r), "children": {c: {"mib": G(b), "covered": cov.get(c, cov.get("*", "NOT sealed"))}
                                               for c, b in kids.items()}}
+ED = os.environ.get("CASCADE_EDITIONS_ROOT", "/srv/cascade-research-editions")   # working editions (#422)
+if os.path.isdir(ED):
+    roots[ED] = {"bytes": du(ED), "children": {c: {"mib": G(b), "covered": "sealed in the research archive (repo bundle, "
+                                                   "requests, secrets, push-state, transcripts) + github (pushed commits)"}
+                                               for c, b in children(ED).items()}}
 gw = f"{ROOT}/state/gateway"
 if os.path.isdir(gw):
     roots[gw] = {"bytes": du(gw), "children": {c: {"mib": G(b), "covered": "bundles of unpublished commits only" if c == "git" else "sealed"}
@@ -501,6 +517,27 @@ drill() {
     else note research FAIL "no archive, or it does not decrypt"; fi
   else note research ok "no research memory on this host"; fi
 
+  # Working editions (#422): each live edition's bundle restores, holds its recorded HEAD and refs, and that HEAD is
+  # a commit of the live edition. An edition made after the newest archive is reported, not failed.
+  live_ed=$(for e in "$EDITIONS"/*/; do [ -d "$e/repo/.git" ] && basename "$e"; done 2>/dev/null || true)
+  if [ -n "$live_ed" ]; then
+    eok=""; ebad=""; enew=""
+    for n in $live_ed; do
+      a="$D/research/editions/$n"
+      if [ ! -f "$a/records.bundle" ]; then
+        if [ -n "$(latest research)" ] && [ "$EDITIONS/$n" -nt "$(latest research)" ]; then enew="$enew $n"; else ebad="$ebad $n(not in the archive)"; fi
+        continue; fi
+      C=$D/research/ed-$n.git; want=$(cat "$a/HEAD" 2>/dev/null || true)
+      if git init -q --bare "$C" && git -C "$C" fetch -q "$a/records.bundle" '+refs/*:refs/*' 2>/dev/null \
+         && [ "$(git -C "$C" rev-parse -q --verify "$want^{commit}" 2>/dev/null)" = "$want" ] \
+         && [ "$(git -c safe.directory='*' -C "$EDITIONS/$n/repo" cat-file -t "$want" 2>/dev/null)" = commit ] \
+         && bundle_holds "$a/records.bundle" "$a/HEAD" "$a/refs" >/dev/null; then eok="$eok $n@${want:0:12}"
+      else ebad="$ebad $n(bundle does not restore its recorded HEAD ${want:0:12})"; fi
+    done
+    if [ -n "$ebad" ]; then note editions FAIL "${ebad# }${eok:+; restored:$eok}"
+    else note editions ok "restored:${eok:- none}${enew:+; made since the newest archive:$enew}"; fi
+  fi
+
   # Atlas: restore the exact completed edition files and verify every file against the sealed manifest.
   # New editions made since the backup do not invalidate the archived historical layout.
   if [ -d "$MEM/atlas/editions" ] || [ -n "$(latest atlas)" ]; then
@@ -549,6 +586,47 @@ drill() {
     [ -f "$D/lab/etc-cascade.tar" ] || bad="$bad etc-cascade.tar(missing)"
     if [ -z "$bad" ]; then done_ lab "$f" "gateway state, /etc/cascade and workspace work read back"; else note lab FAIL "unreadable:$bad"; fi
   else note lab FAIL "no archive, or it does not decrypt"; fi
+
+  # Probes (#422): a live probe's uncommitted work (its candidate foundation) comes back from the lab archive. Each
+  # file the archive holds is compared with the live one; one changed since the archive is reported, not failed.
+  if [ -d "$D/lab" ]; then
+    pok=""; pbad=""
+    for n in $(python3 -I - "$ROOT/state/gateway/workspaces" <<'PY'
+import json, pathlib, sys
+for f in sorted(pathlib.Path(sys.argv[1]).glob("*.json")):
+    try: m = json.loads(f.read_text())
+    except (OSError, ValueError): continue
+    if not (m.get("probe") and not m.get("retired_at")): continue
+    import calendar, time
+    try: made = calendar.timegm(time.strptime(m.get("created_at") or "", "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError: made = 0
+    print(f"{f.stem}:{made}")
+PY
+); do
+      made=${n##*:}; n=${n%:*}
+      w="$ROOT/workspaces/$n/repo"; [ -d "$w" ] || continue
+      live=$(git --git-dir="$ROOT/state/gateway/git/$n.git" --work-tree="$w" -c safe.directory='*' status --porcelain=v1 \
+             --untracked-files=all 2>/dev/null | grep -vc ' \.lake/\|/\.lake/' || true)
+      if [ ! -f "$D/lab/ws-$n.changed" ]; then
+        la=$(latest lab); la_t=$([ -n "$la" ] && stat -c %Y "$la" || echo 0)
+        if [ "${live:-0}" -eq 0 ]; then pok="$pok $n(clean)"
+        elif [ "$made" -gt "$la_t" ]; then pok="$pok $n(made since the newest archive)"
+        else pbad="$pbad $n($live changed file(s), none in the archive)"; fi
+        continue; fi
+      x="$D/lab-probe-$n"; install -d "$x"
+      [ -f "$D/lab/ws-$n-changes.tar" ] && { tar -C "$x" -xf "$D/lab/ws-$n-changes.tar" 2>/dev/null || true; }
+      same=0; diff=0; miss=0
+      while IFS= read -r fpath; do [ -n "$fpath" ] || continue
+        if [ ! -e "$x/$fpath" ] && [ ! -e "$w/$fpath" ]; then same=$((same + 1))   # a deletion: absent in both
+        elif [ ! -f "$x/$fpath" ]; then miss=$((miss + 1)); elif cmp -s "$x/$fpath" "$w/$fpath"; then same=$((same + 1)); else diff=$((diff + 1)); fi
+      done < "$D/lab/ws-$n.changed"
+      if [ "$miss" -gt 0 ]; then pbad="$pbad $n($miss listed file(s) missing from the archive)"
+      else since=""; [ "$diff" -gt 0 ] && since=", $diff changed since"
+        pok="$pok $n($same file(s) restored identical$since)"; fi
+    done
+    if [ -n "$pbad" ]; then note probes FAIL "${pbad# }${pok:+; ok:$pok}"
+    elif [ -n "$pok" ]; then note probes ok "uncommitted candidate work restored:$pok"; fi
+  fi
 
   install -d -m 700 /var/lib/cascade-backup
   # The storage inventory rides along (reported in DRILL.json, through ops_status); it never fails the drill.
