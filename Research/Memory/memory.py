@@ -414,11 +414,16 @@ def lean_block_md(S, names, evidence=False):
     return "\n\n".join(out)
 
 
+def grounds_label(b):
+    """A limit or premise is shown by its witness; an open or argued item only rests on what it cites."""
+    return "Rests on" if b["kind"] in ("open", "argued", "note") else "Shown by"
+
+
 def block_md(S, b):
     head = f"**{BLOCK_KINDS[b['kind']]}** (`{b['id']}`)"
     body = [head, ""] + b["text"].split("\n")
     if b["grounds"]:
-        body += ["", "Shown by: " + ", ".join(f"`{S.display(g)}`" for g in b["grounds"])]
+        body += ["", grounds_label(b) + ": " + ", ".join(f"`{S.display(g)}`" for g in b["grounds"])]
     if b["partial"]:
         body += ["", "Settled in part by: " + ", ".join(f"`{S.display(g)}`" for g in b["partial"])]
     if b["from"]:
@@ -770,7 +775,7 @@ def explorer_html(S):
                 b = v
                 extra = ""
                 if b["grounds"]:
-                    extra += '<p class="meta">Shown by ' + ", ".join(md_inline(S, f"`{g}`") for g in b["grounds"]) + "</p>"
+                    extra += f'<p class="meta">{grounds_label(b)} ' + ", ".join(md_inline(S, f"`{g}`") for g in b["grounds"]) + "</p>"
                 if b["partial"]:
                     extra += '<p class="meta">Settled in part by ' + ", ".join(md_inline(S, f"`{g}`") for g in b["partial"]) + "</p>"
                 if b["from"]:
@@ -850,7 +855,7 @@ def cmd_build(S):
 def cmd_show(S, view, section):
     if section:
         s = S.section(section) or sys.exit(f"no section '{section}'; sections: " + ", ".join(x["id"] for x in S.sections if x["title"]))
-        subs, take = [], False
+        subs, take, hidden = [], False, 0
         for x in S.sections:                                   # a section is shown with its subsections
             if x is s:
                 take = True
@@ -858,7 +863,10 @@ def cmd_show(S, view, section):
                 break
             if take:
                 subs.append(section_md(S, x, view))
+                hidden += sum(1 for k, v in x["items"] if k == "block" and v["kind"] in ("open", "argued"))
         print("\n\n".join(subs))
+        if view == "mathematics" and hidden:
+            print(f"\n({hidden} open or argued item(s) here are not shown in this reading: add --view investigation)")
     else:
         print(view_md(S, view))
 
@@ -1054,8 +1062,10 @@ def cmd_facts(sid, args):
     # names the account embeds that are not the subject's own (adopted statements shown beside the corpus)
     apath = os.path.join(d, "account.md")
     text = open(apath, encoding="utf-8").read() if os.path.exists(apath) else ""
-    extra = sorted({x for m in re.findall(r"\{\{lean\s+(.+?)\}\}", text) for x in m.split() if x.split(".")[0] in ADOPTED_ROOTS}
-                   | set(meta.get("also_describe", [])))
+    cited = {x for m in re.findall(r"\{\{lean\s+(.+?)\}\}", text) for x in m.split()}
+    cited |= {x for m in re.findall(r"^>\s*(?:grounds|partial):\s*(.*)$", text, re.M) for x in m.replace(",", " ").split()}
+    cited |= set(re.findall(r"`([A-Z][\w.']*\.[\w.']+)`", text))
+    extra = sorted({x for x in cited if x.split(".")[0] in ADOPTED_ROOTS} | set(meta.get("also_describe", [])))
     tpl = open(os.path.join(HERE, "tools", "Facts.lean.in"), encoding="utf-8").read()
     tpl = (tpl.replace("/-IMPORTS-/", "\n".join("import " + m for m in modules))
               .replace("/-MODULES-/", ", ".join("`" + m for m in modules))
@@ -1226,10 +1236,10 @@ def nearest(subjects, text, limit=4):
             for kind, v in sec["items"]:
                 t = v if kind == "p" else v["text"] if kind == "block" else " ".join(S.decls[n].get("signature", "") + " " + (S.decls[n].get("doc") or "") for n in v)
                 have = {w for w in norm(t).split() if len(w) > 3}
-                score = len(words & have) / (len(words) or 1)
-                if score > 0.25:
+                score = len(words & have) / ((len(words) * len(have)) ** 0.5 or 1)
+                if score > 0.2:
                     label = f"[{v['kind']} {v['id']}]" if kind == "block" else "statement" if kind == "lean" else "passage"
-                    rows.append((score, f"{S.id} §{sec['id']} {label}: {' '.join(t.split())[:110]}"))
+                    rows.append((score, f"{S.id} §{sec['id']} {label}: {' '.join(t.split())[:200]}"))
     return [r for _, r in sorted(rows, reverse=True)[:limit]]
 
 
@@ -1238,9 +1248,91 @@ def write_account(S, lines):
         f.write("\n".join(lines))
 
 
+def item_text(args):
+    if args.text_file:
+        return (sys.stdin.read() if args.text_file == "-" else open(args.text_file, encoding="utf-8").read()).strip()
+    return " ".join(args.rest[1:] if args.command in ("amend",) else args.rest).strip()
+
+
+def flat(v):
+    """Options that name several things may be repeated or given as a,b,c."""
+    return [y for x in v or [] for y in x.split(",") if y]
+
+
+def cmd_amend(S, args):
+    """Improve an item where it is: replace its text, change its kind, add cards or grounds, move it, rename it."""
+    bid = args.rest[0] if args.rest else sys.exit("amend: name the block id")
+    b = S.blocks.get(bid) or sys.exit(f"no block '{bid}'")
+    lines = S.text.split("\n")
+    i, j = block_span(lines, bid)
+    head, body = lines[i], lines[i + 1:j]
+    meta = {k: [] for k in ("from", "grounds", "partial")}
+    for l in body:
+        m = META.match(l)
+        if m:
+            meta[m.group(1)] += m.group(2).replace(",", " ").split()
+    text = item_text(args)
+    words = [l for l in body if not META.match(l)] if not text else ["> " + t for t in text.split("\n")]
+    for key, vals in (("from", args.origin), ("grounds", args.grounds), ("partial", args.partial)):
+        for v in vals or []:
+            if key != "from" and not S.resolve(v) and v.split(".")[0] not in ADOPTED_ROOTS:
+                sys.exit(f"--{key} {v}: no such declaration in facts.json")
+            if v not in meta[key]:
+                meta[key].append(v)
+    kind, new_id = args.kind or b["kind"], args.id or bid
+    if new_id != bid and new_id in S.blocks:
+        sys.exit(f"a block with the id '{new_id}' exists")
+    if kind == "limit" and not meta["grounds"]:
+        sys.exit("a limit names its Lean witness: add --grounds")
+    block = [f"> [!{kind}] {new_id}"] + words + [f"> {k}: " + " ".join(v) for k, v in meta.items() if v]
+    if args.section or args.after:
+        del lines[i:j]
+        while i < len(lines) and i > 0 and lines[i].strip() == "" and lines[i - 1].strip() == "":
+            del lines[i]
+        if args.after:
+            span = block_span(lines, args.after) or sys.exit(f"--after {args.after}: no such block")
+            end = span[1]
+        else:
+            S.section(args.section) or sys.exit(f"no section '{args.section}'")
+            _, spans = section_spans("\n".join(lines))
+            end = next(e for sid, _, e in spans if sid == args.section)
+        while end > 0 and lines[end - 1].strip() == "":
+            end -= 1
+        lines[end:end] = [""] + block
+        if end + len(block) + 1 < len(lines) and lines[end + len(block) + 1].strip():
+            lines.insert(end + len(block) + 1, "")
+    else:
+        lines[i:j] = block
+    text_out = "\n".join(lines)
+    if new_id != bid:                                      # references to the item follow its new name
+        text_out = re.sub(r"`%s`" % re.escape(bid), f"`{new_id}`", text_out)
+    write_account(S, text_out.split("\n"))
+    print(f"[{kind} {new_id}] amended. Run `memory.py build {S.id}` to regenerate the views.")
+
+
+def cmd_dispose(S, args):
+    """Record what became of an inherited card."""
+    card = args.rest[0] if args.rest else sys.exit("dispose: name the card id")
+    how = args.to or sys.exit("dispose: say what became of it with --as incorporated|partly|referenced|outside")
+    for sec in flat(args.sections):
+        S.section(sec) or sys.exit(f"no section '{sec}'")
+    if how == "partly" and not args.note:
+        sys.exit("partly: name the residue that stays with the card in --note")
+    path = os.path.join(S.dir, "legacy.json")
+    data = load_json(path, {"cards": {}, "declarations": {}})
+    old = data["cards"].get(card, {})
+    data["cards"][card] = {"disposition": how, "sections": flat(args.sections) or old.get("sections", []),
+                           "note": args.note if args.note is not None else old.get("note", "")}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1); f.write("\n")
+    if card not in S.seed.get("cards", {}):
+        print(f"note: {card} is not in seed.json; `memory.py seed {S.id} --card {card}` pulls its title and cited Lean")
+    print(f"{card}: {how}" + (f" → §{', §'.join(data['cards'][card]['sections'])}" if data["cards"][card]["sections"] else ""))
+
+
 def cmd_add(S, args):
     """Leave an open question, an unformalized argument, a limit, a premise or a note at the passage it concerns."""
-    text = " ".join(args.rest).strip() or sys.exit("add: give the text of the item")
+    text = item_text(args) or sys.exit("add: give the text of the item (as arguments, --text-file PATH, or --text-file - for stdin)")
     kind = args.kind or "open"
     everyone = [S] + [Subject(x) for x in subject_ids() if x != S.id]
     for T in everyone:                                    # an item already recorded is returned, not repeated
@@ -1252,24 +1344,36 @@ def cmd_add(S, args):
         print("Nearest existing material (improve it there if it is the same matter):")
         for r in near:
             print("  " + r)
-    if not args.section:
+    if not args.section and not args.after:
         print("\nNo --section given. Sections of this subject: " + ", ".join(x["id"] for x in S.sections if x["title"]))
         sys.exit(1)
+    if args.after and not args.section:
+        args.section = (S.blocks.get(args.after) or sys.exit(f"--after {args.after}: no such block"))["section"]
     S.section(args.section) or sys.exit(f"no section '{args.section}'")
     bid = args.id or re.sub(r"[^a-z0-9]+", "-", " ".join(text.lower().split()[:6])).strip("-")
     if bid in S.blocks:
         sys.exit(f"a block with the id '{bid}' exists in §{S.blocks[bid]['section']}; choose another --id")
     for key in ("grounds", "partial"):
         for raw in getattr(args, key) or []:
-            S.resolve(raw) or sys.exit(f"--{key} {raw}: no such declaration in facts.json")
+            if not S.resolve(raw):
+                if raw.split(".")[0] in ADOPTED_ROOTS:      # an adopted statement the corpus has not yet referred to
+                    print(f"note: {raw} is not in facts.json yet; run `memory.py facts {S.id}` and the check will confirm it exists")
+                else:
+                    sys.exit(f"--{key} {raw}: no such declaration in facts.json")
     if kind == "limit" and not args.grounds:
         sys.exit("a limit is a demonstrated boundary: name its Lean witness with --grounds (or record it as open or argued)")
     block = [f"> [!{kind}] {bid}"] + ["> " + t for t in text.split("\n")]
     for key, vals in (("from", args.origin), ("grounds", args.grounds), ("partial", args.partial)):
         if vals:
             block.append(f"> {key}: " + " ".join(vals))
+    if args.after and not args.section:
+        args.section = S.blocks[args.after]["section"] if args.after in S.blocks else sys.exit(f"--after {args.after}: no such block")
     lines, spans = section_spans(S.text)
-    end = next(e for sid, _, e in spans if sid == args.section)
+    if args.after:
+        span = block_span(lines, args.after) or sys.exit(f"--after {args.after}: no such block")
+        end = span[1]
+    else:                                                 # the end of that section's own text, before any subsection
+        end = next(e for sid, _, e in spans if sid == args.section)
     while end > 0 and lines[end - 1].strip() == "":
         end -= 1
     if args.dry_run:
@@ -1402,7 +1506,7 @@ def index_md(subjects):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["facts", "build", "check", "show", "find", "impact", "changes", "seed", "bridge",
-                                        "add", "answer", "review", "new"])
+                                        "add", "amend", "answer", "review", "dispose", "new"])
     ap.add_argument("subject")
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--view", default="mathematics", choices=VIEWS)
@@ -1414,11 +1518,15 @@ def main():
     ap.add_argument("--commission"); ap.add_argument("--participant", default="lead")
     ap.add_argument("--kind", choices=sorted(BLOCK_KINDS)); ap.add_argument("--id")
     ap.add_argument("--from", dest="origin", action="append"); ap.add_argument("--grounds", action="append")
-    ap.add_argument("--partial", action="append"); ap.add_argument("--by", action="append")
+    ap.add_argument("--partial", action="append"); ap.add_argument("--by", action="append")   # each may be a,b,c
+    ap.add_argument("--after"); ap.add_argument("--text-file", dest="text_file")
+    ap.add_argument("--as", dest="to", choices=["incorporated", "partly", "referenced", "outside"])
+    ap.add_argument("--sections", action="append")
     ap.add_argument("--residue"); ap.add_argument("--note"); ap.add_argument("--verdict")
     ap.add_argument("--title"); ap.add_argument("--module", action="append")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_intermixed_args()        # options may come before the text of an item (Python 3.12 needs this)
+    a.origin, a.grounds, a.partial, a.by = flat(a.origin), flat(a.grounds), flat(a.partial), flat(a.by)
     if a.command == "new":
         return cmd_new(a.subject, a)
     if a.subject == "all":
@@ -1463,6 +1571,10 @@ def main():
         return cmd_bridge(S, a.rest[0], a)
     if a.command == "add":
         return cmd_add(S, a)
+    if a.command == "amend":
+        return cmd_amend(S, a)
+    if a.command == "dispose":
+        return cmd_dispose(S, a)
     if a.command == "answer":
         return cmd_answer(S, a)
     if a.command == "review":

@@ -34,16 +34,24 @@ An improvement goes where the mathematics already is. Edit `subjects/<id>/accoun
 ```
 memory.py add withdrawal --kind open --section infinite "Question text"       shows the nearest existing material first;
                                                                               refuses an item already recorded
+memory.py add withdrawal --kind argued --after BLOCK --text-file note.md      placed directly after an existing item;
+                                                                              the text from a file (`-` reads stdin)
+memory.py amend withdrawal BLOCK "Better wording" --from CARD --grounds DECL  improve an item where it is: wording, kind
+                 [--kind K] [--id NEW-ID] [--section S | --after BLOCK]       cards, grounds, name or place
 memory.py answer withdrawal BLOCK --by DECL --residue "What is still open"    a partial answer: the residue stays
 memory.py answer withdrawal BLOCK --by DECL                                   a full answer: it leaves the live lists
+memory.py dispose withdrawal CARD --as partly --sections criterion,infinite \
+                 --note "what stays with the card"                            what became of an inherited card
 memory.py review withdrawal criterion --by NAME --note "what was examined"    tied to the passage as it reads now
 memory.py build withdrawal                                                    check, then regenerate the views
 ```
 
+`--from`, `--grounds`, `--partial`, `--by` and `--sections` take one name or several separated by commas. `--section` with a `##` section places the item at the end of that section's own text, before its first `###`; name the subsection, or use `--after`, to place it further down.
+
 The account is Markdown with three additions:
 
 - `{{lean name other_name}}` on its own line shows those declarations' actual statements and makes that passage their **one home**. A declaration embedded twice, anywhere in the memory, fails the check.
-- A block starts `> [!kind] block-id` with kind `open`, `argued`, `limit`, `premise` or `note`. Inside it, `> from: card card` names inherited cards, `> grounds: decl` names the Lean witness (required for a limit), and `> partial: decl` names what has settled part of an open item.
+- A block starts `> [!kind] block-id` with kind `open`, `argued`, `limit`, `premise` or `note`. Inside it, `> from: card card` names inherited cards, `> grounds: decl` names the Lean it stands on (the witness of a limit, which is required and shown as *Shown by*; what an open or argued item *rests on*), and `> partial: decl` names what has settled part of an open item.
 - A name in backticks that is a declaration becomes a link to it.
 
 New Lean goes under `Corpus/<Subject>/`. A theorem that proves an inherited statement again says so in its docstring (`recovers: Full.Name @ pin`) and carries, beside it, `example : SameStatement (@new) (@Inherited.name) := ⟨rfl⟩`. Lean then checks that the two statements are the same type; the views list it as recovered only on that evidence.

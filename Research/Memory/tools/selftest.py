@@ -100,6 +100,31 @@ def main():
     run(tmp, "build", SUBJECT)
     check("a full answer removes the item from the live lists", "selftest-q" not in read(tmp, "views", "lists.md"), out)
 
+    # 4b. improve an item where it is; place one after another; record what became of a card
+    tf = os.path.join(tmp, "item.txt")
+    open(tf, "w").write("Selftest item: is `MinComplete` needed, or only used?\n")
+    first = next(l.split("] ")[1].strip() for l in read(tmp, "account.md").split("\n") if l.startswith("> [!open]"))
+    out = run(tmp, "add", SUBJECT, "--kind", "open", "--after", first, "--id", "selftest-a", "--text-file", tf)
+    acct = read(tmp, "account.md").split("\n")
+    i = acct.index("> [!open] " + first)
+    j = acct.index("> [!open] selftest-a")
+    check("an item given in a file is placed directly after the block named",
+          j > i and not any(l.startswith("> [!") for l in acct[i + 1:j]), out)
+    out = run(tmp, "amend", SUBJECT, "selftest-a", "--id", "selftest-b", "--kind", "argued", "--grounds", "survives_iff",
+              "--section", sec, "Selftest item, reworded.")
+    run(tmp, "build", SUBJECT)
+    shown = run(tmp, "show", SUBJECT, "--view", "investigation", "--section", sec)
+    check("an amended item keeps one place under its new name, kind and wording",
+          "selftest-b" in shown and "reworded" in shown and "Rests on" in shown
+          and "selftest-a" not in read(tmp, "account.md") and "0 errors" in run(tmp, "check", SUBJECT), out + shown[-600:])
+    card = next(iter(json.load(open(path(tmp, "seed.json")))["cards"]))
+    out = run(tmp, "dispose", SUBJECT, card, "--as", "partly", expect=1)
+    out2 = run(tmp, "dispose", SUBJECT, card, "--as", "partly", "--sections", sec, "--note", "Selftest residue stays with the card.")
+    legacy = json.load(open(path(tmp, "legacy.json")))["cards"][card]
+    check("a card's disposition is recorded, and a partial one must name its residue",
+          "residue" in out and legacy == {"disposition": "partly", "sections": [sec], "note": "Selftest residue stays with the card."}
+          and "0 errors" in run(tmp, "check", SUBJECT), out + out2)
+
     # 5. withdrawal reaches dependents and spares independent results
     out = run(tmp, "impact", SUBJECT, "minComplete_of_finite")
     dep, _, stands = out.partition("stated results stand without them")
