@@ -99,9 +99,72 @@ def subject_ids():
 
 # ---------------------------------------------------------------- the subject
 
+class Memory:
+    """Every subject together.  A declaration belongs to the subject whose modules define it; it has at most
+    one home in the whole memory; what a statement means, and what rests on it, are followed across subjects."""
+    _cache = None
+
+    def __init__(self):
+        self.subjects = {sid: Subject(sid, self) for sid in subject_ids()}
+        self.module_owner = {m: S.id for S in self.subjects.values() for m in S.modules}
+        table = {}
+        for S in self.subjects.values():                      # the owner's record is the authoritative one
+            for d in S.facts["decls"]:
+                if d.get("origin") == "subject" or d["name"] not in table:
+                    table[d["name"]] = d
+        self.table = table
+        self.meaning, self.grounding = digests(table)
+        self.used_by = {}
+        for d in table.values():
+            for r in d.get("refs", []):
+                self.used_by.setdefault(r, set()).add(d["name"])
+        for S in self.subjects.values():
+            S._link()
+        self.homes = {}                                       # decl -> (subject id, section id)
+        for S in self.subjects.values():
+            for n, sec in S.homes.items():
+                if n in self.homes:
+                    S.errors.append(f"{n} has two homes: {self.homes[n][0]} §{self.homes[n][1]} and {S.id} §{sec} "
+                                    f"(keep one {{{{lean …}}}} and show it elsewhere with {{{{use …}}}})")
+                self.homes.setdefault(n, (S.id, sec))
+        for S in self.subjects.values():
+            for n, secs in S.uses.items():
+                if n not in self.homes:
+                    S.errors.append(f"account §{sorted(secs)[0]}: {{{{use {n}}}}} shows a statement that has no home in "
+                                    f"any subject (state it once with {{{{lean …}}}} where it belongs)")
+
+    @classmethod
+    def get(cls):
+        if cls._cache is None:
+            cls._cache = cls()
+        return cls._cache
+
+    def owner(self, d):
+        """The subject a declaration record belongs to, or None (adopted, or outside every subject)."""
+        return self.subjects.get(self.module_owner.get(d.get("module")))
+
+    def home(self, name):
+        """(subject, section id) of a declaration's one home, or None."""
+        h = self.homes.get(name)
+        return (self.subjects[h[0]], h[1]) if h else None
+
+    def dependents(self, names):
+        seen, todo = set(), list(names)
+        while todo:
+            for u in self.used_by.get(todo.pop(), ()):
+                if u not in seen:
+                    seen.add(u); todo.append(u)
+        return seen
+
+
+def load(sid):
+    sdir(sid)
+    return Memory.get().subjects[sid]
+
+
 class Subject:
-    def __init__(self, sid):
-        self.id, self.dir = sid, sdir(sid)
+    def __init__(self, sid, memory):
+        self.id, self.dir, self.memory = sid, sdir(sid), memory
         self.meta = load_json(os.path.join(self.dir, "subject.json")) or sys.exit("subject.json missing")
         self.modules = self.meta["modules"]                      # {module: role}
         self.namespaces = self.meta.get("namespaces", [])
@@ -114,25 +177,38 @@ class Subject:
             self.text = f.read()
         self.reviews = load_json(os.path.join(self.dir, "reviews.json"), {"reviews": []})["reviews"]
         self.errors, self.warnings = [], []
+
+    def _link(self):
+        """Second phase, once every subject's facts are loaded."""
+        self.meaning, self.grounding = self.memory.meaning, self.memory.grounding
         self._index()
         self._parse()
-        self.meaning, self.grounding = digests(self.decls)
 
     # -- declarations
 
     def role(self, d):
-        if d.get("origin") == "outside":
-            return "adopted" if d["module"].split(".")[0] in ADOPTED_ROOTS else "outside"
-        return self.modules.get(d["module"], "corpus")
+        if d["module"] in self.modules:
+            return self.modules[d["module"]]
+        if d["module"].split(".")[0] in ADOPTED_ROOTS:
+            return "adopted"
+        return "shared" if self.memory.owner(d) else "outside" if d.get("origin") == "outside" else "corpus"
+
+    def owner(self, d):
+        """The other subject this declaration belongs to, or None when it is this subject's own or adopted."""
+        T = self.memory.owner(d)
+        return T if T is not None and T is not self else None
+
+    def home_of(self, name):
+        """(subject, section id) of the declaration's one home anywhere in the memory, or None."""
+        if name in self.homes:
+            return (self, self.homes[name])
+        return self.memory.home(name)
 
     def _index(self):
         self.short = {}
         for n in self.decls:
             self.short.setdefault(n.split(".")[-1], []).append(n)
-        self.used_by = {}
-        for d in self.facts["decls"]:
-            for r in d.get("refs", []):
-                self.used_by.setdefault(r, set()).add(d["name"])
+        self.used_by = self.memory.used_by                       # followed across subjects
         self.recovers, self.recovered_by = {}, {}                # corpus name -> (inherited, pin); inherited -> [corpus]
         for d in self.facts["decls"]:
             m = re.match(r"\s*recovers:\s*(\S+)\s*@\s*(\S+)", d.get("doc") or "")
@@ -150,26 +226,38 @@ class Subject:
                 return f"{ns}.{name}"
         c = self.short.get(name.split(".")[-1], [])
         c = [x for x in c if x.endswith("." + name)]
-        return c[0] if len(c) == 1 else None
+        if len(c) == 1:
+            return c[0]
+        if c:
+            return None
+        # a statement another subject maintains: its full name, or its name within that subject's namespaces
+        for T in self.memory.subjects.values():
+            if T is self:
+                continue
+            for full in [name] + [f"{ns}.{name}" for ns in T.namespaces]:
+                d = T.decls.get(full)
+                if d and d.get("origin") == "subject":
+                    self.decls[full] = dict(d, origin="outside")
+                    self.short.setdefault(full.split(".")[-1], []).append(full)
+                    return full
+        return None
 
     def display(self, s):
-        for p in self.strip:
+        """A name or statement as shown to a reader: this subject's prefixes dropped, then the other subjects'."""
+        for p in self.strip + [p for T in self.memory.subjects.values() if T is not self for p in T.strip]:
             s = s.replace(p, "")
         return s
 
-    def dependents(self, names):
-        seen, todo = set(), list(names)
-        while todo:
-            for u in self.used_by.get(todo.pop(), ()):
-                if u not in seen:
-                    seen.add(u); todo.append(u)
-        return seen
+    def record(self, name):
+        """The fullest record of a declaration: the one kept by the subject that owns it."""
+        return self.memory.table.get(name) or self.decls[name]
 
     # -- the account
 
     def _parse(self):
         """account.md -> sections, each a list of items: ('p', text) | ('lean', [names]) | ('block', {...})."""
         self.title, self.sections, self.homes, self.blocks = self.meta.get("title", self.id), [], {}, {}
+        self.uses = {}                                          # decl -> sections that show it without being its home
         cur = {"id": "top", "title": "", "level": 1, "items": []}
         self.sections.append(cur)
         lines, i, para, fence = self.text.split("\n"), 0, [], False
@@ -207,6 +295,17 @@ class Subject:
                         self.errors.append(f"account: {full} has two homes (§{self.homes[full]} and §{cur['id']})")
                     self.homes[full] = cur["id"]; names.append(full)
                 cur["items"].append(("lean", names)); i += 1; continue
+            m = re.match(r"\s*\{\{use\s+(.+?)\}\}\s*$", line)
+            if m:
+                flush()
+                names = []
+                for raw in m.group(1).split():
+                    full = self.resolve(raw)
+                    if not full:
+                        self.errors.append(f"account §{cur['id']}: {{{{use {raw}}}}} names no declaration of any subject")
+                        continue
+                    self.uses.setdefault(full, set()).add(cur["id"]); names.append(full)
+                cur["items"].append(("use", names)); i += 1; continue
             m = re.match(r">\s*\[!(\w+)\]\s*([\w-]*)\s*$", line)
             if m and m.group(1) in BLOCK_KINDS:
                 flush()
@@ -271,12 +370,12 @@ class Subject:
         for kind, v in s["items"]:
             if kind == "p":
                 parts.append(" ".join(v.split()))
-            elif kind == "lean":
-                parts += [n + ":" + self.meaning[n] for n in v]
+            elif kind in ("lean", "use"):
+                parts += [n + ":" + self.meaning.get(n, "absent") for n in v]
             else:
                 parts.append(json.dumps([v["kind"], v["id"], " ".join(v["text"].split()), v["from"],
-                                         [g + ":" + self.meaning[g] for g in v["grounds"] + v["partial"]]]))
-        parts += sorted(n + ":" + self.meaning[n] for n, secs in self.mentions.items() if s["id"] in secs)
+                                         [g + ":" + self.meaning.get(g, "absent") for g in v["grounds"] + v["partial"]]]))
+        parts += sorted(n + ":" + self.meaning.get(n, "absent") for n, secs in self.mentions.items() if s["id"] in secs)
         return _h(parts)[:16]
 
     def review_state(self, sid=None):
@@ -388,6 +487,9 @@ def status_line(S, d):
         return "**MISSING from this build**"
     if role == "adopted":
         return f"adopted · Cascade {S.facts.get('release') or ''} · `{d['module']}`".replace("  ", " ")
+    if role == "shared":
+        T = S.owner(d)
+        return f"maintained in the subject *{T.title}* (`{T.id}`) · `{where}`"
     label = {"corpus": "research corpus", "example": "research corpus · worked example", "recovers": "research corpus · recovery",
              "inherited": "inherited, unchanged from its pin", "bridge": "bridge"}.get(role, role)
     return f"{label} · elaborated on `{S.facts.get('build')}` · {axs} · `{where}`"
@@ -395,12 +497,29 @@ def status_line(S, d):
 
 def statement_text(S, d):
     """What a reader is shown for a declaration: a definition in full, a theorem by its statement."""
+    d = S.memory.table.get(d["name"], d) if S.owner(d) else d      # another subject's statement: its own record
     if d.get("source"):
         return d["source"]
     return (d.get("kind", "") + " " + S.display(d.get("signature", d["name"]))).strip()
 
 
-def lean_block_md(S, names, evidence=False):
+def short_pin(pin, n=16):
+    return pin[:n] if re.match(r"(exp|archive):", pin) else pin
+
+
+def home_link(S, name, view="mathematics"):
+    """Markdown link to a declaration's one home, from one of this subject's views."""
+    h = S.home_of(name)
+    if not h:
+        return None
+    T, sec = h
+    title = (T.section(sec) or {}).get("title") or sec
+    if T is S:
+        return f"[§{sec}](#{sec}) {title}"
+    return f"[*{T.title}* §{sec}](../../{T.id}/views/{view}.md#{sec}) {title}"
+
+
+def lean_block_md(S, names, evidence=False, use=False, view="mathematics"):
     out = []
     for n in names:
         d = S.decls[n]
@@ -408,7 +527,9 @@ def lean_block_md(S, names, evidence=False):
         line = f"<sub>`{n}` · {status_line(S, d)}"
         rec = S.recovers.get(n)
         if rec:
-            line += f" · recovers `{rec[0]}` @ `{rec[1][:16]}`"
+            line += f" · recovers `{rec[0]}` @ `{short_pin(rec[1])}`"
+        if use:
+            line += " · used here; its home is " + (home_link(S, n, view) or "nowhere yet")
         out.append(line + "</sub>")
         if evidence:
             uses = [r for r in d.get("refs", []) if r in S.decls]
@@ -444,8 +565,9 @@ def section_md(S, s, view):
     for kind, v in s["items"]:
         if kind == "p":
             out.append(v)
-        elif kind == "lean":
-            out.append(lean_block_md(S, v, evidence=(view == "evidence")))
+        elif kind in ("lean", "use"):
+            out.append(lean_block_md(S, v, evidence=(view == "evidence"), use=(kind == "use"),
+                                     view=view if view in ("mathematics", "investigation", "evidence") else "mathematics"))
         elif kind == "block":
             if view == "mathematics" and v["kind"] in ("open", "argued"):
                 continue
@@ -500,7 +622,7 @@ def recovery_md(S):
     for name, (inh, pin) in sorted(S.recovers.items(), key=lambda x: x[1]):
         d = S.decls[name]
         uses = [S.display(r) for r in d.get("refs", []) if r in S.decls and S.role(S.decls[r]) in ("corpus", "example")]
-        out.append(f"| `{inh}` | `{pin[:20]}` | `{S.display(name)}` | {', '.join('`%s`' % u for u in uses)} |")
+        out.append(f"| `{inh}` | `{short_pin(pin, 20)}` | `{S.display(name)}` | {', '.join('`%s`' % u for u in uses)} |")
     br = S.meta.get("bridges", [])
     if br:
         out += ["", "## Bridge checks", "",
@@ -740,6 +862,7 @@ def explorer_html(S):
 
     def lean_lines(d):
         """A statement as one block per source line, so the page can hang wrapped lines under their indentation."""
+        d = S.record(d["name"])
         short, out = S.display(d["name"]), []
         src = d.get("source")                     # a definition is shown in full, as written
         for k, ln in enumerate((src or S.display(d.get("signature") or d["name"])).split("\n")):
@@ -761,8 +884,44 @@ def explorer_html(S):
         line = status_line(S, d)
         rec = S.recovers.get(n)
         if rec:
-            line += f" · recovers `{rec[0]}` @ `{rec[1][:16]}`"
+            line += f" · recovers `{rec[0]}` @ `{short_pin(rec[1])}`"
         return md_inline(S, line, link=False)
+
+    def xlink(T, sec, label):
+        return (f'<a class="xsub" href="../../{esc(T.id)}/views/index.html#{esc(sec)}" data-subject="{esc(T.id)}" '
+                f'data-hash="{esc(sec)}">{label}</a>')
+
+    def home_html(n):
+        h = S.home_of(n)
+        if not h:
+            return "its home is nowhere yet"
+        T, sec = h
+        title = md_inline(T, (T.section(sec) or {}).get("title") or sec, link=False)
+        return (f'its home is <a href="#{esc(sec)}" data-stmt="{esc(n)}">§ {title}</a>' if T is S
+                else "its home is " + xlink(T, sec, f"{esc(T.title)} § {title}"))
+
+    M, others = S.memory, [T for T in S.memory.subjects.values() if T is not S]
+
+    def abroad(n):
+        """Passages of other subjects that rest on this declaration."""
+        hit, rows = {n} | M.dependents([n]), []
+        for T in others:
+            x = impact_in(T, hit)
+            for sec, v in x["sections"].items():
+                rows.append({"subject": T.id, "title": T.title, "hash": sec,
+                             "sec": (T.section(sec) or {}).get("title") or "Opening",
+                             "what": passage_line(T, sec, v).split(": ", 1)[1]})
+            for b in x["blocks"]:
+                rows.append({"subject": T.id, "title": T.title, "hash": "b-" + b["id"],
+                             "sec": (T.section(b["section"]) or {}).get("title") or "Opening",
+                             "what": f"{BLOCK_KINDS[b['kind']].lower()} {b['id']} cites it"})
+        return rows
+
+    def home_in(n):
+        h = M.home(n)
+        if not h or h[0] is S:
+            return None
+        return {"subject": h[0].id, "title": h[0].title, "hash": h[1], "sec": (h[0].section(h[1]) or {}).get("title") or h[1]}
 
     def doc_html(d):
         doc = re.sub(r"^\s*recovers:[^\n]*\n?", "", d.get("doc") or "").strip()
@@ -773,14 +932,15 @@ def explorer_html(S):
         for kind, v in s["items"]:
             if kind == "p":
                 parts.append(md_html(S, v))
-            elif kind == "lean":
+            elif kind in ("lean", "use"):
                 for n in v:
                     d = S.decls[n]
                     role = S.role(d)
+                    used = f'<span class="usedhere">shown here; {home_html(n)}</span>' if kind == "use" else ""
                     parts.append(
-                        f'<div class="stmt" data-decl="{esc(n)}" tabindex="0" role="button">'
+                        f'<div class="stmt{" use" if kind == "use" else ""}" data-decl="{esc(n)}" tabindex="0" role="button">'
                         f'<pre><code>{lean_lines(d)}</code></pre>'
-                        f'<div class="status"><span class="pill {esc(role)}">{esc(role)}</span>'
+                        f'<div class="status"><span class="pill {esc(role)}">{esc(role)}</span>{used}'
                         f'<span class="ev">{evidence(n, d)}</span></div></div>')
             else:
                 b = v
@@ -806,12 +966,17 @@ def explorer_html(S):
         "decls": {n: {"sig": d.get("source") or S.display(d.get("signature") or n), "kind": d.get("kind"), "role": S.role(d), "module": d.get("module"),
                       "line": d.get("line"), "doc": d.get("doc"), "docHtml": doc_html(d), "status": evidence(n, d),
                       "axioms": d.get("axioms", []),
-                      "refs": [r for r in d.get("refs", []) if r in S.decls], "usedBy": sorted(S.used_by.get(n, ())),
-                      "home": S.homes.get(n), "mentions": sorted(S.mentions.get(n, ())),
-                      "recovers": S.recovers.get(n), "short": S.display(n)} for n, d in S.decls.items()},
+                      "refs": [r for r in d.get("refs", []) if r in S.decls],
+                      "usedBy": sorted(u for u in S.used_by.get(n, ()) if u in S.decls),
+                      "home": S.homes.get(n), "homeIn": home_in(n), "shown": sorted(S.uses.get(n, ())),
+                      "abroad": abroad(n), "mentions": sorted(S.mentions.get(n, ())),
+                      "recovers": S.recovers.get(n), "short": S.display(n)}
+                  for n, d in ((n, S.record(n)) for n in S.decls)},
         "sections": [{"id": s["id"], "title": s["title"], "level": s["level"]} for s in S.sections if s["title"]],
         "blocks": [{"id": b["id"], "kind": b["kind"], "section": b["section"], "grounds": b["grounds"] + b["partial"]} for b in S.blocks.values()],
         "blockKinds": BLOCK_KINDS,
+        "subject": S.id,
+        "others": [{"id": T.id, "title": T.title} for T in others],
     }
     nav = "".join(f'<a href="#{esc(s["id"])}" class="l{s["level"]}">{md_inline(S, s["title"], link=False)}</a>'
                   for s in S.sections if s["title"] and s["level"] <= 3)
@@ -827,7 +992,9 @@ def explorer_html(S):
            "DATA": json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"),
            "COUNTS": f"{n_sub} corpus declarations · {len(S.recovers)} inherited statements recovered · {n_open} open items · "
                      f"{len(S.legacy.get('cards', {}))} inherited cards accounted for",
-           "SUBJECT": esc(S.id)}
+           "SUBJECT": esc(S.id),
+           "OTHERS": "".join(f' · <a class="xsub" href="../../{esc(T.id)}/views/index.html" data-subject="{esc(T.id)}" data-hash="">'
+                             f'{esc(T.title)}</a>' for T in others)}
     # one pass, so text that happens to contain a placeholder is not filled in a second time
     return re.sub(r"\{\{([A-Z]+)\}\}", lambda m: rep.get(m.group(1), m.group(0)), tpl)
 
@@ -891,8 +1058,9 @@ def cmd_find(S, words):
     n = 0
     for name, d in S.decls.items():
         if hit(name + " " + d.get("signature", "") + " " + (d.get("doc") or "")):
-            home = S.homes.get(name)
-            where = f"home §{home}" if home else ("mentioned §" + ", §".join(sorted(S.mentions[name])) if name in S.mentions else "no home")
+            h = S.home_of(name)
+            where = (f"home §{h[1]}" if h[0] is S else f"home {h[0].id} §{h[1]}") if h else \
+                ("mentioned §" + ", §".join(sorted(S.mentions[name])) if name in S.mentions else "no home")
             print(f"declaration  {name}  [{S.role(d)}; {where}]\n             {S.display(d.get('signature', '')).splitlines()[0][:150]}"); n += 1
     for s in S.sections:
         for kind, v in s["items"]:
@@ -910,42 +1078,78 @@ def cmd_find(S, words):
     print(f"{n} hits")
 
 
+def impact_in(T, hit):
+    """What of subject T reads differently when the declarations in `hit` change."""
+    secs = {}
+    slot = lambda sec: secs.setdefault(sec, {"home": [], "mention": [], "use": []})
+    for n in hit:
+        if n in T.homes:
+            slot(T.homes[n])["home"].append(n)
+        for sec in T.mentions.get(n, ()):
+            slot(sec)["mention"].append(n)
+        for sec in T.uses.get(n, ()):
+            slot(sec)["use"].append(n)
+    order = [x["id"] for x in T.sections]
+    secs = {k: secs[k] for k in sorted(secs, key=order.index)}
+    blocks = [b for b in T.blocks.values() if hit & set(b["grounds"] + b["partial"])]
+    recovered = sorted(T.recovers[n][0] for n in hit if n in T.recovers)
+    return {"sections": secs, "blocks": blocks, "recovered": recovered}
+
+
 def impact(S, names):
     full = []
     for n in names:
         r = S.resolve(n) or sys.exit(f"'{n}' names no declaration of this subject")
         full.append(r)
-    dep = S.dependents(full)
+    dep = S.memory.dependents(full)
     hit = set(full) | dep
-    secs = {}
-    for n in hit:
-        if n in S.homes:
-            secs.setdefault(S.homes[n], {"home": [], "mention": []})["home"].append(n)
-        for s in S.mentions.get(n, ()):
-            secs.setdefault(s, {"home": [], "mention": []})["mention"].append(n)
-    blocks = [b for b in S.blocks.values() if hit & set(b["grounds"] + b["partial"])]
-    recovered = sorted(S.recovers[n][0] for n in hit if n in S.recovers)
+    r = impact_in(S, hit)
     stands = sorted(n for n in S.homes if n not in hit and S.role(S.decls[n]) in ("corpus", "example"))
-    return {"withdrawn": full, "dependents": sorted(dep), "sections": secs, "blocks": blocks, "recovered": recovered, "stands": stands}
+    elsewhere = {}
+    for T in S.memory.subjects.values():
+        if T is not S:
+            x = impact_in(T, hit)
+            if x["sections"] or x["blocks"] or x["recovered"]:
+                elsewhere[T.id] = x
+    return dict(r, withdrawn=full, dependents=sorted(dep), stands=stands, elsewhere=elsewhere)
+
+
+def passage_line(T, sec, v):
+    what = []
+    for key, verb in (("home", "states"), ("use", "shows"), ("mention", "mentions")):
+        if v[key]:
+            what.append(verb + " " + ", ".join(T.display(n) for n in sorted(set(v[key]))))
+    return f"§{sec} {(T.section(sec) or {}).get('title', '')}: " + "; ".join(what)
 
 
 def cmd_impact(S, names):
     r = impact(S, names)
+    M = S.memory
     print("If these change or are withdrawn: " + ", ".join(S.display(n) for n in r["withdrawn"]))
     print(f"\n{len(r['dependents'])} declarations rest on them:")
     for n in r["dependents"]:
-        print(f"  {S.display(n)}  [{S.role(S.decls[n])}" + (f"; home §{S.homes[n]}" if n in S.homes else "") + "]")
+        d = S.record(n) if n in S.decls else M.table[n]
+        T = M.owner(d)
+        where = f"; home §{S.homes[n]}" if n in S.homes else ""
+        print(f"  {S.display(n)}  [" + (S.role(d) if T is None or T is S else f"subject {T.id}") + where + "]")
     print("\nPassages to reread:")
-    for s, v in r["sections"].items():
-        t = (S.section(s) or {}).get("title", "")
-        print(f"  §{s} {t}: states {', '.join(S.display(n) for n in sorted(set(v['home']))) or '-'}"
-              + (f"; mentions {', '.join(S.display(n) for n in sorted(set(v['mention'])))}" if v["mention"] else ""))
+    for sec, v in r["sections"].items():
+        print("  " + passage_line(S, sec, v))
     if r["blocks"]:
         print("\nLimits and open items that cite them:")
         for b in r["blocks"]:
-            print(f"  [{b['kind']}] {b['id']} (§{b['section']})")
+            print(f"  [{b['kind']} {b['id']}] (§{b['section']})")
     if r["recovered"]:
         print("\nInherited statements whose recovery rests on them:\n  " + "\n  ".join(r["recovered"]))
+    for tid, x in r["elsewhere"].items():
+        T = M.subjects[tid]
+        print(f"\nIn the subject {T.title} (`{tid}`):")
+        for sec, v in x["sections"].items():
+            print("  " + passage_line(T, sec, v))
+        for b in x["blocks"]:
+            print(f"  [{b['kind']} {b['id']}] (§{b['section']}) cites them")
+        for n in x["recovered"]:
+            print(f"  recovery of {n} rests on them")
     print(f"\n{len(r['stands'])} stated results stand without them:\n  " + ", ".join(S.display(n) for n in r["stands"]))
 
 
@@ -1064,12 +1268,13 @@ def compile_modules(lean, lean_path, modules, root=ROOT, build=None):
     return build, env, order
 
 
-def cmd_facts(sid, args):
+def make_facts(sid, args, build=None):
+    """Elaborate the subject's modules and read the facts off the elaborated environment."""
     d = sdir(sid)
     meta = load_json(os.path.join(d, "subject.json"))
     lean, lean_path = lean_setup(args)
     modules = list(meta["modules"])
-    build, env, order = compile_modules(lean, lean_path, modules)
+    build, env, order = compile_modules(lean, lean_path, modules, build=build)
     # names the account embeds that are not the subject's own (adopted statements shown beside the corpus)
     apath = os.path.join(d, "account.md")
     text = open(apath, encoding="utf-8").read() if os.path.exists(apath) else ""
@@ -1091,7 +1296,7 @@ def cmd_facts(sid, args):
     tpl = (tpl.replace("/-IMPORTS-/", "\n".join("import " + m for m in modules + sorted(also - set(modules))))
               .replace("/-MODULES-/", ", ".join("`" + m for m in modules))
               .replace("/-EXTRA-/", ", ".join("`" + x for x in extra)))
-    fpath = os.path.join(HERE, "build", f"Facts_{sid}.lean")
+    fpath = os.path.join(build, "..", f"Facts_{sid}.lean")
     with open(fpath, "w", encoding="utf-8") as f:
         f.write(tpl)
     p = subprocess.run([lean, f"--root={ROOT}", fpath], capture_output=True, text=True, env=env, cwd=ROOT)
@@ -1121,12 +1326,79 @@ def cmd_facts(sid, args):
              "sources": {module_path(mo): sha256_file(os.path.join(ROOT, module_path(mo))) for mo in order},
              "decls": decls}
     facts["digest"] = _h([json.dumps(decls, ensure_ascii=False, sort_keys=True)])[:16]
-    with open(os.path.join(d, "facts.json"), "w", encoding="utf-8") as f:
+    return facts
+
+
+def cmd_facts(sid, args):
+    facts = make_facts(sid, args)
+    decls = facts["decls"]
+    with open(os.path.join(sdir(sid), "facts.json"), "w", encoding="utf-8") as f:
         json.dump(facts, f, ensure_ascii=False, indent=0, sort_keys=True)
         f.write("\n")
     print(f"facts.json: {sum(1 for x in decls if x.get('origin') == 'subject')} subject declarations, "
           f"{sum(1 for x in decls if x.get('origin') == 'outside')} referred to outside it, build {facts['build']}, "
           f"digest {facts['digest']} (the same sources on the same release give the same digest anywhere)")
+
+
+def affected_subjects(base):
+    """Subjects whose facts could differ from Git revision `base`: one of the Lean files its facts were generated
+    from changed (its own modules or any it imports, another subject's included), or its facts or module list did,
+    or the extractor or the adopted release did."""
+    p = subprocess.run(["git", "-C", ROOT, "diff", "--name-only", base, "--"], capture_output=True, text=True)
+    if p.returncode:
+        sys.exit(f"cannot compare with '{base}': {p.stderr.strip()}")
+    changed = set(p.stdout.split("\n"))
+    rel = os.path.relpath(HERE, ROOT)
+    every = bool(changed & {f"{rel}/tools/Facts.lean.in", "VERSIONS.json"})
+    out = []
+    for sid in subject_ids():
+        d = sdir(sid)
+        facts = load_json(os.path.join(d, "facts.json"), {})
+        meta = load_json(os.path.join(d, "subject.json"), {"modules": {}})
+        mine = set(facts.get("sources", {})) | {module_path(m) for m in meta["modules"]}
+        mine |= {os.path.relpath(os.path.join(d, f), ROOT) for f in ("facts.json", "subject.json")}
+        if every or changed & mine:
+            out.append(sid)
+    return out
+
+
+def cmd_verify(ids, args):
+    """The whole verification: elaborate each subject's Lean afresh, regenerate its facts and compare them with the
+    committed facts.json, then run the ordinary check.  Fails when a module does not elaborate, when the committed
+    facts are not what the sources give, or when the check fails.  --changed REF limits the Lean work to subjects
+    whose sources differ from that revision; --plan only says which those are."""
+    if args.changed:
+        aff = affected_subjects(args.changed)
+        ids = [i for i in ids if i in aff]
+    if args.plan:
+        print(f"subjects={' '.join(ids)}\nneeds_lean={'true' if ids else 'false'}")
+        return 0
+    bad = []
+    if not ids:
+        print(f"no subject's Lean differs from {args.changed}: nothing to elaborate")
+    tmp = tempfile.mkdtemp(prefix="memory-verify-")
+    try:
+        for sid in ids:
+            old = load_json(os.path.join(sdir(sid), "facts.json"), {})
+            try:
+                new = make_facts(sid, args, build=os.path.join(tmp, "olean"))
+            except SystemExit as e:
+                print(f"FAILED {sid}: {e}"); bad.append(sid); continue
+            if new["digest"] == old.get("digest") and new["sources"] == old.get("sources"):
+                print(f"ok {sid}: elaborated afresh; the committed facts are what the sources give (digest {new['digest']})")
+                continue
+            a, b = {x["name"]: x for x in old.get("decls", [])}, {x["name"]: x for x in new["decls"]}
+            diff = sorted(n for n in set(a) | set(b) if a.get(n) != b.get(n))
+            print(f"FAILED {sid}: the committed facts.json is stale (committed digest {old.get('digest')}, the sources give "
+                  f"{new['digest']}; {len(diff)} declarations differ" + (": " + ", ".join(diff[:8]) if diff else "")
+                  + f"). Run `memory.py facts {sid}`, then `build`, and commit.")
+            bad.append(sid)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    Memory._cache = None
+    ok = all([cmd_check(S, quiet=True) for S in Memory.get().subjects.values()])
+    print("check all: " + ("ok" if ok else "FAILED"))
+    return 1 if bad or not ok else 0
 
 
 def cmd_bridge(S, name, args):
@@ -1198,9 +1470,9 @@ def cmd_seed(sid, args):
             for L in src.get(key) or []:
                 pin = L.get("source") or (("exp:" + L["build"]) if re.fullmatch(r"[0-9a-f]{40}", str(L.get("build") or "")) else None)
                 lean.append({"decl": L["decl"], "source": pin, "path": L.get("path")})
-        rel = [x["from"] for x in r.get("inbound") or []]
+        rel = [x["from"] for x in r.get("inbound") or [] if re.fullmatch(r"[a-z0-9]{8}", str(x.get("from")))]
         for x in (r.get("frontmatter") or {}).get("relations") or []:
-            rel += [v for k, v in x.items() if k != "note" and isinstance(v, str)]
+            rel += [v for k, v in x.items() if isinstance(v, str) and re.fullmatch(r"[a-z0-9]{8}", v)]
         done[cid] = {"title": r["title"], "kind": r["kind"], "grade": r.get("grade") or r.get("state"),
                      "revision": r.get("revision"), "version": r.get("version"),
                      "origin": src.get("origin_commissions") or [], "lean": lean, "related": sorted(set(rel))}
@@ -1259,7 +1531,7 @@ def nearest(subjects, text, limit=4):
                 have = {w for w in norm(t).split() if len(w) > 3}
                 score = len(words & have) / ((len(words) * len(have)) ** 0.5 or 1)
                 if score > 0.2:
-                    label = f"[{v['kind']} {v['id']}]" if kind == "block" else "statement" if kind == "lean" else "passage"
+                    label = f"[{v['kind']} {v['id']}]" if kind == "block" else "statement" if kind in ("lean", "use") else "passage"
                     rows.append((score, f"{S.id} §{sec['id']} {label}: {' '.join(t.split())[:200]}"))
     return [r for _, r in sorted(rows, reverse=True)[:limit]]
 
@@ -1355,7 +1627,7 @@ def cmd_add(S, args):
     """Leave an open question, an unformalized argument, a limit, a premise or a note at the passage it concerns."""
     text = item_text(args) or sys.exit("add: give the text of the item (as arguments, --text-file PATH, or --text-file - for stdin)")
     kind = args.kind or "open"
-    everyone = [S] + [Subject(x) for x in subject_ids() if x != S.id]
+    everyone = [S] + [T for T in S.memory.subjects.values() if T is not S]
     for T in everyone:                                    # an item already recorded is returned, not repeated
         for b in T.blocks.values():
             if norm(b["text"]) == norm(text):
@@ -1491,10 +1763,13 @@ def cmd_decl(S, raw):
     print(re.sub(r"</?sub>|`", "", f"{n} · {status_line(S, d)}"))
     if d.get("doc"):
         print("\n" + d["doc"].strip())
-    print("\nhome: " + (f"§{S.homes[n]}" if n in S.homes else "none") + ("; mentioned in §" + ", §".join(sorted(S.mentions[n])) if n in S.mentions else ""))
+    h = S.home_of(n)
+    print("\nhome: " + ("none" if not h else f"§{h[1]}" if h[0] is S else f"{h[0].id} §{h[1]}")
+          + ("; shown in §" + ", §".join(sorted(S.uses[n])) if n in S.uses else "")
+          + ("; mentioned in §" + ", §".join(sorted(S.mentions[n])) if n in S.mentions else ""))
     if n in S.recovers:
         print(f"recovers: {S.recovers[n][0]} @ {S.recovers[n][1]}")
-    uses = [r for r in d.get("refs", []) if r in S.decls]
+    uses = [r for r in S.record(n).get("refs", []) if r in S.decls or r in S.memory.homes]
     print("rests on: " + (", ".join(S.display(u) for u in uses) or "nothing of this subject"))
     print("used by: " + (", ".join(S.display(u) for u in sorted(S.used_by.get(n, ()))) or "nothing"))
     cited = [b for b in S.blocks.values() if n in b["grounds"] + b["partial"]]
@@ -1502,32 +1777,68 @@ def cmd_decl(S, raw):
         print("cited by: " + ", ".join(f"[{b['kind']} {b['id']}] §{b['section']}" for b in cited))
 
 
-def cross_check(subjects):
-    """One principal home per declaration across the whole memory."""
-    errs, seen = [], {}
+def cards_index(subjects):
+    """Every inherited card a maintained subject has taken up -> where, as what, and what stays with the card."""
+    rows = {}
     for S in subjects:
-        for n, sec in S.homes.items():
-            if n in seen:
-                errs.append(f"{n} has two homes: {seen[n]} and {S.id} §{sec}")
-            seen[n] = f"{S.id} §{sec}"
-    return errs
+        for c, v in S.legacy.get("cards", {}).items():
+            r = rows.setdefault(c, {"id": c, "title": "", "treated": []})
+            r["title"] = r["title"] or S.seed.get("cards", {}).get(c, {}).get("title", "")
+            r["treated"].append({"subject": S.id, "disposition": v.get("disposition"), "note": v.get("note", ""),
+                                 "sections": [{"id": x, "title": re.sub(r"[`*]", "", (S.section(x) or {}).get("title") or x)}
+                                              for x in v.get("sections", [])]})
+    return [rows[k] for k in sorted(rows)]
+
+
+def cards_md(subjects):
+    out = ["<!-- generated by CascadeMemory/memory.py build all -->", "# Inherited cards and their maintained treatments", "",
+           "A card listed here has been taken up by a maintained subject. *incorporated*: the subject now states what "
+           "the card said. *partly*: the subject states part and the note names what stays with the card. *referenced*: "
+           "the subject points to the card and the card remains the account. *outside*: read and found not to belong. "
+           "A card not listed has not been taken up; it remains the record. `memory.py find all CARD` gives the same "
+           "answer at a terminal.", "",
+           "| Card | Title | Subject | Became | Passages | What stays with the card |", "| --- | --- | --- | --- | --- | --- |"]
+    by = {S.id: S for S in subjects}
+    for r in cards_index(subjects):
+        for t in r["treated"]:
+            secs = " ".join(f"[§{x['id']}]({t['subject']}/views/mathematics.md#{x['id']})" for x in t["sections"]) or "–"
+            note = " ".join(t["note"].split()).replace("|", "\\|")
+            out.append(f"| `{r['id']}` | {r['title'][:90].replace('|', '/')} | {by[t['subject']].title} | {t['disposition']} | {secs} | {note} |")
+    return "\n".join(out) + "\n"
+
+
+def shell_html(subjects):
+    data = {"subjects": [{"id": S.id, "title": S.title, "src": f"{S.id}/views/index.html"} for S in subjects],
+            "cards": cards_index(subjects)}
+    with open(os.path.join(HERE, "tools", "shell.html"), encoding="utf-8") as f:
+        return f.read().replace("{{DATA}}", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c"))
 
 
 def index_md(subjects):
     out = ["<!-- generated by CascadeMemory/memory.py build all -->", "# Maintained subjects", "",
-           "| Subject | Statements with a home | Open items | Inherited cards | Read |", "| --- | --- | --- | --- | --- |"]
+           "Open [index.html](index.html) in a browser for every subject on one page. "
+           "[cards.md](cards.md) says where each inherited card is now treated.", "",
+           "| Subject | Statements with a home | Shown from another subject | Open items | Inherited cards | Read |",
+           "| --- | --- | --- | --- | --- | --- |"]
     for S in subjects:
         n_open = sum(1 for b in S.blocks.values() if b["kind"] in ("open", "argued"))
-        out.append(f"| {S.title} (`{S.id}`) | {len(S.homes)} | {n_open} | {len(S.legacy.get('cards', {}))} | "
+        out.append(f"| {S.title} (`{S.id}`) | {len(S.homes)} | {len(S.uses)} | {n_open} | {len(S.legacy.get('cards', {}))} | "
                    f"[mathematics]({S.id}/views/mathematics.md) · [investigation]({S.id}/views/investigation.md) · "
-                   f"[evidence]({S.id}/views/evidence.md) · [lists]({S.id}/views/lists.md) |")
+                   f"[evidence]({S.id}/views/evidence.md) · [lists]({S.id}/views/lists.md) · [explorer]({S.id}/views/index.html) |")
     return "\n".join(out) + "\n"
+
+
+def write_shared(subjects):
+    d = os.path.join(HERE, "subjects")
+    for name, text in (("README.md", index_md(subjects)), ("cards.md", cards_md(subjects)), ("index.html", shell_html(subjects))):
+        with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+            f.write(text)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["facts", "build", "check", "show", "find", "impact", "changes", "seed", "bridge",
-                                        "add", "amend", "answer", "review", "dispose", "new"])
+    ap.add_argument("command", choices=["facts", "build", "check", "verify", "show", "find", "impact", "changes", "seed",
+                                        "bridge", "add", "amend", "answer", "review", "dispose", "new"])
     ap.add_argument("subject")
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--view", default="mathematics", choices=VIEWS)
@@ -1546,36 +1857,35 @@ def main():
     ap.add_argument("--residue"); ap.add_argument("--note"); ap.add_argument("--verdict")
     ap.add_argument("--title"); ap.add_argument("--module", action="append")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--changed", metavar="REF"); ap.add_argument("--plan", action="store_true")
     a = ap.parse_intermixed_args()        # options may come before the text of an item (Python 3.12 needs this)
     a.origin, a.grounds, a.partial, a.by = flat(a.origin), flat(a.grounds), flat(a.partial), flat(a.by)
     if a.command == "new":
         return cmd_new(a.subject, a)
+    if a.command == "verify":
+        sys.exit(cmd_verify(subject_ids() if a.subject == "all" else [a.subject], a))
     if a.subject == "all":
         ids = subject_ids()
         if a.command == "facts":
             for sid in ids:
                 cmd_facts(sid, a)
             return
-        subjects = [Subject(x) for x in ids]
+        subjects = [load(x) for x in ids]
         if a.command == "find":
             for S in subjects:
                 print(f"== {S.id}"); cmd_find(S, a.rest)
             return
         if a.command in ("check", "build"):
-            cross = cross_check(subjects)
-            for e in cross:
-                print("ERROR:", e)
-            ok = all([(cmd_build(S) if a.command == "build" else cmd_check(S)) for S in subjects]) and not cross
+            ok = all([(cmd_build(S) if a.command == "build" else cmd_check(S)) for S in subjects])
             if ok and a.command == "build":
-                with open(os.path.join(HERE, "subjects", "README.md"), "w", encoding="utf-8") as f:
-                    f.write(index_md(subjects))
+                write_shared(subjects)
             sys.exit(0 if ok else 1)
         sys.exit(f"`{a.command} all` is not a thing: name a subject ({', '.join(ids)})")
     if a.command == "facts":
         return cmd_facts(a.subject, a)
     if a.command == "seed":
         return cmd_seed(a.subject, a)
-    S = Subject(a.subject)
+    S = load(a.subject)
     if a.command == "check":
         sys.exit(0 if cmd_check(S) else 1)
     if a.command == "build":

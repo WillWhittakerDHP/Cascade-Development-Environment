@@ -49,15 +49,63 @@ def read(tmp, *parts):
         return f.read()
 
 
+def cross_subject():
+    """One statement, one home in the whole memory; another subject shows it with {{use …}} and is reached from it."""
+    ids = sorted(x for x in os.listdir(os.path.join(MEM, "subjects")) if os.path.isdir(os.path.join(MEM, "subjects", x)))
+    found = None
+    for user in ids:                                  # a subject that shows a statement whose home is in another
+        text = open(os.path.join(MEM, "subjects", user, "account.md"), encoding="utf-8").read()
+        for line in text.split("\n"):
+            if line.strip().startswith("{{use "):
+                found = (user, line.strip()[len("{{use "):-2].split()[-1]); break
+        if found:
+            break
+    if not found:
+        print("skip  no subject shows a statement of another: cross-subject behaviours not exercised")
+        return
+    user, name = found
+    owner = next(o for o in ids if o != user and any(
+        l.strip().startswith("{{lean ") and name in l.strip()[7:-2].split()
+        for l in open(os.path.join(MEM, "subjects", o, "account.md"), encoding="utf-8").read().split("\n")))
+    acct = lambda tmp, s: os.path.join(tmp, "CascadeMemory", "subjects", s, "account.md")
+
+    out = run(fresh_tmp := fresh(), "impact", owner, name)
+    check("withdrawing a statement reaches the passage of another subject that shows it",
+          "In the subject" in out and f"shows {name}" in out, out)
+    cards = open(os.path.join(fresh_tmp, "CascadeMemory", "subjects", "cards.md"), encoding="utf-8").read()
+    one = next(iter(json.load(open(os.path.join(fresh_tmp, "CascadeMemory", "subjects", user, "legacy.json")))["cards"]))
+    check("the card index says where an inherited card is now treated", f"`{one}`" in cards, cards[:300])
+    shutil.rmtree(fresh_tmp)
+
+    tmp = fresh()                                     # the home is removed: the other subject's use has nothing to point at
+    lines = open(acct(tmp, owner), encoding="utf-8").read().split("\n")
+    for i, l in enumerate(lines):
+        if l.strip().startswith("{{lean ") and name in l.strip()[7:-2].split():
+            rest = [x for x in l.strip()[7:-2].split() if x != name]
+            lines[i] = "{{lean " + " ".join(rest) + "}}" if rest else ""
+    open(acct(tmp, owner), "w", encoding="utf-8").write("\n".join(lines))
+    out = run(tmp, "check", user, expect=1)
+    check("a statement shown from another subject must have a home somewhere", "has no home in any subject" in out, out)
+    shutil.rmtree(tmp)
+
+    tmp = fresh()                                     # a second home, in the other subject
+    open(acct(tmp, user), "a", encoding="utf-8").write("\n\n## Duplicate {#dup}\n\n{{lean " + name + "}}\n")
+    out = run(tmp, "check", "all", expect=1)
+    check("a second home in another subject is refused", "has two homes" in out, out)
+    shutil.rmtree(tmp)
+
+
 def main():
     # 1. the committed views are what the sources generate
     tmp = fresh()
     out = run(tmp, "build", "all")
-    views = os.path.join(MEM, "subjects", SUBJECT, "views")
-    same = os.path.isdir(views) and all(
-        filecmp.cmp(os.path.join(views, f), path(tmp, "views", f), shallow=False) for f in os.listdir(path(tmp, "views")))
-    check("build succeeds and the committed views are current", "FAILED" not in out and same,
-          out + "\n(run `memory.py build all` and commit the views)")
+    sub_dir = os.path.join(tmp, "CascadeMemory", "subjects")
+    made = [os.path.join(s, "views", f) for s in sorted(os.listdir(sub_dir)) if os.path.isdir(os.path.join(sub_dir, s, "views"))
+            for f in os.listdir(os.path.join(sub_dir, s, "views"))] + ["README.md", "cards.md", "index.html"]
+    stale = [f for f in made if not os.path.exists(os.path.join(MEM, "subjects", f))
+             or not filecmp.cmp(os.path.join(MEM, "subjects", f), os.path.join(sub_dir, f), shallow=False)]
+    check("build succeeds and the committed views of every subject are current", "FAILED" not in out and not stale,
+          out + "\nnot current: " + ", ".join(stale) + "\n(run `memory.py build all` and commit the views)")
 
     # 2. one home per statement
     S = json.load(open(path(tmp, "facts.json")))
@@ -167,6 +215,8 @@ def main():
     check("a review of a section is outrun by a change in one of its subsections, and keeps its reviewer's full name",
           states[parent]["by"] == "selftest, second reader" and "current" not in line.split("·")[4] and line != "", line or out[-400:])
     shutil.rmtree(tmp)
+
+    cross_subject()
 
     print(f"\n{'FAILED' if failures else 'passed'}: {len(failures)} failure(s)")
     for f in failures:

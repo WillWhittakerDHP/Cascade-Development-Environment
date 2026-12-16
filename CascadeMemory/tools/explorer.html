@@ -162,6 +162,10 @@ a.sec { white-space: nowrap; }
 .pill.inherited { color: var(--brown); border-style: dotted; }
 .pill.bridge { color: var(--ink); border-style: solid none; }
 .pill.outside { color: var(--muted); border-style: dotted; border-radius: 999px; }
+.pill.shared { color: var(--teal); border-radius: 999px; }
+.stmt.use { border-left-style: dashed; }
+.usedhere { margin-left: .6em; font: .8rem/1.5 var(--sans); color: var(--muted); }
+.mast .others { font: .85rem/1.5 var(--sans); color: var(--muted); }
 
 /* limits, premises, open questions, arguments, notes: a labelled left rule */
 .block { border-left: 3px solid var(--k, var(--muted)); padding: .1rem 0 .1rem 1rem; }
@@ -280,6 +284,7 @@ a.decl.wd-root code { background: var(--red-wash); color: var(--red); border-bot
   <h1>{{TITLE}}</h1>
   <p class="counts">{{COUNTS}}</p>
   <p>Lean build {{BUILD}}. Every statement on this page is copied from the elaborated Lean.</p>
+  <p class="others" id="others">Other maintained subjects{{OTHERS}}</p>
 </header>
 <div class="bar" id="bar">
   <div class="bar-in">
@@ -448,7 +453,30 @@ function go(id, opts) {
   if (VIEWS[id]) { setView(id); closeNav(); return true; }
   return false;
 }
-function stmtOf(n) { return account.querySelector('.stmt[data-decl="' + (window.CSS && CSS.escape ? CSS.escape(n) : n.replace(/["\\]/g, '\\$&')) + '"]'); }
+function stmtOf(n) {
+  var sel = '.stmt[data-decl="' + (window.CSS && CSS.escape ? CSS.escape(n) : n.replace(/["\\]/g, '\\$&')) + '"]';
+  return account.querySelector(sel + ':not(.use)') || account.querySelector(sel);   /* its home first, else where it is shown */
+}
+/* a place in another subject's page: the combined page switches to it; a page opened alone follows the link */
+function xLink(row, label) {
+  return h('a', { 'class': 'xsub', href: '../../' + row.subject + '/views/index.html#' + row.hash, 'data-subject': row.subject, 'data-hash': row.hash }, label || (row.title + ' § ' + row.sec));
+}
+function abroadOf(names) {
+  var seen = {}, rows = [];
+  names.forEach(function (n) {
+    ((decls[n] && decls[n].abroad) || []).forEach(function (r) {
+      var k = r.subject + '#' + r.hash;
+      if (seen[k]) { if (seen[k].what.indexOf(r.what) < 0) seen[k].what += '; ' + r.what; return; }
+      rows.push(seen[k] = { subject: r.subject, title: r.title, hash: r.hash, sec: r.sec, what: r.what });
+    });
+  });
+  return rows;
+}
+function abroadList(rows) {
+  var ul = h('ul', { 'data-list': 'abroad' });
+  rows.forEach(function (r) { ul.appendChild(h('li', null, xLink(r), h('span', { 'class': 'w' }, r.what))); });
+  return ul;
+}
 
 /* ---- the section list ---- */
 var spyPending = false;
@@ -486,11 +514,12 @@ function impactOf(names) {
   names.forEach(function (x) { hit[x] = 1; });
   dep.forEach(function (x) { hit[x] = 1; });
   var secs = {}, recovered = [], stands = [];
-  function sec(id) { return secs[id] || (secs[id] = { home: [], mention: [] }); }
+  function sec(id) { return secs[id] || (secs[id] = { home: [], mention: [], shown: [] }); }
   Object.keys(hit).forEach(function (x) {
     var d = decls[x];
     if (!d) return;
     if (d.home) sec(d.home).home.push(x);
+    (d.shown || []).forEach(function (s) { sec(s).shown.push(x); });
     (d.mentions || []).forEach(function (s) { sec(s).mention.push(x); });
     if (d.recovers) recovered.push(d.recovers[0]);
   });
@@ -502,7 +531,7 @@ function impactOf(names) {
   var secIds = Object.keys(secs).sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
   var blocks = D.blocks.filter(function (b) { return b.grounds.some(function (g) { return hit[g]; }); });
   return { withdrawn: names.slice(), dependents: dep.sort(cmp), hit: hit, sections: secs, secIds: secIds, blocks: blocks,
-           recovered: recovered.sort(cmp), stands: stands.sort(cmp) };
+           recovered: recovered.sort(cmp), stands: stands.sort(cmp), abroad: abroadOf(names) };
 }
 function clearMarks() {
   all('.wd-badge, .wd-note, .flag').forEach(function (e) { e.parentNode.removeChild(e); });
@@ -532,6 +561,7 @@ function applyWithdrawal() {
     var s = document.getElementById(id), head = s && s.querySelector('h2, h3, h4');
     var what = [];
     if (r.sections[id].home.length) what.push('states ' + r.sections[id].home.map(shortOf).sort().join(', '));
+    if (r.sections[id].shown.length) what.push('shows ' + r.sections[id].shown.map(shortOf).sort().join(', '));
     if (r.sections[id].mention.length) what.push('mentions ' + r.sections[id].mention.map(shortOf).sort().join(', '));
     if (head && s.getAttribute('data-sec') === id) head.appendChild(h('span', { 'class': 'flag', title: what.join('; ') }, 'reread'));
     var nid = navOf[id];
@@ -557,6 +587,7 @@ function applyWithdrawal() {
     plural(r.secIds.length, 'passage', 'passages') + ' to reread'];
   if (r.blocks.length) parts.push(plural(r.blocks.length, 'limit or open item cites', 'limits and open items cite') + ' ' + it);
   if (r.recovered.length) parts.push(plural(r.recovered.length, 'recovered inherited statement', 'recovered inherited statements') + ' affected');
+  if (r.abroad.length) parts.push(plural(r.abroad.length, 'passage', 'passages') + ' in other subjects');
   parts.push(plural(r.stands.length, 'stated result stands', 'stated results stand'));
   line.appendChild(h('span', { 'class': 'full' }, parts.join(' · ') + '.'));
   line.appendChild(h('span', { 'class': 'brief' }, r.dependents.length + ' affected · ' + plural(r.secIds.length, 'passage', 'passages') + ' to reread · ' + r.stands.length + ' stand.'));
@@ -641,7 +672,13 @@ function renderPanel() {
   panel.appendChild(h('h3', null, 'Where it lives'));
   var where = h('ul', { 'data-list': 'where' });
   if (d.home) where.appendChild(h('li', null, h('span', { 'class': 'w' }, 'Stated in'), h('a', { href: '#' + d.home, 'data-stmt': n }, '§ ' + secName(d.home))));
+  else if (d.homeIn) where.appendChild(h('li', null, h('span', { 'class': 'w' }, 'Stated in'), xLink(d.homeIn)));
   else where.appendChild(h('li', null, h('span', { 'class': 'w' }, d.role === 'corpus' || d.role === 'example' ? 'Not yet stated in the account.' : 'Not stated in the account.')));
+  if (d.shown && d.shown.length) {
+    var sh = h('li', null, h('span', { 'class': 'w' }, 'Shown in'));
+    d.shown.forEach(function (s) { sh.appendChild(secLink(s)); });
+    where.appendChild(sh);
+  }
   if (d.mentions && d.mentions.length) {
     var m = h('li', null, h('span', { 'class': 'w' }, 'Mentioned in'));
     d.mentions.forEach(function (s) { m.appendChild(secLink(s)); });
@@ -667,6 +704,11 @@ function renderPanel() {
   panel.appendChild(d.refs.length ? listOf(d.refs, 'refs') : h('p', { 'class': 'w' }, 'Nothing else in this subject.'));
   panel.appendChild(h('h3', null, 'Used by (' + d.usedBy.length + (total > d.usedBy.length ? ' directly, ' + total + ' in all' : '') + ')'));
   panel.appendChild(d.usedBy.length ? listOf(d.usedBy, 'usedBy') : h('p', { 'class': 'w' }, 'Nothing in this subject uses it.'));
+  if (d.abroad && d.abroad.length) {
+    panel.appendChild(h('h3', null, 'In other subjects (' + d.abroad.length + ')'));
+    panel.appendChild(h('p', { 'class': 'w' }, 'Passages elsewhere that rest on it, directly or through other statements.'));
+    panel.appendChild(abroadList(d.abroad));
+  }
 }
 function renderImpact() {
   var r = current;
@@ -685,6 +727,7 @@ function renderImpact() {
   r.secIds.forEach(function (id) {
     var v = r.sections[id], what = [];
     if (v.home.length) what.push('states ' + v.home.map(shortOf).sort().join(', '));
+    if (v.shown.length) what.push('shows ' + v.shown.map(shortOf).sort().join(', '));
     if (v.mention.length) what.push('mentions ' + v.mention.map(shortOf).sort().join(', '));
     ps.appendChild(h('li', { 'data-sec': id }, secLink(id), h('span', { 'class': 'w' }, what.join('; '))));
   });
@@ -703,6 +746,10 @@ function renderImpact() {
     var rs = h('ul', { 'data-list': 'recovered' });
     r.recovered.forEach(function (x) { rs.appendChild(h('li', { 'data-name': x }, decls[x] ? declLink(x) : h('code', null, x))); });
     panel.appendChild(rs);
+  }
+  if (r.abroad.length) {
+    panel.appendChild(h('h3', null, 'In other subjects (' + r.abroad.length + ')'));
+    panel.appendChild(abroadList(r.abroad));
   }
   var det = h('details', null, h('summary', null, plural(r.stands.length, 'stated result stands', 'stated results stand') + ' without ' + (roots.length === 1 ? 'it' : 'them')));
   det.appendChild(listOf(r.stands, 'stands'));
@@ -730,6 +777,13 @@ document.addEventListener('click', function (e) {
   if (a && a.classList.contains('decl')) {
     e.preventDefault();
     if (decls[a.getAttribute('data-decl')]) openPanel({ decl: a.getAttribute('data-decl') }, a);
+    return;
+  }
+  if (a && a.classList.contains('xsub')) {
+    if (window.parent !== window) {                 /* inside the combined page: ask it to switch subject */
+      e.preventDefault();
+      window.parent.postMessage({ cascadeMemory: { subject: a.getAttribute('data-subject'), hash: a.getAttribute('data-hash') || '' } }, '*');
+    }
     return;
   }
   if (a && a.hasAttribute('data-stmt')) {
@@ -872,6 +926,13 @@ measure();
 window.addEventListener('resize', measure);
 if (window.ResizeObserver) new ResizeObserver(measure).observe(bar);
 if (location.hash.length > 1) { try { go(decodeURIComponent(location.hash.slice(1)), { flash: false }); } catch (e) {} }
+/* the combined page sends the place to show when it switches to this subject */
+window.addEventListener('message', function (e) {
+  var m = e.data && e.data.cascadeMemory;
+  if (m && m.go) go(m.go);
+});
+if (window.parent !== window) { document.getElementById('others').hidden = true; window.parent.postMessage({ cascadeMemory: { ready: D.subject } }, '*'); }
+if (!D.others.length) document.getElementById('others').hidden = true;
 spy();
 })();
 </script>
