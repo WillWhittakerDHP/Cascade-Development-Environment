@@ -290,8 +290,57 @@ C_SCOPED = re.compile(r"__(?:research_(?!schema$|status$)\w+|sweep_\w+|bank_(?!s
                       r"|release_workspace_create)$")
 
 
+CHAINS = STATE / "c-chains"
+WALK_SECS = 6.0
+# What a successor may do under a predecessor's commission: read its material and mark its returns as taken up.
+# Everything else (records, revisions, relations, reviews, returns, participants, workspace and file writes, sweep
+# marks, bank calls) is attributed to whoever it names, so it must name the session's own commission. An inherited
+# probe is edited under the successor's own commission: the guard looks only at the commission named, not at whose
+# workspace it is.
+PRED_OK = re.compile(r"__(?:commission_status|return_mark|research_(?:on|search|get|history|between|partners|grounds"
+                     r"|changes|log|view|validate|reuse))$")
+
+
+def c_chain(cid):
+    """The session's own Phase C commission and the ones it continues (its predecessors in the same reconstruction),
+    nearest first. Read from commission_status(...).commission.continues, walked back, and cached under
+    $CASCADE_HOME/c-chains/<cid>.json: a commission's `continues` is fixed when it is opened. If the lab cannot be
+    reached the chain is the session's own commission only and nothing is cached (fails closed: a predecessor is
+    refused until the lab answers, never a stranger accepted)."""
+    f = CHAINS / f"{re.sub(r'[^A-Za-z0-9_.-]', '_', cid)}.json"
+    try:
+        chain = json.loads(f.read_text()).get("chain")
+        if isinstance(chain, list) and chain and chain[0] == cid:
+            return chain
+    except (OSError, ValueError, AttributeError):
+        pass
+    chain, cur = [cid], cid
+    deadline = time.monotonic() + WALK_SECS  # well inside the PreToolUse hook's 10 s: a timed-out hook lets the call through
+    while len(chain) < 20:
+        left = deadline - time.monotonic()
+        if left < 0.5:
+            return [cid] if len(chain) == 1 else chain  # out of time: fail closed, cache nothing
+        r, err = lab("commission_status", {"commission": cur}, timeout=min(3.0, left))
+        if err or not isinstance(r, dict):
+            return [cid] if len(chain) == 1 else chain  # partial walks are not cached
+        nxt = ((r.get("commission") or {}).get("continues") or "").strip()
+        if not nxt or not CID.fullmatch(nxt) or phase(canonical(nxt)) != "C" or canonical(nxt) in chain:
+            break
+        cur = canonical(nxt)
+        chain.append(cur)
+    try:
+        CHAINS.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"chain": chain, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
+    except OSError:
+        pass
+    return chain
+
+
 def phase_c_guard(inp):
-    """Deny a commission-scoped Cascade Lab call from a Phase C session unless it names a Phase C commission."""
+    """Deny a commission-scoped Cascade Lab call from a Phase C session unless it names the session's own commission.
+    A predecessor in the same reconstruction (one this commission continues) may be named only to read its material
+    or mark its returns taken up (PRED_OK); new work under it is refused. Any other commission, Phase C or not, is
+    refused: it would attribute this reconstruction's work to another one (or, naming none, reach production)."""
     name = inp.get("tool_name") or ""
     if "Cascade_Lab__" not in name or not C_SCOPED.search(name):
         return
@@ -299,13 +348,42 @@ def phase_c_guard(inp):
     if not cid or phase(cid) != "C":
         return
     named = (inp.get("tool_input") or {}).get("commission")
-    if isinstance(named, str) and CID.fullmatch(named.strip()) and phase(canonical(named.strip())) == "C":
+    named = canonical(named.strip()) if isinstance(named, str) and CID.fullmatch(named.strip()) else None
+    tool = name.split("__")[-1]
+    ti = inp.get("tool_input") or {}
+    if tool == "return_mark" and ti.get("by_commission") is not None:
+        # return_mark attributes the uptake to by_commission (first come, then Conflict on the server): it must be
+        # this session's own commission, whichever commission's returns are being marked.
+        by = ti.get("by_commission")
+        by = canonical(by.strip()) if isinstance(by, str) and CID.fullmatch(by.strip()) else by
+        if by != cid:
+            out({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                        "permissionDecisionReason": (
+                                            f"CASCADE PHASE C: this session works in commission {cid}. return_mark "
+                                            f"records the uptake under by_commission={by!r}; pass "
+                                            f"by_commission=\"{cid}\". Returns are taken up only by the commission "
+                                            "that uses them.")}})
+    if named == cid:
         return
+    chain = c_chain(cid) if named and phase(named) == "C" else [cid]
+    if named in chain and PRED_OK.search(name):
+        return
+    if named in chain:
+        why = (f"{tool} under {named} would attribute new work to the predecessor. This session ({cid}) may read "
+               f"{named}'s material and mark its returns taken up; everything it writes (records, revisions, "
+               f"returns, participants, workspace and file edits, an inherited probe included) goes under "
+               f"commission=\"{cid}\".")
+    elif named:
+        why = (f"{name.split('__')[-1]} names {named}, which is not this reconstruction: this session works in "
+               f"{cid}" + (f", continuing {', '.join(chain[1:])}" if len(chain) > 1 else "") +
+               f". Pass commission=\"{cid}\" (or a predecessor's, to read or mark its returns). Naming another "
+               "commission would attribute this work to it.")
+    else:
+        why = (f"{name.split('__')[-1]} must name it: pass commission=\"{cid}\" (and your participant_id). Without "
+               "it the call would reach production.")
     out({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                 "permissionDecisionReason": (
-                                    f"CASCADE PHASE C: this session works in commission {cid}'s working edition. "
-                                    f"{name.split('__')[-1]} must name it: pass commission=\"{cid}\" (and your "
-                                    "participant_id). Without it the call would reach production.")}})
+                                    f"CASCADE PHASE C: this session works in commission {cid}'s working edition. " + why)}})
 
 
 def pretooluse(inp):
