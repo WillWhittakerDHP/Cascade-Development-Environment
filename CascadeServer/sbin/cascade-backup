@@ -596,19 +596,29 @@ import json, pathlib, sys
 for f in sorted(pathlib.Path(sys.argv[1]).glob("*.json")):
     try: m = json.loads(f.read_text())
     except (OSError, ValueError): continue
-    if m.get("probe") and not m.get("retired_at"): print(f.stem)
+    if not (m.get("probe") and not m.get("retired_at")): continue
+    import calendar, time
+    try: made = calendar.timegm(time.strptime(m.get("created_at") or "", "%Y-%m-%dT%H:%M:%SZ"))
+    except ValueError: made = 0
+    print(f"{f.stem}:{made}")
 PY
 ); do
+      made=${n##*:}; n=${n%:*}
       w="$ROOT/workspaces/$n/repo"; [ -d "$w" ] || continue
       live=$(git --git-dir="$ROOT/state/gateway/git/$n.git" --work-tree="$w" -c safe.directory='*' status --porcelain=v1 \
              --untracked-files=all 2>/dev/null | grep -vc ' \.lake/\|/\.lake/' || true)
       if [ ! -f "$D/lab/ws-$n.changed" ]; then
-        [ "${live:-0}" -eq 0 ] && pok="$pok $n(clean)" || pbad="$pbad $n($live changed file(s), none in the archive)"; continue; fi
+        la=$(latest lab); la_t=$([ -n "$la" ] && stat -c %Y "$la" || echo 0)
+        if [ "${live:-0}" -eq 0 ]; then pok="$pok $n(clean)"
+        elif [ "$made" -gt "$la_t" ]; then pok="$pok $n(made since the newest archive)"
+        else pbad="$pbad $n($live changed file(s), none in the archive)"; fi
+        continue; fi
       x="$D/lab-probe-$n"; install -d "$x"
-      [ -f "$D/lab/ws-$n-changes.tar" ] && tar -C "$x" -xf "$D/lab/ws-$n-changes.tar" 2>/dev/null
+      [ -f "$D/lab/ws-$n-changes.tar" ] && { tar -C "$x" -xf "$D/lab/ws-$n-changes.tar" 2>/dev/null || true; }
       same=0; diff=0; miss=0
       while IFS= read -r fpath; do [ -n "$fpath" ] || continue
-        if [ ! -f "$x/$fpath" ]; then miss=$((miss + 1)); elif cmp -s "$x/$fpath" "$w/$fpath"; then same=$((same + 1)); else diff=$((diff + 1)); fi
+        if [ ! -e "$x/$fpath" ] && [ ! -e "$w/$fpath" ]; then same=$((same + 1))   # a deletion: absent in both
+        elif [ ! -f "$x/$fpath" ]; then miss=$((miss + 1)); elif cmp -s "$x/$fpath" "$w/$fpath"; then same=$((same + 1)); else diff=$((diff + 1)); fi
       done < "$D/lab/ws-$n.changed"
       if [ "$miss" -gt 0 ]; then pbad="$pbad $n($miss listed file(s) missing from the archive)"
       else since=""; [ "$diff" -gt 0 ] && since=", $diff changed since"

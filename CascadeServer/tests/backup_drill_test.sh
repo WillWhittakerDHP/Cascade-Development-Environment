@@ -282,10 +282,16 @@ echo "theorem b : True := trivial" >> "$PW/NATIVE/LEAN/A.lean"
 check "a probe changed since the archive is reported, not failed" "cj probes 1 '1 changed since'"
 QW="$T/srv/cascade/workspaces/probe-y/repo"; QG="$T/srv/cascade/state/gateway/git/probe-y.git"
 mkdir -p "$QW"; git init -q --bare "$QG"; echo x > "$QW/x.lean"
-echo '{"ws": "probe-y", "probe": true}' > "$T/srv/cascade/state/gateway/workspaces/probe-y.json"
+echo '{"ws": "probe-y", "probe": true, "created_at": "2020-01-01T00:00:00Z"}' > "$T/srv/cascade/state/gateway/workspaces/probe-y.json"
 "$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
 check "a probe with uncommitted work missing from the archive fails, named" "[ $rc = 1 ] && cj probes 0 'probe-y(1 changed file(s), none in the archive)'"
+echo '{"ws": "probe-y", "probe": true, "created_at": "2999-01-01T00:00:00Z"}' > "$T/srv/cascade/state/gateway/workspaces/probe-y.json"
+"$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
+check "a probe made since the newest archive is reported, not failed" "[ $rc = 0 ] && cj probes 1 'probe-y(made since the newest archive)'"
 rm -rf "$T/srv/cascade/workspaces/probe-y" "$T/srv/cascade/state/gateway/workspaces/probe-y.json"
+sleep 1; git --git-dir="$PG" --work-tree="$PW" rm -q --cached NATIVE/LEAN/A.lean >/dev/null; git --git-dir="$PG" --work-tree="$PW" reset -q
+rm -f "$PW/NATIVE/LEAN/A.lean"; "$T/cascade-backup" run > /dev/null 2>&1; "$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
+check "a file deleted in a probe is not reported missing" "cj probes 1 'probe-x(2 file(s) restored identical'"
 git -C "$E9/repo" commit -q --allow-empty -m later
 mkdir -p "$T/srv/cascade-research-editions/c-trial-8"; git init -q "$T/srv/cascade-research-editions/c-trial-8/repo"
 git -C "$T/srv/cascade-research-editions/c-trial-8/repo" commit -q --allow-empty -m x
