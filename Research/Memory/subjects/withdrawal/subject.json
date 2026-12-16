@@ -45,5 +45,19 @@
       "checked": "not run on this text"
     }
   ],
-  "missing_material": []
+  "missing_material": [
+    "Overall: no inherited card cites an archive-only (`archive:sha256…`) source and none depends on archive-only material; all 34 release declarations cited without a pin resolve in the active foundation, all 26 pins of the seed's Lean entries resolve with every path they give, and the two inherited copies in the corpus (`Inherited/B005/WithdrawalSurvival.lean`, `Inherited/RR13/Ch9Relations.lean`) are byte-identical to their pins.",
+    "`ce22/SupportArchitecture.lean` at exp:8ad4a06e, the only Lean of card a27vemxb (`compactIn_of_finite_bad`, `relevant_suffice_of_compact`), is on GitHub at that pin but refused by the source index, which does not serve the `ce22/` tree.",
+    "`RESEARCH/gen9-coverage/lean/Gen9Coverage/Withdrawal.lean` at 1c8cc4ac, the Lean of the discharged part of card zd22mvpb (`stands_or_reopens`, `reopened_iff_essential`), is on GitHub at that pin but refused by the source index.",
+    "`COMMISSIONS/B3-REOPENED/README.md` at 698ba956, cited by card zd22mvpb, is on GitHub at that pin but refused by the source index.",
+    "`RESEARCH/BOOK_III_OWNER_PROPOSALS.md` and `OPPORTUNITIES_AND_OBLIGATIONS.md` at 698ba956, cited by card vy4264r4, are on GitHub at that pin but refused by the source index.",
+    "`sources/planning/CCR_M-VI_Consumer_Capability_Baseline.md`, cited by card zd22mvpb from the Gen 9 folder, is a read-only source held on the Owner's own machine, outside the server and outside both repositories; the card quotes one finding from it.",
+    "The full proof text of card ckd32fjw (\"packet 06\") is a link to a chat library held outside the server; the card carries a proof sketch, and its other source (G9R-B-04) resolves.",
+    "The evidence of cards s8eg9qwr and zbfs7jg6 is the CE-27 handoff in the private research-memory repository (commits 6912b7f3, 44e3df77) and an unpublished workspace, at no `exp:` commit; it is reachable once this corpus is committed, since the corpus is the Lean those cards describe.",
+    "The library entries SRC-0105, SRC-0106, SRC-0107 and BRG-0029 named by card fa63nbjq exist as records on the research server; their texts were not consulted, as the card itself says.",
+    "Eight seed entries of card yjwn47ft (`Research.A008.Obstruct.*`) carry no source; `Research/A008/Obstruct.lean` resolves at exp:2e6fcaf1, and the last revision of that Lean never passed a check.",
+    "Three seed entries of card z29bmxvs (`B012.UpperBoundary.*`, `B012.AccessWitness.*`) carry no source; the card body gives the pins (a5dca7c1, e9f4a8b2) and both files resolve there.",
+    "Card cpa2hbm8 rests on card tsz3v5qw, which is not in this subject's seed; its pin (exp:4c0d5712) is listed by the source index.",
+    "123 of the 260 Lean entries in the seed (cards akqgq8k2, e6587cgm, h8p6tkmv, jnpnxd45, pmhb26r4, sdk4kk7t, szj6ew66, v5fwewt6, w7z4evk3) have a pin and no path: each declaration was found by searching its pin, and the seed does not say which file holds it."
+  ]
 }

@@ -66,6 +66,20 @@ def Essential (C : Set P) (p : P) : Prop :=
 
 Minimality of a support is among all premise sets; the catalogue enters only through S ⊆ C. This is what lets supports be compared across a catalogue and the part of it left after a withdrawal.
 
+> **Note** (`verdicts-as-exclusions`)
+>
+> Excluding X is the answer field of the admitted family being disjoint from X, and admitting no situation is the exclusion of every answer.
+> Adopted: `Cascade.Support.excludes_iff_field`, `Cascade.Support.excludes_univ_iff`. With `Cascade.Support.determined_iff_excludes` these make determination and "no admissible situation" exclusions; the underdetermined verdict is argued in the inherited sources and has no declaration.
+>
+> Inherited from: mapg3xf8, y8hqzw3e
+
+> **Note** (`withdrawal-needs-a-premise-record`)
+>
+> Withdrawal is not an operation on admitted families: two premise records with the same admitted family can differ after the same premise is withdrawn.
+> So the catalogue of premise identities, assumed here from the first line, is a datum and not a presentation of the family. Adopted: `Cascade.Supply.no_withdraw_on_families`, with `Cascade.Supply.famOf_perm` (the order of a record does not matter) and `Cascade.Supply.withdraw_field_sup` (withdrawal only enlarges the answer field).
+>
+> Inherited from: qw4f6j94, zd22mvpb, vy4264r4
+
 <a id="objects-family"></a>
 
 ### Sufficient sets and their grounds
@@ -97,6 +111,13 @@ def Compact (U : Set (Set α)) : Prop := ∀ T ∈ U, ∃ T₀ ⊆ T, T₀.Finit
 ```
 
 <sub>`Corpus.Withdrawal.Compact` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `Research/Memory/Corpus/Withdrawal/Core.lean:27`</sub>
+
+> **Argued, not formalized** (`support-by-single-deletions`)
+>
+> For an upward-closed family, a member S is a ground exactly when S ∖ {p} is not a member for each p in S; no finiteness is needed.
+> A proper subset T of S misses some p of S, so T ⊆ S ∖ {p}, and upward closure would make S ∖ {p} a member. For supports this is the adopted `Cascade.Support.isSupport_iff_single` with `Cascade.Support.IsSupport.remove_member`, and it is the test the deletion filter `Cascade.Support.shrink` runs in the worked inquiry. The general form is not stated in this corpus.
+>
+> Inherited from: bb9ba6qb, a27vemxb
 
 <a id="objects-excluding"></a>
 
@@ -159,6 +180,15 @@ theorem survives_of_ground {α : Type} {U : Set (Set α)} (hU : IsUpperSet U)
 
 So which grounds remain, and that a remaining ground keeps membership, need no hypothesis. What is not free is the converse: if membership survives, must some ground have survived? That is the subject of the next section.
 
+> **Argued, not formalized** (`irrelevant-withdrawal`)
+>
+> Withdrawing premises that lie in no support changes no support, with no hypothesis; on a complete catalogue it therefore keeps the exclusion.
+> Call a premise of C relevant when it lies in some support within C (`Cascade.Support.Relevant`). If no premise of Y is relevant, every support avoids Y, and by `isSupport_sdiff_iff` C ∖ Y has the supports of C; the inherited `B005.WithdrawalSurvival.withdraw_irrelevant_supports` is this statement. On a complete catalogue that excludes, a support exists, it avoids Y, and `survives_of_ground` keeps the exclusion. The inherited `B005.WithdrawalSurvival.withdraw_irrelevant_excludes` and `B005.WithdrawalSurvival.withdraw_irrelevant_essential` state that the exclusion and every premise's essentiality are kept for finite catalogues only; the complete case is not stated in Lean.
+>
+> Shown by: `B005.WithdrawalSurvival.withdraw_irrelevant_supports`, `isSupport_sdiff_iff`, `survives_of_ground`
+>
+> Inherited from: yvt587dt
+
 <a id="criterion"></a>
 
 ## The survival criterion
@@ -204,6 +234,20 @@ theorem single_dies_iff {α : Type} {U : Set (Set α)} (hU : IsUpperSet U) {C : 
 No hypothesis that C itself is a member is needed in `single_dies_iff`: if C is not a member then, by upward closure, neither is C ∖ {p} and C contains no ground, so both sides hold.
 
 Completeness is used in one direction only. That a surviving ground gives membership is `survives_of_ground`. That surviving membership gives a surviving ground is where a member of U inside C must contain a ground.
+
+> **Argued, not formalized** (`criterion-needs-upward-closure`)
+>
+> Without upward closure a ground that avoids the withdrawal need not keep membership, so `survives_of_ground` and the criterion both fail.
+> On two points let U have the single member {true}. The stock of both points is complete, {true} is a ground and avoids the empty withdrawal, and the stock itself is not a member. The inherited `B005.MeetFutures.upper_needed` uses the same family, for meet futures; the witness is described here and not stated in Lean in this corpus.
+>
+> Inherited from: sdk4kk7t
+
+> **Note** (`tests-on-retained-sets`)
+>
+> When upward closure is all that is known of a family, consistent results of passed tests P and failed tests N on retained sets fix the verdict on a set K exactly when K contains a member of P or lies inside a member of N.
+> This uses no grounds and no completeness. Inherited `B010.Comparisons.determined_iff`; it belongs with comparison menus, which this account does not carry.
+>
+> Inherited from: z29bmxvs
 
 <a id="criterion-exact"></a>
 
@@ -259,6 +303,15 @@ theorem MinComplete.mono {α : Type} {U : Set (Set α)} {C C' : Set α}
 <sub>`Corpus.Withdrawal.MinComplete.mono` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `Research/Memory/Corpus/Withdrawal/Core.lean:97`</sub>
 
 Compactness is sufficient and not necessary; the section on the infinite case gives a family that is complete and not compact.
+
+> **Argued, not formalized** (`finite-forbidden-locus-compact`)
+>
+> If only finitely many situations of the background answer in X, the family excluding X is compact, so every catalogue, finite or not, is complete for that exclusion.
+> An excluding set contains, for each of the finitely many unwanted situations, a premise that fails there, and those premises already exclude; completeness follows by `minComplete_of_compact`. This source of completeness is a condition on the situations and not on the catalogue. Inherited Lean, not in this corpus: `compactIn_of_finite_bad`, with the characterizations of essential and relevant premises under the same hypothesis.
+>
+> Shown by: `minComplete_of_compact`
+>
+> Inherited from: a27vemxb
 
 <a id="particular-answer"></a>
 
@@ -369,6 +422,31 @@ The corpus proves the adopted finite statements, and the inherited restatements 
 >
 > Inherited from: n56gptr9, jnpnxd45, s8eg9qwr
 
+> **Argued, not formalized** (`violation-set-form`)
+>
+> With no hypothesis on the catalogue, C ∖ Y fails to exclude X exactly when some situation of the background answering in X violates no premise of C outside Y.
+> Write V(m) for the premises of C that fail at m. A subset of C excludes exactly when it meets V(m) for every such situation m, so the supports within C are the minimal subsets of C that do, and C ∖ Y fails to exclude exactly when some V(m) lies inside Y. This form holds on the adopted infinite catalogue, where the support form fails. Inherited Lean, not in this corpus: `B1B90.excludes_iff_hits`, `B1B90.isSupport_iff_minimal_hits`, `B1B90.not_excludes_diff_iff`, and for readings over windows `Research.A007.extends_iff_viol`.
+>
+> Inherited from: s742ze3c, w8fn3cey, jnpnxd45, z29bmxvs
+
+> **Argued, not formalized** (`minimal-losing-withdrawals`)
+>
+> On a complete catalogue the inclusion-minimal withdrawals that lose an exclusion are the minimal sets meeting every support.
+> By `exclusion_dies_iff` the losing withdrawals are the sets that meet every support. If the catalogue does not exclude there is no support and the empty withdrawal is the only minimal one; if the background alone excludes, ∅ is a support and no withdrawal loses the exclusion. On a finite catalogue the supports and the minimal losing withdrawals are each the minimal transversals of the other. None of the minimal-transversal statements is in Lean in this corpus.
+>
+> Shown by: `exclusion_dies_iff`
+>
+> Inherited from: gm4bc2e2, yvt587dt, z29bmxvs, w8fn3cey, s742ze3c
+
+> **Argued, not formalized** (`relevant-premises-suffice`)
+>
+> On a complete catalogue that excludes, the premises that lie in some support already exclude; without completeness they need not.
+> Completeness gives a support inside the catalogue, each of its premises is relevant (`Cascade.Support.Relevant`), and an exclusion is kept when premises are added. The adopted release has the finite case (`Cascade.Support.excludes_relevant`) and the inherited `relevant_suffice_of_compact` the compact one; the complete case is not stated in Lean. On the adopted infinite catalogue no premise is relevant and the relevant premises do not exclude (`Cascade.Support.Infinite.relevant_fails`).
+>
+> Shown by: `Infinite.relevant_fails`
+>
+> Inherited from: bb9ba6qb, a27vemxb, h46a43va
+
 <a id="essential"></a>
 
 ### An essential premise
@@ -401,11 +479,18 @@ So on a complete excluding catalogue the essential premises are the premises com
 > **Limit** (`essential-needs-completeness`)
 >
 > Without completeness "lies in every support" does not imply "essential".
-> In the adopted infinite catalogue no set is a support, so every premise lies in every support vacuously, while removing one premise from the catalogue leaves an unbounded set, which still excludes. The adopted release states this as `Cascade.Support.Infinite.none_essential`. The catalogue is described in the section on the infinite case.
+> In the adopted infinite catalogue no set is a support, so every premise lies in every support vacuously, while removing one premise from the catalogue leaves an unbounded set, which still excludes. The adopted release states this as `Cascade.Support.Infinite.none_essential`. The catalogue is described in the section on the infinite case. This failure is vacuous, since no support exists; `criterion-fails-with-a-ground` describes a stock with a ground whose one point can be withdrawn and membership kept.
 >
 > Shown by: `Infinite.no_support`, `Infinite.excludes_iff`, `excluding_infinite_not_minComplete`
 >
 > Inherited from: h46a43va
+
+> **Note** (`alternatives-and-synergy`)
+>
+> The adopted two-premise witnesses for the two extremes: two singleton supports, so that no premise is essential and either can go, and one two-premise support, so that each premise is essential and neither excludes alone.
+> Adopted: `Cascade.Support.Alternatives.alternatives`, `Cascade.Support.Alternatives.member_removal_keeps`, `Cascade.Support.Synergy.synergy`. The worked inquiry shows the first with three disjoint supports and does not use these.
+>
+> Inherited from: drc2nte8
 
 <a id="determined"></a>
 
@@ -465,6 +550,29 @@ theorem determined_survives_iff {M A P : Type} {base : Set M} {prem : P → M �
 <sub>`Corpus.Withdrawal.determined_survives_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `Research/Memory/Corpus/Withdrawal/Exclusion.lean:107`</sub>
 
 The supports here are supports of the exclusion of every other answer, within C. The hypothesis that C determines a supplies the admitted situation; completeness is asked of that one exclusion.
+
+> **Argued, not formalized** (`stands-or-reopens`)
+>
+> After any withdrawal from a catalogue that determines a, either a is still determined or some other answer is admitted again; no other answer becomes determined.
+> What is left admits a situation, by `Cascade.Support.fam_anti`. If all its situations answer a it determines a; otherwise one of them answers differently, and `determined_sub_eq` rules out a new determined answer. For a single premise, a rival is admitted again exactly when the premise is essential to the exclusion of the other answers. The dichotomy is not stated in this corpus; inherited Lean: `Gen9Coverage.Withdrawal.stands_or_reopens`, with `reopened_iff_essential`, `reopened_set_iff` and `no_reversal_of_withdraw`.
+>
+> Shown by: `determined_sub_eq`
+>
+> Inherited from: zd22mvpb
+
+> **Note** (`no-situation-excludes-everything`)
+>
+> A premise set that admits no situation excludes every answer and warrants every response, so a support fixes an answer only together with an admitted situation.
+> The supports of the exclusion of every answer are the minimal premise sets admitting no situation. This is why `determined_sub_iff` and `exact_resolution_iff` ask that the catalogue determine a, which supplies the situation. Adopted: `Cascade.Support.conflict_excludes_everything`, `Cascade.Support.determined_of_support`, `Cascade.Support.excludes_univ_iff`.
+>
+> Inherited from: drc2nte8, mapg3xf8, y8hqzw3e
+
+> **Note** (`added-supply-and-bounds`)
+>
+> A determination reached with added premises need not hold on the record alone, and fewer premises give a larger answer field.
+> Adopted: `Cascade.Approximation.added_supply_determines_not_record`, `Cascade.Support.field_anti`, and `Cascade.Approximation.famOf_bounds`, by which fewer premises bound the admitted family from outside and more premises from inside.
+>
+> Inherited from: s6y8rsht
 
 <a id="any-answer"></a>
 
@@ -540,6 +648,13 @@ theorem isUpperSet_resolving {M A P : Type} {R : M → A → Prop} {base : Set M
 
 <sub>`Corpus.Withdrawal.isUpperSet_resolving` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `Research/Memory/Corpus/Withdrawal/Resolution.lean:52`</sub>
 
+> **Note** (`common-warranted-response`)
+>
+> A family of premise sets has a response warranted by all of them exactly when the union of their admitted families has a uniformly acceptable response.
+> Inherited `B006.Critic.common_warrant_iff`; it belongs with the obstruction catalogue, which this account does not carry.
+>
+> Inherited from: e6587cgm, mvt27zp8, ts5h2q63
+
 <a id="two-criteria"></a>
 
 ### Two criteria from one theorem
@@ -575,6 +690,22 @@ theorem resolution_survives_iff_finite {M A P : Type} {R : M → A → Prop} {ba
 
 <sub>`Corpus.Withdrawal.resolution_survives_iff_finite` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `Research/Memory/Corpus/Withdrawal/Resolution.lean:69`</sub>
 
+> **Open question** (`finite-bridges-unbuilt`)
+>
+> Two inherited finite criteria are tied to their corpus counterparts by reading only: the per-response criterion `B006.CriticGrounds.withdraw_bridge_finite` to `response_survives_iff` with `minComplete_of_finite`, and the resolution criterion `B007.CriticGroundsReview.withdraw_resolves_iff_finite` to `resolution_survives_iff_finite`.
+> The first says that, on a finite catalogue, C ∖ Y warrants a exactly when a ground of a avoids Y; it is not a statement about resolution. Neither has a statement check in the corpus build.
+>
+> Inherited from: s8eg9qwr, v5fwewt6, w7z4evk3
+
+> **Argued, not formalized** (`labelled-grounds-determine-warranting`)
+>
+> On a catalogue complete for every response, the grounds of each response determine which subsets warrant which responses, and so the answer to every survival question about a response.
+> This is `mem_iff_ground_sub` applied to each warranting family: a subset warrants a exactly when it contains a ground of a. Two demands with the same grounds for each response, on a catalogue complete for every response of both, therefore warrant the same responses on every subset. It is the positive counterpart of the limit `resolving-grounds-forget-response`. Inherited Lean, not in this corpus: `B006.Grounds.up_eq_of_minDset`, `B006.Grounds.up_eq_of_minDset_eq`.
+>
+> Shown by: `mem_iff_ground_sub`
+>
+> Inherited from: szj6ew66, mvt27zp8, w7z4evk3
+
 <a id="levels"></a>
 
 ### How the two levels are related
@@ -609,14 +740,48 @@ theorem ground_resolving_ground_response {M A P : Type} {R : M → A → Prop} {
 
 <sub>`Corpus.Withdrawal.ground_resolving_ground_response` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `Research/Memory/Corpus/Withdrawal/Resolution.lean:83`</sub>
 
+The statement gives some response of which the set is a ground. It does not say that the set is a ground of every response it warrants; that form is inherited and is recorded below as not yet rebuilt here.
+
+> **Open question** (`ground-of-every-warranted-response`)
+>
+> A minimal resolving set is a ground of every response it warrants; the corpus states this for some response only.
+> The inherited `B006.Critic.support_warrant_support` has the form for every warranted response, and the proof of `ground_resolving_ground_response` gives it unchanged, since a proper subset warranting any response would resolve. The stronger statement has not been rebuilt in this corpus.
+>
+> Settled in part by: `ground_resolving_ground_response`
+>
+> Inherited from: e6587cgm, mvt27zp8
+
+> **Argued, not formalized** (`labelled-recovery`)
+>
+> A catalogue C has labelled recovery when every resolving subset of C contains a ground of some response; then a subset of C resolves exactly when it contains such a ground, and C ∖ Y resolves exactly when a ground of some response avoids Y.
+> Completeness for the resolving sets gives it, through `ground_resolving_ground_response`, and so does completeness for every response. It is strictly weaker than their disjunction: add to the responses `tails` n one response warranted by every set that contains some tail; then every resolving set contains a ground [n, ∞), while neither completeness holds (`parts_complete_union_not`). Inherited Lean, not in this corpus: `B006.CriticGrounds.Hstar_of_minComplete`, `B006.CriticGrounds.Hstar_of_each`, `B006.CriticGrounds.Hstar_iff_labelled_recovery`, `B006.CriticGrounds.Uh_Hstar_neither`.
+>
+> Shown by: `ground_resolving_ground_response`, `parts_complete_union_not`, `isGround_tails`
+>
+> Inherited from: v5fwewt6, mvt27zp8
+
 > **Argued, not formalized** (`min-resolving-from-response-grounds`)
 >
-> On a catalogue complete for the resolving sets, or complete for every response, the minimal resolving sets are exactly the inclusion-minimal members of the union of the responses' grounds.
-> One inclusion needs no hypothesis: a minimal resolving set is a ground of some response (`ground_resolving_ground_response`), and no ground of any response lies properly inside it, since that ground would resolve. For the other, let S be inclusion-minimal among the grounds of all responses and suppose a proper subset T resolves. Under completeness for the resolving sets, T contains a minimal resolving set, which is a ground of some response properly inside S. Under completeness for every response, T warrants some b and so contains a ground of b properly inside S. Either contradicts the choice of S. The inherited Lean for the equality is not part of this corpus.
+> On a catalogue with labelled recovery, in particular one complete for the resolving sets or complete for every response, the minimal resolving sets are exactly the inclusion-minimal members of the union of the responses' grounds.
+> One inclusion needs no hypothesis: a minimal resolving set is a ground of some response (`ground_resolving_ground_response`), and no ground of any response lies properly inside it, since that ground would resolve. For the other, let S be inclusion-minimal among the grounds of all responses and suppose a proper subset T resolves; by labelled recovery (`labelled-recovery`) T contains a ground of some response, which lies properly inside S, against the choice of S. Inherited Lean, not in this corpus: `B006.Grounds.Min_D_eq_of_minComplete`, `B006.Grounds.Min_D_eq_of_minComplete_each`, `B006.CriticGrounds.Min_D_eq_of_Hstar`.
 >
 > Shown by: `ground_resolving_ground_response`
 >
 > Inherited from: v5fwewt6, mvt27zp8, ts5h2q63
+
+> **Open question** (`min-resolving-equality-exact-condition`)
+>
+> Which catalogues have their minimal resolving sets equal to the inclusion-minimal grounds of the responses?
+> Labelled recovery suffices and is not necessary: for the demand with one response warranted by the infinite sets of naturals both sides are empty (`grounds_infSets`) and labelled recovery fails (inherited `B006.CriticGrounds.Uinf_neither_but_eq`). With no hypothesis the equality can fail (inherited `B006.Grounds.Min_D_eq_needs_hyp`). No condition between has been characterized.
+>
+> Inherited from: v5fwewt6, mvt27zp8
+
+> **Open question** (`two-levels-in-cases`)
+>
+> Do recorded cases show the two levels apart: a response lost while the demand stays resolved, with the minimal resolving sets the inclusion-minimal grounds of the responses?
+> One independent draw found no family in scope (0 agree, 0 disagree, 12 not applicable). The worked inquiry below is constructed and is not a case.
+>
+> Inherited from: ts5h2q63, mvt27zp8
 
 <a id="label-loss"></a>
 
@@ -760,15 +925,27 @@ theorem LabelLoss.grounds_resolving_withdraw_q :
 > **Open question** (`label-loss-non-relabelling`)
 >
 > The pair of demands here differs by exchanging two labels. An inherited witness separates two demands with the same resolving sets that are not relabellings of one another; it has not been rebuilt in this corpus.
-> In the inherited pair, after withdrawing q one demand keeps both responses and the other loses b (`B006.CriticGrounds.flat_keeps_both`), and no injective relabelling relates them. The example above was rebuilt with the grounds of the inherited `B006.Grounds.LabelLoss` and is not tied to it in Lean.
+> In the inherited pair, after withdrawing q one demand keeps both responses and the other loses b (`B006.CriticGrounds.flat_keeps_both`), and no injective relabelling relates them (`B007.CriticGroundsReview.flat_not_relabelling`). The example above was rebuilt with the grounds of the inherited `B006.Grounds.LabelLoss` and is not tied to it in Lean.
 >
 > Inherited from: szj6ew66, mvt27zp8, s8eg9qwr
 
-> **Open question** (`resolution-bridge-unbuilt`)
+> **Argued, not formalized** (`same-issue-same-resolving-sets`)
 >
-> The inherited finite bridge between resolution under withdrawal and per-response supports (`B006.CriticGrounds.withdraw_bridge_finite`) is related to `resolution_survives_iff_finite` by reading only.
+> Two demands that agree on which sets of situations have a uniformly acceptable response have the same resolving sets on every catalogue.
+> A premise set resolves exactly when the situations it admits have a response acceptable in all of them, so agreement on the admitted families is all that is used, and that much is equivalent to the conclusion. The corpus proves the equality for the label-loss pair only (`LabelLoss.resolving_eq`); the general statement is inherited as `B006.Grounds.D_eq_of_sameIssue`.
 >
-> Inherited from: s8eg9qwr, v5fwewt6
+> Shown by: `LabelLoss.resolving_eq`
+>
+> Inherited from: szj6ew66, mvt27zp8
+
+> **Argued, not formalized** (`label-loss-minimal-resolving-value`)
+>
+> The only minimal resolving set of the label-loss demand is {p}, on the catalogue {p, q} and on what is left after withdrawing q.
+> By `LabelLoss.resolving_iff` a set resolves exactly when it contains p. The corpus proves that the two families of minimal resolving sets are equal (`LabelLoss.grounds_resolving_withdraw_q`) and does not state their value; the inherited `B006.Grounds.LabelLoss.min_D` and `B006.Grounds.LabelLoss.label_loss` do.
+>
+> Shown by: `LabelLoss.resolving_iff`, `LabelLoss.grounds_resolving_withdraw_q`
+>
+> Inherited from: szj6ew66
 
 <a id="exact"></a>
 
@@ -841,11 +1018,18 @@ theorem not_minComplete_infSets :
 > **Limit** (`criterion-needs-completeness`)
 >
 > Without minimal-ground completeness the survival criterion fails, and in the strongest way: for an upward-closed family, with nothing withdrawn.
-> When a family has no grounds every statement read from grounds is vacuous. Every point lies in every ground; every withdrawal, the empty one included, meets every ground. The hitting form would report every membership destroyed.
+> When a family has no grounds every statement read from grounds is vacuous. Every point lies in every ground; every withdrawal, the empty one included, meets every ground. The hitting form would report every membership destroyed. A failure that is not vacuous is described in `criterion-fails-with-a-ground`. The inherited sources show the failure on a stock with no ground four more times, with witnesses this account does not need: windows over the naturals (`Research.A007.Critic.minimal_form_needs_finite`), the proper subsets of the naturals (`Research.A008.Obstruct.NatWitness`, whose Lean has not passed a check), and the realized demands of the infinite sets (`B006.Grounds.recovery_fails_infinite`, `B007.CriticGroundsReview.withdraw_resolves_fails_infinite`).
 >
 > Shown by: `survives_fails_infinite`, `not_minComplete_infSets`
 >
-> Inherited from: sdk4kk7t, w7z4evk3
+> Inherited from: sdk4kk7t, w7z4evk3, jnpnxd45, yjwn47ft, v5fwewt6
+
+> **Argued, not formalized** (`criterion-fails-with-a-ground`)
+>
+> The criterion can fail on a stock that has a ground: a point can lie in every ground and its withdrawal still keep membership.
+> Let U be the sets of naturals that contain 0 or are infinite. The stock of all naturals has exactly one ground, {0}; withdrawing 0 leaves an infinite set, which is a member, though the withdrawal meets every ground. The failure is not vacuous here, as it is for a family with no ground. Inherited Lean: `B005.CriticHull.hullDecides_needs_finite`, `supportFam_eq`; the witness is described here and not stated in Lean in this corpus.
+>
+> Inherited from: sdk4kk7t, z29bmxvs
 
 <a id="infinite-adopted"></a>
 
@@ -889,6 +1073,15 @@ theorem excluding_infinite_not_minComplete :
 ```
 
 <sub>`Corpus.Withdrawal.excluding_infinite_not_minComplete` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `Research/Memory/Corpus/Withdrawal/Exclusion.lean:79`</sub>
+
+> **Argued, not formalized** (`irrelevant-withdrawal-needs-completeness`)
+>
+> Without completeness, withdrawing premises that lie in no support can lose the exclusion: in the adopted infinite catalogue no premise lies in a support, and withdrawing all of them leaves the empty set, which does not exclude.
+> Both facts are immediate from `Cascade.Support.Infinite.no_support` and `Cascade.Support.Infinite.excludes_iff`. Inherited Lean: `B005.Critic2Withdrawal.irrelevant_withdraw_needs_finite`; the witness is described here and not stated in Lean in this corpus.
+>
+> Shown by: `Infinite.no_support`, `Infinite.excludes_iff`
+>
+> Inherited from: yvt587dt
 
 <a id="infinite-realization"></a>
 
@@ -937,6 +1130,15 @@ theorem realize_resolving {A P : Type} (U : A → Set (Set P))
 <sub>`Corpus.Withdrawal.realize_resolving` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `Research/Memory/Corpus/Withdrawal/Resolution.lean:126`</sub>
 
 Together with `warranting_eq_excluding` this shows that every upward-closed family is the family of an exclusion, and every indexed collection of them the warranting families of one demand. The general development is therefore no more general than the two theories it serves, and a counterexample among families of sets is a counterexample among demands.
+
+> **Argued, not formalized** (`labelled-grounds-need-response-completeness`)
+>
+> Without completeness for every response, the grounds of the responses do not determine what is warranted: two demands can have the same grounds for each response and warrant different responses on the same catalogue.
+> Take one response over the catalogue of all naturals, warranted in the first demand by the infinite sets (`realize_warranting` with `infSets`) and in the second by no set. Neither has a ground (`grounds_infSets`), the second is complete, and the whole catalogue warrants the response only in the first. Inherited Lean: `B007.CriticGroundsReview.minDset_eq_needs_minComplete`; the witness is described here and not stated in Lean in this corpus.
+>
+> Shown by: `grounds_infSets`, `realize_warranting`
+>
+> Inherited from: szj6ew66, mvt27zp8, w7z4evk3
 
 <a id="infinite-independent"></a>
 
@@ -1038,9 +1240,22 @@ theorem not_compact_tails (n : ℕ) : ¬Compact (tails n)
 > **Open question** (`recognizing-completeness`)
 >
 > Which condition on an infinite catalogue, short of finite witnesses, ensures that every excluding subset contains a support?
-> Finite witnesses suffice (`minComplete_of_compact`) and are not necessary (`not_compact_tails`). For premise exclusions, finite witnesses are obtained from compactness of the forbidden locus in the topology generated by the premises; which record systems have that property is itself open. No intrinsic condition for completeness is recorded.
+> Finite witnesses suffice (`minComplete_of_compact`) and are not necessary (`not_compact_tails`). When an exclusion by premises has finite witnesses is argued, not proved, in `finite-witnesses-are-compactness`; which record systems have a compact forbidden locus is itself open. No intrinsic condition for completeness is recorded.
 >
 > Inherited from: cpa2hbm8, ckd32fjw, s8eg9qwr
+
+> **Argued, not formalized** (`finite-witnesses-are-compactness`)
+>
+> For exclusions by premises, every excluding set has a finite excluding subset exactly when the unwanted situations are compact in the topology generated by the sets where a premise fails.
+> A premise set excludes exactly when the sets where its premises fail cover the unwanted situations, so the statement is Alexander's subbasis theorem, which uses choice. A sufficient form: the unwanted situations are compact in some topology in which every premise's truth set is relatively closed. Neither is in Lean anywhere; the equivalence is the Lean target named for this question, and the written proof of the sufficient form is held outside the research server.
+>
+> Inherited from: cpa2hbm8, ckd32fjw, a27vemxb
+
+> **Open question** (`scott-information-systems`)
+>
+> Do premises with their consistency and entailment form a Scott information system, and do finite-witness results transfer through that presentation?
+>
+> Inherited from: cpa2hbm8, ckd32fjw
 
 <a id="stain"></a>
 
@@ -1419,7 +1634,7 @@ theorem Stain.supports_slow_iff (S : Set Stain.Prem) :
 
 ## Beyond this treatment
 
-This account stops at the survival criterion. The following are deliberately not carried; each names where the mathematics lives.
+This account stops at the survival criterion. What follows is not carried, or is carried only as an argument or a question; each item names where the mathematics lives.
 
 > **Note** (`beyond-future-equivalence`)
 >
@@ -1444,17 +1659,17 @@ This account stops at the survival criterion. The following are deliberately not
 
 > **Note** (`beyond-transversal-duality`)
 >
-> Supports are the minimal hitting sets of the violation family, and the minimal withdrawals that lose an exclusion are the minimal transversals of its supports.
-> `dies_iff` gives half of the second statement: the losing withdrawals are the sets meeting every ground. The minimal ones, and the description of supports from the premises each unwanted situation violates, are not carried.
+> Supports as the minimal hitting sets of the violation family, and the minimal losing withdrawals as the minimal transversals of the supports, are argued in this account; their Lean stays in the inherited sources.
+> The statements are `violation-set-form` and `minimal-losing-withdrawals`, and `dies_iff` proves the half of the second that does not mention minimality. Not carried: the inherited Lean for the violation family with its edge cases (`B1B90.isSupport_iff_minimal_hits`, `B1B90.no_support_of_empty_viol`), the corollaries for the constraint set of a listed explanation, and the finite blocker duality as a theorem.
 >
 > Inherited from: s742ze3c, w8fn3cey, gm4bc2e2
 
 > **Note** (`beyond-dependent-records`)
 >
 > Records whose entries depend on one another, or keep multiplicity.
-> Here a withdrawal removes a set of premises from a set. In a justification graph, withdrawing an entry removes what depends on it, and the supports of a reading are the minimal members of its labels and nogoods together, provided every consistent excluder contains a minimal one. Entries with equal content raise the question of copies against independent grounds; one withdrawal does not withdraw a premise accepted twice (`RR13.withdraw_duplicate`).
+> Here a withdrawal removes a set of premises from a set. In a justification graph, withdrawing an entry removes what depends on it, and no function of the background, the contents, the active set, the admitted family and the target computes the family after the withdrawal: the dependence relation must be retained, and the exact retained record is the withdrawal profile, whereas admission is computed from the family (inherited `CascadeResearch.Revision.Copy.dependence_is_retained`, `CascadeResearch.Revision.Copy.discriminator`, `CascadeResearch.Revision.Inquiry.fam_admit`). Entries with equal content raise the question of copies against independent grounds; one withdrawal does not withdraw a premise accepted twice (`RR13.withdraw_duplicate`). What a withdrawal is aimed at is the open item `target-of-a-withdrawal`.
 >
-> Inherited from: h8p6tkmv, n56gptr9, yjwn47ft, fa63nbjq, vy4264r4
+> Inherited from: h8p6tkmv, n56gptr9, vy4264r4
 
 > **Open question** (`referent-support-forms`)
 >
@@ -1482,3 +1697,24 @@ This account stops at the survival criterion. The following are deliberately not
 > Whether future equivalence, the duality and transversal forms, the obstruction catalogue and the dependence forms are recovered from the survival criterion, as the finite withdrawal statements were, is untested.
 >
 > Inherited from: s8eg9qwr
+
+> **Argued, not formalized** (`labels-and-nogoods`)
+>
+> When every consistent excluding set contains a minimal one, and so on a complete catalogue, the supports of an exclusion are the inclusion-minimal members of its labels (minimal consistent excluding sets) and its nogoods (minimal sets admitting no situation) taken together.
+> With no hypothesis a support is a label or a nogood, and every label is a support. A nogood with no label inside it is a support under the hypothesis: a proper subset of it is consistent, so if it excluded it would contain a label. Completeness for the exclusion implies the hypothesis, a support inside a consistent set being a label. Over the naturals the inherited witness has an excluded reading with no support, no label and one nogood, so the equality fails without the hypothesis. The inherited Lean (`Research.A008.Obstruct.supports_eq_minimal`, `Research.A008.Obstruct.NatWitness.supports_ne_minimal`) has not passed a check, and nothing of it is stated in this corpus.
+>
+> Inherited from: fa63nbjq, yjwn47ft
+
+> **Open question** (`target-of-a-withdrawal`)
+>
+> What does a withdrawal withdraw: an entry, a source or a premise; and how do copies and dependent entries follow it?
+> Also open: what reinstating a withdrawn item restores, and what stays justified through a withdrawal and a return. A summary from contents to their supporting sources suffices for withdrawing a whole source; nothing is shown for arbitrary revision. In this account a withdrawal is a set of premises removed from a catalogue, which settles the question by assumption.
+>
+> Inherited from: vy4264r4, h8p6tkmv, n56gptr9
+
+> **Open question** (`reach-of-an-invalidation`)
+>
+> Which earlier communications expressed a conclusion that a later withdrawal has undone, and at what grain: the premise or the report?
+> Also open: what a reopened rival answer asks next, and what standing "was warranted while it stood" has. A proposed first step takes a communication to be a view of the account at a moment, so that "depends on g" reads "g lies in every support of what the view asserted", which on a complete catalogue is essentiality (`essential_iff_forall_support'`).
+>
+> Inherited from: zd22mvpb

@@ -66,6 +66,20 @@ def Essential (C : Set P) (p : P) : Prop :=
 
 Minimality of a support is among all premise sets; the catalogue enters only through S ⊆ C. This is what lets supports be compared across a catalogue and the part of it left after a withdrawal.
 
+> **Note** (`verdicts-as-exclusions`)
+>
+> Excluding X is the answer field of the admitted family being disjoint from X, and admitting no situation is the exclusion of every answer.
+> Adopted: `Cascade.Support.excludes_iff_field`, `Cascade.Support.excludes_univ_iff`. With `Cascade.Support.determined_iff_excludes` these make determination and "no admissible situation" exclusions; the underdetermined verdict is argued in the inherited sources and has no declaration.
+>
+> Inherited from: mapg3xf8, y8hqzw3e
+
+> **Note** (`withdrawal-needs-a-premise-record`)
+>
+> Withdrawal is not an operation on admitted families: two premise records with the same admitted family can differ after the same premise is withdrawn.
+> So the catalogue of premise identities, assumed here from the first line, is a datum and not a presentation of the family. Adopted: `Cascade.Supply.no_withdraw_on_families`, with `Cascade.Supply.famOf_perm` (the order of a record does not matter) and `Cascade.Supply.withdraw_field_sup` (withdrawal only enlarges the answer field).
+>
+> Inherited from: qw4f6j94, zd22mvpb, vy4264r4
+
 <a id="objects-family"></a>
 
 ### Sufficient sets and their grounds
@@ -204,6 +218,13 @@ theorem single_dies_iff {α : Type} {U : Set (Set α)} (hU : IsUpperSet U) {C : 
 No hypothesis that C itself is a member is needed in `single_dies_iff`: if C is not a member then, by upward closure, neither is C ∖ {p} and C contains no ground, so both sides hold.
 
 Completeness is used in one direction only. That a surviving ground gives membership is `survives_of_ground`. That surviving membership gives a surviving ground is where a member of U inside C must contain a ground.
+
+> **Note** (`tests-on-retained-sets`)
+>
+> When upward closure is all that is known of a family, consistent results of passed tests P and failed tests N on retained sets fix the verdict on a set K exactly when K contains a member of P or lies inside a member of N.
+> This uses no grounds and no completeness. Inherited `B010.Comparisons.determined_iff`; it belongs with comparison menus, which this account does not carry.
+>
+> Inherited from: z29bmxvs
 
 <a id="criterion-exact"></a>
 
@@ -388,11 +409,18 @@ So on a complete excluding catalogue the essential premises are the premises com
 > **Limit** (`essential-needs-completeness`)
 >
 > Without completeness "lies in every support" does not imply "essential".
-> In the adopted infinite catalogue no set is a support, so every premise lies in every support vacuously, while removing one premise from the catalogue leaves an unbounded set, which still excludes. The adopted release states this as `Cascade.Support.Infinite.none_essential`. The catalogue is described in the section on the infinite case.
+> In the adopted infinite catalogue no set is a support, so every premise lies in every support vacuously, while removing one premise from the catalogue leaves an unbounded set, which still excludes. The adopted release states this as `Cascade.Support.Infinite.none_essential`. The catalogue is described in the section on the infinite case. This failure is vacuous, since no support exists; `criterion-fails-with-a-ground` describes a stock with a ground whose one point can be withdrawn and membership kept.
 >
 > Shown by: `Infinite.no_support`, `Infinite.excludes_iff`, `excluding_infinite_not_minComplete`
 >
 > Inherited from: h46a43va
+
+> **Note** (`alternatives-and-synergy`)
+>
+> The adopted two-premise witnesses for the two extremes: two singleton supports, so that no premise is essential and either can go, and one two-premise support, so that each premise is essential and neither excludes alone.
+> Adopted: `Cascade.Support.Alternatives.alternatives`, `Cascade.Support.Alternatives.member_removal_keeps`, `Cascade.Support.Synergy.synergy`. The worked inquiry shows the first with three disjoint supports and does not use these.
+>
+> Inherited from: drc2nte8
 
 <a id="determined"></a>
 
@@ -452,6 +480,20 @@ theorem determined_survives_iff {M A P : Type} {base : Set M} {prem : P → M �
 <sub>`Corpus.Withdrawal.determined_survives_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `Research/Memory/Corpus/Withdrawal/Exclusion.lean:107`</sub>
 
 The supports here are supports of the exclusion of every other answer, within C. The hypothesis that C determines a supplies the admitted situation; completeness is asked of that one exclusion.
+
+> **Note** (`no-situation-excludes-everything`)
+>
+> A premise set that admits no situation excludes every answer and warrants every response, so a support fixes an answer only together with an admitted situation.
+> The supports of the exclusion of every answer are the minimal premise sets admitting no situation. This is why `determined_sub_iff` and `exact_resolution_iff` ask that the catalogue determine a, which supplies the situation. Adopted: `Cascade.Support.conflict_excludes_everything`, `Cascade.Support.determined_of_support`, `Cascade.Support.excludes_univ_iff`.
+>
+> Inherited from: drc2nte8, mapg3xf8, y8hqzw3e
+
+> **Note** (`added-supply-and-bounds`)
+>
+> A determination reached with added premises need not hold on the record alone, and fewer premises give a larger answer field.
+> Adopted: `Cascade.Approximation.added_supply_determines_not_record`, `Cascade.Support.field_anti`, and `Cascade.Approximation.famOf_bounds`, by which fewer premises bound the admitted family from outside and more premises from inside.
+>
+> Inherited from: s6y8rsht
 
 <a id="any-answer"></a>
 
@@ -527,6 +569,13 @@ theorem isUpperSet_resolving {M A P : Type} {R : M → A → Prop} {base : Set M
 
 <sub>`Corpus.Withdrawal.isUpperSet_resolving` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `Research/Memory/Corpus/Withdrawal/Resolution.lean:52`</sub>
 
+> **Note** (`common-warranted-response`)
+>
+> A family of premise sets has a response warranted by all of them exactly when the union of their admitted families has a uniformly acceptable response.
+> Inherited `B006.Critic.common_warrant_iff`; it belongs with the obstruction catalogue, which this account does not carry.
+>
+> Inherited from: e6587cgm, mvt27zp8, ts5h2q63
+
 <a id="two-criteria"></a>
 
 ### Two criteria from one theorem
@@ -595,6 +644,8 @@ theorem ground_resolving_ground_response {M A P : Type} {R : M → A → Prop} {
 ```
 
 <sub>`Corpus.Withdrawal.ground_resolving_ground_response` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `Research/Memory/Corpus/Withdrawal/Resolution.lean:83`</sub>
+
+The statement gives some response of which the set is a ground. It does not say that the set is a ground of every response it warrants; that form is inherited and is recorded below as not yet rebuilt here.
 
 <a id="label-loss"></a>
 
@@ -806,11 +857,11 @@ theorem not_minComplete_infSets :
 > **Limit** (`criterion-needs-completeness`)
 >
 > Without minimal-ground completeness the survival criterion fails, and in the strongest way: for an upward-closed family, with nothing withdrawn.
-> When a family has no grounds every statement read from grounds is vacuous. Every point lies in every ground; every withdrawal, the empty one included, meets every ground. The hitting form would report every membership destroyed.
+> When a family has no grounds every statement read from grounds is vacuous. Every point lies in every ground; every withdrawal, the empty one included, meets every ground. The hitting form would report every membership destroyed. A failure that is not vacuous is described in `criterion-fails-with-a-ground`. The inherited sources show the failure on a stock with no ground four more times, with witnesses this account does not need: windows over the naturals (`Research.A007.Critic.minimal_form_needs_finite`), the proper subsets of the naturals (`Research.A008.Obstruct.NatWitness`, whose Lean has not passed a check), and the realized demands of the infinite sets (`B006.Grounds.recovery_fails_infinite`, `B007.CriticGroundsReview.withdraw_resolves_fails_infinite`).
 >
 > Shown by: `survives_fails_infinite`, `not_minComplete_infSets`
 >
-> Inherited from: sdk4kk7t, w7z4evk3
+> Inherited from: sdk4kk7t, w7z4evk3, jnpnxd45, yjwn47ft, v5fwewt6
 
 <a id="infinite-adopted"></a>
 
@@ -1359,7 +1410,7 @@ theorem Stain.supports_slow_iff (S : Set Stain.Prem) :
 
 ## Beyond this treatment
 
-This account stops at the survival criterion. The following are deliberately not carried; each names where the mathematics lives.
+This account stops at the survival criterion. What follows is not carried, or is carried only as an argument or a question; each item names where the mathematics lives.
 
 > **Note** (`beyond-future-equivalence`)
 >
@@ -1384,17 +1435,17 @@ This account stops at the survival criterion. The following are deliberately not
 
 > **Note** (`beyond-transversal-duality`)
 >
-> Supports are the minimal hitting sets of the violation family, and the minimal withdrawals that lose an exclusion are the minimal transversals of its supports.
-> `dies_iff` gives half of the second statement: the losing withdrawals are the sets meeting every ground. The minimal ones, and the description of supports from the premises each unwanted situation violates, are not carried.
+> Supports as the minimal hitting sets of the violation family, and the minimal losing withdrawals as the minimal transversals of the supports, are argued in this account; their Lean stays in the inherited sources.
+> The statements are `violation-set-form` and `minimal-losing-withdrawals`, and `dies_iff` proves the half of the second that does not mention minimality. Not carried: the inherited Lean for the violation family with its edge cases (`B1B90.isSupport_iff_minimal_hits`, `B1B90.no_support_of_empty_viol`), the corollaries for the constraint set of a listed explanation, and the finite blocker duality as a theorem.
 >
 > Inherited from: s742ze3c, w8fn3cey, gm4bc2e2
 
 > **Note** (`beyond-dependent-records`)
 >
 > Records whose entries depend on one another, or keep multiplicity.
-> Here a withdrawal removes a set of premises from a set. In a justification graph, withdrawing an entry removes what depends on it, and the supports of a reading are the minimal members of its labels and nogoods together, provided every consistent excluder contains a minimal one. Entries with equal content raise the question of copies against independent grounds; one withdrawal does not withdraw a premise accepted twice (`RR13.withdraw_duplicate`).
+> Here a withdrawal removes a set of premises from a set. In a justification graph, withdrawing an entry removes what depends on it, and no function of the background, the contents, the active set, the admitted family and the target computes the family after the withdrawal: the dependence relation must be retained, and the exact retained record is the withdrawal profile, whereas admission is computed from the family (inherited `CascadeResearch.Revision.Copy.dependence_is_retained`, `CascadeResearch.Revision.Copy.discriminator`, `CascadeResearch.Revision.Inquiry.fam_admit`). Entries with equal content raise the question of copies against independent grounds; one withdrawal does not withdraw a premise accepted twice (`RR13.withdraw_duplicate`). What a withdrawal is aimed at is the open item `target-of-a-withdrawal`.
 >
-> Inherited from: h8p6tkmv, n56gptr9, yjwn47ft, fa63nbjq, vy4264r4
+> Inherited from: h8p6tkmv, n56gptr9, vy4264r4
 
 > **Note** (`beyond-referents`)
 >
