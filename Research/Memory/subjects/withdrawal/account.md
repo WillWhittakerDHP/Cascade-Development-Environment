@@ -105,7 +105,7 @@ Completeness is used in one direction only. That a surviving ground gives member
 
 {{lean minComplete_iff_survives}}
 
-For an upward-closed U and a fixed stock C, the criterion holds for every withdrawal if and only if C is complete. The proof of the new direction withdraws a complement: given a member T ⊆ C, withdraw C ∖ T; what is left is T, and a ground of C that avoids C ∖ T lies inside T. So no weaker condition on the pair (U, C) gives the criterion for all withdrawals, and the remaining question is when completeness holds.
+For an upward-closed U and a fixed stock C, the criterion holds for every withdrawal if and only if C is complete. The statement below carries only the forward half of the criterion (what survives contains a ground that the withdrawal avoids); the other half is free by `survives_of_ground`. The proof of the new direction withdraws a complement: given a member T ⊆ C, withdraw C ∖ T; what is left is T, and a ground of C that avoids C ∖ T lies inside T. So no weaker condition on the pair (U, C) gives the criterion for all withdrawals, and the remaining question is when completeness holds.
 
 The statement quantifies over all withdrawals from one stock. It does not say that the criterion fails for each withdrawal from an incomplete stock.
 
@@ -123,7 +123,7 @@ Compactness is sufficient and not necessary; the section on the infinite case gi
 
 > [!argued] finite-forbidden-locus-compact
 > If only finitely many situations of the background answer in X, the family excluding X is compact, so every catalogue, finite or not, is complete for that exclusion.
-> An excluding set contains, for each of the finitely many unwanted situations, a premise that fails there, and those premises already exclude; completeness follows by `minComplete_of_compact`. This source of completeness is a condition on the situations and not on the catalogue. Inherited Lean, not in this corpus: `compactIn_of_finite_bad`, with the characterizations of essential and relevant premises under the same hypothesis.
+> An excluding set contains, for each of the finitely many unwanted situations, a premise that fails there, and those premises already exclude; completeness follows by `minComplete_of_compact`. This source of completeness is a condition on the situations and not on the catalogue. Inherited Lean, not in this corpus: `compactIn_of_finite_bad` in `ce22/SupportArchitecture.lean` at `exp:8ad4a06e` (card `a27vemxb`), with the characterizations of essential and relevant premises under the same hypothesis.
 > from: a27vemxb
 > grounds: minComplete_of_compact
 
@@ -389,7 +389,7 @@ Withdraw nothing from the stock of all naturals. Membership holds, and no ground
 
 > [!argued] criterion-fails-with-a-ground
 > The criterion can fail on a stock that has a ground: a point can lie in every ground and its withdrawal still keep membership.
-> Let U be the sets of naturals that contain 0 or are infinite. The stock of all naturals has exactly one ground, {0}; withdrawing 0 leaves an infinite set, which is a member, though the withdrawal meets every ground. The failure is not vacuous here, as it is for a family with no ground. Inherited Lean: `B005.CriticHull.hullDecides_needs_finite`, `supportFam_eq`; the witness is described here and not stated in Lean in this corpus.
+> Let U be the sets of naturals that contain 0 or are infinite. The stock of all naturals has exactly one ground, {0}; withdrawing 0 leaves an infinite set, which is a member, though the withdrawal meets every ground. The failure is not vacuous here, as it is for a family with no ground. Inherited Lean, in `Research/B005/CriticHullInfinite.lean` at `exp:1b87ece9`: `B005.CriticHull.supportFam_eq` and `B005.CriticHull.hullDecides_needs_finite`; the witness is described here and not stated in Lean in this corpus.
 > from: sdk4kk7t z29bmxvs
 
 ### The same failure in the adopted catalogue {#infinite-adopted}
@@ -418,7 +418,7 @@ If each U a is upward closed, the premise sets warranting a in this demand are e
 
 {{lean realize_warranting realize_resolving}}
 
-Together with `warranting_eq_excluding` this shows that every upward-closed family is the family of an exclusion, and every indexed collection of them the warranting families of one demand. The general development is therefore no more general than the two theories it serves, and a counterexample among families of sets is a counterexample among demands.
+Composed with `warranting_eq_excluding`, taking a single response, this gives that every upward-closed family is the family of an exclusion, and every indexed collection of upward-closed families the warranting families of one demand. The composition is immediate and is not stated as a theorem of its own. For upward-closed families the general development is therefore no more general than the two theories it serves, and a counterexample among upward-closed families of sets is a counterexample among demands. Families that are not upward closed, which the general development also covers, are not realized this way.
 
 > [!argued] labelled-grounds-need-response-completeness
 > Without completeness for every response, the grounds of the responses do not determine what is warranted: two demands can have the same grounds for each response and warrant different responses on the same catalogue.
@@ -428,11 +428,11 @@ Together with `warranting_eq_excluding` this shows that every upward-closed fami
 
 ### The two levels are independent {#infinite-independent}
 
-Let `tails n` be the sets of naturals that contain every natural from n on. Each has the ground [n, ∞), which lies inside every member, so the stock of all naturals is complete for each. Their union, the sets containing all sufficiently large naturals, has no ground: remove n from a member containing [n, ∞) and it still contains [n + 1, ∞).
+Let `tails n` be the sets of naturals that contain every natural from n on. Each has the ground [n, ∞), which lies inside every member, so the stock of all naturals is complete for each. Their union, the sets containing all sufficiently large naturals, has no ground: remove n from a member containing [n, ∞) and it still contains [n + 1, ∞). The statements below assert only that the stock is complete for each part and not for the union; that the union has no ground at all is the argument just given, which sits in the proof and is not a statement of the corpus.
 
 {{lean tails isGround_tails parts_complete_union_not}}
 
-In the other direction take two families, the nonempty sets and the infinite sets. Their union is the nonempty sets, whose grounds are the singletons; one part is the family with no ground.
+In the other direction take two families, the nonempty sets and the infinite sets. Their union is the nonempty sets, whose grounds are the singletons (used in the proof, not stated separately); one part is the family with no ground.
 
 {{lean nonemptyOrInf union_complete_part_not}}
 
@@ -442,7 +442,7 @@ Realized as demands over the catalogue of all naturals, these give the two separ
 
 > [!limit] levels-independent
 > On an infinite catalogue, completeness for every response neither implies nor is implied by completeness for the resolving sets.
-> In the first demand each response obeys its criterion, and whether the demand is still resolved cannot be read from minimal resolving sets, since there are none. In the second the demand obeys its criterion while one of its responses does not.
+> In the first demand each response obeys its criterion, and whether the demand is still resolved cannot be read from minimal resolving sets: the witness shows the resolving sets are not complete, and by the argument above there are in fact none. In the second the demand obeys its criterion while one of its responses does not.
 > grounds: responses_complete_resolution_not resolution_complete_response_not
 > from: v5fwewt6 w7z4evk3
 
@@ -451,11 +451,11 @@ Realized as demands over the catalogue of all naturals, these give the two separ
 Completeness does not require finite witnesses. The stock of all naturals is complete for `tails n`, by the first part of `parts_complete_union_not`, and every member of `tails n` contains [n, ∞) and so is infinite (`infinite_of_mem_tails`). A family can therefore be complete on a stock without being compact.
 
 {{lean not_compact_tails}}
- What does characterize completeness on an infinite catalogue is not known.
+ Completeness is characterized by the criterion itself (`minComplete_iff_survives`); no intrinsic condition on the situations and premises that characterizes it on an infinite catalogue is known.
 
 > [!open] recognizing-completeness
-> Which condition on an infinite catalogue, short of finite witnesses, ensures that every excluding subset contains a support?
-> Finite witnesses suffice (`minComplete_of_compact`) and are not necessary (`not_compact_tails`). When an exclusion by premises has finite witnesses is argued, not proved, in `finite-witnesses-are-compactness`; which record systems have a compact forbidden locus is itself open. No intrinsic condition for completeness is recorded.
+> Which condition on the situations and premises, short of finite witnesses, ensures that every excluding subset of an infinite catalogue contains a support?
+> Finite witnesses are a condition on the family, whatever the catalogue; they suffice (`minComplete_of_compact`) and are not necessary (`not_compact_tails`, which is about a family of sets and bears on exclusions through `realize_warranting`). When an exclusion by premises has finite witnesses is argued, not proved, in `finite-witnesses-are-compactness`; which record systems have a compact forbidden locus is itself open. No intrinsic condition for completeness is recorded.
 > from: cpa2hbm8 ckd32fjw s8eg9qwr
 
 > [!argued] finite-witnesses-are-compactness

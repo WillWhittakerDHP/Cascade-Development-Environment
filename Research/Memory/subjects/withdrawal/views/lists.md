@@ -14,7 +14,7 @@
 - `min-resolving-equality-exact-condition` (§levels) Which catalogues have their minimal resolving sets equal to the inclusion-minimal grounds of the responses? From v5fwewt6, mvt27zp8.
 - `two-levels-in-cases` (§levels) Do recorded cases show the two levels apart: a response lost while the demand stays resolved, with the minimal resolving sets the inclusion-minimal grounds of the responses? From ts5h2q63, mvt27zp8.
 - `label-loss-non-relabelling` (§label-loss) The pair of demands here differs by exchanging two labels. An inherited witness separates two demands with the same resolving sets that are not relabellings of one another; it has not been rebuilt in this corpus. From szj6ew66, mvt27zp8, s8eg9qwr.
-- `recognizing-completeness` (§infinite-recognizing) Which condition on an infinite catalogue, short of finite witnesses, ensures that every excluding subset contains a support? From cpa2hbm8, ckd32fjw, s8eg9qwr.
+- `recognizing-completeness` (§infinite-recognizing) Which condition on the situations and premises, short of finite witnesses, ensures that every excluding subset of an infinite catalogue contains a support? From cpa2hbm8, ckd32fjw, s8eg9qwr.
 - `scott-information-systems` (§infinite-recognizing) Do premises with their consistency and entailment form a Scott information system, and do finite-witness results transfer through that presentation? From cpa2hbm8, ckd32fjw.
 - `stain-variations-not-modelled` (§stain-withdrawals) Three variations of the inquiry are not modelled: adding an observation, reinterpreting a reading, and admitting another source. From zd22mvpb, vy4264r4.
 - `referent-support-forms` (§beyond) Do the support forms of the referent results fail on infinite catalogues, and does completeness of the follow-up's Yes and No ground families restore them? Settled in part by `exclusion_survives_iff`, `excluding_infinite_not_minComplete`. From kyr78rwj, pmhb26r4.
@@ -58,7 +58,8 @@
 
 ## Reviews
 
-None recorded.
+- §criterion · cascade-critic, CE-28 (independent) · 2026-12-16 · no false statement; wording defects · **outrun by a later change** · Read every sentence, embedded statement and block of the section and its subsections against Core, Infinite, Exclusion and Resolution at e84a00d8. No elaboration run. Found six defects of wording or fit, none a false statement; each is corrected in the revision that follows this one, which the reviewer has not read.
+- §infinite · cascade-critic, CE-28 (independent) · 2026-12-16 · no false statement; wording defects · **outrun by a later change** · Read every sentence, embedded statement and block of the section and its subsections against Core, Infinite, Exclusion and Resolution at e84a00d8. No elaboration run. Found six defects of wording or fit, none a false statement; each is corrected in the revision that follows this one, which the reviewer has not read.
 
 ## Corpus declarations without a home
 

@@ -259,9 +259,15 @@ class Subject:
                 return s
         return None
 
-    def section_digest(self, s):
-        """Changes when the passage's words change, or the meaning of a statement it embeds, cites or mentions."""
+    def section_digest(self, s, own=False):
+        """Changes when the passage's words change, or the meaning of a statement it embeds, cites or mentions.
+        A section is examined with its subsections, so a change in any of them changes it too."""
         parts = []
+        if not own:
+            for x in self.sections[self.sections.index(s) + 1:]:
+                if x["level"] <= s["level"]:
+                    break
+                parts.append(x["id"] + "=" + self.section_digest(x, own=True))
         for kind, v in s["items"]:
             if kind == "p":
                 parts.append(" ".join(v.split()))
@@ -1437,7 +1443,7 @@ def cmd_review(S, args):
     a statement in it, marks the review as outrun; nothing is deleted."""
     sid = args.rest[0] if args.rest else sys.exit("review: name the section id")
     sec = S.section(sid) or sys.exit(f"no section '{sid}'")
-    who = args.by[0] if args.by else sys.exit("review: say who examined it with --by")
+    who = ", ".join(x.strip() for x in args.by) if args.by else sys.exit("review: say who examined it with --by")
     r = {"section": sid, "by": who, "on": subprocess.run(["date", "-u", "+%Y-%m-%d"], capture_output=True, text=True).stdout.strip(),
          "verdict": args.verdict or "read", "note": args.note or "", "digest": S.section_digest(sec)}
     path = os.path.join(S.dir, "reviews.json")

@@ -71,7 +71,7 @@ python3 Research/Memory/tools/selftest.py      the behaviours above, on a throwa
 
 `facts` prints a digest. The same sources on the same release give the same digest in a cloud session and in a Lab workspace, which is how the two are compared.
 
-A review records the version of the passage it examined. If the words change, or a definition changes under a statement in it, the review is reported as outrun; it is never deleted and never silently carried forward.
+A review records the version of the passage it examined; a review of a section covers its subsections. If the words change, or a definition changes under a statement in it, the review is reported as outrun; it is never deleted and never silently carried forward.
 
 ## Starting another subject
 

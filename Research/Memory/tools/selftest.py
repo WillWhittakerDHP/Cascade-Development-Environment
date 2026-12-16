@@ -147,11 +147,25 @@ def main():
     # 7. a review is outrun when its passage changes
     run(tmp, "review", SUBJECT, sec, "--by", "selftest", "--note", "read against the Lean")
     out = run(tmp, "check", SUBJECT)
-    check("a fresh review is current", "examined an earlier version" not in out, out)
+    mine = lambda o: [l for l in o.split("\n") if "by selftest (" in l and "examined an earlier version" in l]
+    check("a fresh review is current", not mine(out), out)
     acct = read(tmp, "account.md").replace("{#" + sec + "}", "{#" + sec + "}\n\nA sentence added after the review.", 1)
     open(path(tmp, "account.md"), "w").write(acct)
     out = run(tmp, "check", SUBJECT)
-    check("editing the passage marks the review as outrun", "examined an earlier version" in out, out)
+    check("editing the passage marks the review as outrun", bool(mine(out)), out)
+    lines = read(tmp, "account.md").split("\n")
+    top = next(i for i, l in enumerate(lines) if l.startswith("## ") and any(
+        m.startswith("### ") for m in lines[i + 1:next((j for j in range(i + 1, len(lines)) if lines[j].startswith("## ")), len(lines))]))
+    parent = lines[top].split("{#")[1].rstrip("}")
+    run(tmp, "review", SUBJECT, parent, "--by", "selftest, second reader", "--note", "with its subsections")
+    sub = next(i for i in range(top + 1, len(lines)) if lines[i].startswith("### "))
+    lines.insert(sub + 1, "\nA sentence added to a subsection after the review.")
+    open(path(tmp, "account.md"), "w").write("\n".join(lines))
+    states = {r["section"]: r for r in json.load(open(path(tmp, "reviews.json")))["reviews"]}
+    out = run(tmp, "show", SUBJECT, "--view", "lists")
+    line = next((l for l in out.split("\n") if l.startswith(f"- §{parent} ")), "")
+    check("a review of a section is outrun by a change in one of its subsections, and keeps its reviewer's full name",
+          states[parent]["by"] == "selftest, second reader" and "current" not in line.split("·")[4] and line != "", line or out[-400:])
     shutil.rmtree(tmp)
 
     print(f"\n{'FAILED' if failures else 'passed'}: {len(failures)} failure(s)")

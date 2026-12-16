@@ -239,7 +239,7 @@ theorem minComplete_iff_survives {α : Type} {U : Set (Set α)} (hU : IsUpperSet
 
 <sub>`Corpus.Withdrawal.minComplete_iff_survives` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `Research/Memory/Corpus/Withdrawal/Core.lean:77`</sub>
 
-For an upward-closed U and a fixed stock C, the criterion holds for every withdrawal if and only if C is complete. The proof of the new direction withdraws a complement: given a member T ⊆ C, withdraw C ∖ T; what is left is T, and a ground of C that avoids C ∖ T lies inside T. So no weaker condition on the pair (U, C) gives the criterion for all withdrawals, and the remaining question is when completeness holds.
+For an upward-closed U and a fixed stock C, the criterion holds for every withdrawal if and only if C is complete. The statement below carries only the forward half of the criterion (what survives contains a ground that the withdrawal avoids); the other half is free by `survives_of_ground`. The proof of the new direction withdraws a complement: given a member T ⊆ C, withdraw C ∖ T; what is left is T, and a ground of C that avoids C ∖ T lies inside T. So no weaker condition on the pair (U, C) gives the criterion for all withdrawals, and the remaining question is when completeness holds.
 
 The statement quantifies over all withdrawals from one stock. It does not say that the criterion fails for each withdrawal from an incomplete stock.
 
@@ -952,13 +952,13 @@ theorem realize_resolving {A P : Type} (U : A → Set (Set P))
 
 <sub>`Corpus.Withdrawal.realize_resolving` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `Research/Memory/Corpus/Withdrawal/Resolution.lean:126`</sub>
 
-Together with `warranting_eq_excluding` this shows that every upward-closed family is the family of an exclusion, and every indexed collection of them the warranting families of one demand. The general development is therefore no more general than the two theories it serves, and a counterexample among families of sets is a counterexample among demands.
+Composed with `warranting_eq_excluding`, taking a single response, this gives that every upward-closed family is the family of an exclusion, and every indexed collection of upward-closed families the warranting families of one demand. The composition is immediate and is not stated as a theorem of its own. For upward-closed families the general development is therefore no more general than the two theories it serves, and a counterexample among upward-closed families of sets is a counterexample among demands. Families that are not upward closed, which the general development also covers, are not realized this way.
 
 <a id="infinite-independent"></a>
 
 ### The two levels are independent
 
-Let `tails n` be the sets of naturals that contain every natural from n on. Each has the ground [n, ∞), which lies inside every member, so the stock of all naturals is complete for each. Their union, the sets containing all sufficiently large naturals, has no ground: remove n from a member containing [n, ∞) and it still contains [n + 1, ∞).
+Let `tails n` be the sets of naturals that contain every natural from n on. Each has the ground [n, ∞), which lies inside every member, so the stock of all naturals is complete for each. Their union, the sets containing all sufficiently large naturals, has no ground: remove n from a member containing [n, ∞) and it still contains [n + 1, ∞). The statements below assert only that the stock is complete for each part and not for the union; that the union has no ground at all is the argument just given, which sits in the proof and is not a statement of the corpus.
 
 ```lean
 def tails (n : ℕ) : Set (Set ℕ) := {S | Set.Ici n ⊆ S}
@@ -981,7 +981,7 @@ theorem parts_complete_union_not :
 
 <sub>`Corpus.Withdrawal.parts_complete_union_not` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `Research/Memory/Corpus/Withdrawal/Infinite.lean:60`</sub>
 
-In the other direction take two families, the nonempty sets and the infinite sets. Their union is the nonempty sets, whose grounds are the singletons; one part is the family with no ground.
+In the other direction take two families, the nonempty sets and the infinite sets. Their union is the nonempty sets, whose grounds are the singletons (used in the proof, not stated separately); one part is the family with no ground.
 
 ```lean
 def nonemptyOrInf (b : Bool) : Set (Set ℕ) := if b then {S | S.Nonempty} else infSets
@@ -1031,7 +1031,7 @@ theorem resolution_complete_response_not :
 > **Limit** (`levels-independent`)
 >
 > On an infinite catalogue, completeness for every response neither implies nor is implied by completeness for the resolving sets.
-> In the first demand each response obeys its criterion, and whether the demand is still resolved cannot be read from minimal resolving sets, since there are none. In the second the demand obeys its criterion while one of its responses does not.
+> In the first demand each response obeys its criterion, and whether the demand is still resolved cannot be read from minimal resolving sets: the witness shows the resolving sets are not complete, and by the argument above there are in fact none. In the second the demand obeys its criterion while one of its responses does not.
 >
 > Shown by: `responses_complete_resolution_not`, `resolution_complete_response_not`
 >
@@ -1049,7 +1049,7 @@ theorem not_compact_tails (n : ℕ) : ¬Compact (tails n)
 
 <sub>`Corpus.Withdrawal.not_compact_tails` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `Research/Memory/Corpus/Withdrawal/Infinite.lean:55`</sub>
 
- What does characterize completeness on an infinite catalogue is not known.
+ Completeness is characterized by the criterion itself (`minComplete_iff_survives`); no intrinsic condition on the situations and premises that characterizes it on an infinite catalogue is known.
 
 <a id="stain"></a>
 

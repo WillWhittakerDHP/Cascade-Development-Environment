@@ -1,0 +1,20 @@
+{
+ "reviews": [
+  {
+   "section": "criterion",
+   "by": "cascade-critic, CE-28 (independent)",
+   "on": "2026-12-16",
+   "verdict": "no false statement; wording defects",
+   "note": "Read every sentence, embedded statement and block of the section and its subsections against Core, Infinite, Exclusion and Resolution at e84a00d8. No elaboration run. Found six defects of wording or fit, none a false statement; each is corrected in the revision that follows this one, which the reviewer has not read.",
+   "digest": "948eea012a20d551"
+  },
+  {
+   "section": "infinite",
+   "by": "cascade-critic, CE-28 (independent)",
+   "on": "2026-12-16",
+   "verdict": "no false statement; wording defects",
+   "note": "Read every sentence, embedded statement and block of the section and its subsections against Core, Infinite, Exclusion and Resolution at e84a00d8. No elaboration run. Found six defects of wording or fit, none a false statement; each is corrected in the revision that follows this one, which the reviewer has not read.",
+   "digest": "81c3f1b8eafd5a61"
+  }
+ ]
+}
