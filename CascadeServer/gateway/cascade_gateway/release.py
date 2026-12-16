@@ -12,7 +12,7 @@ is the review point. Adoption stays the Owner's: nothing here registers, verifie
 """
 from __future__ import annotations
 
-import datetime, hashlib, json, os, re, subprocess, time
+import datetime, hashlib, json, os, re, subprocess, tempfile, time
 
 from . import core as C
 
@@ -139,17 +139,21 @@ def lean_tree_digest(root) -> tuple[str, int]:
     return hashlib.sha256("\n".join(sorted(rows)).encode()).hexdigest(), len(rows)
 
 
-async def check(principal: C.Principal, ws: str, targets: list[str] | None = None) -> dict:
+async def check(principal: C.Principal, ws: str, targets: list[str] | None = None, commission: str | None = None,
+                participant_id: str | None = None) -> dict:
     C.require(principal, "lean")
     m = _release_ws(ws)
+    called_by = {k: v for k, v in (("commission", commission), ("participant_id", participant_id))
+                 if isinstance(v, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", v)}
     if targets and (len(targets) > 20 or any(not re.match(r"^[A-Za-z0-9_.+:]{1,120}$", t) for t in targets)):
         raise C.GatewayError("targets: up to 20 Lake target names (default: the project's default targets)")
     slot = _build_slot({"workspace": ws, "probe": bool(m.get("probe")), "by": principal.name,
-                        "commission": m.get("commission"), "started_at": C.now()})
+                        "commission": called_by.get("commission") or m.get("commission"),
+                        "workspace_commission": m.get("commission"), "started_at": C.now()})
     if slot is None:
         raise SlotsBusy(_busy_message())
     try:
-        return await _check(principal, ws, m, targets)
+        return await _check(principal, ws, m, targets, called_by)
     finally:
         slot.close()
 
@@ -196,11 +200,16 @@ def _busy_message() -> str:
             "built and no receipt was written.")
 
 
-async def _check(principal: C.Principal, ws: str, m: dict, targets) -> dict:
+async def _check(principal: C.Principal, ws: str, m: dict, targets, called_by: dict | None = None) -> dict:
     p = _pin(ws)
     head = C.git(ws, "rev-parse", "HEAD").strip()
     dirty = [ln for ln in C.git(ws, "status", "--porcelain", "--", ".", *EXCLUDE).splitlines()]
     digest, nfiles = lean_tree_digest(C.WS_ROOT / ws / "repo" / PROJECT)
+    src_base = m.get("base_commit") or head
+    try:
+        patch, patch_files = source_patch(ws, src_base)
+    except Exception as e:  # noqa: BLE001 — recorded in the receipt, never fatal to a check
+        patch, patch_files = None, f"not kept: {type(e).__name__}: {str(e)[:200]}"
     t0 = time.time()
     rec, out, err = await C.run_job(ws, "elab", ["release-check", *(targets or [])], timeout=3600)
     try:
@@ -236,6 +245,7 @@ async def _check(principal: C.Principal, ws: str, m: dict, targets) -> dict:
                "secs": round(time.time() - t0, 1), "build_secs": res.get("build_secs"),
                "resources": res.get("resources"), "checked_at": C.now(), "checked_by": principal.name,
                "commission": m.get("commission"), "created_by_participant": m.get("created_by_participant"),
+               "called_by": called_by or {},
                "server_job": rec.get("job"), "exit": rec.get("exit"),
                "imports": res.get("imports"), "books": res.get("books"), "partition": res.get("partition"),
                "axiom_comparison": axd,
@@ -250,8 +260,15 @@ async def _check(principal: C.Principal, ws: str, m: dict, targets) -> dict:
                                "in `rules` passed; a rule that could not run is `unchecked`, never passed. "
                                "`outcome` says which. Not an adoption."
                                + (" A PROBE: an experimental substitution, never published." if m.get("probe") else "")}
+    if patch is not None:
+        receipt["source"] = {"base_commit": src_base, "patch_sha256": hashlib.sha256(patch.encode()).hexdigest(),
+                             "patch_bytes": len(patch.encode()), "files": patch_files,
+                             "reproduce": f"check out {src_base} of {m['repository']} and `git apply --binary` the "
+                                          "kept patch; lean_tree_sha256 must then match"}
+    else:
+        receipt["source"] = {"base_commit": src_base, "patch": patch_files}
     C.write_file(ws, RECEIPT, json.dumps(receipt, indent=1) + "\n")
-    kept = _keep_receipt(ws, receipt, axfull)
+    kept = _keep_receipt(ws, receipt, axfull, patch)
     C.touch_ws(ws)
     return {**receipt, "receipt": RECEIPT, "kept_receipt": kept, "tail": res.get("tail", "")}
 
@@ -264,14 +281,37 @@ def _status(r) -> dict:
             **({"violations": r["violations"]} if "violations" in r else {})}
 
 
-def _keep_receipt(ws: str, receipt: dict, axfull: dict | None) -> str:
+def _keep_receipt(ws: str, receipt: dict, axfull: dict | None, patch: str | None = None) -> str:
     """Every run's receipt, with the full axiom comparison, in the gateway's state: kept after the workspace
-    retires (#251)."""
+    retires (#251), with the patch of the source it checked beside it (<stamp>.patch; CE-23 #423.8). The gateway
+    state is sealed in every backup, so a candidate checked here is recoverable from the receipt alone."""
     d = RECEIPTS / ws
     d.mkdir(parents=True, exist_ok=True)
     name = receipt["checked_at"].replace(":", "") + ".json"
+    if patch is not None:
+        pf = d / (name[:-5] + ".patch")
+        pf.write_text(patch)
+        receipt["source"]["patch"] = f"{ws}/{pf.name}"
     C.atomic_json(d / name, {**receipt, "axiom_comparison_full": axfull})
     return f"{ws}/{name}"
+
+
+def source_patch(ws: str, base: str) -> tuple[str, int]:
+    """(patch, files): the checked tree against `base`, tracked and untracked, without build outputs or the receipt.
+    Read through a temporary index, so the workspace's own index and files are never touched."""
+    fd, idx = tempfile.mkstemp(prefix="srcidx-", dir=C.STATE)
+    os.close(fd)
+    try:
+        env = {"GIT_INDEX_FILE": idx}
+        C.git(ws, "read-tree", base, env_extra=env)
+        C.git(ws, "add", "-A", "--", ".", *EXCLUDE, f":(exclude){RECEIPT}", env_extra=env)
+        names = C.git(ws, "diff", "--cached", "--name-only", base, env_extra=env).split()
+        return C.git(ws, "diff", "--cached", "--binary", "--full-index", base, env_extra=env), len(names)
+    finally:
+        try:
+            os.unlink(idx)
+        except OSError:
+            pass
 
 
 def baseline_axioms():
@@ -449,7 +489,8 @@ def register(mcp, me, RO, bind=None):
         return await _create(workspace, branch, base, purpose, probe, commission, participant_id)
 
     @mcp.tool()
-    async def release_check(workspace: str, targets: list[str] | None = None) -> dict:
+    async def release_check(workspace: str, targets: list[str] | None = None, commission: str | None = None,
+                            participant_id: str | None = None) -> dict:
         """Build a release or probe workspace's Lean project (default targets, which include Cascade's Audit: route
         links, route independence, axioms, compiler substitutions) in the sandbox, and write the receipt
         RELEASE_CHECK.json into the checkout: head, Lean tree digest, toolchain, Mathlib revision, failed modules,
@@ -458,8 +499,11 @@ def register(mcp, me, RO, bind=None):
         `ok` is true only when the build succeeded and every rule passed; `build_ok` is the build alone; `rules`
         gives each rule as passed, failed or unchecked; `outcome` says it in words. One build runs at a time: when
         the slot is busy the call returns at once naming what is running. Every receipt is also kept on the server
-        after the workspace retires. Evidence for a PR, not an adoption."""
-        return await check(me(), workspace, targets)
+        after the workspace retires, with the exact source it built: a patch from the workspace's base commit (for a
+        probe, the release tag) to the checked tree, so a candidate stays recoverable after the workspace goes.
+        `commission` and `participant_id` attribute the check to its caller (a successor working on an inherited
+        probe); the receipt keeps the workspace's own commission too. Evidence for a PR, not an adoption."""
+        return await check(me(), workspace, targets, commission, participant_id)
 
     @mcp.tool()
     async def release_publish(workspace: str, message: str) -> dict:

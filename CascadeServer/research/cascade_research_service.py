@@ -3554,6 +3554,8 @@ def participant_issue(b):
 
     def run():
         c = _cload(cid); _writable(c, "participant:archivist" if role == "archivist" else "participant")
+        if role == "archivist" and c["state"] == "stopped":
+            _preservation_gate(cid, c)
         recovery = cid.startswith("RR-")
         if recovery and who != c["opened_by"] and not b.get("owner"):
             raise Bad("only the recovery lead or owner issues its participants")
@@ -3566,6 +3568,38 @@ def participant_issue(b):
         _csave(c)
         return {"commission": cid, "participant_id": pid, **_ccommit(cid, "participant", pid, who)}
     return idempotent("participant_issue", b, run)
+
+
+PRESERVE_LEASE_SECS = int(os.environ.get("CASCADE_PRESERVE_LEASE_SECS", "3600"))
+
+
+def _preservation_gate(cid, c):
+    """After a stop, successive PRESERVE passes are allowed, one at a time (Owner, CE-23 #423.2). A pass is active
+    from its archivist's issue until that archivist files a preserve-… return (complete or interrupted); one that
+    files nothing within PRESERVE_LEASE_SECS counts as interrupted (a session lost mid-pass), and the next pass
+    recovers it. A new pass is issued only when something is outstanding, so passes never duplicate each other."""
+    since = str(c.get("stopped_at") or "")
+    filed = set()
+    for f in _returns(cid):
+        mm = re.match(r"^\d{3}-(archivist-\d{1,3})-(preserve-.+)$", f.stem)
+        if mm:
+            filed.add(mm.group(1))
+    t_now = dt.datetime.now(dt.timezone.utc)
+    for p in c["participants"]:
+        if p.get("role") != "archivist" or str(p.get("issued_at") or "") < since or p["id"] in filed:
+            continue
+        try:
+            age = (t_now - dt.datetime.fromisoformat(str(p["issued_at"]).replace("Z", "+00:00"))).total_seconds()
+        except ValueError:
+            age = PRESERVE_LEASE_SECS
+        if age < PRESERVE_LEASE_SECS:
+            raise Conflict(f"{p['id']}'s preservation pass is active (issued {p['issued_at']}): one pass at a time. "
+                           f"Wait for its return; if its session was lost, a new pass may be issued "
+                           f"{int((PRESERVE_LEASE_SECS - age) // 60) + 1} min from now.")
+    st = preservation_state(cid)
+    if not st["outstanding"]:
+        raise Conflict(f"nothing is outstanding for {cid}: the last pass covers its returns and writes "
+                       f"(covered through {st.get('covered_through')}); a new pass would duplicate it")
 
 
 def handoff_post(b):
@@ -5801,6 +5835,47 @@ def _reuse_by_card(events, recs):
     return sorted(out, key=lambda r: (-r["distinct_questions_answered_as_stated"], r["card"]))
 
 
+NOTICE_SKIP = ("/commission/status", "/commission/open", "/commission/list", "/commission/transcript", "/status",
+               "/schema", "/sync")
+
+
+def predecessor_notice(cid):
+    """Returns of the commission `cid` continues that `cid` has neither read nor taken up (Owner, CE-23 #423.3): a
+    successor learns of late returns from any ordinary call that names it, not from a conflict or a poll. In Phase A,
+    B and C the predecessor's lead returns (its report, its openings) are for the archivist only and are not listed.
+    None when nothing is outstanding. Cheap: one commission file, one returns directory, one reads file."""
+    if not CID_RE.fullmatch(cid or ""):
+        return None
+    try:
+        p = (_cload(cid) or {}).get("continues")
+        if not p:
+            return None
+        pc, reads = _cload(p), _reads(p)
+    except Exception:  # noqa: BLE001 — a notice never fails the call it rides on
+        return None
+    narrative_free = cards_only(pc)
+    out = []
+    for f in _returns(p):
+        mm = re.match(r"^\d{3}-((?:lead|[a-z][a-z-]{1,30}-\d{1,3}))-", f.stem)
+        if narrative_free and mm and mm.group(1) == "lead":
+            continue
+        e = reads.get(f.stem) or {}
+        if cid in (e.get("read_by") or []) or e.get("taken_up_by"):
+            continue
+        out.append(f.stem)
+    if not out:
+        return None
+    return {"commission": p, "count": len(out), "returns": out[:10],
+            "note": (f"{len(out)} return(s) of {p}, which {cid} continues, are not yet read or taken up by {cid}. "
+                     f"Read them with commission_status(\"{p}\", include_text=true); mark them with "
+                     f"return_mark(commission=\"{p}\", by_commission=\"{cid}\", taken_up=true) once used.")}
+
+
+def _with_predecessor_notice(res, cid):
+    n = predecessor_notice(cid)
+    return dict(res, predecessor_returns=n) if n and isinstance(res, dict) else res
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "cascade-research/1"
 
@@ -5913,6 +5988,9 @@ class Handler(BaseHTTPRequestHandler):
                 fn = (lambda f: lambda: dict(f(), resolved_from={
                     "former_id": former, "id": b["id"],
                     "note": "a former (dated) name of this card; cite it by its key"}))(fn)
+            succ = b.get("by_commission") if self.path == "/commission/mark" else b.get("commission")
+            if isinstance(succ, str) and self.path not in NOTICE_SKIP:
+                fn = (lambda f, s: lambda: _with_predecessor_notice(f(), s))(fn, succ)
             return self.handle_one(fn)
         self.reply(404, {"ok": False, "error": "not found"})
 

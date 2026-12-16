@@ -141,6 +141,43 @@ check(s3 is not None, "the slot is free again once the build ends")
 s3.close()
 
 # ---- cascade-job release-pin (root only): checks the gateway's answer against the host, never reads the checkout
+# ---- The checked source is kept with the receipt (CE-23 #423.8): a patch from the base commit to the checked tree,
+# tracked and untracked, without .lake or the receipt, read through a temporary index (the workspace's is untouched).
+def sh(*a, cwd=None):
+    return subprocess.run(a, cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+ws = "probe-src"
+wt = T / "workspaces" / ws / "repo"
+(wt / "NATIVE/LEAN/Form").mkdir(parents=True)
+gd = C.ws_gitdir(ws); gd.parent.mkdir(parents=True, exist_ok=True)
+G = ["git", f"--git-dir={gd}", f"--work-tree={wt}", "-c", "user.name=t", "-c", "user.email=t@t"]
+sh("git", "init", "-q", "--bare", str(gd))
+(wt / "NATIVE/LEAN/Form/Pres.lean").write_text("theorem a : True := trivial\n")
+(wt / "NATIVE/LEAN/Form/Types.lean").write_text("-- caller\n")
+sh(*G, "add", "-A"); sh(*G, "commit", "-qm", "base")
+base = sh(*G, "rev-parse", "HEAD")
+(wt / "NATIVE/LEAN/Form/Pres.lean").write_text("theorem a : True := by trivial\ntheorem b : True := trivial\n")
+(wt / "NATIVE/LEAN/Form/New.lean").write_text("-- a new witness\n")
+(wt / "NATIVE/LEAN/.lake/build").mkdir(parents=True); (wt / "NATIVE/LEAN/.lake/build/x.olean").write_text("junk")
+(wt / RL.RECEIPT).write_text("{}")
+idx_before = sh(*G, "status", "--porcelain")
+patch, nf = RL.source_patch(ws, base)
+check(nf == 2 and "New.lean" in patch and "theorem b" in patch and ".lake" not in patch and RL.RECEIPT not in patch,
+      "source patch: modified and untracked files, no build output, no receipt", (nf, patch[:300]))
+check(sh(*G, "status", "--porcelain") == idx_before, "source patch: the workspace's own index is untouched")
+rt = T / "restore"; sh("git", "clone", "-q", str(gd), str(rt)); sh("git", "checkout", "-q", base, cwd=rt)
+subprocess.run(["git", "apply", "--binary", "-"], cwd=rt, input=patch, text=True, check=True)
+check(RL.lean_tree_digest(rt / "NATIVE/LEAN") == RL.lean_tree_digest(wt / "NATIVE/LEAN"),
+      "source patch: base + patch rebuilds the checked tree (same Lean tree digest)")
+rc = {"checked_at": "2026-12-16T05:00:00Z", "source": {"base_commit": base}}
+kept = RL._keep_receipt(ws, rc, None, patch)
+kp = RL.RECEIPTS / ws / "2026-12-16T050000Z.patch"
+check(kp.read_text() == patch and json.loads((RL.RECEIPTS / kept).read_text())["source"]["patch"] == f"{ws}/{kp.name}",
+      "the patch is kept beside the kept receipt, which names it")
+check("commission" in RL.check.__code__.co_varnames and "participant_id" in RL.check.__code__.co_varnames,
+      "release_check takes the caller's commission and participant")
+
 if os.getuid() == 0:
     J = REPO / "CascadeServer/sbin/cascade-job"
     env = dict(os.environ, CASCADE_ROOT_OVERRIDE=str(T))

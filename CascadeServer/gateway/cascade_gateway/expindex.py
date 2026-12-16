@@ -385,3 +385,84 @@ def status(build_id: str | None = None):
             "failures": _STATUS_CACHE["failures"][:FAILURES_SHOWN],
             "failures_note": ("each experimental unit that did not compile, with its commit, path and error, for "
                               "repair; the full list is STATE/expindex/pointers.json and units/<key>.json")}
+
+
+_MENTIONS: dict = {}          # (source, path, short name) -> bool: textual mentions, cached (a pinned file never changes)
+
+
+def _mentions(source: str, path: str, short: str) -> bool | None:
+    k = (source, path, short)
+    if k not in _MENTIONS:
+        from . import inspect as I
+        try:
+            commit, url, git = I.pinned_git(source, path)
+            text = I.pinned_blob(git, commit, path, url).decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001 — an unreadable file is reported as unknown, never as "no mention"
+            return None
+        _MENTIONS[k] = re.search(rf"(?<![\w.'])(?:[\w']+\.)*{re.escape(short)}(?![\w'])", text) is not None
+    return _MENTIONS[k]
+
+
+def users(build_id: str, name: str, text: bool = True, limit: int = 200) -> dict:
+    """Experimental mathematics that depends on `name`, an inherited declaration (Owner, CE-23 #423.7).
+    compiled: declarations of compiled experimental units whose statement or value refers to `name` (type_refs and
+    value_refs as DeclTrace recorded them), and, within the same unit, declarations that refer to those (distance
+    counts the steps). textual: units whose own file mentions the name's last component although no compiled
+    declaration of the unit refers to it, or which did not compile at all: anonymous `example`s, uses inside a
+    proof the trace attributes elsewhere, and files that no longer elaborate. Textual hits are leads to re-elaborate
+    (lean_check against the candidate), never findings. Nothing is recompiled here."""
+    short = name.rsplit(".", 1)[-1]
+    seen, compiled, textual, unread = set(), [], [], 0
+    for pid, e in sorted(load_pointers().items()):
+        b, source, path = pid.split(" ", 2)
+        if b != build_id:
+            continue
+        k = e.get("key") or f"error:{source}:{path}"
+        if k in seen:
+            continue
+        seen.add(k)
+        corpus = f"experimental:{source.removeprefix('exp:')}:{path}"
+        u = None
+        if e.get("key"):
+            try:
+                u = read_unit(e["key"])
+            except (OSError, ValueError):
+                u = None
+        hit = []
+        if u and u.get("ok"):
+            recs = u.get("records") or []
+            dist, frontier = {}, {name}
+            for d in range(1, 6):
+                nxt = set()
+                for r in recs:
+                    rn = r.get("name")
+                    if rn in dist or rn == name:
+                        continue
+                    refs = set(r.get("type_refs") or []) | set(r.get("value_refs") or [])
+                    if refs & frontier:
+                        dist[rn] = d
+                        nxt.add(rn)
+                        via = ("statement" if name in (r.get("type_refs") or []) else "proof") if d == 1 else "through"
+                        hit.append({"name": rn, "kind": r.get("kind"), "distance": d, "via": via,
+                                    "line": r.get("line"), "corpus": corpus, "url": u.get("url")})
+                if not nxt:
+                    break
+                frontier = nxt
+            compiled.extend(hit)
+        if text and not hit:
+            m = _mentions(source, path, short)
+            if m is None:
+                unread += 1
+            elif m:
+                why = ("compiled, but no declaration refers to it: an anonymous example, or a use the trace "
+                       "attributes elsewhere" if u and u.get("ok") else
+                       f"not compiled ({(u or {}).get('error') or e.get('error') or 'no result'})"[:240])
+                textual.append({"corpus": corpus, "source": source, "path": path, "why": why})
+    compiled.sort(key=lambda h: (h["distance"], h["corpus"], h["name"]))
+    return {"compiled": compiled[:limit], "compiled_count": len(compiled), "textual": textual[:limit],
+            "textual_count": len(textual), "units_searched": len(seen), "units_unreadable": unread,
+            "note": ("compiled: experimental declarations that refer to it, from the experimental index (direct, "
+                     "then within their unit). textual: units whose own file names it with no compiled reference "
+                     "(anonymous examples, unindexed uses, files that do not compile): re-elaborate them against "
+                     "the candidate to know. Imports of other experimental files are followed only through "
+                     "their compiled references.")}

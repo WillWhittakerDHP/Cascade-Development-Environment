@@ -260,4 +260,37 @@ check "a missing record and an uncommitted change are named by section" "[ \"\$(
 CASCADE_BACKUP_MANIFEST=1 "$T/cascade-backup" drill > /dev/null 2>&1
 check "the drill carries the manifest's section digests" "python3 -I -c 'import json,sys;m=json.load(open(sys.argv[1]))[\"manifest\"];sys.exit(0 if m[\"digest\"] and \"each\" not in m[\"sections\"][\"workspaces\"] and m[\"sections\"][\"workspaces\"][\"count\"]==3 else 1)' $J"
 
+# Working editions and probes (#422): an edition's memory is sealed in the research archive and restored by the drill;
+# a probe's uncommitted candidate work comes back from the lab archive, file for file.
+E9="$T/srv/cascade-research-editions/c-trial-9"; mkdir -p "$E9/requests"
+git init -q "$E9/repo" && echo "# card" > "$E9/repo/c.md" && git -C "$E9/repo" add -A && git -C "$E9/repo" commit -qm edition
+echo '{}' > "$E9/requests/r.json"
+PW="$T/srv/cascade/workspaces/probe-x/repo"; PG="$T/srv/cascade/state/gateway/git/probe-x.git"
+mkdir -p "$PW/NATIVE/LEAN" "$T/srv/cascade/state/gateway/workspaces"; git init -q --bare "$PG"
+echo "theorem a : True := trivial" > "$PW/NATIVE/LEAN/A.lean"
+git --git-dir="$PG" --work-tree="$PW" add -A && git --git-dir="$PG" --work-tree="$PW" commit -qm base
+echo "theorem a : True := by trivial" > "$PW/NATIVE/LEAN/A.lean"; echo "-- witness" > "$PW/NATIVE/LEAN/W.lean"
+echo '{"ws": "probe-x", "probe": true}' > "$T/srv/cascade/state/gateway/workspaces/probe-x.json"
+sleep 1; "$T/cascade-backup" run > "$T/ed.log" 2>&1
+check "run seals the working edition in the research archive" "grep -q '1 working edition' $T/ed.log"
+"$T/cascade-backup" drill > "$T/edd.log" 2>&1; rc=$?
+cj() { python3 -I -c 'import json,sys;c=json.load(open(sys.argv[1]))["checks"].get(sys.argv[2]) or {};sys.exit(0 if c.get("ok") == (sys.argv[3] == "1") and sys.argv[4] in c.get("detail","") else 1)' $J "$1" "$2" "$3"; }
+check "the drill restores the edition at its recorded HEAD" "[ $rc = 0 ] && cj editions 1 'c-trial-9@'"
+check "the drill restores the probe's uncommitted files, identical" "cj probes 1 'probe-x(2 file(s) restored identical'"
+echo "theorem b : True := trivial" >> "$PW/NATIVE/LEAN/A.lean"
+"$T/cascade-backup" drill > /dev/null 2>&1
+check "a probe changed since the archive is reported, not failed" "cj probes 1 '1 changed since'"
+QW="$T/srv/cascade/workspaces/probe-y/repo"; QG="$T/srv/cascade/state/gateway/git/probe-y.git"
+mkdir -p "$QW"; git init -q --bare "$QG"; echo x > "$QW/x.lean"
+echo '{"ws": "probe-y", "probe": true}' > "$T/srv/cascade/state/gateway/workspaces/probe-y.json"
+"$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
+check "a probe with uncommitted work missing from the archive fails, named" "[ $rc = 1 ] && cj probes 0 'probe-y(1 changed file(s), none in the archive)'"
+rm -rf "$T/srv/cascade/workspaces/probe-y" "$T/srv/cascade/state/gateway/workspaces/probe-y.json"
+git -C "$E9/repo" commit -q --allow-empty -m later
+mkdir -p "$T/srv/cascade-research-editions/c-trial-8"; git init -q "$T/srv/cascade-research-editions/c-trial-8/repo"
+git -C "$T/srv/cascade-research-editions/c-trial-8/repo" commit -q --allow-empty -m x
+touch -d '+1 min' "$T/srv/cascade-research-editions/c-trial-8"
+"$T/cascade-backup" drill > /dev/null 2>&1; rc=$?
+check "an edition made since the newest archive is reported, not failed" "[ $rc = 0 ] && cj editions 1 'made since the newest archive: c-trial-8'"
+
 echo "== $P passed, $F failed"; [ -n "${KEEP_T:-}" ] || rm -rf "$T"; [ $F = 0 ]

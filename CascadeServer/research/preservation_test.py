@@ -111,5 +111,57 @@ call("/commission/return", {"commission": E, "participant_id": ae, "report_reque
 ok(ste()["outstanding"] == [], "CE: a pass covering the handoff clears it", ste())
 call("/commission/handoff", {"commission": E, "participant_id": "lead", "text": "# Handoff v2"})
 ok(any("handoff changed" in x for x in ste()["outstanding"]), "CE: a changed handoff makes it outstanding", ste())
+
+# Successive passes, one at a time (CE-23 #423.2): a second archivist waits while the first pass is active; an
+# interrupted pass (a return without COVERS, or a lease run out) lets the next one recover it; nothing outstanding
+# means no new pass.
+P = "B1-A91"
+stp = lambda: call("/commission/status", {"commission": P})["preservation"]  # noqa: E731
+call("/commission/open", {"commission": P, "text": "# Trial"})
+cp = call("/commission/participant", {"commission": P, "role": "critic"})["participant_id"]
+call("/commission/return", {"commission": P, "participant_id": cp, "report_request_id": "crit-p1", "text": "R"})
+call("/commission/state", {"commission": P, "state": "stopped", "reason": "lead compacted"})
+p1 = call("/commission/participant", {"commission": P, "role": "archivist"})
+ok(p1["ok"], "stopped: a first preservation pass is issued", p1)
+p2 = call("/commission/participant", {"commission": P, "role": "archivist"})
+ok(not p2["ok"] and "active" in p2.get("error", ""), "a second pass is refused while the first is active", p2)
+call("/commission/return", {"commission": P, "participant_id": p1["participant_id"],
+                            "report_request_id": "preserve-b1a91-1", "text": "Interrupted.", "compacted": True})
+p3 = call("/commission/participant", {"commission": P, "role": "archivist"})
+ok(p3["ok"], "after an interrupted pass, the next pass recovers it", p3)
+c3 = m._cload(P)                        # a lost session: its lease runs out without a return
+for p in c3["participants"]:
+    if p["id"] == p3["participant_id"]:
+        p["issued_at"] = "2026-01-01T00:00:00Z"
+m._csave(c3)
+p4 = call("/commission/participant", {"commission": P, "role": "archivist"})
+ok(p4["ok"], "a pass whose lease ran out without a return counts as interrupted", p4)
+rets = [r["return_id"] for r in call("/commission/status", {"commission": P})["returns"]]
+lg = call("/commission/log", {"commission": P})["events"][-1]["commit"][:12]
+call("/commission/return", {"commission": P, "participant_id": p4["participant_id"], "report_request_id": "preserve-b1a91-2",
+                            "text": f"Done.\n\nCOVERS: returns {', '.join(rets)}; handoff none; research log through {lg}"})
+ok(stp()["outstanding"] == [], "the completed pass covers everything", stp())
+p5 = call("/commission/participant", {"commission": P, "role": "archivist"})
+ok(not p5["ok"] and "nothing is outstanding" in p5.get("error", ""), "no duplicate pass when nothing is outstanding", p5)
+call("/commission/return", {"commission": P, "participant_id": cp, "report_request_id": "crit-p2", "text": "Late."})
+p6 = call("/commission/participant", {"commission": P, "role": "archivist"})
+ok(p6["ok"], "a late return makes room for a further pass", p6)
+
+# Late returns reach a running successor through any ordinary call (CE-23 #423.3).
+S = "B1-A92"
+call("/commission/open", {"commission": S, "continues": P, "text": "# Successor"})
+r0 = call("/search", {"query": "x", "commission": S, "participant_id": "lead"})
+n0 = r0.get("predecessor_returns") or {}
+ok(n0.get("commission") == P and n0.get("count", 0) >= 3, "an ordinary read names the predecessor's unread returns", n0)
+ok(not any(x.split("-", 2)[1] == "lead" for x in n0.get("returns", [])), "Phase A: the predecessor's lead returns are not listed", n0)
+mk = call("/commission/mark", {"commission": P, "by_commission": S, "return_ids": n0["returns"], "taken_up": True})
+ok(mk["ok"] and not mk.get("predecessor_returns"), "once taken up, the notice clears (even on the marking call)", mk)
+call("/commission/return", {"commission": P, "participant_id": p6["participant_id"], "report_request_id": "preserve-b1a91-3",
+                            "text": "Late preservation."})
+r1 = call("/search", {"query": "x", "commission": S, "participant_id": "lead"})
+ok((r1.get("predecessor_returns") or {}).get("returns", [None])[0].endswith("preserve-b1a91-3"),
+   "a return filed after the successor opened is announced on its next call", r1.get("predecessor_returns"))
+ok("predecessor_returns" not in call("/search", {"query": "x", "commission": P, "participant_id": "lead"}),
+   "a commission that continues nothing gets no notice")
 print(f"\n{passed} passed, {failed} failed  ({T})")
 raise SystemExit(1 if failed else 0)

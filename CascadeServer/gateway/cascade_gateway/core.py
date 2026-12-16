@@ -613,6 +613,9 @@ JOBS: dict[str, asyncio.subprocess.Process] = {}
 # Who is calling, set by the gateway where a call enters (app.RecordedMCP.call_tool, app.rest): (tool, connection,
 # commission). Admission uses it to order work (research before engineering before tests) and to attribute it.
 CALL: contextvars.ContextVar[tuple | None] = contextvars.ContextVar("cascade_call", default=None)
+# The calling participant (beside CALL's commission): jobs are attributed to the caller, not only to the workspace's
+# creator (CE-23 #423.6).
+CALL_PARTICIPANT: contextvars.ContextVar[str | None] = contextvars.ContextVar("cascade_call_participant", default=None)
 CLASS_RANK = {"research": 0, "engineering": 1, "test": 2}
 
 
@@ -835,7 +838,7 @@ async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 
             stopped = "timeout" if isinstance(e, asyncio.TimeoutError) else "cancelled"
             _job_log({"job": job, "ws": ws, "profile": profile, "exit": None, "outcome": stopped,
                       "secs": round(time.time() - t0, 2), "queue_secs": waited, "class": t.klass,
-                      "connection": t.connection}, args)
+                      "connection": t.connection, **_caller(t)}, args)
             await cancel_job(job)
             raise GatewayError(f"job {job} cancelled (timeout or client disconnect)")
         finally:
@@ -845,8 +848,15 @@ async def run_job(ws, profile, args, stdin: str | None = None, timeout: float = 
     touch_ws(ws)
     rec = {"job": job, "ws": ws, "profile": profile, "exit": proc.returncode, "secs": round(time.time() - t0, 2),
            "queue_secs": waited}
-    _job_log(dict(rec, outcome="completed", **{"class": t.klass, "connection": t.connection}), args)
+    _job_log(dict(rec, outcome="completed", **{"class": t.klass, "connection": t.connection}, **_caller(t)), args)
     return rec, out.decode(errors="replace"), err.decode(errors="replace")
+
+
+def _caller(t) -> dict:
+    """The calling commission and participant, when the call named them (the workspace's own origin is read from its
+    record, separately)."""
+    pid = CALL_PARTICIPANT.get()
+    return {k: v for k, v in (("commission", t.commission), ("participant", pid)) if v}
 
 
 def _job_log(rec, args):
