@@ -1,0 +1,16 @@
+{
+  "title": "Support, exclusion and withdrawal",
+  "namespaces": ["Corpus.Withdrawal", "Corpus.Withdrawal.Stain", "Cascade.Support"],
+  "display_strip": ["Corpus.Withdrawal."],
+  "modules": {
+    "Research.Memory.Corpus.Withdrawal.Core": "corpus",
+    "Research.Memory.Corpus.Withdrawal.Infinite": "corpus",
+    "Research.Memory.Corpus.Withdrawal.Exclusion": "corpus",
+    "Research.Memory.Corpus.Withdrawal.Resolution": "corpus",
+    "Research.Memory.Corpus.Withdrawal.Stain": "example",
+    "Research.Memory.Corpus.Withdrawal.Recovers": "recovers",
+    "Research.Memory.Inherited.B005.WithdrawalSurvival": "inherited",
+    "Research.Memory.Inherited.RR13.Ch9Relations": "inherited"
+  },
+  "also_describe": ["Cascade.Support.exists_support", "Cascade.Support.recorded_iff_support"]
+}

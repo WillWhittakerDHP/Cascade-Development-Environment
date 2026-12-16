@@ -1,0 +1,4539 @@
+{
+"build": "unknown (session copy of the foundation)",
+"decls": [
+{
+"axioms": [],
+"body": 1021631002,
+"doc": "**Withdrawal-future equivalence** of two catalogues: every withdrawal leaves them agreeing on\nwhether the exclusion holds.",
+"kind": "def",
+"line": 161,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.FutureEquiv",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes"
+],
+"signature": "B005.WithdrawalSurvival.FutureEquiv {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A)\n  (X : Set A) (C₁ C₂ : Set P) : Prop"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "One half of W5, **with no finiteness**: future-equivalent catalogues have the same supports.",
+"kind": "theorem",
+"line": 166,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.FutureEquiv.supports",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.FutureEquiv",
+"Cascade.Support.Excludes",
+"Cascade.Support.Excludes.mono",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.FutureEquiv.supports {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} {C₁ C₂ : Set P}\n  (h : B005.WithdrawalSurvival.FutureEquiv base prem q X C₁ C₂) (S : Set P) :\n  Cascade.Support.IsSupport base prem q X C₁ S → Cascade.Support.IsSupport base prem q X C₂ S"
+},
+{
+"axioms": [
+"propext"
+],
+"body": 741829278,
+"doc": "Shorthands for the two exclusions.",
+"kind": "def",
+"line": 303,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.Ex₁",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.up",
+"B005.WithdrawalSurvival.Realize.𝒜₁",
+"Cascade.Support.Excludes"
+],
+"signature": "B005.WithdrawalSurvival.Realize.Ex₁ (S : Set (Fin 4)) : Prop"
+},
+{
+"axioms": [
+"propext"
+],
+"body": 2092369991,
+"doc": null,
+"kind": "def",
+"line": 305,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.Ex₂",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.up",
+"B005.WithdrawalSurvival.Realize.𝒜₂",
+"Cascade.Support.Excludes"
+],
+"signature": "B005.WithdrawalSurvival.Realize.Ex₂ (S : Set (Fin 4)) : Prop"
+},
+{
+"axioms": [],
+"body": 1577447230,
+"doc": "The excluded answer: `False`.",
+"kind": "def",
+"line": 245,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.X",
+"origin": "subject",
+"refs": [],
+"signature": "B005.WithdrawalSurvival.Realize.X : Set Prop"
+},
+{
+"axioms": [
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 285,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.antichain₁",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.𝒜₁"
+],
+"signature": "B005.WithdrawalSurvival.Realize.antichain₁ :\n  IsAntichain (fun x1 x2 => x1 ⊆ x2) B005.WithdrawalSurvival.Realize.𝒜₁"
+},
+{
+"axioms": [
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 294,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.antichain₂",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.𝒜₂"
+],
+"signature": "B005.WithdrawalSurvival.Realize.antichain₂ :\n  IsAntichain (fun x1 x2 => x1 ⊆ x2) B005.WithdrawalSurvival.Realize.𝒜₂"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "The essential premises (none) and the relevant premises (all) coincide in the two exclusions.",
+"kind": "theorem",
+"line": 374,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.essential_relevant_coincide",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.Ex₁",
+"B005.WithdrawalSurvival.Realize.Ex₂",
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.hull_forgets",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.relevant₁",
+"B005.WithdrawalSurvival.Realize.relevant₂",
+"B005.WithdrawalSurvival.Realize.up",
+"B005.WithdrawalSurvival.Realize.𝒜₁",
+"B005.WithdrawalSurvival.Realize.𝒜₂",
+"Cascade.Support.Essential",
+"Cascade.Support.Relevant"
+],
+"signature": "B005.WithdrawalSurvival.Realize.essential_relevant_coincide (p : Fin 4) :\n  (Cascade.Support.Essential Set.univ B005.WithdrawalSurvival.Realize.prem\n        (B005.WithdrawalSurvival.Realize.q\n          (B005.WithdrawalSurvival.Realize.up B005.WithdrawalSurvival.Realize.𝒜₁))\n        B005.WithdrawalSurvival.Realize.X Set.univ p ↔\n      Cascade.Support.Essential Set.univ B005.WithdrawalSurvival.Realize.prem\n        (B005.WithdrawalSurvival.Realize.q\n          (B005.WithdrawalSurvival.Realize.up B005.WithdrawalSurvival.Realize.𝒜₂))\n        B005.WithdrawalSurvival.Realize.X Set.univ p) ∧\n    (Cascade.Support.Relevant Set.univ B005.WithdrawalSurvival.Realize.prem\n        (B005.WithdrawalSurvival.Realize.q\n          (B005.WithdrawalSurvival.Realize.up B005.WithdrawalSurvival.Realize.𝒜₁))\n        B005.WithdrawalSurvival.Realize.X Set.univ p ↔\n      Cascade.Support.Relevant Set.univ B005.WithdrawalSurvival.Realize.prem\n        (B005.WithdrawalSurvival.Realize.q\n          (B005.WithdrawalSurvival.Realize.up B005.WithdrawalSurvival.Realize.𝒜₂))\n        B005.WithdrawalSurvival.Realize.X Set.univ p)"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "In the universal model, a premise set excludes iff it lies in the upward closure.",
+"kind": "theorem",
+"line": 250,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.excludes_iff",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.up",
+"Cascade.Support.Excludes",
+"Cascade.Support.fam"
+],
+"signature": "B005.WithdrawalSurvival.Realize.excludes_iff {P : Type} (𝒜 : Set (Set P)) (S : Set P) :\n  Cascade.Support.Excludes Set.univ B005.WithdrawalSurvival.Realize.prem\n      (B005.WithdrawalSurvival.Realize.q (B005.WithdrawalSurvival.Realize.up 𝒜))\n      B005.WithdrawalSurvival.Realize.X S ↔\n    S ∈ B005.WithdrawalSurvival.Realize.up 𝒜"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**W4 (the hull forgets).**  Two exclusions over the same four premises, with support families\n`{{0,1},{2,3}}` and `{{0,2},{1,3}}`: both catalogues exclude; no premise is essential in either; every\npremise is relevant in both; every single withdrawal keeps both; withdrawing `{0,1}` keeps the first\nand loses the second.",
+"kind": "theorem",
+"line": 357,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.hull_forgets",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.Ex₁",
+"B005.WithdrawalSurvival.Realize.Ex₂",
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.relevant₁",
+"B005.WithdrawalSurvival.Realize.relevant₂",
+"B005.WithdrawalSurvival.Realize.single₁",
+"B005.WithdrawalSurvival.Realize.single₂",
+"B005.WithdrawalSurvival.Realize.up",
+"B005.WithdrawalSurvival.Realize.withdraw01_keeps₁",
+"B005.WithdrawalSurvival.Realize.withdraw01_kills₂",
+"B005.WithdrawalSurvival.Realize.𝒜₁",
+"B005.WithdrawalSurvival.Realize.𝒜₂",
+"Cascade.Support.Essential",
+"Cascade.Support.Excludes",
+"Cascade.Support.Excludes.mono",
+"Cascade.Support.Relevant"
+],
+"signature": "B005.WithdrawalSurvival.Realize.hull_forgets :\n  B005.WithdrawalSurvival.Realize.Ex₁ Set.univ ∧\n    B005.WithdrawalSurvival.Realize.Ex₂ Set.univ ∧\n      (∀ (p : Fin 4),\n          ¬Cascade.Support.Essential Set.univ B005.WithdrawalSurvival.Realize.prem\n                (B005.WithdrawalSurvival.Realize.q\n                  (B005.WithdrawalSurvival.Realize.up B005.WithdrawalSurvival.Realize.𝒜₁))\n                B005.WithdrawalSurvival.Realize.X Set.univ p ∧\n            ¬Cascade.Support.Essential Set.univ B005.WithdrawalSurvival.Realize.prem\n                (B005.WithdrawalSurvival.Realize.q\n                  (B005.WithdrawalSurvival.Realize.up B005.WithdrawalSurvival.Realize.𝒜₂))\n                B005.WithdrawalSurvival.Realize.X Set.univ p) ∧\n        (∀ (p : Fin 4),\n            Cascade.Support.Relevant Set.univ B005.WithdrawalSurvival.Realize.prem\n                (B005.WithdrawalSurvival.Realize.q\n                  (B005.WithdrawalSurvival.Realize.up B005.WithdrawalSurvival.Realize.𝒜₁))\n                B005.WithdrawalSurvival.Realize.X Set.univ p ∧\n              Cascade.Support.Relevant Set.univ B005.WithdrawalSurvival.Realize.prem\n                (B005.WithdrawalSurvival.Realize.q\n                  (B005.WithdrawalSurvival.Realize.up B005.WithdrawalSurvival.Realize.𝒜₂))\n                B005.WithdrawalSurvival.Realize.X Set.univ p) ∧\n          (∀ (p : Fin 4),\n              B005.WithdrawalSurvival.Realize.Ex₁ (Set.univ \\ {p}) ∧\n                B005.WithdrawalSurvival.Realize.Ex₂ (Set.univ \\ {p})) ∧\n            B005.WithdrawalSurvival.Realize.Ex₁ (Set.univ \\ {0, 1}) ∧\n              ¬B005.WithdrawalSurvival.Realize.Ex₂ (Set.univ \\ {0, 1})"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Every antichain is exactly the support family** of an exclusion in the release's semantics\n(catalogue: all premises).",
+"kind": "theorem",
+"line": 262,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.isSupport_iff",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.excludes_iff",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.up",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.Realize.isSupport_iff {P : Type} {𝒜 : Set (Set P)}\n  (h𝒜 : IsAntichain (fun x1 x2 => x1 ⊆ x2) 𝒜) (S : Set P) :\n  Cascade.Support.IsSupport Set.univ B005.WithdrawalSurvival.Realize.prem\n      (B005.WithdrawalSurvival.Realize.q (B005.WithdrawalSurvival.Realize.up 𝒜))\n      B005.WithdrawalSurvival.Realize.X Set.univ S ↔\n    S ∈ 𝒜"
+},
+{
+"axioms": [],
+"body": 3611266998,
+"doc": "Situations are sets of premises held; premise `p` holds at `m` iff `p ∈ m`.",
+"kind": "def",
+"line": 241,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.prem",
+"origin": "subject",
+"refs": [],
+"signature": "B005.WithdrawalSurvival.Realize.prem {P : Type} : P → Set P → Prop"
+},
+{
+"axioms": [],
+"body": 337353633,
+"doc": "The question: is the situation in `U`? (answers in `Prop`)",
+"kind": "def",
+"line": 243,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.q",
+"origin": "subject",
+"refs": [],
+"signature": "B005.WithdrawalSurvival.Realize.q {P : Type} (U : Set (Set P)) : Set P → Prop"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 331,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.relevant₁",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.supports₁",
+"B005.WithdrawalSurvival.Realize.up",
+"B005.WithdrawalSurvival.Realize.𝒜₁",
+"Cascade.Support.IsSupport",
+"Cascade.Support.Relevant"
+],
+"signature": "B005.WithdrawalSurvival.Realize.relevant₁ (p : Fin 4) :\n  Cascade.Support.Relevant Set.univ B005.WithdrawalSurvival.Realize.prem\n    (B005.WithdrawalSurvival.Realize.q\n      (B005.WithdrawalSurvival.Realize.up B005.WithdrawalSurvival.Realize.𝒜₁))\n    B005.WithdrawalSurvival.Realize.X Set.univ p"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 338,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.relevant₂",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.supports₂",
+"B005.WithdrawalSurvival.Realize.up",
+"B005.WithdrawalSurvival.Realize.𝒜₂",
+"Cascade.Support.IsSupport",
+"Cascade.Support.Relevant"
+],
+"signature": "B005.WithdrawalSurvival.Realize.relevant₂ (p : Fin 4) :\n  Cascade.Support.Relevant Set.univ B005.WithdrawalSurvival.Realize.prem\n    (B005.WithdrawalSurvival.Realize.q\n      (B005.WithdrawalSurvival.Realize.up B005.WithdrawalSurvival.Realize.𝒜₂))\n    B005.WithdrawalSurvival.Realize.X Set.univ p"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 315,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.single₁",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.Ex₁",
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.excludes_iff",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.up",
+"B005.WithdrawalSurvival.Realize.𝒜₁",
+"Cascade.Support.Excludes"
+],
+"signature": "B005.WithdrawalSurvival.Realize.single₁ (p : Fin 4) :\n  B005.WithdrawalSurvival.Realize.Ex₁ (Set.univ \\ {p})"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 323,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.single₂",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.Ex₂",
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.excludes_iff",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.up",
+"B005.WithdrawalSurvival.Realize.𝒜₂",
+"Cascade.Support.Excludes"
+],
+"signature": "B005.WithdrawalSurvival.Realize.single₂ (p : Fin 4) :\n  B005.WithdrawalSurvival.Realize.Ex₂ (Set.univ \\ {p})"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 307,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.supports₁",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.antichain₁",
+"B005.WithdrawalSurvival.Realize.isSupport_iff",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.up",
+"B005.WithdrawalSurvival.Realize.𝒜₁",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.Realize.supports₁ (S : Set (Fin 4)) :\n  Cascade.Support.IsSupport Set.univ B005.WithdrawalSurvival.Realize.prem\n      (B005.WithdrawalSurvival.Realize.q\n        (B005.WithdrawalSurvival.Realize.up B005.WithdrawalSurvival.Realize.𝒜₁))\n      B005.WithdrawalSurvival.Realize.X Set.univ S ↔\n    S = {0, 1} ∨ S = {2, 3}"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 311,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.supports₂",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.antichain₂",
+"B005.WithdrawalSurvival.Realize.isSupport_iff",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.up",
+"B005.WithdrawalSurvival.Realize.𝒜₂",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.Realize.supports₂ (S : Set (Fin 4)) :\n  Cascade.Support.IsSupport Set.univ B005.WithdrawalSurvival.Realize.prem\n      (B005.WithdrawalSurvival.Realize.q\n        (B005.WithdrawalSurvival.Realize.up B005.WithdrawalSurvival.Realize.𝒜₂))\n      B005.WithdrawalSurvival.Realize.X Set.univ S ↔\n    S = {0, 2} ∨ S = {1, 3}"
+},
+{
+"axioms": [],
+"body": 2363680129,
+"doc": "The upward closure of a family.",
+"kind": "def",
+"line": 247,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.up",
+"origin": "subject",
+"refs": [],
+"signature": "B005.WithdrawalSurvival.Realize.up {P : Type} (𝒜 : Set (Set P)) : Set (Set P)"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 345,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.withdraw01_keeps₁",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.Ex₁",
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.excludes_iff",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.up",
+"B005.WithdrawalSurvival.Realize.𝒜₁",
+"Cascade.Support.Excludes"
+],
+"signature": "B005.WithdrawalSurvival.Realize.withdraw01_keeps₁ :\n  B005.WithdrawalSurvival.Realize.Ex₁ (Set.univ \\ {0, 1})"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 349,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.withdraw01_kills₂",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.Realize.Ex₂",
+"B005.WithdrawalSurvival.Realize.X",
+"B005.WithdrawalSurvival.Realize.excludes_iff",
+"B005.WithdrawalSurvival.Realize.prem",
+"B005.WithdrawalSurvival.Realize.q",
+"B005.WithdrawalSurvival.Realize.up",
+"B005.WithdrawalSurvival.Realize.𝒜₂",
+"Cascade.Support.Excludes"
+],
+"signature": "B005.WithdrawalSurvival.Realize.withdraw01_kills₂ :\n  ¬B005.WithdrawalSurvival.Realize.Ex₂ (Set.univ \\ {0, 1})"
+},
+{
+"axioms": [
+"propext"
+],
+"body": 3347123789,
+"doc": "`{{0,1},{2,3}}`",
+"kind": "def",
+"line": 280,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.𝒜₁",
+"origin": "subject",
+"refs": [],
+"signature": "B005.WithdrawalSurvival.Realize.𝒜₁ : Set (Set (Fin 4))"
+},
+{
+"axioms": [
+"propext"
+],
+"body": 1984531121,
+"doc": "`{{0,2},{1,3}}`",
+"kind": "def",
+"line": 282,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.Realize.𝒜₂",
+"origin": "subject",
+"refs": [],
+"signature": "B005.WithdrawalSurvival.Realize.𝒜₂ : Set (Set (Fin 4))"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Essential = in the intersection of all supports**, finite catalogue that excludes (the\nintersection form of the release's `essential_iff_forall_support`).",
+"kind": "theorem",
+"line": 109,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.essential_iff_mem_sInter",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.single_withdraw_iff",
+"B005.WithdrawalSurvival.single_withdraw_iff_not_essential",
+"Cascade.Support.Essential",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.essential_iff_mem_sInter {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} [DecidableEq P] (C : Finset P)\n  (hx : Cascade.Support.Excludes base prem q X ↑C) (p : P) :\n  Cascade.Support.Essential base prem q X (↑C) p ↔\n    p ∈ ⋂₀ {S | Cascade.Support.IsSupport base prem q X (↑C) S}"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "A finite catalogue excludes iff it has a support.",
+"kind": "theorem",
+"line": 50,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.excludes_iff_exists_support",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.survival",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.excludes_iff_exists_support {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} {X : Set A} [DecidableEq P] (C : Finset P) :\n  Cascade.Support.Excludes base prem q X ↑C ↔ ∃ S, Cascade.Support.IsSupport base prem q X (↑C) S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**W5, relative to a catalogue `C`**: for subcatalogues `C₁, C₂ ⊆ C`, future equivalence is equality\nof the families of supports *of `C`* contained in each.",
+"kind": "theorem",
+"line": 193,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.futureEquiv_iff_restricted_supports",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.FutureEquiv",
+"B005.WithdrawalSurvival.futureEquiv_iff_supports",
+"B005.WithdrawalSurvival.isSupport_sub_iff",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.futureEquiv_iff_restricted_supports {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} {X : Set A} [DecidableEq P] (C C₁ C₂ : Finset P) (h₁ : C₁ ⊆ C)\n  (h₂ : C₂ ⊆ C) :\n  B005.WithdrawalSurvival.FutureEquiv base prem q X ↑C₁ ↑C₂ ↔\n    {S | Cascade.Support.IsSupport base prem q X (↑C) S ∧ S ⊆ ↑C₁} =\n      {S | Cascade.Support.IsSupport base prem q X (↑C) S ∧ S ⊆ ↑C₂}"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**W5.**  Two finite catalogues are withdrawal-future equivalent iff they have the same supports.",
+"kind": "theorem",
+"line": 182,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.futureEquiv_iff_supports",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.FutureEquiv",
+"B005.WithdrawalSurvival.FutureEquiv.supports",
+"B005.WithdrawalSurvival.withdraw_survives_iff",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.futureEquiv_iff_supports {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} [DecidableEq P] (C₁ C₂ : Finset P) :\n  B005.WithdrawalSurvival.FutureEquiv base prem q X ↑C₁ ↑C₂ ↔\n    ∀ (S : Set P),\n      Cascade.Support.IsSupport base prem q X (↑C₁) S ↔\n        Cascade.Support.IsSupport base prem q X (↑C₂) S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**W5 needs finiteness** (converse direction): over the release's infinite countermodel, the whole\ncatalogue `ℕ` and the empty catalogue have the same (empty) support family, but are not\nfuture-equivalent — `ℕ` excludes and `∅` does not.",
+"kind": "theorem",
+"line": 220,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.future_needs_finite",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.FutureEquiv",
+"Cascade.Support.Excludes",
+"Cascade.Support.Infinite.catalogue_excludes",
+"Cascade.Support.Infinite.excludes_iff",
+"Cascade.Support.Infinite.no_support",
+"Cascade.Support.Infinite.prem",
+"Cascade.Support.Infinite.q",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.future_needs_finite :\n  (∀ (S : Set ℕ),\n      Cascade.Support.IsSupport Set.univ Cascade.Support.Infinite.prem Cascade.Support.Infinite.q\n          Set.univ Set.univ S ↔\n        Cascade.Support.IsSupport Set.univ Cascade.Support.Infinite.prem Cascade.Support.Infinite.q\n          Set.univ ∅ S) ∧\n    ¬B005.WithdrawalSurvival.FutureEquiv Set.univ Cascade.Support.Infinite.prem\n        Cascade.Support.Infinite.q Set.univ Set.univ ∅"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "A support within a subcatalogue is a support within the catalogue that lies inside it.",
+"kind": "theorem",
+"line": 29,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.isSupport_sub_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.isSupport_sub_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} {C C' S : Set P} (h : C' ⊆ C) :\n  Cascade.Support.IsSupport base prem q X C' S ↔\n    Cascade.Support.IsSupport base prem q X C S ∧ S ⊆ C'"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Supports after a withdrawal** (no finiteness): the supports of `C \\ Y` are exactly the supports\nof `C` disjoint from `Y`.",
+"kind": "theorem",
+"line": 34,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.isSupport_withdraw_iff",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.isSupport_sub_iff",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.isSupport_withdraw_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} {C Y S : Set P} :\n  Cascade.Support.IsSupport base prem q X (C \\ Y) S ↔\n    Cascade.Support.IsSupport base prem q X C S ∧ Disjoint S Y"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**W2 (single withdrawal = the hull's intersection)**, as the singleton case of W3.  Withdrawing one\npremise `p` from a finite catalogue keeps the exclusion iff `p` is not in the intersection of all\nsupports.  (If `C` does not exclude, the intersection is over no sets, i.e. everything, and both sides\nare false.)",
+"kind": "theorem",
+"line": 82,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.single_withdraw_iff",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.withdraw_survives_iff",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.single_withdraw_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} [DecidableEq P] (C : Finset P) (p : P) :\n  Cascade.Support.Excludes base prem q X (↑C \\ {p}) ↔\n    p ∉ ⋂₀ {S | Cascade.Support.IsSupport base prem q X (↑C) S}"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**W2 (with the release's `Essential`)**, no finiteness: when `C` excludes, withdrawing `p` keeps the\nexclusion iff `p` is not essential.",
+"kind": "theorem",
+"line": 97,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.single_withdraw_iff_not_essential",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Essential",
+"Cascade.Support.Excludes"
+],
+"signature": "B005.WithdrawalSurvival.single_withdraw_iff_not_essential {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} {X : Set A} {C : Set P}\n  (hx : Cascade.Support.Excludes base prem q X C) (p : P) :\n  Cascade.Support.Excludes base prem q X (C \\ {p}) ↔ ¬Cascade.Support.Essential base prem q X C p"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**W5 (coarsest).**  Any description `D` of the subcatalogues of a finite `C` that is\nwithdrawal-stable (equal descriptions stay equal after any withdrawal) and answers the verdict (equal\ndescriptions agree on exclusion) is at least as fine as the support family: equal descriptions have\nequal supports.  The support family itself has both properties (`isSupport_withdraw_iff`,\n`excludes_iff_exists_support`).",
+"kind": "theorem",
+"line": 203,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.supports_coarsest",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.FutureEquiv",
+"B005.WithdrawalSurvival.FutureEquiv.supports",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.supports_coarsest {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} [DecidableEq P] {β : Type} (C : Finset P) (D : Set P → β)\n  (hstable :\n    ∀ (C₁ C₂ : Set P), C₁ ⊆ ↑C → C₂ ⊆ ↑C → D C₁ = D C₂ → ∀ (Y : Set P), D (C₁ \\ Y) = D (C₂ \\ Y))\n  (hans :\n    ∀ (C₁ C₂ : Set P),\n      C₁ ⊆ ↑C →\n        C₂ ⊆ ↑C →\n          D C₁ = D C₂ →\n            (Cascade.Support.Excludes base prem q X C₁ ↔ Cascade.Support.Excludes base prem q X C₂))\n  {C₁ C₂ : Set P} (h₁ : C₁ ⊆ ↑C) (h₂ : C₂ ⊆ ↑C) (hD : D C₁ = D C₂) (S : Set P) :\n  Cascade.Support.IsSupport base prem q X C₁ S ↔ Cascade.Support.IsSupport base prem q X C₂ S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**W1 (survival).**  For a finite catalogue `C`, any subcatalogue `C' ⊆ C` excludes `X` iff it\ncontains some support of the exclusion within `C`.  (Set-form of the release's\n`recorded_iff_support`.)",
+"kind": "theorem",
+"line": 41,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.survival",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Cascade.Support.recorded_iff_support"
+],
+"signature": "B005.WithdrawalSurvival.survival {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {X : Set A} [DecidableEq P] (C : Finset P) {C' : Set P} (h : C' ⊆ ↑C) :\n  Cascade.Support.Excludes base prem q X C' ↔\n    ∃ S, Cascade.Support.IsSupport base prem q X (↑C) S ∧ S ⊆ C'"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "… and keeps every premise's essentiality (finite catalogue, finite withdrawal).",
+"kind": "theorem",
+"line": 138,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.withdraw_irrelevant_essential",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.excludes_iff_exists_support",
+"B005.WithdrawalSurvival.single_withdraw_iff",
+"B005.WithdrawalSurvival.withdraw_irrelevant_excludes",
+"B005.WithdrawalSurvival.withdraw_irrelevant_supports",
+"Cascade.Support.Essential",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Cascade.Support.Relevant"
+],
+"signature": "B005.WithdrawalSurvival.withdraw_irrelevant_essential {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} {X : Set A} [DecidableEq P] (C Y : Finset P)\n  (hY : ∀ p ∈ Y, ¬Cascade.Support.Relevant base prem q X (↑C) p) (r : P) :\n  Cascade.Support.Essential base prem q X (↑(C \\ Y)) r ↔\n    Cascade.Support.Essential base prem q X (↑C) r"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "… and, in a finite catalogue, keeps the verdict.",
+"kind": "theorem",
+"line": 129,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.withdraw_irrelevant_excludes",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.excludes_iff_exists_support",
+"B005.WithdrawalSurvival.withdraw_survives_iff",
+"Cascade.Support.Excludes",
+"Cascade.Support.Excludes.mono",
+"Cascade.Support.IsSupport",
+"Cascade.Support.Relevant"
+],
+"signature": "B005.WithdrawalSurvival.withdraw_irrelevant_excludes {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} {X : Set A} [DecidableEq P] (C : Finset P) {Y : Set P}\n  (hY : ∀ p ∈ Y, ¬Cascade.Support.Relevant base prem q X (↑C) p) :\n  Cascade.Support.Excludes base prem q X (↑C \\ Y) ↔ Cascade.Support.Excludes base prem q X ↑C"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "… hence changes no relevant premise.",
+"kind": "theorem",
+"line": 123,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.withdraw_irrelevant_relevant",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.withdraw_irrelevant_supports",
+"Cascade.Support.IsSupport",
+"Cascade.Support.Relevant"
+],
+"signature": "B005.WithdrawalSurvival.withdraw_irrelevant_relevant {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} {X : Set A} {C Y : Set P}\n  (hY : ∀ p ∈ Y, ¬Cascade.Support.Relevant base prem q X C p) (r : P) :\n  Cascade.Support.Relevant base prem q X (C \\ Y) r ↔ Cascade.Support.Relevant base prem q X C r"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**W2 (irrelevant withdrawal).**  Withdrawing any set `Y` of irrelevant premises changes no support\n(no finiteness needed).",
+"kind": "theorem",
+"line": 115,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.withdraw_irrelevant_supports",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.isSupport_withdraw_iff",
+"Cascade.Support.IsSupport",
+"Cascade.Support.Relevant"
+],
+"signature": "B005.WithdrawalSurvival.withdraw_irrelevant_supports {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} {X : Set A} {C Y : Set P}\n  (hY : ∀ p ∈ Y, ¬Cascade.Support.Relevant base prem q X C p) (S : Set P) :\n  Cascade.Support.IsSupport base prem q X (C \\ Y) S ↔ Cascade.Support.IsSupport base prem q X C S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**W3 (transversals).**  Withdrawing `Y` from a finite catalogue loses the exclusion iff `Y` meets\nevery support (`Y` is a transversal of the support family).  No hypothesis that `C` excludes is\nneeded: if it does not, there are no supports and both sides hold.",
+"kind": "theorem",
+"line": 67,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.withdraw_kills_iff",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.withdraw_survives_iff",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.withdraw_kills_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} [DecidableEq P] (C : Finset P) (Y : Set P) :\n  ¬Cascade.Support.Excludes base prem q X (↑C \\ Y) ↔\n    ∀ (S : Set P), Cascade.Support.IsSupport base prem q X (↑C) S → (S ∩ Y).Nonempty"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**W3 (survival under withdrawal of a set).**  Withdrawing `Y` from a finite catalogue keeps the\nexclusion iff some support avoids `Y`.",
+"kind": "theorem",
+"line": 56,
+"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"name": "B005.WithdrawalSurvival.withdraw_survives_iff",
+"origin": "subject",
+"refs": [
+"B005.WithdrawalSurvival.survival",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport"
+],
+"signature": "B005.WithdrawalSurvival.withdraw_survives_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} [DecidableEq P] (C : Finset P) (Y : Set P) :\n  Cascade.Support.Excludes base prem q X (↑C \\ Y) ↔\n    ∃ S, Cascade.Support.IsSupport base prem q X (↑C) S ∧ Disjoint S Y"
+},
+{
+"axioms": [],
+"body": 2214216649,
+"doc": "A determined answer: some completion is admissible and every admissible completion gives\n`a`.  An empty family determines nothing (no vacuous certainty).",
+"kind": "def",
+"line": 50,
+"module": "Cascade.Answer.Field",
+"name": "Cascade.Answer.Field.Determined",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Answer.Field.Determined {M A : Type} (Γ : Set M) (q : M → A) (a : A) : Prop"
+},
+{
+"axioms": [],
+"body": 3077349833,
+"doc": "The facts of the grammar `G` about the view `v` that every member of `Γ` satisfies.",
+"kind": "def",
+"line": 55,
+"module": "Cascade.Substitution",
+"name": "Cascade.Substitution.Entailed",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Substitution.Entailed {M V : Type} (G : Set (V → Prop)) (Γ : Set M) (v : M → V) :\n  Set (V → Prop)"
+},
+{
+"axioms": [],
+"body": 1351290480,
+"doc": "**Some entailed fact determines the question** over `Rest` narrowed by the fact.  Alone, this\ndoes not say that the answer is `Γ`'s (`FactDetermines.empty`, `FactDetermines.outside`).",
+"kind": "def",
+"line": 66,
+"module": "Cascade.Substitution",
+"name": "Cascade.Substitution.FactDetermines",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Substitution.FactDetermines {M V A : Type} (G : Set (V → Prop)) (Γ Rest : Set M) (v : M → V)\n  (q : M → A) : Prop"
+},
+{
+"axioms": [],
+"body": 1749042411,
+"doc": "The deleted information is **indispensable** relative to the grammar: `Γ` is a nonempty part of\n`Rest`, and no single entailed fact determines the question.",
+"kind": "def",
+"line": 81,
+"module": "Cascade.Substitution",
+"name": "Cascade.Substitution.Indispensable",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Substitution.Indispensable {M V A : Type} (G : Set (V → Prop)) (Γ Rest : Set M) (v : M → V)\n  (q : M → A) : Prop"
+},
+{
+"axioms": [],
+"body": 3421922490,
+"doc": "**Replaceable by one fact**: `Γ` is a nonempty part of `Rest` (the family before the deletion),\nand some single entailed fact of the grammar determines the question over `Rest` narrowed by it.",
+"kind": "def",
+"line": 71,
+"module": "Cascade.Substitution",
+"name": "Cascade.Substitution.Replaceable",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Substitution.Replaceable {M V A : Type} (G : Set (V → Prop)) (Γ Rest : Set M) (v : M → V)\n  (q : M → A) : Prop"
+},
+{
+"axioms": [],
+"body": null,
+"doc": "For a nonempty part of `Rest`, indispensability is the failure of replaceability.",
+"kind": "theorem",
+"line": 122,
+"module": "Cascade.Substitution",
+"name": "Cascade.Substitution.indispensable_iff",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Substitution.indispensable_iff {M V A : Type} {G : Set (V → Prop)} {Γ Rest : Set M}\n  {v : M → V} {q : M → A} (hΓ : Γ ⊆ Rest) (hne : Γ.Nonempty) :\n  Cascade.Substitution.Indispensable G Γ Rest v q ↔ ¬Cascade.Substitution.Replaceable G Γ Rest v q"
+},
+{
+"axioms": [],
+"body": null,
+"doc": "For a nonempty part of `Rest`, replaceability is the bare clause.",
+"kind": "theorem",
+"line": 117,
+"module": "Cascade.Substitution",
+"name": "Cascade.Substitution.replaceable_iff",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Substitution.replaceable_iff {M V A : Type} {G : Set (V → Prop)} {Γ Rest : Set M}\n  {v : M → V} {q : M → A} (hΓ : Γ ⊆ Rest) (hne : Γ.Nonempty) :\n  Cascade.Substitution.Replaceable G Γ Rest v q ↔ Cascade.Substitution.FactDetermines G Γ Rest v q"
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**The profile criterion.**  For `Γ ⊆ Rest` with determined answer `a`: some fact about the view\nreplaces the deleted information iff every situation of `Rest` whose view is realized in `Γ` gives\n`a`.",
+"kind": "theorem",
+"line": 193,
+"module": "Cascade.Substitution",
+"name": "Cascade.Substitution.replaceable_univ_iff",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Substitution.replaceable_univ_iff {M V A : Type} {Γ Rest : Set M} {v : M → V} {q : M → A}\n  {a : A} (hΓ : Γ ⊆ Rest) (hd : Cascade.Answer.Field.Determined Γ q a) :\n  Cascade.Substitution.Replaceable Set.univ Γ Rest v q ↔ ∀ s ∈ Rest, (∃ t ∈ Γ, v t = v s) → q s = a"
+},
+{
+"axioms": [],
+"body": 2981389532,
+"doc": "`Rest` with one fact `φ` about the view added.",
+"kind": "def",
+"line": 59,
+"module": "Cascade.Substitution",
+"name": "Cascade.Substitution.withFact",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Substitution.withFact {M V : Type} (Rest : Set M) (v : M → V) (φ : V → Prop) : Set M"
+},
+{
+"axioms": [],
+"body": 2748437356,
+"doc": "A **premise record**: the family a base and a list of admitted premises determine.",
+"kind": "def",
+"line": 164,
+"module": "Cascade.Supply",
+"name": "Cascade.Supply.famOf",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Supply.famOf {M : Type} (base : Set M) (ps : List (M → Prop)) : Set M"
+},
+{
+"axioms": [],
+"body": 2448293930,
+"doc": "A premise is **essential**: removing it alone from the catalogue loses the exclusion.",
+"kind": "def",
+"line": 136,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Essential",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Essential {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A)\n  (X : Set A) (C : Set P) (p : P) : Prop"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "An essential premise lies in every support.",
+"kind": "theorem",
+"line": 179,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Essential.mem_support",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Essential.mem_support {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} {C : Set P} {p : P} (he : Cascade.Support.Essential base prem q X C p)\n  {S : Set P} (hS : Cascade.Support.IsSupport base prem q X C S) : p ∈ S"
+},
+{
+"axioms": [],
+"body": 1236263095,
+"doc": "`S` **excludes** the answers `X`: no situation it admits answers in `X`.",
+"kind": "def",
+"line": 86,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Excludes",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Excludes {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A) (X : Set A)\n  (S : Set P) : Prop"
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**Exclusion is upward closed in the premises.**",
+"kind": "theorem",
+"line": 98,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Excludes.mono",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Excludes.mono {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {X : Set A} {S T : Set P} (h : Cascade.Support.Excludes base prem q X S) (hST : S ⊆ T) :\n  Cascade.Support.Excludes base prem q X T"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 328,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Infinite.catalogue_excludes",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Infinite.catalogue_excludes :\n  Cascade.Support.Excludes Set.univ Cascade.Support.Infinite.prem Cascade.Support.Infinite.q\n    Set.univ Set.univ"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 318,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Infinite.excludes_iff",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Infinite.excludes_iff (S : Set ℕ) :\n  Cascade.Support.Excludes Set.univ Cascade.Support.Infinite.prem Cascade.Support.Infinite.q\n      Set.univ S ↔\n    ∀ (m : ℕ), ∃ n ∈ S, ¬n ≤ m"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**No support.**",
+"kind": "theorem",
+"line": 331,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Infinite.no_support",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Infinite.no_support (S : Set ℕ) :\n  ¬Cascade.Support.IsSupport Set.univ Cascade.Support.Infinite.prem Cascade.Support.Infinite.q\n      Set.univ Set.univ S"
+},
+{
+"axioms": [],
+"body": 4091766618,
+"doc": "Premise `n` admits the situations `m ≥ n`; the whole catalogue admits nothing.",
+"kind": "def",
+"line": 314,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Infinite.prem",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Infinite.prem : ℕ → ℕ → Prop"
+},
+{
+"axioms": [],
+"body": 624935293,
+"doc": null,
+"kind": "def",
+"line": 316,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Infinite.q",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Infinite.q : ℕ → Unit"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": 2691737408,
+"doc": "A **support** of the exclusion of `X` within the catalogue `C`.",
+"kind": "def",
+"line": 132,
+"module": "Cascade.Support",
+"name": "Cascade.Support.IsSupport",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.IsSupport {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A)\n  (X : Set A) (C S : Set P) : Prop"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": 869853267,
+"doc": "A premise is **relevant**: it lies in some support.",
+"kind": "def",
+"line": 140,
+"module": "Cascade.Support",
+"name": "Cascade.Support.Relevant",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.Relevant {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A) (X : Set A)\n  (C : Set P) (p : P) : Prop"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "*Determined `a`* is the exclusion of every other answer, with a member.",
+"kind": "theorem",
+"line": 108,
+"module": "Cascade.Support",
+"name": "Cascade.Support.determined_iff_excludes",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.determined_iff_excludes {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {S : Set P} {a : A} :\n  Cascade.Answer.Field.Determined (Cascade.Support.fam base prem S) q a ↔\n    (Cascade.Support.fam base prem S).Nonempty ∧ Cascade.Support.Excludes base prem q {b | b ≠ a} S"
+},
+{
+"axioms": [],
+"body": 3565691012,
+"doc": "Exclusion, decided over a listed background with Boolean premises and a Boolean answer set.",
+"kind": "def",
+"line": 455,
+"module": "Cascade.Support",
+"name": "Cascade.Support.excludesB",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.excludesB {M A P : Type} (bs : List M) (prem : P → M → Bool) (q : M → A)\n  (X : A → Bool) (S : List P) : Bool"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 459,
+"module": "Cascade.Support",
+"name": "Cascade.Support.excludesB_iff",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.excludesB_iff {M A P : Type} (bs : List M) (prem : P → M → Bool) (q : M → A)\n  (X : A → Bool) (S : List P) :\n  Cascade.Support.excludesB bs prem q X S = true ↔\n    Cascade.Support.Excludes {m | m ∈ bs} (fun p m => prem p m = true) q {a | X a = true}\n      {p | p ∈ S}"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**In a finite catalogue every excluding subset contains a support.**",
+"kind": "theorem",
+"line": 162,
+"module": "Cascade.Support",
+"name": "Cascade.Support.exists_support",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.exists_support {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {X : Set A} {C : Set P} [DecidableEq P] (T : Finset P) (hTC : ↑T ⊆ C)\n  (hx : Cascade.Support.Excludes base prem q X ↑T) :\n  ∃ S ⊆ T, Cascade.Support.IsSupport base prem q X C ↑S"
+},
+{
+"axioms": [],
+"body": 1918941356,
+"doc": "The family admitted by a set of premises.",
+"kind": "def",
+"line": 65,
+"module": "Cascade.Support",
+"name": "Cascade.Support.fam",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.fam {M P : Type} (base : Set M) (prem : P → M → Prop) (S : Set P) : Set M"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 70,
+"module": "Cascade.Support",
+"name": "Cascade.Support.fam_anti",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.fam_anti {M P : Type} {base : Set M} {prem : P → M → Prop} {S T : Set P}\n  (h : S ⊆ T) : Cascade.Support.fam base prem T ⊆ Cascade.Support.fam base prem S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Recorded versus added supply** (finite catalogues).  Within a catalogue `C`, the premises `R`\nalone exclude `X` iff some support of the exclusion lies inside `R`.",
+"kind": "theorem",
+"line": 205,
+"module": "Cascade.Support",
+"name": "Cascade.Support.recorded_iff_support",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.recorded_iff_support {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {X : Set A} [DecidableEq P] (C R : Finset P) (hR : R ⊆ C) :\n  Cascade.Support.Excludes base prem q X ↑R ↔\n    ∃ S, Cascade.Support.IsSupport base prem q X (↑C) S ∧ S ⊆ ↑R"
+},
+{
+"axioms": [],
+"body": 2498916583,
+"doc": "**The deletion filter.**  Walk the candidates once; drop a premise when the test still holds of the\npremises kept so far together with those not yet examined.",
+"kind": "def",
+"line": 362,
+"module": "Cascade.Support",
+"name": "Cascade.Support.shrink",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.shrink {P : Type} (test : List P → Bool) : List P → List P → List P"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The deletion filter computes a support** of an exclusion over a listed background.",
+"kind": "theorem",
+"line": 480,
+"module": "Cascade.Support",
+"name": "Cascade.Support.shrink_isSupport",
+"origin": "outside",
+"refs": [],
+"signature": "Cascade.Support.shrink_isSupport {M A P : Type} [DecidableEq P] (bs : List M) (prem : P → M → Bool)\n  (q : M → A) (X : A → Bool) {C : List P} (h : Cascade.Support.excludesB bs prem q X C = true) :\n  Cascade.Support.IsSupport {m | m ∈ bs} (fun p m => prem p m = true) q {a | X a = true} {p | p ∈ C}\n    {p | p ∈ Cascade.Support.shrink (Cascade.Support.excludesB bs prem q X) [] C}"
+},
+{
+"axioms": [],
+"body": 1711059747,
+"doc": "Membership in `U` is finitely witnessed.",
+"kind": "def",
+"line": 27,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.Compact",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.Compact {α : Type} (U : Set (Set α)) : Prop"
+},
+{
+"axioms": [],
+"body": 2910248356,
+"doc": "The premise sets that exclude `X`.",
+"kind": "def",
+"line": 19,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.Excluding",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes"
+],
+"signature": "Corpus.Withdrawal.Excluding {M A P : Type} (base : Set M) (prem : P → M → Prop) (q : M → A)\n  (X : Set A) : Set (Set P)"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": 2186178031,
+"doc": "The grounds of `U` that lie inside the stock `C`.",
+"kind": "def",
+"line": 21,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.Grounds",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.IsGround"
+],
+"signature": "Corpus.Withdrawal.Grounds {α : Type} (U : Set (Set α)) (C : Set α) : Set (Set α)"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": 573157533,
+"doc": "A **ground** of `U`: a member no proper subset of which is a member.",
+"kind": "def",
+"line": 18,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.IsGround",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.IsGround {α : Type} (U : Set (Set α)) (S : Set α) : Prop"
+},
+{
+"axioms": [],
+"body": 14871290318477487787,
+"doc": null,
+"kind": "inductive",
+"line": 159,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Prem",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.Prem : Type"
+},
+{
+"axioms": [],
+"body": 2505159609,
+"doc": null,
+"kind": "def",
+"line": 159,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Prem.casesOn",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.Prem.casesOn.{u} {motive : Corpus.Withdrawal.LabelLoss.Prem → Sort u}\n  (t : Corpus.Withdrawal.LabelLoss.Prem) (p : motive Corpus.Withdrawal.LabelLoss.Prem.p)\n  (q : motive Corpus.Withdrawal.LabelLoss.Prem.q) : motive t"
+},
+{
+"axioms": [],
+"body": 2746903182,
+"doc": null,
+"kind": "def",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Prem.ctorElimType",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.LabelLoss.Prem",
+"Corpus.Withdrawal.LabelLoss.Prem.p",
+"Corpus.Withdrawal.LabelLoss.Prem.q"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.Prem.ctorElimType.{u}\n  {motive : Corpus.Withdrawal.LabelLoss.Prem → Sort u} (ctorIdx : ℕ) : Sort (max 1 u)"
+},
+{
+"axioms": [],
+"body": 3126609236,
+"doc": null,
+"kind": "def",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Prem.ctorIdx",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.Prem.ctorIdx : Corpus.Withdrawal.LabelLoss.Prem → ℕ"
+},
+{
+"axioms": [],
+"body": 3137019663,
+"doc": null,
+"kind": "def",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Prem.ofNat",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.Prem.ofNat : ℕ → Corpus.Withdrawal.LabelLoss.Prem"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Prem.ofNat_ctorIdx",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.LabelLoss.Prem",
+"Corpus.Withdrawal.LabelLoss.Prem.casesOn",
+"Corpus.Withdrawal.LabelLoss.Prem.ctorIdx",
+"Corpus.Withdrawal.LabelLoss.Prem.ofNat",
+"Corpus.Withdrawal.LabelLoss.Prem.p",
+"Corpus.Withdrawal.LabelLoss.Prem.q"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.Prem.ofNat_ctorIdx (x : Corpus.Withdrawal.LabelLoss.Prem) :\n  Corpus.Withdrawal.LabelLoss.Prem.ofNat x.ctorIdx = x"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 159,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Prem.p",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.Prem.p : Corpus.Withdrawal.LabelLoss.Prem"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 159,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Prem.q",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.Prem.q : Corpus.Withdrawal.LabelLoss.Prem"
+},
+{
+"axioms": [],
+"body": 2568744122,
+"doc": "`a` is acceptable where `p` holds; `b` where both hold.",
+"kind": "def",
+"line": 169,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.R",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.LabelLoss.Resp",
+"Corpus.Withdrawal.LabelLoss.Resp.a",
+"Corpus.Withdrawal.LabelLoss.Resp.b",
+"Corpus.Withdrawal.LabelLoss.Resp.casesOn"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.R : Bool × Bool → Corpus.Withdrawal.LabelLoss.Resp → Prop"
+},
+{
+"axioms": [],
+"body": 3428540145,
+"doc": "The same demand with the two labels exchanged.",
+"kind": "def",
+"line": 174,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.R'",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.LabelLoss.Resp",
+"Corpus.Withdrawal.LabelLoss.Resp.a",
+"Corpus.Withdrawal.LabelLoss.Resp.b",
+"Corpus.Withdrawal.LabelLoss.Resp.casesOn"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.R' : Bool × Bool → Corpus.Withdrawal.LabelLoss.Resp → Prop"
+},
+{
+"axioms": [],
+"body": 4461754712480254727,
+"doc": null,
+"kind": "inductive",
+"line": 161,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Resp",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.Resp : Type"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 161,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Resp.a",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.Resp.a : Corpus.Withdrawal.LabelLoss.Resp"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 161,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Resp.b",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.Resp.b : Corpus.Withdrawal.LabelLoss.Resp"
+},
+{
+"axioms": [],
+"body": 4083158848,
+"doc": null,
+"kind": "def",
+"line": 161,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Resp.casesOn",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.Resp.casesOn.{u} {motive : Corpus.Withdrawal.LabelLoss.Resp → Sort u}\n  (t : Corpus.Withdrawal.LabelLoss.Resp) (a : motive Corpus.Withdrawal.LabelLoss.Resp.a)\n  (b : motive Corpus.Withdrawal.LabelLoss.Resp.b) : motive t"
+},
+{
+"axioms": [],
+"body": 2838081406,
+"doc": null,
+"kind": "def",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Resp.ctorElimType",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.LabelLoss.Resp",
+"Corpus.Withdrawal.LabelLoss.Resp.a",
+"Corpus.Withdrawal.LabelLoss.Resp.b"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.Resp.ctorElimType.{u}\n  {motive : Corpus.Withdrawal.LabelLoss.Resp → Sort u} (ctorIdx : ℕ) : Sort (max 1 u)"
+},
+{
+"axioms": [],
+"body": 2115235307,
+"doc": null,
+"kind": "def",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Resp.ctorIdx",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.Resp.ctorIdx : Corpus.Withdrawal.LabelLoss.Resp → ℕ"
+},
+{
+"axioms": [],
+"body": 728726768,
+"doc": null,
+"kind": "def",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Resp.ofNat",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.Resp.ofNat : ℕ → Corpus.Withdrawal.LabelLoss.Resp"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.Resp.ofNat_ctorIdx",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.LabelLoss.Resp",
+"Corpus.Withdrawal.LabelLoss.Resp.a",
+"Corpus.Withdrawal.LabelLoss.Resp.b",
+"Corpus.Withdrawal.LabelLoss.Resp.casesOn",
+"Corpus.Withdrawal.LabelLoss.Resp.ctorIdx",
+"Corpus.Withdrawal.LabelLoss.Resp.ofNat"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.Resp.ofNat_ctorIdx (x : Corpus.Withdrawal.LabelLoss.Resp) :\n  Corpus.Withdrawal.LabelLoss.Resp.ofNat x.ctorIdx = x"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "`{p, q}` is a ground of the response `b` and is not a minimal resolving set.",
+"kind": "theorem",
+"line": 221,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.ground_b",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.LabelLoss.Prem",
+"Corpus.Withdrawal.LabelLoss.Prem.casesOn",
+"Corpus.Withdrawal.LabelLoss.Prem.p",
+"Corpus.Withdrawal.LabelLoss.Prem.q",
+"Corpus.Withdrawal.LabelLoss.R",
+"Corpus.Withdrawal.LabelLoss.Resp",
+"Corpus.Withdrawal.LabelLoss.Resp.b",
+"Corpus.Withdrawal.LabelLoss.instDecidableEqPrem",
+"Corpus.Withdrawal.LabelLoss.prem",
+"Corpus.Withdrawal.LabelLoss.resolving_iff",
+"Corpus.Withdrawal.LabelLoss.warrants_b",
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warranting",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.ground_b :\n  Set.univ ∈\n      Corpus.Withdrawal.Grounds\n        (Corpus.Withdrawal.Warranting Corpus.Withdrawal.LabelLoss.R Set.univ\n          Corpus.Withdrawal.LabelLoss.prem Corpus.Withdrawal.LabelLoss.Resp.b)\n        Set.univ ∧\n    Set.univ ∉\n      Corpus.Withdrawal.Grounds\n        (Corpus.Withdrawal.Resolving Corpus.Withdrawal.LabelLoss.R Set.univ\n          Corpus.Withdrawal.LabelLoss.prem)\n        Set.univ"
+},
+{
+"axioms": [],
+"body": 3074384652,
+"doc": null,
+"kind": "def",
+"line": 160,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.instDecidableEqPrem",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.LabelLoss.instDecidableEqPrem : DecidableEq Corpus.Withdrawal.LabelLoss.Prem"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Label loss.**  Withdraw `q` from `{p, q}`.  The demand stays resolved and its minimal resolving\nsets are unchanged; the response `b` is lost while `a` survives.  Under the exchanged labelling the\nresolving sets are the same on every catalogue, and it is `a` that is lost.",
+"kind": "theorem",
+"line": 232,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.label_loss",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.LabelLoss.Prem",
+"Corpus.Withdrawal.LabelLoss.Prem.p",
+"Corpus.Withdrawal.LabelLoss.Prem.q",
+"Corpus.Withdrawal.LabelLoss.R",
+"Corpus.Withdrawal.LabelLoss.R'",
+"Corpus.Withdrawal.LabelLoss.Resp",
+"Corpus.Withdrawal.LabelLoss.Resp.a",
+"Corpus.Withdrawal.LabelLoss.Resp.b",
+"Corpus.Withdrawal.LabelLoss.instDecidableEqPrem",
+"Corpus.Withdrawal.LabelLoss.prem",
+"Corpus.Withdrawal.LabelLoss.resolving_eq",
+"Corpus.Withdrawal.LabelLoss.resolving_iff",
+"Corpus.Withdrawal.LabelLoss.warrants_a",
+"Corpus.Withdrawal.LabelLoss.warrants_b",
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.label_loss :\n  Corpus.Withdrawal.Warrants Corpus.Withdrawal.LabelLoss.R Set.univ Corpus.Withdrawal.LabelLoss.prem\n      Corpus.Withdrawal.LabelLoss.Resp.b Set.univ ∧\n    Set.univ \\ {Corpus.Withdrawal.LabelLoss.Prem.q} ∈\n        Corpus.Withdrawal.Resolving Corpus.Withdrawal.LabelLoss.R Set.univ\n          Corpus.Withdrawal.LabelLoss.prem ∧\n      ¬Corpus.Withdrawal.Warrants Corpus.Withdrawal.LabelLoss.R Set.univ\n            Corpus.Withdrawal.LabelLoss.prem Corpus.Withdrawal.LabelLoss.Resp.b\n            (Set.univ \\ {Corpus.Withdrawal.LabelLoss.Prem.q}) ∧\n        Corpus.Withdrawal.Warrants Corpus.Withdrawal.LabelLoss.R Set.univ\n            Corpus.Withdrawal.LabelLoss.prem Corpus.Withdrawal.LabelLoss.Resp.a\n            (Set.univ \\ {Corpus.Withdrawal.LabelLoss.Prem.q}) ∧\n          Corpus.Withdrawal.Resolving Corpus.Withdrawal.LabelLoss.R' Set.univ\n                Corpus.Withdrawal.LabelLoss.prem =\n              Corpus.Withdrawal.Resolving Corpus.Withdrawal.LabelLoss.R Set.univ\n                Corpus.Withdrawal.LabelLoss.prem ∧\n            ¬Corpus.Withdrawal.Warrants Corpus.Withdrawal.LabelLoss.R' Set.univ\n                Corpus.Withdrawal.LabelLoss.prem Corpus.Withdrawal.LabelLoss.Resp.a\n                (Set.univ \\ {Corpus.Withdrawal.LabelLoss.Prem.q})"
+},
+{
+"axioms": [],
+"body": 4078381166,
+"doc": "A situation records whether `p` holds and whether `q` holds.",
+"kind": "def",
+"line": 164,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.prem",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.LabelLoss.Prem",
+"Corpus.Withdrawal.LabelLoss.Prem.casesOn",
+"Corpus.Withdrawal.LabelLoss.Prem.p",
+"Corpus.Withdrawal.LabelLoss.Prem.q"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.prem : Corpus.Withdrawal.LabelLoss.Prem → Bool × Bool → Prop"
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "The two labellings have the same resolving sets.",
+"kind": "theorem",
+"line": 210,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.resolving_eq",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.LabelLoss.Prem",
+"Corpus.Withdrawal.LabelLoss.R",
+"Corpus.Withdrawal.LabelLoss.R'",
+"Corpus.Withdrawal.LabelLoss.Resp",
+"Corpus.Withdrawal.LabelLoss.Resp.a",
+"Corpus.Withdrawal.LabelLoss.Resp.b",
+"Corpus.Withdrawal.LabelLoss.Resp.casesOn",
+"Corpus.Withdrawal.LabelLoss.prem",
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.resolving_eq :\n  Corpus.Withdrawal.Resolving Corpus.Withdrawal.LabelLoss.R' Set.univ\n      Corpus.Withdrawal.LabelLoss.prem =\n    Corpus.Withdrawal.Resolving Corpus.Withdrawal.LabelLoss.R Set.univ\n      Corpus.Withdrawal.LabelLoss.prem"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 202,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.resolving_iff",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.LabelLoss.Prem",
+"Corpus.Withdrawal.LabelLoss.Prem.p",
+"Corpus.Withdrawal.LabelLoss.Prem.q",
+"Corpus.Withdrawal.LabelLoss.R",
+"Corpus.Withdrawal.LabelLoss.Resp",
+"Corpus.Withdrawal.LabelLoss.Resp.a",
+"Corpus.Withdrawal.LabelLoss.Resp.b",
+"Corpus.Withdrawal.LabelLoss.Resp.casesOn",
+"Corpus.Withdrawal.LabelLoss.prem",
+"Corpus.Withdrawal.LabelLoss.warrants_a",
+"Corpus.Withdrawal.LabelLoss.warrants_b",
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.resolving_iff (S : Set Corpus.Withdrawal.LabelLoss.Prem) :\n  S ∈\n      Corpus.Withdrawal.Resolving Corpus.Withdrawal.LabelLoss.R Set.univ\n        Corpus.Withdrawal.LabelLoss.prem ↔\n    Corpus.Withdrawal.LabelLoss.Prem.p ∈ S"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 199,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.warrants'_a",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.LabelLoss.Prem",
+"Corpus.Withdrawal.LabelLoss.R",
+"Corpus.Withdrawal.LabelLoss.R'",
+"Corpus.Withdrawal.LabelLoss.Resp",
+"Corpus.Withdrawal.LabelLoss.Resp.a",
+"Corpus.Withdrawal.LabelLoss.Resp.b",
+"Corpus.Withdrawal.LabelLoss.prem",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.warrants'_a (S : Set Corpus.Withdrawal.LabelLoss.Prem) :\n  Corpus.Withdrawal.Warrants Corpus.Withdrawal.LabelLoss.R' Set.univ\n      Corpus.Withdrawal.LabelLoss.prem Corpus.Withdrawal.LabelLoss.Resp.a S ↔\n    Corpus.Withdrawal.Warrants Corpus.Withdrawal.LabelLoss.R Set.univ\n      Corpus.Withdrawal.LabelLoss.prem Corpus.Withdrawal.LabelLoss.Resp.b S"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 200,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.warrants'_b",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.LabelLoss.Prem",
+"Corpus.Withdrawal.LabelLoss.R",
+"Corpus.Withdrawal.LabelLoss.R'",
+"Corpus.Withdrawal.LabelLoss.Resp",
+"Corpus.Withdrawal.LabelLoss.Resp.a",
+"Corpus.Withdrawal.LabelLoss.Resp.b",
+"Corpus.Withdrawal.LabelLoss.prem",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.warrants'_b (S : Set Corpus.Withdrawal.LabelLoss.Prem) :\n  Corpus.Withdrawal.Warrants Corpus.Withdrawal.LabelLoss.R' Set.univ\n      Corpus.Withdrawal.LabelLoss.prem Corpus.Withdrawal.LabelLoss.Resp.b S ↔\n    Corpus.Withdrawal.Warrants Corpus.Withdrawal.LabelLoss.R Set.univ\n      Corpus.Withdrawal.LabelLoss.prem Corpus.Withdrawal.LabelLoss.Resp.a S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 179,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.warrants_a",
+"origin": "subject",
+"refs": [
+"Cascade.Support.fam",
+"Corpus.Withdrawal.LabelLoss.Prem",
+"Corpus.Withdrawal.LabelLoss.Prem.casesOn",
+"Corpus.Withdrawal.LabelLoss.Prem.p",
+"Corpus.Withdrawal.LabelLoss.Prem.q",
+"Corpus.Withdrawal.LabelLoss.R",
+"Corpus.Withdrawal.LabelLoss.Resp",
+"Corpus.Withdrawal.LabelLoss.Resp.a",
+"Corpus.Withdrawal.LabelLoss.prem",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.warrants_a (S : Set Corpus.Withdrawal.LabelLoss.Prem) :\n  Corpus.Withdrawal.Warrants Corpus.Withdrawal.LabelLoss.R Set.univ Corpus.Withdrawal.LabelLoss.prem\n      Corpus.Withdrawal.LabelLoss.Resp.a S ↔\n    Corpus.Withdrawal.LabelLoss.Prem.p ∈ S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 187,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.LabelLoss.warrants_b",
+"origin": "subject",
+"refs": [
+"Cascade.Support.fam",
+"Corpus.Withdrawal.LabelLoss.Prem",
+"Corpus.Withdrawal.LabelLoss.Prem.casesOn",
+"Corpus.Withdrawal.LabelLoss.Prem.p",
+"Corpus.Withdrawal.LabelLoss.Prem.q",
+"Corpus.Withdrawal.LabelLoss.R",
+"Corpus.Withdrawal.LabelLoss.Resp",
+"Corpus.Withdrawal.LabelLoss.Resp.b",
+"Corpus.Withdrawal.LabelLoss.prem",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.LabelLoss.warrants_b (S : Set Corpus.Withdrawal.LabelLoss.Prem) :\n  Corpus.Withdrawal.Warrants Corpus.Withdrawal.LabelLoss.R Set.univ Corpus.Withdrawal.LabelLoss.prem\n      Corpus.Withdrawal.LabelLoss.Resp.b S ↔\n    Corpus.Withdrawal.LabelLoss.Prem.p ∈ S ∧ Corpus.Withdrawal.LabelLoss.Prem.q ∈ S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": 77776142,
+"doc": "**Minimal-ground completeness** on `C`: every member of `U` inside `C` contains a ground.",
+"kind": "def",
+"line": 24,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.MinComplete",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.IsGround"
+],
+"signature": "Corpus.Withdrawal.MinComplete {α : Type} (U : Set (Set α)) (C : Set α) : Prop"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "Completeness passes to smaller stocks.",
+"kind": "theorem",
+"line": 97,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.MinComplete.mono",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.MinComplete"
+],
+"signature": "Corpus.Withdrawal.MinComplete.mono {α : Type} {U : Set (Set α)} {C C' : Set α}\n  (hc : Corpus.Withdrawal.MinComplete U C) (h : C' ⊆ C) : Corpus.Withdrawal.MinComplete U C'"
+},
+{
+"axioms": [],
+"body": 3524437182,
+"doc": "Holds when its two arguments have the same type; elaboration fails otherwise.",
+"kind": "def",
+"line": 17,
+"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"name": "Corpus.Withdrawal.Recovers.SameStatement",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.Recovers.SameStatement.{u_1} {α : Sort u_1} : α → α → Prop"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: B005.WithdrawalSurvival.isSupport_withdraw_iff @ exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9",
+"kind": "theorem",
+"line": 47,
+"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"name": "Corpus.Withdrawal.Recovers.b005_isSupport_withdraw_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.isSupport_sdiff_iff"
+],
+"signature": "Corpus.Withdrawal.Recovers.b005_isSupport_withdraw_iff {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} {X : Set A} {C Y S : Set P} :\n  Cascade.Support.IsSupport base prem q X (C \\ Y) S ↔\n    Cascade.Support.IsSupport base prem q X C S ∧ Disjoint S Y"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: B005.WithdrawalSurvival.survival @ exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9",
+"kind": "theorem",
+"line": 32,
+"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"name": "Corpus.Withdrawal.Recovers.b005_survival",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.excludes_sub_iff",
+"Corpus.Withdrawal.minComplete_of_finite"
+],
+"signature": "Corpus.Withdrawal.Recovers.b005_survival {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} [DecidableEq P] (C : Finset P) {C' : Set P} (h : C' ⊆ ↑C) :\n  Cascade.Support.Excludes base prem q X C' ↔\n    ∃ S, Cascade.Support.IsSupport base prem q X (↑C) S ∧ S ⊆ C'"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: B005.WithdrawalSurvival.withdraw_kills_iff @ exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9",
+"kind": "theorem",
+"line": 42,
+"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"name": "Corpus.Withdrawal.Recovers.b005_withdraw_kills_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.exclusion_dies_iff",
+"Corpus.Withdrawal.minComplete_of_finite"
+],
+"signature": "Corpus.Withdrawal.Recovers.b005_withdraw_kills_iff {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} {X : Set A} [DecidableEq P] (C : Finset P) (Y : Set P) :\n  ¬Cascade.Support.Excludes base prem q X (↑C \\ Y) ↔\n    ∀ (S : Set P), Cascade.Support.IsSupport base prem q X (↑C) S → (S ∩ Y).Nonempty"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: B005.WithdrawalSurvival.withdraw_survives_iff @ exp:d8c33d4a4223b50e65f9e5caaf25bcbbe714f4e9",
+"kind": "theorem",
+"line": 37,
+"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"name": "Corpus.Withdrawal.Recovers.b005_withdraw_survives_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.exclusion_survives_iff_finite"
+],
+"signature": "Corpus.Withdrawal.Recovers.b005_withdraw_survives_iff {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} {X : Set A} [DecidableEq P] (C : Finset P) (Y : Set P) :\n  Cascade.Support.Excludes base prem q X (↑C \\ Y) ↔\n    ∃ S, Cascade.Support.IsSupport base prem q X (↑C) S ∧ Disjoint S Y"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: Cascade.Support.essential_iff_forall_support @ adopted:1.0.1",
+"kind": "theorem",
+"line": 27,
+"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"name": "Corpus.Withdrawal.Recovers.essential_iff_forall_support",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Essential",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.essential_iff_forall_support'",
+"Corpus.Withdrawal.minComplete_of_finite"
+],
+"signature": "Corpus.Withdrawal.Recovers.essential_iff_forall_support {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} {X : Set A} [DecidableEq P] (C : Finset P)\n  (hx : Cascade.Support.Excludes base prem q X ↑C) {p : P} :\n  Cascade.Support.Essential base prem q X (↑C) p ↔\n    p ∈ C ∧ ∀ (S : Set P), Cascade.Support.IsSupport base prem q X (↑C) S → p ∈ S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: Cascade.Support.recorded_iff_support @ adopted:1.0.1",
+"kind": "theorem",
+"line": 22,
+"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"name": "Corpus.Withdrawal.Recovers.recorded_iff_support",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.excludes_sub_iff",
+"Corpus.Withdrawal.minComplete_of_finite"
+],
+"signature": "Corpus.Withdrawal.Recovers.recorded_iff_support {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} [DecidableEq P] (C R : Finset P) (hR : R ⊆ C) :\n  Cascade.Support.Excludes base prem q X ↑R ↔\n    ∃ S, Cascade.Support.IsSupport base prem q X (↑C) S ∧ S ⊆ ↑R"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: RR13.delete_keeps_iff @ exp:5014b89873ac318c8bf742b2ca197a08e144002b",
+"kind": "theorem",
+"line": 52,
+"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"name": "Corpus.Withdrawal.Recovers.rr13_delete_keeps_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.exclusion_survives_iff_finite"
+],
+"signature": "Corpus.Withdrawal.Recovers.rr13_delete_keeps_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} [DecidableEq P] (C D : Finset P) :\n  Cascade.Support.Excludes base prem q X ↑(C \\ D) ↔\n    ∃ S, Cascade.Support.IsSupport base prem q X (↑C) S ∧ Disjoint S ↑D"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: RR13.delete_loses_iff @ exp:5014b89873ac318c8bf742b2ca197a08e144002b",
+"kind": "theorem",
+"line": 57,
+"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"name": "Corpus.Withdrawal.Recovers.rr13_delete_loses_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.exclusion_dies_iff",
+"Corpus.Withdrawal.minComplete_of_finite"
+],
+"signature": "Corpus.Withdrawal.Recovers.rr13_delete_loses_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} [DecidableEq P] (C D : Finset P) :\n  ¬Cascade.Support.Excludes base prem q X ↑(C \\ D) ↔\n    ∀ (S : Set P), Cascade.Support.IsSupport base prem q X (↑C) S → (S ∩ ↑D).Nonempty"
+},
+{
+"axioms": [],
+"body": null,
+"doc": "recovers: RR13.determined_sub_eq @ exp:5014b89873ac318c8bf742b2ca197a08e144002b",
+"kind": "theorem",
+"line": 69,
+"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"name": "Corpus.Withdrawal.Recovers.rr13_determined_sub_eq",
+"origin": "subject",
+"refs": [
+"Cascade.Answer.Field.Determined",
+"Cascade.Support.fam",
+"Corpus.Withdrawal.determined_sub_eq"
+],
+"signature": "Corpus.Withdrawal.Recovers.rr13_determined_sub_eq {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} {C R : Set P} (hR : R ⊆ C) {a b : A}\n  (hd : Cascade.Answer.Field.Determined (Cascade.Support.fam base prem C) q a)\n  (hb : Cascade.Answer.Field.Determined (Cascade.Support.fam base prem R) q b) : b = a"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "recovers: RR13.determined_sub_iff_support @ exp:5014b89873ac318c8bf742b2ca197a08e144002b",
+"kind": "theorem",
+"line": 62,
+"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"name": "Corpus.Withdrawal.Recovers.rr13_determined_sub_iff_support",
+"origin": "subject",
+"refs": [
+"Cascade.Answer.Field.Determined",
+"Cascade.Support.IsSupport",
+"Cascade.Support.fam",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.determined_sub_iff",
+"Corpus.Withdrawal.minComplete_of_finite"
+],
+"signature": "Corpus.Withdrawal.Recovers.rr13_determined_sub_iff_support {M A P : Type} {base : Set M}\n  {prem : P → M → Prop} {q : M → A} [DecidableEq P] (C R : Finset P) (hR : R ⊆ C) {a : A}\n  (hd : Cascade.Answer.Field.Determined (Cascade.Support.fam base prem ↑C) q a) :\n  Cascade.Answer.Field.Determined (Cascade.Support.fam base prem ↑R) q a ↔\n    ∃ S, Cascade.Support.IsSupport base prem q {b | b ≠ a} (↑C) S ∧ S ⊆ ↑R"
+},
+{
+"axioms": [],
+"body": 1314180177,
+"doc": "The premise sets that **resolve** the demand: they warrant some response.",
+"kind": "def",
+"line": 30,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.Resolving",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.Resolving {M A P : Type} (R : M → A → Prop) (base : Set M) (prem : P → M → Prop) :\n  Set (Set P)"
+},
+{
+"axioms": [],
+"body": 2266641366,
+"doc": "The premises `S` exclude the explanation `l`.",
+"kind": "def",
+"line": 64,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Ex",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.all",
+"Corpus.Withdrawal.Stain.isLeak",
+"Corpus.Withdrawal.Stain.prem"
+],
+"signature": "Corpus.Withdrawal.Stain.Ex (l : Corpus.Withdrawal.Stain.Leak)\n  (S : Set Corpus.Withdrawal.Stain.Prem) : Prop"
+},
+{
+"axioms": [],
+"body": 9416433127870216351,
+"doc": "How the shower leaks, if it does.",
+"kind": "inductive",
+"line": 21,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Leak",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Leak : Type"
+},
+{
+"axioms": [],
+"body": 3087177755,
+"doc": null,
+"kind": "def",
+"line": 21,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Leak.casesOn",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Leak.casesOn.{u} {motive : Corpus.Withdrawal.Stain.Leak → Sort u}\n  (t : Corpus.Withdrawal.Stain.Leak) (none : motive Corpus.Withdrawal.Stain.Leak.none)\n  (immediate : motive Corpus.Withdrawal.Stain.Leak.immediate)\n  (loadOnly : motive Corpus.Withdrawal.Stain.Leak.loadOnly)\n  (slow : motive Corpus.Withdrawal.Stain.Leak.slow) : motive t"
+},
+{
+"axioms": [],
+"body": 1281032024,
+"doc": null,
+"kind": "def",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Leak.ctorElimType",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Leak.loadOnly",
+"Corpus.Withdrawal.Stain.Leak.none",
+"Corpus.Withdrawal.Stain.Leak.slow"
+],
+"signature": "Corpus.Withdrawal.Stain.Leak.ctorElimType.{u} {motive : Corpus.Withdrawal.Stain.Leak → Sort u}\n  (ctorIdx : ℕ) : Sort (max 1 u)"
+},
+{
+"axioms": [],
+"body": 2254623210,
+"doc": null,
+"kind": "def",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Leak.ctorIdx",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Leak.ctorIdx : Corpus.Withdrawal.Stain.Leak → ℕ"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 22,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Leak.immediate",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Leak.immediate : Corpus.Withdrawal.Stain.Leak"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 22,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Leak.loadOnly",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Leak.loadOnly : Corpus.Withdrawal.Stain.Leak"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 22,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Leak.none",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Leak.none : Corpus.Withdrawal.Stain.Leak"
+},
+{
+"axioms": [],
+"body": 1585485153,
+"doc": null,
+"kind": "def",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Leak.ofNat",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Leak.ofNat : ℕ → Corpus.Withdrawal.Stain.Leak"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Leak.ofNat_ctorIdx",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.casesOn",
+"Corpus.Withdrawal.Stain.Leak.ctorIdx",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Leak.loadOnly",
+"Corpus.Withdrawal.Stain.Leak.none",
+"Corpus.Withdrawal.Stain.Leak.ofNat",
+"Corpus.Withdrawal.Stain.Leak.slow"
+],
+"signature": "Corpus.Withdrawal.Stain.Leak.ofNat_ctorIdx (x : Corpus.Withdrawal.Stain.Leak) :\n  Corpus.Withdrawal.Stain.Leak.ofNat x.ctorIdx = x"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 22,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Leak.slow",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Leak.slow : Corpus.Withdrawal.Stain.Leak"
+},
+{
+"axioms": [],
+"body": 4996102173914693383,
+"doc": "The premises on record.",
+"kind": "inductive",
+"line": 47,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Prem",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Prem : Type"
+},
+{
+"axioms": [],
+"body": 2066542863,
+"doc": null,
+"kind": "def",
+"line": 47,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Prem.casesOn",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Prem.casesOn.{u} {motive : Corpus.Withdrawal.Stain.Prem → Sort u}\n  (t : Corpus.Withdrawal.Stain.Prem) (report : motive Corpus.Withdrawal.Stain.Prem.report)\n  (watched : motive Corpus.Withdrawal.Stain.Prem.watched)\n  (visible : motive Corpus.Withdrawal.Stain.Prem.visible)\n  (meterDry : motive Corpus.Withdrawal.Stain.Prem.meterDry)\n  (meterSensitive : motive Corpus.Withdrawal.Stain.Prem.meterSensitive)\n  (dryNextDay : motive Corpus.Withdrawal.Stain.Prem.dryNextDay) : motive t"
+},
+{
+"axioms": [],
+"body": 329329259,
+"doc": null,
+"kind": "def",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Prem.ctorElimType",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Prem.dryNextDay",
+"Corpus.Withdrawal.Stain.Prem.meterDry",
+"Corpus.Withdrawal.Stain.Prem.meterSensitive",
+"Corpus.Withdrawal.Stain.Prem.report",
+"Corpus.Withdrawal.Stain.Prem.visible",
+"Corpus.Withdrawal.Stain.Prem.watched"
+],
+"signature": "Corpus.Withdrawal.Stain.Prem.ctorElimType.{u} {motive : Corpus.Withdrawal.Stain.Prem → Sort u}\n  (ctorIdx : ℕ) : Sort (max 1 u)"
+},
+{
+"axioms": [],
+"body": 1537550955,
+"doc": null,
+"kind": "def",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Prem.ctorIdx",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Prem.ctorIdx : Corpus.Withdrawal.Stain.Prem → ℕ"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 48,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Prem.dryNextDay",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Prem.dryNextDay : Corpus.Withdrawal.Stain.Prem"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 48,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Prem.meterDry",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Prem.meterDry : Corpus.Withdrawal.Stain.Prem"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 48,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Prem.meterSensitive",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Prem.meterSensitive : Corpus.Withdrawal.Stain.Prem"
+},
+{
+"axioms": [],
+"body": 2461340961,
+"doc": null,
+"kind": "def",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Prem.ofNat",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Prem.ofNat : ℕ → Corpus.Withdrawal.Stain.Prem"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": null,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Prem.ofNat_ctorIdx",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Prem.casesOn",
+"Corpus.Withdrawal.Stain.Prem.ctorIdx",
+"Corpus.Withdrawal.Stain.Prem.dryNextDay",
+"Corpus.Withdrawal.Stain.Prem.meterDry",
+"Corpus.Withdrawal.Stain.Prem.meterSensitive",
+"Corpus.Withdrawal.Stain.Prem.ofNat",
+"Corpus.Withdrawal.Stain.Prem.report",
+"Corpus.Withdrawal.Stain.Prem.visible",
+"Corpus.Withdrawal.Stain.Prem.watched"
+],
+"signature": "Corpus.Withdrawal.Stain.Prem.ofNat_ctorIdx (x : Corpus.Withdrawal.Stain.Prem) :\n  Corpus.Withdrawal.Stain.Prem.ofNat x.ctorIdx = x"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 48,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Prem.report",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Prem.report : Corpus.Withdrawal.Stain.Prem"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 48,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Prem.visible",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Prem.visible : Corpus.Withdrawal.Stain.Prem"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 48,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Prem.watched",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Prem.watched : Corpus.Withdrawal.Stain.Prem"
+},
+{
+"axioms": [],
+"body": 9826511895230006225,
+"doc": "A situation: the leak, and the three conditions the observations depend on.",
+"kind": "inductive",
+"line": 25,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sit",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Sit : Type"
+},
+{
+"axioms": [],
+"body": 3946110409,
+"doc": null,
+"kind": "def",
+"line": 25,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sit.casesOn",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Sit.casesOn.{u} {motive : Corpus.Withdrawal.Stain.Sit → Sort u}\n  (t : Corpus.Withdrawal.Stain.Sit)\n  (mk :\n    (leak : Corpus.Withdrawal.Stain.Leak) →\n      (watched visible sensitive : Bool) →\n        motive { leak := leak, watched := watched, visible := visible, sensitive := sensitive }) :\n  motive t"
+},
+{
+"axioms": [],
+"body": 2873271059,
+"doc": null,
+"kind": "def",
+"line": 27,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sit.leak",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Sit"
+],
+"signature": "Corpus.Withdrawal.Stain.Sit.leak (self : Corpus.Withdrawal.Stain.Sit) : Corpus.Withdrawal.Stain.Leak"
+},
+{
+"axioms": [],
+"body": 1567759011,
+"doc": "The meter read wet after the test.",
+"kind": "def",
+"line": 37,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sit.meterWet",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.moist",
+"Corpus.Withdrawal.Stain.Sit.sensitive"
+],
+"signature": "Corpus.Withdrawal.Stain.Sit.meterWet (m : Corpus.Withdrawal.Stain.Sit) : Bool"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "constructor",
+"line": 26,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sit.mk",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Sit.mk (leak : Corpus.Withdrawal.Stain.Leak)\n  (watched visible sensitive : Bool) : Corpus.Withdrawal.Stain.Sit"
+},
+{
+"axioms": [],
+"body": 1936636901,
+"doc": null,
+"kind": "def",
+"line": 26,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sit.mk.noConfusion",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.Sit.mk.noConfusion.{u} {P : Sort u} {leak : Corpus.Withdrawal.Stain.Leak}\n  {watched visible sensitive : Bool} {leak' : Corpus.Withdrawal.Stain.Leak}\n  {watched' visible' sensitive' : Bool}\n  (eq :\n    { leak := leak, watched := watched, visible := visible, sensitive := sensitive } =\n      { leak := leak', watched := watched', visible := visible', sensitive := sensitive' })\n  (k : leak = leak' → watched = watched' → visible = visible' → sensitive = sensitive' → P) : P"
+},
+{
+"axioms": [],
+"body": 352103926,
+"doc": "Fresh moisture appears during the brief unloaded test.",
+"kind": "def",
+"line": 33,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sit.moist",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.instDecidableEqLeak"
+],
+"signature": "Corpus.Withdrawal.Stain.Sit.moist (m : Corpus.Withdrawal.Stain.Sit) : Bool"
+},
+{
+"axioms": [],
+"body": 3372568876,
+"doc": "Fresh moisture was seen.",
+"kind": "def",
+"line": 35,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sit.seen",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.moist",
+"Corpus.Withdrawal.Stain.Sit.visible",
+"Corpus.Withdrawal.Stain.Sit.watched"
+],
+"signature": "Corpus.Withdrawal.Stain.Sit.seen (m : Corpus.Withdrawal.Stain.Sit) : Bool"
+},
+{
+"axioms": [],
+"body": 284853935,
+"doc": null,
+"kind": "def",
+"line": 30,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sit.sensitive",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Sit"
+],
+"signature": "Corpus.Withdrawal.Stain.Sit.sensitive (self : Corpus.Withdrawal.Stain.Sit) : Bool"
+},
+{
+"axioms": [],
+"body": 4041479397,
+"doc": null,
+"kind": "def",
+"line": 29,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sit.visible",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Sit"
+],
+"signature": "Corpus.Withdrawal.Stain.Sit.visible (self : Corpus.Withdrawal.Stain.Sit) : Bool"
+},
+{
+"axioms": [],
+"body": 403543771,
+"doc": null,
+"kind": "def",
+"line": 28,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sit.watched",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Sit"
+],
+"signature": "Corpus.Withdrawal.Stain.Sit.watched (self : Corpus.Withdrawal.Stain.Sit) : Bool"
+},
+{
+"axioms": [],
+"body": 883893862,
+"doc": "The area was wet the next day.",
+"kind": "def",
+"line": 39,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sit.wetNextDay",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Leak.slow",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.instDecidableEqLeak"
+],
+"signature": "Corpus.Withdrawal.Stain.Sit.wetNextDay (m : Corpus.Withdrawal.Stain.Sit) : Bool"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": 3747538889,
+"doc": "`S` is a support, within the catalogue, of the exclusion of `l`.",
+"kind": "def",
+"line": 68,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.Sup",
+"origin": "subject",
+"refs": [
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.all",
+"Corpus.Withdrawal.Stain.catalogue",
+"Corpus.Withdrawal.Stain.isLeak",
+"Corpus.Withdrawal.Stain.prem"
+],
+"signature": "Corpus.Withdrawal.Stain.Sup (l : Corpus.Withdrawal.Stain.Leak)\n  (S : Set Corpus.Withdrawal.Stain.Prem) : Prop"
+},
+{
+"axioms": [],
+"body": 3291549287,
+"doc": "Every situation of the model.",
+"kind": "def",
+"line": 42,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.all",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Leak.loadOnly",
+"Corpus.Withdrawal.Stain.Leak.none",
+"Corpus.Withdrawal.Stain.Leak.slow",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.mk"
+],
+"signature": "Corpus.Withdrawal.Stain.all : List Corpus.Withdrawal.Stain.Sit"
+},
+{
+"axioms": [],
+"body": 1521115239,
+"doc": null,
+"kind": "def",
+"line": 59,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.catalogue",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Prem.dryNextDay",
+"Corpus.Withdrawal.Stain.Prem.meterDry",
+"Corpus.Withdrawal.Stain.Prem.meterSensitive",
+"Corpus.Withdrawal.Stain.Prem.report",
+"Corpus.Withdrawal.Stain.Prem.visible",
+"Corpus.Withdrawal.Stain.Prem.watched"
+],
+"signature": "Corpus.Withdrawal.Stain.catalogue : List Corpus.Withdrawal.Stain.Prem"
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 72,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.catalogue_eq",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Prem.casesOn",
+"Corpus.Withdrawal.Stain.Prem.dryNextDay",
+"Corpus.Withdrawal.Stain.Prem.meterDry",
+"Corpus.Withdrawal.Stain.Prem.meterSensitive",
+"Corpus.Withdrawal.Stain.Prem.report",
+"Corpus.Withdrawal.Stain.Prem.visible",
+"Corpus.Withdrawal.Stain.Prem.watched",
+"Corpus.Withdrawal.Stain.catalogue",
+"Corpus.Withdrawal.Stain.instDecidableEqPrem"
+],
+"signature": "Corpus.Withdrawal.Stain.catalogue_eq (C : List Corpus.Withdrawal.Stain.Prem)\n  (h : ∀ (p : Corpus.Withdrawal.Stain.Prem), p ∈ C) :\n  {p | p ∈ C} = {p | p ∈ Corpus.Withdrawal.Stain.catalogue}"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 75,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.catalogue_finite",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.catalogue"
+],
+"signature": "Corpus.Withdrawal.Stain.catalogue_finite : {p | p ∈ Corpus.Withdrawal.Stain.catalogue}.Finite"
+},
+{
+"axioms": [],
+"body": 423120429,
+"doc": "Crossing off `l` is acceptable where the leak is not `l`.",
+"kind": "def",
+"line": 130,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.crossOff",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak"
+],
+"signature": "Corpus.Withdrawal.Stain.crossOff : Corpus.Withdrawal.Stain.Sit → Corpus.Withdrawal.Stain.Leak → Prop"
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 133,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.crossOff_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.fam",
+"Corpus.Withdrawal.Stain.Ex",
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.all",
+"Corpus.Withdrawal.Stain.crossOff",
+"Corpus.Withdrawal.Stain.instDecidableEqLeak",
+"Corpus.Withdrawal.Stain.isLeak",
+"Corpus.Withdrawal.Stain.prem",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.Stain.crossOff_iff (l : Corpus.Withdrawal.Stain.Leak)\n  (S : Set Corpus.Withdrawal.Stain.Prem) :\n  Corpus.Withdrawal.Warrants Corpus.Withdrawal.Stain.crossOff {m | m ∈ Corpus.Withdrawal.Stain.all}\n      (fun p m => Corpus.Withdrawal.Stain.prem p m = true) l S ↔\n    Corpus.Withdrawal.Stain.Ex l S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The record excludes an immediate leak.**",
+"kind": "theorem",
+"line": 79,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.immediate_excluded",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.excludesB",
+"Cascade.Support.excludesB_iff",
+"Corpus.Withdrawal.Stain.Ex",
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.all",
+"Corpus.Withdrawal.Stain.catalogue",
+"Corpus.Withdrawal.Stain.isLeak",
+"Corpus.Withdrawal.Stain.prem"
+],
+"signature": "Corpus.Withdrawal.Stain.immediate_excluded :\n  Corpus.Withdrawal.Stain.Ex Corpus.Withdrawal.Stain.Leak.immediate\n    {p | p ∈ Corpus.Withdrawal.Stain.catalogue}"
+},
+{
+"axioms": [],
+"body": 2476046303,
+"doc": null,
+"kind": "def",
+"line": 23,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.instDecidableEqLeak",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.instDecidableEqLeak : DecidableEq Corpus.Withdrawal.Stain.Leak"
+},
+{
+"axioms": [],
+"body": 1682663850,
+"doc": null,
+"kind": "def",
+"line": 49,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.instDecidableEqPrem",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.instDecidableEqPrem : DecidableEq Corpus.Withdrawal.Stain.Prem"
+},
+{
+"axioms": [],
+"body": 4172897604,
+"doc": null,
+"kind": "def",
+"line": 31,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.instDecidableEqSit",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.instDecidableEqSit : DecidableEq Corpus.Withdrawal.Stain.Sit"
+},
+{
+"axioms": [],
+"body": 3300091432,
+"doc": null,
+"kind": "def",
+"line": 31,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.instDecidableEqSit.decEq",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.casesOn",
+"Corpus.Withdrawal.Stain.Sit.mk",
+"Corpus.Withdrawal.Stain.Sit.mk.noConfusion",
+"Corpus.Withdrawal.Stain.instDecidableEqLeak"
+],
+"signature": "Corpus.Withdrawal.Stain.instDecidableEqSit.decEq (x✝ x✝¹ : Corpus.Withdrawal.Stain.Sit) :\n  Decidable (x✝ = x✝¹)"
+},
+{
+"axioms": [],
+"body": 577386878,
+"doc": null,
+"kind": "def",
+"line": 23,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.instReprLeak",
+"origin": "outside",
+"refs": [],
+"signature": "Corpus.Withdrawal.Stain.instReprLeak : Repr Corpus.Withdrawal.Stain.Leak"
+},
+{
+"axioms": [],
+"body": 291608563,
+"doc": null,
+"kind": "def",
+"line": 23,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.instReprLeak.repr",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.casesOn",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Leak.loadOnly",
+"Corpus.Withdrawal.Stain.Leak.none",
+"Corpus.Withdrawal.Stain.Leak.slow"
+],
+"signature": "Corpus.Withdrawal.Stain.instReprLeak.repr : Corpus.Withdrawal.Stain.Leak → ℕ → Format"
+},
+{
+"axioms": [],
+"body": 3971710115,
+"doc": null,
+"kind": "def",
+"line": 49,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.instReprPrem.repr",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Prem.casesOn",
+"Corpus.Withdrawal.Stain.Prem.dryNextDay",
+"Corpus.Withdrawal.Stain.Prem.meterDry",
+"Corpus.Withdrawal.Stain.Prem.meterSensitive",
+"Corpus.Withdrawal.Stain.Prem.report",
+"Corpus.Withdrawal.Stain.Prem.visible",
+"Corpus.Withdrawal.Stain.Prem.watched"
+],
+"signature": "Corpus.Withdrawal.Stain.instReprPrem.repr : Corpus.Withdrawal.Stain.Prem → ℕ → Format"
+},
+{
+"axioms": [],
+"body": 3225254412,
+"doc": null,
+"kind": "def",
+"line": 31,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.instReprSit.repr",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.Sit.sensitive",
+"Corpus.Withdrawal.Stain.Sit.visible",
+"Corpus.Withdrawal.Stain.Sit.watched",
+"Corpus.Withdrawal.Stain.instReprLeak"
+],
+"signature": "Corpus.Withdrawal.Stain.instReprSit.repr : Corpus.Withdrawal.Stain.Sit → ℕ → Format"
+},
+{
+"axioms": [],
+"body": 3535650392,
+"doc": "\"The leak is `l`.\"",
+"kind": "def",
+"line": 61,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.isLeak",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.instDecidableEqLeak"
+],
+"signature": "Corpus.Withdrawal.Stain.isLeak (l : Corpus.Withdrawal.Stain.Leak) :\n  Corpus.Withdrawal.Stain.Leak → Bool"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**A leak that needs weight on the base is never excluded**, even by the whole record.",
+"kind": "theorem",
+"line": 121,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.loadOnly_not_excluded",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.excludesB",
+"Cascade.Support.excludesB_iff",
+"Corpus.Withdrawal.Stain.Ex",
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.loadOnly",
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.all",
+"Corpus.Withdrawal.Stain.catalogue",
+"Corpus.Withdrawal.Stain.isLeak",
+"Corpus.Withdrawal.Stain.prem"
+],
+"signature": "Corpus.Withdrawal.Stain.loadOnly_not_excluded :\n  ¬Corpus.Withdrawal.Stain.Ex Corpus.Withdrawal.Stain.Leak.loadOnly\n      {p | p ∈ Corpus.Withdrawal.Stain.catalogue}"
+},
+{
+"axioms": [],
+"body": 1452313029,
+"doc": null,
+"kind": "def",
+"line": 51,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.prem",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Prem.casesOn",
+"Corpus.Withdrawal.Stain.Prem.dryNextDay",
+"Corpus.Withdrawal.Stain.Prem.meterDry",
+"Corpus.Withdrawal.Stain.Prem.meterSensitive",
+"Corpus.Withdrawal.Stain.Prem.report",
+"Corpus.Withdrawal.Stain.Prem.visible",
+"Corpus.Withdrawal.Stain.Prem.watched",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.meterWet",
+"Corpus.Withdrawal.Stain.Sit.seen",
+"Corpus.Withdrawal.Stain.Sit.sensitive",
+"Corpus.Withdrawal.Stain.Sit.visible",
+"Corpus.Withdrawal.Stain.Sit.watched",
+"Corpus.Withdrawal.Stain.Sit.wetNextDay"
+],
+"signature": "Corpus.Withdrawal.Stain.prem : Corpus.Withdrawal.Stain.Prem → Corpus.Withdrawal.Stain.Sit → Bool"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The meter**: a dry reading from a meter that responds to any fresh moisture.",
+"kind": "theorem",
+"line": 91,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.support_meter",
+"origin": "subject",
+"refs": [
+"Cascade.Support.IsSupport",
+"Cascade.Support.excludesB",
+"Cascade.Support.shrink",
+"Cascade.Support.shrink_isSupport",
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Prem.casesOn",
+"Corpus.Withdrawal.Stain.Prem.dryNextDay",
+"Corpus.Withdrawal.Stain.Prem.meterDry",
+"Corpus.Withdrawal.Stain.Prem.meterSensitive",
+"Corpus.Withdrawal.Stain.Prem.report",
+"Corpus.Withdrawal.Stain.Prem.visible",
+"Corpus.Withdrawal.Stain.Prem.watched",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.Sup",
+"Corpus.Withdrawal.Stain.all",
+"Corpus.Withdrawal.Stain.catalogue",
+"Corpus.Withdrawal.Stain.catalogue_eq",
+"Corpus.Withdrawal.Stain.instDecidableEqPrem",
+"Corpus.Withdrawal.Stain.isLeak",
+"Corpus.Withdrawal.Stain.prem"
+],
+"signature": "Corpus.Withdrawal.Stain.support_meter :\n  Corpus.Withdrawal.Stain.Sup Corpus.Withdrawal.Stain.Leak.immediate\n    {p | p ∈ [Corpus.Withdrawal.Stain.Prem.meterDry, Corpus.Withdrawal.Stain.Prem.meterSensitive]}"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The next day**: the area was still dry.",
+"kind": "theorem",
+"line": 99,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.support_nextDay",
+"origin": "subject",
+"refs": [
+"Cascade.Support.IsSupport",
+"Cascade.Support.excludesB",
+"Cascade.Support.shrink",
+"Cascade.Support.shrink_isSupport",
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Prem.dryNextDay",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.Sup",
+"Corpus.Withdrawal.Stain.all",
+"Corpus.Withdrawal.Stain.catalogue",
+"Corpus.Withdrawal.Stain.instDecidableEqPrem",
+"Corpus.Withdrawal.Stain.isLeak",
+"Corpus.Withdrawal.Stain.prem"
+],
+"signature": "Corpus.Withdrawal.Stain.support_nextDay :\n  Corpus.Withdrawal.Stain.Sup Corpus.Withdrawal.Stain.Leak.immediate\n    {p | p ∈ [Corpus.Withdrawal.Stain.Prem.dryNextDay]}"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Seeing nothing**: the report, having watched, and visibility, together.",
+"kind": "theorem",
+"line": 83,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.support_seen",
+"origin": "subject",
+"refs": [
+"Cascade.Support.IsSupport",
+"Cascade.Support.excludesB",
+"Cascade.Support.shrink",
+"Cascade.Support.shrink_isSupport",
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Prem.casesOn",
+"Corpus.Withdrawal.Stain.Prem.dryNextDay",
+"Corpus.Withdrawal.Stain.Prem.meterDry",
+"Corpus.Withdrawal.Stain.Prem.meterSensitive",
+"Corpus.Withdrawal.Stain.Prem.report",
+"Corpus.Withdrawal.Stain.Prem.visible",
+"Corpus.Withdrawal.Stain.Prem.watched",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.Sup",
+"Corpus.Withdrawal.Stain.all",
+"Corpus.Withdrawal.Stain.catalogue",
+"Corpus.Withdrawal.Stain.catalogue_eq",
+"Corpus.Withdrawal.Stain.instDecidableEqPrem",
+"Corpus.Withdrawal.Stain.isLeak",
+"Corpus.Withdrawal.Stain.prem"
+],
+"signature": "Corpus.Withdrawal.Stain.support_seen :\n  Corpus.Withdrawal.Stain.Sup Corpus.Withdrawal.Stain.Leak.immediate\n    {p |\n      p ∈\n        [Corpus.Withdrawal.Stain.Prem.report, Corpus.Withdrawal.Stain.Prem.watched,\n          Corpus.Withdrawal.Stain.Prem.visible]}"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Withdraw the next-day check.**  \"Cross off a slow leak\" is lost; \"cross off an immediate leak\"\nsurvives; the demand stays resolved.",
+"kind": "theorem",
+"line": 139,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.withdraw_nextDay",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Cascade.Support.excludesB",
+"Cascade.Support.excludesB_iff",
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Stain.Ex",
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Leak.slow",
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Prem.casesOn",
+"Corpus.Withdrawal.Stain.Prem.ctorIdx",
+"Corpus.Withdrawal.Stain.Prem.dryNextDay",
+"Corpus.Withdrawal.Stain.Prem.meterDry",
+"Corpus.Withdrawal.Stain.Prem.meterSensitive",
+"Corpus.Withdrawal.Stain.Prem.report",
+"Corpus.Withdrawal.Stain.Prem.visible",
+"Corpus.Withdrawal.Stain.Prem.watched",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.Sit.mk",
+"Corpus.Withdrawal.Stain.all",
+"Corpus.Withdrawal.Stain.catalogue",
+"Corpus.Withdrawal.Stain.catalogue_finite",
+"Corpus.Withdrawal.Stain.crossOff",
+"Corpus.Withdrawal.Stain.crossOff_iff",
+"Corpus.Withdrawal.Stain.instDecidableEqSit",
+"Corpus.Withdrawal.Stain.isLeak",
+"Corpus.Withdrawal.Stain.prem",
+"Corpus.Withdrawal.Stain.support_meter",
+"Corpus.Withdrawal.Warrants",
+"Corpus.Withdrawal.exclusion_survives_iff_finite"
+],
+"signature": "Corpus.Withdrawal.Stain.withdraw_nextDay :\n  Corpus.Withdrawal.Stain.Ex Corpus.Withdrawal.Stain.Leak.slow\n      {p | p ∈ Corpus.Withdrawal.Stain.catalogue} ∧\n    ¬Corpus.Withdrawal.Stain.Ex Corpus.Withdrawal.Stain.Leak.slow\n          ({p | p ∈ Corpus.Withdrawal.Stain.catalogue} \\\n            {Corpus.Withdrawal.Stain.Prem.dryNextDay}) ∧\n      Corpus.Withdrawal.Stain.Ex Corpus.Withdrawal.Stain.Leak.immediate\n          ({p | p ∈ Corpus.Withdrawal.Stain.catalogue} \\\n            {Corpus.Withdrawal.Stain.Prem.dryNextDay}) ∧\n        {p | p ∈ Corpus.Withdrawal.Stain.catalogue} \\ {Corpus.Withdrawal.Stain.Prem.dryNextDay} ∈\n          Corpus.Withdrawal.Resolving Corpus.Withdrawal.Stain.crossOff\n            {m | m ∈ Corpus.Withdrawal.Stain.all} fun p m => Corpus.Withdrawal.Stain.prem p m = true"
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Withdraw one premise from each support: the exclusion is lost.**  The report of seeing nothing is\nstill on record.",
+"kind": "theorem",
+"line": 112,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.withdraw_transversal_dies",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Stain.Ex",
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Prem.casesOn",
+"Corpus.Withdrawal.Stain.Prem.ctorIdx",
+"Corpus.Withdrawal.Stain.Prem.dryNextDay",
+"Corpus.Withdrawal.Stain.Prem.meterDry",
+"Corpus.Withdrawal.Stain.Prem.meterSensitive",
+"Corpus.Withdrawal.Stain.Prem.report",
+"Corpus.Withdrawal.Stain.Prem.visible",
+"Corpus.Withdrawal.Stain.Prem.watched",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.Sit.mk",
+"Corpus.Withdrawal.Stain.all",
+"Corpus.Withdrawal.Stain.catalogue",
+"Corpus.Withdrawal.Stain.instDecidableEqSit",
+"Corpus.Withdrawal.Stain.isLeak",
+"Corpus.Withdrawal.Stain.prem"
+],
+"signature": "Corpus.Withdrawal.Stain.withdraw_transversal_dies :\n  ¬Corpus.Withdrawal.Stain.Ex Corpus.Withdrawal.Stain.Leak.immediate\n        ({p | p ∈ Corpus.Withdrawal.Stain.catalogue} \\\n          {Corpus.Withdrawal.Stain.Prem.visible, Corpus.Withdrawal.Stain.Prem.meterSensitive,\n            Corpus.Withdrawal.Stain.Prem.dryNextDay}) ∧\n    Corpus.Withdrawal.Stain.Prem.report ∈\n      {p | p ∈ Corpus.Withdrawal.Stain.catalogue} \\\n        {Corpus.Withdrawal.Stain.Prem.visible, Corpus.Withdrawal.Stain.Prem.meterSensitive,\n          Corpus.Withdrawal.Stain.Prem.dryNextDay}"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Withdraw visibility: the exclusion stands**, because the meter support avoids the withdrawal.",
+"kind": "theorem",
+"line": 107,
+"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"name": "Corpus.Withdrawal.Stain.withdraw_visible_survives",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Stain.Ex",
+"Corpus.Withdrawal.Stain.Leak",
+"Corpus.Withdrawal.Stain.Leak.immediate",
+"Corpus.Withdrawal.Stain.Prem",
+"Corpus.Withdrawal.Stain.Prem.ctorIdx",
+"Corpus.Withdrawal.Stain.Prem.meterDry",
+"Corpus.Withdrawal.Stain.Prem.meterSensitive",
+"Corpus.Withdrawal.Stain.Prem.visible",
+"Corpus.Withdrawal.Stain.Sit",
+"Corpus.Withdrawal.Stain.Sit.leak",
+"Corpus.Withdrawal.Stain.all",
+"Corpus.Withdrawal.Stain.catalogue",
+"Corpus.Withdrawal.Stain.catalogue_finite",
+"Corpus.Withdrawal.Stain.isLeak",
+"Corpus.Withdrawal.Stain.prem",
+"Corpus.Withdrawal.Stain.support_meter",
+"Corpus.Withdrawal.exclusion_survives_iff_finite"
+],
+"signature": "Corpus.Withdrawal.Stain.withdraw_visible_survives :\n  Corpus.Withdrawal.Stain.Ex Corpus.Withdrawal.Stain.Leak.immediate\n    ({p | p ∈ Corpus.Withdrawal.Stain.catalogue} \\ {Corpus.Withdrawal.Stain.Prem.visible})"
+},
+{
+"axioms": [],
+"body": 846457467,
+"doc": "The premise sets that warrant `a`.",
+"kind": "def",
+"line": 27,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.Warranting",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.Warranting {M A P : Type} (R : M → A → Prop) (base : Set M) (prem : P → M → Prop)\n  (a : A) : Set (Set P)"
+},
+{
+"axioms": [],
+"body": 2183554940,
+"doc": "`S` **warrants** the response `a`: every situation `S` admits accepts `a`.",
+"kind": "def",
+"line": 24,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.Warrants",
+"origin": "subject",
+"refs": [
+"Cascade.Support.fam"
+],
+"signature": "Corpus.Withdrawal.Warrants {M A P : Type} (R : M → A → Prop) (base : Set M) (prem : P → M → Prop)\n  (a : A) (S : Set P) : Prop"
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**Withdrawal cannot change a determined answer.**  If the catalogue determines `a` and a part of it\ndetermines `b`, then `b = a`: withdrawal can lose a determined answer, never replace it.",
+"kind": "theorem",
+"line": 90,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.determined_sub_eq",
+"origin": "subject",
+"refs": [
+"Cascade.Answer.Field.Determined",
+"Cascade.Support.fam",
+"Cascade.Support.fam_anti"
+],
+"signature": "Corpus.Withdrawal.determined_sub_eq {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {C T : Set P} (hT : T ⊆ C) {a b : A}\n  (ha : Cascade.Answer.Field.Determined (Cascade.Support.fam base prem C) q a)\n  (hb : Cascade.Answer.Field.Determined (Cascade.Support.fam base prem T) q b) : b = a"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**A determined answer inside a complete catalogue.**  If `C` determines `a`, a subset of `C` still\ndetermines `a` exactly when it contains a support of the exclusion of every other answer.",
+"kind": "theorem",
+"line": 98,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.determined_sub_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Answer.Field.Determined",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Cascade.Support.determined_iff_excludes",
+"Cascade.Support.fam",
+"Cascade.Support.fam_anti",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.excludes_sub_iff"
+],
+"signature": "Corpus.Withdrawal.determined_sub_iff {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {C : Set P} {a : A}\n  (hc : Corpus.Withdrawal.MinComplete (Corpus.Withdrawal.Excluding base prem q {b | b ≠ a}) C)\n  (hd : Cascade.Answer.Field.Determined (Cascade.Support.fam base prem C) q a) {T : Set P}\n  (hT : T ⊆ C) :\n  Cascade.Answer.Field.Determined (Cascade.Support.fam base prem T) q a ↔\n    ∃ S, Cascade.Support.IsSupport base prem q {b | b ≠ a} C S ∧ S ⊆ T"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Survival of a determined answer.**  What is left after withdrawing `Y` still determines `a` exactly\nwhen a support of the exclusion of every other answer avoids `Y`.",
+"kind": "theorem",
+"line": 107,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.determined_survives_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Answer.Field.Determined",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Cascade.Support.determined_iff_excludes",
+"Cascade.Support.fam",
+"Cascade.Support.fam_anti",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.exclusion_survives_iff"
+],
+"signature": "Corpus.Withdrawal.determined_survives_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {C : Set P} {a : A}\n  (hc : Corpus.Withdrawal.MinComplete (Corpus.Withdrawal.Excluding base prem q {b | b ≠ a}) C)\n  (hd : Cascade.Answer.Field.Determined (Cascade.Support.fam base prem C) q a) (Y : Set P) :\n  Cascade.Answer.Field.Determined (Cascade.Support.fam base prem (C \\ Y)) q a ↔\n    ∃ S, Cascade.Support.IsSupport base prem q {b | b ≠ a} C S ∧ Disjoint S Y"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The hitting form.**  A withdrawal destroys membership exactly when it meets every ground.",
+"kind": "theorem",
+"line": 71,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.dies_iff",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.survives_iff"
+],
+"signature": "Corpus.Withdrawal.dies_iff {α : Type} {U : Set (Set α)} (hU : IsUpperSet U) {C : Set α}\n  (hc : Corpus.Withdrawal.MinComplete U C) (Y : Set α) :\n  C \\ Y ∉ U ↔ ∀ S ∈ Corpus.Withdrawal.Grounds U C, (S ∩ Y).Nonempty"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Single withdrawal.**  With the catalogue excluding and complete, a premise is essential exactly\nwhen it lies in every support.",
+"kind": "theorem",
+"line": 67,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.essential_iff_forall_support'",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Essential",
+"Cascade.Support.Essential.mem_support",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.isUpperSet_excluding",
+"Corpus.Withdrawal.single_dies_iff"
+],
+"signature": "Corpus.Withdrawal.essential_iff_forall_support' {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} {C : Set P}\n  (hc : Corpus.Withdrawal.MinComplete (Corpus.Withdrawal.Excluding base prem q X) C)\n  (hx : Cascade.Support.Excludes base prem q X C) (p : P) :\n  Cascade.Support.Essential base prem q X C p ↔\n    p ∈ C ∧ ∀ (S : Set P), Cascade.Support.IsSupport base prem q X C S → p ∈ S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**For an exact question over a consistent catalogue the two levels agree.**  If `C` admits a\nsituation and determines `a`, then what is left resolves \"what is `q`?\" exactly when it still\ndetermines `a`.",
+"kind": "theorem",
+"line": 89,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.exact_resolution_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Answer.Field.Determined",
+"Cascade.Support.fam",
+"Cascade.Support.fam_anti",
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warrants",
+"Corpus.Withdrawal.determined_sub_eq"
+],
+"signature": "Corpus.Withdrawal.exact_resolution_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {C : Set P} {a : A}\n  (hd : Cascade.Answer.Field.Determined (Cascade.Support.fam base prem C) q a) (Y : Set P) :\n  C \\ Y ∈ Corpus.Withdrawal.Resolving (fun m b => q m = b) base prem ↔\n    Cascade.Answer.Field.Determined (Cascade.Support.fam base prem (C \\ Y)) q a"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The kept-premises form.**  Inside a complete catalogue, a subset excludes exactly when a support of\nthe catalogue lies inside it.",
+"kind": "theorem",
+"line": 48,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.excludes_sub_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.isUpperSet_excluding",
+"Corpus.Withdrawal.mem_iff_ground_sub"
+],
+"signature": "Corpus.Withdrawal.excludes_sub_iff {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {X : Set A} {C : Set P}\n  (hc : Corpus.Withdrawal.MinComplete (Corpus.Withdrawal.Excluding base prem q X) C) {T : Set P}\n  (hT : T ⊆ C) :\n  Cascade.Support.Excludes base prem q X T ↔\n    ∃ S, Cascade.Support.IsSupport base prem q X C S ∧ S ⊆ T"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "`Cascade.Support.Infinite`: the catalogue excludes and has no support, so it is not complete, and the\ncriterion fails there for the empty withdrawal.",
+"kind": "theorem",
+"line": 79,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.excluding_infinite_not_minComplete",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.Infinite.catalogue_excludes",
+"Cascade.Support.Infinite.no_support",
+"Cascade.Support.Infinite.prem",
+"Cascade.Support.Infinite.q",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.MinComplete"
+],
+"signature": "Corpus.Withdrawal.excluding_infinite_not_minComplete :\n  ¬Corpus.Withdrawal.MinComplete\n      (Corpus.Withdrawal.Excluding Set.univ Cascade.Support.Infinite.prem Cascade.Support.Infinite.q\n        Set.univ)\n      Set.univ"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Completeness is exactly the hypothesis.**  The criterion holds for every withdrawal from `C` iff\nevery excluding subset of `C` contains a support.",
+"kind": "theorem",
+"line": 60,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.excluding_minComplete_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.isUpperSet_excluding",
+"Corpus.Withdrawal.minComplete_iff_survives"
+],
+"signature": "Corpus.Withdrawal.excluding_minComplete_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} (C : Set P) :\n  Corpus.Withdrawal.MinComplete (Corpus.Withdrawal.Excluding base prem q X) C ↔\n    ∀ (Y : Set P),\n      Cascade.Support.Excludes base prem q X (C \\ Y) →\n        ∃ S, Cascade.Support.IsSupport base prem q X C S ∧ Disjoint S Y"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The hitting form.**  A withdrawal loses the exclusion exactly when it meets every support.",
+"kind": "theorem",
+"line": 43,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.exclusion_dies_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.dies_iff",
+"Corpus.Withdrawal.isUpperSet_excluding"
+],
+"signature": "Corpus.Withdrawal.exclusion_dies_iff {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  {X : Set A} {C : Set P}\n  (hc : Corpus.Withdrawal.MinComplete (Corpus.Withdrawal.Excluding base prem q X) C) (Y : Set P) :\n  ¬Cascade.Support.Excludes base prem q X (C \\ Y) ↔\n    ∀ (S : Set P), Cascade.Support.IsSupport base prem q X C S → (S ∩ Y).Nonempty"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Survival of a particular exclusion.**  On a minimal-ground complete catalogue, withdrawing `Y` keeps\nthe exclusion of `X` exactly when some support avoids `Y`.",
+"kind": "theorem",
+"line": 32,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.exclusion_survives_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.isUpperSet_excluding",
+"Corpus.Withdrawal.survives_iff"
+],
+"signature": "Corpus.Withdrawal.exclusion_survives_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} {C : Set P}\n  (hc : Corpus.Withdrawal.MinComplete (Corpus.Withdrawal.Excluding base prem q X) C) (Y : Set P) :\n  Cascade.Support.Excludes base prem q X (C \\ Y) ↔\n    ∃ S, Cascade.Support.IsSupport base prem q X C S ∧ Disjoint S Y"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "The finite case: every finite catalogue is complete.",
+"kind": "theorem",
+"line": 38,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.exclusion_survives_iff_finite",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.exclusion_survives_iff",
+"Corpus.Withdrawal.minComplete_of_finite"
+],
+"signature": "Corpus.Withdrawal.exclusion_survives_iff_finite {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} {C : Set P} (hC : C.Finite) (Y : Set P) :\n  Cascade.Support.Excludes base prem q X (C \\ Y) ↔\n    ∃ S, Cascade.Support.IsSupport base prem q X C S ∧ Disjoint S Y"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**A finite member contains a ground.**",
+"kind": "theorem",
+"line": 117,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.exists_ground_of_finite",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.exists_ground_of_finset"
+],
+"signature": "Corpus.Withdrawal.exists_ground_of_finite {α : Type} (U : Set (Set α)) {T : Set α} (hfin : T.Finite)\n  (hT : T ∈ U) : ∃ S ⊆ T, Corpus.Withdrawal.IsGround U S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 103,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.exists_ground_of_finset",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.IsGround"
+],
+"signature": "Corpus.Withdrawal.exists_ground_of_finset {α : Type} (U : Set (Set α)) (F : Finset α)\n  (hF : ↑F ∈ U) : ∃ S ⊆ ↑F, Corpus.Withdrawal.IsGround U S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**A minimal resolving set is a ground of some response.**  The converse fails (`LabelLoss.ground_b`).",
+"kind": "theorem",
+"line": 83,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.ground_resolving_ground_response",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warranting",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.ground_resolving_ground_response {M A P : Type} {R : M → A → Prop} {base : Set M}\n  {prem : P → M → Prop} {C S : Set P}\n  (hS : S ∈ Corpus.Withdrawal.Grounds (Corpus.Withdrawal.Resolving R base prem) C) :\n  ∃ a, S ∈ Corpus.Withdrawal.Grounds (Corpus.Withdrawal.Warranting R base prem a) C"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The grounds of an exclusion inside a catalogue are its adopted supports.**",
+"kind": "theorem",
+"line": 27,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.grounds_excluding_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.Grounds"
+],
+"signature": "Corpus.Withdrawal.grounds_excluding_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} (C S : Set P) :\n  S ∈ Corpus.Withdrawal.Grounds (Corpus.Withdrawal.Excluding base prem q X) C ↔\n    Cascade.Support.IsSupport base prem q X C S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 25,
+"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"name": "Corpus.Withdrawal.grounds_infSets",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.infSets",
+"Corpus.Withdrawal.not_isGround_infSets"
+],
+"signature": "Corpus.Withdrawal.grounds_infSets (C : Set ℕ) :\n  Corpus.Withdrawal.Grounds Corpus.Withdrawal.infSets C = ∅"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The grounds left after a withdrawal are exactly the grounds that avoid it.**  No hypothesis on `U`.",
+"kind": "theorem",
+"line": 32,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.grounds_sdiff",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.IsGround"
+],
+"signature": "Corpus.Withdrawal.grounds_sdiff {α : Type} (U : Set (Set α)) (C Y : Set α) :\n  Corpus.Withdrawal.Grounds U (C \\ Y) = {S | S ∈ Corpus.Withdrawal.Grounds U C ∧ Disjoint S Y}"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "The grounds inside a smaller stock are the grounds that lie inside it.",
+"kind": "theorem",
+"line": 39,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.grounds_sub",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.IsGround"
+],
+"signature": "Corpus.Withdrawal.grounds_sub {α : Type} (U : Set (Set α)) {C C' : Set α} (h : C' ⊆ C) :\n  Corpus.Withdrawal.Grounds U C' = {S | S ∈ Corpus.Withdrawal.Grounds U C ∧ S ⊆ C'}"
+},
+{
+"axioms": [],
+"body": 858639552,
+"doc": "The infinite sets of naturals.",
+"kind": "def",
+"line": 14,
+"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"name": "Corpus.Withdrawal.infSets",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.infSets : Set (Set ℕ)"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 47,
+"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"name": "Corpus.Withdrawal.isGround_tails",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.tails"
+],
+"signature": "Corpus.Withdrawal.isGround_tails (n : ℕ) :\n  Corpus.Withdrawal.IsGround (Corpus.Withdrawal.tails n) (Set.Ici n)"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The supports left after a withdrawal are the supports that avoid it.**  No hypothesis.",
+"kind": "theorem",
+"line": 54,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.isSupport_sdiff_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.IsSupport",
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.grounds_sdiff"
+],
+"signature": "Corpus.Withdrawal.isSupport_sdiff_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} (C Y S : Set P) :\n  Cascade.Support.IsSupport base prem q X (C \\ Y) S ↔\n    Cascade.Support.IsSupport base prem q X C S ∧ Disjoint S Y"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 24,
+"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"name": "Corpus.Withdrawal.isUpperSet_excluding",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes.mono",
+"Corpus.Withdrawal.Excluding"
+],
+"signature": "Corpus.Withdrawal.isUpperSet_excluding {M A P : Type} {base : Set M} {prem : P → M → Prop}\n  {q : M → A} {X : Set A} : IsUpperSet (Corpus.Withdrawal.Excluding base prem q X)"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 17,
+"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"name": "Corpus.Withdrawal.isUpperSet_infSets",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.infSets"
+],
+"signature": "Corpus.Withdrawal.isUpperSet_infSets : IsUpperSet Corpus.Withdrawal.infSets"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 52,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.isUpperSet_resolving",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warrants",
+"Corpus.Withdrawal.isUpperSet_warranting"
+],
+"signature": "Corpus.Withdrawal.isUpperSet_resolving {M A P : Type} {R : M → A → Prop} {base : Set M}\n  {prem : P → M → Prop} : IsUpperSet (Corpus.Withdrawal.Resolving R base prem)"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 45,
+"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"name": "Corpus.Withdrawal.isUpperSet_tails",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.tails"
+],
+"signature": "Corpus.Withdrawal.isUpperSet_tails (n : ℕ) : IsUpperSet (Corpus.Withdrawal.tails n)"
+},
+{
+"axioms": [],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 49,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.isUpperSet_warranting",
+"origin": "subject",
+"refs": [
+"Cascade.Support.fam",
+"Cascade.Support.fam_anti",
+"Corpus.Withdrawal.Warranting"
+],
+"signature": "Corpus.Withdrawal.isUpperSet_warranting {M A P : Type} {R : M → A → Prop} {base : Set M}\n  {prem : P → M → Prop} (a : A) : IsUpperSet (Corpus.Withdrawal.Warranting R base prem a)"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Membership inside a complete stock is containing a ground.**",
+"kind": "theorem",
+"line": 53,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.mem_iff_ground_sub",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.MinComplete"
+],
+"signature": "Corpus.Withdrawal.mem_iff_ground_sub {α : Type} {U : Set (Set α)} (hU : IsUpperSet U) {C : Set α}\n  (hc : Corpus.Withdrawal.MinComplete U C) {T : Set α} (hT : T ⊆ C) :\n  T ∈ U ↔ ∃ S ∈ Corpus.Withdrawal.Grounds U C, S ⊆ T"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Completeness is exactly what the criterion asks.**  For an upward-closed family, the survival\ncriterion holds for every withdrawal from `C` if and only if `C` is minimal-ground complete.",
+"kind": "theorem",
+"line": 77,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.minComplete_iff_survives",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.survives_iff"
+],
+"signature": "Corpus.Withdrawal.minComplete_iff_survives {α : Type} {U : Set (Set α)} (hU : IsUpperSet U)\n  (C : Set α) :\n  Corpus.Withdrawal.MinComplete U C ↔\n    ∀ (Y : Set α), C \\ Y ∈ U → ∃ S ∈ Corpus.Withdrawal.Grounds U C, Disjoint S Y"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Compact families are complete on every stock.**",
+"kind": "theorem",
+"line": 128,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.minComplete_of_compact",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Compact",
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.exists_ground_of_finite"
+],
+"signature": "Corpus.Withdrawal.minComplete_of_compact {α : Type} {U : Set (Set α)}\n  (hU : Corpus.Withdrawal.Compact U) (C : Set α) : Corpus.Withdrawal.MinComplete U C"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Finite stocks are complete.**",
+"kind": "theorem",
+"line": 124,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.minComplete_of_finite",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.exists_ground_of_finite"
+],
+"signature": "Corpus.Withdrawal.minComplete_of_finite {α : Type} (U : Set (Set α)) {C : Set α} (hC : C.Finite) :\n  Corpus.Withdrawal.MinComplete U C"
+},
+{
+"axioms": [],
+"body": 493776380,
+"doc": "`nonemptyOrInf b`: the nonempty sets (`b = true`) or the infinite sets (`b = false`).",
+"kind": "def",
+"line": 62,
+"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"name": "Corpus.Withdrawal.nonemptyOrInf",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.infSets"
+],
+"signature": "Corpus.Withdrawal.nonemptyOrInf (b : Bool) : Set (Set ℕ)"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**No ground**: an infinite set stays infinite after losing a point.",
+"kind": "theorem",
+"line": 19,
+"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"name": "Corpus.Withdrawal.not_isGround_infSets",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.infSets"
+],
+"signature": "Corpus.Withdrawal.not_isGround_infSets (S : Set ℕ) :\n  ¬Corpus.Withdrawal.IsGround Corpus.Withdrawal.infSets S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 37,
+"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"name": "Corpus.Withdrawal.not_minComplete_infSets",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.infSets",
+"Corpus.Withdrawal.isUpperSet_infSets",
+"Corpus.Withdrawal.survives_fails_infinite",
+"Corpus.Withdrawal.survives_iff"
+],
+"signature": "Corpus.Withdrawal.not_minComplete_infSets :\n  ¬Corpus.Withdrawal.MinComplete Corpus.Withdrawal.infSets Set.univ"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Each part complete, the union not.**  Every `tails n` has the ground `Ici n` below each member; the\nunion over `n` has no ground at all.",
+"kind": "theorem",
+"line": 50,
+"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"name": "Corpus.Withdrawal.parts_complete_union_not",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.isGround_tails",
+"Corpus.Withdrawal.tails"
+],
+"signature": "Corpus.Withdrawal.parts_complete_union_not :\n  (∀ (n : ℕ), Corpus.Withdrawal.MinComplete (Corpus.Withdrawal.tails n) Set.univ) ∧\n    ¬Corpus.Withdrawal.MinComplete (⋃ n, Corpus.Withdrawal.tails n) Set.univ"
+},
+{
+"axioms": [],
+"body": 3136129888,
+"doc": "Situations: a response together with a premise set outside that response's family.",
+"kind": "def",
+"line": 107,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.rBase",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.rBase {A P : Type} (U : A → Set (Set P)) : Set (A × Set P)"
+},
+{
+"axioms": [],
+"body": 522755932,
+"doc": "Premise `p` holds in a situation when it belongs to the situation's premise set.",
+"kind": "def",
+"line": 109,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.rPrem",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.rPrem {A P : Type} : P → A × Set P → Prop"
+},
+{
+"axioms": [],
+"body": 1005298701,
+"doc": "Response `a` is acceptable in every situation not tagged `a`.",
+"kind": "def",
+"line": 111,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.rR",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.rR {A P : Type} : A × Set P → A → Prop"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 126,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.realize_resolving",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warranting",
+"Corpus.Withdrawal.rBase",
+"Corpus.Withdrawal.rPrem",
+"Corpus.Withdrawal.rR",
+"Corpus.Withdrawal.realize_warranting",
+"Corpus.Withdrawal.resolving_eq_iUnion"
+],
+"signature": "Corpus.Withdrawal.realize_resolving {A P : Type} (U : A → Set (Set P))\n  (hU : ∀ (a : A), IsUpperSet (U a)) :\n  Corpus.Withdrawal.Resolving Corpus.Withdrawal.rR (Corpus.Withdrawal.rBase U)\n      Corpus.Withdrawal.rPrem =\n    ⋃ a, U a"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Realization.**  For upward-closed `U a`, the sets warranting `a` in the realized demand are `U a`.\nSo `Core` is exactly as general as the theory of exclusions and of demands.",
+"kind": "theorem",
+"line": 114,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.realize_warranting",
+"origin": "subject",
+"refs": [
+"Cascade.Support.fam",
+"Corpus.Withdrawal.Warranting",
+"Corpus.Withdrawal.rBase",
+"Corpus.Withdrawal.rPrem",
+"Corpus.Withdrawal.rR"
+],
+"signature": "Corpus.Withdrawal.realize_warranting {A P : Type} (U : A → Set (Set P))\n  (hU : ∀ (a : A), IsUpperSet (U a)) (a : A) :\n  Corpus.Withdrawal.Warranting Corpus.Withdrawal.rR (Corpus.Withdrawal.rBase U)\n      Corpus.Withdrawal.rPrem a =\n    U a"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Infinite catalogues: resolution complete, a response not.**",
+"kind": "theorem",
+"line": 144,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.resolution_complete_response_not",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warranting",
+"Corpus.Withdrawal.isUpperSet_infSets",
+"Corpus.Withdrawal.nonemptyOrInf",
+"Corpus.Withdrawal.rBase",
+"Corpus.Withdrawal.rPrem",
+"Corpus.Withdrawal.rR",
+"Corpus.Withdrawal.realize_resolving",
+"Corpus.Withdrawal.realize_warranting",
+"Corpus.Withdrawal.union_complete_part_not"
+],
+"signature": "Corpus.Withdrawal.resolution_complete_response_not :\n  Corpus.Withdrawal.MinComplete\n      (Corpus.Withdrawal.Resolving Corpus.Withdrawal.rR\n        (Corpus.Withdrawal.rBase Corpus.Withdrawal.nonemptyOrInf) Corpus.Withdrawal.rPrem)\n      Set.univ ∧\n    ¬Corpus.Withdrawal.MinComplete\n        (Corpus.Withdrawal.Warranting Corpus.Withdrawal.rR\n          (Corpus.Withdrawal.rBase Corpus.Withdrawal.nonemptyOrInf) Corpus.Withdrawal.rPrem false)\n        Set.univ"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Survival of resolution.**  On a catalogue complete for the resolving sets, the demand stays resolved\nafter withdrawing `Y` exactly when some minimal resolving set avoids `Y`.",
+"kind": "theorem",
+"line": 63,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.resolution_survives_iff",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.isUpperSet_resolving",
+"Corpus.Withdrawal.survives_iff"
+],
+"signature": "Corpus.Withdrawal.resolution_survives_iff {M A P : Type} {R : M → A → Prop} {base : Set M}\n  {prem : P → M → Prop} {C : Set P}\n  (hc : Corpus.Withdrawal.MinComplete (Corpus.Withdrawal.Resolving R base prem) C) (Y : Set P) :\n  C \\ Y ∈ Corpus.Withdrawal.Resolving R base prem ↔\n    ∃ S ∈ Corpus.Withdrawal.Grounds (Corpus.Withdrawal.Resolving R base prem) C, Disjoint S Y"
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**Resolution survives exactly when some response does.**",
+"kind": "theorem",
+"line": 79,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.resolution_survives_iff_exists_response",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.resolution_survives_iff_exists_response {M A P : Type} {R : M → A → Prop}\n  {base : Set M} {prem : P → M → Prop} (C Y : Set P) :\n  C \\ Y ∈ Corpus.Withdrawal.Resolving R base prem ↔\n    ∃ a, Corpus.Withdrawal.Warrants R base prem a (C \\ Y)"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 69,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.resolution_survives_iff_finite",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.minComplete_of_finite",
+"Corpus.Withdrawal.resolution_survives_iff"
+],
+"signature": "Corpus.Withdrawal.resolution_survives_iff_finite {M A P : Type} {R : M → A → Prop} {base : Set M}\n  {prem : P → M → Prop} {C : Set P} (hC : C.Finite) (Y : Set P) :\n  C \\ Y ∈ Corpus.Withdrawal.Resolving R base prem ↔\n    ∃ S ∈ Corpus.Withdrawal.Grounds (Corpus.Withdrawal.Resolving R base prem) C, Disjoint S Y"
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 46,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.resolving_eq_iUnion",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warranting",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.resolving_eq_iUnion {M A P : Type} {R : M → A → Prop} {base : Set M}\n  {prem : P → M → Prop} :\n  Corpus.Withdrawal.Resolving R base prem = ⋃ a, Corpus.Withdrawal.Warranting R base prem a"
+},
+{
+"axioms": [],
+"body": null,
+"doc": "A response that survives keeps the demand resolved.",
+"kind": "theorem",
+"line": 75,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.resolving_of_warrants",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.resolving_of_warrants {M A P : Type} {R : M → A → Prop} {base : Set M}\n  {prem : P → M → Prop} {a : A} {S : Set P} (h : Corpus.Withdrawal.Warrants R base prem a S) :\n  S ∈ Corpus.Withdrawal.Resolving R base prem"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Survival of a particular response.**",
+"kind": "theorem",
+"line": 57,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.response_survives_iff",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.Warranting",
+"Corpus.Withdrawal.Warrants",
+"Corpus.Withdrawal.isUpperSet_warranting",
+"Corpus.Withdrawal.survives_iff"
+],
+"signature": "Corpus.Withdrawal.response_survives_iff {M A P : Type} {R : M → A → Prop} {base : Set M}\n  {prem : P → M → Prop} {C : Set P} (a : A)\n  (hc : Corpus.Withdrawal.MinComplete (Corpus.Withdrawal.Warranting R base prem a) C) (Y : Set P) :\n  Corpus.Withdrawal.Warrants R base prem a (C \\ Y) ↔\n    ∃ S ∈ Corpus.Withdrawal.Grounds (Corpus.Withdrawal.Warranting R base prem a) C, Disjoint S Y"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Infinite catalogues: every response complete, resolution not.**  A demand over the catalogue `ℕ`\nin which each response has a ground below every warranting set, while the resolving sets have no\nminimal member.",
+"kind": "theorem",
+"line": 134,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.responses_complete_resolution_not",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.Resolving",
+"Corpus.Withdrawal.Warranting",
+"Corpus.Withdrawal.isUpperSet_tails",
+"Corpus.Withdrawal.parts_complete_union_not",
+"Corpus.Withdrawal.rBase",
+"Corpus.Withdrawal.rPrem",
+"Corpus.Withdrawal.rR",
+"Corpus.Withdrawal.realize_resolving",
+"Corpus.Withdrawal.realize_warranting",
+"Corpus.Withdrawal.tails"
+],
+"signature": "Corpus.Withdrawal.responses_complete_resolution_not :\n  (∀ (n : ℕ),\n      Corpus.Withdrawal.MinComplete\n        (Corpus.Withdrawal.Warranting Corpus.Withdrawal.rR\n          (Corpus.Withdrawal.rBase Corpus.Withdrawal.tails) Corpus.Withdrawal.rPrem n)\n        Set.univ) ∧\n    ¬Corpus.Withdrawal.MinComplete\n        (Corpus.Withdrawal.Resolving Corpus.Withdrawal.rR\n          (Corpus.Withdrawal.rBase Corpus.Withdrawal.tails) Corpus.Withdrawal.rPrem)\n        Set.univ"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Single withdrawal.**  On a complete stock that is a member, removing `p` alone destroys membership\nexactly when `p` lies in every ground.",
+"kind": "theorem",
+"line": 90,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.single_dies_iff",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.dies_iff"
+],
+"signature": "Corpus.Withdrawal.single_dies_iff {α : Type} {U : Set (Set α)} (hU : IsUpperSet U) {C : Set α}\n  (hc : Corpus.Withdrawal.MinComplete U C) (p : α) :\n  C \\ {p} ∉ U ↔ ∀ S ∈ Corpus.Withdrawal.Grounds U C, p ∈ S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The criterion fails without completeness.**  Withdrawing nothing keeps membership, and no ground\navoids the (empty) withdrawal.",
+"kind": "theorem",
+"line": 28,
+"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"name": "Corpus.Withdrawal.survives_fails_infinite",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.infSets",
+"Corpus.Withdrawal.isUpperSet_infSets",
+"Corpus.Withdrawal.not_isGround_infSets"
+],
+"signature": "Corpus.Withdrawal.survives_fails_infinite :\n  IsUpperSet Corpus.Withdrawal.infSets ∧\n    Set.univ \\ ∅ ∈ Corpus.Withdrawal.infSets ∧\n      ¬∃ S ∈ Corpus.Withdrawal.Grounds Corpus.Withdrawal.infSets Set.univ, Disjoint S ∅"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The survival criterion.**  On a minimal-ground complete stock, membership survives the withdrawal of\n`Y` exactly when some ground avoids `Y`.",
+"kind": "theorem",
+"line": 63,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.survives_iff",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.mem_iff_ground_sub"
+],
+"signature": "Corpus.Withdrawal.survives_iff {α : Type} {U : Set (Set α)} (hU : IsUpperSet U) {C : Set α}\n  (hc : Corpus.Withdrawal.MinComplete U C) (Y : Set α) :\n  C \\ Y ∈ U ↔ ∃ S ∈ Corpus.Withdrawal.Grounds U C, Disjoint S Y"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "A ground that avoids the withdrawal keeps membership.  Only upward closure is used.",
+"kind": "theorem",
+"line": 46,
+"module": "Research.Memory.Corpus.Withdrawal.Core",
+"name": "Corpus.Withdrawal.survives_of_ground",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Grounds",
+"Corpus.Withdrawal.IsGround"
+],
+"signature": "Corpus.Withdrawal.survives_of_ground {α : Type} {U : Set (Set α)} (hU : IsUpperSet U)\n  {C Y S : Set α} (hS : S ∈ Corpus.Withdrawal.Grounds U C) (hY : Disjoint S Y) : C \\ Y ∈ U"
+},
+{
+"axioms": [],
+"body": 520545197,
+"doc": "`tails n`: the sets containing every natural from `n` on.",
+"kind": "def",
+"line": 42,
+"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"name": "Corpus.Withdrawal.tails",
+"origin": "subject",
+"refs": [],
+"signature": "Corpus.Withdrawal.tails (n : ℕ) : Set (Set ℕ)"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The union complete, a part not.**  The union is the family of nonempty sets, whose grounds are the\nsingletons; the part `false` is `infSets`.",
+"kind": "theorem",
+"line": 65,
+"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"name": "Corpus.Withdrawal.union_complete_part_not",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.IsGround",
+"Corpus.Withdrawal.MinComplete",
+"Corpus.Withdrawal.nonemptyOrInf",
+"Corpus.Withdrawal.not_minComplete_infSets"
+],
+"signature": "Corpus.Withdrawal.union_complete_part_not :\n  Corpus.Withdrawal.MinComplete (⋃ b, Corpus.Withdrawal.nonemptyOrInf b) Set.univ ∧\n    ¬Corpus.Withdrawal.MinComplete (Corpus.Withdrawal.nonemptyOrInf false) Set.univ"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": null,
+"kind": "theorem",
+"line": 42,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.warranting_eq_excluding",
+"origin": "subject",
+"refs": [
+"Corpus.Withdrawal.Excluding",
+"Corpus.Withdrawal.Warranting",
+"Corpus.Withdrawal.warrants_iff_excludes"
+],
+"signature": "Corpus.Withdrawal.warranting_eq_excluding {M A P : Type} {R : M → A → Prop} {base : Set M}\n  {prem : P → M → Prop} (a : A) :\n  Corpus.Withdrawal.Warranting R base prem a =\n    Corpus.Withdrawal.Excluding base prem (fun m => R m a) {False}"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Warranting a response is an exclusion**: of the answer *no* to \"is `a` acceptable here?\".",
+"kind": "theorem",
+"line": 35,
+"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"name": "Corpus.Withdrawal.warrants_iff_excludes",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.fam",
+"Corpus.Withdrawal.Warrants"
+],
+"signature": "Corpus.Withdrawal.warrants_iff_excludes {M A P : Type} {R : M → A → Prop} {base : Set M}\n  {prem : P → M → Prop} (a : A) (S : Set P) :\n  Corpus.Withdrawal.Warrants R base prem a S ↔\n    Cascade.Support.Excludes base prem (fun m => R m a) {False} S"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Deletion keeps an exclusion iff some support avoids the deleted premises** (finite catalogue).",
+"kind": "theorem",
+"line": 29,
+"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"name": "RR13.delete_keeps_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Cascade.Support.recorded_iff_support"
+],
+"signature": "RR13.delete_keeps_iff {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A} {X : Set A}\n  [DecidableEq P] (C D : Finset P) :\n  Cascade.Support.Excludes base prem q X ↑(C \\ D) ↔\n    ∃ S, Cascade.Support.IsSupport base prem q X (↑C) S ∧ Disjoint S ↑D"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Deletion loses an exclusion iff the deleted set meets every support** (a transversal of the\nsupports).",
+"kind": "theorem",
+"line": 44,
+"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"name": "RR13.delete_loses_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"RR13.delete_keeps_iff"
+],
+"signature": "RR13.delete_loses_iff {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A} {X : Set A}\n  [DecidableEq P] (C D : Finset P) :\n  ¬Cascade.Support.Excludes base prem q X ↑(C \\ D) ↔\n    ∀ (S : Set P), Cascade.Support.IsSupport base prem q X (↑C) S → (S ∩ ↑D).Nonempty"
+},
+{
+"axioms": [],
+"body": null,
+"doc": "Under a nonempty family determining `a`, any answer a subcatalogue determines is `a`.",
+"kind": "theorem",
+"line": 67,
+"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"name": "RR13.determined_sub_eq",
+"origin": "subject",
+"refs": [
+"Cascade.Answer.Field.Determined",
+"Cascade.Support.fam",
+"Cascade.Support.fam_anti"
+],
+"signature": "RR13.determined_sub_eq {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A} {C R : Set P}\n  (hR : R ⊆ C) {a b : A}\n  (hd : Cascade.Answer.Field.Determined (Cascade.Support.fam base prem C) q a)\n  (hb : Cascade.Answer.Field.Determined (Cascade.Support.fam base prem R) q b) : b = a"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**A subcatalogue determines the full catalogue's answer iff a support lies inside it**, when the\nfull family is nonempty and determines `a`.",
+"kind": "theorem",
+"line": 58,
+"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"name": "RR13.determined_sub_iff_support",
+"origin": "subject",
+"refs": [
+"Cascade.Answer.Field.Determined",
+"Cascade.Support.Excludes",
+"Cascade.Support.IsSupport",
+"Cascade.Support.determined_iff_excludes",
+"Cascade.Support.fam",
+"Cascade.Support.fam_anti",
+"Cascade.Support.recorded_iff_support"
+],
+"signature": "RR13.determined_sub_iff_support {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}\n  [DecidableEq P] (C R : Finset P) (hR : R ⊆ C) {a : A}\n  (hd : Cascade.Answer.Field.Determined (Cascade.Support.fam base prem ↑C) q a) :\n  Cascade.Answer.Field.Determined (Cascade.Support.fam base prem ↑R) q a ↔\n    ∃ S, Cascade.Support.IsSupport base prem q {b | b ≠ a} (↑C) S ∧ S ⊆ ↑R"
+},
+{
+"axioms": [
+"Classical.choice",
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**Single-premise essentiality for a determination is indispensability relative to the trivial\ngrammar**: with `Γ` the catalogue's family and `Rest` the family without `p`.",
+"kind": "theorem",
+"line": 93,
+"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"name": "RR13.essential_iff_indispensable_top",
+"origin": "subject",
+"refs": [
+"Cascade.Answer.Field.Determined",
+"Cascade.Substitution.Indispensable",
+"Cascade.Substitution.Replaceable",
+"Cascade.Substitution.indispensable_iff",
+"Cascade.Support.Essential",
+"Cascade.Support.Excludes",
+"Cascade.Support.determined_iff_excludes",
+"Cascade.Support.fam",
+"Cascade.Support.fam_anti",
+"RR13.determined_sub_eq",
+"RR13.replaceable_top_iff"
+],
+"signature": "RR13.essential_iff_indispensable_top {M A P V : Type} {q : M → A} {base : Set M}\n  {prem : P → M → Prop} (v : M → V) {C : Set P} {p : P} {a : A} (hp : p ∈ C)\n  (hd : Cascade.Answer.Field.Determined (Cascade.Support.fam base prem C) q a) :\n  Cascade.Support.Essential base prem q {b | b ≠ a} C p ↔\n    Cascade.Substitution.Indispensable {fun x => True} (Cascade.Support.fam base prem C)\n      (Cascade.Support.fam base prem (C \\ {p})) v q"
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**Under the identity view every determined deletion is replaceable.**",
+"kind": "theorem",
+"line": 118,
+"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"name": "RR13.replaceable_id",
+"origin": "subject",
+"refs": [
+"Cascade.Answer.Field.Determined",
+"Cascade.Substitution.Replaceable",
+"Cascade.Substitution.replaceable_univ_iff"
+],
+"signature": "RR13.replaceable_id {M A : Type} {q : M → A} {Γ Rest : Set M} {a : A} (hΓ : Γ ⊆ Rest)\n  (hd : Cascade.Answer.Field.Determined Γ q a) :\n  Cascade.Substitution.Replaceable Set.univ Γ Rest id q"
+},
+{
+"axioms": [],
+"body": null,
+"doc": "**A finer view replaces whatever a coarser one does** (full grammars).",
+"kind": "theorem",
+"line": 111,
+"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"name": "RR13.replaceable_of_coarser",
+"origin": "subject",
+"refs": [
+"Cascade.Answer.Field.Determined",
+"Cascade.Substitution.Entailed",
+"Cascade.Substitution.FactDetermines",
+"Cascade.Substitution.Replaceable",
+"Cascade.Substitution.withFact"
+],
+"signature": "RR13.replaceable_of_coarser {M A V : Type} {q : M → A} {W : Type} {Γ Rest : Set M} {w : M → W}\n  (f : W → V) (h : Cascade.Substitution.Replaceable Set.univ Γ Rest (f ∘ w) q) :\n  Cascade.Substitution.Replaceable Set.univ Γ Rest w q"
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**The trivial grammar replaces exactly when the enlarged family already determines.**",
+"kind": "theorem",
+"line": 80,
+"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"name": "RR13.replaceable_top_iff",
+"origin": "subject",
+"refs": [
+"Cascade.Answer.Field.Determined",
+"Cascade.Substitution.Entailed",
+"Cascade.Substitution.FactDetermines",
+"Cascade.Substitution.Replaceable",
+"Cascade.Substitution.replaceable_iff",
+"Cascade.Substitution.withFact"
+],
+"signature": "RR13.replaceable_top_iff {M A V : Type} {q : M → A} {Γ Rest : Set M} {v : M → V} (hΓ : Γ ⊆ Rest)\n  (hne : Γ.Nonempty) :\n  Cascade.Substitution.Replaceable {fun x => True} Γ Rest v q ↔\n    ∃ a, Cascade.Answer.Field.Determined Rest q a"
+},
+{
+"axioms": [
+"Quot.sound",
+"propext"
+],
+"body": null,
+"doc": "**One withdrawal does not withdraw a premise accepted twice**: the premise record keeps\nmultiplicity, the family does not.",
+"kind": "theorem",
+"line": 131,
+"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"name": "RR13.withdraw_duplicate",
+"origin": "subject",
+"refs": [
+"Cascade.Supply.famOf"
+],
+"signature": "RR13.withdraw_duplicate {M : Type} [DecidableEq (M → Prop)] (base : Set M) (p : M → Prop)\n  (ps : List (M → Prop)) :\n  Cascade.Supply.famOf base ((p :: p :: ps).erase p) = Cascade.Supply.famOf base (p :: p :: ps)"
+}
+],
+"lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+"release": "1.0.1",
+"sources": {
+"Research/Memory/Corpus/Withdrawal/Core.lean": "ca39229b9804d00b0f51a6f39506a1a6d23e455f20e6a38affdcf0834e2f2fd3",
+"Research/Memory/Corpus/Withdrawal/Exclusion.lean": "7c8b7925f795e600950c3339d7a123539ca4f68d91d15bb7a11af10da2f1aa3b",
+"Research/Memory/Corpus/Withdrawal/Infinite.lean": "e0f13027f2ddbad1bffd10af7999fb11562c2cf9d3e169e50c258e830f162a12",
+"Research/Memory/Corpus/Withdrawal/Recovers.lean": "66bf320f8dedb655a580367e6b1cd60dcef0b0a643004d82594afc0ad94906d4",
+"Research/Memory/Corpus/Withdrawal/Resolution.lean": "feabf6063a1054a595848929985625d045c953e71a47c77ac6f35e924b423d4c",
+"Research/Memory/Corpus/Withdrawal/Stain.lean": "0410bc3900b4d1b873ecebdbaa79ca98152da8a52d05039ccb71f6ecafd7feee",
+"Research/Memory/Inherited/B005/WithdrawalSurvival.lean": "e637dfbf37ce6c953b56915161f9c81d867e0510776dcb262ef808167a96c592",
+"Research/Memory/Inherited/RR13/Ch9Relations.lean": "01fdd7762ecb0c21f4a05d9f370adc764c10660f03f0053f25bdfca37aebec69"
+},
+"subject": "withdrawal"
+}
