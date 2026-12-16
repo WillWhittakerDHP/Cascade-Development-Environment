@@ -291,6 +291,13 @@ C_SCOPED = re.compile(r"__(?:research_(?!schema$|status$)\w+|sweep_\w+|bank_(?!s
 
 
 CHAINS = STATE / "c-chains"
+# What a successor may do under a predecessor's commission: read its material and mark its returns as taken up.
+# Everything else (records, revisions, relations, reviews, returns, participants, workspace and file writes, sweep
+# marks, bank calls) is attributed to whoever it names, so it must name the session's own commission. An inherited
+# probe is edited under the successor's own commission: the guard looks only at the commission named, not at whose
+# workspace it is.
+PRED_OK = re.compile(r"__(?:commission_status|return_mark|research_(?:on|search|get|history|between|partners|grounds"
+                     r"|changes|log|view|validate|reuse))$")
 
 
 def c_chain(cid):
@@ -325,9 +332,10 @@ def c_chain(cid):
 
 
 def phase_c_guard(inp):
-    """Deny a commission-scoped Cascade Lab call from a Phase C session unless it names the session's own commission
-    or one it continues (a predecessor in the same reconstruction). Any other commission, Phase C or not, is refused:
-    it would attribute this reconstruction's work to another one (or, naming none, reach production)."""
+    """Deny a commission-scoped Cascade Lab call from a Phase C session unless it names the session's own commission.
+    A predecessor in the same reconstruction (one this commission continues) may be named only to read its material
+    or mark its returns taken up (PRED_OK); new work under it is refused. Any other commission, Phase C or not, is
+    refused: it would attribute this reconstruction's work to another one (or, naming none, reach production)."""
     name = inp.get("tool_name") or ""
     if "Cascade_Lab__" not in name or not C_SCOPED.search(name):
         return
@@ -339,9 +347,15 @@ def phase_c_guard(inp):
     if named == cid:
         return
     chain = c_chain(cid) if named and phase(named) == "C" else [cid]
-    if named in chain:
+    tool = name.split("__")[-1]
+    if named in chain and PRED_OK.search(name):
         return
-    if named:
+    if named in chain:
+        why = (f"{tool} under {named} would attribute new work to the predecessor. This session ({cid}) may read "
+               f"{named}'s material and mark its returns taken up; everything it writes (records, revisions, "
+               f"returns, participants, workspace and file edits, an inherited probe included) goes under "
+               f"commission=\"{cid}\".")
+    elif named:
         why = (f"{name.split('__')[-1]} names {named}, which is not this reconstruction: this session works in "
                f"{cid}" + (f", continuing {', '.join(chain[1:])}" if len(chain) > 1 else "") +
                f". Pass commission=\"{cid}\" (or a predecessor's, to read or mark its returns). Naming another "

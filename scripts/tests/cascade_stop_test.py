@@ -239,7 +239,36 @@ for ti, want, what in (({"commission": "CT-07", "participant_id": "lead"}, None,
     rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "slead", "transcript_path": s_lead,
                      "tool_name": "mcp__Cascade_Lab__return_mark", "tool_input": ti})
     ok(decision(o) == want, f"successor guard: {what} -> {want or 'allowed'}", o)
+# Predecessor access is not attribution: the successor reads CT-06's material and acknowledges its returns, but files
+# nothing new under CT-06; it works on CT-06's inherited probe under its own commission.
+for tool, ti, want, what in (
+        ("commission_status", {"commission": "CT-06"}, None, "reads the predecessor's returns"),
+        ("research_get", {"id": "a29kdqd5", "commission": "CT-06"}, None, "reads a predecessor card"),
+        ("research_log", {"commission": "CT-06"}, None, "reads the predecessor's write log"),
+        ("return_mark", {"commission": "CT-06", "by_commission": "CT-07", "return_ids": ["004-x"], "taken_up": True},
+         None, "acknowledges a predecessor return"),
+        ("research_record", {"commission": "CT-06", "participant_id": "lead"}, "deny", "new research under the predecessor"),
+        ("research_revise", {"commission": "CT-06", "id": "a29kdqd5"}, "deny", "a revision under the predecessor"),
+        ("research_relate", {"commission": "CT-06"}, "deny", "a relation under the predecessor"),
+        ("return_file", {"commission": "CT-06", "participant_id": "lead"}, "deny", "a return under the predecessor"),
+        ("participant_issue", {"commission": "CT-06", "role": "critic"}, "deny", "a participant under the predecessor"),
+        ("file_edit", {"commission": "CT-06", "workspace": "ct06-probe"}, "deny", "a probe edit under the predecessor"),
+        ("sweep_mark", {"commission": "CT-06"}, "deny", "a sweep mark under the predecessor"),
+        ("bank_open", {"commission": "CT-06"}, "deny", "a bank opening under the predecessor"),
+        ("file_edit", {"commission": "CT-07", "workspace": "ct06-probe", "participant_id": "lead"}, None,
+         "edits the inherited probe under its own commission"),
+        ("research_record", {"commission": "CT-07", "participant_id": "lead"}, None, "new research under its own")):
+    rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "slead", "transcript_path": s_lead,
+                     "tool_name": f"mcp__Cascade_Lab__{tool}", "tool_input": ti})
+    ok(decision(o) == want, f"successor: {what} -> {want or 'allowed'}", o)
+    if want:
+        ok("CT-07" in str(o) and ("predecessor" in str(o) or "not this reconstruction" in str(o)),
+           f"successor: refusal of {tool} names the session's own commission", o)
 s_spec = transcript("s-spec.jsonl", "Mode: JUDGE. Commission: CT-07. participant_id: critic-1.")
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "slead", "agent_id": "c7", "agent_transcript_path": s_spec,
+                 "transcript_path": s_lead, "tool_name": "mcp__Cascade_Lab__return_file",
+                 "tool_input": {"commission": "CT-06", "participant_id": "critic-1"}})
+ok(decision(o) == "deny", "successor specialist: may not file its return under the predecessor", o)
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "slead", "agent_id": "c7", "agent_transcript_path": s_spec,
                  "transcript_path": s_lead, "tool_name": "mcp__Cascade_Lab__research_record",
                  "tool_input": {"commission": "CT-05", "participant_id": "critic-1"}})
