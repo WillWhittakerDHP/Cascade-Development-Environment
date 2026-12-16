@@ -102,6 +102,94 @@ theorem support_nextDay : Sup .immediate {p | p ∈ [Prem.dryNextDay]} := by
   rw [show shrink _ [] _ = [Prem.dryNextDay] from by decide] at h
   exact h
 
+/-- The premises `S` exclude an immediate leak iff `S` contains one of the three sets
+`{report, watched, visible}`, `{meterDry, meterSensitive}`, `{dryNextDay}`. -/
+theorem excludes_immediate_iff (S : Set Prem) :
+    Ex .immediate S ↔
+      {p | p ∈ [Prem.report, .watched, .visible]} ⊆ S ∨ {p | p ∈ [Prem.meterDry, .meterSensitive]} ⊆ S ∨
+        {p | p ∈ [Prem.dryNextDay]} ⊆ S := by
+  constructor
+  · intro h
+    by_contra hn
+    simp only [not_or] at hn
+    obtain ⟨hs, hm, hd⟩ := hn
+    have hd' : Prem.dryNextDay ∉ S := fun hp => hd fun p hp' => by
+      rw [List.mem_singleton.1 hp']; exact hp
+    have hr : Prem.report ∈ S → Prem.watched ∈ S → Prem.visible ∈ S → False := fun h1 h2 h3 =>
+      hs fun p hp => by
+        simp only [Set.mem_ofPred_eq, List.mem_cons, List.not_mem_nil, or_false] at hp
+        rcases hp with rfl | rfl | rfl <;> assumption
+    have hmd : Prem.meterDry ∈ S → Prem.meterSensitive ∈ S → False := fun h1 h2 =>
+      hm fun p hp => by
+        simp only [Set.mem_ofPred_eq, List.mem_cons, List.not_mem_nil, or_false] at hp
+        rcases hp with rfl | rfl <;> assumption
+    have key : ∀ w v s : Bool, (Prem.watched ∈ S → w = true) → (Prem.visible ∈ S → v = true) →
+        (Prem.meterSensitive ∈ S → s = true) → (Prem.report ∈ S → (w && v) = false) →
+        (Prem.meterDry ∈ S → s = false) → False := fun w v s h1 h2 h3 h4 h5 => by
+      refine h ⟨.immediate, w, v, s⟩ ⟨by cases w <;> cases v <;> cases s <;> decide, fun p hp => ?_⟩ rfl
+      cases w <;> cases v <;> cases s <;> cases p <;>
+        first
+          | rfl
+          | exact absurd hp hd'
+          | exact absurd (h1 hp) (by decide)
+          | exact absurd (h2 hp) (by decide)
+          | exact absurd (h3 hp) (by decide)
+          | exact absurd (h4 hp) (by decide)
+          | exact absurd (h5 hp) (by decide)
+    open Classical in
+    exact key (decide (Prem.watched ∈ S)) (decide (Prem.visible ∈ S)) (decide (Prem.meterSensitive ∈ S))
+      (fun h => decide_eq_true h) (fun h => decide_eq_true h) (fun h => decide_eq_true h)
+      (fun h => by
+        by_cases h2 : Prem.watched ∈ S <;> by_cases h3 : Prem.visible ∈ S <;> simp [h2, h3]
+        exact hr h h2 h3)
+      (fun h => decide_eq_false fun h2 => hmd h h2)
+  · rintro (h | h | h)
+    · exact support_seen.2.1.mono h
+    · exact support_meter.2.1.mono h
+    · exact support_nextDay.2.1.mono h
+
+/-- A support of the exclusion of `l` that contains a set excluding `l` is that set. -/
+theorem sup_eq_of_subset {l : Leak} {S T : Set Prem} (h : Sup l S) (hT : Ex l T) (hTS : T ⊆ S) : S = T :=
+  Set.Subset.antisymm (by by_contra hn; exact h.2.2 T ⟨hTS, hn⟩ hT) hTS
+
+/-- **The supports are exactly three.**  A set of premises is a support, within the catalogue, of the
+exclusion of an immediate leak iff it is `{report, watched, visible}`, `{meterDry, meterSensitive}` or
+`{dryNextDay}`. -/
+theorem supports_immediate_iff (S : Set Prem) :
+    Sup .immediate S ↔
+      S = {p | p ∈ [Prem.report, .watched, .visible]} ∨ S = {p | p ∈ [Prem.meterDry, .meterSensitive]} ∨
+        S = {p | p ∈ [Prem.dryNextDay]} := by
+  constructor
+  · intro h
+    rcases (excludes_immediate_iff S).1 h.2.1 with hs | hs | hs
+    · exact .inl (sup_eq_of_subset h support_seen.2.1 hs)
+    · exact .inr (.inl (sup_eq_of_subset h support_meter.2.1 hs))
+    · exact .inr (.inr (sup_eq_of_subset h support_nextDay.2.1 hs))
+  · rintro (rfl | rfl | rfl)
+    exacts [support_seen, support_meter, support_nextDay]
+
+/-- The premises `S` exclude a slow leak iff `dryNextDay` is among them. -/
+theorem excludes_slow_iff (S : Set Prem) : Ex .slow S ↔ Prem.dryNextDay ∈ S := by
+  constructor
+  · intro h
+    by_contra hd
+    refine h ⟨.slow, true, true, true⟩ ⟨by decide, fun p hp => ?_⟩ (by decide)
+    cases p <;> first | rfl | exact absurd hp hd
+  · intro hd
+    exact ((excludesB_iff all prem Sit.leak (isLeak .slow) [.dryNextDay]).1 (by decide)).mono
+      fun p hp => by rw [List.mem_singleton.1 hp]; exact hd
+
+/-- **The only support of the exclusion of a slow leak** within the catalogue is `{dryNextDay}`. -/
+theorem supports_slow_iff (S : Set Prem) : Sup .slow S ↔ S = {p | p ∈ [Prem.dryNextDay]} := by
+  have hx : Ex .slow {p | p ∈ [Prem.dryNextDay]} := (excludes_slow_iff _).2 (by simp)
+  constructor
+  · intro h
+    exact sup_eq_of_subset h hx fun p hp => by
+      rw [List.mem_singleton.1 hp]; exact (excludes_slow_iff S).1 h.2.1
+  · rintro rfl
+    refine ⟨fun p hp => by rw [List.mem_singleton.1 hp]; decide, hx, fun T hT hxT => hT.2 fun p hp => ?_⟩
+    rw [List.mem_singleton.1 hp]; exact (excludes_slow_iff T).1 hxT
+
 /-! ## Withdrawing a premise -/
 
 /-- **Withdraw visibility: the exclusion stands**, because the meter support avoids the withdrawal. -/

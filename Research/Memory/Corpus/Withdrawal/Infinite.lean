@@ -47,6 +47,16 @@ theorem isUpperSet_tails (n : ℕ) : IsUpperSet (tails n) := fun _ _ h hS => hS.
 theorem isGround_tails (n : ℕ) : IsGround (tails n) (Set.Ici n) :=
   ⟨(subset_rfl : Set.Ici n ⊆ Set.Ici n), fun _ hT hTU => hT.2 hTU⟩
 
+/-- Every member of `tails n` is infinite. -/
+theorem infinite_of_mem_tails {n : ℕ} {S : Set ℕ} (hS : S ∈ tails n) : S.Infinite :=
+  Set.infinite_of_injective_forall_mem (f := fun k : ℕ => n + k) (fun _ _ h => Nat.add_left_cancel h)
+    fun k => hS (Set.mem_Ici.2 (Nat.le_add_right n k))
+
+/-- **Complete, not compact.**  For every `n` the family `tails n` is not compact. -/
+theorem not_compact_tails (n : ℕ) : ¬ Compact (tails n) := fun hc => by
+  obtain ⟨T₀, -, hfin, hT₀⟩ := hc (Set.Ici n) (isGround_tails n).1
+  exact infinite_of_mem_tails hT₀ hfin
+
 /-- **Each part complete, the union not.**  Every `tails n` has the ground `Ici n` below each member; the
 union over `n` has no ground at all. -/
 theorem parts_complete_union_not :

@@ -1,0 +1,28 @@
+name: Mathematical memory (maintained subjects)
+# Cheap invariants of Research/Memory: every reference resolves against the committed facts, one home per
+# statement, every inherited card has a disposition, the committed views are current, and the tool's own
+# behaviours hold. No Lean runs here: the corpus is elaborated by `memory.py facts` (session or Lab workspace).
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Research/Memory/**'
+      - '.github/workflows/memory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: memory-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  memory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check every subject
+        run: python3 -I -B Research/Memory/memory.py check all
+      - name: Tool behaviours and current views
+        run: python3 -I -B Research/Memory/tools/selftest.py

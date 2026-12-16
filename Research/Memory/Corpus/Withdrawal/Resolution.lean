@@ -229,9 +229,20 @@ theorem ground_b :
     have : Prem.q ∈ ({Prem.p} : Set Prem) := hsub trivial
     exact absurd (Set.mem_singleton_iff.1 this) (by decide)
 
-/-- **Label loss.**  Withdraw `q` from `{p, q}`.  The demand stays resolved and its minimal resolving
-sets are unchanged; the response `b` is lost while `a` survives.  Under the exchanged labelling the
-resolving sets are the same on every catalogue, and it is `a` that is lost. -/
+/-- Withdrawing `q` from `{p, q}` leaves the minimal resolving sets of `R` unchanged. -/
+theorem grounds_resolving_withdraw_q :
+    Grounds (Resolving R Set.univ prem) (Set.univ \ {Prem.q}) =
+      Grounds (Resolving R Set.univ prem) Set.univ := by
+  rw [grounds_sdiff]
+  ext S
+  refine ⟨fun h => h.1, fun h => ⟨h, Set.disjoint_singleton_right.2 fun hq => ?_⟩⟩
+  exact h.2.2 (S \ {Prem.q}) (Set.sdiff_singleton_ssubset.2 hq)
+    ((resolving_iff _).2 ⟨(resolving_iff S).1 h.2.1, by decide⟩)
+
+/-- **Label loss.**  Withdraw `q` from `{p, q}`.  Before the withdrawal `b` is warranted; after it the
+demand is still resolved, `b` is no longer warranted and `a` is.  Under the exchanged labelling the
+resolving sets are the same sets, and after the withdrawal it is `a` that is not warranted.  (That the
+minimal resolving sets are unchanged is `grounds_resolving_withdraw_q`.) -/
 theorem label_loss :
     Warrants R Set.univ prem .b Set.univ ∧
       (Set.univ \ {Prem.q} : Set Prem) ∈ Resolving R Set.univ prem ∧

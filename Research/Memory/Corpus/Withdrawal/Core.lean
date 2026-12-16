@@ -87,8 +87,8 @@ theorem minComplete_iff_survives {U : Set (Set α)} (hU : IsUpperSet U) (C : Set
     by_contra hxT
     exact Set.disjoint_left.1 hd hx ⟨hS.1 hx, hxT⟩
 
-/-- **Single withdrawal.**  On a complete stock that is a member, removing `p` alone destroys membership
-exactly when `p` lies in every ground. -/
+/-- **Single withdrawal.**  On a complete stock, the stock with `p` alone removed is not a member exactly
+when `p` lies in every ground inside the stock. -/
 theorem single_dies_iff {U : Set (Set α)} (hU : IsUpperSet U) {C : Set α} (hc : MinComplete U C) (p : α) :
     C \ {p} ∉ U ↔ ∀ S ∈ Grounds U C, p ∈ S := by
   rw [dies_iff hU hc]
