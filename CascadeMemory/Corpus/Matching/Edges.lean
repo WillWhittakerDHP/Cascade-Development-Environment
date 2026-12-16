@@ -11,6 +11,11 @@ The survival criterion of the withdrawal subject then applies with no finiteness
 keeps an admitted matching exactly when some admitted matching avoids them; a pair is necessary exactly
 when withdrawing it alone loses every admitted matching, and possible exactly when it lies in some ground.
 This holds for every admitted family, whatever further law defines it.
+
+The relation can sit in either place.  In the statements on the stock of all pairs the admitted family
+already contains only allowed matchings.  In the statements on the stock `edges R` the family is any family
+of whole matchings and the relation is the stock; there the deletion test for a necessary pair is a single
+withdrawal, exact under every law.
 -/
 
 namespace Corpus.Matching
@@ -106,6 +111,44 @@ theorem possible_iff_mem_ground (Γ : Set (U ≃ V)) (a : U) (b : V) :
   · rintro ⟨S, ⟨-, hS⟩, hp⟩
     obtain ⟨e, he, rfl⟩ := (isGround_carrying_iff Γ S).1 hS
     exact ⟨e, he, (mem_graph e a b).1 hp⟩
+
+/-! ## The relation in the stock: the deletion test under every law -/
+
+/-- Forbidding one pair withdraws it from the stock of allowed pairs. -/
+theorem edges_without (R : A → B → Prop) (a : A) (b : B) :
+    edges (without R a b) = edges R \ {(a, b)} := by
+  ext ⟨x, y⟩
+  simp [edges, without]
+
+/-- The allowed pairs carry an admitted family exactly when some admitted matching is allowed. -/
+theorem edges_carrying_iff (Γ : Set (U ≃ V)) :
+    edges R ∈ Carrying Γ ↔ (Γ ∩ Allowed R U V).Nonempty := by
+  rw [mem_carrying_iff]
+  exact ⟨fun ⟨e, he, h⟩ => ⟨e, he, (graph_subset_edges e).1 h⟩,
+    fun ⟨e, he, h⟩ => ⟨e, he, (graph_subset_edges e).2 h⟩⟩
+
+/-- **The deletion test is a single withdrawal from the allowed pairs, under every law.**  Whatever
+family `Γ` a further law admits, the pair `a ↦ b` is necessary among the admitted allowed matchings exactly
+when the allowed pairs carry an admitted matching and the allowed pairs without this one do not.  With
+every matching admitted this is `necessary_iff_deletion`. -/
+theorem necessary_iff_withdrawn_from_edges (Γ : Set (U ≃ V)) (a : U) (b : V) :
+    Necessary (Γ ∩ Allowed R U V) a b ↔
+      edges R ∈ Carrying Γ ∧ edges R \ {(a.1, b.1)} ∉ Carrying Γ := by
+  rw [← edges_without, edges_carrying_iff, edges_carrying_iff, allowed_without]
+  constructor
+  · rintro ⟨hne, hall⟩
+    exact ⟨hne, fun ⟨e, he, he', hab⟩ => hab (hall e ⟨he, he'⟩)⟩
+  · rintro ⟨hne, hnone⟩
+    exact ⟨hne, fun e he => by_contra fun hab => hnone ⟨e, he.1, he.2, hab⟩⟩
+
+/-- The same, as the withdrawal subject's criterion states it: necessary exactly when an admitted
+matching is allowed and the pair lies in every ground inside the allowed pairs. -/
+theorem necessary_iff_in_every_allowed_ground (Γ : Set (U ≃ V)) (a : U) (b : V) :
+    Necessary (Γ ∩ Allowed R U V) a b ↔
+      edges R ∈ Carrying Γ ∧ ∀ S ∈ Grounds (Carrying Γ) (edges R), (a.1, b.1) ∈ S := by
+  have key : edges R \ {(a.1, b.1)} ∉ Carrying Γ ↔ ∀ S ∈ Grounds (Carrying Γ) (edges R), (a.1, b.1) ∈ S :=
+    single_dies_iff (isUpperSet_generated _) (minComplete_carrying Γ (edges R)) _
+  rw [necessary_iff_withdrawn_from_edges, key]
 
 /-- **Not compact.**  On the naturals with every pair admitted, no finite set of pairs carries a matching,
 although every stock is complete: completeness here owes nothing to finite witnesses. -/

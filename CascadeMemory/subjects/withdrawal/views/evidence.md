@@ -3,7 +3,7 @@
 
 [Mathematics](mathematics.md) · [Investigation](investigation.md) · **Evidence and recovery** · [Lists](lists.md) · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 183 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 188 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
 
 Each statement is shown with what it rests on and what uses it. Each section ends with the inherited cards it takes up. Recovered statements, bridge checks and missing material follow at the end.
 
@@ -121,7 +121,7 @@ def IsGround (U : Set (Set α)) (S : Set α) : Prop := S ∈ U ∧ ∀ T, T ⊂ 
 
 <sub>`Corpus.Withdrawal.IsGround` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Core.lean:18`</sub>
 
-<sub>used by: `isGround_carrying_iff`, `necessary_iff_single_withdrawal`, `possible_iff_mem_ground`, `Grounds`, `LabelLoss.ground_b`, `LabelLoss.grounds_resolving_withdraw_q`, `MinComplete`, `excluding_infinite_not_minComplete`, `exists_ground_of_finite`, `exists_ground_of_finset`, `generated_survives_iff`, `ground_resolving_ground_response`, `grounds_infSets`, `grounds_sdiff`, `grounds_sub`, `isAntichain_grounds`, `isGround_generated_iff`, `isGround_tails`, `mem_iff_ground_sub`, `minComplete_generated`, `minComplete_iff_survives`, `minComplete_of_compact`, `minComplete_univ_iff_generated`, `not_isGround_infSets`, `parts_complete_union_not`, `survives_fails_infinite`, `survives_iff`, `survives_of_ground`, `union_complete_part_not`</sub>
+<sub>used by: `isGround_carrying_iff`, `necessary_iff_single_withdrawal`, `possible_iff_mem_ground`, `Grounds`, `LabelLoss.ground_b`, `LabelLoss.grounds_resolving_withdraw_q`, `MinComplete`, `excluding_infinite_not_minComplete`, `exists_ground_of_finite`, `exists_ground_of_finset`, `generated_survives_iff`, `ground_resolving_ground_response`, `grounds_infSets`, `grounds_sdiff`, `grounds_sub`, `isAntichain_grounds`, `isGround_generated_iff`, `isGround_generated_of_minimal`, `isGround_tails`, `mem_iff_ground_sub`, `minComplete_generated`, `minComplete_generated_of_finite`, `minComplete_generated_of_minimal`, `minComplete_generated_univ_iff`, `minComplete_iff_survives`, `minComplete_of_compact`, `minComplete_univ_iff_generated`, `not_isGround_infSets`, `parts_complete_union_not`, `survives_fails_infinite`, `survives_iff`, `survives_of_ground`, `union_complete_part_not`</sub>
 
 ```lean
 def Grounds (U : Set (Set α)) (C : Set α) : Set (Set α) := {S | S ⊆ C ∧ IsGround U S}
@@ -131,7 +131,7 @@ def Grounds (U : Set (Set α)) (C : Set α) : Set (Set α) := {S | S ⊆ C ∧ I
 
 <sub>rests on: `IsGround`</sub>
 
-<sub>used by: `necessary_iff_single_withdrawal`, `possible_iff_mem_ground`, `LabelLoss.ground_b`, `LabelLoss.grounds_resolving_withdraw_q`, `dies_iff`, `essential_iff_forall_support'`, `generated_survives_iff`, `ground_resolving_ground_response`, `grounds_excluding_iff`, `grounds_infSets`, `grounds_sdiff`, `grounds_sub`, `isSupport_sdiff_iff`, `mem_iff_ground_sub`, `minComplete_iff_survives`, `not_minComplete_infSets`, `resolution_survives_iff`, `resolution_survives_iff_finite`, `response_survives_iff`, `single_dies_iff`, `survives_fails_infinite`, `survives_iff`, `survives_of_ground`</sub>
+<sub>used by: `necessary_iff_in_every_allowed_ground`, `necessary_iff_single_withdrawal`, `possible_iff_mem_ground`, `LabelLoss.ground_b`, `LabelLoss.grounds_resolving_withdraw_q`, `dies_iff`, `essential_iff_forall_support'`, `generated_survives_iff`, `ground_resolving_ground_response`, `grounds_excluding_iff`, `grounds_infSets`, `grounds_sdiff`, `grounds_sub`, `isSupport_sdiff_iff`, `mem_iff_ground_sub`, `minComplete_iff_survives`, `not_minComplete_infSets`, `resolution_survives_iff`, `resolution_survives_iff_finite`, `response_survives_iff`, `single_dies_iff`, `survives_fails_infinite`, `survives_iff`, `survives_of_ground`</sub>
 
 Two conditions on U are named because the results turn on them. A stock C is minimal-ground complete for U when every member of U inside C contains a ground. U is compact when every member contains a finite member. Neither is assumed anywhere unless stated.
 
@@ -143,7 +143,7 @@ def MinComplete (U : Set (Set α)) (C : Set α) : Prop := ∀ T ⊆ C, T ∈ U �
 
 <sub>rests on: `IsGround`</sub>
 
-<sub>used by: `minComplete_carrying`, `MinComplete.mono`, `determined_sub_iff`, `determined_survives_iff`, `dies_iff`, `essential_iff_forall_support'`, `excludes_sub_iff`, `excluding_infinite_not_minComplete`, `excluding_minComplete_iff`, `exclusion_dies_iff`, `exclusion_survives_iff`, `mem_iff_ground_sub`, `minComplete_generated`, `minComplete_iff_survives`, `minComplete_of_compact`, `minComplete_of_finite`, `minComplete_univ_iff_generated`, `not_minComplete_infSets`, `parts_complete_union_not`, `resolution_complete_response_not`, `resolution_survives_iff`, `response_survives_iff`, `responses_complete_resolution_not`, `single_dies_iff`, `survives_iff`, `union_complete_part_not`</sub>
+<sub>used by: `minComplete_carrying`, `MinComplete.mono`, `determined_sub_iff`, `determined_survives_iff`, `dies_iff`, `essential_iff_forall_support'`, `excludes_sub_iff`, `excluding_infinite_not_minComplete`, `excluding_minComplete_iff`, `exclusion_dies_iff`, `exclusion_survives_iff`, `mem_iff_ground_sub`, `minComplete_generated`, `minComplete_generated_of_finite`, `minComplete_generated_of_minimal`, `minComplete_generated_univ_iff`, `minComplete_iff_survives`, `minComplete_of_compact`, `minComplete_of_finite`, `minComplete_univ_iff_generated`, `not_minComplete_infSets`, `parts_complete_union_not`, `resolution_complete_response_not`, `resolution_survives_iff`, `response_survives_iff`, `responses_complete_resolution_not`, `single_dies_iff`, `survives_iff`, `union_complete_part_not`</sub>
 
 ```lean
 def Compact (U : Set (Set α)) : Prop := ∀ T ∈ U, ∃ T₀ ⊆ T, T₀.Finite ∧ T₀ ∈ U
@@ -312,7 +312,7 @@ theorem single_dies_iff {α : Type} {U : Set (Set α)} (hU : IsUpperSet U) {C : 
 
 <sub>rests on: `Grounds`, `MinComplete`, `dies_iff`</sub>
 
-<sub>used by: `necessary_iff_single_withdrawal`, `essential_iff_forall_support'`</sub>
+<sub>used by: `necessary_iff_in_every_allowed_ground`, `necessary_iff_single_withdrawal`, `essential_iff_forall_support'`</sub>
 
 No hypothesis that C itself is a member is needed in `single_dies_iff`: if C is not a member then, by upward closure, neither is C ∖ {p} and C contains no ground, so both sides hold.
 
@@ -380,7 +380,7 @@ theorem exists_ground_of_finite {α : Type} (U : Set (Set α)) {T : Set α} (hfi
 
 <sub>rests on: `IsGround`, `exists_ground_of_finset`</sub>
 
-<sub>used by: `minComplete_of_compact`, `minComplete_of_finite`</sub>
+<sub>used by: `minComplete_generated_of_finite`, `minComplete_of_compact`, `minComplete_of_finite`</sub>
 
 ```lean
 theorem minComplete_of_finite {α : Type} (U : Set (Set α)) {C : Set α} (hC : C.Finite) :
@@ -415,26 +415,26 @@ theorem MinComplete.mono {α : Type} {U : Set (Set α)} {C C' : Set α}
 
 Compactness is sufficient and not necessary; the section on the infinite case gives a family that is complete and not compact.
 
-A third source needs nothing finite. Often the sufficient sets are given by witnesses: a set suffices when it contains everything some witness needs. When no witness's needs contain another's, those needs are the grounds, every stock is complete, and the family survives a withdrawal exactly when some witness inside the stock is untouched by it.
+A third source needs nothing finite. Often the sufficient sets are given by witnesses: a set suffices when it contains everything some witness needs. When no witness's needs properly contain another's, those needs are the grounds, every stock is complete, and the family survives a withdrawal exactly when some witness inside the stock is untouched by it.
 
 ```lean
 def Generated (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
 ```
 
-<sub>`Corpus.Withdrawal.Generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:17`</sub>
+<sub>`Corpus.Withdrawal.Generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:18`</sub>
 
-<sub>used by: `Carrying`, `carrying_survives_iff`, `necessary_iff_single_withdrawal`, `generated_survives_iff`, `isGround_generated_iff`, `isUpperSet_generated`, `minComplete_generated`, `minComplete_univ_iff_generated`</sub>
+<sub>used by: `Carrying`, `carrying_survives_iff`, `necessary_iff_in_every_allowed_ground`, `necessary_iff_single_withdrawal`, `generated_survives_iff`, `isGround_generated_iff`, `isGround_generated_of_minimal`, `isUpperSet_generated`, `minComplete_generated`, `minComplete_generated_of_finite`, `minComplete_generated_of_minimal`, `minComplete_generated_univ_iff`, `minComplete_univ_iff_generated`, `tails_eq_generated`</sub>
 
 ```lean
 theorem isUpperSet_generated {α : Type} (𝒜 : Set (Set α)) :
   IsUpperSet (Generated 𝒜)
 ```
 
-<sub>`Corpus.Withdrawal.isUpperSet_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:20`</sub>
+<sub>`Corpus.Withdrawal.isUpperSet_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:21`</sub>
 
 <sub>rests on: `Generated`</sub>
 
-<sub>used by: `necessary_iff_single_withdrawal`, `generated_survives_iff`</sub>
+<sub>used by: `necessary_iff_in_every_allowed_ground`, `necessary_iff_single_withdrawal`, `generated_survives_iff`</sub>
 
 ```lean
 theorem isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}
@@ -442,7 +442,7 @@ theorem isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}
   IsGround (Generated 𝒜) S ↔ S ∈ 𝒜
 ```
 
-<sub>`Corpus.Withdrawal.isGround_generated_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:23`</sub>
+<sub>`Corpus.Withdrawal.isGround_generated_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:24`</sub>
 
 <sub>rests on: `Generated`, `IsGround`</sub>
 
@@ -454,7 +454,7 @@ theorem minComplete_generated {α : Type} {𝒜 : Set (Set α)}
   MinComplete (Generated 𝒜) C
 ```
 
-<sub>`Corpus.Withdrawal.minComplete_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:40`</sub>
+<sub>`Corpus.Withdrawal.minComplete_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:41`</sub>
 
 <sub>rests on: `Generated`, `IsGround`, `MinComplete`, `isGround_generated_iff`</sub>
 
@@ -466,7 +466,7 @@ theorem generated_survives_iff {α : Type} {𝒜 : Set (Set α)}
   C \ Y ∈ Generated 𝒜 ↔ ∃ S ∈ 𝒜, S ⊆ C ∧ Disjoint S Y
 ```
 
-<sub>`Corpus.Withdrawal.generated_survives_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:45`</sub>
+<sub>`Corpus.Withdrawal.generated_survives_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:46`</sub>
 
 <sub>rests on: `Generated`, `Grounds`, `IsGround`, `isGround_generated_iff`, `isUpperSet_generated`, `minComplete_generated`, `survives_iff`</sub>
 
@@ -479,7 +479,7 @@ theorem isAntichain_grounds {α : Type} (U : Set (Set α)) :
   IsAntichain (fun x1 x2 => x1 ⊆ x2) {S | IsGround U S}
 ```
 
-<sub>`Corpus.Withdrawal.isAntichain_grounds` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:56`</sub>
+<sub>`Corpus.Withdrawal.isAntichain_grounds` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:57`</sub>
 
 <sub>rests on: `IsGround`</sub>
 
@@ -489,11 +489,68 @@ theorem minComplete_univ_iff_generated {α : Type} {U : Set (Set α)} (hU : IsUp
     U = Generated {S | IsGround U S}
 ```
 
-<sub>`Corpus.Withdrawal.minComplete_univ_iff_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:60`</sub>
+<sub>`Corpus.Withdrawal.minComplete_univ_iff_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:61`</sub>
 
 <sub>rests on: `Generated`, `IsGround`, `MinComplete`</sub>
 
-What the presentation gives is a way to read completeness off how a family is handed over. `tails n` is handed over this way, by the one set [n, ∞). So are the sets of pairs that carry a matching, in the subject *Lifts of a relation to selections, and matching*: they are generated by the graphs of the admitted matchings, and that subject takes its criterion for a necessary pair from here.
+What the presentation gives is a way to read completeness off how a family is handed over, and the needs do not have to be incomparable for that. A family generated by witnesses is complete on the whole stock exactly when every need contains a minimal need, and then it is complete on every stock. Pairwise incomparable needs are one case; finite needs are another, however many witnesses there are.
+
+```lean
+theorem isGround_generated_of_minimal {α : Type} {𝒜 : Set (Set α)} {S₀ : Set α}
+  (h₀ : S₀ ∈ 𝒜) (hmin : ∀ T ∈ 𝒜, T ⊆ S₀ → T = S₀) :
+  IsGround (Generated 𝒜) S₀
+```
+
+<sub>`Corpus.Withdrawal.isGround_generated_of_minimal` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:81`</sub>
+
+<sub>rests on: `Generated`, `IsGround`</sub>
+
+<sub>used by: `minComplete_generated_of_minimal`</sub>
+
+```lean
+theorem minComplete_generated_of_minimal {α : Type} {𝒜 : Set (Set α)}
+  (h : ∀ S ∈ 𝒜, ∃ S₀ ∈ 𝒜, S₀ ⊆ S ∧ ∀ T ∈ 𝒜, T ⊆ S₀ → T = S₀) (C : Set α) :
+  MinComplete (Generated 𝒜) C
+```
+
+<sub>`Corpus.Withdrawal.minComplete_generated_of_minimal` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:89`</sub>
+
+<sub>rests on: `Generated`, `IsGround`, `MinComplete`, `isGround_generated_of_minimal`</sub>
+
+<sub>used by: `minComplete_generated_of_finite`, `minComplete_generated_univ_iff`</sub>
+
+```lean
+theorem minComplete_generated_univ_iff {α : Type} (𝒜 : Set (Set α)) :
+  MinComplete (Generated 𝒜) Set.univ ↔
+    ∀ S ∈ 𝒜, ∃ S₀ ∈ 𝒜, S₀ ⊆ S ∧ ∀ T ∈ 𝒜, T ⊆ S₀ → T = S₀
+```
+
+<sub>`Corpus.Withdrawal.minComplete_generated_univ_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:98`</sub>
+
+<sub>rests on: `Generated`, `IsGround`, `MinComplete`, `minComplete_generated_of_minimal`</sub>
+
+```lean
+theorem minComplete_generated_of_finite {α : Type} {𝒜 : Set (Set α)}
+  (h : ∀ S ∈ 𝒜, S.Finite) (C : Set α) :
+  MinComplete (Generated 𝒜) C
+```
+
+<sub>`Corpus.Withdrawal.minComplete_generated_of_finite` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:109`</sub>
+
+<sub>rests on: `Generated`, `IsGround`, `MinComplete`, `exists_ground_of_finite`, `minComplete_generated_of_minimal`</sub>
+
+`tails n` is handed over this way, by the one set [n, ∞).
+
+```lean
+theorem tails_eq_generated (n : ℕ) :
+  tails n = Generated {Set.Ici n}
+```
+
+<sub>`Corpus.Withdrawal.tails_eq_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:118`</sub>
+
+<sub>rests on: `Generated`, `tails`</sub>
+
+So are the sets of pairs that carry a matching, in the subject *Lifts of a relation to selections, and matching*: they are generated by the graphs of the admitted matchings. That subject takes the completeness it needs from here, and its criterion for a necessary pair from the criterion above.
 
 > **Argued, not formalized** (`finite-forbidden-locus-compact`)
 >
@@ -503,6 +560,8 @@ What the presentation gives is a way to read completeness off how a family is ha
 > Rests on: `minComplete_of_compact`
 >
 > Inherited from: a27vemxb
+
+<sub>Review · cascade-critic, CE-30 (independent) · 2026-12-16 · no false statement about the corpus; 1 unstated claim, 2 wordings · examined an earlier version: the passage, or the meaning of a statement in it, has changed since · Reading of the passage CE-30 added ('A third source needs nothing finite…') and of the open item recognizing-completeness against Generated.lean, Core.lean and tails in Infinite.lean, at commit 069934b. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Found: 'no witness's needs contain another's' should be 'properly contain'; 'tails n is handed over this way' had no statement (tails n = Generated {Set.Ici n} is true); matching takes completeness from here and its criterion from §criterion. In the open item, 'only when the family already comes with its grounds' is an overclaim: with no antichain hypothesis, a family generated by witnesses is complete on the whole stock exactly when every need contains a minimal need, which covers pairwise incomparable needs and finite needs at once. That does not answer the open item, which asks for a condition on situations and premises.</sub>
 
 <a id="particular-answer"></a>
 
@@ -1563,7 +1622,7 @@ def tails (n : ℕ) : Set (Set ℕ) := {S | Set.Ici n ⊆ S}
 
 <sub>`Corpus.Withdrawal.tails` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `CascadeMemory/Corpus/Withdrawal/Infinite.lean:42`</sub>
 
-<sub>used by: `infinite_of_mem_tails`, `isGround_tails`, `isUpperSet_tails`, `not_compact_tails`, `parts_complete_union_not`, `responses_complete_resolution_not`</sub>
+<sub>used by: `infinite_of_mem_tails`, `isGround_tails`, `isUpperSet_tails`, `not_compact_tails`, `parts_complete_union_not`, `responses_complete_resolution_not`, `tails_eq_generated`</sub>
 
 ```lean
 theorem isGround_tails (n : ℕ) :
@@ -1675,7 +1734,7 @@ theorem not_compact_tails (n : ℕ) : ¬Compact (tails n)
 > **Open question** (`recognizing-completeness`)
 >
 > Which condition on the situations and premises, short of finite witnesses, ensures that every excluding subset of an infinite catalogue contains a support?
-> Finite witnesses are a condition on the family, whatever the catalogue; they suffice (`minComplete_of_compact`) and are not necessary (`not_compact_tails`, which is about a family of sets and bears on exclusions through `realize_warranting`). A family handed over as the upward closure of pairwise incomparable sets is complete on every stock (`minComplete_generated`), but that is completeness restated (`minComplete_univ_iff_generated`), so it recognizes completeness only when the family already comes with its grounds, as the matching subject's does. When an exclusion by premises has finite witnesses is argued, not proved, in `finite-witnesses-are-compactness`; which record systems have a compact forbidden locus is itself open. No intrinsic condition on situations and premises is recorded.
+> Finite witnesses are a condition on the family, whatever the catalogue; they suffice (`minComplete_of_compact`) and are not necessary (`not_compact_tails`, which is about a family of sets and bears on exclusions through `realize_warranting`). A family handed over as the upward closure of pairwise incomparable sets is complete on every stock (`minComplete_generated`), but that is completeness restated (`minComplete_univ_iff_generated`). A family handed over by witnesses is complete exactly when every need contains a minimal need (`minComplete_generated_univ_iff`); that reads completeness off a presentation, as for the matching subject's family, and is still a condition on the family of sufficient sets. When an exclusion by premises has finite witnesses is argued, not proved, in `finite-witnesses-are-compactness`; which record systems have a compact forbidden locus is itself open. No intrinsic condition on situations and premises is recorded.
 >
 > Inherited from: cpa2hbm8, ckd32fjw, s8eg9qwr
 

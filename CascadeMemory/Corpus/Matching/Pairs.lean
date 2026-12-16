@@ -195,7 +195,8 @@ theorem necessary_iff_deletion (a : U) (b : V) :
 /-! ## A further law on whole matchings -/
 
 /-- **A further law breaks the remainder test.**  Two sources, two targets, every pair allowed, and the
-one admitted matching is the identity (on two points: the even permutations).  The pair `true ↦ false`
+one admitted matching is the identity (read on two points as the even permutations; no statement here
+mentions sign).  The pair `true ↦ false`
 passes the remainder test and is not possible; the pair `true ↦ true` is necessary under the law and is not
 necessary among all allowed matchings. -/
 theorem remainder_test_fails_under_a_law :
@@ -221,11 +222,18 @@ theorem remainder_test_fails_under_a_law :
     have := (hall e he).symm.trans hab
     exact absurd (congrArg Subtype.val this) (by decide)
 
-/-- **An allowed pair need not be possible, and a possible pair need not be necessary.**  Two sources and
+/-- **A possible pair need not be necessary.**  Two sources, two targets, every pair allowed: the identity
+uses `true ↦ true` and the exchange does not. -/
+theorem possible_not_necessary :
+    let R : Bool → Bool → Prop := fun _ _ => True
+    Possible (Allowed R Set.univ Set.univ) ⟨true, trivial⟩ ⟨true, trivial⟩ ∧
+      ¬ Necessary (Allowed R Set.univ Set.univ) ⟨true, trivial⟩ ⟨true, trivial⟩ :=
+  ⟨⟨Equiv.refl _, fun _ => trivial, rfl⟩, remainder_test_fails_under_a_law.2.2.2.2⟩
+
+/-- **An allowed pair need not be possible.**  Two sources and
 two targets, every pair allowed except `true ↦ true`.  The pair `false ↦ false` is allowed, and a whole
 matching that used it would have to send `true` to `true`; so it is not possible, and the pair
-`false ↦ true` is necessary.  (With every pair allowed, `true ↦ true` is possible and not necessary:
-`remainder_test_fails_under_a_law`.) -/
+`false ↦ true` is necessary. -/
 theorem allowed_not_possible :
     let R : Bool → Bool → Prop := fun a b => ¬ (a = true ∧ b = true)
     R false false ∧ ¬ Possible (Allowed R Set.univ Set.univ) ⟨false, trivial⟩ ⟨false, trivial⟩ ∧

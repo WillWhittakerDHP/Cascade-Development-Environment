@@ -9,17 +9,17 @@
     "hall-assignment",
     "composition"
    ],
-   "note": "Stated here: the four lifts, the implications between them with their failed converses, the scope of Hall's criterion, and composition of matchings. Stays with the card: variance, duality and distribution of the lifts, their image forms, composition of some-pair and coverage through a middle region (the meeting theorem and its witnesses), region routes, and the edge reading."
+   "note": "Stated here: the four lifts, the implications between them with the failed converses that have adopted witnesses, the scope of Hall's criterion, and composition of matchings. Stays with the card: variance, duality and distribution of the lifts, their image forms, composition of some-pair, every-pair and coverage through a middle region (the meeting theorem and its witnesses), that a converse route is not symmetry, region routes, and the edge reading. The card now also carries the retired obligation smqpg49a."
   },
   "dc49m9zp": {
-   "disposition": "incorporated",
+   "disposition": "partly",
    "sections": [
     "hall-equal-size",
     "pairs-family",
     "pairs-tests",
     "laws"
    ],
-   "note": "Argued on the card, Lean here: existence (matching_iff_hall_card), a possible pair (possible_iff_remainder, possible_iff_hall_remainder), a necessary pair (necessary_iff_deletion), the empty family, and the scope under further laws. The card's linked written proof (packet 09) is in a chat library the research server cannot read and was not consulted."
+   "note": "Argued on the card, Lean here: existence (matching_iff_hall_card), a possible pair (possible_iff_remainder, possible_iff_hall_remainder), a necessary pair (necessary_iff_deletion), the empty family, and the scope under further laws. Stays with the card: its closing matter, the documentation wording and a native interface for the selected bijection, which it leaves open (the objection is sh79jsfg). The card's linked written proof (packet 09) is in a chat library the research server cannot read and was not consulted."
   },
   "rdkntp38": {
    "disposition": "incorporated",
@@ -28,7 +28,7 @@
     "hall-assignment",
     "hall-equal-size"
    ],
-   "note": "All four statements of the A001 research proof are proved again with their statements checked against the inherited file (see Recovery). The file itself is kept under Inherited/A001."
+   "note": "All four statements of the A001 research proof are proved again in Corpus/Matching/Recovers.lean, where Lean checks that each has the inherited statement up to unfolding the two definitions of the injective reading and of the restricted relation. The file itself is kept under Inherited/A001."
   },
   "sh79jsfg": {
    "disposition": "partly",
@@ -46,7 +46,7 @@
     "pairs-family",
     "pairs-tests"
    ],
-   "note": "Stated here: the restricted relation and the size premise for Hall, the three grades of a pair, the two tests, and the convention for the empty family. Stays with the card: the obligation on the adopted text, and the Lab's two-member encoding (wn7twxf2)."
+   "note": "Stated here: the restricted relation and the size premise for Hall, the three grades of a pair, the two tests, and the convention for the empty family. The card is retired and carried in t28hjgfy; what remains open on the adopted text is the objection sh79jsfg, and the Lab's two-member encoding is wn7twxf2."
   },
   "wj7yn3df": {
    "disposition": "incorporated",
@@ -161,12 +161,12 @@
   "km9xe2rn": {
    "disposition": "outside",
    "sections": [],
-   "note": "Read: constituency and meaning membership. Reached as a neighbour; not about lifts of a relation to selections."
+   "note": "Read: constituency and meaning membership. It touches the lifts through the edge reading (which lift an edge between wholes means is supplied), and that reading stays with t28hjgfy; nothing in it is about matching."
   },
   "qr6a3mg6": {
    "disposition": "outside",
    "sections": [],
-   "note": "Read: occurrence, witness and fitting as relational composites. Reached as a neighbour; not about matching."
+   "note": "Read: occurrence, witness and fitting as relational composites. It refines the calculus of the lifts, which this subject leaves with t28hjgfy; nothing in it is about matching."
   }
  },
  "declarations": {}

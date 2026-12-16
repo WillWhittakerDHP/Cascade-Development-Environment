@@ -3,7 +3,7 @@
 
 **Mathematics** · [Investigation](investigation.md) · [Evidence and recovery](evidence.md) · [Lists](lists.md) · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 60 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 65 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
 
 Some sources and some targets have been selected, and a relation says which source may be paired with which target. Every selected source can be given an allowed target of its own, no target used twice. Have the two selections been matched?
 
@@ -50,7 +50,7 @@ def Matching (U : Set A) (V : Set B) : Prop :=
 
 <sub>`Organization.Lift.Matching` · adopted · Cascade 1.0.1 · `Organization.Lift`</sub>
 
-The adopted `Matching` asks for a bijection of U onto V inside R. Two stronger conditions are named beside it: each member of U has exactly one partner in V, and the same in both directions.
+The adopted `Matching` asks for a bijection of U onto V inside R. Two further conditions are named beside it: each member of U has exactly one partner in V, which strengthens coverage; and the same in both directions, which strengthens matching.
 
 ```lean
 def Func (U : Set A) (V : Set B) : Prop := ∀ a ∈ U, ∃ b ∈ V, R a b ∧ ∀ b' ∈ V, R a b' → b' = b
@@ -68,7 +68,7 @@ def RelBij (U : Set A) (V : Set B) : Prop := Func R U V ∧ Func (conv R) V U
 
 ### What follows from what
 
-No lift follows from another without a premise about emptiness or number. On an empty U every pair is related and every member is covered while no pair exists.
+The implications among some-pair, every-pair and coverage need a premise about emptiness. On an empty U every pair is related and every member is covered while no pair exists.
 
 ```lean
 theorem all_empty_left {A B : Type} {R : A → B → Prop} (V : Set B) :
@@ -133,7 +133,7 @@ theorem relBij_matching {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set
 
 <sub>`Organization.Lift.relBij_matching` · adopted · Cascade 1.0.1 · `Organization.Lift`</sub>
 
-A matching covers in both directions, and an assignment covers its sources.
+A matching covers in both directions, and an assignment covers its sources, with no further premise.
 
 ```lean
 theorem cov_of_assignment {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}
@@ -149,7 +149,7 @@ theorem covR_of_matching {A B : Type} {R : A → B → Prop} {U : Set A} {V : Se
 
 <sub>`Corpus.Matching.covR_of_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `CascadeMemory/Corpus/Matching/Selected.lean:37`</sub>
 
-None of these has a converse. In the adopted example three sources and three targets cover each other in both directions and cannot be matched, because two of the sources are allowed only the same target. The same relation covers without giving each source exactly one partner, and two points with every pair allowed are matched by a relation that is not a bijection.
+Converses fail. In the adopted example three sources and three targets cover each other in both directions and cannot be matched, because two of the sources are allowed only the same target. The same relation covers without giving each source exactly one partner, and two points with every pair allowed are matched by a relation that is not a bijection. The same three sources are covered and have no assignment (§hall-assignment).
 
 ```lean
 theorem Bicover.bicover_no_matching :
@@ -179,10 +179,10 @@ theorem Bicover.matching_not_relBij :
 
 > **Note** (`lifts-kept-with-the-card`)
 >
-> The rest of the calculus of the four lifts is adopted and is not restated here: variance, duality under converse and negation, distribution over unions and intersections, the image forms of some-pair and coverage, composition of some-pair and coverage through a middle selection (the meeting theorem), and routes between regions.
+> The rest of the calculus of the four lifts is adopted and is not restated here: variance, duality under converse and negation, distribution over unions and intersections, the image forms of some-pair and coverage, composition of some-pair, every-pair and coverage through a middle selection (the meeting theorem and its witnesses), that a converse route is not symmetry, routes between regions, and the reading of an edge between wholes, which does not say which lift is meant.
 > The card `t28hjgfy` remains the account of those, with `pb5tb7x7`, `srt7j5nf`, `bhzkk762` and `ap98epcf` for passage through a middle whole and region routes. They form a subject of their own: what a lift of a composite says about the middle. This subject takes from them only what matching needs.
 >
-> Inherited from: t28hjgfy
+> Inherited from: t28hjgfy, pb5tb7x7, srt7j5nf, bhzkk762, ap98epcf
 
 <a id="two-readings"></a>
 
@@ -224,7 +224,7 @@ theorem assignment_not_matching :
 > **Interpretive premise** (`say-which-reading`)
 >
 > A text that says "matching" has to say which of the two it means before Hall's condition is used for it. The corpus keeps the name `Matching` for the adopted bijective lift and calls the injective reading an assignment.
-> The adopted prose of Book II §4.1 describes the matching lift as an injective assignment and cites Hall for it, beside the bijective `Organization.Lift.Matching`. Whether the prose or the definition should change is for the release process; the objection `sh79jsfg` and the obligation `smqpg49a` stay open on that point. Nothing below depends on how it is settled, because both readings are stated.
+> The adopted prose of Book II §4.1 describes the matching lift as an injective assignment and cites Hall for it, beside the bijective `Organization.Lift.Matching`. Whether the prose or the definition should change is for the release process; the objection `sh79jsfg` stays open on that point. The obligation `smqpg49a`, which first asked which matching Hall's condition characterizes, is retired and carried in `t28hjgfy`. Nothing below depends on how it is settled, because both readings are stated.
 >
 > Inherited from: sh79jsfg, smqpg49a
 
@@ -236,7 +236,7 @@ theorem assignment_not_matching :
 
 ### What Hall's condition decides
 
-For a finite set s of sources, `nbhd R s` is the set of targets allowed to at least one of them. Hall's condition says that every finite set of sources has at least as many allowed targets as it has members. The adopted theorem, taken from Mathlib, is about a whole finite carrier and an injection: Hall's condition holds exactly when every source can be given an allowed target of its own.
+For a finite set s of sources, `nbhd R s` is the set of targets allowed to at least one of them. Hall's condition says that every finite set of sources has at least as many allowed targets as it has members. The adopted theorem, taken from Mathlib, is about two whole finite carriers and an injection: Hall's condition holds exactly when every source can be given an allowed target of its own.
 
 ```lean
 def nbhd (s : Finset A) : Finset B := s.biUnion (fun a => Finset.univ.filter (R a))
@@ -273,7 +273,7 @@ theorem assignment_iff_hall {A B : Type} (R : A → B → Prop) (U : Set A) (V :
 
 <sub>`Corpus.Matching.assignment_iff_hall` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:59`</sub>
 
-So Hall's condition is the exact criterion for the first reading. It says nothing about targets left over. In the adopted example it fails on the two sources that share their only target.
+So Hall's condition is the exact criterion for the first reading. It says nothing about targets left over. In the adopted example it fails; the proof takes the two sources that share their only target.
 
 ```lean
 theorem Bicover.hall_fails :
@@ -304,7 +304,7 @@ theorem matching_iff_assignment_card {A B : Type} (R : A → B → Prop) (U : Se
 
 <sub>`Corpus.Matching.matching_iff_assignment_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:65`</sub>
 
-Together: the selections can be matched exactly when Hall's condition holds and they have the same size.
+Together, on finite selections: the selections can be matched exactly when Hall's condition holds and they have the same size.
 
 ```lean
 theorem matching_iff_hall_card {A B : Type} (R : A → B → Prop) (U : Set A) (V : Set B)
@@ -316,7 +316,7 @@ theorem matching_iff_hall_card {A B : Type} (R : A → B → Prop) (U : Set A) (
 
 <sub>`Corpus.Matching.matching_iff_hall_card` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:74`</sub>
 
-The two conditions do different work. Hall's condition is about the relation: it fails when some set of sources is short of targets, and that set is the obstruction. Equal size is about the selections alone and does not mention the relation. Neither implies the other: one source with two allowed targets has Hall's condition and unequal sizes, and two sources allowed only the same one of two targets have equal sizes and no assignment.
+The two conditions do different work. Hall's condition is about the relation: it fails when some set of sources is short of targets, and that set is the obstruction. Equal size is about the selections alone and does not mention the relation. Neither implies the other. One source with two allowed targets has an assignment, hence Hall's condition, and unequal sizes (`assignment_not_matching`, in §two-readings). Two sources allowed only the same one of two targets have equal sizes and no assignment (the first factor in `composite_assignment_neither_factor`, in §composition).
 
 > **Limit** (`equal-size-is-a-finite-criterion`)
 >
@@ -332,10 +332,6 @@ theorem assignment_equal_size_not_matching :
 ```
 
 <sub>`Corpus.Matching.assignment_equal_size_not_matching` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Selected.lean:92`</sub>
-
-> **Note** (`hall-stated-for-finite-selections`)
->
-> Hall's condition is stated here for finite selections only. For infinite selections the condition on finite sets of sources is not sufficient for an assignment without a further hypothesis; the corpus has no statement about that case.
 
 <a id="pairs"></a>
 
@@ -360,7 +356,7 @@ theorem matching_iff_allowed_nonempty {A B : Type} {R : A → B → Prop} {U : S
 
 <sub>`Corpus.Matching.matching_iff_allowed_nonempty` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Pairs.lean:27`</sub>
 
-An investigation may admit fewer than all of them. A further law on whole matchings (a parity, a count, a condition tying several pairs together) leaves a family Γ inside `Allowed R U V`. What can be said about a single pair is said relative to the admitted family. A pair is *possible* when some admitted matching uses it, and *necessary* when there is an admitted matching and every one uses it.
+An investigation may admit fewer than all of them. A further law on whole matchings (a parity, a count, a condition tying several pairs together) admits only some. The definitions take any family Γ of whole matchings of U onto V; in this section and the next two, Γ is a family of allowed matchings, Γ ⊆ `Allowed R U V`. What can be said about a single pair is said relative to the admitted family. A pair is *possible* when some admitted matching uses it, and *necessary* when there is an admitted matching and every one uses it.
 
 ```lean
 def Possible (Γ : Set (U ≃ V)) (a : U) (b : V) : Prop := ∃ e ∈ Γ, e a = b
@@ -374,7 +370,7 @@ def Necessary (Γ : Set (U ≃ V)) (a : U) (b : V) : Prop := Γ.Nonempty ∧ ∀
 
 <sub>`Corpus.Matching.Necessary` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Pairs.lean:34`</sub>
 
-A necessary pair is possible, a possible pair is allowed, and a source has at most one necessary target.
+A necessary pair is possible, a possible pair of a family of allowed matchings is allowed, and a source has at most one necessary target.
 
 ```lean
 theorem Necessary.possible {A B : Type} {U : Set A} {V : Set B} {Γ : Set (↑U ≃ ↑V)} {a : ↑U}
@@ -398,7 +394,7 @@ theorem Necessary.unique {A B : Type} {U : Set A} {V : Set B} {Γ : Set (↑U �
 
 <sub>`Corpus.Matching.Necessary.unique` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Pairs.lean:53`</sub>
 
-Allowed, possible and necessary are three different grades. With two sources and two targets and every pair allowed except one, the pair opposite the forbidden one is allowed and not possible, and the other diagonal is necessary. A possible pair need not be necessary either: with every pair allowed, the identity uses the pair true ↦ true and the exchange of the two targets does not (the last part of `remainder_test_fails_under_a_law`).
+Allowed, possible and necessary are three different grades. With two sources and two targets and every pair allowed except one, the pair opposite the forbidden one is allowed and not possible, and the pair false ↦ true is necessary. A possible pair need not be necessary either: with every pair allowed, the identity uses the pair true ↦ true and the exchange of the two targets does not.
 
 ```lean
 theorem allowed_not_possible :
@@ -410,7 +406,18 @@ theorem allowed_not_possible :
         ⟨true, trivial⟩
 ```
 
-<sub>`Corpus.Matching.allowed_not_possible` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Pairs.lean:224`</sub>
+<sub>`Corpus.Matching.allowed_not_possible` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Pairs.lean:233`</sub>
+
+```lean
+theorem possible_not_necessary :
+  have R := fun x x_1 => True;
+  Possible (Allowed R Set.univ Set.univ) ⟨true, trivial⟩
+      ⟨true, trivial⟩ ∧
+    ¬Necessary (Allowed R Set.univ Set.univ) ⟨true, trivial⟩
+        ⟨true, trivial⟩
+```
+
+<sub>`Corpus.Matching.possible_not_necessary` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Pairs.lean:225`</sub>
 
 > **Interpretive premise** (`the-empty-family`)
 >
@@ -430,9 +437,9 @@ theorem empty_family {A B : Type} {U : Set A} {V : Set B} (a : ↑U) (b : ↑V) 
 
 ### Testing a pair among all allowed matchings
 
-When every allowed matching is admitted, both grades have a test that looks only at whether some smaller pair of selections can be matched.
+When every allowed matching is admitted, each grade has a test that asks only whether a matching exists: of smaller selections for possible, under a smaller relation for necessary.
 
-A pair is possible exactly when it is allowed and the selections with its two endpoints removed can still be matched. One direction restricts a matching that uses the pair. The other adjoins the pair to a matching of the remainder.
+Among all allowed matchings, a pair is possible exactly when it is allowed and the selections with its two endpoints removed can still be matched. One direction restricts a matching that uses the pair. The other adjoins the pair to a matching of the remainder.
 
 ```lean
 theorem matching_remainder_of_mem {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}
@@ -459,7 +466,7 @@ theorem possible_iff_remainder {A B : Type} {R : A → B → Prop} {U : Set A} {
 
 <sub>`Corpus.Matching.possible_iff_remainder` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Pairs.lean:146`</sub>
 
-On finite selections the remainder is decided by Hall's condition and equal size, so a pair that is allowed and not possible has an obstruction that can be shown: a set of the remaining sources short of targets, or a difference in size.
+On finite selections the remainder is decided by Hall's condition and equal size, so among all allowed matchings a pair that is allowed and not possible has an obstruction that can be shown: a set of the remaining sources short of targets, or a difference in size.
 
 ```lean
 theorem possible_iff_hall_remainder {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}
@@ -474,7 +481,7 @@ theorem possible_iff_hall_remainder {A B : Type} {R : A → B → Prop} {U : Set
 
 <sub>`Corpus.Matching.possible_iff_hall_remainder` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Pairs.lean:153`</sub>
 
-A pair is necessary exactly when the selections can be matched and cannot be matched once that one pair is no longer allowed. Forbidding the pair removes exactly the matchings that use it.
+Among all allowed matchings, a pair is necessary exactly when the selections can be matched and cannot be matched once that one pair is no longer allowed. Forbidding the pair removes exactly the matchings that use it.
 
 ```lean
 def without (R : A → B → Prop) (a : A) (b : B) : A → B → Prop := fun x y => R x y ∧ ¬ (x = a ∧ y = b)
@@ -536,11 +543,11 @@ theorem Possible.remainder {A B : Type} {R : A → B → Prop} {U : Set A} {V : 
 
 <sub>`Corpus.Matching.Possible.remainder` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Pairs.lean:161`</sub>
 
-It no longer confirms. Two sources, two targets, every pair allowed, and the law admits only the identity (on two points, the even permutations). The pair that the identity does not use is allowed, its remainder can be matched, and it is not possible. In the other direction the law makes a pair necessary that was not necessary before.
+It no longer confirms. Two sources, two targets, every pair allowed, and the law admits only the identity (read on two points as the even permutations). The pair that the identity does not use is allowed, its remainder can be matched, and it is not possible. In the other direction the law makes a pair necessary that was not necessary before.
 
 > **Limit** (`remainder-test-under-a-law`)
 >
-> For a family restricted by a further law, passing the remainder test does not make a pair possible, and a pair can be necessary under the law without being necessary among all allowed matchings. The obstruction in the example is the parity of the completing matching. It is not a set of sources short of targets, so Hall's condition cannot show it.
+> For a family restricted by a further law, passing the remainder test does not make a pair possible, and a pair can be necessary under the law without being necessary among all allowed matchings. The obstruction in the example is the law: the one matching that would complete the pair is not admitted. Read as parity, it is the sign of the completing matching; no statement here mentions sign. It is not a set of sources short of targets: the pair passes the remainder test, which on finite selections is Hall's condition with equal size, so no deficient set shows it.
 >
 > Shown by: `remainder_test_fails_under_a_law`
 >
@@ -560,13 +567,43 @@ theorem remainder_test_fails_under_a_law :
 
 <sub>`Corpus.Matching.remainder_test_fails_under_a_law` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Pairs.lean:197`</sub>
 
-What does hold for every admitted family is the statement of the two grades in terms of which sets of pairs carry an admitted matching, in the next section. It keeps the law inside the family and so gives no test that looks only at the relation.
+The deletion test, run on the relation alone, changes the other way. While something is admitted it still confirms: a pair that passes it is necessary among all allowed matchings and so necessary under the law. It no longer refutes: in the example the pair the identity uses is necessary under the law, and the selections can still be matched without it.
+
+What does hold for every admitted family is the statement of the two grades in terms of which sets of pairs carry an admitted matching, in the next section. It keeps the law inside the family and so gives no test that looks only at the relation. In that form the deletion test is exact again under every law: a pair is necessary exactly when the allowed pairs carry an admitted matching and no longer carry one once that pair is withdrawn.
 
 <a id="grounds"></a>
 
 ## Admitted matchings as grounds
 
-This section is where the subject meets *Support, exclusion and withdrawal*. That subject asks which withdrawals a conclusion survives, for any upward-closed family of sufficient sets, in terms of the family's minimal members, its grounds. Here the stock is the set of pairs, and a set of pairs is sufficient when some admitted matching uses only pairs from it.
+This section is where the subject meets *Support, exclusion and withdrawal*. That subject asks which withdrawals a conclusion survives, for any upward-closed family of sufficient sets, in terms of the family's minimal members, its grounds. Here the stock is a set of pairs, and a set of pairs is sufficient when some admitted matching uses only pairs from it.
+
+The words are that subject's. A ground is a minimal sufficient set. A stock is complete when every sufficient set inside it contains a ground. A family is compact when every sufficient set has a finite sufficient subset.
+
+```lean
+def IsGround (U : Set (Set α)) (S : Set α) : Prop := S ∈ U ∧ ∀ T, T ⊂ S → T ∉ U
+```
+
+<sub>`Corpus.Withdrawal.IsGround` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Core.lean:18` · used here; its home is [*Support, exclusion and withdrawal* §objects-family](../../withdrawal/views/mathematics.md#objects-family) Sufficient sets and their grounds</sub>
+
+```lean
+def Grounds (U : Set (Set α)) (C : Set α) : Set (Set α) := {S | S ⊆ C ∧ IsGround U S}
+```
+
+<sub>`Corpus.Withdrawal.Grounds` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Core.lean:21` · used here; its home is [*Support, exclusion and withdrawal* §objects-family](../../withdrawal/views/mathematics.md#objects-family) Sufficient sets and their grounds</sub>
+
+```lean
+def MinComplete (U : Set (Set α)) (C : Set α) : Prop := ∀ T ⊆ C, T ∈ U → ∃ S ⊆ T, IsGround U S
+```
+
+<sub>`Corpus.Withdrawal.MinComplete` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Core.lean:24` · used here; its home is [*Support, exclusion and withdrawal* §objects-family](../../withdrawal/views/mathematics.md#objects-family) Sufficient sets and their grounds</sub>
+
+```lean
+def Compact (U : Set (Set α)) : Prop := ∀ T ∈ U, ∃ T₀ ⊆ T, T₀.Finite ∧ T₀ ∈ U
+```
+
+<sub>`Corpus.Withdrawal.Compact` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Core.lean:27` · used here; its home is [*Support, exclusion and withdrawal* §objects-family](../../withdrawal/views/mathematics.md#objects-family) Sufficient sets and their grounds</sub>
+
+In this section the admitted family Γ may be any family of whole matchings of U onto V. The relation can sit in either of two places: in the family, when Γ contains only allowed matchings and the stock is all pairs; or in the stock, when Γ is whatever a law admits and the stock is the set of allowed pairs.
 
 The graph of a whole matching is its set of pairs. Different matchings have different graphs, and no graph contains another, because each source has one target.
 
@@ -574,28 +611,28 @@ The graph of a whole matching is its set of pairs. Different matchings have diff
 def graph (e : U ≃ V) : Set (A × B) := {p | ∃ a : U, p = (a.1, (e a).1)}
 ```
 
-<sub>`Corpus.Matching.graph` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:21`</sub>
+<sub>`Corpus.Matching.graph` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:26`</sub>
 
 ```lean
 theorem mem_graph {A B : Type} {U : Set A} {V : Set B} (e : ↑U ≃ ↑V) (a : ↑U) (b : ↑V) :
   (↑a, ↑b) ∈ graph e ↔ e a = b
 ```
 
-<sub>`Corpus.Matching.mem_graph` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:24`</sub>
+<sub>`Corpus.Matching.mem_graph` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:29`</sub>
 
 ```lean
 theorem eq_of_graph_subset {A B : Type} {U : Set A} {V : Set B} {e e' : ↑U ≃ ↑V}
   (h : graph e ⊆ graph e') : e = e'
 ```
 
-<sub>`Corpus.Matching.eq_of_graph_subset` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:34`</sub>
+<sub>`Corpus.Matching.eq_of_graph_subset` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:39`</sub>
 
 ```lean
 theorem isAntichain_graphs {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V)) :
   IsAntichain (fun x1 x2 => x1 ⊆ x2) (graph '' Γ)
 ```
 
-<sub>`Corpus.Matching.isAntichain_graphs` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:41`</sub>
+<sub>`Corpus.Matching.isAntichain_graphs` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:46`</sub>
 
 A set of pairs *carries* the admitted family when it contains the graph of an admitted matching. The family of carrying sets is the upward closure of the graphs.
 
@@ -603,14 +640,14 @@ A set of pairs *carries* the admitted family when it contains the graph of an ad
 def Carrying (Γ : Set (U ≃ V)) : Set (Set (A × B)) := Generated (graph '' Γ)
 ```
 
-<sub>`Corpus.Matching.Carrying` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:45`</sub>
+<sub>`Corpus.Matching.Carrying` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:50`</sub>
 
 ```lean
 theorem mem_carrying_iff {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V))
   (T : Set (A × B)) : T ∈ Carrying Γ ↔ ∃ e ∈ Γ, graph e ⊆ T
 ```
 
-<sub>`Corpus.Matching.mem_carrying_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:48`</sub>
+<sub>`Corpus.Matching.mem_carrying_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:53`</sub>
 
 For the family of all matchings, the allowed pairs carry it exactly when the selections can be matched, and a graph lies inside the allowed pairs exactly when its matching is allowed.
 
@@ -618,7 +655,7 @@ For the family of all matchings, the allowed pairs carry it exactly when the sel
 def edges (R : A → B → Prop) : Set (A × B) := {p | R p.1 p.2}
 ```
 
-<sub>`Corpus.Matching.edges` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `CascadeMemory/Corpus/Matching/Edges.lean:52`</sub>
+<sub>`Corpus.Matching.edges` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `CascadeMemory/Corpus/Matching/Edges.lean:57`</sub>
 
 ```lean
 theorem graph_subset_edges {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}
@@ -626,7 +663,7 @@ theorem graph_subset_edges {A B : Type} {R : A → B → Prop} {U : Set A} {V : 
   graph e ⊆ edges R ↔ e ∈ Allowed R U V
 ```
 
-<sub>`Corpus.Matching.graph_subset_edges` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:55`</sub>
+<sub>`Corpus.Matching.graph_subset_edges` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:60`</sub>
 
 ```lean
 theorem matching_iff_edges_carrying {A B : Type} {R : A → B → Prop} {U : Set A}
@@ -634,15 +671,15 @@ theorem matching_iff_edges_carrying {A B : Type} {R : A → B → Prop} {U : Set
   Matching R U V ↔ edges R ∈ Carrying Set.univ
 ```
 
-<sub>`Corpus.Matching.matching_iff_edges_carrying` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:58`</sub>
+<sub>`Corpus.Matching.matching_iff_edges_carrying` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:63`</sub>
 
-The upward closure of a family of sets none of which contains another is a construction of the withdrawal subject, and what is known about it is stated there once: its grounds are the generating sets, every member contains one, and it survives a withdrawal exactly when some generating set avoids it.
+The upward closure of a family of sets none of which properly contains another is a construction of the withdrawal subject, and what is known about it is stated there once: its grounds are the generating sets, every member contains one, and what is left of a stock after a withdrawal is still a member exactly when some generating set inside the stock avoids what was withdrawn.
 
 ```lean
 def Generated (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
 ```
 
-<sub>`Corpus.Withdrawal.Generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:17` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/mathematics.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.Generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:18` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/mathematics.md#criterion-sources) Where completeness comes from</sub>
 
 ```lean
 theorem isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}
@@ -650,7 +687,7 @@ theorem isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}
   IsGround (Generated 𝒜) S ↔ S ∈ 𝒜
 ```
 
-<sub>`Corpus.Withdrawal.isGround_generated_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:23` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/mathematics.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.isGround_generated_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:24` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/mathematics.md#criterion-sources) Where completeness comes from</sub>
 
 ```lean
 theorem minComplete_generated {α : Type} {𝒜 : Set (Set α)}
@@ -658,7 +695,7 @@ theorem minComplete_generated {α : Type} {𝒜 : Set (Set α)}
   MinComplete (Generated 𝒜) C
 ```
 
-<sub>`Corpus.Withdrawal.minComplete_generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:40` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/mathematics.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.minComplete_generated` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:41` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/mathematics.md#criterion-sources) Where completeness comes from</sub>
 
 ```lean
 theorem generated_survives_iff {α : Type} {𝒜 : Set (Set α)}
@@ -666,7 +703,7 @@ theorem generated_survives_iff {α : Type} {𝒜 : Set (Set α)}
   C \ Y ∈ Generated 𝒜 ↔ ∃ S ∈ 𝒜, S ⊆ C ∧ Disjoint S Y
 ```
 
-<sub>`Corpus.Withdrawal.generated_survives_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:45` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/mathematics.md#criterion-sources) Where completeness comes from</sub>
+<sub>`Corpus.Withdrawal.generated_survives_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Generated.lean:46` · used here; its home is [*Support, exclusion and withdrawal* §criterion-sources](../../withdrawal/views/mathematics.md#criterion-sources) Where completeness comes from</sub>
 
 So the grounds of the carrying family are the graphs of the admitted matchings, and every stock of pairs is complete for it. No finiteness is used, and the family may be restricted by any law.
 
@@ -676,14 +713,14 @@ theorem isGround_carrying_iff {A B : Type} {U : Set A} {V : Set B} (Γ : Set (�
   IsGround (Carrying Γ) S ↔ ∃ e ∈ Γ, graph e = S
 ```
 
-<sub>`Corpus.Matching.isGround_carrying_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:65`</sub>
+<sub>`Corpus.Matching.isGround_carrying_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:70`</sub>
 
 ```lean
 theorem minComplete_carrying {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V))
   (C : Set (A × B)) : MinComplete (Carrying Γ) C
 ```
 
-<sub>`Corpus.Matching.minComplete_carrying` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:70`</sub>
+<sub>`Corpus.Matching.minComplete_carrying` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:75`</sub>
 
 A set C of pairs still carries an admitted matching after the pairs Y are withdrawn exactly when some admitted matching lies inside C and uses no pair of Y.
 
@@ -694,9 +731,9 @@ theorem carrying_survives_iff {A B : Type} {U : Set A} {V : Set B} (Γ : Set (�
     ∃ e ∈ Γ, graph e ⊆ C ∧ Disjoint (graph e) Y
 ```
 
-<sub>`Corpus.Matching.carrying_survives_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:74`</sub>
+<sub>`Corpus.Matching.carrying_survives_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:79`</sub>
 
-The two grades of a pair are the two ends of the withdrawal subject's criterion for one premise, which says that withdrawing a single premise loses the conclusion exactly when the premise lies in every ground.
+The withdrawal subject's criterion for one premise says: for an upward-closed family and a stock complete for it, the stock without one premise fails to suffice exactly when the premise lies in every ground inside the stock. When nothing in the stock suffices, both sides hold of every premise; the existence clause in the definition of necessary removes that case.
 
 ```lean
 theorem single_dies_iff {α : Type} {U : Set (Set α)} (hU : IsUpperSet U) {C : Set α}
@@ -706,7 +743,7 @@ theorem single_dies_iff {α : Type} {U : Set (Set α)} (hU : IsUpperSet U) {C : 
 
 <sub>`Corpus.Withdrawal.single_dies_iff` · maintained in the subject *Support, exclusion and withdrawal* (`withdrawal`) · `CascadeMemory/Corpus/Withdrawal/Core.lean:90` · used here; its home is [*Support, exclusion and withdrawal* §criterion](../../withdrawal/views/mathematics.md#criterion) The survival criterion</sub>
 
-A pair is necessary exactly when there is an admitted matching and withdrawing that one pair leaves none. A pair is possible exactly when it lies in some ground.
+A pair is necessary exactly when there is an admitted matching and withdrawing that one pair leaves none: the criterion, together with existence. A pair is possible exactly when it lies in some ground, which uses only the description of the grounds.
 
 ```lean
 theorem necessary_iff_single_withdrawal {A B : Type} {U : Set A} {V : Set B}
@@ -715,7 +752,7 @@ theorem necessary_iff_single_withdrawal {A B : Type} {U : Set A} {V : Set B}
     Set.univ ∈ Carrying Γ ∧ Set.univ \ {(↑a, ↑b)} ∉ Carrying Γ
 ```
 
-<sub>`Corpus.Matching.necessary_iff_single_withdrawal` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:81`</sub>
+<sub>`Corpus.Matching.necessary_iff_single_withdrawal` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:86`</sub>
 
 ```lean
 theorem possible_iff_mem_ground {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V))
@@ -724,16 +761,58 @@ theorem possible_iff_mem_ground {A B : Type} {U : Set A} {V : Set B} (Γ : Set (
     ∃ S ∈ Grounds (Carrying Γ) Set.univ, (↑a, ↑b) ∈ S
 ```
 
-<sub>`Corpus.Matching.possible_iff_mem_ground` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:100`</sub>
+<sub>`Corpus.Matching.possible_iff_mem_ground` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:105`</sub>
+
+Those two statements are on the stock of all pairs, with the relation in the family. With the relation in the stock, forbidding a pair is withdrawing it from the allowed pairs, and the allowed pairs carry an admitted family exactly when some admitted matching is allowed.
+
+```lean
+theorem edges_without {A B : Type} (R : A → B → Prop) (a : A) (b : B) :
+  edges (without R a b) = edges R \ {(a, b)}
+```
+
+<sub>`Corpus.Matching.edges_without` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:117`</sub>
+
+```lean
+theorem edges_carrying_iff {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}
+  (Γ : Set (↑U ≃ ↑V)) :
+  edges R ∈ Carrying Γ ↔
+    (Γ ∩ Allowed R U V).Nonempty
+```
+
+<sub>`Corpus.Matching.edges_carrying_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:123`</sub>
+
+So the deletion test of §pairs-tests is this criterion on the stock of allowed pairs, and in that form it is exact under every law. Whatever family a law admits, a pair is necessary among the admitted allowed matchings exactly when the allowed pairs carry an admitted matching and the allowed pairs without that pair do not; equivalently, when an admitted matching is allowed and the pair lies in every ground inside the allowed pairs. With every matching admitted this is the deletion test as §pairs-tests states it.
+
+```lean
+theorem necessary_iff_withdrawn_from_edges {A B : Type} {R : A → B → Prop} {U : Set A}
+  {V : Set B} (Γ : Set (↑U ≃ ↑V)) (a : ↑U) (b : ↑V) :
+  Necessary (Γ ∩ Allowed R U V) a b ↔
+    edges R ∈ Carrying Γ ∧
+      edges R \ {(↑a, ↑b)} ∉ Carrying Γ
+```
+
+<sub>`Corpus.Matching.necessary_iff_withdrawn_from_edges` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:130`</sub>
+
+```lean
+theorem necessary_iff_in_every_allowed_ground {A B : Type} {R : A → B → Prop} {U : Set A}
+  {V : Set B} (Γ : Set (↑U ≃ ↑V)) (a : ↑U) (b : ↑V) :
+  Necessary (Γ ∩ Allowed R U V) a b ↔
+    edges R ∈ Carrying Γ ∧
+      ∀ S ∈ Grounds (Carrying Γ) (edges R),
+        (↑a, ↑b) ∈ S
+```
+
+<sub>`Corpus.Matching.necessary_iff_in_every_allowed_ground` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:144`</sub>
 
 > **Note** (`what-the-two-subjects-share`)
 >
 > What matching takes from the withdrawal subject is its general part: grounds of an upward-closed family, completeness of a stock, and the survival criterion. It does not use the adopted exclusion objects of `Cascade.Support` (situations, premises, answers); a set of pairs carrying a matching is not presented here as an exclusion.
-> The criterion costs little here, since a carrying set is by definition one that contains a ground, and the statements of this section are short for that reason. What they add is the identification: necessary is essential, possible is membership in a ground, and both hold for any admitted family. What is particular to matching is elsewhere: Hall's condition as a certificate that a ground exists, and the tests of §pairs-tests, which remove both endpoints of a pair where a withdrawal removes only the pair.
+> The criterion costs little here, since a carrying set is by definition one that contains a ground, and the statements of this section are short for that reason. What they add is the identification: necessary is essential, possible is membership in a ground, and both hold for any admitted family. The deletion test for a necessary pair is the criterion itself, read on the stock of allowed pairs.
+> What is particular to matching is elsewhere: Hall's condition with equal size, on finite selections and with every matching admitted, as a certificate that a ground exists inside the allowed pairs; and the remainder test for a possible pair, which removes both endpoints where a withdrawal removes only the pair. A law on whole matchings says nothing by itself about matchings of the remainders, and that test does not survive a law (§laws).
 
 > **Limit** (`carrying-family-not-compact`)
 >
-> Completeness of the carrying family does not come from finite sufficient sets. On the natural numbers every set that carries a matching is infinite, so the family is not compact, while every stock of pairs is complete for it.
+> Completeness of the carrying family does not come from finite sufficient sets. For the family of all matchings of the natural numbers onto themselves, the carrying family is not compact (in the proof, every set that carries a matching is infinite), while every stock of pairs is complete for it.
 >
 > Shown by: `not_compact_carrying`, `minComplete_carrying`
 
@@ -742,7 +821,7 @@ theorem not_compact_carrying :
   ¬Compact (Carrying Set.univ)
 ```
 
-<sub>`Corpus.Matching.not_compact_carrying` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:110`</sub>
+<sub>`Corpus.Matching.not_compact_carrying` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Matching/Edges.lean:153`</sub>
 
 <a id="composition"></a>
 
@@ -839,13 +918,13 @@ theorem MatchingComposition.matching_cov_not_matching :
 
 > **Note** (`counting-matchings`)
 >
-> For finite carriers the number of bijections inside a relation is the permanent of its 0–1 matrix, so a matching exists exactly when the permanent is positive. This is a research result (`Research.SpanMult.card_matchings_eq_permanent`) in the account of span multiplicity; it is not carried here and nothing above uses it.
+> For finite carriers of equal size the number of bijections inside a relation is the permanent of its 0–1 matrix, so there a matching of the whole carriers exists exactly when the permanent is positive. This is a research result (`Research.SpanMult.card_matchings_eq_permanent`) in the account of span multiplicity, about whole carriers and not connected to selections; it is not carried here and nothing above uses it.
 >
 > Inherited from: tdtx2qd2
 
 > **Note** (`matching-outside-the-relational-calculus`)
 >
-> The inherited note argues that some-pair, every-pair and coverage can be written in the calculus of relations, with the selections as relations from a point, and that matching cannot, being a statement about number. The inherited finding on invariance says under which maps each lift is preserved. Neither is restated here.
+> The inherited note argues that some-pair, every-pair and coverage can be written in the calculus of relations, with the selections as relations from a point, and that matching cannot, being a statement about number. The inherited finding on invariance says under which maps each lift is preserved, and a third reads the lifts as faces of the two Galois connections of a relation. None of the three is restated here.
 >
 > Inherited from: dpdy99y2, zc5q4spz, sx9vtkb3
 

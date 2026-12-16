@@ -5,5 +5,5 @@ Open [index.html](index.html) in a browser for every subject on one page. [cards
 
 | Subject | Statements with a home | Shown from another subject | Open items | Inherited cards | Read |
 | --- | --- | --- | --- | --- | --- |
-| Lifts of a relation to selections, and matching (`matching`) | 76 | 5 | 3 | 24 | [mathematics](matching/views/mathematics.md) · [investigation](matching/views/investigation.md) · [evidence](matching/views/evidence.md) · [lists](matching/views/lists.md) · [explorer](matching/views/index.html) |
-| Support, exclusion and withdrawal (`withdrawal`) | 123 | 0 | 33 | 38 | [mathematics](withdrawal/views/mathematics.md) · [investigation](withdrawal/views/investigation.md) · [evidence](withdrawal/views/evidence.md) · [lists](withdrawal/views/lists.md) · [explorer](withdrawal/views/index.html) |
+| Lifts of a relation to selections, and matching (`matching`) | 81 | 9 | 4 | 24 | [mathematics](matching/views/mathematics.md) · [investigation](matching/views/investigation.md) · [evidence](matching/views/evidence.md) · [lists](matching/views/lists.md) · [explorer](matching/views/index.html) |
+| Support, exclusion and withdrawal (`withdrawal`) | 128 | 0 | 33 | 38 | [mathematics](withdrawal/views/mathematics.md) · [investigation](withdrawal/views/investigation.md) · [evidence](withdrawal/views/evidence.md) · [lists](withdrawal/views/lists.md) · [explorer](withdrawal/views/index.html) |
