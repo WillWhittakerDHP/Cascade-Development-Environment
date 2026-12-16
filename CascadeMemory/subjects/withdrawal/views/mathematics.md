@@ -3,7 +3,7 @@
 
 **Mathematics** · [Investigation](investigation.md) · [Evidence and recovery](evidence.md) · [Lists](lists.md) · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 176 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 183 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
 
 A conclusion is drawn from a stock of premises. Later some of the premises are withdrawn. Does the conclusion still stand?
 
@@ -69,7 +69,7 @@ Minimality of a support is among all premise sets; the catalogue enters only thr
 > **Note** (`verdicts-as-exclusions`)
 >
 > Excluding X is the answer field of the admitted family being disjoint from X, and admitting no situation is the exclusion of every answer.
-> Adopted: `Cascade.Support.excludes_iff_field`, `Cascade.Support.excludes_univ_iff`. With `Cascade.Support.determined_iff_excludes` these make determination and "no admissible situation" exclusions; the underdetermined verdict is argued in the inherited sources and has no declaration.
+> Adopted: `Cascade.Support.excludes_iff_field`, `Cascade.Support.excludes_univ_iff`. With `Cascade.Support.determined_iff_excludes` these make "no admissible situation" an exclusion and determination an exclusion together with an admitted situation. The underdetermined verdict is adopted as `Cascade.Answer.Field.Underdetermined`; it has no rendering as exclusions in Lean, since a possible answer is witnessed by a situation and never by premises.
 >
 > Inherited from: mapg3xf8, y8hqzw3e
 
@@ -84,7 +84,7 @@ Minimality of a support is among all premise sets; the catalogue enters only thr
 
 ### Sufficient sets and their grounds
 
-Nothing below uses more of an exclusion than that it is kept when premises are added. So the general development takes any family U of subsets of a type α, read as the sets that suffice for something, and asks only that U be upward closed. A ground of U is a minimal member. The grounds inside a stock C are written `Grounds U C`. Withdrawing Y from C leaves C ∖ Y; Y need not lie inside C.
+The survival criterion uses no more of an exclusion than that it is kept when premises are added. So the general development takes any family U of subsets of a type α, read as the sets that suffice for something, and asks only that U be upward closed. A ground of U is a minimal member. The grounds inside a stock C are written `Grounds U C`. Withdrawing Y from C leaves C ∖ Y; Y need not lie inside C.
 
 ```lean
 def IsGround (U : Set (Set α)) (S : Set α) : Prop := S ∈ U ∧ ∀ T, T ⊂ S → T ∉ U
@@ -171,7 +171,7 @@ theorem survives_of_ground {α : Type} {U : Set (Set α)} (hU : IsUpperSet U)
 
 <sub>`Corpus.Withdrawal.survives_of_ground` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Core.lean:46`</sub>
 
-So which grounds remain, and that a remaining ground keeps membership, need no hypothesis. What is not free is the converse: if membership survives, must some ground have survived? That is the subject of the next section.
+So which grounds remain needs no hypothesis, and that a remaining ground keeps membership needs no hypothesis on the stock, only upward closure. What is not free is the converse: if membership survives, must some ground have survived? That is the subject of the next section.
 
 <a id="criterion"></a>
 
@@ -281,6 +281,64 @@ theorem MinComplete.mono {α : Type} {U : Set (Set α)} {C C' : Set α}
 
 Compactness is sufficient and not necessary; the section on the infinite case gives a family that is complete and not compact.
 
+A third source needs nothing finite. Often the sufficient sets are given by witnesses: a set suffices when it contains everything some witness needs. When no witness's needs contain another's, those needs are the grounds, every stock is complete, and the family survives a withdrawal exactly when some witness inside the stock is untouched by it.
+
+```lean
+def Generated (𝒜 : Set (Set α)) : Set (Set α) := {T | ∃ S ∈ 𝒜, S ⊆ T}
+```
+
+<sub>`Corpus.Withdrawal.Generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · no axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:17`</sub>
+
+```lean
+theorem isUpperSet_generated {α : Type} (𝒜 : Set (Set α)) :
+  IsUpperSet (Generated 𝒜)
+```
+
+<sub>`Corpus.Withdrawal.isUpperSet_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:20`</sub>
+
+```lean
+theorem isGround_generated_iff {α : Type} {𝒜 : Set (Set α)}
+  (h : IsAntichain (fun x1 x2 => x1 ⊆ x2) 𝒜) (S : Set α) :
+  IsGround (Generated 𝒜) S ↔ S ∈ 𝒜
+```
+
+<sub>`Corpus.Withdrawal.isGround_generated_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:23`</sub>
+
+```lean
+theorem minComplete_generated {α : Type} {𝒜 : Set (Set α)}
+  (h : IsAntichain (fun x1 x2 => x1 ⊆ x2) 𝒜) (C : Set α) :
+  MinComplete (Generated 𝒜) C
+```
+
+<sub>`Corpus.Withdrawal.minComplete_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:40`</sub>
+
+```lean
+theorem generated_survives_iff {α : Type} {𝒜 : Set (Set α)}
+  (h : IsAntichain (fun x1 x2 => x1 ⊆ x2) 𝒜) (C Y : Set α) :
+  C \ Y ∈ Generated 𝒜 ↔ ∃ S ∈ 𝒜, S ⊆ C ∧ Disjoint S Y
+```
+
+<sub>`Corpus.Withdrawal.generated_survives_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:45`</sub>
+
+This is completeness itself, written as a presentation of the family, and not a further condition to look for. The grounds of any family are pairwise incomparable, and an upward-closed family is complete on the whole stock exactly when it is generated by them.
+
+```lean
+theorem isAntichain_grounds {α : Type} (U : Set (Set α)) :
+  IsAntichain (fun x1 x2 => x1 ⊆ x2) {S | IsGround U S}
+```
+
+<sub>`Corpus.Withdrawal.isAntichain_grounds` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:56`</sub>
+
+```lean
+theorem minComplete_univ_iff_generated {α : Type} {U : Set (Set α)} (hU : IsUpperSet U) :
+  MinComplete U Set.univ ↔
+    U = Generated {S | IsGround U S}
+```
+
+<sub>`Corpus.Withdrawal.minComplete_univ_iff_generated` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Generated.lean:60`</sub>
+
+What the presentation gives is a way to read completeness off how a family is handed over. `tails n` is handed over this way, by the one set [n, ∞). So are the sets of pairs that carry a matching, in the subject *Lifts of a relation to selections, and matching*: they are generated by the graphs of the admitted matchings, and that subject takes its criterion for a necessary pair from here.
+
 <a id="particular-answer"></a>
 
 ## Keeping a particular answer
@@ -346,7 +404,7 @@ theorem excludes_sub_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}
 
 <sub>`Corpus.Withdrawal.excludes_sub_iff` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Exclusion.lean:48`</sub>
 
-For finite catalogues the criterion holds outright, and it is already in the adopted release in another shape. `Cascade.Support.exists_support` says that a finite excluding subset of a catalogue contains a support, which gives completeness of a finite catalogue. `Cascade.Support.recorded_iff_support`, taken with R = C ∖ Y, is the criterion; `excludes_sub_iff` is the same statement with finiteness of C replaced by completeness.
+For finite catalogues the criterion holds outright, and it is already in the adopted release in another shape. `Cascade.Support.exists_support` says that a finite excluding subset of a catalogue contains a support, which gives completeness of a finite catalogue. `Cascade.Support.recorded_iff_support`, taken with R = C ∖ Y, gives the criterion once S ⊆ C ∖ Y is rewritten as S ⊆ C with S disjoint from Y; `excludes_sub_iff` is the same statement with finiteness of C replaced by completeness.
 
 ```lean
 theorem exclusion_survives_iff_finite {M A P : Type} {base : Set M} {prem : P → M → Prop}
@@ -375,7 +433,7 @@ theorem recorded_iff_support {M A P : Type} {base : Set M} {prem : P → M → P
 
 <sub>`Cascade.Support.recorded_iff_support` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
 
-The corpus proves the adopted finite statements, and the inherited restatements of them, again from the general development, and Lean checks that each recovered statement is the same type as the original. The evidence view lists them.
+The corpus proves two of the adopted finite statements again from the general development (`Cascade.Support.recorded_iff_support` and `Cascade.Support.essential_iff_forall_support`), and eight inherited restatements; Lean checks that each recovered statement has the same type as the original, up to unfolding definitions. `Cascade.Support.exists_support` and `Cascade.Support.excludes_relevant` are cited and not proved again. The evidence view lists them.
 
 <a id="essential"></a>
 
@@ -391,7 +449,7 @@ theorem Essential.mem_support {M A P : Type} {base : Set M} {prem : P → M → 
 
 <sub>`Cascade.Support.Essential.mem_support` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
 
-The converse is the single-withdrawal case of the criterion. It needs completeness, and it needs the catalogue to exclude, which is part of the definition of essential.
+The converse is the single-withdrawal case of the criterion. It is proved from completeness, and it cannot hold with no hypothesis on the catalogue (the limit below); it also needs the catalogue to exclude, which is part of the definition of essential.
 
 ```lean
 theorem essential_iff_forall_support' {M A P : Type} {base : Set M} {prem : P → M → Prop}
@@ -411,7 +469,7 @@ So on a complete excluding catalogue the essential premises are the premises com
 > Without completeness "lies in every support" does not imply "essential".
 > In the adopted infinite catalogue no set is a support, so every premise lies in every support vacuously, while removing one premise from the catalogue leaves an unbounded set, which still excludes. The adopted release states this as `Cascade.Support.Infinite.none_essential`. The catalogue is described in the section on the infinite case. This failure is vacuous, since no support exists; `criterion-fails-with-a-ground` describes a stock with a ground whose one point can be withdrawn and membership kept.
 >
-> Shown by: `Infinite.no_support`, `Infinite.excludes_iff`, `excluding_infinite_not_minComplete`
+> Shown by: `Infinite.none_essential`, `Infinite.no_support`, `excluding_infinite_not_minComplete`
 >
 > Inherited from: h46a43va
 
@@ -651,7 +709,7 @@ The statement gives some response of which the set is a ground. It does not say 
 
 ### Label loss
 
-The smallest example has two premises p and q. A situation records whether p holds and whether q holds, and all four situations are in the background. Response a is acceptable where p holds; response b is acceptable where both hold. A second demand, R′, exchanges the two labels.
+A small example has two premises p and q. A situation records whether p holds and whether q holds, and all four situations are in the background. Response a is acceptable where p holds; response b is acceptable where both hold. A second demand, R′, exchanges the two labels.
 
 ```lean
 def prem : Prem → Bool × Bool → Prop
@@ -725,7 +783,7 @@ theorem LabelLoss.ground_b :
 
 <sub>`Corpus.Withdrawal.LabelLoss.ground_b` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Resolution.lean:221`</sub>
 
-Now start from the catalogue {p, q}, which warrants b, and withdraw q. The demand stays resolved, b is lost, and a survives. Under the exchanged demand the resolving sets are the same, on every catalogue, and it is a that is lost.
+Now start from the catalogue {p, q}, which warrants b, and withdraw q. The demand stays resolved, b is lost, and a survives. Under the exchanged demand the resolving sets are the same, on every catalogue, and it is a, warranted before the withdrawal (`LabelLoss.warrants'_a`), that is not warranted after it.
 
 ```lean
 theorem LabelLoss.label_loss :
@@ -780,7 +838,7 @@ theorem LabelLoss.grounds_resolving_withdraw_q :
 > **Limit** (`resolving-grounds-forget-response`)
 >
 > The resolving sets of a demand, and therefore its minimal resolving sets on every catalogue, do not determine which response survives a withdrawal.
-> The two demands of the example have the same resolving family; after the same withdrawal one keeps a and loses b, the other loses a. A criterion stated in minimal resolving sets answers "is the demand still resolved?" and cannot answer "is the response that was given still warranted?". That needs the grounds of the response.
+> The two demands of the example have the same resolving family; after the same withdrawal one keeps a and loses b, and under the other a is no longer warranted. A criterion stated in minimal resolving sets answers "is the demand still resolved?" and cannot answer "is the response that was given still warranted?". That needs the grounds of the response.
 >
 > Shown by: `LabelLoss.label_loss`, `LabelLoss.ground_b`
 >
@@ -1176,7 +1234,7 @@ abbrev Sup (l : Leak) (S : Set Prem) : Prop :=
 > **Interpretive premise** (`stain-detection-guaranteed`)
 >
 > The model guarantees detection: the four detection laws are stipulations, not findings about any house.
-> A strict exclusion needs them as stated. If a watched, visible area only probably shows fresh moisture, or the meter only probably responds, the premises no longer exclude an immediate leak and nothing here applies as it stands. Whether the laws hold of a given test is a matter for field judgment.
+> A strict exclusion needs them as stated. If a watched, visible area only probably shows fresh moisture, or the meter only probably responds, the support that used that law no longer excludes an immediate leak; the record loses the exclusion only if every one of its three supports is weakened in this way. This is read off the disjunctive form `Stain.excludes_immediate_iff`; no weakened model is in Lean. Whether the laws hold of a given test is a matter for field judgment.
 >
 > Inherited from: zbfs7jg6
 
@@ -1414,7 +1472,7 @@ This account stops at the survival criterion. What follows is not carried, or is
 
 > **Note** (`beyond-future-equivalence`)
 >
-> When two catalogues agree after every withdrawal. Finite catalogues are withdrawal-future equivalent exactly when they have the same supports, and the supports are the coarsest description stable under withdrawal.
+> When two catalogues agree after every withdrawal. Finite catalogues are withdrawal-future equivalent exactly when they have the same supports. Any description of the subcatalogues of a finite catalogue that is stable under withdrawal and decides the exclusion determines the supports; that is the sense in which the supports are the coarsest such description, and the inherited theorem proves this half only.
 > Inherited, unchanged: `B005.WithdrawalSurvival.FutureEquiv`, `B005.WithdrawalSurvival.futureEquiv_iff_supports`, `B005.WithdrawalSurvival.supports_coarsest`. Equal futures give equal supports with no finiteness (`B005.WithdrawalSurvival.FutureEquiv.supports`); the converse fails on the adopted infinite catalogue (`B005.WithdrawalSurvival.future_needs_finite`). The general form under minimal-ground completeness is with the meet futures.
 >
 > Inherited from: yvt587dt, sdk4kk7t

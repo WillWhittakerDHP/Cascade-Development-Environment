@@ -12,6 +12,7 @@
   "modules": {
     "CascadeMemory.Corpus.Withdrawal.Core": "corpus",
     "CascadeMemory.Corpus.Withdrawal.Infinite": "corpus",
+    "CascadeMemory.Corpus.Withdrawal.Generated": "corpus",
     "CascadeMemory.Corpus.Withdrawal.Exclusion": "corpus",
     "CascadeMemory.Corpus.Withdrawal.Resolution": "corpus",
     "CascadeMemory.Corpus.Withdrawal.Stain": "example",

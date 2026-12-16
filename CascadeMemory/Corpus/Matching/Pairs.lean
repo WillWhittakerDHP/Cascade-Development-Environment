@@ -221,4 +221,37 @@ theorem remainder_test_fails_under_a_law :
     have := (hall e he).symm.trans hab
     exact absurd (congrArg Subtype.val this) (by decide)
 
+/-- **An allowed pair need not be possible, and a possible pair need not be necessary.**  Two sources and
+two targets, every pair allowed except `true ↦ true`.  The pair `false ↦ false` is allowed, and a whole
+matching that used it would have to send `true` to `true`; so it is not possible, and the pair
+`false ↦ true` is necessary.  (With every pair allowed, `true ↦ true` is possible and not necessary:
+`remainder_test_fails_under_a_law`.) -/
+theorem allowed_not_possible :
+    let R : Bool → Bool → Prop := fun a b => ¬ (a = true ∧ b = true)
+    R false false ∧ ¬ Possible (Allowed R Set.univ Set.univ) ⟨false, trivial⟩ ⟨false, trivial⟩ ∧
+      Necessary (Allowed R Set.univ Set.univ) ⟨false, trivial⟩ ⟨true, trivial⟩ := by
+  intro R
+  have key : ∀ e ∈ Allowed R Set.univ Set.univ, e ⟨false, trivial⟩ = ⟨true, trivial⟩ := by
+    intro e he
+    by_contra h
+    have h0 : (e ⟨false, trivial⟩).1 = false := by
+      cases hv : (e ⟨false, trivial⟩).1 with
+      | false => rfl
+      | true => exact absurd (Subtype.ext hv) h
+    have h1 : (e ⟨true, trivial⟩).1 = true := by
+      cases hv : (e ⟨true, trivial⟩).1 with
+      | true => rfl
+      | false =>
+        have hh : e ⟨true, trivial⟩ = e ⟨false, trivial⟩ := Subtype.ext (hv.trans h0.symm)
+        exact absurd (congrArg Subtype.val (e.injective hh)) (by decide)
+    exact he ⟨true, trivial⟩ ⟨rfl, h1⟩
+  refine ⟨fun h => absurd h.1 (by decide), ?_, ⟨⟨fun x => ⟨!x.1, trivial⟩, fun x => ⟨!x.1, trivial⟩,
+    fun x => by apply Subtype.ext; simp, fun x => by apply Subtype.ext; simp⟩, ?_⟩, key⟩
+  · rintro ⟨e, he, hab⟩
+    exact absurd (congrArg Subtype.val ((key e he).symm.trans hab)) (by decide)
+  · rintro a ⟨h1, h2⟩
+    have h2' : (!a.1) = true := h2
+    rw [h1] at h2'
+    exact absurd h2' (by decide)
+
 end Corpus.Matching
