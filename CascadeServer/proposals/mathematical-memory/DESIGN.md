@@ -1,10 +1,10 @@
 # Cascade · Destination for mathematical memory and research
 
-**Shared design for Will, Claude and ChatGPT · 16 December 2026 · Feedback requested**
+**Shared design for Will, Claude and ChatGPT · 16 December 2026 · Reviewed proposal · Stage I ready to scope**
 
 This is the working master for the reconstruction. Revise this file in place. The earlier master and mathematical memory notes in Will’s Library are reference copies. Use the draft pull request for disagreements and proposed changes. Once merged, follow this path on `main`. Keep one live specification.
 
-**Review only.** No engineering commission is open under this proposal. No implementation, backup run, deployment, data changes, investigator instruction changes or release adoption are authorized here. Existing operating rules remain in force.
+**Design only.** This document grants no engineering authority. Each stage requires its own commission. Existing operating rules remain in force.
 
 ## 1. The decision in brief
 
@@ -18,13 +18,13 @@ Will wants a working reasoning system. An investigator should be able to take an
 | The cards should be mathematics | Established assertions need precise Lean grounds. Preserve unfinished inquiry without presenting it as established. |
 | Reduce what must be independently maintained | Incorporate discoveries into coherent treatments. Generate lists and views. Remove obsolete documents from current use. |
 | Minimize LLM work on the first pass | Inspect the formal population before imposing the old deck’s boundaries. Spend judgment where the machinery cannot decide. |
-| Keep it reversible and affordable | Preserve a recovery package on Will’s Mac, protect subsequent work, use bounded checks and learn from ordinary research. |
+| Keep it reversible and affordable | Maintain a verified recovery copy on Will’s Mac, protect subsequent work, use bounded checks and learn from ordinary research. |
 
 **Proposed defaults, open to challenge.** A maintained research corpus, one principal explanatory home per substantive declaration, shared provisional editing and three separately authorized stages. Claude has discretion over storage, packaging, APIs, indexes and algorithms. Explain material changes in cost, recoverability, mathematical meaning or everyday use before committing to them.
 
 **Unsettled.** How much organization can be discovered automatically, which edits need independent scrutiny, and where human judgment remains essential. We can proceed with structural discovery while these questions remain open. No automatic composition of finished accounts is assumed.
 
-[Worked inquiry](#2-a-worked-inquiry) · [Mathematical memory](#3-the-maintained-mathematics) · [Collaboration](#5-how-an-investigation-should-feel) · [Reconstruction](#6-reconstruct-from-the-mathematics) · [Recovery](#7-recovery-and-transition) · [Cost and testing](#8-cost-and-testing-limits) · [Stages](#9-three-separately-authorized-stages) · [Feedback](#10-feedback-requested-before-engineering)
+[Worked inquiry](#2-a-worked-inquiry) · [Mathematical memory](#3-the-maintained-mathematics) · [Collaboration](#5-how-an-investigation-should-feel) · [Reconstruction](#6-reconstruct-from-the-mathematics) · [Recovery](#7-recovery-and-transition) · [Cost and testing](#8-cost-and-testing-limits) · [Stages](#9-three-separately-authorized-stages) · [Stage I limits](#10-stage-i-limits)
 
 ## 2. A worked inquiry
 
@@ -76,11 +76,15 @@ Keep time explicit. The original stain, initial test, later moisture and arrival
 | Corpus | Selected research Lean maintained in a coherent build against the adopted foundation. Available to use before adoption. Check affected material when dependencies change. |
 | Foundation | Will’s deliberately adopted, versioned mathematics. Moving a result into the corpus confers no adoption. |
 
-Test whether existing tooling can provide these statuses cheaply. Separate repositories or a new service are optional. A set of files that compile individually may have collisions or inconsistent assumptions when built together. A pinned old proof establishes something about its original build. Show that status until its current applicability is established.
+Start with the existing research-memory Git repository, account files in a new directory in an isolated edition, and a Lake package in a pinned, published research workspace for the corpus. Reuse the existing edition machinery, experimental index, sweep and dependency tools. Confirm isolation and durability before relying on them in Stage II. No separate repository or service is presumed.
+
+Seed the candidate corpus with experimental declarations cited by current formal records plus their transitive dependencies. Preserve the exact cited revision and build. Group comparable revisions by repository and path, preferring the latest cited descendant that preserves the required declarations and their meaning. Keep unresolved pins visible when ancestry, names, statements or definitions conflict. A path or timestamp alone cannot establish equivalence. Distinguish the candidate inventory from successful admission to a joint build.
+
+Test whether existing tooling can provide these statuses cheaply. A set of files that compile individually may have collisions or inconsistent assumptions when built together. A pinned old proof establishes something about its original build. Show that status until its current applicability is established.
 
 ### One home, many uses
 
-Every substantive public declaration in the maintained scope has exactly one principal explanatory home. Define the scope explicitly as subjects enter the migration. Classify helpers, generated declarations, imported results, temporary verification and implementation infrastructure separately. Expose unowned and disputed declarations in the working edition. Never publish two competing primary homes. Transfer ownership and affected references in a single coherent change.
+Require exactly one principal explanatory home for each substantive public corpus declaration and every declaration embedded in the maintained accounts, including embedded foundation results. Show other foundation declarations in a generated coverage view. Missing exposition for those declarations does not block migration. Secondary uses refer to the primary home. Classify helpers, generated declarations, imported results, temporary verification and implementation infrastructure separately. Expose unowned and disputed declarations in the working edition. Never publish two competing primary homes. Transfer ownership and affected references in a single coherent change.
 
 A result can be rendered or applied in many places. One home gives no individual exclusive authority over it. Two declarations can express the same mathematics, so statement comparisons and substantive examination still matter. Check definitions, hypotheses and callers before eliminating either.
 
@@ -119,7 +123,7 @@ Distinguish logical dependencies, conceptual membership and reading order. Subje
 
 Will chooses the phenomenon, intended use, resource limits and consequential tradeoffs. The lead keeps the original question alive, follows productive surprises and decides when more effort is worthwhile. Anyone may discover the decisive result. A specialist’s remit says what to look for, while leaving room to pursue a discovery beyond the initial assignment.
 
-**Ordinary interaction.** Ask a question. Retrieve the relevant development at the needed resolution, its grounds and outstanding difficulties. Search by subject, declaration, statement or application. Offer a change at the passage where it belongs. Make improvement cheaper than starting another record. Show likely homes before creating a new account. Allow genuinely new problems, competing experiments and reviewed transfers of ownership.
+**Ordinary interaction.** Ask a question. Retrieve the relevant development at the needed resolution, its grounds and outstanding difficulties. Search by subject, declaration, statement or application. Offer a change at the passage where it belongs. Make improvement cheaper than starting another record. Show likely homes before creating a new account. For a free inquiry, show the nearest candidate homes automatically. Default to a local open item when an existing treatment suffices. Refuse an exact duplicate open item and return its location. Allow a distinct problem spanning established results even when all the declarations it mentions already have homes. Preserve the reason for a separate inquiry without requiring a survey of rejected destinations. Allow competing experiments and reviewed transfers of ownership.
 
 | Phase | What should be easy |
 | --- | --- |
@@ -142,9 +146,9 @@ Use the common specialist guidance when revising instructions. Keep invitations 
 
 **The first pass should be predominantly mechanical.** Legacy records contain valuable mathematics and demonstrate conventions we want to leave behind. Keep them available for recovery. First discover a candidate organization without using their boundaries as the answer.
 
-1. **Inventory.** Pin versions, enumerate declarations, exact evidence and source locations. Distinguish adopted, experimental, unindexed, private, generated, failing and missing material. Reuse cached results. Check a useful combined slice for collisions before assuming a common build. Report scope honestly.
-2. **Discover.** Examine objects appearing in statements separately from proof dependencies. Compare shared users, nontrivial definitions, substitutions, candidate equivalences and witnesses. Reuse existing structural tools and available search. Discount ubiquitous helpers and accidental commission namespaces.
-3. **Show Will the shape.** Produce an inexpensive inspectable view at more than one resolution, using existing Atlas capabilities or a simple generated artifact. Show representative groupings, uncertainty, material missed and how inherited accounts agree or cut across them. No replacement accounts yet.
+1. **Inventory.** Run deterministic scripts over an authorized, pinned memory clone and read-only index snapshots. Read compact outputs instead of paging through card bodies via MCP. Pin versions, enumerate declarations, exact evidence and source locations. Distinguish adopted, experimental, unindexed, private, generated, failing and missing material. Reuse cached results. Check a useful combined slice for collisions before assuming a common build. Report scope honestly.
+2. **Discover.** Count distinct source revisions separately from distinct mathematical candidates. Report repeated file revisions, ambiguous pins and unresolved citations. Preserve raw counts alongside reconciled counts. Examine objects appearing in statements separately from proof dependencies. Compare shared users, nontrivial definitions, substitutions, candidate equivalences and witnesses. Reuse existing structural tools and available search. Discount ubiquitous helpers and accidental commission namespaces.
+3. **Show Will the shape.** Produce one simple Markdown or static HTML artifact at three resolutions, from an overview to candidate developments to representative declarations. Compare one structural grouping with namespace and citation groupings side by side. Show representative groupings, uncertainty, material missed and how inherited accounts agree or cut across them. No replacement accounts yet.
 4. **Assemble after direction.** Generate provisional accounts from checked declarations, dependency order, suitable existing docstrings and verified links. Show missing and contested ownership. Keep history and unresolved work recoverable.
 5. **Recover selectively.** Compare the old material against this structure. Recover surviving explanations, applications, arguments, separating cases, hypotheses and open questions. Prioritize material that cannot be derived from Lean. Group exceptions for review. No LLM call per declaration, card or provisional account by default.
 6. **Make good work easy to imitate.** Give investigators a substantial body of consistently shaped material and some complete, varied examples. Ordinary retrieval should reinforce the new treatment. Keep legacy search explicit. Let actual use expose where further editorial work is needed.
@@ -157,10 +161,12 @@ Check coverage mechanically where cheap. Track unresolved interpretation, unsupp
 
 **Preferred recovery.** Keep the existing production system usable while its successor is built beside it. Use isolated editions where they suffice. Check boundaries for code, databases, jobs, indexes, tools, published views and credentials. An isolated memory branch alone does not isolate the server.
 
-Before risking production data, prepare one dated ZIP for Will’s Mac using existing backup facilities. Supply one practical download command, the expected size and checksum, and a short restore guide. Avoid new encryption infrastructure. Keep sensitive archives encrypted, including configuration, keys and restricted material. Do not include plaintext secrets or the private decryption key in the ZIP. Check that Will has a separate usable recovery path independent of the server. Avoid an expensive second copy of reproducible build caches.
+**Stage I reads available recovery evidence only.** Check what the latest drill inventory covers, including retired workspaces, old `archive:sha256` vocabularies, unpublished work and the sources needed to rebuild the index. Distinguish verified coverage from assumptions. Record omissions and unavailable evidence. Do not run a new drill or require Mac access to begin discovery.
 
-- Record the deployed and repository commits, production memory head, foundation and toolchain identities, guidance, active editions, published and unpublished Lean work, case bank, Library, lesson data, journals and necessary configuration. Include recoverable data or exact durable recovery sources. Check exclusions and incomplete workspace copies explicitly.
-- Use the existing restore drill and an integrity check on the transferred package. State exactly what they covered. Require a targeted extra check only for a material gap. Do not imply a complete machine restoration from a snapshot of selected services. Confirm the Mac copy before relying on it. Rolling backups continue.
+**Before risking production data**, use [the Owner’s copy and key drill](../../RECOVERY.md#the-owners-copy-and-key-drill) and the [existing Mac script](../../../scripts/owner-recovery-check.sh) on an encrypted volume. Require a `RESULT ok` within the preceding week with the expected research HEAD, atlas and retired entries. Check archive timestamps and intervening writes against the intended recovery point. Review the latest inventory and seal uncovered unique work or obtain Will’s explicit acceptance of any loss. Preserve the relevant archive stamps, refs and check output for the baseline. Avoid separate ZIP engineering.
+
+The Mac copy accumulates archives, refreshes Git mirrors and verifies the latest archives with Will’s offline key. It holds data, not a running server. Refreshing it needs private GitHub access. Keep the offline key separate. Restoring service requires a compatible Linux host, currently Ubuntu 24.04, and the rebuild steps in the recovery guide. A successful drill only covers the material actually checked.
+
 - Identify what changed after the snapshot. Before cutover, preserve and reconcile the intervening work, including any new work in the successor. Keep one clear destination for live edits. Avoid unnecessary dual writing.
 - If the trial fails, keep using the untouched original. After cutover, preserve intervening writes before switching back or restoring affected data. Document the compatible code and data versions. Reverting a software commit alone cannot undo every migration. No destructive cleanup or retirement of production follows automatically from a successful trial.
 
@@ -176,7 +182,7 @@ Before risking production data, prepare one dated ZIP for Will’s Mac using exi
 
 | Mechanism | Sufficient initial evidence |
 | --- | --- |
-| Recovery | Existing drill, coverage of the necessary material, usable key path and verified Mac copy |
+| Recovery | Stage I reviews available evidence. Before production risk, verify coverage and the Mac copy under §7. |
 | Inventory | Reconciled counts, visible exclusions and a bounded joint-build check |
 | Accounts and views | One representative edit that changes what a reader sees, a partial answer, and a check that withdrawal reaches the right dependent material |
 | Migration | Cheap coverage checks plus direct inspection of consequential exceptions. Use matching for mixed evidence and relevance closure (`dkff8c3t`) for harder interpretation if useful. |
@@ -187,20 +193,16 @@ Before risking production data, prepare one dated ZIP for Will’s Mac using exi
 
 | Future commission | Deliverable and stop point |
 | --- | --- |
-| I · Recovery and discovery | Package and verify recovery. Inventory the formal material. Show proposed mathematical organization, uncertainties and costs. **Stop for Will to examine the shape before reconstruction.** |
+| I · Recovery review and discovery | Review existing recovery evidence and gaps. Inventory the formal material. Show proposed mathematical organization, uncertainties and costs. **Stop for Will to examine the shape before reconstruction.** |
 | II · Memory reconstruction | Build the successor alongside production, incorporate the mathematics, provide useful retrieval, editing, views and Atlas access. **Stop for Will to inspect the resulting environment before transition.** |
 | III · Research practice and transition | Adapt specialist guidance, shared work, Phase D and Laboratory interfaces. Reconcile new work and confirm rollback. Switch ordinary work only with Will’s authorization. Resume useful research. |
 
 If a cheaper route achieves the same result, recommend it. Avoid unrelated infrastructure changes, renames, a general Lean cleanup or a wholesale rewrite of the Laboratory. A problem discovered in one stage does not silently enlarge the commission.
 
-## 10. Feedback requested before engineering
+## 10. Stage I limits
 
-Claude, challenge this destination from your experience using and maintaining Cascade. Prioritize the few issues that would change the first commission or make the destination unworkable.
-
-1. Which parts can we keep, simplify or omit? What is the smallest safe way to build beside production?
-2. What does our existing recovery process actually cover, and what would the Mac package still need? Identify any dependency on the original server.
-3. How much useful organization can existing indexes reveal cheaply before any prose work? Where would a joint build, grouping or coverage check mislead us?
-4. What would make ordinary investigation awkward, expensive or prone to fragmenting again? Give a concrete correction if one matters.
-5. What is a defensible effort range for Stage I, where could it run away, and what would you leave out first? Separate deterministic computation from paid model effort.
-
-Use the draft discussion or reply to Will. Cite a section and suggest replacement wording where useful. Bring genuine tradeoffs to Will. No implementation or engineering commission is requested.
+- Read production only. Keep scripts, intermediate data and the generated view in an authorized workspace or private artifact. No changes to live stores, services, shared indexes, tools, published views or guidance. No card migration. Do not expose protected case material, secrets or private repository contents in public output.
+- Use one lead and no subagents. The review estimate was one to three working sessions, not a spending authorization. Aim for one. Report progress, cost where available and remaining effort before expanding the agreed allowance.
+- Reuse cached results. One grouping method and two simple comparisons suffice. No tuning loop, new index, Atlas engineering or model pass over the individual records.
+- Try at most one small joint-build slice from a relevant subject. Report failures, incompatible pins and coverage limits. No repairs or full joint build. Where access is unavailable, state the exact gap and finish the independent work.
+- Return the view and a short decision for Will. Explain which apparent structure survives removal of repeat revisions, where the groupings disagree and which uncertainty would materially change Stage II. Stop.
