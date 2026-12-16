@@ -22,17 +22,21 @@ No lift follows from another without a premise about emptiness or number. On an 
 
 {{lean Organization.Lift.all_empty_left Organization.Lift.cov_empty_left Organization.Lift.not_ex_empty_left}}
 
-Every-pair gives coverage when V is inhabited, and coverage gives some-pair when U is inhabited. Exactly one partner gives coverage, and a relation that restricts to a bijection contains a matching.
+Every-pair gives coverage when V is inhabited, and coverage gives some-pair when U is inhabited. Both premises are needed.
 
-{{lean Organization.Lift.cov_of_all Organization.Lift.ex_of_cov Organization.Lift.func_cov Organization.Lift.relBij_matching}}
+{{lean Organization.Lift.cov_of_all Organization.Lift.ex_of_cov Organization.Lift.Bicover.all_not_cov_empty}}
+
+Exactly one partner gives coverage, and a relation that restricts to a bijection contains a matching.
+
+{{lean Organization.Lift.func_cov Organization.Lift.relBij_matching}}
 
 A matching covers in both directions, and an assignment covers its sources.
 
 {{lean cov_of_assignment covR_of_matching}}
 
-None of these has a converse. In the adopted example three sources and three targets cover each other in both directions and cannot be matched, because two of the sources are allowed only the same target.
+None of these has a converse. In the adopted example three sources and three targets cover each other in both directions and cannot be matched, because two of the sources are allowed only the same target. The same relation covers without giving each source exactly one partner, and two points with every pair allowed are matched by a relation that is not a bijection.
 
-{{lean Organization.Lift.Bicover.bicover_no_matching Organization.Lift.Bicover.all_not_cov_empty Organization.Lift.Bicover.cov_not_func Organization.Lift.Bicover.matching_not_relBij}}
+{{lean Organization.Lift.Bicover.bicover_no_matching Organization.Lift.Bicover.cov_not_func Organization.Lift.Bicover.matching_not_relBij}}
 
 > [!note] lifts-kept-with-the-card
 > The rest of the calculus of the four lifts is adopted and is not restated here: variance, duality under converse and negation, distribution over unions and intersections, the image forms of some-pair and coverage, composition of some-pair and coverage through a middle selection (the meeting theorem), and routes between regions.
@@ -115,7 +119,7 @@ A necessary pair is possible, a possible pair is allowed, and a source has at mo
 
 {{lean Necessary.possible Possible.allowed Necessary.unique}}
 
-Allowed, possible and necessary are three different grades. With two sources and two targets and every pair allowed except one, the pair opposite the forbidden one is allowed and not possible, and the other diagonal is necessary. With every pair allowed, each pair is possible and none is necessary (`remainder_test_fails_under_a_law` records that case).
+Allowed, possible and necessary are three different grades. With two sources and two targets and every pair allowed except one, the pair opposite the forbidden one is allowed and not possible, and the other diagonal is necessary. A possible pair need not be necessary either: with every pair allowed, the identity uses the pair true ↦ true and the exchange of the two targets does not (the last part of `remainder_test_fails_under_a_law`).
 
 {{lean allowed_not_possible}}
 
@@ -194,7 +198,7 @@ So the grounds of the carrying family are the graphs of the admitted matchings, 
 
 {{lean isGround_carrying_iff minComplete_carrying}}
 
-A set of allowed pairs still carries an admitted matching after some pairs are withdrawn exactly when some admitted matching avoids every withdrawn pair.
+A set C of pairs still carries an admitted matching after the pairs Y are withdrawn exactly when some admitted matching lies inside C and uses no pair of Y.
 
 {{lean carrying_survives_iff}}
 
@@ -250,7 +254,7 @@ A matching followed by a coverage need not be a matching.
 > from: tdtx2qd2
 
 > [!note] matching-outside-the-relational-calculus
-> Some-pair, every-pair and coverage can be written with composition, converse and complement of relations from a point, and are preserved or reflected by the corresponding classes of maps. Matching cannot: it is a statement about number. The inherited note argues this and the inherited finding on invariance gives the tiers; neither is restated here.
+> The inherited note argues that some-pair, every-pair and coverage can be written in the calculus of relations, with the selections as relations from a point, and that matching cannot, being a statement about number. The inherited finding on invariance says under which maps each lift is preserved. Neither is restated here.
 > from: dpdy99y2 zc5q4spz sx9vtkb3
 
 > [!open] matching-as-a-first-order-sentence

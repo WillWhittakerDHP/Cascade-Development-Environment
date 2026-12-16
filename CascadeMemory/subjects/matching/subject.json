@@ -26,5 +26,7 @@
     "`Research.SpanMult.card_matchings_eq_permanent` (card tdtx2qd2) and `Research.A008.Obstruct` (card j9ge9cfa) are research Lean in workspaces; neither was opened for this subject.",
     "The adopted prose of Book II §4.1, which the objection sh79jsfg quotes, was read only as the card quotes it."
   ],
-  "checks": []
+  "checks": [
+    "Research server, ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75, 16 December 2026, at commit 3eb32c82: every corpus, recovery and inherited module of both subjects elaborates afresh with the three standard axioms and no others (job eng-ce30-memory-735d2a0041cd). `memory.py verify all` run in the Lab sandbox regenerated the facts with digest 0f7eca3fb3fbb649, the same as in the cloud session and in the GitHub workflow (job eng-ce30-memory-b1a365e626a9; Actions run 49891480497). The account was edited after that commit; the Lean was not."
+  ]
 }

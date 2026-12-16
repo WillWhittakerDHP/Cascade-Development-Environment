@@ -2303,6 +2303,7 @@ A bridge is checked in a tree that holds the inherited files of one pin at their
 Where and when the Lean of this subject was last elaborated as a whole. The statuses above are computed from `facts.json`, whose build is named at the top of this page.
 
 - Research server, ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75, 16 December 2026, at commit e84a00d8: every corpus, recovery and inherited module elaborates with the three standard axioms and no others (job eng-ce28-final-90e769ec33e9). A module containing `sorry` was refused (job eng-ce28-final-fa37deaa8d6a). `memory.py facts` run in the Lab sandbox gave digest 0ae2405c38aa7a9c, the same as in the cloud session (job eng-ce28-final-a5ac65901340).
+- Research server, ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75, 16 December 2026, at commit 3eb32c82 (CE-30, after the tree moved to `CascadeMemory/` and `Generated.lean` was added): every corpus, recovery and inherited module elaborates afresh with the three standard axioms and no others (job eng-ce30-memory-735d2a0041cd). `memory.py verify all` in the Lab sandbox gave digest 83fc9a07d3ccbf0a, the same as in the cloud session and in the GitHub workflow (job eng-ce30-memory-b1a365e626a9; Actions run 49891480497). The digest differs from CE-28's because module names are part of the facts.
 
 ## Material this treatment could not reach
 

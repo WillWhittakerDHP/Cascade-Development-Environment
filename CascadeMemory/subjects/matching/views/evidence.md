@@ -103,7 +103,7 @@ theorem not_ex_empty_left {A B : Type} {R : A → B → Prop} (V : Set B) :
 
 <sub>`Organization.Lift.not_ex_empty_left` · adopted · Cascade 1.0.1 · `Organization.Lift`</sub>
 
-Every-pair gives coverage when V is inhabited, and coverage gives some-pair when U is inhabited. Exactly one partner gives coverage, and a relation that restricts to a bijection contains a matching.
+Every-pair gives coverage when V is inhabited, and coverage gives some-pair when U is inhabited. Both premises are needed.
 
 ```lean
 theorem cov_of_all {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}
@@ -118,6 +118,18 @@ theorem ex_of_cov {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}
 ```
 
 <sub>`Organization.Lift.ex_of_cov` · adopted · Cascade 1.0.1 · `Organization.Lift`</sub>
+
+```lean
+theorem Bicover.all_not_cov_empty :
+  All Bicover.R Set.univ ∅ ∧
+    ¬Cov Bicover.R Set.univ ∅ ∧
+      Cov Bicover.R ∅ Set.univ ∧
+        ¬Ex Bicover.R ∅ Set.univ
+```
+
+<sub>`Organization.Lift.Bicover.all_not_cov_empty` · adopted · Cascade 1.0.1 · `Organization.Lift`</sub>
+
+Exactly one partner gives coverage, and a relation that restricts to a bijection contains a matching.
 
 ```lean
 theorem func_cov {A B : Type} {R : A → B → Prop} {U : Set A} {V : Set B}
@@ -153,7 +165,7 @@ theorem covR_of_matching {A B : Type} {R : A → B → Prop} {U : Set A} {V : Se
 
 <sub>rests on: `CovR`, `Matching`</sub>
 
-None of these has a converse. In the adopted example three sources and three targets cover each other in both directions and cannot be matched, because two of the sources are allowed only the same target.
+None of these has a converse. In the adopted example three sources and three targets cover each other in both directions and cannot be matched, because two of the sources are allowed only the same target. The same relation covers without giving each source exactly one partner, and two points with every pair allowed are matched by a relation that is not a bijection.
 
 ```lean
 theorem Bicover.bicover_no_matching :
@@ -164,16 +176,6 @@ theorem Bicover.bicover_no_matching :
 ```
 
 <sub>`Organization.Lift.Bicover.bicover_no_matching` · adopted · Cascade 1.0.1 · `Organization.Lift`</sub>
-
-```lean
-theorem Bicover.all_not_cov_empty :
-  All Bicover.R Set.univ ∅ ∧
-    ¬Cov Bicover.R Set.univ ∅ ∧
-      Cov Bicover.R ∅ Set.univ ∧
-        ¬Ex Bicover.R ∅ Set.univ
-```
-
-<sub>`Organization.Lift.Bicover.all_not_cov_empty` · adopted · Cascade 1.0.1 · `Organization.Lift`</sub>
 
 ```lean
 theorem Bicover.cov_not_func :
@@ -484,7 +486,7 @@ theorem Necessary.unique {A B : Type} {U : Set A} {V : Set B} {Γ : Set (↑U �
 
 <sub>rests on: `Necessary`</sub>
 
-Allowed, possible and necessary are three different grades. With two sources and two targets and every pair allowed except one, the pair opposite the forbidden one is allowed and not possible, and the other diagonal is necessary. With every pair allowed, each pair is possible and none is necessary (`remainder_test_fails_under_a_law` records that case).
+Allowed, possible and necessary are three different grades. With two sources and two targets and every pair allowed except one, the pair opposite the forbidden one is allowed and not possible, and the other diagonal is necessary. A possible pair need not be necessary either: with every pair allowed, the identity uses the pair true ↦ true and the exchange of the two targets does not (the last part of `remainder_test_fails_under_a_law`).
 
 ```lean
 theorem allowed_not_possible :
@@ -877,7 +879,7 @@ theorem minComplete_carrying {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑
 
 <sub>used by: `necessary_iff_single_withdrawal`</sub>
 
-A set of allowed pairs still carries an admitted matching after some pairs are withdrawn exactly when some admitted matching avoids every withdrawn pair.
+A set C of pairs still carries an admitted matching after the pairs Y are withdrawn exactly when some admitted matching lies inside C and uses no pair of Y.
 
 ```lean
 theorem carrying_survives_iff {A B : Type} {U : Set A} {V : Set B} (Γ : Set (↑U ≃ ↑V))
@@ -1069,7 +1071,7 @@ theorem MatchingComposition.matching_cov_not_matching :
 
 > **Note** (`matching-outside-the-relational-calculus`)
 >
-> Some-pair, every-pair and coverage can be written with composition, converse and complement of relations from a point, and are preserved or reflected by the corresponding classes of maps. Matching cannot: it is a statement about number. The inherited note argues this and the inherited finding on invariance gives the tiers; neither is restated here.
+> The inherited note argues that some-pair, every-pair and coverage can be written in the calculus of relations, with the selections as relations from a point, and that matching cannot, being a statement about number. The inherited finding on invariance says under which maps each lift is preserved. Neither is restated here.
 >
 > Inherited from: dpdy99y2, zc5q4spz, sx9vtkb3
 
@@ -1104,6 +1106,12 @@ Each row is an inherited or adopted statement that the corpus proves again from 
 | `A001.MatchingHall.inj_not_matching` | `ws:a001-incidence` | `Recovers.a001_inj_not_matching` | `Assignment`, `assignment_not_matching` |
 | `A001.MatchingHall.matching_iff_hall_card` | `ws:a001-incidence` | `Recovers.a001_matching_iff_hall_card` | `matching_iff_hall_card`, `restr` |
 | `A001.MatchingHall.matching_iff_inj_card` | `ws:a001-incidence` | `Recovers.a001_matching_iff_inj_card` | `Assignment`, `matching_iff_assignment_card` |
+
+## Checks of the whole corpus
+
+Where and when the Lean of this subject was last elaborated as a whole. The statuses above are computed from `facts.json`, whose build is named at the top of this page.
+
+- Research server, ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75, 16 December 2026, at commit 3eb32c82: every corpus, recovery and inherited module of both subjects elaborates afresh with the three standard axioms and no others (job eng-ce30-memory-735d2a0041cd). `memory.py verify all` run in the Lab sandbox regenerated the facts with digest 0f7eca3fb3fbb649, the same as in the cloud session and in the GitHub workflow (job eng-ce30-memory-b1a365e626a9; Actions run 49891480497). The account was edited after that commit; the Lean was not.
 
 ## Material this treatment could not reach
 
