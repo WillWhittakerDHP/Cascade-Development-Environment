@@ -8,7 +8,7 @@
 "endLine": 164,
 "kind": "def",
 "line": 161,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.FutureEquiv",
 "origin": "subject",
 "refs": [
@@ -29,7 +29,7 @@
 "endLine": 180,
 "kind": "theorem",
 "line": 166,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.FutureEquiv.supports",
 "origin": "subject",
 "refs": [
@@ -53,7 +53,7 @@
 "endLine": 304,
 "kind": "def",
 "line": 303,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.Ex₁",
 "origin": "subject",
 "refs": [
@@ -77,7 +77,7 @@
 "endLine": 305,
 "kind": "def",
 "line": 305,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.Ex₂",
 "origin": "subject",
 "refs": [
@@ -99,7 +99,7 @@
 "endLine": 246,
 "kind": "def",
 "line": 245,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.X",
 "origin": "subject",
 "refs": [],
@@ -116,7 +116,7 @@
 "endLine": 292,
 "kind": "theorem",
 "line": 285,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.antichain₁",
 "origin": "subject",
 "refs": [
@@ -136,7 +136,7 @@
 "endLine": 301,
 "kind": "theorem",
 "line": 294,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.antichain₂",
 "origin": "subject",
 "refs": [
@@ -158,7 +158,7 @@
 "endLine": 381,
 "kind": "theorem",
 "line": 374,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.essential_relevant_coincide",
 "origin": "subject",
 "refs": [
@@ -199,7 +199,7 @@
 "endLine": 260,
 "kind": "theorem",
 "line": 250,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.excludes_iff",
 "origin": "subject",
 "refs": [
@@ -230,7 +230,7 @@
 "endLine": 372,
 "kind": "theorem",
 "line": 357,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.hull_forgets",
 "origin": "subject",
 "refs": [
@@ -278,7 +278,7 @@
 "endLine": 278,
 "kind": "theorem",
 "line": 262,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.isSupport_iff",
 "origin": "subject",
 "refs": [
@@ -306,7 +306,7 @@
 "endLine": 242,
 "kind": "def",
 "line": 241,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.prem",
 "origin": "subject",
 "refs": [],
@@ -321,7 +321,7 @@
 "endLine": 244,
 "kind": "def",
 "line": 243,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.q",
 "origin": "subject",
 "refs": [],
@@ -340,7 +340,7 @@
 "endLine": 336,
 "kind": "theorem",
 "line": 331,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.relevant₁",
 "origin": "subject",
 "refs": [
@@ -374,7 +374,7 @@
 "endLine": 343,
 "kind": "theorem",
 "line": 338,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.relevant₂",
 "origin": "subject",
 "refs": [
@@ -408,7 +408,7 @@
 "endLine": 321,
 "kind": "theorem",
 "line": 315,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.single₁",
 "origin": "subject",
 "refs": [
@@ -437,7 +437,7 @@
 "endLine": 329,
 "kind": "theorem",
 "line": 323,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.single₂",
 "origin": "subject",
 "refs": [
@@ -466,7 +466,7 @@
 "endLine": 309,
 "kind": "theorem",
 "line": 307,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.supports₁",
 "origin": "subject",
 "refs": [
@@ -500,7 +500,7 @@
 "endLine": 313,
 "kind": "theorem",
 "line": 311,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.supports₂",
 "origin": "subject",
 "refs": [
@@ -530,7 +530,7 @@
 "endLine": 248,
 "kind": "def",
 "line": 247,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.up",
 "origin": "subject",
 "refs": [],
@@ -549,7 +549,7 @@
 "endLine": 347,
 "kind": "theorem",
 "line": 345,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.withdraw01_keeps₁",
 "origin": "subject",
 "refs": [
@@ -578,7 +578,7 @@
 "endLine": 355,
 "kind": "theorem",
 "line": 349,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.withdraw01_kills₂",
 "origin": "subject",
 "refs": [
@@ -605,7 +605,7 @@
 "endLine": 281,
 "kind": "def",
 "line": 280,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.𝒜₁",
 "origin": "subject",
 "refs": [],
@@ -622,7 +622,7 @@
 "endLine": 283,
 "kind": "def",
 "line": 282,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.Realize.𝒜₂",
 "origin": "subject",
 "refs": [],
@@ -641,7 +641,7 @@
 "endLine": 113,
 "kind": "theorem",
 "line": 109,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.essential_iff_mem_sInter",
 "origin": "subject",
 "refs": [
@@ -669,7 +669,7 @@
 "endLine": 54,
 "kind": "theorem",
 "line": 50,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.excludes_iff_exists_support",
 "origin": "subject",
 "refs": [
@@ -694,7 +694,7 @@
 "endLine": 201,
 "kind": "theorem",
 "line": 193,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.futureEquiv_iff_restricted_supports",
 "origin": "subject",
 "refs": [
@@ -720,7 +720,7 @@
 "endLine": 191,
 "kind": "theorem",
 "line": 182,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.futureEquiv_iff_supports",
 "origin": "subject",
 "refs": [
@@ -747,7 +747,7 @@
 "endLine": 234,
 "kind": "theorem",
 "line": 220,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.future_needs_finite",
 "origin": "subject",
 "refs": [
@@ -779,7 +779,7 @@
 "endLine": 32,
 "kind": "theorem",
 "line": 29,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.isSupport_sub_iff",
 "origin": "subject",
 "refs": [
@@ -802,7 +802,7 @@
 "endLine": 39,
 "kind": "theorem",
 "line": 34,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.isSupport_withdraw_iff",
 "origin": "subject",
 "refs": [
@@ -826,7 +826,7 @@
 "endLine": 95,
 "kind": "theorem",
 "line": 82,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.single_withdraw_iff",
 "origin": "subject",
 "refs": [
@@ -851,7 +851,7 @@
 "endLine": 107,
 "kind": "theorem",
 "line": 97,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.single_withdraw_iff_not_essential",
 "origin": "subject",
 "refs": [
@@ -875,7 +875,7 @@
 "endLine": 216,
 "kind": "theorem",
 "line": 203,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.supports_coarsest",
 "origin": "subject",
 "refs": [
@@ -901,7 +901,7 @@
 "endLine": 48,
 "kind": "theorem",
 "line": 41,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.survival",
 "origin": "subject",
 "refs": [
@@ -926,7 +926,7 @@
 "endLine": 156,
 "kind": "theorem",
 "line": 138,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.withdraw_irrelevant_essential",
 "origin": "subject",
 "refs": [
@@ -956,7 +956,7 @@
 "endLine": 136,
 "kind": "theorem",
 "line": 129,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.withdraw_irrelevant_excludes",
 "origin": "subject",
 "refs": [
@@ -984,7 +984,7 @@
 "endLine": 127,
 "kind": "theorem",
 "line": 123,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.withdraw_irrelevant_relevant",
 "origin": "subject",
 "refs": [
@@ -1008,7 +1008,7 @@
 "endLine": 121,
 "kind": "theorem",
 "line": 115,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.withdraw_irrelevant_supports",
 "origin": "subject",
 "refs": [
@@ -1033,7 +1033,7 @@
 "endLine": 80,
 "kind": "theorem",
 "line": 67,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.withdraw_kills_iff",
 "origin": "subject",
 "refs": [
@@ -1058,7 +1058,7 @@
 "endLine": 65,
 "kind": "theorem",
 "line": 56,
-"module": "Research.Memory.Inherited.B005.WithdrawalSurvival",
+"module": "CascadeMemory.Inherited.B005.WithdrawalSurvival",
 "name": "B005.WithdrawalSurvival.withdraw_survives_iff",
 "origin": "subject",
 "refs": [
@@ -1890,7 +1890,7 @@
 "endLine": 28,
 "kind": "def",
 "line": 27,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.Compact",
 "origin": "subject",
 "refs": [],
@@ -1905,7 +1905,7 @@
 "endLine": 20,
 "kind": "def",
 "line": 19,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.Excluding",
 "origin": "subject",
 "refs": [
@@ -1926,7 +1926,7 @@
 "endLine": 22,
 "kind": "def",
 "line": 21,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.Grounds",
 "origin": "subject",
 "refs": [
@@ -1947,7 +1947,7 @@
 "endLine": 19,
 "kind": "def",
 "line": 18,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.IsGround",
 "origin": "subject",
 "refs": [],
@@ -1962,7 +1962,7 @@
 "endLine": 160,
 "kind": "inductive",
 "line": 159,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.Prem",
 "origin": "subject",
 "refs": [],
@@ -1977,7 +1977,7 @@
 "endLine": 172,
 "kind": "def",
 "line": 169,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.R",
 "origin": "subject",
 "refs": [
@@ -1999,7 +1999,7 @@
 "endLine": 177,
 "kind": "def",
 "line": 174,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.R'",
 "origin": "subject",
 "refs": [
@@ -2021,7 +2021,7 @@
 "endLine": 162,
 "kind": "inductive",
 "line": 161,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.Resp",
 "origin": "subject",
 "refs": [],
@@ -2040,7 +2040,7 @@
 "endLine": 230,
 "kind": "theorem",
 "line": 221,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.ground_b",
 "origin": "subject",
 "refs": [
@@ -2084,7 +2084,7 @@
 "endLine": 240,
 "kind": "theorem",
 "line": 232,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.grounds_resolving_withdraw_q",
 "origin": "subject",
 "refs": [
@@ -2123,7 +2123,7 @@
 "endLine": 257,
 "kind": "theorem",
 "line": 242,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.label_loss",
 "origin": "subject",
 "refs": [
@@ -2165,7 +2165,7 @@
 "endLine": 167,
 "kind": "def",
 "line": 164,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.prem",
 "origin": "subject",
 "refs": [
@@ -2190,7 +2190,7 @@
 "endLine": 219,
 "kind": "theorem",
 "line": 210,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.resolving_eq",
 "origin": "subject",
 "refs": [
@@ -2226,7 +2226,7 @@
 "endLine": 208,
 "kind": "theorem",
 "line": 202,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.resolving_iff",
 "origin": "subject",
 "refs": [
@@ -2261,7 +2261,7 @@
 "endLine": 199,
 "kind": "theorem",
 "line": 199,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.warrants'_a",
 "origin": "subject",
 "refs": [
@@ -2293,7 +2293,7 @@
 "endLine": 200,
 "kind": "theorem",
 "line": 200,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.warrants'_b",
 "origin": "subject",
 "refs": [
@@ -2329,7 +2329,7 @@
 "endLine": 185,
 "kind": "theorem",
 "line": 179,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.warrants_a",
 "origin": "subject",
 "refs": [
@@ -2366,7 +2366,7 @@
 "endLine": 197,
 "kind": "theorem",
 "line": 187,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.LabelLoss.warrants_b",
 "origin": "subject",
 "refs": [
@@ -2404,7 +2404,7 @@
 "endLine": 25,
 "kind": "def",
 "line": 24,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.MinComplete",
 "origin": "subject",
 "refs": [
@@ -2425,7 +2425,7 @@
 "endLine": 99,
 "kind": "theorem",
 "line": 97,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.MinComplete.mono",
 "origin": "subject",
 "refs": [
@@ -2443,7 +2443,7 @@
 "endLine": 18,
 "kind": "def",
 "line": 17,
-"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"module": "CascadeMemory.Corpus.Withdrawal.Recovers",
 "name": "Corpus.Withdrawal.Recovers.SameStatement",
 "origin": "subject",
 "refs": [],
@@ -2462,7 +2462,7 @@
 "endLine": 50,
 "kind": "theorem",
 "line": 47,
-"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"module": "CascadeMemory.Corpus.Withdrawal.Recovers",
 "name": "Corpus.Withdrawal.Recovers.b005_isSupport_withdraw_iff",
 "origin": "subject",
 "refs": [
@@ -2485,7 +2485,7 @@
 "endLine": 35,
 "kind": "theorem",
 "line": 32,
-"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"module": "CascadeMemory.Corpus.Withdrawal.Recovers",
 "name": "Corpus.Withdrawal.Recovers.b005_survival",
 "origin": "subject",
 "refs": [
@@ -2512,7 +2512,7 @@
 "endLine": 45,
 "kind": "theorem",
 "line": 42,
-"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"module": "CascadeMemory.Corpus.Withdrawal.Recovers",
 "name": "Corpus.Withdrawal.Recovers.b005_withdraw_kills_iff",
 "origin": "subject",
 "refs": [
@@ -2539,7 +2539,7 @@
 "endLine": 40,
 "kind": "theorem",
 "line": 37,
-"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"module": "CascadeMemory.Corpus.Withdrawal.Recovers",
 "name": "Corpus.Withdrawal.Recovers.b005_withdraw_survives_iff",
 "origin": "subject",
 "refs": [
@@ -2564,7 +2564,7 @@
 "endLine": 30,
 "kind": "theorem",
 "line": 27,
-"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"module": "CascadeMemory.Corpus.Withdrawal.Recovers",
 "name": "Corpus.Withdrawal.Recovers.essential_iff_forall_support",
 "origin": "subject",
 "refs": [
@@ -2593,7 +2593,7 @@
 "endLine": 25,
 "kind": "theorem",
 "line": 22,
-"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"module": "CascadeMemory.Corpus.Withdrawal.Recovers",
 "name": "Corpus.Withdrawal.Recovers.recorded_iff_support",
 "origin": "subject",
 "refs": [
@@ -2620,7 +2620,7 @@
 "endLine": 55,
 "kind": "theorem",
 "line": 52,
-"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"module": "CascadeMemory.Corpus.Withdrawal.Recovers",
 "name": "Corpus.Withdrawal.Recovers.rr13_delete_keeps_iff",
 "origin": "subject",
 "refs": [
@@ -2645,7 +2645,7 @@
 "endLine": 60,
 "kind": "theorem",
 "line": 57,
-"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"module": "CascadeMemory.Corpus.Withdrawal.Recovers",
 "name": "Corpus.Withdrawal.Recovers.rr13_delete_loses_iff",
 "origin": "subject",
 "refs": [
@@ -2668,7 +2668,7 @@
 "endLine": 72,
 "kind": "theorem",
 "line": 69,
-"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"module": "CascadeMemory.Corpus.Withdrawal.Recovers",
 "name": "Corpus.Withdrawal.Recovers.rr13_determined_sub_eq",
 "origin": "subject",
 "refs": [
@@ -2693,7 +2693,7 @@
 "endLine": 67,
 "kind": "theorem",
 "line": 62,
-"module": "Research.Memory.Corpus.Withdrawal.Recovers",
+"module": "CascadeMemory.Corpus.Withdrawal.Recovers",
 "name": "Corpus.Withdrawal.Recovers.rr13_determined_sub_iff_support",
 "origin": "subject",
 "refs": [
@@ -2718,7 +2718,7 @@
 "endLine": 31,
 "kind": "def",
 "line": 30,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.Resolving",
 "origin": "subject",
 "refs": [
@@ -2735,7 +2735,7 @@
 "endLine": 66,
 "kind": "def",
 "line": 64,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Ex",
 "origin": "subject",
 "refs": [
@@ -2762,7 +2762,7 @@
 "endLine": 23,
 "kind": "inductive",
 "line": 21,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Leak",
 "origin": "subject",
 "refs": [],
@@ -2777,7 +2777,7 @@
 "endLine": 49,
 "kind": "inductive",
 "line": 47,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Prem",
 "origin": "subject",
 "refs": [],
@@ -2792,7 +2792,7 @@
 "endLine": 31,
 "kind": "inductive",
 "line": 25,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Sit",
 "origin": "subject",
 "refs": [],
@@ -2807,7 +2807,7 @@
 "endLine": 27,
 "kind": "def",
 "line": 27,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Sit.leak",
 "origin": "subject",
 "refs": [
@@ -2828,7 +2828,7 @@
 "endLine": 38,
 "kind": "def",
 "line": 37,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Sit.meterWet",
 "origin": "subject",
 "refs": [
@@ -2849,7 +2849,7 @@
 "endLine": 34,
 "kind": "def",
 "line": 33,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Sit.moist",
 "origin": "subject",
 "refs": [
@@ -2872,7 +2872,7 @@
 "endLine": 36,
 "kind": "def",
 "line": 35,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Sit.seen",
 "origin": "subject",
 "refs": [
@@ -2894,7 +2894,7 @@
 "endLine": 30,
 "kind": "def",
 "line": 30,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Sit.sensitive",
 "origin": "subject",
 "refs": [
@@ -2913,7 +2913,7 @@
 "endLine": 29,
 "kind": "def",
 "line": 29,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Sit.visible",
 "origin": "subject",
 "refs": [
@@ -2932,7 +2932,7 @@
 "endLine": 28,
 "kind": "def",
 "line": 28,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Sit.watched",
 "origin": "subject",
 "refs": [
@@ -2951,7 +2951,7 @@
 "endLine": 40,
 "kind": "def",
 "line": 39,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Sit.wetNextDay",
 "origin": "subject",
 "refs": [
@@ -2979,7 +2979,7 @@
 "endLine": 70,
 "kind": "def",
 "line": 68,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.Sup",
 "origin": "subject",
 "refs": [
@@ -3007,7 +3007,7 @@
 "endLine": 45,
 "kind": "def",
 "line": 42,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.all",
 "origin": "subject",
 "refs": [
@@ -3032,7 +3032,7 @@
 "endLine": 59,
 "kind": "def",
 "line": 59,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.catalogue",
 "origin": "subject",
 "refs": [
@@ -3060,7 +3060,7 @@
 "endLine": 73,
 "kind": "theorem",
 "line": 72,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.catalogue_eq",
 "origin": "subject",
 "refs": [
@@ -3092,7 +3092,7 @@
 "endLine": 75,
 "kind": "theorem",
 "line": 75,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.catalogue_finite",
 "origin": "subject",
 "refs": [
@@ -3112,7 +3112,7 @@
 "endLine": 219,
 "kind": "def",
 "line": 218,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.crossOff",
 "origin": "subject",
 "refs": [
@@ -3137,7 +3137,7 @@
 "endLine": 225,
 "kind": "theorem",
 "line": 221,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.crossOff_iff",
 "origin": "subject",
 "refs": [
@@ -3177,7 +3177,7 @@
 "endLine": 149,
 "kind": "theorem",
 "line": 105,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.excludes_immediate_iff",
 "origin": "subject",
 "refs": [
@@ -3230,7 +3230,7 @@
 "endLine": 180,
 "kind": "theorem",
 "line": 171,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.excludes_slow_iff",
 "origin": "subject",
 "refs": [
@@ -3276,7 +3276,7 @@
 "endLine": 81,
 "kind": "theorem",
 "line": 79,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.immediate_excluded",
 "origin": "subject",
 "refs": [
@@ -3309,7 +3309,7 @@
 "endLine": 62,
 "kind": "def",
 "line": 61,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.isLeak",
 "origin": "subject",
 "refs": [
@@ -3333,7 +3333,7 @@
 "endLine": 211,
 "kind": "theorem",
 "line": 209,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.loadOnly_not_excluded",
 "origin": "subject",
 "refs": [
@@ -3366,7 +3366,7 @@
 "endLine": 57,
 "kind": "def",
 "line": 51,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.prem",
 "origin": "subject",
 "refs": [
@@ -3404,7 +3404,7 @@
 "endLine": 153,
 "kind": "theorem",
 "line": 151,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.sup_eq_of_subset",
 "origin": "subject",
 "refs": [
@@ -3439,7 +3439,7 @@
 "endLine": 97,
 "kind": "theorem",
 "line": 91,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.support_meter",
 "origin": "subject",
 "refs": [
@@ -3487,7 +3487,7 @@
 "endLine": 103,
 "kind": "theorem",
 "line": 99,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.support_nextDay",
 "origin": "subject",
 "refs": [
@@ -3527,7 +3527,7 @@
 "endLine": 89,
 "kind": "theorem",
 "line": 83,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.support_seen",
 "origin": "subject",
 "refs": [
@@ -3576,7 +3576,7 @@
 "endLine": 169,
 "kind": "theorem",
 "line": 155,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.supports_immediate_iff",
 "origin": "subject",
 "refs": [
@@ -3628,7 +3628,7 @@
 "endLine": 191,
 "kind": "theorem",
 "line": 182,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.supports_slow_iff",
 "origin": "subject",
 "refs": [
@@ -3668,7 +3668,7 @@
 "endLine": 240,
 "kind": "theorem",
 "line": 227,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.withdraw_nextDay",
 "origin": "subject",
 "refs": [
@@ -3731,7 +3731,7 @@
 "endLine": 207,
 "kind": "theorem",
 "line": 200,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.withdraw_transversal_dies",
 "origin": "subject",
 "refs": [
@@ -3779,7 +3779,7 @@
 "endLine": 198,
 "kind": "theorem",
 "line": 195,
-"module": "Research.Memory.Corpus.Withdrawal.Stain",
+"module": "CascadeMemory.Corpus.Withdrawal.Stain",
 "name": "Corpus.Withdrawal.Stain.withdraw_visible_survives",
 "origin": "subject",
 "refs": [
@@ -3819,7 +3819,7 @@
 "endLine": 28,
 "kind": "def",
 "line": 27,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.Warranting",
 "origin": "subject",
 "refs": [
@@ -3836,7 +3836,7 @@
 "endLine": 25,
 "kind": "def",
 "line": 24,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.Warrants",
 "origin": "subject",
 "refs": [
@@ -3853,7 +3853,7 @@
 "endLine": 96,
 "kind": "theorem",
 "line": 90,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.determined_sub_eq",
 "origin": "subject",
 "refs": [
@@ -3878,7 +3878,7 @@
 "endLine": 105,
 "kind": "theorem",
 "line": 98,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.determined_sub_iff",
 "origin": "subject",
 "refs": [
@@ -3912,7 +3912,7 @@
 "endLine": 115,
 "kind": "theorem",
 "line": 107,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.determined_survives_iff",
 "origin": "subject",
 "refs": [
@@ -3946,7 +3946,7 @@
 "endLine": 75,
 "kind": "theorem",
 "line": 71,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.dies_iff",
 "origin": "subject",
 "refs": [
@@ -3971,7 +3971,7 @@
 "endLine": 75,
 "kind": "theorem",
 "line": 67,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.essential_iff_forall_support'",
 "origin": "subject",
 "refs": [
@@ -4005,7 +4005,7 @@
 "endLine": 100,
 "kind": "theorem",
 "line": 89,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.exact_resolution_iff",
 "origin": "subject",
 "refs": [
@@ -4034,7 +4034,7 @@
 "endLine": 52,
 "kind": "theorem",
 "line": 48,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.excludes_sub_iff",
 "origin": "subject",
 "refs": [
@@ -4064,7 +4064,7 @@
 "endLine": 86,
 "kind": "theorem",
 "line": 79,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.excluding_infinite_not_minComplete",
 "origin": "subject",
 "refs": [
@@ -4096,7 +4096,7 @@
 "endLine": 65,
 "kind": "theorem",
 "line": 60,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.excluding_minComplete_iff",
 "origin": "subject",
 "refs": [
@@ -4126,7 +4126,7 @@
 "endLine": 46,
 "kind": "theorem",
 "line": 43,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.exclusion_dies_iff",
 "origin": "subject",
 "refs": [
@@ -4156,7 +4156,7 @@
 "endLine": 36,
 "kind": "theorem",
 "line": 32,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.exclusion_survives_iff",
 "origin": "subject",
 "refs": [
@@ -4186,7 +4186,7 @@
 "endLine": 41,
 "kind": "theorem",
 "line": 38,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.exclusion_survives_iff_finite",
 "origin": "subject",
 "refs": [
@@ -4213,7 +4213,7 @@
 "endLine": 122,
 "kind": "theorem",
 "line": 117,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.exists_ground_of_finite",
 "origin": "subject",
 "refs": [
@@ -4236,7 +4236,7 @@
 "endLine": 115,
 "kind": "theorem",
 "line": 103,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.exists_ground_of_finset",
 "origin": "subject",
 "refs": [
@@ -4258,7 +4258,7 @@
 "endLine": 87,
 "kind": "theorem",
 "line": 83,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.ground_resolving_ground_response",
 "origin": "subject",
 "refs": [
@@ -4286,7 +4286,7 @@
 "endLine": 30,
 "kind": "theorem",
 "line": 27,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.grounds_excluding_iff",
 "origin": "subject",
 "refs": [
@@ -4312,7 +4312,7 @@
 "endLine": 26,
 "kind": "theorem",
 "line": 25,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.grounds_infSets",
 "origin": "subject",
 "refs": [
@@ -4338,7 +4338,7 @@
 "endLine": 37,
 "kind": "theorem",
 "line": 32,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.grounds_sdiff",
 "origin": "subject",
 "refs": [
@@ -4361,7 +4361,7 @@
 "endLine": 44,
 "kind": "theorem",
 "line": 39,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.grounds_sub",
 "origin": "subject",
 "refs": [
@@ -4380,7 +4380,7 @@
 "endLine": 15,
 "kind": "def",
 "line": 14,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.infSets",
 "origin": "subject",
 "refs": [],
@@ -4399,7 +4399,7 @@
 "endLine": 53,
 "kind": "theorem",
 "line": 50,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.infinite_of_mem_tails",
 "origin": "subject",
 "refs": [
@@ -4421,7 +4421,7 @@
 "endLine": 48,
 "kind": "theorem",
 "line": 47,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.isGround_tails",
 "origin": "subject",
 "refs": [
@@ -4445,7 +4445,7 @@
 "endLine": 58,
 "kind": "theorem",
 "line": 54,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.isSupport_sdiff_iff",
 "origin": "subject",
 "refs": [
@@ -4466,7 +4466,7 @@
 "endLine": 25,
 "kind": "theorem",
 "line": 24,
-"module": "Research.Memory.Corpus.Withdrawal.Exclusion",
+"module": "CascadeMemory.Corpus.Withdrawal.Exclusion",
 "name": "Corpus.Withdrawal.isUpperSet_excluding",
 "origin": "subject",
 "refs": [
@@ -4489,7 +4489,7 @@
 "endLine": 17,
 "kind": "theorem",
 "line": 17,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.isUpperSet_infSets",
 "origin": "subject",
 "refs": [
@@ -4507,7 +4507,7 @@
 "endLine": 53,
 "kind": "theorem",
 "line": 52,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.isUpperSet_resolving",
 "origin": "subject",
 "refs": [
@@ -4531,7 +4531,7 @@
 "endLine": 45,
 "kind": "theorem",
 "line": 45,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.isUpperSet_tails",
 "origin": "subject",
 "refs": [
@@ -4549,7 +4549,7 @@
 "endLine": 50,
 "kind": "theorem",
 "line": 49,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.isUpperSet_warranting",
 "origin": "subject",
 "refs": [
@@ -4573,7 +4573,7 @@
 "endLine": 61,
 "kind": "theorem",
 "line": 53,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.mem_iff_ground_sub",
 "origin": "subject",
 "refs": [
@@ -4598,7 +4598,7 @@
 "endLine": 88,
 "kind": "theorem",
 "line": 77,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.minComplete_iff_survives",
 "origin": "subject",
 "refs": [
@@ -4624,7 +4624,7 @@
 "endLine": 133,
 "kind": "theorem",
 "line": 128,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.minComplete_of_compact",
 "origin": "subject",
 "refs": [
@@ -4650,7 +4650,7 @@
 "endLine": 126,
 "kind": "theorem",
 "line": 124,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.minComplete_of_finite",
 "origin": "subject",
 "refs": [
@@ -4669,7 +4669,7 @@
 "endLine": 73,
 "kind": "def",
 "line": 72,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.nonemptyOrInf",
 "origin": "subject",
 "refs": [
@@ -4690,7 +4690,7 @@
 "endLine": 58,
 "kind": "theorem",
 "line": 55,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.not_compact_tails",
 "origin": "subject",
 "refs": [
@@ -4716,7 +4716,7 @@
 "endLine": 23,
 "kind": "theorem",
 "line": 19,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.not_isGround_infSets",
 "origin": "subject",
 "refs": [
@@ -4740,7 +4740,7 @@
 "endLine": 38,
 "kind": "theorem",
 "line": 37,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.not_minComplete_infSets",
 "origin": "subject",
 "refs": [
@@ -4768,7 +4768,7 @@
 "endLine": 70,
 "kind": "theorem",
 "line": 60,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.parts_complete_union_not",
 "origin": "subject",
 "refs": [
@@ -4790,7 +4790,7 @@
 "endLine": 108,
 "kind": "def",
 "line": 107,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.rBase",
 "origin": "subject",
 "refs": [],
@@ -4805,7 +4805,7 @@
 "endLine": 110,
 "kind": "def",
 "line": 109,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.rPrem",
 "origin": "subject",
 "refs": [],
@@ -4820,7 +4820,7 @@
 "endLine": 112,
 "kind": "def",
 "line": 111,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.rR",
 "origin": "subject",
 "refs": [],
@@ -4839,7 +4839,7 @@
 "endLine": 128,
 "kind": "theorem",
 "line": 126,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.realize_resolving",
 "origin": "subject",
 "refs": [
@@ -4870,7 +4870,7 @@
 "endLine": 124,
 "kind": "theorem",
 "line": 114,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.realize_warranting",
 "origin": "subject",
 "refs": [
@@ -4899,7 +4899,7 @@
 "endLine": 153,
 "kind": "theorem",
 "line": 144,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.resolution_complete_response_not",
 "origin": "subject",
 "refs": [
@@ -4937,7 +4937,7 @@
 "endLine": 67,
 "kind": "theorem",
 "line": 63,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.resolution_survives_iff",
 "origin": "subject",
 "refs": [
@@ -4961,7 +4961,7 @@
 "endLine": 81,
 "kind": "theorem",
 "line": 79,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.resolution_survives_iff_exists_response",
 "origin": "subject",
 "refs": [
@@ -4985,7 +4985,7 @@
 "endLine": 71,
 "kind": "theorem",
 "line": 69,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.resolution_survives_iff_finite",
 "origin": "subject",
 "refs": [
@@ -5010,7 +5010,7 @@
 "endLine": 47,
 "kind": "theorem",
 "line": 46,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.resolving_eq_iUnion",
 "origin": "subject",
 "refs": [
@@ -5031,7 +5031,7 @@
 "endLine": 77,
 "kind": "theorem",
 "line": 75,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.resolving_of_warrants",
 "origin": "subject",
 "refs": [
@@ -5055,7 +5055,7 @@
 "endLine": 61,
 "kind": "theorem",
 "line": 57,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.response_survives_iff",
 "origin": "subject",
 "refs": [
@@ -5085,7 +5085,7 @@
 "endLine": 142,
 "kind": "theorem",
 "line": 134,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.responses_complete_resolution_not",
 "origin": "subject",
 "refs": [
@@ -5123,7 +5123,7 @@
 "endLine": 95,
 "kind": "theorem",
 "line": 90,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.single_dies_iff",
 "origin": "subject",
 "refs": [
@@ -5148,7 +5148,7 @@
 "endLine": 35,
 "kind": "theorem",
 "line": 28,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.survives_fails_infinite",
 "origin": "subject",
 "refs": [
@@ -5175,7 +5175,7 @@
 "endLine": 69,
 "kind": "theorem",
 "line": 63,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.survives_iff",
 "origin": "subject",
 "refs": [
@@ -5201,7 +5201,7 @@
 "endLine": 49,
 "kind": "theorem",
 "line": 46,
-"module": "Research.Memory.Corpus.Withdrawal.Core",
+"module": "CascadeMemory.Corpus.Withdrawal.Core",
 "name": "Corpus.Withdrawal.survives_of_ground",
 "origin": "subject",
 "refs": [
@@ -5220,7 +5220,7 @@
 "endLine": 43,
 "kind": "def",
 "line": 42,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.tails",
 "origin": "subject",
 "refs": [],
@@ -5239,7 +5239,7 @@
 "endLine": 95,
 "kind": "theorem",
 "line": 75,
-"module": "Research.Memory.Corpus.Withdrawal.Infinite",
+"module": "CascadeMemory.Corpus.Withdrawal.Infinite",
 "name": "Corpus.Withdrawal.union_complete_part_not",
 "origin": "subject",
 "refs": [
@@ -5265,7 +5265,7 @@
 "endLine": 44,
 "kind": "theorem",
 "line": 42,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.warranting_eq_excluding",
 "origin": "subject",
 "refs": [
@@ -5290,7 +5290,7 @@
 "endLine": 40,
 "kind": "theorem",
 "line": 35,
-"module": "Research.Memory.Corpus.Withdrawal.Resolution",
+"module": "CascadeMemory.Corpus.Withdrawal.Resolution",
 "name": "Corpus.Withdrawal.warrants_iff_excludes",
 "origin": "subject",
 "refs": [
@@ -5315,7 +5315,7 @@
 "endLine": 42,
 "kind": "theorem",
 "line": 29,
-"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"module": "CascadeMemory.Inherited.RR13.Ch9Relations",
 "name": "RR13.delete_keeps_iff",
 "origin": "subject",
 "refs": [
@@ -5340,7 +5340,7 @@
 "endLine": 56,
 "kind": "theorem",
 "line": 44,
-"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"module": "CascadeMemory.Inherited.RR13.Ch9Relations",
 "name": "RR13.delete_loses_iff",
 "origin": "subject",
 "refs": [
@@ -5361,7 +5361,7 @@
 "endLine": 72,
 "kind": "theorem",
 "line": 67,
-"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"module": "CascadeMemory.Inherited.RR13.Ch9Relations",
 "name": "RR13.determined_sub_eq",
 "origin": "subject",
 "refs": [
@@ -5386,7 +5386,7 @@
 "endLine": 65,
 "kind": "theorem",
 "line": 58,
-"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"module": "CascadeMemory.Inherited.RR13.Ch9Relations",
 "name": "RR13.determined_sub_iff_support",
 "origin": "subject",
 "refs": [
@@ -5416,7 +5416,7 @@
 "endLine": 109,
 "kind": "theorem",
 "line": 93,
-"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"module": "CascadeMemory.Inherited.RR13.Ch9Relations",
 "name": "RR13.essential_iff_indispensable_top",
 "origin": "subject",
 "refs": [
@@ -5447,7 +5447,7 @@
 "endLine": 124,
 "kind": "theorem",
 "line": 118,
-"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"module": "CascadeMemory.Inherited.RR13.Ch9Relations",
 "name": "RR13.replaceable_id",
 "origin": "subject",
 "refs": [
@@ -5468,7 +5468,7 @@
 "endLine": 116,
 "kind": "theorem",
 "line": 111,
-"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"module": "CascadeMemory.Inherited.RR13.Ch9Relations",
 "name": "RR13.replaceable_of_coarser",
 "origin": "subject",
 "refs": [
@@ -5493,7 +5493,7 @@
 "endLine": 91,
 "kind": "theorem",
 "line": 80,
-"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"module": "CascadeMemory.Inherited.RR13.Ch9Relations",
 "name": "RR13.replaceable_top_iff",
 "origin": "subject",
 "refs": [
@@ -5520,7 +5520,7 @@
 "endLine": 138,
 "kind": "theorem",
 "line": 131,
-"module": "Research.Memory.Inherited.RR13.Ch9Relations",
+"module": "CascadeMemory.Inherited.RR13.Ch9Relations",
 "name": "RR13.withdraw_duplicate",
 "origin": "subject",
 "refs": [
@@ -5532,19 +5532,19 @@
 ]
 }
 ],
-"digest": "0ae2405c38aa7a9c",
+"digest": "f22fc3e6b7c8c9c8",
 "format": "MEMORY-FACTS-2",
 "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
 "release": "1.0.1",
 "sources": {
-"Research/Memory/Corpus/Withdrawal/Core.lean": "d2c5df84a081e0667cdc21fcfe89b01bb6741da06f3f16f23f3e1aa011d1dffb",
-"Research/Memory/Corpus/Withdrawal/Exclusion.lean": "7c8b7925f795e600950c3339d7a123539ca4f68d91d15bb7a11af10da2f1aa3b",
-"Research/Memory/Corpus/Withdrawal/Infinite.lean": "aebecc24bb51f8b385dfa86e400a4d8cc89edf289f5e15d91724b3f7c911d723",
-"Research/Memory/Corpus/Withdrawal/Recovers.lean": "66bf320f8dedb655a580367e6b1cd60dcef0b0a643004d82594afc0ad94906d4",
-"Research/Memory/Corpus/Withdrawal/Resolution.lean": "529b4b9ddf78adb0fd2a2fe36f9a06f83cbf9d8b5b57118092829e7216ae282c",
-"Research/Memory/Corpus/Withdrawal/Stain.lean": "f17804631299b300cc791551396acd26906b2dabb7674251c3ac092542ee10f7",
-"Research/Memory/Inherited/B005/WithdrawalSurvival.lean": "e637dfbf37ce6c953b56915161f9c81d867e0510776dcb262ef808167a96c592",
-"Research/Memory/Inherited/RR13/Ch9Relations.lean": "01fdd7762ecb0c21f4a05d9f370adc764c10660f03f0053f25bdfca37aebec69"
+"CascadeMemory/Corpus/Withdrawal/Core.lean": "d2c5df84a081e0667cdc21fcfe89b01bb6741da06f3f16f23f3e1aa011d1dffb",
+"CascadeMemory/Corpus/Withdrawal/Exclusion.lean": "6949a8f986cf97fdd35b92389c0c54bde9740b4d1114f41ea41610c78a45724d",
+"CascadeMemory/Corpus/Withdrawal/Infinite.lean": "d237e771d93d80b74b2054aee23c73c061c6dfa1634d0ed11458090e7b63f7e2",
+"CascadeMemory/Corpus/Withdrawal/Recovers.lean": "14e1eb5ea11f3a28069abec01f58fa87b5906240af04c75021f09d1e8b800450",
+"CascadeMemory/Corpus/Withdrawal/Resolution.lean": "1da7c6a616728c2eafcfdbb52daac2ee3f43f081a74cd56cc38cefeb7d53e25a",
+"CascadeMemory/Corpus/Withdrawal/Stain.lean": "9340eb6bd89315659008ba678d983a3a25efb55ca7c5dee9bf93479a341de38d",
+"CascadeMemory/Inherited/B005/WithdrawalSurvival.lean": "e637dfbf37ce6c953b56915161f9c81d867e0510776dcb262ef808167a96c592",
+"CascadeMemory/Inherited/RR13/Ch9Relations.lean": "01fdd7762ecb0c21f4a05d9f370adc764c10660f03f0053f25bdfca37aebec69"
 },
 "subject": "withdrawal"
 }

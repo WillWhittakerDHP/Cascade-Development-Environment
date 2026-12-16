@@ -10,14 +10,14 @@
     "Cascade.Support."
   ],
   "modules": {
-    "Research.Memory.Corpus.Withdrawal.Core": "corpus",
-    "Research.Memory.Corpus.Withdrawal.Infinite": "corpus",
-    "Research.Memory.Corpus.Withdrawal.Exclusion": "corpus",
-    "Research.Memory.Corpus.Withdrawal.Resolution": "corpus",
-    "Research.Memory.Corpus.Withdrawal.Stain": "example",
-    "Research.Memory.Corpus.Withdrawal.Recovers": "recovers",
-    "Research.Memory.Inherited.B005.WithdrawalSurvival": "inherited",
-    "Research.Memory.Inherited.RR13.Ch9Relations": "inherited"
+    "CascadeMemory.Corpus.Withdrawal.Core": "corpus",
+    "CascadeMemory.Corpus.Withdrawal.Infinite": "corpus",
+    "CascadeMemory.Corpus.Withdrawal.Exclusion": "corpus",
+    "CascadeMemory.Corpus.Withdrawal.Resolution": "corpus",
+    "CascadeMemory.Corpus.Withdrawal.Stain": "example",
+    "CascadeMemory.Corpus.Withdrawal.Recovers": "recovers",
+    "CascadeMemory.Inherited.B005.WithdrawalSurvival": "inherited",
+    "CascadeMemory.Inherited.RR13.Ch9Relations": "inherited"
   },
   "also_describe": [
     "Cascade.Support.exists_support",
@@ -30,7 +30,7 @@
   "bridges": [
     {
       "name": "b007",
-      "file": "Research/Memory/bridges/B007Bridge.lean",
+      "file": "CascadeMemory/bridges/B007Bridge.lean",
       "base": "exp:a3d42b5b430077971d14888c7a4cb1d9cbea367a",
       "inherited": [
         "Research/B007/CriticGroundsReview.lean",

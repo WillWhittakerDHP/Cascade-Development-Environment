@@ -1,7 +1,7 @@
 import Mathlib.Order.SetNotation
 import Cascade.Support
-import Research.Memory.Corpus.Withdrawal.Exclusion
-import Research.Memory.Corpus.Withdrawal.Infinite
+import CascadeMemory.Corpus.Withdrawal.Exclusion
+import CascadeMemory.Corpus.Withdrawal.Infinite
 
 /-!
 # Withdrawal · keeping the ability to answer

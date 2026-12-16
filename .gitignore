@@ -20,4 +20,4 @@ n-build-*.tar.gz
 Cascade_Gen9_Case_Bank_Companion*.zip
 
 # successor memory: local elaboration output (facts.json is the committed product)
-Research/Memory/build/
+CascadeMemory/build/

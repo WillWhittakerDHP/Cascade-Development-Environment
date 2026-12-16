@@ -1,5 +1,5 @@
 import Cascade.Support
-import Research.Memory.Corpus.Withdrawal.Core
+import CascadeMemory.Corpus.Withdrawal.Core
 
 /-!
 # Withdrawal · keeping a particular exclusion

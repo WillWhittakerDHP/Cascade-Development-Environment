@@ -1,5 +1,5 @@
 import Research.B007.CriticGroundsReview
-import Research.Memory.Corpus.Withdrawal.Resolution
+import CascadeMemory.Corpus.Withdrawal.Resolution
 
 /-!
 # Bridge · the B005–B007 vocabulary is the corpus vocabulary

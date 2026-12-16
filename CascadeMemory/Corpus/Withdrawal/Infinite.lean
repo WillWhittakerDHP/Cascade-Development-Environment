@@ -1,5 +1,5 @@
 import Mathlib.Order.SetNotation
-import Research.Memory.Corpus.Withdrawal.Core
+import CascadeMemory.Corpus.Withdrawal.Core
 
 /-!
 # Withdrawal · the infinite obstruction

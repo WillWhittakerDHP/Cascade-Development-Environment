@@ -17,7 +17,7 @@ Each subject has four generated readings under `subjects/<id>/views/`:
 
 `views/index.html` is the same material as one page: switch readings, click a statement for its grounds and uses, and ask what depends on it.
 
-From a shell, or from a Lab workspace through `python_script` (script `Research/Memory/memory.py`, the arguments below as `args`):
+From a shell, or from a Lab workspace through `python_script` (script `CascadeMemory/memory.py`, the arguments below as `args`):
 
 ```
 memory.py show withdrawal --section criterion --view investigation    one passage, with its open items
@@ -64,7 +64,7 @@ memory.py check all               every reference resolves, nothing rests on sor
                                   every inherited card has a disposition, recovery claims carry their check
 memory.py changes withdrawal --against REV     what changed since a commit: statements, definitions, and statements
                                                that read the same and now mean something else; then what that reaches
-python3 Research/Memory/tools/selftest.py      the behaviours above, on a throwaway copy (no Lean needed)
+python3 CascadeMemory/tools/selftest.py      the behaviours above, on a throwaway copy (no Lean needed)
 ```
 
 `facts.json` is extracted from the compiled declarations: signature, kind, axioms, a hash of each definition, what each statement refers to and what each proof refers to. Statuses in the views are computed from it at build time; no grade is written by hand. A statement is shown as *adopted* (it is in the Cascade release), *research corpus* (elaborated here against the release, not adopted), *recovery*, or *inherited* (an unchanged copy from its pin).
@@ -76,7 +76,7 @@ A review records the version of the passage it examined; a review of a section c
 ## Starting another subject
 
 ```
-memory.py new viability --title "Viability" --module Research.Memory.Corpus.Viability.Core
+memory.py new viability --title "Viability" --module CascadeMemory.Corpus.Viability.Core
 memory.py seed viability --card ID --card ID --commission CE-nn      pull the inherited cards and their cited Lean
 ```
 

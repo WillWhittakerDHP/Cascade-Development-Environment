@@ -1,5 +1,5 @@
 import Cascade.Support
-import Research.Memory.Corpus.Withdrawal.Resolution
+import CascadeMemory.Corpus.Withdrawal.Resolution
 
 /-!
 # Withdrawal · a worked inquiry: the shower and the ceiling stain

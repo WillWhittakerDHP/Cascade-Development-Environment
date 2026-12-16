@@ -7,19 +7,19 @@ leaves its residue and a full answer leaves the live list; withdrawing a declara
 spares independent results; a changed definition is reported for statements that still read the same; a review is
 marked as outrun when its passage changes.
 
-    python3 Research/Memory/tools/selftest.py [SUBJECT]        (default: withdrawal)
+    python3 CascadeMemory/tools/selftest.py [SUBJECT]        (default: withdrawal)
 """
 import filecmp, json, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MEM = os.path.dirname(HERE)
-ROOT = os.path.abspath(os.path.join(MEM, "..", ".."))
+ROOT = os.path.abspath(os.path.join(MEM, ".."))
 SUBJECT = sys.argv[1] if len(sys.argv) > 1 else "withdrawal"
 failures = []
 
 
 def run(tmp, *args, expect=0):
-    p = subprocess.run([sys.executable, "-I", os.path.join(tmp, "Research", "Memory", "memory.py"), *args],
+    p = subprocess.run([sys.executable, "-I", os.path.join(tmp, "CascadeMemory", "memory.py"), *args],
                        capture_output=True, text=True)
     out = p.stdout + p.stderr
     if (p.returncode != 0) != (expect != 0):
@@ -35,13 +35,13 @@ def check(name, cond, detail=""):
 
 def fresh():
     tmp = tempfile.mkdtemp(prefix="memory-selftest-")
-    shutil.copytree(MEM, os.path.join(tmp, "Research", "Memory"), ignore=shutil.ignore_patterns("build", "__pycache__"))
+    shutil.copytree(MEM, os.path.join(tmp, "CascadeMemory"), ignore=shutil.ignore_patterns("build", "__pycache__"))
     shutil.copy(os.path.join(ROOT, "VERSIONS.json"), tmp)
     return tmp
 
 
 def path(tmp, *parts):
-    return os.path.join(tmp, "Research", "Memory", "subjects", SUBJECT, *parts)
+    return os.path.join(tmp, "CascadeMemory", "subjects", SUBJECT, *parts)
 
 
 def read(tmp, *parts):

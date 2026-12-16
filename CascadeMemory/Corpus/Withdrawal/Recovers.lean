@@ -1,6 +1,6 @@
-import Research.Memory.Corpus.Withdrawal.Resolution
-import Research.Memory.Inherited.B005.WithdrawalSurvival
-import Research.Memory.Inherited.RR13.Ch9Relations
+import CascadeMemory.Corpus.Withdrawal.Resolution
+import CascadeMemory.Inherited.B005.WithdrawalSurvival
+import CascadeMemory.Inherited.RR13.Ch9Relations
 
 /-!
 # Withdrawal · the inherited statements, recovered
