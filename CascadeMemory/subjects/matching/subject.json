@@ -1,0 +1,14 @@
+{
+  "title": "Lifts of a relation to selections, and matching",
+  "namespaces": [],
+  "display_strip": [],
+  "modules": {
+    "CascadeMemory.Corpus.Matching.Selected": "corpus",
+    "CascadeMemory.Corpus.Matching.Pairs": "corpus",
+    "CascadeMemory.Corpus.Matching.Edges": "corpus",
+    "CascadeMemory.Corpus.Matching.Composition": "corpus",
+    "CascadeMemory.Corpus.Matching.Recovers": "recovers",
+    "CascadeMemory.Inherited.A001.MatchingHall": "inherited"
+  },
+  "also_describe": []
+}

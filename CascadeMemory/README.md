@@ -54,7 +54,7 @@ The account is Markdown with three additions:
 - A block starts `> [!kind] block-id` with kind `open`, `argued`, `limit`, `premise` or `note`. Inside it, `> from: card card` names inherited cards, `> grounds: decl` names the Lean it stands on (the witness of a limit, which is required and shown as *Shown by*; what an open or argued item *rests on*), and `> partial: decl` names what has settled part of an open item.
 - A name in backticks that is a declaration becomes a link to it.
 
-New Lean goes under `Corpus/<Subject>/`. A theorem that proves an inherited statement again says so in its docstring (`recovers: Full.Name @ pin`) and carries, beside it, `example : SameStatement (@new) (@Inherited.name) := ⟨rfl⟩`. Lean then checks that the two statements are the same type; the views list it as recovered only on that evidence.
+New Lean goes under `Corpus/<Subject>/`. A theorem that proves an inherited statement again says so in its docstring (`recovers: Full.Name @ pin`) and carries, beside it, `example : SameStatement (@new) (@Inherited.name) := trivial`. Lean then checks that the two statements are the same type; the views list it as recovered only on that evidence.
 
 ## Maintaining
 

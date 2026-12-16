@@ -15,6 +15,54 @@
    "verdict": "no false statement; wording defects",
    "note": "Read every sentence, embedded statement and block of the section and its subsections against Core, Infinite, Exclusion and Resolution at e84a00d8. No elaboration run. Found six defects of wording or fit, none a false statement; each is corrected in the revision that follows this one, which the reviewer has not read.",
    "digest": "81c3f1b8eafd5a61"
+  },
+  {
+   "section": "objects",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "no false statement; 3 wording defects",
+   "note": "One reading of every sentence, embedded statement and block against Core, Exclusion, Resolution, Infinite, Stain, Recovers, the adopted Cascade.Support and the two inherited copies, at commit 60086f4. No elaboration run. Every embedded statement matches its source. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Cited inherited declarations with no local copy (B006, B007, B010, A007, A008, Gen9) were not checked. Found: the underdetermined verdict does have an adopted declaration (what is missing is its rendering as exclusions); the shrink filter's test was misdescribed; one sentence about what 'nothing below' uses was too broad.",
+   "digest": "5df8353a399e9cb2"
+  },
+  {
+   "section": "what-survives",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "no false statement; 1 wording defect",
+   "note": "One reading of every sentence, embedded statement and block against Core, Exclusion, Resolution, Infinite, Stain, Recovers, the adopted Cascade.Support and the two inherited copies, at commit 60086f4. No elaboration run. Every embedded statement matches its source. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Cited inherited declarations with no local copy (B006, B007, B010, A007, A008, Gen9) were not checked. Found: 'need no hypothesis' omitted that survives_of_ground uses upward closure.",
+   "digest": "29471af955a93e9c"
+  },
+  {
+   "section": "particular-answer",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "no false statement; 1 overclaim, 1 miscitation, 2 wording defects",
+   "note": "One reading of every sentence, embedded statement and block against Core, Exclusion, Resolution, Infinite, Stain, Recovers, the adopted Cascade.Support and the two inherited copies, at commit 60086f4. No elaboration run. Every embedded statement matches its source. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Cited inherited declarations with no local copy (B006, B007, B010, A007, A008, Gen9) were not checked. Found: the corpus recovers two of the adopted finite statements, not all; a limit's witness list omitted the declaration that states it; completeness was called needed where it is only used; recorded_iff_support is the criterion only after a rewriting step.",
+   "digest": "0cbbc86fc074126b"
+  },
+  {
+   "section": "any-answer",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "no false statement; 1 overclaim, 1 miscitation, 1 wording defect",
+   "note": "One reading of every sentence, embedded statement and block against Core, Exclusion, Resolution, Infinite, Stain, Recovers, the adopted Cascade.Support and the two inherited copies, at commit 60086f4. No elaboration run. Every embedded statement matches its source. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Cited inherited declarations with no local copy (B006, B007, B010, A007, A008, Gen9) were not checked. Found: 'the smallest example' is not proved minimal (a one-premise instance exists by hand); an argued item rested on an instance of itself; the label-loss prose said 'lost' where the cited statement says only 'not warranted afterwards'.",
+   "digest": "6a578eda6fbd759f"
+  },
+  {
+   "section": "stain",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "one sentence false as worded; 1 miscitation",
+   "note": "One reading of every sentence, embedded statement and block against Core, Exclusion, Resolution, Infinite, Stain, Recovers, the adopted Cascade.Support and the two inherited copies, at commit 60086f4. No elaboration run. Every embedded statement matches its source. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Cited inherited declarations with no local copy (B006, B007, B010, A007, A008, Gen9) were not checked. The model, the table, the three supports and each withdrawal match Stain.lean. Found: the interpretive premise said weakening one detection law loses the exclusion, where it loses only the support that used that law; an argued item cited the wrong grounds.",
+   "digest": "c9186c864618b177"
+  },
+  {
+   "section": "beyond",
+   "by": "cascade-critic, CE-30 (independent)",
+   "on": "2026-12-16",
+   "verdict": "no false statement about the corpus; 2 overclaims, 1 miscitation",
+   "note": "One reading of every sentence, embedded statement and block against Core, Exclusion, Resolution, Infinite, Stain, Recovers, the adopted Cascade.Support and the two inherited copies, at commit 60086f4. No elaboration run. Every embedded statement matches its source. Each discrepancy is corrected in the revision that follows this one, which the reviewer has not read. Cited inherited declarations with no local copy (B006, B007, B010, A007, A008, Gen9) were not checked. Found: 'coarsest description stable under withdrawal' dropped the second hypothesis of the inherited theorem; an essentiality claim dropped 'the catalogue excludes'; one citation named the wrong declaration for failure of the support form. Notes with no local ground (meet-futures, referents, obstruction catalogue, dependent records) could not be checked.",
+   "digest": "1855f8e855512911"
   }
  ]
 }
