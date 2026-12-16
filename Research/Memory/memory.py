@@ -577,14 +577,18 @@ def md_inline(S, t, link=True):
         keep.append(h)
         return f"\x00{len(keep) - 1}\x00"
 
+    def text(s):
+        """Escaped code text; a long dotted or underscored name may break after `.`, `_` or `/`."""
+        return re.sub(r"([._/])(?=[A-Za-z])", r"\1<wbr>", html.escape(s, quote=False))
+
     def code(m):
-        raw = m.group(2).strip() if m.group(2).strip() else m.group(2)
+        raw = m.group(2).strip() or m.group(2)
         full = S.resolve(raw) if link else None
         if full:
-            return stash(f'<a class="decl" href="#" data-decl="{html.escape(full)}"><code>{html.escape(S.display(raw), quote=False)}</code></a>')
+            return stash(f'<a class="decl" href="#" data-decl="{html.escape(full)}"><code>{text(S.display(raw))}</code></a>')
         if link and raw in S.blocks:
-            return stash(f'<a class="blk" href="#b-{html.escape(raw)}"><code>{html.escape(raw, quote=False)}</code></a>')
-        return stash(f"<code>{html.escape(raw, quote=False)}</code>")
+            return stash(f'<a class="blk" href="#b-{html.escape(raw)}"><code>{text(raw)}</code></a>')
+        return stash(f"<code>{text(raw)}</code>")
 
     def anchor(m):
         url = html.unescape(m.group(2))
@@ -598,12 +602,14 @@ def md_inline(S, t, link=True):
         if not S.section(sid):
             return m.group(0)
         return stash(f'<a class="sec" href="#{html.escape(sid)}">§{html.escape(sid)}</a>') + m.group(1)[len(sid):]
-    t = re.sub(r"(`+)(.+?)\1(?!`)", code, t)
-    t = re.sub(r"\\([\\`*_{}\[\]()#+.!|>§-])", lambda m: stash(html.escape(m.group(1))), t)
+    # code spans and backslash escapes are read left to right together, so `\` is code and \` is a literal backtick
+    t = re.sub(r"(`+)(.+?)\1(?!`)|\\([\\`*_{}\[\]()#+.!|>§-])",
+               lambda m: code(m) if m.group(1) else stash(html.escape(m.group(3))), t)
     t = html.escape(t, quote=False)
     t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", anchor, t)
     if link:
         t = re.sub(r"§([\w-]+)", section, t)
+    t = re.sub(r"\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*", r"<strong><em>\1</em></strong>", t)
     t = re.sub(r"\*\*(?=\S)(.+?)(?<=\S)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<![\w*])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\w*])", r"<em>\1</em>", t)
     return re.sub(r"\x00(\d+)\x00", lambda m: keep[int(m.group(1))], t)
