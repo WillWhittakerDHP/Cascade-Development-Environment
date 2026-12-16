@@ -166,7 +166,7 @@ def git(repo, *args, env=None, timeout=30, input=None):
 def wip_repos(inp):
     """The repositories a session's work lives in: the project's, and the hook's working directory's if different."""
     roots = []
-    for d in (os.environ.get("CLAUDE_PROJECT_DIR"), inp.get("cwd"), str(Path(__file__).resolve().parents[2])):
+    for d in inp.get("repos") or (os.environ.get("CLAUDE_PROJECT_DIR"), inp.get("cwd")):
         if not d:
             continue
         try:
@@ -196,8 +196,8 @@ def save_wip_repo(repo, cid, sid, budget):
                           text=True).stdout.strip()
     if prev and subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", head, prev]).returncode == 0:
         parent = prev                       # a second stop in one session builds on its first save
-    # What changed: tracked edits and deletions against HEAD, and new files .gitignore does not exclude.
-    changed = [p for p in git(repo, "diff", "--name-only", "-z", "--no-renames", "HEAD").split("\0") if p]
+    # What changed: tracked edits and deletions against the parent, and new files .gitignore does not exclude.
+    changed = [p for p in git(repo, "diff", "--name-only", "-z", "--no-renames", parent).split("\0") if p]
     new = [p for p in git(repo, "ls-files", "-o", "--exclude-standard", "-z").split("\0") if p]
     take, skipped = [], []
     for p in changed + new:
@@ -219,9 +219,13 @@ def save_wip_repo(repo, cid, sid, budget):
     with tempfile.TemporaryDirectory(prefix="cascade-wip-") as tmp:
         env = {"GIT_INDEX_FILE": str(Path(tmp) / "index")}
         git(repo, "read-tree", parent, env=env)
-        if take:
-            git(repo, "add", "-A", "--pathspec-from-file=-", "--pathspec-file-nul", env=env,
-                input="\0".join(take).encode())
+        here = [p for p in take if os.path.lexists(Path(repo) / p)]
+        gone = [p for p in take if p not in here]
+        if here:
+            git(repo, "add", "-A", "--pathspec-from-file=-", "--pathspec-file-nul", env=env, input="\0".join(here).encode())
+        if gone:
+            git(repo, "rm", "-q", "--cached", "--ignore-unmatch", "--pathspec-from-file=-", "--pathspec-file-nul",
+                env=env, input="\0".join(gone).encode())
         tree = git(repo, "write-tree", env=env).strip()
         status = git(repo, "diff", "--cached", "--name-status", "--no-renames", parent, env=env).strip()
     rec["files"] = status.splitlines()
@@ -243,8 +247,8 @@ def save_wip_repo(repo, cid, sid, budget):
     if sha == head and git(repo, "for-each-ref", "--contains", sha, "--count=1", "refs/remotes/origin").strip():
         rec["state"] = "nothing to save"     # clean, and every commit is already on the remote
         return rec
-    err = None
-    for attempt in range(3):
+    err, own = None, f"claude/wip-{cid}-{sid8}"
+    for attempt in range(4):
         left = budget - (time.monotonic() - t0)
         if left < 5:
             err = err or "out of time"
@@ -255,8 +259,11 @@ def save_wip_repo(repo, cid, sid, budget):
             break
         except Exception as e:  # noqa: BLE001
             err = str(e)[-300:]
-            if "rejected" in err or "non-fast-forward" in err:
-                break                       # never forced: a diverged branch needs a person
+            if "rejected" in err or "non-fast-forward" in err or "fetch first" in err:
+                if target == own:
+                    break                   # never forced
+                target = rec["target"] = own  # the branch moved on without this session: a branch of its own
+                continue
             time.sleep(min(2 ** attempt, 4))
     rec["state"] = "pushed" if err is None else "NOT PUSHED"
     if err:
@@ -283,10 +290,10 @@ def wip_text(cid, recs):
     """The return a successor finds in commission_status: where the work is, what it holds, how to recover it."""
     lines = [f"Unfinished engineering work of {cid}, saved by the stop hook at compaction. It is NOT reviewed or "
              "approved: recover it, check it, and finish it. Recovery (exact state, on the original base):",
-             "", "    git fetch origin <target> && git checkout -B <your-branch> <commit> && git reset --mixed HEAD~1",
-             "", "(the reset is only for a WIP-SAVE commit; when `commit` equals `base` the work was already "
-             "committed and only needed pushing). To carry it onto a newer base instead: "
-             "`git cherry-pick --no-commit <commit>`.", ""]
+             "", "    git fetch origin <target> && git checkout -B <your-branch> <commit> && git reset --mixed <base>",
+             "", "(`base` is the stopped session's HEAD, its own commits included; when `commit` equals `base` the "
+             "work was already committed and only needed pushing). To carry it onto a newer base instead: "
+             "`git diff <base> <commit> | git apply --3way`.", ""]
     for r in recs:
         lines.append(f"- repo {Path(r['repo']).name}: {r.get('state')}"
                      + (f"; target `{r['target']}`, commit `{r['commit']}`, base `{r['base']}`" if r.get("commit") else "")
@@ -634,7 +641,7 @@ def wip_retry():
         print("No failed save to retry.")
         sys.exit(0)
     cid, sid = st["commission"], st.get("session_id") or "unknown"
-    st["wip"] = save_wip({"session_id": sid}, cid, budget=90.0)
+    st["wip"] = save_wip({"session_id": sid, "repos": [r["repo"] for r in st["wip"]]}, cid, budget=90.0)
     r, err = lab("return_file", {"commission": cid, "participant_id": "lead", "compacted": True,
                                  "report_request_id": "wip-retry-" + re.sub(r"[^A-Za-z0-9]", "", sid)[:12],
                                  "text": wip_text(cid, st["wip"])}, timeout=20)

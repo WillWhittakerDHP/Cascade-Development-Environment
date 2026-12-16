@@ -11,7 +11,8 @@ from pathlib import Path
 
 HOOK = Path(__file__).resolve().parents[2] / ".claude/hooks/cascade_stop.py"
 T = Path(tempfile.mkdtemp(prefix="cascade-stop-test-"))
-ENV = {k: v for k, v in os.environ.items() if k not in ("CASCADE_LAB_URL", "CASCADE_LAB_TOKEN", "CASCADE_COMMISSION")}
+ENV = {k: v for k, v in os.environ.items() if k not in ("CASCADE_LAB_URL", "CASCADE_LAB_TOKEN", "CASCADE_COMMISSION",
+                                                                "CLAUDE_PROJECT_DIR")}  # never save this checkout
 ENV["CASCADE_HOME"] = str(T / "home")
 passed = failed = 0
 
@@ -391,7 +392,7 @@ fresh = T / "fresh"
 sh("git", "clone", "-q", str(remote), str(fresh))
 sh("git", "fetch", "-q", "origin", "claude/eng-x", cwd=fresh)
 sh("git", "checkout", "-qB", "claude/successor", w["commit"], cwd=fresh)
-sh("git", "reset", "-q", "--mixed", "HEAD~1", cwd=fresh)
+sh("git", "reset", "-q", "--mixed", w["base"], cwd=fresh)
 same = all((fresh / p).read_text() == (work / p).read_text() for p in ("keep.py", "sub/new.py", "staged.py", "done.py"))
 ok(same and not (fresh / "gone.py").exists() and not (fresh / ".env").exists() and not (fresh / "leak.txt").exists()
    and sh("git", "rev-parse", "HEAD", cwd=fresh) == before[1], "fresh clone recovers edits, new files, deletions and the unpushed commit")
@@ -412,8 +413,8 @@ for cmd, want in ((retry, None), (retry + "; cat ~/.ssh/id_rsa", "deny"), ("git 
 sh("git", "remote", "set-url", "origin", str(remote), cwd=work)
 r = subprocess.run([sys.executable, "-I", str(HOOK), "wip-save"], env=WENV, capture_output=True, text=True, timeout=120)
 st = json.loads((T / "home/stopped/elead2.json").read_text())
-ok(st["wip"][0].get("state") == "pushed" and "x = 5" in sh("git", "show", f"{st['wip'][0]['commit']}:keep.py", cwd=work),
-   "the retry saves the work once the remote answers", r.stdout[-200:])
+ok(st["wip"][0].get("state") == "pushed" and st["wip"][0]["target"] == "claude/wip-CE-99-elead2" and "x = 5" in sh("git", "show", f"{st['wip'][0]['commit']}:keep.py", cwd=work),
+   "the retry saves the work once the remote answers (on a branch of its own: elead1's save moved claude/eng-x)", r.stdout[-200:])
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "elead2", "transcript_path": e_t,
                  "tool_name": "Bash", "tool_input": {"command": retry}}, env=WENV)
 ok(decision(o) == "deny", "after a successful save the retry command is refused like any other shell command")
