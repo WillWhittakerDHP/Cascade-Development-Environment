@@ -1,7 +1,13 @@
 {
   "title": "Support, exclusion and withdrawal",
-  "namespaces": ["Corpus.Withdrawal", "Corpus.Withdrawal.Stain", "Cascade.Support"],
-  "display_strip": ["Corpus.Withdrawal."],
+  "namespaces": [
+    "Corpus.Withdrawal",
+    "Corpus.Withdrawal.Stain",
+    "Cascade.Support"
+  ],
+  "display_strip": [
+    "Corpus.Withdrawal."
+  ],
   "modules": {
     "Research.Memory.Corpus.Withdrawal.Core": "corpus",
     "Research.Memory.Corpus.Withdrawal.Infinite": "corpus",
@@ -12,5 +18,27 @@
     "Research.Memory.Inherited.B005.WithdrawalSurvival": "inherited",
     "Research.Memory.Inherited.RR13.Ch9Relations": "inherited"
   },
-  "also_describe": ["Cascade.Support.exists_support", "Cascade.Support.recorded_iff_support"]
+  "also_describe": [
+    "Cascade.Support.exists_support",
+    "Cascade.Support.recorded_iff_support"
+  ],
+  "bridges": [
+    {
+      "name": "b007",
+      "file": "Research/Memory/bridges/B007Bridge.lean",
+      "base": "exp:a3d42b5b430077971d14888c7a4cb1d9cbea367a",
+      "inherited": [
+        "Research/B007/CriticGroundsReview.lean",
+        "Research/B006/CriticGrounds.lean",
+        "Research/B006/Grounds.lean",
+        "Research/B005/MeetFutures.lean",
+        "Research/B005/WithdrawalSurvival.lean",
+        "Research/B005/RestrictionFutures.lean",
+        "Research/B004/OverlapResolution.lean"
+      ],
+      "shows": "The B005 to B007 vocabulary (IsMinU, Min, MinComplete, Compact) is the corpus vocabulary by definition; B006's D is the corpus Resolving cut down to a catalogue; B007's demand-level criterion follows, with its own statement, from survives_iff.",
+      "checked": "not run on this text"
+    }
+  ],
+  "missing_material": []
 }
