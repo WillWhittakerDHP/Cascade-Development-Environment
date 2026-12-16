@@ -7,7 +7,7 @@
     "criterion",
     "infinite"
    ],
-   "note": "Carried: support theory uses only upward closure, supports are minimal members, every upward-closed family is realized, and 'essential = in every support' holds beyond finite catalogues (here under minimal-ground completeness, which compactness implies); residue: relevant-premises-suffice (`relevant_suffice_of_compact`), compactness from finitely many forbidden situations (`compactIn_of_finite_bad`), the hull characterizations of essential and relevant, and the 1.0.1 usage trace of `Cascade.Support`."
+   "note": "Carried: support theory uses only upward closure, supports are minimal members, every upward-closed family is realized, and 'essential = in every support' holds beyond finite catalogues (here under minimal-ground completeness, which compactness implies); residue: that the relevant premises alone exclude (`relevant_suffice_of_compact`), compactness from finitely many forbidden situations (`compactIn_of_finite_bad`), the hull characterizations of essential and relevant, and the 1.0.1 usage trace of `Cascade.Support`."
   },
   "akqgq8k2": {
    "disposition": "outside",

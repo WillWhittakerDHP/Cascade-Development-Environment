@@ -725,9 +725,15 @@ def explorer_html(S):
     def lean_lines(d):
         """A statement as one block per source line, so the page can hang wrapped lines under their indentation."""
         short, out = S.display(d["name"]), []
-        for k, ln in enumerate(S.display(d.get("signature") or d["name"]).split("\n")):
+        src = d.get("source")                     # a definition is shown in full, as written
+        for k, ln in enumerate((src or S.display(d.get("signature") or d["name"])).split("\n")):
             body = esc(ln, quote=False)
-            if k == 0:
+            if k == 0 and src:
+                m = re.match(r"((?:\w+\s+)*?(?:def|inductive|structure|abbrev|opaque))\s+(\S+)(.*)$", ln)
+                if m:
+                    body = (f'<span class="kw">{esc(m.group(1))}</span> <b>{esc(m.group(2), quote=False)}</b>'
+                            + esc(m.group(3), quote=False))
+            elif k == 0:
                 if ln.startswith(short):
                     body = f"<b>{esc(short, quote=False)}</b>" + esc(ln[len(short):], quote=False)
                 if d.get("kind"):
@@ -781,7 +787,7 @@ def explorer_html(S):
         head = f'<{tag}>{md_inline(S, s["title"], link=False)}</{tag}>' if s["title"] else ""
         secs.append(f'<section id="{esc(s["id"])}" data-sec="{esc(s["id"])}">{head}{"".join(parts)}</section>')
     data = {
-        "decls": {n: {"sig": S.display(d.get("signature") or n), "kind": d.get("kind"), "role": S.role(d), "module": d.get("module"),
+        "decls": {n: {"sig": d.get("source") or S.display(d.get("signature") or n), "kind": d.get("kind"), "role": S.role(d), "module": d.get("module"),
                       "line": d.get("line"), "doc": d.get("doc"), "docHtml": doc_html(d), "status": evidence(n, d),
                       "axioms": d.get("axioms", []),
                       "refs": [r for r in d.get("refs", []) if r in S.decls], "usedBy": sorted(S.used_by.get(n, ())),
