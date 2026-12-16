@@ -98,8 +98,19 @@ if f=$(open_ lessons); then
 fi
 if f=$(open_ lab); then
   b=""; for t in "$T"/lab/*.tar; do [ -e "$t" ] && { tar -tf "$t" >/dev/null 2>&1 || b="$b $(basename "$t")"; }; done
-  nb=$(ls "$T"/lab/*.bundle 2>/dev/null | wc -l | tr -d ' ')
-  [ -z "$b" ] && say "lab: $f decrypts; gateway state, /etc/cascade and $nb workspace bundles read" || bad "lab: unreadable:$b"
+  nb=$(ls "$T"/lab/*.bundle 2>/dev/null | wc -l | tr -d ' '); nc=$(ls "$T"/lab/*-changes.tar 2>/dev/null | wc -l | tr -d ' ')
+  [ -z "$b" ] && say "lab: $f decrypts; gateway state, /etc/cascade, $nb workspace bundles and $nc workspace change sets read" || bad "lab: unreadable:$b"
+fi
+# Historical archives (#433): staged originals that archive:sha256 citations name; each must match its digest.
+if f=$(open_ historical); then
+  b=""; n=0
+  if tar -C "$T/historical" -xf "$T/historical/historical.tar" 2>/dev/null; then
+    for e in "$T"/historical/historical-archives/*/; do
+      [ -d "$e" ] || continue; n=$((n + 1)); h=$(basename "$e")
+      [ "$(shasum -a 256 < "$e/source.zip" | cut -c1-64)" = "$h" ] || b="$b ${h:0:12}"
+    done
+  else b=" historical.tar"; fi
+  [ -z "$b" ] && say "historical: $f decrypts; $n staged originals match their SHA-256" || bad "historical: $f wrong:$b"
 fi
 # Retired workspaces: verify the sealed unpublished commits and changed-file archives.
 if f=$(open_ retired); then
