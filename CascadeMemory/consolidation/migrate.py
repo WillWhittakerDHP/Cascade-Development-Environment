@@ -222,8 +222,13 @@ class Plan:
                 note(dig, c, s, "small shape shared by unrelated files")
                 continue
             keep.append((dig, c, s, rename, same_file))
-        # a merge needs every copy it is stated over to be merged too
+        # a merge needs every copy it is stated over to be merged too, and a file cannot import a survivor's
+        # module while it still declares, differently, a name that module's imports declare (diverged versions)
         merged = {c for _, c, _, _, _ in keep}
+        by_unit = collections.defaultdict(list)
+        for d in D:
+            by_unit[d["unit"]].append(d)
+        diverged = set()
         while True:
             drop = set()
             for dig, c, s, rename, same_file in keep:
@@ -234,6 +239,21 @@ class Plan:
                     if sx is not None and sx != x and x not in merged:
                         drop.add(c)
                         break
+            targets = collections.defaultdict(set)
+            for dig, c, s, rename, same_file in keep:
+                if c in merged and c not in drop and not same_file:
+                    targets[D[c]["unit"]] |= self.pop.closure[self.pop.unit_ids[D[s]["unit"]]]
+            for unit, tg in targets.items():
+                clash = False
+                for d in by_unit[unit]:
+                    if self.an.root[d["i"]] in merged or d["private"]:
+                        continue
+                    if any(j != d["i"] and D[j]["unit"] in tg for j in self.pop.by_name.get(d["name"], ())):
+                        clash = True
+                        break
+                if clash:
+                    diverged.add(unit)
+                    drop |= {c for _, c, _, _, sf in keep if c in merged and D[c]["unit"] == unit and not sf}
             if not drop:
                 break
             merged -= drop
@@ -241,6 +261,8 @@ class Plan:
         for dig, c, s, rename, same_file in keep:
             if c in merged:
                 self.merges.append((dig, c, s, rename, same_file))
+            elif D[c]["unit"] in diverged and not same_file:
+                note(dig, c, s, "the two files declare one name differently (diverged versions)")
             else:
                 note(dig, c, s, "stated over a copy that is not merged")
         # units: one per file that loses declarations
