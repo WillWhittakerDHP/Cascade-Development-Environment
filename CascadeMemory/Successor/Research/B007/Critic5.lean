@@ -67,7 +67,6 @@ theorem not_dep_to0 (x : Fin 3) : ¬ S.Dep x 0 := by
   rintro ⟨B, hB, h0⟩
   fin_cases x <;> simp [S] at hB <;> subst hB <;> simp at h0
 
-def kind : Fin 3 → Bool := fun d => decide (d ≠ 0)
 
 def rule : Fin 3 → (Fin 3 → Option ℕ) → Option ℕ :=
   fun d κ => if d = 1 then κ 2 else if d = 2 then κ 1 else none
@@ -86,13 +85,13 @@ theorem not_wf : ¬ WellFounded (Ante S) := by
 
 /-- Two consistent assignments for the same stored contents. -/
 theorem not_unique :
-    Consistent kind rule ![some 7, none, none] ![some 7, none, none] ∧
-      Consistent kind rule ![some 7, none, none] ![some 7, some 5, some 5] := by
+    Consistent B007.CorrectionReach.ChainComputed.allC rule ![some 7, none, none] ![some 7, none, none] ∧
+      Consistent B007.CorrectionReach.ChainComputed.allC rule ![some 7, none, none] ![some 7, some 5, some 5] := by
   constructor <;> intro d <;> fin_cases d <;> rfl
 
-theorem not_reach (d : Fin 3) (hd : d ≠ 0) : ¬ Reach S kind 0 d := by
+theorem not_reach (d : Fin 3) (hd : d ≠ 0) : ¬ Reach S B007.CorrectionReach.ChainComputed.allC 0 d := by
   intro h
-  have h' : Relation.ReflTransGen S.Dep d 0 := reach_sub_down S kind 0 h
+  have h' : Relation.ReflTransGen S.Dep d 0 := reach_sub_down S B007.CorrectionReach.ChainComputed.allC 0 h
   rcases Relation.ReflTransGen.cases_tail h' with h | ⟨c, -, hc⟩
   · exact hd h.symm
   · exact not_dep_to0 c hc
@@ -100,10 +99,10 @@ theorem not_reach (d : Fin 3) (hd : d ≠ 0) : ¬ Reach S kind 0 d := by
 /-- **The bound `changed_sub_computed_reach` fails without well-foundedness**: correcting the stored
 entry `0` (7 to 3), a consistent recomputation changes entry `1`, which is not reachable from `0`. -/
 theorem bound_fails :
-    Consistent kind rule ![some 7, none, none] ![some 7, none, none] ∧
-      Consistent kind rule ![some 3, none, none] ![some 3, some 5, some 5] ∧
+    Consistent B007.CorrectionReach.ChainComputed.allC rule ![some 7, none, none] ![some 7, none, none] ∧
+      Consistent B007.CorrectionReach.ChainComputed.allC rule ![some 3, none, none] ![some 3, some 5, some 5] ∧
       (![some 3, some 5, some 5] : Fin 3 → Option ℕ) 1 ≠ ![some 7, none, none] 1 ∧
-      ¬ Reach S kind 0 1 := by
+      ¬ Reach S B007.CorrectionReach.ChainComputed.allC 0 1 := by
   refine ⟨?_, ?_, by simp, not_reach 1 (by decide)⟩ <;> intro d <;> fin_cases d <;> rfl
 
 end Cycle

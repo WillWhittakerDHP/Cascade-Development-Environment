@@ -160,15 +160,11 @@ theorem orgOut_participants_settled :
 
 /-! ## P5. Exact detection is doing the decisive work -/
 
-/-- Sound but incomplete detection: perceived odor implies gas at the fixture, not conversely
-(the inspector may miss faint smoke).  Charge law unchanged. -/
-def lawfulW (org : Org) (m : Inside × Outside) : Bool :=
-  (!m.2.odor || gasAtFixture org m.1) && (!m.2.test || m.1.sewer == .charged)
 
-def ΓW (org : Org) : Set (Inside × Outside) := {m | lawfulW org m = true}
+def ΓW (org : Org) : Set (Inside × Outside) := {m | B3A05.lawfulLimit org m = true}
 
 instance (org : Org) (m : Inside × Outside) : Decidable (m ∈ ΓW org) :=
-  inferInstanceAs (Decidable (lawfulW org m = true))
+  inferInstanceAs (Decidable (B3A05.lawfulLimit org m = true))
 
 theorem incomplete_detection :
     Field.Underdetermined (restrict (ΓW orgOut) (ev true false)) (isolates orgOut ∘ Prod.fst) ∧
@@ -177,7 +173,7 @@ theorem incomplete_detection :
       (xs 0 .seated .clear .charged, ⟨true, false⟩), by decide, by decide⟩,
     ⟨⟨(xs 0 .seated .clear .charged, ⟨true, true⟩), by decide⟩, ?_⟩⟩
   rintro ⟨x, y⟩ ⟨hm, he⟩
-  change lawfulW orgOut (x, y) = true at hm
+  change B3A05.lawfulLimit orgOut (x, y) = true at hm
   revert x y; decide
 
 /-! ## P6. The misaligned model is the untested model with an idle coordinate -/

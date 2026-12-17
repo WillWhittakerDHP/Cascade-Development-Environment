@@ -34,7 +34,7 @@ elab "#deps " id:ident : command => do
 #deps B1A02.SeparatorBridge.feasible_append_of_cut_image
 #deps B1A02.SeparatorBridge.feasible_single
 #deps B1A02.SeparatorBridge.separator_via_cut
-#deps B1A02.SeparatorBridge.separator_via_cut_eq
+#deps Cascade.TreeFamily.Tree.separator
 #deps Cascade.TreeFamily.Tree.separator
 
 end B1A02.Critic1Deps

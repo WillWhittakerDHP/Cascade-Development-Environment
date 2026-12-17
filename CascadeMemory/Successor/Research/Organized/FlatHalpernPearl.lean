@@ -1,5 +1,6 @@
 import Mathlib
 import Research.FlatHPEditBridge
+import Research.RelativeSplitThreeCoords
 
 open FlatHPEditBridge (ModHP OrigHP UpdHP cfg)
 
@@ -99,44 +100,43 @@ namespace Idle
 /-- `C = x₁ ∨ (x₀ ∧ x₂)`. -/
 def C (x : Fin 3 → Bool) : Bool := x 1 || (x 0 && x 2)
 
-def act : Fin 3 → Bool := ![true, true, false]
 
 /-- **Original HP accepts `x₀ = 1`.** -/
-theorem orig : OrigHP C act 0 := by
+theorem orig : OrigHP C RelativeSplit.Ternary.L3 0 := by
   refine ⟨rfl, {1, 2}, by decide, ![false, false, true], false, by decide, by decide⟩
 
 /-- **Updated HP rejects it.** -/
-theorem not_upd : ¬ UpdHP C act 0 := by
+theorem not_upd : ¬ UpdHP C RelativeSplit.Ternary.L3 0 := by
   rintro ⟨-, W, hiW, w, v, hfail, hall⟩
   have hhold := hall W (subset_refl _)
   -- the failing and holding configurations force 1 ∈ W, w 1 = false, 2 ∈ W, w 2 = true
   have h1 : 1 ∈ W ∧ w 1 = false := by
     by_contra hn
-    have : cfg act 0 v W w 1 = true := by
+    have : cfg RelativeSplit.Ternary.L3 0 v W w 1 = true := by
       by_cases h : (1 : Fin 3) ∈ W
       · have : w 1 = true := by
           by_contra hw; exact hn ⟨h, by simpa using hw⟩
         simp [cfg, h, this]
-      · simp [cfg, h, act]
+      · simp [cfg, h, RelativeSplit.Ternary.L3]
     simp [C, this] at hfail
   have h2 : 2 ∈ W ∧ w 2 = true := by
     by_contra hn
-    have : cfg act 0 (act 0) W w 2 = false := by
+    have : cfg RelativeSplit.Ternary.L3 0 (RelativeSplit.Ternary.L3 0) W w 2 = false := by
       by_cases h : (2 : Fin 3) ∈ W
       · have : w 2 = false := by
           by_contra hw; exact hn ⟨h, by simpa using hw⟩
         simp [cfg, h, this]
-      · simp [cfg, h, act]
-    have h1' : cfg act 0 (act 0) W w 1 = false := by simp [cfg, h1.1, h1.2]
+      · simp [cfg, h, RelativeSplit.Ternary.L3]
+    have h1' : cfg RelativeSplit.Ternary.L3 0 (RelativeSplit.Ternary.L3 0) W w 1 = false := by simp [cfg, h1.1, h1.2]
     simp [C, this, h1'] at hhold
   have hsub : ({1} : Finset (Fin 3)) ⊆ W := by simpa using h1.1
   have := hall {1} hsub
-  have e1 : cfg act 0 (act 0) {1} w 1 = false := by simp [cfg, h1.2]
-  have e2 : cfg act 0 (act 0) {1} w 2 = false := by simp [cfg, act]
+  have e1 : cfg RelativeSplit.Ternary.L3 0 (RelativeSplit.Ternary.L3 0) {1} w 1 = false := by simp [cfg, h1.2]
+  have e2 : cfg RelativeSplit.Ternary.L3 0 (RelativeSplit.Ternary.L3 0) {1} w 2 = false := by simp [cfg, RelativeSplit.Ternary.L3]
   simp [C, e1, e2] at this
 
 /-- **Modified HP rejects it**: `x₀` is not actually but-for. -/
-theorem not_mod : ¬ ModHP C act 0 := by
+theorem not_mod : ¬ ModHP C RelativeSplit.Ternary.L3 0 := by
   rw [modHP_iff_pivotal]
   rintro ⟨-, -, x', -, hx', hx'C⟩
   apply hx'C

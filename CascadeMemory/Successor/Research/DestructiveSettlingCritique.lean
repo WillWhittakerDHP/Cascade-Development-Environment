@@ -1,5 +1,6 @@
 import Research.DestructiveTestSettling
 import Research.ClearingRead
+import Research.B027.HistoryRecords
 
 open ClearingRead.GroundStep (step)
 
@@ -200,10 +201,7 @@ namespace GroundStep
 variable {F X Y : Type*} (r : X → Y) (T : X → X)
 
 
-def filt (G : Set F) (H : Set (F × X)) : Set (F × X) := {p | p ∈ H ∧ p.1 ∈ G}
-
-
-theorem filt_comm (G G' : Set F) (H : Set (F × X)) : filt G (filt G' H) = filt G' (filt G H) := by
-  ext p; simp only [filt, Set.mem_ofPred_eq]; tauto
+theorem filt_comm (G G' : Set F) (H : Set (F × X)) : B027.HistoryRecords.adm G (B027.HistoryRecords.adm G' H) = B027.HistoryRecords.adm G' (B027.HistoryRecords.adm G H) := by
+  ext p; simp only [B027.HistoryRecords.adm, Set.mem_ofPred_eq]; tauto
 
 end GroundStep

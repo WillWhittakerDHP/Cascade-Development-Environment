@@ -86,6 +86,6 @@ end B3A13.Change
 #print axioms B3A13.Change.Table.present_sufficient_magazine
 #print axioms B3A13.Change.Table.present_sufficient_on_A
 #print axioms B3A13.Change.Table.onlyBook_not_backward
-#print axioms B3A13.Change.present_sufficient_iff_of_grounds
-#print axioms B3A13.Change.present_sufficient_on_iff_of_grounds
+#print axioms B3A13.Change.present_sufficient_iff
+#print axioms B3A13.Change.present_sufficient_on_iff
 #print axioms B3A13.Change.present_sufficient_grounds_iff_eq_joint

@@ -88,16 +88,6 @@ theorem sufficient_congr_cells {I : Issue X} {t : ι → X → P} {M N : Set ι}
     Sufficient I t M Γ ↔ Sufficient I t N Γ :=
   ⟨fun hs x hx => h x hx ▸ hs x hx, fun hs x hx => (h x hx).symm ▸ hs x hx⟩
 
-/-- **1, `sufficientD_iff_hits` as an instance.** Under the meet condition the compound test `J`
-can be replaced by the menu of its single tests, and `sufficient_iff_hits` for that menu is
-`Beyond.HitsD`. (Same statement as `Choice.Beyond.sufficientD_iff_hits`, derived through the
-compound redescription.) -/
-theorem sufficientD_iff_hits' {I : Issue X} {tJ : Set ι → X → P} {J : Set ι} {Γ : Set X}
-    (hI : DownClosed I) (h : MeetAt tJ J Γ) : SufficientD I tJ J Γ ↔ HitsD I tJ J Γ := by
-  rw [sufficientD_iff_sufficient_compound,
-    sufficient_congr_cells ((meetAt_iff_cells_eq tJ J Γ).1 h), sufficient_iff_hits hI]
-  simp only [HitsD, singles, Set.exists_mem_image]
-  exact Iff.rfl
 
 /-- **1, exactness.** The meet condition at `J` on `Γ` holds iff, for every downward-closed issue,
 the compound test `J` and the menu of its single tests are equally sufficient. -/

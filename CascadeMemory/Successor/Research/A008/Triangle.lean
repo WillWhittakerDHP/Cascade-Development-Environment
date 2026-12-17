@@ -154,15 +154,5 @@ instance (a c : Val) (F : Finset Edge) : Decidable (admComp a c F) :=
 /-- Computed: the composed and direct admissions agree on all `9 × 8` inputs. -/
 theorem admComp_iff_admF : ∀ a c F, admComp a c F ↔ admF a c F := by decide
 
-/-- Proved: the same agreement from `tri_compose`, for every finite withdrawal. -/
-theorem admComp_iff_admF' (a c : Val) (F : Finset Edge) : admComp a c F ↔ admF a c F := by
-  rw [← admTri_coe, tri_compose]
-  simp only [admComp, Composed, AdmS, vL, vR, Finset.coe_subset, Prod.exists]
-  constructor
-  · rintro ⟨h13, t, h12, h23⟩
-    exact ⟨h13, t, ⟨a, t, rfl, rfl, h12⟩, ⟨t, c, rfl, rfl, h23⟩⟩
-  · rintro ⟨h13, t, ⟨a', t', h1, h2, h12⟩, ⟨t'', c', h3, h4, h23⟩⟩
-    subst h1 h2 h3 h4
-    exact ⟨h13, _, h12, h23⟩
 
 end Research.A008.Compose.Triangle

@@ -1,4 +1,6 @@
 import Cascade.Assembly.JoinTree
+import Cascade.TreeFamily
+import Research.B002.CutAbstract
 
 /-!
 # B1-A02 — the §5.4 separator theorem and §10.3 field locality share one premise: `Tree.cut_image`
@@ -46,20 +48,6 @@ theorem iface_of_join {M X Y I : Type} {Γ : Set M} (ins : M → X) (out : M →
     simp only [Prod.mk.injEq] at he
     simp only [he.1]
 
-/-- **The same premise gives amalgamation**: if the image of the family under the two parts is a
-compatible join over the interface, the parts amalgamate. -/
-theorem amalg_of_image_join {M X Y I : Type} {Γ : Set M} (S : PreSurgery Γ X Y I)
-    (Γ₁ : Set X) (Γ₂ : Set Y)
-    (h : (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y)) :
-    Amalg S := by
-  intro m hm m' hm' he
-  have h1 : (S.ins m, S.out m) ∈ join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) := h ▸ ⟨m, hm, rfl⟩
-  have h2 : (S.ins m', S.out m') ∈ join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) := h ▸ ⟨m', hm', rfl⟩
-  have h3 : (S.ins m, S.out m') ∈ join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) := ⟨h1.1, h2.2.1, he⟩
-  rw [← h] at h3
-  obtain ⟨m'', hm'', he''⟩ := h3
-  simp only [Prod.mk.injEq] at he''
-  exact ⟨m'', hm'', he''.1, he''.2⟩
 
 /-- **Root projection of the cut theorem.**  Feasible root values of `⟨vals, F ++ G⟩` are the values
 feasible for `⟨vals, F⟩` and for `⟨vals, G⟩`.  Proved from `Tree.cut_image`. -/
@@ -114,16 +102,6 @@ theorem separator_via_cut : ∀ (vals : List α) (F : Forest α) (a : α),
     simp only [Forest.trees, List.forall_mem_cons]
     tauto
 
-/-- `separator_via_cut` in exactly the form of `Cascade.TreeFamily.Tree.separator`. -/
-theorem separator_via_cut_eq (T : Tree α) (a : α) :
-    a ∈ T.feasible ↔ a ∈ T.vals ∧ ∀ e ∈ T.kids.trees, ∃ b ∈ e.2.feasible, e.1 a b = true :=
-  separator_via_cut T.vals T.kids a
-
-/-- **Field locality at the root, re-derived from the cut fibre product** through
-`amalg_of_image_join`. -/
-theorem fieldEq_cut_via_image (vals : List α) (F G : Forest α) (i o : α × Labels α → Prop) :
-    FieldEq (Tree.cut ⟨vals, F.append G⟩ F.len) i o :=
-  (fieldEq_iff_amalg _).2 (amalg_of_image_join _ _ _ (Tree.cut_image vals F G)) i o
 
 /-- **Both consequences of one premise.**  From `Tree.cut_image` at a root split: the root's
 feasible values are the intersection of the two halves' (separator form), and the inside field
@@ -132,6 +110,6 @@ theorem separator_and_fieldEq_of_cut_image (vals : List α) (F G : Forest α) :
     (∀ a, a ∈ (⟨vals, F.append G⟩ : Tree α).feasible ↔
       a ∈ (⟨vals, F⟩ : Tree α).feasible ∧ a ∈ (⟨vals, G⟩ : Tree α).feasible) ∧
     (∀ i o, FieldEq (Tree.cut ⟨vals, F.append G⟩ F.len) i o) :=
-  ⟨feasible_append_of_cut_image vals F G, fieldEq_cut_via_image vals F G⟩
+  ⟨feasible_append_of_cut_image vals F G, Cascade.TreeFamily.Tree.fieldEq_cut vals F G⟩
 
 end B1A02.SeparatorBridge

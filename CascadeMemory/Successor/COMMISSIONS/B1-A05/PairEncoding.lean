@@ -33,36 +33,21 @@ open Cascade.Support
 section General
 variable {ι β γ : Type} (D : Set (ι → β)) (f : (ι → β) → γ)
 
-/-- Pairs of members with different answers. -/
-def base : Set ((ι → β) × (ι → β)) := {xy | xy.1 ∈ D ∧ xy.2 ∈ D ∧ f xy.1 ≠ f xy.2}
-
-/-- Premise `i`: the pair agrees at `i`. -/
-def prem (i : ι) (xy : (ι → β) × (ι → β)) : Prop := xy.1 i = xy.2 i
-
 
 variable {D f}
-
-theorem excludes_iff_determines (J : Set ι) :
-    Excludes (base D f) prem (fun _ => ()) Set.univ J ↔ Determines D f J := by
-  constructor
-  · intro h x hx y hy hJ
-    by_contra hne
-    exact h (x, y) ⟨⟨hx, hy, hne⟩, fun i hi => hJ i hi⟩ trivial
-  · rintro h ⟨x, y⟩ ⟨⟨hx, hy, hne⟩, hJ⟩ -
-    exact hne (h x hx y hy hJ)
 
 
 /-- **Supports are the minimal determining sets.** -/
 theorem isSupport_iff_minimal (S : Set ι) :
-    IsSupport (base D f) prem (fun _ => ()) Set.univ Set.univ S ↔
+    IsSupport (B1B90.Relevance.pairBase D f) B1B90.Relevance.pairPrem (fun _ => ()) Set.univ Set.univ S ↔
       Determines D f S ∧ ∀ T, T ⊂ S → ¬ Determines D f T := by
-  simp only [IsSupport, excludes_iff_determines, Set.subset_univ, true_and]
+  simp only [IsSupport, B1B90.Relevance.pExcludes_iff, Set.subset_univ, true_and]
 
 /-- **§9.4 essential = a single flip inside the family changes the answer.** -/
 theorem essential_iff_flip (i : ι) :
-    Essential (base D f) prem (fun _ => ()) Set.univ Set.univ i ↔
+    Essential (B1B90.Relevance.pairBase D f) B1B90.Relevance.pairPrem (fun _ => ()) Set.univ Set.univ i ↔
       ∃ x ∈ D, ∃ y ∈ D, (∀ j, j ≠ i → x j = y j) ∧ f x ≠ f y := by
-  simp only [Essential, Set.mem_univ, true_and, excludes_iff_determines]
+  simp only [Essential, Set.mem_univ, true_and, B1B90.Relevance.pExcludes_iff]
   constructor
   · rintro ⟨-, h⟩
     by_contra hn
@@ -75,7 +60,7 @@ theorem essential_iff_flip (i : ι) :
 
 /-- **§9.4 relevant = in some minimal determining set.** -/
 theorem relevant_iff (i : ι) :
-    Cascade.Support.Relevant (base D f) prem (fun _ => ()) Set.univ Set.univ i ↔
+    Cascade.Support.Relevant (B1B90.Relevance.pairBase D f) B1B90.Relevance.pairPrem (fun _ => ()) Set.univ Set.univ i ↔
       ∃ S, (Determines D f S ∧ ∀ T, T ⊂ S → ¬ Determines D f T) ∧ i ∈ S := by
   simp only [Cascade.Support.Relevant, isSupport_iff_minimal]
 
@@ -88,7 +73,7 @@ namespace Diag
 
 /-- No coordinate is essential: no single flip stays inside `DD`. -/
 theorem none_essential (i : Fin 2) :
-    ¬ Essential (base DD ff) prem (fun _ => ()) Set.univ Set.univ i := by
+    ¬ Essential (B1B90.Relevance.pairBase DD ff) B1B90.Relevance.pairPrem (fun _ => ()) Set.univ Set.univ i := by
   rw [essential_iff_flip]
   rintro ⟨x, hx, y, hy, hag, hne⟩
   change x 0 = x 1 at hx
@@ -101,7 +86,7 @@ theorem none_essential (i : Fin 2) :
 
 /-- Both coordinates are relevant: each alone is a minimal determining set. -/
 theorem both_relevant (i : Fin 2) :
-    Cascade.Support.Relevant (base DD ff) prem (fun _ => ()) Set.univ Set.univ i := by
+    Cascade.Support.Relevant (B1B90.Relevance.pairBase DD ff) B1B90.Relevance.pairPrem (fun _ => ()) Set.univ Set.univ i := by
   rw [relevant_iff]
   refine ⟨{i}, ⟨det_single i, fun T hT => ?_⟩, rfl⟩
   have : T = ∅ := by

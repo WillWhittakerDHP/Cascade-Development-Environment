@@ -109,25 +109,6 @@ theorem all_grounds_constant_iff (τ : W → W → Prop) (A₀ : Set W) :
   · intro h ψ _ w' w hw v hv htw htv
     rw [h w hw v hv w' htw htv]
 
-/-- **b2r4p929's `present_sufficient_on_iff` is the case `Ψ = all grounds`** of the joint
-theorem (re-derived here as a corollary, same statement). -/
-theorem present_sufficient_on_iff_of_grounds (τ : W → W → Prop) (A₀ : Set W) :
-    (∀ H H' : Set (W × W), H ⊆ lawful τ ∩ before A₀ → H' ⊆ lawful τ ∩ before A₀ →
-        present H = present H' →
-        ∀ ψ : Set W, present (H ∩ before ψ) = present (H' ∩ before ψ)) ↔
-      (∀ w ∈ A₀, ∀ v ∈ A₀, ∀ w', τ w w' → τ v w' → w = v) := by
-  rw [← all_grounds_constant_iff, ← present_sufficient_on_grounds_iff']
-  simp only [Set.mem_univ, forall_const]
-
-/-- **w6bdvzf5's `present_sufficient_iff` is the case `A₀ = univ`, `Ψ = all grounds`.** -/
-theorem present_sufficient_iff_of_grounds (τ : W → W → Prop) :
-    (∀ H H' : Set (W × W), H ⊆ lawful τ → H' ⊆ lawful τ → present H = present H' →
-        ∀ ψ : Set W, present (H ∩ before ψ) = present (H' ∩ before ψ)) ↔
-      (∀ w v w', τ w w' → τ v w' → w = v) := by
-  have hb : before (Set.univ : Set W) = Set.univ := by ext h; simp [before]
-  have e := present_sufficient_on_iff_of_grounds τ Set.univ
-  simp only [hb, Set.inter_univ, Set.mem_univ, forall_const] at e
-  exact e
 
 /-- **w33xyqtz is the case `A₀ = univ` of the joint theorem** and coincides with
 `present_sufficient_grounds_iff`; stated here as the explicit specialization. -/
@@ -644,8 +625,8 @@ end B3A13.Views
 
 #print axioms B027.HistoryRecords.B3A13Copy.present_sufficient_on_grounds_iff
 #print axioms B3A13.Change.present_sufficient_grounds_iff
-#print axioms B3A13.Change.present_sufficient_on_iff_of_grounds
-#print axioms B3A13.Change.present_sufficient_iff_of_grounds
+#print axioms B3A13.Change.present_sufficient_on_iff
+#print axioms B3A13.Change.present_sufficient_iff
 #print axioms B3A13.Change.Table.present_sufficient_magazine
 #print axioms B3A13.Change.present_sufficient_linear_on_iff
 #print axioms B3A13.Change.present_sufficient_linear_iff

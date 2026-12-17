@@ -142,12 +142,6 @@ theorem resolves_gate_iff {D : Set M} {α : M → V} {e : M → Prop} :
     · rintro ⟨rfl, he⟩; exact ⟨hα, (h m hm m' hm' hα).1 he⟩
     · rintro ⟨rfl, he⟩; exact ⟨hα.symm, (h m hm m' hm' hα).2 he⟩
 
-/-- **Corollary (adopted `Cascade.Sufficiency.image_update_iff`, same statement).**  Exact image
-update is the trunk's factor form for the gated view. -/
-theorem image_update_iff' (D : Set M) (α : M → V) (e : M → Prop) :
-    (∃ Φ : Set V → Set V, ∀ Γ ⊆ D, Φ (α '' Γ) = α '' restrict Γ e) ↔ Recognizes D α e := by
-  simp only [image_restrict_eq_ext]
-  exact ext_factor_iff.trans resolves_gate_iff
 
 end Corollaries
 

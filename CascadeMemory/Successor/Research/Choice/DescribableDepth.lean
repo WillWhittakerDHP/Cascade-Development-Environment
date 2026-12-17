@@ -214,11 +214,6 @@ theorem key_high :
           x = y := by
   decide
 
-theorem two_pts : ∀ i j : Fin 6, 2 ≤ i.val → 2 ≤ j.val →
-    ∃ x y : Fin 4, x ≠ y ∧ Choice.TransversalCritique.t4 i x = false ∧
-      Choice.TransversalCritique.t4 j x = false ∧ Choice.TransversalCritique.t4 i y = false ∧
-      Choice.TransversalCritique.t4 j y = false :=
-  Choice.TransversalCritique.t4_two_pts
 
 theorem t_false {i : Fin 6} {x : Fin 4} (h : Choice.TransversalCritique.t4 i x = false) :
     t i (x, false) = (false, false) := by
@@ -230,25 +225,24 @@ theorem Ind_not_mem : Ind ∉ F := by
   rcases (settleable_succ_iff R t Ind 1 Set.univ).1 h with h0 | ⟨i, hi, hc⟩
   · exact not_mem_R (x := (0, false)) (y := (1, false)) trivial trivial (by decide) h0
   · rcases (settleable_succ_iff R t Ind 0 _).1 (hc (false, false)) with h1 | ⟨j, hj, hc'⟩
-    · obtain ⟨x, y, hxy, hix, -, hiy, -⟩ := two_pts i i hi hi
+    · obtain ⟨x, y, hxy, hix, -, hiy, -⟩ := Choice.TransversalCritique.t4_two_pts i i hi hi
       exact not_mem_R (S := cell t Set.univ i (false, false)) (x := (x, false)) (y := (y, false))
         ⟨trivial, t_false hix⟩ ⟨trivial, t_false hiy⟩ hxy h1
-    · obtain ⟨x, y, hxy, hix, hjx, hiy, hjy⟩ := two_pts i j hi hj
+    · obtain ⟨x, y, hxy, hix, hjx, hiy, hjy⟩ := Choice.TransversalCritique.t4_two_pts i j hi hj
       exact not_mem_R (S := cell t (cell t Set.univ i (false, false)) j (false, false))
         (x := (x, false)) (y := (y, false))
         ⟨⟨trivial, t_false hix⟩, t_false hjx⟩ ⟨⟨trivial, t_false hiy⟩, t_false hjy⟩ hxy
         ((settleable_zero_iff R t Ind _).1 (hc' (false, false)))
 
-theorem Ind_mem {i : Fin 6} (h : 2 ≤ i.val) : i ∈ Ind := h
 
 /-- `Ind` is a maximal menu outside `F`. -/
 theorem Ind_maximal : Maximal (· ∉ F) Ind := by
   refine ⟨Ind_not_mem, fun M' hM' hsub i hi => ?_⟩
   by_contra hni
   have hlt : i.val < 2 := Nat.lt_of_not_le hni
-  have h2 : (2 : Fin 6) ∈ M' := hsub (Ind_mem (by decide))
-  have h3 : (3 : Fin 6) ∈ M' := hsub (Ind_mem (by decide))
-  have h4 : (4 : Fin 6) ∈ M' := hsub (Ind_mem (by decide))
+  have h2 : (2 : Fin 6) ∈ M' := hsub (Choice.Describability.t4_ind_mem (by decide))
+  have h3 : (3 : Fin 6) ∈ M' := hsub (Choice.Describability.t4_ind_mem (by decide))
+  have h4 : (4 : Fin 6) ∈ M' := hsub (Choice.Describability.t4_ind_mem (by decide))
   have hi01 : i = 0 ∨ i = 1 := by
     rcases i with ⟨_ | _ | n, hn⟩
     · exact Or.inl rfl

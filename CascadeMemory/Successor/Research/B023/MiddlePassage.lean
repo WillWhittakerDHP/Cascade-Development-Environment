@@ -164,11 +164,6 @@ theorem ex_compVia_iff_of_B1 (R : A → M → Prop) (S : M → C → Prop)
     Ex (compVia R S Y) X Z ↔ (exImg R X ∩ Y ∩ exImg (conv S) Z).Nonempty := by
   rw [← through_eq_iff_ex_compVia, through_eq_iff_meet, arr_inter_dep_eq]
 
-/-- B3 derived instead from the release theorem `Organization.Lift.ex_compVia_iff`. -/
-theorem through_eq_iff_meet_of_release (R : A → M → Prop) (S : M → C → Prop)
-    (X : Set A) (Y : Set M) (Z : Set C) :
-    Through R Eq S X Y Z ↔ (Arr R X Y ∩ Dep S Y Z).Nonempty := by
-  rw [through_eq_iff_ex_compVia, ex_compVia_iff, arr_inter_dep_eq]
 
 end Basic
 

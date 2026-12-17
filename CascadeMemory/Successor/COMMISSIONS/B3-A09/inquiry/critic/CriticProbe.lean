@@ -2,6 +2,11 @@ import COMMISSIONS.«B3-A09».inquiry.LinearRecovery
 import COMMISSIONS.«B3-A09».inquiry.Observers
 import COMMISSIONS.«B3-A09».inquiry.Experiments
 import COMMISSIONS.«B3-A09».inquiry.InformationStates
+import COMMISSIONS.«B3-A11».synthesis.Retention
+import Research.Choice.Redescription
+
+open B3A11.Retention (fut)
+
 
 /-!
 # B3-A09 independent critic's probe (on locked N-r2; nothing here is adopted)
@@ -224,13 +229,6 @@ section Nerode
 
 variable {I O S : Type}
 
-/-- Run a record of updates. -/
-def runU (U : O → I → I) : List O → I → I
-  | [], Γ => Γ
-  | y :: ys, Γ => runU U ys (U y Γ)
-
-/-- The future-answer map: the answer to `q` after every possible future record. -/
-def fut (q : I → S) (U : O → I → I) (Γ : I) : List O → S := fun ys => q (runU U ys Γ)
 
 theorem fut_answers (𝓕 : Set I) (q : I → S) (U : O → I → I) : Resolves 𝓕 (fut q U) q :=
   fun _ _ _ _ h => congrFun h []

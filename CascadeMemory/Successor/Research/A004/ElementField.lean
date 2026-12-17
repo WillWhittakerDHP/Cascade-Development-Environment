@@ -19,7 +19,7 @@ Bearers `X`; a value type `V` (a bearer's joint classification); per-bearer admi
   `R` reads only the first coordinate of `V₁ × V₂`, the second coordinate is eliminable.
 * `field_rectangular` (A3): for `A x = A₁ x ×ˢ A₂ x`, `R = R₁ ⊗ R₂`, the field is `Lic ∩ F₁ ∩ F₂`;
   `nonrectangular_counterexample`: it fails for a non-rectangular `A` (two bearers).
-* `Integrated.landField_eq_elementField`, `Integrated.landField_by_formula` (A4 i) and
+* `Integrated.landField_eq_elementField`, `Organization.Integrated.land_field_eq` (A4 i) and
   `Indispensable.landField_eq_elementField`, `Indispensable.landField_by_formula` (A4 ii).
 * `field_local` (A5): changing one `A y` changes the field at most at `y`.
 -/
@@ -228,9 +228,6 @@ theorem reach_eq : {x | LicX x ∧ x ∈ reachSet A R} = {1} := by
     exact ⟨by decide, (true, .body), ⟨trivial, fun h => absurd (Or.inr (Or.inl rfl)) h,
       fun h => absurd h (by decide)⟩, rfl⟩
 
-/-- **The released landing field `{1}`, recomputed by the formula** (A1). -/
-theorem landField_by_formula : Field Γ Sit.land = {1} := by
-  rw [landField_eq_elementField, field_elementFamily A LicX R A_nonempty, reach_eq]
 
 /-- Cross-check with the released computation through the interface. -/
 theorem agrees_with_release :

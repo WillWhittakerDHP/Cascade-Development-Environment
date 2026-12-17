@@ -153,7 +153,7 @@ per-bearer sets. -/
 theorem famL_field_formula :
     Field (famL [perspLaw, interiorLaw, crossLaw]) Sit.land =
       {x | x ≠ 3 ∧ ∃ s ∈ lawA x, Rsig s} := by
-  rw [famL_all, ElementField.Integrated.landField_by_formula, lawReach_eq]
+  rw [famL_all, Organization.Integrated.land_field_eq, lawReach_eq]
 
 /-- …and equals, through J1, the field of the law family over **all** classifications (not only
 those a situation carries): the situation shape is idle. -/
@@ -204,7 +204,7 @@ theorem amo_idle : Field (famL [amoS, perspLaw, interiorLaw, crossLaw]) Sit.land
   apply Set.Subset.antisymm
   · have h := Set.image_mono (f := Sit.land) (famL_cons_sub amoS [perspLaw, interiorLaw, crossLaw])
     rw [famL_all] at h
-    have e := ElementField.Integrated.landField_by_formula
+    have e := Organization.Integrated.land_field_eq
     unfold Cascade.Answer.Field at e
     rw [e] at h
     exact h

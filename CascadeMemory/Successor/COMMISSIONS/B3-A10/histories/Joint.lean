@@ -1,5 +1,6 @@
 import COMMISSIONS.«B3-A10».histories.Runs
 import Research.B048.OrderedCuts
+import Cascade.Family
 
 open Research.B048.OrderedCuts (exists_merge_iff proj proj_cons_neg proj_cons_pos proj_of_all)
 
@@ -122,11 +123,6 @@ theorem joinable_iff (S : LTS X L) (T : LTS Y L) (A B : L → Prop) [DecidablePr
   · rintro ⟨w, h1, h2⟩
     exact ⟨w, (run_sync_iff S T A B).2 ⟨h1 ▸ r₁, h2 ▸ r₂⟩, h1, h2⟩
 
-/-- **A joint history determines its parts; the parts determine it only through shared witnesses.** The
-joint field of a pair of component questions lies inside the product of their separate fields. -/
-theorem joint_field_sub {M A' B' : Type} (Γ : Set M) (q₁ : M → A') (q₂ : M → B') :
-    Field Γ (fun m => (q₁ m, q₂ m)) ⊆ Field Γ q₁ ×ˢ Field Γ q₂ :=
-  Cascade.Family.pair_field_sub Γ q₁ q₂
 
 /-! ## Unrecorded occurrences and unknown beginnings -/
 

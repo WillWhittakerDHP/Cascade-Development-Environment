@@ -1,4 +1,5 @@
 import Research.B038.ReadingVerdicts
+import Research.B059.Guarantee
 
 /-!
 # Critic checks on B038.ReadingVerdicts (B038, critic-1)
@@ -124,15 +125,10 @@ theorem encl_both_iff {C : Set ℝ} :
 
 /-! ## 6. Product-of-marginals (box) enclosure -/
 
-/-- The box of a set of pairs. -/
-def box {α β : Type*} (S : Set (α × β)) : Set (α × β) := (Prod.fst '' S) ×ˢ (Prod.snd '' S)
 
-theorem subset_box {α β : Type*} (S : Set (α × β)) : S ⊆ box S :=
-  fun p hp => ⟨⟨p, hp, rfl⟩, ⟨p, hp, rfl⟩⟩
-
-/-- A set closed under the box of pairs is closed under swapping coordinates. -/
+/-- A set closed under the B059.hull of pairs is closed under swapping coordinates. -/
 theorem swap_of_box {α β : Type*} {D : Set (α × β)}
-    (h : ∀ S : Set (α × β), S.Nonempty → S ⊆ D → box S ⊆ D) {a a' : α} {b b' : β}
+    (h : ∀ S : Set (α × β), S.Nonempty → S ⊆ D → B059.hull S ⊆ D) {a a' : α} {b b' : β}
     (h1 : (a, b) ∈ D) (h2 : (a', b') ∈ D) : (a, b') ∈ D := by
   apply h {(a, b), (a', b')} (insert_nonempty _ _)
   · intro p hp
@@ -141,9 +137,9 @@ theorem swap_of_box {α β : Type*} {D : Set (α × β)}
     · rw [mem_singleton_iff] at hp; rw [hp]; exact h2
   · exact ⟨⟨(a, b), Or.inl rfl, rfl⟩, ⟨(a', b'), Or.inr rfl, rfl⟩⟩
 
-/-- **The box keeps both verdicts of every nonempty set iff `C` depends on one coordinate.** -/
+/-- **The B059.hull keeps both verdicts of every nonempty set iff `C` depends on one coordinate.** -/
 theorem box_both_iff {α β : Type*} {C : Set (α × β)} :
-    (∀ S : Set (α × β), S.Nonempty → (S ⊆ C → box S ⊆ C) ∧ (S ⊆ Cᶜ → box S ⊆ Cᶜ)) ↔
+    (∀ S : Set (α × β), S.Nonempty → (S ⊆ C → B059.hull S ⊆ C) ∧ (S ⊆ Cᶜ → B059.hull S ⊆ Cᶜ)) ↔
       (∀ a b b', (a, b) ∈ C ↔ (a, b') ∈ C) ∨ (∀ a a' b, (a, b) ∈ C ↔ (a', b) ∈ C) := by
   constructor
   · intro h

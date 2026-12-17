@@ -78,12 +78,6 @@ theorem located_pool_iff_cross (A : Set R) (J : R → Set S) (f : S → V)
   · intro h r hr t ht x hx y hy; exact h x ⟨r, hr, hx⟩ y ⟨t, ht, hy⟩
   · rintro h x ⟨r, hr, hx⟩ y ⟨t, ht, hy⟩; exact h r hr t ht x hx y hy
 
-/-- For a *fixed* valve set, location is per-case and pool-invariant (dck7fe3z's reading). -/
-theorem locatedAt_pool_iff (A : Set R) (J : R → Set S) (φ : S → Prop) :
-    (∀ x ∈ pool A J, φ x) ↔ ∀ r ∈ A, ∀ x ∈ J r, φ x := by
-  constructor
-  · intro h r hr x hx; exact h x ⟨r, hr, hx⟩
-  · rintro h x ⟨r, hr, hx⟩; exact h r hr x hx
 
 /-- Existential forms go the other way: robust nonemptiness gives pooled nonemptiness
 (for nonempty `A`), and the converse fails. -/

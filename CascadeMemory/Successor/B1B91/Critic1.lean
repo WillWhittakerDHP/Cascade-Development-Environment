@@ -1,4 +1,10 @@
-import B1B91.PointDetermination
+import Research.PointDetermination
+import Cascade.Sufficiency
+import Cascade.Observation
+import Cascade.Assembly
+
+open B1B91 (Hits col col_eq_predicted_iff ext forced hitting hitting_interval_iff predicted sInter_hitting_eq_forced univ_mem_hitting)
+
 
 /-!
 # B1-B91 critic-1: checks on the point-determination claims

@@ -82,12 +82,9 @@ theorem reopened_set_iff {C W : Set P} {x : A} :
 
 namespace SameFamily
 
-/-- Three situations.  Catalogue one: premises `0` and `1` both say "not situation 2".  Catalogue two: premise
-`0` says "not situation 2", premise `1` says nothing. -/
-def prem₁ : Fin 2 → Fin 3 → Prop := fun _ m => m ≠ 2
 def prem₂ : Fin 2 → Fin 3 → Prop := fun p m => p = 0 → m ≠ 2
 
-theorem same_family : fam Set.univ prem₁ Set.univ = fam Set.univ prem₂ Set.univ := by
+theorem same_family : fam Set.univ Cascade.Support.Alternatives.prem Set.univ = fam Set.univ prem₂ Set.univ := by
   ext m
   constructor
   · exact fun h => ⟨trivial, fun p _ _ => h.2 p trivial⟩
@@ -96,7 +93,7 @@ theorem same_family : fam Set.univ prem₁ Set.univ = fam Set.univ prem₂ Set.u
 /-- **Withdrawing the same named premise gives different families**: in the first catalogue the other premise
 still excludes situation 2; in the second nothing does. -/
 theorem withdrawal_differs :
-    (2 : Fin 3) ∉ fam Set.univ prem₁ (Set.univ \ {0}) ∧ (2 : Fin 3) ∈ fam Set.univ prem₂ (Set.univ \ {0}) := by
+    (2 : Fin 3) ∉ fam Set.univ Cascade.Support.Alternatives.prem (Set.univ \ {0}) ∧ (2 : Fin 3) ∈ fam Set.univ prem₂ (Set.univ \ {0}) := by
   constructor
   · intro h
     exact h.2 1 ⟨trivial, by decide⟩ rfl

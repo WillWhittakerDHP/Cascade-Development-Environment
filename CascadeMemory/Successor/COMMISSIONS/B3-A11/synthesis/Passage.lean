@@ -203,14 +203,6 @@ theorem wsum_unit_iff {k : Nat} {x y : V} :
   simp only [WIn, unit, Summary, InStep]
   tauto
 
-/-- **N-r2's excursion theorem, re-derived from the weighted theorem.**  The statement is literally
-that of `Cascade.Excursion.steps_iff_summary`. -/
-theorem steps_iff_summary_via_weighted (hs : Sealed E In Face) {k : Nat} {a c : V}
-    (ha : In a ∨ Face a) (hc : In c ∨ Face c) :
-    Steps E k a c ↔ WSteps (Summary (InStep E In) (Exc E In Face)) k a c := by
-  rw [steps_iff_unit, wsteps_iff_summary (wsealed_unit_iff.2 hs) ha hc]
-  exact ⟨fun w => w.mono fun _ _ _ h => wsum_unit_iff.1 h,
-    fun w => w.mono fun _ _ _ h => wsum_unit_iff.2 h⟩
 
 /-- The re-derivation and N-r2's own theorem state the same thing. -/
 example (hs : Sealed E In Face) {k : Nat} {a c : V} (ha : In a ∨ Face a) (hc : In c ∨ Face c) :

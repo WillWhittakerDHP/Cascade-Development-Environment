@@ -88,7 +88,7 @@ variable {ι : Type} {X : ι → Type}
 
 /-- Separation by a window restriction is B055's one-window hull condition. -/
 theorem separates_proj_iff_hull (s : Set ι) (Γ W : Set (∀ i, X i)) :
-    Separates Γ W (proj s) ↔ Γ ∩ H (fun _ : Unit => s) (Γ ∩ W) ⊆ W := by
+    Separates Γ W (Research.WindowGluing.res s) ↔ Γ ∩ H (fun _ : Unit => s) (Γ ∩ W) ⊆ W := by
   constructor
   · rintro hsep x ⟨hxΓ, hx⟩
     obtain ⟨d, ⟨hdΓ, hdW⟩, hxd⟩ := hx ()
@@ -100,7 +100,7 @@ theorem separates_proj_iff_hull (s : Set ι) (Γ W : Set (∀ i, X i)) :
 restriction exists (item 1 form) iff a sound window-local one-bearer division clearing `Γ ∩ W`
 exists (B055 form). -/
 theorem single_window_division_iff (s : Set ι) (Γ W : Set (∀ i, X i)) :
-    (∃ A : Set (∀ i : s, X i), (∀ h ∈ Γ, proj s h ∈ A → h ∈ W) ∧ proj s '' (Γ ∩ W) ⊆ A) ↔
+    (∃ A : Set (∀ i : s, X i), (∀ h ∈ Γ, Research.WindowGluing.res s h ∈ A → h ∈ W) ∧ Research.WindowGluing.res s '' (Γ ∩ W) ⊆ A) ↔
       ∃ D : Unit → Set (∀ i, X i), B055.DutyDivision.WindowLocal (fun _ => s) D ∧
         B055.DutyDivision.Clears (Γ ∩ W) D ∧ B055.DutyDivision.Sound Γ W D := by
   rw [exists_sound_clearing_iff_separates, B055.DutyDivision.division, separates_proj_iff_hull]

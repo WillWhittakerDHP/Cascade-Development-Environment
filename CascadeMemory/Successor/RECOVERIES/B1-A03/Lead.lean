@@ -5,6 +5,13 @@ import Cascade.Assembly
 import Cascade.Relational
 import Cascade.Approximation
 import Cascade.Bracket
+import B1B91.Lex1Probes
+import Research.PointDetermination
+import Research.PumpDuties
+
+open B1B91Lex (prodS)
+open CascadeResearch.B055 (field_eq_singleton)
+
 
 /-!
 # B1-A03 (lead) — fibre constancy, the update interval, and the bracket as closure equality
@@ -53,18 +60,6 @@ theorem cache_iff_resolves {K X : Type} (κ : X → K) (val : X → W) :
     (∀ x y, κ x = κ y → val x = val y) ↔ Resolves Set.univ κ val :=
   ⟨fun h x _ y _ e => h x y e, fun h x y e => h x trivial y trivial e⟩
 
-/-- Right saturation (§10.1) is resolving the row map `m ↦ {c | S m c}` on the whole carrier. -/
-theorem rightSat_iff_resolves {γ : Type} (h : M → V) (S : M → γ → Prop) :
-    Cascade.Relational.RightSat h S ↔ Resolves Set.univ h (fun m => {c | S m c}) := by
-  constructor
-  · intro hs m _ m' _ e
-    ext c
-    exact ⟨fun hc => hs m' m c e.symm hc, fun hc => hs m m' c e hc⟩
-  · intro hr m m' c e hc
-    have hrow : {c | S m c} = {c | S m' c} := hr m trivial m' trivial e
-    have h2 : c ∈ {c | S m' c} := hc
-    rw [← hrow] at h2
-    exact h2
 
 /-- **Strength is payload.**  A payload is constant on the fibres iff every yes/no predicate of it
 is recognized. -/
@@ -77,35 +72,6 @@ theorem resolves_iff_all_recognized {D : Set M} {α : M → V} {f : M → W} :
   · intro h m hm m' hm' hα
     exact ((h (fun w => w = f m) m hm m' hm' hα).1 rfl).symm
 
-/-- **One level up, on every fibre.**  The field map factors through the image map on all
-subfamilies of `D` iff the question is resolved pointwise on `D`. -/
-theorem field_factors_iff {D : Set M} {α : M → V} {q : M → A} :
-    (∀ Γ₁ ⊆ D, ∀ Γ₂ ⊆ D, α '' Γ₁ = α '' Γ₂ → Field Γ₁ q = Field Γ₂ q) ↔ Resolves D α q := by
-  constructor
-  · intro h m hm m' hm' hα
-    have := h {m} (Set.singleton_subset_iff.2 hm) {m'} (Set.singleton_subset_iff.2 hm')
-      (by rw [Set.image_singleton, Set.image_singleton, hα])
-    have hmem : q m ∈ Field {m'} q := this ▸ ⟨m, rfl, rfl⟩
-    obtain ⟨x, hx, hqx⟩ := hmem
-    rw [Set.mem_singleton_iff] at hx
-    subst hx
-    exact hqx.symm
-  · intro h Γ₁ h₁ Γ₂ h₂ e
-    have side : ∀ Γ Γ' : Set M, Γ ⊆ D → Γ' ⊆ D → α '' Γ = α '' Γ' → Field Γ q ⊆ Field Γ' q := by
-      rintro Γ Γ' hΓ hΓ' e' _ ⟨m, hm, rfl⟩
-      have : α m ∈ α '' Γ' := e' ▸ ⟨m, hm, rfl⟩
-      obtain ⟨m', hm', hα⟩ := this
-      exact ⟨m', hm', h m' (hΓ' hm') m (hΓ hm) hα⟩
-    exact le_antisymm (side _ _ h₁ h₂ e) (side _ _ h₂ h₁ e.symm)
-
-theorem field_eq_singleton {Γ : Set M} {q : M → A} {a : A} (hd : Field.Determined Γ q a) :
-    Field Γ q = {a} := by
-  ext b
-  constructor
-  · rintro ⟨m, hm, rfl⟩; exact hd.2 m hm
-  · rintro rfl
-    obtain ⟨m, hm⟩ := hd.1
-    exact ⟨m, hm, hd.2 m hm⟩
 
 /-- **§9.6 replaceability is fibre constancy one level up, on one fibre.**  With the full grammar,
 deleted information is replaceable by a fact about the view iff every subfamily of `Rest` with the
@@ -186,9 +152,6 @@ theorem amalg_of_fd (S : PreSurgery Γ X Y I) (h : Resolves Γ (val S) S.out) : 
     unfold val; rw [e, S.compat m' hm']
   exact ⟨m, hm, rfl, h m hm m' hm' hv⟩
 
-/-- The full product of `Bool × Bool` through the trivial interface. -/
-def prodS : PreSurgery (Set.univ : Set (Bool × Bool)) Bool Bool Unit :=
-  ⟨Prod.fst, Prod.snd, fun _ => (), fun _ => (), fun _ _ => rfl⟩
 
 /-- **Not conversely**: the product amalgamates, but its outside part is not a function of the
 interface value. -/

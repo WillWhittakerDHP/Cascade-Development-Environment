@@ -1,4 +1,7 @@
-import Research.B059.Redundant
+import Mathlib.Data.Fintype.Prod
+import Cascade.Assembly
+import Cascade.Abstraction
+import COMMISSIONS.«B3-A05».exterior.Redundant
 
 open B3A05.Redundant (Inside Org Part allPartsOK isolates orgIn orgOut organization_decides passes trapOK xs Γ)
 

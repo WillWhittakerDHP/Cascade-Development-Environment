@@ -4,6 +4,8 @@ import Cascade.Sufficiency
 import COMMISSIONS.«B3-A07».attribution.Presentations
 import COMMISSIONS.«B3-A07».attribution.Kinds
 import Mathlib.Logic.Equiv.Defs
+import Cascade.Relational
+import Organization.Lift
 
 /-!
 # The same question across presentations: correspondences, transport and their failed converses
@@ -49,8 +51,6 @@ variable {M N L A : Type}
 /-- The `ρ`-image of a set of source cases inside the target family. -/
 def post (ρ : M → N → Prop) (Δ : Set N) (S : Set M) : Set N := {y | y ∈ Δ ∧ ∃ x ∈ S, ρ x y}
 
-/-- `ρ` is total from `Γ` into `Δ`. -/
-def Total (ρ : M → N → Prop) (Γ : Set M) (Δ : Set N) : Prop := ∀ x ∈ Γ, ∃ y ∈ Δ, ρ x y
 
 /-- `ρ` respects the labelled answers `p` and `q` on admitted cases. -/
 def Respects (ρ : M → N → Prop) (Γ : Set M) (Δ : Set N) (p : M → A) (q : N → A) : Prop :=
@@ -58,7 +58,7 @@ def Respects (ρ : M → N → Prop) (Γ : Set M) (Δ : Set N) (p : M → A) (q 
 
 /-- **Transport characterization.** -/
 theorem transport_iff (ρ : M → N → Prop) (Γ : Set M) (Δ : Set N) (p : M → A) (q : N → A) :
-    (∀ S ⊆ Γ, Field S p = Field (post ρ Δ S) q) ↔ Total ρ Γ Δ ∧ Respects ρ Γ Δ p q := by
+    (∀ S ⊆ Γ, Field S p = Field (post ρ Δ S) q) ↔ Organization.Lift.Cov ρ Γ Δ ∧ Respects ρ Γ Δ p q := by
   constructor
   · intro h
     have key : ∀ x ∈ Γ, ({p x} : Set A) = Field (post ρ Δ {x}) q := fun x hx => by
@@ -80,12 +80,10 @@ theorem transport_iff (ρ : M → N → Prop) (Γ : Set M) (Δ : Set N) (p : M �
     · rintro ⟨y, ⟨hy, x, hx, hxy⟩, rfl⟩
       exact ⟨x, hx, hr x (hS hx) y hy hxy⟩
 
-/-- Relational composition. -/
-def rcomp (ρ : M → N → Prop) (σ : N → L → Prop) : M → L → Prop := fun x z => ∃ y, ρ x y ∧ σ y z
 
 /-- Totality composes. -/
 theorem total_comp {ρ : M → N → Prop} {σ : N → L → Prop} {Γ : Set M} {Δ : Set N} {Θ : Set L}
-    (h₁ : Total ρ Γ Δ) (h₂ : Total σ Δ Θ) : Total (rcomp ρ σ) Γ Θ := by
+    (h₁ : Organization.Lift.Cov ρ Γ Δ) (h₂ : Organization.Lift.Cov σ Δ Θ) : Organization.Lift.Cov (Cascade.Relational.comp ρ σ) Γ Θ := by
   intro x hx
   obtain ⟨y, hy, hxy⟩ := h₁ x hx
   obtain ⟨z, hz, hyz⟩ := h₂ y hy
@@ -100,8 +98,8 @@ theorem respects_comp {ρ : M → N → Prop} {σ : N → L → Prop} {Γ : Set 
 
 /-- **Transport composes.** -/
 theorem transport_comp {ρ : M → N → Prop} {σ : N → L → Prop} {Γ : Set M} {Δ : Set N} {Θ : Set L}
-    {p : M → A} {q : N → A} {r : L → A} (h₁ : Total ρ Γ Δ ∧ Respects ρ Γ Δ p q)
-    (h₂ : Total σ Δ Θ ∧ Respects σ Δ Θ q r) :
+    {p : M → A} {q : N → A} {r : L → A} (h₁ : Organization.Lift.Cov ρ Γ Δ ∧ Respects ρ Γ Δ p q)
+    (h₂ : Organization.Lift.Cov σ Δ Θ ∧ Respects σ Δ Θ q r) :
     ∀ S ⊆ Γ, Field S p = Field (post (fun x z => ∃ y ∈ Δ, ρ x y ∧ σ y z) Θ S) r := by
   refine (transport_iff _ Γ Θ p r).2 ⟨fun x hx => ?_, respects_comp h₁.2 h₂.2⟩
   obtain ⟨y, hy, hxy⟩ := h₁.1 x hx
@@ -165,7 +163,7 @@ theorem common_coarsening_respects (v : M → W) (v' : M' → W) (Γ : Set M) (�
 
 /-- **It is total under coverage**: every whole value realized by `Γ` is realized by `Γ'`. -/
 theorem common_coarsening_total (v : M → W) (v' : M' → W) (Γ : Set M) (Γ' : Set M') (hcov : v '' Γ ⊆ v' '' Γ') :
-    Total (fibre v v') Γ Γ' := by
+    Organization.Lift.Cov (fibre v v') Γ Γ' := by
   intro x hx
   obtain ⟨x', hx', e⟩ := hcov ⟨x, hx, rfl⟩
   exact ⟨x', hx', e.symm⟩

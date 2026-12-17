@@ -54,7 +54,6 @@ carrier: the report of `NegationExample` with the questions "contains i" only. -
 namespace BothReadings
 open NegationExample
 
-def sat' (x : Finset (Fin 2)) (i : Fin 2) : Prop := i ∈ x
 
 theorem un_meets : G ∩ R.un ≠ ∅ := by
   intro h
@@ -69,14 +68,14 @@ theorem weak_carrier : weakNeg R G = {∅, {0, 1}} := by
 
 theorem serves_both :
     G ∩ R.un ≠ ∅ ∧ strongNeg R G ≠ weakNeg R G ∧
-      Witness sat' univ (strongNeg R G) {{0, 1}} ∧
-      Witness sat' univ (weakNeg R G) {{0, 1}} := by
+      Witness WitnessExtremes.CapExample.sat univ (strongNeg R G) {{0, 1}} ∧
+      Witness WitnessExtremes.CapExample.sat univ (weakNeg R G) {{0, 1}} := by
   refine ⟨un_meets, readings_differ, ?_, ?_⟩
   · rw [strong_carrier]; exact ⟨subset_rfl, fun _ _ => Iff.rfl⟩
   · rw [weak_carrier]
     refine (witness_iff (by intro x hx; simp at hx; simp [hx])).2 ?_
     rintro i - -
-    exact ⟨{0, 1}, rfl, by fin_cases i <;> simp [sat']⟩
+    exact ⟨{0, 1}, rfl, by fin_cases i <;> simp [WitnessExtremes.CapExample.sat]⟩
 
 end BothReadings
 

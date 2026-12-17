@@ -1,6 +1,7 @@
 import COMMISSIONS.«B3-A10».histories.Revision
 import Cascade.Observation
 import Cascade.Agreement
+import Research.Choice.Redescription
 
 /-!
 # B3-A11 · Retention — what must be kept for a declared class of later questions
@@ -116,13 +117,9 @@ recorded in `B3-A11/PORTS.md`. -/
 section A09Port
 variable {I O S : Type}
 
-/-- Run a record of updates (A09, verbatim). -/
-def runU (U : O → I → I) : List O → I → I
-  | [], Γ => Γ
-  | y :: ys, Γ => runU U ys (U y Γ)
 
 /-- The future-answer map (A09, verbatim). -/
-def fut (q : I → S) (U : O → I → I) (Γ : I) : List O → S := fun ys => q (runU U ys Γ)
+def fut (q : I → S) (U : O → I → I) (Γ : I) : List O → S := fun ys => q (Choice.Redescription.run U ys Γ)
 
 end A09Port
 
@@ -130,10 +127,10 @@ section Future
 variable {S Op O : Type} {act : S → Op → S} {obs : S → O}
 
 theorem runU_eq_runOps (U : Op → S → S) (w : List Op) (s : S) :
-    runU U w s = runOps (fun s o => U o s) s w := by
+    Choice.Redescription.run U w s = runOps (fun s o => U o s) s w := by
   induction w generalizing s with
   | nil => rfl
-  | cons o w ih => simp only [runU, runOps, List.foldl_cons] at ih ⊢; exact ih (U o s)
+  | cons o w ih => simp only [Choice.Redescription.run, runOps, List.foldl_cons] at ih ⊢; exact ih (U o s)
 
 /-- **A09 = A10 at matching data.**  Two information states have the same A09 future-answer map iff
 they are A10-future-equivalent with every operation allowed. -/

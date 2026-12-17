@@ -1,6 +1,7 @@
 import Research.A009.Characterize
 import Research.Choice.Transversal
 import Research.RelativeSplitThreeCoords
+import Research.Choice.Describable
 
 open Choice.Transversal (Breaks)
 open RelativeSplit.Bool3 (fin3_cases)
@@ -95,18 +96,12 @@ namespace Example
 /-- Four cases; the acceptable response names the case. -/
 def R (x y : Fin 4) : Prop := x = y
 
-/-- Test `0`: "is `x < 2`?" (encoded `1`/`0`); test `1`: "is `x` odd?" (encoded `1`/`0`);
-test `2`: reports `x` itself (fully separating). Common outcome type `Fin 4`. -/
-def t (i : Fin 3) (x : Fin 4) : Fin 4 :=
-  if i = 0 then (if x.val < 2 then 1 else 0)
-  else if i = 1 then (if x.val % 2 = 1 then 1 else 0)
-  else x
 
-theorem t_two (x : Fin 4) : t 2 x = x := by fin_cases x <;> decide
+theorem t_two (x : Fin 4) : Choice.Describability.AllowanceExample.tAl 2 x = x := by fin_cases x <;> decide
 
 
 /-- Tests `0` and `1` jointly separate all four cases. -/
-theorem sep01 : ∀ a b : Fin 4, a ≠ b → t 0 a ≠ t 0 b ∨ t 1 a ≠ t 1 b := by decide
+theorem sep01 : ∀ a b : Fin 4, a ≠ b → Choice.Describability.AllowanceExample.tAl 0 a ≠ Choice.Describability.AllowanceExample.tAl 0 b ∨ Choice.Describability.AllowanceExample.tAl 1 a ≠ Choice.Describability.AllowanceExample.tAl 1 b := by decide
 
 theorem not_mem_of_two (S : Set (Fin 4)) {a b : Fin 4} (ha : a ∈ S) (hb : b ∈ S)
     (hab : a ≠ b) : S ∉ mentionSome R := by
@@ -125,8 +120,8 @@ theorem two_of_not_mem (S : Set (Fin 4)) (h : S ∉ mentionSome R) :
   · exact ⟨a, fun x hx => (hc x hx a ha : x = a)⟩
 
 /-- Whatever breaks a set, test `0` or test `1` also breaks it. -/
-theorem breaks01_of_breaks {i : Fin 3} {S : Set (Fin 4)} (h : Breaks t i S) :
-    Breaks t 0 S ∨ Breaks t 1 S := by
+theorem breaks01_of_breaks {i : Fin 3} {S : Set (Fin 4)} (h : Breaks Choice.Describability.AllowanceExample.tAl i S) :
+    Breaks Choice.Describability.AllowanceExample.tAl 0 S ∨ Breaks Choice.Describability.AllowanceExample.tAl 1 S := by
   obtain ⟨x, hx, x', hx', hne⟩ := h
   have hxx : x ≠ x' := fun he => hne (by rw [he])
   rcases sep01 x x' hxx with h0 | h1
@@ -136,7 +131,7 @@ theorem breaks01_of_breaks {i : Fin 3} {S : Set (Fin 4)} (h : Breaks t i S) :
 /-- **(a)** `{0,1}` breaks every set with no common acceptable response (every set with two
 points), hence every obstruction. -/
 theorem breaks01 (Δ : Set (Fin 4)) (h : Δ ∉ mentionSome R) :
-    ∃ i ∈ ({0, 1} : Finset (Fin 3)), Breaks t i Δ := by
+    ∃ i ∈ ({0, 1} : Finset (Fin 3)), Breaks Choice.Describability.AllowanceExample.tAl i Δ := by
   obtain ⟨a, ha, b, hb, hab⟩ := two_of_not_mem Δ h
   rcases sep01 a b hab with h0 | h1
   · exact ⟨0, by decide, a, ha, b, hb, h0⟩
@@ -144,37 +139,37 @@ theorem breaks01 (Δ : Set (Fin 4)) (h : Δ ∉ mentionSome R) :
 
 /-- **(a)** through target 1: hitting every obstruction gives settleability at some allowance. -/
 theorem exists_settleable01 :
-    ∃ n, Settleable R t (↑({0, 1} : Finset (Fin 3)) : Set (Fin 3)) n Set.univ :=
-  (settleable_iff_hits R t {0, 1} Set.univ).2 (fun Δ _ _ hno => breaks01 Δ hno)
+    ∃ n, Settleable R Choice.Describability.AllowanceExample.tAl (↑({0, 1} : Finset (Fin 3)) : Set (Fin 3)) n Set.univ :=
+  (settleable_iff_hits R Choice.Describability.AllowanceExample.tAl {0, 1} Set.univ).2 (fun Δ _ _ hno => breaks01 Δ hno)
 
 /-- Decoding the two bits. -/
 def dec (a b : Fin 4) : Fin 4 :=
   if a = 1 then (if b = 1 then 1 else 0) else (if b = 1 then 3 else 2)
 
 /-- **(a)** Concretely, two readings from `{0,1}` settle. -/
-theorem settleable01_two : Settleable R t ({0, 1} : Set (Fin 3)) 2 Set.univ := by
+theorem settleable01_two : Settleable R Choice.Describability.AllowanceExample.tAl ({0, 1} : Set (Fin 3)) 2 Set.univ := by
   refine ⟨.ask 0 (fun a => .ask 1 (fun b => .stop (dec a b))),
     ⟨by simp, fun a => ⟨by simp, fun b => trivial⟩⟩, ?_⟩
   intro a b x hx
   obtain ⟨⟨-, rfl⟩, rfl⟩ := hx
-  show x = dec (t 0 x) (t 1 x)
+  show x = dec (Choice.Describability.AllowanceExample.tAl 0 x) (Choice.Describability.AllowanceExample.tAl 1 x)
   fin_cases x <;> decide
 
 /-- **(b)** One reading from `{0,1}` does not settle. -/
-theorem not_settleable01_one : ¬ Settleable R t ({0, 1} : Set (Fin 3)) 1 Set.univ := by
+theorem not_settleable01_one : ¬ Settleable R Choice.Describability.AllowanceExample.tAl ({0, 1} : Set (Fin 3)) 1 Set.univ := by
   intro h
-  rcases (settleable_succ_iff R t _ 0 _).1 h with hm | ⟨i, hi, hc⟩
+  rcases (settleable_succ_iff R Choice.Describability.AllowanceExample.tAl _ 0 _).1 h with hm | ⟨i, hi, hc⟩
   · exact not_mem_of_two Set.univ (Set.mem_univ 0) (Set.mem_univ 1) (by decide) hm
   · simp only [settleable_zero_iff] at hc
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hi
     rcases hi with rfl | rfl
-    · exact not_mem_of_two (cell t Set.univ 0 1) (a := 0) (b := 1)
+    · exact not_mem_of_two (cell Choice.Describability.AllowanceExample.tAl Set.univ 0 1) (a := 0) (b := 1)
         ⟨Set.mem_univ _, by decide⟩ ⟨Set.mem_univ _, by decide⟩ (by decide) (hc 1)
-    · exact not_mem_of_two (cell t Set.univ 1 0) (a := 0) (b := 2)
+    · exact not_mem_of_two (cell Choice.Describability.AllowanceExample.tAl Set.univ 1 0) (a := 0) (b := 2)
         ⟨Set.mem_univ _, by decide⟩ ⟨Set.mem_univ _, by decide⟩ (by decide) (hc 0)
 
 /-- **(b)** One reading of the fully separating test settles. -/
-theorem settleable2_one : Settleable R t ({2} : Set (Fin 3)) 1 Set.univ := by
+theorem settleable2_one : Settleable R Choice.Describability.AllowanceExample.tAl ({2} : Set (Fin 3)) 1 Set.univ := by
   refine ⟨.ask 2 (fun o => .stop o), ⟨rfl, fun _ => trivial⟩, ?_⟩
   intro o x hx
   obtain ⟨-, h⟩ := hx
@@ -182,23 +177,23 @@ theorem settleable2_one : Settleable R t ({2} : Set (Fin 3)) 1 Set.univ := by
   rw [← h, t_two]
 
 /-- **(c)** With one reading, a menu suffices iff it contains test `2`. -/
-theorem settleable_one_iff (J : Set (Fin 3)) : Settleable R t J 1 Set.univ ↔ 2 ∈ J := by
+theorem settleable_one_iff (J : Set (Fin 3)) : Settleable R Choice.Describability.AllowanceExample.tAl J 1 Set.univ ↔ 2 ∈ J := by
   constructor
   · intro h
-    rcases (settleable_succ_iff R t _ 0 _).1 h with hm | ⟨i, hi, hc⟩
+    rcases (settleable_succ_iff R Choice.Describability.AllowanceExample.tAl _ 0 _).1 h with hm | ⟨i, hi, hc⟩
     · exact absurd hm (not_mem_of_two Set.univ (Set.mem_univ 0) (Set.mem_univ 1) (by decide))
     · simp only [settleable_zero_iff] at hc
       rcases fin3_cases i with rfl | rfl | rfl
-      · exact absurd (hc 1) (not_mem_of_two (cell t Set.univ 0 1) (a := 0) (b := 1)
+      · exact absurd (hc 1) (not_mem_of_two (cell Choice.Describability.AllowanceExample.tAl Set.univ 0 1) (a := 0) (b := 1)
           ⟨Set.mem_univ _, by decide⟩ ⟨Set.mem_univ _, by decide⟩ (by decide))
-      · exact absurd (hc 0) (not_mem_of_two (cell t Set.univ 1 0) (a := 0) (b := 2)
+      · exact absurd (hc 0) (not_mem_of_two (cell Choice.Describability.AllowanceExample.tAl Set.univ 1 0) (a := 0) (b := 2)
           ⟨Set.mem_univ _, by decide⟩ ⟨Set.mem_univ _, by decide⟩ (by decide))
       · exact hi
   · intro h
-    exact settleable_mono R t (Set.singleton_subset_iff.2 h) le_rfl subset_rfl settleable2_one
+    exact settleable_mono R Choice.Describability.AllowanceExample.tAl (Set.singleton_subset_iff.2 h) le_rfl subset_rfl settleable2_one
 
 /-- **(c)** No set `S` of cases is broken by exactly test `2`. -/
-theorem no_edge_set : ¬ ∃ S : Set (Fin 4), ∀ i, Breaks t i S ↔ i = 2 := by
+theorem no_edge_set : ¬ ∃ S : Set (Fin 4), ∀ i, Breaks Choice.Describability.AllowanceExample.tAl i S ↔ i = 2 := by
   rintro ⟨S, hS⟩
   rcases breaks01_of_breaks ((hS 2).2 rfl) with h0 | h1
   · exact absurd ((hS 0).1 h0) (by decide)
@@ -210,7 +205,7 @@ menus `{J | 2 ∈ J}`. So the one-reading sufficiency upper set is not a hitting
 family of sets broken by tests. -/
 theorem no_obstruction_family :
     ¬ ∃ 𝒮 : Set (Set (Fin 4)), ∀ J : Set (Fin 3),
-      (∀ S ∈ 𝒮, ∃ i ∈ J, Breaks t i S) ↔ Settleable R t J 1 Set.univ := by
+      (∀ S ∈ 𝒮, ∃ i ∈ J, Breaks Choice.Describability.AllowanceExample.tAl i S) ↔ Settleable R Choice.Describability.AllowanceExample.tAl J 1 Set.univ := by
   rintro ⟨𝒮, h𝒮⟩
   have h2 := (h𝒮 {2}).2 settleable2_one
   apply not_settleable01_one

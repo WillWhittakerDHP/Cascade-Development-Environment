@@ -1,4 +1,5 @@
 import Cascade.Answer.Readings
+import RECOVERIES.«RR-92».N.ReadingsRecovery
 
 /-!
 # RR-93 critic-1: fidelity checks for RR-92 K0 items
@@ -72,17 +73,13 @@ theorem exSelf_relative_field (M : Bool → Bool) (hM : exSelf.Relative M) :
     · exact ⟨false, trivial, hM false trivial, rfl⟩
 
 /-! ## K0-15: uniform ⇒ family-fixed holds for every observation … -/
-theorem uniform_fixed {Y : Type} {S : Space X Sig A} (π : X → Y) (h : S.UniformInvariant π) :
-    S.FixedInvariant :=
-  fun σ σ' hσ hσ' => h _ _ (fixed_relative hσ) (fixed_relative hσ') (fixed_factors π σ)
-    (fixed_factors π σ')
 
 /-- … but it is NOT strict for every observation: through a constant observation the two
 notions coincide. -/
 theorem uniform_const_iff (S : Space X Sig A) :
     S.UniformInvariant (fun _ : X => ()) ↔ S.FixedInvariant := by
   constructor
-  · exact uniform_fixed _
+  · exact RR92.uniformInvariant_fixedInvariant _
   · rintro h M M' hM hM' ⟨g, hg⟩ ⟨g', hg'⟩
     have e1 : M = fun _ => g () := funext hg
     have e2 : M' = fun _ => g' () := funext hg'

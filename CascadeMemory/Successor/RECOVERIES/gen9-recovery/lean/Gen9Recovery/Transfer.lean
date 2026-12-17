@@ -3,6 +3,8 @@ import Cascade.Family
 import Cascade.Verdict
 import Cascade.Relational
 import Mathlib.Tactic.FinCases
+import COMMISSIONS.«B3-A07».attribution.Correspondence
+import Organization.Lift
 
 open Cascade.Relational.Separations (f)
 
@@ -27,25 +29,18 @@ open Cascade.Answer
 section Transfer
 variable {M N A : Type}
 
-/-- Every member of `Γ` has a related partner in `Δ`. -/
-def Covers (Rel : M → N → Prop) (Γ : Set M) (Δ : Set N) : Prop := ∀ m ∈ Γ, ∃ n ∈ Δ, Rel m n
-/-- Every member of `Δ` has a related partner in `Γ`. -/
-def CoveredBy (Rel : M → N → Prop) (Γ : Set M) (Δ : Set N) : Prop := ∀ n ∈ Δ, ∃ m ∈ Γ, Rel m n
-/-- Related members answer alike. -/
-def AgreeOn (Rel : M → N → Prop) (Γ : Set M) (Δ : Set N) (q : M → A) (q' : N → A) : Prop :=
-  ∀ m ∈ Γ, ∀ n ∈ Δ, Rel m n → q m = q' n
 
 /-- The span of related admissible pairs. -/
 def span (Rel : M → N → Prop) (Γ : Set M) (Δ : Set N) : Set (M × N) :=
   {p | p.1 ∈ Γ ∧ p.2 ∈ Δ ∧ Rel p.1 p.2}
 
-theorem fst_span {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N} (hc : Covers Rel Γ Δ) :
+theorem fst_span {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N} (hc : Organization.Lift.Cov Rel Γ Δ) :
     Prod.fst '' span Rel Γ Δ = Γ := by
   ext m; constructor
   · rintro ⟨p, hp, rfl⟩; exact hp.1
   · intro hm; obtain ⟨n, hn, hr⟩ := hc m hm; exact ⟨(m, n), ⟨hm, hn, hr⟩, rfl⟩
 
-theorem snd_span {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N} (hb : CoveredBy Rel Γ Δ) :
+theorem snd_span {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N} (hb : Organization.Lift.CovR Rel Γ Δ) :
     Prod.snd '' span Rel Γ Δ = Δ := by
   ext n; constructor
   · rintro ⟨p, hp, rfl⟩; exact hp.2.1
@@ -53,7 +48,7 @@ theorem snd_span {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N} (hb : Covere
 
 /-- **Field transfer along a relation of accounts**, from N's view theorem on the two legs of the span. -/
 theorem field_eq_of_related {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N} {q : M → A} {q' : N → A}
-    (hc : Covers Rel Γ Δ) (hb : CoveredBy Rel Γ Δ) (ha : AgreeOn Rel Γ Δ q q') :
+    (hc : Organization.Lift.Cov Rel Γ Δ) (hb : Organization.Lift.CovR Rel Γ Δ) (ha : CascadeResearch.A07.Respects Rel Γ Δ q q') :
     Field Γ q = Field Δ q' := by
   have h1 : Field (span Rel Γ Δ) (fun p => q p.1) = Field (Prod.fst '' span Rel Γ Δ) q :=
     Cascade.Family.field_view (α := Prod.fst) (q' := q) (fun _ _ => rfl)
@@ -65,14 +60,14 @@ theorem field_eq_of_related {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N} {
 
 /-- One-way form: forward coverage alone gives inclusion of fields (possibility transfers forward). -/
 theorem field_sub_of_covers {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N} {q : M → A} {q' : N → A}
-    (hc : Covers Rel Γ Δ) (ha : AgreeOn Rel Γ Δ q q') : Field Γ q ⊆ Field Δ q' := by
+    (hc : Organization.Lift.Cov Rel Γ Δ) (ha : CascadeResearch.A07.Respects Rel Γ Δ q q') : Field Γ q ⊆ Field Δ q' := by
   rintro a ⟨m, hm, rfl⟩
   obtain ⟨n, hn, hr⟩ := hc m hm
   exact ⟨n, hn, (ha m hm n hn hr).symm⟩
 
 /-- Determination transfers both ways (N's `Field.Determined` includes non-emptiness). -/
 theorem determined_iff_of_related {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N} {q : M → A} {q' : N → A}
-    (hc : Covers Rel Γ Δ) (hb : CoveredBy Rel Γ Δ) (ha : AgreeOn Rel Γ Δ q q') (a : A) :
+    (hc : Organization.Lift.Cov Rel Γ Δ) (hb : Organization.Lift.CovR Rel Γ Δ) (ha : CascadeResearch.A07.Respects Rel Γ Δ q q') (a : A) :
     Field.Determined Γ q a ↔ Field.Determined Δ q' a := by
   constructor
   · rintro ⟨⟨m, hm⟩, h⟩
@@ -90,7 +85,7 @@ theorem determined_iff_of_related {Rel : M → N → Prop} {Γ : Set M} {Δ : Se
 agreeing along the relation iff members of `Γ` sharing a partner in `Δ` answer alike. -/
 theorem readable_iff_cofiber_constant [Nonempty A] {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N}
     {q : M → A} :
-    (∃ q' : N → A, AgreeOn Rel Γ Δ q q') ↔
+    (∃ q' : N → A, CascadeResearch.A07.Respects Rel Γ Δ q q') ↔
       ∀ m ∈ Γ, ∀ m' ∈ Γ, ∀ n ∈ Δ, Rel m n → Rel m' n → q m = q m' := by
   classical
   constructor
@@ -114,7 +109,7 @@ theorem polar_agree {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N}
     [DecidablePred app] [DecidablePred body] [DecidablePred app'] [DecidablePred body']
     (happ : ∀ m ∈ Γ, ∀ n ∈ Δ, Rel m n → (app m ↔ app' n))
     (hbody : ∀ m ∈ Γ, ∀ n ∈ Δ, Rel m n → app m → (body m ↔ body' n)) :
-    AgreeOn Rel Γ Δ (polar app body) (polar app' body') := by
+    CascadeResearch.A07.Respects Rel Γ Δ (polar app body) (polar app' body') := by
   intro m hm n hn hr
   unfold polar
   by_cases h : app m
@@ -130,7 +125,7 @@ theorem polar_agree {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N}
 theorem report_of_related {Rel : M → N → Prop} {Γ : Set M} {Δ : Set N}
     {app body : M → Prop} {app' body' : N → Prop}
     [DecidablePred app] [DecidablePred body] [DecidablePred app'] [DecidablePred body']
-    (hc : Covers Rel Γ Δ) (hb : CoveredBy Rel Γ Δ)
+    (hc : Organization.Lift.Cov Rel Γ Δ) (hb : Organization.Lift.CovR Rel Γ Δ)
     (happ : ∀ m ∈ Γ, ∀ n ∈ Δ, Rel m n → (app m ↔ app' n))
     (hbody : ∀ m ∈ Γ, ∀ n ∈ Δ, Rel m n → app m → (body m ↔ body' n)) :
     Field Γ (polar app body) = Field Δ (polar app' body') :=

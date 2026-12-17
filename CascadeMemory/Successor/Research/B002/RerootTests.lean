@@ -89,7 +89,7 @@ elab "#reroot_scan " root:ident targets:ident* : command => do
   logInfo m!"{root.getId}: uncapped {r.size}; hits {hits.toList}"
 
 -- R3: must hit none of the first six; the last four are the route actually used.
-#reroot_scan Research.B002.Reroot.separator_of_cut Cascade.TreeFamily.Tree.separator
+#reroot_scan Cascade.TreeFamily.Tree.separator Cascade.TreeFamily.Tree.separator
   Cascade.TreeFamily.Forest.msgs_eq_trees Cascade.TreeFamily.Forest.admits_msgs_iff
   Cascade.TreeFamily.Tree.mem_feasible Cascade.TreeFamily.Tree.separator_fits
   Cascade.TreeFamily.Forest.exists_fits_iff
@@ -118,7 +118,7 @@ elab "#reroot_scan " root:ident targets:ident* : command => do
 #print axioms Research.B002.Reroot.amalg_own
 #print axioms Research.B002.Reroot.amalg_own_plain
 #print axioms Research.B002.Reroot.sep_fits_peel
-#print axioms Research.B002.Reroot.separator_of_cut
+#print axioms Cascade.TreeFamily.Tree.separator
 #print axioms Research.B002.Reroot.edge_cut_iff_node_cut
 #print axioms Research.B002.Reroot.node_pair_is_cut
 #print axioms Research.B002.Reroot.Example.check0

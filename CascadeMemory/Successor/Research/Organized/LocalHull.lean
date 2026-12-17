@@ -1,6 +1,7 @@
 import Mathlib.Data.Set.Image
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.Common
+import Research.WindowGluing
 
 /-!
 # The least local-conjunction superset is the greatest family with the same local projections
@@ -33,8 +34,6 @@ variable {ι J : Type} {X : ι → Type} (u : J → Set ι)
 /-- Agreement on a set of coordinates. -/
 def AgreeOn (s : Set ι) (x y : ∀ i, X i) : Prop := ∀ i ∈ s, x i = y i
 
-/-- Restriction to a window. -/
-def proj (s : Set ι) (x : ∀ i, X i) : ∀ i : s, X i := fun i => x i
 
 /-- The hull. -/
 def H (D : Set (∀ i, X i)) : Set (∀ i, X i) := {x | ∀ j, ∃ d ∈ D, AgreeOn (u j) x d}
@@ -46,7 +45,7 @@ def ReadsOnly (s : Set ι) (P : (∀ i, X i) → Prop) : Prop := ∀ x y, AgreeO
 def LocalConj (E : Set (∀ i, X i)) : Prop :=
   ∃ P : J → (∀ i, X i) → Prop, (∀ j, ReadsOnly (u j) (P j)) ∧ ∀ x, x ∈ E ↔ ∀ j, P j x
 
-theorem proj_eq_iff (s : Set ι) (x y : ∀ i, X i) : proj s x = proj s y ↔ AgreeOn s x y := by
+theorem proj_eq_iff (s : Set ι) (x y : ∀ i, X i) : Research.WindowGluing.res s x = Research.WindowGluing.res s y ↔ AgreeOn s x y := by
   constructor
   · intro h i hi; exact congrFun h ⟨i, hi⟩
   · intro h; funext i; exact h i i.2
@@ -54,7 +53,7 @@ theorem proj_eq_iff (s : Set ι) (x y : ∀ i, X i) : proj s x = proj s y ↔ Ag
 theorem subset_hull (D : Set (∀ i, X i)) : D ⊆ H u D := fun x hx _ => ⟨x, hx, fun _ _ => rfl⟩
 
 /-- **Same window projections.** -/
-theorem proj_hull (D : Set (∀ i, X i)) (j : J) : proj (u j) '' H u D = proj (u j) '' D := by
+theorem proj_hull (D : Set (∀ i, X i)) (j : J) : Research.WindowGluing.res (u j) '' H u D = Research.WindowGluing.res (u j) '' D := by
   apply Set.Subset.antisymm
   · rintro _ ⟨x, hx, rfl⟩
     obtain ⟨d, hd, hxd⟩ := hx j
@@ -62,7 +61,7 @@ theorem proj_hull (D : Set (∀ i, X i)) (j : J) : proj (u j) '' H u D = proj (u
   · exact Set.image_mono (subset_hull u D)
 
 /-- **Greatest**: any family with window projections inside those of `D` lies in `H D`. -/
-theorem hull_greatest (D E : Set (∀ i, X i)) (hE : ∀ j, proj (u j) '' E ⊆ proj (u j) '' D) :
+theorem hull_greatest (D E : Set (∀ i, X i)) (hE : ∀ j, Research.WindowGluing.res (u j) '' E ⊆ Research.WindowGluing.res (u j) '' D) :
     E ⊆ H u D := by
   intro x hx j
   obtain ⟨d, hd, e⟩ := hE j ⟨x, hx, rfl⟩
@@ -135,7 +134,7 @@ theorem D_ne_univ : D ≠ Set.univ := by
 
 /-- The window projections of `D` and of the whole cube coincide: the local data have a joint
 realization (`D`) but do not determine it. -/
-theorem same_projections (j : Bool) : proj (win j) '' D = proj (win j) '' (Set.univ : Set Cfg) := by
+theorem same_projections (j : Bool) : Research.WindowGluing.res (win j) '' D = Research.WindowGluing.res (win j) '' (Set.univ : Set Cfg) := by
   rw [← hull_univ, proj_hull]
 
 end Example

@@ -1,5 +1,6 @@
 import Cascade.Answer.Readings
 import RECOVERIES.«B1-A07».ReadingFields
+import Research.Ladder
 
 open B1A07 (InertExtension)
 
@@ -28,8 +29,6 @@ open Cascade Cascade.Answer.Readings Cascade.Answer.Readings.Space
 
 variable {X Sig A : Type}
 
-def Hits (S : Space X Sig A) (F : Set A) : Prop :=
-  ∀ x, S.base x → ∃ σ, S.within x σ ∧ (S.cons x σ → S.ans x σ ∈ F)
 
 theorem exists_bad_of_not_forced {S : Space X Sig A} {a : A} (hf : ¬ S.Forced a) :
     ∀ x, S.base x → ∃ σ, S.within x σ ∧ ¬ (S.cons x σ ∧ S.ans x σ = a) := by
@@ -40,13 +39,13 @@ theorem exists_bad_of_not_forced {S : Space X Sig A} {a : A} (hf : ¬ S.Forced a
 
 /-- **The intersection of all hitting sets of possible answers is the forced set.** -/
 theorem iInter_hits_eq_forced (S : Space X Sig A) :
-    (⋂ (F : Set A) (_ : F ⊆ {a | S.Possible a} ∧ Hits S F), F) = {a | S.Forced a} := by
+    (⋂ (F : Set A) (_ : F ⊆ {a | S.Possible a} ∧ B1B91.Ladder.ReadHits S F), F) = {a | S.Forced a} := by
   ext a
   simp only [Set.mem_iInter, Set.mem_setOf_eq]
   constructor
   · intro h
     by_contra hf
-    have hH : Hits S ({b | S.Possible b} \ {a}) := by
+    have hH : B1B91.Ladder.ReadHits S ({b | S.Possible b} \ {a}) := by
       intro x hb
       obtain ⟨σ, hw, hn⟩ := exists_bad_of_not_forced hf x hb
       exact ⟨σ, hw, fun hc => ⟨⟨x, hb, σ, hw, hc, rfl⟩, fun he => hn ⟨hc, he⟩⟩⟩

@@ -92,12 +92,6 @@ theorem comp_surjective : ∀ R : Flags, isEqv R → ∃ E : Links, comp E = R :
   revert R
   decide
 
-/-- **The grouping layer is not existence-shaped**: it is identity's structure. -/
-theorem grouping_not_existence_shaped (φ : Flags → (Fin 3 → Bool))
-    (hinj : ∀ R S, isEqv R → isEqv S → φ R = φ S → R = S)
-    (hjoin : ∀ R S, isEqv R → isEqv S → φ (joinF R S) = φ R ⊔ φ S)
-    (hmeet : ∀ R S, isEqv R → isEqv S → φ (meetF R S) = φ R ⊓ φ S) : False :=
-  identity_not_existence_shaped φ hinj hjoin hmeet
 
 end Org
 

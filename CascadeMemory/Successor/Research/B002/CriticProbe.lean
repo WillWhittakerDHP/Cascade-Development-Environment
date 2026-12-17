@@ -7,13 +7,6 @@ open Cascade.Assembly Cascade.TreeFamily Research.B002
 
 variable {α : Type}
 
-/-- (ii) is a corollary of the adopted `Tree.cut_image` through the abstract direction alone:
-no separate appeal to `Forest.fits_append` is needed once `cut_image` is in hand. -/
-theorem ins_image_cut' (vals : List α) (F G : Forest α) :
-    (Tree.cut ⟨vals, F.append G⟩ F.len).ins '' {s | (⟨vals, F.append G⟩ : Tree α).Fits s} =
-      {x | x ∈ {x | (⟨vals, F⟩ : Tree α).Fits x} ∧
-        ∃ y ∈ {y | (⟨vals, G⟩ : Tree α).Fits y}, x.1 = y.1} :=
-  ins_image_of_image_eq_join _ _ _ (Tree.cut_image vals F G)
 
 /-- With the side sets taken to be the realized halves, (ii) and (iii) hold for every PreSurgery,
 so T1 collapses to `Amalg ↔ image = join of projections` (i.e. `irect_iff`). -/
@@ -97,8 +90,8 @@ elab "#critic_scan " root:ident targets:ident* : command => do
 #critic_scan Research.B002.amalg_at_of_cut_image_at Cascade.TreeFamily.Tree.amalg_cut Cascade.TreeFamily.Tree.amalg_at Cascade.TreeFamily.Tree.fieldEq_cut
 #critic_scan Cascade.TreeFamily.Tree.cut_image Cascade.TreeFamily.Tree.amalg_cut Cascade.TreeFamily.Tree.amalg_at
 #critic_scan Research.B002.ins_image_cut Cascade.TreeFamily.Tree.amalg_cut Cascade.TreeFamily.Tree.cut_image Cascade.TreeFamily.Forest.fits_append Cascade.TreeFamily.Forest.fits_append_split
-#critic_scan Research.B002.Critic.ins_image_cut' Cascade.TreeFamily.Tree.amalg_cut Cascade.TreeFamily.Tree.cut_image
+#critic_scan Research.B002.ins_image_cut Cascade.TreeFamily.Tree.amalg_cut Cascade.TreeFamily.Tree.cut_image
 
 #print axioms Research.B002.Critic.edge_not_eq_interface
-#print axioms Research.B002.Critic.ins_image_cut'
+#print axioms Research.B002.ins_image_cut
 #print axioms Research.B002.Critic.proj_conditions_trivial

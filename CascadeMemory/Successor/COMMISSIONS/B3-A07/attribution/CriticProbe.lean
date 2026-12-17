@@ -254,10 +254,6 @@ variable {C U : Type}
 theorem formed_eq_expand (Adm : Set C) (Resp : C → U → C → Prop) (u : U) :
     Formed Adm Resp u = expand Adm fun c => {c' | Resp c u c'} := rfl
 
-/-- Hence `Change.formed_fst` is Book I's `fst_image_expand`. -/
-theorem formed_fst_from_book (Adm : Set C) (Resp : C → U → C → Prop) (u : U) :
-    Prod.fst '' Formed Adm Resp u = {c | c ∈ Adm ∧ HasSucc Resp u c} := by
-  rw [formed_eq_expand, fst_image_expand]; rfl
 
 end Formed
 

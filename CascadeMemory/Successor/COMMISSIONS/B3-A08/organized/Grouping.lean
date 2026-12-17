@@ -9,6 +9,9 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Data.Fintype.Card
 import Research.Organized.LocalHull
 import Research.Organized.SplittingClosure
+import Cascade.Support
+import Research.B005.Compression
+import Research.B042.Calibration
 
 open RR18.SplittingClosure (Conj RelSplits Splits SplitsS conj_iff_splits glue relSplits_iff_of_splits splitsS_inf splitsS_top splits_meet splits_of_ker splits_trivial)
 
@@ -161,15 +164,13 @@ abbrev Cfg := Fin 3 → Bool
 /-- Isolation: the series route `trap–valve` is interrupted, and the plug does not pass. -/
 def isolates : Set Cfg := {x | (x 0 = false ∨ x 1 = false) ∧ x 2 = false}
 
-/-- The route grouping: `{trap, valve} | {plug}`. -/
-def route : Fin 3 → Bool := fun i => decide (i = 2)
 
-theorem splits_route : Splits route isolates := by
+theorem splits_route : Splits Cascade.Support.Alternatives.q isolates := by
   intro y hy
   have h0 := hy false
   have h1 := hy true
   simp only [isolates, Set.mem_setOf_eq] at h0 h1 ⊢
-  simp only [glue, route]
+  simp only [glue, Cascade.Support.Alternatives.q]
   exact ⟨h0.1, h1.2⟩
 
 /-- **No grouping separating trap from valve splits isolation.** -/
@@ -196,8 +197,8 @@ theorem finest_joins_route (r : Setoid (Fin 3)) (hr : SplitsS r isolates) : r.r 
 
 /-- The plug is separable: isolation splits along `{trap, valve} | {plug}`. -/
 theorem plug_separable : ∃ r : Setoid (Fin 3), SplitsS r isolates ∧ ¬ r.r 0 2 := by
-  refine ⟨Setoid.ker route, ?_, by simp [Setoid.ker, route]⟩
-  refine splits_of_ker route _ ⟨![false, false, false], by simp [isolates]⟩ ?_ splits_route
+  refine ⟨Setoid.ker Cascade.Support.Alternatives.q, ?_, by simp [Setoid.ker, Cascade.Support.Alternatives.q]⟩
+  refine splits_of_ker Cascade.Support.Alternatives.q _ ⟨![false, false, false], by simp [isolates]⟩ ?_ splits_route
   intro i j e
   exact Quotient.sound e
 
@@ -252,10 +253,8 @@ def Γ : Set Cfg := {x | x 0 = x 1}
 /-- Whole criterion: coordinates `0` and `2` differ. -/
 def C : Set Cfg := {x | x 0 ≠ x 2}
 
-def g₁ : Fin 3 → Bool := fun i => decide (i = 1)   -- {0,2} | {1}
-def g₂ : Fin 3 → Bool := fun i => decide (i = 0)   -- {1,2} | {0}
 
-theorem rel_g₁ : RelSplits g₁ Γ C := by
+theorem rel_g₁ : RelSplits B005.Compression.qV Γ C := by
   refine ⟨fun k x => if k then True else x 0 ≠ x 2, ?_, ?_⟩
   · intro k x y hxy
     cases k
@@ -265,7 +264,7 @@ theorem rel_g₁ : RelSplits g₁ Γ C := by
   · intro x _
     simp [C]
 
-theorem rel_g₂ : RelSplits g₂ Γ C := by
+theorem rel_g₂ : RelSplits B042.Calibration.P2 Γ C := by
   refine ⟨fun k x => if k then True else x 1 ≠ x 2, ?_, ?_⟩
   · intro k x y hxy
     cases k
@@ -308,7 +307,7 @@ theorem not_rel_discrete : ¬ RelSplits (id : Fin 3 → Fin 3) Γ C :=
 
 /-- **Two incomparable minimal answers**: relative splitting along both groupings, not along their
 meet. -/
-theorem no_meet : RelSplits g₁ Γ C ∧ RelSplits g₂ Γ C ∧ ¬ RelSplits (fun i => (g₁ i, g₂ i)) Γ C :=
+theorem no_meet : RelSplits B005.Compression.qV Γ C ∧ RelSplits B042.Calibration.P2 Γ C ∧ ¬ RelSplits (fun i => (B005.Compression.qV i, B042.Calibration.P2 i)) Γ C :=
   ⟨rel_g₁, rel_g₂, not_rel_of_sep _ (by decide) (by decide)⟩
 
 end Correlated

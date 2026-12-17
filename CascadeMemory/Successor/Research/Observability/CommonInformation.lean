@@ -1,4 +1,6 @@
 import Mathlib
+import COMMISSIONS.«B3-A09».inquiry.InformationStates
+import Research.RelativeSplitThreeCoords
 
 /-!
 # Realized incidence components classify the information readable from both sides of an interface
@@ -113,18 +115,15 @@ theorem retains_all_iff' {J : Type} (I : Case → J) (hI : CommonLabel inside ou
 
 namespace ThreeCorner
 
-/-- Three cases realizing `(0,0)`, `(0,1)`, `(1,0)`. -/
-def ins : Fin 3 → Bool := ![false, false, true]
-def outs : Fin 3 → Bool := ![false, true, false]
 
 /-- **One component**: all three cases have the same component. -/
-theorem one_component (c c' : Fin 3) : K ins outs c = K ins outs c' := by
-  have h01 : K ins outs 0 = K ins outs 1 := rfl
-  have h02 : K ins outs 0 = K ins outs 2 := by
+theorem one_component (c c' : Fin 3) : K B3A09.InformationStates.rα RelativeSplit.Ternary.P3 c = K B3A09.InformationStates.rα RelativeSplit.Ternary.P3 c' := by
+  have h01 : K B3A09.InformationStates.rα RelativeSplit.Ternary.P3 0 = K B3A09.InformationStates.rα RelativeSplit.Ternary.P3 1 := rfl
+  have h02 : K B3A09.InformationStates.rα RelativeSplit.Ternary.P3 0 = K B3A09.InformationStates.rα RelativeSplit.Ternary.P3 2 := by
     -- inl false — inr false — inl true
-    rw [K_eq_outside ins outs 0]
-    show (Quot.mk _ (Sum.inr (outs 0)) : Comp ins outs) = Quot.mk _ (Sum.inl (ins 2))
-    have : (Quot.mk _ (Sum.inl (ins 2)) : Comp ins outs) = Quot.mk _ (Sum.inr (outs 2)) :=
+    rw [K_eq_outside B3A09.InformationStates.rα RelativeSplit.Ternary.P3 0]
+    show (Quot.mk _ (Sum.inr (RelativeSplit.Ternary.P3 0)) : Comp B3A09.InformationStates.rα RelativeSplit.Ternary.P3) = Quot.mk _ (Sum.inl (B3A09.InformationStates.rα 2))
+    have : (Quot.mk _ (Sum.inl (B3A09.InformationStates.rα 2)) : Comp B3A09.InformationStates.rα RelativeSplit.Ternary.P3) = Quot.mk _ (Sum.inr (RelativeSplit.Ternary.P3 2)) :=
       Quot.sound (Edge.mk 2)
     rw [this]; rfl
   fin_cases c <;> fin_cases c' <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;>
@@ -132,15 +131,15 @@ theorem one_component (c c' : Fin 3) : K ins outs c = K ins outs c' := by
       exact h01.symm.trans h02 | exact h02.symm.trans h01
 
 /-- The incidence misses the pair `(1,1)`: the component is not complete bipartite. -/
-theorem missing_corner : ¬ ∃ c, ins c = true ∧ outs c = true := by
+theorem missing_corner : ¬ ∃ c, B3A09.InformationStates.rα c = true ∧ RelativeSplit.Ternary.P3 c = true := by
   rintro ⟨c, h1, h2⟩
-  fin_cases c <;> simp [ins, outs] at h1 h2
+  fin_cases c <;> simp [B3A09.InformationStates.rα, RelativeSplit.Ternary.P3] at h1 h2
 
 /-- Consequently every common label is constant on the three cases. -/
-theorem common_constant {L : Type} (l : Fin 3 → L) (hl : CommonLabel ins outs l) (c c' : Fin 3) :
+theorem common_constant {L : Type} (l : Fin 3 → L) (hl : CommonLabel B3A09.InformationStates.rα RelativeSplit.Ternary.P3 l) (c c' : Fin 3) :
     l c = l c' := by
   obtain ⟨f, g, h⟩ := hl
-  have := common_determined ins outs f g (fun c => (h c).1.symm.trans (h c).2) c c'
+  have := common_determined B3A09.InformationStates.rα RelativeSplit.Ternary.P3 f g (fun c => (h c).1.symm.trans (h c).2) c c'
     (one_component c c')
   rw [(h c).1, (h c').1]; exact this
 

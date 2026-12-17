@@ -1,4 +1,5 @@
 import Research.Discrimination.SharedFaults
+import Research.Discrimination.Fields
 
 /-!
 # Critique of zpz4dg2q (B028 critic-1)
@@ -48,7 +49,6 @@ theorem past_copies_reverse_present :
 
 /-! ## The joint marginal is sufficient, not necessary -/
 
-def κa : Bool → ℕ∞ := fun b => if b then 0 else 1
 def κb : Bool → ℕ∞ := fun _ => 0
 
 open Classical in
@@ -61,12 +61,12 @@ lemma field_unit_eq {E : Type*} (κ : E → ℕ∞) :
     rintro ⟨e, he, -⟩; exact h ⟨e, he.1⟩
 
 theorem joint_not_necessary :
-    projCost κa (fun e => ((), id e)) ≠ projCost κb (fun e => ((), id e)) ∧
-    ∀ ρ : Bool → ℕ∞, field (κa + ρ ∘ id) (fun _ => ()) = field (κb + ρ ∘ id) (fun _ => ()) := by
+    projCost B028.Discrimination.θT (fun e => ((), id e)) ≠ projCost κb (fun e => ((), id e)) ∧
+    ∀ ρ : Bool → ℕ∞, field (B028.Discrimination.θT + ρ ∘ id) (fun _ => ()) = field (κb + ρ ∘ id) (fun _ => ()) := by
   constructor
   · intro h
     have h1 := congrFun h ((), false)
-    have ha : projCost κa (fun e => ((), id e)) ((), false) = 1 :=
+    have ha : projCost B028.Discrimination.θT (fun e => ((), id e)) ((), false) = 1 :=
       projCost_eq_of ⟨false, rfl, rfl⟩ (by
         rintro (_ | _) he
         · exact le_rfl
@@ -76,8 +76,8 @@ theorem joint_not_necessary :
     rw [ha, hb] at h1
     exact one_ne_zero h1
   · intro ρ
-    have : Feasible (κa + ρ ∘ id) = Feasible (κb + ρ ∘ id) := by
-      ext b; cases b <;> simp [Feasible, κa, κb, ENat.add_lt_top]
+    have : Feasible (B028.Discrimination.θT + ρ ∘ id) = Feasible (κb + ρ ∘ id) := by
+      ext b; cases b <;> simp [Feasible, B028.Discrimination.θT, κb, ENat.add_lt_top]
     rw [field_unit_eq, field_unit_eq, this]
 
 end Critique

@@ -1,7 +1,13 @@
-import B1B91.PointDetermination
+import Research.PointDetermination
+import Cascade.Sufficiency
+import Cascade.Observation
+import Cascade.Assembly
 import Cascade.Relational
 import Mathlib.Order.Setoid.Basic
 import Mathlib.Basic.Rel
+
+open B1B91 (ext ext_descent_iff)
+
 
 /-!
 # B1-B91 lexicographer-1 probes (research Lean, not adopted; Cascade 1.0.1)

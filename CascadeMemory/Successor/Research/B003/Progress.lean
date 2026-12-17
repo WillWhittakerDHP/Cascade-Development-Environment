@@ -1,4 +1,5 @@
 import Research.B003.Refinement
+import Cascade.Family
 
 open B003.Refinement.FourPoint (o s)
 
@@ -17,11 +18,6 @@ section ProgressGeneral
 
 variable {M B C A : Type}
 
-/-- Restricting never enlarges a field. -/
-theorem field_restrict_subset (S : Set M) (e : M → Prop) (q : M → A) :
-    Cascade.Answer.Field (restrict S e) q ⊆ Cascade.Answer.Field S q := by
-  rintro _ ⟨x, ⟨hx, -⟩, rfl⟩
-  exact ⟨x, hx, rfl⟩
 
 /-- **Positive-region progress ⇒ field progress.** If the parent `s`-cell has a field with at least
 two answers, any nonempty sub-block with a subsingleton field has a strictly smaller field. -/
@@ -32,7 +28,7 @@ theorem positive_progress_field_progress {Γ : Set M} {s : M → B} {o : M → C
     (hsub : (Cascade.Answer.Field (restrict (restrict Γ fun m => s m = b) fun m => o m = c) q).Subsingleton) :
     Cascade.Answer.Field (restrict (restrict Γ fun m => s m = b) fun m => o m = c) q ⊂
       Cascade.Answer.Field (restrict Γ fun m => s m = b) q := by
-  refine (field_restrict_subset _ _ q).ssubset_of_ne fun h => hparent ?_
+  refine (Cascade.Family.restrict_field_sub _ _ q).ssubset_of_ne fun h => hparent ?_
   rw [← h]
   exact hsub
 
@@ -87,7 +83,7 @@ theorem converse_fails :
     (∀ (b : Unit) (c : Bool),
       ¬ (Cascade.Answer.Field (restrict (restrict Set.univ fun m => s m = b) fun m => o m = c) q).Subsingleton) := by
   refine ⟨fun c => ?_, fun b c h => ?_⟩
-  · refine (field_restrict_subset _ _ q).ssubset_of_ne fun he => ?_
+  · refine (Cascade.Family.restrict_field_sub _ _ q).ssubset_of_ne fun he => ?_
     rw [parent_univ, Set.eq_univ_iff_forall] at he
     cases c
     · have := (mem_sub false 3).1 (he 3)

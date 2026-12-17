@@ -22,17 +22,6 @@ namespace Duty.Bridges
 
 open Duty
 
-/-- `Organization.Occurrence.factors_iff`, derived from `Duty.exact_rule_exists_iff`. -/
-theorem factors_iff_of_exact_rule {O P : Type} (ends : O → P × P) (Φ : O → Prop) :
-    (∃ φ : P × P → Prop, ∀ o, Φ o ↔ φ (ends o)) ↔ ∀ o o', ends o = ends o' → (Φ o ↔ Φ o') := by
-  have h := exact_rule_exists_iff (Set.univ : Set O) {o | Φ o} ends
-  constructor
-  · rintro ⟨φ, hφ⟩ o o' he
-    have hsep := h.1 ⟨{v | φ v}, fun o _ => hφ o⟩
-    exact ⟨hsep o trivial o' trivial he, hsep o' trivial o trivial he.symm⟩
-  · intro hr
-    obtain ⟨A, hA⟩ := h.2 (fun o _ o' _ he ho => (hr o o' he).1 ho)
-    exact ⟨fun v => v ∈ A, fun o => hA o trivial⟩
 
 /-- The statement proved above is literally that of the release theorem. -/
 example {O P : Type} (ends : O → P × P) (Φ : O → Prop) :
@@ -47,7 +36,7 @@ variable {ι : Type} {X : ι → Type} (u : Bool → Set ι)
 
 /-- With the two window restrictions as the components' facts, `hull2` is the local hull. -/
 theorem hull2_eq_H (Γ C : Set (∀ i, X i)) :
-    hull2 Γ C (proj (u false)) (proj (u true)) = H u (C ∩ Γ) := by
+    hull2 Γ C (Research.WindowGluing.res (u false)) (Research.WindowGluing.res (u true)) = H u (C ∩ Γ) := by
   ext x
   constructor
   · rintro ⟨⟨d₁, hd₁, e₁⟩, ⟨d₂, hd₂, e₂⟩⟩ j
@@ -62,7 +51,7 @@ theorem hull2_eq_H (Γ C : Set (∀ i, X i)) :
 
 /-- Item 2's separability criterion is am6vc59s's relative presentation test for two windows. -/
 theorem separable_iff_relLocal (Γ C : Set (∀ i, X i)) :
-    (∃ SA SB, JointlyExact Γ C (proj (u false)) (proj (u true)) SA SB) ↔
+    (∃ SA SB, JointlyExact Γ C (Research.WindowGluing.res (u false)) (Research.WindowGluing.res (u true)) SA SB) ↔
       ∃ P : Bool → (∀ i, X i) → Prop, (∀ j, ReadsOnly (u j) (P j)) ∧
         ∀ x ∈ Γ, x ∈ C ↔ ∀ j, P j x := by
   rw [separable_iff_eq, relLocal_iff, hull2_eq_H, Set.inter_comm C Γ]

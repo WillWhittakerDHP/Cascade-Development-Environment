@@ -1,3 +1,4 @@
+import Research.SixStateReplacement
 /-!
 # Census of the Boolean triangle carriers (B030 critic-1, computed)
 
@@ -19,7 +20,6 @@ def rd (k p : Nat) : Nat := match k with
   | 1 => bit p 1 * 2 + bit p 2
   | _ => bit p 0 * 2 + bit p 2
 def pts (m : Nat) : List Nat := (List.range 8).filter (fun p => (m >>> p) % 2 == 1)
-def mem4 (e a : Nat) : Bool := (e >>> a) % 2 == 1
 def wc (k : Nat) : Nat × Nat := match k with | 0 => (0,1) | 1 => (1,2) | _ => (0,2)
 def cval (k a c : Nat) : Nat := if (wc k).1 == c then a / 2 else a % 2
 def shared (k l : Nat) : Nat :=
@@ -46,17 +46,17 @@ def permute (P : List Nat) (r q : Mat) : Bool := relEq P (comp P r q) (comp P q 
 def rangeMask (P : List Nat) (k : Nat) : Nat := P.foldl (fun acc p => acc ||| (1 <<< rd k p)) 0
 def subsets (r : Nat) : List Nat := (List.range 16).filter (fun e => e &&& r == e)
 def realized (P : List Nat) (e : Nat → Nat) : Bool :=
-  [0,1,2].all fun k => (List.range 4).all fun a => !(mem4 (e k) a) ||
-    P.any (fun s => rd k s == a && [0,1,2].all (fun m => mem4 (e m) (rd m s)))
+  [0,1,2].all fun k => (List.range 4).all fun a => !(SixStateReplacement.tgt (e k) a) ||
+    P.any (fun s => rd k s == a && [0,1,2].all (fun m => SixStateReplacement.tgt (e m) (rd m s)))
 def jcWith (P : List Nat) (Js : List ((Nat × Nat) × Mat)) (e : Nat → Nat) : Bool :=
   Js.all fun ((k,l), J) =>
-    P.all fun t => (P.any fun s => mem4 (e k) (rd k s) && at' J s t) ==
-      (P.any fun s => mem4 (e l) (rd l s) && at' J s t)
+    P.all fun t => (P.any fun s => SixStateReplacement.tgt (e k) (rd k s) && at' J s t) ==
+      (P.any fun s => SixStateReplacement.tgt (e l) (rd l s) && at' J s t)
 def oa (e : Nat → Nat) : Bool :=
   [(0,1),(1,0),(0,2),(2,0),(1,2),(2,1)].all fun (k,l) =>
     let c := shared k l
-    (List.range 4).all fun a => !(mem4 (e k) a) ||
-      (List.range 4).any fun b => mem4 (e l) b && cval k a c == cval l b c
+    (List.range 4).all fun a => !(SixStateReplacement.tgt (e k) a) ||
+      (List.range 4).any fun b => SixStateReplacement.tgt (e l) b && cval k a c == cval l b c
 def fam (a b c : Nat) : Nat → Nat := fun k => match k with | 0 => a | 1 => b | _ => c
 def gluesWith (P : List Nat) (cond : (Nat → Nat) → Bool) : Bool :=
   (subsets (rangeMask P 0)).all fun a => (subsets (rangeMask P 1)).all fun b =>

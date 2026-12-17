@@ -79,20 +79,6 @@ def thermoChain (D S R Hh : Prop) : ℕ → Prop
   | 2 => R
   | _ => Hh
 
-/-- The thermostat as a corollary of `localize`, with links `0` and `2` assigned. -/
-theorem thermostat_of_localize {D S R Hh : Prop} (hDS : D → S) (hRH : R → Hh) (hD : D)
-    (hH : ¬ Hh) : S ∧ ¬ R := by
-  obtain ⟨i, hi, hna, hPi, hPi1⟩ := localize (thermoChain D S R Hh) (fun i => i ≠ 1) 3 hD hH
-    (by
-      intro i hi ha
-      interval_cases i
-      · exact hDS
-      · exact absurd rfl ha
-      · exact hRH)
-  interval_cases i
-  · exact absurd (by decide) hna
-  · exact ⟨hPi, hPi1⟩
-  · exact absurd (by decide) hna
 
 /-- Subdividing a link: the two sub-duties imply the composite duty. -/
 theorem subdivide_sound {A Q B : Prop} (h1 : A → Q) (h2 : Q → B) : A → B :=

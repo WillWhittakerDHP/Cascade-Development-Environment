@@ -23,23 +23,6 @@ open Cascade.Assembly Cascade.Answer Cascade.Family
 variable {M X Y I A : Type} {Γ : Set M}
 
 
-/-- **For every question, universal field locality is equivalent to amalgamation.** -/
-theorem fieldEq_q_iff_amalg (S : PreSurgery Γ X Y I) (q : X → A) :
-    (∀ i o, FieldEqQ S q i o) ↔ Amalg S := by
-  constructor
-  · intro h m hm m' hm' he
-    have key := h (fun x => x = S.ins m) (fun y => y = S.out m')
-    have hin : q (S.ins m) ∈ ⋃ v ∈ {v | ∃ m₀ ∈ Γ, (S.out m₀ = S.out m') ∧ S.κ (S.out m₀) = v},
-        Field (restrict Γ (fun m₀ => S.ins m₀ = S.ins m ∧ S.ι (S.ins m₀) = v)) (q ∘ S.ins) := by
-      simp only [Set.mem_iUnion, exists_prop]
-      exact ⟨S.κ (S.out m'), ⟨m', hm', rfl, rfl⟩, m, ⟨hm, rfl, he⟩, rfl⟩
-    rw [FieldEqQ] at key
-    rw [← key] at hin
-    obtain ⟨m'', ⟨hm'', h1, h2⟩, -⟩ := hin
-    exact ⟨m'', hm'', h1, h2⟩
-  · intro hA i o
-    exact field_of_amalg S hA q i o
-
 /-- With a fixed pair of evidences, amalgamation is not necessary: on the diagonal of
 `Bool × Bool` (which does not amalgamate over a one-point interface) the field equation holds
 for the identity question under the trivial evidences. -/

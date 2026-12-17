@@ -283,30 +283,29 @@ section Witness
 
 /-- A is dear to open (5); B is mildly dear to open (1); `r` says 'open'. -/
 def lawAw (a : Bool) : ℕ∞ := if a then 5 else 0
-def lawBw (b : Bool) : ℕ∞ := if b then 1 else 0
 
-lemma minB_w : minB lawBw = 0 :=
-  le_antisymm ((iInf_le (fun b => lawBw b) false).trans (by simp [lawBw])) zero_le
+lemma minB_w : minB B028.Discrimination.θF = 0 :=
+  le_antisymm ((iInf_le (fun b => B028.Discrimination.θF b) false).trans (by simp [B028.Discrimination.θF])) zero_le
 
-lemma minBr_w : minBr lawBw (fun b => b = true) = 1 :=
-  le_antisymm (iInf₂_le (f := fun b (_ : b = true) => lawBw b) true rfl)
-    (le_iInf₂ fun b hb => by subst hb; simp [lawBw])
+lemma minBr_w : minBr B028.Discrimination.θF (fun b => b = true) = 1 :=
+  le_antisymm (iInf₂_le (f := fun b (_ : b = true) => B028.Discrimination.θF b) true rfl)
+    (le_iInf₂ fun b hb => by subst hb; simp [B028.Discrimination.θF])
 
 /-- **D3 witness.** Rejection only at `e = 2` and re-addressing only at `ra = 1` have the same
 effective drop cost (2), hence the same field for every A-question; but the B-state question
 is settled 'shut' under rejection and 'open' under re-addressing. -/
 theorem B_question_separates :
-    effDrop lawBw (fun b => b = true) 2 ⊤ = effDrop lawBw (fun b => b = true) ⊤ 1 ∧
+    effDrop B028.Discrimination.θF (fun b => b = true) 2 ⊤ = effDrop B028.Discrimination.θF (fun b => b = true) ⊤ 1 ∧
     (∀ {γ : Type} (g : Bool → γ),
-      field (readCost lawAw lawBw (fun a => a = true) (fun b => b = true) 2 ⊤)
+      field (readCost lawAw B028.Discrimination.θF (fun a => a = true) (fun b => b = true) 2 ⊤)
           (g ∘ fun x => x.1) =
-        field (readCost lawAw lawBw (fun a => a = true) (fun b => b = true) ⊤ 1)
+        field (readCost lawAw B028.Discrimination.θF (fun a => a = true) (fun b => b = true) ⊤ 1)
           (g ∘ fun x => x.1)) ∧
-    Settled (readCost lawAw lawBw (fun a => a = true) (fun b => b = true) 2 ⊤)
+    Settled (readCost lawAw B028.Discrimination.θF (fun a => a = true) (fun b => b = true) 2 ⊤)
       (fun x => x.2.1) false ∧
-    Settled (readCost lawAw lawBw (fun a => a = true) (fun b => b = true) ⊤ 1)
+    Settled (readCost lawAw B028.Discrimination.θF (fun a => a = true) (fun b => b = true) ⊤ 1)
       (fun x => x.2.1) true := by
-  have heq : effDrop lawBw (fun b => b = true) 2 ⊤ = effDrop lawBw (fun b => b = true) ⊤ 1 := by
+  have heq : effDrop B028.Discrimination.θF (fun b => b = true) 2 ⊤ = effDrop B028.Discrimination.θF (fun b => b = true) ⊤ 1 := by
     rw [effDrop_reject_only, effDrop_readdress_only, minB_w, minBr_w]; rfl
   refine ⟨heq, fun g => field_A_eq _ _ _ _ heq g, ?_, ?_⟩ <;> unfold Settled
   · ext b; rw [mem_field_iff_exists]; simp only [Set.mem_singleton_iff]; revert b; decide

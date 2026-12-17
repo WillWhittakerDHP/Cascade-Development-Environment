@@ -29,15 +29,6 @@ theorem through_iff_ex_compVia_compVia (R : A → M → Prop) (P : M → M → P
   · rintro ⟨x, hx, z, hz, y, hy, hr, y', hy', hp, hs⟩
     exact ⟨x, hx, y, hy, y', hy', z, hz, hr, hp, hs⟩
 
-theorem through_iff_of_release (R : A → M → Prop) (P : M → M → Prop) (S : M → C → Prop)
-    (X : Set A) (Y : Set M) (Z : Set C) :
-    Through R P S X Y Z ↔ MeetsRect P (Arr R X Y) (Dep S Y Z) := by
-  rw [through_iff_ex_compVia_compVia, ex_compVia_iff]
-  constructor
-  · rintro ⟨y, ⟨⟨x, hx, hr⟩, hy⟩, z, hz, y', hy', hp, hs⟩
-    exact ⟨y, ⟨hy, x, hx, hr⟩, y', ⟨hy', z, hz, hs⟩, hp⟩
-  · rintro ⟨y, ⟨hy, x, hx, hr⟩, y', ⟨hy', z, hz, hs⟩, hp⟩
-    exact ⟨y, ⟨⟨x, hx, hr⟩, hy⟩, z, hz, y', hy', hp, hs⟩
 
 theorem member_of_state (R : A → M × St → Prop) (P : M → M → Prop) (K : St → St → Prop)
     (S : M × St → C → Prop) (X : Set A) (Y : Set (M × St)) (Z : Set C) :

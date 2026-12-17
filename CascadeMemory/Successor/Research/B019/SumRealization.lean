@@ -1,4 +1,5 @@
 import Research.B019.UnionContainment
+import Research.B019.ConstrainedContainment
 
 /-!
 # Sums of realizations: why single answers decide joint negations, and where the pair law blocks it
@@ -90,14 +91,11 @@ theorem joint_negations_iff (Φ : Set (Set G × Set G)) (ψ₁ ψ₂ : Set G × 
     · intro h
       exact h₂ ((sumRep_subset_iff F₁ F₂ _ _).1 h).2
 
-/-- Pair-identity law (as in `ConstrainedContainment`). -/
-def PairLaw' {U : Type u} (F : G → Set U) : Prop :=
-  ∀ (g h : G) (a b : U), a ≠ b → a ∈ F g → b ∈ F g → a ∈ F h → b ∈ F h → g = h
 
 /-- The sum creates a joint witness: wholes sharing one member in each summand share two in the sum. -/
 theorem sum_breaks_pairLaw {U₁ U₂ : Type u} (F₁ : G → Set U₁) (F₂ : G → Set U₂) {g h : G}
     (hne : g ≠ h) {x : U₁} {y : U₂} (hx : x ∈ F₁ g ∧ x ∈ F₁ h) (hy : y ∈ F₂ g ∧ y ∈ F₂ h) :
-    ¬ PairLaw' (sumRep F₁ F₂) := by
+    ¬ WholeContainment.PairLaw (sumRep F₁ F₂) := by
   intro hL
   exact hne (hL g h (Sum.inl x) (Sum.inr y) Sum.inl_ne_inr (mem_sumRep_inl.2 hx.1)
     (mem_sumRep_inr.2 hy.1) (mem_sumRep_inl.2 hx.2) (mem_sumRep_inr.2 hy.2))

@@ -8,7 +8,7 @@ import Research.B062.RepricingField
 * `seq_iff`: agreement after every step of every finite sequence ↔ coordinatewise `Equiv`.
 * `equiv_ordConnected`: each `~ᵢ` class is order-convex (corollary of `F_update_interval`).
 * `equiv_of_threshold`: all prices above a free explanation's cost are `~ᵢ`.
-* `withdraw_card_lt`, `Sharp.withdraw_agree`, `Sharp.withdraw_separate`: the n−1 horizon and
+* `withdraw_card_lt`, `Sharp.withdraw_agree`, `B062.RepricingField.Sharp.separate`: the n−1 horizon and
   its witness for withdrawal-only (`v = 0`) instructions.
 * `two_coord_difference_separates_now`: class tuples differing at two coordinates can already
   differ in the present field (so "differ only at r and s" does not by itself explain why a
@@ -72,10 +72,6 @@ theorem Sharp.withdraw_agree (n : ℕ) (S : Finset (Fin (n + 1))) (hS : S.card <
       (Sharp.P n).F (Field.overwrite S 0 (Sharp.w₂ n)) :=
   Sharp.agree n S hS 0
 
-theorem Sharp.withdraw_separate (n : ℕ) :
-    (Sharp.P n).F (Field.overwrite (univ.erase 0) 0 (Sharp.w₁ n)) ≠
-      (Sharp.P n).F (Field.overwrite (univ.erase 0) 0 (Sharp.w₂ n)) :=
-  Sharp.separate n
 
 /-- Two price lists on two reports whose classes differ at both coordinates and whose present
 fields already differ (no instruction needed). -/

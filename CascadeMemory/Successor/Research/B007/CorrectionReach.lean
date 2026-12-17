@@ -1,4 +1,5 @@
 import Research.B007.EditTargets
+import Cascade.Support
 
 /-!
 # B007 · Where does a correction stop?
@@ -585,15 +586,14 @@ theorem loc : Local Chain.S rule := by
   · exact h 1 dep21
 
 def allC : Fin 3 → Bool := fun d => decide (d ≠ 0)
-def mixC : Fin 3 → Bool := fun d => decide (d = 2)
 
 /-- **The bound is attained, and a stored entry stops it.**  Correcting the stored reading `0` from `7`
 to `3`: with `1, 2` computed every entry changes; with `1` stored, `2` does not change. -/
 theorem stored_stops :
     Consistent allC rule ![some 7, none, none] ![some 7, some 7, some 7] ∧
       Consistent allC rule ![some 3, none, none] ![some 3, some 3, some 3] ∧
-      Consistent mixC rule ![some 7, some 7, none] ![some 7, some 7, some 7] ∧
-      Consistent mixC rule ![some 3, some 7, none] ![some 3, some 7, some 7] := by
+      Consistent Cascade.Support.Alternatives.q rule ![some 7, some 7, none] ![some 7, some 7, some 7] ∧
+      Consistent Cascade.Support.Alternatives.q rule ![some 3, some 7, none] ![some 3, some 7, some 7] := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;> intro d <;> fin_cases d <;> rfl
 
 end ChainComputed

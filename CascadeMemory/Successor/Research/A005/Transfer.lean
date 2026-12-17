@@ -241,14 +241,6 @@ theorem possibleAnsA_iff_mem_image (A : Atoms) (I : InputA) (q : Question) (a : 
   · rintro ⟨W, hW, he⟩; exact ⟨W, mem_fam_iff.2 hW, he⟩
   · rintro ⟨W, hW, he⟩; exact ⟨W, mem_fam_iff.1 hW, he⟩
 
-/-- **The release's locality of the verdict, rederived from the common lemma** (identity transfer
-in a congruent catalogue): same statement as `Cascade.Reference.semanticAnswerA_congr`. -/
-theorem semanticAnswerA_congr'
-    (h : ∀ k ∈ relevantKeys I q, ∀ b ∈ I.candBearers, (A.holds k b ↔ A'.holds k b)) :
-    semanticAnswerA A I q = semanticAnswerA A' I q := by
-  have himg := image_congr (premA_congr h) (answerOfA_congr h)
-  refine semanticAnswerA_eq_of_poss fun a => ?_
-  rw [possibleAnsA_iff_mem_image, possibleAnsA_iff_mem_image, himg]
 
 end Supplier
 

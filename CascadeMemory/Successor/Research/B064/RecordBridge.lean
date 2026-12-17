@@ -87,23 +87,5 @@ theorem certain_iff_all {B F : Family I V} (hF : F ≤ B) (C : Case I V → Prop
   · intro h x hx
     exact h (show (⟨x, hF x hx⟩ : Bg B) ∈ toSet B F from hx)
 
-/-- The certificate criterion, derived from `FutureTests.all_iff_covered`. -/
-theorem invariant_certain_iff_via_B032 (d : ℕ) (B : Family I V) (C : Case I V → Prop) :
-    Invariant d B (fun F => Certain F C) ↔ LocallyRefutable d B C := by
-  rw [← covered_iff_locallyRefutable, ← FutureTests.all_iff_covered]
-  constructor
-  · intro h D E hDE
-    have hD := ofSet_le D
-    have hE := ofSet_le E
-    have hs : Same d (ofSet D) (ofSet E) := by
-      rw [same_iff_cells hD hE, toSet_ofSet, toSet_ofSet]
-      exact hDE
-    have : Certain (ofSet D) C ↔ Certain (ofSet E) C := h _ _ hD hE hs
-    rw [certain_iff_all hD, certain_iff_all hE, toSet_ofSet, toSet_ofSet] at this
-    exact this
-  · intro h F G hF hG hs
-    simp only
-    rw [certain_iff_all hF, certain_iff_all hG]
-    exact h _ _ ((same_iff_cells hF hG).mp hs)
 
 end PoolingCertificates.Bridge

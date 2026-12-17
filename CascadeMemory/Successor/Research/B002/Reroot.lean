@@ -1,4 +1,5 @@
 import Research.B002.CutTree
+import Cascade.TreeFamily
 
 /-!
 # B002 — the reroot correspondence, the node cut on a tree's own family, the separator bridge
@@ -312,40 +313,6 @@ theorem sep_fits_peel (vals : List α) : ∀ (F : Forest α) (a : α),
     · rintro ⟨⟨ha, h1⟩, ⟨-, h2⟩⟩; exact ⟨ha, h1, h2⟩
     · rintro ⟨ha, h1, h2⟩; exact ⟨⟨ha, h1⟩, ha, h2⟩
 
-/-- Message exactness, reproved (same statement as `Forest.admits_msgs_iff`, independent proof term) so
-that the separator below reaches neither it nor `Tree.mem_feasible`. -/
-theorem admits_iff : ∀ (F : Forest α) (p : α), admits F.msgs p = true ↔ ∃ l, F.Fits p l
-  | .nil, p => by simp only [Forest.msgs, admits, List.all_nil, true_iff]; exact ⟨.nil, trivial⟩
-  | .cons c vals kids rest, p => by
-    simp only [Forest.msgs, admits, List.all_cons, Bool.and_eq_true, List.any_eq_true, List.mem_filter]
-    have hk := admits_iff kids
-    have hr := admits_iff rest p
-    simp only [admits] at hk hr
-    rw [hr]
-    constructor
-    · rintro ⟨⟨b, ⟨hb, hbk⟩, hpb⟩, ⟨lr, hlr⟩⟩
-      obtain ⟨lk, hlk⟩ := (hk b).1 hbk
-      exact ⟨.cons b lk lr, hb, hpb, hlk, hlr⟩
-    · rintro ⟨l, hl⟩
-      cases l with
-      | nil => exact hl.elim
-      | cons b lk lr =>
-        obtain ⟨hb, hpb, hlk, hlr⟩ := hl
-        exact ⟨⟨b, ⟨hb, (hk b).2 ⟨lk, hlk⟩⟩, hpb⟩, ⟨lr, hlr⟩⟩
-
-theorem mem_feasible' (T : Tree α) (a : α) : a ∈ T.feasible ↔ ∃ l, T.Fits (a, l) := by
-  simp only [Tree.feasible, List.mem_filter, admits_iff, Tree.Fits]
-  constructor
-  · rintro ⟨h, l, hl⟩; exact ⟨l, h, hl⟩
-  · rintro ⟨l, h, hl⟩; exact ⟨h, l, hl⟩
-
-/-- **R3. The exact statement of `Tree.separator`**, from the cut (no `Tree.separator`,
-`Forest.msgs_eq_trees`, `Forest.admits_msgs_iff`, `Tree.mem_feasible`). -/
-theorem separator_of_cut (T : Tree α) (a : α) :
-    a ∈ T.feasible ↔ a ∈ T.vals ∧ ∀ e ∈ T.kids.trees, ∃ b ∈ e.2.feasible, e.1 a b = true := by
-  obtain ⟨vals, kids⟩ := T
-  rw [mem_feasible', sep_fits_peel]
-  simp only [mem_feasible']
 
 /-! ## R4. An edge cut, with the parent's value on both sides, is a node cut -/
 

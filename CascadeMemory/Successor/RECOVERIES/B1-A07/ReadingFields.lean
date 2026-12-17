@@ -1,4 +1,5 @@
 import Cascade.Answer.Readings
+import Research.Ladder
 
 /-!
 # B1-A07: which answer sets are fields of readings, and why the stratum band of §14.3 is harmless
@@ -33,13 +34,10 @@ def MultiRelative (S : Space X Sig A) (G : X → Set Sig) : Prop :=
 def multiField (S : Space X Sig A) (G : X → Set Sig) : Set A :=
   {a | ∃ x, S.base x ∧ ∃ σ ∈ G x, S.cons x σ ∧ S.ans x σ = a}
 
-/-- The hitting condition on an answer set. -/
-def Hits (S : Space X Sig A) (F : Set A) : Prop :=
-  ∀ x, S.base x → ∃ σ, S.within x σ ∧ (S.cons x σ → S.ans x σ ∈ F)
 
 /-- **Fields of multi-readings are exactly the hitting sets of possible answers.** -/
 theorem multiField_attained_iff (S : Space X Sig A) (F : Set A) :
-    (∃ G, MultiRelative S G ∧ multiField S G = F) ↔ (F ⊆ {a | S.Possible a} ∧ Hits S F) := by
+    (∃ G, MultiRelative S G ∧ multiField S G = F) ↔ (F ⊆ {a | S.Possible a} ∧ B1B91.Ladder.ReadHits S F) := by
   constructor
   · rintro ⟨G, hG, rfl⟩
     refine ⟨?_, ?_⟩
@@ -62,7 +60,7 @@ theorem multiField_attained_iff (S : Space X Sig A) (F : Set A) :
         exact ⟨x, hb, σ, ⟨hw, fun _ => he ▸ ha⟩, hc, he⟩
 
 /-- Every hitting set contains every forced answer (the lower end of the sandwich). -/
-theorem forced_subset_of_hits {S : Space X Sig A} {F : Set A} (h : Hits S F) {a : A}
+theorem forced_subset_of_hits {S : Space X Sig A} {F : Set A} (h : B1B91.Ladder.ReadHits S F) {a : A}
     (ha : S.Forced a) : a ∈ F := by
   obtain ⟨x, hb, hf⟩ := ha
   obtain ⟨σ, hw, hi⟩ := h x hb

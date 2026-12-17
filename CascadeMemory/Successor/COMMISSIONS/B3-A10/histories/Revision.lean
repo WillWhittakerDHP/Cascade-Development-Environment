@@ -1,6 +1,7 @@
 import Cascade.Support
 import Cascade.Supply
 import Mathlib.Tactic
+import Cascade.Family
 
 /-!
 # B3-A10 · Revision: what an inquiry must retain, and what its acts do
@@ -469,10 +470,6 @@ theorem asOf_prefix (s₀ : S) (log more : List Op) {k : ℕ} (hk : k ≤ log.le
 
 end AsOfGeneral
 
-/-- **Admitting evidence never reopens a question** — whatever the evidence says, including that the
-subject was changed. -/
-theorem evidence_never_reopens {A : Type} (Γ : Set M) (e : M → Prop) (q : M → A) :
-    Field (restrict Γ e) q ⊆ Field Γ q := restrict_field_sub Γ e q
 
 namespace AsOf
 

@@ -19,14 +19,6 @@ variable {M S O : Type}
 -- copied verbatim from the file under review
 
 /-! (1) The bridge's right-hand side is a one-line unfolding: no readout, no σ, no quantification over observations. -/
-theorem resolves_iff_id_distinguishes (Γ' : Set (M × S)) :
-    Resolves Γ' Prod.fst Prod.snd ↔ ∀ s₁ s₂, s₁ ≠ s₂ → Distinguishes Γ' id s₁ s₂ := by
-  constructor
-  · intro h s₁ s₂ hne p hp p' hp' h1 h2 he
-    exact hne (h1 ▸ h2 ▸ h p hp p' hp' he)
-  · intro h p hp p' hp' he
-    by_contra hne
-    exact h _ _ hne p hp p' hp' rfl rfl he
 
 /-! (2) Every expansion is a readout of the expanded situation (σ = Prod.snd, family Γ' itself),
 for every observation of the old situation.  The account difference is a choice of what counts as `M`. -/

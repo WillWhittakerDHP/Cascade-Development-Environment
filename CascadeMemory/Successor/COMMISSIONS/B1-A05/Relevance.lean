@@ -1,6 +1,7 @@
 import Cascade.Support
 import Mathlib.Data.Finset.Basic
 import Mathlib.Tactic
+import Research.B1B90.Relevance
 
 /-!
 # B1-A05 — question relevance: single-flip relevance, least determining sets, per-instance gates
@@ -119,28 +120,25 @@ end Product
 
 namespace Or2
 
-/-- Two instances; the contribution is their disjunction (e.g. a constraint `T₁ ∨ T₂` deciding
-admission). -/
-def f : (Fin 2 → Bool) → Bool := fun σ => σ 0 || σ 1
 
 /-- Both instances fixed `true` by their contracts. -/
 def K : Fin 2 → Bool → Prop := fun _ b => b = true
 
-theorem faithful_iff (σ₀ : Fin 2 → Bool) : (∃ τ, Within K τ ∧ f τ = f σ₀) ↔ f σ₀ = true := by
+theorem faithful_iff (σ₀ : Fin 2 → Bool) : (∃ τ, Within K τ ∧ B1B90.Relevance.Or2.ff τ = B1B90.Relevance.Or2.ff σ₀) ↔ B1B90.Relevance.Or2.ff σ₀ = true := by
   constructor
   · rintro ⟨τ, hτ, he⟩
-    rw [← he]; simp [f, show τ 0 = true from hτ 0]
+    rw [← he]; simp [B1B90.Relevance.Or2.ff, show τ 0 = true from hτ 0]
   · intro h; exact ⟨fun _ => true, fun _ => rfl, by rw [h]; rfl⟩
 
 /-- Both instances are relevant. -/
-theorem relevant_both (i : Fin 2) : Relevant f i := by
+theorem relevant_both (i : Fin 2) : Relevant B1B90.Relevance.Or2.ff i := by
   fin_cases i
   · exact ⟨![false, false], ![true, false], fun j hj => by fin_cases j <;> simp_all, by decide⟩
   · exact ⟨![false, false], ![false, true], fun j hj => by fin_cases j <;> simp_all, by decide⟩
 
 /-- **No per-coordinate gate is exact** for this box: a reading outside the box at one instance is
 harmless, outside at both it is not. -/
-theorem no_exact_gate : ¬ ∃ E : Set (Fin 2), GateExact f E K := by
+theorem no_exact_gate : ¬ ∃ E : Set (Fin 2), GateExact B1B90.Relevance.Or2.ff E K := by
   rintro ⟨E, hE⟩
   have h0 : (0 : Fin 2) ∉ E := by
     intro h
@@ -155,7 +153,7 @@ theorem no_exact_gate : ¬ ∃ E : Set (Fin 2), GateExact f E K := by
     · exact absurd hi h0
     · exact absurd hi h1
   have := (faithful_iff _).1 ((hE ![false, false]).1 hacc)
-  simp [f] at this
+  simp [B1B90.Relevance.Or2.ff] at this
 
 end Or2
 

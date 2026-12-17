@@ -1,4 +1,5 @@
 import Mathlib
+import Research.B027.HistoryRecords
 
 /-!
 # Clearing reads: settling versus the value of an unperformed act (B049)
@@ -118,13 +119,11 @@ variable {F X Y : Type*} (r : X → Y) (T : X → X)
 def step (y : Y) (H : Set (F × X)) : Set (F × X) :=
   {p | ∃ q ∈ H, r q.2 = y ∧ p = (q.1, T q.2)}
 
-/-- Ground about the original. -/
-def filt (G : Set F) (H : Set (F × X)) : Set (F × X) := {p | p ∈ H ∧ p.1 ∈ G}
 
 theorem filt_step (G : Set F) (y : Y) (H : Set (F × X)) :
-    filt G (step r T y H) = step r T y (filt G H) := by
+    B027.HistoryRecords.adm G (step r T y H) = step r T y (B027.HistoryRecords.adm G H) := by
   ext p
-  simp only [filt, step, Set.mem_ofPred_eq]
+  simp only [B027.HistoryRecords.adm, step, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨⟨q, hq, hy, rfl⟩, hG⟩
     exact ⟨q, ⟨hq, hG⟩, hy, rfl⟩
@@ -147,12 +146,12 @@ def afterA (y : Bool) : Set (St × St) := step (flag .A) (eff .A) y H0
 /-- **Item 2, survival.** The ground about the initial state may be admitted before or after the
 clearing step with the same result (instance of `filt_step`). -/
 theorem ground_survives_step (y : Bool) :
-    filt Gab (afterA y) = step (flag .A) (eff .A) y (filt Gab H0) :=
+    B027.HistoryRecords.adm Gab (afterA y) = step (flag .A) (eff .A) y (B027.HistoryRecords.adm Gab H0) :=
   filt_step _ _ Gab y H0
 
 /-- After admitting the ground, every compatible original has `b = y`: the value of `read B`
 is fixed by the record. -/
-theorem ground_determines_b (y : Bool) : ∀ p ∈ filt Gab (afterA y), p.1.2 = y := by
+theorem ground_determines_b (y : Bool) : ∀ p ∈ B027.HistoryRecords.adm Gab (afterA y), p.1.2 = y := by
   rintro p ⟨⟨q, hq, hy, rfl⟩, hG⟩
   simp only [H0, Set.mem_ofPred_eq] at hq
   simp only [Gab, Set.mem_ofPred_eq] at hG
@@ -201,11 +200,11 @@ admitted about the original gives `b = false`; the same sentence admitted about 
 gives `b = true`. Both are non-empty, so the two transfers disagree on the value of `read B`. The
 ground about the original still commutes with this step (`filt_step` holds for any effect). -/
 theorem set_post_vs_original :
-    (∀ p ∈ filt Gab (step (flag .A) effSet false H0), p.1.2 = false) ∧
+    (∀ p ∈ B027.HistoryRecords.adm Gab (step (flag .A) effSet false H0), p.1.2 = false) ∧
     (∀ p ∈ filtCur Gab (step (flag .A) effSet false H0), p.1.2 = true) ∧
-    ((false, false), (true, false)) ∈ filt Gab (step (flag .A) effSet false H0) ∧
+    ((false, false), (true, false)) ∈ B027.HistoryRecords.adm Gab (step (flag .A) effSet false H0) ∧
     ((false, true), (true, true)) ∈ filtCur Gab (step (flag .A) effSet false H0) ∧
-    filt Gab (step (flag .A) effSet false H0) = step (flag .A) effSet false (filt Gab H0) := by
+    B027.HistoryRecords.adm Gab (step (flag .A) effSet false H0) = step (flag .A) effSet false (B027.HistoryRecords.adm Gab H0) := by
   refine ⟨?_, ?_, ⟨⟨((false, false), (false, false)), rfl, rfl, rfl⟩, rfl⟩,
     ⟨⟨((false, true), (false, true)), rfl, rfl, rfl⟩, rfl⟩, filt_step _ _ _ _ _⟩
   · rintro p ⟨⟨q, hq, hy, rfl⟩, hG⟩

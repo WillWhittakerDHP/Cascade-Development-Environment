@@ -1,4 +1,5 @@
 import Research.A006.Multigraph
+import Research.A006.Examples
 
 /-!
 # A006 critic-1: checks on the unmediated-step / quotient criterion
@@ -229,7 +230,6 @@ def ρP : Fin 3 → Fin 3 → Prop :=
 
 instance : ∀ v b, Decidable (ρP v b) := fun v b => by unfold ρP; infer_instance
 
-theorem O1_fine_unmediated : AdjUnmediated pathG.Adj 0 1 := path_adjUnmediated
 
 theorem O1_regions : ∀ b, RegionStrong pathG.Adj ρP b := by
   intro b

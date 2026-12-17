@@ -126,10 +126,5 @@ theorem routeAgreeRoute_true {P : Form.Pres} {G H : Form.Comp}
 
 /-! ## C. Sense C is total and exact against the listed evaluator, with no hypothesis -/
 
-theorem senseC_total {X Y I A : Type} [DecidableEq I] [DecidableEq A]
-    (xs : List X) (ys : List Y) (ι : X → I) (κ : Y → I) (i : X → Bool) (o : Y → Bool) (q : X → A) :
-    Cascade.Listed.Agree (Cascade.Assembly.route xs ys ι κ i o q)
-      (Cascade.Listed.eval (Cascade.Assembly.jointList xs ys ι κ i o) (fun p => q p.1)) :=
-  Cascade.Assembly.route_agree xs ys ι κ i o q
 
 end LexTrial

@@ -86,7 +86,6 @@ theorem restrict_keeps_warrant_unsound :
 
 variable {ι α : Type*}
 
-def DetNegM (Γ : Set (ι → α)) (q : (ι → α) → Prop) : Prop := Γ.Nonempty ∧ ∀ x ∈ Γ, ¬ q x
 
 /-- With a single coordinate, every question is marginally adequate. -/
 theorem adequate_of_unique [Unique ι] (q : (ι → α) → Prop) : MarginalAdequate q := by
@@ -117,7 +116,7 @@ theorem exactlyOne_not_adequate_entry : ¬ MarginalAdequate exactlyOne := by
   have hs : SameMarg Γ₁ Γ₂ := by
     intro i; ext a
     fin_cases i <;> cases a <;> simp [marg, Γ₁, Γ₂]
-  have h2 : DetNegM Γ₂ exactlyOne := by
+  have h2 : PartialClassification.Marginals.DetNeg Γ₂ exactlyOne := by
     refine ⟨⟨![false, false], by simp [Γ₂]⟩, ?_⟩
     intro x hx
     simp only [Γ₂, Set.mem_insert_iff, Set.mem_singleton_iff] at hx

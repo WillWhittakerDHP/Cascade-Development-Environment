@@ -308,48 +308,11 @@ theorem obsComplete_iff (I : Issue W) (Γ : Set W) : ObsComplete I Γ ↔ MinCom
 theorem finitary_iff (I : Issue W) : Finitary I ↔ Compact Iᶜ := by
   simp only [Finitary, Compact, Set.mem_compl_iff]
 
-/-- `Obs_eq_of_rfut` as an instance of G2. -/
-theorem Obs_eq_of_rfut' {I : Issue W} {Γ Γ' : Set W} (h : RFut I Γ Γ') : Obs I Γ = Obs I Γ' := by
-  rw [Obs_eq_Min, Obs_eq_Min]; exact min_eq_of_meetFut ((rfut_iff_meetFut I Γ Γ').1 h)
-
-/-- `rfut_iff_Obs_eq` as an instance of G3 (same statement). -/
-theorem rfut_iff_Obs_eq' {I : Issue W} (hdown : ∀ s t, t ⊆ s → s ∈ I → t ∈ I) {Γ Γ' : Set W}
-    (hc : ObsComplete I Γ) (hc' : ObsComplete I Γ') :
-    RFut I Γ Γ' ↔ Obs I Γ = Obs I Γ' := by
-  rw [rfut_iff_meetFut, Obs_eq_Min, Obs_eq_Min]
-  exact meetFut_iff_min_eq (isUpperSet_compl hdown) ((obsComplete_iff I Γ).1 hc)
-    ((obsComplete_iff I Γ').1 hc')
-
-/-- `rfut_iff_Obs_eq_of_finite` as an instance of G3. -/
-theorem rfut_iff_Obs_eq_of_finite' {I : Issue W} (hdown : ∀ s t, t ⊆ s → s ∈ I → t ∈ I)
-    {Γ Γ' : Set W} (hΓ : Γ.Finite) (hΓ' : Γ'.Finite) :
-    RFut I Γ Γ' ↔ Obs I Γ = Obs I Γ' := by
-  rw [rfut_iff_meetFut, Obs_eq_Min, Obs_eq_Min]
-  exact meetFut_iff_min_eq_of_finite (isUpperSet_compl hdown) hΓ hΓ'
-
-/-- `rfut_iff_Obs_eq_of_finitary` as an instance of G3. -/
-theorem rfut_iff_Obs_eq_of_finitary' {I : Issue W} (hdown : ∀ s t, t ⊆ s → s ∈ I → t ∈ I)
-    (hI : Finitary I) (Γ Γ' : Set W) :
-    RFut I Γ Γ' ↔ Obs I Γ = Obs I Γ' := by
-  rw [rfut_iff_meetFut, Obs_eq_Min, Obs_eq_Min]
-  exact meetFut_iff_min_eq_of_compact (isUpperSet_compl hdown) ((finitary_iff I).1 hI) Γ Γ'
 
 /-- `finSets` is the complement of `infSets`. -/
 theorem finSets_compl : (finSets : Set (Set ℕ))ᶜ = infSets := by
   ext s; simp [finSets, infSets]
 
-/-- `finSets_Obs_eq_not_rfut` as an instance of the G3 counterexample (same statement). -/
-theorem finSets_Obs_eq_not_rfut' :
-    IsIssue finSets ∧ Obs finSets Set.univ = Obs finSets ∅ ∧ (∅ : Set ℕ).Finite ∧
-      ¬ RFut finSets Set.univ ∅ := by
-  obtain ⟨-, h1, h2, h3⟩ := infSets_counterexample
-  refine ⟨isIssue_finSets, ?_, h2, ?_⟩
-  · rw [Obs_eq_Min, Obs_eq_Min, finSets_compl]; exact h1
-  · rw [rfut_iff_meetFut, finSets_compl]; exact h3
-
-/-- G4 for restriction: `Obs_inter` as an instance. -/
-theorem Obs_inter' (I : Issue W) (Γ E : Set W) : Obs I (Γ ∩ E) = Obs I Γ ∩ {S | S ⊆ E} := by
-  rw [Obs_eq_Min, Obs_eq_Min]; exact min_inter _ _ _
 
 end Restriction
 
@@ -392,42 +355,12 @@ theorem futureEquiv_iff_supports_of_minComplete {C₁ C₂ : Set P}
   rw [futureEquiv_iff_meetFut, meetFut_iff_min_eq isUpperSet_exU h₁ h₂, Set.ext_iff]
   rfl
 
-/-- `futureEquiv_iff_supports` as an instance of G3 (same statement). -/
-theorem futureEquiv_iff_supports' [DecidableEq P] (C₁ C₂ : Finset P) :
-    FutureEquiv base prem q X ↑C₁ ↑C₂ ↔
-      ∀ S, IsSupport base prem q X ↑C₁ S ↔ IsSupport base prem q X ↑C₂ S :=
-  futureEquiv_iff_supports_of_minComplete (minComplete_of_finite _ C₁.finite_toSet)
-    (minComplete_of_finite _ C₂.finite_toSet)
-
-/-- `FutureEquiv.supports` as an instance of G2. -/
-theorem FutureEquiv.supports' {C₁ C₂ : Set P} (h : FutureEquiv base prem q X C₁ C₂) (S : Set P) :
-    IsSupport base prem q X C₁ S → IsSupport base prem q X C₂ S := by
-  have := min_eq_of_meetFut ((futureEquiv_iff_meetFut C₁ C₂).1 h)
-  intro hS
-  rw [isSupport_iff_mem_min, ← this]; exact hS
 
 /-- `isSupport_withdraw_iff` as an instance of G4. -/
 theorem isSupport_withdraw_iff' {C Y S : Set P} :
     IsSupport base prem q X (C \ Y) S ↔ IsSupport base prem q X C S ∧ S ⊆ Yᶜ := by
   rw [isSupport_iff_mem_min, Set.sdiff_eq, min_inter]; rfl
 
-/-- `future_needs_finite` as an instance of the general shape `min_eq_not_meetFut_of_noMin`
-(same statement). -/
-theorem future_needs_finite' :
-    (∀ S, IsSupport Set.univ Infinite.prem Infinite.q Set.univ (Set.univ : Set ℕ) S ↔
-        IsSupport Set.univ Infinite.prem Infinite.q Set.univ (∅ : Set ℕ) S) ∧
-      ¬ FutureEquiv Set.univ Infinite.prem Infinite.q Set.univ (Set.univ : Set ℕ) ∅ := by
-  have hnot : ¬ Excludes Set.univ Infinite.prem Infinite.q Set.univ (∅ : Set ℕ) := fun h => by
-    obtain ⟨n, hn, -⟩ := (Infinite.excludes_iff ∅).1 h 0; exact hn
-  have hmin : ∀ C : Set ℕ,
-      Min (ExU Set.univ Infinite.prem Infinite.q Set.univ) C = ∅ := fun C =>
-    Set.eq_empty_iff_forall_notMem.2 fun S hS => Infinite.no_support S
-      ((isSupport_iff_mem_min C S).2 hS |> fun h => ⟨Set.subset_univ _, h.2.1, h.2.2⟩)
-  obtain ⟨h1, h2⟩ := min_eq_not_meetFut_of_noMin (hmin Set.univ) (hmin ∅)
-    (show Set.univ ∈ ExU Set.univ Infinite.prem Infinite.q Set.univ from
-      Infinite.catalogue_excludes) hnot
-  refine ⟨fun S => ?_, fun h => h2 ((futureEquiv_iff_meetFut _ _).1 h)⟩
-  rw [isSupport_iff_mem_min, isSupport_iff_mem_min, h1]
 
 end Withdrawal
 

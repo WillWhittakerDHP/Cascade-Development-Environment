@@ -112,18 +112,6 @@ theorem formed_field_eq_iff (F : Formation X I) (q : X → A) :
       obtain ⟨i, y, he⟩ := (not_deadlocked_iff hs').1 hnd
       exact ⟨(s', i, y), ⟨hs', he⟩, hq⟩
 
-/-- **A10's all-questions theorem is the identity-question instance.** -/
-theorem a10_from_question (F : Formation X I) :
-    Cascade.Supply.Conservative F.adm (formed F) (fun e => e.1) ↔ ∀ x ∈ F.adm, ¬ Deadlocked F x := by
-  have := formed_field_eq_iff F (fun x => x)
-  simp only [Cascade.Answer.Field, Set.image_id'] at this
-  rw [Cascade.Supply.Conservative, this]
-  constructor
-  · intro h s hs
-    obtain ⟨s', -, hnd, rfl⟩ := h s hs
-    exact hnd
-  · intro h s hs
-    exact ⟨s, hs, h s hs, rfl⟩
 
 /-- The re-derivation agrees with A10's own statement. -/
 example (F : Formation X I) :

@@ -4,6 +4,7 @@ import Cascade.Substitution
 import Cascade.Assembly
 import Cascade.Answer.Readings
 import COMMISSIONS.«B3-A12».attachment.Hiding
+import Research.PumpDuties
 
 open B1A03C1 (replaceable_univ_iff_resolves_sat)
 open B3A12.Hiding (BC)
@@ -216,13 +217,6 @@ end Ladder
 section Replace
 variable {M V A : Type}
 
-theorem field_eq_singleton_of_determined {Γ : Set M} {q : M → A} {a : A}
-    (hd : Field.Determined Γ q a) : Field Γ q = {a} := by
-  ext b; constructor
-  · rintro ⟨m, hm, rfl⟩; exact hd.2 m hm
-  · rintro rfl
-    obtain ⟨m, hm⟩ := hd.1
-    exact ⟨m, hm, hd.2 m hm⟩
 
 /-- **Replaceability is uniqueness at the one image `v '' Γ`** (determined `Γ`). -/
 theorem replaceable_iff_uniqueAt {Γ Rest : Set M} {v : M → V} {q : M → A} {a : A}
@@ -252,7 +246,7 @@ theorem replaceable_iff_uniqueAt {Γ Rest : Set M} {v : M → V} {q : M → A} {
     have hsub : Γ ∪ {s} ⊆ Rest := Set.union_subset hΓ (Set.singleton_subset_iff.2 hs)
     have := hu _ hsub Γ hΓ himg rfl
     have hq : q s ∈ Field (Γ ∪ {s}) q := ⟨s, Or.inr rfl, rfl⟩
-    rw [this, field_eq_singleton_of_determined hd] at hq
+    rw [this, CascadeResearch.B055.field_eq_singleton hd] at hq
     exact hq
 
 

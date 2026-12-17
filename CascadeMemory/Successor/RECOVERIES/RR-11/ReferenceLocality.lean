@@ -60,14 +60,4 @@ decreasing_by
         Fml.not.sizeOf_spec, Fml.and.sizeOf_spec, Fml.or.sizeOf_spec]; omega)
 
 
-theorem original_locality_instance (I : Input) (W W' : World)
-    (href : ∀ d, W'.ref d = W.ref d) (hex : W'.ex = W.ex)
-    (hval : ∀ a d b, W.ref d = some b → W'.val a b = W.val a b)
-    (L : List Law) (env env' : List Nat)
-    (he : ∀ k, W.ref (env'.getD k 0) = W.ref (env.getD k 0)) (φ : Fml) :
-    fsem I W' L env' φ ↔ fsem I W L env φ :=
-  (Organization.Atoms.fsem_iff_fsemA I W' L env' φ).trans
-    ((locality_with_coreference I.org.atoms I.nDesc W W' href hex hval L env env' he φ).trans
-      (Organization.Atoms.fsem_iff_fsemA I W L env φ).symm)
-
 end VersionNRecovery

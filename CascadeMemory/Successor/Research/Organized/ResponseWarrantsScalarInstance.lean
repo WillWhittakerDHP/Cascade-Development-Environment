@@ -110,23 +110,6 @@ theorem stateExistsUnique_iff (u : ℝ) :
     simp only [Prod.mk.injEq]
     exact ⟨by rw [hr', this], this⟩
 
-/-- `RR18.FeedbackBalance.Fibre.exists_iff_surjective`, derived from the general
-`existence_all_iff_surjective`. -/
-theorem scalar_exists_iff_surjective :
-    (∀ u, ∃ s, Balance p t h u s) ↔ Surjective (U p t h) := by
-  have hgen := existence_all_iff_surjective (R := R p t h) (W := W p t h) (hW p t h)
-  rw [W_eq, Equiv.surjective_comp] at hgen
-  rw [← hgen]
-  exact forall_congr' fun u => (stateExists_iff p t h u).symm
-
-/-- `RR18.FeedbackBalance.Fibre.existsUnique_iff_bijective`, derived from the general
-`existsUnique_all_iff_bijective`. -/
-theorem scalar_existsUnique_iff_bijective :
-    (∀ u, ∃! s, Balance p t h u s) ↔ Bijective (U p t h) := by
-  have hgen := existsUnique_all_iff_bijective (R := R p t h) (W := W p t h) (hW p t h)
-  rw [W_eq, Equiv.bijective_comp] at hgen
-  rw [← hgen]
-  exact forall_congr' fun u => (stateExistsUnique_iff p t h u).symm
 
 end
 

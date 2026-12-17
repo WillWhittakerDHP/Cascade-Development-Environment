@@ -1,4 +1,5 @@
 import Cascade.Approximation
+import COMMISSIONS.«B3-A13».state.Views
 
 /-! Which lists of separate answer fields can belong to one intermediate family?
     Retrospective comparison using Version M's definitions at the 1.0.1 pin. -/
@@ -9,15 +10,12 @@ open Cascade.Answer Cascade.Approximation
 
 variable {M I : Type} {A : I → Type}
 
-/-- The largest upper subfamily respecting every prescribed answer field. -/
-def compatible (U : Set M) (q : (i : I) → M → A i) (F : (i : I) → Set (A i)) : Set M :=
-  {m | m ∈ U ∧ ∀ i, q i m ∈ F i}
 
-/-- Fixed prescribed fields: keep all compatible rows and check each positive answer on one row. -/
+/-- Fixed prescribed fields: keep all B3A13.Views.canon rows and check each positive answer on one row. -/
 theorem simultaneous_iff {L U : Set M} (hLU : L ⊆ U)
     (q : (i : I) → M → A i) (F : (i : I) → Set (A i)) :
     (∃ G, Bounds L G U ∧ ∀ i, Field G (q i) = F i) ↔
-      (∀ i, Field L (q i) ⊆ F i) ∧ ∀ i, F i ⊆ Field (compatible U q F) (q i) := by
+      (∀ i, Field L (q i) ⊆ F i) ∧ ∀ i, F i ⊆ Field (B3A13.Views.canon U q F) (q i) := by
   constructor
   · rintro ⟨G, ⟨hLG, hGU⟩, hF⟩
     constructor
@@ -32,7 +30,7 @@ theorem simultaneous_iff {L U : Set M} (hLU : L ⊆ U)
       rw [← hF j]
       exact ⟨m, hm, rfl⟩
   · rintro ⟨hl, hw⟩
-    refine ⟨compatible U q F, ⟨fun m hm => ⟨hLU hm, fun i => hl i ⟨m, hm, rfl⟩⟩,
+    refine ⟨B3A13.Views.canon U q F, ⟨fun m hm => ⟨hLU hm, fun i => hl i ⟨m, hm, rfl⟩⟩,
       fun _ hm => hm.1⟩, fun i => Set.Subset.antisymm ?_ (hw i)⟩
     rintro _ ⟨m, hm, rfl⟩
     exact hm.2 i

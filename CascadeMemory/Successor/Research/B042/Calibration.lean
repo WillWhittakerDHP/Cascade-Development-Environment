@@ -1,4 +1,5 @@
 import Mathlib
+import Cascade.Support
 
 /-!
 # What a calibration must reveal
@@ -111,12 +112,10 @@ theorem det_sufficient_separates {O : Type*} (f : Fin 3 → O)
   intro e
   exact no_joint_0_2 (σ (f 0)) ⟨hσ 0 _ rfl, hσ 2 _ (by simp [graph, e])⟩
 
-/-- Partition {0,1}|{2}. -/
-def P1 : Fin 3 → Bool := fun m => decide (m = 2)
 /-- Partition {0}|{1,2}. -/
 def P2 : Fin 3 → Bool := fun m => decide (m = 0)
 
-theorem P1_sufficient : Sufficient wins3 (graph P1) :=
+theorem P1_sufficient : Sufficient wins3 (graph Cascade.Support.Alternatives.q) :=
   ⟨fun b => (b, id), by
     intro m o h; subst h; fin_cases m <;> decide⟩
 
@@ -124,10 +123,10 @@ theorem P2_sufficient : Sufficient wins3 (graph P2) :=
   ⟨fun b => (!b, id), by
     intro m o h; subst h; fin_cases m <;> decide⟩
 
-/-- No sufficient deterministic calibration is coarser than both `P1` and `P2`:
+/-- No sufficient deterministic calibration is coarser than both `Cascade.Support.Alternatives.q` and `P2`:
 there is no weakest deterministic sufficient calibration. -/
 theorem no_common_coarsening {O : Type*} (f : Fin 3 → O)
-    (h1 : Refines (graph P1) (graph f)) (h2 : Refines (graph P2) (graph f)) :
+    (h1 : Refines (graph Cascade.Support.Alternatives.q) (graph f)) (h2 : Refines (graph P2) (graph f)) :
     ¬ Sufficient wins3 (graph f) := by
   intro hs
   obtain ⟨g1, hg1⟩ := h1
@@ -142,9 +141,9 @@ theorem no_common_coarsening {O : Type*} (f : Fin 3 → O)
     rw [← a, ← b]; rfl
   exact det_sufficient_separates f hs (e01.trans e12)
 
-/-- `P1` and `P2` are incomparable. -/
+/-- `Cascade.Support.Alternatives.q` and `P2` are incomparable. -/
 theorem P1_P2_incomparable :
-    ¬ Refines (graph P1) (graph P2) ∧ ¬ Refines (graph P2) (graph P1) := by
+    ¬ Refines (graph Cascade.Support.Alternatives.q) (graph P2) ∧ ¬ Refines (graph P2) (graph Cascade.Support.Alternatives.q) := by
   constructor
   · rintro ⟨g, hg⟩
     have a := hg 0 _ rfl; have b := hg 1 _ rfl
@@ -154,12 +153,12 @@ theorem P1_P2_incomparable :
   · rintro ⟨g, hg⟩
     have a := hg 1 _ rfl; have b := hg 2 _ rfl
     simp only [graph] at a b
-    have : P1 1 = P1 2 := by rw [← a, ← b]; rfl
+    have : Cascade.Support.Alternatives.q 1 = Cascade.Support.Alternatives.q 2 := by rw [← a, ← b]; rfl
     exact absurd this (by decide)
 
 /-- Both partitions refine the canonical (nondeterministic) calibration, which in mode 1
 may answer either "read A" or "read B". -/
-theorem P1_refines_canonical : Refines (graph P1) (canonical wins3) :=
+theorem P1_refines_canonical : Refines (graph Cascade.Support.Alternatives.q) (canonical wins3) :=
   (sufficient_iff_refines_canonical wins3 _).1 P1_sufficient
 theorem P2_refines_canonical : Refines (graph P2) (canonical wins3) :=
   (sufficient_iff_refines_canonical wins3 _).1 P2_sufficient

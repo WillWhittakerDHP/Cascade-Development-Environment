@@ -296,34 +296,6 @@ open B007.Missing.A2 Inquiry.Resolution
 
 variable {T : Type}
 
-/-- **For the family of all histories** (`Set.univ : Set (Set T)`, every event set possible before
-the detector is consulted): the silent family agrees with the unperformed one on the region `S` iff
-`S ∩ Cov = ∅`.  Not proved for a smaller prior family. -/
-theorem allHistories_silent_eq_unperformed_on_iff (Cov S : Set T) :
-    (· ∩ S) '' silentExact Cov = (· ∩ S) '' (Set.univ : Set (Set T)) ↔ S ∩ Cov = ∅ :=
-  silent_eq_unperformed_on_iff Cov S
-
-/-- **For the family of all histories**: silence settles "nothing in `S`" iff `S ⊆ Cov`. -/
-theorem allHistories_silence_settles_iff (Cov S : Set T) :
-    (∀ h ∈ silentExact Cov, ∀ t ∈ S, t ∉ h) ↔ S ⊆ Cov :=
-  silence_settles_iff Cov S
-
-/-- **For the family of all histories**: the mention-some demand "name a quiet place" is resolved by
-silence iff `Cov` is nonempty. -/
-theorem allHistories_mentionSome_iff (Cov : Set T) :
-    silentExact Cov ∈ mentionSome (fun (h : Set T) (t : T) => t ∉ h) ↔ Cov.Nonempty :=
-  B007.Missing.A4.silent_mentionSome_iff Cov
-
-/-- **For the family of all histories**: the mention-all demand is resolved iff `Cov = univ`. -/
-theorem allHistories_mentionAll_iff (Cov : Set T) :
-    silentExact Cov ∈ partIssue (fun h : Set T => hᶜ) ↔ Cov = Set.univ :=
-  B007.Missing.A4.silent_mentionAll_iff Cov
-
-/-- **For the family of all histories**: the polar demand "nothing anywhere?" is resolved iff
-`Cov = univ`. -/
-theorem allHistories_polar_iff (Cov : Set T) :
-    silentExact Cov ∈ polar {h : Set T | h = ∅} ↔ Cov = Set.univ :=
-  B007.Missing.A4.silent_polar_iff Cov
 
 end Scope
 

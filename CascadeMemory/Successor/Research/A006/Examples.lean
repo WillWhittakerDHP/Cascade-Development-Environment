@@ -265,8 +265,6 @@ Block {2,3} is weakly connected (3→2) but not strongly (2 cannot reach 3). -/
 def D1 : Fin 4 → Fin 4 → Prop := fun a b => (a, b) ∈ ({(0, 1), (0, 2), (3, 2), (3, 1)} : Finset _)
 instance : DecidableRel D1 := fun a b => by unfold D1; infer_instance
 
-/-- Blocks `{0}`, `{1}`, `{2,3}`. -/
-def g1 : Fin 4 → Fin 3 := fun i => if i = 0 then 0 else if i = 1 then 1 else 2
 
 theorem D1_adjUnmediated : AdjUnmediated D1 0 1 := by
   rw [adjUnmediated_iff_not_rtg_delArc]
@@ -275,29 +273,29 @@ theorem D1_adjUnmediated : AdjUnmediated D1 0 1 := by
   have : ∀ a b : Fin 4, (a = 0 ∨ a = 2) → DelArc D1 0 1 a b → (b = 0 ∨ b = 2) := by decide
   exact this
 
-theorem D1_unique : UniqueCrossing D1 g1 0 1 := by decide
+theorem D1_unique : UniqueCrossing D1 A006.f2 0 1 := by decide
 
-theorem D1_coarse_mediated : ¬ AdjUnmediated (Coarse D1 g1) (g1 0) (g1 1) := by
+theorem D1_coarse_mediated : ¬ AdjUnmediated (Coarse D1 A006.f2) (A006.f2 0) (A006.f2 1) := by
   rw [adjUnmediated_iff_not_rtg_delArc]
   rintro ⟨_, _, h⟩
   apply h
-  have h1 : DelArc (Coarse D1 g1) (g1 0) (g1 1) (g1 0) 2 := by decide
-  have h2 : DelArc (Coarse D1 g1) (g1 0) (g1 1) 2 (g1 1) := by decide
+  have h1 : DelArc (Coarse D1 A006.f2) (A006.f2 0) (A006.f2 1) (A006.f2 0) 2 := by decide
+  have h2 : DelArc (Coarse D1 A006.f2) (A006.f2 0) (A006.f2 1) 2 (A006.f2 1) := by decide
   exact (ReflTransGen.single h1).tail h2
 
-theorem D1_block2_weak : BlockStrong (symmClosure D1) g1 2 := by
+theorem D1_block2_weak : BlockStrong (symmClosure D1) A006.f2 2 := by
   apply blockStrong_of_complete
   unfold symmClosure
   decide
 
-theorem D1_block2_not_strong : ¬ BlockStrong D1 g1 2 := by
+theorem D1_block2_not_strong : ¬ BlockStrong D1 A006.f2 2 := by
   intro h
-  refine not_rtg_of_closed (r := InBlock D1 g1 2) (fun z => z = 2) rfl (by decide) ?_
+  refine not_rtg_of_closed (r := InBlock D1 A006.f2 2) (fun z => z = 2) rfl (by decide) ?_
     (h 2 3 (by decide) (by decide))
-  have : ∀ a b : Fin 4, a = 2 → InBlock D1 g1 2 a b → b = 2 := by decide
+  have : ∀ a b : Fin 4, a = 2 → InBlock D1 A006.f2 2 a b → b = 2 := by decide
   exact this
 
-theorem D1_other_blocks : ∀ b, b ≠ 2 → BlockStrong D1 g1 b := by
+theorem D1_other_blocks : ∀ b, b ≠ 2 → BlockStrong D1 A006.f2 b := by
   intro b hb
   apply blockStrong_of_complete
   revert b
@@ -309,8 +307,6 @@ Block {0,2} is weakly connected (2→0) but not strongly (0 cannot reach 2). -/
 def D2 : Fin 3 → Fin 3 → Prop := fun a b => (a, b) ∈ ({(0, 1), (2, 1), (2, 0)} : Finset _)
 instance : DecidableRel D2 := fun a b => by unfold D2; infer_instance
 
-/-- Blocks `{0,2}`, `{1}`. -/
-def g2 : Fin 3 → Fin 2 := fun i => if i = 1 then 1 else 0
 
 theorem D2_adjUnmediated : AdjUnmediated D2 0 1 := by
   rw [adjUnmediated_iff_not_rtg_delArc]
@@ -318,18 +314,18 @@ theorem D2_adjUnmediated : AdjUnmediated D2 0 1 := by
   have : ∀ a b : Fin 3, a = 0 → DelArc D2 0 1 a b → b = 0 := by decide
   exact this
 
-theorem D2_not_unique : ¬ UniqueCrossing D2 g2 0 1 := by decide
+theorem D2_not_unique : ¬ UniqueCrossing D2 A006.f3 0 1 := by decide
 
-theorem D2_block0_weak : BlockStrong (symmClosure D2) g2 0 := by
+theorem D2_block0_weak : BlockStrong (symmClosure D2) A006.f3 0 := by
   apply blockStrong_of_complete
   unfold symmClosure
   decide
 
-theorem D2_block0_not_strong : ¬ BlockStrong D2 g2 0 := by
+theorem D2_block0_not_strong : ¬ BlockStrong D2 A006.f3 0 := by
   intro h
-  refine not_rtg_of_closed (r := InBlock D2 g2 0) (fun z => z = 0) rfl (by decide) ?_
+  refine not_rtg_of_closed (r := InBlock D2 A006.f3 0) (fun z => z = 0) rfl (by decide) ?_
     (h 0 2 (by decide) (by decide))
-  have : ∀ a b : Fin 3, a = 0 → InBlock D2 g2 0 a b → b = 0 := by decide
+  have : ∀ a b : Fin 3, a = 0 → InBlock D2 A006.f3 0 a b → b = 0 := by decide
   exact this
 
 end A006

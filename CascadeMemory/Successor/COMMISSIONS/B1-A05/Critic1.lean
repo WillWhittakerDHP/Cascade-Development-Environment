@@ -45,14 +45,14 @@ namespace Or2
 open B1A05.Or2
 
 /-- The gate `{0}` is sound for the box. -/
-theorem gate0_sound : GateSound f {0} K := by
+theorem gate0_sound : GateSound B1B90.Relevance.Or2.ff {0} K := by
   intro σ₀ h
   have h0 : σ₀ 0 = true := h 0 rfl
-  exact (faithful_iff σ₀).2 (by simp [f, h0])
+  exact (faithful_iff σ₀).2 (by simp [B1B90.Relevance.Or2.ff, h0])
 
 /-- It accepts `(true, false)`, which the relevant gate refuses. -/
 theorem gate0_accepts_departure : (∀ i ∈ ({0} : Set (Fin 2)), K i (![true, false] i)) ∧
-    ¬ (∀ i ∈ {i | Relevant f i}, K i (![true, false] i)) := by
+    ¬ (∀ i ∈ {i | Relevant B1B90.Relevance.Or2.ff i}, K i (![true, false] i)) := by
   refine ⟨fun i hi => by simp at hi; subst hi; rfl, fun h => ?_⟩
   have := h 1 (relevant_both 1)
   simp [K] at this
@@ -61,21 +61,21 @@ theorem gate0_accepts_departure : (∀ i ∈ ({0} : Set (Fin 2)), K i (![true, f
 def RelK (g : (Fin 2 → Bool) → Bool) (Kb : Fin 2 → Bool → Prop) (i : Fin 2) : Prop :=
   ∃ σ σ' : Fin 2 → Bool, (∀ j, j ≠ i → σ j = σ' j) ∧ (∀ j, j ≠ i → Kb j (σ j)) ∧ g σ ≠ g σ'
 
-theorem no_relK (i : Fin 2) : ¬ RelK f K i := by
+theorem no_relK (i : Fin 2) : ¬ RelK B1B90.Relevance.Or2.ff K i := by
   rintro ⟨σ, σ', hag, hK, hne⟩
   fin_cases i
   · have a : σ 1 = true := hK 1 (by decide)
     have b : σ' 1 = true := (hag 1 (by decide)) ▸ a
-    exact hne (by simp [f, a, b])
+    exact hne (by simp [B1B90.Relevance.Or2.ff, a, b])
   · have a : σ 0 = true := hK 0 (by decide)
     have b : σ' 0 = true := (hag 0 (by decide)) ▸ a
-    exact hne (by simp [f, a, b])
+    exact hne (by simp [B1B90.Relevance.Or2.ff, a, b])
 
 /-- The contract-relative gate is empty, and the empty gate is unsound. -/
-theorem empty_gate_unsound : ¬ GateSound f ∅ K := by
+theorem empty_gate_unsound : ¬ GateSound B1B90.Relevance.Or2.ff ∅ K := by
   intro h
   have := (faithful_iff _).1 (h ![false, false] (fun _ hi => absurd hi (Set.notMem_empty _)))
-  simp [f] at this
+  simp [B1B90.Relevance.Or2.ff] at this
 
 end Or2
 

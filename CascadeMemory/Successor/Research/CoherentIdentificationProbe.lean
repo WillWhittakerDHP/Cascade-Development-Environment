@@ -19,11 +19,6 @@ namespace CoherentIdentification
 
 open Relation Network Triangle
 
-/-- The count statement holds for any equivalence, not only `twisted`. -/
-theorem count_statement_independent_of_sigma {P : Type*} [DecidableEq P] (c v : P)
-    (e : Link) :
-    (Finset.univ.filter (fun x : Parts e.src => (fun _ => c) x = v)).card =
-      (Finset.univ.filter (fun y : Parts e.tgt => (fun _ => c) y = v)).card := rfl
 
 /-- The only-twisted family. -/
 def S3 : ∀ e : Link, Set (Parts e.src ≃ Parts e.tgt) := fun e => {twisted e}

@@ -1,5 +1,6 @@
 import Research.Representatives.Core
 import Research.B1A04.DisjointUnion
+import Research.Discrimination.Modalities
 
 /-!
 # B009 critic-1: witnesses for the review of
@@ -82,14 +83,12 @@ end Union
 section Determined
 variable (sat : M → Q → Prop) (Qs : Set Q)
 
-/-- Possibility of a predicate. -/
-def PossP (Γ : Set M) (p : M → Prop) : Prop := ∃ x ∈ Γ, p x
 
 /-- **Exact condition.**  Over all families, the `Qs`-profile determines possibility of `p` iff
 every `p`-point lies in a question of `Qs` contained in `p`, i.e. `p` is pointwise a union of
 questions of `Qs` (the empty union allowed). -/
 theorem determined_iff (p : M → Prop) :
-    (∀ Γ Γ' : Set M, (∀ q ∈ Qs, Poss sat Γ q ↔ Poss sat Γ' q) → (PossP Γ p ↔ PossP Γ' p)) ↔
+    (∀ Γ Γ' : Set M, (∀ q ∈ Qs, Poss sat Γ q ↔ Poss sat Γ' q) → (B028.Discrimination.lawPossible Γ p ↔ B028.Discrimination.lawPossible Γ' p)) ↔
       ∀ x, p x → ∃ q ∈ Qs, sat x q ∧ ∀ y, sat y q → p y := by
   classical
   constructor
@@ -109,7 +108,7 @@ theorem determined_iff (p : M → Prop) :
     obtain ⟨y, hy, hpy⟩ := this
     exact hy hpy
   · intro hp
-    have one : ∀ Γ Γ' : Set M, (∀ q ∈ Qs, Poss sat Γ q ↔ Poss sat Γ' q) → PossP Γ p → PossP Γ' p := by
+    have one : ∀ Γ Γ' : Set M, (∀ q ∈ Qs, Poss sat Γ q ↔ Poss sat Γ' q) → B028.Discrimination.lawPossible Γ p → B028.Discrimination.lawPossible Γ' p := by
       rintro Γ Γ' h ⟨x, hx, hpx⟩
       obtain ⟨q, hq, hxq, hsub⟩ := hp x hpx
       obtain ⟨y, hy, hyq⟩ := (h q hq).1 ⟨x, hx, hxq⟩
@@ -124,7 +123,7 @@ theorem serves_restriction_iff (e : Q) :
     (∀ Γ Γ' : Set M, (∀ q ∈ Qs, Poss sat Γ q ↔ Poss sat Γ' q) →
         ∀ q ∈ Qs, (Poss sat (Γ ∩ {x | sat x e}) q ↔ Poss sat (Γ' ∩ {x | sat x e}) q)) ↔
       ∀ q ∈ Qs, ∀ x, sat x e ∧ sat x q → ∃ q' ∈ Qs, sat x q' ∧ ∀ y, sat y q' → sat y e ∧ sat y q := by
-  have hrw : ∀ (Γ : Set M) q, Poss sat (Γ ∩ {x | sat x e}) q ↔ PossP Γ (fun x => sat x e ∧ sat x q) :=
+  have hrw : ∀ (Γ : Set M) q, Poss sat (Γ ∩ {x | sat x e}) q ↔ B028.Discrimination.lawPossible Γ (fun x => sat x e ∧ sat x q) :=
     fun Γ q => ⟨fun ⟨x, ⟨hx, he⟩, hq⟩ => ⟨x, hx, he, hq⟩, fun ⟨x, hx, he, hq⟩ => ⟨x, ⟨hx, he⟩, hq⟩⟩
   simp only [hrw]
   constructor

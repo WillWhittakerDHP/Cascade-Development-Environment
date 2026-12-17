@@ -1,4 +1,5 @@
 import Cascade.Answer.Field
+import Organization.Incidence
 
 /-!
 # Gen9Coverage.Concerns — carrying a concern across an intervention: function continuity and bearer continuity
@@ -34,19 +35,17 @@ open Cascade.Answer
 
 variable {S S' S'' A : Type}
 
-/-- The after-situations related to some before-situation of the family. -/
-def after (ρ : S → S' → Prop) (Γ : Set S) : Set S' := {t | ∃ s, s ∈ Γ ∧ ρ s t}
 
-/-- The answers a concern can take after the intervention. -/
-def carried (ρ : S → S' → Prop) (Γ : Set S) (c' : S' → Option A) : Set (Option A) := Field (after ρ Γ) c'
+/-- The answers a concern can take Organization.Incidence.exImg the intervention. -/
+def carried (ρ : S → S' → Prop) (Γ : Set S) (c' : S' → Option A) : Set (Option A) := Field (Organization.Incidence.exImg ρ Γ) c'
 
 theorem carried_mono (ρ : S → S' → Prop) {Γ Γ' : Set S} (h : Γ ⊆ Γ') (c' : S' → Option A) :
     carried ρ Γ c' ⊆ carried ρ Γ' c' :=
-  Field.mono (show after ρ Γ ⊆ after ρ Γ' from fun _ ht => let ⟨s, hs, hr⟩ := ht; ⟨s, h hs, hr⟩) c'
+  Field.mono (show Organization.Incidence.exImg ρ Γ ⊆ Organization.Incidence.exImg ρ Γ' from fun _ ht => let ⟨s, hs, hr⟩ := ht; ⟨s, h hs, hr⟩) c'
 
 /-- Carrying composes along composed correspondences. -/
 theorem carried_comp (ρ : S → S' → Prop) (ρ' : S' → S'' → Prop) (Γ : Set S) (c'' : S'' → Option A) :
-    carried (fun s u => ∃ t, ρ s t ∧ ρ' t u) Γ c'' = carried ρ' (after ρ Γ) c'' := by
+    carried (fun s u => ∃ t, ρ s t ∧ ρ' t u) Γ c'' = carried ρ' (Organization.Incidence.exImg ρ Γ) c'' := by
   unfold carried
   congr 1
   ext u
@@ -55,10 +54,10 @@ theorem carried_comp (ρ : S → S' → Prop) (ρ' : S' → S'' → Prop) (Γ : 
   · rintro ⟨t, ⟨s, hs, hst⟩, htu⟩; exact ⟨s, hs, t, hst, htu⟩
 
 /-- **Function continuity.**  If the correspondence preserves the concern's answer and every before-situation
-has an after-situation, a settled concern stays settled the same way. -/
+has an Organization.Incidence.exImg-situation, a settled concern stays settled the same way. -/
 theorem carried_determined_of_preserved {ρ : S → S' → Prop} {Γ : Set S} {c : S → A} {c' : S' → Option A}
     {a : A} (hpres : ∀ s t, s ∈ Γ → ρ s t → c' t = some (c s)) (htotal : ∀ s ∈ Γ, ∃ t, ρ s t)
-    (hd : Field.Determined Γ c a) : Field.Determined (after ρ Γ) c' (some a) := by
+    (hd : Field.Determined Γ c a) : Field.Determined (Organization.Incidence.exImg ρ Γ) c' (some a) := by
   obtain ⟨s, hs⟩ := hd.1
   obtain ⟨t, ht⟩ := htotal s hs
   refine ⟨⟨t, s, hs, ht⟩, ?_⟩
@@ -85,14 +84,14 @@ def thatOne : Sit → Option Bool := fun t => if t.1 = 0 then some t.2 else none
 def Γ : Set Sit := {(0, true)}
 
 /-- **The function concern is carried.** -/
-theorem function_carried : Field.Determined (after replace Γ) heated (some true) :=
+theorem function_carried : Field.Determined (Organization.Incidence.exImg replace Γ) heated (some true) :=
   carried_determined_of_preserved (c := fun s : Sit => s.2) (a := true)
     (fun s t _ hr => by show some t.2 = some s.2; rw [hr.2])
     (fun s _ => ⟨(s.1 + 1, s.2), Nat.succ_ne_self _, rfl⟩)
     ⟨⟨(0, true), rfl⟩, fun s hs => by rw [Set.mem_singleton_iff.1 hs]⟩
 
 /-- **The bearer concern becomes inapplicable** — settled as "no answer", not as "no". -/
-theorem bearer_inapplicable : Field.Determined (after replace Γ) thatOne none := by
+theorem bearer_inapplicable : Field.Determined (Organization.Incidence.exImg replace Γ) thatOne none := by
   refine ⟨⟨(1, true), (0, true), rfl, by decide, rfl⟩, ?_⟩
   rintro ⟨n, b⟩ ⟨s, hs, hne, -⟩
   rw [Set.mem_singleton_iff.1 hs] at hne
@@ -117,7 +116,7 @@ def merge : Bool × Bool → Bool → Prop := fun s t => t = s.1 ∨ t = s.2
 def warm : Bool → Option Bool := some
 
 /-- **One before-situation, two carried answers.** -/
-theorem two_answers : Field.Underdetermined (after merge {(true, false)}) warm :=
+theorem two_answers : Field.Underdetermined (Organization.Incidence.exImg merge {(true, false)}) warm :=
   ⟨true, ⟨(true, false), rfl, Or.inl rfl⟩, false, ⟨(true, false), rfl, Or.inr rfl⟩, by decide⟩
 
 end Merge
