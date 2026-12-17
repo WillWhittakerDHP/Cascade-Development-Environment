@@ -8,7 +8,7 @@ import Research.Choice.Redescription
 
 Nothing here is adopted.  This module imports locked N-r2 (`Cascade.Observation`) and the returned
 A10 module `Revision.lean` **unchanged, by its qualified identity** (A10's `Fut`, `le_fut`,
-`fut_act`, `fut_anti`, `summary_suffices_iff` are used, not re-proved).  It is a **candidate Book I
+`fut_act`, `fut_mono`, `summary_suffices_iff` are used, not re-proved).  It is a **candidate Book I
 development**: retention relative to a declared class of consumers, stated with Book I's `Resolves`.
 
 **1. Book I already has the construction** (`answers`, `resolves_answers_iff`, `answers_coarsest`).
@@ -61,6 +61,7 @@ namespace B3A11.Retention
 
 open Cascade.Observation
 open CascadeResearch.Revision
+open EntryLedger (runOps Fut le_fut fut_mono)
 
 /-! ## 1. Retention for a declared class of questions -/
 
@@ -223,7 +224,7 @@ theorem fut_union_iff {Ω₁ Ω₂ : Set Op} :
   · intro h s s' o ho h₁ h₂
     exact (h _ _).1 (fut_act ((h s s').2 ⟨h₁, h₂⟩) ho)
   · intro h s s'
-    refine ⟨fun hu => ⟨fut_anti Set.subset_union_left hu, fut_anti Set.subset_union_right hu⟩,
+    refine ⟨fun hu => ⟨fut_mono Set.subset_union_left hu, fut_mono Set.subset_union_right hu⟩,
       fun ⟨h₁, h₂⟩ => ?_⟩
     exact le_fut (fun s s' => Fut act obs Ω₁ s s' ∧ Fut act obs Ω₂ s s')
       (fun s s' hr => fut_obs hr.1) (fun s s' o ho hr => h s s' o ho hr.1 hr.2) ⟨h₁, h₂⟩

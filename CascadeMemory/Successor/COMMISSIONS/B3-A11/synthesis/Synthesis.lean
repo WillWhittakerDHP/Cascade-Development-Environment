@@ -45,10 +45,10 @@ theorem synthesis_junction :
         Interfaces.portBound (Interfaces.Trap.part 2) Interfaces.Trap.Face ∧
       Retention.answers (Interfaces.outcome (In := Interfaces.Trap.In) Interfaces.Trap.part) 1 =
         Retention.answers (Interfaces.outcome (In := Interfaces.Trap.In) Interfaces.Trap.part) 2 ∧
-      ¬ CascadeResearch.Revision.Fut Interfaces.Trap.evaporate Interfaces.Trap.passes Set.univ 1 2) ∧
-    (CascadeResearch.Revision.Fut Retention.Mixed.act Retention.Mixed.obs {true} 0 1 ∧
-      CascadeResearch.Revision.Fut Retention.Mixed.act Retention.Mixed.obs {false} 0 1 ∧
-      ¬ CascadeResearch.Revision.Fut Retention.Mixed.act Retention.Mixed.obs ({true} ∪ {false}) 0 1) ∧
+      ¬ EntryLedger.Fut Interfaces.Trap.evaporate Interfaces.Trap.passes Set.univ 1 2) ∧
+    (EntryLedger.Fut Retention.Mixed.act Retention.Mixed.obs {true} 0 1 ∧
+      EntryLedger.Fut Retention.Mixed.act Retention.Mixed.obs {false} 0 1 ∧
+      ¬ EntryLedger.Fut Retention.Mixed.act Retention.Mixed.obs ({true} ∪ {false}) 0 1) ∧
     (false ∉ B3A08.Formation.formedAt Formation.Example.T' () ∧
       false ∈ Formation.a10Proj Formation.Example.T' ()) :=
   ⟨Whole.isolates_iff, Whole.isolation_leaves_trap_open, Whole.stuck_valve_settles_trap,
@@ -78,7 +78,7 @@ theorem criticism_junction :
       ¬ Interfaces.BoolEq (Passage.Trav (Whole.trap Critic.Drain.dry) Whole.trapFace)
           (Passage.Trav (Whole.trap Critic.Drain.wetC) Whole.trapFace)) ∧
     (∀ c, Whole.Isolates c ↔ Critic.Drain.cutIsolates c = true) ∧
-    (∀ d d', CascadeResearch.Revision.Fut Interfaces.Trap.evaporate Interfaces.Trap.passes Set.univ d d'
+    (∀ d d', EntryLedger.Fut Interfaces.Trap.evaporate Interfaces.Trap.passes Set.univ d d'
       ↔ d = d') ∧
     ((true ∈ B3A08.Formation.Viab Critic.Square.U ∧ true ∈ B3A08.Formation.Inv Critic.Square.U ∧
         true ∉ Critic.RViab Critic.Square.U) ∧

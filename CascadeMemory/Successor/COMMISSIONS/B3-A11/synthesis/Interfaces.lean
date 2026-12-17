@@ -540,21 +540,21 @@ context answers alike; under evaporation, A10's future equivalence separates the
 theorem same_exterior_now_different_future :
     portBound (part 1) Face = portBound (part 2) Face ∧
       answers (outcome (In := In) part) 1 = answers (outcome (In := In) part) 2 ∧
-      ¬ CascadeResearch.Revision.Fut evaporate passes Set.univ 1 2 := by
+      ¬ EntryLedger.Fut evaporate passes Set.univ 1 2 := by
   have hport : portBound (part 1) Face = portBound (part 2) Face := by
     rw [portBound_wet (by decide), portBound_wet (by decide)]
   refine ⟨hport, ?_, ?_⟩
   · exact (bounded_restates part disjoint partOf pos Set.univ).1 1 trivial 2 trivial hport
   · intro h
     have := h [()] (by simp)
-    simp [CascadeResearch.Revision.runOps, evaporate, passes] at this
+    simp [EntryLedger.runOps, evaporate, passes] at this
 
 /-- Within a horizon of one step, depths `2` and `3` agree.  (Over all horizons they do not: the
 critic's `TrapTime.trap_fut_iff` shows future equivalence is equality of depth.) -/
 theorem two_three_one_step :
     ∀ w : List Unit, w.length ≤ 1 →
-      passes (CascadeResearch.Revision.runOps evaporate 2 w) =
-        passes (CascadeResearch.Revision.runOps evaporate 3 w) := by
+      passes (EntryLedger.runOps evaporate 2 w) =
+        passes (EntryLedger.runOps evaporate 3 w) := by
   intro w hw
   match w, hw with
   | [], _ => rfl

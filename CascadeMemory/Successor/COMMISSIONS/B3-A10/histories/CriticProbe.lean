@@ -262,6 +262,7 @@ end RecordsProbe
 
 namespace RevisionProbe
 open CascadeResearch.Revision Cascade.Answer Cascade.Family
+open EntryLedger (runOps Fut le_fut fut_mono)
 
 /-- **Dependence-closure withdrawal is union-distributive.** -/
 theorem withdraw_union_active {M Tok : Type} (I : Inquiry M Tok) (W W' : Set Tok) :

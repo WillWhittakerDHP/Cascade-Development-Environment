@@ -30,6 +30,7 @@ set_option autoImplicit false
 namespace B3A11.State
 
 open Cascade.Observation B3A11.Retention CascadeResearch.Revision
+open EntryLedger (runOps Fut le_fut fut_mono)
 
 /-- Two attributed readings of one bearer. -/
 abbrev Coord := Bool × Bool
