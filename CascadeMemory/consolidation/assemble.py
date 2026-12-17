@@ -7,8 +7,8 @@
                                                  write the chosen version of every admitted file under ROOT, at its
                                                  original repository path, byte for byte
 
-The population is every `*.lean` path on every fetched remote branch and tag of this repository (run
-`git fetch --unshallow origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'` first), less the
+The population is every `*.lean` path on every fetched remote branch and tag of this repository (fetch all
+heads and tags in a complete Git clone first), less the
 groups in EXCLUDED, each of which is counted and listed with its reason. A path held in several versions gets
 the version last touched (newest commit that changed the path on any ref); the others are listed as `alternates`
 with their refs, and are never dropped silently. A branch's copy of a `main` file that is an earlier `main`
@@ -100,12 +100,18 @@ def history_blobs(ref, path):
 
 
 def pin(out_path):
+    if git("rev-parse", "--is-shallow-repository").strip() != "false":
+        raise SystemExit("pin needs full Git history; fetch it in the source-acquisition checkout")
     ref_rows = refs()
     main_ref = "refs/remotes/origin/main"
-    main_files = lean_tree(main_ref)
+    pinned = {name: sha for name, sha, _ in ref_rows}
+    if main_ref not in pinned:
+        raise SystemExit("pin needs fetched origin/main")
+    main = pinned[main_ref]
+    main_files = lean_tree(main)
     by_path = collections.defaultdict(lambda: collections.defaultdict(list))  # path -> blob -> [ref]
     for name, sha, when in ref_rows:
-        for path, blob in lean_tree(name).items():
+        for path, blob in lean_tree(sha).items():
             by_path[path][blob].append(name)
     files, groups = {}, collections.defaultdict(lambda: {"paths": 0, "versions": 0})
     stale_main = 0
@@ -117,7 +123,7 @@ def pin(out_path):
             groups[prefix]["versions"] += len(versions)
             continue
         on_main = main_files.get(path)
-        old_main = {b for b, _ in history_blobs(main_ref, path)} if on_main else set()
+        old_main = {b for b, _ in history_blobs(main, path)} if on_main else set()
         cands = {}
         for blob, holders in versions.items():
             if on_main and blob != on_main and blob in old_main:
@@ -126,12 +132,12 @@ def pin(out_path):
             # when was this blob last written to this path on any ref that holds it
             best = None
             for ref in holders:
-                for b, when in history_blobs(ref, path):
+                for b, when in history_blobs(pinned[ref], path):
                     if b == blob:
                         if best is None or when > best[0]:
                             best = (when, ref)
                         break
-            if best is None:             # a tag or ref whose history does not show the change (shallow)
+            if best is None:             # a tag or ref whose first-parent history does not show the change
                 best = (0, holders[0])
             cands[blob] = {"blob": blob, "written": best[0], "ref": best[1],
                            "refs": sorted(holders), "holders": len(holders)}
@@ -141,7 +147,7 @@ def pin(out_path):
         live = order[0]
         files[path] = {
             "blob": live["blob"], "ref": live["ref"].replace("refs/remotes/origin/", ""),
-            "commit": git("rev-parse", live["ref"]).strip(), "written": live["written"],
+            "commit": git("rev-parse", pinned[live["ref"]] + "^{commit}").strip(), "written": live["written"],
             "on_main": bool(on_main), "holders": live["holders"],
             "alternates": [{"blob": c["blob"], "written": c["written"],
                             "refs": [r.replace("refs/remotes/origin/", "") for r in c["refs"]]}
@@ -153,7 +159,7 @@ def pin(out_path):
         "refs": {name.replace("refs/remotes/origin/", "").replace("refs/tags/", "tag:"): sha
                  for name, sha, _ in ref_rows},
         "refs_digest": hashlib.sha256("".join(f"{n} {s}\n" for n, s, _ in ref_rows).encode()).hexdigest(),
-        "main": git("rev-parse", main_ref).strip(),
+        "main": main,
         "excluded": {prefix: {**groups[prefix], "why": why} for prefix, why in EXCLUDED if prefix in groups},
         "stale_main_copies_ignored": stale_main,
         "counts": {"paths": len(files), "with_alternates": sum(1 for f in files.values() if f["alternates"]),
@@ -176,7 +182,7 @@ def tree(pop_path, root):
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
         n += 1
-    print(f"wrote {n} files under {root.relative_to(REPO)}")
+    print(f"wrote {n} files under {root}")
 
 
 def main(argv=None):

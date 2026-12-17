@@ -132,8 +132,8 @@ class FinderTest(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory(prefix="finder-test-")
         root = pathlib.Path(cls.tmp.name)
         src, out, cls.dump = root / "src", root / "olean", root / "dump"
-        env, paths, lean, project = finder.lean_setup()
-        exe, key = finder.build_tool(env)
+        env, paths, foundation, project = finder.lean_setup()
+        exe, key = finder.build_tool(env, foundation)
         env["LEAN_PATH"] = os.pathsep.join([str(out), paths[-1]])           # core Lean only
         units = []
         for rel in ["F/Base.lean", "T/A.lean", "T/B.lean", "T/N.lean", "T/A2.lean", "T/B2.lean", "T/E.lean"]:
@@ -149,7 +149,8 @@ class FinderTest(unittest.TestCase):
             units.append({"id": f"{tier}:{rel[:-5]}", "tier": tier, "modpath": rel[:-5], "module": rel[:-5].replace("/", "."),
                           "olean": str(olean), "file": rel, "state": "ok"})
         cls.units = units
-        cls.args = (env, exe, key, {"lean": lean, "foundation": "test"})
+        cls.args = (env, exe, key, {"lean": foundation["lean"], "foundation": "test",
+                                   "foundation_kind": "server-ordinary"})
         finder.read_units(units, *cls.args, dump=cls.dump, jobs=2, say=lambda m: None)
         cls.an, cls.fams, cls.clusters = families.build(cls.dump)
 
@@ -276,8 +277,8 @@ class FinderTest(unittest.TestCase):
         again = pathlib.Path(self.tmp.name) / "dump2"
         finder.read_units([dict(u) for u in self.units], *self.args, dump=again, jobs=1, say=lambda m: None)
         for u in self.units:
-            a = (self.dump / u["tier"] / (u["modpath"] + ".jsonl")).read_bytes()
-            b = (again / u["tier"] / (u["modpath"] + ".jsonl")).read_bytes()
+            a = finder.dump_path(u, self.dump).read_bytes()
+            b = finder.dump_path(u, again).read_bytes()
             self.assertEqual(a, b, u["id"])
         _, fams2, clusters2 = families.build(again)
         self.assertEqual(json.dumps([self.fams, self.clusters], sort_keys=True), json.dumps([fams2, clusters2], sort_keys=True))

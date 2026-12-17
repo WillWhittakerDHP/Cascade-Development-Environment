@@ -8,7 +8,7 @@
                                              population.workspaces.json
     sources.py alternates                    classify every alternate version; add the divergent ones beside the
                                              chosen file; write alternates.json
-    sources.py results                       fold the local build's result for every added file into both JSON files
+    sources.py results                       fold the workspace build's result for every added file into both JSON files
 
     sources.py citations --objects F --status F [--cards-out F]
                                              what the cards cite and what the server's experimental index could not
@@ -22,13 +22,13 @@ from $CASCADE_CONSOLIDATION_BUILD, as tree.py does.
 
 Only `workspaces` and `sweep` use the network, and they only read: workspace_list, file_list, file_read (and
 `status`, `research_get`, `sweep_candidates(state="all")`, which nothing here marks). A workspace's last-use time is
-not moved by a listing or a read (gateway `core.read_file`, `core.list_dir`). Credentials are the session proxy's
-business: this file never reads one.
+not moved by a listing or a read (gateway `core.read_file`, `core.list_dir`). Use the authorized session proxy
+or the same preconfigured CASCADE_LAB_TOKEN as the CLI at the production Lab API.
 
 What a sweep reads. A workspace is a checkout of this repository at its base, plus what its researchers wrote. The
 walk lists every directory except the groups `population.json` excludes from the Git population (the same prefixes,
 `assemble.EXCLUDED`) and build directories, and reads every `.lean` file it finds. A file is "in Git" when its Git
-blob id is an object of the local clone (every remote branch and tag fetched); otherwise it is workspace-only and its
+blob id is reachable from the pinned Git population's refs; otherwise it is workspace-only and its
 text is kept beside the sweep record.
 
 Declarations are compared by a text reading, not by Lean: comments removed, whitespace collapsed, a declaration is a
@@ -55,15 +55,14 @@ import tree as T  # noqa: E402
 
 REPO = HERE.parents[1]
 ROOT = REPO / "CascadeMemory" / "Successor"
-API = os.environ.get("CASCADE_LAB_API", "https://api.cascadelab.dev/api/v1")
-ATTRIBUTION = {"commission": "CE-36", "participant_id": "engineer-3"}
-SWEEP = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_SWEEP",
-                                    pathlib.Path.home() / ".cascade" / "consolidation" / "sweep"))
+LAB_API = "https://api.cascadelab.dev/api/v1"
+API = os.environ.get("CASCADE_LAB_API", LAB_API)
+SWEEP = pathlib.Path(os.environ.get("CASCADE_CONSOLIDATION_SWEEP", T.DATA / "sweep"))
 POPULATION = HERE / "population.json"
 WORKSPACES_JSON = HERE / "population.workspaces.json"
 ALTERNATES_JSON = HERE / "alternates.json"
 COVERAGE_INPUTS = HERE / "coverage.inputs.json"
-SKIP_DIRS = {".git", ".lake", "lake-packages", "node_modules", "__pycache__"}
+SKIP_DIRS = {".git", ".lake", ".work", "lake-packages", "node_modules", "__pycache__"}
 LIST_CAP = 2000                       # the gateway returns at most this many entries of one directory
 SECRET = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{30,}|\bsk-[A-Za-z0-9_-]{30,}|"
                     r"\bAKIA[0-9A-Z]{16}\b|(?i:authorization:\s*bearer\s+[A-Za-z0-9._-]{20,})")
@@ -77,6 +76,11 @@ class LabError(Exception):
         self.status = status
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class Lab:
     """The Lab's REST interface, as CE-35's `pull.Lab`: a bounded number of calls at once, retries with backoff,
     and read-only by the list of tools it accepts (`return_file`, the engineer's own return, is the one write).
@@ -86,7 +90,11 @@ class Lab:
              "commission_status"}
     WRITES = {"return_file"}
 
-    def __init__(self, api=API, transport=None, tries=5, pause=time.sleep, timeout=120, concurrent=4):
+    def __init__(self, api=API, transport=None, tries=5, pause=time.sleep, timeout=120, concurrent=4,
+                 commission=None, participant_id=None):
+        if bool(commission) != bool(participant_id):
+            raise LabError("supply both commission and participant_id")
+        self.attribution = {"commission": commission, "participant_id": participant_id} if commission else {}
         self.api, self.tries, self.pause, self.timeout = api.rstrip("/"), tries, pause, timeout
         self.transport = transport or self._http
         self.calls = {}
@@ -94,10 +102,15 @@ class Lab:
         self._gate = threading.BoundedSemaphore(concurrent)
 
     def _http(self, tool, body):
+        token = os.environ.get("CASCADE_LAB_TOKEN")
+        if token and self.api != LAB_API:
+            raise LabError("CASCADE_LAB_TOKEN requires the production Lab API endpoint")
         req = urllib.request.Request(f"{self.api}/{tool}", json.dumps(body).encode("utf-8"),
                                      {"content-type": "application/json"})
+        if token:
+            req.add_unredirected_header("Authorization", f"Bearer {token}")
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
+            with urllib.request.build_opener(NoRedirect()).open(req, timeout=self.timeout) as r:
                 return r.status, json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             raw = e.read().decode("utf-8", "replace")
@@ -114,8 +127,10 @@ class Lab:
         body = dict(body or {})
         if tool == "sweep_candidates" and body.get("state") != "all":
             raise LabError("sweep_candidates is only read with state='all' (any other listing may mark the ledger)")
+        if write and not self.attribution:
+            raise LabError("a return needs explicit commission and participant_id")
         if tool not in self.UNATTRIBUTED:
-            body.update(ATTRIBUTION)
+            body.update(self.attribution)
         with self._lock:
             self.calls[tool] = self.calls.get(tool, 0) + 1
         err = None
@@ -167,15 +182,28 @@ def git(*args, repo=REPO, binary=False):
     return p.stdout if binary else p.stdout.decode("utf-8", "replace")
 
 
-def known_blobs(repo=REPO):
-    """Ids of every blob object in the clone."""
-    out = git("cat-file", "--batch-all-objects", "--batch-check", repo=repo)
-    return {line.split()[0] for line in out.splitlines() if line.split()[1:2] == ["blob"]}
+def population_commits(pop):
+    pins = sorted(set(pop["refs"].values()))
+    if not pins or any(not re.fullmatch(r"[0-9a-f]{40}", sha) for sha in pins):
+        raise SystemExit("the population needs full Git ref pins")
+    return pins
 
 
-def blob_paths(repo=REPO):
-    """blob id -> every path a commit on any ref has written it to."""
-    out = git("log", "--all", "--format=", "--raw", "--no-abbrev", "-m", "--root", "--no-renames", repo=repo)
+def known_blobs(pop, repo=REPO):
+    """Reachable object ids from the pinned Git population (file contents already have blob ids)."""
+    if git("rev-parse", "--is-shallow-repository", repo=repo).strip() != "false":
+        raise SystemExit("sweep needs the full Git history of the pinned population")
+    p = subprocess.run(["git", "-C", str(repo), "rev-list", "--objects", "--no-object-names", "--stdin"],
+                       input="\n".join(population_commits(pop)) + "\n", capture_output=True, text=True)
+    if p.returncode:
+        raise SystemExit(f"could not read the pinned Git objects: {p.stderr.strip()}")
+    return set(p.stdout.splitlines())
+
+
+def blob_paths(pop, repo=REPO):
+    """blob id -> every path a commit on a pinned ref has written it to."""
+    out = git("log", "--format=", "--raw", "--no-abbrev", "-m", "--root", "--no-renames", *population_commits(pop),
+              repo=repo)
     paths = {}
     for line in out.splitlines():
         if line.startswith(":"):
@@ -244,7 +272,8 @@ def sweep_one(lab, meta, known, pool, store):
     ws = meta["ws"]
     doc = {"ws": ws, "kind": meta.get("kind"), "commission": meta.get("commission"), "branch": meta.get("branch"),
            "last_used_at": meta.get("last_used_at"), "created_at": meta.get("created_at"),
-           "purpose": meta.get("purpose"), "build_id": meta.get("build_id")}
+           "purpose": meta.get("purpose"), "build_id": meta.get("build_id"),
+           "acquired_by": lab.attribution, "read_started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     if meta.get("kind") == "release":
         try:
             top = lab.call("file_list", {"workspace": ws, "path": ""})
@@ -294,7 +323,7 @@ def sweep(lab, listing, known, out=SWEEP, only=(), workers=4, log=print):
                 continue
             doc = sweep_one(lab, meta, known, pool, store)
             dest.parent.mkdir(exist_ok=True)
-            dest.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+            T.write_json(dest, doc)
             done += 1
             n = sum(1 for r in doc.get("lean", []) if r["state"] == "workspace_only")
             log(f"[{i + 1}/{len(live)}] {meta['ws']}: {doc['state']}, {len(doc.get('lean', []))} lean, "
@@ -589,7 +618,7 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
     """Place every workspace-only research Lean file in the tree and write population.workspaces.json."""
     pop = read_json(pop_path)
     popblobs = population_blobs(pop)
-    paths_of = blob_paths() if paths_of is None else paths_of
+    paths_of = blob_paths(pop) if paths_of is None else paths_of
     roles = inherited_roles() if roles is None else roles
     listing = read_json(sweep_dir / "workspaces.json")
     meta = {w["ws"]: w for w in listing["workspaces"]}
@@ -635,7 +664,10 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
 
     def text_of(c):
         if c["where"] == "workspace_only":
-            return (sweep_dir / "blobs" / f"{c['sha256']}.lean").read_text(encoding="utf-8")
+            raw = (sweep_dir / "blobs" / f"{c['sha256']}.lean").read_bytes()
+            if sha256(raw) != c["sha256"] or blob_id(raw) != c["blob"]:
+                raise SystemExit(f"sweep blob {c['sha256']} does not match its receipt")
+            return raw.decode("utf-8")
         return (read_blob or blob_text)(c["blob"])
 
     def recency(ws):
@@ -942,9 +974,9 @@ def alternates(root=ROOT, pop_path=POPULATION, out_path=ALTERNATES_JSON, write=T
 # ------------------------------------------------------------------------------------------------ build results
 
 def results(status_path=None):
-    """Fold the local build's result for every added file into the two JSON files."""
+    """Fold the current workspace build's result for added files into the two JSON files."""
     status_path = pathlib.Path(status_path or T.OUT / "STATUS.json")
-    rows = read_json(status_path)
+    receipt, rows = T.checked_build(out=status_path.parent)
 
     def one(rel):
         r = rows.get(rel)
@@ -968,6 +1000,7 @@ def results(status_path=None):
             if e.get("successor"):
                 e["build"] = one(e["successor"])
         doc["counts"]["build"] = _count(e["build"]["state"] for e in doc["files"] if e.get("successor"))
+        doc["build_evidence"] = receipt
         write_json(WORKSPACES_JSON, doc)
         summary["workspaces"] = doc["counts"]["build"]
     if ALTERNATES_JSON.is_file():
@@ -978,6 +1011,7 @@ def results(status_path=None):
                     a["build"] = one(a["successor"])
         doc["counts"]["build"] = _count(a["build"]["state"] for r in doc["paths"].values() for a in r["alternates"]
                                         if a.get("successor"))
+        doc["build_evidence"] = receipt
         write_json(ALTERNATES_JSON, doc)
         summary["alternates"] = doc["counts"]["build"]
     return summary
@@ -1017,6 +1051,7 @@ def citation_inputs(objects_path, status_path, out_path=None):
     doc.update({
         "schema": "CASCADE-CONSOLIDATION-COVERAGE-INPUTS-1",
         "snapshot": obj.get("snapshot"),
+        "input_digests": {"objects": T.file_sha(objects_path), "status": T.file_sha(status_path)},
         "citations": {"total": len(cites), "by_status": by_status},
         "workspace_citations": [{**v, "cards": sorted(v["cards"]), "declarations": len(v["declarations"])}
                                 for _, v in sorted(ws.items())],
@@ -1040,7 +1075,7 @@ def experimental_results(root=ROOT, status_path=None, pop_path=POPULATION, out_p
     the version the index tried, and what the local build made of it. Also the whole tree's build counts."""
     out_path = pathlib.Path(out_path or COVERAGE_INPUTS)
     doc = read_json(out_path)
-    rows = read_json(pathlib.Path(status_path or T.OUT / "STATUS.json"))
+    receipt, rows = T.checked_build(root=root, out=pathlib.Path(status_path or T.OUT / "STATUS.json").parent)
     pop = read_json(pop_path)
     tree_files = set(T.files(root))
     for f in doc["experimental_index"]["failures"]:
@@ -1088,6 +1123,7 @@ def experimental_results(root=ROOT, status_path=None, pop_path=POPULATION, out_p
     doc["tree_build"] = {"modules": len(tree_files),
                          **_count((rows[r].get("state") or ("ok" if rows[r]["ok"] else "failed")) if r in rows
                                   else "not built" for r in tree_files)}
+    doc["build_evidence"] = receipt
     write_json(out_path, doc)
     return doc["tree_build"]
 
@@ -1104,11 +1140,14 @@ def added_files():
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--sweep-dir", type=pathlib.Path, default=SWEEP, help="private acquisition or replay directory")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("workspaces")
     sp = sub.add_parser("sweep")
     sp.add_argument("--only", nargs="*", default=[])
     sp.add_argument("--workers", type=int, default=4)
+    sp.add_argument("--commission")
+    sp.add_argument("--participant-id")
     ip = sub.add_parser("include")
     ip.add_argument("--cards", help="JSON: {'<workspace>\\t<path>': [card ids]}")
     sub.add_parser("alternates")
@@ -1120,17 +1159,34 @@ def main(argv=None):
     sub.add_parser("added")
     a = ap.parse_args(argv)
     if a.cmd == "workspaces":
-        SWEEP.mkdir(parents=True, exist_ok=True)
+        a.sweep_dir.mkdir(parents=True, exist_ok=True)
+        target = a.sweep_dir / "workspaces.json"
+        if target.is_file():
+            raise SystemExit("workspace listing is already saved; choose a new --sweep-dir for a fresh reading")
         doc = list_workspaces(Lab())
         doc["read_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        write_json(SWEEP / "workspaces.json", doc)
+        write_json(target, doc)
         print(json.dumps({"total": doc["total"], "live": doc["live"]}))
     elif a.cmd == "sweep":
-        lab = Lab(concurrent=a.workers)
-        n = sweep(lab, read_json(SWEEP / "workspaces.json"), known_blobs(), only=a.only, workers=a.workers)
+        lab = Lab(concurrent=a.workers, commission=a.commission, participant_id=a.participant_id)
+        pop = read_json(POPULATION)
+        listing = read_json(a.sweep_dir / "workspaces.json")
+        pin = a.sweep_dir / "inputs.json"
+        inputs = {"population": T.file_sha(POPULATION), "listing": T.digest_obj(listing)}
+        if pin.is_file() and read_json(pin) != inputs:
+            raise SystemExit("saved sweep inputs differ; replay their saved inputs or choose a new --sweep-dir")
+        known = known_blobs(pop)
+        write_json(pin, inputs)
+        n = sweep(lab, listing, known, out=a.sweep_dir, only=a.only, workers=a.workers)
         print(json.dumps({"swept": n, "calls": lab.calls}))
     elif a.cmd == "include":
-        doc = include(cards=read_json(a.cards) if a.cards else None)
+        pin = a.sweep_dir / "inputs.json"
+        if pin.is_file():
+            inputs = read_json(pin)
+            if (inputs["population"] != T.file_sha(POPULATION)
+                    or inputs["listing"] != T.digest_obj(read_json(a.sweep_dir / "workspaces.json"))):
+                raise SystemExit("the saved sweep belongs to a different Git population or workspace listing")
+        doc = include(sweep_dir=a.sweep_dir, cards=read_json(a.cards) if a.cards else None)
         print(json.dumps(doc["counts"]))
     elif a.cmd == "alternates":
         print(json.dumps(alternates()["counts"]))
