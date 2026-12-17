@@ -39,18 +39,23 @@ INQUIRY_KINDS = ("question", "hypothesis", "obligation", "opportunity")
 STATEMENT_KINDS = ("theorem", "lemma")
 DEFINITION_KINDS = ("def", "abbrev", "structure", "inductive", "class", "instance")
 BLOCK = re.compile(r"^> \[!(\w+)\]", re.M)
-# Measures taken from other stages when they have run: {measure here: (stage file, names it may have there)}.
+# Measures taken from other stages when they have run: {measure here: (stage file, the names it may have there)}.
+# The first name is the one the stage uses today; the others are accepted so a rename there does not lose the figure.
 FROM_STAGES = {
-    "definitions": ("objects", ("definitions", "definition_count")),
-    "theorem_statements": ("objects", ("theorem_statements", "statements", "theorems")),
-    "proofs": ("objects", ("proofs", "proof_count")),
-    "unowned_declarations": ("objects", ("unowned_declarations", "declarations_without_a_card")),
-    "multiply_explained_declarations": ("objects", ("multiply_explained_declarations", "declarations_cited_by_several_cards")),
-    "repeated_definitions": ("objects", ("repeated_definitions", "copied_definitions", "duplicate_definition_candidates")),
-    "repeated_proofs": ("objects", ("repeated_proofs", "identical_statements", "duplicate_statement_candidates")),
-    "repeated_explanations": ("text", ("repeated_explanations", "repeated_explanation_candidates")),
-    "historical_residue_records": ("text", ("historical_residue_records", "records_with_historical_residue")),
-    "material_without_lean_recovered": ("text", ("material_without_lean_items", "items_without_lean")),
+    "definitions": ("objects", ("research_definitions", "definitions")),
+    "theorem_statements": ("objects", ("research_theorem_statements", "theorem_statements")),
+    "proofs": ("objects", ("research_proofs", "proofs")),
+    "unowned_declarations": ("objects", ("research_unowned", "unowned_declarations")),
+    "multiply_explained_declarations": ("objects", ("research_multiply_explained", "multiply_explained_declarations")),
+    "adopted_definitions": ("objects", ("adopted_definitions",)),
+    "adopted_theorem_statements": ("objects", ("adopted_theorem_statements",)),
+    "repeated_definitions": ("objects", ("repeated_definitions", "findings_copied-definition_identity")),
+    "repeated_statements_and_proofs": ("objects", ("repeated_statements", "findings_identical-statement_identity")),
+    "citations_missing_evidence": ("objects", ("citations_missing_evidence",)),
+    "repeated_explanations": ("text", ("repeated_paragraphs_near_text", "repeated_explanations")),
+    "repeated_explanations_same_text": ("text", ("repeated_paragraphs_same_text",)),
+    "repeated_words_removable_if_kept_once": ("text", ("repeated_words_removable_if_kept_once",)),
+    "historical_residue_current_cards": ("text", ("residue_current_cards_title_or_body_named_families",)),
 }
 RULES = [" ".join(rule.split()).removeprefix("- ")
          for rule in __doc__.split("Counting rules (also written into the output):")[1].strip().split("\n  - ")]
@@ -271,6 +276,12 @@ def build(snapshot, map_dir):
     measure("authored_words_historical_records", w_hist, "words", note="bodies of retired records")
     measure("authored_words_earlier_revisions", w_rev, "words", "measured" if w_rev is not None else "unknown",
             note=None if n_rev is None else f"{n_rev} earlier texts of revised records: recoverable history")
+    no_lean = [r for r in cur if not r.get("citations")]
+    placed_no_lean = [r for r in no_lean if r["id"] in cards]
+    measure("current_records_without_lean", len(no_lean), "records", note="cite no declaration")
+    measure("authored_words_current_records_without_lean", sum(words(r.get("body")) for r in no_lean), "words")
+    measure("current_records_without_lean_with_a_disposition", len(placed_no_lean), "records",
+            note="coverage of material without Lean: those a maintained subject has a disposition for")
     if unread:
         unknowns.append({"what": "words of unread records", "count": unread, "why": "the record was not read"})
 
@@ -364,12 +375,18 @@ def build(snapshot, map_dir):
     w_inc = sum(words((by_id.get(rid) or {}).get("body")) for rid in inc_cur)
     w_partly = sum(words((by_id.get(rid) or {}).get("body")) for rid in partly if (by_id.get(rid) or {}).get("current"))
     successor_words = sum(m["account_words"] + m["note_words_cards"] + m["note_words_declarations"] for m in subj)
+    repeated = next((m for m in measures if m["name"] == "repeated_words_removable_if_kept_once"), {})
+    rep = repeated.get("value") if isinstance(repeated.get("value"), int) else None
     comparisons.insert(0, {"scope": "population", **comparison(
         "authored words: current records against the records that stay plus the subjects' accounts and notes",
-        "words", None if unread else w_cur, None, None if unread else w_cur - w_inc + successor_words,
+        "words", None if unread else w_cur,
+        None if unread or rep is None else w_cur - w_inc - rep + successor_words,
+        None if unread else w_cur - w_inc + successor_words,
         None if unread else w_cur + successor_words,
-        "validated: the current `incorporated` cards of every subject, each counted once. A population-wide "
-        "candidate needs the duplicate, identity and residue findings and their decisions: unknown here.")})
+        "validated: the current `incorporated` cards of every subject, each counted once. candidate: also takes "
+        "the text stage's upper estimate of repeated wording kept once; it covers repeated text only. What "
+        "identical statements, copied definitions and inherited residue could release needs the object findings "
+        "and the decisions on them, and is not in any column.")})
     comparisons.insert(1, {"scope": "population", **comparison(
         "independently maintained accounts and inquiries: current records against those that stay plus the subjects",
         "accounts", len(cur), None, len(cur) - len(inc_cur) + len(subjects), len(cur) + len(subjects),
@@ -392,8 +409,11 @@ def build(snapshot, map_dir):
     measure("validated_replacement_records", len(inc_cur), "records",
             note=f"current cards a subject records as incorporated ({len(inc)} with historical ones)")
     measure("validated_replacement_words", w_inc, "words", note="bodies of those cards")
-    measure("candidate_reduction_words", None, "words", "unknown",
-            "needs the identity, duplicate and residue findings and the decisions on them")
+    measure("candidate_reduction_words", None if rep is None else rep + w_inc, "words",
+            "unknown" if rep is None else "estimate",
+            "needs the text stage's estimate of repeated wording" if rep is None else
+            "repeated wording kept once (the text stage's upper estimate) plus the incorporated cards; mathematical "
+            "duplication is not included: it needs the identity findings and the decisions on them")
     measure("successor_authored_words", successor_words, "words",
             note="the subjects' accounts and legacy notes; their Lean and generated views are counted apart")
     measure("partly_incorporated_current_words", w_partly, "words",

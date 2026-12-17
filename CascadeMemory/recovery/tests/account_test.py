@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory(prefix="recovery-account-test-") as tmp:
     recs = fx.write(snap)
     with contextlib.redirect_stdout(io.StringIO()) as said:
         code = account.main([])                      # the latest snapshot, the default map directory
-    check(code == 0 and "records 10\n" in said.getvalue() and "findings 8\n" in said.getvalue()
+    check(code == 0 and "records 10\n" in said.getvalue() and "findings 5\n" in said.getvalue()
           and (out / "account.json").is_file(), "the command line writes map/<commit>/ and prints its counts",
           said.getvalue())
     acc, n = account.run(snap, out)
@@ -99,8 +99,14 @@ with tempfile.TemporaryDirectory(prefix="recovery-account-test-") as tmp:
     kinds = {}
     for f in fnd:
         kinds[f["kind"]] = kinds.get(f["kind"], 0) + 1
-    check(kinds == {"archive-citation": 1, "workspace-only-lean": 1, "index-refused-file": 1, "unanswered-objection": 1,
-                    "disposed-card-not-current": 1, "unplaced-inquiry": 3}, "the findings", kinds)
+    check(kinds == {"unanswered-objection": 1, "disposed-card-not-current": 1, "unplaced-inquiry": 3},
+          "the findings (archive, workspace and index findings are the object stage's: here they are counted)", kinds)
+    ev = {r[0]: r[1] for r in table(acc, "missing-evidence")["rows"]}
+    check(ev["records citing an archive"] == 1 and ev["records citing Lean by workspace only"] == 1
+          and ev["cited files the index refuses"] == 1
+          and table(acc, "workspace-only")["rows"] == [["syn-ws", "live", "CT-02", 1, 1]]
+          and table(acc, "index-refused")["rows"] == [[f"exp:{fx.EXP}:S/A.lean", "not_compiled", 1]],
+          "missing and fragile evidence is counted by the form of the citation", ev)
     check(all(f["stage"] == "account" and f["class"] in ("accounting", "evidence", "placement") and f["group"]
               and f["grounds_digest"] and f["members"] for f in fnd) and n == len(fnd),
           "findings carry stage, class, members, grounds and a group")
@@ -134,6 +140,19 @@ with tempfile.TemporaryDirectory(prefix="recovery-account-test-") as tmp:
     t2 = {t["id"]: t for t in acc2["tables"]}
     check(sorted(k for k in t1 if t1[k] != t2[k]) == ["subjects"], "only the subjects table changes",
           sorted(k for k in t1 if t1[k] != t2[k]))
+
+    # ---- evidence findings that rest on the citation's own form, and a revision whose text is gone
+    odd = fx.records()
+    odd[9]["citations"] = [{"decl": "Syn.x", "build": "exp:" + fx.EXP + " (not re-elaborated)"},
+                           {"decl": "Syn.y", "build": "1.0.1+lean4.36.0", "path": "P.lean"}]
+    odd[8]["revisions"][0]["text"] = "not found in the memory's history"
+    fx.write(snap, odd)
+    account.run(snap, out)
+    got = {json.loads(x)["kind"]: json.loads(x) for x in fx.tree(out)["findings/account.jsonl"].decode().splitlines()}
+    check(got["not-re-elaborated"]["grounds"]["declarations"] == ["Syn.x"]
+          and got["citation-without-pin"]["grounds"]["declarations"] == ["Syn.y"]
+          and got["revision-text-missing"]["members"][0]["key"] == "syn00009",
+          "a citation marked not re-elaborated, one with no pin and a lost revision text are findings", sorted(got))
 
     # ---- the server's index and the repository's are compared
     fx.write(snap, served=False)

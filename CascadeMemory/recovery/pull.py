@@ -540,6 +540,10 @@ def pull(lab, data=None, repo=None, foundations=None, workers=4, log=print, atla
     if v is not None:
         keep("lab_status.json", v, note="deployed builds and the experimental structural index: its counts and the "
                                         "failures the server shows (the full unit list has no read route)")
+        exp = (v.get("structural_index") or {}).get("experimental") if isinstance(v, dict) else None
+        if exp is not None:
+            keep("expindex.json", exp, note="the experimental index as lab_status reports it: counts and a capped "
+                                            "list of the files it refuses, each with source, path and error")
     v = attempt("workspaces", lambda: lab.call("ws_list", attributed=False))
     if v is not None:
         keep("workspaces.json", v, note="every workspace, live and retired, as ws_list gives it; no file listing")

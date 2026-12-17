@@ -520,7 +520,8 @@ def build(snapshot):
                    "with_lean": sum(1 for r in sel if r["citations"])},
             at_risk="open questions, obligations and material without Lean have no home but these cards"))
 
-    # ---- missing evidence
+    # ---- missing evidence. Archive-only, workspace-only and index-refused Lean are counted here by the form of the
+    # citation; the findings about them are objects.py's, which resolves the citations (one decision, not two).
     ws_state = {}
     for w in snapshot["workspaces"] or []:
         if isinstance(w, dict) and w.get("ws"):
@@ -546,13 +547,6 @@ def build(snapshot):
             state = "workspace list unread"
         ws_rows.append([w, state, (meta or {}).get("commission") or "", len(by_ws[w]),
                         sum(len(v) for v in by_ws[w].values())])
-        for rid, decls in sorted(by_ws[w].items()):
-            findings.append(common.finding(
-                STAGE, "workspace-only-lean", "evidence", [card(rid), common.member("workspace", w, pin=(meta or {}).get("branch"))],
-                {"revision": by_id[rid]["revision"], "workspace": w, "state": state, "declarations": sorted(set(decls))},
-                f"{rid} cites {len(set(decls))} declaration(s) by workspace {w} ({state}), with no commit.",
-                work="mechanical", group=f"workspace-only-lean:{w}", reach={"cards": 1, "decls": len(set(decls))},
-                at_risk="a workspace can be edited or retired; Lean never published at a commit has no durable pin"))
     tables.append({"id": "workspace-only", "title": "Lean cited by workspace only",
                    "columns": ["workspace", "state", "commission", "records", "citations"], "rows": ws_rows,
                    "note": "the citation names a workspace or branch and no commit. Whether the same file was later "
@@ -560,14 +554,6 @@ def build(snapshot):
     arch_rows = []
     for a in sorted(by_archive):
         arch_rows.append([a, len(by_archive[a]), sum(len(v) for v in by_archive[a].values())])
-        for rid, decls in sorted(by_archive[a].items()):
-            findings.append(common.finding(
-                STAGE, "archive-citation", "evidence", [card(rid), common.member("file", a)],
-                {"revision": by_id[rid]["revision"], "archive": a, "declarations": sorted(set(decls))},
-                f"{rid} cites {len(set(decls))} declaration(s) in {a[:30]}…, an archive this snapshot cannot read.",
-                work="owner", group=f"archive-citation:{a}", reach={"cards": 1, "decls": len(set(decls))},
-                at_risk="the cited Lean is only in the archive; whether it is staged where a reader can open it is "
-                        "not established here (#435)"))
     tables.append({"id": "archives", "title": "Lean cited in archives", "columns": ["archive", "records", "citations"],
                    "rows": arch_rows, "note": "an archive is named by its digest; none was opened (#435)"})
     for rid, decls in sorted(unpinned.items()):
@@ -621,17 +607,6 @@ def build(snapshot):
             commit = str(f.get("source") or "").removeprefix("exp:")
             who = sorted(cited_files.get((commit, f.get("path")), set()))
             refused_rows.append([f"{f.get('source')}:{f.get('path')}", f.get("state") or "", len(who)])
-            if who:
-                findings.append(common.finding(
-                    STAGE, "index-refused-file", "evidence",
-                    [common.member("file", f"{f.get('source')}:{f.get('path')}", pin=f.get("source"))],
-                    {"source": f.get("source"), "path": f.get("path"), "state": f.get("state"), "cards": who},
-                    f"The experimental index did not compile {f.get('path')} at {str(f.get('source'))[:16]}; "
-                    f"{len(who)} record(s) cite it at that commit.",
-                    evidence=[{"what": "the index's error", "source": "lab_status.json structural_index.experimental",
-                               "excerpt": " ".join(str(f.get("error") or "").split())[:200]}],
-                    work="mechanical", group="index-refused-file", reach={"cards": len(who)},
-                    at_risk="its declarations are outside the index: the sweep and name lookups do not see them"))
         shown, not_compiled = len(exp.get("failures") or []), exp.get("units_not_compiled")
         if isinstance(not_compiled, int) and not_compiled > shown:
             unknowns.append({"what": "experimental units the index refuses, beyond those the server shows",

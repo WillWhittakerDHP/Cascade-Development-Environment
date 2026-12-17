@@ -72,7 +72,7 @@ with tempfile.TemporaryDirectory(prefix="recovery-baseline-test-") as tmp:
 
     # ---- unknown until the stage that measures it has run
     for name in ("definitions", "theorem_statements", "proofs", "repeated_explanations", "unowned_declarations",
-                 "multiply_explained_declarations"):
+                 "multiply_explained_declarations", "repeated_definitions"):
         m = measure(b, name)
         check(m["value"] is None and m["status"] == "unknown" and "has not run" in m["note"], f"{name} is unknown, with the reason")
 
@@ -121,7 +121,7 @@ with tempfile.TemporaryDirectory(prefix="recovery-baseline-test-") as tmp:
 
     # ---- another stage's measure is taken when it exists, with its status
     common.write_json(out / "objects.json", {"stage": "objects", "measures": [
-        {"name": "definitions", "value": 12, "unit": "declarations", "status": "measured", "note": "synthetic"},
+        {"name": "research_definitions", "value": 12, "unit": "declarations", "status": "measured", "note": "synthetic"},
         {"name": "proofs", "value": None, "unit": "declarations", "status": "unknown", "note": "synthetic gap"}]})
     b2 = baseline.run(snap, out)
     check(measure(b2, "definitions")["value"] == 12 and measure(b2, "definitions")["status"] == "measured"
@@ -129,6 +129,16 @@ with tempfile.TemporaryDirectory(prefix="recovery-baseline-test-") as tmp:
           and "no measure named" in measure(b2, "theorem_statements")["note"] and "map/objects.json" in b2["inputs"],
           "a measure the object stage supplies is taken with its status; one it lacks stays unknown")
     (out / "objects.json").unlink()
+    common.write_json(out / "text.json", {"stage": "text", "measures": [
+        {"name": "repeated_words_removable_if_kept_once", "value": 5, "unit": "words", "status": "estimate"}]})
+    b5 = baseline.run(snap, out)
+    pop5 = comp(b5, "population", "authored words")
+    check(pop5["candidate"]["status"] == "estimate" and pop5["candidate"]["after"] == pop["validated"]["after"] - 5
+          and pop5["validated"] == pop["validated"] and pop5["realized"] == pop["realized"]
+          and measure(b5, "candidate_reduction_words") ["status"] == "estimate"
+          and measure(b5, "candidate_reduction_words")["value"] == 5 + w["syn00001"],
+          "the text stage's estimate of repeated wording enters the candidate column only", pop5["candidate"])
+    (out / "text.json").unlink()
 
     # ---- a changed record moves only what rests on it
     changed = fx.records()
