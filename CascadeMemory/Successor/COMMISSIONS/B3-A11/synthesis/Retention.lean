@@ -11,10 +11,10 @@ A10 module `Revision.lean` **unchanged, by its qualified identity** (A10's `Fut`
 `fut_act`, `fut_anti`, `summary_suffices_iff` are used, not re-proved).  It is a **candidate Book I
 development**: retention relative to a declared class of consumers, stated with Book I's `Resolves`.
 
-**1. Book I already has the construction** (`answers`, `resolves_answers_iff`, `answers_coarsest`).
+**1. Book I already has the construction** (`resolves_view_iff`, `view_coarsest`).
 N-r2 Book I §6.2 defines a *question language* `obs : ι → M → α`, its **joint observation view**
-`Cascade.Agreement.view` and agreement.  Here `answers` *is* that view (an abbreviation, not a new
-definition).  What this module adds at that level is family-relative: the view resolves every question
+`Cascade.Agreement.view` and agreement.  The canonical record of a class of questions *is* that view
+(used here under its own name, not a new definition).  What this module adds at that level is family-relative: the view resolves every question
 of the language on a family and is resolved by every summary that resolves them all — Book I's
 `restates_iff_coarsest` applied to the language.
 
@@ -24,7 +24,7 @@ defined a *function* — the future-answer map `fut q U` — and A10 a *relation
 relation with every operation allowed.  Here that is a theorem, with A09's definitions ported
 verbatim (origin recorded below) and A10's imported unchanged; the scoped version for an operation
 class `Ω` is `futMap_eq_iff`.  Both are instances of §1 with `Q` the admissible operation words
-(`futMap_eq_answers`).
+(`futMap_eq_view`).
 
 **3. Recursion is what operations add** (`agree_words_iff_fut`, `fut_respects`, `futMap_descends`,
 `refines_futMap`).  A10's future equivalence is Book I agreement for the *word-closed* language
@@ -60,6 +60,7 @@ set_option autoImplicit false
 namespace B3A11.Retention
 
 open Cascade.Observation
+open Cascade.Agreement (view)
 open CascadeResearch.Revision
 
 /-! ## 1. Retention for a declared class of questions -/
@@ -67,14 +68,13 @@ open CascadeResearch.Revision
 section Class
 variable {S Q O T : Type}
 
-/-- **The canonical record for a class of questions**: every answer in the class.  This is N-r2's
-joint observation view `Cascade.Agreement.view` (Book I §6.2), not a new construction. -/
-abbrev answers (ask : Q → S → O) : S → Q → O := Cascade.Agreement.view ask
+/-! **The canonical record for a class of questions** `ask : Q → S → O` is every answer in the class:
+N-r2's joint observation view `Cascade.Agreement.view ask` (Book I §6.2), not a new construction. -/
 
 /-- A summary suffices for every question of the class exactly when it resolves the canonical
 record. -/
-theorem resolves_answers_iff {Γ : Set S} {ask : Q → S → O} {σ : S → T} :
-    Resolves Γ σ (answers ask) ↔ ∀ q, Resolves Γ σ (ask q) := by
+theorem resolves_view_iff {Γ : Set S} {ask : Q → S → O} {σ : S → T} :
+    Resolves Γ σ (view ask) ↔ ∀ q, Resolves Γ σ (ask q) := by
   constructor
   · intro h q m hm m' hm' he
     exact congrFun (h m hm m' hm' he) q
@@ -83,27 +83,27 @@ theorem resolves_answers_iff {Γ : Set S} {ask : Q → S → O} {σ : S → T} :
     exact h q m hm m' hm' he
 
 /-- The canonical record answers every question of the class. -/
-theorem answers_resolves (Γ : Set S) (ask : Q → S → O) (q : Q) : Resolves Γ (answers ask) (ask q) :=
-  resolves_answers_iff.1 (resolves_self _) q
+theorem view_resolves (Γ : Set S) (ask : Q → S → O) (q : Q) : Resolves Γ (view ask) (ask q) :=
+  resolves_view_iff.1 (resolves_self _) q
 
 /-- **The canonical record is the coarsest sufficient summary** (Book I's `restates_iff_coarsest`,
 for a class): a summary restates it iff it is sufficient for the class and every sufficient summary
 resolves it. -/
-theorem answers_coarsest {Γ : Set S} {ask : Q → S → O} {σ : S → T} :
-    Restates Γ σ (answers ask) ↔
+theorem view_coarsest {Γ : Set S} {ask : Q → S → O} {σ : S → T} :
+    Restates Γ σ (view ask) ↔
       (∀ q, Resolves Γ σ (ask q)) ∧
         ∀ (T' : Type) (σ' : S → T'), (∀ q, Resolves Γ σ' (ask q)) → Resolves Γ σ' σ := by
   rw [restates_iff_coarsest]
   constructor
   · rintro ⟨h₁, h₂⟩
-    exact ⟨resolves_answers_iff.1 h₁, fun T' σ' h => h₂ T' σ' (resolves_answers_iff.2 h)⟩
+    exact ⟨resolves_view_iff.1 h₁, fun T' σ' h => h₂ T' σ' (resolves_view_iff.2 h)⟩
   · rintro ⟨h₁, h₂⟩
-    refine ⟨resolves_answers_iff.2 h₁, fun T' σ' h => h₂ T' σ' (resolves_answers_iff.1 h)⟩
+    refine ⟨resolves_view_iff.2 h₁, fun T' σ' h => h₂ T' σ' (resolves_view_iff.1 h)⟩
 
 /-- Sufficiency for a larger class implies sufficiency for a smaller one. -/
-theorem resolves_answers_comap {Q' : Type} {Γ : Set S} {ask : Q → S → O} (f : Q' → Q) {σ : S → T}
-    (h : Resolves Γ σ (answers ask)) : Resolves Γ σ (answers fun q' => ask (f q')) :=
-  resolves_answers_iff.2 fun q' => resolves_answers_iff.1 h (f q')
+theorem resolves_view_comap {Q' : Type} {Γ : Set S} {ask : Q → S → O} (f : Q' → Q) {σ : S → T}
+    (h : Resolves Γ σ (view ask)) : Resolves Γ σ (view fun q' => ask (f q')) :=
+  resolves_view_iff.2 fun q' => resolves_view_iff.1 h (f q')
 
 end Class
 
@@ -153,8 +153,8 @@ def futMap (act : S → Op → S) (obs : S → O) (Ω : Set Op) (s : S) : Words 
   fun w => obs (runOps act s w.1)
 
 /-- The scoped map is the canonical record of §1 for the class of admissible words. -/
-theorem futMap_eq_answers (Ω : Set Op) :
-    futMap act obs Ω = answers (fun (w : Words Ω) s => obs (runOps act s w.1)) := rfl
+theorem futMap_eq_view (Ω : Set Op) :
+    futMap act obs Ω = view (fun (w : Words Ω) s => obs (runOps act s w.1)) := rfl
 
 /-- **Its kernel is A10's future equivalence.** -/
 theorem futMap_eq_iff {Ω : Set Op} {s s' : S} :

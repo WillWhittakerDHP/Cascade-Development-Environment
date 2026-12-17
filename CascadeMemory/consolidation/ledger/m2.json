@@ -309,6 +309,112 @@
    "callers_rewritten": {},
    "why": "the members share a conclusion, not a hypothesis order: none is an instance of another by substitution except _of_directed, which is kept as the one-line consequence it already is.",
    "commit": "221b2fac3ffe69bfb5c81b8168da7000cd78dc92"
+  },
+  {
+   "family": "A-4de863db4951c9e7",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.SeparableLaws.sigC",
+    "file": "CascadeMemory/Successor/Research/A004/SeparableLaws.lean"
+   },
+   "deleted": [
+    {
+     "name": "Organization.SeparableLaws.sigMap",
+     "file": "CascadeMemory/Successor/Research/A004/SeparableLaws.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A004/SeparableLaws.lean": 14,
+    "CascadeMemory/Successor/Research/A004/Join.lean": 2
+   },
+   "why": "sigMap c was fun b => sigC c b; its theorems are renamed sigC_ofSigs, ofSigs_sigC, sigC_image_eq_pi.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "A-716da4b04c669b7f",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Agreement.view",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Agreement.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A09.Experiments.joint",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/Experiments.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A11.Retention.answers",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Retention.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/Experiments.lean": 8,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Retention.lean": 14,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/State.lean": 2,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Interfaces.lean": 6,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Synthesis.lean": 2
+   },
+   "why": "both were the adopted joint observation view under another name (Retention said so itself); Retention's theorems are renamed resolves_view_iff, view_resolves, view_coarsest, resolves_view_comap, futMap_eq_view; the prose about the canonical record and the joint record is kept.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "A-c95e816ae4ef30ae",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B007.Referent.Valve.R",
+    "file": "CascadeMemory/Successor/Research/B007/Referent.lean"
+   },
+   "deleted": [
+    {
+     "name": "B007.Referent.Valve.works",
+     "file": "CascadeMemory/Successor/Research/B007/Referent.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B007/Referent.lean": 9
+   },
+   "why": "R was works with its two arguments swapped; R (the response relation the general theory and ReferentCritic use) now carries the case definition and works a m is written R m a.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "A-b7f78e3adb378bca",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B007.Referent.Valve.R",
+    "file": "CascadeMemory/Successor/Research/B007/Referent.lean"
+   },
+   "deleted": [
+    {
+     "name": "B007.Referent.Valve.Qsame",
+     "file": "CascadeMemory/Successor/Research/B007/Referent.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B007/Referent.lean": 1
+   },
+   "why": "Qsame a was works a, used once; reply_grounds_do_not_fix_followup now names the continuation fun m => R m .left, and its docstring keeps the reading (\"does the same one work?\", referent map id).",
+   "commit": "PENDING"
   }
  ]
 }

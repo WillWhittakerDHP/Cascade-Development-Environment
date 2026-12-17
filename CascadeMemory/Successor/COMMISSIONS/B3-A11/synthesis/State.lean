@@ -39,11 +39,11 @@ def differ (s : Coord) : Bool := s.1 != s.2
 
 /-- **The retained state for this consumer is the parity, which is no sub-tuple of the coordinates.** -/
 theorem parity_not_coordinate :
-    Restates Set.univ differ (answers fun (_ : Unit) => differ) ∧
+    Restates Set.univ differ (Cascade.Agreement.view fun (_ : Unit) => differ) ∧
       ¬ Resolves Set.univ (fun s : Coord => s.1) differ ∧
       ¬ Resolves Set.univ (fun s : Coord => s.2) differ ∧
       ¬ Resolves Set.univ differ (fun s : Coord => s) := by
-  refine ⟨⟨(resolves_answers_iff).2 fun _ => resolves_self _, fun m _ m' _ h => ?_⟩, ?_, ?_, ?_⟩
+  refine ⟨⟨(resolves_view_iff).2 fun _ => resolves_self _, fun m _ m' _ h => ?_⟩, ?_, ?_, ?_⟩
   · exact congrFun h ()
   · intro h; have := h (true, true) trivial (true, false) trivial rfl; simp [differ] at this
   · intro h; have := h (true, true) trivial (false, true) trivial rfl; simp [differ] at this
