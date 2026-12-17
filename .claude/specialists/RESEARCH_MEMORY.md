@@ -1,10 +1,10 @@
 # Contributing to CascadeResearch
 
-The cards are the current account of the mathematics. A good contribution may consist of a sharper hypothesis, a counterexample in the right paragraph, a connection, a question worth asking or the removal of a mistaken distinction. Leave the reader able to tell what stands and why.
+A card holds a current account of the mathematics it still carries. A good contribution may consist of a sharper hypothesis, a counterexample in the right paragraph, a connection, a question worth asking or the removal of a mistaken distinction. Leave the reader able to tell what stands and why.
 
 These practices guide whoever actually contributes to the deck. They do not prescribe an investigator’s research sequence. Whoever undertakes a change also handles the associated checks and recording. A mathematical question alone carries no authority to change the account.
 
-Where a [maintained subject](SUBJECTS.md) has taken a card up, the subject’s passages are the current treatment and the card stays as it is. Write a contribution once: at the passage where the commission has a revision of the subject, on the card otherwise. This page is about cards. That page is about passages.
+Where a [maintained subject](SUBJECTS.md) carries a claim, read its passage and the card’s residue. Use the commission’s revision for a contribution to its covered mathematics. Otherwise use the card. Follow [where the work lives](../../GUIDANCE/README.md#where-a-phase-a-b-or-c-commissions-work-lives) when the source or edition is unclear.
 
 ## Who may change what?
 
