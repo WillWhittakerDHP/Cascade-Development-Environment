@@ -156,12 +156,14 @@ theorem breach_without_loss {Γ W : Set (∀ i, X i)} {x : ∀ i, X i}
 /-! ### Location (zm8cn8yf), for duties given as sets of histories -/
 
 /-- Located to `K`: every case of the evidence `J` breaches some duty of a component in `K`.
-This generalizes `CascadeResearch.CriticWarranted.LocatedTo` (whose duties are coordinatewise,
-`D i = {v | v i ∈ P i}`); see `locatedTo_coord`. -/
+This generalizes the coordinatewise `CoordLocatedTo` below (B008's critic notion, whose duties
+are `D i = {v | v i ∈ P i}`); see `locatedTo_coord`. -/
 def LocatedTo (E : Set (∀ i, X i)) (D : J → Set (∀ i, X i)) (K : Set J) : Prop :=
   ∀ v ∈ E, ∃ j ∈ K, v ∉ D j
 
-/-- `CascadeResearch.CriticWarranted.LocatedTo` (exp:59337f38…), restated verbatim. -/
+/-- Coordinatewise location (first stated by B008's critic, exp:59337f38…; its one definition now
+lives here, and `Research/CriticWarranted.lean` imports it): every case of `E` breaks the
+requirement `P i` of some component `i ∈ K`. -/
 def CoordLocatedTo (E : Set (∀ i, X i)) (P : ∀ i, Set (X i)) (K : Set ι) : Prop :=
   ∀ v ∈ E, ∃ i ∈ K, v i ∉ P i
 
