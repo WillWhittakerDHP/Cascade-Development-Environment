@@ -41,15 +41,16 @@ def Agree {κ : Type} (blk : ι → κ) (k : κ) (x y : ∀ i, X i) : Prop := �
 def Local {κ : Type} (blk : ι → κ) (k : κ) (P : (∀ i, X i) → Prop) : Prop :=
   ∀ x y, Agree blk k x y → (P x ↔ P y)
 
-def Conj {κ : Type} (blk : ι → κ) (C : Set (∀ i, X i)) : Prop :=
-  ∃ P : κ → (∀ i, X i) → Prop, (∀ k, Local blk k (P k)) ∧ ∀ x, x ∈ C ↔ ∀ k, P k x
-
 theorem glue_agree {κ : Type} (blk : ι → κ) (y : κ → ∀ i, X i) (k : κ) :
     Agree blk k (glue blk y) (y k) := fun i hi => by simp [glue, hi]
 
-theorem conj_iff_splits {κ : Type} (blk : ι → κ) (C : Set (∀ i, X i)) :
-    Conj blk C ↔ Splits blk C := by
+/-- `C` splits along `blk` (is closed under gluing) iff it is a conjunction of conditions each reading
+only one group. -/
+theorem splits_iff_conj {κ : Type} (blk : ι → κ) (C : Set (∀ i, X i)) :
+    Splits blk C ↔
+      ∃ P : κ → (∀ i, X i) → Prop, (∀ k, Local blk k (P k)) ∧ ∀ x, x ∈ C ↔ ∀ k, P k x := by
   constructor
+  swap
   · rintro ⟨P, hloc, hC⟩ y hy
     refine (hC _).2 fun k => ?_
     exact ((hloc k) _ _ (glue_agree blk y k)).2 (((hC (y k)).1 (hy k)) k)
@@ -116,7 +117,7 @@ theorem relSplits_iff_of_splits {κ : Type} (blk : ι → κ) {Γ : Set (∀ i, 
     refine ⟨(h _ hg).2 fun k => ?_, hg⟩
     exact ((hl k) _ _ (glue_agree blk y k)).2 ((h (y k) (hy k).2).1 (hy k).1 k)
   · intro hs
-    obtain ⟨P, hl, h⟩ := (conj_iff_splits blk _).2 hs
+    obtain ⟨P, hl, h⟩ := (splits_iff_conj blk _).1 hs
     exact ⟨P, hl, fun x hx => ⟨fun hc => (h x).1 ⟨hc, hx⟩, fun hp => ((h x).2 hp).1⟩⟩
 
 end Copied

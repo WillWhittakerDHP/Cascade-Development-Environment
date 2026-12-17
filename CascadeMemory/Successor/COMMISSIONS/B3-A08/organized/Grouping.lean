@@ -13,7 +13,7 @@ import Cascade.Support
 import Research.B005.Compression
 import Research.B042.Calibration
 
-open RR18.SplittingClosure (Conj RelSplits Splits SplitsS conj_iff_splits glue relSplits_iff_of_splits splitsS_inf splitsS_top splits_meet splits_of_ker splits_trivial)
+open RR18.SplittingClosure (RelSplits Splits SplitsS splits_iff_conj glue relSplits_iff_of_splits splitsS_inf splitsS_top splits_meet splits_of_ker splits_trivial)
 
 
 /-!
@@ -30,7 +30,7 @@ of group-local conditions, and is there a canonical answer?*
 
 ## Results
 
-* `conj_iff_splits`: `C` is a conjunction of conditions each reading only one group (`Conj`) iff `C` is
+* `splits_iff_conj`: `C` is a conjunction of conditions each reading only one group iff `C` is
   closed under **gluing** — taking each group's coordinates from a possibly different member of `C`
   (`Splits`).  On the free product of coordinates this is the product decomposition of `C` along the
   grouping; for two groups it is N-r2's `Assembly.Rect` (`splits_two_iff_rect`).
@@ -230,7 +230,7 @@ variable {ι : Type} {X : ι → Type}
 /-- On the free family, relative splitting is splitting. -/
 theorem relSplits_univ_iff {κ : Type} (blk : ι → κ) (C : Set (∀ i, X i)) :
     RelSplits blk Set.univ C ↔ Splits blk C := by
-  rw [← conj_iff_splits]
+  rw [splits_iff_conj]
   exact ⟨fun ⟨P, hl, h⟩ => ⟨P, hl, fun x => h x trivial⟩, fun ⟨P, hl, h⟩ => ⟨P, hl, fun x _ => h x⟩⟩
 
 
