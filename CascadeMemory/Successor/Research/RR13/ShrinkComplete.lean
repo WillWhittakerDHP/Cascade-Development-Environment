@@ -153,18 +153,19 @@ namespace Example
 def bs : List (Fin 3) := [0, 1, 2]
 def prem : Fin 2 → Fin 3 → Bool := fun _ m => decide (m ≠ 2)
 def q : Fin 3 → Fin 3 := id
+def X : Fin 3 → Bool := fun a => decide (a = 2)
 
-theorem excl : excludesB bs prem q Cascade.Support.Alternatives.q [0, 1] = true := by decide
-theorem order01 : shrink (excludesB bs prem q Cascade.Support.Alternatives.q) [] [0, 1] = [1] := by decide
-theorem order10 : shrink (excludesB bs prem q Cascade.Support.Alternatives.q) [] [1, 0] = [0] := by decide
+theorem excl : excludesB bs prem q X [0, 1] = true := by decide
+theorem order01 : shrink (excludesB bs prem q X) [] [0, 1] = [1] := by decide
+theorem order10 : shrink (excludesB bs prem q X) [] [1, 0] = [0] := by decide
 /-- Adverse case: the empty catalogue does not exclude, so the filter has nothing to reach. -/
-theorem empty_not_excl : excludesB bs prem q Cascade.Support.Alternatives.q [] = false := by decide
+theorem empty_not_excl : excludesB bs prem q X [] = false := by decide
 /-- With a duplicate, the filter still reaches the support `{0}` (one copy survives). -/
-theorem dup : shrink (excludesB bs prem q Cascade.Support.Alternatives.q) [] [1, 0, 0] = [0] := by decide
+theorem dup : shrink (excludesB bs prem q X) [] [1, 0, 0] = [0] := by decide
 /-- Neither premise is essential, by the theorem: premise `0` is missing from the output of order `[0, 1]`. -/
 theorem none_essential :
-    ¬ Essential {m | m ∈ bs} (fun p m => prem p m = true) q {a | Cascade.Support.Alternatives.q a = true} {p | p ∈ ([0, 1] : List (Fin 2))} 0 := by
-  rw [essential_iff_mem_all_shrink bs prem q Cascade.Support.Alternatives.q excl]
+    ¬ Essential {m | m ∈ bs} (fun p m => prem p m = true) q {a | X a = true} {p | p ∈ ([0, 1] : List (Fin 2))} 0 := by
+  rw [essential_iff_mem_all_shrink bs prem q X excl]
   rintro ⟨-, h⟩
   have := h [0, 1] (List.Perm.refl _)
   rw [order01] at this

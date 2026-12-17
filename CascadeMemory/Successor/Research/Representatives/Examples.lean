@@ -1,5 +1,4 @@
 import Research.Representatives.Core
-import Research.PatternLadderCongruence
 
 /-!
 # Representatives: two separating examples
@@ -79,15 +78,17 @@ def Γ₁ : Set (Finset (Fin 2)) := {∅, Finset.univ}
 /-- `Γ₂ = {{0}, {0,1}}`. -/
 def Γ₂ : Set (Finset (Fin 2)) := {{0}, Finset.univ}
 
+/-- The evidence "`1` is absent" (not upward closed). -/
+def bAbsent : Finset (Fin 2) → Prop := fun x => (1 : Fin 2) ∉ x
 /-- The question "`0` is present" (upward closed). -/
 def aPresent : Finset (Fin 2) → Prop := fun x => (0 : Fin 2) ∈ x
 
 theorem aPresent_mem : aPresent ∈ upClosed := fun _ _ hxy h => hxy h
 
-theorem bAbsent_not_mem : Research.PatternLadder.Congruence.Ex.lacksQ ∉ upClosed := by
+theorem bAbsent_not_mem : bAbsent ∉ upClosed := by
   intro h
-  have := h ∅ Finset.univ (Finset.empty_subset _) (by simp [Research.PatternLadder.Congruence.Ex.lacksQ])
-  simp [Research.PatternLadder.Congruence.Ex.lacksQ] at this
+  have := h ∅ Finset.univ (Finset.empty_subset _) (by simp [bAbsent])
+  simp [bAbsent] at this
 
 theorem univ_decides_of_mem {Γ : Set (Finset (Fin 2))} (hu : Finset.univ ∈ Γ) :
     Decides subSat Γ upClosed (subSat Finset.univ) :=
@@ -105,14 +106,14 @@ theorem same_profile : ∀ q ∈ upClosed, Poss subSat Γ₁ q ↔ Poss subSat �
 
 /-- After the evidence "`1` absent", the survivors differ on "`0` present". -/
 theorem survivors_differ :
-    ¬ Poss subSat (Γ₁ ∩ {x | subSat x Research.PatternLadder.Congruence.Ex.lacksQ}) aPresent ∧
-      Poss subSat (Γ₂ ∩ {x | subSat x Research.PatternLadder.Congruence.Ex.lacksQ}) aPresent := by
-  refine ⟨?_, ⟨{0}, ⟨Or.inl rfl, by simp [subSat, Research.PatternLadder.Congruence.Ex.lacksQ]⟩, by simp [subSat, aPresent]⟩⟩
+    ¬ Poss subSat (Γ₁ ∩ {x | subSat x bAbsent}) aPresent ∧
+      Poss subSat (Γ₂ ∩ {x | subSat x bAbsent}) aPresent := by
+  refine ⟨?_, ⟨{0}, ⟨Or.inl rfl, by simp [subSat, bAbsent]⟩, by simp [subSat, aPresent]⟩⟩
   rintro ⟨x, ⟨hx, hb⟩, ha⟩
   rcases hx with rfl | hx
   · simp [subSat, aPresent] at ha
   · rw [Set.mem_singleton_iff] at hx; subst hx
-    simp [subSat, Research.PatternLadder.Congruence.Ex.lacksQ] at hb
+    simp [subSat, bAbsent] at hb
 
 /-- **Separation.**  Same member decider and same decided verdicts on the class, different
 continuation after evidence outside the class. -/
@@ -120,9 +121,9 @@ theorem continuation_not_determined :
     Decides subSat Γ₁ upClosed (subSat Finset.univ) ∧
       Decides subSat Γ₂ upClosed (subSat Finset.univ) ∧
       (∀ q ∈ upClosed, Poss subSat Γ₁ q ↔ Poss subSat Γ₂ q) ∧
-      Research.PatternLadder.Congruence.Ex.lacksQ ∉ upClosed ∧ aPresent ∈ upClosed ∧
-      ¬ Poss subSat (Γ₁ ∩ {x | subSat x Research.PatternLadder.Congruence.Ex.lacksQ}) aPresent ∧
-      Poss subSat (Γ₂ ∩ {x | subSat x Research.PatternLadder.Congruence.Ex.lacksQ}) aPresent :=
+      bAbsent ∉ upClosed ∧ aPresent ∈ upClosed ∧
+      ¬ Poss subSat (Γ₁ ∩ {x | subSat x bAbsent}) aPresent ∧
+      Poss subSat (Γ₂ ∩ {x | subSat x bAbsent}) aPresent :=
   ⟨univ_decides₁, univ_decides₂, same_profile, bAbsent_not_mem, aPresent_mem,
     survivors_differ.1, survivors_differ.2⟩
 

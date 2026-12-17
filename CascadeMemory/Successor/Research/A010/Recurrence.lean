@@ -1,5 +1,4 @@
 import Mathlib.Tactic
-import Research.B003.Refinement
 
 /-!
 # A010 · Recurrence: which notion of state a return is a return of
@@ -77,6 +76,7 @@ def toggle : Bool → Bool := not
 def tObs : Bool → Bool := id
 
 def ctrl : Fin 4 → Fin 4 := fun s => s + 1
+def cObs : Fin 4 → Bool := fun s => decide (s.val % 2 = 1)
 
 def counter : ℕ → ℕ := Nat.succ
 def nObs : ℕ → Bool := fun n => decide (n % 2 = 1)
@@ -108,11 +108,11 @@ theorem counter_iter (n : ℕ) : counter^[n] 0 = n := by
 
 /-- **The three lamps give the same history, at every occasion.** -/
 theorem same_history (n : ℕ) :
-    tObs (toggle^[n] false) = B003.Refinement.FourPoint.q (ctrl^[n] 0) ∧ B003.Refinement.FourPoint.q (ctrl^[n] 0) = nObs (counter^[n] 0) := by
+    tObs (toggle^[n] false) = cObs (ctrl^[n] 0) ∧ cObs (ctrl^[n] 0) = nObs (counter^[n] 0) := by
   refine ⟨?_, ?_⟩
-  · simp only [tObs, id, toggle_iter, B003.Refinement.FourPoint.q, ctrl_iter]
+  · simp only [tObs, id, toggle_iter, cObs, ctrl_iter]
     congr 1; apply propext; omega
-  · simp only [B003.Refinement.FourPoint.q, ctrl_iter, nObs, counter_iter]
+  · simp only [cObs, ctrl_iter, nObs, counter_iter]
     congr 1; apply propext; omega
 
 /-- Full returns: the toggle after two steps. -/
@@ -133,14 +133,14 @@ theorem counter_no_return {i j : ℕ} (hij : i < j) : counter^[i] 0 ≠ counter^
 /-- **All three return after two steps in future-equivalence relative to the lamp.** -/
 theorem futEq_returns_two (n : ℕ) :
     FutEq toggle tObs (toggle^[n] false) (toggle^[n + 2] false) ∧
-    FutEq ctrl B003.Refinement.FourPoint.q (ctrl^[n] 0) (ctrl^[n + 2] 0) ∧
+    FutEq ctrl cObs (ctrl^[n] 0) (ctrl^[n + 2] 0) ∧
     FutEq counter nObs (counter^[n] 0) (counter^[n + 2] 0) := by
   refine ⟨fun k => ?_, fun k => ?_, fun k => ?_⟩
   · show tObs (toggle^[k] (toggle^[n] false)) = tObs (toggle^[k] (toggle^[n + 2] false))
     rw [← Function.iterate_add_apply, ← Function.iterate_add_apply, toggle_iter, toggle_iter]
     have : (k + (n + 2)) % 2 = (k + n) % 2 := by omega
     rw [this]
-  · simp only [← Function.iterate_add_apply, B003.Refinement.FourPoint.q, ctrl_iter]
+  · simp only [← Function.iterate_add_apply, cObs, ctrl_iter]
     have : (k + (n + 2)) % 4 % 2 = (k + n) % 4 % 2 := by omega
     rw [this]
   · show nObs (counter^[k] (counter^[n] 0)) = nObs (counter^[k] (counter^[n + 2] 0))

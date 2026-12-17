@@ -1,5 +1,4 @@
 import Mathlib
-import Research.B007.Missing
 
 /-!
 # B035: binary gates as relations among the response profiles of one side of a cut
@@ -96,32 +95,34 @@ theorem one_bit_iff (Q : U → V → Bool) :
       rw [hd, h0]
       simp
 
+/-- The selector: one bit across the cut `{u} | {a,b}`, but no AND, OR or XOR split there. -/
+def sel (u : Bool) (p : Bool × Bool) : Bool := if u then p.1 else p.2
 
 theorem sel_one_bit : ∃ f : Bool → Bool, ∃ φ : Bool → Bool × Bool → Bool,
-    ∀ u p, B007.Missing.B1.coordObs u p = φ (f u) p := ⟨id, B007.Missing.B1.coordObs, fun _ _ => rfl⟩
+    ∀ u p, sel u p = φ (f u) p := ⟨id, sel, fun _ _ => rfl⟩
 
 theorem sel_not_and : ¬ ∃ f : Bool → Bool, ∃ g : Bool × Bool → Bool,
-    ∀ u p, B007.Missing.B1.coordObs u p = (f u && g p) := by
+    ∀ u p, sel u p = (f u && g p) := by
   rintro ⟨f, g, h⟩
   have a := h true (true, false); have b := h false (true, false)
   have c := h false (false, true); have d := h true (false, true)
-  simp [B007.Missing.B1.coordObs] at a b c d
+  simp [sel] at a b c d
   rw [a.1] at d; simp_all
 
 theorem sel_not_or : ¬ ∃ f : Bool → Bool, ∃ g : Bool × Bool → Bool,
-    ∀ u p, B007.Missing.B1.coordObs u p = (f u || g p) := by
+    ∀ u p, sel u p = (f u || g p) := by
   rintro ⟨f, g, h⟩
   have a := h true (false, true); have b := h false (false, true)
   have c := h false (true, false); have d := h true (true, false)
-  simp [B007.Missing.B1.coordObs] at a b c d
+  simp [sel] at a b c d
   simp_all
 
 theorem sel_not_xor : ¬ ∃ f : Bool → Bool, ∃ g : Bool × Bool → Bool,
-    ∀ u p, B007.Missing.B1.coordObs u p = xor (f u) (g p) := by
+    ∀ u p, sel u p = xor (f u) (g p) := by
   rintro ⟨f, g, h⟩
   have a := h true (true, true); have b := h false (true, true)
   have c := h true (true, false); have d := h false (true, false)
-  simp [B007.Missing.B1.coordObs] at a b c d
+  simp [sel] at a b c d
   cases hf1 : f true <;> cases hf0 : f false <;>
     cases g1 : g (true, true) <;> cases g2 : g (true, false) <;> simp_all
 

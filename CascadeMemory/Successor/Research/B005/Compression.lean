@@ -1,5 +1,4 @@
 import Research.B005.RestrictionFutures
-import Research.B003.Refinement
 
 /-!
 # B005 — compression of restriction futures
@@ -463,6 +462,8 @@ section K3Examples
 
 /-- Librarian's example: `a,b,c,d = 0,1,2,3`; `o = 0` on `a,b`, `o = 1` on `c,d`. -/
 def oL : Unit → Fin 4 → Bool := fun _ w => decide (2 ≤ w.val)
+/-- `q a = q c = 0`, `q b = q d = 1`. -/
+def qL : Fin 4 → Bool := fun w => decide (w.val % 2 = 1)
 def ΓL : Set (Fin 4) := {w | w.val < 2}
 def ΓL' : Set (Fin 4) := {w | 2 ≤ w.val}
 
@@ -481,31 +482,31 @@ theorem UVDC_eq_univ {W ι O B : Type} (q : W → B) (os : ι → W → O) (Γ :
 unvalued catalogue (`{univ}`), but the evidence `[o = 0]` separates them; hence their valued
 catalogues differ. -/
 theorem librarian_counterexample :
-    UVDC B003.Refinement.FourPoint.q oL ΓL = UVDC B003.Refinement.FourPoint.q oL ΓL' ∧
-      ¬ RFutRep (famCells oL) (partIssue B003.Refinement.FourPoint.q) ΓL ΓL' ∧
-      ΓL ∩ oL () ⁻¹' {false} ∉ partIssue B003.Refinement.FourPoint.q ∧ ΓL' ∩ oL () ⁻¹' {false} ∈ partIssue B003.Refinement.FourPoint.q ∧
-      VDC B003.Refinement.FourPoint.q oL ΓL ≠ VDC B003.Refinement.FourPoint.q oL ΓL' := by
-  have h1 : ΓL ∩ oL () ⁻¹' {false} ∉ partIssue B003.Refinement.FourPoint.q := by
+    UVDC qL oL ΓL = UVDC qL oL ΓL' ∧
+      ¬ RFutRep (famCells oL) (partIssue qL) ΓL ΓL' ∧
+      ΓL ∩ oL () ⁻¹' {false} ∉ partIssue qL ∧ ΓL' ∩ oL () ⁻¹' {false} ∈ partIssue qL ∧
+      VDC qL oL ΓL ≠ VDC qL oL ΓL' := by
+  have h1 : ΓL ∩ oL () ⁻¹' {false} ∉ partIssue qL := by
     rw [notMem_partIssue_iff_pair]
-    refine ⟨0, ⟨?_, ?_⟩, 1, ⟨?_, ?_⟩, ?_⟩ <;> simp [ΓL, oL, B003.Refinement.FourPoint.q]
-  have h2 : ΓL' ∩ oL () ⁻¹' {false} ∈ partIssue B003.Refinement.FourPoint.q := by
+    refine ⟨0, ⟨?_, ?_⟩, 1, ⟨?_, ?_⟩, ?_⟩ <;> simp [ΓL, oL, qL]
+  have h2 : ΓL' ∩ oL () ⁻¹' {false} ∈ partIssue qL := by
     refine ⟨false, fun w hw => ?_⟩
     obtain ⟨hw1, hw2⟩ := hw
     simp only [ΓL', oL, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff,
       decide_eq_false_iff_not] at hw1 hw2
     omega
-  have hnr : ¬ RFutRep (famCells oL) (partIssue B003.Refinement.FourPoint.q) ΓL ΓL' := by
+  have hnr : ¬ RFutRep (famCells oL) (partIssue qL) ΓL ΓL' := by
     intro h
     have := h [oL () ⁻¹' {false}] (by simpa using ⟨(), false, rfl⟩)
     simp only [restrictWord, List.foldl_cons, List.foldl_nil] at this
     exact h1 (this.2 h2)
-  refine ⟨?_, hnr, h1, h2, fun h => hnr (rfutRep_famCells_of_VDC_eq B003.Refinement.FourPoint.q oL h)⟩
+  refine ⟨?_, hnr, h1, h2, fun h => hnr (rfutRep_famCells_of_VDC_eq qL oL h)⟩
   rw [UVDC_eq_univ, UVDC_eq_univ]
   · intro x hx y hy i; simp only [ΓL', oL, Set.mem_ofPred_eq] at hx hy ⊢; simp [hx, hy]
-  · exact ⟨2, by simp [ΓL'], 3, by simp [ΓL'], by simp [B003.Refinement.FourPoint.q]⟩
+  · exact ⟨2, by simp [ΓL'], 3, by simp [ΓL'], by simp [qL]⟩
   · intro x hx y hy i; simp only [ΓL, oL, Set.mem_ofPred_eq] at hx hy ⊢
     simp only [decide_eq_decide]; omega
-  · exact ⟨0, by simp [ΓL], 1, by simp [ΓL], by simp [B003.Refinement.FourPoint.q]⟩
+  · exact ⟨0, by simp [ΓL], 1, by simp [ΓL], by simp [qL]⟩
 
 /-- Second example: `0,1,2` with `q = [w = 1]`, `o = [w = 2]`. -/
 def qV : Fin 3 → Bool := fun w => decide (w = 1)
