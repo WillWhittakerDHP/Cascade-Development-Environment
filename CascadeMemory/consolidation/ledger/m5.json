@@ -195,7 +195,7 @@
     "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
    },
    "why": "AnswerPreservation was a verbatim copy elaborated on its own E; it now imports Recon and is stated over Recon.E",
-   "commit": "PENDING",
+   "commit": "50639fec9a6cd6aad743839591856a6d773e3733",
    "class": "equivalence_proof",
    "scope": "unconditional"
   },
@@ -221,7 +221,7 @@
     "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean": 1
    },
    "why": "same merge as E-ed7041a38feacb4a",
-   "commit": "PENDING",
+   "commit": "50639fec9a6cd6aad743839591856a6d773e3733",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -265,7 +265,7 @@
     "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
    },
    "why": "one reconstruction: the greatest admitted family whose local families lie inside the given ones. Views.canon and AnswerPreservation.R were the same set under other names",
-   "commit": "PENDING",
+   "commit": "50639fec9a6cd6aad743839591856a6d773e3733",
    "class": "equivalence_proof",
    "scope": "unconditional"
   },
@@ -309,7 +309,7 @@
     "CascadeMemory/Successor/Research/Critic/ReconBridges.lean": 1
    },
    "why": "one reconstruction: the greatest admitted family whose local families lie inside the given ones. Views.canon and AnswerPreservation.R were the same set under other names",
-   "commit": "PENDING",
+   "commit": "50639fec9a6cd6aad743839591856a6d773e3733",
    "class": "definitional_copy",
    "scope": "unconditional"
   },
@@ -333,9 +333,101 @@
     "CascadeMemory/Successor/Research/B026/AnswerPreservation.lean": 1
    },
    "why": "same statement once E and R are one (explicit S r versus implicit)",
-   "commit": "PENDING",
+   "commit": "50639fec9a6cd6aad743839591856a6d773e3733",
    "class": "duplicate_statement_loose",
    "scope": "unconditional"
+  },
+  {
+   "family": "E-6f351f1f62f7897a",
+   "decision": "merged",
+   "survivor": {
+    "name": "B027.HistoryRecords.StepDet",
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean"
+   },
+   "deleted": [
+    {
+     "name": "B027.HistoryRecords.StepCover",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B027.HistoryRecords.det_iff_stepCover",
+     "why": "restated with the covering condition explicit"
+    },
+    {
+     "name": "B027.HistoryRecords.exists_typeT_of_stepDet",
+     "why": "was exists_typeT_of_stepCover; hypothesis is now StepDet"
+    },
+    {
+     "name": "B027.HistoryRecords.stepMonotone_of_stepDet",
+     "why": "was stepMonotone_of_stepCover; hypothesis is now StepDet"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean": 6,
+    "CascadeMemory/Successor/Research/B032/FutureTests.lean": 1
+   },
+   "why": "StepDet says what is wanted (D′ is a function of D over all families); StepCover was its exact covering criterion, now the right-hand side of det_iff_stepCover. Survivor chosen as the primitive notion although StepCover had more users",
+   "commit": "PENDING",
+   "class": "equivalence_proof",
+   "scope": "unconditional"
+  },
+  {
+   "family": "E-872443e2e9d59426",
+   "decision": "merged",
+   "survivor": {
+    "name": "B027.HistoryRecords.StepDet",
+    "file": "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean"
+   },
+   "deleted": [
+    {
+     "name": "HistoricalTests.FiniteCertificate",
+     "file": "CascadeMemory/Successor/Research/B032/FutureTests.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B027.HistoryRecords.StepCover",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "HistoricalTests.stepCover_iff_covered (composition of the two bridges)",
+    "HistoricalTests.certificate_iff_covered (folded into stepDet_iff_covered)"
+   ],
+   "retained": [
+    {
+     "name": "HistoricalTests.stepDet_iff_finiteCertificate",
+     "why": "was stepCover_iff_finiteCertificate: StepDet ↔ every next reading has a finite certificate"
+    },
+    {
+     "name": "HistoricalTests.stepDet_iff_covered",
+     "why": "StepDet ↔ every next-reading set is covered by cells; carries the proof of certificate_iff_covered"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B032/FutureTests.lean": 4
+   },
+   "why": "third name for the same condition; with StepCover merged into StepDet the finite-certificate form is a characterization of StepDet",
+   "commit": "PENDING",
+   "class": "equivalence_proof",
+   "scope": "unconditional"
+  },
+  {
+   "family": "E-cb200340930b44f9",
+   "decision": "justified-difference",
+   "why": "StepDet and StepMonotone agree only when every Ψ-type is finite (det_iff_monotone_of_finite). StepDet ⇒ StepMonotone always (stepMonotone_of_stepDet); the converse fails for infinite types: ExChain.monotone_not_enough proves StepMonotone ∧ ¬ StepDet in the tree. Two notions, both kept.",
+   "scope": "conditional: every Ψ-type finite",
+   "retained": [
+    {
+     "name": "B027.HistoryRecords.StepMonotone",
+     "why": "genuinely weaker; separated by ExChain.monotone_not_enough"
+    }
+   ],
+   "class": "equivalence_proof"
   }
  ]
 }
