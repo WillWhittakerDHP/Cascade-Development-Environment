@@ -1,6 +1,7 @@
 import Cascade.Supply
 import Cascade.Observation
 import Inquiry.Resolution
+import Research.AdaptiveChoice
 import Mathlib.Tactic
 
 /-!
@@ -664,15 +665,11 @@ def dQ (m : Bool × Bool × Bool) : Bool := if m.1 then m.2.1 else m.2.2
 /-- Non-destructive tests: no test changes the unit. -/
 def ndStep : Fin 3 → Bool × Bool × Bool → Bool × Bool × Bool := fun _ m => m
 
-/-- Adaptive strategies (A09). -/
-inductive Strategy (E O : Type) where
-  | stop : Strategy E O
-  | run : E → (O → Strategy E O) → Strategy E O
-
-/-- The transcript of a strategy on a unit that each test may change. -/
-def transcript {M E O : Type} (step : E → M → M) (obs : E → M → O) : Strategy E O → M → List O
-  | .stop, _ => []
-  | .run e k, m => obs e m :: transcript step obs (k (obs e m)) (step e m)
+/-- Adaptive strategies (A09) are `AdaptiveChoice.Tree`, and the transcript of a strategy on a unit
+that each test may change is `AdaptiveChoice.Model.run` at the model with those readings and
+effects. -/
+abbrev tests (step : Fin 3 → Bool × Bool × Bool → Bool × Bool × Bool) :
+    AdaptiveChoice.Model (Bool × Bool × Bool) (Fin 3) Bool := ⟨dObs, step⟩
 
 /-- Before anything is run, the alternative test settles the target on the cell `a = false`. -/
 theorem alt_before_resolves : Resolves {m | m.1 = false} (dObs 2) dQ := by
@@ -693,17 +690,17 @@ theorem alt_after_not_original : ¬ Resolves Set.univ (fun m => dObs 2 (dStep 1 
 /-- **No repair by re-running**: once test 1 has been performed (prompted by the reply `a = true`),
 if the reply is corrected to `a = false`, no strategy whatever, run afterwards, settles the target on
 the corrected cell — together with test 1's own reading. -/
-theorem no_repair_after_selected (σ : Strategy (Fin 3) Bool) :
+theorem no_repair_after_selected (σ : AdaptiveChoice.Tree (Fin 3) Bool) :
     ¬ Resolves {m | m.1 = false}
-      (fun m => (dObs 1 m, transcript dStep dObs σ (dStep 1 m))) dQ := by
+      (fun m => (dObs 1 m, (tests dStep).run σ (dStep 1 m))) dQ := by
   intro h
   have := h (false, false, true) rfl (false, false, false) rfl rfl
   simp [dQ] at this
 
 /-- Destructive tests do not commute. -/
 theorem destructive_order_matters :
-    transcript dStep dObs (.run 1 fun _ => .run 2 fun _ => .stop) (false, true, true) ≠
-      (transcript dStep dObs (.run 2 fun _ => .run 1 fun _ => .stop) (false, true, true)).reverse := by
+    (tests dStep).run (.ask 1 fun _ => .ask 2 fun _ => .stop) (false, true, true) ≠
+      ((tests dStep).run (.ask 2 fun _ => .ask 1 fun _ => .stop) (false, true, true)).reverse := by
   decide
 
 /-- **When the performed test does not disturb the alternative's reading, re-running repairs**:
@@ -717,18 +714,18 @@ theorem rerun_repairs_of_commute {M E O A : Type} (Γ : Set M) (step : E → M �
 
 /-- Non-destructive tests commute: the order of two readings only permutes the transcript. -/
 theorem nd_order_irrelevant (e e' : Fin 3) (m : Bool × Bool × Bool) :
-    transcript ndStep dObs (.run e fun _ => .run e' fun _ => .stop) m =
-      (transcript ndStep dObs (.run e' fun _ => .run e fun _ => .stop) m).reverse := rfl
+    (tests ndStep).run (.ask e fun _ => .ask e' fun _ => .stop) m =
+      ((tests ndStep).run (.ask e' fun _ => .ask e fun _ => .stop) m).reverse := rfl
 
 /-- **Non-destructive repair**: after test 1, re-running test 2 settles the target on the corrected
 cell. -/
 theorem nd_repair :
     Resolves {m | m.1 = false}
-      (fun m => (dObs 1 m, transcript ndStep dObs (.run 2 fun _ => .stop) (ndStep 1 m))) dQ := by
+      (fun m => (dObs 1 m, (tests ndStep).run (.ask 2 fun _ => .stop) (ndStep 1 m))) dQ := by
   rintro ⟨a, b, c⟩ ha ⟨a', b', c'⟩ ha' h
   simp only [Set.mem_ofPred_eq] at ha ha'
   subst ha ha'
-  simp only [transcript, ndStep, dObs, Prod.mk.injEq, List.cons.injEq, and_true] at h
+  simp only [AdaptiveChoice.Model.run, ndStep, dObs, Prod.mk.injEq, List.cons.injEq, and_true] at h
   simp [dQ, h.2]
 
 end B2
