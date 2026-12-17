@@ -458,7 +458,7 @@
     "CascadeMemory/Successor/Research/CriticB033/CreativeSupplyField.lean": 2
    },
    "why": "the critic computed the encoding-(a) field of the creative supply and proved it is lastSupplierField; the computed set is now the left-hand side of that theorem, not a second named field",
-   "commit": "PENDING",
+   "commit": "8f7cf0dafd487f4d80e9b5b364453b20a6a3f4ae",
    "class": "equivalence_proof",
    "scope": "unconditional"
   },
@@ -487,7 +487,7 @@
     "CascadeMemory/Successor/Research/CT03Judge/TopTransfer.lean": 1
    },
    "why": "TopHomOnEdges had no use but the bridge; its body is the right-hand side of edgeOK_iff",
-   "commit": "PENDING",
+   "commit": "8f7cf0dafd487f4d80e9b5b364453b20a6a3f4ae",
    "class": "equivalence_proof",
    "scope": "unconditional"
   },
@@ -520,7 +520,7 @@
     "CascadeMemory/Successor/Research/B059/OffDiagonalCover.lean": 2
    },
    "why": "HasCover was only a name for Nonempty (Cover n k). One proposition survives (AntichainOf, the form the kernel decides); the Cover structure stays as the data of the problem, and hasCover_iff_antichain says its existence is AntichainOf",
-   "commit": "PENDING",
+   "commit": "8f7cf0dafd487f4d80e9b5b364453b20a6a3f4ae",
    "class": "equivalence_proof",
    "scope": "unconditional"
   },
@@ -556,9 +556,62 @@
     "CascadeMemory/Successor/Research/Critic/DutyAssignmentLimits.lean": 8
    },
    "why": "one notion — some p-rule decides G throughout L — defined once as LawTransport.Descends L p G (argument order background, map, law). Duty.Separates was its fibre form",
-   "commit": "PENDING",
+   "commit": "8f7cf0dafd487f4d80e9b5b364453b20a6a3f4ae",
    "note": "theorems named separates_* in files m5 does not own (DutyAssignmentLimits.separates_all_iff_injective, separates_not_injective, DivisionBridge.separates_proj_iff_hull) keep their names; only their statements were moved to Descends",
    "class": "equivalence_proof",
+   "scope": "unconditional"
+  },
+  {
+   "family": "A-4c852ac7431bba73",
+   "decision": "merged",
+   "survivor": {
+    "name": "B031.ResponseWarrants.loopEquiv",
+    "file": "CascadeMemory/Successor/Research/Organized/ResponseWarrants.lean"
+   },
+   "deleted": [
+    {
+     "name": "B031.FeedbackWarrants.loopFamilyEquiv",
+     "file": "CascadeMemory/Successor/Research/Organized/FeedbackWarrants.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B031.FeedbackWarrants.loopEquiv_intertwines",
+     "why": "was loopFamilyEquiv_intertwines"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Organized/FeedbackWarrants.lean": 9
+   },
+   "why": "loopFamilyEquiv was loopEquiv with its type re-read as an equivalence of admitted families (the same sets by unfolding); callers use loopEquiv directly. Survivor is the original, earlier in the import order, not the alias the finder proposed by user count",
+   "commit": "PENDING",
+   "class": "alias_definition",
+   "scope": "unconditional"
+  },
+  {
+   "family": "A-9c2d0082f2c31397",
+   "decision": "merged",
+   "survivor": {
+    "name": "CertCut.Reach",
+    "file": "CascadeMemory/Successor/Research/CertificatesCutsBundles.lean"
+   },
+   "deleted": [
+    {
+     "name": "CertCut.reachRel",
+     "file": "CascadeMemory/Successor/Research/CertificatesCutsBundles.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CertificatesCutsBundles.lean": 11
+   },
+   "why": "reachRel G was the eta-expansion of Reach G; Profile, accept, Possible, Necessary and the C2/C3 statements now use Reach G",
+   "commit": "PENDING",
+   "class": "alias_definition",
    "scope": "unconditional"
   }
  ]

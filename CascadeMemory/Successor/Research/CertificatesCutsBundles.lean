@@ -352,21 +352,18 @@ theorem B4_no_allowed_contains_walk :
 section C
 variable {V : Type u}
 
-/-- The reachability relation of an installation. -/
-def reachRel (G : Set (V × V)) : V → V → Prop := fun x y => Reach G x y
-
-/-- The profile of a family of installations: its set of reachability relations. -/
-def Profile (Gs : Set (Set (V × V))) : Set (V → V → Prop) := reachRel '' Gs
+/-- The profile of a family of installations: its set of reachability relations `Reach G`. -/
+def Profile (Gs : Set (Set (V × V))) : Set (V → V → Prop) := Reach '' Gs
 
 /-- Accepting an endpoint claim `φ`. -/
 def accept (φ : (V → V → Prop) → Prop) (Gs : Set (Set (V × V))) : Set (Set (V × V)) :=
-  Gs ∩ {G | φ (reachRel G)}
+  Gs ∩ {G | φ (Reach G)}
 
 def Possible (ψ : (V → V → Prop) → Prop) (Gs : Set (Set (V × V))) : Prop :=
-  ∃ G ∈ Gs, ψ (reachRel G)
+  ∃ G ∈ Gs, ψ (Reach G)
 
 def Necessary (ψ : (V → V → Prop) → Prop) (Gs : Set (Set (V × V))) : Prop :=
-  ∀ G ∈ Gs, ψ (reachRel G)
+  ∀ G ∈ Gs, ψ (Reach G)
 
 /-- C1. -/
 theorem profile_accept (φ : (V → V → Prop) → Prop) (Gs : Set (Set (V × V))) :
@@ -481,7 +478,7 @@ theorem reach_G0123 (x y : Fin 4) :
 theorem C2_possible_pairs (x y : Fin 4) :
     Possible (fun ρ => ρ x y) Fam ↔ Possible (fun ρ => ρ x y) Fam' := by
   simp only [Possible, Fam, Fam', Set.mem_insert_iff, Set.mem_singleton_iff,
-    exists_eq_or_imp, exists_eq_left, reachRel, reach_G01, reach_G23, reach_G0123,
+    exists_eq_or_imp, exists_eq_left, reach_G01, reach_G23, reach_G0123,
     reach_empty]
   revert x y
   decide
@@ -489,7 +486,7 @@ theorem C2_possible_pairs (x y : Fin 4) :
 theorem C2_necessary_pairs (x y : Fin 4) :
     Necessary (fun ρ => ρ x y) Fam ↔ Necessary (fun ρ => ρ x y) Fam' := by
   simp only [Necessary, Fam, Fam', Set.mem_insert_iff, Set.mem_singleton_iff,
-    forall_eq_or_imp, forall_eq, reachRel, reach_G01, reach_G23, reach_G0123, reach_empty]
+    forall_eq_or_imp, forall_eq, reach_G01, reach_G23, reach_G0123, reach_empty]
   revert x y
   decide
 
@@ -498,7 +495,7 @@ theorem C2_after_accept :
       ¬ Possible (fun ρ => ρ 2 3) (accept (fun ρ => ρ 0 1) Fam) := by
   simp only [Possible, accept, Fam, Fam', Set.mem_inter_iff, Set.mem_ofPred_eq,
     Set.mem_insert_iff, Set.mem_singleton_iff, and_assoc, exists_eq_or_imp, exists_eq_left,
-    reachRel, reach_G01, reach_G23, reach_G0123, reach_empty]
+    reach_G01, reach_G23, reach_G0123, reach_empty]
   decide
 
 /-! ### C3: withdrawal separation -/
@@ -691,8 +688,8 @@ theorem reach_sub_U3_12 {F : Set (Fin 3 × Fin 3)} (hF : F ⊆ U3) (h : Reach F 
 /-- C3, beyond pairs: after withdrawing `σ1` the profiles differ: the full reachability
 relation of `U3` is realized in `P1` but not in `P2`. -/
 theorem C3_profile_separates :
-    reachRel U3 ∈ Profile (Models U3 P1 withdrawn) ∧
-      reachRel U3 ∉ Profile (Models U3 P2 withdrawn) := by
+    Reach U3 ∈ Profile (Models U3 P1 withdrawn) ∧
+      Reach U3 ∉ Profile (Models U3 P2 withdrawn) := by
   refine ⟨⟨U3, ⟨subset_rfl, ?_⟩, rfl⟩, ?_⟩
   · rw [active_P1_withdrawn]
     intro B hB
@@ -700,12 +697,10 @@ theorem C3_profile_separates :
   · rintro ⟨F, ⟨hFU, hA⟩, hFR⟩
     have h01 : Reach F 0 1 := by
       have := congrFun (congrFun hFR 0) 1
-      simp only [reachRel] at this
       rw [this]
       exact ReflTransGen.single (by simp [U3])
     have h12 : Reach F 1 2 := by
       have := congrFun (congrFun hFR 1) 2
-      simp only [reachRel] at this
       rw [this]
       exact ReflTransGen.single (by simp [U3])
     refine hA B3 B3_active_P2_withdrawn ?_
