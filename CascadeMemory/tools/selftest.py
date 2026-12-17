@@ -75,6 +75,13 @@ def cross_subject():
     cards = open(os.path.join(fresh_tmp, "CascadeMemory", "subjects", "cards.md"), encoding="utf-8").read()
     one = next(iter(json.load(open(os.path.join(fresh_tmp, "CascadeMemory", "subjects", user, "legacy.json")))["cards"]))
     check("the card index says where an inherited card is now treated", f"`{one}`" in cards, cards[:300])
+    legacy = json.load(open(os.path.join(fresh_tmp, "CascadeMemory", "subjects", user, "legacy.json")))["cards"]
+    run(fresh_tmp, "build", "all")
+    index = json.load(open(os.path.join(fresh_tmp, "CascadeMemory", "subjects", "cards.json"), encoding="utf-8"))["cards"]
+    mine = [t for t in index.get(one, {}).get("treated", []) if t["subject"] == user]
+    check("the same dispositions are generated for programs, with the disposition as recorded",
+          len(mine) == 1 and mine[0]["disposition"] == legacy[one]["disposition"]
+          and [x["id"] for x in mine[0]["sections"]] == legacy[one].get("sections", []), json.dumps(index.get(one))[:400])
     shutil.rmtree(fresh_tmp)
 
     tmp = fresh()                                     # the home is removed: the other subject's use has nothing to point at
@@ -95,13 +102,88 @@ def cross_subject():
     shutil.rmtree(tmp)
 
 
+def seeding():
+    """Seeding against a stand-in for the Lab: the store actually read is recorded, and a failed read keeps what an
+    earlier read gave and says so."""
+    import http.server, threading
+    state = {"store": None, "fail": set(), "fail_sources": set()}
+
+    class Lab(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers.get("content-length") or 0)) or b"{}")
+            tool = self.path.rsplit("/", 1)[-1]
+            cid = body.get("id")
+            if tool == "research_status":
+                out = {"ok": True, "result": {"head": "abcdef0123456789abcdef0123456789abcdef01"}}
+            elif cid in state["fail"] or (body.get("section") == "sources" and cid in state["fail_sources"]):
+                out = {"ok": False, "error": "research memory refused (503): not answering"}
+            elif body.get("section") == "sources":
+                out = {"ok": True, "result": {"origin_commissions": ["A001"], "lean": [
+                    {"decl": "Selftest.Decl." + cid, "source": "exp:" + "1" * 40, "path": "Research/S.lean"}]}}
+            else:
+                out = {"ok": True, "result": {"record": {"title": "Card " + cid, "kind": "finding", "grade": "formal",
+                                                         "revision": "rev-" + cid, "version": "1.0.1", "inbound": []}}}
+            if out["ok"] and state["store"]:
+                out["result"]["store"] = state["store"]
+            raw = json.dumps(out).encode()
+            self.send_response(200); self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(raw))); self.end_headers(); self.wfile.write(raw)
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Lab)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    env = {k: v for k, v in os.environ.items() if k.lower() not in ("http_proxy", "https_proxy", "all_proxy")}
+    env.update(CASCADE_LAB_URL=f"http://127.0.0.1:{srv.server_address[1]}", CASCADE_LAB_TOKEN="selftest",
+               NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
+
+    def seed(tmp, *args):
+        p = subprocess.run([sys.executable, "-I", os.path.join(tmp, "CascadeMemory", "memory.py"), "seed", "trial", *args],
+                           capture_output=True, text=True, env=env)
+        return p.returncode, p.stdout + p.stderr
+    tmp = fresh()
+    run(tmp, "new", "trial", "--title", "Trial")
+    sp = os.path.join(tmp, "CascadeMemory", "subjects", "trial", "seed.json")
+    load = lambda: json.load(open(sp, encoding="utf-8"))
+    code, out = seed(tmp, "--card", "aaaaaaaa", "--card", "bbbbbbbb")
+    s = load()
+    check("a seed records the store it read and the production head",
+          code == 0 and s["cards"]["aaaaaaaa"]["read"]["store"] == "production" and s["read"]["production_head"].startswith("abcdef")
+          and s["memory"].startswith("production research memory at abcdef012345"), out + json.dumps(s)[:400])
+    state["fail"] = {"aaaaaaaa"}
+    state["fail_sources"] = {"bbbbbbbb"}
+    code, out = seed(tmp)
+    s = load()
+    a, b = s["cards"].get("aaaaaaaa", {}), s["cards"].get("bbbbbbbb", {})
+    check("a card that cannot be read again keeps its earlier entry and cited Lean, marked unread, and the seed fails loudly",
+          code == 1 and a.get("title") == "Card aaaaaaaa" and len(a.get("lean", [])) == 1 and "unread" in a
+          and "NOT READ" in out, out + json.dumps(a))
+    check("a card whose sources cannot be read keeps the cited Lean of the earlier read",
+          len(b.get("lean", [])) == 1 and "unread_sources" in b and "unread" not in b, json.dumps(b))
+    out = run(tmp, "check", "trial", expect=1)
+    check("the check reports seed entries that come from an earlier read", "could not be read on" in out, out)
+    state["fail"], state["fail_sources"], state["store"] = set(), set(), "edition:lifts"
+    code, out = seed(tmp, "--commission", "C001", "--card", "cccccccc")
+    s = load()
+    check("a read routed to a working edition is recorded as that edition, never as production",
+          code == 0 and s["cards"]["cccccccc"]["read"]["store"] == "edition:lifts" and "production" not in s["memory"]
+          and "working edition lifts" in s["memory"] and "unread" not in s["cards"]["aaaaaaaa"], out + s.get("memory", ""))
+    state["fail"] = {"dddddddd"}
+    code, out = seed(tmp, "--commission", "C001", "--card", "dddddddd")
+    check("a new card that cannot be read is not added, and says so", code == 1 and "dddddddd" not in load()["cards"]
+          and "not added" in out, out)
+    srv.shutdown()
+    shutil.rmtree(tmp)
+
+
 def main():
     # 1. the committed views are what the sources generate
     tmp = fresh()
     out = run(tmp, "build", "all")
     sub_dir = os.path.join(tmp, "CascadeMemory", "subjects")
     made = [os.path.join(s, "views", f) for s in sorted(os.listdir(sub_dir)) if os.path.isdir(os.path.join(sub_dir, s, "views"))
-            for f in os.listdir(os.path.join(sub_dir, s, "views"))] + ["README.md", "cards.md", "index.html"]
+            for f in os.listdir(os.path.join(sub_dir, s, "views"))] + ["README.md", "cards.md", "cards.json", "index.html"]
     stale = [f for f in made if not os.path.exists(os.path.join(MEM, "subjects", f))
              or not filecmp.cmp(os.path.join(MEM, "subjects", f), os.path.join(sub_dir, f), shallow=False)]
     check("build succeeds and the committed views of every subject are current", "FAILED" not in out and not stale,
@@ -217,6 +299,7 @@ def main():
     shutil.rmtree(tmp)
 
     cross_subject()
+    seeding()
 
     print(f"\n{'FAILED' if failures else 'passed'}: {len(failures)} failure(s)")
     for f in failures:

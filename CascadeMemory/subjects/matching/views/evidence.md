@@ -1246,6 +1246,10 @@ Where and when the Lean of this subject was last elaborated as a whole. The stat
 - Research server, ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75, 16 December 2026, at commit 3eb32c82: every corpus, recovery and inherited module of both subjects elaborates afresh with the three standard axioms and no others (job eng-ce30-memory-735d2a0041cd). `memory.py verify all` run in the Lab sandbox regenerated the facts with digest 0f7eca3fb3fbb649, the same as in the cloud session and in the GitHub workflow (job eng-ce30-memory-b1a365e626a9; Actions run 49891480497).
 - After the independent reading (CE-30), at commit 893b8e7: the Lean added or changed in `Corpus/Withdrawal/Generated.lean`, `Corpus/Matching/Pairs.lean` and `Corpus/Matching/Edges.lean`, with the modules that import them, elaborates afresh on the research server's ordinary build 1.0.1+lean4.36.0-1657eb89fad5eb75 with no axiom beyond the three standard ones (job eng-ce30-memory-8b65ad4fc359). The facts digest a95f5002f7adb122 is the cloud session's and the GitHub workflow's; `memory.py verify` was not run again in the Lab sandbox for this commit.
 
+## Where the inherited cards were read
+
+24 card(s): production research memory, read 2026-12-16. Each card's own revision at that read is in `seed.json`.
+
 ## Material this treatment could not reach
 
 - The A001 research proof (`MatchingHall.lean`, the only Lean of card rdkntp38) existed in one place: the Lab workspace `a001-incidence` (branch `lab/a001-incidence`, build 1.0.1+lean4.36.0-1657eb89fad5eb75). It was never published at a commit, so its pin on the card (`ws:a001-incidence`) names a workspace that can be edited or retired. It is now copied byte for byte to `Inherited/A001/MatchingHall.lean` (sha256 cc096758fedcc601cb62075450fac7732a10a06ddaf6c1c3133acc3b7eda2a00) and elaborates on the current build.

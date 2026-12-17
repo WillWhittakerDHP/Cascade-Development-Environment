@@ -434,6 +434,11 @@ class Subject:
             for s in v.get("sections", []):
                 if not self.section(s):
                     E.append(f"legacy.json: card {c} points to section '{s}', which the account does not have")
+        for c, v in sorted(self.seed.get("cards", {}).items()):
+            for key, what in (("unread", "the card"), ("unread_sources", "its cited Lean")):
+                if v.get(key):
+                    W.append(f"seed: {c} could not be read on {v[key].get('on')} ({v[key].get('error')}); {what} here is "
+                             f"from an earlier read")
         for b in self.blocks.values():
             for c in b["from"]:
                 if seed_cards and c not in seed_cards and c not in self.legacy.get("cards", {}):
@@ -635,10 +640,35 @@ def recovery_md(S):
                 "Where and when the Lean of this subject was last elaborated as a whole. The statuses above are computed "
                 "from `facts.json`, whose build is named at the top of this page.", ""]
         out += [f"- {c}" for c in S.meta["checks"]]
-    miss = S.meta.get("missing_material", [])
+    miss = list(S.meta.get("missing_material", []))
+    for c, v in sorted(S.seed.get("cards", {}).items()):
+        for key, what in (("unread", "the card"), ("unread_sources", "its cited Lean")):
+            if v.get(key):
+                miss.append(f"Inherited card `{c}`: {what} could not be read on {v[key].get('on')} "
+                            f"({v[key].get('error')}); what is shown comes from an earlier read.")
+    if S.seed.get("cards"):
+        out += ["", "## Where the inherited cards were read", "", inherited_source(S)]
     out += ["", "## Material this treatment could not reach", ""]
     out += [f"- {m}" for m in miss] if miss else ["None recorded."]
     return "\n".join(out)
+
+
+def inherited_source(S):
+    """Where and when the seed cards were read, from what each card records (an older seed records one label)."""
+    by = {}
+    for c, v in S.seed.get("cards", {}).items():
+        r = v.get("read")
+        key = (r["store"], r["on"]) if r else None
+        by.setdefault(key, []).append(c)
+    parts = []
+    for key, cs in sorted(by.items(), key=lambda kv: (kv[0] is None, kv[0] or ())):
+        if key is None:
+            parts.append(f"{len(cs)} card(s): {S.seed.get('memory') or 'the read is not recorded'}.")
+        else:
+            store = "production research memory" if key[0] == "production" else "working " + key[0].replace(":", " ")
+            head = (S.seed.get("read") or {}).get("production_head") if key[0] == "production" else None
+            parts.append(f"{len(cs)} card(s): {store}{' at `' + head[:12] + '`' if head else ''}, read {key[1]}.")
+    return " ".join(parts) + " Each card's own revision at that read is in `seed.json`."
 
 
 def lists_md(S):
@@ -1447,28 +1477,57 @@ def lab_call(tool, **kw):
             return {"ok": False, "error": f"HTTP {e.code}"}
 
 
+def today():
+    return subprocess.run(["date", "-u", "+%Y-%m-%d"], capture_output=True, text=True).stdout.strip()
+
+
+def seed_source(stores, head, day):
+    """One true sentence about where a seed was read from."""
+    names = {"production": "production research memory" + (f" at {head[:12]}" if head else "")}
+    said = [names.get(s) or ("working " + s.replace(":", " ") if s.startswith("edition:") else s) for s in sorted(stores)]
+    return (" and ".join(said) or "nothing could be read") + f", read {day}"
+
+
 def cmd_seed(sid, args):
-    """Cards named with --card, cards citing a --decl, and (with --neighbours) cards one relation away from a --card."""
+    """Cards named with --card, cards citing a --decl, and (with --neighbours) cards one relation away from a --card.
+    Each card records the store it was actually read from and when.  A card that cannot be read keeps what an earlier
+    read gave, marked `unread`; so does its cited Lean when only the sources cannot be read.  Either case exits 1."""
     d = sdir(sid)
     path = os.path.join(d, "seed.json")
     seed = load_json(path, {"cards": {}})
+    prior = seed.get("cards", {})
     bind = {"commission": args.commission, "participant_id": args.participant if args.commission else None}
-    ids = set(args.card or []) | set(seed["cards"])
+    ids = set(args.card or []) | set(prior)
+    day = today()
+    problems = []
     for decl in args.decl or []:
         j = lab_call("research_search", decl=decl, limit=60, **bind)
+        if not j.get("ok"):
+            problems.append(f"search for cards citing {decl} failed: {str(j.get('error') or j)[:160]}")
         for r in (j.get("result") or {}).get("results", []):
             if r.get("match", "exact") == "exact":
                 ids.add(r["id"])
-    todo, done = sorted(ids), {}
+    todo, done, stores = sorted(ids), {}, set()
     while todo:
         cid = todo.pop()
         if cid in done:
             continue
         j = lab_call("research_get", id=cid, **bind)
         if not j.get("ok"):
-            print("could not read", cid, str(j)[:120]); continue
-        r = j["result"]["record"]
-        src = (lab_call("research_get", id=cid, section="sources", **bind).get("result") or {})
+            why = str(j.get("error") or j)[:200]
+            if cid in prior:                       # an earlier commitment and its cited Lean are never dropped
+                done[cid] = dict(prior[cid], unread={"on": day, "error": why})
+                problems.append(f"{cid} could not be read ({why}): its earlier entry is kept, marked unread")
+            else:
+                done[cid] = None
+                problems.append(f"{cid} could not be read ({why}): not added")
+            continue
+        res = j["result"]
+        r = res["record"]
+        store = res.get("store") or "production"
+        stores.add(store)
+        j2 = lab_call("research_get", id=cid, section="sources", **bind)
+        src = j2.get("result") or {}
         lean = []
         for key in ("lean", "indexed_lean"):
             for L in src.get(key) or []:
@@ -1479,14 +1538,33 @@ def cmd_seed(sid, args):
             rel += [v for k, v in x.items() if isinstance(v, str) and re.fullmatch(r"[a-z0-9]{8}", v)]
         done[cid] = {"title": r["title"], "kind": r["kind"], "grade": r.get("grade") or r.get("state"),
                      "revision": r.get("revision"), "version": r.get("version"),
-                     "origin": src.get("origin_commissions") or [], "lean": lean, "related": sorted(set(rel))}
+                     "origin": src.get("origin_commissions") or [], "lean": lean, "related": sorted(set(rel)),
+                     "read": {"store": store, "on": day}}
+        if not j2.get("ok"):
+            why = str(j2.get("error") or j2)[:200]
+            old = prior.get(cid, {})
+            done[cid].update(lean=old.get("lean", []), origin=old.get("origin", []),
+                             unread_sources={"on": day, "error": why})
+            problems.append(f"{cid}: its sources could not be read ({why}): "
+                            + ("the cited Lean of the earlier read is kept" if old else "no cited Lean is recorded"))
         if args.neighbours and cid in (args.card or []):
             todo += [x for x in rel if x not in done]
-    seed["cards"] = {k: done[k] for k in sorted(done)}
-    seed["memory"] = "production research memory, read " + subprocess.run(["date", "-u", "+%Y-%m-%d"], capture_output=True, text=True).stdout.strip()
+    seed["cards"] = {k: done[k] for k in sorted(done) if done[k]}
+    head = None
+    if "production" in stores:
+        head = ((lab_call("research_status").get("result") or {}).get("head"))
+    if stores:                                    # a refresh in which nothing could be read keeps the earlier label
+        seed["memory"] = seed_source(stores, head, day)
+        seed["read"] = {"stores": sorted(stores), "on": day, **({"production_head": head} if head else {})}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(seed, f, ensure_ascii=False, indent=1, sort_keys=True); f.write("\n")
-    print(f"seed.json: {len(done)} cards, {sum(len(c['lean']) for c in done.values())} cited declarations")
+    cards = seed["cards"]
+    print(f"seed.json: {len(cards)} cards, {sum(len(c['lean']) for c in cards.values())} cited declarations; "
+          + (seed_source(stores, head, day) if stores else "nothing could be read: the earlier seed is kept"))
+    for p_ in problems:
+        print("NOT READ:", p_)
+    if problems:
+        sys.exit(1)
 
 
 # ---------------------------------------------------------------- contributing and revising
@@ -1725,7 +1803,7 @@ def cmd_review(S, args):
     sid = args.rest[0] if args.rest else sys.exit("review: name the section id")
     sec = S.section(sid) or sys.exit(f"no section '{sid}'")
     who = ", ".join(x.strip() for x in args.by) if args.by else sys.exit("review: say who examined it with --by")
-    r = {"section": sid, "by": who, "on": subprocess.run(["date", "-u", "+%Y-%m-%d"], capture_output=True, text=True).stdout.strip(),
+    r = {"section": sid, "by": who, "on": today(),
          "verdict": args.verdict or "read", "note": args.note or "", "digest": S.section_digest(sec)}
     path = os.path.join(S.dir, "reviews.json")
     data = load_json(path, {"reviews": []})
@@ -1832,9 +1910,24 @@ def index_md(subjects):
     return "\n".join(out) + "\n"
 
 
+def cards_json(subjects):
+    """The card index for programs (the research server reads it at the deployed commit): the same dispositions as
+    cards.md, keyed by card."""
+    by = {S.id: S for S in subjects}
+    cards = {}
+    for r in cards_index(subjects):
+        seen = next((by[t["subject"]].seed.get("cards", {}).get(r["id"], {}) for t in r["treated"]
+                     if r["id"] in by[t["subject"]].seed.get("cards", {})), {})
+        cards[r["id"]] = {"title": r["title"], "card_revision": seen.get("revision"),
+                          "treated": [dict(t, title=by[t["subject"]].title) for t in r["treated"]]}
+    return json.dumps({"format": "MEMORY-CARDS-1", "subjects": {S.id: S.title for S in subjects}, "cards": cards},
+                      ensure_ascii=False, indent=0, sort_keys=True) + "\n"
+
+
 def write_shared(subjects):
     d = os.path.join(HERE, "subjects")
-    for name, text in (("README.md", index_md(subjects)), ("cards.md", cards_md(subjects)), ("index.html", shell_html(subjects))):
+    for name, text in (("README.md", index_md(subjects)), ("cards.md", cards_md(subjects)), ("cards.json", cards_json(subjects)),
+                       ("index.html", shell_html(subjects))):
         with open(os.path.join(d, name), "w", encoding="utf-8") as f:
             f.write(text)
 

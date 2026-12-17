@@ -21,7 +21,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
 
 from . import atlas as AT, checks, core as C, inspect as I, lessons as LS, library as L, oauth as O, ops as OPS, release as RL, research as R
-from . import candidates as CA, expindex as EX, usage as U
+from . import candidates as CA, expindex as EX, maintained as MT, usage as U
 
 RO = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 
@@ -1303,9 +1303,11 @@ async def research_on(concept: str, depth: str = "orient", limit: int | None = N
     grouped by kind, with how many matched, how many are shown and how to continue. depth="dossier": the top
     records' own claims (excerpted at paragraph boundaries, cuts marked), Lean, relations and settlement grounds.
     depth="full": every match's summary. research_get(id, section=…) expands one record. Start here before an
-    investigation. store="edition:<name>" reads a working edition instead of production (a call naming a Phase C commission reads its edition without it)."""
-    res = await R.call(me(), "/on", {"concept": concept, "depth": depth, "limit": limit, "offset": offset,
-                                     "budget": budget, "store": store})
+    investigation. store="edition:<name>" reads a working edition instead of production (a call naming a Phase C commission reads its edition without it).
+    `maintained`, when present, names the shown cards that a maintained subject (CascadeMemory) has a disposition for:
+    generated from the deployed card index, one line each."""
+    res = MT.annotate_on(await R.call(me(), "/on", {"concept": concept, "depth": depth, "limit": limit, "offset": offset,
+                                                    "budget": budget, "store": store}))
     if I.SHAPE_LEADS and depth == "dossier" and not store and isinstance(res, dict):
         cards = {r["id"]: [x for x in (r.get("lean") or []) if isinstance(x, str)]
                  for r in res.get("records") or [] if isinstance(r, dict) and r.get("id")}
@@ -1421,8 +1423,11 @@ async def research_get(id: str, section: str | None = None, store: str | None = 
     section="toc" lists the record's sections and sizes; section="<heading>" returns that section only ("claim" is
     the part before the first heading). section="revisions" returns each revision's text, when, why and by whom it was revised, and the reviews of that
     revision. section="sources" returns cited source links, origin and Lean declarations
-    without expanding the full body. store="edition:<name>" reads a working edition instead of production (a call naming a Phase C commission reads its edition without it)."""
-    return await R.call(me(), "/get", {"id": id, "section": section, "store": store})
+    without expanding the full body. store="edition:<name>" reads a working edition instead of production (a call naming a Phase C commission reads its edition without it).
+    `maintained`, when present, says which maintained subject (CascadeMemory) treats this card, as what (incorporated,
+    partly, referenced, outside), in which passages, and what stays with the card: generated from the deployed card
+    index, never written into the card."""
+    return MT.annotate_get(await R.call(me(), "/get", {"id": id, "section": section, "store": store}), id)
 
 
 @mcp.tool(annotations=RO)
