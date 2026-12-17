@@ -12,7 +12,8 @@ open Cascade.Observation (Resolves)
 /-!
 # RR-14 critic-2: checks on three lead records
 
-(1) `FieldEqQ` (copied verbatim from RR14 AnyQuestion.lean) at `q = id` is `FieldEq` by `rfl`;
+(1) `FieldEqQ` (RR14 AnyQuestion's notion, imported as `B001.Local.FieldEqQ`) at `q = id` is
+    `FieldEq` by `rfl`;
     the forcing of amalgamation does not even need a nonconstant question; and under the
     alternative reading "inside evidence = a condition on the question's answer", the Book's
     non-necessity sentence becomes true (diagonal witness).
