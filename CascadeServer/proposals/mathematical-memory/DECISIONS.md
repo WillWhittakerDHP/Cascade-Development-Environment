@@ -49,7 +49,7 @@ Implementation stays proportionate. It reuses the CE-36 machinery, and testing a
 
 ## Mechanical infrastructure and mathematical orientation
 
-Will accepted the assessment of *Mathematical Orientation and Progressive Disclosure* on 17 December, with the decisions below (29–31 settled after review). The work stays within CE-39 ([IMPLEMENTATION.md](IMPLEMENTATION.md#mathematical-orientation-amendments-to-ce-39)).
+Will accepted the assessment of *Mathematical Orientation and Progressive Disclosure* on 17 December, with the decisions below (29–33 settled after review). The work stays within CE-39 ([IMPLEMENTATION.md](IMPLEMENTATION.md#mathematical-orientation-amendments-to-ce-39)).
 
 | # | Decision | Settled |
 |---|---|---|
@@ -58,11 +58,13 @@ Will accepted the assessment of *Mathematical Orientation and Progressive Disclo
 | 24 | Search | Ranked word search over names, glosses, docstrings and statement constants. Model-written readings and embeddings are removed from the authorized scope. A shortfall in mechanical orientation or retrieval is reported as a specific deficiency for a separate decision, after better organization, ranking, terminology or navigation have been investigated. |
 | 25 | Sizes | The actual sizes are measured after CE-38, and the delivery budgets are set from the measurements. |
 | 26 | No repetition | Automatic delivery doesn't repeat large orientations. The general landscape isn't repeated across a participant's follow-up assignments, and isn't delivered to dispatched workers (see 31 for opening leads). |
-| 27 | Case-bank protections | Orientation and every retrieval path preserve existing protections. That includes an application declaration that might itself expose a protected case: views show applications only as counts, and tools withhold held, reserved, examined and holdout families and record exposure for what they show (DESIGN §4). |
+| 27 | Case-bank protections | Orientation and every retrieval path preserve existing protections. Under decision 33 this needs no filtering of the corpus, because the corpus refers to no case. A declaration's applications are read by an access-controlled bank query, withheld where the bank's rules withhold them, and recorded as exposure when shown. The landscape and development views carry at most counts (DESIGN §4). |
 | 28 | Acceptance | Measured sizes, five ordinary-language questions answered by a fresh agent with the compact landscape and read-only tools, a non-repetition check and a synthetic-bank protection check. No harness. |
 | 29 | Invalidation | A change to any generator, extraction tool or configuration they read invalidates and regenerates the artifacts that depended on it. `current` reflects code and configuration as well as the corpus revision and foundation build (DESIGN §6). |
 | 30 | Named populations | Naming a workspace or revision confers no access to it. It is read only where the caller could already read it, under the existing commission, participant, exposure and case-bank rules (DESIGN §4). |
 | 31 | Opening leads for dispatched specialists | Withholding the general landscape from dispatched workers doesn't remove the Architect's or Lexicographer's role-specific opening leads. They are delivered for each genuinely new assignment scope, keyed to commission, participant, scope and index revision, so a repeated scope gets only what changed (DESIGN §§4, 5). |
+| 32 | Evidence | The case bank is the only maintained source of empirical evidence. Corpus declarations state mathematical premises and consequences. They never restate case facts, say whether a premise holds, or refer to a case (DESIGN §3). |
+| 33 | Direction of reference | The case bank refers to the Lean, never the reverse. The corpus contains the mathematics. The bank contains empirical evidence, modelling correspondence, assessments of premises, applications and conclusions about the world, citing declarations by name and digest through its existing `claim_record`. An application to another case is not new mathematics because the case differs. New Lean is warranted only by distinct mathematical content, written with no reference to a case. Views show the relationship in either direction through access-controlled retrieval, with no duplicate references. Renames resolve through the survivor mapping at read time. There are no application declarations or application modules, and no separate conclusion store (DESIGN §§3, 4, 9). |
 
 ## Approved engineering plan
 

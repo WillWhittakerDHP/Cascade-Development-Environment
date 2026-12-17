@@ -24,7 +24,7 @@ A purely mathematical question is resolved mathematically. Case-bank draws are n
 
 Claims about the world keep every existing protection: independence, exposure, sealed examination, contrary evidence retained, stated scope and substantive review. The drawn records and reviewers must engage the actual mathematics, the premises supplied, the interpretation and the claimed reach. A draw or review of unrelated work does not count. A case used to build a witness or an application is never independent evidence for it.
 
-A theorem about the consequences of modelling premises does not show that the premises hold in the world. A model's failure to represent a situation does not invalidate a valid theorem. Where a question mixes these concerns, settle each part on its own grounds and leave whatever remains unsettled visibly open. A claim about the world asserted without its grounds is withdrawn wherever it was made. The question stays open, and the application stays conditional, with its premises as hypotheses. If the case bank or independent review is unavailable, such a conclusion stays provisional and exploration continues. The record of a conclusion about the world attaches to the declarations it concerns (usually an application declaration) and to the case ledger.
+A theorem about the consequences of modelling premises does not show that the premises hold in the world. A model's failure to represent a situation does not invalidate a valid theorem. Where a question mixes these concerns, settle each part on its own grounds and leave whatever remains unsettled visibly open. A claim about the world asserted without its grounds is withdrawn wherever it was made. The question stays open, and the application stays conditional, with its premises as hypotheses. If the case bank or independent review is unavailable, such a conclusion stays provisional and exploration continues. The record of a conclusion about the world is kept in the case bank's ledger, with the case entry that cites the declarations it concerns by name and digest.
 
 ## Equivalences
 
@@ -36,7 +36,8 @@ An equivalence anyone finds or proves is an instruction to consolidate within it
 
 | Material | Home |
 | --- | --- |
-| Definitions, constructions, theorems, conditional results, limits and their witnesses, applications, glosses | The corpus, through the commission's revision of the affected modules |
+| Definitions, constructions (models included), theorems, conditional results, limits and their witnesses, glosses: mathematics only, with no reference to any case | The corpus, through the commission's revision of the affected modules |
+| Empirical evidence, modelling correspondence, assessments of premises, applications and conclusions about the world | The case bank, whose entries cite the declarations by name and digest |
 | Open statements the corpus should keep | A `Cascade.Wanted` constant in the corpus |
 | Experiments, competing constructions, unfinished proofs, `proof_wanted`, `sorry` | The commission's workspaces, free to use and not maintained |
 | Exploratory thinking someone wants kept: arguments, analogies, failed approaches, questions that cannot yet be stated | A return, if anywhere |

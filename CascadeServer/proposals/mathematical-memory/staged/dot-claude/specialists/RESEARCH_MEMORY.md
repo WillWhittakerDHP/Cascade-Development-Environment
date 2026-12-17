@@ -41,7 +41,7 @@ The Teacher and Migration assistant retain their separate remits. A release task
 | Open statement: a conjecture, question, existence question, unresolved specification or obligation a development needs | A named constant of type `Cascade.Wanted`, assumed by name and resolved by an ordinary theorem |
 | Limit | A theorem whose conclusion denies a weakened statement or separates two properties |
 | Witness | The construction a limit uses. An existing construction serves where it can. |
-| Application | A declaration applying the mathematics to a case-bank situation, with the modelling premises as hypotheses, citing the case |
+| Model | A construction representing a kind of situation, with modelling premises as hypotheses of what is proved about it. Mathematics only: it names no case and holds no evidence. Applications live in the case bank, which cites declarations by name and digest. |
 | Interpretation | A short gloss on a primitive symbol or modelling convention (below) |
 
 <!-- needs: Cascade.Wanted with its discovery and resolution, digest-keyed reviews and the generated change view (DESIGN §§4, 9) -->

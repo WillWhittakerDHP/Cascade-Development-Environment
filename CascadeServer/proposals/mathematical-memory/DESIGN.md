@@ -43,7 +43,7 @@ No authored account sits between the inquiry and its grounds. Each part of the a
 | "A loaded leak remains possible" | A limit: a witness that satisfies every premise of the unloaded test and still leaks under load | The witness and the hypothesis it shows cannot be dropped |
 | "Merely likely" detection keeps the inference qualified | A limit on the strict form without the guarantee, and a separate result for the qualified form, if one exists | Both statements side by side, generated |
 | Which conclusions fall when visibility is withdrawn | The survival criterion (`survives_of_ground`, `mem_iff_ground_sub`), computed over the actual grounds | What falls and what stands, generated from dependencies |
-| That this shower, this test and this observer satisfy those hypotheses | A case-bank situation, plus an application declaration whose hypotheses state the modelling premises | The case, its premises and its exposure, kept apart from the theorems |
+| That this shower, this test and this observer satisfy those hypotheses | The case bank: the situation, its evidence, and its entry citing the declarations whose hypotheses state the modelling premises | The case, its evidence for each premise and its exposure, kept apart from the theorems |
 | The decision the answer serves and the cost of error | The commission or the person asking | Not maintained mathematics |
 
 <a name="the-practical-check-for-phase-d-and-worked-inquiries"></a>
@@ -85,7 +85,7 @@ The foundation and the corpus are indexed, searched and generated together. Ever
 | Open statement (conjecture, question, existence question, unresolved specification, obligation a development needs) | A named constant of type `Cascade.Wanted` (§9). Discoverable by type, assumable by name, resolved by an ordinary theorem. `proof_wanted`, `sorry` and other scaffolding are free to use during development in workspaces; they are not maintained mathematics. | `def strictSquare : Wanted := ⟨∀ n, 2 ≤ n → n < n * n⟩` |
 | Limit | A theorem whose conclusion denies a weakened statement or separates two properties | `¬ ∀ n : ℕ, n < n * n` |
 | Witness | The construction a limit uses. Any existing construction can serve. | The one-point carrier |
-| Application | An instance of the mathematics to a case-bank situation, with modelling premises as hypotheses, citing the case | The series-path model of a refrigerator supply |
+| Model | A construction representing a kind of situation, with modelling premises as hypotheses of what is proved about it. Written as mathematics, with no reference to any case. The case bank cites it. | A series-path supply model |
 | Interpretation | A short docstring on a primitive symbol or a modelling convention, only where needed (below) | "`physical`: the value of the quantity in the world at the occasion" |
 
 Nothing else is maintained as mathematics. Informal arguments, historical explanations, motivation, analogies, failed approaches and questions that cannot yet be stated live in returns, workspaces, commission materials and planning discussions. They stay there, recoverable and searchable as history.
@@ -94,7 +94,7 @@ Nothing else is maintained as mathematics. Informal arguments, historical explan
 
 | Content | Home | Status |
 | --- | --- | --- |
-| Correspondence between a model and a situation | The case bank (situation and premises) and an application declaration in the corpus (the premises as hypotheses) | Modelling premises are hypotheses; whether they hold is evidence |
+| Correspondence between a model and a situation | The case bank (the situation, its evidence and its entry citing declarations by name and digest) | Modelling premises are hypotheses; whether they hold is evidence |
 | Evidence that a model is adequate for a class of situations | Case-bank draws and sealed examinations | Evidential, never mathematical |
 | Computational behaviour and implementation trials | The Laboratory, with receipts | Evidential |
 | Outside mathematics and its correspondence to ours | The Library, with bridges in Lean | Literature and checked bridges |
@@ -132,7 +132,13 @@ Nothing else needs authoring. A theorem's meaning is its statement. Its reading 
 - **Robustness under refinement.** Re-grain availability, the test you already use that what we model is real, is a theorem about a family of models: a conclusion is robust when it holds of every refinement compatible with the premises. Robustness, and its limits, are proved, not asserted.
 - **Correspondence between models.** A coarse model is justified relative to a richer one by a map that commutes with the questions asked. Proving that commutation is mathematics.
 
-What remains outside is adequacy to the world: that the richer model, or the premises, hold of an actual situation. That is evidence, gathered and examined in the case bank, and never proved. The design keeps the line in every view. Applications show which premises are hypotheses and which case supplies them. Robustness results show which refinements they quantify over. Nothing a generated view displays turns a consequence of a model into a claim about its adequacy.
+What remains outside is adequacy to the world: that the richer model, or the premises, hold of an actual situation. That is evidence, gathered and examined in the case bank, and never proved. The design keeps the line in every view.
+
+**The case bank refers to the mathematics, never the reverse.** The corpus holds mathematics. The case bank holds everything about the world: empirical evidence, the correspondence between a situation and a model, assessments of whether premises hold, applications, and conclusions about the world. The relationship is recorded once, in the bank. A bank entry cites the declarations it relies on by name and statement digest. It says which of their hypotheses the situation's evidence is taken to satisfy, which evidence that is, and which hypotheses are open. No declaration, docstring or gloss refers to a case, restates a case's facts, or says that a premise holds.
+
+Applying existing mathematics to another case is not new mathematics because the case differs, so it adds nothing to Lean. New declarations are warranted only by distinct mathematical content, such as a construction, a theorem nobody has stated, or a model whose properties have to be proved. Such content is written as mathematics, generally enough to be reused, with no reference to the case that prompted it. If it was built from a case, the bank records that, which is the existing exposure rule for a witness built from a case. A per-case restatement of an existing theorem is a duplicate, and consolidation removes it.
+
+Bank entries cite a declaration by name and digest, and nothing rewrites them. A renamed or merged declaration resolves through the consolidation index's survivor mapping when the entry is read. A changed statement digest shows the entry as citing mathematics that has since changed, just as a review is shown as outrun. Generated views show the relationship in both directions: a case's mathematics from the bank entry, and a declaration's applications by an access-controlled query of the bank. The reverse direction is computed at read time, so no second reference is maintained. Applications show which premises are hypotheses and which case supplies them. Robustness results show which refinements they quantify over. Nothing a generated view displays turns a consequence of a model into a claim about its adequacy.
 
 ### Homes and organization
 
@@ -150,7 +156,7 @@ Every view is generated. Each one says what it was generated from: the corpus re
 | Shared construction | Declarations whose statements mention the same constants | "about the same objects" |
 | Equivalence, specialization, generalization | Proved theorems connecting them | The connecting theorem |
 | Structural similarity | The structural finder, the sweep and statement-pattern search over our own mathematics | Labelled as a lead, never as a relationship |
-| Application | Application declarations citing case-bank situations | The case, its premises, its exposure |
+| Application | Case-bank entries citing declarations, read by an access-controlled query | The case, which premises its evidence is taken to satisfy, its exposure, shown only as the bank's rules allow the reader |
 | External correspondence | Library bridges | The bridge, with its fidelity review |
 
 | View | What it shows |
@@ -201,11 +207,12 @@ Nobody is required to read, use or acknowledge any of it.
 
 **Ordinary-language questions** need no translation layer. The agent reads the compact landscape, sees which developments and constructions its question touches, and searches or navigates from there, with ranked word search over names, glosses and docstrings to help. If mechanical orientation and retrieval prove insufficient, the specific deficiency is identified and reported for a separate decision. First, better organization, ranking, terminology or navigation are investigated as remedies. Model-written readings and embeddings are outside the authorized scope.
 
-**Case-bank protections hold through orientation and retrieval.** An application declaration cites the case-bank family it applies to, by a structured reference, not in text alone. Its statement can still reveal the situation, so:
+**Case-bank protections hold through orientation and retrieval**, and they are simple, because the corpus contains no reference to any case (§3):
 
-- application declarations live in modules of their own, outside the developments of the mathematics they apply. The landscape and development views show applications only as a count ("applied in 3 cases"), never with identifiers, statements or premises;
-- every corpus tool that can return an application declaration's statement, premises or case reference checks the cited family against the bank for the requesting commission and participant. That covers `inspect_definition`, search, `existing`, `development(detail="full")` and the declaration and scope views. A family that is held in an open draw, reserved, sealed under examination, or excluded for the requester under the holdout rules is withheld: the answer says that an application was withheld and why, and shows nothing of it. Anything else shown is recorded as exposure for the requester, exactly as `bank_find` records a reading;
-- raw access to Lean files (`source_read`, `file_read`, a Git checkout) isn't filtered, just as raw access to the bank's history isn't today. Keeping applications in their own modules means ordinary navigation of the mathematics never opens them. A participant under a holdout doesn't browse application modules, which is the same discipline as not opening held cases.
+- the corpus, its views and its raw Lean reveal nothing about cases. Nothing in them needs filtering, and reading a Lean file can't expose a case;
+- a declaration's applications come only from an access-controlled query of the bank, under the bank's existing rules for the requesting commission and participant. That covers `inspect_definition`, the declaration and scope views, and anything else that shows them. A family held in an open draw, reserved, under sealed examination or excluded for the requester as a holdout is withheld, with a notice, and what is shown is recorded as exposure, exactly as `bank_find` records a reading;
+- the landscape and development views carry at most a count of applications per declaration or development, with no identifiers;
+- a construction built from a case carries no reference to it. The bank records that it was built from the case, which keeps the existing rule that such a case is never independent evidence for it.
 
 ## 5. How an investigation should feel
 
@@ -216,7 +223,7 @@ Will chooses the phenomenon, intended use, resource limits and consequential tra
 | A · Accumulation | Speculate, experiment, question a formulation, pursue an analogy, find that something cannot yet be stated | Whatever mathematics it established or precisely stated, through a corpus revision. Everything else stays in the return. |
 | B · Batching | Reconcile and compose mathematics against the existing corpus. Compare rival constructions and establish the content of proposed distinctions. | Developed results, settled rivals, limits and witnesses at their homes |
 | C · Consolidating | Maintain and compress: vocabulary, equivalences, redundant hypotheses, duplicate constructions, shared witnesses, consequences of changed definitions | A smaller or better organized corpus where the mathematics permits |
-| D · Deploying | Work an actual inquiry with the corpus, generated views, case bank and Laboratory. Keep formal consequence apart from application to a situation. | Applications with their premises. Any new mathematics goes the same route as A's. |
+| D · Deploying | Work an actual inquiry with the corpus, generated views, case bank and Laboratory. Keep formal consequence apart from application to a situation. | Case-bank entries citing the declarations used. Distinct mathematical content, if any, goes into the corpus the same route as A's, with no reference to the case. |
 
 **Contributing.** A mathematical contribution reaches the corpus through a revision of the affected modules in the commission's workspace. The contributor writes the declarations at their home. No specialist is required for an ordinary contribution. The revision machinery computes what a change reaches, shows any broken consumers and checks the result, so no investigator has to perform a prescribed search before changing something. Specialists are invitations, called when they would help: the Formalizer develops, the Archivist recovers existing results and finds homes, the Critic reviews, the Lexicographer keeps the vocabulary of the formalized mathematics and consolidates equivalent mathematics, executing that consolidation directly. The consolidation itself is not optional: equivalent definitions become one construction under one name, dependents migrate, duplicates are deleted, and a technical distinction survives as cases of one construction. An investigator who can do that directly is free to, within the revision. "Not yet recordable" is a complete and successful result. Asking a specialist never obliges it to produce an artifact.
 
@@ -364,7 +371,7 @@ These are separate facets of a declaration. Each is computed from evidence. None
 | **Established** | Proved (no `sorry`, standard axioms), stated but open, refuted | Axioms and `sorry` in the compiled proof; resolution theorems for a `Wanted` |
 | **Assumes** | Explicit hypotheses, open statements assumed by name, transitive dependence on open statements | Statement and proof references |
 | **Role** | Characterization (iff), equivalence, specialization of a named result, limit, separation, witness, obstruction, application, bridge | Statement shape, plus the structural finder's comparisons with other statements |
-| **Standing** | Adopted (in a release), corpus, experimental. Reviews at the current digest. For an application, the case's exposure and examinations. | Release manifests, corpus location, the review store, the case-bank ledger |
+| **Standing** | Adopted (in a release), corpus, experimental. Reviews at the current digest. For a declaration that bank entries cite: their count, and, under the bank's rules for the reader, the cases' exposure and examinations. | Release manifests, corpus location, the review store, the case-bank ledger |
 
 A proved limit is an established theorem whose role is limit. A conditional theorem is established, and assumes an open statement. Its use in a particular situation needs the statement settled or the hypothesis otherwise supplied.
 
@@ -408,7 +415,7 @@ A review records a reader's judgment of a declaration, or of a set of them, with
 
 A purely mathematical question is resolved mathematically. Case-bank draws are not a prerequisite for a mathematical proposition, or for a question whose whole content is formal. Claims about the world keep every existing protection: independence, exposure, sealed examination, contrary evidence, scope and substantive review. A theorem about the consequences of modelling premises does not show that the premises hold. A model's failure to represent a situation does not invalidate a valid theorem. A question that mixes these concerns is resolved part by part, on each part's own grounds, and whatever remains unsettled is shown as open. The record of a conclusion about the world attaches to the declarations it concerns (usually an application) and to the case ledger, not to a card. The staged investigator guidance states it once, in `staged/GUIDANCE/README.md` (conclusions and resolution), which replaces the live section at the switch.
 
-This is a deliberate refinement of the earlier rule, which required draws and review for every research conclusion, including formal ones. Will authorized it on 17 December 2026. Case exposure, independence and the rule that a case used to build a witness can never be independent evidence for it survive unchanged. Building an application or a witness from a case records that exposure in the bank, against the case and the declaration, whether during conversion or in ordinary work.
+This is a deliberate refinement of the earlier rule, which required draws and review for every research conclusion, including formal ones. Will authorized it on 17 December 2026. Case exposure, independence and the rule that a case used to build a witness can never be independent evidence for it survive unchanged. Building an application or a witness from a case records that exposure in the bank, against the case and the declaration, whether during conversion or in ordinary work. Conclusions about the world are recorded in the bank's ledger, with the sealed examination and draws that support them, against the bank entry that cites the declarations at their digests. There is no separate conclusion store.
 
 ## 10. Limits, witnesses and obstructions
 
@@ -426,7 +433,7 @@ The scope view of a theorem lists the limits on each of its hypotheses, whatever
 
 **Consolidation, not manufacture.** Where a construction already serves, no separate witness definition is required. Copies of the same witness are consolidated like any duplicate definition. When existing limits already rest on, or are instances of, a common obstruction, consolidation makes that visible: it migrates the limits to corollaries of the common result and deletes the copies. Nobody proves a general obstruction theorem merely to complete a classification. A substantial new obstruction theory is a separate commission.
 
-**Witness and case.** A witness is entirely its Lean definition. A case is a situation in the world. Its content includes facts that a modelling choice maps into Lean. An application declaration connects them: it cites the case, states the modelling premises as hypotheses, and lives with the mathematics. The case, its sealed claims, its exposure and its evidential independence stay in the bank.
+**Witness and case.** A witness is entirely its Lean definition. A case is a situation in the world. Its content includes facts that a modelling choice maps into Lean. The bank connects them: its entry for the case cites the declarations whose hypotheses state the modelling premises, and says which premises the case's evidence is taken to satisfy. No declaration refers to a case (§3). The case, its evidence, its sealed claims, its exposure, its evidential independence and conclusions about the world stay in the bank.
 
 ## 11. Generated presentations
 
