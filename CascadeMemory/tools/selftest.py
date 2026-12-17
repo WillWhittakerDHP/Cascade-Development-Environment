@@ -115,6 +115,38 @@ def cross_subject():
     check("the same dispositions are generated for programs, with the disposition as recorded",
           len(mine) == 1 and mine[0]["disposition"] == legacy[one]["disposition"]
           and [x["id"] for x in mine[0]["sections"]] == legacy[one].get("sections", []), json.dumps(index.get(one))[:400])
+
+    # the revision of a card that a subject read is recorded by subject and by card (#455)
+    sub = lambda s, f: os.path.join(fresh_tmp, "CascadeMemory", "subjects", s, f)
+    get = lambda s, f: json.load(open(sub(s, f), encoding="utf-8"))
+    def put(s, f, card, entry):
+        j = get(s, f)
+        j["cards"][card] = entry
+        json.dump(j, open(sub(s, f), "w", encoding="utf-8"))
+    was = get(user, "seed.json")["cards"][one]
+    check("the card index gives, for each subject, the revision of the card that subject read",
+          was["revision"] and mine[0].get("card_revision") == was["revision"] and index[one]["card_revision"] == was["revision"],
+          json.dumps(index.get(one))[:400])
+    put(owner, "seed.json", one, dict(was, revision="0" * 16, read={"store": "edition:trial", "on": "2026-01-01"}))
+    put(owner, "legacy.json", one, {"disposition": "outside", "sections": [], "note": "Selftest: read and set aside."})
+    run(fresh_tmp, "build", "all")
+    entry = json.load(open(os.path.join(fresh_tmp, "CascadeMemory", "subjects", "cards.json"), encoding="utf-8"))["cards"][one]
+    rep = json.loads(run(fresh_tmp, "sources", "all", "--json"))
+    rows = {r["subject"]: r for r in rep["sources"] if r["card"] == one}
+    check("two subjects that read one card at different revisions each keep their own, and the index names no single one",
+          entry["card_revision"] is None
+          and {t["subject"]: t["card_revision"] for t in entry["treated"]} == {user: was["revision"], owner: "0" * 16}
+          and rows[user]["source_revision"] == was["revision"] and rows[owner]["source_revision"] == "0" * 16
+          and rows[owner]["read"] == {"store": "edition:trial", "on": "2026-01-01", "recorded": "for this card"}
+          and rows[owner]["disposition"] == "outside" and rows[user]["sections"] == legacy[one].get("sections", [])
+          and rep["summary"]["read_at_more_than_one_revision"] == [one], json.dumps(entry)[:300] + json.dumps(rows)[:600])
+    put(owner, "legacy.json", "zzzz9999", {"disposition": "outside", "sections": [], "note": "Selftest: never pulled."})
+    rep = json.loads(run(fresh_tmp, "sources", owner, "--json"))
+    row = next(r for r in rep["sources"] if r["card"] == "zzzz9999")
+    out = run(fresh_tmp, "sources", owner)
+    check("a card disposed of with no recorded read is listed as NOT READ",
+          row["state"] == "NOT READ" and row["source_revision"] is None and row["read"] is None
+          and rep["summary"]["not_read"] == 1 and "zzzz9999  " in out and "NOT READ: " in out, json.dumps(row) + out[-500:])
     shutil.rmtree(fresh_tmp)
 
     tmp = fresh()                                     # the home is removed: the other subject's use has nothing to point at
@@ -260,6 +292,12 @@ def seeding():
           and "NOT READ" in out, out + json.dumps(a))
     check("a card whose sources cannot be read keeps the cited Lean of the earlier read",
           len(b.get("lean", [])) == 1 and "unread_sources" in b and "unread" not in b, json.dumps(b))
+    rows = {r["card"]: r for r in json.loads(run(tmp, "sources", "trial", "--json"))["sources"]}
+    check("the sources of a subject say which revision was read, from which store, and what could not be read again",
+          rows["aaaaaaaa"]["state"] == "read earlier" and rows["aaaaaaaa"]["source_revision"] == "rev-aaaaaaaa"
+          and rows["bbbbbbbb"]["state"] == "read" and "unread_sources" in rows["bbbbbbbb"]
+          and rows["bbbbbbbb"]["read"]["store"] == "production" and rows["bbbbbbbb"]["read"]["recorded"] == "for this card"
+          and rows["bbbbbbbb"]["disposition"] is None, json.dumps(rows))
     out = run(tmp, "check", "trial", expect=1)
     errors = [l for l in out.split("\n") if l.startswith("ERROR:")]
     check("the check reports seed entries that come from an earlier read, as warnings",

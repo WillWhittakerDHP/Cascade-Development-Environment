@@ -21,6 +21,8 @@ Commands (SUBJECT is a subject id):
   impact SUBJECT DECL...                          what depends on these declarations: results, passages, open items
   changes SUBJECT [--against REV]                 statements and definitions that changed since REV (default HEAD)
   verify SUBJECT|all [--changed REV] [--plan]     elaborate afresh, regenerate the facts, compare with facts.json, check
+  sources SUBJECT|all [--json]                    for every inherited card: which revision of it each subject read, from
+                                                  which store and when, or NOT READ (reads no network)
   seed SUBJECT [--card ID]... [--decl NAME]...    pull inherited cards from research memory (needs CASCADE_LAB_TOKEN)
   bridge SUBJECT NAME                             check a bridge file against its pinned inherited tree (needs git and Lean)
   new SUBJECT --title T --module M                start a subject
@@ -3113,16 +3115,130 @@ def index_md(subjects):
     return "\n".join(out) + "\n"
 
 
+SEED_LABEL = re.compile(r"(production research memory(?: at [0-9a-f]+)?|working edition (\S+)), read (\d{4}-\d{2}-\d{2})")
+
+
+def card_source(S, c):
+    """What subject S records about its own read of inherited card `c`.
+
+    `revision` is the research record's revision (`research_get(c)` gives it as `record.revision`: a digest of what
+    the card claims) as it stood in the store and on the day of `read`.  It is recorded by subject and by card, in
+    the subject's seed.json: two subjects that take up one card may have read it at different revisions.
+    `state`: `read`; `read earlier` (the last attempt to read it again failed, and the entry is the earlier one); or
+    `NOT READ` (the subject disposed of a card its seed has no revision for)."""
+    v = S.seed.get("cards", {}).get(c)
+    out = {"revision": None, "version": None, "read": None, "state": "NOT READ"}
+    if v is None:
+        return dict(out, problem="the subject's seed has no entry for this card: no read of it is recorded")
+    out.update(revision=v.get("revision") or None, version=v.get("version"))
+    if v.get("read"):
+        out["read"] = {"store": v["read"].get("store"), "on": v["read"].get("on"), "recorded": "for this card"}
+    else:                                          # an older seed: one label for every card it read
+        whole, m = S.seed.get("read") or {}, SEED_LABEL.fullmatch(S.seed.get("memory") or "")
+        if len(whole.get("stores") or []) == 1:
+            out["read"] = {"store": whole["stores"][0], "on": whole.get("on"), "recorded": "for the whole seed"}
+        elif m:
+            out["read"] = {"store": "edition:" + m.group(2) if m.group(2) else "production", "on": m.group(3),
+                           "recorded": "for the whole seed"}
+    if not out["revision"]:
+        return dict(out, problem="the subject's seed records no revision for this card")
+    out["state"] = "read"
+    if v.get("unread"):
+        out.update(state="read earlier", unread=v["unread"],
+                   problem=f"could not be read again on {v['unread'].get('on')} ({v['unread'].get('error')}): the revision "
+                           "is that of the earlier read")
+    if v.get("unread_sources"):
+        out["unread_sources"] = v["unread_sources"]
+    return out
+
+
+def card_sources(subjects):
+    """One row for every card a subject has disposed of or holds in its seed: the disposition and the read behind it."""
+    rows = []
+    for S in subjects:
+        legacy = S.legacy.get("cards", {})
+        for c in sorted(set(legacy) | set(S.seed.get("cards", {}))):
+            v, src = legacy.get(c) or {}, card_source(S, c)
+            row = {"card": c, "subject": S.id, "disposition": v.get("disposition"), "sections": list(v.get("sections", [])),
+                   "source_revision": src["revision"], "source_version": src["version"], "read": src["read"],
+                   "state": src["state"]}
+            row.update({k: src[k] for k in ("problem", "unread", "unread_sources") if k in src})
+            rows.append(row)
+    return sorted(rows, key=lambda r: (r["card"], r["subject"]))
+
+
+def sources_report(subjects):
+    rows = card_sources(subjects)
+    revs = {}
+    for r in rows:
+        if r["source_revision"]:
+            revs.setdefault(r["card"], set()).add(r["source_revision"])
+    names = revision_names()
+    return {"format": "MEMORY-SOURCES-1",
+            "about": "One row for each inherited card a subject has disposed of (or holds in its seed with no disposition "
+                     "yet: `disposition` null). `source_revision` is the research record's revision, as research_get(id) "
+                     "returns it in `record.revision`, when this subject read the card: in the store `read.store` on the "
+                     "day `read.on`. It is recorded per subject and per card. The card has changed since the read exactly "
+                     "when the record's present revision is another string; a revision covers the card's body, kind, "
+                     "grade, version, Lean, bridge and dependencies. `read.recorded` says whether the store and day were "
+                     "recorded for this card or once for the whole seed (an older seed). `state` is `read`, `read earlier` "
+                     "(the last attempt to read it again failed) or `NOT READ`. Nothing here was read from the network: "
+                     "this is what the subjects' seed.json and legacy.json say in this tree.",
+            "open_revision": names[0] if names else None,
+            "subjects": {S.id: {"title": S.title, "seed_memory": S.seed.get("memory"), "seed_read": S.seed.get("read")}
+                         for S in subjects},
+            "summary": {"rows": len(rows), "cards": len({r["card"] for r in rows}),
+                        "read": sum(r["state"] == "read" for r in rows),
+                        "read_earlier": sum(r["state"] == "read earlier" for r in rows),
+                        "not_read": sum(r["state"] == "NOT READ" for r in rows),
+                        "no_disposition": sum(r["disposition"] is None for r in rows),
+                        "read_at_more_than_one_revision": sorted(c for c, v in revs.items() if len(v) > 1)},
+            "sources": rows}
+
+
+def cmd_sources(subjects, as_json=False):
+    """Read-only: for every card, which revision of it each subject read, where and when.  No network."""
+    rep = sources_report(subjects)
+    if as_json:                                    # one row a line: a Lab job returns only the end of a long output
+        head = {k: v for k, v in rep.items() if k != "sources"}
+        print(json.dumps(head, ensure_ascii=False, sort_keys=True)[:-1] + ', "sources": [')
+        print(",\n".join(json.dumps(r, ensure_ascii=False, sort_keys=True) for r in rep["sources"]))
+        print("]}")
+        return
+    if rep["open_revision"]:
+        print(f"note: revision '{rep['open_revision']}' is in this tree: what follows may describe provisional work")
+    print(f"{'card':<10}{'subject':<14}{'disposition':<14}{'revision read':<18}{'read from':<22}{'on':<12}passages")
+    for r in rep["sources"]:
+        read = r["read"] or {}
+        where = (read.get("store") or "not recorded") + ("" if read.get("recorded") != "for the whole seed" else " (seed)")
+        print(f"{r['card']:<10}{r['subject']:<14}{r['disposition'] or 'NONE':<14}{r['source_revision'] or 'NOT READ':<18}"
+              f"{where:<22}{read.get('on') or '-':<12}{' '.join(r['sections']) or '-'}")
+        if r.get("problem"):
+            print(f"{'':<10}{'NOT READ' if r['state'] == 'NOT READ' else r['state']}: {r['problem']}")
+        if r.get("unread_sources"):
+            print(f"{'':<10}its cited Lean could not be read on {r['unread_sources'].get('on')}")
+    n = rep["summary"]
+    print(f"\n{n['rows']} rows, {n['cards']} cards: {n['read']} read, {n['read_earlier']} read earlier and not since, "
+          f"{n['not_read']} NOT READ, {n['no_disposition']} without a disposition."
+          + ("" if not n["read_at_more_than_one_revision"] else
+             " Read at more than one revision: " + ", ".join(n["read_at_more_than_one_revision"]) + "."))
+    print("(seed) marks a store and day recorded once for the whole seed, not for the card. Compare `revision read` with "
+          "`record.revision`\nfrom research_get(id) to see whether a card has changed since; this command reads no network.")
+
+
 def cards_json(subjects):
     """The card index for programs (the research server reads it at the deployed commit): the same dispositions as
-    cards.md, keyed by card."""
+    cards.md, keyed by card.  Each treatment carries `card_revision`, the revision of the card that subject read
+    (null when its seed records none).  The entry's own `card_revision` is the one the deployed reader compares with
+    the card being returned: the revision every treating subject read, or null when two of them read different ones,
+    so that a reader that knows only the entry never reports one subject's read as another's."""
     by = {S.id: S for S in subjects}
     cards = {}
     for r in cards_index(subjects):
-        seen = next((by[t["subject"]].seed.get("cards", {}).get(r["id"], {}) for t in r["treated"]
-                     if r["id"] in by[t["subject"]].seed.get("cards", {})), {})
-        cards[r["id"]] = {"title": r["title"], "card_revision": seen.get("revision"),
-                          "treated": [dict(t, title=by[t["subject"]].title) for t in r["treated"]]}
+        treated = [dict(t, title=by[t["subject"]].title, card_revision=card_source(by[t["subject"]], r["id"])["revision"])
+                   for t in r["treated"]]
+        read = {t["card_revision"] for t in treated if t["card_revision"]}
+        cards[r["id"]] = {"title": r["title"], "card_revision": read.pop() if len(read) == 1 else None, "treated": treated}
     return json.dumps({"format": "MEMORY-CARDS-1", "subjects": {S.id: S.title for S in subjects}, "cards": cards},
                       ensure_ascii=False, indent=0, sort_keys=True) + "\n"
 
@@ -3138,7 +3254,8 @@ def write_shared(subjects):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["facts", "build", "check", "verify", "show", "find", "impact", "changes", "seed",
-                                        "bridge", "add", "amend", "answer", "review", "dispose", "new", "examine", "revision"])
+                                        "bridge", "add", "amend", "answer", "review", "dispose", "new", "examine", "revision",
+                                        "sources"])
     ap.add_argument("subject")
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--view", default="mathematics", choices=VIEWS)
@@ -3189,6 +3306,8 @@ def main():
             for S in subjects:
                 print(f"== {S.id}"); cmd_find(S, a.rest)
             return
+        if a.command == "sources":
+            return cmd_sources(subjects, a.json)
         if a.command in ("check", "build"):
             ok = all([(cmd_build(S) if a.command == "build" else cmd_check(S)) for S in subjects])
             if ok and a.command == "build":
@@ -3212,6 +3331,8 @@ def main():
         return cmd_impact(S, a.rest)
     if a.command == "changes":
         return cmd_changes(S, a.against)
+    if a.command == "sources":
+        return cmd_sources([S], a.json)
     if a.command == "bridge":
         return cmd_bridge(S, a.rest[0], a)
     if a.command == "examine":
