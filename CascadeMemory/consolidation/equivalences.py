@@ -10,7 +10,8 @@ What counts as an equivalence between two definitions here, all read from elabor
                               exactly the first's converse, digest for digest)
   unfolded_body               a theorem `P xs ↔ E` (or `=`) where `E` is, structurally, the body of another
                               definition `Q` with its parameters renamed
-  equiv_value                 a value of an `Equiv`/`Iso`-like type between two types of the population
+  equiv_value                 a value of an `Equiv`/`Iso`-like type (by its head's name: …Equiv, …Iso, ≃) between
+                              two types or structures of the population
   alias_definition            a definition whose body is another population constant applied to its own
                               parameters (no theorem needed: it unfolds to the other)
 
@@ -159,7 +160,8 @@ class Finder:
             if d["kind"] in ("definition", "abbrev") and "body" in d and not d.get("type_is_prop"):
                 # an alias: the body is another population constant applied to the definition's own parameters
                 b = self.applied(d["body"], unit)
-                if b and b[1] is not None and an.root[b[1]] != d["i"]:
+                # … every parameter passed on, once (a constant function returning another constant is no alias)
+                if b and b[1] is not None and an.root[b[1]] != d["i"] and sorted(b[3]) == list(range(d["body"]["params"])):
                     me = (an.B.dig[d["i"]], d["i"], d["name"], list(range(d["body"]["params"])))
                     if me[0] != b[0]:
                         self.add(me, b, "alias_definition", d, [], "unfolds to the other by definition")
@@ -171,7 +173,7 @@ class Finder:
                         sides = []
                         for x in ends:
                             i = self.pop.resolve(x[2:], unit)
-                            if i is not None and an.top(D[i]):
+                            if i is not None and an.top(D[i]) and what_kind(D[i]) in ("type", "structure"):
                                 sides.append((an.B.dig[i], i, x[2:], []))
                         if len(sides) == 2 and sides[0][1] != sides[1][1]:
                             self.add(sides[0], sides[1], "equiv_value", d, self.hyps(d), f"a value of {s['head']}")

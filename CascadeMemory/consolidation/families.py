@@ -400,13 +400,14 @@ class Analysis:
             if (m["name"], m["unit"]) != (surv["name"], surv["unit"]):
                 touch.add(m["file"])
                 touch.update(m["callers"])
+        delete = sorted({m["file"] for m in members if (m["name"], m["unit"]) != (surv["name"], surv["unit"])})
         tiers = sorted({m["tier"] for m in members}, key=TIER_RANK.get)
         fam = {"id": f"{cls[0]}-{digest[:16]}", "class": cls[1], "digest": digest, "tiers": "+".join(tiers),
                "experimental_copy_of_adopted": "foundation" in tiers and len(tiers) > 1,
                "members": members, "member_count": len(members),
                "users": sum(m["users"] for m in members),
                "names": sorted({m["name"] for m in members}),
-               "evidence": evidence, "survivor": surv, "touch_files": sorted(touch),
+               "evidence": evidence, "survivor": surv, "touch_files": sorted(touch), "delete_files": delete,
                "depth": min(self.depth[i] for i in idxs)}
         fam.update(more)
         return fam
@@ -503,9 +504,12 @@ def what_kind(d):
     return "function" if d.get("binders") or d.get("body", {}).get("params") else "value"
 
 
-def clusters(fams):
-    """Families that share a file a migration would touch, as connected components; inside one, definitions
-    before the statements that mention them (by dependency depth)."""
+def clusters(fams, files_of=None, prefix="K"):
+    """Families that share a file, as connected components; inside one, definitions before the statements that
+    mention them (by dependency depth).  By default the files are all those a migration would touch (members
+    that go, and their callers): components are then disjoint work.  With `delete_files` the components share
+    only the files declarations are deleted from; two of them may still meet in a caller's file."""
+    files_of = files_of or (lambda f: f["touch_files"] or [m["file"] for m in f["members"]])
     parent = {}
 
     def find(x):
@@ -514,7 +518,7 @@ def clusters(fams):
             x = parent[x]
         return x
     for f in fams:
-        files = f["touch_files"] or [m["file"] for m in f["members"]]
+        files = files_of(f) or [m["file"] for m in f["members"]]
         first = ("file", files[0])
         parent.setdefault(("fam", f["id"]), ("fam", f["id"]))
         for x in [("fam", f["id"])] + [("file", p) for p in files]:
@@ -527,8 +531,8 @@ def clusters(fams):
     out = []
     for key, fs in comps.items():
         fs.sort(key=lambda f: (f["depth"], f["class"], f["id"]))
-        files = sorted({p for f in fs for p in (f["touch_files"] or [m["file"] for m in f["members"]])})
-        cid = "K-" + h(*[f["id"] for f in fs])[:12]
+        files = sorted({p for f in fs for p in (files_of(f) or [m["file"] for m in f["members"]])})
+        cid = prefix + "-" + h(*[f["id"] for f in fs])[:12]
         out.append({"id": cid, "families": [f["id"] for f in fs], "family_count": len(fs), "files": files,
                     "file_count": len(files), "by_class": count_by(fs, lambda f: f["class"])})
     out.sort(key=lambda c: (-c["family_count"], c["id"]))
@@ -554,10 +558,15 @@ def build(dump=None):
         if f["id"] in ids:
             raise SystemExit(f"two families with id {f['id']}")
         ids[f["id"]] = f
-    cl = clusters([f for f in fams if f.get("rank") != "lead"])      # leads are not migration work yet
+    work = [f for f in fams if f.get("rank") != "lead"]              # leads are not migration work yet
+    cl = clusters(work)
+    dcl = clusters(work, lambda f: f["delete_files"], "L")
     where = {fid: c["id"] for c in cl for fid in c["families"]}
+    dwhere = {fid: c["id"] for c in dcl for fid in c["families"]}
     for f in fams:
         f["cluster"] = where.get(f["id"])
+        f["delete_cluster"] = dwhere.get(f["id"])
+    an.delete_clusters = dcl
     return an, fams, cl
 
 
@@ -578,7 +587,10 @@ def summary(an, fams, cl):
     for c, k in count_by(fams, lambda f: f["class"]).items():
         lines.append(f"- {c}: {k}")
     lines.append(f"- with an adopted foundation member beside others (experimental copy of adopted): "
-                 f"{sum(1 for f in fams if f['experimental_copy_of_adopted'])}")
+                 f"{sum(1 for f in fams if f['experimental_copy_of_adopted'])}, of which "
+                 f"{sum(1 for f in fams if f['experimental_copy_of_adopted'] and f.get('rank') != 'lead')} are not leads")
+    lines.append("- leads (to be read before any migration): relabelled_type, converse_implications, half_of_iff, "
+                 "duplicate_statement_swapped, duplicate_statement_loose, duplicate_statement_reordered, special_case")
     sc = count_by([f for f in fams if "scope" in f], lambda f: f["class"] + " / " + f["scope"])
     if sc:
         lines += ["", "## Equivalences by scope", ""]
@@ -590,6 +602,13 @@ def summary(an, fams, cl):
               f"{len(cl)} clusters over {len({p for c in cl for p in c['files']})} files; the largest:", "",
               "| cluster | families | files |", "|---|---:|---:|"]
     for c in cl[:15]:
+        lines.append(f"| {c['id']} | {c['family_count']} | {c['file_count']} |")
+    dcl = an.delete_clusters
+    lines += ["", f"The largest component is held together by callers' files. Components over only the files declarations "
+              f"would be deleted from (`delete_clusters`; two of them can still meet in a caller's file): {len(dcl)} over "
+              f"{len({p for c in dcl for p in c['files']})} files; the largest:", "",
+              "| cluster | families | files |", "|---|---:|---:|"]
+    for c in dcl[:10]:
         lines.append(f"| {c['id']} | {c['family_count']} | {c['file_count']} |")
     lines += ["", "## The 40 largest families (members × users, then members)", "",
               "| family | class | tiers | members | users | proposed survivor | names |", "|---|---|---|---:|---:|---|---|"]
@@ -612,8 +631,10 @@ def cmd_families(a):
            "counts": {"by_class": count_by(fams, lambda f: f["class"]),
                       "by_class_and_tiers": count_by(fams, lambda f: f["class"] + " / " + f["tiers"]),
                       "experimental_copy_of_adopted": sum(1 for f in fams if f["experimental_copy_of_adopted"]),
-                      "clusters": len(cl)},
-           "families": fams, "clusters": cl}
+                      "work_families": sum(1 for f in fams if f.get("rank") != "lead"),
+                      "lead_families": sum(1 for f in fams if f.get("rank") == "lead"),
+                      "clusters": len(cl), "delete_clusters": len(an.delete_clusters)},
+           "families": fams, "clusters": cl, "delete_clusters": an.delete_clusters}
     (finder.FAMILIES / "families.json").write_text(json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n",
                                                    encoding="utf-8")
     (finder.FAMILIES / "SUMMARY.md").write_text(summary(an, fams, cl), encoding="utf-8")
