@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 namespace B027.HistoryRecords
 
-open Set
+open Set AdmitWithdraw
 open scoped Classical
 
 /-! ## A. Item 9: the exact condition -/

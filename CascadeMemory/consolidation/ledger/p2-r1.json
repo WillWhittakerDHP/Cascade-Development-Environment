@@ -330,6 +330,67 @@
    "callers_rewritten": {},
    "why": "a research theorem with the adopted theorem's statement and no users; what it contributes is the proof, which stays without a second name for the statement",
    "commit": ""
+  },
+  {
+   "family": "U-83c8cf64a7983f0b",
+   "class": "relabelled_type",
+   "decision": "merged",
+   "scope": "two of the three members: B020.Op and B027.HistoryRecords.Op were the same construction (insert or erase a named item of a Finset, folded over a list), not only the same shape",
+   "survivor": {
+    "name": "AdmitWithdraw.Op",
+    "file": "CascadeMemory/Successor/Research/AdmitWithdraw.lean"
+   },
+   "deleted": [
+    {
+     "name": "B020.Op",
+     "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+     "kind": "inductive"
+    },
+    {
+     "name": "B020.Op.apply",
+     "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B020.applyOps",
+     "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B027.HistoryRecords.Op",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "kind": "inductive (moved to the neutral module as AdmitWithdraw.Op)"
+    },
+    {
+     "name": "B027.HistoryRecords.Op.ground",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "kind": "definition (moved)"
+    },
+    {
+     "name": "B027.HistoryRecords.Op.apply",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "kind": "definition (moved)"
+    },
+    {
+     "name": "B027.HistoryRecords.run",
+     "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+     "kind": "definition (moved, now for any type with decidable equality)"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "EntryLedger.PoolOp",
+     "why": "distinct mathematics: its two constructors act on a ledger state (State P D) by withdraw and by acceptWhere, with a status transition stepPool (an absent clause stays absent on acceptDoc); it is not insert/erase on a Finset, and sharing the tag type would rename acceptDoc to admit and attach a Finset action that the pooled presentation does not have"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean": 3,
+    "CascadeMemory/Successor/Research/B027/HistoryRecords.lean": 8,
+    "CascadeMemory/Successor/Research/B027/HistoryRecords2.lean": 18
+   },
+   "why": "accept/withdraw of a named report (B020) and admit/withdraw of a ground (B027) are one notion; it now lives in the new neutral module Research/AdmitWithdraw.lean (Mathlib only), imported by both, so neither line of work imports the other",
+   "commit": ""
   }
  ]
 }
