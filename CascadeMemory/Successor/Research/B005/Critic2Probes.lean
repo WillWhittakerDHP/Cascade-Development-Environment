@@ -68,12 +68,12 @@ theorem hdown_needed :
 
 /-- **P3.** The characterization can hold for a pair that is not obstruction-complete. -/
 theorem obsComplete_not_necessary :
-    ¬ ObsComplete finSets Set.univ ∧
-      (RFut finSets Set.univ Set.univ ↔ Obs finSets Set.univ = Obs finSets Set.univ) := by
+    ¬ ObsComplete finIssue Set.univ ∧
+      (RFut finIssue Set.univ Set.univ ↔ Obs finIssue Set.univ = Obs finIssue Set.univ) := by
   refine ⟨fun h => ?_, ⟨fun _ => rfl, fun _ => (rfut_equivalence _).refl _⟩⟩
   obtain ⟨S, -, hS⟩ := h Set.univ subset_rfl (fun h => Set.infinite_univ h)
-  have : S ∈ Obs finSets Set.univ := ⟨Set.subset_univ _, hS⟩
-  rw [Obs_finSets] at this
+  have : S ∈ Obs finIssue Set.univ := ⟨Set.subset_univ _, hS⟩
+  rw [Obs_finIssue] at this
   exact this
 
 /-! ## P4. Withdrawal futures are restriction futures (C8 is an instance of C3) -/
@@ -119,10 +119,10 @@ theorem futureEquiv_iff_supports_via_RFut (C₁ C₂ : Set P) (h₁ : C₁.Finit
 
 end Bridge
 
-/-- The release's infinite countermodel is literally `finSets`: its non-excluding catalogues are the
-finite sets of naturals.  So `future_needs_finite` and `finSets_Obs_eq_not_rfut` are one example. -/
-theorem nonEx_infinite_eq_finSets :
-    nonEx Set.univ Cascade.Support.Infinite.prem Cascade.Support.Infinite.q Set.univ = finSets := by
+/-- The release's infinite countermodel is literally `finIssue`: its non-excluding catalogues are the
+finite sets of naturals.  So `future_needs_finite` and `finIssue_Obs_eq_not_rfut` are one example. -/
+theorem nonEx_infinite_eq_finIssue :
+    nonEx Set.univ Cascade.Support.Infinite.prem Cascade.Support.Infinite.q Set.univ = finIssue := by
   ext S
   change (¬ Cascade.Support.Excludes _ _ _ _ S) ↔ S.Finite
   rw [Cascade.Support.Infinite.excludes_iff]

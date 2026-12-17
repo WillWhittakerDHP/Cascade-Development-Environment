@@ -333,6 +333,40 @@
    },
    "why": "Stable T r was IsBisim T r for every setoid r (stable_iff_isBisim, unconditional), so stability is IsBisim at a setoid and the block form is a theorem about it. Four files use it, not eight. The two CE-02 preserved critic copies do not compile in the tree (their imports name modules by the LIB-P01 package paths); they got the rename, and in the critic-1 copy its stable_iff_back and isBisim_iff_back became one statement, so one is kept. Both copies were checked in a scratch copy with the imports corrected: they elaborate. Outside the tree: library records that cite Stable or stable_iff_isBisim by name (CARD-0015, FRM-0001 are named in the critic file) now need isBisim_iff_blocks; not changed here.",
    "commit": "930f01f22f26a730550ecfcb2dad7d9a7ab3b4d3"
+  },
+  {
+   "family": "X-flathp-pivotal",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B3A08.Contribution.OnlyAt / Pivotal / CanMatterAt",
+    "file": "COMMISSIONS/B3-A08/organized/Contribution.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR18.FlatHalpernPearl.OnlyAt",
+     "file": "Research/Organized/FlatHalpernPearl.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "RR18.FlatHalpernPearl.Pivotal",
+     "file": "Research/Organized/FlatHalpernPearl.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "RR18.FlatHalpernPearl.CanMatterAt",
+     "file": "Research/Organized/FlatHalpernPearl.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "Research/Organized/FlatHalpernPearl.lean": 0
+   },
+   "why": "the three definitions were, by the file's own header, verbatim copies of B3A08.Contribution's at X := fun _ => Bool; the file's two theorems are statements about A08's notions (card s6kn8mzg is B3-A08's). It now imports COMMISSIONS/B3-A08/organized/Contribution.lean and opens the three names; its statements elaborate unchanged. The import is of the commission whose notions the file is about.",
+   "commit": "0c9171d176743b994ed6b2e5f13d45c1db178312"
   }
  ]
 }

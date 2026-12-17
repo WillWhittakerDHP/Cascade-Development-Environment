@@ -256,22 +256,18 @@ theorem obsComplete_of_finitary {I : Issue W} (hI : Finitary I) (Γ : Set W) : O
 
 /-! ### Finiteness is needed -/
 
-/-- The finite subsets of `ℕ`. -/
-def finSets : Issue ℕ := {s | s.Finite}
+/-! The finite subsets of `ℕ` are `B004.OverlapResolution.finIssue`. -/
 
-theorem isIssue_finSets : IsIssue finSets :=
-  ⟨Set.finite_empty, fun _ _ h hs => Set.Finite.subset hs h, fun w => Set.finite_singleton w⟩
-
-theorem Obs_finSets (Γ : Set ℕ) : Obs finSets Γ = ∅ :=
+theorem Obs_finIssue (Γ : Set ℕ) : Obs finIssue Γ = ∅ :=
   Set.eq_empty_iff_forall_notMem.2 fun S hS => finiteSets_no_obstruction.2.2 ⟨S, hS.2⟩
 
 /-- **T3, counterexample.** For the issue of finite subsets of `ℕ` (a genuine `IsIssue`), `univ`
 and `∅` have the same (empty) obstruction catalogue but different futures (indeed different
 reports).  One finite family (`∅`) does not suffice. -/
-theorem finSets_Obs_eq_not_rfut :
-    IsIssue finSets ∧ Obs finSets Set.univ = Obs finSets ∅ ∧ (∅ : Set ℕ).Finite ∧
-      ¬ RFut finSets Set.univ ∅ := by
-  refine ⟨isIssue_finSets, by rw [Obs_finSets, Obs_finSets], Set.finite_empty, fun h => ?_⟩
+theorem finIssue_Obs_eq_not_rfut :
+    IsIssue finIssue ∧ Obs finIssue Set.univ = Obs finIssue ∅ ∧ (∅ : Set ℕ).Finite ∧
+      ¬ RFut finIssue Set.univ ∅ := by
+  refine ⟨isIssue_finIssue, by rw [Obs_finIssue, Obs_finIssue], Set.finite_empty, fun h => ?_⟩
   have := (h.report).2 Set.finite_empty
   exact Set.infinite_univ this
 
