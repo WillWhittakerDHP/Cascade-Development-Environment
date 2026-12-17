@@ -1,6 +1,6 @@
 """The compaction stop hook (.claude/hooks/cascade_stop.py), driven with hook inputs as Claude Code sends them.
     python3 scripts/tests/cascade_stop_test.py
-No lab is contacted (CASCADE_LAB_URL unset): markers, notices and the guard are what is tested here.
+No live Lab is contacted. Tests that need a Lab or Git remote use local fixtures.
 """
 import json
 import os
@@ -356,6 +356,8 @@ sh("git", "clone", "-q", str(remote), str(work))
 (work / ".gitignore").write_text("*.log\n")
 (work / "keep.py").write_text("x = 1\n")
 (work / "gone.py").write_text("y = 2\n")
+(work / "private").mkdir()
+(work / "private/reference.txt").write_text("published template\n")
 sh("git", "add", "-A", cwd=work); sh("git", "commit", "-qm", "base", cwd=work); sh("git", "push", "-q", "origin", "main", cwd=work)
 sh("git", "checkout", "-qb", "claude/eng-x", cwd=work)
 (work / "done.py").write_text("committed, never pushed\n")
@@ -368,6 +370,8 @@ sh("git", "add", "done.py", cwd=work); sh("git", "commit", "-qm", "unpushed", cw
 (work / "leak.txt").write_text("k = " + "gh" + "p_" + "a" * 36 + "\n")   # credential content: not saved
 (work / "__pycache__").mkdir(); (work / "__pycache__/m.pyc").write_text("b")  # build product: not saved
 (work / "run.log").write_text("ignored\n")                     # .gitignore: not saved
+(work / "private/reference.txt").write_text("local private input\n")
+(work / "opaque.txt").write_bytes(b"\0private\n")
 before = sh("git", "status", "--porcelain", cwd=work), sh("git", "rev-parse", "HEAD", cwd=work)
 WENV = dict(GENV, CLAUDE_PROJECT_DIR=str(work))
 e_t = transcript("e.jsonl", "Commission: CE-99\n\nFix the thing.")
@@ -376,8 +380,8 @@ rc, o, _ = hook({"hook_event_name": "PreCompact", "session_id": "elead1", "trans
 st = json.loads((T / "home/stopped/elead1.json").read_text())
 w = (st.get("wip") or [{}])[0]
 ok(w.get("state") == "pushed" and w.get("target") == "claude/eng-x", "CE lead: unfinished work pushed to its branch", w)
-ok(sorted(x.split(" ")[0] for x in w.get("skipped", [])) == [".env", "__pycache__/m.pyc", "leak.txt"],
-   "credentials and build products are not saved, and are listed", w.get("skipped"))
+ok(w.get("skipped") == ["5 path(s) excluded by name, binary format or credential scan"],
+   "protected inputs, credentials and build products are counted without including their paths", w.get("skipped"))
 ok((sh("git", "status", "--porcelain", cwd=work), sh("git", "rev-parse", "HEAD", cwd=work)) == before,
    "the session's HEAD, index and working tree are untouched")
 msg = sh("git", "log", "-1", "--format=%B", w.get("commit", "HEAD"), cwd=work)
@@ -395,6 +399,7 @@ sh("git", "checkout", "-qB", "claude/successor", w["commit"], cwd=fresh)
 sh("git", "reset", "-q", "--mixed", w["base"], cwd=fresh)
 same = all((fresh / p).read_text() == (work / p).read_text() for p in ("keep.py", "sub/new.py", "staged.py", "done.py"))
 ok(same and not (fresh / "gone.py").exists() and not (fresh / ".env").exists() and not (fresh / "leak.txt").exists()
+   and not (fresh / "opaque.txt").exists() and (fresh / "private/reference.txt").read_text() == "published template\n"
    and sh("git", "rev-parse", "HEAD", cwd=fresh) == before[1], "fresh clone recovers edits, new files, deletions and the unpushed commit")
 # A failed save is loud, and the one retry command is allowed; nothing else is.
 sh("git", "remote", "set-url", "origin", str(T / "nowhere.git"), cwd=work)
@@ -569,6 +574,14 @@ ok(any(x.startswith(".claude/worktrees/own-task/ ") for x in recs[0].get("skippe
    "cwd in the lead's own worktree: the main checkout's save lists it and holds no gitlink", recs[0].get("skipped"))
 kept = run("git", "rev-parse", "refs/cascade-wip/wlead4", cwd=lead).stdout.strip(), run("git", "rev-parse", "refs/worktree/cascade-wip/wlead4", cwd=own).stdout.strip()
 ok(kept == (recs[0].get("commit"), c), "cwd in the lead's own worktree: each checkout keeps its own save ref for a retry", kept)
+for checkout in (lead, own):
+    sh("git", "checkout", "-q", "--detach", "HEAD", cwd=checkout)
+hook({"hook_event_name": "PreCompact", "session_id": "wlead-detached", "transcript_path": e_t,
+      "trigger": "auto", "cwd": str(own)}, env=LENV2)
+recs = json.loads((T / "home/stopped/wlead-detached.json").read_text())["wip"]
+ok(len(recs) == 2 and all(r["state"] == "pushed" for r in recs)
+   and len({r["target"] for r in recs}) == 2 and {r["target"] for r in recs} <= set(heads()),
+   "two detached lead checkouts have separate verified fallback branches", recs)
 
 # 11e. A submodule the parent commit already has behaves as before: its moved commit is saved as the gitlink it was.
 lib, remote3, lead3 = T / "lib", T / "remote3.git", T / "lead3"
@@ -587,5 +600,63 @@ moved = sh("git", "rev-parse", "HEAD", cwd=lead3 / "lib").strip()
 ok(w.get("state") == "pushed" and sorted(w.get("files", [])) == ["M\tf.txt", "M\tlib"] and not w.get("skipped")
    and links(w.get("commit", "HEAD"), lead3) == [f"160000 commit {moved}\tlib"],
    "a submodule the parent already tracks: its new commit is saved as before", (w, links(w.get("commit", "HEAD"), lead3)))
+
+# 12. A specialist's compaction only verifies its own live, deliberately pushed checkpoint.
+class CheckpointLab(Lab):
+    receipts = []
+
+    def do_POST(self):
+        b = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.receipts.append((self.path, b))
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.end_headers()
+        self.wfile.write(b'{"ok": true, "result": {"return_id": "test-return"}}')
+
+
+srv = HTTPServer(("127.0.0.1", 0), CheckpointLab)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+spec_env = dict(LENV2, CASCADE_LAB_URL=f"http://127.0.0.1:{srv.server_port}", CASCADE_LAB_TOKEN="test")
+ce_spec = transcript("ce-spec.jsonl", "Commission: CE-99\nparticipant_id: engineer-1\n")
+spec = {"hook_event_name": "PreCompact", "session_id": "spec-verified", "agent_id": "a1",
+        "agent_transcript_path": ce_spec, "cwd": str(b2)}
+sh("git", "push", "-qu", "origin", "HEAD:refs/heads/checkpoints/engineer-1", cwd=a1)
+spec_head = sh("git", "rev-parse", "HEAD", cwd=a1).strip()
+before = agents(), heads()
+hook(spec, env=spec_env)
+receipts = [r for op, r in CheckpointLab.receipts if op.endswith("/return_file")]
+ok(len(receipts) == 1 and receipts[0]["participant_id"] == "engineer-1" and receipts[0]["compacted"]
+   and "Verified origin branch `checkpoints/engineer-1`" in receipts[0]["text"]
+   and spec_head in receipts[0]["text"] and "2 uncommitted" in receipts[0]["text"],
+   "specialist: the correct worktree's verified SHA is returned under its issued participant ID", receipts)
+ok((agents(), heads()) == before and "scratch.txt" not in receipts[0]["text"],
+   "specialist: no checkout or remote mutations, and no dirty filenames are filed")
+fresh_spec = T / "fresh-spec"
+ok(clones_cleanly(remote2, "checkpoints/engineer-1", fresh_spec)[0]
+   and sh("git", "rev-parse", "HEAD", cwd=fresh_spec).strip() == spec_head,
+   "specialist: a fresh clone recovers the verified checkout")
+sh("git", "--git-dir", str(remote2), "update-ref", "-d", "refs/heads/checkpoints/engineer-1")
+hook(dict(spec, session_id="spec-stale"), env=spec_env)
+checkpoint = json.loads((T / "home/stopped/spec-stale__a1.json").read_text())["checkpoint"]
+ok(sh("git", "rev-parse", "refs/remotes/origin/checkpoints/engineer-1", cwd=a1).strip() == spec_head
+   and "no verified matching origin" in checkpoint, "specialist: a stale remote-tracking ref is not a checkpoint", checkpoint)
+srv.shutdown()
+srv.server_close()
+
+# 13. The lead's auto-push cannot carry a private input from an earlier unpublished commit.
+sh("git", "checkout", "-qb", "history-guard", "main", cwd=work)
+(work / "private/input.txt").write_text("private fixture content\n")
+sh("git", "add", "private/input.txt", cwd=work)
+sh("git", "commit", "-qm", "private input", cwd=work)
+sh("git", "rm", "private/input.txt", cwd=work)
+sh("git", "commit", "-qm", "removed before compaction", cwd=work)
+(work / "keep.py").write_text("safe pending edit\n")
+hook({"hook_event_name": "PreCompact", "session_id": "history-guard", "transcript_path": e_t, "cwd": str(work)}, env=WENV)
+w = json.loads((T / "home/stopped/history-guard.json").read_text())["wip"][0]
+ok(w["state"] == "NOT PUSHED" and "unpublished history" in w["error"]
+   and not sh("git", "ls-remote", "--heads", str(remote), "*history-guard*")
+   and sh("git", "rev-parse", "refs/cascade-wip/historyguard", cwd=work).strip() == w["commit"],
+   "lead: private historical content blocks the automatic push, while the local snapshot survives", w)
+
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)

@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# Session readiness (SessionStart hook; also run by hand).  Fast, read-only, compact.
+# Explicit readiness check for a local portable foundation.  Fast, read-only, compact.
 #   scripts/session-check.sh [--foundation ID] [--strict] [--json]
 # Answers one question: is this session ready to work on the selected foundation (the source of VERSIONS.json `cascade.active_release` unless
 # --foundation names another registered one)?  It checks that the source archive, scratch source, runtime (Lean,
 # package pins, the foundation's build key), directory index and Lab sources are all bound to the SAME identity, and
 # prints the one command that repairs whatever is not.  Nothing is silently reused or substituted.
-# Exit 0, or with --strict: 0 ready · 1 not ready.  (The hook runs without --strict so a session always starts.)
+# Exit 0, or with --strict: 0 ready · 1 not ready.
 set -uo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"; . "$repo/scripts/env.sh"
-[ -n "${CLAUDE_ENV_FILE:-}" ] && { echo "source '$repo/scripts/env.sh'" >> "$CLAUDE_ENV_FILE"; } 2>/dev/null
 python3 -I -B - "$repo" "$@" <<'PY'
 import argparse, hashlib, importlib.util, json, os, pathlib, subprocess, sys
 repo = pathlib.Path(sys.argv[1])

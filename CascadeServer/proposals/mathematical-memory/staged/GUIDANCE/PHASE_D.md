@@ -1,0 +1,39 @@
+# Phase D — Deploying: worked inquiry
+
+[Repository front door](../README.md) · [Phase A](PHASE_A.md) · [Explaining results](README.md#explaining-results)
+
+Phase D works an actual inquiry: a situation, a person who needs an answer, and a decision the answer serves. It uses the corpus, the generated views, the case bank and the Laboratory to identify what the evidence warrants, choose a useful next inquiry and say how the answer would change if its grounds changed. A successor should be able to repeat the reasoning and explain its limits.
+
+## A D commission
+
+The brief gives the situation, the question someone needs answered, the decision it serves and what an error would cost, with any cases, declarations or earlier commissions that bear on it. The lead works like any lead: on the research server, in the commission's own workspaces and corpus revision, reading the corpus and foundation through search and the generated views. The start and stop arrangements of the [Phase A skill](../.claude/skills/phase-a-investigator/SKILL.md) (commission identity, `commission_status`, compaction) apply until D has its own. <!-- needs: registration of Phase D commissions and a Phase D lead skill; application declarations citing case-bank situations, with exposure shown in the generated application view (DESIGN §§3, 5, 10) -->
+
+A D commission may produce an answer at its actual scope, explained to Will; application declarations with their modelling premises as hypotheses; new cases; new mathematics; and "not yet recordable", with what blocks it. Any of these can be the whole result.
+
+The situation itself may already be a case. If not, it can become one (`bank_add`, or the banker's CURATE mode), and it is then exposed for every application built from it. Cases read to think with (`bank_find`, `bank_open`) are exposed for you too. A claim about a class of situations is tested on families it has not touched: seal it and draw independently (the banker's EXAMINE).
+
+## Keep consequence apart from application
+
+Three different things can go wrong, and each is checked in its own place. Inference is checked in Lean under the actual assumptions: a theorem says what follows from its hypotheses. Interpretation is checked against the situation: whether the application's premises hold of this house, this test, this observer. That is case-bank work, and field judgment on consequential premises belongs there. Implementation is checked in the Laboratory against a small case with a known result. A checked inference and a faithful interpretation still leave room for an implementation error.
+
+Keep the line visible in the answer. A theorem never becomes a claim about the situation by being cited beside it. The decision the answer serves and the cost of an error come from the commission or the person asking; they are not maintained mathematics.
+
+## Applications
+
+An application declaration instantiates the mathematics to a case-bank situation. Its hypotheses state the modelling premises, and it cites the case. Whether those premises hold is evidence, kept in the bank. While a consequential premise is open, the application stays conditional on it.
+
+That a model adequately represents a class of situations is a claim about the world: it needs independent case-bank draws and substantive independent review. That one situation satisfies the premises rests on evidence about that situation ([conclusions and resolution](README.md#conclusions-and-resolution)). Its record attaches to the application declaration and to the case ledger.
+
+Case exposure and independence are unchanged. A case read, opened or used to build an application or a witness is exposed for it and never independent evidence for it. A witness is a Lean construction; a case is a situation in the world. Fix a claim before drawing to test it, and never redraw for a better answer.
+
+## Working an inquiry
+
+The [worked inquiry](../CascadeServer/proposals/mathematical-memory/DESIGN.md#2-a-worked-inquiry) shows the pattern: a shower, a ceiling stain, a brief unloaded test. Each part of the answer comes from somewhere specific. An exclusion is a theorem with detection as an explicit hypothesis. "A loaded leak remains possible" is a limit with its witness. What falls when a ground is withdrawn is computed from the actual dependencies. That this shower satisfies the hypotheses is an application and its case.
+
+Varying one factor at a time, where it can change the reasoning, is a useful test of an answer: a narrower question, a new observation, a withdrawn ground, an additional source, an instrument with a threshold, a different decision. Where a variation cannot be answered from maintained sources, the generated view names the missing statement or premise, and that gap is a finding. Do not fill it with prose.
+
+## Discoveries
+
+An inquiry often finds mathematics the corpus lacks: a missing limit, a premise that should be a hypothesis, a question the model does not let us ask. That mathematics takes the same route as Phase A's. The contributor writes it in the commission's revision; no specialist is needed, though the Formalizer and the Archivist can help. The lead settles, and bringing the revision into `main` follows the existing merge authority ([where the work lives](README.md#where-a-phase-a-b-or-c-commissions-work-lives)).
+
+[Explain](README.md#explaining-results) the answer at its actual scope: what was established, under which premises, which premises remain open, and which observation could narrow what is left.

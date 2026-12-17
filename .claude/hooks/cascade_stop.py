@@ -12,6 +12,8 @@ Engineering (CE) leads: before stopping, PreCompact saves the session's unfinish
 new files, deletions and unpushed commits) as one WIP commit on top of HEAD, pushes it to the session's branch, and
 files a `wip-save-…` return naming it (see save_wip). The local branch, index and working tree are left as they were.
 Agents' worktrees and other nested checkouts are not the lead's files: they are left alone and listed in the return.
+Engineering specialists checkpoint their own work as they go. At compaction the hook can record the live origin
+branch tip of a recognized specialist worktree. It never publishes a specialist's files or commits.
 
 Acts ONLY in a commission session: $CASCADE_COMMISSION, or a line "Commission: B3-A14" in the session's first user
 message. Any other session (engineering, chat) is untouched. Talks to the lab over REST with $CASCADE_LAB_URL and
@@ -20,6 +22,7 @@ Owner's decisions (DESIGN_COMMISSIONS.md): specialists stop too; only a new sess
 """
 import base64
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -145,10 +148,14 @@ def lab(op, body, timeout=60):
 WIP_TRAILER = "Cascade-WIP"
 WIP_MAX_BYTES = 1_000_000                  # a larger new or changed file is listed as skipped, not saved
 WIP_MAX_FILES = 400
-# New (untracked) files never saved: credentials and build products, beyond what .gitignore already excludes.
+# Paths excluded from automatic saves in addition to .gitignore, including tracked edits and unpublished commits.
 WIP_SKIP_NAME = re.compile(r"(?i)(^|/)(\.env(\.[^/]*)?|[^/]*\.(pem|key|p12|pfx|keystore|jks|olean|ilean|pyc)|id_(rsa|dsa|ecdsa|ed25519)"
                            r"[^/]*|[^/]*(token|secret|credential|password|passwd)[^/]*)$"
-                           r"|(^|/)(\.lake|node_modules|__pycache__|\.venv|venv|dist|build|\.cache)/")
+                           r"|(^|/)(\.lake|node_modules|__pycache__|\.venv|venv|dist|build|\.cache|\.work|work|protected"
+                           r"|reader[-_]packets?|packets|opened|private|snapshots?|backups?)(/|$)"
+                           r"|(^|/)ledger\.json$|\.snapshot\.json$"
+                           r"|(^|/)[^/]*(?:case[-_ ]bank[-_ ]companion|reader[-_ ]packet)[^/]*$"
+                           r"|\.(?:zip|tar|tgz|gz|bz2|xz|zst|7z|sqlite3?|db|age|gpg|jsonl)$")
 # Content that looks like a live credential: the file is skipped (and listed), whether new or changed.
 WIP_SECRET = re.compile(rb"-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,}|gh[ousr]_[A-Za-z0-9]{30,}"
                         rb"|github_pat_[A-Za-z0-9_]{30,}|sk-ant-[A-Za-z0-9_-]{20,}|xox[abposr]-[A-Za-z0-9-]{10,}"
@@ -163,12 +170,73 @@ WIP_TREE_DIR = re.compile(r"((?:.*/)?\.claude/worktrees/[^/]+/).")
 WIP_NOTE_SECS = 8.0                        # at most, in all, on describing the worktrees left alone: the time is the push's
 
 
-def git(repo, *args, env=None, timeout=30, input=None):
+def git(repo, *args, env=None, timeout=30, input=None, raw=False):
     r = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, timeout=timeout, input=input,
                        env=dict(os.environ, **(env or {}), GIT_TERMINAL_PROMPT="0", GIT_LITERAL_PATHSPECS="1"))
     if r.returncode:
         raise RuntimeError(f"git {args[0]}: {r.stderr.decode(errors='replace').strip()[-300:]}")
-    return r.stdout.decode(errors="replace")
+    return r.stdout if raw else r.stdout.decode(errors="surrogateescape")
+
+
+def protected_content(data):
+    if b"\0" in data or WIP_SECRET.search(data):
+        return True
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return True
+    return False
+
+
+def origin_heads(repo, deadline, *, for_push=False):
+    """Read live branch tips, checking that origin also names one push destination when publishing."""
+    try:
+        urls = git(repo, "remote", "get-url", "--all", "origin", timeout=2).splitlines()
+        if len(urls) != 1 or (for_push and urls !=
+                              git(repo, "remote", "get-url", "--push", "--all", "origin", timeout=2).splitlines()):
+            raise ValueError
+        listing = git(repo, "ls-remote", "--heads", "origin", timeout=max(0.1, min(20, deadline - time.monotonic())))
+    except (RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
+        reason = "could not read an unambiguous origin"
+        raise RuntimeError(reason + (" with matching fetch and push URLs" if for_push else "")) from exc
+    return dict(line.split("\t", 1)[::-1] for line in listing.splitlines() if "\t" in line)
+
+
+def check_unpublished(repo, sha, heads, deadline):
+    """Refuse to push protected material in history, even if it was removed before HEAD."""
+    def read(*args, **kwargs):
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise RuntimeError("out of time checking unpublished history")
+        return git(repo, *args, timeout=min(15, left), **kwargs)
+
+    tips = sorted(set(heads.values()))
+    known = read("cat-file", "--batch-check=%(objectname) %(objecttype)",
+                 input=("".join(tip + "\n" for tip in tips)).encode())
+    bases = [line.split()[0] for line in known.splitlines() if line.endswith(" commit")]
+    if not bases:
+        raise RuntimeError("no current origin branch tip is available locally to bound the unpublished history")
+    excluded = "".join(f"^{base}\n" for base in bases).encode()
+    if WIP_SECRET.search(read("log", "--format=%B", sha, "--stdin", input=excluded, raw=True)):
+        raise RuntimeError("unpublished history contains a commit message excluded from automatic publication")
+    records = read("log", "-r", "--raw", "--no-abbrev", "--format=", "--no-renames", "--diff-merges=first-parent",
+                   "-z", sha, "--stdin", input=excluded).split("\0")
+    checked = set()
+    for header, path in zip(records[0::2], records[1::2]):
+        old_mode, mode, _old_oid, oid, _status = header.split()
+        if mode == "160000" and old_mode != ":160000":
+            raise RuntimeError("unpublished history introduces a gitlink excluded from automatic publication")
+        if mode in ("000000", "160000"):  # deletion or existing submodule (not a blob in this repository)
+            continue
+        if WIP_SKIP_NAME.search(path):
+            raise RuntimeError("unpublished history contains a path excluded from automatic publication")
+        if oid in checked:
+            continue
+        if len(checked) >= WIP_MAX_FILES:
+            raise RuntimeError("too many blobs in unpublished history to check automatically")
+        checked.add(oid)
+        if int(read("cat-file", "-s", oid)) > WIP_MAX_BYTES or protected_content(read("cat-file", "blob", oid, raw=True)):
+            raise RuntimeError("unpublished history contains a blob excluded from automatic publication")
 
 
 def gitlinks(listing):
@@ -208,9 +276,12 @@ def checkout_note(path, deadline):
 
 def wip_repos(inp):
     """The repositories a session's work lives in: the project's, and the hook's working directory's if different.
-    The first is the session's own checkout."""
+    A secondary checkout is eligible only as a linked worktree of the project."""
     roots = []
-    for d in inp.get("repos") or (os.environ.get("CLAUDE_PROJECT_DIR"), inp.get("cwd")):
+    project = os.environ.get("CLAUDE_PROJECT_DIR")
+    if not inp.get("repos") and not project:
+        return roots
+    for d in inp.get("repos") or (project, inp.get("cwd")):
         if not d:
             continue
         try:
@@ -219,7 +290,47 @@ def wip_repos(inp):
             continue
         if top and top not in roots:
             roots.append(top)
+    if len(roots) > 1:
+        common = os.path.realpath(os.path.join(roots[0], git(roots[0], "rev-parse", "--git-common-dir").strip()))
+        roots = [roots[0], *(path for path in roots[1:] if worktree_of(path, common))]
     return roots[:2]
+
+
+def specialist_checkpoint(inp):
+    """Read only the linked checkout with this hook's agent identity."""
+    aid = inp["agent_id"]
+    project = os.environ.get("CLAUDE_PROJECT_DIR")
+    if not project or not re.fullmatch(r"[A-Za-z0-9_-]+", aid):
+        return "Specialist checkout unavailable. Recover the checkpoint from the specialist's return."
+    deadline = time.monotonic() + WIP_NOTE_SECS
+    try:
+        root = Path(git(project, "rev-parse", "--show-toplevel", timeout=2).strip()).resolve()
+        common = os.path.realpath(os.path.join(root, git(root, "rev-parse", "--git-common-dir", timeout=2).strip()))
+        name = f"agent-{aid}"
+        checkout = root if root.name == name else root / ".claude" / "worktrees" / name
+        if checkout.is_symlink() or not worktree_of(checkout, common):
+            return "Specialist worktree unavailable. Recover the checkpoint from the specialist's return."
+        branch = git(checkout, "branch", "--show-current", timeout=2).strip()
+        head = git(checkout, "rev-parse", "--verify", "HEAD", timeout=2).strip()
+        dirty = git(checkout, "status", "--porcelain", "-z", "--no-renames", timeout=2, env={"GIT_OPTIONAL_LOCKS": "0"})
+        count = sum(bool(path) for path in dirty.split("\0"))
+        text = f"Specialist worktree `{name}`: {count} uncommitted path(s). "
+        if branch:
+            ref = f"refs/heads/{branch}"
+            upstream = git(checkout, "for-each-ref", "--format=%(upstream:remotename) %(upstream:remoteref)", ref,
+                           timeout=2).strip()
+            if upstream.startswith("origin refs/heads/"):
+                ref = upstream.removeprefix("origin ")
+            try:
+                published = origin_heads(checkout, deadline).get(ref) == head
+            except RuntimeError:
+                published = False
+            if published:
+                return (text + f"Verified origin branch `{ref.removeprefix('refs/heads/')}` at `{head}`. "
+                        f"Fetch that branch and check out the named commit.")
+        return text + f"Local commit `{head}` has no verified matching origin branch tip. Use the specialist's last verified checkpoint."
+    except (RuntimeError, subprocess.TimeoutExpired, OSError):
+        return "Could not verify the specialist worktree checkpoint. Use the specialist's last verified checkpoint."
 
 
 def save_wip_repo(repo, cid, sid, budget):
@@ -234,12 +345,14 @@ def save_wip_repo(repo, cid, sid, budget):
     branch = subprocess.run(["git", "-C", repo, "symbolic-ref", "--short", "-q", "HEAD"], capture_output=True,
                             text=True).stdout.strip()
     sid8 = re.sub(r"[^A-Za-z0-9]", "", sid)[:12] or "unknown"
-    target = branch if branch and branch not in WIP_DEFAULT_BRANCHES else f"claude/wip-{cid}-{sid8}"
-    rec.update(base=head, branch=branch or None, target=target)
     # A linked worktree keeps its save under a ref of its own (refs/worktree/ is per worktree): refs/cascade-wip/ is
     # shared by every worktree of a repository, and one's save would become the parent of another's.
     gitdir, common = (os.path.realpath(os.path.join(repo, git(repo, "rev-parse", x).strip()))
                       for x in ("--git-dir", "--git-common-dir"))
+    suffix = "" if gitdir == common else "-" + hashlib.sha256(os.fsencode(gitdir)).hexdigest()[:8]
+    own = f"claude/wip-{cid}-{sid8}{suffix}"
+    target = branch if branch and branch not in WIP_DEFAULT_BRANCHES else own
+    rec.update(base=head, branch=branch or None, target=target)
     local = f"refs/cascade-wip/{sid8}" if gitdir == common else f"refs/worktree/cascade-wip/{sid8}"
     parent = head
     prev = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "-q", local], capture_output=True,
@@ -250,11 +363,9 @@ def save_wip_repo(repo, cid, sid, budget):
     changed = [p for p in git(repo, "diff", "--name-only", "-z", "--no-renames", parent).split("\0") if p]
     new = [p for p in git(repo, "ls-files", "-o", "--exclude-standard", "-z").split("\0") if p]
     take, skipped, loose, untracked, note_by = [], [], {}, set(new), t0 + WIP_NOTE_SECS
+    protected = 0
     for p in changed + new:
         f = Path(repo) / p
-        if p in untracked and WIP_SKIP_NAME.search(p):
-            skipped.append(f"{p} (credential or build-product name)")
-            continue
         if p in untracked and (p.endswith("/") or (f.is_dir() and not f.is_symlink())):
             # The only directories `ls-files -o` names are repositories of their own (a .git file or directory): an
             # agent's worktree, a nested clone. Adding one would record a gitlink, not its files.
@@ -265,15 +376,20 @@ def save_wip_repo(repo, cid, sid, budget):
         if tree_dir:                        # what is left of a worktree whose .git is gone: still not the lead's files
             loose[tree_dir.group(1)] = loose.get(tree_dir.group(1), 0) + 1
             continue
+        if WIP_SKIP_NAME.search(p):
+            protected += 1
+            continue
         if f.is_file() and not f.is_symlink():
             if f.stat().st_size > WIP_MAX_BYTES:
                 skipped.append(f"{p} (over {WIP_MAX_BYTES // 1000} kB)")
                 continue
-            if WIP_SECRET.search(f.read_bytes()):
-                skipped.append(f"{p} (looks like it holds a credential)")
+            if protected_content(f.read_bytes()):
+                protected += 1
                 continue
         take.append(p)
     skipped += [f"{d} ({n} loose file(s) in a worktree directory: left alone, not saved)" for d, n in loose.items()]
+    if protected:
+        skipped.append(f"{protected} path(s) excluded by name, binary format or credential scan")
     if len(take) > WIP_MAX_FILES:
         skipped += [f"{p} (over {WIP_MAX_FILES} files)" for p in take[WIP_MAX_FILES:]]
         take = take[:WIP_MAX_FILES]
@@ -316,39 +432,59 @@ def save_wip_repo(repo, cid, sid, budget):
         sha = git(repo, "commit-tree", tree, "-p", parent, "-m", msg, env=ident).strip()
         git(repo, "update-ref", local, sha)  # kept locally too, so a failed push can be retried while the container lives
     rec["commit"] = sha
-    if sha == head and git(repo, "for-each-ref", "--contains", sha, "--count=1", "refs/remotes/origin").strip():
-        rec["state"] = "nothing to save"     # clean, and every commit is already on the remote
+    deadline = t0 + budget
+    try:
+        heads = origin_heads(repo, deadline, for_push=True)
+        if sha in heads.values():
+            rec.update(state="nothing to save", target=next(
+                ref.removeprefix("refs/heads/") for ref, tip in heads.items() if tip == sha))
+            return rec
+        check_unpublished(repo, sha, heads, deadline)
+    except (RuntimeError, subprocess.TimeoutExpired, OSError) as exc:
+        rec.update(state="NOT PUSHED", error=str(exc) if isinstance(exc, RuntimeError) else "publication check timed out or failed")
         return rec
-    err, own = None, f"claude/wip-{cid}-{sid8}"
+    err = None
     for attempt in range(4):
         left = budget - (time.monotonic() - t0)
         if left < 5:
             err = err or "out of time"
             break
         try:
-            git(repo, "push", "origin", f"{sha}:refs/heads/{target}", timeout=min(30, left))
+            git(repo, "push", "--no-follow-tags", "--recurse-submodules=no", "origin", f"{sha}:refs/heads/{target}",
+                timeout=min(30, left))
             err = None
             break
         except Exception as e:  # noqa: BLE001
-            err = str(e)[-300:]
-            if "rejected" in err or "non-fast-forward" in err or "fetch first" in err:
+            detail = str(e)
+            err = "git push failed or timed out"
+            if "rejected" in detail or "non-fast-forward" in detail or "fetch first" in detail:
                 if target == own:
                     break                   # never forced
                 target = rec["target"] = own  # the branch moved on without this session: a branch of its own
                 continue
             time.sleep(min(2 ** attempt, 4))
     rec["state"] = "pushed" if err is None else "NOT PUSHED"
+    if not err:
+        try:
+            if origin_heads(repo, deadline, for_push=True).get(f"refs/heads/{target}") != sha:
+                err = "the pushed commit could not be verified at the origin branch tip"
+        except RuntimeError as exc:
+            err = str(exc)
     if err:
-        rec["error"] = err
+        rec.update(state="NOT PUSHED", error=err)
     return rec
 
 
 def save_wip(inp, cid, budget=60.0):
     sid = inp.get("session_id") or "unknown"
     t0, recs = time.monotonic(), []
-    for i, repo in enumerate(wip_repos(inp)):
+    try:
+        repositories = wip_repos(inp)
+    except (RuntimeError, subprocess.TimeoutExpired) as exc:
+        return [{"repo": inp.get("cwd") or ".", "state": "NOT SAVED", "error": str(exc)}]
+    for repo in repositories:
         try:
-            if i and WIP_AGENT_TREE.search(repo):
+            if WIP_AGENT_TREE.search(repo):
                 # The hook's working directory is in an agent's worktree: that work is the agent's to return, not the
                 # lead's unfinished work. Neither saved nor pushed; the return says it was there.
                 note = checkout_note(repo, time.monotonic() + WIP_NOTE_SECS)
@@ -422,6 +558,7 @@ def precompact(inp):
     rec = {"commission": cid, "session_id": inp.get("session_id"), "agent_id": inp.get("agent_id"),
            "participant_id": who, "trigger": inp.get("trigger"), "stopped_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "filed": {}}
+    m.write_text(json.dumps(rec, indent=1))
     t0 = time.monotonic()
     if not inp.get("agent_id") and phase(cid) == "E":
         # First, while the container is sure to be alive: the session's unfinished repository work (CE-29).
@@ -431,6 +568,14 @@ def precompact(inp):
                                      "report_request_id": "wip-save-" + re.sub(r"[^A-Za-z0-9]", "", inp.get("session_id") or "x")[:12],
                                      "text": wip_text(cid, rec["wip"])}, timeout=20)
         rec["filed"]["wip_return"] = r or {"error": err}
+    elif inp.get("agent_id") and phase(cid) == "E":
+        rec["checkpoint"] = specialist_checkpoint(inp)
+        if who:
+            request_id = re.sub(r"[^A-Za-z0-9_-]", "", marker(inp).stem)[:48]
+            r, err = lab("return_file", {"commission": cid, "participant_id": who, "compacted": True,
+                                         "report_request_id": f"git-checkpoint-{request_id}",
+                                         "text": rec["checkpoint"]}, timeout=20)
+            rec["filed"]["checkpoint_return"] = r or {"error": err}
     path = inp.get("agent_transcript_path") or inp.get("transcript_path")
     try:
         raw = Path(path).read_text(encoding="utf-8", errors="ignore") if path else ""
@@ -497,6 +642,11 @@ def sessionstart(inp, event="SessionStart"):
         bad = [k for k, v in st.get("filed", {}).items() if isinstance(v, dict) and v.get("error")]
         extra = ("\nNOT filed to the lab (" + ", ".join(bad) + "): tell Will.") if bad else ""
         extra += wip_notice(st.get("wip"))
+        if st.get("checkpoint"):
+            text = (f"CASCADE STOP: this engineering specialist session was compacted ({cid}). "
+                    f"{st['checkpoint']} File your outstanding return under your own participant id and tell Will "
+                    f"which work is recoverable, then end.{extra}")
+            out({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}})
         text = (NOTICE_CARDS if cards_only(cid) else NOTICE).format(cid=cid, extra=extra)
         if phase(cid) == "C":
             text += ("\nPhase C: the archivist's PRESERVE keeps partial work, broken callers and late returns in the "
