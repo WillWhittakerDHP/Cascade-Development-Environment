@@ -18,6 +18,8 @@ Published subjects are on `main`. Ordinary retrieval reads them from there, and 
 
 A commission that changes a subject works in a **revision**: an isolated copy with its own base, in a Lab workspace of that commission. The workspace is on the server and outlasts a session. A session’s own checkout does not. Find it with `workspace_list(commission=…)`. `memory.py revision status` then shows what changed against the base, who contributed what, which reviews are current and which outrun, which objections stand, what the lead has settled and what was left unfinished. A colleague’s work and a predecessor’s unfinished work are found the same way, so nobody has to hand them to you.
 
+Opening a revision is the lead’s choice. Where a commission has none, as in most Phase A and B work, read the published subject and put what you find in your return or in a card, as before.
+
 Run the tool in that workspace with `python_script` (script `CascadeMemory/memory.py`). The [manual](../../CascadeMemory/README.md) has the commands. Its section “Revising a subject with others” covers revisions.
 
 | What you are working on | Where it lives |
