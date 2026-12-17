@@ -1,0 +1,25 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "commission": "CE-36",
+ "participant": "lead",
+ "scope": "the lead's own merges in the research tree during integration and the closing pass",
+ "entries": [
+  {
+   "family": "S-ca17f3e5e70c4812",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional: the same statement and proof",
+   "survivor": "Research.A010.CriticProbes.repeat_without_law_match",
+   "deleted": [
+    "Research.A010.CriticSmall.repeat_without_law_match"
+   ],
+   "files_deleted": [
+    "Research/A010/CriticSmall.lean"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "CriticSmall.lean held only this theorem, cut out of CriticProbes.lean while that file did not compile; nothing imports it"
+  }
+ ]
+}
