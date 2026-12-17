@@ -1,12 +1,13 @@
 import Research.EditCausation
+import Research.Organized.FlatHalpernPearl
 
 /-!
 # Bridge: RR18.FlatHalpernPearl (Bool roots) and EditCausation (multivalued roots)
 
-B036 critic-1.  `cfg`, `UpdHP`, `ModHP`, `OrigHP` below are verbatim copies of the definitions in
-`Research/Organized/FlatHalpernPearl.lean` at exp:3b4f40628651b0b8d5038f1ba2b40792215af987
-(namespace `RR18.FlatHalpernPearl`), renamed into this namespace.  We prove that at `α := fun _ => Bool`
-they coincide with `EditCausation.UpdatedCause`, `ModifiedCause`, `OriginalCause` for the effect
+B036 critic-1.  `cfg`, `UpdHP`, `ModHP`, `OrigHP` are the definitions of
+`RR18.FlatHalpernPearl`, imported from `Research/Organized/FlatHalpernPearl.lean` (the critic first
+worked on verbatim copies of them, at exp:3b4f40628651b0b8d5038f1ba2b40792215af987).  We prove that
+at `α := fun _ => Bool` they coincide with `EditCausation.UpdatedCause`, `ModifiedCause`, `OriginalCause` for the effect
 `fun x => C x = true`.
 
 We also show that two-valuedness is sufficient but not necessary for the exact-certificate
@@ -18,26 +19,9 @@ set_option autoImplicit false
 namespace FlatHPEditBridge
 
 open EditCausation
+open RR18.FlatHalpernPearl (cfg ModHP OrigHP UpdHP)
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι]
-
-/-- Verbatim copy of `RR18.FlatHalpernPearl.cfg`. -/
-def cfg (a : ι → Bool) (i : ι) (v : Bool) (W : Finset ι) (w : ι → Bool) : ι → Bool :=
-  fun j => if j = i then v else if j ∈ W then w j else a j
-
-/-- Verbatim copy of `RR18.FlatHalpernPearl.OrigHP`. -/
-def OrigHP (C : (ι → Bool) → Bool) (a : ι → Bool) (i : ι) : Prop :=
-  C a = true ∧ ∃ W : Finset ι, i ∉ W ∧ ∃ w : ι → Bool, ∃ v : Bool,
-    C (cfg a i v W w) = false ∧ C (cfg a i (a i) W w) = true
-
-/-- Verbatim copy of `RR18.FlatHalpernPearl.UpdHP`. -/
-def UpdHP (C : (ι → Bool) → Bool) (a : ι → Bool) (i : ι) : Prop :=
-  C a = true ∧ ∃ W : Finset ι, i ∉ W ∧ ∃ w : ι → Bool, ∃ v : Bool,
-    C (cfg a i v W w) = false ∧ ∀ W' ⊆ W, C (cfg a i (a i) W' w) = true
-
-/-- Verbatim copy of `RR18.FlatHalpernPearl.ModHP`. -/
-def ModHP (C : (ι → Bool) → Bool) (a : ι → Bool) (i : ι) : Prop :=
-  C a = true ∧ ∃ W : Finset ι, i ∉ W ∧ ∃ v : Bool, C (cfg a i v W a) = false
 
 theorem cfg_actual_eq_patch (a : ι → Bool) (i : ι) (W : Finset ι) (w : ι → Bool) (hiW : i ∉ W) :
     cfg a i (a i) W w = patch (α := fun _ => Bool) a (fun j => if j ∈ W then w j else a j) W := by
