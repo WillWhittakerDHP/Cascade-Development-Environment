@@ -104,6 +104,9 @@ names["tables"].append({"id": "new-table", "title": "A table added later", "colu
                         "rows": [[{"card": "syn00001"}, {"decl": "Syn.New.thing"}, {"file": "Syn/New.lean", "pin": "p"}]],
                         "note": "synthetic"})
 names["measures"].append({"name": "claimed zero", "value": 0, "unit": "names", "status": "unknown", "note": ""})
+names["counting_rules"] = ["A synthetic   rule."]
+names["pins"] = {"exclusions": ["nothing"], "pulled_at": "2000-01-01"}
+names["by_record"] = {"syn00001": {"open": True, "origin": ["SYN-1"]}}
 C.write_json(mp2 / "names.json", names)
 big = {"stage": "extra", "snapshot": COMMIT, "measures": [{"name": "odd", "value": 3, "status": "guess"}],
        "tables": [{"id": "big", "title": "Big", "columns": ["n"], "rows": [[i] for i in range(50)]},
@@ -119,6 +122,9 @@ ok(r.returncode == 0 and any(t["id"] == "new-table" for t in st["names"]["tables
    "a table a stage adds is carried without a change to the view", r.stderr)
 ok(next(m for m in st["names"]["measures"] if m["name"] == "claimed zero")["value"] is None,
    "a measure marked unknown is never shown with a number, even if the stage gave one")
+ok(st["names"]["said"] == {"counting_rules": ["A synthetic rule."]} and st["names"]["facts"] == {"pins": [["exclusions", "nothing"]]}
+   and st["names"]["by_record"]["syn00001"]["origin"] == ["SYN-1"],
+   "what a stage keeps beside the contract (its rules, its pins, its per-record facts) is carried as it is, without clock times")
 tb = {t["id"]: t for t in st["extra"]["tables"]}
 ok(len(tb["big"]["rows"]) == 20 and tb["big"]["total"] == 50, "a long table is cut for the page and says how many rows it has")
 ok(tb["ragged"]["columns"] == ["a", "column 2"] and tb["ragged"]["rows"][1] == ["loose"], "a ragged table is shown as it is")
@@ -191,7 +197,7 @@ else:
         ok("anchor" in o["table=names/vocabulary"]["text"] and "anchor" in o["names"]["text"], "a stage table renders")
         ok(res["out"]["row"] and "unknown" in res["out"]["row"][0] and not re.search(r"\b0\b", res["out"]["row"][0]),
            "an unknown measure is rendered as unknown, not 0", str(res["out"]["row"]))
-        ok("unknown" in o["baseline"]["text"] and "0.109" in o["baseline"]["text"],
+        ok("unknown" in o["baseline"]["text"] and "0.1086" in o["baseline"]["text"],
            "the baseline shows 1 − after/before where both are known and unknown elsewhere")
         ok(o["card=nosuch"]["h1"] == "Record nosuch" and o["nonsense"]["h1"] == "Nothing here", "a dead link says so")
 

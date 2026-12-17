@@ -67,12 +67,17 @@ def _pins(p):
     found = p.get("foundations")
     if isinstance(found, list) and found:
         key.append(["foundations", ", ".join(str(f.get("id") if isinstance(f, dict) else f) for f in found)])
+    return {"key": key, "all": _flat(p, "pins.json")}
+
+
+def _flat(obj, where):
+    """A nested object as (path, value) rows; what is too long to show says where it is. No clock entries."""
     rows = []
 
     def walk(prefix, v):
         if isinstance(v, dict):
             if len(v) > 60:
-                rows.append([prefix, f"{len(v)} entries (see pins.json)"])
+                rows.append([prefix, f"{len(v)} entries (see {where})"])
                 return
             for k in sorted(v):
                 if k in CLOCK_KEYS or k.endswith("ed_at") or k == "calls":
@@ -80,14 +85,14 @@ def _pins(p):
                 walk(f"{prefix}.{k}" if prefix else str(k), v[k])
         elif isinstance(v, list):
             if all(not isinstance(x, (dict, list)) for x in v) and len(v) <= 12:
-                rows.append([prefix, _cut(", ".join(str(x) for x in v), 200)])
+                rows.append([prefix, _cut(", ".join(str(x) for x in v), 300)])
             else:
-                rows.append([prefix, f"{len(v)} entries (see pins.json)"])
+                rows.append([prefix, f"{len(v)} entries (see {where})"])
         else:
             rows.append([prefix, v if isinstance(v, (int, float)) and not isinstance(v, bool) else _cut(str(v), 200)])
 
-    walk("", p)
-    return {"key": key, "all": rows}
+    walk("", obj)
+    return rows
 
 
 def _stage(path, dev, table_rows):
@@ -113,6 +118,11 @@ def _stage(path, dev, table_rows):
     if isinstance(s.get("inputs"), dict):
         out["inputs"] = {str(k): (v if isinstance(v, (str, int, float)) else C.canon(v))
                          for k, v in sorted(s["inputs"].items())}
+    # beside the contract: a stage's own lists of sentences (counting rules) and its own pins, shown as they are
+    out["said"] = {k: [" ".join(x.split()) for x in v] for k, v in sorted(s.items())
+                   if isinstance(v, list) and v and all(isinstance(x, str) for x in v)}
+    out["facts"] = {k: _flat(v, where) for k, v in sorted(s.items())
+                    if isinstance(v, dict) and v and k not in ("inputs", "by_record")}
     for m in s.get("measures") if isinstance(s.get("measures"), list) else []:
         if not isinstance(m, dict) or "name" not in m:
             dev.add(where, "a measure that is not {name, value, unit, status, note}")

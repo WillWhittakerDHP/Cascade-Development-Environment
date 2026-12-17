@@ -74,7 +74,8 @@ th.sort { cursor: pointer; user-select: none; }
 th.sort:hover { color: var(--ink); }
 th[aria-sort="ascending"]::after { content: " ▲"; font-size: .7em; }
 th[aria-sort="descending"]::after { content: " ▼"; font-size: .7em; }
-td.unknown { color: var(--amber); font-style: italic; }
+td.unknown, .unk { color: var(--amber); font-style: italic; }
+td.wide { min-width: 18rem; }
 .scroll { overflow-x: auto; }
 .tools { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; margin: .6rem 0; font-size: .9rem; }
 .tools label { color: var(--muted); font-size: .82rem; }
@@ -187,7 +188,7 @@ function memberNode(type, key, label, withTitle) {
 function cellNode(v) {
   if (v == null) return h("span", { class: "muted", title: "no value given" }, "—");
   if (typeof v === "number") return fmt(v);
-  if (typeof v === "string") return v;
+  if (typeof v === "string") return v === "unknown" ? h("span", { class: "unk" }, v) : v;
   if (typeof v === "boolean") return v ? "yes" : "no";
   if (Array.isArray(v)) return h("span", null, v.map((x, i) => [i ? ", " : "", cellNode(x)]));
   if (v.card != null) return cardLink(String(v.card), false);
@@ -225,7 +226,7 @@ function grid(cols, rows, opts) {
   }
   function draw() {
     const cur = current();
-    tbody.replaceChildren(...cur.slice(0, shown).map(r => h("tr", null, cols.map(c => h("td", { class: c.num ? "num" : null }, (c.node || cellNode)(c.get(r), r))))));
+    tbody.replaceChildren(...cur.slice(0, shown).map(r => h("tr", null, cols.map(c => h("td", { class: c.num ? "num" : c.wide ? "wide" : null }, (c.node || cellNode)(c.get(r), r))))));
     foot.replaceChildren(plural(Math.min(shown, cur.length), "row") + " shown of " + fmt(cur.length) + (cur.length !== rows.length ? " matching (" + fmt(rows.length) + " in all)" : "") + ". ",
       cur.length > shown ? h("button", { onclick: () => { shown += page * 4; draw(); } }, "Show more") : null, " ",
       cur.length > shown ? h("button", { onclick: () => { shown = cur.length; draw(); } }, "Show all") : null);
@@ -244,7 +245,9 @@ function select(label, values, onchange) {
   return s;
 }
 function stageTable(s, t) {
-  const cols = t.columns.map((c, i) => ({ label: c, get: r => r[i], num: t.rows.length > 0 && t.rows.every(r => r[i] == null || typeof r[i] === "number") }));
+  const cols = t.columns.map((c, i) => ({ label: c, get: r => r[i],
+    num: t.rows.some(r => typeof r[i] === "number") && t.rows.every(r => r[i] == null || typeof r[i] === "number" || r[i] === "unknown" || r[i] === ""),
+    wide: t.rows.some(r => typeof r[i] === "string" && r[i].length > 48) }));
   return h("div", null,
     t.note ? h("p", { class: "muted small" }, t.note) : null,
     t.total > t.rows.length ? h("p", { class: "box warn small" }, "This page carries the first " + fmt(t.rows.length) + " of " + fmt(t.total) + " rows; the whole table is in " + s.file + " in the map directory.") : null,
@@ -551,6 +554,7 @@ function tables() {
   const out = [h("h1", null, "Every stage's tables"), subnav("tables")];
   for (const s of D.stages) {
     out.push(h("h2", null, s.stage));
+    for (const k of Object.keys(s.said || {})) out.push(h("details", null, h("summary", { class: "small" }, _cap(k.replace(/_/g, " ")) + " (" + s.said[k].length + ")"), h("ul", { class: "small" }, s.said[k].map(x => h("li", null, x)))));
     out.push(s.tables.length ? h("ul", null, s.tables.map(t => h("li", null, link("table=" + enc(s.stage) + "/" + enc(t.id), t.title), h("span", { class: "muted" }, " — " + plural(t.total, "row") + (t.note ? " · " + t.note : "")))))
       : h("p", { class: "muted" }, "This stage reports no table."));
   }
@@ -609,7 +613,7 @@ function cardPage(id) {
   for (const s of D.stages) {
     const b = s.by_record && s.by_record[id];
     if (b) rows.unshift(h("h3", null, s.stage + ": what it keeps for this record"), h("dl", { class: "kv small" }, Object.keys(b).filter(k => b[k] != null && !(Array.isArray(b[k]) && !b[k].length) && !(typeof b[k] === "object" && !Array.isArray(b[k]) && !Object.keys(b[k]).length))
-      .map(k => [h("dt", null, k.replace(/_/g, " ")), h("dd", null, Array.isArray(b[k]) ? b[k].map((v, i) => [i ? ", " : "", typeof v === "string" && REC.has(v) ? cardLink(v) : typeof v === "object" ? JSON.stringify(v) : String(v)]) : typeof b[k] === "object" ? JSON.stringify(b[k]) : typeof b[k] === "boolean" ? (b[k] ? "yes" : "no") : String(b[k]))])));
+      .map(k => [h("dt", null, k.replace(/_/g, " ")), h("dd", null, Array.isArray(b[k]) ? b[k].map((v, i) => [i ? ", " : "", typeof v === "string" && REC.has(v) ? cardLink(v) : typeof v === "object" ? JSON.stringify(v) : String(v)]) : typeof b[k] === "object" ? Object.keys(b[k]).map(x => x + ": " + (typeof b[k][x] === "object" ? JSON.stringify(b[k][x]) : b[k][x])).join("; ") : typeof b[k] === "boolean" ? (b[k] ? "yes" : "no") : String(b[k]))])));
   }
   out.push(h("h2", null, "What the stages list about it"), rows.length ? rows : h("p", { class: "muted" }, "It appears in no stage's table."));
   out.push(h("h2", null, "Text"));
@@ -666,21 +670,32 @@ function baseline() {
   const s = D.stages.find(x => x.stage === "baseline");
   if (!s) { out.push(h("p", { class: "box warn" }, "The baseline stage has not written output into this map yet. Nothing is measured here until it does.")); }
   else {
-    out.push(h("h2", null, "Measures"), measures(s.measures));
-    for (const t of s.tables) {
+    const lead = t => /before|compression/i.test(t.id + " " + t.title) ? 0 : 1;
+    for (const k of Object.keys(s.said)) out.push(h("details", { open: /rule/i.test(k) ? true : null }, h("summary", null, h("strong", null, _cap(k.replace(/_/g, " ")))), h("ul", { class: "small" }, s.said[k].map(x => h("li", null, x)))));
+    for (const k of Object.keys(s.facts)) out.push(h("details", null, h("summary", null, h("strong", null, _cap(k.replace(/_/g, " "))), h("span", { class: "muted small" }, " as this stage pins them")),
+      h("div", { class: "scroll" }, h("table", { class: "small" }, h("tbody", null, s.facts[k].map(([a, b]) => h("tr", null, h("td", { class: "mono" }, a), h("td", null, String(b)))))))));
+    const ordered = s.tables.filter(t => !lead(t)).concat([null], s.tables.filter(lead));
+    for (const t of ordered) {
+      if (!t) { out.push(h("h2", null, "Measures"), measures(s.measures)); continue; }
       out.push(h("h2", null, t.title));
       const low = t.columns.map(c => c.toLowerCase()), b = low.indexOf("before");
-      const afters = ["candidate", "validated", "realized", "after"].map(k => [k, low.indexOf(k)]).filter(x => x[1] >= 0);
-      if (b < 0 || !afters.length) { out.push(stageTable(s, t)); continue; }
-      const other = t.columns.map((c, i) => i).filter(i => i !== b && !afters.some(a => a[1] === i));
-      const numCell = v => v == null ? h("td", { class: "num unknown" }, "unknown") : h("td", { class: "num" }, typeof v === "number" ? fmt(v) : v);
-      const head1 = h("tr", null, other.map(i => h("th", { rowspan: 2 }, t.columns[i])), h("th", { class: "num", rowspan: 2 }, "Before"), afters.map(a => h("th", { colspan: 3 }, _cap(a[0]))));
-      const head2 = h("tr", null, afters.map(() => [h("th", { class: "num" }, "After"), h("th", { class: "num" }, "Change"), h("th", { class: "num" }, "1 − after/before")]));
+      const groups = ["candidate", "validated", "realized"].map(g => {
+        const mine = low.map((c, i) => c.startsWith(g) ? i : -1).filter(i => i >= 0);
+        const ratio = mine.find(i => /1\s*[−-]|ratio|over/.test(low[i])), change = mine.find(i => /change/.test(low[i])), after = mine.find(i => i !== ratio && i !== change);
+        return { g, mine, after, change, ratio, label: after != null ? t.columns[after].replace(/\s*after\s*/i, " ").trim() : g };
+      }).filter(x => x.after != null);
+      if (b < 0 || !groups.length) { out.push(stageTable(s, t)); continue; }
+      const other = t.columns.map((c, i) => i).filter(i => i !== b && !groups.some(x => x.mine.includes(i)));
+      const isNum = v => typeof v === "number";
+      const numCell = v => !isNum(v) ? h("td", { class: "num unknown" }, v == null || v === "" ? "unknown" : String(v)) : h("td", { class: "num" }, fmt(v));
+      const head1 = h("tr", null, other.map(i => h("th", { rowspan: 2 }, t.columns[i])), h("th", { class: "num", rowspan: 2 }, "Before"), groups.map(x => h("th", { colspan: 3 }, _cap(x.label))));
+      const head2 = h("tr", null, groups.map(() => [h("th", { class: "num" }, "After"), h("th", { class: "num" }, "Change"), h("th", { class: "num" }, "1 − after/before")]));
       out.push(t.note ? h("p", { class: "muted small" }, t.note) : null);
       out.push(h("div", { class: "scroll" }, h("table", null, h("thead", null, head1, head2), h("tbody", null, t.rows.map(r => h("tr", null, other.map(i => h("td", null, cellNode(r[i]))), numCell(r[b]),
-        afters.map(a => { const before = r[b], after = r[a[1]], ok = typeof before === "number" && typeof after === "number";
-          return [numCell(after), ok ? h("td", { class: "num" }, (after - before > 0 ? "+" : "") + fmt(after - before)) : h("td", { class: "num unknown" }, "unknown"),
-            ok && before > 0 ? h("td", { class: "num" }, fmt(Math.round((1 - after / before) * 1000) / 1000)) : h("td", { class: "num unknown" }, ok ? "no positive baseline" : "unknown")]; })))))));
+        groups.map(x => { const before = r[b], after = r[x.after], ok = isNum(before) && isNum(after);
+          const change = x.change != null ? r[x.change] : ok ? after - before : null;
+          const ratio = x.ratio != null ? r[x.ratio] : ok && before > 0 ? Math.round((1 - after / before) * 10000) / 10000 : ok ? "no positive baseline" : null;
+          return [numCell(after), isNum(change) ? h("td", { class: "num" }, (change > 0 ? "+" : "") + fmt(change)) : numCell(change), numCell(ratio)]; })))))));
     }
   }
   out.push(h("h2", null, "Work counted by who finishes it"), measures(DEC.measures || []));
