@@ -191,30 +191,40 @@ def cycles(g):
 
 
 def lean_env():
+    """Lean and the compiled adopted foundation, found as `memory.py` finds them: `lean` on PATH or the session's
+    toolchain; `$CASCADE_FOUNDATION` (a Lab workspace job sets it) or the session's provisioned foundation."""
+    import glob
+    import shutil
+    lean_bin = shutil.which("lean")
+    home = os.environ.get("CASCADE_RUNTIME_HOME") or str(pathlib.Path.home() / ".cascade" / "runtime-home")
+    if not lean_bin:
+        found = sorted(glob.glob(os.path.join(home, "toolchains", "*", "bin", "lean")))
+        lean_bin = found[-1] if found else None
+    work = os.environ.get("CASCADELAB_WORK") or str(pathlib.Path.home() / ".cascade" / "lab-work")
+    cands = [os.environ.get("CASCADE_FOUNDATION")]
+    try:
+        versions = json.loads((REPO / "VERSIONS.json").read_text())
+        source = versions["cascade"]["releases"][versions["cascade"]["active_release"]]["source"]
+        cands += sorted(glob.glob(os.path.join(work, "foundations", f"{source}-*")))
+    except (OSError, KeyError, ValueError):
+        cands += sorted(glob.glob(os.path.join(work, "foundations", "*")))
     project = None
-    base = pathlib.Path(os.environ.get("CASCADELAB_WORK", pathlib.Path.home() / ".cascade" / "lab-work")) / "foundations"
-    versions = json.loads((REPO / "VERSIONS.json").read_text())
-    active = versions["cascade"]["active_release"]
-    source = versions["cascade"]["releases"][active]["source"]
-    for d in sorted(base.glob(f"{source}-*")):
-        if (d / "NATIVE" / "LEAN" / "lakefile.toml").is_file():
-            project = d / "NATIVE" / "LEAN"
-    if project is None:
-        raise SystemExit(f"no provisioned foundation {source} under {base}: run scripts/provision-session.sh --full")
-    home = pathlib.Path(os.environ.get("CASCADE_RUNTIME_HOME", pathlib.Path.home() / ".cascade" / "runtime-home"))
-    bins = sorted(home.glob("toolchains/*/bin"))
-    if not bins:
-        raise SystemExit(f"no Lean toolchain under {home}")
+    for c in cands:
+        for sub in ("", "NATIVE/LEAN"):
+            if c and os.path.isdir(os.path.join(c, sub, ".lake", "build", "lib", "lean")):
+                project = pathlib.Path(c, sub)
+                break
+        if project:
+            break
+    if not lean_bin or project is None:
+        raise SystemExit("Lean or the compiled foundation was not found: in a session run "
+                         "scripts/provision-session.sh --full; in a Lab workspace run this through python_script")
     env = dict(os.environ)
     env.pop("LEAN_PATH", None)
-    env["CASCADE_RUNTIME_HOME"] = str(home)
-    env["PATH"] = str(bins[-1]) + os.pathsep + env.get("PATH", "")
-    p = subprocess.run(["lake", "env", "printenv", "LEAN_PATH"], cwd=project, env=env, capture_output=True, text=True)
-    if p.returncode:
-        raise SystemExit("lake env failed: " + p.stderr[-400:])
-    paths = [str((project / x).resolve()) if not pathlib.Path(x).is_absolute() else x
-             for x in p.stdout.strip().split(os.pathsep) if x]
-    lean = subprocess.run(["lean", "--version"], env=env, capture_output=True, text=True).stdout.strip()
+    env["PATH"] = os.path.dirname(lean_bin) + os.pathsep + env.get("PATH", "")
+    paths = [str(project / ".lake" / "build" / "lib" / "lean")] + sorted(
+        glob.glob(str(project / ".lake" / "packages" / "*" / ".lake" / "build" / "lib" / "lean")))
+    lean = subprocess.run([lean_bin, "--version"], env=env, capture_output=True, text=True).stdout.strip()
     return env, paths, lean, project
 
 
@@ -380,7 +390,8 @@ def main(argv=None):
     bp.add_argument("--only", nargs="*", default=[])
     bp.add_argument("--timeout", type=int, default=3600)
     bp.add_argument("--quiet", action="store_true")
-    sp = sub.add_parser("status"); sp.add_argument("--json")
+    bp.add_argument("--out", help="build directory (default $CASCADE_CONSOLIDATION_BUILD or ~/.cascade/consolidation/build)")
+    sp = sub.add_parser("status"); sp.add_argument("--json"); sp.add_argument("--out")
     a = ap.parse_args(argv)
     if a.cmd == "normalize":
         normalize()
@@ -396,9 +407,9 @@ def main(argv=None):
         for rel, names in sorted(loose.items())[:20]:
             print("not canonical:", rel, names)
     elif a.cmd == "build":
-        build(jobs=a.j, only=a.only, timeout=a.timeout, quiet=a.quiet)
+        build(out=pathlib.Path(a.out) if a.out else OUT, jobs=a.j, only=a.only, timeout=a.timeout, quiet=a.quiet)
     else:
-        status(json_out=a.json)
+        status(out=pathlib.Path(a.out) if a.out else OUT, json_out=a.json)
 
 
 if __name__ == "__main__":
