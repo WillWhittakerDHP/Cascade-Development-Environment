@@ -193,20 +193,30 @@ variable {W : Type}
 /-- `S` is an **obstruction** of `I`: it does not resolve, but every proper subset does. -/
 def IsObstruction (I : Issue W) (S : Set W) : Prop := S ∉ I ∧ ∀ T, T ⊂ S → T ∈ I
 
-/-- **C1.** Over finitely many situations, a downward-closed issue fails at `Γ` iff `Γ` contains an
-obstruction. -/
-theorem not_mem_iff_exists_obstruction [Finite W] {I : Issue W}
-    (hdown : ∀ s t, t ⊆ s → s ∈ I → t ∈ I) (Γ : Set W) :
-    Γ ∉ I ↔ ∃ S ⊆ Γ, IsObstruction I S := by
-  constructor
-  · intro hΓ
-    obtain ⟨S, ⟨hSΓ, hSI⟩, hmin⟩ :=
-      (wellFounded_lt (α := Set W)).has_min {S | S ⊆ Γ ∧ S ∉ I} ⟨Γ, subset_rfl, hΓ⟩
-    refine ⟨S, hSΓ, hSI, fun T hT => ?_⟩
-    by_contra hTI
-    exact hmin T ⟨hT.subset.trans hSΓ, hTI⟩ hT
-  · rintro ⟨S, hSΓ, hSI, -⟩ hΓ
-    exact hSI (hdown Γ S hSΓ hΓ)
+/-- A finite non-resolving state contains an obstruction.  The finiteness is on the state, not on
+the situation type, and no downward closure is needed: take a non-member of least size. -/
+theorem exists_obstruction_of_not_mem {I : Issue W} {Γ : Set W} (hfin : Γ.Finite) (hΓ : Γ ∉ I) :
+    ∃ S ⊆ Γ, IsObstruction I S := by
+  have key : ∀ n, ∀ T ⊆ Γ, T.ncard = n → T ∉ I → ∃ S ⊆ T, IsObstruction I S := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | _ n ih =>
+      intro T hTΓ hn hTI
+      by_cases h : ∀ U, U ⊂ T → U ∈ I
+      · exact ⟨T, subset_rfl, hTI, h⟩
+      · push_neg at h
+        obtain ⟨U, hUT, hUI⟩ := h
+        have hTf : T.Finite := hfin.subset hTΓ
+        have hlt : U.ncard < n := hn ▸ Set.ncard_lt_ncard hUT hTf
+        obtain ⟨S, hSU, hS⟩ := ih _ hlt U (hUT.subset.trans hTΓ) rfl hUI
+        exact ⟨S, hSU.trans hUT.subset, hS⟩
+  exact key _ Γ subset_rfl rfl hΓ
+
+/-- **C1.** A downward-closed issue fails at a finite state `Γ` iff `Γ` contains an obstruction. -/
+theorem not_mem_iff_exists_obstruction {I : Issue W}
+    (hdown : ∀ s t, t ⊆ s → s ∈ I → t ∈ I) {Γ : Set W} (hfin : Γ.Finite) :
+    Γ ∉ I ↔ ∃ S ⊆ Γ, IsObstruction I S :=
+  ⟨exists_obstruction_of_not_mem hfin, fun ⟨S, hSΓ, hSI, _⟩ hΓ => hSI (hdown Γ S hSΓ hΓ)⟩
 
 /-- Finiteness is needed in C1: the finite subsets of `ℕ` form a downward-closed issue that fails at
 `univ` yet has no obstruction at all. -/
@@ -231,7 +241,7 @@ theorem cells_resolve_iff [Finite W] {I : Issue W} (hdown : ∀ s t, t ⊆ s →
     exact hS.1 (hdown _ S (Set.subset_inter hSΓ hSi) (h i))
   · intro h i
     by_contra hi
-    obtain ⟨S, hS, hob⟩ := (not_mem_iff_exists_obstruction hdown _).1 hi
+    obtain ⟨S, hS, hob⟩ := exists_obstruction_of_not_mem (Set.toFinite _) hi
     exact h ⟨S, hS.trans Set.inter_subset_left, hob, i, hS.trans Set.inter_subset_right⟩
 
 /-- **C2, outcome-map form.** The cells are the fibres of `o : W → O` restricted to `Γ`. -/
@@ -359,10 +369,10 @@ theorem partIssue_empty_not_pairwiseWitnessed :
 
 instance : DecidableRel Pms := fun w b => by unfold Pms; infer_instance
 
-/-- **D, general.** Over finitely many situations, a downward-closed issue is pairwise witnessed iff
-the empty state resolves and every obstruction has at most two elements.  The witness size of an
-issue is the size of its largest obstruction. -/
-theorem pairwiseWitnessed_iff [Finite W] {I : Issue W} (hdown : ∀ s t, t ⊆ s → s ∈ I → t ∈ I) :
+/-- **D, general.** Over finitely many situations, an issue is pairwise witnessed iff
+the empty state resolves and every obstruction has at most two elements (no downward closure is
+needed).  The witness size of an issue is the size of its largest obstruction. -/
+theorem pairwiseWitnessed_iff [Finite W] {I : Issue W} :
     PairwiseWitnessed I ↔ (∅ : Set W) ∈ I ∧ ∀ S, IsObstruction I S → S.ncard ≤ 2 := by
   constructor
   · intro h
@@ -377,12 +387,15 @@ theorem pairwiseWitnessed_iff [Finite W] {I : Issue W} (hdown : ∀ s t, t ⊆ s
     exact hlt hpair
   · rintro ⟨h0, hS⟩ Γ hpair
     by_contra hΓ
-    obtain ⟨S, hSΓ, hob⟩ := (not_mem_iff_exists_obstruction hdown Γ).1 hΓ
+    obtain ⟨S, hSΓ, hob⟩ := exists_obstruction_of_not_mem (Set.toFinite Γ) hΓ
     have hle := hS S hob
     rcases S.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
     · exact hob.1 h0
     by_cases hsub : S ⊆ {x}
-    · exact hob.1 (hdown _ S (hsub.trans (Set.subset_insert x {x})) (hpair x (hSΓ hx) x (hSΓ hx)))
+    · have hSx : S = {x, x} := by
+        rw [Set.pair_eq_singleton]
+        exact Set.Subset.antisymm hsub (Set.singleton_subset_iff.2 hx)
+      exact hob.1 (by rw [hSx]; exact hpair x (hSΓ hx) x (hSΓ hx))
     obtain ⟨y, hy, hyx⟩ := Set.not_subset.1 hsub
     have hxy : x ≠ y := fun e => hyx (e ▸ rfl)
     have hcov : S ⊆ {x, y} := by
@@ -395,7 +408,9 @@ theorem pairwiseWitnessed_iff [Finite W] {I : Issue W} (hdown : ∀ s t, t ⊆ s
         Set.insert_subset hx (Set.insert_subset hy (Set.singleton_subset_iff.2 hz))
       have := Set.ncard_le_ncard hsub3
       omega
-    exact hob.1 (hdown _ S hcov (hpair x (hSΓ hx) y (hSΓ hy)))
+    have hSxy : S = {x, y} :=
+      Set.Subset.antisymm hcov (Set.insert_subset hx (Set.singleton_subset_iff.2 hy))
+    exact hob.1 (by rw [hSxy]; exact hpair x (hSΓ hx) y (hSΓ hy))
 
 /-- **D2.** The adopted mention-some example `Pms` is an issue. -/
 theorem isIssue_Pms : IsIssue (mentionSome Pms) :=
@@ -458,8 +473,8 @@ theorem Tri_not_pairwiseWitnessed : ¬ PairwiseWitnessed (mentionSome Tri) :=
   fun h => Tri_univ_not_mem (h _ fun x _ y _ => Tri_pairs x y)
 
 /-- **D3, via the general characterization.** The same conclusion from the size-3 obstruction. -/
-theorem Tri_not_pairwiseWitnessed' : ¬ PairwiseWitnessed (mentionSome Tri) := by
-  rw [pairwiseWitnessed_iff (mentionSome_down Tri)]
+example : ¬ PairwiseWitnessed (mentionSome Tri) := by
+  rw [pairwiseWitnessed_iff]
   rintro ⟨-, h⟩
   have := h _ Tri_univ_obstruction.1
   rw [Tri_univ_obstruction.2] at this
@@ -467,9 +482,9 @@ theorem Tri_not_pairwiseWitnessed' : ¬ PairwiseWitnessed (mentionSome Tri) := b
 
 /-- **D1, via the general characterization** (finite case): every obstruction of a partition issue
 is a pair of distinct points. -/
-theorem partIssue_pairwiseWitnessed' [Finite W] {A : Type} [Nonempty A] (q : W → A) :
+example [Finite W] {A : Type} [Nonempty A] (q : W → A) :
     PairwiseWitnessed (partIssue q) := by
-  rw [pairwiseWitnessed_iff (I := partIssue q) (mentionSome_down (fun m a => q m = a))]
+  rw [pairwiseWitnessed_iff (I := partIssue q)]
   refine ⟨⟨Classical.arbitrary A, fun _ h => h.elim⟩, fun S hS => ?_⟩
   obtain ⟨x, y, -, rfl⟩ := (partIssue_obstruction_iff q S).1 hS
   exact (Set.ncard_insert_le x {y}).trans (by rw [Set.ncard_singleton])

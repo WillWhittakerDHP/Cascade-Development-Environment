@@ -1,7 +1,8 @@
 import Research.LawTransport.Basic
 import Research.Organized.LocalHull
 
-open RR18.LocalHull (AgreeOn LocalConj)
+open RR18.LocalHull (AgreeOn LocalConj proj_eq_iff)
+open Research.WindowGluing (res)
 
 
 /-!
@@ -9,8 +10,7 @@ open RR18.LocalHull (AgreeOn LocalConj)
 
 * `localConj_iff_local`: the window-local conjunctions of `RR18.LocalHull` (complete assignments,
   coordinate windows `u j`) are exactly `LawTransport.Local` for the restriction views
-  `proj (u j)`. (RR18's definitions are restated here verbatim, since that file lives at another
-  commit.)
+  `res (u j)` (`Research.WindowGluing.res`; RR18's own definitions are used).
 * `lawImage_inter_iff`: images commute with a conjunction iff every coarse case reached by an
   `L`-case and by an `M`-case of `Γ` is reached by an `L ∩ M`-case (per-fibre common witness).
 * `descends_iff_forall_inter`: descent of `L` is exactly "images commute with every conjunction
@@ -30,21 +30,13 @@ section Windows
 variable {ι J : Type} {X : ι → Type} (u : J → Set ι)
 
 
-def proj (s : Set ι) (x : ∀ i, X i) : ∀ i : s, X i := fun i => x i
-
-
-theorem proj_eq_iff (s : Set ι) (x y : ∀ i, X i) : proj s x = proj s y ↔ AgreeOn s x y := by
-  constructor
-  · intro h i hi; exact congrFun h ⟨i, hi⟩
-  · intro h; funext i; exact h i i.2
-
 /-- **Exactness of the formalization**: RR18's window-local conjunctions are `Local` for the
 restriction views. -/
 theorem localConj_iff_local (E : Set (∀ i, X i)) :
-    LocalConj u E ↔ Local (fun j => proj (X := X) (u j)) E := by
+    LocalConj u E ↔ Local (fun j => res (V := X) (u j)) E := by
   constructor
   · rintro ⟨P, hP, hEq⟩
-    refine ⟨fun j => {z | ∃ x, proj (u j) x = z ∧ P j x}, ?_⟩
+    refine ⟨fun j => {z | ∃ x, res (u j) x = z ∧ P j x}, ?_⟩
     ext x
     simp only [mem_iInter, mem_preimage, mem_ofPred_eq]
     rw [hEq x]
@@ -54,8 +46,8 @@ theorem localConj_iff_local (E : Set (∀ i, X i)) :
       obtain ⟨x', e, hx'⟩ := h j
       exact (hP j x' x ((proj_eq_iff _ _ _).1 e)).1 hx'
   · rintro ⟨A, rfl⟩
-    refine ⟨fun j x => proj (u j) x ∈ A j, fun j x y hxy => ?_, fun x => ?_⟩
-    · show proj (u j) x ∈ A j ↔ proj (u j) y ∈ A j
+    refine ⟨fun j x => res (u j) x ∈ A j, fun j x y hxy => ?_, fun x => ?_⟩
+    · show res (u j) x ∈ A j ↔ res (u j) y ∈ A j
       rw [(proj_eq_iff _ _ _).2 hxy]
     · simp only [mem_iInter, mem_preimage]
 

@@ -3,7 +3,7 @@ import Mathlib.Data.Finset.Basic
 import Research.B027.HistoryRecords
 import Research.B027.HistoryRecords2
 
-open B027.HistoryRecords (StepCover typeOf)
+open B027.HistoryRecords (StepDet typeOf)
 
 
 /-!
@@ -214,14 +214,17 @@ variable (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z →
 
 def Next (h : Hist) (y' : Y') : Prop := ∃ z', σ (fin h) z' ∧ v' z' = y'
 
-def FiniteCertificate : Prop :=
-  ∀ h y', Next fin σ v' h y' →
-    ∃ G : Finset (Set Hist), ↑G ⊆ typeOf Ψ h ∧
-      ∀ s, w (fin s) = w (fin h) → ↑G ⊆ typeOf Ψ s → Next fin σ v' s y'
-
-theorem stepCover_iff_finiteCertificate :
-    StepCover fin σ v' w Ψ ↔ FiniteCertificate fin σ v' w Ψ := by
+/-- **Finite certificates.**  The next reading is a function of the retained description
+(`StepDet`) exactly when every next reading `y'` of a history `h` has a finite certificate: a finite
+part `G` of `h`'s type that forces `y'` on every history of the same reading whose type contains
+`G`. -/
+theorem stepDet_iff_finiteCertificate :
+    StepDet fin σ v' w Ψ ↔
+      ∀ h y', Next fin σ v' h y' →
+        ∃ G : Finset (Set Hist), ↑G ⊆ typeOf Ψ h ∧
+          ∀ s, w (fin s) = w (fin h) → ↑G ⊆ typeOf Ψ s → Next fin σ v' s y' := by
   classical
+  rw [B027.HistoryRecords.det_iff_stepCover]
   constructor
   · intro cover h y' hy
     by_contra noCert
@@ -251,9 +254,10 @@ theorem stepCover_iff_finiteCertificate :
 def Cells : Set (Set Hist) :=
   {C | ∃ y G, C = {s | w (fin s) = y ∧ ↑(G : Finset (Set Hist)) ⊆ typeOf Ψ s}}
 
-theorem certificate_iff_covered :
-    FiniteCertificate fin σ v' w Ψ ↔
+theorem stepDet_iff_covered :
+    StepDet fin σ v' w Ψ ↔
     ∀ y', FutureTests.Covered (Cells fin w Ψ) {h | Next fin σ v' h y'} := by
+  rw [stepDet_iff_finiteCertificate]
   constructor
   · intro cert y' h hn
     obtain ⟨G, hG, force⟩ := cert h y' hn
@@ -261,11 +265,6 @@ theorem certificate_iff_covered :
   · intro cov h y' hy
     obtain ⟨C, ⟨y, G, rfl⟩, hh, sub⟩ := cov y' h hy
     exact ⟨G, hh.2, fun s e hs => sub ⟨e.trans hh.1, hs⟩⟩
-
-theorem stepCover_iff_covered :
-    StepCover fin σ v' w Ψ ↔
-    ∀ y', FutureTests.Covered (Cells fin w Ψ) {h | Next fin σ v' h y'} :=
-  (stepCover_iff_finiteCertificate _ _ _ _ _).trans (certificate_iff_covered _ _ _ _ _)
 
 end HistoricalTests
 

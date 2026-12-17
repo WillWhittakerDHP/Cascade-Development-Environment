@@ -8,7 +8,8 @@ open Choice.Beyond (KWitnessed)
 
 Research Lean (not adopted), commission B005, participant critic-1.
 
-* `pairwiseWitnessed_iff_noDown`: `pairwiseWitnessed_iff` holds without downward closure.
+* `pairwiseWitnessed_iff` holds without downward closure: now its own statement in
+  `B004.OverlapResolution`; the proof through the k-witnessed hierarchy is kept as an `example`.
 * `breaksSomeIn_partIssue_iff_exact_of_isEmpty`: when there are no answers, the obstruction-breaking
   correspondence holds iff `Nonempty O ∨ IsEmpty B` (so `Nonempty A ∨ Nonempty O ∨ IsEmpty B` is the
   exact condition).
@@ -21,8 +22,9 @@ namespace B005.CriticB004
 open Inquiry.Resolution Organization.Incidence B004.OverlapResolution B003.Refinement
   B004.ResidualCorrespondence B004.Progress
 
-/-- `pairwiseWitnessed_iff` without the downward-closure hypothesis. -/
-theorem pairwiseWitnessed_iff_noDown {W : Type} [Finite W] (I : Issue W) :
+/-- Second proof of `B004.OverlapResolution.pairwiseWitnessed_iff` (which no longer assumes
+downward closure), through the k-witnessed hierarchy. -/
+example {W : Type} [Finite W] (I : Issue W) :
     PairwiseWitnessed I ↔ (∅ : Set W) ∈ I ∧ ∀ S, IsObstruction I S → S.ncard ≤ 2 := by
   rw [pairwiseWitnessed_iff_kWitnessed_two, kWitnessed_iff, and_comm]
 

@@ -9,7 +9,7 @@ open B027.HistoryRecords.Ex7 (v Ψ)
 Nothing here is adopted.
 
 * **A. Item 9, exact condition.**  Over all families `H`, `D'` is a function of `D` iff the
-  covering condition `StepCover` holds (`det_iff_stepCover`).  It implies a `T` indexed by
+  covering condition holds (`det_iff_stepCover`).  It implies a `T` indexed by
   `(Ψ-type, reading)` and monotonicity of successor readings in the type; when every type is
   finite it is equivalent to that monotonicity (`det_iff_monotone_of_finite`).  A type-indexed
   `T` alone is not enough (`ExA.typeT_not_enough`), and for infinite types monotonicity alone is
@@ -47,17 +47,6 @@ def StepDet (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z 
     (Ψ : Set (Set Hist)) : Prop :=
   ∀ H H' : Set Hist, D (w ∘ fin) Ψ H = D (w ∘ fin) Ψ H' → D' fin σ v' Ψ H = D' fin σ v' Ψ H'
 
-/-- The covering condition: whenever `h` has successor reading `y'` and a set `S` of histories of
-the same reading covers every finite part of `h`'s type, every finite part of `h`'s type is
-covered by a member of `S` that also has successor reading `y'`. -/
-def StepCover (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
-    (Ψ : Set (Set Hist)) : Prop :=
-  ∀ h y', (∃ z', σ (fin h) z' ∧ v' z' = y') → ∀ S : Set Hist,
-    (∀ s ∈ S, w (fin s) = w (fin h)) →
-    (∀ F : Finset (Set Hist), ↑F ⊆ typeOf Ψ h → ∃ s ∈ S, ↑F ⊆ typeOf Ψ s) →
-    ∀ F : Finset (Set Hist), ↑F ⊆ typeOf Ψ h →
-      ∃ s ∈ S, (∃ z', σ (fin s) z' ∧ v' z' = y') ∧ ↑F ⊆ typeOf Ψ s
-
 /-- Successor readings are monotone in the `Ψ`-type, within a reading. -/
 def StepMonotone (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
     (Ψ : Set (Set Hist)) : Prop :=
@@ -74,8 +63,18 @@ theorem stepDet_iff_exists_function :
   simp only [forall_const] at e
   exact e.symm
 
-/-- **A, exact.**  `D'` is a function of `D` over all families iff `StepCover`. -/
-theorem det_iff_stepCover : StepDet fin σ v' w Ψ ↔ StepCover fin σ v' w Ψ := by
+/-- **A, exact.**  `D'` is a function of `D` over all families iff the covering condition holds:
+whenever `h` has successor reading `y'` and a set `S` of histories of the same reading covers every
+finite part of `h`'s type, every finite part of `h`'s type is covered by a member of `S` that also
+has successor reading `y'`.  The covering condition is this characterization of `StepDet`, not a
+second definition. -/
+theorem det_iff_stepCover :
+    StepDet fin σ v' w Ψ ↔
+      ∀ h y', (∃ z', σ (fin h) z' ∧ v' z' = y') → ∀ S : Set Hist,
+        (∀ s ∈ S, w (fin s) = w (fin h)) →
+        (∀ F : Finset (Set Hist), ↑F ⊆ typeOf Ψ h → ∃ s ∈ S, ↑F ⊆ typeOf Ψ s) →
+        ∀ F : Finset (Set Hist), ↑F ⊆ typeOf Ψ h →
+          ∃ s ∈ S, (∃ z', σ (fin s) z' ∧ v' z' = y') ∧ ↑F ⊆ typeOf Ψ s := by
   constructor
   · intro hdet h y' hsucc S hS hcov F hF
     have hD : D (w ∘ fin) Ψ S = D (w ∘ fin) Ψ (S ∪ {h}) := by
@@ -121,10 +120,11 @@ theorem det_iff_stepCover : StepDet fin σ v' w Ψ ↔ StepCover fin σ v' w Ψ 
     ext F
     exact ⟨aux H H' hD y' F, aux H' H hD.symm y' F⟩
 
-/-- `StepCover` gives a `T` indexed by `(Ψ-type, reading)`. -/
-theorem exists_typeT_of_stepCover (hC : StepCover fin σ v' w Ψ) :
+/-- `StepDet` (through its covering condition) gives a `T` indexed by `(Ψ-type, reading)`. -/
+theorem exists_typeT_of_stepDet (hC : StepDet fin σ v' w Ψ) :
     ∃ T : Set (Set Hist) → Y → Y' → Prop, ∀ h y',
       (∃ z', σ (fin h) z' ∧ v' z' = y') ↔ T (typeOf Ψ h) (w (fin h)) y' := by
+  rw [det_iff_stepCover] at hC
   refine ⟨fun t y y' => ∃ h, typeOf Ψ h = t ∧ w (fin h) = y ∧ ∃ z', σ (fin h) z' ∧ v' z' = y',
     fun h y' => ⟨fun hs => ⟨h, rfl, rfl, hs⟩, ?_⟩⟩
   rintro ⟨h₂, ht, hw, hs⟩
@@ -133,8 +133,9 @@ theorem exists_typeT_of_stepCover (hC : StepCover fin σ v' w Ψ) :
   rw [Set.mem_singleton_iff.mp hs'] at hsucc
   exact hsucc
 
-/-- `StepCover` gives monotonicity in the type. -/
-theorem stepMonotone_of_stepCover (hC : StepCover fin σ v' w Ψ) : StepMonotone fin σ v' w Ψ := by
+/-- `StepDet` (through its covering condition) gives monotonicity in the type. -/
+theorem stepMonotone_of_stepDet (hC : StepDet fin σ v' w Ψ) : StepMonotone fin σ v' w Ψ := by
+  rw [det_iff_stepCover] at hC
   intro h₁ h₂ y' hw hsub hs
   obtain ⟨s, hs', hsucc, -⟩ := hC h₁ y' hs {h₂}
     (fun s hs => by rw [Set.mem_singleton_iff.mp hs, hw])
@@ -146,9 +147,8 @@ theorem stepMonotone_of_stepCover (hC : StepCover fin σ v' w Ψ) : StepMonotone
 readings are monotone in the type within each reading. -/
 theorem det_iff_monotone_of_finite (hfin : ∀ h, (typeOf Ψ h).Finite) :
     StepDet fin σ v' w Ψ ↔ StepMonotone fin σ v' w Ψ := by
-  rw [det_iff_stepCover]
-  refine ⟨stepMonotone_of_stepCover fin σ v' w Ψ, ?_⟩
-  intro hM h y' hsucc S hS hcov F hF
+  refine ⟨stepMonotone_of_stepDet fin σ v' w Ψ, fun hM => (det_iff_stepCover fin σ v' w Ψ).2 ?_⟩
+  intro h y' hsucc S hS hcov F hF
   obtain ⟨s, hs, hsub⟩ := hcov (hfin h).toFinset (by rw [Set.Finite.coe_toFinset])
   rw [Set.Finite.coe_toFinset] at hsub
   exact ⟨s, hs, hM h s y' (hS s hs).symm hsub hsucc, hF.trans hsub⟩
@@ -174,7 +174,7 @@ theorem typeT_not_enough :
     simp only [mem_type, σ, id, exists_eq_left]
     cases h <;> cases y' <;> simp
   · intro hdet
-    have hM := stepMonotone_of_stepCover id σ id w Ψ ((det_iff_stepCover _ _ _ _ _).mp hdet)
+    have hM := stepMonotone_of_stepDet id σ id w Ψ hdet
     have hsub : typeOf Ψ false ⊆ typeOf Ψ true := by
       rintro ψ ⟨hψ, hf⟩
       have : ψ = {true} := hψ

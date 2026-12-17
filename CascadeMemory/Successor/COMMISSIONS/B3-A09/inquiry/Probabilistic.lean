@@ -83,8 +83,10 @@ theorem support_bayes_eq_filt [Fintype M] (T : M → M → ℝ≥0) (L : M → O
 theorem support_bayes_eq_consistent [Fintype M] (T : M → M → ℝ≥0) (L : M → O → ℝ≥0) (p₀ : M → ℝ≥0)
     (y : ℕ → O) (k : ℕ) :
     supp (bayes T L p₀ y k) =
-      consistent (fun m m' => T m m' ≠ 0) (fun m o => L m o ≠ 0) (supp p₀) y k := by
-  rw [support_bayes_eq_filt, consistent_eq_filt]
+      {m | ∃ x : ℕ → M, x 0 ∈ supp p₀ ∧ (∀ i < k, T (x i) (x (i + 1)) ≠ 0) ∧
+        (∀ i ≤ k, L (x i) (y i) ≠ 0) ∧ x k = m} := by
+  rw [support_bayes_eq_filt]
+  exact (consistent_eq_filt _ _ _ _ k).symm
 
 /-- **A strictly positive likelihood preserves the support exactly.** -/
 theorem positive_likelihood_support (L : M → O → ℝ≥0) (hL : ∀ m o, L m o ≠ 0) (y : O)

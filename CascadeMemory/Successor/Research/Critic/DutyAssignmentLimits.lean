@@ -30,29 +30,30 @@ open Duty
 
 /-- Neither component's facts separate, yet two added bearers jointly decide the service exactly. -/
 theorem two_bearers_repair :
-    ¬ Separates Set.univ Example.Gtt Prod.fst ∧ ¬ Separates Set.univ Example.Gtt Prod.snd ∧
+    ¬ LawTransport.Descends Set.univ Prod.fst Example.Gtt ∧
+      ¬ LawTransport.Descends Set.univ Prod.snd Example.Gtt ∧
       ∃ SA SB, JointlyExact Set.univ Example.Gtt Prod.fst Prod.snd SA SB := by
   refine ⟨fun h => ?_, fun h => ?_, Example.Gtt_separable⟩
-  · have := h (true, true) trivial (true, false) trivial rfl ⟨rfl, rfl⟩
+  · have := (exact_rule_exists_iff _ _ _).1 h (true, true) trivial (true, false) trivial rfl ⟨rfl, rfl⟩
     simp [Example.Gtt] at this
-  · have := h (true, true) trivial (false, true) trivial rfl ⟨rfl, rfl⟩
+  · have := (exact_rule_exists_iff _ _ _).1 h (true, true) trivial (false, true) trivial rfl ⟨rfl, rfl⟩
     simp [Example.Gtt] at this
 
 /-- Every target is decided by some `p`-rule (relative to `univ`) iff `p` is injective. -/
 theorem separates_all_iff_injective {H V : Type*} (p : H → V) :
-    (∀ G : Set H, Separates Set.univ G p) ↔ Function.Injective p := by
+    (∀ G : Set H, LawTransport.Descends Set.univ p G) ↔ Function.Injective p := by
   constructor
   · intro h x y hxy
-    have := h {z | z = x} x trivial y trivial hxy rfl
+    have := (exact_rule_exists_iff _ _ _).1 (h {z | z = x}) x trivial y trivial hxy rfl
     exact this.symm
   · intro hp G
-    exact separates_of_injective Set.univ G hp
+    exact LawTransport.descends_of_injective Set.univ hp G
 
 /-- A single target can be decided by a non-injective record. -/
 theorem separates_not_injective :
-    Separates Set.univ (Set.univ : Set Bool) (fun _ : Bool => ()) ∧
+    LawTransport.Descends Set.univ (fun _ : Bool => ()) (Set.univ : Set Bool) ∧
       ¬ Function.Injective (fun _ : Bool => ()) := by
-  refine ⟨fun _ _ _ _ _ _ => trivial, fun h => ?_⟩
+  refine ⟨(exact_rule_exists_iff _ _ _).2 fun _ _ _ _ _ _ => trivial, fun h => ?_⟩
   have := @h true false rfl
   simp at this
 

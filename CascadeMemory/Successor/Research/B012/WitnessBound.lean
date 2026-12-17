@@ -18,10 +18,11 @@ New notion: `IsAObstruction R t A Δ` bundles the A009 hypotheses of
 `not_settleable_of_obstruction` (`Δ.Nonempty`, `Inseparable t A Δ`, `Δ ∉ mentionSome R`).
 
 * `Inseparable.mono`, `isLowerSet_inseparable`: subsets of A-inseparable sets are A-inseparable.
-* `mentionSome_mono`, `isLowerSet_mentionSome`, `isUpperSet_compl_mentionSome`.
-* `exists_small_aObstruction` (**witness bound**): `KWitnessed k (mentionSome R)`, `Nonempty Y`
-  ⇒ every A-obstruction contains an A-obstruction of `encard ≤ k`. No finiteness anywhere.
-  Exact hypothesis: `Nonempty Y ∨ 1 ≤ k` (`exists_small_aObstruction'`); the counterexample
+* `isLowerSet_mentionSome` (from `B004.OverlapResolution.mentionSome_down`),
+  `isUpperSet_compl_mentionSome`.
+* `exists_small_aObstruction` (**witness bound**): `KWitnessed k (mentionSome R)` and the exact
+  hypothesis `Nonempty Y ∨ 1 ≤ k` ⇒ every A-obstruction contains an A-obstruction of
+  `encard ≤ k`. No finiteness anywhere.  The counterexample without the hypothesis is
   `witness_bound_needs_response` (`Y = Empty`, `k = 0`).
 * `minimal_aObstruction_iff`: the inclusion-minimal A-obstructions are exactly the A-inseparable
   obstructions (`IsObstruction`) of `mentionSome R`; `isObstruction_iff_mem_minimals_compl`: the
@@ -56,15 +57,10 @@ theorem Inseparable.anti_access {t : ι → X → O} {A A' : Set ι} {Δ : Set X
     (h : Inseparable t A Δ) (hA : A' ⊆ A) : Inseparable t A' Δ :=
   fun i hi => h i (hA hi)
 
-theorem mentionSome_mono (R : X → Y → Prop) {Γ Γ' : Set X} (h : Γ ∈ mentionSome R)
-    (hs : Γ' ⊆ Γ) : Γ' ∈ mentionSome R := by
-  obtain ⟨y, hy⟩ := h
-  exact ⟨y, fun x hx => hy x (hs hx)⟩
-
 /-- `mentionSome R` is down-closed. -/
 theorem isLowerSet_mentionSome (R : X → Y → Prop) :
     IsLowerSet (mentionSome R : Set (Set X)) :=
-  fun _ _ hba ha => mentionSome_mono R ha hba
+  fun _ _ hba ha => mentionSome_down R _ _ hba ha
 
 /-- So its complement (the non-resolving states) is an upper set of `Set X`. -/
 theorem isUpperSet_compl_mentionSome (R : X → Y → Prop) :
@@ -87,20 +83,29 @@ theorem IsAObstruction.not_settleable {R : X → Y → Prop} {t : ι → X → O
     ¬ Settleable R t A n Γ :=
   not_settleable_of_obstruction R t A hΔ h.1 h.2.1 h.2.2 n
 
-/-- **Witness bound.** If `mentionSome R` is k-witnessed and there is a response, every
+/-- **Witness bound.** If `mentionSome R` is k-witnessed and there is a response — or `1 ≤ k`: the
+exact hypothesis is `Nonempty Y ∨ 1 ≤ k` (`witness_bound_needs_response` shows it is needed) — every
 A-obstruction contains an A-obstruction with at most `k` elements. No finiteness of `X`, `Y`,
 `ι`, `O` or of `Δ` is used. -/
-theorem exists_small_aObstruction [Nonempty Y] {R : X → Y → Prop} {t : ι → X → O} {A : Set ι}
-    {k : ℕ} (hk : KWitnessed k (mentionSome R)) {Δ : Set X} (hΔ : IsAObstruction R t A Δ) :
+theorem exists_small_aObstruction {R : X → Y → Prop} {t : ι → X → O} {A : Set ι}
+    {k : ℕ} (hYk : Nonempty Y ∨ 1 ≤ k) (hk : KWitnessed k (mentionSome R)) {Δ : Set X}
+    (hΔ : IsAObstruction R t A Δ) :
     ∃ T ⊆ Δ, IsAObstruction R t A T ∧ T.encard ≤ k := by
-  by_contra hcon
-  apply hΔ.2.2
-  apply hk Δ
-  intro T hT hTk
-  by_contra hTI
-  have hne : T.Nonempty :=
-    Set.nonempty_iff_ne_empty.2 fun h => hTI (h ▸ empty_mem_mentionSome R)
-  exact hcon ⟨T, hT, ⟨hne, Inseparable.mono hΔ.2.1 hT, hTI⟩, hTk⟩
+  by_cases hY : Nonempty Y
+  · by_contra hcon
+    apply hΔ.2.2
+    apply hk Δ
+    intro T hT hTk
+    by_contra hTI
+    have hne : T.Nonempty :=
+      Set.nonempty_iff_ne_empty.2 fun h => hTI (h ▸ empty_mem_mentionSome R)
+    exact hcon ⟨T, hT, ⟨hne, Inseparable.mono hΔ.2.1 hT, hTI⟩, hTk⟩
+  · have hk1 : 1 ≤ k := hYk.resolve_left hY
+    obtain ⟨x, hx⟩ := hΔ.1
+    refine ⟨{x}, Set.singleton_subset_iff.2 hx,
+      ⟨Set.singleton_nonempty x, Inseparable.mono hΔ.2.1 (Set.singleton_subset_iff.2 hx), ?_⟩, ?_⟩
+    · rintro ⟨y, -⟩; exact hY ⟨y⟩
+    · rw [Set.encard_singleton]; exact_mod_cast hk1
 
 /-- **Witness bound, certificate form.** If `Γ` contains an A-obstruction, it contains one of size
 at most `k`, which by A009 certifies that no allowance settles `Γ` under access `A`. -/
@@ -108,22 +113,8 @@ theorem exists_small_certificate [Nonempty Y] {R : X → Y → Prop} {t : ι →
     {k : ℕ} (hk : KWitnessed k (mentionSome R)) {Γ Δ : Set X} (hΔΓ : Δ ⊆ Γ)
     (hΔ : IsAObstruction R t A Δ) :
     ∃ T ⊆ Γ, IsAObstruction R t A T ∧ T.encard ≤ k ∧ ∀ n, ¬ Settleable R t A n Γ := by
-  obtain ⟨T, hTΔ, hT, hTk⟩ := exists_small_aObstruction hk hΔ
+  obtain ⟨T, hTΔ, hT, hTk⟩ := exists_small_aObstruction (Or.inl inferInstance) hk hΔ
   exact ⟨T, hTΔ.trans hΔΓ, hT, hTk, fun n => hT.not_settleable (hTΔ.trans hΔΓ) n⟩
-
-/-- **Witness bound, exact hypothesis.** `Nonempty Y` may be replaced by `1 ≤ k`. -/
-theorem exists_small_aObstruction' {R : X → Y → Prop} {t : ι → X → O} {A : Set ι}
-    {k : ℕ} (hYk : Nonempty Y ∨ 1 ≤ k) (hk : KWitnessed k (mentionSome R)) {Δ : Set X}
-    (hΔ : IsAObstruction R t A Δ) :
-    ∃ T ⊆ Δ, IsAObstruction R t A T ∧ T.encard ≤ k := by
-  by_cases hY : Nonempty Y
-  · exact exists_small_aObstruction hk hΔ
-  · have hk1 : 1 ≤ k := hYk.resolve_left hY
-    obtain ⟨x, hx⟩ := hΔ.1
-    refine ⟨{x}, Set.singleton_subset_iff.2 hx,
-      ⟨Set.singleton_nonempty x, Inseparable.mono hΔ.2.1 (Set.singleton_subset_iff.2 hx), ?_⟩, ?_⟩
-    · rintro ⟨y, -⟩; exact hY ⟨y⟩
-    · rw [Set.encard_singleton]; exact_mod_cast hk1
 
 /-- **The hypothesis is needed.** With no responses and `k = 0`, `mentionSome R` is (vacuously)
 0-witnessed and `univ` is an A-obstruction, but no A-obstruction has at most `0` elements. -/

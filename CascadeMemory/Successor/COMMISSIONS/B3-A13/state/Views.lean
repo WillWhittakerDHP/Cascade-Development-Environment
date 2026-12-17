@@ -5,6 +5,7 @@ import Mathlib.Tactic
 import Cascade.Answer.Field
 import Research.WindowGluing
 import Research.A009.Settle
+import Research.B026.Recon
 
 open Research.WindowGluing (res)
 
@@ -72,6 +73,7 @@ set_option autoImplicit false
 namespace B3A13.Views
 
 open Cascade.Answer
+open Research.B026.Recon (R)
 
 variable {W ι : Type} {L : ι → Type}
 
@@ -131,19 +133,16 @@ theorem intended_separate [DecidableEq W] (S : Set W) :
 def Realized (S : Set W) (v : ∀ i, W → L i) (e : ∀ i, Set (L i)) (G : Set W) : Prop :=
   G ⊆ S ∧ profile v G = e
 
-/-- The greatest admissible candidate. -/
-def canon (S : Set W) (v : ∀ i, W → L i) (e : ∀ i, Set (L i)) : Set W :=
-  {w | w ∈ S ∧ ∀ i, v i w ∈ e i}
-
 theorem realized_sub_canon {S : Set W} {v : ∀ i, W → L i} {e : ∀ i, Set (L i)} {G : Set W}
-    (h : Realized S v e G) : G ⊆ canon S v e := by
+    (h : Realized S v e G) : G ⊆ R S v e := by
   intro w hw
   refine ⟨h.1 hw, fun i => ?_⟩
   rw [← h.2]; exact ⟨w, hw, rfl⟩
 
-/-- **A family is realisable iff the canonical candidate realises it.** -/
+/-- **A family is realisable iff the canonical candidate realises it**: the greatest admissible
+candidate, B026's reconstruction `R S v e`. -/
 theorem realizable_iff_canon {S : Set W} {v : ∀ i, W → L i} {e : ∀ i, Set (L i)} :
-    (∃ G, Realized S v e G) ↔ Realized S v e (canon S v e) := by
+    (∃ G, Realized S v e G) ↔ Realized S v e (R S v e) := by
   refine ⟨fun ⟨G, hG⟩ => ⟨fun w hw => hw.1, ?_⟩, fun h => ⟨_, h⟩⟩
   funext i
   apply Set.Subset.antisymm

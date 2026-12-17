@@ -18,6 +18,7 @@ Run: lake env lean <absolute path to this file>   (in the built project)
 -/
 import Cascade.AskScoped
 import COMMISSIONS.«B3-A01».evidence.r5_move_open_classes
+import COMMISSIONS.«B3-A01».repair.probes.r6_split_condition
 
 open R5MoveOpen (inBlob no vs)
 
@@ -26,7 +27,9 @@ open Cascade Cascade.Answer Organization.CellGen
 
 namespace R7TwoRecords
 
-abbrev Record := Nat → Nat → Option Bool
+/- Records, and the signed per-class encoding (`perClass`: class 2j is "in C j", class 2j+1 is "not in C j",
+one perspective per class), are those of r6_split_condition.lean. -/
+open R6SplitCondition (Record perClass)
 
 /-- the encoding of N's guidance: a class contains a bearer exactly when the record decides that it is in -/
 def encode (np : Nat) (ks bs : List Nat) (r : Record) : Spec := ⟨np, ks, bs, fun k b => r k b == some true⟩
@@ -36,11 +39,6 @@ def splitOK (S : Spec) (r : Record) : Bool :=
   (List.range S.np).all fun p => S.bs.all fun b =>
     let ks := (List.range S.K).filter (fun k => S.ks.getD k 0 == p)
     ks.all (fun k => r k b != none) || ks.all (fun k => r k b != some true)
-
-/-- the signed per-class encoding: class 2j is "in C j", class 2j+1 is "not in C j", one perspective per class -/
-def signed (n : Nat) (bs : List Nat) (r : Record) : Spec :=
-  ⟨n, (List.range (2 * n)).map (· / 2), bs,
-   fun k b => if k % 2 = 0 then r (k / 2) b == some true else r (k / 2) b == some false⟩
 
 def Iw (b : ℕ) (S : Spec) : Input := ⟨1, [[some b]], S.org, [], [], [], []⟩
 
@@ -64,8 +62,8 @@ def S2 : Spec := encode 1 [0, 0] [7] second
 
 /-! ## (2) the signed per-class encoding distinguishes them: A is class 0 (blob 3), "not A" class 1 (blob 4) -/
 
-def T1 : Spec := signed 2 [7] first
-def T2 : Spec := signed 2 [7] second
+def T1 : Spec := perClass 2 [7] first
+def T2 : Spec := perClass 2 [7] second
 #guard vs (askCellScoped T1 (Iw 7 T1) (inBlob 3)) == some (no, .listed)
 #guard vs (askCellScoped T2 (Iw 7 T2) (inBlob 3)) == some (no, .unclassifiedAlong [(0, [7])])
 
@@ -99,7 +97,7 @@ def splitting : List Record := records.filter fun r => splitOK (encode 2 [0, 0, 
 
 -- signed per-class: class j's perspective covers both candidates exactly when the record decides class j for both
 #guard records.all fun r =>
-  let T := signed 3 bs r
+  let T := perClass 3 bs r
   (List.range 3).all fun j => (bs.all fun b => T.inPersp j b) == (bs.all fun b => r j b != none)
 
 end R7TwoRecords

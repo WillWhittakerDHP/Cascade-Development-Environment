@@ -50,13 +50,7 @@ example : IsIssue (mentionSome Idg) ∧ IsIssue (mentionSome Tri) ∧ IsIssue (m
     (isIssue_mentionSome_iff _).2 ⟨⟨0⟩, by decide⟩, (isIssue_mentionSome_iff _).2 ⟨⟨0⟩, by decide⟩,
     (isIssue_mentionSome_iff _).2 ⟨⟨0⟩, by decide⟩⟩
 
-/-- (a) ⇒ (b) needs no `Γ' ⊆ Γ`: acquisition makes `up` go from `∅` to nonempty. -/
-theorem acq_upGrows_any {M A : Type} {R : M → A → Prop} {Γ Γ' : Set M}
-    (ha : Acq R Γ Γ') : UpGrows R Γ Γ' := by
-  obtain ⟨a, ha'⟩ := ha.2
-  have hup : up R Γ = ∅ := Set.eq_empty_iff_forall_notMem.2 fun b hb =>
-    ha.1 ⟨b, fun m hm => hb hm⟩
-  rw [UpGrows, hup]
-  exact Set.empty_ssubset.2 ⟨a, fun m hm => ha' m hm⟩
+/-! (a) ⇒ (b) needs no `Γ' ⊆ Γ` (acquisition makes `up` go from `∅` to nonempty): this is now
+the statement of `B004.Progress.Acq.upGrows` itself. -/
 
 end B004.CriticProgress

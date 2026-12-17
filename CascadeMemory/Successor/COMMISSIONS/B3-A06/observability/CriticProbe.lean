@@ -9,8 +9,7 @@ import COMMISSIONS.«B3-A13».state.Change
 import Research.B041.StableDescent
 import COMMISSIONS.«B3-A09».inquiry.InformationStates
 
-open B3A06.Filter (post_image_update_iff)
-open B3A13.Change (post)
+open B3A06.Filter (post post_image_update_iff)
 open CascadeResearch.B041.StableDescent.Bridge (Link Zigzag)
 
 

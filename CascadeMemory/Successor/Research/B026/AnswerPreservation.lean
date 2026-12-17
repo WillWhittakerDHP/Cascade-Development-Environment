@@ -1,4 +1,5 @@
 import Mathlib
+import Research.B026.Recon
 
 /-!
 # Which answers survive reconstruction from local descriptions
@@ -11,22 +12,14 @@ set_option autoImplicit false
 
 namespace Research.B026.AnswerPreservation
 
+open Research.B026.Recon (E R le_R_E)
+
 variable {X ι Ω : Type} {L : ι → Type}
-
-/-- Extraction of local families. -/
-def E (r : ∀ i, X → L i) (A : Set X) : ∀ i, Set (L i) := fun i => r i '' A
-
-/-- Reconstruction: the greatest admitted family with local families inside the given ones. -/
-def R (S : Set X) (r : ∀ i, X → L i) (e : ∀ i, Set (L i)) : Set X :=
-  {x | x ∈ S ∧ ∀ i, r i x ∈ e i}
-
-theorem subset_R_E (S : Set X) (r : ∀ i, X → L i) {A : Set X} (hA : A ⊆ S) :
-    A ⊆ R S r (E r A) := fun x hx => ⟨hA hx, fun _ => ⟨x, hx, rfl⟩⟩
 
 /-- The view always gains nothing it can lose: `v '' A ⊆ v '' R (E A)`. -/
 theorem image_subset_image_R_E (S : Set X) (r : ∀ i, X → L i) (v : X → Ω) {A : Set X}
     (hA : A ⊆ S) : v '' A ⊆ v '' R S r (E r A) :=
-  Set.image_mono (subset_R_E S r hA)
+  Set.image_mono (le_R_E hA)
 
 /-- At each admitted case some single description settles the view among admitted cases. -/
 def LocallySettled (S : Set X) (r : ∀ i, X → L i) (v : X → Ω) : Prop :=

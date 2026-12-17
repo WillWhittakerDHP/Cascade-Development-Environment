@@ -13,8 +13,8 @@ New notions (the release lacks them): `BreaksSome`, `BreaksSomeIn`, `KWitnessed`
 `Acq`, `UpGrows`, `ExShrinks`.
 
 **P1.** `breaksSomeIn_partIssue_iff`: for `partIssue q`, breaking an in-`s`-cell obstruction is
-B003's "`o` separates some confused pair".  Hypothesis `Nonempty A` (or `Nonempty O`:
-`breaksSomeIn_partIssue_iff'`); without both it fails (`breaksSomeIn_partIssue_empty_counterexample`).
+B003's "`o` separates some confused pair".  Hypothesis `Nonempty A ∨ Nonempty O` (exact);
+without both it fails (`breaksSomeIn_partIssue_empty_counterexample`).
 
 **P2.** `kWitnessed_iff` (finite `W`, no downward closure needed); strictness via `AllBut`
 (`allBut_strict`, `kWitnessed_hierarchy_strict`); level 2 = `PairwiseWitnessed` up to `∅ ∈ I`
@@ -78,25 +78,36 @@ theorem breaksSomeIn_iff_cells (I : Issue W) (Γ : Set W) (s : W → B) (o : W �
     exact ⟨S, fun w hw => (hS' hw).1, hS, ⟨b, fun w hw => (hS' hw).2⟩, ho⟩
 
 /-- **P1.** For the partition issue of `q`, breaking an in-cell obstruction is exactly B003's
-"`o` separates some still-confused pair" (given an answer exists). -/
-theorem breaksSomeIn_partIssue_iff [Nonempty A] (Γ : Set M) (s : M → B) (q : M → A)
-    (o : M → O) :
+"`o` separates some still-confused pair", as soon as an answer *or an outcome* exists: this is the
+exact hypothesis (without both it fails, `breaksSomeIn_partIssue_empty_counterexample`).  When `A`
+is empty so is `M`; then both sides fail iff `O` is nonempty. -/
+theorem breaksSomeIn_partIssue_iff (hAO : Nonempty A ∨ Nonempty O) (Γ : Set M) (s : M → B)
+    (q : M → A) (o : M → O) :
     BreaksSomeIn (partIssue q) Γ s o ↔ ∃ x y, Confused Γ s q x y ∧ o x ≠ o y := by
-  constructor
-  · rintro ⟨S, hSΓ, hS, hb, ho⟩
-    obtain ⟨x, y, hc, rfl⟩ := (obstruction_in_cell_iff_confused Γ s q S).1 ⟨hSΓ, hS, hb⟩
-    refine ⟨x, y, hc, fun hxy => ho ⟨o x, fun w hw => ?_⟩⟩
-    rcases hw with rfl | rfl
-    · rfl
-    · exact hxy.symm
-  · rintro ⟨x, y, hc, hxy⟩
-    obtain ⟨hSΓ, hS, hb⟩ := (obstruction_in_cell_iff_confused Γ s q {x, y}).2 ⟨x, y, hc, rfl⟩
-    exact ⟨{x, y}, hSΓ, hS, hb, fun ⟨c, hc'⟩ => hxy ((hc' x (by simp)).trans (hc' y (by simp)).symm)⟩
+  by_cases hA : Nonempty A
+  · constructor
+    · rintro ⟨S, hSΓ, hS, hb, ho⟩
+      obtain ⟨x, y, hc, rfl⟩ := (obstruction_in_cell_iff_confused Γ s q S).1 ⟨hSΓ, hS, hb⟩
+      refine ⟨x, y, hc, fun hxy => ho ⟨o x, fun w hw => ?_⟩⟩
+      rcases hw with rfl | rfl
+      · rfl
+      · exact hxy.symm
+    · rintro ⟨x, y, hc, hxy⟩
+      obtain ⟨hSΓ, hS, hb⟩ := (obstruction_in_cell_iff_confused Γ s q {x, y}).2 ⟨x, y, hc, rfl⟩
+      exact ⟨{x, y}, hSΓ, hS, hb,
+        fun ⟨c, hc'⟩ => hxy ((hc' x (by simp)).trans (hc' y (by simp)).symm)⟩
+  · have hO : Nonempty O := hAO.resolve_left hA
+    have hM : IsEmpty M := ⟨fun m => hA ⟨q m⟩⟩
+    constructor
+    · rintro ⟨S, -, -, -, ho⟩
+      exact absurd ⟨Classical.arbitrary O, fun w _ => (hM.false w).elim⟩ ho
+    · rintro ⟨x, -⟩
+      exact (hM.false x).elim
 
 /-- **P1, absolute form.** -/
 theorem breaksSome_partIssue_iff [Nonempty A] (Γ : Set M) (q : M → A) (o : M → O) :
     BreaksSome (partIssue q) Γ o ↔ ∃ x y, Confused Γ (fun _ => ()) q x y ∧ o x ≠ o y := by
-  rw [breaksSome_iff_in_const]; exact breaksSomeIn_partIssue_iff Γ _ q o
+  rw [breaksSome_iff_in_const]; exact breaksSomeIn_partIssue_iff (Or.inl inferInstance) Γ _ q o
 
 /-- **P1, the hypothesis is needed.** With no situations, no answers and no outcomes, `∅` is an
 obstruction of the partition issue lying in no fibre of `o`, so `o` "breaks" it, yet there is no
@@ -109,21 +120,6 @@ theorem breaksSomeIn_partIssue_empty_counterexample :
       fun ⟨c, _⟩ => c.elim⟩,
    fun ⟨x, _⟩ => x.elim⟩
 
-/-- **P1, exact hypothesis.** The correspondence holds as soon as an answer *or an outcome* exists.
-(When `A` is empty so is `M`; then both sides fail iff `O` is nonempty.) -/
-theorem breaksSomeIn_partIssue_iff' (hAO : Nonempty A ∨ Nonempty O) (Γ : Set M) (s : M → B)
-    (q : M → A) (o : M → O) :
-    BreaksSomeIn (partIssue q) Γ s o ↔ ∃ x y, Confused Γ s q x y ∧ o x ≠ o y := by
-  by_cases hA : Nonempty A
-  · exact breaksSomeIn_partIssue_iff Γ s q o
-  · have hO : Nonempty O := hAO.resolve_left hA
-    have hM : IsEmpty M := ⟨fun m => hA ⟨q m⟩⟩
-    constructor
-    · rintro ⟨S, -, -, -, ho⟩
-      exact absurd ⟨Classical.arbitrary O, fun w _ => (hM.false w).elim⟩ ho
-    · rintro ⟨x, -⟩
-      exact (hM.false x).elim
-
 end P1
 
 /-! ## P2. The k-witnessed hierarchy -/
@@ -132,15 +128,6 @@ section P2
 
 variable {W : Type}
 
-
-/-- Over finite `W`, any non-member contains an obstruction (no downward closure needed). -/
-theorem exists_obstruction_of_not_mem [Finite W] {I : Issue W} {Γ : Set W} (hΓ : Γ ∉ I) :
-    ∃ S ⊆ Γ, IsObstruction I S := by
-  obtain ⟨S, ⟨hSΓ, hSI⟩, hmin⟩ :=
-    (wellFounded_lt (α := Set W)).has_min {S | S ⊆ Γ ∧ S ∉ I} ⟨Γ, subset_rfl, hΓ⟩
-  refine ⟨S, hSΓ, hSI, fun T hT => ?_⟩
-  by_contra hTI
-  exact hmin T ⟨hT.subset.trans hSΓ, hTI⟩ hT
 
 /-- **P2.** Over finite `W`, `I` is k-witnessed iff every obstruction has at most `k` elements.
 No downward closure and no condition on `∅` are needed. -/
@@ -158,7 +145,7 @@ theorem kWitnessed_iff [Finite W] (k : ℕ) (I : Issue W) :
     omega
   · intro h Γ hT
     by_contra hΓ
-    obtain ⟨S, hSΓ, hS⟩ := exists_obstruction_of_not_mem hΓ
+    obtain ⟨S, hSΓ, hS⟩ := exists_obstruction_of_not_mem (Set.toFinite Γ) hΓ
     apply hS.1
     apply hT S hSΓ
     rw [← (Set.toFinite S).cast_ncard_eq]
@@ -344,12 +331,15 @@ theorem exShrinks_iff (R : M → A → Prop) {Γ Γ' : Set M} (h : Γ' ⊆ Γ) :
   rw [Set.ssubset_iff_of_subset (exImg_mono R h)]
   rfl
 
-/-- **P3, (a) ⇒ (b).** Acquisition strictly enlarges `up` (from `∅` to nonempty). -/
-theorem Acq.upGrows {R : M → A → Prop} {Γ Γ' : Set M} (h : Γ' ⊆ Γ) (ha : Acq R Γ Γ') :
+/-- **P3, (a) ⇒ (b).** Acquisition strictly enlarges `up` (from `∅` to nonempty).  No `Γ' ⊆ Γ`
+is needed. -/
+theorem Acq.upGrows {R : M → A → Prop} {Γ Γ' : Set M} (ha : Acq R Γ Γ') :
     UpGrows R Γ Γ' := by
-  rw [upGrows_iff R h]
   obtain ⟨a, ha'⟩ := ha.2
-  exact ⟨a, ha', fun h' => ha.1 ⟨a, h'⟩⟩
+  have hup : up R Γ = ∅ := Set.eq_empty_iff_forall_notMem.2 fun b hb =>
+    ha.1 ⟨b, fun m hm => hb hm⟩
+  rw [UpGrows, hup]
+  exact Set.empty_ssubset.2 ⟨a, fun m hm => ha' m hm⟩
 
 /-- **P3, (b) ⇒ `Γ'` resolves.**  Growth of `up` needs a response at the end. -/
 theorem UpGrows.mem {R : M → A → Prop} {Γ Γ' : Set M} (hb : UpGrows R Γ Γ') :
@@ -366,7 +356,7 @@ theorem UpGrows.mem_of_not_acq {R : M → A → Prop} {Γ Γ' : Set M} (hb : UpG
 /-- **P3, the impossible patterns** `(a, ¬b, c)` and `(a, ¬b, ¬c)`. -/
 theorem not_acq_and_not_upGrows {R : M → A → Prop} {Γ Γ' : Set M} (h : Γ' ⊆ Γ) :
     ¬ (Acq R Γ Γ' ∧ ¬ UpGrows R Γ Γ') :=
-  fun ⟨ha, hb⟩ => hb (ha.upGrows h)
+  fun ⟨ha, hb⟩ => hb ha.upGrows
 
 /-- A two-situation relation: `R 0 = {0,1}`, `R 1 = {0,2}`. -/
 def Rftt (m : Fin 2) (a : Fin 3) : Prop := a = 0 ∨ a.val = m.val + 1

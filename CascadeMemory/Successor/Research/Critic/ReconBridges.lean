@@ -3,35 +3,26 @@ import Cascade.Assembly
 import Research.B026.Recon
 import Research.B026.Factor
 import Research.B026.AnswerPreservation
-import Research.Critic.LocalHull
+import Research.Organized.LocalHull
 import Research.B002.CutAbstract
 import Research.B047.DirectedFiniteLocal
 
 /-!
 # Bridges for the extraction/reconstruction account (B026 critic-1)
 
-* `Research.B002.image_eq_join_iff`: B002's statement, elaborated in B002's own naming
-  context (`namespace Research.B002`-style, `open Cascade.Assembly`, `variable {M X Y I : Type}`),
-  is proved by `Research.B026.Recon.Assembly.image_eq_join_iff'`.
+* `Research.B002.image_eq_join_iff`: B002's statement has a second proof as an instance of
+  `Research.B026.Recon.recon_eq_iff` (the unnamed `example` in `Research/B026/Recon.lean`).
 * `RR18.LocalHull.inter_hull_eq_R`: `Γ ∩ H u D = R Γ proj (E proj D)` (any carrier, any windows);
   `relLocal_iff_recovery`: window-local presentability of `C` on `Γ` is recovery of `C ∩ Γ`.
-* `AnswerPreservation.E/R` are definitionally `Recon.E/R`.
-* `Compact.extend_finite`, `realized_canon_univ_finite`, `glue_iff_jd_finite`: with finite value
+* `AnswerPreservation` is stated over `Recon.E/R` themselves (its own copies were merged into them).
+* `Compact.extend_finite`, `glue_iff_jd_finite`: with finite value
   types, on all finite windows of an ARBITRARY type `Q` (no countability), every pairwise
-  compatible family is realized in the full product by its canonical candidate, so gluing is
-  the join dependency (Tychonoff).
+  compatible family is realized in the full product by its canonical candidate
+  (`Research.B047.DirectedFiniteLocal.realized_W_of_finite`, which needs only finite local sets;
+  `extend_finite` is the Tychonoff proof of the extension step), so gluing is the join dependency.
 -/
 
 set_option autoImplicit false
-
-namespace Research.B002Check
-
-open Cascade.Assembly
-
-variable {M X Y I : Type}
-
-
-end Research.B002Check
 
 namespace RR18.LocalHull
 
@@ -39,8 +30,8 @@ variable {ι J : Type} {X : ι → Type}
 
 /-- The local hull relative to a carrier is reconstruction after extraction. -/
 theorem inter_hull_eq_R (u : J → Set ι) (Γ D : Set (∀ i, X i)) :
-    Γ ∩ H u D = Research.B026.Recon.R Γ (fun j => proj (X := X) (u j))
-      (Research.B026.Recon.E (fun j => proj (X := X) (u j)) D) := by
+    Γ ∩ H u D = Research.B026.Recon.R Γ (fun j => Research.WindowGluing.res (V := X) (u j))
+      (Research.B026.Recon.E (fun j => Research.WindowGluing.res (V := X) (u j)) D) := by
   ext x
   constructor
   · rintro ⟨hΓ, h⟩
@@ -55,19 +46,13 @@ theorem inter_hull_eq_R (u : J → Set ι) (Γ D : Set (∀ i, X i)) :
 /-- Window-local presentability on `Γ` is recovery `R (E A) = A` of `A = C ∩ Γ` with carrier `Γ`. -/
 theorem relLocal_iff_recovery (u : J → Set ι) (Γ C : Set (∀ i, X i)) :
     (∃ P : J → (∀ i, X i) → Prop, (∀ j, ReadsOnly (u j) (P j)) ∧ ∀ x ∈ Γ, x ∈ C ↔ ∀ j, P j x) ↔
-      Research.B026.Recon.R Γ (fun j => proj (X := X) (u j))
-        (Research.B026.Recon.E (fun j => proj (X := X) (u j)) (C ∩ Γ)) = C ∩ Γ := by
+      Research.B026.Recon.R Γ (fun j => Research.WindowGluing.res (V := X) (u j))
+        (Research.B026.Recon.E (fun j => Research.WindowGluing.res (V := X) (u j)) (C ∩ Γ)) = C ∩ Γ := by
   rw [relLocal_iff, inter_hull_eq_R]
 
 end RR18.LocalHull
 
 namespace Research.B026.Critic
-
-theorem answerPreservation_E_eq {X ι : Type} {L : ι → Type} :
-    @Research.B026.AnswerPreservation.E X ι L = @Research.B026.Recon.E X ι L := rfl
-
-theorem answerPreservation_R_eq {X ι : Type} {L : ι → Type} :
-    @Research.B026.AnswerPreservation.R X ι L = @Research.B026.Recon.R X ι L := rfl
 
 namespace Compact
 
@@ -113,14 +98,6 @@ theorem extend_finite [∀ p, Finite (V p)] {e : ∀ F : Finset Q, Set (∀ p : 
         show res (W F) g ∈ e F
         rw [this]; exact hw)
   exact ⟨g, fun F => Set.mem_iInter.1 hg F, hgK⟩
-
-theorem realized_canon_univ_finite [∀ p, Finite (V p)] (e : ∀ F : Finset Q, Set (∀ p : W F, V p))
-    (hc : PairwiseCompatible W e) : Realized Set.univ W e (canon Set.univ W e) := by
-  refine ⟨Set.subset_univ _, fun K => Set.Subset.antisymm ?_ ?_⟩
-  · rintro _ ⟨s, hs, rfl⟩; exact hs.2 K
-  · intro z hz
-    obtain ⟨g, hg, hgz⟩ := extend_finite hc K z hz
-    exact ⟨g, ⟨trivial, hg⟩, hgz⟩
 
 
 /-- **Finite value types: gluing is the join dependency on all finite windows of any type.** -/

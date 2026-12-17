@@ -1,4 +1,5 @@
 import Research.RankedRuns.Threshold
+import COMMISSIONS.«B3-A13».state.Change
 
 /-!
 # A011 · Ranked runs: what "changed" and "wrong" say about the present (book and magazine)
@@ -96,14 +97,12 @@ end TwoReport
 namespace BookMagazine
 
 open TwoReport
-
-/-- `(book on table, magazine on table)`. -/
-abbrev C := Bool × Bool
+/- The states `C = (book on table, magazine on table)` and the set `bookOn` are B3-A13's own. -/
+open B3A13.Change.Table (C bookOn)
 
 /-- Only the book may move; moving costs `1`, staying `0`. -/
 def onlyBook (w w' : C) : ℕ∞ := if w = w' then 0 else if w'.2 = w.2 then 1 else ⊤
 
-abbrev bookOn : Set C := {w | w.1 = true}
 abbrev bookOff : Set C := {w | w.1 = false}
 /-- Book off and magazine on. -/
 abbrev offOn : Set C := {w | w = (false, true)}

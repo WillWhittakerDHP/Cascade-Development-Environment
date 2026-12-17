@@ -178,7 +178,7 @@ theorem sufficient_iff_hits_minimal [Finite X] (hI : DownClosed I) (h0 : (∅ : 
     · exact absurd h0 hS.1
     · exact hne
   · intro h S hSΓ _ hSI
-    obtain ⟨S₀, hS₀S, hob⟩ := (not_mem_iff_exists_obstruction hI S).1 hSI
+    obtain ⟨S₀, hS₀S, hob⟩ := (not_mem_iff_exists_obstruction hI (Set.toFinite S)).1 hSI
     obtain ⟨i, hi, hb⟩ := h S₀ (hS₀S.trans hSΓ) hob
     exact ⟨i, hi, hb.mono hS₀S⟩
 
@@ -214,7 +214,7 @@ theorem sufficient_iff_separates_pairs_of_small_obstructions [Finite X] (hI : Do
     (h0 : (∅ : Set X) ∈ I) (hS : ∀ S, IsObstruction I S → S.ncard ≤ 2) :
     Sufficient I t J Γ ↔
       ∀ x ∈ Γ, ∀ y ∈ Γ, ({x, y} : Set X) ∉ I → ∃ i ∈ J, t i x ≠ t i y :=
-  sufficient_iff_separates_pairs hI ((pairwiseWitnessed_iff hI).2 ⟨h0, hS⟩)
+  sufficient_iff_separates_pairs hI (pairwiseWitnessed_iff.2 ⟨h0, hS⟩)
 
 /-- **3, function-valued relations.** For the partition issue of `q` (= `mentionSome` of the graph
 `q m = a`), a choice is sufficient iff it separates every pair of `Γ` with different answers. -/

@@ -88,14 +88,11 @@ def interB (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) : U → X1 × 
 def loopB (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) : U → X2 → Prop :=
   fun u x2 => x2 ∈ loopSet g1 R2 u
 
-/-- `loopEquiv`, read as an equivalence of admitted families. -/
-def loopFamilyEquiv (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) (u : U) :
-    B (interB g1 R2) u ≃ B (loopB g1 R2) u :=
-  loopEquiv g1 R2 u
-
-theorem loopFamilyEquiv_intertwines (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) (u : U)
+/-- `loopEquiv` is an equivalence of the admitted families `B (interB g1 R2) u ≃ B (loopB g1 R2) u`
+(the same sets), and it intertwines a question with its pull-back to the loop variable. -/
+theorem loopEquiv_intertwines (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) (u : U)
     (π : X1 × X2 → Ans) (p : B (interB g1 R2) u) :
-    π p = π (g1 u (loopFamilyEquiv g1 R2 u p).1, (loopFamilyEquiv g1 R2 u p).1) := by
+    π p = π (g1 u (loopEquiv g1 R2 u p).1, (loopEquiv g1 R2 u p).1) := by
   obtain ⟨⟨a, b⟩, h1, h2⟩ := p
   simp only at h1
   subst h1
@@ -106,22 +103,22 @@ iff the pulled-back question `x2 ↦ π (g1 u x2, x2)` is determined on the loop
 theorem determines_interB_iff (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) (u : U)
     (π : X1 × X2 → Ans) :
     Determines (interB g1 R2) π u ↔ Determines (loopB g1 R2) (fun x2 => π (g1 u x2, x2)) u :=
-  determines_congr_equiv (loopFamilyEquiv g1 R2 u) (loopFamilyEquiv_intertwines g1 R2 u π)
+  determines_congr_equiv (loopEquiv g1 R2 u) (loopEquiv_intertwines g1 R2 u π)
 
 theorem existence_interB_iff (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) (u : U) :
     Existence (interB g1 R2) u ↔ Existence (loopB g1 R2) u :=
-  existence_congr_equiv (loopFamilyEquiv g1 R2 u)
+  existence_congr_equiv (loopEquiv g1 R2 u)
 
 theorem settles_interB_iff (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) (u : U)
     (π : X1 × X2 → Ans) :
     Settles (interB g1 R2) π u ↔ Settles (loopB g1 R2) (fun x2 => π (g1 u x2, x2)) u :=
-  settles_congr_equiv (loopFamilyEquiv g1 R2 u) (loopFamilyEquiv_intertwines g1 R2 u π)
+  settles_congr_equiv (loopEquiv g1 R2 u) (loopEquiv_intertwines g1 R2 u π)
 
 theorem necessarily_interB_iff (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) (u : U)
     (π : X1 × X2 → Ans) (P : Ans → Prop) :
     Necessarily (interB g1 R2) π P u ↔
       Necessarily (loopB g1 R2) (fun x2 => π (g1 u x2, x2)) P u :=
-  necessarily_congr_equiv (loopFamilyEquiv g1 R2 u) (loopFamilyEquiv_intertwines g1 R2 u π) P
+  necessarily_congr_equiv (loopEquiv g1 R2 u) (loopEquiv_intertwines g1 R2 u π) P
 
 /-- Special case: a question that reads only the loop variable `x2`. -/
 theorem determines_interB_snd_iff (g1 : U → X2 → X1) (R2 : U → X1 → X2 → Prop) (u : U)
@@ -269,17 +266,7 @@ theorem P_total (E : Set E2) : ∃! G, Consistent P E G := by
       by_cases h : false ∈ E ∪ G <;> simp [P, h] at this
     rw [hG]; simp [P, ha, hg]
 
-theorem Q_total (E : Set E2) : ∃! G, Consistent Q E G := by
-  classical
-  by_cases hb : true ∈ E
-  · refine ⟨{false}, by simp [Consistent, Q, hb], fun G hG => ?_⟩
-    rw [hG]; simp [Q, hb]
-  · refine ⟨∅, by simp [Consistent, Q, hb], fun G hG => ?_⟩
-    have hg : true ∉ G := by
-      intro hg
-      have : true ∈ Q (E ∪ G) := hG ▸ hg
-      by_cases h : true ∈ E ∪ G <;> simp [Q, h] at this
-    rw [hG]; simp [Q, hb, hg]
+/-! `Q` is B3-A08's `Compose.Q`, so its totality is `B3A08.Step.Compose.Q_total`. -/
 
 /-- **The composite's consistent steps at the empty stimulus are exactly `∅` and `{a, b}`.** -/
 theorem whole_consistent_iff (G : Set E2) :
@@ -309,7 +296,7 @@ theorem whole_consistent_iff (G : Set E2) :
 theorem whole_two :
     (∀ E, ∃! G, Consistent P E G) ∧ (∀ E, ∃! G, Consistent Q E G) ∧
       {G | Consistent (par P Q) ∅ G} = {∅, Set.univ} ∧ (∅ : Set E2) ≠ Set.univ := by
-  refine ⟨P_total, Q_total, ?_, ?_⟩
+  refine ⟨P_total, B3A08.Step.Compose.Q_total, ?_, ?_⟩
   · ext G; simp [whole_consistent_iff]
   · intro h
     have : true ∈ (Set.univ : Set E2) := trivial

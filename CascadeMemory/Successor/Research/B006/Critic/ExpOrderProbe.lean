@@ -11,7 +11,8 @@ namespace B006.Critic
 
 open Cascade.Observation Inquiry.Resolution B006.ExperimentOrder
 
-theorem down_order_iff_of_nonempty_M {M O₁ O₂ : Type} [Nonempty M] (Γ : Set M) (u : M → O₁)
+/-- The instance of `B006.ExperimentOrder.down_order_iff_resolves` at an inhabited `M`. -/
+example {M O₁ O₂ : Type} [Nonempty M] (Γ : Set M) (u : M → O₁)
     (v : M → O₂) :
     (∀ I : Issue M, (∀ s t, t ⊆ s → s ∈ I → t ∈ I) →
         ResolvesIssue Γ v I → ResolvesIssue Γ u I) ↔ Resolves Γ u v := by

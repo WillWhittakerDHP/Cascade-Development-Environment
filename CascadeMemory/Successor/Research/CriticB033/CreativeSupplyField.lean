@@ -32,13 +32,12 @@ theorem avail_creates : avail ∅ false = ∅ ∧ () ∈ avail {()} false := by
   · ext m; simp [avail]
   · simp [avail]
 
-/-- Field in encoding (a): readouts of interpreted pairs, plus `uninterpreted` for each case
-with an empty fibre. -/
-def creativeField (S : Set Unit) : Set Outcome :=
-  {o | (∃ x m, m ∈ avail S x ∧ o = Outcome.no) ∨
-       (∃ x, avail S x = ∅ ∧ o = Outcome.uninterpreted)}
-
-theorem creativeField_eq (S : Set Unit) : creativeField S = lastSupplierField S := by
+/-- The creative-supply field is B033's last-supplier field.  The left-hand side is the field in
+encoding (a): readouts of interpreted pairs, plus `uninterpreted` for each case with an empty
+fibre. -/
+theorem creativeField_eq (S : Set Unit) :
+    {o | (∃ x m, m ∈ avail S x ∧ o = Outcome.no) ∨
+        (∃ x, avail S x = ∅ ∧ o = Outcome.uninterpreted)} = lastSupplierField S := by
   ext o
   constructor
   · rintro (⟨x, m, -, rfl⟩ | ⟨x, hx, rfl⟩)
@@ -57,12 +56,11 @@ theorem creativeField_eq (S : Set Unit) : creativeField S = lastSupplierField S 
 /-- The creative-supply field is antitone, hence a restriction field over *some* carrier. -/
 theorem creativeField_realized :
     ∃ (M : Type) (base : Set M) (prem : Unit → M → Prop) (q : M → Outcome),
-      ∀ S, Answer.Field (Support.fam base prem S) q = creativeField S := by
-  have hF : ∀ ⦃S T : Set Unit⦄, S ⊆ T → creativeField T ⊆ creativeField S := by
-    intro S T h
-    rw [creativeField_eq, creativeField_eq]
-    exact lastSupplierField_anti h
-  exact field_anti_converse creativeField hF
+      ∀ S, Answer.Field (Support.fam base prem S) q =
+        {o | (∃ x m, m ∈ avail S x ∧ o = Outcome.no) ∨
+        (∃ x, avail S x = ∅ ∧ o = Outcome.uninterpreted)} := by
+  obtain ⟨M, base, prem, q, h⟩ := field_anti_converse lastSupplierField lastSupplierField_anti
+  exact ⟨M, base, prem, q, fun S => (h S).trans (creativeField_eq S).symm⟩
 
 /-- The expansion family itself grows with supply. -/
 def expansion (S : Set Unit) : Set (Bool × Unit) := {p | p.2 ∈ avail S p.1}

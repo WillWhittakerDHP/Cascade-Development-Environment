@@ -24,8 +24,9 @@ comparing extractions).
 `Assembly`: the release's `Cascade.Assembly` fibre-product theorem is the instance with carrier the
 interface-matched pairs and the two projections as descriptions: `Amalg ↔ A = R (E A)`
 (`amalg_iff_closed`), the two identifications `↔ E A = E (R e)` (`idents_iff_E_eq`), and
-B002's `image_eq_join_iff` is re-derived from `recon_eq_iff` (`image_eq_join_iff'`; B002's own file
-is not in this workspace, so the statement is restated verbatim on the release's definitions).
+B002's `image_eq_join_iff` is re-derived from `recon_eq_iff` (an unnamed second proof; the named
+theorem is `Research.B002.image_eq_join_iff`, and this file does not import B002, so the statement
+is written out on the release's definitions).
 -/
 
 set_option autoImplicit false
@@ -209,9 +210,10 @@ theorem idents_iff_E_eq {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (
   · rintro ⟨a, b⟩; exact (h.mpr ⟨a.symm, b.symm⟩).symm
   · intro k; obtain ⟨a, b⟩ := h.mp k.symm; exact ⟨a.symm, b.symm⟩
 
-/-- **B002's `image_eq_join_iff`, as an instance of `recon_eq_iff`** (statement restated verbatim
-from `Research/B002/CutAbstract.lean` at exp:50ea1fbdff63b481d6ee9b5b07a3672ebd89fe24). -/
-theorem image_eq_join_iff' {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y) :
+/-- **B002's `image_eq_join_iff`, as an instance of `recon_eq_iff`**: a second proof of the
+statement of `Research.B002.image_eq_join_iff` (`Research/B002/CutAbstract.lean`), which is the one
+named theorem; this file does not import B002, so the statement is written out. -/
+example {Γ : Set M} (S : PreSurgery Γ X Y I) (Γ₁ : Set X) (Γ₂ : Set Y) :
     (fun m => (S.ins m, S.out m)) '' Γ = join Γ₁ Γ₂ (fun x y => S.ι x = S.κ y) ↔
       Amalg S ∧ S.ins '' Γ = {x | x ∈ Γ₁ ∧ ∃ y ∈ Γ₂, S.ι x = S.κ y} ∧
         S.out '' Γ = {y | y ∈ Γ₂ ∧ ∃ x ∈ Γ₁, S.ι x = S.κ y} := by

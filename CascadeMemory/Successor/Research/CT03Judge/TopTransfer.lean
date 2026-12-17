@@ -1,4 +1,6 @@
 import Form.Pres
+import Research.CT03.TopNeeds
+import Research.CT03Critic.TopTransferNotNecessary
 
 /-!
 # CT-03 judge (formalizer-1): the top transfer as an edge-endpoint homomorphism
@@ -9,9 +11,12 @@ On adopted 1.0.1.  Independent re-check of the CT-03 witnesses and of the hypoth
 * `ans_of_edgeHom`: routes transfer along any map that sends connections to connections and
   preserves `den` on connection endpoints (no leaf list, no edge closure needed).
 * `edgeOK_iff`: the probe's hypothesis (owners of endpoints are holders, connections licensed) is
-  *exactly* "`toTop` is such a map into the top".  Hence `ans_top_of_edgeOK` is the `toTop`
-  instance of `ans_of_edgeHom` (`ans_top_of_edgeOK'`).
-* Witness re-checks `LicW`, `OwnW`, `EdgesW` (own copies of the definitions).
+  *exactly* "`toTop` is such a map into the top".  Hence `Research.CT03.ans_top_of_edgeOK` is the
+  `toTop` instance of `ans_of_edgeHom` (the `example` after `edgeOK_iff` proves it that way).
+* Witness re-checks `LicW`, `OwnW`, `EdgesW`: the witnesses are `Research.CT03`'s own (the copies
+  made for the re-check, and the statements re-proved verbatim, were merged into them); what is
+  kept here is what the judge added: `wd`, the split of `own` into its point and holder clauses,
+  and the `EdgeOwn` readings.
 * `HomNotToTop`: the condition is not necessary for the transfer: a structure violating the holder
   clause whose routes still all transfer, along a homomorphism other than `toTop`.
 * `Vacuous`: not even a homomorphism into the top is necessary: a structure with an unlicensed
@@ -50,11 +55,6 @@ def EdgeLic (P : Pres) (G : Comp) : Prop :=
 /-- The probe's hypothesis of `ans_top_of_edgeOK`. -/
 def EdgeOK (P : Pres) (G : Comp) : Prop := EdgeOwn P G ∧ EdgeLic P G
 
-/-- `toTop` is an edge-endpoint homomorphism into the top. -/
-def TopHomOnEdges (P : Pres) (G : Comp) : Prop :=
-  (∀ e ∈ G.E, (P.toTop G e.1, P.toTop G e.2) ∈ P.topE) ∧
-  (∀ e ∈ G.E, ∀ a ∈ [e.1, e.2], ∀ x, P.den G x a → P.den P.top x (P.toTop G a))
-
 theorem toTop_spec' (P : Pres) {G : Comp} {a : Nat}
     (h : ∀ o, G.owner a = some o → P.isHolder o = true) :
     P.toTop G a ∈ P.topLeaves ∧ P.topOwner (P.toTop G a) = G.owner a := by
@@ -75,7 +75,10 @@ theorem holder_of_den_top (P : Pres) {G : Comp} {a o : Nat} (ho : G.owner a = so
   exact (P.mem_holders).1 hd.1
 
 /-- **The probe's hypothesis is exactly: `toTop` is an edge-endpoint homomorphism into the top.** -/
-theorem edgeOK_iff (P : Pres) (G : Comp) : EdgeOK P G ↔ TopHomOnEdges P G := by
+theorem edgeOK_iff (P : Pres) (G : Comp) :
+    EdgeOK P G ↔
+      (∀ e ∈ G.E, (P.toTop G e.1, P.toTop G e.2) ∈ P.topE) ∧
+      (∀ e ∈ G.E, ∀ a ∈ [e.1, e.2], ∀ x, P.den G x a → P.den P.top x (P.toTop G a)) := by
   constructor
   · rintro ⟨hown, hlic⟩
     refine ⟨fun e he => ?_, fun e he a ha x hx => ?_⟩
@@ -95,8 +98,9 @@ theorem edgeOK_iff (P : Pres) (G : Comp) : EdgeOK P G ↔ TopHomOnEdges P G := b
     rwa [(toTop_spec' P (hown e he e.1 (by simp))).2,
       (toTop_spec' P (hown e he e.2 (by simp))).2] at h
 
-/-- `ans_top_of_edgeOK` (probe statement) as the `toTop` instance of `ans_of_edgeHom`. -/
-theorem ans_top_of_edgeOK' (P : Pres) {G : Comp}
+/-- `Research.CT03.ans_top_of_edgeOK` (probe statement) again, as the `toTop` instance of
+`ans_of_edgeHom`: a second proof of that one statement. -/
+example (P : Pres) {G : Comp}
     (hown : ∀ e ∈ G.E, ∀ a ∈ [e.1, e.2], ∀ o, G.owner a = some o → P.isHolder o = true)
     (hlic : ∀ e ∈ G.E, P.lic (G.owner e.1) (G.owner e.2) = true)
     {S T : List Nat} {ℓ : Nat} (h : P.Ans G S T ℓ) : P.Ans P.top S T ℓ := by
@@ -114,38 +118,19 @@ theorem edgeOK_of_completes (P : Pres) {G : Comp} (hG : P.Completes G) : EdgeOK 
 /-! ## Witness re-checks -/
 
 namespace LicW
-def P : Pres := ⟨[1, 2], [], [], [1], [], [], [], []⟩
-def G : Comp := ⟨[1, 2], some, [(1, 2)]⟩
+open Research.CT03.LicW (P G)
 theorem wd : P.wellDeclared = true ∧ P.presOK = true ∧ P.knownOK = true := by decide
-theorem edges : ∀ e ∈ G.E, e.1 ∈ G.leaves ∧ e.2 ∈ G.leaves := by decide
-theorem own : ∀ a ∈ G.leaves, ∀ o, G.owner a = some o →
-    P.isHolder o = true ∧ (P.isPoint o = true → a = o) := by
-  intro a ha o ho
-  simp only [G, Option.some.injEq] at ha ho; subst ho
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
-  rcases ha with rfl | rfl <;> decide
-theorem pres : ∀ x ∈ P.refs, x ∉ P.unsettled → ∃ a ∈ G.leaves, P.den G x a :=
-  fun x hx _ => ⟨x, by simpa [G, P] using hx, x, rfl, P.self_mem_ups x⟩
-theorem kn : ∀ e ∈ P.known, ∃ f ∈ G.E, P.den G e.1 f.1 ∧ P.den G e.2 f.2 := by simp [P]
-theorem not_lic : ¬ ∀ e ∈ G.E, P.lic (G.owner e.1) (G.owner e.2) = true := by decide
 theorem edgeOK_own : EdgeOwn P G := by
   intro e he a _ o ho
   simp only [G, List.mem_singleton] at he; subst he
   simp only [G, Option.some.injEq] at ho; subst ho
   simp only [List.mem_cons, List.not_mem_nil, or_false] at *
   rename_i ha; rcases ha with rfl | rfl <;> decide
-theorem ans : P.Ans G [1] [2] 1 :=
-  ⟨1, 2, 1, ⟨1, by simp, 1, rfl, P.self_mem_ups 1⟩, ⟨2, by simp, 2, rfl, P.self_mem_ups 2⟩,
-    le_rfl, le_rfl, .cons (by simp [G]) (.nil 2)⟩
-theorem not_ans_top : ¬ P.Ans P.top [1] [2] 1 := by rw [P.ans_top_iff]; decide
 end LicW
 
 namespace OwnW
-def P : Pres := ⟨[1, 2, 3], [(2, 1), (3, 1)], [], [2, 3], [], [], [],
-  [(2, 2), (2, 3), (3, 2), (3, 3)]⟩
-def G : Comp := ⟨[1, 2, 3], some, [(1, 1)]⟩
+open Research.CT03.OwnW (P G)
 theorem wd : P.wellDeclared = true ∧ P.presOK = true ∧ P.knownOK = true := by decide
-theorem edges : ∀ e ∈ G.E, e.1 ∈ G.leaves ∧ e.2 ∈ G.leaves := by decide
 /-- The point clause of `own` holds. -/
 theorem own_point : ∀ a ∈ G.leaves, ∀ o, G.owner a = some o → P.isPoint o = true → a = o := by
   intro a _ o ho _
@@ -153,55 +138,29 @@ theorem own_point : ∀ a ∈ G.leaves, ∀ o, G.owner a = some o → P.isPoint 
 /-- The holder clause of `own` fails (leaf 1, owned by the closed whole 1). -/
 theorem not_own_holder : ¬ ∀ a ∈ G.leaves, ∀ o, G.owner a = some o → P.isHolder o = true :=
   fun h => absurd (h 1 (by simp [G]) 1 rfl) (by decide)
-theorem pres : ∀ x ∈ P.refs, x ∉ P.unsettled → ∃ a ∈ G.leaves, P.den G x a :=
-  fun x hx _ => ⟨x, by simpa [G, P] using hx, x, rfl, P.self_mem_ups x⟩
-theorem kn : ∀ e ∈ P.known, ∃ f ∈ G.E, P.den G e.1 f.1 ∧ P.den G e.2 f.2 := by simp [P]
-theorem lic : ∀ e ∈ G.E, P.lic (G.owner e.1) (G.owner e.2) = true := by decide
 theorem not_edgeOK_own : ¬ EdgeOwn P G :=
   fun h => absurd (h (1, 1) (by simp [G]) 1 (by simp) 1 rfl) (by decide)
-theorem ans : P.Ans G [1] [1] 1 :=
-  ⟨1, 1, 1, ⟨1, by simp, 1, rfl, P.self_mem_ups 1⟩, ⟨1, by simp, 1, rfl, P.self_mem_ups 1⟩,
-    le_rfl, le_rfl, .cons (by simp [G]) (.nil 1)⟩
-theorem not_ans_top : ¬ P.Ans P.top [1] [1] 1 := by rw [P.ans_top_iff]; decide
 end OwnW
 
 namespace EdgesW
-open OwnW (P)
-def G : Comp := ⟨[2, 3], some, [(1, 1)]⟩
-theorem own : ∀ a ∈ G.leaves, ∀ o, G.owner a = some o →
-    P.isHolder o = true ∧ (P.isPoint o = true → a = o) := by
-  intro a ha o ho
-  simp only [G, Option.some.injEq] at ha ho; subst ho
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
-  rcases ha with rfl | rfl <;> decide
-theorem pres : ∀ x ∈ P.refs, x ∉ P.unsettled → ∃ a ∈ G.leaves, P.den G x a := by
-  intro x hx _
-  simp only [P, List.mem_cons, List.not_mem_nil, or_false] at hx
-  rcases hx with rfl | rfl | rfl
-  · exact ⟨2, by simp [G], 2, rfl, by decide⟩
-  · exact ⟨2, by simp [G], 2, rfl, by decide⟩
-  · exact ⟨3, by simp [G], 3, rfl, by decide⟩
-theorem kn : ∀ e ∈ P.known, ∃ f ∈ G.E, P.den G e.1 f.1 ∧ P.den G e.2 f.2 := by simp [P]
-theorem lic : ∀ e ∈ G.E, P.lic (G.owner e.1) (G.owner e.2) = true := by decide
-theorem not_edges : ¬ ∀ e ∈ G.E, e.1 ∈ G.leaves ∧ e.2 ∈ G.leaves := by decide
+open Research.CT03.OwnW (P)
+open Research.CT03.EdgesW (G)
 /-- EdgesW also violates the probe's `hown` (endpoint 1 owned by the non-holder 1): it separates
 `edges` within the Completes-shaped conditions, not within `EdgeOK`. -/
 theorem not_edgeOK_own : ¬ EdgeOwn P G :=
   fun h => absurd (h (1, 1) (by simp [G]) 1 (by simp) 1 rfl) (by decide)
-theorem ans : P.Ans G [1] [1] 1 :=
-  ⟨1, 1, 1, ⟨1, by simp, 1, rfl, P.self_mem_ups 1⟩, ⟨1, by simp, 1, rfl, P.self_mem_ups 1⟩,
-    le_rfl, le_rfl, .cons (by simp [G]) (.nil 1)⟩
 end EdgesW
 
 /-! ## EdgeOK is not necessary for the transfer -/
 
-/- A closed whole 1 with open-boundary points 2, 3; a loop on a leaf owned by the whole.
+/- A closed whole 1 with open-boundary points 2, 3 (the critic's presentation
+`Research.CT03Critic.NonHolderW.P`); a loop on a leaf owned by the whole (the structure
+`Research.CT03.OwnW.G`, whose `edges` is `Research.CT03.OwnW.edges`).
 The holder clause fails, yet every route transfers, along the constant map to 2 (not `toTop`). -/
 namespace HomNotToTop
-def P : Pres := ⟨[1, 2, 3], [(2, 1), (3, 1)], [], [], [], [], [], []⟩
-def G : Comp := ⟨[1, 2, 3], some, [(1, 1)]⟩
+open Research.CT03Critic.NonHolderW (P)
+open Research.CT03.OwnW (G)
 theorem wd : P.wellDeclared = true ∧ P.presOK = true ∧ P.knownOK = true := by decide
-theorem edges : ∀ e ∈ G.E, e.1 ∈ G.leaves ∧ e.2 ∈ G.leaves := by decide
 theorem lic : ∀ e ∈ G.E, P.lic (G.owner e.1) (G.owner e.2) = true := by decide
 theorem not_edgeOK : ¬ EdgeOK P G :=
   fun h => absurd (h.1 (1, 1) (by simp [G]) 1 (by simp) 1 rfl) (by decide)

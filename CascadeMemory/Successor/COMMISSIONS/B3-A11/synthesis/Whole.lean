@@ -68,21 +68,18 @@ instance (c : Cfg) (x y : Fin 8) : Decidable (E c x y) := by unfold E; infer_ins
 /-- **The whole condition, stated independently of the parts**: no gas route from sewer to room. -/
 def Isolates (c : Cfg) : Prop := ¬ ∃ k, Steps (E c) k 0 2
 
-/-- The derived criterion. -/
-def Crit (c : Cfg) : Prop := (wet c = true ∨ closes c = true) ∧ seated c = true ∧ outdoor c = true
-
-instance (c : Cfg) : Decidable (Crit c) := by unfold Crit; infer_instance
-
 /-- Vertices reachable from the sewer when the criterion holds. -/
 def Q (c : Cfg) (x : Fin 8) : Prop := x = 0 ∨ x = 3 ∨ x = 7 ∨ (wet c = false ∧ (x = 4 ∨ x = 1))
 
 instance (c : Cfg) (x : Fin 8) : Decidable (Q c x) := by unfold Q; infer_instance
 
-theorem Q_closed : ∀ c : Cfg, Crit c → ∀ x y : Fin 8, E c x y → Q c x → Q c y := by decide
+theorem Q_closed : ∀ c : Cfg, ((wet c = true ∨ closes c = true) ∧ seated c = true ∧ outdoor c = true) →
+    ∀ x y : Fin 8, E c x y → Q c x → Q c y := by decide
 
 theorem Q_room : ∀ c : Cfg, ¬ Q c 2 := by decide
 
-theorem steps_Q {c : Cfg} (hc : Crit c) {k : Nat} {a b : Fin 8} (w : Steps (E c) k a b) :
+theorem steps_Q {c : Cfg} (hc : (wet c = true ∨ closes c = true) ∧ seated c = true ∧ outdoor c = true)
+    {k : Nat} {a b : Fin 8} (w : Steps (E c) k a b) :
     Q c a → Q c b := by
   induction w with
   | nil a => exact id
@@ -99,12 +96,12 @@ theorem route_series {c : Cfg} (hw : wet c = false) (hv : closes c = false) :
   .cons (m := 4) (by simp [E, hw]) (.cons (m := 1) (by simp [E, hw])
     (.cons (m := 5) (by simp [E, hv]) (.cons (by simp [E, hv]) (.nil 2))))
 
-/-- **The whole criterion is a theorem about routes.** -/
-theorem isolates_iff (c : Cfg) : Isolates c ↔ Crit c := by
+/-- **The whole criterion is a theorem about routes**: the derived criterion of isolation. -/
+theorem isolates_iff (c : Cfg) :
+    Isolates c ↔ (wet c = true ∨ closes c = true) ∧ seated c = true ∧ outdoor c = true := by
   constructor
   · intro h
     by_contra hc
-    unfold Crit at hc
     simp only [not_and_or, Bool.not_eq_true, not_or] at hc
     rcases hc with ⟨hw, hv⟩ | hp | ho
     · exact h ⟨4, route_series hw hv⟩
@@ -164,7 +161,8 @@ possibilities leaves it open. -/
 theorem correlated_vs_marginals :
     Cascade.Answer.Field Correlated (fun c => decide (Isolates c)) = {true} ∧
       Cascade.Answer.Field Marginals (fun c => decide (Isolates c)) = {true, false} := by
-  have hd : ∀ c, decide (Isolates c) = decide (Crit c) := fun c => by
+  have hd : ∀ c, decide (Isolates c) =
+      decide ((wet c = true ∨ closes c = true) ∧ seated c = true ∧ outdoor c = true) := fun c => by
     simp only [decide_eq_decide]; exact isolates_iff c
   constructor
   · ext b
@@ -177,7 +175,7 @@ theorem correlated_vs_marginals :
     simp only [Cascade.Answer.Field, Set.mem_image, Marginals, Set.mem_ofPred_eq, Set.mem_insert_iff,
       Set.mem_singleton_iff, hd]
     constructor
-    · rintro ⟨c, -, rfl⟩; cases decide (Crit c) <;> simp
+    · rintro ⟨c, -, rfl⟩; exact Bool.eq_false_or_eq_true _
     · rintro (rfl | rfl)
       · exact ⟨(true, false, true, true), by decide, by decide⟩
       · exact ⟨(false, false, true, true), by decide, by decide⟩
