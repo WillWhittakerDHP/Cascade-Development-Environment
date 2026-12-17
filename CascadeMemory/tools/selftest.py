@@ -29,6 +29,36 @@ def run(tmp, *args, expect=0):
     return out
 
 
+# What a Lab workspace does to the tool: the tree's files belong to another user, so their mode cannot be changed
+# ("nochmod"); and a write can stop part-way ("stop:<end of a tree path>").
+HINDER = r"""
+import os, runpy, shutil, sys
+mode, script = sys.argv[1], sys.argv[2]
+sys.argv = sys.argv[2:]
+def refuse(*a, **k):
+    raise PermissionError(1, "Operation not permitted")
+if mode == "nochmod":
+    os.chmod = refuse
+else:
+    real, tail = shutil.copyfile, mode[5:]
+    def copyfile(src, dst, **k):
+        if str(dst).endswith(tail) and "revisions" not in str(dst):
+            refuse()
+        return real(src, dst, **k)
+    shutil.copyfile = copyfile
+runpy.run_path(script, run_name="__main__")
+"""
+
+
+def hindered(tmp, mode, *args, expect=0):
+    p = subprocess.run([sys.executable, "-I", "-c", HINDER, mode, os.path.join(tmp, "CascadeMemory", "memory.py"), *args],
+                       capture_output=True, text=True)
+    out = p.stdout + p.stderr
+    if (p.returncode != 0) != (expect != 0):
+        failures.append(f"`{' '.join(args)}` ({mode}) exited {p.returncode}, expected {'failure' if expect else 'success'}:\n{out[-600:]}")
+    return out
+
+
 def check(name, cond, detail=""):
     print(("ok    " if cond else "FAIL  ") + name)
     if not cond:
@@ -291,7 +321,33 @@ def revising():
     rev(tmp, "reopen", "trial-rev", "--by", "lead")
     back = [r.get("answered", {}).get("by") for r in json.load(open(path(tmp, "reviews.json")))["reviews"] if r["by"] == "critic-2"]
     check("reopening brings the provisional text back and keeps what was recorded since", acct(tmp) == provisional and back == ["lead"])
+
+    # in a Lab workspace: no file's mode can be changed, and an enactment that stops part-way is found and undone
+    rdir = os.path.join(tmp, "CascadeMemory", "revisions", "trial-rev")
+    kept_copy = lambda: open(os.path.join(rdir, "provisional", "subjects", SUBJECT, "account.md"), encoding="utf-8").read()
+    out = hindered(tmp, "nochmod", "revision", "enact", "trial-rev", "--by", "archivist")
+    check("an enactment succeeds where the tree's files cannot have their mode changed", "Enacted." in out and acct(tmp) == now, out[-600:])
+    hindered(tmp, "nochmod", "revision", "reopen", "trial-rev", "--by", "lead")
+    check("and so does reopening it", acct(tmp) == provisional and not os.path.exists(os.path.join(rdir, "provisional")))
+    out = hindered(tmp, "stop:" + os.path.join("subjects", SUBJECT, "legacy.json"), "revision", "enact", "trial-rev", "--by", "archivist", expect=1)
+    rep = status(tmp)
+    check("an enactment that stops part-way leaves the text from before it whole, and the status says what happened",
+          acct(tmp) == now and kept_copy() == provisional and rep["revision"]["state"] == "open"
+          and rep["revision"]["interrupted_enactment"] is True and "ENACTMENT INTERRUPTED" in rev(tmp, "status"), out[-600:])
+    out = rev(tmp, "enact", "trial-rev", "--by", "archivist", expect=1) + rev(tmp, "enact", "trial-rev", "--by", "archivist", "--dry-run", expect=1)
+    check("a second enactment over it is refused, dry run included, and the kept text is not overwritten",
+          out.count("stopped part-way") == 2 and kept_copy() == provisional and acct(tmp) == now, out[-600:])
+    open(path(tmp, "account.md"), "a").write("\nEdited after the stop.\n")
+    out = rev(tmp, "reopen", "trial-rev", "--by", "lead", expect=1)
+    check("an account edited after the stop is not overwritten by bringing the text back", "edited after" in out and kept_copy() == provisional, out[-400:])
+    open(path(tmp, "account.md"), "w").write(now)
+    out = rev(tmp, "reopen", "trial-rev", "--by", "lead")
+    rep = status(tmp)
+    check("reopening undoes it: the tree reads as before the enactment and the revision is whole again",
+          acct(tmp) == provisional and not os.path.exists(os.path.join(rdir, "provisional")) and not os.path.exists(os.path.join(rdir, "staged"))
+          and rep["revision"]["interrupted_enactment"] is False and "ENACTMENT INTERRUPTED" not in rev(tmp, "status"), out[-400:])
     rev(tmp, "enact", "trial-rev", "--by", "archivist")
+    check("and the enactment then gives what an undisturbed one gave", acct(tmp) == now)
     rev(tmp, "close", "trial-rev")
     check("close removes the revision directory, and the tree may go to main",
           not os.path.exists(os.path.join(tmp, "CascadeMemory", "revisions")) and "no revision" in rev(tmp, "status", "--require-none"))

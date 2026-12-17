@@ -116,6 +116,8 @@ memory.py revision close lifts-middle
 
 An unanswered objection on a settled passage is printed first and does not stop the enactment: the decision is the lead's, and the objection goes with the passage. `--dry-run` shows all of this and writes the result to `revisions/<name>/staged/` without touching the tree. After an enactment the text that was not enacted is in `revisions/<name>/provisional/`; `reopen` brings it back.
 
+An enactment first keeps the whole text from before it in `provisional/`, then writes the tree. If it stops part-way (a job killed, a write refused), the revision is still open with `provisional/` beside it, and the tree is a mixture. `revision status` then opens with **ENACTMENT INTERRUPTED** and what follows describes the mixture: a passage that was not settled may already read as at the base and is no longer listed. A second `enact` is refused, dry run included. `revision reopen <name> --by WHO` brings the kept text back and refuses if the account or the dispositions were edited since the stop. Then read the status and enact again.
+
 **Close** removes the revision directory from an enacted tree, and refuses an open one. Publish the workspace before closing, so the record and the provisional text stay in the branch's history. A tree that still carries a revision is refused on a pull request to `main` (`memory.py revision status --require-none`, run by `memory.yml`); a `lab/*` branch may carry one for as long as the work takes. Views and `subjects/cards.json` are generated from the subject files only and never read a revision, and the research server reads `cards.json` only at the deployed commit, so provisional work reaches no reader of the settled memory.
 
 ## Maintaining
