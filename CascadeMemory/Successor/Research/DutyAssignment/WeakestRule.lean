@@ -17,8 +17,8 @@ A *`p`-rule* is a set `A : Set V`; a history passes it when `p h ∈ A`.  The ru
 * `accepted_sufficient`, `sufficient_iff_subset` : it is sufficient, and a rule is sufficient iff it
   is contained in it (so it is the weakest sufficient rule).
 * `not_mem_accepted` : a single failure in `L` excludes its value.
-* `acceptsAll_iff_separates` : it accepts every success in `L` iff `p` separates `L ∩ G` from `L \ G`.
-* `passes_eq_iff_separates`, `passes_id`, `passes_indicator` : the passing histories are exactly `L ∩ G`
+* `acceptsAll_iff_descends` : it accepts every success in `L` iff `p` separates `L ∩ G` from `L \ G`.
+* `passes_eq_iff_descends`, `passes_id`, `passes_indicator` : the passing histories are exactly `L ∩ G`
   iff `p` separates; `p := id` and `p := (· ∈ G)` always separate (renaming the whole).
 * `exact_rule_exists_iff` : some `p`-rule decides `G` throughout `L` (`LawTransport.Descends L p G`,
   the one definition of this) iff `p` separates: no success shares its `p`-value with a failure.
@@ -72,7 +72,7 @@ theorem exact_rule_exists_iff (L G : Set H) (p : H → V) :
       ⟨fun hG h' hL' hpp => hsep h hL h' hL' hpp.symm hG, accepted_sufficient L G p h hL⟩⟩
 
 /-- (1d) The weakest sufficient rule accepts every success in `L` iff `p` separates. -/
-theorem acceptsAll_iff_separates (L G : Set H) (p : H → V) :
+theorem acceptsAll_iff_descends (L G : Set H) (p : H → V) :
     (∀ h ∈ L ∩ G, p h ∈ accepted L G p) ↔ Descends L p G := by
   rw [exact_rule_exists_iff]
   constructor
@@ -86,9 +86,9 @@ theorem passes_subset (L G : Set H) (p : H → V) : passes L G p ⊆ L ∩ G :=
   fun h ⟨hL, hA⟩ => ⟨hL, accepted_sufficient L G p h hL hA⟩
 
 /-- (1d') The weakest sufficient rule passes exactly `L ∩ G` iff `p` separates. -/
-theorem passes_eq_iff_separates (L G : Set H) (p : H → V) :
+theorem passes_eq_iff_descends (L G : Set H) (p : H → V) :
     passes L G p = L ∩ G ↔ Descends L p G := by
-  rw [← acceptsAll_iff_separates]
+  rw [← acceptsAll_iff_descends]
   constructor
   · intro he h hh
     rw [← he] at hh
@@ -99,12 +99,12 @@ theorem passes_eq_iff_separates (L G : Set H) (p : H → V) :
 /-- (1e) Renaming the whole: judged on the whole history, the weakest sufficient rule passes
 exactly `L ∩ G`. -/
 theorem passes_id (L G : Set H) : passes L G id = L ∩ G :=
-  (passes_eq_iff_separates L G id).2 (LawTransport.descends_of_injective L Function.injective_id G)
+  (passes_eq_iff_descends L G id).2 (LawTransport.descends_of_injective L Function.injective_id G)
 
 /-- (1e) Renaming the whole, indicator form: judged on the single fact "the service succeeds",
 the weakest sufficient rule passes exactly `L ∩ G`. -/
 theorem passes_indicator (L G : Set H) : passes L G (fun h => h ∈ G) = L ∩ G := by
-  rw [passes_eq_iff_separates, exact_rule_exists_iff]
+  rw [passes_eq_iff_descends, exact_rule_exists_iff]
   intro h _ h' _ hpp hG
   have : (h' ∈ G) = True := hpp.symm.trans (eq_true hG)
   exact of_eq_true this
@@ -141,9 +141,9 @@ theorem exists_sound_clearing_iff (L G : Set H) (p : H → V) :
     exact ⟨accepted L G p, accepted_sufficient L G p, h⟩
 
 /-- The same condition, as separation. -/
-theorem exists_sound_clearing_iff_separates (L G : Set H) (p : H → V) :
+theorem exists_sound_clearing_iff_descends (L G : Set H) (p : H → V) :
     (∃ A : Set V, (∀ h ∈ L, p h ∈ A → h ∈ G) ∧ p '' (L ∩ G) ⊆ A) ↔ Descends L p G := by
-  rw [exists_sound_clearing_iff, ← acceptsAll_iff_separates]
+  rw [exists_sound_clearing_iff, ← acceptsAll_iff_descends]
   constructor
   · intro h g hg; exact h ⟨g, hg, rfl⟩
   · rintro h _ ⟨g, hg, rfl⟩; exact h g hg
@@ -152,7 +152,7 @@ theorem exists_sound_clearing_iff_separates (L G : Set H) (p : H → V) :
 theorem exists_sound_clearing_iff_no_shared (L G : Set H) (p : H → V) :
     (∃ A : Set V, (∀ h ∈ L, p h ∈ A → h ∈ G) ∧ p '' (L ∩ G) ⊆ A) ↔
       ∀ h ∈ L, h ∉ G → ∀ g ∈ L ∩ G, p h ≠ p g := by
-  rw [exists_sound_clearing_iff_separates, exact_rule_exists_iff]
+  rw [exists_sound_clearing_iff_descends, exact_rule_exists_iff]
   constructor
   · intro hs h hL hG g ⟨hgL, hgG⟩ he
     exact hG (hs g hgL h hL he.symm hgG)

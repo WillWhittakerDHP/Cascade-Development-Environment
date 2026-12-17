@@ -1,9 +1,12 @@
 import Research.UpperSetCertificates
 import Research.B010.Comparisons
 import Research.Choice.Beyond
+import Research.B005.MeetFutures
 
-open B010.Comparisons (Determined Down Fits Up agree_iff_fits)
+open B010.Comparisons (Determined Fits agree_iff_fits)
 open B010.Comparisons (Agree Settles)
+open Corpus.Withdrawal (IsGround)
+open B005.MeetFutures (IsMaxOut)
 
 
 /-!
@@ -11,26 +14,21 @@ open B010.Comparisons (Agree Settles)
 
 Research Lean (not adopted), commission B013, participant formalizer-1.
 
-The B005 and B010 modules are not on this workspace's base, so they are not imported. The few
-definitions the bridges need are copied verbatim below (same bodies, same `Type` universe), with
-their pinned sources:
+When this file was written the B005 and B010 modules were not on its workspace's base, and it
+copied the few definitions it needed (`IsMinU`, `IsMaxOut` from `B005.MeetFutures`; `Agree`,
+`Settles`, `Up`, `Down`, `Fits`, `Determined` from `B010.Comparisons`).  In the successor tree it
+imports them: minimal members are the maintained subject's `Corpus.Withdrawal.IsGround` (B005's
+`IsMinU`), maximal non-members `B005.MeetFutures.IsMaxOut`, the closures Mathlib's `upperClosure`
+and `lowerClosure` (B010's `Up`, `Down`), and the comparisons B010's own.
 
-* `IsMinU`, `IsMaxOut`: `B005.MeetFutures` at
-  exp:ba8da7d37a247496f27e31da470dca1704cae3f9, `Research/B005/MeetFutures.lean`.
-* `Agree`, `Settles`, `Up`, `Down`, `Fits`, `Determined`: `B010.Comparisons` at
-  exp:fc9af9ec144f0a73d5aac1308ccb2f04391c2a52, `Research/B010/Comparisons.lean`.
-
-So the theorems here are checked against these copies, not against the compiled B005/B010
-declarations. Statement agreement with those declarations is textual.
-
-Part A. `min_eq_iff_maxOut_eq` below has, word for word, the statement of
-`B005.MeetFutures.min_eq_iff_maxOut_eq` (over the copied `IsMinU`, `IsMaxOut`), and is derived
-from `UpperSetCertificates.eq_of_agree_on_boundary` by transport along `Finset α → Set α`.
+Part A. The statement of `B005.MeetFutures.min_eq_iff_maxOut_eq` is derived a second way, from
+`UpperSetCertificates.eq_of_agree_on_boundary` by transport along `Finset α → Set α`; the derivation
+is kept as an `example` of that statement.
 
 Part B. `teaches_iff` read in B010's vocabulary: it is "the menu `T` settles the identity of `U`
 among upper sets" (`teaches_iff_agree`), equivalently "every comparison's answer is determined by
 `U`'s results on `T`" (`teaches_iff_forall_determined`), equivalently
-`∀ K₀, K₀ ∈ Up (T ∩ U) ∪ Down (T \ U)` (`boundary_subset_iff_up_down`, the form that B010's
+`∀ K₀, K₀ ∈ upperClosure (T ∩ U) ∪ lowerClosure (T \ U)` (`boundary_subset_iff_up_down`, the form that B010's
 `determined_iff` gives pointwise). Over all upper sets at once the identity is settled only by the
 whole carrier (`settles_id_iff_univ`), matching B010's `settles_upper_mem_iff` bit by bit
 (`settles_id_iff_forall_settles_mem`).
@@ -45,12 +43,6 @@ set_option linter.unusedSectionVars false
 /-! ## Part A. B005 duality (G5) -/
 
 section B005
-
-/-- Verbatim copy of `B005.MeetFutures.IsMinU`. -/
-def IsMinU {α : Type} (U : Set (Set α)) (S : Set α) : Prop := S ∈ U ∧ ∀ T, T ⊂ S → T ∉ U
-
-/-- Verbatim copy of `B005.MeetFutures.IsMaxOut`. -/
-def IsMaxOut {α : Type} (U : Set (Set α)) (M : Set α) : Prop := M ∉ U ∧ ∀ T, M ⊂ T → T ∈ U
 
 section FinsetLevel
 
@@ -101,8 +93,8 @@ theorem pull_injective {U V : Set (Set α)} (h : pull U = pull V) : U = V := by
   obtain ⟨t, rfl⟩ := exists_coe T
   exact Set.ext_iff.1 h t
 
-theorem isMinU_coe (U : Set (Set α)) (s : Finset α) :
-    IsMinU U (↑s : Set α) ↔ Minimal (· ∈ pull U) s := by
+theorem isGround_coe (U : Set (Set α)) (s : Finset α) :
+    IsGround U (↑s : Set α) ↔ Minimal (· ∈ pull U) s := by
   constructor
   · rintro ⟨h1, h2⟩
     refine ⟨h1, fun t ht hts => ?_⟩
@@ -132,21 +124,21 @@ theorem isMaxOut_coe (U : Set (Set α)) (s : Finset α) :
 
 theorem min_eq_iff_maxOut_eq_of_fintype {U V : Set (Set α)} (hU : IsUpperSet U)
     (hV : IsUpperSet V) :
-    ((∀ S, IsMinU U S ↔ IsMinU V S) ↔ U = V) ∧ ((∀ M, IsMaxOut U M ↔ IsMaxOut V M) ↔ U = V) := by
+    ((∀ S, IsGround U S ↔ IsGround V S) ↔ U = V) ∧ ((∀ M, IsMaxOut U M ↔ IsMaxOut V M) ↔ U = V) := by
   refine ⟨⟨fun h => pull_injective (eq_of_minimal_iff (isUpperSet_pull hU) (isUpperSet_pull hV)
       fun s => ?_), fun h => h ▸ fun _ => Iff.rfl⟩,
     ⟨fun h => pull_injective (eq_of_maximal_iff (isUpperSet_pull hU) (isUpperSet_pull hV)
       fun s => ?_), fun h => h ▸ fun _ => Iff.rfl⟩⟩
-  · exact (isMinU_coe U s).symm.trans ((h _).trans (isMinU_coe V s))
+  · exact (isGround_coe U s).symm.trans ((h _).trans (isGround_coe V s))
   · exact (isMaxOut_coe U s).symm.trans ((h _).trans (isMaxOut_coe V s))
 
 end Transport
 
-/-- **Bridge (a).** The statement of `B005.MeetFutures.min_eq_iff_maxOut_eq` (over verbatim copies
-of `IsMinU`, `IsMaxOut`), derived from `UpperSetCertificates.eq_of_agree_on_boundary`. -/
-theorem min_eq_iff_maxOut_eq {α : Type} [Finite α] {U V : Set (Set α)} (hU : IsUpperSet U)
+/-- **Bridge (a).** The statement of `B005.MeetFutures.min_eq_iff_maxOut_eq`, derived from
+`UpperSetCertificates.eq_of_agree_on_boundary`. -/
+example {α : Type} [Finite α] {U V : Set (Set α)} (hU : IsUpperSet U)
     (hV : IsUpperSet V) :
-    ((∀ S, IsMinU U S ↔ IsMinU V S) ↔ U = V) ∧ ((∀ M, IsMaxOut U M ↔ IsMaxOut V M) ↔ U = V) := by
+    ((∀ S, IsGround U S ↔ IsGround V S) ↔ U = V) ∧ ((∀ M, IsMaxOut U M ↔ IsMaxOut V M) ↔ U = V) := by
   haveI := Fintype.ofFinite α
   classical
   exact min_eq_iff_maxOut_eq_of_fintype hU hV
@@ -209,7 +201,7 @@ a positive result or below a negative one; B010's `determined_iff` is the pointw
 this, for consistent results. -/
 theorem boundary_subset_iff_up_down {U : Set (Finset α)} (hU : IsUpperSet U)
     (T : Set (Finset α)) :
-    boundary U ⊆ T ↔ ∀ K₀, K₀ ∈ Up (T ∩ U) ∪ Down (T \ U) := by
+    boundary U ⊆ T ↔ ∀ K₀, K₀ ∈ (upperClosure (T ∩ U) : Set (Finset α)) ∪ (lowerClosure (T \ U) : Set (Finset α)) := by
   constructor
   · intro h K₀
     by_cases hK : K₀ ∈ U

@@ -315,8 +315,9 @@ theorem jointConservative {P Pc : Pres} {K : Coarsening P Pc} (R : RelSection K)
 
 end RelSection
 
-/-- The release's `Section.jointConservative` is recovered through the relaxation. -/
-theorem section_jointConservative {P Pc : Pres} {K : Coarsening P Pc} (Sc : Section K) :
+/-- The release's `Section.jointConservative` is recovered through the relaxation (kept as an
+`example`; this file first named it `section_jointConservative`). -/
+example {P Pc : Pres} {K : Coarsening P Pc} (Sc : Section K) :
     JointConservative K := (ofSection Sc).jointConservative
 
 /-! ## `WithoutSection` has a relaxed section -/

@@ -1,8 +1,11 @@
 import Form.Check
 import Form.Witness
 import Form.Identity
+import RECOVERIES.RelevancePilot.HistoricalCounting
 
 open Form.Pres.OneHolder (P)
+open BookIIAttachment (LVal)
+open BookIIR (Gr Gr_completes)
 
 
 /-! A fresh constrained-witness counterexample for the archived flag translation.
@@ -12,10 +15,11 @@ Rival0), LEAN/BookIISite/{Lang,Compile,Rival0}.lean. The leaf-feature meanings
 are from the November 27 Attachment return, LEAN/BookIIAttachment/{Support,Rival}.lean.
 The Integrated return of November 28 proved the family theorem for this compiler.
 Only the namespace, placement of lexical variables, and imports are adapted here.
-The fixture and comparison after the flag definitions are retrospective. -/
+The fixture and comparison after the flag definitions are retrospective; the fixture graph and its
+completeness are `BookIIR.Gr`, `BookIIR.Gr_completes` and the leaf valuations' type
+`BookIIAttachment.LVal`, from the excerpts in `RECOVERIES/RelevancePilot/HistoricalCounting.lean`. -/
 namespace IntegratedRecovery.FixedGraph
 open Form Form.Pres
-abbrev LVal := Nat → Nat → Bool
 def SomeSup (P : Pres) (G : Comp) (w : LVal) (a x : Nat) : Prop :=
   ∃ ℓ ∈ G.leaves, P.den G x ℓ ∧ w a ℓ = true
 def CoSup (P : Pres) (G : Comp) (w : LVal) (a b x : Nat) : Prop :=
@@ -174,7 +178,6 @@ def frag0 (P : Pres) (φ : SF) : Bool :=
 end Rival0
 open Rival0
 
-def G : Comp := ⟨[100], fun n => if n = 100 then some 2 else none, []⟩
 def source : SF := .and (.some 0 2) (.and (.some 1 2) (.not (.co 0 1 2)))
 def inventory : SF := .and source .tt
 def compiled : Lf :=
@@ -184,21 +187,19 @@ def values : Val := ⟨fun a x => x == 2 && a < 2, fun _ _ => false,
   fun _ => false, fun _ _ _ => false⟩
 
 def readAtom : Atom → Bool
-  | .ex x => G.leaves.any (fun l => P.denB G x l)
-  | .route s t k => P.ansB G s t k
+  | .ex x => Gr.leaves.any (fun l => P.denB Gr x l)
+  | .route s t k => P.ansB Gr s t k
   | .attr a x => values.attr a x
   | .mem x t => values.mem x t
   | .prop k => values.prop k
   | .slot n a c => values.slot n a c
 
-theorem completes : P.Completes G := (P.completesB_iff G).1 (by decide)
-
-theorem readAtom_eq (a : Atom) : readAtom a = P.truth G values a := by
+theorem readAtom_eq (a : Atom) : readAtom a = P.truth Gr values a := by
   apply Bool.eq_iff_iff.mpr
   rw [Pres.truth_iff]
   cases a with
   | ex x => simp [readAtom, Pres.AHolds, Pres.Exists, Pres.denB_iff]
-  | route s t k => exact P.ansB_iff completes s t k
+  | route s t k => exact P.ansB_iff Gr_completes s t k
   | attr _ _ => rfl
   | mem _ _ => rfl
   | prop _ => rfl
@@ -208,16 +209,16 @@ theorem readAtom_eq (a : Atom) : readAtom a = P.truth G values a := by
 at the same graph. Both features must occur, and they must occur separately. -/
 theorem no_fixed_graph_decoder :
     P.wellDeclared = true ∧ SF.oldB P inventory = true ∧ frag0 P inventory = true ∧
-    P.Completes G ∧ compiled.holds P G values ∧ ¬ ∃ w, source.holds P G w := by
-  refine ⟨by decide, by decide, by decide, completes, ?_, ?_⟩
-  · apply (Lf.holds_iff_eval P G values compiled).2
+    P.Completes Gr ∧ compiled.holds P Gr values ∧ ¬ ∃ w, source.holds P Gr w := by
+  refine ⟨by decide, by decide, by decide, Gr_completes, ?_, ?_⟩
+  · apply (Lf.holds_iff_eval P Gr values compiled).2
     rw [← Lf.eval_congr compiled (fun a _ => readAtom_eq a)]
     decide
   · rintro ⟨w, ⟨l, hl, hd, ha⟩, ⟨k, hk, _, hb⟩, noBoth⟩
-    have el : l = 100 := by simpa [G] using hl
-    have ek : k = 100 := by simpa [G] using hk
+    have el : l = 100 := by simpa [Gr] using hl
+    have ek : k = 100 := by simpa [Gr] using hk
     subst l
     subst k
-    exact noBoth ⟨100, by simp [G], hd, ha, hb⟩
+    exact noBoth ⟨100, by simp [Gr], hd, ha, hb⟩
 
 end IntegratedRecovery.FixedGraph

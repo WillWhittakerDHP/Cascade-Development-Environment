@@ -15,9 +15,11 @@ open B004.OverlapResolution (up_subset_exImg up_antitone exImg_mono)
 # B006 — transition law, grounds families, label loss
 
 Research Lean (not adopted), commission B006, participant formalizer-1, against Cascade 1.0.1
-(build 1.0.1+lean4.36.0).  Imports `Research/B005/MeetFutures.lean` (formal-b005-common, ba8da7d3,
-unchanged; it imports `WithdrawalSurvival.lean` from d8c33d4a unchanged) for `Min`, `IsMinU`,
-`MinComplete`, `minComplete_of_finite`, `infSets`.  `up`, `exImg` are the release's
+(build 1.0.1+lean4.36.0).  Imports `Research/B005/MeetFutures.lean` (formal-b005-common, ba8da7d3).
+The minimal members `Grounds U C`, `IsGround`, `MinComplete`, `minComplete_of_finite`, `infSets`, the
+tail families `tails` and the family `nonemptyOrInf` are the maintained subject's
+(`CascadeMemory/Corpus/Withdrawal`), which this file and B005 first declared as `Min`, `IsMinU`, … and
+`Utail`, `Unon`.  `up`, `exImg` are the release's
 `Organization.Incidence.up / exImg` (the same ones `B005.HullAccount` uses); `Γ_S` is the release's
 `Cascade.Support.fam base prem S`.
 
@@ -37,6 +39,8 @@ unchanged; it imports `WithdrawalSurvival.lean` from d8c33d4a unchanged) for `Mi
 namespace B006.Grounds
 
 open Organization.Incidence Cascade.Support B005.MeetFutures
+open Corpus.Withdrawal (IsGround Grounds MinComplete minComplete_of_finite infSets isUpperSet_infSets
+  not_isGround_infSets grounds_infSets tails isUpperSet_tails nonemptyOrInf)
 
 /-! ## T1. Transition law -/
 
@@ -214,7 +218,7 @@ variable (R base prem C) in
 /-- **T2(a).** The minimal members of `Dset a` within `C` are exactly the release's supports, in the
 catalogue `C`, of the exclusion of `False` for the question `m ↦ R m a`. -/
 theorem mem_min_Dset_iff_isSupport (a : A) (S : Set P') :
-    S ∈ Min (Dset R base prem C a) C ↔ IsSupport base prem (fun m => R m a) {False} C S := by
+    S ∈ Grounds (Dset R base prem C a) C ↔ IsSupport base prem (fun m => R m a) {False} C S := by
   constructor
   · rintro ⟨hSC, ⟨-, hx⟩, hmin⟩
     exact ⟨hSC, (mem_up_fam_iff_excludes R base prem S a).1 hx, fun T hT hTx =>
@@ -235,14 +239,14 @@ theorem D_upward {S T : Set P'} (hST : S ⊆ T) (hTC : T ⊆ C) (hS : S ∈ D R 
   exact mem_D.2 ⟨a, Dset_upward hST hTC ha⟩
 
 /-- **T2(c).** No hypothesis: a minimal grounds set is a minimal grounds set for some response. -/
-theorem Min_D_subset : Min (D R base prem C) C ⊆ ⋃ a, Min (Dset R base prem C a) C := by
+theorem Min_D_subset : Grounds (D R base prem C) C ⊆ ⋃ a, Grounds (Dset R base prem C a) C := by
   rintro S ⟨hSC, hSD, hmin⟩
   obtain ⟨a, ha⟩ := mem_D.1 hSD
   exact Set.mem_iUnion.2 ⟨a, hSC, ha, fun T hT hTa => hmin T hT (mem_D.2 ⟨a, hTa⟩)⟩
 
 /-- **T2(d), one inclusion, no hypothesis.** -/
 theorem Min_D_subset_Min_union :
-    Min (D R base prem C) C ⊆ Min (⋃ a, Min (Dset R base prem C a) C) C := by
+    Grounds (D R base prem C) C ⊆ Grounds (⋃ a, Grounds (Dset R base prem C a) C) C := by
   intro S hS
   refine ⟨hS.1, Min_D_subset hS, fun T hT hTU => hS.2.2 T hT ?_⟩
   obtain ⟨a, haT⟩ := Set.mem_iUnion.1 hTU
@@ -250,7 +254,7 @@ theorem Min_D_subset_Min_union :
 
 /-- **T2(d)** under `MinComplete D C`. -/
 theorem Min_D_eq_of_minComplete (hc : MinComplete (D R base prem C) C) :
-    Min (D R base prem C) C = Min (⋃ a, Min (Dset R base prem C a) C) C := by
+    Grounds (D R base prem C) C = Grounds (⋃ a, Grounds (Dset R base prem C a) C) C := by
   refine Set.Subset.antisymm Min_D_subset_Min_union ?_
   rintro S ⟨hSC, hSU, hmin⟩
   obtain ⟨a, haS⟩ := Set.mem_iUnion.1 hSU
@@ -262,7 +266,7 @@ theorem Min_D_eq_of_minComplete (hc : MinComplete (D R base prem C) C) :
 /-- **T2(d)** under per-response `MinComplete (Dset a) C` for every `a` (a different hypothesis:
 see `each_not_D`, `D_not_each`). -/
 theorem Min_D_eq_of_minComplete_each (hc : ∀ a, MinComplete (Dset R base prem C a) C) :
-    Min (D R base prem C) C = Min (⋃ a, Min (Dset R base prem C a) C) C := by
+    Grounds (D R base prem C) C = Grounds (⋃ a, Grounds (Dset R base prem C a) C) C := by
   refine Set.Subset.antisymm Min_D_subset_Min_union ?_
   rintro S ⟨hSC, hSU, hmin⟩
   obtain ⟨a, haS⟩ := Set.mem_iUnion.1 hSU
@@ -273,7 +277,7 @@ theorem Min_D_eq_of_minComplete_each (hc : ∀ a, MinComplete (Dset R base prem 
     (Set.mem_iUnion.2 ⟨b, hS0T.trans (hT.subset.trans hSC), hS0⟩)
 
 /-- Recovery of membership from minimal members, within `C`. -/
-def Recovers (U : Set (Set P')) (C : Set P') : Prop := ∀ S ⊆ C, S ∈ U ↔ ∃ N ∈ Min U C, N ⊆ S
+def Recovers (U : Set (Set P')) (C : Set P') : Prop := ∀ S ⊆ C, S ∈ U ↔ ∃ N ∈ Grounds U C, N ⊆ S
 
 /-- **T2(e).** Recovery under `MinComplete D C`. -/
 theorem recovers_of_minComplete (hc : MinComplete (D R base prem C) C) :
@@ -294,7 +298,7 @@ theorem recovers_of_finite (hC : C.Finite) : Recovers (D R base prem C) C :=
 of some response lies in `S`. -/
 theorem mem_D_iff_of_minComplete_each (hc : ∀ a, MinComplete (Dset R base prem C a) C)
     {S : Set P'} (hSC : S ⊆ C) :
-    S ∈ D R base prem C ↔ ∃ a, ∃ N ∈ Min (Dset R base prem C a) C, N ⊆ S := by
+    S ∈ D R base prem C ↔ ∃ a, ∃ N ∈ Grounds (Dset R base prem C a) C, N ⊆ S := by
   constructor
   · intro hS
     obtain ⟨a, ha⟩ := mem_D.1 hS
@@ -354,22 +358,22 @@ theorem D_inf : D rR (rBase Uinf) rPrem Set.univ = infSets := by
   ext S
   simp [Uinf]
 
-/-- **T2(e), separation.** On the catalogue `ℕ`, `D` is nonempty, `Min D = ∅` and
-`Min (⋃ Min Dset) = ∅`, so the two minimal families agree; yet the verdict `univ ∈ D` is not
+/-- **T2(e), separation.** On the catalogue `ℕ`, `D` is nonempty, `Grounds D = ∅` and
+`Grounds (⋃ Grounds Dset) = ∅`, so the two minimal families agree; yet the verdict `univ ∈ D` is not
 recovered by any minimal member. -/
 theorem recovery_fails_infinite :
     (D rR (rBase Uinf) rPrem Set.univ).Nonempty ∧
-      Min (D rR (rBase Uinf) rPrem Set.univ) Set.univ = ∅ ∧
-      Min (⋃ a, Min (Dset rR (rBase Uinf) rPrem Set.univ a) Set.univ) Set.univ = ∅ ∧
+      Grounds (D rR (rBase Uinf) rPrem Set.univ) Set.univ = ∅ ∧
+      Grounds (⋃ a, Grounds (Dset rR (rBase Uinf) rPrem Set.univ a) Set.univ) Set.univ = ∅ ∧
       Set.univ ∈ D rR (rBase Uinf) rPrem Set.univ ∧
-      (¬ ∃ N ∈ Min (D rR (rBase Uinf) rPrem Set.univ) Set.univ, N ⊆ Set.univ) ∧
+      (¬ ∃ N ∈ Grounds (D rR (rBase Uinf) rPrem Set.univ) Set.univ, N ⊆ Set.univ) ∧
       ¬ Recovers (D rR (rBase Uinf) rPrem Set.univ) Set.univ := by
   have hU : Set.univ ∈ D rR (rBase Uinf) rPrem Set.univ := by
     rw [D_inf]; exact Set.infinite_univ
-  have hmin : Min (D rR (rBase Uinf) rPrem Set.univ) Set.univ = ∅ := by
-    rw [D_inf]; exact min_infSets _
-  have hmin' : ∀ a, Min (Dset rR (rBase Uinf) rPrem Set.univ a) Set.univ = ∅ := by
-    intro a; rw [realize_Dset_univ Uinf Uinf_upper]; exact min_infSets _
+  have hmin : Grounds (D rR (rBase Uinf) rPrem Set.univ) Set.univ = ∅ := by
+    rw [D_inf]; exact grounds_infSets _
+  have hmin' : ∀ a, Grounds (Dset rR (rBase Uinf) rPrem Set.univ a) Set.univ = ∅ := by
+    intro a; rw [realize_Dset_univ Uinf Uinf_upper]; exact grounds_infSets _
   refine ⟨⟨_, hU⟩, hmin, ?_, hU, ?_, ?_⟩
   · simp only [hmin', Set.iUnion_empty]
     exact Set.eq_empty_iff_forall_notMem.2 fun S hS => hS.2.1
@@ -390,18 +394,18 @@ theorem Uneed_upper : ∀ a, IsUpperSet (Uneed a) := by
   · exact fun S T hST hS => hS.trans hST
 
 /-- **T2(d) needs a hypothesis.** Here `univ` is the unique minimal grounds set for `true` and is
-minimal in `⋃ Min Dset`, but it is not minimal in `D` (which has no minimal member). -/
+minimal in `⋃ Grounds Dset`, but it is not minimal in `D` (which has no minimal member). -/
 theorem Min_D_eq_needs_hyp :
-    Set.univ ∈ Min (⋃ a, Min (Dset rR (rBase Uneed) rPrem Set.univ a) Set.univ) Set.univ ∧
-      Set.univ ∉ Min (D rR (rBase Uneed) rPrem Set.univ) Set.univ := by
+    Set.univ ∈ Grounds (⋃ a, Grounds (Dset rR (rBase Uneed) rPrem Set.univ a) Set.univ) Set.univ ∧
+      Set.univ ∉ Grounds (D rR (rBase Uneed) rPrem Set.univ) Set.univ := by
   have hD : ∀ a, Dset rR (rBase Uneed) rPrem Set.univ a = Uneed a :=
     realize_Dset_univ Uneed Uneed_upper
-  have hT : Set.univ ∈ Min (Dset rR (rBase Uneed) rPrem Set.univ true) Set.univ := by
+  have hT : Set.univ ∈ Grounds (Dset rR (rBase Uneed) rPrem Set.univ true) Set.univ := by
     rw [hD]
     refine ⟨subset_rfl, show Set.univ ⊆ Set.univ from subset_rfl, fun T hT hTU => ?_⟩
     exact (Set.ssubset_iff_subset_ne.1 hT).2 (Set.univ_subset_iff.1 hTU)
-  have hF : Min (Dset rR (rBase Uneed) rPrem Set.univ false) Set.univ = ∅ := by
-    rw [hD]; exact min_infSets _
+  have hF : Grounds (Dset rR (rBase Uneed) rPrem Set.univ false) Set.univ = ∅ := by
+    rw [hD]; exact grounds_infSets _
   refine ⟨⟨subset_rfl, Set.mem_iUnion.2 ⟨true, hT⟩, fun T hT hTU => ?_⟩, ?_⟩
   · obtain ⟨b, hb⟩ := Set.mem_iUnion.1 hTU
     cases b
@@ -417,22 +421,20 @@ theorem Min_D_eq_needs_hyp :
     rw [hD]
     exact Set.infinite_univ.sdiff (Set.finite_singleton 0)
 
-/-- Response `n` is warranted exactly by the premise sets containing the tail `[n, ∞)`. -/
-def Utail : ℕ → Set (Set ℕ) := fun n => {S | Set.Ici n ⊆ S}
-
-theorem Utail_upper : ∀ a, IsUpperSet (Utail a) := fun _ _ _ hST hS => hS.trans hST
+/-! Response `n` is warranted exactly by the premise sets containing the tail `[n, ∞)`:
+the family `tails n`. -/
 
 /-- **Per-response min-completeness does not give `MinComplete D`.** -/
 theorem each_not_D :
-    (∀ a, MinComplete (Dset rR (rBase Utail) rPrem Set.univ a) Set.univ) ∧
-      ¬ MinComplete (D rR (rBase Utail) rPrem Set.univ) Set.univ := by
-  have hD : ∀ a, Dset rR (rBase Utail) rPrem Set.univ a = Utail a :=
-    realize_Dset_univ Utail Utail_upper
+    (∀ a, MinComplete (Dset rR (rBase tails) rPrem Set.univ a) Set.univ) ∧
+      ¬ MinComplete (D rR (rBase tails) rPrem Set.univ) Set.univ := by
+  have hD : ∀ a, Dset rR (rBase tails) rPrem Set.univ a = tails a :=
+    realize_Dset_univ tails isUpperSet_tails
   refine ⟨fun n T _ hT => ?_, fun hc => ?_⟩
   · rw [hD] at hT ⊢
     refine ⟨Set.Ici n, hT, show Set.Ici n ⊆ Set.Ici n from subset_rfl, fun V hV hVU => ?_⟩
     exact (Set.ssubset_iff_subset_ne.1 hV).2 (Set.Subset.antisymm hV.subset hVU)
-  · have huniv : Set.univ ∈ D rR (rBase Utail) rPrem Set.univ :=
+  · have huniv : Set.univ ∈ D rR (rBase tails) rPrem Set.univ :=
       mem_D.2 ⟨0, by rw [hD]; exact Set.subset_univ _⟩
     obtain ⟨S, -, hSD, hmin⟩ := hc Set.univ subset_rfl huniv
     obtain ⟨n, hn⟩ := mem_D.1 hSD
@@ -448,10 +450,8 @@ theorem each_not_D :
         subst h
         exact absurd (Set.mem_Ici.1 hk) (by omega)⟩
 
-/-- `false ↦` infinite sets, `true ↦` nonempty sets. -/
-def Unon : Bool → Set (Set ℕ) := fun b => if b then {S | S.Nonempty} else infSets
-
-theorem Unon_upper : ∀ a, IsUpperSet (Unon a) := by
+/-- `nonemptyOrInf`: `false ↦` infinite sets, `true ↦` nonempty sets.  Each is upward closed. -/
+theorem nonemptyOrInf_upper : ∀ a, IsUpperSet (nonemptyOrInf a) := by
   intro b
   cases b
   · exact isUpperSet_infSets
@@ -459,11 +459,11 @@ theorem Unon_upper : ∀ a, IsUpperSet (Unon a) := by
 
 /-- **`MinComplete D` does not give per-response min-completeness.** -/
 theorem D_not_each :
-    MinComplete (D rR (rBase Unon) rPrem Set.univ) Set.univ ∧
-      ¬ MinComplete (Dset rR (rBase Unon) rPrem Set.univ false) Set.univ := by
-  have hD : ∀ a, Dset rR (rBase Unon) rPrem Set.univ a = Unon a :=
-    realize_Dset_univ Unon Unon_upper
-  have hDD : ∀ S, S ∈ D rR (rBase Unon) rPrem Set.univ ↔ S.Nonempty := by
+    MinComplete (D rR (rBase nonemptyOrInf) rPrem Set.univ) Set.univ ∧
+      ¬ MinComplete (Dset rR (rBase nonemptyOrInf) rPrem Set.univ false) Set.univ := by
+  have hD : ∀ a, Dset rR (rBase nonemptyOrInf) rPrem Set.univ a = nonemptyOrInf a :=
+    realize_Dset_univ nonemptyOrInf nonemptyOrInf_upper
+  have hDD : ∀ S, S ∈ D rR (rBase nonemptyOrInf) rPrem Set.univ ↔ S.Nonempty := by
     intro S
     rw [mem_D]
     constructor
@@ -484,7 +484,7 @@ theorem D_not_each :
       (Set.Subset.antisymm hV.subset (Set.singleton_subset_iff.2 hy))
   · obtain ⟨S, -, hS⟩ := hc Set.univ subset_rfl (by rw [hD]; exact Set.infinite_univ)
     rw [hD] at hS
-    exact not_isMinU_infSets S hS
+    exact not_isGround_infSets S hS
 
 /-! ### T2(f): label loss -/
 
@@ -534,7 +534,7 @@ theorem warranted_needs_p (S : Set Prem) (x : Resp) (h : x ∈ up R (fam Set.uni
   · exact ((up_b S).1 h).1
 
 theorem min_principal {α : Type} {K C : Set α} (hK : K ⊆ C) :
-    Min {S | S ⊆ C ∧ K ⊆ S} C = {K} := by
+    Grounds {S | S ⊆ C ∧ K ⊆ S} C = {K} := by
   ext S
   constructor
   · rintro ⟨-, ⟨-, hKS⟩, hmin⟩
@@ -578,15 +578,15 @@ theorem support_b (S : Set Prem) :
   rfl
 
 theorem min_D (C : Set Prem) (hp : Prem.p ∈ C) :
-    Min (D R Set.univ prem C) C = {{Prem.p}} := by
+    Grounds (D R Set.univ prem C) C = {{Prem.p}} := by
   rw [D_eq, Dset_a]
   exact min_principal (Set.singleton_subset_iff.2 hp)
 
-/-- **T2(f), label loss.** On the catalogue `{p, q}`, `Min D = {{p}}`.  Withdrawing `q`: `Min D` is
+/-- **T2(f), label loss.** On the catalogue `{p, q}`, `Grounds D = {{p}}`.  Withdrawing `q`: `Grounds D` is
 unchanged, the `D`-verdict is kept, `a` is kept, and `b` is lost. -/
 theorem label_loss :
-    Min (D R Set.univ prem Set.univ) Set.univ = {{Prem.p}} ∧
-      Min (D R Set.univ prem (Set.univ \ {Prem.q})) (Set.univ \ {Prem.q}) = {{Prem.p}} ∧
+    Grounds (D R Set.univ prem Set.univ) Set.univ = {{Prem.p}} ∧
+      Grounds (D R Set.univ prem (Set.univ \ {Prem.q})) (Set.univ \ {Prem.q}) = {{Prem.p}} ∧
       Set.univ ∈ D R Set.univ prem Set.univ ∧
       Set.univ \ {Prem.q} ∈ D R Set.univ prem (Set.univ \ {Prem.q}) ∧
       Set.univ ∈ Dset R Set.univ prem Set.univ .a ∧
@@ -640,10 +640,10 @@ theorem up_eq_of_Dset_eq {R₁ R₂ : M → A → Prop} {C : Set P'}
   rw [up_eq_setOf_Dset R₁ C hSC, up_eq_setOf_Dset R₂ C hSC]
   simp only [h]
 
-/-- **T3, positive.** Under per-response min-completeness, `up R Γ_S` is read off `a ↦ Min (Dset a)`. -/
+/-- **T3, positive.** Under per-response min-completeness, `up R Γ_S` is read off `a ↦ Grounds (Dset a)`. -/
 theorem up_eq_of_minDset (R : M → A → Prop) {C : Set P'}
     (hc : ∀ a, MinComplete (Dset R base prem C a) C) {S : Set P'} (hSC : S ⊆ C) :
-    up R (fam base prem S) = {a | ∃ N ∈ Min (Dset R base prem C a) C, N ⊆ S} := by
+    up R (fam base prem S) = {a | ∃ N ∈ Grounds (Dset R base prem C a) C, N ⊆ S} := by
   ext a
   constructor
   · intro h
@@ -655,7 +655,7 @@ theorem up_eq_of_minDset (R : M → A → Prop) {C : Set P'}
 theorem up_eq_of_minDset_eq {R₁ R₂ : M → A → Prop} {C : Set P'}
     (hc₁ : ∀ a, MinComplete (Dset R₁ base prem C a) C)
     (hc₂ : ∀ a, MinComplete (Dset R₂ base prem C a) C)
-    (h : ∀ a, Min (Dset R₁ base prem C a) C = Min (Dset R₂ base prem C a) C)
+    (h : ∀ a, Grounds (Dset R₁ base prem C a) C = Grounds (Dset R₂ base prem C a) C)
     {S : Set P'} (hSC : S ⊆ C) :
     up R₁ (fam base prem S) = up R₂ (fam base prem S) := by
   rw [up_eq_of_minDset R₁ hc₁ hSC, up_eq_of_minDset R₂ hc₂ hSC]

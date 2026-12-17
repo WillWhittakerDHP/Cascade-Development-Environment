@@ -83,10 +83,7 @@ theorem H1_agrees : Agree (routeObs Pc) (K.coarsen H1) Gtri := by
 `Atomic` (release) is not jointly conservative; the identity coarsening of `Atomic.Pc` is; their four
 extreme profiles coincide. -/
 
-abbrev APc : Pres := Organization.Redescription.Joint.Atomic.Pc
-abbrev APf : Pres := Organization.Redescription.Joint.Atomic.Pf
-
-def Kid : Coarsening APc APc := Coarsening.ofCheck id (by decide)
+def Kid : Coarsening Atomic.Pc Atomic.Pc := Coarsening.ofCheck id (by decide)
 
 theorem Kid_joint : JointConservative Kid := by
   refine (jointConservative_iff_lift Kid).2 fun G hG => ⟨G, hG, ?_⟩
@@ -99,10 +96,10 @@ theorem Kid_joint : JointConservative Kid := by
 
 /-- Same four extreme profiles (top/bottom, fine/coarse) for `Kid` and for `Atomic.K`. -/
 theorem same_extremes :
-    (APc.refs.all fun x => APc.refs.all fun y =>
-      APf.distB APf.top x y == APc.distB APc.top x y &&
-        APf.distB APf.bot x y == APc.distB APc.bot x y) = true
-    ∧ APf.refs = APc.refs := by decide
+    (Atomic.Pc.refs.all fun x => Atomic.Pc.refs.all fun y =>
+      Atomic.Pf.distB Atomic.Pf.top x y == Atomic.Pc.distB Atomic.Pc.top x y &&
+        Atomic.Pf.distB Atomic.Pf.bot x y == Atomic.Pc.distB Atomic.Pc.bot x y) = true
+    ∧ Atomic.Pf.refs = Atomic.Pc.refs := by decide
 
 theorem extremes_blind :
     JointConservative Kid ∧ ¬ JointConservative Organization.Redescription.Joint.Atomic.K :=

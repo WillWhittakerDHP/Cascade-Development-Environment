@@ -16,17 +16,20 @@ namespace Critic
 open Cascade Cascade.Answer Cascade.Family Cascade.Observation
 variable {M S O : Type}
 
--- copied verbatim from the file under review
+-- The definitions under review (`Distinguishes`, the thermostat's `Heat`, `Temp`, `Γ'`) are imported from
+-- the file under review; this probe first carried verbatim copies of them.
 
-/-! (1) The bridge's right-hand side is a one-line unfolding: no readout, no σ, no quantification over observations. -/
+/-! (1) The bridge's right-hand side is a one-line unfolding: no readout, no σ, no quantification over observations.
+(The file under review states this as `resolves_iff_complete_distinguishes`.) -/
 
 /-! (2) Every expansion is a readout of the expanded situation (σ = Prod.snd, family Γ' itself),
-for every observation of the old situation.  The account difference is a choice of what counts as `M`. -/
+for every observation of the old situation.  The account difference is a choice of what counts as `M`.
+(The file under review states this as `expansion_is_readout`.) -/
 
-/-! (3) Thermostat at a finer Books I–II grain: the relay contact is an attribute of a part. -/
-/-- With the relay's attribute counted in the Books I–II situation (M := Temp × Relay), the state is a readout and
-complete observation resolves it: the accounts agree on the very same family. -/
-theorem fine_grain_resolves : Resolves Γ' id Prod.snd := fun p _ p' _ h => by rw [show p = p' from h]
+/-! (3) Thermostat at a finer Books I–II grain: the relay contact is an attribute of a part.  With the relay's
+attribute counted in the Books I–II situation (M := Temp × Relay), the state is a readout and complete
+observation resolves it: the accounts agree on the very same family.  The file under review states this as
+`Hysteresis.relay_grain_resolves`. -/
 
 /-- State-blind premises (laws that do not read the state coordinate) never decide the state at `mid`:
 an extensional non-circularity criterion that the gerrymander does not defeat. -/

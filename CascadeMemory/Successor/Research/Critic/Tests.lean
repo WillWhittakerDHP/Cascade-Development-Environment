@@ -57,8 +57,9 @@ theorem exch_iff_comp {X R : A → A → Prop} {Y : B → B → Prop} :
   · rintro h x z ⟨b', ⟨b, ⟨a, hx, hab⟩, ⟨y, hb, hb'⟩⟩, ⟨c, r, hz⟩⟩
     exact h x z ⟨y, ⟨a, b, hx, hb, hab⟩, ⟨b', c, hb', hz, r⟩⟩
 
-/-- `transR_tc_exact_iff_of_tgt`, rederived from the two lemmas above. -/
-theorem closure_law_rival {R : A → A → Prop} (hR : ∀ a b, R a b → ∃ y, C b y) :
+/-- The statement of `A003.CorrClosure.transR_tc_exact_iff_of_tgt`, rederived from the two lemmas
+above (the rival reading of C1: the closure law is the generic fact plus the composite unfolding). -/
+example {R : A → A → Prop} (hR : ∀ a b, R a b → ∃ y, C b y) :
     (∀ x y, Relation.TransGen (transR C R) x y → transR C (Relation.TransGen R) x y) ↔
       ExchangeVia (A003.CoParticipation.LeftF C (Relation.TransGen R)) (ShareW C) (A003.CoParticipation.RightF C R)
         (transR C (Relation.TransGen R)) := by
@@ -72,12 +73,10 @@ end Rival
 
 namespace RcStrict
 
-inductive Fine | a | m | b | b' | c deriving DecidableEq
-inductive Coarse | x | y | z deriving DecidableEq
-open Fine Coarse
-
-def C (p : Fine) (q : Coarse) : Prop :=
-  (p = a ∧ q = x) ∨ (p = b ∧ q = y) ∨ (p = b' ∧ q = y) ∨ (p = c ∧ q = z)
+/-! The fine and coarse points and the correspondence `C` are those of the subject's own example
+`A003.CorrClosure.NoCover` (`m` participates nowhere); the fine steps `R` here differ. -/
+open A003.CorrClosure.NoCover (Fine Coarse C)
+open A003.CorrClosure.NoCover.Fine A003.CorrClosure.NoCover.Coarse
 
 /-- `a → b`, `b' → c`, and a detour `a → m → c` through the non-participant `m`. -/
 def R (p q : Fine) : Prop :=

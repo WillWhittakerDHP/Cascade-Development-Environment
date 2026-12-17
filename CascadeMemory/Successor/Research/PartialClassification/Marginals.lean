@@ -169,15 +169,11 @@ section Finite
 
 variable [Fintype ι] [DecidableEq ι]
 
-theorem marginalAdequate_of_mixClosed [Nonempty ι] {q : (ι → α) → Prop}
-    (hq : MixClosed {x | ¬ q x}) : MarginalAdequate q := by
-  intro Γ Γ' h
-  rw [detNeg_iff_prodHull hq Γ, detNeg_iff_prodHull hq Γ', prodHull_congr h]
-
 /-- Target 2. -/
 theorem marginalAdequate_iff_mixClosed [Nonempty ι] (q : (ι → α) → Prop) :
     MarginalAdequate q ↔ MixClosed {x | ¬ q x} :=
-  ⟨mixClosed_of_marginalAdequate, marginalAdequate_of_mixClosed⟩
+  ⟨mixClosed_of_marginalAdequate, fun hq Γ Γ' h => by
+    rw [detNeg_iff_prodHull hq Γ, detNeg_iff_prodHull hq Γ', prodHull_congr h]⟩
 
 /-- Target 3: mix-closed sets are exactly the empty set and the products. -/
 theorem mixClosed_iff_pi (S : Set (ι → α)) :

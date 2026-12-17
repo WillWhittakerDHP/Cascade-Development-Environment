@@ -88,10 +88,11 @@ variable {ι α : Type*}
 
 
 /-- With a single coordinate, every question is marginally adequate: every set of one-coordinate
-profiles is mix-closed, so this is `marginalAdequate_of_mixClosed`. -/
+profiles is mix-closed, so this is `marginalAdequate_iff_mixClosed` read right to left. -/
 theorem adequate_of_unique [Unique ι] (q : (ι → α) → Prop) : MarginalAdequate q := by
   classical
-  refine PartialClassification.Marginals.marginalAdequate_of_mixClosed fun x y z hx hy hz => ?_
+  refine (PartialClassification.Marginals.marginalAdequate_iff_mixClosed q).2
+    fun x y z hx hy hz => ?_
   have key : ∀ w : ι → α, z default = w default → z = w := fun w h =>
     funext fun i => by rw [Subsingleton.elim i default]; exact h
   rcases hz default with h | h

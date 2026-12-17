@@ -10,14 +10,14 @@ open SupplyRecovery (fixed_image_exact_iff forced_iff forced_lower_unattained)
 
 Retrospective adjudication. Nothing here is adopted or published.
 
-* `RR06` restates, verbatim, the definitions and the three theorems of
-  `RECOVERIES/RR-06/Fields.lean` at `exp:b5acb4c8f708eb3a3ba3028440ad2372c5b51c83` that are used
-  (`outputs`, `forced_iff`, `fixed_image_exact_iff`, `forced_lower_unattained`).  They are re-elaborated
-  here against Cascade 1.0.1 because the recovery file is not importable from this workspace.
+* RR-06's definitions and the three theorems used (`outputs`, `forced_iff`, `fixed_image_exact_iff`,
+  `forced_lower_unattained`) are imported from `RECOVERIES/RR-06/Fields.lean`.  (When this file was
+  written that file was not importable from its workspace, and a section `RR06` restated them
+  verbatim, re-elaborated against Cascade 1.0.1.)
 * `T1` is the translation of a Chapter 8 reading space into an RR-06 instance:
   sources = (member, reading) pairs within the contract, view = `Prod.fst`, retained image = the
   stratum, `R (x, σ) = {ans x σ}` if the constraints hold under `σ`, else `∅`.
-* `invariant_iff_via_RR06` derives Book I §8.2's `Space.invariant_iff` from RR-06's
+* An `example` derives Book I §8.2's `Space.invariant_iff` from RR-06's
   `fixed_image_exact_iff` through `T1` (plus the section lemmas below).  Hence Chapter 8's criterion
   is a specialization of RR-06's.
 * `lower_unattained`, `forced_iff_mem_all`: the secondary question.
@@ -26,13 +26,6 @@ Retrospective adjudication. Nothing here is adopted or published.
 set_option autoImplicit false
 
 namespace RR91
-
-/-! ## RR-06, restated verbatim -/
-namespace RR06
-variable {M V A : Type}
-
-
-end RR06
 
 /-! ## T1: a reading space as an RR-06 instance -/
 namespace A1
@@ -154,8 +147,10 @@ theorem outputs_eq_of_sections {S : Space X Sig A} (hne : Nonempty Sig) {G : Set
 
 /-- **Chapter 8's invariance criterion derived from RR-06's fixed-image criterion** through `T1`.
 The statement is exactly `Cascade.Answer.Readings.Space.invariant_iff`; the proof uses
-`SupplyRecovery.fixed_image_exact_iff` and the section lemmas, and not the adopted proof. -/
-theorem invariant_iff_via_RR06 (S : Space X Sig A) :
+`SupplyRecovery.fixed_image_exact_iff` and the section lemmas, and not the adopted proof.  (Kept
+as an `example`: the statement is the adopted theorem's; this file first named it
+`invariant_iff_via_RR06`.) -/
+example (S : Space X Sig A) :
     S.Invariant ↔ ∀ a, S.Possible a → S.Forced a := by
   classical
   by_cases hne : Nonempty Sig
@@ -209,10 +204,6 @@ theorem invariant_iff_via_RR06 (S : Space X Sig A) :
   · intro same M M' hM hM'
     rw [← outputs_graph, ← outputs_graph]
     exact same _ (graph_sub hM) _ (graph_sub hM') (graph_image S M) (graph_image S M')
-
-/-- Sanity check: the derived statement is literally the adopted one. -/
-example (S : Space X Sig A) :
-    (S.Invariant ↔ ∀ a, S.Possible a → S.Forced a) := Space.invariant_iff
 
 /-! ## Secondary question: the lower intersection -/
 

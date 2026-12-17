@@ -2,8 +2,10 @@ import Research.B005.RestrictionFutures
 import Research.B005.WithdrawalSurvival
 import CascadeMemory.Corpus.Withdrawal.Core
 import CascadeMemory.Corpus.Withdrawal.Exclusion
+import CascadeMemory.Corpus.Withdrawal.Infinite
 
-open Corpus.Withdrawal (Compact)
+open Corpus.Withdrawal (Compact IsGround Grounds MinComplete minComplete_of_finite minComplete_of_compact
+  infSets isUpperSet_infSets not_isGround_infSets grounds_infSets)
 
 
 /-!
@@ -17,16 +19,19 @@ On the powerset of a type `α`, take a family `U : Set (Set α)` and the operati
 
 New notions (the release lacks them):
 * `MeetFut U Γ Γ'` : every meet leaves `Γ`, `Γ'` both in `U` or both outside;
-* `IsMinU U S` : `S ∈ U` and no proper subset of `S` is in `U`;
-* `Min U Γ` : the minimal elements of `U` lying inside `Γ`;
-* `MinComplete U Γ` : every member of `U` inside `Γ` contains a minimal element of `U`;
-* `Compact U` : every member of `U` contains a finite member;
 * `IsMaxOut U M` : `M ∉ U` and every proper superset of `M` is in `U` (for the duality, G5).
+
+The minimal elements and completeness are the maintained subject's (`CascadeMemory/Corpus/Withdrawal`),
+which grew out of this file: `IsGround U S` (`S ∈ U` and no proper subset of `S` is in `U`),
+`Grounds U Γ` (the minimal elements of `U` lying inside `Γ`), `MinComplete U Γ` (every member of `U`
+inside `Γ` contains a minimal element), `Compact U` (every member of `U` contains a finite member),
+`minComplete_of_finite`, `minComplete_of_compact`, `infSets`, `not_isGround_infSets`,
+`grounds_infSets`.  This file first declared its own copies of them (`IsMinU`, `Min`, …).
 
 * G1 `le_meetFut`, `MeetFut.mem`, `MeetFut.meet`: coarsest meet-stable, membership-preserving relation.
 * G2 `min_eq_of_meetFut`: no hypothesis on `U`.
-* G3 `meetFut_iff_min_eq` (upward closed, both min-complete); sufficient conditions
-  `minComplete_of_finite`, `minComplete_of_compact`; `upper_needed` and `infSets_*` counterexamples.
+* G3 `meetFut_iff_min_eq` (upward closed, both min-complete); sufficient conditions are the
+  Corpus's `minComplete_of_finite`, `minComplete_of_compact`; `upper_needed` and `infSets_counterexample`.
 * G4 `min_inter`.
 * G5 (duality) `mem_iff_forall_maxOut`, `not_mem_iff_forall_min`, `min_eq_iff_maxOut_eq`.
 * I1 (restriction) and I2 (withdrawal): the earlier theorems as corollaries.
@@ -43,20 +48,9 @@ variable {α : Type}
 /-- `Γ` and `Γ'` have the same meet-future for `U`. -/
 def MeetFut (U : Set (Set α)) (Γ Γ' : Set α) : Prop := ∀ E : Set α, (Γ ∩ E ∈ U ↔ Γ' ∩ E ∈ U)
 
-/-- `S` is a minimal element of `U` (for inclusion). -/
-def IsMinU (U : Set (Set α)) (S : Set α) : Prop := S ∈ U ∧ ∀ T, T ⊂ S → T ∉ U
-
-/-- The minimal elements of `U` lying inside `Γ`. -/
-def Min (U : Set (Set α)) (Γ : Set α) : Set (Set α) := {S | S ⊆ Γ ∧ IsMinU U S}
-
-/-- Every member of `U` inside `Γ` contains a minimal element of `U`. -/
-def MinComplete (U : Set (Set α)) (Γ : Set α) : Prop :=
-  ∀ T ⊆ Γ, T ∈ U → ∃ S ⊆ T, IsMinU U S
-
-
-/-- `IsMinU` agrees with Mathlib's `Minimal`. -/
-theorem isMinU_iff_minimal (U : Set (Set α)) (S : Set α) :
-    IsMinU U S ↔ Minimal (· ∈ U) S := by
+/-- `IsGround` agrees with Mathlib's `Minimal`. -/
+theorem isGround_iff_minimal (U : Set (Set α)) (S : Set α) :
+    IsGround U S ↔ Minimal (· ∈ U) S := by
   constructor
   · rintro ⟨hS, hmin⟩
     refine ⟨hS, fun T hT hTS => ?_⟩
@@ -95,18 +89,18 @@ theorem meetFut_greatest (U : Set (Set α)) (R : Set α → Set α → Prop) :
       ∀ Γ Γ', R Γ Γ' → MeetFut U Γ Γ' :=
   fun ⟨ha, hb⟩ => le_meetFut ha hb
 
-/-! ## G4. Meets act on `Min` by keeping what lies inside -/
+/-! ## G4. Meets act on `Grounds` by keeping what lies inside -/
 
 /-- **G4.** No hypothesis on `U`. -/
-theorem min_inter (U : Set (Set α)) (Γ E : Set α) : Min U (Γ ∩ E) = Min U Γ ∩ {S | S ⊆ E} := by
+theorem min_inter (U : Set (Set α)) (Γ E : Set α) : Grounds U (Γ ∩ E) = Grounds U Γ ∩ {S | S ⊆ E} := by
   ext S
-  simp only [Min, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.subset_inter_iff]
+  simp only [Grounds, Set.mem_inter_iff, Set.mem_ofPred_eq, Set.subset_inter_iff]
   tauto
 
-/-! ## G2. Meet-futures determine `Min` (no hypothesis on `U`) -/
+/-! ## G2. Meet-futures determine `Grounds` (no hypothesis on `U`) -/
 
 theorem min_subset_of_meetFut {U : Set (Set α)} {Γ Γ' : Set α} (h : MeetFut U Γ Γ') :
-    Min U Γ ⊆ Min U Γ' := by
+    Grounds U Γ ⊆ Grounds U Γ' := by
   rintro S ⟨hSΓ, hS⟩
   refine ⟨?_, hS⟩
   have h1 : Γ' ∩ S ∈ U := (h S).1 (by rw [Set.inter_eq_right.2 hSΓ]; exact hS.1)
@@ -116,100 +110,69 @@ theorem min_subset_of_meetFut {U : Set (Set α)} {Γ Γ' : Set α} (h : MeetFut 
 /-- **G2.** Meet-future equivalent sets have the same minimal elements of `U` inside them.
 No hypothesis at all on `U` (not even upward closure). -/
 theorem min_eq_of_meetFut {U : Set (Set α)} {Γ Γ' : Set α} (h : MeetFut U Γ Γ') :
-    Min U Γ = Min U Γ' :=
+    Grounds U Γ = Grounds U Γ' :=
   Set.Subset.antisymm (min_subset_of_meetFut h)
     (min_subset_of_meetFut ((meetFut_equivalence U).symm h))
 
 /-! ## G3. The converse -/
 
 theorem meetFut_half {U : Set (Set α)} (hup : IsUpperSet U) {Γ Γ' : Set α}
-    (hc : MinComplete U Γ) (h : Min U Γ ⊆ Min U Γ') (E : Set α) : Γ ∩ E ∈ U → Γ' ∩ E ∈ U := by
+    (hc : MinComplete U Γ) (h : Grounds U Γ ⊆ Grounds U Γ') (E : Set α) : Γ ∩ E ∈ U → Γ' ∩ E ∈ U := by
   intro hE
   obtain ⟨S, hS, hmin⟩ := hc _ Set.inter_subset_left hE
-  have hS' : S ∈ Min U Γ' := h ⟨hS.trans Set.inter_subset_left, hmin⟩
+  have hS' : S ∈ Grounds U Γ' := h ⟨hS.trans Set.inter_subset_left, hmin⟩
   exact hup (Set.subset_inter hS'.1 (hS.trans Set.inter_subset_right)) hmin.1
 
 /-- **G3.** For an upward-closed `U`, and sets in which every member of `U` contains a minimal one,
-meet-future equivalence is equality of `Min`. -/
+meet-future equivalence is equality of `Grounds`. -/
 theorem meetFut_iff_min_eq {U : Set (Set α)} (hup : IsUpperSet U) {Γ Γ' : Set α}
     (hc : MinComplete U Γ) (hc' : MinComplete U Γ') :
-    MeetFut U Γ Γ' ↔ Min U Γ = Min U Γ' :=
+    MeetFut U Γ Γ' ↔ Grounds U Γ = Grounds U Γ' :=
   ⟨min_eq_of_meetFut, fun h E =>
     ⟨meetFut_half hup hc h.subset E, meetFut_half hup hc' h.symm.subset E⟩⟩
 
-/-- A finite set is min-complete, for any `U`. -/
-theorem minComplete_of_finite (U : Set (Set α)) {Γ : Set α} (hΓ : Γ.Finite) : MinComplete U Γ := by
-  intro T hT hTU
-  have hTf : T.Finite := hΓ.subset hT
-  obtain ⟨S, ⟨hST, hSU⟩, hmin⟩ :=
-    (measure (Set.ncard (α := α))).wf.has_min {S | S ⊆ T ∧ S ∈ U} ⟨T, subset_rfl, hTU⟩
-  refine ⟨S, hST, hSU, fun V hV hVU => ?_⟩
-  exact hmin V ⟨hV.subset.trans hST, hVU⟩ (Set.ncard_lt_ncard hV (hTf.subset hST))
-
-/-- Over a compact `U`, every set is min-complete. -/
-theorem minComplete_of_compact {U : Set (Set α)} (hU : Compact U) (Γ : Set α) :
-    MinComplete U Γ := by
-  intro T _ hTU
-  obtain ⟨T₀, hT₀, hf, hT₀U⟩ := hU T hTU
-  obtain ⟨S, hS, hmin⟩ := minComplete_of_finite U hf T₀ subset_rfl hT₀U
-  exact ⟨S, hS.trans hT₀, hmin⟩
-
 theorem meetFut_iff_min_eq_of_finite {U : Set (Set α)} (hup : IsUpperSet U) {Γ Γ' : Set α}
-    (hΓ : Γ.Finite) (hΓ' : Γ'.Finite) : MeetFut U Γ Γ' ↔ Min U Γ = Min U Γ' :=
+    (hΓ : Γ.Finite) (hΓ' : Γ'.Finite) : MeetFut U Γ Γ' ↔ Grounds U Γ = Grounds U Γ' :=
   meetFut_iff_min_eq hup (minComplete_of_finite U hΓ) (minComplete_of_finite U hΓ')
 
 theorem meetFut_iff_min_eq_of_compact {U : Set (Set α)} (hup : IsUpperSet U) (hU : Compact U)
-    (Γ Γ' : Set α) : MeetFut U Γ Γ' ↔ Min U Γ = Min U Γ' :=
+    (Γ Γ' : Set α) : MeetFut U Γ Γ' ↔ Grounds U Γ = Grounds U Γ' :=
   meetFut_iff_min_eq hup (minComplete_of_compact hU Γ) (minComplete_of_compact hU Γ')
 
 /-- General shape of every finiteness counterexample: if `U` has no minimal element inside `Γ` or
-`Γ'`, and `Γ ∈ U`, `Γ' ∉ U`, then `Min` agrees but `MeetFut` fails. -/
+`Γ'`, and `Γ ∈ U`, `Γ' ∉ U`, then `Grounds` agrees but `MeetFut` fails. -/
 theorem min_eq_not_meetFut_of_noMin {U : Set (Set α)} {Γ Γ' : Set α}
-    (h₁ : Min U Γ = ∅) (h₂ : Min U Γ' = ∅) (hΓ : Γ ∈ U) (hΓ' : Γ' ∉ U) :
-    Min U Γ = Min U Γ' ∧ ¬ MeetFut U Γ Γ' :=
+    (h₁ : Grounds U Γ = ∅) (h₂ : Grounds U Γ' = ∅) (hΓ : Γ ∈ U) (hΓ' : Γ' ∉ U) :
+    Grounds U Γ = Grounds U Γ' ∧ ¬ MeetFut U Γ Γ' :=
   ⟨h₁.trans h₂.symm, fun h => hΓ' (h.mem.1 hΓ)⟩
 
 end General
 
 /-! ### Boundary cases for G3 -/
 
-/-- The infinite subsets of `ℕ`: upward closed, with no minimal element. -/
-def infSets : Set (Set ℕ) := {s | s.Infinite}
-
-theorem isUpperSet_infSets : IsUpperSet infSets := fun _ _ h hs => Set.Infinite.mono h hs
-
-theorem not_isMinU_infSets (S : Set ℕ) : ¬ IsMinU infSets S := by
-  rintro ⟨hS, hmin⟩
-  have hSi : S.Infinite := hS
-  obtain ⟨x, hx⟩ := hSi.nonempty
-  exact hmin _ (Set.sdiff_singleton_ssubset.2 hx) (hSi.sdiff (Set.finite_singleton x))
-
-theorem min_infSets (Γ : Set ℕ) : Min infSets Γ = ∅ :=
-  Set.eq_empty_iff_forall_notMem.2 fun S hS => not_isMinU_infSets S hS.2
-
 /-- **G3, the converse needs min-completeness.** For the upward-closed family of infinite subsets of
-`ℕ`, `univ` and `∅` have the same (empty) `Min` but different futures; `∅` is finite, so one finite
+`ℕ`, `univ` and `∅` have the same (empty) `Grounds` but different futures; `∅` is finite, so one finite
 side does not suffice. -/
 theorem infSets_counterexample :
-    IsUpperSet infSets ∧ Min infSets Set.univ = Min infSets ∅ ∧ (∅ : Set ℕ).Finite ∧
+    IsUpperSet infSets ∧ Grounds infSets Set.univ = Grounds infSets ∅ ∧ (∅ : Set ℕ).Finite ∧
       ¬ MeetFut infSets Set.univ ∅ := by
-  obtain ⟨h1, h2⟩ := min_eq_not_meetFut_of_noMin (min_infSets Set.univ) (min_infSets ∅)
+  obtain ⟨h1, h2⟩ := min_eq_not_meetFut_of_noMin (grounds_infSets Set.univ) (grounds_infSets ∅)
     (show (Set.univ : Set ℕ) ∈ infSets from Set.infinite_univ)
     (show (∅ : Set ℕ) ∉ infSets from fun h => h Set.finite_empty)
   exact ⟨isUpperSet_infSets, h1, Set.finite_empty, h2⟩
 
 /-- **G3, the converse needs upward closure** (even for finite sets): `U = {{true}}` on `Bool`.
-`{true}` and `univ` have the same `Min` (namely `{{true}}`) but `univ ∉ U`. -/
+`{true}` and `univ` have the same `Grounds` (namely `{{true}}`) but `univ ∉ U`. -/
 theorem upper_needed :
     ¬ IsUpperSet ({{true}} : Set (Set Bool)) ∧
-    Min ({{true}} : Set (Set Bool)) {true} = Min {{true}} Set.univ ∧
+    Grounds ({{true}} : Set (Set Bool)) {true} = Grounds {{true}} Set.univ ∧
       ¬ MeetFut ({{true}} : Set (Set Bool)) {true} Set.univ := by
   have huniv : (Set.univ : Set Bool) ≠ {true} := fun h => by
     have : false ∈ ({true} : Set Bool) := h ▸ Set.mem_univ false
     simp at this
   refine ⟨fun h => huniv (h (Set.subset_univ {true}) rfl), ?_, fun h => ?_⟩
   · ext S
-    simp only [Min, Set.mem_ofPred_eq, Set.subset_univ, true_and]
+    simp only [Grounds, Set.mem_ofPred_eq, Set.subset_univ, true_and]
     constructor
     · exact fun h => h.2
     · intro h; exact ⟨(Set.mem_singleton_iff.1 h.1).le, h⟩
@@ -225,10 +188,6 @@ variable {α : Type}
 /-- `M` is a maximal non-member of `U`. -/
 def IsMaxOut (U : Set (Set α)) (M : Set α) : Prop := M ∉ U ∧ ∀ T, M ⊂ T → T ∈ U
 
-theorem exists_min_le [Finite α] (U : Set (Set α)) {T : Set α} (hT : T ∈ U) :
-    ∃ S ⊆ T, IsMinU U S :=
-  minComplete_of_finite U (Set.toFinite T) T subset_rfl hT
-
 theorem exists_maxOut_ge [Finite α] (U : Set (Set α)) {T : Set α} (hT : T ∉ U) :
     ∃ M, T ⊆ M ∧ IsMaxOut U M := by
   obtain ⟨M, ⟨hTM, hMU⟩, hmax⟩ :=
@@ -240,8 +199,8 @@ theorem exists_maxOut_ge [Finite α] (U : Set (Set α)) {T : Set α} (hT : T ∉
 /-- **G5(a).** On a finite carrier, an upward-closed `U` is determined by its minimal elements:
 `T ∈ U` iff `T` contains one. -/
 theorem mem_iff_exists_min [Finite α] {U : Set (Set α)} (hup : IsUpperSet U) (T : Set α) :
-    T ∈ U ↔ ∃ S, IsMinU U S ∧ S ⊆ T :=
-  ⟨fun hT => let ⟨S, hS, hm⟩ := exists_min_le U hT; ⟨S, hm, hS⟩,
+    T ∈ U ↔ ∃ S, IsGround U S ∧ S ⊆ T :=
+  ⟨fun hT => let ⟨S, hS, hm⟩ := Corpus.Withdrawal.exists_ground_of_finite U (Set.toFinite T) hT; ⟨S, hm, hS⟩,
    fun ⟨_, hS, hST⟩ => hup hST hS.1⟩
 
 /-- **G5(b).** … and by its maximal non-members: `T ∈ U` iff `T` lies in no maximal non-member,
@@ -263,14 +222,14 @@ theorem mem_iff_forall_maxOut [Finite α] {U : Set (Set α)} (hup : IsUpperSet U
 
 /-- **G5(c).** Dually, `T ∉ U` iff `T` contains no minimal element of `U`. -/
 theorem not_mem_iff_forall_min [Finite α] {U : Set (Set α)} (hup : IsUpperSet U) (T : Set α) :
-    T ∉ U ↔ ∀ S, IsMinU U S → ¬ S ⊆ T := by
+    T ∉ U ↔ ∀ S, IsGround U S → ¬ S ⊆ T := by
   rw [mem_iff_exists_min hup]; push Not; rfl
 
 /-- **G5, duality.** On a finite carrier, two upward-closed families have the same minimal elements
 iff they are equal iff they have the same maximal non-members. -/
 theorem min_eq_iff_maxOut_eq [Finite α] {U V : Set (Set α)} (hU : IsUpperSet U)
     (hV : IsUpperSet V) :
-    ((∀ S, IsMinU U S ↔ IsMinU V S) ↔ U = V) ∧ ((∀ M, IsMaxOut U M ↔ IsMaxOut V M) ↔ U = V) := by
+    ((∀ S, IsGround U S ↔ IsGround V S) ↔ U = V) ∧ ((∀ M, IsMaxOut U M ↔ IsMaxOut V M) ↔ U = V) := by
   refine ⟨⟨fun h => ?_, fun h => h ▸ fun _ => Iff.rfl⟩,
     ⟨fun h => ?_, fun h => h ▸ fun _ => Iff.rfl⟩⟩
   · ext T; rw [mem_iff_exists_min hU, mem_iff_exists_min hV]
@@ -298,15 +257,15 @@ theorem rfut_iff_meetFut (I : Issue W) (Γ Γ' : Set W) : RFut I Γ Γ' ↔ Meet
   forall_congr' fun _ => not_iff_not.symm
 
 /-- **I1.** Obstructions of `I` are exactly the minimal elements of `Iᶜ` (any `I`). -/
-theorem isObstruction_iff_isMinU (I : Issue W) (S : Set W) :
-    IsObstruction I S ↔ IsMinU Iᶜ S := by
-  simp only [IsObstruction, IsMinU, Set.mem_compl_iff, not_not]
+theorem isObstruction_iff_isGround (I : Issue W) (S : Set W) :
+    IsObstruction I S ↔ IsGround Iᶜ S := by
+  simp only [IsObstruction, IsGround, Set.mem_compl_iff, not_not]
 
-theorem Obs_eq_Min (I : Issue W) (Γ : Set W) : Obs I Γ = Min Iᶜ Γ := by
-  ext S; simp only [Obs, Min, Set.mem_ofPred_eq, isObstruction_iff_isMinU]
+theorem Obs_eq_grounds (I : Issue W) (Γ : Set W) : Obs I Γ = Grounds Iᶜ Γ := by
+  ext S; simp only [Obs, Grounds, Set.mem_ofPred_eq, isObstruction_iff_isGround]
 
 theorem obsComplete_iff (I : Issue W) (Γ : Set W) : ObsComplete I Γ ↔ MinComplete Iᶜ Γ := by
-  simp only [ObsComplete, MinComplete, isObstruction_iff_isMinU, Set.mem_compl_iff]
+  simp only [ObsComplete, MinComplete, isObstruction_iff_isGround, Set.mem_compl_iff]
 
 theorem finitary_iff (I : Issue W) : Finitary I ↔ Compact Iᶜ := by
   simp only [Finitary, Compact, Set.mem_compl_iff]
@@ -327,11 +286,6 @@ open Cascade.Support B005.WithdrawalSurvival
 
 variable {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A} {X : Set A}
 
-
-/-- **I2.** The release's supports within `C` are exactly `Min` of the excluding catalogues
-inside `C` (definitional, via the release's `IsSupport`). -/
-theorem isSupport_iff_mem_min (C S : Set P) :
-    IsSupport base prem q X C S ↔ S ∈ Min (Corpus.Withdrawal.Excluding base prem q X) C := Iff.rfl
 
 /-- **I2.** Withdrawal futures are meet-futures: `C \ Y = C ∩ Yᶜ`, and every `E` is `(Eᶜ)ᶜ`. -/
 theorem futureEquiv_iff_meetFut (C₁ C₂ : Set P) :
@@ -354,10 +308,11 @@ theorem futureEquiv_iff_supports_of_minComplete {C₁ C₂ : Set P}
   rfl
 
 
-/-- `isSupport_withdraw_iff` as an instance of G4. -/
+/-- `Corpus.Withdrawal.isSupport_sdiff_iff` as an instance of G4.  (The release's supports within `C`
+are `Grounds` of the excluding catalogues, `Corpus.Withdrawal.grounds_excluding_iff`.) -/
 theorem isSupport_withdraw_iff' {C Y S : Set P} :
     IsSupport base prem q X (C \ Y) S ↔ IsSupport base prem q X C S ∧ S ⊆ Yᶜ := by
-  rw [isSupport_iff_mem_min, Set.sdiff_eq, min_inter]; rfl
+  rw [← Corpus.Withdrawal.grounds_excluding_iff, Set.sdiff_eq, min_inter]; rfl
 
 
 end Withdrawal

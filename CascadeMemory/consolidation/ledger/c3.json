@@ -1,0 +1,2191 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-14",
+ "entries": [
+  {
+   "family": "D-e6e5a2cac09bf106",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.Generated",
+    "file": "CascadeMemory/Corpus/Withdrawal/Generated.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.WithdrawalSurvival.Realize.up",
+     "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean": 14
+   },
+   "why": "resolves m1 blocked entry: Realize.up is the Corpus's Generated; Realize's antichain realization is stated over it; the Inherited pinned copy is history",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "S-6af8db828cce435e",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.excludes_sub_iff (at minComplete_of_finite)",
+    "file": "CascadeMemory/Corpus/Withdrawal/Exclusion.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.WithdrawalSurvival.survival",
+     "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean": 1,
+    "CascadeMemory/Successor/Research/B007/Referent.lean": 2
+   },
+   "why": "resolves m1 blocked: W1 is the Corpus's excludes_sub_iff at a finite catalogue (Recovers.b005_survival restates it, but Recovers is not importable); callers use excludes_sub_iff (minComplete_of_finite _ C.finite_toSet)",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "S-73d7a7767b4e2ee2",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.exclusion_survives_iff_finite",
+    "file": "CascadeMemory/Corpus/Withdrawal/Exclusion.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.WithdrawalSurvival.withdraw_survives_iff",
+     "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean": 3,
+    "CascadeMemory/Successor/Research/B007/Referent.lean": 2,
+    "CascadeMemory/Successor/Research/B006/CriticGrounds.lean": 1
+   },
+   "why": "resolves m1 blocked: W3 is the Corpus's exclusion_survives_iff_finite (stated over C.Finite, instantiated at C.finite_toSet)",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "S-af2e25cf62804ded",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.exclusion_dies_iff (at minComplete_of_finite)",
+    "file": "CascadeMemory/Corpus/Withdrawal/Exclusion.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.WithdrawalSurvival.withdraw_kills_iff",
+     "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: no users; the Corpus's exclusion_dies_iff states it; the docstring's remark (no hypothesis that C excludes) moved to the module header",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "B-20368daadf0cbb95",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.isSupport_sdiff_iff",
+    "file": "CascadeMemory/Corpus/Withdrawal/Exclusion.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.WithdrawalSurvival.isSupport_withdraw_iff",
+     "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean": 1,
+    "CascadeMemory/Successor/Research/B005/MeetFutures.lean": 1
+   },
+   "why": "resolves m1 blocked: the Corpus's isSupport_sdiff_iff (explicit C Y S) is the same statement; S-09b3 is the same declaration against its Inherited pin",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "S-09b31d028904aaa4",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.isSupport_sdiff_iff",
+    "file": "CascadeMemory/Corpus/Withdrawal/Exclusion.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.WithdrawalSurvival.isSupport_withdraw_iff",
+     "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean": 1,
+    "CascadeMemory/Successor/Research/B005/MeetFutures.lean": 1
+   },
+   "why": "resolves m1 blocked: the Corpus's isSupport_sdiff_iff (explicit C Y S) is the same statement; S-09b3 is the same declaration against its Inherited pin",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "D-00382398ac392ec9",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "D-10e79d23abbe7609",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "D-6103d387d4c79082",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "D-a3964d77c4a16e4b",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "D-be9d36e03a6bcb33",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "D-d5682d4336978fee",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "D-ed9c5708fa9aecc6",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "D-f6e5965ab990aebb",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-024bfc32bdcc998a",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-03dff22dfc2efdf2",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-0b64c72b41899261",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-1140461c6056b9f5",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-17de261d61cc80ce",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-1ec6b4054828227e",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-3063084071051640",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-30f3c0c66b81147f",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-31cf6adafc02f680",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-37672744c53934e4",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-517d2d5effd3ac18",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-5e3e09f79fff834d",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-606bc8e7c0e27680",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-6207bd976f376dac",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-76bdd4f534e251d7",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-a22075da7e91f0df",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-a25b5fc1915d1112",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-a9516b534ce8baac",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-ab05e1d2e2cbd8f5",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-be4d8cbb59bc077c",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-cd039fe75b046380",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-dd35f09e5e11fe5d",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-ddfc5ea3cf250381",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-e054dfdb404d81c4",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-e0d2fa5142dd5ad9",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-e28b99da8e01212f",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-f9a550d5772c988f",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "S-fc6f3edf714a201a",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "(tree) B005.WithdrawalSurvival.*",
+    "file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m1 blocked: the only other member is the pinned history copy CascadeMemory/Inherited/B005/WithdrawalSurvival.lean; the Corpus has no such declaration, so the tree file's declaration is the live one and stays (lead decision a)",
+   "commit": ""
+  },
+  {
+   "family": "M-e95b74f69c4e6fa7",
+   "class": "definitional_copy_loose",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.Generated",
+    "file": "CascadeMemory/Corpus/Withdrawal/Generated.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.A008.Compose.up",
+     "why": "universe-polymorphic (Type*) throughout A008/Compose, Triangle, CriticCompose; Generated is at Type only and the Corpus is read-only here"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Realize.up merged (D-e6e5); A008.Compose.up differs from Generated only in universe: merging needs Corpus.Withdrawal.Generated generalised to Type u (a Corpus edit, not mine) or A008 narrowed to Type; left for the lead",
+   "commit": ""
+  },
+  {
+   "family": "D-c8f41bb2ee275339",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.infSets",
+    "file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.MeetFutures.infSets",
+     "file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B005/MeetFutures.lean": 3,
+    "CascadeMemory/Successor/Research/B006/Grounds.lean": 5,
+    "CascadeMemory/Successor/Research/B007/CriticGroundsReview.lean": 1,
+    "CascadeMemory/Successor/Research/B005/CriticDualityFinite.lean": 4
+   },
+   "why": "resolves m3 blocked",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "S-8e6263f6dacedd3e",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.isUpperSet_infSets",
+    "file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.MeetFutures.isUpperSet_infSets",
+     "file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B005/MeetFutures.lean": 1,
+    "CascadeMemory/Successor/Research/B006/Grounds.lean": 3,
+    "CascadeMemory/Successor/Research/B005/CriticDualityFinite.lean": 1
+   },
+   "why": "resolves m3 blocked",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "MeetFutures-ground-notions (not a finder family)",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.IsGround / Grounds / MinComplete",
+    "file": "CascadeMemory/Corpus/Withdrawal/Core.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.MeetFutures.IsMinU",
+     "file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B005.MeetFutures.Min",
+     "file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B005.MeetFutures.MinComplete",
+     "file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B005.MeetFutures.minComplete_of_finite",
+     "file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B005.MeetFutures.minComplete_of_compact",
+     "file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B005.MeetFutures.not_isMinU_infSets",
+     "file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B005.MeetFutures.min_infSets",
+     "file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B005.MeetFutures.Withdrawal.isSupport_iff_mem_min",
+     "file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "UpperSetCertificatesBridge.IsMinU",
+     "file": "CascadeMemory/Successor/Research/UpperSetCertificatesBridge.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "UpperSetCertificatesBridge.IsMaxOut",
+     "file": "CascadeMemory/Successor/Research/UpperSetCertificatesBridge.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B005.MeetFutures.isGround_iff_minimal (was isMinU_iff_minimal)",
+     "why": "a characterization the Corpus lacks, now about IsGround"
+    },
+    {
+     "name": "B005.MeetFutures.Restriction.isObstruction_iff_isGround, Obs_eq_grounds (renamed from …_isMinU, Obs_eq_Min)",
+     "why": "names now say what they state"
+    },
+    {
+     "name": "UpperSetCertificatesBridge min_eq_iff_maxOut_eq derivation",
+     "why": "kept as an `example` of B005.MeetFutures.min_eq_iff_maxOut_eq's statement: an alternative derivation from eq_of_agree_on_boundary; isMinU_coe renamed isGround_coe"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B005/MeetFutures.lean": 30,
+    "CascadeMemory/Successor/Research/B006/Grounds.lean": 45,
+    "CascadeMemory/Successor/Research/B006/CriticGrounds.lean": 15,
+    "CascadeMemory/Successor/Research/B007/CriticGroundsReview.lean": 12,
+    "CascadeMemory/Successor/Research/UpperSetCertificatesBridge.lean": 8
+   },
+   "why": "the finder pairs none of these (small shapes under other names), but they are the definitions the Corpus was built from, body for body (IsMinU=IsGround, Min=Grounds, MinComplete=MinComplete; isSupport_iff_mem_min is grounds_excluding_iff reversed); the m3 blocked families D-34cee/D-bf705/S-69216 were merged by engine round 4",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "D-9608d65f81b616e2",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.nonemptyOrInf",
+    "file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean"
+   },
+   "deleted": [
+    {
+     "name": "B006.Grounds.Unon",
+     "file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B006.Grounds.nonemptyOrInf_upper (was Unon_upper)",
+     "why": "the Corpus has no upward-closure lemma for nonemptyOrInf"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B006/Grounds.lean": 6
+   },
+   "why": "resolves m5 blocked",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "D-e54ccb3c777de727",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.tails",
+    "file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean"
+   },
+   "deleted": [
+    {
+     "name": "B006.Grounds.Utail",
+     "file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B006/Grounds.lean": 5
+   },
+   "why": "resolves m5 blocked",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "S-15f90a0f60d577e0",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.isUpperSet_tails",
+    "file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean"
+   },
+   "deleted": [
+    {
+     "name": "B006.Grounds.Utail_upper",
+     "file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B006/Grounds.lean": 1
+   },
+   "why": "resolves m5 blocked",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "D-319841a62939726b",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.rPrem",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m5 blocked: already merged by engine round 4 (bf4e20b7); B006/Grounds opens the Corpus names",
+   "commit": "bf4e20b73951b3b3aa8af4a3dbc45b98e2acbdd1"
+  },
+  {
+   "family": "D-6389eb61af74d885",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.rR",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m5 blocked: already merged by engine round 4 (bf4e20b7); B006/Grounds opens the Corpus names",
+   "commit": "bf4e20b73951b3b3aa8af4a3dbc45b98e2acbdd1"
+  },
+  {
+   "family": "D-ab677c42c959f065",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.LabelLoss.R",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m5 blocked: already merged by engine round 4 (bf4e20b7); B006/Grounds opens the Corpus names",
+   "commit": "bf4e20b73951b3b3aa8af4a3dbc45b98e2acbdd1"
+  },
+  {
+   "family": "D-c269b2febf69f75d",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.LabelLoss.Resp",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m5 blocked: already merged by engine round 4 (bf4e20b7); B006/Grounds opens the Corpus names",
+   "commit": "bf4e20b73951b3b3aa8af4a3dbc45b98e2acbdd1"
+  },
+  {
+   "family": "D-d6059b93b6dfaba1",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.rBase",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m5 blocked: already merged by engine round 4 (bf4e20b7); B006/Grounds opens the Corpus names",
+   "commit": "bf4e20b73951b3b3aa8af4a3dbc45b98e2acbdd1"
+  },
+  {
+   "family": "D-e6ec4503e609fd24",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.LabelLoss.prem",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m5 blocked: already merged by engine round 4 (bf4e20b7); B006/Grounds opens the Corpus names",
+   "commit": "bf4e20b73951b3b3aa8af4a3dbc45b98e2acbdd1"
+  },
+  {
+   "family": "D-34cee02e76d53b94",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.Compact",
+    "file": "CascadeMemory/Corpus/Withdrawal/"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m3 blocked: already merged by engine round 4 (bf4e20b7)",
+   "commit": "bf4e20b73951b3b3aa8af4a3dbc45b98e2acbdd1"
+  },
+  {
+   "family": "D-bf705a1aa2974a23",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.Excluding",
+    "file": "CascadeMemory/Corpus/Withdrawal/"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m3 blocked: already merged by engine round 4 (bf4e20b7)",
+   "commit": "bf4e20b73951b3b3aa8af4a3dbc45b98e2acbdd1"
+  },
+  {
+   "family": "S-69216f42c9701c0b",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.isUpperSet_excluding",
+    "file": "CascadeMemory/Corpus/Withdrawal/"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "resolves m3 blocked: already merged by engine round 4 (bf4e20b7)",
+   "commit": "bf4e20b73951b3b3aa8af4a3dbc45b98e2acbdd1"
+  },
+  {
+   "family": "HullAccount.withdraw_survives_iff (not a finder family)",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.exclusion_survives_iff_finite",
+    "file": "CascadeMemory/Corpus/Withdrawal/Exclusion.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.HullAccount.withdraw_survives_iff",
+     "file": "CascadeMemory/Successor/Research/B005/HullAccount.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B005/HullAccount.lean": 5
+   },
+   "why": "its docstring called it 'same content as B005 withdraw_survives_iff', re-derived from the release's exists_support; ∃ S ∈ supportFam is ∃ S, IsSupport by definition; H3's proof restated without it",
+   "commit": "f81ae8ed1812ea1e6b8f0a1436f02fdea0c442cf"
+  },
+  {
+   "family": "D-43b4858fa4fbd578",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.LabelLoss.Prem",
+    "file": "CascadeMemory/Corpus/Withdrawal/Resolution.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "two-constructor inductives with their own constructor names in unrelated subjects (Additivity.Photo, EntryLedger.Cl): relabelled vocabulary, not copies",
+   "commit": ""
+  },
+  {
+   "family": "U-2a0229e7a7c769ea",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "relabelled types: same shape of constructors, each with its own subject's names and uses (the Corpus members are the label-loss and stain examples)",
+   "commit": ""
+  },
+  {
+   "family": "U-974425583c7025f4",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "relabelled types: same shape of constructors, each with its own subject's names and uses (the Corpus members are the label-loss and stain examples)",
+   "commit": ""
+  },
+  {
+   "family": "U-b798aef11416cee3",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "relabelled types: same shape of constructors, each with its own subject's names and uses (the Corpus members are the label-loss and stain examples)",
+   "commit": ""
+  },
+  {
+   "family": "M-6e19f432f0742964",
+   "class": "definitional_copy_loose",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A001.RegionRoute.fibres",
+    "file": "CascadeMemory/Successor/A001/RegionRoute.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "lead's decision: B032/Interface's FutureTests.Fibres against A001's fibres (pinned in Inherited/A001) is pinned history; the loose match is a section-variable fibre family of a zoom map vs an interface map",
+   "commit": ""
+  },
+  {
+   "family": "D-017da03b6a9b7310",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A003.CorrClosure.NoCover.Fine",
+    "file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean"
+   },
+   "deleted": [
+    {
+     "name": "Critic.RcStrict.Fine",
+     "file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/Tests.lean": 1
+   },
+   "why": "RcStrict probes the subject's NoCover example (same points, same correspondence, a detour added to R): it opens NoCover's Fine, Coarse, C inside its own namespace",
+   "commit": "ad12b23ce5eb54a8ba958d6efa5078a4484e67dd"
+  },
+  {
+   "family": "D-9df461912111bc45",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A003.CorrClosure.NoCover.C",
+    "file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean"
+   },
+   "deleted": [
+    {
+     "name": "Critic.RcStrict.C",
+     "file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/Tests.lean": 1
+   },
+   "why": "as D-017d",
+   "commit": "ad12b23ce5eb54a8ba958d6efa5078a4484e67dd"
+  },
+  {
+   "family": "D-862fa867b9b3e59e",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A003.CorrClosure.NoCover.Coarse",
+    "file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean"
+   },
+   "deleted": [
+    {
+     "name": "Critic.RcStrict.Coarse",
+     "file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Critic.NotCBack.Coarse",
+     "why": "NotCBack is a different example (a covering correspondence over a 4-point fine type without m); its 3-point coarse type merely has the same shape and stays with its own Fine"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/Tests.lean": 1
+   },
+   "why": "RcStrict's copy merged; NotCBack's justified",
+   "commit": "ad12b23ce5eb54a8ba958d6efa5078a4484e67dd"
+  },
+  {
+   "family": "U-bc2266e94df0a834",
+   "class": "relabelled_type",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A003.CorrClosure.NoCover.Fine",
+    "file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean"
+   },
+   "deleted": [
+    {
+     "name": "Critic.RcStrict.Fine",
+     "file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "same pair as D-017d",
+   "commit": "ad12b23ce5eb54a8ba958d6efa5078a4484e67dd"
+  },
+  {
+   "family": "U-3741db148110bdd1",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A003.CorrClosure.NoCover.Coarse",
+    "file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Critic.NonVacuous.Fine",
+     "why": "a different toy (u u' v)"
+    },
+    {
+     "name": "Critic.NotCBack.Coarse",
+     "why": "different example, see D-862f"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "RcStrict.Coarse merged (D-862f); the rest of the cluster are 3-constructor types of unrelated examples",
+   "commit": ""
+  },
+  {
+   "family": "S-2bcd739d254b0610",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A003.CorrClosure.transR_tc_exact_iff_of_tgt",
+    "file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean"
+   },
+   "deleted": [
+    {
+     "name": "Critic.closure_law_rival",
+     "file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "(example) closure_law_rival's proof",
+     "why": "the critic's rival derivation of the closure law from the generic tc_le_iff is the test's content; kept as an `example` of the survivor's statement"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "no users; an alternative proof kept as an example, not a second name",
+   "commit": "ad12b23ce5eb54a8ba958d6efa5078a4484e67dd"
+  },
+  {
+   "family": "Critic/Tests NonVacuous",
+   "class": "relabelled_type",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "NonVacuous.Fine/Coarse (u u' v / x y) are the critic's own non-vacuous witness, not the subject's example",
+   "commit": ""
+  },
+  {
+   "family": "S-9df5 (B3-A01 critic fine_grain_resolves)",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "BookIII.Research.StateObservation.Hysteresis.relay_grain_resolves",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean"
+   },
+   "deleted": [
+    {
+     "name": "Critic.fine_grain_resolves",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/CriticProbe.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/CriticProbe.lean": 1
+   },
+   "why": "a verbatim copy of the reviewed file's theorem; the probe's prose now names the reviewed file's results",
+   "commit": "fe17b679d29043f1888d1e44117a6c967881ea9a"
+  },
+  {
+   "family": "DutyAssignmentBridgeCheck",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "DutyAssignment.DivisionBridge.single_window_division_iff",
+    "file": "CascadeMemory/Successor/Research/DutyAssignment/DivisionBridge.lean"
+   },
+   "deleted": [
+    {
+     "name": "(file) Research/DutyAssignmentBridgeCheck.lean",
+     "file": "CascadeMemory/Successor/Research/DutyAssignmentBridgeCheck.lean",
+     "kind": "file"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "example in DivisionBridge",
+     "why": "the check file's direct proof, a second route, kept as an example"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "the check file restated DivisionBridge's theorem; file deleted",
+   "commit": "b514ea2391505b25457dfd7f3de92745457b29c5"
+  },
+  {
+   "family": "B036 Order (BarrierPreemptionHPFast)",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B036.ArrestSeparation.Order",
+    "file": "CascadeMemory/Successor/Research/B036/ArrestSeparation.lean"
+   },
+   "deleted": [
+    {
+     "name": "Order",
+     "file": "CascadeMemory/Successor/Research/BarrierPreemptionHPFast.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/BarrierPreemptionHPFast.lean": 1
+   },
+   "why": "local copy of ArrestSeparation.Order; the file now imports it (and so Mathlib); title prose corrected",
+   "commit": "063656a3d16b2c392ec74b7bd8b4c1944788e3a8"
+  },
+  {
+   "family": "Ladder bc_iff_trunk",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "beckChevalley_iff_amalg",
+    "file": "CascadeMemory/Successor/Research/Ladder.lean"
+   },
+   "deleted": [
+    {
+     "name": "bc_iff_trunk",
+     "file": "CascadeMemory/Successor/Research/Ladder.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "bc_iff_trunk"
+   ],
+   "retained": [
+    {
+     "name": "bc_rhs_eq_ext",
+     "why": "the rewriting lemma itself; the composite is kept as an example"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "bc_iff_trunk was beckChevalley_iff_amalg after rewriting by bc_rhs_eq_ext",
+   "commit": "61f1de8cff5a360087324e4a8374a844b819a076"
+  },
+  {
+   "family": "Descends naming (DutyAssignment)",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "LawTransport.Descends",
+    "file": "CascadeMemory/Successor/Research/LawTransport/Basic.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "theorems stated over Descends kept a historical 'separates' spelling; renamed (acceptsAll_iff_descends, passes_eq_iff_descends, exists_sound_clearing_iff_descends, descends_res_iff_hull, descends_all_iff_injective, descends_not_injective); 20 occurrences across DutyAssignment/WeakestRule, TwoComponents, DivisionBridge and Critic/DutyAssignmentLimits",
+   "commit": "e8a9af1456d0bf8ec7f4e6f945106d65941e7142"
+  },
+  {
+   "family": "D-4b46/D-5da7/S-b430 (RR-04 FixedGraph)",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "BookIIR.Gr / BookIIR.Gr_completes / BookIIAttachment.LVal",
+    "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean"
+   },
+   "deleted": [
+    {
+     "name": "LVal",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "G",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "completes",
+     "file": "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean": 1
+   },
+   "why": "FixedGraph copied HistoricalCounting's value type, graph and its completeness; imports them",
+   "commit": "c427dd9c0a446eb110d679a06b66b8cff3b4c252"
+  },
+  {
+   "family": "B049 FutEq",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "EntryLedger.Fut",
+    "file": "CascadeMemory/Successor/Research/EntryLedger.lean"
+   },
+   "deleted": [
+    {
+     "name": "FutEq",
+     "file": "CascadeMemory/Successor/Research/B049/ExchangePermutation.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B049/ExchangePermutation.lean": 1
+   },
+   "why": "FutEq δ D was EntryLedger.Fut at the whole repertoire (Set.univ); everything restated over Fut δ D Set.univ; FutEq.diag/step/after became futEq_diag/futEq_step/futEq_after",
+   "commit": "8cfe565bfb6409affd1136acea5af4d3630aea61"
+  },
+  {
+   "family": "M-94d8 (B010 Up/Down)",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "upperClosure / lowerClosure",
+    "file": "Mathlib"
+   },
+   "deleted": [
+    {
+     "name": "Up",
+     "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Down",
+     "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "isUpperSet_up",
+     "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "isUpperSet_compl_down",
+     "file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "up_eq_upperClosure",
+    "down_eq_lowerClosure"
+   ],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B010/Comparisons.lean": 1,
+    "CascadeMemory/Successor/Research/UpperSetCertificatesBridge.lean": 1
+   },
+   "why": "Up/Down were Mathlib's upper/lower closures (with bridges); statements now use upperClosure/lowerClosure and their .upper/.lower.compl",
+   "commit": "6e02b98eefbcf18f4b0a50f5030284b927e5ff2e"
+  },
+  {
+   "family": "ConsequenceExchange Require.cl",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "lowerClosure",
+    "file": "Mathlib"
+   },
+   "deleted": [
+    {
+     "name": "Require.cl",
+     "file": "CascadeMemory/Successor/Research/ConsequenceExchange.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "Require.cl_eq_lowerClosure"
+   ],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ConsequenceExchange.lean": 1,
+    "CascadeMemory/Successor/Research/ConsequenceLoops.lean": 1
+   },
+   "why": "requirement closure was Mathlib's lowerClosure; stated as fun S => ↑(lowerClosure S); all proofs unchanged",
+   "commit": "adad93c74bad99f5700fe3a5a10e7f52a5fdcfc6"
+  },
+  {
+   "family": "Marginals half of iff",
+   "class": "half_of_iff",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "PartialClassification.Marginals.marginalAdequate_iff_mixClosed",
+    "file": "CascadeMemory/Successor/Research/PartialClassification/Marginals.lean"
+   },
+   "deleted": [
+    {
+     "name": "PartialClassification.Marginals.marginalAdequate_of_mixClosed",
+     "file": "CascadeMemory/Successor/Research/PartialClassification/Marginals.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "mixClosed_of_marginalAdequate",
+     "why": "forward half holds without [Fintype ι] and [Nonempty ι]: a hypothesis difference, used alone in the file"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/PartialClassification/WarrantCollapse.lean": 1
+   },
+   "why": "the backward half had exactly the iff's hypotheses",
+   "commit": "302a91be46406d896b05ac20beb9f07cc16bee5c"
+  },
+  {
+   "family": "B023 contact",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Meets",
+    "file": "CascadeMemory/Successor/Research/B023/TilingContact.lean"
+   },
+   "deleted": [
+    {
+     "name": "contact",
+     "file": "CascadeMemory/Successor/Research/B023/TilingContact.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B023/TilingContact.lean": 12,
+    "CascadeMemory/Successor/Research/B023/IntervalContactDensity.lean": 2
+   },
+   "why": "contact c was Meets c.1 c.2 (uncurried); callers use Meets directly",
+   "commit": "aca7519f9b21fb04c1b589b589ccd9b408932607"
+  },
+  {
+   "family": "A008 Obstruct Excludes/Supports vs Cascade.Support",
+   "class": "special_case",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Support.Excludes / IsSupport",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "A008.Obstruct.excludes_iff_release, mem_supports_iff_isSupport",
+     "why": "connect A008's single-answer Excludes/Supports to the release's set-of-answers versions at X={r}, catalogue univ"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "A008's Excludes/Supports are the release's at a singleton answer set; merging rewrites A008.Obstruct (about 60 uses) and five dependents incl. LIB-P01 bridges; not attempted in this pass",
+   "commit": ""
+  },
+  {
+   "family": "LIB-P01 Refinement Stable/IsBisim",
+   "class": "equivalence_proof",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "stable_iff_isBisim, bisimilar_iff_csr",
+     "why": "Paige-Tarjan block-form stability vs relational bisimulation on setoids; coarsest stable refinement = bisimilarity"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Stable is IsBisim restricted to setoids in block form; merging would delete Stable and rewrite the LIB-P01 companion and its CE-02 preserved critic copies (8 files); left for the lead",
+   "commit": ""
+  },
+  {
+   "family": "Ch10 amalg copies (CriticRR13/Ch10.lean)",
+   "class": "duplicate_statement",
+   "decision": "blocked",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "amalg_of_fd / amalg_without_fd",
+    "file": "CascadeMemory/Successor/RECOVERIES/B1-A03/Lead.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "CriticRR13/Ch10.lean's amalg_of_fdout and prod_amalg_no_fd are B1A03's amalg_of_fd/amalg_without_fd with Resolves unfolded; the file is engineer-13's and the merge needs an import and about 15 deleted lines",
+   "commit": ""
+  },
+  {
+   "family": "RR-14 Critic2 prod_amalg_no_fd",
+   "class": "duplicate_statement_loose",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "carries an extra conjunct beyond B1A03.amalg_without_fd; documented in B1B91/Lex1Probes (RR-14/Critic2's amalg_of_fdout was already gone)",
+   "commit": ""
+  },
+  {
+   "family": "finSets/finIssue (B004 vs B005)",
+   "class": "definitional_copy",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "B005.RestrictionFutures.finSets",
+    "file": "CascadeMemory/Successor/Research/B005/RestrictionFutures.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "already merged by round m4 (2bb658b0) with B005's as survivor; the lead noted B004's is earlier; direction left as is for the lead",
+   "commit": ""
+  },
+  {
+   "family": "B015 Transfer.Fut vs EntryLedger.Fut",
+   "class": "definitional_copy_loose",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Transfer's observation is question-indexed (obs : S → Q → A, paired with FutR); not definitionally EntryLedger.Fut; debatable, flagged for the lead",
+   "commit": ""
+  },
+  {
+   "family": "D-3e39/D-d9ed (B004.Progress.Rftt vs HullAccount.Rfork)",
+   "class": "definitional_copy",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "closed example values in two subjects' worked examples; Progress is engineer-13's file",
+   "commit": ""
+  },
+  {
+   "family": "G-888cc9cf1f2aa12d",
+   "class": "special_case",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Corpus.Withdrawal.exists_ground_of_finite",
+    "file": "CascadeMemory/Corpus/Withdrawal/Core.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.MeetFutures.exists_min_le",
+     "file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B005/MeetFutures.lean": 1
+   },
+   "why": "exists_min_le was the Corpus theorem at a finite carrier",
+   "commit": "b10840eb5a2002ce813421a1e08687a8dccd3e7b"
+  },
+  {
+   "family": "D-6f948b061f4f1ce6",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A002.ckeys",
+    "file": "CascadeMemory/Successor/Research/A002/CallLocality.lean"
+   },
+   "deleted": [
+    {
+     "name": "A002Critic.ckeys",
+     "file": "CascadeMemory/Successor/Research/A002Critic/Probe.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A002Critic/Probe.lean": 1
+   },
+   "why": "critic probe's verbatim copy; imports it",
+   "commit": "4b1599475b2de5334be92421c1f438d71bdf5fad"
+  },
+  {
+   "family": "S-0c5f497c8169662c",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A002.ckeys_law_none",
+    "file": "CascadeMemory/Successor/Research/A002/CallLocality.lean"
+   },
+   "deleted": [
+    {
+     "name": "A002Critic.law_none",
+     "file": "CascadeMemory/Successor/Research/A002Critic/Probe.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A002Critic/Probe.lean": 3
+   },
+   "why": "verbatim copy",
+   "commit": "4b1599475b2de5334be92421c1f438d71bdf5fad"
+  },
+  {
+   "family": "S-616255c2f3ec3782",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "A002.ckeys_law_some",
+    "file": "CascadeMemory/Successor/Research/A002/CallLocality.lean"
+   },
+   "deleted": [
+    {
+     "name": "A002Critic.law_some",
+     "file": "CascadeMemory/Successor/Research/A002Critic/Probe.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A002Critic/Probe.lean": 7
+   },
+   "why": "verbatim copy",
+   "commit": "4b1599475b2de5334be92421c1f438d71bdf5fad"
+  },
+  {
+   "family": "S-1de6a781ff3baa08",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "SupplyRecovery.fixed_image_exact_iff",
+    "file": "CascadeMemory/Successor/RECOVERIES/RR-06/Fields.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR91.A1Converse.fixed_image_exact_iff_via_Ch8",
+     "file": "CascadeMemory/Successor/RR91/A1Converse.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "example in RR91/A1Converse",
+     "why": "the derivation from Space.invariant_iff is the file's point; kept as an example"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "restated RR-06's theorem; sanity-check example deleted, prose updated",
+   "commit": "7c11ac8f2ed3993bd6a20fcc2b3c55caf33a3eff"
+  },
+  {
+   "family": "B-526e26d8ce1737cb",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Cascade.Answer.Readings.Space.invariant_iff",
+    "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Readings.lean"
+   },
+   "deleted": [
+    {
+     "name": "RR91.A1.invariant_iff_via_RR06",
+     "file": "CascadeMemory/Successor/RR91/A1.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "example in RR91/A1",
+     "why": "the derivation from RR-06 kept as an example"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "restated the adopted theorem; empty RR06 section deleted; header no longer says RR-06 is restated verbatim",
+   "commit": "7c11ac8f2ed3993bd6a20fcc2b3c55caf33a3eff"
+  },
+  {
+   "family": "A-5e825e745eb1153f",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Redescription.Joint.Atomic.Pf",
+    "file": "Cascade:NATIVE/LEAN/Organization/Redescription/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A003Critic.APf",
+     "file": "CascadeMemory/Successor/Research/A003Critic/Sharp.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A003Critic/Sharp.lean": 3
+   },
+   "why": "abbrev alias",
+   "commit": "08ef7999af251be9c219b48a663eeb03cd7fc204"
+  },
+  {
+   "family": "A-637d12ccc0f0c981",
+   "class": "alias_definition",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Redescription.Joint.Atomic.Pc",
+    "file": "Cascade:NATIVE/LEAN/Organization/Redescription/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A003Critic.APc",
+     "file": "CascadeMemory/Successor/Research/A003Critic/Sharp.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A003Critic/Sharp.lean": 8
+   },
+   "why": "abbrev alias",
+   "commit": "08ef7999af251be9c219b48a663eeb03cd7fc204"
+  },
+  {
+   "family": "B-b5ad917fc1ad15bb",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Redescription.Joint.Section.jointConservative",
+    "file": "Cascade:NATIVE/LEAN/Organization/Redescription/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A003.RelaxedSection.section_jointConservative",
+     "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "example",
+     "why": "recovery through the relaxation kept as an example"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "restated the release theorem",
+   "commit": "6780b0871d5f55754dd74978b12fb6fea23da8f2"
+  },
+  {
+   "family": "O-40c952ca6ca14a35",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Research.A003.RelaxedSection.RelSection.jointConservative",
+    "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "RelSection.jointConservative assumes only a relaxed section (strictly weaker than Section: WithoutSection has one and no section); the release theorem is its special case",
+   "commit": ""
+  },
+  {
+   "family": "B-cadfb92463275af3",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Organization.Incidence.shareW_symm",
+    "file": "Cascade:NATIVE/LEAN/Organization/Incidence.lean"
+   },
+   "deleted": [
+    {
+     "name": "A003.CoParticipation.shareW_symm",
+     "file": "CascadeMemory/Successor/Research/A003/CoParticipation.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A003/CoParticipation.lean": 1
+   },
+   "why": "verbatim restatement of the foundation lemma",
+   "commit": "cbad899881e1b77111e91db560c5f1a0b41e2e42"
+  },
+  {
+   "family": "O-245c34f7bf0e66ef",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "cov_left/cov_right are the two projections of ShareW (left and right element), not one statement",
+   "commit": ""
+  },
+  {
+   "family": "O-f6d0f9a29f63d3af",
+   "class": "duplicate_statement_reordered",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "CorrClosure.src_mem/tgt_mem: source and target membership, mirror statements",
+   "commit": ""
+  },
+  {
+   "family": "D-5cc3a65df3b74194",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "PoolingChoices.Plan (with run, Wins, Same, Covers)",
+    "file": "CascadeMemory/Successor/Research/PoolingChoices.lean"
+   },
+   "deleted": [
+    {
+     "name": "PoolingCertificates.Critic.OrigModel.Plan",
+     "file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "PoolingCertificates.Critic.OrigModel.run",
+     "file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "PoolingCertificates.Critic.OrigModel.Wins",
+     "file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "PoolingCertificates.Critic.OrigModel.Same",
+     "file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "PoolingCertificates.Critic.OrigModel.Covers",
+     "file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "PoolingCertificates.Critic.OrigModel.wins_iff_orig",
+     "file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "example (was wins_iff_orig)",
+     "why": "PoolingChoices.wins_iff recovered from the generalization"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean": 6
+   },
+   "why": "critic's verbatim copies of PoolingChoices; imports them",
+   "commit": "e7034d980938ddd4be5f79fa06740e767171e380"
+  },
+  {
+   "family": "G-82e1d94e3a24cc52",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "B026 realized_canon_univ_countable (countable index, any local sets) and B047 realized_W_of_finite (any index, finite local sets): different hypotheses, neither a case of the other",
+   "commit": ""
+  },
+  {
+   "family": "E-8aee83ebf2cc21dd",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "SignalGrounds.grounded_iff_derivable is the file's theorem: the withholding test (Grounded) equals inductive derivability (Derivable); two characterizations is the content",
+   "commit": ""
+  },
+  {
+   "family": "E-83a265e59c66c07d",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "NestedProduct.subN is defined by cases from tkids and cells; not equivalent notions (finder match on shared shape)",
+   "commit": ""
+  },
+  {
+   "family": "E-c824aabf6238fc62",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "as E-83a265e59c66c07d: subN's leaf case is cells",
+   "commit": ""
+  },
+  {
+   "family": "G-51c127ca4d864930",
+   "class": "special_case",
+   "decision": "untouched",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "B004/Progress.lean is engineer-13's file",
+   "commit": ""
+  }
+ ]
+}

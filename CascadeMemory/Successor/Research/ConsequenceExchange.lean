@@ -14,7 +14,7 @@ Choices made here:
   `EqvGen` of `S` (so every loop `(x,x)` lies in `cl ∅`).
 * Directed reachability uses arcs `V × V`; `cl S` is the set of pairs related by
   `Relation.TransGen` of `S` (no automatic loops).
-* Requirement: `[Preorder E]`, `cl S = {a | ∃ s ∈ S, a ≤ s}` (lower closure).
+* Requirement: `[Preorder E]`, `cl S = lowerClosure S = {a | ∃ s ∈ S, a ≤ s}`.
 -/
 
 namespace ConsequenceExchange
@@ -364,16 +364,11 @@ namespace Require
 
 variable {E : Type*} [Preorder E]
 
-/-- Requirement: the presence of `a` requires the presence of every `b ≤ a`; `cl S` is the
-lower closure of `S`. -/
-def cl (S : Set E) : Set E := {a | ∃ s ∈ S, a ≤ s}
+/-! Requirement: the presence of `a` requires the presence of every `b ≤ a`; the closure of `S`
+is Mathlib's lower closure, `fun S => ↑(lowerClosure S)` (this file first defined it as
+`Require.cl`). -/
 
-theorem cl_eq_lowerClosure (S : Set E) : cl S = (lowerClosure S : Set E) := by
-  ext a
-  rw [SetLike.mem_coe, mem_lowerClosure]
-  rfl
-
-theorem isConsequence : IsConsequence (cl (E := E)) where
+theorem isConsequence : IsConsequence (fun S => (lowerClosure S : Set E)) where
   ext S s hs := ⟨s, hs, le_rfl⟩
   mono h a := fun ⟨s, hs, has⟩ => ⟨s, h hs, has⟩
   idem S := by
@@ -385,7 +380,7 @@ theorem isConsequence : IsConsequence (cl (E := E)) where
       exact ⟨a, ha, le_rfl⟩
 
 /-- **3(c)** Requirement has exchange iff the requirement relation is symmetric. -/
-theorem exchange_iff : Exchange (cl (E := E)) ↔ ∀ a b : E, b ≤ a → a ≤ b := by
+theorem exchange_iff : Exchange (fun S => (lowerClosure S : Set E)) ↔ ∀ a b : E, b ≤ a → a ≤ b := by
   constructor
   · intro h a b hba
     obtain ⟨s, hs, has⟩ := h ∅ a b ⟨a, mem_insert _ _, hba⟩ (fun ⟨_, hs, _⟩ => hs)
@@ -398,11 +393,11 @@ theorem exchange_iff : Exchange (cl (E := E)) ↔ ∀ a b : E, b ≤ a → a ≤
     · exact absurd ⟨s, hs, hfs⟩ hfS
 
 /-- **3(c)** Exchange fails as soon as some `a` requires some `b` without the converse. -/
-theorem not_exchange {a b : E} (hba : b ≤ a) (hab : ¬ a ≤ b) : ¬ Exchange (cl (E := E)) :=
+theorem not_exchange {a b : E} (hba : b ≤ a) (hab : ¬ a ≤ b) : ¬ Exchange (fun S => (lowerClosure S : Set E)) :=
   fun h => hab (exchange_iff.1 h a b hba)
 
 /-- **3(c)** Requirement has anti-exchange iff the preorder is antisymmetric. -/
-theorem antiExchange_iff : AntiExchange (cl (E := E)) ↔ ∀ a b : E, a ≤ b → b ≤ a → a = b := by
+theorem antiExchange_iff : AntiExchange (fun S => (lowerClosure S : Set E)) ↔ ∀ a b : E, a ≤ b → b ≤ a → a = b := by
   constructor
   · intro h a b hab hba
     by_contra hne
@@ -416,7 +411,7 @@ theorem antiExchange_iff : AntiExchange (cl (E := E)) ↔ ∀ a b : E, a ≤ b �
     · exact hfS ⟨s, hs, hfs⟩
 
 theorem antiExchange_of_partialOrder {P : Type*} [PartialOrder P] :
-    AntiExchange (cl (E := P)) :=
+    AntiExchange (fun S => (lowerClosure S : Set P)) :=
   antiExchange_iff.2 fun _ _ => le_antisymm
 
 end Require
@@ -543,7 +538,7 @@ theorem no_embedding_reach_ident (W : Type*) :
 /-- **5** No elementwise embedding of three-handle identification into a requirement system
 whose requirement relation is a partial order. -/
 theorem no_embedding_ident_require (W : Type*) [PartialOrder W] :
-    IsEmpty (ElemEmbedding (Ident.cl (V := Fin 3)) (Require.cl (E := W))) :=
+    IsEmpty (ElemEmbedding (Ident.cl (V := Fin 3)) (fun S => (lowerClosure S : Set W))) :=
   ⟨fun φ => Ident.not_antiExchange (a := (0 : Fin 3)) (b := 1) (c := 2) (by decide) (by decide)
     (by decide) (antiExchange_of_embedding φ Require.antiExchange_of_partialOrder)⟩
 
@@ -551,7 +546,7 @@ theorem no_embedding_ident_require (W : Type*) [PartialOrder W] :
 identification on any handles. -/
 theorem no_embedding_require_ident {P : Type*} [Preorder P] {a b : P} (hba : b ≤ a)
     (hab : ¬ a ≤ b) (W : Type*) :
-    IsEmpty (ElemEmbedding (Require.cl (E := P)) (Ident.cl (V := W))) :=
+    IsEmpty (ElemEmbedding (fun S => (lowerClosure S : Set P)) (Ident.cl (V := W))) :=
   ⟨fun φ => Require.not_exchange hba hab (exchange_of_embedding φ Ident.exchange)⟩
 
 /-- Word representations reflect neither invariant: reachability on three vertices fails

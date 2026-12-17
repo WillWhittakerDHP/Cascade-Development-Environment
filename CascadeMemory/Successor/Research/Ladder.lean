@@ -355,7 +355,12 @@ theorem fieldEq_q_points_iff_amalg (S : PreSurgery Γ X Y I) (q : X → A) :
   · intro hA m _ m' _
     exact ((fieldEq_q_iff_amalg S q).2 hA) (fun x => x = S.ins m) (fun y => y = S.out m')
 
-/-! ### A12's relative base change is the same statement as `beckChevalley_iff_amalg` -/
+/-! ### A12's relative base change is the same statement as `beckChevalley_iff_amalg`
+
+A12's relative Beck–Chevalley equation, `∀ O, S.ins '' (Γ ∩ S.out ⁻¹' O) =
+(S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ O))`, is evidence by evidence the left side of
+`B1B91.beckChevalley_iff_amalg` once its right side is rewritten by `bc_rhs_eq_ext` (the images on the
+left agree by definition); so it holds iff the family amalgamates. -/
 
 
 theorem bc_rhs_eq_ext (S : PreSurgery Γ X Y I) (O : Set Y) :
@@ -366,14 +371,11 @@ theorem bc_rhs_eq_ext (S : PreSurgery Γ X Y I) (O : Set Y) :
   · rintro ⟨y, hy, ⟨m', hm', rfl⟩, ⟨m, hm, rfl⟩, he⟩
     exact ⟨⟨m, hm, rfl⟩, S.out m', ⟨⟨m', hm', rfl⟩, hy⟩, he.symm⟩
 
-/-- **Evidence by evidence, A12's relative Beck–Chevalley equation is the trunk's Beck–Chevalley equation.** -/
-theorem bc_iff_trunk (S : PreSurgery Γ X Y I) :
+example (S : PreSurgery Γ X Y I) :
     (∀ O : Set Y, S.ins '' (Γ ∩ S.out ⁻¹' O) =
-      (S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ O))) ↔
-      ∀ O : Set Y, S.ins '' {m | m ∈ Γ ∧ S.out m ∈ O} = ext (predicted S) O := by
+      (S.ins '' Γ) ∩ S.ι ⁻¹' (S.κ '' (S.out '' Γ ∩ O))) ↔ Amalg S := by
   simp only [bc_rhs_eq_ext]
-  rfl
-
+  exact beckChevalley_iff_amalg S
 
 end Points
 

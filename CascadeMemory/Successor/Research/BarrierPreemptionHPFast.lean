@@ -1,5 +1,6 @@
+import B036.ArrestSeparation
 /-!
-# Barrier preemption with production variables: Halpern–Pearl names the arrester (core Lean only)
+# Barrier preemption with production variables: Halpern–Pearl names the arrester (its clauses decided by kernel evaluation)
 
 B036 critic-1, against card j992cq2c (B036/ArrestSeparation at exp:5dd933e1…).
 
@@ -13,13 +14,14 @@ with the production variables of the Halpern–Pearl rock-throwing analysis:
 Variables open to intervention, indexed 0..3: `B0, B1, S0, S1` (`Stop` itself is the effect; adding it
 to `W` cannot help any AC2 clause because its actual value is `true`).  Context: both barriers closed.
 A vector over the four variables is a 4-tuple of `Bool`; `all4` lists all 16.  HP clauses are
-Bool-valued and decided by kernel evaluation.
+Bool-valued and decided by kernel evaluation.  The route orders are B036's `Order`, imported (so this
+file now imports Mathlib through `B036.ArrestSeparation`); the definitions decided here are its own.
 -/
 
 namespace BarrierPreemptionHPFast
 
-inductive Order | firstThenSecond | secondThenFirst
-  deriving DecidableEq
+-- The two route orders are B036's own (`B036.ArrestSeparation.Order`).
+open B036.ArrestSeparation (Order)
 
 abbrev V4 := Bool × Bool × Bool × Bool
 
