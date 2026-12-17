@@ -1,0 +1,24 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-KEPT-1",
+ "note": "Declarations with the same statement or body as another that a hand ledger records as a justified difference. migrate.py does not merge them.",
+ "kept": [
+  {
+   "name": "Research.B002.amalg_cut_of_cut_image",
+   "same_as": "Cascade.TreeFamily.Tree.amalg_cut",
+   "ledger": "m1",
+   "why": "An alternative proof that must stay: B002/CutTree derives the adopted statement from cut_image alone, and the file's #b002_scan and B002/CriticProbe's #critic_scan check that the derivation does not use the adopted theorem (ledger m1, S-6f31c519c2ebf723)."
+  },
+  {
+   "name": "Research.B002.fieldEq_cut_of_cut_image",
+   "same_as": "Cascade.TreeFamily.Tree.fieldEq_cut",
+   "ledger": "m1",
+   "why": "An alternative proof that must stay: B002/CutTree derives the adopted statement from cut_image alone, and the file's #b002_scan and B002/CriticProbe's #critic_scan check that the derivation does not use the adopted theorem (ledger m1, S-6f31c519c2ebf723)."
+  },
+  {
+   "name": "Research.B002.amalg_at_of_cut_image_at",
+   "same_as": "Cascade.TreeFamily.Tree.amalg_at",
+   "ledger": "m1",
+   "why": "An alternative proof that must stay: B002/CutTree derives the adopted statement from cut_image alone, and the file's #b002_scan and B002/CriticProbe's #critic_scan check that the derivation does not use the adopted theorem (ledger m1, S-6f31c519c2ebf723)."
+  }
+ ]
+}

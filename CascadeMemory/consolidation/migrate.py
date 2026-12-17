@@ -218,6 +218,8 @@ class Plan:
         self.groups = {k: v for k, v in groups.items() if len(v) > 1}
         self.skipped = collections.Counter()
         self.judgment = []
+        kept = HERE / "ledger" / "kept.json"             # names a hand ledger keeps as a justified difference
+        self.kept = {e["name"] for e in json.loads(kept.read_text())["kept"]} if kept.exists() else set()
         self._choose()
 
     def tier(self, i):
@@ -294,6 +296,9 @@ class Plan:
             for c in idxs:
                 surv_of[c] = s
                 if c == s or self.tier(c) != "research":
+                    continue
+                if shown(D[c]["name"]) in self.kept:
+                    note(dig, c, s, "recorded as a justified difference (ledger/kept.json)")
                     continue
                 same_file = D[c]["unit"] == D[s]["unit"]
                 rename = last(D[c]["name"]) != last(D[s]["name"])
@@ -524,6 +529,9 @@ class Render:
             for old in [dl["old"]] + list(dl["bare"]):
                 parts = old.split(".")
                 gone.update(".".join(parts[k:]) for k in range(len(parts) - 1))
+        for _, dl in self.live(off):                     # a survivor of the same full name is still there
+            parts = dl["new"].split(".")
+            gone.difference_update(".".join(parts[k:]) for k in range(len(parts) - 1))
         lines = []
         for n, ln in numbered:
             here[0] = n
