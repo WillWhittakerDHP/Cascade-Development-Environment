@@ -185,12 +185,96 @@ Runs and engineers (`ledger/`):
     print(md)
 
 
+def load_ledgers():
+    """Every ledger under ledger/: the engine's runs (what it deleted, for which survivor) and the hand ledgers
+    (one entry per family, with the decision and its reason)."""
+    mapping, decisions = [], {}
+    for p in sorted((HERE / "ledger").glob("*.json")):
+        doc = json.loads(p.read_text())
+        for fam in doc.get("families", []) if isinstance(doc.get("families"), list) else []:
+            surv = fam.get("survivor") or {}
+            for d in fam.get("deleted", []):
+                mapping.append({"old": d.get("name"), "file": d.get("file"), "survivor": surv.get("name"),
+                                "survivor_file": surv.get("file"), "ledger": p.stem, "family": fam.get("digest")})
+        for e in doc.get("entries", []):
+            fams = e.get("family")
+            fams = fams if isinstance(fams, list) else [fams]
+            for f in fams:
+                if f:
+                    decisions[f] = {"decision": e.get("decision"), "why": e.get("why"), "ledger": p.stem,
+                                    "survivor": e.get("survivor")}
+            surv = e.get("survivor")
+            surv = surv.get("name") if isinstance(surv, dict) else surv
+            for d in (e.get("deleted") or []) + (e.get("bridges_deleted") or []):
+                name = d.get("name") if isinstance(d, dict) else d
+                mapping.append({"old": name, "file": d.get("file") if isinstance(d, dict) else None,
+                                "survivor": surv, "survivor_file": None, "ledger": p.stem,
+                                "family": fams[0] if fams else None,
+                                "bridge": d in (e.get("bridges_deleted") or [])})
+    return mapping, decisions
+
+
+PINNED = ("CascadeMemory/Inherited/", "CascadeMemory/bridges/")
+
+
+def residuals(families_path, judgment_path, out_dir):
+    """Every family the finder still reports, with where it stands: decided in a ledger (and why), left by the
+    engine (and why), a pinned historical copy, inside the foundation, or not examined."""
+    fams = json.loads(pathlib.Path(families_path).read_text())["families"]
+    mapping, decisions = load_ledgers()
+    judgment = collections.defaultdict(list)
+    if pathlib.Path(judgment_path).is_file():
+        for j in json.loads(pathlib.Path(judgment_path).read_text()):
+            judgment[j["digest"]].append(j["why"])
+    rows = []
+    for f in fams:
+        ms = f["members"]
+        live = [m for m in ms if not m["file"].startswith(PINNED)]
+        tiers = {m["tier"] for m in ms}
+        if f["id"] in decisions:
+            d = decisions[f["id"]]
+            status, why = d["decision"] or "decided", f"{d['why']} ({d['ledger']})"
+            if status == "merged":
+                status, why = "merged in part", "a ledger merged this family and the finder still reports members: " + why
+        elif len(live) < 2 and len(ms) >= 2:
+            status, why = "pinned history", "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+        elif tiers == {"foundation"}:
+            status, why = "foundation", "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+        elif f.get("digest") in judgment:
+            status, why = "left by the engine", "; ".join(sorted(set(judgment[f["digest"]])))
+        else:
+            status, why = "not examined", "no ledger names this family"
+        rows.append({"id": f["id"], "class": f["class"], "status": status, "why": why,
+                     "members": [{"name": m["name"], "file": m["file"]} for m in ms[:12]],
+                     "member_count": len(ms)})
+    (out_dir / "residuals.json").write_text(json.dumps(rows, indent=0, sort_keys=True, ensure_ascii=False) + "\n")
+    (out_dir / "mapping.json").write_text(json.dumps(mapping, indent=0, sort_keys=True, ensure_ascii=False) + "\n")
+    table = collections.Counter((r["class"], r["status"]) for r in rows)
+    statuses = sorted({s for _, s in table})
+    classes = sorted({c for c, _ in table})
+    md = ["# What the finder still reports (CE-36)", "",
+          "Every family in the finder's current output, by class and by where it stands. `residuals.json` lists each",
+          "one with its members and the reason; `mapping.json` lists every deleted declaration with the survivor its",
+          "callers now use. Regenerate with `finder.py dump && finder.py families && account.py residuals`.", "",
+          "| class | " + " | ".join(statuses) + " | all |", "|---|" + "---:|" * (len(statuses) + 1)]
+    for c in classes:
+        md.append(f"| {c} | " + " | ".join(str(table.get((c, s), 0)) for s in statuses) + f" | {sum(table.get((c, s), 0) for s in statuses)} |")
+    md.append("| **all** | " + " | ".join(str(sum(table.get((c, s), 0) for c in classes)) for s in statuses) + f" | {len(rows)} |")
+    md += ["", f"Deleted declarations with a named survivor: {len(mapping)}.", ""]
+    (out_dir / "RESIDUALS.md").write_text("\n".join(md) + "\n")
+    print("\n".join(md))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("snapshot"); sp.add_argument("--dump"); sp.add_argument("--out", required=True)
     rp = sub.add_parser("report"); rp.add_argument("--before", required=True); rp.add_argument("--base")
+    xp = sub.add_parser("residuals"); xp.add_argument("--families"); xp.add_argument("--judgment")
     a = ap.parse_args(argv)
+    if a.cmd == "residuals":
+        residuals(a.families or DATA / "families" / "families.json", a.judgment or DATA / "migrate" / "judgment.json", HERE)
+        return 0
     if a.cmd == "snapshot":
         doc = snapshot(pathlib.Path(a.dump) if a.dump else DATA / "dump")
         pathlib.Path(a.out).write_text(json.dumps(doc, separators=(",", ":"), sort_keys=True) + "\n")
