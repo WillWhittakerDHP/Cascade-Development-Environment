@@ -235,6 +235,7 @@ def digest(text):
 def build(root=ROOT, out=OUT, jobs=4, only=(), timeout=3600, quiet=False):
     g, external, _ = graph(root)
     env, paths, lean, project = lean_env()
+    out = pathlib.Path(out).resolve()      # Lean runs in the foundation project, so a relative path would land there
     out.mkdir(parents=True, exist_ok=True)
     env["LEAN_PATH"] = os.pathsep.join([str(out), *paths])
     want = set(g)
@@ -391,7 +392,7 @@ def main(argv=None):
     bp.add_argument("--timeout", type=int, default=3600)
     bp.add_argument("--quiet", action="store_true")
     bp.add_argument("--out", help="build directory (default $CASCADE_CONSOLIDATION_BUILD or ~/.cascade/consolidation/build)")
-    sp = sub.add_parser("status"); sp.add_argument("--json"); sp.add_argument("--out")
+    sp = sub.add_parser("status"); sp.add_argument("--json", help="also write the rows to this file"); sp.add_argument("--out")
     a = ap.parse_args(argv)
     if a.cmd == "normalize":
         normalize()
