@@ -32,12 +32,12 @@ theorem isBridge_iff_labelled {G : SimpleGraph V} {f : V → β} {u v : V}
     apply hb
     have hin : ∀ b p q, ReflTransGen (InBlock G.Adj f b) p q →
         ReflTransGen (G.deleteEdges {s(u, v)}).Adj p q := fun b p q h =>
-      rtg_mono (fun a c hac => SimpleGraph.deleteEdges_adj.2 ⟨hac.1, by
+      ReflTransGen.mono (fun a c hac => SimpleGraph.deleteEdges_adj.2 ⟨hac.1, by
         intro hm
         rw [Set.mem_singleton_iff, Sym2.eq_iff] at hm
         rcases hm with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
         · exact hne (hac.2.1.trans hac.2.2.symm)
-        · exact hne (hac.2.2.trans hac.2.1.symm)⟩) h
+        · exact hne (hac.2.2.trans hac.2.1.symm)⟩) _ _ h
     have key : ∀ b, ReflTransGen (LabStep G f s(u, v)) (f u) b →
         ∀ w, f w = b → ReflTransGen (G.deleteEdges {s(u, v)}).Adj u w := by
       intro b hb
@@ -53,9 +53,9 @@ theorem isBridge_iff_labelled {G : SimpleGraph V} {f : V → β} {u v : V}
   · -- labelled bridge ⇒ bridge
     intro hl hr
     apply hl
-    exact rtg_lift (p := LabStep G f s(u, v)) f (fun a c h =>
+    exact ReflTransGen.lift (p := LabStep G f s(u, v)) f (fun a c h =>
       ⟨a, c, rfl, rfl, (SimpleGraph.deleteEdges_adj.1 h).1, by
-        simpa using (SimpleGraph.deleteEdges_adj.1 h).2⟩) hr
+        simpa using (SimpleGraph.deleteEdges_adj.1 h).2⟩) _ _ hr
 
 /-- C1 again (triangle, blocks {0},{1,2}): the simple quotient's edge is a bridge, but the
 labelled quotient sees the second crossing `0 — 2`, so the fine edge is not a labelled bridge. -/

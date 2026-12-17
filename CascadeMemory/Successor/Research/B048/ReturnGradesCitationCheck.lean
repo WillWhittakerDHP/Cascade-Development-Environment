@@ -23,7 +23,7 @@ example : CertainState A B u2 v2 sA2 sB2 ∧ ¬ IdentifiedReturn A B u2 v2 sA2 s
   ⟨ex2_certainState, ex2_not_identified⟩
 
 /-- (i) but not (ii). -/
-example : PossibleReturn A B u3 v3 sA3 sB3 ∧ ¬ CertainReturn A B u3 v3 sA3 sB3 :=
+example : PossibleReturn A B u3 v1 sA3 sB1 ∧ ¬ CertainReturn A B u3 v1 sA3 sB1 :=
   ⟨ex3_possibleReturn, ex3_not_certainReturn⟩
 
 /-- In example 2 both components stutter: `B`'s first letter `b` also leaves its state at 0. -/

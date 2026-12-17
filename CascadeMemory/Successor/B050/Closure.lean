@@ -12,8 +12,9 @@ the policy has not answered at `h k`, and the finite stretch `h 0, …, h k` is 
 of `Γ` (`IsBranch`). *Closed.* `p` is closed on `Γ` when every branch is the whole run of a single
 case of `Γ` (`ClosedOn`).
 
-* `exists_uniform_bound`: if every case of `Γ` eventually stops and `p` is closed on `Γ`, there is
-  a uniform stage `K` by which every case has stopped (König for binary branching, proved directly).
+* `closedOn_iff_uniform_bound`: if every case of `Γ` eventually stops, `p` is closed on `Γ` iff
+  there is a uniform stage `K` by which every case has stopped (forward: König for binary
+  branching, proved directly; converse: `closedOn_of_uniform_bound`).
 * `settleable_of_uniform_bound`: a uniform bound turns `p` into a well-founded `Strat` with at most
   `K` readings that settles `Γ`.
 * `settleable_of_closed`: hence an eventually-settling closed policy yields `Settleable … K Γ`.
@@ -207,11 +208,22 @@ theorem branch_prefix {j : ℕ} : ∀ k, j ≤ k → branch t p Γ j <+: branch 
 
 end Branch
 
-/-- **König bridge (uniform bound).** If every case of `Γ` eventually stops and `p` is closed on
-`Γ`, then some stage `K` bounds every case's stopping time. -/
-theorem exists_uniform_bound {t : ι → X → Bool} {p : Policy ι Y} {Γ : Set X}
-    (hstop : ∀ c ∈ Γ, ∃ k, Stopped t p c k) (hcl : ClosedOn t p Γ) :
-    ∃ K, ∀ c ∈ Γ, Stopped t p c K := by
+/-- A uniform stopping bound closes the policy (no stopping hypothesis is needed for this
+direction). -/
+theorem closedOn_of_uniform_bound {t : ι → X → Bool} {p : Policy ι Y} {Γ : Set X}
+    {K : ℕ} (hK : ∀ c ∈ Γ, Stopped t p c K) : ClosedOn t p Γ := by
+  intro h hb
+  obtain ⟨hns, c, hc, hj⟩ := hb K
+  obtain ⟨y, hy⟩ := hK c hc
+  exact (hns y (by rw [← hj K le_rfl]; exact hy)).elim
+
+/-- **König bridge (uniform bound).** If every case of `Γ` eventually stops, then `p` is closed on
+`Γ` exactly when some stage `K` bounds every case's stopping time.  The forward direction is König
+for binary branching, proved directly; the converse is `closedOn_of_uniform_bound` (critic-2). -/
+theorem closedOn_iff_uniform_bound {t : ι → X → Bool} {p : Policy ι Y} {Γ : Set X}
+    (hstop : ∀ c ∈ Γ, ∃ k, Stopped t p c k) :
+    ClosedOn t p Γ ↔ ∃ K, ∀ c ∈ Γ, Stopped t p c K := by
+  refine ⟨fun hcl => ?_, fun ⟨_, hK⟩ => closedOn_of_uniform_bound hK⟩
   by_contra hno
   push Not at hno
   have h0 : Extendable t p Γ [] := fun K => by
@@ -314,8 +326,8 @@ theorem settleable_of_closed [Inhabited Y] {R : X → Y → Prop} {t : ι → X 
     {p : Policy ι Y} {Γ : Set X} {A : Set ι} (hA : ∀ r i, p r = .inl i → i ∈ A)
     (hset : SettlesEventually R t p Γ) (hcl : ClosedOn t p Γ) :
     ∃ K, (∀ c ∈ Γ, Stopped t p c K) ∧ Settleable R t A K Γ := by
-  obtain ⟨K, hK⟩ := exists_uniform_bound
-    (fun c hc => let ⟨k, y, hk, _⟩ := hset c hc; ⟨k, y, hk⟩) hcl
+  obtain ⟨K, hK⟩ := (closedOn_iff_uniform_bound
+    (fun c hc => let ⟨k, y, hk, _⟩ := hset c hc; ⟨k, y, hk⟩)).1 hcl
   exact ⟨K, hK, settleable_of_uniform_bound hA hset hK⟩
 
 /-! ## The drawers -/
@@ -364,8 +376,9 @@ theorem search_not_closed_W : ¬ ClosedOn Drawer.t search W := fun hcl =>
   allMiss_not_realized_W (hcl _ isBranch_allMiss_W)
 
 /-- The same conclusion through the bridge: `search` settles `W` eventually, but no well-founded
-strategy settles `W`, so `search` cannot be closed on `W`. -/
-theorem search_not_closed_W_via_bridge : ¬ ClosedOn Drawer.t search W := fun hcl => by
+strategy settles `W`, so `search` cannot be closed on `W`.  (A second proof of
+`search_not_closed_W`.) -/
+example : ¬ ClosedOn Drawer.t search W := fun hcl => by
   obtain ⟨K, -, hK⟩ := settleable_of_closed (A := Set.univ) (fun _ _ _ => trivial)
     ((settlesEventually_iff search W).mpr Drawer.search_settles_eventually) hcl
   exact Drawer.not_settleable_warranted Set.univ K hK

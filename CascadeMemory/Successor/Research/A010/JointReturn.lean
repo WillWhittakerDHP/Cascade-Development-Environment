@@ -1,8 +1,10 @@
 import Mathlib.Tactic
 import COMMISSIONS.«B3-A10».histories.Runs
+import COMMISSIONS.«B3-A10».histories.Joint
 import Research.B048.OrderedCuts
 
-open CascadeResearch.Histories (LTS)
+open CascadeResearch.Histories (LTS Run Run.nil Run.cons Run.nil_iff Run.cons_iff Run.single Run.append
+  run_append_iff sync run_sync_iff joinable_iff)
 open Research.B048.OrderedCuts (exists_merge_iff proj proj_append proj_cons_neg proj_cons_pos proj_nil proj_of_all proj_proj)
 
 
@@ -12,14 +14,13 @@ open Research.B048.OrderedCuts (exists_merge_iff proj proj_append proj_cons_neg 
 Nothing here is adopted.  Untimed synchronous composition (Hoare CSP) of two labelled transition
 systems `S` (alphabet `A`) and `T` (alphabet `B`); shared labels are those in both alphabets.
 
-**Provenance.**  The first section (`LTS`, `Run`, `Run.nil_iff`, `Run.cons_iff`, `Run.single`,
-`Run.append`, `run_append_iff`, `sync`, `proj`, `proj_nil`, `proj_cons_pos`, `proj_cons_neg`,
-`run_sync_iff`, `proj_proj`, `proj_of_all`, `exists_merge_iff`, `joinable_iff`) is copied with
-statements and proofs unchanged from Cascade-Development-Environment commit
-`166b6d6fe010d55a2608a99d45c5cd3b2bdd877b`, files `COMMISSIONS/B3-A10/histories/Runs.lean` and
-`COMMISSIONS/B3-A10/histories/Joint.lean` (built there on 1.0.0).  Only the namespace changed
-(`CascadeResearch.Histories` → `Research.A010.Joint`); the `Cascade.*` imports and the `Field`
-corollaries were dropped.  `joinable_iff` was copied too because the loop results use it.
+**Provenance.**  The base (`LTS`, `Run`, `Run.nil_iff`, `Run.cons_iff`, `Run.single`,
+`Run.append`, `run_append_iff`, `sync`, `run_sync_iff`, `joinable_iff`) is that of
+`COMMISSIONS/B3-A10/histories/Runs.lean` and `COMMISSIONS/B3-A10/histories/Joint.lean`, imported
+here; `proj`, `proj_nil`, `proj_cons_pos`, `proj_cons_neg`, `proj_proj`, `proj_of_all` and
+`exists_merge_iff` are those of `Research/B048/OrderedCuts.lean`.  (This file first carried a copy
+of them, taken with statements and proofs unchanged from Cascade-Development-Environment commit
+`166b6d6fe010d55a2608a99d45c5cd3b2bdd877b` under the namespace `Research.A010.Joint`.)
 
 **New results.**
 1. `consistent_cut_iff`, `joint_occasion_iff`: a pair of local occasions (cut `a` of `u`, cut `b`
@@ -38,123 +39,7 @@ set_option autoImplicit false
 
 namespace Research.A010.Joint
 
-/-! ## Copied unchanged from commit 166b6d6f (Runs.lean, Joint.lean) -/
-
-
 variable {X Y L : Type}
-
-/-- A run from `x` along the word `w` ending at `z`. -/
-inductive Run (S : LTS X L) : X → List L → X → Prop
-  | nil (x : X) : Run S x [] x
-  | cons {x y z : X} {a : L} {w : List L} : S.step x a y → Run S y w z → Run S x (a :: w) z
-
-namespace Run
-variable {S : LTS X L}
-
-theorem nil_iff {x z : X} : Run S x [] z ↔ x = z := by
-  constructor
-  · intro h; cases h; rfl
-  · rintro rfl; exact Run.nil x
-
-theorem cons_iff {x z : X} {a : L} {w : List L} :
-    Run S x (a :: w) z ↔ ∃ y, S.step x a y ∧ Run S y w z := by
-  constructor
-  · intro h; cases h with
-    | cons hs hr => exact ⟨_, hs, hr⟩
-  · rintro ⟨y, hs, hr⟩; exact Run.cons hs hr
-
-theorem single {x y : X} {a : L} (h : S.step x a y) : Run S x [a] y := Run.cons h (Run.nil y)
-
-/-- Runs glue. -/
-theorem append {x y z : X} {u v : List L} (h₁ : Run S x u y) (h₂ : Run S y v z) :
-    Run S x (u ++ v) z := by
-  induction h₁ with
-  | nil => simpa using h₂
-  | cons hs _ ih => exact Run.cons hs (ih h₂)
-
-end Run
-
-/-- **Cut and glue at any position of the word.**  A run along `u ++ v` is exactly two runs meeting at
-one present.  No premise is needed: an untimed word has no segment interior in which a cut could fall. -/
-theorem run_append_iff {S : LTS X L} {x z : X} {u v : List L} :
-    Run S x (u ++ v) z ↔ ∃ y, Run S x u y ∧ Run S y v z := by
-  constructor
-  · intro h
-    induction u generalizing x with
-    | nil => exact ⟨x, Run.nil x, by simpa using h⟩
-    | cons a u ih =>
-      obtain ⟨y, hs, hr⟩ := Run.cons_iff.1 h
-      obtain ⟨m, h₁, h₂⟩ := ih hr
-      exact ⟨m, Run.cons hs h₁, h₂⟩
-  · rintro ⟨y, h₁, h₂⟩; exact h₁.append h₂
-
-/-- Synchronous composition over the alphabets `A` and `B`. -/
-def sync (S : LTS X L) (T : LTS Y L) (A B : L → Prop) : LTS (X × Y) L where
-  step p a q := (A a → S.step p.1 a q.1) ∧ (¬ A a → q.1 = p.1) ∧
-    (B a → T.step p.2 a q.2) ∧ (¬ B a → q.2 = p.2)
-
-
-/-- **The trace theorem of synchronous composition.** -/
-theorem run_sync_iff (S : LTS X L) (T : LTS Y L) (A B : L → Prop) [DecidablePred A]
-    [DecidablePred B] {x x' : X} {y y' : Y} {w : List L} :
-    Run (sync S T A B) (x, y) w (x', y') ↔ Run S x (proj A w) x' ∧ Run T y (proj B w) y' := by
-  induction w generalizing x y with
-  | nil => simp [Run.nil_iff, Prod.ext_iff]
-  | cons a w ih =>
-    rw [Run.cons_iff]
-    by_cases hA : A a <;> by_cases hB : B a
-    · rw [proj_cons_pos A hA, proj_cons_pos B hB, Run.cons_iff, Run.cons_iff]
-      constructor
-      · rintro ⟨⟨x₁, y₁⟩, ⟨h1, -, h3, -⟩, hr⟩
-        obtain ⟨r1, r2⟩ := ih.1 hr
-        exact ⟨⟨x₁, h1 hA, r1⟩, ⟨y₁, h3 hB, r2⟩⟩
-      · rintro ⟨⟨x₁, s1, r1⟩, ⟨y₁, s2, r2⟩⟩
-        exact ⟨(x₁, y₁), ⟨fun _ => s1, fun h => absurd hA h, fun _ => s2, fun h => absurd hB h⟩,
-          ih.2 ⟨r1, r2⟩⟩
-    · rw [proj_cons_pos A hA, proj_cons_neg B hB, Run.cons_iff]
-      constructor
-      · rintro ⟨⟨x₁, y₁⟩, ⟨h1, -, -, h4⟩, hr⟩
-        have : y₁ = y := h4 hB
-        subst this
-        obtain ⟨r1, r2⟩ := ih.1 hr
-        exact ⟨⟨x₁, h1 hA, r1⟩, r2⟩
-      · rintro ⟨⟨x₁, s1, r1⟩, r2⟩
-        exact ⟨(x₁, y), ⟨fun _ => s1, fun h => absurd hA h, fun h => absurd h hB, fun _ => rfl⟩,
-          ih.2 ⟨r1, r2⟩⟩
-    · rw [proj_cons_neg A hA, proj_cons_pos B hB, Run.cons_iff]
-      constructor
-      · rintro ⟨⟨x₁, y₁⟩, ⟨-, h2, h3, -⟩, hr⟩
-        have : x₁ = x := h2 hA
-        subst this
-        obtain ⟨r1, r2⟩ := ih.1 hr
-        exact ⟨r1, ⟨y₁, h3 hB, r2⟩⟩
-      · rintro ⟨r1, ⟨y₁, s2, r2⟩⟩
-        exact ⟨(x, y₁), ⟨fun h => absurd h hA, fun _ => rfl, fun _ => s2, fun h => absurd hB h⟩,
-          ih.2 ⟨r1, r2⟩⟩
-    · rw [proj_cons_neg A hA, proj_cons_neg B hB]
-      constructor
-      · rintro ⟨⟨x₁, y₁⟩, ⟨-, h2, -, h4⟩, hr⟩
-        have e1 : x₁ = x := h2 hA
-        have e2 : y₁ = y := h4 hB
-        subst e1; subst e2
-        exact ih.1 hr
-      · intro h
-        exact ⟨(x, y), ⟨fun h' => absurd h' hA, fun _ => rfl, fun h' => absurd h' hB, fun _ => rfl⟩,
-          ih.2 h⟩
-
-
-/-- **Joinability of separately realized histories.**  Component runs along `u` and `v` are the two
-projections of one joint run exactly when the shared occurrences agree in order. -/
-theorem joinable_iff (S : LTS X L) (T : LTS Y L) (A B : L → Prop) [DecidablePred A]
-    [DecidablePred B] {x x' : X} {y y' : Y} {u v : List L} (hu : ∀ a ∈ u, A a) (hv : ∀ b ∈ v, B b)
-    (r₁ : Run S x u x') (r₂ : Run T y v y') :
-    (∃ w, Run (sync S T A B) (x, y) w (x', y') ∧ proj A w = u ∧ proj B w = v) ↔
-      proj B u = proj A v := by
-  rw [← exists_merge_iff A B u v hu hv]
-  constructor
-  · rintro ⟨w, -, h1, h2⟩; exact ⟨w, h1, h2⟩
-  · rintro ⟨w, h1, h2⟩
-    exact ⟨w, (run_sync_iff S T A B).2 ⟨h1 ▸ r₁, h2 ▸ r₂⟩, h1, h2⟩
 
 /-! ## New in A010 -/
 
@@ -354,7 +239,7 @@ theorem proj_lpow (A : L → Prop) [DecidablePred A] (p : List L) (m : ℕ) :
   | zero => rfl
   | succ m ih => rw [lpow_succ, lpow_succ, proj_append, ih]
 
-theorem Run.lpow {S : LTS X L} {x : X} {p : List L} (h : Run S x p x) (m : ℕ) :
+theorem _root_.CascadeResearch.Histories.Run.lpow {S : LTS X L} {x : X} {p : List L} (h : Run S x p x) (m : ℕ) :
     Run S x (lpow p m) x := by
   induction m with
   | zero => exact Run.nil x

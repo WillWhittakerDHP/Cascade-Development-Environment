@@ -18,8 +18,8 @@ open ClearingRead.GroundStep (step)
 
 namespace DestructiveTestSettling
 
-#print axioms adSettle_iff_charAd
-#print axioms fixSettle_iff_charFix
+#print axioms adSettle_iff_slices
+#print axioms fixSettle_iff_slices
 #print axioms card_adSettle
 #print axioms card_fixSettle
 #print axioms lateSettle_iff_fixSettle

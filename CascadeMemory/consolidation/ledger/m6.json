@@ -1,0 +1,2553 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-10",
+ "entries": [
+  {
+   "family": "A-414d63e1ea2a02f2",
+   "decision": "merged",
+   "survivor": {
+    "name": "B007.EditTargets.Setup.Dep",
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean"
+   },
+   "deleted": [
+    {
+     "name": "B007.CorrectionReach.Ante",
+     "file": "CascadeMemory/Successor/Research/B007/CorrectionReach.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B007/CorrectionReach.lean": 12,
+    "CascadeMemory/Successor/Research/B007/Critic5.lean": 2
+   },
+   "why": "Ante S y x was S.Dep x y by definition (argument swap); uses now say `flip S.Dep` (the well-founded relation) or `S.Dep d u` directly; the sentence naming antecedents is kept as prose.",
+   "class": "alias_definition",
+   "scope": "unconditional",
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
+  },
+  {
+   "family": "A-46d231473305d9dc",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B060.Sharp.va",
+    "file": "CascadeMemory/Successor/Research/B060/Sharp.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B060.Sharp.Pa",
+     "file": "CascadeMemory/Successor/Research/B060/Sharp.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B060.Sharp.avl_va",
+     "why": "was avl_Pa; renamed with its subject"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B060/Sharp.lean": 13
+   },
+   "why": "Pa was `fun l => va l` typed as a Path; a Path is the dependent function type, so va is the path.",
+   "class": "alias_definition",
+   "scope": "unconditional",
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
+  },
+  {
+   "family": "A-740a01bf4ffa253c",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B060.Sharp.vb",
+    "file": "CascadeMemory/Successor/Research/B060/Sharp.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B060.Sharp.Pb",
+     "file": "CascadeMemory/Successor/Research/B060/Sharp.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B060.Sharp.avl_vb",
+     "why": "was avl_Pb; renamed with its subject"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B060/Sharp.lean": 13
+   },
+   "why": "Pb was `fun l => vb l` typed as a Path; vb is the path.",
+   "class": "alias_definition",
+   "scope": "unconditional",
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
+  },
+  {
+   "family": "E-0f239973f5705549",
+   "decision": "merged",
+   "survivor": {
+    "name": "B048.TwoPart.admittedWords",
+    "file": "CascadeMemory/Successor/Research/B048/TwoPartReturn.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B048.UnavoidableCuts.Examples.W1",
+     "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.B048.UnavoidableCuts.Examples.Ltr",
+     "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B048.TwoPart.admittedWords_eq",
+     "why": "the literal list, as a theorem about the survivor; ex1_certainReturn rewrites with it"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean": 30
+   },
+   "why": "The lead example of ReturnGradesExamples is the two-part example of TwoPartReturn: same five letters, same alphabets, same words. The examples file now imports TwoPartReturn, uses its Ev (was the copy Ltr), inA, inB, and admittedWords (was the literal W1).",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
+  },
+  {
+   "family": "D-653ca3298b6329e8",
+   "decision": "merged",
+   "survivor": {
+    "name": "B048.TwoPart.inB",
+    "file": "CascadeMemory/Successor/Research/B048/TwoPartReturn.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B048.UnavoidableCuts.Examples.inB",
+     "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean": 2
+   },
+   "why": "same alphabet predicate over the same letters once Ltr is Ev",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
+  },
+  {
+   "family": "D-b079dc3e7de0e8ce",
+   "decision": "merged",
+   "survivor": {
+    "name": "B048.TwoPart.inA",
+    "file": "CascadeMemory/Successor/Research/B048/TwoPartReturn.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B048.UnavoidableCuts.Examples.inA",
+     "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean": 2
+   },
+   "why": "same alphabet predicate over the same letters once Ltr is Ev",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
+  },
+  {
+   "family": "D-1499e4fbbbf11e54",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B048.UnavoidableCuts.Examples.sB1",
+    "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B048.UnavoidableCuts.Examples.sB3",
+     "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.B048.UnavoidableCuts.Examples.v3",
+     "file": "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B048/ReturnGradesExamples.lean": 12,
+    "CascadeMemory/Successor/Research/B048/ReturnGradesCitationCheck.lean": 2
+   },
+   "why": "Example 3 is stated in the file as the lead example truncated; its B part (v3, sB3) was the lead's (v1, sB1) verbatim, and now is it by name.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
+  },
+  {
+   "family": "E-142d241e75de77e5",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B023.ContactSymmetry.AdjInvariant",
+    "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B023.ContactSymmetry.ContactInvariant",
+     "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "Research.B023.ContactSymmetry.adjInvariant_of_contactInvariant",
+    "Research.B023.ContactSymmetry.contactInvariant_of_adjInvariant",
+    "Research.B023.ContactSymmetry.contactInvariant_iff"
+   ],
+   "retained": [
+    {
+     "name": "Research.B023.ContactSymmetry.adjInvariant_iff_contact",
+     "why": "the deleted definition's body as a characterization of the survivor (invariance of the generated contact relation); carries both former proofs"
+    },
+    {
+     "name": "Research.B023.ContactSymmetry.eq_adjInvariant",
+     "why": "was eq_contactInvariant, restated on the survivor"
+    },
+    {
+     "name": "Research.B023.ContactSymmetry.top_adjInvariant",
+     "why": "was top_contactInvariant, restated on the survivor"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean": 6
+   },
+   "why": "Invariance of the contact relation and invariance of the adjacency were proved equivalent with no hypothesis; the adjacency form is the primitive one every proof used, so it is the definition and the contact form is its theorem.",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
+  },
+  {
+   "family": "H-34f30475d15b1335",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B023.ContactSymmetry.adjInvariant_iff_contact",
+    "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B023.ContactSymmetry.adjInvariant_of_contactInvariant",
+     "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "Research.B023.ContactSymmetry.contactInvariant_iff",
+     "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean": 1
+   },
+   "why": "half of the iff; one iff remains (see E-142d241e75de77e5)",
+   "class": "half_of_iff",
+   "scope": "n/a",
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
+  },
+  {
+   "family": "H-596c1fcc04559fcb",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B023.ContactSymmetry.adjInvariant_iff_contact",
+    "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B023.ContactSymmetry.contactInvariant_of_adjInvariant",
+     "file": "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B023/ContactSymmetry.lean": 2
+   },
+   "why": "half of the iff; one iff remains (see E-142d241e75de77e5)",
+   "class": "half_of_iff",
+   "scope": "n/a",
+   "commit": "c6a7c3f2c01c1605835ce655574f53162a04a4e5"
+  },
+  {
+   "family": "E-221e85c86c3df083",
+   "decision": "merged",
+   "survivor": {
+    "name": "B007.EditTargets.Correct.stale",
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean"
+   },
+   "deleted": [
+    {
+     "name": "B007.EditTargets.Correct.snapshot",
+     "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "B007.EditTargets.Correct.stale_eq_snapshot"
+   ],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B007/EditTargets.lean": 3
+   },
+   "why": "stale and snapshot were the same policy term, proved equal by rfl; one definition now carries both descriptions in its docstring and Target 4 says so; correction_needs_policy loses the conjunct that repeated the stale one.",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
+  },
+  {
+   "family": "S-a74583121eace37e",
+   "decision": "merged",
+   "survivor": {
+    "name": "B007.EditTargets.Correct.fam_h_stale",
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean"
+   },
+   "deleted": [
+    {
+     "name": "B007.EditTargets.Correct.fam_h_snapshot",
+     "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B007/EditTargets.lean": 1
+   },
+   "why": "the same statement once snapshot is stale",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
+  },
+  {
+   "family": "S-3dade55fa82ce2d0",
+   "decision": "merged",
+   "survivor": {
+    "name": "B007.EditTargets.Valves.fam_hL",
+    "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean"
+   },
+   "deleted": [
+    {
+     "name": "B007.EditTargets.Valves.fam_hN",
+     "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B007.EditTargets.Valves.hN",
+     "file": "CascadeMemory/Successor/Research/B007/EditTargets.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B007/EditTargets.lean": 9
+   },
+   "why": "hN (Target 3) was Target 2's history hL, declared again in the same namespace with the same family theorem; Target 3 now uses hL.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
+  },
+  {
+   "family": "E-30b34d0240d30389",
+   "decision": "merged",
+   "survivor": {
+    "name": "DestructiveTestSettling.AdSettle",
+    "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean"
+   },
+   "deleted": [
+    {
+     "name": "DestructiveTestSettling.CharAd",
+     "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "DestructiveTestSettling.charFix_imp_charAd",
+     "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "DestructiveTestSettling.card_charAd",
+     "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "DestructiveTestSettling.charAd_of_adSettle",
+     "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "DestructiveTestSettling.adSettle_iff_charAd"
+   ],
+   "retained": [
+    {
+     "name": "DestructiveTestSettling.adSettle_iff_slices",
+     "why": "the characterization, stated on the survivor with the slice condition written out (was the bridge)"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/DestructiveTestSettling.lean": 10,
+    "CascadeMemory/Successor/Research/DestructiveSettlingCritique.lean": 1
+   },
+   "why": "CharAd was the slice condition given a name and then proved equivalent to adaptive settling; the operational notion is the definition and the slice condition is its theorem. The finder proposed CharAd as survivor (more users); the settling notion is the one the file is about and the one other notions (InW, LateSettle) are built from. charFix_imp_charAd became adSettle_of_fixSettle restated and went; card_charAd is the proof of card_adSettle.",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
+  },
+  {
+   "family": "E-856fe553b4714595",
+   "decision": "merged",
+   "survivor": {
+    "name": "DestructiveTestSettling.FixSettle",
+    "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean"
+   },
+   "deleted": [
+    {
+     "name": "DestructiveTestSettling.CharFix",
+     "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "DestructiveTestSettling.card_charFix",
+     "file": "CascadeMemory/Successor/Research/DestructiveTestSettling.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [
+    "DestructiveTestSettling.fixSettle_iff_charFix"
+   ],
+   "retained": [
+    {
+     "name": "DestructiveTestSettling.fixSettle_iff_slices",
+     "why": "the characterization on the survivor (was the bridge)"
+    },
+    {
+     "name": "DestructiveTestSettling.slices_of_fixSettle",
+     "why": "was charFix_of_fixSettle; the long direction of the characterization"
+    },
+    {
+     "name": "DestructiveTestSettling.slices_of_lateSettle",
+     "why": "was charFix_of_lateSettle"
+    },
+    {
+     "name": "DestructiveTestSettling.lateSettle_of_slices",
+     "why": "was lateSettle_of_charFix"
+    },
+    {
+     "name": "DestructiveTestSettling.card_fixSettle_parts",
+     "why": "was card_charFix_parts"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/DestructiveTestSettling.lean": 14,
+    "CascadeMemory/Successor/Research/DestructiveSettlingCritique.lean": 1
+   },
+   "why": "CharFix was the uniform slice condition given a name and proved equivalent to settling by a fixed plan; one definition (FixSettle), the condition as its theorem.",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
+  },
+  {
+   "family": "E-b1d332ed23b527f1",
+   "decision": "justified-difference",
+   "scope": "conditional: 1 ≤ k",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "DestructiveTestSettling.lateSettle_iff_fixSettle",
+     "why": "the finding: any delay k ≥ 1 collapses late disclosure to fixed plans"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "LateSettle k is a family indexed by the delay; it equals FixSettle only for k ≥ 1. At k = 0 (`LateStrat.disclose`: the first coordinate is disclosed before any test) it is adaptive settling after disclosure, which the witness `w` (witness_adSettle, witness_not_fixSettle; settleable_before_B) separates from FixSettle. Different notions off the condition, and the collapse for k ≥ 1 is the theorem.",
+   "class": "equivalence_proof",
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
+  },
+  {
+   "family": "E-50315952e709f86e",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.B015.GapCode.PreservesBivalent",
+    "file": "CascadeMemory/Successor/Research/GapCodes/PairCode.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.B015.GapCode.PreservesConvention",
+     "file": "CascadeMemory/Successor/Research/GapCodes/PairCode.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CascadeResearch.B015.GapCode.edit_preserves_convention_iff",
+     "why": "the bridge, restated with the convention written out: the characterization of the survivor that the file's header cites"
+    },
+    {
+     "name": "CascadeResearch.B015.GapCode.withdrawR_not_preservesConvention",
+     "why": "the finding that withdrawal breaks the convention, stated with the convention written out"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/GapCodes/PairCode.lean": 2
+   },
+   "why": "Preserving the convention on bivalent inputs was proved equivalent, with no hypothesis, to preserving bivalence; bivalence preservation is the primitive, used notion and stays the definition.",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
+  },
+  {
+   "family": "E-862e68c9bc377ba6",
+   "decision": "merged",
+   "survivor": {
+    "name": "Duty.TwoRoutes.G",
+    "file": "CascadeMemory/Successor/Research/DutyAssignment/TwoRoutes.lean"
+   },
+   "deleted": [
+    {
+     "name": "Duty.TwoRoutes.condA",
+     "file": "CascadeMemory/Successor/Research/DutyAssignment/TwoRoutes.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Duty.TwoRoutes.G_eq_condA",
+     "why": "finding (3d): the conditional duty, written out, is the service"
+    },
+    {
+     "name": "Duty.TwoRoutes.condA_not_fst_rule",
+     "why": "its consequence, stated on the written-out set"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/DutyAssignment/TwoRoutes.lean": 3
+   },
+   "why": "condA was proved equal to G outright; G is the definition and the conditional-duty description is a theorem about it.",
+   "class": "equivalence_proof",
+   "scope": "unconditional",
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
+  },
+  {
+   "family": "C-3a575d6c8dba00a6",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.proj_eq_nil_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "CascadeResearch.Histories.proj_eq_nil",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CascadeResearch.Histories.all_of_proj_eq_nil",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "two converse implications with no callers, stated once as the iff",
+   "class": "converse_implications",
+   "scope": "unconditional",
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
+  },
+  {
+   "family": "E-d91ccc446daf3806",
+   "decision": "justified-difference",
+   "scope": "conditional: no letter of the word is in A",
+   "survivor": {
+    "name": "Research.B048.OrderedCuts.proj",
+    "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Not two definitions: the lead is the lemma that a projection is empty when no letter is in the alphabet (now one side of proj_eq_nil_iff). A value of proj on a class of words, nothing to unify.",
+   "class": "equivalence_proof",
+   "commit": "bf88b4891c7b9807460bf8076f1eae1dd7eacd17"
+  },
+  {
+   "family": "D-10e60976753d4f1f",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.rowAnd",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.rowAnd",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-13254e654ffc4217",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.readAt",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.readAt",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-1704f798abc2704c",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.s",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.s",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-47e97b7e698bbcd7",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.f₁",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.f₁",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-7572252a790574e5",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Diagonal",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Diagonal",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-757523e9ec3ebebb",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.Row",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.Row",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-7d77ffdcd0deca81",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.g₂",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.g₂",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-88f7315acc1353f8",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.Verdict",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.Verdict",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-8c3d1f0afbdd9907",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.r",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.r",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-96e1193463a318d4",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.second",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.second",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-a17b8b5acd30d8ac",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Triple",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Triple",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-ae2108e643ab15e3",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.f₂",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.f₂",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-b3cbdcc26fb263c4",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.Fits",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.Fits",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-c089699fe567dad5",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.f₃",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.f₃",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-c28379ee95fbf95c",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.colOr",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.colOr",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-c5955019eb2be4e3",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.v",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.v",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-dbc9513ee4a5b81b",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.g₁",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.g₁",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-df7e9cc31c8ce210",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.g₃",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.g₃",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-e90a2d4366928e29",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.agree",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.agree",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-ea0ddf8fccc7eb66",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.Test",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.Test",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-f53e2b3cae6366ee",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.u",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.u",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "S-032b69686b2c33e2",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.row_second",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.row_second",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "S-24a07c0a4ded66b4",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.common",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.common",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "S-2550723bc5dd56dc",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.two_insufficient",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.two_insufficient",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "S-342372421a3d2d8c",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.col_second",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.col_second",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "S-35cee02feccd3fb6",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.and_rule",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.and_rule",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "S-54dee6b4b15cef65",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.adaptive_two",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.adaptive_two",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "S-75da02bac9148678",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.Sharp.decisive",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.decisive",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "S-779a1781cebc2432",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.or_rule",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.or_rule",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "S-a7be1cc06d317d1d",
+   "decision": "merged",
+   "survivor": {
+    "name": "_private.Research.CrossedCuts.0.CrossedCuts.Sharp.cover",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "_private.Research.CrossedCutsCopy.0.CrossedCuts.Sharp.cover",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "S-ff1375f566a8365b",
+   "decision": "merged",
+   "survivor": {
+    "name": "CrossedCuts.three_cases",
+    "file": "CascadeMemory/Successor/Research/CrossedCuts.lean"
+   },
+   "deleted": [
+    {
+     "name": "CrossedCuts.three_cases",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CrossedCutsCopy.lean": 1
+   },
+   "why": "CrossedCutsCopy.lean was a verbatim copy of CrossedCuts.lean plus one critic theorem; it now imports CrossedCuts.lean and holds only three_cases_anti and the axiom audit.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "ce91c5121036f7bc9cf10a77990bb4037a8e9e91"
+  },
+  {
+   "family": "D-97c03a03193850f7",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.sync",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.sync",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 11
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "D-99721ebae64821f0",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.Run",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.Run",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 24
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "S-0326b81f24a29f2a",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.joinable_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.joinable_iff",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 1
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "S-13f7561321fde168",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.run_append_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.run_append_iff",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 0
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "S-469662061af3be7c",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.run_sync_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.run_sync_iff",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 3
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "S-6c85cbe40dd2bde5",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.Run.nil_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.Run.nil_iff",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 7
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "S-863d108532810372",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.Run.single",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.Run.single",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 1
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "S-df1dd6ef9b22e6ff",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.Run.append",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.Run.append",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 2
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "S-f0315bed877cd348",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.Histories.Run.cons_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Runs.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.A010.Joint.Run.cons_iff",
+     "file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A010/JointReturn.lean": 6
+   },
+   "why": "JointReturn.lean carried a declared verbatim copy of the base of B3-A10's Runs.lean and Joint.lean under its own namespace; it now imports both and opens the names. Its own Run.lpow is declared on the surviving Run.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "D-ee3de82a51b3c2fd",
+   "decision": "justified-difference",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Closed example values that coincide: `fun a : Fin 3 => a ≠ 2` is the alphabet of system S in JointReturn's Witness2 (labels 0 shared, 1 private to S, 2 private to T) and the alphabet A3 = {0,1} of OrderedCuts' hand-built cut example. Two unrelated witnesses; the engine's mechanical merge was not taken.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "D-fe157af2a64f6bd7",
+   "decision": "justified-difference",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Closed example values that coincide: `fun x : Fin 3 => x ≠ 1` is the class of closed states of the seizing valve in Courses.Wear and the alphabet of system T in JointReturn's Witness2. One is a set of states, the other a set of labels.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "D-526a5996e123e4a6",
+   "decision": "justified-difference",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The decidability instances of the two coinciding example predicates of D-ee3de82a51b3c2fd; they stay with their predicates.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "D-1b151b61306143e5",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A06.Nonlinear.h",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/Nonlinear.lean"
+   },
+   "deleted": [
+    {
+     "name": "B038.ReadingVerdicts.h",
+     "file": "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean": 3
+   },
+   "why": "ReadingVerdicts restated B3A06's reading in order to re-prove its theorem; it now imports the original. The engine proposed the opposite direction (delete the original); the original is the survivor.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "S-a97bffb61e3d9b12",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A06.Nonlinear.tolerance_resolved",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/Nonlinear.lean"
+   },
+   "deleted": [
+    {
+     "name": "B038.ReadingVerdicts.tolerance_resolved",
+     "file": "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "(example in Research/B038/ReadingVerdicts.lean, section CorollaryA06)",
+     "why": "the alternative proof through settled_exact_iff_resolves_decide, kept as an unnamed proof of the survivor's statement"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/VerdictEnclosures.lean": 1
+   },
+   "why": "B038 re-proved B3A06's statement under a second name to show it is an instance of the verdict theory; one named theorem (the original), and the second proof stays as an example of that statement.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "B-1da709d49606e0b1",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A09.LinearRecovery.guarded_decision",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/LinearRecovery.lean"
+   },
+   "deleted": [
+    {
+     "name": "B038.ReadingVerdicts.guarded_decision",
+     "file": "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B038.ReadingVerdicts.target_error_bound",
+     "file": "CascadeMemory/Successor/Research/B038/ReadingVerdicts.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "(two examples in Research/B038/ReadingVerdicts.lean, section Corollaries)",
+     "why": "the alternative proofs (through guard_accepts and confusable_norm_iff), kept as unnamed proofs of the survivors' statements"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Critic/VerdictEnclosures.lean": 2
+   },
+   "why": "The statements differed only in universe (B3A09 over Type, B038 over Type*). The originals guarded_decision and target_error_bound are now stated over Type* (exists_stability_iff keeps Type, which its proof needs), so one statement covers both; B038's second names are gone and its proofs remain as examples.",
+   "class": "duplicate_statement_loose",
+   "scope": "n/a",
+   "commit": "37a2248803bce976b2d5a9f6506f78a55bcdc152"
+  },
+  {
+   "family": "D-b286020ffcd7b632",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.RIOp",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.RIOp",
+     "file": "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean": 1
+   },
+   "why": "ReplacementOccupancyMonoid reproduced OpeningsBoundaries' definitions byte-identically under the same names because the commission modules could not then be imported; in the tree they can, so it imports them (through ChangeReplacementBoundaries). The engine proposed the copy as survivor; the original is.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
+  },
+  {
+   "family": "D-d361c66a66716a4a",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.RIOp.act",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.RIOp.act",
+     "file": "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean": 1
+   },
+   "why": "as D-b286020ffcd7b632",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
+  },
+  {
+   "family": "D-9986ae18c7c7f0b0",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.runRI",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.runRI",
+     "file": "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean": 1
+   },
+   "why": "as D-b286020ffcd7b632",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
+  },
+  {
+   "family": "D-fe2ee1f632416e42",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.runInstalls",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.runInstalls",
+     "file": "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean": 1
+   },
+   "why": "as D-b286020ffcd7b632",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
+  },
+  {
+   "family": "O-d2e87f98970d6889",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.installs_future_equiv_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.install_future_equiv_iff",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/InstallNerodeAndRectangles.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B3A13.Replacement.installs_future_equiv_iff",
+     "file": "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A13.Replacement.install_preserves",
+     "why": "the inductive step, used by OperationClassComposition"
+    },
+    {
+     "name": "B3A13.Replacement.roleState_install",
+     "why": "general rewriting lemma of the deleted proof"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/InstallNerodeAndRectangles.lean": 2,
+    "CascadeMemory/Successor/Research/ReplacementOccupancyMonoid.lean": 3
+   },
+   "why": "Three files proved the Nerode state under installation alone, two with an explicit role r₀ and one with [Nonempty R]. One statement, in the first file that proved it, with the hypothesis as [Nonempty R] (which both forms supply); the other two files import it and their docstrings stay as prose pointing to it.",
+   "class": "duplicate_statement_reordered",
+   "scope": "n/a",
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
+  },
+  {
+   "family": "S-0158da625fc185dd",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.installs_future_equiv_iff",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A13.Replacement.install_future_equiv_iff",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/InstallNerodeAndRectangles.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/InstallNerodeAndRectangles.lean": 2
+   },
+   "why": "see O-d2e87f98970d6889",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
+  },
+  {
+   "family": "D-4b228ef440a3136b",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.InstallOnly.a",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.OperationClassComposition.RoleWitness.a",
+     "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Research.OperationClassComposition.RoleWitness.Cfg",
+     "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+     "kind": "abbrev"
+    },
+    {
+     "name": "Research.OperationClassComposition.SwapWitness.Cfg",
+     "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+     "kind": "abbrev"
+    },
+    {
+     "name": "B3A13.Replacement.InstallOnly.Cfg",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/OperationClassComposition.lean": 14,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean": 5
+   },
+   "why": "The same witness in the same model: one role, pump 0 installed, both pumps failed, the pair installation alone cannot separate. RoleWitness now opens InstallOnly's pair. The three local copies of the configuration type `Config Unit (Fin 2) Bool` are Replacement.lean's Pump.Cfg.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
+  },
+  {
+   "family": "D-013b1ec217472a76",
+   "decision": "merged",
+   "survivor": {
+    "name": "B3A13.Replacement.InstallOnly.b",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.OperationClassComposition.RoleWitness.b",
+     "file": "CascadeMemory/Successor/Research/OperationClassComposition.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/OperationClassComposition.lean": 7
+   },
+   "why": "see D-4b228ef440a3136b",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "8bcb8b731a08019fdea65c12cf0bc1ed949e5cb1"
+  },
+  {
+   "family": "D-d9de390b35aef0c0",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.B015.GapCode.Ans",
+    "file": "CascadeMemory/Successor/Research/GapCodes/PairCode.lean"
+   },
+   "deleted": [
+    {
+     "name": "B020.Ans",
+     "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+     "kind": "inductive"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean": 15
+   },
+   "why": "The three answers yes | no | inap with gap-fixing negation were declared again in B020; BoundaryEdits imports B015's PairCode and uses its Ans. B020's own lemmas (neg_eq_iff, mem_neg_image, the test families) stay, stated on the survivor.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
+  },
+  {
+   "family": "D-ea0cefd0a0ef5293",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.B015.GapCode.neg",
+    "file": "CascadeMemory/Successor/Research/GapCodes/PairCode.lean"
+   },
+   "deleted": [
+    {
+     "name": "B020.Ans.neg",
+     "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean": 9
+   },
+   "why": "same negation on the same answers; dot-notation uses rewritten to `neg a`",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
+  },
+  {
+   "family": "S-0c29a14bcbe242bb",
+   "decision": "merged",
+   "survivor": {
+    "name": "CascadeResearch.B015.GapCode.neg_neg",
+    "file": "CascadeMemory/Successor/Research/GapCodes/PairCode.lean"
+   },
+   "deleted": [
+    {
+     "name": "B020.Ans.neg_neg",
+     "file": "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B020/BoundaryEdits.lean": 2
+   },
+   "why": "same statement once the type and negation are one (finder proposed the B020 copy; the B015 statement on the surviving definition is the one kept)",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
+  },
+  {
+   "family": "S-d78f0d1e90ab166f",
+   "decision": "merged",
+   "survivor": {
+    "name": "HiddenRoute.edge_on",
+    "file": "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean"
+   },
+   "deleted": [
+    {
+     "name": "HiddenRoute.Exact.edge_on'",
+     "file": "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/HiddenRouteCap.lean": 2,
+    "CascadeMemory/Successor/Research/HiddenRouteCapExamples.lean": 1
+   },
+   "why": "HiddenRouteCap re-proved the imported file's private lemma under a primed name; the original is made public and the primed copy deleted.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
+  },
+  {
+   "family": "S-a8e0de4823869f04",
+   "decision": "merged",
+   "survivor": {
+    "name": "HiddenRoute.hiddenCount_append_le",
+    "file": "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean"
+   },
+   "deleted": [
+    {
+     "name": "HiddenRoute.Exact.hiddenCount_append_le",
+     "file": "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/HiddenRouteCap.lean": 1,
+    "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean": 1
+   },
+   "why": "The imported file's private count_additions was re-proved in HiddenRouteCap as hiddenCount_append_le. The original (earlier file) survives, made public under the descriptive name; the later copy is deleted.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
+  },
+  {
+   "family": "H-e00ec87345ac75f3",
+   "decision": "merged",
+   "survivor": {
+    "name": "HiddenRoute.capped_possible_yes_iff",
+    "file": "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean"
+   },
+   "deleted": [
+    {
+     "name": "HiddenRoute.Exact.capped_yes_of_baseline",
+     "file": "CascadeMemory/Successor/Research/HiddenRouteCap.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "(example in Research/HiddenRouteCap.lean)",
+     "why": "the second proof of the iff's substantive direction, from the exact cap capped_yes_iff: an alternative proof kept as an unnamed proof of the survivor's statement"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "capped_yes_of_baseline had no callers and stated one direction of capped_possible_yes_iff; the name is gone, the derivation from the exact cap stays as an example.",
+   "class": "half_of_iff",
+   "scope": "n/a",
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
+  },
+  {
+   "family": "M-0401cf2811668efc",
+   "decision": "merged",
+   "survivor": {
+    "name": "Cascade.Research.Representatives.Poss",
+    "file": "CascadeMemory/Successor/Research/Representatives/Core.lean"
+   },
+   "deleted": [
+    {
+     "name": "RestrictionDiscussion.Poss",
+     "file": "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/RepresentativesAfterRestriction.lean": 4
+   },
+   "why": "The same possibility predicate, the copy fixed at universe 0; the file imports Representatives/Core and opens its Poss (universe-polymorphic, so it covers the copy's uses).",
+   "class": "definitional_copy_loose",
+   "scope": "n/a",
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
+  },
+  {
+   "family": "E-02b1dc6245391a84",
+   "decision": "justified-difference",
+   "scope": "conditional: the supplier family is closed under unplacing b",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "PlacedExists.rule_conservative",
+     "why": "the finding: when the rule changes nothing"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "PossibleAnsRule is the release's PossibleAnsOver with the extra admissibility clause \"placed ⇒ exists\"; the file's subject is whether the clause changes verdicts. It does off the condition: rule_changes_Fsome (underdetermined in the release, determined yes under the rule) and naive_converse_false. Two different notions; the foundation definition is untouched.",
+   "class": "equivalence_proof",
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
+  },
+  {
+   "family": "E-569c4ab7df877b6c",
+   "decision": "justified-difference",
+   "scope": "conditional: the supplier family is closed under unplacing b",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "PlacedExists.semanticAnswerRule_eq",
+     "why": "the conservativity finding at verdict level"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "The verdict under the added rule against the release's semanticAnswerOver; separated by rule_changes_Fsome and rule_F1 / release_F1. See E-02b1dc6245391a84.",
+   "class": "equivalence_proof",
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
+  },
+  {
+   "family": "E-7801782fcf6ff661",
+   "decision": "justified-difference",
+   "scope": "conditional: the word is over the other alphabet",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B048.OrderedCuts.shared_eq_proj_right",
+     "why": "used by BlockReturnsDLTS and OneSharedPartialRuns"
+    },
+    {
+     "name": "Research.B048.OrderedCuts.shared_eq_proj_left",
+     "why": "same"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "shared A B is the projection to the intersection alphabet A ∩ B; it equals proj B only on words over A (and proj A only on words over B). On a word with a letter of B outside A they differ ([b] projects to [b] under B and to [] under A ∩ B), and the cut theory uses shared on arbitrary joint words.",
+   "class": "equivalence_proof",
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
+  },
+  {
+   "family": "E-e2a217c4a2d6b911",
+   "decision": "justified-difference",
+   "scope": "conditional: the verdict fits the six cases and the row is one of the six",
+   "survivor": null,
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.readAt",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "AndOrDecision.SharpExample.agrees_of_fits",
+     "why": "the link between the two files' statements"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "T6 is one fixed table on the six admitted rows; readAt F reads an arbitrary verdict F at a row. They agree only for F fitting the six cases and only on those rows: a closed table against a general evaluation. (The second readAt, the copy in CrossedCutsCopy.lean, went with D-13254e654ffc4217.)",
+   "class": "equivalence_proof",
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
+  },
+  {
+   "family": "G-0355ef13b954b626",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B023.Passage.through_iff",
+    "file": "CascadeMemory/Successor/Research/B023/MiddlePassage.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B023.Passage.through_iff_of_ex",
+     "file": "CascadeMemory/Successor/Research/B023/MiddlePassage.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "through_iff_of_ex was through_iff with two unused premises and no callers; its remark (the premises are not needed) stays as prose.",
+   "class": "special_case",
+   "scope": "n/a",
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
+  },
+  {
+   "family": "O-2137fb8fa1ea81be",
+   "decision": "merged",
+   "survivor": {
+    "name": "Organization.Lift.ex_compVia_iff",
+    "file": "Cascade:NATIVE/LEAN/Organization/Lift.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B023.Passage.ex_compVia_iff_of_B1",
+     "file": "CascadeMemory/Successor/Research/B023/MiddlePassage.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "(example in Research/B023/MiddlePassage.lean)",
+     "why": "the rederivation of the adopted statement from B1, an alternative proof kept unnamed"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "A research theorem with the adopted theorem's statement (arguments reordered) and no callers; the adopted one is the named statement and the B1 derivation remains as an example.",
+   "class": "duplicate_statement_reordered",
+   "scope": "n/a",
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
+  },
+  {
+   "family": "G-29ec2f9c6b27830f",
+   "decision": "blocked",
+   "survivor": {
+    "name": "RR14C3.shrink_minimal_unconditional",
+    "file": "CascadeMemory/Successor/Research/RR14C3/MinimalAlways.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner foundation. The research theorem is the general one (minimality of the deletion filter for every monotone test, no hypothesis on the catalogue) and the adopted Cascade.Support.shrink_minimal is its special case under `test C = true`. The statement to delete or generalize is the adopted one in Cascade:NATIVE/LEAN/Cascade/Support.lean, which is outside the tree and outside this group; the research theorem's proof uses the adopted one for the true case, so it cannot be deleted either. For the foundation's next revision: drop the hypothesis from shrink_minimal using shrink_all_false.",
+   "class": "special_case",
+   "scope": "n/a",
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
+  },
+  {
+   "family": "G-ca0131b3e4914d09",
+   "decision": "merged",
+   "survivor": {
+    "name": "A006.adjUnmediated_of_coarse",
+    "file": "CascadeMemory/Successor/Research/A006/Directness.lean"
+   },
+   "deleted": [
+    {
+     "name": "A006.adjUnmediated_of_coarse_noR",
+     "file": "CascadeMemory/Successor/Research/A006/Critic.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A006/Directness.lean": 2
+   },
+   "why": "The critic's _noR is the general theorem (the hypothesis R u v follows from coarse adjacency plus unique crossing). The named theorem now is the general statement, with the hypothesis derived inside its proof; the primed duplicate and the special case are one statement. The critic's observation stays as prose.",
+   "class": "special_case",
+   "scope": "n/a",
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
+  },
+  {
+   "family": "G-2ad01c01d1b5b6c0",
+   "decision": "merged",
+   "survivor": {
+    "name": "A006.isBridge_of_coarse_isBridge",
+    "file": "CascadeMemory/Successor/Research/A006/Directness.lean"
+   },
+   "deleted": [
+    {
+     "name": "A006.isBridge_of_coarse_isBridge_noAdj",
+     "file": "CascadeMemory/Successor/Research/A006/Critic.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A006/Directness.lean": 1
+   },
+   "why": "The critic's _noAdj is the general theorem (adjacency not needed). The named theorem now is the general statement and carries both cases of the proof (adjacent: the original argument; non-adjacent: the critic's).",
+   "class": "special_case",
+   "scope": "n/a",
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
+  },
+  {
+   "family": "B-bc90f90b2cf44b68",
+   "decision": "merged",
+   "survivor": {
+    "name": "Relation.ReflTransGen.mono",
+    "file": "Mathlib/Logic/Relation.lean"
+   },
+   "deleted": [
+    {
+     "name": "A006.rtg_mono",
+     "file": "CascadeMemory/Successor/Research/A006/Directness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B007.CorrectionReach.rtg_mono",
+     "file": "CascadeMemory/Successor/Research/B007/CorrectionReach.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A006.rtg_lift",
+     "file": "CascadeMemory/Successor/Research/A006/Directness.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A006/Directness.lean": 4,
+    "CascadeMemory/Successor/Research/A006/Critic.lean": 1,
+    "CascadeMemory/Successor/Research/A006/Multigraph.lean": 2,
+    "CascadeMemory/Successor/Research/B007/CorrectionReach.lean": 3,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean": 3
+   },
+   "why": "Both research lemmas are Mathlib's monotonicity of ReflTransGen (and A006.rtg_lift is Mathlib's ReflTransGen.lift); the library statement wins and the callers apply it. Transfer.lean (not in this group) had imported CorrectionReach only for this name: its import and open are removed and its three uses name the Mathlib lemma.",
+   "class": "duplicate_statement_loose",
+   "scope": "n/a",
+   "commit": "47450d71cdb3d9ef91326bdcd73692e47e0ae2ed"
+  },
+  {
+   "family": "G-cb6c90735659ff40",
+   "decision": "merged",
+   "survivor": {
+    "name": "B067.TransmissionLedger.transmission_eq_pcost_labelled",
+    "file": "CascadeMemory/Successor/Research/B067/TransmissionLedger.lean"
+   },
+   "deleted": [
+    {
+     "name": "B067.WallLedger.transmission_eq_labelled",
+     "file": "CascadeMemory/Successor/Research/B067/WallLedger.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The check by decide on the four logs of the brief is the general theorem (all logs) at four instances and had no callers; the header keeps the record that it was first checked on those logs.",
+   "class": "special_case",
+   "scope": "n/a",
+   "commit": "0125f02d6368d60e336ff810b36371614e982b3a"
+  },
+  {
+   "family": "H-8f585b6b95a66974",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "Cascade.Answer.SettingSum.sum_askWith_answered_iff",
+    "file": "CascadeMemory/Successor/Research/SettingSum.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Cascade.Answer.SettingSum.sum_askWith_answered",
+     "why": "the lemma the iff is proved from"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Not a redundant half: sum_askWith_answered is proved directly from the registry (tryRoutes_sumRegistry) and is used to prove sum_askWith, from which the iff is then derived. Deleting it in favour of the iff would be circular; it is the iff's lemma, and SettingSumScope uses it with named arguments.",
+   "class": "half_of_iff",
+   "scope": "n/a",
+   "commit": "0125f02d6368d60e336ff810b36371614e982b3a"
+  },
+  {
+   "family": "H-a60451d2e50001b0",
+   "decision": "justified-difference",
+   "survivor": {
+    "name": "B3A13.Change.change_explains_revision_iff_refl",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ChangeReplacementBoundaries.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A13.Change.change_explains_of_revision",
+     "why": "the sufficiency lemma in the earlier file, from which the iff's converse direction is proved"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "The iff (reflexivity is necessary and sufficient, quantified over all A B) lives in a later file and proves its sufficiency direction by citing change_explains_of_revision, which is stated for one pair A B under the reflexivity hypothesis. The earlier lemma is the iff's ingredient and the pointwise form callers want.",
+   "class": "half_of_iff",
+   "scope": "n/a",
+   "commit": "0125f02d6368d60e336ff810b36371614e982b3a"
+  },
+  {
+   "family": "H-fbcc0c05826cc031",
+   "decision": "merged",
+   "survivor": "B050.Closure.closedOn_iff_uniform_bound",
+   "deleted": [
+    "B050.Closure.exists_uniform_bound",
+    "B050.BranchClosure.closedOn_iff_uniform_bound (moved to B050.Closure)",
+    "B050.BranchClosure.closedOn_of_uniform_bound (moved to B050.Closure)",
+    "B050.Closure.DrawerInstance.search_not_closed_W_via_bridge (now an unnamed example: second proof of search_not_closed_W)"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "B050.Closure.closedOn_of_uniform_bound (the converse needs no stopping hypothesis, so it is strictly more general than that half of the iff)"
+   ],
+   "callers_rewritten": [
+    "B050/Closure.lean: settleable_of_closed uses (closedOn_iff_uniform_bound _).1"
+   ],
+   "why": "The Koenig bridge was stated as one half in Closure.lean and as the iff in BranchClosure.lean; the iff now sits in Closure.lean carrying the Koenig proof, the half is gone.",
+   "class": "half_of_iff",
+   "scope": "n/a",
+   "commit": "0125f02d6368d60e336ff810b36371614e982b3a"
+  },
+  {
+   "family": "D-6b903fe6e36ba16b",
+   "decision": "merged",
+   "survivor": "B3A05.ΓLimit (and its Decidable instance, Drain.lean)",
+   "deleted": [
+    "B3A05.Critic.ΓW",
+    "B3A05.Critic.instDecidableMemProdInsideOutsideSetΓW"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [
+    "COMMISSIONS/B3-A05/exterior/CriticProbe.lean"
+   ],
+   "why": "The critic's sound-only supply was a verbatim copy of Drain.lean's ΓLimit and its instance.",
+   "class": "definitional_copy",
+   "scope": "n/a",
+   "commit": "6ff163a10592b17a45f11365b3a0c57237243a2e"
+  },
+  {
+   "family": "S-9f0bca83b3e63c85",
+   "decision": "merged",
+   "survivor": "B3A05.limit_negative_open_positive_settled",
+   "deleted": [
+    "B3A05.Critic.incomplete_detection"
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    "the critic's witnesses and proof, as an unnamed example proving the survivor's statement (CriticProbe.lean P5)"
+   ],
+   "callers_rewritten": [],
+   "why": "Same statement once ΓW is ΓLimit; second proof kept as an example with the P5 prose.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "6ff163a10592b17a45f11365b3a0c57237243a2e"
+  },
+  {
+   "family": "M-623f9115a4c60bea",
+   "decision": "merged",
+   "survivor": "Relation.Comp (Mathlib)",
+   "deleted": [
+    "Research.A008.Partner.comp",
+    "Research.A008.Partner.comp_assoc (Mathlib's Relation.comp_assoc)"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [
+    "Research/A008/Partner.lean",
+    "Research/A008/CriticPartner.lean",
+    "Research/B023/MiddlePassage.lean"
+   ],
+   "why": "Partner.comp is universe-polymorphic relational composition, which is exactly Mathlib's Relation.Comp; the foundation's Cascade.Relational.comp and Organization.Lift.comp are the same construction at Type only (Lift.comp over section variables), so Partner could not move to them without losing universe generality. The foundation copies are a further duplicate of Relation.Comp: blocked: owner foundation.",
+   "class": "definitional_copy_loose",
+   "scope": "n/a",
+   "commit": "6ff163a10592b17a45f11365b3a0c57237243a2e"
+  },
+  {
+   "family": "M-efc9b969dfe276ab",
+   "decision": "merged",
+   "survivor": "Research.B023.ContactSymmetry.overlap (the one name for the relation); B020 writes Mathlib's (P ∩ S).Nonempty",
+   "deleted": [
+    "B020.Meets"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [
+    "Research/B020/BoundaryEdits.lean (mem_field_iff_meets, field_nonempty_iff_meets, field_replEvidence_eq, replaces_iff_meets state the intersection directly)"
+   ],
+   "why": "Two names for (P ∩ S).Nonempty. B020 only used it to abbreviate four statements, with no lemmas of its own, so it now states the Mathlib expression; overlap stays as the named contact relation in B023, where it is compared with other contact relations. No import between the two commissions was added.",
+   "class": "definitional_copy_loose",
+   "scope": "n/a",
+   "commit": "6ff163a10592b17a45f11365b3a0c57237243a2e"
+  },
+  {
+   "family": "S-2b7d4b040d34bde3",
+   "decision": "blocked",
+   "survivor": "Corpus.Withdrawal.Bridge.b007_withdraw_resolves_iff_of_minComplete (maintained)",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "B007.CriticGroundsReview.withdraw_resolves_iff_of_minComplete"
+   ],
+   "callers_rewritten": [],
+   "why": "blocked: owner of CascadeMemory/bridges (not in m6). The maintained copy lives in CascadeMemory/bridges/B007Bridge.lean, which imports the research file and checks `SameStatement` against the research name; the research file cannot import the bridge (cycle), and deleting the research theorem would break the bridge's check. The merge needs the bridge file changed first (drop its SameStatement example and its import of the research file), after which B007/CriticGroundsReview.lean can import the bridge and its withdraw_resolves_iff_finite can call the maintained theorem.",
+   "class": "duplicate_statement",
+   "scope": "n/a",
+   "commit": "bf8b93e83c25ff0595f74de6d0216ec77cd04226"
+  },
+  {
+   "family": "O-a2433596e03b6c05",
+   "decision": "merged",
+   "survivor": "LawTransport.Descends.mono",
+   "deleted": [
+    "LawTransport.descends_mono"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "Same statement with arguments reordered; the dot-notation form in PipesOutlets.lean is the one in use (CountInterface). The copy in Algebra.lean had no callers; a prose pointer stays there.",
+   "class": "duplicate_statement_reordered",
+   "scope": "n/a",
+   "commit": "bf8b93e83c25ff0595f74de6d0216ec77cd04226"
+  },
+  {
+   "family": "O-c8860fced82a6d87",
+   "decision": "merged",
+   "survivor": "LawTransport.Descends.of_factor",
+   "deleted": [
+    "LawTransport.descends_of_factor"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [],
+   "why": "Same statement with binders reordered; the copy in Algebra.lean had no callers.",
+   "class": "duplicate_statement_reordered",
+   "scope": "n/a",
+   "commit": "bf8b93e83c25ff0595f74de6d0216ec77cd04226"
+  },
+  {
+   "family": "O-cee7132283445d54",
+   "decision": "justified-difference",
+   "survivor": "",
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "Choice.TransversalCritique.strat_empty",
+    "Organization.Redescription.WithoutSection.no_section",
+    "Organization.Redescription.Gen.PartScope.no_section"
+   ],
+   "callers_rewritten": [],
+   "why": "Not duplicates: the statements only share the shape `T → False`. strat_empty says there is no strategy with an empty answer type (Strat Unit Unit Empty); the foundation's no_section theorems say a particular redescription has no section. Different types, different mathematics.",
+   "class": "duplicate_statement_reordered",
+   "scope": "n/a",
+   "commit": "bf8b93e83c25ff0595f74de6d0216ec77cd04226"
+  },
+  {
+   "family": "M-ed86e60707e66a92",
+   "class": "definitional_copy_loose",
+   "scope": "found on rescan, not in the assignment",
+   "decision": "merged",
+   "survivor": "WitnessExtremes.Same",
+   "deleted": [
+    "RestrictionDiscussion.Same"
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [
+    "Research/RepresentativesAfterRestriction.lean (now imports Research.WitnessFamilyExtremes and opens WitnessExtremes (Same))"
+   ],
+   "why": "Same definition over the same Poss; the WitnessExtremes one is universe-polymorphic (Type*), the deleted copy was at Type.",
+   "commit": "12c6c37a2f614196fa2924eed18379ea8814f2b9"
+  }
+ ]
+}

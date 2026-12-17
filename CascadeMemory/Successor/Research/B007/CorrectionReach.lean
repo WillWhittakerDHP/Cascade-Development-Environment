@@ -33,12 +33,6 @@ variable {M E C : Type} [DecidableEq E]
 
 /-! ## (a) Reach of a transitive correction -/
 
-theorem rtg_mono {α : Type} {r p : α → α → Prop} (H : ∀ a b, r a b → p a b) {a b : α}
-    (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen p a b := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact ih.tail (H _ _ hbc)
-
 def Down (S : Setup M E) (e : E) : Set E := {d | Relation.ReflTransGen S.Dep d e}
 
 theorem down_up_closed (S : Setup M E) (e : E) {x u : E} (hxu : S.Dep x u) (hu : u ∈ Down S e) :
@@ -67,14 +61,14 @@ theorem reach_iff (S : Setup M E) (mode : E → Bool) (e d : E) :
 
 theorem reach_sub_down (S : Setup M E) (mode : E → Bool) (e : E) :
     {d | Reach S mode e d} ⊆ Down S e := fun d h =>
-  rtg_mono (fun _ _ (h : RDep S mode _ _) => h.1) ((reach_iff S mode e d).1 h)
+  Relation.ReflTransGen.mono (fun _ _ (h : RDep S mode _ _) => h.1) _ _ ((reach_iff S mode e d).1 h)
 
 theorem reach_rederive_all (S : Setup M E) (e : E) : {d | Reach S (fun _ => true) e d} = Down S e := by
   ext d
   simp only [Set.mem_ofPred_eq, reach_iff, Down]
   constructor
-  · exact rtg_mono (fun _ _ (h : RDep S _ _ _) => h.1)
-  · exact rtg_mono (fun _ _ h => (⟨h, rfl⟩ : RDep S (fun _ => true) _ _))
+  · exact Relation.ReflTransGen.mono (fun _ _ (h : RDep S _ _ _) => h.1) _ _
+  · exact Relation.ReflTransGen.mono (fun _ _ h => (⟨h, rfl⟩ : RDep S (fun _ => true) _ _)) _ _
 
 theorem reach_keep_all (S : Setup M E) (e : E) : {d | Reach S (fun _ => false) e d} = {e} := by
   ext d
@@ -438,8 +432,7 @@ end Alt3
 
 /-! ## Computed against stored dependents: the policy is the assignment -/
 
-/-- `y` is an antecedent of `x`. -/
-def Ante (S : Setup M E) (y x : E) : Prop := S.Dep x y
+/-! `y` is an antecedent of `x` when `S.Dep x y`; the antecedent relation is `flip S.Dep`. -/
 
 /-- A rule for `d` reads only `d`'s antecedents. -/
 def Local (S : Setup M E) (rule : E → (E → Option C) → Option C) : Prop :=
@@ -451,7 +444,7 @@ def Consistent (kind : E → Bool) (rule : E → (E → Option C) → Option C) 
   ∀ d, κ d = if kind d = true then rule d κ else σ d
 
 theorem consistent_unique (S : Setup M E) (kind : E → Bool) (rule : E → (E → Option C) → Option C)
-    (hwf : WellFounded (Ante S)) (hloc : Local S rule) {σ κ κ' : E → Option C}
+    (hwf : WellFounded (flip S.Dep)) (hloc : Local S rule) {σ κ κ' : E → Option C}
     (h : Consistent kind rule σ κ) (h' : Consistent kind rule σ κ') : κ = κ' := by
   funext d
   refine hwf.induction (C := fun d => κ d = κ' d) d fun d ih => ?_
@@ -461,15 +454,15 @@ theorem consistent_unique (S : Setup M E) (kind : E → Bool) (rule : E → (E �
   · rfl
 
 noncomputable def evalF (S : Setup M E) (kind : E → Bool) (rule : E → (E → Option C) → Option C)
-    (σ : E → Option C) (d : E) (ih : ∀ y, Ante S y d → Option C) : Option C :=
-  if kind d = true then rule d (fun u => if h : Ante S u d then ih u h else none) else σ d
+    (σ : E → Option C) (d : E) (ih : ∀ y, flip S.Dep y d → Option C) : Option C :=
+  if kind d = true then rule d (fun u => if h : S.Dep d u then ih u h else none) else σ d
 
 noncomputable def eval (S : Setup M E) (kind : E → Bool) (rule : E → (E → Option C) → Option C)
-    (hwf : WellFounded (Ante S)) (σ : E → Option C) : E → Option C :=
+    (hwf : WellFounded (flip S.Dep)) (σ : E → Option C) : E → Option C :=
   hwf.fix (C := fun _ => Option C) (evalF S kind rule σ)
 
 theorem eval_consistent (S : Setup M E) (kind : E → Bool) (rule : E → (E → Option C) → Option C)
-    (hwf : WellFounded (Ante S)) (hloc : Local S rule) (σ : E → Option C) :
+    (hwf : WellFounded (flip S.Dep)) (hloc : Local S rule) (σ : E → Option C) :
     Consistent kind rule σ (eval S kind rule hwf σ) := by
   intro d
   show hwf.fix (C := fun _ => Option C) (evalF S kind rule σ) d = _
@@ -477,14 +470,14 @@ theorem eval_consistent (S : Setup M E) (kind : E → Bool) (rule : E → (E →
   simp only [evalF]
   split_ifs with hk
   · apply hloc; intro u hu
-    have hu' : Ante S u d := hu
+    have hu' : S.Dep d u := hu
     simp only [dif_pos hu']; rfl
   · rfl
 
 /-- **With computed and stored entries fixed, the contents are determined**: exactly one consistent
 assignment, for any stored contents (so after any correction of a stored entry). -/
 theorem determined (S : Setup M E) (kind : E → Bool) (rule : E → (E → Option C) → Option C)
-    (hwf : WellFounded (Ante S)) (hloc : Local S rule) (σ : E → Option C) :
+    (hwf : WellFounded (flip S.Dep)) (hloc : Local S rule) (σ : E → Option C) :
     ∃! κ, Consistent kind rule σ κ :=
   ⟨eval S kind rule hwf σ, eval_consistent S kind rule hwf hloc σ,
     fun κ hκ => consistent_unique S kind rule hwf hloc hκ (eval_consistent S kind rule hwf hloc σ)⟩
@@ -492,7 +485,7 @@ theorem determined (S : Setup M E) (kind : E → Bool) (rule : E → (E → Opti
 /-- **Outside the computed reach nothing changes.**  Changing stored contents at `e` only, every entry
 not reachable from `e` through computed entries keeps its content. -/
 theorem consistent_outside_reach (S : Setup M E) (kind : E → Bool) (rule : E → (E → Option C) → Option C)
-    (hwf : WellFounded (Ante S)) (hloc : Local S rule) (e : E) {σ σ' κ κ' : E → Option C}
+    (hwf : WellFounded (flip S.Dep)) (hloc : Local S rule) (e : E) {σ σ' κ κ' : E → Option C}
     (hσ : ∀ d, d ≠ e → σ' d = σ d) (h : Consistent kind rule σ κ) (h' : Consistent kind rule σ' κ')
     (d : E) (hd : ¬ Reach S kind e d) : κ' d = κ d := by
   revert hd
@@ -504,7 +497,7 @@ theorem consistent_outside_reach (S : Setup M E) (kind : E → Bool) (rule : E �
 
 /-- The content-level reach of a computed correction lies in the computed reach. -/
 theorem changed_sub_computed_reach (S : Setup M E) (kind : E → Bool)
-    (rule : E → (E → Option C) → Option C) (hwf : WellFounded (Ante S)) (hloc : Local S rule) (e : E)
+    (rule : E → (E → Option C) → Option C) (hwf : WellFounded (flip S.Dep)) (hloc : Local S rule) (e : E)
     {σ σ' κ κ' : E → Option C} (hσ : ∀ d, d ≠ e → σ' d = σ d) (h : Consistent kind rule σ κ)
     (h' : Consistent kind rule σ' κ') : {d | κ' d ≠ κ d} ⊆ {d | Reach S kind e d} := by
   intro d hd
@@ -514,7 +507,7 @@ theorem changed_sub_computed_reach (S : Setup M E) (kind : E → Bool)
 /-- **The policy is the computed/stored assignment**: a computed correction is the transitive correction
 `tcorrect` with mode = `kind` and recomputed contents `κ'`. -/
 theorem computed_eq_tcorrect (S : Setup M E) (kind : E → Bool) (rule : E → (E → Option C) → Option C)
-    (hwf : WellFounded (Ante S)) (hloc : Local S rule) (e : E) {σ σ' κ κ' : E → Option C}
+    (hwf : WellFounded (flip S.Dep)) (hloc : Local S rule) (e : E) {σ σ' κ κ' : E → Option C}
     (hσ : ∀ d, d ≠ e → σ' d = σ d) (h : Consistent kind rule σ κ) (h' : Consistent kind rule σ' κ')
     (cnt : E → ℕ) (law : E → C → M → Prop) :
     tcorrect S kind e κ' (⟨cnt, κ, law⟩ : St M E C) = ⟨cnt, κ', law⟩ := by
@@ -548,7 +541,7 @@ theorem tcorrect_congr (S : Setup M E) (k k' : E → Bool) (e : E) (new : E → 
 
 /-- **All dependents computed: correction is determined and equals retract-the-closure-then-admit-fresh.** -/
 theorem computed_correction_eq_fresh (S : Setup M E) (kind : E → Bool)
-    (rule : E → (E → Option C) → Option C) (hwf : WellFounded (Ante S)) (hloc : Local S rule) (e : E)
+    (rule : E → (E → Option C) → Option C) (hwf : WellFounded (flip S.Dep)) (hloc : Local S rule) (e : E)
     (hall : ∀ d ∈ Down S e, d ≠ e → kind d = true) {σ σ' κ κ' : E → Option C}
     (hσ : ∀ d, d ≠ e → σ' d = σ d) (h : Consistent kind rule σ κ) (h' : Consistent kind rule σ' κ')
     (cnt : E → ℕ) (law : E → C → M → Prop) :
@@ -571,7 +564,7 @@ open Chain
 /-- `1` re-states `0`, `2` re-states `1` (copies, as computed rules). -/
 def rule : Fin 3 → (Fin 3 → Option ℕ) → Option ℕ := fun d k => if d = 1 then k 0 else if d = 2 then k 1 else none
 
-theorem wf : WellFounded (Ante Chain.S) := by
+theorem wf : WellFounded (flip Chain.S.Dep) := by
   refine Subrelation.wf (r := (· < · : Fin 3 → Fin 3 → Prop)) ?_ wellFounded_lt
   intro y x hyx
   have : Chain.S.Dep x y := hyx

@@ -12,9 +12,11 @@ import Research.B067.Ledger
   forgot.
 * `perSource_order_invisible`: under the per-source rule, the delivery order never matters (from
   `ledger_perm`), in contrast with the transmission rule (`Wall.order_matters_d6`).
-* `transmission_eq_labelled`: on the logs of the brief, the transmission rule is `pcost` of the
-  reports labelled by (run index, source), checked by `decide` for every history. This is checked
-  on these logs only, not proved for all logs.
+* `labelRuns`, `labelled`: reports labelled by (run index, source).  That the transmission rule is
+  `pcost` of the labelled reports was first checked here by `decide`, on the logs of the brief only
+  (`[C, A, B]`, `[A, C, B]`, `withdrawAt 1 [A, C, B, X]`, `deleteAt 1 [A, C, B, X]`); it is proved
+  for all logs as `B067.TransmissionLedger.transmission_eq_pcost_labelled`, and the check on four
+  logs is no longer a separate statement.
 -/
 
 namespace B067.WallLedger
@@ -60,17 +62,5 @@ def labelRuns : List (List Report) → ℕ → List (LReport H (ℕ × Src))
   | run :: rest, n => run.map (fun r => ⟨(n, r.src), r.viol⟩) ++ labelRuns rest (n + 1)
 
 def labelled (xs : List Report) : List (LReport H (ℕ × Src)) := labelRuns (runs xs) 0
-
-theorem transmission_eq_labelled (d : ℕ) :
-    ∀ xs ∈ ([[C, A, B], [A, C, B], withdrawAt 1 [A, C, B, X], deleteAt 1 [A, C, B, X]] :
-        List (List Report)),
-      transmission d xs = pcost (fun h => d * changes h) (fun p => p.2.cost) (labelled xs) := by
-  intro xs hxs
-  funext h
-  simp only [transmission, pcost]
-  congr 1
-  revert h
-  revert xs
-  decide
 
 end B067.WallLedger

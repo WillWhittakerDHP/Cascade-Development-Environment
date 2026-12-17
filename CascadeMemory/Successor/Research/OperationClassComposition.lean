@@ -151,10 +151,9 @@ theorem fut_rep_rr_iff [DecidableEq K] (σ σ' : Config R K V) :
 
 namespace RoleWitness
 
-abbrev Cfg := Config Unit (Fin 2) Bool
-
-def a : Cfg := ⟨fun _ => 0, fun _ => false⟩
-def b : Cfg := ⟨fun _ => 1, fun _ => false⟩
+/-! The pair is `InstallOnly.a`, `InstallOnly.b` of `COMMISSIONS/B3-A13/state/OpeningsBoundaries.lean`:
+one role, pump 0 or pump 1 installed, both pumps failed. -/
+open B3A13.Replacement.InstallOnly (a b)
 
 theorem fut_rr : Fut (rrAct (K := Fin 2)) a b := by
   refine fut_of_invariant _ (fun σ σ' => roleState σ = roleState σ') (fun _ _ h => h) ?_ a b
@@ -185,32 +184,30 @@ end RoleWitness
 
 namespace SwapWitness
 
-abbrev Cfg := Config Unit (Fin 2) Bool
-
 /-- Swap the occupant of the single role: reads and writes occupancy only. -/
-def swap (σ : Cfg) : Cfg := ⟨fun r => if σ.occ r = 0 then 1 else 0, σ.cond⟩
+def swap (σ : Pump.Cfg) : Pump.Cfg := ⟨fun r => if σ.occ r = 0 then 1 else 0, σ.cond⟩
 
 /-- Repair constituent 1 to `false`: reads nothing, writes conditions only. -/
-def rep1 (σ : Cfg) : Cfg := repair 1 false σ
+def rep1 (σ : Pump.Cfg) : Pump.Cfg := repair 1 false σ
 
-def swapAct : Unit → Cfg → Cfg := fun _ => swap
-def rep1Act : Unit → Cfg → Cfg := fun _ => rep1
+def swapAct : Unit → Pump.Cfg → Pump.Cfg := fun _ => swap
+def rep1Act : Unit → Pump.Cfg → Pump.Cfg := fun _ => rep1
 
-theorem swap_swap (σ : Cfg) : swap (swap σ) = σ := by
+theorem swap_swap (σ : Pump.Cfg) : swap (swap σ) = σ := by
   refine Config.ext' (funext fun r => ?_) rfl
   simp only [swap]
   have key : ∀ k : Fin 2, (if (if k = 0 then (1 : Fin 2) else 0) = 0 then (1 : Fin 2) else 0) = k := by
     decide
   exact key _
 
-theorem rep1_rep1 (σ : Cfg) : rep1 (rep1 σ) = rep1 σ := by
+theorem rep1_rep1 (σ : Pump.Cfg) : rep1 (rep1 σ) = rep1 σ := by
   refine Config.ext' rfl ?_
   simp [rep1, repair]
 
 /-- Occupant 0, conditions (false, true). -/
-def a : Cfg := ⟨fun _ => 0, ![false, true]⟩
+def a : Pump.Cfg := ⟨fun _ => 0, ![false, true]⟩
 /-- Occupant 1, conditions (true, false). -/
-def b : Cfg := ⟨fun _ => 1, ![true, false]⟩
+def b : Pump.Cfg := ⟨fun _ => 1, ![true, false]⟩
 
 theorem fut_rep1 : Fut rep1Act a b := by
   refine fut_of_invariant _

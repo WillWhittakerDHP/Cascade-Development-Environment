@@ -5,8 +5,10 @@ import B050.Closure
 
 * `closedOn_iff_no_branch`: if every case of `Γ` stops, `ClosedOn t p Γ` is exactly
   "`p` has no unstopped branch over `Γ`" (a realized branch would be a case that never stops).
-* `closedOn_of_uniform_bound`, `closedOn_iff_uniform_bound`: the converse of
-  `exists_uniform_bound`; for a policy whose cases all stop, closure ⇔ a uniform bound.
+* The converse of the König bridge (a uniform bound closes the policy), found here, is now
+  `B050.Closure.closedOn_of_uniform_bound`, and the bridge is stated as the equivalence
+  `B050.Closure.closedOn_iff_uniform_bound`: for a policy whose cases all stop, closure ⇔ a
+  uniform bound.
 * `stratPolicy`, `exists_closed_policy_of_settleable`: the converse of the bridge
   (y7cy8v5c Open): a well-founded strategy within `n` is a policy that settles eventually,
   stops by `n`, and is closed.
@@ -29,18 +31,6 @@ theorem closedOn_iff_no_branch {t : ι → X → Bool} {p : Policy ι Y} {Γ : S
     obtain ⟨k, y, hy⟩ := hstop c hc
     exact (hb k).1 y (by rw [← hall k]; exact hy)
   · intro hno h hb; exact (hno ⟨h, hb⟩).elim
-
-theorem closedOn_of_uniform_bound {t : ι → X → Bool} {p : Policy ι Y} {Γ : Set X}
-    {K : ℕ} (hK : ∀ c ∈ Γ, Stopped t p c K) : ClosedOn t p Γ := by
-  intro h hb
-  obtain ⟨hns, c, hc, hj⟩ := hb K
-  obtain ⟨y, hy⟩ := hK c hc
-  exact (hns y (by rw [← hj K le_rfl]; exact hy)).elim
-
-theorem closedOn_iff_uniform_bound {t : ι → X → Bool} {p : Policy ι Y} {Γ : Set X}
-    (hstop : ∀ c ∈ Γ, ∃ k, Stopped t p c k) :
-    ClosedOn t p Γ ↔ ∃ K, ∀ c ∈ Γ, Stopped t p c K :=
-  ⟨exists_uniform_bound hstop, fun ⟨_, hK⟩ => closedOn_of_uniform_bound hK⟩
 
 /-! ## The converse of the bridge -/
 

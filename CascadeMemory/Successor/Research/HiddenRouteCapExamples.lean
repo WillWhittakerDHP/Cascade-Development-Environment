@@ -257,7 +257,7 @@ theorem chain_mem_hiN {ℓ i : Nat} (hi : i < ℓ) : ge i (i + 1) ∈ (p ℓ).hi
   refine List.mem_filter.mpr ⟨List.mem_append_right _
     (List.mem_map.mpr ⟨i, List.mem_range.mpr hi, rfl⟩), ?_⟩
   rw [edgeOK_iff]
-  refine ⟨edge_on' (mem_upSlots ⟨i, by omega⟩) (mem_upSlots ⟨i + 1, by omega⟩) rfl rfl, ?_⟩
+  refine ⟨edge_on (mem_upSlots ⟨i, by omega⟩) (mem_upSlots ⟨i + 1, by omega⟩) rfl rfl, ?_⟩
   simp [p]
 
 theorem hiN_step {ℓ : Nat} {e : GEdge} (he : e ∈ (p ℓ).hiN) : e.dst = e.src + 1 := by

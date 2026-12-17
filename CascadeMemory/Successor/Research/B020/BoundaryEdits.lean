@@ -1,5 +1,6 @@
 import Mathlib
 import Research.A008.Partner
+import Research.GapCodes.PairCode
 
 open Research.A008.Partner (Hits ProfileEq UnionClosure mem_unionClosure_of_forall profileEq_imp_iff_subset_unionClosure profileEq_of_subset_unionClosure profileEq_unionClosure_iff)
 
@@ -59,8 +60,9 @@ def KerCond (Γ : X → Y → Prop) (q : X → Y → A) (τ : X → T) : Prop :=
 def Test (C : T → Y → Prop) (g : T → Y → A) (R : Set Y) (a : A) : Set T :=
   {t | ∃ y ∈ R, C t y ∧ g t y = a}
 
-/-- A set of interface values meets a test. -/
-def Meets (P S : Set T) : Prop := (P ∩ S).Nonempty
+/-! A set `P` of interface values *meets* a test `S` when `(P ∩ S).Nonempty`; the statements
+below write this out (the relation, as a named contact relation, is
+`Research.B023.ContactSymmetry.overlap`). -/
 
 variable {Γ : X → Y → Prop} {q : X → Y → A} {τ : X → T}
 
@@ -155,7 +157,7 @@ evidence meets the test `S(R, a)`. -/
 theorem mem_field_iff_meets {C : T → Y → Prop} {g : T → Y → A}
     (hC : ∀ x y, Γ x y ↔ C (τ x) y) (hg : ∀ x y, Γ x y → q x y = g (τ x) y)
     (E : Set X) (R : Set Y) (a : A) :
-    a ∈ field Γ q E R ↔ Meets (τ '' E) (Test C g R a) := by
+    a ∈ field Γ q E R ↔ (τ '' E ∩ Test C g R a).Nonempty := by
   constructor
   · rintro ⟨x, hx, y, hy, hΓ, rfl⟩
     exact ⟨τ x, ⟨x, hx, rfl⟩, y, hy, (hC x y).1 hΓ, (hg x y hΓ).symm⟩
@@ -547,19 +549,16 @@ theorem withdrawal_counterexample :
 
 /-! ### (2e) Negating a question -/
 
-inductive Ans | yes | no | inap
-  deriving DecidableEq
+/-! The answers `yes | no | inap` and their negation are `Ans`, `neg`, `neg_neg` of
+`Research/GapCodes/PairCode.lean` (B015). -/
+
+open CascadeResearch.B015.GapCode (Ans neg neg_neg)
 
 namespace Ans
 
-def neg : Ans → Ans
-  | yes => no
-  | no => yes
-  | inap => inap
+open CascadeResearch.B015.GapCode.Ans
 
-@[simp] theorem neg_neg (a : Ans) : a.neg.neg = a := by cases a <;> rfl
-
-theorem neg_eq_iff (a b : Ans) : a.neg = b ↔ a = b.neg := by
+theorem neg_eq_iff (a b : Ans) : neg a = b ↔ a = neg b := by
   cases a <;> cases b <;> decide
 
 /-- **(2e)** Membership in a negated field. -/
@@ -576,22 +575,22 @@ variable {X Y T : Type*}
 
 /-- **(2e)** The field of the negated question is the negated field. -/
 theorem field_neg (Γ : X → Y → Prop) (q : X → Y → Ans) (E : Set X) (R : Set Y) :
-    field Γ (fun x y => (q x y).neg) E R = Ans.neg '' field Γ q E R := by
+    field Γ (fun x y => neg (q x y)) E R = neg '' field Γ q E R := by
   ext a
   rw [Ans.mem_neg_image]
   simp only [field, Set.mem_setOf_eq, Ans.neg_eq_iff]
 
 /-- **(2e)** The test for `a` of the negated question is the test for `neg a` of the original. -/
 theorem test_neg (C : T → Y → Prop) (g : T → Y → Ans) (R : Set Y) (a : Ans) :
-    Test C (fun t y => (g t y).neg) R a = Test C g R a.neg := by
+    Test C (fun t y => neg (g t y)) R a = Test C g R (neg a) := by
   ext t
   simp only [Test, Set.mem_setOf_eq, Ans.neg_eq_iff]
 
 /-- The negated question is adequate for every interface adequate for the original. -/
 theorem adequate_neg {Γ : X → Y → Prop} {q : X → Y → Ans} {τ : X → T}
-    (h : Adequate Γ q τ) : Adequate Γ (fun x y => (q x y).neg) τ := by
+    (h : Adequate Γ q τ) : Adequate Γ (fun x y => neg (q x y)) τ := by
   obtain ⟨C, g, hC, hg⟩ := h
-  exact ⟨C, fun t y => (g t y).neg, hC, fun x y hΓ => congrArg Ans.neg (hg x y hΓ)⟩
+  exact ⟨C, fun t y => neg (g t y), hC, fun x y hΓ => congrArg neg (hg x y hΓ)⟩
 
 end Negation
 
@@ -636,6 +635,8 @@ theorem agreeOn_imp_iff (𝒪 : Set (Set α)) (O' : Set α) :
 end Agree
 
 namespace Ans
+
+open CascadeResearch.B015.GapCode.Ans
 
 /-- The yes test and the test negation makes available. -/
 def 𝒪₁ : Set (Set Ans) := {{yes}, {no}}
@@ -733,7 +734,7 @@ variable {Γ : X → Y → Prop} {q : X → Y → A} {τ : X → T} {C : T → Y
 /-- **(4)** Nonemptiness of `E`'s field for a new partner is read off the profile. -/
 theorem field_nonempty_iff_meets (hC : ∀ x y, Γ x y ↔ C (τ x) y)
     (hg : ∀ x y, Γ x y → q x y = g (τ x) y) (E : Set X) (R' : Set Y) :
-    (field Γ q E R').Nonempty ↔ Meets (τ '' E) (⋃ a, Test C g R' a) := by
+    (field Γ q E R').Nonempty ↔ (τ '' E ∩ ⋃ a, Test C g R' a).Nonempty := by
   constructor
   · rintro ⟨a, ha⟩
     obtain ⟨t, htE, htS⟩ := (mem_field_iff_meets hC hg E R' a).1 ha
@@ -746,7 +747,7 @@ theorem field_nonempty_iff_meets (hC : ∀ x y, Γ x y ↔ C (τ x) y)
 theorem field_replEvidence_eq (hC : ∀ x y, Γ x y ↔ C (τ x) y)
     (hg : ∀ x y, Γ x y → q x y = g (τ x) y) (φ : T → Prop) (Rest : Set X) (R' : Set Y) :
     field Γ q (replEvidence τ φ Rest) R' =
-      {a | Meets (τ '' Rest ∩ {t | φ t}) (Test C g R' a)} := by
+      {a | (τ '' Rest ∩ {t | φ t} ∩ Test C g R' a).Nonempty} := by
   ext a
   rw [mem_field_iff_meets hC hg, image_replEvidence]
   rfl
@@ -755,8 +756,8 @@ theorem field_replEvidence_eq (hC : ∀ x y, Γ x y ↔ C (τ x) y)
 theorem replaces_iff_meets (hC : ∀ x y, Γ x y ↔ C (τ x) y)
     (hg : ∀ x y, Γ x y → q x y = g (τ x) y) (φ : T → Prop) (E Rest : Set X) (R' : Set Y) :
     Replaces Γ q τ φ E Rest R' ↔
-      Meets (τ '' E) (⋃ a, Test C g R' a) ∧
-        ∃ a, ∀ b, Meets (τ '' Rest ∩ {t | φ t}) (Test C g R' b) → b = a := by
+      (τ '' E ∩ ⋃ a, Test C g R' a).Nonempty ∧
+        ∃ a, ∀ b, (τ '' Rest ∩ {t | φ t} ∩ Test C g R' b).Nonempty → b = a := by
   rw [Replaces, field_nonempty_iff_meets hC hg, field_replEvidence_eq hC hg]
   rfl
 

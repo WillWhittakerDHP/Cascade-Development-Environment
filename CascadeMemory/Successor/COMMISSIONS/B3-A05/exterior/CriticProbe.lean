@@ -161,14 +161,16 @@ theorem orgOut_participants_settled :
 /-! ## P5. Exact detection is doing the decisive work -/
 
 
-def ΓW (org : Org) : Set (Inside × Outside) := {m | B3A05.lawfulLimit org m = true}
-
-instance (org : Org) (m : Inside × Outside) : Decidable (m ∈ ΓW org) :=
-  inferInstanceAs (Decidable (B3A05.lawfulLimit org m = true))
-
-theorem incomplete_detection :
-    Field.Underdetermined (restrict (ΓW orgOut) (ev true false)) (isolates orgOut ∘ Prod.fst) ∧
-      Field.Determined (restrict (ΓW orgOut) (ev true true)) (isolates orgOut ∘ Prod.fst) false := by
+/-- With the reading law weakened to soundness only (`B3A05.lawfulLimit`, supply `B3A05.ΓLimit`),
+the tested negative no longer settles isolation while the tested positive still settles its
+failure.  This probe's statement was the same as `B3A05.limit_negative_open_positive_settled`
+(in `Drain.lean`), which is the one statement kept; the probe's own witnesses and proof remain
+here as a second proof of it. -/
+example :
+    Field.Underdetermined (restrict (B3A05.ΓLimit orgOut) (ev true false))
+        (isolates orgOut ∘ Prod.fst) ∧
+      Field.Determined (restrict (B3A05.ΓLimit orgOut) (ev true true))
+        (isolates orgOut ∘ Prod.fst) false := by
   refine ⟨⟨(xs 2 .seated .clear .charged, ⟨true, false⟩), by decide,
       (xs 0 .seated .clear .charged, ⟨true, false⟩), by decide, by decide⟩,
     ⟨⟨(xs 0 .seated .clear .charged, ⟨true, true⟩), by decide⟩, ?_⟩⟩

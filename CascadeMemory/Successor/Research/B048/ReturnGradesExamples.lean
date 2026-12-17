@@ -1,4 +1,5 @@
 import Research.B048.UnavoidableCuts
+import Research.B048.TwoPartReturn
 
 /-!
 # B048 · Separating the grades of warrant for a joint return
@@ -19,30 +20,26 @@ namespace Research.B048.UnavoidableCuts.Examples
 
 open Research.B048.OrderedCuts Research.B048.UnavoidableCuts
 
-inductive Ltr | a | s | d | b | c
-  deriving DecidableEq, Repr
+/-! The letters, the two alphabets and the lead example's admitted words are those of
+`Research/B048/TwoPartReturn.lean` (`Ev`, `inA`, `inB`, `admittedWords`). -/
 
-open Ltr
+open B048.TwoPart (Ev inA inB admittedWords admittedWords_eq)
+open B048.TwoPart.Ev
 
-def inA : Ltr → Bool
-  | a => true | s => true | d => true | _ => false
-def inB : Ltr → Bool
-  | b => true | c => true | s => true | _ => false
-
-def A : Ltr → Prop := fun x => inA x = true
-def B : Ltr → Prop := fun x => inB x = true
+def A : Ev → Prop := fun x => inA x = true
+def B : Ev → Prop := fun x => inB x = true
 instance : DecidablePred A := fun x => inferInstanceAs (Decidable (inA x = true))
 instance : DecidablePred B := fun x => inferInstanceAs (Decidable (inB x = true))
 
 /-- Realizing words equal a given finite list, from two `decide`-checkable inclusions. -/
-theorem realizes_iff_of {u v : List Ltr} (W : List (List Ltr))
+theorem realizes_iff_of {u v : List Ev} (W : List (List Ev))
     (h1 : ∀ x ∈ merges A B (u.length + v.length) u v, x ∈ W)
-    (h2 : ∀ x ∈ W, x ∈ merges A B (u.length + v.length) u v) (w : List Ltr) :
+    (h2 : ∀ x ∈ W, x ∈ merges A B (u.length + v.length) u v) (w : List Ev) :
     Realizes A B w u v ↔ w ∈ W := by
   rw [realizes_iff_mem_merges]
   exact ⟨h1 w, h2 w⟩
 
-theorem passes_iff_bounded {w u v : List Ltr} {c : ℕ × ℕ} :
+theorem passes_iff_bounded {w u v : List Ev} {c : ℕ × ℕ} :
     PassesThrough A B w u v c ↔
       ∃ k ∈ List.range (w.length + 1),
         proj A (w.take k) = u.take c.1 ∧ proj B (w.take k) = v.take c.2 := by
@@ -52,7 +49,7 @@ theorem passes_iff_bounded {w u v : List Ltr} {c : ℕ × ℕ} :
   · rintro ⟨k, hk, h⟩; exact ⟨k, by have := List.mem_range.1 hk; omega, h⟩
 
 /-- Unavoidable cuts of a pair with known realizing words `W`, from a `decide`-checkable table. -/
-theorem unavoidable_iff_of {u v : List Ltr} (W : List (List Ltr))
+theorem unavoidable_iff_of {u v : List Ev} (W : List (List Ev))
     (hW : ∀ w, Realizes A B w u v ↔ w ∈ W) (U : List (ℕ × ℕ))
     (htab : ∀ i < u.length + 1, ∀ j < v.length + 1,
       ((∀ w ∈ W, ∃ k ∈ List.range (w.length + 1), proj A (w.take k) = u.take i ∧
@@ -72,20 +69,20 @@ theorem unavoidable_iff_of {u v : List Ltr} (W : List (List Ltr))
 
 /-! ## Example 1 (lead): (ii) certain somewhere, but not (iii) certain state -/
 
-def u1 : List Ltr := [a, s, d]
-def v1 : List Ltr := [b, c, s]
+def u1 : List Ev := [a, s, d]
+def v1 : List Ev := [b, c, s]
 def sA1 : ℕ → ℕ := fun i => [0, 1, 0, 1].getD i 0
 def sB1 : ℕ → ℕ := fun j => [0, 1, 2, 1].getD j 0
 
-def W1 : List (List Ltr) := [[a, b, c, s, d], [b, a, c, s, d], [b, c, a, s, d]]
-
-theorem ex1_realizes_iff (w : List Ltr) : Realizes A B w u1 v1 ↔ w ∈ W1 :=
-  realizes_iff_of W1 (by decide) (by decide) w
+/-- The realizing words of the lead example are `admittedWords`
+(`= [[a, b, c, s, d], [b, a, c, s, d], [b, c, a, s, d]]`, `admittedWords_eq`). -/
+theorem ex1_realizes_iff (w : List Ev) : Realizes A B w u1 v1 ↔ w ∈ admittedWords :=
+  realizes_iff_of admittedWords (by decide) (by decide) w
 
 theorem ex1_certainReturn : CertainReturn A B u1 v1 sA1 sB1 := by
   intro w hw
-  rw [ex1_realizes_iff] at hw
-  simp only [W1, List.mem_cons, List.not_mem_nil, or_false] at hw
+  rw [ex1_realizes_iff, admittedWords_eq] at hw
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
   rcases hw with rfl | rfl | rfl
   · exact ⟨2, 5, by decide, by decide, by decide⟩
   · exact ⟨1, 4, by decide, by decide, by decide⟩
@@ -117,7 +114,7 @@ theorem ex1_not_identified : ¬ IdentifiedReturn A B u1 v1 sA1 sB1 :=
 /-- The unavoidable cuts of the lead example: `∅`, `{a,b,c}`, `{a,b,c,s}` and everything. -/
 theorem ex1_unavoidable_iff (c : ℕ × ℕ) :
     Unavoidable A B u1 v1 c ↔ c ∈ [(0, 0), (1, 2), (2, 3), (3, 3)] :=
-  unavoidable_iff_of W1 ex1_realizes_iff [(0, 0), (1, 2), (2, 3), (3, 3)] (by decide)
+  unavoidable_iff_of admittedWords ex1_realizes_iff [(0, 0), (1, 2), (2, 3), (3, 3)] (by decide)
     (by intro c hc; simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
         rcases hc with rfl | rfl | rfl | rfl <;> exact ⟨by decide, by decide⟩) c
 
@@ -133,14 +130,14 @@ No shared letters.  `u = a` with `A`-states `0,0` (the letter `a` leaves `A`'s s
 but the cut reached after one letter is `(1,0)` in `abc` and `(0,1)` in `bac`, `bca`; the only
 unavoidable cuts are `(0,0)` and `(1,2)`, with distinct states `(0,0)` and `(0,1)`. -/
 
-def u2 : List Ltr := [a]
-def v2 : List Ltr := [b, c]
+def u2 : List Ev := [a]
+def v2 : List Ev := [b, c]
 def sA2 : ℕ → ℕ := fun _ => 0
 def sB2 : ℕ → ℕ := fun j => [0, 0, 1].getD j 0
 
-def W2 : List (List Ltr) := [[a, b, c], [b, a, c], [b, c, a]]
+def W2 : List (List Ev) := [[a, b, c], [b, a, c], [b, c, a]]
 
-theorem ex2_realizes_iff (w : List Ltr) : Realizes A B w u2 v2 ↔ w ∈ W2 :=
+theorem ex2_realizes_iff (w : List Ev) : Realizes A B w u2 v2 ↔ w ∈ W2 :=
   realizes_iff_of W2 (by decide) (by decide) w
 
 theorem ex2_certainState : CertainState A B u2 v2 sA2 sB2 := by
@@ -174,24 +171,23 @@ theorem ex2_not_identified : ¬ IdentifiedReturn A B u2 v2 sA2 sB2 := by
 The lead example truncated through `s`: `u = a s` (`A`-states `0,1,0`), `v = b c s`
 (`B`-states `0,1,2,1`).  `bacs` returns to `(0,1)` at prefixes 1 and 4; `abcs` has no return. -/
 
-def u3 : List Ltr := [a, s]
-def v3 : List Ltr := [b, c, s]
+def u3 : List Ev := [a, s]
 def sA3 : ℕ → ℕ := fun i => [0, 1, 0].getD i 0
-def sB3 : ℕ → ℕ := fun j => [0, 1, 2, 1].getD j 0
+/-! The `B` part is the lead example's: `v1` with states `sB1`. -/
 
-def W3 : List (List Ltr) := [[a, b, c, s], [b, a, c, s], [b, c, a, s]]
+def W3 : List (List Ev) := [[a, b, c, s], [b, a, c, s], [b, c, a, s]]
 
-theorem ex3_realizes_iff (w : List Ltr) : Realizes A B w u3 v3 ↔ w ∈ W3 :=
+theorem ex3_realizes_iff (w : List Ev) : Realizes A B w u3 v1 ↔ w ∈ W3 :=
   realizes_iff_of W3 (by decide) (by decide) w
 
-theorem ex3_possibleReturn : PossibleReturn A B u3 v3 sA3 sB3 :=
+theorem ex3_possibleReturn : PossibleReturn A B u3 v1 sA3 sB1 :=
   ⟨[b, a, c, s], (ex3_realizes_iff _).2 (by decide), 1, 4, by decide, by decide, by decide⟩
 
-theorem ex3_not_certainReturn : ¬ CertainReturn A B u3 v3 sA3 sB3 := by
+theorem ex3_not_certainReturn : ¬ CertainReturn A B u3 v1 sA3 sB1 := by
   intro h
   obtain ⟨k₁, k₂, h12, hk2, he⟩ := h [a, b, c, s] ((ex3_realizes_iff _).2 (by decide))
-  have r : ∀ k₂ < 5, ∀ k₁ < k₂, jointState A B sA3 sB3 [a, b, c, s] k₁ ≠
-      jointState A B sA3 sB3 [a, b, c, s] k₂ := by decide
+  have r : ∀ k₂ < 5, ∀ k₁ < k₂, jointState A B sA3 sB1 [a, b, c, s] k₁ ≠
+      jointState A B sA3 sB1 [a, b, c, s] k₂ := by decide
   exact r k₂ (by simp at hk2; omega) k₁ h12 he
 
 /-! ## Joinability of the three examples (so `grades_chain` applies to each) -/
@@ -199,7 +195,7 @@ theorem ex3_not_certainReturn : ¬ CertainReturn A B u3 v3 sA3 sB3 := by
 theorem ex_joinable :
     ((∀ x ∈ u1, A x) ∧ (∀ x ∈ v1, B x) ∧ shared A B u1 = shared A B v1) ∧
     ((∀ x ∈ u2, A x) ∧ (∀ x ∈ v2, B x) ∧ shared A B u2 = shared A B v2) ∧
-    ((∀ x ∈ u3, A x) ∧ (∀ x ∈ v3, B x) ∧ shared A B u3 = shared A B v3) := by
+    ((∀ x ∈ u3, A x) ∧ (∀ x ∈ v1, B x) ∧ shared A B u3 = shared A B v1) := by
   decide
 
 end Research.B048.UnavoidableCuts.Examples

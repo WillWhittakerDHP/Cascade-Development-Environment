@@ -85,8 +85,8 @@ def R0' : Bool → Bool → Prop := fun t v => t = false ∧ v = true
 
 theorem functional_embedding_survives :
     (∀ f f' : Unit → Bool, ProfileEq (Tests {Rt}) (graph f) (graph f') →
-        PEquiv {R0'} (comp (graph f) (fun t t' : Bool => t = t'))
-          (comp (graph f') (fun t t' : Bool => t = t'))) ∧
+        PEquiv {R0'} (Relation.Comp (graph f) (fun t t' : Bool => t = t'))
+          (Relation.Comp (graph f') (fun t t' : Bool => t = t'))) ∧
       ¬ (∀ S' ∈ Tests ({R0'} : Set (Bool → Bool → Prop)),
           Pre (fun t t' : Bool => t = t') S' ∈ UnionClosure (Tests {Rt})) := by
   constructor
@@ -99,7 +99,7 @@ theorem functional_embedding_survives :
     obtain ⟨_, ⟨R', hR', rfl⟩, v, rfl⟩ := hS
     rw [mem_singleton_iff] at hR'
     subst hR'
-    simp only [mem_setOf_eq, comp, R0']
+    simp only [mem_setOf_eq, Relation.Comp, R0']
     cases hf : f u <;> cases hf' : f' u <;> simp_all
   · intro h
     have hm := h {t | R0' t true} ⟨R0', rfl, true, rfl⟩

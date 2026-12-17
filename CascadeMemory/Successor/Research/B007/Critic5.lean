@@ -22,7 +22,7 @@ def S : Setup Unit (Fin 1) := ⟨Set.univ, fun _ => ∅⟩
 theorem not_dep (x y : Fin 1) : ¬ S.Dep x y := by
   rintro ⟨B, hB, -⟩; simp [S] at hB
 
-theorem wf : WellFounded (Ante S) := ⟨fun a => ⟨a, fun y h => absurd h (not_dep _ _)⟩⟩
+theorem wf : WellFounded (flip S.Dep) := ⟨fun a => ⟨a, fun y h => absurd h (not_dep _ _)⟩⟩
 
 /-- A computed entry whose rule reads itself (not an antecedent). -/
 def selfRule : Fin 1 → (Fin 1 → Option ℕ) → Option ℕ := fun d κ => κ d
@@ -78,7 +78,7 @@ theorem loc : Local S rule := by
   · exact h 2 dep12
   · exact h 1 dep21
 
-theorem not_wf : ¬ WellFounded (Ante S) := by
+theorem not_wf : ¬ WellFounded (flip S.Dep) := by
   intro h
   have := h.asymmetric (a := 1) (b := 2)
   exact this dep21 dep12

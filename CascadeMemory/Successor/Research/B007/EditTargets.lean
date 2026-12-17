@@ -410,28 +410,25 @@ theorem law_vs_reading :
 
 /-! ### Target 3: the history sees what the state forgets -/
 
-def hN : H := [.assert 0 true (ind 0), .reply 0]
+/-! The history that never withdraws is Target 2's `hL` (one reading, one reply). -/
 def hI : H := [.assert 0 true (ind 0), .withdraw 0, .reply 0, .readmit 0]
-
-theorem fam_hN : fam S (run S pol hN) = {m | m 0 = true} := by
-  ext m; simp [mem_famS, hN, run, step, St.init, Function.update_apply, cond, ind, Fin.forall_fin_two]
 
 theorem fam_hI : fam S (run S pol hI) = {m | m 0 = true} := by
   ext m; simp [mem_famS, hI, run, step, St.init, Function.update_apply, cond, ind, Fin.forall_fin_two]
 
-/-- **Target 3, history side.**  `hI` withdraws entry 0, gives the reply, and readmits entry 0; `hN`
+/-- **Target 3, history side.**  `hI` withdraws entry 0, gives the reply, and readmits entry 0; `hL`
 never withdraws.  Same present family, same present recommendations, same named valve; but the frozen
 Q2 reads the withdrawal: the reply in `hI` was not warranted when made. -/
 theorem history_sees_withdrawal :
-    fam S (run S pol hI) = fam S (run S pol hN) ∧ Q3 S pol R hI = Q3 S pol R hN ∧
-      Q1 hI 2 = Q1 hN 1 ∧ Q2 S pol R hN 1 ∧ ¬ Q2 S pol R hI 2 := by
-  refine ⟨by rw [fam_hI, fam_hN], by simp only [Q3, Warranted, fam_hI, fam_hN], rfl, ?_, ?_⟩
+    fam S (run S pol hI) = fam S (run S pol hL) ∧ Q3 S pol R hI = Q3 S pol R hL ∧
+      Q1 hI 2 = Q1 hL 1 ∧ Q2 S pol R hL 1 ∧ ¬ Q2 S pol R hI 2 := by
+  refine ⟨by rw [fam_hI, fam_hL], by simp only [Q3, Warranted, fam_hI, fam_hL], rfl, ?_, ?_⟩
   · refine ⟨0, rfl, fun m hm => ?_⟩
-    have e : run S pol (hN.take 1 ++ [.reply 0]) = run S pol (hN.take 1) := run_append_reply S pol _ 0
-    change m ∈ fam S (run S pol (hN.take 1)) at hm
+    have e : run S pol (hL.take 1 ++ [.reply 0]) = run S pol (hL.take 1) := run_append_reply S pol _ 0
+    change m ∈ fam S (run S pol (hL.take 1)) at hm
     rw [← e] at hm
-    change m ∈ fam S (run S pol hN) at hm
-    rw [fam_hN] at hm; exact hm
+    change m ∈ fam S (run S pol hL) at hm
+    rw [fam_hL] at hm; exact hm
   · rintro ⟨a, ha, hw⟩
     have ha' : a = 0 := by simp [Q1, hI, replyOf] at ha; exact ha.symm
     subst ha'
@@ -527,10 +524,9 @@ def idL : P → ℕ → Prop := fun c m => c m
 
 abbrev H := History ℕ (Fin 4) P Unit
 
-/-- Dependents keep what they said. -/
+/-- Dependents keep what they said.  "Snapshot" — a copy keeps what its original said — is, as a
+dependent-token policy, this same update; the two descriptions name one policy. -/
 def stale : Policy (Fin 4) P := fun _ _ o => o
-/-- A copy keeps what its original said (as a dependent-token policy, the same update as `stale`). -/
-def snapshot : Policy (Fin 4) P := fun _ _ o => o
 /-- Dependents recompute from the corrected premise by their own rule `r`. -/
 def rederive (r : Fin 4 → P → P) : Policy (Fin 4) P := fun d p _ => r d p
 /-- Dependents take the corrected premise's content. -/
@@ -542,7 +538,6 @@ def rule (p : P) : P := fun m => (∀ m', p m' → 5 < m') → 5 < m
 /-- Re-derivation: the inference by `rule`, the copy by copying. -/
 def r71 : Fin 4 → P → P := fun d p => if d = 1 then rule p else p
 
-theorem stale_eq_snapshot : stale = snapshot := rfl
 theorem reference_eq_rederive_id : reference = rederive (fun _ p => p) := rfl
 
 def pre : H := [.assert 0 (· = 7) idL, .infer 1 (5 < ·) idL, .infer 2 (· = 7) idL]
@@ -590,7 +585,6 @@ theorem fam_h_keep (pol : Policy (Fin 4) P) (hpol : ∀ d p o, pol d p o = o) :
   omega
 
 theorem fam_h_stale : fam S (run S stale h) = ∅ := fam_h_keep stale fun _ _ _ => rfl
-theorem fam_h_snapshot : fam S (run S snapshot h) = ∅ := fam_h_keep snapshot fun _ _ _ => rfl
 
 theorem fam_h_reference : fam S (run S reference h) = {3} := by
   ext m
@@ -635,15 +629,16 @@ theorem rederive_ne_reference_content :
   have := congrFun (Option.some.inj heq) 4
   simp [rule] at this
 
-/-- **Target 4.**  Stale and snapshot coincide (as policies, definitionally); re-derivation and
-reference coincide on the family (`{3}`) and with withdraw-then-admit, but not on contents; the two
-classes differ.  So a history containing a correction does not determine a family without a policy. -/
+/-- **Target 4.**  Stale and snapshot coincide (as policies they are one definition, `stale`);
+re-derivation and reference coincide on the family (`{3}`) and with withdraw-then-admit, but not on
+contents; the two classes differ.  So a history containing a correction does not determine a family
+without a policy. -/
 theorem correction_needs_policy :
-    fam S (run S stale h) = ∅ ∧ fam S (run S snapshot h) = ∅ ∧
+    fam S (run S stale h) = ∅ ∧
       fam S (run S reference h) = {3} ∧ fam S (run S (rederive r71) h) = {3} ∧
       fam S (run S stale hwa) = {3} ∧
       ¬ ∃ F : H → Set ℕ, ∀ pol, fam S (run S pol h) = F h := by
-  refine ⟨fam_h_stale, fam_h_snapshot, fam_h_reference, fam_h_rederive, fam_hwa stale, ?_⟩
+  refine ⟨fam_h_stale, fam_h_reference, fam_h_rederive, fam_hwa stale, ?_⟩
   rintro ⟨F, hF⟩
   have e := (hF stale).trans (hF reference).symm
   rw [fam_h_stale, fam_h_reference] at e

@@ -48,18 +48,10 @@ theorem descends_iUnion {ι : Sort*} {L : ι → Set X} (h : ∀ i, Descends Γ 
   simp only [mem_iUnion]
   exact exists_congr fun i => (descends_iff_fibre Γ f (L i)).1 (h i) x hx x' hx' e
 
-/-- Descent is monotone in the description: a law descending along `f` descends along any
-finer description `g` with `f = h ∘ g`. -/
-theorem descends_of_factor {W : Type*} {g : X → W} (h : W → Y) (hfg : ∀ x ∈ Γ, f x = h (g x))
-    {L : Set X} (hd : Descends Γ f L) : Descends Γ g L := by
-  obtain ⟨L', hL'⟩ := hd
-  exact ⟨h ⁻¹' L', fun x hx => by rw [hL' x hx, hfg x hx]; rfl⟩
-
-/-- Descent on a restricted background is inherited by every smaller background. -/
-theorem descends_mono {Γ' : Set X} (hΓ : Γ' ⊆ Γ) {L : Set X} (hd : Descends Γ f L) :
-    Descends Γ' f L := by
-  obtain ⟨L', hL'⟩ := hd
-  exact ⟨L', fun x hx => hL' x (hΓ hx)⟩
+/-! Descent is monotone in the description (a law descending along `f` descends along any finer
+description `g` with `f = h ∘ g`) and is inherited by every smaller background: these are
+`Descends.of_factor` and `Descends.mono` in `Research/LawTransport/PipesOutlets.lean`, the one
+statement of each. -/
 
 /-- The background can carry a law the free family cannot: on `Γ`, a law descends as soon
 as it is constant on the fibres *within `Γ`*; enlarging the background can break that. -/

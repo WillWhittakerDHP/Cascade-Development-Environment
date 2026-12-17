@@ -45,14 +45,11 @@ lemma B_sub_empty {i : Fin n} {x : Val n k i.castSucc} {y : Val n k i.succ} :
   · simp [h]
   · simp [h]
 
-def Pa : (sharp n k).Path := fun l => va l
-def Pb : (sharp n k).Path := fun l => vb l
+lemma avl_va : (sharp n k).Avl ∅ va := fun _ => ⟨trivial, B_sub_empty.2 (Or.inr rfl)⟩
+lemma avl_vb : (sharp n k).Avl ∅ vb := fun _ => ⟨trivial, B_sub_empty.2 (Or.inl rfl)⟩
 
-lemma avl_Pa : (sharp n k).Avl ∅ Pa := fun _ => ⟨trivial, B_sub_empty.2 (Or.inr rfl)⟩
-lemma avl_Pb : (sharp n k).Avl ∅ Pb := fun _ => ⟨trivial, B_sub_empty.2 (Or.inl rfl)⟩
-
-theorem H1 : (sharp n k).H1 := ⟨Pa, avl_Pa, rfl⟩
-theorem H2 : (sharp n k).H2 := ⟨Pb, avl_Pb, rfl⟩
+theorem H1 : (sharp n k).H1 := ⟨va, avl_va, rfl⟩
+theorem H2 : (sharp n k).H2 := ⟨vb, avl_vb, rfl⟩
 
 theorem H3 : ¬ (sharp n k).Avail ∅ := by
   rintro ⟨Q, hQ, h0, hn⟩
@@ -122,7 +119,7 @@ theorem local_extends (i : Fin n) (x : Val n k i.castSucc) (y : Val n k i.succ)
 /-! ## Crossings of the sharp structure -/
 
 lemma val_cases {i j : Fin (n+1)} (hij : i < j) {R : (sharp n k).Path}
-    (hR : R ∈ Fintype.piFinset ((sharp n k).T Pa Pb i j)) (l : Fin (n+1)) :
+    (hR : R ∈ Fintype.piFinset ((sharp n k).T va vb i j)) (l : Fin (n+1)) :
     (l ≤ i ∧ R l = va l) ∨ (j ≤ l ∧ R l = vb l) ∨
       (i < l ∧ l < j ∧ R l ≠ va l ∧ R l ≠ vb l) := by
   have hl := Fintype.mem_piFinset.1 hR l
@@ -137,7 +134,7 @@ lemma val_cases {i j : Fin (n+1)} (hij : i < j) {R : (sharp n k).Path}
       exact Or.inr (Or.inr ⟨not_le.1 h1, not_le.1 h2, hl.2.1, hl.2.2⟩)
 
 lemma shape {i j : Fin (n+1)} (hij : i < j) {R : (sharp n k).Path}
-    (hR : R ∈ Fintype.piFinset ((sharp n k).T Pa Pb i j)) :
+    (hR : R ∈ Fintype.piFinset ((sharp n k).T va vb i j)) :
     (∀ l, R l = va l ↔ l ≤ i) ∧ (∀ l, R l = vb l ↔ j ≤ l) := by
   refine ⟨fun l => ?_, fun l => ?_⟩
   · rcases val_cases hij hR l with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, h', h'', -⟩
@@ -151,7 +148,7 @@ lemma shape {i j : Fin (n+1)} (hij : i < j) {R : (sharp n k).Path}
     · exact ⟨fun _ => h, fun _ => h'⟩
     · exact ⟨fun e => absurd e h'', fun e => absurd h' (not_lt.2 e)⟩
 
-lemma crossShape {R : (sharp n k).Path} (hR : R ∈ (sharp n k).cross Pa Pb) :
+lemma crossShape {R : (sharp n k).Path} (hR : R ∈ (sharp n k).cross va vb) :
     ∃ i j : Fin (n+1), i < j ∧ (∀ l, R l = va l ↔ l ≤ i) ∧ (∀ l, R l = vb l ↔ j ≤ l) := by
   obtain ⟨⟨i, j⟩, hij, hR⟩ := mem_biUnion.1 hR
   have hij : i < j := (mem_filter.1 hij).2
@@ -184,8 +181,8 @@ lemma agree {R R' : (sharp n k).Path} (h : (sharp n k).blk R' ⊆ (sharp n k).bl
   exact ⟨hm₂, he⟩
 
 /-- Distinct crossings have incomparable blocker sets: inclusion forces equality. -/
-theorem eq_of_blk_subset {R R' : (sharp n k).Path} (hR : R ∈ (sharp n k).cross Pa Pb)
-    (hR' : R' ∈ (sharp n k).cross Pa Pb) (h : (sharp n k).blk R' ⊆ (sharp n k).blk R) :
+theorem eq_of_blk_subset {R R' : (sharp n k).Path} (hR : R ∈ (sharp n k).cross va vb)
+    (hR' : R' ∈ (sharp n k).cross va vb) (h : (sharp n k).blk R' ⊆ (sharp n k).blk R) :
     R' = R := by
   obtain ⟨i, j, hij, ha, hb⟩ := crossShape hR
   obtain ⟨i', j', hij', ha', hb'⟩ := crossShape hR'
@@ -242,29 +239,29 @@ theorem eq_of_blk_subset {R R' : (sharp n k).Path} (hR : R ∈ (sharp n k).cross
 /-! ## The minimal withdrawals and their number -/
 
 theorem minimal_iff {W : Finset (Rep n k)} :
-    Minimal (sharp n k).Avail W ↔ ∃ R ∈ (sharp n k).cross Pa Pb, W = (sharp n k).blk R := by
+    Minimal (sharp n k).Avail W ↔ ∃ R ∈ (sharp n k).cross va vb, W = (sharp n k).blk R := by
   constructor
   · intro hW
-    exact (sharp n k).minimal_eq_blk H3 avl_Pa rfl avl_Pb rfl hW
+    exact (sharp n k).minimal_eq_blk H3 avl_va rfl avl_vb rfl hW
   · rintro ⟨R, hR, rfl⟩
     obtain ⟨i, j, hij, ha, hb⟩ := crossShape hR
     have hR0 : R 0 = (sharp n k).lo := (ha 0).2 (Fin.zero_le _)
     have hRn : R (Fin.last n) = (sharp n k).ro := (hb _).2 (Fin.le_last _)
     refine ⟨⟨R, (sharp n k).avl_iff.2 ⟨fun _ => trivial, subset_rfl⟩, hR0, hRn⟩, ?_⟩
     intro W' hW' hsub
-    obtain ⟨R', hR', hav, -, -⟩ := (sharp n k).exists_cross H3 avl_Pa rfl avl_Pb rfl hW'
+    obtain ⟨R', hR', hav, -, -⟩ := (sharp n k).exists_cross H3 avl_va rfl avl_vb rfl hW'
     rw [(sharp n k).avl_iff] at hav
     have := eq_of_blk_subset hR hR' (hav.2.trans hsub)
     rw [← this]; exact hav.2
 
 /-- Distinct crossings give incomparable minimal withdrawals. -/
-theorem blk_incomparable {R R' : (sharp n k).Path} (hR : R ∈ (sharp n k).cross Pa Pb)
-    (hR' : R' ∈ (sharp n k).cross Pa Pb) (hne : R ≠ R') :
+theorem blk_incomparable {R R' : (sharp n k).Path} (hR : R ∈ (sharp n k).cross va vb)
+    (hR' : R' ∈ (sharp n k).cross va vb) (hne : R ≠ R') :
     ¬ (sharp n k).blk R ⊆ (sharp n k).blk R' :=
   fun h => hne (eq_of_blk_subset hR' hR h)
 
 lemma card_T (i j l : Fin (n+1)) :
-    ((sharp n k).T Pa Pb i j l).card = if l ∈ Ioo i j then k - 2 else 1 := by
+    ((sharp n k).T va vb i j l).card = if l ∈ Ioo i j then k - 2 else 1 := by
   unfold Layered.T
   by_cases ha : l ≤ i
   · have : l ∉ Ioo i j := fun h => absurd (mem_Ioo.1 h).1 (not_lt.2 ha)
@@ -276,7 +273,7 @@ lemma card_T (i j l : Fin (n+1)) :
       have hc2 : l < j := not_le.1 hb
       have hc : l ∈ Ioo i j := mem_Ioo.2 ⟨hc1, hc2⟩
       rw [if_neg ha, if_neg hb, if_pos hc,
-        Layered.card_filter_ne_ne (a := Pa l) (b := Pb l) (va_ne_vb l)]
+        Layered.card_filter_ne_ne (a := va l) (b := vb l) (va_ne_vb l)]
       have h0 : (l : ℕ) ≠ 0 := by
         intro h; rw [Fin.lt_def] at hc1; omega
       have hn : (l : ℕ) ≠ n := by
@@ -286,7 +283,7 @@ lemma card_T (i j l : Fin (n+1)) :
       have : e n k l = k - 2 := by unfold e; rw [if_neg (by omega)]
       omega
 
-theorem card_cross : ((sharp n k).cross Pa Pb).card = M n k := by
+theorem card_cross : ((sharp n k).cross va vb).card = M n k := by
   unfold Layered.cross
   rw [card_biUnion, ← pairSum_eq_M]
   · refine sum_congr rfl fun ij _ => ?_
@@ -310,7 +307,7 @@ theorem card_cross : ((sharp n k).cross Pa Pb).card = M n k := by
 crossings (the count is `minimal_encard`). -/
 theorem minimal_set_eq :
     {W : Finset (Rep n k) | Minimal (sharp n k).Avail W} =
-      ↑(((sharp n k).cross Pa Pb).image (sharp n k).blk) := by
+      ↑(((sharp n k).cross va vb).image (sharp n k).blk) := by
   ext W
   simp only [Set.mem_setOf_eq, coe_image, Set.mem_image, mem_coe, minimal_iff]
   constructor

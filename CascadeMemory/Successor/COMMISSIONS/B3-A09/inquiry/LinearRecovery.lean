@@ -363,6 +363,7 @@ end Structural
 
 section Conditioning
 
+section
 variable {V W Z : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W]
   [NormedSpace ℝ W] [NormedAddCommGroup Z] [NormedSpace ℝ Z]
 
@@ -385,6 +386,11 @@ theorem exists_stability_iff [FiniteDimensional ℝ W] (O : V →ₗ[ℝ] W) (F 
     have : F x = Rc (O x) := by rw [← hR]; rfl
     rw [this]
     exact Rc.le_opNorm _
+
+end
+
+variable {V W Z : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W]
+  [NormedSpace ℝ W] [NormedAddCommGroup Z] [NormedSpace ℝ Z]
 
 /-- **Bounded reading error gives bounded target error.** -/
 theorem target_error_bound {O : V →ₗ[ℝ] W} {F : V →ₗ[ℝ] Z} {κ : ℝ}
