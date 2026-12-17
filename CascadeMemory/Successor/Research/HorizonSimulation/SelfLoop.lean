@@ -131,8 +131,9 @@ theorem V_star : V (star M) = lift (V M) := V_adjoin M (subset_refl _)
 
 /-! ## Target 3: `V = L` iff the horizon preorder of the self-loop extension is a simulation -/
 
-theorem none_mem_Pne_L_star : (none : Option S) ∈ Pne (star M) (L (star M)) := by
-  refine ⟨trivial, none, trivial, ⟨none, rfl⟩, ?_⟩
+theorem none_mem_P_neChoices_L_star :
+    (none : Option S) ∈ P (neChoices (star M)) (L (star M)) := by
+  refine ⟨trivial, none, ⟨trivial, ⟨none, rfl⟩⟩, ?_⟩
   rw [L_star]
   exact Set.singleton_subset_iff.2 (none_mem_lift _)
 
@@ -145,7 +146,7 @@ theorem V_eq_L_iff_star_isSim : V M = L M ↔ IsSim (star M) (hle (star M)) := b
     right
     rw [V_star, L_star, h]
   · rintro (he | h)
-    · have := none_mem_Pne_L_star M
+    · have := none_mem_P_neChoices_L_star M
       rw [he] at this
       exact this.elim
     · rw [V_star, L_star] at h

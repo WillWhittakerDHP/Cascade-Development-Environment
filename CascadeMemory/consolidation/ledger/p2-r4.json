@@ -192,6 +192,187 @@
    "callers_rewritten": {},
    "why": "distinct mathematics: L is already written through formedN (no second definition of the chain), and L = Viab is false in general (B040.AnswerHorizons.Fan; Critic.Kernels.root_formed_not_viab). Replacing either by the other would make the horizon theorems of AnswerHorizons (stated for L) false without the finite-successor hypothesis, or make viab_fixed false for L.",
    "commit": null
+  },
+  {
+   "family": "E-376ef03649080bab",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional for SufficientD (it is Sufficient I tJ {J} Γ); the equivalence with HitsD stays conditional on MeetAt",
+   "survivor": {
+    "name": "Choice.Transversal.Sufficient",
+    "file": "CascadeMemory/Successor/Research/Choice/Transversal.lean"
+   },
+   "deleted": [
+    {
+     "name": "Choice.Beyond.SufficientD",
+     "file": "CascadeMemory/Successor/Research/Choice/Beyond.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "Choice.Beyond.cellD",
+     "file": "CascadeMemory/Successor/Research/Choice/Beyond.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "Choice.Redescription.cellD_eq_jointCell_compound",
+    "Choice.Redescription.sufficientD_iff_sufficient_compound"
+   ],
+   "retained": [
+    {
+     "name": "Choice.Beyond.HitsD",
+     "why": "the hitting condition on the single tests tJ {i}: a different statement from sufficiency of the compound test, equal to it for every downward-closed issue exactly under MeetAt"
+    },
+    {
+     "name": "Choice.Beyond.meetAt_iff_forall_iff, sufficient_compound_iff_hits, sufficient_compound_iff_single, jointCell_compound_eq_single, sufficient_ofTests_iff",
+     "why": "the theorems, restated over Sufficient and jointCell at the menu {J} (were sufficientD_iff_hits, sufficientD_iff_sufficient, cellD_eq_jointCell, sufficientD_ofTests_iff)"
+    },
+    {
+     "name": "Choice.Redescription.sufficient_compound_iff_compound_hits",
+     "why": "was sufficientD_iff_compound_hits"
+    },
+    {
+     "name": "Choice.Beyond.tEx_*, disturbing_not_monotone; Choice.Redescription.jam_not_monotone, compoundMenu_not_original",
+     "why": "the non-monotone examples, over Sufficient at {{false}} and {{false, true}}"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/Choice/Beyond.lean": 20,
+    "CascadeMemory/Successor/Research/Choice/Redescription.lean": 8,
+    "CascadeMemory/Successor/Research/Choice/HistoryRealizability.lean": 4
+   },
+   "why": "a joint observation tJ : Set ι → X → P is a test family indexed by choices, and sufficiency of J for it is Sufficient at the one compound test J; Redescription proved this with no hypothesis and kept the second definition. HitsD is not SufficientD at an argument: the separating example tEx (sufficient at {false}, HitsD-monotone, not sufficient at {false, true}) is kept.",
+   "commit": "f0b69f8e"
+  },
+  {
+   "family": "E-ac5e3a178f2a2fbc",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: PairwiseWitnessed I (and DownClosed I, ∅ ∈ I)",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Choice.Beyond.PairCriterion",
+     "why": "J separates every non-resolving pair of Γ: a condition on pairs of points"
+    },
+    {
+     "name": "Choice.Transversal.Sufficient",
+     "why": "every joint cell resolves"
+    },
+    {
+     "name": "Choice.Beyond.pairCriterion_sufficient_iff",
+     "why": "the exact converse: the criterion implies sufficiency for all test families iff I is pairwise witnessed"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: PairCriterion is not Sufficient at any argument (for an issue that is not pairwise witnessed, for mentionSome Tri of B004 the criterion holds for the empty choice and sufficiency fails: Choice.Transversal.Tri_empty_not_sufficient), and it is not KCriterion 2 either: they differ at issues without ∅ (TransversalCritique's Sufficient ∅ t J Γ ↔ PairCriterion ∅ t J Γ is true, while kCriterion_needs_empty_mem shows KCriterion k ∅ t J ∅ false with Sufficient true), so writing one as the other would make one of those two boundary theorems false. Replacing the criterion by Sufficient would turn pairCriterion_sufficient_iff into a tautology and lose the characterization of pairwise-witnessed issues.",
+   "commit": null
+  },
+  {
+   "family": "E-ca08150c261060f2",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: KWitnessed k I (and DownClosed I, ∅ ∈ I)",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Choice.Beyond.KCriterion",
+     "why": "J breaks every non-resolving subset of Γ with at most k elements"
+    },
+    {
+     "name": "Choice.Beyond.sufficient_iff_kCriterion, kCriterion_sufficient_iff, kCriterion_needs_empty_mem",
+     "why": "the equivalence under k-witnessing, its exact converse and the boundary case"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: a family of finite-subset criteria indexed by k against cell sufficiency; equal exactly for k-witnessed issues (kCriterion_sufficient_iff is an iff in the issue), and different at the empty issue (kCriterion_needs_empty_mem). Unifying with Sufficient would make the exact-converse theorem vacuous; unifying with PairCriterion at k = 2 fails at issues without ∅ (see E-ac5e3a178f2a2fbc).",
+   "commit": null
+  },
+  {
+   "family": "E-7b21ec1e4d32e30d,E-ad0ed83a3700a920,E-f17fb56d217d2d93",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: Pres1 R I J",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "CascadeResearch.B041.StableDescent.FieldStable",
+     "why": "under every restriction the answer field at a reading equals the field of its interface value (second-order, mentions J)"
+    },
+    {
+     "name": "CascadeResearch.B041.StableDescent.VerdictStable",
+     "why": "the same asked only where a reading settles q uniformly"
+    },
+    {
+     "name": "CascadeResearch.B041.StableDescent.Absorbing",
+     "why": "the first-order condition on R, I, q"
+    },
+    {
+     "name": "fieldStable_iff, verdictStable_iff, fieldStable_iff_verdictStable",
+     "why": "Theorem 4 and its verdict-only form"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics (a property and its characterization): FieldStable and VerdictStable quantify over all restrictions and depend on the outside interface J; Absorbing does not mention J. With an incompatible J (Pres1 fails) Absorbing can hold while FieldStable fails, so none is another at an argument. Replacing the stability predicates by Absorbing would delete the statement of Theorem 4 (what is stable under evidence) and leave only its answer; merging VerdictStable into FieldStable would lose the result that settled verdicts alone already force the absorbing condition. E2_field_gap / E2_not_fieldStable use FieldStable itself.",
+   "commit": null
+  },
+  {
+   "family": "G-1c99cfb979f7d1cc",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: Comp.symm, Comp.trans and Comp.mono are symmetry, transitivity and monotonicity in R of the component relation; three statements with one conclusion shape, none an instance of another (mono changes the relation, the other two do not). Dropping any would remove a lemma the file uses (comp_of_common_reading uses trans and symm; Comp.of_restrict uses mono).",
+   "commit": null
+  },
+  {
+   "family": "G-bfb5dcb140992b7e",
+   "class": "special_case",
+   "decision": "justified-difference",
+   "scope": "unconditional",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: comp_of_common_reading needs one shared reading (R x y, R x' y) and no Ferrers hypothesis; Ferrers.comp needs Ferrers R and two arbitrary realized pairs, and is proved from the first through Ferrers.common_reading. Neither hypothesis set contains the other, so neither statement is the other at an argument.",
+   "commit": null
+  },
+  {
+   "family": "E-bb4d72df6eaf4b57",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: (A − LC)^n = 0 and n ≤ k",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A09.Observers.traj",
+     "why": "the plant's trajectory"
+    },
+    {
+     "name": "B3A09.Observers.est",
+     "why": "the observer's estimate, whose recursion is driven by the readings C (traj …)"
+    },
+    {
+     "name": "B3A09.Observers.deadbeat_exact, observer_error",
+     "why": "the theorems relating them"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: the estimate and the thing estimated. est is defined from traj (its recursion reads C (traj n)), so traj cannot be an instance of est; est with L = 0 and xh₀ = x₀ reproduces traj only after supplying an output space and a C the plant does not have. A common 'forced linear recursion' would be a new abstraction no theorem here is stated over, and observer_error (traj − est = (A − LC)^n (x₀ − xh₀)) would become a statement about one object at two unrelated argument lists.",
+   "commit": null
   }
  ]
 }
