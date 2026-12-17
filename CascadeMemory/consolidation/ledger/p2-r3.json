@@ -518,6 +518,40 @@
    "commit": "03810455dd9c6d544ad59312f55f0fb4a9f7a742"
   },
   {
+   "family": "FieldUpdates/FieldUpdatesNE (B005.ImageRetention; not a finder family)",
+   "class": "differ_by_a_condition",
+   "decision": "merged",
+   "scope": "one definition over a class of families",
+   "survivor": {
+    "name": "B005.ImageRetention.FieldUpdates",
+    "file": "Research/B005/ImageRetention.lean"
+   },
+   "deleted": [
+    {
+     "name": "B005.ImageRetention.FieldUpdatesNE",
+     "file": "Research/B005/ImageRetention.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B005.ImageRetention.fieldUpdatesNE_not_exact",
+     "why": "the separating witness, now about FieldUpdates at the two classes: it holds at {Γ | Γ ⊆ univ ∧ (restrict Γ e).Nonempty} and fails at 𝒫 univ"
+    },
+    {
+     "name": "B005.Critic2Image.fieldUpdatesNE_iff_const_of_not_uniform",
+     "why": "the critic's characterization at the nonempty-survivor class"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/B005/ImageRetention.lean": 9,
+    "Research/B005/Critic2ImageProbes.lean": 6
+   },
+   "why": "Found while reading E-98345b5b55c7b0d2: FieldUpdatesNE was FieldUpdates with the hypothesis `(restrict Γ e).Nonempty` added under the quantifier over families, the pattern of the Owner's A / A_noPersp example. FieldUpdates now takes the class of families as its first argument (`∀ Γ ∈ 𝒢`): `𝒫 D` gives the old FieldUpdates D (membership in 𝒫 D is Γ ⊆ D by definition, so I3's proofs are unchanged) and `{Γ | Γ ⊆ D ∧ (restrict Γ e).Nonempty}` gives the old FieldUpdatesNE D. Both settings are used and told apart by fieldUpdatesNE_not_exact.",
+   "commit": "33a9493ce805a8647a9de499758dd4af9d001217"
+  },
+  {
    "family": "S-ca17f3e5e70c4812",
    "class": "duplicate_statement",
    "decision": "already-done",
@@ -686,7 +720,7 @@
     }
    ],
    "callers_rewritten": {},
-   "why": "distinct mathematics: FieldUpdates D α ρ e says an update function exists from the retained image α '' Γ to the updated field of a second question ρ; Recognizes D α e does not mention ρ. By fieldUpdates_iff, FieldUpdates is Recognizes together with `e m → ρ m = ρ m'` on α-fibres, so no argument of Recognizes gives it; they coincide when α resolves ρ (fieldUpdates_iff_recognizes_of_resolves) and at α = ρ (fieldUpdates_self, the adopted image_update_iff). Replacing FieldUpdates by Recognizes would drop the ρ-clause and make I3 (fieldUpdates_iff) and the separation fieldUpdatesNE_not_exact unstatable.",
+   "why": "distinct mathematics: FieldUpdates (𝒫 D) α ρ e says an update function exists from the retained image α '' Γ to the updated field of a second question ρ, for every Γ ⊆ D; Recognizes D α e does not mention ρ. By fieldUpdates_iff, FieldUpdates is Recognizes together with `e m → ρ m = ρ m'` on α-fibres, so no argument of Recognizes gives it; they coincide when α resolves ρ (fieldUpdates_iff_recognizes_of_resolves) and at α = ρ (fieldUpdates_self, the adopted image_update_iff). Replacing FieldUpdates by Recognizes would drop the ρ-clause and make I3 (fieldUpdates_iff) and the separation fieldUpdatesNE_not_exact unstatable.",
    "commit": null
   },
   {
