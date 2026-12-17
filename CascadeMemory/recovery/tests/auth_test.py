@@ -87,10 +87,17 @@ class Authentication(unittest.TestCase):
                 self.assertEqual(error.exception.status, 302)
                 self.assertEqual(len(fixture.requests), 1)
 
-    def test_missing_or_malformed_token_is_reported_without_echo(self):
+    def test_credential_injecting_proxy_can_acquire_without_a_session_token(self):
         os.environ.pop("CASCADE_LAB_TOKEN")
-        with self.assertRaisesRegex(ValueError, "set CASCADE_LAB_TOKEN"):
+        fixture = RESTFixture()
+        self.assertEqual(self.lab(fixture).call("status"), {"head": "fixture"})
+        self.assertIsNone(fixture.requests[0].get_header("Authorization"))
+        with patch("urllib.request.build_opener") as opener:
             pull.Lab(**CREDS)
+        handlers = opener.call_args.args
+        self.assertTrue(all(not isinstance(handler, urllib.request.ProxyHandler) for handler in handlers))
+
+    def test_malformed_token_is_reported_without_echo(self):
         os.environ["CASCADE_LAB_TOKEN"] = TOKEN + "\n"
         with self.assertRaisesRegex(ValueError, "not a valid bearer token") as error:
             pull.Lab(**CREDS)

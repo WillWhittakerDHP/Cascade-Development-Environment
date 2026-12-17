@@ -105,12 +105,10 @@ class Lab:
         self._token = None
         if transport is None and self.api == API:
             self._token = os.environ.get("CASCADE_LAB_TOKEN")
-            if not self._token:
-                raise ValueError("set CASCADE_LAB_TOKEN for direct Cascade Lab acquisition")
-            if not re.fullmatch(r"[A-Za-z0-9._~+/\-]+=*", self._token):
+            if self._token and not re.fullmatch(r"[A-Za-z0-9._~+/\-]+=*", self._token):
                 raise ValueError("CASCADE_LAB_TOKEN is not a valid bearer token")
         if transport is None:
-            self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+            self._opener = urllib.request.build_opener(NoRedirect())
         self.transport = transport or self._http
         self.calls = {}
         self._lock = threading.Lock()
@@ -128,7 +126,7 @@ class Lab:
                 if 300 <= e.code < 400:
                     return e.code, {"ok": False, "error": "REST redirect refused"}
                 if e.code == 401:
-                    return e.code, {"ok": False, "error": "Cascade Lab authentication refused"}
+                    return e.code, {"ok": False, "error": "Cascade Lab authentication refused. Use the session token or an authenticated proxy."}
                 try:
                     return e.code, json.loads(e.read().decode("utf-8", "replace"))
                 except ValueError:

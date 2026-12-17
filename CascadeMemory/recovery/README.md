@@ -15,7 +15,7 @@ python3 CascadeMemory/recovery/run.py pull \
   --foundation-identity /path/to/server/build/identity.json
 ```
 
-Set `CASCADE_LAB_TOKEN` in the session environment for direct authenticated acquisition. The REST client uses the standard `https://api.cascadelab.dev/api/v1` endpoint and also recognizes the session's `CASCADE_LAB_URL`. For an existing proxy that supplies its own authentication, pass its REST base with `--api` or `CASCADE_LAB_API`. The client sends the Cascade bearer token only to the standard HTTPS endpoint and refuses redirects. Keep tokens out of endpoint URLs.
+Set `CASCADE_LAB_TOKEN` in the session environment for direct authenticated acquisition. A session with a credential-injecting proxy can omit the token. The REST client uses the standard `https://api.cascadelab.dev/api/v1` endpoint and also recognizes the session's `CASCADE_LAB_URL`. For an existing proxy that supplies its own authentication, pass its REST base with `--api` or `CASCADE_LAB_API`. The client sends the Cascade bearer token only to the standard HTTPS endpoint and refuses redirects. Keep tokens out of endpoint URLs.
 
 `--repo` supplies a full Git checkout. Use `--rev` to select a specific revision, with `HEAD` as the default. The pull keeps that committed tree, the remote-tracking refs and tags present locally, and any cited experimental commits that resolve locally, including commits no longer on a branch. It captures the atlas and design refs when available. Use `--atlas` and `--design` to name alternatives or pass `none`. The pinned subject facts, dispositions, corpus, inherited files and bridges come from committed bytes.
 
