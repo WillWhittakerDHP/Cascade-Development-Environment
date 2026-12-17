@@ -10,8 +10,8 @@ import Mathlib.Tactic.FinCases
 
 Commission A005, formalizer-1.
 
-* `ivt_up`, `ivt_down`: a discrete intermediate value theorem along paths whose steps change a
-  natural-number function by at most one.
+* `ivt_up`: a discrete intermediate value theorem along paths whose steps change a
+  natural-number function by at most one (going down is the same theorem along the reversed path).
 * `image_ordConnected_iff`: the exact (and essentially tautological) criterion: `f '' S` is
   gap-free iff `S` is connected under moves changing `f` by at most one.
 * `count_image_ordConnected_of_flipConnected` (part A): for Boolean vectors, connectivity under
@@ -34,17 +34,16 @@ open Relation
 def StepLE1 {β : Type*} (f : β → ℕ) (S : Set β) (x y : β) : Prop :=
   x ∈ S ∧ y ∈ S ∧ f y ≤ f x + 1 ∧ f x ≤ f y + 1
 
-theorem stepLE1_symm {β : Type*} (f : β → ℕ) (S : Set β) :
-    ∀ x y, StepLE1 f S x y → StepLE1 f S y x :=
-  fun _ _ ⟨hx, hy, h1, h2⟩ => ⟨hy, hx, h2, h1⟩
+/-- Small steps are symmetric, so by Mathlib's `Relation.ReflTransGen.stdSymm` a path of small steps
+can be read backwards (`Std.Symm.symm _ _ h`). -/
+instance stepLE1_symm {β : Type*} (f : β → ℕ) (S : Set β) : Std.Symm (StepLE1 f S) :=
+  ⟨fun _ _ ⟨hx, hy, h1, h2⟩ => ⟨hy, hx, h2, h1⟩⟩
 
-theorem rtg_symm {β : Type*} {r : β → β → Prop} (hr : ∀ x y, r x y → r y x) {a b : β}
-    (h : ReflTransGen r a b) : ReflTransGen r b a := by
-  induction h with
-  | refl => exact ReflTransGen.refl
-  | tail _ hbc ih => exact ReflTransGen.head (hr _ _ hbc) ih
+/-- Going up along a path of small steps, every intermediate value is attained in `S`.
 
-/-- Going up along a path of small steps, every intermediate value is attained in `S`. -/
+The downward statement (`f b ≤ k ≤ f a`) is this theorem along the reversed path
+`Std.Symm.symm _ _ h`, started at `b` (which lies in `S` because a nonempty path ends with a
+step); it is not stated separately. -/
 theorem ivt_up {β : Type*} (f : β → ℕ) (S : Set β) {a b : β} (ha : a ∈ S)
     (h : ReflTransGen (StepLE1 f S) a b) :
     ∀ k, f a ≤ k → k ≤ f b → ∃ c ∈ S, f c = k := by
@@ -56,17 +55,6 @@ theorem ivt_up {β : Type*} (f : β → ℕ) (S : Set β) {a b : β} (ha : a ∈
     by_cases hk : k ≤ f b
     · exact ih k h1 hk
     · exact ⟨c, hc, by omega⟩
-
-/-- Going down along a path of small steps, every intermediate value is attained in `S`: this is
-`ivt_up` along the reversed path (small steps are symmetric). -/
-theorem ivt_down {β : Type*} (f : β → ℕ) (S : Set β) {a b : β} (ha : a ∈ S)
-    (h : ReflTransGen (StepLE1 f S) a b) :
-    ∀ k, f b ≤ k → k ≤ f a → ∃ c ∈ S, f c = k := by
-  have hb : b ∈ S := by
-    rcases ReflTransGen.cases_tail h with rfl | ⟨_, _, hcb⟩
-    · exact ha
-    · exact hcb.2.1
-  exact ivt_up f S hb (rtg_symm (stepLE1_symm f S) h)
 
 /-- **Exact criterion (essentially a restatement).** The image `f '' S` is gap-free iff any two
 points of `S` are joined inside `S` by moves that change `f` by at most one. -/
@@ -87,7 +75,7 @@ theorem image_ordConnected_iff {β : Type*} (f : β → ℕ) (S : Set β) :
     intro a ha b hb
     rcases le_total (f a) (f b) with hab | hab
     · exact key (f b - f a) a ha b hb (by omega)
-    · exact rtg_symm (stepLE1_symm f S) (key (f a - f b) b hb a ha (by omega))
+    · exact Std.Symm.symm _ _ (key (f a - f b) b hb a ha (by omega))
   · intro h
     refine ⟨fun x hx y hy z hz => ?_⟩
     obtain ⟨a, ha, rfl⟩ := hx

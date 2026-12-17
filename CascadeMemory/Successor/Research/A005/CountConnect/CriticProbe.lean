@@ -53,7 +53,8 @@ theorem chain_flipConnected : FlipConnected chain := by
   have p01 := Relation.ReflTransGen.single (r := FlipAdj chain) a01
   have p12 := Relation.ReflTransGen.single (r := FlipAdj chain) a12
   have p02 := p01.trans p12
-  have r := fun {a b} (h : Relation.ReflTransGen (FlipAdj chain) a b) => rtg_symm sym h
+  haveI : Std.Symm (FlipAdj chain) := ⟨sym⟩
+  have r := fun {a b} (h : Relation.ReflTransGen (FlipAdj chain) a b) => Std.Symm.symm _ _ h
   intro v hv w hw
   simp only [chain, Set.mem_insert_iff, Set.mem_singleton_iff] at hv hw
   rcases hv with rfl | rfl | rfl <;> rcases hw with rfl | rfl | rfl
