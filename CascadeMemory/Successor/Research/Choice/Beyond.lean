@@ -17,12 +17,14 @@ Built on `Research/Choice/Transversal.lean` (namespace `Choice.Transversal`, com
 2. `KWitnessed` (B004's `B004.Progress.KWitnessed`, encard form, imported; an earlier version of
    this file copied it verbatim, when B004's files were absent here), `KCriterion`; `sufficient_iff_kCriterion`, `kCriterion_sufficient_iff`,
    `kCriterion_needs_empty_mem`.
-3. Disturbing joint observation `tJ : Set ι → X → P`: `cellD`, `SufficientD`, `MeetAt`, `HitsD`.
+3. Disturbing joint observation `tJ : Set ι → X → P`.  It is a test family indexed by choices, and
+   sufficiency of the choice `J` for it is `Sufficient I tJ {J} Γ`: ordinary sufficiency of the one
+   compound test `J` (no separate definition).  `MeetAt`, `HitsD`.
    (a) `tEx`: sufficient for `{false}`, not for `{false, true}`;
-   (b) `sufficientD_iff_hits` under `MeetAt`;
+   (b) `sufficient_compound_iff_hits` under `MeetAt`;
    (c) `meetAt_iff_forall_iff`: `MeetAt tJ J Γ` holds iff the hitting characterization holds for
    every downward-closed issue (indeed two specific issues suffice).
-   The original setting is the instance `ofTests` (`sufficientD_ofTests_iff`, `meetAt_ofTests`).
+   The original setting is the instance `ofTests` (`sufficient_ofTests_iff`, `meetAt_ofTests`).
 4. B010 comparison menus: for `B010.Comparisons.Agree`, `Settles` (Research/B010/Comparisons.lean,
    §1), `Comparisons.settles_iff_sufficient`: settling is sufficiency; with
    `Choice.Transversal.sufficient_partIssue_iff` it gives `B010.Comparisons.settles_iff_separates`.
@@ -176,13 +178,10 @@ section Disturbing
 
 variable {X ι P : Type}
 
-/-- The cell of `x` in `Γ` under the joint observation `tJ J` of the choice `J`. -/
-def cellD (tJ : Set ι → X → P) (J : Set ι) (Γ : Set X) (x : X) : Set X :=
-  {y | y ∈ Γ ∧ tJ J y = tJ J x}
-
-/-- Sufficiency for an arbitrary joint observation: every `tJ J`-cell of a point of `Γ` resolves. -/
-def SufficientD (I : Issue X) (tJ : Set ι → X → P) (J : Set ι) (Γ : Set X) : Prop :=
-  ∀ x ∈ Γ, cellD tJ J Γ x ∈ I
+/-! A joint observation `tJ : Set ι → X → P` is a test family indexed by choices.  The cell of `x`
+under the joint observation `tJ J` is `jointCell tJ {J} Γ x`, and sufficiency of the choice `J` for
+the joint observation (every `tJ J`-cell of a point of `Γ` resolves) is `Sufficient I tJ {J} Γ`:
+the menu holding the one compound test `J`. -/
 
 /-- The single tests read off a joint observation: test `i` is the joint observation of `{i}`. -/
 def single (tJ : Set ι → X → P) : ι → X → P := fun i => tJ {i}
@@ -198,27 +197,27 @@ def HitsD (I : Issue X) (tJ : Set ι → X → P) (J : Set ι) (Γ : Set X) : Pr
 
 variable {I : Issue X} {tJ : Set ι → X → P} {J : Set ι} {Γ : Set X}
 
-theorem cellD_eq_jointCell (h : MeetAt tJ J Γ) {x : X} (hx : x ∈ Γ) :
-    cellD tJ J Γ x = jointCell (single tJ) J Γ x := by
+theorem jointCell_compound_eq_single (h : MeetAt tJ J Γ) {x : X} (hx : x ∈ Γ) :
+    jointCell tJ {J} Γ x = jointCell (single tJ) J Γ x := by
   ext y
-  simp only [cellD, jointCell, single, Set.mem_setOf_eq]
+  simp only [jointCell, single, Set.mem_setOf_eq, Set.mem_singleton_iff, forall_eq]
   constructor
   · rintro ⟨hy, he⟩; exact ⟨hy, (h y hy x hx).1 he⟩
   · rintro ⟨hy, he⟩; exact ⟨hy, (h y hy x hx).2 he⟩
 
 /-- Under the meet condition, disturbing sufficiency is ordinary sufficiency of the single tests. -/
-theorem sufficientD_iff_sufficient (h : MeetAt tJ J Γ) :
-    SufficientD I tJ J Γ ↔ Sufficient I (single tJ) J Γ := by
+theorem sufficient_compound_iff_single (h : MeetAt tJ J Γ) :
+    Sufficient I tJ {J} Γ ↔ Sufficient I (single tJ) J Γ := by
   constructor
-  · intro hs x hx; rw [← cellD_eq_jointCell h hx]; exact hs x hx
-  · intro hs x hx; rw [cellD_eq_jointCell h hx]; exact hs x hx
+  · intro hs x hx; rw [← jointCell_compound_eq_single h hx]; exact hs x hx
+  · intro hs x hx; rw [jointCell_compound_eq_single h hx]; exact hs x hx
 
 /-- **3(b).** Under the meet condition at `J` on `Γ` (and downward closure), `J` is sufficient for
 the joint observation iff every nonempty non-resolving subset of `Γ` is broken by a single test
 `tJ {i}`, `i ∈ J`. -/
-theorem sufficientD_iff_hits (hI : DownClosed I) (h : MeetAt tJ J Γ) :
-    SufficientD I tJ J Γ ↔ HitsD I tJ J Γ := by
-  rw [sufficientD_iff_sufficient h]
+theorem sufficient_compound_iff_hits (hI : DownClosed I) (h : MeetAt tJ J Γ) :
+    Sufficient I tJ {J} Γ ↔ HitsD I tJ J Γ := by
+  rw [sufficient_compound_iff_single h]
   exact sufficient_iff_hits hI
 
 /-- **3(b)+(c).** The meet condition at `J` on `Γ` is exactly what makes the single-test hitting
@@ -226,8 +225,8 @@ characterization valid at `J` on `Γ` for every downward-closed issue.  For the 
 issues suffice: the `Inseparable` sets of the single tests (for `→`) and the partition issue of
 `tJ J` (for `←`). -/
 theorem meetAt_iff_forall_iff :
-    MeetAt tJ J Γ ↔ ∀ I : Issue X, DownClosed I → (SufficientD I tJ J Γ ↔ HitsD I tJ J Γ) := by
-  refine ⟨fun h _ hI => sufficientD_iff_hits hI h, fun h => ?_⟩
+    MeetAt tJ J Γ ↔ ∀ I : Issue X, DownClosed I → (Sufficient I tJ {J} Γ ↔ HitsD I tJ J Γ) := by
+  refine ⟨fun h _ hI => sufficient_compound_iff_hits hI h, fun h => ?_⟩
   intro x hx y hy
   constructor
   · intro hxy i hi
@@ -238,12 +237,13 @@ theorem meetAt_iff_forall_iff :
       push_neg at hc
       exact hSI (inseparable_iff_not_breaks.2 hc)
     have hsuff := (h I2 hd).2 hhits
-    exact hsuff x hx i hi x ⟨hx, rfl⟩ y ⟨hy, hxy.symm⟩
+    exact hsuff x hx i hi x ⟨hx, fun _ _ => rfl⟩ y
+      ⟨hy, fun K hK => by rw [Set.mem_singleton_iff.1 hK]; exact hxy.symm⟩
   · intro hall
     by_contra hne
     let I1 : Issue X := {S | ∃ c, ∀ a ∈ S, tJ J a = c}
     have hd : DownClosed I1 := fun s u hus ⟨c, hc⟩ => ⟨c, fun a ha => hc a (hus ha)⟩
-    have hsuff : SufficientD I1 tJ J Γ := fun z _ => ⟨tJ J z, fun a ha => ha.2⟩
+    have hsuff : Sufficient I1 tJ {J} Γ := fun z _ => ⟨tJ J z, fun a ha => ha.2 J rfl⟩
     have hnot : ({x, y} : Set X) ∉ I1 := by
       rintro ⟨c, hc⟩
       exact hne ((hc x (Or.inl rfl)).trans (hc y (Or.inr rfl)).symm)
@@ -284,13 +284,13 @@ theorem meetAt_ofTests (t : ι → X → O) (J : Set ι) (Γ : Set X) : MeetAt (
   intro x _ y _
   simp only [ofTests_eq_iff, Set.mem_singleton_iff, forall_eq]
 
-/-- Disturbing sufficiency of `ofTests t` is `Choice.Transversal.Sufficient` of `t`. -/
-theorem sufficientD_ofTests_iff {I : Issue X} (t : ι → X → O) (J : Set ι) (Γ : Set X) :
-    SufficientD I (ofTests t) J Γ ↔ Sufficient I t J Γ := by
-  have hc : ∀ x, cellD (ofTests t) J Γ x = jointCell t J Γ x := fun x => by
+/-- Sufficiency of the compound test `J` of `ofTests t` is sufficiency of the choice `J` of `t`. -/
+theorem sufficient_ofTests_iff {I : Issue X} (t : ι → X → O) (J : Set ι) (Γ : Set X) :
+    Sufficient I (ofTests t) {J} Γ ↔ Sufficient I t J Γ := by
+  have hc : ∀ x, jointCell (ofTests t) {J} Γ x = jointCell t J Γ x := fun x => by
     ext y
-    simp only [cellD, jointCell, Set.mem_setOf_eq, ofTests_eq_iff]
-  simp only [SufficientD, Sufficient, hc]
+    simp only [jointCell, Set.mem_setOf_eq, Set.mem_singleton_iff, forall_eq, ofTests_eq_iff]
+  simp only [Sufficient, hc]
 
 end OfTests
 
@@ -308,20 +308,21 @@ theorem tEx_false (x : Bool) : tEx {false} x = x := by simp [tEx]
 theorem tEx_both (x : Bool) : tEx {false, true} x = false := by simp [tEx]
 
 /-- **3(a).** `{a}` is sufficient for the partition issue of the identity. -/
-theorem tEx_sufficient_a : SufficientD (partIssue (id : Bool → Bool)) tEx {false} Set.univ := by
+theorem tEx_sufficient_a : Sufficient (partIssue (id : Bool → Bool)) tEx {{false}} Set.univ := by
   intro x _
   refine ⟨x, fun w hw => ?_⟩
-  have h : tEx {false} w = tEx {false} x := hw.2
+  have h : tEx {false} w = tEx {false} x := hw.2 _ rfl
   simpa [tEx_false] using h
 
 /-- **3(a).** ... but `{a, b}` is not: sufficiency is not monotone for disturbing joint observations
 (contrast `Choice.Transversal.sufficient_mono`). -/
 theorem tEx_not_sufficient_ab :
-    ¬ SufficientD (partIssue (id : Bool → Bool)) tEx {false, true} Set.univ := by
+    ¬ Sufficient (partIssue (id : Bool → Bool)) tEx {{false, true}} Set.univ := by
   intro h
   obtain ⟨a, ha⟩ := h false trivial
-  have h1 : id true = a := ha true ⟨trivial, by rw [tEx_both, tEx_both]⟩
-  have h2 : id false = a := ha false ⟨trivial, rfl⟩
+  have h1 : id true = a := ha true
+    ⟨trivial, fun K hK => by rw [Set.mem_singleton_iff.1 hK, tEx_both, tEx_both]⟩
+  have h2 : id false = a := ha false ⟨trivial, fun _ _ => rfl⟩
   exact absurd (h1.trans h2.symm) (by decide)
 
 /-- The meet condition fails at `{a, b}`, as 3(b) requires (otherwise monotonicity would hold). -/
@@ -334,8 +335,8 @@ theorem tEx_not_meetAt : ¬ MeetAt tEx {false, true} Set.univ := by
 /-- **3(a), packaged.** -/
 theorem disturbing_not_monotone :
     ({false} : Set Bool) ⊆ {false, true} ∧
-    SufficientD (partIssue (id : Bool → Bool)) tEx {false} Set.univ ∧
-    ¬ SufficientD (partIssue (id : Bool → Bool)) tEx {false, true} Set.univ :=
+    Sufficient (partIssue (id : Bool → Bool)) tEx {{false}} Set.univ ∧
+    ¬ Sufficient (partIssue (id : Bool → Bool)) tEx {{false, true}} Set.univ :=
   ⟨Set.singleton_subset_iff.2 (Or.inl rfl), tEx_sufficient_a, tEx_not_sufficient_ab⟩
 
 end Example

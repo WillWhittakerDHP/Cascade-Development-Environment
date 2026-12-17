@@ -89,6 +89,109 @@
    },
    "why": "constancy on the family is Resolves at the observation that sees nothing; the earlier 'conditional' reading took the theorem's hypothesis for a difference between the notions. Gen9Recovery.Discrimination no longer imports the A005 follow-up file for one predicate.",
    "commit": "7a6d30c2"
+  },
+  {
+   "family": "E-5a1d6b49173cfedd",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "unconditional: both are formedTo T K x, at K = T.adm and K = Set.univ",
+   "survivor": {
+    "name": "B3A08.Formation.formedTo",
+    "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean"
+   },
+   "deleted": [
+    {
+     "name": "B3A08.Formation.formedAt",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A11.Formation.a10Proj",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Formation.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "B3A11.Formation.formedTo",
+     "file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Formation.lean",
+     "kind": "definition (moved upstream to B3A08.Formation.formedTo, same body)"
+    }
+   ],
+   "bridges_deleted": [
+    "B3A11.Formation.a08_formedAt_eq (formedAt T x = formedTo T T.adm x, by rfl)"
+   ],
+   "retained": [
+    {
+     "name": "B3A11.Formation.a10_formed_proj_eq",
+     "why": "A10's formed presents at x, projected to configurations, are formedTo T Set.univ x; now states the set directly"
+    },
+    {
+     "name": "B3A11.Formation.a08_eq_a10_iff, a08_eq_a10_of_closed",
+     "why": "when the two settings of K agree; stated over formedTo at T.adm and Set.univ"
+    },
+    {
+     "name": "B3A11.Formation.Example.a08_ne_a10",
+     "why": "the separating example, over formedTo at the two arguments"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Formation.lean": 7,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Formation.lean": 8,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Synthesis.lean": 2
+   },
+   "why": "the synthesis had already exhibited the common operator (admitted, with a response at x into K) and proved each side is it at one K; two definitions and a rfl bridge were kept beside it. One operator in the upstream file, the two notions as its arguments. No new import.",
+   "commit": "506c19a7"
+  },
+  {
+   "family": "E-a790c14af95a2cb1",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: formedN T (n+1) = formedN T n",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B3A08.Formation.formedN",
+     "why": "the n-th iterate of pre T from T.adm, defined by recursion on n"
+    },
+    {
+     "name": "B3A08.Formation.Viab",
+     "why": "the greatest post-fixed point of pre T"
+    },
+    {
+     "name": "B3A08.Formation.viab_eq_of_stable",
+     "why": "the stopping rule: the theorem connecting them"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics, already over one construction: both are built from the single operator pre T (finite iterate; greatest fixed point). Viab is not formedN at any n (Formation.Example, Critic.Kernels.root_formed_not_viab: a state in every formedN and not in Viab). A single definition would need an ordinal-indexed iteration that nothing in the tree uses; with it formedN would stop reducing by its two equations (formedN_succ_sub, formedN_one and the examples unfold it) and viab_fixed/viab_greatest_fixed would need a closure-ordinal argument they do not need now.",
+   "commit": null
+  },
+  {
+   "family": "E-93bdf289b4bfa0ae",
+   "class": "equivalence_proof",
+   "decision": "justified-difference",
+   "scope": "conditional: finitely many admitted successors at each state of ⋂ formedN",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B040.AnswerHorizons.L",
+     "why": "⋂ n, formedN T n: the ω-limit of the same chain, defined from formedN"
+    },
+    {
+     "name": "B3A08.Formation.Viab",
+     "why": "the greatest fixed point"
+    },
+    {
+     "name": "RR18.ViabilityFiniteSuccessors.viab_eq_iInter_of_finiteSucc",
+     "why": "the condition under which the limit is the kernel"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "distinct mathematics: L is already written through formedN (no second definition of the chain), and L = Viab is false in general (B040.AnswerHorizons.Fan; Critic.Kernels.root_formed_not_viab). Replacing either by the other would make the horizon theorems of AnswerHorizons (stated for L) false without the finite-successor hypothesis, or make viab_fixed false for L.",
+   "commit": null
   }
  ]
 }

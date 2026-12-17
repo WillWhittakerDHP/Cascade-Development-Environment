@@ -9,9 +9,9 @@ Built on `Research/Choice/Beyond.lean` (commit a461e85cba39851ac65028620c58889e8
 `sufficient_mono`).
 
 1. **Compound tests.** The joint observation `tJ : Set ι → X → P` is itself a test family indexed
-   by choices. `SufficientD I tJ J Γ ↔ Sufficient I tJ {J} Γ` (singleton menu), so the ordinary
-   hitting theorem applies with one compound test. `MeetAt tJ J Γ` is exactly: the menus `{J}` and
-   `singles J = {{i} | i ∈ J}` have the same joint cells on `Γ`; and `Beyond.sufficientD_iff_hits`
+   by choices. Sufficiency of `J` for the joint observation is `Sufficient I tJ {J} Γ` (singleton
+   menu; `Beyond` states it so), so the ordinary hitting theorem applies with one compound test. `MeetAt tJ J Γ` is exactly: the menus `{J}` and
+   `singles J = {{i} | i ∈ J}` have the same joint cells on `Γ`; and `Beyond.sufficient_compound_iff_hits`
    is re-derived as an instance of `sufficient_iff_hits` for the menu `singles J`.
    What is lost: menus of compound tests are not choices of original tests (`compoundMenu_*`).
 2. **Histories.** States `S`, readings `r i : S → O`, effects `e i : S → S`. A history `(τ, i)`
@@ -36,24 +36,16 @@ variable {X ι P : Type}
 /-- The menu of single tests of `J`, as compound tests: `{{i} | i ∈ J}`. -/
 def singles (J : Set ι) : Set (Set ι) := (fun i => ({i} : Set ι)) '' J
 
-/-- The disturbing cell is the joint cell of the singleton menu `{J}` in the compound family. -/
-theorem cellD_eq_jointCell_compound (tJ : Set ι → X → P) (J : Set ι) (Γ : Set X) (x : X) :
-    cellD tJ J Γ x = jointCell tJ {J} Γ x := by
-  ext y
-  simp [cellD, jointCell]
-
-/-- **1.** Disturbing sufficiency of `J` is ordinary sufficiency of the one compound test `J`. -/
-theorem sufficientD_iff_sufficient_compound {I : Issue X} (tJ : Set ι → X → P) (J : Set ι)
-    (Γ : Set X) : SufficientD I tJ J Γ ↔ Sufficient I tJ {J} Γ := by
-  simp only [SufficientD, Sufficient, cellD_eq_jointCell_compound]
+/-! **1.** Disturbing sufficiency of `J` is ordinary sufficiency of the one compound test `J`:
+it is written `Sufficient I tJ {J} Γ` throughout (its cells are `jointCell tJ {J} Γ x`). -/
 
 /-- **1, hitting form.** For downward-closed `I`: `J` is sufficient for the disturbing observation
 iff the compound test `tJ J` breaks every nonempty non-resolving subset of `Γ`. (No meet condition;
 this is `sufficient_iff_hits` with the singleton menu.) -/
-theorem sufficientD_iff_compound_hits {I : Issue X} (hI : DownClosed I) (tJ : Set ι → X → P)
+theorem sufficient_compound_iff_compound_hits {I : Issue X} (hI : DownClosed I) (tJ : Set ι → X → P)
     (J : Set ι) (Γ : Set X) :
-    SufficientD I tJ J Γ ↔ ∀ S ⊆ Γ, S.Nonempty → S ∉ I → Breaks tJ J S := by
-  rw [sufficientD_iff_sufficient_compound, sufficient_iff_hits hI]
+    Sufficient I tJ {J} Γ ↔ ∀ S ⊆ Γ, S.Nonempty → S ∉ I → Breaks tJ J S := by
+  rw [sufficient_iff_hits hI]
   simp
 
 theorem jointCell_singles (tJ : Set ι → X → P) (J : Set ι) (Γ : Set X) (x : X) :
@@ -67,8 +59,8 @@ theorem meetAt_iff_cells_eq (tJ : Set ι → X → P) (J : Set ι) (Γ : Set X) 
     MeetAt tJ J Γ ↔ ∀ x ∈ Γ, jointCell tJ {J} Γ x = jointCell tJ (singles J) Γ x := by
   constructor
   · intro h x hx
-    rw [← cellD_eq_jointCell_compound, jointCell_singles]
-    exact cellD_eq_jointCell h hx
+    rw [jointCell_singles]
+    exact jointCell_compound_eq_single h hx
   · intro h x hx y hy
     have hc := h y hy
     rw [jointCell_singles] at hc
@@ -96,7 +88,7 @@ theorem meetAt_iff_compound_replaceable {tJ : Set ι → X → P} {J : Set ι} {
       ∀ I : Issue X, DownClosed I → (Sufficient I tJ {J} Γ ↔ Sufficient I tJ (singles J) Γ) := by
   rw [meetAt_iff_forall_iff]
   refine forall_congr' fun I => forall_congr' fun hI => ?_
-  rw [← sufficientD_iff_sufficient_compound, sufficient_iff_hits hI (t := tJ) (J := singles J)]
+  rw [sufficient_iff_hits hI (t := tJ) (J := singles J)]
   simp only [HitsD, singles, Set.exists_mem_image]
   exact Iff.rfl
 
@@ -106,12 +98,12 @@ theorem meetAt_iff_compound_replaceable {tJ : Set ι → X → P} {J : Set ι} {
 choice `{a, b}` is not. -/
 theorem compoundMenu_not_original :
     Sufficient (partIssue (id : Bool → Bool)) tEx {({false} : Set Bool), {false, true}} Set.univ ∧
-    ¬ SufficientD (partIssue (id : Bool → Bool)) tEx {false, true} Set.univ := by
+    ¬ Sufficient (partIssue (id : Bool → Bool)) tEx {{false, true}} Set.univ := by
   refine ⟨?_, tEx_not_sufficient_ab⟩
   have hd : DownClosed (partIssue (id : Bool → Bool)) :=
     fun s u hus ⟨a, ha⟩ => ⟨a, fun w hw => ha w (hus hw)⟩
   exact sufficient_mono hd (Set.singleton_subset_iff.2 (Or.inl rfl))
-    ((sufficientD_iff_sufficient_compound _ _ _).1 tEx_sufficient_a)
+    tEx_sufficient_a
 
 end Compound
 
