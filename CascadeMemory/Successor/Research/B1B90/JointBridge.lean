@@ -61,17 +61,18 @@ theorem essential_iff_support (p : String × List ℕ) :
   have hg := graft_essential_iff_relevant graftClosed_univ _ (determines_read J s q) p
   exact ⟨hf.trans (pEssential_iff_flip p).symm, hf.trans hg.2.symm⟩
 
-/-- Re-derivation of the adopted `sameOut_of_agree_essential` from the general theory
-(`graft_least`). -/
-theorem sameOut_of_agree_essential' {σ σ' : String → List ℕ → Prop}
+/-- Second proof of the adopted `Form.Joint.JInput.sameOut_of_agree_essential`, from the general
+theory (`graft_least`). -/
+example {σ σ' : String → List ℕ → Prop}
     (h : ∀ p, J.Essential s q p → (σ p.1 p.2 ↔ σ' p.1 p.2)) : J.SameOut s q σ σ' := by
   have hd := (graft_least graftClosed_univ _ (determines_read J s q)).1
   refine (sameOut_iff J s q (fun r => σ r.1 r.2) (fun r => σ' r.1 r.2)).2
     (hd _ trivial _ trivial fun p hp => ?_)
   exact propext (h p ((essential_iff_flip J s q p).2 hp))
 
-/-- Re-derivation of the adopted `essential_mem`: an essential instance is read. -/
-theorem essential_mem' {p : String × List ℕ} (h : J.Essential s q p) : p ∈ J.readInsts s.ref q := by
+/-- Second proof of the adopted `Form.Joint.JInput.essential_mem`: an essential instance is
+read. -/
+example {p : String × List ℕ} (h : J.Essential s q p) : p ∈ J.readInsts s.ref q := by
   have := flip_mem_of_determines (determines_read J s q) ((essential_iff_flip J s q p).1 h)
   simpa using this
 

@@ -20,8 +20,8 @@ Constituents `P`, value types `V p`, windows `U : ι → Set P`, local sets
 * `exact_iff_cofinal`: for a nonempty directed cover, exact realization of every nonempty
   compatible family for every choice of value types ⇔ `CountablyCofinal U`.
 * `exact_of_compact_closed`: compact T1 value spaces and closed local sets: every compatible
-  family is exactly realized, on any directed cover (no cofinality).  `exact_of_finite_closed`:
-  the finite discrete case.
+  family is exactly realized, on any directed cover (no cofinality); finite discrete value
+  types are an instance.
 * `exact_of_countable_infinite`: finite windows, fixed value types, at most countably many
   constituents with infinite value type: every compatible family is exactly realized.
   `not_exact_of_uncountable_infinite`: uncountably many infinite-valued constituents give a
@@ -152,14 +152,6 @@ theorem exact_of_compact_closed [∀ p, TopologicalSpace (V p)] [∀ p, CompactS
   simp only [Set.mem_iInter] at hg
   exact ⟨g, hg, hg0⟩
 
-/-- **Finite value types, closed local sets.** With each value type finite and discrete, every
-compatible family of closed local sets is exactly realized on any directed cover. -/
-theorem exact_of_finite_closed [∀ p, TopologicalSpace (V p)] [∀ p, DiscreteTopology (V p)]
-    [∀ p, Finite (V p)] (hd : Directed (· ⊆ ·) U) (hv : ∀ p, ∃ i, p ∈ U i)
-    {e : ∀ i, Set (∀ p : U i, V p)} (hcl : ∀ i, IsClosed (e i)) (hc : PairwiseCompatible U e) :
-    ExactlyRealized U e :=
-  exact_of_compact_closed hd hv hcl hc
-
 /-- Consistency check against B047: with finite windows and finite discrete value types every
 local set is closed, so every compatible family is exactly realized.  (This is the case "no
 infinite value type" of `exact_of_countable_infinite` below; kept unnamed as the second proof.) -/
@@ -168,7 +160,7 @@ example [∀ p, Finite (V p)] (hd : Directed (· ⊆ ·) U)
     {e : ∀ i, Set (∀ p : U i, V p)} (hc : PairwiseCompatible U e) : ExactlyRealized U e := by
   letI : ∀ p, TopologicalSpace (V p) := fun _ => ⊥
   haveI : ∀ p, DiscreteTopology (V p) := fun _ => ⟨rfl⟩
-  refine exact_of_finite_closed hd hv (fun i => ?_) hc
+  refine exact_of_compact_closed hd hv (fun i => ?_) hc
   haveI : Finite (U i) := (hfin i).to_subtype
   exact isClosed_discrete _
 

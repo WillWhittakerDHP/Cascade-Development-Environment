@@ -2297,7 +2297,7 @@
     "CascadeMemory/Successor/Research/DutyAssignment/WeakestRule.lean": 1
    },
    "why": "subset_accepted was the forward half of sufficient_iff_subset; the iff now carries its proof and the one caller uses (sufficient_iff_subset …).1.",
-   "commit": "PENDING",
+   "commit": "8306c972c1b22e64724fa56ac02957412eafd205",
    "class": "half_of_iff",
    "scope": "unconditional"
   },
@@ -2321,7 +2321,7 @@
     "CascadeMemory/Successor/Research/A007/Relax.lean": 2
    },
    "why": "relax_runningIntersection was the reverse half of relax_runningIntersection_iff with the same proof; the two callers use (relax_runningIntersection_iff …).2.",
-   "commit": "PENDING",
+   "commit": "8306c972c1b22e64724fa56ac02957412eafd205",
    "class": "half_of_iff",
    "scope": "unconditional"
   },
@@ -2385,7 +2385,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "Identical statements. B002's theorem is the one name; Recon's verbatim restatement is now an unnamed example carrying the second proof (as an instance of recon_eq_iff). The empty leftover namespace Research.B002Check in Critic/ReconBridges was removed and its prose updated.",
-   "commit": "PENDING",
+   "commit": "8306c972c1b22e64724fa56ac02957412eafd205",
    "class": "duplicate_statement_reordered",
    "scope": "unconditional"
   },
@@ -2414,7 +2414,7 @@
     "CascadeMemory/Successor/Research/B006/Grounds.lean": 4
    },
    "why": "Same statements about Organization.Incidence.up / exImg (binder names differ). Grounds already imports B004.OverlapResolution; its copies of up_anti and of exImg_mono are deleted and its four uses call up_antitone.",
-   "commit": "PENDING",
+   "commit": "8306c972c1b22e64724fa56ac02957412eafd205",
    "class": "duplicate_statement_reordered",
    "scope": "unconditional"
   },
@@ -2438,8 +2438,149 @@
     "CascadeMemory/Successor/Research/B012/WitnessBound.lean": 1
    },
    "why": "Same statement with the arguments in another order; isLowerSet_mentionSome now uses mentionSome_down.",
+   "commit": "8306c972c1b22e64724fa56ac02957412eafd205",
+   "class": "duplicate_statement_reordered",
+   "scope": "unconditional"
+  },
+  {
+   "family": "O-a4b7b46d21f9ad63",
+   "decision": "merged",
+   "survivor": {
+    "name": "B006.ExperimentOrder.down_order_iff_resolves",
+    "file": "CascadeMemory/Successor/Research/B006/ExperimentOrder.lean"
+   },
+   "deleted": [
+    {
+     "name": "B006.Critic.down_order_iff_of_nonempty_M",
+     "file": "CascadeMemory/Successor/Research/B006/Critic/ExpOrderProbe.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "The critic's statement is the instance of down_order_iff_resolves at an inhabited M (then O₂ is inhabited). It had no users; it stays in the critic's file as an unnamed example with the critic's prose.",
    "commit": "PENDING",
    "class": "duplicate_statement_reordered",
+   "scope": "unconditional"
+  },
+  {
+   "family": "O-ce9f45603c443984",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B047.DirectedFiniteLocal.realized_W_of_finite",
+    "file": "CascadeMemory/Successor/Research/B047/DirectedFiniteLocal.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B026.Critic.Compact.realized_canon_univ_finite",
+     "file": "CascadeMemory/Successor/Research/Critic/ReconBridges.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B026.Factor.CountableChain.realized_canon_univ_countable",
+     "why": "independent hypothesis (countable index type)"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "Same pair as in G-2bf8c6ebde98980c: the finite-value copy was a special case of realized_W_of_finite and is deleted; the countable-index theorem realized_canon_univ_countable is an independent sufficient condition and stays (see that entry).",
+   "commit": "PENDING",
+   "class": "duplicate_statement_reordered",
+   "scope": "unconditional"
+  },
+  {
+   "family": "O-d5066498c95a1685",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B065.WindowRealization.exact_of_compact_closed",
+    "file": "CascadeMemory/Successor/Research/B065/WindowRealization.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B065.WindowRealization.exact_of_finite_closed",
+     "file": "CascadeMemory/Successor/Research/B065/WindowRealization.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B065/WindowRealization.lean": 1
+   },
+   "why": "exact_of_finite_closed was the one-line instance of exact_of_compact_closed at finite discrete value types; its only use (the consistency-check example) calls the general theorem.",
+   "commit": "PENDING",
+   "class": "duplicate_statement_reordered",
+   "scope": "unconditional"
+  },
+  {
+   "family": "O-f569bbd41da89b27",
+   "decision": "merged",
+   "survivor": {
+    "name": "B004.OverlapResolution.exImg_mono",
+    "file": "CascadeMemory/Successor/Research/B004/OverlapResolution.lean"
+   },
+   "deleted": [
+    {
+     "name": "B006.Grounds.exImg_mono",
+     "file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B006/Grounds.lean": 3
+   },
+   "why": "Same statement about Organization.Incidence.exImg; Grounds imports B004.OverlapResolution, so its copy is deleted and its uses resolve to B004's (the upstream one; done together with O-51caf009a0f9edea).",
+   "commit": "PENDING",
+   "class": "duplicate_statement_reordered",
+   "scope": "unconditional"
+  },
+  {
+   "family": "B-b965dbcc197bdfed",
+   "decision": "merged",
+   "survivor": {
+    "name": "Form.Joint.JInput.essential_mem",
+    "file": "Cascade:NATIVE/LEAN/Form/JointPotential.lean"
+   },
+   "deleted": [
+    {
+     "name": "B1B90.JointBridge.essential_mem'",
+     "file": "CascadeMemory/Successor/Research/B1B90/JointBridge.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Same statement as the adopted theorem, with no users; the re-derivation from the general theory is kept as an unnamed example (second proof of the survivor).",
+   "commit": "PENDING",
+   "class": "duplicate_statement_loose",
+   "scope": "unconditional"
+  },
+  {
+   "family": "B-c965a3068062ecb9",
+   "decision": "merged",
+   "survivor": {
+    "name": "Form.Joint.JInput.sameOut_of_agree_essential",
+    "file": "Cascade:NATIVE/LEAN/Form/JointPotential.lean"
+   },
+   "deleted": [
+    {
+     "name": "B1B90.JointBridge.sameOut_of_agree_essential'",
+     "file": "CascadeMemory/Successor/Research/B1B90/JointBridge.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "Same statement as the adopted theorem, with no users; the re-derivation via graft_least is kept as an unnamed example (second proof of the survivor).",
+   "commit": "PENDING",
+   "class": "duplicate_statement_loose",
    "scope": "unconditional"
   }
  ]
