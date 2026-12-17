@@ -13,7 +13,7 @@ A SUBJECT is a directory `CascadeMemory/subjects/<id>/` holding
 
 Commands (SUBJECT is a subject id):
 
-  facts SUBJECT [--lean BIN] [--foundation DIR]   elaborate the subject's Lean and rewrite facts.json
+  facts SUBJECT [--portable]   elaborate the subject's Lean and rewrite facts.json
   build SUBJECT                                   check, then regenerate views/
   check SUBJECT                                   check only; exit 1 on an error
   show SUBJECT [--view V] [--section ID]          print a view or one section (V: mathematics, investigation, evidence, lists)
@@ -22,7 +22,7 @@ Commands (SUBJECT is a subject id):
   changes SUBJECT [--against REV]                 statements and definitions that changed since REV (default HEAD)
   verify SUBJECT|all [--changed REV] [--plan]     elaborate afresh, regenerate the facts, compare with facts.json, check
   seed SUBJECT [--card ID]... [--decl NAME]...    pull inherited cards from research memory (needs CASCADE_LAB_TOKEN)
-  bridge SUBJECT NAME                             check a bridge file against its pinned inherited tree (needs git and Lean)
+  bridge SUBJECT NAME                             stage pinned Git sources with --prepare-bridge FILE, then check in the Lab
   new SUBJECT --title T --module M                start a subject
 
   add SUBJECT --kind K --section S TEXT           leave an open question, argument, limit, premise or note at a passage
@@ -1311,29 +1311,63 @@ def cmd_changes(S, against):
 
 # -- facts: run Lean
 
+def registered_build(build):
+    """Server build IDs add a digest to the registry name."""
+    return re.sub(r"-[0-9a-f]{16}$", "", build or "")
+
+
+def portable_lean(args, registry):
+    """Only CI or a deliberate verification run may consult a portable installation."""
+    source = registry["releases"][registry["active_release"]]["source"]
+    ctx = json.loads(subprocess.check_output([sys.executable, "-I", "-B", os.path.join(ROOT, "scripts/foundation.py"),
+                                              "show", "--foundation", source, "--json"]))
+    proj = os.path.realpath(args.foundation or ctx["project"])
+    if os.path.isdir(os.path.join(proj, "NATIVE", "LEAN")):
+        proj = os.path.join(proj, "NATIVE", "LEAN")
+    manifest = os.path.join(proj, "..", "..", "NATIVE_MANIFEST.sha256")
+    if not os.path.isfile(manifest) or sha256_file(manifest) != ctx["native_manifest_sha256"]:
+        sys.exit("Portable project does not match the adopted source manifest.")
+    if sha256_file(ctx["lock_path"]) != ctx["lock_sha256"]:
+        sys.exit("Portable runtime lock differs from the registered lock.")
+    rt = os.path.join(ROOT, "CascadeRuntime/bin/cascade-runtime")
+    status = json.loads(subprocess.check_output([rt, "--lock", ctx["lock_path"], "status", "--project", proj]))
+    if (status["lean"]["githash"] != ctx["lean_commit"] or status.get("n_cache_key_expected") != ctx["build_key"]
+            or (status.get("n_cache_stamp") or {}).get("key") != ctx["build_key"]
+            or not all(v == "ok" for v in status["packages"].values())):
+        sys.exit("Portable Lean, dependency pins or compiled foundation differ from the registered build.")
+    return os.path.join(status["lean"]["bin"], "lean"), proj, ctx["build_key"]
+
+
 def lean_setup(args):
-    lean = args.lean or shutil.which("lean")
-    homes = [os.environ.get("CASCADE_RUNTIME_HOME"), os.path.expanduser("~/.cascade/runtime-home")]
-    for h in homes:
-        if not lean and h:
-            c = sorted(glob.glob(os.path.join(h, "toolchains", "*", "bin", "lean")))
-            lean = c[-1] if c else None
-    cands = [args.foundation, os.environ.get("CASCADE_FOUNDATION")]
-    work = os.environ.get("CASCADELAB_WORK") or os.path.expanduser("~/.cascade/lab-work")
-    cands += sorted(glob.glob(os.path.join(work, "foundations", "*")))
-    proj = None
-    for c in cands:
-        for sub in ("", "NATIVE/LEAN"):
-            if c and os.path.isdir(os.path.join(c, sub, ".lake", "build", "lib", "lean")):
-                proj = os.path.join(c, sub); break
-        if proj:
-            break
-    if not lean or not proj:
-        sys.exit("Lean or the compiled foundation was not found. In a Lab workspace run this through python_script; "
-                 "elsewhere pass --lean BIN --foundation DIR.")
-    path = [os.path.join(proj, ".lake", "build", "lib", "lean")] + sorted(glob.glob(os.path.join(proj, ".lake", "packages", "*", ".lake", "build", "lib", "lean")))
-    lean_setup.foundation = proj                   # where the adopted sources are, for showing adopted definitions in full
-    return lean, path
+    registry = load_json(os.path.join(ROOT, "VERSIONS.json"), {})["cascade"]
+    release = registry["active_release"]
+    ordinary = registry["releases"][release]["ordinary_build"]
+    ident = os.environ.get("CASCADE_BUILD_ID")
+    if ident:
+        proj, lean = os.environ.get("CASCADE_FOUNDATION"), shutil.which("lean")
+        if not proj or not lean or os.environ.get("CASCADE_WS_KIND") == "release":
+            sys.exit("Use a research workspace with its mounted foundation for maintained subjects.")
+        if registered_build(ident) != ordinary:
+            sys.exit(f"Workspace build {ident} differs from this checkout's ordinary build {ordinary}. "
+                     "Keep this pin for historical work and use a matching workspace for maintained facts.")
+        fingerprint = ident
+    elif args.portable or os.environ.get("GITHUB_ACTIONS") == "true":
+        lean, proj, fingerprint = portable_lean(args, registry)
+        ident = ordinary
+    else:
+        sys.exit("Run Lean work through python_script in a Lab workspace. For independent verification use --portable.")
+    if args.build and args.build not in (ordinary, ident):
+        sys.exit(f"Requested build {args.build} differs from {ident}.")
+    if args.lean and os.path.realpath(args.lean) != os.path.realpath(lean):
+        sys.exit("Requested Lean differs from the selected toolchain.")
+    if args.foundation and os.path.realpath(proj) not in (os.path.realpath(args.foundation),
+                                                          os.path.realpath(os.path.join(args.foundation, "NATIVE/LEAN"))):
+        sys.exit("Requested project differs from the mounted foundation.")
+    lib = os.path.join(proj, ".lake/build/lib/lean")
+    if not os.path.isdir(lib):
+        sys.exit("The selected foundation lacks its compiled library.")
+    path = [lib] + sorted(glob.glob(os.path.join(proj, ".lake/packages/*/.lake/build/lib/lean")))
+    return lean, path, proj, ident, fingerprint
 
 
 def local_imports(path):
@@ -1344,32 +1378,33 @@ def local_imports(path):
     return out
 
 
-def compile_modules(lean, lean_path, modules, root=ROOT, build=None):
+def compile_modules(lean, lean_path, modules, *, fingerprint, root=ROOT, build=None):
     """Elaborate modules (and their local imports) in dependency order; returns the olean directory."""
     build = build or os.path.join(HERE, "build", "olean")
     os.makedirs(build, exist_ok=True)
     cache_p = os.path.join(build, "cache.json")
     cache = load_json(cache_p, {})
-    order, seen = [], set()
+    order, imports = [], {}
 
     def visit(m):
-        if m in seen:
+        if m in imports:
             return
-        seen.add(m)
-        for i in re.findall(r"^import\s+(\S+)", open(os.path.join(root, module_path(m)), encoding="utf-8").read(), re.M):
-            if os.path.exists(os.path.join(root, module_path(i))):
-                visit(i)
+        with open(os.path.join(root, module_path(m)), encoding="utf-8") as f:
+            found = re.findall(r"^[ \t]*(?:public\s+)?(?:meta\s+)?import\s+(\S+)", f.read(), re.M)
+        imports[m] = [i for i in found if os.path.exists(os.path.join(root, module_path(i)))]
+        for i in imports[m]:
+            visit(i)
         order.append(m)
     for m in modules:
         visit(m)
     env = dict(os.environ, LEAN_PATH=os.pathsep.join([build] + lean_path))
-    dirty = set()
     for m in order:
         src = os.path.join(root, module_path(m))
         out = os.path.join(build, module_path(m)[:-5] + ".olean")
-        digest = sha256_file(src)
-        deps = [i for i in re.findall(r"^import\s+(\S+)", open(src, encoding="utf-8").read(), re.M) if i in seen]
-        if cache.get(m) == digest and os.path.exists(out) and not (dirty & set(deps)):
+        deps = imports[m]
+        # An importer may be built in another run, after a dependency has already been rebuilt.
+        digest = _h([fingerprint, sha256_file(src), *(cache.get(i, "") for i in deps)])
+        if cache.get(m) == digest and os.path.exists(out):
             continue
         os.makedirs(os.path.dirname(out), exist_ok=True)
         p = subprocess.run([lean, f"--root={root}", "-o", out, src], capture_output=True, text=True, env=env, cwd=root)
@@ -1377,9 +1412,10 @@ def compile_modules(lean, lean_path, modules, root=ROOT, build=None):
         if p.returncode or errs:
             sys.stdout.write(p.stdout[-4000:] + p.stderr[-2000:])
             sys.exit(f"{module_path(m)} does not elaborate")
-        cache[m] = digest; dirty.add(m)
+        cache[m] = digest
         print("elaborated", module_path(m))
-        json.dump(cache, open(cache_p, "w"))
+        with open(cache_p, "w") as f:
+            json.dump(cache, f)
     return build, env, order
 
 
@@ -1387,9 +1423,9 @@ def make_facts(sid, args, build=None):
     """Elaborate the subject's modules and read the facts off the elaborated environment."""
     d = sdir(sid)
     meta = load_json(os.path.join(d, "subject.json"))
-    lean, lean_path = lean_setup(args)
+    lean, lean_path, foundation, ident, fingerprint = lean_setup(args)
     modules = list(meta["modules"])
-    build, env, order = compile_modules(lean, lean_path, modules, build=build)
+    build, env, order = compile_modules(lean, lean_path, modules, fingerprint=fingerprint, build=build)
     # names the account embeds that are not the subject's own (adopted statements shown beside the corpus)
     apath = os.path.join(d, "account.md")
     text = open(apath, encoding="utf-8").read() if os.path.exists(apath) else ""
@@ -1400,7 +1436,7 @@ def make_facts(sid, args, build=None):
     for x in {x for x in cited if x.split(".")[0] in ADOPTED_ROOTS} | set(meta.get("also_describe", [])):
         parts = x.split(".")
         home = next((".".join(parts[:i]) for i in range(len(parts), 0, -1)
-                     if os.path.exists(os.path.join(lean_setup.foundation, *parts[:i]) + ".lean")), None)
+                     if os.path.exists(os.path.join(foundation, *parts[:i]) + ".lean")), None)
         if home == x:
             continue                                       # the name of an adopted module, not of a statement
         extra.add(x)
@@ -1422,7 +1458,7 @@ def make_facts(sid, args, build=None):
     texts = {}
     for x in decls:                       # a definition is read in full: keep its source text beside its signature
         if x.get("kind") in ("def", "inductive", "opaque") and x.get("line") and x.get("endLine"):
-            base = ROOT if x.get("origin") == "subject" else getattr(lean_setup, "foundation", ROOT)
+            base = ROOT if x.get("origin") == "subject" else foundation
             path = os.path.join(base, module_path(x["module"]))
             if not os.path.exists(path):
                 continue
@@ -1433,9 +1469,8 @@ def make_facts(sid, args, build=None):
                 x["source"] = src
     versions = load_json(os.path.join(ROOT, "VERSIONS.json"), {})
     release = (versions.get("cascade") or {}).get("active_release")
-    ordinary = (((versions.get("cascade") or {}).get("releases") or {}).get(release) or {}).get("ordinary_build")
     facts = {"subject": sid,
-             "build": args.build or os.environ.get("CASCADE_BUILD_ID") or (ordinary or "unknown"),
+             "build": ident,
              "release": release, "format": "MEMORY-FACTS-2",
              "lean": subprocess.run([lean, "--version"], capture_output=True, text=True).stdout.strip(),
              "sources": {module_path(mo): sha256_file(os.path.join(ROOT, module_path(mo))) for mo in order},
@@ -1499,6 +1534,10 @@ def cmd_verify(ids, args):
                 new = make_facts(sid, args, build=os.path.join(tmp, "olean"))
             except SystemExit as e:
                 print(f"FAILED {sid}: {e}"); bad.append(sid); continue
+            if new["release"] != old.get("release") or registered_build(new["build"]) != registered_build(old.get("build")):
+                print(f"FAILED {sid}: facts name {old.get('release')} / {old.get('build')}, checked {new['release']} / {new['build']}")
+                bad.append(sid)
+                continue
             if new["digest"] == old.get("digest") and new["sources"] == old.get("sources"):
                 print(f"ok {sid}: elaborated afresh; the committed facts are what the sources give (digest {new['digest']})")
                 continue
@@ -1522,24 +1561,51 @@ def cmd_verify(ids, args):
 
 def cmd_bridge(S, name, args):
     b = next((x for x in S.meta.get("bridges", []) if x["name"] == name), None) or sys.exit(f"no bridge '{name}' in subject.json")
-    lean, lean_path = lean_setup(args)
     sha = b["base"].split(":")[-1]
-    tmp = tempfile.mkdtemp(prefix="memory-bridge-")
-    try:
+    if not re.fullmatch(r"[0-9a-f]{40}", sha):
+        sys.exit("Bridge requires a full Git commit.")
+    for path in b["inherited"] + [b["file"]] + [module_path(m) for m in S.modules]:
+        if os.path.isabs(path) or ".." in path.split("/") or not path.endswith(".lean"):
+            sys.exit("Invalid bridge source path.")
+    if args.prepare_bridge or not args.bridge_input:
+        if not args.prepare_bridge and not args.portable:
+            sys.exit("Stage the sources with --prepare-bridge FILE in Git, then supply --bridge-input FILE --bridge-sha256 HASH.")
+        files = {}
         for f in b["inherited"]:
             p = subprocess.run(["git", "-C", ROOT, "show", f"{sha}:{f}"], capture_output=True)
             if p.returncode:
                 sys.exit(f"{f} is not readable at {sha} (fetch the commit first: git fetch origin {sha})")
+            files[f] = p.stdout.decode("utf-8")
+        if args.prepare_bridge:
+            packet = json.dumps({"base": b["base"], "files": files}, sort_keys=True, ensure_ascii=False).encode()
+            with open(args.prepare_bridge, "xb") as out:
+                out.write(packet)
+            print(f"{b['base']} sha256={hashlib.sha256(packet).hexdigest()}")
+            return
+    else:
+        with open(args.bridge_input, "rb") as f:
+            packet = f.read()
+        if hashlib.sha256(packet).hexdigest() != args.bridge_sha256:
+            sys.exit("Bridge input differs from the Git export digest.")
+        data = json.loads(packet)
+        files = data["files"]
+        if data["base"] != b["base"] or set(files) != set(b["inherited"]):
+            sys.exit("Bridge input does not match the subject pin and file list.")
+    lean, lean_path, _, ident, fingerprint = lean_setup(args)
+    tmp = tempfile.mkdtemp(prefix="memory-bridge-")
+    try:
+        for f in b["inherited"]:
             os.makedirs(os.path.dirname(os.path.join(tmp, f)), exist_ok=True)
-            open(os.path.join(tmp, f), "wb").write(p.stdout)
+            with open(os.path.join(tmp, f), "wb") as out:
+                out.write(files[f].encode("utf-8"))
         for m in list(S.modules) + [b["file"][:-5].replace("/", ".")]:
             src = os.path.join(ROOT, module_path(m))
             dst = os.path.join(tmp, module_path(m))
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             copy_text(src, dst)
         mods = [b["file"][:-5].replace("/", ".")]
-        compile_modules(lean, lean_path, mods, root=tmp, build=os.path.join(tmp, ".olean"))
-        print(f"bridge {name}: ok against {b['base']}")
+        compile_modules(lean, lean_path, mods, fingerprint=fingerprint, root=tmp, build=os.path.join(tmp, ".olean"))
+        print(f"bridge {name}: ok against {b['base']} on {ident}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -3094,6 +3160,11 @@ def main():
     ap.add_argument("--view", default="mathematics", choices=VIEWS)
     ap.add_argument("--section"); ap.add_argument("--decl-name", dest="decl_name")
     ap.add_argument("--against", default="HEAD")
+    ap.add_argument("--portable", action="store_true", help="use a verified portable installation for independent checking")
+    bridge = ap.add_mutually_exclusive_group()
+    bridge.add_argument("--prepare-bridge", metavar="FILE")
+    bridge.add_argument("--bridge-input", metavar="FILE")
+    ap.add_argument("--bridge-sha256", metavar="HASH")
     ap.add_argument("--lean"); ap.add_argument("--foundation"); ap.add_argument("--build")
     ap.add_argument("--card", action="append"); ap.add_argument("--decl", action="append")
     ap.add_argument("--neighbours", action="store_true")

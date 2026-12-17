@@ -437,6 +437,7 @@ def revising():
 
 
 def main():
+    subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "continuity_test.py")], check=True)
     # 1. the committed views are what the sources generate
     tmp = fresh()
     out = run(tmp, "build", "all")
