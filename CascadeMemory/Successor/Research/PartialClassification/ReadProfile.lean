@@ -12,7 +12,8 @@ Here the comparison is made at what the question actually reads: if two specific
 perspectives and classes, every candidate bearer is listed in both, the question reads only class
 blobs, and the classification predicate `ClassPred` agrees at every relevant key and candidate bearer,
 the semantic answers agree (`readAgree_invariant`).  `listing_invariant` is a corollary
-(`listing_invariant'`), and so is a filling criterion (`fill_invariant`).  A two-class witness shows
+(checked below as a second proof of the release theorem's statement), and so is a filling criterion
+(`fill_invariant`).  A two-class witness shows
 that "no changed entry's class blob is read" alone does not suffice once a perspective blob is read
 (`persp_read_witness`).  The finite check is `readProfile`: equal profiles suffice
 (`readProfile_invariant`); they are not necessary.
@@ -60,17 +61,15 @@ theorem readAgree_invariant {S S' : Spec} (hnp : S'.np = S.np) (hks : S'.ks = S.
   exact semanticAnswerA_congr (fun k hk' b hb'' =>
     holds_agree_of_classPred hnp hks (hk k hk') (hb b hb'') (hb' b hb'') (hc k hk' b hb''))
 
-/-- **Target 2 — `listing_invariant` as a corollary of `readAgree_invariant`.**  Same statement as
-`Organization.CellGen.Spec.listing_invariant`. -/
-theorem listing_invariant' {S S' : Spec} (h : Spec.ListingExtension S S') (I : Input) (q : Question)
+/-- **Target 2 — `listing_invariant` as a corollary of `readAgree_invariant`.**  A second proof of
+the statement of the release's `Organization.CellGen.Spec.listing_invariant` (the one theorem of that
+name), from `readAgree_invariant`. -/
+example {S S' : Spec} (h : Spec.ListingExtension S S') (I : Input) (q : Question)
     (hb : ∀ b ∈ I.toA.candBearers, b ∈ S.bs)
     (hk : ∀ k ∈ relevantKeys I.toA q, k.whole < S.classBlobBound) :
     semanticAnswer { I with org := S.org } q = semanticAnswer { I with org := S'.org } q :=
   readAgree_invariant h.np_eq h.ks_eq I q hb (fun b hb'' => h.listed b (hb b hb'')) hk
     (fun _ _ b hb'' => (h.classPred_iff (hb b hb'')).symm)
-
-/-- The corollary has literally the release theorem's statement. -/
-example : type_of% @listing_invariant' = type_of% @Spec.listing_invariant := rfl
 
 /-- `X` is the whole of some relevant key. -/
 def Reads (I : Input) (q : Question) (X : Nat) : Prop := ∃ k ∈ relevantKeys I.toA q, k.whole = X
@@ -292,8 +291,9 @@ theorem readProfile_examples :
     readProfile T2 Iw Cascade.Examples.Supplied.qExt = readProfile T3 Iw Cascade.Examples.Supplied.qExt := by
   refine ⟨?_, ?_, ?_⟩ <;> decide
 
-/-- `T2`/`T3` agreement re-derived from the finite check. -/
-theorem fill_other_class_example' :
+/-- `T2`/`T3` agreement (`fill_other_class_example`) re-derived from the finite check: a second
+proof of that statement. -/
+example :
     semanticAnswer { Iw with org := T2.org } Cascade.Examples.Supplied.qExt =
       semanticAnswer { Iw with org := T3.org } Cascade.Examples.Supplied.qExt :=
   readProfile_invariant (S := T2) (S' := T3) rfl rfl Iw _ readProfile_examples.2.2 (by decide) (by decide)

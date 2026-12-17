@@ -14,7 +14,7 @@ import Cascade.Observation
 3. `pairLaw_fails_without_retraction`: the converse of `presRetraction_breaks_pairLaw` fails
    (the docstring of `adjoin_pairLaw_fails` says "exactly when").
    `fixing_map_not_injective`: non-injectivity holds for every map fixing old wholes, with no incidence.
-4. `pres2_eq_pres1_prod`, `pooled_prod`, `pres2_pooled_iff'`: the binary pooling theorem is the unary
+4. `pres2_eq_pres1_prod`, `pooled_prod`, and a second proof of `pres2_pooled_iff`: the binary pooling theorem is the unary
    one applied to the family of products `{ρ ⊗ σ}`; the "mixed pairs" are the product of pools.
 -/
 
@@ -99,8 +99,9 @@ theorem pooled_prod (R : Set (M → N → Prop)) :
   · rintro ⟨⟨ρ, hρ, h1⟩, ⟨σ, hσ, h2⟩⟩; exact ⟨prod ρ σ, ⟨ρ, hρ, σ, hσ, rfl⟩, h1, h2⟩
   · rintro ⟨_, ⟨ρ, hρ, σ, hσ, rfl⟩, h1, h2⟩; exact ⟨⟨ρ, hρ, h1⟩, ⟨σ, hσ, h2⟩⟩
 
-/-- `pres2_pooled_iff` recovered from `pres1_pooled_iff` at the product family. -/
-theorem pres2_pooled_iff' (R : Set (M → N → Prop)) (P : M → M → Prop) (Q : N → N → Prop) :
+/-- `pres2_pooled_iff` recovered from `pres1_pooled_iff` at the product family: a second proof of
+that statement. -/
+example (R : Set (M → N → Prop)) (P : M → M → Prop) (Q : N → N → Prop) :
     Pres2 (pooled R) (pooled R) P Q ↔ ∀ ρ ∈ R, ∀ σ ∈ R, Pres2 ρ σ P Q := by
   rw [pres2_eq_pres1_prod, pooled_prod, pres1_pooled_iff]
   constructor
