@@ -77,7 +77,7 @@ memory.py revision status --commitments       only the question: would the repla
 memory.py revision status --json              the same, for a program
 ```
 
-`--commitments` goes through everything the base committed to: each statement with a home, limit with its witness, open question, argued item, interpretive premise, note, inherited statement proved again, inherited card's disposition, and statement another subject shows. Each is **kept**, **reworded** (what it says itself changed), **moved** (it sits in another passage), **meaning changed** (it reads the same; a definition under it, its witness, or the passage that carries a card changed) or **gone**; then what is **new**. A statement is compared through `facts.json`, so regenerate the facts after changing Lean; the status says when they are stale. For the declarations alone, `memory.py changes matching --against CascadeMemory/revisions/<name>/base/subjects/matching/facts.json` works where there is no Git.
+`--commitments` goes through everything the base committed to: each statement with a home, limit with its witness, open question, argued item, interpretive premise, note, inherited statement proved again, inherited card's disposition, and statement another subject shows. Each is **kept**, **reworded** (what it says itself changed), **moved** (it sits in another passage), **meaning changed** (it reads the same; a definition under it, its witness, or the passage that carries a card changed) or **gone**; then what is **new**. A statement is compared through `facts.json`, so regenerate the facts after changing Lean; the status says when they are stale. For the declarations alone, `memory.py changes matching --against CascadeMemory/revisions/<name>/base/subjects/matching/facts.json` works where there is no Git. It reads the other subjects from the same base, so a definition changed in the subject that owns it is reported for the statements of the subject that uses it, and nothing is reported when nothing changed (#453).
 
 ```
 memory.py revision begin lifts-middle --subjects matching --commission C001 --who lead \
@@ -130,14 +130,23 @@ memory.py verify all              the whole verification: elaborate every subjec
                                   compare with the committed facts.json, then check. Fails on a module that does
                                   not elaborate and on stale facts
 memory.py verify all --changed origin/main     the same, for the subjects whose Lean differs from that revision
+memory.py sources all [--json]                 for every inherited card: the subject, its disposition and passages, the
+                                               revision of the card that subject read, the store and day, or NOT READ
 memory.py changes withdrawal --against REV     what changed since a commit: statements, definitions, and statements
                                                that read the same and now mean something else; then what that reaches
+                                               (REV is a Git revision, or an earlier facts.json; the other subjects
+                                               are read at the same revision, or from the tree the file sits in)
 python3 CascadeMemory/tools/selftest.py      the behaviours above, on a throwaway copy (no Lean needed)
+python3 CascadeMemory/tools/selftest.py matching      what does not depend on one subject's text, on that subject;
+                                               the editing and revision scenarios are written against `withdrawal`
+                                               and are reported as skipped
 ```
 
 `facts.json` is extracted from the compiled declarations: signature, kind, axioms, a hash of each definition, what each statement refers to and what each proof refers to. Statuses in the views are computed from it at build time; no grade is written by hand. A statement is shown as *adopted* (it is in the Cascade release), *research corpus* (elaborated here against the release, not adopted), *recovery*, or *inherited* (an unchanged copy from its pin).
 
 `check` needs no Lean and catches a Lean file edited after the facts were generated. `verify` needs Lean (about twenty seconds for the two subjects in a provisioned session) and also catches a build that fails and facts that were not produced from these sources. On a pull request the workflow `memory.yml` runs `check` and the self-test always, and `verify --changed` for the affected subjects when Lean changed.
+
+`sources` reads only `seed.json` and `legacy.json` and no network. The revision it prints is the research record's own (`record.revision` in what `research_get` returns: a digest of the card's body, kind, grade, version, Lean, bridge and dependencies) as the subject's seed recorded it, so a card has changed since a subject read it exactly when the two strings differ. It is recorded by subject and by card: two subjects that take up one card may have read different revisions, and each row keeps its own. `state` is `read`, `read earlier` (a later attempt to read the card again failed; the entry is the earlier one) or `NOT READ` (a disposition with no recorded read). A seed made before the store was recorded card by card gives the store and day once for the whole seed, and the row says so (`recorded`). `cards.json` carries the same revision in each treatment as `card_revision`; the entry's own `card_revision`, which the research server compares with the card it returns, is the revision every treating subject read, and null when they read different ones. With `--json` the rows come one to a line; in a Lab job, which returns only the end of a long output, ask one subject at a time once the whole list is long.
 
 `facts` prints a digest. The same sources on the same release give the same digest in a cloud session and in a Lab workspace, which is how the two are compared.
 
