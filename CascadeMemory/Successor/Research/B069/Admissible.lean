@@ -165,20 +165,13 @@ theorem recordsDetermineOn_iff_signed [Fintype κ] (G : Set (ι → Bool)) (R : 
   · intro h μ ν _ _ hμ hν hr
     exact h μ ν hμ hν hr
 
-/-- With every configuration admissible, `RecordsDetermineOn` is `RecordsDetermine`. -/
-theorem recordsDetermineOn_univ (R : κ → Finset ι) (Q : (ι → Bool) → Bool) :
-    RecordsDetermineOn Set.univ R Q ↔ RecordsDetermine R Q :=
-  ⟨fun h μ ν hμ hν hr => h μ ν hμ hν (fun _ h' => absurd (Set.mem_univ _) h')
-      (fun _ h' => absurd (Set.mem_univ _) h') hr,
-    fun h μ ν hμ hν _ _ hr => h μ ν hμ hν hr⟩
-
 /-- Global form: the records determine `P(Q)` iff `1_Q` is everywhere a sum of
 record-local functions; hence (by `recordsDetermine_iff`) iff the inclusion–exclusion
 coefficients are covered. -/
 theorem recordsDetermine_iff_decomp [Fintype κ] (R : κ → Finset ι) (Q : (ι → Bool) → Bool) :
-    RecordsDetermine R Q ↔
+    RecordsDetermineOn Set.univ R Q ↔
       ∃ f : κ → (ι → Bool) → ℚ, (∀ j, DependsOn (R j) (f j)) ∧ ∀ ω, qv Q ω = ∑ j, f j ω := by
-  rw [← recordsDetermineOn_univ, recordsDetermineOn_iff]
+  rw [recordsDetermineOn_iff]
   simp
 
 /-- Decomposability everywhere is equivalent to the coefficient criterion. -/

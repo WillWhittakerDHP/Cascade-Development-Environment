@@ -149,9 +149,13 @@ variable {κ : Type*}
 def SameRecords (R : κ → Finset ι) (μ ν : (ι → Bool) → ℚ) : Prop :=
   ∀ j, record μ (R j) = record ν (R j)
 
-/-- The records on the `R j` determine `P(Q)` over **nonnegative** laws. -/
-def RecordsDetermine (R : κ → Finset ι) (Q : (ι → Bool) → Bool) : Prop :=
-  ∀ μ ν : (ι → Bool) → ℚ, (∀ ω, 0 ≤ μ ω) → (∀ ω, 0 ≤ ν ω) → SameRecords R μ ν →
+/-- The records on the `R j` determine `P(Q)` over **nonnegative** laws vanishing off the
+admissible configurations `G`.  With `G = Set.univ` (every configuration admissible, no
+vanishing condition) this is determination over all nonnegative laws. -/
+def RecordsDetermineOn (G : Set (ι → Bool)) (R : κ → Finset ι)
+    (Q : (ι → Bool) → Bool) : Prop :=
+  ∀ μ ν : (ι → Bool) → ℚ, (∀ ω, 0 ≤ μ ω) → (∀ ω, 0 ≤ ν ω) →
+    (∀ ω, ω ∉ G → μ ω = 0) → (∀ ω, ω ∉ G → ν ω = 0) → SameRecords R μ ν →
     P μ Q = P ν Q
 
 /-- (⇐), signed form: if every `T` with nonzero coefficient lies inside some record (the
@@ -222,12 +226,12 @@ lemma P_sub (μ ν : (ι → Bool) → ℚ) (Q : (ι → Bool) → Bool) :
   refine sum_congr rfl fun ω _ => ?_; split_ifs <;> simp
 
 /-- **Target 2: general record-determination theorem.** The records on the `R j` determine
-`P(Q)` over nonnegative laws iff the coefficient condition holds: every `T` with nonzero
+`P(Q)` over all nonnegative laws iff the coefficient condition holds: every `T` with nonzero
 coefficient lies inside some record. (⇒): nonnegative laws already detect every uncovered
 nonzero coefficient. -/
 theorem recordsDetermine_iff (R : κ → Finset ι) (Q : (ι → Bool) → Bool) :
-    RecordsDetermine R Q ↔ ∀ T, coeff Q T ≠ 0 → ∃ j, T ⊆ R j := by
-  refine ⟨fun h => ?_, fun h μ ν _ _ hr => P_eq_of_sameRecords_of_covered R Q h μ ν hr⟩
+    RecordsDetermineOn Set.univ R Q ↔ ∀ T, coeff Q T ≠ 0 → ∃ j, T ⊆ R j := by
+  refine ⟨fun h => ?_, fun h μ ν _ _ _ _ hr => P_eq_of_sameRecords_of_covered R Q h μ ν hr⟩
   intro T hc
   by_contra hn
   simp only [not_exists] at hn
@@ -245,16 +249,18 @@ theorem recordsDetermine_iff (R : κ → Finset ι) (Q : (ι → Bool) → Bool)
     have h0 := congrFun (record_parity_eq_zero (hn j)) v
     rw [hd, record_sub] at h0
     simpa [sub_eq_zero] using h0
-  have heq := h μ ν (fun _ => le_max_right _ _) (fun _ => le_max_right _ _) hsame
+  have heq := h μ ν (fun _ => le_max_right _ _) (fun _ => le_max_right _ _)
+    (fun _ hω => absurd (Set.mem_univ _) hω) (fun _ hω => absurd (Set.mem_univ _) hω) hsame
   apply hc
   rw [← P_parity, hd, P_sub, heq, sub_self]
 
 /-- The signed version has the same criterion: the records determine `P(Q)` over nonnegative
 laws iff they determine it over all signed weights. -/
 theorem recordsDetermine_iff_signed (R : κ → Finset ι) (Q : (ι → Bool) → Bool) :
-    RecordsDetermine R Q ↔ ∀ μ ν : (ι → Bool) → ℚ, SameRecords R μ ν → P μ Q = P ν Q :=
+    RecordsDetermineOn Set.univ R Q ↔
+      ∀ μ ν : (ι → Bool) → ℚ, SameRecords R μ ν → P μ Q = P ν Q :=
   ⟨fun h => P_eq_of_sameRecords_of_covered R Q ((recordsDetermine_iff R Q).1 h),
-    fun h μ ν _ _ hr => h μ ν hr⟩
+    fun h μ ν _ _ _ _ hr => h μ ν hr⟩
 
 /-! ## Uniqueness of the coefficients -/
 
@@ -325,13 +331,6 @@ theorem covered_of_repr (Q : (ι → Bool) → Bool) (L : Finset (Finset ι)) (a
   · simp [hT] at hc
 
 /-! ## Target 3: admissible configurations -/
-
-/-- Records determine `P(Q)` over nonnegative laws vanishing off `G`. -/
-def RecordsDetermineOn {κ : Type*} (G : Set (ι → Bool)) (R : κ → Finset ι)
-    (Q : (ι → Bool) → Bool) : Prop :=
-  ∀ μ ν : (ι → Bool) → ℚ, (∀ ω, 0 ≤ μ ω) → (∀ ω, 0 ≤ ν ω) →
-    (∀ ω, ω ∉ G → μ ω = 0) → (∀ ω, ω ∉ G → ν ω = 0) → SameRecords R μ ν →
-    P μ Q = P ν Q
 
 /-- **Target 3 (sufficiency)**: a decomposition of `1_Q` on `G` into functions each depending
 only on one record's coordinates makes the records determine `P(Q)` on `G` (signed laws
@@ -495,22 +494,22 @@ theorem Q1_repr (ω : Fin 4 → Bool) :
 theorem coeff_Q0_univ : coeff Q0 univ = -1 := by
   rw [coeff_of_repr Q0 _ _ Q0_repr]; simp
 
-theorem Q0_not_determined_R2 : ¬ RecordsDetermine R2 Q0 := by
+theorem Q0_not_determined_R2 : ¬ RecordsDetermineOn Set.univ R2 Q0 := by
   rw [recordsDetermine_iff]
   intro h
   obtain ⟨j, hj⟩ := h univ (by rw [coeff_Q0_univ]; norm_num)
   revert hj; revert j; decide
 
-theorem Q0_not_determined_R4 : ¬ RecordsDetermine R4 Q0 := by
+theorem Q0_not_determined_R4 : ¬ RecordsDetermineOn Set.univ R4 Q0 := by
   rw [recordsDetermine_iff]
   intro h
   obtain ⟨j, hj⟩ := h univ (by rw [coeff_Q0_univ]; norm_num)
   revert hj; revert j; decide
 
-theorem Q1_determined_R2 : RecordsDetermine R2 Q1 :=
+theorem Q1_determined_R2 : RecordsDetermineOn Set.univ R2 Q1 :=
   (recordsDetermine_iff R2 Q1).2 (covered_of_repr Q1 _ _ Q1_repr R2 (by decide))
 
-theorem Q1_determined_R4 : RecordsDetermine R4 Q1 :=
+theorem Q1_determined_R4 : RecordsDetermineOn Set.univ R4 Q1 :=
   (recordsDetermine_iff R4 Q1).2 (covered_of_repr Q1 _ _ Q1_repr R4 (by decide))
 
 /-- Admissible configurations: not all four parts work. -/
