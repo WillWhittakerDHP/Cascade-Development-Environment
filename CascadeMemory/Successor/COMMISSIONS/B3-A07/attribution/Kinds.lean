@@ -1,6 +1,7 @@
 import Cascade.Answer.Field
 import Cascade.Family
 import Cascade.Sufficiency
+import Cascade.Observation
 import Mathlib.Data.Set.Prod
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Fintype.Pi
@@ -17,7 +18,7 @@ Will's hypothesis: existence, identity and organization are attributed to a comm
 This module separates three claims that the hypothesis is easily confused with, and proves how they relate.
 
 * **Non-derivability on a family** (`FreeOf`).  No function reads one attribution off another on the admitted
-  cases.  This is the preparation's `FreeBeyond`, re-proved here on N-r2 (`freeOf_iff_not_derivable`).
+  cases.  This is the preparation's `FreeBeyond`, re-proved here on N-r2 (`freeOf_iff_not_resolves`).
 * **Free combination** (`FreelyCombinable`).  Every pair of separately possible values is jointly admitted:
   the joint image is the product of the marginal fields.
 * **Schematic non-derivability** (`SchematicallyFree`).  No *single* derivation works across a whole class of
@@ -31,7 +32,7 @@ Results.
    different types do not prove independent selectability, and a coupling law does not refute
    non-derivability.  The law is recovered exactly as the joint image (`joint_eq_law`).
 2. Non-derivability on a family is **not intrinsic**: accepted evidence can make one kind derivable from
-   another (`derivable_antitone`, `evidence_creates_derivability`).  Read as a claim about the bearer, Will's
+   another (`resolves_antitone`, `evidence_creates_derivability`).  Read as a claim about the bearer, Will's
    "cannot be derived" must be schematic.  Schematic freedom over a class is exactly non-derivability on the
    union of the class (`schematicallyFree_iff_freeOf_sUnion`); it survives every restriction of the evidence
    inside the class because it never depended on one inquiry.  *Revised after criticism:* over the class of
@@ -55,43 +56,40 @@ set_option autoImplicit false
 namespace CascadeResearch.A07
 
 open Cascade.Answer Cascade.Family Cascade.Sufficiency
+open Cascade.Observation (Resolves resolves_iff_factor)
 
 section Derivability
 variable {M K L : Type}
 
-/-- `k` is **derivable** from `l` on `Γ`: one function reads `k` off `l` on every admitted case. -/
-def Derivable (Γ : Set M) (k : M → K) (l : M → L) : Prop := ∃ f : L → K, SuffOn Γ k l f
+/-! `k` is **derivable** from `l` on `Γ`: one function reads `k` off `l` on every admitted case,
+`∃ f : L → K, SuffOn Γ k l f`.  For an inhabited `K` this is the release's `Resolves Γ l k`
+(`Cascade.Observation.resolves_iff_factor`), and `Resolves Γ l k` is the definition used here; the two
+differ only when `K` is empty, where there is no admitted case at all and `Resolves` holds. -/
 
 /-- `k` is **free of** `l` on `Γ`: two admitted cases agree on `l` and differ on `k`. -/
 def FreeOf (Γ : Set M) (k : M → K) (l : M → L) : Prop := ∃ m ∈ Γ, ∃ m' ∈ Γ, l m = l m' ∧ k m ≠ k m'
 
 /-- **Transfer to N-r2 of the preparation's `freeBeyond_iff_not_suffOn`.**  Freedom is exactly
 non-derivability. -/
-theorem freeOf_iff_not_derivable [Nonempty K] {Γ : Set M} {k : M → K} {l : M → L} :
-    FreeOf Γ k l ↔ ¬ Derivable Γ k l := by
-  classical
+theorem freeOf_iff_not_resolves {Γ : Set M} {k : M → K} {l : M → L} :
+    FreeOf Γ k l ↔ ¬ Resolves Γ l k := by
   constructor
-  · rintro ⟨m, hm, m', hm', e, hne⟩ ⟨f, hf⟩
-    exact hne ((hf m hm).trans ((congrArg f e).trans (hf m' hm').symm))
+  · rintro ⟨m, hm, m', hm', e, hne⟩ h
+    exact hne (h m hm m' hm' e)
   · intro h
     by_contra hn
-    refine h ⟨fun v => if hv : ∃ m ∈ Γ, l m = v then k hv.choose else Classical.arbitrary K, fun m hm => ?_⟩
-    have hv : ∃ m' ∈ Γ, l m' = l m := ⟨m, hm, rfl⟩
-    show k m = dite _ _ _
-    rw [dif_pos hv]
-    by_contra hne
-    exact hn ⟨m, hm, hv.choose, hv.choose_spec.1, hv.choose_spec.2.symm, hne⟩
+    exact h fun m hm m' hm' e => by_contra fun hne => hn ⟨m, hm, m', hm', e, hne⟩
 
 /-- Derivability is antitone in the family: **accepted evidence can only create derivations.** -/
-theorem derivable_antitone {Γ Γ' : Set M} (h : Γ' ⊆ Γ) {k : M → K} {l : M → L} :
-    Derivable Γ k l → Derivable Γ' k l := fun ⟨f, hf⟩ => ⟨f, suffOn_mono h hf⟩
+theorem resolves_antitone {Γ Γ' : Set M} (h : Γ' ⊆ Γ) {k : M → K} {l : M → L} :
+    Resolves Γ l k → Resolves Γ' l k := fun hr m hm m' hm' e => hr m (h hm) m' (h hm') e
 
 /-- Freedom is monotone: a wider family keeps every witness of freedom. -/
 theorem freeOf_mono {Γ Γ' : Set M} (h : Γ ⊆ Γ') {k : M → K} {l : M → L} :
     FreeOf Γ k l → FreeOf Γ' k l := fun ⟨m, hm, m', hm', e, hne⟩ => ⟨m, h hm, m', h hm', e, hne⟩
 
 /-- `k` is derivable from `l` **where** `w` holds. -/
-def DerivableWhere (Γ : Set M) (w : M → Prop) (k : M → K) (l : M → L) : Prop := Derivable (restrict Γ w) k l
+def DerivableWhere (Γ : Set M) (w : M → Prop) (k : M → K) (l : M → L) : Prop := Resolves (restrict Γ w) l k
 
 end Derivability
 
@@ -190,7 +188,7 @@ theorem designation_existence_coupled :
 denotation (it is constantly true): a coupling law is a partial derivation. -/
 theorem existence_derivable_where_denotes :
     DerivableWhere denotesImpliesExists (fun p => p.2 = true) Prod.fst Prod.snd :=
-  ⟨fun _ => true, fun _ hm => hm.1 hm.2⟩
+  fun _ hm _ hm' _ => (hm.1 hm.2).trans (hm'.1 hm'.2).symm
 
 end Coupled
 
@@ -203,9 +201,10 @@ variable {M K L : Type}
 any evidence fixing existence) makes existence derivable from denotation, without changing what the two
 kinds mean. -/
 theorem evidence_creates_derivability :
-    ¬ Derivable denotesImpliesExists Prod.fst Prod.snd ∧
-      Derivable (restrict denotesImpliesExists fun p => p.1 = true) Prod.fst Prod.snd := by
-  refine ⟨(freeOf_iff_not_derivable).1 designation_existence_coupled.1, ⟨fun _ => true, fun m hm => hm.2⟩⟩
+    ¬ Resolves denotesImpliesExists Prod.snd Prod.fst ∧
+      Resolves (restrict denotesImpliesExists fun p => p.1 = true) Prod.snd Prod.fst := by
+  refine ⟨(freeOf_iff_not_resolves).1 designation_existence_coupled.1,
+    fun m hm m' hm' _ => hm.2.trans hm'.2.symm⟩
 
 /-- **Schematically free** over a class of families: no single derivation works on every family of the class. -/
 def SchematicallyFree (𝒞 : Set (Set M)) (k : M → K) (l : M → L) : Prop :=
@@ -214,7 +213,7 @@ def SchematicallyFree (𝒞 : Set (Set M)) (k : M → K) (l : M → L) : Prop :=
 /-- **Schematic freedom is freedom on the union of the class.** -/
 theorem schematicallyFree_iff_freeOf_sUnion [Nonempty K] (𝒞 : Set (Set M)) (k : M → K) (l : M → L) :
     SchematicallyFree 𝒞 k l ↔ FreeOf (⋃₀ 𝒞) k l := by
-  rw [freeOf_iff_not_derivable]
+  rw [freeOf_iff_not_resolves, resolves_iff_factor]
   constructor
   · rintro h ⟨f, hf⟩
     obtain ⟨Γ, hΓ, hn⟩ := h f
@@ -234,7 +233,7 @@ theorem schematicallyFree_of_member [Nonempty K] {𝒞 : Set (Set M)} {Γ : Set 
 restrictions of its law-family, although particular members make existence derivable. -/
 theorem coupled_schematically_free :
     SchematicallyFree {Γ | ∃ e : DE → Prop, Γ = restrict denotesImpliesExists e} Prod.fst Prod.snd ∧
-      ∃ Γ ∈ {Γ | ∃ e : DE → Prop, Γ = restrict denotesImpliesExists e}, Derivable Γ Prod.fst Prod.snd := by
+      ∃ Γ ∈ {Γ | ∃ e : DE → Prop, Γ = restrict denotesImpliesExists e}, Resolves Γ Prod.snd Prod.fst := by
   have hmem : denotesImpliesExists ∈ {Γ | ∃ e : DE → Prop, Γ = restrict denotesImpliesExists e} :=
     ⟨fun _ => True, by ext m; exact ⟨fun h => ⟨h, trivial⟩, fun h => h.1⟩⟩
   exact ⟨schematicallyFree_of_member hmem designation_existence_coupled.1,

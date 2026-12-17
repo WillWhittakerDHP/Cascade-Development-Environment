@@ -121,13 +121,14 @@ end Report
 section Kinds
 variable {M P X : Type}
 
-theorem installed_derivable_iff_not_free [Nonempty X] (Γ : Set M) (plan : M → P) (inst : M → X) :
-    Derivable Γ inst plan ↔ ¬ FreeOf Γ inst plan := by
-  rw [freeOf_iff_not_derivable, not_not]
+theorem installed_derivable_iff_not_free (Γ : Set M) (plan : M → P) (inst : M → X) :
+    Cascade.Observation.Resolves Γ plan inst ↔ ¬ FreeOf Γ inst plan := by
+  rw [freeOf_iff_not_resolves, not_not]
 
 /-- **Accepting a conformance law is the evidence that creates the derivation.** -/
 theorem law_creates_derivation (Γ : Set M) (plan : M → P) (inst : M → X) (h : P → X) :
-    Derivable (restrict Γ fun m => inst m = h (plan m)) inst plan := ⟨h, fun _ hm => hm.2⟩
+    Cascade.Observation.Resolves (restrict Γ fun m => inst m = h (plan m)) plan inst :=
+  fun m hm m' hm' e => by rw [hm.2, hm'.2, e]
 
 end Kinds
 
