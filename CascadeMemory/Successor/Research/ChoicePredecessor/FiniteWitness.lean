@@ -1,4 +1,6 @@
 import Mathlib
+import Research.Organized.ViabilityFiniteSuccessors
+import COMMISSIONS.«B3-A11».synthesis.critic.Critic
 
 /-!
 # Choice-family predecessors and the finite-witness condition (B040)

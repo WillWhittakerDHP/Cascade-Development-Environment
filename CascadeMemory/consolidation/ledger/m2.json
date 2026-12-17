@@ -415,6 +415,181 @@
    },
    "why": "Qsame a was works a, used once; reply_grounds_do_not_fix_followup now names the continuation fun m => R m .left, and its docstring keeps the reading (\"does the same one work?\", referent map id).",
    "commit": "df7cbd1a09459cf6bdeaae6cfb901320bef58c1c"
+  },
+  {
+   "family": "D-c882d968fcb014f0",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "DisturbingSteps.run",
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean"
+   },
+   "deleted": [
+    {
+     "name": "CoolingCounterfactual.run",
+     "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CoolingCounterfactual.lean": 2
+   },
+   "why": "CoolingCounterfactual (a critic's witness) declared itself a verbatim copy of DisturbingSteps; round 3 had made the copy the upstream file. Reversed: DisturbingSteps is the one file for the step frame and the panel (its docstrings for diag, Determined, before, undisturbed are restored), and CoolingCounterfactual imports it and keeps only equil and its three theorems.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-f9ddc8b0cfa94711",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "DisturbingSteps.step",
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean"
+   },
+   "deleted": [
+    {
+     "name": "CoolingCounterfactual.step",
+     "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CoolingCounterfactual.diag",
+     "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CoolingCounterfactual.Determined",
+     "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CoolingCounterfactual.before",
+     "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CoolingCounterfactual.undisturbed",
+     "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+     "kind": "definition"
+    },
+    {
+     "name": "CoolingCounterfactual.PTest",
+     "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+     "kind": "inductive"
+    },
+    {
+     "name": "CoolingCounterfactual.PX",
+     "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+     "kind": "abbrev"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CoolingCounterfactual.lean": 12,
+    "CascadeMemory/Successor/Research/DisturbingSteps.lean": 5
+   },
+   "why": "same reversal: diag, Determined, before, undisturbed, PTest (moved to CoolingCounterfactual by round 3) return to DisturbingSteps, their original; the copy of the frame and of PX in CoolingCounterfactual is deleted.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-5c17f52cbc4eb525",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "DisturbingSteps.Panel.pr",
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean"
+   },
+   "deleted": [
+    {
+     "name": "CoolingCounterfactual.pr",
+     "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CoolingCounterfactual.lean": 3
+   },
+   "why": "copy of the panel's readings; see D-c882d968fcb014f0.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-de7a958c28a55ccb",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "DisturbingSteps.Panel.pT",
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean"
+   },
+   "deleted": [
+    {
+     "name": "CoolingCounterfactual.pT",
+     "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CoolingCounterfactual.lean": 3
+   },
+   "why": "copy of the panel's effects; see D-c882d968fcb014f0.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "D-f9f7e839ba6568a3",
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "DisturbingSteps.Panel.cool",
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean"
+   },
+   "deleted": [
+    {
+     "name": "CoolingCounterfactual.cool",
+     "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CoolingCounterfactual.lean": 2
+   },
+   "why": "copy of the card's cooling dynamics; see D-c882d968fcb014f0.",
+   "commit": "PENDING"
+  },
+  {
+   "family": "S-338f69a233c42993",
+   "class": "duplicate_statement",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "DisturbingSteps.Panel.cool_iterate_fst",
+    "file": "CascadeMemory/Successor/Research/DisturbingSteps.lean"
+   },
+   "deleted": [
+    {
+     "name": "CoolingCounterfactual.cool_iterate_fst",
+     "file": "CascadeMemory/Successor/Research/CoolingCounterfactual.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/CoolingCounterfactual.lean": 1
+   },
+   "why": "same statement and proof over the merged cool.",
+   "commit": "PENDING"
   }
  ]
 }

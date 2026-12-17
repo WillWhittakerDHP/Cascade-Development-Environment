@@ -10,6 +10,8 @@ import COMMISSIONS.«B3-A08».organized.Feedback
 import Research.Organized.SplittingClosure
 import Research.ProductHullTest
 import Research.PumpDuties
+import COMMISSIONS.«B3-A08».organized.Formation
+import COMMISSIONS.«B3-A08».organized.Grouping
 
 open B3A08.Critic (hull hull_min relSplits_iff_hull splits_hull sub_hull)
 open B3A08.Feedback (SlopeAgg)

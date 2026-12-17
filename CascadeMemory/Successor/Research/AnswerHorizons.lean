@@ -1,4 +1,5 @@
 import Mathlib
+import Research.Organized.ViabilityFiniteSuccessors
 
 /-!
 # Answer fields along formation horizons, and completion promises (B040)
