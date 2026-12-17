@@ -1,11 +1,10 @@
 import Mathlib.Tactic
 import COMMISSIONS.«B3-A10».histories.Runs
 import COMMISSIONS.«B3-A10».histories.Joint
-import Research.B048.OrderedCuts
 
 open CascadeResearch.Histories (LTS Run Run.nil Run.cons Run.nil_iff Run.cons_iff Run.single Run.append
-  run_append_iff sync run_sync_iff joinable_iff)
-open Research.B048.OrderedCuts (exists_merge_iff proj proj_append proj_cons_neg proj_cons_pos proj_nil proj_of_all proj_proj)
+  run_append_iff sync run_sync_iff joinable_iff exists_merge_iff proj proj_cons_neg proj_cons_pos proj_nil
+  proj_of_all proj_proj)
 
 
 /-!
@@ -15,12 +14,12 @@ Nothing here is adopted.  Untimed synchronous composition (Hoare CSP) of two lab
 systems `S` (alphabet `A`) and `T` (alphabet `B`); shared labels are those in both alphabets.
 
 **Provenance.**  The base (`LTS`, `Run`, `Run.nil_iff`, `Run.cons_iff`, `Run.single`,
-`Run.append`, `run_append_iff`, `sync`, `run_sync_iff`, `joinable_iff`) is that of
+`Run.append`, `run_append_iff`, `sync`, `proj`, `proj_nil`, `proj_cons_pos`, `proj_cons_neg`,
+`run_sync_iff`, `proj_proj`, `proj_of_all`, `exists_merge_iff`, `joinable_iff`) is that of
 `COMMISSIONS/B3-A10/histories/Runs.lean` and `COMMISSIONS/B3-A10/histories/Joint.lean`, imported
-here; `proj`, `proj_nil`, `proj_cons_pos`, `proj_cons_neg`, `proj_proj`, `proj_of_all` and
-`exists_merge_iff` are those of `Research/B048/OrderedCuts.lean`.  (This file first carried a copy
-of them, taken with statements and proofs unchanged from Cascade-Development-Environment commit
-`166b6d6fe010d55a2608a99d45c5cd3b2bdd877b` under the namespace `Research.A010.Joint`.)
+here.  (This file first carried a copy of them, taken with statements and proofs unchanged from
+Cascade-Development-Environment commit `166b6d6fe010d55a2608a99d45c5cd3b2bdd877b` under the
+namespace `Research.A010.Joint`.)
 
 **New results.**
 1. `consistent_cut_iff`, `joint_occasion_iff`: a pair of local occasions (cut `a` of `u`, cut `b`
@@ -42,6 +41,9 @@ namespace Research.A010.Joint
 variable {X Y L : Type}
 
 /-! ## New in A010 -/
+
+theorem proj_append (A : L → Prop) [DecidablePred A] (u v : List L) :
+    proj A (u ++ v) = proj A u ++ proj A v := List.filter_append u v
 
 
 /-! ### 1. Consistent cuts -/

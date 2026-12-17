@@ -1,9 +1,4 @@
 import Mathlib
-import Research.B048.BlockReturnsDLTS
-
-open Research.B048.BlockReturns.DLTSBridge.A010 (CompReturns DLTS DLTS.exec JointReturns JointWord jointPresent present proj)
-open Research.B048.BlockReturns.DLTSBridge.A010W (AS BShared Lab Sc Tc uS vT)
-
 
 /-!
 # A010: re-designation with two bearers; revising which events are shared
@@ -316,6 +311,24 @@ section Sync
 
 variable {L σ τ : Type*}
 
+/-- A deterministic labelled transition system (partial transition function). -/
+structure DLTS (σ L : Type*) where
+  init : σ
+  δ : σ → L → Option σ
+
+def DLTS.exec (S : DLTS σ L) : σ → List L → Option σ
+  | s, [] => some s
+  | s, l :: w => (S.δ s l).bind fun s' => S.exec s' w
+
+/-- Projection of a word onto an alphabet. -/
+def proj (A : L → Bool) (w : List L) : List L := w.filter A
+
+/-- The component's present after the first `k` labels of its run `u`. -/
+def present (S : DLTS σ L) (u : List L) (k : ℕ) : Option σ := S.exec S.init (u.take k)
+
+/-- The component revisits a present along its run `u`. -/
+def CompReturns (S : DLTS σ L) (u : List L) : Prop :=
+  ∃ a1 a2, a1 < a2 ∧ a2 ≤ u.length ∧ (present S u a1).isSome ∧ present S u a1 = present S u a2
 
 /-- Untimed synchronous composition over alphabets `A`, `B`: a label in both moves both, a label
 in one moves that one, a label in neither is refused. -/
@@ -328,6 +341,9 @@ def sync (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) : DLTS (σ × τ) L 
     | false, true => (T.δ st.2 l).map fun t => (st.1, t)
     | false, false => none
 
+/-- The joint present after a joint prefix `p`: the pair of component presents at the cut. -/
+def jointPresent (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) (p : List L) : Option (σ × τ) :=
+  (S.exec S.init (proj A p)).bind fun s => (T.exec T.init (proj B p)).map fun t => (s, t)
 
 theorem bn {β γ : Type*} (x : Option β) : (x.bind fun _ => (none : Option γ)) = none := by
   cases x <;> rfl
@@ -381,6 +397,14 @@ theorem jointPresent_eq_sync (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) 
     jointPresent A B S T p = (sync A B S T).exec (sync A B S T).init p :=
   (sync_exec A B S T p hp S.init T.init).symm
 
+/-- `w` is a joint word for component runs `u`, `v`. -/
+def JointWord (A B : L → Bool) (u v w : List L) : Prop :=
+  proj A w = u ∧ proj B w = v ∧ ∀ l ∈ w, A l = true ∨ B l = true
+
+/-- The joint present returns along `w`: it is defined and the same at two prefix positions. -/
+def JointReturns (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) (w : List L) : Prop :=
+  ∃ i j, i < j ∧ j ≤ w.length ∧ (jointPresent A B S T (w.take i)).isSome ∧
+    jointPresent A B S T (w.take i) = jointPresent A B S T (w.take j)
 
 theorem jointPresent_eq_some {A B : L → Bool} {S : DLTS σ L} {T : DLTS τ L} {p : List L}
     {st : σ × τ} :
@@ -503,6 +527,55 @@ end Sync
 
 /-! ### The witness -/
 
+inductive Lab
+  | s
+  | s'
+  | x
+  | y
+  | y'
+  deriving DecidableEq
+
+/-- `S`: 0 -s-> 1 -x-> 2 -s-> 0. -/
+def Sc : DLTS ℕ Lab where
+  init := 0
+  δ := fun q l =>
+    match q, l with
+    | 0, .s => some 1
+    | 1, .x => some 2
+    | 2, .s => some 0
+    | _, _ => none
+
+/-- `T` with synchronizing label `k`: 0 -y-> 1 -k-> 0 -y'-> 2 -k-> 3. -/
+def Tc (k : Lab) : DLTS ℕ Lab where
+  init := 0
+  δ := fun q l =>
+    if l = k then
+      match q with
+      | 1 => some 0
+      | 2 => some 3
+      | _ => none
+    else
+      match q, l with
+      | 0, .y => some 1
+      | 0, .y' => some 2
+      | _, _ => none
+
+def uS : List Lab := [.s, .x, .s]
+
+def vT (k : Lab) : List Lab := [.y, k, .y', k]
+
+/-- `S`'s alphabet. -/
+def AS : Lab → Bool
+  | .s => true
+  | .x => true
+  | _ => false
+
+/-- `T`'s alphabet when `s` is shared. -/
+def BShared : Lab → Bool
+  | .s => true
+  | .y => true
+  | .y' => true
+  | _ => false
 
 /-- `T`'s alphabet with its own private label `s'` in place of `s`. -/
 def BPrivate : Lab → Bool

@@ -1,12 +1,13 @@
 import Research.B048.BlockReturns
+import Research.A010.Designation
 
 /-!
 # B048 · Bridge to deterministic runs (A010 `JointReturns` / `CompReturns`)
 
-Nothing here is adopted.  The namespace `A010` below restates, verbatim, the definitions of
-section `Sync` and the witness of `Research/A010/Designation.lean` at Dev-Env commit
-`e45ceb1838de90b2936fc513c55d8c8fb82c6112` (sha256 `01240bf5…5e13`; card nsg626nb), so that this
-file is self-contained; their theorems are not copied.  The bridge reads a deterministic run as
+Nothing here is adopted.  The definitions of section `Sync` and the witness of
+`Research/A010/Designation.lean` (card nsg626nb; `Research.A010.Designation`) are imported (an
+earlier version of this file restated them verbatim, from Dev-Env commit
+`e45ceb1838de90b2936fc513c55d8c8fb82c6112`, so as to be self-contained).  The bridge reads a deterministic run as
 state sequences `sA := present S u`, `sB := present T v` (values in `Option`).
 
 Added hypothesis throughout: each component executes its whole run (`(S.exec S.init u).isSome`).
@@ -17,45 +18,8 @@ set_option autoImplicit false
 
 namespace Research.B048.BlockReturns.DLTSBridge
 
-namespace A010
-
-variable {L σ τ : Type*}
-
-/-- A deterministic labelled transition system (partial transition function). -/
-structure DLTS (σ L : Type*) where
-  init : σ
-  δ : σ → L → Option σ
-
-def DLTS.exec (S : DLTS σ L) : σ → List L → Option σ
-  | s, [] => some s
-  | s, l :: w => (S.δ s l).bind fun s' => S.exec s' w
-
-/-- Projection of a word onto an alphabet. -/
-def proj (A : L → Bool) (w : List L) : List L := w.filter A
-
-/-- The component's present after the first `k` labels of its run `u`. -/
-def present (S : DLTS σ L) (u : List L) (k : ℕ) : Option σ := S.exec S.init (u.take k)
-
-/-- The component revisits a present along its run `u`. -/
-def CompReturns (S : DLTS σ L) (u : List L) : Prop :=
-  ∃ a1 a2, a1 < a2 ∧ a2 ≤ u.length ∧ (present S u a1).isSome ∧ present S u a1 = present S u a2
-
-/-- The joint present after a joint prefix `p`: the pair of component presents at the cut. -/
-def jointPresent (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) (p : List L) : Option (σ × τ) :=
-  (S.exec S.init (proj A p)).bind fun s => (T.exec T.init (proj B p)).map fun t => (s, t)
-
-/-- `w` is a joint word for component runs `u`, `v`. -/
-def JointWord (A B : L → Bool) (u v w : List L) : Prop :=
-  proj A w = u ∧ proj B w = v ∧ ∀ l ∈ w, A l = true ∨ B l = true
-
-/-- The joint present returns along `w`: it is defined and the same at two prefix positions. -/
-def JointReturns (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) (w : List L) : Prop :=
-  ∃ i j, i < j ∧ j ≤ w.length ∧ (jointPresent A B S T (w.take i)).isSome ∧
-    jointPresent A B S T (w.take i) = jointPresent A B S T (w.take j)
-
-end A010
-
-open Research.B048.OrderedCuts Research.B048.BlockReturns A010
+open Research.B048.OrderedCuts Research.B048.BlockReturns
+open Research.A010.Designation (CompReturns DLTS DLTS.exec JointReturns JointWord jointPresent present)
 
 variable {L σ τ : Type}
 
@@ -63,8 +27,8 @@ variable {L σ τ : Type}
 abbrev P (A : L → Bool) : L → Prop := fun l => A l = true
 
 theorem proj_eq (A : L → Bool) (w : List L) :
-    A010.proj A w = OrderedCuts.proj (P A) w := by
-  simp [A010.proj, OrderedCuts.proj]
+    Research.A010.Designation.proj A w = CascadeResearch.Histories.proj (P A) w := by
+  simp [Research.A010.Designation.proj, CascadeResearch.Histories.proj]
 
 theorem realizes_iff (A B : L → Bool) (u v w : List L) :
     Realizes (P A) (P B) w u v ↔ JointWord A B u v w := by
@@ -106,9 +70,9 @@ theorem jointPresent_eq (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L) {u v 
     (hw : JointWord A B u v w) (k : ℕ) :
     jointPresent A B S T (w.take k) =
       optPair (jointState (P A) (P B) (present S u) (present T v) w k) := by
-  have hpA : A010.proj A (w.take k) <+: u := by
+  have hpA : Research.A010.Designation.proj A (w.take k) <+: u := by
     rw [← hw.1]; exact (List.take_prefix k w).filter _
-  have hpB : A010.proj B (w.take k) <+: v := by
+  have hpB : Research.A010.Designation.proj B (w.take k) <+: v := by
     rw [← hw.2.1]; exact (List.take_prefix k w).filter _
   have eA := List.prefix_iff_eq_take.1 hpA
   have eB := List.prefix_iff_eq_take.1 hpB
@@ -165,17 +129,17 @@ theorem exists_jointReturns_iff (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ 
     exact ⟨w, hw', (jointReturns_iff A B S T hw' hS hT).2 hr⟩
 
 theorem shared_eq_projB (A B : L → Bool) {u : List L} (hu : ∀ l ∈ u, A l = true) :
-    shared (P A) (P B) u = A010.proj B u := by
+    shared (P A) (P B) u = Research.A010.Designation.proj B u := by
   rw [shared_eq_proj_right (P A) (P B) hu, proj_eq]
 
 theorem shared_eq_projA (A B : L → Bool) {v : List L} (hv : ∀ l ∈ v, B l = true) :
-    shared (P A) (P B) v = A010.proj A v := by
+    shared (P A) (P B) v = Research.A010.Designation.proj A v := by
   rw [shared_eq_proj_left (P A) (P B) hv, proj_eq]
 
 /-- **Block characterization for deterministic runs.** -/
 theorem exists_jointReturns_iff_blocks (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L)
     {u v : List L} (hu : ∀ l ∈ u, A l = true) (hv : ∀ l ∈ v, B l = true)
-    (hj : A010.proj B u = A010.proj A v)
+    (hj : Research.A010.Designation.proj B u = Research.A010.Designation.proj A v)
     (hS : (S.exec S.init u).isSome) (hT : (T.exec T.init v).isSome) :
     (∃ w, JointWord A B u v w ∧ JointReturns A B S T w) ↔
       ReturnWithinBlock (P A) (P B) u (present S u) ∨
@@ -192,63 +156,17 @@ then some joint word has a joint return (`JointReturns`): `jointReturns_of_one_s
 
 /-! ## A010's witness, rederived by blocks
 
-`Lab`, `Sc`, `Tc`, `uS`, `vT`, `AS`, `BShared` restated verbatim from A010 `Designation.lean`. -/
+`Lab`, `Sc`, `Tc`, `uS`, `vT`, `AS`, `BShared` are A010's (`Designation.lean`). -/
 
 namespace A010W
 
-inductive Lab
-  | s
-  | s'
-  | x
-  | y
-  | y'
-  deriving DecidableEq
-
-/-- `S`: 0 -s-> 1 -x-> 2 -s-> 0. -/
-def Sc : DLTS ℕ Lab where
-  init := 0
-  δ := fun q l =>
-    match q, l with
-    | 0, .s => some 1
-    | 1, .x => some 2
-    | 2, .s => some 0
-    | _, _ => none
-
-/-- `T` with synchronizing label `k`: 0 -y-> 1 -k-> 0 -y'-> 2 -k-> 3. -/
-def Tc (k : Lab) : DLTS ℕ Lab where
-  init := 0
-  δ := fun q l =>
-    if l = k then
-      match q with
-      | 1 => some 0
-      | 2 => some 3
-      | _ => none
-    else
-      match q, l with
-      | 0, .y => some 1
-      | 0, .y' => some 2
-      | _, _ => none
-
-def uS : List Lab := [.s, .x, .s]
-
-def vT (k : Lab) : List Lab := [.y, k, .y', k]
-
-def AS : Lab → Bool
-  | .s => true
-  | .x => true
-  | _ => false
-
-def BShared : Lab → Bool
-  | .s => true
-  | .y => true
-  | .y' => true
-  | _ => false
+open Research.A010.Designation (AS BShared Lab Sc Tc uS vT)
 
 /-- A010's `shared_no_joint_return`, rederived through the block characterization (not through
 A010's cut lemma): two shared occurrences; `S`'s return straddles both, `T`'s only the first; no
 joint word has a joint return, although each component returns. -/
 theorem shared_no_joint_return_by_blocks :
-    (A010.proj BShared uS).length = 2 ∧ CompReturns Sc uS ∧ CompReturns (Tc .s) (vT .s) ∧
+    (Research.A010.Designation.proj BShared uS).length = 2 ∧ CompReturns Sc uS ∧ CompReturns (Tc .s) (vT .s) ∧
     ¬ ∃ w, JointWord AS BShared uS (vT .s) w ∧ JointReturns AS BShared Sc (Tc .s) w := by
   refine ⟨by decide, ⟨0, 3, by decide, by decide, rfl, rfl⟩,
     ⟨0, 2, by decide, by decide, rfl, rfl⟩, ?_⟩
