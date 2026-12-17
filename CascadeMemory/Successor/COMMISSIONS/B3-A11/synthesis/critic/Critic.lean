@@ -137,8 +137,6 @@ open Interfaces.Example
 theorem bypass_ctx : CtxOf short In := by
   rintro j x y ⟨-, rfl, rfl⟩; simp [In]
 
-theorem bypass_pos : Pos short := fun _ _ _ h => h.1.ge
-
 theorem disjoint : Interfaces.Disjoint In Face := by
   intro x; unfold Face In; revert x; decide
 
@@ -193,7 +191,7 @@ theorem bypass_conceals_passage :
       ¬ BoolEq (Trav long Face) (Trav (none : WRel (Fin 4)) Face) := by
   constructor
   · exact (restricted_bounded_full_abstraction disjoint long_part none_part long_pos none_pos
-      bypass_ctx bypass_pos).2 ⟨relMin_any src_long tgt_long, relMin_any src_none tgt_none⟩
+      bypass_ctx short_pos).2 ⟨relMin_any src_long tgt_long, relMin_any src_none tgt_none⟩
   · intro h
     obtain ⟨j, ht⟩ := (h 0 1).1 ⟨2, trav_long_two⟩
     obtain ⟨_, _, _, _, _, _, hp, _⟩ := ht
