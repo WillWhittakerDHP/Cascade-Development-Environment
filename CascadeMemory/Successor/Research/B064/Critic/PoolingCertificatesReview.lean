@@ -8,7 +8,7 @@ import Research.PoolingChoices
 1. `OrigModel`: `PoolingChoices.Plan/run/Wins` (workspace pooling-choices-8fb31b; the probe
    first copied them verbatim, it now imports them) with a translation into `PoolingCertificates.Plan I Bool k`
    that commutes with `run` and `Wins`; hence the original `wins_iff` follows from
-   `PoolingCertificates.wins_iff` (claim 4's "case B = all cases").
+   `PoolingCertificates.wins_iff_of_le` at `B := fun _ => True` (claim 4's "case B = all cases").
 2. In the four-bay exactly-one background, order-1 agreement already forces equality of
    subfamilies, so every claim (in particular naming the survivor by the mark plan) is
    order-1 locally refutable there; the menu path bound `k * m + 1 = 5` is far from the
@@ -47,7 +47,8 @@ file first named it `wins_iff_orig`). -/
 example {k : ℕ} {F G : (I → Bool) → Prop} (h : PoolingChoices.Same (k + 1) F G)
     (p : PoolingChoices.Plan I k) : PoolingChoices.Wins p F ↔ PoolingChoices.Wins p G := by
   rw [← wins_tr, ← wins_tr]
-  exact PoolingCertificates.wins_iff h (tr p)
+  exact PoolingCertificates.wins_iff_of_le (B := fun _ => True) (fun _ _ => trivial)
+    (fun _ _ => trivial) h (tr p)
 
 end OrigModel
 
