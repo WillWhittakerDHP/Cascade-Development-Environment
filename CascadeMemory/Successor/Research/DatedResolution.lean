@@ -20,7 +20,7 @@ constituent-resolved record of the same report keeps `constituentContent c k t�
   `core_separation`.
 * F2(i) `asMade_eq_of_agree_upTo`, witness `Witness.later_replacement`.
 * F2(ii) correction is a change of admitted set: `datedRole_preserves`,
-  `constituent_after_correction_iff`, `constituent_survives_of_subset`; the uncertain-replacement-date
+  `constituent_preserves_iff` at the corrected set, `constituent_survives_of_subset`; the uncertain-replacement-date
   family `rigid_replHist_iff`; jhp85bqx's interval result restated as
   `correction_constituent_iff`; witness `Witness.correction`.
 * F3 operational embedding: worlds are initial configurations, times are positions, the occupancy
@@ -39,23 +39,17 @@ section Abstract
 
 variable {W T R K V : Type}
 
-/-- As-made content of "the occupant of `r` at `t` has condition `v`", at world `w`. -/
+/-- As-made content of "the occupant of `r` at `t` has condition `v`", at world `w`.
+
+The place re-reading at `t₁` of a report about role `r` — the report re-evaluated at the place's
+occupant at `t₁` — is literally the as-made content of the dated address `(r, t₁)`, that is
+`asMade h c r t₁ v`; there is no separate definition for it. -/
 def asMade (h : W → T → R → K) (c : W → T → K → V) (r : R) (t : T) (v : V) (w : W) : Prop :=
   c w t (h w t r) = v
 
 /-- Content of the constituent-resolved record "constituent `k` has condition `v` at `t`". -/
 def constituentContent (c : W → T → K → V) (k : K) (t : T) (v : V) (w : W) : Prop :=
   c w t k = v
-
-/-- Place re-reading at `t₁` of a report about role `r`: the report re-evaluated at the place's
-occupant at `t₁`.  It is literally the as-made content of the dated address `(r, t₁)`
-(`placeReading_eq`). -/
-def placeReading (h : W → T → R → K) (c : W → T → K → V) (r : R) (t₁ : T) (v : V) (w : W) :
-    Prop :=
-  c w t₁ (h w t₁ r) = v
-
-theorem placeReading_eq (h : W → T → R → K) (c : W → T → K → V) (r : R) (t₁ : T) (v : V) :
-    placeReading h c r t₁ v = asMade h c r t₁ v := rfl
 
 /-- Two contents agree at every admitted world. -/
 def PreservesOn (A : Set W) (P Q : W → Prop) : Prop := ∀ w ∈ A, (P w ↔ Q w)
@@ -138,19 +132,19 @@ on `A` for every condition assignment iff no admitted history changes the occupa
 theorem placeReading_preserves_iff_timeless [Nontrivial V] (A : Set W) (h : W → T → R → K)
     (r : R) (t₀ t₁ : T) (v : V) :
     (∀ c₀ : W → K → V, PreservesOn A (asMade h (fun w _ => c₀ w) r t₀ v)
-        (placeReading h (fun w _ => c₀ w) r t₁ v)) ↔ ∀ w ∈ A, h w t₀ r = h w t₁ r :=
+        (asMade h (fun w _ => c₀ w) r t₁ v)) ↔ ∀ w ∈ A, h w t₀ r = h w t₁ r :=
   core_separation A (fun w => h w t₀ r) (fun w => h w t₁ r) v
 
 /-- Boundary: with time-varying conditions, a re-reading at a different time never preserves the
 as-made content for all condition histories (unless `A` is empty). -/
 theorem placeReading_not_preserves [Nontrivial V] (A : Set W) (h : W → T → R → K) (r : R)
     (t₀ t₁ : T) (ht : t₀ ≠ t₁) (v : V) (w₀ : W) (hw₀ : w₀ ∈ A) :
-    ¬ ∀ c : W → T → K → V, PreservesOn A (asMade h c r t₀ v) (placeReading h c r t₁ v) := by
+    ¬ ∀ c : W → T → K → V, PreservesOn A (asMade h c r t₀ v) (asMade h c r t₁ v) := by
   classical
   intro H
   obtain ⟨v', hv'⟩ := exists_ne v
   have := H (fun _ t _ => if t = t₁ then v' else v) w₀ hw₀
-  simp [asMade, placeReading, ht, hv'] at this
+  simp [asMade, ht, hv'] at this
 
 /-! ## F2 (i): a later replacement does not change earlier as-made content -/
 
@@ -165,15 +159,10 @@ theorem asMade_eq_of_agree_upTo [Preorder T] (h h' : W → T → R → K) (c c' 
 
 /-! ## F2 (ii): correction is a change of admitted set -/
 
-/-- **F2(ii).** After a correction `A → A'`, a constituent record keeps preserving the as-made
-content iff the occupant at `t₀` is `k` throughout `A'` (F1 at `A'`); the dated-role record's
-content function `asMade h c r t₀ v` does not mention the admitted set at all
-(`datedRole_preserves`). -/
-theorem constituent_after_correction_iff [Nontrivial V] (A' : Set W) (h : W → T → R → K)
-    (r : R) (t₀ : T) (k : K) (v : V) :
-    (∀ c : W → T → K → V, PreservesOn A' (asMade h c r t₀ v) (constituentContent c k t₀ v)) ↔
-      ∀ w ∈ A', h w t₀ r = k :=
-  constituent_preserves_iff A' h r t₀ k v
+/-! **F2(ii).** After a correction `A → A'`, a constituent record keeps preserving the as-made
+content iff the occupant at `t₀` is `k` throughout `A'`: this is F1, `constituent_preserves_iff`,
+at `A'`.  The dated-role record's content function `asMade h c r t₀ v` does not mention the admitted
+set at all (`datedRole_preserves`). -/
 
 /-- A correction that only rules histories out (`A' ⊆ A`) never invalidates a constituent
 record. -/
@@ -241,8 +230,8 @@ def cId : Unit → ℕ → Bool → Bool := fun _ _ k => k
 unchanged, but changes its place re-reading at time 1. -/
 theorem later_replacement :
     asMade hOld cId () 0 false = asMade hNew cId () 0 false ∧
-      placeReading hOld cId () 1 false () ∧ ¬ placeReading hNew cId () 1 false () := by
-  refine ⟨?_, rfl, by simp [placeReading, hNew, cId]⟩
+      asMade hOld cId () 1 false () ∧ ¬ asMade hNew cId () 1 false () := by
+  refine ⟨?_, rfl, by simp [asMade, hNew, cId]⟩
   refine asMade_eq_of_agree_upTo hOld hNew cId cId 0 ?_ (fun _ _ _ => rfl) 0 le_rfl () false
   intro w t ht
   have : t = 0 := Nat.le_zero.mp ht
@@ -395,7 +384,6 @@ end B029.DatedResolution
 #print axioms B029.DatedResolution.placeReading_preserves_iff_timeless
 #print axioms B029.DatedResolution.placeReading_not_preserves
 #print axioms B029.DatedResolution.asMade_eq_of_agree_upTo
-#print axioms B029.DatedResolution.constituent_after_correction_iff
 #print axioms B029.DatedResolution.rigid_replHist_iff
 #print axioms B029.DatedResolution.correction_constituent_iff
 #print axioms B029.DatedResolution.Witness.later_replacement
