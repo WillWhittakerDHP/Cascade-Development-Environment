@@ -57,6 +57,20 @@ maintained (the server's generated field, if any), read: "ok" | "unread:<reason>
 
 A field the server does not give is absent, never invented; `pins.json` lists which fields were available.
 
+`<stage>.json` carries at least the following, so the view can show any stage without knowing it (a stage may add
+its own keys beside them for other stages to read):
+
+```
+stage, snapshot (memory commit), inputs {name: digest or pin},
+measures  [{name, value, unit, status: measured | estimate | unknown, note}]      an unknown has value null
+tables    [{id, title, columns[], rows[][], note}]     rows sorted; cells are strings, numbers or
+                                                       {card: id} / {decl: name} / {file: path, pin} links
+unknowns  [{what, why, count}]                         what the stage could not read, resolve or classify
+```
+
+Every stage's command line: `python3 CascadeMemory/recovery/<stage>.py [--snapshot COMMIT] [--out DIR]`, default the
+latest snapshot and `map/<commit>/`; exit 0 with its counts on one line each.
+
 ## Findings
 
 Every stage reports what it found in one format, so the decision queue can be generated from facts.
