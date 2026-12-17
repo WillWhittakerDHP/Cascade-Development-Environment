@@ -31,6 +31,15 @@ import text_vocab as vocab                                                  # no
 STAGE = "text"
 EXAMPLES = ("pbh57f6j", "bt83khkp", "z68empv6", "tk4nzz6m", "w3pd8x7r", "ecd48k28")      # named in design §12
 EXCERPT_CHARS = 300          # the 15 December examination read titles and search excerpts of about this length
+# Read once by the author of the rules, on the snapshot at memory commit 700b1109; not recomputed by a run.
+HAND_CHECK = ("Heuristic, with limited precision. Hand check of 17 December 2026 on 1,274 current cards: of 20 "
+              "sampled references classed mathematical, 18 were; of 20 classed provenance by a weak cue (a source "
+              "word beside the marker, a parenthetical, an attribution), 17 were; 10 of 10 on labelled source "
+              "lines were; of 20 left unclassified, about 8 were decidable by a reader, mostly as mathematical. "
+              "Items in 7 sampled cards (37 marked blocks): a label, heading or lead was right about 9 times in "
+              "10, a phrase match about 6 in 10. Repeats are found by shared four-word runs, so a paraphrase is "
+              "not found. Prose definitions are found only where the term is set in bold, italics or quotes "
+              "beside a defining verb.")
 FINDING_ROLES = ("mathematical", "provenance", "structural", "unclassified")
 ROLE_WORDS = {"mathematical": "in place of mathematics", "provenance": "on source lines",
               "structural": "in its title, headings or concept labels", "unclassified": "in a role no rule decided"}
@@ -797,7 +806,8 @@ def build(records, snapshot, inputs=None):
            "method": {
                "rules": "fixed patterns in text_residue.py, text_items.py, text_vocab.py, text_repeat.py",
                "scope": "every record in records.jsonl; findings are raised for current cards only",
-               "examples": list(EXAMPLES)}}
+               "examples": list(EXAMPLES),
+               "precision": HAND_CHECK}}
     return doc, findings
 
 
