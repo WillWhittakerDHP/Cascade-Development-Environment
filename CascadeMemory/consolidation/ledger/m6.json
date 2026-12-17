@@ -2078,6 +2078,239 @@
    "class": "definitional_copy_loose",
    "scope": "n/a",
    "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
+  },
+  {
+   "family": "E-02b1dc6245391a84",
+   "decision": "justified-difference",
+   "scope": "conditional: the supplier family is closed under unplacing b",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "PlacedExists.rule_conservative",
+     "why": "the finding: when the rule changes nothing"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "PossibleAnsRule is the release's PossibleAnsOver with the extra admissibility clause \"placed ⇒ exists\"; the file's subject is whether the clause changes verdicts. It does off the condition: rule_changes_Fsome (underdetermined in the release, determined yes under the rule) and naive_converse_false. Two different notions; the foundation definition is untouched.",
+   "class": "equivalence_proof",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-569c4ab7df877b6c",
+   "decision": "justified-difference",
+   "scope": "conditional: the supplier family is closed under unplacing b",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "PlacedExists.semanticAnswerRule_eq",
+     "why": "the conservativity finding at verdict level"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "The verdict under the added rule against the release's semanticAnswerOver; separated by rule_changes_Fsome and rule_F1 / release_F1. See E-02b1dc6245391a84.",
+   "class": "equivalence_proof",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-7801782fcf6ff661",
+   "decision": "justified-difference",
+   "scope": "conditional: the word is over the other alphabet",
+   "survivor": null,
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Research.B048.OrderedCuts.shared_eq_proj_right",
+     "why": "used by BlockReturnsDLTS and OneSharedPartialRuns"
+    },
+    {
+     "name": "Research.B048.OrderedCuts.shared_eq_proj_left",
+     "why": "same"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "shared A B is the projection to the intersection alphabet A ∩ B; it equals proj B only on words over A (and proj A only on words over B). On a word with a letter of B outside A they differ ([b] projects to [b] under B and to [] under A ∩ B), and the cut theory uses shared on arbitrary joint words.",
+   "class": "equivalence_proof",
+   "commit": "PENDING"
+  },
+  {
+   "family": "E-e2a217c4a2d6b911",
+   "decision": "justified-difference",
+   "scope": "conditional: the verdict fits the six cases and the row is one of the six",
+   "survivor": null,
+   "deleted": [
+    {
+     "name": "CrossedCuts.Sharp.readAt",
+     "file": "CascadeMemory/Successor/Research/CrossedCutsCopy.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "AndOrDecision.SharpExample.agrees_of_fits",
+     "why": "the link between the two files' statements"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "T6 is one fixed table on the six admitted rows; readAt F reads an arbitrary verdict F at a row. They agree only for F fitting the six cases and only on those rows: a closed table against a general evaluation. (The second readAt, the copy in CrossedCutsCopy.lean, went with D-13254e654ffc4217.)",
+   "class": "equivalence_proof",
+   "commit": "PENDING"
+  },
+  {
+   "family": "G-0355ef13b954b626",
+   "decision": "merged",
+   "survivor": {
+    "name": "Research.B023.Passage.through_iff",
+    "file": "CascadeMemory/Successor/Research/B023/MiddlePassage.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B023.Passage.through_iff_of_ex",
+     "file": "CascadeMemory/Successor/Research/B023/MiddlePassage.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "through_iff_of_ex was through_iff with two unused premises and no callers; its remark (the premises are not needed) stays as prose.",
+   "class": "special_case",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "O-2137fb8fa1ea81be",
+   "decision": "merged",
+   "survivor": {
+    "name": "Organization.Lift.ex_compVia_iff",
+    "file": "Cascade:NATIVE/LEAN/Organization/Lift.lean"
+   },
+   "deleted": [
+    {
+     "name": "Research.B023.Passage.ex_compVia_iff_of_B1",
+     "file": "CascadeMemory/Successor/Research/B023/MiddlePassage.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "(example in Research/B023/MiddlePassage.lean)",
+     "why": "the rederivation of the adopted statement from B1, an alternative proof kept unnamed"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "A research theorem with the adopted theorem's statement (arguments reordered) and no callers; the adopted one is the named statement and the B1 derivation remains as an example.",
+   "class": "duplicate_statement_reordered",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "G-29ec2f9c6b27830f",
+   "decision": "blocked",
+   "survivor": {
+    "name": "RR14C3.shrink_minimal_unconditional",
+    "file": "CascadeMemory/Successor/Research/RR14C3/MinimalAlways.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {},
+   "why": "blocked: owner foundation. The research theorem is the general one (minimality of the deletion filter for every monotone test, no hypothesis on the catalogue) and the adopted Cascade.Support.shrink_minimal is its special case under `test C = true`. The statement to delete or generalize is the adopted one in Cascade:NATIVE/LEAN/Cascade/Support.lean, which is outside the tree and outside this group; the research theorem's proof uses the adopted one for the true case, so it cannot be deleted either. For the foundation's next revision: drop the hypothesis from shrink_minimal using shrink_all_false.",
+   "class": "special_case",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "G-ca0131b3e4914d09",
+   "decision": "merged",
+   "survivor": {
+    "name": "A006.adjUnmediated_of_coarse",
+    "file": "CascadeMemory/Successor/Research/A006/Directness.lean"
+   },
+   "deleted": [
+    {
+     "name": "A006.adjUnmediated_of_coarse_noR",
+     "file": "CascadeMemory/Successor/Research/A006/Critic.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A006/Directness.lean": 2
+   },
+   "why": "The critic's _noR is the general theorem (the hypothesis R u v follows from coarse adjacency plus unique crossing). The named theorem now is the general statement, with the hypothesis derived inside its proof; the primed duplicate and the special case are one statement. The critic's observation stays as prose.",
+   "class": "special_case",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "G-2ad01c01d1b5b6c0",
+   "decision": "merged",
+   "survivor": {
+    "name": "A006.isBridge_of_coarse_isBridge",
+    "file": "CascadeMemory/Successor/Research/A006/Directness.lean"
+   },
+   "deleted": [
+    {
+     "name": "A006.isBridge_of_coarse_isBridge_noAdj",
+     "file": "CascadeMemory/Successor/Research/A006/Critic.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A006/Directness.lean": 1
+   },
+   "why": "The critic's _noAdj is the general theorem (adjacency not needed). The named theorem now is the general statement and carries both cases of the proof (adjacent: the original argument; non-adjacent: the critic's).",
+   "class": "special_case",
+   "scope": "n/a",
+   "commit": "PENDING"
+  },
+  {
+   "family": "B-bc90f90b2cf44b68",
+   "decision": "merged",
+   "survivor": {
+    "name": "Relation.ReflTransGen.mono",
+    "file": "Mathlib/Logic/Relation.lean"
+   },
+   "deleted": [
+    {
+     "name": "A006.rtg_mono",
+     "file": "CascadeMemory/Successor/Research/A006/Directness.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "B007.CorrectionReach.rtg_mono",
+     "file": "CascadeMemory/Successor/Research/B007/CorrectionReach.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "A006.rtg_lift",
+     "file": "CascadeMemory/Successor/Research/A006/Directness.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/A006/Directness.lean": 4,
+    "CascadeMemory/Successor/Research/A006/Critic.lean": 1,
+    "CascadeMemory/Successor/Research/A006/Multigraph.lean": 2,
+    "CascadeMemory/Successor/Research/B007/CorrectionReach.lean": 3,
+    "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Transfer.lean": 3
+   },
+   "why": "Both research lemmas are Mathlib's monotonicity of ReflTransGen (and A006.rtg_lift is Mathlib's ReflTransGen.lift); the library statement wins and the callers apply it. Transfer.lean (not in this group) had imported CorrectionReach only for this name: its import and open are removed and its three uses name the Mathlib lemma.",
+   "class": "duplicate_statement_loose",
+   "scope": "n/a",
+   "commit": "PENDING"
   }
  ]
 }

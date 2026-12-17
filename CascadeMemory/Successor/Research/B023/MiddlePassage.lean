@@ -16,7 +16,7 @@ The some-pair lift is the release's `Organization.Lift.Ex`.
 * B2 `uniform_iff` (needs `Nonempty A`, `Nonempty C`; `uniform_of_isEmpty_left` shows why),
   `uniform_rtg_iff` (reflexive-transitive closure of `P` restricted to `Y`).
 * B3 `through_eq_iff_meet`, `through_eq_iff_ex_compVia`, `arr_inter_dep_eq`,
-  `ex_compVia_iff_of_B1` (the release's `Organization.Lift.ex_compVia_iff` rederived from B1),
+  the release's `Organization.Lift.ex_compVia_iff` rederived from B1 (an `example`),
   `through_eq_iff_meet_of_release` (B3 derived from the release theorem).
 * B4 `through_state_iff` (B1 at middle type `M × St`, passage `P ×ˢ K`),
   `through_forget_state` (trivial state compatibility = member-level composition),
@@ -74,12 +74,9 @@ theorem ex_of_through {R : A → M → Prop} {P : M → M → Prop} {S : M → C
   obtain ⟨x, hx, y, hy, y', hy', z, hz, hr, -, hs⟩ := h
   exact ⟨⟨x, hx, y, hy, hr⟩, ⟨y', hy', z, hz, hs⟩⟩
 
-/-- **B1, conditional form.** Given `Ex R X Y` and `Ex S Y Z`, the through-passage fact holds iff
-`P` meets `Arr × Dep`. (The two premises are not used: `through_iff` holds outright.) -/
-theorem through_iff_of_ex {R : A → M → Prop} (P : M → M → Prop) {S : M → C → Prop}
-    {X : Set A} {Y : Set M} {Z : Set C} (_ : Ex R X Y) (_ : Ex S Y Z) :
-    Through R P S X Y Z ↔ Research.B023.ContactSymmetry.contact P (Arr R X Y) (Dep S Y Z) :=
-  through_iff R P S X Y Z
+/-! **B1, conditional form.**  Given `Ex R X Y` and `Ex S Y Z`, the through-passage fact holds iff
+`P` meets `Arr × Dep`: this is `through_iff` itself, which holds outright; the two premises are not
+used, so the conditional form has no separate statement. -/
 
 /-- The test partner isolating `y` then `y'`: `X = univ`, `R _ m ↔ m = y`, `S m _ ↔ m = y'`. -/
 theorem through_point [Nonempty A] [Nonempty C] (P : M → M → Prop) {Y : Set M} {y y' : M}
@@ -157,8 +154,9 @@ theorem arr_inter_dep_eq (R : A → M → Prop) (S : M → C → Prop)
   simp only [Arr, Dep, exImg, conv, Set.mem_inter_iff, Set.mem_ofPred_eq]
   tauto
 
-/-- The release's meeting theorem `Organization.Lift.ex_compVia_iff`, rederived from B1. -/
-theorem ex_compVia_iff_of_B1 (R : A → M → Prop) (S : M → C → Prop)
+/-- The release's meeting theorem `Organization.Lift.ex_compVia_iff`, rederived from B1
+(a second proof of the release's statement, kept unnamed). -/
+example (R : A → M → Prop) (S : M → C → Prop)
     (X : Set A) (Y : Set M) (Z : Set C) :
     Ex (compVia R S Y) X Z ↔ (exImg R X ∩ Y ∩ exImg (conv S) Z).Nonempty := by
   rw [← through_eq_iff_ex_compVia, through_eq_iff_meet, arr_inter_dep_eq]

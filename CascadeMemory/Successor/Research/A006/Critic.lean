@@ -5,7 +5,8 @@ import Research.A006.Examples
 # A006 critic-1: checks on the unmediated-step / quotient criterion
 
 1. Partial orders: `AdjUnmediated (· < ·)` is exactly `CovBy` (rival reading: transitive reduction).
-2. Redundant hypotheses: `hR` in `adjUnmediated_of_coarse`, `hA` in `isBridge_of_coarse_isBridge`.
+2. Redundant hypotheses: `hR` in `adjUnmediated_of_coarse`, `hA` in `isBridge_of_coarse_isBridge`
+   (found here; since removed from those theorems).
 3. The `f v` clause of preservation's `hconn` is not decorative (simple-graph witness).
 4. Overlapping regions `ρ : V → β → Prop`:
    * reflection survives for covers (`adjUnmediated_of_coarseO`), fails for non-covers;
@@ -41,43 +42,10 @@ theorem adjUnmediated_lt_iff_covBy {α : Type*} [PartialOrder α] (x y : α) :
 
 /-! ## 2. Redundant hypotheses -/
 
-/-- `hR` is implied by coarse adjacency plus `UniqueCrossing`. -/
-theorem adjUnmediated_of_coarse_noR {R : V → V → Prop} {f : V → β} {u v : V}
-    (hQ : AdjUnmediated (Coarse R f) (f u) (f v)) (huniq : UniqueCrossing R f u v) :
-    AdjUnmediated R u v := by
-  obtain ⟨_, u', v', hu', hv', hR'⟩ := hQ.2.1
-  obtain ⟨h1, h2⟩ := huniq u' v' hR' hu' hv'
-  subst h1; subst h2
-  exact adjUnmediated_of_coarse hR' hQ huniq
-
-/-- `hA` is not needed in (B1): Mathlib's `IsBridge` here does not include adjacency. -/
-theorem isBridge_of_coarse_isBridge_noAdj {G : SimpleGraph V} {f : V → β} {u v : V}
-    (hH : (coarseGraph G f).IsBridge s(f u, f v))
-    (huniq : UniqueCrossing G.Adj f u v) : G.IsBridge s(u, v) := by
-  by_cases hA : G.Adj u v
-  · exact isBridge_of_coarse_isBridge hA hH huniq
-  · rw [SimpleGraph.isBridge_iff, SimpleGraph.reachable_iff_reflTransGen] at hH ⊢
-    intro hr
-    apply hH
-    have hr' : ReflTransGen G.Adj u v :=
-      rtg_mono (fun a b h => (SimpleGraph.deleteEdges_adj.1 h).1) hr
-    have key : ∀ w, ReflTransGen G.Adj u w →
-        ReflTransGen ((coarseGraph G f).deleteEdges {s(f u, f v)}).Adj (f u) (f w) := by
-      intro w hw
-      induction hw with
-      | refl => exact .refl
-      | @tail a c _ hac ih =>
-        by_cases hfa : f a = f c
-        · rw [← hfa]; exact ih
-        · refine ih.tail (SimpleGraph.deleteEdges_adj.2 ⟨⟨hfa, a, c, rfl, rfl, hac⟩, ?_⟩)
-          intro hm
-          rw [Set.mem_singleton_iff, Sym2.eq_iff] at hm
-          rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩
-          · obtain ⟨e1, e2⟩ := huniq a c hac h1 h2
-            exact hA (e1 ▸ e2 ▸ hac)
-          · obtain ⟨e1, e2⟩ := huniq c a hac.symm h2 h1
-            exact hA (e1 ▸ e2 ▸ hac.symm)
-    exact key v hr'
+/-! `hR` in `adjUnmediated_of_coarse` was implied by coarse adjacency plus `UniqueCrossing`, and
+`hA` was not needed in (B1) `isBridge_of_coarse_isBridge` (Mathlib's `IsBridge` here does not include
+adjacency).  Both hypotheses have been removed from the theorems in `Directness.lean`, which now
+carry this critic's proofs of the general statements. -/
 
 /-! ## 3. The `f v` clause of preservation is needed
 Edges 0—1, 0—2, 2—3; blocks {0}, {1,3}, {2}. Fine 0—1 bridge, unique crossing,
@@ -176,8 +144,8 @@ theorem adjUnmediated_of_coarseO {R : V → V → Prop} {ρ : V → β → Prop}
 theorem rtg_inRegion_delArc {R : V → V → Prop} {ρ : V → β → Prop} {u v : V} {A B b : β}
     (hAB : A ≠ B) (hu1 : ∀ b, ρ u b → b = A) (hv1 : ∀ b, ρ v b → b = B) {p q : V}
     (h : ReflTransGen (InRegion R ρ b) p q) : ReflTransGen (DelArc R u v) p q :=
-  rtg_mono (fun a c hac => ⟨hac.1, fun ⟨ha, hc⟩ => hAB (by
-    subst ha; subst hc; exact (hu1 _ hac.2.1).symm.trans (hv1 _ hac.2.2))⟩) h
+  ReflTransGen.mono (fun a c hac => ⟨hac.1, fun ⟨ha, hc⟩ => hAB (by
+    subst ha; subst hc; exact (hu1 _ hac.2.1).symm.trans (hv1 _ hac.2.2))⟩) _ _ h
 
 /-- Preservation is restored under overlap when `u` lies only in `A` and `v` only in `B`
 (other vertices may lie in several regions). -/

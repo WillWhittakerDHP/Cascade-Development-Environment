@@ -5,9 +5,7 @@ import Mathlib.Order.Basic
 import Mathlib.Logic.Relation
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic
-import Research.B007.CorrectionReach
 
-open B007.CorrectionReach (rtg_mono)
 
 
 /-!
@@ -53,7 +51,7 @@ def StageReach (R : C → X → X → Prop) (a b : X) : Prop := ∃ c, Relation.
 
 theorem spliced_of_stage {R : C → X → X → Prop} {a b : X} (h : StageReach R a b) : SplicedReach R a b := by
   obtain ⟨c, hc⟩ := h
-  exact rtg_mono (fun _ _ h => ⟨c, h⟩) hc
+  exact Relation.ReflTransGen.mono (fun _ _ h => ⟨c, h⟩) _ _ hc
 
 /-- **Forward persistence repairs reachability.**  Over linearly ordered stages, if every link persists to
 later stages, a route assembled from links of different stages is a route at one stage (the latest used). -/
@@ -64,14 +62,14 @@ theorem oneStage_of_persist [LinearOrder C] [Nonempty C] {R : C → X → X → 
   | tail _ hstep ih =>
     obtain ⟨s, hs⟩ := ih
     obtain ⟨c, hc⟩ := hstep
-    exact ⟨max s c, (rtg_mono (fun x y h => hp s (max s c) x y (le_max_left _ _) h) hs).tail
+    exact ⟨max s c, (Relation.ReflTransGen.mono (fun x y h => hp s (max s c) x y (le_max_left _ _) h) _ _ hs).tail
       (hp c (max s c) _ _ (le_max_right _ _) hc)⟩
 
 /-- Under forward persistence a route at a stage holds at every later stage. -/
 theorem reach_persists [Preorder C] {R : C → X → X → Prop} (hp : ∀ s s' a b, s ≤ s' → R s a b → R s' a b)
     {s s' : C} (hss : s ≤ s') {a b : X} (h : Relation.ReflTransGen (R s) a b) :
     Relation.ReflTransGen (R s') a b :=
-  rtg_mono (fun x y h => hp s s' x y hss h) h
+  Relation.ReflTransGen.mono (fun x y h => hp s s' x y hss h) _ _ h
 
 end Staged
 

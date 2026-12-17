@@ -57,16 +57,8 @@ def DelArc (R : V → V → Prop) (x y : V) (a b : V) : Prop := R a b ∧ ¬ (a 
 
 /-! ## Basic lemmas -/
 
-theorem rtg_lift {α γ : Type*} {r : α → α → Prop} {p : γ → γ → Prop} (g : α → γ)
-    (h : ∀ a b, r a b → p (g a) (g b)) {a b : α} (hab : ReflTransGen r a b) :
-    ReflTransGen p (g a) (g b) := by
-  induction hab with
-  | refl => exact .refl
-  | tail _ h' ih => exact ih.tail (h _ _ h')
-
-theorem rtg_mono {α : Type*} {r p : α → α → Prop} (h : ∀ a b, r a b → p a b) {a b : α}
-    (hab : ReflTransGen r a b) : ReflTransGen p a b :=
-  rtg_lift id h hab
+/-! Lifting and monotonicity of `ReflTransGen` are Mathlib's `Relation.ReflTransGen.lift` and
+`Relation.ReflTransGen.mono`. -/
 
 theorem rtg_stepIn_eq_or_mem {R : V → V → Prop} {S : Set V} {a c : V}
     (h : ReflTransGen (StepIn R S) a c) : a = c ∨ c ∈ S := by
@@ -125,7 +117,7 @@ theorem mediated_iff_rtg {R r : V → V → Prop} {x y : V} (hxy : x ≠ y)
   constructor
   · rintro ⟨c, hcx, hcy, hxc, hR⟩
     have : ReflTransGen r x c :=
-      rtg_mono (fun p q h => hkeep p q h.1 h.2.1 h.2.2) hxc
+      ReflTransGen.mono (fun p q h => hkeep p q h.1 h.2.1 h.2.2) _ _ hxc
     exact this.tail (hkeep_y c hR hcx hcy)
   · intro h
     by_contra hno
@@ -214,13 +206,19 @@ def BlockStrong (R : V → V → Prop) (f : V → β) (b : β) : Prop :=
 theorem rtg_inBlock_delArc {R : V → V → Prop} {f : V → β} {u v : V} {b : β}
     (hne : f u ≠ f v) {p q : V} (h : ReflTransGen (InBlock R f b) p q) :
     ReflTransGen (DelArc R u v) p q :=
-  rtg_mono (fun a c hac => ⟨hac.1, fun ⟨ha, hc⟩ => hne (by
-    subst ha; subst hc; rw [hac.2.1, hac.2.2])⟩) h
+  ReflTransGen.mono (fun a c hac => ⟨hac.1, fun ⟨ha, hc⟩ => hne (by
+    subst ha; subst hc; rw [hac.2.1, hac.2.2])⟩) _ _ h
 
-/-- (E2, reflection) No hypothesis on blocks. -/
-theorem adjUnmediated_of_coarse {R : V → V → Prop} {f : V → β} {u v : V} (hR : R u v)
+/-- (E2, reflection) No hypothesis on blocks.  `R u v` is not assumed: it is implied by coarse
+adjacency plus `UniqueCrossing` (critic-1). -/
+theorem adjUnmediated_of_coarse {R : V → V → Prop} {f : V → β} {u v : V}
     (hQ : AdjUnmediated (Coarse R f) (f u) (f v)) (huniq : UniqueCrossing R f u v) :
     AdjUnmediated R u v := by
+  have hR : R u v := by
+    obtain ⟨_, u', v', hu', hv', hR'⟩ := hQ.2.1
+    obtain ⟨h1, h2⟩ := huniq u' v' hR' hu' hv'
+    subst h1; subst h2
+    exact hR'
   rw [adjUnmediated_iff_not_rtg_delArc] at hQ ⊢
   obtain ⟨hne, _, hQ⟩ := hQ
   refine ⟨fun h => hne (congrArg f h), hR, fun h => hQ ?_⟩
@@ -290,7 +288,7 @@ theorem adjUnmediated_iff_coarse {R : V → V → Prop} {f : V → β} {u v : V}
       AdjUnmediated (Coarse R f) (f u) (f v) ∧ UniqueCrossing R f u v :=
   ⟨fun h => ⟨coarse_adjUnmediated_of_adjUnmediated hne hall h,
       uniqueCrossing_of_adjUnmediated hne (hall _) (hall _) h⟩,
-    fun ⟨h1, h2⟩ => adjUnmediated_of_coarse hR h1 h2⟩
+    fun ⟨h1, h2⟩ => adjUnmediated_of_coarse h1 h2⟩
 
 /-! ## (B) Simple-graph quotient, as the symmetric instance of (E2) -/
 
@@ -303,17 +301,42 @@ def coarseGraph (G : SimpleGraph V) (f : V → β) : SimpleGraph β where
 theorem coarseGraph_adj (G : SimpleGraph V) (f : V → β) (b c : β) :
     (coarseGraph G f).Adj b c ↔ b ≠ c ∧ ∃ u v, f u = b ∧ f v = c ∧ G.Adj u v := Iff.rfl
 
-/-- (B1, reflection) No block connectivity, no `f u ≠ f v` (it follows from the coarse bridge). -/
+/-- (B1, reflection) No block connectivity, no `f u ≠ f v` (it follows from the coarse bridge),
+and no adjacency `G.Adj u v`: Mathlib's `IsBridge` here does not include adjacency, and the
+non-adjacent case holds too (critic-1). -/
 theorem isBridge_of_coarse_isBridge {G : SimpleGraph V} {f : V → β} {u v : V}
-    (hA : G.Adj u v) (hH : (coarseGraph G f).IsBridge s(f u, f v))
+    (hH : (coarseGraph G f).IsBridge s(f u, f v))
     (huniq : UniqueCrossing G.Adj f u v) : G.IsBridge s(u, v) := by
-  have hne : f u ≠ f v := by
-    intro h
-    rw [SimpleGraph.isBridge_iff, h] at hH
-    exact hH (SimpleGraph.Reachable.refl _)
-  have hHA : (coarseGraph G f).Adj (f u) (f v) := ⟨hne, u, v, rfl, rfl, hA⟩
-  have hQ := (adjUnmediated_iff_isBridge (coarseGraph G f) (f u) (f v)).2 ⟨hHA, hH⟩
-  exact ((adjUnmediated_iff_isBridge G u v).1 (adjUnmediated_of_coarse hA hQ huniq)).2
+  by_cases hA : G.Adj u v
+  · have hne : f u ≠ f v := by
+      intro h
+      rw [SimpleGraph.isBridge_iff, h] at hH
+      exact hH (SimpleGraph.Reachable.refl _)
+    have hHA : (coarseGraph G f).Adj (f u) (f v) := ⟨hne, u, v, rfl, rfl, hA⟩
+    have hQ := (adjUnmediated_iff_isBridge (coarseGraph G f) (f u) (f v)).2 ⟨hHA, hH⟩
+    exact ((adjUnmediated_iff_isBridge G u v).1 (adjUnmediated_of_coarse hQ huniq)).2
+  · rw [SimpleGraph.isBridge_iff, SimpleGraph.reachable_iff_reflTransGen] at hH ⊢
+    intro hr
+    apply hH
+    have hr' : ReflTransGen G.Adj u v :=
+      ReflTransGen.mono (fun a b h => (SimpleGraph.deleteEdges_adj.1 h).1) _ _ hr
+    have key : ∀ w, ReflTransGen G.Adj u w →
+        ReflTransGen ((coarseGraph G f).deleteEdges {s(f u, f v)}).Adj (f u) (f w) := by
+      intro w hw
+      induction hw with
+      | refl => exact .refl
+      | @tail a c _ hac ih =>
+        by_cases hfa : f a = f c
+        · rw [← hfa]; exact ih
+        · refine ih.tail (SimpleGraph.deleteEdges_adj.2 ⟨⟨hfa, a, c, rfl, rfl, hac⟩, ?_⟩)
+          intro hm
+          rw [Set.mem_singleton_iff, Sym2.eq_iff] at hm
+          rcases hm with ⟨h1, h2⟩ | ⟨h1, h2⟩
+          · obtain ⟨e1, e2⟩ := huniq a c hac h1 h2
+            exact hA (e1 ▸ e2 ▸ hac)
+          · obtain ⟨e1, e2⟩ := huniq c a hac.symm h2 h1
+            exact hA (e1 ▸ e2 ▸ hac.symm)
+    exact key v hr'
 
 /-- (B2a) Needs connectivity (within the block) of the two endpoint blocks only. -/
 theorem uniqueCrossing_of_isBridge {G : SimpleGraph V} {f : V → β} {u v : V}
@@ -345,7 +368,7 @@ theorem isBridge_iff_coarse {G : SimpleGraph V} {f : V → β} {u v : V}
       (coarseGraph G f).IsBridge s(f u, f v) ∧ UniqueCrossing G.Adj f u v :=
   ⟨fun hb => ⟨coarse_isBridge_of_isBridge hA hne hall hb,
       uniqueCrossing_of_isBridge hA hne (hall _) (hall _) hb⟩,
-    fun ⟨h1, h2⟩ => isBridge_of_coarse_isBridge hA h1 h2⟩
+    fun ⟨h1, h2⟩ => isBridge_of_coarse_isBridge h1 h2⟩
 
 /-- Block connectivity in the `BlockStrong` form agrees with reachability in the induced
 subgraph on the block, for a simple graph. -/
@@ -366,7 +389,7 @@ theorem blockStrong_iff_induce (G : SimpleGraph V) (f : V → β) (b : β) :
     exact this q.1 (h p.1 q.1 p.2 q.2) q.2
   · intro h p q hp hq
     have hr := (SimpleGraph.reachable_iff_reflTransGen _ _).1 (h ⟨p, hp⟩ ⟨q, hq⟩)
-    exact rtg_lift (p := InBlock G.Adj f b) (fun z : {z // f z = b} => z.1)
-      (fun a c hac => (⟨by simpa using hac, a.2, c.2⟩ : InBlock G.Adj f b a.1 c.1)) hr
+    exact ReflTransGen.lift (p := InBlock G.Adj f b) (fun z : {z // f z = b} => z.1)
+      (fun a c hac => (⟨by simpa using hac, a.2, c.2⟩ : InBlock G.Adj f b a.1 c.1)) _ _ hr
 
 end A006

@@ -33,12 +33,6 @@ variable {M E C : Type} [DecidableEq E]
 
 /-! ## (a) Reach of a transitive correction -/
 
-theorem rtg_mono {α : Type} {r p : α → α → Prop} (H : ∀ a b, r a b → p a b) {a b : α}
-    (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen p a b := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact ih.tail (H _ _ hbc)
-
 def Down (S : Setup M E) (e : E) : Set E := {d | Relation.ReflTransGen S.Dep d e}
 
 theorem down_up_closed (S : Setup M E) (e : E) {x u : E} (hxu : S.Dep x u) (hu : u ∈ Down S e) :
@@ -67,14 +61,14 @@ theorem reach_iff (S : Setup M E) (mode : E → Bool) (e d : E) :
 
 theorem reach_sub_down (S : Setup M E) (mode : E → Bool) (e : E) :
     {d | Reach S mode e d} ⊆ Down S e := fun d h =>
-  rtg_mono (fun _ _ (h : RDep S mode _ _) => h.1) ((reach_iff S mode e d).1 h)
+  Relation.ReflTransGen.mono (fun _ _ (h : RDep S mode _ _) => h.1) _ _ ((reach_iff S mode e d).1 h)
 
 theorem reach_rederive_all (S : Setup M E) (e : E) : {d | Reach S (fun _ => true) e d} = Down S e := by
   ext d
   simp only [Set.mem_ofPred_eq, reach_iff, Down]
   constructor
-  · exact rtg_mono (fun _ _ (h : RDep S _ _ _) => h.1)
-  · exact rtg_mono (fun _ _ h => (⟨h, rfl⟩ : RDep S (fun _ => true) _ _))
+  · exact Relation.ReflTransGen.mono (fun _ _ (h : RDep S _ _ _) => h.1) _ _
+  · exact Relation.ReflTransGen.mono (fun _ _ h => (⟨h, rfl⟩ : RDep S (fun _ => true) _ _)) _ _
 
 theorem reach_keep_all (S : Setup M E) (e : E) : {d | Reach S (fun _ => false) e d} = {e} := by
   ext d
