@@ -170,18 +170,18 @@ def isEqv (R : Flags) : Prop :=
 
 instance (R : Flags) : Decidable (isEqv R) := by unfold isEqv; infer_instance
 
-/-- Three pairwise-crossing identifications and the discrete one. -/
-def ia : Flags := ofLabels ![0, 0, 1]
+/-- Three pairwise-crossing identifications and the discrete one.  The first, `0 ~ 1` with `2`
+alone, is `R01` of `Kinds.lean`. -/
 def ib : Flags := ofLabels ![0, 1, 0]
 def ic : Flags := ofLabels ![1, 0, 0]
 def ibot : Flags := ofLabels ![0, 1, 2]
 
 theorem crossing_facts :
-    meetF ia (joinF ib ic) = ia ∧ joinF (meetF ia ib) (meetF ia ic) = ibot ∧ ia ≠ ibot := by decide
+    meetF R01 (joinF ib ic) = R01 ∧ joinF (meetF R01 ib) (meetF R01 ic) = ibot ∧ R01 ≠ ibot := by decide
 
 theorem crossing_eqv :
-    isEqv ia ∧ isEqv ib ∧ isEqv ic ∧ isEqv (joinF ib ic) ∧ isEqv (meetF ia ib) ∧ isEqv (meetF ia ic) ∧
-      isEqv (meetF ia (joinF ib ic)) ∧ isEqv (joinF (meetF ia ib) (meetF ia ic)) := by
+    isEqv R01 ∧ isEqv ib ∧ isEqv ic ∧ isEqv (joinF ib ic) ∧ isEqv (meetF R01 ib) ∧ isEqv (meetF R01 ic) ∧
+      isEqv (meetF R01 (joinF ib ic)) ∧ isEqv (joinF (meetF R01 ib) (meetF R01 ic)) := by
   decide
 
 /-- **No distributive encoding of identity with its operations.**  No map of identifications into a
@@ -194,7 +194,7 @@ theorem no_distributive_encoding {D : Type} [DistribLattice D] (φ : Flags → D
     (hmeet : ∀ R S, isEqv R → isEqv S → φ (meetF R S) = φ R ⊓ φ S) : False := by
   obtain ⟨ea, eb, ec, ebc, eab, eac, e1, e2⟩ := crossing_eqv
   obtain ⟨f1, f2, f3⟩ := crossing_facts
-  have key : φ (meetF ia (joinF ib ic)) = φ (joinF (meetF ia ib) (meetF ia ic)) := by
+  have key : φ (meetF R01 (joinF ib ic)) = φ (joinF (meetF R01 ib) (meetF R01 ic)) := by
     rw [hmeet _ _ ea ebc, hjoin _ _ eb ec, hjoin _ _ eab eac, hmeet _ _ ea eb, hmeet _ _ ea ec, inf_sup_left]
   have := hinj _ _ e1 e2 key
   rw [f1, f2] at this

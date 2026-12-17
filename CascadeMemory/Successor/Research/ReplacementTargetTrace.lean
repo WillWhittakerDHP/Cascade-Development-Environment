@@ -511,12 +511,10 @@ end Main
 
 namespace Witness
 
-/-- Two roles `false`, `true`; constituents `0`, `1`; Boolean conditions. -/
-abbrev Cfg := Config Bool (Fin 2) Bool
+open B3A13.Replacement.TwoRoles (Cfg shared separate)
 
-/-- Role `r` holds `0` for `false`, `1` for `true`; all conditions `false`. -/
-def σ : Cfg := ⟨fun r => if r then 1 else 0, fun _ => false⟩
-/-- Occupancy swapped. -/
+/-- The occupancy of `TwoRoles.separate` (role `r` holds `0` for `false`, `1` for `true`; all
+conditions `false`) swapped. -/
 def σ' : Cfg := ⟨fun r => if r then 0 else 1, fun _ => false⟩
 
 /-- Repair role `false`, then role `true`, both to `true`. -/
@@ -525,8 +523,9 @@ def w : List (Letter Bool (Fin 2) Bool) := [role false true, role true true]
 /-- **Target D witness.** Same initial conditions, swapped occupants: the same final conditions
 (indeed the same last-write map) but different target traces. -/
 theorem final_cond_coarser :
-    σ.cond = σ'.cond ∧ (run w σ).cond = (run w σ').cond ∧
-      lastWrite w σ.occ = lastWrite w σ'.occ ∧ targetTrace w σ ≠ targetTrace w σ' := by
+    separate.cond = σ'.cond ∧ (run w separate).cond = (run w σ').cond ∧
+      lastWrite w separate.occ = lastWrite w σ'.occ ∧
+      targetTrace w separate ≠ targetTrace w σ' := by
   refine ⟨rfl, ?_, ?_, ?_⟩
   · funext k; fin_cases k <;> rfl
   · funext k; fin_cases k <;> rfl
@@ -545,8 +544,8 @@ theorem final_cond_not_lastWrite :
     have := congrFun h 0
     simp [lastWrite, lastWriteAux] at this
 
-/-- `τ`: both roles held by `0`.  `τ'`: role `true` by `0`, role `false` by `1`. -/
-def τ : Cfg := ⟨fun _ => 0, fun _ => false⟩
+/-- In `TwoRoles.shared` both roles are held by `0`.  `τ'`: role `true` by `0`, role `false` by
+`1`. -/
 def τ' : Cfg := ⟨fun r => if r then 0 else 1, fun _ => false⟩
 
 /-- A word role-repairing `true` only: `S = {true}`, `U = {false, true}`. -/
@@ -556,11 +555,11 @@ theorem S_w₁ : S w₁ = {true} := by simp [S, w₁]
 theorem U_w₁ : U w₁ = Set.univ := by
   ext r; simp [U, w₁]
 
-/-- **Target C witness.** `w₁`'s own targets agree from `τ` and `τ'`, but a future
+/-- **Target C witness.** `w₁`'s own targets agree from `shared` and `τ'`, but a future
 role repair of `false` (a role in `U w₁ \ S w₁`) separates them. -/
 theorem future_needs_more :
-    targetTrace w₁ τ = targetTrace w₁ τ' ∧
-      targetTrace (w₁ ++ [role false true]) τ ≠ targetTrace (w₁ ++ [role false true]) τ' := by
+    targetTrace w₁ shared = targetTrace w₁ τ' ∧
+      targetTrace (w₁ ++ [role false true]) shared ≠ targetTrace (w₁ ++ [role false true]) τ' := by
   refine ⟨rfl, ?_⟩
   decide
 

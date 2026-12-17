@@ -130,4 +130,22 @@ theorem role_state_insufficient :
 
 end Pump
 
+/-! ## Two roles
+
+The configurations of the two-role examples (`Openings.lean`, and the target-trace witnesses of
+`Research/ReplacementTargetTrace.lean`). -/
+
+namespace TwoRoles
+
+/-- Two roles `false`, `true`; two constituents `0`, `1`; Boolean conditions. -/
+abbrev Cfg := Config Bool (Fin 2) Bool
+
+/-- One constituent, `0`, fills both roles; all conditions `false`. -/
+def shared : Cfg := ⟨fun _ => 0, fun _ => false⟩
+
+/-- Each role has its own constituent (`0` for `false`, `1` for `true`); all conditions `false`. -/
+def separate : Cfg := ⟨fun r => if r then 1 else 0, fun _ => false⟩
+
+end TwoRoles
+
 end B3A13.Replacement

@@ -52,15 +52,14 @@ theorem repairs_loss_is_subject_only :
   · intro w
     exact shelf_invisible_under_repairs a b rfl (fun r => rfl) w
 
-/-- The two coordinate views on two Boolean constituents. -/
-def cv : ∀ _ : Fin 2, (Fin 2 → Bool) → Bool := fun i g => g i
+/-! The two coordinate views on two Boolean constituents are `Views.coord` (`Openings.lean`). -/
 
 def Gsame : Set (Fin 2 → Bool) := {![false, false], ![true, true]}
 def Gdiff : Set (Fin 2 → Bool) := {![false, true], ![true, false]}
 
 /-- One fixed organization; two attributions it cannot tell apart. -/
 theorem views_loss_is_attribution_only :
-    Gsame ≠ Gdiff ∧ profile cv Gsame = profile cv Gdiff := by
+    Gsame ≠ Gdiff ∧ profile coord Gsame = profile coord Gdiff := by
   constructor
   · intro h
     have : (![false, false] : Fin 2 → Bool) ∈ Gdiff := h ▸ (by simp [Gsame])
@@ -70,7 +69,7 @@ theorem views_loss_is_attribution_only :
     · have := congrFun h1 0; simp at this
   · funext i
     ext x
-    simp only [profile, Cascade.Answer.Field, cv, Gsame, Gdiff, Set.mem_image,
+    simp only [profile, Cascade.Answer.Field, coord, Gsame, Gdiff, Set.mem_image,
       Set.mem_insert_iff, Set.mem_singleton_iff]
     fin_cases i <;> cases x <;> simp
 

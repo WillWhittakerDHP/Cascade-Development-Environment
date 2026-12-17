@@ -345,14 +345,7 @@ theorem Pump.roleRepairs_never_distinguish :
 
 namespace TwoRoles
 
-/-- Two roles, two constituents, all conditions `false`. -/
-abbrev Cfg := Config Bool (Fin 2) Bool
-
-/-- One constituent fills both roles. -/
-def shared : Cfg := ⟨fun _ => 0, fun _ => false⟩
-
-/-- Each role has its own constituent. -/
-def separate : Cfg := ⟨fun r => if r then 1 else 0, fun _ => false⟩
+/-! The two-role configurations `Cfg`, `shared` and `separate` are declared in `Replacement.lean`. -/
 
 theorem same_roleState : roleState shared = roleState separate := by
   funext r; cases r <;> rfl
