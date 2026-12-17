@@ -628,7 +628,7 @@
     "CascadeMemory/Successor/Research/Organized/ViabilityCountdown.lean": 1
    },
    "why": "four verbatim copies of the system structure of B3A08.Formation (each file said so); Formation is the original, made upstream by an import, and the copies are deleted (engine run m2-engine-1 for three files, by hand for FiniteWitness, whose `open ViabInstance (Sys)` the engine could not repair).",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-26182933e017d89b",
@@ -665,7 +665,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copies of Formation.pre; the finder proposed the RR18 copy, the original survives.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-f61f089f62e74fdb",
@@ -702,7 +702,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copies of Formation.formedN; the original survives.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-cf3a4c0d15898be8",
@@ -739,7 +739,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copies of Formation.ViabDomain.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-c932b31dd602c696",
@@ -776,7 +776,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copies of Formation.Viab.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-012336a039811f0f",
@@ -803,7 +803,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "succSet was introduced in RR18.ViabilityFiniteSuccessors and copied twice; the original survives (the finder proposed the FiniteWitness copy).",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-327c58f92efca3dc",
@@ -827,7 +827,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean": 1
    },
    "why": "the critic restated the investigator definition under a longer name; one use, rewritten.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-335bcba093dfc92e",
@@ -849,7 +849,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "critic copy of the investigator definition.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-433c148ed0814e8b",
@@ -871,7 +871,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "FiniteWitness said \"Copied from B3A11.Critic.RViabDomain\"; it now imports the original.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-6567ee0a8e6519c6",
@@ -893,7 +893,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copy of B3A11.Critic.RViab, as the file said.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "S-13bcb505e5fb20bd",
@@ -925,7 +925,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copies of the Formation lemma over the merged definitions.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "S-3d19404b98bcc56b",
@@ -957,7 +957,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copies of the Formation lemma.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "S-4b26a04822fecebf",
@@ -989,7 +989,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copies of the Formation lemma.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "S-8210a239a3406c3f",
@@ -1016,7 +1016,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copies of the Formation lemma.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "S-b57a84b6d681eaa7",
@@ -1048,7 +1048,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copies of the Formation lemma.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "S-c5be11d4a87aa637",
@@ -1080,7 +1080,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copies of the Formation lemma.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "S-d1ce527964758b15",
@@ -1110,7 +1110,7 @@
     "CascadeMemory/Successor/Research/Organized/ViabilityFiniteSuccessors.lean": 3
    },
    "why": "both were copies of B3A08.Formation.formedN_antitone, which the finder had not grouped with them; the original survives.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "S-f24483af84b1b26e",
@@ -1142,7 +1142,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copies of the Formation lemma.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "S-fe3cab1bd568010b",
@@ -1169,7 +1169,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "copies of the Formation lemma; the original survives (the finder proposed the RR18 copy).",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "S-f6576dea4585d9d1",
@@ -1198,7 +1198,7 @@
     "CascadeMemory/Successor/Research/AnswerHorizons.lean": 1
    },
    "why": "one statement, in the file that first proved it; see G-e93839c50ebbab5f for its hypothesis.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "G-e93839c50ebbab5f",
@@ -1242,7 +1242,7 @@
     "CascadeMemory/Successor/Research/AnswerHorizons.lean": 1
    },
    "why": "five theorems with the conclusion Viab T = ⋂ n, formedN T n. The elementary proof in RR18.ViabilityFiniteSuccessors only ever used its hypothesis at states of ⋂ formedN, so its statement now carries the localized hypothesis under the one name viab_eq_iInter_of_finiteSucc; the all-admitted-states form and the finite-state form (Formation.viab_eq_iInter, unused) are instances, and callers with the admitted-state hypothesis pass fun s hs => hfin s (Set.mem_iInter.1 hs 0). Formation prose now points to the survivor.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "E-93bdf289b4bfa0ae",
@@ -1263,7 +1263,7 @@
    ],
    "callers_rewritten": {},
    "why": "separated in the tree: B3A08.Critic.Kernels.root_formed_not_viab (a root in ⋂ formedN and not in Viab) and B040.AnswerHorizons.Fan. The five copies of Viab in this family are merged (D-c932b31dd602c696).",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "E-a790c14af95a2cb1",
@@ -1284,7 +1284,7 @@
    ],
    "callers_rewritten": {},
    "why": "Viab and formedN n differ before stabilization (Formation.Example, Kernels.root_formed_not_viab); the copies of both in this family are merged (D-c932b31dd602c696, D-f61f089f62e74fdb).",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-ea3354ba8764540e",
@@ -1313,7 +1313,7 @@
     "CascadeMemory/Successor/Research/DisturbingSteps.lean": 1
    },
    "why": "DisturbingSteps carried a verbatim local copy of GroundStep.step (engine run m2-engine-1).",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-f2ac60a7c51b9449",
@@ -1337,7 +1337,7 @@
     "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean": 4
    },
    "why": "the critic restated the investigator example (family Γ, with Cfg, g₁, g₂) verbatim; CriticProbe now imports Grouping and opens B3A08.Grouping.Correlated (Γ g₁ g₂). The finder proposed the critic copy; the original survives.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-c1c96c23c0a17e47",
@@ -1368,7 +1368,7 @@
    ],
    "callers_rewritten": {},
    "why": "g₁ and qV are two example values fun i => decide (i = 1) on Fin 3 in unrelated subjects. Round 2 had replaced Grouping.Correlated.g₁ by B005.Compression.qV; that is taken back (g₁ restored in Grouping.lean with its comment, the import of Research.B005.Compression dropped). The critic copy of g₁ is merged into the restored Grouping.Correlated.g₁.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "D-334c8cfdb01272e7",
@@ -1399,7 +1399,7 @@
    ],
    "callers_rewritten": {},
    "why": "same as D-c1c96c23c0a17e47: round 2 had replaced Grouping.Correlated.g₂ by B042.Calibration.P2; taken back, and the critic copy merged into the restored g₂. In the same repair, Grouping.Route.route and B042.Calibration.P1 (both replaced by Cascade.Support.Alternatives.q in round 2) are restored.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "B-00460c33f3609b92",
@@ -1421,7 +1421,7 @@
    "retained": [],
    "callers_rewritten": {},
    "why": "the same statement with implicit groupings, unused; the investigator theorem survives.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   },
   {
    "family": "O-230eb776f856a417",
@@ -1448,7 +1448,7 @@
    ],
    "callers_rewritten": {},
    "why": "one statement up to argument order; its only caller was relSplits_meet_of_splits, deleted with B-00460c33f3609b92.",
-   "commit": "PENDING"
+   "commit": "85c9bae7fa6014aef3888c183245aa53af14e4aa"
   }
  ]
 }
