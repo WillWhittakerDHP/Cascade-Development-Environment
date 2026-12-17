@@ -1,7 +1,7 @@
 import Cascade.Reference.Varying
 import COMMISSIONS.«CE-02».preserved.«formal-placed-exists».Research.PlacedExists
 
-open PlacedExists (Wnone)
+open PlacedExists (Wnone PossibleAnsWhere possibleAnsWhere_sub)
 
 
 /-!
@@ -13,7 +13,9 @@ placement is a family of suppliers (`Cascade.Reference.PossibleAnsOver`).  Exist
 
 * potential: pairs `(A, W)` with `A ∈ 𝒜`, `W` admissible under `A` (the release's semantics);
 * effective: the supplier in world `W` is `effA A W` (non-existent bearers are at no place);
-* placement ⇒ existence (`PE`): pairs where every `member` placement forces existence.
+* placement ⇒ existence (`PE`): pairs where every `member` placement forces existence: the
+  possible answers under that clause are `PossibleAnsWhere PlacedExists`, the formal file's
+  definition at this clause.
 -/
 
 namespace CriticPlacement
@@ -76,22 +78,14 @@ theorem possibleAnsOver_iff_eff (𝒜 : Set Atoms) (I : InputA) (q : Question) (
 /-- Placement (membership) forces existence. -/
 def PlacedExists (A : Atoms) (W : World) : Prop := ∀ X b, A.member X b → W.ex b = true
 
-/-- Possible answers under placement ⇒ existence. -/
-def PossPE (𝒜 : Set Atoms) (I : InputA) (q : Question) (a : Ans) : Prop :=
-  ∃ A ∈ 𝒜, ∃ W, PlacedExists A W ∧ AdmissibleA A I W ∧ answerOfA A I q W = a
-
-theorem possPE_sub {𝒜 : Set Atoms} {I : InputA} {q : Question} {a : Ans}
-    (h : PossPE 𝒜 I q a) : PossibleAnsOver 𝒜 I q a := by
-  obtain ⟨A, hA, W, -, hW, he⟩ := h
-  exact ⟨A, hA, W, hW, he⟩
-
 /-- **Sufficient condition ("no place" allowed)**: if the family is closed under dropping the
 placements of non-existent bearers, placement ⇒ existence changes no answer of any question. -/
 theorem possPE_iff_of_closed {𝒜 : Set Atoms} (hc : ∀ A ∈ 𝒜, ∀ W, effA A W ∈ 𝒜)
-    (I : InputA) (q : Question) (a : Ans) : PossPE 𝒜 I q a ↔ PossibleAnsOver 𝒜 I q a := by
-  refine ⟨possPE_sub, ?_⟩
+    (I : InputA) (q : Question) (a : Ans) :
+    PossibleAnsWhere PlacedExists 𝒜 I q a ↔ PossibleAnsOver 𝒜 I q a := by
+  refine ⟨possibleAnsWhere_sub, ?_⟩
   rintro ⟨A, hA, W, hW, he⟩
-  refine ⟨effA A W, hc A hA W, W, fun X b h => h.2, adm_eff.2 hW, (ans_eff hW q).symm ▸ he⟩
+  refine ⟨effA A W, hc A hA W, W, adm_eff.2 hW, fun X b h => h.2, (ans_eff hW q).symm ▸ he⟩
 
 /-! ## Witnesses -/
 
@@ -124,15 +118,15 @@ theorem pot_no : PossibleAnsOver {A0} I0 qEx .no :=
   ⟨A0, rfl, Wnone false, adm_Wnone _ _, by simp [answerOfA, qEx, fsemA, Wnone]⟩
 
 /-- (1) Placement ⇒ existence with placement forced: it cannot. -/
-theorem pe_not_no : ¬ PossPE {A0} I0 qEx .no := by
-  rintro ⟨A, hA, W, hP, -, he⟩
+theorem pe_not_no : ¬ PossibleAnsWhere PlacedExists {A0} I0 qEx .no := by
+  rintro ⟨A, hA, W, -, hP, he⟩
   simp only [Set.mem_singleton_iff] at hA; subst hA
   have h7 : W.ex 7 = true := hP 0 7 ⟨rfl, rfl⟩
   simp [answerOfA, qEx, fsemA, h7] at he
 
 /-- (2) With "no place" in the family, placement ⇒ existence again allows no. -/
-theorem pe_no_with_none : PossPE {A0, Anone} I0 qEx .no :=
-  ⟨Anone, by simp, Wnone false, fun X b h => h.elim, adm_Wnone _ _,
+theorem pe_no_with_none : PossibleAnsWhere PlacedExists {A0, Anone} I0 qEx .no :=
+  ⟨Anone, by simp, Wnone false, adm_Wnone _ _, fun X b h => h.elim,
     by simp [answerOfA, qEx, fsemA, Wnone]⟩
 
 /-- (3) "Nothing asks `exists_`" read as the question alone is not enough: a constraint can read
@@ -148,8 +142,8 @@ theorem pot_yes_I1 : PossibleAnsOver {A0} I1 qTT .yes :=
       fun r hr => by simp [I1] at hr⟩,
     by simp [answerOfA, qTT, fsemA]⟩
 
-theorem pe_none_I1 (a : Ans) : ¬ PossPE {A0} I1 qTT a := by
-  rintro ⟨A, hA, W, hP, hW, -⟩
+theorem pe_none_I1 (a : Ans) : ¬ PossibleAnsWhere PlacedExists {A0} I1 qTT a := by
+  rintro ⟨A, hA, W, hW, hP, -⟩
   simp only [Set.mem_singleton_iff] at hA; subst hA
   have h7 : W.ex 7 = true := hP 0 7 ⟨rfl, rfl⟩
   have hmem : (Fml.not (Fml.exists_ 7)) ∈ I1.constraints := by simp [I1]
@@ -161,10 +155,11 @@ theorem pe_none_I1 (a : Ans) : ¬ PossPE {A0} I1 qTT a := by
 yet no answer changes, because a description already forces 7 to exist. -/
 def I2 : InputA := ⟨1, [[some 7]], [], [], [], []⟩
 
-theorem I2_iff (a : Ans) : PossPE {A0} I2 qEx a ↔ PossibleAnsOver {A0} I2 qEx a := by
-  refine ⟨possPE_sub, ?_⟩
+theorem I2_iff (a : Ans) :
+    PossibleAnsWhere PlacedExists {A0} I2 qEx a ↔ PossibleAnsOver {A0} I2 qEx a := by
+  refine ⟨possibleAnsWhere_sub, ?_⟩
   rintro ⟨A, hA, W, hW, he⟩
-  refine ⟨A, hA, W, fun X b h => ?_, hW, he⟩
+  refine ⟨A, hA, W, hW, fun X b h => ?_, he⟩
   simp only [Set.mem_singleton_iff] at hA; subst hA
   obtain ⟨-, rfl⟩ := h
   have h0 := hW.dom 0

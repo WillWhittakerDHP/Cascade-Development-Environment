@@ -1,0 +1,94 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-19",
+ "entries": [
+  {
+   "family": "E-021f805225de6b8f",
+   "class": "equivalence_proof",
+   "decision": "needs-foundation",
+   "scope": "conditional: Amalg S is LocalAmalg S id {True} (amalg_iff_localAmalg_id), and LocalAmalg S q 𝓘 for any q when 𝓘 holds every inside point evidence (localAmalg_iff_amalg_of_points)",
+   "survivor": {
+    "name": "B001.Local.LocalAmalg",
+    "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean"
+   },
+   "deleted": [
+    {
+     "name": "B001.Local.DualLocal",
+     "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [
+    "B001.Local.dualLocal_iff_swap"
+   ],
+   "retained": [
+    {
+     "name": "Cascade.Assembly.Amalg",
+     "why": "the release's definition; it is the special case and cannot be restated from the research tree"
+    },
+    {
+     "name": "B001.Local.LocalAmalg",
+     "why": "the general construction (question q, inside class 𝓘)"
+    },
+    {
+     "name": "B001.Local.amalg_iff_localAmalg_id",
+     "why": "T3: Amalg is LocalAmalg at id and {True}"
+    },
+    {
+     "name": "B001.Local.localAmalg_iff_amalg_of_points",
+     "why": "T4"
+    },
+    {
+     "name": "B001.Local.diag_const_local / diag_id_not_local / diag_not_amalg",
+     "why": "the separating example, already two settings of LocalAmalg (constant against identity question on the diagonal)"
+    },
+    {
+     "name": "B001.Local.fieldEqQ_dual_iff",
+     "why": "restated: outside-class field locality is LocalAmalg (swapS S) (fun _ => ()) 𝓞"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B001/LocalAmalg.lean": 3
+   },
+   "why": "Determination for the Owner's example. The distinction IS one construction at two arguments, in one direction only: LocalAmalg is the general notion and Amalg is its case (id, {True}); the separating example diag is LocalAmalg at the constant question (holds) against the identity question (fails). Done in the tree: the third definition of the file, DualLocal, was LocalAmalg of the exchanged pre-surgery at a constant question and is deleted with its connecting iff; the header says how the three stand. Not done, needs the foundation: the special case is the adopted definition, so one definition means adding to Cascade/Assembly.lean `def LocalAmalg {Γ : Set M} (S : PreSurgery Γ X Y I) (q : X → A) (𝓘 : Set (X → Prop)) : Prop := ∀ m ∈ Γ, ∀ m' ∈ Γ, S.ι (S.ins m) = S.κ (S.out m') → ∀ i ∈ 𝓘, i (S.ins m) → ∃ m'' ∈ Γ, S.out m'' = S.out m' ∧ i (S.ins m'') ∧ q (S.ins m'') = q (S.ins m)` (and FieldEqQ beside FieldEq, which is FieldEqQ at id by rfl and which field_of_amalg already states unfolded) and either restating Amalg as LocalAmalg S id {fun _ => True} or keeping Amalg with amalg_iff_localAmalg_id as its characterisation; that adopts an experimental definition into the release and changes the shape every release proof destructures (fieldEq_iff_amalg, amalg_iff_middleExchange, ISurgery.amalg', field_of_amalg), a release decision. The reverse (define LocalAmalg from Amalg) is possible for the question alone (LocalAmalg S q {True} ↔ Amalg of the pre-surgery with inside readout m ↦ (ι (ins m), q (ins m)); checked in Lean, not added) and not for the inside class by restriction of the family: the member supplying the outside part need not satisfy the evidence (two members (x1,y1),(x2,y2) over a one-point interface, evidence x = x1: the restricted family amalgamates, LocalAmalg fails). An encoding on a doubled carrier exists but nothing would use it.",
+   "commit": "5c33a3c8607b097bd9952127179d4b5f358ee286"
+  },
+  {
+   "family": "E-910a224f67540152",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "conditional: the two agree when every inside point has an evidence in the class; they differ by one clause",
+   "survivor": {
+    "name": "B001.Local.Isolates",
+    "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean"
+   },
+   "deleted": [
+    {
+     "name": "B001.Local.IsolatesStated",
+     "file": "CascadeMemory/Successor/Research/B001/LocalAmalg.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "B001.Local.isolates_everywhere_not_necessary",
+     "why": "the counterexample (was isolatesStated_not_necessary), about Isolates at the withdrawn clause"
+    },
+    {
+     "name": "B001.Local.isolates_everywhere_iff_of_cover",
+     "why": "was isolatesStated_iff_of_cover: under cover the clause is redundant"
+    },
+    {
+     "name": "B001.Local.isolates_of_everywhere",
+     "why": "was isolates_of_isolatesStated, now for any clause"
+    }
+   ],
+   "callers_rewritten": {
+    "CascadeMemory/Successor/Research/B001/LocalAmalg.lean": 4
+   },
+   "why": "The two conditions differed by one hypothesis (a second inside point in the fibre). Isolates now takes that clause as an argument `need : X → Prop`, defaulting to the corrected clause, so every existing use reads as before; the condition as first posed is `Isolates ι κ q 𝓘 (fun _ => True)`. The three theorems that related the two definitions are theorems about the one definition at its two settings.",
+   "commit": "5c33a3c8607b097bd9952127179d4b5f358ee286"
+  }
+ ]
+}
