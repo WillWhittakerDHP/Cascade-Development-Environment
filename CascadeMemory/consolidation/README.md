@@ -14,7 +14,8 @@ ledger of what was done.
 | `finder.py`, `Dump.lean`, `families.py`, `equivalences.py`, `coverage_report.py` | The finder: reads every compiled declaration (foundation, maintained subjects, successor tree) and groups them into families — definitional copies, duplicate statements, proved equivalences between definitions, aliases, and lower-ranked leads. Nothing is read from names or text except constructor and field labels. |
 | `migrate.py` | The engine: executes the merges that need no judgment and proves they changed nothing but names. |
 | `ledger/*.json` | What each run or engineer merged, deleted, took back or left, with reasons. |
-| `baseline.build.json` | Build status of the tree as first assembled. |
+| `baseline.build.json`, `baseline.declarations.json` | Build status and written declarations of the tree as first assembled. |
+| `account.py`, `ACCOUNT.md`, `RESIDUALS.md`, `mapping.json`, `residuals.json` | The before/after account; every family the finder still reports with where it stands; every deleted declaration with its survivor. |
 
 ## Running it
 
@@ -34,6 +35,8 @@ python3 CascadeMemory/consolidation/finder.py show E-655c46617fcef5d0 # one fami
 python3 CascadeMemory/consolidation/migrate.py plan                   # what the engine would merge; what it leaves to judgment
 python3 CascadeMemory/consolidation/migrate.py run --label NAME       # do it (optionally --only FILES…, --only-file LIST)
 python3 CascadeMemory/consolidation/migrate.py verify DUMP_BEFORE DUMP_AFTER
+python3 CascadeMemory/consolidation/account.py report --before CascadeMemory/consolidation/baseline.declarations.json   # ACCOUNT.md
+python3 CascadeMemory/consolidation/account.py residuals             # RESIDUALS.md, residuals.json, mapping.json
 ```
 
 In a Lab workspace the same build runs on the server's ordinary build:
@@ -45,7 +48,11 @@ In a Lab workspace the same build runs on the server's ordinary build:
 Every equivalence proof found or made is an invitation to consolidate: unify, move all dependencies, delete
 the duplicate.
 
-1. **One survivor.** An adopted foundation declaration survives a research copy. Among research files the
+1. **One survivor.** An adopted foundation declaration survives a research copy, and a maintained subject's
+   declaration (`../Corpus/`) survives a research copy: the research file imports `CascadeMemory.Corpus.…` and
+   the tree build compiles that file alongside. The pinned copies under `../Inherited/` and `../bridges/` are
+   historical sources, like the branches the tree was assembled from: nothing is moved onto them and they are
+   not edited. Among research files the
    survivor is the original the copies were taken from: the file earlier in the import order, least like a copy,
    most used. The survivor keeps its name unless the name is a copy or version marker.
 2. **Callers move.** A file that used the deleted name imports the survivor's module and reaches it by
