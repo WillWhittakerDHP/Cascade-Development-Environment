@@ -30,7 +30,7 @@ listed and interval families alike and for every verdict, *no admissible situati
 * `dependsOnUnclassified_support`: no support inside the warranted premises, some inside the unadded
   ones, and every support inside the unadded premises contains an untagged premise.
 * `excluded_of_determined`: for a determined verdict the exclusion is that of every other answer, the
-  exclusion of `RR13.determined_sub_iff_support`.
+  exclusion of `Corpus.Withdrawal.Recovers.rr13_determined_sub_iff_support`.
 -/
 
 namespace RR13.ScopeBridge
@@ -218,7 +218,7 @@ theorem dependsOnUnclassified_support (h : Setting.relational.askWith p a = .ans
 end Report
 
 /-- **For a determined verdict the reply's exclusion is the exclusion of every other answer**: the
-exclusion of `RR13.determined_sub_iff_support`. -/
+exclusion of `Corpus.Withdrawal.Recovers.rr13_determined_sub_iff_support`. -/
 theorem excluded_of_determined {x : Cascade.Ans} (h : a.q.verdict a.family.denote = .determined x) :
     excluded a = {b | b ≠ x} := by
   unfold excluded

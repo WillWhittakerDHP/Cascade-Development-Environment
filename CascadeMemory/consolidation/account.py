@@ -130,7 +130,7 @@ def report(before, base, out_dir):
     b_status = json.loads((HERE / "baseline.build.json").read_text())
     b_ok = b_status.get("counts", {}).get("ok")
     state = collections.Counter(row.get("state", "ok" if row.get("ok") else "failed") for rel, row in status.items()
-                                if (tree.ROOT / rel).is_file())
+                                if not tree.outside(rel) and (tree.ROOT / rel).is_file())
     removed_files = sorted(f for f in before["files"] if not (tree.ROOT / f).is_file())
     ledgers = {}
     for p in sorted((HERE / "ledger").glob("*.json")):

@@ -74,6 +74,7 @@ def rel_of(file):
 
 SAYS_COPY = re.compile(r"cop(?:y|ied|ies) (?:of|from|here)|verbatim|restate[sd]?\b|re-?declared|same (?:text|definition) as|"
                        r"mirrors?\b|duplicates?\b|transcri", re.I)
+NAME_COPY = re.compile(r"(?i)(?:^|[._])\w*(?:copy|copied|verbatim|restated|excerpt|mirror)\w*(?:[._]|$)|Copy")
 TICKED = re.compile(r"`([^`\s]+)`")
 
 
@@ -194,6 +195,18 @@ class Plan:
                 if len(parts) > 1:
                     names_in[".".join(parts[:-1])].add(rel)
         self.copied = says_copied_from(tree.ROOT, list(self.g), names_in)
+        by_dig = collections.defaultdict(list)           # a name that calls itself a copy yields to its twin
+        for d in D:
+            if pop.tier[d["unit"]] == "research" and an.top(d) and d.get("range"):
+                by_dig[an.B.dig[d["i"]]].append(d)
+        for ds in by_dig.values():
+            marked = [d for d in ds if NAME_COPY.search(shown(d["name"]))]
+            plain = [d for d in ds if not NAME_COPY.search(shown(d["name"]))]
+            for a in marked:
+                for b in plain:
+                    ra, rb = rel_of(pop.file[a["unit"]]), rel_of(pop.file[b["unit"]])
+                    if ra != rb:
+                        self.copied[(ra, rb)] += 1
         self.order = file_order(self.g, weight, self.copied)
         self.closure = closure_of(self.g)
         kinds = families.DEF_KINDS | {"theorem"}

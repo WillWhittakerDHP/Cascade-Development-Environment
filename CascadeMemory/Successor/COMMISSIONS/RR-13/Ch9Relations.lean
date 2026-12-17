@@ -1,16 +1,17 @@
 import Cascade.Support
 import Cascade.Substitution
+import CascadeMemory.Corpus.Withdrawal.Exclusion
 
 /-!
 # RR-13: relations among the adopted results of Book I Chapter 9 (Cascade 1.0.1)
 
 Research corollaries, not adopted mathematics.
 
-* `delete_keeps_iff`, `delete_loses_iff`: deleting a set `D` from a finite excluding catalogue keeps the
-  exclusion iff some support avoids `D`; it loses it iff `D` meets every support (a transversal).
-* `determined_sub_iff_support`: under a nonempty determining catalogue, a subcatalogue determines the
-  same answer iff a support of the exclusion of the other answers lies inside it (the support form of the
-  scope statuses of Chapter 15).
+* The support statements this file first proved (deletion keeps an exclusion iff some support avoids the
+  deleted premises, loses it iff the deleted set meets every support; a subcatalogue determines the same
+  answer iff a support lies inside it; a subcatalogue cannot determine another answer) are maintained in the
+  withdrawal subject: `Corpus.Withdrawal.Recovers.rr13_delete_keeps_iff`, `rr13_delete_loses_iff`,
+  `rr13_determined_sub_iff_support` and `Corpus.Withdrawal.determined_sub_eq`.  They are not restated here.
 * `replaceable_top_iff`, `essential_iff_indispensable_top`: with only the true fact as grammar,
   replaceability is determination by the enlarged family; single-premise essentiality for a determination
   is indispensability relative to the trivial grammar.
@@ -22,56 +23,7 @@ Research corollaries, not adopted mathematics.
 
 namespace RR13
 open Cascade.Support Cascade.Answer
-
-section Supports
-variable {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A} {X : Set A}
-
-/-- **Deletion keeps an exclusion iff some support avoids the deleted premises** (finite catalogue). -/
-theorem delete_keeps_iff [DecidableEq P] (C D : Finset P) :
-    Excludes base prem q X ↑(C \ D) ↔ ∃ S, IsSupport base prem q X ↑C S ∧ Disjoint S ↑D := by
-  rw [recorded_iff_support C (C \ D) Finset.sdiff_subset]
-  constructor
-  · rintro ⟨S, hS, hSR⟩
-    refine ⟨S, hS, Set.disjoint_left.2 fun p hp hpD => ?_⟩
-    have h := hSR hp
-    simp only [Finset.coe_sdiff, Set.mem_diff, Finset.mem_coe] at h
-    exact h.2 hpD
-  · rintro ⟨S, hS, hd⟩
-    refine ⟨S, hS, fun p hp => ?_⟩
-    simp only [Finset.coe_sdiff, Set.mem_diff, Finset.mem_coe]
-    exact ⟨hS.1 hp, fun hpD => Set.disjoint_left.1 hd hp hpD⟩
-
-/-- **Deletion loses an exclusion iff the deleted set meets every support** (a transversal of the
-supports). -/
-theorem delete_loses_iff [DecidableEq P] (C D : Finset P) :
-    ¬ Excludes base prem q X ↑(C \ D) ↔
-      ∀ S, IsSupport base prem q X ↑C S → (S ∩ ↑D).Nonempty := by
-  rw [delete_keeps_iff]
-  constructor
-  · intro h S hS
-    by_contra hne
-    exact h ⟨S, hS, Set.disjoint_iff_inter_eq_empty.2 (Set.not_nonempty_iff_eq_empty.1 hne)⟩
-  · rintro h ⟨S, hS, hd⟩
-    obtain ⟨p, hp⟩ := h S hS
-    exact Set.disjoint_left.1 hd hp.1 hp.2
-
-/-- **A subcatalogue determines the full catalogue's answer iff a support lies inside it**, when the
-full family is nonempty and determines `a`. -/
-theorem determined_sub_iff_support [DecidableEq P] (C R : Finset P) (hR : R ⊆ C) {a : A}
-    (hd : Field.Determined (fam base prem (↑C : Set P)) q a) :
-    Field.Determined (fam base prem (↑R : Set P)) q a ↔
-      ∃ S, IsSupport base prem q {b | b ≠ a} ↑C S ∧ S ⊆ ↑R := by
-  rw [determined_iff_excludes, ← recorded_iff_support C R hR]
-  exact ⟨fun h => h.2, fun h => ⟨hd.1.mono (fam_anti (Finset.coe_subset.2 hR)), h⟩⟩
-
-/-- Under a nonempty family determining `a`, any answer a subcatalogue determines is `a`. -/
-theorem determined_sub_eq {C R : Set P} (hR : R ⊆ C) {a b : A}
-    (hd : Field.Determined (fam base prem C) q a) (hb : Field.Determined (fam base prem R) q b) :
-    b = a := by
-  obtain ⟨m, hm⟩ := hd.1
-  rw [← hb.2 m (fam_anti hR hm), hd.2 m hm]
-
-end Supports
+open Corpus.Withdrawal (determined_sub_eq)
 
 section Substitution
 open Cascade.Substitution

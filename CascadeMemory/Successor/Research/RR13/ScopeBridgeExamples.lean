@@ -8,7 +8,7 @@ has neither; the question is "`R(0)`?".  The reports are computed by `decide` on
 `Setting.askScoped relationalCatalogue`; the support statements follow from `RR13.ScopeBridge`.
 
 * **emptied by added supply** (adverse: the reply is *no admissible situation*, outside the nonempty
-  hypothesis of `RR13.determined_sub_iff_support`): recorded `R(0)`, hypothetical `¬R(0)`;
+  hypothesis of `Corpus.Withdrawal.Recovers.rr13_determined_sub_iff_support`): recorded `R(0)`, hypothetical `¬R(0)`;
 * **alternative supports**: two hypothetical copies of `¬S(0)` with recorded `R(0) ∨ S(0)`;
 * **warranted**: recorded `R(0)` with an idle hypothesis;
 * **untagged**: untagged `R(0)`, recorded `⊤`.
