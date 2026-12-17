@@ -93,6 +93,8 @@ def V (n : Nat) : Prop := 2 = n
 def f (n : Nat) : Nat := n + 1
 def g (n : Nat) : Nat := Nat.succ n
 def D (n : Nat) : Nat := A.double n
+def pick {α : Type} (a _b : α) : α := a
+def pick' {α : Type 1} (a _b : α) : α := a
 
 theorem p_iff_q (n : Nat) : P n ↔ Q n := Iff.intro (fun (h : n = 0) => h.symm) (fun (h : 0 = n) => h.symm)
 theorem p_iff_r_of (n : Nat) (hn : n ≤ 5) : P n ↔ R n := Iff.intro (fun (h : n = 0) => h) (fun (h : n + 0 = 0) => h)
@@ -258,6 +260,8 @@ class FinderTest(unittest.TestCase):
         self.one("duplicate_statement_swapped", "E.p_iff_q", "E.q_iff_p")
         self.one("duplicate_statement_loose", "E.p_iff_q", "E.p_iff_q'")
         self.one("duplicate_statement_reordered", "E.two", "E.two'")
+        self.assertEqual(self.one("definitional_copy_loose", "E.pick", "E.pick'")["rank"], "lead")
+        self.assertEqual(self.named("definitional_copy", "E.pick", "E.pick'"), [])
         f = self.one("special_case", "E.big", "E.big_of")
         self.assertEqual({m["name"]: m["hypotheses"] for m in f["members"]}, {"E.big": 1, "E.big_of": 2})
         self.assertEqual(self.named("duplicate_statement", "E.two", "E.two'"), [])

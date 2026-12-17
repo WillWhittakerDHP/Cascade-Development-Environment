@@ -229,6 +229,19 @@ class Canon:
     def statement0(self, sk, unit):
         return h("T0", sk["d0"], self.consts(sk["c"], unit))
 
+    def loose(self, d):
+        """A definition or type with binder info and universe levels erased (its constants stay exact)."""
+        unit, t = d["unit"], d["type"]
+        if d["kind"] in ("structure", "inductive"):
+            own = {n: f"self:{j}" for j, n in enumerate(d.get("all", [d["name"]]))}
+            parts = ["I0", str(d.get("params")), str(d.get("indices")), t["d0"], self.consts(t["c"], unit)]
+            for c in d.get("ctors", []):
+                parts += [c.get("d0", "?"), ",".join(own[x] if x in own else self.const(x, unit) for x in c.get("c", [])),
+                          "label:" + c.get("label", "")]
+            return h(*parts, "fields:" + ",".join(d.get("struct_fields") or []))
+        v = d.get("value", {"d0": "", "c": []})
+        return h("D0", t["d0"], self.consts(t["c"], unit), v["d0"], self.consts(v["c"], unit))
+
     def proof(self, d):
         return h("P", d["value"]["d"], self.consts(d["value"]["c"], d["unit"])) if "value" in d else None
 
@@ -458,6 +471,27 @@ class Analysis:
         return out
 
 
+    def loose_copies(self):
+        """Definitions and types equal once binder info and universe levels are erased, and not before."""
+        D = self.pop.decls
+        groups = {}
+        for d in D:
+            if d["kind"] in DEF_KINDS and self.top(d):
+                groups.setdefault(self.B.loose(d), []).append(d["i"])
+        out = []
+        for dig, idxs in groups.items():
+            exact = sorted({self.B.dig[i] for i in idxs})
+            if len(exact) < 2:
+                continue
+            d0 = D[idxs[0]]
+            ev = {"kind": "same construction once binder info (implicit against explicit) and universe levels are erased",
+                  "exact_constructions": len(exact), "kinds": sorted({D[i]["kind"] for i in idxs}),
+                  "size": d0["type"]["n"] + d0.get("value", {}).get("n", 0)}
+            out.append(self.family(("M", "definitional_copy_loose"), dig, idxs, ev,
+                                   {i: {"construction": exact.index(self.B.dig[i])} for i in idxs},
+                                   what=what_kind(d0), rank="lead"))
+        return out
+
     def relabelled_types(self):
         """Inductive types and structures equal once constructor and field names are erased, and not before."""
         D = self.pop.decls
@@ -549,7 +583,7 @@ def count_by(items, key):
 
 def build(dump=None):
     an = Analysis(dump)
-    fams = an.definitional_copies() + an.duplicate_statements() + an.relabelled_types()
+    fams = an.definitional_copies() + an.duplicate_statements() + an.loose_copies() + an.relabelled_types()
     import equivalences
     fams += equivalences.find(an)
     fams.sort(key=lambda f: (f["class"], f["id"]))
@@ -589,7 +623,7 @@ def summary(an, fams, cl):
     lines.append(f"- with an adopted foundation member beside others (experimental copy of adopted): "
                  f"{sum(1 for f in fams if f['experimental_copy_of_adopted'])}, of which "
                  f"{sum(1 for f in fams if f['experimental_copy_of_adopted'] and f.get('rank') != 'lead')} are not leads")
-    lines.append("- leads (to be read before any migration): relabelled_type, converse_implications, half_of_iff, "
+    lines.append("- leads (to be read before any migration): definitional_copy_loose, relabelled_type, converse_implications, half_of_iff, "
                  "duplicate_statement_swapped, duplicate_statement_loose, duplicate_statement_reordered, special_case")
     sc = count_by([f for f in fams if "scope" in f], lambda f: f["class"] + " / " + f["scope"])
     if sc:

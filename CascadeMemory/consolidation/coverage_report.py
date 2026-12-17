@@ -171,8 +171,12 @@ def explain(an, r, loc, idxs):
             return "the tree holds another version of a member's file"
         return "statements differ structurally (the sweep matches modulo instance arguments)"
     if all(d["kind"] != "theorem" for d in ds):
+        if len({an.B.loose(d) for d in ds}) == 1:
+            return "definitions differ only in binder info or universe levels"
         if len({an.B.statement(d["type"], d["unit"]) for d in ds}) == 1:
             return "same type, different body: not one construction"
+        if len({an.B.statement0(d["type"], d["unit"]) for d in ds}) == 1:
+            return "same type up to binder info and universe levels, different body: not one construction"
         if any(v != "pinned" and v != "adopted" for i, _, v in loc if i is not None):
             return "the tree holds another version of a member's file"
         return "types differ structurally (the sweep matches modulo instance arguments)"
