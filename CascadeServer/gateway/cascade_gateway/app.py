@@ -654,8 +654,17 @@ def workspace_list(commission: str | None = None, name_prefix: str | None = None
     workspace, pass its name (or the start of it) as `name_prefix`; `commission` and `current_build` narrow the list
     too. `next_offset` gives the next page. `full=true` gives every field (created_by, purpose, release, build_id,
     toolchain, and the `build_currency` notice). `current_build` is false for a workspace pinned to a build that
-    ordinary work no longer uses."""
+    ordinary work no longer uses. For the current Git state of a selected workspace, call workspace_status."""
     me(); return C.list_ws_page(commission, name_prefix, current_build, limit, offset, full)
+
+
+@mcp.tool(annotations=RO)
+def workspace_status(workspace: str) -> dict:
+    """Read one workspace's repository, branch, requested base, checkout commit at creation, current HEAD, build
+    and uncommitted-change flag. `last_known_upstream` is the locally cached commit for its remote branch (null
+    if never recorded). This call uses local Git state, so it can be used offline. Ignored files are omitted from
+    the uncommitted-change flag. Requires lean permission."""
+    return C.workspace_status(me(), workspace)
 
 
 @mcp.tool()
@@ -831,13 +840,15 @@ async def workspace_publish(workspace: str, message: str, commission: str, parti
     Publishing is not adopting: it never touches Cascade, a release or the active release. The lead publishes any
     workspace of the commission; a specialist publishes the workspace it created under the same commission, to its
     own lab/* branch. Refuses protected branches and anything that looks like case-bank material. The commit
-    carries the commission and participant as trailers."""
+    carries the commission and participant as trailers. If a push fails or you committed with push=false,
+    call again with push=true to send outstanding commits from the existing HEAD even when the checkout is clean."""
     return await op_publish(workspace, message, commission, participant_id, push)
 
 
 @mcp.tool()
 async def workspace_sync(workspace: str, commission: str | None = None, participant_id: str | None = None) -> dict:
-    """Fast-forward the workspace to its branch on GitHub (refuses if there are unpublished changes)."""
+    """Fetch the workspace's branch from GitHub and fast-forward a clean checkout to that exact commit.
+    Reports fetch failures, divergence and local commits ahead of GitHub while preserving local history."""
     return await op_sync(workspace, commission, participant_id)
 
 
@@ -1978,6 +1989,7 @@ REST = {
     "status": (op_status, False), "lab_usage": (lambda days=7, since=None, until=None: (me(), U.report(since=since, until=until, days=days))[1], False),
     "ws_create": (op_ws_create, True), "ws_list": (lambda: (me(), C.list_ws())[1], False),
     "workspace_list": (lambda **k: (me(), C.list_ws_page(**k))[1], False),
+    "workspace_status": (workspace_status, False),
     "ws_retire": (op_ws_retire, True),
     "file_read": (lambda workspace, path: (C.require(me(), "lean"), {"content": C.read_file(workspace, path)})[1], False),
     "file_write": (op_file_write, True), "file_edit": (op_file_edit, True),

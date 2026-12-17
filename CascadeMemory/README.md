@@ -19,7 +19,7 @@ Each subject has four generated readings under `subjects/<id>/views/`:
 
 `views/index.html` is the same material as one page: switch readings, click a statement for its grounds and uses, and ask what depends on it. `subjects/index.html` holds every subject on one page, follows a statement from the subject that states it to the subjects that show it, and looks up a card.
 
-From a shell, or from a Lab workspace through `python_script` (script `CascadeMemory/memory.py`, the arguments below as `args`):
+Run `CascadeMemory/memory.py` in the [persistent workspace](../GUIDANCE/ENVIRONMENT.md) through `python_script`, passing the arguments after `memory.py` as `args`. Reading a checkout and checking references also work in a shell.
 
 ```
 memory.py show withdrawal --section criterion --view investigation    one passage, with its open items
@@ -137,9 +137,15 @@ python3 CascadeMemory/tools/selftest.py      the behaviours above, on a throwawa
 
 `facts.json` is extracted from the compiled declarations: signature, kind, axioms, a hash of each definition, what each statement refers to and what each proof refers to. Statuses in the views are computed from it at build time; no grade is written by hand. A statement is shown as *adopted* (it is in the Cascade release), *research corpus* (elaborated here against the release, not adopted), *recovery*, or *inherited* (an unchanged copy from its pin).
 
-`check` needs no Lean and catches a Lean file edited after the facts were generated. `verify` needs Lean (about twenty seconds for the two subjects in a provisioned session) and also catches a build that fails and facts that were not produced from these sources. On a pull request the workflow `memory.yml` runs `check` and the self-test always, and `verify --changed` for the affected subjects when Lean changed.
+`check` needs no Lean and catches a Lean file edited after the facts were generated. `verify` needs Lean and also catches a build that fails and facts that were not produced from these sources. On a pull request the workflow `memory.yml` runs `check` and the self-test always, and `verify --changed` for the affected subjects when Lean changed.
 
-`facts` prints a digest. The same sources on the same release give the same digest in a cloud session and in a Lab workspace, which is how the two are compared.
+Run `facts` and `verify` on the workspace’s mounted ordinary build. The tool refuses a mismatched pin and records the server build ID. Compare the registry build, release, sources and facts digest across installations. The cache follows both the build and transitive local imports. Use a separate candidate check for a proposed foundation change. CI uses its verified portable installation. For deliberate independent verification only, `--portable` checks the registered source, lock and compiled build before selecting the toolchain.
+
+**Git and Lean.** For a change-limited check, run `verify all --changed REF --plan` in the Git checkout and send the named subjects to the matching workspace for verification. Check all if the workspace differs from that checkout. For an inherited bridge:
+
+1. In the matching Git checkout run `python3 -I -B CascadeMemory/memory.py bridge withdrawal b007 --prepare-bridge /tmp/b007.json`. The command reads the full commit in the subject and prints its pin and the export digest. It needs no Lean.
+2. Transfer the exact text with `file_write` to `CascadeMemory/build/b007.json` in the workspace. Keep private evidence out of publishable paths.
+3. Use `python_script` to run `bridge withdrawal b007 --bridge-input CascadeMemory/build/b007.json --bridge-sha256 HASH` with the digest from step 1. The workspace checks bytes, pin and paths before compilation. Retain the Git pin, export digest and result together.
 
 A review records the version of the passage it examined; a review of a section covers its subsections. If the words change, or a definition changes under a statement in it, the review is reported as outrun; it is never deleted and never silently carried forward.
 

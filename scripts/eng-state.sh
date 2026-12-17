@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Engineering state, read live from the systems of record (no hand-kept file).  Read-only.
-#   scripts/eng-state.sh [--json]
+#   scripts/eng-state.sh [--json] [--commission CE-nn] [--workspace NAME] [--client-tools JSON_FILE]
 # Sources, each optional (a missing one is reported, never fatal):
 #   - the research server's REST API: `status` (MCP: lab_status), and ops_status / ops_deploy_log when the token
 #     has `ops`. Token: $CASCADE_LAB_TOKEN, else the file named by $CASCADE_LAB_TOKEN_FILE, else the first file with
@@ -12,8 +12,15 @@
 set -uo pipefail
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 python3 -I -B - "$repo" "$@" <<'PY'
-import json, os, pathlib, subprocess, sys, urllib.request
-repo = pathlib.Path(sys.argv[1]); as_json = "--json" in sys.argv[2:]
+import argparse, json, os, pathlib, subprocess, sys, urllib.request
+repo = pathlib.Path(sys.argv[1])
+ap = argparse.ArgumentParser(prog="eng-state.sh")
+ap.add_argument("--json", action="store_true")
+ap.add_argument("--commission", help="look up workspaces belonging to this commission")
+ap.add_argument("--workspace", help="inspect one workspace without synchronizing it")
+ap.add_argument("--client-tools", type=pathlib.Path, help="JSON array of actual client tools, preferably name(arg, ...) strings")
+args = ap.parse_args(sys.argv[2:])
+as_json = args.json
 GH_REPO = "WillWhittakerDHP/Cascade-Development-Environment"
 out, notes = {}, []
 
@@ -65,11 +72,36 @@ try:
 except Exception as e:  # noqa: BLE001
     notes.append(f"registry: unreadable ({e})")
 
+# Local evidence is scoped to this checkout. The deployed tools and effective grants are read separately.
+try:
+    sha = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], stderr=subprocess.DEVNULL, text=True).strip()
+except (OSError, subprocess.CalledProcessError):
+    sha = None
+out["checkout"] = {"head": sha, "present": [p for p in (
+    "CascadeLab/CAPABILITIES.md", "CascadeMemory/memory.py", "CascadeMemory/recovery/objects.py",
+    "CascadeMemory/consolidation/tree.py", "CascadeMemory/consolidation/finder.py"
+) if (repo / p).is_file()]}
+client = None
+if args.client_tools:
+    client = json.loads(args.client_tools.read_text())
+    if not isinstance(client, list) or not all(isinstance(x, str) and x.strip() for x in client):
+        ap.error("--client-tools expects a JSON array of tool names or signatures")
 # Server
 scopes = []
 try:
-    s = lab("status"); c = s.get("cascade", {}); scopes = s.get("scopes", [])
-    out["server"] = {"deployed_commit": (s.get("capabilities") or {}).get("server_commit"),
+    s = lab("status", {"my_tools": client} if client is not None else {}); c = s.get("cascade", {}); scopes = s.get("scopes", [])
+    cap = s.get("capabilities") or {}
+    out["capabilities"] = {k: cap[k] for k in (
+        "tools", "tools_digest", "needs_permissions_you_lack", "compared", "current",
+        "missing_from_your_client", "unknown_to_server", "stale_parameters"
+    ) if k in cap}
+    if "compared" not in cap:
+        out["capabilities"]["compared"] = "client unverified; pass --client-tools or lab_status(my_tools=...)"
+    idx = s.get("structural_index") or {}
+    exp = idx.get("experimental") or {}
+    out["coverage"] = {k: exp.get(k) for k in ("units", "units_indexed", "units_not_compiled", "pending")}
+    out["coverage"]["sweep_candidates"] = (idx.get("sweep") or {}).get("candidates")
+    out["server"] = {"gateway_commit": cap.get("server_commit"),
                      "active_release": c.get("active_release"), "ordinary_build": c.get("ordinary_build"),
                      "builds": {k: b.get("server_status") for k, b in (c.get("builds") or {}).items()},
                      "workspaces_active": s.get("workspaces"), "disk_free_gb": s.get("disk_free_gb"),
@@ -79,6 +111,13 @@ except Exception as e:  # noqa: BLE001
     notes.append(f"server: unavailable ({e}); use lab_status (Cascade Lab) and ops_status (Cascade Ops) over MCP instead")
 else:
     out["server"]["token_from"] = token()[1]
+    for option, operation, value in (("commission", "workspace_list", args.commission),
+                                     ("workspace", "workspace_status", args.workspace)):
+        if value:
+            try:
+                out[operation] = lab(operation, {option: value})
+            except Exception as e:
+                notes.append(f"{operation} unavailable ({e}). Treat the working state as unknown.")
 if "ops" in scopes:
     try:
         ops = lab("ops_status")
@@ -96,17 +135,17 @@ elif scopes:
 # GitHub
 try:
     main = gh(f"repos/{GH_REPO}/commits/main")["sha"]; out["main_head"] = main
-    dep = (out.get("server") or {}).get("deployed_commit")
+    dep = (out.get("server") or {}).get("gateway_commit")
     if dep and dep != main:
         # Name what main has that the server doesn't; docs-only differences need no deploy.
         cmp = gh(f"repos/{GH_REPO}/compare/{dep}...{main}")
         files = sorted({f["filename"] for f in cmp.get("files", [])})
         deployable = [f for f in files if not f.endswith(".md")]
-        out["undeployed_on_main"] = (f"{cmp.get('ahead_by')} commit(s); "
-                                     + (f"deployable files: {', '.join(deployable[:10])}" if deployable else "docs only, no deploy needed"))
+        out["main_vs_gateway"] = (f"{cmp.get('ahead_by')} commit(s); "
+                                     + (f"changed files: {', '.join(deployable[:10])}" if deployable else "documentation changes only"))
     elif dep:
-        out["undeployed_on_main"] = "none (server runs main's head)"
-    out["open_prs"] = [f"#{p['number']} {p['title']} ({p['head']['ref']}, {p['user']['login']})"
+        out["main_vs_gateway"] = "none (gateway matches main)"
+    out["open_prs"] = [f"#{p['number']} {p['title']} ({p['head']['ref']} @ {p['head']['sha']}, {p['user']['login']})"
                        for p in gh(f"repos/{GH_REPO}/pulls?state=open&per_page=50")]
     for label in ("owner-action", "engineering"):
         out[f"issues_{label}"] = [f"#{i['number']} {i['title']}" for i in

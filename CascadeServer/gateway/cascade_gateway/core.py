@@ -351,7 +351,10 @@ def git(ws, *args, check=True, env_extra=None, input=None, bare_dir=None):
     argv = ["git", *repo, "-c", "core.hooksPath=/dev/null", "-c",
             "core.fsmonitor=false", "-c", "protocol.file.allow=never", "-c", f"safe.directory={wt}",
             "-c", "core.symlinks=true", *args]
-    p = subprocess.run(argv, cwd=STATE, env=env, capture_output=True, text=True, input=input, timeout=600)
+    try:
+        p = subprocess.run(argv, cwd=STATE, env=env, capture_output=True, text=True, input=input, timeout=600)
+    except subprocess.TimeoutExpired as exc:
+        raise GatewayError(f"git {args[0]} timed out") from exc
     if check and p.returncode:
         raise GatewayError(f"git {args[0]} failed: {(p.stderr or p.stdout)[-1200:]}")
     return p.stdout
@@ -911,18 +914,42 @@ def may_publish(m: dict, bound: dict | None):
                         f"{m.get('branch')}. The lead publishes other branches.")
 
 
+def upstream_ref(branch):
+    return f"refs/remotes/origin/{branch}"
+
+
+def last_known_upstream(ws, branch):
+    return git(ws, "rev-parse", "-q", "--verify", upstream_ref(branch), check=False).strip() or None
+
+
+def workspace_status(principal, ws):
+    """Read the selected workspace's checkout and cached upstream without contacting its remote."""
+    require(principal, "lean")
+    m = get_ws(ws)
+    head = git(ws, "rev-parse", "HEAD").strip()
+    dirty = bool(git(ws, "status", "--porcelain", env_extra={"GIT_OPTIONAL_LOCKS": "0"}).strip())
+    result = {k: m.get(k) for k in ("ws", "branch", "base", "head_at_creation", "commission",
+                                    "release", "foundation", "build_id", "toolchain")}
+    result.update(kind=m.get("kind") or "research", repository=m.get("repository") or REPO_URL,
+                  head=head, dirty=dirty, last_known_upstream=last_known_upstream(ws, m["branch"]))
+    if cur := build_currency(m):
+        result["build_currency"] = cur
+    return result
+
+
 def publish(principal, ws, message: str, push: bool = True, bound: dict | None = None):
     require(principal, "lean")
     m = get_ws(ws)
     if m.get("kind") == "release":       # its origin is Cascade; it pushes only through release_publish
         raise GatewayError(f"{ws} is a release workspace (a Cascade checkout): publish it with release_publish")
     may_publish(m, bound)
+    branch = m["branch"]
+    if branch in PROTECTED_BRANCHES:
+        raise Forbidden("refusing to publish to a protected branch")
     if not message or len(message) > 2000:
         raise GatewayError("a commit message (≤2000 chars) is required")
     git(ws, "add", "-A")
     staged = [x for x in git(ws, "diff", "--cached", "--name-only", "-z").split("\0") if x]
-    if not staged:
-        return {"committed": False, "note": "nothing to commit"}
     for rel in staged:
         p = WS_ROOT / ws / "repo" / rel
         if p.is_file() and not p.is_symlink():
@@ -930,24 +957,40 @@ def publish(principal, ws, message: str, push: bool = True, bound: dict | None =
             if any(mark in head for mark in PROTECTED_MARKERS):   # the bank's own data files (snapshots, packets)
                 git(ws, "reset", "-q")
                 raise Forbidden(f"{rel} looks like protected case-bank material; it was not committed")
-    author = f"{principal.name} via Cascade Lab <cascade-lab@users.noreply.github.com>"
-    git(ws, "-c", f"user.name={principal.name} (Cascade Lab {ws})", "-c",
-        "user.email=cascade-lab@users.noreply.github.com", "commit", "-q", f"--author={author}", "-m",
-        message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Foundation: {m['build_id']}"
-        + (f"\nCascade-Lab-Commission: {bound['commission']}\nCascade-Lab-Participant: {bound['participant_id']}"
-           if bound else ""))
+    if staged:
+        author = f"{principal.name} via Cascade Lab <cascade-lab@users.noreply.github.com>"
+        git(ws, "-c", f"user.name={principal.name} (Cascade Lab {ws})", "-c",
+            "user.email=cascade-lab@users.noreply.github.com", "commit", "-q", f"--author={author}", "-m",
+            message + f"\n\nCascade-Lab-Workspace: {ws}\nCascade-Lab-Foundation: {m['build_id']}"
+            + (f"\nCascade-Lab-Commission: {bound['commission']}\nCascade-Lab-Participant: {bound['participant_id']}"
+               if bound else ""))
     head = git(ws, "rev-parse", "HEAD").strip()
-    res = {"committed": True, "commit": head, "files": staged[:200], "branch": m["branch"]}
+    res = {"committed": bool(staged), "commit": head, "files": staged[:200], "branch": branch}
+    if not staged:
+        start = m.get("head_at_creation")
+        upstream = last_known_upstream(ws, branch) if push else None
+        if not push or head == (upstream or start):
+            return dict(res, note="nothing to commit")
+        known = [commit for commit in (upstream, start) if commit]
+        if not known:
+            raise GatewayError("cannot verify a clean publish: workspace has no recorded starting commit or upstream")
+        # A clean retry can contain commits made outside this publishing path. Check all outgoing patches, including
+        # intermediate additions later removed from HEAD. Treat binary patches as text to find the same markers.
+        markers = "|".join(mark.decode("ascii") for mark in PROTECTED_MARKERS)
+        if git(ws, "log", "-m", "--root", "--text", "--no-textconv", "--format=%H", f"-G{markers}",
+               head, "--not", *known, "--").strip():
+            raise Forbidden("unpublished history contains a protected case-bank marker; nothing was pushed")
     if push:
-        res["push"] = push_branch(ws, m["branch"])
+        res["push"] = push_branch(ws, branch, head)
         if res["push"]["pushed"]:
             (STATE / "published").mkdir(exist_ok=True)
             atomic_json(STATE / "published" / (head + ".json"), {"workspace": ws, "commit": head,
                                                                  "commission": (bound or {}).get("commission")})
+            git(ws, "update-ref", upstream_ref(branch), head)
     return res
 
 
-def push_branch(ws, branch):
+def push_branch(ws, branch, head="HEAD"):
     if branch in PROTECTED_BRANCHES:
         raise Forbidden("refusing to push to a protected branch")
     key = STATE / "secrets/github-deploy-key"
@@ -955,24 +998,41 @@ def push_branch(ws, branch):
         return {"pushed": False, "why": "no GitHub credential installed on the server (Owner action)"}
     ssh = f"ssh -i {key} -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile={STATE}/secrets/known_hosts"
     url = REPO_URL.replace("https://github.com/", "git@github.com:") + ".git"
-    p = subprocess.run(["git", f"--git-dir={ws_gitdir(ws)}", "-c", "core.hooksPath=/dev/null", "push", url,
-                        f"HEAD:refs/heads/{branch}"], env={"PATH": "/usr/bin:/bin", "HOME": str(STATE),
-                                                           "GIT_SSH_COMMAND": ssh, "GIT_TERMINAL_PROMPT": "0"},
-                       capture_output=True, text=True, timeout=300)
+    try:
+        p = subprocess.run(["git", f"--git-dir={ws_gitdir(ws)}", "-c", "core.hooksPath=/dev/null", "push", url,
+                            f"{head}:refs/heads/{branch}"], env={"PATH": "/usr/bin:/bin", "HOME": str(STATE),
+                                                               "GIT_SSH_COMMAND": ssh, "GIT_TERMINAL_PROMPT": "0"},
+                           capture_output=True, text=True, timeout=300)
+    except subprocess.TimeoutExpired:
+        return {"pushed": False, "why": "push timed out; remote outcome unknown, retry publish to confirm"}
     return {"pushed": p.returncode == 0, "detail": (p.stderr or p.stdout)[-600:]}
 
 
 def sync_from_remote(principal, ws):
     require(principal, "lean")
     m = get_ws(ws)
-    git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{m['branch']}:refs/remotes/origin/{m['branch']}",
-        check=False)
     dirty = git(ws, "status", "--porcelain")
     if dirty.strip():
         return {"merged": False, "why": "workspace has uncommitted changes; publish or discard them first",
                 "changes": dirty.splitlines()[:50]}
-    p = git(ws, "merge", "--ff-only", f"refs/remotes/origin/{m['branch']}", check=False)
-    return {"merged": True, "head": git(ws, "rev-parse", "HEAD").strip(), "detail": p[-300:]}
+    branch = m["branch"]
+    ref = upstream_ref(branch)
+    head = git(ws, "rev-parse", "HEAD").strip()
+    try:
+        git(ws, "fetch", "-q", "--depth=50", "origin", f"+refs/heads/{branch}:{ref}")
+    except GatewayError as exc:
+        return {"merged": False, "head": head, "why": "workspace branch could not be fetched", "detail": str(exc)}
+    upstream = git(ws, "rev-parse", "--verify", ref).strip()
+    try:
+        detail = git(ws, "merge", "--ff-only", "--no-overwrite-ignore", upstream)
+    except GatewayError as exc:
+        return {"merged": False, "head": head, "upstream": upstream,
+                "why": "workspace could not fast-forward to its branch", "detail": str(exc)}
+    current = git(ws, "rev-parse", "HEAD").strip()
+    if current != upstream:
+        return {"merged": False, "head": current, "upstream": upstream,
+                "why": "workspace has local commits ahead of its branch; publish to send them"}
+    return {"merged": True, "head": current, "upstream": upstream, "detail": detail[-300:]}
 
 
 # ----------------------------------------------------------------------------------- declaration lookup
