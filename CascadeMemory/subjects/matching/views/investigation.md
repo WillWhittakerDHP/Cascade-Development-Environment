@@ -3,7 +3,7 @@
 
 [Mathematics](mathematics.md) · **Investigation** · [Evidence and recovery](evidence.md) · [Lists](lists.md) · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 61 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 60 declarations elaborated · source of this text: `subjects/matching/account.md`</sub>
 
 Some sources and some targets have been selected, and a relation says which source may be paired with which target. Every selected source can be given an allowed target of its own, no target used twice. Have the two selections been matched?
 

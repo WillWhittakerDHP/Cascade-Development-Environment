@@ -3,7 +3,7 @@
 
 [Mathematics](mathematics.md) · **Investigation** · [Evidence and recovery](evidence.md) · [Lists](lists.md) · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 186 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 185 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
 
 A conclusion is drawn from a stock of premises. Later some of the premises are withdrawn. Does the conclusion still stand?
 

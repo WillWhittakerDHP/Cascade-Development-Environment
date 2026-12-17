@@ -1,5 +1,6 @@
 import CascadeMemory.Corpus.Matching.Selected
 import CascadeMemory.Inherited.A001.MatchingHall
+import CascadeMemory.Corpus.SameStatement
 
 /-!
 # Matching · the inherited statements, recovered
@@ -13,9 +14,6 @@ same proposition, which is what lets the check pass.
 -/
 
 namespace Corpus.Matching.Recovers
-
-/-- Holds when its two arguments have the same type; elaboration fails otherwise. -/
-def SameStatement {α : Sort _} (_ _ : α) : Prop := True
 
 example : SameStatement (@assignment_iff_hall) (@A001.MatchingHall.injMatching_iff_hall) := trivial
 example : SameStatement (@matching_iff_assignment_card) (@A001.MatchingHall.matching_iff_inj_card) := trivial

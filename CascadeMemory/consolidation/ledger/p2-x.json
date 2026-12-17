@@ -79,6 +79,63 @@
    },
    "why": "the same structure up to one field name (edge/step); Sys is the earlier commission's and the more used (A08, A11, AnswerHorizons, Organized, ChoicePredecessor). B3-A10/histories/Ladder.lean now imports B3-A08/organized/Formation.lean: a later commission importing the earlier notion it restated.",
    "commit": "7fa12af525ca2ff85ba775c10d00444fd7c1c024"
+  },
+  {
+   "family": "B-a1c44db7fa3d32bb",
+   "class": "duplicate_statement_loose",
+   "decision": "merged",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "eq_of_eqvGen",
+    "file": "Research/EqvGenInvariant.lean"
+   },
+   "deleted": [
+    {
+     "name": "B052.eq_of_eqvGen",
+     "file": "RECOVERIES/B052/CommonQuestion.lean",
+     "kind": "theorem"
+    },
+    {
+     "name": "CoherentIdentification.eq_of_eqvGen",
+     "file": "Research/CoherentIdentification.lean",
+     "kind": "theorem"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Form.Pres.eqvGen_invariant",
+     "why": "adopted; both types in Type, so it cannot yet serve CoherentIdentification's uses at Sort v with Quot.lift"
+    }
+   ],
+   "callers_rewritten": {
+    "RECOVERIES/B052/CommonQuestion.lean": 2,
+    "Research/CoherentIdentification.lean": 0,
+    "Research/CoherentIdentificationProbe.lean": 0
+   },
+   "why": "the two research statements are one (CoherentIdentification's is the more general: points in Type u, values in Sort v). It is moved, under its own last name and in the root namespace, to a new neutral module Research/EqvGenInvariant.lean (imports Mathlib.Logic.Relation only) which both files import; the B052 recovery does not import the coherent-identification file. New file: Research/EqvGenInvariant.lean.",
+   "commit": "e2f9027a50fd26521086eb7035e5b905e4606026"
+  },
+  {
+   "family": "B-a1c44db7fa3d32bb/foundation",
+   "class": "duplicate_statement_loose",
+   "decision": "needs-foundation",
+   "scope": "unconditional",
+   "survivor": {
+    "name": "Form.Pres.eqvGen_invariant",
+    "file": "Cascade:NATIVE/LEAN/Form/Generated.lean"
+   },
+   "deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "eq_of_eqvGen",
+     "why": "research statement in Research/EqvGenInvariant.lean; to be deleted (with its module) when the adopted statement is general enough"
+    }
+   ],
+   "callers_rewritten": {},
+   "why": "already in hand with the foundation engineer: generalise the adopted statement to  theorem eqvGen_invariant {α : Type u} {β : Sort v} {r : α → α → Prop} (f : α → β) (h : ∀ a b, r a b → f a = f b) {a b : α} (hab : Relation.EqvGen r a b) : f a = f b  (same proof). At adoption: delete Research/EqvGenInvariant.lean and write its 11 uses (CoherentIdentification 5, CoherentIdentificationProbe 4, B052/CommonQuestion 2) as Form.Pres.eqvGen_invariant _ h hab.",
+   "commit": "e2f9027a50fd26521086eb7035e5b905e4606026"
   }
  ]
 }

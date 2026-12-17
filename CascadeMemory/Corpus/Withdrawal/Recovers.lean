@@ -1,6 +1,7 @@
 import CascadeMemory.Corpus.Withdrawal.Resolution
 import CascadeMemory.Inherited.B005.WithdrawalSurvival
 import CascadeMemory.Inherited.RR13.Ch9Relations
+import CascadeMemory.Corpus.SameStatement
 
 /-!
 # Withdrawal · the inherited statements, recovered
@@ -15,9 +16,6 @@ line sits on that theorem and only the check is here.
 
 namespace Corpus.Withdrawal.Recovers
 open Cascade.Support Cascade.Answer
-
-/-- Holds when its two arguments have the same type; elaboration fails otherwise. -/
-def SameStatement {α : Sort _} (_ _ : α) : Prop := True
 
 variable {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A} {X : Set A}
 
