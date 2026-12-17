@@ -264,6 +264,10 @@ def residuals(families_path, judgment_path, out_dir):
             status, why = d["decision"] or "decided", f"{d['why']} ({d['ledger']})"
             if status == "merged":
                 status, why = "merged in part", "a ledger merged this family and the finder still reports members: " + why
+            elif status in ("blocked", "untouched") and len(live) < 2 and len(ms) >= 2:
+                # the block was against a pinned copy; pinned copies stay as history (README, the rule)
+                status, why = "pinned history", ("the other members are pinned copies of research sources (Inherited/, "
+                                                 f"bridges/), kept as history; {d['ledger']} had recorded it as {d['decision']}")
         elif len(live) < 2 and len(ms) >= 2:
             status, why = "pinned history", "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
         elif tiers == {"foundation"}:

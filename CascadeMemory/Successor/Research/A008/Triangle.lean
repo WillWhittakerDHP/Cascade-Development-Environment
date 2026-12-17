@@ -1,4 +1,5 @@
 import Research.A008.Compose
+import Research.A007.Triangle
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Data.Set.Finite.Basic
@@ -19,16 +20,10 @@ namespace Research.A008.Compose.Triangle
 
 open Research.A008.Compose Set
 
-inductive Val | z | o | s
-  deriving DecidableEq, Repr
-
-inductive Edge | e12 | e23 | e13
-  deriving DecidableEq, Repr
-
-open Val Edge
-
-instance : Fintype Val := ⟨{z, o, s}, by intro x; cases x <;> decide⟩
-instance : Fintype Edge := ⟨{e12, e23, e13}, by intro x; cases x <;> decide⟩
+-- The coordinate values `Val = {z, o, s}` and the requirements `Edge = {e12, e23, e13}` are A007's own
+-- (`Research/A007/Triangle.lean`), with their `Fintype` instances.
+open Research.A007.Triangle (Val Edge)
+open Research.A007.Triangle.Val Research.A007.Triangle.Edge
 
 /-- The allowed pairs `01`, `10`, `★★`. -/
 def ok : Val → Val → Bool

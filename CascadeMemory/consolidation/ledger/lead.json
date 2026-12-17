@@ -147,6 +147,46 @@
    "retained": [],
    "callers_rewritten": [],
    "why": "B3A08.Formation.Sys (adm, step) and CascadeResearch.Histories.Formation (adm, edge) are the same structure up to field names: an admissible set with a labelled step relation. One structure should survive; merging rewrites one commission's development over the other's field names and was not attempted in this pass. Evidence: COMMISSIONS/B3-A08/organized/Formation.lean:73, COMMISSIONS/B3-A10/histories/Ladder.lean:344"
+  },
+  {
+   "family": [
+    "D-3d36cccda92ccd13",
+    "D-633836aa9d317c86",
+    "D-98bea51a9effa56a",
+    "D-a13b82a1138ab69e"
+   ],
+   "class": "definitional_copy",
+   "decision": "merged",
+   "scope": "unconditional: the same two inductive types and instances, in two files about the same triangle",
+   "survivor": "Research.A007.Triangle.Val, Research.A007.Triangle.Edge and their Fintype instances (Research/A007/Triangle.lean)",
+   "deleted": [
+    "Research.A008.Compose.Triangle.Val",
+    "Research.A008.Compose.Triangle.Edge",
+    "Research.A008.Compose.Triangle.instFintypeVal",
+    "Research.A008.Compose.Triangle.instFintypeEdge"
+   ],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [],
+   "callers_rewritten": [
+    "Research/A008/Triangle.lean"
+   ],
+   "why": "A008's starred triangle is A007's, cut at x2; it redeclared the value and requirement types. The file now imports A007's and opens them. The family appeared on the last rescan, once Research/A007/Triangle.lean compiled; done by hand after a gateway restart interrupted engine round 5 on the server"
+  },
+  {
+   "family": "S-ce46b0bf168b9d4b",
+   "class": "duplicate_statement",
+   "decision": "justified-difference",
+   "scope": "",
+   "survivor": null,
+   "deleted": [],
+   "files_deleted": [],
+   "bridges_deleted": [],
+   "retained": [
+    "Research.A007.TwoNode.TriangleCheck.field_e13_by_path"
+   ],
+   "callers_rewritten": [],
+   "why": "an alternative proof that is the file's result: item 4 derives the triangle's field on e13 from the path theorem, where Research.A007.Triangle.field_e13_J_e13 computes it by enumeration; the next theorem, chain_eq_enumerated, compares the two. Recorded in ledger/kept.json so the engine does not merge it"
   }
  ]
 }
