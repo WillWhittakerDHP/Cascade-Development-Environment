@@ -1928,7 +1928,7 @@
    "why": "The three answers yes | no | inap with gap-fixing negation were declared again in B020; BoundaryEdits imports B015's PairCode and uses its Ans. B020's own lemmas (neg_eq_iff, mem_neg_image, the test families) stay, stated on the survivor.",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
   },
   {
    "family": "D-ea0cefd0a0ef5293",
@@ -1952,7 +1952,7 @@
    "why": "same negation on the same answers; dot-notation uses rewritten to `neg a`",
    "class": "definitional_copy",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
   },
   {
    "family": "S-0c29a14bcbe242bb",
@@ -1976,7 +1976,7 @@
    "why": "same statement once the type and negation are one (finder proposed the B020 copy; the B015 statement on the surviving definition is the one kept)",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
   },
   {
    "family": "S-d78f0d1e90ab166f",
@@ -2001,7 +2001,7 @@
    "why": "HiddenRouteCap re-proved the imported file's private lemma under a primed name; the original is made public and the primed copy deleted.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
   },
   {
    "family": "S-a8e0de4823869f04",
@@ -2026,7 +2026,7 @@
    "why": "The imported file's private count_additions was re-proved in HiddenRouteCap as hiddenCount_append_le. The original (earlier file) survives, made public under the descriptive name; the later copy is deleted.",
    "class": "duplicate_statement",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
   },
   {
    "family": "H-e00ec87345ac75f3",
@@ -2053,7 +2053,7 @@
    "why": "capped_yes_of_baseline had no callers and stated one direction of capped_possible_yes_iff; the name is gone, the derivation from the exact cap stays as an example.",
    "class": "half_of_iff",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
   },
   {
    "family": "M-0401cf2811668efc",
@@ -2077,7 +2077,7 @@
    "why": "The same possibility predicate, the copy fixed at universe 0; the file imports Representatives/Core and opens its Poss (universe-polymorphic, so it covers the copy's uses).",
    "class": "definitional_copy_loose",
    "scope": "n/a",
-   "commit": "PENDING"
+   "commit": "8be24ed4bb595e7a27bc3aefb47983d634f08645"
   }
  ]
 }
