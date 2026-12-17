@@ -230,10 +230,14 @@ def cmd_stage(a):
         raise SystemExit("--tree-sha256 takes the sources' digest (release_check's lean_tree_sha256, or the one "
                          "`candidate.py upload` printed)")
     upload = cand / "upload"
-    parts = sorted(upload.glob("part-*.b64"))
-    if not parts:
+    listed = tree.read_json(upload / "MANIFEST.json").get("parts")
+    if not listed:
         raise SystemExit(f"no uploaded archive in {upload}; run candidate.py upload for this workspace first")
-    files = members(gzip.decompress(base64.b64decode("".join(p.read_text() for p in parts))))
+    parts = [(upload / f"part-{i:02d}.b64") for i in range(len(listed))]
+    texts = [p.read_text() if p.is_file() else "" for p in parts]
+    if [hashlib.sha256(t.encode()).hexdigest() for t in texts] != listed:
+        raise SystemExit(f"the parts in {upload} are not the ones its manifest lists; upload again; nothing was staged")
+    files = members(gzip.decompress(base64.b64decode("".join(texts))))
     digest, count = tree_digest(files)
     if digest != a.tree_sha256:
         raise SystemExit(f"the uploaded sources have digest {digest}, not {a.tree_sha256}; nothing was staged")

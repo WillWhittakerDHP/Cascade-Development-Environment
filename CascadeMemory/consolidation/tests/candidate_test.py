@@ -139,8 +139,14 @@ class CandidateTest(unittest.TestCase):
     def test_stage_refuses_other_sources(self):
         with self.assertRaisesRegex(SystemExit, "no uploaded archive"):
             self.run_tool("stage", "--tree-sha256", "0" * 64)
-        with self.assertRaisesRegex(SystemExit, "nothing was staged"):
+        with self.assertRaisesRegex(SystemExit, "not 0000.*nothing was staged"):
             self.stage("0" * 64)
+        part = self.cand / "upload/part-00.b64"
+        kept = part.read_text()
+        part.write_text(kept[:-8] + "AAAAAAAA")
+        with self.assertRaisesRegex(SystemExit, "not the ones its manifest lists"):
+            self.run_tool("stage", "--tree-sha256", "0" * 64)
+        part.write_text(kept)
         self.assertFalse((self.cand / "project").exists())
         manifest = self.stage()
         self.assertEqual(tree.lean_tree_digest(self.cand / "project")[0], manifest["lean_tree_sha256"])
