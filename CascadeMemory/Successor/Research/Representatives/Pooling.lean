@@ -13,9 +13,10 @@ as `σ j x y` (`edgeSat`).  A walk with `n` excursions is certified by its `n` e
 
 * `pool_exact_of_jointUpTo`: if any `m` separately pooled edges lie in one member, pooling is exact
   at budget `m` (criterion (b)).
-* `union_exact_one'`: RR14's `union_exact_one` from (b) with `jointUpTo_one`.
-* `union_exact_le'`: RR14's `union_exact_le` from (b), applied to the family of pools of at most
-  `m` members.
+* RR14's `union_exact_one`, proved again from (b) with `jointUpTo_one` (an `example`: the statement
+  has one name, RR14's).
+* RR14's `union_exact_le`, proved again from (b), applied to the family of pools of at most `m`
+  members (an `example`, likewise).
 * `pool_exact_of_directed`: if the family is directed under the questions "contains these edges",
   pooling is exact at every budget (criterion (a) with jointness from (d)).
 * `same_walk_of_le_one`: the excursion edges of a pooled walk with at most one excursion lie in a
@@ -93,7 +94,7 @@ theorem pool_exact_of_jointUpTo (hj : JointUpTo Fm edgeSat m) (S T : V → Prop)
 
 /-- **RR14's `union_exact_one`, recovered** from (b): jointness up to one edge holds for every
 nonempty family. -/
-theorem union_exact_one' {Ein : V → V → Prop} {Fm : Set (ℕ → V → V → Prop)} (hne : Fm.Nonempty)
+example {Ein : V → V → Prop} {Fm : Set (ℕ → V → V → Prop)} (hne : Fm.Nonempty)
     {S T : V → Prop} {ℓ : ℕ} :
     RouteC Ein (pool Fm) S T ℓ 1 ↔ ∃ σ ∈ Fm, RouteC Ein σ S T ℓ 1 :=
   pool_exact_of_jointUpTo (Ein := Ein) (jointUpTo_one edgeSat hne) S T ℓ
@@ -140,7 +141,7 @@ theorem mPools_jointUpTo (m : ℕ) : JointUpTo (mPools Fm m) edgeSat m := by
 /-- **RR14's `union_exact_le`, recovered from (b)**: the pool of the family is a sound,
 `m`-edge-certified representative for the family of pools of at most `m` members, which is jointly
 satisfiable up to `m` edges.  (Same statement as `RR14.union_exact_le`.) -/
-theorem union_exact_le' {Ein : V → V → Prop} {S T : V → Prop} {ℓ m : ℕ} :
+example {Ein : V → V → Prop} {S T : V → Prop} {ℓ m : ℕ} :
     RouteC Ein (pool Fm) S T ℓ m ↔
       ∃ L : List (ℕ → V → V → Prop), L.length ≤ m ∧ (∀ σ ∈ L, σ ∈ Fm) ∧
         RouteC Ein (pool {σ | σ ∈ L}) S T ℓ m := by
