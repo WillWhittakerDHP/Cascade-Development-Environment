@@ -4,6 +4,18 @@
 
 **The infrastructure that organizes, examines and exposes the mathematics is mechanical wherever possible.** Statement extraction, classification, dependency analysis, ranking, navigation, search indexes, refresh, currency and invalidation are covered by this. So are the Architect's and Lexicographer's inventories and opening leads, and the landscape and development views. These make no model calls and depend on no separately maintained description of the mathematics. They are generated from the Lean, the existing primitive glosses, the mathematical organization of the corpus and mechanically extracted relationships. Mathematical judgment is untouched by this: interpreting a question, recognizing an analogy, examining a lead and deciding what follows belong to the agents doing the investigation. The infrastructure prepares and exposes the material. The agents reason about it.
 
+**No declaration is created merely to record a relationship to existing mathematics.** Relationships come in three kinds, each kept in one place:
+
+| Kind | Where it lives |
+| --- | --- |
+| **Mathematical:** distinct mathematical content, such as a construction, a theorem nobody has stated, a translation between genuinely distinct formulations, or a useful corollary | Lean, at its home |
+| **Evidential or referential:** a case's evidence and its application, a literature correspondence, a review, a Laboratory result, provenance | The appropriate external store (case bank, Library, review store, Laboratory, conversion records), citing declarations by name and statement digest |
+| **Mechanically derivable:** dependencies, instantiations, what a settled `Wanted` discharges, groupings, counts, presentations | Generated when needed from what exists. Never maintained as a declaration or record. |
+
+External stores reference and contextualize the mathematics. They don't generate duplicate mathematics. Generated views expose relationships. They don't create maintained material to represent them. Useful corollaries and specialized formulations remain good library design when they give real mathematical utility, such as a form callers need or a statement a reader would look for. The aim is to remove duplication, not to forbid them.
+
+References by name and digest follow renames and consolidation through the survivor mapping when they are read, so provenance and exposure are never lost. Earlier validation is never inherited by changed mathematics. A review, an examination or a conclusion stands at the statement digest it examined, and where the digest has changed it is shown as resting on the earlier mathematics.
+
 This is the working design for a research system whose maintained object is the mathematics itself. An investigator should be able to take an actual situation, identify what the evidence warrants, choose a useful next inquiry, and revise the answer when its grounds change. A successor should be able to repeat the reasoning and explain its limits.
 
 Lean is the sole maintained source of Cascade's mathematical content. The adopted foundation and the maintained research corpus form one coherent, searchable environment, and each keeps its own standing. Cards, accounts, readings, teaching material and the Atlas are generated from the Lean, the case bank and the evidence stores. They are disposable and reproducible. Nobody edits them as a source, and none of them is cited as mathematical warrant. Authored cards and accounts cease to exist as an independent store.
@@ -97,7 +109,7 @@ Nothing else is maintained as mathematics. Informal arguments, historical explan
 | Correspondence between a model and a situation | The case bank (the situation, its evidence and its entry citing declarations by name and digest) | Modelling premises are hypotheses; whether they hold is evidence |
 | Evidence that a model is adequate for a class of situations | Case-bank draws and sealed examinations | Evidential, never mathematical |
 | Computational behaviour and implementation trials | The Laboratory, with receipts | Evidential |
-| Outside mathematics and its correspondence to ours | The Library, with bridges in Lean | Literature and checked bridges |
+| Outside mathematics and its correspondence to ours | The Library, whose records cite existing declarations by name and digest. A bridge in Lean exists only where it establishes a substantive relationship between genuinely distinct formulations. | Literature; correspondence by reference; checked bridges where needed |
 | Reviews, dissent and their answers | The review store, keyed to declaration digests (§9) | Evidence about the mathematics |
 | Exploratory thought, including questions that cannot yet be stated | Returns, workspaces, commission materials | History, recoverable |
 | Decisions about purpose, cost, naming and adoption | Will's decisions, recorded in Git with the change they govern | Not mathematics |
@@ -136,7 +148,7 @@ What remains outside is adequacy to the world: that the richer model, or the pre
 
 **The case bank refers to the mathematics, never the reverse.** The corpus holds mathematics. The case bank holds everything about the world: empirical evidence, the correspondence between a situation and a model, assessments of whether premises hold, applications, and conclusions about the world. The relationship is recorded once, in the bank. A bank entry cites the declarations it relies on by name and statement digest. It says which of their hypotheses the situation's evidence is taken to satisfy, which evidence that is, and which hypotheses are open. No declaration, docstring or gloss refers to a case, restates a case's facts, or says that a premise holds.
 
-Applying existing mathematics to another case is not new mathematics because the case differs, so it adds nothing to Lean. New declarations are warranted only by distinct mathematical content, such as a construction, a theorem nobody has stated, or a model whose properties have to be proved. Such content is written as mathematics, generally enough to be reused, with no reference to the case that prompted it. If it was built from a case, the bank records that, which is the existing exposure rule for a witness built from a case. A per-case restatement of an existing theorem is a duplicate, and consolidation removes it.
+Applying existing mathematics to another case is not new mathematics because the case differs, so it adds nothing to Lean. New declarations are warranted only by distinct mathematical content, such as a construction, a theorem nobody has stated, or a model whose properties have to be proved. Such content is written as mathematics, generally enough to be reused, with no reference to the case that prompted it. If it was built from a case, the bank records that, which is the existing exposure rule for a witness built from a case. Lean keeps only the mathematically necessary abstraction. The case's identity, its particular values and its empirical details stay in the bank. A per-case restatement of an existing theorem is a duplicate, and consolidation removes it.
 
 Bank entries cite a declaration by name and digest, and nothing rewrites them. A renamed or merged declaration resolves through the consolidation index's survivor mapping when the entry is read. A changed statement digest shows the entry as citing mathematics that has since changed, just as a review is shown as outrun. Generated views show the relationship in both directions: a case's mathematics from the bank entry, and a declaration's applications by an access-controlled query of the bank. The reverse direction is computed at read time, so no second reference is maintained. Applications show which premises are hypotheses and which case supplies them. Robustness results show which refinements they quantify over. Nothing a generated view displays turns a consequence of a model into a claim about its adequacy.
 
@@ -157,7 +169,7 @@ Every view is generated. Each one says what it was generated from: the corpus re
 | Equivalence, specialization, generalization | Proved theorems connecting them | The connecting theorem |
 | Structural similarity | The structural finder, the sweep and statement-pattern search over our own mathematics | Labelled as a lead, never as a relationship |
 | Application | Case-bank entries citing declarations, read by an access-controlled query | The case, which premises its evidence is taken to satisfy, its exposure, shown only as the bank's rules allow the reader |
-| External correspondence | Library bridges | The bridge, with its fidelity review |
+| External correspondence | Library records citing declarations, and formal bridges where one was warranted | The cited declaration or the bridge, with its fidelity review |
 
 | View | What it shows |
 | --- | --- |
@@ -387,7 +399,7 @@ A named constant of type `Wanted` marks a statement the corpus wants settled. Th
 - **Discovery.** Every constant of type `Wanted` in the compiled environment. Pattern search, the finder and the facts extraction see it like any declaration. A conditional theorem assumes `S.statement` by name, so its dependence is ordinary dependency.
 - **Settlement.** Only an exact proof or refutation settles an open statement. A theorem whose type is definitionally `S.statement` proves it, and one of type `¬ S.statement` refutes it. Both are found mechanically by comparing types. Settlement is computed, never set.
 - **What settlement does to results that assume it, in the right direction only.**
-  - A proof of `S.statement` lets a hypothesis `S.statement` be discharged. The view lists the conditional theorems that assume it as dischargeable. Phase C, or the contributor, instantiates them, and removes the `Wanted` if nothing else needs its name.
+  - A proof of `S.statement` lets a hypothesis `S.statement` be discharged. The view lists the conditional theorems that assume it as dischargeable, and what follows unconditionally is derivable from them and the proof, so nobody maintains specialized copies to expose it. Where a theorem's hypothesis is now simply unnecessary, the theorem is consolidated: the hypothesis is discharged in place, its consumers migrate, and the conditional formulation is deleted rather than kept beside an unconditional twin. The `Wanted` goes when nothing else needs its name. A conditional formulation stays when it carries its own value, for example because it is stated over an arbitrary hypothesis that other statements also satisfy.
   - A proof of `¬ S.statement` likewise discharges a hypothesis `¬ S.statement`.
   - A refutation of `S.statement` leaves every theorem conditional on `S.statement` valid. It shows that this route to their conclusions is unavailable under the relevant assumptions, and establishes neither those conclusions nor their negations. Such results keep their mathematical value: they say precisely what would have followed had the missing ground been available. They are kept, shown beside the refutation, and never deleted for that reason.
 - **What does not settle it.** A proof under additional hypotheses establishes the corresponding conditional result: shown beside `S`, but `S` stays open. A proved equivalence between two open statements establishes their relationship, and answers neither.
@@ -431,7 +443,7 @@ A counterexample is mathematics. It is discoverable from the result whose scope 
 
 The scope view of a theorem lists the limits on each of its hypotheses, whatever their modules. The view of a witness lists everything it defeats or separates. Grouping limits by the hypothesis they defeat proposes candidate obstructions as leads. A lead is not a finding.
 
-**Consolidation, not manufacture.** Where a construction already serves, no separate witness definition is required. Copies of the same witness are consolidated like any duplicate definition. When existing limits already rest on, or are instances of, a common obstruction, consolidation makes that visible: it migrates the limits to corollaries of the common result and deletes the copies. Nobody proves a general obstruction theorem merely to complete a classification. A substantial new obstruction theory is a separate commission.
+**Consolidation, not manufacture.** Where a construction already serves, no separate witness definition is required. Copies of the same witness are consolidated like any duplicate definition. When existing limits already rest on, or are instances of, a common obstruction, consolidation makes that visible: it migrates the limits to corollaries of the common result and deletes the copies. Nobody proves a general obstruction theorem merely to complete a classification. Nor does anyone maintain a specialized theorem merely to expose a consequence obtainable mechanically from existing declarations. A substantial new obstruction theory is a separate commission.
 
 **Witness and case.** A witness is entirely its Lean definition. A case is a situation in the world. Its content includes facts that a modelling choice maps into Lean. The bank connects them: its entry for the case cites the declarations whose hypotheses state the modelling premises, and says which premises the case's evidence is taken to satisfy. No declaration refers to a case (§3). The case, its evidence, its sealed claims, its exposure, its evidential independence and conclusions about the world stay in the bank.
 
@@ -547,7 +559,7 @@ Nothing is silently discarded because the conclusion was stated. Grouping (stage
 | Tier | Situation | Examination |
 | --- | --- | --- |
 | 0 · Identity | Cited Lean survives at an unchanged statement digest, or a migration proved to change only names | Mechanical. Sample a few per family to confirm the record claimed what the Lean states. |
-| 1 · Proved bridge | Restated over canonical vocabulary, with a checked theorem relating the original Lean to the new statement | The bridge is the fidelity evidence. Sample the record-to-original step. |
+| 1 · Proved bridge | Restated over canonical vocabulary, with a checked theorem relating the original Lean to the new statement | The bridge is the fidelity evidence, kept with the conversion records against the pinned original, not in the maintained corpus. Sample the record-to-original step. |
 | 2 · New formulation | Stated from prose with no original Lean | Independent examination of every item |
 | 3 · Changed meaning | Deliberately narrowed, broadened or corrected | Independent examination plus the Critic |
 

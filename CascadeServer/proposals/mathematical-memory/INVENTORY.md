@@ -167,6 +167,7 @@ Still to revise when the mechanisms land:
 | Opening leads for the Architect and the Lexicographer | Small | Generated from the sweep, families, residuals and build status |
 | Landscape view (compact and extended) and budgeted development view, with `landscape` and `development` tools | Small | Deterministic aggregation of CE-39 facts and views; sizes measured after CE-38 |
 | Delivery at commission start without repetition | Small | Opening-leads mechanism, keyed to commission, participant and revision |
+| One resolver for references by declaration name and digest (bank, Library, reviews, Laboratory receipts), through the survivor mapping | Small | Built once for `claim_record`; replaces per-store rekeying |
 | Access-controlled bank query for a declaration's applications | Small | Reuses the bank's exposure, reservation, sealing and holdout logic; the corpus holds no case references |
 | Loogle self-index | Medium, if needed | Only if extended pattern search proves insufficient; uses existing Loogle infrastructure |
 | Ranked word search over names, glosses, docstrings and statement constants (no model-written readings or embeddings), and an explicitly invoked historical search over returns (labelled history; sealed material excluded; a successor's own predecessors' lead openings excluded for that successor and for specialists acting for it, kept for Will, the companion, recovery and preservation) | Small–medium | |

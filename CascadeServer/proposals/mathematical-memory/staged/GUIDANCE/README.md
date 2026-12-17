@@ -42,7 +42,7 @@ An equivalence anyone finds or proves is an instruction to consolidate within it
 | Experiments, competing constructions, unfinished proofs, `proof_wanted`, `sorry` | The commission's workspaces, free to use and not maintained |
 | Exploratory thinking someone wants kept: arguments, analogies, failed approaches, questions that cannot yet be stated | A return, if anywhere |
 | Situations, their sealed claims, exposure and examinations | The case bank |
-| Outside mathematics and its correspondence to ours | The Library, with bridges in Lean |
+| Outside mathematics and its correspondence to ours | The Library, citing existing declarations by name and digest. A bridge in Lean only where it establishes a substantive relationship between distinct formulations. |
 | Computational behaviour and implementation trials | The Laboratory, with receipts |
 | Reviews and dissent | The review store, keyed to declaration digests |
 

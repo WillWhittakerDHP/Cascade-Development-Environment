@@ -26,7 +26,7 @@ Tracks run concurrently where their inputs allow.
 | 3 | **Organize by mathematics** (stage 4). Derive module homes from shared constructions and dependencies. Rename module paths and namespaces with the permanent mechanism, in verified batches, until none carries a commission, recovery or role label. Run the unused-distinction and shared-witness scans as consolidation leads. | 2 | Phase C-like, executed |
 | 4 | **Facts and status** over the whole corpus: one extraction, roles, digests including glosses, `Wanted` and its settlement, proposed partial resolutions and limit-to-hypothesis matches as leads | 2 (can start on the current trees) | Engineering |
 | 5 | **Evidence stores and views.** Digest-keyed reviews; conclusions about the world kept in the bank ledger (no separate store); generated views with editions and last coherent edition; ranked word search; explicitly invoked historical search over returns; the Atlas re-keyed | 4 | Engineering |
-| 6 | **Re-source what reads cards**: experimental-index work list, sweep open questions (to `Wanted`), bank `claim_record` re-keyed to declaration name and digest, resolved through the survivor mapping at read time, Lab registry links | 1, 4 | Engineering |
+| 6 | **Re-source what reads cards**: experimental-index work list, sweep open questions (to `Wanted`), bank `claim_record` re-keyed to declaration name and digest, resolved through the survivor mapping at read time, Lab registry links and Library records cited the same way, by one shared resolver | 1, 4 | Engineering |
 | 6a | **Consolidation in ordinary use** (DESIGN §§4, 5, 6, 12): every canonical search on the one current population; index refresh and currency stamps run by the server; sweep filters; `existing` and the migration tool as first-class Lab tools; opening leads for the Architect and the Lexicographer | 2 (population), 3 (convention and label leads) | Engineering |
 | 6b | **Mathematical orientation** (DESIGN §4, orientation): compact and extended landscape, budgeted development view, `landscape` and `development` tools, delivery at commission start without repetition, application protections in every retrieval path; sizes measured before budgets are fixed | 3, 4, 5 | Engineering |
 | 7 | **Dry run of conversion stage 8** against an unfrozen snapshot, using `mapping.json`. This is read-only and sizes the rest. | 4 | Engineering |
@@ -103,6 +103,17 @@ Will accepted these on 17 December ([DECISIONS.md](DECISIONS.md#mechanical-infra
 - Through the synthetic bank path, never genuine families: a test family's application is withheld from a requester holding it, shown and recorded as exposure for another, and a renamed declaration's bank entry still resolves to its survivor.
 
 If the questions expose a deficiency, report the specific failure. Investigate organization, ranking, terminology and navigation as remedies before anything else. Model-written readings and embeddings need a separate decision.
+
+## Relationships recorded once: what this removes
+
+Will settled this on 17 December ([DECISIONS.md](DECISIONS.md#relationships-recorded-once), decisions 34–37). No declaration is created merely to record a relationship to existing mathematics (DESIGN, opening). Applied to the plan, it takes work away:
+
+- **One resolver.** The case bank, the Library, the review store and Laboratory receipts all cite declarations by name and statement digest, resolved through the consolidation index's survivor mapping when read. CE-39 builds that resolver once, for the bank's `claim_record`, and the others reuse it. No store rewrites its references after a rename or a merge, and none inherits validation across a changed digest.
+- **Library.** Library records cite existing declarations wherever Cascade already expresses the outside mathematics. CE-39 builds no new bridge Lean. A bridge stays, or is written, only where it establishes a substantive relationship between genuinely distinct formulations. An existing bridge whose statement `existing` shows to restate a corpus declaration is replaced by a reference when its record is next touched. No sweep is commissioned for it.
+- **`Wanted` settlement.** Settlement is computed, and so is what a settled `Wanted` discharges. Nothing in CE-39 instantiates conditional theorems or maintains specialized copies. Where a hypothesis has become unnecessary, discharging it is ordinary consolidation with the existing engine, which migrates consumers and deletes the conditional twin, done by whoever is consolidating.
+- **Specializations and corollaries.** The sweep's generalization and special-case leads, and the consolidation finder's `special_case` family, already surface specializations that only restate an instance. Consolidation removes those unless they give real utility. No new mechanism is needed.
+- **Conversion (CE-40).** A tier-1 proved bridge stays with the conversion records against the pinned original, not in the maintained corpus. Identity through the mapping (tier 0) remains the first resort.
+- **Case-derived constructions.** Lean keeps only the mathematically necessary abstraction. The bank keeps the case's identity, its values, its details, and the record that the construction was built from it, which also carries exposure through renames.
 
 ## Where the next engineer begins
 

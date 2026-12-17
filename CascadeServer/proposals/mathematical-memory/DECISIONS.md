@@ -66,6 +66,17 @@ Will accepted the assessment of *Mathematical Orientation and Progressive Disclo
 | 32 | Evidence | The case bank is the only maintained source of empirical evidence. Corpus declarations state mathematical premises and consequences. They never restate case facts, say whether a premise holds, or refer to a case (DESIGN §3). |
 | 33 | Direction of reference | The case bank refers to the Lean, never the reverse. The corpus contains the mathematics. The bank contains empirical evidence, modelling correspondence, assessments of premises, applications and conclusions about the world, citing declarations by name and digest through its existing `claim_record`. An application to another case is not new mathematics because the case differs. New Lean is warranted only by distinct mathematical content, written with no reference to a case. Views show the relationship in either direction through access-controlled retrieval, with no duplicate references. Renames resolve through the survivor mapping at read time. There are no application declarations or application modules, and no separate conclusion store (DESIGN §§3, 4, 9). |
 
+## Relationships recorded once
+
+Will settled these on 17 December, generalizing decision 33. They reduce CE-38 and CE-39 rather than adding to them ([IMPLEMENTATION.md](IMPLEMENTATION.md#relationships-recorded-once-what-this-removes)).
+
+| # | Decision | Settled |
+|---|---|---|
+| 34 | Principle | No declaration is created merely to record a relationship to existing mathematics. A **mathematical** relationship with distinct content is established in Lean. An **evidential or referential** relationship is recorded in its external store (case bank, Library, review store, Laboratory, conversion records), citing declarations by name and digest. A **mechanically derivable** relationship is generated when needed, never maintained. External stores reference and contextualize mathematics, and generated views expose relationships without creating maintained material. Useful corollaries and specialized formulations remain legitimate where they give real mathematical utility (DESIGN, opening). |
+| 35 | Library | Where outside mathematics is already expressed in Cascade, the Library cites the existing declaration. A bibliographic correspondence needs no Lean. A formal bridge is warranted only when it establishes a substantive mathematical relationship between genuinely distinct formulations. |
+| 36 | Specializations and settled `Wanted` | Maintained theorems are not manufactured to expose consequences mechanically obtainable from existing declarations. Settling a `Wanted` doesn't call for specialized copies of conditional theorems. Where a hypothesis has become unnecessary, the theorem is consolidated, the hypothesis discharged and its consumers migrated, rather than keeping both formulations (DESIGN §9). |
+| 37 | Provenance across change | For a case-derived construction, the case's identity and empirical details stay in the bank, and Lean keeps only the necessary abstraction. Provenance and exposure follow renames and consolidation through the survivor mapping. Changed mathematics never inherits earlier validation: reviews, examinations and conclusions stand at the digest they examined. |
+
 ## Approved engineering plan
 
 The four commissions in [IMPLEMENTATION.md](IMPLEMENTATION.md#the-four-commissions) are approved as the engineering plan, subject to the actual commission numbering and CE-36's final integrated state:
