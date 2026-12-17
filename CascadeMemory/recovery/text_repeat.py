@@ -29,13 +29,21 @@ def boilerplate_family(block):
 
 
 def paragraphs(rec, blocks):
-    """[(line, text, norm, words, family)] for the prose paragraphs and list entries of one record."""
-    out = []
+    """[(line, text, norm, words, family, source)] for the prose paragraphs and list entries of one record.
+    family is the migration pattern of a boilerplate block or None; source says the block is a source line (a
+    Lean, Sources, Evidence or Review line, anything under such a heading, or a paragraph that is mostly pins)
+    rather than exposition."""
+    out, prev_label = [], False
     for b in blocks:
         if b["kind"] not in ("para", "item"):
+            if b["kind"] != "code":
+                prev_label = False
             continue
+        source = bool(residue.strong_reason(b, prev_label)) or residue.citation_like(b["text"])
+        if b["kind"] == "para":
+            prev_label = bool(residue.PROV_LABEL.match(b["text"])) and b["text"].rstrip().endswith(":")
         norm = md.norm_text(b["text"])
-        out.append((b["line"], b["text"], norm, len(norm.split()), boilerplate_family(b)))
+        out.append((b["line"], b["text"], norm, len(norm.split()), boilerplate_family(b), source))
     return out
 
 
@@ -68,10 +76,10 @@ def build(current, paragraphs_of):
     words_all, excerpt, links: [(a, b, score, how)]}], counts: {...}, boilerplate: {pattern: {...}}}."""
     counts = {"paragraphs": 0, "words": 0, "short": 0, "short_words": 0, "compared": 0, "compared_words": 0,
               "boilerplate": 0, "boilerplate_words": 0, "within_record_repeats": 0}
-    boiler, classes, texts = {}, {}, {}
+    boiler, classes, texts, source_of = {}, {}, {}, {}
     for r in sorted(current, key=lambda r: r["id"]):
         seen_here = set()
-        for line, text, norm, n, fam in paragraphs_of[r["id"]]:
+        for line, text, norm, n, fam, source in paragraphs_of[r["id"]]:
             counts["paragraphs"] += 1
             counts["words"] += n
             if fam:
@@ -95,6 +103,7 @@ def build(current, paragraphs_of):
             seen_here.add(norm)
             classes.setdefault(norm, []).append((r["id"], line, n))
             texts.setdefault(norm, text)
+            source_of.setdefault(norm, []).append(source)
     norms = sorted(classes)
     index = {n: i for i, n in enumerate(norms)}
     sh = [shingles(n) for n in norms]
@@ -144,8 +153,10 @@ def build(current, paragraphs_of):
             continue
         how = "same" if len(ids) == 1 else "near"
         longest = max(ids, key=lambda i: (len(norms[i].split()), norms[i]))
+        flags = [s for i in ids for s in source_of[norms[i]]]
         clusters.append({
             "how": how, "members": members, "cards": cards,
+            "text": "source lines" if all(flags) else "exposition" if not any(flags) else "mixed",
             "variants": len(ids),
             "norm_digests": sorted(md_digest(norms[i]) for i in ids),
             "words_all": sum(m[2] for m in members),

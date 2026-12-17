@@ -44,6 +44,8 @@ def rec(i, title, body, kind="finding", **kw):
             "current": kw.get("current", True), "read": "ok"}
 
 
+PINNED = ("Checked on build 1.0.0+lean4.35.0 at commit abcdef1234567 with the standard axioms only; it was not "
+          "checked again on the later release build.")
 SHARED = ("A reading settles a question at a point when every admissible continuation of the record gives the same "
           "answer there, whatever else the record leaves open about other points.")
 NEAR_A = ("The stable refinement is the coarsest partition whose blocks are closed under one step of the system, "
@@ -60,7 +62,7 @@ FIXTURE = [
         "**Proof sketch.** By induction on the size of the family.",
         "Lean: `B3A06.Filter.estimate`, from B3-A06 (COMMISSIONS/B3-A06/x.lean).",
         "Source: B005 return 007, where critic-1 narrowed the claim to finite families and asked for the bound.",
-        SHARED, NEAR_A,
+        SHARED, NEAR_A, PINNED,
         "## Open\n\n- Is the bound sharp?\n- A counterexample for infinite families is wanted.",
     ]), lean=[{"decl": "B3A06.Filter.estimate", "path": "COMMISSIONS/B3-A06/x.lean", "build": "1.0.1"}],
         concepts=["confused pair", "stable refinement", "book iii"], grade="formal",
@@ -86,7 +88,7 @@ FIXTURE = [
         "For example, two states with equal outputs are confused. This does not hold for three states.",
         "**Objection.** critic-2 objects that the definition conflates two readings.",
         "**Reply.** The definition is repaired by fixing the observer.",
-        "Depends on fxa2b3c4 for the estimate.",
+        "Depends on fxa2b3c4 for the estimate.", PINNED,
     ]), kind="note", grade="argued", concepts=["confused pair", "observer"]),
     rec("fxa2b3c7", "A retired record", "It restated the Book II theorem under Version N.\n\n" + SHARED,
         current=False, version="N"),
@@ -218,7 +220,9 @@ check([r[0]["card"] for r in ex] == list(text.EXAMPLES) and all(r[1] == "not in 
       "the six example cards are reported even when absent")
 
 # --- 2. what a record contains -------------------------------------------------------------------------------------
-rc = {r[0]["card"]: dict(zip(table(doc, "record-contents")["columns"], r)) for r in table(doc, "record-contents")["rows"]}
+rc = {r[0]["card"]: dict(zip(table(doc, "record-contents")["columns"], r))
+      for r in table(doc, "record-contents")["rows"]}
+check(set(text_items.TYPES) <= set(table(doc, "record-contents")["columns"]), "every item type has a column")
 a = rc["fxa2b3c4"]
 check(a["claim"] >= 1 and a["definition"] >= 1 and a["qualification"] >= 1 and a["proof"] >= 1
       and a["unfinished"] >= 1 and a["open_question"] >= 2 and a["counterexample"] >= 1
@@ -270,6 +274,16 @@ near = kinds.get("near-paragraph", [])
 check(len(near) == 1 and near[0]["class"] == "similarity", "a nearly equal paragraph is a similarity", near)
 check(measure(doc, "repeated_words_same_text_every_copy") == 2 * measure(doc, "repeated_words_same_text_kept_once")
       and measure(doc, "repeated_paragraphs_same_text") == 2, "repeated words are counted every time and once")
+srcl = kinds.get("same-source-line", [])
+check(len(srcl) == 1 and [m["key"] for m in srcl[0]["members"]] == ["fxa2b3c4", "fxa2b3c6"]
+      and measure(doc, "repeated_source_lines") == 2, "a repeated citation line is counted apart from exposition",
+      srcl)
+check(len(text_repeat.shingles(text_md.norm_text(SHARED))) > 10 and
+      text_repeat.shingles(text_md.norm_text(SHARED)) == text_repeat.shingles(text_md.norm_text(SHARED.upper())),
+      "shingles ignore case and are stable")
+check(text_residue.citation_like(PINNED) and not text_residue.citation_like(SHARED),
+      "a paragraph that is mostly pins is a source line")
+check(not text_vocab.plausible("not") and text_vocab.plausible("confused"), "a stressed word is not a term")
 bp = {r[0] for r in table(doc, "boilerplate-paragraphs")["rows"]}
 check({"migrated-from", "migration-note", "origin-line", "original-row"} <= bp, "boilerplate is counted apart", bp)
 
@@ -297,7 +311,8 @@ check({f["id"]: f["grounds_digest"] for f in f4} == before,
 T = Path(tempfile.mkdtemp(prefix="text-test-"))
 snap = T / "snapshot" / "fixture0"
 snap.mkdir(parents=True)
-(snap / "records.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in FIXTURE), encoding="utf-8")
+(snap / "records.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in FIXTURE),
+                                    encoding="utf-8")
 (snap / "pins.json").write_text(json.dumps({"pulled_at": "2026-01-01T00:00:00Z"}), encoding="utf-8")
 outs = []
 for seed in ("0", "1", "4242"):

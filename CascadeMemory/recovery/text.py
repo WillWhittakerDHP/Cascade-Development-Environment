@@ -56,8 +56,9 @@ def targets(rec):
     for r in rel:
         if not isinstance(r, dict):
             continue
-        if isinstance(r.get("to"), str):
-            out.append((r["to"], str(r.get("relation") or r.get("type") or "?"), "out"))
+        to = r.get("target") if isinstance(r.get("target"), str) else r.get("to")
+        if isinstance(to, str):
+            out.append((to, str(r.get("relation") or r.get("type") or "?"), "out"))
             continue
         for k, v in r.items():
             if k != "note" and isinstance(v, str) and md.is_key(v):
@@ -224,7 +225,7 @@ def residue_tables(part, records):
     n_hist = len(records) - n_cur
     tables, measures, unknowns = [], [], []
 
-    def rows(table, key_names):
+    def rows(table):
         out = []
         for key, (c, h, cs, hs) in sorted(table.items()):
             out.append(list(key) + [c, len(cs), h, len(hs)])
@@ -243,19 +244,19 @@ def residue_tables(part, records):
     tables.append({"id": "residue-family-location", "title": "Historical residue by family and where it sits",
                    "columns": ["family", "location", "occurrences, current cards", "current cards",
                                "occurrences, historical records", "historical records"],
-                   "rows": rows(part["fam_loc"], 2), "note": "title, heading and body are the exposition; "
+                   "rows": rows(part["fam_loc"]), "note": "title, heading and body are the exposition; "
                    "concepts, relation-note, version-field and frontmatter are displayed metadata; former-id, "
                    "revision-note and citation are stored metadata (recoverable history outside the exposition)."})
     tables.append({"id": "residue-family-pattern", "title": "Historical residue by family and pattern",
                    "columns": ["family", "pattern", "occurrences, current cards", "current cards",
                                "occurrences, historical records", "historical records"],
-                   "rows": rows(part["fam_pat"], 2),
+                   "rows": rows(part["fam_pat"]),
                    "note": "Low-confidence patterns (a bare letter-digit code or a bare N can be a variable): "
                            + ", ".join(f"{f}/{p}" for f, p in sorted(residue.LOW_CONFIDENCE)) + "."})
     tables.append({"id": "residue-role-cue", "title": "Which rule decided each role",
                    "columns": ["role", "rule", "occurrences, current cards", "current cards",
                                "occurrences, historical records", "historical records"],
-                   "rows": rows(part["cue"], 2), "note": "A reader can discount a rule they do not trust."})
+                   "rows": rows(part["cue"]), "note": "A reader can discount a rule they do not trust."})
     tables.append({"id": "residue-records", "title": "Historical residue per record",
                    "columns": ["card", "standing", "kind", "occurrences shown to a reader", "mathematical",
                                "provenance", "structural", "unclassified", "inside identifiers and pins",
@@ -313,7 +314,9 @@ def residue_tables(part, records):
         measure("residue_current_cards_title_or_excerpt_named_families", cur("named_excerpt"), "current cards",
                 status="estimate",
                 note=f"The same families within the title or the first {EXCERPT_CHARS} characters of the body, "
-                     "pins included: an approximation of the 15 December method on this population."),
+                     "pins included: what a reading of titles and short excerpts finds on this population. If it "
+                     "is far below 609, the 15 December examination searched more text than that; its exact "
+                     "method is not recorded in the design."),
         measure("residue_current_cards_title_or_body_named_families_with_pins", cur("named_text_with_pins"),
                 "current cards", note="As the first figure, also counting markers inside formal names, paths "
                                       "and URLs."),
@@ -651,18 +654,19 @@ def repeat_part(records, blocks_of):
     rp = repeat.build(current, paras)
     findings, by_set = [], {}
     for c in rp["clusters"]:
-        by_set.setdefault((c["how"], tuple(c["cards"])), []).append(c)
+        by_set.setdefault((c["how"], c["text"], tuple(c["cards"])), []).append(c)
     rows = []
-    for (how, ids), cs in sorted(by_set.items()):
+    for (how, what, ids), cs in sorted(by_set.items()):
         cls = "identity" if how == "same" else "similarity"
-        kind = "same-paragraph" if how == "same" else "near-paragraph"
+        kind = ("same-" if how == "same" else "near-") + ("source-line" if what == "source lines" else "paragraph")
         words_all = sum(c["words_all"] for c in cs)
         words_once = sum(c["words_once"] for c in cs)
         said = ("the same text" if how == "same" else "nearly the same text")
         findings.append(common.finding(
             STAGE, kind, cls, [card(by_id[i]) for i in ids],
             {"paragraphs": sorted(d for c in cs for d in c["norm_digests"])},
-            f"{len(ids)} cards carry {said} in {len(cs)} paragraph{'s' if len(cs) != 1 else ''} "
+            f"{len(ids)} cards carry {said} in {len(cs)} "
+            f"{'source line' if what == 'source lines' else 'paragraph'}{'s' if len(cs) != 1 else ''} "
             f"({words_all} words in all, {words_once} if kept once). Same text, not a claim of same mathematics.",
             [{"what": ("identical after normalizing case, emphasis and spacing" if how == "same" else
                        f"four-word runs overlap; weakest link {c['min_score']}") + ", lines " +
@@ -675,17 +679,21 @@ def repeat_part(records, blocks_of):
             at_risk="Each copy may differ in a qualification, a scope or the card it is said about. Keeping one "
                     "copy drops what the others said differently and what each card's reviews examined."))
         for c in cs:
-            rows.append([how, len(c["cards"]), len(c["members"]), c["variants"], c["words_all"], c["words_once"],
-                         c["min_score"], " ".join(c["cards"][:8]), c["excerpt"][:160]])
+            rows.append([how, c["text"], len(c["cards"]), len(c["members"]), c["variants"], c["words_all"],
+                         c["words_once"], c["min_score"], " ".join(c["cards"][:8]), c["excerpt"][:160]])
     counts = rp["counts"]
-    same = [c for c in rp["clusters"] if c["how"] == "same"]
-    near = [c for c in rp["clusters"] if c["how"] == "near"]
+    expo = [c for c in rp["clusters"] if c["text"] != "source lines"]
+    src = [c for c in rp["clusters"] if c["text"] == "source lines"]
+    same = [c for c in expo if c["how"] == "same"]
+    near = [c for c in expo if c["how"] == "near"]
     tables = [
         {"id": "repeated-paragraphs", "title": "Paragraphs repeated across current cards",
-         "columns": ["how", "cards", "paragraphs", "distinct wordings", "words, every copy", "words, kept once",
-                     "weakest overlap", "cards (first 8)", "opening words"],
-         "rows": sorted(rows, key=lambda r: (-r[4], r[7], r[8])),
-         "note": f"same: equal after normalizing case, emphasis and spacing. near: four-word runs overlap at "
+         "columns": ["how", "what", "cards", "paragraphs", "distinct wordings", "words, every copy",
+                     "words, kept once", "weakest overlap", "cards (first 8)", "opening words"],
+         "rows": sorted(rows, key=lambda r: (-r[5], r[8], r[9])),
+         "note": "what: exposition, or source lines (a Lean, Sources, Evidence, Standing or Review line repeated "
+                 "from card to card), or mixed. same: equal after normalizing case, emphasis and spacing. "
+                 f"near: four-word runs overlap at "
                  f"least {repeat.NEAR} (Jaccard), or at least {repeat.CONTAINED} of the shorter paragraph is in "
                  f"the longer. Paragraphs under {repeat.MIN_WORDS} words and migration boilerplate are not "
                  "compared."},
@@ -710,7 +718,8 @@ def repeat_part(records, blocks_of):
         measure("paragraphs_compared", counts["compared"], "paragraphs",
                 note=f"{counts['compared_words']} words; {counts['distinct_compared']} distinct wordings."),
         measure("repeated_paragraphs_same_text", sum(len(c["members"]) for c in same), "paragraphs",
-                note=f"In {len(same)} groups, across different cards."),
+                note=f"Exposition, in {len(same)} groups, across different cards. Repeated source lines are "
+                     "counted separately below."),
         measure("repeated_words_same_text_every_copy", total(same, "words_all"), "words"),
         measure("repeated_words_same_text_kept_once", total(same, "words_once"), "words"),
         measure("repeated_paragraphs_near_text", sum(len(c["members"]) for c in near), "paragraphs",
@@ -723,6 +732,10 @@ def repeat_part(records, blocks_of):
                 - total(near, "words_once"), "words", status="estimate",
                 note="Upper estimate of repeated text, not a reduction target: no copy has been validated as "
                      "replaceable."),
+        measure("repeated_source_lines", sum(len(c["members"]) for c in src), "paragraphs",
+                note=f"In {len(src)} groups: Lean, Sources, Evidence, Standing or Review lines repeated from card "
+                     f"to card, the same or nearly the same. {total(src, 'words_all')} words in all, "
+                     f"{total(src, 'words_once')} if each were kept once."),
         measure("repeated_paragraphs_within_one_card", counts["within_record_repeats"], "paragraphs",
                 note="The same wording twice in one card; not a finding."),
     ]

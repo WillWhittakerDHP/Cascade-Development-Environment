@@ -42,8 +42,16 @@ def clean_term(t):
     return t
 
 
+EMPHASIS = {"not", "every", "any", "all", "some", "no", "only", "before", "after", "now", "last", "first", "same",
+            "both", "each", "never", "always", "one", "two", "exactly", "and", "or", "if", "iff", "must", "may",
+            "cannot", "is", "are", "does", "do", "none", "either", "neither", "also", "then", "here", "there"}
+
+
 def plausible(t):
+    """A term, not a word set in bold for stress."""
     w = md.words(t)
+    if len(w) == 1 and w[0].lower() in EMPHASIS:
+        return False
     return 1 <= len(w) <= 6 and len(t) >= 3 and not t.isdigit() and not re.fullmatch(r"[A-Z]?\W*", t) \
         and re.search(r"[A-Za-z]{3}", t) is not None
 
@@ -76,7 +84,8 @@ def definitions(blocks):
                     seen.add(key)
                     decls = sorted({d for d in DECL.findall(sent)
                                     if "_" not in d.rsplit(".", 1)[-1] and re.search(r"[A-Za-z]{3}", d)
-                                    and ("." in d or d[:1].isupper()) and len(d.split(".")[0]) > 1})
+                                    and ("." in d or d[:1].isupper())
+                                    and re.fullmatch(r"[A-Z][A-Za-z0-9]+", d.split(".")[0])})
                     out.append({"term": term, "how": how, "gloss": " ".join(sent.split()), "line": b["line"],
                                 "decls": decls})
     return out
@@ -99,7 +108,8 @@ def name_differs(term, decl):
     if dw[:1] == ["is"] and len(dw) > 1:
         dw = dw[1:]
     tw = [md.singular(w) for w in md.norm_text(term).split() if w not in ("a", "an", "the")]
-    return set(dw) != set(tw), " ".join(dw)
+    a, b = set(dw), set(tw)
+    return not (a <= b or b <= a), " ".join(dw)       # one name containing the other's words is not a difference
 
 
 def build(records, blocks_of, definitions_of):

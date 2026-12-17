@@ -41,7 +41,7 @@ FAMILIES = [
         ("home-path", r"(?<![\w/.-])~/[^\s`)\]>,;]+"),
         ("windows-path", r"\b[A-Z]:\\[^\s`)\]>,;]+"),
         ("named-machine", r"\b(?:Owner|Will)['’]s\s+(?:Mac|MacBook|laptop|machine|computer|desktop|disk|folder|"
-                          r"Gen\s?9\s+folder)\b|\bon\s+(?:the\s+)?(?:server|Mac|laptop)\b"),
+                          r"Gen\s?9\s+folder)\b"),
         ("hostname", r"\b(?:localhost|[\w-]+\.local|(?:[\w-]+\.)*cascadelab\.dev|[\w-]+\.internal)\b(?::\d+)?"),
         ("archive-file", r"\b[\w.-]+\.(?:zip|tar\.gz|tgz|tar)\b"),
     ]),
@@ -58,6 +58,10 @@ FAMILIES = [
         ("historical-origin", r"\bHistorical (?:origin|source)\b"),
         ("not-a-new-result", r"\bNot a new result\b"),
         ("evidence-not-copied", r"\bis not copied; read it in the original\b"),
+        ("standing-line", r"\bnothing here is a new result\b"),
+        ("reconciliation-note", r"\bReconciliation \(CL-\d+\)"),
+        ("recovery-note", r"\bDerived during the retrospective recovery\b|"
+                          r"\bOriginal Phase A investigation or fresh-context criticism\b"),
         ("earlier-register", r"\b(?:earlier|old|former|previous|detached(?: working)?)\s+register\b"),
     ]),
     ("alias", True, [
@@ -70,7 +74,9 @@ FAMILIES = [
         ("book-commission-open", r"\bB[1-4]-[A-Z]\dx\b|\bA\dx\b"),
         ("compact", r"(?<![A-Za-z0-9])B[1-4][AB]\d{2}(?![0-9])"),
         ("checkpoint", r"\bCP-?\d{1,2}\b(?!-)|\bRCD-[A-Z]\d+\b"),
-        ("bare-book-code", r"\bB[1-4]\b(?![-.′'’(]|\s*[=∈⊆∩∪×≤<>+])"),
+        ("bare-book-code", r"(?:(?<=\brow\s)|(?<=\brows\s)|(?<=\bentry\s)|(?<=\bcommission\s)|(?<=\bFO\s)|"
+                           r"(?<=\blive\s)|(?<=\bregister\s)|(?<=\bphase\s))B[1-4]\b(?![-.′'’(])|"
+                           r"\bB[1-4]\b(?=\s+(?:row|entry|commission|return|lead|critic|work|phase)\b)"),
     ]),
     ("rr", True, [
         ("rr-code", r"\bRR-?\d{1,3}\b"),
@@ -110,7 +116,8 @@ FAMILIES = [
         ("library-row", r"\bL-[A-Z]\d{1,2}\b"),
     ]),
     ("phase-label", False, [
-        ("assembly", r"\b(?:First|Second|Third|Fourth|Fifth)\s+Assembly\b|\b(?:first|second|third|fourth)\s+assembly\b"),
+        ("assembly", r"\b(?:First|Second|Third|Fourth|Fifth)\s+Assembly\b|"
+                     r"\b(?:first|second|third|fourth)\s+assembly\b"),
         ("phase", r"\b(?:pre-|post-)?Phase[- ][A-Z]\b"),
         ("stage", r"\bStage\s+" + ROMAN + r"\b"),
     ]),
@@ -125,7 +132,7 @@ FAMILIES = [
     ]),
     ("pr-issue", False, [
         ("pull-request", r"\bPR\s?#\d+\b|\bpull request\s+#?\d+\b"),
-        ("issue", r"\bissue\s+#?\d+\b|(?<![\w&#/])#\d{2,4}\b"),
+        ("issue", r"\bissues?\s+#?\d+\b|(?<=\bfixed in\s)#\d{2,4}\b|(?<=\bsee\s)#\d{2,4}\b"),
     ]),
 ]
 FAMILY_ORDER = [f for f, _, _ in FAMILIES]
@@ -160,17 +167,19 @@ MATH_NOUN = (r"(?:notions?|definitions?|senses?|assumptions?|hypothes[ie]s|condi
              r"converse|equivalences?|propert(?:y|ies)|relations?|carriers?|classifications?|procedures?|locality|"
              r"instances?|inputs?|witness(?:es)?|discriminators?|scope|meaning|usage|convention|encoding|"
              r"abstractions?|machinery|theory|calculus|operators?|functions?|maps?|orders?|lattices?|categor(?:y|ies)|"
-             r"corollar(?:y|ies)|declarations?|forms?|obstructions?|kernels?|families|family|notation|objects?)")
-PROV_NOUN = (r"(?:lead|critic|returns?|reviews?|reviewer|DIGEST|commissions?|work|workspaces?|branch(?:es)?|"
+             r"corollar(?:y|ies)|declarations?|forms?|obstructions?|kernels?|families|family|notation|objects?|"
+             r"counterparts?|findings?|witness|versions?)")
+PROV_NOUN = (r"(?:lead|critic|returns?|reviews?|reviewer|DIGEST|commissions?|work|workspaces?|"
              r"openings|recover(?:y|ies)|migration|reconciliation|re-pin|intake|folder|archives?|registers?|rows?|"
              r"phase|era|session|draft|files?|sources?|documents?|coverage|follow-up|line|lineage|sweep|audit|"
              r"closeout|close-out|report|handoff|hand-off|digest|examination|draws?|launch|brief|checkpoint|"
              r"critic['’]s|lead['’]s|final|pre-Phase-A|preparation|stabilization|manifest|log|logs|ledger|"
-             r"adjudication|batch|wave|wave-\d+|arm|team|round|pass|run|probe|experiment|bank|casebook|own)")
+             r"adjudication|batch|wave|wave-\d+|arm|team|round|pass|run|probe|experiment|bank|casebook)")
 MATH_VERB = (r"(?:reserves?|says?|defines?|requires?|assumes?|proves?|shows?|establish(?:es|ed)?|depends?|treats?|"
              r"uses?|calls?|distinguish(?:es|ed)?|permits?|allows?|gives?|states?|left|leaves?|omits?|lacks?|"
              r"cannot|does not|did not|has|had|holds?|fails?|identif(?:y|ies)|takes?|reads?|means?|asks?|"
-             r"conflates?|separates?|restricts?|generali[sz]es?|proved|showed|defined|assumed|required|intends?)")
+             r"conflates?|separates?|restricts?|generali[sz]es?|proved|showed|defined|assumed|required|intends?|"
+             r"keeps?|kept|found|finds?|introduce[sd]?|adopt(?:s|ed)?|treated|gave|called|named|supplies|supplied)")
 STOP = r"(?!(?:by|of|in|to|at|on|for|with|from|and|or|is|are|was|were|that|which|as|above|below|not|but|than)\b)"
 CODE_COMMISSION = {"commission-old", "commission-new", "rr"}     # a commission is a piece of work, not a text
 # (cue, pattern on the text after the marker)
@@ -178,7 +187,7 @@ MATH_AFTER = [
     ("possessive", re.compile(r"^['’]s\s+(?!" + r"(?:§|\d|[A-Z]?[a-z]+-\d\b))")),
     ("names-formal-result", re.compile(r"^\s+`[^`\s]+`")),
     ("math-noun-after", re.compile(r"^\s+(?:" + STOP + r"[A-Za-z][\w/'’-]*\s+){0,2}?" + MATH_NOUN + r"\b")),
-    ("math-verb-after", re.compile(r"^\s+" + MATH_VERB + r"\b")),
+    ("math-verb-after", re.compile(r"^(?:\s*\([^)]{0,40}\))?\s+" + MATH_VERB + r"\b")),
     ("qualifies-subject", re.compile(r"^\s+(?:" + STOP + r"[a-z][\w-]*\s+){1,2}(?:is|are|was|were|has|have|do|does|"
                                      r"can|cannot|must|may|coincide|agree|differ|hold|fail)\b")),
     ("section-pointer", re.compile(r"^(?:['’]s)?\s+§\s?\d")),
@@ -195,7 +204,8 @@ MATH_BEFORE_TEXT = re.compile(r"(?:\bunder|\bper|\bfollowing|\bover|\bwithin|\bb
                               r"\s+(?:the\s+|original\s+|an?\s+|all\s+of\s+)?$", re.I)
 PROV_AFTER = re.compile(r"^(?:['’]s)?\s+(?:[A-Z][\w-]*\s+){0,2}?" + PROV_NOUN + r"\b|^(?:['’]s)?\s+(?i:" + AGENT +
                         r")(?:-\d+)?\b")
-PROV_BEFORE = re.compile(r"(?:\bSource|\bSources|\bOrigin|\bProvenance|\breviewed (?:by|in|within)|\bproduced (?:by|in)|"
+PROV_BEFORE = re.compile(r"(?:\bSource|\bSources|\bOrigin|\bProvenance|\breviewed (?:by|in|within)|"
+                         r"\bproduced (?:by|in)|"
                          r"\brecorded (?:by|in)|\bfound (?:by|in)|\bcredited to|\bcredits|\bsupplied by|"
                          r"\bcarried from|\bmigrated from|\bcommission|\breturn|\breview|\bby|\bduring|\bsince|"
                          r"\bafter|\bbefore)\W*\s+(?:the\s+)?$", re.I)
@@ -283,7 +293,6 @@ def container(text, a, b, urls, codes):
 
 def paren_at(sent, a, b):
     """The innermost parenthetical of the sentence that holds [a, b), or None."""
-    depth, start = 0, None
     opens = []
     for i, ch in enumerate(sent):
         if ch in "([":
@@ -327,9 +336,11 @@ def prose_role(text, a, b, family, strong):
         return "unclassified", "former-id-reference", False
     if prov_next:
         return "provenance", "source-noun-after", False
+    par = paren_at(text[s0:s1], a - s0, b - s0)
+    if math == "section-pointer" and par is not None:
+        return "provenance", "parenthetical-pin", False             # "(Book I §9.6)" is a pin, not a sentence
     if math:
         return "mathematical", math, False
-    par = paren_at(text[s0:s1], a - s0, b - s0)
     if par is not None and (PAREN_PIN.search(par) or len(md.words(par)) <= 5):
         return "provenance", "parenthetical-pin", False
     if PROV_BEFORE.search(before) or (family in CODE_COMMISSION and PROV_BEFORE_WORK.search(before)):
@@ -387,6 +398,7 @@ def pin_survives(pin, meta_text, former_ids):
     return text in meta_text
 
 
+BUILD_RX = re.compile(r"\b\d+\.\d+\.\d+(?:\+lean[\w.-]+)?|\bexp:[0-9a-f]{7,40}\b")
 BARE_LINE_WORDS = 15        # a source line that says more than this in its own words is not a bare citation
 
 
@@ -394,12 +406,22 @@ def own_words(block_text):
     """Words of a line that are neither a pin nor a marker: what the line says for itself."""
     t = md.URL.sub(" ", block_text)
     t = md.CODE.sub(" ", t)
-    for rx in (HASH, HASH_CUT, FILEISH, PIN_REF):
+    for rx in (HASH, HASH_CUT, FILEISH, PIN_REF, BUILD_RX):
         t = rx.sub(" ", t)
     for _, _, rx in COMPILED:
         t = rx.sub(" ", t)
     t = PROV_LABEL.sub(" ", t, count=1)
     return len([w for w in md.words(t) if re.search(r"[A-Za-z]{2}", w)])
+
+
+BUILD = re.compile(r"\b\d+\.\d+\.\d+(?:\+lean[\w.-]+)?|\bexp:[0-9a-f]{7,40}\b|\bSHA-?256\b|\bsha256\b")
+CITATION_WORDS = 30
+
+
+def citation_like(block_text):
+    """A paragraph that is mostly pins: it names a commit, a digest, a build, a file or a numbered return and says
+    at most CITATION_WORDS words of its own. Such a paragraph is a source line even without a label."""
+    return bool(pins_in(block_text) or BUILD.search(block_text)) and own_words(block_text) <= CITATION_WORDS
 
 
 def pin_status(block_text, meta_text, former_ids):
@@ -415,7 +437,7 @@ def pin_status(block_text, meta_text, former_ids):
     return ("kept" if own_words(block_text) <= BARE_LINE_WORDS else "kept-with-prose"), []
 
 
-def scan_text(text, location, strong=None, family_hint=None):
+def scan_text(text, location, strong=None):
     """Occurrences in one piece of text. Each: family, pattern, text, start, end, location, role, cue, mixed."""
     out = []
     if not text:

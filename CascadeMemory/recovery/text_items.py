@@ -65,24 +65,26 @@ SECTIONS = {
 PHRASES = {
     "definition": re.compile(
         r"\b[Ww]e (?:call|say|write|define|denote|name)\b|\bis (?:called|defined|said to be)\b|\bare (?:called|"
-        r"defined|said to be)\b|\b[Cc]all (?:an?|the|this|such)\b|\b[Ss]ay (?:that )?(?:an?|the)\b[^.]{0,80}\b(?:is|are)"
+        r"defined|said to be)\b|\b[Cc]all (?:an?|the|this|such)\b|"
+        r"\b[Ss]ay (?:that )?(?:an?|the)\b[^.]{0,80}\b(?:is|are)"
         r"\b|\b[Dd]efine\b|\bby (?:an?|the) [^.]{3,40} we mean\b|\bmeans that\b|\bstands for\b|\b[Ww]rite\b[^.]{1,60}"
         r"\bfor\b|:=|\bDefinition\b|\b(?:is|are) \*\*[^*]{2,60}\*\* (?:when|if|iff)\b|"
         r"\*\*[^*]{2,60}\*\* (?:is|are|means|when|if)\b"),
     "example": re.compile(r"\b[Ee]xamples?\b|\be\.g\.|\b[Ff]or (?:example|instance)\b|\b[Ii]llustrat\w+|"
-                          r"\b[Ww]orked\b|\b[Ss]pecial cases?\b|\b[Ii]nstances? of\b|\ba bank case\b|\bcase \w+ shows\b"),
+                          r"\b[Ww]orked\b|\b[Ss]pecial cases?\b|\b[Ii]nstances? of\b|\ba bank case\b|"
+                          r"\bcase \w+ shows\b"),
     "counterexample": re.compile(
-        r"\b[Cc]ounter-?(?:example|instance|model)s?\b|\b[Ss]eparating (?:example|witness)\w*\b|\b[Ss]eparat(?:es|ion"
-        r"|ions)\b|\b[Ww]itness(?:es|ed)?\b|\bconverse (?:fails|is false|does not hold)\b|\b(?:fails|false) (?:for|on|at|"
-        r"when|in general|without)\b|\bdoes not (?:hold|follow|imply|suffice)\b|\bnot (?:sufficient|necessary|"
-        r"equivalent)\b|\bis strict\b|\bincomparable\b|\bno (?:converse|greatest|least|such)\b"),
+        r"\b[Cc]ounter-?(?:example|instance|model)s?\b|\b[Ss]eparating (?:example|witness)\w*\b|"
+        r"\b[Ww]itness(?:es|ed)?\b|\bconverse (?:fails|is false|does not hold)\b|\b(?:fails|false) (?:for|on|at|"
+        r"when|in general|without)\b|\bincomparable\b"),
     "qualification": re.compile(
         r"\b[Oo]nly (?:for|when|if|at|on|in|under|over)\b|\bholds only\b|\brestricted to\b|\bnot a claim\b|"
         r"\b[Nn]ot claimed\b|\bnot (?:established|shown|covered|addressed|independent|re-?checked|a new result)\b|"
         r"\b[Pp]rovided (?:that )?\b|\b[Aa]ssum(?:es|ing|ed)\b|\b[Uu]nder the (?:assumption|hypothes[ie]s)\b|"
         r"\bat ground level\b|\b[Ss]cope\b|\bcaveat\b|\bqualif\w+|\bunless\b|\bexcept\b|\bbeyond\b[^.]{0,60}\bopen\b|"
         r"\bby analogy\b|\bnot by bridge\b|\bfor the encoded\b|\bno draws?\b|\bno (?:independent )?review\b|"
-        r"\b[Pp]rovisional\b|\bsame commission\b"),
+        r"\b[Pp]rovisional\b|\bsame commission\b|\bdoes not (?:hold|follow|imply|suffice|extend)\b|"
+        r"\bnot (?:sufficient|necessary|equivalent)\b|\bno converse\b|\bis strict\b"),
     "proof": re.compile(
         r"\b[Pp]roof\b|\b[Ss]ketch\b|\bby induction\b|\b[Ii]t follows\b|\b[Hh]ence\b|\b[Tt]herefore\b|\b[Tt]hus\b|"
         r"\bbecause\b|\bsince\b[^.]{3,80},|\bQED\b|∎|\bsuppose\b[^.]{3,120}\bthen\b|\bSuppose\b|\bby contradiction\b|"
@@ -175,6 +177,8 @@ def record_items(rec, body_blocks=None):
         lead_done = True
         found = classify(b, kind, is_lead)
         out["questions"] += len(QUESTION.findall(b["text"]))
+        if why:                         # on a source line only a label or a heading says what the line is
+            found = {t: how for t, how in found.items() if how in ("label", "section")}
         if why and not found:
             out["source_blocks"] += 1
             continue
