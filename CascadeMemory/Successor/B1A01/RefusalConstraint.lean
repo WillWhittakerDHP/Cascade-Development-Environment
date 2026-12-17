@@ -1,5 +1,6 @@
 import Cascade.Reference.Evaluator
 import Cascade.Examples.Supplied
+import B1A01.Refusal
 
 /-!
 # B1-A01 · A constraint calling an unsupplied law: the semantics certifies inconsistency
@@ -8,17 +9,16 @@ Companion to `B1A01/Refusal.lean`.  If a *constraint* calls a law that has not b
 semantics reads the call as `False`, so the constraint fails in every interpretation: the family is
 empty and every question receives *no admissible situation*.  Book I §1.2 and §2.1 make "no
 admissible situation" mean that the input is inconsistent.  Here it is produced by a convention
-alone.  The procedure refuses the input as malformed (`checkWF`).
+alone.  The procedure refuses the input as malformed (`checkWF`).  The decider is the companion's
+`B1A01.Refusal.D0` (no wholes, every structural test false).
 -/
 
 namespace B1A01.RefusalConstraint
 open Cascade Cascade.Reference
+open B1A01.Refusal (D0)
 
 /-- One description (candidates `[bearer 0]`), a constraint that calls law 0, and no laws. -/
 def I2 : InputA := ⟨1, [[some 0]], [], [], [.law 0 []], []⟩
-
-/-- A concrete decider (no wholes, every structural test false). -/
-def D0 : Decider := ⟨0, fun _ _ => false⟩
 
 theorem no_admissible_I2 (A : Atoms) (W : World) : ¬ AdmissibleA A I2 W := by
   intro h
