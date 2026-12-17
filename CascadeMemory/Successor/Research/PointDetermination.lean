@@ -27,7 +27,8 @@ open Cascade.Observation Cascade.Answer Cascade.Family Cascade.Sufficiency
 section Trunk
 variable {M V X : Type}
 
-/-- The additive extension of a set-valued contribution to families. -/
+/-- The additive extension of a set-valued contribution to families.  (RR-06's
+`SupplyRecovery.outputs`, which `RECOVERIES/RR-06/Fields.lean` now takes from here.) -/
 def ext (R : M → Set X) (Γ : Set M) : Set X := {x | ∃ m ∈ Γ, x ∈ R m}
 
 @[simp] theorem ext_singleton (R : M → Set X) (m : M) : ext R {m} = R m := by
