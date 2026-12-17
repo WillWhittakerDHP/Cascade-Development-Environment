@@ -2269,6 +2269,1579 @@
 },
 {
 "bridge": false,
+"family": "closed-example:B028.Discrimination.Readdress.lawBw",
+"file": "Research/Discrimination/SharedFaults.lean",
+"ledger": "c1",
+"old": "B028.Discrimination.Readdress.lawBw",
+"survivor": "B028.Discrimination.θF",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "closed-example:B028.Discrimination.Critique.κa",
+"file": "Research/Discrimination/CopyReversalCritique.lean",
+"ledger": "c1",
+"old": "B028.Discrimination.Critique.κa",
+"survivor": "B028.Discrimination.θT",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "closed-example:B3A05.Critic.lawfulW",
+"file": "COMMISSIONS/B3-A05/exterior/CriticProbe.lean",
+"ledger": "c1",
+"old": "B3A05.Critic.lawfulW",
+"survivor": "B3A05.lawfulLimit",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "closed-example:A006.g2",
+"file": "Research/A006/Examples.lean",
+"ledger": "c1",
+"old": "A006.g2",
+"survivor": "A006.f3",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "closed-example:A006.g1",
+"file": "Research/A006/Examples.lean",
+"ledger": "c1",
+"old": "A006.g1",
+"survivor": "A006.f2",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "closed-example:B1A05.Or2.f",
+"file": "COMMISSIONS/B1-A05/Relevance.lean",
+"ledger": "c1",
+"old": "B1A05.Or2.f",
+"survivor": "B1B90.Relevance.Or2.ff",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "closed-example:WitnessExtremes.Critique.BothReadings.sat'",
+"file": "Research/WitnessFamilyCritique.lean",
+"ledger": "c1",
+"old": "WitnessExtremes.Critique.BothReadings.sat'",
+"survivor": "WitnessExtremes.CapExample.sat",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "fold:Research/A007/JointWithdrawal.lean",
+"file": "Research/A007/JointWithdrawal.lean",
+"ledger": "c1",
+"old": "Research.A007.JointWithdrawal",
+"survivor": "Research.A007.Joint",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "fold:Research/B1A04/DisjointUnionBoundary.lean",
+"file": "Research/B1A04/DisjointUnionBoundary.lean",
+"ledger": "c1",
+"old": "Research.B1A04.DisjointUnionBoundary",
+"survivor": "Research.B1A04.DisjointUnion",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "fold:Research/RR14/OneExcursionBoundary.lean",
+"file": "Research/RR14/OneExcursionBoundary.lean",
+"ledger": "c1",
+"old": "Research.RR14.OneExcursionBoundary",
+"survivor": "Research.RR14.OneExcursion",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "fold:Research/Organized/FeedbackBalanceDynamics.lean",
+"file": "Research/Organized/FeedbackBalanceDynamics.lean",
+"ledger": "c1",
+"old": "Research.Organized.FeedbackBalanceDynamics",
+"survivor": "Research.Organized.FeedbackBalance",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2:B027.HistoryRecords.B3A13Copy (pairs 13, 15)",
+"file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+"ledger": "c2",
+"old": "B027.HistoryRecords.B3A13Copy.lawful",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.lawful"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.before"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.present"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.pred"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.constant_on_iff"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+"name": "B3A13.Change.present_sufficient_on_grounds_iff"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2:B027.HistoryRecords.B3A13Copy (pairs 13, 15)",
+"file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+"ledger": "c2",
+"old": "B027.HistoryRecords.B3A13Copy.before",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.lawful"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.before"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.present"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.pred"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.constant_on_iff"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+"name": "B3A13.Change.present_sufficient_on_grounds_iff"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2:B027.HistoryRecords.B3A13Copy (pairs 13, 15)",
+"file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+"ledger": "c2",
+"old": "B027.HistoryRecords.B3A13Copy.present",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.lawful"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.before"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.present"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.pred"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.constant_on_iff"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+"name": "B3A13.Change.present_sufficient_on_grounds_iff"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2:B027.HistoryRecords.B3A13Copy (pairs 13, 15)",
+"file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+"ledger": "c2",
+"old": "B027.HistoryRecords.B3A13Copy.pred",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.lawful"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.before"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.present"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.pred"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.constant_on_iff"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+"name": "B3A13.Change.present_sufficient_on_grounds_iff"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2:B027.HistoryRecords.B3A13Copy (pairs 13, 15)",
+"file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+"ledger": "c2",
+"old": "B027.HistoryRecords.B3A13Copy.constant_on_iff",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.lawful"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.before"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.present"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.pred"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.constant_on_iff"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+"name": "B3A13.Change.present_sufficient_on_grounds_iff"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2:B027.HistoryRecords.B3A13Copy (pairs 13, 15)",
+"file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
+"ledger": "c2",
+"old": "B027.HistoryRecords.B3A13Copy.present_sufficient_on_grounds_iff",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.lawful"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.before"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.present"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.pred"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Change.lean",
+"name": "B3A13.Change.constant_on_iff"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Openings.lean",
+"name": "B3A13.Change.present_sufficient_on_grounds_iff"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2:B3-A13 ReviewProbeRR15Change fold",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15Change.lean",
+"ledger": "c2",
+"old": "(file)",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/ReviewProbeRR15.lean",
+"name": "B3A13 ReviewProbeRR15 (present_injective_iff, Table.H₁_lawful, Table.H₂_lawful, present_forgets_past_fixed_law)"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2:B1A06F1.Copy namespace",
+"file": "CascadeMemory/Successor/Research/B1A06F1/RelationalConverse.lean",
+"ledger": "c2",
+"old": "B1A06F1.Copy (namespace)",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/Research/B1A06F1/RelationalConverse.lean",
+"name": "B1A06F1.relational_label_iff"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2:B018.Ports.Copied namespace",
+"file": "CascadeMemory/Successor/Research/B018/PortTranslation.lean",
+"ledger": "c2",
+"old": "B018 Copied (empty namespace and its open)",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/Research/B018/PortTranslation.lean",
+"name": "(B018 PortTranslation declarations)"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 2",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+"ledger": "c2",
+"old": "B3A05.Redundant.Depth",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+"name": "B3A05.{Depth,Plug,Vent,Sewer,Outside,Outside.equiv,instances,charge_law_is_K}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 2",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+"ledger": "c2",
+"old": "B3A05.Redundant.Plug",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+"name": "B3A05.{Depth,Plug,Vent,Sewer,Outside,Outside.equiv,instances,charge_law_is_K}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 2",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+"ledger": "c2",
+"old": "B3A05.Redundant.Vent",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+"name": "B3A05.{Depth,Plug,Vent,Sewer,Outside,Outside.equiv,instances,charge_law_is_K}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 2",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+"ledger": "c2",
+"old": "B3A05.Redundant.Sewer",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+"name": "B3A05.{Depth,Plug,Vent,Sewer,Outside,Outside.equiv,instances,charge_law_is_K}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 2",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+"ledger": "c2",
+"old": "B3A05.Redundant.Outside",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+"name": "B3A05.{Depth,Plug,Vent,Sewer,Outside,Outside.equiv,instances,charge_law_is_K}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 2",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+"ledger": "c2",
+"old": "B3A05.Redundant.Outside.equiv",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+"name": "B3A05.{Depth,Plug,Vent,Sewer,Outside,Outside.equiv,instances,charge_law_is_K}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 2",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+"ledger": "c2",
+"old": "B3A05.Redundant.instFintype*",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+"name": "B3A05.{Depth,Plug,Vent,Sewer,Outside,Outside.equiv,instances,charge_law_is_K}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 2",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
+"ledger": "c2",
+"old": "B3A05.Redundant.charge_law_is_K",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+"name": "B3A05.{Depth,Plug,Vent,Sewer,Outside,Outside.equiv,instances,charge_law_is_K}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 3",
+"file": "CascadeMemory/Successor/Research/B041/StableDescent.lean",
+"ledger": "c2",
+"old": "CascadeResearch.B041.StableDescent.Bridge.Link",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/CriticProbe.lean",
+"name": "B3A06.Critic.Link"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/CriticProbe.lean",
+"name": "B3A06.Critic.Zigzag"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 3",
+"file": "CascadeMemory/Successor/Research/B041/StableDescent.lean",
+"ledger": "c2",
+"old": "CascadeResearch.B041.StableDescent.Bridge.Zigzag",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/CriticProbe.lean",
+"name": "B3A06.Critic.Link"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/CriticProbe.lean",
+"name": "B3A06.Critic.Zigzag"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 4",
+"file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+"ledger": "c2",
+"old": "CascadeResearch.B055.Readings.criterion_as_admission",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A07/attribution/Readings.lean",
+"name": "CascadeResearch.A07.criterion_as_admission"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 5",
+"file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+"ledger": "c2",
+"old": "CascadeResearch.B055.Contribution.OnlyAt",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Contribution.lean",
+"name": "B3A08.Contribution.{OnlyAt,Pivotal,Equipped,CanMatterAt}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 5",
+"file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+"ledger": "c2",
+"old": "CascadeResearch.B055.Contribution.Pivotal",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Contribution.lean",
+"name": "B3A08.Contribution.{OnlyAt,Pivotal,Equipped,CanMatterAt}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 5",
+"file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+"ledger": "c2",
+"old": "CascadeResearch.B055.Contribution.Equipped",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Contribution.lean",
+"name": "B3A08.Contribution.{OnlyAt,Pivotal,Equipped,CanMatterAt}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 5",
+"file": "CascadeMemory/Successor/Research/PumpDuties.lean",
+"ledger": "c2",
+"old": "CascadeResearch.B055.Contribution.CanMatterAt",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/Contribution.lean",
+"name": "B3A08.Contribution.{OnlyAt,Pivotal,Equipped,CanMatterAt}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 6",
+"file": "CascadeMemory/Successor/Research/ProductHullTest.lean",
+"ledger": "c2",
+"old": "(file)",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A08/organized/CriticProbe.lean",
+"name": "B3A08.Critic.{hull,sub_hull,splits_hull,hull_min,splits_of_local,relSplits_iff_hull}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 8",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Retention.lean",
+"ledger": "c2",
+"old": "B3A11.Retention.fut",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/critic/CriticProbe.lean",
+"name": "B3A09.Critic.fut"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 9",
+"file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+"ledger": "c2",
+"old": "Research.B048.OrderedCuts.proj",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+"name": "CascadeResearch.Histories.{proj,proj_nil,proj_cons_pos,proj_cons_neg,proj_proj,proj_of_all,exists_merge_iff}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 9",
+"file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+"ledger": "c2",
+"old": "Research.B048.OrderedCuts.proj_nil",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+"name": "CascadeResearch.Histories.{proj,proj_nil,proj_cons_pos,proj_cons_neg,proj_proj,proj_of_all,exists_merge_iff}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 9",
+"file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+"ledger": "c2",
+"old": "Research.B048.OrderedCuts.proj_cons_pos",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+"name": "CascadeResearch.Histories.{proj,proj_nil,proj_cons_pos,proj_cons_neg,proj_proj,proj_of_all,exists_merge_iff}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 9",
+"file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+"ledger": "c2",
+"old": "Research.B048.OrderedCuts.proj_cons_neg",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+"name": "CascadeResearch.Histories.{proj,proj_nil,proj_cons_pos,proj_cons_neg,proj_proj,proj_of_all,exists_merge_iff}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 9",
+"file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+"ledger": "c2",
+"old": "Research.B048.OrderedCuts.proj_proj",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+"name": "CascadeResearch.Histories.{proj,proj_nil,proj_cons_pos,proj_cons_neg,proj_proj,proj_of_all,exists_merge_iff}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 9",
+"file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+"ledger": "c2",
+"old": "Research.B048.OrderedCuts.proj_of_all",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+"name": "CascadeResearch.Histories.{proj,proj_nil,proj_cons_pos,proj_cons_neg,proj_proj,proj_of_all,exists_merge_iff}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 9",
+"file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+"ledger": "c2",
+"old": "Research.B048.OrderedCuts.exists_merge_iff",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+"name": "CascadeResearch.Histories.{proj,proj_nil,proj_cons_pos,proj_cons_neg,proj_proj,proj_of_all,exists_merge_iff}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 10",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/critic/Critic.lean",
+"ledger": "c2",
+"old": "B3A11.Critic.Bypass.bypass",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A11/synthesis/Interfaces.lean",
+"name": "B3A11.Interfaces.Example.short"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 12",
+"file": "CascadeMemory/Successor/Research/ReplacementTargetTrace.lean",
+"ledger": "c2",
+"old": "B029.TargetTrace.repairRole",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Bridge.lean",
+"name": "B3A13.Replacement.repairRole"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 17",
+"file": "CascadeMemory/Successor/Research/Critic1.lean",
+"ledger": "c2",
+"old": "(file)",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/RECOVERIES/B1-A03/Critic1.lean",
+"name": "B1A03C1.{family_fibre_const_not_pointwise,updated_fields_general,replaceable_univ_iff_resolves_sat,v4,q4,updated_fields_not_interval}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 18",
+"file": "CascadeMemory/Successor/Research/B1B90/ExplainCopy.lean",
+"ledger": "c2",
+"old": "(file)",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/RECOVERIES/B1-A04/Critic1.lean",
+"name": "B1A04C1.{isSupport_of_listed,explain_isSupport}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 20",
+"file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+"ledger": "c2",
+"old": "B012.ScopeCollisionR8.allAdded",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/RECOVERIES/RR-11/ScopeCollision.lean",
+"name": "VersionNRecovery.ScopeCollision.{allAdded,arity,atom,mk,one,row,two,yesOn,same_scope_report}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 20",
+"file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+"ledger": "c2",
+"old": "B012.ScopeCollisionR8.arity",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/RECOVERIES/RR-11/ScopeCollision.lean",
+"name": "VersionNRecovery.ScopeCollision.{allAdded,arity,atom,mk,one,row,two,yesOn,same_scope_report}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 20",
+"file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+"ledger": "c2",
+"old": "B012.ScopeCollisionR8.atom",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/RECOVERIES/RR-11/ScopeCollision.lean",
+"name": "VersionNRecovery.ScopeCollision.{allAdded,arity,atom,mk,one,row,two,yesOn,same_scope_report}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 20",
+"file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+"ledger": "c2",
+"old": "B012.ScopeCollisionR8.mk",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/RECOVERIES/RR-11/ScopeCollision.lean",
+"name": "VersionNRecovery.ScopeCollision.{allAdded,arity,atom,mk,one,row,two,yesOn,same_scope_report}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 20",
+"file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+"ledger": "c2",
+"old": "B012.ScopeCollisionR8.one",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/RECOVERIES/RR-11/ScopeCollision.lean",
+"name": "VersionNRecovery.ScopeCollision.{allAdded,arity,atom,mk,one,row,two,yesOn,same_scope_report}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 20",
+"file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+"ledger": "c2",
+"old": "B012.ScopeCollisionR8.row",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/RECOVERIES/RR-11/ScopeCollision.lean",
+"name": "VersionNRecovery.ScopeCollision.{allAdded,arity,atom,mk,one,row,two,yesOn,same_scope_report}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 20",
+"file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+"ledger": "c2",
+"old": "B012.ScopeCollisionR8.two",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/RECOVERIES/RR-11/ScopeCollision.lean",
+"name": "VersionNRecovery.ScopeCollision.{allAdded,arity,atom,mk,one,row,two,yesOn,same_scope_report}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 20",
+"file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+"ledger": "c2",
+"old": "B012.ScopeCollisionR8.yesOn",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/RECOVERIES/RR-11/ScopeCollision.lean",
+"name": "VersionNRecovery.ScopeCollision.{allAdded,arity,atom,mk,one,row,two,yesOn,same_scope_report}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 20",
+"file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
+"ledger": "c2",
+"old": "B012.ScopeCollisionR8.same_scope_report",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/RECOVERIES/RR-11/ScopeCollision.lean",
+"name": "VersionNRecovery.ScopeCollision.{allAdded,arity,atom,mk,one,row,two,yesOn,same_scope_report}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 23",
+"file": "CascadeMemory/Successor/Research/B048/BlockReturnsDLTS.lean",
+"ledger": "c2",
+"old": "Research.B048.BlockReturns.DLTSBridge.A010.*",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/Research/A010/Designation.lean",
+"name": "Research.A010.Designation.*"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 23",
+"file": "CascadeMemory/Successor/Research/B048/BlockReturnsDLTS.lean",
+"ledger": "c2",
+"old": "Research.B048.BlockReturns.DLTSBridge.A010W.{AS,BShared,Lab,Sc,Tc,uS,vT}",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/Research/A010/Designation.lean",
+"name": "Research.A010.Designation.*"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 24",
+"file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
+"ledger": "c2",
+"old": "Research.B048.OrderedCuts.proj_append",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/Research/A010/JointReturn.lean",
+"name": "Research.A010.Joint.proj_append"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+"name": "CascadeResearch.Histories.proj*"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 25",
+"file": "CascadeMemory/Successor/Research/Choice/Beyond.lean",
+"ledger": "c2",
+"old": "Choice.Beyond.KWitnessed",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/Research/B004/Progress.lean",
+"name": "B004.Progress.KWitnessed"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 26",
+"file": "CascadeMemory/Successor/Research/B069/Records.lean",
+"ledger": "c2",
+"old": "B069.Records.P",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/Research/B069/Reliability.lean",
+"name": "B069.Reliability.P"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 27",
+"file": "CascadeMemory/Successor/Research/Choice/Describable.lean",
+"ledger": "c2",
+"old": "Choice.Describability.AllowanceExample.tAl",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/Research/Choice/Allowance.lean",
+"name": "Choice.Allowance.Example.t"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 32",
+"file": "CascadeMemory/Successor/Research/FlatHPEditBridge.lean",
+"ledger": "c2",
+"old": "FlatHPEditBridge.cfg",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/Research/Organized/FlatHalpernPearl.lean",
+"name": "RR18.FlatHalpernPearl.{cfg,OrigHP,UpdHP,ModHP}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 32",
+"file": "CascadeMemory/Successor/Research/FlatHPEditBridge.lean",
+"ledger": "c2",
+"old": "FlatHPEditBridge.OrigHP",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/Research/Organized/FlatHalpernPearl.lean",
+"name": "RR18.FlatHalpernPearl.{cfg,OrigHP,UpdHP,ModHP}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 32",
+"file": "CascadeMemory/Successor/Research/FlatHPEditBridge.lean",
+"ledger": "c2",
+"old": "FlatHPEditBridge.UpdHP",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/Research/Organized/FlatHalpernPearl.lean",
+"name": "RR18.FlatHalpernPearl.{cfg,OrigHP,UpdHP,ModHP}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "c2 pair 32",
+"file": "CascadeMemory/Successor/Research/FlatHPEditBridge.lean",
+"ledger": "c2",
+"old": "FlatHPEditBridge.ModHP",
+"survivor": [
+{
+"file": "CascadeMemory/Successor/Research/Organized/FlatHalpernPearl.lean",
+"name": "RR18.FlatHalpernPearl.{cfg,OrigHP,UpdHP,ModHP}"
+}
+],
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-e6e5a2cac09bf106",
+"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
+"ledger": "c3",
+"old": "B005.WithdrawalSurvival.Realize.up",
+"survivor": "Corpus.Withdrawal.Generated",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "S-6af8db828cce435e",
+"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
+"ledger": "c3",
+"old": "B005.WithdrawalSurvival.survival",
+"survivor": "Corpus.Withdrawal.excludes_sub_iff (at minComplete_of_finite)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "S-73d7a7767b4e2ee2",
+"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
+"ledger": "c3",
+"old": "B005.WithdrawalSurvival.withdraw_survives_iff",
+"survivor": "Corpus.Withdrawal.exclusion_survives_iff_finite",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "S-af2e25cf62804ded",
+"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
+"ledger": "c3",
+"old": "B005.WithdrawalSurvival.withdraw_kills_iff",
+"survivor": "Corpus.Withdrawal.exclusion_dies_iff (at minComplete_of_finite)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "B-20368daadf0cbb95",
+"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
+"ledger": "c3",
+"old": "B005.WithdrawalSurvival.isSupport_withdraw_iff",
+"survivor": "Corpus.Withdrawal.isSupport_sdiff_iff",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "S-09b31d028904aaa4",
+"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
+"ledger": "c3",
+"old": "B005.WithdrawalSurvival.isSupport_withdraw_iff",
+"survivor": "Corpus.Withdrawal.isSupport_sdiff_iff",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-c8f41bb2ee275339",
+"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+"ledger": "c3",
+"old": "B005.MeetFutures.infSets",
+"survivor": "Corpus.Withdrawal.infSets",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "S-8e6263f6dacedd3e",
+"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+"ledger": "c3",
+"old": "B005.MeetFutures.isUpperSet_infSets",
+"survivor": "Corpus.Withdrawal.isUpperSet_infSets",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "MeetFutures-ground-notions (not a finder family)",
+"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+"ledger": "c3",
+"old": "B005.MeetFutures.IsMinU",
+"survivor": "Corpus.Withdrawal.IsGround / Grounds / MinComplete",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "MeetFutures-ground-notions (not a finder family)",
+"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+"ledger": "c3",
+"old": "B005.MeetFutures.Min",
+"survivor": "Corpus.Withdrawal.IsGround / Grounds / MinComplete",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "MeetFutures-ground-notions (not a finder family)",
+"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+"ledger": "c3",
+"old": "B005.MeetFutures.MinComplete",
+"survivor": "Corpus.Withdrawal.IsGround / Grounds / MinComplete",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "MeetFutures-ground-notions (not a finder family)",
+"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+"ledger": "c3",
+"old": "B005.MeetFutures.minComplete_of_finite",
+"survivor": "Corpus.Withdrawal.IsGround / Grounds / MinComplete",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "MeetFutures-ground-notions (not a finder family)",
+"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+"ledger": "c3",
+"old": "B005.MeetFutures.minComplete_of_compact",
+"survivor": "Corpus.Withdrawal.IsGround / Grounds / MinComplete",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "MeetFutures-ground-notions (not a finder family)",
+"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+"ledger": "c3",
+"old": "B005.MeetFutures.not_isMinU_infSets",
+"survivor": "Corpus.Withdrawal.IsGround / Grounds / MinComplete",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "MeetFutures-ground-notions (not a finder family)",
+"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+"ledger": "c3",
+"old": "B005.MeetFutures.min_infSets",
+"survivor": "Corpus.Withdrawal.IsGround / Grounds / MinComplete",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "MeetFutures-ground-notions (not a finder family)",
+"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+"ledger": "c3",
+"old": "B005.MeetFutures.Withdrawal.isSupport_iff_mem_min",
+"survivor": "Corpus.Withdrawal.IsGround / Grounds / MinComplete",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "MeetFutures-ground-notions (not a finder family)",
+"file": "CascadeMemory/Successor/Research/UpperSetCertificatesBridge.lean",
+"ledger": "c3",
+"old": "UpperSetCertificatesBridge.IsMinU",
+"survivor": "Corpus.Withdrawal.IsGround / Grounds / MinComplete",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "MeetFutures-ground-notions (not a finder family)",
+"file": "CascadeMemory/Successor/Research/UpperSetCertificatesBridge.lean",
+"ledger": "c3",
+"old": "UpperSetCertificatesBridge.IsMaxOut",
+"survivor": "Corpus.Withdrawal.IsGround / Grounds / MinComplete",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-9608d65f81b616e2",
+"file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
+"ledger": "c3",
+"old": "B006.Grounds.Unon",
+"survivor": "Corpus.Withdrawal.nonemptyOrInf",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-e54ccb3c777de727",
+"file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
+"ledger": "c3",
+"old": "B006.Grounds.Utail",
+"survivor": "Corpus.Withdrawal.tails",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "S-15f90a0f60d577e0",
+"file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
+"ledger": "c3",
+"old": "B006.Grounds.Utail_upper",
+"survivor": "Corpus.Withdrawal.isUpperSet_tails",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "HullAccount.withdraw_survives_iff (not a finder family)",
+"file": "CascadeMemory/Successor/Research/B005/HullAccount.lean",
+"ledger": "c3",
+"old": "B005.HullAccount.withdraw_survives_iff",
+"survivor": "Corpus.Withdrawal.exclusion_survives_iff_finite",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-017da03b6a9b7310",
+"file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
+"ledger": "c3",
+"old": "Critic.RcStrict.Fine",
+"survivor": "A003.CorrClosure.NoCover.Fine",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-9df461912111bc45",
+"file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
+"ledger": "c3",
+"old": "Critic.RcStrict.C",
+"survivor": "A003.CorrClosure.NoCover.C",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-862fa867b9b3e59e",
+"file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
+"ledger": "c3",
+"old": "Critic.RcStrict.Coarse",
+"survivor": "A003.CorrClosure.NoCover.Coarse",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "U-bc2266e94df0a834",
+"file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
+"ledger": "c3",
+"old": "Critic.RcStrict.Fine",
+"survivor": "A003.CorrClosure.NoCover.Fine",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "S-2bcd739d254b0610",
+"file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
+"ledger": "c3",
+"old": "Critic.closure_law_rival",
+"survivor": "A003.CorrClosure.transR_tc_exact_iff_of_tgt",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "S-9df5 (B3-A01 critic fine_grain_resolves)",
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/CriticProbe.lean",
+"ledger": "c3",
+"old": "Critic.fine_grain_resolves",
+"survivor": "BookIII.Research.StateObservation.Hysteresis.relay_grain_resolves",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "DutyAssignmentBridgeCheck",
+"file": "CascadeMemory/Successor/Research/DutyAssignmentBridgeCheck.lean",
+"ledger": "c3",
+"old": "(file) Research/DutyAssignmentBridgeCheck.lean",
+"survivor": "DutyAssignment.DivisionBridge.single_window_division_iff",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "B036 Order (BarrierPreemptionHPFast)",
+"file": "CascadeMemory/Successor/Research/BarrierPreemptionHPFast.lean",
+"ledger": "c3",
+"old": "Order",
+"survivor": "B036.ArrestSeparation.Order",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "Ladder bc_iff_trunk",
+"file": "CascadeMemory/Successor/Research/Ladder.lean",
+"ledger": "c3",
+"old": "bc_iff_trunk",
+"survivor": "beckChevalley_iff_amalg",
+"survivor_file": null
+},
+{
+"bridge": true,
+"family": "Ladder bc_iff_trunk",
+"file": null,
+"ledger": "c3",
+"old": "bc_iff_trunk",
+"survivor": "beckChevalley_iff_amalg",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-4b46/D-5da7/S-b430 (RR-04 FixedGraph)",
+"file": "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean",
+"ledger": "c3",
+"old": "LVal",
+"survivor": "BookIIR.Gr / BookIIR.Gr_completes / BookIIAttachment.LVal",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-4b46/D-5da7/S-b430 (RR-04 FixedGraph)",
+"file": "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean",
+"ledger": "c3",
+"old": "G",
+"survivor": "BookIIR.Gr / BookIIR.Gr_completes / BookIIAttachment.LVal",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-4b46/D-5da7/S-b430 (RR-04 FixedGraph)",
+"file": "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean",
+"ledger": "c3",
+"old": "completes",
+"survivor": "BookIIR.Gr / BookIIR.Gr_completes / BookIIAttachment.LVal",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "B049 FutEq",
+"file": "CascadeMemory/Successor/Research/B049/ExchangePermutation.lean",
+"ledger": "c3",
+"old": "FutEq",
+"survivor": "EntryLedger.Fut",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "M-94d8 (B010 Up/Down)",
+"file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+"ledger": "c3",
+"old": "Up",
+"survivor": "upperClosure / lowerClosure",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "M-94d8 (B010 Up/Down)",
+"file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+"ledger": "c3",
+"old": "Down",
+"survivor": "upperClosure / lowerClosure",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "M-94d8 (B010 Up/Down)",
+"file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+"ledger": "c3",
+"old": "isUpperSet_up",
+"survivor": "upperClosure / lowerClosure",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "M-94d8 (B010 Up/Down)",
+"file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
+"ledger": "c3",
+"old": "isUpperSet_compl_down",
+"survivor": "upperClosure / lowerClosure",
+"survivor_file": null
+},
+{
+"bridge": true,
+"family": "M-94d8 (B010 Up/Down)",
+"file": null,
+"ledger": "c3",
+"old": "up_eq_upperClosure",
+"survivor": "upperClosure / lowerClosure",
+"survivor_file": null
+},
+{
+"bridge": true,
+"family": "M-94d8 (B010 Up/Down)",
+"file": null,
+"ledger": "c3",
+"old": "down_eq_lowerClosure",
+"survivor": "upperClosure / lowerClosure",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "ConsequenceExchange Require.cl",
+"file": "CascadeMemory/Successor/Research/ConsequenceExchange.lean",
+"ledger": "c3",
+"old": "Require.cl",
+"survivor": "lowerClosure",
+"survivor_file": null
+},
+{
+"bridge": true,
+"family": "ConsequenceExchange Require.cl",
+"file": null,
+"ledger": "c3",
+"old": "Require.cl_eq_lowerClosure",
+"survivor": "lowerClosure",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "Marginals half of iff",
+"file": "CascadeMemory/Successor/Research/PartialClassification/Marginals.lean",
+"ledger": "c3",
+"old": "PartialClassification.Marginals.marginalAdequate_of_mixClosed",
+"survivor": "PartialClassification.Marginals.marginalAdequate_iff_mixClosed",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "B023 contact",
+"file": "CascadeMemory/Successor/Research/B023/TilingContact.lean",
+"ledger": "c3",
+"old": "contact",
+"survivor": "Meets",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "G-888cc9cf1f2aa12d",
+"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
+"ledger": "c3",
+"old": "B005.MeetFutures.exists_min_le",
+"survivor": "Corpus.Withdrawal.exists_ground_of_finite",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-6f948b061f4f1ce6",
+"file": "CascadeMemory/Successor/Research/A002Critic/Probe.lean",
+"ledger": "c3",
+"old": "A002Critic.ckeys",
+"survivor": "A002.ckeys",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "S-0c5f497c8169662c",
+"file": "CascadeMemory/Successor/Research/A002Critic/Probe.lean",
+"ledger": "c3",
+"old": "A002Critic.law_none",
+"survivor": "A002.ckeys_law_none",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "S-616255c2f3ec3782",
+"file": "CascadeMemory/Successor/Research/A002Critic/Probe.lean",
+"ledger": "c3",
+"old": "A002Critic.law_some",
+"survivor": "A002.ckeys_law_some",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "S-1de6a781ff3baa08",
+"file": "CascadeMemory/Successor/RR91/A1Converse.lean",
+"ledger": "c3",
+"old": "RR91.A1Converse.fixed_image_exact_iff_via_Ch8",
+"survivor": "SupplyRecovery.fixed_image_exact_iff",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "B-526e26d8ce1737cb",
+"file": "CascadeMemory/Successor/RR91/A1.lean",
+"ledger": "c3",
+"old": "RR91.A1.invariant_iff_via_RR06",
+"survivor": "Cascade.Answer.Readings.Space.invariant_iff",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "A-5e825e745eb1153f",
+"file": "CascadeMemory/Successor/Research/A003Critic/Sharp.lean",
+"ledger": "c3",
+"old": "Research.A003Critic.APf",
+"survivor": "Organization.Redescription.Joint.Atomic.Pf",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "A-637d12ccc0f0c981",
+"file": "CascadeMemory/Successor/Research/A003Critic/Sharp.lean",
+"ledger": "c3",
+"old": "Research.A003Critic.APc",
+"survivor": "Organization.Redescription.Joint.Atomic.Pc",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "B-b5ad917fc1ad15bb",
+"file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
+"ledger": "c3",
+"old": "Research.A003.RelaxedSection.section_jointConservative",
+"survivor": "Organization.Redescription.Joint.Section.jointConservative",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "B-cadfb92463275af3",
+"file": "CascadeMemory/Successor/Research/A003/CoParticipation.lean",
+"ledger": "c3",
+"old": "A003.CoParticipation.shareW_symm",
+"survivor": "Organization.Incidence.shareW_symm",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-5cc3a65df3b74194",
+"file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
+"ledger": "c3",
+"old": "PoolingCertificates.Critic.OrigModel.Plan",
+"survivor": "PoolingChoices.Plan (with run, Wins, Same, Covers)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-5cc3a65df3b74194",
+"file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
+"ledger": "c3",
+"old": "PoolingCertificates.Critic.OrigModel.run",
+"survivor": "PoolingChoices.Plan (with run, Wins, Same, Covers)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-5cc3a65df3b74194",
+"file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
+"ledger": "c3",
+"old": "PoolingCertificates.Critic.OrigModel.Wins",
+"survivor": "PoolingChoices.Plan (with run, Wins, Same, Covers)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-5cc3a65df3b74194",
+"file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
+"ledger": "c3",
+"old": "PoolingCertificates.Critic.OrigModel.Same",
+"survivor": "PoolingChoices.Plan (with run, Wins, Same, Covers)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-5cc3a65df3b74194",
+"file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
+"ledger": "c3",
+"old": "PoolingCertificates.Critic.OrigModel.Covers",
+"survivor": "PoolingChoices.Plan (with run, Wins, Same, Covers)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-5cc3a65df3b74194",
+"file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
+"ledger": "c3",
+"old": "PoolingCertificates.Critic.OrigModel.wins_iff_orig",
+"survivor": "PoolingChoices.Plan (with run, Wins, Same, Covers)",
+"survivor_file": null
+},
+{
+"bridge": false,
 "family": "D-5142261867d4f4dd",
 "file": "NATIVE/LEAN/Cascade/Alternatives.lean",
 "ledger": "foundation",
@@ -3318,6 +4891,78 @@
 "ledger": "lead",
 "old": "Research.A010.CriticSmall.repeat_without_law_match",
 "survivor": "Research.A010.CriticProbes.repeat_without_law_match",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "X-amalg-of-fd",
+"file": null,
+"ledger": "lead",
+"old": "CriticRR13.amalg_of_fdout",
+"survivor": "B1A03.amalg_of_fd, B1A03.amalg_without_fd (RECOVERIES/B1-A03/Lead.lean, the original)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "X-amalg-of-fd",
+"file": null,
+"ledger": "lead",
+"old": "CriticRR13.prod_amalg_no_fd",
+"survivor": "B1A03.amalg_of_fd, B1A03.amalg_without_fd (RECOVERIES/B1-A03/Lead.lean, the original)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "C-dc61c46ec067a0d2",
+"file": null,
+"ledger": "lead",
+"old": "A001.RegionRoute.zoomRel_onRegions",
+"survivor": "A001.RegionRoute.zoomRel_iff_onRegions (new: the two directions as one statement)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "C-dc61c46ec067a0d2",
+"file": null,
+"ledger": "lead",
+"old": "A001.RegionRoute.onRegions_zoomRel",
+"survivor": "A001.RegionRoute.zoomRel_iff_onRegions (new: the two directions as one statement)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-3d36cccda92ccd13",
+"file": null,
+"ledger": "lead",
+"old": "Research.A008.Compose.Triangle.Val",
+"survivor": "Research.A007.Triangle.Val, Research.A007.Triangle.Edge and their Fintype instances (Research/A007/Triangle.lean)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-3d36cccda92ccd13",
+"file": null,
+"ledger": "lead",
+"old": "Research.A008.Compose.Triangle.Edge",
+"survivor": "Research.A007.Triangle.Val, Research.A007.Triangle.Edge and their Fintype instances (Research/A007/Triangle.lean)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-3d36cccda92ccd13",
+"file": null,
+"ledger": "lead",
+"old": "Research.A008.Compose.Triangle.instFintypeVal",
+"survivor": "Research.A007.Triangle.Val, Research.A007.Triangle.Edge and their Fintype instances (Research/A007/Triangle.lean)",
+"survivor_file": null
+},
+{
+"bridge": false,
+"family": "D-3d36cccda92ccd13",
+"file": null,
+"ledger": "lead",
+"old": "Research.A008.Compose.Triangle.instFintypeEdge",
+"survivor": "Research.A007.Triangle.Val, Research.A007.Triangle.Edge and their Fintype instances (Research/A007/Triangle.lean)",
 "survivor_file": null
 },
 {

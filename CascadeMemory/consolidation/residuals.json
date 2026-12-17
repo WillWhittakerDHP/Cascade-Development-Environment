@@ -35,23 +35,6 @@
 },
 {
 "class": "alias_definition",
-"id": "A-5e825e745eb1153f",
-"member_count": 2,
-"members": [
-{
-"file": "Cascade:NATIVE/LEAN/Organization/Redescription/Joint.lean",
-"name": "Organization.Redescription.Joint.Atomic.Pf"
-},
-{
-"file": "CascadeMemory/Successor/Research/A003Critic/Sharp.lean",
-"name": "Research.A003Critic.APf"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
-},
-{
-"class": "alias_definition",
 "id": "A-60b7411a8202b358",
 "member_count": 2,
 "members": [
@@ -66,27 +49,6 @@
 ],
 "status": "merged in part",
 "why": "a ledger merged this family and the finder still reports members: An abbreviation of the organization with no blobs defined upstream. (foundation)"
-},
-{
-"class": "alias_definition",
-"id": "A-637d12ccc0f0c981",
-"member_count": 3,
-"members": [
-{
-"file": "Cascade:NATIVE/LEAN/Cascade/Language/Identifications.lean",
-"name": "Cascade.Language.Completions.Middle.P"
-},
-{
-"file": "Cascade:NATIVE/LEAN/Organization/Redescription/Joint.lean",
-"name": "Organization.Redescription.Joint.Atomic.Pc"
-},
-{
-"file": "CascadeMemory/Successor/Research/A003Critic/Sharp.lean",
-"name": "Research.A003Critic.APc"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
 },
 {
 "class": "alias_definition",
@@ -256,7 +218,7 @@
 {
 "class": "converse_implications",
 "id": "C-dc61c46ec067a0d2",
-"member_count": 4,
+"member_count": 2,
 "members": [
 {
 "file": "CascadeMemory/Inherited/A001/RegionRoute.lean",
@@ -265,18 +227,10 @@
 {
 "file": "CascadeMemory/Inherited/A001/RegionRoute.lean",
 "name": "A001.RegionRoute.onRegions_zoomRel"
-},
-{
-"file": "CascadeMemory/Successor/A001/RegionRoute.lean",
-"name": "A001.RegionRoute.zoomRel_onRegions"
-},
-{
-"file": "CascadeMemory/Successor/A001/RegionRoute.lean",
-"name": "A001.RegionRoute.onRegions_zoomRel"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "merged in part",
+"why": "a ledger merged this family and the finder still reports members: the two theorems were the two directions of one equivalence and nothing used either; one iff now states it. The pinned copy in CascadeMemory/Inherited/A001/RegionRoute.lean keeps the two names as history (lead)"
 },
 {
 "class": "definitional_copy",
@@ -292,8 +246,8 @@
 "name": "B005.WithdrawalSurvival.Realize.X"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "definitional_copy",
@@ -319,23 +273,6 @@
 ],
 "status": "left by the engine",
 "why": "another name, small or a closed example value"
-},
-{
-"class": "definitional_copy",
-"id": "D-017da03b6a9b7310",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean",
-"name": "A003.CorrClosure.NoCover.Fine"
-},
-{
-"file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
-"name": "Critic.RcStrict.Fine"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
 },
 {
 "class": "definitional_copy",
@@ -554,7 +491,7 @@
 }
 ],
 "status": "left by the engine",
-"why": "another name, small or a closed example value; small shape shared by unrelated files"
+"why": "another name, small or a closed example value"
 },
 {
 "class": "definitional_copy",
@@ -743,8 +680,25 @@
 "name": "B005.WithdrawalSurvival.Realize.𝒜₁"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
+},
+{
+"class": "definitional_copy",
+"id": "D-1254a3bcc1b46fb3",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Research/PatternLadderCongruence.lean",
+"name": "Research.PatternLadder.Congruence.Ex.lacksQ"
+},
+{
+"file": "CascadeMemory/Successor/Research/Representatives/Examples.lean",
+"name": "Cascade.Research.Representatives.Subsets.bAbsent"
+}
+],
+"status": "left by the engine",
+"why": "another name, small or a closed example value"
 },
 {
 "class": "definitional_copy",
@@ -1050,7 +1004,7 @@
 "name": "Cascade.Language.Examples.Implication.sig"
 },
 {
-"file": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean",
+"file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion.lean",
 "name": "Cascade.Research.B1A04.sig2"
 }
 ],
@@ -1086,6 +1040,23 @@
 {
 "file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/CompareRoutes.lean",
 "name": "RelevancePilot.pk"
+}
+],
+"status": "left by the engine",
+"why": "another name, small or a closed example value"
+},
+{
+"class": "definitional_copy",
+"id": "D-365871432b818c6b",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/InformationStates.lean",
+"name": "B3A09.InformationStates.rα"
+},
+{
+"file": "CascadeMemory/Successor/Research/Observability/CommonInformation.lean",
+"name": "RR18.CommonInformation.ThreeCorner.ins"
 }
 ],
 "status": "left by the engine",
@@ -1136,6 +1107,23 @@
 ],
 "status": "merged in part",
 "why": "a ledger merged this family and the finder still reports members: Presence.ed repeated the enclosing namespace's ed; deleted. The remaining pair ed / Combined.ge is recorded under retained. (foundation)"
+},
+{
+"class": "definitional_copy",
+"id": "D-3a400e48a3e879b5",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A06/observability/CriticProbe.lean",
+"name": "B3A06.Critic.αB"
+},
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A09/inquiry/InformationStates.lean",
+"name": "B3A09.InformationStates.sα"
+}
+],
+"status": "left by the engine",
+"why": "another name, small or a closed example value"
 },
 {
 "class": "definitional_copy",
@@ -1274,8 +1262,8 @@
 "name": "EntryLedger.Cl"
 }
 ],
-"status": "left by the engine",
-"why": "another name, small or a closed example value"
+"status": "justified-difference",
+"why": "two-constructor inductives with their own constructor names in unrelated subjects (Additivity.Photo, EntryLedger.Cl): relabelled vocabulary, not copies (c3)"
 },
 {
 "class": "definitional_copy",
@@ -1293,6 +1281,23 @@
 ],
 "status": "justified-difference",
 "why": "B3A11.Interfaces.Trap.In is a closed example value of the trap example; the adopted Cascade.Excursion.Unsealed.Face is another example's value that happens to have the same body. A coincidence of closed example values, not one concept; substituting one for the other would make an example depend on an unrelated example (the error of the earlier automatic rounds that this work undid in Grouping and Calibration). (m2)"
+},
+{
+"class": "definitional_copy",
+"id": "D-44b4e69e288260b2",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Research/B007/Missing.lean",
+"name": "B007.Missing.B1.coordObs"
+},
+{
+"file": "CascadeMemory/Successor/Research/B035/GateProfiles.lean",
+"name": "B035.GateProfiles.sel"
+}
+],
+"status": "left by the engine",
+"why": "another name, small or a closed example value"
 },
 {
 "class": "definitional_copy",
@@ -1359,29 +1364,12 @@
 "name": "Cascade.Language.MixedPolarity.sig"
 },
 {
-"file": "CascadeMemory/Successor/Research/B1A04/DisjointUnionBoundary.lean",
+"file": "CascadeMemory/Successor/Research/B1A04/DisjointUnion.lean",
 "name": "Cascade.Research.B1A04.sig1"
 }
 ],
 "status": "merged in part",
 "why": "a ledger merged this family and the finder still reports members: The one-unary-symbol signature defined again downstream; the Ghost example opens MixedPolarity.sig. (foundation)"
-},
-{
-"class": "definitional_copy",
-"id": "D-4b468a135cc83da0",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean",
-"name": "IntegratedRecovery.FixedGraph.LVal"
-},
-{
-"file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean",
-"name": "BookIIAttachment.LVal"
-}
-],
-"status": "left by the engine",
-"why": "small shape shared by unrelated files"
 },
 {
 "class": "definitional_copy",
@@ -1474,7 +1462,7 @@
 }
 ],
 "status": "left by the engine",
-"why": "stated over a copy that is not merged"
+"why": "small shape shared by unrelated files"
 },
 {
 "class": "definitional_copy",
@@ -1530,6 +1518,23 @@
 ],
 "status": "justified-difference",
 "why": "The decidability instances of the two coinciding example predicates of D-ee3de82a51b3c2fd; they stay with their predicates. (m6)"
+},
+{
+"class": "definitional_copy",
+"id": "D-536bcf75ec1bf433",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Atlas/lean/1.0.1/BuildIndex.lean",
+"name": "CascadeInspect.moduleOf?"
+},
+{
+"file": "CascadeMemory/Successor/Research/CE17Lex/Sweep.lean",
+"name": "CE17Lex.modOf"
+}
+],
+"status": "left by the engine",
+"why": "another name, small or a closed example value"
 },
 {
 "class": "definitional_copy",
@@ -1660,6 +1665,23 @@
 },
 {
 "class": "definitional_copy",
+"id": "D-59c0af70f1d6ba20",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Research/Organized/FlatHalpernPearl.lean",
+"name": "RR18.FlatHalpernPearl.Idle.act"
+},
+{
+"file": "CascadeMemory/Successor/Research/RelativeSplitThreeCoords.lean",
+"name": "RelativeSplit.Ternary.L3"
+}
+],
+"status": "left by the engine",
+"why": "another name, small or a closed example value"
+},
+{
+"class": "definitional_copy",
 "id": "D-5bc2d51243efca44",
 "member_count": 2,
 "members": [
@@ -1694,33 +1716,16 @@
 },
 {
 "class": "definitional_copy",
-"id": "D-5cc3a65df3b74194",
+"id": "D-5dc1ea92bc9eef27",
 "member_count": 2,
 "members": [
 {
-"file": "CascadeMemory/Successor/Research/B064/Critic/PoolingCertificatesReview.lean",
-"name": "PoolingCertificates.Critic.OrigModel.Plan"
+"file": "Cascade:NATIVE/LEAN/Cascade/Examples/Inference.lean",
+"name": "Cascade.Examples.Inference.wV"
 },
 {
-"file": "CascadeMemory/Successor/Research/PoolingChoices.lean",
-"name": "PoolingChoices.Plan"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
-},
-{
-"class": "definitional_copy",
-"id": "D-5da7db4a7924c9d1",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean",
-"name": "IntegratedRecovery.FixedGraph.G"
-},
-{
-"file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean",
-"name": "BookIIR.Gr"
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/degrees/CriticProbe.lean",
+"name": "CriticProbe.W"
 }
 ],
 "status": "left by the engine",
@@ -1791,8 +1796,8 @@
 "name": "B005.WithdrawalSurvival.Realize.Ex₂"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "definitional_copy",
@@ -1898,23 +1903,6 @@
 },
 {
 "class": "definitional_copy",
-"id": "D-6f948b061f4f1ce6",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/Research/A002/CallLocality.lean",
-"name": "A002.ckeys"
-},
-{
-"file": "CascadeMemory/Successor/Research/A002Critic/Probe.lean",
-"name": "A002Critic.ckeys"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
-},
-{
-"class": "definitional_copy",
 "id": "D-6ff4ee9d55bf86b6",
 "member_count": 2,
 "members": [
@@ -1980,6 +1968,23 @@
 {
 "file": "CascadeMemory/Successor/Research/B027/HistoryRecords.lean",
 "name": "B027.HistoryRecords.Ex8.E₁cross"
+}
+],
+"status": "left by the engine",
+"why": "another name, small or a closed example value"
+},
+{
+"class": "definitional_copy",
+"id": "D-70b4f597d3bfec05",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Research/B030/Critic/BooleanTriangleCensus.lean",
+"name": "Research.B030.CriticCensus.mem4"
+},
+{
+"file": "CascadeMemory/Successor/Research/SixStateReplacement.lean",
+"name": "SixStateReplacement.tgt"
 }
 ],
 "status": "left by the engine",
@@ -2229,7 +2234,7 @@
 {
 "class": "definitional_copy",
 "id": "D-7b957dabec69b474",
-"member_count": 4,
+"member_count": 3,
 "members": [
 {
 "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Examples.lean",
@@ -2240,16 +2245,33 @@
 "name": "VersionNRecovery.ScopeCollision.arity"
 },
 {
-"file": "CascadeMemory/Successor/Research/B012/ScopeCollisionR8.lean",
-"name": "B012.ScopeCollisionR8.arity"
-},
-{
 "file": "CascadeMemory/Successor/Research/RR13/ScopeBridgeExamples.lean",
 "name": "RR13.ScopeBridge.Examples.ar"
 }
 ],
 "status": "left by the engine",
 "why": "another name, small or a closed example value"
+},
+{
+"class": "definitional_copy",
+"id": "D-7bbf6e6a1336ed0a",
+"member_count": 3,
+"members": [
+{
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A13/state/Views.lean",
+"name": "B3A13.Views.Three.intended"
+},
+{
+"file": "CascadeMemory/Successor/Research/A009/Settle.lean",
+"name": "A009.Settle.Gap.t"
+},
+{
+"file": "CascadeMemory/Successor/Research/B042/CarryOver.lean",
+"name": "B042.Mirror.unit"
+}
+],
+"status": "merged in part",
+"why": "a ledger merged this family and the finder still reports members: One settling framework: namespace A009.Settle in Research/A009/{Settle,Obstruct,FreeAccess,Characterize}.lean is the single home. B050/Remedy.lean imports it (its Strat/Within/cell/settles/Settleable/settles_mono/settleable_subset deleted); the byte-equal originals A009/{Settle,Obstruct,FreeAccess}.lean and the excerpt Research/A009Copy/Settle.lean were deleted as files; Choice copies deleted. Caller rewrites for the cluster are counted on D-a2a2 (commit 83c92340) and D-c8e1 (commit a945ea5f). (m1)"
 },
 {
 "class": "definitional_copy",
@@ -2398,7 +2420,7 @@
 {
 "class": "definitional_copy",
 "id": "D-862fa867b9b3e59e",
-"member_count": 3,
+"member_count": 2,
 "members": [
 {
 "file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean",
@@ -2406,15 +2428,32 @@
 },
 {
 "file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
-"name": "Critic.RcStrict.Coarse"
-},
-{
-"file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
 "name": "Critic.NotCBack.Coarse"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "merged in part",
+"why": "a ledger merged this family and the finder still reports members: RcStrict's copy merged; NotCBack's justified (c3)"
+},
+{
+"class": "definitional_copy",
+"id": "D-86ecf81e18e19546",
+"member_count": 3,
+"members": [
+{
+"file": "CascadeMemory/Successor/Research/A010/Recurrence.lean",
+"name": "Research.A010.Lamp.cObs"
+},
+{
+"file": "CascadeMemory/Successor/Research/B003/Refinement.lean",
+"name": "B003.Refinement.FourPoint.q"
+},
+{
+"file": "CascadeMemory/Successor/Research/B005/Compression.lean",
+"name": "B005.Compression.qL"
+}
+],
+"status": "left by the engine",
+"why": "another name, small or a closed example value"
 },
 {
 "class": "definitional_copy",
@@ -2556,6 +2595,23 @@
 },
 {
 "class": "definitional_copy",
+"id": "D-917f99814031863a",
+"member_count": 2,
+"members": [
+{
+"file": "Cascade:NATIVE/LEAN/Cascade/Abstraction.lean",
+"name": "Cascade.Abstraction.α6"
+},
+{
+"file": "CascadeMemory/Successor/RECOVERIES/gen9-recovery/lean/Gen9Recovery/RepeatedChanges.lean",
+"name": "Gen9Recovery.RepeatedChanges.Cycle.κ"
+}
+],
+"status": "left by the engine",
+"why": "another name, small or a closed example value"
+},
+{
+"class": "definitional_copy",
 "id": "D-91bd9f710994c3bb",
 "member_count": 2,
 "members": [
@@ -2590,6 +2646,23 @@
 },
 {
 "class": "definitional_copy",
+"id": "D-930d802d8afe1f60",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Research/B030/WindowExamples.lean",
+"name": "Research.B030.Windows.chHex"
+},
+{
+"file": "CascadeMemory/Successor/Research/B046/Additivity.lean",
+"name": "CascadeResearch.Additivity.uI"
+}
+],
+"status": "left by the engine",
+"why": "another name, small or a closed example value"
+},
+{
+"class": "definitional_copy",
 "id": "D-94ad04c678ac1eeb",
 "member_count": 2,
 "members": [
@@ -2604,23 +2677,6 @@
 ],
 "status": "left by the engine",
 "why": "another name, small or a closed example value"
-},
-{
-"class": "definitional_copy",
-"id": "D-9608d65f81b616e2",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean",
-"name": "Corpus.Withdrawal.nonemptyOrInf"
-},
-{
-"file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
-"name": "B006.Grounds.Unon"
-}
-],
-"status": "blocked",
-"why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree. (m5)"
 },
 {
 "class": "definitional_copy",
@@ -2768,23 +2824,6 @@
 ],
 "status": "left by the engine",
 "why": "another name, small or a closed example value"
-},
-{
-"class": "definitional_copy",
-"id": "D-9df461912111bc45",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean",
-"name": "A003.CorrClosure.NoCover.C"
-},
-{
-"file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
-"name": "Critic.RcStrict.C"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
 },
 {
 "class": "definitional_copy",
@@ -3004,8 +3043,8 @@
 "name": "B005.WithdrawalSurvival.Realize.prem"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "definitional_copy",
@@ -3341,8 +3380,8 @@
 "name": "B005.WithdrawalSurvival.Realize.𝒜₂"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "definitional_copy",
@@ -3385,7 +3424,7 @@
 {
 "class": "definitional_copy",
 "id": "D-c29c9645e2d3e07e",
-"member_count": 3,
+"member_count": 5,
 "members": [
 {
 "file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
@@ -3396,8 +3435,16 @@
 "name": "B3A08.Grouping.Route.route"
 },
 {
+"file": "CascadeMemory/Successor/Research/B007/CorrectionReach.lean",
+"name": "B007.CorrectionReach.ChainComputed.mixC"
+},
+{
 "file": "CascadeMemory/Successor/Research/B042/Calibration.lean",
 "name": "B042.Calibration.P1"
+},
+{
+"file": "CascadeMemory/Successor/Research/RR13/ShrinkComplete.lean",
+"name": "RR13.ShrinkComplete.Example.X"
 }
 ],
 "status": "left by the engine",
@@ -3486,23 +3533,6 @@
 ],
 "status": "merged in part",
 "why": "a ledger merged this family and the finder still reports members: The case restates the split of the example it varies; it now opens that split. (foundation)"
-},
-{
-"class": "definitional_copy",
-"id": "D-c8f41bb2ee275339",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean",
-"name": "Corpus.Withdrawal.infSets"
-},
-{
-"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
-"name": "B005.MeetFutures.infSets"
-}
-],
-"status": "blocked",
-"why": "blocked: the other member is in the maintained Corpus (CascadeMemory/Corpus/Withdrawal), which the successor tree build cannot import (tree.py puts only the build output and the foundation on LEAN_PATH; the engine sets these aside \"with the corpus\"). Deleting the successor copy would leave its callers with no definition to name. Needs the lead: either make the Corpus importable from the successor tree or assign the pair with the Corpus. (m3)"
 },
 {
 "class": "definitional_copy",
@@ -3741,8 +3771,8 @@
 "name": "B005.WithdrawalSurvival.Realize.Ex₁"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "definitional_copy",
@@ -4071,23 +4101,6 @@
 },
 {
 "class": "definitional_copy",
-"id": "D-e54ccb3c777de727",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean",
-"name": "Corpus.Withdrawal.tails"
-},
-{
-"file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
-"name": "B006.Grounds.Utail"
-}
-],
-"status": "blocked",
-"why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree. (m5)"
-},
-{
-"class": "definitional_copy",
 "id": "D-e60792e3b59bbb42",
 "member_count": 9,
 "members": [
@@ -4134,7 +4147,7 @@
 {
 "class": "definitional_copy",
 "id": "D-e6e5a2cac09bf106",
-"member_count": 3,
+"member_count": 2,
 "members": [
 {
 "file": "CascadeMemory/Corpus/Withdrawal/Generated.lean",
@@ -4143,14 +4156,10 @@
 {
 "file": "CascadeMemory/Inherited/B005/WithdrawalSurvival.lean",
 "name": "B005.WithdrawalSurvival.Realize.up"
-},
-{
-"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
-"name": "B005.WithdrawalSurvival.Realize.up"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "definitional_copy",
@@ -4193,6 +4202,23 @@
 ],
 "status": "pinned history",
 "why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+},
+{
+"class": "definitional_copy",
+"id": "D-e8caa608ceb4a3b4",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Research/Observability/CommonInformation.lean",
+"name": "RR18.CommonInformation.ThreeCorner.outs"
+},
+{
+"file": "CascadeMemory/Successor/Research/RelativeSplitThreeCoords.lean",
+"name": "RelativeSplit.Ternary.P3"
+}
+],
+"status": "left by the engine",
+"why": "another name, small or a closed example value"
 },
 {
 "class": "definitional_copy",
@@ -4293,8 +4319,8 @@
 "name": "B005.WithdrawalSurvival.Realize.q"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "definitional_copy",
@@ -4366,23 +4392,6 @@
 },
 {
 "class": "definitional_copy",
-"id": "D-f4e7318e0c2504a5",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/B036/ArrestSeparation.lean",
-"name": "B036.ArrestSeparation.Order"
-},
-{
-"file": "CascadeMemory/Successor/Research/BarrierPreemptionHPFast.lean",
-"name": "BarrierPreemptionHPFast.Order"
-}
-],
-"status": "untouched",
-"why": "not in my assignment, seen on rescan: the inductive type B036.ArrestSeparation.Order (mine) has the same constructors as BarrierPreemptionHPFast.Order (another group); B036/ArrestSeparation.lean looks like a later statement of the same scenario. Left for the lead to assign to one side (m3)"
-},
-{
-"class": "definitional_copy",
 "id": "D-f55c17cd1c80a6f1",
 "member_count": 2,
 "members": [
@@ -4450,8 +4459,8 @@
 "name": "B005.WithdrawalSurvival.FutureEquiv"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "definitional_copy",
@@ -4561,6 +4570,23 @@
 },
 {
 "class": "definitional_copy",
+"id": "D-fdeb7c085e828e34",
+"member_count": 2,
+"members": [
+{
+"file": "Cascade:NATIVE/LEAN/Cascade/Support.lean",
+"name": "Cascade.Support.Alternatives.prem"
+},
+{
+"file": "CascadeMemory/Successor/RECOVERIES/gen9-coverage/lean/Gen9Coverage/Withdrawal.lean",
+"name": "Gen9Coverage.Withdrawal.SameFamily.prem₁"
+}
+],
+"status": "left by the engine",
+"why": "another name, small or a closed example value"
+},
+{
+"class": "definitional_copy",
 "id": "D-fe157af2a64f6bd7",
 "member_count": 2,
 "members": [
@@ -4630,23 +4656,6 @@
 ],
 "status": "blocked",
 "why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree. (m5)"
-},
-{
-"class": "definitional_copy_loose",
-"id": "M-94d833b01a37f0ed",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/Research/B010/Comparisons.lean",
-"name": "B010.Comparisons.Down"
-},
-{
-"file": "CascadeMemory/Successor/Research/ConsequenceExchange.lean",
-"name": "ConsequenceExchange.Require.cl"
-}
-],
-"status": "justified-difference",
-"why": "B010.Comparisons.Down and ConsequenceExchange.Require.cl are both a lower closure, in two unrelated vocabularies (menus of comparisons; requirement under a preorder as a consequence operator), each with its own lemmas. Both should become Mathlib's lowerClosure rather than one another; not done in this pass. (m1)"
 },
 {
 "class": "definitional_copy_loose",
@@ -4740,7 +4749,7 @@
 {
 "class": "definitional_copy_loose",
 "id": "M-e95b74f69c4e6fa7",
-"member_count": 4,
+"member_count": 3,
 "members": [
 {
 "file": "CascadeMemory/Corpus/Withdrawal/Generated.lean",
@@ -4753,10 +4762,6 @@
 {
 "file": "CascadeMemory/Successor/Research/A008/Compose.lean",
 "name": "Research.A008.Compose.up"
-},
-{
-"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
-"name": "B005.WithdrawalSurvival.Realize.up"
 }
 ],
 "status": "blocked",
@@ -4814,25 +4819,8 @@
 "name": "B005.WithdrawalSurvival.Realize.antichain₂"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
-},
-{
-"class": "duplicate_statement",
-"id": "S-024c13dd3bd1c0f9",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Inherited/A001/RegionRoute.lean",
-"name": "A001.RegionRoute.onRegions_zoomRel"
-},
-{
-"file": "CascadeMemory/Successor/A001/RegionRoute.lean",
-"name": "A001.RegionRoute.onRegions_zoomRel"
-}
-],
 "status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -4848,8 +4836,8 @@
 "name": "B005.WithdrawalSurvival.Realize.withdraw01_keeps₁"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -4882,8 +4870,8 @@
 "name": "RR13.replaceable_id"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file. (m4)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m4 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -4918,23 +4906,6 @@
 ],
 "status": "pinned history",
 "why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
-},
-{
-"class": "duplicate_statement",
-"id": "S-09b31d028904aaa4",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Inherited/B005/WithdrawalSurvival.lean",
-"name": "B005.WithdrawalSurvival.isSupport_withdraw_iff"
-},
-{
-"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
-"name": "B005.WithdrawalSurvival.isSupport_withdraw_iff"
-}
-],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
 },
 {
 "class": "duplicate_statement",
@@ -4984,25 +4955,8 @@
 "name": "B005.WithdrawalSurvival.Realize.relevant₁"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
-},
-{
-"class": "duplicate_statement",
-"id": "S-0c5f497c8169662c",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/Research/A002/CallLocality.lean",
-"name": "A002.ckeys_law_none"
-},
-{
-"file": "CascadeMemory/Successor/Research/A002Critic/Probe.lean",
-"name": "A002Critic.law_none"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5018,8 +4972,8 @@
 "name": "RR13.replaceable_top_iff"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file. (m4)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m4 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5069,8 +5023,8 @@
 "name": "B005.WithdrawalSurvival.Realize.single₁"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5091,23 +5045,6 @@
 },
 {
 "class": "duplicate_statement",
-"id": "S-15f90a0f60d577e0",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean",
-"name": "Corpus.Withdrawal.isUpperSet_tails"
-},
-{
-"file": "CascadeMemory/Successor/Research/B006/Grounds.lean",
-"name": "B006.Grounds.Utail_upper"
-}
-],
-"status": "blocked",
-"why": "blocked: owner maintained subject. The survivor lives in a maintained subject (CascadeMemory/Corpus or CascadeMemory/Inherited), whose modules are compiled with the repository as root (CascadeMemory.Corpus.…) and are not on the successor tree build path; no successor file imports one, and migrate.py leaves families with a maintained-subject member to be \"handled with the corpus\". The research copy in the m5 file cannot be pointed at the survivor from inside the tree. (m5)"
-},
-{
-"class": "duplicate_statement",
 "id": "S-17de261d61cc80ce",
 "member_count": 2,
 "members": [
@@ -5120,8 +5057,8 @@
 "name": "B005.WithdrawalSurvival.essential_iff_mem_sInter"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5176,23 +5113,6 @@
 },
 {
 "class": "duplicate_statement",
-"id": "S-1de6a781ff3baa08",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/RECOVERIES/RR-06/Fields.lean",
-"name": "SupplyRecovery.fixed_image_exact_iff"
-},
-{
-"file": "CascadeMemory/Successor/RR91/A1Converse.lean",
-"name": "RR91.A1Converse.fixed_image_exact_iff_via_Ch8"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
-},
-{
-"class": "duplicate_statement",
 "id": "S-1ec6b4054828227e",
 "member_count": 2,
 "members": [
@@ -5205,8 +5125,8 @@
 "name": "B005.WithdrawalSurvival.futureEquiv_iff_restricted_supports"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5261,23 +5181,6 @@
 },
 {
 "class": "duplicate_statement",
-"id": "S-2bcd739d254b0610",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/Research/A003/CorrClosure.lean",
-"name": "A003.CorrClosure.transR_tc_exact_iff_of_tgt"
-},
-{
-"file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
-"name": "Critic.closure_law_rival"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
-},
-{
-"class": "duplicate_statement",
 "id": "S-3063084071051640",
 "member_count": 2,
 "members": [
@@ -5290,8 +5193,8 @@
 "name": "B005.WithdrawalSurvival.supports_coarsest"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5324,8 +5227,8 @@
 "name": "B005.WithdrawalSurvival.futureEquiv_iff_supports"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5341,8 +5244,8 @@
 "name": "B005.WithdrawalSurvival.Realize.isSupport_iff"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5375,8 +5278,8 @@
 "name": "B005.WithdrawalSurvival.Realize.single₂"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5430,8 +5333,8 @@
 "name": "RR13.withdraw_duplicate"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file. (m4)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m4 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5448,7 +5351,7 @@
 }
 ],
 "status": "left by the engine",
-"why": "stated over a copy that is not merged"
+"why": "small shape shared by unrelated files"
 },
 {
 "class": "duplicate_statement",
@@ -5464,8 +5367,8 @@
 "name": "B005.WithdrawalSurvival.FutureEquiv.supports"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5532,8 +5435,8 @@
 "name": "B005.WithdrawalSurvival.isSupport_sub_iff"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5566,25 +5469,8 @@
 "name": "B005.WithdrawalSurvival.Realize.excludes_iff"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
-},
-{
-"class": "duplicate_statement",
-"id": "S-616255c2f3ec3782",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/Research/A002/CallLocality.lean",
-"name": "A002.ckeys_law_some"
-},
-{
-"file": "CascadeMemory/Successor/Research/A002Critic/Probe.lean",
-"name": "A002Critic.law_some"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5600,8 +5486,8 @@
 "name": "B005.WithdrawalSurvival.withdraw_irrelevant_excludes"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5623,7 +5509,7 @@
 {
 "class": "duplicate_statement",
 "id": "S-6af8db828cce435e",
-"member_count": 3,
+"member_count": 2,
 "members": [
 {
 "file": "CascadeMemory/Corpus/Withdrawal/Recovers.lean",
@@ -5632,14 +5518,10 @@
 {
 "file": "CascadeMemory/Inherited/B005/WithdrawalSurvival.lean",
 "name": "B005.WithdrawalSurvival.survival"
-},
-{
-"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
-"name": "B005.WithdrawalSurvival.survival"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5712,7 +5594,7 @@
 {
 "class": "duplicate_statement",
 "id": "S-73d7a7767b4e2ee2",
-"member_count": 3,
+"member_count": 2,
 "members": [
 {
 "file": "CascadeMemory/Corpus/Withdrawal/Recovers.lean",
@@ -5721,14 +5603,10 @@
 {
 "file": "CascadeMemory/Inherited/B005/WithdrawalSurvival.lean",
 "name": "B005.WithdrawalSurvival.withdraw_survives_iff"
-},
-{
-"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
-"name": "B005.WithdrawalSurvival.withdraw_survives_iff"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5744,8 +5622,8 @@
 "name": "B005.WithdrawalSurvival.withdraw_irrelevant_relevant"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5834,23 +5712,6 @@
 },
 {
 "class": "duplicate_statement",
-"id": "S-8e6263f6dacedd3e",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Corpus/Withdrawal/Infinite.lean",
-"name": "Corpus.Withdrawal.isUpperSet_infSets"
-},
-{
-"file": "CascadeMemory/Successor/Research/B005/MeetFutures.lean",
-"name": "B005.MeetFutures.isUpperSet_infSets"
-}
-],
-"status": "blocked",
-"why": "blocked: the other member is in the maintained Corpus (CascadeMemory/Corpus/Withdrawal), which the successor tree build cannot import (tree.py puts only the build output and the foundation on LEAN_PATH; the engine sets these aside \"with the corpus\"). Deleting the successor copy would leave its callers with no definition to name. Needs the lead: either make the Corpus importable from the successor tree or assign the pair with the Corpus. (m3)"
-},
-{
-"class": "duplicate_statement",
 "id": "S-8ec9008dc7660432",
 "member_count": 2,
 "members": [
@@ -5863,8 +5724,8 @@
 "name": "RR13.replaceable_of_coarser"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file. (m4)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m4 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -5940,23 +5801,6 @@
 },
 {
 "class": "duplicate_statement",
-"id": "S-9df5eb615cb4a5e4",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/StateObservation.lean",
-"name": "BookIII.Research.StateObservation.Hysteresis.relay_grain_resolves"
-},
-{
-"file": "CascadeMemory/Successor/COMMISSIONS/B3-A01/state/critic/CriticProbe.lean",
-"name": "Critic.fine_grain_resolves"
-}
-],
-"status": "blocked",
-"why": "blocked: owner of COMMISSIONS/B3-A01/state/critic/CriticProbe.lean. Critic.fine_grain_resolves there restates Hysteresis.relay_grain_resolves of the file it imports (mine); the copy to delete is the critic's. Appeared after the first rescan. (m4)"
-},
-{
-"class": "duplicate_statement",
 "id": "S-9eb1709e0532094b",
 "member_count": 2,
 "members": [
@@ -6003,8 +5847,8 @@
 "name": "B005.WithdrawalSurvival.Realize.relevant₂"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6020,8 +5864,8 @@
 "name": "B005.WithdrawalSurvival.excludes_iff_exists_support"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6088,8 +5932,8 @@
 "name": "B005.WithdrawalSurvival.future_needs_finite"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6105,13 +5949,13 @@
 "name": "B005.WithdrawalSurvival.withdraw_irrelevant_supports"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
 "id": "S-af2e25cf62804ded",
-"member_count": 3,
+"member_count": 2,
 "members": [
 {
 "file": "CascadeMemory/Corpus/Withdrawal/Recovers.lean",
@@ -6120,14 +5964,10 @@
 {
 "file": "CascadeMemory/Inherited/B005/WithdrawalSurvival.lean",
 "name": "B005.WithdrawalSurvival.withdraw_kills_iff"
-},
-{
-"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
-"name": "B005.WithdrawalSurvival.withdraw_kills_iff"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6145,23 +5985,6 @@
 ],
 "status": "pinned history",
 "why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
-},
-{
-"class": "duplicate_statement",
-"id": "S-b430878b71e56f20",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/RECOVERIES/RR-04/FixedGraph.lean",
-"name": "IntegratedRecovery.FixedGraph.completes"
-},
-{
-"file": "CascadeMemory/Successor/RECOVERIES/RelevancePilot/HistoricalCounting.lean",
-"name": "BookIIR.Gr_completes"
-}
-],
-"status": "left by the engine",
-"why": "another name, small or a closed example value"
 },
 {
 "class": "duplicate_statement",
@@ -6228,8 +6051,8 @@
 "name": "B005.WithdrawalSurvival.single_withdraw_iff_not_essential"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6330,8 +6153,8 @@
 "name": "B005.WithdrawalSurvival.Realize.withdraw01_kills₂"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6349,6 +6172,23 @@
 ],
 "status": "merged in part",
 "why": "a ledger merged this family and the finder still reports members: the research file's theorem had no caller in the tree; the maintained statement is the survivor and the pinned copy under Inherited/RR13 is unchanged (maintained)"
+},
+{
+"class": "duplicate_statement",
+"id": "S-ce46b0bf168b9d4b",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Research/A007/Triangle.lean",
+"name": "Research.A007.Triangle.field_e13_J_e13"
+},
+{
+"file": "CascadeMemory/Successor/Research/A007/TwoNodeTriangle.lean",
+"name": "Research.A007.TwoNode.TriangleCheck.field_e13_by_path"
+}
+],
+"status": "justified-difference",
+"why": "an alternative proof that is the file's result: item 4 derives the triangle's field on e13 from the path theorem, where Research.A007.Triangle.field_e13_J_e13 computes it by enumeration; the next theorem, chain_eq_enumerated, compares the two. Recorded in ledger/kept.json so the engine does not merge it (lead)"
 },
 {
 "class": "duplicate_statement",
@@ -6398,8 +6238,8 @@
 "name": "RR13.essential_iff_indispensable_top"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner the corpus (lead). The other members are the maintained subject's verbatim pin CascadeMemory/Inherited/RR13/Ch9Relations.lean (kept for SameStatement checks, excluded from the population by assemble.py) and its recoveries in CascadeMemory/Corpus/Withdrawal; none is a tree file and the tree build cannot import them. The tree file is byte-identical to the pin and nothing in the tree imports it, so the merge is one decision about the pin, not about this file. (m4)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m4 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6432,8 +6272,8 @@
 "name": "B005.WithdrawalSurvival.Realize.supports₁"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6449,8 +6289,8 @@
 "name": "B005.WithdrawalSurvival.Realize.hull_forgets"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6466,8 +6306,8 @@
 "name": "B005.WithdrawalSurvival.Realize.essential_relevant_coincide"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6483,8 +6323,8 @@
 "name": "B005.WithdrawalSurvival.withdraw_irrelevant_essential"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6500,8 +6340,8 @@
 "name": "B005.WithdrawalSurvival.Realize.antichain₁"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6573,23 +6413,6 @@
 },
 {
 "class": "duplicate_statement",
-"id": "S-f2c72a0eeead3b8a",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Inherited/A001/RegionRoute.lean",
-"name": "A001.RegionRoute.zoomRel_onRegions"
-},
-{
-"file": "CascadeMemory/Successor/A001/RegionRoute.lean",
-"name": "A001.RegionRoute.zoomRel_onRegions"
-}
-],
-"status": "pinned history",
-"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
-},
-{
-"class": "duplicate_statement",
 "id": "S-f519fbac201561a8",
 "member_count": 2,
 "members": [
@@ -6619,8 +6442,8 @@
 "name": "B005.WithdrawalSurvival.Realize.supports₂"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6636,8 +6459,8 @@
 "name": "B005.WithdrawalSurvival.single_withdraw_iff"
 }
 ],
-"status": "blocked",
-"why": "blocked: owner corpus (maintained subject). The surviving copy is in CascadeMemory/Inherited/B005/WithdrawalSurvival.lean or CascadeMemory/Corpus/Withdrawal/*; Research/B005/WithdrawalSurvival.lean is byte-identical to the Inherited file, but maintained subjects are not on the tree build LEAN_PATH, so a tree file cannot import them, and migrate.py sets these families aside \"with the corpus\". Deleting the research file needs the lead's decision on how tree files reach maintained subjects. (m1)"
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history; m1 had recorded it as blocked"
 },
 {
 "class": "duplicate_statement",
@@ -6692,12 +6515,12 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "duplicate_statement_loose",
 "id": "B-20368daadf0cbb95",
-"member_count": 3,
+"member_count": 2,
 "members": [
 {
 "file": "CascadeMemory/Corpus/Withdrawal/Exclusion.lean",
@@ -6706,31 +6529,10 @@
 {
 "file": "CascadeMemory/Inherited/B005/WithdrawalSurvival.lean",
 "name": "B005.WithdrawalSurvival.isSupport_withdraw_iff"
-},
-{
-"file": "CascadeMemory/Successor/Research/B005/WithdrawalSurvival.lean",
-"name": "B005.WithdrawalSurvival.isSupport_withdraw_iff"
 }
 ],
 "status": "merged in part",
 "why": "a ledger merged this family and the finder still reports members: a recovery theorem that only restated the corpus theorem; the `recovers:` line now sits on the corpus theorem; the two differed only in which arguments are implicit (maintained)"
-},
-{
-"class": "duplicate_statement_loose",
-"id": "B-526e26d8ce1737cb",
-"member_count": 2,
-"members": [
-{
-"file": "Cascade:NATIVE/LEAN/Cascade/Answer/Readings.lean",
-"name": "Cascade.Answer.Readings.Space.invariant_iff"
-},
-{
-"file": "CascadeMemory/Successor/RR91/A1.lean",
-"name": "RR91.A1.invariant_iff_via_RR06"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
 },
 {
 "class": "duplicate_statement_loose",
@@ -6785,41 +6587,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
-},
-{
-"class": "duplicate_statement_loose",
-"id": "B-b5ad917fc1ad15bb",
-"member_count": 2,
-"members": [
-{
-"file": "Cascade:NATIVE/LEAN/Organization/Redescription/Joint.lean",
-"name": "Organization.Redescription.Joint.Section.jointConservative"
-},
-{
-"file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
-"name": "Research.A003.RelaxedSection.section_jointConservative"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
-},
-{
-"class": "duplicate_statement_loose",
-"id": "B-cadfb92463275af3",
-"member_count": 2,
-"members": [
-{
-"file": "Cascade:NATIVE/LEAN/Organization/Incidence.lean",
-"name": "Organization.Incidence.shareW_symm"
-},
-{
-"file": "CascadeMemory/Successor/Research/A003/CoParticipation.lean",
-"name": "A003.CoParticipation.shareW_symm"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "duplicate_statement_loose",
@@ -6836,7 +6604,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "duplicate_statement_loose",
@@ -6887,7 +6655,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "duplicate_statement_reordered",
@@ -6937,13 +6705,13 @@
 "name": "A003.CoParticipation.cov_right"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "cov_left/cov_right are the two projections of ShareW (left and right element), not one statement (c3)"
 },
 {
 "class": "duplicate_statement_reordered",
 "id": "O-40c952ca6ca14a35",
-"member_count": 3,
+"member_count": 2,
 "members": [
 {
 "file": "Cascade:NATIVE/LEAN/Organization/Redescription/Joint.lean",
@@ -6952,14 +6720,10 @@
 {
 "file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
 "name": "Research.A003.RelaxedSection.RelSection.jointConservative"
-},
-{
-"file": "CascadeMemory/Successor/Research/A003/RelaxedSection.lean",
-"name": "Research.A003.RelaxedSection.section_jointConservative"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "RelSection.jointConservative assumes only a relaxed section (strictly weaker than Section: WithoutSection has one and no section); the release theorem is its special case (c3)"
 },
 {
 "class": "duplicate_statement_reordered",
@@ -6976,7 +6740,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "duplicate_statement_reordered",
@@ -7027,7 +6791,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "duplicate_statement_reordered",
@@ -7047,8 +6811,8 @@
 "name": "A001.RegionRoute.zoom_exact_of_regions"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "the research member is gone from the tree (only the pinned copy in CascadeMemory/Inherited holds zoom_exact_of_regions); of the two adopted theorems, the foundation ledger (E-84f3a01ac39c1716) keeps Cascade.Relational.zoom_exact_via_exchange as the alternative proof of Cascade.Abstraction.zoom_exact through the exchange law (lead)"
 },
 {
 "class": "duplicate_statement_reordered",
@@ -7065,7 +6829,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "duplicate_statement_reordered",
@@ -7099,7 +6863,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "duplicate_statement_reordered",
@@ -7182,8 +6946,8 @@
 "name": "A003.CorrClosure.tgt_mem"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "CorrClosure.src_mem/tgt_mem: source and target membership, mirror statements (c3)"
 },
 {
 "class": "duplicate_statement_reordered",
@@ -7532,7 +7296,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "equivalence_proof",
@@ -7816,8 +7580,8 @@
 "member_count": 2,
 "members": [
 {
-"file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
-"name": "Research.B048.OrderedCuts.proj"
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A10/histories/Joint.lean",
+"name": "CascadeResearch.Histories.proj"
 },
 {
 "file": "CascadeMemory/Successor/Research/B048/OrderedCuts.lean",
@@ -7934,8 +7698,8 @@
 "name": "A002.Nested.NSpec.subN"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "NestedProduct.subN is defined by cases from tkids and cells; not equivalent notions (finder match on shared shape) (c3)"
 },
 {
 "class": "equivalence_proof",
@@ -8019,8 +7783,8 @@
 "name": "SignalGrounds.Derivable"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "SignalGrounds.grounded_iff_derivable is the file's theorem: the withholding test (Grounded) equals inductive derivability (Derivable); two characterizations is the content (c3)"
 },
 {
 "class": "equivalence_proof",
@@ -8461,8 +8225,8 @@
 "name": "A002.Nested.NSpec.subN"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "as E-83a265e59c66c07d: subN's leaf case is cells (c3)"
 },
 {
 "class": "equivalence_proof",
@@ -8599,23 +8363,6 @@
 ],
 "status": "justified-difference",
 "why": "conditional: Completes is Resolves at the paired observation (schema, residual); it equals Resolves at the residual alone only when the schema is constant (m3)"
-},
-{
-"class": "equivalence_proof",
-"id": "E-daf837ccff0b0057",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/Research/B023/TilingContact.lean",
-"name": "Research.B023.Tiling.Adj"
-},
-{
-"file": "CascadeMemory/Successor/Research/B023/TilingContact.lean",
-"name": "Research.B023.Tiling.contact"
-}
-],
-"status": "justified-difference",
-"why": "contact is Meets read as an observation of a configuration; it is index adjacency only on tilings (A2), not on the sorted family (A3). (m4)"
 },
 {
 "class": "equivalence_proof",
@@ -8844,6 +8591,23 @@
 },
 {
 "class": "half_of_iff",
+"id": "H-2a05a581d4ab95e8",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Inherited/A001/RegionRoute.lean",
+"name": "A001.RegionRoute.onRegions_zoomRel"
+},
+{
+"file": "CascadeMemory/Successor/A001/RegionRoute.lean",
+"name": "A001.RegionRoute.zoomRel_iff_onRegions"
+}
+],
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
+},
+{
+"class": "half_of_iff",
 "id": "H-2de26b73f3db64f9",
 "member_count": 2,
 "members": [
@@ -8960,6 +8724,23 @@
 ],
 "status": "merged in part",
 "why": "a ledger merged this family and the finder still reports members: One direction of the equivalence restated with its own proof; callers use the equivalence. (foundation)"
+},
+{
+"class": "half_of_iff",
+"id": "H-8b041215730238f3",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Inherited/A001/RegionRoute.lean",
+"name": "A001.RegionRoute.zoomRel_onRegions"
+},
+{
+"file": "CascadeMemory/Successor/A001/RegionRoute.lean",
+"name": "A001.RegionRoute.zoomRel_iff_onRegions"
+}
+],
+"status": "pinned history",
+"why": "the other members are pinned copies of research sources (Inherited/, bridges/), kept as history"
 },
 {
 "class": "half_of_iff",
@@ -9100,7 +8881,7 @@
 {
 "class": "relabelled_type",
 "id": "U-2a0229e7a7c769ea",
-"member_count": 65,
+"member_count": 64,
 "members": [
 {
 "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Coverage.lean",
@@ -9174,7 +8955,7 @@
 {
 "class": "relabelled_type",
 "id": "U-3741db148110bdd1",
-"member_count": 49,
+"member_count": 48,
 "members": [
 {
 "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Coverage.lean",
@@ -9293,16 +9074,16 @@
 "member_count": 2,
 "members": [
 {
-"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Redundant.lean",
-"name": "B3A05.Redundant.Outside"
+"file": "CascadeMemory/Successor/COMMISSIONS/B3-A05/exterior/Drain.lean",
+"name": "B3A05.Outside"
 },
 {
 "file": "CascadeMemory/Successor/Research/PumpDuties.lean",
 "name": "CascadeResearch.B055.Standby.Hist"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "B3A05.Outside (test, odor) and B055.Standby.Hist (called, delivered) are two Booleans in two unrelated scenarios; a small record or tag type with the same shape in unrelated files, each with its own field names and its own functions (README, the rule: never a small shape shared by unrelated files) (lead)"
 },
 {
 "class": "relabelled_type",
@@ -9318,8 +9099,8 @@
 "name": "B007.Missing.B2.Strategy"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "untouched",
+"why": "AdaptiveChoice.Tree (stop | ask e k) and B007.Missing.B2.Strategy (stop | run e k) are the same inductive type up to constructor names, and both mean an adaptive testing strategy. One type should survive; merging rewrites every function and theorem over the other (preset, transcript and their users) and was not attempted in this pass. Evidence: Research/AdaptiveChoice.lean:42, Research/B007/Missing.lean:668 (lead)"
 },
 {
 "class": "relabelled_type",
@@ -9339,8 +9120,8 @@
 "name": "EntryLedger.PoolOp"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "B020.Op (accept/withdraw on a finite set), B027.HistoryRecords.Op (admit/withdraw of a ground) and EntryLedger.PoolOp (withdraw/acceptDoc on a pool) are two-constructor tags with different actions; a small record or tag type with the same shape in unrelated files, each with its own field names and its own functions (README, the rule: never a small shape shared by unrelated files) (lead)"
 },
 {
 "class": "relabelled_type",
@@ -9356,8 +9137,8 @@
 "name": "B057.DivisionSelection.SharedChoice.Coord"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "relabelled types: same shape of constructors, each with its own subject's names and uses (the Corpus members are the label-loss and stain examples) (c3)"
 },
 {
 "class": "relabelled_type",
@@ -9373,8 +9154,8 @@
 "name": "CrossedCutsMixed.Res"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "Form.Pres.PubAcct (an adopted record of four counts) and CrossedCutsMixed.Res (four counters of one enumeration) share only being four naturals; a small record or tag type with the same shape in unrelated files, each with its own field names and its own functions (README, the rule: never a small shape shared by unrelated files) (lead)"
 },
 {
 "class": "relabelled_type",
@@ -9453,7 +9234,7 @@
 {
 "class": "relabelled_type",
 "id": "U-bc2266e94df0a834",
-"member_count": 8,
+"member_count": 7,
 "members": [
 {
 "file": "Cascade:NATIVE/LEAN/Cascade/Answer/Scope.lean",
@@ -9468,6 +9249,10 @@
 "name": "A003.CorrClosure.NoCover.Fine"
 },
 {
+"file": "CascadeMemory/Successor/Research/A010/Designation.lean",
+"name": "Research.A010.Designation.Lab"
+},
+{
 "file": "CascadeMemory/Successor/Research/B018/LeastTranslation.lean",
 "name": "B018.Least.Label"
 },
@@ -9476,16 +9261,8 @@
 "name": "B019Critic.JointUnderLaw.N5"
 },
 {
-"file": "CascadeMemory/Successor/Research/B048/BlockReturnsDLTS.lean",
-"name": "Research.B048.BlockReturns.DLTSBridge.A010W.Lab"
-},
-{
 "file": "CascadeMemory/Successor/Research/B048/TwoPartReturn.lean",
 "name": "B048.TwoPart.Ev"
-},
-{
-"file": "CascadeMemory/Successor/Research/Critic/Tests.lean",
-"name": "Critic.RcStrict.Fine"
 }
 ],
 "status": "justified-difference",
@@ -9505,8 +9282,8 @@
 "name": "AdaptiveChoice.Thresholds.Test"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "Cascade.Language.Completions.CRel (the symbols of an adopted signature) and AdaptiveChoice.Thresholds.Test (the tests of one example) share only a shape; a small record or tag type with the same shape in unrelated files, each with its own field names and its own functions (README, the rule: never a small shape shared by unrelated files) (lead)"
 },
 {
 "class": "relabelled_type",
@@ -9579,8 +9356,8 @@
 "name": "CascadeResearch.Histories.Formation"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "untouched",
+"why": "B3A08.Formation.Sys (adm, step) and CascadeResearch.Histories.Formation (adm, edge) are the same structure up to field names: an admissible set with a labelled step relation. One structure should survive; merging rewrites one commission's development over the other's field names and was not attempted in this pass. Evidence: COMMISSIONS/B3-A08/organized/Formation.lean:73, COMMISSIONS/B3-A10/histories/Ladder.lean:344 (lead)"
 },
 {
 "class": "relabelled_type",
@@ -9652,7 +9429,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "special_case",
@@ -9719,24 +9496,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
-},
-{
-"class": "special_case",
-"id": "G-51c127ca4d864930",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/Research/B004/Progress.lean",
-"name": "B004.Progress.UpGrows.mem"
-},
-{
-"file": "CascadeMemory/Successor/Research/B004/Progress.lean",
-"name": "B004.Progress.UpGrows.mem_of_not_acq"
-}
-],
-"status": "not examined",
-"why": "no ledger names this family"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "special_case",
@@ -9753,7 +9513,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "special_case",
@@ -9769,8 +9529,8 @@
 "name": "Research.B047.DirectedFiniteLocal.realized_W_of_finite"
 }
 ],
-"status": "not examined",
-"why": "no ledger names this family"
+"status": "justified-difference",
+"why": "B026 realized_canon_univ_countable (countable index, any local sets) and B047 realized_W_of_finite (any index, finite local sets): different hypotheses, neither a case of the other (c3)"
 },
 {
 "class": "special_case",
@@ -9803,6 +9563,23 @@
 },
 {
 "class": "special_case",
+"id": "G-990df066bcf7978e",
+"member_count": 2,
+"members": [
+{
+"file": "CascadeMemory/Successor/Research/B004/Progress.lean",
+"name": "B004.Progress.UpGrows.mem"
+},
+{
+"file": "CascadeMemory/Successor/Research/B004/Progress.lean",
+"name": "B004.Progress.UpGrows.mem_of_not_acq"
+}
+],
+"status": "justified-difference",
+"why": "Lead does not hold. UpGrows.mem concludes Γ' ∈ mentionSome R from a grown context; mem_of_not_acq needs ¬Acq and concludes membership of Γ itself. Neither is an instance of the other; both kept. (m5)"
+},
+{
+"class": "special_case",
 "id": "G-9ce440241eeef1f7",
 "member_count": 2,
 "members": [
@@ -9816,7 +9593,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "special_case",
@@ -9834,23 +9611,6 @@
 ],
 "status": "justified-difference",
 "why": "Lead does not hold. free_of_finite_windows_values (finite windows, finite value types, ANY index type) is not an instance of WindowCofinality.free_of_cofinal (countably cofinal cover): the finite windows of an uncountable type are not countably cofinal, which is exactly the case B047 adds. Independent sufficient conditions; both kept. (m5)"
-},
-{
-"class": "special_case",
-"id": "G-abb7338c353e0cd0",
-"member_count": 2,
-"members": [
-{
-"file": "CascadeMemory/Successor/Research/PartialClassification/Marginals.lean",
-"name": "PartialClassification.Marginals.marginalAdequate_of_mixClosed"
-},
-{
-"file": "CascadeMemory/Successor/Research/PartialClassification/WarrantCollapse.lean",
-"name": "PartialClassification.WarrantCollapse.adequate_of_unique"
-}
-],
-"status": "merged in part",
-"why": "a ledger merged this family and the finder still reports members: the special case is now a consequence of the general theorem, not a second proof (m4)"
 },
 {
 "class": "special_case",
@@ -9956,7 +9716,7 @@
 }
 ],
 "status": "foundation",
-"why": "inside the adopted foundation: see the foundation ledger and the candidate branch in Cascade"
+"why": "inside the foundation used by this dump (server-ordinary)"
 },
 {
 "class": "special_case",
