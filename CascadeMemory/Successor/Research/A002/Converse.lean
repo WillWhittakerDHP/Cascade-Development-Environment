@@ -1,4 +1,5 @@
 import Research.A002.CallLocality
+import Cascade.Examples.Supplied
 
 /-!
 # A002 — the converse of marker soundness fails
@@ -21,6 +22,7 @@ unlisted.  Blob `0` root, `1` perspective, `2` class, cells from `3`.
 
 namespace A002
 open Cascade Cascade.Reference Organization.CellGen
+open Cascade.Examples.Supplied (world world_admissible)
 
 /-- **Listing-stable**: the verdict over every listing extension is the verdict over `S`. -/
 def ListingStable (S : Spec) (I : Input) (q : Question) : Prop :=
@@ -54,22 +56,6 @@ theorem verdict_no {A : Atoms} {I : InputA} {q : Question} (hex : ∃ W, Admissi
     rintro ⟨W', hW', h⟩; simp [answerOfA, (hall W' hW').1, (hall W' hW').2] at h
   unfold semanticAnswerA possSemA
   simp [hy, hn, hi, Verdict.ofPoss]
-
-/-- The world referring description `d` to `l[d]` (nothing beyond), every bearer existing. -/
-def Wl (l : List (Option Nat)) : World := ⟨fun d => l.getD d none, fun _ => true, fun _ _ => false⟩
-
-/-- With no constraints and no reports, admissibility is the candidate condition and existence,
-whatever the supplier. -/
-theorem adm_Wl (A : Atoms) (I : InputA) (l : List (Option Nat)) (hc : I.constraints = [])
-    (hr : I.reports = []) (hl : l.length = I.nDesc)
-    (hd : ∀ d < I.nDesc, l.getD d none ∈ I.cands.getD d []) : AdmissibleA A I (Wl l) := by
-  refine ⟨fun d => ?_, fun _ _ _ _ => rfl, by simp [hc], by simp [hr]⟩
-  unfold InputA.candOf
-  split
-  · exact hd d ‹_›
-  · show l.getD d none ∈ [none]
-    have : l[d]? = none := List.getElem?_eq_none_iff.2 (by omega)
-    simp [List.getD_eq_getElem?_getD, this]
 
 theorem ref0 {A : Atoms} {I : InputA} {W : World} (hW : AdmissibleA A I W) (h1 : 0 < I.nDesc)
     {b : Nat} (h2 : I.cands.getD 0 [] = [some b]) : W.ref 0 = some b := by
@@ -133,7 +119,7 @@ theorem b_yes {S' : Spec} (h : Spec.ListingExtension S S') :
   rw [Organization.Atoms.semanticAnswer_eq]
   show semanticAnswerA S'.org.atoms Ib.toA qGas = _
   apply verdict_yes
-  · exact ⟨Wl [some 10, some 13], adm_Wl _ _ _ rfl rfl rfl (by decide)⟩
+  · exact ⟨world [some 10, some 13], world_admissible rfl rfl _ rfl (by decide)⟩
   · intro W hW
     have h0 : W.ref 0 = some 10 := ref0 hW (by decide) rfl
     simp only [qGas, fsemA, Tm.eval]
@@ -153,7 +139,7 @@ theorem b2_yes (S' : Spec) : semanticAnswer { Ib2 with org := S'.org } qTaut = .
   rw [Organization.Atoms.semanticAnswer_eq]
   show semanticAnswerA S'.org.atoms Ib2.toA qTaut = _
   apply verdict_yes
-  · exact ⟨Wl [some 13], adm_Wl _ _ _ rfl rfl rfl (by decide)⟩
+  · exact ⟨world [some 13], world_admissible rfl rfl _ rfl (by decide)⟩
   · intro W _
     simp only [qTaut, fsemA]
     exact ⟨trivial, Classical.em _⟩
@@ -178,7 +164,7 @@ theorem c_yes {S' : Spec} (h : Spec.ListingExtension S S') :
   rw [Organization.Atoms.semanticAnswer_eq]
   show semanticAnswerA S'.org.atoms Ic.toA qOr = _
   apply verdict_yes
-  · exact ⟨Wl [some 10], adm_Wl _ _ _ rfl rfl rfl (by decide)⟩
+  · exact ⟨world [some 10], world_admissible rfl rfl _ rfl (by decide)⟩
   · intro W hW
     have h0 : W.ref 0 = some 10 := ref0 hW (by decide) rfl
     simp only [qOr, fsemA, Tm.eval]
@@ -213,7 +199,7 @@ theorem cell_verdict (S' : Spec) (hc : S'.org.atoms.constituent 3 10) :
   rw [Organization.Atoms.semanticAnswer_eq]
   show semanticAnswerA S'.org.atoms Ic.toA qCell = _
   apply verdict_yes
-  · exact ⟨Wl [some 10], adm_Wl _ _ _ rfl rfl rfl (by decide)⟩
+  · exact ⟨world [some 10], world_admissible rfl rfl _ rfl (by decide)⟩
   · intro W hW
     have h0 : W.ref 0 = some 10 := ref0 hW (by decide) rfl
     simp only [qCell, fsemA, Tm.eval]
@@ -224,7 +210,7 @@ theorem cell_verdict_no (S' : Spec) (hc : ¬ S'.org.atoms.constituent 3 10) :
   rw [Organization.Atoms.semanticAnswer_eq]
   show semanticAnswerA S'.org.atoms Ic.toA qCell = _
   apply verdict_no
-  · exact ⟨Wl [some 10], adm_Wl _ _ _ rfl rfl rfl (by decide)⟩
+  · exact ⟨world [some 10], world_admissible rfl rfl _ rfl (by decide)⟩
   · intro W hW
     have h0 : W.ref 0 = some 10 := ref0 hW (by decide) rfl
     simp only [qCell, fsemA, Tm.eval]

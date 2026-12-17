@@ -1,5 +1,6 @@
 import Cascade.Reference.Evaluator
 import Cascade.Examples.Supplied
+import Cascade.Relations
 import B1A01.Refusal
 import B1A01.Tokens
 
@@ -131,16 +132,16 @@ theorem undeclared_vs_declared_nothing_distinguished :
   · rw [Supplied.run_eq_semanticAnswerA I1 D0 (Decider.decides_toAtoms D0) qAll (by decide)
       (by decide), sem1]
 
-/-- A free variable, and the literal it defaults to. -/
+/-- A free variable; the literal it defaults to is the adopted `Cascade.qDen`
+(`⟨.tt, .denotes (.d 0)⟩`). -/
 def qV : Question := ⟨.tt, .denotes (.v 0)⟩
-def qD : Question := ⟨.tt, .denotes (.d 0)⟩
 
 /-- **Third convention**: for every input and supplier, the semantics reads an unbound variable
 as description 0 — the same verdict as the literal question. -/
 theorem semantic_unbound_var (A : Atoms) (I : InputA) :
-    semanticAnswerA A I qV = semanticAnswerA A I qD := by
-  have e : answerOfA A I qV = answerOfA A I qD := funext fun W => by
-    simp [answerOfA, qV, qD, fsemA, Tm.eval]
+    semanticAnswerA A I qV = semanticAnswerA A I qDen := by
+  have e : answerOfA A I qV = answerOfA A I qDen := funext fun W => by
+    simp [answerOfA, qV, qDen, fsemA, Tm.eval]
   unfold semanticAnswerA possSemA PossibleAnsA
   rw [e]
 
@@ -149,7 +150,7 @@ theorem run_unbound_var_refused :
   Supplied.run_outOfScope_reason _ _ _ _ (by decide) (by decide)
 
 theorem run_literal_answered :
-    ∃ v, Supplied.run I0 D0 (.polar qD) none = .verdict v :=
+    ∃ v, Supplied.run I0 D0 (.polar qDen) none = .verdict v :=
   Supplied.run_complete _ _ _ (by decide) (by decide)
 
 /-! ## C4 -/
