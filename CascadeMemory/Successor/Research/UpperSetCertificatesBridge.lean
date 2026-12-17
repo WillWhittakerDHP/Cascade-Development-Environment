@@ -16,9 +16,10 @@ Research Lean (not adopted), commission B013, participant formalizer-1.
 
 When this file was written the B005 and B010 modules were not on its workspace's base, and it
 copied the few definitions it needed (`IsMinU`, `IsMaxOut` from `B005.MeetFutures`; `Agree`,
-`Settles`, `Fits`, `Determined` from `B010.Comparisons`; Mathlib's `upperClosure`, `lowerClosure`).  In the successor tree it
+`Settles`, `Up`, `Down`, `Fits`, `Determined` from `B010.Comparisons`).  In the successor tree it
 imports them: minimal members are the maintained subject's `Corpus.Withdrawal.IsGround` (B005's
-`IsMinU`), maximal non-members `B005.MeetFutures.IsMaxOut`, and the comparisons B010's own.
+`IsMinU`), maximal non-members `B005.MeetFutures.IsMaxOut`, the closures Mathlib's `upperClosure`
+and `lowerClosure` (B010's `Up`, `Down`), and the comparisons B010's own.
 
 Part A. The statement of `B005.MeetFutures.min_eq_iff_maxOut_eq` is derived a second way, from
 `UpperSetCertificates.eq_of_agree_on_boundary` by transport along `Finset α → Set α`; the derivation
