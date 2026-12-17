@@ -1,4 +1,9 @@
 import Organization.ProductMeaning
+import Research.A002.NestedProduct
+
+open A002.Nested (Kind NSpec)
+open A002.Nested.NSpec (H N cells org par subN tkids μF μN)
+
 
 /-!
 # critic-2 (A002): the NSpec generator against the release's `Spec.prodOrg`
@@ -13,32 +18,9 @@ Claim under review (P1): `org` well formed ↔ `bs.Nodup ∧ NoShare`, "NoShare 
 namespace A002Critic2
 open Cascade Cascade.FinHigraph Organization.CellGen
 
-inductive Kind | leaf | cls | asp
-  deriving DecidableEq, Repr
-
-structure NSpec where
-  m : ℕ
-  kind : ℕ → Kind
-  parent : ℕ → ℕ
-  test : ℕ → ℕ → Bool
-  bs : List ℕ
 
 namespace NSpec
 variable (S : NSpec)
-def par (j : ℕ) : ℕ := if S.parent j < j then S.parent j else 0
-def tkids (i : ℕ) : List ℕ := (List.range S.m).filter (fun j => j != 0 && S.par j == i)
-def N : ℕ := S.m + S.bs.length
-def cells (i : ℕ) : List ℕ :=
-  ((List.range S.bs.length).filter (fun k => S.test i (S.bs.getD k 0))).map (S.m + ·)
-def subN (x : ℕ) : List ℕ :=
-  if x < S.m then (if S.kind x = .leaf then S.cells x else S.tkids x) else []
-def H : FinHigraph S.N where
-  sub x := toFin S.N (S.subN x.val)
-  comp x y := if x.val < S.m ∧ S.kind x.val = .asp then y.val else 0
-  edge := []
-def μN (x : ℕ) : List ℕ := if S.m ≤ x then [S.bs.getD (x - S.m) 0] else []
-def μF (x : Fin S.N) : List ℕ := S.μN x.val
-def org : Org := ⟨S.N, S.H, S.μF⟩
 end NSpec
 
 /-- Depth-one translation of a release classification: root aspect node `0`, class node `1 + p` per

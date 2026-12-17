@@ -7,7 +7,6 @@ import Research.A009.Settle
 import path changed.)
 
 
-
 With deterministic, non-disturbing tests, if every case has a successful course using tests from a
 finite set `A`, then the single strategy "read every test in `A`, then answer" settles uniformly,
 within `A.card` readings. The point is that the cell of `x` under *all* tests of `A` is contained in

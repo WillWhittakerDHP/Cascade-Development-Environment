@@ -1,5 +1,9 @@
 import Research.B006.Grounds
 
+open Corpus.Withdrawal (LabelLoss.R rBase rPrem rR)
+open Corpus.Withdrawal.LabelLoss (Prem Prem.q R Resp prem)
+
+
 /-!
 # B006 critic-2 probes on `B006.Grounds` (abdb7f2b)
 

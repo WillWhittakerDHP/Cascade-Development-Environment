@@ -1,4 +1,8 @@
 import Organization.CellScope
+import Research.A002.Converse
+
+open A002.Conv (S)
+
 
 /-! Critic probe (A002, critic-1): does the control `cell_unstable` depend on the extension
 inserting the new bearer *before* the listed one?  Same `S` as `A002.Conv.S`. -/
@@ -6,7 +10,6 @@ inserting the new bearer *before* the listed one?  Same `S` as `A002.Conv.S`. -/
 namespace A002Critic
 open Cascade Cascade.Reference Organization.CellGen
 
-def S : Spec := ⟨1, [0], [10], fun k b => k == 0 && b == 10⟩
 /-- insertion before (the investigator's `S2`) -/
 def Sb : Spec := ⟨1, [0], [11, 10], fun k b => k == 0 && b == 10⟩
 /-- append after -/

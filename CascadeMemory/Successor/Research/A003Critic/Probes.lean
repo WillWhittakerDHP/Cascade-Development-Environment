@@ -2,6 +2,13 @@ import Organization.Correspondence
 import Organization.Indispensable
 import Organization.Integrated
 import Cascade.Assembly
+import Organization.Incidence
+import Research.A003.AssemblyOrder
+import Research.A003.CoParticipation
+
+open A003.AssemblyOrder (BinX Exact3 push2 tH Δ)
+open A003.CoParticipation (Trans' trans_of_difunctional)
+
 
 /-!
 # A003 critic-2 probes
@@ -13,12 +20,6 @@ Independent checks of claims D4, D5, D6 of A003 (lead's files in workspace
 namespace A003Critic
 open Cascade.Relational Organization.Incidence Organization.Correspondence Cascade.Assembly
 
-def Trans' {A : Type} (R : A → A → Prop) : Prop := ∀ a b c, R a b → R b c → R a c
-
-theorem trans_of_difunctional {A B : Type} {C : A → B → Prop} (hd : Difunctional C) :
-    Trans' (ShareW C) := by
-  rintro a a' a'' ⟨b, h1, h2⟩ ⟨b', h3, h4⟩
-  exact ⟨b', hd a a' b b' h1 h2 h3, h4⟩
 
 /-! ## D4: the §7 compatibility is not `inZone`, but has the same co-participation -/
 namespace Zones
@@ -59,16 +60,6 @@ theorem zoneK_shareW_not_trans : ¬ Trans' (ShareW Organization.Integrated.zoneK
 /-! ## D5: incomparability survives without empty families -/
 namespace D5
 
-def push2 {X X' Y Y' : Type} (f : X → X') (g : Y → Y') (K : X → Y → Prop) (x' : X') (y' : Y') :
-    Prop := ∃ x y, f x = x' ∧ g y = y' ∧ K x y
-def Δ {X : Type} (Γ : Set X) (x x' : X) : Prop := x ∈ Γ ∧ x = x'
-
-def Exact3 {X Y X' Y' : Type} (f : X → X') (g : Y → Y') (Γ₁ : Set X) (Γ₂ : Set Y)
-    (K : X → Y → Prop) : Prop :=
-  ∀ x' y', comp (comp (push2 f f (Δ Γ₁)) (push2 f g K)) (push2 g g (Δ Γ₂)) x' y' →
-    push2 f g (comp (comp (Δ Γ₁) K) (Δ Γ₂)) x' y'
-def BinX {X Y X' Y' : Type} (f : X → X') (g : Y → Y') (Γ₁ : Set X) (K : X → Y → Prop) : Prop :=
-  ∀ x' y', comp (push2 f f (Δ Γ₁)) (push2 f g K) x' y' → push2 f g (comp (Δ Γ₁) K) x' y'
 
 def f : Bool → Unit := fun _ => ()
 def g : Bool → Bool := id
@@ -110,10 +101,6 @@ end D5
 /-! ## D6: why the two readings separate — transport of a diagonal is overlap, not a diagonal -/
 namespace D6
 
-def tH {X X' Y Y' : Type} (C₁ : X → X' → Prop) (C₂ : Y → Y' → Prop) (K : X → Y → Prop)
-    (x' : X') (y' : Y') : Prop := ∃ x y, C₁ x x' ∧ C₂ y y' ∧ K x y
-def Δ {X : Type} (Γ : Set X) (x x' : X) : Prop := x ∈ Γ ∧ x = x'
-def imC {X X' : Type} (C : X → X' → Prop) (Γ : Set X) : Set X' := {x' | ∃ x ∈ Γ, C x x'}
 
 /-- Transport of a family's diagonal is the overlap of the family's coarse elements. -/
 theorem tH_diag {X X' : Type} (C : X → X' → Prop) (Γ : Set X) (a b : X') :
@@ -124,7 +111,7 @@ theorem tH_diag {X X' : Type} (C : X → X' → Prop) (Γ : Set X) (a b : X') :
 
 /-- It is the diagonal of the transported family for every `Γ` iff `C` is functional. -/
 theorem tH_diag_eq_iff_functional {X X' : Type} (C : X → X' → Prop) :
-    (∀ Γ : Set X, ∀ a b, tH C C (Δ Γ) a b ↔ Δ (imC C Γ) a b) ↔
+    (∀ Γ : Set X, ∀ a b, tH C C (Δ Γ) a b ↔ Δ (Organization.Incidence.exImg C Γ) a b) ↔
       ∀ x a b, C x a → C x b → a = b := by
   constructor
   · intro h x a b ha hb

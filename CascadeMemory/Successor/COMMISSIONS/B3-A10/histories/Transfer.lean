@@ -7,7 +7,6 @@ import Mathlib.Data.Fintype.Basic
 import Mathlib.Tactic
 
 
-
 /-!
 # B3-A10 · Transfer test: the preparation's stage results on locked N-r2
 

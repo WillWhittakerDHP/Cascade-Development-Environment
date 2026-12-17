@@ -1,4 +1,5 @@
 import Organization.Redescription.Joint
+import Organization.Redescription
 
 /-!
 # A003 — relaxed sections: extras may be settled points
@@ -145,8 +146,6 @@ theorem lt_fresh' {G : Comp} {a : Nat} (ha : a ∈ G.leaves) : a < fresh G := by
   have := Organization.Redescription.le_sum_of_mem' ha
   unfold Organization.Redescription.fresh; omega
 
-theorem le_sum {l : List Nat} {a : Nat} (ha : a ∈ l) : a ≤ l.sum :=
-  Organization.Redescription.le_sum_of_mem' ha
 
 /-- A leaf owned by a coarse point (it must keep its name). -/
 def pinned (Pc : Pres) (G : Comp) (a : Nat) : Bool := (G.owner a).any Pc.isPoint
@@ -194,7 +193,7 @@ theorem G'_point_extra {G : Comp} (hG : Pc.Completes G) {b : Nat} (hb : b ∈ (R
     (hx : b ∈ R.extras) : (R.G' G).owner b = some b ∧ Pc.isPoint b = true := by
   simp only [G', rename, List.mem_map] at hb
   obtain ⟨a, ha, rfl⟩ := hb
-  have hle := le_sum hx
+  have hle := Organization.Redescription.le_sum_of_mem' hx
   have hf : 0 < fresh G := by unfold Organization.Redescription.fresh; omega
   by_cases hp : pinned Pc G a = true
   · have hρ : R.ρ G a = a := by unfold ρ; rw [if_pos hp]
@@ -214,7 +213,7 @@ theorem G'_point_extra {G : Comp} (hG : Pc.Completes G) {b : Nat} (hb : b ∈ (R
     unfold shiftM at hle; omega
 
 theorem extras_lt_F {G : Comp} {h : Nat} (hh : h ∈ R.extras) : h < R.F G := by
-  have := le_sum hh
+  have := Organization.Redescription.le_sum_of_mem' hh
   unfold F Organization.Redescription.fresh; omega
 
 theorem G'_lt_F {G : Comp} {b : Nat} (hb : b ∈ (R.G' G).leaves) : b < R.F G := by

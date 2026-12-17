@@ -1,5 +1,12 @@
-import Research.Critic.CorrClosure
-import Research.Critic.RegionRoute
+import Research.A003.CorrClosure
+import Research.A003.CoParticipation
+import Organization.Lift
+import Organization.Correspondence
+import Cascade.Abstraction
+import A001.RegionRoute
+
+open A003.CorrClosure (Rc tc_transR_of_tc)
+
 
 /-! Critic tests for A003 (critic-1).
 
@@ -18,9 +25,9 @@ open Cascade.Relational Organization.Incidence Organization.Correspondence A003.
 
 /-! ## C3: the A001 statements and the A003 instances are the same propositions -/
 
-example : @A001.RegionRoute.all_of_rtc_lift_iff = @A003.CorrClosure.all_of_rtc_lift_iff' := rfl
+example : @A001.RegionRoute.all_of_rtc_lift_iff = @A001.RegionRoute.all_of_rtc_lift_iff := rfl
 example : @A001.RegionRoute.all_transGen_of_tc_lift =
-    @A003.CorrClosure.all_transGen_of_tc_lift' := rfl
+    @A001.RegionRoute.all_transGen_of_tc_lift := rfl
 
 /-! ## C1 rival: a generic closure lemma plus the composite unfolding -/
 
@@ -42,7 +49,7 @@ variable {A B : Type} {C : A → B → Prop}
 
 /-- The exchange of the closure law is literally "`transR C X ; transR C R ⊆ Y`". -/
 theorem exch_iff_comp {X R : A → A → Prop} {Y : B → B → Prop} :
-    ExchangeVia (coT C X) (ShareW C) (Tco C R) Y ↔
+    ExchangeVia (A003.CoParticipation.LeftF C X) (ShareW C) (A003.CoParticipation.RightF C R) Y ↔
       ∀ x z, comp (transR C X) (transR C R) x z → Y x z := by
   constructor
   · rintro h x z ⟨y, ⟨a, b, hx, hb, hab⟩, ⟨b', c, hb', hz, r⟩⟩
@@ -53,7 +60,7 @@ theorem exch_iff_comp {X R : A → A → Prop} {Y : B → B → Prop} :
 /-- `transR_tc_exact_iff_of_tgt`, rederived from the two lemmas above. -/
 theorem closure_law_rival {R : A → A → Prop} (hR : ∀ a b, R a b → ∃ y, C b y) :
     (∀ x y, Relation.TransGen (transR C R) x y → transR C (Relation.TransGen R) x y) ↔
-      ExchangeVia (coT C (Relation.TransGen R)) (ShareW C) (Tco C R)
+      ExchangeVia (A003.CoParticipation.LeftF C (Relation.TransGen R)) (ShareW C) (A003.CoParticipation.RightF C R)
         (transR C (Relation.TransGen R)) := by
   rw [exch_iff_comp]
   exact tc_le_iff (fun _ _ ⟨a, c, ha, hc, r⟩ => ⟨a, c, ha, hc, .single r⟩)

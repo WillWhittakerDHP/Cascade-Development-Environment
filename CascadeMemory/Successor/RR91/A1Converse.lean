@@ -21,7 +21,6 @@ set_option autoImplicit false
 
 namespace RR91.A1Converse
 open Cascade.Answer.Readings
-open RR91.RR06 (outputs)
 variable {M V A : Type}
 
 /-- `T2`. -/
@@ -56,7 +55,7 @@ theorem forced_iff (feasible : S ⊆ view '' D) (a : A) :
 open Classical in
 /-- Bridge (i): every RR-06 output is the field of some relative reading of `T2`. -/
 theorem output_is_field {G : Set M} (hG : G ⊆ D) (pG : view '' G = S) (m₀ : M) :
-    ∃ N : V × A → M, (sp D view S R).Relative N ∧ (sp D view S R).field N = outputs R G := by
+    ∃ N : V × A → M, (sp D view S R).Relative N ∧ (sp D view S R).field N = B1B91.ext R G := by
   have cover : ∀ v ∈ S, ∃ m ∈ G, view m = v := by
     intro v hv
     obtain ⟨m, hm, e⟩ := (show v ∈ view '' G from pG ▸ hv)
@@ -94,7 +93,7 @@ theorem output_is_field {G : Set M} (hG : G ⊆ D) (pG : view '' G = S) (m₀ : 
 family whose output contains `a` exactly when the reading's field does. -/
 theorem field_mem_iff_output {N : V × A → M} (hN : (sp D view S R).Relative N) (a : A) :
     let G : Set M := {m | ∃ v ∈ S, m = N (v, a)}
-    G ⊆ D ∧ view '' G = S ∧ (a ∈ (sp D view S R).field N ↔ a ∈ outputs R G) := by
+    G ⊆ D ∧ view '' G = S ∧ (a ∈ (sp D view S R).field N ↔ a ∈ B1B91.ext R G) := by
   intro G
   refine ⟨?_, ?_, ?_⟩
   · rintro m ⟨v, hv, rfl⟩
@@ -117,7 +116,7 @@ theorem field_mem_iff_output {N : V × A → M} (hN : (sp D view S R).Relative N
 The statement is RR-06's `fixed_image_exact_iff`; the proof uses the adopted
 `Space.invariant_iff`, not RR-06's `forced_iff`. -/
 theorem fixed_image_exact_iff_via_Ch8 (feasible : S ⊆ view '' D) :
-    (∀ G ⊆ D, ∀ H ⊆ D, view '' G = S → view '' H = S → outputs R G = outputs R H) ↔
+    (∀ G ⊆ D, ∀ H ⊆ D, view '' G = S → view '' H = S → B1B91.ext R G = B1B91.ext R H) ↔
       ∀ m ∈ D, view m ∈ S → ∀ a ∈ R m, ∃ v ∈ S, ∀ n ∈ D, view n = v → a ∈ R n := by
   by_cases hM : Nonempty M
   swap
@@ -153,7 +152,7 @@ theorem fixed_image_exact_iff_via_Ch8 (feasible : S ⊆ view '' D) :
 /-- Sanity check: same statement as RR-06's. -/
 example (feasible : S ⊆ view '' D) :=
   (fixed_image_exact_iff_via_Ch8 D view S R feasible).trans
-    (RR91.RR06.fixed_image_exact_iff D view S R feasible).symm
+    (SupplyRecovery.fixed_image_exact_iff D view S R feasible).symm
 
 end
 
@@ -166,9 +165,9 @@ theorem T2_field_not_output :
     let R : Bool → Set Bool := fun b => {b}
     (sp Set.univ v Set.univ R).Relative (fun p => !p.2) ∧
       (sp Set.univ v Set.univ R).field (fun p => !p.2) = ∅ ∧
-      ¬ ∃ G : Set Bool, v '' G = Set.univ ∧ outputs R G = ∅ := by
+      ¬ ∃ G : Set Bool, v '' G = Set.univ ∧ B1B91.ext R G = ∅ := by
   intro v R
-  refine ⟨fun _ _ => ⟨trivial, rfl⟩, ?_, RR91.RR06.forced_lower_unattained.2⟩
+  refine ⟨fun _ _ => ⟨trivial, rfl⟩, ?_, SupplyRecovery.forced_lower_unattained.2⟩
   ext a
   simp only [Set.mem_empty_iff_false, iff_false]
   intro h

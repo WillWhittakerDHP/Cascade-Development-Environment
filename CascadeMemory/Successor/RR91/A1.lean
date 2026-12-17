@@ -1,4 +1,9 @@
 import Cascade.Answer.Readings
+import RECOVERIES.«RR-06».Fields
+import Research.PointDetermination
+
+open SupplyRecovery (fixed_image_exact_iff forced_iff forced_lower_unattained)
+
 
 /-!
 # RR-91, A1: RR-06 supply-field forcing and the Chapter 8 invariance criterion
@@ -26,74 +31,6 @@ namespace RR91
 namespace RR06
 variable {M V A : Type}
 
-def outputs (R : M → Set A) (G : Set M) : Set A :=
-  {a | ∃ m ∈ G, a ∈ R m}
-
-theorem forced_iff (D : Set M) (view : M → V) (S : Set V) (R : M → Set A) (a : A) :
-    (∀ G ⊆ D, view '' G = S → a ∈ outputs R G) ↔
-      ∃ v ∈ S, ∀ m ∈ D, view m = v → a ∈ R m := by
-  classical
-  constructor
-  · intro h
-    by_contra hn
-    push Not at hn
-    let G : Set M := {m | m ∈ D ∧ view m ∈ S ∧ a ∉ R m}
-    have p : view '' G = S := by
-      apply Set.Subset.antisymm
-      · rintro _ ⟨m, hm, rfl⟩
-        exact hm.2.1
-      · intro v hv
-        obtain ⟨m, hm, eq, ha⟩ := hn v hv
-        exact ⟨m, ⟨hm, eq ▸ hv, ha⟩, eq⟩
-    obtain ⟨m, hm, ha⟩ := h G (fun _ hg => hg.1) p
-    exact hm.2.2 ha
-  · rintro ⟨v, hv, h⟩ G sub proj
-    obtain ⟨m, hm, eq⟩ := proj.symm ▸ hv
-    exact ⟨m, hm, h m (sub hm) eq⟩
-
-theorem fixed_image_exact_iff (D : Set M) (view : M → V) (S : Set V) (R : M → Set A)
-    (feasible : S ⊆ view '' D) :
-    (∀ G ⊆ D, ∀ H ⊆ D, view '' G = S → view '' H = S → outputs R G = outputs R H) ↔
-      ∀ m ∈ D, view m ∈ S → ∀ a ∈ R m, ∃ v ∈ S, ∀ n ∈ D, view n = v → a ∈ R n := by
-  constructor
-  · intro same m hm hv a ha
-    apply (forced_iff D view S R a).1
-    intro G hG proj
-    let H : Set M := {n | n ∈ D ∧ view n ∈ S}
-    have img : view '' H = S := by
-      apply Set.Subset.antisymm
-      · rintro _ ⟨n, hn, rfl⟩
-        exact hn.2
-      · intro v mem
-        obtain ⟨n, hn, eq⟩ := feasible mem
-        exact ⟨n, ⟨hn, eq ▸ mem⟩, eq⟩
-    have heq := same H (fun _ h => h.1) G hG img proj
-    exact heq ▸ (show a ∈ outputs R H from ⟨m, ⟨hm, hv⟩, ha⟩)
-  · intro forces G hG H hH pG pH
-    have incl : ∀ X ⊆ D, ∀ Y ⊆ D, view '' X = S → view '' Y = S → outputs R X ⊆ outputs R Y := by
-      rintro X hX Y hY pX pY a ⟨m, hm, ha⟩
-      apply (forced_iff D view S R a).2 _ Y hY pY
-      exact forces m (hX hm) (pX ▸ Set.mem_image_of_mem _ hm) a ha
-    exact Set.Subset.antisymm (incl G hG H hH pG pH) (incl H hH G hG pH pG)
-
-theorem forced_lower_unattained :
-    let v : Bool → Unit := fun _ => ()
-    let R : Bool → Set Bool := fun b => {b}
-    (∀ b, ∃ G : Set Bool, v '' G = Set.univ ∧ b ∉ outputs R G) ∧
-    ¬ ∃ G : Set Bool, v '' G = Set.univ ∧ outputs R G = ∅ := by
-  intro v R
-  constructor
-  · intro b
-    refine ⟨{!b}, ?_, ?_⟩
-    · ext u
-      cases u
-      simp [v]
-    · cases b <;> simp [outputs, R]
-  · rintro ⟨G, img, empty⟩
-    have hu : () ∈ v '' G := img.symm ▸ Set.mem_univ ()
-    obtain ⟨b, hb, _⟩ := hu
-    have h : b ∈ outputs R G := ⟨b, hb, rfl⟩
-    exact Set.notMem_empty b (empty ▸ h)
 
 end RR06
 
@@ -156,7 +93,7 @@ theorem graph_image (S : Space X Sig A) (M : X → Sig) : Prod.fst '' graph S M 
 
 /-- **A reading's field is the RR-06 output of its graph.** -/
 theorem outputs_graph (S : Space X Sig A) (M : X → Sig) :
-    RR06.outputs (R S) (graph S M) = S.field M := by
+    B1B91.ext (R S) (graph S M) = S.field M := by
   ext a
   rw [Space.field_mem_iff]
   constructor
@@ -170,11 +107,11 @@ theorem outputs_graph (S : Space X Sig A) (M : X → Sig) :
 open Classical in
 /-- **A full-image subfamily is covered by the graphs of its sections**: if every relative reading
 whose graph lies in `G` has field `F`, then `G`'s output is `F`.  This is where RR-06's subsets and
-Chapter 8's one-meaning-per-member choices meet: outputs are unions, and a union of equal fields
+Chapter 8's one-meaning-per-member choices meet: B1B91.ext are unions, and a union of equal fields
 is that field. -/
 theorem outputs_eq_of_sections {S : Space X Sig A} (hne : Nonempty Sig) {G : Set (X × Sig)}
     (hG : G ⊆ D S) (img : Prod.fst '' G = St S) {F : Set A}
-    (h : ∀ M, S.Relative M → graph S M ⊆ G → S.field M = F) : RR06.outputs (R S) G = F := by
+    (h : ∀ M, S.Relative M → graph S M ⊆ G → S.field M = F) : B1B91.ext (R S) G = F := by
   have sec : ∀ x, S.base x → ∃ σ, (x, σ) ∈ G := by
     intro x hb
     obtain ⟨⟨y, σ⟩, hp, hy⟩ := (show x ∈ Prod.fst '' G from img ▸ hb)
@@ -217,7 +154,7 @@ theorem outputs_eq_of_sections {S : Space X Sig A} (hne : Nonempty Sig) {G : Set
 
 /-- **Chapter 8's invariance criterion derived from RR-06's fixed-image criterion** through `T1`.
 The statement is exactly `Cascade.Answer.Readings.Space.invariant_iff`; the proof uses
-`RR06.fixed_image_exact_iff` and the section lemmas, and not the adopted proof. -/
+`SupplyRecovery.fixed_image_exact_iff` and the section lemmas, and not the adopted proof. -/
 theorem invariant_iff_via_RR06 (S : Space X Sig A) :
     S.Invariant ↔ ∀ a, S.Possible a → S.Forced a := by
   classical
@@ -248,7 +185,7 @@ theorem invariant_iff_via_RR06 (S : Space X Sig A) :
     intro x hb
     obtain ⟨σ, hw⟩ := hfeas x hb
     exact ⟨(x, σ), ⟨hb, hw⟩, rfl⟩
-  have key := RR06.fixed_image_exact_iff (D S) Prod.fst (St S) (R S) feas
+  have key := SupplyRecovery.fixed_image_exact_iff (D S) Prod.fst (St S) (R S) feas
   have rhs : (∀ m ∈ D S, Prod.fst m ∈ St S → ∀ a ∈ R S m,
       ∃ v ∈ St S, ∀ n ∈ D S, Prod.fst n = v → a ∈ R S n) ↔ ∀ a, S.Possible a → S.Forced a := by
     constructor

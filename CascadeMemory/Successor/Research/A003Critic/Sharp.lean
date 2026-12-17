@@ -1,4 +1,8 @@
 import Organization.Redescription.Joint
+import Research.A003.Bipartite
+
+open Research.A003.Bipartite (Gtri Pf Pf_holder)
+
 
 /-!
 # critic-3 (A003): probes of E2 and E3
@@ -10,7 +14,6 @@ namespace Research.A003Critic
 open Form Form.Pres Organization.Redescription.Gen Organization.Redescription.Joint Cascade.Agreement
 
 def Pc : Pres := ⟨[2], [], [2], [], [], [], [], []⟩
-def Pf : Pres := ⟨[2, 5, 6], [(5, 2), (6, 2)], [5, 6], [], [5, 6], [], [], [(5, 5), (6, 6)]⟩
 def cm (o : Nat) : Nat := if o = 5 ∨ o = 6 then 2 else o
 def K : Coarsening Pf Pc := Coarsening.ofCheck cm (by decide)
 
@@ -19,13 +22,6 @@ theorem two_not_closed : Pf.closedB = [] ∧ Pf.isHolder 2 = false ∧ Pf.isPoin
 
 theorem structs : Pc.struct = true ∧ Pf.struct = true := by decide
 
-theorem Pf_holder {o : Nat} (h : Pf.isHolder o = true) : o = 5 ∨ o = 6 := by
-  have hm := Pf.mem_refs_of_isHolder h
-  simp only [Pf, List.mem_cons, List.not_mem_nil, or_false] at hm
-  rcases hm with rfl | rfl | rfl
-  · exact absurd h (by decide)
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 /-- In every fine completion, a leaf whose coarsened owner is `2` is owned by `5` or `6`. -/
 theorem col {H : Comp} (hH : Pf.Completes H) {a : Nat} (ha : a ∈ H.leaves)
@@ -61,9 +57,6 @@ theorem no_triangle {H : Comp} (hH : Pf.Completes H) {a b c : Nat}
     | exact absurd l23 (by decide)
     | exact absurd l31 (by decide)
 
-/-- The coarse triangle. -/
-def Gtri : Comp :=
-  ⟨[1, 2, 3], fun a => if a = 1 ∨ a = 2 ∨ a = 3 then some 2 else none, [(1, 2), (2, 3), (3, 1)]⟩
 
 theorem Gtri_completes : Pc.Completes Gtri := (Pc.completesB_iff Gtri).1 (by decide)
 

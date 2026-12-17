@@ -2,6 +2,11 @@ import Research.B005.MeetFutures
 import Cascade.Support
 import Organization.Incidence
 import Research.B004.OverlapResolution
+import CascadeMemory.Corpus.Withdrawal.Resolution
+
+open Corpus.Withdrawal (LabelLoss.R rBase rPrem rR)
+open Corpus.Withdrawal.LabelLoss (Prem Prem.p Prem.q R Resp Resp.a Resp.b prem)
+
 
 open B004.OverlapResolution (up_subset_exImg up_antitone exImg_mono)
 
@@ -305,12 +310,6 @@ end Grounds
 section Realize
 variable {A P' : Type} (U : A → Set (Set P'))
 
-/-- Situations: a response `b` paired with a premise set `m` outside `U b`. -/
-def rBase : Set (A × Set P') := {x | x.2 ∉ U x.1}
-/-- A situation satisfies the premises it lists. -/
-def rPrem : P' → A × Set P' → Prop := fun p x => p ∈ x.2
-/-- The situation `(b, m)` rejects `b` only. -/
-def rR : A × Set P' → A → Prop := fun x a => x.1 ≠ a
 
 theorem realize_up (hU : ∀ a, IsUpperSet (U a)) (S : Set P') (a : A) :
     a ∈ up rR (fam (rBase U) rPrem S) ↔ S ∈ U a := by
@@ -491,21 +490,6 @@ theorem D_not_each :
 
 namespace LabelLoss
 
-inductive Prem | p | q
-  deriving DecidableEq
-
-inductive Resp | a | b
-  deriving DecidableEq
-
-/-- A situation records whether `p` holds and whether `q` holds. -/
-def prem : Prem → Bool × Bool → Prop
-  | .p, m => m.1 = true
-  | .q, m => m.2 = true
-
-/-- `a` is acceptable where `p` holds; `b` where both hold. -/
-def R : Bool × Bool → Resp → Prop
-  | m, .a => m.1 = true
-  | m, .b => m.1 = true ∧ m.2 = true
 
 theorem up_a (S : Set Prem) : Resp.a ∈ up R (fam Set.univ prem S) ↔ Prem.p ∈ S := by
   constructor

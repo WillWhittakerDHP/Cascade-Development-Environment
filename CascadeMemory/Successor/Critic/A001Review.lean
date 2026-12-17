@@ -1,5 +1,10 @@
 import Organization.Lift
 import Cascade.Abstraction
+import A001.LiftVisibility
+import A001.RegionRoute
+
+open A001.LiftVisibility (fold inc2 inc3)
+
 
 /-!
 # Critic review of A001 (critic-1)
@@ -20,36 +25,6 @@ open Organization.Lift
 section C1
 variable {X : Type} {𝒱 : Set (Set X)} {R : X → X → Prop}
 
-/-- Every-pair, *TransGen* strength, no membership premise on `U`. -/
-theorem all_tc_of_tc_lift (hconn : Connected 𝒱 R) {U W : Set X}
-    (h : Relation.TransGen (onRegions 𝒱 R) U W) :
-    All (fun a c => Relation.TransGen R a c) U W := by
-  induction h with
-  | @single W' h =>
-    obtain ⟨hU, hW', b, hb, c', hc', hr⟩ := h
-    intro a ha c hc
-    exact Relation.TransGen.trans_left
-      (Relation.TransGen.trans_right (hconn U hU a ha b hb) (.single hr)) (hconn W' hW' c' hc' c hc)
-  | @tail V W' _ hVW ih =>
-    obtain ⟨hV, hW', b, hb, c', hc', hr⟩ := hVW
-    intro a ha c hc
-    obtain ⟨v, hv⟩ : V.Nonempty := ⟨b, hb⟩
-    exact Relation.TransGen.trans_left
-      (Relation.TransGen.trans_left (ih a ha b hb) (.single hr)) (hconn W' hW' c' hc' c hc)
-
-/-- The ends of a TransGen region route are inhabited. -/
-theorem ends_nonempty {U W : Set X} (h : Relation.TransGen (onRegions 𝒱 R) U W) :
-    U.Nonempty ∧ W.Nonempty := by
-  constructor
-  · obtain ⟨c, ⟨-, -, a, ha, -⟩, -⟩ := Relation.TransGen.head'_iff.1 h; exact ⟨a, ha⟩
-  · obtain ⟨c, -, ⟨-, -, -, -, b, hb, -⟩⟩ := Relation.TransGen.tail'_iff.1 h; exact ⟨b, hb⟩
-
-/-- **Book II's `tc_of_tc_lift`, recovered exactly** from the every-pair theorem. -/
-theorem tc_of_tc_lift_derived (hconn : Connected 𝒱 R) {U W : Set X}
-    (h : Relation.TransGen (onRegions 𝒱 R) U W) :
-    ∃ a ∈ U, ∃ c ∈ W, Relation.TransGen R a c := by
-  obtain ⟨⟨a, ha⟩, ⟨c, hc⟩⟩ := ends_nonempty h
-  exact ⟨a, ha, c, hc, all_tc_of_tc_lift hconn h a ha c hc⟩
 
 example : @tc_of_tc_lift_derived = @Organization.Lift.tc_of_tc_lift := rfl
 end C1
@@ -94,10 +69,6 @@ theorem lax_twin :
   · intro h; exact h true trivial true trivial ⟨rfl, rfl⟩
   · intro a _; exact ⟨false, trivial, by simp⟩
 
-/-- The A001 `Twin.twin` is a strict twin: `fold` pulls the small structure's facts back exactly. -/
-def inc3 (p : Fin 3) (w : Fin 2) : Prop := (w = 0 ∧ (p = 0 ∨ p = 1)) ∨ (w = 1 ∧ p = 2)
-def inc2 (p : Fin 3) (w : Fin 2) : Prop := (w = 0 ∧ p = 0) ∨ (w = 1 ∧ p = 2)
-def fold (p : Fin 3) : Fin 3 := if p = 1 then 0 else p
 theorem twin_strict :
     (∀ p w, inc3 p w ↔ inc2 (fold p) w) ∧
     (∀ p q, ((p = 0 ∨ p = 1) ∧ q = 2) ↔ (fold p = 0 ∧ fold q = 2)) ∧

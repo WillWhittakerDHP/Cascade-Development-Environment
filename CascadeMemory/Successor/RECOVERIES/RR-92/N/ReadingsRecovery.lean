@@ -1,5 +1,6 @@
 import Cascade.Answer.Readings
 import RECOVERIES.«B1-A07».ReadingFields
+import RR91.A1
 
 open B1A07 (MultiRelative exOne multiField)
 
@@ -162,22 +163,17 @@ theorem invariant_not_upward : exUp0.Invariant ∧ ¬ exUp.Invariant := by
 /-- Union of set-valued outcomes over a family (the shape of RR-06's `outputs`, restated here). -/
 def outputs {M : Type} (R : M → Set A) (G : Set M) : Set A := {a | ∃ m ∈ G, a ∈ R m}
 
-/-- Pairs (member, reading) with the member on the stratum and the reading within its contract. -/
-def pairs (S : Space X Sig A) : Set (X × Sig) := {p | S.base p.1 ∧ S.within p.1 p.2}
-
-/-- The outcome of a pair: the answer, if the constraints hold. -/
-def pairOut (S : Space X Sig A) (p : X × Sig) : Set A := {a | S.cons p.1 p.2 ∧ S.ans p.1 p.2 = a}
 
 /-- **Completion-relative invariance is uniqueness of the outcome union over all subfamilies of the
-pairs with the full stratum as retained image** (view = first projection). -/
+RR91.A1.D with the full stratum as retained image** (view = first projection). -/
 theorem invariant_iff_fixedImage (S : Space X Sig A) :
-    S.Invariant ↔ ∀ G ⊆ pairs S, ∀ H ⊆ pairs S,
+    S.Invariant ↔ ∀ G ⊆ RR91.A1.D S, ∀ H ⊆ RR91.A1.D S,
       Prod.fst '' G = {x | S.base x} → Prod.fst '' H = {x | S.base x} →
-      outputs (pairOut S) G = outputs (pairOut S) H := by
+      outputs (RR91.A1.R S) G = outputs (RR91.A1.R S) H := by
   rw [invariant_iff_multi]
-  have toMulti : ∀ G ⊆ pairs S, Prod.fst '' G = {x | S.base x} →
+  have toMulti : ∀ G ⊆ RR91.A1.D S, Prod.fst '' G = {x | S.base x} →
       MultiRelative S (fun x => {σ | (x, σ) ∈ G}) ∧
-        multiField S (fun x => {σ | (x, σ) ∈ G}) = outputs (pairOut S) G := by
+        multiField S (fun x => {σ | (x, σ) ∈ G}) = outputs (RR91.A1.R S) G := by
     intro G hG him
     refine ⟨fun x hb => ?_, ?_⟩
     · have : x ∈ Prod.fst '' G := by rw [him]; exact hb
@@ -194,8 +190,8 @@ theorem invariant_iff_fixedImage (S : Space X Sig A) :
     rw [← g2, ← h2]; exact hm _ _ g1 h1
   · intro hf Gm Hm hGm hHm
     let toSet : (X → Set Sig) → Set (X × Sig) := fun K => {p | S.base p.1 ∧ p.2 ∈ K p.1}
-    have back : ∀ K, MultiRelative S K → toSet K ⊆ pairs S ∧
-        Prod.fst '' toSet K = {x | S.base x} ∧ outputs (pairOut S) (toSet K) = multiField S K := by
+    have back : ∀ K, MultiRelative S K → toSet K ⊆ RR91.A1.D S ∧
+        Prod.fst '' toSet K = {x | S.base x} ∧ outputs (RR91.A1.R S) (toSet K) = multiField S K := by
       intro K hK
       refine ⟨fun p hp => ⟨hp.1, (hK p.1 hp.1).2 _ hp.2⟩, ?_, ?_⟩
       · ext x
@@ -213,9 +209,9 @@ theorem invariant_iff_fixedImage (S : Space X Sig A) :
     rw [← a3, ← b3]; exact hf _ a1 _ b1 a2 b2
 
 /-- The forcing side of the same bridge: an answer is forced in the reading-space sense iff some
-stratum member's whole fibre of pairs outputs it. -/
+stratum member's whole fibre of RR91.A1.D outputs it. -/
 theorem forced_iff_fibre (S : Space X Sig A) (a : A) :
-    S.Forced a ↔ ∃ x, S.base x ∧ ∀ p ∈ pairs S, p.1 = x → a ∈ pairOut S p := by
+    S.Forced a ↔ ∃ x, S.base x ∧ ∀ p ∈ RR91.A1.D S, p.1 = x → a ∈ RR91.A1.R S p := by
   constructor
   · rintro ⟨x, hb, hf⟩
     exact ⟨x, hb, fun p hp hx => by subst hx; exact hf p.2 hp.2⟩

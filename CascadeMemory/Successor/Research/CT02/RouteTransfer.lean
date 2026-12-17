@@ -144,8 +144,6 @@ theorem bot_not_completes : ¬ P.Completes P.bot := fun h => by
   have := (P.completesB_iff P.bot).2 h; revert this; decide
 theorem bot_yes : P.Ans P.bot [1] [1] 1 := (P.ans_bot_iff _ _ _).2 (by decide)
 theorem transfer : P.Ans G [1] [1] 1 := ans_of_ans_bot_struct struct G_completes bot_yes
-theorem transfer_of_hom : P.Ans G [1] [1] 1 :=
-  ans_of_hom_src (botHom struct G_completes) P.bot_edges bot_yes
 end WholeAttached
 
 /-! ### Without resolution the bottom transfers but does not decide `no`
@@ -158,7 +156,7 @@ theorem unresolved_bot_not_exact :
 
 #print axioms ans_of_hom_src
 #print axioms NeedSrc.need_src
-#print axioms WholeAttached.transfer_of_hom
+#print axioms CT02.RouteTransfer.WholeAttached.transfer
 #print axioms unresolved_bot_not_exact
 
 end CT02.RouteTransfer

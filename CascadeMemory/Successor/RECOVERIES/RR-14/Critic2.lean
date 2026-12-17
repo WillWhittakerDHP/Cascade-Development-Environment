@@ -2,6 +2,7 @@ import Cascade.Assembly
 import Form.OpenGlue.Excursion
 import B1B91.Lex1Probes
 import Research.B001.LocalAmalg
+import RECOVERIES.«B1-A03».Lead
 
 open B001.Local (FieldEqQ)
 open B1B91Lex (prodS)
@@ -62,12 +63,6 @@ theorem diag_answer_evidence :
   · rintro ⟨v, ⟨m', hm', ho, -⟩, m, ⟨hm, hp, -⟩, -⟩
     exact ⟨m', ⟨hm', hp, ho⟩, trivial⟩
 
-
-/-- (2a) Classical "every FD is an MVD", with no closure clause. -/
-theorem amalg_of_fdout (S : PreSurgery Γ X Y I) (h : Resolves Γ (val S) S.out) : Amalg S := by
-  intro m hm m' hm' he
-  have hv : val S m = val S m' := by unfold val; rw [he, S.compat m' hm']
-  exact ⟨m, hm, rfl, h m hm m' hm' hv⟩
 
 theorem amalg_of_fdins (S : PreSurgery Γ X Y I) (h : Resolves Γ (val S) S.ins) : Amalg S := by
   intro m hm m' hm' he

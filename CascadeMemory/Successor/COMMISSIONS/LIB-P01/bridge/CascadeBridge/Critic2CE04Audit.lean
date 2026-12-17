@@ -1,4 +1,5 @@
 import COMMISSIONS.«LIB-P01».bridge.CascadeBridge.FiniteDepthObstruction
+import COMMISSIONS.«LIB-P01».bridge.CascadeBridge.Critic1CE05Audit
 
 /-! CE-04 critic-2: statement audit of BRG-0002 (claim revision c-4b1695413e42).
 Restates each sentence of the statement in Lean and discharges it from the named declarations. -/
@@ -9,14 +10,6 @@ open CascadeCompanion.Refinement Cascade.Agreement CascadeBridge.FiniteDepthObst
 
 -- Headline, as one proposition: there is an LTS (Counter.CT, p = ⊤), not image-finite, on which
 -- no ω-coarse (hence no finite-depth) language has P.
-theorem headline :
-    ¬ ImageFinite Counter.CT ∧
-    (∀ (ι α : Type) (obs : ι → Counter.St → α),
-        OmegaCoarse Counter.CT ⊤ obs → ¬ AgreeIsBisimilarity Counter.CT ⊤ obs) ∧
-    (∀ (ι α : Type) (obs : ι → Counter.St → α),
-        FiniteDepth Counter.CT ⊤ obs → ¬ AgreeIsBisimilarity Counter.CT ⊤ obs) :=
-  ⟨Counter.not_imageFinite, fun _ _ obs h => no_omegaCoarse_language obs h,
-    fun _ _ obs h => no_finiteDepth_language obs h⟩
 
 -- "Agreement at least as coarse as the ω-intersection" is OmegaCoarse, read literally.
 example {M L : Type} (T : LTS M L) (p : Setoid M) {ι α : Type} (obs : ι → M → α) :
@@ -49,12 +42,5 @@ theorem particular_may_fail :
     exact absurd e (by decide)
 
 -- Strictness sentence, as a proposition about the classes on Counter.CT at p = ⊤.
-theorem strict_inclusion :
-    (∀ (ι α : Type) (obs : ι → Counter.St → α),
-        FiniteDepth Counter.CT ⊤ obs → OmegaCoarse Counter.CT ⊤ obs) ∧
-    ∃ (ι α : Type) (obs : ι → Counter.St → α),
-        OmegaCoarse Counter.CT ⊤ obs ∧ ¬ FiniteDepth Counter.CT ⊤ obs :=
-  ⟨fun _ _ obs h => finiteDepth_omegaCoarse _ _ obs h,
-    ⟨Unit, Prop, CounterStrict.isInfQuestion, finiteDepth_strict_on_counter⟩⟩
 
 end CascadeBridge.Critic2CE04

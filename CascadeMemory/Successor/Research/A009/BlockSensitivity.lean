@@ -1,7 +1,6 @@
 import Research.A009.Settle
 
 
-
 /-!
 # A009 — block-sensitivity certificates for non-settleability
 

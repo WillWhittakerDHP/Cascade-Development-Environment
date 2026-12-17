@@ -1,4 +1,8 @@
 import Research.A003.DirectionalRefinement
+import Research.A003.RefinementExamples
+
+open Cascade.A003 (OA OB OC OD OF OG rangeAB)
+
 
 /-!
 # critic-4 (A003): witnesses for the review of the directional-refinement claims F1–F6
@@ -103,12 +107,6 @@ end member
 
 /-! ## 3. `Refines` is not directional for orthogonality or edges -/
 
-/-- A partitioned place `0` with atomic components `1` and `2` (the investigator's `OC`). -/
-def OC : Org := ⟨3, FinHigraph.mk' 3 [[1, 2], [], []] [[0, 0, 1]] [],
-  fun x => match x.val with | 1 => [0] | 2 => [1] | _ => []⟩
-
-/-- Its π-collapse (the investigator's `OD`). -/
-def OD : Org := ⟨OC.n, OC.H.collapse, OC.μ⟩
 
 /-- **Refines holds in both directions between `OC` and its π-collapse `OD`, along the identity**:
 removing the orthogonal decomposition and adding it are both "refinements". -/
@@ -117,9 +115,6 @@ theorem refines_both_ways : Refines OC OD id ∧ Refines OD OC id ∧
   refine ⟨(sameParts_premises OC OC.H.collapse rfl).1, ?_, by decide, by decide⟩
   exact (sameParts_premises OD OC.H rfl).1
 
-/-- Two atomic places with an edge (the investigator's `OG`), and without it (`OF`). -/
-def OF : Org := ⟨2, FinHigraph.mk' 2 [[], []] [] [], fun x => match x.val with | 0 => [0] | 1 => [1] | _ => []⟩
-def OG : Org := ⟨OF.n, { OF.H with edge := [(⟨0, by decide⟩, ⟨1, by decide⟩)] }, OF.μ⟩
 
 /-- **Deleting an edge is a `Refines`** (along the identity). -/
 theorem refines_edge_removed : Refines OG OF id :=
@@ -127,17 +122,6 @@ theorem refines_edge_removed : Refines OG OF id :=
 
 /-! ## 4. The (E2) example changes membership with no orthogonality change: (E1), (E3), (E4), (E5) all hold -/
 
-/-- The investigator's `OA`, `OB` (verbatim). -/
-def OA : Org := ⟨4, FinHigraph.mk' 4 [[1], [2, 3], [], []] [[], [0, 0, 0, 1]] [],
-  fun x => match x.val with | 2 => [0] | 3 => [1] | _ => []⟩
-def OB : Org := ⟨5, FinHigraph.mk' 5 [[1, 4], [2, 3], [4], [], []] [[], [0, 0, 0, 1]] [],
-  fun x => match x.val with | 3 => [1] | 4 => [0] | _ => []⟩
-
-theorem rangeAB : ∀ X, X < OA.n → keepBlobs 4 5 X < OB.n := by
-  intro X hX
-  have : X < 4 := hX
-  show keepBlobs 4 5 X < 5
-  simp [keepBlobs, this]; omega
 
 theorem E2_example_other_premises :
     KeepsLabels OA OB (keepBlobs 4 5) rangeAB ∧ KeepsPartitioned OA OB (keepBlobs 4 5) rangeAB ∧

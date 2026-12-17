@@ -33,7 +33,6 @@ namespace B049.ExchangePermutation
 variable {S X α : Type*}
 
 
-
 /-- Future equivalence: the same diagnosis after every list of further reports. -/
 def FutEq (δ : S → X → S) (D : S → α) (s t : S) : Prop :=
   ∀ ys : List X, D (EntryLedger.runOps δ s ys) = D (EntryLedger.runOps δ t ys)

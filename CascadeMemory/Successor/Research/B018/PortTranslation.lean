@@ -1,4 +1,8 @@
 import Mathlib
+import Research.PortMeasurements
+
+open PortMeasurements (Law passive passive_parallel_hold)
+
 
 /-!
 # B018: ports, latent families, and what an allocation projection can translate
@@ -14,48 +18,6 @@ namespace B018.Ports
 `Research/PortMeasurements.lean` (namespace `PortMeasurements`). -/
 namespace Copied
 
-/-- A coordinate of a nonnegative finite allocation realizes precisely the
-closed interval when the block has a second coordinate. -/
-theorem share_iff {ι : Type*} [Fintype ι] [DecidableEq ι] (a b : ι)
-    (hab : a ≠ b) (T t : ℝ) :
-    (∃ d : ι → ℝ, (∀ i, 0 ≤ d i) ∧ (∑ i, d i) = T ∧ d a = t) ↔
-      0 ≤ t ∧ t ≤ T := by
-  constructor
-  · rintro ⟨d, hn, hs, ha⟩
-    rw [← ha, ← hs]
-    exact ⟨hn a, Finset.single_le_sum (fun i _ => hn i) (Finset.mem_univ a)⟩
-  · rintro ⟨ht, hT⟩
-    let d := fun i : ι => (if i = a then t else 0) + (if i = b then T - t else 0)
-    refine ⟨d, ?_, ?_, ?_⟩
-    · intro i
-      dsimp [d]
-      exact add_nonneg (by split <;> linarith) (by split <;> linarith)
-    · simp [d, Finset.sum_add_distrib] <;> ring
-    · simp [d, hab]
-
-abbrev Law := ℝ → ℝ → Prop
-
-def passive (L : Law) := ∀ v i, L v i → 0 ≤ v * i
-
-/-- With the same voltage and opposite currents, the total current is zero. -/
-theorem passive_parallel_hold (L S : Law) (hL : passive L) (hS : passive S)
-    (oL : L 0 0) (oS : S 0 0) (v : ℝ) :
-    (∃ i, L v i ∧ S v (-i)) ↔ L v 0 ∧ S v 0 := by
-  constructor
-  · rintro ⟨i, hi, hj⟩
-    by_cases hv : v = 0
-    · subst v
-      exact ⟨oL, oS⟩
-    · have hz : v * i = 0 := by
-        have hp := hL v i hi
-        have hm := hS v (-i) hj
-        rw [mul_neg] at hm
-        linarith
-      have hi0 := (mul_eq_zero.mp hz).resolve_left hv
-      subst i
-      simpa using And.intro hi hj
-  · rintro ⟨hi, hj⟩
-    exact ⟨0, hi, by simpa using hj⟩
 
 end Copied
 

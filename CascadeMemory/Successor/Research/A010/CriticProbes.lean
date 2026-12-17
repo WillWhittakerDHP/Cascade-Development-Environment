@@ -1,6 +1,9 @@
 import Research.A010.Recurrence
 import Research.A010.Courses
 
+open Research.A010.Courses.Wear (C)
+
+
 open CascadeResearch.Histories (LTS Run Run.cons Run.nil)
 
 /-!
@@ -186,7 +189,6 @@ namespace Jam
 open Courses
 
 def S : LTS (Fin 3) Unit := ⟨fun x _ y => (x = 0 ∧ y = 1) ∨ (x = 0 ∧ y = 2) ∨ (x = 1 ∧ y = 0)⟩
-def C : Fin 3 → Prop := fun x => x ≠ 1
 
 theorem dead2 : ∀ a y, ¬ S.step 2 a y := by intro a y; fin_cases y <;> simp [S]
 theorem step0 {a : Unit} {y : Fin 3} (h : S.step 0 a y) : y = 1 ∨ y = 2 := by

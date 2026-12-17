@@ -1,6 +1,9 @@
 import Organization.Correspondence
 import Organization.Lift
 import Cascade.Abstraction
+import A001.RegionRoute
+import Cascade.Relational
+import Research.A003.CoParticipation
 
 /-!
 # A003 — The closure law and zoom along a correspondence
@@ -31,11 +34,6 @@ open Cascade.Relational Organization.Incidence Organization.Correspondence
 section General
 variable {A B : Type} {C : A → B → Prop}
 
-/-- Left factor `Cᵒᵖ ; T`. -/
-def coT (C : A → B → Prop) (T : A → A → Prop) (x : B) (b : A) : Prop := ∃ a, C a x ∧ T a b
-
-/-- Right factor `R ; C`. -/
-def Tco (C : A → B → Prop) (R : A → A → Prop) (b : A) (z : B) : Prop := ∃ c, R b c ∧ C c z
 
 /-! ## 1. The closure law -/
 
@@ -59,7 +57,7 @@ theorem tc_transR_of_tc {R : A → A → Prop} (hR : ∀ a b, R a b → ∃ y, C
 /-- **Backward half of the closure law, with no hypothesis**: the exchange gives closure
 exactness. -/
 theorem tc_exact_of_exchange {R : A → A → Prop}
-    (hx : ExchangeVia (coT C (Relation.TransGen R)) (ShareW C) (Tco C R)
+    (hx : ExchangeVia (A003.CoParticipation.LeftF C (Relation.TransGen R)) (ShareW C) (A003.CoParticipation.RightF C R)
       (transR C (Relation.TransGen R))) :
     ∀ x y, Relation.TransGen (transR C R) x y → transR C (Relation.TransGen R) x y := by
   intro x y h
@@ -74,7 +72,7 @@ theorem tc_exact_of_exchange {R : A → A → Prop}
 some coarse element, closure exactness is the exchange. -/
 theorem transR_tc_exact_iff_of_tgt {R : A → A → Prop} (hR : ∀ a b, R a b → ∃ y, C b y) :
     (∀ x y, Relation.TransGen (transR C R) x y → transR C (Relation.TransGen R) x y) ↔
-      ExchangeVia (coT C (Relation.TransGen R)) (ShareW C) (Tco C R)
+      ExchangeVia (A003.CoParticipation.LeftF C (Relation.TransGen R)) (ShareW C) (A003.CoParticipation.RightF C R)
         (transR C (Relation.TransGen R)) := by
   refine ⟨fun h => ?_, tc_exact_of_exchange⟩
   rintro x z ⟨b', ⟨b, ⟨a, hx, hab⟩, ⟨y, hb, hb'⟩⟩, ⟨c, r, hz⟩⟩
@@ -84,7 +82,7 @@ theorem transR_tc_exact_iff_of_tgt {R : A → A → Prop} (hR : ∀ a b, R a b �
 exactness of transport is `ExchangeVia` with co-participation as the middle identification. -/
 theorem transR_tc_exact_iff (hc : Organization.Grain.Covers C) {R : A → A → Prop} :
     (∀ x y, Relation.TransGen (transR C R) x y → transR C (Relation.TransGen R) x y) ↔
-      ExchangeVia (coT C (Relation.TransGen R)) (ShareW C) (Tco C R)
+      ExchangeVia (A003.CoParticipation.LeftF C (Relation.TransGen R)) (ShareW C) (A003.CoParticipation.RightF C R)
         (transR C (Relation.TransGen R)) :=
   transR_tc_exact_iff_of_tgt (fun _ b _ => hc b)
 
@@ -96,7 +94,7 @@ theorem transR_Rc (R : A → A → Prop) : transR C (Rc C R) = transR C R := by
   · rintro ⟨a, b, ha, hb, r, -⟩; exact ⟨a, b, ha, hb, r⟩
   · rintro ⟨a, b, ha, hb, r⟩; exact ⟨a, b, ha, hb, r, _, hb⟩
 
-theorem Tco_Rc (R : A → A → Prop) : Tco C (Rc C R) = Tco C R := by
+theorem Tco_Rc (R : A → A → Prop) : A003.CoParticipation.RightF C (Rc C R) = A003.CoParticipation.RightF C R := by
   funext b z; apply propext; constructor
   · rintro ⟨c, ⟨r, -⟩, hc⟩; exact ⟨c, r, hc⟩
   · rintro ⟨c, r, hc⟩; exact ⟨c, ⟨r, _, hc⟩, hc⟩
@@ -106,24 +104,19 @@ lands in the transport of the closure of `R` restricted to participating targets
 corresponding exchange holds. -/
 theorem transR_tc_exact_iff_restrict {R : A → A → Prop} :
     (∀ x y, Relation.TransGen (transR C R) x y → transR C (Relation.TransGen (Rc C R)) x y) ↔
-      ExchangeVia (coT C (Relation.TransGen (Rc C R))) (ShareW C) (Tco C R)
+      ExchangeVia (A003.CoParticipation.LeftF C (Relation.TransGen (Rc C R))) (ShareW C) (A003.CoParticipation.RightF C R)
         (transR C (Relation.TransGen (Rc C R))) := by
   have h := transR_tc_exact_iff_of_tgt (C := C) (R := Rc C R) (fun _ _ r => r.2)
   rwa [transR_Rc, Tco_Rc] at h
 
 /-- Under the correspondence back condition the exchange holds. -/
 theorem exchange_of_cback {R : A → A → Prop} (hb : CBack C R) :
-    ExchangeVia (coT C (Relation.TransGen R)) (ShareW C) (Tco C R)
+    ExchangeVia (A003.CoParticipation.LeftF C (Relation.TransGen R)) (ShareW C) (A003.CoParticipation.RightF C R)
       (transR C (Relation.TransGen R)) := by
   rintro x z ⟨b', ⟨b, ⟨a, hx, hab⟩, hs⟩, ⟨c, r, hz⟩⟩
   obtain ⟨c', r', hz'⟩ := hb b b' c z hs r hz
   exact ⟨a, c', hx, hz', hab.tail r'⟩
 
-/-- **`Organization.Correspondence.transR_tc_eq_of_cback`, derived from the closure law.** -/
-theorem transR_tc_eq_of_cback' (hc : Organization.Grain.Covers C) {R : A → A → Prop}
-    (hb : CBack C R) (x y : B) :
-    transR C (Relation.TransGen R) x y ↔ Relation.TransGen (transR C R) x y :=
-  ⟨transR_tc_le hc, tc_exact_of_exchange (exchange_of_cback hb) x y⟩
 
 /-! ## 2. Zoom along a correspondence -/
 
@@ -168,15 +161,15 @@ theorem via_of_leftSat {α μ γ : Type} {R : α → μ → Prop} {K : μ → μ
   rintro a c ⟨m', ⟨m, hR, hK⟩, hS⟩; exact ⟨m', hr a m m' hR hK, hS⟩
 
 /-- **Connectivity of co-participants gives the exchange of the closure law, by absorption**:
-`coT C (TransGen E) ; ShareW C ⊆ coT C (TransGen E)` and `coT C (TransGen E) ; Tco C E` lies in
+`A003.CoParticipation.LeftF C (TransGen E) ; ShareW C ⊆ A003.CoParticipation.LeftF C (TransGen E)` and `A003.CoParticipation.LeftF C (TransGen E) ; A003.CoParticipation.RightF C E` lies in
 `transR C (TransGen E)`. -/
 theorem exchange_of_conn {E : A → A → Prop}
     (hconn : ∀ u v, ShareW C u v → Relation.ReflTransGen E u v) :
-    ExchangeVia (coT C (Relation.TransGen E)) (ShareW C) (Tco C E)
+    ExchangeVia (A003.CoParticipation.LeftF C (Relation.TransGen E)) (ShareW C) (A003.CoParticipation.RightF C E)
       (transR C (Relation.TransGen E)) := by
   intro x z h
   obtain ⟨b, ⟨a, hx, hab⟩, ⟨c, e, hz⟩⟩ :=
-    via_of_leftSat (S := Tco C E)
+    via_of_leftSat (S := A003.CoParticipation.RightF C E)
       (fun x m m' ⟨a, hx, h⟩ hK => ⟨a, hx, h.trans_left (hconn m m' hK)⟩) x z h
   exact ⟨a, c, hx, hz, hab.tail e⟩
 
@@ -246,7 +239,7 @@ theorem reach_a {p q : Fine} (h : Relation.TransGen R p q) (hp : p = a) : q = m 
 
 /-- The exchange fails: `a ⇝ b`, `b` and `b'` share `y`, `b' → c`, but no route from `x` to `z`. -/
 theorem not_exchange :
-    ¬ ExchangeVia (coT C (Relation.TransGen R)) (ShareW C) (Tco C R)
+    ¬ ExchangeVia (A003.CoParticipation.LeftF C (Relation.TransGen R)) (ShareW C) (A003.CoParticipation.RightF C R)
       (transR C (Relation.TransGen R)) := by
   intro h
   have := h x z ⟨b', ⟨b, ⟨a, by simp [C], Relation.TransGen.tail (b := m) (.single (by simp [R])) (by simp [R])⟩,
@@ -262,7 +255,7 @@ theorem not_exchange :
 theorem forward_fails :
     ¬ Organization.Grain.Covers C ∧
     (∀ p q, Relation.TransGen (transR C R) p q → transR C (Relation.TransGen R) p q) ∧
-    ¬ ExchangeVia (coT C (Relation.TransGen R)) (ShareW C) (Tco C R)
+    ¬ ExchangeVia (A003.CoParticipation.LeftF C (Relation.TransGen R)) (ShareW C) (A003.CoParticipation.RightF C R)
       (transR C (Relation.TransGen R)) :=
   ⟨not_covers, exact, not_exchange⟩
 
@@ -303,33 +296,12 @@ theorem transR_graph_eq (R : α → α → Prop) : transR (fun a b => f a = b) R
 
 theorem covers_graph : Organization.Grain.Covers (fun a b => f a = b) := fun a => ⟨f a, rfl⟩
 
-/-- **`Cascade.Relational.push_tc_exact_iff`, derived as the graph instance of the closure law.** -/
-theorem push_tc_exact_iff' (R : α → α → Prop) :
-    (∀ x y, Relation.TransGen (push f R) x y → push f (Relation.TransGen R) x y) ↔
-      ExchangeInto (coR f (Relation.TransGen R)) f (Rco f R) (push f (Relation.TransGen R)) := by
-  have h := transR_tc_exact_iff (covers_graph f) (R := R)
-  rw [transR_graph_eq, transR_graph_eq, shareW_graph] at h
-  exact h.trans exchangeInto_iff_via.symm
 
 example (R : α → α → Prop) :
     (∀ x y, Relation.TransGen (push f R) x y → push f (Relation.TransGen R) x y) ↔
       ExchangeInto (coR f (Relation.TransGen R)) f (Rco f R) (push f (Relation.TransGen R)) :=
   push_tc_exact_iff f R
 
-/-- **`Cascade.Relational.push_tc_eq_of_back`, derived through the graph.** -/
-theorem push_tc_eq_of_back' {R : α → α → Prop} (hb : Back f R) (x y : β) :
-    push f (Relation.TransGen R) x y ↔ Relation.TransGen (push f R) x y := by
-  have h := transR_tc_eq_of_cback' (covers_graph f) ((cback_graph_iff f R).2 hb) x y
-  rwa [transR_graph_eq, transR_graph_eq] at h
-
-/-- **`Cascade.Relational.zoom_exact_iff`, derived as the graph instance of `zoom_corr_iff`.** -/
-theorem zoom_exact_iff' {E : α → α → Prop} :
-    (∀ a b, Relation.ReflTransGen (Cascade.Abstraction.zoomRel E f) (f a) (f b) →
-      Relation.ReflTransGen E a b) ↔ ∀ u v, f u = f v → Relation.ReflTransGen E u v := by
-  have h := zoom_corr_iff (C := fun a b => f a = b) (E := E)
-  rw [transR_graph_eq, shareW_graph, push_eq_zoomRel] at h
-  refine Iff.trans ⟨fun h' a b x y ha hb hr => ?_, fun h' a b hr => h' a b _ _ rfl rfl hr⟩ h
-  subst ha hb; exact h' a b hr
 
 example {E : α → α → Prop} :
     (∀ a b, Relation.ReflTransGen (Cascade.Abstraction.zoomRel E f) (f a) (f b) →
@@ -369,29 +341,6 @@ theorem tgt_mem {U W : Set X} (h : Relation.TransGen (onRegions 𝒱 R) U W) : W
   | single h => exact h.2.1
   | tail _ h => exact h.2.1
 
-/-- **A001's `all_of_rtc_lift_iff`, derived as the membership instance of `zoom_corr_iff`**
-(statement copied verbatim from `A001/RegionRoute.lean`). -/
-theorem all_of_rtc_lift_iff' :
-    (∀ U W, U ∈ 𝒱 → Relation.ReflTransGen (onRegions 𝒱 R) U W →
-        All (fun a c => Relation.ReflTransGen R a c) U W) ↔ Connected 𝒱 R := by
-  rw [connected_iff_shareW, ← zoom_corr_iff, transR_mem]
-  constructor
-  · intro h a b U W ha hb hr; exact h U W ha.2 hr a ha.1 b hb.1
-  · intro h U W hU hr a ha b hb
-    have hW : W ∈ 𝒱 := by
-      rcases Relation.reflTransGen_iff_eq_or_transGen.1 hr with rfl | h'
-      · exact hU
-      · exact tgt_mem h'
-    exact h a b U W ⟨ha, hU⟩ ⟨hb, hW⟩ hr
-
-/-- **A001's `all_transGen_of_tc_lift`, derived from the closure law by absorption**
-(`all_tc_of_conn` at the membership correspondence; statement copied verbatim). -/
-theorem all_transGen_of_tc_lift' (hconn : Connected 𝒱 R) {U W : Set X}
-    (h : Relation.TransGen (onRegions 𝒱 R) U W) :
-    All (fun a c => Relation.TransGen R a c) U W := by
-  intro a ha c hc
-  have h' : Relation.TransGen (transR (mem 𝒱) R) U W := by rw [transR_mem]; exact h
-  exact all_tc_of_conn ((connected_iff_shareW 𝒱 R).1 hconn) ⟨ha, src_mem h⟩ ⟨hc, tgt_mem h⟩ h'
 
 end Regions
 

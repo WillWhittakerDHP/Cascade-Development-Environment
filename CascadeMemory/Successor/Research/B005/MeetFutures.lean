@@ -1,5 +1,10 @@
 import Research.B005.RestrictionFutures
 import Research.B005.WithdrawalSurvival
+import CascadeMemory.Corpus.Withdrawal.Core
+import CascadeMemory.Corpus.Withdrawal.Exclusion
+
+open Corpus.Withdrawal (Compact)
+
 
 /-!
 # B005 — one theorem behind restriction futures and withdrawal futures
@@ -48,8 +53,6 @@ def Min (U : Set (Set α)) (Γ : Set α) : Set (Set α) := {S | S ⊆ Γ ∧ IsM
 def MinComplete (U : Set (Set α)) (Γ : Set α) : Prop :=
   ∀ T ⊆ Γ, T ∈ U → ∃ S ⊆ T, IsMinU U S
 
-/-- Membership in `U` is finitely witnessed. -/
-def Compact (U : Set (Set α)) : Prop := ∀ T ∈ U, ∃ T₀ ⊆ T, T₀.Finite ∧ T₀ ∈ U
 
 /-- `IsMinU` agrees with Mathlib's `Minimal`. -/
 theorem isMinU_iff_minimal (U : Set (Set α)) (S : Set α) :
@@ -324,20 +327,15 @@ open Cascade.Support B005.WithdrawalSurvival
 
 variable {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A} {X : Set A}
 
-variable (base prem q X) in
-/-- The excluding catalogues. -/
-def ExU : Set (Set P) := {C | Excludes base prem q X C}
-
-theorem isUpperSet_exU : IsUpperSet (ExU base prem q X) := fun _ _ h hC => Excludes.mono hC h
 
 /-- **I2.** The release's supports within `C` are exactly `Min` of the excluding catalogues
 inside `C` (definitional, via the release's `IsSupport`). -/
 theorem isSupport_iff_mem_min (C S : Set P) :
-    IsSupport base prem q X C S ↔ S ∈ Min (ExU base prem q X) C := Iff.rfl
+    IsSupport base prem q X C S ↔ S ∈ Min (Corpus.Withdrawal.Excluding base prem q X) C := Iff.rfl
 
 /-- **I2.** Withdrawal futures are meet-futures: `C \ Y = C ∩ Yᶜ`, and every `E` is `(Eᶜ)ᶜ`. -/
 theorem futureEquiv_iff_meetFut (C₁ C₂ : Set P) :
-    FutureEquiv base prem q X C₁ C₂ ↔ MeetFut (ExU base prem q X) C₁ C₂ := by
+    FutureEquiv base prem q X C₁ C₂ ↔ MeetFut (Corpus.Withdrawal.Excluding base prem q X) C₁ C₂ := by
   constructor
   · intro h E
     have := h Eᶜ
@@ -349,10 +347,10 @@ theorem futureEquiv_iff_meetFut (C₁ C₂ : Set P) :
 /-- **I2, general (no finiteness of the catalogues).** Under min-completeness (every excluding
 subcatalogue contains a support), withdrawal futures are equality of supports. -/
 theorem futureEquiv_iff_supports_of_minComplete {C₁ C₂ : Set P}
-    (h₁ : MinComplete (ExU base prem q X) C₁) (h₂ : MinComplete (ExU base prem q X) C₂) :
+    (h₁ : MinComplete (Corpus.Withdrawal.Excluding base prem q X) C₁) (h₂ : MinComplete (Corpus.Withdrawal.Excluding base prem q X) C₂) :
     FutureEquiv base prem q X C₁ C₂ ↔
       ∀ S, IsSupport base prem q X C₁ S ↔ IsSupport base prem q X C₂ S := by
-  rw [futureEquiv_iff_meetFut, meetFut_iff_min_eq isUpperSet_exU h₁ h₂, Set.ext_iff]
+  rw [futureEquiv_iff_meetFut, meetFut_iff_min_eq Corpus.Withdrawal.isUpperSet_excluding h₁ h₂, Set.ext_iff]
   rfl
 
 

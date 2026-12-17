@@ -1,5 +1,9 @@
 import Research.B006.CriticGrounds
 
+open Corpus.Withdrawal (LabelLoss.R rBase rPrem rR)
+open Corpus.Withdrawal.LabelLoss (R Resp)
+
+
 /-!
 # B007 critic-1: independent review probes of B006 grounds (abdb7f2b, 250bc168)
 

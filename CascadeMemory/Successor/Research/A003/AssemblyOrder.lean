@@ -1,5 +1,7 @@
 import Organization.Correspondence
 import Cascade.Assembly
+import Organization.Incidence
+import Research.B004.OverlapResolution
 
 /-!
 # A003 (B) — Assembly order as transport exactness
@@ -70,12 +72,6 @@ theorem tH_comp_exact_iff (Cu : U → U' → Prop) (Cv : V → V' → Prop) (Cw 
   · rintro H u' w' ⟨v', ⟨a, b, ha, hb, hp⟩, ⟨b', c, hb', hc, hq⟩⟩
     exact H u' w' ⟨b', ⟨b, ⟨a, ha, hp⟩, ⟨v', hb, hb'⟩⟩, ⟨c, hq, hc⟩⟩
 
-/-- The release theorem is the homogeneous instance. -/
-theorem transR_exact_iff_via' {A B : Type} {C : A → B → Prop} {R R' : A → A → Prop} :
-    (∀ x z, comp (transR C R) (transR C R') x z → transR C (fun a c => comp R R' a c) x z) ↔
-      ExchangeVia (fun x b => ∃ a, C a x ∧ R a b) (ShareW C) (fun b' z => ∃ c, R' b' c ∧ C c z)
-        (transR C (fun a c => comp R R' a c)) :=
-  tH_comp_exact_iff C C C R R'
 
 /-- **Three-factor transport exactness** is `ExchangeVia` with two middle identifications,
 co-participation in `Cv` and in `Cw`. -/
@@ -303,8 +299,6 @@ end GraphCase
 section Join
 variable {X Y X' Y' : Type}
 
-/-- Existential transport of a family (`Organization.Grain.coarsen`, as a set). -/
-def imC (C : X → X' → Prop) (Γ : Set X) : Set X' := {x' | ∃ x ∈ Γ, C x x'}
 
 /-- Assemble, then transport. -/
 def assembleThenC (C₁ : X → X' → Prop) (C₂ : Y → Y' → Prop) (Γ₁ : Set X) (Γ₂ : Set Y)
@@ -314,9 +308,8 @@ def assembleThenC (C₁ : X → X' → Prop) (C₂ : Y → Y' → Prop) (Γ₁ :
 /-- Transport each family, then assemble under a coarse compatibility. -/
 def thenAssembleC (C₁ : X → X' → Prop) (C₂ : Y → Y' → Prop) (Γ₁ : Set X) (Γ₂ : Set Y)
     (K' : X' → Y' → Prop) : Set (X' × Y') :=
-  join (imC C₁ Γ₁) (imC C₂ Γ₂) K'
+  join (Organization.Incidence.exImg C₁ Γ₁) (Organization.Incidence.exImg C₂ Γ₂) K'
 
-theorem imC_graph (f : X → X') (Γ : Set X) : imC (fun x x' => f x = x') Γ = f '' Γ := rfl
 
 theorem thenAssembleC_graph (f : X → X') (g : Y → Y') (Γ₁ : Set X) (Γ₂ : Set Y)
     (K' : X' → Y' → Prop) :

@@ -1,4 +1,5 @@
 import Research.A002.NestedProduct
+import Form.Witness
 
 /-!
 # A002 — the optional-component product, a rival to Harel's product
@@ -40,14 +41,6 @@ def Opt0 (Ms : List (α → Prop)) (os : List (Option α)) : Prop := List.Forall
 /-- **Optional-component product** (chosen reading): all-absent tuple excluded. -/
 def Opt (Ms : List (α → Prop)) (os : List (Option α)) : Prop := Opt0 Ms os ∧ ∃ w, some w ∈ os
 
-theorem forall₂_mem_right {β γ : Type} {R : β → γ → Prop} :
-    ∀ {l : List β} {u : List γ}, List.Forall₂ R l u → ∀ o ∈ u, ∃ M ∈ l, R M o
-  | [], [], _, o, ho => by simp at ho
-  | _ :: _, _ :: _, .cons h1 h2, o, ho => by
-    rcases List.mem_cons.1 ho with rfl | ho
-    · exact ⟨_, List.mem_cons_self, h1⟩
-    · obtain ⟨M, hM, h⟩ := forall₂_mem_right h2 o ho
-      exact ⟨M, List.mem_cons_of_mem _ hM, h⟩
 
 /-- **Harel: annihilation with converse** — the product is nonempty iff every component is. -/
 theorem hprod_nonempty_iff : ∀ Ms : List (α → Prop), (∃ vs, HProd Ms vs) ↔ ∀ M ∈ Ms, ∃ w, M w
@@ -92,7 +85,7 @@ theorem opt0_single {w : α} {M : α → Prop} (hw : M w) :
 theorem opt_nonempty_iff (Ms : List (α → Prop)) : (∃ os, Opt Ms os) ↔ ∃ M ∈ Ms, ∃ w, M w := by
   constructor
   · rintro ⟨os, h0, w, hw⟩
-    obtain ⟨M, hM, h⟩ := forall₂_mem_right h0 _ hw
+    obtain ⟨M, hM, h⟩ := Form.Pres.forall₂_right h0 _ hw
     exact ⟨M, hM, w, h w rfl⟩
   · rintro ⟨M, hM, w, hw⟩
     obtain ⟨os, h1, h2⟩ := opt0_single hw Ms hM
@@ -472,7 +465,7 @@ theorem constituent_of_means_atom {y : Fin n} {b : D} (h : OrdMeans H μ y (.ato
 rival meaning is a constituent of the blob — the same σ/μ relation as for Harel's meaning. -/
 theorem optMeans_present_constituent {x : Fin n} {os : List (Option (Value D))}
     (h : OptMeans H μ x os) {b : D} (hb : some (.atom b) ∈ os) : ConstituentOf H μ x b := by
-  obtain ⟨M, hM, hR⟩ := forall₂_mem_right h.2.1 _ hb
+  obtain ⟨M, hM, hR⟩ := Form.Pres.forall₂_right h.2.1 _ hb
   obtain ⟨c, -, rfl⟩ := List.mem_map.1 hM
   obtain ⟨y, hy, hm⟩ := hR _ rfl
   obtain ⟨a, ha, h1, h2⟩ := constituent_of_means_atom H μ hm
