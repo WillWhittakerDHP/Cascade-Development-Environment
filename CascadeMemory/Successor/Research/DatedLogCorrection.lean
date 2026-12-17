@@ -33,6 +33,7 @@ set_option linter.unusedSectionVars false
 namespace B029.DatedLog
 
 open B029.DatedResolution
+open B022.OccupancyAttribution (repl)
 
 section Log
 

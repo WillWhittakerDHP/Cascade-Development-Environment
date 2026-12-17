@@ -55,11 +55,11 @@ theorem essential_iff_flip (p : String × List ℕ) :
 /-- **(b) §14.3 instance essentiality is the full-product case**: it is §9.4 essentiality and §9.4
 relevance of the pair catalogue of the contribution over all readings. -/
 theorem essential_iff_support (p : String × List ℕ) :
-    (J.Essential s q p ↔ PEssential Set.univ (outF J s q) p) ∧
+    (J.Essential s q p ↔ Flip Set.univ (outF J s q) p) ∧
     (J.Essential s q p ↔ PRelevant Set.univ (outF J s q) p) := by
   have hf := essential_iff_flip J s q p
-  have hg := graft_essential_iff_relevant graftClosed_univ _ (determines_read J s q) p
-  exact ⟨hf.trans (pEssential_iff_flip p).symm, hf.trans hg.2.symm⟩
+  have hg := graft_relevant_iff_flip graftClosed_univ _ (determines_read J s q) p
+  exact ⟨hf, hf.trans hg.symm⟩
 
 /-- Re-derivation of the adopted `sameOut_of_agree_essential` from the general theory
 (`graft_least`). -/

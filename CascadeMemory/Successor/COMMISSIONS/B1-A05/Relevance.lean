@@ -11,10 +11,11 @@ single-flip sensitivity over *all* readings of the other instances (`Form.Joint.
 §14.5 calls an instance **needed** when it is essential somewhere on the stratum.  This file isolates
 the shape of that notion on a full product `ι → β` and proves four things about it.
 
-1. `determines_relevant`, `relevant_subset_of_determines`, `relevant_least`: when some finite set of
-   coordinates determines `f`, the single-flip relevant coordinates are the **least** determining set
+1. `B1B90.Relevance.flip_mem_of_determines`, `flip_least_of_finite` (and the direct proof given here
+   as an example): when some finite set of coordinates determines `f`, the single-flip coordinates
+   are the **least** determining set
    (the abstract form of `Form.Joint.JInput.sameOut_of_agree_essential` and `essential_mem`).
-2. `relevant_gate_sound`, `gate_contains_relevant`: a per-coordinate gate "accept a supplied reading
+2. `B1B90.Relevance.flip_gate_sound`, `gate_contains_flip`: a per-coordinate gate "accept a supplied reading
    iff it lies in the contract box at every coordinate of `E`" is sound for **every** inhabited contract
    box iff `E` contains the relevant coordinates.  So the §14.5 standard is the least gate that is sound
    without consulting contracts.
@@ -28,29 +29,27 @@ the shape of that notion on a full product `ι → β` and proves four things ab
 
 namespace B1A05
 
+open B1B90.Relevance (Within GateSound Flip Determines)
+
 section Product
-variable {ι β γ : Type*}
+variable {ι β γ : Type}
 
-/-- Single-flip relevance: two readings differing only at `i` give different values. -/
-def Relevant (f : (ι → β) → γ) (i : ι) : Prop :=
-  ∃ σ σ' : ι → β, (∀ j, j ≠ i → σ j = σ' j) ∧ f σ ≠ f σ'
+/-! Single-flip relevance of a coordinate `i` on the full product `ι → β` (two readings differing
+only at `i` give different values) is `Flip Set.univ f i`, and "`E` determines `f`" (readings
+agreeing on `E` give the same value) is `Determines Set.univ f E`: the case `D = Set.univ` of the
+family-relative notions of `Research/B1B90/Relevance.lean`.  The product theorems are there:
 
-/-- `E` determines `f`: readings agreeing on `E` give the same value. -/
-def Determines (f : (ι → β) → γ) (E : Set ι) : Prop :=
-  ∀ σ σ' : ι → β, (∀ j ∈ E, σ j = σ' j) → f σ = f σ'
+* every determining set contains every flip coordinate: `flip_mem_of_determines`;
+* **least determining set**, given a finite determining set: `flip_least_of_finite`;
+* **the flip gate is sound for every inhabited box**: `flip_gate_sound`;
+* **a gate sound for every inhabited box contains every flip coordinate** (point contracts expose
+  any coordinate it omits): `gate_contains_flip`. -/
 
-/-- Every determining set contains every relevant coordinate. -/
-theorem relevant_subset_of_determines {f : (ι → β) → γ} {E : Set ι} (h : Determines f E)
-    {i : ι} (hi : Relevant f i) : i ∈ E := by
-  by_contra hn
-  obtain ⟨σ, σ', hag, hne⟩ := hi
-  exact hne (h σ σ' fun j hj => hag j (fun e => hn (e ▸ hj)))
-
-/-- **The relevant coordinates determine `f`** whenever some finite set does (flip one irrelevant
-coordinate at a time). -/
-theorem determines_relevant [DecidableEq ι] {f : (ι → β) → γ} (R : Finset ι)
-    (hR : Determines f ↑R) : Determines f {i | Relevant f i} := by
-  intro σ σ' h
+/-- **The flip coordinates determine `f`** whenever some finite set does: the direct proof, flipping
+one irrelevant coordinate at a time (`flip_least_of_finite` derives it from support theory). -/
+example [DecidableEq ι] {f : (ι → β) → γ} (R : Finset ι)
+    (hR : Determines Set.univ f ↑R) : Determines Set.univ f {i | Flip Set.univ f i} := by
+  intro σ _ σ' _ h
   let τ : Finset ι → ι → β := fun L j => if j ∈ L then σ' j else σ j
   have step : ∀ L : Finset ι, f σ = f (τ L) := by
     intro L
@@ -58,7 +57,7 @@ theorem determines_relevant [DecidableEq ι] {f : (ι → β) → γ} (R : Finse
     | empty => simp [τ]
     | insert a L ha ih =>
       rw [ih]
-      by_cases hr : Relevant f a
+      by_cases hr : Flip Set.univ f a
       · have e : τ L = τ (insert a L) := by
           funext j
           by_cases hj : j = a
@@ -66,53 +65,15 @@ theorem determines_relevant [DecidableEq ι] {f : (ι → β) → γ} (R : Finse
           · simp [τ, Finset.mem_insert, hj]
         rw [e]
       · by_contra hne
-        exact hr ⟨τ L, τ (insert a L), fun j hj => by simp [τ, Finset.mem_insert, hj], hne⟩
+        exact hr ⟨τ L, trivial, τ (insert a L), trivial,
+          fun j hj => by simp [τ, Finset.mem_insert, hj], hne⟩
   rw [step R]
-  exact hR _ _ (fun j hj => by simp [τ, Finset.mem_coe.mp hj])
-
-/-- **Least determining set**: with a finite determining set, the relevant coordinates determine `f`
-and lie in every determining set. -/
-theorem relevant_least [DecidableEq ι] {f : (ι → β) → γ} (R : Finset ι) (hR : Determines f ↑R) :
-    Determines f {i | Relevant f i} ∧ ∀ E, Determines f E → {i | Relevant f i} ⊆ E :=
-  ⟨determines_relevant R hR, fun _ hE _ hi => relevant_subset_of_determines hE hi⟩
-
-/-- A reading lies within a contract box. -/
-def Within (K : ι → β → Prop) (σ : ι → β) : Prop := ∀ i, K i (σ i)
-
-/-- The gate `E` is **sound** for the box `K`: a reading within `K` at every coordinate of `E`
-gives a value that some reading within `K` everywhere also gives. -/
-def GateSound (f : (ι → β) → γ) (E : Set ι) (K : ι → β → Prop) : Prop :=
-  ∀ σ₀, (∀ i ∈ E, K i (σ₀ i)) → ∃ τ, Within K τ ∧ f τ = f σ₀
+  exact hR _ trivial _ trivial (fun j hj => by simp [τ, Finset.mem_coe.mp hj])
 
 /-- The gate is **exact** for `K`: it accepts exactly the readings whose value some reading within
 `K` also gives. -/
-def GateExact (f : (ι → β) → γ) (E : Set ι) (K : ι → β → Prop) : Prop :=
+def GateExact {ι β γ : Type*} (f : (ι → β) → γ) (E : Set ι) (K : ι → β → Prop) : Prop :=
   ∀ σ₀, (∀ i ∈ E, K i (σ₀ i)) ↔ ∃ τ, Within K τ ∧ f τ = f σ₀
-
-/-- **The relevant gate is sound for every inhabited box** (given a finite determining set). -/
-theorem relevant_gate_sound [DecidableEq ι] {f : (ι → β) → γ} (R : Finset ι) (hR : Determines f ↑R)
-    (K : ι → β → Prop) (hK : ∀ i, ∃ b, K i b) : GateSound f {i | Relevant f i} K := by
-  classical
-  intro σ₀ h0
-  let τ : ι → β := fun j => if Relevant f j then σ₀ j else Classical.choose (hK j)
-  refine ⟨τ, fun j => ?_, ?_⟩
-  · by_cases hj : Relevant f j
-    · simp only [τ, hj, ↓reduceIte]; exact h0 j hj
-    · simp only [τ, hj, ↓reduceIte]; exact Classical.choose_spec (hK j)
-  · exact determines_relevant R hR τ σ₀ (fun j hj => by simp [τ, show Relevant f j from hj])
-
-/-- **A gate sound for every inhabited box contains every relevant coordinate**: point contracts
-expose any coordinate it omits. -/
-theorem gate_contains_relevant {f : (ι → β) → γ} {E : Set ι}
-    (hs : ∀ K : ι → β → Prop, (∀ i, ∃ b, K i b) → GateSound f E K) {i : ι} (hi : Relevant f i) :
-    i ∈ E := by
-  by_contra hn
-  obtain ⟨σ, σ', hag, hne⟩ := hi
-  obtain ⟨τ, hτ, he⟩ := hs (fun j b => b = σ' j) (fun j => ⟨σ' j, rfl⟩) σ
-    (fun j hj => hag j (fun e => hn (e ▸ hj)))
-  have : τ = σ' := funext hτ
-  subst this
-  exact hne he.symm
 
 end Product
 
@@ -130,11 +91,7 @@ theorem faithful_iff (σ₀ : Fin 2 → Bool) : (∃ τ, Within K τ ∧ B1B90.R
     rw [← he]; simp [B1B90.Relevance.Or2.ff, show τ 0 = true from hτ 0]
   · intro h; exact ⟨fun _ => true, fun _ => rfl, by rw [h]; rfl⟩
 
-/-- Both instances are relevant. -/
-theorem relevant_both (i : Fin 2) : Relevant B1B90.Relevance.Or2.ff i := by
-  fin_cases i
-  · exact ⟨![false, false], ![true, false], fun j hj => by fin_cases j <;> simp_all, by decide⟩
-  · exact ⟨![false, false], ![false, true], fun j hj => by fin_cases j <;> simp_all, by decide⟩
+/-! Both instances are flip coordinates: `B1B90.Relevance.Or2.flip_both`. -/
 
 /-- **No per-coordinate gate is exact** for this box: a reading outside the box at one instance is
 harmless, outside at both it is not. -/

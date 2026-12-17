@@ -4,16 +4,17 @@ import Cascade.Observation
 /-!
 # Critic witnesses for B022 `CascadeResearch.Wholes`
 
-1. `stable_eq_resolves`: `Stable` is the release's `Cascade.Observation.Resolves` (definitionally);
-   `stable_iff_suffOn` is `Cascade.Observation.resolves_iff_factor`.
-   `every_readout_varying`: every readout has the varying-grain form, so `StableVarying` adds nothing.
+1. Stability of a readout was the release's `Cascade.Observation.Resolves` (definitionally), and its
+   sufficiency form was `Cascade.Observation.resolves_iff_factor`; `Research/B022/Wholes.lean` now uses
+   both directly.
+   `every_readout_varying`: every readout has the varying-grain form, so a varying grain adds nothing.
 2. `retained_from_release`: `retained_supports_iff` is `resolves_iff_factor` at the curried payload
    `O → Q → A`; `profile_supports` / `supports_refines_profile`: the later-answer profile is the
    coarsest supporting description (canonical up to relabelling).
 3. `pairLaw_fails_without_retraction`: the converse of `presRetraction_breaks_pairLaw` fails
    (the docstring of `adjoin_pairLaw_fails` says "exactly when").
    `fixing_map_not_injective`: non-injectivity holds for every map fixing old wholes, with no incidence.
-4. `pres2_eq_pres1_prod`, `pooled_prod`, `pres2_pooled_iff'`: the binary pooling theorem is the unary
+4. `pres2_eq_pres1_prod`, `pooled_prod`, and a second proof of `pres2_pooled_iff`: the binary pooling theorem is the unary
    one applied to the family of products `{ρ ⊗ σ}`; the "mixed pairs" are the product of pools.
 -/
 
@@ -23,13 +24,6 @@ open CascadeResearch.Wholes
 
 section One
 variable {Ω X Y : Type}
-
-theorem stable_eq_resolves (Γ : Set Ω) (s : Ω → X) (g : Ω → Y) :
-    Stable Γ s g ↔ Cascade.Observation.Resolves Γ s g := Iff.rfl
-
-theorem stable_iff_suffOn' [Nonempty Y] {Γ : Set Ω} {s : Ω → X} {g : Ω → Y} :
-    Stable Γ s g ↔ ∃ h : X → Y, Cascade.Sufficiency.SuffOn Γ g s h :=
-  Cascade.Observation.resolves_iff_factor
 
 theorem every_readout_varying (g : Ω → Y) (s : Ω → X) :
     ∃ π : Ω → X → Y, ∀ ω, g ω = π ω (s ω) := ⟨fun ω _ => g ω, fun _ => rfl⟩
@@ -76,7 +70,7 @@ theorem pairLaw_fails_without_retraction :
       (show I3 0 () by simp [I3]) (show I3 1 () by simp [I3])
     exact absurd this (by simp)
   · obtain ⟨w, hw⟩ := (presRetraction_iff I3 Set.univ).1 h
-    exact absurd (hw (Set.mem_univ (2 : Fin 3))) (by simp [C, I3])
+    exact absurd (hw (Set.mem_univ (2 : Fin 3))) (by simp [Organization.Incidence.fib, I3])
 
 theorem fixing_map_not_injective {W : Type} (r : Option W → W) (hfix : ∀ w, r (some w) = w) :
     ¬ Function.Injective r := fun hi =>
@@ -105,8 +99,9 @@ theorem pooled_prod (R : Set (M → N → Prop)) :
   · rintro ⟨⟨ρ, hρ, h1⟩, ⟨σ, hσ, h2⟩⟩; exact ⟨prod ρ σ, ⟨ρ, hρ, σ, hσ, rfl⟩, h1, h2⟩
   · rintro ⟨_, ⟨ρ, hρ, σ, hσ, rfl⟩, h1, h2⟩; exact ⟨⟨ρ, hρ, h1⟩, ⟨σ, hσ, h2⟩⟩
 
-/-- `pres2_pooled_iff` recovered from `pres1_pooled_iff` at the product family. -/
-theorem pres2_pooled_iff' (R : Set (M → N → Prop)) (P : M → M → Prop) (Q : N → N → Prop) :
+/-- `pres2_pooled_iff` recovered from `pres1_pooled_iff` at the product family: a second proof of
+that statement. -/
+example (R : Set (M → N → Prop)) (P : M → M → Prop) (Q : N → N → Prop) :
     Pres2 (pooled R) (pooled R) P Q ↔ ∀ ρ ∈ R, ∀ σ ∈ R, Pres2 ρ σ P Q := by
   rw [pres2_eq_pres1_prod, pooled_prod, pres1_pooled_iff]
   constructor

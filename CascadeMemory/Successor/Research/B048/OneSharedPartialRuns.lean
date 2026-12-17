@@ -7,10 +7,11 @@ Nothing here is adopted.  Builds on `Research/B048/BlockReturnsDLTS.lean`
 (lab/formal-b048-block-returns @ dad72d95), unchanged.
 
 Card f2r6x642 §5 states the one-occurrence theorem in A010's deterministic terms
-(`jointReturns_of_one_shared`) under the added hypothesis that each component executes its whole
+under the added hypothesis that each component executes its whole
 run, and says (argued) that this hypothesis is needed.  For the per-word bridge `jointReturns_iff`
 it is needed (`jointReturns_iff_needs_full_run`).  For the one-occurrence theorem it is not:
-`jointReturns_of_one_shared_partial` drops `hSu`, `hTv`.  The reason: `present _ _ 0` is always
+`jointReturns_of_one_shared` has no hypothesis `(S.exec S.init u).isSome`,
+`(T.exec T.init v).isSome`.  The reason: `present _ _ 0` is always
 defined, and a component's return supplies a defined present in every block it touches.
 -/
 
@@ -62,9 +63,11 @@ theorem jointReturns_of_cuts (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L)
   · exact ⟨k₁, k₂, h, hk₂, hsome, heq⟩
   · exact ⟨k₂, k₁, h, hk₁, by rw [← heq]; exact hsome, heq.symm⟩
 
-/-- **One shared occurrence, partial runs.**  `jointReturns_of_one_shared` without the full-run
-hypotheses `(S.exec S.init u).isSome`, `(T.exec T.init v).isSome`. -/
-theorem jointReturns_of_one_shared_partial (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L)
+/-- **One shared occurrence, deterministic form (partial runs allowed).**  If `u` (over `A`) and
+`v` (over `B`) agree on shared letters, with exactly one shared occurrence, and each component
+returns (`CompReturns`), then some joint word has a joint return (`JointReturns`).  No full-run
+hypothesis `(S.exec S.init u).isSome`, `(T.exec T.init v).isSome` is needed. -/
+theorem jointReturns_of_one_shared (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L)
     {u v : List L} (hu : ∀ l ∈ u, A l = true) (hv : ∀ l ∈ v, B l = true)
     (hj : A010.proj B u = A010.proj A v) (h1 : (A010.proj B u).length = 1)
     (hS : CompReturns S u) (hT : CompReturns T v) :

@@ -185,20 +185,10 @@ theorem exists_jointReturns_iff_blocks (A B : L → Bool) (S : DLTS σ L) (T : D
   exact joint_return_iff_blocks (P A) (P B) hu hv
     (by rw [shared_eq_projB A B hu, shared_eq_projA A B hv, hj]) _ _
 
-/-- **One shared occurrence, deterministic form.**  If `u` (over `A`) and `v` (over `B`) agree on
-shared letters, with exactly one shared occurrence, each run executes fully and each component
-returns (`CompReturns`), then some joint word has a joint return (`JointReturns`). -/
-theorem jointReturns_of_one_shared (A B : L → Bool) (S : DLTS σ L) (T : DLTS τ L)
-    {u v : List L} (hu : ∀ l ∈ u, A l = true) (hv : ∀ l ∈ v, B l = true)
-    (hj : A010.proj B u = A010.proj A v) (h1 : (A010.proj B u).length = 1)
-    (hSu : (S.exec S.init u).isSome) (hTv : (T.exec T.init v).isSome)
-    (hS : CompReturns S u) (hT : CompReturns T v) :
-    ∃ w, JointWord A B u v w ∧ JointReturns A B S T w := by
-  rw [exists_jointReturns_iff A B S T hSu hTv]
-  exact joint_return_of_one_shared (P A) (P B) hu hv
-    (by rw [shared_eq_projB A B hu, shared_eq_projA A B hv, hj]) _ _
-    (by rw [shared_eq_projB A B hu]; exact h1)
-    ((compReturns_iff S hSu).1 hS) ((compReturns_iff T hTv).1 hT)
+/-! **One shared occurrence, deterministic form.**  If `u` (over `A`) and `v` (over `B`) agree on
+shared letters, with exactly one shared occurrence, and each component returns (`CompReturns`),
+then some joint word has a joint return (`JointReturns`): `jointReturns_of_one_shared` in
+`Research/B048/OneSharedPartialRuns.lean`, which needs no full-run hypothesis. -/
 
 /-! ## A010's witness, rederived by blocks
 

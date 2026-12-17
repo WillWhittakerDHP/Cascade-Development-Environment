@@ -98,10 +98,9 @@ theorem tree_H3 : ¬ TreeAvail (m := m) ∅ := by rw [project_avail]; exact path
 
 /-! ## Minimal withdrawals of "some report withdrawn" -/
 
-/-- `W` withdraws at least one report. -/
-def NE (W : Finset (Fin m)) : Prop := ∃ j, j ∈ W
+/-! "`W` withdraws at least one report" is `W.Nonempty` (Mathlib's `Finset.Nonempty`). -/
 
-theorem minimal_NE_iff {W : Finset (Fin m)} : Minimal NE W ↔ ∃ j, W = {j} := by
+theorem minimal_nonempty_iff {W : Finset (Fin m)} : Minimal Finset.Nonempty W ↔ ∃ j, W = {j} := by
   constructor
   · rintro ⟨⟨j, hj⟩, hmin⟩
     exact ⟨j, subset_antisymm (hmin ⟨j, mem_singleton_self j⟩ (singleton_subset_iff.2 hj))
@@ -113,26 +112,26 @@ theorem minimal_NE_iff {W : Finset (Fin m)} : Minimal NE W ↔ ∃ j, W = {j} :=
     subst this
     exact singleton_subset_iff.2 hi
 
-theorem minimal_NE_set :
-    {W : Finset (Fin m) | Minimal NE W} =
+theorem minimal_nonempty_set :
+    {W : Finset (Fin m) | Minimal Finset.Nonempty W} =
       (((univ : Finset (Fin m)).map ⟨fun j => ({j} : Finset (Fin m)), singleton_injective⟩ :
         Finset (Finset (Fin m))) : Set (Finset (Fin m))) := by
   ext W
-  simp [minimal_NE_iff, eq_comm]
+  simp [minimal_nonempty_iff, eq_comm]
 
-theorem minimal_NE_encard : {W : Finset (Fin m) | Minimal NE W}.encard = m := by
-  rw [minimal_NE_set, Set.encard_coe_eq_coe_finsetCard, card_map, card_univ, Fintype.card_fin]
+theorem minimal_nonempty_encard : {W : Finset (Fin m) | Minimal Finset.Nonempty W}.encard = m := by
+  rw [minimal_nonempty_set, Set.encard_coe_eq_coe_finsetCard, card_map, card_univ, Fintype.card_fin]
 
-lemma pathAvail_eq : (PathAvail : Finset (Fin m) → Prop) = NE :=
+lemma pathAvail_eq : (PathAvail : Finset (Fin m) → Prop) = Finset.Nonempty :=
   funext fun W => propext (pathAvail_iff W)
 
 /-- The absorbed path (internal layer `{a, b, c}`, `k = 3`) has exactly the `m` singleton
 minimal withdrawals. -/
 theorem path_minimal_iff {W : Finset (Fin m)} : Minimal PathAvail W ↔ ∃ j, W = {j} := by
-  rw [pathAvail_eq]; exact minimal_NE_iff
+  rw [pathAvail_eq]; exact minimal_nonempty_iff
 
 theorem path_minimal_encard : {W : Finset (Fin m) | Minimal PathAvail W}.encard = m := by
-  rw [pathAvail_eq]; exact minimal_NE_encard
+  rw [pathAvail_eq]; exact minimal_nonempty_encard
 
 theorem tree_minimal_encard : {W : Finset (Fin m) | Minimal TreeAvail W}.encard = m := by
   have : (TreeAvail : Finset (Fin m) → Prop) = PathAvail :=
@@ -206,8 +205,8 @@ theorem merged_card : (merged m).InternalCardLe (m + 2) := by
   simp [Fintype.card_sum]; omega
 
 theorem merged_minimal_encard : {W : Finset (Fin m) | Minimal (merged m).Avail W}.encard = m := by
-  have : (merged m).Avail = NE := funext fun W => propext (merged_avail_iff W)
-  rw [this]; exact minimal_NE_encard
+  have : (merged m).Avail = Finset.Nonempty := funext fun W => propext (merged_avail_iff W)
+  rw [this]; exact minimal_nonempty_encard
 
 theorem M_two_eq (k : ℕ) : M 2 k = 2 + (k - 2) := by simp [M, sum_range_succ]
 
@@ -231,8 +230,8 @@ theorem lengthened_representation (m : ℕ) :
       (∀ W : Finset (Fin m), (Direction.chain m fun _ => true).Avail W ↔ PathAvail W) ∧
       {W : Finset (Fin m) | Minimal (Direction.chain m fun _ => true).Avail W}.encard = M m 2 ∧
       M m 2 = m := by
-  have hav : ∀ W : Finset (Fin m), (Direction.chain m fun _ => true).Avail W ↔ NE W := by
-    intro W; rw [Direction.avail_iff]; simp [NE]
+  have hav : ∀ W : Finset (Fin m), (Direction.chain m fun _ => true).Avail W ↔ Finset.Nonempty W := by
+    intro W; rw [Direction.avail_iff]; simp [Finset.Nonempty]
   refine ⟨⟨fun _ => false, fun i => (Direction.table_empty _ i false false).2 rfl, rfl⟩,
     ⟨fun _ => true, fun i => (Direction.table_empty _ i true true).2 rfl, rfl⟩,
     fun h => by obtain ⟨j, hj⟩ := (hav ∅).1 h; simp at hj, ?_,
@@ -240,7 +239,7 @@ theorem lengthened_representation (m : ℕ) :
   · intro l _ _
     show Fintype.card Bool ≤ 2
     simp
-  · have : (Direction.chain m fun _ => true).Avail = NE := funext fun W => propext (hav W)
-    rw [this, minimal_NE_encard, M_two]
+  · have : (Direction.chain m fun _ => true).Avail = Finset.Nonempty := funext fun W => propext (hav W)
+    rw [this, minimal_nonempty_encard, M_two]
 
 end Research.B060.Absorbed

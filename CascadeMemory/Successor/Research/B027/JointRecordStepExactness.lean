@@ -77,11 +77,13 @@ theorem mono_of_determines (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' 
   rw [Set.mem_singleton_iff] at hk; subst hk
   exact ⟨z'', hσ', hv''⟩
 
-/-- Sufficiency for finite `Ψ`. -/
-theorem determines_of_mono (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
-    (Ψ : Set (Set Hist)) (hΨ : Ψ.Finite) (hm : MonoLump fin σ v' w Ψ) :
-    ∀ H H' : Set Hist, D (w ∘ fin) Ψ H = D (w ∘ fin) Ψ H' →
-      D' fin σ v' Ψ H = D' fin σ v' Ψ H' := by
+/-- **Exact step condition (finite `Ψ`).**  Necessity is `mono_of_determines` (no finiteness);
+sufficiency uses the finiteness of `Ψ`. -/
+theorem determines_iff_mono (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
+    (Ψ : Set (Set Hist)) (hΨ : Ψ.Finite) :
+    (∀ H H' : Set Hist, D (w ∘ fin) Ψ H = D (w ∘ fin) Ψ H' →
+      D' fin σ v' Ψ H = D' fin σ v' Ψ H') ↔ MonoLump fin σ v' w Ψ := by
+  refine ⟨mono_of_determines fin σ v' w Ψ, fun hm => ?_⟩
   have half : ∀ H H' : Set Hist, D (w ∘ fin) Ψ H = D (w ∘ fin) Ψ H' →
       ∀ y', D' fin σ v' Ψ H y' ⊆ D' fin σ v' Ψ H' y' := by
     intro H H' hD y' F hFD
@@ -107,13 +109,6 @@ theorem determines_of_mono (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' 
   intro H H' hD
   funext y'
   exact Set.Subset.antisymm (half H H' hD y') (half H' H hD.symm y')
-
-/-- **Exact step condition (finite `Ψ`).** -/
-theorem determines_iff_mono (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
-    (Ψ : Set (Set Hist)) (hΨ : Ψ.Finite) :
-    (∀ H H' : Set Hist, D (w ∘ fin) Ψ H = D (w ∘ fin) Ψ H' →
-      D' fin σ v' Ψ H = D' fin σ v' Ψ H') ↔ MonoLump fin σ v' w Ψ :=
-  ⟨mono_of_determines fin σ v' w Ψ, determines_of_mono fin σ v' w Ψ hΨ⟩
 
 /-- The candidate's reading-level lumpability is the type-blind special case. -/
 theorem mono_of_lumpable (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
@@ -190,7 +185,7 @@ theorem D'_ne : D' id σ id Ψ (Set.range some) ≠ D' id σ id Ψ Set.univ := b
   · cases h
   · cases h
 
-/-- **Finiteness of `Ψ` cannot be dropped from `determines_of_mono`.** -/
+/-- **Finiteness of `Ψ` cannot be dropped from the sufficiency half of `determines_iff_mono`.** -/
 theorem mono_not_sufficient :
     MonoLump id σ id w Ψ ∧
       ¬ (∀ H H' : Set (Option ℕ), D (w ∘ id) Ψ H = D (w ∘ id) Ψ H' →

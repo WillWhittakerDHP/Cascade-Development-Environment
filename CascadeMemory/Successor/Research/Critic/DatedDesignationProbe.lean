@@ -127,9 +127,9 @@ def cId : Unit → ℕ → Bool → Bool := fun _ _ k => k
 theorem frozen_vs_reread :
     asMade (meaningHist μOld occ0 den) cId () 0 false =
         asMade (meaningHist μNew occ0 den) cId () 0 false ∧
-      placeReading (meaningHist μOld occ0 den) cId () 1 false () ∧
-      ¬ placeReading (meaningHist μNew occ0 den) cId () 1 false () := by
-  refine ⟨?_, rfl, by simp [placeReading, meaningHist, μNew, den, cId]⟩
+      asMade (meaningHist μOld occ0 den) cId () 1 false () ∧
+      ¬ asMade (meaningHist μNew occ0 den) cId () 1 false () := by
+  refine ⟨?_, rfl, by simp [asMade, meaningHist, μNew, den, cId]⟩
   refine meaning_later_change μOld μNew occ0 occ0 den cId cId 0 ?_ (fun _ _ _ => rfl)
     (fun _ _ _ => rfl) 0 le_rfl () false
   intro w t ht
@@ -146,7 +146,7 @@ evaluating the condition at another time, not by any change of occupant. -/
 theorem placeReading_not_preserves_constant {W T R K V : Type} [Nontrivial V] (k₀ : K)
     (A : Set W) (r : R) (t₀ t₁ : T) (ht : t₀ ≠ t₁) (v : V) (w₀ : W) (hw₀ : w₀ ∈ A) :
     ¬ ∀ c : W → T → K → V,
-      PreservesOn A (asMade (fun _ _ _ => k₀) c r t₀ v) (placeReading (fun _ _ _ => k₀) c r t₁ v) :=
+      PreservesOn A (asMade (fun _ _ _ => k₀) c r t₀ v) (asMade (fun _ _ _ => k₀) c r t₁ v) :=
   placeReading_not_preserves A _ r t₀ t₁ ht v w₀ hw₀
 
 end B029.CriticDated

@@ -177,7 +177,7 @@ theorem whole_question_transport (v : M → W) (v' : M' → W) (Γ : Set M) (Γ'
 /-- **An internal question has a counterpart at the coarse level exactly when it factors through the view.** -/
 theorem internal_counterpart_iff [Nonempty A] (v : M → W) (Γ : Set M) (q : M → A) :
     (∃ qw : W → A, ∀ m ∈ Γ, q m = qw (v m)) ↔ ¬ FreeOf Γ q v := by
-  rw [freeOf_iff_not_derivable, not_not]; rfl
+  rw [freeOf_iff_not_resolves, not_not]; exact Cascade.Observation.resolves_iff_factor.symm
 
 end Coarsening
 

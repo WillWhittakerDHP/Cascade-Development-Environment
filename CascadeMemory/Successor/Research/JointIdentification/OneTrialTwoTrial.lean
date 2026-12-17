@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.Data.Set.Prod
+import Mathlib.Data.Fintype.Basic
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.FinCases
 
 /-!
 # One trial versus two trials

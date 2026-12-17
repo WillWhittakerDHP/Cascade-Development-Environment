@@ -43,21 +43,13 @@ open Cascade.Answer Cascade.Family Cascade.Observation Cascade.Sufficiency
 section Fibre
 variable {M V W A : Type}
 
-/-- Recognizing evidence is resolving it, read as a Prop-valued payload. -/
-theorem recognizes_iff_resolves {D : Set M} {α : M → V} {e : M → Prop} :
-    Recognizes D α e ↔ Resolves D α e :=
-  ⟨fun h m hm m' hm' hα => propext (h m hm m' hm' hα),
-    fun h m hm m' hm' hα => by rw [h m hm m' hm' hα]⟩
+/-! Recognizing evidence is resolving it, read as a Prop-valued payload:
+`B1B91Lex.recognizes_iff_resolves`. -/
 
-/-- Sufficiency (some decoder) is resolving, for an inhabited answer type. -/
-theorem exists_suffOn_iff_resolves [Nonempty A] {D : Set M} {α : M → V} {q : M → A} :
-    (∃ q', SuffOn D q α q') ↔ Resolves D α q :=
-  resolves_iff_factor.symm
+/-! Sufficiency (some decoder) is resolving, for an inhabited answer type: this is the release's
+`Cascade.Observation.resolves_iff_factor`, `Resolves D α q ↔ ∃ q', SuffOn D q α q'`. -/
 
-/-- Cache soundness is resolving on the whole carrier. -/
-theorem cache_iff_resolves {K X : Type} (κ : X → K) (val : X → W) :
-    (∀ x y, κ x = κ y → val x = val y) ↔ Resolves Set.univ κ val :=
-  ⟨fun h x _ y _ e => h x y e, fun h x y e => h x trivial y trivial e⟩
+/-! Cache soundness is resolving on the whole carrier: `B1B91Lex.cache_rhs_iff_resolves`. -/
 
 
 /-- **Strength is payload.**  A payload is constant on the fibres iff every yes/no predicate of it
@@ -205,27 +197,17 @@ theorem survivor_images_eq {D : Set M} {α : M → V} {e : M → Prop} {S : Set 
   · rintro ⟨hl, hu⟩
     exact survivors_attained hS hl hu
 
-/-- **The possible updated fields, given the retained image, are exactly the interval of fields
-between the bounds** (for a view sufficient on `D`).  `updated_field_recoverable_iff` is the case in
-which this interval is a single point; this is `Cascade.Approximation.field_attained` in the view
-space. -/
-theorem updated_fields_eq_Icc {D : Set M} {α : M → V} {e : M → Prop} {q : M → A} {q' : V → A}
-    (hq : SuffOn D q α q') {S : Set V} (hS : S ⊆ α '' D) :
+/-! **The possible updated fields, given the retained image, are exactly the interval of fields
+between the bounds** (for a view sufficient on `D`): for `SuffOn D q α q'` and `S ⊆ α '' D`,
+
     {F | ∃ Γ ⊆ D, α '' Γ = S ∧ Field (restrict Γ e) q = F} =
-      Set.Icc (q' '' lowerS D α e S) (q' '' upperS D α e S) := by
-  ext F
-  constructor
-  · rintro ⟨Γ, hΓ, rfl, rfl⟩
-    rw [updated_field_view hq hΓ]
-    have hb := survivors_between (e := e) (α := α) hΓ
-    exact ⟨Set.image_mono hb.1, Set.image_mono hb.2⟩
-  · rintro ⟨h1, h2⟩
-    obtain ⟨T, ⟨hl, hu⟩, rfl⟩ :=
-      (Cascade.Approximation.field_attained (lower_sub_upper hS) q' F).2 ⟨h1, h2⟩
-    obtain ⟨Γ, hΓ, hi, hs⟩ := survivors_attained hS hl hu
-    refine ⟨Γ, hΓ, hi, ?_⟩
-    rw [updated_field_view hq hΓ, hs]
-    rfl
+      Set.Icc (q' '' lowerS D α e S) (q' '' upperS D α e S).
+
+`updated_field_recoverable_iff` is the case in which this interval is a single point; this is
+`Cascade.Approximation.field_attained` in the view space.  The theorem is
+`B1B91.Ladder.updated_fields_eq_Icc` (`Research/Ladder.lean`), where it is the sufficient-view case of
+the forced-answers interval; the direct proof that stood here went through `updated_field_view`,
+`survivors_between`, `survivors_attained` and `field_attained`. -/
 
 end Update
 

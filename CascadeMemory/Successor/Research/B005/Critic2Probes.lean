@@ -108,11 +108,12 @@ theorem withdrawal_future_iff_rfut (C₁ C₂ : Set P) :
     rw [Set.sdiff_eq, Set.sdiff_eq]
     exact not_iff_not.mp this
 
-/-- **P4.** `futureEquiv_iff_supports` re-derived from `rfut_iff_Obs_eq_of_finite`. -/
+/-- **P4.** `futureEquiv_iff_supports` re-derived from `rfut_iff_Obs_eq` (finite families). -/
 theorem futureEquiv_iff_supports_via_RFut (C₁ C₂ : Set P) (h₁ : C₁.Finite) (h₂ : C₂.Finite) :
     (∀ Y : Set P, Excludes base prem q X (C₁ \ Y) ↔ Excludes base prem q X (C₂ \ Y)) ↔
       ∀ S, IsSupport base prem q X C₁ S ↔ IsSupport base prem q X C₂ S := by
-  rw [withdrawal_future_iff_rfut, rfut_iff_Obs_eq_of_finite (nonEx_down base prem q X) h₁ h₂,
+  rw [withdrawal_future_iff_rfut, rfut_iff_Obs_eq (nonEx_down base prem q X)
+    (obsComplete_of_finite _ h₁) (obsComplete_of_finite _ h₂),
     Set.ext_iff]
   simp only [isSupport_iff_mem_Obs]
 

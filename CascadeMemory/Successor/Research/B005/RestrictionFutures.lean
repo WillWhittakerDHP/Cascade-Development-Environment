@@ -238,17 +238,8 @@ theorem obsComplete_of_finite (I : Issue W) {Γ : Set W} (hΓ : Γ.Finite) : Obs
   by_contra hUI
   exact hmin U ⟨hU.subset.trans hST, hUI⟩ (Set.ncard_lt_ncard hU (hTf.subset hST))
 
-/-- **T3, finite families.** -/
-theorem rfut_iff_Obs_eq_of_finite {I : Issue W} (hdown : ∀ s t, t ⊆ s → s ∈ I → t ∈ I)
-    {Γ Γ' : Set W} (hΓ : Γ.Finite) (hΓ' : Γ'.Finite) :
-    RFut I Γ Γ' ↔ Obs I Γ = Obs I Γ' :=
-  rfut_iff_Obs_eq hdown (obsComplete_of_finite I hΓ) (obsComplete_of_finite I hΓ')
-
-/-- **T3, finitely many situations.** -/
-theorem rfut_iff_Obs_eq_finiteType [Finite W] {I : Issue W}
-    (hdown : ∀ s t, t ⊆ s → s ∈ I → t ∈ I) (Γ Γ' : Set W) :
-    RFut I Γ Γ' ↔ Obs I Γ = Obs I Γ' :=
-  rfut_iff_Obs_eq_of_finite hdown (Set.toFinite Γ) (Set.toFinite Γ')
+/-! **T3, finite families; finitely many situations.**  `rfut_iff_Obs_eq` applies to finite
+families through `obsComplete_of_finite` (with `Set.toFinite` when `W` is finite). -/
 
 /-- Failure is finitely witnessed (compactness of the issue). -/
 def Finitary (I : Issue W) : Prop := ∀ Γ : Set W, Γ ∉ I → ∃ T ⊆ Γ, T.Finite ∧ T ∉ I
@@ -259,11 +250,9 @@ theorem obsComplete_of_finitary {I : Issue W} (hI : Finitary I) (Γ : Set W) : O
   obtain ⟨S, hS, hob⟩ := obsComplete_of_finite I hf T₀ subset_rfl hT₀I
   exact ⟨S, hS.trans hT₀, hob⟩
 
-/-- **T3, finitary issues, arbitrary families (no finiteness of `W` or of the families).** -/
-theorem rfut_iff_Obs_eq_of_finitary {I : Issue W} (hdown : ∀ s t, t ⊆ s → s ∈ I → t ∈ I)
-    (hI : Finitary I) (Γ Γ' : Set W) :
-    RFut I Γ Γ' ↔ Obs I Γ = Obs I Γ' :=
-  rfut_iff_Obs_eq hdown (obsComplete_of_finitary hI Γ) (obsComplete_of_finitary hI Γ')
+/-! **T3, finitary issues, arbitrary families (no finiteness of `W` or of the families).**
+`rfut_iff_Obs_eq` applies to every pair of families of a finitary issue through
+`obsComplete_of_finitary`. -/
 
 /-! ### Finiteness is needed -/
 
@@ -316,7 +305,8 @@ theorem rfut_iff_smallObs_eq {I : Issue W} {k : ℕ} (hdown : ∀ s t, t ⊆ s �
   have hsmall : ∀ Γ, Obs I Γ ⊆ {S | S.encard ≤ k} := fun _ S hS => hK.obstruction_encard_le hS.2
   refine ⟨hsmall Γ, ?_⟩
   rw [Set.inter_eq_left.2 (hsmall Γ), Set.inter_eq_left.2 (hsmall Γ')]
-  exact rfut_iff_Obs_eq_of_finitary hdown hK.finitary Γ Γ'
+  exact rfut_iff_Obs_eq hdown (obsComplete_of_finitary hK.finitary Γ)
+    (obsComplete_of_finitary hK.finitary Γ')
 
 /-! ### Partition issues: obstructions are the disagreeing pairs, recovering T2 -/
 
@@ -360,7 +350,8 @@ theorem Delta_eq_iff_Obs_eq {B : Type} [Nonempty B] (q : W → B) (Γ Γ' : Set 
 `rfut_partIssue_iff` needs no hypothesis). -/
 theorem rfut_partIssue_iff_via_Obs {B : Type} [Nonempty B] (q : W → B) (Γ Γ' : Set W) :
     RFut (partIssue q) Γ Γ' ↔ Delta q Γ = Delta q Γ' :=
-  (rfut_iff_Obs_eq_of_finitary (partIssue_down q) (partIssue_finitary q) Γ Γ').trans
+  (rfut_iff_Obs_eq (partIssue_down q) (obsComplete_of_finitary (partIssue_finitary q) Γ)
+    (obsComplete_of_finitary (partIssue_finitary q) Γ')).trans
     (Delta_eq_iff_Obs_eq q Γ Γ').symm
 
 end Obstructions

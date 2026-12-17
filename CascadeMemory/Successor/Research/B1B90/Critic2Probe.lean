@@ -37,13 +37,12 @@ theorem not_det1 : ¬ Determines DD ff {1} := by
   simp [ff] at this
 
 /-- Essential = Relevant at every coordinate although `DD` is not graft-closed. -/
-theorem essential_iff_relevant (i : Fin 2) : PEssential DD ff i ↔ PRelevant DD ff i := by
+theorem essential_iff_relevant (i : Fin 2) : Flip DD ff i ↔ PRelevant DD ff i := by
   constructor
   · intro h
-    exact pRelevant_of_pEssential (Finset.univ) (by rw [Finset.coe_univ]; exact determines_univ) h
+    exact pRelevant_of_flip (Finset.univ) (by rw [Finset.coe_univ]; exact determines_univ) h
   · intro h
     obtain ⟨S, hS, hiS⟩ := (pRelevant_iff_minDet i).1 h
-    rw [pEssential_iff_flip]
     -- S is minimal determining; {0} determines, so S must be {0}
     have h0S : (0 : Fin 2) ∈ S := flip_mem_of_determines hS.1 flip0
     have hS0 : S = {0} := by

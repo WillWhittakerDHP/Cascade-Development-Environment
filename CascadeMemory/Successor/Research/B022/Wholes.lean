@@ -1,14 +1,18 @@
 import Cascade.Sufficiency
 import Cascade.Answer.Field
+import Cascade.Observation
+import Organization.Incidence
 
 /-!
 # Identifying wholes: stability, recovery maps and families of correspondences
 
 Three small exact results bearing on when a subject can be carried across a change.
 
-1. **Stability of a readout** (`Stable`): a coarse readout `g` is constant on the fibres of a
-   fine subject `s` over an admitted family `Γ`.  It is equivalent to sufficiency of `s` for `g`
-   (`Cascade.Sufficiency.SuffOn`), to field transport along one map on every restriction, and to the
+1. **Stability of a readout**: a coarse readout `g` is constant on the fibres of a
+   fine subject `s` over an admitted family `Γ`.  This is the release's
+   `Cascade.Observation.Resolves Γ s g`, used here under that name.  It is equivalent to sufficiency
+   of `s` for `g` (`Cascade.Sufficiency.SuffOn`; the release's `Cascade.Observation.resolves_iff_factor`),
+   to field transport along one map on every restriction, and to the
    restriction criterion "on every restriction, determination of `s` gives determination of `g`".
    The whole-family implication alone is strictly weaker.
 2. **Recovery after adjoining a composite**: a retraction fixing old participants and wholes,
@@ -24,42 +28,21 @@ Three small exact results bearing on when a subject can be carried across a chan
 namespace CascadeResearch.Wholes
 
 open Cascade
+open Cascade.Observation (Resolves resolves_iff_factor)
 
 section Stability
 
 variable {Ω X Y : Type}
 
-/-- The readout `g` is constant on the realized fibres of the subject `s` over `Γ`. -/
-def Stable (Γ : Set Ω) (s : Ω → X) (g : Ω → Y) : Prop :=
-  ∀ ω ∈ Γ, ∀ ω' ∈ Γ, s ω = s ω' → g ω = g ω'
-
-/-- The original form: a grain map `π ω` that may vary with the alternative, applied to the subject. -/
-def StableVarying (Γ : Set Ω) (π : Ω → X → Y) (s : Ω → X) : Prop :=
-  ∀ ω ∈ Γ, ∀ ω' ∈ Γ, s ω = s ω' → π ω (s ω) = π ω' (s ω')
-
-theorem stableVarying_iff (Γ : Set Ω) (π : Ω → X → Y) (s : Ω → X) :
-    StableVarying Γ π s ↔ Stable Γ s (fun ω => π ω (s ω)) := Iff.rfl
-
-/-- Stability is sufficiency: the readout factors through the subject on the family. -/
-theorem stable_iff_suffOn [Nonempty Y] {Γ : Set Ω} {s : Ω → X} {g : Ω → Y} :
-    Stable Γ s g ↔ ∃ h : X → Y, Sufficiency.SuffOn Γ g s h := by
-  classical
-  constructor
-  · intro hst
-    refine ⟨fun x => if hx : ∃ ω ∈ Γ, s ω = x then g (Classical.choose hx)
-      else Classical.arbitrary Y, fun m hm => ?_⟩
-    have hx : ∃ ω ∈ Γ, s ω = s m := ⟨m, hm, rfl⟩
-    show g m = dite _ _ _
-    rw [dite_eq_left_of_eq_true (eq_true hx)]
-    obtain ⟨hω, hs⟩ := Classical.choose_spec hx
-    exact hst m hm _ hω hs.symm
-  · rintro ⟨h, hh⟩ ω hω ω' hω' hs
-    rw [hh ω hω, hh ω' hω', hs]
+/-! The readout `g` is constant on the realized fibres of the subject `s` over `Γ`: this is
+`Resolves Γ s g`.  The original form, with a grain map `π ω` that may vary with the alternative
+applied to the subject, is `Resolves Γ s (fun ω => π ω (s ω))`.  Stability is sufficiency — the
+readout factors through the subject on the family — by the release's `resolves_iff_factor`. -/
 
 /-- Stability is the restriction criterion: on every restriction of the family, determination of
 the subject yields determination of the readout.  Two-point restrictions suffice. -/
-theorem stable_iff_restrict {Γ : Set Ω} {s : Ω → X} {g : Ω → Y} :
-    Stable Γ s g ↔
+theorem resolves_iff_restrict {Γ : Set Ω} {s : Ω → X} {g : Ω → Y} :
+    Resolves Γ s g ↔
       ∀ Δ ⊆ Γ, ∀ x, Answer.Field.Determined Δ s x → ∃ y, Answer.Field.Determined Δ g y := by
   constructor
   · rintro hst Δ hΔ x ⟨⟨m, hm⟩, hx⟩
@@ -78,9 +61,9 @@ theorem stable_iff_restrict {Γ : Set Ω} {s : Ω → X} {g : Ω → Y} :
     exact (hy ω (Or.inl rfl)).trans (hy ω' (Or.inr rfl)).symm
 
 /-- Stability is field transport along one map on every restriction. -/
-theorem stable_iff_field [Nonempty Y] {Γ : Set Ω} {s : Ω → X} {g : Ω → Y} :
-    Stable Γ s g ↔ ∃ h : X → Y, ∀ Δ ⊆ Γ, Answer.Field Δ g = h '' Answer.Field Δ s := by
-  rw [stable_iff_suffOn]
+theorem resolves_iff_field [Nonempty Y] {Γ : Set Ω} {s : Ω → X} {g : Ω → Y} :
+    Resolves Γ s g ↔ ∃ h : X → Y, ∀ Δ ⊆ Γ, Answer.Field Δ g = h '' Answer.Field Δ s := by
+  rw [resolves_iff_factor]
   constructor
   · rintro ⟨h, hh⟩
     refine ⟨h, fun Δ hΔ => ?_⟩
@@ -105,7 +88,7 @@ theorem whole_family_not_stable :
     let g : Fin 3 → Bool := fun i => decide (i = 1)
     (∀ x, Answer.Field.Determined (Set.univ : Set (Fin 3)) s x →
         ∃ y, Answer.Field.Determined (Set.univ : Set (Fin 3)) g y) ∧
-      ¬ Stable (Set.univ : Set (Fin 3)) s g := by
+      ¬ Resolves (Set.univ : Set (Fin 3)) s g := by
   intro s g
   refine ⟨fun x ⟨_, hx⟩ => ?_, fun hst => ?_⟩
   · exact absurd ((hx 0 trivial).trans (hx 2 trivial).symm) (by decide)
@@ -123,10 +106,10 @@ theorem retained_supports_iff {S D O Q A : Type} [Nonempty A] (Γ : Set S) (r : 
     (run : O → S → S) (ans : S → Q → A) :
     (∃ F : D → O → Q → A, ∀ σ ∈ Γ, ∀ o q, ans (run o σ) q = F (r σ) o q) ↔
       ∀ σ ∈ Γ, ∀ σ' ∈ Γ, r σ = r σ' → ∀ o q, ans (run o σ) q = ans (run o σ') q := by
-  have key := stable_iff_suffOn (Γ := Γ) (s := r) (g := fun σ o q => ans (run o σ) q)
+  have key := resolves_iff_factor (Γ := Γ) (obs := r) (q := fun σ o q => ans (run o σ) q)
   constructor
   · rintro ⟨F, hF⟩
-    have : Stable Γ r (fun σ o q => ans (run o σ) q) :=
+    have : Resolves Γ r (fun σ o q => ans (run o σ) q) :=
       key.2 ⟨F, fun σ hσ => funext fun o => funext fun q => hF σ hσ o q⟩
     intro σ hσ σ' hσ' hr o q
     exact congrFun (congrFun (this σ hσ σ' hσ' hr) o) q
@@ -140,8 +123,10 @@ section Recovery
 
 variable {M W : Type}
 
-/-- The contents of a whole. -/
-def C (I : M → W → Prop) (w : W) : Set M := {m | I m w}
+open Organization.Incidence (fib)
+
+/-! The contents of a whole `w` under the incidence `I` are its fibre `fib I w = {m | I m w}`
+(`Organization.Incidence.fib`). -/
 
 /-- Adjoin one fresh whole (`none`) with contents `S`, keeping every old incidence. -/
 def adjoin (I : M → W → Prop) (S : Set M) : M → Option W → Prop
@@ -161,7 +146,7 @@ def ReflRetraction (I : M → W → Prop) (S : Set M) (r : Option W → W) : Pro
   (∀ w, r (some w) = w) ∧ ∀ m x, adjoin I S m x ↔ I m (r x)
 
 theorem presRetraction_iff (I : M → W → Prop) (S : Set M) :
-    (∃ r, PresRetraction I S r) ↔ ∃ w, S ⊆ C I w := by
+    (∃ r, PresRetraction I S r) ↔ ∃ w, S ⊆ fib I w := by
   constructor
   · rintro ⟨r, -, hr⟩
     exact ⟨r none, fun m hm => hr m none hm⟩
@@ -173,7 +158,7 @@ theorem presRetraction_iff (I : M → W → Prop) (S : Set M) :
 
 /-- Requiring the retraction also to reflect incidence turns containment into equality. -/
 theorem reflRetraction_iff (I : M → W → Prop) (S : Set M) :
-    (∃ r, ReflRetraction I S r) ↔ ∃ w, S = C I w := by
+    (∃ r, ReflRetraction I S r) ↔ ∃ w, S = fib I w := by
   constructor
   · rintro ⟨r, -, hr⟩
     exact ⟨r none, Set.ext fun m => hr m none⟩
@@ -194,7 +179,7 @@ pair law together with the new whole.  Only this direction holds: the pair law c
 adjoining while no retraction exists (an old whole may contain two members of `S` without
 containing `S`); see `adjoin_pairLaw_iff` in `Correction.lean` for the exact criterion. -/
 theorem adjoin_pairLaw_fails (I : M → W → Prop) (S : Set M) {a b : M} (hab : a ≠ b)
-    (ha : a ∈ S) (hb : b ∈ S) (w : W) (hw : S ⊆ C I w) : ¬ PairLaw (adjoin I S) := by
+    (ha : a ∈ S) (hb : b ∈ S) (w : W) (hw : S ⊆ fib I w) : ¬ PairLaw (adjoin I S) := by
   intro h
   exact absurd (h a b none (some w) hab ha hb (hw ha) (hw hb)) (by simp)
 
@@ -215,7 +200,8 @@ variable {M N A : Type}
 def pooled (R : Set (M → N → Prop)) : M → N → Prop := fun x y => ∃ ρ ∈ R, ρ x y
 
 /-- A correspondence preserves a unary answer. -/
-def Pres1 (ρ : M → N → Prop) (p : M → A) (q : N → A) : Prop := ∀ x y, ρ x y → p x = q y
+def Pres1 {M N A : Type*} (ρ : M → N → Prop) (p : M → A) (q : N → A) : Prop :=
+  ∀ x y, ρ x y → p x = q y
 
 /-- Two correspondences, used for the two arguments, preserve a binary answer. -/
 def Pres2 (ρ σ : M → N → Prop) (P : M → M → Prop) (Q : N → N → Prop) : Prop :=

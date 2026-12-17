@@ -99,23 +99,14 @@ theorem admitted_output (e : M → Prop) (q : M → A) (G : Set M) :
   · rintro ⟨m, ⟨hm, he⟩, eq⟩
     exact ⟨m, hm, he, eq⟩
 
-/-- At every retained image, testing singleton source families forces pointwise
-equality of all contributed output sets on each view fibre. -/
-theorem every_image_iff (D : Set M) (view : M → V) (R : M → Set A) :
+/-! At every retained image, testing singleton source families forces pointwise
+equality of all contributed output sets on each view fibre:
+
     (∀ G ⊆ D, ∀ H ⊆ D, view '' G = view '' H → B1B91.ext R G = B1B91.ext R H) ↔
-      ∀ m ∈ D, ∀ n ∈ D, view m = view n → R m = R n := by
-  constructor
-  · intro every m hm n hn eq
-    have h := every {m} (Set.singleton_subset_iff.2 hm) {n} (Set.singleton_subset_iff.2 hn)
-      (by simp [eq])
-    simpa [B1B91.ext] using h
-  · intro uniform G hG H hH eq
-    have transport : ∀ (X Y : Set M), X ⊆ D → Y ⊆ D → view '' X = view '' Y →
-        B1B91.ext R X ⊆ B1B91.ext R Y := by
-      rintro X Y hX hY images a ⟨m, hm, ha⟩
-      obtain ⟨n, hn, hmn⟩ := (show view m ∈ view '' Y from images ▸ Set.mem_image_of_mem _ hm)
-      exact ⟨n, hn, (uniform m (hX hm) n (hY hn) hmn.symm) ▸ ha⟩
-    exact Set.Subset.antisymm (transport G H hG hH eq) (transport H G hH hG eq.symm)
+      ∀ m ∈ D, ∀ n ∈ D, view m = view n → R m = R n.
+
+This is `B1B91.ext_descent_iff` (`Research/PointDetermination.lean`), whose right-hand side
+`Resolves D view R` unfolds to the one above. -/
 
 /-- Even when all represented source sites must contribute an answer, no particular
 answer need be forced. The intersection of attainable fields can be unattainable. -/

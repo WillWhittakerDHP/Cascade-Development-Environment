@@ -13,10 +13,13 @@ the pairs `(x, y) ∈ D²` with `f x ≠ f y`, whose premise `i` says "`x i = y 
 question and excluded set everything.  (These definitions restate `B1A05.Pair.base`, `B1A05.Pair.prem`,
 `B1A05.Pair.Determines` of exp:94e7b866 under new names; nothing here imports or uses them.)
 
-**General theorem** (`general`, finite `ι`, any `D`): with `PEssential`/`PRelevant` the adopted
-`Cascade.Support.Essential`/`Cascade.Support.Relevant` of the pair catalogue,
+**General theorem** (`general`, finite `ι`, any `D`): the adopted §9.4 notions of the pair catalogue
+are the elementary ones — exclusion is `Determines` (`pExcludes_iff`), a support is a minimal
+determining set `MinDet` (`pSupport_iff`), an essential premise is a single flip `Flip`
+(`pEssential_iff_flip`) — and with `PRelevant` the adopted `Cascade.Support.Relevant` of the pair
+catalogue,
 
-* `PEssential i ↔ Flip D f i` (a single flip *inside `D`* changes the answer)
+* `Flip D f i` (a single flip *inside `D`* changes the answer; = §9.4 essential)
   `↔ i` lies in every minimal determining set;
 * `PRelevant i ↔ i` lies in some minimal determining set
   `↔ ∃ J ∌ i, J ∪ {i}` determines and `J` does not (a set flip)
@@ -25,7 +28,7 @@ question and excluded set everything.  (These definitions restate `B1A05.Pair.ba
 `Flip` is the second clause of the last line with `Agree x y ⊇ ι \ {i}`.
 
 **Graft-closed families** (closed under copying one coordinate of a member into another; full
-products and boxes `Π K i` are examples): `PRelevant → PEssential` with no finiteness, and with a
+products and boxes `Π K i` are examples): `PRelevant → Flip` with no finiteness, and with a
 finite determining set the flip coordinates are the least determining set and the unique support
 (`graft_*`).  On correlated families this fails (`Diag`).
 
@@ -39,11 +42,10 @@ open Cascade.Support
 section General
 variable {ι β γ : Type} (D : Set (ι → β)) (f : (ι → β) → γ)
 
-/-- Situations of the pair catalogue: pairs of members of `D` with different answers.
-(Restates `B1A05.Pair.base`.) -/
+/-- Situations of the pair catalogue: pairs of members of `D` with different answers. -/
 def pairBase : Set ((ι → β) × (ι → β)) := {xy | xy.1 ∈ D ∧ xy.2 ∈ D ∧ f xy.1 ≠ f xy.2}
 
-/-- Premise `i` of the pair catalogue: the pair agrees at `i`.  (Restates `B1A05.Pair.prem`.) -/
+/-- Premise `i` of the pair catalogue: the pair agrees at `i`. -/
 def pairPrem (i : ι) (xy : (ι → β) × (ι → β)) : Prop := xy.1 i = xy.2 i
 
 /-- `J` determines `f` on `D` (functional dependence `J → f`, dependence atom `=(J, f)`). -/
@@ -59,14 +61,6 @@ def Flip (i : ι) : Prop := ∃ x ∈ D, ∃ y ∈ D, (∀ j, j ≠ i → x j = 
 /-- The coordinates where two readings agree. -/
 def Agree (x y : ι → β) : Set ι := {j | x j = y j}
 
-/-- §9.4 exclusion in the pair catalogue. -/
-abbrev PExcludes (J : Set ι) : Prop := Excludes (pairBase D f) pairPrem (fun _ => ()) Set.univ J
-/-- §9.4 support in the pair catalogue (catalogue = all coordinates). -/
-abbrev PSupport (S : Set ι) : Prop :=
-  IsSupport (pairBase D f) pairPrem (fun _ => ()) Set.univ Set.univ S
-/-- §9.4 essential premise of the pair catalogue (adopted `Cascade.Support.Essential`). -/
-abbrev PEssential (i : ι) : Prop :=
-  Cascade.Support.Essential (pairBase D f) pairPrem (fun _ => ()) Set.univ Set.univ i
 /-- §9.4 relevant premise of the pair catalogue (adopted `Cascade.Support.Relevant`). -/
 abbrev PRelevant (i : ι) : Prop :=
   Cascade.Support.Relevant (pairBase D f) pairPrem (fun _ => ()) Set.univ Set.univ i
@@ -91,13 +85,15 @@ theorem determines_univ : Determines D f Set.univ := by
   rw [show x = y from funext fun i => h i trivial]
 
 /-- **Supports of the pair catalogue are the minimal determining sets.** -/
-theorem pSupport_iff (S : Set ι) : PSupport D f S ↔ MinDet D f S := by
-  unfold PSupport IsSupport MinDet
+theorem pSupport_iff (S : Set ι) :
+    IsSupport (pairBase D f) pairPrem (fun _ => ()) Set.univ Set.univ S ↔ MinDet D f S := by
+  unfold IsSupport MinDet
   simp only [pExcludes_iff, Set.subset_univ, true_and]
 
 /-- **§9.4 essential = a single flip inside the family** (any `ι`, any `D`). -/
-theorem pEssential_iff_flip (i : ι) : PEssential D f i ↔ Flip D f i := by
-  unfold PEssential Cascade.Support.Essential
+theorem pEssential_iff_flip (i : ι) :
+    Cascade.Support.Essential (pairBase D f) pairPrem (fun _ => ()) Set.univ Set.univ i ↔ Flip D f i := by
+  unfold Cascade.Support.Essential
   simp only [Set.mem_univ, true_and, pExcludes_iff]
   constructor
   · rintro ⟨-, h⟩
@@ -121,9 +117,10 @@ theorem flip_mem_of_determines {E : Set ι} (h : Determines D f E) {i : ι} (hi 
   obtain ⟨x, hx, y, hy, hag, hne⟩ := hi
   exact hne (h x hx y hy fun j hj => hag j fun e => hn (e ▸ hj))
 
-/-- **§9.4 essential = in every minimal determining set** (finite `ι`). -/
-theorem pEssential_iff_forall_minDet [Fintype ι] [DecidableEq ι] (i : ι) :
-    PEssential D f i ↔ ∀ S, MinDet D f S → i ∈ S := by
+/-- **A single flip (§9.4 essential) = in every minimal determining set** (finite `ι`). -/
+theorem flip_iff_forall_minDet [Fintype ι] [DecidableEq ι] (i : ι) :
+    Flip D f i ↔ ∀ S, MinDet D f S → i ∈ S := by
+  rw [← pEssential_iff_flip]
   have hx : Excludes (pairBase D f) pairPrem (fun _ => ()) Set.univ ↑(Finset.univ : Finset ι) := by
     rw [Finset.coe_univ, pExcludes_iff]; exact determines_univ
   have h := essential_iff_forall_support Finset.univ hx (p := i)
@@ -181,19 +178,19 @@ theory of the pair catalogue is coordinate relevance: essential = single flip in
 minimal determining set; relevant = in some minimal determining set = a set flip = a flip relative
 to `D`. -/
 theorem general [Fintype ι] [DecidableEq ι] (i : ι) :
-    (PEssential D f i ↔ Flip D f i) ∧
-    (PEssential D f i ↔ ∀ S, MinDet D f S → i ∈ S) ∧
+    (Cascade.Support.Essential (pairBase D f) pairPrem (fun _ => ()) Set.univ Set.univ i ↔ Flip D f i) ∧
+    (Flip D f i ↔ ∀ S, MinDet D f S → i ∈ S) ∧
     (PRelevant D f i ↔ ∃ S, MinDet D f S ∧ i ∈ S) ∧
     (PRelevant D f i ↔ ∃ J : Set ι, i ∉ J ∧ Determines D f (insert i J) ∧ ¬ Determines D f J) ∧
     (PRelevant D f i ↔ ∃ x ∈ D, ∃ y ∈ D, f x ≠ f y ∧ Determines D f (insert i (Agree x y))) :=
-  ⟨pEssential_iff_flip i, pEssential_iff_forall_minDet i, pRelevant_iff_minDet i,
+  ⟨pEssential_iff_flip i, flip_iff_forall_minDet i, pRelevant_iff_minDet i,
     pRelevant_iff_setFlip i, pRelevant_iff_pairFlip i⟩
 
 /-- Essential implies relevant once some finite set determines (any `ι`). -/
-theorem pRelevant_of_pEssential [DecidableEq ι] (R : Finset ι) (hR : Determines D f ↑R) {i : ι}
-    (h : PEssential D f i) : PRelevant D f i := by
+theorem pRelevant_of_flip [DecidableEq ι] (R : Finset ι) (hR : Determines D f ↑R) {i : ι}
+    (h : Flip D f i) : PRelevant D f i := by
   obtain ⟨S, -, hS⟩ := exists_support (C := Set.univ) R (Set.subset_univ _) ((pExcludes_iff _).2 hR)
-  exact ⟨↑S, hS, h.mem_support hS⟩
+  exact ⟨↑S, hS, ((pEssential_iff_flip i).2 h).mem_support hS⟩
 
 /-- Boundary: over the empty family nothing is relevant (the unique support is `∅`). -/
 theorem empty_family_not_relevant (i : ι) : ¬ PRelevant (∅ : Set (ι → β)) f i := by
@@ -259,12 +256,11 @@ theorem graftClosed_box (K : ι → Set β) : GraftClosed {x : ι → β | ∀ i
   · simpa [h] using hx j
 
 /-- **On a graft-closed family, relevant implies essential** (any `ι`, no finiteness). -/
-theorem pEssential_of_pRelevant (hD : GraftClosed D) {i : ι} (h : PRelevant D f i) :
-    PEssential D f i := by
+theorem flip_of_pRelevant (hD : GraftClosed D) {i : ι} (h : PRelevant D f i) :
+    Flip D f i := by
   obtain ⟨S, hS, hiS⟩ := h
   have hm := (pSupport_iff S).1 hS
   have hnd := hm.2 _ (Set.sdiff_singleton_ssubset.2 hiS)
-  rw [pEssential_iff_flip]
   simp only [Determines, not_forall] at hnd
   obtain ⟨x, hx, y, hy, hag, hne⟩ := hnd
   refine ⟨x, hx, Function.update x i (y i), hD x hx y hy i, fun j hj => by simp [hj], ?_⟩
@@ -274,12 +270,10 @@ theorem pEssential_of_pRelevant (hD : GraftClosed D) {i : ι} (h : PRelevant D f
     · simp only [Function.update_of_ne hji]; exact hag j ⟨hj, hji⟩
   rw [e]; exact hne
 
-/-- **Graft-closed: essential = relevant = single flip**, given a finite determining set. -/
-theorem graft_essential_iff_relevant (hD : GraftClosed D) (R : Finset ι) (hR : Determines D f ↑R)
-    (i : ι) : (PEssential D f i ↔ PRelevant D f i) ∧ (PRelevant D f i ↔ Flip D f i) :=
-  ⟨⟨pRelevant_of_pEssential R hR, pEssential_of_pRelevant hD⟩,
-   ⟨fun h => (pEssential_iff_flip i).1 (pEssential_of_pRelevant hD h),
-    fun h => pRelevant_of_pEssential R hR ((pEssential_iff_flip i).2 h)⟩⟩
+/-- **Graft-closed: relevant = single flip (= essential)**, given a finite determining set. -/
+theorem graft_relevant_iff_flip (hD : GraftClosed D) (R : Finset ι) (hR : Determines D f ↑R)
+    (i : ι) : PRelevant D f i ↔ Flip D f i :=
+  ⟨flip_of_pRelevant hD, pRelevant_of_flip R hR⟩
 
 /-- **Junta theorem, derived from support theory**: on a graft-closed family with a finite
 determining set, the flip coordinates determine `f` and lie in every determining set — the least
@@ -289,37 +283,35 @@ theorem graft_least (hD : GraftClosed D) (R : Finset ι) (hR : Determines D f �
   refine ⟨?_, fun E hE i hi => flip_mem_of_determines hE hi⟩
   obtain ⟨S, -, hS⟩ := exists_support (C := Set.univ) R (Set.subset_univ _) ((pExcludes_iff _).2 hR)
   refine ((pSupport_iff _).1 hS).1.mono fun i hi => ?_
-  exact (pEssential_iff_flip i).1 (pEssential_of_pRelevant hD ⟨_, hS, hi⟩)
+  exact flip_of_pRelevant hD ⟨_, hS, hi⟩
 
 /-- **The unique support**: on a graft-closed family with a finite determining set, the flip
 coordinates are the one and only support of the pair catalogue (= minimal determining set). -/
 theorem graft_support_unique (hD : GraftClosed D) (R : Finset ι) (hR : Determines D f ↑R)
-    (S : Set ι) : PSupport D f S ↔ S = {i | Flip D f i} := by
+    (S : Set ι) : MinDet D f S ↔ S = {i | Flip D f i} := by
   have hlt := graft_least hD R hR
   constructor
   · intro hS
     apply Set.Subset.antisymm
     · intro i hi
-      exact (pEssential_iff_flip i).1 (pEssential_of_pRelevant hD ⟨S, hS, hi⟩)
-    · exact hlt.2 S ((pSupport_iff S).1 hS).1
+      exact flip_of_pRelevant hD ⟨S, (pSupport_iff S).2 hS, hi⟩
+    · exact hlt.2 S hS.1
   · rintro rfl
-    refine (pSupport_iff _).2 ⟨hlt.1, fun T hT hdT => ?_⟩
+    refine ⟨hlt.1, fun T hT hdT => ?_⟩
     exact hT.2 (hlt.2 T hdT)
 
 /-! ### (a) The product / junta case -/
 
-/-- **Product case** (finite coordinates): on the full product, essential = relevant = single flip,
+/-- **Product case** (finite coordinates): on the full product, relevant = single flip (= essential),
 and the flip set is the least determining set and the unique support. -/
 theorem product [Fintype ι] (i : ι) :
-    (PEssential (Set.univ : Set (ι → β)) f i ↔ PRelevant Set.univ f i) ∧
     (PRelevant (Set.univ : Set (ι → β)) f i ↔ Flip Set.univ f i) ∧
     Determines (Set.univ : Set (ι → β)) f {j | Flip Set.univ f j} ∧
     (∀ E, Determines (Set.univ : Set (ι → β)) f E → {j | Flip Set.univ f j} ⊆ E) ∧
-    (∀ S, PSupport (Set.univ : Set (ι → β)) f S ↔ S = {j | Flip Set.univ f j}) := by
+    (∀ S, MinDet (Set.univ : Set (ι → β)) f S ↔ S = {j | Flip Set.univ f j}) := by
   have hR : Determines (Set.univ : Set (ι → β)) f ↑(Finset.univ : Finset ι) := by
     rw [Finset.coe_univ]; exact determines_univ
-  exact ⟨(graft_essential_iff_relevant graftClosed_univ _ hR i).1,
-    (graft_essential_iff_relevant graftClosed_univ _ hR i).2,
+  exact ⟨graft_relevant_iff_flip graftClosed_univ _ hR i,
     (graft_least graftClosed_univ _ hR).1, (graft_least graftClosed_univ _ hR).2,
     graft_support_unique graftClosed_univ _ hR⟩
 
@@ -327,9 +319,9 @@ theorem product [Fintype ι] (i : ι) :
 with a finite determining set. -/
 theorem box (K : ι → Set β) (R : Finset ι) (hR : Determines {x : ι → β | ∀ i, x i ∈ K i} f ↑R)
     (i : ι) :
-    (PEssential {x : ι → β | ∀ i, x i ∈ K i} f i ↔ PRelevant {x : ι → β | ∀ i, x i ∈ K i} f i) ∧
+    (PRelevant {x : ι → β | ∀ i, x i ∈ K i} f i ↔ Flip {x : ι → β | ∀ i, x i ∈ K i} f i) ∧
     Determines {x : ι → β | ∀ i, x i ∈ K i} f {j | Flip {x : ι → β | ∀ i, x i ∈ K i} f j} :=
-  ⟨(graft_essential_iff_relevant (graftClosed_box K) R hR i).1,
+  ⟨graft_relevant_iff_flip (graftClosed_box K) R hR i,
     (graft_least (graftClosed_box K) R hR).1⟩
 
 end Graft
@@ -340,18 +332,19 @@ section Product
 variable {ι β γ : Type} {f : (ι → β) → γ}
 
 /-- Record *single-flip-relevant-coordinates-are-the-least-determining*, abstract part
-(`B1A05.relevant_least` restated, derived here from support theory): with a finite determining set,
+(derived here from support theory; `COMMISSIONS/B1-A05/Relevance.lean` gives the direct proof): with a finite determining set,
 the single-flip coordinates on the product are the least determining set. -/
 theorem flip_least_of_finite [DecidableEq ι] (R : Finset ι) (hR : Determines Set.univ f ↑R) :
     Determines Set.univ f {i | Flip Set.univ f i} ∧
       ∀ E, Determines Set.univ f E → {i | Flip Set.univ f i} ⊆ E :=
   graft_least graftClosed_univ R hR
 
-/-- A reading lies within a contract box. (Restates `B1A05.Within`.) -/
-def Within (K : ι → β → Prop) (σ : ι → β) : Prop := ∀ i, K i (σ i)
+/-- A reading lies within a contract box. -/
+def Within {ι β : Type*} (K : ι → β → Prop) (σ : ι → β) : Prop := ∀ i, K i (σ i)
 
-/-- A per-coordinate gate `E` is sound for the box `K`. (Restates `B1A05.GateSound`.) -/
-def GateSound (f : (ι → β) → γ) (E : Set ι) (K : ι → β → Prop) : Prop :=
+/-- The gate `E` is **sound** for the box `K`: a reading within `K` at every coordinate of `E`
+gives a value that some reading within `K` everywhere also gives. -/
+def GateSound {ι β γ : Type*} (f : (ι → β) → γ) (E : Set ι) (K : ι → β → Prop) : Prop :=
   ∀ σ₀, (∀ i ∈ E, K i (σ₀ i)) → ∃ τ, Within K τ ∧ f τ = f σ₀
 
 /-- The flip gate is sound for every inhabited box (given a finite determining set). -/
@@ -394,8 +387,8 @@ theorem flip_both (i : Fin 2) : Flip Set.univ ff i := by
   · exact ⟨![false, false], trivial, ![false, true], trivial,
       fun j hj => by fin_cases j <;> simp_all, by decide⟩
 
-theorem essential_and_relevant (i : Fin 2) : PEssential Set.univ ff i ∧ PRelevant Set.univ ff i :=
-  ⟨(pEssential_iff_flip i).2 (flip_both i), (product i).2.1.2 (flip_both i)⟩
+theorem essential_and_relevant (i : Fin 2) : Flip Set.univ ff i ∧ PRelevant Set.univ ff i :=
+  ⟨flip_both i, (product i).1.2 (flip_both i)⟩
 
 end Or2
 
@@ -443,11 +436,11 @@ theorem single_minDet (i : Fin 2) : MinDet DD ff {i} := by
 inside the family), both are §9.4-relevant, `{0}` and `{1}` are two supports, and the flip set
 (empty) does not determine the question — the junta characterization fails. -/
 theorem separation :
-    (∀ i, ¬ PEssential DD ff i) ∧ (∀ i, PRelevant DD ff i) ∧
-      PSupport DD ff {0} ∧ PSupport DD ff {1} ∧ ¬ Determines DD ff {i | Flip DD ff i} := by
-  refine ⟨fun i h => no_flip i ((pEssential_iff_flip i).1 h),
+    (∀ i, ¬ Flip DD ff i) ∧ (∀ i, PRelevant DD ff i) ∧
+      MinDet DD ff {0} ∧ MinDet DD ff {1} ∧ ¬ Determines DD ff {i | Flip DD ff i} := by
+  refine ⟨no_flip,
     fun i => (pRelevant_iff_minDet i).2 ⟨{i}, single_minDet i, rfl⟩,
-    (pSupport_iff _).2 (single_minDet 0), (pSupport_iff _).2 (single_minDet 1), ?_⟩
+    single_minDet 0, single_minDet 1, ?_⟩
   have e : {i | Flip DD ff i} = ∅ := Set.eq_empty_of_forall_notMem fun i hi => no_flip i hi
   rw [e]; exact not_det_empty
 
@@ -571,13 +564,12 @@ theorem alternatives_flip_not_essential (i : Fin 2) :
 
 /-- **Where the distinction collapses.**  The cube is a full product, so by `product` the §14.3 flip
 notion on it is also §9.4 *essentiality* — but in the *pair catalogue of the cube function*, not in
-the original catalogue: `Flip` on the cube = `PEssential` of the cube's pair catalogue =
+the original catalogue: `Flip` on the cube (`flip_cube_iff_relevant`) = essential premise of the
+cube's pair catalogue (`pEssential_iff_flip`) = `PRelevant` of the cube's pair catalogue =
 `Relevant` of the original catalogue. -/
 theorem cube_two_readings [Fintype P] [DecidableEq P] (C : Finset P) (p : P) :
-    (PEssential Set.univ (cubeExcl base prem q X C) p ↔ Relevant base prem q X ↑C p) ∧
-    (PRelevant Set.univ (cubeExcl base prem q X C) p ↔ Relevant base prem q X ↑C p) :=
-  ⟨(pEssential_iff_flip p).trans (flip_cube_iff_relevant C p),
-   ((product p).2.1).trans (flip_cube_iff_relevant C p)⟩
+    PRelevant Set.univ (cubeExcl base prem q X C) p ↔ Relevant base prem q X ↑C p :=
+  ((product p).1).trans (flip_cube_iff_relevant C p)
 
 end Cube
 

@@ -88,17 +88,9 @@ theorem ext_eq_biUnion (R : M → Set X) (Γ : Set M) :
     B1B91.ext R Γ = ⋃ m ∈ Γ, R m := by
   ext x; simp [B1B91.ext]
 
-/-- RR-06's `outputs` (copied verbatim from `RECOVERIES/RR-06/Fields.lean` at
-exp:f089b4dd) is `B1B91.ext` by `rfl`, so `every_image_iff` and `ext_descent_iff` have the same
-statement up to unfolding. -/
-def rr06Outputs (R : M → Set X) (G : Set M) : Set X := {a | ∃ m ∈ G, a ∈ R m}
-
-theorem rr06Outputs_eq_ext : @rr06Outputs M X = @B1B91.ext M X := rfl
-
-theorem rr06_statement_iff {V : Type} (D : Set M) (view : M → V) (R : M → Set X) :
-    ((∀ G ⊆ D, ∀ H ⊆ D, view '' G = view '' H → rr06Outputs R G = rr06Outputs R H) ↔
-      ∀ m ∈ D, ∀ n ∈ D, view m = view n → R m = R n) :=
-  B1B91.ext_descent_iff
+/-! RR-06's `outputs` (`RECOVERIES/RR-06/Fields.lean` at exp:f089b4dd) was `B1B91.ext` by `rfl`, and
+its `every_image_iff` had the statement of `B1B91.ext_descent_iff` up to unfolding `Resolves`; both
+are now that one definition and that one theorem. -/
 
 end Additive
 
@@ -106,24 +98,17 @@ end Additive
 section FD
 variable {M X Y I : Type} {Γ : Set M}
 
-/-- RR14C2's `FDout`, copied verbatim (exp:2c254893, `RECOVERIES/RR-14/Critic2.lean`). -/
-def FDout (S : PreSurgery Γ X Y I) : Prop :=
-  ∀ m ∈ Γ, ∀ m' ∈ Γ, val S m = val S m' → S.out m = S.out m'
-def FDins (S : PreSurgery Γ X Y I) : Prop :=
-  ∀ m ∈ Γ, ∀ m' ∈ Γ, val S m = val S m' → S.ins m = S.ins m'
-
-/-- B1A03's hypothesis `Resolves Γ (val S) S.out` is `FDout S` by `Iff.rfl`. -/
-theorem fdout_iff_resolves (S : PreSurgery Γ X Y I) : FDout S ↔ Resolves Γ (val S) S.out := Iff.rfl
-
-/-- `FDins` is `Resolves Γ (val S) S.ins`; B1A03 has no counterpart of `amalg_of_fdins`. -/
-theorem fdins_iff_resolves (S : PreSurgery Γ X Y I) : FDins S ↔ Resolves Γ (val S) S.ins := Iff.rfl
+/-! RR14C2's functional dependencies of the outside and of the inside readout on the interface
+value (`∀ m ∈ Γ, ∀ m' ∈ Γ, val S m = val S m' → S.out m = S.out m'`, and the same for `S.ins`)
+are the adopted `Resolves Γ (val S) S.out` and `Resolves Γ (val S) S.ins`: B1A03's hypothesis and
+RR14C2's are one predicate.  B1A03 has no counterpart of RR14C2's `amalg_of_fdins`. -/
 
 /-- The common `prodS` (both files define it with the same term). -/
 def prodS : PreSurgery (Set.univ : Set (Bool × Bool)) Bool Bool Unit :=
   ⟨Prod.fst, Prod.snd, fun _ => (), fun _ => (), fun _ _ => rfl⟩
 
 /-- RR14C2's `prod_amalg_no_fd` has one more conjunct than B1A03's `amalg_without_fd`. -/
-theorem prod_no_fdins : ¬ FDins prodS := fun h => by
+theorem prod_no_fdins : ¬ Resolves Set.univ (val prodS) prodS.ins := fun h => by
   have := h (true, true) trivial (false, true) trivial rfl
   simp [prodS] at this
 

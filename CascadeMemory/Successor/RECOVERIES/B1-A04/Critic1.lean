@@ -18,7 +18,7 @@ variable {M : Type*}
 
 /-- **C6, sharpened: `True ∈ Q` is idle.**  For a nonempty finite list and a conjunction-closed
 class, meet-closed possibility gives a member deciding possibility. -/
-theorem member_decider_no_true {Q : Set (M → Prop)}
+theorem member_decider_of_meet_closed {Q : Set (M → Prop)}
     (hQ : ∀ q ∈ Q, ∀ q' ∈ Q, (fun x => q x ∧ q' x) ∈ Q) (Γ : List M) (hne : Γ ≠ [])
     (hP : ∀ q ∈ Q, ∀ q' ∈ Q, (∃ m ∈ Γ, q m) → (∃ m ∈ Γ, q' m) → ∃ m ∈ Γ, q m ∧ q' m) :
     ∃ t ∈ Γ, ∀ q ∈ Q, (∃ m ∈ Γ, q m) ↔ q t := by

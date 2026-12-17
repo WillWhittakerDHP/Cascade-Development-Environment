@@ -21,9 +21,10 @@ New notions (the release lacks them):
 * `obsBase R base` : the obstructions of `mentionSome R` lying inside `base`;
 * `obsPrem prem p O` : premise `p` holds at every member of `O`;
 * `Warrants R base prem S a` : `a` is acceptable throughout `Γ_S`;
-* `pairBase q base`, `pairPrem prem` : an ordered pair catalogue over an abstract premise
+* `Delta q base` (B005), `pairPrem prem` : an ordered pair catalogue over an abstract premise
   relation, premise = "holds at both members" (O3).
-* `B1B90Pair.*` : verbatim restatements of B1B90's coordinate pair catalogue (exp:c995f8e5).
+* `B1B90Pair.*` : the bridge to B1B90's coordinate pair catalogue (`B1B90.Relevance.pairBase`,
+  `pairPrem`, `pExcludes_iff`, imported).
 -/
 
 namespace B006.ObstructionCatalogue
@@ -280,11 +281,10 @@ theorem graph_obsComplete [Nonempty B] (q : M → B) (base : Set M) :
   exact ⟨{x, y}, Set.insert_subset hx (Set.singleton_subset_iff.2 hy),
     partIssue_pair_obstruction q hxy⟩
 
-/-- An abstract (ordered) pair catalogue: pairs in `base` with different answers. -/
-def pairBase (q : M → B) (base : Set M) : Set (M × M) :=
-  {xy | xy.1 ∈ base ∧ xy.2 ∈ base ∧ q xy.1 ≠ q xy.2}
+/-! The abstract (ordered) pair catalogue — pairs in `base` with different answers — is B005's
+`B005.RestrictionFutures.Delta q base`. -/
 
-/-- Its premise `p` at a pair: `p` holds at both members. -/
+/-- The premise `p` of the pair catalogue `Delta q base` at a pair: `p` holds at both members. -/
 def pairPrem (prem : P → M → Prop) (p : P) (xy : M × M) : Prop := prem p xy.1 ∧ prem p xy.2
 
 /-- Exclusion in the obstruction catalogue of the graph: `Γ_S` has a single answer. -/
@@ -308,7 +308,7 @@ theorem graph_obsExcludes_iff [Nonempty B] (q : M → B) (base : Set M) (prem : 
 
 /-- Exclusion in the abstract pair catalogue: `Γ_S` has a single answer. -/
 theorem pairExcludes_iff (q : M → B) (base : Set M) (prem : P → M → Prop) (S : Set P) :
-    Excludes (pairBase q base) (pairPrem prem) (fun _ => ()) Set.univ S ↔
+    Excludes (Delta q base) (pairPrem prem) (fun _ => ()) Set.univ S ↔
       ∀ x ∈ fam base prem S, ∀ y ∈ fam base prem S, q x = q y := by
   rw [excludes_univ_iff, Set.eq_empty_iff_forall_notMem]
   constructor
@@ -323,8 +323,8 @@ with "holds at both" premises exclude the same premise sets, and both say `Γ_S`
 theorem graph_obs_eq_pair [Nonempty B] (q : M → B) (base : Set M) (prem : P → M → Prop)
     (S : Set P) :
     (Excludes (obsBase (fun m b => q m = b) base) (obsPrem prem) (fun _ => ()) Set.univ S ↔
-      Excludes (pairBase q base) (pairPrem prem) (fun _ => ()) Set.univ S) ∧
-    (Excludes (pairBase q base) (pairPrem prem) (fun _ => ()) Set.univ S ↔
+      Excludes (Delta q base) (pairPrem prem) (fun _ => ()) Set.univ S) ∧
+    (Excludes (Delta q base) (pairPrem prem) (fun _ => ()) Set.univ S ↔
       fam base prem S ∈ mentionSome (fun m b => q m = b)) :=
   ⟨(graph_obsExcludes_iff q base prem S).trans (pairExcludes_iff q base prem S).symm,
    (pairExcludes_iff q base prem S).trans
@@ -335,7 +335,7 @@ theorem graph_obs_eq_pair [Nonempty B] (q : M → B) (base : Set M) (prem : P �
 theorem graph_obs_isSupport_iff_pair [Nonempty B] (q : M → B) (base : Set M)
     (prem : P → M → Prop) (C S : Set P) :
     IsSupport (obsBase (fun m b => q m = b) base) (obsPrem prem) (fun _ => ()) Set.univ C S ↔
-      IsSupport (pairBase q base) (pairPrem prem) (fun _ => ()) Set.univ C S := by
+      IsSupport (Delta q base) (pairPrem prem) (fun _ => ()) Set.univ C S := by
   unfold IsSupport
   simp only [(graph_obs_eq_pair q base prem _).1]
 
@@ -343,42 +343,22 @@ end Graph
 
 /-! ### Relation to B1B90's coordinate pair catalogue
 
-B1B90's `pairBase D f`, `pairPrem`, `Determines` (exp:c995f8e5, `Research/B1B90/Relevance.lean`)
-are restated here verbatim under `B006.ObstructionCatalogue.B1B90Pair` (that file is not imported).
-Its premise `i` at `(x, y)` is *agreement* `x i = y i`, not "holds at both"; the faithful link is a
+B1B90's `pairBase D f`, `pairPrem`, `Determines` (`Research/B1B90/Relevance.lean`) are used here
+directly.  Its premise `i` at `(x, y)` is *agreement* `x i = y i`, not "holds at both"; the faithful link is a
 quantification over a reference reading `c`, whose premise is `x i = c i`. -/
 
 namespace B1B90Pair
 
-variable {ι β γ : Type} (D : Set (ι → β)) (f : (ι → β) → γ)
-
-/-- Verbatim restatement of `B1B90.Relevance.pairBase`. -/
-def pairBase : Set ((ι → β) × (ι → β)) := {xy | xy.1 ∈ D ∧ xy.2 ∈ D ∧ f xy.1 ≠ f xy.2}
-
-/-- Verbatim restatement of `B1B90.Relevance.pairPrem`. -/
-def pairPrem (i : ι) (xy : (ι → β) × (ι → β)) : Prop := xy.1 i = xy.2 i
-
-
-variable {D f}
-
-/-- Same statement and proof as `B1B90.Relevance.pExcludes_iff`. -/
-theorem pExcludes_iff (J : Set ι) :
-    Excludes (pairBase D f) pairPrem (fun _ => ()) Set.univ J ↔ Determines D f J := by
-  constructor
-  · intro h x hx y hy hJ
-    by_contra hne
-    exact h (x, y) ⟨⟨hx, hy, hne⟩, fun i hi => hJ i hi⟩ trivial
-  · rintro h ⟨x, y⟩ ⟨⟨hx, hy, hne⟩, hJ⟩ -
-    exact hne (h x hx y hy hJ)
+variable {ι β γ : Type} {D : Set (ι → β)} {f : (ι → β) → γ}
 
 /-- **O3, bridge to B1B90.** `J` excludes in B1B90's pair catalogue iff, for every reference reading
 `c ∈ D`, `J` excludes in the obstruction catalogue of `f` over `D` with premises `x i = c i`
 (equivalently, every agreement class of `J` in `D` resolves `f`). -/
 theorem pExcludes_iff_forall_obs (J : Set ι) :
-    Excludes (pairBase D f) pairPrem (fun _ => ()) Set.univ J ↔
+    Excludes (B1B90.Relevance.pairBase D f) B1B90.Relevance.pairPrem (fun _ => ()) Set.univ J ↔
       ∀ c ∈ D, Excludes (obsBase (fun x b => f x = b) D) (obsPrem (fun i x => x i = c i))
         (fun _ => ()) Set.univ J := by
-  rw [pExcludes_iff]
+  rw [B1B90.Relevance.pExcludes_iff]
   constructor
   · intro h c hc
     have : Nonempty γ := ⟨f c⟩

@@ -32,15 +32,13 @@ theorem determines_anti {ι β γ : Type} {M D : Set (ι → β)} {f : (ι → �
     (h : Determines M f J) (hD : D ⊆ M) : Determines D f J :=
   fun x hx y hy hJ => h x (hD hx) y (hD hy) hJ
 
-/-- **Flip inside `D` ⇒ in every set determining `f` on any `M ⊇ D`** (in particular every read set,
-i.e. every set determining `f` on the full product). -/
-theorem flip_mem_of_determines_super {ι β γ : Type} {M D : Set (ι → β)} {f : (ι → β) → γ}
-    {E : Set ι} (h : Determines M f E) (hD : D ⊆ M) {i : ι} (hi : Flip D f i) : i ∈ E :=
-  flip_mem_of_determines (determines_anti h hD) hi
+/-! **Flip inside `D` ⇒ in every set determining `f` on any `M ⊇ D`**:
+`flip_mem_of_determines (determines_anti h hD) hi`.  In particular every read set, i.e. every set
+determining `f` on the full product: -/
 
 theorem flip_mem_read_set {ι β γ : Type} {D : Set (ι → β)} {f : (ι → β) → γ}
     {E : Set ι} (h : Determines Set.univ f E) {i : ι} (hi : Flip D f i) : i ∈ E :=
-  flip_mem_of_determines_super h (Set.subset_univ D) hi
+  flip_mem_of_determines (determines_anti h (Set.subset_univ D)) hi
 
 /-! ## Example 2: XOR on Bool² -/
 
@@ -67,14 +65,14 @@ theorem det_univ : Determines Set.univ f Set.univ := determines_univ
 
 /-- The unique minimal determining set is `{0, 1}` (= `univ`). -/
 theorem minDet_iff (S : Set (Fin 2)) : MinDet Set.univ f S ↔ S = Set.univ := by
-  rw [← pSupport_iff, (product (f := f) (0 : Fin 2)).2.2.2.2 S]
+  rw [(product (f := f) (0 : Fin 2)).2.2.2 S]
   have : {j : Fin 2 | Flip Set.univ f j} = Set.univ :=
     Set.eq_univ_of_forall fun j => flip_both j
   rw [this]
 
 /-- Both coordinates single-flip essential (and relevant). -/
-theorem essential (i : Fin 2) : PEssential Set.univ f i ∧ PRelevant Set.univ f i :=
-  ⟨(pEssential_iff_flip i).2 (flip_both i), (product i).2.1.2 (flip_both i)⟩
+theorem essential (i : Fin 2) : Flip Set.univ f i ∧ PRelevant Set.univ f i :=
+  ⟨flip_both i, (product i).1.2 (flip_both i)⟩
 
 /-- No value of a single coordinate warrants anything: fixing `x i = a` leaves both answers. -/
 theorem no_warrant (i : Fin 2) (a : Bool) :
@@ -155,8 +153,8 @@ theorem flip_both (i : Fin 2) : Flip Set.univ q' i := by
 /-- Example 6: on `{00, 11}` the first bit has no essential coordinate; on the full product `q'`
 (the correlation moved into the question) has both coordinates essential. -/
 theorem family_vs_question :
-    (∀ i, ¬ PEssential Diag.DD Diag.ff i) ∧ (∀ i, PEssential Set.univ q' i) :=
-  ⟨Diag.separation.1, fun i => (pEssential_iff_flip i).2 (flip_both i)⟩
+    (∀ i, ¬ Flip Diag.DD Diag.ff i) ∧ (∀ i, Flip Set.univ q' i) :=
+  ⟨Diag.separation.1, fun i => flip_both i⟩
 
 end QPrime
 
@@ -332,7 +330,7 @@ theorem xor_loses_relevance :
 theorem first_bit_gains_relevance :
     ¬ PRelevant Set.univ Diag.ff 1 ∧ PRelevant Diag.DD Diag.ff 1 := by
   refine ⟨fun h => ?_, Diag.separation.2.1 1⟩
-  obtain ⟨x, -, y, -, hag, hne⟩ := (product (f := Diag.ff) (1 : Fin 2)).2.1.1 h
+  obtain ⟨x, -, y, -, hag, hne⟩ := (product (f := Diag.ff) (1 : Fin 2)).1.1 h
   exact hne (hag 0 (by decide))
 
 end NonMono

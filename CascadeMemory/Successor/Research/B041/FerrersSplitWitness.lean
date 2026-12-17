@@ -4,7 +4,7 @@ import Research.B041.StableDescent
 # Critic probes for n87gt9ep (B041, critic-1)
 
 1. `P4`: a single non-Ferrers component under a constant interface. RetainsComp holds,
-   NoSplit fails, so stable descent of all targets fails for splitting alone
+   CompFerrers fails (a restriction splits the component, `compFerrers_iff_noSplit`), so stable descent of all targets fails for splitting alone
    (E3 of the card also fails RetainsComp, through its isolated component C3).
 2. Without compatibility, an injective interface always has Ferrers fibres: the
    "timing matters" reading needs compatibility.
@@ -16,6 +16,7 @@ import Research.B041.StableDescent
 namespace CascadeResearch.B041.StableDescent.Critic
 
 open CascadeResearch.B041.StableDescent
+open CascadeResearch.Wholes (Pres1)
 
 /-! ## 1. Splitting alone breaks stable descent -/
 
@@ -25,7 +26,7 @@ def P4 : Fin 2 → Fin 3 → Prop := fun x y =>
 
 instance : ∀ x y, Decidable (P4 x y) := fun _ _ => by unfold P4; infer_instance
 
-theorem P4_compatible : Compatible P4 (fun _ => ()) (fun _ => ()) := fun _ _ _ => rfl
+theorem P4_pres1 : Pres1 P4 (fun _ => ()) (fun _ => ()) := fun _ _ _ => rfl
 
 theorem P4_retains : RetainsComp P4 (fun _ => ()) := by
   intro x x' y y' _ _ _
@@ -37,15 +38,14 @@ theorem P4_retains : RetainsComp P4 (fun _ => ()) := by
   · exact h01.symm
   · exact Relation.EqvGen.refl _
 
-theorem P4_not_noSplit : ¬ NoSplit P4 := by
-  rw [← compFerrers_iff_noSplit]
+theorem P4_not_noSplit : ¬ CompFerrers P4 := by
   intro h
   have := h 0 1 0 2 (by decide) (by decide)
     (comp_of_common_reading (y := 1) (by decide) (by decide))
   revert this; decide
 
 theorem P4_not_all_targets : ¬ ∀ q : Fin 2 → Bool, DescentStable P4 (fun _ => ()) q := by
-  rw [descent_all_targets_iff_retains_and_noSplit P4_compatible]
+  rw [descent_all_targets_iff_retains_and_compFerrers P4_pres1]
   exact fun h => P4_not_noSplit h.2
 
 /-- Unrestricted descent (U = W = univ) holds on P4 for every target: the failure is
@@ -67,11 +67,11 @@ theorem fiberFerrers_of_injective {X Y V : Type*} (R : X → Y → Prop) (I : X 
 (not compatible with any `J`, since reading 1 sees both inside values) every target is
 stably descending, yet a restriction splits P4's component. -/
 theorem P4_id_stable_but_splits :
-    (∀ q : Fin 2 → Bool, DescentStable P4 id q) ∧ ¬ NoSplit P4 := by
+    (∀ q : Fin 2 → Bool, DescentStable P4 id q) ∧ ¬ CompFerrers P4 := by
   refine ⟨(descent_all_targets_iff_fiberFerrers P4 id).2
     (fiberFerrers_of_injective P4 id Function.injective_id), P4_not_noSplit⟩
 
-theorem P4_id_not_compatible (J : Fin 3 → Fin 2) : ¬ Compatible P4 id J := by
+theorem P4_id_not_pres1 (J : Fin 3 → Fin 2) : ¬ Pres1 P4 id J := by
   intro h
   have h0 := h 0 1 (by decide)
   have h1 := h 1 1 (by decide)

@@ -1,4 +1,5 @@
 import Cascade.Sufficiency
+import Cascade.Observation
 import Cascade.Family.Hull
 import Research.B005.RestrictionFutures
 
@@ -12,14 +13,17 @@ Situations `M`, a domain `D : Set M`, a demand `ρ : M → V` (so `ρ '' Γ` is 
 an evidence repertoire `𝓔 : Set (M → Prop)`, and an image description `α : M → W`, which retains
 `α '' Γ` of a family `Γ ⊆ D`.
 
-* I1 `answers_iff`: the answer field is a function of the retained image on every `Γ ⊆ D` iff
-  `ker α ⊆ ker ρ` on `D`.
+* I1 `resolves_iff_image_factor`: the answer field is a function of the retained image on every
+  `Γ ⊆ D` iff `ker α ⊆ ker ρ` on `D`, i.e. iff `α` resolves `ρ` on `D` (the release's
+  `Cascade.Observation.Resolves`, which is the definition used for "the image answers the demand").
+  An exact image update along `e` is likewise the release's `Cascade.Sufficiency.Recognizes D α e`
+  (`Cascade.Sufficiency.image_update_iff`).
 * I2 `serves_iff`, `serves_word`, `serves_iff_ker_joint`, `joint_serves`: serving images are those
   whose kernel on `D` lies inside the kernel of the joint map `m ↦ (ρ m, (e m)_{e ∈ 𝓔})`;
   updates compose along finite restriction words.
 * I3 `fieldUpdates_iff`: the updated answer field is a function of the retained image iff `e` is
   fibre-uniform for `α` on `D` **and** `ρ` is constant on the `e`-part of each `α`-fibre.  Hence
-  `fieldUpdates_exactUpdate`: recovering the updated field (for all `Γ ⊆ D`) forces an exact image
+  `fieldUpdates_recognizes`: recovering the updated field (for all `Γ ⊆ D`) forces an exact image
   update; the requested separating witness does not exist at family level.  The separation reappears
   once empty survivor sets are excluded (`FieldUpdatesNE`, `fieldUpdatesNE_not_exact`).
 * I4: the brief's `Bool × Bool` example.
@@ -28,25 +32,18 @@ an evidence repertoire `𝓔 : Set (M → Prop)`, and an image description `α :
 
 namespace B005.ImageRetention
 open Cascade.Family Cascade.Sufficiency
+open Cascade.Observation (Resolves)
 
 variable {M V W : Type}
 
 /-! ## I1 Answering -/
 
-/-- The answer field `ρ '' Γ` is a function of the retained image `α '' Γ`, for every `Γ ⊆ D`. -/
-def Answers (D : Set M) (α : M → W) (ρ : M → V) : Prop :=
-  ∃ f : Set W → Set V, ∀ Γ ⊆ D, f (α '' Γ) = ρ '' Γ
-
-/-- **I1.** The image answers the demand iff `ker α ⊆ ker ρ` on `D`. -/
-theorem answers_iff (D : Set M) (α : M → W) (ρ : M → V) :
-    Answers D α ρ ↔ ∀ m ∈ D, ∀ m' ∈ D, α m = α m' → ρ m = ρ m' := by
+/-- **I1.** The image answers the demand — the answer field `ρ '' Γ` is a function of the retained
+image `α '' Γ`, for every `Γ ⊆ D` — iff `ker α ⊆ ker ρ` on `D`, that is, iff `α` resolves `ρ` on
+`D`. -/
+theorem resolves_iff_image_factor (D : Set M) (α : M → W) (ρ : M → V) :
+    Resolves D α ρ ↔ ∃ f : Set W → Set V, ∀ Γ ⊆ D, f (α '' Γ) = ρ '' Γ := by
   constructor
-  · rintro ⟨f, hf⟩ m hm m' hm' hα
-    have h1 := hf {m} (Set.singleton_subset_iff.2 hm)
-    have h2 := hf {m'} (Set.singleton_subset_iff.2 hm')
-    simp only [Set.image_singleton] at h1 h2
-    rw [hα, h2] at h1
-    exact (Set.singleton_eq_singleton_iff.1 h1).symm
   · intro h
     refine ⟨fun S => {v | ∃ m ∈ D, α m ∈ S ∧ ρ m = v}, fun Γ hΓ => ?_⟩
     ext v; constructor
@@ -54,23 +51,29 @@ theorem answers_iff (D : Set M) (α : M → W) (ρ : M → V) :
       exact ⟨m0, hm0, h m0 (hΓ hm0) m hm hα⟩
     · rintro ⟨m, hm, rfl⟩
       exact ⟨m, hΓ hm, ⟨m, hm, rfl⟩, rfl⟩
+  · rintro ⟨f, hf⟩ m hm m' hm' hα
+    have h1 := hf {m} (Set.singleton_subset_iff.2 hm)
+    have h2 := hf {m'} (Set.singleton_subset_iff.2 hm')
+    simp only [Set.image_singleton] at h1 h2
+    rw [hα, h2] at h1
+    exact (Set.singleton_eq_singleton_iff.1 h1).symm
 
 /-! ## I2 Serving images -/
 
-/-- The image update along `restrict · e` is exact on `D` (left side of `image_update_iff`). -/
-def ExactUpdate (D : Set M) (α : M → W) (e : M → Prop) : Prop :=
-  ∃ Φ : Set W → Set W, ∀ Γ ⊆ D, Φ (α '' Γ) = α '' restrict Γ e
+/-! The image update along `restrict · e` is exact on `D` — some `Φ` has
+`Φ (α '' Γ) = α '' restrict Γ e` for every `Γ ⊆ D` — iff `Recognizes D α e`
+(the release's `image_update_iff`); `Recognizes` is the definition used. -/
 
 /-- `α` serves `(ρ, 𝓔)` on `D`: it answers `ρ` and updates exactly along every `e ∈ 𝓔`. -/
 def Serves (D : Set M) (α : M → W) (ρ : M → V) (𝓔 : Set (M → Prop)) : Prop :=
-  Answers D α ρ ∧ ∀ e ∈ 𝓔, ExactUpdate D α e
+  Resolves D α ρ ∧ ∀ e ∈ 𝓔, Recognizes D α e
 
 /-- **I2.** Serving is the pointwise kernel condition. -/
 theorem serves_iff {D : Set M} {α : M → W} {ρ : M → V} {𝓔 : Set (M → Prop)} :
     Serves D α ρ 𝓔 ↔
       ∀ m ∈ D, ∀ m' ∈ D, α m = α m' → ρ m = ρ m' ∧ ∀ e ∈ 𝓔, (e m ↔ e m') := by
-  unfold Serves ExactUpdate
-  simp only [image_update_iff, answers_iff, Recognizes]
+  unfold Serves
+  simp only [Resolves, Recognizes]
   constructor
   · rintro ⟨h1, h2⟩ m hm m' hm' hα
     exact ⟨h1 m hm m' hm' hα, fun e he => h2 e he m hm m' hm' hα⟩
@@ -96,13 +99,13 @@ theorem serves_word {D : Set M} {α : M → W} {ρ : M → V} {𝓔 : Set (M →
     induction w with
     | nil => exact ⟨id, fun _ _ => rfl⟩
     | cons e w ih =>
-      obtain ⟨Φe, hΦe⟩ := h.2 e (hw e (List.mem_cons_self ..))
+      obtain ⟨Φe, hΦe⟩ := (image_update_iff D α e).2 (h.2 e (hw e (List.mem_cons_self ..)))
       obtain ⟨Φw, hΦw⟩ := ih (fun e' he' => hw e' (List.mem_cons_of_mem _ he'))
       refine ⟨Φw ∘ Φe, fun Γ hΓ => ?_⟩
       simp only [Function.comp, hΦe Γ hΓ]
       exact hΦw (restrict Γ e) (fun m hm => hΓ hm.1)
   obtain ⟨Φ, hΦ⟩ := hΦ
-  obtain ⟨f, hf⟩ := h.1
+  obtain ⟨f, hf⟩ := (resolves_iff_image_factor D α ρ).1 h.1
   refine ⟨⟨Φ, hΦ⟩, f ∘ Φ, fun Γ hΓ => ?_⟩
   simp only [Function.comp, hΦ Γ hΓ]
   exact hf _ ((restrictWord_subset Γ w).trans hΓ)
@@ -161,30 +164,24 @@ theorem fieldUpdates_iff (D : Set M) (α : M → W) (ρ : M → V) (e : M → Pr
     · rintro ⟨m, ⟨hm, he⟩, rfl⟩
       exact ⟨m, hΓ hm, ⟨m, hm, rfl⟩, he, rfl⟩
 
-/-- **I3, consequence.** Recovering the updated field forces fibre-uniformity of `e` … -/
+/-- **I3, consequence.** Recovering the updated field forces fibre-uniformity of `e`, hence
+(`image_update_iff`) an exact image update: at family level (all `Γ ⊆ D`, empty survivor sets
+included) there is no `α` with a field update for `e` but no exact image update. -/
 theorem fieldUpdates_recognizes {D : Set M} {α : M → W} {ρ : M → V} {e : M → Prop}
     (h : FieldUpdates D α ρ e) : Recognizes D α e :=
   fun m hm m' hm' hα => ((fieldUpdates_iff D α ρ e).1 h m hm m' hm' hα).1
 
-/-- … hence an exact image update: at family level (all `Γ ⊆ D`, empty survivor sets included)
-there is no `α` with a field update for `e` but no exact image update. -/
-theorem fieldUpdates_exactUpdate {D : Set M} {α : M → W} {ρ : M → V} {e : M → Prop}
-    (h : FieldUpdates D α ρ e) : ExactUpdate D α e :=
-  (image_update_iff D α e).2 (fieldUpdates_recognizes h)
-
 /-- When `α` answers `ρ` (in particular when `α` refines `ρ`), field update and exact image update
 coincide. -/
-theorem fieldUpdates_iff_exactUpdate_of_answers {D : Set M} {α : M → W} {ρ : M → V}
-    {e : M → Prop} (hA : Answers D α ρ) : FieldUpdates D α ρ e ↔ ExactUpdate D α e := by
-  refine ⟨fieldUpdates_exactUpdate, fun hx => ?_⟩
-  have hr : Recognizes D α e := (image_update_iff D α e).1 hx
-  have ha := (answers_iff D α ρ).1 hA
+theorem fieldUpdates_iff_recognizes_of_resolves {D : Set M} {α : M → W} {ρ : M → V}
+    {e : M → Prop} (ha : Resolves D α ρ) : FieldUpdates D α ρ e ↔ Recognizes D α e := by
+  refine ⟨fieldUpdates_recognizes, fun hr => ?_⟩
   exact (fieldUpdates_iff D α ρ e).2 fun m hm m' hm' hα =>
     ⟨hr m hm m' hm' hα, fun _ => ha m hm m' hm' hα⟩
 
-/-- For `α = ρ` the two notions are the same statement. -/
+/-- For `α = ρ` the field update is, as a statement, the exact image update. -/
 theorem fieldUpdates_self (D : Set M) (ρ : M → V) (e : M → Prop) :
-    FieldUpdates D ρ ρ e ↔ ExactUpdate D ρ e := Iff.rfl
+    FieldUpdates D ρ ρ e ↔ Recognizes D ρ e := image_update_iff D ρ e
 
 /-- Field update restricted to families whose survivors are nonempty (the empty field is not
 asked for). Introduced here; not in the release. -/
@@ -200,15 +197,15 @@ theorem fieldUpdatesNE_not_exact :
     let ρ : Fin 3 → Unit := fun _ => ()
     let e : Fin 3 → Prop := fun m => m ≠ 1
     (∀ m m', α m = α m' → ρ m = ρ m') ∧ (∃ m m', ρ m = ρ m' ∧ α m ≠ α m') ∧
-      FieldUpdatesNE Set.univ α ρ e ∧ ¬ ExactUpdate Set.univ α e ∧
+      FieldUpdatesNE Set.univ α ρ e ∧ ¬ Recognizes Set.univ α e ∧
       ¬ FieldUpdates Set.univ α ρ e := by
   intro α ρ e
-  have hnx : ¬ ExactUpdate Set.univ α e := by
+  have hnx : ¬ Recognizes Set.univ α e := by
     intro hx
-    have := (image_update_iff Set.univ α e).1 hx 0 trivial 1 trivial (by decide)
+    have := hx 0 trivial 1 trivial (by decide)
     simp [e] at this
   refine ⟨fun _ _ _ => rfl, ⟨0, 2, rfl, by decide⟩, ⟨fun _ => {()}, fun Γ _ hne => ?_⟩, hnx,
-    fun h => hnx (fieldUpdates_exactUpdate h)⟩
+    fun h => hnx (fieldUpdates_recognizes h)⟩
   exact (hne.image_const ()).symm
 
 /-! ## I4 The brief's example -/
