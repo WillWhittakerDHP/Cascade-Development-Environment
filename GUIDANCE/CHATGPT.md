@@ -12,6 +12,8 @@ For a continuation read the registered brief, handoff where applicable and late 
 
 Put the small set of verified starting points, existing capabilities, remaining work and real constraints in the brief. Leave the choice of method open. An ordinary launch should require no correction from Will. Test whether a fresh agent could start from the registered record with an empty client.
 
+**Delegation.** When many items can be examined independently, identify the set and describe a useful result per item. Offer a [workflow](https://code.claude.com/docs/en/workflows) so Claude can fan out to workers in fresh contexts, save detailed results with the work and return a short synthesis to the lead. Individual subagents suit a few focused checks. Decisions that depend on one another can stay with the lead. Let Claude choose the approach and scale. The lead integrates and verifies the result.
+
 ## Finding and consolidating mathematics
 
 Begin with `research_on` and `research_get`. Follow `maintained` to the actual passages, revision, grounds and open material using the [subject index](../CascadeMemory/subjects/cards.md). Check the deployed index and working edition. `incorporated` and `partly` carry the covered mathematics. Read the exact residue. `referenced` and `outside` leave the card as the account.
@@ -42,7 +44,7 @@ Follow [where the work lives](README.md#where-a-phase-a-b-or-c-commissions-work-
 
 **Issuing.** Once Will authorizes it, register the commission with `commission_open(commission, title, text)`, where the text is the whole commission. The registration is the one authoritative copy: `commission_status` returns the brief with the specialists' returns, so an investigator in a fresh session recovers what was asked; follow the actual mathematical destinations for the results. If the research server is unavailable, don't issue a numbered commission.
 
-**Launch prompt.** Put all task-specific instructions in the commission. Give Will one copyable block beginning with the commission header, followed only by directions to the brief. For Phase C and other long commissions, including substantial CE work, end the block with `/autocompact 1M` alone on its final line. Omit that final line for short sessions.
+**Launch prompt.** Put all task-specific instructions in the commission. Give Will one copyable block beginning with the commission header, followed by directions to the brief. When offering fan-out, the launch can include the direct invitation “Use a workflow if you think it will help.” For Phase C and other long commissions, including substantial CE work, end the block with `/autocompact 1M` alone on its final line. Omit that final line for short sessions.
 
 ```text
 Commission: [number]
@@ -58,7 +60,7 @@ Use a fresh Claude session on the verified branch with Cascade Lab connected.
 
 Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check the number against the register and GitHub. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Use `continues` for a genuine continuation. Verify both copies before launch. If one fails, reconcile the existing record before retrying.
 
-Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. For substantial separable work explicitly ask Claude to dispatch subagents early with distinct responsibilities, preserve their contributions and integrate and verify the result. Leave the split to Claude. Keep all of these instructions in the commission. Use the launch format below in one copyable block. For short tasks omit only the final command.
+Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. Keep task details in the commission. Use the launch format below in one copyable block. For short tasks omit only the final command.
 
 ```text
 Commission: CE-nn
