@@ -1,0 +1,40 @@
+{
+ "schema": "CASCADE-CONSOLIDATION-LEDGER-HAND-1",
+ "engineer": "engineer-20",
+ "entries": [
+  {
+   "family": "E-a0b81f02c84624f1",
+   "class": "equivalence_proof",
+   "decision": "merged",
+   "scope": "one definition with the Persp law as a parameter",
+   "survivor": {
+    "name": "Organization.ElementField.Integrated.A",
+    "file": "Research/A004/ElementField.lean"
+   },
+   "deleted": [
+    {
+     "name": "Organization.ElementField.Integrated.A_noPersp",
+     "file": "Research/A004/ElementField.lean",
+     "kind": "definition"
+    }
+   ],
+   "bridges_deleted": [],
+   "retained": [
+    {
+     "name": "Organization.ElementField.Integrated.noPersp_agrees_off_zero",
+     "why": "the characterization, now `A True x = A False x` for x ≠ 0"
+    },
+    {
+     "name": "Organization.ElementField.Integrated.noPersp_field",
+     "why": "the distinguishing theorem, now about `A False`: the field reopens to {0, 1} against reach_eq's {1} for `A True`"
+    }
+   ],
+   "callers_rewritten": {
+    "Research/A004/ElementField.lean": 14,
+    "Research/A004/Join.lean": 7
+   },
+   "why": "A_noPersp was A with the conjunct `x = 0 → a.1 = false` (the Persp law at bearer 0) deleted. `A (persp : Prop) x` now carries that conjunct as `persp → x = 0 → a.1 = false`: `A True` is the instance of Γ, `A False` the instance with Persp withdrawn. A_nonempty is proved once for both settings (the local nonemptiness proof for A_noPersp went with it). The earlier reason (they differ at bearer 0) is the content of noPersp_field, not a reason for a second definition.",
+   "commit": "PENDING"
+  }
+ ]
+}
