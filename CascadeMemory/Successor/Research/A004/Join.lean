@@ -34,11 +34,11 @@ def lawFamily (L : Law β P C) (Lic : β → Prop) (R : (P → Set C) → Prop) 
     Set (β × Classif β P C) :=
   {p | Lic p.1 ∧ R (sigC p.2 p.1) ∧ L p.2}
 
-/-- A separable law family is an element family over signatures (through `sigMap`/`ofSigs`). -/
+/-- A separable law family is an element family over signatures (through `sigC`/`ofSigs`). -/
 theorem lawFamily_field_eq_element (L : Law β P C) (A : β → Set (P → Set C))
     (hA : ∀ c, L c ↔ ∀ b, sigC c b ∈ A b) (Lic : β → Prop) (R : (P → Set C) → Prop) :
     Field (lawFamily L Lic R) Prod.fst = Field (elementFamily A Lic R) Prod.fst :=
-  field_eq_of_codes _ _ A Lic R (fun p => (p.1, sigMap p.2)) (fun q => (q.1, ofSigs q.2))
+  field_eq_of_codes _ _ A Lic R (fun p => (p.1, sigC p.2)) (fun q => (q.1, ofSigs q.2))
     (fun p ⟨hl, hr, hL⟩ => ⟨⟨hl, hr, (hA p.2).1 hL⟩, rfl⟩)
     (fun q ⟨hl, hr, hv⟩ => ⟨⟨hl, hr, (hA _).2 hv⟩, rfl⟩)
 

@@ -60,20 +60,18 @@ theorem ans_eff {I : InputA} {W : World} {A : Atoms} (h : AdmissibleA A I W) (q 
   rw [propext (fsem_eff h.dom h.exist A I.laws [] q.presup),
     propext (fsem_eff h.dom h.exist A I.laws [] q.body)]
 
-/-- Possible answers under effective placement. -/
-def PossEff (𝒜 : Set Atoms) (I : InputA) (q : Question) (a : Ans) : Prop :=
-  ∃ A ∈ 𝒜, ∃ W, AdmissibleA (effA A W) I W ∧ answerOfA (effA A W) I q W = a
-
 /-- **Potential = effective, for every polar reference question, every input, every family of
-suppliers.** -/
-theorem possEff_iff (𝒜 : Set Atoms) (I : InputA) (q : Question) (a : Ans) :
-    PossEff 𝒜 I q a ↔ PossibleAnsOver 𝒜 I q a := by
+suppliers**: the possible answers are exactly the possible answers under effective placement (each
+supplier `A` read in world `W` as `effA A W`). -/
+theorem possibleAnsOver_iff_eff (𝒜 : Set Atoms) (I : InputA) (q : Question) (a : Ans) :
+    PossibleAnsOver 𝒜 I q a ↔
+      ∃ A ∈ 𝒜, ∃ W, AdmissibleA (effA A W) I W ∧ answerOfA (effA A W) I q W = a := by
   constructor
+  · rintro ⟨A, hA, W, hW, he⟩
+    exact ⟨A, hA, W, adm_eff.2 hW, (ans_eff hW q).symm ▸ he⟩
   · rintro ⟨A, hA, W, hW, he⟩
     have hW' := adm_eff.1 hW
     exact ⟨A, hA, W, hW', (ans_eff hW' q) ▸ he⟩
-  · rintro ⟨A, hA, W, hW, he⟩
-    exact ⟨A, hA, W, adm_eff.2 hW, (ans_eff hW q).symm ▸ he⟩
 
 /-- Placement (membership) forces existence. -/
 def PlacedExists (A : Atoms) (W : World) : Prop := ∀ X b, A.member X b → W.ex b = true
@@ -173,7 +171,7 @@ theorem I2_iff (a : Ans) : PossPE {A0} I2 qEx a ↔ PossibleAnsOver {A0} I2 qEx 
   simp [InputA.candOf, I2] at h0
   exact hW.exist 0 7 (by simp [I2]) h0
 
-#print axioms possEff_iff
+#print axioms possibleAnsOver_iff_eff
 #print axioms possPE_iff_of_closed
 #print axioms pe_not_no
 #print axioms pe_none_I1

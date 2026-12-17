@@ -238,10 +238,11 @@ inductive Side | left | right
 inductive Prem | tL | tR
   deriving DecidableEq
 
-/-- Valve `a` works in situation `m`. -/
-def works : Side → St → Prop
-  | .left, m => m = .leftOnly ∨ m = .both
-  | .right, m => m = .rightOnly ∨ m = .both
+/-- The response relation: reply `a` ("valve `a` works") is acceptable at `m`, that is, valve `a`
+works in situation `m`. -/
+def R : St → Side → Prop
+  | m, .left => m = .leftOnly ∨ m = .both
+  | m, .right => m = .rightOnly ∨ m = .both
 
 /-- The premise stating that valve `a` works. -/
 def tOf : Side → Prem
@@ -250,18 +251,15 @@ def tOf : Side → Prem
 
 /-- `tL`: "Left works"; `tR`: "Right works". -/
 def prem : Prem → St → Prop
-  | .tL => works .left
-  | .tR => works .right
-
-/-- The response relation: reply `a` ("valve `a` works") is acceptable at `m`. -/
-def R : St → Side → Prop := fun m a => works a m
+  | .tL => fun m => R m .left
+  | .tR => fun m => R m .right
 
 def other : Side → Side
   | .left => .right
   | .right => .left
 
 /-- The follow-up after reply `a`: "does the other one work?" -/
-def Q : Side → St → Prop := fun a => works (other a)
+def Q : Side → St → Prop := fun a m => R m (other a)
 
 /-- `Γ_S`. -/
 abbrev Γ (S : Set Prem) : Set St := fam Set.univ prem S
@@ -269,10 +267,10 @@ abbrev Γ (S : Set Prem) : Set St := fam Set.univ prem S
 /-- The catalogue after withdrawing `tL`. -/
 abbrev W : Set Prem := Set.univ \ {Prem.tL}
 
-theorem prem_tOf (a : Side) : prem (tOf a) = works a := by cases a <;> rfl
+theorem prem_tOf (a : Side) : prem (tOf a) = fun m => R m a := by cases a <;> rfl
 
 /-- Valve `a` works throughout `Γ_S` iff its premise is in `S`. -/
-theorem works_all_iff (a : Side) (S : Set Prem) : (∀ m ∈ Γ S, works a m) ↔ tOf a ∈ S := by
+theorem works_all_iff (a : Side) (S : Set Prem) : (∀ m ∈ Γ S, R m a) ↔ tOf a ∈ S := by
   constructor
   · intro h
     by_contra hn
@@ -297,7 +295,7 @@ theorem both_mem (S : Set Prem) : St.both ∈ Γ S :=
   ⟨trivial, fun p _ => by cases p <;> exact Or.inr rfl⟩
 
 /-- No valve fails throughout any `Γ_S`. -/
-theorem not_fails_all (a : Side) (S : Set Prem) : ¬ ∀ m ∈ Γ S, ¬ works a m :=
+theorem not_fails_all (a : Side) (S : Set Prem) : ¬ ∀ m ∈ Γ S, ¬ R m a :=
   fun h => h _ (both_mem S) (by cases a <;> exact Or.inr rfl)
 
 theorem tL_mem_univ : Prem.tL ∈ (Set.univ : Set Prem) := trivial
@@ -376,16 +374,13 @@ theorem supports_Q (a : Side) (S : Set Prem) :
 /-- The follow-up after `a` asks about the referent `other a`: `Q = R(·, other ·)`. -/
 theorem Q_is_referent : Q = fun a m => R m (other a) := rfl
 
-/-- The follow-up "does the same one work?" (referent map `id`). -/
-def Qsame : Side → St → Prop := fun a => works a
-
 /-- **§2, the reply's grounds do not fix the follow-up.** Reply Left has the same response
 relation `R` (hence the same reply grounds, supports `{tL}`) under the two continuations `Q`
-("the other") and `Qsame` ("the same"); withdrawing `tR` keeps the follow-up's Yes under `Qsame`
-and loses it under `Q`. -/
+("does the other one work?") and `fun a m => R m a` ("does the same one work?", referent map `id`);
+withdrawing `tR` keeps the follow-up's Yes under the latter and loses it under `Q`. -/
 theorem reply_grounds_do_not_fix_followup :
     (∀ S, IsSupport Set.univ prem (fun m => R m .left) {False} Set.univ S ↔ S = {Prem.tL}) ∧
-    (verdict (Qsame .left) (Γ (Set.univ \ {Prem.tR}))).1 ∧
+    (verdict (fun m => R m .left) (Γ (Set.univ \ {Prem.tR}))).1 ∧
     ¬ (verdict (Q .left) (Γ (Set.univ \ {Prem.tR}))).1 := by
   refine ⟨supports_R .left, (works_all_iff .left _).2 ⟨trivial, by simp [tOf]⟩,
     fun h => ((works_all_iff .right _).1 h).2 rfl⟩
@@ -437,7 +432,7 @@ theorem interch_strictly_finer_than_warranted :
     interch_at_C_not_interch.2⟩
 
 /-- A follow-up that ignores the reply: "does some valve work?" -/
-def Qsome : Side → St → Prop := fun _ m => works .left m ∨ works .right m
+def Qsome : Side → St → Prop := fun _ m => R m .left ∨ R m .right
 
 theorem interch_Qsome (a b : Side) : Interch Set.univ prem Set.univ Qsome a b :=
   fun _ _ => rfl

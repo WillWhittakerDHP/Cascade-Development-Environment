@@ -314,19 +314,14 @@ theorem roleRepairs_future_equiv_iff [DecidableEq K] [Nontrivial V] (σ σ' : Co
     exact roleRepairs_sufficient σ σ' h0 hk w
 
 /-- **Item 2b**: with exactly one role, role-addressed repairs never distinguish configurations
-with equal role state, whatever their occupancy. -/
-theorem one_role_roleRepairs_invisible [DecidableEq K] [Subsingleton R] (σ σ' : Config R K V)
-    (h0 : roleState σ = roleState σ') (w : List (R × V)) :
-    roleState (runRoleRepairs σ w) = roleState (runRoleRepairs σ' w) := by
-  refine roleRepairs_sufficient σ σ' h0 (fun r r' => ?_) w
-  obtain rfl := Subsingleton.elim r r'
-  exact ⟨fun _ => rfl, fun _ => rfl⟩
-
-/-- With one role, future equivalence under role-addressed repairs is equality of role state. -/
+with equal role state, whatever their occupancy: future equivalence under role-addressed repairs is
+equality of role state. -/
 theorem one_role_roleRepairs_iff [DecidableEq K] [Subsingleton R] (σ σ' : Config R K V) :
     (∀ w : List (R × V), roleState (runRoleRepairs σ w) = roleState (runRoleRepairs σ' w)) ↔
-      roleState σ = roleState σ' :=
-  ⟨fun h => h [], one_role_roleRepairs_invisible σ σ'⟩
+      roleState σ = roleState σ' := by
+  refine ⟨fun h => h [], fun h0 w => roleRepairs_sufficient σ σ' h0 (fun r r' => ?_) w⟩
+  obtain rfl := Subsingleton.elim r r'
+  exact ⟨fun _ => rfl, fun _ => rfl⟩
 
 /-- The pump: repaired and replaced differ in occupancy, yet no role-addressed repair sequence
 ever tells them apart. -/
@@ -335,7 +330,7 @@ theorem Pump.roleRepairs_never_distinguish :
       ∀ w : List (Unit × Bool),
         roleState (runRoleRepairs Pump.repaired w) = roleState (runRoleRepairs Pump.replaced w) :=
   ⟨Pump.repaired_replaced_occ_ne,
-    one_role_roleRepairs_invisible _ _ Pump.role_state_insufficient.1⟩
+    (one_role_roleRepairs_iff _ _).2 Pump.role_state_insufficient.1⟩
 
 namespace TwoRoles
 

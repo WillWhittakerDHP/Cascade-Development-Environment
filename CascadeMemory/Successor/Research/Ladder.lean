@@ -246,7 +246,7 @@ theorem replaceable_iff_uniqueAt {Γ Rest : Set M} {v : M → V} {q : M → A} {
     have hsub : Γ ∪ {s} ⊆ Rest := Set.union_subset hΓ (Set.singleton_subset_iff.2 hs)
     have := hu _ hsub Γ hΓ himg rfl
     have hq : q s ∈ Field (Γ ∪ {s}) q := ⟨s, Or.inr rfl, rfl⟩
-    rw [this, CascadeResearch.B055.field_eq_singleton hd] at hq
+    rw [this, Field.determined_iff.1 hd] at hq
     exact hq
 
 

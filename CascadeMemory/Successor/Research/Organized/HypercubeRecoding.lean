@@ -6,7 +6,7 @@ import Research.Organized.SplittingClosure
 
 Card s7r528xy (B3-A08, with j6fbh7z7 merged into it).  On `Fin n → Bool`, a criterion is
 unary-conjunctive (conjunctive along the singleton blocking `id`) iff it `Splits id`
-(`B3A08.Grouping.conj_iff_splits`; copied here as `RR18.SplittingClosure.conj_iff_splits`).
+(`RR18.SplittingClosure.splits_iff_conj`).
 
 * `preserves_iff_signedPerm`: a bijection `e` of `Fin n → Bool` sends every `Splits id` set to a
   `Splits id` set iff it is a signed coordinate permutation, `e x i = xor (x (σ⁻¹ i)) (b i)`.

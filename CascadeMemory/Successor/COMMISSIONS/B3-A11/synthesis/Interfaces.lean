@@ -356,10 +356,10 @@ theorem minEq_iff_portBound {P P' : WRel V} (hpos : Pos P) (hpos' : Pos P') :
       exact ⟨k, hk, ht'⟩
 
 /-- **The least-weight port record restates the canonical record of all bounded exterior
-experiments** (`Retention.answers`), on any family of configurations. -/
+experiments** (`Cascade.Agreement.view`), on any family of configurations. -/
 theorem bounded_restates (hd : Disjoint In Face) (hP : ∀ c, PartOf (part c) In Face)
     (hpos : ∀ c, Pos (part c)) (Γ : Set Cfg) :
-    Restates Γ (fun c => portBound (part c) Face) (answers (outcome (In := In) part)) := by
+    Restates Γ (fun c => portBound (part c) Face) (Cascade.Agreement.view (outcome (In := In) part)) := by
   rw [restates_iff]
   intro c _ c' _
   rw [← minEq_iff_portBound (hpos c) (hpos c'),
@@ -375,14 +375,14 @@ theorem bounded_restates (hd : Disjoint In Face) (hP : ∀ c, PartOf (part c) In
 experimentation settles on a family is already settled by the least-weight port record. -/
 theorem concealment (hd : Disjoint In Face) (hP : ∀ c, PartOf (part c) In Face)
     (hpos : ∀ c, Pos (part c)) {Γ : Set Cfg} {A : Type} {q : Cfg → A}
-    (h : Resolves Γ (answers (outcome (In := In) part)) q) :
+    (h : Resolves Γ (Cascade.Agreement.view (outcome (In := In) part)) q) :
     Resolves Γ (fun c => portBound (part c) Face) q :=
   (bounded_restates part hd hP hpos Γ).1.trans h
 
 /-- …and the port record is itself exterior-recoverable. -/
 theorem port_recoverable (hd : Disjoint In Face) (hP : ∀ c, PartOf (part c) In Face)
     (hpos : ∀ c, Pos (part c)) (Γ : Set Cfg) :
-    Resolves Γ (answers (outcome (In := In) part)) (fun c => portBound (part c) Face) :=
+    Resolves Γ (Cascade.Agreement.view (outcome (In := In) part)) (fun c => portBound (part c) Face) :=
   (bounded_restates part hd hP hpos Γ).2
 
 end Hidden
@@ -539,7 +539,7 @@ have the same port record, so (by `bounded_restates`) every bounded exterior exp
 context answers alike; under evaporation, A10's future equivalence separates them. -/
 theorem same_exterior_now_different_future :
     portBound (part 1) Face = portBound (part 2) Face ∧
-      answers (outcome (In := In) part) 1 = answers (outcome (In := In) part) 2 ∧
+      Cascade.Agreement.view (outcome (In := In) part) 1 = Cascade.Agreement.view (outcome (In := In) part) 2 ∧
       ¬ CascadeResearch.Revision.Fut evaporate passes Set.univ 1 2 := by
   have hport : portBound (part 1) Face = portBound (part 2) Face := by
     rw [portBound_wet (by decide), portBound_wet (by decide)]

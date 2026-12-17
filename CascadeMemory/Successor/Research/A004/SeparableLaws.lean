@@ -13,7 +13,7 @@ lies in one allowed set".  `Separable L` lets the allowed set depend on the bear
   under bearerwise mixing (bearer `b` may take any signature some model realizes **at `b`**).
 * `interiorLaw_separable`, `perspLaw_separable`, `perspLaw_not_pointwise` (B3).
 * `exLaw_not_separable`, `atMostOneLaw_not_separable` (B4).
-* `sigMap_image_eq_pi`, `adm_separable`, `adm_image_eq_pi` (B5): a separable law's models are,
+* `sigC_image_eq_pi`, `adm_separable`, `adm_image_eq_pi` (B5): a separable law's models are,
   read through the bijection `c ↦ (b ↦ sig c b)`, exactly the product `Set.univ.pi A`; a list of
   separable laws with named data is separable, so its admissible family is a product over bearers.
 -/
@@ -156,20 +156,18 @@ theorem atMostOneLaw_not_separable {b₁ b₂ : β} (hne : b₁ ≠ b₂) (p : P
 
 /-! ## B5: separable laws make the admissible family a product over bearers -/
 
-/-- The bijection between classifications and families of bearer signatures. -/
-def sigMap (c : Classif β P C) : β → P → Set C := fun b => sigC c b
-
-/-- Its inverse. -/
+/-- The inverse of `sigC`, which is a bijection between classifications and families of bearer
+signatures. -/
 def ofSigs (f : β → P → Set C) : Classif β P C := fun p b x => x ∈ f b p
 
-theorem sigMap_ofSigs (f : β → P → Set C) : sigMap (ofSigs f) = f := rfl
-theorem ofSigs_sigMap (c : Classif β P C) : ofSigs (sigMap c) = c := rfl
+theorem sigC_ofSigs (f : β → P → Set C) : sigC (ofSigs f) = f := rfl
+theorem ofSigs_sigC (c : Classif β P C) : ofSigs (sigC c) = c := rfl
 
 /-- **B5.** A separable law's models, read as families of bearer signatures, are exactly the
 product of the per-bearer allowed sets. -/
-theorem sigMap_image_eq_pi {L : Law β P C} {A : β → Set (P → Set C)}
+theorem sigC_image_eq_pi {L : Law β P C} {A : β → Set (P → Set C)}
     (hA : ∀ c, L c ↔ ∀ b, sigC c b ∈ A b) :
-    sigMap '' {c | L c} = Set.univ.pi A := by
+    sigC '' {c | L c} = Set.univ.pi A := by
   ext f
   simp only [Set.mem_image, Set.mem_univ_pi]
   constructor
@@ -205,22 +203,22 @@ theorem adm_separable (named : Set β) (c₀ : Classif β P C) (Ls : List (Law �
     exact ⟨fun b => (hb b).1, fun L hL => (hA₁ c).2 (fun b => (hb b).2) ⟨L, hL⟩⟩
 
 /-- **B5, the admissible family as a product**: under separable laws there are per-bearer allowed
-sets whose product is the admissible family (read through `sigMap`). -/
+sets whose product is the admissible family (read through `sigC`). -/
 theorem adm_image_eq_pi (named : Set β) (c₀ : Classif β P C) (Ls : List (Law β P C))
     (h : ∀ L ∈ Ls, Separable L) :
-    ∃ A : β → Set (P → Set C), sigMap '' Adm named c₀ Ls = Set.univ.pi A := by
+    ∃ A : β → Set (P → Set C), sigC '' Adm named c₀ Ls = Set.univ.pi A := by
   obtain ⟨A, hA⟩ := adm_separable named c₀ Ls h
-  exact ⟨A, sigMap_image_eq_pi (L := fun c => c ∈ Adm named c₀ Ls) hA⟩
+  exact ⟨A, sigC_image_eq_pi (L := fun c => c ∈ Adm named c₀ Ls) hA⟩
 
 /-- The product form is also sufficient: a law whose models are a product of per-bearer sets is
 separable. -/
 theorem separable_of_image_eq_pi {L : Law β P C} {A : β → Set (P → Set C)}
-    (h : sigMap '' {c | L c} = Set.univ.pi A) : Separable L := by
+    (h : sigC '' {c | L c} = Set.univ.pi A) : Separable L := by
   refine ⟨A, fun c => ⟨fun hc => ?_, fun hc => ?_⟩⟩
-  · have : sigMap c ∈ Set.univ.pi A := h ▸ ⟨c, hc, rfl⟩
+  · have : sigC c ∈ Set.univ.pi A := h ▸ ⟨c, hc, rfl⟩
     exact fun b => this b (Set.mem_univ b)
-  · have : sigMap c ∈ sigMap '' {c | L c} := h ▸ fun b _ => hc b
+  · have : sigC c ∈ sigC '' {c | L c} := h ▸ fun b _ => hc b
     obtain ⟨c', hc', he⟩ := this
-    rw [← ofSigs_sigMap c, ← he, ofSigs_sigMap]; exact hc'
+    rw [← ofSigs_sigC c, ← he, ofSigs_sigC]; exact hc'
 
 end Organization.SeparableLaws

@@ -1,5 +1,8 @@
 import Research.Organized.ViabilityFiniteSuccessors
 
+open B3A08.Formation (Sys Viab formedN pre viab_domain viab_sub_formedN)
+
+
 /-!
 # Countdown chains: no uniform stopping stage, and failure of the limit with infinite branching
 

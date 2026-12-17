@@ -43,8 +43,8 @@ theorem synthesis_junction :
       Field Whole.Marginals (fun c => decide (Whole.Isolates c)) = {true, false}) ∧
     (Interfaces.portBound (Interfaces.Trap.part 1) Interfaces.Trap.Face =
         Interfaces.portBound (Interfaces.Trap.part 2) Interfaces.Trap.Face ∧
-      Retention.answers (Interfaces.outcome (In := Interfaces.Trap.In) Interfaces.Trap.part) 1 =
-        Retention.answers (Interfaces.outcome (In := Interfaces.Trap.In) Interfaces.Trap.part) 2 ∧
+      Cascade.Agreement.view (Interfaces.outcome (In := Interfaces.Trap.In) Interfaces.Trap.part) 1 =
+        Cascade.Agreement.view (Interfaces.outcome (In := Interfaces.Trap.In) Interfaces.Trap.part) 2 ∧
       ¬ CascadeResearch.Revision.Fut Interfaces.Trap.evaporate Interfaces.Trap.passes Set.univ 1 2) ∧
     (CascadeResearch.Revision.Fut Retention.Mixed.act Retention.Mixed.obs {true} 0 1 ∧
       CascadeResearch.Revision.Fut Retention.Mixed.act Retention.Mixed.obs {false} 0 1 ∧

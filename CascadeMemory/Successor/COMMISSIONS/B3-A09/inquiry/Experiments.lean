@@ -1,4 +1,5 @@
 import Cascade.Observation
+import Cascade.Agreement
 import Cascade.Abstraction
 import Mathlib.Tactic
 import Research.B007.Missing
@@ -17,7 +18,7 @@ what input to apply and in what order — and some acts of inquiry change the co
 about.  This module develops that difference with N-r2's `Resolves` as the common yardstick.
 
 **1. Repeatable experiments.**  If every experiment can be run on the same unit without changing it,
-the strongest possible evidence is the joint record `joint obs`; a single chosen experiment can be
+the strongest possible evidence is the joint record `Cascade.Agreement.view obs`; a single chosen experiment can be
 strictly weaker (`single_strictly_weaker`), and *no* adaptive strategy can exceed the joint record
 (`adaptive_le_joint_of_repeatable`).  For exact, deterministic readings adaptivity then buys
 economy, never identifiability.  With noisy readings the exact claim survives, but adaptive design
@@ -56,25 +57,26 @@ overriding — and therefore not revealing — the present valve states (`valves
 namespace B3A09.Experiments
 
 open Cascade.Observation
+open Cascade.Agreement (view)
 
 variable {M E O A : Type}
 
 /-! ## 1. Repeatable experiments -/
 
-/-- The joint record of every experiment run on the same unit. -/
-def joint (obs : E → M → O) (m : M) : E → O := fun e => obs e m
+/-! The joint record of every experiment run on the same unit is N-r2's joint observation view
+`Cascade.Agreement.view obs` (Book I §6.2). -/
 
 /-- Settling by one chosen experiment. -/
 def SettlesBySome (Γ : Set M) (obs : E → M → O) (q : M → A) : Prop := ∃ e, Resolves Γ (obs e) q
 
 theorem joint_resolves_iff (Γ : Set M) (obs : E → M → O) (q : M → A) :
-    Resolves Γ (joint obs) q ↔
+    Resolves Γ (view obs) q ↔
       ∀ m ∈ Γ, ∀ m' ∈ Γ, (∀ e, obs e m = obs e m') → q m = q m' :=
   ⟨fun h m hm m' hm' he => h m hm m' hm' (funext he),
     fun h m hm m' hm' he => h m hm m' hm' (fun e => congrFun he e)⟩
 
 theorem settlesBySome_joint {Γ : Set M} {obs : E → M → O} {q : M → A}
-    (h : SettlesBySome Γ obs q) : Resolves Γ (joint obs) q := by
+    (h : SettlesBySome Γ obs q) : Resolves Γ (view obs) q := by
   obtain ⟨e, he⟩ := h
   exact fun m hm m' hm' hj => he m hm m' hm' (congrFun hj e)
 
@@ -89,12 +91,12 @@ theorem more_informative_iff {O₁ O₂ : Type} (Γ : Set M) (o₁ : M → O₁)
 
 /-- **A single experiment can be strictly weaker than the joint record.** -/
 theorem single_strictly_weaker :
-    Resolves Set.univ (joint coordObs) id ∧ ¬ SettlesBySome Set.univ coordObs id := by
+    Resolves Set.univ (view coordObs) id ∧ ¬ SettlesBySome Set.univ coordObs id := by
   refine ⟨?_, ?_⟩
   · rintro ⟨a, b⟩ - ⟨a', b'⟩ - h
     have h1 := congrFun h true
     have h2 := congrFun h false
-    simp [joint, coordObs] at h1 h2
+    simp [view, coordObs] at h1 h2
     simp [h1, h2]
   · rintro ⟨e, he⟩
     cases e
@@ -106,7 +108,7 @@ theorem single_strictly_weaker :
 
 /-- With repeatable experiments every adaptive transcript is a function of the joint record. -/
 theorem transcript_factors_joint (obs : E → M → O) (σ : Strategy E O) :
-    ∀ m m' : M, joint obs m = joint obs m' →
+    ∀ m m' : M, view obs m = view obs m' →
       transcript (fun _ m => m) obs σ m = transcript (fun _ m => m) obs σ m' := by
   induction σ with
   | stop => intro m m' _; rfl
@@ -119,7 +121,7 @@ theorem transcript_factors_joint (obs : E → M → O) (σ : Strategy E O) :
 /-- **Adaptivity cannot exceed the joint record when experiments are repeatable.** -/
 theorem adaptive_le_joint_of_repeatable {Γ : Set M} {obs : E → M → O} {q : M → A}
     (σ : Strategy E O) (h : Resolves Γ (transcript (fun _ m => m) obs σ) q) :
-    Resolves Γ (joint obs) q :=
+    Resolves Γ (view obs) q :=
   fun m hm m' hm' hj => h m hm m' hm' (transcript_factors_joint obs σ m m' hj)
 
 /-! ## 2. Experiments that change the unit
@@ -346,7 +348,7 @@ theorem valves_interventions_leave_state_open :
 `valves_force_identifies_org`), yet in the parallel arrangement two different valve conditions
 still agree on everything: the passive reading only reports whether *some* path is open. -/
 theorem valves_joint_not_state :
-    ¬ Resolves Set.univ (joint vObs) Prod.snd := by
+    ¬ Resolves Set.univ (view vObs) Prod.snd := by
   intro h
   refine absurd (h (false, (true, false)) trivial (false, (false, true)) trivial ?_) (by simp)
   funext e

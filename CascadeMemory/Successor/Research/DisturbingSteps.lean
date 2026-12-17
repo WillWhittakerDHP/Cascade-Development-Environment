@@ -1,9 +1,12 @@
 import Mathlib
 import COMMISSIONS.«B3-A09».inquiry.Experiments
-import Research.CoolingCounterfactual
+import Research.ClearingRead
+
+open ClearingRead (GroundStep.step)
+open ClearingRead.GroundStep (step)
+
 
 open B3A09.Experiments (flow)
-open CoolingCounterfactual (Determined PTest before diag undisturbed)
 
 
 /-!
@@ -29,10 +32,6 @@ of exp:75654b7b (`Research/DestructiveSettlingCritique.lean`), with `F = X`
 
 namespace DisturbingSteps
 
-/-- Verbatim copy of `GroundStep.step` (exp:75654b7b, DestructiveSettlingCritique.lean §4). -/
-def GroundStep.step {F X Y : Type*} (r : X → Y) (T : X → X) (y : Y) (H : Set (F × X)) :
-    Set (F × X) :=
-  {p | ∃ q ∈ H, r q.2 = y ∧ p = (q.1, T q.2)}
 
 section Frame
 
@@ -50,6 +49,8 @@ def run : List (E × Y) → Set (X × X) → Set (X × X)
   | [], H => H
   | (e, y) :: es, H => run es (step r T e y H)
 
+/-- The initial knowledge state: original = current. -/
+def diag : Set (X × X) := {p | p.2 = p.1}
 
 /-- Composite effect of a plan. -/
 def eff : List E → X → X
@@ -128,11 +129,17 @@ theorem cell_eq (plan : List E) (x₀ : X) :
 
 /-! ### Settledness and the three targets -/
 
+/-- `H` determines the target `f` of (original, current) pairs. -/
+def Determined (H : Set (X × X)) (f : X × X → Z) : Prop := ∀ p ∈ H, ∀ q ∈ H, f p = f q
 
 variable (g : X → Z)
 
+/-- The value before any intervention: `g` of the original. -/
+def before : X × X → Z := fun p => g p.1
 /-- The value now: `g` of the current state. -/
 def now : X × X → Z := fun p => g p.2
+/-- The value now had no intervention occurred: `g (U^[n] x₀)`. -/
+def undisturbed (U : X → X) (n : ℕ) : X × X → Z := fun p => g (U^[n] p.1)
 
 /-- **Counterfactual characterization.** For any knowledge state, the undisturbed-now target is
 determined iff `g ∘ U^[n]` is constant on the original projection. -/
@@ -201,6 +208,8 @@ namespace Panel
 
 abbrev PX := Bool × Bool
 
+inductive PTest | feel | thermo
+  deriving DecidableEq
 
 def pr : PTest → PX → Bool
   | .feel, (_, d) => d

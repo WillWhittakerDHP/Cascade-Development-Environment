@@ -10,24 +10,28 @@ import COMMISSIONS.«B3-A08».organized.Feedback
 import Research.Organized.SplittingClosure
 import Research.ProductHullTest
 import Research.PumpDuties
+import COMMISSIONS.«B3-A08».organized.Formation
+import COMMISSIONS.«B3-A08».organized.Grouping
 
+open B3A08.Formation (InvDomain Sys Viab ViabDomain formedN)
 open B3A08.Critic (hull hull_min relSplits_iff_hull splits_hull sub_hull)
 open B3A08.Feedback (SlopeAgg)
 open CascadeResearch.B055.Contribution (Pivotal)
-open RR18.SplittingClosure (RelSplits Splits SplitsS glue splits_meet)
+open RR18.SplittingClosure (RelSplits Splits SplitsS glue)
 
 
 /-!
 # Independent critic's probes for B3-A08 `organized/` (on N-r2)
 
-Nothing here is adopted.  The investigator's modules are not a Lake package, so the definitions needed
-are restated verbatim (same names, same bodies) inside `B3A08.Critic`.
+Nothing here is adopted.  The definitions needed are the investigator's own (`Grouping.lean`,
+`Formation.lean` and the files they rest on), imported; the probes live in `B3A08.Critic`.
 
 * **A. Relative splitting has a canonical test and a positive meet theorem.**
   `relSplits_iff_hull`: `C` splits along `blk` relative to `Γ` iff the *product hull* of `C ∩ Γ` (the
-  product of its block projections) meets `Γ` only inside `C`.  `relSplits_iff_splits_inter`: if `Γ`
-  itself splits along `blk`, relative splitting is ordinary splitting of `C ∩ Γ`.
-  `relSplits_meet_of_splits`: among groupings along which `Γ` splits, the meet theorem returns.
+  product of its block projections) meets `Γ` only inside `C`.  If `Γ` itself splits along `blk`,
+  relative splitting is ordinary splitting of `C ∩ Γ` (`RR18.SplittingClosure.relSplits_iff_of_splits`;
+  a second proof, through the hull, is given below as an `example`), and among groupings along which `Γ`
+  splits the meet theorem returns (`B3A08.Grouping.relSplits_meet`).
   `Correlated.Γ_not_splits_g₁/g₂`: the investigator's two incomparable answers both cut `Γ`'s own
   correlation — which is exactly where the meet theorem may fail.
 * **B. Finiteness is essential to the finest splitting.**  `Infinite.no_finest`: on `ℕ → Bool`, the
@@ -56,22 +60,15 @@ set_option autoImplicit false
 
 namespace B3A08.Critic
 
-/-! ## Restated definitions (verbatim from `Grouping.lean`) -/
-
-section Defs
-variable {ι : Type} {X : ι → Type}
-
-
-end Defs
-
 /-! ## A. The product hull: a canonical test for relative splitting -/
 
 section Hull
 variable {ι : Type} {X : ι → Type} {κ : Type}
 
 
-/-- **When the admitted family itself splits, relative splitting is splitting of `C ∩ Γ`.** -/
-theorem relSplits_iff_splits_inter {blk : ι → κ} {Γ C : Set (∀ i, X i)} (hΓ : Splits blk Γ) :
+/-- **When the admitted family itself splits, relative splitting is splitting of `C ∩ Γ`**: the
+statement of `RR18.SplittingClosure.relSplits_iff_of_splits`, proved here through the product hull. -/
+example {blk : ι → κ} {Γ C : Set (∀ i, X i)} (hΓ : Splits blk Γ) :
     RelSplits blk Γ C ↔ Splits blk (C ∩ Γ) := by
   rw [relSplits_iff_hull]
   constructor
@@ -83,21 +80,11 @@ theorem relSplits_iff_splits_inter {blk : ι → κ} {Γ C : Set (∀ i, X i)} (
   · intro h x _ hh
     exact (hull_min blk h subset_rfl hh).1
 
-/-- **The meet theorem returns relative to an admitted family that splits along both groupings.** -/
-theorem relSplits_meet_of_splits {κ₁ κ₂ : Type} {b₁ : ι → κ₁} {b₂ : ι → κ₂} {Γ C : Set (∀ i, X i)}
-    (hΓ₁ : Splits b₁ Γ) (hΓ₂ : Splits b₂ Γ) (h₁ : RelSplits b₁ Γ C) (h₂ : RelSplits b₂ Γ C) :
-    RelSplits (fun i => (b₁ i, b₂ i)) Γ C :=
-  (relSplits_iff_splits_inter (splits_meet b₁ b₂ hΓ₁ hΓ₂)).2
-    (splits_meet b₁ b₂ ((relSplits_iff_splits_inter hΓ₁).1 h₁) ((relSplits_iff_splits_inter hΓ₂).1 h₂))
-
 end Hull
 
 namespace Correlated
 
-abbrev Cfg := Fin 3 → Bool
-def Γ : Set Cfg := {x | x 0 = x 1}
-def g₁ : Fin 3 → Bool := fun i => decide (i = 1)
-def g₂ : Fin 3 → Bool := fun i => decide (i = 0)
+open B3A08.Grouping.Correlated (Γ g₁ g₂)
 
 /-- The investigator's first answer cuts the correlation that defines `Γ`. -/
 theorem Γ_not_splits_g₁ : ¬ Splits g₁ Γ := by
@@ -329,31 +316,14 @@ end Redundant
 
 namespace Kernels
 
-structure Sys (S X : Type) where
-  adm : Set S
-  step : S → X → S → Prop
 
 variable {S X : Type} (T : Sys S X)
 
-def pre (K : Set S) : Set S := {s | s ∈ T.adm ∧ ∃ x s', T.step s x s' ∧ s' ∈ K}
-
-def formedN : ℕ → Set S
-  | 0 => T.adm
-  | n + 1 => pre T (formedN n)
-
-def ViabDomain (D : Set S) : Prop := D ⊆ T.adm ∧ ∀ s ∈ D, ∃ x s', T.step s x s' ∧ s' ∈ D
-def Viab : Set S := ⋃₀ {D | ViabDomain T D}
-
-/-- The investigator's `InvDomain`: every input has *some* admissible response. -/
-def InvDomain (D : Set S) : Prop := D ⊆ T.adm ∧ ∀ s ∈ D, ∀ x, ∃ s', T.step s x s' ∧ s' ∈ D
-
-/-- Aubin's invariance: *every* response to every input stays inside. -/
-def AubinInvDomain (D : Set S) : Prop := D ⊆ T.adm ∧ ∀ s ∈ D, ∀ x s', T.step s x s' → s' ∈ D
 
 /-- One admitted condition with an admissible and an inadmissible response. -/
 def T₀ : Sys Bool Unit := ⟨{true}, fun _ _ _ => True⟩
 
-theorem inv_not_aubin : InvDomain T₀ {true} ∧ ¬ ∃ D, AubinInvDomain T₀ D ∧ true ∈ D := by
+theorem inv_not_aubin : InvDomain T₀ {true} ∧ ¬ ∃ D, B3A08.Formation.AInvDomain T₀ D ∧ true ∈ D := by
   refine ⟨⟨subset_rfl, fun s hs _ => ⟨true, trivial, rfl⟩⟩, ?_⟩
   rintro ⟨D, hD, ht⟩
   have := hD.1 (hD.2 true ht () false trivial)
