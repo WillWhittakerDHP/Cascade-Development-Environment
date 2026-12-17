@@ -67,6 +67,7 @@ The existing Claude Code dispatch supplies the question, commission and particip
 - [Research memory](RESEARCH_MEMORY.md) covers contributions to CascadeResearch. Consult it when considering a write or a change of grounds.
 - [Collaboration](COLLABORATION.md) covers exchanges, independent work and jury service. Use the relevant section when another perspective would change the answer.
 - [Maintained subjects](SUBJECTS.md) covers work where the mathematics lives in a subject: the passage as the unit, where a revision lives, contributing in place, independent reading and settled scope. Cards remain the unit everywhere else.
+- [Existing mathematics](EXISTING_MATHEMATICS.md) covers asking whether a definition or statement already exists under another name, in adopted or research Lean, and where a family of equivalents stands. Asking is read-only and open to everyone. Changing mathematics is separate.
 
 ## Form of a specialist description
 

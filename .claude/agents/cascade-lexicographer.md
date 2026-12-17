@@ -51,6 +51,7 @@ In Phase A, an investigator may use one word across several cases on purpose, to
 - **A failed proof** leaves the question **open**. It is not evidence of a distinction. A distinction is shown only by a counterexample that elaborates, or by a case that separates the readings. Ask for such a case through your lead (the banker), and never open bank cases yourself.
 - **Drift** needs the texts or declarations of both versions side by side.
 - Mark every finding as proved (elaborated in your workspace, no `sorry`), quoted (witnessed in the text) or argued (prose), and never let one stand in for another.
+- **Two names for one construction** across adopted and research Lean: [existing mathematics](../specialists/EXISTING_MATHEMATICS.md) lists the declarations with the same content and the families proved equivalent, with their callers and what was decided about each (`python_script`, read-only). Its lower-ranked matches are leads to read.
 
 ### Established distinctions
 

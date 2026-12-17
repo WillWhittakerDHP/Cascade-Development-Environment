@@ -20,7 +20,7 @@ Every reading is generated from those, with the last coherent edition kept when 
 | Adapted | `impact`, `show`, `find`, `build`, `examine`, `review`, `revision …` | They work on declarations and modules instead of subjects and passages. `impact` and `changes` feed the generated change view. `build` generates views from Lean and facts alone. `examine` and `review` key to digests. A revision holds modules, and the lead settles declarations or modules. |
 | Retired | `add`, `amend`, `answer`, `dispose`, `seed`, `new`; the `{{lean}}` and `{{use}}` embeds and `> [!kind]` items; `recovers:` docstrings; `subjects/cards.md`, `cards.json` and the `maintained` field | Open items become `Wanted` where they are worth maintaining; argued items and notes go to the frozen history; a home is a module. Card dispositions and recovery evidence move to conversion records in recovery and audit storage. |
 
-CE-36’s `finder.py`, `migrate.py`, `tree.py` and `account.py` are retained for consolidation (§12).
+CE-36’s `finder.py`, `migrate.py`, `tree.py` and `account.py` are retained for consolidation (§12), with `index.py` and `existing.py`: the generated index of every declaration’s digest and family, and the read-only script that answers what already exists from it. The index is generated material (§6). The tools take the tree they read as a setting, so they follow the corpus when it becomes one tree.
 
 <!-- needs: Cascade.Wanted, the facts extension, digest-keyed reviews, generated views with last coherent edition, and recording into corpus revisions (DESIGN §§4, 6, 7 step 1, 9) -->
 

@@ -69,6 +69,7 @@ The existing Claude Code dispatch supplies the question, commission and particip
 - [Contributing to the corpus](RESEARCH_MEMORY.md) covers where mathematics goes, its Lean forms, what stays out and what a change reaches.
 - [Collaboration](COLLABORATION.md) covers exchanges, independent work and jury service.
 - [Working in a corpus revision](SUBJECTS.md) covers the declaration as the unit, where a revision lives, contributing in place, independent reading and settled scope.
+- [Existing mathematics](EXISTING_MATHEMATICS.md) covers asking whether a definition or statement already exists under another name, in the foundation or the corpus, and where a family of equivalents stands. Asking is read-only and open to everyone. Changing mathematics is separate.
 
 ## Form of a specialist description
 
