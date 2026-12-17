@@ -67,14 +67,14 @@ theorem det_univ : Determines Set.univ f Set.univ := determines_univ
 
 /-- The unique minimal determining set is `{0, 1}` (= `univ`). -/
 theorem minDet_iff (S : Set (Fin 2)) : MinDet Set.univ f S ↔ S = Set.univ := by
-  rw [← pSupport_iff, (product (f := f) (0 : Fin 2)).2.2.2.2 S]
+  rw [(product (f := f) (0 : Fin 2)).2.2.2 S]
   have : {j : Fin 2 | Flip Set.univ f j} = Set.univ :=
     Set.eq_univ_of_forall fun j => flip_both j
   rw [this]
 
 /-- Both coordinates single-flip essential (and relevant). -/
-theorem essential (i : Fin 2) : PEssential Set.univ f i ∧ PRelevant Set.univ f i :=
-  ⟨(pEssential_iff_flip i).2 (flip_both i), (product i).2.1.2 (flip_both i)⟩
+theorem essential (i : Fin 2) : Flip Set.univ f i ∧ PRelevant Set.univ f i :=
+  ⟨flip_both i, (product i).1.2 (flip_both i)⟩
 
 /-- No value of a single coordinate warrants anything: fixing `x i = a` leaves both answers. -/
 theorem no_warrant (i : Fin 2) (a : Bool) :
@@ -155,8 +155,8 @@ theorem flip_both (i : Fin 2) : Flip Set.univ q' i := by
 /-- Example 6: on `{00, 11}` the first bit has no essential coordinate; on the full product `q'`
 (the correlation moved into the question) has both coordinates essential. -/
 theorem family_vs_question :
-    (∀ i, ¬ PEssential Diag.DD Diag.ff i) ∧ (∀ i, PEssential Set.univ q' i) :=
-  ⟨Diag.separation.1, fun i => (pEssential_iff_flip i).2 (flip_both i)⟩
+    (∀ i, ¬ Flip Diag.DD Diag.ff i) ∧ (∀ i, Flip Set.univ q' i) :=
+  ⟨Diag.separation.1, fun i => flip_both i⟩
 
 end QPrime
 
@@ -332,7 +332,7 @@ theorem xor_loses_relevance :
 theorem first_bit_gains_relevance :
     ¬ PRelevant Set.univ Diag.ff 1 ∧ PRelevant Diag.DD Diag.ff 1 := by
   refine ⟨fun h => ?_, Diag.separation.2.1 1⟩
-  obtain ⟨x, -, y, -, hag, hne⟩ := (product (f := Diag.ff) (1 : Fin 2)).2.1.1 h
+  obtain ⟨x, -, y, -, hag, hne⟩ := (product (f := Diag.ff) (1 : Fin 2)).1.1 h
   exact hne (hag 0 (by decide))
 
 end NonMono

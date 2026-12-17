@@ -23,7 +23,8 @@ New notions (the release lacks them):
 * `Warrants R base prem S a` : `a` is acceptable throughout `Γ_S`;
 * `pairBase q base`, `pairPrem prem` : an ordered pair catalogue over an abstract premise
   relation, premise = "holds at both members" (O3).
-* `B1B90Pair.*` : verbatim restatements of B1B90's coordinate pair catalogue (exp:c995f8e5).
+* `B1B90Pair.*` : the bridge to B1B90's coordinate pair catalogue (`B1B90.Relevance.pairBase`,
+  `pairPrem`, `pExcludes_iff`, imported).
 -/
 
 namespace B006.ObstructionCatalogue
@@ -343,42 +344,22 @@ end Graph
 
 /-! ### Relation to B1B90's coordinate pair catalogue
 
-B1B90's `pairBase D f`, `pairPrem`, `Determines` (exp:c995f8e5, `Research/B1B90/Relevance.lean`)
-are restated here verbatim under `B006.ObstructionCatalogue.B1B90Pair` (that file is not imported).
-Its premise `i` at `(x, y)` is *agreement* `x i = y i`, not "holds at both"; the faithful link is a
+B1B90's `pairBase D f`, `pairPrem`, `Determines` (`Research/B1B90/Relevance.lean`) are used here
+directly.  Its premise `i` at `(x, y)` is *agreement* `x i = y i`, not "holds at both"; the faithful link is a
 quantification over a reference reading `c`, whose premise is `x i = c i`. -/
 
 namespace B1B90Pair
 
-variable {ι β γ : Type} (D : Set (ι → β)) (f : (ι → β) → γ)
-
-/-- Verbatim restatement of `B1B90.Relevance.pairBase`. -/
-def pairBase : Set ((ι → β) × (ι → β)) := {xy | xy.1 ∈ D ∧ xy.2 ∈ D ∧ f xy.1 ≠ f xy.2}
-
-/-- Verbatim restatement of `B1B90.Relevance.pairPrem`. -/
-def pairPrem (i : ι) (xy : (ι → β) × (ι → β)) : Prop := xy.1 i = xy.2 i
-
-
-variable {D f}
-
-/-- Same statement and proof as `B1B90.Relevance.pExcludes_iff`. -/
-theorem pExcludes_iff (J : Set ι) :
-    Excludes (pairBase D f) pairPrem (fun _ => ()) Set.univ J ↔ Determines D f J := by
-  constructor
-  · intro h x hx y hy hJ
-    by_contra hne
-    exact h (x, y) ⟨⟨hx, hy, hne⟩, fun i hi => hJ i hi⟩ trivial
-  · rintro h ⟨x, y⟩ ⟨⟨hx, hy, hne⟩, hJ⟩ -
-    exact hne (h x hx y hy hJ)
+variable {ι β γ : Type} {D : Set (ι → β)} {f : (ι → β) → γ}
 
 /-- **O3, bridge to B1B90.** `J` excludes in B1B90's pair catalogue iff, for every reference reading
 `c ∈ D`, `J` excludes in the obstruction catalogue of `f` over `D` with premises `x i = c i`
 (equivalently, every agreement class of `J` in `D` resolves `f`). -/
 theorem pExcludes_iff_forall_obs (J : Set ι) :
-    Excludes (pairBase D f) pairPrem (fun _ => ()) Set.univ J ↔
+    Excludes (B1B90.Relevance.pairBase D f) B1B90.Relevance.pairPrem (fun _ => ()) Set.univ J ↔
       ∀ c ∈ D, Excludes (obsBase (fun x b => f x = b) D) (obsPrem (fun i x => x i = c i))
         (fun _ => ()) Set.univ J := by
-  rw [pExcludes_iff]
+  rw [B1B90.Relevance.pExcludes_iff]
   constructor
   · intro h c hc
     have : Nonempty γ := ⟨f c⟩

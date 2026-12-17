@@ -30,11 +30,10 @@ def arrester : Order → Settings → Option (Fin 2)
   | .firstThenSecond, s => if s 0 then some 0 else if s 1 then some 1 else none
   | .secondThenFirst, s => if s 1 then some 1 else if s 0 then some 0 else none
 
-/-- The stop profile of an account: its observable answer under every intervention. -/
-def profile (o : Order) : Settings → Bool := stops o
-
-theorem profile_eq : profile .firstThenSecond = profile .secondThenFirst := by
-  funext s; simp [profile, stops, Bool.or_comm]
+/-- The stop profile of an account is `stops o`, its observable answer under every intervention;
+the two accounts have the same stop profile. -/
+theorem stops_eq : stops .firstThenSecond = stops .secondThenFirst := by
+  funext s; simp [stops, Bool.or_comm]
 
 def bothClosed : Settings := fun _ => true
 
@@ -47,11 +46,11 @@ theorem arrester_differs :
 agrees with the arresting barrier in both accounts. -/
 theorem no_profile_attribution
     (crit : (Settings → Bool) → Settings → Option (Fin 2)) :
-    ¬ (∀ o s, crit (profile o) s = arrester o s) := by
+    ¬ (∀ o s, crit (stops o) s = arrester o s) := by
   intro h
   have h1 := h .firstThenSecond bothClosed
   have h2 := h .secondThenFirst bothClosed
-  rw [profile_eq] at h1
+  rw [stops_eq] at h1
   rw [h1] at h2
   have := arrester_differs
   rw [this.1, this.2] at h2
