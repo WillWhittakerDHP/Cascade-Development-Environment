@@ -172,7 +172,7 @@ Every view is generated. Each one says what it was generated from: the corpus re
 
 Two other populations stay reachable on deliberate request and never mix into ordinary results:
 
-- **Mathematics under active investigation.** This means the Lean in a commission's corpus revision or workspace. A caller names it (`existing` with `file`, or a population parameter naming the workspace or revision). The answer compares it against the canonical population and labels each hit by population. Nothing in an unmerged revision is offered to anyone who didn't ask for it.
+- **Mathematics under active investigation.** This means the Lean in a commission's corpus revision or workspace. A caller names it (`existing` with `file`, or a population parameter naming the workspace or revision). The answer compares it against the canonical population and labels each hit by population. Nothing in an unmerged revision is offered to anyone who didn't ask for it. **Naming a workspace or revision confers no access to it.** The tool reads it only where the caller could already read it under the existing rules: its own commission's workspaces, its own, or ones it has been granted. Otherwise it refuses, saying that access, not existence, is the reason. The commission, participant and exposure rules apply to what a named population returns, exactly as to the files themselves, including the case-bank protections below.
 - **Historical Lean.** This means commission files at their pinned commits, which the experimental index holds today. It serves the deliberate historical search above, recovery and conversion. Per-commit copies of the same file never appear in ordinary searches or sweeps, because a file seen at four commits isn't four results.
 
 ### Orientation: progressive disclosure
@@ -194,7 +194,7 @@ Searching helps someone who knows what to look for. Orientation gives the broade
 **Delivery.** The compact landscape is handed to each commission lead when the commission starts, through the same mechanism as the opening leads (§5). It isn't repeated:
 
 - a follow-up assignment, or a later session of the same participant in the same commission, receives the landscape only if its revision changed since the last delivery, and then only the developments that changed;
-- workers a lead or specialist dispatches don't receive it automatically. A dispatching agent passes the scope that matters, and any agent can call `landscape` or `development` itself;
+- workers a lead or specialist dispatches don't receive the general landscape automatically. A dispatching agent passes the scope that matters, and any agent can call `landscape` or `development` itself. This rule concerns the general landscape only. It doesn't affect the Architect's or Lexicographer's role-specific opening leads (§5), which are delivered for each new assignment scope;
 - the commissioning companion calls the tools when a conversation needs them (it isn't dispatched, so nothing arrives unasked).
 
 Nobody is required to read, use or acknowledge any of it.
@@ -237,7 +237,7 @@ Will chooses the phenomenon, intended use, resource limits and consequential tra
 - **Architect:** identity and equivalence families touching the scope that are still unconsolidated, generalizations and special cases, unused explicit hypotheses, statements Mathlib may already have, units in the scope that don't compile, and (once modules are organized by mathematics) imports the scope doesn't need.
 - **Lexicographer:** families whose members carry different names, names and module paths in the scope that carry commission, recovery, role or version labels, departures from the corpus naming conventions, and retired names still present anywhere in the active scope.
 
-The set is generated mechanically by the infrastructure, with no model calls, and delivered with the dispatch, so the specialist reads it without having to ask for it. The same rule against repetition as for the landscape applies: a follow-up assignment receives only what changed. The specialist decides what to examine, in what order and how deeply, or whether to set the set aside for the question in hand. Nothing about the leads is owed: no marks, no coverage, no report. `sweep_mark` stays available for anyone who wants a judged lead not offered again. A lead is never a finding.
+The set is generated mechanically by the infrastructure, with no model calls, and delivered with the dispatch, so the specialist reads it without having to ask for it. Opening leads are delivered for each genuinely new assignment scope, whoever dispatches the specialist, a lead or another specialist included: the rule that withholds the general landscape from dispatched workers doesn't apply to them. They aren't repeated unnecessarily. Delivery is keyed to commission, participant, scope and index revision, so a follow-up assignment on a scope the same participant already received gets only what changed since, or a line saying nothing has. A new or wider scope gets the leads for what it adds. The specialist decides what to examine, in what order and how deeply, or whether to set the set aside for the question in hand. Nothing about the leads is owed: no marks, no coverage, no report. `sweep_mark` stays available for anyone who wants a judged lead not offered again. A lead is never a finding.
 
 The Archivist uses the same tools for its particular assignments: whether the mathematics it is placing already exists, whether it is an instance of something, and where it belongs. It receives no corpus-wide set and has no general consolidation remit. DIGEST stays a named request.
 
@@ -295,8 +295,14 @@ Nothing else is enforced. The number of open statements and the authored interpr
 
 The structural indexes are generated material: the compiled-declaration dump, the consolidation families and index, the sweep, the pattern-search index, and the opening leads (§5). The server keeps them current, and no specialist does anything to make that so.
 
-- **One trigger.** When the corpus on `main` advances, or the adopted foundation build changes, the server rebuilds incrementally: the affected modules and their dependents, then the dump, families, index, sweep and pattern index, in that order. This reuses `tree.py`'s incremental build and `index.py build`. An unchanged input reuses its earlier output.
-- **One stamp.** Every answer carries the corpus revision and foundation build it was generated from, the generation time, and `current`, which is true when that revision is the corpus head and that build is the adopted one. When `current` is false, the answer also says why (a refresh is running, or the last refresh failed with its first error) and, where it's known, what has changed since. A specialist establishes currency by reading the answer it already has.
+- **One trigger.** The server rebuilds incrementally when any of these changes:
+  - the corpus on `main`;
+  - the adopted foundation build;
+  - any generator or extraction tool (the dump and facts extractors, the finder, the sweep, the index, landscape and view generators, the ranking);
+  - any configuration they read (filters, size floors, budgets, ranking weights, the commission-label list, the tree and index settings).
+
+  Each generated artifact records the digests of the code and configuration it was produced by, as `META.json` already records its tool hashes. A change to any of them invalidates every artifact that depended on it, which is then regenerated. The order is: affected modules and their dependents, then the dump, families, index, sweep, pattern index, landscape and views. This reuses `tree.py`'s incremental build and `index.py build`. An unchanged input reuses its earlier output.
+- **One stamp.** Every answer carries the corpus revision and foundation build it was generated from, the generation time, and `current`, which is true when that revision is the corpus head, that build is the adopted one, and the generator and configuration digests it was produced by are the deployed ones. When `current` is false, the answer also says why (a refresh is running, or the last refresh failed with its first error) and, where it's known, what has changed since. A specialist establishes currency by reading the answer it already has.
 - **Last coherent edition.** A failed refresh leaves the previous index serving, marked stale with the reason, exactly as for views (§4). Nothing is served from a partial refresh as though complete.
 - **No session-start rebuild.** A session never waits for, or triggers, a full reconstruction. `existing` with `file` compares a workspace's own new Lean against the current index, which is how work in progress is checked.
 

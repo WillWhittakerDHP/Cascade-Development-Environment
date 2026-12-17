@@ -49,7 +49,7 @@ Implementation stays proportionate. It reuses the CE-36 machinery, and testing a
 
 ## Mechanical infrastructure and mathematical orientation
 
-Will accepted the assessment of *Mathematical Orientation and Progressive Disclosure* on 17 December, with the decisions below. The work stays within CE-39 ([IMPLEMENTATION.md](IMPLEMENTATION.md#mathematical-orientation-amendments-to-ce-39)).
+Will accepted the assessment of *Mathematical Orientation and Progressive Disclosure* on 17 December, with the decisions below (29–31 settled after review). The work stays within CE-39 ([IMPLEMENTATION.md](IMPLEMENTATION.md#mathematical-orientation-amendments-to-ce-39)).
 
 | # | Decision | Settled |
 |---|---|---|
@@ -57,9 +57,12 @@ Will accepted the assessment of *Mathematical Orientation and Progressive Disclo
 | 23 | Orientation | A compact and an extended landscape, a budgeted development view, and read-only `landscape` and `development` tools, available to investigators, specialists and the commissioning companion (DESIGN §4, orientation). |
 | 24 | Search | Ranked word search over names, glosses, docstrings and statement constants. Model-written readings and embeddings are removed from the authorized scope. A shortfall in mechanical orientation or retrieval is reported as a specific deficiency for a separate decision, after better organization, ranking, terminology or navigation have been investigated. |
 | 25 | Sizes | The actual sizes are measured after CE-38, and the delivery budgets are set from the measurements. |
-| 26 | No repetition | Automatic delivery doesn't repeat large orientations: it isn't repeated across a participant's follow-up assignments, or delivered to dispatched workers. |
+| 26 | No repetition | Automatic delivery doesn't repeat large orientations. The general landscape isn't repeated across a participant's follow-up assignments, and isn't delivered to dispatched workers (see 31 for opening leads). |
 | 27 | Case-bank protections | Orientation and every retrieval path preserve existing protections. That includes an application declaration that might itself expose a protected case: views show applications only as counts, and tools withhold held, reserved, examined and holdout families and record exposure for what they show (DESIGN §4). |
 | 28 | Acceptance | Measured sizes, five ordinary-language questions answered by a fresh agent with the compact landscape and read-only tools, a non-repetition check and a synthetic-bank protection check. No harness. |
+| 29 | Invalidation | A change to any generator, extraction tool or configuration they read invalidates and regenerates the artifacts that depended on it. `current` reflects code and configuration as well as the corpus revision and foundation build (DESIGN §6). |
+| 30 | Named populations | Naming a workspace or revision confers no access to it. It is read only where the caller could already read it, under the existing commission, participant, exposure and case-bank rules (DESIGN §4). |
+| 31 | Opening leads for dispatched specialists | Withholding the general landscape from dispatched workers doesn't remove the Architect's or Lexicographer's role-specific opening leads. They are delivered for each genuinely new assignment scope, keyed to commission, participant, scope and index revision, so a repeated scope gets only what changed (DESIGN §§4, 5). |
 
 ## Approved engineering plan
 
