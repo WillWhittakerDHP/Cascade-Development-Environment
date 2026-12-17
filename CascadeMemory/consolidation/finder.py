@@ -229,8 +229,8 @@ def units(paths, project, maintained_rows):
     return out
 
 
-def dump_path(u):
-    return DUMP / u["tier"] / (u["modpath"] + ".jsonl")
+def dump_path(u, dump=None):
+    return (dump or DUMP) / u["tier"] / (u["modpath"] + ".jsonl")
 
 
 def pack(todo, names, closure):
@@ -262,22 +262,19 @@ def pack(todo, names, closure):
     return [g["units"] for g in groups]
 
 
-def cmd_dump(a):
-    env, paths, lean, project = lean_setup()
-    exe, tool_key = build_tool(env)
-    maintained_rows = build_maintained(env, paths, jobs=min(a.j, 2))
-    us = units(paths, project, maintained_rows)
-    env["LEAN_PATH"] = os.pathsep.join([str(MAINTAINED_BUILD), str(tree.OUT), *paths])
-    DUMP.mkdir(parents=True, exist_ok=True)
-    index_path = DUMP / "INDEX.json"
-    old = json.loads(index_path.read_text()).get("units", {}) if index_path.is_file() and not a.force else {}
+def read_units(us, env, exe, tool_key, meta, dump=None, jobs=3, force=False, say=print):
+    """Read every compiled unit of `us` with the dump tool into `dump`, and write its INDEX.json.  A unit is a dict
+    with id, tier, modpath (its module as a path), module, olean, file, state."""
+    dump = pathlib.Path(dump or DUMP)
+    dump.mkdir(parents=True, exist_ok=True)
+    index_path = dump / "INDEX.json"
+    old = json.loads(index_path.read_text()).get("units", {}) if index_path.is_file() and not force else {}
     ok = [u for u in us if u["state"] == "ok"]
     for u in ok:
         u["olean_sha"] = sha_file(u["olean"])
         u["key"] = hashlib.sha256((tool_key + u["olean_sha"]).encode()).hexdigest()
-    todo = [u for u in ok if not (old.get(u["id"], {}).get("key") == u["key"] and dump_path(u).is_file())]
-    print(f"{len(us)} units; {len(ok)} compiled; {len(todo)} to read", flush=True)
-    counts = {u["id"]: old[u["id"]].get("declarations") for u in ok if u["id"] in old}
+    todo = [u for u in ok if not (old.get(u["id"], {}).get("key") == u["key"] and dump_path(u, dump).is_file())]
+    say(f"{len(us)} units; {len(ok)} compiled; {len(todo)} to read")
     # constant names and imports of every compiled unit, without importing anything
     by_olean = {u["olean"]: u for u in ok}
     names, imports = {}, {}
@@ -292,7 +289,7 @@ def cmd_dump(a):
             names[u["id"]] = r["consts"]
             imports[u["id"]] = r["imports"]
     by_module = {}
-    for u in ok:                       # imports are matched by module path; the tree's build shadows nothing here
+    for u in ok:                       # imports are matched by module path
         by_module.setdefault(u["modpath"], u["id"])
     closure = {}
 
@@ -312,34 +309,31 @@ def cmd_dump(a):
         close(u["id"])
     if todo:
         groups = pack(todo, names, closure)
-        print(f"{len(groups)} import groups", flush=True)
-        lists = DUMP / ".lists"
+        say(f"{len(groups)} import groups")
+        lists = dump / ".lists"
         lists.mkdir(exist_ok=True)
 
         def run_group(tag, group):
             lf = lists / f"{tag}.txt"
-            lf.write_text("".join(f"{u['modpath']}\t{dump_path(u)}\n" for u in group))
+            lf.write_text("".join(f"{u['modpath']}\t{dump_path(u, dump)}\n" for u in group))
             p = subprocess.run([str(exe), "run", str(lf)], env=env, capture_output=True, text=True, preexec_fn=big_stack)
             if p.returncode == 0:
-                got = dict(line.rsplit("\t", 1) for line in p.stdout.splitlines() if "\t" in line)
-                return [(u, None) for u in group], len(got)
+                return [(u, None) for u in group]
             if len(group) == 1:
-                return [(group[0], (p.stderr or p.stdout)[-600:] or f"exit {p.returncode}")], 0
+                return [(group[0], (p.stderr or p.stdout)[-600:] or f"exit {p.returncode}")]
             mid = len(group) // 2
-            r1, n1 = run_group(tag + "a", group[:mid])
-            r2, n2 = run_group(tag + "b", group[mid:])
-            return r1 + r2, n1 + n2
+            return run_group(tag + "a", group[:mid]) + run_group(tag + "b", group[mid:])
         t0 = time.time()
         errors = {}
-        with concurrent.futures.ThreadPoolExecutor(max_workers=a.j) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as pool:
             futs = {pool.submit(run_group, f"g{i:03d}", g): i for i, g in enumerate(groups)}
             for fut in concurrent.futures.as_completed(futs):
-                res, n = fut.result()
+                res = fut.result()
                 for u, err in res:
                     if err:
                         errors[u["id"]] = err
-                print(f"[{int(time.time() - t0)}s] group {futs[fut]}: {len(res)} units"
-                      + (f", {sum(1 for _, e in res if e)} not read" if any(e for _, e in res) else ""), flush=True)
+                say(f"[{int(time.time() - t0)}s] group {futs[fut]}: {len(res)} units"
+                    + (f", {sum(1 for _, e in res if e)} not read" if any(e for _, e in res) else ""))
         for u in todo:
             if u["id"] in errors:
                 u["state"] = "read failed"; u["read_error"] = errors[u["id"]]
@@ -349,16 +343,27 @@ def cmd_dump(a):
         row = {k: v for k, v in u.items() if k not in ("olean", "source")}
         if u["id"] in imports:
             row["imports"] = sorted({by_module[m] for m in imports[u["id"]] if m in by_module})
-            row["external_imports"] = sorted(m for m in imports[u["id"]] if m not in by_module)
+            row["external_imports"] = sorted({m for m in imports[u["id"]] if m not in by_module})
         if u["state"] == "ok":
-            n = sum(1 for _ in open(dump_path(u), encoding="utf-8"))
+            with open(dump_path(u, dump), encoding="utf-8") as f:
+                n = sum(1 for _ in f)
             row["declarations"] = n; total += n
-            row["dump"] = dump_path(u).relative_to(DUMP).as_posix()
+            row["dump"] = dump_path(u, dump).relative_to(dump).as_posix()
         doc[u["id"]] = row
-    index_path.write_text(json.dumps({"schema": SCHEMA, "lean": lean, "tool": tool_key, "foundation": project.parent.parent.name,
-                                      "units": doc}, indent=1, sort_keys=True) + "\n")
+    index_path.write_text(json.dumps({"schema": SCHEMA, "tool": tool_key, **meta, "units": doc}, indent=1, sort_keys=True) + "\n")
+    return doc, total
+
+
+def cmd_dump(a):
+    env, paths, lean, project = lean_setup()
+    exe, tool_key = build_tool(env)
+    maintained_rows = build_maintained(env, paths, jobs=min(a.j, 2))
+    us = units(paths, project, maintained_rows)
+    env["LEAN_PATH"] = os.pathsep.join([str(MAINTAINED_BUILD), str(tree.OUT), *paths])
+    doc, total = read_units(us, env, exe, tool_key, {"lean": lean, "foundation": project.parent.parent.name},
+                            jobs=a.j, force=a.force, say=lambda m: print(m, flush=True))
     states = {}
-    for u in us:
+    for u in doc.values():
         states[(u["tier"], u["state"])] = states.get((u["tier"], u["state"]), 0) + 1
     print(json.dumps({"units": {f"{t}:{s}": n for (t, s), n in sorted(states.items())}, "declarations": total}))
 

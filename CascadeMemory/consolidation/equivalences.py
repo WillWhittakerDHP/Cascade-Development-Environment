@@ -10,7 +10,8 @@ What counts as an equivalence between two definitions here, all read from elabor
                               exactly the first's converse, digest for digest)
   unfolded_body               a theorem `P xs ↔ E` (or `=`) where `E` is, structurally, the body of another
                               definition `Q` with its parameters renamed
-  equiv_value                 a value of an `Equiv`/`Iso`-like type between two types of the population
+  equiv_value                 a value of an `Equiv`/`Iso`-like type (by its head's name: …Equiv, …Iso, ≃) between
+                              two types or structures of the population
   alias_definition            a definition whose body is another population constant applied to its own
                               parameters (no theorem needed: it unfolds to the other)
 
@@ -26,6 +27,7 @@ from families import h, what_kind
 
 EQUIV_HEAD = re.compile(r"(Equiv|Iso|Homeomorph|Equivalence|≃\w*)$")
 MIN_BODY = 5          # an unfolded body smaller than this matches by accident
+MIN_CONCLUSION = 3    # special cases are sought among conclusions of at least this many distinct applications
 
 
 def last(name):
@@ -158,7 +160,8 @@ class Finder:
             if d["kind"] in ("definition", "abbrev") and "body" in d and not d.get("type_is_prop"):
                 # an alias: the body is another population constant applied to the definition's own parameters
                 b = self.applied(d["body"], unit)
-                if b and b[1] is not None and an.root[b[1]] != d["i"]:
+                # … every parameter passed on, once (a constant function returning another constant is no alias)
+                if b and b[1] is not None and an.root[b[1]] != d["i"] and sorted(b[3]) == list(range(d["body"]["params"])):
                     me = (an.B.dig[d["i"]], d["i"], d["name"], list(range(d["body"]["params"])))
                     if me[0] != b[0]:
                         self.add(me, b, "alias_definition", d, [], "unfolds to the other by definition")
@@ -170,7 +173,7 @@ class Finder:
                         sides = []
                         for x in ends:
                             i = self.pop.resolve(x[2:], unit)
-                            if i is not None and an.top(D[i]):
+                            if i is not None and an.top(D[i]) and what_kind(D[i]) in ("type", "structure"):
                                 sides.append((an.B.dig[i], i, x[2:], []))
                         if len(sides) == 2 and sides[0][1] != sides[1][1]:
                             self.add(sides[0], sides[1], "equiv_value", d, self.hyps(d), f"a value of {s['head']}")
@@ -265,10 +268,39 @@ class Finder:
             out.append(an.family(("F", "duplicate_statement_swapped"), h("FLIP", a, b), sorted(ms), ev,
                                  {i: {"orientation": 0 if an.B.dig[i] == a else 1} for i in ms},
                                  what="statement", rank="lead"))
+        # the same statement up to binder info and universe levels (the loose digest), or up to binder order
+        stm0, reord = {}, {}
+        for d in D:
+            if d["kind"] == "theorem" and an.top(d):
+                stm0.setdefault(an.B.statement0(d["type"], d["unit"]), []).append(d["i"])
+                c = d.get("concl", {}).get("self")
+                if c:
+                    key = h("RO", an.B.expr(c, d["unit"]), str(len(d.get("binders", "")) - len(d.get("hyps", []))),
+                            *sorted(an.B.expr(x, d["unit"]) for x in d.get("hyps", [])))
+                    reord.setdefault(key, []).append(d["i"])
+        loose_sets = set()
+        for dig, idxs in stm0.items():
+            exact = sorted({an.B.dig[i] for i in idxs})
+            if len(exact) < 2:
+                continue
+            loose_sets.add(tuple(exact))
+            ev = {"kind": "the same statement once binder info (implicit against explicit) and universe levels are erased",
+                  "exact_statements": len(exact)}
+            out.append(an.family(("B", "duplicate_statement_loose"), dig, idxs, ev,
+                                 {i: {"statement": exact.index(an.B.dig[i])} for i in idxs}, what="statement", rank="lead"))
+        for key, idxs in reord.items():
+            exact = sorted({an.B.dig[i] for i in idxs})
+            if len(exact) < 2 or tuple(exact) in loose_sets:
+                continue
+            ev = {"kind": "same conclusion, same hypotheses as a multiset, same number of variables: the same statement "
+                          "up to binder order if the variables correspond (to be read)",
+                  "exact_statements": len(exact)}
+            out.append(an.family(("O", "duplicate_statement_reordered"), key, idxs, ev,
+                                 {i: {"statement": exact.index(an.B.dig[i])} for i in idxs}, what="statement", rank="lead"))
         # one conclusion under nested hypothesis sets
         by_concl = {}
         for d in D:
-            if d["kind"] == "theorem" and an.top(d) and d.get("concl", {}).get("self", {}).get("n", 0) >= 8:
+            if d["kind"] == "theorem" and an.top(d) and d.get("concl", {}).get("self", {}).get("n", 0) >= MIN_CONCLUSION:
                 by_concl.setdefault(an.B.expr(d["concl"]["self"], d["unit"]), []).append(d["i"])
         for cdig, idxs in by_concl.items():
             stm = {}
