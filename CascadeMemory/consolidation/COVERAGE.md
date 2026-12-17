@@ -39,17 +39,17 @@ The server lists 1036 workspaces: 553 live, 483 retired (listing read 2026-12-17
 
 ### Added to the tree: 57 files
 
-Build: 5 failed, 52 ok.
+Build when added: 5 failed, 52 ok. The consolidation has since removed 11 of them, their declarations merged into a surviving file (`mapping.json` gives each old name's survivor); the rows say which.
 
-| workspace | commission | last used | file in the tree | decls | cited by | local build |
+| workspace | commission | last used | placed at | decls | cited by | build when added |
 | --- | --- | --- | --- | --- | --- | --- |
 | `a001-incidence` | A001 | 2026-12-17 | `A001/LiftAlgebra.lean` | 8 | qr6a3mg6 sx9vtkb3 | ok |
 | `a001-incidence` | A001 | 2026-12-17 | `A001/LiftVisibility.lean` | 26 | zc5q4spz | ok |
 | `a001-incidence` | A001 | 2026-12-17 | `A001/RegionRoute.lean` | 13 | srt7j5nf tbsd8b56 | ok |
-| `formal-a009-parity` | A009 | 2026-12-09 | `A009/FreeAccess__ws_formal_a009_parity.lean` | 4 |  | ok |
-| `formal-a009-parity` | A009 | 2026-12-09 | `A009/Parity__ws_formal_a009_parity.lean` | 35 |  | failed, line 306: Tactic `rewrite` failed: motive is not type correct: fun _a => false = decide (_a % 2 = 1) Error: Application  |
-| `critic-a009-settle` | A009 | 2026-12-09 | `A009/Settle__ws_critic_a009_settle.lean` | 11 |  | ok |
-| `a03-recovery` |  | 2026-12-06 | `COMMISSIONS/B3-A03/recovery/Recovery.lean` | 84 |  | ok |
+| `formal-a009-parity` | A009 | 2026-12-09 | `A009/FreeAccess__ws_formal_a009_parity.lean` (since consolidated away) | 4 |  | ok |
+| `formal-a009-parity` | A009 | 2026-12-09 | `A009/Parity__ws_formal_a009_parity.lean` (since consolidated away) | 35 |  | failed, line 306: Tactic `rewrite` failed: motive is not type correct: fun _a => false = decide (_a % 2 = 1) Error: Application  |
+| `critic-a009-settle` | A009 | 2026-12-09 | `A009/Settle__ws_critic_a009_settle.lean` (since consolidated away) | 11 |  | ok |
+| `a03-recovery` |  | 2026-12-06 | `COMMISSIONS/B3-A03/recovery/Recovery.lean` (since consolidated away) | 84 |  | ok |
 | `critic-ce05-brg0002` | CE-05 | 2026-12-06 | `COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic1CE05Audit.lean` | 7 |  | ok |
 | `critic2-ce04-brg0002` | CE-04 | 2026-12-06 | `COMMISSIONS/LIB-P01/bridge/CascadeBridge/Critic2CE04Audit.lean` | 5 |  | ok |
 | `critic-ce04-brg0002` | CE-04 | 2026-12-06 | `COMMISSIONS/LIB-P01/bridge/CascadeBridge/CriticCE04Exactness.lean` | 5 |  | ok |
@@ -80,19 +80,19 @@ Build: 5 failed, 52 ok.
 | `critic-a003-sharp` | A003 | 2026-12-08 | `Research/A003Critic/Sharp.lean` | 21 | w6fbw4yk | ok |
 | `critic-a008-compose` | A008 | 2026-12-10 | `Research/A008/CriticCompose.lean` | 9 |  | failed, line 92: unsolved goals case true vL : Bool × Bool → Set Req := fun p => if p.1 = p.2 then ∅ else {Req.e12} vR : Bool × |
 | `a010-recurrence` | A010 | 2026-12-10 | `Research/A010/CoursesSim.lean` | 12 |  | failed, line 24: `Research.A010.Courses.Total` has already been declared |
-| `a010-rec2` | A010 | 2026-12-10 | `Research/A010/Courses__ws_a010_rec2.lean` | 67 |  | ok |
+| `a010-rec2` | A010 | 2026-12-10 | `Research/A010/Courses__ws_a010_rec2.lean` (since consolidated away) | 67 |  | ok |
 | `critic-a010-recurrence` | A010 | 2026-12-10 | `Research/A010/CriticProbes.lean` | 30 |  | ok |
-| `critic-a010-recurrence` +`critic-a010-probe2` | A010 | 2026-12-10 | `Research/A010/CriticSmall.lean` | 1 |  | ok |
+| `critic-a010-recurrence` +`critic-a010-probe2` | A010 | 2026-12-10 | `Research/A010/CriticSmall.lean` (since consolidated away) | 1 |  | ok |
 | `companion-advance-reads` |  | 2026-12-12 | `Research/AdvanceReads.lean` | 13 |  | ok |
-| `formal-b012-upper-boundary` | B012 | 2026-12-10 | `Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean` | 24 |  | failed, line 78: Application type mismatch: The argument Eq.symm (le_antisymm (hn.right hbU hab) hab) has type a = b but is exp |
-| `b012-certificates` | B012 | 2026-12-10 | `Research/B012/UpperSetCertificates.lean` | 8 |  | ok |
-| `b022-lead` | B022 | 2026-12-11 | `Research/B022/Wholes__ws_b022_lead.lean` | 32 |  | failed, line 266: expected token |
+| `formal-b012-upper-boundary` | B012 | 2026-12-10 | `Research/B012/UpperBoundary__ws_formal_b012_upper_boundary.lean` (since consolidated away) | 24 |  | failed, line 78: Application type mismatch: The argument Eq.symm (le_antisymm (hn.right hbU hab) hab) has type a = b but is exp |
+| `b012-certificates` | B012 | 2026-12-10 | `Research/B012/UpperSetCertificates.lean` (since consolidated away) | 8 |  | ok |
+| `b022-lead` | B022 | 2026-12-11 | `Research/B022/Wholes__ws_b022_lead.lean` (since consolidated away) | 32 |  | failed, line 266: expected token |
 | `critic-b1b90-c1` | B1-B90 | 2026-12-07 | `Research/B1B90/CriticProbe.lean` | 2 |  | ok |
 | `companion-leak-witness` |  | 2026-12-12 | `Research/BranchAndBypass.lean` | 17 |  | ok |
 | `ce17-lex1-detect` | CE-17 | 2026-12-10 | `Research/CE17Lex/Sweep.lean` | 16 |  | ok |
 | `critic-ct02-route-transfer` | CT-02 | 2026-12-15 | `Research/CT02/RouteTransfer.lean` | 24 |  | ok |
-| `critic-a003-corrclosure` | A003 | 2026-12-08 | `Research/Critic/CorrClosure.lean` | 23 |  | ok |
-| `critic-a003-corrclosure` | A003 | 2026-12-08 | `Research/Critic/RegionRoute.lean` | 3 |  | ok |
+| `critic-a003-corrclosure` | A003 | 2026-12-08 | `Research/Critic/CorrClosure.lean` (since consolidated away) | 23 |  | ok |
+| `critic-a003-corrclosure` | A003 | 2026-12-08 | `Research/Critic/RegionRoute.lean` (since consolidated away) | 3 |  | ok |
 | `critic-a003-corrclosure` | A003 | 2026-12-08 | `Research/Critic/Tests.lean` | 30 | bfnf6c7r | ok |
 | `critic4-a003-directional` | A003 | 2026-12-08 | `Research/Critic4/Witnesses.lean` | 16 | w723xzvw | ok |
 | `difunctional-unfold` |  | 2026-12-10 | `Research/DifunctionalUnfold.lean` | 5 |  | ok |
@@ -151,19 +151,19 @@ By workspace and reason; each file, with its digest, is in `population.workspace
 
 ## Alternate versions in Git
 
-43 alternate versions of 37 paths, compared with the chosen version declaration by declaration (text reading, not Lean): 12 identical up to comments and spacing, 5 with the same declarations and other text differing (imports, options), 19 earlier (nothing the chosen version lacks), 7 divergent. Each divergent version is in the tree beside the chosen file; none was merged.
+43 alternate versions of 37 paths, compared with the chosen version declaration by declaration (text reading, not Lean): 12 identical up to comments and spacing, 5 with the same declarations and other text differing (imports, options), 19 earlier (nothing the chosen version lacks), 7 divergent. Each divergent version was placed in the tree beside the chosen file when the tree was assembled; the consolidation has since merged 7 of them into the chosen file and renamed what the others alone hold.
 
 Workspace versions of a path the tree holds: 17 on 15 paths (7 divergent, 4 earlier, 3 identical, 3 identical declarations); the divergent ones are the `__ws_` files in the table of added files above, unless another workspace's placed version already holds all of theirs.
 
-| file in the tree | from ref | shape | holds that the chosen file lacks | local build |
+| placed at | from ref | shape | held that the chosen file lacked | build when added |
 | --- | --- | --- | --- | --- |
-| `COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic2_rr17_present_suff.lean` | `lab/critic2-rr17-present-suff` | both sides | 4: H₁_lawful, H₂_lawful, present_forgets_past_fixed_law, present_injective_iff | ok |
-| `COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic_rr15_state_change.lean` | `lab/critic-rr15-state-change` | superset | 4: H₁_lawful, H₂_lawful, present_forgets_past_fixed_law, present_injective_iff | ok |
-| `Research/A007/Joint__alt_lab_a007_joint.lean` | `lab/a007-joint` | superset | 11: extends_iff_hits, extends_iff_hits_minimal, extends_iff_viol, isSupport_iff, isSupport_mono, mem_J_iff_viol … | ok |
-| `Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean` | `lab/formal-b1a04-union` | superset | 10: const_counterexample, empty_counterexample, named, onlyF, onlyT, pair_example … | ok |
-| `Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean` | `lab/formal-rr18-coverage` | superset | 28: contraction, existsUnique_balance, fixed_iff_balance, iterate_rate, p_pinv, pinv … | ok |
-| `Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean` | `lab/formal-rr14-one-excursion` | superset | 6: no_pool_route_one, one_excursion_example, empty_family_boundary, shareMsg_single_use, shareMsg_two_not_exact, shareSurvivors_iff_single | ok |
-| `Research/Representatives/Probe__alt_lab_formal_representatives.lean` | `lab/formal-representatives` | superset | 2: «example 0810511486», «example eefd7cf788» | ok |
+| `COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic2_rr17_present_suff.lean` (since consolidated away) | `lab/critic2-rr17-present-suff` | both sides | 4: H₁_lawful, H₂_lawful, present_forgets_past_fixed_law, present_injective_iff | ok |
+| `COMMISSIONS/B3-A13/state/ReviewProbeRR15__alt_lab_critic_rr15_state_change.lean` (since consolidated away) | `lab/critic-rr15-state-change` | superset | 4: H₁_lawful, H₂_lawful, present_forgets_past_fixed_law, present_injective_iff | ok |
+| `Research/A007/Joint__alt_lab_a007_joint.lean` (since consolidated away) | `lab/a007-joint` | superset | 11: extends_iff_hits, extends_iff_hits_minimal, extends_iff_viol, isSupport_iff, isSupport_mono, mem_J_iff_viol … | ok |
+| `Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean` (since consolidated away) | `lab/formal-b1a04-union` | superset | 10: const_counterexample, empty_counterexample, named, onlyF, onlyT, pair_example … | ok |
+| `Research/Organized/FeedbackBalance__alt_lab_formal_rr18_coverage.lean` (since consolidated away) | `lab/formal-rr18-coverage` | superset | 28: contraction, existsUnique_balance, fixed_iff_balance, iterate_rate, p_pinv, pinv … | ok |
+| `Research/RR14/OneExcursion__alt_lab_formal_rr14_one_excursion.lean` (since consolidated away) | `lab/formal-rr14-one-excursion` | superset | 6: no_pool_route_one, one_excursion_example, empty_family_boundary, shareMsg_single_use, shareMsg_two_not_exact, shareSurvivors_iff_single | ok |
+| `Research/Representatives/Probe__alt_lab_formal_representatives.lean` (since consolidated away) | `lab/formal-representatives` | superset | 2: «example 0810511486», «example eefd7cf788» | ok |
 
 `superset`: the chosen file holds nothing this version lacks. `both sides`: each holds declarations the other lacks. Full name lists are in `alternates.json`.
 
@@ -171,7 +171,7 @@ Workspace versions of a path the tree holds: 17 on 15 paths (7 divergent, 4 earl
 
 Memory snapshot `f920226f0797`: 7432 Lean citations. 7008 resolve to the adopted release or to a file at a commit in Git; 103 are found by name only (no commit given); 251 name a workspace file; 39 name a pre-Lab archive; 31 resolve to nothing.
 
-### Workspace citations: 251, of which 246 are now of a file in the tree
+### Workspace citations: 251, of which 246 are of a file that was placed in the tree
 
 | workspace | path | citations | cards | now |
 | --- | --- | --- | --- | --- |

@@ -30,6 +30,17 @@ def code(x):
     return f"`{x}`" if x else ""
 
 
+SUCC = HERE.parent / "Successor"
+
+
+def placed(path):
+    """A path a source was placed at when the tree was assembled; marked when the consolidation has since removed
+    the file (its declarations are then in `mapping.json`, under the survivor's name)."""
+    if not path:
+        return ""
+    return code(path) if (SUCC / path).is_file() else code(path) + " (since consolidated away)"
+
+
 def build_cell(b):
     if not b:
         return "not built"
@@ -107,11 +118,14 @@ def render():
               "nothing but `.lean` files was read.", ""]
         added = [e for e in ws["files"] if e.get("successor")]
         builds = collections.Counter((e.get("build") or {}).get("state", "not built") for e in added)
+        gone = [e for e in added if not (SUCC / e["successor"]).is_file()]
         L += [f"### Added to the tree: {len(added)} files", "",
-              "Build: " + ", ".join(f"{v} {k}" for k, v in sorted(builds.items())) + ".", ""]
-        L += table(["workspace", "commission", "last used", "file in the tree", "decls", "cited by", "local build"],
+              "Build when added: " + ", ".join(f"{v} {k}" for k, v in sorted(builds.items())) + ". "
+              f"The consolidation has since removed {len(gone)} of them, their declarations merged into a surviving "
+              "file (`mapping.json` gives each old name's survivor); the rows say which.", ""]
+        L += table(["workspace", "commission", "last used", "placed at", "decls", "cited by", "build when added"],
                    [(code(e["workspace"]) + ("".join(" +" + code(h["workspace"]) for h in e["also_held_by"])),
-                     e.get("commission") or "", (e.get("last_used_at") or "")[:10], code(e["successor"]),
+                     e.get("commission") or "", (e.get("last_used_at") or "")[:10], placed(e["successor"]),
                      e["declarations"], " ".join(e.get("cited_by") or []), build_cell(e.get("build")))
                     for e in sorted(added, key=lambda e: e["successor"])])
         L += [""]
@@ -139,8 +153,10 @@ def render():
               f"by declaration (text reading, not Lean): {c.get('identical', 0)} identical up to comments and spacing, "
               f"{c.get('identical_declarations', 0)} with the same declarations and other text differing (imports, "
               f"options), {c.get('earlier', 0)} earlier (nothing the chosen version lacks), "
-              f"{c.get('divergent', 0)} divergent. Each divergent version is in the tree beside the chosen file; "
-              "none was merged.", ""]
+              f"{c.get('divergent', 0)} divergent. Each divergent version was placed in the tree beside the chosen file "
+              "when the tree was assembled; the consolidation has since merged "
+              f"{sum(1 for r in alt['paths'].values() for a in r['alternates'] if a['class'] == 'divergent' and not (SUCC / a['successor']).is_file())} "
+              "of them into the chosen file and renamed what the others alone hold.", ""]
         wv = alt.get("workspace_versions") or {}
         if wv:
             n = sum(len(v) for v in wv.values())
@@ -153,10 +169,10 @@ def render():
             for a in r["alternates"]:
                 if a["class"] == "divergent":
                     names = a["only_in_other"] + [n + " (statement differs)" for n in a["statement_differs"]]
-                    rows.append((code(a["successor"]), code(a["ref"]), a["shape"].replace("_", " "),
+                    rows.append((placed(a["successor"]), code(a["ref"]), a["shape"].replace("_", " "),
                                  f"{len(names)}: " + ", ".join(n.rsplit('.', 1)[-1] for n in names[:6])
                                  + (" …" if len(names) > 6 else ""), build_cell(a.get("build"))))
-        L += table(["file in the tree", "from ref", "shape", "holds that the chosen file lacks", "local build"], rows)
+        L += table(["placed at", "from ref", "shape", "held that the chosen file lacked", "build when added"], rows)
         L += ["", "`superset`: the chosen file holds nothing this version lacks. `both sides`: each holds declarations "
               "the other lacks. Full name lists are in `alternates.json`.", ""]
 
@@ -178,11 +194,11 @@ def render():
         rows, in_tree = [], 0
         for wc in inp["workspace_citations"]:
             e = held.get((wc["workspace"], wc["path"]))
-            where = code(e["successor"]) if e and e.get("successor") else \
+            where = placed(e["successor"]) if e and e.get("successor") else \
                 ("not in the tree: " + e.get("why_not_copied", "")) if e else "**not found in the workspace**"
             in_tree += wc["citations"] if e and e.get("successor") else 0
             rows.append((code(wc["workspace"]), code(wc["path"]), wc["citations"], " ".join(wc["cards"]), where))
-        L += [f"### Workspace citations: {by.get('workspace_only', 0)}, of which {in_tree} are now of a file in the tree", ""]
+        L += [f"### Workspace citations: {by.get('workspace_only', 0)}, of which {in_tree} are of a file that was placed in the tree", ""]
         L += table(["workspace", "path", "citations", "cards", "now"], rows)
         L += ["", "The cards still name the workspace; a copy in this tree is not a citable pin. Publishing each "
               "workspace's branch at a commit is the durable repair (note `hjt4qw8r`).", ""]
