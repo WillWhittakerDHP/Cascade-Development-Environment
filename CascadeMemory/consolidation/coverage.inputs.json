@@ -17,7 +17,8 @@
     "BookIIS.Profiles.mem_symProfs",
     "BookIIS.Profiles.sAskSym_agrees",
     "BookIIS.Profiles.symProfs_length_le"
-   ]
+   ],
+   "in_added_files": {}
   },
   {
    "archive": "archive:sha256:266fb1d7927cd14dd3561f82751804486adbffa05394fa47b132e27cb70a99c7",
@@ -27,7 +28,8 @@
    "citations": 1,
    "declarations": [
     "BookIIAttachment.rival_exact"
-   ]
+   ],
+   "in_added_files": {}
   },
   {
    "archive": "archive:sha256:462f7f79bf55004714718ecd28abb4d2eabdcec88c2ae1b2cdac048819594bbd",
@@ -38,7 +40,8 @@
    "declarations": [
     "BookIISite.compile_exact",
     "BookIISite.siteSat_iff"
-   ]
+   ],
+   "in_added_files": {}
   },
   {
    "archive": "archive:sha256:5fcf8238ff0e0e3db3ae74896a8171c52c8c2a9932a176fd2e48517ba9eb8132",
@@ -57,7 +60,8 @@
     "BookIIInt.rival0_sat_iff",
     "BookIIInt.siteAsk0_eq_siteAsk",
     "BookIIInt.siteAsk0_spec"
-   ]
+   ],
+   "in_added_files": {}
   },
   {
    "archive": "archive:sha256:ac1bcd7612b20d1799ab120836e575b0f1958f6adba0ce54f9d4849016cb86dc",
@@ -86,7 +90,8 @@
     "excl3_downClosed",
     "no_SF_excl3",
     "sf_addPair"
-   ]
+   ],
+   "in_added_files": {}
   },
   {
    "archive": "archive:sha256:bd77e1153b0de594c4dd390c92e6cac35aef98b07a4bc4e08dcf68759e36ab40",
@@ -96,7 +101,8 @@
    "citations": 1,
    "declarations": [
     "BookIIA.Placed.effective_same"
-   ]
+   ],
+   "in_added_files": {}
   }
  ],
  "by_name_only": [
@@ -188,11 +194,17 @@
   {
    "card": "cqt9msx9",
    "decl": "Cascade.Research.B1A04.const_counterexample",
+   "in_added_files": [
+    "Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean"
+   ],
    "status": "pinless_candidates_1"
   },
   {
    "card": "cqt9msx9",
    "decl": "Cascade.Research.B1A04.empty_counterexample",
+   "in_added_files": [
+    "Research/B1A04/DisjointUnion__alt_lab_formal_b1a04_union.lean"
+   ],
    "status": "pinless_candidates_1"
   },
   {
@@ -1401,9 +1413,9 @@
  "snapshot": "f920226f0797d0792cd77728db08074f5898a0a7",
  "tree_build": {
   "blocked": 47,
-  "failed": 22,
-  "modules": 803,
-  "ok": 734
+  "failed": 27,
+  "modules": 831,
+  "ok": 757
  },
  "workspace_citations": [
   {

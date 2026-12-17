@@ -328,7 +328,7 @@ def squash(text):
     return " ".join(text.split())
 
 
-PROVED = ("theorem", "lemma", "instance", "example")
+PROVED = ("theorem", "lemma", "example")          # an instance can carry data: its whole text is its statement
 DECL = ("theorem", "lemma", "def", "abbrev", "structure", "inductive", "class", "instance", "example", "axiom",
         "opaque", "alias", "irreducible_def")
 NOTATION = ("notation", "infix", "infixl", "infixr", "prefix", "postfix", "macro", "macro_rules", "syntax", "elab",
@@ -374,10 +374,8 @@ def _head(line):
         return ("modifier" if seen_modifier and not rest.strip() else None), rest
 
 
-def _split_statement(kind, text):
-    """The statement part of a proved declaration: up to the first `:=` outside brackets (else `where` or `|`)."""
-    if kind not in PROVED:
-        return text
+def _signature(text):
+    """A declaration up to its body: the first `:=` outside brackets (else `where` or `|`)."""
     depth = 0
     for i, ch in enumerate(text):
         if ch in "([{⟨":
@@ -436,19 +434,19 @@ def declarations(text):
     out = []
     for kind, body, ns in commands:
         full = squash("\n".join(body))
-        head_kind, rest = None, "\n".join(body)
         # the declared name: the first name after the keyword (skipping attribute and priority brackets)
         after = re.split(r"\b%s\b" % re.escape(kind), "\n".join(body), maxsplit=1)[-1].lstrip()
         while after.startswith(("(priority", "(prio", "@[", "(name")) and kind == "instance":
             after = after[after.index(")" if after[0] == "(" else "]") + 1:].lstrip()
         m = _NAME.match(after) if kind in DECL and kind != "example" else None
-        statement = squash(_split_statement(kind, "\n".join(body)))
+        signature = squash(_signature("\n".join(body)))
+        statement = signature if kind in PROVED else full
         if m and not (kind == "instance" and after[m.end():].lstrip()[:1] not in (":", "(", "[", "{", "")
                       and not after[m.end():].lstrip().startswith(":")):
             name = m[0]
             name = name[len("_root_."):] if name.startswith("_root_.") else (f"{ns}.{name}" if ns else name)
         else:
-            digest = hashlib.sha256(statement.encode("utf-8")).hexdigest()[:10]
+            digest = hashlib.sha256(signature.encode("utf-8")).hexdigest()[:10]
             name = f"{ns + '.' if ns else ''}«{kind} {digest}»"
         out.append({"name": name, "kind": kind, "text": full, "statement": statement})
     return out
@@ -530,16 +528,39 @@ def blob_text(blob):
     return git("cat-file", "blob", blob, binary=True).decode("utf-8", "replace")
 
 
+# Workspaces whose own purpose line says their Lean is a tooling experiment kept out of publication.
+NOT_RESEARCH = {
+    "reuse-blind": "proof-reuse experiment (the workspace's purpose: scratch, never published): tooling trial, "
+                   "restated foundation statements",
+    "reuse-blind-chatgpt": "preregistered blind proof-reuse experiment (the workspace's purpose: scratch only, no "
+                           "publication): tooling trial, copies of foundation modules",
+}
+SCRATCH_STEMS = {"Ping", "Tick"}
+
+
 def engineering(meta):
-    """Why a workspace's own Lean is not research Lean (an engineering commission's workspace), or None."""
+    """Why a workspace is an engineering or trial workspace and not a research one, or None."""
     cid, name = meta.get("commission") or "", meta.get("ws") or ""
     if cid == "CE-22" or (not cid and name.startswith("ce22-")):
         return ("CE-22 trial workspace: competing implementation trials, kept apart as the population keeps `ce22/` "
                 "(#456)")
+    if name in NOT_RESEARCH:
+        return NOT_RESEARCH[name]
     if re.fullmatch(r"CE-\d+", cid):
         return f"engineering workspace ({cid}): tooling, tests or generated files, not research Lean"
     if not cid and re.match(r"(eng|e2e|ops|probe|test|l\d)-", name):
         return "engineering workspace (no commission; named as a test or probe): not research Lean"
+    return None
+
+
+def scratch(path, decls):
+    """Why a file is scratch and not copied, or None."""
+    if not decls:
+        return "no declarations (scratch)"
+    if all(d["kind"] == "example" for d in decls):
+        return "no declaration but anonymous examples (scratch)"
+    if pathlib.PurePosixPath(path).stem in SCRATCH_STEMS:
+        return "a connectivity check (scratch)"
     return None
 
 
@@ -566,7 +587,8 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
     previous = read_json(out_path) if pathlib.Path(out_path).is_file() else {"files": []}
     added_before = {f["successor"] for f in previous["files"] if f.get("successor")}
     tree_files = set(T.files(root)) - added_before          # the tree as the Git population made it
-    tree_by_origin = {T.moved(p): p for p in pop["files"]}  # successor path -> population path
+    origin_of = {T.moved(p): p for p in pop["files"]}      # successor path -> population path
+    tree_dirs = {str(pathlib.PurePosixPath(T.moved(p)).parent) for p in pop["files"]}
     cards = cards or {}
 
     # every workspace Lean file that is not a file of the population, by content
@@ -625,7 +647,7 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
         group = sorted(by_target[target], key=lambda c: c["sha256"])
         group.sort(key=lambda c: recency(c["ws"]), reverse=True)
         group.sort(key=lambda c: -len(c["decls"]))
-        primary = None
+        primary, beside_tree = None, []
         for c in group:
             entry = {"workspace": c["ws"], "path": c["path"], "sha256": c["sha256"], "blob": c["blob"],
                      "bytes": c["bytes"], "last_used_at": recency(c["ws"]),
@@ -649,13 +671,19 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
                     continue
             eng = engineering(meta.get(c["ws"], {}))
             if eng:
-                entry["why_not_copied"] = eng
-                continue
+                # an engineering commission's file is taken only where the Git population already holds research
+                # Lean in the same directory (a critic's audit beside the bridge it audits)
+                entry["engineering_workspace"] = True
+                same_dir = str(pathlib.PurePosixPath(target).parent) in tree_dirs
+                if not same_dir or not re.fullmatch(r"CE-\d+", meta[c["ws"]].get("commission") or "") \
+                        or meta[c["ws"]].get("commission") == "CE-22":
+                    entry["why_not_copied"] = eng
+                    continue
             if SECRET.search(c["text"]):
                 entry["why_not_copied"] = "looks like it holds a credential: not copied, listed for the Owner"
                 continue
-            if not c["decls"]:
-                entry["why_not_copied"] = "no declarations (scratch)"
+            if scratch(c["path"], c["decls"]):
+                entry["why_not_copied"] = scratch(c["path"], c["decls"])
                 continue
             if target in tree_files:
                 rel = compare((root / target).read_text(encoding="utf-8"), c["text"])
@@ -664,6 +692,16 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
                     entry["why_not_copied"] = f"{rel['class']} to the tree's file at this path, by declarations"
                     entry["covered_by"] = target
                     continue
+                cover = next(((o, r) for o in beside_tree for r in [compare(o["text"], c["text"])]
+                              if r["class"] != "divergent"), None)
+                if cover:                    # another workspace's version, already placed, holds all of this one
+                    entry["against_primary"] = {"workspace": cover[0]["ws"],
+                                                "successor": cover[0]["entry"]["successor"], **cover[1]}
+                    entry["why_not_copied"] = (f"{cover[1]['class']} to the version in workspace {cover[0]['ws']}, "
+                                               "by declarations")
+                    entry["covered_by"] = cover[0]["entry"]["successor"]
+                    continue
+                beside_tree.append(c)
                 dest = beside(target, "ws", c["ws"])
             elif primary is None:
                 dest, primary = target, c
@@ -708,6 +746,18 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
             return pop_successor.get(f.get("blob"))
         text, loose = rewrite_imports(contents[e["sha256"]]["text"], rel, set(avail), target_of)
         e["unresolved_imports"] = loose
+        # imports that resolve to a tree file holding another version than the workspace's own copy of it
+        other = []
+        for _, _, name in T.import_spans(contents[e["sha256"]]["text"]):
+            dep = T.resolve(rel, name, set(avail))
+            target = target_of(dep) if dep else None
+            if not target:
+                continue
+            held = placed.get(target) or (pop["files"].get(origin_of.get(target)) or {}).get("blob")
+            if held not in (avail[dep].get("sha256"), avail[dep].get("blob")):
+                other.append({"import": T.module_of(target), "workspace_path": dep})
+        e["imports_other_version"] = other
+        e["workspace_build"] = meta.get(ws, {}).get("build_id")
         e["successor_sha256"] = sha256(text.encode("utf-8"))
         e["imports_rewritten"] = text != contents[e["sha256"]]["text"]
         if write:
@@ -752,6 +802,14 @@ def include(sweep_dir=SWEEP, root=ROOT, pop_path=POPULATION, out_path=WORKSPACES
                             "through the Lab (kept on the server under .retired)",
                     "by_kind": _count(w.get("kind") or "research" for w in retired),
                     "by_commission": _count(w.get("commission") or "-" for w in retired),
+                    "research_without_branch_in_git": sum(
+                        1 for w in retired if (w.get("kind") or "research") == "research"
+                        and not engineering(w) and w.get("branch") not in pop.get("refs", {})),
+                    "workspaces": [{"ws": w["ws"], "kind": w.get("kind") or "research",
+                                    "commission": w.get("commission"), "retired_at": w.get("retired_at"),
+                                    "last_used_at": w.get("last_used_at"),
+                                    "branch_in_git": w.get("branch") in pop.get("refs", {})}
+                                   for w in sorted(retired, key=lambda w: w["ws"])],
                     "published_branch_in_git": sum(1 for w in retired if w.get("branch") in pop.get("refs", {}))},
         "live_published_branch_in_git": sum(1 for w in listing["workspaces"]
                                             if not w.get("retired_at") and w.get("branch") in pop.get("refs", {})),
@@ -974,6 +1032,32 @@ def experimental_results(root=ROOT, status_path=None, pop_path=POPULATION, out_p
             f["local_build"] = (r.get("state") or ("ok" if r["ok"] else "failed")) if r else "not built"
             if r and f["local_build"] == "failed":
                 f["local_first_error"] = squash(str((r.get("errors") or [{}])[0].get("data", "")))[:300]
+    # do the files this stage added hold a declaration that a card cites and nothing else resolved?
+    index, base = {}, set()
+    mine = set(added_files())
+    for rel in sorted(tree_files):
+        for d in declarations((root / rel).read_text(encoding="utf-8")):
+            if rel in mine:
+                index.setdefault(d["name"], []).append(rel)
+            else:
+                base.add(d["name"])
+
+    def found(decl):
+        """Added files that hold `decl` when no file of the Git population's tree does."""
+        if decl in base or any(n.endswith("." + decl) or decl.endswith("." + n) for n in base):
+            return []
+        hits = set(index.get(decl, []))
+        for name, rels in index.items():
+            if name.endswith("." + decl) or decl.endswith("." + name):
+                hits.update(rels)
+        return sorted(hits)
+    for m in doc.get("missing_evidence", []) + doc.get("by_name_only", []):
+        m.pop("in_added_files", None)
+        hits = found(m["decl"])
+        if hits:
+            m["in_added_files"] = hits
+    for a in doc.get("archive_citations", []):
+        a["in_added_files"] = {d: found(d) for d in a["declarations"] if found(d)}
     doc["tree_build"] = {"modules": len(tree_files),
                          **_count((rows[r].get("state") or ("ok" if rows[r]["ok"] else "failed")) if r in rows
                                   else "not built" for r in tree_files)}

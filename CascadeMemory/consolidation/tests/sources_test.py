@@ -164,6 +164,10 @@ def declaration_tests():
           "a version with a declaration the chosen file lacks is divergent", r)
     r = S.compare(base, base.replace("theorem a : 1 = 1 := rfl", "theorem a : 1 = 1 := by decide"))
     check(r["class"] == "earlier" and r["proof_differs"] == ["N.a"], "another proof of one statement is not divergence", r)
+    inst = "instance : Inhabited Nat := ⟨1⟩\n"
+    r = S.compare(inst, inst.replace("⟨1⟩", "⟨2⟩"))
+    check(r["class"] == "divergent" and len(r["statement_differs"]) == 1 and not r["only_in_other"],
+          "an anonymous instance with other data is the same name with another statement", r)
     r = S.compare(longer, base.replace("def d : Nat := 1", "def d : Nat := 2"))
     check(r["class"] == "divergent" and r["shape"] == "both_sides" and r["statement_differs"] == ["N.d"],
           "another definition under one name is divergent", r)
@@ -193,17 +197,20 @@ def placing_tests():
         ws = {"w-one": {"research/W/Core.lean": CORE, "research/W/New.lean": NEW, "research/W/S.lean": SCRATCH,
                         "research/W/Old.lean": later, "A/Lift.lean": "def lift := 1\n", "A/Kept.lean": "def kept := 1\n"},
               "w-two": {"research/W/Core.lean": CORE, "research/W/New.lean": rival},
-              "w-three": {"research/W/New.lean": subset}}
+              "w-three": {"research/W/New.lean": subset},
+              "eng-w": {"research/W/Audit.lean": "theorem audit : True := trivial\n",
+                        "eng/Gen.lean": "def gen := 1\n"}}
         meta = [{"ws": "w-one", "commission": "A001", "last_used_at": "2026-12-11T00:00:00Z"},
                 {"ws": "w-two", "commission": "A002", "last_used_at": "2026-12-10T00:00:00Z"},
                 {"ws": "w-three", "commission": "A003", "last_used_at": "2026-12-12T00:00:00Z"},
+                {"ws": "eng-w", "commission": "CE-04", "last_used_at": "2026-12-02T00:00:00Z"},
                 {"ws": "w-late", "last_used_at": "2026-12-01T00:00:00Z"},
                 {"ws": "gone", "retired_at": "2026-12-01T00:00:00Z", "commission": "A001"}]
         lab = S.Lab(transport=FakeLab(ws, meta), pause=lambda s: None)
         listing = S.list_workspaces(lab)
         lift, kept = S.blob_id(b"def lift := 1\n"), S.blob_id(b"def kept := 1\n")
         texts = {lift: "def lift := 1\n", kept: "def kept := 1\n"}
-        S.sweep(lab, listing, {core_blob, lift, kept}, out=sw, only=["w-one", "w-two", "w-three"], log=lambda *a, **k: None)
+        S.sweep(lab, listing, {core_blob, lift, kept}, out=sw, only=["w-one", "w-two", "w-three", "eng-w"], log=lambda *a, **k: None)
         (sw / "workspaces.json").write_text(json.dumps(listing))
         doc = S.include(sweep_dir=sw, root=root, pop_path=tmp / "pop.json", out_path=tmp / "ws.json",
                         cards={"w-one\tresearch/W/New.lean": ["card0001"]},
@@ -235,8 +242,15 @@ def placing_tests():
         check(S.engineering({"ws": "eng-x", "commission": "CE-28"}) and S.engineering({"ws": "ce22-a"}) and
               S.engineering({"ws": "e2e-1"}) and not S.engineering({"ws": "critic-a003", "commission": "A003"}) and
               not S.engineering({"ws": "scratchpad"}), "an engineering workspace is told from a research one")
+        check(S.scratch("R/Ping.lean", [{"kind": "theorem"}]) and S.scratch("R/P.lean", [{"kind": "example"}]) and
+              S.scratch("R/P.lean", []) and not S.scratch("R/P.lean", [{"kind": "example"}, {"kind": "def"}]),
+              "scratch is told from a file with a named declaration")
         c = doc["counts"]
-        check((c["examined"], c["not_reached"], c["added_to_tree"], c["not_copied"]) == (3, 1, 4, 3) and
+        check(by[("eng-w", "research/W/Audit.lean")]["successor"] == "Research/W/Audit.lean" and
+              by[("eng-w", "eng/Gen.lean")]["successor"] is None and
+              by[("eng-w", "eng/Gen.lean")]["why_not_copied"].startswith("engineering workspace (CE-04)"),
+              "an engineering workspace's file is taken only beside research Lean the population holds")
+        check((c["examined"], c["not_reached"], c["added_to_tree"], c["not_copied"]) == (4, 1, 5, 4) and
               doc["not_reached"] == ["w-late"] and doc["retired"]["count"] == 1, "the counts say what was not reached", c)
         check(doc["workspaces"]["w-one"]["in_population"] == 1 and doc["workspaces"]["w-one"]["workspace_only"] == 3 and
               doc["workspaces"]["w-one"]["in_git_elsewhere"] == 2, "each workspace's files are accounted for",
@@ -247,6 +261,16 @@ def placing_tests():
                           roles={"CascadeMemory/Inherited/A/Kept.lean": "subject-k"}, read_blob=texts.get)
         check([e["successor"] for e in again["files"]] == [e["successor"] for e in doc["files"]],
               "a rerun places every file where it was")
+        user = "import W.New\nnamespace W\ntheorem uses : True := trivial\nend W\n"
+        ws["w-three"]["research/W/User.lean"] = user
+        (sw / "ws" / "w-three.json").unlink()
+        S.sweep(lab, listing, {core_blob, lift, kept}, out=sw, only=["w-three"], log=lambda *a, **k: None)
+        common = dict(sweep_dir=sw, root=root, pop_path=tmp / "pop.json", out_path=tmp / "ws2.json", read_blob=texts.get,
+                      paths_of={core_blob: {"research/W/Core.lean"}}, roles={})
+        d1 = {(e["workspace"], e["path"]): e for e in S.include(**common)["files"]}
+        check((root / d1[("w-three", "research/W/User.lean")]["successor"]).read_text().startswith("import Research.W.New\n")
+              and d1[("w-three", "research/W/User.lean")]["imports_other_version"],
+              "an import of a covered earlier copy goes to the covering file, and is recorded as another version")
 
 
 if __name__ == "__main__":

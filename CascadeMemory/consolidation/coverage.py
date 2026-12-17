@@ -85,16 +85,21 @@ def render():
               f"{tot['in_population']} are a version the population holds, {tot['in_git_history']} are an earlier Git "
               f"version of the same path (the workspace's base), {tot['in_git_elsewhere']} are bytes Git holds at "
               f"another path, and {tot['workspace_only']} are in no Git object.",
-              f"- **With Lean in no Git object: {len(only)} workspaces**, {c['distinct_files_outside_population']} "
-              f"distinct files outside the population in all (counting bytes Git holds only elsewhere).",
+              f"- **With Lean in no Git object: {len(only)} workspaces**; {c['distinct_files_outside_population']} "
+              f"distinct files outside the population in all (counting bytes Git holds only elsewhere). "
+              f"{ws.get('live_published_branch_in_git')} live workspaces have their `lab/*` branch among the Git refs.",
               f"- **Not walked: {c['not_walked']}** (" + "; ".join(sorted({r.get('why') or '' for r in per.values() if r['state'] == 'not_walked'})) + ").",
               f"- **Unreadable: {c['unreadable']} workspaces, {c['lean_files_unreadable']} files.**"
               + ("".join(f" `{w}`: {r.get('why')}." for w, r in sorted(per.items()) if r["state"] == "unreadable")),
               f"- **Not reached: {c['not_reached']}.**" + (" " + ", ".join(code(w) for w in ws["not_reached"]) if ws["not_reached"] else ""),
-              f"- **Retired: {ws['retired']['count']}, none read.** {ws['retired']['note'].capitalize()}. "
+              f"- **Retired: {ws['retired']['count']}, none read** ("
+              + ", ".join(f"{v} {k}" for k, v in sorted(ws["retired"]["by_kind"].items())) + "). "
+              f"{ws['retired']['note'][0].upper() + ws['retired']['note'][1:]}. "
               + (f"{ws['retired']['published_branch_in_git']} of them have their `lab/*` branch among the Git refs "
                  f"above; the other {ws['retired']['count'] - ws['retired']['published_branch_in_git']} were never "
-                 "published or their branch is gone, and whatever Lean they held was not read."
+                 "published or their branch is gone, and whatever Lean they held was not read "
+                 f"({ws['retired'].get('research_without_branch_in_git')} of these are research workspaces that are not "
+                 "an engineering commission's; each is listed in `population.workspaces.json`)."
                  if ws["retired"].get("published_branch_in_git") is not None else ""),
               "- Inside an examined workspace, the excluded groups were not entered (a workspace's edits to "
               "`CascadeLab/`, `CascadeMemory/Corpus/`, `sources/` and the like are not in this account), and "
@@ -114,10 +119,15 @@ def render():
         for e in rest:
             w = e.get("why_not_copied", "")
             why[w.split(":")[0].split(" (")[0] if not w.startswith(("identical", "earlier")) else w.split(",")[0]] += 1
-        L += [f"### Listed, not copied: {len(rest)} files", ""]
-        L += table(["workspace", "path", "decls", "why"],
-                   [(code(e["workspace"]), code(e["path"]), e["declarations"], e.get("why_not_copied", ""))
-                    for e in sorted(rest, key=lambda e: (e["workspace"], e["path"]))])
+        L += [f"### Listed, not copied: {len(rest)} files", "",
+              "By workspace and reason; each file, with its digest, is in `population.workspaces.json`.", ""]
+        groups = collections.OrderedDict()
+        for e in sorted(rest, key=lambda e: (e.get("why_not_copied", ""), e["workspace"], e["path"])):
+            groups.setdefault((e.get("why_not_copied", ""), e["workspace"]), []).append(e)
+        L += table(["why", "workspace", "files", "decls", "paths"],
+                   [(why, code(w), len(es), sum(e["declarations"] for e in es),
+                     ", ".join(code(e["path"]) for e in es[:3]) + (" …" if len(es) > 3 else ""))
+                    for (why, w), es in groups.items()])
         L += [""]
 
     # ---- alternates
@@ -182,34 +192,45 @@ def render():
                    [(m["card"], code(m["decl"]), m["status"],
                      code((m.get("commit") or m.get("build") or "")[:12]) + (" " + code(m["path"]) if m.get("path") else ""))
                     for m in inp["missing_evidence"]])
+        hit = [m for m in inp["missing_evidence"] + inp["by_name_only"] if m.get("in_added_files")]
+        arch_hit = {d: v for a in inp["archive_citations"] for d, v in (a.get("in_added_files") or {}).items()}
+        L += ["", f"Of these and the {len(inp['by_name_only'])} by-name citations, {len(hit)} name a declaration that a file "
+              f"added from a workspace or an alternate holds" + (": " + "; ".join(
+                  f"{m['card']} {code(m['decl'])} in {code(m['in_added_files'][0])}" for m in hit[:12]) if hit else "")
+              + f". Of the archive declarations, {len(arch_hit)} do."]
         L += ["", "`exp_unresolved_path`: the cited commit is in Git and no file at it holds the declaration. "
               "`exp_decl_not_found_in_file`: the cited file is there and the declaration is not in it. "
               "`not_found_anywhere`: no pin, and neither the release nor Git history holds the name.", ""]
         ex = inp["experimental_index"]
         fl = ex["failures"]
         refused = [f for f in fl if f.get("refused_by_path")]
-        in_tree = [f for f in fl if f.get("tree_path")]
-        other = [f for f in fl if not f.get("refused_by_path") and not f.get("tree_path")]
+        failed = [f for f in fl if not f.get("refused_by_path")]
+
+        def states(fs):
+            return ", ".join(f"{v} {k} locally" for k, v in sorted(collections.Counter(f.get("local_build") for f in fs).items())) or "none"
         L += [f"## The server's experimental index: {ex['units_not_compiled']} units not compiled", "",
               f"Of {ex['units']} units (a file at a commit), {ex['units_indexed']} are indexed and "
               f"{ex['units_not_compiled']} did not compile (build {ex['build']}, pass of {ex['pass_finished']}). "
               f"The `status` reply lists {ex['failures_listed']} of them; the other "
               f"{ex['units_not_compiled'] - ex['failures_listed']} are named only in the server's own state "
               "(`STATE/expindex/pointers.json`) and were not read.", "",
-              f"- {len(refused)} listed units were refused for their path, not for their Lean (files under "
-              + ", ".join(sorted({code(f['excluded_group']) for f in refused if f.get('excluded_group')}) or ["other paths"])
-              + ", outside the experimental source trees); they are in the excluded groups above.",
-              f"- {len(in_tree)} are files of the tree: "
-              + ", ".join(f"{v} {k} locally" for k, v in sorted(collections.Counter(f.get("local_build") for f in in_tree).items()))
-              + f"; {sum(1 for f in in_tree if f.get('same_version_as_tree'))} at the very version the index tried.",
-              f"- {len(other)} are neither.", ""]
+              f"- {len(refused)} listed units were refused for their path, not for their Lean (the index reads only "
+              f"its experimental source trees): {sum(1 for f in refused if f.get('tree_path'))} are files of the tree ("
+              + states([f for f in refused if f.get("tree_path")]) + f"), {sum(1 for f in refused if not f.get('tree_path'))} "
+              "are in the excluded groups " + ", ".join(sorted({code(f['excluded_group']) for f in refused if f.get('excluded_group')})) + ".",
+              f"- {len(failed)} listed units failed in Lean on the server: {sum(1 for f in failed if f.get('tree_path'))} "
+              "are files of the tree (" + states([f for f in failed if f.get("tree_path")]) + "; "
+              f"{sum(1 for f in failed if f.get('same_version_as_tree'))} at the very version the index tried), "
+              f"{sum(1 for f in failed if not f.get('tree_path'))} are not.", ""]
         L += table(["unit (commit, path)", "file in the tree", "same version", "local build", "server's error"],
-                   [(code(f["source"].split(":")[-1][:10]) + " " + code(f["path"]), code(f.get("tree_path")) or
-                     ("excluded group " + code(f["excluded_group"]) if f.get("excluded_group") else "not in the tree"),
+                   [(code(f["source"].split(":")[-1][:10]) + " " + code(f["path"]), code(f.get("tree_path")),
                      {True: "yes", False: "no", None: ""}[f.get("same_version_as_tree")], f.get("local_build") or "",
                      "path refused" if f.get("refused_by_path") else f["error"][-90:])
-                    for f in sorted(fl, key=lambda f: (bool(f.get("refused_by_path")), f["path"], f["source"]))])
-        L += [""]
+                    for f in sorted(fl, key=lambda f: (bool(f.get("refused_by_path")), f["path"], f["source"]))
+                    if f.get("tree_path")])
+        L += ["", "Units in the excluded groups: " + ", ".join(
+            code(f["path"]) + "@" + f["source"].split(":")[-1][:8] for f in sorted(fl, key=lambda f: f["path"])
+            if not f.get("tree_path")) + ".", ""]
 
     # ---- plainly
     L += ["## Not read", ""]
