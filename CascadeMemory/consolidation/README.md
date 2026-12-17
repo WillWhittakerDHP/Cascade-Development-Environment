@@ -173,7 +173,15 @@ build (so Mathlib is exactly the one it names); otherwise it is refused, and nee
 
 The sequence, for candidate commit `SHA` of Cascade and workspace `WS` (a research workspace created from the exact
 revision of the tree to build). Step 1 runs where a checkout of Cascade is; the rest are `python_script` calls in
-`WS`, script `CascadeMemory/consolidation/candidate.py`.
+`WS`, script `CascadeMemory/consolidation/candidate.py`. Steps 1 to 4 are also one command from that machine:
+
+    python3 CascadeMemory/consolidation/candidate.py prepare --workspace WS --cascade <Cascade checkout> \
+        --commit SHA --commission C --participant-id P
+
+It sends, stages and compiles, asks again while the build runs, and prints the build ID and the arguments of step 5.
+Add `--with-tools` when the workspace's revision predates `candidate.py`: it first writes this checkout's `tree.py`,
+`candidate.py` and `index.py` into the workspace as uncommitted files. The Lab calls it makes are `file_write` and
+`python_script`, with a cloud session's own credentials or `CASCADE_LAB_TOKEN`.
 
 | Step | Where | Command or arguments |
 |---|---|---|
@@ -203,7 +211,10 @@ revision of the tree to build). Step 1 runs where a checkout of Cascade is; the 
   `.work/consolidation`, `.work/ce36` or the committed `index/`. Receipts, dump and families carry the candidate's
   build ID and kind, and `families.py` treats only `server-ordinary` as the adopted foundation.
 - **A later commit of the candidate** repeats steps 1 to 5 with the new `SHA`: it gets its own directory and build
-  ID, and the earlier candidate and its results are untouched.
+  ID, and the earlier candidate and its results are untouched. A candidate belongs to the workspace it was compiled
+  in, so a new revision of the tree in a new workspace prepares it again (about ten minutes for Cascade today).
+- **A changed tool is a changed build.** The tree builder's receipts carry the hash of `tree.py`; after replacing it
+  in a workspace, the tree is compiled again. A completed candidate is not: `build` checks and reports it.
 
 What this establishes: the research tree and the maintained subjects elaborate, or fail to, against the candidate's
 compiled libraries on the server. What it does not: it is not a Lake build, a native check or an adoption, and the

@@ -8,6 +8,9 @@ sources are brought into the workspace's git-ignored scratch area, checked again
 and compiled there, module by module, against those packages.  Nothing outside the workspace changes.
 
     on a machine with a checkout of Cascade:
+    candidate.py prepare --workspace WS --cascade DIR --commit SHA [--commission C --participant-id P]
+                                   upload, stage and build below in one command (Lab `file_write` and
+                                   `python_script`), asking again until the build is complete; prints the build ID
     candidate.py upload --workspace WS --cascade DIR --commit SHA [--commission C --participant-id P]
                                    archive NATIVE/LEAN at SHA, print its source digest (release_check's
                                    `lean_tree_sha256`) and write the archive into WS (Lab `file_write`)
@@ -49,6 +52,8 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
+import urllib.error
 import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -56,6 +61,7 @@ sys.path.insert(0, str(HERE))
 import tree
 
 PROJECT = "NATIVE/LEAN"                    # Cascade's Lean project in its repository
+TOOL = "CascadeMemory/consolidation/candidate.py"
 PART = 1_400_000                           # characters of one uploaded part (a workspace file holds 2,000,000 bytes)
 LAB_API = "https://api.cascadelab.dev/api/v1"
 COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -117,33 +123,105 @@ def cmd_pack(a):
     print(json.dumps({**manifest, "parts": len(parts), "written": str(out)}))
 
 
-def cmd_upload(a):
+class Cut(Exception):
+    """A Lab request that ended without an answer (the gateway cuts one at about 300 s; the job goes on)."""
+
+
+def lab(tool, body, timeout=330):
+    """One call of the Lab's REST interface.  A cloud session's proxy adds the credentials; elsewhere
+    `CASCADE_LAB_TOKEN` is sent, to the production endpoint only."""
+    req = urllib.request.Request(f"{LAB_API}/{tool}", json.dumps(body).encode(), {"content-type": "application/json"})
+    if os.environ.get("CASCADE_LAB_TOKEN"):
+        req.add_unredirected_header("Authorization", f"Bearer {os.environ['CASCADE_LAB_TOKEN']}")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            reply = json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        text = e.read().decode("utf-8", "replace")[:300]
+        if e.code >= 500:
+            raise Cut(f"{tool}: HTTP {e.code} {text}") from e
+        raise SystemExit(f"the Lab refused {tool}: HTTP {e.code} {text}") from e
+    except (OSError, ValueError) as e:
+        raise Cut(f"{tool}: {type(e).__name__}: {e}") from e
+    if not reply.get("ok"):
+        raise SystemExit(f"the Lab refused {tool}: {str(reply.get('error'))[:300]}")
+    return reply["result"]
+
+
+def attribution(a):
+    if bool(a.commission) != bool(a.participant_id):
+        raise SystemExit("supply both --commission and --participant-id, or neither")
+    return {"commission": a.commission, "participant_id": a.participant_id} if a.commission else {}
+
+
+def put(a, path, content):
+    done = lab("file_write", {"workspace": a.workspace, "path": path, "content": content, **attribution(a)})
+    if done.get("sha256") != hashlib.sha256(content.encode()).hexdigest():
+        raise SystemExit(f"the Lab did not store {path} as sent")
+
+
+def upload(a):
     """Write the archive into the workspace's scratch area.  The Lab's `file_write` is the only call made."""
     candidate_path(a)                                         # the commit's form
     manifest, parts = pack(a.cascade, a.commit)
-    if bool(a.commission) != bool(a.participant_id):
-        raise SystemExit("supply both --commission and --participant-id, or neither")
     where = (a.dir or f".work/candidate/{a.commit[:12]}") + "/upload"
-    token = os.environ.get("CASCADE_LAB_TOKEN")
-    files = [(f"part-{i:02d}.b64", part) for i, part in enumerate(parts)]
-    files.append(("MANIFEST.json", json.dumps(manifest, indent=1) + "\n"))
-    for name, content in files:
-        body = {"workspace": a.workspace, "path": f"{where}/{name}", "content": content}
-        if a.commission:
-            body.update(commission=a.commission, participant_id=a.participant_id)
-        req = urllib.request.Request(f"{LAB_API}/file_write", json.dumps(body).encode(),
-                                     {"content-type": "application/json"})
-        if token:
-            req.add_unredirected_header("Authorization", f"Bearer {token}")
-        with urllib.request.urlopen(req, timeout=300) as r:
-            reply = json.loads(r.read().decode())
-        if not reply.get("ok") or reply["result"].get("sha256") != hashlib.sha256(content.encode()).hexdigest():
-            raise SystemExit(f"the Lab did not store {name}: {str(reply)[:300]}")
-    print(json.dumps({"workspace": a.workspace, "uploaded": where, "commit": a.commit,
-                      "lean_tree_sha256": manifest["lean_tree_sha256"], "lean_files": manifest["lean_files"],
-                      "parts": len(parts),
-                      "next": ["CascadeMemory/consolidation/candidate.py", "stage", "--commit", a.commit,
-                               "--tree-sha256", manifest["lean_tree_sha256"]]}))
+    for i, part in enumerate(parts):
+        put(a, f"{where}/part-{i:02d}.b64", part)
+    put(a, f"{where}/MANIFEST.json", json.dumps(manifest, indent=1) + "\n")
+    return {"workspace": a.workspace, "uploaded": where, "commit": a.commit,
+            "lean_tree_sha256": manifest["lean_tree_sha256"], "lean_files": manifest["lean_files"],
+            "parts": len(parts)}
+
+
+def cmd_upload(a):
+    done = upload(a)
+    print(json.dumps({**done, "next": [TOOL, "stage", "--commit", a.commit, "--tree-sha256", done["lean_tree_sha256"]]}))
+
+
+def job(a, args, timeout=3500):
+    """Run this tool in the workspace: (exit code, last JSON line of its output or None, end of its stderr)."""
+    done = lab("python", {"workspace": a.workspace, "script": TOOL, "args": args, "timeout": timeout, **attribution(a)})
+    said = None
+    for line in reversed((done.get("stdout") or "").strip().splitlines()):
+        try:
+            said = json.loads(line)
+            break
+        except ValueError:
+            continue
+    return (done.get("job") or {}).get("exit"), said, (done.get("stderr_tail") or "")[-600:]
+
+
+def cmd_prepare(a):
+    """Steps 1 to 4 from one place: send the sources, stage them, compile the candidate, report its build ID."""
+    where = ["--dir", a.dir] if a.dir else []
+    if a.with_tools:              # a workspace whose revision predates these tools gets them as uncommitted files
+        for name in ("tree.py", "candidate.py", "index.py"):
+            put(a, f"CascadeMemory/consolidation/{name}", (HERE / name).read_text(encoding="utf-8"))
+    sent = upload(a)
+    code, said, err = job(a, ["stage", "--commit", a.commit, *where, "--tree-sha256", sent["lean_tree_sha256"]], 600)
+    if code != 0 or not said or said.get("lean_tree_sha256") != sent["lean_tree_sha256"]:
+        raise SystemExit(f"staging failed in {a.workspace}: {err or said}")
+    for attempt in range(a.tries):
+        try:
+            code, said, err = job(a, ["build", "--commit", a.commit, *where, "-j", str(a.j)])
+        except Cut as cut:                                   # the job goes on; ask again
+            print(f"no answer yet ({cut}); asking again", file=sys.stderr, flush=True)
+            time.sleep(20)
+            continue
+        if code == 0 and said and said.get("state") == "complete":
+            print(json.dumps({"workspace": a.workspace, "commit": a.commit, "build_id": said["build_id"],
+                              "kind": "server-candidate", "lean_tree_sha256": sent["lean_tree_sha256"],
+                              "run": [TOOL, "run", "--commit", a.commit, *where, "--", "tree.py", "build", "-j", "8",
+                                      "--quiet", "--expect-build", said["build_id"]]}))
+            return 0
+        if "is in use" in err:                               # an earlier request's job is still compiling
+            time.sleep(30)
+            continue
+        print(json.dumps({"workspace": a.workspace, "commit": a.commit, "state": "failed",
+                          "said": said, "stderr": err}, indent=1))
+        return 1
+    raise SystemExit(f"the candidate build in {a.workspace} gave no result in {a.tries} requests; "
+                     "ask again, or read its state with candidate.py id")
 
 
 def cmd_stage(a):
@@ -288,8 +366,12 @@ def main(argv=None):
         p.add_argument("--dir", help="the candidate's directory in the checkout (default .work/candidate/<12 of commit>)")
         return p
     p = add("pack"); p.add_argument("--cascade", required=True); p.add_argument("--out", required=True)
-    p = add("upload"); p.add_argument("--cascade", required=True); p.add_argument("--workspace", required=True)
-    p.add_argument("--commission"); p.add_argument("--participant-id")
+    for name in ("upload", "prepare"):
+        p = add(name); p.add_argument("--cascade", required=True); p.add_argument("--workspace", required=True)
+        p.add_argument("--commission"); p.add_argument("--participant-id")
+    p.add_argument("-j", type=int, default=6); p.add_argument("--tries", type=int, default=60)
+    p.add_argument("--with-tools", action="store_true",
+                   help="first write this checkout's tree.py, candidate.py and index.py into the workspace")
     p = add("stage"); p.add_argument("--tree-sha256", required=True)
     p = add("build"); p.add_argument("-j", type=int, default=4); p.add_argument("--timeout", type=int, default=3000)
     p.add_argument("--without", nargs="*", default=[], help="default-target libraries to leave out")
@@ -298,8 +380,8 @@ def main(argv=None):
     p = add("id"); p.add_argument("--expect-base")
     p = add("run"); p.add_argument("command", nargs=argparse.REMAINDER)
     a = ap.parse_args(argv)
-    return {"pack": cmd_pack, "upload": cmd_upload, "stage": cmd_stage, "build": cmd_build, "id": cmd_id,
-            "run": cmd_run}[a.cmd](a)
+    return {"pack": cmd_pack, "upload": cmd_upload, "prepare": cmd_prepare, "stage": cmd_stage, "build": cmd_build,
+            "id": cmd_id, "run": cmd_run}[a.cmd](a)
 
 
 if __name__ == "__main__":

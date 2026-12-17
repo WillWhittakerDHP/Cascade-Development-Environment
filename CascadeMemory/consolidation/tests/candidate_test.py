@@ -259,6 +259,43 @@ class CandidateTest(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "Lab research workspace"):
                 tree.lean_env("candidate-anything")
 
+    def test_prepare_asks_again_until_the_build_answers(self):
+        """The local driver against a Lab that stores files, runs the staged tool, cuts one request and reports a
+        build still running once."""
+        stored, events = {}, ["cut", "in use"]
+
+        def lab(tool, body, timeout=330):
+            self.assertEqual((body["workspace"], body["commission"], body["participant_id"]), ("ws", "CE-00", "e"))
+            if tool == "file_write":
+                path = self.repo / body["path"]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(body["content"])
+                stored[body["path"]] = True
+                return {"sha256": hashlib.sha256(body["content"].encode()).hexdigest()}
+            self.assertEqual((tool, body["script"]), ("python", candidate.TOOL))
+            if body["args"][0] == "build" and events:
+                if events.pop(0) == "cut":
+                    raise candidate.Cut("upstream request failed")
+                return {"job": {"exit": 1}, "stdout": "", "stderr_tail": "the build directory is in use: /work/x\n"}
+            with (patch.object(tree.subprocess, "run", side_effect=self.fake_compile),
+                  patch("builtins.print") as said):
+                code = candidate.main(body["args"])
+            return {"job": {"exit": code or 0}, "stdout": "\n".join(str(c.args[0]) for c in said.call_args_list),
+                    "stderr_tail": ""}
+
+        argv = ["prepare", "--commit", self.commit, "--cascade", str(self.cascade), "--workspace", "ws",
+                "--commission", "CE-00", "--participant-id", "e"]
+        with (patch.object(candidate, "lab", side_effect=lab), patch.object(candidate.time, "sleep") as slept,
+              patch("builtins.print") as said):
+            code = candidate.main(argv)
+        self.assertEqual([c.args[0] for c in slept.call_args_list], [20, 30])
+        done = json.loads(said.call_args_list[-1].args[0])
+        self.assertEqual((code, events, done["kind"]), (0, [], "server-candidate"))
+        self.assertEqual(done["build_id"], self.use(done["build_id"])[2]["build_id"])
+        self.assertEqual(done["run"][-1], done["build_id"])
+        self.assertEqual(sorted(stored), sorted(f".work/candidate/{self.commit[:12]}/upload/{n}"
+                                                for n in ("MANIFEST.json", "part-00.b64")))
+
     def test_run_names_the_candidate_for_one_command(self):
         with patch.object(candidate.subprocess, "call", return_value=0) as call:
             self.run_tool("run", "--", "tree.py", "status")
