@@ -717,6 +717,14 @@ def cmd_trial(a):
         _p({"error": "execution failed", "why": f"{type(e).__name__}: {e}"}); return 2
 
 
+def cmd_existing(a):
+    """What already exists (CE-36): the words go unchanged to CascadeMemory/consolidation/existing.py of this checkout,
+    and its output and exit status come back unchanged.  Exit 2 with `"error": "unavailable"` when the checkout has no
+    such script."""
+    from . import existing
+    return existing.main(a.args)
+
+
 def cmd_capabilities(a):
     from .registry import render
     print(render())
@@ -760,6 +768,12 @@ def cmd_freshness(a):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    # `existing`: every word after it belongs to the repository's script, its options included, so it is taken here
+    # and not by this parser (which would claim a leading option).  The foundation selection does not bear on it.
+    i = 2 if argv[:1] == ["--foundation"] else 1 if argv[:1] and argv[0].startswith("--foundation=") else 0
+    if argv[i:i + 1] == ["existing"]:
+        from . import existing
+        return existing.main(argv[i + 1:])
     from .bank import everyday
     if everyday.is_everyday(argv):              # the living bank's everyday commands (server bank by default)
         return everyday.main(argv)
@@ -901,6 +915,10 @@ def main(argv=None):
     s.add_argument("action", choices=["validate", "render", "template"]); s.add_argument("file", nargs="?")
     s.add_argument("--index", action="append"); s.add_argument("--allow-stale", action="store_true")
     s.add_argument("--run", action="store_true", help="execute lean_file evidence with the Lab Lean runner"); s.set_defaults(f=cmd_trace)
+    s = sp.add_parser("existing", add_help=False, help="what already exists under another name, in adopted or research "
+                      "Lean (read-only): name DECL · file PATH.lean · family ID · residuals · coverage; runs "
+                      "CascadeMemory/consolidation/existing.py of this checkout (`existing -h` is its own help)")
+    s.add_argument("args", nargs=argparse.REMAINDER); s.set_defaults(f=cmd_existing)
     s = sp.add_parser("capabilities", help="the capability index"); s.set_defaults(f=cmd_capabilities)
     s = sp.add_parser("selftest", help="run the Lab tests (--lean: also Lean-backed tests; NAME...: only those instruments)")
     s.add_argument("--lean", action="store_true"); s.add_argument("names", nargs="*", metavar="NAME")
@@ -929,7 +947,8 @@ def main(argv=None):
 
 
 # Commands that never read the foundation's scratch source (no extraction is done for them).
-NO_SCRATCH = {"bank", "capabilities", "gen", "history", "observability", "legacy-convert", "verify-lab", "setup", "up", "freshness"}
+NO_SCRATCH = {"bank", "capabilities", "gen", "history", "observability", "legacy-convert", "verify-lab", "setup", "up", "freshness",
+              "existing"}
 
 
 if __name__ == "__main__":
