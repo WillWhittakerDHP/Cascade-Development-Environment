@@ -105,11 +105,11 @@ theorem transfer_iff :
 /-- The conclusion of `futFull_transfer` is equivalent to `HWeakFull`. -/
 theorem futFull_transfer_iff :
     (∀ (s : S₁) (w : List Op₁),
-      Fut act₂ obs₂ (runOps act₂ (τ s) (w.flatMap ω)) (τ (runOps act₁ s w))) ↔
+      EntryLedger.Fut act₂ obs₂ Set.univ (runOps act₂ (τ s) (w.flatMap ω)) (τ (runOps act₁ s w))) ↔
     HWeakFull act₁ act₂ obs₂ ω τ := by
   constructor
-  · intro C s o u q
-    have := C s [o] u q
+  · intro C s o u hu
+    have := C s [o] u hu
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, runOps_cons,
       runOps_nil] at this
     exact this.symm

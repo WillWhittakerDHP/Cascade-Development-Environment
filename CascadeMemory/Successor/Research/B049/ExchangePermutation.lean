@@ -12,7 +12,7 @@ of further reports: the future equivalence of research card pg9r8kkf (§1) for t
 reports.  (This file first restated it as its own `FutEq δ D`.)
 
 Main results
-* `futEq_equivalence`, `futEq_step`, `futEq_after`: an equivalence and a congruence.
+* `fut_univ_equivalence`, `fut_univ_step`, `fut_univ_runOps`: an equivalence and a congruence.
 * `perm_futEq_of_exchangeOn`: local exchange (up to future equivalence) of `Y`-reports at every state of a
   `δ`-closed set `R` gives future equivalence for every permutation of a list of `Y`-reports, from any
   state of `R`.
@@ -31,7 +31,7 @@ namespace B049.ExchangePermutation
 variable {S X α : Type*}
 
 
-open EntryLedger (Fut)
+open EntryLedger (Fut fut_univ_equivalence fut_univ_step fut_univ_runOps)
 
 section Basic
 
@@ -39,19 +39,6 @@ variable {δ : S → X → S} {D : S → α}
 
 /-- Future-equivalent states have the same present diagnosis (the empty continuation). -/
 theorem futEq_diag {s t : S} (h : Fut δ D Set.univ s t) : D s = D t := h [] (by simp)
-
-/-- Future equivalence for all reports is an equivalence relation. -/
-theorem futEq_equivalence : Equivalence (Fut δ D (Set.univ : Set X)) :=
-  ⟨fun _ _ _ => rfl, fun h ys hys => (h ys hys).symm, fun h₁ h₂ ys hys => (h₁ ys hys).trans (h₂ ys hys)⟩
-
-/-- Congruence for one report. -/
-theorem futEq_step {s t : S} (h : Fut δ D Set.univ s t) (x : X) : Fut δ D Set.univ (δ s x) (δ t x) :=
-  fun ys _ => h (x :: ys) (by simp)
-
-/-- Congruence for a list of reports. -/
-theorem futEq_after {s t : S} (h : Fut δ D Set.univ s t) (xs : List X) :
-    Fut δ D Set.univ (EntryLedger.runOps δ s xs) (EntryLedger.runOps δ t xs) := fun ys _ => by
-  rw [← EntryLedger.runOps_append, ← EntryLedger.runOps_append]; exact h _ (by simp)
 
 end Basic
 
@@ -89,7 +76,7 @@ theorem perm_futEq_of_exchangeOn (hR : ClosedUnder δ R) (hex : ExchangeOn δ D 
     ∀ s ∈ R, Fut δ D Set.univ (EntryLedger.runOps δ s xs) (EntryLedger.runOps δ s xs') := by
   revert hY
   induction hp with
-  | nil => intro _ s _; exact futEq_equivalence.refl _
+  | nil => intro _ s _; exact fut_univ_equivalence.refl _
   | cons x _ ih =>
     intro hY s hs
     simp only [EntryLedger.runOps_cons]
@@ -97,10 +84,10 @@ theorem perm_futEq_of_exchangeOn (hR : ClosedUnder δ R) (hex : ExchangeOn δ D 
   | swap x y l =>
     intro hY s hs
     simp only [EntryLedger.runOps_cons]
-    exact futEq_after (hex s hs y (hY y (by simp)) x (hY x (by simp))) l
+    exact fut_univ_runOps (hex s hs y (hY y (by simp)) x (hY x (by simp))) l
   | trans h₁ _ ih₁ ih₂ =>
     intro hY s hs
-    exact futEq_equivalence.trans (ih₁ hY s hs)
+    exact fut_univ_equivalence.trans (ih₁ hY s hs)
       (ih₂ (fun a ha => hY a (h₁.mem_iff.mpr ha)) s hs)
 
 /-- **Block permutation inside a longer history.**  With exchange for `Y`-reports on a closed
@@ -110,7 +97,7 @@ theorem block_perm_futEq (hR : ClosedUnder δ R) (hex : ExchangeOn δ D R Y) {s 
     (hs : s ∈ R) (pre suf : List X) {b b' : List X} (hp : b.Perm b') (hY : ∀ x ∈ b, x ∈ Y) :
     Fut δ D Set.univ (EntryLedger.runOps δ s (pre ++ b ++ suf)) (EntryLedger.runOps δ s (pre ++ b' ++ suf)) := by
   simp only [EntryLedger.runOps_append]
-  exact futEq_after (perm_futEq_of_exchangeOn hR hex hp hY _ (hR.runMem hs pre)) suf
+  exact fut_univ_runOps (perm_futEq_of_exchangeOn hR hex hp hY _ (hR.runMem hs pre)) suf
 
 /-- On a closed set, local exchange is equivalent to permutation invariance of `Y`-lists. -/
 theorem exchangeOn_iff_perm (hR : ClosedUnder δ R) :

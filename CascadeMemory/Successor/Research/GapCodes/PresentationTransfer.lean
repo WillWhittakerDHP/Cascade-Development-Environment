@@ -1,7 +1,7 @@
 import Mathlib
 import Research.EntryLedger
 
-open EntryLedger (runOps runOps_nil runOps_cons runOps_append)
+open EntryLedger (runOps runOps_nil runOps_cons runOps_append Fut fut_univ_equivalence fut_univ_runOps)
 
 
 /-!
@@ -10,7 +10,8 @@ open EntryLedger (runOps runOps_nil runOps_cons runOps_append)
 Two deterministic presentations `(S₁, Op₁, act₁, Q₁, A₁, obs₁)` and `(S₂, …)`, with a
 correspondence `σ : Q₁ → Q₂`, `ρ : A₁ → A₂`, `ω : Op₁ → List Op₂`, `τ : S₁ → S₂`.
 
-* `Fut act obs s s'`: full future equivalence (every word, every question).
+* `Fut act obs Set.univ s s'` (`EntryLedger.Fut` at the whole repertoire, with the observation
+  `obs : S → Q → A` valued in answer functions): full future equivalence (every word, every question).
 * `FutR act₂ obs₂ σ ω t t'`: restricted future equivalence: only words of the form `ω* w`
   (= `w.flatMap ω`, concatenations of translated operations) and only questions `σ q`.
 * `HStrong`: `τ (act₁ s o) = runOps act₂ (τ s) (ω o)`.
@@ -18,7 +19,7 @@ correspondence `σ : Q₁ → Q₂`, `ρ : A₁ → A₂`, `ω : Op₁ → List 
 
 B1 `hweak_of_hstrong`; B2 `obs_transfer`; B3 `fut_iff_futR`; B4 the example `Ex` separates
 `HWeak` from `HStrong`, and a native question or native operation detects the difference.
-Also: `HWeakFull` (full `Fut₂` instead of `FutR`) makes the translated run future-equivalent to the
+Also: `HWeakFull` (full `Fut` instead of `FutR`) makes the translated run future-equivalent to the
 translation of the source run for the whole native repertoire (`futFull_transfer`).
 -/
 
@@ -28,10 +29,6 @@ universe u v w x y z
 
 
 attribute [simp] runOps_nil runOps_cons
-
-/-- Full future equivalence. -/
-def Fut {S Op Q A : Type*} (act : S → Op → S) (obs : S → Q → A) (s s' : S) : Prop :=
-  ∀ (w : List Op) (q : Q), obs (runOps act s w) q = obs (runOps act s' w) q
 
 /-- Future equivalence restricted to `σ`-questions and `ω*`-words. -/
 def FutR {S₂ Op₁ Op₂ Q₁ Q₂ A₂ : Type*} (act₂ : S₂ → Op₂ → S₂) (obs₂ : S₂ → Q₂ → A₂)
@@ -52,17 +49,17 @@ def HWeak : Prop := ∀ s o, FutR act₂ obs₂ σ ω (τ (act₁ s o)) (runOps 
 def HStrong : Prop := ∀ s o, τ (act₁ s o) = runOps act₂ (τ s) (ω o)
 
 /-- Full-repertoire version of `HWeak`. -/
-def HWeakFull : Prop := ∀ s o, Fut act₂ obs₂ (τ (act₁ s o)) (runOps act₂ (τ s) (ω o))
+def HWeakFull : Prop := ∀ s o, Fut act₂ obs₂ Set.univ (τ (act₁ s o)) (runOps act₂ (τ s) (ω o))
 
 /-- B1. -/
 theorem hweak_of_hstrong (h : HStrong act₁ act₂ ω τ) : HWeak act₁ act₂ obs₂ σ ω τ := by
   intro s o w q; rw [h s o]
 
 theorem hweakFull_of_hstrong (h : HStrong act₁ act₂ ω τ) : HWeakFull act₁ act₂ obs₂ ω τ := by
-  intro s o w q; rw [h s o]
+  intro s o w _; rw [h s o]
 
 theorem hweak_of_hweakFull (h : HWeakFull act₁ act₂ obs₂ ω τ) : HWeak act₁ act₂ obs₂ σ ω τ := by
-  intro s o w q; exact h s o _ _
+  intro s o w q; exact congrFun (h s o _ (fun _ _ => Set.mem_univ _)) _
 
 /-- B2. Under `HObs` and `HWeak`, all observable answers agree after every sequence of source
 operations run on the source and, translated, on the target. -/
@@ -77,39 +74,31 @@ theorem obs_transfer (hobs : HObs obs₁ obs₂ σ ρ τ) (hw : HWeak act₁ act
 
 /-- B3 (preservation, no injectivity needed). -/
 theorem futR_of_fut (hobs : HObs obs₁ obs₂ σ ρ τ) (hw : HWeak act₁ act₂ obs₂ σ ω τ)
-    {s s' : S₁} (h : Fut act₁ obs₁ s s') : FutR act₂ obs₂ σ ω (τ s) (τ s') := by
+    {s s' : S₁} (h : Fut act₁ obs₁ Set.univ s s') : FutR act₂ obs₂ σ ω (τ s) (τ s') := by
   intro w q
   rw [obs_transfer act₁ act₂ obs₁ obs₂ σ ρ ω τ hobs hw, obs_transfer act₁ act₂ obs₁ obs₂ σ ρ ω τ hobs hw,
-    h w q]
+    h w (fun _ _ => Set.mem_univ _)]
 
 /-- B3. With `ρ` injective, `τ` preserves and reflects future equivalence (target side restricted
 to `σ`-questions and `ω*`-words). -/
 theorem fut_iff_futR (hobs : HObs obs₁ obs₂ σ ρ τ) (hw : HWeak act₁ act₂ obs₂ σ ω τ)
     (hρ : Function.Injective ρ) (s s' : S₁) :
-    Fut act₁ obs₁ s s' ↔ FutR act₂ obs₂ σ ω (τ s) (τ s') := by
-  refine ⟨futR_of_fut act₁ act₂ obs₁ obs₂ σ ρ ω τ hobs hw, fun h w q => hρ ?_⟩
+    Fut act₁ obs₁ Set.univ s s' ↔ FutR act₂ obs₂ σ ω (τ s) (τ s') := by
+  refine ⟨futR_of_fut act₁ act₂ obs₁ obs₂ σ ρ ω τ hobs hw, fun h w _ => funext fun q => hρ ?_⟩
   rw [← obs_transfer act₁ act₂ obs₁ obs₂ σ ρ ω τ hobs hw,
     ← obs_transfer act₁ act₂ obs₁ obs₂ σ ρ ω τ hobs hw]
   exact h w q
 
-/-- Full future equivalence is a congruence for runs. -/
-theorem fut_runOps {S Op Q A : Type*} {act : S → Op → S} {obs : S → Q → A} {t t' : S}
-    (h : Fut act obs t t') (u : List Op) : Fut act obs (runOps act t u) (runOps act t' u) := by
-  intro w q; rw [← runOps_append, ← runOps_append]; exact h _ q
-
-theorem fut_trans {S Op Q A : Type*} {act : S → Op → S} {obs : S → Q → A} {a b c : S}
-    (h₁ : Fut act obs a b) (h₂ : Fut act obs b c) : Fut act obs a c :=
-  fun w q => (h₁ w q).trans (h₂ w q)
-
 /-- With `HWeakFull`, after any source word the translated run is fully future-equivalent
 (every native word, every native question) to the translation of the source run. -/
 theorem futFull_transfer (hw : HWeakFull act₁ act₂ obs₂ ω τ) (w : List Op₁) (s : S₁) :
-    Fut act₂ obs₂ (runOps act₂ (τ s) (w.flatMap ω)) (τ (runOps act₁ s w)) := by
+    Fut act₂ obs₂ Set.univ (runOps act₂ (τ s) (w.flatMap ω)) (τ (runOps act₁ s w)) := by
   induction w generalizing s with
-  | nil => intro u q; rfl
+  | nil => intro u _; rfl
   | cons o w ih =>
     rw [List.flatMap_cons, runOps_append, runOps_cons]
-    exact fut_trans (fut_runOps (fun u q => (hw s o u q).symm) _) (ih (act₁ s o))
+    exact fut_univ_equivalence.trans (fut_univ_runOps (fun u hu => (hw s o u hu).symm) _)
+      (ih (act₁ s o))
 
 end
 
@@ -178,7 +167,8 @@ theorem native_op_distinguishes :
       obs₂ (runOps act₂ (runOps act₂ (τ false) (ω ())) [.swap]) (σ ()) := by decide
 
 theorem not_hweakFull : ¬ HWeakFull act₁ act₂ obs₂ ω τ :=
-  fun h => native_op_distinguishes (h false () [.swap] (σ ()))
+  fun h => native_op_distinguishes
+    (congrFun (h false () [.swap] (fun _ _ => Set.mem_univ _)) (σ ()))
 
 /-- The full separation statement. -/
 theorem separation :

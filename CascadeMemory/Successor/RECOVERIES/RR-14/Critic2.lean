@@ -71,14 +71,11 @@ theorem amalg_of_fdins (S : PreSurgery Γ X Y I) (h : Resolves Γ (val S) S.ins)
   exact ⟨m', hm', (h m hm m' hm' hv).symm, rfl⟩
 
 
-/-- (2b) Strictness of FD ⇒ MVD: amalgamation with neither FD. -/
+/-- (2b) Strictness of FD ⇒ MVD: amalgamation with neither FD.  The first two conjuncts are the
+B1-A03 lead's `B1A03.amalg_without_fd`; the third is `B1B91Lex.prod_no_fdins`. -/
 theorem prod_amalg_no_fd : Amalg prodS ∧ ¬ Resolves Set.univ (val prodS) prodS.out ∧
-    ¬ Resolves Set.univ (val prodS) prodS.ins := by
-  refine ⟨fun m _ m' _ _ => ⟨(m.1, m'.2), trivial, rfl, rfl⟩, fun h => ?_, fun h => ?_⟩
-  · have := h (true, true) trivial (true, false) trivial rfl
-    simp [prodS] at this
-  · have := h (true, true) trivial (false, true) trivial rfl
-    simp [prodS] at this
+    ¬ Resolves Set.univ (val prodS) prodS.ins :=
+  ⟨B1A03.amalg_without_fd.1, B1A03.amalg_without_fd.2, B1B91Lex.prod_no_fdins⟩
 
 /-- (2c) The release's `Unsaturated.S` satisfies both FDs: its failure of saturation is the
 closure clause alone, so it does not witness "an MVD that is not an FD". -/

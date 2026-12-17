@@ -60,6 +60,20 @@ theorem fut_comp {O' : Type*} (g : O → O') {Ω : Set Op} {s s' : S} (h : Fut a
 theorem fut_mono {Ω Ω' : Set Op} (hΩ : Ω ⊆ Ω') {s s' : S} (h : Fut act obs Ω' s s') :
     Fut act obs Ω s s' := fun w hw => h w (fun o ho => hΩ (hw o ho))
 
+/-- Future equivalence for the whole repertoire is an equivalence relation. -/
+theorem fut_univ_equivalence : Equivalence (Fut act obs (Set.univ : Set Op)) :=
+  ⟨fun _ _ _ => rfl, fun h w hw => (h w hw).symm, fun h₁ h₂ w hw => (h₁ w hw).trans (h₂ w hw)⟩
+
+/-- Future equivalence for the whole repertoire is a congruence for one operation. -/
+theorem fut_univ_step {s s' : S} (h : Fut act obs Set.univ s s') (o : Op) :
+    Fut act obs Set.univ (act s o) (act s' o) :=
+  fun w _ => h (o :: w) (by simp)
+
+/-- Future equivalence for the whole repertoire is a congruence for runs. -/
+theorem fut_univ_runOps {s s' : S} (h : Fut act obs Set.univ s s') (u : List Op) :
+    Fut act obs Set.univ (runOps act s u) (runOps act s' u) := fun w _ => by
+  rw [← runOps_append, ← runOps_append]; exact h _ (by simp)
+
 /-- For a set-valued observation, future equivalence is future equivalence of every membership
 question. -/
 theorem fut_set_iff {X : Type*} {obs : S → Set X} {Ω : Set Op} {s s' : S} :
