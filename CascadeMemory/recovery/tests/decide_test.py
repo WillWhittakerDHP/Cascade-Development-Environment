@@ -122,7 +122,7 @@ ok(all("grounds=" + d["grounds"] in d["record_line"] and d["id"] in d["record_li
 ok(D["same:Syn.glue"]["work"] == "mechanical" and "without saying what the machine would do" in D["same:Syn.glue"]["work_reason"],
    "all-mechanical findings with every member read are mechanical work; a missing treatment is said")
 ok(decide._pattern(["The index did not compile A at x; 1 record cites it.", "The index did not compile B at y; 7 record cites it."])
-   == "The index did not compile … at … … record cites it." and decide._pattern(["One thing.", "Another."]) is None
+   == "The index did not compile … at … record cites it." and decide._pattern(["One thing.", "Another."]) is None
    and decide._pattern(["Card a1 has 2 book references used as provenance: Book II.",
                         "Card b2 has 13 book references used as provenance: Book I, Book IV."])
    == "Card … has … book references used as provenance: Book …",
