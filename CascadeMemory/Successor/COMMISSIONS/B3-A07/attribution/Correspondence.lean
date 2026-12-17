@@ -113,13 +113,11 @@ end Transport
 section Relabel
 variable {M A : Type}
 
-/-- The kernel partition of a question. -/
-def Kernel (q : M → A) : M → M → Prop := fun m m' => q m = q m'
-
 /-- A relabelled question has the same kernel. -/
-theorem relabel_same_kernel (q : M → A) (π : A ≃ A) : Kernel (π ∘ q) = Kernel q := by
+theorem relabel_same_kernel (q : M → A) (π : A ≃ A) :
+    Cascade.Relational.ker (π ∘ q) = Cascade.Relational.ker q := by
   funext m m'
-  simp only [Kernel, Function.comp_apply, π.apply_eq_iff_eq]
+  simp only [Cascade.Relational.ker, Function.comp_apply, π.apply_eq_iff_eq]
 
 /-- Its field is the relabelled field; so it is the same field exactly when the field is closed under `π`. -/
 theorem relabel_field (Γ : Set M) (q : M → A) (π : A ≃ A) : Field Γ (π ∘ q) = π '' Field Γ q :=
@@ -138,9 +136,10 @@ theorem relabel_respects_id_iff (Γ : Set M) (q : M → A) (π : A ≃ A) :
 /-- **Same partition and same field, opposite answers everywhere.**  Negation on a two-valued question whose
 field is all of `Bool`. -/
 theorem crossed_same_field_opposite (Γ : Set M) (q : M → Bool) (hall : Field Γ q = Set.univ) :
-    Kernel (fun m => !q m) = Kernel q ∧ Field Γ (fun m => !q m) = Field Γ q ∧ ∀ m, (!q m) ≠ q m := by
+    Cascade.Relational.ker (fun m => !q m) = Cascade.Relational.ker q ∧
+      Field Γ (fun m => !q m) = Field Γ q ∧ ∀ m, (!q m) ≠ q m := by
   refine ⟨?_, ?_, fun m => by cases q m <;> decide⟩
-  · funext m m'; simp only [Kernel, Bool.not_inj_iff]
+  · funext m m'; simp only [Cascade.Relational.ker, Bool.not_inj_iff]
   · rw [show (fun m => !q m) = (fun b => !b) ∘ q from rfl, Field.comp Γ q (fun b => !b)]
     show (fun b => !b) '' Field Γ q = Field Γ q
     rw [hall]
