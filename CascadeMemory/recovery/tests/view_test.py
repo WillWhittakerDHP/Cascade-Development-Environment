@@ -91,6 +91,12 @@ private = (mp / "index-with-text.html").read_text(encoding="utf-8")
 ok("Synthetic body of syn00007" in private and (mp / "index.html").read_text(encoding="utf-8") == html,
    "--with-text writes a separate private copy with the bodies and leaves the default page alone")
 
+ok([k for k, _ in data["pins"]["key"]] == ["memory commit", "repository commit", "release", "subjects' revision"]
+   and "2000-01-01" not in html, "the pins are shown, and no clock time is carried into the page")
+ok(data["card_stats"]["items"]["by"] == {"syn00007": 1, "syn00010": 2} and "count" in data["card_stats"]["items"]["source"]
+   and data["card_stats"]["residue"]["by"]["syn00003"] == 1,
+   "per-record residue and item counts are taken from the stages' own tables", str(data["card_stats"]))
+
 # ---- a stage can add a table, and a stage that departs from the contract is shown as it is
 root2, mp2 = fixture("stages")
 names = json.loads((mp2 / "names.json").read_text())
@@ -116,6 +122,17 @@ ok(next(m for m in st["names"]["measures"] if m["name"] == "claimed zero")["valu
 tb = {t["id"]: t for t in st["extra"]["tables"]}
 ok(len(tb["big"]["rows"]) == 20 and tb["big"]["total"] == 50, "a long table is cut for the page and says how many rows it has")
 ok(tb["ragged"]["columns"] == ["a", "column 2"] and tb["ragged"]["rows"][1] == ["loose"], "a ragged table is shown as it is")
+wide = {"stage": "wide", "snapshot": COMMIT, "measures": [], "unknowns": [], "tables": [
+    {"id": "long", "title": "Long", "columns": ["n", "text"], "rows": [[i, "x" * 200] for i in range(3000)]},
+    {"id": "short", "title": "Short", "columns": ["n"], "rows": [[i] for i in range(300)]}]}
+C.write_json(mp2 / "wide.json", wide)
+r3 = cli(root2, "view.py", "--max-mb", "0.4")
+d3 = json.loads(embedded((mp2 / "index.html").read_text(encoding="utf-8")))
+t3 = {t["id"]: t for s_ in d3["stages"] if s_["stage"] == "wide" for t in s_["tables"]}
+ok(len((mp2 / "index.html").read_bytes()) <= 400_000 and len(t3["long"]["rows"]) < 3000 and t3["long"]["total"] == 3000
+   and len(t3["short"]["rows"]) == 300 and "cut to fit: wide/long" in r3.stdout and d3["limits"]["cut"],
+   "a page over its size limit cuts the largest table first, and says what it cut", r3.stdout[-300:])
+os.remove(mp2 / "wide.json")
 problems = " | ".join(f"{x['where']}: {x['problem']}" for x in d2["view_deviations"])
 ok(all(s in problems for s in ("broken.json: not JSON", "status 'guess'", "unknown measure with a value",
                                "rows and columns differ", "row that is not a list")),

@@ -153,7 +153,10 @@ const DECISION = new Map((DEC.decisions || []).map(d => [d.id, d]));
 const F2D = new Map();
 for (const d of DECISION.values()) for (const c of d.cases) F2D.set(c.id, d.id);
 const BY = { card: new Map(), decl: new Map(), name: new Map(), file: new Map() };
-for (const id of Object.keys(D.findings)) for (const m of D.findings[id].members) if (BY[m[0]]) push(BY[m[0]], m[1], id);
+for (const id of Object.keys(D.findings)) {
+  const f = D.findings[id], named = f.class === "naming" || f.class === "release" || f.stage === "names";
+  for (const m of f.members) if (BY[m[0]] && (m[0] !== "name" || named)) push(BY[m[0]], m[1], id);
+}
 const ROWS = { card: new Map(), decl: new Map() };       // where each record and declaration appears in a stage's tables
 function eachLink(cell, fn) {
   if (Array.isArray(cell)) cell.forEach(c => eachLink(c, fn));
@@ -167,9 +170,6 @@ const CITED = new Map();
 for (const card of Object.keys(D.cites)) for (const n of D.cites[card]) push(CITED, n, card);
 const FIRST = new Set(DEC.first || []);
 const decisionsOf = (type, key) => [...new Set((BY[type].get(key) || []).map(f => F2D.get(f)).filter(Boolean))];
-const tableCount = (key, re) => (ROWS.card.get(key) || []).filter(([si, ti]) => re.test(D.stages[si].tables[ti].id + " " + D.stages[si].tables[ti].title)).length;
-const HAS = re => D.stages.some(s => s.tables.some(t => re.test(t.id + " " + t.title)));
-const RESIDUE = /residue|marker/i, ITEMS = /\bitems?\b|inventory/i;
 
 /* ---------- cells ---------- */
 function cardLink(id, withTitle) {
@@ -272,7 +272,10 @@ function overview() {
   out.push(h("h1", null, "Recovery map of the research memory"));
   out.push(h("p", { class: "lede" }, "Everything here was generated from one pinned, read-only snapshot. Nothing on this page changes the memory, and nothing has been decided by it. An unknown is shown as unknown."));
   out.push(h("h2", null, "Pins"));
-  out.push(D.pins.length ? h("dl", { class: "kv" }, D.pins.map(([k, v]) => [h("dt", null, k), h("dd", { class: "mono" }, String(v))])) : h("p", { class: "box warn" }, "The snapshot has no pins.json."));
+  out.push(D.pins.key.length ? h("dl", { class: "kv" }, D.pins.key.map(([k, v]) => [h("dt", null, k), h("dd", { class: "mono" }, String(v))])) : h("p", { class: "box warn" }, "The snapshot's pins.json names no commit."));
+  if (D.pins.all.length) out.push(h("details", null, h("summary", { class: "small muted" }, "Everything pins.json records (" + fmt(D.pins.all.length) + " entries)"),
+    h("div", { class: "scroll" }, h("table", { class: "small" }, h("tbody", null, D.pins.all.map(([k, v]) => h("tr", null, h("td", { class: "mono" }, k), h("td", { class: "mono" }, String(v)))))))));
+  if (D.limits.cut.length) out.push(h("p", { class: "box warn small" }, "To keep this page small, " + plural(D.limits.cut.length, "long table") + " are cut here (the whole of each is in its stage file in the map directory): " + D.limits.cut.join("; ") + "."));
   const count = { all: DECISION.size, first: FIRST.size, decided: (DEC.decided || []).length, reopened: (DEC.reopened || []).length };
   out.push(h("h2", null, "Decisions"));
   out.push(h("p", null, plural(Object.keys(D.findings).length, "finding"), " from the stages ask ", plural(count.all, "decision"), ". ",
@@ -361,8 +364,9 @@ function decisionView(d, n) {
   out.append(h("div", { class: "cols" }, d.readings.map(r => h("div", { class: "reading" + (rec.option === r.key ? " rec" : "") },
     h("h4", null, h("span", { class: "key mono small" }, r.key), r.label, rec.option === r.key ? [" ", chip("recommended", "decided")] : null),
     h("p", { class: "after small" }, h("span", { class: "muted" }, "After: "), r.after),
-    r.evidence.length ? evidenceList(r.evidence) : h("p", { class: "muted small" }, "No evidence in the findings speaks for this reading.")))));
-  if (d.evidence_unassigned.length) {
+    r.evidence.length ? [evidenceList(r.evidence.slice(0, 6)), r.evidence.length > 6 ? h("p", { class: "muted small" }, "and " + fmt(r.evidence.length - 6) + " more pieces, with their cases below") : null]
+      : h("p", { class: "muted small" }, "No evidence in the findings speaks for this reading.")))));
+  if (d.evidence_unassigned.length && d.cases.length <= 3) {
     const many = d.evidence_unassigned.length > 6;
     const body = [h("p", { class: "muted small" }, "The findings do not say which reading these favor."), evidenceList(d.evidence_unassigned.slice(0, 200)),
       d.evidence_unassigned.length > 200 ? h("p", { class: "muted small" }, "The first 200 are shown; the rest are with their cases below.") : null];
@@ -400,11 +404,15 @@ function decisionView(d, n) {
   let shown = 0;
   const moreBtn = h("button", { class: "act", onclick: () => fill(100) }, "Show more cases");
   function fill(n) { d.cases.slice(shown, shown + n).forEach(c => cases.append(caseNode(c))); shown = Math.min(d.cases.length, shown + n); moreBtn.hidden = shown >= d.cases.length; }
-  if (d.cases.length === 1) { fill(1); out.append(h("h3", null, "The finding behind this"), cases); }
+  if (d.cases.length <= 3) { fill(3); out.append(h("h3", null, d.cases.length === 1 ? "The finding behind this" : "The findings behind this"), cases); }
   else {
     const tally = new Map();
     for (const c of d.cases) { const f = D.findings[c.id]; const k = (f ? f.stage + " · " + f.kind : "?") + " · " + c.work; tally.set(k, (tally.get(k) || 0) + 1); }
-    out.append(h("details", { ontoggle: e => { if (e.target.open && !shown) fill(50); } }, h("summary", null, h("strong", null, plural(d.cases.length, "case") + " under this decision"), h("span", { class: "muted small" }, " — " + [...tally].sort().map(([k, n]) => k + ": " + fmt(n)).join("; ") + (d.cases_settled ? "; already settled where they live: " + fmt(d.cases_settled) : ""))), cases, moreBtn));
+    const head = h("ul", null, d.cases.slice(0, 3).map(c => { const n = caseNode(c), det = n.querySelector("details"); if (det) det.open = true; return n; }));
+    shown = 3;
+    out.append(h("h3", null, plural(d.cases.length, "case") + " under this decision"),
+      h("p", { class: "muted small" }, [...tally].sort().map(([k, n]) => k + ": " + fmt(n)).join("; ") + (d.cases_settled ? "; already settled where they live: " + fmt(d.cases_settled) : "") + ". One choice covers them all; a case that needs a different answer should be split off by the stage that reports it. The first three, with their evidence:"),
+      head, h("details", { ontoggle: e => { if (e.target.open && shown === 3) fill(50); } }, h("summary", null, "The other " + fmt(d.cases.length - 3) + " cases"), cases, moreBtn));
   }
   return out;
 }
@@ -486,7 +494,7 @@ function subnav(here) {
   return h("p", { class: "small" }, [["whole", "Records"], ["tables", "Every stage's tables"], ["decls", "Declarations"]].map(([k, label], i) => [i ? " · " : "", k === here ? h("strong", null, label) : link(k, label)]));
 }
 function whole() {
-  const hasRes = HAS(RESIDUE), hasItems = HAS(ITEMS);
+  const CS = D.card_stats || {};
   const fcount = (id, cls) => (BY.card.get(id) || []).filter(f => !cls || D.findings[f].class === cls).length;
   const cols = [
     { label: "Record", get: r => ({ card: r[RC.id] }) },
@@ -495,8 +503,8 @@ function whole() {
     { label: "Now", get: r => r[RC.current] == null ? null : r[RC.current] ? "current" : "historical" },
     { label: "Lean", title: "Declarations the record cites", num: true, get: r => r[RC.lean] },
     { label: "Maintained", title: "Where a subject has taken the record up", get: r => (D.legacy[r[RC.id]] || []).map(x => x.subject + ": " + x.disposition).join("; ") || null },
-    { label: "Residue", title: hasRes ? "Rows about this record in the residue tables" : "Residue findings about this record", num: true, get: r => hasRes ? tableCount(r[RC.id], RESIDUE) : fcount(r[RC.id], "residue") },
-    { label: "Items", title: "Rows about this record in the item tables", num: true, get: r => hasItems ? tableCount(r[RC.id], ITEMS) : null },
+    { label: "Residue", title: CS.residue ? CS.residue.source : "Residue findings about this record", num: true, get: r => CS.residue ? (CS.residue.by[r[RC.id]] ?? 0) : fcount(r[RC.id], "residue") },
+    { label: "Items", title: CS.items ? CS.items.source : "No stage lists items yet", num: true, get: r => CS.items ? (CS.items.by[r[RC.id]] ?? 0) : null },
     { label: "Findings", num: true, get: r => fcount(r[RC.id]) },
     { label: "Decisions", get: r => decisionsOf("card", r[RC.id]), node: v => v.length ? h("span", null, v.slice(0, 3).map((i, k) => [k ? ", " : "", link("decision=" + i, i, "mono small")]), v.length > 3 ? " +" + (v.length - 3) : null) : h("span", { class: "muted" }, "—") },
   ];

@@ -175,6 +175,12 @@ def normalize(obj, where, dev):
     for k, v in (obj.get("reach") if isinstance(obj.get("reach"), dict) else {}).items():
         if isinstance(v, (int, float)) and not isinstance(v, bool):
             reach[k] = v
+        elif isinstance(v, dict) and v and all(isinstance(x, (int, float)) and not isinstance(x, bool)
+                                               for x in v.values()):
+            dev.add(where, "a reach value that is a table of counts, not a count (shown as " + k
+                    + ":<key>; left out of the ordering)", f"{fid}: {k}")
+            for kk, x in v.items():
+                reach[f"{k}:{kk}"] = x
         else:
             dev.add(where, "a reach value that is not a number (left out of the totals)", f"{fid}: {k}")
     if reach:
@@ -306,6 +312,12 @@ def load_legacy(subjects, dev):
                                                 "sections": list(c.get("sections") or []),
                                                 "source": f"CascadeMemory/subjects/{p.parent.name}/legacy.json"})
     return out, digests
+
+
+def subjects_dir(snapdir):
+    """The subjects as the pull pinned them (snapshot/<commit>/repo/…), else this checkout's."""
+    pinned = pathlib.Path(snapdir) / "repo" / "CascadeMemory" / "subjects"
+    return pinned if pinned.is_dir() else C.REPO / "CascadeMemory" / "subjects"
 
 
 # ---------------------------------------------------------------- one decision
@@ -608,8 +620,14 @@ def build_decision(group, fs, recs, former, legacy, sweep):
             these="this", These="This")
         title = CLASS_TITLE[cls] + ": " + _these([m["key"] for m in members] or [group])
     else:
-        question = (f"{len(fs)} cases of {_these(kinds_seen)} ask the same choice. " + MANY[family])
-        title = f"{CLASS_TITLE[cls]}: {len(fs)} cases of {_these(kinds_seen)}"
+        # what every case shares says what the group is about
+        sets = [{(m["type"], m["key"]) for m in f["members"]} for f in fs]
+        shared = set.intersection(*sets)
+        common = [m for m in members if (m["type"], m["key"]) in shared]
+        about = (", all about " + _these([f"{m['type']} {m['key']}" if m["type"] != "card" else _name(m, recs)
+                                           for m in common])) if common else ""
+        question = (f"{len(fs)} cases of {_these(kinds_seen)}{about} ask the same choice. " + MANY[family])
+        title = f"{CLASS_TITLE[cls]}: {group} ({len(fs)} cases)"
 
     opts = readings_for(family, single, members, kinds, reach, role, missing)
     keys = [o[0] for o in opts]
@@ -671,6 +689,7 @@ def build_decision(group, fs, recs, former, legacy, sweep):
          "question": question, "found": found[:5], "found_more": max(0, len(found) - 5),
          "readings": readings, "evidence_unassigned": unassigned, "examples": examples,
          "recommendation": rec, "members": members,
+         "members_shared": [] if single else [[m["type"], m["key"]] for m in common],
          "affected": {"members": {k: kinds[k] for k in sorted(kinds)}, "reach": reach, "reach_basis": reach_basis},
          "uncertainty": unc, "lost": [{"text": t, "findings": lost[t]} for t in sorted(lost)],
          "work": work, "cases": cases, "cases_settled": settled,
@@ -878,7 +897,7 @@ def order(decisions, finding_group, dev):
         via = sorted(j for j in dep if live[j]["urgent"])
         if via and not d["urgent"]:
             d["urgent_via"] = via
-        size = sum(d["affected"]["reach"].values()) + len(d["members"])
+        size = sum(v for k, v in d["affected"]["reach"].items() if ":" not in k) + len(d["members"])
         keyed[i] = (0 if d["urgent"] or via else 1, -len(dep), -size, i)
     left = {i: len(pre[i]) for i in live}
     heap = [keyed[i] for i in live if left[i] == 0]
@@ -983,15 +1002,16 @@ def main(argv=None):
     ap.add_argument("--snapshot", help="memory commit (default: the latest snapshot)")
     ap.add_argument("--out", help="map directory (default: map/<commit>/ under the data directory)")
     ap.add_argument("--first", type=int, default=FIRST, help=f"size of the first group (default {FIRST})")
-    ap.add_argument("--subjects", default=str(C.REPO / "CascadeMemory" / "subjects"),
-                    help="where the subjects' legacy.json files are")
+    ap.add_argument("--subjects", help="where the subjects' legacy.json files are (default: the snapshot's "
+                                       "pinned copy, else this checkout)")
     a = ap.parse_args(argv)
     commit = a.snapshot or C.latest_snapshot()
     if not commit:
         print("no snapshot under", C.data_root(), file=sys.stderr)
         return 2
     out = pathlib.Path(a.out) if a.out else C.map_dir(commit)
-    res = build(out, C.snapshot_dir(commit), a.subjects, first=a.first, snapshot=commit)
+    res = build(out, C.snapshot_dir(commit), a.subjects or subjects_dir(C.snapshot_dir(commit)), first=a.first,
+                snapshot=commit)
     C.write_json(out / "decisions.json", res)
     for row in res["measures"]:
         print(f"{row['name']}: {row['value']}")

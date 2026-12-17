@@ -89,7 +89,8 @@ ok(len(D["historical-residue"]["cases"]) == 5, "findings with one group key are 
 ok(all(d["id"] == "d-" + C.digest(g, 12) for g, d in D.items()), "a decision's id comes from its group key")
 ok(D["historical-residue"]["grounds"] == C.digest(sorted(c["grounds_digest"] for c in D["historical-residue"]["cases"])),
    "a decision's grounds are the digest of its findings' sorted grounds digests")
-ok(D["historical-residue"]["question"].startswith("5 cases of historical-residue ask the same choice."),
+ok(D["historical-residue"]["question"].startswith("5 cases of historical-residue ask the same choice.")
+   and D["historical-residue"]["title"] == "Historical residue: historical-residue (5 cases)",
    "repeated cases get one question", D["historical-residue"]["question"])
 ok([r["key"] for r in D["same:Syn.glue"]["readings"]] == ["same", "different", "bridge", "unresolved"],
    "an identity question offers same, different, bridge, unresolved")
@@ -189,6 +190,18 @@ ok(W["g"]["affected"]["reach"] == {"callers": 8, "cards": 2} and "upper bound" i
    "reach is summed without counting the same members twice, and a sum says it is an upper bound",
    str(W["g"]["affected"]))
 ok(W["g"]["affected"]["members"] == {"decl": 4}, "members are counted once each")
+
+mp2, snap2 = world("nested", [f("g", reach={"cards": 2, "kinds": {"question": 1, "finding": 1}}), f("h", reach={"cards": 3})])
+r, W = run(mp2, snap2)
+ok(W["g"]["affected"]["reach"] == {"cards": 2, "kinds:finding": 1, "kinds:question": 1}
+   and W["h"]["position"] < W["g"]["position"] and any("table of counts" in d["problem"] for d in r["deviations"]),
+   "a reach value that is a table of counts is shown, kept out of the ordering, and reported", str(W["g"]["affected"]))
+shared = C.member("name", "family/one")
+mp2, snap2 = world("shared", [f("g", cls="residue", members=[C.member("card", c), shared]) for c in ("c1", "c2", "c3")],
+                   [rec("c1"), rec("c2"), rec("c3")])
+_, W = run(mp2, snap2)
+ok("all about name family/one" in W["g"]["question"] and W["g"]["members_shared"] == [["name", "family/one"]],
+   "what every case of a decision shares is named in its question", W["g"]["question"])
 
 # ---- retained choices
 ok(D["bridge:Syn.limit"]["status"] == "decided" and D["bridge:Syn.limit"]["retained"]["choice"] == "bridge"

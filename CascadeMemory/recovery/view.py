@@ -21,6 +21,7 @@ An unknown is shown as unknown, never as zero.
 import argparse
 import json
 import pathlib
+import re
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -30,32 +31,63 @@ import decide  # noqa: E402
 TEMPLATE = pathlib.Path(__file__).with_name("view.html")
 EXPECTED = ("account", "baseline", "objects", "text", "names")      # the stages the contract lays out
 MAX_BYTES = 8_000_000
-TABLE_ROWS = 4000
+TABLE_ROWS = 20000        # more rows than this in one table are never carried, whatever the size
+KEEP_ROWS = 200           # a table is not cut below this to make the page fit
+RESIDUE, ITEMS = re.compile(r"residue|marker", re.I), re.compile(r"\bitems?\b", re.I)
 EXCERPT = 400
 RECORD_COLS = ("id", "title", "kind", "grade", "state", "current", "version", "lean", "read", "revision", "file")
-CLOCK_KEYS = ("pulled_at", "when", "time", "timestamp", "date")
+CLOCK_KEYS = ("pulled_at", "started_at", "when", "time", "timestamp", "date", "at")
+
+
+def _dig(p, path):
+    for k in path.split("."):
+        p = p.get(k) if isinstance(p, dict) else None
+    return p
 
 
 def _pins(p):
-    """pins.json flattened to (name, value) rows. Wall-clock entries stay in pins.json: the page carries pins only."""
+    """The pins a reader needs first, then pins.json flattened. Wall-clock entries stay in pins.json."""
+    key = []
+    for label, paths in (("memory commit", ("memory_commit",)), ("repository commit", ("repository.commit",
+                                                                                         "repository_commit")),
+                         ("release", ("research_status.active_release", "release")),
+                         ("research service", ("research_status.service_sha256",)),
+                         ("edition", ("research_status.edition",)),
+                         ("subjects' revision", ("subjects_revision",))):
+        v = next((x for x in (_dig(p, path) for path in paths) if x not in (None, "", [], {})), None)
+        if v is not None:
+            key.append([label, v if isinstance(v, (str, int, float)) else C.canon(v)])
+    files = _dig(p, "repository.files")
+    if isinstance(files, dict):
+        subj = {k: v for k, v in files.items() if "/subjects/" in k}
+        if subj:
+            key.append(["subjects' files", f"{C.digest(subj)} (digest of {len(subj)} files at the repository commit)"])
+    if _dig(p, "repository.inputs_modified_in_working_tree"):
+        key.append(["repository inputs", "modified in the working tree when pulled: the commit alone does not pin them"])
+    found = p.get("foundations")
+    if isinstance(found, list) and found:
+        key.append(["foundations", ", ".join(str(f.get("id") if isinstance(f, dict) else f) for f in found)])
     rows = []
 
     def walk(prefix, v):
         if isinstance(v, dict):
+            if len(v) > 60:
+                rows.append([prefix, f"{len(v)} entries (see pins.json)"])
+                return
             for k in sorted(v):
-                if any(k == c or k.endswith("_at") for c in CLOCK_KEYS):
+                if k in CLOCK_KEYS or k.endswith("ed_at") or k == "calls":
                     continue
                 walk(f"{prefix}.{k}" if prefix else str(k), v[k])
         elif isinstance(v, list):
-            if all(not isinstance(x, (dict, list)) for x in v) and len(v) <= 40:
-                rows.append([prefix, ", ".join(str(x) for x in v)])
+            if all(not isinstance(x, (dict, list)) for x in v) and len(v) <= 12:
+                rows.append([prefix, _cut(", ".join(str(x) for x in v), 200)])
             else:
                 rows.append([prefix, f"{len(v)} entries (see pins.json)"])
         else:
-            rows.append([prefix, v if isinstance(v, (int, float)) and not isinstance(v, bool) else str(v)])
+            rows.append([prefix, v if isinstance(v, (int, float)) and not isinstance(v, bool) else _cut(str(v), 200)])
 
     walk("", p)
-    return rows
+    return {"key": key, "all": rows}
 
 
 def _stage(path, dev, table_rows):
@@ -117,6 +149,7 @@ def _stage(path, dev, table_rows):
         tab = {"id": str(t.get("id") or f"table-{len(out['tables']) + 1}"), "title": str(t.get("title") or
                                                                                          t.get("id") or "Table"),
                "columns": cols, "rows": rows[:table_rows], "note": str(t.get("note") or ""), "total": len(rows)}
+        tab["_all"] = rows
         out["tables"].append(tab)
     for u in s.get("unknowns") if isinstance(s.get("unknowns"), list) else []:
         if isinstance(u, dict):
@@ -125,6 +158,36 @@ def _stage(path, dev, table_rows):
         else:
             dev.add(where, "an unknown that is not {what, why, count}")
     return out
+
+
+def _per_card(stages, pattern):
+    """A number per record from the stages' own tables, found by the table's name: where a matching table has one
+    row per record, its first numeric column; otherwise the number of its rows that name the record. Counted on
+    the whole table, before the page cuts anything. Returns (where the number comes from, {record: number})."""
+    def card_of(cell):
+        return str(cell["card"]) if isinstance(cell, dict) and cell.get("card") is not None else None
+
+    rowwise = None
+    for s in stages:
+        for t in s["tables"]:
+            if not pattern.search(t["id"] + " " + t["title"]):
+                continue
+            rows = t["_all"]
+            firsts = [card_of(r[0]) if r else None for r in rows]
+            if rows and all(firsts) and len(set(firsts)) == len(firsts):
+                for i in range(1, len(t["columns"])):
+                    col = [r[i] if i < len(r) else None for r in rows]
+                    if any(isinstance(v, (int, float)) and not isinstance(v, bool) for v in col) and all(
+                            v is None or (isinstance(v, (int, float)) and not isinstance(v, bool)) for v in col):
+                        return (f"{s['stage']}: {t['title']}, column “{t['columns'][i]}”",
+                                {c: v for c, v in zip(firsts, col) if v is not None})
+            if rowwise is None and any(card_of(c) for r in rows for c in r):
+                by = {}
+                for r in rows:
+                    for c in {card_of(c) for c in r} - {None}:
+                        by[c] = by.get(c, 0) + 1
+                rowwise = (f"{s['stage']}: rows of “{t['title']}” naming the record", by)
+    return rowwise or (None, {})
 
 
 def _cut(s, n):
@@ -179,6 +242,15 @@ def collect(mapdir, snapdir, subjects, with_text=False, table_rows=TABLE_ROWS, e
     known = {s["stage"] for s in stages}
     stages.sort(key=lambda s: (EXPECTED.index(s["stage"]) if s["stage"] in EXPECTED else len(EXPECTED), s["stage"]))
 
+    stats = {}
+    for name, pattern in (("residue", RESIDUE), ("items", ITEMS)):
+        source, by = _per_card(stages, pattern)
+        if source:
+            stats[name] = {"source": source, "by": {k: by[k] for k in sorted(by)}}
+    for s in stages:
+        for t in s["tables"]:
+            del t["_all"]
+
     fmap = {}
     for f in findings:
         row = {"stage": f["stage"], "kind": f["kind"], "class": f["class"], "work": f["work"],
@@ -204,8 +276,8 @@ def collect(mapdir, snapdir, subjects, with_text=False, table_rows=TABLE_ROWS, e
             "stages": stages, "records": {"cols": list(RECORD_COLS), "rows": rows}, "cites": cites,
             "legacy": {k: [{"subject": d["subject"], "disposition": d["disposition"], "sections": d["sections"]}
                            for d in v] for k, v in sorted(legacy.items())},
-            "findings": fmap, "decisions": dec, "bodies": bodies, "view_deviations": dev.list(),
-            "limits": {"table_rows": table_rows, "excerpt": excerpt}}
+            "card_stats": stats, "findings": fmap, "decisions": dec, "bodies": bodies, "view_deviations": dev.list(),
+            "limits": {"table_rows": table_rows, "excerpt": excerpt, "cut": []}}
 
 
 def embed(data):
@@ -227,7 +299,7 @@ def summary(data, size):
            "Aggregate counts and the titles of the first decisions. No card text. Generated by "
            "`CascadeMemory/recovery/view.py`; the page beside it (`index.html`) has everything else.", "",
            "## Pins", ""]
-    out += [f"- {k}: `{v}`" for k, v in data["pins"]] or ["- no pins.json in the snapshot"]
+    out += [f"- {k}: `{v}`" for k, v in data["pins"]["key"]] or ["- no pins.json in the snapshot"]
     out += ["", "## Measures", "", "| stage | measure | value | unit | status |", "| --- | --- | ---: | --- | --- |"]
     for s in data["stages"] + [{"stage": "decide", "measures": dec.get("measures", [])}]:
         for m in s["measures"]:
@@ -262,20 +334,26 @@ def summary(data, size):
 
 def build(mapdir, snapdir, subjects, with_text=False, max_bytes=MAX_BYTES, table_rows=TABLE_ROWS):
     """The page, the summary, and what had to be cut to keep the page under max_bytes (tables only, and said)."""
-    cut = []
-    rows, excerpt = table_rows, EXCERPT
-    while True:
-        data = collect(mapdir, snapdir, subjects, with_text, rows, excerpt)
+    data = collect(mapdir, snapdir, subjects, with_text, table_rows, EXCERPT)
+    html = render(data)
+    size = len(html.encode("utf-8"))
+    weight = {}
+    while size > max_bytes - 4096 and not with_text:
+        tabs = [(s, t) for s in data["stages"] for t in s["tables"] if len(t["rows"]) > KEEP_ROWS]
+        if not tabs:
+            break
+        for s, t in tabs:
+            weight[(s["stage"], t["id"])] = len(C.canon(t["rows"]))
+        s, t = max(tabs, key=lambda x: (weight[(x[0]["stage"], x[1]["id"])], x[0]["stage"], x[1]["id"]))
+        t["rows"] = t["rows"][:max(KEEP_ROWS, len(t["rows"]) // 2)]
         html = render(data)
         size = len(html.encode("utf-8"))
-        if size <= max_bytes or with_text or (rows <= 250 and excerpt <= 100):
-            break
-        if rows > 250:
-            rows //= 2
-            cut.append(f"tables cut to their first {rows} rows")
-        else:
-            excerpt //= 2
-            cut.append(f"excerpts cut to {excerpt} characters")
+    cut = [f"{s['stage']}/{t['id']}: {len(t['rows'])} of {t['total']} rows" for s in data["stages"]
+           for t in s["tables"] if len(t["rows"]) < t["total"]]
+    data["limits"]["cut"] = cut
+    if cut:
+        html = render(data)
+        size = len(html.encode("utf-8"))
     return html, summary(data, size), {"bytes": size, "cut": cut, "data": data}
 
 
@@ -284,7 +362,8 @@ def main(argv=None):
     ap.add_argument("--snapshot", help="memory commit (default: the latest snapshot)")
     ap.add_argument("--out", help="map directory (default: map/<commit>/ under the data directory)")
     ap.add_argument("--with-text", action="store_true", help="embed card bodies (a private copy)")
-    ap.add_argument("--subjects", default=str(C.REPO / "CascadeMemory" / "subjects"))
+    ap.add_argument("--subjects", help="where the subjects' legacy.json files are (default: the snapshot's "
+                                       "pinned copy, else this checkout)")
     ap.add_argument("--max-mb", type=float, default=MAX_BYTES / 1e6, help="size the default page is kept under")
     ap.add_argument("--table-rows", type=int, default=TABLE_ROWS, help="rows of one table the page carries")
     a = ap.parse_args(argv)
@@ -293,7 +372,8 @@ def main(argv=None):
         print("no snapshot under", C.data_root(), file=sys.stderr)
         return 2
     out = pathlib.Path(a.out) if a.out else C.map_dir(commit)
-    html, md, info = build(out, C.snapshot_dir(commit), a.subjects, a.with_text, int(a.max_mb * 1e6), a.table_rows)
+    subjects = a.subjects or decide.subjects_dir(C.snapshot_dir(commit))
+    html, md, info = build(out, C.snapshot_dir(commit), subjects, a.with_text, int(a.max_mb * 1e6), a.table_rows)
     name = "index-with-text.html" if a.with_text else "index.html"
     for fname, text in ((name, html),) if a.with_text else ((name, html), ("SUMMARY.md", md)):
         tmp = out / ("." + fname + ".tmp")
@@ -304,7 +384,9 @@ def main(argv=None):
     print(f"stages shown: {len(d['stages'])}" + (f" (absent: {', '.join(d['absent'])})" if d["absent"] else ""))
     print(f"findings: {len(d['findings'])}")
     print(f"decisions: {len(d['decisions'].get('decisions', []))}")
-    print(f"page: {info['bytes']:,} bytes" + (f" ({'; '.join(info['cut'])})" if info["cut"] else ""))
+    print(f"page: {info['bytes']:,} bytes")
+    for c in info["cut"]:
+        print(f"cut to fit: {c}")
     print(f"wrote {out / name}" + ("" if a.with_text else f" and {out / 'SUMMARY.md'}"))
     return 0
 
