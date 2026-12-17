@@ -217,8 +217,7 @@ def GammaTile (α : Type) [LinearOrder α] (n : ℕ) : Set (Config α n) :=
 def GammaSorted (α : Type) [LinearOrder α] (n : ℕ) : Set (Config α n) :=
   {c | Sorted c.1 c.2}
 
-/-- The contact relation of a configuration. -/
-def contact (c : Config α n) : Fin (n + 1) → Fin (n + 1) → Prop := Meets c.1 c.2
+/-! The contact relation of a configuration `c` is `Meets c.1 c.2`. -/
 
 /-- The order of left endpoints, as an observation of a configuration. -/
 def leftOrder (c : Config α n) : Fin (n + 1) → Fin (n + 1) → Prop := fun i j => c.1 i ≤ c.1 j
@@ -226,36 +225,37 @@ def leftOrder (c : Config α n) : Fin (n + 1) → Fin (n + 1) → Prop := fun i 
 theorem tile_subset_sorted : GammaTile α n ⊆ GammaSorted α n := fun _ h => h.toSorted
 
 /-- On `Γ_tile` the contact relation is the same for every member: index adjacency. -/
-theorem contact_eq_adj_on_tile : ∀ c ∈ GammaTile α n, contact c = Adj := by
+theorem contact_eq_adj_on_tile : ∀ c ∈ GammaTile α n, Meets c.1 c.2 = Adj := by
   intro c hc
   funext i j
   exact propext (IsTiling.meets_iff_adj hc i j)
 
 /-- **A2.** Every observation resolves the contact relation on `Γ_tile` (it is constant there). -/
 theorem resolves_tile {O : Type} (obs : Config α n → O) :
-    Resolves (GammaTile α n) obs contact := by
+    Resolves (GammaTile α n) obs (fun c => Meets c.1 c.2) := by
   intro c hc c' hc' _
-  rw [contact_eq_adj_on_tile c hc, contact_eq_adj_on_tile c' hc']
+  exact (contact_eq_adj_on_tile c hc).trans (contact_eq_adj_on_tile c' hc').symm
 
 /-- **A2, factoring form** through `Cascade.Observation.resolves_iff_factor`. -/
 theorem contact_factor_tile {O : Type} (obs : Config α n → O) :
-    ∃ g : O → (Fin (n + 1) → Fin (n + 1) → Prop), ∀ c ∈ GammaTile α n, contact c = g (obs c) :=
+    ∃ g : O → (Fin (n + 1) → Fin (n + 1) → Prop),
+      ∀ c ∈ GammaTile α n, Meets c.1 c.2 = g (obs c) :=
   resolves_iff_factor.mp (resolves_tile obs)
 
 /-- A2 with the index order (left-endpoint order) as the observation. -/
-theorem resolves_tile_leftOrder : Resolves (GammaTile α n) leftOrder contact :=
+theorem resolves_tile_leftOrder : Resolves (GammaTile α n) leftOrder (fun c => Meets c.1 c.2) :=
   resolves_tile leftOrder
 
 /-- A2 with the constant observation, one pair `i, j` at a time. -/
 theorem resolves_tile_const_pair (i j : Fin (n + 1)) :
-    Resolves (GammaTile α n) (fun _ => ()) (fun c => contact c i j) := by
+    Resolves (GammaTile α n) (fun _ => ()) (fun c => Meets c.1 c.2 i j) := by
   intro c hc c' hc' _
-  show contact c i j = contact c' i j
+  show Meets c.1 c.2 i j = Meets c'.1 c'.2 i j
   rw [contact_eq_adj_on_tile c hc, contact_eq_adj_on_tile c' hc']
 
 /-- On the larger family, contact is still contained in adjacency (the non-adjacent separation
 does not use the covering premise). -/
-theorem contact_le_adj_on_sorted : ∀ c ∈ GammaSorted α n, ∀ i j, contact c i j → Adj i j :=
+theorem contact_le_adj_on_sorted : ∀ c ∈ GammaSorted α n, ∀ i j, Meets c.1 c.2 i j → Adj i j :=
   fun _ hc _ _ hm => Sorted.adj_of_meets hc hm
 
 end General
@@ -304,10 +304,10 @@ theorem cTouch_tile : cTouch ∈ GammaTile ℝ 1 := by
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp_all [cTouch]
 
-theorem cTouch_meets : contact cTouch 0 1 :=
+theorem cTouch_meets : Meets cTouch.1 cTouch.2 0 1 :=
   ⟨1, by norm_num [cTouch], by norm_num [cTouch]⟩
 
-theorem cGap_not_meets : ¬ contact cGap 0 1 := by
+theorem cGap_not_meets : ¬ Meets cGap.1 cGap.2 0 1 := by
   rintro ⟨x, ⟨-, h1⟩, ⟨h2, -⟩⟩
   simp [cGap] at h1 h2
   linarith
@@ -322,17 +322,17 @@ theorem same_leftOrder : leftOrder cTouch = leftOrder cGap := by
 /-- **A3.** On the sorted family (gaps allowed), the left-endpoint order does not resolve contact
 of intervals 0 and 1. -/
 theorem not_resolves_sorted_leftOrder :
-    ¬ Resolves (GammaSorted ℝ 1) leftOrder (fun c => contact c 0 1) := by
+    ¬ Resolves (GammaSorted ℝ 1) leftOrder (fun c => Meets c.1 c.2 0 1) := by
   intro h
-  have h2 : contact cTouch 0 1 = contact cGap 0 1 :=
+  have h2 : Meets cTouch.1 cTouch.2 0 1 = Meets cGap.1 cGap.2 0 1 :=
     h cTouch cTouch_sorted cGap cGap_sorted same_leftOrder
   exact cGap_not_meets (h2 ▸ cTouch_meets)
 
 /-- **A3**, constant observation form. -/
 theorem not_resolves_sorted_const :
-    ¬ Resolves (GammaSorted ℝ 1) (fun _ => ()) (fun c => contact c 0 1) := by
+    ¬ Resolves (GammaSorted ℝ 1) (fun _ => ()) (fun c => Meets c.1 c.2 0 1) := by
   intro h
-  have h2 : contact cTouch 0 1 = contact cGap 0 1 :=
+  have h2 : Meets cTouch.1 cTouch.2 0 1 = Meets cGap.1 cGap.2 0 1 :=
     h cTouch cTouch_sorted cGap cGap_sorted rfl
   exact cGap_not_meets (h2 ▸ cTouch_meets)
 

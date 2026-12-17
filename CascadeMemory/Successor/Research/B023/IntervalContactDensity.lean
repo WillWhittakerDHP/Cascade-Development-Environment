@@ -90,7 +90,7 @@ def gapPattern (c : Config α n) : Fin (n + 1) → Fin (n + 1) → Prop :=
   fun i j => i.val + 1 = j.val ∧ c.2 i = c.1 j
 
 theorem contact_iff_gapPattern (c : Config α n) (hc : c ∈ GammaSorted α n) (i j : Fin (n + 1)) :
-    contact c i j ↔ i = j ∨ gapPattern c i j ∨ gapPattern c j i := by
+    Meets c.1 c.2 i j ↔ i = j ∨ gapPattern c i j ∨ gapPattern c j i := by
   constructor
   · intro hm
     rcases Sorted.adj_of_meets hc hm with h | h | h
@@ -104,8 +104,9 @@ theorem contact_iff_gapPattern (c : Config α n) (hc : c ∈ GammaSorted α n) (
 
 /-- On the sorted family (gaps allowed), the gap pattern resolves contact. -/
 theorem resolves_sorted_gapPattern :
-    Resolves (GammaSorted α n) gapPattern contact := by
+    Resolves (GammaSorted α n) gapPattern (fun c => Meets c.1 c.2) := by
   intro c hc c' hc' he
+  show Meets c.1 c.2 = Meets c'.1 c'.2
   funext i j
   apply propext
   rw [contact_iff_gapPattern c hc, contact_iff_gapPattern c' hc', he]
