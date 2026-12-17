@@ -37,9 +37,14 @@ The same question can invite different work. The Architect might locate a hidden
 | Librarian | BRIDGE | A source-grounded correspondence and the precise implication worth testing in Lean. |
 | Librarian | REGISTER | A source, extraction card, question or proposed bridge in CascadeLibrary. |
 | [Banker](../agents/cascade-banker.md) | REFERENCE | Disclosed cases for thinking through a distinction. Exposure is recorded. |
+| Banker | SOURCE | New candidate situations from outside the bank, with sources, coverage gaps and possible family overlaps. Admission stays with CURATE. |
+| Banker | EXTRACT | Traceable data for a database experiment, including unresolved identities, missing values and the limits of the mapping. No independent draw or production load. |
 | Banker | EXAMINE | A blind comparison against a sealed claim with provenance, exposure and adverse cases. |
 | Banker | CURATE | New or corrected bank material within the authoring rules. Each bank purpose uses a separate run and identity. |
 | [Teacher](../agents/cascade-teacher.md) | EXPLAIN | A route through a connection, dependency or change, with a visualization when useful. |
+| Teacher | SLIDES | A new slide sequence or interactive lesson draft with a worked example and its evidence. |
+| Teacher | BOOK | A self-contained entry for a teaching edition limited to the specified adopted mathematics. |
+| Teacher | ATLAS | A navigable card or Lean view, with the exact evidence for crossing between them and the limits of coverage. |
 | Teacher | REVISE | A scoped lesson revision for a named lesson and a pull request for review. |
 | Teacher | RECONSTRUCT | A fresh reader’s attempt to use a clean account, without changing or publishing a lesson. |
 
@@ -87,6 +92,6 @@ You can ask about any of these directly. A named routine earns its place when it
 | Assessing a library bridge, recording a fidelity review and suggesting a new term | The Librarian can register a proposal. The Critic can REVIEW a formalization independently. The Lexicographer can NAME the construction. Final mathematical assessment stays with the investigator. |
 | Recommending a card title, executing a rename and checking the result | NAME proposes a term. An authorized writer or release change can implement it. VERIFY checks the executed change. Naming alone never edits an account. |
 | Depth, filing, precise evidence, compacted-work handling and coverage markers | Conditions of the assignment. They preserve continuity without a bookkeeping commission. |
-| Graph drawing, station selection, proof comparison and release verification | Methods of EXPLAIN, REVISE and the relevant engineering routines. A request for one picture or one comparison is enough. |
+| Graph drawing, station selection, proof comparison and release verification | EXPLAIN can include a picture. ATLAS provides an explorable view. SLIDES creates new teaching material and REVISE revisits a lesson. Release verification stays with the relevant engineering routines. |
 
 **Reserved decisions.** Settling research questions, choosing C’s replacement, adopting a release and merging changes remain with their existing decision makers. No general specialist routine grants these powers. The proposed Lab assistant has no standing definition in this directory.
