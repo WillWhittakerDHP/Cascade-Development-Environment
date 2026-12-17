@@ -418,5 +418,174 @@ ok(st["wip"][0].get("state") == "pushed" and st["wip"][0]["target"] == "claude/w
 rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "elead2", "transcript_path": e_t,
                  "tool_name": "Bash", "tool_input": {"command": retry}}, env=WENV)
 ok(decision(o) == "deny", "after a successful save the retry command is refused like any other shell command")
+
+# 11. Agent worktrees and other nested checkouts are left alone (CE-33). The stopped CE-32 lead's checkout held three
+# `.claude/worktrees/agent-…` worktrees; the save recorded each as a gitlink (mode 160000, no .gitmodules entry) and the
+# branch could no longer be checked out in CI. The save keeps the lead's own work and names what it left.
+(T / "gitconfig").write_text("[init]\n\tdefaultBranch = main\n[protocol \"file\"]\n\tallow = always\n")  # 11e: a local submodule
+
+
+def run(*a, cwd=None):
+    return subprocess.run(a, cwd=cwd, env=GENV, capture_output=True, text=True)
+
+
+def snap(tree, gitdir):
+    """A checkout as bytes: every file under it, and the HEAD and index in its git directory."""
+    return ({str(p.relative_to(tree)): p.read_bytes() for p in sorted(tree.rglob("*")) if p.is_file() and not p.is_symlink()},
+            (gitdir / "HEAD").read_bytes(), (gitdir / "index").read_bytes(), sh("git", "rev-parse", "HEAD", cwd=tree))
+
+
+def links(commit, cwd):
+    return [x for x in sh("git", "ls-tree", "-r", commit, cwd=cwd).splitlines() if x.startswith("160000")]
+
+
+def clones_cleanly(origin, branch, to):
+    """What CI does with a branch: clone it, then walk its submodules (actions/checkout runs `git submodule foreach`,
+    which dies on a gitlink that .gitmodules does not name)."""
+    r = [run("git", "clone", "-q", "--branch", branch, str(origin), str(to))]
+    if r[0].returncode == 0:
+        r += [run("git", "submodule", "foreach", "--recursive", "true", cwd=to),
+              run("git", "submodule", "update", "--init", "--recursive", cwd=to), run("git", "status", "--porcelain", cwd=to)]
+    return len(r) == 4 and not any(x.returncode or x.stdout.strip() for x in r), [x.stderr[-200:] for x in r]
+
+
+remote2, lead = T / "remote2.git", T / "lead"
+sh("git", "init", "-q", "--bare", str(remote2))
+sh("git", "clone", "-q", str(remote2), str(lead))
+(lead / "tracked.py").write_text("v = 1\n")
+(lead / "plug").write_text("a tracked file\n")
+sh("git", "add", "-A", cwd=lead); sh("git", "commit", "-qm", "base", cwd=lead); sh("git", "push", "-q", "origin", "main", cwd=lead)
+sh("git", "checkout", "-qb", "claude/eng-y", cwd=lead)
+a1, b2 = lead / ".claude/worktrees/agent-a1", lead / ".claude/worktrees/agent-b2"
+sh("git", "worktree", "add", "-q", "-b", "worktree-agent-a1", str(a1), cwd=lead)
+sh("git", "worktree", "add", "-q", "-b", "worktree-agent-b2", str(b2), cwd=lead)
+(a1 / "agent.py").write_text("the agent's own commit\n")
+sh("git", "add", "agent.py", cwd=a1); sh("git", "commit", "-qm", "agent work", cwd=a1)
+(a1 / "tracked.py").write_text("v = 'the agent is halfway'\n")           # the agent's uncommitted edit
+(a1 / "scratch.txt").write_text("the agent's notes\n")
+(lead / "tracked.py").write_text("v = 2\n")                              # (a) the lead's uncommitted edit
+(lead / "notes").mkdir(); (lead / "notes/new.md").write_text("the lead's new file\n")   # (b) the lead's new file
+agents = lambda: (snap(a1, lead / ".git/worktrees/agent-a1"), snap(b2, lead / ".git/worktrees/agent-b2"))
+before = agents(), sh("git", "status", "--porcelain", cwd=lead), sh("git", "rev-parse", "HEAD", cwd=lead)
+LENV2 = dict(GENV, CLAUDE_PROJECT_DIR=str(lead))
+hook({"hook_event_name": "PreCompact", "session_id": "wlead1", "transcript_path": e_t, "trigger": "auto", "cwd": str(lead)},
+     env=LENV2)
+recs = json.loads((T / "home/stopped/wlead1.json").read_text()).get("wip") or [{}]
+w = recs[0]
+ok(len(recs) == 1 and w.get("state") == "pushed" and w.get("target") == "claude/eng-y", "worktrees: the lead's work is pushed to its branch", recs)
+c = w.get("commit", "HEAD")
+ok(sorted(w.get("files", [])) == ["A\tnotes/new.md", "M\ttracked.py"]
+   and sh("git", "show", f"{c}:tracked.py", cwd=lead) == "v = 2\n" and sh("git", "show", f"{c}:notes/new.md", cwd=lead) == "the lead's new file\n",
+   "worktrees: the save holds the lead's edit and new file, and nothing else", w.get("files"))
+tree = sh("git", "ls-tree", "-r", "--name-only", c, cwd=lead).splitlines()
+ok(not links(c, lead) and not [p for p in tree if p.startswith(".claude/worktrees")],
+   "worktrees: the save holds no gitlink and no path under .claude/worktrees", links(c, lead))
+sk = w.get("skipped", [])
+ok(any(x.startswith(".claude/worktrees/agent-a1/ ") and "worktree-agent-a1" in x and "2 uncommitted" in x for x in sk)
+   and any(x.startswith(".claude/worktrees/agent-b2/ ") and "nothing uncommitted" in x for x in sk) and len(sk) == 2,
+   "worktrees: each is listed as left alone, with its branch and whether it holds uncommitted work", sk)
+ok((agents(), sh("git", "status", "--porcelain", cwd=lead), sh("git", "rev-parse", "HEAD", cwd=lead)) == before,
+   "worktrees: their files, HEAD and index are byte-for-byte untouched, and so is the lead's checkout")
+rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "compact", "session_id": "wlead1", "transcript_path": e_t}, env=LENV2)
+ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
+ok("saved for a successor" in ctx and ".claude/worktrees/agent-a1/" in ctx and "NOT SAVED" not in ctx,
+   "worktrees: the stop notice says the save succeeded and names what was left alone", ctx[-400:])
+good, errs = clones_cleanly(remote2, "claude/eng-y", T / "fresh2")
+ok(good and (T / "fresh2/tracked.py").read_text() == "v = 2\n" and (T / "fresh2/notes/new.md").exists()
+   and not (T / "fresh2/.claude").exists(), "worktrees: a fresh clone of the saved branch checks out cleanly, submodule walk included", errs)
+heads = lambda: sorted(x.split("refs/heads/")[1] for x in sh("git", "ls-remote", "--heads", str(remote2)).splitlines())
+ok(heads() == ["claude/eng-y", "main"], "worktrees: no agent branch was pushed", heads())
+
+# 11b. Other routes to a gitlink: a nested clone (its own .git directory), a repository with no commit yet (which
+# `git add` refuses outright), and two the check on the staged modes catches: a worktree the lead's own `git add`
+# staged, and a tracked file replaced by a repository. What is left of a worktree without its .git is not saved either.
+sh("git", "clone", "-q", str(remote2), str(lead / "vendor/clone"))
+sh("git", "init", "-q", str(lead / "scratchrepo")); (lead / "scratchrepo/x.txt").write_text("x\n")
+(lead / "plug").unlink(); sh("git", "init", "-q", str(lead / "plug")); (lead / "plug/p.txt").write_text("p\n")
+sh("git", "add", "-A", cwd=lead / "plug"); sh("git", "commit", "-qm", "inner", cwd=lead / "plug")
+sh("git", "add", ".claude/worktrees/agent-b2", cwd=lead)                  # staged in the real index, as `git add -A` would
+(lead / ".claude/worktrees/stale").mkdir()
+for n in ("x.py", "y.py"):
+    (lead / ".claude/worktrees/stale" / n).write_text("left behind\n")
+(lead / "tracked.py").write_text("v = 3\n")
+before = agents(), sh("git", "status", "--porcelain", cwd=lead), sh("git", "rev-parse", "HEAD", cwd=lead)
+hook({"hook_event_name": "PreCompact", "session_id": "wlead2", "transcript_path": e_t, "trigger": "auto", "cwd": str(lead)},
+     env=LENV2)
+w = (json.loads((T / "home/stopped/wlead2.json").read_text()).get("wip") or [{}])[0]
+c = w.get("commit", "HEAD")
+ok(w.get("state") == "pushed" and w.get("target") == "claude/wip-CE-99-wlead2" and sh("git", "show", f"{c}:tracked.py", cwd=lead) == "v = 3\n",
+   "nested checkouts: the lead's edit is still saved (a branch of its own: wlead1's save moved claude/eng-y)", w)
+ok(not links(c, lead) and sh("git", "ls-tree", c, "plug", cwd=lead) == sh("git", "ls-tree", "main", "plug", cwd=lead) != "",
+   "nested checkouts: no gitlink by any route; a tracked file replaced by a repository stays as it was committed",
+   sh("git", "ls-tree", "-r", c, cwd=lead))
+sk = w.get("skipped", [])
+ok(all(any(x.startswith(p + " ") for x in sk) for p in ("vendor/clone/ (another checkout:", "scratchrepo/", "plug", ".claude/worktrees/agent-a1/",
+                                                        ".claude/worktrees/agent-b2", ".claude/worktrees/stale/ (2 loose"))
+   and len(sk) == 6 and not [x for x in w.get("files", []) if "worktrees" in x],
+   "nested checkouts: the clone, the empty repository, the replaced file, the worktrees and the leftovers are all listed", sk)
+ok((agents(), sh("git", "status", "--porcelain", cwd=lead), sh("git", "rev-parse", "HEAD", cwd=lead)) == before
+   and "A  .claude/worktrees/agent-b2" in before[1], "nested checkouts: the lead's index (its staged worktree included) and tree are untouched")
+good, errs = clones_cleanly(remote2, "claude/wip-CE-99-wlead2", T / "fresh3")
+ok(good and (T / "fresh3/plug").is_file() and (T / "fresh3/plug").read_text() == "a tracked file\n",
+   "nested checkouts: a fresh clone checks out cleanly", errs)
+
+# 11c. The hook's working directory inside an agent's worktree: that is the agent's checkout, not the lead's. It is
+# neither saved nor pushed; the record says it was there.
+before = agents()
+hook({"hook_event_name": "PreCompact", "session_id": "wlead3", "transcript_path": e_t, "trigger": "auto", "cwd": str(a1)},
+     env=LENV2)
+recs = json.loads((T / "home/stopped/wlead3.json").read_text()).get("wip") or []
+ok(len(recs) == 2 and recs[0].get("repo") == str(lead) and recs[0].get("state") == "pushed"
+   and recs[1].get("repo") == str(a1) and recs[1].get("state") == "left alone" and "commit" not in recs[1]
+   and "worktree-agent-a1" in recs[1].get("note", ""), "cwd in an agent's worktree: the lead's checkout is saved, the worktree is left alone", recs)
+ok(agents() == before and "worktree-agent-a1" not in heads() and not [h for h in heads() if "agent" in h],
+   "cwd in an agent's worktree: it is untouched and its branch is not pushed", heads())
+rc, o, _ = hook({"hook_event_name": "SessionStart", "source": "compact", "session_id": "wlead3", "transcript_path": e_t}, env=LENV2)
+ctx = (o or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
+ok("saved for a successor" in ctx and "NOT SAVED" not in ctx and "agent-a1" in ctx and "left alone" in ctx,
+   "cwd in an agent's worktree: the stop notice reports a good save and the worktree left alone", ctx[-400:])
+rc, o, _ = hook({"hook_event_name": "PreToolUse", "session_id": "wlead3", "transcript_path": e_t, "tool_name": "Bash",
+                 "tool_input": {"command": retry}}, env=LENV2)
+ok(decision(o) == "deny", "cwd in an agent's worktree: a worktree left alone is not a failed save (no retry)")
+
+# 11d. The lead's own worktree (EnterWorktree: .claude/worktrees/<name>, not agent-…) is the lead's work: saved on its
+# own HEAD and pushed to its own branch, not chained onto the save of the main checkout made in the same stop.
+own = lead / ".claude/worktrees/own-task"
+sh("git", "worktree", "add", "-q", "-b", "worktree-own-task", str(own), cwd=lead)
+(own / "tracked.py").write_text("v = 'the lead, in its own worktree'\n")
+own_head = sh("git", "rev-parse", "HEAD", cwd=own).strip()
+hook({"hook_event_name": "PreCompact", "session_id": "wlead4", "transcript_path": e_t, "trigger": "auto", "cwd": str(own)},
+     env=LENV2)
+recs = json.loads((T / "home/stopped/wlead4.json").read_text()).get("wip") or []
+w = recs[1] if len(recs) == 2 else {}
+c = w.get("commit", "HEAD")
+ok(w.get("repo") == str(own) and w.get("state") == "pushed" and w.get("target") == "worktree-own-task"
+   and sh("git", "show", f"{c}:tracked.py", cwd=lead) == "v = 'the lead, in its own worktree'\n",
+   "cwd in the lead's own worktree: its work is saved and pushed to its branch", recs)
+ok(sh("git", "rev-parse", f"{c}^", cwd=lead).strip() == own_head and w.get("files") == ["M\ttracked.py"],
+   "cwd in the lead's own worktree: the save sits on that worktree's HEAD, not on the main checkout's save",
+   (sh("git", "rev-parse", f"{c}^", cwd=lead), own_head, w.get("files")))
+ok(any(x.startswith(".claude/worktrees/own-task/ ") for x in recs[0].get("skipped", [])) and not links(recs[0].get("commit", "HEAD"), lead),
+   "cwd in the lead's own worktree: the main checkout's save lists it and holds no gitlink", recs[0].get("skipped"))
+kept = run("git", "rev-parse", "refs/cascade-wip/wlead4", cwd=lead).stdout.strip(), run("git", "rev-parse", "refs/worktree/cascade-wip/wlead4", cwd=own).stdout.strip()
+ok(kept == (recs[0].get("commit"), c), "cwd in the lead's own worktree: each checkout keeps its own save ref for a retry", kept)
+
+# 11e. A submodule the parent commit already has behaves as before: its moved commit is saved as the gitlink it was.
+lib, remote3, lead3 = T / "lib", T / "remote3.git", T / "lead3"
+sh("git", "init", "-q", str(lib)); (lib / "l.txt").write_text("1\n")
+sh("git", "add", "-A", cwd=lib); sh("git", "commit", "-qm", "lib", cwd=lib)
+sh("git", "init", "-q", "--bare", str(remote3)); sh("git", "clone", "-q", str(remote3), str(lead3))
+(lead3 / "f.txt").write_text("1\n"); sh("git", "submodule", "add", "-q", str(lib), "lib", cwd=lead3)
+sh("git", "add", "-A", cwd=lead3); sh("git", "commit", "-qm", "base", cwd=lead3); sh("git", "push", "-q", "origin", "main", cwd=lead3)
+sh("git", "checkout", "-qb", "claude/eng-z", cwd=lead3)
+(lead3 / "lib/l.txt").write_text("2\n"); sh("git", "commit", "-qam", "lib moves", cwd=lead3 / "lib")
+(lead3 / "f.txt").write_text("2\n")
+hook({"hook_event_name": "PreCompact", "session_id": "wlead5", "transcript_path": e_t, "trigger": "auto", "cwd": str(lead3)},
+     env=dict(GENV, CLAUDE_PROJECT_DIR=str(lead3)))
+w = (json.loads((T / "home/stopped/wlead5.json").read_text()).get("wip") or [{}])[0]
+moved = sh("git", "rev-parse", "HEAD", cwd=lead3 / "lib").strip()
+ok(w.get("state") == "pushed" and sorted(w.get("files", [])) == ["M\tf.txt", "M\tlib"] and not w.get("skipped")
+   and links(w.get("commit", "HEAD"), lead3) == [f"160000 commit {moved}\tlib"],
+   "a submodule the parent already tracks: its new commit is saved as before", (w, links(w.get("commit", "HEAD"), lead3)))
 print(f"\n{passed} passed, {failed} failed  ({T})")
 sys.exit(1 if failed else 0)
