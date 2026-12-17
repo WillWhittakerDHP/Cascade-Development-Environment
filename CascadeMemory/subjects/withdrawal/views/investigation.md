@@ -3,7 +3,7 @@
 
 [Mathematics](mathematics.md) · **Investigation** · [Evidence and recovery](evidence.md) · [Lists](lists.md) · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 185 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 183 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
 
 A conclusion is drawn from a stock of premises. Later some of the premises are withdrawn. Does the conclusion still stand?
 
@@ -508,7 +508,7 @@ theorem recorded_iff_support {M A P : Type} {base : Set M} {prem : P → M → P
 
 <sub>`Cascade.Support.recorded_iff_support` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
 
-The corpus proves two of the adopted finite statements again from the general development (`Cascade.Support.recorded_iff_support` and `Cascade.Support.essential_iff_forall_support`), and eight inherited restatements; Lean checks that each recovered statement has the same type as the original, up to unfolding definitions. `Cascade.Support.exists_support` and `Cascade.Support.excludes_relevant` are cited and not proved again. The evidence view lists them.
+The corpus proves two of the adopted finite statements again from the general development (`Cascade.Support.recorded_iff_support` and `Cascade.Support.essential_iff_forall_support`), and eight inherited restatements. The two adopted statements keep their adopted names and are proved again as unnamed examples stated at the adopted theorems' own types; for each inherited restatement Lean checks that the recovered statement has the same type as the original, up to unfolding definitions. `Cascade.Support.exists_support` and `Cascade.Support.excludes_relevant` are cited and not proved again. The evidence view lists the eight inherited restatements.
 
 > **Open question** (`instance-ties-unbuilt`)
 >

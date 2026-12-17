@@ -3,7 +3,7 @@
 
 [Mathematics](mathematics.md) · [Investigation](investigation.md) · **Evidence and recovery** · [Lists](lists.md) · [explorer](index.html)
 
-<sub>Build `1.0.1+lean4.36.0` · 185 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
+<sub>Build `1.0.1+lean4.36.0` · 183 declarations elaborated · source of this text: `subjects/withdrawal/account.md`</sub>
 
 Each statement is shown with what it rests on and what uses it. Each section ends with the inherited cards it takes up. Recovered statements, bridge checks and missing material follow at the end.
 
@@ -61,7 +61,7 @@ def Excludes (X : Set A) (S : Set P) : Prop := ∀ m ∈ fam base prem S, q m �
 
 <sub>`Cascade.Support.Excludes` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
 
-<sub>used by: `B005.WithdrawalSurvival.FutureEquiv`, `B005.WithdrawalSurvival.FutureEquiv.supports`, `B005.WithdrawalSurvival.Realize.Ex₁`, `B005.WithdrawalSurvival.Realize.Ex₂`, `B005.WithdrawalSurvival.Realize.excludes_iff`, `B005.WithdrawalSurvival.Realize.hull_forgets`, `B005.WithdrawalSurvival.Realize.isSupport_iff`, `B005.WithdrawalSurvival.Realize.single₁`, `B005.WithdrawalSurvival.Realize.single₂`, `B005.WithdrawalSurvival.Realize.withdraw01_keeps₁`, `B005.WithdrawalSurvival.Realize.withdraw01_kills₂`, `B005.WithdrawalSurvival.essential_iff_mem_sInter`, `B005.WithdrawalSurvival.excludes_iff_exists_support`, `B005.WithdrawalSurvival.futureEquiv_iff_supports`, `B005.WithdrawalSurvival.future_needs_finite`, `B005.WithdrawalSurvival.isSupport_sub_iff`, `B005.WithdrawalSurvival.isSupport_withdraw_iff`, `B005.WithdrawalSurvival.single_withdraw_iff`, `B005.WithdrawalSurvival.single_withdraw_iff_not_essential`, `B005.WithdrawalSurvival.supports_coarsest`, `B005.WithdrawalSurvival.survival`, `B005.WithdrawalSurvival.withdraw_irrelevant_essential`, `B005.WithdrawalSurvival.withdraw_irrelevant_excludes`, `B005.WithdrawalSurvival.withdraw_kills_iff`, `B005.WithdrawalSurvival.withdraw_survives_iff`, `Excluding`, `Recovers.b005_survival`, `Recovers.b005_withdraw_kills_iff`, `Recovers.b005_withdraw_survives_iff`, `Recovers.essential_iff_forall_support`, `Recovers.recorded_iff_support`, `Recovers.rr13_delete_keeps_iff`, `Recovers.rr13_delete_loses_iff`, `Stain.Ex`, `Stain.excludes_immediate_iff`, `Stain.excludes_slow_iff`, `Stain.immediate_excluded`, `Stain.loadOnly_not_excluded`, `Stain.sup_eq_of_subset`, `Stain.supports_immediate_iff`, `Stain.supports_slow_iff`, `Stain.withdraw_nextDay`, `Stain.withdraw_visible_survives`, `determined_sub_iff`, `determined_survives_iff`, `essential_iff_forall_support'`, `excludes_sub_iff`, `excluding_infinite_not_minComplete`, `excluding_minComplete_iff`, `exclusion_dies_iff`, `exclusion_survives_iff`, `exclusion_survives_iff_finite`, `warrants_iff_excludes`, `RR13.delete_keeps_iff`, `RR13.delete_loses_iff`, `RR13.determined_sub_iff_support`, `RR13.essential_iff_indispensable_top`</sub>
+<sub>used by: `B005.WithdrawalSurvival.FutureEquiv`, `B005.WithdrawalSurvival.FutureEquiv.supports`, `B005.WithdrawalSurvival.Realize.Ex₁`, `B005.WithdrawalSurvival.Realize.Ex₂`, `B005.WithdrawalSurvival.Realize.excludes_iff`, `B005.WithdrawalSurvival.Realize.hull_forgets`, `B005.WithdrawalSurvival.Realize.isSupport_iff`, `B005.WithdrawalSurvival.Realize.single₁`, `B005.WithdrawalSurvival.Realize.single₂`, `B005.WithdrawalSurvival.Realize.withdraw01_keeps₁`, `B005.WithdrawalSurvival.Realize.withdraw01_kills₂`, `B005.WithdrawalSurvival.essential_iff_mem_sInter`, `B005.WithdrawalSurvival.excludes_iff_exists_support`, `B005.WithdrawalSurvival.futureEquiv_iff_supports`, `B005.WithdrawalSurvival.future_needs_finite`, `B005.WithdrawalSurvival.isSupport_sub_iff`, `B005.WithdrawalSurvival.isSupport_withdraw_iff`, `B005.WithdrawalSurvival.single_withdraw_iff`, `B005.WithdrawalSurvival.single_withdraw_iff_not_essential`, `B005.WithdrawalSurvival.supports_coarsest`, `B005.WithdrawalSurvival.survival`, `B005.WithdrawalSurvival.withdraw_irrelevant_essential`, `B005.WithdrawalSurvival.withdraw_irrelevant_excludes`, `B005.WithdrawalSurvival.withdraw_kills_iff`, `B005.WithdrawalSurvival.withdraw_survives_iff`, `Excluding`, `Recovers.b005_survival`, `Recovers.b005_withdraw_kills_iff`, `Recovers.b005_withdraw_survives_iff`, `Recovers.rr13_delete_keeps_iff`, `Recovers.rr13_delete_loses_iff`, `Stain.Ex`, `Stain.excludes_immediate_iff`, `Stain.excludes_slow_iff`, `Stain.immediate_excluded`, `Stain.loadOnly_not_excluded`, `Stain.sup_eq_of_subset`, `Stain.supports_immediate_iff`, `Stain.supports_slow_iff`, `Stain.withdraw_nextDay`, `Stain.withdraw_visible_survives`, `determined_sub_iff`, `determined_survives_iff`, `essential_iff_forall_support'`, `excludes_sub_iff`, `excluding_infinite_not_minComplete`, `excluding_minComplete_iff`, `exclusion_dies_iff`, `exclusion_survives_iff`, `exclusion_survives_iff_finite`, `warrants_iff_excludes`, `RR13.delete_keeps_iff`, `RR13.delete_loses_iff`, `RR13.determined_sub_iff_support`, `RR13.essential_iff_indispensable_top`</sub>
 
 ```lean
 theorem Excludes.mono {M A P : Type} {base : Set M} {prem : P → M → Prop} {q : M → A}
@@ -82,7 +82,7 @@ def IsSupport (C S : Set P) : Prop :=
 
 <sub>`Cascade.Support.IsSupport` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
 
-<sub>used by: `B005.WithdrawalSurvival.FutureEquiv.supports`, `B005.WithdrawalSurvival.Realize.isSupport_iff`, `B005.WithdrawalSurvival.Realize.relevant₁`, `B005.WithdrawalSurvival.Realize.relevant₂`, `B005.WithdrawalSurvival.Realize.supports₁`, `B005.WithdrawalSurvival.Realize.supports₂`, `B005.WithdrawalSurvival.essential_iff_mem_sInter`, `B005.WithdrawalSurvival.excludes_iff_exists_support`, `B005.WithdrawalSurvival.futureEquiv_iff_restricted_supports`, `B005.WithdrawalSurvival.futureEquiv_iff_supports`, `B005.WithdrawalSurvival.future_needs_finite`, `B005.WithdrawalSurvival.isSupport_sub_iff`, `B005.WithdrawalSurvival.isSupport_withdraw_iff`, `B005.WithdrawalSurvival.single_withdraw_iff`, `B005.WithdrawalSurvival.supports_coarsest`, `B005.WithdrawalSurvival.survival`, `B005.WithdrawalSurvival.withdraw_irrelevant_essential`, `B005.WithdrawalSurvival.withdraw_irrelevant_excludes`, `B005.WithdrawalSurvival.withdraw_irrelevant_relevant`, `B005.WithdrawalSurvival.withdraw_irrelevant_supports`, `B005.WithdrawalSurvival.withdraw_kills_iff`, `B005.WithdrawalSurvival.withdraw_survives_iff`, `Recovers.b005_survival`, `Recovers.b005_withdraw_kills_iff`, `Recovers.b005_withdraw_survives_iff`, `Recovers.essential_iff_forall_support`, `Recovers.recorded_iff_support`, `Recovers.rr13_delete_keeps_iff`, `Recovers.rr13_delete_loses_iff`, `Recovers.rr13_determined_sub_iff_support`, `Stain.Sup`, `Stain.support_meter`, `Stain.support_nextDay`, `Stain.support_seen`, `Stain.withdraw_nextDay`, `Stain.withdraw_visible_survives`, `determined_sub_iff`, `determined_survives_iff`, `essential_iff_forall_support'`, `excludes_sub_iff`, `excluding_minComplete_iff`, `exclusion_dies_iff`, `exclusion_survives_iff`, `exclusion_survives_iff_finite`, `grounds_excluding_iff`, `isSupport_sdiff_iff`, `RR13.delete_keeps_iff`, `RR13.delete_loses_iff`, `RR13.determined_sub_iff_support`</sub>
+<sub>used by: `B005.WithdrawalSurvival.FutureEquiv.supports`, `B005.WithdrawalSurvival.Realize.isSupport_iff`, `B005.WithdrawalSurvival.Realize.relevant₁`, `B005.WithdrawalSurvival.Realize.relevant₂`, `B005.WithdrawalSurvival.Realize.supports₁`, `B005.WithdrawalSurvival.Realize.supports₂`, `B005.WithdrawalSurvival.essential_iff_mem_sInter`, `B005.WithdrawalSurvival.excludes_iff_exists_support`, `B005.WithdrawalSurvival.futureEquiv_iff_restricted_supports`, `B005.WithdrawalSurvival.futureEquiv_iff_supports`, `B005.WithdrawalSurvival.future_needs_finite`, `B005.WithdrawalSurvival.isSupport_sub_iff`, `B005.WithdrawalSurvival.isSupport_withdraw_iff`, `B005.WithdrawalSurvival.single_withdraw_iff`, `B005.WithdrawalSurvival.supports_coarsest`, `B005.WithdrawalSurvival.survival`, `B005.WithdrawalSurvival.withdraw_irrelevant_essential`, `B005.WithdrawalSurvival.withdraw_irrelevant_excludes`, `B005.WithdrawalSurvival.withdraw_irrelevant_relevant`, `B005.WithdrawalSurvival.withdraw_irrelevant_supports`, `B005.WithdrawalSurvival.withdraw_kills_iff`, `B005.WithdrawalSurvival.withdraw_survives_iff`, `Recovers.b005_survival`, `Recovers.b005_withdraw_kills_iff`, `Recovers.b005_withdraw_survives_iff`, `Recovers.rr13_delete_keeps_iff`, `Recovers.rr13_delete_loses_iff`, `Recovers.rr13_determined_sub_iff_support`, `Stain.Sup`, `Stain.support_meter`, `Stain.support_nextDay`, `Stain.support_seen`, `Stain.withdraw_nextDay`, `Stain.withdraw_visible_survives`, `determined_sub_iff`, `determined_survives_iff`, `essential_iff_forall_support'`, `excludes_sub_iff`, `excluding_minComplete_iff`, `exclusion_dies_iff`, `exclusion_survives_iff`, `exclusion_survives_iff_finite`, `grounds_excluding_iff`, `isSupport_sdiff_iff`, `RR13.delete_keeps_iff`, `RR13.delete_loses_iff`, `RR13.determined_sub_iff_support`</sub>
 
 ```lean
 def Essential (C : Set P) (p : P) : Prop :=
@@ -91,7 +91,7 @@ def Essential (C : Set P) (p : P) : Prop :=
 
 <sub>`Cascade.Support.Essential` · adopted · Cascade 1.0.1 · `Cascade.Support`</sub>
 
-<sub>used by: `B005.WithdrawalSurvival.Realize.essential_relevant_coincide`, `B005.WithdrawalSurvival.Realize.hull_forgets`, `B005.WithdrawalSurvival.essential_iff_mem_sInter`, `B005.WithdrawalSurvival.single_withdraw_iff_not_essential`, `B005.WithdrawalSurvival.withdraw_irrelevant_essential`, `Recovers.essential_iff_forall_support`, `essential_iff_forall_support'`, `RR13.essential_iff_indispensable_top`</sub>
+<sub>used by: `B005.WithdrawalSurvival.Realize.essential_relevant_coincide`, `B005.WithdrawalSurvival.Realize.hull_forgets`, `B005.WithdrawalSurvival.essential_iff_mem_sInter`, `B005.WithdrawalSurvival.single_withdraw_iff_not_essential`, `B005.WithdrawalSurvival.withdraw_irrelevant_essential`, `essential_iff_forall_support'`, `RR13.essential_iff_indispensable_top`</sub>
 
 Minimality of a support is among all premise sets; the catalogue enters only through S ⊆ C. This is what lets supports be compared across a catalogue and the part of it left after a withdrawal.
 
@@ -174,7 +174,7 @@ def Excluding : Set (Set P) := {S | Excludes base prem q X S}
 
 <sub>rests on: `Excludes`</sub>
 
-<sub>used by: `Recovers.b005_survival`, `Recovers.b005_withdraw_kills_iff`, `Recovers.essential_iff_forall_support`, `Recovers.recorded_iff_support`, `Recovers.rr13_delete_loses_iff`, `Recovers.rr13_determined_sub_iff_support`, `determined_sub_iff`, `determined_survives_iff`, `essential_iff_forall_support'`, `excludes_sub_iff`, `excluding_infinite_not_minComplete`, `excluding_minComplete_iff`, `exclusion_dies_iff`, `exclusion_survives_iff`, `exclusion_survives_iff_finite`, `grounds_excluding_iff`, `isSupport_sdiff_iff`, `isUpperSet_excluding`, `warranting_eq_excluding`</sub>
+<sub>used by: `Recovers.b005_survival`, `Recovers.b005_withdraw_kills_iff`, `Recovers.rr13_delete_loses_iff`, `Recovers.rr13_determined_sub_iff_support`, `determined_sub_iff`, `determined_survives_iff`, `essential_iff_forall_support'`, `excludes_sub_iff`, `excluding_infinite_not_minComplete`, `excluding_minComplete_iff`, `exclusion_dies_iff`, `exclusion_survives_iff`, `exclusion_survives_iff_finite`, `grounds_excluding_iff`, `isSupport_sdiff_iff`, `isUpperSet_excluding`, `warranting_eq_excluding`</sub>
 
 ```lean
 theorem isUpperSet_excluding {M A P : Type} {base : Set M} {prem : P → M → Prop}
@@ -391,7 +391,7 @@ theorem minComplete_of_finite {α : Type} (U : Set (Set α)) {C : Set α} (hC : 
 
 <sub>rests on: `MinComplete`, `exists_ground_of_finite`</sub>
 
-<sub>used by: `Recovers.b005_survival`, `Recovers.b005_withdraw_kills_iff`, `Recovers.essential_iff_forall_support`, `Recovers.recorded_iff_support`, `Recovers.rr13_delete_loses_iff`, `Recovers.rr13_determined_sub_iff_support`, `exclusion_survives_iff_finite`, `resolution_survives_iff_finite`</sub>
+<sub>used by: `Recovers.b005_survival`, `Recovers.b005_withdraw_kills_iff`, `Recovers.rr13_delete_loses_iff`, `Recovers.rr13_determined_sub_iff_support`, `exclusion_survives_iff_finite`, `resolution_survives_iff_finite`</sub>
 
 If U is compact, every member contains a finite member and so a ground; then every stock is complete, finite or not. Completeness also passes to smaller stocks, so the criterion can be applied again to what a withdrawal leaves.
 
@@ -667,7 +667,7 @@ theorem excludes_sub_iff {M A P : Type} {base : Set M} {prem : P → M → Prop}
 
 <sub>rests on: `Excludes`, `IsSupport`, `Excluding`, `MinComplete`, `isUpperSet_excluding`, `mem_iff_ground_sub`</sub>
 
-<sub>used by: `Recovers.b005_survival`, `Recovers.recorded_iff_support`, `determined_sub_iff`</sub>
+<sub>used by: `Recovers.b005_survival`, `determined_sub_iff`</sub>
 
 For finite catalogues the criterion holds outright, and it is already in the adopted release in another shape. `Cascade.Support.exists_support` says that a finite excluding subset of a catalogue contains a support, which gives completeness of a finite catalogue. `Cascade.Support.recorded_iff_support`, taken with R = C ∖ Y, gives the criterion once S ⊆ C ∖ Y is rewritten as S ⊆ C with S disjoint from Y; `excludes_sub_iff` is the same statement with finiteness of C replaced by completeness.
 
@@ -704,7 +704,7 @@ theorem recorded_iff_support {M A P : Type} {base : Set M} {prem : P → M → P
 
 <sub>used by: `B005.WithdrawalSurvival.survival`, `RR13.delete_keeps_iff`, `RR13.determined_sub_iff_support`</sub>
 
-The corpus proves two of the adopted finite statements again from the general development (`Cascade.Support.recorded_iff_support` and `Cascade.Support.essential_iff_forall_support`), and eight inherited restatements; Lean checks that each recovered statement has the same type as the original, up to unfolding definitions. `Cascade.Support.exists_support` and `Cascade.Support.excludes_relevant` are cited and not proved again. The evidence view lists them.
+The corpus proves two of the adopted finite statements again from the general development (`Cascade.Support.recorded_iff_support` and `Cascade.Support.essential_iff_forall_support`), and eight inherited restatements. The two adopted statements keep their adopted names and are proved again as unnamed examples stated at the adopted theorems' own types; for each inherited restatement Lean checks that the recovered statement has the same type as the original, up to unfolding definitions. `Cascade.Support.exists_support` and `Cascade.Support.excludes_relevant` are cited and not proved again. The evidence view lists the eight inherited restatements.
 
 > **Open question** (`instance-ties-unbuilt`)
 >
@@ -768,8 +768,6 @@ theorem essential_iff_forall_support' {M A P : Type} {base : Set M} {prem : P �
 <sub>`Corpus.Withdrawal.essential_iff_forall_support'` · research corpus · elaborated on `1.0.1+lean4.36.0` · standard axioms · `CascadeMemory/Corpus/Withdrawal/Exclusion.lean:69`</sub>
 
 <sub>rests on: `Essential`, `Essential.mem_support`, `Excludes`, `IsSupport`, `Excluding`, `Grounds`, `MinComplete`, `isUpperSet_excluding`, `single_dies_iff`</sub>
-
-<sub>used by: `Recovers.essential_iff_forall_support`</sub>
 
 So on a complete excluding catalogue the essential premises are the premises common to all supports. When two supports are disjoint no premise is essential, and the exclusion can still be lost by withdrawing several premises together: essentiality tests single withdrawals, and `exclusion_dies_iff` is the test for sets. The worked inquiry below has such a case.
 
@@ -2340,8 +2338,6 @@ Each row is an inherited or adopted statement that the corpus proves again from 
 | `B005.WithdrawalSurvival.survival` | `exp:d8c33d4a4223b50e` | `Recovers.b005_survival` | `Excluding`, `excludes_sub_iff`, `minComplete_of_finite` |
 | `B005.WithdrawalSurvival.withdraw_kills_iff` | `exp:d8c33d4a4223b50e` | `Recovers.b005_withdraw_kills_iff` | `Excluding`, `exclusion_dies_iff`, `minComplete_of_finite` |
 | `B005.WithdrawalSurvival.withdraw_survives_iff` | `exp:d8c33d4a4223b50e` | `Recovers.b005_withdraw_survives_iff` | `exclusion_survives_iff_finite` |
-| `Cascade.Support.essential_iff_forall_support` | `adopted:1.0.1` | `Recovers.essential_iff_forall_support` | `Excluding`, `essential_iff_forall_support'`, `minComplete_of_finite` |
-| `Cascade.Support.recorded_iff_support` | `adopted:1.0.1` | `Recovers.recorded_iff_support` | `Excluding`, `excludes_sub_iff`, `minComplete_of_finite` |
 | `RR13.delete_keeps_iff` | `exp:5014b89873ac318c` | `Recovers.rr13_delete_keeps_iff` | `exclusion_survives_iff_finite` |
 | `RR13.delete_loses_iff` | `exp:5014b89873ac318c` | `Recovers.rr13_delete_loses_iff` | `Excluding`, `exclusion_dies_iff`, `minComplete_of_finite` |
 | `RR13.determined_sub_eq` | `exp:5014b89873ac318c` | `determined_sub_eq` |  |

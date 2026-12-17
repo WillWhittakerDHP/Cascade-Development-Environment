@@ -167,7 +167,7 @@ For finite catalogues the criterion holds outright, and it is already in the ado
 
 {{lean Cascade.Support.exists_support Cascade.Support.recorded_iff_support}}
 
-The corpus proves two of the adopted finite statements again from the general development (`Cascade.Support.recorded_iff_support` and `Cascade.Support.essential_iff_forall_support`), and eight inherited restatements; Lean checks that each recovered statement has the same type as the original, up to unfolding definitions. `Cascade.Support.exists_support` and `Cascade.Support.excludes_relevant` are cited and not proved again. The evidence view lists them.
+The corpus proves two of the adopted finite statements again from the general development (`Cascade.Support.recorded_iff_support` and `Cascade.Support.essential_iff_forall_support`), and eight inherited restatements. The two adopted statements keep their adopted names and are proved again as unnamed examples stated at the adopted theorems' own types; for each inherited restatement Lean checks that the recovered statement has the same type as the original, up to unfolding definitions. `Cascade.Support.exists_support` and `Cascade.Support.excludes_relevant` are cited and not proved again. The evidence view lists the eight inherited restatements.
 
 > [!open] instance-ties-unbuilt
 > Two inherited withdrawal criteria are instances of `exclusion_survives_iff` by reading only, with no Lean tie: the form in which the withdrawn set is everything depending on a withdrawn entry, and the hitting form for readings that extend after windows are withdrawn.
