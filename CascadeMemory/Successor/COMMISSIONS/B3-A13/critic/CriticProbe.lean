@@ -184,14 +184,10 @@ theorem install_double_occupancy :
   · exact absurd (h (a₁ := true) (a₂ := false) (by simp [install])) (by decide)
 
 
-/-- **Role-addressed repair does not commute with installation**: commutation in the module is a
-property of constituent-addressed operations, not of "condition versus organization". -/
-theorem repairRole_install_not_comm :
-    let start : Config Unit (Fin 2) Bool := ⟨fun _ => 0, ![false, true]⟩
-    repairRole () true (install () 1 start) ≠ install () 1 (repairRole () true start) := by
-  intro start h
-  have := congrArg (fun σ : Config Unit (Fin 2) Bool => σ.cond 0) h
-  simp [repairRole, repair, install, start] at this
+/-! **Role-addressed repair does not commute with installation**: commutation in the module is a
+property of constituent-addressed operations, not of "condition versus organization".  The statement,
+at the pump's starting configuration, is `B3A13.Replacement.repairRole_install_not_comm`
+(`state/Bridge.lean`), which took it from this probe; it is stated once, there. -/
 
 
 end Replacement
@@ -204,7 +200,7 @@ end B3A13.CriticProbe
 #print axioms B3A13.Replacement.one_step_separates
 #print axioms B3A13.Replacement.shelf_invisible_under_repairs
 #print axioms B3A13.CriticProbe.dated_conflict_order_dependent
-#print axioms B3A13.CriticProbe.repairRole_install_not_comm
+#print axioms B3A13.Replacement.repairRole_install_not_comm
 #print axioms B3A13.CriticProbe.coupled_no_glue
 #print axioms B3A13.CriticProbe.three_no_glue
 #print axioms B3A13.CriticProbe.reviseFB_not_pointwise

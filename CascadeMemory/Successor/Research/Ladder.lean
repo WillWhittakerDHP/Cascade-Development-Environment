@@ -4,7 +4,6 @@ import Cascade.Substitution
 import Cascade.Assembly
 import Cascade.Answer.Readings
 
-open B1A03C1 (replaceable_univ_iff_resolves_sat)
 
 
 /-!
@@ -246,9 +245,6 @@ theorem replaceable_iff_uniqueAt {Γ Rest : Set M} {v : M → V} {q : M → A} {
     rw [this, Field.determined_iff.1 hd] at hq
     exact hq
 
-
-/-- Same statement as the critic's declaration (checked by proof irrelevance). -/
-example : @replaceable_univ_iff_resolves_sat = @B1A03C1.replaceable_univ_iff_resolves_sat := rfl
 
 /-- **The separation, on the ladder** (witness `B1A03C1.family_fibre_const_not_pointwise`):
 uniqueness at one image does not give uniqueness at its sub-images. -/
