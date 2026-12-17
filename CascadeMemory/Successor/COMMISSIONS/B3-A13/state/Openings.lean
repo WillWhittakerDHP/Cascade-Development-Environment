@@ -5,7 +5,6 @@ import COMMISSIONS.«B3-A13».state.Bridge
 import COMMISSIONS.«B3-A13».state.PriorRestrictedSufficiency
 import Mathlib.Algebra.Module.Submodule.Ker
 
-open B029.TargetTrace (repairRole)
 
 
 /-!

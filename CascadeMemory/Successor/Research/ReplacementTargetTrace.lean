@@ -1,18 +1,18 @@
 import Mathlib.Tactic
-import COMMISSIONS.«B3-A13».state.Replacement
+import COMMISSIONS.«B3-A13».state.Bridge
 
-open B3A13.Replacement (Config install repair)
+open B3A13.Replacement (Config install repair repairRole)
 
 
 /-!
 # B029 · Target traces of mixed repair / install / role-repair words
 
-Nothing here is adopted.  Imports Mathlib only.
+Nothing here is adopted.
 
-The model is B3-A13's (`B3A13.Replacement` at
-exp:a4324b86c147cb559f9076437a83f88f0e0fa8c8, `COMMISSIONS/B3-A13/state/Replacement.lean` and
-`Bridge.lean`), restated verbatim in this namespace so that this file is self-contained:
-`Config`, `repair`, `install`, `repairRole` below have the same fields and the same bodies.
+The model is B3-A13's (`B3A13.Replacement`, `COMMISSIONS/B3-A13/state/Replacement.lean` and
+`Bridge.lean`): `Config`, `repair`, `install` and `repairRole` are imported from there (an earlier
+version of this file restated them verbatim, from exp:a4324b86c147cb559f9076437a83f88f0e0fa8c8, so
+as to be self-contained).
 
 * `Letter`: the three letters `rep k v` (constituent repair), `ins r k` (install), `role r v`
   (role repair, which repairs `σ.occ r` at the time it runs).
@@ -30,10 +30,6 @@ namespace B029.TargetTrace
 
 variable {R K V : Type}
 
-
-/-- Repair whatever constituent fills `r` now (as `B3A13.Replacement.repairRole`). -/
-def repairRole [DecidableEq K] (r : R) (v : V) (σ : Config R K V) : Config R K V :=
-  repair (σ.occ r) v σ
 
 /-- The three letters. -/
 inductive Letter (R K V : Type) where

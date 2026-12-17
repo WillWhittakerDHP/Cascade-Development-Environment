@@ -6,21 +6,21 @@ import COMMISSIONS.«B3-A13».state.Change
 import COMMISSIONS.«B3-A13».state.ChangeReplacementBoundaries
 import COMMISSIONS.«B3-A13».state.Replacement
 import COMMISSIONS.«B3-A13».state.Views
-import Research.ReplacementTargetTrace
 
-open B3A13.Change (before present)
-open B029.TargetTrace (repairRole)
-open B3A13.Change (present_sufficient_iff revise reviseFB update)
-open B3A13.Replacement (Config install repair)
+open B3A13.Change (before present present_sufficient_iff revise reviseFB update)
+open B3A13.Replacement (Config install repair repairRole)
 open B3A13.Views (Isolates isolating_injects profile)
 
 
 /-!
 # B3-A13 critic probe
 
-Independent probe of `COMMISSIONS/B3-A13/state/{Change,Views,Replacement}.lean`.  Self-contained:
-the few definitions needed are restated verbatim (same bodies) so the probe does not depend on the
-reviewed files' build path.  Nothing here is adopted.
+Independent probe of `COMMISSIONS/B3-A13/state/{Change,Views,Replacement}.lean`.  Nothing here is
+adopted.  The probe first restated the few definitions it needed; it now imports the reviewed
+modules, and the theorems it proved that `state/Bridge.lean` re-proved on the modules' own
+definitions (`revise_union`, `change_explains_of_revision`, `present_sufficient_iff`,
+`isolating_injects`, `runRepairs`, `one_step_separates`, `shelf_invisible_under_repairs`) are
+declared there once and cited here by name.
 
 * §1 Change: the module's `revise` is pointwise too; a revision with a fallback is not; change
   explains every narrowing under a reflexive law; dated but *conflicting* grounds remain
