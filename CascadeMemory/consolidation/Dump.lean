@@ -417,7 +417,9 @@ def constJson (env : Environment) (modName : Name) (ci : ConstantInfo) : IO Json
     | .inductInfo _ => if isStructure env n then "structure" else "inductive"
     | .ctorInfo _ => "constructor"
     | .recInfo _ => "recursor"
-  let aux := isAuxName env n ci
+  let range := rangeJson env n
+  -- no source range of its own: generated (matcher splitters, `ofNat_ctorIdx`, derive handlers' helpers …)
+  let aux := isAuxName env n ci || (range.isNull && !(ci matches .ctorInfo _))
   let projInfo := Environment.getProjectionFnInfo? env n
   let parent : Option Name := match ci with
     | .ctorInfo v => some v.induct
@@ -431,7 +433,7 @@ def constJson (env : Environment) (modName : Name) (ci : ConstantInfo) : IO Json
     ("private", toJson (isPrivateName n)), ("auxiliary", toJson aux),
     ("parent", match parent with | some p => nameJ p | none => Json.null),
     ("projection", toJson projInfo.isSome),
-    ("range", rangeJson env n), ("doc", toJson doc.isSome), ("levels", toJson lps.size),
+    ("range", range), ("doc", toJson doc.isSome), ("levels", toJson lps.size),
     ("unsafe", toJson ci.isUnsafe), ("partial", toJson ci.isPartial),
     ("type", tsk.json)]
   if let some v := value? then
@@ -464,7 +466,8 @@ def constJson (env : Environment) (modName : Name) (ci : ConstantInfo) : IO Json
       | some cc =>
         let s := skel lps cc.type
         let nf := match cc with | .ctorInfo x => x.numFields | _ => 0
-        pure (s.json [("name", nameJ c), ("fields", toJson nf)])
+        let label := match c with | .str _ l => l | _ => ""
+        pure (s.json [("name", nameJ c), ("label", Json.str label), ("fields", toJson nf)])
       | none => pure (Json.mkObj [("name", nameJ c)])
     fields := fields ++ [("params", toJson v.numParams), ("indices", toJson v.numIndices),
       ("all", Json.arr (v.all.toArray.map nameJ)), ("ctors", Json.arr ctors),
@@ -514,7 +517,8 @@ def names (files : List String) : IO UInt32 := do
   for f in files do
     let (md, _) ← readModuleData f
     let j := Json.mkObj [("olean", Json.str f),
-      ("imports", Json.arr (md.imports.map fun i => nameJ i.module)),
+      ("imports", Json.arr (md.imports.map fun i => Json.str ("/".intercalate (i.module.components.map fun c =>
+        match c with | .str _ s => s | .num _ k => toString k | .anonymous => "")))),
       ("consts", Json.arr (md.constNames.map nameJ))]
     IO.println j.compress
   return 0

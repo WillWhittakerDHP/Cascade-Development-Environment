@@ -278,39 +278,39 @@ def cmd_dump(a):
     todo = [u for u in ok if not (old.get(u["id"], {}).get("key") == u["key"] and dump_path(u).is_file())]
     print(f"{len(us)} units; {len(ok)} compiled; {len(todo)} to read", flush=True)
     counts = {u["id"]: old[u["id"]].get("declarations") for u in ok if u["id"] in old}
-    if todo:
-        # constant names and imports of every compiled unit, without importing anything
-        by_olean = {u["olean"]: u for u in ok}
-        names, imports = {}, {}
-        oleans = sorted(by_olean)
-        for i in range(0, len(oleans), 400):
-            p = subprocess.run([str(exe), "names", *oleans[i:i + 400]], env=env, capture_output=True, text=True)
-            if p.returncode:
-                raise SystemExit("dump names failed: " + p.stderr[-2000:])
-            for line in p.stdout.splitlines():
-                r = json.loads(line)
-                u = by_olean[r["olean"]]
-                names[u["id"]] = r["consts"]
-                imports[u["id"]] = r["imports"]
-        by_module = {}
-        for u in ok:
-            by_module.setdefault(u["module"], u["id"])
-        closure = {}
+    # constant names and imports of every compiled unit, without importing anything
+    by_olean = {u["olean"]: u for u in ok}
+    names, imports = {}, {}
+    oleans = sorted(by_olean)
+    for i in range(0, len(oleans), 400):
+        p = subprocess.run([str(exe), "names", *oleans[i:i + 400]], env=env, capture_output=True, text=True)
+        if p.returncode:
+            raise SystemExit("dump names failed: " + p.stderr[-2000:])
+        for line in p.stdout.splitlines():
+            r = json.loads(line)
+            u = by_olean[r["olean"]]
+            names[u["id"]] = r["consts"]
+            imports[u["id"]] = r["imports"]
+    by_module = {}
+    for u in ok:                       # imports are matched by module path; the tree's build shadows nothing here
+        by_module.setdefault(u["modpath"], u["id"])
+    closure = {}
 
-        def close(uid):
-            if uid in closure:
-                return closure[uid]
-            closure[uid] = set()          # import cycles do not occur in compiled units
-            acc = {uid}
-            for m in imports.get(uid, ()):
-                d = by_module.get(m)
-                if d:
-                    acc |= close(d)
-            closure[uid] = acc
-            return acc
-        sys.setrecursionlimit(20000)
-        for u in ok:
-            close(u["id"])
+    def close(uid):
+        if uid in closure:
+            return closure[uid]
+        closure[uid] = set()          # import cycles do not occur in compiled units
+        acc = {uid}
+        for m in imports.get(uid, ()):
+            d = by_module.get(m)
+            if d:
+                acc |= close(d)
+        closure[uid] = acc
+        return acc
+    sys.setrecursionlimit(20000)
+    for u in ok:
+        close(u["id"])
+    if todo:
         groups = pack(todo, names, closure)
         print(f"{len(groups)} import groups", flush=True)
         lists = DUMP / ".lists"
@@ -347,6 +347,9 @@ def cmd_dump(a):
     total = 0
     for u in us:
         row = {k: v for k, v in u.items() if k not in ("olean", "source")}
+        if u["id"] in imports:
+            row["imports"] = sorted({by_module[m] for m in imports[u["id"]] if m in by_module})
+            row["external_imports"] = sorted(m for m in imports[u["id"]] if m not in by_module)
         if u["state"] == "ok":
             n = sum(1 for _ in open(dump_path(u), encoding="utf-8"))
             row["declarations"] = n; total += n
