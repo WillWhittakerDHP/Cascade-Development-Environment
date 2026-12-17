@@ -55,6 +55,7 @@ IDENT = re.compile(r"(?<![\w.'»])[^\W\d][\w'!?]*(?:\.[^\W\d][\w'!?]*)*")
 PRIVATE = re.compile(r"^_private\..*?\.0\.")
 STRUCTURAL = re.compile(r"^\s*(import|open|namespace|end|section|noncomputable section|universe|variable|set_option|"
                         r"attribute|local|scoped|export|public|private|protected|mutual|omit|include)\b")
+OPEN_LIST = re.compile(r"^(\s*open\s+)(\S+)\s*\(([^()\n]*)\)(\s*(?:in)?\s*)$")
 SKIP_LINE = re.compile(r"^\s*(import|namespace|end|section)\b")
 UNKNOWN = re.compile(r"[Uu]nknown (?:identifier|constant)\W+([^\W\d][\w'!?.]*)")
 UNKNOWN_NS = re.compile(r"[Uu]nknown namespace\W+([^\W\d][\w'!?.]*)")
@@ -511,9 +512,21 @@ class Render:
                         return new + tok[len(p):]
                     return tok
             return tok
+        gone = set()                                     # every name this round deletes, with its dotted suffixes
+        for _, dl in self.live(off):
+            for old in [dl["old"]] + list(dl["bare"]):
+                parts = old.split(".")
+                gone.update(".".join(parts[k:]) for k in range(len(parts) - 1))
         lines = []
         for n, ln in numbered:
             here[0] = n
+            m = OPEN_LIST.match(ln)
+            if m and gone:                               # `open NS (a b c)`: a name NS no longer declares goes
+                keep = [x for x in m.group(3).split() if f"{m.group(2)}.{x}" not in gone]
+                if len(keep) != len(m.group(3).split()):
+                    if not keep:
+                        continue
+                    ln = f"{m.group(1)}{m.group(2)} ({' '.join(keep)}){m.group(4)}"
             lines.append(ln if not (suffix or full) or SKIP_LINE.match(ln) else IDENT.sub(swap, ln))
         drop = self.drop_ns.get(rel)
         if drop:
