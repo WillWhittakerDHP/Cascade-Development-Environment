@@ -22,6 +22,8 @@ Treat every equivalence as an instruction to consolidate. Apply this in new work
 
 Commission the actual change. Choose one adequate construction and one stable name, move every consumer, delete redundant declarations, aliases and obsolete bridges, rebuild the dependents and rescan for newly exposed duplication. Require the Lexicographer to carry out the migration with formal assistance as needed. Leave implementation to the lead. Routine unifications proceed without another question to Will.
 
+When two definitions differ only in a technical case, maintain one definition with explicit cases under one name. Identify the condition that selects each case, preserve the behavior of both and prove the original results against the shared definition. If the difference concerns only a theorem’s hypotheses, put the cases in the theorem. Migrate every use and delete the redundant definitions. A failed unconditional substitution alone does not justify keeping two definitions.
+
 Check the proven domain and actual consumers. A conditional equivalence or a translation between representations may permit only a scoped replacement. Migrate all supported uses. Give the precise reason each surviving distinction matters. Classify missing evidence or an unconverted caller as unfinished work. Preserve useful characterizations, distinct proofs, counterexamples and unfinished inquiry. Keep old sources recoverable outside the maintained mathematics.
 
 When reading a return, report families examined, canonical names, dependencies moved, declarations actually deleted, obsolete uses remaining, checked results and exceptions. Separate branch changes from merged and adopted changes. Four interchangeable definitions left in place with a proof connecting them count as zero compression. The controls on destructive card DIGEST below protect inherited records while Lean duplicates are removed.
@@ -56,17 +58,14 @@ Everything else (draws through the case bank, specialists, independent review, c
 
 **Issuing.** Once Will authorizes it, register the commission with `commission_open(commission, title, text)`, where the text is the whole commission. The registration is the one authoritative copy: `commission_status` returns the brief with the specialists' returns, so an investigator in a fresh session recovers what was asked; follow the actual mathematical destinations for the results. If the research server is unavailable, don't issue a numbered commission.
 
-**Launch prompt.** Use the exact header as the first line of the first user message. For Phase C and other long commissions, including substantial CE work, include this sentence immediately after the header in the same copyable prompt, outside the registered brief and GitHub issue:
+**Launch prompt.** For Phase C and other long commissions, including substantial CE work, begin the single copyable prompt with the literal line shown below. Put the commission header on the second line. No quotation marks, question, reminder or separate instruction about the command. Omit only the command line for ordinary short sessions.
 
-> Before substantial work, verify the effective compaction window. If it is below 1M and I need to run `/autocompact 1M` in the client, tell me immediately.
+```text
+/autocompact 1M
+Commission: [number]
 
-A command quoted in prose does not change a client setting. Alongside the prompt, tell Will to run `/autocompact 1M` as a separate client command if needed and verify with `/autocompact`. Prefer setting it in an existing supported session for that model before opening the new commission if the preference persists. Otherwise send the commission prompt first so the hook can identify it. If unavailable, keep the save and stop rules, delegate early and checkpoint. A larger window is never a spending target.
-
-For ordinary short research sessions use the following template unchanged. For long ones insert the launch sentence above.
-
-> Commission: [number]
->
-> Claude, please begin at the Cascade repository README, load the phase skill named in `commission_status([number])`, and take up the commission recorded there.
+Claude, please begin at the Cascade repository README, load the phase skill named in commission_status("[number]"), and take up the commission recorded there.
+```
 
 Will opens it in a new Claude session with this repository (`main`) and Cascade Lab connected, as B001 and the Book I recovery were run.
 
@@ -74,12 +73,11 @@ Will opens it in a new Claude session with this repository (`main`) and Cascade 
 
 Use [ENGINEERING.md](../ENGINEERING.md) for CE work. After Will authorizes issuance, check the number against the register and GitHub. Create a canonical GitHub issue labelled `engineering` titled `CE-nn — <title>`. Register the same brief in Cascade with its canonical issue number and URL at the top. Use `continues` for a genuine continuation. Verify both copies before launch. If one fails, reconcile the existing record before retrying.
 
-Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. For substantial separable work explicitly ask Claude to dispatch subagents early with distinct responsibilities, preserve their contributions and integrate and verify the result. Leave the split to Claude. Omit the window reminder for short tasks. Keep the launch prompt short, in one copyable block, with the exact header first.
+Specify the outcome, evidence, relevant decisions and limits. Give Claude latitude over implementation and keep testing and expense proportionate. For substantial separable work explicitly ask Claude to dispatch subagents early with distinct responsibilities, preserve their contributions and integrate and verify the result. Leave the split to Claude. Use the launch format below in one copyable block. For short tasks omit only the first line.
 
 ```text
+/autocompact 1M
 Commission: CE-nn
-
-Before substantial work, verify the effective compaction window. If it is below 1M and I need to run /autocompact 1M in the client, tell me immediately.
 
 Claude, please begin at ENGINEERING.md in Cascade-Development-Environment, follow §1, and take up the commission recorded in commission_status("CE-nn", include_text=true) and canonical engineering issue #NNN. Exercise your own judgment. Delegate substantial independent work early and keep testing and expenses reasonable.
 ```
