@@ -21,7 +21,7 @@
   "also_describe": [],
   "missing_material": [
     "The A001 research proof (`MatchingHall.lean`, the only Lean of card rdkntp38) existed in one place: the Lab workspace `a001-incidence` (branch `lab/a001-incidence`, build 1.0.1+lean4.36.0-1657eb89fad5eb75). It was never published at a commit, so its pin on the card (`ws:a001-incidence`) names a workspace that can be edited or retired. It is now copied byte for byte to `Inherited/A001/MatchingHall.lean` (sha256 cc096758fedcc601cb62075450fac7732a10a06ddaf6c1c3133acc3b7eda2a00) and elaborates on the current build.",
-    "The other three Lean files of that workspace (`RegionRoute.lean`, `LiftAlgebra.lean`, `LiftVisibility.lean`; cards srt7j5nf, zc5q4spz, sx9vtkb3 and others) are in the same position and are not copied here, because this subject does not take up their mathematics. They remain only in the workspace.",
+    "The other three Lean files of that workspace (`RegionRoute.lean`, `LiftAlgebra.lean`, `LiftVisibility.lean`; cards srt7j5nf, zc5q4spz, sx9vtkb3 and others) were in the same position. They are now copied unchanged to `Inherited/A001/` as well (#443), though this subject does not take up their mathematics.",
     "The written proof linked from card dc49m9zp (\"packet 09\") is in a chat library outside the server; it was not read. The card's argument was reconstructed and proved in Lean instead.",
     "`Research.SpanMult.card_matchings_eq_permanent` (card tdtx2qd2) and `Research.A008.Obstruct` (card j9ge9cfa) are research Lean in workspaces; neither was opened for this subject.",
     "The adopted prose of Book II §4.1, which the objection sh79jsfg quotes, was read only as the card quotes it."
