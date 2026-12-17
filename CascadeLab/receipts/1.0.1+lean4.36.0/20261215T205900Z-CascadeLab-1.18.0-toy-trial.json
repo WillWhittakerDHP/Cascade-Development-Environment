@@ -1,0 +1,204 @@
+{
+ "schema": "CASCADELAB-RECEIPT-1",
+ "lab": "CascadeLab-1.18.0",
+ "lab_version": "1.18.0",
+ "created_at": "2026-12-15T20:59:00Z",
+ "started_at": "2026-12-15T20:58:58Z",
+ "command": "cascadelab selftest --lean toy trial",
+ "lean_tests": true,
+ "targeted": [
+  "toy",
+  "trial"
+ ],
+ "build": {
+  "registered": "1.0.1+lean4.36.0",
+  "is_registered": true,
+  "exact": "1.0.1+lean4.36.0-1657eb89fad5eb75",
+  "where": "server job",
+  "foundation": "1.0.1",
+  "archive_sha256": "aef6620e96a7dbc78199450a1b856832f9192e8dc6952d851bb476fb7e968bf2",
+  "build_key": "4d236f2ee8f25343e8aa28c3a62ff28853ed5ebe76327e95203d4f49c7f28907"
+ },
+ "environment": {
+  "protected_inputs": {
+   "bank_companion_present": false
+  },
+  "lean": {
+   "reported": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+   "expected_version": "4.36.0",
+   "expected_commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+   "from": "server build 1.0.1+lean4.36.0-1657eb89fad5eb75"
+  },
+  "mathlib": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "dependencies": {
+   "python": "3.12.3",
+   "cascade_runtime_kit": "1.1.3",
+   "checkout_commit": null
+  },
+  "lab_manifest": {
+   "ok": true,
+   "changed": [],
+   "unlisted": []
+  }
+ },
+ "overall": "pass",
+ "rule": "release rule 1: pass · skip (INAPPLICABLE grounds only) · fail (incl. unperformed, timeouts); Owner exceptions are recorded with the release, never here",
+ "instruments": {
+  "toy": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_acceptance_trial",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_branch_retire_and_grounds",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_committed_trial_evidence_is_current",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_determine_present_and_after_deletion",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_distinct_witnesses_and_interrupted_search",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_find_witness_obstruction_and_stopped",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_judge_kinds",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_keep_refuses_protected_and_keeps_readings_apart",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_not_applicable_names_the_first_violation",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_review_guards",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "b38b03521842b2b3c5ac5d144e1cf2f1963a86d5238fb7c53e9427d452a0a565",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/__init__.py",
+    "cascadelab/directory/build.py",
+    "cascadelab/env.py",
+    "cascadelab/finite/__init__.py",
+    "cascadelab/finite/relational.py",
+    "cascadelab/foundation.py",
+    "cascadelab/lean/__init__.py",
+    "cascadelab/lean/client.py",
+    "cascadelab/lean/relational.py",
+    "cascadelab/nchecks.py",
+    "cascadelab/outcomes.py",
+    "cascadelab/registry.py",
+    "cascadelab/run.py",
+    "cascadelab/toybox.py",
+    "cascadelab/trial.py",
+    "docs/TOYBOX_AND_TRIALS.md",
+    "examples/toybox/counts_after_delete.json",
+    "examples/toybox/find_consistent.json",
+    "examples/toybox/find_impossible.json"
+   ]
+  },
+  "trial": {
+   "tests": [
+    {
+     "test": "LabSource.test_registry_examples_run",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_acceptance_trial",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_branch_retire_and_grounds",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_committed_trial_evidence_is_current",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_determine_present_and_after_deletion",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_distinct_witnesses_and_interrupted_search",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_find_witness_obstruction_and_stopped",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_judge_kinds",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_keep_refuses_protected_and_keeps_readings_apart",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_not_applicable_names_the_first_violation",
+     "outcome": "pass"
+    },
+    {
+     "test": "ToyBoxAndTrials.test_review_guards",
+     "outcome": "pass"
+    }
+   ],
+   "outcome": "pass",
+   "tested_digest": "f5ad023bcf75b9d960e88ecec9b2b55e0d1701d9aaa4924f52e312e7b65af76c",
+   "digest_files": [
+    "bin/cascadelab",
+    "cascadelab/__init__.py",
+    "cascadelab/cli.py",
+    "cascadelab/directory/__init__.py",
+    "cascadelab/directory/build.py",
+    "cascadelab/env.py",
+    "cascadelab/finite/__init__.py",
+    "cascadelab/finite/relational.py",
+    "cascadelab/foundation.py",
+    "cascadelab/lean/__init__.py",
+    "cascadelab/lean/client.py",
+    "cascadelab/lean/relational.py",
+    "cascadelab/nchecks.py",
+    "cascadelab/outcomes.py",
+    "cascadelab/registry.py",
+    "cascadelab/run.py",
+    "cascadelab/sql/__init__.py",
+    "cascadelab/sql/core.py",
+    "cascadelab/trial.py",
+    "cascadelab/trial_driver.py",
+    "docs/TOYBOX_AND_TRIALS.md",
+    "trials/counts-under-deletion/alternatives/fn-rows/v1.py",
+    "trials/counts-under-deletion/reference.py",
+    "trials/counts-under-deletion/workloads/crossed.json",
+    "trials/counts-under-deletion/workloads/diagonal.json",
+    "trials/counts-under-deletion/workloads/rectangle.json"
+   ]
+  }
+ },
+ "shared_tests": {
+  "outcome": null,
+  "tests": []
+ }
+}

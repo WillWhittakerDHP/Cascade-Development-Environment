@@ -1,4 +1,4 @@
-# CascadeLab 1.17.0 — start here
+# CascadeLab 1.18.0 — start here
 
 Research instruments over an **exact Cascade foundation**: in the repository, the adopted Books I–II source
 recorded in `../VERSIONS.json` (its `cascade.active_release`; `bin/cascadelab status` names it); `bin/cascadelab --foundation N ...` selects original N for
@@ -50,6 +50,16 @@ receipt covers the new source. Receipts travel with the Lab pull request that ma
 
 ## 2. Find the instrument
 
+**Two tracks, told apart by purpose** (1.18.0, CE-24; guide: `docs/TOYBOX_AND_TRIALS.md`):
+- **Toy Box** — toys and tools for developing mathematical understanding. `cascadelab toy` shows the entrance; try a
+  small database (`sql run`) or function, ask what evidence determines (`toy determine`), isolate a disagreement
+  (`toy witness`), and only when a run supports a claim, retain it (`toy keep`; others add readings with
+  `toy reinterpret`). Scratch work needs no paperwork.
+- **Implementation trials** — rival, versioned working alternatives of machinery that implements mathematics, judged
+  against a stated demand and an independent reference. `cascadelab trial list`, then `trial show CAPABILITY`.
+  Worked example: `trials/counts-under-deletion` (SQL and function realizations, a counts-only shortcut that fails
+  and its narrowing, a minimal witness brought back as a regression, a Lean ground).
+
 `bin/cascadelab capabilities` (or `CAPABILITIES.md`) lists every instrument by purpose. Each entry has a
 checked example, its bounds and its Lean boundary. The common ones:
 
@@ -66,6 +76,8 @@ checked example, its bounds and its Lean boundary. The common ones:
 | rival observation notions on a finite update system | `bin/cascadelab history --system S.json --obs trace,final_key,each_key` |
 | run any Lean file against N (kept outside N) | `bin/cascadelab lean FILE.lean` |
 | Gen 9 case bank | `bin/cascadelab bank init WD` → `selftest` → `import-history` → `status` (see §4) |
+| what does this evidence determine (now, or after updates)? a witness by my own check, or a certified obstruction? | `bin/cascadelab toy determine SPEC.json [--budget N]` (examples: `examples/toybox/`) |
+| compare rival implementations of one capability against a demand and a reference; replay, branch, retire | `bin/cascadelab trial list` · `trial show CAP` · `trial run CAP` (trials: `trials/`, your own `Research/Trials/`) |
 | check bytes | `bin/cascadelab verify-n` · `bin/cascadelab verify-lab` |
 | find earlier mathematics (source-bound) | `bin/cascadelab dir build` once, then `dir find TERM` · `dir show NAME` · `dir uses/used-by NAME` · `dir cites` · `dir same-type` · `dir passage` |
 | record how a later claim relates to earlier mathematics | `bin/cascadelab trace template` → `trace validate T.json [--run]` (identity, not truth) |

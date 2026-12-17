@@ -1924,6 +1924,189 @@ class SQLExperiments(unittest.TestCase):
             self.assertIn("compare/counts whole~counted-requested@delete[0,0]", dd["differing_verdicts"])
 
 
+class ToyBoxAndTrials(unittest.TestCase):
+    """CE-24: the Toy Box (`cascadelab toy`) and implementation trials (`cascadelab trial`), on the acceptance trial:
+    the diagonal and crossed families, a counts-only shortcut that fails, its narrowing, witnesses, staleness."""
+    EX = ROOT / "examples" / "toybox"
+    TR = ROOT / "trials"
+
+    @classmethod
+    def setUpClass(cls):
+        from cascadelab import toybox, trial, outcomes
+        cls.toy, cls.trial, cls.out = toybox, trial, outcomes
+
+    def _copy(self, name):
+        d = Path(tempfile.mkdtemp()) / "CascadeLab"
+        shutil.copytree(ROOT / "examples", d / "examples")
+        shutil.copytree(self.TR / name, d / "trials" / name, ignore=shutil.ignore_patterns("runs", "witnesses"))
+        return d / "trials" / name
+
+    def test_determine_present_and_after_deletion(self):
+        r = self.toy.determine(self.EX / "counts_after_delete.json")
+        self.assertEqual(sorted(r["evidence"]["consistent_situations"]), [[[0, 0], [1, 1]], [[0, 1], [1, 0]]])
+        now = r["targets"]["counts by x now"]
+        self.assertEqual((now["kind"], now["value"]), ("determination", [[0, 1], [1, 1]]))
+        after = r["targets"]["counts by x after deleting (0,0)"]
+        self.assertEqual(after["kind"], "alternatives")
+        self.assertEqual(sorted(map(self.out.canon, after["values"])),
+                         sorted(map(self.out.canon, [[[1, 1]], [[0, 1], [1, 1]]])))
+        self.assertEqual({self.out.canon(w["situation"]) for w in after["witnesses"]},
+                         {self.out.canon([[0, 0], [1, 1]]), self.out.canon([[0, 1], [1, 0]])})
+
+    def test_find_witness_obstruction_and_stopped(self):
+        w = self.toy.determine(self.EX / "find_consistent.json")["find"]
+        self.assertEqual(w["kind"], "witness")
+        o = self.toy.determine(self.EX / "find_impossible.json")["find"]
+        self.assertEqual(o["kind"], "obstruction")
+        self.assertTrue(self.out.certified(o))
+        st = self.toy.determine(self.EX / "find_impossible.json", budget=5)["find"]
+        self.assertEqual((st["kind"], st["searched"]), ("stopped", 5))
+        self.assertNotIn("certificate", st)
+
+    def test_judge_kinds(self):
+        J = self.out.judge
+        self.assertEqual(J({"by": "equal"}, {"kind": "stopped", "reason": "budget"},
+                           {"kind": "obstruction", "certificate": {"exhaustive": True, "searched": 4, "domain": 4}}
+                           )["verdict"], "inconclusive")
+        self.assertEqual(J({"by": "kind"}, {"kind": "obstruction", "certificate": {"exhaustive": True, "searched": 3,
+                                                                                   "domain": 4}},
+                           {"kind": "obstruction", "certificate": {"exhaustive": True, "searched": 4, "domain": 4}}
+                           )["verdict"], "not_comparable")
+        chk = lambda inp, w: len(w) == 2
+        self.assertEqual(J({"by": "check"}, {"kind": "witness", "value": [1, 2]}, None, chk)["verdict"], "pass")
+        self.assertEqual(J({"by": "check"}, {"kind": "witness", "value": [3, 4]}, None, chk)["verdict"], "pass")
+        self.assertEqual(J({"by": "check"}, {"kind": "witness", "value": [3]}, None, chk)["verdict"], "fail")
+        self.assertEqual(J({"by": "equal"}, {"kind": "alternatives", "values": [1, 2]},
+                           {"kind": "alternatives", "values": [2, 1]})["verdict"], "pass")
+        self.assertEqual(J({"by": "equal"}, {"kind": "error", "why": "x"}, {"kind": "determination", "value": 1}
+                           )["verdict"], "error")
+
+    def test_acceptance_trial(self):
+        d = self._copy("counts-under-deletion")
+        r = {(x["alternative"], x["workload"]): x for x in self.trial.run(str(d), save_run=True)["runs"]}
+        for alt in ("sql-rows@1", "fn-rows@1"):
+            for w in ("diagonal", "crossed", "rectangle", "absent-pair-delete"):
+                self.assertEqual(r[(alt, w)]["verdict"], "pass", (alt, w))
+        self.assertNotIn(("counts-only@1", "crossed"), r)             # retired: not run unless named
+        self.assertEqual(r[("counts-only@2", "crossed")]["verdict"], "not_applicable")
+        self.assertEqual(r[("counts-only@2", "rectangle")]["verdict"], "pass")
+        old = self.trial.run(str(d), alt="counts-only@1", workload="crossed")["runs"][0]
+        self.assertEqual(old["verdict"], "fail")
+        self.assertEqual(old["first_divergence"]["checkpoint"], "op1")
+        self.assertEqual(old["first_divergence"]["got"]["value"], [[1, 1]])
+        self.assertEqual(old["first_divergence"]["reference"]["value"], [[0, 1], [1, 1]])
+        w = self.trial.witness(next((d / "runs").glob("*counts-only@1__crossed.json")))
+        self.assertEqual((w["workload"]["initial"], w["workload"]["ops"]), ([[0, 1]], [["delete", 0, 0]]))
+        self.assertIn("statement", w["disputed_promise"])
+        # replay of the old version still works and gives the same outcomes
+        rep, code = self.trial.replay(next((d / "runs").glob("*counts-only@1__crossed.json")))
+        self.assertTrue(rep["same_outcomes"])
+        self.assertEqual(code, 0)
+        # a changed demand cannot inherit a pass: every run made against the old text goes stale
+        t = json.loads((d / "TRIAL.json").read_text())
+        t["demands"]["counts-after-deletions"]["statement"] += " Also insertions."
+        (d / "TRIAL.json").write_text(json.dumps(t))
+        st = {(x["alternative"], x["workload"]): x for x in self.trial.status(str(d))["status"]}
+        self.assertEqual(st[("fn-rows@1", "crossed")]["verdict"], "stale")
+        self.assertEqual(st[("fn-rows@1", "crossed")]["changed"], ["demand"])
+        # counts-after-present-deletions extends the changed demand, so its verdicts go stale too
+        self.assertEqual(st[("counts-only@2", "rectangle")]["verdict"], "stale")
+        rep, code = self.trial.replay(next((d / "runs").glob("*fn-rows@1__crossed.json")))
+        self.assertFalse(rep["replayed"])
+        self.assertNotEqual(rep["demand_then"], rep["demand_now"])
+        self.assertEqual(code, 1)
+
+    def test_not_applicable_names_the_first_violation(self):
+        d = self._copy("counts-under-deletion")
+        (d / "workloads" / "two.json").write_text(json.dumps({
+            "schema": "CASCADELAB-TRIAL-WORKLOAD-1", "initial": [[0, 0]],
+            "ops": [["delete", 0, 0], ["delete", 0, 0], ["delete", 5, 5]]}))
+        t = json.loads((d / "TRIAL.json").read_text())
+        t["workloads"].append("workloads/two.json")
+        (d / "TRIAL.json").write_text(json.dumps(t))
+        r = self.trial.run(str(d), alt="counts-only@2", workload="two", save_run=False)["runs"][0]
+        self.assertEqual(r["verdict"], "not_applicable")
+        self.assertIn("operation 2 ", r["why"])
+
+    def test_branch_retire_and_grounds(self):
+        d = self._copy("counts-under-deletion")
+        b = self.trial.branch(str(d), "fn-rows@1", note="extension")
+        self.assertEqual((b["created"], b["inherits"]), ("fn-rows@2", "fn-rows@1"))
+        st = {(x["alternative"], x["workload"]): x["verdict"] for x in self.trial.status(str(d))["status"]}
+        self.assertEqual(st[("fn-rows@2", "crossed")], "unrun")
+        self.trial.retire(str(d), "fn-rows@2", "test")
+        self.assertEqual(self.trial.run(str(d), alt="fn-rows@2", workload="crossed")["runs"][0]["verdict"], "pass")
+        with self.assertRaises(self.trial.TrialError):
+            self.trial.retire(str(d), "fn-rows@1", "")
+        g = self.trial.grounds(str(d))["grounds"][0]
+        self.assertEqual(g["state"], "current", g)
+        (d / "grounds" / "CountsDelete.lean").write_text((d / "grounds" / "CountsDelete.lean").read_text() + "\n-- x\n")
+        g = self.trial.grounds(str(d))["grounds"][0]
+        self.assertEqual((g["state"], g["changed"]), ("changed", ["sha256"]))
+        self.assertEqual(g["review"]["affected"], ["counts-only@2"])
+
+    def test_distinct_witnesses_and_interrupted_search(self):
+        d = self._copy("relation-from-counts")
+        r = {(x["alternative"], x["workload"]): x for x in self.trial.run(str(d))["runs"]}
+        for alt in ("search-forward@1", "search-backward@1"):
+            self.assertEqual(r[(alt, "balanced")]["verdict"], "pass")
+            self.assertEqual(r[(alt, "impossible")]["verdict"], "pass")
+            self.assertEqual(r[(alt, "interrupted")]["verdict"], "inconclusive")
+        got = {self.out.canon(json.loads(next((d / "runs").glob(f"*{a}__balanced.json")).read_text())
+                              ["checkpoints"][0]["got"]["value"]) for a in ("search-forward@1", "search-backward@1")}
+        self.assertEqual(len(got), 2)                                 # two different acceptable witnesses
+        stopped = json.loads(next((d / "runs").glob("*search-forward@1__interrupted.json")).read_text())
+        self.assertEqual(stopped["checkpoints"][0]["got"]["kind"], "stopped")
+
+    def test_review_guards(self):
+        """Code review of 1.18.0: overrides are not current verdicts; certificates must cover the reference's
+        domain; a check that raises is an error; inconsistent evidence determines nothing; names are not paths."""
+        d = self._copy("relation-from-counts")
+        self.trial.run(str(d), alt="search-forward@1", workload="balanced")
+        self.trial.run(str(d), alt="search-forward@1", workload="balanced", limits={"budget": 1})
+        st = {(x["alternative"], x["workload"]): x for x in self.trial.status(str(d))["status"]}
+        self.assertEqual(st[("search-forward@1", "balanced")]["verdict"], "pass")   # the budget-1 run is a variant
+        bad = {"kind": "obstruction", "certificate": {"exhaustive": True, "searched": 0, "domain": 0}}
+        ref = {"kind": "obstruction", "certificate": {"exhaustive": True, "searched": 16, "domain": 16}}
+        self.assertEqual(self.out.judge({"by": "check"}, bad, ref)["verdict"], "not_comparable")
+        small = {"kind": "obstruction", "certificate": {"exhaustive": True, "searched": 4, "domain": 4}}
+        self.assertEqual(self.out.judge({"by": "check"}, small, ref)["verdict"], "not_comparable")
+        boom = lambda i, w: w[0][0]
+        self.assertEqual(self.out.judge({"by": "check"}, {"kind": "witness", "value": [1]}, None, boom)["verdict"],
+                         "error")
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "s.json").write_text(json.dumps({"schema": "CASCADELAB-TOY-DETERMINE-1", "sorts": [[0, 1], [0, 1]],
+                                                "observed": [[5, 5]], "evidence": {"rows": True},
+                                                "targets": {"t": {"counts_by": 0}}}))
+        r = self.toy.determine(tmp / "s.json")
+        self.assertEqual((r["exit"], r["targets"]["t"]["kind"]), (1, "error"))
+        for bad_name in ("../x", "a/b", ".hidden"):
+            with self.assertRaises(self.trial.TrialError):
+                self.trial.new(bad_name, where=tmp)
+            with self.assertRaises(self.toy.ToyError):
+                self.toy.keep([tmp / "s.json"], bad_name, where=tmp)
+
+    def test_keep_refuses_protected_and_keeps_readings_apart(self):
+        tmp = Path(tempfile.mkdtemp())
+        bad = tmp / "packet.json"
+        bad.write_text('{"schema": "CASCADELAB-READER-PACKET-1"}')
+        with self.assertRaises(self.toy.ToyError):
+            self.toy.keep([bad], "x", where=tmp)
+        good = tmp / "r.json"
+        good.write_text(json.dumps({"observed": [1]}))
+        self.toy.keep([good], "k", claim="c", interpretation="first", by="a", where=tmp)
+        self.toy.reinterpret(tmp / "k", "b", "second")
+        sh = self.toy.show(tmp / "k")
+        self.assertTrue(sh["behaviour_intact"])
+        self.assertEqual([i["by"] for i in sh["interpretations"]], ["a", "b"])
+
+    def test_committed_trial_evidence_is_current(self):
+        """The maintained trials' saved runs are current for their files: nothing in them is stale or unrun."""
+        for cap in ("counts-under-deletion", "relation-from-counts"):
+            for row in self.trial.status(str(self.TR / cap))["status"]:
+                self.assertNotIn(row["verdict"], ("stale", "unrun"), (cap, row))
+
+
 class Observability(unittest.TestCase):
     """CascadeLab 1.6.0 (CE-02 step 4): B3-A06's exact observability machinery as a Lab instrument."""
     OBS = FIX / "observability"

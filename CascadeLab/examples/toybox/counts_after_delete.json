@@ -1,0 +1,12 @@
+{
+ "schema": "CASCADELAB-TOY-DETERMINE-1",
+ "title": "Equal counts by x now, different counts after deleting (0,0): what the counted halves determine",
+ "sorts": [[0, 1], [0, 1]],
+ "observed": {"situation": "../sql/diagonal.json", "relation": "G"},
+ "evidence": {"all": [{"counts_by": 0}, {"counts_by": 1}]},
+ "targets": {
+  "counts by x now": {"counts_by": 0},
+  "counts by x after deleting (0,0)": {"after": [["delete", 0, 0]], "then": {"counts_by": 0}},
+  "the pairs": {"rows": true}
+ }
+}

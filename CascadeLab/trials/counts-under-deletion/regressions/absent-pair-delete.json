@@ -1,0 +1,22 @@
+{
+ "schema": "CASCADELAB-TRIAL-WORKLOAD-1",
+ "initial": [
+  [
+   0,
+   1
+  ]
+ ],
+ "ops": [
+  [
+   "delete",
+   0,
+   0
+  ]
+ ],
+ "limits": {},
+ "note": "minimal witness against counts-only@1",
+ "origin": {
+  "witness": "CascadeLab/trials/counts-under-deletion/witnesses/counts-only@1__crossed.json",
+  "alternative": "counts-only@1"
+ }
+}

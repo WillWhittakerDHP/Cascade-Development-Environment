@@ -1,0 +1,2 @@
+{"schema": "CASCADELAB-TRIAL-WORKLOAD-1", "note": "one pair at each x and at each y: the diagonal and the crossed family are both acceptable",
+ "initial": {"xs": [0, 1], "ys": [0, 1], "by_x": [[0, 1], [1, 1]], "by_y": [[0, 1], [1, 1]]}, "ops": []}

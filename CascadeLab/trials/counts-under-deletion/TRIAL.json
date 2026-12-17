@@ -1,0 +1,136 @@
+{
+ "schema": "CASCADELAB-TRIAL-1",
+ "capability": "counts-under-deletion",
+ "title": "Maintain the counts by x of a finite family of pairs while pairs are deleted",
+ "demands": {
+  "counts-after-deletions": {
+   "statement": "After loading a finite family G of pairs (x, y) and applying any sequence of deletion requests, answer the current counts by x: for each x with at least one pair, the number of pairs in G with that x.",
+   "lawful_inputs": "any finite set of integer pairs; any sequence of deletion requests (x, y), whether or not the pair is present",
+   "reads": "the initial family once, at load; afterwards only each deletion request (x, y), with no indication whether the pair existed; no reread of the source",
+   "operations": [
+    "delete"
+   ],
+   "continuations": "after every request, counts answers for the family as it now is, and stays answerable after any further lawful requests",
+   "query": "counts",
+   "success": {
+    "by": "equal"
+   }
+  },
+  "counts-after-present-deletions": {
+   "statement": "As counts-after-deletions, but only for deletion requests that name a pair present at that moment.",
+   "lawful_inputs": "any finite set of integer pairs; deletion requests (x, y) only for pairs present when the request is made (the caller promises this; the updater is still not told)",
+   "reads": "the initial family once, at load; afterwards only each deletion request (x, y), with no indication whether the pair existed; no reread of the source",
+   "operations": [
+    "delete"
+   ],
+   "continuations": "after every request, counts answers for the family as it now is, and stays answerable after any further lawful requests",
+   "query": "counts",
+   "success": {
+    "by": "equal"
+   },
+   "precondition": "present",
+   "extends": "counts-after-deletions"
+  }
+ },
+ "reference": {
+  "file": "reference.py",
+  "note": "explicit finite semantics over the set of pairs (independent of every alternative's representation); lawful() states the preconditions a narrowed demand may impose"
+ },
+ "alternatives": {
+  "sql-rows": {
+   "status": "active",
+   "kind": "SQL (SQLite) realization",
+   "versions": {
+    "1": {
+     "file": "alternatives/sql-rows/v1.sql.json",
+     "demand": "counts-after-deletions",
+     "note": "one row per pair; GROUP BY counts"
+    }
+   }
+  },
+  "fn-rows": {
+   "status": "active",
+   "kind": "function realization",
+   "versions": {
+    "1": {
+     "file": "alternatives/fn-rows/v1.py",
+     "demand": "counts-after-deletions",
+     "note": "adjacency map x -> set of y"
+    }
+   }
+  },
+  "counts-only": {
+   "status": "active",
+   "kind": "counts-only shortcut",
+   "versions": {
+    "1": {
+     "file": "alternatives/counts-only/v1.py",
+     "demand": "counts-after-deletions",
+     "note": "deliberate failure: stores |X| counts and decrements on every request",
+     "status": "retired",
+     "reason": "fails counts-after-deletions: minimal witness {(0,1)} then delete (0,0) (witnesses/counts-only@1__crossed.json, now regression absent-pair-delete); the counts by x do not determine the counts after a deletion whose presence is unknown. Kept replayable; narrowed as counts-only@2.",
+     "by": "CE-24-lead",
+     "at": "2026-12-15T20:12:24Z"
+    },
+    "2": {
+     "file": "alternatives/counts-only/v2.py",
+     "demand": "counts-after-present-deletions",
+     "inherits": "counts-only@1",
+     "note": "narrowed: same update rule, demand restricted to deletions of present pairs (the caller's promise, not information the updater receives)",
+     "changed": {
+      "demand": "narrowed: lawful inputs now exclude deletions of absent pairs (a promise the CALLER makes about future requests)",
+      "evidence": "unchanged",
+      "access": "unchanged: the updater still receives only the request",
+      "representation": "unchanged (counts by x)",
+      "procedure": "unchanged (same update rule, same code)",
+      "resources": "unchanged"
+     }
+    }
+   }
+  }
+ },
+ "workloads": [
+  "workloads/diagonal.json",
+  "workloads/crossed.json",
+  "workloads/rectangle.json"
+ ],
+ "regressions": [
+  "regressions/absent-pair-delete.json"
+ ],
+ "grounds": [
+  {
+   "id": "counts-delete-lean",
+   "file": "grounds/CountsDelete.lean",
+   "declarations": [
+    "CascadeLab.Trials.CountsUnderDeletion.shortcut_exact_of_mem",
+    "CascadeLab.Trials.CountsUnderDeletion.shortcut_wrong_without_presence"
+   ],
+   "assumptions": [
+    "the Lean model `shortcut` mirrors apply() in alternatives/counts-only/v2.py (checked by reading and by the trial's runs, not by proof)",
+    "Lean naturals stand in for the trial's integers; the model's truncated subtraction matches v2 only where the precondition holds (counts never go below zero)",
+    "general theory used: Mathlib Finset (filter_erase, card_erase_of_mem, erase_eq_of_notMem) at the ordinary build's Mathlib"
+   ],
+   "supports": [
+    "counts-only@2"
+   ],
+   "recorded": {
+    "sha256": "60ec59d234d6ee4b7646d917af83cdf1aa779391855ce8e2a9de6e3b3554a23c",
+    "build": "1.0.1+lean4.36.0 (build key 4d236f2ee8f25343)"
+   },
+   "history": [
+    {
+     "superseded_by": "CE-24-lead",
+     "at": "2026-12-15T20:14:31Z"
+    }
+   ]
+  }
+ ],
+ "limits": "Integer pairs; deletion only (no insertion); one query (counts). Python alternatives run in a separate process and receive only what the runner passes, but are not otherwise confined.",
+ "costs": "Observed, not bounds: see each run's costs (wall time, state size). Storage at the scale of this trial: rows alternatives keep |G| entries, counts-only keeps |X|.",
+ "rebuild": "Nothing to build: every alternative is a source file run by `cascadelab trial run counts-under-deletion`. Python 3.10+ standard library and the sqlite3 module.",
+ "tradeoffs": [
+  "counts-only@1 -> @2 made the result 'easier' by changing the demand, not the method: the burden of knowing whether a pair is present moves to the caller. Verdicts of @2 say nothing about the original demand.",
+  "Repair without narrowing needs more than counts by x: either retain which pairs exist (representation: sql-rows and fn-rows keep |G| entries instead of |X|) or be told whether the pair was removed (access: the 'counted-delta' realization of examples/sql/halves_delete.json is supplied that fact from the source). The Toy Box shows why: counts by x and y fix the present counts but leave the counts after deleting (0,0) open between the diagonal and crossed families (examples/toybox/counts_after_delete.json).",
+  "Observed costs at this scale (see runs/): every alternative runs in tens of milliseconds, dominated by process start; storage |G| rows vs |X| counts. These are observations, not bounds."
+ ]
+}

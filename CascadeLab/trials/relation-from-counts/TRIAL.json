@@ -1,0 +1,28 @@
+{
+ "schema": "CASCADELAB-TRIAL-1",
+ "capability": "relation-from-counts",
+ "title": "Find a family of pairs with requested counts by x and by y (a witness demand: many answers can be right)",
+ "demands": {
+  "family-with-counts": {
+   "statement": "Given finite value sets xs and ys and requested counts by x and by y, return a set of pairs from xs x ys with exactly those counts, or certify that none exists.",
+   "lawful_inputs": "finite xs, ys; counts as [[value, n], ...]; an optional search budget in limits",
+   "reads": "the request, once; limits.budget",
+   "operations": [],
+   "continuations": "none (one-shot)",
+   "query": "relation",
+   "success": {"by": "check"},
+   "check": "check.py:acceptable"
+  }
+ },
+ "reference": {"file": "reference.py", "note": "exhaustive search in a fixed order, ignoring budgets; used only where the demand compares kinds (a certified obstruction against a certified obstruction)"},
+ "alternatives": {
+  "search-forward": {"status": "active", "kind": "bounded search", "versions": {"1": {"file": "alternatives/search-forward/v1.py", "demand": "family-with-counts"}}},
+  "search-backward": {"status": "active", "kind": "bounded search", "versions": {"1": {"file": "alternatives/search-backward/v1.py", "demand": "family-with-counts"}}}
+ },
+ "workloads": ["workloads/balanced.json", "workloads/impossible.json", "workloads/interrupted.json"],
+ "regressions": [],
+ "grounds": [],
+ "limits": "Budgets are honoured by the alternatives themselves (assumed, not enforced); the runner enforces only the wall-clock timeout. Obstructions count only with a certificate of exhaustive search over the declared domain.",
+ "costs": "At most 2^(|xs||ys|) subsets; this trial uses 16.",
+ "rebuild": "Nothing to build."
+}

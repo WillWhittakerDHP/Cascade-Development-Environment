@@ -1,0 +1,2 @@
+{"schema": "CASCADELAB-TRIAL-WORKLOAD-1", "note": "the diagonal family {(0,0),(1,1)} (Lab fixture, by reference); delete (0,0), which is present",
+ "initial": {"situation": "../../../examples/sql/diagonal.json", "relation": "G"}, "ops": [["delete", 0, 0]]}

@@ -1,0 +1,154 @@
+{
+ "schema": "CASCADELAB-TRIAL-RUN-1",
+ "capability": "counts-under-deletion",
+ "alternative": "counts-only",
+ "version": "2",
+ "demand": "counts-after-present-deletions",
+ "workload": "workloads/rectangle.json",
+ "fixture": null,
+ "keys": {
+  "demand": "1e0d4a74540412f3d7866b6ff95452e7404c0cf4ca65c5f2300c4e666014f9b3",
+  "alternative": "2688a161e80d0a8a57000a085fb52ec356b604dbc5d49d1fb005b66195cc8318",
+  "reference": "d61c689d4dc180f0747fef69cd22b5bdebbe06d739796124985ad9509fe82955",
+  "workload": "0adb44c1248ac587a0ecbae083fb5b0b3ba1a774f2d20541d88d9ef0b13de8aa",
+  "driver": "1897b3f1487f0aac88af0576d00fa37a0b485bcd5a652475caf479b34873603e"
+ },
+ "files": {
+  "alternative": "alternatives/counts-only/v2.py",
+  "reference": "reference.py"
+ },
+ "environment": {
+  "lab": "CascadeLab-1.18.0",
+  "python": "3.13.18",
+  "sqlite": "3.53.1"
+ },
+ "access": {
+  "passed_to_alternative": "initial and limits once (make), then each operation alone (apply), then the query name (observe); never the reference, the demand, the workload file or the source after loading",
+  "enforced": [
+   "what the runner passes (separate process, request on stdin)",
+   "wall-clock timeout per run (reported as a stopped outcome, never as an obstruction)",
+   "SQL alternatives: the Lab's SQLite authorizer (no ATTACH, PRAGMA, transaction control)"
+  ],
+  "assumed": [
+   "the alternative does not read files or the network on its own (not confined beyond the research server's job sandbox)",
+   "search budgets in `limits` are honoured by the alternative itself"
+  ]
+ },
+ "limits": {},
+ "timeout_s": 60,
+ "started": "2026-12-15T20:22:48Z",
+ "applicable": true,
+ "verdict": "pass",
+ "checkpoints": [
+  {
+   "at": "initial",
+   "op": null,
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      2
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  },
+  {
+   "at": "op1",
+   "op": [
+    "delete",
+    0,
+    0
+   ],
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  },
+  {
+   "at": "op2",
+   "op": [
+    "delete",
+    0,
+    1
+   ],
+   "reference": {
+    "kind": "determination",
+    "value": [
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "got": {
+    "kind": "determination",
+    "value": [
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   "verdict": "pass",
+   "why": "equal to the reference"
+  }
+ ],
+ "first_divergence": null,
+ "error": null,
+ "traceback": null,
+ "costs": {
+  "observed": true,
+  "wall_s": 0.0242,
+  "children_max_rss_kb": 23676,
+  "state_sizes": [
+   2,
+   2,
+   2
+  ],
+  "note": "observed on this machine for this workload; not a bound"
+ }
+}
