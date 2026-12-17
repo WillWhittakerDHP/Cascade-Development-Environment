@@ -30,6 +30,19 @@ definitions and extended to general statements.  A **staged organization** is a 
 * **Whose time a reference has.**  `readings_agree_of_no_replacement`, `readings_differ_under_replacement`: "the
   valve leaks", read at the time of the report or at the time of evaluation, agree without replacement and
   come apart with one (Gen3 `U9C8`).
+
+**On the adopted foundation.**  This module was written over the Second Assembly (30 November 2026) and is
+archived unchanged as `sources/BookIII-preparation/lean/BookIII/State/Stages.lean`.  It elaborates here
+against the adopted foundation, which is the transfer check B3-A10 first made on a copy of its body
+(`histories/Transfer.lean`, now this file): the statements and proofs from "Splices and persistence" to the
+two readings hold with the foundation's `Cascade.Answer.Field`, `Cascade.Family.restrict` and
+`Cascade.Sufficiency.SuffOn` in place of the Second Assembly's.  The interpretive scope is unchanged by the
+transfer (in the stage-composition record, forward persistence is a premise, not a stage theory).
+`identity_not_from_position` is the one result that still rests on historical material: the seat fixture of
+`CascadePositive.DirectionPersistence`, which the foundation does not contain and which is read from the
+pinned source `Pinned/BookIIIPreparation/BookIII/Source/Coordinates.lean`.  Against the archived text: the
+local `rtg_mono` is Mathlib's `Relation.ReflTransGen.mono`, and the two readings `atReportTime` and
+`atEvalTime` are the one reading `leaksAt` at stages `0` and `1`.
 -/
 
 set_option autoImplicit false
@@ -49,15 +62,9 @@ def SplicedReach (R : C → X → X → Prop) (a b : X) : Prop := Relation.ReflT
 /-- Reachability at one stage. -/
 def StageReach (R : C → X → X → Prop) (a b : X) : Prop := ∃ c, Relation.ReflTransGen (R c) a b
 
-theorem rtg_mono {r p : X → X → Prop} (hp : ∀ a b, r a b → p a b) {a b : X}
-    (h : Relation.ReflTransGen r a b) : Relation.ReflTransGen p a b := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hs ih => exact ih.tail (hp _ _ hs)
-
 theorem spliced_of_stage {R : C → X → X → Prop} {a b : X} (h : StageReach R a b) : SplicedReach R a b := by
   obtain ⟨c, hc⟩ := h
-  exact rtg_mono (fun _ _ h => ⟨c, h⟩) hc
+  exact Relation.ReflTransGen.mono (fun _ _ h => ⟨c, h⟩) _ _ hc
 
 /-- **Forward persistence repairs reachability.**  Over linearly ordered stages, if every link persists to
 later stages, a route assembled from links of different stages is a route at one stage (the latest used). -/
@@ -68,14 +75,14 @@ theorem oneStage_of_persist [LinearOrder C] [Nonempty C] {R : C → X → X → 
   | tail _ hstep ih =>
     obtain ⟨s, hs⟩ := ih
     obtain ⟨c, hc⟩ := hstep
-    exact ⟨max s c, (rtg_mono (fun x y h => hp s (max s c) x y (le_max_left _ _) h) hs).tail
+    exact ⟨max s c, (Relation.ReflTransGen.mono (fun x y h => hp s (max s c) x y (le_max_left _ _) h) _ _ hs).tail
       (hp c (max s c) _ _ (le_max_right _ _) hc)⟩
 
 /-- Under forward persistence a route at a stage holds at every later stage. -/
 theorem reach_persists [Preorder C] {R : C → X → X → Prop} (hp : ∀ s s' a b, s ≤ s' → R s a b → R s' a b)
     {s s' : C} (hss : s ≤ s') {a b : X} (h : Relation.ReflTransGen (R s) a b) :
     Relation.ReflTransGen (R s') a b :=
-  rtg_mono (fun x y h => hp s s' x y hss h) h
+  Relation.ReflTransGen.mono (fun x y h => hp s s' x y hss h) _ _ h
 
 end Staged
 
@@ -241,22 +248,22 @@ structure SocketLog where
   /-- Whether a body leaks (a property of the body). -/
   leaks : Fin 2 → Bool
 
-/-- "The valve leaks", read at the stage the report was made (`0`): about the body then installed. -/
-def atReportTime (h : SocketLog) : Bool := h.leaks (h.occupant 0)
-
-/-- "The valve leaks", read at the stage of evaluation (`1`): about the body installed now. -/
-def atEvalTime (h : SocketLog) : Bool := h.leaks (h.occupant 1)
+/-- "The valve leaks", read at stage `s`: about the body installed then.  Read at the stage the
+report was made it is `leaksAt h 0`; read at the stage of evaluation, about the body installed now,
+it is `leaksAt h 1`.  (The archived preparation named the two readings `atReportTime` and
+`atEvalTime`; they are this one reading at the two stages.) -/
+def leaksAt (h : SocketLog) (s : Fin 2) : Bool := h.leaks (h.occupant s)
 
 /-- **The two readings agree on every log without replacement** … -/
 theorem readings_agree_of_no_replacement (h : SocketLog) (hr : h.occupant 0 = h.occupant 1) :
-    atReportTime h = atEvalTime h := by
-  unfold atReportTime atEvalTime; rw [hr]
+    leaksAt h 0 = leaksAt h 1 := by
+  unfold leaksAt; rw [hr]
 
 /-- **… and come apart on a log with one** (Gen3 `U9C8`, item (ii)): the old valve leaked, it was replaced,
 the new one does not.  A report about "the valve" registered to the socket does not say which reading it has;
 the reading is a datum of the record. -/
 theorem readings_differ_under_replacement :
-    ∃ h : SocketLog, atReportTime h = true ∧ atEvalTime h = false :=
+    ∃ h : SocketLog, leaksAt h 0 = true ∧ leaksAt h 1 = false :=
   ⟨⟨fun s => s, fun b => b == 0⟩, by decide, by decide⟩
 
 open CascadePositive.DirectionPersistence in
