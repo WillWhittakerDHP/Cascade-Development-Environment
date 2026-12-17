@@ -8,7 +8,7 @@ import Research.DutyAssignment.TwoRoutes
   "if none of the facts any candidate bearer could be judged on separates, adding a bearer cannot
   repair" holds for one added bearer at a time, not for several added together; for several the
   condition is the hull of §2 / je8trn4m, not separation by each.
-* `separates_all_iff_injective`, `separates_not_injective` : "every property factors through `p`
+* `descends_all_iff_injective`, `descends_not_injective` : "every property factors through `p`
   iff `p` is injective" is the statement quantified over all `G`; `exact_rule_exists_iff` is the
   per-`G` statement, which needs no injectivity.  (The release counterpart of the quantified form
   is `Organization.Occurrence.all_factor_iff_injective`, not `factors_iff`.)
@@ -40,7 +40,7 @@ theorem two_bearers_repair :
     simp [Example.Gtt] at this
 
 /-- Every target is decided by some `p`-rule (relative to `univ`) iff `p` is injective. -/
-theorem separates_all_iff_injective {H V : Type*} (p : H → V) :
+theorem descends_all_iff_injective {H V : Type*} (p : H → V) :
     (∀ G : Set H, LawTransport.Descends Set.univ p G) ↔ Function.Injective p := by
   constructor
   · intro h x y hxy
@@ -50,7 +50,7 @@ theorem separates_all_iff_injective {H V : Type*} (p : H → V) :
     exact LawTransport.descends_of_injective Set.univ hp G
 
 /-- A single target can be decided by a non-injective record. -/
-theorem separates_not_injective :
+theorem descends_not_injective :
     LawTransport.Descends Set.univ (fun _ : Bool => ()) (Set.univ : Set Bool) ∧
       ¬ Function.Injective (fun _ : Bool => ()) := by
   refine ⟨(exact_rule_exists_iff _ _ _).2 fun _ _ _ _ _ _ => trivial, fun h => ?_⟩

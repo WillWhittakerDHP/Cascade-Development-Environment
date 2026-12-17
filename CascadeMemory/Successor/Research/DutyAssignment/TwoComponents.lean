@@ -126,7 +126,7 @@ each of `a` and `b` *alone* separates successes from failures in `L`. -/
 theorem conjAccepted_eq_iff (L G : Set H) (a : H → X) (b : H → Y) :
     conjAccepted L G a b = L ∩ G ↔
       LawTransport.Descends L a G ∧ LawTransport.Descends L b G := by
-  rw [← acceptsAll_iff_separates, ← acceptsAll_iff_separates]
+  rw [← acceptsAll_iff_descends, ← acceptsAll_iff_descends]
   constructor
   · intro he
     refine ⟨fun h hh => ?_, fun h hh => ?_⟩

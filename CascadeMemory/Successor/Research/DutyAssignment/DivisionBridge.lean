@@ -11,7 +11,7 @@ them) is `Research/DutyDivision.lean` (card je8trn4m), imported.
 
 The bridge (`Duty.DivisionBridge`): with one window `s` (`J = Unit`), admitted family `Γ = L`,
 service `W = G`, intended histories `Γ ∩ W`, and the new bearer judged on the window restriction
-`p = proj s`, `Duty.exists_sound_clearing_iff_separates` and `B055.DutyDivision.division` state the
+`p = proj s`, `Duty.exists_sound_clearing_iff_descends` and `B055.DutyDivision.division` state the
 same thing (`single_window_division_iff`).  Item 1 is more general in allowing any `p`, not only a
 coordinate restriction; `division` is more general in allowing many windows and any intended `G`.
 -/
@@ -25,7 +25,7 @@ open RR18.LocalHull
 variable {ι : Type} {X : ι → Type}
 
 /-- Separation by a window restriction is B055's one-window hull condition. -/
-theorem separates_proj_iff_hull (s : Set ι) (Γ W : Set (∀ i, X i)) :
+theorem descends_res_iff_hull (s : Set ι) (Γ W : Set (∀ i, X i)) :
     LawTransport.Descends Γ (Research.WindowGluing.res s) W ↔
       Γ ∩ H (fun _ : Unit => s) (Γ ∩ W) ⊆ W := by
   rw [exact_rule_exists_iff]
@@ -43,7 +43,7 @@ theorem single_window_division_iff (s : Set ι) (Γ W : Set (∀ i, X i)) :
     (∃ A : Set (∀ i : s, X i), (∀ h ∈ Γ, Research.WindowGluing.res s h ∈ A → h ∈ W) ∧ Research.WindowGluing.res s '' (Γ ∩ W) ⊆ A) ↔
       ∃ D : Unit → Set (∀ i, X i), B055.DutyDivision.WindowLocal (fun _ => s) D ∧
         B055.DutyDivision.Clears (Γ ∩ W) D ∧ B055.DutyDivision.Sound Γ W D := by
-  rw [exists_sound_clearing_iff_separates, B055.DutyDivision.division, separates_proj_iff_hull]
+  rw [exists_sound_clearing_iff_descends, B055.DutyDivision.division, descends_res_iff_hull]
 
 /-- Critic-1's check (B056): the statement of `single_window_division_iff`, proved straight from
 `B055.DutyDivision.division` without the B056 library.  (The check was written when this bridge was
