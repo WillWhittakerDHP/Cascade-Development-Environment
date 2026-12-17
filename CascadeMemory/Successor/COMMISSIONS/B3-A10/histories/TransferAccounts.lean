@@ -1,5 +1,9 @@
 import COMMISSIONS.«B3-A10».histories.Transfer
 import Mathlib.Tactic.FinCases
+import COMMISSIONS.«B3-A01».preparation.Accounts
+
+open Cascade.State.Accounts (Dist JointCoh SocketRec SocketRec.conn SocketRec.inst profile profile_coherent profile_eq_iff_agree)
+
 
 /-!
 # B3-A10 · Transfer test: the preparation's four accounts of a present on locked N-r2
@@ -177,14 +181,6 @@ theorem different_changes_same_later :
 section Records
 variable {W R : Type}
 
-/-- The records a world satisfies. -/
-def profile (sem : R → W → Prop) (w : W) : Set R := {r | sem r w}
-
-/-- A set of records is **jointly coherent** on a family when one world of the family satisfies them all. -/
-def JointCoh (sem : R → W → Prop) (Γ : Set W) (S : Set R) : Prop := ∃ w ∈ Γ, ∀ r ∈ S, sem r w
-
-/-- Two records are **distinguished** on a family when no world of it satisfies both. -/
-def Dist (sem : R → W → Prop) (Γ : Set W) (r r' : R) : Prop := ¬ ∃ w ∈ Γ, sem r w ∧ sem r' w
 
 /-- A set of records is **pairwise coherent** when no two of its records are distinguished. -/
 def PairCoh (sem : R → W → Prop) (Γ : Set W) (S : Set R) : Prop := ∀ r ∈ S, ∀ r' ∈ S, ¬ Dist sem Γ r r'
@@ -192,9 +188,6 @@ def PairCoh (sem : R → W → Prop) (Γ : Set W) (S : Set R) : Prop := ∀ r �
 /-- A **derived candidate state**: a maximal coherent set of records (for either notion of coherence). -/
 def Maximal (Coh : Set R → Prop) (S : Set R) : Prop := Coh S ∧ ∀ T, Coh T → S ⊆ T → T = S
 
-/-- The profile of an admitted world is jointly coherent. -/
-theorem profile_coherent (sem : R → W → Prop) {Γ : Set W} {w : W} (hw : w ∈ Γ) :
-    JointCoh sem Γ (profile sem w) := ⟨w, hw, fun _ hr => hr⟩
 
 /-- Joint coherence gives pairwise coherence. -/
 theorem pairCoh_of_jointCoh {sem : R → W → Prop} {Γ : Set W} {S : Set R} (h : JointCoh sem Γ S) :
@@ -202,17 +195,6 @@ theorem pairCoh_of_jointCoh {sem : R → W → Prop} {Γ : Set W} {S : Set R} (h
   obtain ⟨w, hw, hall⟩ := h
   exact fun r hr r' hr' hd => hd ⟨w, hw, hall r hr, hall r' hr'⟩
 
-/-- **Derived states are observational classes**: two worlds have one profile exactly when no record tells
-them apart. -/
-theorem profile_eq_iff_agree (sem : R → W → Prop) (w w' : W) :
-    profile sem w = profile sem w' ↔ ∀ r, sem r w ↔ sem r w' := by
-  constructor
-  · intro h r
-    exact ⟨fun hr => (h ▸ (show r ∈ profile sem w from hr) : r ∈ profile sem w'),
-      fun hr => (h.symm ▸ (show r ∈ profile sem w' from hr) : r ∈ profile sem w)⟩
-  · intro h
-    ext r
-    exact h r
 
 /-- **With a contrary for every record, a realized profile is a maximal jointly coherent set.** -/
 theorem profile_maximal_of_negations (sem : R → W → Prop) {Γ : Set W} (neg : R → R)
@@ -232,28 +214,9 @@ theorem maximal_is_profile (sem : R → W → Prop) {Γ : Set W} {S : Set R} (hS
   obtain ⟨⟨w, hw, hall⟩, hmax⟩ := hS
   exact ⟨w, hw, (hmax _ (profile_coherent sem hw) fun r hr => hall r hr).symm⟩
 
-/-- **What licenses reading a profile as a state of the world**: that the records separate the worlds of the
-family.  It is a property of the record language relative to the family; the construction does not supply it. -/
-theorem profile_injective_iff_separates (sem : R → W → Prop) (Γ : Set W) :
-    (∀ w ∈ Γ, ∀ w' ∈ Γ, profile sem w = profile sem w' → w = w') ↔
-      ∀ w ∈ Γ, ∀ w' ∈ Γ, w ≠ w' → ∃ r, ¬ (sem r w ↔ sem r w') := by
-  constructor
-  · intro h w hw w' hw' hne
-    by_contra hno
-    refine hne (h w hw w' hw' ((profile_eq_iff_agree sem w w').2 fun r => ?_))
-    by_contra hr
-    exact hno ⟨r, hr⟩
-  · intro h w hw w' hw' hp
-    by_contra hne
-    obtain ⟨r, hr⟩ := h w hw w' hw' hne
-    exact hr ((profile_eq_iff_agree sem w w').1 hp r)
 
 end Records
 
-/-- Dated records about the socket that do not name the body: "installed at `s`", "connected at `s`". -/
-inductive SocketRec where
-  | inst (s : Fin 3)
-  | conn (s : Fin 3)
 
 /-- What such a record says of a world. -/
 def socketSem : SocketRec → World → Prop
@@ -365,12 +328,6 @@ theorem occurrences_do_not_give_sameBody :
   · rintro w (rfl | rfl) <;> decide
   · rintro w (rfl | rfl) <;> decide
 
-/-- **The order is on occurrences, not on states.**  A world that leaves a configuration and returns to it is
-monotone for no partial order on configurations. -/
-theorem no_order_on_states {S : Type} (σ : Fin 3 → S) (h02 : σ 0 = σ 2) (h01 : σ 0 ≠ σ 1)
-    (le : S → S → Prop) (antisymm : ∀ x y, le x y → le y x → x = y) : ¬ (le (σ 0) (σ 1) ∧ le (σ 1) (σ 2)) := by
-  rintro ⟨h1, h2⟩
-  exact h01 (antisymm _ _ h1 (h02 ▸ h2))
 
 /-- The cycled world is such a return. -/
 theorem cycled_returns : cycled 0 = cycled 2 ∧ cycled 0 ≠ cycled 1 := by decide

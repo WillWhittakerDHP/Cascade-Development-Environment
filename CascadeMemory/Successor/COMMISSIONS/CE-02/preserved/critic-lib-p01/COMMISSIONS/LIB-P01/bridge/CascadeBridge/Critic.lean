@@ -44,17 +44,6 @@ theorem isBisim_iff_back (obs : ι → M → α) (R : M → M → Prop) :
     · obtain ⟨c', hc', hr⟩ := h x y y' (agree_iff_view.1 hxy) hy
       exact ⟨c', hr, agree_iff_view.2 hc'⟩
 
-/-- For a functional step, the back condition is exactly `Respects`. -/
-theorem back_graph_iff_respects (obs : ι → M → α) (f : M → M) :
-    Cascade.Relational.Back (view obs) (fun x y => y = f x) ↔ Respects obs f := by
-  constructor
-  · intro h m m' hm
-    obtain ⟨c', hc', hr⟩ := h m m' (f m') (agree_iff_view.1 hm) rfl
-    subst hr
-    exact agree_iff_view.2 hc'
-  · intro h b b' c hbb hr
-    subst hr
-    exact ⟨f b, agree_iff_view.1 (h b b' (agree_iff_view.2 hbb)), rfl⟩
 
 /-- **C3 rival**: the obstruction holds for every language whose agreement contains the
 ω-intersection of the iterates. -/

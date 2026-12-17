@@ -1,5 +1,11 @@
 import Cascade.Correspondence.Harel
 import Cascade.Org
+import COMMISSIONS.«B3-A04».harel.Config
+import COMMISSIONS.«B3-A04».harel.CriticProbe
+
+open Cascade.B3A04 (Cfg Y19)
+open Cascade.B3A04.Critic (cond0 occ)
+
 
 /-! Lexicographer probe (informal, not for publication).  Defs `Y19`, modes, `blob`, `Cfg`,
 `cond0`, `occ` copied verbatim from B3-A04 `harel/Config.lean` and `harel/CriticProbe.lean`
@@ -9,30 +15,6 @@ import Cascade.Org
 namespace LexA04
 open Cascade
 
-def Y19 : FinHigraph 8 where
-  sub x := match x.val with
-    | 0 => [1, 2]
-    | 1 => [3, 4]
-    | 2 => [5, 6, 7]
-    | _ => []
-  comp x y := if x.val = 0 ∧ y.val = 2 then 1 else 0
-  edge := [(3, 4), (6, 7), (6, 5), (4, 3)]
-
-inductive AMode | B | C
-  deriving DecidableEq, Repr
-inductive DMode | E | F | G
-  deriving DecidableEq, Repr
-def AMode.blob : AMode → Fin 8 | .B => 3 | .C => 4
-def DMode.blob : DMode → Fin 8 | .E => 5 | .F => 6 | .G => 7
-abbrev Cfg := AMode × DMode
-
-def cond0 : Fin 2 → Cfg
-  | 0 => (.B, .E)
-  | 1 => (.C, .G)
-
-def occ (x : Fin 8) : List (Fin 2 × Bool) :=
-  (List.finRange 2).filterMap (fun w => if (cond0 w).1.blob = x then some (w, false) else none) ++
-  (List.finRange 2).filterMap (fun w => if (cond0 w).2.blob = x then some (w, true) else none)
 
 /-- Occurrence `(w, aspect)` coded as a release "candidate bearer" (a `Nat`). -/
 def code (p : Fin 2 × Bool) : Nat := 2 * p.1.val + (if p.2 then 1 else 0)
