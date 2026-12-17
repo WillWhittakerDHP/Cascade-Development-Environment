@@ -1,0 +1,49 @@
+# Staged destination instructions (not live)
+
+These are the investigator, specialist, commissioning-companion and entry-point instructions for the destination in [DESIGN.md](../DESIGN.md). They are reviewed drafts, approved in direction by Will on 17 December 2026 ([DECISIONS.md](../DECISIONS.md), decision 6). **Nothing reads them.** Current investigators and specialists keep using the live files until the switch.
+
+They describe mechanisms that don't exist yet. Each file names its missing mechanisms in one `needs:` comment. CE-39 revises them against what it actually builds, and they are activated at the switch (CE-40), together with the freeze.
+
+## Why the names differ from the live paths
+
+A `.claude/` directory or a `CLAUDE.md` anywhere in the repository can be loaded by Claude Code, and that would activate these drafts. So `.claude/` is staged as `dot-claude/`, and the three root entry points are staged as `*.staged.md`. Relative links inside the files are written for their live paths, so they resolve only after activation.
+
+## Base
+
+The drafts were written on `main` at `ab52d6f2` with CE-36's pending guidance applied (PR #462, branch `claude/ce36-guidance` at `55ca07f4`, which carries #459). [CHANGES.patch](CHANGES.patch) is the diff against that base, which is the readable way to review them. If #462 changes before it merges, reconcile these drafts with its final text before activating them.
+
+## Activation
+
+At the switch, copy each staged file to its live path (table below), reconcile it with any later change to the live file, check links, and remove this directory. The account-level copies of the phase A and B skills are replaced from the repository copies at the same moment.
+
+| Live path | Staged as |
+|---|---|
+| `.claude/agents/cascade-architect.md` | `dot-claude/agents/cascade-architect.md` |
+| `.claude/agents/cascade-archivist.md` | `dot-claude/agents/cascade-archivist.md` |
+| `.claude/agents/cascade-banker.md` | `dot-claude/agents/cascade-banker.md` |
+| `.claude/agents/cascade-critic.md` | `dot-claude/agents/cascade-critic.md` |
+| `.claude/agents/cascade-formalizer.md` | `dot-claude/agents/cascade-formalizer.md` |
+| `.claude/agents/cascade-lexicographer.md` | `dot-claude/agents/cascade-lexicographer.md` |
+| `.claude/agents/cascade-librarian.md` | `dot-claude/agents/cascade-librarian.md` |
+| `.claude/agents/cascade-migration-assistant.md` | `dot-claude/agents/cascade-migration-assistant.md` |
+| `.claude/agents/cascade-teacher.md` | `dot-claude/agents/cascade-teacher.md` |
+| `.claude/skills/phase-a-investigator/SKILL.md` | `dot-claude/skills/phase-a-investigator/SKILL.md` |
+| `.claude/skills/phase-b-synthesizer/SKILL.md` | `dot-claude/skills/phase-b-synthesizer/SKILL.md` |
+| `.claude/skills/phase-c-consolidator/SKILL.md` | `dot-claude/skills/phase-c-consolidator/SKILL.md` |
+| `.claude/specialists/COLLABORATION.md` | `dot-claude/specialists/COLLABORATION.md` |
+| `.claude/specialists/MIGRATION_RUNBOOK.md` | `dot-claude/specialists/MIGRATION_RUNBOOK.md` |
+| `.claude/specialists/README.md` | `dot-claude/specialists/README.md` |
+| `.claude/specialists/RESEARCH_MEMORY.md` | `dot-claude/specialists/RESEARCH_MEMORY.md` |
+| `.claude/specialists/RETURN_CONTRACT.md` | `dot-claude/specialists/RETURN_CONTRACT.md` |
+| `.claude/specialists/ROUTINES.md` | `dot-claude/specialists/ROUTINES.md` |
+| `.claude/specialists/SUBJECTS.md` | `dot-claude/specialists/SUBJECTS.md` |
+| `AGENTS.md` | `AGENTS.staged.md` |
+| `CLAUDE.md` | `CLAUDE.staged.md` |
+| `CascadeMemory/README.md` | `CascadeMemory/README.md` |
+| `GUIDANCE/CHATGPT.md` | `GUIDANCE/CHATGPT.md` |
+| `GUIDANCE/PHASE_A.md` | `GUIDANCE/PHASE_A.md` |
+| `GUIDANCE/PHASE_B.md` | `GUIDANCE/PHASE_B.md` |
+| `GUIDANCE/PHASE_C.md` | `GUIDANCE/PHASE_C.md` |
+| `GUIDANCE/PHASE_D.md` | `GUIDANCE/PHASE_D.md` |
+| `GUIDANCE/README.md` | `GUIDANCE/README.md` |
+| `README.md` | `README.staged.md` |
