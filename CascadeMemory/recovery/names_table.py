@@ -256,9 +256,14 @@ HARD = ("path", "lean", "lean:import", "lean:namespace", "python", "python:impor
 SOFT = ("agents", "guidance", "docs", "lessons")
 
 # ---------------------------------------------------------------------------------------------------------------
-# Words suspected of naming two things. Each sense is found by its own pattern (optionally only under some path
-# prefixes); a collision is reported only when at least two senses are actually found. A sense marked `proposed`
-# cites the design for a use that is not in the tree yet, and its count shows whether the word is already taken.
+# Words suspected of naming two things. Each sense is (label, pattern, path prefixes or None, citation) and is found
+# by its own pattern. A collision is reported only on evidence of two senses: two found in the tree, or one found
+# and one the design proposes. A citation beginning `proposed:` is a use §13 proposes that is not in the tree yet;
+# PROPOSED gives the words of §13 it rests on, which names.py looks for again whenever it reads the design, and a
+# proposal no longer there counts for nothing. The pattern of a proposed sense counts whether the proposed
+# spelling is already taken. A citation beginning `context:` marks a pattern that is counted and shown as
+# evidence and is never a sense of the word: prose that does not say which thing it means, or the thing a
+# proposed name would name, where the word itself does not occur.
 
 COLLISIONS = [
     {"word": "Lab", "group": "names:laboratory",
@@ -270,11 +275,13 @@ COLLISIONS = [
          ("the research server as a whole (MCP server, connector, domain, SSH alias, git author)",
           r"Cascade_Lab|\bCascade Lab\b|cascadelab\.dev|(?<![\w-])cascade-lab(?![\w-])", None, ""),
          ("the package's own spelling used for the server (the CascadeLab research server)",
-          r"\bCascadeLab (?:research )?server\b", None, ""),
+          r"\bCascadeLab (?:research )?server\b", None, "context: the server again, under the package's spelling"),
          ("workspaces on the server and the branches they publish to",
           r"\bLab workspaces?\b|(?<![\w/.-])lab/(?=[a-z0-9*<])", None, ""),
-         ("the server's own state tools", r"\blab_(?:status|usage)\b", None, ""),
-         ("prose that does not say which (the Lab)", r"\b[Tt]he Lab\b", None, ""),
+         ("the server's own state tools", r"\blab_(?:status|usage)\b", None,
+          "context: the server again; lab_status and lab_usage report on the server, not on the package"),
+         ("prose that does not say which (the Lab)", r"\b[Tt]he Lab\b", None,
+          "context: not a thing of its own; each use means the package or the server"),
      ]},
     {"word": "Atlas / Lessons", "group": "names:site",
      "question": "Each is found inside the other: the Lessons site serves the atlas, and the atlas branch holds "
@@ -290,12 +297,13 @@ COLLISIONS = [
           f"proposed: {DESIGN} table row 6 (Will left the umbrella name open)"),
      ]},
     {"word": "Research / RESEARCH / research", "group": "names:memorydeck",
-     "question": "Four different trees and a branch differ only by case or position; two of them are one directory "
-                 "on a case-insensitive file system.",
+     "question": "Three trees and two branches differ only by case or position; RESEARCH/ and Research/ are one "
+                 "directory on a case-insensitive file system.",
      "senses": [
          ("RESEARCH/: the earlier register, kept as history", r"(?<![\w/])RESEARCH/", None, ""),
-         ("Research/: the path of the maintained tree before CE-30 and of inherited Lean at its pins",
-          r"(?<![\w/])Research/(?=[A-Z])|\bimport Research\.", None, ""),
+         ("Research/: a workspace's directory of experimental work (Lean root Research.*, toys, trials, SQL "
+          "experiments), where the maintained tree also lived until CE-30",
+          r"(?<![\w/])Research/(?=[A-Z`])|\bimport Research\.", None, ""),
          ("CascadeServer/research: the store's service code", r"CascadeServer/research\b", None, ""),
          ("research/book-iii and research-memory: branches", r"research/book-iii\b|(?<![\w-])research-memory(?![\w-])", None, ""),
      ]},
@@ -327,7 +335,8 @@ COLLISIONS = [
          ("the foundation's benchmark package (NATIVE/BENCH, Bench*.lean)",
           r"NATIVE/BENCH\b|(?<![\w-])BENCH/|\bBench\w*\.lean\b", None, ""),
          ("implementation trials, the thing the name is proposed for",
-          r"(?i:\bimplementation trials?\b)|\bcascadelab trial\b", None, ""),
+          r"(?i:\bimplementation trials?\b)|\bcascadelab trial\b", None,
+          "context: what Bench would name; the word Bench is not used for it anywhere in the tree"),
          ("Bench as the name of track 2", r"(?!x)x", None, f"proposed: {DESIGN} table row 4"),
      ]},
     {"word": "edition", "group": "release:version-policy",
@@ -370,6 +379,16 @@ COLLISIONS = [
          ("the Formalizer's BRIDGE routine", r"(?<![\w-])BRIDGE(?![\w-])", None, ""),
      ]},
 ]
+
+# The words of §13 each proposed sense rests on, by collision word (a pattern over the section's text).
+PROPOSED = {
+    "Atlas / Lessons": r"\*\*Atlas\*\* or \*\*Lessons\*\*",
+    "memory": r"\*\*MemoryDeck\*\*",
+    "deck": r"\*\*MemoryDeck\*\*",
+    "Bench": r"\*\*Bench\*\* for track 2",
+    "edition": r"(?i)\bcorpus edition\b|\bCascadeDev edition\b",
+    "runtime": r"Runtime and server infrastructure",
+}
 
 # ---------------------------------------------------------------------------------------------------------------
 # Discovery: tokens shaped like names of the environment, whatever the table lists. Each token found is assigned

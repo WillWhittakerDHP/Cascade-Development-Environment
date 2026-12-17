@@ -264,22 +264,40 @@ def build(tree, atlas=None, design_text=None, design_pin=None, foundation=None, 
             n = cell["hard"].n + cell["live"].n + cell["other"].n
             n_live = cell["hard"].n + cell["live"].n
             locs = (cell["hard"].locs + cell["live"].locs + cell["other"].locs)[:2]
-            senses.append({"label": label, "n": n, "live": n_live,
-                           "files": len(cell["hard"].files | cell["live"].files | cell["other"].files), "locs": locs, "cite": cite})
-            col_rows.append([c["word"], label, n, n_live, senses[-1]["files"],
-                             _link(locs[0], pin, atlas_pin) if locs else (cite or "")])
-        found = [s for s in senses if s["n"]]
-        proposed = [s for s in senses if s["cite"]]
-        if not (len(found) >= 2 or (found and proposed)):
+            role = "context" if cite.startswith("context:") else "proposed" if cite else "sense"
+            s = {"label": label, "n": n, "live": n_live, "role": role, "cite": cite, "locs": locs,
+                 "files": len(cell["hard"].files | cell["live"].files | cell["other"].files)}
+            if role == "proposed":
+                # the proposal is evidence only as far as §13 still says it: looked for again when the design is read
+                m = re.search(T.PROPOSED[c["word"]], sec13) if sec13 is not None and c["word"] in T.PROPOSED else None
+                s["in_design"] = None if sec13 is None or c["word"] not in T.PROPOSED else bool(m)
+                s["design_excerpt"] = S._excerpt(sec13, m.start(), m.end()) if m else None
+                if s["in_design"] is False:
+                    unknowns.append({"what": f"the proposed sense of {c['word']}: {label}",
+                                     "why": "§13 as read at its pin no longer has the words the table cites; the proposal is not counted",
+                                     "count": 1})
+            senses.append(s)
+            col_rows.append([c["word"], label, role if role != "proposed" or s["in_design"] is not False else "proposal not found in §13",
+                             n, n_live, s["files"], _link(locs[0], pin, atlas_pin) if locs else (cite or "")])
+        found = [s for s in senses if s["role"] == "sense" and s["n"]]
+        proposed = [s for s in senses if s["role"] == "proposed" and s["in_design"] is not False]
+        taken = [s for s in proposed if s["n"]]                 # the proposed spelling is already in the tree
+        things = found + proposed
+        if len(things) < 2 or not (found or taken):
             continue
         established += 1
         evidence = []
         for s in senses:
+            note = "" if s["role"] == "sense" else " (context, not a sense of the word)" if s["role"] == "context" else ""
             for loc in s["locs"]:
-                evidence.append({"what": s["label"], "source": _src(loc, pin, atlas_pin), "excerpt": loc[2]})
-            if s["cite"]:
-                evidence.append({"what": s["label"] + (f" (already {s['n']} uses in the tree)" if s["n"] else " (not in the tree)"),
-                                 "source": s["cite"]})
+                evidence.append({"what": s["label"] + note, "source": _src(loc, pin, atlas_pin), "excerpt": loc[2]})
+            if s["role"] == "proposed" and s["in_design"] is not False:
+                e = {"what": s["label"] + (f" (already {s['n']} uses in the tree)" if s["n"] else " (not in the tree)")
+                             + ("" if s["in_design"] else "; §13 was not read here, so the proposal is cited from the table"),
+                     "source": s["cite"] + (f" @ {design_pin}" if s["in_design"] else "")}
+                if s["design_excerpt"]:
+                    e["excerpt"] = s["design_excerpt"]
+                evidence.append(e)
         if c["word"].startswith("Research"):
             p = R.probe(files, "case-collision", R.MEMREADME, r"`Research/` and `RESEARCH/` are one directory on a Mac",
                         says="The maintained tree moved because Research/ and RESEARCH/ are one directory on a Mac")
@@ -293,14 +311,17 @@ def build(tree, atlas=None, design_text=None, design_pin=None, foundation=None, 
         two = [s for s in found if s["locs"]][:2]
         f = common.finding(
             STAGE, "name-collision", "naming", [common.member("name", "word:" + c["word"], pin, c["word"])],
-            {"word": c["word"], "senses": {s["label"]: {"found": bool(s["n"]), "live": bool(s["live"]), "proposed": s["cite"] or None}
+            {"word": c["word"], "senses": {s["label"]: {"found": bool(s["n"]), "live": bool(s["live"]), "role": s["role"],
+                                                        "proposed": (s["cite"] if s["role"] == "proposed" and s["in_design"] is not False else None)}
                                            for s in senses}},
-            f"{c['word']} names {len(found) + sum(1 for s in proposed if not s['n'])} different things: "
-            + "; ".join(f"{s['label']} ({s['live']} live uses)" if s["n"] else f"{s['label']} (proposed, not in the tree)"
-                        for s in senses if s["n"] or s["cite"]) + ".",
+            f"{c['word']} names {len(things)} different things: "
+            + "; ".join(f"{s['label']} ({s['live']} live uses)" if s["role"] == "sense" else
+                        f"{s['label']} (proposed in §13" + (f", and already {s['n']} uses in the tree)" if s["n"] else ", not in the tree)")
+                        for s in things) + ".",
             evidence, work="owner", group=c["group"],
-            reach={"senses": len(found), "occurrences_live": sum(s["live"] for s in senses),
-                   "occurrences": sum(s["n"] for s in senses), "files": sum(s["files"] for s in senses)},
+            reach={"senses": len(found), "proposed": len(proposed), "occurrences_live": sum(s["live"] for s in things),
+                   "occurrences": sum(s["n"] for s in things), "files": sum(s["files"] for s in things),
+                   "context_occurrences": sum(s["n"] for s in senses if s["role"] == "context")},
             at_risk="A rename that settles one sense and keeps the word leaves the others under it; an instruction that "
                     "says the word without a qualifier then points at the wrong thing.",
             example=(f"{two[0]['label']}: “{two[0]['locs'][0][2]}” ({_src(two[0]['locs'][0], pin, atlas_pin)}) — "
@@ -308,8 +329,8 @@ def build(tree, atlas=None, design_text=None, design_pin=None, foundation=None, 
         f["question"] = c["question"]
         findings.append(f)
     tables.append({"id": "collisions", "title": "Words examined for naming more than one thing",
-                   "columns": ["word", "sense", "occurrences", "live", "files", "first location or citation"],
-                   "rows": col_rows, "note": "A collision is reported as a finding only when two senses are found, or one is found and the design proposes another."})
+                   "columns": ["word", "sense", "counts as", "occurrences", "live", "files", "first location or citation"],
+                   "rows": col_rows, "note": "A collision is reported as a finding only on evidence of two senses: two found in the tree, or one found and one that §13 proposes. A context row is evidence and is never counted as a sense."})
 
     # -------------------------------------------------------------------------- discovered tokens and tools
     tok_rows, unassigned = [], []

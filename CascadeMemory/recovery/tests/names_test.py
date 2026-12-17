@@ -391,7 +391,14 @@ class Consumers(Fixture):
         lab = rows["lab.cascadelab"]
         cols = next(t for t in doc["tables"] if t["id"] == "names")["columns"]
         imm = lab[cols.index("immutable")]
-        self.assertEqual(imm, 3, "COMMISSIONS, RESEARCH and the receipt each name CascadeLab once")
+        cons = {(r[1], r[2]): r[3] for r in next(t for t in doc["tables"] if t["id"] == "consumers")["rows"] if r[0] == "lab.cascadelab"}
+        kept = {k: v for k, v in cons.items() if k[1] == "immutable"}
+        self.assertEqual(kept, {("history:commissions", "immutable"): 1, ("history:register", "immutable"): 1,
+                                ("receipt", "immutable"): 1, ("path", "immutable"): 1},
+                         "COMMISSIONS, RESEARCH and the receipt each name CascadeLab once in their text, and the receipt "
+                         "is kept at a path under CascadeLab/")
+        self.assertEqual(imm, 4, "the immutable column is every place that keeps the spelling: three texts and one path")
+        self.assertEqual(lab[cols.index("paths")], cons[("path", "live")], "paths to move are the live ones only")
         self.edit("COMMISSIONS/X-01/MORE.md", "CascadeLab CascadeLab CascadeLab\n")
         doc2, findings2 = self.build()
         lab2 = {r[0]: r for r in next(t for t in doc2["tables"] if t["id"] == "names")["rows"]}["lab.cascadelab"]
@@ -454,27 +461,86 @@ class Consumers(Fixture):
 
 
 class Collisions(Fixture):
+    def words(self, findings):
+        return {f["members"][0]["key"] for f in findings if f["kind"] == "name-collision"}
+
+    def senses(self, doc, word):
+        t = next(t for t in doc["tables"] if t["id"] == "collisions")
+        c = t["columns"]
+        return {r[c.index("sense")]: (r[c.index("counts as")], r[c.index("occurrences")]) for r in t["rows"] if r[0] == word}
+
     def test_a_collision_needs_two_senses_found(self):
         doc, findings = self.build()
-        words = {f["members"][0]["key"] for f in findings if f["kind"] == "name-collision"}
+        words = self.words(findings)
         self.assertIn("word:Lab", words)
         self.assertIn("word:Atlas / Lessons", words)
-        self.assertNotIn("word:runtime", words, "one sense in the fixture and a proposal only: still reported, see below")
+        self.assertIn("word:bridge", words, "the runbook's library bridges and the corpus's own are both in the fixture")
+        self.assertIn("word:runtime", words, "the package and a foundation's lock are both in the fixture's registry")
         lab = by_key(findings)[("name-collision", "word:Lab")]
         self.assertGreaterEqual(lab["reach"]["senses"], 3)
         self.assertIn("example", lab)
         self.assertTrue(any("registers 5 tools" in e["what"] for e in lab["evidence"]))
+        # one sense left and nothing proposed: examined, shown in the table, and not a finding
+        self.edit(".claude/specialists/MIGRATION_RUNBOOK.md", RUNBOOK.replace("**Library bridges.** List bridges whose `cascade` pin", "**Library.** List what"))
+        doc1, findings1 = self.build()
+        got = self.senses(doc1, "bridge")
+        self.assertEqual(sorted(n > 0 for _, n in got.values()), [False, False, True], got)
+        self.assertNotIn("word:bridge", self.words(findings1))
+        self.assertEqual(words - self.words(findings1), {"word:bridge"}, "and no other word is affected")
+        m = lambda d: next(x for x in d["measures"] if x["name"] == "words found naming more than one thing")["value"]
+        self.assertEqual(m(doc1), m(doc) - 1)
+
+    def test_context_is_evidence_and_never_a_sense(self):
+        doc, findings = self.build()
+        got = self.senses(doc, "Lab")
+        self.assertEqual(got["prose that does not say which (the Lab)"][0], "context")
+        lab = by_key(findings)[("name-collision", "word:Lab")]
+        self.assertEqual(lab["reach"]["senses"], sum(1 for role, n in got.values() if role == "sense" and n))
+        self.assertNotIn("prose that does not say which", lab["summary"])
+        # the thing a proposed name would name is in the tree; the word is not used for it, so it is no second sense
+        trials = "implementation trials, the thing the name is proposed for"
+        self.assertEqual(self.senses(doc, "Bench")[trials], ("context", 1))
+        bench = by_key(findings)[("name-collision", "word:Bench")]
+        self.assertIn("Bench names 2 different things", bench["summary"])
+        self.assertEqual((bench["reach"]["senses"], bench["reach"]["proposed"]), (1, 1))
 
     def test_a_proposed_word_already_taken_is_a_collision(self):
         _, findings = self.build()
         bench = by_key(findings)[("name-collision", "word:Bench")]
         self.assertTrue(bench["grounds"]["senses"]["Bench as the name of track 2"]["proposed"])
         self.assertTrue(any("NATIVE/BENCH" in (e.get("excerpt") or "") for e in bench["evidence"]))
+        self.assertTrue(any("§13 was not read here" in e["what"] for e in bench["evidence"]), "the fixture gives no design")
+        # a proposal with nothing in the tree under the word is one thing, not two
+        self.edit(".claude/specialists/MIGRATION_RUNBOOK.md", RUNBOOK.replace("`NATIVE/BENCH`", "`NATIVE/OTHER`"))
+        self.assertNotIn("word:Bench", self.words(self.build()[1]))
+
+    def test_a_proposal_counts_only_while_the_design_says_it(self):
+        says = "## 13. Naming\n| Facilities | **Laboratory** | **ToolBox** for track 1 and **Bench** for track 2 (trials). |\n## 14. Next\n**MemoryDeck**\n"
+        doc, findings = self.build(design_text=says, design_pin="d" * 40)
+        bench = by_key(findings)[("name-collision", "word:Bench")]
+        e = next(e for e in bench["evidence"] if e["what"].startswith("Bench as the name of track 2"))
+        self.assertTrue(e["source"].endswith("@ " + "d" * 40))
+        self.assertIn("**Bench** for track 2", e["excerpt"])
+        self.assertNotIn("not read here", e["what"])
+        # §13 no longer proposes it: the benchmark package alone is one thing, and the dropped proposal is an unknown
+        doc2, findings2 = self.build(design_text=says.replace("**Bench** for track 2", "**Trials** for track 2"), design_pin="e" * 40)
+        self.assertNotIn("word:Bench", self.words(findings2))
+        self.assertEqual(self.senses(doc2, "Bench")["Bench as the name of track 2"][0], "proposal not found in §13")
+        self.assertTrue(any(u["what"].startswith("the proposed sense of Bench") for u in doc2["unknowns"]))
+        # MemoryDeck stands outside §13 in this design, so it is no proposal either; memory still has two senses found
+        self.assertIn("word:memory", self.words(findings2))
+        self.assertIsNone(by_key(findings2)[("name-collision", "word:memory")]["grounds"]["senses"]["MemoryDeck"]["proposed"])
 
     def test_the_case_collision_cites_the_file_that_records_it(self):
-        _, findings = self.build()
+        doc, findings = self.build()
         f = by_key(findings)[("name-collision", "word:Research / RESEARCH / research")]
         self.assertTrue(any("one directory on a Mac" in (e.get("excerpt") or "") for e in f["evidence"]))
+        self.assertEqual(f["reach"]["senses"], 2, "RESEARCH/ and Research/ are both written in the fixture; the service path and the branches are not")
+        self.assertIn("RESEARCH/", f["example"])
+        self.assertIn("Research/", f["example"])
+        # without the second spelling anywhere, the register alone is no collision
+        self.edit("CascadeMemory/README.md", MEMREADME.replace("`Research/` and `RESEARCH/` are", "two spellings of `RESEARCH/` are"))
+        self.assertNotIn("word:Research / RESEARCH / research", self.words(self.build()[1]))
 
 
 class Release(Fixture):

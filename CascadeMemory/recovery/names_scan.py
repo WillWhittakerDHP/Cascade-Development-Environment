@@ -105,6 +105,7 @@ class GitTree:
     def close(self):
         if self._cat is not None:
             self._cat.stdin.close()
+            self._cat.stdout.close()
             self._cat.wait()
             self._cat = None
 
