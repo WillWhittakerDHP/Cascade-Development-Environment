@@ -142,12 +142,13 @@ theorem repl_not_offers_three : ¬ Offers replS (Set.univ : Set Fault) := by
 theorem orig_offers_all (M : Set Fault) : Offers origS M := ⟨(), Set.subset_univ M⟩
 
 /-- Original → replacement fails menu preservation, even for finite menus. -/
-theorem not_preserves_orig_repl : ¬ Preserves origS replS ∧ ¬ PreservesFinite origS replS := by
-  refine ⟨fun h => repl_not_offers_three (h _ (orig_offers_all _)),
+theorem not_preserves_orig_repl :
+    ¬ Preserves Set.univ origS replS ∧ ¬ Preserves {M | M.Finite} origS replS := by
+  refine ⟨fun h => repl_not_offers_three (h _ trivial (orig_offers_all _)),
     fun h => repl_not_offers_three (h _ Set.finite_univ (orig_offers_all _))⟩
 
 /-- Replacement → original holds. -/
-theorem preserves_repl_orig : Preserves replS origS :=
-  fun M _ => orig_offers_all M
+theorem preserves_repl_orig : Preserves Set.univ replS origS :=
+  fun M _ _ => orig_offers_all M
 
 end FaultLog
