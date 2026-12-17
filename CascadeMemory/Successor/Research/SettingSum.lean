@@ -257,20 +257,6 @@ theorem tryRoutes_sumRegistry {l : List ι} (hc : ∀ i, i ∈ l) (hn : l.Nodup)
     obtain ⟨rt, -, rfl⟩ := List.mem_map.1 hR
     exact liftRoute_cls_ne rt q (fun e => hni (e ▸ hj))
 
-/-- **An answer of a summand is the sum's answer**, with the same route, tagged by the index. -/
-theorem sum_askWith_answered {P : ∀ i, (S i).Policy} {i : ι} {q : (S i).Q} {a : (S i).A} {r : (S i).Id}
-    (h : (S i).askWith (P i) q = .answered a r) :
-    (sum S name is complete nodup).askWith P ⟨i, q⟩ = .answered ⟨i, a⟩ ⟨i, r⟩ := by
-  cases hv : (S i).validate q with
-  | some d => rw [Setting.askWith_invalid hv] at h; cases h
-  | none =>
-    have h' : tryRoutes q ((S i).registry (P i)) [] = .answered a r := by
-      unfold Setting.askWith dispatch at h; rw [hv] at h; exact h
-    show dispatch (fun Q => (S Q.1).validate Q.2) (sumRegistry S is P) ⟨i, q⟩ = _
-    unfold dispatch
-    simp only [hv]
-    exact tryRoutes_sumRegistry complete nodup P h'
-
 /-- **A refusal after validation in a summand is one in the sum**; the sum's log lists every route of
 every summand with its own reason (the foreign ones `outsideClass`). -/
 theorem sum_askWith_refused {P : ∀ i, (S i).Policy} {i : ι} {q : (S i).Q} {t : List ((S i).Id × Decline)}
@@ -317,7 +303,18 @@ summand refuses after validation. -/
 theorem sum_askWith (P : ∀ i, (S i).Policy) (i : ι) (q : (S i).Q) :
     (sum S name is complete nodup).askWith P ⟨i, q⟩ = upOut S is P i q ((S i).askWith (P i) q) := by
   cases h : (S i).askWith (P i) q with
-  | answered a r => exact sum_askWith_answered h
+  | answered a r =>
+    -- an answer of a summand is the sum's answer, with the same route, tagged by the index
+    show (sum S name is complete nodup).askWith P ⟨i, q⟩ = .answered ⟨i, a⟩ ⟨i, r⟩
+    cases hv : (S i).validate q with
+    | some d => rw [Setting.askWith_invalid hv] at h; cases h
+    | none =>
+      have h' : tryRoutes q ((S i).registry (P i)) [] = .answered a r := by
+        unfold Setting.askWith dispatch at h; rw [hv] at h; exact h
+      show dispatch (fun Q => (S Q.1).validate Q.2) (sumRegistry S is P) ⟨i, q⟩ = _
+      unfold dispatch
+      simp only [hv]
+      exact tryRoutes_sumRegistry complete nodup P h'
   | refused rf =>
     cases rf with
     | invalid d =>
@@ -328,7 +325,8 @@ theorem sum_askWith (P : ∀ i, (S i).Policy) (i : ι) (q : (S i).Q) :
         exact Setting.askWith_invalid (S := sum S name is complete nodup) hv
     | allDeclined t => exact sum_askWith_refused h
 
-/-- Answers correspond exactly. -/
+/-- **An answer of a summand is the sum's answer, and conversely**, with the same route, tagged by
+the index: answers correspond exactly. -/
 theorem sum_askWith_answered_iff {P : ∀ i, (S i).Policy} {i : ι} {q : (S i).Q} {a : (S i).A} {r : (S i).Id} :
     (sum S name is complete nodup).askWith P ⟨i, q⟩ = .answered ⟨i, a⟩ ⟨i, r⟩ ↔
       (S i).askWith (P i) q = .answered a r := by

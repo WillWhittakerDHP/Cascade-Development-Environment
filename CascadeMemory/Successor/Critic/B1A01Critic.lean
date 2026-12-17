@@ -4,8 +4,9 @@ import Cascade.Relations
 import B1A01.Refusal
 import B1A01.Tokens
 
-open B1A01.Refusal (I1)
-open B1A01.Tokens (Iat)
+open B1A01.Refusal (I1 D0 W0 adm_Ione adm_I1)
+open B1A01.Tokens (Iat qC)
+open Cascade.Examples.Supplied (Ione)
 
 
 /-!
@@ -75,28 +76,19 @@ theorem C1b_bearer_token (A : Atoms) :
 
 /-! ## C3 -/
 
-def I0 : InputA := ⟨1, [[some 0]], [], [], [], []⟩
-def D0 : Decider := ⟨0, fun _ _ => false⟩
-def W0 : World := ⟨fun d => if d = 0 then some 0 else none, fun _ => true, fun _ _ => false⟩
+/- The inputs `Ione` (adopted) and `I1`, the decider `D0`, the world `W0` and its admissibility
+(`adm_Ione`, `adm_I1`) are those of `B1A01/Refusal.lean`, the file under review. -/
 
 /-- "Does some declared description fail to denote?" — mentions no description literal. -/
 def qAll : Question := ⟨.tt, .someQ .tt (.not (.denotes (.v 0)))⟩
 
-theorem adm0 (A : Atoms) : AdmissibleA A I0 W0 := by
-  refine ⟨fun d => ?_, fun d b _ _ => rfl, by simp [I0], by simp [I0]⟩
-  rcases d with _ | d <;> simp [W0, I0, InputA.candOf]
-
-theorem adm1 (A : Atoms) : AdmissibleA A I1 W0 := by
-  refine ⟨fun d => ?_, fun d b _ _ => rfl, by simp [I1], by simp [I1]⟩
-  rcases d with _ | _ | d <;> simp [W0, I1, InputA.candOf]
-
-theorem ans0 {A : Atoms} {W : World} (h : AdmissibleA A I0 W) : answerOfA A I0 qAll W = .no := by
-  have h0 : W.ref 0 = some 0 := by have := h.dom 0; simpa [I0, InputA.candOf] using this
+theorem ans0 {A : Atoms} {W : World} (h : AdmissibleA A Ione W) : answerOfA A Ione qAll W = .no := by
+  have h0 : W.ref 0 = some 0 := by have := h.dom 0; simpa [Ione, InputA.candOf] using this
   have : ¬ ∃ x < 1, W.ref x = none := by
     rintro ⟨x, hx, hn⟩
     have : x = 0 := by omega
     subst this; simp [h0] at hn
-  simp [answerOfA, qAll, fsemA, Tm.eval, I0] at this ⊢
+  simp [answerOfA, qAll, fsemA, Tm.eval, Ione] at this ⊢
   exact this
 
 theorem ans1 {A : Atoms} {W : World} (h : AdmissibleA A I1 W) : answerOfA A I1 qAll W = .yes := by
@@ -105,29 +97,29 @@ theorem ans1 {A : Atoms} {W : World} (h : AdmissibleA A I1 W) : answerOfA A I1 q
   simp [answerOfA, qAll, fsemA, Tm.eval, I1] at this ⊢
   exact this
 
-theorem sem0 (A : Atoms) : semanticAnswerA A I0 qAll = .determined .no := by
+theorem sem0 (A : Atoms) : semanticAnswerA A Ione qAll = .determined .no := by
   rw [Examples.Supplied.verdict_of ⟨false, true, false⟩ (fun a => by
     constructor
-    · intro ha; cases a <;> simp [Poss.has] at ha; exact ⟨W0, adm0 A, ans0 (adm0 A)⟩
+    · intro ha; cases a <;> simp [Poss.has] at ha; exact ⟨W0, adm_Ione A, ans0 (adm_Ione A)⟩
     · rintro ⟨W, hW, rfl⟩; rw [ans0 hW]; rfl)]
   rfl
 
 theorem sem1 (A : Atoms) : semanticAnswerA A I1 qAll = .determined .yes := by
   rw [Examples.Supplied.verdict_of ⟨true, false, false⟩ (fun a => by
     constructor
-    · intro ha; cases a <;> simp [Poss.has] at ha; exact ⟨W0, adm1 A, ans1 (adm1 A)⟩
+    · intro ha; cases a <;> simp [Poss.has] at ha; exact ⟨W0, adm_I1 A, ans1 (adm_I1 A)⟩
     · rintro ⟨W, hW, rfl⟩; rw [ans1 hW]; rfl)]
   rfl
 
 /-- **The semantics, and the procedure without refusing, distinguish "never declared" from
 "declared, candidates [nothing]"**: the twin changes `nDesc`, hence every quantifier's range. -/
 theorem undeclared_vs_declared_nothing_distinguished :
-    (∀ A, semanticAnswerA A I0 qAll = .determined .no) ∧
+    (∀ A, semanticAnswerA A Ione qAll = .determined .no) ∧
     (∀ A, semanticAnswerA A I1 qAll = .determined .yes) ∧
-    Supplied.run I0 D0 (.polar qAll) none = .verdict (.determined .no) ∧
+    Supplied.run Ione D0 (.polar qAll) none = .verdict (.determined .no) ∧
     Supplied.run I1 D0 (.polar qAll) none = .verdict (.determined .yes) := by
   refine ⟨sem0, sem1, ?_, ?_⟩
-  · rw [Supplied.run_eq_semanticAnswerA I0 D0 (Decider.decides_toAtoms D0) qAll (by decide)
+  · rw [Supplied.run_eq_semanticAnswerA Ione D0 (Decider.decides_toAtoms D0) qAll (by decide)
       (by decide), sem0]
   · rw [Supplied.run_eq_semanticAnswerA I1 D0 (Decider.decides_toAtoms D0) qAll (by decide)
       (by decide), sem1]
@@ -146,16 +138,14 @@ theorem semantic_unbound_var (A : Atoms) (I : InputA) :
   rw [e]
 
 theorem run_unbound_var_refused :
-    ∃ s, Supplied.run I0 D0 (.polar qV) none = .unsupported (.outOfScope s) :=
+    ∃ s, Supplied.run Ione D0 (.polar qV) none = .unsupported (.outOfScope s) :=
   Supplied.run_outOfScope_reason _ _ _ _ (by decide) (by decide)
 
 theorem run_literal_answered :
-    ∃ v, Supplied.run I0 D0 (.polar qDen) none = .verdict v :=
+    ∃ v, Supplied.run Ione D0 (.polar qDen) none = .verdict v :=
   Supplied.run_complete _ _ _ (by decide) (by decide)
 
 /-! ## C4 -/
-
-def qC : Question := ⟨.tt, .constituent 0 (.d 0)⟩
 
 /-- Both renamed inputs are well formed and the question is in scope (one declared whole). -/
 theorem renaming_inputs_in_scope :

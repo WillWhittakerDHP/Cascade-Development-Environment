@@ -159,8 +159,8 @@ theorem sum_askScoped_scope (C : ∀ i, Catalogue (S i)) (P : ∀ i, (S i).Polic
   cases h : (S i).askWith (P i) q with
   | answered a r0 =>
     rw [Setting.askScoped_scope_of_answered h,
-      Setting.askScoped_scope_of_answered (sum_askWith_answered (name := name) (complete := complete)
-        (nodup := nodup) h)]
+      Setting.askScoped_scope_of_answered ((sum_askWith_answered_iff (name := name) (complete := complete)
+        (nodup := nodup)).2 h)]
     exact sum_scopeOf C P i q tags a
   | refused rf =>
     have h2 : (sum S name is complete nodup).askWith P ⟨i, q⟩ = upOut S is P i q (.refused rf) := by
@@ -181,8 +181,8 @@ theorem sum_askScoped_ablations (C : ∀ i, Catalogue (S i)) (P : ∀ i, (S i).P
   cases h : (S i).askWith (P i) q with
   | answered a r0 =>
     rw [Setting.askScoped_ablations_of_answered h,
-      Setting.askScoped_ablations_of_answered (sum_askWith_answered (name := name) (complete := complete)
-        (nodup := nodup) h)]
+      Setting.askScoped_ablations_of_answered ((sum_askWith_answered_iff (name := name) (complete := complete)
+        (nodup := nodup)).2 h)]
     unfold Setting.ablations
     exact forall₂_map_same (fun k => ⟨rfl, sum_ablate C P i q a k⟩) _
   | refused rf =>

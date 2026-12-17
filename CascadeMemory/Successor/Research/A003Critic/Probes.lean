@@ -33,9 +33,10 @@ theorem shareW_K_eq (a a' : Por) :
   · rintro ⟨⟨z₁, z₂⟩, ⟨h1, _⟩, ⟨h1', _⟩⟩; exact ⟨z₁, h1, h1'⟩
   · rintro ⟨z, h, h'⟩; exact ⟨(z, z), ⟨h, h⟩, ⟨h', h'⟩⟩
 
-/-- Hence the release's `not_difunctional` for `K` is a consequence of the seam's
-non-transitive co-participation (§6.4's obstruction implies §7's here). -/
-theorem K_not_difunctional_via_shareW : ¬ Difunctional K := by
+/-- Hence the release's `Organization.Indispensable.OverlappingZones.not_difunctional` for `K` is a
+consequence of the seam's non-transitive co-participation (§6.4's obstruction implies §7's here):
+a second proof of that adopted statement, through `shareW_K_eq`. -/
+example : ¬ Difunctional K := by
   intro hd
   have ht := trans_of_difunctional hd
   have h01 : ShareW K 0 1 := (shareW_K_eq 0 1).2 ⟨0, by decide, by decide⟩

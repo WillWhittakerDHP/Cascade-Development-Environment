@@ -15,11 +15,15 @@ import Research.B047.DirectedFiniteLocal
 * `RR18.LocalHull.inter_hull_eq_R`: `Γ ∩ H u D = R Γ proj (E proj D)` (any carrier, any windows);
   `relLocal_iff_recovery`: window-local presentability of `C` on `Γ` is recovery of `C ∩ Γ`.
 * `AnswerPreservation` is stated over `Recon.E/R` themselves (its own copies were merged into them).
-* `Compact.extend_finite`, `glue_iff_jd_finite`: with finite value
+* `Compact.glue_iff_jd_finite`: with finite value
   types, on all finite windows of an ARBITRARY type `Q` (no countability), every pairwise
   compatible family is realized in the full product by its canonical candidate
-  (`Research.B047.DirectedFiniteLocal.realized_W_of_finite`, which needs only finite local sets;
-  `extend_finite` is the Tychonoff proof of the extension step), so gluing is the join dependency.
+  (`Research.B047.DirectedFiniteLocal.realized_W_of_finite`, which needs only finite local sets),
+  so gluing is the join dependency.  The extension step is
+  `Research.B047.DirectedFiniteLocal.extend_of_finite` at the windows `W` (`W_directed`, `W_cover`,
+  every local set finite because the windows and the value types are): the Tychonoff proof for
+  finite value types that stood here as `extend_finite` was that theorem's special case and is
+  no longer stated separately.
 -/
 
 set_option autoImplicit false
@@ -59,46 +63,6 @@ namespace Compact
 open Research.WindowGluing Research.B026.Factor Research.B026.Factor.CountableChain
 
 variable {Q : Type} {V : Q → Type}
-
-/-- **Compactness**: finite value types, all finite windows of any `Q`. -/
-theorem extend_finite [∀ p, Finite (V p)] {e : ∀ F : Finset Q, Set (∀ p : W F, V p)}
-    (hc : PairwiseCompatible W e) (K : Finset Q) (z : ∀ p : W K, V p) (hz : z ∈ e K) :
-    ∃ g : ∀ p, V p, (∀ F, res (W F) g ∈ e F) ∧ res (W K) g = z := by
-  classical
-  have hne : ∀ p, Nonempty (V p) := fun p => by
-    obtain ⟨y, -, -⟩ := ext_mem hc (Finset.subset_union_left : K ⊆ K ∪ {p}) hz
-    exact ⟨y ⟨p, by simp [W]⟩⟩
-  letI : ∀ p, TopologicalSpace (V p) := fun _ => ⊥
-  haveI : ∀ p, DiscreteTopology (V p) := fun _ => ⟨rfl⟩
-  haveI : ∀ p, CompactSpace (V p) := fun _ => Finite.compactSpace
-  have hcont : ∀ F : Finset Q, Continuous (res (V := V) (W F)) :=
-    fun F => continuous_pi fun p => continuous_apply _
-  have hK : IsCompact (res (V := V) (W K) ⁻¹' {z}) :=
-    ((isClosed_discrete ({z} : Set (∀ p : W K, V p))).preimage (hcont K)).isCompact
-  obtain ⟨g, hgK, hg⟩ := hK.inter_iInter_nonempty
-    (fun F : Finset Q => res (V := V) (W F) ⁻¹' e F)
-    (fun F => (isClosed_discrete (e F)).preimage (hcont F)) (by
-      intro u
-      obtain ⟨y, hy, hyz⟩ := ext_mem hc (Finset.subset_union_left : K ⊆ K ∪ u.sup id) hz
-      let g : ∀ p, V p := fun p =>
-        if h : p ∈ K ∪ u.sup id then y ⟨p, h⟩ else Classical.choice (hne p)
-      have hgy : ∀ p (h : p ∈ K ∪ u.sup id), g p = y ⟨p, h⟩ := fun p h => dif_pos h
-      refine ⟨g, ?_, ?_⟩
-      · show res (W K) g = z
-        funext ⟨p, hp⟩
-        exact (hgy p (Finset.subset_union_left hp)).trans (hyz p hp)
-      · simp only [Set.mem_iInter]
-        intro F hF
-        have hFF : F ⊆ K ∪ u.sup id := fun q hq =>
-          Finset.mem_union_right _ (Finset.mem_sup.2 ⟨F, hF, hq⟩)
-        obtain ⟨w, hw, hwy⟩ := sub_mem hc hFF hy
-        have : res (W F) g = w := by
-          funext ⟨p, hp⟩
-          exact (hgy p (hFF hp)).trans (hwy p hp).symm
-        show res (W F) g ∈ e F
-        rw [this]; exact hw)
-  exact ⟨g, fun F => Set.mem_iInter.1 hg F, hgK⟩
-
 
 /-- **Finite value types: gluing is the join dependency on all finite windows of any type.** -/
 theorem glue_iff_jd_finite [∀ p, Finite (V p)] (S : Set (∀ p, V p)) :

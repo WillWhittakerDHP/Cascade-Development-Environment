@@ -34,7 +34,7 @@ theorem empty_refines {M O' : Type*} (R' : M → O' → Prop) :
 
 /-- With a target nobody can settle in any mode, the canonical calibration is still `Sufficient`. -/
 theorem canonical_sufficient_of_unwinnable :
-    Sufficient (fun (_ : Unit) (_ : Unit) => False) (canonical (fun (_ : Unit) (_ : Unit) => False)) :=
+    Sufficient (fun (_ : Unit) (_ : Unit) => False) (flip (fun (_ : Unit) (_ : Unit) => False)) :=
   canonical_sufficient _
 
 /-- Left-total sufficient calibrations exist iff the canonical one is total (`∀m∃π`). -/
@@ -46,7 +46,7 @@ theorem exists_total_sufficient_iff.{u, v} {M : Type u} {S : Type v} (wins : S �
     obtain ⟨o, ho⟩ := ht m
     exact ⟨σ o, hσ m o ho⟩
   · intro h
-    exact ⟨S, canonical wins, h, canonical_sufficient wins⟩
+    exact ⟨S, flip wins, h, canonical_sufficient wins⟩
 
 /-! ## 2. Universe: strategies in the universe of the modes suffice -/
 

@@ -66,15 +66,12 @@ theorem upward_of_witnesses {W : Set (Set α)} {P P' : Set α}
 
 /-! ## 2. Monotonicity; shared versus separate reference -/
 
-/-- Fewer possible placements can only exclude more. -/
-theorem excluded_mono_L {L L' Adm : Set (Set α)} {Q : Set α → Prop}
-    (hLL : L ⊆ L') (h : Excluded L' Adm Q) : Excluded L Adm Q :=
-  fun P ⟨hP, S, hS, hd⟩ => h P ⟨hP, S, hLL hS, hd⟩
-
-/-- A narrower admitted class can only exclude more. -/
-theorem excluded_mono_Adm {L Adm Adm' : Set (Set α)} {Q : Set α → Prop}
-    (hAdm : Adm ⊆ Adm') (h : Excluded L Adm' Q) : Excluded L Adm Q :=
-  fun P ⟨hP, S, hS, hd⟩ => h P ⟨hAdm hP, S, hS, hd⟩
+/-- Fewer possible placements, and a narrower admitted class, can only exclude more: `Excluded` is
+antitone in the placements `L` and in the admitted class `Adm` (each alone with `subset_rfl` for
+the other). -/
+theorem excluded_mono {L L' Adm Adm' : Set (Set α)} {Q : Set α → Prop}
+    (hLL : L ⊆ L') (hAdm : Adm ⊆ Adm') (h : Excluded L' Adm' Q) : Excluded L Adm Q :=
+  fun P ⟨hP, S, hS, hd⟩ => h P ⟨hAdm hP, S, hLL hS, hd⟩
 
 section Passes
 variable {M : Type*}
@@ -91,7 +88,7 @@ theorem sharedL_subset_sepL (F G : M → Set α) : sharedL F G ⊆ sepL F G := b
 
 theorem excluded_shared_of_sep {F G : M → Set α} {Adm : Set (Set α)} {Q : Set α → Prop}
     (h : Excluded (sepL F G) Adm Q) : Excluded (sharedL F G) Adm Q :=
-  excluded_mono_L (sharedL_subset_sepL F G) h
+  excluded_mono (sharedL_subset_sepL F G) subset_rfl h
 
 end Passes
 
@@ -496,7 +493,7 @@ theorem P20_same_totals :
 /-- (3d) Yet the shared-mark all-clear excludes a run of four, which the prior admits. -/
 theorem P20_excluded_but_admitted :
     Excluded (sharedL F G) P20 Q4 ∧ ∃ P ∈ P20, Q4 P := by
-  refine ⟨excluded_mono_Adm P20_subset shared_excludes_Q4, ?_⟩
+  refine ⟨excluded_mono subset_rfl P20_subset shared_excludes_Q4, ?_⟩
   refine ⟨((({1, 2, 3, 4} : Finset ℕ)) : Set ℕ), ⟨?_, ?_⟩, 1, le_rfl, by norm_num, ?_⟩
   · intro x hx
     simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,

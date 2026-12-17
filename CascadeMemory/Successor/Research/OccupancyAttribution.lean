@@ -18,13 +18,16 @@ Two attributions of a report to a bearer:
 
 * **occupant anchoring** (`occBearer`): the report is about whoever occupied the role at the
   report's own date;
-* **place anchoring** (`AdmittedPlace`): the report is about the role, and is read at the query
-  time `t` as a claim about whoever occupies the role then (this is the behaviour of the release's
+* **place anchoring**: the report is about the role, and is read at the query time `t` as a claim
+  about whoever occupies the role then (this is the behaviour of the release's
   `Cascade.location_report_follows_place`: a place report forces the old furnace before the
   replacement and the replacement after it).
 
-`placeAdmitted_iff_occAdmitted_const` states the exact difference: place anchoring at query time
-`t` *is* occupant anchoring against the frozen history `fun _ => occ t`.
+Place anchoring at query time `t` *is* occupant anchoring against the frozen history
+`fun _ => occ t`, which puts `occ t` in the role at every date. There is therefore one admitted
+family, `AdmittedOcc`, and the place reading is written `AdmittedOcc (fun _ => occ t)`; the two
+readings are told apart by the history they are evaluated against (`occ` or its freezing at `t`),
+and the theorems below (`frozen_not_stable`, `replacement_contrast`) state the difference.
 
 The release examples (`Cascade.anchored_report_stays`, `Cascade.location_report_follows_place`)
 are concrete instances in the release's `World`/`Admissible` semantics; this file does not derive
@@ -52,11 +55,6 @@ report about its bearer. -/
 def AdmittedOcc (occ : T → K) (rs : List (Report T V)) (c : K → V) : Prop :=
   ∀ r ∈ rs, c (occBearer occ r) = r.claim
 
-/-- The admitted family under place anchoring, read at query time `t`: every report is taken as a
-claim about the role, hence about whoever occupies it at `t`. -/
-def AdmittedPlace (occ : T → K) (t : T) (rs : List (Report T V)) (c : K → V) : Prop :=
-  ∀ r ∈ rs, c (occ t) = r.claim
-
 /-- The role-level answer at time `t` ("what is the role's condition at `t`?"). -/
 def roleState (occ : T → K) (c : K → V) (t : T) : V := c (occ t)
 
@@ -73,18 +71,18 @@ def repl [LinearOrder T] (a b : K) (d : T) : T → K := fun t => if t < d then a
 
 /-! ## The exact difference between the two anchorings -/
 
-/-- **Place anchoring is occupant anchoring against the frozen history.** At query time `t`,
-the place-admitted family equals the occupant-admitted family for the constant history that
-puts `occ t` in the role at every date. -/
-theorem placeAdmitted_iff_occAdmitted_const (occ : T → K) (t : T) (rs : List (Report T V))
-    (c : K → V) : AdmittedPlace occ t rs c ↔ AdmittedOcc (fun _ => occ t) rs c :=
+/-- **Place anchoring, unfolded.** Against the frozen history `fun _ => occ t` every report is a
+claim about whoever occupies the role at the query time `t`. -/
+theorem admittedOcc_frozen_iff (occ : T → K) (t : T) (rs : List (Report T V))
+    (c : K → V) : AdmittedOcc (fun _ => occ t) rs c ↔ ∀ r ∈ rs, c (occ t) = r.claim :=
   Iff.rfl
 
-/-- The two admitted families coincide when every report's date-occupant is the occupant at the
-query time (in particular when `occ` does not change). Only this direction is proved here. -/
-theorem occ_place_agree_of_same_occupant (occ : T → K) (t : T) (rs : List (Report T V))
+/-- The admitted family of a history and that of its freezing at `t` coincide when every report's
+date-occupant is the occupant at the query time (in particular when `occ` does not change). Only
+this direction is proved here. -/
+theorem admittedOcc_iff_frozen_of_same_occupant (occ : T → K) (t : T) (rs : List (Report T V))
     (h : ∀ r ∈ rs, occ r.date = occ t) (c : K → V) :
-    AdmittedOcc occ rs c ↔ AdmittedPlace occ t rs c := by
+    AdmittedOcc occ rs c ↔ AdmittedOcc (fun _ => occ t) rs c := by
   constructor
   · intro hc r hr; rw [← h r hr]; exact hc r hr
   · intro hc r hr; show c (occ r.date) = r.claim; rw [h r hr]; exact hc r hr
@@ -117,20 +115,21 @@ theorem admittedOcc_stable (occ occ' : T → K) (rs : List (Report T V)) (s₀ :
   · intro hc r hr; rw [← h r.date (hdate r hr)]; exact hc r hr
   · intro hc r hr; rw [h r.date (hdate r hr)]; exact hc r hr
 
-/-- Contrast: the place-admitted family is *not* stable under histories agreeing up to the
-reports' dates. One report dated `0` claiming `true`; the history `repl false true 1` and the
+/-- Contrast: the admitted family of the history frozen at the query time (the place reading) is
+*not* stable under histories agreeing up to the reports' dates. One report dated `0` claiming `true`; the history `repl false true 1` and the
 constant history `false` agree up to time `0`, yet at query time `1` the place reading attributes
 the report to constituent `true` in the first and to `false` in the second, so the assignment
-`c = id` is place-admitted for the first and not for the second. -/
-theorem admittedPlace_not_stable :
+`c = id` is admitted for the first frozen history and not for the second (the constant history is
+its own freezing). -/
+theorem frozen_not_stable :
     let rs : List (Report ℕ Bool) := [⟨0, true⟩]
     (∀ s, s ≤ 0 → (fun _ => false : ℕ → Bool) s = repl false true 1 s) ∧
-    AdmittedPlace (repl false true 1) 1 rs id ∧
-    ¬ AdmittedPlace (fun _ => false) 1 rs id := by
+    AdmittedOcc (fun _ => repl false true 1 1) rs id ∧
+    ¬ AdmittedOcc (fun _ => false) rs id := by
   refine ⟨?_, ?_, ?_⟩
   · intro s hs; have : s = 0 := Nat.le_zero.mp hs; subst this; rfl
   · intro r hr; simp at hr; subst hr; rfl
-  · intro h; have := h ⟨0, true⟩ (by simp); simp at this
+  · intro h; have := h ⟨0, true⟩ (by simp); simp [occBearer] at this
 
 /-! ## 2. "Is it still so?" is open under occupant anchoring -/
 
@@ -169,11 +168,12 @@ theorem settledOcc_iff [Nontrivial V] (occ : T → K) (rs : List (Report T V)) (
     exact ⟨r.claim, fun c hc => by
       have := hc r hr; simp only [occBearer, heq] at this; exact this⟩
 
-/-- **Exact characterization, place anchoring.** For place-consistent reports and a nontrivial
-condition space, the role-level question at `t` is settled iff there is any report at all. -/
-theorem settledPlace_iff [Nontrivial V] (occ : T → K) (rs : List (Report T V)) (t : T)
-    (hcons : ∃ c₀, AdmittedPlace occ t rs c₀) :
-    Settled (AdmittedPlace occ t rs) (fun c => roleState occ c t) ↔ rs ≠ [] := by
+/-- **Exact characterization, place anchoring** (the history frozen at `t`). For reports consistent
+under that reading and a nontrivial condition space, the role-level question at `t` is settled iff
+there is any report at all. -/
+theorem settledFrozen_iff [Nontrivial V] (occ : T → K) (rs : List (Report T V)) (t : T)
+    (hcons : ∃ c₀, AdmittedOcc (fun _ => occ t) rs c₀) :
+    Settled (AdmittedOcc (fun _ => occ t) rs) (fun c => roleState occ c t) ↔ rs ≠ [] := by
   constructor
   · rintro ⟨v, hv⟩ hnil
     subst hnil
@@ -187,13 +187,14 @@ theorem settledPlace_iff [Nontrivial V] (occ : T → K) (rs : List (Report T V))
 /-- **The replacement contrast.** In the history `repl a b d` with `a ≠ b`, take a nonempty,
 consistent list of reports all dated before `d`, and a query time `t ≥ d`. Under occupant
 anchoring the question "is the role's condition at `t` equal to `v`?" is open for every `v`;
-under place anchoring the same reports settle it (to their common claim). -/
+under place anchoring (the same admitted family, against the history frozen at `t`) the same
+reports settle it (to their common claim). -/
 theorem replacement_contrast [Nontrivial V] (a b : K) (hab : a ≠ b) (d t : T) (hdt : d ≤ t)
     (rs : List (Report T V)) (hne : rs ≠ []) (hbefore : ∀ r ∈ rs, r.date < d)
     (hcons : ∃ c₀, AdmittedOcc (repl a b d) rs c₀) :
     (∀ v, OpenAt (AdmittedOcc (repl a b d) rs) (fun c => roleState (repl a b d) c t) v) ∧
     ¬ Settled (AdmittedOcc (repl a b d) rs) (fun c => roleState (repl a b d) c t) ∧
-    Settled (AdmittedPlace (repl a b d) t rs) (fun c => roleState (repl a b d) c t) := by
+    Settled (AdmittedOcc (fun _ => repl a b d t) rs) (fun c => roleState (repl a b d) c t) := by
   obtain ⟨c₀, hc₀⟩ := hcons
   have ht : repl a b d t = b := by simp [repl, not_lt.mpr hdt]
   have hnone : ∀ r ∈ rs, repl a b d r.date ≠ repl a b d t := by
@@ -203,7 +204,7 @@ theorem replacement_contrast [Nontrivial V] (a b : K) (hab : a ≠ b) (d t : T) 
     exact roleQuestion_open _ rs t c₀ hc₀ hnone v w hw
   · rw [settledOcc_iff _ rs t ⟨c₀, hc₀⟩]
     rintro ⟨r, hr, heq⟩; exact hnone r hr heq
-  · rw [settledPlace_iff _ rs t]
+  · rw [settledFrozen_iff _ rs t]
     · exact hne
     · refine ⟨fun _ => c₀ a, fun r hr => ?_⟩
       have := hc₀ r hr

@@ -8,12 +8,14 @@ open B027.HistoryRecords.Ex7 (v Ψ)
 
 Nothing here is adopted.
 
-* **A. Item 9, exact condition.**  Over all families `H`, `D'` is a function of `D` iff the
-  covering condition holds (`det_iff_stepCover`).  It implies a `T` indexed by
-  `(Ψ-type, reading)` and monotonicity of successor readings in the type; when every type is
-  finite it is equivalent to that monotonicity (`det_iff_monotone_of_finite`).  A type-indexed
-  `T` alone is not enough (`ExA.typeT_not_enough`), and for infinite types monotonicity alone is
-  not enough (`ExChain.monotone_not_enough`).
+* **A. Item 9, exact condition.**  `StepDet 𝒞`: over the families `H` of a class `𝒞`, `D'` is a
+  function of `D`.  Over all families (`𝒞 = Set.univ`) this holds iff the covering condition holds
+  (`det_iff_stepCover`), and it implies a `T` indexed by `(Ψ-type, reading)`.  Over the finite
+  families it is monotonicity of successor readings in the type (`stepDet_finite_iff_monotone`);
+  so monotonicity is the same determinism asked of fewer families (`StepDet.mono`), and when every
+  type is finite the two classes agree (`stepDet_univ_iff_finite`).  A type-indexed `T` alone is
+  not enough (`ExA.typeT_not_enough`), and for infinite types the finite families are not enough
+  (`ExChain.monotone_not_enough`).
 * **B. Admit/withdraw minimality.**  `(H, A) ~ (H', A')` (equal answers after every op sequence)
   iff `D H = D H'` and the symmetric difference of `A, A'` is inert for `D H`
   (`opEquiv_iff`); a finite set is inert iff each of its grounds is (`inert_iff_forall`).  So
@@ -24,7 +26,7 @@ set_option autoImplicit false
 
 namespace B027.HistoryRecords
 
-open Set
+open Set AdmitWithdraw
 open scoped Classical
 
 /-! ## A. Item 9: the exact condition -/
@@ -42,34 +44,113 @@ theorem sat_iff_subset_typeOf (Ψ : Set (Set Hist)) {F : Finset (Set Hist)} (hF 
 theorem subset_of_subset_typeOf (Ψ : Set (Set Hist)) {F : Finset (Set Hist)} {h : Hist}
     (hF : ↑F ⊆ typeOf Ψ h) : ↑F ⊆ Ψ := fun _ hψ => (hF hψ).1
 
-/-- `D'` is a function of `D`, uniformly over all families (Nerode form). -/
-def StepDet (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
+/-- `D'` is a function of `D`, uniformly over the families of the class `𝒞` (Nerode form).  At
+`𝒞 = Set.univ` this is determinism over all families; at the finite families it is monotonicity of
+successor readings in the `Ψ`-type within a reading (`stepDet_finite_iff_monotone`). -/
+def StepDet (𝒞 : Set (Set Hist)) (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
     (Ψ : Set (Set Hist)) : Prop :=
-  ∀ H H' : Set Hist, D (w ∘ fin) Ψ H = D (w ∘ fin) Ψ H' → D' fin σ v' Ψ H = D' fin σ v' Ψ H'
+  ∀ H ∈ 𝒞, ∀ H' ∈ 𝒞,
+    D (w ∘ fin) Ψ H = D (w ∘ fin) Ψ H' → D' fin σ v' Ψ H = D' fin σ v' Ψ H'
 
-/-- Successor readings are monotone in the `Ψ`-type, within a reading. -/
-def StepMonotone (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y)
-    (Ψ : Set (Set Hist)) : Prop :=
-  ∀ h₁ h₂ y', w (fin h₁) = w (fin h₂) → typeOf Ψ h₁ ⊆ typeOf Ψ h₂ →
-    (∃ z', σ (fin h₁) z' ∧ v' z' = y') → (∃ z', σ (fin h₂) z' ∧ v' z' = y')
+/-- Determinism over a class of families is inherited by every smaller class. -/
+theorem StepDet.mono {𝒞 𝒞' : Set (Set Hist)} {fin : Hist → Z} {σ : Z → Z' → Prop} {v' : Z' → Y'}
+    {w : Z → Y} {Ψ : Set (Set Hist)} (h𝒞 : 𝒞 ⊆ 𝒞') (h : StepDet 𝒞' fin σ v' w Ψ) :
+    StepDet 𝒞 fin σ v' w Ψ :=
+  fun H hH H' hH' => h H (h𝒞 hH) H' (h𝒞 hH')
 
 variable (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z → Y) (Ψ : Set (Set Hist))
 
 theorem stepDet_iff_exists_function :
-    StepDet fin σ v' w Ψ ↔
+    StepDet Set.univ fin σ v' w Ψ ↔
       ∃ Φ : (Y → Set (Finset (Set Hist))) → Y' → Set (Finset (Set Hist)),
         ∀ H, D' fin σ v' Ψ H = Φ (D (w ∘ fin) Ψ H) := by
   have e := exists_factor_iff (fun _ : Set Hist => True) (D' fin σ v' Ψ) (D (w ∘ fin) Ψ)
   simp only [forall_const] at e
+  unfold StepDet
+  simp only [Set.mem_univ, forall_const]
   exact e.symm
 
-/-- **A, exact.**  `D'` is a function of `D` over all families iff the covering condition holds:
+/-- **A, finite families.**  `D'` is a function of `D` over the finite families iff successor
+readings are monotone in the `Ψ`-type, within a reading.  (Necessity uses only the families
+`{h₁, h₂}` and `{h₂}`; sufficiency uses the finiteness of the family to find one history whose type
+contains a given type.) -/
+theorem stepDet_finite_iff_monotone :
+    StepDet {H | H.Finite} fin σ v' w Ψ ↔
+      ∀ h₁ h₂ y', w (fin h₁) = w (fin h₂) → typeOf Ψ h₁ ⊆ typeOf Ψ h₂ →
+        (∃ z', σ (fin h₁) z' ∧ v' z' = y') → (∃ z', σ (fin h₂) z' ∧ v' z' = y') := by
+  constructor
+  · intro hdet h h' y' hw hsub hy
+    have transfer : ∀ F : Finset (Set Hist), ↑F ⊆ Ψ → (∀ ψ ∈ F, h ∈ ψ) → ∀ ψ ∈ F, h' ∈ ψ := by
+      intro F hF hs ψ hψ
+      exact (hsub ⟨hF (Finset.mem_coe.mpr hψ), hs ψ hψ⟩).2
+    have hD : D (w ∘ fin) Ψ {h, h'} = D (w ∘ fin) Ψ {h'} := by
+      funext y
+      ext F
+      constructor
+      · rintro ⟨hF, k, hk, hv, hs⟩
+        rcases hk with rfl | hk
+        · exact ⟨hF, h', rfl, hw.symm.trans hv, transfer F hF hs⟩
+        · rw [Set.mem_singleton_iff] at hk; subst hk
+          exact ⟨hF, k, rfl, hv, hs⟩
+      · rintro ⟨hF, k, hk, hv, hs⟩
+        exact ⟨hF, k, Or.inr hk, hv, hs⟩
+    obtain ⟨z', hσ, hv'⟩ := hy
+    have hmem : (∅ : Finset (Set Hist)) ∈ D' fin σ v' Ψ {h, h'} y' :=
+      ⟨by simp, h, Or.inl rfl, z', hσ, hv', by simp⟩
+    rw [hdet _ (Set.toFinite _) _ (Set.finite_singleton _) hD] at hmem
+    obtain ⟨-, k, hk, z'', hσ', hv'', -⟩ := hmem
+    rw [Set.mem_singleton_iff] at hk; subst hk
+    exact ⟨z'', hσ', hv''⟩
+  · intro hm
+    have half : ∀ H H' : Set Hist, H'.Finite → D (w ∘ fin) Ψ H = D (w ∘ fin) Ψ H' →
+        ∀ y', D' fin σ v' Ψ H y' ⊆ D' fin σ v' Ψ H' y' := by
+      rintro H H' hfin hD y' F ⟨hF, h, hh, z', hσ, hv', hs⟩
+      have key : ∃ k ∈ H', w (fin k) = w (fin h) ∧ typeOf Ψ h ⊆ typeOf Ψ k := by
+        by_contra hno
+        have hch : ∀ k : Hist, ∃ ψ : Set Hist, k ∈ H' → w (fin k) = w (fin h) →
+            ψ ∈ typeOf Ψ h ∧ ψ ∉ typeOf Ψ k := by
+          intro k
+          by_cases hk : k ∈ H' ∧ w (fin k) = w (fin h)
+          · obtain ⟨ψ, hψ, hψk⟩ := Set.not_subset.1 (fun hsub => hno ⟨k, hk.1, hk.2, hsub⟩)
+            exact ⟨ψ, fun _ _ => ⟨hψ, hψk⟩⟩
+          · exact ⟨∅, fun h1 h2 => absurd ⟨h1, h2⟩ hk⟩
+        choose g hg using hch
+        let G : Finset (Set Hist) :=
+          (hfin.toFinset.filter (fun k => w (fin k) = w (fin h))).image g
+        have hmemG : ∀ ψ ∈ G, ∃ k ∈ H', w (fin k) = w (fin h) ∧ g k = ψ := by
+          intro ψ hψ
+          obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hψ
+          rw [Finset.mem_filter, Set.Finite.mem_toFinset] at hk
+          exact ⟨k, hk.1, hk.2, rfl⟩
+        have hGD : G ∈ D (w ∘ fin) Ψ H (w (fin h)) := by
+          refine ⟨?_, h, hh, rfl, ?_⟩
+          · intro ψ hψ
+            obtain ⟨k, hk, hkw, rfl⟩ := hmemG ψ (Finset.mem_coe.1 hψ)
+            exact (hg k hk hkw).1.1
+          · intro ψ hψ
+            obtain ⟨k, hk, hkw, rfl⟩ := hmemG ψ hψ
+            exact (hg k hk hkw).1.2
+        rw [hD] at hGD
+        obtain ⟨-, k, hk, hkv, hks⟩ := hGD
+        have hgk : g k ∈ G := Finset.mem_image.2
+          ⟨k, by rw [Finset.mem_filter, Set.Finite.mem_toFinset]; exact ⟨hk, hkv⟩, rfl⟩
+        exact (hg k hk hkv).2 ⟨(hg k hk hkv).1.1, hks _ hgk⟩
+      obtain ⟨k, hk, hkv, hsub⟩ := key
+      obtain ⟨z'', hσ', hv''⟩ := hm h k y' hkv.symm hsub ⟨z', hσ, hv'⟩
+      exact ⟨hF, k, hk, z'', hσ', hv'', fun ψ hψ =>
+        (hsub ⟨hF (Finset.mem_coe.mpr hψ), hs ψ hψ⟩).2⟩
+    intro H hH H' hH' hD
+    funext y'
+    exact Set.Subset.antisymm (half H H' hH' hD y') (half H' H hH hD.symm y')
+
+/-- **A, exact, all families.**  `D'` is a function of `D` over all families iff the covering
+condition holds:
 whenever `h` has successor reading `y'` and a set `S` of histories of the same reading covers every
 finite part of `h`'s type, every finite part of `h`'s type is covered by a member of `S` that also
 has successor reading `y'`.  The covering condition is this characterization of `StepDet`, not a
 second definition. -/
 theorem det_iff_stepCover :
-    StepDet fin σ v' w Ψ ↔
+    StepDet Set.univ fin σ v' w Ψ ↔
       ∀ h y', (∃ z', σ (fin h) z' ∧ v' z' = y') → ∀ S : Set Hist,
         (∀ s ∈ S, w (fin s) = w (fin h)) →
         (∀ F : Finset (Set Hist), ↑F ⊆ typeOf Ψ h → ∃ s ∈ S, ↑F ⊆ typeOf Ψ s) →
@@ -90,7 +171,7 @@ theorem det_iff_stepCover :
           subst hs
           obtain ⟨s', hs', hsub⟩ := hcov G ((sat_iff_subset_typeOf Ψ hG s).mp hsat)
           exact ⟨hG, s', hs', (hS s' hs').trans hv, (sat_iff_subset_typeOf Ψ hG s').mpr hsub⟩
-    have hD' := hdet _ _ hD
+    have hD' := hdet _ trivial _ trivial hD
     obtain ⟨z', h1, h2⟩ := hsucc
     have hm : F ∈ D' fin σ v' Ψ (S ∪ {h}) y' :=
       ⟨subset_of_subset_typeOf Ψ hF, h, Set.mem_union_right _ (Set.mem_singleton h), z', h1, h2,
@@ -115,13 +196,13 @@ theorem det_iff_stepCover :
         hC h y' ⟨z', h1, h2⟩ {s | s ∈ H' ∧ w (fin s) = w (fin h)} (fun s hs => hs.2) hcov F
           ((sat_iff_subset_typeOf Ψ hFΨ h).mp hsat)
       exact ⟨hFΨ, s, hs, z'', h1', h2', (sat_iff_subset_typeOf Ψ hFΨ s).mpr hsub⟩
-    intro H H' hD
+    intro H _ H' _ hD
     funext y'
     ext F
     exact ⟨aux H H' hD y' F, aux H' H hD.symm y' F⟩
 
 /-- `StepDet` (through its covering condition) gives a `T` indexed by `(Ψ-type, reading)`. -/
-theorem exists_typeT_of_stepDet (hC : StepDet fin σ v' w Ψ) :
+theorem exists_typeT_of_stepDet (hC : StepDet Set.univ fin σ v' w Ψ) :
     ∃ T : Set (Set Hist) → Y → Y' → Prop, ∀ h y',
       (∃ z', σ (fin h) z' ∧ v' z' = y') ↔ T (typeOf Ψ h) (w (fin h)) y' := by
   rw [det_iff_stepCover] at hC
@@ -133,25 +214,18 @@ theorem exists_typeT_of_stepDet (hC : StepDet fin σ v' w Ψ) :
   rw [Set.mem_singleton_iff.mp hs'] at hsucc
   exact hsucc
 
-/-- `StepDet` (through its covering condition) gives monotonicity in the type. -/
-theorem stepMonotone_of_stepDet (hC : StepDet fin σ v' w Ψ) : StepMonotone fin σ v' w Ψ := by
-  rw [det_iff_stepCover] at hC
-  intro h₁ h₂ y' hw hsub hs
-  obtain ⟨s, hs', hsucc, -⟩ := hC h₁ y' hs {h₂}
-    (fun s hs => by rw [Set.mem_singleton_iff.mp hs, hw])
-    (fun F hF => ⟨h₂, Set.mem_singleton h₂, hF.trans hsub⟩) ∅ (by simp)
-  rw [Set.mem_singleton_iff.mp hs'] at hsucc
-  exact hsucc
-
-/-- **A, finite types.**  When every `Ψ`-type is finite, `D'` is a function of `D` iff successor
-readings are monotone in the type within each reading. -/
-theorem det_iff_monotone_of_finite (hfin : ∀ h, (typeOf Ψ h).Finite) :
-    StepDet fin σ v' w Ψ ↔ StepMonotone fin σ v' w Ψ := by
-  refine ⟨stepMonotone_of_stepDet fin σ v' w Ψ, fun hM => (det_iff_stepCover fin σ v' w Ψ).2 ?_⟩
+/-- **A, finite types.**  When every `Ψ`-type is finite, `D'` is a function of `D` over all
+families iff it is one over the finite families, that is, iff successor readings are monotone in
+the type within each reading (`stepDet_finite_iff_monotone`).  The forward half is `StepDet.mono`
+and needs no finiteness. -/
+theorem stepDet_univ_iff_finite (hfin : ∀ h, (typeOf Ψ h).Finite) :
+    StepDet Set.univ fin σ v' w Ψ ↔ StepDet {H | H.Finite} fin σ v' w Ψ := by
+  refine ⟨StepDet.mono (Set.subset_univ _), fun hM => (det_iff_stepCover fin σ v' w Ψ).2 ?_⟩
+  have hM' := (stepDet_finite_iff_monotone fin σ v' w Ψ).1 hM
   intro h y' hsucc S hS hcov F hF
   obtain ⟨s, hs, hsub⟩ := hcov (hfin h).toFinset (by rw [Set.Finite.coe_toFinset])
   rw [Set.Finite.coe_toFinset] at hsub
-  exact ⟨s, hs, hM h s y' (hS s hs).symm hsub hsucc, hF.trans hsub⟩
+  exact ⟨s, hs, hM' h s y' (hS s hs).symm hsub hsucc, hF.trans hsub⟩
 
 end StepExact
 
@@ -168,13 +242,13 @@ theorem mem_type (h : Bool) : ({true} : Set Bool) ∈ typeOf Ψ h ↔ h = true :
 theorem typeT_not_enough :
     (∃ T : Set (Set Bool) → Unit → Bool → Prop, ∀ h y',
         (∃ z', σ (id h) z' ∧ id z' = y') ↔ T (typeOf Ψ h) (w (id h)) y') ∧
-      ¬ StepDet id σ id w Ψ := by
+      ¬ StepDet Set.univ id σ id w Ψ := by
   constructor
   · refine ⟨fun t _ y' => (y' = true ↔ ({true} : Set Bool) ∈ t), fun h y' => ?_⟩
     simp only [mem_type, σ, id, exists_eq_left]
     cases h <;> cases y' <;> simp
   · intro hdet
-    have hM := stepMonotone_of_stepDet id σ id w Ψ hdet
+    have hM := (stepDet_finite_iff_monotone id σ id w Ψ).1 (hdet.mono (Set.subset_univ _))
     have hsub : typeOf Ψ false ⊆ typeOf Ψ true := by
       rintro ψ ⟨hψ, hf⟩
       have : ψ = {true} := hψ
@@ -187,8 +261,9 @@ theorem typeT_not_enough :
 
 end ExA
 
-/- **A, infinite types.**  Monotonicity is not enough when types are infinite: an increasing
-chain of types exhausts the type of `none` without reaching it. -/
+/- **A, infinite types.**  Monotonicity (determinism over the finite families) is not enough when
+types are infinite: an increasing chain of types exhausts the type of `none` without reaching
+it. -/
 namespace ExChain
 
 def ψk (k : ℕ) : Set (Option ℕ) := {h | h = none ∨ ∃ n, h = some n ∧ k < n}
@@ -209,7 +284,8 @@ theorem bound (F : Finset (Set (Option ℕ))) (hF : ↑F ⊆ Ψ) :
     · exact Or.inr ⟨m, rfl, by omega⟩
     · exact hN m (le_trans (le_max_left _ _) hm) φ hφ
 
-theorem monotone : StepMonotone id σ id w Ψ := by
+theorem monotone : StepDet {H | H.Finite} id σ id w Ψ := by
+  rw [stepDet_finite_iff_monotone]
   intro h₁ h₂ y' _ hsub hs
   obtain ⟨_, hz, -⟩ := hs
   simp only [σ, id] at hz
@@ -227,7 +303,8 @@ theorem monotone : StepMonotone id σ id w Ψ := by
     · simp only [Option.some.injEq] at hm
       omega
 
-theorem monotone_not_enough : StepMonotone id σ id w Ψ ∧ ¬ StepDet id σ id w Ψ := by
+theorem monotone_not_enough :
+    StepDet {H | H.Finite} id σ id w Ψ ∧ ¬ StepDet Set.univ id σ id w Ψ := by
   refine ⟨monotone, fun hdet => ?_⟩
   have hD : D (w ∘ id) Ψ (Set.range some) = D (w ∘ id) Ψ (insert none (Set.range some)) := by
     funext y
@@ -238,7 +315,7 @@ theorem monotone_not_enough : StepMonotone id σ id w Ψ ∧ ¬ StepDet id σ id
     · rintro ⟨hF, -, -, -, -⟩
       obtain ⟨N, hN⟩ := bound F hF
       exact ⟨hF, some N, ⟨N, rfl⟩, rfl, hN N le_rfl⟩
-  have hD' := hdet _ _ hD
+  have hD' := hdet _ trivial _ trivial hD
   have hm : (∅ : Finset (Set (Option ℕ))) ∈ D' id σ id Ψ (insert none (Set.range some)) () :=
     ⟨by simp, none, Set.mem_insert _ _, (), rfl, rfl, by simp⟩
   rw [← hD'] at hm

@@ -1,6 +1,7 @@
 import Mathlib
 import Research.A008.Partner
 import Research.GapCodes.PairCode
+import Research.AdmitWithdraw
 
 open Research.A008.Partner (Hits ProfileEq UnionClosure mem_unionClosure_of_forall profileEq_imp_iff_subset_unionClosure profileEq_of_subset_unionClosure profileEq_unionClosure_iff)
 
@@ -498,25 +499,14 @@ theorem profileEq_current {𝒯 : Set (Set T)} (A : N → Set T) {L0 L0' : U →
   rw [current, current, hits_restrict, hits_restrict]
   exact h u _ (inter_active_mem_close A hS W)
 
-/-- Accept or withdraw a named report. -/
-inductive Op (N : Type*)
-  | accept (i : N)
-  | withdraw (i : N)
-
-def Op.apply [DecidableEq N] : Op N → Finset N → Finset N
-  | .accept i, W => insert i W
-  | .withdraw i, W => W.erase i
-
-def applyOps [DecidableEq N] (ops : List (Op N)) (W : Finset N) : Finset N :=
-  ops.foldl (fun W o => o.apply W) W
-
 /-- **(2d) positive form.** The pair (active set, profile of the base on
 `Close 𝒯 (range A)`) determines the current profile on `𝒯` after any sequence of
-accept/withdraw operations. -/
+accept/withdraw operations on the named reports (`AdmitWithdraw.Op`, run by `AdmitWithdraw.run`). -/
 theorem determined_after_ops [DecidableEq N] {𝒯 : Set (Set T)} (A : N → Set T)
     {L0 L0' : U → T → Prop} (h : ProfileEq (Close 𝒯 (Set.range A)) L0 L0')
-    (W : Finset N) (ops : List (Op N)) :
-    ProfileEq 𝒯 (current L0 A (applyOps ops W)) (current L0' A (applyOps ops W)) :=
+    (W : Finset N) (ops : List (AdmitWithdraw.Op N)) :
+    ProfileEq 𝒯 (current L0 A (AdmitWithdraw.run ops W))
+      (current L0' A (AdmitWithdraw.run ops W)) :=
   fun u S hS => profileEq_current A h _ u S (subset_close _ _ hS)
 
 end Named

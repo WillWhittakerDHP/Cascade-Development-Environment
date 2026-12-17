@@ -235,9 +235,22 @@ theorem not_mem_cl_single {u v x y : V} (hxy : x ≠ y) (hx : x ≠ u ∧ x ≠ 
     · rcases h1 with h1 | h1 <;> contradiction
     · rcases h2 with h2 | h2 <;> contradiction
 
-/-- **3(a)** With three distinct handles, identification fails anti-exchange:
-`S = {ab}`, `e = bc`, `f = ac`. -/
-theorem not_antiExchange {a b c : V} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
+/-- **3(a)** Identification fails anti-exchange as soon as there are two distinct handles: with
+ordered pairs, `S = ∅`, `e = (a, b)`, `f = (b, a)` (a degenerate failure, the two orders of one
+pair).  With three distinct handles there is also a failure between different pairs, kept as the
+example below. -/
+theorem not_antiExchange {a b : V} (hab : a ≠ b) : ¬ AntiExchange (cl (V := V)) := by
+  intro h
+  have h0 : ∀ {x y : V}, EqvGen (pairRel (∅ : Set (V × V))) x y → x = y := fun hxy =>
+    eq_equivalence.eqvGen_iff.1 (EqvGen.mono (fun x y h => by simp [pairRel] at h) _ _ hxy)
+  refine h ∅ (a, b) (b, a) (fun he => hab (congrArg Prod.fst he))
+    (fun he => hab (h0 he)) (fun he => hab (h0 he).symm) ?_ ?_
+  · exact .symm _ _ (.rel _ _ (by simp [pairRel]))
+  · exact .symm _ _ (.rel _ _ (by simp [pairRel]))
+
+/-- The non-degenerate witness with three distinct handles: `S = {ab}`, `e = bc`, `f = ac`.
+(Another proof of `not_antiExchange`, which needs only `a ≠ b`.) -/
+example {a b c : V} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
     ¬ AntiExchange (cl (V := V)) := by
   intro h
   refine h {(a, b)} (b, c) (a, c) (fun he => hab (congrArg Prod.fst he).symm)
@@ -248,17 +261,6 @@ theorem not_antiExchange {a b c : V} (hab : a ≠ b) (hbc : b ≠ c) (hac : a �
   · show EqvGen _ b c
     exact .trans _ _ _ (.symm _ _ (.rel _ _ (by simp [pairRel]) : EqvGen _ a b))
       (.rel _ _ (by simp [pairRel]) : EqvGen _ a c)
-
-/-- Ordered pairs give a degenerate failure already with two handles:
-`S = ∅`, `e = (a, b)`, `f = (b, a)`. -/
-theorem not_antiExchange_two {a b : V} (hab : a ≠ b) : ¬ AntiExchange (cl (V := V)) := by
-  intro h
-  have h0 : ∀ {x y : V}, EqvGen (pairRel (∅ : Set (V × V))) x y → x = y := fun hxy =>
-    eq_equivalence.eqvGen_iff.1 (EqvGen.mono (fun x y h => by simp [pairRel] at h) _ _ hxy)
-  refine h ∅ (a, b) (b, a) (fun he => hab (congrArg Prod.fst he))
-    (fun he => hab (h0 he)) (fun he => hab (h0 he).symm) ?_ ?_
-  · exact .symm _ _ (.rel _ _ (by simp [pairRel]))
-  · exact .symm _ _ (.rel _ _ (by simp [pairRel]))
 
 /-- In identification on three distinct handles, `ab`, `bc`, `ac` form a triangle. -/
 theorem triangle {a b c : V} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
@@ -539,8 +541,8 @@ theorem no_embedding_reach_ident (W : Type*) :
 whose requirement relation is a partial order. -/
 theorem no_embedding_ident_require (W : Type*) [PartialOrder W] :
     IsEmpty (ElemEmbedding (Ident.cl (V := Fin 3)) (fun S => (lowerClosure S : Set W))) :=
-  ⟨fun φ => Ident.not_antiExchange (a := (0 : Fin 3)) (b := 1) (c := 2) (by decide) (by decide)
-    (by decide) (antiExchange_of_embedding φ Require.antiExchange_of_partialOrder)⟩
+  ⟨fun φ => Ident.not_antiExchange (a := (0 : Fin 3)) (b := 1) (by decide)
+    (antiExchange_of_embedding φ Require.antiExchange_of_partialOrder)⟩
 
 /-- No elementwise embedding of a requirement system with a one-way requirement into
 identification on any handles. -/

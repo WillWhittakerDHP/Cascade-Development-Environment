@@ -545,9 +545,8 @@ namespace WithdrawalExample
 /-- Question `q`: the installation contains all of `q`. -/
 def sat (x q : Finset (Fin 2)) : Prop := q ⊆ x
 
-def G : Set (Finset (Fin 2)) := {{0}, {1}, {0, 1}}
-
-def cap : Set (Finset (Fin 2)) := {x | x.card ≤ 1}
+-- The installations `G` and the cap are those of `CapExample`.
+open CapExample (G cap)
 
 theorem fresh_after_cap : Witness sat univ (G ∩ cap) {{0}, {1}} := by
   have h : G ∩ cap = {{0}, {1}} := by

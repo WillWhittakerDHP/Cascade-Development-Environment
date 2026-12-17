@@ -1,4 +1,5 @@
 import Mathlib
+import Research.AdmitWithdraw
 import COMMISSIONS.«B3-A13».state.Change
 
 /-!
@@ -487,22 +488,9 @@ end Step
 
 /-! ### Item 10: withdrawal -/
 
-/-- Admit or withdraw a ground. -/
-inductive Op (α : Type*)
-  | admit (ψ : α)
-  | withdraw (ψ : α)
-
-def Op.ground {α : Type*} : Op α → α
-  | .admit ψ => ψ
-  | .withdraw ψ => ψ
-
-def Op.apply {α : Type*} [DecidableEq α] : Op α → Finset α → Finset α
-  | .admit ψ, F => insert ψ F
-  | .withdraw ψ, F => F.erase ψ
-
-/-- Run a sequence of admissions and withdrawals on the admitted set. -/
-noncomputable def run (ops : List (Op (Set Hist))) (F : Finset (Set Hist)) : Finset (Set Hist) :=
-  ops.foldl (fun F o => o.apply F) F
+-- Admitting or withdrawing a ground, and running a sequence of such operations on the admitted
+-- set, are `AdmitWithdraw.Op` and `AdmitWithdraw.run` (`Research/AdmitWithdraw.lean`).
+open AdmitWithdraw
 
 theorem run_subset (ops : List (Op (Set Hist))) (F : Finset (Set Hist)) (hF : ↑F ⊆ Ψ)
     (hops : ∀ o ∈ ops, o.ground ∈ Ψ) : ↑(run ops F) ⊆ Ψ := by

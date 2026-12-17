@@ -10,8 +10,8 @@ variable {σ : Signature}
 
 end B1B90Critic
 
-#print axioms B1B90.isSupport_iff_minimal_hits
+#print axioms B1B90.isSupport_iff_minimal_transversal
 #print axioms B1B90.not_excludes_diff_iff
 #print axioms B1B90.no_support_of_empty_viol
-#print axioms B1B90.explain_determined_minimal_hits
+#print axioms B1B90.explain_determined_minimal_transversal
 #print axioms B1A04C1.explain_isSupport

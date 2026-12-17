@@ -214,12 +214,12 @@ variable (fin : Hist → Z) (σ : Z → Z' → Prop) (v' : Z' → Y') (w : Z →
 
 def Next (h : Hist) (y' : Y') : Prop := ∃ z', σ (fin h) z' ∧ v' z' = y'
 
-/-- **Finite certificates.**  The next reading is a function of the retained description
-(`StepDet`) exactly when every next reading `y'` of a history `h` has a finite certificate: a finite
+/-- **Finite certificates.**  The next reading is a function of the retained description over all
+families (`StepDet Set.univ`) exactly when every next reading `y'` of a history `h` has a finite certificate: a finite
 part `G` of `h`'s type that forces `y'` on every history of the same reading whose type contains
 `G`. -/
 theorem stepDet_iff_finiteCertificate :
-    StepDet fin σ v' w Ψ ↔
+    StepDet Set.univ fin σ v' w Ψ ↔
       ∀ h y', Next fin σ v' h y' →
         ∃ G : Finset (Set Hist), ↑G ⊆ typeOf Ψ h ∧
           ∀ s, w (fin s) = w (fin h) → ↑G ⊆ typeOf Ψ s → Next fin σ v' s y' := by
@@ -255,7 +255,7 @@ def Cells : Set (Set Hist) :=
   {C | ∃ y G, C = {s | w (fin s) = y ∧ ↑(G : Finset (Set Hist)) ⊆ typeOf Ψ s}}
 
 theorem stepDet_iff_covered :
-    StepDet fin σ v' w Ψ ↔
+    StepDet Set.univ fin σ v' w Ψ ↔
     ∀ y', FutureTests.Covered (Cells fin w Ψ) {h | Next fin σ v' h y'} := by
   rw [stepDet_iff_finiteCertificate]
   constructor

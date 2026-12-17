@@ -142,13 +142,13 @@ theorem viol_obsPrem (C : Set P) (O : Set M) :
   · rintro ⟨hpC, m, hm, hpm⟩; exact ⟨m, hm, hpC, hpm⟩
   · rintro ⟨m, hm, hpC, hpm⟩; exact ⟨hpC, m, hm, hpm⟩
 
-/-- **O2 via B1B90.** The same exclusion read through `B1B90.excludes_iff_hits`: `S ⊆ C` hits the
+/-- **O2 via B1B90.** The same exclusion read through `B1B90.excludes_iff_meets_viol`: `S ⊆ C` hits the
 catalogue's violation family, i.e. `⋃_{m∈O} viol m`, for every obstruction `O`. -/
-theorem obsExcludes_iff_B1B90_hits {C S : Set P} (hS : S ⊆ C) :
+theorem obsExcludes_iff_meets_viol {C S : Set P} (hS : S ⊆ C) :
     Excludes (obsBase R base) (obsPrem prem) (fun _ => ()) Set.univ S ↔
       ∀ O ∈ obsBase R base, (S ∩ ⋃ m ∈ O, B1B90.viol prem C m).Nonempty := by
-  rw [B1B90.excludes_iff_hits _ _ _ _ hS]
-  simp only [B1B90.Hits, Set.mem_univ, forall_const, viol_obsPrem]
+  rw [B1B90.excludes_iff_meets_viol _ _ _ _ hS]
+  simp only [Set.mem_univ, forall_const, viol_obsPrem]
 
 /-! ### Per-response description -/
 
@@ -163,12 +163,12 @@ theorem warrants_iff_excludes (S : Set P) (a : A) :
   simp only [Set.mem_singleton_iff, eq_iff_iff, iff_false, not_not]
 
 /-- **Per response.** For `S ⊆ C`: `S` warrants `a` iff `S` hits `viol m` for every counterexample
-`m ∈ base` to `a`. (From `B1B90.excludes_iff_hits`.) -/
+`m ∈ base` to `a`. (From `B1B90.excludes_iff_meets_viol`.) -/
 theorem warrants_iff_hits {C S : Set P} (hS : S ⊆ C) (a : A) :
     Warrants R base prem S a ↔
       ∀ m ∈ base, ¬ R m a → (S ∩ B1B90.viol prem C m).Nonempty := by
-  rw [warrants_iff_excludes, B1B90.excludes_iff_hits _ _ _ _ hS]
-  simp only [B1B90.Hits, Set.mem_singleton_iff, eq_iff_iff, iff_false]
+  rw [warrants_iff_excludes, B1B90.excludes_iff_meets_viol _ _ _ _ hS]
+  simp only [Set.mem_singleton_iff, eq_iff_iff, iff_false]
 
 /-- **O2, comparison.** Under completeness, "some response has all its counterexamples hit" and
 "every obstruction's `⋃ viol` is hit" pick out the same `S ⊆ C`. -/
